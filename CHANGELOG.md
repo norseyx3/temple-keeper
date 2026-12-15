@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.25: Archers (iteration)
+- New follower: the **Archer**. Fragile (70 hp) but shoots arrows from 4.5 tiles, so they pick off raiders while Hoplites hold the line. Wage 35
+- New room: **Archery Range** (key =, 100 per tile). A Range of 6+ tiles attracts Archers through the Pilgrim Gate; they train there like Hoplites
+- Archers have their own row in the Followers tab. Room buttons are a little more compact so the list still fits
+- Art: `room_range.png` added to the art spec
+
 ## v0.4.24: buried relics (iteration)
 Exploring now pays off. Four small chambers are hidden in the rock, each with a glowing relic on a pedestal. Dig to one and the Acolyte who claims its tile takes it:
 - **Golden Fleece:** +1,500 gold

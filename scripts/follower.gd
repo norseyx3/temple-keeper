@@ -3,10 +3,11 @@ extends Unit
 ## A devotee who joined your faith: picks up olives to eat, sleeps in the Dormitory,
 ## trains (Hoplite) or prays (Oracle), expects wages, and leaves if unhappy.
 
-enum Kind { HOPLITE, ORACLE }
+enum Kind { HOPLITE, ORACLE, ARCHER }
 const KINDS := {
 	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS, "stats": Config.HOPLITE_STATS},
 	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE, "stats": Config.ORACLE_STATS},
+	Kind.ARCHER:  {"name": "Archer",  "color": Color(0.36, 0.52, 0.30), "speed": 2.8, "wage": 35, "work_room": Rooms.RANGE, "stats": Config.ARCHER_STATS},
 }
 const NONE := Vector2i(-1, -1)
 
@@ -52,6 +53,12 @@ func _ready() -> void:
 		add_part(cyl(0.015, 0.015, 1.3), Vector3(0.26, 0.65, 0.05), Color(0.45, 0.32, 0.2))       # spear shaft
 		add_part(prism(Vector3(0.07, 0.14, 0.02)), Vector3(0.26, 1.36, 0.05), bronze, Vector3.ZERO, true)
 		_crest = add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
+	elif kind == Kind.ARCHER:
+		var wood := Color(0.42, 0.28, 0.15)
+		add_part(box(Vector3(0.03, 0.9, 0.04)), Vector3(-0.26, 0.6, 0.06), wood)                   # bow stave
+		add_part(box(Vector3(0.01, 0.8, 0.01)), Vector3(-0.22, 0.6, 0.06), Color(0.9, 0.9, 0.85))  # bowstring
+		add_part(cyl(0.07, 0.06, 0.45), Vector3(0.12, 0.75, -0.2), Color(0.5, 0.35, 0.2), Vector3(20, 0, 0))   # quiver
+		add_part(cyl(0.2, 0.22, 0.06), Vector3(0, 1.0, 0), Color(0.55, 0.45, 0.3))                 # wide hat
 	else:
 		add_part(cyl(0.02, 0.21, 0.32), Vector3(0, 0.98, 0), KINDS[kind]["color"].darkened(0.35)) # hood
 		add_part(cyl(0.015, 0.015, 1.1), Vector3(0.26, 0.55, 0.05), Color(0.5, 0.4, 0.3))         # staff
@@ -237,7 +244,7 @@ func _check_fight(delta: float) -> bool:
 	if _fight_think <= 0.0:
 		_fight_think = 0.3
 		if foe == null:
-			var r := Config.ORACLE_AGGRO_RANGE if kind == Kind.ORACLE else Config.AGGRO_RANGE
+			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE else Config.ORACLE_AGGRO_RANGE
 			foe = game.nearest_enemy(position, r)
 			if foe == null and kind == Kind.HOPLITE:
 				_throne_foe = game.rival_throne_near(position, Config.AGGRO_RANGE)
@@ -299,6 +306,8 @@ func gain_xp(n: float) -> void:
 			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5), position)
 
 func attack(target: Unit) -> void:
+	if kind == Kind.ARCHER:
+		Effects.arrow(get_parent(), position + Vector3(0, 0.8, 0), target.position + Vector3(0, 0.6, 0))
 	super(target)
 	if target.dead:
 		gain_xp(Config.KILL_XP)

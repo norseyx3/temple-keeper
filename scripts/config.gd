@@ -46,6 +46,7 @@ const ORACLE_FAITH_RATE := 0.75  # Faith per second per praying Oracle
 # Followers arriving
 const ARRIVAL_INTERVAL := 20.0   # seconds between arrival checks
 const HOPLITE_BARRACKS_MIN := 1  # Barracks tiles needed to attract Hoplites
+const ARCHER_RANGE_MIN := 6      # Archery Range tiles needed to attract Archers
 const ORACLE_SHRINE_MIN := 9     # Shrine tiles needed to attract Oracles
 
 # Follower needs
@@ -76,6 +77,7 @@ const ZEUS_MOOD_RATE := 1.5      # extra mood per second near Zeus
 const ACOLYTE_STATS := [40.0, 3.0, 1.3, 1.2]
 const HOPLITE_STATS := [100.0, 12.0, 1.4, 1.0]
 const ORACLE_STATS := [60.0, 7.0, 3.5, 1.4]   # weak ranged magic
+const ARCHER_STATS := [70.0, 10.0, 4.5, 1.2]  # bows: fragile, hit from afar
 const ZEUS_STATS := [300.0, 25.0, 1.6, 0.9]   # about three Hoplites
 const FEED_HEAL := 40.0          # hp an olive restores
 const SLEEP_HEAL_RATE := 3.0     # hp per second asleep

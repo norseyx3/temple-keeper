@@ -144,10 +144,12 @@ func _button(text: String, toggle := false) -> Button:
 func _rooms_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Rooms"
-	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5", Rooms.PRISON: "0", Rooms.DOOR: "-"}
+	box.add_theme_constant_override("separation", 1)
+	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5", Rooms.PRISON: "0", Rooms.DOOR: "-", Rooms.RANGE: "="}
 	for r in Rooms.INFO:
 		var row := HBoxContainer.new()
 		var b := _button("%s  %s  (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]], true)
+		b.add_theme_font_size_override("font_size", 14)
 		b.pressed.connect(func(): game.set_room_tool(r))
 		row.add_child(b)
 		var n := Label.new()
@@ -214,7 +216,7 @@ func _followers_tab() -> Control:
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
-	for key in ["Acolyte", "Hoplite", "Oracle"]:
+	for key in ["Acolyte", "Hoplite", "Oracle", "Archer"]:
 		var b := _button("")
 		b.add_theme_font_size_override("font_size", 13)
 		b.gui_input.connect(func(e: InputEvent):

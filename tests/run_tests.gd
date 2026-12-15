@@ -608,6 +608,22 @@ func _rival_faith() -> void:
 	fresh.queue_free()
 	await frames(2)
 
+	# Archers: a 6-tile Archery Range attracts them; they shoot from range.
+	main.offerings = 2000
+	for i in 6:
+		var rc := Vector2i(home.x - 4 - i, home.y)
+		main.map.set_tile(rc, Tiles.CLAIMED)
+		main.place_room(rc, Rooms.RANGE)
+	check(main.map.room_count(Rooms.RANGE) == 6 and Follower.Kind.ARCHER in main.eligible_kinds(), "A 6-tile Archery Range attracts Archers")
+	var archer: Follower = main.spawn_follower(Follower.Kind.ARCHER, home + Vector2i(-5, 0))
+	await frames(2)
+	check(archer.attack_range > 4.0 and archer.wage() == 35 and archer.kind_name() == "Archer", "Archers shoot from %.1f tiles and cost 35" % archer.attack_range)
+	var target: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-9, 0))
+	target.set_process(false)
+	var t_hp: float = target.hp
+	await frames(120)
+	check(is_instance_valid(target) and target.hp < t_hp and archer.position.distance_to(target.position) > 2.5, "Archer shoots a raider from afar (hp %d -> %d)" % [int(t_hp), int(target.hp)])
+	target.take_damage(1e6)
 	main.cycle_speed()
 	check(is_equal_approx(Engine.time_scale, 2.0), "F speeds the game up to x2")
 	main.cycle_speed()

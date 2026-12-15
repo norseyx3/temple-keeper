@@ -694,13 +694,15 @@ func eligible_kinds() -> Array[int]:
 		kinds.append(Follower.Kind.HOPLITE)
 	if map.room_count(Rooms.SHRINE) >= Config.ORACLE_SHRINE_MIN:
 		kinds.append(Follower.Kind.ORACLE)
+	if map.room_count(Rooms.RANGE) >= Config.ARCHER_RANGE_MIN:
+		kinds.append(Follower.Kind.ARCHER)
 	return kinds
 
 func gate_status() -> String:
 	if not map.gate_owned:
 		return "not claimed"
 	if eligible_kinds().is_empty():
-		return "needs a Barracks or Shrine"
+		return "needs a Barracks, Shrine or Archery Range"
 	if map.free_beds() <= 0:
 		return "needs free beds"
 	return "open"
@@ -907,6 +909,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5: set_room_tool(Rooms.BARRACKS)
 			KEY_0: set_room_tool(Rooms.PRISON)
 			KEY_MINUS: set_room_tool(Rooms.DOOR)
+			KEY_EQUAL: set_room_tool(Rooms.RANGE)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
@@ -1298,8 +1301,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls. They run to Zeus when enemies come close.
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites and a 9-tile Shrine brings Oracles. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles and a 6-tile Archery Range brings Archers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.

@@ -91,6 +91,10 @@ func _run() -> void:
 		main.faith = 450.0
 		var tc: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
 		tc.current_tab = 1
+	if args.size() > 1 and args[1] == "archers":
+		for i in 3:
+			main.spawn_follower(Follower.Kind.ARCHER, home + Vector2i(2, 2))
+		main.rig.zoom = 7.0
 	if args.size() > 1 and args[1] == "relic":
 		main.map.reveal_all()
 		var rc: Vector2i = main.map.relics.keys()[0]

@@ -54,6 +54,25 @@ static func ring(parent: Node, at: Vector3, radius: float, color := Color(0.7, 0
 	tw.tween_property(mi, "scale", Vector3(radius, 0.3, radius), 0.35)
 	_fade_out(parent, mi, mat, null, 0.6)
 
+static func arrow(parent: Node, from: Vector3, to: Vector3) -> void:
+	## A quick arrow flying from an Archer to its target.
+	if parent == null or not parent.is_inside_tree():
+		return
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.03, 0.03, 0.45)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.8, 0.65)
+	b.material = m
+	mi.mesh = b
+	parent.add_child(mi)
+	mi.position = from
+	if from.distance_to(to) > 0.05:
+		mi.look_at_from_position(from, to, Vector3.UP)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "position", to, 0.15)
+	tw.tween_callback(mi.queue_free)
+
 static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var s := SphereMesh.new()
