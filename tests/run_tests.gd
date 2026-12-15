@@ -533,6 +533,11 @@ func _rival_faith() -> void:
 	for f in main.followers:
 		orig_lvl = maxi(orig_lvl, f.level)
 	check(best_lvl == orig_lvl, "Follower levels kept (best %d)" % best_lvl)
+	var hl: Follower = null
+	for f in fresh.followers:
+		if f.kind == Follower.Kind.HOPLITE and f.level >= 2:
+			hl = f
+	check(hl != null and hl._crest.mesh.material.albedo_color != Follower.CREST_COLORS[0], "A veteran Hoplite's crest shows his rank")
 	check(absf(fresh.faith - 321.0) < 2.0 and is_equal_approx(fresh.rival_throne_hp, 2500.0), "Faith and Poseidon's Throne hp kept (%.1f, %d)" % [fresh.faith, int(fresh.rival_throne_hp)])
 	check(fresh.map.gate_owned == map.gate_owned, "Gate ownership kept")
 	fresh.queue_free()

@@ -81,6 +81,12 @@ func _run() -> void:
 		main.zeus.set_process(false)
 		main.rig.position = GameMap.cell_to_world(row + Vector2i(1, 0))
 		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "torches":
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				var w: Vector2i = home + Vector2i(x, y)
+				if main.map.get_tile(w) == Tiles.ROCK:
+					main.map.set_tile(w, Tiles.FORTIFIED)
 	if args.size() > 1 and args[1] == "help":
 		main.toggle_help()
 	if args.size() > 1 and args[1] == "won":

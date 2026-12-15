@@ -34,6 +34,8 @@ var _think := 0.0
 var _rng := RandomNumberGenerator.new()
 var _body: MeshInstance3D
 var _orb_mat: StandardMaterial3D
+var _crest: MeshInstance3D
+const CREST_COLORS := [Color(0.75, 0.15, 0.12), Color(0.85, 0.4, 0.1), Color(0.9, 0.75, 0.15), Color(0.3, 0.7, 0.9), Color(0.6, 0.35, 0.85), Color(1.0, 1.0, 1.0)]
 
 
 func _ready() -> void:
@@ -47,7 +49,7 @@ func _ready() -> void:
 		add_part(cyl(0.2, 0.2, 0.04), Vector3(-0.25, 0.55, 0.05), bronze, Vector3(0, 0, 90), true)   # round shield
 		add_part(cyl(0.015, 0.015, 1.3), Vector3(0.26, 0.65, 0.05), Color(0.45, 0.32, 0.2))       # spear shaft
 		add_part(prism(Vector3(0.07, 0.14, 0.02)), Vector3(0.26, 1.36, 0.05), bronze, Vector3.ZERO, true)
-		add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
+		_crest = add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
 	else:
 		add_part(cyl(0.02, 0.21, 0.32), Vector3(0, 0.98, 0), KINDS[kind]["color"].darkened(0.35)) # hood
 		add_part(cyl(0.015, 0.015, 1.1), Vector3(0.26, 0.55, 0.05), Color(0.5, 0.4, 0.3))         # staff
@@ -259,6 +261,12 @@ func _check_fight(delta: float) -> bool:
 	step_along_path(delta)
 	return true
 
+func _color_crest() -> void:
+	## Hoplite crests show rank: red, orange, gold, blue, purple, white at level 6.
+	if _crest:
+		var m: StandardMaterial3D = _crest.mesh.material
+		m.albedo_color = CREST_COLORS[clampi(level - 1, 0, CREST_COLORS.size() - 1)]
+
 func set_level(new_level: int, new_xp: float) -> void:
 	## Quiet version of levelling up, for loading a saved game.
 	level = clampi(new_level, 1, Config.LEVEL_XP.size())
@@ -266,6 +274,7 @@ func set_level(new_level: int, new_xp: float) -> void:
 	var base: Array = KINDS[kind]["stats"]
 	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1))
 	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
+	_color_crest()
 
 func gain_xp(n: float) -> void:
 	xp += n
@@ -276,6 +285,7 @@ func gain_xp(n: float) -> void:
 		damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
 		hp = max_hp
 		_update_hp_bar()
+		_color_crest()
 		Sfx.at("chime", position, -3.0)
 		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Level %d!" % level, Color(1.0, 0.9, 0.45), true)
 		if game:

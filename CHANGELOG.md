@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.15: torches and ranks (iteration)
+- Fortified walls get a torch every few tiles, facing your floor, so a well-kept temple glows
+- Soft glow (bloom) on flames, orbs and lightning
+- Hoplite helmet crests change colour with rank: red, orange, gold, blue, purple, then white at level 6
+
 ## v0.4.14: unit gear (iteration)
 - Placeholder bodies now have gear so you can tell units apart at a glance: Acolytes carry a pick and a rope belt; Hoplites have a round bronze shield, a spear and a red helmet crest; Oracles wear a hood and carry a staff; Tide Raiders have a fin crest and a harpoon; Tide Priests wear a conch-shell mitre; Poseidon has a golden crown with his trident
 - `tests/screenshot.gd -- out.png units` shows a close-up line-up (see docs/screens/v0.4.14-units.png)

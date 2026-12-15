@@ -585,6 +585,18 @@ func _redraw() -> void:
 			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
+	# Torches on fortified walls, every few tiles, facing your floor.
+	for y in height:
+		for x in width:
+			if tiles[y * width + x] != Tiles.FORTIFIED or (x + y * 2) % 3 != 0:
+				continue
+			for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+				var n: Vector2i = Vector2i(x, y) + d
+				if Tiles.is_owned_floor(get_tile(n)):
+					var at := cell_to_world(Vector2i(x, y)) + Vector3(d.x, 0, d.y) * 0.53 + Vector3(0, Config.WALL_HEIGHT * 0.62, 0)
+					per_key["torch"].append(at)
+					per_key["torch_flame"].append(at + Vector3(0, 0.2, 0))
+					break
 	for key in _layers:
 		var mm: MultiMesh = _layers[key].multimesh
 		var list: Array = per_key[key]
@@ -644,6 +656,22 @@ func _build_layers() -> void:
 	pile_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	pile_mesh.surface_set_material(0, pm)
 	_layers["gold_pile"] = _make_layer(pile_mesh)
+	var bracket := BoxMesh.new()
+	bracket.size = Vector3(0.1, 0.3, 0.1)
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.35, 0.25, 0.15)
+	bracket.material = bm
+	_layers["torch"] = _make_layer(bracket)
+	var flame := SphereMesh.new()
+	flame.radius = 0.11
+	flame.height = 0.28
+	var fm := StandardMaterial3D.new()
+	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fm.albedo_color = Color(1.0, 0.65, 0.2)
+	fm.emission_enabled = true
+	fm.emission = Color(1.0, 0.5, 0.1)
+	flame.material = fm
+	_layers["torch_flame"] = _make_layer(flame)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))

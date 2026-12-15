@@ -940,6 +940,9 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.45, 0.45, 0.6)
 	env.ambient_light_energy = 0.35
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true          # torch flames, lightning and glowing orbs bloom a little
+	env.glow_intensity = 0.6
+	env.glow_hdr_threshold = 0.9
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
