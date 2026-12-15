@@ -687,6 +687,24 @@ func _rival_faith() -> void:
 	fresh.queue_free()
 	await frames(2)
 
+	# Badly hurt followers break off and run to bed; wounded ones rest until healed.
+	var hurt: Follower = main.followers[0]
+	if hurt.bed.x < 0:
+		hurt.bed = hurt.cell()   # tests only: the beds are all taken here
+	hurt.muster_left = 0.0
+	hurt.follow_zeus = 0.0
+	hurt._end_activity()
+	hurt.hp = hurt.max_hp * 0.1
+	var bully: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, hurt.cell())
+	bully.set_process(false)
+	bully.position = hurt.position + Vector3(0.8, 0, 0)
+	await frames(30)
+	check(hurt.fleeing > 0.0 and hurt.foe == null, "A follower at 10%% hp retreats (%s)" % hurt.activity())
+	bully.take_damage(1e6)
+	await frames(60 * 8)
+	check(hurt.state == Follower.State.SLEEPING or hurt._goal == "sleep", "...and heads to bed (%s)" % hurt.activity())
+	hurt.hp = hurt.max_hp
+
 	# Traps spring when a Tidecaller steps on them.
 	main.offerings = 2000
 	var tc1 := home + Vector2i(-4, -1)

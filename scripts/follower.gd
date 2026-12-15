@@ -25,6 +25,7 @@ var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
 var muster_cell := Vector2i(-1, -1)   # Call to Arms: where to gather
 var muster_left := 0.0
+var fleeing := 0.0     # seconds left running from a lost fight
 var _goal := ""
 var _spot := NONE
 var _olive: Olive = null
@@ -121,7 +122,7 @@ func _process(delta: float) -> void:
 		State.SLEEPING:
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
 			heal(Config.SLEEP_HEAL_RATE * delta)
-			if energy >= 100.0 or hunger >= Config.STARVING_AT:
+			if (energy >= 100.0 and hp >= max_hp * 0.95) or hunger >= Config.STARVING_AT:
 				_end_activity()
 		State.WORKING:
 			_timer -= delta
@@ -150,6 +151,9 @@ func _update_mood(delta: float) -> void:
 func _decide() -> void:
 	if bed == NONE:
 		bed = map.assign_bed(self)
+	if hp < max_hp * Config.WOUNDED_REST_HP and bed != NONE and hunger < Config.HUNGRY_AT:
+		_go("sleep", bed)   # lick their wounds in bed
+		return
 	if hunger >= Config.HUNGRY_AT:
 		_olive = map.reserve_nearest_olive(cell(), self)
 		if _olive:
@@ -218,6 +222,8 @@ func _end_activity() -> void:
 func activity() -> String:
 	match state:
 		State.FIGHTING: return "Fighting"
+		_ when fleeing > 0.0: return "Retreating to heal"
+		State.SLEEPING when hp < max_hp * 0.95: return "Resting to heal"
 		_ when muster_left > 0.0: return "Answering the call to arms"
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
@@ -234,6 +240,9 @@ func activity() -> String:
 func _check_fight(delta: float) -> bool:
 	## Notice enemies (or Poseidon's Throne) nearby and fight. Returns true while fighting.
 	if state == State.LEAVING or not game:
+		return false
+	if fleeing > 0.0:
+		fleeing -= delta
 		return false
 	_fight_think -= delta
 	_repath -= delta
@@ -252,6 +261,16 @@ func _check_fight(delta: float) -> bool:
 		if state == State.FIGHTING:
 			state = State.IDLE
 			path.clear()
+		return false
+	if hp < max_hp * Config.FLEE_HP[kind] and muster_left <= 0.0 and bed != NONE and follow_zeus <= 0.0:
+		# Losing: break off and run home to heal.
+		foe = null
+		_throne_foe = Vector2i(-1, -1)
+		fleeing = Config.FLEE_TIME
+		_end_activity()
+		path.clear()
+		_go("sleep", bed)
+		Effects.pop(get_parent(), position + Vector3(0, 1.4, 0), "Retreat!", Color(1.0, 0.75, 0.4))
 		return false
 	if state != State.FIGHTING:
 		_end_activity()

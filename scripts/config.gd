@@ -88,6 +88,9 @@ const ARCHER_STATS := [70.0, 10.0, 4.5, 1.2]  # bows: fragile, hit from afar
 const ZEUS_STATS := [300.0, 25.0, 1.6, 0.9]   # about three Hoplites
 const FEED_HEAL := 40.0          # hp an olive restores
 const SLEEP_HEAL_RATE := 3.0     # hp per second asleep
+const FLEE_HP := {0: 0.2, 1: 0.3, 2: 0.3}   # followers break off a fight below this share of hp (Hoplite, Oracle, Archer)...
+const FLEE_TIME := 6.0           # ...and ignore enemies this long while they run to bed
+const WOUNDED_REST_HP := 0.5     # out of combat, followers below this share of hp go to bed to heal
 
 # Zeus and the Throne
 const THRONE_HP := 1500.0

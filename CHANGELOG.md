@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.31: retreat and rest (iteration)
+- Followers no longer fight to the death on their own: below 20% hp (Hoplites) or 30% (Oracles, Archers) they shout "Retreat!", ignore enemies for 6s and run to their bed
+- Out of combat, a follower under half health goes to bed and sleeps until healed (they used to wake as soon as they were rested)
+- Followers answering a Call to Arms or marching with Zeus still stand and fight
+- Hover text shows "Retreating to heal" / "Resting to heal"
+
 ## v0.4.30: traps (iteration)
 Traps are painted onto claimed floor like rooms (Rooms tab, sell for half back), one per tile. Tidecallers who step on one spring it:
 - **Spike Trap** (T, 120): 45 damage to everyone on the tile, re-arms after 6s
