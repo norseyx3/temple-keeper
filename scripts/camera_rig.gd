@@ -1,12 +1,11 @@
 class_name CameraRig
 extends Node3D
-## Tilted overhead camera. WASD / arrow keys / screen edge to pan, Q and E to rotate,
+## Tilted overhead camera. WASD / arrow keys / screen edge to pan, hold Q or E to rotate,
 ## mouse wheel to zoom.
 
 var camera: Camera3D
 var zoom := Config.CAMERA_ZOOM_DEFAULT
 var _yaw := 0.0
-var _target_yaw := 0.0
 var bounds := Rect2(0, 0, Config.MAP_W, Config.MAP_H)
 
 
@@ -41,24 +40,27 @@ func _process(delta: float) -> void:
 		var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 		var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
 		var speed := Config.CAMERA_PAN_SPEED * (zoom / Config.CAMERA_ZOOM_DEFAULT)
-		position += (right * move.x - forward * move.y) * speed * delta
-		position.x = clampf(position.x, bounds.position.x, bounds.end.x)
-		position.z = clampf(position.z, bounds.position.y, bounds.end.y)
-	_yaw = lerp_angle(_yaw, _target_yaw, minf(1.0, 10.0 * delta))
+		pan_by((right * move.x - forward * move.y) * speed * delta)
+	var turn := 0.0
+	if Input.is_physical_key_pressed(KEY_Q):
+		turn += 1.0
+	if Input.is_physical_key_pressed(KEY_E):
+		turn -= 1.0
+	_yaw += turn * deg_to_rad(Config.CAMERA_ROTATE_SPEED) * delta
 	rotation.y = _yaw
 	_place_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_Q:
-			_target_yaw += PI / 2
-		elif event.physical_keycode == KEY_E:
-			_target_yaw -= PI / 2
-	elif event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom = maxf(Config.CAMERA_ZOOM_MIN, zoom * 0.9)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			zoom = minf(Config.CAMERA_ZOOM_MAX, zoom * 1.1)
+
+func pan_by(offset: Vector3) -> void:
+	position += Vector3(offset.x, 0, offset.z)
+	position.x = clampf(position.x, bounds.position.x, bounds.end.x)
+	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
 
 func _place_camera() -> void:
 	var pitch := deg_to_rad(Config.CAMERA_PITCH_DEG)

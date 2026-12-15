@@ -1,8 +1,9 @@
 extends Node3D
 ## Level 1 prototype: builds the world and handles the player's mouse.
 ##
-## Left-drag over rock: mark it for digging (drag over marked rock to unmark).
-## Left-click Zeus: select him. Right-click a floor tile: move Zeus there.
+## Left-drag: paint dig marks under the cursor (Shift-drag: rectangle). Start on a
+## marked tile to unmark instead. Left-click Zeus: select. Right-click: move Zeus.
+## Right-drag: pan the camera.
 
 var map: GameMap
 var rig: CameraRig
@@ -10,10 +11,16 @@ var zeus: Zeus
 var acolytes: Array[Acolyte] = []
 var offerings := Config.START_OFFERINGS
 
-var _dragging := false
+enum Drag { NONE, PAINT, RECT }
+var _drag := Drag.NONE
 var _drag_start := Vector2i.ZERO
 var _drag_mark := true
+var _last_paint := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
+var _right_down := false
+var _right_press_pos := Vector2.ZERO
+var _right_dragging := false
+var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
 var _hud: Label
 
@@ -51,7 +58,15 @@ func _process(_delta: float) -> void:
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
 	var c := _mouse_cell(mp)
-	if _dragging:
+	if _drag == Drag.PAINT and c != _last_paint:
+		# Mark every tile between the last one and this one, so fast drags leave no gaps.
+		var steps := maxi(absi(c.x - _last_paint.x), absi(c.y - _last_paint.y))
+		for i in range(1, steps + 1):
+			var t := float(i) / steps
+			var cell := Vector2i(roundi(lerpf(_last_paint.x, c.x, t)), roundi(lerpf(_last_paint.y, c.y, t)))
+			map.set_mark(cell, _drag_mark)
+		_last_paint = c
+	if _drag == Drag.RECT:
 		var cells: Array[Vector2i] = []
 		var r := _rect(_drag_start, c)
 		for y in range(r.position.y, r.end.y):
@@ -75,19 +90,49 @@ func _unhandled_input(event: InputEvent) -> void:
 					return
 				zeus.selected = false
 				if map.in_bounds(c):
-					_dragging = true
+					# Start on unmarked rock = mark; start on marked rock = unmark.
 					_drag_start = c
+					_last_paint = c
 					_drag_mark = not map.marked.has(c)
-			elif _dragging:
-				_dragging = false
-				map.toggle_marks(_rect(_drag_start, c), _drag_mark)
+					if event.shift_pressed:
+						_drag = Drag.RECT
+					else:
+						_drag = Drag.PAINT
+						map.set_mark(c, _drag_mark)
+			elif _drag != Drag.NONE:
+				if _drag == Drag.RECT:
+					map.toggle_marks(_rect(_drag_start, c), _drag_mark)
+				_drag = Drag.NONE
 				_hover = Vector2i(-1, -1)
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			if zeus.selected and map.is_walkable(c):
-				zeus.order_move(c)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				_right_down = true
+				_right_dragging = false
+				_right_press_pos = event.position
+				_grab_point = _ground_point(event.position)
+			else:
+				# A short click (no drag) moves Zeus; a drag only moved the camera.
+				if _right_down and not _right_dragging and zeus.selected and map.is_walkable(c):
+					zeus.order_move(c)
+				_right_down = false
+				_right_dragging = false
+	elif event is InputEventMouseMotion and _right_down:
+		if not _right_dragging and event.position.distance_to(_right_press_pos) > 6.0:
+			_right_dragging = true
+		if _right_dragging:
+			# Keep the grabbed ground point under the cursor.
+			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		zeus.selected = false
-		_dragging = false
+		_drag = Drag.NONE
+
+func _ground_point(screen_pos: Vector2) -> Vector3:
+	var cam := rig.camera
+	var o := cam.project_ray_origin(screen_pos)
+	var d := cam.project_ray_normal(screen_pos)
+	if absf(d.y) < 0.0001:
+		return rig.position
+	return o + d * (-o.y / d.y)
 
 func _rect(a: Vector2i, b: Vector2i) -> Rect2i:
 	var lo := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
@@ -187,7 +232,7 @@ func _build_hud() -> void:
 	_hud.add_theme_font_size_override("font_size", 22)
 	layer.add_child(_hud)
 	var help := Label.new()
-	help.text = "Left-drag rock: mark to dig   |   Click Zeus, then right-click: move him   |   WASD: pan   Q/E: rotate   Wheel: zoom"
+	help.text = "Left-drag: paint dig marks (Shift: rectangle)   |   Click Zeus, right-click: move him   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom"
 	help.add_theme_font_size_override("font_size", 16)
 	help.modulate = Color(1, 1, 1, 0.75)
 	help.anchor_top = 1.0

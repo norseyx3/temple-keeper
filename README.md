@@ -11,11 +11,12 @@ A mythology god game in the underground-management genre. Play as a deity (start
 
 | Input | Action |
 | --- | --- |
-| Left-drag over rock | Mark it for digging (drag over marked rock to unmark) |
+| Left-drag over rock | Paint dig marks under the cursor (start on a marked tile to unmark) |
+| Shift + left-drag | Mark or unmark a rectangle |
 | Left-click Zeus | Select him |
 | Right-click floor | Move Zeus there |
-| WASD / arrows / screen edge | Pan |
-| Q / E | Rotate 90 degrees |
+| Right-drag, WASD, arrows, screen edge | Pan |
+| Hold Q / E | Rotate |
 | Mouse wheel | Zoom |
 
 ## Milestones

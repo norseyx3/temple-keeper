@@ -47,6 +47,36 @@ func _run() -> void:
 	check(main.offerings == start_offerings + 2 * Config.GOLD_PER_VEIN, "Gold carried to the Throne (offerings %d)" % main.offerings)
 	check(map.get_tile(home + Vector2i(4, 0)) == Tiles.CLAIMED, "Dug tiles next to the temple get claimed")
 
+	# Several Acolytes share one tile, never more than MAX_DIGGERS.
+	var lone := home + Vector2i(0, 4)
+	map.set_mark(lone, true)
+	var most := 0
+	for i in 60 * 15:
+		await process_frame
+		most = maxi(most, map.diggers.get(lone, []).size())
+		if not map.marked.has(lone):
+			break
+	check(most >= 2 and most <= Config.MAX_DIGGERS, "Up to %d Acolytes dig one tile together (peak %d)" % [Config.MAX_DIGGERS, most])
+	check(Tiles.is_walkable(map.get_tile(lone)), "Shared tile got dug")
+	check(map.diggers.is_empty() and map.dig_progress.is_empty(), "Dig crews cleaned up")
+
+	# Idle Acolytes fortify rock that borders your floor.
+	var fortified := 0
+	for v in map.tiles:
+		if v == Tiles.FORTIFIED:
+			fortified += 1
+	check(fortified >= 3, "Idle Acolytes fortified walls (%d so far)" % fortified)
+	var wall := home + Vector2i(-4, 0)
+	check(map.get_tile(wall) in [Tiles.ROCK, Tiles.FORTIFIED], "West wall is rock or fortified")
+	map.set_mark(wall, true)
+	check(map.marked.has(wall), "Fortified walls can still be marked for digging")
+	map.set_mark(wall, false)
+	check(not map.marked.has(wall), "Marking a single tile can be undone")
+
+	# Camera panning stays on the map.
+	main.rig.pan_by(Vector3(-1000, 0, -1000))
+	check(main.rig.position.x == 0.0 and main.rig.position.z == 0.0, "Camera pan is clamped to the map")
+
 	# Zeus walks where he is told.
 	var dest := home + Vector2i(-2, -2)
 	check(main.zeus.order_move(dest), "Zeus finds a path")

@@ -10,7 +10,9 @@ var width := Config.MAP_W
 var height := Config.MAP_H
 var tiles := PackedInt32Array()
 var marked := {}          # Vector2i -> true: rock the player wants dug
-var reserved := {}        # Vector2i -> worker: tiles a worker has taken a job on
+var reserved := {}        # Vector2i -> worker: claim/fortify jobs, one worker each
+var diggers := {}         # Vector2i -> Array of workers digging it (up to MAX_DIGGERS)
+var dig_progress := {}    # Vector2i -> seconds of digging done so far
 var throne_cells: Array[Vector2i] = []
 var astar := AStarGrid2D.new()
 
@@ -93,6 +95,8 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	_rebuild_astar()
 	marked.clear()
 	reserved.clear()
+	diggers.clear()
+	dig_progress.clear()
 	_dirty = true
 
 func _put(c: Vector2i, t: int) -> void:
@@ -133,9 +137,13 @@ func toggle_marks(rect: Rect2i, mark: bool) -> int:
 				changed += 1
 			elif not mark and marked.has(c):
 				marked.erase(c)
+				dig_progress.erase(c)
 				changed += 1
 	_dirty = true
 	return changed
+
+func set_mark(c: Vector2i, mark: bool) -> void:
+	toggle_marks(Rect2i(c, Vector2i.ONE), mark)
 
 func dig(c: Vector2i) -> int:
 	## Turns a block into dirt floor. Returns the Offerings it yields.
@@ -170,15 +178,25 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 	var seen := {from: true}
 	var queue: Array[Vector2i] = [from]
 	var claim_job := {}
+	var fortify_job := {}
 	var head := 0
 	while head < queue.size():
 		var c: Vector2i = queue[head]
 		head += 1
 		for d in DIRS:
 			var n: Vector2i = c + d
-			if marked.has(n) and not reserved.has(n):
-				reserved[n] = worker
-				return {"type": "dig", "target": n, "stand": c}
+			if marked.has(n):
+				var crew: Array = diggers.get(n, [])
+				if crew.size() < Config.MAX_DIGGERS and not crew.has(worker):
+					crew.append(worker)
+					diggers[n] = crew
+					return {"type": "dig", "target": n, "stand": c}
+		if fortify_job.is_empty() and Tiles.is_owned_floor(get_tile(c)):
+			for d in DIRS:
+				var w: Vector2i = c + d
+				if get_tile(w) == Tiles.ROCK and not marked.has(w) and not reserved.has(w):
+					fortify_job = {"type": "fortify", "target": w, "stand": c}
+					break
 		if claim_job.is_empty() and get_tile(c) == Tiles.DIRT and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
 		for d in DIRS:
@@ -186,13 +204,33 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 			if not seen.has(n) and is_walkable(n):
 				seen[n] = true
 				queue.append(n)
-	if not claim_job.is_empty():
-		reserved[claim_job["target"]] = worker
-	return claim_job
+	# Claiming beats fortifying; fortifying is what idle Acolytes do.
+	var job := claim_job if not claim_job.is_empty() else fortify_job
+	if not job.is_empty():
+		reserved[job["target"]] = worker
+	return job
 
 func release(c: Vector2i, worker: Object) -> void:
 	if reserved.get(c) == worker:
 		reserved.erase(c)
+	if diggers.has(c):
+		diggers[c].erase(worker)
+		if diggers[c].is_empty():
+			diggers.erase(c)
+
+func add_dig_progress(c: Vector2i, seconds: float) -> int:
+	## One worker's digging this frame. Returns -1 while the tile still stands,
+	## or the Offerings it yields once this worker breaks it.
+	var needed := Config.DIG_TIME
+	match get_tile(c):
+		Tiles.GOLD: needed = Config.GOLD_DIG_TIME
+		Tiles.FORTIFIED: needed = Config.FORTIFIED_DIG_TIME
+	var done: float = dig_progress.get(c, 0.0) + seconds
+	if done < needed:
+		dig_progress[c] = done
+		return -1
+	dig_progress.erase(c)
+	return dig(c)
 
 func nearest_throne_cell(from: Vector2i) -> Vector2i:
 	var best := throne_cells[0]

@@ -1,7 +1,7 @@
 class_name Acolyte
 extends Unit
 ## Worker follower. Digs marked rock, claims dirt next to your floor,
-## and carries gold Offerings back to the Throne.
+## carries gold Offerings back to the Throne, and fortifies walls when there's nothing else to do.
 
 signal offerings_delivered(amount: int)
 
@@ -12,6 +12,7 @@ var job := {}
 var work_left := 0.0
 var carrying := 0
 var _think := 0.0
+var _bob := 0.0
 var _body: MeshInstance3D
 var _gold: MeshInstance3D
 
@@ -45,11 +46,14 @@ func _process(delta: float) -> void:
 			if not is_moving():
 				_arrived()
 		State.WORKING:
-			work_left -= delta
-			_body.position.y = 0.35 + absf(sin(work_left * 12.0)) * 0.08
-			if work_left <= 0.0:
-				_body.position.y = 0.35
-				_finish()
+			_bob += delta
+			_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
+			if job["type"] == "dig":
+				_dig_tick(delta)
+			else:
+				work_left -= delta
+				if work_left <= 0.0:
+					_finish()
 
 func _choose_job() -> void:
 	if carrying > 0:
@@ -74,7 +78,6 @@ func _arrived() -> void:
 			_drop_job()
 		"dig":
 			if map.marked.has(t):
-				work_left = Config.GOLD_DIG_TIME if map.get_tile(t) == Tiles.GOLD else Config.DIG_TIME
 				look_at_cell(t)
 				state = State.WORKING
 			else:
@@ -85,19 +88,37 @@ func _arrived() -> void:
 				state = State.WORKING
 			else:
 				_drop_job()
+		"fortify":
+			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
+				work_left = Config.FORTIFY_TIME
+				look_at_cell(t)
+				state = State.WORKING
+			else:
+				_drop_job()
 		_:
 			_drop_job()
+
+func _dig_tick(delta: float) -> void:
+	## Up to MAX_DIGGERS Acolytes share one tile's progress; whoever breaks it takes the gold.
+	var t: Vector2i = job["target"]
+	if not map.marked.has(t):
+		_drop_job()
+		return
+	var got := map.add_dig_progress(t, delta)
+	if got >= 0:
+		carrying += got
+		_gold.visible = carrying > 0
+		_drop_job()
 
 func _finish() -> void:
 	var t: Vector2i = job["target"]
 	match job["type"]:
-		"dig":
-			if map.marked.has(t):
-				carrying += map.dig(t)
-				_gold.visible = carrying > 0
 		"claim":
 			if map.get_tile(t) == Tiles.DIRT:
 				map.set_tile(t, Tiles.CLAIMED)
+		"fortify":
+			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
+				map.set_tile(t, Tiles.FORTIFIED)
 	_drop_job()
 
 func _drop_job() -> void:
@@ -106,6 +127,7 @@ func _drop_job() -> void:
 	job = {}
 	state = State.IDLE
 	_think = 0.0
+	_body.position.y = 0.35
 
 func look_at_cell(c: Vector2i) -> void:
 	var to := GameMap.cell_to_world(c) - position

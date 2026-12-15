@@ -22,6 +22,8 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
 | `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
 | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
+| `fortified_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
+| `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
 | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
 | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
 | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
