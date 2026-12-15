@@ -122,8 +122,25 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.place_room(ring[3], Rooms.DORMITORY)
 	check(main.try_arrival() == null, "Beds alone don't attract anyone")
 	main.place_room(ring[4], Rooms.BARRACKS)
+	check(main.try_arrival() == null, "Nobody arrives until the Pilgrim Gate is claimed")
+	# Claim the gate: once your floor touches it, an Acolyte claims it.
+	var gate: Vector2i = map.gate_center()
+	check(map.get_tile(gate) == Tiles.GATE and not map.gate_owned, "Pilgrim Gate starts unclaimed in the rock")
+	var beside := gate + Vector2i(-2, 0)
+	map.set_tile(beside, Tiles.CLAIMED)
+	var job := map.find_job(beside, self)
+	check(job.get("type") == "claim" and map.get_tile(job["target"]) == Tiles.GATE, "Gate becomes a claim job once your floor reaches it")
+	map.release(job["target"], self)
+	map.claim(job["target"])
+	check(map.gate_owned and map.is_owned(gate), "Claiming one gate tile claims the gate")
 	var h: Follower = main.try_arrival()
 	check(h != null and h.kind == Follower.Kind.HOPLITE, "A Hoplite arrives once there's a Barracks")
+	check(h.cell() == gate, "He arrives at the gate")
+	# Connect the gate to the temple so followers can walk in (tests only).
+	for x in range(home.x + 4, gate.x - 1):
+		map.set_tile(Vector2i(x, home.y), Tiles.CLAIMED)
+	for y in range(home.y, gate.y + 1):
+		map.set_tile(Vector2i(gate.x - 2, y), Tiles.CLAIMED)
 	for i in 9:
 		main.place_room(ring[10 + i], Rooms.SHRINE)
 	check(Follower.Kind.ORACLE in main.eligible_kinds(), "9 Shrine tiles attract Oracles")

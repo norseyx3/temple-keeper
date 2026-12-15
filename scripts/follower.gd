@@ -174,15 +174,18 @@ func pay(paid: bool) -> void:
 		leave()
 
 func leave() -> void:
-	## Gives up on your faith and walks out through the Throne room.
+	## Gives up on your faith and walks out through the Pilgrim Gate.
 	if state == State.LEAVING:
 		return
 	_end_activity()
 	map.free_bed(self)
 	bed = NONE
 	state = State.LEAVING
-	if not walk_to(map.nearest_throne_cell(cell())):
+	if not walk_to(_exit()):
 		game.follower_left(self)
+
+func _exit() -> Vector2i:
+	return map.gate_center() if map.gate_owned else map.nearest_throne_cell(cell())
 
 func picked_up() -> void:
 	if state != State.LEAVING:
@@ -192,6 +195,6 @@ func picked_up() -> void:
 func dropped(at: Vector3) -> void:
 	super(at)
 	if state == State.LEAVING:
-		walk_to(map.nearest_throne_cell(cell()))
+		walk_to(_exit())
 	else:
 		_think = 0.5

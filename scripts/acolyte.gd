@@ -82,7 +82,7 @@ func _arrived() -> void:
 			else:
 				_drop_job()
 		"claim":
-			if map.get_tile(t) == Tiles.DIRT:
+			if map.get_tile(t) == Tiles.DIRT or (map.get_tile(t) == Tiles.GATE and not map.gate_owned):
 				work_left = Config.CLAIM_TIME
 				state = State.WORKING
 			else:
@@ -113,8 +113,7 @@ func _finish() -> void:
 	var t: Vector2i = job["target"]
 	match job["type"]:
 		"claim":
-			if map.get_tile(t) == Tiles.DIRT:
-				map.set_tile(t, Tiles.CLAIMED)
+			map.claim(t)
 		"fortify":
 			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
 				map.set_tile(t, Tiles.FORTIFIED)

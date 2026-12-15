@@ -35,6 +35,12 @@ func _run() -> void:
 	for i in 60 * 12:
 		await process_frame
 	main.rig.position = GameMap.cell_to_world(home) + Vector3(2, 0, 1)
+	if args.size() > 1 and args[1] == "gate":
+		main.map.claim(main.map.gate_center())
+		for x in range(-2, 3):
+			main.map.dig(main.map.gate_center() + Vector2i(x, -2))
+		main.rig.position = GameMap.cell_to_world(main.map.gate_center())
+		main.rig.zoom = 9.0
 	for i in 10:
 		await process_frame
 	root.get_texture().get_image().save_png(out)

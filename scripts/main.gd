@@ -30,6 +30,7 @@ var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
 var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
+var _gate_light: OmniLight3D
 var _hud: Label
 
 
@@ -39,6 +40,7 @@ func _ready() -> void:
 	add_child(map)
 	map.generate()
 	_build_throne()
+	_build_gate()
 	var home := map.throne_cells[4]
 	rig = CameraRig.new()
 	add_child(rig)
@@ -123,13 +125,12 @@ func eligible_kinds() -> Array[int]:
 	return kinds
 
 func try_arrival() -> Follower:
-	## A follower arrives at the Throne if there's a free bed and a room that attracts them.
+	## A follower walks in through your Pilgrim Gate if there's a free bed and a room that attracts them.
 	var kinds := eligible_kinds()
-	if kinds.is_empty() or map.free_beds() <= 0:
+	if not map.gate_owned or kinds.is_empty() or map.free_beds() <= 0:
 		return null
 	var kind: int = kinds[_rng.randi() % kinds.size()]
-	var c: Vector2i = map.throne_cells[_rng.randi() % map.throne_cells.size()]
-	return spawn_follower(kind, c)
+	return spawn_follower(kind, map.gate_center())
 
 func _tick_economy(delta: float) -> void:
 	faith += Config.THRONE_FAITH_RATE * delta
@@ -278,7 +279,7 @@ func pick_up(a: Unit) -> void:
 
 func drop_at(c: Vector2i) -> bool:
 	## Followers can only be dropped on your own floor.
-	if hand.is_empty() or not Tiles.is_owned_floor(map.get_tile(c)):
+	if hand.is_empty() or not map.is_owned(c):
 		return false
 	var a: Unit = hand.pop_back()
 	a.dropped(GameMap.cell_to_world(c))
@@ -381,6 +382,45 @@ func _build_throne() -> void:
 	light.omni_range = 7.0
 	light.position = Vector3(0, 2.5, 0.5)
 	throne.add_child(light)
+
+func _build_gate() -> void:
+	## A small temple front: steps, six columns, an architrave and a pediment.
+	var gate := Node3D.new()
+	gate.name = "PilgrimGate"
+	gate.position = GameMap.cell_to_world(map.gate_center())
+	add_child(gate)
+	var marble := StandardMaterial3D.new()
+	marble.albedo_color = Color(0.88, 0.87, 0.82)
+	_box(gate, Vector3(2.8, 0.12, 2.8), Vector3(0, 0.06, 0), marble)
+	_box(gate, Vector3(2.5, 0.12, 2.5), Vector3(0, 0.18, 0), marble)
+	for x in [-1.0, 0.0, 1.0]:
+		for z in [-0.9, 0.9]:
+			var col := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.11
+			cm.bottom_radius = 0.13
+			cm.height = 1.5
+			cm.material = marble
+			col.mesh = cm
+			col.position = Vector3(x, 0.24 + 0.75, z)
+			gate.add_child(col)
+	_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), marble)
+	var ped := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(2.6, 0.5, 2.2)
+	pm.material = marble
+	ped.mesh = pm
+	ped.position = Vector3(0, 2.17, 0)
+	gate.add_child(ped)
+	_gate_light = OmniLight3D.new()
+	_gate_light.light_color = Color(0.6, 0.6, 0.6)
+	_gate_light.light_energy = 0.4
+	_gate_light.omni_range = 5.0
+	_gate_light.position = Vector3(0, 1.2, 0)
+	gate.add_child(_gate_light)
+	map.gate_claimed.connect(func():
+		_gate_light.light_color = Color(0.55, 0.75, 1.0)
+		_gate_light.light_energy = 2.0)
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()

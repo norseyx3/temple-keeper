@@ -9,7 +9,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 
 ## How followers work
 
-- **Arriving:** every 20 seconds, if you have a free Dormitory bed, a follower appears at the Throne. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles.
+- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles.
 - **Needs:** they get hungry (eat olives at the Olive Grove) and tired (sleep in their own Dormitory bed). No bed or starving = mood falls.
 - **Work:** Hoplites train in the Barracks; Oracles pray at the Shrine for Faith. The Throne also makes a little Faith.
 - **Wages:** every 2 minutes, Hoplites cost 30 and Oracles 40 Offerings. Unpaid followers get much unhappier; at zero mood they walk out.

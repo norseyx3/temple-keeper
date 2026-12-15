@@ -14,6 +14,9 @@ var reserved := {}        # Vector2i -> worker: claim/fortify jobs, one worker e
 var diggers := {}         # Vector2i -> Array of workers digging it (up to MAX_DIGGERS)
 var dig_progress := {}    # Vector2i -> seconds of digging done so far
 var throne_cells: Array[Vector2i] = []
+var gate_cells: Array[Vector2i] = []
+var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
+signal gate_claimed
 var rooms := {}           # Vector2i -> room type (on claimed floor)
 var room_counts := {}     # room type -> number of tiles
 var olives := {}          # Olive Grove tile -> olives ready to eat
@@ -56,6 +59,24 @@ func set_tile(c: Vector2i, t: int) -> void:
 	_dirty = true
 	tile_changed.emit(c)
 
+func is_owned(c: Vector2i) -> bool:
+	var t := get_tile(c)
+	return Tiles.is_owned_floor(t) or (t == Tiles.GATE and gate_owned)
+
+func claim(c: Vector2i) -> void:
+	## An Acolyte finished claiming this tile.
+	match get_tile(c):
+		Tiles.DIRT:
+			set_tile(c, Tiles.CLAIMED)
+		Tiles.GATE:
+			if not gate_owned:
+				gate_owned = true
+				_dirty = true
+				gate_claimed.emit()
+
+func gate_center() -> Vector2i:
+	return gate_cells[4]
+
 func is_walkable(c: Vector2i) -> bool:
 	return in_bounds(c) and Tiles.is_walkable(get_tile(c))
 
@@ -91,6 +112,18 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 		for x in range(28, 36):
 			if Vector2(x - 31.5, (y - (height / 2 - 5)) * 1.3).length() < 4.2:
 				_put(Vector2i(x, y), Tiles.WATER)
+	# The Pilgrim Gate: a 3x3 temple front buried in the rock, south-east of home.
+	gate_owned = false
+	gate_cells.clear()
+	var gate := home + Vector2i(10, 8)
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if get_tile(gate + Vector2i(x, y)) != Tiles.ROCK:
+				_put(gate + Vector2i(x, y), Tiles.ROCK)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			_put(gate + Vector2i(x, y), Tiles.GATE)
+			gate_cells.append(gate + Vector2i(x, y))
 	# Starting temple: 7x7 claimed floor with the 3x3 Throne in the middle.
 	throne_cells.clear()
 	for y in range(-3, 4):
@@ -205,13 +238,15 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 					crew.append(worker)
 					diggers[n] = crew
 					return {"type": "dig", "target": n, "stand": c}
-		if fortify_job.is_empty() and Tiles.is_owned_floor(get_tile(c)):
+		if fortify_job.is_empty() and is_owned(c):
 			for d in DIRS:
 				var w: Vector2i = c + d
 				if get_tile(w) == Tiles.ROCK and not marked.has(w) and not reserved.has(w):
 					fortify_job = {"type": "fortify", "target": w, "stand": c}
 					break
 		if claim_job.is_empty() and get_tile(c) == Tiles.DIRT and not reserved.has(c) and _touches_owned(c):
+			claim_job = {"type": "claim", "target": c, "stand": c}
+		if claim_job.is_empty() and get_tile(c) == Tiles.GATE and not gate_owned and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
 		for d in DIRS:
 			var n: Vector2i = c + d
@@ -347,7 +382,7 @@ func free_beds() -> int:
 func random_owned_near(from: Vector2i, radius: int, rng: RandomNumberGenerator) -> Vector2i:
 	for i in 12:
 		var c := from + Vector2i(rng.randi_range(-radius, radius), rng.randi_range(-radius, radius))
-		if Tiles.is_owned_floor(get_tile(c)):
+		if is_owned(c):
 			return c
 	return Vector2i(-1, -1)
 
@@ -370,7 +405,7 @@ func nearest_throne_cell(from: Vector2i) -> Vector2i:
 
 func _touches_owned(c: Vector2i) -> bool:
 	for d in DIRS:
-		if Tiles.is_owned_floor(get_tile(c + d)):
+		if is_owned(c + d):
 			return true
 	return false
 
