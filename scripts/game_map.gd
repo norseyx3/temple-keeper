@@ -14,12 +14,21 @@ var reserved := {}        # Vector2i -> worker: claim/fortify jobs, one worker e
 var diggers := {}         # Vector2i -> Array of workers digging it (up to MAX_DIGGERS)
 var dig_progress := {}    # Vector2i -> seconds of digging done so far
 var throne_cells: Array[Vector2i] = []
+var rooms := {}           # Vector2i -> room type (on claimed floor)
+var room_counts := {}     # room type -> number of tiles
+var olives := {}          # Olive Grove tile -> olives ready to eat
+var occupied := {}        # room tile -> unit using it (eating, training, praying)
+var bed_owner := {}       # Dormitory tile -> follower who sleeps there
+var treasury_fill := 0.0  # 0-1, drawn as gold piles
+var _grove_timer := 0.0
 var astar := AStarGrid2D.new()
 
 var _layers := {}         # mesh key -> MultiMeshInstance3D
 var _mark_layer: MultiMeshInstance3D
 var _preview_layer: MultiMeshInstance3D
 var _dirty := true
+var _prop_keys := {}
+var _prop_offsets := {}
 
 
 func _ready() -> void:
@@ -95,6 +104,11 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	_rebuild_astar()
 	marked.clear()
 	reserved.clear()
+	rooms.clear()
+	room_counts.clear()
+	olives.clear()
+	occupied.clear()
+	bed_owner.clear()
 	diggers.clear()
 	dig_progress.clear()
 	_dirty = true
@@ -232,6 +246,121 @@ func add_dig_progress(c: Vector2i, seconds: float) -> int:
 	dig_progress.erase(c)
 	return dig(c)
 
+# ---------- rooms ----------
+
+func can_place_room(c: Vector2i) -> bool:
+	return get_tile(c) == Tiles.CLAIMED and not rooms.has(c)
+
+func place_room(c: Vector2i, r: int) -> bool:
+	if not can_place_room(c):
+		return false
+	rooms[c] = r
+	room_counts[r] = room_count(r) + 1
+	if r == Rooms.GROVE:
+		olives[c] = 1
+	_dirty = true
+	return true
+
+func sell_room(c: Vector2i) -> int:
+	## Removes the room from this tile. Returns the room type, or -1 if there was none.
+	if not rooms.has(c):
+		return -1
+	var r: int = rooms[c]
+	rooms.erase(c)
+	room_counts[r] = room_count(r) - 1
+	olives.erase(c)
+	occupied.erase(c)
+	if bed_owner.has(c):
+		var owner = bed_owner[c]
+		bed_owner.erase(c)
+		if is_instance_valid(owner):
+			owner.bed = Vector2i(-1, -1)
+	_dirty = true
+	return r
+
+func room_at(c: Vector2i) -> int:
+	return rooms.get(c, -1)
+
+func room_count(r: int) -> int:
+	return room_counts.get(r, 0)
+
+func room_cells(r: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for c in rooms:
+		if rooms[c] == r:
+			out.append(c)
+	return out
+
+func nearest_room_cell(r: int, from: Vector2i, free_only := false, need_olive := false) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for c in room_cells(r):
+		if free_only and occupied.has(c):
+			continue
+		if need_olive and olives.get(c, 0) <= 0:
+			continue
+		var d := Vector2(c - from).length_squared()
+		if d < best_d:
+			best_d = d
+			best = c
+	return best
+
+func claim_spot(r: int, from: Vector2i, unit: Object, need_olive := false) -> Vector2i:
+	## Finds the nearest free tile of a room and reserves it for the unit.
+	var c := nearest_room_cell(r, from, true, need_olive)
+	if c.x >= 0:
+		occupied[c] = unit
+	return c
+
+func release_spot(c: Vector2i, unit: Object) -> void:
+	if occupied.get(c) == unit:
+		occupied.erase(c)
+
+func take_olive(c: Vector2i) -> bool:
+	if olives.get(c, 0) <= 0:
+		return false
+	olives[c] -= 1
+	_dirty = true
+	return true
+
+func total_olives() -> int:
+	var n := 0
+	for c in olives:
+		n += olives[c]
+	return n
+
+func assign_bed(unit: Object) -> Vector2i:
+	for c in room_cells(Rooms.DORMITORY):
+		if not bed_owner.has(c):
+			bed_owner[c] = unit
+			return c
+	return Vector2i(-1, -1)
+
+func free_bed(unit: Object) -> void:
+	for c in bed_owner.keys():
+		if bed_owner[c] == unit:
+			bed_owner.erase(c)
+
+func free_beds() -> int:
+	return room_count(Rooms.DORMITORY) - bed_owner.size()
+
+func random_owned_near(from: Vector2i, radius: int, rng: RandomNumberGenerator) -> Vector2i:
+	for i in 12:
+		var c := from + Vector2i(rng.randi_range(-radius, radius), rng.randi_range(-radius, radius))
+		if Tiles.is_owned_floor(get_tile(c)):
+			return c
+	return Vector2i(-1, -1)
+
+func nearest_storage_cell(from: Vector2i) -> Vector2i:
+	## Gold goes to the nearest Treasury, or to the Throne if there is none.
+	var t := nearest_room_cell(Rooms.TREASURY, from)
+	return t if t.x >= 0 else nearest_throne_cell(from)
+
+func set_treasury_fill(f: float) -> void:
+	if not is_equal_approx(f, treasury_fill):
+		treasury_fill = f
+		_dirty = true
+
 func nearest_throne_cell(from: Vector2i) -> Vector2i:
 	var best := throne_cells[0]
 	for c in throne_cells:
@@ -256,7 +385,14 @@ func set_preview(cells: Array[Vector2i]) -> void:
 		var y := Config.WALL_HEIGHT if Tiles.is_block(get_tile(c)) else 0.0
 		mm.set_instance_transform(i, Transform3D(Basis(), cell_to_world(c) + Vector3(0, y, 0)))
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_grove_timer += delta
+	if _grove_timer >= Config.GROVE_GROW_TIME:
+		_grove_timer = 0.0
+		for c in olives:
+			if olives[c] < Config.GROVE_MAX_OLIVES:
+				olives[c] += 1
+				_dirty = true
 	if _dirty:
 		_dirty = false
 		_redraw()
@@ -268,13 +404,31 @@ func _redraw() -> void:
 	for y in height:
 		for x in width:
 			var t := tiles[y * width + x]
-			per_key[Tiles.INFO[t]["name"]].append(Vector3(x + 0.5, 0, y + 0.5))
+			var c := Vector2i(x, y)
+			var key: String = Tiles.INFO[t]["name"]
+			if t == Tiles.CLAIMED and rooms.has(c):
+				key = Rooms.INFO[rooms[c]]["art"]
+			per_key[key].append(Vector3(x + 0.5, 0, y + 0.5))
+	# Furniture on room tiles.
+	for c in rooms:
+		var r: int = rooms[c]
+		var parts: Array = _prop_keys.get(r, [])
+		for i in parts.size():
+			var pos: Vector3 = cell_to_world(c) + _prop_offsets[r][i]
+			if r == Rooms.GROVE and i == 1:
+				# Canopy shrinks as olives are eaten.
+				per_key[parts[i]].append(Transform3D(Basis().scaled(Vector3.ONE * (0.6 + 0.15 * olives.get(c, 0))), pos))
+			else:
+				per_key[parts[i]].append(pos)
+		if r == Rooms.TREASURY and treasury_fill > 0.01:
+			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
 	for key in _layers:
 		var mm: MultiMesh = _layers[key].multimesh
 		var list: Array = per_key[key]
 		mm.instance_count = list.size()
 		for i in list.size():
-			mm.set_instance_transform(i, Transform3D(Basis(), list[i]))
+			var item = list[i]
+			mm.set_instance_transform(i, item if item is Transform3D else Transform3D(Basis(), item))
 	var mm2 := _mark_layer.multimesh
 	mm2.instance_count = marked.size()
 	var j := 0
@@ -293,6 +447,38 @@ func _build_layers() -> void:
 			var y := -0.12 if t == Tiles.WATER else 0.0
 			mesh = TileArt.floor_mesh(name_key, info["color"], y)
 		_layers[name_key] = _make_layer(mesh)
+	for r in Rooms.INFO:
+		var info: Dictionary = Rooms.INFO[r]
+		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))
+		var keys := []
+		var offsets := []
+		var parts := Rooms.props(r)
+		for i in parts.size():
+			var k := "prop_%d_%d" % [r, i]
+			_layers[k] = _make_layer(parts[i][0])
+			keys.append(k)
+			offsets.append(parts[i][1])
+		_prop_keys[r] = keys
+		_prop_offsets[r] = offsets
+	var pile := BoxMesh.new()
+	pile.size = Vector3(0.7, 0.5, 0.7)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(1.0, 0.8, 0.25)
+	pm.metallic = 0.7
+	pm.roughness = 0.35
+	pile.material = pm
+	# Pile mesh sits on the floor: shift it up so scaling grows it from the ground.
+	var pile_mesh := ArrayMesh.new()
+	var st := SurfaceTool.new()
+	st.create_from(pile, 0)
+	var arrays := st.commit_to_arrays()
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in verts.size():
+		verts[i].y += 0.25
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	pile_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	pile_mesh.surface_set_material(0, pm)
+	_layers["gold_pile"] = _make_layer(pile_mesh)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))

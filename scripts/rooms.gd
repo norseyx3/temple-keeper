@@ -1,0 +1,63 @@
+class_name Rooms
+extends RefCounted
+## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
+
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS }
+const SELL := -2
+
+const INFO := {
+	TREASURY:  {"label": "Treasury",    "art": "room_treasury",  "cost": 50,  "color": Color(0.45, 0.36, 0.16)},
+	DORMITORY: {"label": "Dormitory",   "art": "room_dormitory", "cost": 50,  "color": Color(0.42, 0.30, 0.34)},
+	GROVE:     {"label": "Olive Grove", "art": "room_grove",     "cost": 75,  "color": Color(0.30, 0.40, 0.20)},
+	SHRINE:    {"label": "Shrine",      "art": "room_shrine",    "cost": 100, "color": Color(0.32, 0.38, 0.55)},
+	BARRACKS:  {"label": "Barracks",    "art": "room_barracks",  "cost": 100, "color": Color(0.48, 0.28, 0.22)},
+}
+
+static func props(r: int) -> Array:
+	## Simple placeholder furniture: [mesh, offset] pairs drawn on every tile of the room.
+	var out := []
+	match r:
+		DORMITORY:
+			out.append([_box(Vector3(0.55, 0.18, 0.8), Color(0.55, 0.42, 0.3)), Vector3(0, 0.09, 0)])
+			out.append([_box(Vector3(0.5, 0.06, 0.55), Color(0.85, 0.82, 0.75)), Vector3(0, 0.21, 0.1)])
+			out.append([_box(Vector3(0.4, 0.08, 0.16), Color(0.95, 0.95, 0.9)), Vector3(0, 0.22, -0.28)])
+		GROVE:
+			out.append([_cyl(0.05, 0.6, Color(0.4, 0.3, 0.2)), Vector3(0, 0.3, 0)])
+			out.append([_sphere(0.3, Color(0.35, 0.5, 0.25)), Vector3(0, 0.75, 0)])
+		SHRINE:
+			out.append([_box(Vector3(0.36, 0.5, 0.36), Color(0.85, 0.85, 0.8)), Vector3(0, 0.25, 0)])
+			out.append([_sphere(0.1, Color(0.6, 0.8, 1.0), true), Vector3(0, 0.6, 0)])
+		BARRACKS:
+			out.append([_cyl(0.06, 0.7, Color(0.45, 0.32, 0.2)), Vector3(0, 0.35, 0)])
+			out.append([_box(Vector3(0.5, 0.08, 0.08), Color(0.45, 0.32, 0.2)), Vector3(0, 0.55, 0)])
+			out.append([_sphere(0.11, Color(0.7, 0.6, 0.4)), Vector3(0, 0.78, 0)])
+	return out
+
+static func _mat(c: Color, glow := false) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	if glow:
+		m.emission_enabled = true
+		m.emission = c
+	return m
+
+static func _box(size: Vector3, c: Color) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = size
+	b.material = _mat(c)
+	return b
+
+static func _cyl(r: float, h: float, c: Color) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = r
+	m.bottom_radius = r
+	m.height = h
+	m.material = _mat(c)
+	return m
+
+static func _sphere(r: float, c: Color, glow := false) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2
+	s.material = _mat(c, glow)
+	return s

@@ -9,7 +9,14 @@ var map: GameMap
 var rig: CameraRig
 var zeus: Zeus
 var acolytes: Array[Acolyte] = []
+var followers: Array[Follower] = []
 var offerings := Config.START_OFFERINGS
+var faith := 0.0
+var room_tool := -1          # -1 = digging; a Rooms type; or Rooms.SELL
+var payday_in := Config.PAYDAY_INTERVAL
+var _arrival_in := Config.ARRIVAL_INTERVAL
+var _rng := RandomNumberGenerator.new()
+var _room_buttons := {}
 
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
@@ -17,7 +24,7 @@ var _drag_start := Vector2i.ZERO
 var _drag_mark := true
 var _last_paint := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
-var hand: Array[Acolyte] = []   # picked-up followers, last in = first out
+var hand: Array[Unit] = []   # picked-up Acolytes and followers, last in = first out
 var _right_down := false
 var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
@@ -48,13 +55,98 @@ func spawn_acolyte(c: Vector2i) -> Acolyte:
 	var a := Acolyte.new()
 	a.map = map
 	a.position = GameMap.cell_to_world(c)
-	a.offerings_delivered.connect(func(n: int): offerings += n)
+	a.game = self
 	add_child(a)
 	acolytes.append(a)
 	return a
 
-func _process(_delta: float) -> void:
-	_hud.text = "Offerings: %d     Acolytes: %d     Marked: %d     In hand: %d" % [offerings, acolytes.size(), map.marked.size(), hand.size()]
+func spawn_follower(kind: int, c: Vector2i) -> Follower:
+	var f := Follower.new()
+	f.kind = kind
+	f.map = map
+	f.game = self
+	f.position = GameMap.cell_to_world(c)
+	add_child(f)
+	followers.append(f)
+	return f
+
+func follower_left(f: Follower) -> void:
+	hand.erase(f)
+	followers.erase(f)
+	map.free_bed(f)
+	f.queue_free()
+
+
+# ---------- economy ----------
+
+func storage_capacity() -> int:
+	return Config.THRONE_STORE + Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+
+func storage_space() -> int:
+	return maxi(0, storage_capacity() - offerings)
+
+func deposit(n: int) -> int:
+	## Stores up to n Offerings. Returns how many fit.
+	var accepted := mini(n, storage_space())
+	offerings += accepted
+	return accepted
+
+func spend(n: int) -> bool:
+	if offerings < n:
+		return false
+	offerings -= n
+	return true
+
+func place_room(c: Vector2i, r: int) -> bool:
+	if not map.can_place_room(c) or offerings < Rooms.INFO[r]["cost"]:
+		return false
+	spend(Rooms.INFO[r]["cost"])
+	return map.place_room(c, r)
+
+func sell_room(c: Vector2i) -> bool:
+	var r := map.sell_room(c)
+	if r < 0:
+		return false
+	offerings = mini(offerings + Rooms.INFO[r]["cost"] / 2, storage_capacity())
+	return true
+
+func payday() -> void:
+	for f in followers.duplicate():
+		f.pay(spend(f.wage()))
+
+func eligible_kinds() -> Array[int]:
+	var kinds: Array[int] = []
+	if map.room_count(Rooms.BARRACKS) >= Config.HOPLITE_BARRACKS_MIN:
+		kinds.append(Follower.Kind.HOPLITE)
+	if map.room_count(Rooms.SHRINE) >= Config.ORACLE_SHRINE_MIN:
+		kinds.append(Follower.Kind.ORACLE)
+	return kinds
+
+func try_arrival() -> Follower:
+	## A follower arrives at the Throne if there's a free bed and a room that attracts them.
+	var kinds := eligible_kinds()
+	if kinds.is_empty() or map.free_beds() <= 0:
+		return null
+	var kind: int = kinds[_rng.randi() % kinds.size()]
+	var c: Vector2i = map.throne_cells[_rng.randi() % map.throne_cells.size()]
+	return spawn_follower(kind, c)
+
+func _tick_economy(delta: float) -> void:
+	faith += Config.THRONE_FAITH_RATE * delta
+	payday_in -= delta
+	if payday_in <= 0.0:
+		payday_in = Config.PAYDAY_INTERVAL
+		payday()
+	_arrival_in -= delta
+	if _arrival_in <= 0.0:
+		_arrival_in = Config.ARRIVAL_INTERVAL
+		try_arrival()
+	var store := Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
+
+func _process(delta: float) -> void:
+	_tick_economy(delta)
+	_update_hud()
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
@@ -68,8 +160,7 @@ func _process(_delta: float) -> void:
 		var steps := maxi(absi(c.x - _last_paint.x), absi(c.y - _last_paint.y))
 		for i in range(1, steps + 1):
 			var t := float(i) / steps
-			var cell := Vector2i(roundi(lerpf(_last_paint.x, c.x, t)), roundi(lerpf(_last_paint.y, c.y, t)))
-			map.set_mark(cell, _drag_mark)
+			_apply_tool(Vector2i(roundi(lerpf(_last_paint.x, c.x, t)), roundi(lerpf(_last_paint.y, c.y, t))))
 		_last_paint = c
 	if _drag == Drag.RECT:
 		var cells: Array[Vector2i] = []
@@ -94,7 +185,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if unit == zeus:
 					zeus.selected = true
 					return
-				if unit is Acolyte:
+				if unit is Acolyte or unit is Follower:
 					pick_up(unit)
 					return
 				zeus.selected = false
@@ -107,10 +198,13 @@ func _unhandled_input(event: InputEvent) -> void:
 						_drag = Drag.RECT
 					else:
 						_drag = Drag.PAINT
-						map.set_mark(c, _drag_mark)
+						_apply_tool(c)
 			elif _drag != Drag.NONE:
 				if _drag == Drag.RECT:
-					map.toggle_marks(_rect(_drag_start, c), _drag_mark)
+					var r := _rect(_drag_start, c)
+					for y in range(r.position.y, r.end.y):
+						for x in range(r.position.x, r.end.x):
+							_apply_tool(Vector2i(x, y))
 				_drag = Drag.NONE
 				_hover = Vector2i(-1, -1)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
@@ -134,9 +228,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _right_dragging:
 			# Keep the grabbed ground point under the cursor.
 			rig.pan_by(_grab_point - _ground_point(event.position))
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		zeus.selected = false
-		_drag = Drag.NONE
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				zeus.selected = false
+				_drag = Drag.NONE
+				set_room_tool(-1)
+			KEY_1: set_room_tool(Rooms.TREASURY)
+			KEY_2: set_room_tool(Rooms.DORMITORY)
+			KEY_3: set_room_tool(Rooms.GROVE)
+			KEY_4: set_room_tool(Rooms.SHRINE)
+			KEY_5: set_room_tool(Rooms.BARRACKS)
+			KEY_X: set_room_tool(Rooms.SELL)
+			KEY_F2:
+				# Debug: summon an Acolyte at the Throne until the real power exists.
+				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
+
+func set_room_tool(t: int) -> void:
+	room_tool = -1 if t == room_tool else t
+	for k in _room_buttons:
+		_room_buttons[k].button_pressed = (k == room_tool)
+
+func _apply_tool(c: Vector2i) -> void:
+	if room_tool == -1:
+		map.set_mark(c, _drag_mark)
+	elif room_tool == Rooms.SELL:
+		sell_room(c)
+	else:
+		place_room(c, room_tool)
 
 func _ground_point(screen_pos: Vector2) -> Vector3:
 	var cam := rig.camera
@@ -151,7 +270,7 @@ func _rect(a: Vector2i, b: Vector2i) -> Rect2i:
 	var hi := Vector2i(maxi(a.x, b.x), maxi(a.y, b.y))
 	return Rect2i(lo, hi - lo + Vector2i.ONE)
 
-func pick_up(a: Acolyte) -> void:
+func pick_up(a: Unit) -> void:
 	if hand.has(a):
 		return
 	a.picked_up()
@@ -161,7 +280,7 @@ func drop_at(c: Vector2i) -> bool:
 	## Followers can only be dropped on your own floor.
 	if hand.is_empty() or not Tiles.is_owned_floor(map.get_tile(c)):
 		return false
-	var a: Acolyte = hand.pop_back()
+	var a: Unit = hand.pop_back()
 	a.dropped(GameMap.cell_to_world(c))
 	return true
 
@@ -174,6 +293,9 @@ func _unit_under(screen_pos: Vector2) -> Unit:
 	for a in acolytes:
 		if not hand.has(a):
 			units.append(a)
+	for f in followers:
+		if not hand.has(f):
+			units.append(f)
 	for u in units:
 		var p := u.global_position + Vector3(0, 0.5, 0)
 		if cam.is_position_behind(p):
@@ -274,13 +396,45 @@ func _build_hud() -> void:
 	add_child(layer)
 	_hud = Label.new()
 	_hud.position = Vector2(16, 12)
-	_hud.add_theme_font_size_override("font_size", 22)
+	_hud.add_theme_font_size_override("font_size", 20)
 	layer.add_child(_hud)
+	var bar := HBoxContainer.new()
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.position = Vector2(16, -92)
+	bar.add_theme_constant_override("separation", 6)
+	layer.add_child(bar)
+	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5"}
+	for r in Rooms.INFO:
+		_add_room_button(bar, r, "%s  %s (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]])
+	_add_room_button(bar, Rooms.SELL, "X  Sell (half back)")
 	var help := Label.new()
-	help.text = "Left-drag: paint dig marks (Shift: rectangle)   |   Click Acolyte: pick up, right-click: drop   |   Click Zeus, right-click: move him   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom"
-	help.add_theme_font_size_override("font_size", 16)
+	help.text = "Left-drag: dig marks, or paint the chosen room (Shift: rectangle)   |   Click a follower: pick up, right-click: drop   |   Click Zeus, right-click: move   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom   |   F2: extra Acolyte (test)"
+	help.add_theme_font_size_override("font_size", 14)
 	help.modulate = Color(1, 1, 1, 0.75)
 	help.anchor_top = 1.0
 	help.anchor_bottom = 1.0
-	help.position = Vector2(16, -36)
+	help.position = Vector2(16, -34)
 	layer.add_child(help)
+
+func _add_room_button(bar: HBoxContainer, r: int, text: String) -> void:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(func(): set_room_tool(r))
+	bar.add_child(b)
+	_room_buttons[r] = b
+
+func _update_hud() -> void:
+	var counts := {}
+	for f in followers:
+		counts[f.kind_name()] = counts.get(f.kind_name(), 0) + 1
+	var tool_name := "Dig"
+	if room_tool == Rooms.SELL:
+		tool_name = "Sell rooms"
+	elif room_tool >= 0:
+		tool_name = "Build " + Rooms.INFO[room_tool]["label"]
+	_hud.text = "Offerings: %d / %d     Faith: %d     Olives: %d     Beds free: %d     Payday in %ds\nAcolytes: %d     Hoplites: %d     Oracles: %d     In hand: %d     Tool: %s" % [
+		offerings, storage_capacity(), int(faith), map.total_olives(), map.free_beds(), int(payday_in),
+		acolytes.size(), counts.get("Hoplite", 0), counts.get("Oracle", 0), hand.size(), tool_name]

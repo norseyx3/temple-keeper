@@ -93,5 +93,82 @@ func _run() -> void:
 	check(main.zeus.cell() == dest, "Zeus arrived (at %s)" % [main.zeus.cell()])
 	check(not main.zeus.order_move(home + Vector2i(-4, 0)), "Zeus cannot walk into rock")
 
+	await _milestone2(main, map, home)
+
 	print("\n%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _milestone2(main, map: GameMap, home: Vector2i) -> void:
+	var ring: Array[Vector2i] = []
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			if absi(x) > 1 or absi(y) > 1:
+				ring.append(home + Vector2i(x, y))
+	main.offerings = 1000
+	check(not main.place_room(home, Rooms.TREASURY), "Can't build on the Throne")
+	check(not main.place_room(Vector2i(0, 0), Rooms.TREASURY), "Can't build on bedrock")
+	check(main.place_room(ring[0], Rooms.TREASURY) and main.place_room(ring[1], Rooms.TREASURY), "Built 2 Treasury tiles")
+	check(main.offerings == 900, "Treasury cost 50 a tile (offerings %d)" % main.offerings)
+	check(main.storage_capacity() == Config.THRONE_STORE + 2 * Config.TREASURY_TILE_STORE, "Treasuries add storage")
+	check(not main.place_room(ring[0], Rooms.DORMITORY), "Can't stack rooms")
+	check(main.deposit(5000) == main.storage_capacity() - 900, "Deposits stop at capacity")
+	check(main.sell_room(ring[1]) and main.offerings == main.storage_capacity() or main.offerings <= main.storage_capacity(), "Selling refunds up to capacity")
+	main.offerings = 1500
+
+	# No followers without the right rooms.
+	check(main.try_arrival() == null, "Nobody arrives with no beds or barracks")
+	main.place_room(ring[2], Rooms.DORMITORY)
+	main.place_room(ring[3], Rooms.DORMITORY)
+	check(main.try_arrival() == null, "Beds alone don't attract anyone")
+	main.place_room(ring[4], Rooms.BARRACKS)
+	var h: Follower = main.try_arrival()
+	check(h != null and h.kind == Follower.Kind.HOPLITE, "A Hoplite arrives once there's a Barracks")
+	for i in 9:
+		main.place_room(ring[10 + i], Rooms.SHRINE)
+	check(Follower.Kind.ORACLE in main.eligible_kinds(), "9 Shrine tiles attract Oracles")
+	var o: Follower = main.spawn_follower(Follower.Kind.ORACLE, home)
+	await frames(30)
+	check(h.bed.x >= 0 and o.bed.x >= 0 and map.free_beds() == 0, "Both followers got a bed")
+	check(main.try_arrival() == null, "No arrivals when the beds are full")
+
+	# Work: the Oracle prays for Faith, the Hoplite trains.
+	var faith_before: float = main.faith
+	await frames(60 * 15)
+	check(main.faith - faith_before > 15 * Config.THRONE_FAITH_RATE + 3.0, "Oracle's prayers add Faith (+%d)" % int(main.faith - faith_before))
+	check(h.xp > 0.0, "Hoplite trained (xp %.1f)" % h.xp)
+
+	# Hunger: they walk to the Olive Grove and eat.
+	main.place_room(ring[5], Rooms.GROVE)
+	main.place_room(ring[6], Rooms.GROVE)
+	map.olives[ring[5]] = 3
+	h.hunger = 85.0
+	h._end_activity()
+	await frames(60 * 10)
+	check(h.hunger < 60.0, "Hungry Hoplite ate (hunger %d)" % int(h.hunger))
+
+	# Sleep: a tired follower goes to bed and wakes rested.
+	o.energy = 10.0
+	o._end_activity()
+	await frames(60 * 6)
+	check(o.state == Follower.State.SLEEPING or o.energy > 50.0, "Tired Oracle sleeps")
+
+	# Payday: paid followers cheer up, unpaid ones sulk and eventually leave.
+	main.offerings = 1000
+	var mood_before: float = o.mood
+	main.payday()
+	check(main.offerings == 1000 - h.wage() - o.wage(), "Payday costs wages (%d left)" % main.offerings)
+	main.offerings = 0
+	h.mood = 20.0
+	main.payday()
+	check(h.state == Follower.State.LEAVING, "Unpaid, unhappy Hoplite leaves")
+	await frames(60 * 8)
+	check(main.followers.size() == 1, "Hoplite has gone")
+	check(map.free_beds() == 1, "His bed is free again")
+
+	# Zeus cheers up followers near him.
+	o.mood = 50.0
+	o._end_activity()
+	main.zeus.position = o.position
+	await frames(60)
+	check(o.mood > 50.0 + Config.CONTENT_MOOD_RATE, "Zeus nearby lifts mood (%.1f)" % o.mood)
