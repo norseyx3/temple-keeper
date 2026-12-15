@@ -50,6 +50,8 @@ func _run() -> void:
 			await process_frame
 		main.rig.position = GameMap.cell_to_world(home + Vector2i(5, 0))
 		main.rig.zoom = 10.0
+		main.announce("Tidecallers have broken into your temple!", Color(1.0, 0.35, 0.3))
+		main.announce("A Hoplite has come through the Pilgrim Gate.", Color(0.7, 0.9, 1.0))
 	if args.size() > 1 and args[1] == "rival":
 		main.rig.position = GameMap.cell_to_world(main.map.rival_center())
 		for x in range(-6, 4):

@@ -24,6 +24,9 @@ var _hp_mat: StandardMaterial3D
 var _bar_height := 1.2
 
 
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE   # freezes when the game is paused
+
 func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
 	max_hp = hp_
 	hp = hp_

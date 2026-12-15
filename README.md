@@ -31,6 +31,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | 1 to 5, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks), then left-drag on claimed floor to paint it |
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
+| P or Space | Pause |
 | Esc | Back to digging |
 | F2 | Summon an extra Acolyte (testing only) |
 | Mouse wheel | Zoom |

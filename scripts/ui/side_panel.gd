@@ -23,6 +23,9 @@ var _room_counts := {}
 var _power_buttons := {}
 var _follower_rows := {}
 var _map_timer := 0.0
+var _log: VBoxContainer
+var _pause_label: Label
+const MESSAGE_TIME := 8.0
 
 
 func setup(g: Node) -> void:
@@ -83,6 +86,22 @@ func setup(g: Node) -> void:
 	tabs.add_child(_powers_tab())
 	tabs.add_child(_followers_tab())
 
+	# Announcements, top centre of the screen, newest at the bottom.
+	_log = VBoxContainer.new()
+	_log.position = Vector2(WIDTH + 24, 16)
+	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_log)
+	_pause_label = Label.new()
+	_pause_label.text = "PAUSED  (P or Space to resume)"
+	_pause_label.add_theme_font_size_override("font_size", 34)
+	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_pause_label.add_theme_constant_override("outline_size", 6)
+	_pause_label.anchor_left = 0.5
+	_pause_label.anchor_right = 0.5
+	_pause_label.position = Vector2(-120, 120)
+	_pause_label.visible = false
+	_pause_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_pause_label)
 	_tool_label = _label(col, "", 13, Color(0.9, 0.9, 0.7))
 	_hand_label = _label(col, "", 13, Color(0.9, 0.8, 0.6))
 	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -169,11 +188,35 @@ func _followers_tab() -> Control:
 		_follower_rows[key] = b
 	return box
 
+func add_message(text: String, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 5)
+	l.set_meta("age", 0.0)
+	_log.add_child(l)
+	while _log.get_child_count() > 6:
+		_log.get_child(0).free()
+
+func set_paused(p: bool) -> void:
+	_pause_label.visible = p
+
+func _age_messages(delta: float) -> void:
+	for l in _log.get_children():
+		var age: float = l.get_meta("age") + delta
+		l.set_meta("age", age)
+		l.modulate.a = clampf((MESSAGE_TIME - age) / 1.5, 0.0, 1.0)
+		if age > MESSAGE_TIME:
+			l.queue_free()
+
 func set_tool(t: int) -> void:
 	for k in _room_buttons:
 		_room_buttons[k].button_pressed = (k == t)
 
 func refresh(delta: float) -> void:
+	_age_messages(delta)
 	var cap: int = game.storage_capacity()
 	_offer_label.text = "Offerings  %d / %d" % [game.offerings, cap]
 	_offer_bar.max_value = cap

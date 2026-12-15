@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.0: announcements and pause (iteration)
+- Messages at the top of the screen for things you need to know: raid warning 15s ahead, raid setting out, intruders in your temple, Throne under attack, Zeus fallen and returned, Poseidon slain, Thrones broken, gate claimed, follower arrived, left or died, payday paid or unpaid
+- P or Space pauses the game; you can still look around, use the panel and the minimap
+
 ## v0.3.1: Poseidon's Tidecallers (END OF THE ORIGINAL PLAN)
 This is the last step of the original three-milestone plan: level 1 is playable from start to victory or defeat.
 - Poseidon's temple in the east: sea-green floor, a coral-and-bronze Throne (1,500 hp), Poseidon himself (320 hp, trident) and 2 guards

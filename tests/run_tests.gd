@@ -327,6 +327,16 @@ func _rival_faith() -> void:
 	check(is_instance_valid(h) and not h.dead, "Hoplite survived")
 	check(main.faith >= Config.KILL_FAITH, "Kills give Faith")
 
+	# Announcements and pause.
+	check(main.messages.size() > 0, "Events are announced (%d so far)" % main.messages.size())
+	var raid_before: float = main.raid_in
+	main.toggle_pause()
+	await frames(30)
+	check(paused and main.raid_in == raid_before, "Pause stops the clock")
+	main.toggle_pause()
+	await frames(30)
+	check(not paused and main.raid_in < raid_before, "Unpause resumes it")
+
 	# Raids grow over time.
 	var before: int = main.enemies.size()
 	var p1: Array = main.send_raid()

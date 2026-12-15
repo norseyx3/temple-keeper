@@ -34,6 +34,9 @@ var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
 var _rival_throne_node: Node3D
+var messages: Array[String] = []
+var _throne_alarm := 0.0
+var _intruder_alarm := 0.0
 
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
@@ -54,15 +57,18 @@ var _focus_index := -1
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
 	_build_environment()
 	map = GameMap.new()
 	add_child(map)
+	map.process_mode = Node.PROCESS_MODE_PAUSABLE
 	map.generate()
 	_build_throne()
 	_build_gate()
 	var home := map.throne_cells[4]
 	rig = CameraRig.new()
 	add_child(rig)
+	rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
 	zeus = Zeus.new()
 	zeus.map = map
@@ -107,6 +113,7 @@ func _on_unit_died(u: Unit) -> void:
 	elif u is Follower:
 		follower_left(u)
 	elif u == poseidon:
+		announce("Poseidon is slain!" + ("" if rival_throne_hp <= 0.0 else " He will return while his Throne stands."), Color(0.5, 1.0, 0.6))
 		faith += Config.KILL_FAITH * 5
 		poseidon.visible = false
 		poseidon_respawn_in = Config.RESPAWN_FIRST
@@ -150,6 +157,7 @@ func damage_rival_throne(n: float) -> void:
 		return
 	rival_throne_hp = maxf(0.0, rival_throne_hp - n)
 	if rival_throne_hp <= 0.0:
+		announce("Poseidon's Throne is broken! No more raids will come.", Color(0.5, 1.0, 0.6))
 		for child in _rival_throne_node.get_children():
 			if child is MeshInstance3D and child.position.y > 0.3:
 				child.visible = false
@@ -204,7 +212,8 @@ func _tick_rival(delta: float) -> void:
 	if rival_throne_hp > 0.0:
 		raid_in -= delta
 		if raid_in <= 0.0:
-			send_raid()
+			var party := send_raid()
+			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
 	if poseidon_respawn_in >= 0.0:
 		poseidon_respawn_in -= delta
@@ -223,6 +232,7 @@ func _tick_rival(delta: float) -> void:
 # ---------- Zeus and the Throne ----------
 
 func _zeus_died() -> void:
+	announce("Zeus has fallen! Protect the Throne until he returns.", Color(1.0, 0.35, 0.3))
 	zeus_deaths += 1
 	zeus.selected = false
 	zeus.visible = false
@@ -238,6 +248,7 @@ func _respawn_zeus() -> void:
 	zeus._update_hp_bar()
 	zeus.position = GameMap.cell_to_world(map.throne_cells[7])
 	zeus.visible = true
+	announce("Zeus returns to the Throne of Olympus.", Color(1.0, 0.9, 0.5))
 
 func zeus_alive() -> bool:
 	return not zeus.dead
@@ -246,7 +257,11 @@ func damage_throne(n: float) -> void:
 	if throne_hp <= 0.0:
 		return
 	throne_hp = maxf(0.0, throne_hp - n)
+	if _throne_alarm <= 0.0:
+		_throne_alarm = 15.0
+		announce("Your Throne is under attack!", Color(1.0, 0.35, 0.3))
 	if throne_hp <= 0.0:
+		announce("The Throne of Olympus is broken!", Color(1.0, 0.2, 0.2))
 		# Broken: the gold seat topples and the light goes out.
 		for child in _throne_node.get_children():
 			if child is MeshInstance3D and child.position.y > 0.3:
@@ -343,7 +358,32 @@ func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 			out.append(e)
 	return out
 
+func _tick_alerts(delta: float) -> void:
+	_throne_alarm -= delta
+	_intruder_alarm -= delta
+	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
+		announce("The sea stirs: a raid comes in 15 seconds.", Color(1.0, 0.7, 0.4))
+
+func intruder_alert() -> void:
+	if _intruder_alarm <= 0.0:
+		_intruder_alarm = 20.0
+		announce("Tidecallers have broken into your temple!", Color(1.0, 0.35, 0.3))
+
+func announce(text: String, color := Color.WHITE) -> void:
+	messages.append(text)
+	if panel:
+		panel.add_message(text, color)
+
+func toggle_pause() -> void:
+	get_tree().paused = not get_tree().paused
+	if panel:
+		panel.set_paused(get_tree().paused)
+
 func follower_left(f: Follower) -> void:
+	if not f.dead:
+		announce("A %s has lost faith and left." % f.kind_name(), Color(1.0, 0.6, 0.4))
+	else:
+		announce("A %s has died." % f.kind_name(), Color(1.0, 0.4, 0.4))
 	hand.erase(f)
 	followers.erase(f)
 	map.free_bed(f)
@@ -384,8 +424,16 @@ func sell_room(c: Vector2i) -> bool:
 	return true
 
 func payday() -> void:
+	var unpaid := 0
 	for f in followers.duplicate():
-		f.pay(spend(f.wage()))
+		var ok := spend(f.wage())
+		if not ok:
+			unpaid += 1
+		f.pay(ok)
+	if unpaid > 0:
+		announce("Payday: %d follower(s) went unpaid. Dig more gold!" % unpaid, Color(1.0, 0.5, 0.3))
+	elif not followers.is_empty():
+		announce("Payday: wages paid.", Color(1.0, 0.85, 0.4))
 
 func eligible_kinds() -> Array[int]:
 	var kinds: Array[int] = []
@@ -401,7 +449,9 @@ func try_arrival() -> Follower:
 	if not map.gate_owned or kinds.is_empty() or map.free_beds() <= 0:
 		return null
 	var kind: int = kinds[_rng.randi() % kinds.size()]
-	return spawn_follower(kind, map.gate_center())
+	var f := spawn_follower(kind, map.gate_center())
+	announce("A %s has come through the Pilgrim Gate." % f.kind_name(), Color(0.7, 0.9, 1.0))
+	return f
 
 func _tick_zeus(delta: float) -> void:
 	if zeus_respawn_in >= 0.0:
@@ -428,9 +478,13 @@ func _tick_economy(delta: float) -> void:
 func _process(delta: float) -> void:
 	if result != "":
 		return
+	if get_tree().paused:
+		_update_hud(0.0)
+		return
 	_tick_economy(delta)
 	_tick_zeus(delta)
 	_tick_rival(delta)
+	_tick_alerts(delta)
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
@@ -536,6 +590,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_drag = Drag.NONE
 				set_room_tool(-1)
 				select_power(-1)
+			KEY_P, KEY_SPACE: toggle_pause()
 			KEY_6: select_power(Powers.LIGHTNING)
 			KEY_7: select_power(Powers.SUMMON)
 			KEY_8: select_power(Powers.FAVOR)
@@ -770,7 +825,8 @@ func _build_gate() -> void:
 	gate.add_child(_gate_light)
 	map.gate_claimed.connect(func():
 		_gate_light.light_color = Color(0.55, 0.75, 1.0)
-		_gate_light.light_energy = 2.0)
+		_gate_light.light_energy = 2.0
+		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
@@ -794,7 +850,7 @@ func _build_hud() -> void:
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_tooltip)
 	var help := Label.new()
-	help.text = "Left-drag: dig, or paint the chosen room (Shift: rectangle)   |   Left-click: pick up   Right-click: drop / move Zeus   |   Right-drag, WASD: pan   Hold Q/E: rotate   Wheel: zoom   |   F2: test Acolyte"
+	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause"
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
