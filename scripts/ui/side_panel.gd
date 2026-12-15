@@ -16,6 +16,7 @@ var _offer_bar: ProgressBar
 var _offer_label: Label
 var _faith_label: Label
 var _status: Label
+var _goal: Label
 var _hand_label: Label
 var _tool_label: Label
 var _room_buttons := {}
@@ -56,7 +57,8 @@ func setup(g: Node) -> void:
 
 	# Minimap: click to move the camera there.
 	minimap = TextureRect.new()
-	minimap.custom_minimum_size = Vector2(WIDTH - 20, WIDTH - 20)
+	minimap.custom_minimum_size = Vector2(WIDTH - 70, WIDTH - 70)
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	minimap.stretch_mode = TextureRect.STRETCH_SCALE
 	minimap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -77,6 +79,8 @@ func setup(g: Node) -> void:
 	col.add_child(_offer_bar)
 	_faith_label = _label(col, "", 16, FAITH)
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
+	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Tabs.
 	var tabs := TabContainer.new()
@@ -230,6 +234,7 @@ func refresh(delta: float) -> void:
 		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(Config.RIVAL_THRONE_HP),
 		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
 		game.gate_status()]
+	_goal.text = game.current_objective()
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
 		b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]

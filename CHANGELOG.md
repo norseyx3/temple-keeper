@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.6: goals (iteration)
+- The side panel shows your next goal (9 in all): dig the gold, claim the gate, Dormitory and Barracks, 4 followers, a 9-tile Shrine, a Penitentiary, find Poseidon's temple, slay Poseidon, destroy his Throne
+- Each finished goal is announced with a chime
+- Minimap is a little smaller so the panel fits at 1600x900
+
 ## v0.4.5: balance pass (iteration)
 Tuned with a new scripted player (`tests/bot.gd`) that digs, builds, defends and attacks. Before: it went broke after the first two gold tiles and lost at minute 15. Once it had gold, it won by minute 8.
 - **More gold:** 22 bigger gold seams instead of 12 small ones, plus two guaranteed 3x2 seams a short tunnel from home (north and south-west)

@@ -60,6 +60,7 @@ func _run() -> void:
 	check(main.offerings == start_offerings + 2 * Config.GOLD_PER_VEIN, "Gold carried to the Throne (offerings %d)" % main.offerings)
 	check(map.get_tile(home + Vector2i(4, 0)) == Tiles.CLAIMED, "Dug tiles next to the temple get claimed")
 	check(map.is_revealed(home + Vector2i(6, 0)), "Digging reveals the rock beyond")
+	check(main.objectives_done.has(0) and main.current_objective().begins_with("Goal 2/"), "First goal done, next goal shown: " + main.current_objective())
 
 	# Several Acolytes share one tile, never more than MAX_DIGGERS.
 	var lone := home + Vector2i(0, 4)

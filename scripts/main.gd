@@ -34,6 +34,8 @@ var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
+var objectives_done := {}   # objective index -> true (stays done)
+var _objective_check := 0.0
 var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
 var messages: Array[String] = []
@@ -384,6 +386,51 @@ func _tick_alerts(delta: float) -> void:
 		Sfx.ui("alarm", -6.0)
 		announce("The sea stirs: a raid comes in 15 seconds.", Color(1.0, 0.7, 0.4))
 
+# ---------- objectives (v0.4.6) ----------
+
+const OBJECTIVES := [
+	"Dig out the gold beside your temple",
+	"Tunnel to the Pilgrim Gate and claim it",
+	"Build a Dormitory and a Barracks to attract Hoplites",
+	"Gather 4 followers",
+	"Build a Shrine of 9 tiles to attract Oracles",
+	"Build a Penitentiary to capture raiders",
+	"Explore your way to Poseidon's temple",
+	"Slay Poseidon",
+	"Destroy Poseidon's Throne",
+]
+
+func _objective_met(i: int) -> bool:
+	match i:
+		0: return map.get_tile(map.throne_cells[4] + Vector2i(5, 0)) != Tiles.GOLD
+		1: return map.gate_owned
+		2: return map.room_count(Rooms.DORMITORY) > 0 and map.room_count(Rooms.BARRACKS) > 0
+		3: return followers.size() >= 4
+		4: return map.room_count(Rooms.SHRINE) >= Config.ORACLE_SHRINE_MIN
+		5: return map.room_count(Rooms.PRISON) > 0
+		6: return map.is_revealed(map.rival_center() + Vector2i(-3, 0))
+		7: return poseidon != null and poseidon.dead
+		8: return rival_throne_hp <= 0.0
+	return false
+
+func _tick_objectives(delta: float) -> void:
+	_objective_check -= delta
+	if _objective_check > 0.0:
+		return
+	_objective_check = 1.0
+	for i in OBJECTIVES.size():
+		if not objectives_done.has(i) and _objective_met(i):
+			objectives_done[i] = true
+			if i < OBJECTIVES.size() - 1:   # the last one is announced as victory
+				Sfx.ui("chime", -6.0)
+				announce("Goal complete: %s." % OBJECTIVES[i], Color(0.75, 0.95, 0.75))
+
+func current_objective() -> String:
+	for i in OBJECTIVES.size():
+		if not objectives_done.has(i):
+			return "Goal %d/%d: %s" % [i + 1, OBJECTIVES.size(), OBJECTIVES[i]]
+	return "All goals complete"
+
 # ---------- capture and conversion (v0.4.2) ----------
 
 func prison_space() -> int:
@@ -569,6 +616,7 @@ func _process(delta: float) -> void:
 	_tick_zeus(delta)
 	_tick_rival(delta)
 	_tick_alerts(delta)
+	_tick_objectives(delta)
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
