@@ -128,18 +128,20 @@ func _process(delta: float) -> void:
 				_olive = null
 				_end_activity()
 		State.SLEEPING:
-			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
-			heal(Config.SLEEP_HEAL_RATE * delta)
+			var bed_mult := map.room_mult(bed) if bed.x >= 0 and map.room_at(cell()) == Rooms.DORMITORY else 1.0
+			energy = minf(100.0, energy + Config.SLEEP_RATE * delta * bed_mult)
+			heal(Config.SLEEP_HEAL_RATE * delta * bed_mult)
 			if (energy >= 100.0 and hp >= max_hp * 0.95) or hunger >= Config.STARVING_AT:
 				_end_activity()
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.SUPPLICANT:
 				game.faith += Config.SUPPLICANT_FAITH_RATE * delta * strength()
+			var room_k := map.room_mult(cell()) if map.room_at(cell()) == KINDS[kind]["work_room"] else 1.0
 			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
+				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * room_k * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 					* (2.0 if game.festival_left > 0.0 else 1.0)
-			gain_xp(delta * strength())
+			gain_xp(delta * strength() * room_k)
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()

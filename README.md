@@ -18,6 +18,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 - **Relics:** four small chambers in the rock each hold a glowing relic (Golden Fleece, Laurel of Victory, Amphora of Plenty, Winged Sandals). Dig to one and an Acolyte claiming its tile takes it.
 - **Acolytes:** you start with 1,000 Faith. Summoning an Acolyte costs 40 plus 20 for each Acolyte you already have. Their jobs go dig, claim, fortify, then carry captives. Drop one somewhere and for 30 seconds it works the tiles within 1 block of that spot first. Fortified walls now fill in the corner where two of them meet.
 - **Carrying gold:** an Acolyte can carry up to 600 gold while still digging and claiming; once its work runs out (or it's full) it drops the gold at storage before going back to normal.
+- **Room shape matters:** Barracks, Shrine, Archery Range, Dormitory, Olive Grove and Statue tiles work at 75% to 125%. Half of that comes from shape (how much of its bounding rectangle the room fills) and half from walls (how much of its edge is rock, wall or Bronze Door; one open doorway is free). An open rectangle in a big hall is 100%. Hover a room tile to see its score.
 - **Storage:** the Throne holds 1,000 Offerings; each Treasury tile adds 500. Acolytes hold on to gold when storage is full.
 
 ## Controls

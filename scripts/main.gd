@@ -1079,7 +1079,10 @@ func _tick_zeus(delta: float) -> void:
 				zeus_respawn_in = 0.0
 
 func _tick_economy(delta: float) -> void:
-	faith += (Config.THRONE_FAITH_RATE + Config.STATUE_FAITH * map.room_count(Rooms.STATUE)) * delta
+	var statue_k := 0.0
+	for sc in map.room_cells(Rooms.STATUE):
+		statue_k += map.room_mult(sc)
+	faith += (Config.THRONE_FAITH_RATE + Config.STATUE_FAITH * statue_k) * delta
 	payday_in -= delta
 	if payday_in <= 0.0:
 		payday_in = Config.PAYDAY_INTERVAL
@@ -1643,6 +1646,10 @@ func _describe_under(mp: Vector2) -> String:
 		return "Rock" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
+		var rr: int = map.rooms[c]
+		if rr != Rooms.DOOR and not Rooms.is_trap(rr) and rr != Rooms.TREASURY and rr != Rooms.PRISON:
+			var ei: Array = map.room_eff_info(c)
+			text += "   %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [ei[1], roundi(ei[0] * 100.0), roundi(ei[2] * 100.0), roundi(ei[3] * 100.0)]
 	elif t == Tiles.ORICHALCUM:
 		text = "Orichalcum seam: never runs out. Mark it and Acolytes mine %d gold a chunk until you unmark it" % Config.ORICHALCUM_GOLD
 	elif map.relics.has(c):
@@ -1691,7 +1698,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls. They run to Zeus when enemies come close.
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles and a 6-tile Archery Range brings Archers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.

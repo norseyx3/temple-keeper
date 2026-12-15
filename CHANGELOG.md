@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.46: room shape matters (iteration)
+- Every room now has an **efficiency** score, from 75% to 125%:
+  - half is **shape**: how much of its bounding rectangle the room fills (a neat rectangle is 100%)
+  - half is **walls**: how much of its edge is rock, fortified wall or a **Bronze Door**. One open doorway is free
+  - an open rectangle in a big hall comes out at 100%, so old temples play the same
+- It speeds up training (Barracks, Archery Range), Oracle prayer (Shrine), sleep and healing (Dormitory), olive growth (Olive Grove) and Statue Faith
+- Hover a room tile to see e.g. "Barracks 9 tiles, 100% efficient (shape 100%, walls 100%)"
+- Bot check: 6-Hoplite rush still wins at minute 11
+
 ## v0.4.45: cleaner panel, free Possess (iteration)
 - **Right-click cancels** a picked power (before, it would drop or move Zeus)
 - **Possess is free** (no entry cost, no drain)

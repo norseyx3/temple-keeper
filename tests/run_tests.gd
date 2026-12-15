@@ -63,6 +63,33 @@ func _run() -> void:
 	for wc in [home + Vector2i(-3, -4), home + Vector2i(-4, -3)]:
 		map.set_tile(wc, Tiles.ROCK)
 	map.release(corner, self)
+	# Room efficiency: a walled rectangle beats a sprawling open room.
+	var eo := Vector2i(3, 3)
+	var eff_saved := {}
+	for ey in range(-1, 6):
+		for ex in range(-1, 6):
+			var ec := eo + Vector2i(ex, ey)
+			eff_saved[ec] = map.get_tile(ec)
+			map.set_tile(ec, Tiles.ROCK)
+	for ey in 3:
+		for ex in 3:
+			map.set_tile(eo + Vector2i(ex, ey), Tiles.CLAIMED)
+			map.place_room(eo + Vector2i(ex, ey), Rooms.BARRACKS)
+	map.set_tile(eo + Vector2i(1, 3), Tiles.CLAIMED)   # one doorway out
+	var eff_box := map.room_efficiency(eo)
+	check(eff_box > 0.99 and map.room_mult(eo) > 1.24, "A walled 3x3 Barracks is 100%% efficient (%.2f)" % eff_box)
+	map.place_room(eo + Vector2i(1, 3), Rooms.DOOR)
+	check(map.room_efficiency(eo) > 0.99, "A Bronze Door counts as wall")
+	map.sell_room(eo + Vector2i(1, 3))
+	for ex in 4:
+		map.set_tile(eo + Vector2i(ex, 3), Tiles.CLAIMED)   # open the south side
+	map.set_tile(eo + Vector2i(3, 0), Tiles.CLAIMED)
+	map.place_room(eo + Vector2i(3, 0), Rooms.BARRACKS)   # sticks out: L-ish shape
+	var eff_l := map.room_efficiency(eo)
+	check(eff_l < eff_box - 0.1, "An odd-shaped, open room is less efficient (%.2f)" % eff_l)
+	for ec in eff_saved:
+		map.sell_room(ec)
+		map.set_tile(ec, eff_saved[ec])
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:

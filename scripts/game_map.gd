@@ -26,6 +26,10 @@ var occupied := {}        # room tile -> unit using it (eating, training, prayin
 var bed_owner := {}       # Dormitory tile -> follower who sleeps there
 var treasury_fill := 0.0  # 0-1, drawn as gold piles
 var _grove_timer := 0.0
+var _grove_acc := {}       # grove cell -> fractional olives owed (room efficiency)
+# Room efficiency (v0.4.45): each connected room scores on shape and walls.
+var _eff := {}             # room cell -> [efficiency 0..1, tiles, shape 0..1, walls 0..1]
+var _eff_dirty := true
 var astar := AStarGrid2D.new()
 var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
 var rival_throne_cells: Array[Vector2i] = []
@@ -59,6 +63,7 @@ func set_tile(c: Vector2i, t: int) -> void:
 	if not in_bounds(c):
 		return
 	tiles[c.y * width + c.x] = t
+	_eff_dirty = true
 	astar.set_point_solid(c, not Tiles.is_walkable(t))
 	_set_tunnel_point(c, t)
 	if not Tiles.is_diggable(t):
@@ -485,6 +490,7 @@ func place_room(c: Vector2i, r: int) -> bool:
 	if not can_place_room(c):
 		return false
 	rooms[c] = r
+	_eff_dirty = true
 	room_counts[r] = room_count(r) + 1
 	_set_tunnel_point(c, get_tile(c))
 	_dirty = true
@@ -499,6 +505,7 @@ func sell_room(c: Vector2i) -> int:
 		return -1
 	var r: int = rooms[c]
 	rooms.erase(c)
+	_eff_dirty = true
 	room_counts[r] = room_count(r) - 1
 	occupied.erase(c)
 	_set_tunnel_point(c, get_tile(c))
@@ -509,6 +516,58 @@ func sell_room(c: Vector2i) -> int:
 			owner.bed = Vector2i(-1, -1)
 	_dirty = true
 	return r
+
+func room_efficiency(c: Vector2i) -> float:
+	## 0..1. Half from shape (how much of its bounding rectangle the room fills),
+	## half from walls (how much of its edge is wall or Bronze Door; one opening is free).
+	return room_eff_info(c)[0]
+
+func room_eff_info(c: Vector2i) -> Array:
+	if _eff_dirty:
+		_compute_efficiency()
+	return _eff.get(c, [0.5, 1, 1.0, 0.0])
+
+func room_mult(c: Vector2i) -> float:
+	## Work/rest/growth multiplier for a room tile: 0.75 (sprawling, open) to 1.25 (neat and walled).
+	## An open rectangle in a big hall comes out at 1.0.
+	return Config.ROOM_EFF_MIN + (Config.ROOM_EFF_MAX - Config.ROOM_EFF_MIN) * room_efficiency(c)
+
+func _compute_efficiency() -> void:
+	_eff_dirty = false
+	_eff.clear()
+	for start in rooms:
+		var r: int = rooms[start]
+		if _eff.has(start) or r == Rooms.DOOR or Rooms.is_trap(r):
+			continue
+		var blob: Array[Vector2i] = [start]
+		var seen := {start: true}
+		var i := 0
+		while i < blob.size():
+			for d in DIRS:
+				var n: Vector2i = blob[i] + d
+				if not seen.has(n) and rooms.get(n, -1) == r:
+					seen[n] = true
+					blob.append(n)
+			i += 1
+		var lo: Vector2i = start
+		var hi: Vector2i = start
+		var edges := 0
+		var closed := 0
+		for b in blob:
+			lo = Vector2i(mini(lo.x, b.x), mini(lo.y, b.y))
+			hi = Vector2i(maxi(hi.x, b.x), maxi(hi.y, b.y))
+			for d in DIRS:
+				var n: Vector2i = b + d
+				if seen.has(n):
+					continue
+				edges += 1
+				if not is_walkable(n) or is_door(n):
+					closed += 1
+		var shape := float(blob.size()) / float((hi.x - lo.x + 1) * (hi.y - lo.y + 1))
+		var walls := minf(1.0, float(closed + 1) / float(maxi(edges, 1)))
+		var e := 0.5 * shape + 0.5 * walls
+		for b in blob:
+			_eff[b] = [e, blob.size(), shape, walls]
 
 func room_at(c: Vector2i) -> int:
 	return rooms.get(c, -1)
@@ -644,6 +703,10 @@ func _process(delta: float) -> void:
 		_grove_timer = 0.0
 		# Each tree drops an olive at its foot, up to a few per tree.
 		for c in room_cells(Rooms.GROVE):
+			_grove_acc[c] = _grove_acc.get(c, 0.0) + room_mult(c)
+			if _grove_acc[c] < 1.0:
+				continue
+			_grove_acc[c] -= 1.0
 			if olives_from(c) < Config.GROVE_MAX_OLIVES:
 				var jitter := Vector3(randf_range(-0.35, 0.35), 0, randf_range(-0.35, 0.35))
 				spawn_olive(cell_to_world(c) + jitter, c)
