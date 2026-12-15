@@ -1656,6 +1656,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
+[b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it drains Faith while you stay. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.

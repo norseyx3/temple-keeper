@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.41: help update (iteration)
+- The F1 help screen has a new "World" line covering orichalcum, traps, Tide Diggers and omens (checked that it still fits at 1600x900)
+
 ## v0.4.40: Statue of Zeus, tidier Rooms tab (iteration)
 - New room: **Statue of Zeus** (U, 250 a tile). Followers within 4 tiles of a statue slowly cheer up, and each statue tile adds a trickle of Faith
 - The Rooms tab is now two columns with short names (hover a button for the full name and cost), so there is room to spare. The tool line shows the cost per tile while building
