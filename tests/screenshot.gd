@@ -65,6 +65,11 @@ func _run() -> void:
 			main.map.dig(main.map.gate_center() + Vector2i(x, -2))
 		main.rig.position = GameMap.cell_to_world(main.map.gate_center())
 		main.rig.zoom = 9.0
+	if args.size() > 1 and args[1] == "help":
+		main.toggle_help()
+	if args.size() > 1 and args[1] == "won":
+		main.poseidon.take_damage(1e6)
+		main.damage_rival_throne(1e6)
 	for i in 10:
 		await process_frame
 	root.get_texture().get_image().save_png(out)

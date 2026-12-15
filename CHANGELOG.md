@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.11: help screen and stats (iteration)
+- **F1** opens a one-page how-to-play covering goals, digging, followers, rooms, Zeus, the hand, powers, prisoners, camera and keys, plus your stats so far. The hint bar mentions it
+- The Victory and Defeat screens show stats: time, gold mined, Tidecallers slain, converted, most followers, followers and Acolytes lost, and how often Zeus fell
+
 ## v0.4.10: Bronze Doors (iteration)
 - New build option: **Bronze Door** (key -, 150 per tile). Put one in a corridor on your floor. Your units walk straight through it
 - Tidecallers have to stop and hammer at a door for 25 seconds before it breaks, and the break is announced. Raiders avoid doors when digging around one is cheaper, so fortify the walls beside a door to make it really hold

@@ -34,6 +34,8 @@ var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
+var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost": 0, "followers_lost": 0, "most_followers": 0}
+var _help: CanvasLayer
 var objectives_done := {}   # objective index -> true (stays done)
 var _objective_check := 0.0
 var _garrison_in := Config.GARRISON_INTERVAL
@@ -119,20 +121,24 @@ func _on_unit_died(u: Unit) -> void:
 	if u == zeus:
 		_zeus_died()
 	elif u is Acolyte:
+		stats["acolytes_lost"] += 1
 		acolytes.erase(u)
 		u._drop_job()
 		u.queue_free()
 	elif u is Follower:
+		stats["followers_lost"] += 1
 		follower_left(u)
 	elif u == poseidon:
 		announce("Poseidon is slain!" + ("" if rival_throne_hp <= 0.0 else " He will return while his Throne stands."), Color(0.5, 1.0, 0.6))
 		faith += Config.KILL_FAITH * 5
+		stats["slain"] += 1
 		poseidon.visible = false
 		poseidon_respawn_in = Config.RESPAWN_FIRST
 		check_end()
 	else:
 		enemies.erase(u)
 		faith += Config.KILL_FAITH
+		stats["slain"] += 1
 		u.queue_free()
 
 
@@ -476,6 +482,7 @@ func convert_prisoner(e: Enemy) -> void:
 	hand.erase(e)
 	e.queue_free()
 	var f := spawn_follower(kind, c)
+	stats["converted"] += 1
 	Sfx.at("chime", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6))
 
@@ -523,6 +530,7 @@ func deposit(n: int) -> int:
 	## Stores up to n Offerings. Returns how many fit.
 	var accepted := mini(n, storage_space())
 	offerings += accepted
+	stats["gold"] += accepted
 	return accepted
 
 func spend(n: int) -> bool:
@@ -627,6 +635,8 @@ func _process(delta: float) -> void:
 	_tick_rival(delta)
 	_tick_alerts(delta)
 	_tick_objectives(delta)
+	stats["time"] += delta
+	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
@@ -729,6 +739,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_F1:
+				toggle_help()
 			KEY_G:
 				if zeus.selected and not zeus.dead:
 					zeus.order_guard()
@@ -1036,7 +1048,7 @@ func _build_hud() -> void:
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_tooltip)
 	var help := Label.new()
-	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause"
+	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  |  F1: help"
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
@@ -1100,6 +1112,52 @@ func focus_next(kind_name: String) -> void:
 	rig.position = Vector3(pool[_focus_index].position.x, 0, pool[_focus_index].position.z)
 
 
+func stats_text() -> String:
+	var t := int(stats["time"])
+	return "Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)" % [
+		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"],
+		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths]
+
+const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
+
+[b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
+
+[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls. They run to Zeus when enemies come close.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites and a 9-tile Shrine brings Oracles. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
+[b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
+[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
+[b]Other[/b]  P or Space pause   M sound   F5 save   F9 load"""
+
+func toggle_help() -> void:
+	if _help:
+		_help.queue_free()
+		_help = null
+		return
+	_help = CanvasLayer.new()
+	_help.layer = 9
+	add_child(_help)
+	var bg := PanelContainer.new()
+	bg.position = Vector2(SidePanel.WIDTH + 60, 70)
+	bg.custom_minimum_size = Vector2(1100, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.09, 0.93)
+	style.border_color = Color(0.85, 0.7, 0.3)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(18)
+	bg.add_theme_stylebox_override("panel", style)
+	_help.add_child(bg)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.add_theme_font_size_override("normal_font_size", 16)
+	text.add_theme_font_size_override("bold_font_size", 17)
+	text.text = HELP_TEXT + "\n\n" + stats_text()
+	bg.add_child(text)
+
 func _show_end_screen() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -1114,7 +1172,7 @@ func _show_end_screen() -> void:
 	box.anchor_top = 0.5
 	box.anchor_right = 0.5
 	box.anchor_bottom = 0.5
-	box.position = Vector2(-220, -90)
+	box.position = Vector2(-220, -150)
 	box.custom_minimum_size = Vector2(440, 180)
 	box.add_theme_constant_override("separation", 16)
 	layer.add_child(box)
@@ -1128,6 +1186,11 @@ func _show_end_screen() -> void:
 	sub.text = "Poseidon is slain and his Throne lies broken." if result == "won" else "Zeus has fallen and the Throne of Olympus is broken."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
+	var st := Label.new()
+	st.text = stats_text()
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
+	box.add_child(st)
 	var again := Button.new()
 	again.text = "Play again"
 	again.pressed.connect(func(): get_tree().reload_current_scene())

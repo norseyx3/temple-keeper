@@ -518,6 +518,12 @@ func _rival_faith() -> void:
 	fresh.queue_free()
 	await frames(2)
 
+	main.toggle_help()
+	check(main._help != null, "F1 opens the help")
+	main.toggle_help()
+	check(main._help == null, "F1 closes it again")
+	check(main.stats["slain"] > 0 and main.stats["converted"] >= 2 and main.stats["time"] > 0.0, "Stats are counted (%s)" % main.stats)
+
 	# Victory needs Poseidon dead AND his Throne destroyed.
 	main.poseidon.take_damage(100000.0)
 	check(main.poseidon.dead and main.result == "", "Poseidon down, but not victory yet")
