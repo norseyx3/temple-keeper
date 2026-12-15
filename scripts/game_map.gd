@@ -25,6 +25,8 @@ var bed_owner := {}       # Dormitory tile -> follower who sleeps there
 var treasury_fill := 0.0  # 0-1, drawn as gold piles
 var _grove_timer := 0.0
 var astar := AStarGrid2D.new()
+var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
+var rival_throne_cells: Array[Vector2i] = []
 
 var _layers := {}         # mesh key -> MultiMeshInstance3D
 var _mark_layer: MultiMeshInstance3D
@@ -54,6 +56,7 @@ func set_tile(c: Vector2i, t: int) -> void:
 		return
 	tiles[c.y * width + c.x] = t
 	astar.set_point_solid(c, not Tiles.is_walkable(t))
+	_set_tunnel_point(c, t)
 	if not Tiles.is_diggable(t):
 		marked.erase(c)
 	_dirty = true
@@ -66,7 +69,7 @@ func is_owned(c: Vector2i) -> bool:
 func claim(c: Vector2i) -> void:
 	## An Acolyte finished claiming this tile.
 	match get_tile(c):
-		Tiles.DIRT:
+		Tiles.DIRT, Tiles.RIVAL_FLOOR:
 			set_tile(c, Tiles.CLAIMED)
 		Tiles.GATE:
 			if not gate_owned:
@@ -124,6 +127,23 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 		for x in range(-1, 2):
 			_put(gate + Vector2i(x, y), Tiles.GATE)
 			gate_cells.append(gate + Vector2i(x, y))
+	# The Tidecallers' temple in the east: 7x7 floor, their 3x3 Throne, and a tunnel
+	# that already runs part of the way west.
+	var rival := Vector2i(width - 13, height / 2)
+	rival_throne_cells.clear()
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			_put(rival + Vector2i(x, y), Tiles.ROCK)
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			var c := rival + Vector2i(x, y)
+			if absi(x) <= 1 and absi(y) <= 1:
+				_put(c, Tiles.RIVAL_THRONE)
+				rival_throne_cells.append(c)
+			else:
+				_put(c, Tiles.RIVAL_FLOOR)
+	for x in range(rival.x - 12, rival.x - 3):
+		_put(Vector2i(x, rival.y), Tiles.DIRT)
 	# Starting temple: 7x7 claimed floor with the 3x3 Throne in the middle.
 	throne_cells.clear()
 	for y in range(-3, 4):
@@ -170,6 +190,37 @@ func _rebuild_astar() -> void:
 		for x in width:
 			var c := Vector2i(x, y)
 			astar.set_point_solid(c, not Tiles.is_walkable(get_tile(c)))
+	tunnel_astar.region = Rect2i(0, 0, width, height)
+	tunnel_astar.cell_size = Vector2.ONE
+	tunnel_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	tunnel_astar.update()
+	for y in height:
+		for x in width:
+			var c := Vector2i(x, y)
+			_set_tunnel_point(c, get_tile(c))
+
+func _set_tunnel_point(c: Vector2i, t: int) -> void:
+	## Raiders walk open floor and dig through rock; fortified walls slow them a lot.
+	if tunnel_astar.region.size == Vector2i.ZERO:
+		return
+	tunnel_astar.set_point_solid(c, t == Tiles.BEDROCK or t == Tiles.WATER)
+	var w := 1.0
+	if t == Tiles.ROCK or t == Tiles.GOLD:
+		w = 4.0
+	elif t == Tiles.FORTIFIED:
+		w = 14.0
+	tunnel_astar.set_point_weight_scale(c, w)
+
+func find_tunnel(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	## A raider's route: open floor where possible, digging where not. Excludes the start.
+	var ids := tunnel_astar.get_id_path(from, to)
+	var out: Array[Vector2i] = []
+	for i in range(1, ids.size()):
+		out.append(ids[i])
+	return out
+
+func rival_center() -> Vector2i:
+	return rival_throne_cells[4]
 
 
 # ---------- player orders ----------
@@ -247,7 +298,7 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 				if get_tile(w) == Tiles.ROCK and not marked.has(w) and not reserved.has(w):
 					fortify_job = {"type": "fortify", "target": w, "stand": c}
 					break
-		if claim_job.is_empty() and get_tile(c) == Tiles.DIRT and not reserved.has(c) and _touches_owned(c):
+		if claim_job.is_empty() and get_tile(c) in [Tiles.DIRT, Tiles.RIVAL_FLOOR] and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
 		if claim_job.is_empty() and get_tile(c) == Tiles.GATE and not gate_owned and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}

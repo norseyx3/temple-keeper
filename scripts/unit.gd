@@ -34,6 +34,8 @@ func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> v
 func take_damage(n: float, _from: Unit = null) -> void:
 	if dead:
 		return
+	if faction == 0 and map and map.is_owned(cell()):
+		n *= Config.HOME_DEFENSE
 	hp = maxf(0.0, hp - n)
 	_update_hp_bar()
 	if hp <= 0.0:

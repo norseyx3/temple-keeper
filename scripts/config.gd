@@ -99,3 +99,29 @@ const FAVOR_SPEED := 1.3
 const THUNDERCLAP_COST := 150
 const THUNDERCLAP_RADIUS := 2.5
 const THUNDERCLAP_STUN := 5.0
+
+# The rival faith (Poseidon's Tidecallers)
+const RIVAL_THRONE_HP := 1500.0
+const RAIDER_STATS := [90.0, 10.0, 1.3, 1.0]
+const PRIEST_STATS := [60.0, 4.0, 1.3, 1.5]
+const POSEIDON_STATS := [320.0, 22.0, 1.6, 0.9]
+const PRIEST_HEAL := 10.0        # hp per heal
+const PRIEST_HEAL_RANGE := 3.5
+const ENEMY_SPEED := 2.3
+const ENEMY_DIG_TIME := 3.0      # seconds for a raider to dig one rock tile
+const ENEMY_FORTIFIED_DIG_TIME := 12.0
+const RAID_FIRST := 300.0        # seconds until the first raid
+const RAID_INTERVAL := 150.0     # gap between raids at the start...
+const RAID_INTERVAL_STEP := 15.0 # ...shrinking by this much each raid...
+const RAID_INTERVAL_MIN := 60.0  # ...down to this
+const RIVAL_GUARDS := 2          # raiders guarding Poseidon's temple from the start
+const KILL_FAITH := 10.0         # Faith for each enemy killed
+
+# Fighting
+const AGGRO_RANGE := 6.0         # tiles: followers notice enemies this close
+const ORACLE_AGGRO_RANGE := 5.0
+const ACOLYTE_FIGHT_RANGE := 1.4 # Acolytes only fight what's next to them
+const ZEUS_AGGRO_RANGE := 3.0
+const ENEMY_AGGRO_RANGE := 4.0
+const GUARD_AGGRO_RANGE := 7.0
+const HOME_DEFENSE := 0.8        # your units take this much damage on your own floor

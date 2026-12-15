@@ -53,11 +53,53 @@ func _ready() -> void:
 	glow.position.y = 1.6
 	add_child(glow)
 
+var game: Node
+var foe: Unit = null          # who he's been told to fight, or noticed nearby
+var throne_target := Vector2i(-1, -1)
+var _repath := 0.0
+
+
 func _process(delta: float) -> void:
 	tick_status(delta)
-	if dead:
+	if dead or stunned > 0.0:
 		return
+	_repath -= delta
+	if foe and (not is_instance_valid(foe) or foe.dead):
+		foe = null
+	# Defend himself and anyone nearby when he isn't walking somewhere on orders.
+	if foe == null and path.is_empty() and game:
+		foe = game.nearest_enemy(position, Config.ZEUS_AGGRO_RANGE)
+	if foe:
+		if can_attack(foe):
+			attack(foe)
+			path.clear()
+		elif position.distance_to(foe.position) > attack_range and (path.is_empty() or _repath <= 0.0):
+			_repath = 0.5
+			walk_to(foe.cell())
+		step_along_path(delta)
+		return
+	if throne_target.x >= 0:
+		if game.rival_throne_hp <= 0.0:
+			throne_target = Vector2i(-1, -1)
+		elif GameMap.cell_to_world(throne_target).distance_to(position) <= attack_range + 0.2:
+			path.clear()
+			if _attack_timer <= 0.0:
+				_attack_timer = attack_cooldown
+				game.damage_rival_throne(damage * strength())
+			return
 	step_along_path(delta)
 
 func order_move(c: Vector2i) -> bool:
+	foe = null
+	throne_target = Vector2i(-1, -1)
 	return walk_to(c)
+
+func order_attack(target: Unit) -> void:
+	throne_target = Vector2i(-1, -1)
+	foe = target
+	walk_to(target.cell())
+
+func order_attack_throne(c: Vector2i) -> void:
+	foe = null
+	throne_target = c
+	walk_to(c)

@@ -35,6 +35,26 @@ func _run() -> void:
 	for i in 60 * 12:
 		await process_frame
 	main.rig.position = GameMap.cell_to_world(home) + Vector3(2, 0, 1)
+	if args.size() > 1 and args[1] == "fight":
+		for x in range(4, 9):
+			main.map.dig(home + Vector2i(x, 0))
+		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(7, 0))
+		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(8, 0))
+		main.spawn_enemy(Enemy.Kind.PRIEST, home + Vector2i(8, 0))
+		main.zeus.position = GameMap.cell_to_world(home + Vector2i(3, 0))
+		main.faith = 500
+		for i in 50:
+			await process_frame
+		main.cast_power(Powers.LIGHTNING, home + Vector2i(7, 0))
+		for i in 3:
+			await process_frame
+		main.rig.position = GameMap.cell_to_world(home + Vector2i(5, 0))
+		main.rig.zoom = 10.0
+	if args.size() > 1 and args[1] == "rival":
+		main.rig.position = GameMap.cell_to_world(main.map.rival_center())
+		for x in range(-6, 4):
+			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
+		main.rig.zoom = 12.0
 	if args.size() > 1 and args[1] == "gate":
 		main.map.claim(main.map.gate_center())
 		for x in range(-2, 3):

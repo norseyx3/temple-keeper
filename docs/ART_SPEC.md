@@ -31,6 +31,8 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
 | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
 | `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
+| `rival_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
+| `rival_throne_floor.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
 | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
 | `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
 | `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |

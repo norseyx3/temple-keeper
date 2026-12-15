@@ -40,6 +40,11 @@ func _process(delta: float) -> void:
 	tick_status(delta)
 	if dead or stunned > 0.0:
 		return
+	# Acolytes only fight back against enemies right next to them.
+	if game and _attack_timer <= 0.0:
+		var e: Unit = game.nearest_enemy(position, Config.ACOLYTE_FIGHT_RANGE)
+		if e and can_attack(e):
+			attack(e)
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -87,7 +92,7 @@ func _arrived() -> void:
 			else:
 				_drop_job()
 		"claim":
-			if map.get_tile(t) == Tiles.DIRT or (map.get_tile(t) == Tiles.GATE and not map.gate_owned):
+			if map.get_tile(t) in [Tiles.DIRT, Tiles.RIVAL_FLOOR] or (map.get_tile(t) == Tiles.GATE and not map.gate_owned):
 				work_left = Config.CLAIM_TIME
 				state = State.WORKING
 			else:

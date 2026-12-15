@@ -182,8 +182,9 @@ func refresh(delta: float) -> void:
 	var zeus_text := "Zeus %d / %d hp" % [int(game.zeus.hp), int(game.zeus.max_hp)]
 	if game.zeus.dead:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
-	_status.text = "%s\nThrone %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s" % [
-		zeus_text, int(game.throne_hp), int(Config.THRONE_HP),
+	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
+	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s") % [
+		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(Config.RIVAL_THRONE_HP),
 		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
 		"open" if game.map.gate_owned else "not claimed"]
 	for p in _power_buttons:
@@ -243,6 +244,8 @@ func _tile_color(map: GameMap, c: Vector2i) -> Color:
 		Tiles.THRONE: return Color(0.4, 0.5, 0.8)
 		Tiles.GATE: return Color(0.6, 0.8, 1.0) if map.gate_owned else Color(0.55, 0.55, 0.55)
 		Tiles.WATER: return Color(0.12, 0.3, 0.5)
+		Tiles.RIVAL_FLOOR: return Color(0.2, 0.55, 0.55)
+		Tiles.RIVAL_THRONE: return Color(0.1, 0.75, 0.8)
 	return Color.MAGENTA
 
 func _draw_minimap() -> void:
@@ -259,7 +262,10 @@ func _draw_minimap() -> void:
 		for e in enemies:
 			if is_instance_valid(e):
 				_dot(e.cell(), Color(1.0, 0.2, 0.2))
-	_dot(game.zeus.cell(), Color(1, 1, 1))
+	if game.poseidon and not game.poseidon.dead:
+		_dot(game.poseidon.cell(), Color(0.3, 0.6, 1.0))
+	if not game.zeus.dead:
+		_dot(game.zeus.cell(), Color(1, 1, 1))
 	# Camera position.
 	var cam := GameMap.world_to_cell(game.rig.position)
 	for d in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:

@@ -3,6 +3,22 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.3.1: Poseidon's Tidecallers (END OF THE ORIGINAL PLAN)
+This is the last step of the original three-milestone plan: level 1 is playable from start to victory or defeat.
+- Poseidon's temple in the east: sea-green floor, a coral-and-bronze Throne (1,500 hp), Poseidon himself (320 hp, trident) and 2 guards
+- Raids: the first comes after 5 minutes, then every 150s, 15s sooner each time (min 60s). Raids grow: 2 raiders, then 3, then 4 with a priest, and so on
+- Tide Raiders tunnel through rock toward your Throne (3s per rock tile, 12s per fortified wall, so fortifying really matters) and fight anything within 4 tiles
+- Tide Priests heal wounded Tidecallers
+- Your side fights automatically: Hoplites engage within 6 tiles, Oracles cast from 3.5 tiles, Acolytes only hit back at enemies right beside them, Zeus defends within 3 tiles
+- Right-click an enemy with Zeus selected to attack it; right-click Poseidon's Throne to smash it. Hoplites near Poseidon's Throne attack it on their own
+- Lightning Bolt also damages Poseidon's Throne
+- Your units take 20% less damage on your own floor
+- Acolytes can claim Tidecaller floor, so you can push your territory into their temple and drop followers there
+- Each kill gives 10 Faith (50 for Poseidon). Poseidon respawns like Zeus while his Throne stands
+- **Victory:** Poseidon dead and his Throne destroyed. **Defeat:** Zeus dead and your Throne destroyed
+- Panel: next raid timer and Poseidon's Throne hp; minimap shows enemies in red and Poseidon in blue
+- Left alone with no player input, the temple falls in about 12 minutes (tests/soak.gd)
+
 ## v0.3.0: Zeus in danger, and his powers
 - Health for every unit, with a bar over anyone hurt; olives heal 40 hp, sleep heals over time
 - Zeus has 300 hp (about three Hoplites). If he dies he returns at the Throne after 3 minutes (+1 minute each later death, max 5)

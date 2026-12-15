@@ -38,7 +38,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 ## Milestones
 1. **Dig and claim** (done): grid map, camera, digging, fortifying, Acolytes, pick up and drop, Zeus moves
 2. **Build and attract** (done): rooms, Treasury storage, Faith, Hoplites and Oracles who eat, sleep, train, pray, get paid and leave if unhappy
-3. Fight and win: Zeus's powers and respawn, rival raids, win and lose
+3. **Fight and win** (done, v0.3.1): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
 
 ## Tests
 

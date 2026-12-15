@@ -27,6 +27,14 @@ var selected_power := -1
 var result := ""             # "", "won" or "lost"
 var _throne_node: Node3D
 
+# The rival faith
+var poseidon: Enemy
+var rival_throne_hp := Config.RIVAL_THRONE_HP
+var poseidon_respawn_in := -1.0
+var raid_in := Config.RAID_FIRST
+var raids_sent := 0
+var _rival_throne_node: Node3D
+
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
 var _drag_start := Vector2i.ZERO
@@ -58,11 +66,13 @@ func _ready() -> void:
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
 	zeus = Zeus.new()
 	zeus.map = map
+	zeus.game = self
 	zeus.position = GameMap.cell_to_world(home + Vector2i(2, 0))
 	add_child(zeus)
 	zeus.died.connect(_on_unit_died)
 	for i in Config.START_ACOLYTES:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
+	_build_rival()
 	_build_hud()
 
 func spawn_acolyte(c: Vector2i) -> Acolyte:
@@ -96,9 +106,118 @@ func _on_unit_died(u: Unit) -> void:
 		u.queue_free()
 	elif u is Follower:
 		follower_left(u)
+	elif u == poseidon:
+		faith += Config.KILL_FAITH * 5
+		poseidon.visible = false
+		poseidon_respawn_in = Config.RESPAWN_FIRST
+		check_end()
 	else:
 		enemies.erase(u)
+		faith += Config.KILL_FAITH
 		u.queue_free()
+
+
+# ---------- the rival faith ----------
+
+func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
+	var e := Enemy.new()
+	e.kind = kind
+	e.map = map
+	e.game = self
+	e.guard = is_guard
+	e.home = c
+	e.position = GameMap.cell_to_world(c)
+	add_child(e)
+	e.died.connect(_on_unit_died)
+	enemies.append(e)
+	return e
+
+func send_raid() -> Array[Enemy]:
+	## Raids grow: 2 raiders at first, one more every second raid, a priest every third.
+	var party: Array[Enemy] = []
+	if rival_throne_hp <= 0.0:
+		return party
+	raids_sent += 1
+	var raiders := 2 + raids_sent / 2
+	var priests := raids_sent / 3
+	for i in raiders + priests:
+		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
+		party.append(spawn_enemy(Enemy.Kind.PRIEST if i >= raiders else Enemy.Kind.RAIDER, c))
+	return party
+
+func damage_rival_throne(n: float) -> void:
+	if rival_throne_hp <= 0.0:
+		return
+	rival_throne_hp = maxf(0.0, rival_throne_hp - n)
+	if rival_throne_hp <= 0.0:
+		for child in _rival_throne_node.get_children():
+			if child is MeshInstance3D and child.position.y > 0.3:
+				child.visible = false
+			elif child is OmniLight3D:
+				child.light_energy = 0.3
+		check_end()
+
+func nearest_player_unit(at: Vector3, radius: float) -> Unit:
+	var best: Unit = null
+	var best_d := radius
+	var pool: Array = [zeus]
+	pool.append_array(followers)
+	pool.append_array(acolytes)
+	for u in pool:
+		if not is_instance_valid(u) or u.dead or hand.has(u) or not u.visible:
+			continue
+		var d: float = u.position.distance_to(at)
+		if d <= best_d:
+			best_d = d
+			best = u
+	return best
+
+func nearest_enemy(at: Vector3, radius: float) -> Unit:
+	var best: Unit = null
+	var best_d := radius
+	var pool: Array = enemies.duplicate()
+	if poseidon and not poseidon.dead:
+		pool.append(poseidon)
+	for e in pool:
+		if not is_instance_valid(e) or e.dead:
+			continue
+		var d: float = e.position.distance_to(at)
+		if d <= best_d:
+			best_d = d
+			best = e
+	return best
+
+func rival_throne_near(at: Vector3, radius: float) -> Vector2i:
+	## The nearest rival Throne tile within reach, or (-1, -1).
+	if rival_throne_hp <= 0.0:
+		return Vector2i(-1, -1)
+	var best := Vector2i(-1, -1)
+	var best_d := radius
+	for c in map.rival_throne_cells:
+		var d := GameMap.cell_to_world(c).distance_to(at)
+		if d <= best_d:
+			best_d = d
+			best = c
+	return best
+
+func _tick_rival(delta: float) -> void:
+	if rival_throne_hp > 0.0:
+		raid_in -= delta
+		if raid_in <= 0.0:
+			send_raid()
+			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
+	if poseidon_respawn_in >= 0.0:
+		poseidon_respawn_in -= delta
+		if poseidon_respawn_in <= 0.0:
+			if rival_throne_hp > 0.0:
+				poseidon_respawn_in = -1.0
+				poseidon.dead = false
+				poseidon.hp = poseidon.max_hp
+				poseidon._update_hp_bar()
+				poseidon.position = GameMap.cell_to_world(map.rival_center())
+				poseidon.visible = true
+			else:
+				poseidon_respawn_in = 0.0
 
 
 # ---------- Zeus and the Throne ----------
@@ -142,6 +261,8 @@ func check_end() -> void:
 		return
 	if zeus.dead and throne_hp <= 0.0:
 		_finish("lost")
+	elif poseidon and poseidon.dead and rival_throne_hp <= 0.0:
+		_finish("won")
 
 func _finish(r: String) -> void:
 	result = r
@@ -190,6 +311,8 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 		Powers.LIGHTNING:
 			for e in enemies_near(at, 0.9):
 				e.take_damage(Config.LIGHTNING_DAMAGE)
+			if map.rival_throne_cells.has(c):
+				damage_rival_throne(Config.LIGHTNING_DAMAGE)
 			Effects.lightning(self, at)
 		Powers.SUMMON:
 			if not map.is_owned(c):
@@ -212,7 +335,10 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 
 func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 	var out: Array[Unit] = []
-	for e in enemies:
+	var pool: Array = enemies.duplicate()
+	if poseidon:
+		pool.append(poseidon)
+	for e in pool:
 		if is_instance_valid(e) and not e.dead and Vector2(e.position.x - at.x, e.position.z - at.z).length() <= radius:
 			out.append(e)
 	return out
@@ -304,6 +430,7 @@ func _process(delta: float) -> void:
 		return
 	_tick_economy(delta)
 	_tick_zeus(delta)
+	_tick_rival(delta)
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
@@ -349,6 +476,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if unit is Acolyte or unit is Follower:
 					pick_up(unit)
 					return
+				if unit is Enemy:
+					return
 				var olive := _olive_under(event.position)
 				if olive:
 					pick_up(olive)
@@ -384,8 +513,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					if not hand.is_empty():
 						var target := _unit_under(event.position)
 						drop_at(c, target)
-					elif zeus.selected and map.is_walkable(c):
-						zeus.order_move(c)
+					elif zeus.selected:
+						var foe := _unit_under(event.position, true)
+						if foe:
+							zeus.order_attack(foe)
+						elif map.rival_throne_cells.has(c):
+							zeus.order_attack_throne(c)
+						elif map.is_walkable(c):
+							zeus.order_move(c)
 				_right_down = false
 				_right_dragging = false
 	elif event is InputEventMouseMotion and _right_down:
@@ -491,18 +626,26 @@ func _olive_under(screen_pos: Vector2) -> Olive:
 			best = o
 	return best
 
-func _unit_under(screen_pos: Vector2) -> Unit:
-	## The nearest Zeus or Acolyte within a few pixels of the click.
+func _unit_under(screen_pos: Vector2, enemies_only := false) -> Unit:
+	## The nearest unit within a few pixels of the click.
 	var best: Unit = null
 	var best_d := 28.0
 	var cam := rig.camera
-	var units: Array[Unit] = [zeus]
-	for a in acolytes:
-		if not hand.has(a):
-			units.append(a)
-	for f in followers:
-		if not hand.has(f):
-			units.append(f)
+	var units: Array[Unit] = []
+	if not enemies_only:
+		if not zeus.dead:
+			units.append(zeus)
+		for a in acolytes:
+			if not hand.has(a):
+				units.append(a)
+		for f in followers:
+			if not hand.has(f):
+				units.append(f)
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead:
+			units.append(e)
+	if poseidon and not poseidon.dead:
+		units.append(poseidon)
 	for u in units:
 		var p := u.global_position + Vector3(0, 0.5, 0)
 		if cam.is_position_behind(p):
@@ -672,6 +815,8 @@ func _describe_under(mp: Vector2) -> String:
 		return "%s: %s\nmood %d   hunger %d   energy %d" % [u.kind_name(), u.activity(), int(u.mood), int(u.hunger), int(u.energy)]
 	if u is Acolyte:
 		return "Acolyte: " + u.activity()
+	if u is Enemy:
+		return "%s: %s   hp %d / %d" % [u.kind_name(), u.activity(), int(u.hp), int(u.max_hp)]
 	if u == zeus:
 		return "Zeus" + (" (selected: right-click to move)" if zeus.selected else " (click to select)")
 	var c := _mouse_cell(mp)
@@ -683,8 +828,12 @@ func _describe_under(mp: Vector2) -> String:
 		text = Rooms.INFO[map.rooms[c]]["label"]
 	elif t == Tiles.GATE:
 		text = "Pilgrim Gate" + ("" if map.gate_owned else " (claim it to let followers in)")
+	elif t == Tiles.RIVAL_THRONE:
+		text = "Poseidon's Throne   %d / %d" % [int(rival_throne_hp), int(Config.RIVAL_THRONE_HP)]
+	elif t == Tiles.RIVAL_FLOOR:
+		text = "Tidecaller temple floor (Acolytes can claim it)"
 	elif t == Tiles.THRONE:
-		text = "Throne of Olympus"
+		text = "Throne of Olympus   %d / %d" % [int(throne_hp), int(Config.THRONE_HP)]
 	if map.marked.has(c):
 		text += " (marked for digging)"
 	return text
@@ -739,3 +888,41 @@ func _show_end_screen() -> void:
 	again.text = "Play again"
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	box.add_child(again)
+
+
+func _build_rival() -> void:
+	## Poseidon's coral-and-bronze throne, the sea god himself, and his temple guards.
+	var throne := Node3D.new()
+	_rival_throne_node = throne
+	throne.name = "RivalThrone"
+	throne.position = GameMap.cell_to_world(map.rival_center())
+	add_child(throne)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.25, 0.5, 0.55)
+	var coral := StandardMaterial3D.new()
+	coral.albedo_color = Color(0.9, 0.45, 0.35)
+	var bronze := StandardMaterial3D.new()
+	bronze.albedo_color = Color(0.8, 0.65, 0.3)
+	bronze.metallic = 0.7
+	_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), stone)
+	_box(throne, Vector3(1.0, 0.5, 0.9), Vector3(0, 0.45, 0), coral)
+	_box(throne, Vector3(1.0, 1.4, 0.18), Vector3(0.4, 0.9, 0), coral)
+	for dz in [-0.35, 0.0, 0.35]:
+		_box(throne, Vector3(0.06, 0.5, 0.06), Vector3(0.4, 1.85, dz), bronze)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.3, 0.8, 0.8)
+	light.light_energy = 1.6
+	light.omni_range = 7.0
+	light.position = Vector3(0, 2.5, 0)
+	throne.add_child(light)
+	poseidon = Enemy.new()
+	poseidon.kind = Enemy.Kind.POSEIDON
+	poseidon.map = map
+	poseidon.game = self
+	poseidon.guard = true
+	poseidon.home = map.rival_center() + Vector2i(-2, 0)
+	poseidon.position = GameMap.cell_to_world(poseidon.home)
+	add_child(poseidon)
+	poseidon.died.connect(_on_unit_died)
+	for i in Config.RIVAL_GUARDS:
+		spawn_enemy(Enemy.Kind.RAIDER, map.rival_center() + Vector2i(-3, -2 + 4 * i), true)
