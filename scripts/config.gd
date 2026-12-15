@@ -11,6 +11,7 @@ const WALL_HEIGHT := 1.5        # height of rock blocks, in tiles
 # Economy
 const START_OFFERINGS := 500
 const GOLD_PER_VEIN := 100      # Offerings from digging out one gold tile
+const GOLD_VEINS := 22           # random gold seams on the map
 
 # Acolytes
 const START_ACOLYTES := 4
@@ -40,7 +41,7 @@ const TREASURY_TILE_STORE := 500 # extra Offerings per Treasury tile
 
 # Faith
 const THRONE_FAITH_RATE := 0.3   # Faith per second from the Throne
-const ORACLE_FAITH_RATE := 1.5   # Faith per second per praying Oracle
+const ORACLE_FAITH_RATE := 0.75  # Faith per second per praying Oracle
 
 # Followers arriving
 const ARRIVAL_INTERVAL := 20.0   # seconds between arrival checks
@@ -90,6 +91,8 @@ const POWER_NEAR_ZEUS := 4.0
 const POWER_NEAR_DISCOUNT := 0.5
 const LIGHTNING_COST := 50
 const LIGHTNING_DAMAGE := 60.0
+const FOLLOWER_THRONE_FACTOR := 0.35    # followers chip at thrones; a god (Zeus) does full damage
+const LIGHTNING_THRONE_FACTOR := 0.25   # thrones are warded: lightning does a quarter damage to them
 const SUMMON_COST := 100
 const SUMMON_COST_STEP := 25     # each summon costs more
 const FAVOR_COST := 80
@@ -101,26 +104,31 @@ const THUNDERCLAP_RADIUS := 2.5
 const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
-const RIVAL_THRONE_HP := 1500.0
+const RIVAL_THRONE_HP := 4000.0
 const RAIDER_STATS := [90.0, 10.0, 1.3, 1.0]
 const PRIEST_STATS := [60.0, 4.0, 1.3, 1.5]
-const POSEIDON_STATS := [320.0, 22.0, 1.6, 0.9]
+const POSEIDON_STATS := [450.0, 26.0, 1.6, 0.9]
 const PRIEST_HEAL := 10.0        # hp per heal
 const PRIEST_HEAL_RANGE := 3.5
 const ENEMY_SPEED := 2.3
 const ENEMY_DIG_TIME := 3.0      # seconds for a raider to dig one rock tile
 const ENEMY_FORTIFIED_DIG_TIME := 12.0
 const RAID_FIRST := 300.0        # seconds until the first raid
-const RAID_INTERVAL := 150.0     # gap between raids at the start...
-const RAID_INTERVAL_STEP := 15.0 # ...shrinking by this much each raid...
-const RAID_INTERVAL_MIN := 60.0  # ...down to this
-const RIVAL_GUARDS := 2          # raiders guarding Poseidon's temple from the start
+const RAID_INTERVAL := 180.0     # gap between raids at the start...
+const RAID_INTERVAL_STEP := 10.0 # ...shrinking by this much each raid...
+const RAID_INTERVAL_MIN := 100.0 # ...down to this
+const RAID_MAX_RAIDERS := 6      # raids stop growing here...
+const RAID_MAX_PRIESTS := 2      # ...and here
+const RIVAL_GUARDS := 4          # raiders guarding Poseidon's temple from the start
+const RIVAL_GUARDS_MAX := 9      # the garrison grows by one every GARRISON_INTERVAL, up to this
+const GARRISON_INTERVAL := 90.0  # how often Poseidon replaces or adds a guard
 const KILL_FAITH := 10.0         # Faith for each enemy killed
 
 # Fighting
 const AGGRO_RANGE := 6.0         # tiles: followers notice enemies this close
 const ORACLE_AGGRO_RANGE := 5.0
 const ACOLYTE_FIGHT_RANGE := 1.4 # Acolytes only fight what's next to them
+const ACOLYTE_FLEE_RANGE := 3.5  # ...and run to Zeus (or the Throne) when an enemy comes this close
 const ZEUS_AGGRO_RANGE := 3.0
 const ENEMY_AGGRO_RANGE := 4.0
 const GUARD_AGGRO_RANGE := 7.0

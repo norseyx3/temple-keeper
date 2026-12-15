@@ -34,6 +34,7 @@ var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
+var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
 var messages: Array[String] = []
 var _throne_alarm := 0.0
@@ -149,8 +150,8 @@ func send_raid() -> Array[Enemy]:
 	if rival_throne_hp <= 0.0:
 		return party
 	raids_sent += 1
-	var raiders := 2 + raids_sent / 2
-	var priests := raids_sent / 3
+	var raiders := mini(2 + raids_sent / 2, Config.RAID_MAX_RAIDERS)
+	var priests := mini(raids_sent / 3, Config.RAID_MAX_PRIESTS)
 	for i in raiders + priests:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		party.append(spawn_enemy(Enemy.Kind.PRIEST if i >= raiders else Enemy.Kind.RAIDER, c))
@@ -220,6 +221,11 @@ func _tick_rival(delta: float) -> void:
 			Sfx.ui("alarm")
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
+		_garrison_in -= delta
+		if _garrison_in <= 0.0:
+			_garrison_in = Config.GARRISON_INTERVAL
+			if rival_guards() < Config.RIVAL_GUARDS_MAX:
+				_add_guard()
 	if poseidon_respawn_in >= 0.0:
 		poseidon_respawn_in -= delta
 		if poseidon_respawn_in <= 0.0:
@@ -325,6 +331,8 @@ func select_power(p: int) -> void:
 func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 	if result != "" or not power_available(p) or not map.in_bounds(c):
 		return false
+	if not map.is_revealed(c):
+		return false   # the gods can only strike what they can see
 	var at := GameMap.cell_to_world(c)
 	var cost := power_cost(p, at)
 	if faith < cost:
@@ -334,7 +342,7 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 			for e in enemies_near(at, 0.9):
 				e.take_damage(Config.LIGHTNING_DAMAGE)
 			if map.rival_throne_cells.has(c):
-				damage_rival_throne(Config.LIGHTNING_DAMAGE)
+				damage_rival_throne(Config.LIGHTNING_DAMAGE * Config.LIGHTNING_THRONE_FACTOR)
 			Effects.lightning(self, at)
 			Sfx.at("lightning", at)
 		Powers.SUMMON:
@@ -499,12 +507,31 @@ func eligible_kinds() -> Array[int]:
 		kinds.append(Follower.Kind.ORACLE)
 	return kinds
 
+func gate_status() -> String:
+	if not map.gate_owned:
+		return "not claimed"
+	if eligible_kinds().is_empty():
+		return "needs a Barracks or Shrine"
+	if map.free_beds() <= 0:
+		return "needs free beds"
+	return "open"
+
 func try_arrival() -> Follower:
 	## A follower walks in through your Pilgrim Gate if there's a free bed and a room that attracts them.
 	var kinds := eligible_kinds()
 	if not map.gate_owned or kinds.is_empty() or map.free_beds() <= 0:
 		return null
+	# Pilgrims of the rarer kind come first, so a temple with both rooms gets a mix.
+	var counts := {}
+	for k in kinds:
+		counts[k] = 0
+	for fl in followers:
+		if counts.has(fl.kind):
+			counts[fl.kind] += 1
 	var kind: int = kinds[_rng.randi() % kinds.size()]
+	for k in kinds:
+		if counts[k] < counts[kind]:
+			kind = k
 	var f := spawn_follower(kind, map.gate_center())
 	Sfx.at("chime", f.position)
 	announce("A %s has come through the Pilgrim Gate." % f.kind_name(), Color(0.7, 0.9, 1.0))
@@ -950,8 +977,8 @@ func _describe_under(mp: Vector2) -> String:
 		return ""
 	var t := map.get_tile(c)
 	var text: String = Tiles.INFO[t]["name"].capitalize().replace("_", " ")
-	if not map.is_revealed(c):
-		return "Unexplored" + ("   (marked for digging)" if map.marked.has(c) else "")
+	if not map.is_revealed(c) and not Tiles.is_block(t):
+		return "Rock" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
 	elif t == Tiles.GATE:
@@ -1053,4 +1080,21 @@ func _build_rival() -> void:
 	add_child(poseidon)
 	poseidon.died.connect(_on_unit_died)
 	for i in Config.RIVAL_GUARDS:
-		spawn_enemy(Enemy.Kind.RAIDER, map.rival_center() + Vector2i(-3, -2 + 4 * i), true)
+		_add_guard()
+
+const GUARD_POSTS := [Vector2i(-3, -2), Vector2i(-3, 2), Vector2i(2, -3), Vector2i(2, 3),
+	Vector2i(-2, -3), Vector2i(-2, 3), Vector2i(3, -2), Vector2i(3, 2)]
+
+func rival_guards() -> int:
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and e.guard and not e.dead:
+			n += 1
+	return n
+
+func _add_guard() -> Enemy:
+	var n := rival_guards()
+	var post: Vector2i = map.rival_center() + GUARD_POSTS[n % GUARD_POSTS.size()]
+	# Every fourth guard is a priest who heals the others.
+	var kind := Enemy.Kind.PRIEST if n % 4 == 3 else Enemy.Kind.RAIDER
+	return spawn_enemy(kind, post, true)

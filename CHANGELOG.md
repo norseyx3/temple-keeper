@@ -3,6 +3,19 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.5: balance pass (iteration)
+Tuned with a new scripted player (`tests/bot.gd`) that digs, builds, defends and attacks. Before: it went broke after the first two gold tiles and lost at minute 15. Once it had gold, it won by minute 8.
+- **More gold:** 22 bigger gold seams instead of 12 small ones, plus two guaranteed 3x2 seams a short tunnel from home (north and south-west)
+- **Gold shows through the darkness**, so you can plan tunnels to it. Only open spaces (caves, the lake, Poseidon's temple) stay hidden
+- **Acolytes run from danger:** when an enemy comes within 3.5 tiles they drop their work and run to Zeus, or to the Throne if Zeus is busy fighting or dead
+- **Gate status explains itself:** the panel says when the gate needs a Barracks or Shrine, or free beds
+- **Pilgrims balance out:** with both a Barracks and a Shrine, the rarer kind arrives first
+- **Raids are gentler and capped:** 180s apart at first, shrinking 10s each, minimum 100s. They stop growing at 6 raiders and 2 priests
+- **Poseidon's temple is tougher:** 4 guards at the start, plus one more every 90s up to 9 (every fourth is a priest). Poseidon has 450 hp and hits for 26. His Throne has 4,000 hp
+- **Thrones are warded:** followers do 35% damage to a throne and Lightning 25%. Zeus does full damage, so bring him along
+- **Faith:** Oracles pray for 0.75/s (was 1.5). Powers can only be cast on explored tiles
+- Results: a 6-Hoplite rush wins at about minute 10, a turtling player holds for 40+ minutes, and an idle temple falls at about minute 10
+
 ## v0.4.4: placeholder sounds (iteration)
 - 17 sound effects generated in code at start-up, so no audio files are needed: digging taps, rock breaking, gold clink, claim, sword hits, lightning, thunderclap, summon, favor, level-up and new-follower chimes, raid and Throne alarms, deaths, pick up and drop, prisoner locked up, victory and defeat
 - World sounds get quieter the further they are from the camera; alarms always play at full volume

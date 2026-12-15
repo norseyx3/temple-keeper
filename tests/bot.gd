@@ -1,0 +1,132 @@
+extends SceneTree
+## A scripted player for balance checks. It plays a simple, sensible game: digs out
+## gold, tunnels to the Pilgrim Gate, builds rooms, zaps intruders, summons Acolytes,
+## builds a Penitentiary, and finally marches Zeus and his Hoplites on Poseidon.
+## Prints a status line every minute.
+##   godot --headless --fixed-fps 60 --script res://tests/bot.gd -- 30
+
+var main
+var map: GameMap
+var home: Vector2i
+var attack_at_hoplites := 6
+var _marched := false
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var minutes := 30
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		minutes = int(args[0])
+	if args.size() > 1:
+		attack_at_hoplites = int(args[1])
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	map = main.map
+	home = map.throne_cells[4]
+	_opening()
+	var t0 := Time.get_ticks_msec()
+	for m in minutes:
+		for s in 60:
+			for i in 60:
+				await process_frame
+			_think(m * 60 + s)
+			if main.result != "":
+				break
+		var hop := 0
+		var ora := 0
+		for f in main.followers:
+			if f.kind == Follower.Kind.HOPLITE: hop += 1
+			else: ora += 1
+		print("min %2d  offerings %4d  faith %4d  throne %4d  zeus %s  rival %4d  raids %d  enemies %d  ac %d  hop %d  ora %d  rooms %d  result '%s'" % [
+			m + 1, main.offerings, int(main.faith), int(main.throne_hp), "dead" if main.zeus.dead else "%3d" % int(main.zeus.hp),
+			int(main.rival_throne_hp), main.raids_sent, main.enemies.size(), main.acolytes.size(), hop, ora, map.rooms.size(), main.result])
+		if main.result != "":
+			break
+	print("real time %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	quit()
+
+func _opening() -> void:
+	# Gold to the east, a big room area west and north, and a tunnel to the gate.
+	map.toggle_marks(Rect2i(home + Vector2i(4, -1), Vector2i(2, 2)), true)
+	var gate := map.gate_center()
+	map.toggle_marks(Rect2i(home + Vector2i(0, 4), Vector2i(1, gate.y - home.y - 4 + 1)), true)
+	map.toggle_marks(Rect2i(Vector2i(home.x, gate.y), Vector2i(gate.x - home.x - 1, 1)), true)
+
+var _expanded := false
+
+func _think(sec: int) -> void:
+	if map.gate_owned and not _expanded:
+		_expanded = true
+		print("  [bot] gate claimed at %ds" % sec)
+		map.toggle_marks(Rect2i(home + Vector2i(-9, -3), Vector2i(6, 7)), true)
+		map.toggle_marks(Rect2i(home + Vector2i(-3, -9), Vector2i(7, 6)), true)
+	# Mark gold we can see within reach.
+	if sec % 15 == 0 and map.marked.size() < 6:
+		# Tunnel to the nearest unmarked gold (a player would see it through the dark).
+		var best := Vector2i(-1, -1)
+		var best_d := 1e9
+		for y in range(home.y - 16, home.y + 17):
+			for x in range(home.x - 10, home.x + 22):
+				var c := Vector2i(x, y)
+				if map.get_tile(c) == Tiles.GOLD and not map.marked.has(c):
+					var d := c.distance_to(home)
+					if d < best_d:
+						best_d = d
+						best = c
+		if best.x >= 0:
+			var p := home
+			while p != best:
+				if absi(best.x - p.x) > absi(best.y - p.y):
+					p.x += signi(best.x - p.x)
+				else:
+					p.y += signi(best.y - p.y)
+				if Tiles.is_diggable(map.get_tile(p)):
+					map.set_mark(p, true)
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if map.get_tile(best + d) == Tiles.GOLD:
+					map.set_mark(best + d, true)
+	_build()
+	# Zap intruders on our floor; summon Acolytes while we have few.
+	for e in main.enemies:
+		if is_instance_valid(e) and not e.dead and e.visible and not e.guard and main.power_available(Powers.LIGHTNING):
+			if main.cast_power(Powers.LIGHTNING, e.cell()):
+				break
+	if main.acolytes.size() < 6 and main.faith >= main.power_cost(Powers.SUMMON, GameMap.cell_to_world(home)):
+		main.cast_power(Powers.SUMMON, home + Vector2i(0, 2))
+	# Endgame: march on Poseidon with an escort.
+	var hop := 0
+	for f in main.followers:
+		if f.kind == Follower.Kind.HOPLITE and f.level >= 2:
+			hop += 1
+	if not main.zeus.dead and hop >= attack_at_hoplites and sec % 20 == 0:
+		if not _marched:
+			print("  [bot] marching on Poseidon at %ds with %d trained Hoplites" % [sec, hop])
+			_marched = true
+		for f in main.followers:
+			if f.kind == Follower.Kind.HOPLITE and not main.hand.has(f):
+				main.pick_up(f)
+		var near: Vector2i = main.zeus.cell()
+		for i in main.hand.size():
+			main.drop_at(near)
+		main.zeus.order_attack_throne(map.rival_center())
+
+const PLAN := [[Rooms.DORMITORY, 4], [Rooms.BARRACKS, 4], [Rooms.GROVE, 3], [Rooms.DORMITORY, 6], [Rooms.BARRACKS, 6], [Rooms.TREASURY, 4],
+	[Rooms.SHRINE, 9], [Rooms.PRISON, 3], [Rooms.DORMITORY, 12], [Rooms.GROVE, 8], [Rooms.BARRACKS, 10]]
+
+func _build() -> void:
+	for step in PLAN:
+		var r: int = step[0]
+		if map.room_count(r) >= step[1]:
+			continue
+		if main.offerings < Rooms.INFO[r]["cost"] + 150:
+			return
+		for y in range(home.y - 10, home.y + 11):
+			for x in range(home.x - 10, home.x + 6):
+				var c := Vector2i(x, y)
+				if map.get_tile(c) == Tiles.CLAIMED and not map.rooms.has(c) and absi(x - home.x) + absi(y - home.y) > 3:
+					if main.place_room(c, r):
+						return
+		return

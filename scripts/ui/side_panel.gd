@@ -229,7 +229,7 @@ func refresh(delta: float) -> void:
 	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s") % [
 		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(Config.RIVAL_THRONE_HP),
 		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
-		"open" if game.map.gate_owned else "not claimed"]
+		game.gate_status()]
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
 		b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
@@ -279,8 +279,8 @@ func _tile_color(map: GameMap, c: Vector2i) -> Color:
 		return Rooms.INFO[map.rooms[c]]["color"].lightened(0.25)
 	if map.marked.has(c):
 		return Color(0.9, 0.75, 0.2)
-	if not map.is_revealed(c):
-		return Color(0.06, 0.05, 0.05)
+	if not map.is_revealed(c) and not Tiles.is_block(t):
+		return Color(0.22, 0.18, 0.15)   # looks like plain rock until explored
 	match t:
 		Tiles.ROCK: return Color(0.22, 0.18, 0.15)
 		Tiles.FORTIFIED: return Color(0.42, 0.40, 0.38)

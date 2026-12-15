@@ -12,6 +12,7 @@ var job := {}
 var work_left := 0.0
 var carrying := 0
 var _think := 0.0
+var _flee_check := 0.0
 var _bob := 0.0
 var _body: MeshInstance3D
 var _gold: MeshInstance3D
@@ -45,6 +46,11 @@ func _process(delta: float) -> void:
 		var e: Unit = game.nearest_enemy(position, Config.ACOLYTE_FIGHT_RANGE)
 		if e and can_attack(e):
 			attack(e)
+	_flee_check -= delta
+	if game and _flee_check <= 0.0 and job.get("type") != "flee":
+		_flee_check = 0.5
+		if game.nearest_enemy(position, Config.ACOLYTE_FLEE_RANGE) != null:
+			_flee()
 	if job.get("type") == "deliver_captive" and is_instance_valid(job.get("captive")):
 		job["captive"].position = position + Vector3(0, 0.95, 0)
 	match state:
@@ -82,9 +88,27 @@ func _choose_job() -> void:
 	else:
 		_drop_job()
 
+func _flee() -> void:
+	## Run to Zeus if he's alive and not in the fight himself, otherwise to the Throne.
+	var safe: Vector2i = map.throne_cells[7]
+	if game.zeus_alive() and game.nearest_enemy(game.zeus.position, Config.ACOLYTE_FLEE_RANGE) == null:
+		safe = game.zeus.cell()
+	if position.distance_to(GameMap.cell_to_world(safe)) < 1.5:
+		return
+	_drop_job()
+	job = {"type": "flee", "stand": safe}
+	if walk_to(safe):
+		state = State.MOVING
+	else:
+		job = {}
+
 func _arrived() -> void:
 	var t: Vector2i = job.get("target", Vector2i.ZERO)
 	match job.get("type", ""):
+		"flee":
+			job = {}
+			state = State.IDLE
+			_think = 2.0
 		"deliver":
 			carrying -= game.deposit(carrying)
 			Sfx.at("gold", position, -4.0)
@@ -182,6 +206,7 @@ func activity() -> String:
 		"claim": return "Claiming"
 		"fortify": return "Fortifying"
 		"deliver": return "Carrying gold"
+		"flee": return "Running from danger"
 	return "Idle"
 
 func picked_up() -> void:

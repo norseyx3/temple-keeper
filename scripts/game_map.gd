@@ -82,6 +82,7 @@ func _reveal_area(center: Vector2i, r: int) -> void:
 
 func update_reveal() -> void:
 	## Everything you can walk to from your Throne is seen, plus the walls around it.
+	## Unseen rock and gold still show (you can plan digs); unseen open spaces look like rock.
 	## Tiles stay seen once revealed.
 	if throne_cells.is_empty():
 		return
@@ -140,11 +141,16 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	# Bedrock outcrops and gold veins, kept away from the start.
 	for i in 7:
 		_blob(rng, Tiles.BEDROCK, home, 10, rng.randi_range(5, 12))
-	for i in 12:
-		_blob(rng, Tiles.GOLD, home, 6, rng.randi_range(3, 7))
-	# Two guaranteed gold tiles close to home so the first dig pays off.
+	for i in Config.GOLD_VEINS:
+		_blob(rng, Tiles.GOLD, home, 7, rng.randi_range(6, 14))
+	# Two guaranteed gold tiles close to home so the first dig pays off...
 	_put(home + Vector2i(5, -1), Tiles.GOLD)
 	_put(home + Vector2i(5, 0), Tiles.GOLD)
+	# ...and two richer seams a short tunnel away, north and south-west.
+	for d in [Vector2i(-1, -9), Vector2i(-7, 6)]:
+		for y in 2:
+			for x in 3:
+				_put(home + d + Vector2i(x, y), Tiles.GOLD)
 	# An underground lake in the middle of the map.
 	for y in range(height / 2 - 8, height / 2 - 2):
 		for x in range(28, 36):
@@ -213,6 +219,10 @@ func _put(c: Vector2i, t: int) -> void:
 
 func _blob(rng: RandomNumberGenerator, t: int, avoid: Vector2i, min_dist: int, size: int) -> void:
 	var c := Vector2i(rng.randi_range(4, width - 5), rng.randi_range(4, height - 5))
+	for attempt in 20:
+		if c.distance_to(avoid) >= min_dist:
+			break
+		c = Vector2i(rng.randi_range(4, width - 5), rng.randi_range(4, height - 5))
 	if c.distance_to(avoid) < min_dist:
 		return
 	for i in size:
@@ -556,7 +566,7 @@ func _redraw() -> void:
 			var key: String = Tiles.INFO[t]["name"]
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
-			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0:
+			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
 			per_key[key].append(Vector3(x + 0.5, 0, y + 0.5))
 	# Furniture on room tiles.
