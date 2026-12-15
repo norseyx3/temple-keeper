@@ -17,6 +17,7 @@ func _ready() -> void:
 	_place_camera()
 
 func _process(delta: float) -> void:
+	delta /= maxf(Engine.time_scale, 0.01)   # camera ignores game speed
 	var move := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		move.y -= 1

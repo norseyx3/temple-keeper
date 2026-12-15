@@ -591,6 +591,11 @@ func _rival_faith() -> void:
 	fresh.queue_free()
 	await frames(2)
 
+	main.cycle_speed()
+	check(is_equal_approx(Engine.time_scale, 2.0), "F speeds the game up to x2")
+	main.cycle_speed()
+	main.cycle_speed()
+	check(is_equal_approx(Engine.time_scale, 1.0) and main.game_speed == 1, "F cycles x2, x3, back to x1")
 	main.toggle_help()
 	check(main._help != null, "F1 opens the help")
 	main.toggle_help()

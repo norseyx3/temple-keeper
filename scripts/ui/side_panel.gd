@@ -27,6 +27,7 @@ var _follower_rows := {}
 var _map_timer := 0.0
 var _log: VBoxContainer
 var _pause_label: Label
+var _speed_label: Label
 const MESSAGE_TIME := 8.0
 
 
@@ -107,6 +108,17 @@ func setup(g: Node) -> void:
 	_pause_label.visible = false
 	_pause_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_parent().add_child.call_deferred(_pause_label)
+	_speed_label = Label.new()
+	_speed_label.add_theme_font_size_override("font_size", 22)
+	_speed_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	_speed_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_speed_label.add_theme_constant_override("outline_size", 5)
+	_speed_label.anchor_left = 1.0
+	_speed_label.anchor_right = 1.0
+	_speed_label.position = Vector2(-170, 12)
+	_speed_label.visible = false
+	_speed_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_speed_label)
 	_tool_label = _label(col, "", 13, Color(0.9, 0.9, 0.7))
 	_hand_label = _label(col, "", 13, Color(0.9, 0.8, 0.6))
 	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -225,10 +237,15 @@ func add_message(text: String, color: Color) -> void:
 	while _log.get_child_count() > 6:
 		_log.get_child(0).free()
 
+func set_speed(sp: int) -> void:
+	_speed_label.text = "Speed x%d  (F)" % sp
+	_speed_label.visible = sp > 1
+
 func set_paused(p: bool) -> void:
 	_pause_label.visible = p
 
 func _age_messages(delta: float) -> void:
+	delta /= maxf(Engine.time_scale, 0.01)   # messages last the same real time at any speed
 	for l in _log.get_children():
 		var age: float = l.get_meta("age") + delta
 		l.set_meta("age", age)

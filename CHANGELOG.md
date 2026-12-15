@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.23: game speed (iteration)
+- **F** cycles game speed x1, x2, x3 (shown top right). The camera and messages keep normal speed. Quickload and Play again reset it to x1
+
 ## v0.4.22: Blessings (iteration)
 Faith used to pile up into the thousands late in a game. Now spare Faith buys permanent **Blessings** (Powers tab, each once per game):
 - **Blessed Walls** (300): raiders take twice as long to dig through fortified walls

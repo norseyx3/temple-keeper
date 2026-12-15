@@ -73,6 +73,7 @@ var _focus_index := -1
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
 	Blessings.active.clear()
+	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -616,6 +617,15 @@ func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
 	if panel:
 		panel.add_message(text, color)
 
+var game_speed := 1
+
+func cycle_speed() -> void:
+	game_speed = game_speed % 3 + 1
+	Engine.time_scale = float(game_speed)
+	if panel:
+		panel.set_speed(game_speed)
+	announce("Game speed x%d." % game_speed, Color(0.8, 0.9, 1.0))
+
 func toggle_pause() -> void:
 	get_tree().paused = not get_tree().paused
 	if panel:
@@ -883,6 +893,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_room_tool(-1)
 				select_power(-1)
 			KEY_P, KEY_SPACE: toggle_pause()
+			KEY_F: cycle_speed()
 			KEY_M:
 				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
 			KEY_6: select_power(Powers.LIGHTNING)
@@ -1183,7 +1194,7 @@ func _build_hud() -> void:
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_tooltip)
 	var help := Label.new()
-	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  |  F1: help"
+	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  F: speed  |  F1: help"
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
@@ -1266,7 +1277,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
-[b]Other[/b]  J jump to the latest event   P or Space pause   M sound   F5 save   F9 load"""
+[b]Other[/b]  J jump to the latest event   P or Space pause   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:
