@@ -1,0 +1,27 @@
+class_name Tiles
+extends RefCounted
+## Tile types and their rules. Art files are looked up in res://art/tiles/ by the names below.
+
+enum { ROCK, BEDROCK, GOLD, DIRT, CLAIMED, WATER, THRONE }
+
+const INFO := {
+	ROCK:    {"name": "rock",    "block": true,  "diggable": true,  "walkable": false, "color": Color(0.36, 0.31, 0.27)},
+	BEDROCK: {"name": "bedrock", "block": true,  "diggable": false, "walkable": false, "color": Color(0.16, 0.15, 0.17)},
+	GOLD:    {"name": "gold",    "block": true,  "diggable": true,  "walkable": false, "color": Color(0.80, 0.64, 0.20)},
+	DIRT:    {"name": "dirt",    "block": false, "diggable": false, "walkable": true,  "color": Color(0.40, 0.30, 0.20)},
+	CLAIMED: {"name": "claimed", "block": false, "diggable": false, "walkable": true,  "color": Color(0.58, 0.56, 0.50)},
+	WATER:   {"name": "water",   "block": false, "diggable": false, "walkable": false, "color": Color(0.15, 0.35, 0.55)},
+	THRONE:  {"name": "throne_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.36, 0.42, 0.58)},
+}
+
+static func is_block(t: int) -> bool:
+	return INFO[t]["block"]
+
+static func is_diggable(t: int) -> bool:
+	return INFO[t]["diggable"]
+
+static func is_walkable(t: int) -> bool:
+	return INFO[t]["walkable"]
+
+static func is_owned_floor(t: int) -> bool:
+	return t == CLAIMED or t == THRONE
