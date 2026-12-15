@@ -557,6 +557,7 @@ func possess_step(move: Vector2, delta: float) -> void:
 	var fwd := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
 	var left := Vector3(fwd.z, 0, -fwd.x)
 	var step := (fwd * move.y + left * move.x) * f.speed * 1.2 * delta
+	f.walk_anim(delta)
 	# Slide along walls: try each axis on its own.
 	for d in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
 		var p: Vector3 = f.position + d

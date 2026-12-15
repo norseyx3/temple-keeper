@@ -20,6 +20,9 @@ var stunned := 0.0        # seconds left
 var favor := 0.0          # seconds of Divine Favor left
 var prodded := 0.0        # seconds of Divine Prod left
 var possessed := false    # the player is steering this unit (Possess power)
+var _walk_t := 0.0        # waddle phase while walking
+var _walked := false      # moved since the last tick_status
+var _lunge := 0.0         # 1 -> 0 after an attack: a quick forward lean
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var _hp_mat: StandardMaterial3D
@@ -79,6 +82,13 @@ func strength() -> float:
 	return s
 
 func tick_status(delta: float) -> void:
+	# Simple life: a side-to-side waddle when walking and a lean into each blow.
+	if not _walked:
+		rotation.z = move_toward(rotation.z, 0.0, delta * 1.5)
+	_walked = false
+	if _lunge > 0.0:
+		_lunge = maxf(0.0, _lunge - delta * 5.0)
+		rotation.x = 0.32 * sin(_lunge * PI)
 	stunned = maxf(0.0, stunned - delta)
 	favor = maxf(0.0, favor - delta)
 	prodded = maxf(0.0, prodded - delta)
@@ -90,6 +100,7 @@ func can_attack(target: Unit) -> bool:
 
 func attack(target: Unit) -> void:
 	_attack_timer = attack_cooldown
+	_lunge = 1.0
 	var to := target.position - position
 	rotation.y = atan2(to.x, to.z)
 	target.take_damage(damage * strength(), self)
@@ -141,11 +152,17 @@ func step_along_path(delta: float) -> void:
 	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
+	walk_anim(delta)
 	if dist <= travel:
 		position = Vector3(target.x, position.y, target.z)
 		path.pop_front()
 	else:
 		position += to / dist * travel
+
+func walk_anim(delta: float) -> void:
+	_walked = true
+	_walk_t += delta * speed * 4.5
+	rotation.z = sin(_walk_t) * 0.09
 
 func picked_up() -> void:
 	path.clear()

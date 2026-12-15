@@ -140,7 +140,8 @@ func die() -> void:
 		_route.clear()
 		foe = null
 		captive_left = Config.CAPTIVE_TIME
-		rotation.x = PI / 2
+		_lunge = 0.0
+		rotation = Vector3(PI / 2, rotation.y, 0.0)
 		position.y = 0.2
 		game.on_subdued(self)
 		return
