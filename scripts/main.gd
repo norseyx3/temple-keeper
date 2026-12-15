@@ -38,6 +38,8 @@ var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost
 var _help: CanvasLayer
 var objectives_done := {}   # objective index -> true (stays done)
 var _objective_check := 0.0
+var _advice_in := 20.0
+var _advice_given := {}   # tip -> time it was last shown
 var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
 var messages: Array[String] = []
@@ -464,6 +466,53 @@ func _tick_objectives(delta: float) -> void:
 				Sfx.ui("chime", -6.0)
 				announce("Goal complete: %s." % OBJECTIVES[i], Color(0.75, 0.95, 0.75))
 
+func advice() -> Array[String]:
+	## Plain-language tips about problems the player may not have noticed.
+	var tips: Array[String] = []
+	var carrying := 0
+	for a in acolytes:
+		carrying += a.carrying
+	if storage_space() <= 0 and carrying > 0:
+		tips.append("Your storage is full and Acolytes are holding gold. Build a Treasury (1).")
+	var hungry := 0
+	for f in followers:
+		if f.hunger >= Config.STARVING_AT:
+			hungry += 1
+	if hungry > 0:
+		if map.room_count(Rooms.GROVE) == 0:
+			tips.append("Your followers are starving. Build an Olive Grove (3).")
+		elif map.ground_olives.size() == 0:
+			tips.append("Your followers are starving. A bigger Olive Grove grows more olives.")
+	var tired := 0
+	for f in followers:
+		if f.bed == Vector2i(-1, -1):
+			tired += 1
+	if tired > 0 and map.free_beds() == 0:
+		tips.append("%d follower(s) have no bed and sleep on the floor. Build more Dormitory (2)." % tired)
+	if map.gate_owned and eligible_kinds().is_empty():
+		tips.append("Pilgrims won't come until you build a Barracks (5) or a 9-tile Shrine (4).")
+	var unhappy := 0
+	for f in followers:
+		if f.mood < 30.0:
+			unhappy += 1
+	if unhappy > 0:
+		tips.append("%d follower(s) are unhappy and may leave. Pay wages, feed them, or bring Zeus close." % unhappy)
+	if acolytes.size() <= 1 and faith >= power_base_cost(Powers.SUMMON):
+		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
+	return tips
+
+func _tick_advice(delta: float) -> void:
+	_advice_in -= delta
+	if _advice_in > 0.0:
+		return
+	_advice_in = 15.0
+	var now: float = stats["time"]
+	for tip in advice():
+		if now - float(_advice_given.get(tip, -1000.0)) >= 120.0:   # each tip at most every 2 minutes
+			_advice_given[tip] = now
+			announce("Advisor: " + tip, Color(0.85, 0.8, 1.0))
+			return   # one tip at a time
+
 func current_objective() -> String:
 	for i in OBJECTIVES.size():
 		if not objectives_done.has(i):
@@ -669,6 +718,7 @@ func _process(delta: float) -> void:
 	_tick_rival(delta)
 	_tick_alerts(delta)
 	_tick_objectives(delta)
+	_tick_advice(delta)
 	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
 	stats["most_followers"] = maxi(stats["most_followers"], followers.size())

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.18: advisor (iteration)
+- An advisor message (lavender, "Advisor: ...") points out problems you might miss: storage full with Acolytes holding gold, followers starving (no Grove, or not enough olives), followers with no bed, a gate that nobody will come through yet, unhappy followers about to leave, and running short of Acolytes
+- At most one tip every 15 seconds, and the same tip at most every 2 minutes
+
 ## v0.4.17: jump to events (iteration)
 - **J** moves the camera to the latest important event: a raid setting out, Poseidon leading one, intruders in your temple, the Throne under attack, a door smashed, a new follower, a convert or a level-up
 - The minimap flashes a yellow box around that spot for 6 seconds, and the alarm messages say "(J to look)"

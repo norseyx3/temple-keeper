@@ -235,6 +235,11 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(not is_instance_valid(h), "Hoplite has gone")
 	check(map.free_beds() == 1, "His bed is free again")
 
+	# The advisor notices problems.
+	o.mood = 20.0
+	var tips: Array[String] = main.advice()
+	check(tips.size() > 0 and "unhappy" in " ".join(tips), "Advisor warns about unhappy followers: " + " | ".join(tips))
+
 	# Zeus cheers up followers near him.
 	main.payday_in = 1e9   # keep payday out of this check
 	o.mood = 50.0
