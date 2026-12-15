@@ -3,12 +3,13 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
 	Kind.POSEIDON: {"name": "Poseidon",    "color": Color(0.20, 0.45, 0.75), "size": [0.3, 1.3], "stats": Config.POSEIDON_STATS},
 	Kind.HARPOONER: {"name": "Harpooner",  "color": Color(0.10, 0.40, 0.50), "size": [0.21, 0.92], "stats": Config.HARPOONER_STATS},
+	Kind.DIGGER:    {"name": "Tide Digger", "color": Color(0.30, 0.50, 0.45), "size": [0.17, 0.65], "stats": Config.DIGGER_STATS},
 }
 
 var kind := Kind.RAIDER
@@ -48,6 +49,9 @@ func _ready() -> void:
 			for dx in [-0.14, -0.06]:
 				add_part(cyl(0.012, 0.012, 0.8), Vector3(dx, 0.9, -0.22), Color(0.75, 0.75, 0.7), Vector3(25, 0, 0))
 			add_part(cyl(0.16, 0.2, 0.08), Vector3(0, top + 0.02, 0), Color(0.15, 0.3, 0.35))   # sea-leather cap
+		Kind.DIGGER:
+			add_part(cyl(0.012, 0.012, 0.55), Vector3(0.2, 0.4, 0.05), Color(0.45, 0.35, 0.25))      # pick handle
+			add_part(box(Vector3(0.24, 0.04, 0.05)), Vector3(0.2, 0.66, 0.05), Color(0.6, 0.6, 0.6), Vector3.ZERO, true)
 		Kind.PRIEST:
 			add_part(cyl(0.0, 0.13, 0.34), Vector3(0, top + 0.1, 0), Color(0.95, 0.75, 0.7))                  # conch-shell mitre
 		Kind.POSEIDON:
@@ -69,6 +73,8 @@ func activity() -> String:
 		return "Imprisoned, converting in %ds" % int(convert_left)
 	if subdued:
 		return "Knocked out (%ds)" % int(captive_left)
+	if kind == Kind.DIGGER:
+		return "Digging for Poseidon" if _job_kind == "dig" else ("Claiming for Poseidon" if _job_kind == "claim" else "Looking for work")
 	if _dig_left > 0.0:
 		return "Tunnelling"
 	if is_instance_valid(foe):
@@ -87,6 +93,9 @@ func _process(delta: float) -> void:
 		return
 	if kind == Kind.POSEIDON:
 		_poseidon_tick(delta)
+	if kind == Kind.DIGGER:
+		_digger_tick(delta)
+		return
 	_think -= delta
 	if _think <= 0.0:
 		_think = 0.4
@@ -113,6 +122,91 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+# ---------- Tide Diggers: grow Poseidon's territory ----------
+
+var _job_kind := ""            # "dig" or "claim"
+var _job_cell := Vector2i(-1, -1)
+var _job_time := 0.0
+
+func _digger_tick(delta: float) -> void:
+	if game.rival_throne_hp <= 0.0:
+		return
+	if not guard and map.is_owned(cell()):
+		game.intruder_alert(position)
+	if _job_kind == "":
+		_think -= delta
+		if _think <= 0.0:
+			_think = 1.0
+			_find_digger_job()
+		return
+	if is_moving():
+		step_along_path(delta)
+		return
+	# Arrived next to the job: work it.
+	var t := map.get_tile(_job_cell)
+	if (_job_kind == "dig" and not _digger_can_dig(t)) or (_job_kind == "claim" and t != Tiles.DIRT):
+		_job_kind = ""
+		return
+	var to := GameMap.cell_to_world(_job_cell) - position
+	rotation.y = atan2(to.x, to.z)
+	_job_time -= delta
+	if randf() < delta * 2.0:
+		_lunge = 1.0
+	if _job_time > 0.0:
+		return
+	if _job_kind == "dig":
+		map.dig(_job_cell)
+	else:
+		map.set_tile(_job_cell, Tiles.RIVAL_FLOOR)
+	_job_kind = ""
+
+static func _digger_can_dig(t: int) -> bool:
+	return t == Tiles.ROCK or t == Tiles.GOLD
+
+func _find_digger_job() -> void:
+	## Breadth-first over walkable floor from here: claim loose dirt next to Poseidon's floor
+	## first, else dig rock touching it, within reach of his Throne.
+	var center: Vector2i = map.rival_center()
+	var seen := {cell(): true}
+	var queue: Array[Vector2i] = [cell()]
+	var dig_pick := Vector2i(-1, -1)
+	var dig_stand := Vector2i(-1, -1)
+	var steps := 0
+	while not queue.is_empty() and steps < 900:
+		steps += 1
+		var c: Vector2i = queue.pop_front()
+		for d in GameMap.DIRS:
+			var n: Vector2i = c + d
+			if seen.has(n) or not map.in_bounds(n):
+				continue
+			seen[n] = true
+			var t := map.get_tile(n)
+			var in_reach := Vector2(n - center).length() <= Config.RIVAL_GROWTH_RADIUS
+			if t == Tiles.DIRT and in_reach and _touches_rival(n):
+				_start_job("claim", n, c)
+				return
+			if dig_pick.x < 0 and in_reach and _digger_can_dig(t) and map.get_tile(c) == Tiles.RIVAL_FLOOR:
+				dig_pick = n
+				dig_stand = c
+			if Tiles.is_walkable(t) and (t == Tiles.RIVAL_FLOOR or t == Tiles.RIVAL_THRONE or t == Tiles.DIRT):
+				queue.append(n)
+	if dig_pick.x >= 0:
+		_start_job("dig", dig_pick, dig_stand)
+
+func _touches_rival(c: Vector2i) -> bool:
+	for d in GameMap.DIRS:
+		var t := map.get_tile(c + d)
+		if t == Tiles.RIVAL_FLOOR or t == Tiles.RIVAL_THRONE:
+			return true
+	return false
+
+func _start_job(k: String, target: Vector2i, stand: Vector2i) -> void:
+	_job_kind = k
+	_job_cell = target
+	_job_time = Config.DIGGER_DIG_TIME if k == "dig" else Config.DIGGER_CLAIM_TIME
+	if stand != cell() and not walk_to(stand):
+		_job_kind = ""
 
 func _poseidon_tick(delta: float) -> void:
 	## The sea god's extras: Tidal Surge, retreating when badly hurt, healing at home.

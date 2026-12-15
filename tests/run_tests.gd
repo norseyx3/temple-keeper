@@ -218,7 +218,7 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.pick_up(ac2)
 	check(main.drop_at(dirt), "Acolyte can be dropped on neutral floor")
 	main.pick_up(ac2)
-	var hidden_dirt := map.rival_center() + Vector2i(-6, 0)
+	var hidden_dirt := map.rival_center() + Vector2i(-12, 0)
 	check(map.get_tile(hidden_dirt) == Tiles.DIRT and not main.drop_at(hidden_dirt), "Nothing can be dropped on unexplored ground")
 	main.drop_at(dirt)
 
@@ -370,7 +370,7 @@ func _rival_faith() -> void:
 	var rival: Vector2i = map.rival_center()
 	check(map.get_tile(rival) == Tiles.RIVAL_THRONE, "Poseidon's temple is in the east")
 	check(main.poseidon != null and main.poseidon.guard, "Poseidon guards his temple")
-	check(main.enemies.size() == Config.RIVAL_GUARDS, "%d Tidecaller guards at the start" % Config.RIVAL_GUARDS)
+	check(main.rival_guards() == Config.RIVAL_GUARDS and main.rival_diggers() == Config.RIVAL_DIGGERS, "%d Tidecaller guards and %d Tide Diggers at the start" % [Config.RIVAL_GUARDS, Config.RIVAL_DIGGERS])
 	check(main.raid_in > Config.RAID_FIRST - 1.0, "First raid comes after %ds" % int(Config.RAID_FIRST))
 
 	# Title screen.
@@ -397,7 +397,7 @@ func _rival_faith() -> void:
 	root.add_child(lv2)
 	await frames(2)
 	check(lv2.map.tiles != map.tiles, "Level 2 has a different map")
-	check(is_equal_approx(lv2.rival_throne_hp, Config.RIVAL_THRONE_HP * 1.25) and lv2.enemies.size() == Config.RIVAL_GUARDS + 1, "Level 2: Throne %d hp, %d guards" % [int(lv2.rival_throne_hp), lv2.enemies.size()])
+	check(is_equal_approx(lv2.rival_throne_hp, Config.RIVAL_THRONE_HP * 1.25) and lv2.rival_guards() == Config.RIVAL_GUARDS + 1, "Level 2: Throne %d hp, %d guards" % [int(lv2.rival_throne_hp), lv2.rival_guards()])
 	check(lv2.enemies[0].max_hp > main.enemies[0].max_hp * 1.1 and lv2.raid_in < main.raid_in, "Level 2 Tidecallers are tougher and raid sooner")
 	check(SaveGame.capture(lv2)["level"] == 2, "The temple level is saved")
 	lv2.queue_free()
@@ -448,6 +448,19 @@ func _rival_faith() -> void:
 	check(not is_instance_valid(raider), "Hoplite killed the raider")
 	check(is_instance_valid(h) and not h.dead, "Hoplite survived")
 	check(main.faith >= Config.KILL_FAITH, "Kills give Faith")
+
+	# Tide Diggers grow Poseidon's territory.
+	var rival_floor_before := 0
+	for t in map.tiles:
+		if t == Tiles.RIVAL_FLOOR:
+			rival_floor_before += 1
+	await frames(60 * 20)
+	var rival_floor_after := 0
+	for t in map.tiles:
+		if t == Tiles.RIVAL_FLOOR:
+			rival_floor_after += 1
+	var digger_jobs: Array = main.enemies.filter(func(e): return e.kind == Enemy.Kind.DIGGER).map(func(e): return e.activity())
+	check(rival_floor_after > rival_floor_before, "Tide Diggers dug and claimed for Poseidon (%d -> %d floor tiles) %s" % [rival_floor_before, rival_floor_after, digger_jobs])
 
 	# Announcements and pause.
 	check(main.messages.size() > 0, "Events are announced (%d so far)" % main.messages.size())

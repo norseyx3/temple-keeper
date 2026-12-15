@@ -36,6 +36,7 @@ var _throne_node: Node3D
 
 # The rival faith
 var poseidon: Enemy
+var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
 var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
@@ -296,6 +297,11 @@ func _tick_rival(delta: float) -> void:
 			Sfx.ui("alarm")
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
+		_digger_in -= delta
+		if _digger_in <= 0.0:
+			_digger_in = Config.RIVAL_DIGGER_RESPAWN
+			if rival_diggers() < Config.RIVAL_DIGGERS:
+				spawn_enemy(Enemy.Kind.DIGGER, map.rival_throne_cells[4] + Vector2i(-2, 0), true)
 		_garrison_in -= delta
 		if _garrison_in <= 0.0:
 			_garrison_in = Config.GARRISON_INTERVAL
@@ -840,6 +846,17 @@ func convert_prisoner(e: Enemy) -> void:
 	elif e.kind == Enemy.Kind.HARPOONER:
 		kind = Follower.Kind.ARCHER
 	var c := e.cell_in_prison
+	if e.kind == Enemy.Kind.DIGGER:
+		# A converted Tide Digger becomes one of your Acolytes.
+		map.release_spot(c, e)
+		enemies.erase(e)
+		hand.erase(e)
+		e.queue_free()
+		var a := spawn_acolyte(c)
+		stats["converted"] += 1
+		Sfx.at("chime", a.position)
+		announce("A Tide Digger has turned to Zeus and joined you as an Acolyte!", Color(0.6, 1.0, 0.6), a.position)
+		return
 	map.release_spot(c, e)
 	enemies.erase(e)
 	hand.erase(e)
@@ -1756,6 +1773,8 @@ func _build_rival() -> void:
 	add_child(poseidon)
 	poseidon.died.connect(_on_unit_died)
 	_scale_enemy(poseidon)
+	for i in Config.RIVAL_DIGGERS:
+		spawn_enemy(Enemy.Kind.DIGGER, map.rival_center() + Vector2i(-2 + i * 4, 2), true)
 	for i in mini(Config.RIVAL_GUARDS + Config.LEVEL_EXTRA_GUARDS * (level - 1), Config.RIVAL_GUARDS_MAX):
 		_add_guard()
 
@@ -1765,7 +1784,14 @@ const GUARD_POSTS := [Vector2i(-3, -2), Vector2i(-3, 2), Vector2i(2, -3), Vector
 func rival_guards() -> int:
 	var n := 0
 	for e in enemies:
-		if is_instance_valid(e) and e.guard and not e.dead:
+		if is_instance_valid(e) and e.guard and not e.dead and e.kind != Enemy.Kind.DIGGER:
+			n += 1
+	return n
+
+func rival_diggers() -> int:
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and e.kind == Enemy.Kind.DIGGER:
 			n += 1
 	return n
 

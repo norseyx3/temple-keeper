@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.39: Tide Diggers (iteration)
+- Poseidon now has two **Tide Diggers** (small, with a pick) who dig out rock around his temple and claim it as his floor, slowly growing his territory up to 11 tiles from his Throne (about 7 tiles a minute)
+- They barely fight. Kill them to stop the growth, or capture one: a converted Tide Digger becomes your Acolyte
+- A lost Digger is replaced every 2 minutes while his Throne stands
+- Your Acolytes can still claim his floor back once your tunnels reach it
+
 ## v0.4.38: fullscreen (iteration)
 - **F11** switches fullscreen on and off (title screen and in game); also a checkbox in Options. Remembered between games
 
