@@ -102,6 +102,16 @@ func _run() -> void:
 		pf.rotation.y = 0.0
 		main.start_possession(pf)
 		main.faith = 400.0
+	if args.size() > 1 and args[1] == "traps":
+		main.offerings = 2000
+		for i in 3:
+			var tcl: Vector2i = home + Vector2i(i, 4)
+			main.map.set_tile(tcl, Tiles.CLAIMED)
+			main.place_room(tcl, Rooms.SPIKES if i < 2 else Rooms.GAZE)
+		for i in 3:
+			main.map.set_tile(home + Vector2i(i, 5), Tiles.CLAIMED)
+		main.rig.position = GameMap.cell_to_world(home + Vector2i(1, 5))
+		main.rig.zoom = 5.0
 	if args.size() > 1 and args[1] == "relic":
 		main.map.reveal_all()
 		var rc: Vector2i = main.map.relics.keys()[0]

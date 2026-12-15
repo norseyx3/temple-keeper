@@ -687,6 +687,29 @@ func _rival_faith() -> void:
 	fresh.queue_free()
 	await frames(2)
 
+	# Traps spring when a Tidecaller steps on them.
+	main.offerings = 2000
+	var tc1 := home + Vector2i(-4, -1)
+	var tc2 := home + Vector2i(-6, -1)
+	for tcell in [tc1, tc2]:
+		main.map.set_tile(tcell, Tiles.CLAIMED)
+		main.map.rooms.erase(tcell)
+	check(main.place_room(tc1, Rooms.SPIKES) and main.place_room(tc2, Rooms.GAZE), "Spike Trap and Gorgon's Gaze placed")
+	var victim: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, tc1)
+	victim.set_process(false)
+	var v_hp: float = victim.hp
+	await frames(3)
+	check(victim.hp <= v_hp - Config.SPIKES_DAMAGE + 0.1 and main.trap_rearm.has(tc1), "Spikes hurt the raider (hp %d -> %d)" % [int(v_hp), int(victim.hp)])
+	var v_hp2: float = victim.hp
+	await frames(3)
+	check(is_equal_approx(victim.hp, v_hp2), "Spikes need time to re-arm")
+	victim.position = GameMap.cell_to_world(tc2)
+	await frames(3)
+	check(victim.stunned > Config.GAZE_STUN - 0.5, "Gorgon's Gaze stuns (%.1fs)" % victim.stunned)
+	victim.take_damage(1e6)
+	main.sell_room(tc1)
+	main.sell_room(tc2)
+
 	# Archers: a 6-tile Archery Range attracts them; they shoot from range.
 	main.offerings = 2000
 	for i in 6:

@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.30: traps (iteration)
+Traps are painted onto claimed floor like rooms (Rooms tab, sell for half back), one per tile. Tidecallers who step on one spring it:
+- **Spike Trap** (T, 120): 45 damage to everyone on the tile, re-arms after 6s
+- **Gorgon's Gaze** (Y, 200): a stone head whose glowing eyes stun every Tidecaller within 1.6 tiles for 4s, rests 15s
+- Good in the tunnel from the gate and in front of a Bronze Door
+- Art: `trap_spikes.png`, `trap_gaze.png` floor tiles added to the art spec
+
 ## v0.4.29: Harpooners and orichalcum (iteration)
 - New enemy: the **Harpooner** throws harpoons from 4 tiles. One joins raid 4, two from raid 6, up to three. A converted Harpooner becomes an Archer
 - New tile: **orichalcum**, the gods' own metal (orange blocks). Two seams sit a medium tunnel from home. Mark one and Acolytes mine 40 gold a chunk from it forever; unmark it when you need them elsewhere. Raiders can't tunnel through it

@@ -601,6 +601,44 @@ func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 			out.append(e)
 	return out
 
+# ---------- traps (v0.4.30) ----------
+
+var trap_rearm := {}   # trap tile -> seconds until it can spring again
+var _trap_announced := false
+
+func _tick_traps(delta: float) -> void:
+	for c in trap_rearm.keys():
+		trap_rearm[c] -= delta
+		if trap_rearm[c] <= 0.0:
+			trap_rearm.erase(c)
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead or e.subdued or e.carrier != null:
+			continue
+		var c: Vector2i = e.cell()
+		var r := map.room_at(c)
+		if not Rooms.is_trap(r) or trap_rearm.has(c):
+			continue
+		spring_trap(c, r)
+
+func spring_trap(c: Vector2i, r: int) -> void:
+	var at := GameMap.cell_to_world(c)
+	match r:
+		Rooms.SPIKES:
+			trap_rearm[c] = Config.SPIKES_REARM
+			for e in enemies_near(at, 0.75):
+				e.take_damage(Config.SPIKES_DAMAGE)
+			Sfx.at("hit", at, 0.0)
+			Effects.pop(self, at + Vector3(0, 1.0, 0), "Spikes!", Color(0.9, 0.7, 0.4))
+		Rooms.GAZE:
+			trap_rearm[c] = Config.GAZE_REARM
+			for e in enemies_near(at, Config.GAZE_RADIUS):
+				e.stunned = maxf(e.stunned, Config.GAZE_STUN)
+			Effects.ring(self, at, Config.GAZE_RADIUS, Color(0.4, 1.0, 0.4, 0.9))
+			Sfx.at("thunderclap", at, -6.0)
+	if not _trap_announced:
+		_trap_announced = true
+		announce("A %s caught the Tidecallers!" % Rooms.INFO[r]["label"], Color(0.8, 1.0, 0.6), at)
+
 func _tick_alerts(delta: float) -> void:
 	_throne_alarm -= delta
 	_intruder_alarm -= delta
@@ -942,6 +980,7 @@ func _process(delta: float) -> void:
 	_tick_zeus(delta)
 	_tick_rival(delta)
 	_tick_alerts(delta)
+	_tick_traps(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	for p in Config.POWER_UNLOCK:
@@ -1114,6 +1153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_0: set_room_tool(Rooms.PRISON)
 			KEY_MINUS: set_room_tool(Rooms.DOOR)
 			KEY_EQUAL: set_room_tool(Rooms.RANGE)
+			KEY_T: set_room_tool(Rooms.SPIKES)
+			KEY_Y: set_room_tool(Rooms.GAZE)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
@@ -1514,7 +1555,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls. They run to Zeus when enemies come close.
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles and a 6-tile Archery Range brings Archers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  X Sell  Esc Dig
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.

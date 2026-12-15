@@ -49,6 +49,11 @@ const ORACLE_FAITH_RATE := 0.75  # Faith per second per praying Oracle
 const ARRIVAL_INTERVAL := 20.0   # seconds between arrival checks
 const HOPLITE_BARRACKS_MIN := 1  # Barracks tiles needed to attract Hoplites
 const ARCHER_RANGE_MIN := 6      # Archery Range tiles needed to attract Archers
+const SPIKES_DAMAGE := 45.0       # Spike Trap: hurts every Tidecaller on the tile...
+const SPIKES_REARM := 6.0         # ...then needs this long to reset
+const GAZE_STUN := 4.0            # Gorgon's Gaze: stuns Tidecallers within GAZE_RADIUS tiles...
+const GAZE_RADIUS := 1.6
+const GAZE_REARM := 15.0          # ...then rests this long
 const ORACLE_SHRINE_MIN := 9     # Shrine tiles needed to attract Oracles
 
 # Follower needs

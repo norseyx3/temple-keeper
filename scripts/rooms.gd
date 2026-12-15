@@ -2,7 +2,7 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE }
 const SELL := -2
 
 const INFO := {
@@ -14,6 +14,9 @@ const INFO := {
 	PRISON:    {"label": "Penitentiary", "art": "room_prison",   "cost": 125, "color": Color(0.25, 0.26, 0.32)},
 	DOOR:      {"label": "Bronze Door",  "art": "room_door",     "cost": 150, "color": Color(0.40, 0.33, 0.22)},
 	RANGE:     {"label": "Archery Range", "art": "room_range",   "cost": 100, "color": Color(0.44, 0.40, 0.24)},
+	# Traps: painted like rooms, one per tile, sprung by Tidecallers who step on them.
+	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true},
+	GAZE:      {"label": "Gorgon's Gaze", "art": "trap_gaze",    "cost": 200, "color": Color(0.42, 0.48, 0.40), "trap": true},
 }
 
 static func props(r: int) -> Array:
@@ -42,6 +45,17 @@ static func props(r: int) -> Array:
 				out.append([_box(Vector3(0.12, 1.3, 0.12), bronze), Vector3(d, 0.65, -d)])
 			out.append([_box(Vector3(0.96, 0.1, 0.96), bronze), Vector3(0, 1.3, 0)])
 			out.append([_box(Vector3(0.9, 0.04, 0.9), Color(0.5, 0.38, 0.2)), Vector3(0, 0.02, 0)])
+		SPIKES:
+			out.append([_box(Vector3(0.7, 0.04, 0.7), Color(0.45, 0.42, 0.38)), Vector3(0, 0.02, 0)])
+			for sx in [-0.2, 0.0, 0.2]:
+				for sz in [-0.2, 0.0, 0.2]:
+					out.append([_cone(0.04, 0.16, Color(0.75, 0.6, 0.35)), Vector3(sx, 0.12, sz)])
+		GAZE:
+			# A stone head with glowing green eyes.
+			out.append([_box(Vector3(0.3, 0.25, 0.3), Color(0.6, 0.6, 0.55)), Vector3(0, 0.125, 0)])
+			out.append([_sphere(0.17, Color(0.55, 0.62, 0.5)), Vector3(0, 0.4, 0)])
+			out.append([_sphere(0.04, Color(0.4, 1.0, 0.4), true), Vector3(-0.07, 0.44, 0.15)])
+			out.append([_sphere(0.04, Color(0.4, 1.0, 0.4), true), Vector3(0.07, 0.44, 0.15)])
 		RANGE:
 			# A straw target on a stand.
 			out.append([_box(Vector3(0.06, 0.5, 0.06), Color(0.45, 0.32, 0.2)), Vector3(0, 0.25, -0.2)])
@@ -67,6 +81,17 @@ static func _box(size: Vector3, c: Color) -> BoxMesh:
 	b.size = size
 	b.material = _mat(c)
 	return b
+
+static func is_trap(r: int) -> bool:
+	return INFO.has(r) and INFO[r].get("trap", false)
+
+static func _cone(r: float, h: float, c: Color) -> CylinderMesh:
+	var m := CylinderMesh.new()
+	m.top_radius = 0.0
+	m.bottom_radius = r
+	m.height = h
+	m.material = _mat(c)
+	return m
 
 static func _cyl(r: float, h: float, c: Color) -> CylinderMesh:
 	var m := CylinderMesh.new()
