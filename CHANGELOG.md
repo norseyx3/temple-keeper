@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.34: title screen (iteration)
+- The game now opens on a **title screen**: New game, Continue saved game (your F5 quicksave), and Quit
+- After you win a temple, a level picker appears there so you can start straight at any level you have reached (progress is kept in `user://progress.json`)
+- The Victory/Defeat screen has a Title screen button
+- `tests/title_check.gd` screenshots the title screen
+
 ## v0.4.33: possession fixes (iteration)
 - Loading a game (F9), Play again or Next temple while possessing a follower no longer leaves the mouse pointer hidden
 - Pausing while possessing frees the mouse pointer so you can use the panel; unpausing grabs it again. The view no longer turns while paused

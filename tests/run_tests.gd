@@ -373,6 +373,15 @@ func _rival_faith() -> void:
 	check(main.enemies.size() == Config.RIVAL_GUARDS, "%d Tidecaller guards at the start" % Config.RIVAL_GUARDS)
 	check(main.raid_in > Config.RAID_FIRST - 1.0, "First raid comes after %ds" % int(Config.RAID_FIRST))
 
+	# Title screen.
+	var title_scene = load("res://title.tscn").instantiate()
+	root.add_child(title_scene)
+	await frames(1)
+	var title_buttons: Array = title_scene.find_children("*", "Button", true, false).map(func(b): return b.text)
+	check("New game" in title_buttons and "Continue saved game" in title_buttons and "Quit" in title_buttons, "Title screen has New game, Continue and Quit")
+	title_scene.queue_free()
+	await frames(1)
+
 	# Temple level 2 (Next temple after a victory): a new map and tougher Tidecallers.
 	var main_script: GDScript = load("res://scripts/main.gd")
 	main_script.level = 2

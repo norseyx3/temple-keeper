@@ -368,6 +368,8 @@ func check_end() -> void:
 
 func _finish(r: String) -> void:
 	result = r
+	if r == "won" and get_tree().current_scene == self:   # not in tests
+		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	Sfx.ui("victory" if r == "won" else "defeat")
 	_show_end_screen()
 
@@ -1699,6 +1701,10 @@ func _show_end_screen() -> void:
 		again.text = "Try again" if level == 1 else "Try level %d again" % level
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	box.add_child(again)
+	var menu := Button.new()
+	menu.text = "Title screen"
+	menu.pressed.connect(func(): get_tree().change_scene_to_file("res://title.tscn"))
+	box.add_child(menu)
 
 
 func _build_rival() -> void:
