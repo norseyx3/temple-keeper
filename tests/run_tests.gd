@@ -383,7 +383,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 2 and opts.find_children("*", "CheckBox", true, false).size() == 2, "Options panel has volume, camera speed, edge scroll and numbers")
+	check(opts.find_children("*", "HSlider", true, false).size() == 2 and opts.find_children("*", "CheckBox", true, false).size() == 3, "Options panel has volume, camera speed, edge scroll and numbers")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0

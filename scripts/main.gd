@@ -1237,6 +1237,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				quicksave()
 			KEY_F9:
 				quickload()
+			KEY_F11:
+				Settings.toggle_fullscreen()
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne until the real power exists.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
@@ -1640,7 +1642,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
-[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:

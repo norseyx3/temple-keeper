@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.37"
+const VERSION := "v0.4.38"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -150,3 +150,7 @@ func continue_saved() -> void:
 	MAIN_SCRIPT.level = int(d.get("level", 1))
 	MAIN_SCRIPT.pending_load = d
 	get_tree().change_scene_to_file("res://main.tscn")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		Settings.toggle_fullscreen()

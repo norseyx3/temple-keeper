@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.38: fullscreen (iteration)
+- **F11** switches fullscreen on and off (title screen and in game); also a checkbox in Options. Remembered between games
+
 ## v0.4.37: options (iteration)
 - **Options** window on the title screen and in the pause menu: sound volume, camera speed, scroll at the screen edge on/off, floating numbers on/off
 - Saved in `user://settings.json`, so they stick between games
