@@ -141,3 +141,6 @@ const DROP_NEAR_ZEUS := 2.5      # followers can be dropped on any open floor th
 # Penitentiary (v0.4.2): defeated Tidecallers can be captured and converted
 const CAPTIVE_TIME := 40.0       # seconds a knocked-out raider lies there before dying
 const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining your faith
+
+# Exploration (v0.4.3)
+const FOG_OF_WAR := true          # rock you have not dug near stays dark and hides what is inside

@@ -279,6 +279,8 @@ func _tile_color(map: GameMap, c: Vector2i) -> Color:
 		return Rooms.INFO[map.rooms[c]]["color"].lightened(0.25)
 	if map.marked.has(c):
 		return Color(0.9, 0.75, 0.2)
+	if not map.is_revealed(c):
+		return Color(0.06, 0.05, 0.05)
 	match t:
 		Tiles.ROCK: return Color(0.22, 0.18, 0.15)
 		Tiles.FORTIFIED: return Color(0.42, 0.40, 0.38)
@@ -305,9 +307,9 @@ func _draw_minimap() -> void:
 	var enemies = game.get("enemies")
 	if enemies != null:
 		for e in enemies:
-			if is_instance_valid(e):
+			if is_instance_valid(e) and e.visible:
 				_dot(e.cell(), Color(1.0, 0.2, 0.2))
-	if game.poseidon and not game.poseidon.dead:
+	if game.poseidon and not game.poseidon.dead and game.poseidon.visible:
 		_dot(game.poseidon.cell(), Color(0.3, 0.6, 1.0))
 	if not game.zeus.dead:
 		_dot(game.zeus.cell(), Color(1, 1, 1))

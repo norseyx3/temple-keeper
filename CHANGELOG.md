@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.3: unexplored darkness (iteration)
+- Rock you haven't dug near is drawn as dark unknown stone, so gold veins, the lake and Poseidon's temple stay hidden until you tunnel close. Anything you can walk to from your Throne is revealed, along with the walls around it, and stays revealed
+- The Pilgrim Gate and Poseidon's Throne are always shown as landmarks
+- Tidecallers in unexplored areas are invisible (also on the minimap) until they come into the open; when their raids tunnel into you, the tunnel reveals the way back to their temple
+- You can still mark unexplored rock for digging, but you can't drop anything there
+- Turn it off with `FOG_OF_WAR` in `scripts/config.gd`
+
 ## v0.4.2: Penitentiary, capture and conversion (iteration)
 - New room: **Penitentiary** (key 0, 125 offerings per tile, bars on each tile). Each tile is one cell
 - While you have a free cell, Tide Raiders and Priests are knocked out instead of killed (Poseidon can't be captured)

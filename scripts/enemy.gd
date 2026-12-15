@@ -54,6 +54,7 @@ func activity() -> String:
 	return "Raiding"
 
 func _process(delta: float) -> void:
+	visible = carrier != null or map.is_revealed(cell())
 	if subdued:
 		_captive_tick(delta)
 		return

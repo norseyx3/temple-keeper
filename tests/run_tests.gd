@@ -29,6 +29,11 @@ func _run() -> void:
 	check(map.get_tile(home) == Tiles.THRONE, "Throne is at the centre of the start area")
 	check(main.acolytes.size() == Config.START_ACOLYTES, "Start with %d Acolytes" % Config.START_ACOLYTES)
 	check(map.get_tile(Vector2i(0, 0)) == Tiles.BEDROCK, "Map border is bedrock")
+	# Fog: only what you can reach is seen (plus the Pilgrim Gate and Poseidon's Throne as landmarks).
+	check(map.is_revealed(home) and map.is_revealed(home + Vector2i(4, 0)), "Start area and its walls are revealed")
+	check(not map.is_revealed(home + Vector2i(6, 0)), "Rock further out is unexplored")
+	check(map.is_revealed(map.gate_center()) and map.is_revealed(map.rival_center()), "Gate and Poseidon's Throne are landmarks")
+	check(not map.is_revealed(map.rival_center() + Vector2i(2, 2)), "Poseidon's temple floor is hidden")
 
 	# Dig a short tunnel east, ending in the two guaranteed gold tiles.
 	var start_offerings: int = main.offerings
@@ -46,6 +51,7 @@ func _run() -> void:
 	check(map.marked.is_empty(), "No marks left after digging")
 	check(main.offerings == start_offerings + 2 * Config.GOLD_PER_VEIN, "Gold carried to the Throne (offerings %d)" % main.offerings)
 	check(map.get_tile(home + Vector2i(4, 0)) == Tiles.CLAIMED, "Dug tiles next to the temple get claimed")
+	check(map.is_revealed(home + Vector2i(6, 0)), "Digging reveals the rock beyond")
 
 	# Several Acolytes share one tile, never more than MAX_DIGGERS.
 	var lone := home + Vector2i(0, 4)
@@ -188,7 +194,7 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	# Acolytes can be dropped on neutral floor; other followers can't.
 	var dirt := Vector2i(-1, -1)
 	for i in map.tiles.size():
-		if map.tiles[i] == Tiles.DIRT:
+		if map.tiles[i] == Tiles.DIRT and map.revealed[i] == 1:
 			dirt = Vector2i(i % map.width, i / map.width)
 			break
 	if dirt.x < 0:
@@ -201,6 +207,10 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.drop_at(o_home)
 	main.pick_up(ac2)
 	check(main.drop_at(dirt), "Acolyte can be dropped on neutral floor")
+	main.pick_up(ac2)
+	var hidden_dirt := map.rival_center() + Vector2i(-6, 0)
+	check(map.get_tile(hidden_dirt) == Tiles.DIRT and not main.drop_at(hidden_dirt), "Nothing can be dropped on unexplored ground")
+	main.drop_at(dirt)
 
 	# Payday: paid followers cheer up, unpaid ones sulk and eventually leave.
 	main.offerings = 1000

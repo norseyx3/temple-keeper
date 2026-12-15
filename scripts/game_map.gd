@@ -27,6 +27,7 @@ var _grove_timer := 0.0
 var astar := AStarGrid2D.new()
 var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
 var rival_throne_cells: Array[Vector2i] = []
+var revealed := PackedByteArray()   # 1 = the player has seen this tile
 
 var _layers := {}         # mesh key -> MultiMeshInstance3D
 var _mark_layer: MultiMeshInstance3D
@@ -38,6 +39,7 @@ var _prop_offsets := {}
 
 func _ready() -> void:
 	tiles.resize(width * height)
+	revealed.resize(width * height)
 	_build_layers()
 
 
@@ -61,6 +63,39 @@ func set_tile(c: Vector2i, t: int) -> void:
 		marked.erase(c)
 	_dirty = true
 	tile_changed.emit(c)
+
+func is_revealed(c: Vector2i) -> bool:
+	if not Config.FOG_OF_WAR:
+		return true
+	return in_bounds(c) and revealed[c.y * width + c.x] == 1
+
+func reveal_all() -> void:
+	revealed.fill(1)
+	_dirty = true
+
+func _reveal_area(center: Vector2i, r: int) -> void:
+	for y in range(-r, r + 1):
+		for x in range(-r, r + 1):
+			var c := center + Vector2i(x, y)
+			if in_bounds(c):
+				revealed[c.y * width + c.x] = 1
+
+func update_reveal() -> void:
+	## Everything you can walk to from your Throne is seen, plus the walls around it.
+	## Tiles stay seen once revealed.
+	if throne_cells.is_empty():
+		return
+	var seen := {}
+	var queue: Array[Vector2i] = [throne_cells[0]]
+	seen[throne_cells[0]] = true
+	while not queue.is_empty():
+		var c: Vector2i = queue.pop_back()
+		_reveal_area(c, 1)
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if not seen.has(n) and Tiles.is_walkable(get_tile(n)):
+				seen[n] = true
+				queue.append(n)
 
 func is_owned(c: Vector2i) -> bool:
 	var t := get_tile(c)
@@ -154,6 +189,10 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 				throne_cells.append(c)
 			else:
 				_put(c, Tiles.CLAIMED)
+	revealed.fill(0)
+	_reveal_area(gate, 2)
+	for c in rival_throne_cells:
+		_reveal_area(c, 0)
 	_rebuild_astar()
 	marked.clear()
 	reserved.clear()
@@ -506,6 +545,7 @@ func _process(delta: float) -> void:
 		_redraw()
 
 func _redraw() -> void:
+	update_reveal()
 	var per_key := {}
 	for key in _layers:
 		per_key[key] = []
@@ -516,6 +556,8 @@ func _redraw() -> void:
 			var key: String = Tiles.INFO[t]["name"]
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
+			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0:
+				key = "unknown"
 			per_key[key].append(Vector3(x + 0.5, 0, y + 0.5))
 	# Furniture on room tiles.
 	for c in rooms:
@@ -551,6 +593,8 @@ func _build_layers() -> void:
 			var y := -0.12 if t == Tiles.WATER else 0.0
 			mesh = TileArt.floor_mesh(name_key, info["color"], y)
 		_layers[name_key] = _make_layer(mesh)
+	# Unexplored rock: a dark block that hides what is really there.
+	_layers["unknown"] = _make_layer(TileArt.block_mesh("unknown", Color(0.13, 0.11, 0.10), Config.WALL_HEIGHT))
 	for r in Rooms.INFO:
 		var info: Dictionary = Rooms.INFO[r]
 		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))

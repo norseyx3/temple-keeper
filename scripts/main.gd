@@ -691,6 +691,8 @@ func pick_up(a: Node3D) -> void:
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes and olives can go on any open floor; other followers only on yours.
+	if not map.is_revealed(c):
+		return false
 	if item is Acolyte or item is Olive or item is Enemy:
 		return map.is_walkable(c)
 	if map.is_owned(c):
@@ -745,9 +747,9 @@ func _unit_under(screen_pos: Vector2, enemies_only := false) -> Unit:
 			if not hand.has(f):
 				units.append(f)
 	for e in enemies:
-		if is_instance_valid(e) and (not e.dead or (e.subdued and not enemies_only)):
+		if is_instance_valid(e) and e.visible and (not e.dead or (e.subdued and not enemies_only)):
 			units.append(e)
-	if poseidon and not poseidon.dead:
+	if poseidon and not poseidon.dead and poseidon.visible:
 		units.append(poseidon)
 	for u in units:
 		var p := u.global_position + Vector3(0, 0.5, 0)
@@ -928,6 +930,8 @@ func _describe_under(mp: Vector2) -> String:
 		return ""
 	var t := map.get_tile(c)
 	var text: String = Tiles.INFO[t]["name"].capitalize().replace("_", " ")
+	if not map.is_revealed(c):
+		return "Unexplored" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
 	elif t == Tiles.GATE:
