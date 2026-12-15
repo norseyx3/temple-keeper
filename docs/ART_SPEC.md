@@ -41,6 +41,7 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
 | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
 | `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
+| `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
 | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
 | `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
 | `unknown.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Very dark, featureless stone. Should look darker than ordinary rock. |

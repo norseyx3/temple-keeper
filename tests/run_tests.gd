@@ -748,6 +748,19 @@ func _rival_faith() -> void:
 		check(main.map.ground_olives.size() == ol_before + Config.HARVEST_OLIVES, "A bountiful harvest drops olives")
 	main.festival_left = 0.0
 
+	# A Statue of Zeus cheers up followers nearby and adds Faith.
+	main.offerings = 2000
+	var st_cell: Vector2i = home + Vector2i(-8, -1)
+	main.map.set_tile(st_cell, Tiles.CLAIMED)
+	main.map.rooms.erase(st_cell)
+	check(main.place_room(st_cell, Rooms.STATUE), "Statue of Zeus built")
+	var fan: Follower = main.followers[0]
+	fan.position = GameMap.cell_to_world(st_cell + Vector2i(1, 0))
+	fan._statue_check = 0.0
+	fan._update_mood(0.01)
+	check(fan._near_statue, "A follower next to the statue feels its presence")
+	main.sell_room(st_cell)
+
 	# Traps spring when a Tidecaller steps on them.
 	main.offerings = 2000
 	var tc1 := home + Vector2i(-4, -1)

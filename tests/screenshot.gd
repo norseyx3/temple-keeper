@@ -107,7 +107,7 @@ func _run() -> void:
 		for i in 3:
 			var tcl: Vector2i = home + Vector2i(i, 4)
 			main.map.set_tile(tcl, Tiles.CLAIMED)
-			main.place_room(tcl, Rooms.SPIKES if i < 2 else Rooms.GAZE)
+			main.place_room(tcl, [Rooms.SPIKES, Rooms.GAZE, Rooms.STATUE][i])
 		for i in 3:
 			main.map.set_tile(home + Vector2i(i, 5), Tiles.CLAIMED)
 		main.rig.position = GameMap.cell_to_world(home + Vector2i(1, 5))

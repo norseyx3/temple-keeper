@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.40: Statue of Zeus, tidier Rooms tab (iteration)
+- New room: **Statue of Zeus** (U, 250 a tile). Followers within 4 tiles of a statue slowly cheer up, and each statue tile adds a trickle of Faith
+- The Rooms tab is now two columns with short names (hover a button for the full name and cost), so there is room to spare. The tool line shows the cost per tile while building
+- Art: `room_statue.png` added to the art spec
+
 ## v0.4.39: Tide Diggers (iteration)
 - Poseidon now has two **Tide Diggers** (small, with a pick) who dig out rock around his temple and claim it as his floor, slowly growing his territory up to 11 tiles from his Throne (about 7 tiles a minute)
 - They barely fight. Kill them to stop the growth, or capture one: a converted Tide Digger becomes your Acolyte

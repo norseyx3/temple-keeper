@@ -25,7 +25,9 @@ var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
 var muster_cell := Vector2i(-1, -1)   # Call to Arms: where to gather
 var muster_left := 0.0
-var fleeing := 0.0     # seconds left running from a lost fight
+var fleeing := 0.0
+var _near_statue := false
+var _statue_check := 0.0     # seconds left running from a lost fight
 var _goal := ""
 var _spot := NONE
 var _olive: Olive = null
@@ -145,6 +147,16 @@ func _update_mood(delta: float) -> void:
 		rate += Config.NO_BED_MOOD_RATE
 	if game and game.zeus and position.distance_to(game.zeus.position) <= Config.ZEUS_AURA_RADIUS:
 		rate += Config.ZEUS_MOOD_RATE
+	_statue_check -= delta
+	if _statue_check <= 0.0:
+		_statue_check = 1.0
+		_near_statue = false
+		for c in map.room_cells(Rooms.STATUE):
+			if Vector2(c - cell()).length() <= Config.STATUE_RADIUS:
+				_near_statue = true
+				break
+	if _near_statue:
+		rate += Config.STATUE_MOOD_RATE
 	mood = clampf(mood + rate * delta, 0.0, 100.0)
 	if mood <= 0.0:
 		leave()

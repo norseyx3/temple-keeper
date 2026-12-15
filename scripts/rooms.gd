@@ -2,21 +2,22 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE }
 const SELL := -2
 
 const INFO := {
-	TREASURY:  {"label": "Treasury",    "art": "room_treasury",  "cost": 50,  "color": Color(0.45, 0.36, 0.16)},
-	DORMITORY: {"label": "Dormitory",   "art": "room_dormitory", "cost": 50,  "color": Color(0.42, 0.30, 0.34)},
-	GROVE:     {"label": "Olive Grove", "art": "room_grove",     "cost": 75,  "color": Color(0.30, 0.40, 0.20)},
-	SHRINE:    {"label": "Shrine",      "art": "room_shrine",    "cost": 100, "color": Color(0.32, 0.38, 0.55)},
-	BARRACKS:  {"label": "Barracks",    "art": "room_barracks",  "cost": 100, "color": Color(0.48, 0.28, 0.22)},
-	PRISON:    {"label": "Penitentiary", "art": "room_prison",   "cost": 125, "color": Color(0.25, 0.26, 0.32)},
-	DOOR:      {"label": "Bronze Door",  "art": "room_door",     "cost": 150, "color": Color(0.40, 0.33, 0.22)},
-	RANGE:     {"label": "Archery Range", "art": "room_range",   "cost": 100, "color": Color(0.44, 0.40, 0.24)},
+	TREASURY:  {"label": "Treasury",    "art": "room_treasury",  "cost": 50,  "color": Color(0.45, 0.36, 0.16), "key": "1"},
+	DORMITORY: {"label": "Dormitory",   "art": "room_dormitory", "cost": 50,  "color": Color(0.42, 0.30, 0.34), "key": "2", "short": "Dormitory"},
+	GROVE:     {"label": "Olive Grove", "art": "room_grove",     "cost": 75,  "color": Color(0.30, 0.40, 0.20), "key": "3", "short": "Grove"},
+	SHRINE:    {"label": "Shrine",      "art": "room_shrine",    "cost": 100, "color": Color(0.32, 0.38, 0.55), "key": "4"},
+	BARRACKS:  {"label": "Barracks",    "art": "room_barracks",  "cost": 100, "color": Color(0.48, 0.28, 0.22), "key": "5"},
+	PRISON:    {"label": "Penitentiary", "art": "room_prison",   "cost": 125, "color": Color(0.25, 0.26, 0.32), "key": "0", "short": "Prison"},
+	DOOR:      {"label": "Bronze Door",  "art": "room_door",     "cost": 150, "color": Color(0.40, 0.33, 0.22), "key": "-", "short": "Door"},
+	RANGE:     {"label": "Archery Range", "art": "room_range",   "cost": 100, "color": Color(0.44, 0.40, 0.24), "key": "=", "short": "Range"},
+	STATUE:    {"label": "Statue of Zeus", "art": "room_statue", "cost": 250, "color": Color(0.55, 0.53, 0.48), "key": "U", "short": "Statue"},
 	# Traps: painted like rooms, one per tile, sprung by Tidecallers who step on them.
-	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true},
-	GAZE:      {"label": "Gorgon's Gaze", "art": "trap_gaze",    "cost": 200, "color": Color(0.42, 0.48, 0.40), "trap": true},
+	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true, "key": "T", "short": "Spikes"},
+	GAZE:      {"label": "Gorgon's Gaze", "art": "trap_gaze",    "cost": 200, "color": Color(0.42, 0.48, 0.40), "trap": true, "key": "Y", "short": "Gorgon"},
 }
 
 static func props(r: int) -> Array:
@@ -45,6 +46,14 @@ static func props(r: int) -> Array:
 				out.append([_box(Vector3(0.12, 1.3, 0.12), bronze), Vector3(d, 0.65, -d)])
 			out.append([_box(Vector3(0.96, 0.1, 0.96), bronze), Vector3(0, 1.3, 0)])
 			out.append([_box(Vector3(0.9, 0.04, 0.9), Color(0.5, 0.38, 0.2)), Vector3(0, 0.02, 0)])
+		STATUE:
+			# Plinth, robed figure, raised arm with a golden thunderbolt.
+			var marble := Color(0.92, 0.9, 0.85)
+			out.append([_box(Vector3(0.6, 0.25, 0.6), Color(0.7, 0.68, 0.62)), Vector3(0, 0.125, 0)])
+			out.append([_cyl(0.16, 0.7, marble), Vector3(0, 0.6, 0)])
+			out.append([_sphere(0.12, marble), Vector3(0, 1.03, 0)])
+			out.append([_box(Vector3(0.06, 0.35, 0.06), marble), Vector3(0.18, 1.0, 0)])
+			out.append([_box(Vector3(0.05, 0.22, 0.05), Color(1.0, 0.8, 0.3)), Vector3(0.18, 1.27, 0)])
 		SPIKES:
 			out.append([_box(Vector3(0.7, 0.04, 0.7), Color(0.45, 0.42, 0.38)), Vector3(0, 0.02, 0)])
 			for sx in [-0.2, 0.0, 0.2]:
