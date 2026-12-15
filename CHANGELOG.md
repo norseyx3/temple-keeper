@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.21: scales to your screen (iteration)
+- The game now scales its interface to the window: on a 1080p or 1440p monitor (or a resized or maximised window) the panel and text grow to match instead of staying small. Wider screens show more of the map. Clicking units and tiles was checked at 1920x1080
+- Checked performance: a full map redraw takes about 2 ms, and the game logic well under 1 ms a frame
+
 ## v0.4.20: Divine Prod (iteration)
 - **Middle-click** (or **Ctrl+click**) one of your Acolytes or followers to prod it: for 12 seconds it digs, claims, trains and fights 40% harder and moves 25% faster. Each prod costs it 4 health, and followers lose 5 mood. Useful to rush a tunnel or a claim before a raid
 - "Hurry!" floats above the prodded unit
