@@ -75,6 +75,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
 	Blessings.active.clear()
 	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # in case we left while possessing a follower
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -900,6 +901,8 @@ func toggle_pause() -> void:
 	get_tree().paused = not get_tree().paused
 	if panel:
 		panel.set_paused(get_tree().paused)
+	if possessed and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
 
 func follower_left(f: Follower) -> void:
 	if not f.dead:
@@ -1077,7 +1080,8 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if possessed:
 		if event is InputEventMouseMotion:
-			possessed.rotation.y -= event.relative.x * Config.POSSESS_TURN
+			if not get_tree().paused:
+				possessed.rotation.y -= event.relative.x * Config.POSSESS_TURN
 			return
 		if event is InputEventMouseButton and event.pressed:
 			if event.button_index == MOUSE_BUTTON_LEFT:
@@ -1651,6 +1655,7 @@ func toggle_help() -> void:
 	bg.add_child(text)
 
 func _show_end_screen() -> void:
+	end_possession()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)

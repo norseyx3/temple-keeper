@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.33: possession fixes (iteration)
+- Loading a game (F9), Play again or Next temple while possessing a follower no longer leaves the mouse pointer hidden
+- Pausing while possessing frees the mouse pointer so you can use the panel; unpausing grabs it again. The view no longer turns while paused
+- Winning or losing while possessed returns you to the normal view
+
 ## v0.4.32: omens and camera keys (iteration)
 - **Omens:** every 4 to 6 minutes (first at minute 4) something happens:
   - Festival of Zeus: followers cheer up and Oracles pray twice as hard for a minute
