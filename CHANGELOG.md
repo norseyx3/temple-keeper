@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.13: Poseidon takes the field (iteration)
+- **Poseidon leads every fourth raid himself** (if he's in good health), announced when it sets out
+- **Tidal Surge:** every 15s, if your units are within 2.5 tiles, he hits them all for 15 and stuns them for 2s (blue ring)
+- **Retreat:** below 35% hp he breaks off and goes home, where he heals 3 hp/s. Catch him on the way back
+- He respawns as a guard. Scripted player: a 6-Hoplite rush wins at about minute 9, an 11-Hoplite army at about minute 17; an idle temple falls at about minute 10
+
 ## v0.4.12: fixes from a review pass (iteration)
 - Fix: a slain Poseidon became visible again a moment after dying (bug since v0.4.3)
 - Fix: the first goal could get stuck if you never dug the gold beside the temple. Any gold now counts

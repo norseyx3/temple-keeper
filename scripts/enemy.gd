@@ -19,6 +19,7 @@ var _route: Array[Vector2i] = []
 var _dig_left := 0.0
 var _dig_cell := Vector2i(-1, -1)   # the tile _dig_left belongs to, so re-routing keeps progress
 var _think := 0.0
+var _surge_cd := 5.0
 
 # Capture (v0.4.2)
 var subdued := false        # knocked out, waiting to be carried to a Penitentiary
@@ -62,6 +63,8 @@ func _process(delta: float) -> void:
 	tick_status(delta)
 	if dead or stunned > 0.0:
 		return
+	if kind == Kind.POSEIDON:
+		_poseidon_tick(delta)
 	_think -= delta
 	if _think <= 0.0:
 		_think = 0.4
@@ -88,6 +91,23 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+func _poseidon_tick(delta: float) -> void:
+	## The sea god's extras: Tidal Surge, retreating when badly hurt, healing at home.
+	_surge_cd -= delta
+	if _surge_cd <= 0.0 and game.nearest_player_unit(position, Config.SURGE_RADIUS) != null:
+		_surge_cd = Config.SURGE_COOLDOWN
+		for u in game.player_units_near(position, Config.SURGE_RADIUS):
+			u.take_damage(Config.SURGE_DAMAGE, self)
+			u.stunned = maxf(u.stunned, Config.SURGE_STUN)
+		Effects.ring(get_parent(), position, Config.SURGE_RADIUS, Color(0.3, 0.75, 0.9, 0.9))
+		Sfx.at("thunderclap", position, -2.0)
+	if not guard and hp < max_hp * Config.POSEIDON_RETREAT_HP:
+		guard = true
+		foe = null
+		game.announce("Poseidon is wounded and retreats to his temple!", Color(0.5, 1.0, 0.6))
+	if guard and cell() == home and hp < max_hp:
+		heal(Config.POSEIDON_HOME_REGEN * delta)
 
 func die() -> void:
 	## With a free Penitentiary cell, raiders and priests are knocked out instead of killed.

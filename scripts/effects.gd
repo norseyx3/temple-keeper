@@ -39,12 +39,12 @@ static func lightning(parent: Node, at: Vector3) -> void:
 	root.add_child(light)
 	_fade_out(parent, root, mat, light, 0.4)
 
-static func ring(parent: Node, at: Vector3, radius: float) -> void:
+static func ring(parent: Node, at: Vector3, radius: float, color := Color(0.7, 0.85, 1.0, 0.9)) -> void:
 	var mi := MeshInstance3D.new()
 	var t := TorusMesh.new()
 	t.inner_radius = 0.9
 	t.outer_radius = 1.0
-	var mat := _glow_mat(Color(0.7, 0.85, 1.0, 0.9))
+	var mat := _glow_mat(color)
 	t.material = mat
 	mi.mesh = t
 	mi.position = at + Vector3(0, 0.2, 0)

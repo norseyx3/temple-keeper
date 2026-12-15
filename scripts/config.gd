@@ -159,3 +159,12 @@ const FOG_OF_WAR := true          # rock you have not dug near stays dark and hi
 # Sound (v0.4.4)
 const SFX_VOLUME_DB := -4.0      # overall loudness of the placeholder sounds; M mutes
 const SHOW_POPS := true         # floating damage / gold / level-up numbers (v0.4.7)
+
+# Poseidon (v0.4.13)
+const POSEIDON_RAID_EVERY := 4       # Poseidon leads every 4th raid himself
+const POSEIDON_RETREAT_HP := 0.35    # ...and goes home to heal below this share of his hp
+const POSEIDON_HOME_REGEN := 3.0     # hp per second while at home
+const SURGE_RADIUS := 2.5            # Tidal Surge: hits and stuns your units around him
+const SURGE_DAMAGE := 15.0
+const SURGE_STUN := 2.0
+const SURGE_COOLDOWN := 15.0

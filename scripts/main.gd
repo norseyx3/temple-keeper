@@ -168,6 +168,11 @@ func send_raid() -> Array[Enemy]:
 	for i in raiders + priests:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		party.append(spawn_enemy(Enemy.Kind.PRIEST if i >= raiders else Enemy.Kind.RAIDER, c))
+	if raids_sent % Config.POSEIDON_RAID_EVERY == 0 and poseidon and not poseidon.dead \
+			and poseidon.hp >= poseidon.max_hp * 0.8:
+		poseidon.guard = false
+		party.append(poseidon)
+		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0))
 	return party
 
 func damage_rival_throne(n: float) -> void:
@@ -182,6 +187,16 @@ func damage_rival_throne(n: float) -> void:
 			elif child is OmniLight3D:
 				child.light_energy = 0.3
 		check_end()
+
+func player_units_near(at: Vector3, radius: float) -> Array[Unit]:
+	var out: Array[Unit] = []
+	var pool: Array = [zeus]
+	pool.append_array(acolytes)
+	pool.append_array(followers)
+	for u in pool:
+		if is_instance_valid(u) and not u.dead and not hand.has(u) and u.position.distance_to(at) <= radius:
+			out.append(u)
+	return out
 
 func nearest_player_unit(at: Vector3, radius: float) -> Unit:
 	var best: Unit = null
@@ -244,6 +259,7 @@ func _tick_rival(delta: float) -> void:
 		if poseidon_respawn_in <= 0.0:
 			if rival_throne_hp > 0.0:
 				poseidon_respawn_in = -1.0
+				poseidon.guard = true
 				poseidon.dead = false
 				poseidon.hp = poseidon.max_hp
 				poseidon._update_hp_bar()

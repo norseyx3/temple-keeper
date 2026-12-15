@@ -392,6 +392,26 @@ func _rival_faith() -> void:
 		e.queue_free()
 		main.enemies.erase(e)
 
+	# Poseidon leads every fourth raid, retreats when hurt, and has a Tidal Surge.
+	var p4: Array = main.send_raid()
+	check(p4.has(main.poseidon) and not main.poseidon.guard, "Poseidon leads the fourth raid himself")
+	for e in p4:
+		if e != main.poseidon:
+			e.queue_free()
+			main.enemies.erase(e)
+	main.poseidon.hp = main.poseidon.max_hp * 0.2
+	await frames(3)
+	check(main.poseidon.guard, "Badly hurt, Poseidon retreats home")
+	var wet: Follower = main.followers[0]
+	wet.position = main.poseidon.position + Vector3(1, 0, 0)
+	main.poseidon._surge_cd = 0.0
+	await frames(2)
+	check(wet.stunned > 0.0, "Tidal Surge stuns followers around Poseidon")
+	main.poseidon.position = GameMap.cell_to_world(main.poseidon.home)
+	main.poseidon.hp = main.poseidon.max_hp
+	main.poseidon.path.clear()
+	wet.position = GameMap.cell_to_world(map.throne_cells[0])
+
 	# Acolytes can claim Tidecaller floor.
 	var edge := rival + Vector2i(-4, 0)
 	map.set_tile(edge, Tiles.CLAIMED)
