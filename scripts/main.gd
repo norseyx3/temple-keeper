@@ -572,6 +572,17 @@ func convert_prisoner(e: Enemy) -> void:
 	Sfx.at("chime", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), f.position)
 
+func prod(u: Unit) -> void:
+	## Divine Prod: a jab from the heavens. Faster work for a while, at a small cost.
+	if u.dead or hand.has(u):
+		return
+	u.prodded = Config.PROD_TIME
+	u.take_damage(Config.PROD_DAMAGE)
+	if u is Follower:
+		u.mood = maxf(0.0, u.mood - Config.PROD_MOOD)
+	Sfx.at("hit", u.position, -4.0)
+	Effects.pop(self, u.position + Vector3(0, 1.6, 0), "Hurry!", Color(1.0, 0.9, 0.4), true)
+
 func door_broken(c: Vector2i) -> void:
 	map.sell_room(c)
 	Sfx.at("rock_break", GameMap.cell_to_world(c))
@@ -778,6 +789,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				if unit == zeus:
 					zeus.selected = true
 					return
+				if (unit is Acolyte or unit is Follower) and event.ctrl_pressed:
+					prod(unit)
+					return
 				if unit is Acolyte or unit is Follower:
 					pick_up(unit)
 					return
@@ -808,6 +822,10 @@ func _unhandled_input(event: InputEvent) -> void:
 							_apply_tool(Vector2i(x, y))
 				_drag = Drag.NONE
 				_hover = Vector2i(-1, -1)
+		elif event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
+			var target := _unit_under(event.position)
+			if target is Acolyte or target is Follower:
+				prod(target)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				_right_down = true
@@ -1232,7 +1250,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites and a 9-tile Shrine brings Oracles. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
-[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Favor, Thunderclap and Call to Arms unlock as you earn Faith (150 / 400 / 700 in total). Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.

@@ -18,6 +18,7 @@ var attack_cooldown := 1.0
 var dead := false
 var stunned := 0.0        # seconds left
 var favor := 0.0          # seconds of Divine Favor left
+var prodded := 0.0        # seconds of Divine Prod left
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var _hp_mat: StandardMaterial3D
@@ -64,6 +65,8 @@ func die() -> void:
 func strength() -> float:
 	## Damage and work multiplier: Divine Favor, and Zeus's presence nearby.
 	var s := Config.FAVOR_BOOST if favor > 0.0 else 1.0
+	if prodded > 0.0:
+		s *= Config.PROD_BOOST
 	var z := Zeus.instance
 	if faction == 0 and z != null and z != self and is_instance_valid(z) and not z.dead \
 			and position.distance_to(z.position) <= Config.ZEUS_AURA_RADIUS:
@@ -73,6 +76,7 @@ func strength() -> float:
 func tick_status(delta: float) -> void:
 	stunned = maxf(0.0, stunned - delta)
 	favor = maxf(0.0, favor - delta)
+	prodded = maxf(0.0, prodded - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 
 func can_attack(target: Unit) -> bool:
@@ -129,7 +133,7 @@ func step_along_path(delta: float) -> void:
 	var target: Vector3 = path[0]
 	var to := Vector3(target.x - position.x, 0, target.z - position.z)
 	var dist := to.length()
-	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0)
+	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
 	if dist <= travel:

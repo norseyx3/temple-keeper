@@ -235,6 +235,13 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(not is_instance_valid(h), "Hoplite has gone")
 	check(map.free_beds() == 1, "His bed is free again")
 
+	# Divine Prod: faster work for a little pain.
+	var pa: Acolyte = main.acolytes[0]
+	var hp_before: float = pa.hp
+	var base_str: float = pa.strength()
+	main.prod(pa)
+	check(pa.prodded > 0.0 and pa.hp < hp_before and pa.strength() > base_str, "Prodded Acolyte works harder (x%.2f) and stings (hp %d -> %d)" % [pa.strength() / base_str, int(hp_before), int(pa.hp)])
+
 	# The advisor notices problems.
 	o.mood = 20.0
 	var tips: Array[String] = main.advice()

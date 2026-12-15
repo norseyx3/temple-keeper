@@ -175,3 +175,10 @@ const CALL_TIME := 30.0
 
 # Power unlocks (v0.4.19): lifetime Faith earned needed for each power. Others are available from the start.
 const POWER_UNLOCK := {2: 150, 3: 400, 4: 700}   # Divine Favor, Thunderclap, Call to Arms (Powers enum values)
+
+# Divine Prod (v0.4.20): middle-click or Ctrl+click one of your units
+const PROD_TIME := 12.0        # seconds of hurrying
+const PROD_BOOST := 1.4        # work and fight this much harder...
+const PROD_SPEED := 1.25       # ...and walk this much faster
+const PROD_DAMAGE := 4.0       # but it stings
+const PROD_MOOD := 5.0         # and followers resent it a little
