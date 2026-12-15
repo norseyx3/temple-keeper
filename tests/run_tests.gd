@@ -660,6 +660,22 @@ func _rival_faith() -> void:
 	for f in main.followers:
 		f.muster_left = 0.0
 
+	# Right-click cancels a picked power (v0.4.45).
+	main.select_power(Powers.LIGHTNING)
+	var rc_pos := Vector2(900, 450)
+	var rc_down := InputEventMouseButton.new()
+	rc_down.button_index = MOUSE_BUTTON_RIGHT
+	rc_down.pressed = true
+	rc_down.position = rc_pos
+	main._unhandled_input(rc_down)
+	var rc_up := InputEventMouseButton.new()
+	rc_up.button_index = MOUSE_BUTTON_RIGHT
+	rc_up.pressed = false
+	rc_up.position = rc_pos
+	main._unhandled_input(rc_up)
+	check(main.selected_power == -1, "Right-click cancels the picked power")
+	check(main.power_base_cost(Powers.POSSESS) == 0, "Possess is free")
+
 	# Possess: steer a follower yourself.
 	main.faith = 500.0
 	var pf: Follower = main.followers[0]
@@ -667,7 +683,7 @@ func _rival_faith() -> void:
 	check(main._possess_cam != null and main._possess_cam.current, "The view moves behind their eyes")
 	var faith_in: float = main.faith
 	await frames(60)
-	check(main.faith < faith_in - Config.POSSESS_DRAIN * 0.8 and pf.state == Follower.State.IDLE and pf.path.is_empty(), "Possession drains Faith and the follower's own mind rests")
+	check(main.faith >= faith_in - 1.0 and pf.state == Follower.State.IDLE and pf.path.is_empty(), "Possession is free and the follower's own mind rests")
 	# Face an open direction and walk.
 	var open_dir := Vector2i.ZERO
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
@@ -688,10 +704,11 @@ func _rival_faith() -> void:
 	vic.take_damage(1e6)
 	main.end_possession()
 	check(main.possessed == null and not pf.possessed and main.rig.camera.current, "Esc leaves and the view returns")
-	main.faith = 0.02
+	main.faith = 0.0
 	main.start_possession(pf)
 	await frames(10)
-	check(main.possessed == null, "Running out of Faith ends possession")
+	check(main.possessed == pf, "Possession is free, so it lasts even at 0 Faith")
+	main.end_possession()
 
 	# Zeus's presence and guard order.
 	var near_f: Follower = main.followers[0]

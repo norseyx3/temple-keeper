@@ -39,7 +39,8 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | C | Call to Arms: click a spot and every follower rushes there to fight for 30s (60 Faith) |
-| V | Possess: click a follower to take control (40 Faith, then 2 Faith/s). WASD walk, mouse or Q/E turn, left-click strike, Esc or right-click to leave |
+| V | Possess: click a follower to take control (free). WASD walk, mouse or Q/E turn, left-click strike, Esc or right-click to leave |
+| Right-click with a power picked | Cancel the power |
 | J | Jump the camera to the latest event (raid, intruders, Throne attacked, door smashed, new follower) |
 | P or Space | Pause, with a menu: resume, save, load, help, options, title screen |
 | F11 | Fullscreen on/off |

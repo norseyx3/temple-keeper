@@ -310,15 +310,19 @@ func refresh(delta: float) -> void:
 	if game.zeus.dead:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
 	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
-	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s") % [
+	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
+	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds") % [
 		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(game.rival_throne_max()),
-		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
-		game.gate_status()]
+		int(game.payday_in)]
+	var gate: String = game.gate_status()
+	if gate.begins_with("needs"):
+		_status.text += "\nGate " + gate   # only when it's blocking new followers
 	_goal.text = game.current_objective()
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
 		if game.power_unlocked(p):
-			b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
+			var cost_txt := "free" if game.power_base_cost(p) == 0 else "%d faith" % game.power_base_cost(p)
+			b.text = "%s  %s  (%s)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], cost_txt]
 		else:
 			b.text = "%s  %s  (locked: %d / %d earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)

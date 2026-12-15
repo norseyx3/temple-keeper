@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.45: cleaner panel, free Possess (iteration)
+- **Right-click cancels** a picked power (before, it would drop or move Zeus)
+- **Possess is free** (no entry cost, no drain)
+- **Side panel trimmed** to things you can't already see on the map: no more "Beds free", "Olives on floor" or "Gate claimed". The gate line only appears when it's blocking new followers (for example "Gate needs free beds")
+
 ## v0.4.44: ian's playtest asks (iteration)
 - **Start with 1,000 Faith**
 - **Summon Acolyte gets pricier** the more you have: 40 + 20 per Acolyte you already own

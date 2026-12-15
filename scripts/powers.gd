@@ -10,5 +10,5 @@ const INFO := {
 	FAVOR:       {"label": "Divine Favor",   "key": "8", "help": "Heal a follower; faster and stronger for 30s"},
 	THUNDERCLAP: {"label": "Thunderclap",    "key": "9", "help": "Stun all enemies nearby for 5s"},
 	CALL:        {"label": "Call to Arms",   "key": "C", "help": "Every follower rushes to the spot and fights there for 30s"},
-	POSSESS:     {"label": "Possess",        "key": "V", "help": "Take control of a follower: WASD walk, mouse turns, click strikes, Esc leaves. Drains Faith"},
+	POSSESS:     {"label": "Possess",        "key": "V", "help": "Take control of a follower: WASD walk, mouse turns, click strikes, Esc leaves. Free"},
 }

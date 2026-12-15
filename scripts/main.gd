@@ -516,7 +516,7 @@ func start_possession(f: Follower) -> void:
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.get_parent().add_child(_crosshair)
 	Sfx.ui("favor", -6.0)
-	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves. (-%d Faith/s)" % [f.kind_name(), int(Config.POSSESS_DRAIN)], Color(0.8, 0.9, 1.0))
+	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.kind_name()], Color(0.8, 0.9, 1.0))
 
 func end_possession() -> void:
 	if possessed == null:
@@ -542,8 +542,9 @@ func _tick_possession(delta: float) -> void:
 	if not is_instance_valid(f) or f.dead or not zeus_alive() or result != "":
 		end_possession()
 		return
-	faith -= Config.POSSESS_DRAIN * delta
-	if faith <= 0.0:
+	if Config.POSSESS_DRAIN > 0.0:
+		faith -= Config.POSSESS_DRAIN * delta
+	if Config.POSSESS_DRAIN > 0.0 and faith <= 0.0:
 		faith = 0.0
 		end_possession()
 		announce("Your Faith ran out and the vision fades.", Color(1.0, 0.7, 0.5))
@@ -1224,7 +1225,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				# A short click (no drag) drops a held follower, or else moves Zeus.
 				if _right_down and not _right_dragging:
-					if not hand.is_empty():
+					if selected_power >= 0:
+						select_power(-1)   # right-click cancels a picked power (ian, v0.4.45)
+					elif not hand.is_empty():
 						var target := _unit_under(event.position)
 						drop_at(c, target)
 					elif zeus.selected:
@@ -1693,7 +1696,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor. Omens (good and bad) come every few minutes.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it drains Faith while you stay. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
