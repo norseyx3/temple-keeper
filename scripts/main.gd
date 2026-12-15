@@ -202,9 +202,17 @@ func send_raid() -> Array[Enemy]:
 	raids_sent += 1
 	var raiders := mini(2 + raids_sent / 2, Config.RAID_MAX_RAIDERS)
 	var priests := mini(raids_sent / 3, Config.RAID_MAX_PRIESTS)
-	for i in raiders + priests:
+	var harpooners := 0
+	if raids_sent >= Config.RAID_HARPOONERS_FROM:
+		harpooners = mini(1 + (raids_sent - Config.RAID_HARPOONERS_FROM) / 2, Config.RAID_MAX_HARPOONERS)
+	for i in raiders + priests + harpooners:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
-		party.append(spawn_enemy(Enemy.Kind.PRIEST if i >= raiders else Enemy.Kind.RAIDER, c))
+		var k := Enemy.Kind.RAIDER
+		if i >= raiders + priests:
+			k = Enemy.Kind.HARPOONER
+		elif i >= raiders:
+			k = Enemy.Kind.PRIEST
+		party.append(spawn_enemy(k, c))
 	if raids_sent % Config.POSEIDON_RAID_EVERY == 0 and poseidon and not poseidon.dead \
 			and poseidon.hp >= poseidon.max_hp * 0.8:
 		poseidon.guard = false
@@ -731,7 +739,11 @@ func find_carry_job(a: Acolyte) -> Dictionary:
 	return {"type": "carry", "captive": best, "stand": best.cell()}
 
 func convert_prisoner(e: Enemy) -> void:
-	var kind := Follower.Kind.ORACLE if e.kind == Enemy.Kind.PRIEST else Follower.Kind.HOPLITE
+	var kind := Follower.Kind.HOPLITE
+	if e.kind == Enemy.Kind.PRIEST:
+		kind = Follower.Kind.ORACLE
+	elif e.kind == Enemy.Kind.HARPOONER:
+		kind = Follower.Kind.ARCHER
 	var c := e.cell_in_prison
 	map.release_spot(c, e)
 	enemies.erase(e)
@@ -1454,6 +1466,8 @@ func _describe_under(mp: Vector2) -> String:
 		return "Rock" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
+	elif t == Tiles.ORICHALCUM:
+		text = "Orichalcum seam: never runs out. Mark it and Acolytes mine %d gold a chunk until you unmark it" % Config.ORICHALCUM_GOLD
 	elif map.relics.has(c):
 		var ri: Dictionary = Config.RELICS[map.relics[c]]
 		text = "Relic: %s (%s). An Acolyte claiming this tile takes it" % [ri["name"], ri["text"]]

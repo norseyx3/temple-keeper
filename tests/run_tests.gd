@@ -265,6 +265,18 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	var olives_before: int = main.map.ground_olives.size()
 	main.map.claim(relic_at["amphora"])
 	check(main.map.ground_olives.size() == olives_before + Config.RELIC_OLIVES, "The Amphora spills olives")
+	# Orichalcum seams never run out.
+	var oc := Vector2i(-1, -1)
+	for y in main.map.height:
+		for x in main.map.width:
+			if main.map.get_tile(Vector2i(x, y)) == Tiles.ORICHALCUM:
+				oc = Vector2i(x, y)
+	check(oc.x >= 0, "The map has orichalcum")
+	main.map.toggle_marks(Rect2i(oc, Vector2i.ONE), true)
+	var got1: int = main.map.add_dig_progress(oc, Config.ORICHALCUM_DIG_TIME + 0.1)
+	var got2: int = main.map.add_dig_progress(oc, Config.ORICHALCUM_DIG_TIME + 0.1)
+	check(got1 == Config.ORICHALCUM_GOLD and got2 == Config.ORICHALCUM_GOLD and main.map.get_tile(oc) == Tiles.ORICHALCUM and main.map.marked.has(oc), "Orichalcum yields gold again and again and stays marked")
+	main.map.toggle_marks(Rect2i(oc, Vector2i.ONE), false)
 	var rsnap := SaveGame.capture(main)
 	check(rsnap["relics"].size() == 1 and rsnap["relics_found"] == 3, "Relics left and found are saved")
 
@@ -376,6 +388,20 @@ func _rival_faith() -> void:
 	await frames(2)
 	Zeus.instance = main.zeus   # the level-2 test temple replaced these statics
 	Sfx.current = main.sfx
+
+	# Later raids bring Harpooners, who throw from range.
+	var saved_raids: int = main.raids_sent
+	main.raids_sent = 5
+	var party: Array[Enemy] = main.send_raid()
+	var harps := party.filter(func(e): return e.kind == Enemy.Kind.HARPOONER)
+	check(harps.size() == 2 and harps[0].attack_range >= 4.0, "Raid 6 brings %d Harpooners with %.1f-tile reach" % [harps.size(), harps[0].attack_range if harps.size() > 0 else 0.0])
+	for e in party:
+		if e != main.poseidon:
+			main.enemies.erase(e)
+			e.queue_free()
+	main.poseidon.guard = true
+	main.raids_sent = saved_raids
+	await frames(2)
 
 	# A raider tunnels through rock to the Throne and attacks it.
 	main.zeus.position = GameMap.cell_to_world(home + Vector2i(-3, 3))

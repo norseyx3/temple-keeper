@@ -164,6 +164,13 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 			if Vector2(x - 31.5, (y - (height / 2 - 5)) * 1.3).length() < 4.2:
 				_put(Vector2i(x, y), Tiles.WATER)
 	_place_relics(rng, home)
+	# Two seams of orichalcum, the gods' own metal: they never run out.
+	for d in [Vector2i(6, -15), Vector2i(18, 13)]:
+		for y in 2:
+			for x in 2:
+				var oc: Vector2i = home + d + Vector2i(x, y)
+				if get_tile(oc) == Tiles.ROCK or get_tile(oc) == Tiles.GOLD:
+					_put(oc, Tiles.ORICHALCUM)
 	# The Pilgrim Gate: a 3x3 temple front buried in the rock, south-east of home.
 	gate_owned = false
 	gate_cells.clear()
@@ -289,7 +296,7 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 	## Raiders walk open floor and dig through rock; fortified walls slow them a lot.
 	if tunnel_astar.region.size == Vector2i.ZERO:
 		return
-	tunnel_astar.set_point_solid(c, t == Tiles.BEDROCK or t == Tiles.WATER)
+	tunnel_astar.set_point_solid(c, t == Tiles.BEDROCK or t == Tiles.WATER or t == Tiles.ORICHALCUM)
 	var w := 1.0
 	if rooms.get(c, -1) == Rooms.DOOR:
 		w = 25.0
@@ -338,6 +345,8 @@ func dig(c: Vector2i) -> int:
 	var t := get_tile(c)
 	if not Tiles.is_diggable(t):
 		return 0
+	if t == Tiles.ORICHALCUM:
+		return Config.ORICHALCUM_GOLD   # mined, never dug away; stays marked so Acolytes keep at it
 	var amount := Config.GOLD_PER_VEIN if t == Tiles.GOLD else 0
 	marked.erase(c)
 	set_tile(c, Tiles.DIRT)
@@ -415,6 +424,7 @@ func add_dig_progress(c: Vector2i, seconds: float) -> int:
 	var needed := Config.DIG_TIME
 	match get_tile(c):
 		Tiles.GOLD: needed = Config.GOLD_DIG_TIME
+		Tiles.ORICHALCUM: needed = Config.ORICHALCUM_DIG_TIME
 		Tiles.FORTIFIED: needed = Config.FORTIFIED_DIG_TIME
 	var done: float = dig_progress.get(c, 0.0) + seconds
 	if done < needed:

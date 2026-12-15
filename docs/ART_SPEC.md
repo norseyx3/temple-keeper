@@ -26,6 +26,8 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
 | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
 | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
+| `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Reddish-orange metal, glinting; must read differently from gold. |
+| `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
 | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
 | `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
 | `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |

@@ -339,6 +339,7 @@ func _tile_color(map: GameMap, c: Vector2i) -> Color:
 		Tiles.FORTIFIED: return Color(0.42, 0.40, 0.38)
 		Tiles.BEDROCK: return Color(0.05, 0.05, 0.06)
 		Tiles.GOLD: return Color(0.75, 0.6, 0.15)
+		Tiles.ORICHALCUM: return Color(0.95, 0.5, 0.2)
 		Tiles.DIRT: return Color(0.45, 0.33, 0.22)
 		Tiles.CLAIMED: return Color(0.75, 0.73, 0.68)
 		Tiles.THRONE: return Color(0.4, 0.5, 0.8)

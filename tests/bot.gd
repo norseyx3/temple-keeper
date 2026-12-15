@@ -66,6 +66,8 @@ func _think(sec: int) -> void:
 		print("  [bot] gate claimed at %ds" % sec)
 		map.toggle_marks(Rect2i(home + Vector2i(-9, -3), Vector2i(6, 7)), true)
 		map.toggle_marks(Rect2i(home + Vector2i(-3, -9), Vector2i(7, 6)), true)
+	if sec == 600:
+		map.toggle_marks(Rect2i(home + Vector2i(-9, 4), Vector2i(6, 5)), true)   # room for a bigger army
 	# Mark gold we can see within reach.
 	if sec % 15 == 0 and map.marked.size() < 6:
 		# Tunnel to the nearest unmarked gold (a player would see it through the dark).
@@ -74,7 +76,8 @@ func _think(sec: int) -> void:
 		for y in range(home.y - 16, home.y + 17):
 			for x in range(home.x - 10, home.x + 22):
 				var c := Vector2i(x, y)
-				if map.get_tile(c) == Tiles.GOLD and not map.marked.has(c):
+				var t := map.get_tile(c)
+				if (t == Tiles.GOLD or (t == Tiles.ORICHALCUM and sec > 480)) and not map.marked.has(c):
 					var d := c.distance_to(home)
 					if d < best_d:
 						best_d = d
@@ -89,7 +92,7 @@ func _think(sec: int) -> void:
 				if Tiles.is_diggable(map.get_tile(p)):
 					map.set_mark(p, true)
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				if map.get_tile(best + d) == Tiles.GOLD:
+				if map.get_tile(best + d) == map.get_tile(best):
 					map.set_mark(best + d, true)
 	_build()
 	# Zap intruders on our floor; summon Acolytes while we have few.
@@ -117,7 +120,8 @@ func _think(sec: int) -> void:
 		main.zeus.order_attack_throne(map.rival_center())
 
 const PLAN := [[Rooms.DORMITORY, 4], [Rooms.BARRACKS, 4], [Rooms.GROVE, 3], [Rooms.DORMITORY, 6], [Rooms.BARRACKS, 6], [Rooms.TREASURY, 4],
-	[Rooms.SHRINE, 9], [Rooms.PRISON, 3], [Rooms.DORMITORY, 12], [Rooms.GROVE, 8], [Rooms.BARRACKS, 10]]
+	[Rooms.SHRINE, 9], [Rooms.PRISON, 3], [Rooms.DORMITORY, 12], [Rooms.GROVE, 8], [Rooms.BARRACKS, 10],
+	[Rooms.DORMITORY, 16], [Rooms.GROVE, 10]]
 
 func _build() -> void:
 	for step in PLAN:

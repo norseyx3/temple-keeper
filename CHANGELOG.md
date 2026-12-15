@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.29: Harpooners and orichalcum (iteration)
+- New enemy: the **Harpooner** throws harpoons from 4 tiles. One joins raid 4, two from raid 6, up to three. A converted Harpooner becomes an Archer
+- New tile: **orichalcum**, the gods' own metal (orange blocks). Two seams sit a medium tunnel from home. Mark one and Acolytes mine 40 gold a chunk from it forever; unmark it when you need them elsewhere. Raiders can't tunnel through it
+- Why: bot games showed gold running out around minute 17, after which wages went unpaid and armies stopped growing. With orichalcum the treasury stays full
+- Art: `orichalcum_top.png` / `orichalcum_side.png` added to the art spec
+
 ## v0.4.28: Possess (iteration)
 - New power **Possess** (V, unlocks at 250 Faith earned): click a follower and the camera drops in just behind them
   - WASD walk, mouse (or Q/E) turns, left-click strikes the enemy in front (Archers shoot), Esc or right-click leaves

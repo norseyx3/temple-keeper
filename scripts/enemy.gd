@@ -3,11 +3,12 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
 	Kind.POSEIDON: {"name": "Poseidon",    "color": Color(0.20, 0.45, 0.75), "size": [0.3, 1.3], "stats": Config.POSEIDON_STATS},
+	Kind.HARPOONER: {"name": "Harpooner",  "color": Color(0.10, 0.40, 0.50), "size": [0.21, 0.92], "stats": Config.HARPOONER_STATS},
 }
 
 var kind := Kind.RAIDER
@@ -42,6 +43,11 @@ func _ready() -> void:
 			add_part(prism(Vector3(0.05, 0.22, 0.34)), Vector3(0, top + 0.05, -0.02), Color(0.1, 0.35, 0.4))   # fin crest
 			add_part(cyl(0.015, 0.015, 0.9), Vector3(0.26, 0.6, 0.05), Color(0.7, 0.7, 0.65))                # harpoon
 			add_part(prism(Vector3(0.08, 0.16, 0.02)), Vector3(0.26, 1.1, 0.05), Color(0.8, 0.8, 0.8), Vector3.ZERO, true)
+		Kind.HARPOONER:
+			add_part(cyl(0.06, 0.06, 0.5), Vector3(-0.1, 0.7, -0.2), Color(0.35, 0.3, 0.25), Vector3(25, 0, 0))   # harpoon bundle
+			for dx in [-0.14, -0.06]:
+				add_part(cyl(0.012, 0.012, 0.8), Vector3(dx, 0.9, -0.22), Color(0.75, 0.75, 0.7), Vector3(25, 0, 0))
+			add_part(cyl(0.16, 0.2, 0.08), Vector3(0, top + 0.02, 0), Color(0.15, 0.3, 0.35))   # sea-leather cap
 		Kind.PRIEST:
 			add_part(cyl(0.0, 0.13, 0.34), Vector3(0, top + 0.1, 0), Color(0.95, 0.75, 0.7))                  # conch-shell mitre
 		Kind.POSEIDON:
@@ -49,6 +55,11 @@ func _ready() -> void:
 			for i in 5:
 				var ang := TAU * i / 5.0
 				add_part(box(Vector3(0.05, 0.16, 0.05)), Vector3(cos(ang) * 0.18, top + 0.05, sin(ang) * 0.18), Color(0.85, 0.75, 0.35), Vector3.ZERO, true)
+
+func attack(target: Unit) -> void:
+	if kind == Kind.HARPOONER:
+		Effects.arrow(get_parent(), position + Vector3(0, 0.8, 0), target.position + Vector3(0, 0.6, 0))
+	super(target)
 
 func kind_name() -> String:
 	return KINDS[kind]["name"]
