@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 		_think = 0.4
 		_choose_target()
 		if not guard and map.is_owned(cell()):
-			game.intruder_alert()
+			game.intruder_alert(position)
 	if kind == Kind.PRIEST and _try_heal():
 		return
 	if is_instance_valid(foe) and not foe.dead:

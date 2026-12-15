@@ -296,7 +296,7 @@ func gain_xp(n: float) -> void:
 		Sfx.at("chime", position, -3.0)
 		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Level %d!" % level, Color(1.0, 0.9, 0.45), true)
 		if game:
-			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5))
+			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5), position)
 
 func attack(target: Unit) -> void:
 	super(target)

@@ -172,7 +172,7 @@ func send_raid() -> Array[Enemy]:
 			and poseidon.hp >= poseidon.max_hp * 0.8:
 		poseidon.guard = false
 		party.append(poseidon)
-		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0))
+		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0), poseidon.position)
 	return party
 
 func damage_rival_throne(n: float) -> void:
@@ -247,7 +247,7 @@ func _tick_rival(delta: float) -> void:
 		if raid_in <= 0.0:
 			var party := send_raid()
 			Sfx.ui("alarm")
-			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3))
+			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
 		_garrison_in -= delta
 		if _garrison_in <= 0.0:
@@ -300,7 +300,7 @@ func damage_throne(n: float) -> void:
 	if _throne_alarm <= 0.0:
 		_throne_alarm = 15.0
 		Sfx.ui("alarm")
-		announce("Your Throne is under attack!", Color(1.0, 0.35, 0.3))
+		announce("Your Throne is under attack! (J to look)", Color(1.0, 0.35, 0.3), GameMap.cell_to_world(map.throne_cells[4]))
 	if throne_hp <= 0.0:
 		announce("The Throne of Olympus is broken!", Color(1.0, 0.2, 0.2))
 		# Broken: the gold seat topples and the light goes out.
@@ -512,20 +512,26 @@ func convert_prisoner(e: Enemy) -> void:
 	var f := spawn_follower(kind, c)
 	stats["converted"] += 1
 	Sfx.at("chime", f.position)
-	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6))
+	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), f.position)
 
 func door_broken(c: Vector2i) -> void:
 	map.sell_room(c)
 	Sfx.at("rock_break", GameMap.cell_to_world(c))
-	announce("Tidecallers smashed a Bronze Door!", Color(1.0, 0.45, 0.3))
+	announce("Tidecallers smashed a Bronze Door! (J to look)", Color(1.0, 0.45, 0.3), GameMap.cell_to_world(c))
 
-func intruder_alert() -> void:
+func intruder_alert(at := Vector3.INF) -> void:
 	if _intruder_alarm <= 0.0:
 		_intruder_alarm = 20.0
 		Sfx.ui("alarm", -4.0)
-		announce("Tidecallers have broken into your temple!", Color(1.0, 0.35, 0.3))
+		announce("Tidecallers have broken into your temple! (J to look)", Color(1.0, 0.35, 0.3), at)
 
-func announce(text: String, color := Color.WHITE) -> void:
+var last_event_at := Vector3.INF   # where the latest important event happened (J jumps there)
+var event_ping := 0.0              # seconds the minimap keeps flashing it
+
+func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
+	if at != Vector3.INF:
+		last_event_at = at
+		event_ping = 6.0
 	messages.append(text)
 	if panel:
 		panel.add_message(text, color)
@@ -627,7 +633,7 @@ func try_arrival() -> Follower:
 			kind = k
 	var f := spawn_follower(kind, map.gate_center())
 	Sfx.at("chime", f.position)
-	announce("A %s has come through the Pilgrim Gate." % f.kind_name(), Color(0.7, 0.9, 1.0))
+	announce("A %s has come through the Pilgrim Gate." % f.kind_name(), Color(0.7, 0.9, 1.0), f.position)
 	return f
 
 func _tick_zeus(delta: float) -> void:
@@ -663,6 +669,7 @@ func _process(delta: float) -> void:
 	_tick_rival(delta)
 	_tick_alerts(delta)
 	_tick_objectives(delta)
+	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
 	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
 	_update_hud(delta)
@@ -768,6 +775,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_C: select_power(Powers.CALL)
+			KEY_J:
+				if last_event_at != Vector3.INF:
+					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
 			KEY_F1:
 				toggle_help()
 			KEY_G:
@@ -1162,7 +1172,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
-[b]Other[/b]  P or Space pause   M sound   F5 save   F9 load"""
+[b]Other[/b]  J jump to the latest event   P or Space pause   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:

@@ -526,7 +526,10 @@ func _rival_faith() -> void:
 	check(map.is_door(door) and basher.cell().x > door.x, "Raider is held at the door")
 	await frames(60 * 25)
 	check(not map.is_door(door), "Raider smashed the door in time")
-	check(main.messages.has("Tidecallers smashed a Bronze Door!"), "Door loss announced")
+	check(main.messages.has("Tidecallers smashed a Bronze Door! (J to look)"), "Door loss announced")
+	check(main.last_event_at != Vector3.INF, "Events remember where they happened")
+	main.announce("Test event", Color.WHITE, Vector3(20.5, 0, 20.5))
+	check(main.last_event_at == Vector3(20.5, 0, 20.5) and main.event_ping > 0.0, "Latest event is the one J jumps to")
 	basher.queue_free()
 	main.enemies.erase(basher)
 

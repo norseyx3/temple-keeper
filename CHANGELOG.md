@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.17: jump to events (iteration)
+- **J** moves the camera to the latest important event: a raid setting out, Poseidon leading one, intruders in your temple, the Throne under attack, a door smashed, a new follower, a convert or a level-up
+- The minimap flashes a yellow box around that spot for 6 seconds, and the alarm messages say "(J to look)"
+
 ## v0.4.16: Call to Arms (iteration)
 - New power **Call to Arms** (C, 60 Faith): click any open tile you can see. A golden banner goes up and every follower drops what they're doing and rushes there for 30 seconds, fighting whatever comes near. Starving or exhausted followers ignore it
 - Good for holding a Bronze Door when a raid hits, or gathering an army before marching with Zeus
