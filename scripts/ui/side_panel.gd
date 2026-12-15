@@ -130,7 +130,7 @@ func _button(text: String, toggle := false) -> Button:
 func _rooms_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Rooms"
-	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5", Rooms.PRISON: "0"}
+	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5", Rooms.PRISON: "0", Rooms.DOOR: "-"}
 	for r in Rooms.INFO:
 		var row := HBoxContainer.new()
 		var b := _button("%s  %s  (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]], true)
@@ -143,13 +143,15 @@ func _rooms_tab() -> Control:
 		box.add_child(row)
 		_room_buttons[r] = b
 		_room_counts[r] = n
-	var sell := _button("X  Sell rooms (half back)", true)
+	var tools := HBoxContainer.new()
+	var sell := _button("X  Sell (half back)", true)
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
-	box.add_child(sell)
+	tools.add_child(sell)
 	_room_buttons[Rooms.SELL] = sell
-	var dig := _button("Esc  Dig tool", false)
+	var dig := _button("Esc  Dig", false)
 	dig.pressed.connect(func(): game.set_room_tool(-1))
-	box.add_child(dig)
+	tools.add_child(dig)
+	box.add_child(tools)
 	return box
 
 func _powers_tab() -> Control:

@@ -39,6 +39,7 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
 | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
 | `unknown.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Very dark, featureless stone. Should look darker than ordinary rock. |
+| `room_door.png` | 32x32 | Floor under a Bronze Door | Bronze threshold plate. The door frame is drawn on top. |
 | `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
 
 ## Style guide

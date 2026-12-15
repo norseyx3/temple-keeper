@@ -468,6 +468,30 @@ func _rival_faith() -> void:
 	check(main.zeus.cell().distance_to(post) <= 1.0, "...and returns to his post afterwards")
 	main.zeus.order_move(main.zeus.cell())
 
+	# Bronze Doors hold a corridor until raiders smash them.
+	for x in range(4, 9):
+		map.set_tile(home + Vector2i(x, -1), Tiles.BEDROCK)
+		map.set_tile(home + Vector2i(x, 1), Tiles.BEDROCK)
+		map.set_tile(home + Vector2i(x, 0), Tiles.DIRT)
+	var door := home + Vector2i(4, 0)
+	map.set_tile(door, Tiles.CLAIMED)
+	main.offerings = 1000
+	check(main.place_room(door, Rooms.DOOR) and map.is_door(door), "Bronze Door built")
+	var basher: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(7, 0))
+	basher.set_stats(1e6, 0.0, 1.3, 1.0)
+	main.zeus.order_move(map.throne_cells[0])
+	main.zeus.foe = null
+	for u in main.followers + main.acolytes + [main.zeus]:
+		u.path.clear()
+		u.position = GameMap.cell_to_world(map.throne_cells[0])
+	await frames(60 * 10)
+	check(map.is_door(door) and basher.cell().x > door.x, "Raider is held at the door")
+	await frames(60 * 25)
+	check(not map.is_door(door), "Raider smashed the door in time")
+	check(main.messages.has("Tidecallers smashed a Bronze Door!"), "Door loss announced")
+	basher.queue_free()
+	main.enemies.erase(basher)
+
 	# Quicksave and load onto a fresh level.
 	main.faith = 321.0
 	main.rival_throne_hp = 2500.0

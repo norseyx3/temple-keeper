@@ -22,12 +22,13 @@ func _run() -> void:
 		for x in range(-3, 4):
 			if absi(x) > 1 or absi(y) > 1:
 				ring.append(home + Vector2i(x, y))
-	main.offerings = 1000
+	main.offerings = 3000
 	for i in 3: main.place_room(ring[i], Rooms.TREASURY)
 	for i in range(3, 7): main.place_room(ring[i], Rooms.DORMITORY)
 	for i in range(7, 10): main.place_room(ring[i], Rooms.GROVE)
 	for i in range(10, 19): main.place_room(ring[i], Rooms.SHRINE)
 	for i in range(19, 22): main.place_room(ring[i], Rooms.BARRACKS)
+	main.place_room(ring[22], Rooms.DOOR)
 	main.offerings = 2000
 	main.spawn_follower(Follower.Kind.HOPLITE, home)
 	main.spawn_follower(Follower.Kind.ORACLE, home)

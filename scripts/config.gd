@@ -113,6 +113,7 @@ const PRIEST_HEAL_RANGE := 3.5
 const ENEMY_SPEED := 2.3
 const ENEMY_DIG_TIME := 3.0      # seconds for a raider to dig one rock tile
 const ENEMY_FORTIFIED_DIG_TIME := 12.0
+const ENEMY_DOOR_BREAK_TIME := 25.0  # seconds for a raider to smash a Bronze Door
 const RAID_FIRST := 300.0        # seconds until the first raid
 const RAID_INTERVAL := 180.0     # gap between raids at the start...
 const RAID_INTERVAL_STEP := 10.0 # ...shrinking by this much each raid...

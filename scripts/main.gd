@@ -479,6 +479,11 @@ func convert_prisoner(e: Enemy) -> void:
 	Sfx.at("chime", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6))
 
+func door_broken(c: Vector2i) -> void:
+	map.sell_room(c)
+	Sfx.at("rock_break", GameMap.cell_to_world(c))
+	announce("Tidecallers smashed a Bronze Door!", Color(1.0, 0.45, 0.3))
+
 func intruder_alert() -> void:
 	if _intruder_alarm <= 0.0:
 		_intruder_alarm = 20.0
@@ -746,6 +751,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_4: set_room_tool(Rooms.SHRINE)
 			KEY_5: set_room_tool(Rooms.BARRACKS)
 			KEY_0: set_room_tool(Rooms.PRISON)
+			KEY_MINUS: set_room_tool(Rooms.DOOR)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))

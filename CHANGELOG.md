@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.10: Bronze Doors (iteration)
+- New build option: **Bronze Door** (key -, 150 per tile). Put one in a corridor on your floor. Your units walk straight through it
+- Tidecallers have to stop and hammer at a door for 25 seconds before it breaks, and the break is announced. Raiders avoid doors when digging around one is cheaper, so fortify the walls beside a door to make it really hold
+- Fix: raiders no longer freeze when the unit they're chasing can't be reached, and re-routing no longer resets their digging progress
+- Panel: Sell and Dig share one row to make room
+
 ## v0.4.9: Zeus guards and inspires (iteration)
 Based on your earlier idea that the deity could "boost morale, help tasks or guard an area":
 - **Divine presence:** your Acolytes and followers within 3 tiles of Zeus dig, claim, train and fight 25% harder (this stacks with Divine Favor). He already lifted mood

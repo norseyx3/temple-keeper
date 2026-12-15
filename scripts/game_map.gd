@@ -254,7 +254,9 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 		return
 	tunnel_astar.set_point_solid(c, t == Tiles.BEDROCK or t == Tiles.WATER)
 	var w := 1.0
-	if t == Tiles.ROCK or t == Tiles.GOLD:
+	if rooms.get(c, -1) == Rooms.DOOR:
+		w = 25.0
+	elif t == Tiles.ROCK or t == Tiles.GOLD:
 		w = 4.0
 	elif t == Tiles.FORTIFIED:
 		w = 14.0
@@ -394,8 +396,12 @@ func place_room(c: Vector2i, r: int) -> bool:
 		return false
 	rooms[c] = r
 	room_counts[r] = room_count(r) + 1
+	_set_tunnel_point(c, get_tile(c))
 	_dirty = true
 	return true
+
+func is_door(c: Vector2i) -> bool:
+	return rooms.get(c, -1) == Rooms.DOOR
 
 func sell_room(c: Vector2i) -> int:
 	## Removes the room from this tile. Returns the room type, or -1 if there was none.
@@ -405,6 +411,7 @@ func sell_room(c: Vector2i) -> int:
 	rooms.erase(c)
 	room_counts[r] = room_count(r) - 1
 	occupied.erase(c)
+	_set_tunnel_point(c, get_tile(c))
 	if bed_owner.has(c):
 		var owner = bed_owner[c]
 		bed_owner.erase(c)

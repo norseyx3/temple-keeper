@@ -17,6 +17,7 @@ var home := Vector2i.ZERO
 var foe: Unit = null
 var _route: Array[Vector2i] = []
 var _dig_left := 0.0
+var _dig_cell := Vector2i(-1, -1)   # the tile _dig_left belongs to, so re-routing keeps progress
 var _think := 0.0
 
 # Capture (v0.4.2)
@@ -157,11 +158,28 @@ func _advance(delta: float, goal: Vector2i) -> void:
 	## Move one step along a tunnel route toward the goal, digging rock in the way.
 	if _route.is_empty() or _route.back() != goal:
 		_route = map.find_tunnel(cell(), goal)
-		_dig_left = 0.0
 		if _route.is_empty():
+			if is_instance_valid(foe) and foe.cell() == goal:
+				foe = null   # can't reach them: go back to raiding
 			return
 	var next: Vector2i = _route[0]
+	if next != _dig_cell:
+		_dig_cell = next
+		_dig_left = 0.0
 	var t := map.get_tile(next)
+	if map.is_door(next):
+		# A Bronze Door: hammer at it until it gives way.
+		if _dig_left <= 0.0:
+			_dig_left = Config.ENEMY_DOOR_BREAK_TIME
+		_dig_left -= delta * strength()
+		var to_door := GameMap.cell_to_world(next) - position
+		rotation.y = atan2(to_door.x, to_door.z)
+		if _attack_timer <= 0.0:
+			_attack_timer = attack_cooldown
+			Sfx.at("hit", GameMap.cell_to_world(next), -8.0)
+		if _dig_left <= 0.0:
+			game.door_broken(next)
+		return
 	if Tiles.is_block(t):
 		if _dig_left <= 0.0:
 			_dig_left = Config.ENEMY_FORTIFIED_DIG_TIME if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
