@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.22: Blessings (iteration)
+Faith used to pile up into the thousands late in a game. Now spare Faith buys permanent **Blessings** (Powers tab, each once per game):
+- **Blessed Walls** (300): raiders take twice as long to dig through fortified walls
+- **Bountiful Groves** (250): olives drop 50% faster
+- **Sharper Bronze** (400): Hoplites and Oracles deal 15% more damage
+- **Swift Pilgrims** (300): followers arrive every 12s instead of 20s
+- Saved with F5. Panel tidied so everything fits at 1600x900 (long button labels are clipped instead of widening the panel)
+
 ## v0.4.21: scales to your screen (iteration)
 - The game now scales its interface to the window: on a 1080p or 1440p monitor (or a resized or maximised window) the panel and text grow to match instead of staying small. Wider screens show more of the map. Clicking units and tiles was checked at 1920x1080
 - Checked performance: a full map redraw takes about 2 ms, and the game logic well under 1 ms a frame

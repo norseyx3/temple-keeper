@@ -242,6 +242,15 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.prod(pa)
 	check(pa.prodded > 0.0 and pa.hp < hp_before and pa.strength() > base_str, "Prodded Acolyte works harder (x%.2f) and stings (hp %d -> %d)" % [pa.strength() / base_str, int(hp_before), int(pa.hp)])
 
+	# Blessings: permanent upgrades for Faith.
+	main.faith = 1000.0
+	var hop_str: float = o.strength()
+	check(main.buy_blessing("bronze") and is_equal_approx(main.faith, 600.0), "Bought Sharper Bronze for 400 Faith")
+	check(o.strength() > hop_str, "Followers hit harder once blessed")
+	check(not main.buy_blessing("bronze"), "A blessing can only be bought once")
+	main.faith = 100.0
+	check(not main.buy_blessing("walls"), "Can't buy a blessing without the Faith")
+
 	# The advisor notices problems.
 	o.mood = 20.0
 	var tips: Array[String] = main.advice()

@@ -550,7 +550,7 @@ func set_preview(cells: Array[Vector2i]) -> void:
 
 func _process(delta: float) -> void:
 	_grove_timer += delta
-	if _grove_timer >= Config.GROVE_GROW_TIME:
+	if _grove_timer >= Config.GROVE_GROW_TIME / (1.5 if Blessings.has("groves") else 1.0):
 		_grove_timer = 0.0
 		# Each tree drops an olive at its foot, up to a few per tree.
 		for c in room_cells(Rooms.GROVE):

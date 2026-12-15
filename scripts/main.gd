@@ -72,6 +72,7 @@ var _focus_index := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
+	Blessings.active.clear()
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -572,6 +573,16 @@ func convert_prisoner(e: Enemy) -> void:
 	Sfx.at("chime", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), f.position)
 
+func buy_blessing(id: String) -> bool:
+	var info: Dictionary = Blessings.INFO[id]
+	if Blessings.has(id) or faith < info["cost"]:
+		return false
+	faith -= info["cost"]
+	Blessings.active[id] = true
+	Sfx.ui("chime")
+	announce("Zeus grants a blessing: %s. %s." % [info["label"], info["help"]], Color(1.0, 0.9, 0.5))
+	return true
+
 func prod(u: Unit) -> void:
 	## Divine Prod: a jab from the heavens. Faster work for a while, at a small cost.
 	if u.dead or hand.has(u):
@@ -722,7 +733,7 @@ func _tick_economy(delta: float) -> void:
 		payday()
 	_arrival_in -= delta
 	if _arrival_in <= 0.0:
-		_arrival_in = Config.ARRIVAL_INTERVAL
+		_arrival_in = 12.0 if Blessings.has("pilgrims") else Config.ARRIVAL_INTERVAL
 		try_arrival()
 	var store := Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
@@ -1254,6 +1265,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Favor, Thunderclap and Call to Arms unlock as you earn Faith (150 / 400 / 700 in total). Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
+[b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
 [b]Other[/b]  J jump to the latest event   P or Space pause   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:

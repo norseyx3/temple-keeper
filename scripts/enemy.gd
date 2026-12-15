@@ -213,7 +213,7 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		return
 	if Tiles.is_block(t):
 		if _dig_left <= 0.0:
-			_dig_left = Config.ENEMY_FORTIFIED_DIG_TIME if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
+			_dig_left = Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0) if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
 		_dig_left -= delta * strength()
 		var to := GameMap.cell_to_world(next) - position
 		rotation.y = atan2(to.x, to.z)

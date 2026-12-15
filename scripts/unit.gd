@@ -67,6 +67,8 @@ func strength() -> float:
 	var s := Config.FAVOR_BOOST if favor > 0.0 else 1.0
 	if prodded > 0.0:
 		s *= Config.PROD_BOOST
+	if self is Follower and Blessings.has("bronze"):
+		s *= 1.15
 	var z := Zeus.instance
 	if faction == 0 and z != null and z != self and is_instance_valid(z) and not z.dead \
 			and position.distance_to(z.position) <= Config.ZEUS_AURA_RADIUS:

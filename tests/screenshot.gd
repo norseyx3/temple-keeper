@@ -87,6 +87,10 @@ func _run() -> void:
 				var w: Vector2i = home + Vector2i(x, y)
 				if main.map.get_tile(w) == Tiles.ROCK:
 					main.map.set_tile(w, Tiles.FORTIFIED)
+	if args.size() > 1 and args[1] == "powers":
+		main.faith = 450.0
+		var tc: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
+		tc.current_tab = 1
 	if args.size() > 1 and args[1] == "help":
 		main.toggle_help()
 	if args.size() > 1 and args[1] == "won":

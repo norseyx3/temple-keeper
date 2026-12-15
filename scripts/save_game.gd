@@ -54,6 +54,7 @@ static func capture(g) -> Dictionary:
 			"dead": g.poseidon.dead, "respawn_in": g.poseidon_respawn_in},
 		"acolytes": acolytes, "followers": followers, "enemies": enemies,
 		"objectives_done": done,
+		"blessings": Blessings.active.keys(),
 		"camera": [g.rig.position.x, g.rig.position.z],
 	}
 
@@ -111,6 +112,9 @@ static func apply(g, d: Dictionary) -> void:
 	g.zeus_deaths = int(d["zeus_deaths"])
 	g.raid_in = float(d["raid_in"])
 	g.raids_sent = int(d["raids_sent"])
+	Blessings.active.clear()
+	for id in d.get("blessings", []):
+		Blessings.active[str(id)] = true
 	g.objectives_done.clear()
 	for i in d["objectives_done"]:
 		g.objectives_done[int(i)] = true

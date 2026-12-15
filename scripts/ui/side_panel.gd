@@ -17,6 +17,7 @@ var _offer_label: Label
 var _faith_label: Label
 var _status: Label
 var _goal: Label
+var _blessing_buttons := {}
 var _hand_label: Label
 var _tool_label: Label
 var _room_buttons := {}
@@ -125,6 +126,7 @@ func _button(text: String, toggle := false) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true   # long labels never widen the panel
 	return b
 
 func _rooms_tab() -> Control:
@@ -165,10 +167,27 @@ func _powers_tab() -> Control:
 		box.add_child(b)
 		_power_buttons[p] = b
 	var hint := Label.new()
-	hint.text = "Half price within 4 tiles of Zeus.\nWhile Zeus is dead, only Summon works."
-	hint.add_theme_font_size_override("font_size", 12)
+	hint.text = "Half price near Zeus. Only Summon works while he's dead."
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(WIDTH - 30, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
+	var head := Label.new()
+	head.text = "Blessings (one-time, paid in Faith)"
+	head.add_theme_font_size_override("font_size", 13)
+	head.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
+	box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	box.add_child(grid)
+	for id in Blessings.INFO:
+		var b := _button("", false)
+		b.add_theme_font_size_override("font_size", 11)
+		b.tooltip_text = Blessings.INFO[id]["help"]
+		b.pressed.connect(func(): game.buy_blessing(id))
+		grid.add_child(b)
+		_blessing_buttons[id] = b
 	return box
 
 func set_power(p: int) -> void:
@@ -242,8 +261,13 @@ func refresh(delta: float) -> void:
 		if game.power_unlocked(p):
 			b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
 		else:
-			b.text = "%s  %s  (unlocks at %d / %d faith earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
+			b.text = "%s  %s  (locked: %d / %d earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)
+	for id in _blessing_buttons:
+		var bb: Button = _blessing_buttons[id]
+		var owned := Blessings.has(id)
+		bb.text = "%s %s" % [Blessings.INFO[id]["label"], "✓" if owned else str(Blessings.INFO[id]["cost"])]
+		bb.disabled = owned or game.faith < Blessings.INFO[id]["cost"]
 	for r in _room_counts:
 		_room_counts[r].text = str(game.map.room_count(r))
 	_refresh_followers()
