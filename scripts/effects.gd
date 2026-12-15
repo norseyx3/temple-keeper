@@ -70,3 +70,24 @@ static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	light.omni_range = 4.0
 	mi.add_child(light)
 	_fade_out(parent, mi, mat, light, 0.6)
+
+static func pop(parent: Node, at: Vector3, text: String, color: Color, big := false) -> void:
+	## A number or word that floats up and fades: damage, healing, gold, level-ups.
+	if not Config.SHOW_POPS or parent == null or not parent.is_inside_tree():
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.font_size = 64 if big else 44
+	l.outline_size = 12
+	l.modulate = color
+	l.outline_modulate = Color(0, 0, 0, 0.8)
+	l.pixel_size = 0.006
+	l.position = at + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
+	parent.add_child(l)
+	var tw := parent.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "position:y", at.y + 0.9, 1.0)
+	tw.tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.4)
+	tw.chain().tween_callback(l.queue_free)

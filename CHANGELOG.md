@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.7: floating numbers (iteration)
+- Damage floats up from anything hit (red when it's yours, white when it's theirs), healing in green, gold in yellow when Acolytes bank it, and "Level N!" on level-ups
+- Turn them off with `SHOW_POPS` in `scripts/config.gd`
+
 ## v0.4.6: goals (iteration)
 - The side panel shows your next goal (9 in all): dig the gold, claim the gate, Dormitory and Barracks, 4 followers, a 9-tile Shrine, a Penitentiary, find Poseidon's temple, slay Poseidon, destroy his Throne
 - Each finished goal is announced with a chime

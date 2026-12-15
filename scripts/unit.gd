@@ -41,14 +41,20 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		n *= Config.HOME_DEFENSE
 	hp = maxf(0.0, hp - n)
 	_update_hp_bar()
+	if visible and n >= 1.0:
+		var col := Color(1.0, 0.35, 0.3) if faction == 0 else Color(1.0, 0.95, 0.85)
+		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), str(roundi(n)), col)
 	if hp <= 0.0:
 		die()
 
 func heal(n: float) -> void:
 	if dead:
 		return
+	var before := hp
 	hp = minf(max_hp, hp + n)
 	_update_hp_bar()
+	if visible and hp - before >= 5.0:
+		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), "+%d" % roundi(hp - before), Color(0.5, 1.0, 0.5))
 
 func die() -> void:
 	dead = true

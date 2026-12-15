@@ -110,8 +110,11 @@ func _arrived() -> void:
 			state = State.IDLE
 			_think = 2.0
 		"deliver":
-			carrying -= game.deposit(carrying)
-			Sfx.at("gold", position, -4.0)
+			var stored: int = game.deposit(carrying)
+			carrying -= stored
+			if stored > 0:
+				Sfx.at("gold", position, -4.0)
+				Effects.pop(get_parent(), position + Vector3(0, 1.3, 0), "+%d" % stored, Color(1.0, 0.82, 0.3))
 			_gold.visible = carrying > 0
 			_drop_job()
 		"dig":

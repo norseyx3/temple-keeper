@@ -155,3 +155,4 @@ const FOG_OF_WAR := true          # rock you have not dug near stays dark and hi
 
 # Sound (v0.4.4)
 const SFX_VOLUME_DB := -4.0      # overall loudness of the placeholder sounds; M mutes
+const SHOW_POPS := true         # floating damage / gold / level-up numbers (v0.4.7)
