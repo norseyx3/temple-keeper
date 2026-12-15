@@ -19,6 +19,8 @@ var _gold: MeshInstance3D
 
 func _ready() -> void:
 	speed = Config.ACOLYTE_SPEED
+	var st := Config.ACOLYTE_STATS
+	set_stats(st[0], st[1], st[2], st[3])
 	_body = add_body(Color(0.62, 0.55, 0.42), 0.18, 0.7)
 	_gold = MeshInstance3D.new()
 	var s := SphereMesh.new()
@@ -35,6 +37,9 @@ func _ready() -> void:
 	add_child(_gold)
 
 func _process(delta: float) -> void:
+	tick_status(delta)
+	if dead or stunned > 0.0:
+		return
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -49,9 +54,9 @@ func _process(delta: float) -> void:
 			_bob += delta
 			_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
 			if job["type"] == "dig":
-				_dig_tick(delta)
+				_dig_tick(delta * strength())
 			else:
-				work_left -= delta
+				work_left -= delta * strength()
 				if work_left <= 0.0:
 					_finish()
 

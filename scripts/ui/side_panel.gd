@@ -132,12 +132,23 @@ func _rooms_tab() -> Control:
 func _powers_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Powers"
-	var info := Label.new()
-	info.name = "PowersInfo"
-	info.text = "Zeus's powers arrive in v0.3.0."
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(info)
+	for p in Powers.INFO:
+		var b := _button("", true)
+		b.add_theme_font_size_override("font_size", 13)
+		b.tooltip_text = Powers.INFO[p]["help"]
+		b.pressed.connect(func(): game.select_power(p))
+		box.add_child(b)
+		_power_buttons[p] = b
+	var hint := Label.new()
+	hint.text = "Half price within 4 tiles of Zeus.\nWhile Zeus is dead, only Summon works."
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.modulate = Color(1, 1, 1, 0.7)
+	box.add_child(hint)
 	return box
+
+func set_power(p: int) -> void:
+	for k in _power_buttons:
+		_power_buttons[k].button_pressed = (k == p)
 
 func _followers_tab() -> Control:
 	var box := VBoxContainer.new()
@@ -168,14 +179,24 @@ func refresh(delta: float) -> void:
 	_offer_bar.max_value = cap
 	_offer_bar.value = game.offerings
 	_faith_label.text = "Faith  %d" % int(game.faith)
-	_status.text = "Beds free %d    Olives on floor %d\nPayday in %ds    Gate %s" % [
+	var zeus_text := "Zeus %d / %d hp" % [int(game.zeus.hp), int(game.zeus.max_hp)]
+	if game.zeus.dead:
+		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
+	_status.text = "%s\nThrone %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s" % [
+		zeus_text, int(game.throne_hp), int(Config.THRONE_HP),
 		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
 		"open" if game.map.gate_owned else "not claimed"]
+	for p in _power_buttons:
+		var b: Button = _power_buttons[p]
+		b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
+		b.disabled = not game.power_available(p)
 	for r in _room_counts:
 		_room_counts[r].text = str(game.map.room_count(r))
 	_refresh_followers()
 	var t: int = game.room_tool
 	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build " + Rooms.INFO[t]["label"]))
+	if game.selected_power >= 0:
+		_tool_label.text = "Power: %s (left-click to cast, Esc to stop)" % Powers.INFO[game.selected_power]["label"]
 	var names: Array[String] = []
 	for item in game.hand:
 		names.append(item.kind_name() if item is Follower else ("Acolyte" if item is Acolyte else "Olive"))

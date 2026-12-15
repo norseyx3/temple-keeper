@@ -5,8 +5,8 @@ extends Unit
 
 enum Kind { HOPLITE, ORACLE }
 const KINDS := {
-	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS},
-	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE},
+	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS, "stats": Config.HOPLITE_STATS},
+	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE, "stats": Config.ORACLE_STATS},
 }
 const NONE := Vector2i(-1, -1)
 
@@ -32,6 +32,8 @@ var _orb_mat: StandardMaterial3D
 
 func _ready() -> void:
 	speed = KINDS[kind]["speed"]
+	var st: Array = KINDS[kind]["stats"]
+	set_stats(st[0], st[1], st[2], st[3])
 	_rng.randomize()
 	_body = add_body(KINDS[kind]["color"], 0.22, 0.95)
 	var orb := MeshInstance3D.new()
@@ -52,6 +54,9 @@ func wage() -> int:
 	return KINDS[kind]["wage"]
 
 func _process(delta: float) -> void:
+	tick_status(delta)
+	if dead:
+		return
 	hunger = minf(100.0, hunger + Config.HUNGER_RATE * delta)
 	if state != State.SLEEPING:
 		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
@@ -76,14 +81,15 @@ func _process(delta: float) -> void:
 				_end_activity()
 		State.SLEEPING:
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
+			heal(Config.SLEEP_HEAL_RATE * delta)
 			if energy >= 100.0 or hunger >= Config.STARVING_AT:
 				_end_activity()
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta
+				game.faith += Config.ORACLE_FAITH_RATE * delta * strength()
 			else:
-				xp += delta
+				xp += delta * strength()
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()
@@ -187,6 +193,7 @@ func activity() -> String:
 func feed() -> void:
 	## Eating an olive: fills the belly (and heals, once there's combat).
 	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
+	heal(Config.FEED_HEAL)
 
 func olive_taken(o: Olive) -> void:
 	## The player snatched the olive we were walking to.

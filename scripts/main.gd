@@ -17,6 +17,16 @@ var payday_in := Config.PAYDAY_INTERVAL
 var _arrival_in := Config.ARRIVAL_INTERVAL
 var _rng := RandomNumberGenerator.new()
 
+# Zeus, the Throne, powers, and the end of the game
+var enemies: Array[Unit] = []
+var throne_hp := Config.THRONE_HP
+var zeus_respawn_in := -1.0  # seconds; -1 while Zeus is alive
+var zeus_deaths := 0
+var summons := 0
+var selected_power := -1
+var result := ""             # "", "won" or "lost"
+var _throne_node: Node3D
+
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
 var _drag_start := Vector2i.ZERO
@@ -50,6 +60,7 @@ func _ready() -> void:
 	zeus.map = map
 	zeus.position = GameMap.cell_to_world(home + Vector2i(2, 0))
 	add_child(zeus)
+	zeus.died.connect(_on_unit_died)
 	for i in Config.START_ACOLYTES:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_hud()
@@ -60,6 +71,7 @@ func spawn_acolyte(c: Vector2i) -> Acolyte:
 	a.position = GameMap.cell_to_world(c)
 	a.game = self
 	add_child(a)
+	a.died.connect(_on_unit_died)
 	acolytes.append(a)
 	return a
 
@@ -70,8 +82,140 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 	f.game = self
 	f.position = GameMap.cell_to_world(c)
 	add_child(f)
+	f.died.connect(_on_unit_died)
 	followers.append(f)
 	return f
+
+func _on_unit_died(u: Unit) -> void:
+	hand.erase(u)
+	if u == zeus:
+		_zeus_died()
+	elif u is Acolyte:
+		acolytes.erase(u)
+		u._drop_job()
+		u.queue_free()
+	elif u is Follower:
+		follower_left(u)
+	else:
+		enemies.erase(u)
+		u.queue_free()
+
+
+# ---------- Zeus and the Throne ----------
+
+func _zeus_died() -> void:
+	zeus_deaths += 1
+	zeus.selected = false
+	zeus.visible = false
+	zeus_respawn_in = minf(Config.RESPAWN_FIRST + Config.RESPAWN_STEP * (zeus_deaths - 1), Config.RESPAWN_MAX)
+	if selected_power != Powers.SUMMON:
+		select_power(-1)
+	check_end()
+
+func _respawn_zeus() -> void:
+	zeus_respawn_in = -1.0
+	zeus.dead = false
+	zeus.hp = zeus.max_hp
+	zeus._update_hp_bar()
+	zeus.position = GameMap.cell_to_world(map.throne_cells[7])
+	zeus.visible = true
+
+func zeus_alive() -> bool:
+	return not zeus.dead
+
+func damage_throne(n: float) -> void:
+	if throne_hp <= 0.0:
+		return
+	throne_hp = maxf(0.0, throne_hp - n)
+	if throne_hp <= 0.0:
+		# Broken: the gold seat topples and the light goes out.
+		for child in _throne_node.get_children():
+			if child is MeshInstance3D and child.position.y > 0.3:
+				child.visible = false
+			elif child is OmniLight3D:
+				child.light_energy = 0.3
+		check_end()
+
+func check_end() -> void:
+	## You lose only when Zeus is dead AND the Throne is destroyed (either order).
+	if result != "":
+		return
+	if zeus.dead and throne_hp <= 0.0:
+		_finish("lost")
+
+func _finish(r: String) -> void:
+	result = r
+	_show_end_screen()
+
+
+# ---------- powers ----------
+
+func power_base_cost(p: int) -> int:
+	match p:
+		Powers.LIGHTNING: return Config.LIGHTNING_COST
+		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * summons
+		Powers.FAVOR: return Config.FAVOR_COST
+		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
+	return 0
+
+func power_cost(p: int, at: Vector3) -> int:
+	## Cheaper when cast close to Zeus.
+	var cost := power_base_cost(p)
+	if zeus_alive() and Vector2(at.x - zeus.position.x, at.z - zeus.position.z).length() <= Config.POWER_NEAR_ZEUS:
+		cost = int(cost * (1.0 - Config.POWER_NEAR_DISCOUNT))
+	return cost
+
+func power_available(p: int) -> bool:
+	return p == Powers.SUMMON or zeus_alive()
+
+func select_power(p: int) -> void:
+	if p >= 0 and not power_available(p):
+		return
+	selected_power = -1 if p == selected_power else p
+	if selected_power >= 0:
+		room_tool = -1
+		if panel:
+			panel.set_tool(-1)
+	if panel:
+		panel.set_power(selected_power)
+
+func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
+	if result != "" or not power_available(p) or not map.in_bounds(c):
+		return false
+	var at := GameMap.cell_to_world(c)
+	var cost := power_cost(p, at)
+	if faith < cost:
+		return false
+	match p:
+		Powers.LIGHTNING:
+			for e in enemies_near(at, 0.9):
+				e.take_damage(Config.LIGHTNING_DAMAGE)
+			Effects.lightning(self, at)
+		Powers.SUMMON:
+			if not map.is_owned(c):
+				return false
+			spawn_acolyte(c)
+			summons += 1
+			Effects.sparkle(self, at, Color(1.0, 0.9, 0.6))
+		Powers.FAVOR:
+			if target == null or target.faction != 0 or target.dead:
+				return false
+			target.heal(target.max_hp)
+			target.favor = Config.FAVOR_TIME
+			Effects.sparkle(self, target.position, Color(0.6, 0.85, 1.0))
+		Powers.THUNDERCLAP:
+			for e in enemies_near(at, Config.THUNDERCLAP_RADIUS):
+				e.stunned = Config.THUNDERCLAP_STUN
+			Effects.ring(self, at, Config.THUNDERCLAP_RADIUS)
+	faith -= cost
+	return true
+
+func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
+	var out: Array[Unit] = []
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and Vector2(e.position.x - at.x, e.position.z - at.z).length() <= radius:
+			out.append(e)
+	return out
 
 func follower_left(f: Follower) -> void:
 	hand.erase(f)
@@ -133,6 +277,15 @@ func try_arrival() -> Follower:
 	var kind: int = kinds[_rng.randi() % kinds.size()]
 	return spawn_follower(kind, map.gate_center())
 
+func _tick_zeus(delta: float) -> void:
+	if zeus_respawn_in >= 0.0:
+		zeus_respawn_in -= delta
+		if zeus_respawn_in <= 0.0:
+			if throne_hp > 0.0:
+				_respawn_zeus()
+			else:
+				zeus_respawn_in = 0.0
+
 func _tick_economy(delta: float) -> void:
 	faith += Config.THRONE_FAITH_RATE * delta
 	payday_in -= delta
@@ -147,7 +300,10 @@ func _tick_economy(delta: float) -> void:
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
 func _process(delta: float) -> void:
+	if result != "":
+		return
 	_tick_economy(delta)
+	_tick_zeus(delta)
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
@@ -184,6 +340,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				var unit := _unit_under(event.position)
+				if selected_power >= 0:
+					cast_power(selected_power, c, unit)
+					return
 				if unit == zeus:
 					zeus.selected = true
 					return
@@ -241,6 +400,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				zeus.selected = false
 				_drag = Drag.NONE
 				set_room_tool(-1)
+				select_power(-1)
+			KEY_6: select_power(Powers.LIGHTNING)
+			KEY_7: select_power(Powers.SUMMON)
+			KEY_8: select_power(Powers.FAVOR)
+			KEY_9: select_power(Powers.THUNDERCLAP)
 			KEY_1: set_room_tool(Rooms.TREASURY)
 			KEY_2: set_room_tool(Rooms.DORMITORY)
 			KEY_3: set_room_tool(Rooms.GROVE)
@@ -253,6 +417,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_room_tool(t: int) -> void:
 	room_tool = -1 if t == room_tool else t
+	if room_tool != -1 and selected_power != -1:
+		selected_power = -1
+		if panel:
+			panel.set_power(-1)
 	if panel:
 		panel.set_tool(room_tool)
 
@@ -400,6 +568,7 @@ func _build_environment() -> void:
 func _build_throne() -> void:
 	var center := GameMap.cell_to_world(map.throne_cells[4])
 	var throne := Node3D.new()
+	_throne_node = throne
 	throne.name = "Throne"
 	throne.position = center
 	add_child(throne)
@@ -536,3 +705,37 @@ func focus_next(kind_name: String) -> void:
 		return
 	_focus_index = (_focus_index + 1) % pool.size()
 	rig.position = Vector3(pool[_focus_index].position.x, 0, pool[_focus_index].position.z)
+
+
+func _show_end_screen() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.anchor_right = 1.0
+	shade.anchor_bottom = 1.0
+	layer.add_child(shade)
+	var box := VBoxContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_top = 0.5
+	box.anchor_right = 0.5
+	box.anchor_bottom = 0.5
+	box.position = Vector2(-220, -90)
+	box.custom_minimum_size = Vector2(440, 180)
+	box.add_theme_constant_override("separation", 16)
+	layer.add_child(box)
+	var title := Label.new()
+	title.text = "VICTORY" if result == "won" else "DEFEAT"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35) if result == "won" else Color(0.9, 0.3, 0.25))
+	box.add_child(title)
+	var sub := Label.new()
+	sub.text = "Poseidon is slain and his Throne lies broken." if result == "won" else "Zeus has fallen and the Throne of Olympus is broken."
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(sub)
+	var again := Button.new()
+	again.text = "Play again"
+	again.pressed.connect(func(): get_tree().reload_current_scene())
+	box.add_child(again)

@@ -14,6 +14,8 @@ var _ring: MeshInstance3D
 
 func _ready() -> void:
 	speed = Config.ZEUS_SPEED
+	var st := Config.ZEUS_STATS
+	set_stats(st[0], st[1], st[2], st[3])
 	add_body(Color(0.95, 0.93, 0.86), 0.3, 1.3)
 	# Golden laurel crown.
 	var crown := MeshInstance3D.new()
@@ -39,6 +41,7 @@ func _ready() -> void:
 	rm.material = sm
 	_ring.mesh = rm
 	_ring.position.y = 0.03
+	_bar_height = 1.8
 	_ring.scale = Vector3(1, 0.2, 1)
 	_ring.visible = false
 	add_child(_ring)
@@ -51,6 +54,9 @@ func _ready() -> void:
 	add_child(glow)
 
 func _process(delta: float) -> void:
+	tick_status(delta)
+	if dead:
+		return
 	step_along_path(delta)
 
 func order_move(c: Vector2i) -> bool:

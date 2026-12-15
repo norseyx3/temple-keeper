@@ -1,0 +1,72 @@
+class_name Effects
+extends RefCounted
+## Short-lived visual effects for powers.
+
+static func _glow_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return m
+
+static func _fade_out(parent: Node, node: Node3D, mat: StandardMaterial3D, light: OmniLight3D, time: float) -> void:
+	var tw := parent.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(mat, "albedo_color:a", 0.0, time)
+	if light:
+		tw.tween_property(light, "light_energy", 0.0, time)
+	tw.chain().tween_callback(node.queue_free)
+
+static func lightning(parent: Node, at: Vector3) -> void:
+	var root := Node3D.new()
+	root.position = at
+	parent.add_child(root)
+	var bolt := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.04
+	cyl.bottom_radius = 0.1
+	cyl.height = 9.0
+	var mat := _glow_mat(Color(0.85, 0.92, 1.0, 1.0))
+	cyl.material = mat
+	bolt.mesh = cyl
+	bolt.position.y = 4.5
+	root.add_child(bolt)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.7, 0.8, 1.0)
+	light.light_energy = 8.0
+	light.omni_range = 8.0
+	light.position.y = 1.0
+	root.add_child(light)
+	_fade_out(parent, root, mat, light, 0.4)
+
+static func ring(parent: Node, at: Vector3, radius: float) -> void:
+	var mi := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.9
+	t.outer_radius = 1.0
+	var mat := _glow_mat(Color(0.7, 0.85, 1.0, 0.9))
+	t.material = mat
+	mi.mesh = t
+	mi.position = at + Vector3(0, 0.2, 0)
+	mi.scale = Vector3(0.2, 0.2, 0.2)
+	parent.add_child(mi)
+	var tw := parent.create_tween()
+	tw.tween_property(mi, "scale", Vector3(radius, 0.3, radius), 0.35)
+	_fade_out(parent, mi, mat, null, 0.6)
+
+static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.5
+	s.height = 1.0
+	var mat := _glow_mat(Color(c.r, c.g, c.b, 0.7))
+	s.material = mat
+	mi.mesh = s
+	mi.position = at + Vector3(0, 0.6, 0)
+	parent.add_child(mi)
+	var light := OmniLight3D.new()
+	light.light_color = c
+	light.light_energy = 3.0
+	light.omni_range = 4.0
+	mi.add_child(light)
+	_fade_out(parent, mi, mat, light, 0.6)
