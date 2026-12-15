@@ -36,8 +36,19 @@ func _ready() -> void:
 	set_stats(st[0], st[1], st[2], st[3])
 	var sz: Array = KINDS[kind]["size"]
 	add_body(KINDS[kind]["color"], sz[0], sz[1])
-	if kind == Kind.POSEIDON:
-		_trident()
+	var top: float = sz[1]
+	match kind:
+		Kind.RAIDER:
+			add_part(prism(Vector3(0.05, 0.22, 0.34)), Vector3(0, top + 0.05, -0.02), Color(0.1, 0.35, 0.4))   # fin crest
+			add_part(cyl(0.015, 0.015, 0.9), Vector3(0.26, 0.6, 0.05), Color(0.7, 0.7, 0.65))                # harpoon
+			add_part(prism(Vector3(0.08, 0.16, 0.02)), Vector3(0.26, 1.1, 0.05), Color(0.8, 0.8, 0.8), Vector3.ZERO, true)
+		Kind.PRIEST:
+			add_part(cyl(0.0, 0.13, 0.34), Vector3(0, top + 0.1, 0), Color(0.95, 0.75, 0.7))                  # conch-shell mitre
+		Kind.POSEIDON:
+			_trident()
+			for i in 5:
+				var ang := TAU * i / 5.0
+				add_part(box(Vector3(0.05, 0.16, 0.05)), Vector3(cos(ang) * 0.18, top + 0.05, sin(ang) * 0.18), Color(0.85, 0.75, 0.35), Vector3.ZERO, true)
 
 func kind_name() -> String:
 	return KINDS[kind]["name"]

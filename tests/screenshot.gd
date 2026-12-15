@@ -65,6 +65,22 @@ func _run() -> void:
 			main.map.dig(main.map.gate_center() + Vector2i(x, -2))
 		main.rig.position = GameMap.cell_to_world(main.map.gate_center())
 		main.rig.zoom = 9.0
+	if args.size() > 1 and args[1] == "units":
+		# A line-up of every unit, close up.
+		var row := home + Vector2i(-2, -3)
+		for c in [row, row + Vector2i(1, 0), row + Vector2i(2, 0), row + Vector2i(3, 0), row + Vector2i(4, 0)]:
+			main.map.set_tile(c, Tiles.CLAIMED)
+		main.map.reveal_all()
+		var line := [main.spawn_acolyte(row), main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(1, 0)),
+			main.spawn_follower(Follower.Kind.ORACLE, row + Vector2i(2, 0)),
+			main.spawn_enemy(Enemy.Kind.RAIDER, row + Vector2i(3, 0), true), main.spawn_enemy(Enemy.Kind.PRIEST, row + Vector2i(4, 0), true)]
+		for u in line:
+			u.set_process(false)
+			u.rotation.y = 0.0
+		main.zeus.position = GameMap.cell_to_world(row + Vector2i(-1, 0))
+		main.zeus.set_process(false)
+		main.rig.position = GameMap.cell_to_world(row + Vector2i(1, 0))
+		main.rig.zoom = 5.0
 	if args.size() > 1 and args[1] == "help":
 		main.toggle_help()
 	if args.size() > 1 and args[1] == "won":

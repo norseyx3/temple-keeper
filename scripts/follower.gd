@@ -42,6 +42,15 @@ func _ready() -> void:
 	set_stats(st[0], st[1], st[2], st[3])
 	_rng.randomize()
 	_body = add_body(KINDS[kind]["color"], 0.22, 0.95)
+	var bronze := Color(0.8, 0.6, 0.3)
+	if kind == Kind.HOPLITE:
+		add_part(cyl(0.2, 0.2, 0.04), Vector3(-0.25, 0.55, 0.05), bronze, Vector3(0, 0, 90), true)   # round shield
+		add_part(cyl(0.015, 0.015, 1.3), Vector3(0.26, 0.65, 0.05), Color(0.45, 0.32, 0.2))       # spear shaft
+		add_part(prism(Vector3(0.07, 0.14, 0.02)), Vector3(0.26, 1.36, 0.05), bronze, Vector3.ZERO, true)
+		add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
+	else:
+		add_part(cyl(0.02, 0.21, 0.32), Vector3(0, 0.98, 0), KINDS[kind]["color"].darkened(0.35)) # hood
+		add_part(cyl(0.015, 0.015, 1.1), Vector3(0.26, 0.55, 0.05), Color(0.5, 0.4, 0.3))         # staff
 	var orb := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.07

@@ -167,3 +167,36 @@ func add_body(color: Color, radius: float, body_height: float) -> MeshInstance3D
 	add_child(nose)
 	_make_hp_bar(body_height + 0.35)
 	return mi
+
+# ---------- simple gear on top of the capsule bodies (v0.4.14) ----------
+
+func add_part(mesh: Mesh, pos: Vector3, color: Color, rot := Vector3.ZERO, metal := false) -> MeshInstance3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	if metal:
+		m.metallic = 0.7
+		m.roughness = 0.35
+	mesh.set("material", m)   # all the primitive meshes used here have a material slot
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = pos
+	mi.rotation_degrees = rot
+	add_child(mi)
+	return mi
+
+static func box(size: Vector3) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = size
+	return b
+
+static func cyl(top: float, bottom: float, h: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = h
+	return c
+
+static func prism(size: Vector3) -> PrismMesh:
+	var p := PrismMesh.new()
+	p.size = size
+	return p

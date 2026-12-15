@@ -23,6 +23,9 @@ func _ready() -> void:
 	var st := Config.ACOLYTE_STATS
 	set_stats(st[0], st[1], st[2], st[3])
 	_body = add_body(Color(0.62, 0.55, 0.42), 0.18, 0.7)
+	add_part(cyl(0.012, 0.012, 0.5), Vector3(0.2, 0.45, 0.05), Color(0.45, 0.32, 0.2), Vector3(0, 0, 20))   # pick handle
+	add_part(box(Vector3(0.24, 0.04, 0.04)), Vector3(0.28, 0.68, 0.05), Color(0.6, 0.6, 0.62), Vector3(0, 0, 20), true)
+	add_part(cyl(0.19, 0.19, 0.05), Vector3(0, 0.38, 0), Color(0.45, 0.35, 0.25))   # rope belt
 	_gold = MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.12
