@@ -52,6 +52,12 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 
 [LibreSprite](https://libresprite.github.io/) and [Piskel](https://www.piskelapp.com/) are free; [Aseprite](https://www.aseprite.org/) is the paid favourite. Set the canvas to the size in the table and turn on tiled preview mode to check seams.
 
+## Sounds
+
+The game makes simple placeholder sounds from sine waves and noise. To replace one, put a `.wav` or `.ogg` with the same name in `art/sounds/`. Short (under 1 second), mono is fine.
+
+`dig`, `rock_break`, `gold`, `claim`, `hit`, `lightning`, `thunderclap`, `summon`, `favor`, `chime` (level up, new follower, convert), `alarm` (raids, Throne attacked), `death`, `pickup`, `drop`, `lock` (prisoner locked up), `victory`, `defeat`.
+
 ## Coming later
 
 Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room furniture models (beds, trees, altars) and doors. These names aren't wired up yet.

@@ -6,6 +6,7 @@ extends Node3D
 ## Left-click an Acolyte: pick it up. Right-click your floor: drop it. Right-drag: pan.
 
 var map: GameMap
+var sfx: Sfx
 var rig: CameraRig
 var zeus: Zeus
 var acolytes: Array[Acolyte] = []
@@ -59,6 +60,8 @@ var _focus_index := -1
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
 	_build_environment()
+	sfx = Sfx.new()
+	add_child(sfx)
 	map = GameMap.new()
 	add_child(map)
 	map.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -103,6 +106,7 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 	return f
 
 func _on_unit_died(u: Unit) -> void:
+	Sfx.at("death", u.position, -3.0)
 	hand.erase(u)
 	if u == zeus:
 		_zeus_died()
@@ -213,6 +217,7 @@ func _tick_rival(delta: float) -> void:
 		raid_in -= delta
 		if raid_in <= 0.0:
 			var party := send_raid()
+			Sfx.ui("alarm")
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
 	if poseidon_respawn_in >= 0.0:
@@ -259,6 +264,7 @@ func damage_throne(n: float) -> void:
 	throne_hp = maxf(0.0, throne_hp - n)
 	if _throne_alarm <= 0.0:
 		_throne_alarm = 15.0
+		Sfx.ui("alarm")
 		announce("Your Throne is under attack!", Color(1.0, 0.35, 0.3))
 	if throne_hp <= 0.0:
 		announce("The Throne of Olympus is broken!", Color(1.0, 0.2, 0.2))
@@ -281,6 +287,7 @@ func check_end() -> void:
 
 func _finish(r: String) -> void:
 	result = r
+	Sfx.ui("victory" if r == "won" else "defeat")
 	_show_end_screen()
 
 
@@ -329,22 +336,26 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 			if map.rival_throne_cells.has(c):
 				damage_rival_throne(Config.LIGHTNING_DAMAGE)
 			Effects.lightning(self, at)
+			Sfx.at("lightning", at)
 		Powers.SUMMON:
 			if not map.is_owned(c):
 				return false
 			spawn_acolyte(c)
 			summons += 1
 			Effects.sparkle(self, at, Color(1.0, 0.9, 0.6))
+			Sfx.at("summon", at)
 		Powers.FAVOR:
 			if target == null or target.faction != 0 or target.dead:
 				return false
 			target.heal(target.max_hp)
 			target.favor = Config.FAVOR_TIME
 			Effects.sparkle(self, target.position, Color(0.6, 0.85, 1.0))
+			Sfx.at("favor", target.position)
 		Powers.THUNDERCLAP:
 			for e in enemies_near(at, Config.THUNDERCLAP_RADIUS):
 				e.stunned = Config.THUNDERCLAP_STUN
 			Effects.ring(self, at, Config.THUNDERCLAP_RADIUS)
+			Sfx.at("thunderclap", at)
 	faith -= cost
 	return true
 
@@ -362,6 +373,7 @@ func _tick_alerts(delta: float) -> void:
 	_throne_alarm -= delta
 	_intruder_alarm -= delta
 	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
+		Sfx.ui("alarm", -6.0)
 		announce("The sea stirs: a raid comes in 15 seconds.", Color(1.0, 0.7, 0.4))
 
 # ---------- capture and conversion (v0.4.2) ----------
@@ -404,11 +416,13 @@ func convert_prisoner(e: Enemy) -> void:
 	hand.erase(e)
 	e.queue_free()
 	var f := spawn_follower(kind, c)
+	Sfx.at("chime", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6))
 
 func intruder_alert() -> void:
 	if _intruder_alarm <= 0.0:
 		_intruder_alarm = 20.0
+		Sfx.ui("alarm", -4.0)
 		announce("Tidecallers have broken into your temple!", Color(1.0, 0.35, 0.3))
 
 func announce(text: String, color := Color.WHITE) -> void:
@@ -492,6 +506,7 @@ func try_arrival() -> Follower:
 		return null
 	var kind: int = kinds[_rng.randi() % kinds.size()]
 	var f := spawn_follower(kind, map.gate_center())
+	Sfx.at("chime", f.position)
 	announce("A %s has come through the Pilgrim Gate." % f.kind_name(), Color(0.7, 0.9, 1.0))
 	return f
 
@@ -635,6 +650,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_room_tool(-1)
 				select_power(-1)
 			KEY_P, KEY_SPACE: toggle_pause()
+			KEY_M:
+				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
 			KEY_6: select_power(Powers.LIGHTNING)
 			KEY_7: select_power(Powers.SUMMON)
 			KEY_8: select_power(Powers.FAVOR)
@@ -688,6 +705,7 @@ func pick_up(a: Node3D) -> void:
 		a.grove_cell = Vector2i(-1, -1)
 	a.picked_up()
 	hand.append(a)
+	Sfx.ui("pickup", -6.0)
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes and olives can go on any open floor; other followers only on yours.
@@ -709,11 +727,13 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 		hand.pop_back()
 		map.remove_olive(item)
 		onto.feed()
+		Sfx.at("favor", onto.position, -6.0)
 		return true
 	if not can_drop(item, c):
 		return false
 	hand.pop_back()
 	item.dropped(GameMap.cell_to_world(c))
+	Sfx.at("drop", GameMap.cell_to_world(c), -4.0)
 	if item is Olive:
 		map.ground_olives.append(item)
 	return true

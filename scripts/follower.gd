@@ -259,6 +259,7 @@ func gain_xp(n: float) -> void:
 		damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
 		hp = max_hp
 		_update_hp_bar()
+		Sfx.at("chime", position, -3.0)
 		if game:
 			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5))
 

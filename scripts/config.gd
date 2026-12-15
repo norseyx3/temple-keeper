@@ -144,3 +144,6 @@ const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining
 
 # Exploration (v0.4.3)
 const FOG_OF_WAR := true          # rock you have not dug near stays dark and hides what is inside
+
+# Sound (v0.4.4)
+const SFX_VOLUME_DB := -4.0      # overall loudness of the placeholder sounds; M mutes

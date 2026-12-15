@@ -87,6 +87,7 @@ func _arrived() -> void:
 	match job.get("type", ""):
 		"deliver":
 			carrying -= game.deposit(carrying)
+			Sfx.at("gold", position, -4.0)
 			_gold.visible = carrying > 0
 			_drop_job()
 		"dig":
@@ -123,6 +124,7 @@ func _arrived() -> void:
 			var captive: Enemy = job["captive"]
 			if is_instance_valid(captive) and captive.subdued:
 				captive.imprison(t)
+				Sfx.at("lock", position)
 				game.announce("A %s has been locked in the Penitentiary." % captive.kind_name(), Color(0.8, 0.8, 0.95))
 				job.erase("captive")
 			_drop_job()
@@ -136,7 +138,10 @@ func _dig_tick(delta: float) -> void:
 		_drop_job()
 		return
 	var got := map.add_dig_progress(t, delta)
+	if randf() < delta * 2.5:
+		Sfx.at("dig", GameMap.cell_to_world(t), -8.0)
 	if got >= 0:
+		Sfx.at("rock_break", GameMap.cell_to_world(t), -2.0)
 		carrying += got
 		_gold.visible = carrying > 0
 		_drop_job()
@@ -146,6 +151,7 @@ func _finish() -> void:
 	match job["type"]:
 		"claim":
 			map.claim(t)
+			Sfx.at("claim", GameMap.cell_to_world(t), -10.0)
 		"fortify":
 			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
 				map.set_tile(t, Tiles.FORTIFIED)

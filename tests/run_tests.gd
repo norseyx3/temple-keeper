@@ -29,6 +29,14 @@ func _run() -> void:
 	check(map.get_tile(home) == Tiles.THRONE, "Throne is at the centre of the start area")
 	check(main.acolytes.size() == Config.START_ACOLYTES, "Start with %d Acolytes" % Config.START_ACOLYTES)
 	check(map.get_tile(Vector2i(0, 0)) == Tiles.BEDROCK, "Map border is bedrock")
+	# Sounds are generated at start-up (no audio files needed).
+	var all_made := true
+	for n in Sfx.NAMES:
+		var st = main.sfx._streams.get(n)
+		if not (st is AudioStreamWAV and st.data.size() > 1000):
+			all_made = false
+	check(all_made, "All %d placeholder sounds generated" % Sfx.NAMES.size())
+	check(main.sfx.toggle_mute() and not main.sfx.toggle_mute(), "Sound can be muted and unmuted")
 	# Fog: only what you can reach is seen (plus the Pilgrim Gate and Poseidon's Throne as landmarks).
 	check(map.is_revealed(home) and map.is_revealed(home + Vector2i(4, 0)), "Start area and its walls are revealed")
 	check(not map.is_revealed(home + Vector2i(6, 0)), "Rock further out is unexplored")

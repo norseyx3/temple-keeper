@@ -73,6 +73,7 @@ func attack(target: Unit) -> void:
 	var to := target.position - position
 	rotation.y = atan2(to.x, to.z)
 	target.take_damage(damage * strength(), self)
+	Sfx.at("hit", target.position, -6.0)
 
 func _update_hp_bar() -> void:
 	if not _hp_bar:

@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.4: placeholder sounds (iteration)
+- 17 sound effects generated in code at start-up, so no audio files are needed: digging taps, rock breaking, gold clink, claim, sword hits, lightning, thunderclap, summon, favor, level-up and new-follower chimes, raid and Throne alarms, deaths, pick up and drop, prisoner locked up, victory and defeat
+- World sounds get quieter the further they are from the camera; alarms always play at full volume
+- M toggles sound. `SFX_VOLUME_DB` in config sets overall loudness. Drop a `.wav`/`.ogg` with the same name into `art/sounds/` to replace any sound (names in ART_SPEC.md)
+
 ## v0.4.3: unexplored darkness (iteration)
 - Rock you haven't dug near is drawn as dark unknown stone, so gold veins, the lake and Poseidon's temple stay hidden until you tunnel close. Anything you can walk to from your Throne is revealed, along with the walls around it, and stays revealed
 - The Pilgrim Gate and Poseidon's Throne are always shown as landmarks
