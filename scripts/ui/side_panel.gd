@@ -250,7 +250,7 @@ func refresh(delta: float) -> void:
 		_tool_label.text = "Power: %s (left-click to cast, Esc to stop)" % Powers.INFO[game.selected_power]["label"]
 	var names: Array[String] = []
 	for item in game.hand:
-		names.append(item.kind_name() if item is Follower else ("Acolyte" if item is Acolyte else "Olive"))
+		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))
 	_hand_label.text = "In hand: " + (", ".join(names) if not names.is_empty() else "nothing")
 	_map_timer -= delta
 	if _map_timer <= 0.0:

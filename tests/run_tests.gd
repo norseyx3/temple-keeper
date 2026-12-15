@@ -527,6 +527,8 @@ func _rival_faith() -> void:
 	# Victory needs Poseidon dead AND his Throne destroyed.
 	main.poseidon.take_damage(100000.0)
 	check(main.poseidon.dead and main.result == "", "Poseidon down, but not victory yet")
+	await frames(5)
+	check(not main.poseidon.visible, "Slain Poseidon stays hidden until he respawns")
 	main.damage_rival_throne(Config.RIVAL_THRONE_HP)
 	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
 	main.queue_free()

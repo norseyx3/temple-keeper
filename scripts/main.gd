@@ -400,7 +400,7 @@ func _tick_alerts(delta: float) -> void:
 # ---------- objectives (v0.4.6) ----------
 
 const OBJECTIVES := [
-	"Dig out the gold beside your temple",
+	"Dig out some gold (try the seam beside your temple)",
 	"Tunnel to the Pilgrim Gate and claim it",
 	"Build a Dormitory and a Barracks to attract Hoplites",
 	"Gather 4 followers",
@@ -413,7 +413,7 @@ const OBJECTIVES := [
 
 func _objective_met(i: int) -> bool:
 	match i:
-		0: return map.get_tile(map.throne_cells[4] + Vector2i(5, 0)) != Tiles.GOLD
+		0: return stats["gold"] > 0 or map.get_tile(map.throne_cells[4] + Vector2i(5, 0)) != Tiles.GOLD
 		1: return map.gate_owned
 		2: return map.room_count(Rooms.DORMITORY) > 0 and map.room_count(Rooms.BARRACKS) > 0
 		3: return followers.size() >= 4

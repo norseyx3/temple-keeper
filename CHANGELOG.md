@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.12: fixes from a review pass (iteration)
+- Fix: a slain Poseidon became visible again a moment after dying (bug since v0.4.3)
+- Fix: the first goal could get stuck if you never dug the gold beside the temple. Any gold now counts
+- Fix: a knocked-out Tidecaller in your hand was listed as "Olive"
+- Checked: a 60-minute scripted game runs with no script errors
+
 ## v0.4.11: help screen and stats (iteration)
 - **F1** opens a one-page how-to-play covering goals, digging, followers, rooms, Zeus, the hand, powers, prisoners, camera and keys, plus your stats so far. The hint bar mentions it
 - The Victory and Defeat screens show stats: time, gold mined, Tidecallers slain, converted, most followers, followers and Acolytes lost, and how often Zeus fell
