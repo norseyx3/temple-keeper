@@ -349,6 +349,8 @@ func zeus_alive() -> bool:
 func damage_throne(n: float) -> void:
 	if throne_hp <= 0.0:
 		return
+	if Blessings.has("aegis"):
+		n *= 0.75
 	throne_hp = maxf(0.0, throne_hp - n)
 	if _throne_alarm <= 0.0:
 		_throne_alarm = 15.0
@@ -428,7 +430,7 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 		return false
 	match p:
 		Powers.LIGHTNING:
-			for e in enemies_near(at, 0.9):
+			for e in enemies_near(at, 1.6 if Blessings.has("thunder") else 0.9):
 				e.take_damage(Config.LIGHTNING_DAMAGE)
 			if map.rival_throne_cells.has(c):
 				damage_rival_throne(Config.LIGHTNING_DAMAGE * Config.LIGHTNING_THRONE_FACTOR)

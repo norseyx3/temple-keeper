@@ -204,15 +204,16 @@ func _rooms_tab() -> Control:
 func _powers_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Powers"
+	box.add_theme_constant_override("separation", 1)
 	for p in Powers.INFO:
 		var b := _button("", true)
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = Powers.INFO[p]["help"]
 		b.pressed.connect(func(): game.select_power(p))
 		box.add_child(b)
 		_power_buttons[p] = b
 	var hint := Label.new()
-	hint.text = "Half price near Zeus. Only Summon works while he's dead."
+	hint.text = "Half price near Zeus. Only Summon while he's dead."
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size = Vector2(WIDTH - 30, 0)

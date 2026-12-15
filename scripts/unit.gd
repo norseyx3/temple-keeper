@@ -44,6 +44,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		return
 	if faction == 0 and map and map.is_owned(cell()):
 		n *= Config.HOME_DEFENSE
+	if self == Zeus.instance and Blessings.has("aegis"):
+		n *= 0.75
 	hp = maxf(0.0, hp - n)
 	_update_hp_bar()
 	if visible and n >= 1.0:

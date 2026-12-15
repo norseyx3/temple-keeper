@@ -7,6 +7,8 @@ const INFO := {
 	"groves":   {"label": "Bountiful Groves",  "cost": 250, "help": "Olive trees drop olives 50% faster"},
 	"bronze":   {"label": "Sharper Bronze",    "cost": 400, "help": "Your followers deal 15% more damage"},
 	"pilgrims": {"label": "Swift Pilgrims",    "cost": 300, "help": "Followers arrive at the gate every 12s instead of 20s"},
+	"aegis":    {"label": "Aegis",             "cost": 1200, "help": "Zeus and the Throne of Olympus take 25% less damage"},
+	"thunder":  {"label": "Thunder Lord",      "cost": 1500, "help": "Lightning Bolt strikes a 3x3 area"},
 }
 
 static var active := {}   # id -> true for the current game

@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.43: late-game Blessings (iteration)
+- A 45-minute bot game ran clean (no script errors) but ended with 15,000 unspent Faith, so there are two pricier Blessings:
+  - **Aegis** (1,200): Zeus and the Throne of Olympus take 25% less damage
+  - **Thunder Lord** (1,500): Lightning Bolt strikes a 3x3 area
+- Powers tab is a little more compact so all six Blessings fit
+
 ## v0.4.42: advisor knows the new tools (iteration)
 - Advisor suggests a Spike Trap or Gorgon's Gaze once raids keep coming and you have gold to spare
 - After 15 minutes it warns when Poseidon's Tide Diggers have spread his floor a long way

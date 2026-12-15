@@ -250,6 +250,13 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(not main.buy_blessing("bronze"), "A blessing can only be bought once")
 	main.faith = 100.0
 	check(not main.buy_blessing("walls"), "Can't buy a blessing without the Faith")
+	main.faith = 2000.0
+	var th_before: float = main.throne_hp
+	check(main.buy_blessing("aegis"), "Bought Aegis")
+	main.damage_throne(100.0)
+	check(is_equal_approx(th_before - main.throne_hp, 75.0), "Aegis: the Throne takes 25%% less damage (%d)" % int(th_before - main.throne_hp))
+	main.throne_hp = th_before
+	Blessings.active.erase("aegis")
 
 	# Relics lie in buried chambers; claiming the tile takes them.
 	check(main.map.relics.size() == Config.RELICS.size(), "%d relics are buried in the map" % main.map.relics.size())
