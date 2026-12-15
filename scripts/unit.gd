@@ -62,8 +62,13 @@ func die() -> void:
 	died.emit(self)
 
 func strength() -> float:
-	## Damage and work multiplier (Divine Favor).
-	return Config.FAVOR_BOOST if favor > 0.0 else 1.0
+	## Damage and work multiplier: Divine Favor, and Zeus's presence nearby.
+	var s := Config.FAVOR_BOOST if favor > 0.0 else 1.0
+	var z := Zeus.instance
+	if faction == 0 and z != null and z != self and is_instance_valid(z) and not z.dead \
+			and position.distance_to(z.position) <= Config.ZEUS_AURA_RADIUS:
+		s *= Config.ZEUS_PRESENCE_BOOST
+	return s
 
 func tick_status(delta: float) -> void:
 	stunned = maxf(0.0, stunned - delta)

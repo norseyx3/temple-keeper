@@ -73,6 +73,7 @@ func _run() -> void:
 			break
 	check(most >= 2 and most <= Config.MAX_DIGGERS, "Up to %d Acolytes dig one tile together (peak %d)" % [Config.MAX_DIGGERS, most])
 	check(Tiles.is_walkable(map.get_tile(lone)), "Shared tile got dug")
+	await frames(60 * 3)   # anyone still walking over lets go when they arrive
 	check(map.diggers.is_empty() and map.dig_progress.is_empty(), "Dig crews cleaned up")
 
 	# Idle Acolytes fortify rock that borders your floor.
@@ -235,6 +236,7 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(map.free_beds() == 1, "His bed is free again")
 
 	# Zeus cheers up followers near him.
+	main.payday_in = 1e9   # keep payday out of this check
 	o.mood = 50.0
 	o._end_activity()
 	main.zeus.position = o.position
@@ -446,6 +448,25 @@ func _rival_faith() -> void:
 		kinds[f.kind] = true
 	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
 	check(main.prison_space() == 2, "Cells freed after conversion")
+
+	# Zeus's presence and guard order.
+	var near_f: Follower = main.followers[0]
+	near_f.favor = 0.0
+	near_f.position = main.zeus.position + Vector3(1, 0, 0)
+	var boosted: float = near_f.strength()
+	near_f.position = main.zeus.position + Vector3(8, 0, 0)
+	check(is_equal_approx(boosted, Config.ZEUS_PRESENCE_BOOST) and is_equal_approx(near_f.strength(), 1.0), "Units near Zeus work and fight harder (x%.2f)" % boosted)
+	main.zeus.order_guard()
+	var post: Vector2i = main.zeus.guard_post
+	var gz: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, post + Vector2i(5, 0))
+	if not Tiles.is_walkable(map.get_tile(post + Vector2i(5, 0))):
+		gz.position = main.zeus.position + Vector3(5, 0, 0)
+	await frames(3)
+	check(main.zeus.foe == gz, "Guarding Zeus goes after an enemy 5 tiles from his post")
+	gz.take_damage(100000.0)
+	await frames(60 * 6)
+	check(main.zeus.cell().distance_to(post) <= 1.0, "...and returns to his post afterwards")
+	main.zeus.order_move(main.zeus.cell())
 
 	# Quicksave and load onto a fresh level.
 	main.faith = 321.0

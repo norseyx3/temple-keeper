@@ -724,6 +724,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_G:
+				if zeus.selected and not zeus.dead:
+					zeus.order_guard()
+					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
 			KEY_ESCAPE:
 				zeus.selected = false
 				_drag = Drag.NONE
@@ -1050,7 +1054,7 @@ func _describe_under(mp: Vector2) -> String:
 	if u is Enemy:
 		return "%s: %s   hp %d / %d" % [u.kind_name(), u.activity(), int(u.hp), int(u.max_hp)]
 	if u == zeus:
-		return "Zeus" + (" (selected: right-click to move)" if zeus.selected else " (click to select)")
+		return "Zeus" + (" (guarding)" if zeus.guard_post.x >= 0 else "") + (" (selected: right-click to move, G to guard here)" if zeus.selected else " (click to select)")
 	var c := _mouse_cell(mp)
 	if not map.in_bounds(c):
 		return ""

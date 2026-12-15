@@ -12,7 +12,11 @@ var selected := false:
 var _ring: MeshInstance3D
 
 
+static var instance: Zeus = null
+var guard_post := Vector2i(-1, -1)   # set with G: Zeus holds this spot
+
 func _ready() -> void:
+	instance = self
 	speed = Config.ZEUS_SPEED
 	var st := Config.ZEUS_STATS
 	set_stats(st[0], st[1], st[2], st[3])
@@ -67,6 +71,10 @@ func _process(delta: float) -> void:
 	if foe and (not is_instance_valid(foe) or foe.dead):
 		foe = null
 	# Defend himself and anyone nearby when he isn't walking somewhere on orders.
+	if foe == null and game and guard_post.x >= 0:
+		foe = game.nearest_enemy(GameMap.cell_to_world(guard_post), Config.ZEUS_GUARD_RANGE)
+		if foe == null and path.is_empty() and cell() != guard_post:
+			walk_to(guard_post)   # back to his post after a fight
 	if foe == null and path.is_empty() and game:
 		foe = game.nearest_enemy(position, Config.ZEUS_AGGRO_RANGE)
 	if foe:
@@ -89,7 +97,15 @@ func _process(delta: float) -> void:
 			return
 	step_along_path(delta)
 
+func order_guard() -> void:
+	## Hold the current spot and fight anything within ZEUS_GUARD_RANGE of it.
+	guard_post = cell()
+	foe = null
+	throne_target = Vector2i(-1, -1)
+	path.clear()
+
 func order_move(c: Vector2i) -> bool:
+	guard_post = Vector2i(-1, -1)
 	foe = null
 	throne_target = Vector2i(-1, -1)
 	_rally()
@@ -104,12 +120,14 @@ func _rally() -> void:
 			f.rally()
 
 func order_attack(target: Unit) -> void:
+	guard_post = Vector2i(-1, -1)
 	throne_target = Vector2i(-1, -1)
 	_rally()
 	foe = target
 	walk_to(target.cell())
 
 func order_attack_throne(c: Vector2i) -> void:
+	guard_post = Vector2i(-1, -1)
 	foe = null
 	_rally()
 	throne_target = c

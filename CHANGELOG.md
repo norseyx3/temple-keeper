@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.9: Zeus guards and inspires (iteration)
+Based on your earlier idea that the deity could "boost morale, help tasks or guard an area":
+- **Divine presence:** your Acolytes and followers within 3 tiles of Zeus dig, claim, train and fight 25% harder (this stacks with Divine Favor). He already lifted mood
+- **Guard (G):** with Zeus selected, press G and he holds that spot. He goes after any enemy within 6 tiles of it, then walks back. Any move or attack order ends guarding
+- Scripted player: a 6-Hoplite rush wins at about minute 11, a 10-Hoplite army at about minute 24
+
 ## v0.4.8: quicksave (iteration)
 - F5 saves, F9 loads (one slot, `user://quicksave.json`). It keeps the map and what you've explored, rooms, dig marks, Offerings, Faith, timers, both thrones, Zeus and Poseidon (including respawn timers), and every Acolyte, follower (level, hunger, energy, mood) and Tidecaller
 - Not saved: jobs in progress, gold being carried, olives on the floor and knocked-out captives. Everyone simply picks up new work after loading

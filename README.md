@@ -32,6 +32,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | P or Space | Pause |
+| G (Zeus selected) | Zeus guards the spot he's standing on: he fights anything within 6 tiles, then walks back |
 | M | Sound on/off |
 | F5 / F9 | Quicksave / quickload (one slot) |
 | Esc | Back to digging |
