@@ -537,6 +537,12 @@ func advice() -> Array[String]:
 		tips.append("%d follower(s) are unhappy and may leave. Pay wages, feed them, or bring Zeus close." % unhappy)
 	if acolytes.size() <= 1 and faith >= power_base_cost(Powers.SUMMON):
 		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
+	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
+		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
+	if faith >= 1500.0 and Blessings.active.size() < Blessings.INFO.size():
+		tips.append("Faith is piling up. Spend it on Blessings in the Powers tab.")
+	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
+		tips.append("Legends tell of relics in forgotten chambers deep in the rock. Dig outwards to find them.")
 	return tips
 
 func _tick_advice(delta: float) -> void:
@@ -1263,7 +1269,7 @@ func _update_hud(delta: float) -> void:
 	panel.refresh(delta)
 	var mp := get_viewport().get_mouse_position()
 	_tooltip.position = mp + Vector2(18, 14)
-	_tooltip.text = "" if mp.x < SidePanel.WIDTH else _describe_under(mp)
+	_tooltip.text = "" if mp.x < SidePanel.WIDTH or result != "" else _describe_under(mp)
 
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)

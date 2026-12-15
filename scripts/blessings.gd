@@ -5,7 +5,7 @@ extends RefCounted
 const INFO := {
 	"walls":    {"label": "Blessed Walls",     "cost": 300, "help": "Raiders take twice as long to dig through fortified walls"},
 	"groves":   {"label": "Bountiful Groves",  "cost": 250, "help": "Olive trees drop olives 50% faster"},
-	"bronze":   {"label": "Sharper Bronze",    "cost": 400, "help": "Hoplites and Oracles deal 15% more damage"},
+	"bronze":   {"label": "Sharper Bronze",    "cost": 400, "help": "Your followers deal 15% more damage"},
 	"pilgrims": {"label": "Swift Pilgrims",    "cost": 300, "help": "Followers arrive at the gate every 12s instead of 20s"},
 }
 

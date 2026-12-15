@@ -272,6 +272,10 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	o.mood = 20.0
 	var tips: Array[String] = main.advice()
 	check(tips.size() > 0 and "unhappy" in " ".join(tips), "Advisor warns about unhappy followers: " + " | ".join(tips))
+	var saved_faith: float = main.faith
+	main.faith = 2000.0
+	check("Blessings" in " ".join(main.advice()), "Advisor suggests Blessings when Faith piles up")
+	main.faith = saved_faith
 
 	# Zeus cheers up followers near him.
 	main.payday_in = 1e9   # keep payday out of this check

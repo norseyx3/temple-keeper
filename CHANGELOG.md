@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.27: polish (iteration)
+- Advisor has three new tips: build an Archery Range when raids keep killing followers, spend piled-up Faith on Blessings, and a hint about relics if none is found after 10 minutes
+- The hover tooltip no longer shows through the Victory/Defeat screen
+- Sharper Bronze now says it boosts all followers (it always did, Archers included)
+
 ## v0.4.26: next temple (iteration)
 - After a victory the end screen offers **Next temple (level 2, 3, ...)**: a new map (different gold, rock and relic spots) and tougher Tidecallers
 - Each level: enemies +15% hp and damage, Poseidon's Throne +25% hp, raids 12% sooner, one more starting guard
