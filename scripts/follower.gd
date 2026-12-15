@@ -127,7 +127,8 @@ func _process(delta: float) -> void:
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1))
+				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
+					* (2.0 if game.festival_left > 0.0 else 1.0)
 			gain_xp(delta * strength())
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:

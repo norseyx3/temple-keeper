@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.32: omens and camera keys (iteration)
+- **Omens:** every 4 to 6 minutes (first at minute 4) something happens:
+  - Festival of Zeus: followers cheer up and Oracles pray twice as hard for a minute
+  - Bountiful harvest: 8 olives fall in your Groves
+  - Wandering pilgrim: a free follower arrives at the gate, even without a bed
+  - Calm seas: the next raid is 60s later
+  - Storm surge (bad): the next raid is 45s sooner
+- **H** moves the camera to your Throne; **Z** selects Zeus and looks at him
+
 ## v0.4.31: retreat and rest (iteration)
 - Followers no longer fight to the death on their own: below 20% hp (Hoplites) or 30% (Oracles, Archers) they shout "Retreat!", ignore enemies for 6s and run to their bed
 - Out of combat, a follower under half health goes to bed and sleeps until healed (they used to wake as soon as they were rested)

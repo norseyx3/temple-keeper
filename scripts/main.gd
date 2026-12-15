@@ -639,6 +639,58 @@ func spring_trap(c: Vector2i, r: int) -> void:
 		_trap_announced = true
 		announce("A %s caught the Tidecallers!" % Rooms.INFO[r]["label"], Color(0.8, 1.0, 0.6), at)
 
+# ---------- omens (v0.4.32) ----------
+
+const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge"]
+var omen_in := Config.OMEN_FIRST
+var festival_left := 0.0
+
+func _tick_omens(delta: float) -> void:
+	festival_left = maxf(0.0, festival_left - delta)
+	omen_in -= delta
+	if omen_in > 0.0:
+		return
+	omen_in = _rng.randf_range(Config.OMEN_INTERVAL[0], Config.OMEN_INTERVAL[1])
+	var options: Array = OMENS.filter(func(o): return omen_possible(o))
+	if not options.is_empty():
+		trigger_omen(options[_rng.randi() % options.size()])
+
+func omen_possible(id: String) -> bool:
+	match id:
+		"festival": return followers.size() > 0
+		"harvest": return map.room_count(Rooms.GROVE) > 0
+		"calm_seas", "storm_surge": return rival_throne_hp > 0.0 and raid_in > 90.0
+		"pilgrim": return map.gate_owned and not eligible_kinds().is_empty()
+	return false
+
+func trigger_omen(id: String) -> void:
+	var col := Color(0.95, 0.85, 1.0)
+	match id:
+		"festival":
+			festival_left = Config.FESTIVAL_TIME
+			for f in followers:
+				if is_instance_valid(f):
+					f.mood = minf(100.0, f.mood + Config.FESTIVAL_MOOD)
+			announce("Omen: a Festival of Zeus! Followers rejoice and Oracles pray twice as hard for a minute.", col)
+		"harvest":
+			var groves := map.room_cells(Rooms.GROVE)
+			for i in Config.HARVEST_OLIVES:
+				var g: Vector2i = groves[_rng.randi() % groves.size()]
+				map.spawn_olive(GameMap.cell_to_world(g) + Vector3(_rng.randf_range(-0.35, 0.35), 0, _rng.randf_range(-0.35, 0.35)), g)
+			announce("Omen: a bountiful harvest! Olives fall from every tree.", col, GameMap.cell_to_world(groves[0]))
+		"calm_seas":
+			raid_in += Config.CALM_SEAS_DELAY
+			announce("Omen: calm seas. Poseidon's next raid is delayed.", col)
+		"storm_surge":
+			raid_in = maxf(20.0, raid_in - Config.STORM_SURGE_HURRY)
+			announce("Bad omen: a storm surge! Poseidon's next raid comes sooner.", Color(1.0, 0.65, 0.45))
+		"pilgrim":
+			var kinds := eligible_kinds()
+			var f := spawn_follower(kinds[_rng.randi() % kinds.size()], map.gate_center())
+			Sfx.at("chime", f.position)
+			announce("Omen: a wandering %s arrives unbidden at the Pilgrim Gate." % f.kind_name(), col, f.position)
+	Sfx.ui("chime", -6.0)
+
 func _tick_alerts(delta: float) -> void:
 	_throne_alarm -= delta
 	_intruder_alarm -= delta
@@ -981,6 +1033,7 @@ func _process(delta: float) -> void:
 	_tick_rival(delta)
 	_tick_alerts(delta)
 	_tick_traps(delta)
+	_tick_omens(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	for p in Config.POWER_UNLOCK:
@@ -1123,6 +1176,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_C: select_power(Powers.CALL)
 			KEY_V: select_power(Powers.POSSESS)
+			KEY_H:
+				rig.position = GameMap.cell_to_world(map.throne_cells[4])
+			KEY_Z:
+				if not zeus.dead:
+					zeus.selected = true
+					rig.position = Vector3(zeus.position.x, 0, zeus.position.z)
 			KEY_J:
 				if last_event_at != Vector3.INF:
 					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
@@ -1563,7 +1622,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
-[b]Other[/b]  J jump to the latest event   P or Space pause   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:

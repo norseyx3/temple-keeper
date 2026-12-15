@@ -88,6 +88,14 @@ const ARCHER_STATS := [70.0, 10.0, 4.5, 1.2]  # bows: fragile, hit from afar
 const ZEUS_STATS := [300.0, 25.0, 1.6, 0.9]   # about three Hoplites
 const FEED_HEAL := 40.0          # hp an olive restores
 const SLEEP_HEAL_RATE := 3.0     # hp per second asleep
+# Omens: a random event every few minutes, mostly good, sometimes not.
+const OMEN_FIRST := 240.0
+const OMEN_INTERVAL := [240.0, 360.0]
+const FESTIVAL_TIME := 60.0      # Festival of Zeus: Oracles pray twice as hard...
+const FESTIVAL_MOOD := 20.0      # ...and every follower cheers up this much
+const HARVEST_OLIVES := 8
+const CALM_SEAS_DELAY := 60.0    # the next raid comes this much later
+const STORM_SURGE_HURRY := 45.0  # ...or this much sooner
 const FLEE_HP := {0: 0.2, 1: 0.3, 2: 0.3}   # followers break off a fight below this share of hp (Hoplite, Oracle, Archer)...
 const FLEE_TIME := 6.0           # ...and ignore enemies this long while they run to bed
 const WOUNDED_REST_HP := 0.5     # out of combat, followers below this share of hp go to bed to heal

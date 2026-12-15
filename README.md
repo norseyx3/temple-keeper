@@ -39,6 +39,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | V | Possess: click a follower to take control (40 Faith, then 2 Faith/s). WASD walk, mouse or Q/E turn, left-click strike, Esc or right-click to leave |
 | J | Jump the camera to the latest event (raid, intruders, Throne attacked, door smashed, new follower) |
 | P or Space | Pause |
+| H / Z | Camera to your Throne / select Zeus and look at him |
 | F | Game speed x1 / x2 / x3 |
 | G (Zeus selected) | Zeus guards the spot he's standing on: he fights anything within 6 tiles, then walks back |
 | F1 | How to play, with your stats so far |

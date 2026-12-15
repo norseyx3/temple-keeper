@@ -705,6 +705,19 @@ func _rival_faith() -> void:
 	check(hurt.state == Follower.State.SLEEPING or hurt._goal == "sleep", "...and heads to bed (%s)" % hurt.activity())
 	hurt.hp = hurt.max_hp
 
+	# Omens: random events.
+	var omen_raid: float = main.raid_in
+	if main.omen_possible("calm_seas"):
+		main.trigger_omen("calm_seas")
+		check(main.raid_in > omen_raid + Config.CALM_SEAS_DELAY - 1.0, "Calm seas delays the next raid")
+	main.trigger_omen("festival")
+	check(main.festival_left > 0.0 and main.messages.any(func(t): return "Festival" in t), "A Festival of Zeus starts")
+	if main.omen_possible("harvest"):
+		var ol_before: int = main.map.ground_olives.size()
+		main.trigger_omen("harvest")
+		check(main.map.ground_olives.size() == ol_before + Config.HARVEST_OLIVES, "A bountiful harvest drops olives")
+	main.festival_left = 0.0
+
 	# Traps spring when a Tidecaller steps on them.
 	main.offerings = 2000
 	var tc1 := home + Vector2i(-4, -1)
