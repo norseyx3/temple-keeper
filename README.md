@@ -45,11 +45,19 @@ A mythology god game in the underground-management genre. Play as a deity (start
 ## Milestones
 1. **Dig and claim** (done): grid map, camera, digging, fortifying, Acolytes, pick up and drop, Zeus moves
 2. **Build and attract** (done): rooms, Treasury storage, Faith, Hoplites and Oracles who eat, sleep, train, pray, get paid and leave if unhappy
-3. **Fight and win** (done, v0.3.1): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
+3. **Fight and win** (done, v0.3.1, **the end of the original plan**): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
+4. **Iteration** (v0.4.0 to v0.4.19): prisons and conversion, darkness, sounds, goals, saves, doors, Poseidon's raids and Tidal Surge, help screen, advisor, power unlocks and more. See [CHANGELOG.md](CHANGELOG.md)
+
+New to the game? Press **F1** in-game for a one-page guide; the green goal line in the panel tells you what to do next.
 
 ## Tests
 
 ```
 godot --headless --import
-godot --headless --fixed-fps 60 --script res://tests/run_tests.gd
+godot --headless --fixed-fps 60 --script res://tests/run_tests.gd   # ~150 checks
+godot --headless --fixed-fps 60 --script res://tests/bot.gd -- 40 6  # scripted player: minutes, Hoplites before attacking
+godot --headless --fixed-fps 60 --script res://tests/soak.gd -- 30   # no player input at all
+godot --headless --script res://tests/map_dump.gd                    # the level as text
 ```
+
+Screenshots (need a display or `xvfb-run`): `godot --rendering-driver opengl3 --script res://tests/screenshot.gd -- out.png [fight|rival|gate|units|torches|help|won]`
