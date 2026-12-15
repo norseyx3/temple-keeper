@@ -19,7 +19,7 @@ var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acol
 signal gate_claimed
 var rooms := {}           # Vector2i -> room type (on claimed floor)
 var room_counts := {}     # room type -> number of tiles
-var olives := {}          # Olive Grove tile -> olives ready to eat
+var ground_olives: Array[Olive] = []   # olives lying on the floor
 var occupied := {}        # room tile -> unit using it (eating, training, praying)
 var bed_owner := {}       # Dormitory tile -> follower who sleeps there
 var treasury_fill := 0.0  # 0-1, drawn as gold piles
@@ -139,7 +139,9 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	reserved.clear()
 	rooms.clear()
 	room_counts.clear()
-	olives.clear()
+	for o in ground_olives:
+		o.queue_free()
+	ground_olives.clear()
 	occupied.clear()
 	bed_owner.clear()
 	diggers.clear()
@@ -221,7 +223,8 @@ func find_path(from: Vector2i, to: Vector2i) -> Array[Vector3]:
 	return out
 
 func find_job(from: Vector2i, worker: Object) -> Dictionary:
-	## Breadth-first search from the worker. Digging marked rock beats claiming.
+	## Breadth-first search from the worker. Priority: dig > claim > fortify
+	## (> carry creature, once there are prisons or conversion).
 	var seen := {from: true}
 	var queue: Array[Vector2i] = [from]
 	var claim_job := {}
@@ -291,8 +294,6 @@ func place_room(c: Vector2i, r: int) -> bool:
 		return false
 	rooms[c] = r
 	room_counts[r] = room_count(r) + 1
-	if r == Rooms.GROVE:
-		olives[c] = 1
 	_dirty = true
 	return true
 
@@ -303,7 +304,6 @@ func sell_room(c: Vector2i) -> int:
 	var r: int = rooms[c]
 	rooms.erase(c)
 	room_counts[r] = room_count(r) - 1
-	olives.erase(c)
 	occupied.erase(c)
 	if bed_owner.has(c):
 		var owner = bed_owner[c]
@@ -326,13 +326,11 @@ func room_cells(r: int) -> Array[Vector2i]:
 			out.append(c)
 	return out
 
-func nearest_room_cell(r: int, from: Vector2i, free_only := false, need_olive := false) -> Vector2i:
+func nearest_room_cell(r: int, from: Vector2i, free_only := false) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d := INF
 	for c in room_cells(r):
 		if free_only and occupied.has(c):
-			continue
-		if need_olive and olives.get(c, 0) <= 0:
 			continue
 		var d := Vector2(c - from).length_squared()
 		if d < best_d:
@@ -340,9 +338,9 @@ func nearest_room_cell(r: int, from: Vector2i, free_only := false, need_olive :=
 			best = c
 	return best
 
-func claim_spot(r: int, from: Vector2i, unit: Object, need_olive := false) -> Vector2i:
+func claim_spot(r: int, from: Vector2i, unit: Object) -> Vector2i:
 	## Finds the nearest free tile of a room and reserves it for the unit.
-	var c := nearest_room_cell(r, from, true, need_olive)
+	var c := nearest_room_cell(r, from, true)
 	if c.x >= 0:
 		occupied[c] = unit
 	return c
@@ -351,18 +349,41 @@ func release_spot(c: Vector2i, unit: Object) -> void:
 	if occupied.get(c) == unit:
 		occupied.erase(c)
 
-func take_olive(c: Vector2i) -> bool:
-	if olives.get(c, 0) <= 0:
-		return false
-	olives[c] -= 1
-	_dirty = true
-	return true
+# ---------- olives ----------
 
-func total_olives() -> int:
+func spawn_olive(at: Vector3, grove := Vector2i(-1, -1)) -> Olive:
+	var o := Olive.new()
+	o.grove_cell = grove
+	o.position = at
+	add_child(o)
+	ground_olives.append(o)
+	return o
+
+func remove_olive(o: Olive) -> void:
+	ground_olives.erase(o)
+	o.queue_free()
+
+func olives_from(grove: Vector2i) -> int:
 	var n := 0
-	for c in olives:
-		n += olives[c]
+	for o in ground_olives:
+		if o.grove_cell == grove:
+			n += 1
 	return n
+
+func reserve_nearest_olive(from: Vector2i, unit: Object) -> Olive:
+	## Nearest olive on the floor that nobody else is going for.
+	var best: Olive = null
+	var best_d := INF
+	for o in ground_olives:
+		if o.reserved_by != null and is_instance_valid(o.reserved_by):
+			continue
+		var d := Vector2(o.cell() - from).length_squared()
+		if d < best_d and is_walkable(o.cell()):
+			best_d = d
+			best = o
+	if best:
+		best.reserved_by = unit
+	return best
 
 func assign_bed(unit: Object) -> Vector2i:
 	for c in room_cells(Rooms.DORMITORY):
@@ -424,10 +445,11 @@ func _process(delta: float) -> void:
 	_grove_timer += delta
 	if _grove_timer >= Config.GROVE_GROW_TIME:
 		_grove_timer = 0.0
-		for c in olives:
-			if olives[c] < Config.GROVE_MAX_OLIVES:
-				olives[c] += 1
-				_dirty = true
+		# Each tree drops an olive at its foot, up to a few per tree.
+		for c in room_cells(Rooms.GROVE):
+			if olives_from(c) < Config.GROVE_MAX_OLIVES:
+				var jitter := Vector3(randf_range(-0.35, 0.35), 0, randf_range(-0.35, 0.35))
+				spawn_olive(cell_to_world(c) + jitter, c)
 	if _dirty:
 		_dirty = false
 		_redraw()
@@ -450,11 +472,7 @@ func _redraw() -> void:
 		var parts: Array = _prop_keys.get(r, [])
 		for i in parts.size():
 			var pos: Vector3 = cell_to_world(c) + _prop_offsets[r][i]
-			if r == Rooms.GROVE and i == 1:
-				# Canopy shrinks as olives are eaten.
-				per_key[parts[i]].append(Transform3D(Basis().scaled(Vector3.ONE * (0.6 + 0.15 * olives.get(c, 0))), pos))
-			else:
-				per_key[parts[i]].append(pos)
+			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
 	for key in _layers:

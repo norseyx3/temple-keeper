@@ -1,6 +1,6 @@
 class_name Follower
 extends Unit
-## A devotee who joined your faith: eats at the Olive Grove, sleeps in the Dormitory,
+## A devotee who joined your faith: picks up olives to eat, sleeps in the Dormitory,
 ## trains (Hoplite) or prays (Oracle), expects wages, and leaves if unhappy.
 
 enum Kind { HOPLITE, ORACLE }
@@ -22,6 +22,7 @@ var bed := NONE
 var xp := 0.0
 var _goal := ""
 var _spot := NONE
+var _olive: Olive = null
 var _timer := 0.0
 var _think := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -68,7 +69,10 @@ func _process(delta: float) -> void:
 		State.EATING:
 			_timer -= delta
 			if _timer <= 0.0:
-				hunger = maxf(0.0, hunger - Config.MEAL_FILL)
+				if _olive and is_instance_valid(_olive) and map.ground_olives.has(_olive):
+					map.remove_olive(_olive)
+					feed()
+				_olive = null
 				_end_activity()
 		State.SLEEPING:
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
@@ -103,10 +107,14 @@ func _decide() -> void:
 	if bed == NONE:
 		bed = map.assign_bed(self)
 	if hunger >= Config.HUNGRY_AT:
-		var g := map.claim_spot(Rooms.GROVE, cell(), self, true)
-		if g != NONE:
-			_go("eat", g)
-			return
+		_olive = map.reserve_nearest_olive(cell(), self)
+		if _olive:
+			_goal = "eat"
+			if walk_to(_olive.cell()):
+				state = State.MOVING
+				return
+			_olive.reserved_by = null
+			_olive = null
 	if energy <= Config.TIRED_AT:
 		if bed != NONE:
 			_go("sleep", bed)
@@ -138,7 +146,7 @@ func _arrived() -> void:
 		return
 	match _goal:
 		"eat":
-			if map.take_olive(_spot):
+			if _olive and is_instance_valid(_olive) and map.ground_olives.has(_olive):
 				_timer = Config.EAT_TIME
 				state = State.EATING
 			else:
@@ -163,7 +171,21 @@ func _end_activity() -> void:
 	state = State.IDLE
 	_think = 0.2
 
+func feed() -> void:
+	## Eating an olive: fills the belly (and heals, once there's combat).
+	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
+
+func olive_taken(o: Olive) -> void:
+	## The player snatched the olive we were walking to.
+	if _olive == o:
+		_olive = null
+		if state == State.MOVING or state == State.EATING:
+			_end_activity()
+
 func _release() -> void:
+	if _olive and is_instance_valid(_olive) and _olive.reserved_by == self:
+		_olive.reserved_by = null
+	_olive = null
 	if _spot != NONE:
 		map.release_spot(_spot, self)
 		_spot = NONE

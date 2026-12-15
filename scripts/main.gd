@@ -24,7 +24,7 @@ var _drag_start := Vector2i.ZERO
 var _drag_mark := true
 var _last_paint := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
-var hand: Array[Unit] = []   # picked-up Acolytes and followers, last in = first out
+var hand: Array[Node3D] = []   # picked-up Acolytes, followers and olives; last in = first out
 var _right_down := false
 var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
@@ -189,6 +189,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				if unit is Acolyte or unit is Follower:
 					pick_up(unit)
 					return
+				var olive := _olive_under(event.position)
+				if olive:
+					pick_up(olive)
+					return
 				zeus.selected = false
 				if map.in_bounds(c):
 					# Start on unmarked rock = mark; start on marked rock = unmark.
@@ -218,7 +222,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				# A short click (no drag) drops a held follower, or else moves Zeus.
 				if _right_down and not _right_dragging:
 					if not hand.is_empty():
-						drop_at(c)
+						var target := _unit_under(event.position)
+						drop_at(c, target)
 					elif zeus.selected and map.is_walkable(c):
 						zeus.order_move(c)
 				_right_down = false
@@ -271,19 +276,51 @@ func _rect(a: Vector2i, b: Vector2i) -> Rect2i:
 	var hi := Vector2i(maxi(a.x, b.x), maxi(a.y, b.y))
 	return Rect2i(lo, hi - lo + Vector2i.ONE)
 
-func pick_up(a: Unit) -> void:
+func pick_up(a: Node3D) -> void:
 	if hand.has(a):
 		return
+	if a is Olive:
+		map.ground_olives.erase(a)
+		a.grove_cell = Vector2i(-1, -1)
 	a.picked_up()
 	hand.append(a)
 
-func drop_at(c: Vector2i) -> bool:
-	## Followers can only be dropped on your own floor.
-	if hand.is_empty() or not map.is_owned(c):
+func can_drop(item: Node3D, c: Vector2i) -> bool:
+	## Acolytes and olives can go on any open floor; other followers only on yours.
+	if item is Acolyte or item is Olive:
+		return map.is_walkable(c)
+	return map.is_owned(c)
+
+func drop_at(c: Vector2i, onto: Unit = null) -> bool:
+	if hand.is_empty():
 		return false
-	var a: Unit = hand.pop_back()
-	a.dropped(GameMap.cell_to_world(c))
+	var item: Node3D = hand.back()
+	if item is Olive and onto is Follower:
+		# Hand-feeding: the follower eats it straight away.
+		hand.pop_back()
+		map.remove_olive(item)
+		onto.feed()
+		return true
+	if not can_drop(item, c):
+		return false
+	hand.pop_back()
+	item.dropped(GameMap.cell_to_world(c))
+	if item is Olive:
+		map.ground_olives.append(item)
 	return true
+
+func _olive_under(screen_pos: Vector2) -> Olive:
+	var cam := rig.camera
+	var best: Olive = null
+	var best_d := 16.0
+	for o in map.ground_olives:
+		if hand.has(o) or cam.is_position_behind(o.global_position):
+			continue
+		var d := cam.unproject_position(o.global_position).distance_to(screen_pos)
+		if d < best_d:
+			best_d = d
+			best = o
+	return best
 
 func _unit_under(screen_pos: Vector2) -> Unit:
 	## The nearest Zeus or Acolyte within a few pixels of the click.
@@ -475,6 +512,6 @@ func _update_hud() -> void:
 		tool_name = "Sell rooms"
 	elif room_tool >= 0:
 		tool_name = "Build " + Rooms.INFO[room_tool]["label"]
-	_hud.text = "Offerings: %d / %d     Faith: %d     Olives: %d     Beds free: %d     Payday in %ds\nAcolytes: %d     Hoplites: %d     Oracles: %d     In hand: %d     Tool: %s" % [
-		offerings, storage_capacity(), int(faith), map.total_olives(), map.free_beds(), int(payday_in),
+	_hud.text = "Offerings: %d / %d     Faith: %d     Olives on floor: %d     Beds free: %d     Payday in %ds\nAcolytes: %d     Hoplites: %d     Oracles: %d     In hand: %d     Tool: %s" % [
+		offerings, storage_capacity(), int(faith), map.ground_olives.size(), map.free_beds(), int(payday_in),
 		acolytes.size(), counts.get("Hoplite", 0), counts.get("Oracle", 0), hand.size(), tool_name]

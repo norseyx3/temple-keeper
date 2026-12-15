@@ -105,6 +105,7 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 		for x in range(-3, 4):
 			if absi(x) > 1 or absi(y) > 1:
 				ring.append(home + Vector2i(x, y))
+	main._arrival_in = 1e9   # arrivals only when the test asks
 	main.offerings = 1000
 	check(not main.place_room(home, Rooms.TREASURY), "Can't build on the Throne")
 	check(not main.place_room(Vector2i(0, 0), Rooms.TREASURY), "Can't build on bedrock")
@@ -155,20 +156,47 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(main.faith - faith_before > 15 * Config.THRONE_FAITH_RATE + 3.0, "Oracle's prayers add Faith (+%d)" % int(main.faith - faith_before))
 	check(h.xp > 0.0, "Hoplite trained (xp %.1f)" % h.xp)
 
-	# Hunger: they walk to the Olive Grove and eat.
+	# Hunger: olive trees drop olives; hungry followers fetch them on their own.
 	main.place_room(ring[5], Rooms.GROVE)
 	main.place_room(ring[6], Rooms.GROVE)
-	map.olives[ring[5]] = 3
+	await frames(int(60 * (Config.GROVE_GROW_TIME + 1)))
+	check(map.ground_olives.size() >= 2, "Olive trees dropped olives (%d)" % map.ground_olives.size())
+	var before_olives := map.ground_olives.size()
 	h.hunger = 85.0
 	h._end_activity()
 	await frames(60 * 10)
-	check(h.hunger < 60.0, "Hungry Hoplite ate (hunger %d)" % int(h.hunger))
+	check(h.hunger < 60.0, "Hungry Hoplite fetched an olive and ate (hunger %d)" % int(h.hunger))
+	# Hand-feeding: pick up an olive and drop it on a follower.
+	if map.ground_olives.is_empty():
+		map.spawn_olive(GameMap.cell_to_world(ring[5]), ring[5])
+	var ol: Olive = map.ground_olives[0]
+	main.pick_up(ol)
+	check(not map.ground_olives.has(ol), "Picked-up olive is off the floor")
+	h.hunger = 95.0
+	check(main.drop_at(h.cell(), h) and h.hunger < 30.0, "Dropping an olive on a follower feeds them at once")
 
 	# Sleep: a tired follower goes to bed and wakes rested.
 	o.energy = 10.0
 	o._end_activity()
 	await frames(60 * 6)
 	check(o.state == Follower.State.SLEEPING or o.energy > 50.0, "Tired Oracle sleeps")
+
+	# Acolytes can be dropped on neutral floor; other followers can't.
+	var dirt := Vector2i(-1, -1)
+	for i in map.tiles.size():
+		if map.tiles[i] == Tiles.DIRT:
+			dirt = Vector2i(i % map.width, i / map.width)
+			break
+	if dirt.x < 0:
+		dirt = home + Vector2i(0, 5)
+		map.set_tile(dirt, Tiles.DIRT)
+	var ac2: Acolyte = main.acolytes[1]
+	var o_home := o.cell()
+	main.pick_up(o)
+	check(not main.drop_at(dirt), "Oracle can't be dropped on neutral floor")
+	main.drop_at(o_home)
+	main.pick_up(ac2)
+	check(main.drop_at(dirt), "Acolyte can be dropped on neutral floor")
 
 	# Payday: paid followers cheer up, unpaid ones sulk and eventually leave.
 	main.offerings = 1000
@@ -179,8 +207,8 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	h.mood = 20.0
 	main.payday()
 	check(h.state == Follower.State.LEAVING, "Unpaid, unhappy Hoplite leaves")
-	await frames(60 * 8)
-	check(main.followers.size() == 1, "Hoplite has gone")
+	await frames(60 * 20)
+	check(not is_instance_valid(h), "Hoplite has gone")
 	check(map.free_beds() == 1, "His bed is free again")
 
 	# Zeus cheers up followers near him.
