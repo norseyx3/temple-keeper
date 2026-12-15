@@ -1,0 +1,47 @@
+# Tile and wall art spec
+
+Drop PNG files into `art/tiles/` with the exact names below. The game picks them up automatically; any file that is missing falls back to a flat placeholder colour. Open the project in the Godot editor once after adding files so Godot imports them, then press Play.
+
+## The basics
+
+| Setting | Value |
+| --- | --- |
+| Grid | 1 tile = 1 Godot unit (1 x 1) |
+| Wall height | 1.5 tiles (change `WALL_HEIGHT` in `scripts/config.gd`) |
+| Floor and block-top textures | 32 x 32 px |
+| Wall side textures | 32 x 48 px (same 1 : 1.5 shape as the wall face) |
+| Format | PNG, no transparency |
+| Filtering | Nearest (crisp pixels), set by the game |
+| Tiling | Every texture must repeat seamlessly left-right; floors and tops also top-bottom |
+
+## Files
+
+| File | Size | What it is | Notes |
+| --- | --- | --- | --- |
+| `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
+| `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
+| `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
+| `bedrock_side.png` | 32x48 | Wall face of bedrock | |
+| `fortified_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
+| `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
+| `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
+| `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
+| `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
+| `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
+| `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
+| `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
+
+## Style guide
+
+- **Retro pixel art.** Aim for around 16 to 32 colours across all tiles so they feel like one set.
+- **Don't paint lighting.** No baked shadows or highlights from one side; the game lights the tiles with torches and the cursor light. A little soft texture shading inside a stone is fine.
+- **Zeus's temple:** white and cream marble, bronze trim, storm blue accents. **The mountain:** warm greys and browns.
+- **Read from far away.** The camera usually shows tiles at about 40 to 70 px on screen, so big shapes beat fine detail.
+
+## Tools
+
+[LibreSprite](https://libresprite.github.io/) and [Piskel](https://www.piskelapp.com/) are free; [Aseprite](https://www.aseprite.org/) is the paid favourite. Set the canvas to the size in the table and turn on tiled preview mode to check seams.
+
+## Coming later
+
+Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room floors (Treasury, Dormitory, Olive Grove, Shrine, Barracks), and doors. These names aren't wired up yet.
