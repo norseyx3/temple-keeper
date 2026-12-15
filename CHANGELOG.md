@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.2: Penitentiary, capture and conversion (iteration)
+- New room: **Penitentiary** (key 0, 125 offerings per tile, bars on each tile). Each tile is one cell
+- While you have a free cell, Tide Raiders and Priests are knocked out instead of killed (Poseidon can't be captured)
+- Acolytes carry knocked-out Tidecallers to a free cell. This is their lowest priority, after dig, claim and fortify, as you asked. You can also pick a captive up with left-click and drop it onto a cell yourself
+- A captive left lying for 40s dies. After 90s in a cell, a prisoner turns to Zeus: raiders become Hoplites, priests become Oracles
+- With every cell full, enemies die as before
+
 ## v0.4.1: levels and Zeus's retinue (iteration)
 - Hoplites and Oracles level up (to 6) from training or praying, plus 15 xp per kill: +12% hp and +15% damage per level, Oracles pray 15% better per level. Level-ups are announced; the tooltip shows level and hp, the Followers tab shows the best level
 - **Retinue:** when you order Zeus to move or attack, followers within 3 tiles fall in behind him for 25s (unless starving or exhausted). March him to Poseidon's temple with an escort

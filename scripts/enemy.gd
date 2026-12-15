@@ -19,6 +19,13 @@ var _route: Array[Vector2i] = []
 var _dig_left := 0.0
 var _think := 0.0
 
+# Capture (v0.4.2)
+var subdued := false        # knocked out, waiting to be carried to a Penitentiary
+var captive_left := 0.0
+var carrier: Node3D = null  # the Acolyte carrying it, or the player's hand
+var cell_in_prison := Vector2i(-1, -1)
+var convert_left := 0.0
+
 
 func _ready() -> void:
 	faction = 1
@@ -34,6 +41,10 @@ func kind_name() -> String:
 	return KINDS[kind]["name"]
 
 func activity() -> String:
+	if cell_in_prison.x >= 0:
+		return "Imprisoned, converting in %ds" % int(convert_left)
+	if subdued:
+		return "Knocked out (%ds)" % int(captive_left)
 	if _dig_left > 0.0:
 		return "Tunnelling"
 	if is_instance_valid(foe):
@@ -43,6 +54,9 @@ func activity() -> String:
 	return "Raiding"
 
 func _process(delta: float) -> void:
+	if subdued:
+		_captive_tick(delta)
+		return
 	tick_status(delta)
 	if dead or stunned > 0.0:
 		return
@@ -72,6 +86,54 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+func die() -> void:
+	## With a free Penitentiary cell, raiders and priests are knocked out instead of killed.
+	if not subdued and kind != Kind.POSEIDON and game and game.can_capture():
+		subdued = true
+		dead = true
+		path.clear()
+		_route.clear()
+		foe = null
+		captive_left = Config.CAPTIVE_TIME
+		rotation.x = PI / 2
+		position.y = 0.2
+		game.on_subdued(self)
+		return
+	subdued = false
+	super()
+
+func _captive_tick(delta: float) -> void:
+	if cell_in_prison.x >= 0:
+		convert_left -= delta
+		if convert_left <= 0.0:
+			game.convert_prisoner(self)
+	elif carrier == null or not is_instance_valid(carrier):
+		carrier = null
+		captive_left -= delta
+		if captive_left <= 0.0:
+			subdued = false
+			game.captive_lost(self)
+			super.die()
+
+func imprison(c: Vector2i) -> void:
+	carrier = null
+	cell_in_prison = c
+	convert_left = Config.CONVERT_TIME
+	position = GameMap.cell_to_world(c) + Vector3(0, 0.2, 0)
+
+func picked_up() -> void:
+	carrier = game.zeus   # anything non-null: "being carried"
+	super()
+
+func dropped(at: Vector3) -> void:
+	super(at)
+	carrier = null
+	position.y = 0.2
+	captive_left = maxf(captive_left, 10.0)
+	if map.room_at(cell()) == Rooms.PRISON and not map.occupied.has(cell()):
+		map.occupied[cell()] = self
+		imprison(cell())
 
 func _choose_target() -> void:
 	var r := Config.GUARD_AGGRO_RANGE if guard else Config.ENEMY_AGGRO_RANGE

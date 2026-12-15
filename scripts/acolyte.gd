@@ -45,6 +45,8 @@ func _process(delta: float) -> void:
 		var e: Unit = game.nearest_enemy(position, Config.ACOLYTE_FIGHT_RANGE)
 		if e and can_attack(e):
 			attack(e)
+	if job.get("type") == "deliver_captive" and is_instance_valid(job.get("captive")):
+		job["captive"].position = position + Vector3(0, 0.95, 0)
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -71,6 +73,8 @@ func _choose_job() -> void:
 		job["stand"] = job["target"]
 	else:
 		job = map.find_job(cell(), self)
+		if job.is_empty():
+			job = game.find_carry_job(self)   # lowest priority: carry captives
 		if job.is_empty():
 			return
 	if walk_to(job["stand"]):
@@ -104,6 +108,24 @@ func _arrived() -> void:
 				state = State.WORKING
 			else:
 				_drop_job()
+		"carry":
+			var captive: Enemy = job["captive"]
+			if is_instance_valid(captive) and captive.subdued and captive.carrier == self and captive.cell_in_prison.x < 0:
+				var c := map.claim_spot(Rooms.PRISON, cell(), captive)
+				if c.x >= 0:
+					job = {"type": "deliver_captive", "captive": captive, "stand": c, "target": c}
+					if walk_to(c):
+						state = State.MOVING
+						return
+					map.release_spot(c, captive)
+			_drop_job()
+		"deliver_captive":
+			var captive: Enemy = job["captive"]
+			if is_instance_valid(captive) and captive.subdued:
+				captive.imprison(t)
+				game.announce("A %s has been locked in the Penitentiary." % captive.kind_name(), Color(0.8, 0.8, 0.95))
+				job.erase("captive")
+			_drop_job()
 		_:
 			_drop_job()
 
@@ -130,7 +152,15 @@ func _finish() -> void:
 	_drop_job()
 
 func _drop_job() -> void:
-	if job.has("target") and job.get("type") != "deliver":
+	if job.has("captive"):
+		# Put down a captive we were carrying (it stays knocked out where it falls).
+		var captive = job["captive"]
+		if is_instance_valid(captive) and captive.carrier == self:
+			captive.carrier = null
+			captive.position = Vector3(position.x, 0.2, position.z)
+			if job.get("type") == "deliver_captive":
+				map.release_spot(job["target"], captive)
+	if job.has("target") and job.get("type") in ["dig", "claim", "fortify"]:
 		map.release(job["target"], self)
 	job = {}
 	state = State.IDLE
@@ -141,6 +171,7 @@ func activity() -> String:
 	if carrying > 0 and job.get("type", "") != "dig":
 		return "Carrying gold"
 	match job.get("type", ""):
+		"carry", "deliver_captive": return "Carrying a captive"
 		"dig": return "Digging"
 		"claim": return "Claiming"
 		"fortify": return "Fortifying"

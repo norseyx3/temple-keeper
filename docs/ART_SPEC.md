@@ -38,6 +38,7 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
 | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
 | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
+| `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
 
 ## Style guide
 

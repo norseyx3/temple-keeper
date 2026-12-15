@@ -137,3 +137,7 @@ const KILL_XP := 15.0
 const RALLY_RADIUS := 3.0        # followers this close follow Zeus when he moves
 const RALLY_TIME := 25.0         # seconds they keep following
 const DROP_NEAR_ZEUS := 2.5      # followers can be dropped on any open floor this close to Zeus
+
+# Penitentiary (v0.4.2): defeated Tidecallers can be captured and converted
+const CAPTIVE_TIME := 40.0       # seconds a knocked-out raider lies there before dying
+const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining your faith

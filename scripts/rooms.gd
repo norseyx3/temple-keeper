@@ -2,7 +2,7 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON }
 const SELL := -2
 
 const INFO := {
@@ -11,6 +11,7 @@ const INFO := {
 	GROVE:     {"label": "Olive Grove", "art": "room_grove",     "cost": 75,  "color": Color(0.30, 0.40, 0.20)},
 	SHRINE:    {"label": "Shrine",      "art": "room_shrine",    "cost": 100, "color": Color(0.32, 0.38, 0.55)},
 	BARRACKS:  {"label": "Barracks",    "art": "room_barracks",  "cost": 100, "color": Color(0.48, 0.28, 0.22)},
+	PRISON:    {"label": "Penitentiary", "art": "room_prison",   "cost": 125, "color": Color(0.25, 0.26, 0.32)},
 }
 
 static func props(r: int) -> Array:
@@ -27,6 +28,10 @@ static func props(r: int) -> Array:
 		SHRINE:
 			out.append([_box(Vector3(0.36, 0.5, 0.36), Color(0.85, 0.85, 0.8)), Vector3(0, 0.25, 0)])
 			out.append([_sphere(0.1, Color(0.6, 0.8, 1.0), true), Vector3(0, 0.6, 0)])
+		PRISON:
+			for dx in [-0.35, -0.12, 0.12, 0.35]:
+				out.append([_cyl(0.025, 0.9, Color(0.55, 0.5, 0.4)), Vector3(dx, 0.45, -0.42)])
+			out.append([_box(Vector3(0.9, 0.05, 0.05), Color(0.55, 0.5, 0.4)), Vector3(0, 0.9, -0.42)])
 		BARRACKS:
 			out.append([_cyl(0.06, 0.7, Color(0.45, 0.32, 0.2)), Vector3(0, 0.35, 0)])
 			out.append([_box(Vector3(0.5, 0.08, 0.08), Color(0.45, 0.32, 0.2)), Vector3(0, 0.55, 0)])

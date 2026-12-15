@@ -364,6 +364,48 @@ func _tick_alerts(delta: float) -> void:
 	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
 		announce("The sea stirs: a raid comes in 15 seconds.", Color(1.0, 0.7, 0.4))
 
+# ---------- capture and conversion (v0.4.2) ----------
+
+func prison_space() -> int:
+	var used := 0
+	for e in enemies:
+		if is_instance_valid(e) and e.subdued:
+			used += 1   # imprisoned or waiting to be carried in
+	return map.room_count(Rooms.PRISON) - used
+
+func can_capture() -> bool:
+	return prison_space() > 0
+
+func on_subdued(e: Enemy) -> void:
+	announce("A %s is down. Acolytes will carry it to the Penitentiary." % e.kind_name(), Color(0.8, 0.8, 0.95))
+
+func captive_lost(e: Enemy) -> void:
+	announce("A captive %s died before reaching a cell." % e.kind_name(), Color(0.8, 0.6, 0.6))
+
+func find_carry_job(a: Acolyte) -> Dictionary:
+	var best: Enemy = null
+	var best_d := INF
+	for e in enemies:
+		if is_instance_valid(e) and e.subdued and e.cell_in_prison.x < 0 and e.carrier == null and map.is_walkable(e.cell()):
+			var d := e.position.distance_to(a.position)
+			if d < best_d:
+				best_d = d
+				best = e
+	if best == null or map.nearest_room_cell(Rooms.PRISON, best.cell(), true).x < 0:
+		return {}
+	best.carrier = a
+	return {"type": "carry", "captive": best, "stand": best.cell()}
+
+func convert_prisoner(e: Enemy) -> void:
+	var kind := Follower.Kind.ORACLE if e.kind == Enemy.Kind.PRIEST else Follower.Kind.HOPLITE
+	var c := e.cell_in_prison
+	map.release_spot(c, e)
+	enemies.erase(e)
+	hand.erase(e)
+	e.queue_free()
+	var f := spawn_follower(kind, c)
+	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6))
+
 func intruder_alert() -> void:
 	if _intruder_alarm <= 0.0:
 		_intruder_alarm = 20.0
@@ -531,6 +573,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					pick_up(unit)
 					return
 				if unit is Enemy:
+					if unit.subdued:
+						pick_up(unit)
 					return
 				var olive := _olive_under(event.position)
 				if olive:
@@ -600,6 +644,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: set_room_tool(Rooms.GROVE)
 			KEY_4: set_room_tool(Rooms.SHRINE)
 			KEY_5: set_room_tool(Rooms.BARRACKS)
+			KEY_0: set_room_tool(Rooms.PRISON)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne until the real power exists.
@@ -646,7 +691,7 @@ func pick_up(a: Node3D) -> void:
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes and olives can go on any open floor; other followers only on yours.
-	if item is Acolyte or item is Olive:
+	if item is Acolyte or item is Olive or item is Enemy:
 		return map.is_walkable(c)
 	if map.is_owned(c):
 		return true
@@ -700,7 +745,7 @@ func _unit_under(screen_pos: Vector2, enemies_only := false) -> Unit:
 			if not hand.has(f):
 				units.append(f)
 	for e in enemies:
-		if is_instance_valid(e) and not e.dead:
+		if is_instance_valid(e) and (not e.dead or (e.subdued and not enemies_only)):
 			units.append(e)
 	if poseidon and not poseidon.dead:
 		units.append(poseidon)

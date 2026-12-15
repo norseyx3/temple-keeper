@@ -379,6 +379,55 @@ func _rival_faith() -> void:
 	map.claim(job["target"])
 	check(map.get_tile(job["target"]) == Tiles.CLAIMED, "Claimed rival floor is yours")
 
+	# Penitentiary: without one, raiders die; with one, they are knocked out.
+	var r0: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-2, 3))
+	r0.take_damage(100000.0)
+	check(not r0.subdued and not main.enemies.has(r0), "Without a Penitentiary a raider simply dies")
+	var cells: Array[Vector2i] = [home + Vector2i(-3, -3), home + Vector2i(-2, -3)]
+	for c in cells:
+		map.set_tile(c, Tiles.CLAIMED)
+		check(map.place_room(c, Rooms.PRISON), "Penitentiary tile placed at %s" % c)
+	check(main.prison_space() == 2, "Two free cells")
+	var r1: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-3, 2))
+	r1.take_damage(100000.0)
+	check(r1.subdued and main.enemies.has(r1), "With a cell free, the raider is knocked out")
+	check(main.prison_space() == 1, "Knocked-out raider reserves a cell")
+	# Hand-carry: drop it onto a cell.
+	main.pick_up(r1)
+	check(main.drop_at(cells[0]), "Captive dropped into the Penitentiary")
+	check(r1.cell_in_prison == cells[0], "Raider imprisoned in the cell it was dropped on")
+	# Acolytes carry the next one themselves (once dig/claim/fortify work runs out).
+	map.marked.clear()
+	for x in range(-8, 9):
+		for y in range(-8, 9):
+			var w := home + Vector2i(x, y)
+			if map.get_tile(w) == Tiles.ROCK:
+				map.set_tile(w, Tiles.FORTIFIED)
+	var p1e: Enemy = main.spawn_enemy(Enemy.Kind.PRIEST, home + Vector2i(2, 3))
+	p1e.take_damage(100000.0)
+	check(p1e.subdued, "Priest knocked out")
+	var waited := 0
+	while p1e.cell_in_prison.x < 0 and waited < 60 * 30:
+		await frames(30)
+		waited += 30
+	check(p1e.cell_in_prison == cells[1], "An Acolyte carried the priest to the free cell (%.1fs)" % (waited / 60.0))
+	check(main.prison_space() == 0 and not main.can_capture(), "Penitentiary is full")
+	var r2: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(2, 2))
+	r2.take_damage(100000.0)
+	check(not r2.subdued, "With the cells full, raiders die again")
+	# Conversion.
+	var hop_before: int = main.followers.size()
+	r1.convert_left = 0.05
+	p1e.convert_left = 0.05
+	await frames(10)
+	check(not is_instance_valid(r1) and not is_instance_valid(p1e), "Prisoners left the Tidecallers")
+	check(main.followers.size() == hop_before + 2, "Converted prisoners joined Zeus (%d -> %d)" % [hop_before, main.followers.size()])
+	var kinds := {}
+	for f in main.followers:
+		kinds[f.kind] = true
+	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
+	check(main.prison_space() == 2, "Cells freed after conversion")
+
 	# Victory needs Poseidon dead AND his Throne destroyed.
 	main.poseidon.take_damage(100000.0)
 	check(main.poseidon.dead and main.result == "", "Poseidon down, but not victory yet")

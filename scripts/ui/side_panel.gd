@@ -126,7 +126,7 @@ func _button(text: String, toggle := false) -> Button:
 func _rooms_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Rooms"
-	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5"}
+	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5", Rooms.PRISON: "0"}
 	for r in Rooms.INFO:
 		var row := HBoxContainer.new()
 		var b := _button("%s  %s  (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]], true)
