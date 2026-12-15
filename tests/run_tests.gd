@@ -469,6 +469,24 @@ func _rival_faith() -> void:
 	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
 	check(main.prison_space() == 2, "Cells freed after conversion")
 
+	# Call to Arms sends every follower to one spot.
+	main.faith = 500.0
+	var spot2: Vector2i = map.throne_cells[4] + Vector2i(-2, -2)
+	check(main.cast_power(Powers.CALL, spot2), "Call to Arms cast")
+	var mustered := 0
+	for f in main.followers:
+		if f.muster_left > 0.0:
+			mustered += 1
+	check(mustered == main.followers.size(), "Every follower answers the call (%d)" % mustered)
+	await frames(60 * 8)
+	var gathered := 0
+	for f in main.followers:
+		if f.position.distance_to(GameMap.cell_to_world(spot2)) <= 2.0:
+			gathered += 1
+	check(gathered >= 1, "Followers gathered at the banner (%d)" % gathered)
+	for f in main.followers:
+		f.muster_left = 0.0
+
 	# Zeus's presence and guard order.
 	var near_f: Follower = main.followers[0]
 	near_f.favor = 0.0

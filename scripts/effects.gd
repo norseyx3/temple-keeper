@@ -91,3 +91,34 @@ static func pop(parent: Node, at: Vector3, text: String, color: Color, big := fa
 	tw.tween_property(l, "position:y", at.y + 0.9, 1.0)
 	tw.tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
+
+static func banner(parent: Node, at: Vector3, time: float) -> void:
+	## A war banner that stands for the length of a Call to Arms.
+	var root := Node3D.new()
+	root.position = at
+	parent.add_child(root)
+	var pole := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.03
+	c.bottom_radius = 0.03
+	c.height = 2.0
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.45, 0.32, 0.2)
+	c.material = wood
+	pole.mesh = c
+	pole.position.y = 1.0
+	root.add_child(pole)
+	var flag := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.6, 0.4, 0.03)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.95, 0.8, 0.25)
+	cloth.emission_enabled = true
+	cloth.emission = Color(0.6, 0.45, 0.1)
+	b.material = cloth
+	flag.mesh = b
+	flag.position = Vector3(0.32, 1.75, 0)
+	root.add_child(flag)
+	var tw := parent.create_tween()
+	tw.tween_interval(time)
+	tw.tween_callback(root.queue_free)

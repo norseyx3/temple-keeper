@@ -22,6 +22,8 @@ var bed := NONE
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
+var muster_cell := Vector2i(-1, -1)   # Call to Arms: where to gather
+var muster_left := 0.0
 var _goal := ""
 var _spot := NONE
 var _olive: Olive = null
@@ -83,6 +85,10 @@ func _process(delta: float) -> void:
 	if _check_fight(delta):
 		_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
 		return
+	if muster_left > 0.0:
+		_repath -= delta
+		if _muster(delta):
+			return
 	if follow_zeus > 0.0:
 		_repath -= delta
 		if _follow(delta):
@@ -205,6 +211,7 @@ func _end_activity() -> void:
 func activity() -> String:
 	match state:
 		State.FIGHTING: return "Fighting"
+		_ when muster_left > 0.0: return "Answering the call to arms"
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
@@ -302,6 +309,33 @@ func rally() -> void:
 		return
 	_end_activity()
 	follow_zeus = Config.RALLY_TIME
+
+func muster(c: Vector2i) -> void:
+	## Answer a Call to Arms: drop what you're doing and go there.
+	if state == State.LEAVING:
+		return
+	_end_activity()
+	state = State.IDLE
+	follow_zeus = 0.0
+	muster_cell = c
+	muster_left = Config.CALL_TIME
+	path.clear()
+
+func _muster(delta: float) -> bool:
+	muster_left -= delta
+	if muster_left <= 0.0 or hunger >= Config.STARVING_AT or energy <= 5.0:
+		muster_left = 0.0
+		return false
+	if position.distance_to(GameMap.cell_to_world(muster_cell)) > 1.5:
+		if path.is_empty() or _repath <= 0.0:
+			_repath = 0.8
+			if not walk_to(muster_cell):
+				muster_left = 0.0
+				return false
+		step_along_path(delta)
+	else:
+		path.clear()
+	return true
 
 func _follow(delta: float) -> bool:
 	## Following Zeus beats everything except starving or collapsing.

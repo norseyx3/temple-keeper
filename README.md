@@ -31,6 +31,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | 1 to 5, 0 and -, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks, Penitentiary, Bronze Door), then left-drag on claimed floor to paint it |
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
+| C | Call to Arms: click a spot and every follower rushes there to fight for 30s (60 Faith) |
 | P or Space | Pause |
 | G (Zeus selected) | Zeus guards the spot he's standing on: he fights anything within 6 tiles, then walks back |
 | F1 | How to play, with your stats so far |

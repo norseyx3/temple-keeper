@@ -168,3 +168,7 @@ const SURGE_RADIUS := 2.5            # Tidal Surge: hits and stuns your units ar
 const SURGE_DAMAGE := 15.0
 const SURGE_STUN := 2.0
 const SURGE_COOLDOWN := 15.0
+
+# Call to Arms (v0.4.16)
+const CALL_COST := 60
+const CALL_TIME := 30.0

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.16: Call to Arms (iteration)
+- New power **Call to Arms** (C, 60 Faith): click any open tile you can see. A golden banner goes up and every follower drops what they're doing and rushes there for 30 seconds, fighting whatever comes near. Starving or exhausted followers ignore it
+- Good for holding a Bronze Door when a raid hits, or gathering an army before marching with Zeus
+
 ## v0.4.15: torches and ranks (iteration)
 - Fortified walls get a torch every few tiles, facing your floor, so a well-kept temple glows
 - Soft glow (bloom) on flames, orbs and lightning

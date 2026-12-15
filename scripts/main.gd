@@ -334,6 +334,7 @@ func power_base_cost(p: int) -> int:
 		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * summons
 		Powers.FAVOR: return Config.FAVOR_COST
 		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
+		Powers.CALL: return Config.CALL_COST
 	return 0
 
 func power_cost(p: int, at: Vector3) -> int:
@@ -393,6 +394,17 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 				e.stunned = Config.THUNDERCLAP_STUN
 			Effects.ring(self, at, Config.THUNDERCLAP_RADIUS)
 			Sfx.at("thunderclap", at)
+		Powers.CALL:
+			if not map.is_walkable(c):
+				return false
+			var n := 0
+			for f in followers:
+				if is_instance_valid(f) and not hand.has(f):
+					f.muster(c)
+					n += 1
+			Effects.banner(self, at, Config.CALL_TIME)
+			Sfx.ui("alarm", -8.0)
+			announce("Call to Arms! %d follower(s) are on their way." % n, Color(1.0, 0.8, 0.4))
 	faith -= cost
 	return true
 
@@ -755,6 +767,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_C: select_power(Powers.CALL)
 			KEY_F1:
 				toggle_help()
 			KEY_G:
@@ -1146,7 +1159,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Other[/b]  P or Space pause   M sound   F5 save   F9 load"""
