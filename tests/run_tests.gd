@@ -337,6 +337,25 @@ func _rival_faith() -> void:
 	await frames(30)
 	check(not paused and main.raid_in < raid_before, "Unpause resumes it")
 
+	# Levels: xp from training raises level, hp and damage.
+	var lv: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	var dmg0 := lv.damage
+	lv.gain_xp(Config.LEVEL_XP[2] + 1.0)
+	check(lv.level == 3 and lv.damage > dmg0 and lv.max_hp > Config.HOPLITE_STATS[0], "Hoplite levels up to 3 (hp %d, dmg %.1f)" % [int(lv.max_hp), lv.damage])
+	# Zeus's retinue: followers near him follow when he moves.
+	main.zeus.position = lv.position
+	main.zeus.order_move(home + Vector2i(-3, -3))
+	check(lv.follow_zeus > 0.0, "Nearby follower rallies to Zeus")
+	await frames(60 * 4)
+	check(lv.position.distance_to(main.zeus.position) <= 2.5, "Follower kept up with Zeus")
+	# Followers can be dropped on open floor right beside Zeus.
+	var dirt2 := home + Vector2i(6, 0)
+	map.set_tile(dirt2, Tiles.DIRT)
+	main.zeus.position = GameMap.cell_to_world(dirt2)
+	main.pick_up(lv)
+	check(main.drop_at(dirt2), "Follower dropped beside Zeus on neutral floor")
+
 	# Raids grow over time.
 	var before: int = main.enemies.size()
 	var p1: Array = main.send_raid()

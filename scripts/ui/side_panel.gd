@@ -258,17 +258,19 @@ func _refresh_followers() -> void:
 		var list: Array = groups.get(key, [])
 		var acts := {}
 		var mood := 0.0
+		var top_level := 1
 		for u in list:
 			var a: String = u.activity()
 			acts[a] = acts.get(a, 0) + 1
 			if u is Follower:
 				mood += u.mood
+				top_level = maxi(top_level, u.level)
 		var parts: Array[String] = []
 		for a in acts:
 			parts.append("%s %d" % [a.to_lower(), acts[a]])
 		var head := "%s  x%d" % [key + "s", list.size()]
 		if key != "Acolyte" and list.size() > 0:
-			head += "   mood %d%%" % int(mood / list.size())
+			head += "   mood %d%%   best lvl %d" % [int(mood / list.size()), top_level]
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
 
 func _tile_color(map: GameMap, c: Vector2i) -> Color:

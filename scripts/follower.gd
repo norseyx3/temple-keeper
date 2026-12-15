@@ -20,6 +20,8 @@ var energy := 100.0
 var mood := Config.START_MOOD
 var bed := NONE
 var xp := 0.0
+var level := 1
+var follow_zeus := 0.0   # seconds left following Zeus
 var _goal := ""
 var _spot := NONE
 var _olive: Olive = null
@@ -70,6 +72,10 @@ func _process(delta: float) -> void:
 	if _check_fight(delta):
 		_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
 		return
+	if follow_zeus > 0.0:
+		_repath -= delta
+		if _follow(delta):
+			return
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -96,9 +102,8 @@ func _process(delta: float) -> void:
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta * strength()
-			else:
-				xp += delta * strength()
+				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1))
+			gain_xp(delta * strength())
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()
@@ -189,6 +194,7 @@ func _end_activity() -> void:
 func activity() -> String:
 	match state:
 		State.FIGHTING: return "Fighting"
+		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
 		State.WORKING: return "Praying" if kind == Kind.ORACLE else "Training"
@@ -242,6 +248,45 @@ func _check_fight(delta: float) -> bool:
 			_repath = 1.0
 			walk_to(_throne_foe)
 	step_along_path(delta)
+	return true
+
+func gain_xp(n: float) -> void:
+	xp += n
+	while level < Config.LEVEL_XP.size() and xp >= Config.LEVEL_XP[level]:
+		level += 1
+		var base: Array = KINDS[kind]["stats"]
+		max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1))
+		damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
+		hp = max_hp
+		_update_hp_bar()
+		if game:
+			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5))
+
+func attack(target: Unit) -> void:
+	super(target)
+	if target.dead:
+		gain_xp(Config.KILL_XP)
+
+func rally() -> void:
+	## Zeus is on the move: fall in behind him.
+	if state == State.LEAVING:
+		return
+	_end_activity()
+	follow_zeus = Config.RALLY_TIME
+
+func _follow(delta: float) -> bool:
+	## Following Zeus beats everything except starving or collapsing.
+	follow_zeus -= delta
+	if follow_zeus <= 0.0 or game.zeus.dead or hunger >= Config.STARVING_AT or energy <= 5.0:
+		follow_zeus = 0.0
+		return false
+	if position.distance_to(game.zeus.position) > 1.8:
+		if path.is_empty() or _repath <= 0.0:
+			_repath = 0.6
+			walk_to(game.zeus.cell())
+		step_along_path(delta)
+	else:
+		path.clear()
 	return true
 
 func feed() -> void:

@@ -125,3 +125,15 @@ const ZEUS_AGGRO_RANGE := 3.0
 const ENEMY_AGGRO_RANGE := 4.0
 const GUARD_AGGRO_RANGE := 7.0
 const HOME_DEFENSE := 0.8        # your units take this much damage on your own floor
+
+# Levels (v0.4.1): training or praying earns xp, kills earn more
+const LEVEL_XP := [0.0, 30.0, 80.0, 150.0, 250.0, 400.0]   # xp needed for levels 1 to 6
+const LEVEL_HP_GAIN := 0.12      # +12% max hp per level
+const LEVEL_DAMAGE_GAIN := 0.15  # +15% damage per level
+const LEVEL_FAITH_GAIN := 0.15   # Oracles pray 15% better per level
+const KILL_XP := 15.0
+
+# Zeus's retinue (v0.4.1)
+const RALLY_RADIUS := 3.0        # followers this close follow Zeus when he moves
+const RALLY_TIME := 25.0         # seconds they keep following
+const DROP_NEAR_ZEUS := 2.5      # followers can be dropped on any open floor this close to Zeus

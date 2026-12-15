@@ -92,14 +92,25 @@ func _process(delta: float) -> void:
 func order_move(c: Vector2i) -> bool:
 	foe = null
 	throne_target = Vector2i(-1, -1)
+	_rally()
 	return walk_to(c)
+
+func _rally() -> void:
+	## Followers close to Zeus fall in behind him when he marches.
+	if not game:
+		return
+	for f in game.followers:
+		if is_instance_valid(f) and not game.hand.has(f) and f.position.distance_to(position) <= Config.RALLY_RADIUS:
+			f.rally()
 
 func order_attack(target: Unit) -> void:
 	throne_target = Vector2i(-1, -1)
+	_rally()
 	foe = target
 	walk_to(target.cell())
 
 func order_attack_throne(c: Vector2i) -> void:
 	foe = null
+	_rally()
 	throne_target = c
 	walk_to(c)

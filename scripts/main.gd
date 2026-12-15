@@ -648,7 +648,10 @@ func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes and olives can go on any open floor; other followers only on yours.
 	if item is Acolyte or item is Olive:
 		return map.is_walkable(c)
-	return map.is_owned(c)
+	if map.is_owned(c):
+		return true
+	# Divine presence: followers can be dropped on open floor right beside Zeus.
+	return not zeus.dead and map.is_walkable(c) and GameMap.cell_to_world(c).distance_to(zeus.position) <= Config.DROP_NEAR_ZEUS
 
 func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 	if hand.is_empty():
@@ -868,7 +871,7 @@ func _update_hud(delta: float) -> void:
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
-		return "%s: %s\nmood %d   hunger %d   energy %d" % [u.kind_name(), u.activity(), int(u.mood), int(u.hunger), int(u.energy)]
+		return "%s (level %d): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.kind_name(), u.level, u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
 	if u is Acolyte:
 		return "Acolyte: " + u.activity()
 	if u is Enemy:
