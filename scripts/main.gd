@@ -3,7 +3,7 @@ extends Node3D
 ##
 ## Left-drag: paint dig marks under the cursor (Shift-drag: rectangle). Start on a
 ## marked tile to unmark instead. Left-click Zeus: select. Right-click: move Zeus.
-## Right-drag: pan the camera.
+## Left-click an Acolyte: pick it up. Right-click your floor: drop it. Right-drag: pan.
 
 var map: GameMap
 var rig: CameraRig
@@ -17,6 +17,7 @@ var _drag_start := Vector2i.ZERO
 var _drag_mark := true
 var _last_paint := Vector2i.ZERO
 var _hover := Vector2i(-1, -1)
+var hand: Array[Acolyte] = []   # picked-up followers, last in = first out
 var _right_down := false
 var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
@@ -53,11 +54,15 @@ func spawn_acolyte(c: Vector2i) -> Acolyte:
 	return a
 
 func _process(_delta: float) -> void:
-	_hud.text = "Offerings: %d     Acolytes: %d     Marked: %d" % [offerings, acolytes.size(), map.marked.size()]
+	_hud.text = "Offerings: %d     Acolytes: %d     Marked: %d     In hand: %d" % [offerings, acolytes.size(), map.marked.size(), hand.size()]
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
 	var c := _mouse_cell(mp)
+	for i in hand.size():
+		hand[i].position = hit + Vector3(0.15 * i, 1.2 + 0.25 * i, 0)
+	if _drag == Drag.PAINT and Input.is_key_pressed(KEY_SHIFT):
+		_drag = Drag.RECT   # Shift at any point turns the drag into a rectangle.
 	if _drag == Drag.PAINT and c != _last_paint:
 		# Mark every tile between the last one and this one, so fast drags leave no gaps.
 		var steps := maxi(absi(c.x - _last_paint.x), absi(c.y - _last_paint.y))
@@ -85,8 +90,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var c := _mouse_cell(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				if _clicked_zeus(event.position):
+				var unit := _unit_under(event.position)
+				if unit == zeus:
 					zeus.selected = true
+					return
+				if unit is Acolyte:
+					pick_up(unit)
 					return
 				zeus.selected = false
 				if map.in_bounds(c):
@@ -111,9 +120,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_right_press_pos = event.position
 				_grab_point = _ground_point(event.position)
 			else:
-				# A short click (no drag) moves Zeus; a drag only moved the camera.
-				if _right_down and not _right_dragging and zeus.selected and map.is_walkable(c):
-					zeus.order_move(c)
+				# A short click (no drag) drops a held follower, or else moves Zeus.
+				if _right_down and not _right_dragging:
+					if not hand.is_empty():
+						drop_at(c)
+					elif zeus.selected and map.is_walkable(c):
+						zeus.order_move(c)
 				_right_down = false
 				_right_dragging = false
 	elif event is InputEventMouseMotion and _right_down:
@@ -138,6 +150,39 @@ func _rect(a: Vector2i, b: Vector2i) -> Rect2i:
 	var lo := Vector2i(mini(a.x, b.x), mini(a.y, b.y))
 	var hi := Vector2i(maxi(a.x, b.x), maxi(a.y, b.y))
 	return Rect2i(lo, hi - lo + Vector2i.ONE)
+
+func pick_up(a: Acolyte) -> void:
+	if hand.has(a):
+		return
+	a.picked_up()
+	hand.append(a)
+
+func drop_at(c: Vector2i) -> bool:
+	## Followers can only be dropped on your own floor.
+	if hand.is_empty() or not Tiles.is_owned_floor(map.get_tile(c)):
+		return false
+	var a: Acolyte = hand.pop_back()
+	a.dropped(GameMap.cell_to_world(c))
+	return true
+
+func _unit_under(screen_pos: Vector2) -> Unit:
+	## The nearest Zeus or Acolyte within a few pixels of the click.
+	var best: Unit = null
+	var best_d := 28.0
+	var cam := rig.camera
+	var units: Array[Unit] = [zeus]
+	for a in acolytes:
+		if not hand.has(a):
+			units.append(a)
+	for u in units:
+		var p := u.global_position + Vector3(0, 0.5, 0)
+		if cam.is_position_behind(p):
+			continue
+		var d := cam.unproject_position(p).distance_to(screen_pos)
+		if d < best_d:
+			best_d = d
+			best = u
+	return best
 
 func _clicked_zeus(screen_pos: Vector2) -> bool:
 	var cam := rig.camera
@@ -232,7 +277,7 @@ func _build_hud() -> void:
 	_hud.add_theme_font_size_override("font_size", 22)
 	layer.add_child(_hud)
 	var help := Label.new()
-	help.text = "Left-drag: paint dig marks (Shift: rectangle)   |   Click Zeus, right-click: move him   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom"
+	help.text = "Left-drag: paint dig marks (Shift: rectangle)   |   Click Acolyte: pick up, right-click: drop   |   Click Zeus, right-click: move him   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom"
 	help.add_theme_font_size_override("font_size", 16)
 	help.modulate = Color(1, 1, 1, 0.75)
 	help.anchor_top = 1.0

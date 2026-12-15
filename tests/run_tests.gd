@@ -73,6 +73,15 @@ func _run() -> void:
 	map.set_mark(wall, false)
 	check(not map.marked.has(wall), "Marking a single tile can be undone")
 
+	# Picking up and dropping followers.
+	var ac: Acolyte = main.acolytes[0]
+	main.pick_up(ac)
+	check(main.hand.size() == 1 and ac.job.is_empty(), "Picked-up Acolyte drops its job")
+	check(not main.drop_at(Vector2i(0, 0)), "Can't drop on bedrock")
+	var spot := home + Vector2i(-2, 2)
+	check(main.drop_at(spot), "Dropped on claimed floor")
+	check(ac.cell() == spot and main.hand.is_empty(), "Acolyte lands where dropped")
+
 	# Camera panning stays on the map.
 	main.rig.pan_by(Vector3(-1000, 0, -1000))
 	check(main.rig.position.x == 0.0 and main.rig.position.z == 0.0, "Camera pan is clamped to the map")

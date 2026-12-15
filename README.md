@@ -12,8 +12,10 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Input | Action |
 | --- | --- |
 | Left-drag over rock | Paint dig marks under the cursor (start on a marked tile to unmark) |
-| Shift + left-drag | Mark or unmark a rectangle |
-| Left-click Zeus | Select him |
+| Shift (any time during a drag) | Switch to marking a rectangle |
+| Left-click an Acolyte | Pick it up (click more to hold several) |
+| Right-click your floor while holding | Drop the last one picked up |
+| Left-click Zeus | Select him (he can't be picked up) |
 | Right-click floor | Move Zeus there |
 | Right-drag, WASD, arrows, screen edge | Pan |
 | Hold Q / E | Rotate |

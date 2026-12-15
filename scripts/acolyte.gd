@@ -129,6 +129,16 @@ func _drop_job() -> void:
 	_think = 0.0
 	_body.position.y = 0.35
 
+func picked_up() -> void:
+	_drop_job()
+	path.clear()
+	set_process(false)
+
+func dropped(at: Vector3) -> void:
+	position = at
+	set_process(true)
+	_think = 0.5   # a moment to recover from the fall
+
 func look_at_cell(c: Vector2i) -> void:
 	var to := GameMap.cell_to_world(c) - position
 	rotation.y = atan2(to.x, to.z)
