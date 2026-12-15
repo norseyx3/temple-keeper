@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.42: advisor knows the new tools (iteration)
+- Advisor suggests a Spike Trap or Gorgon's Gaze once raids keep coming and you have gold to spare
+- After 15 minutes it warns when Poseidon's Tide Diggers have spread his floor a long way
+
 ## v0.4.41: help update (iteration)
 - The F1 help screen has a new "World" line covering orichalcum, traps, Tide Diggers and omens (checked that it still fits at 1600x900)
 

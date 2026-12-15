@@ -288,6 +288,13 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.faith = 2000.0
 	check("Blessings" in " ".join(main.advice()), "Advisor suggests Blessings when Faith piles up")
 	main.faith = saved_faith
+	var saved_rs: int = main.raids_sent
+	var saved_off: int = main.offerings
+	main.raids_sent = 3
+	main.offerings = 900
+	check(main.map.room_count(Rooms.SPIKES) > 0 or "Spike Trap" in " ".join(main.advice()), "Advisor suggests traps once raids keep coming")
+	main.raids_sent = saved_rs
+	main.offerings = saved_off
 
 	# Zeus cheers up followers near him.
 	main.payday_in = 1e9   # keep payday out of this check

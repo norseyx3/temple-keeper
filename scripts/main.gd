@@ -783,6 +783,15 @@ func advice() -> Array[String]:
 		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
 	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
 		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
+	if raids_sent >= 2 and offerings >= 500 and map.room_count(Rooms.SPIKES) + map.room_count(Rooms.GAZE) == 0:
+		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T) or Gorgon's Gaze (Y) where they enter.")
+	if rival_throne_hp > 0.0 and rival_diggers() > 0 and stats["time"] > 900.0:
+		var rival_floor := 0
+		for t in map.tiles:
+			if t == Tiles.RIVAL_FLOOR:
+				rival_floor += 1
+		if rival_floor > 120:
+			tips.append("Poseidon's Tide Diggers keep widening his temple. Send a few Hoplites to stop them, or capture one.")
 	if faith >= 1500.0 and Blessings.active.size() < Blessings.INFO.size():
 		tips.append("Faith is piling up. Spend it on Blessings in the Powers tab.")
 	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
