@@ -357,6 +357,22 @@ func _rival_faith() -> void:
 	check(main.enemies.size() == Config.RIVAL_GUARDS, "%d Tidecaller guards at the start" % Config.RIVAL_GUARDS)
 	check(main.raid_in > Config.RAID_FIRST - 1.0, "First raid comes after %ds" % int(Config.RAID_FIRST))
 
+	# Temple level 2 (Next temple after a victory): a new map and tougher Tidecallers.
+	var main_script: GDScript = load("res://scripts/main.gd")
+	main_script.level = 2
+	var lv2 = load("res://main.tscn").instantiate()
+	root.add_child(lv2)
+	await frames(2)
+	check(lv2.map.tiles != map.tiles, "Level 2 has a different map")
+	check(is_equal_approx(lv2.rival_throne_hp, Config.RIVAL_THRONE_HP * 1.25) and lv2.enemies.size() == Config.RIVAL_GUARDS + 1, "Level 2: Throne %d hp, %d guards" % [int(lv2.rival_throne_hp), lv2.enemies.size()])
+	check(lv2.enemies[0].max_hp > main.enemies[0].max_hp * 1.1 and lv2.raid_in < main.raid_in, "Level 2 Tidecallers are tougher and raid sooner")
+	check(SaveGame.capture(lv2)["level"] == 2, "The temple level is saved")
+	lv2.queue_free()
+	main_script.level = 1
+	await frames(2)
+	Zeus.instance = main.zeus   # the level-2 test temple replaced these statics
+	Sfx.current = main.sfx
+
 	# A raider tunnels through rock to the Throne and attacks it.
 	main.zeus.position = GameMap.cell_to_world(home + Vector2i(-3, 3))
 	var start := home + Vector2i(8, 0)

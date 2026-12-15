@@ -42,6 +42,7 @@ static func capture(g) -> Dictionary:
 		"tiles": Array(m.tiles),
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
+		"level": g.level,
 		"relics": m.relics.keys().map(func(c): return [c.x, c.y, m.relics[c]]),
 		"relics_found": g.stats.get("relics", 0),
 		"rooms": rooms,
@@ -127,7 +128,7 @@ static func apply(g, d: Dictionary) -> void:
 		g.objectives_done[int(i)] = true
 	# Thrones: re-apply damage so a broken throne looks broken.
 	g.throne_hp = Config.THRONE_HP
-	g.rival_throne_hp = Config.RIVAL_THRONE_HP
+	g.rival_throne_hp = g.rival_throne_max()
 	var th := float(d["throne_hp"])
 	if th < Config.THRONE_HP:
 		g._throne_alarm = 999.0

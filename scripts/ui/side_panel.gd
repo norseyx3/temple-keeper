@@ -51,7 +51,7 @@ func setup(g: Node) -> void:
 	add_child(col)
 
 	var title := Label.new()
-	title.text = "TEMPLE OF ZEUS"
+	title.text = "TEMPLE OF ZEUS" if game.level == 1 else "TEMPLE OF ZEUS  (level %d)" % game.level
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", GOLD)
@@ -271,7 +271,7 @@ func refresh(delta: float) -> void:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
 	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
 	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s") % [
-		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(Config.RIVAL_THRONE_HP),
+		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(game.rival_throne_max()),
 		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
 		game.gate_status()]
 	_goal.text = game.current_objective()

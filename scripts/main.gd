@@ -36,6 +36,7 @@ var _throne_node: Node3D
 
 # The rival faith
 var poseidon: Enemy
+static var level := 1   # which temple: goes up with "Next temple" after a victory
 var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
@@ -80,7 +81,9 @@ func _ready() -> void:
 	map = GameMap.new()
 	add_child(map)
 	map.process_mode = Node.PROCESS_MODE_PAUSABLE
-	map.generate()
+	map.generate(Config.LEVEL_SEED + (level - 1) * 7919)
+	rival_throne_hp = rival_throne_max()
+	raid_in = Config.RAID_FIRST / raid_speedup()
 	_build_throne()
 	_build_gate()
 	var home := map.throne_cells[4]
@@ -98,6 +101,8 @@ func _ready() -> void:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_rival()
 	_build_hud()
+	if level > 1:
+		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
 	if not pending_load.is_empty():
 		var d := pending_load
 		pending_load = {}
@@ -164,8 +169,30 @@ func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
 	e.position = GameMap.cell_to_world(c)
 	add_child(e)
 	e.died.connect(_on_unit_died)
+	_scale_enemy(e)
 	enemies.append(e)
 	return e
+
+# ---------- temple levels ----------
+
+func enemy_scale() -> float:
+	return 1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)
+
+func rival_throne_max() -> float:
+	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1))
+
+func raid_speedup() -> float:
+	return 1.0 + Config.LEVEL_RAID_SPEEDUP * (level - 1)
+
+func _scale_enemy(e: Enemy) -> void:
+	var s := enemy_scale()
+	e.max_hp *= s
+	e.hp = e.max_hp
+	e.damage *= s
+
+func next_temple() -> void:
+	level += 1
+	get_tree().reload_current_scene()
 
 func send_raid() -> Array[Enemy]:
 	## Raids grow: 2 raiders at first, one more every second raid, a priest every third.
@@ -258,7 +285,7 @@ func _tick_rival(delta: float) -> void:
 			var party := send_raid()
 			Sfx.ui("alarm")
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
-			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
+			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
 		_garrison_in -= delta
 		if _garrison_in <= 0.0:
 			_garrison_in = Config.GARRISON_INTERVAL
@@ -1185,6 +1212,7 @@ func quickload() -> void:
 		announce("No saved game yet (F5 saves).", Color(1.0, 0.7, 0.5))
 		return
 	pending_load = d
+	level = int(d.get("level", 1))
 	var tree := get_tree()
 	tree.paused = false
 	var was_current := tree.current_scene == self
@@ -1262,7 +1290,7 @@ func _describe_under(mp: Vector2) -> String:
 	elif t == Tiles.GATE:
 		text = "Pilgrim Gate" + ("" if map.gate_owned else " (claim it to let followers in)")
 	elif t == Tiles.RIVAL_THRONE:
-		text = "Poseidon's Throne   %d / %d" % [int(rival_throne_hp), int(Config.RIVAL_THRONE_HP)]
+		text = "Poseidon's Throne   %d / %d" % [int(rival_throne_hp), int(rival_throne_max())]
 	elif t == Tiles.RIVAL_FLOOR:
 		text = "Tidecaller temple floor (Acolytes can claim it)"
 	elif t == Tiles.THRONE:
@@ -1371,8 +1399,15 @@ func _show_end_screen() -> void:
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	box.add_child(st)
+	if result == "won":
+		var next := Button.new()
+		next.text = "Next temple (level %d): tougher Tidecallers" % (level + 1)
+		next.pressed.connect(next_temple)
+		box.add_child(next)
 	var again := Button.new()
-	again.text = "Play again"
+	again.text = ("Play level %d again" % level) if level > 1 or result != "won" else "Play again"
+	if result != "won":
+		again.text = "Try again" if level == 1 else "Try level %d again" % level
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	box.add_child(again)
 
@@ -1411,7 +1446,8 @@ func _build_rival() -> void:
 	poseidon.position = GameMap.cell_to_world(poseidon.home)
 	add_child(poseidon)
 	poseidon.died.connect(_on_unit_died)
-	for i in Config.RIVAL_GUARDS:
+	_scale_enemy(poseidon)
+	for i in mini(Config.RIVAL_GUARDS + Config.LEVEL_EXTRA_GUARDS * (level - 1), Config.RIVAL_GUARDS_MAX):
 		_add_guard()
 
 const GUARD_POSTS := [Vector2i(-3, -2), Vector2i(-3, 2), Vector2i(2, -3), Vector2i(2, 3),

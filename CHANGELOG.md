@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.26: next temple (iteration)
+- After a victory the end screen offers **Next temple (level 2, 3, ...)**: a new map (different gold, rock and relic spots) and tougher Tidecallers
+- Each level: enemies +15% hp and damage, Poseidon's Throne +25% hp, raids 12% sooner, one more starting guard
+- The panel title shows the level; it is saved with F5. "Play again" replays the same level
+- Bot check: level 2 won at minute 14 with 6 Hoplites, level 3 at minute 17 with 11
+
 ## v0.4.25: Archers (iteration)
 - New follower: the **Archer**. Fragile (70 hp) but shoots arrows from 4.5 tiles, so they pick off raiders while Hoplites hold the line. Wage 35
 - New room: **Archery Range** (key =, 100 per tile). A Range of 6+ tiles attracts Archers through the Pilgrim Gate; they train there like Hoplites

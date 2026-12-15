@@ -21,6 +21,9 @@ func _run() -> void:
 		minutes = int(args[0])
 	if args.size() > 1:
 		attack_at_hoplites = int(args[1])
+	if args.size() > 2:
+		var ms: GDScript = load("res://scripts/main.gd")
+		ms.level = int(args[2])
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

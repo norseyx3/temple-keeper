@@ -107,6 +107,11 @@ const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
 const RIVAL_THRONE_HP := 4000.0
+# Later temples (after a victory, "Next temple"): each level makes the Tidecallers tougher.
+const LEVEL_ENEMY_GAIN := 0.15     # +15% enemy hp and damage per level
+const LEVEL_THRONE_GAIN := 0.25    # +25% Poseidon's Throne hp per level
+const LEVEL_RAID_SPEEDUP := 0.12   # raids come 12% sooner per level
+const LEVEL_EXTRA_GUARDS := 1      # extra starting guards per level
 
 # Relics: one-off treasures in buried chambers. An Acolyte claiming the tile finds it.
 const RELICS := {
