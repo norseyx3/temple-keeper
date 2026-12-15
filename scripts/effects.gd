@@ -92,7 +92,7 @@ static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 
 static func pop(parent: Node, at: Vector3, text: String, color: Color, big := false) -> void:
 	## A number or word that floats up and fades: damage, healing, gold, level-ups.
-	if not Config.SHOW_POPS or parent == null or not parent.is_inside_tree():
+	if not Config.SHOW_POPS or not Settings.show_pops or parent == null or not parent.is_inside_tree():
 		return
 	var l := Label3D.new()
 	l.text = text

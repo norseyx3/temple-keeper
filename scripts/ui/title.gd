@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.36"
+const VERSION := "v0.4.37"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -29,6 +29,7 @@ static func record_level_reached(n: int) -> void:
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
+	Settings.ensure_loaded()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	anchor_right = 1.0
 	anchor_bottom = 1.0
@@ -98,6 +99,11 @@ func _ready() -> void:
 	box.add_child(row)
 	row.visible = _best > 1   # only once you have won a temple
 	_change_level(0)
+	var opts := _button("Options")
+	opts.pressed.connect(func():
+		box.visible = false
+		add_child(Settings.make_panel(func(): box.visible = true)))
+	box.add_child(opts)
 	var quit := _button("Quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit)

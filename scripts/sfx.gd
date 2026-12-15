@@ -51,7 +51,7 @@ func play(n: String, at: Vector3, volume_db := 0.0) -> void:
 		if not p.playing:
 			p.stream = _streams[n]
 			p.position = at
-			p.volume_db = volume_db + Config.SFX_VOLUME_DB
+			p.volume_db = volume_db + Settings.volume_db()
 			p.pitch_scale = randf_range(0.93, 1.07)
 			p.play()
 			return
@@ -62,7 +62,7 @@ func play_ui(n: String, volume_db := 0.0) -> void:
 	for p in _pool2d:
 		if not p.playing:
 			p.stream = _streams[n]
-			p.volume_db = volume_db + Config.SFX_VOLUME_DB
+			p.volume_db = volume_db + Settings.volume_db()
 			p.play()
 			return
 

@@ -1,0 +1,95 @@
+class_name Settings
+extends RefCounted
+## Player options, kept in user://settings.json: sound volume, edge scrolling,
+## camera speed and floating numbers. Changed from the Options panel (title screen or pause menu).
+
+const PATH := "user://settings.json"
+
+static var volume := 0.8          # 0 = silent, 1 = full
+static var edge_scroll := true    # move the camera when the mouse touches the screen edge
+static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
+static var show_pops := true      # floating damage, gold and level-up numbers
+static var _loaded := false
+
+
+static func ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	if not FileAccess.file_exists(PATH):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if d is Dictionary:
+		volume = clampf(float(d.get("volume", volume)), 0.0, 1.0)
+		edge_scroll = bool(d.get("edge_scroll", edge_scroll))
+		camera_speed = clampf(float(d.get("camera_speed", camera_speed)), 0.25, 3.0)
+		show_pops = bool(d.get("show_pops", show_pops))
+
+static func save() -> void:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"volume": volume, "edge_scroll": edge_scroll,
+			"camera_speed": camera_speed, "show_pops": show_pops}))
+
+static func volume_db() -> float:
+	## Extra volume for every sound. -80 dB is silence.
+	return -80.0 if volume <= 0.01 else linear_to_db(volume) + Config.SFX_VOLUME_DB
+
+static func make_panel(on_close: Callable) -> PanelContainer:
+	## A small Options window. Changes apply at once and are saved when it closes.
+	ensure_loaded()
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.position = Vector2(-200, -150)
+	panel.custom_minimum_size = Vector2(400, 0)
+	panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "Options"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	box.add_child(title)
+	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
+	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
+	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
+	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	var done := Button.new()
+	done.text = "Done"
+	done.focus_mode = Control.FOCUS_NONE
+	done.pressed.connect(func():
+		save()
+		panel.queue_free()
+		if on_close.is_valid():
+			on_close.call())
+	box.add_child(done)
+	return panel
+
+static func _slider_row(label: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> Control:
+	var row := HBoxContainer.new()
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(150, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = value
+	s.focus_mode = Control.FOCUS_NONE
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.value_changed.connect(setter)
+	row.add_child(s)
+	return row
+
+static func _check(label: String, on: bool, setter: Callable) -> CheckBox:
+	var c := CheckBox.new()
+	c.text = label
+	c.button_pressed = on
+	c.focus_mode = Control.FOCUS_NONE
+	c.toggled.connect(setter)
+	return c

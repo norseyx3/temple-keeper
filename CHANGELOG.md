@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.37: options (iteration)
+- **Options** window on the title screen and in the pause menu: sound volume, camera speed, scroll at the screen edge on/off, floating numbers on/off
+- Saved in `user://settings.json`, so they stick between games
+
 ## v0.4.36: a little life (iteration)
 - Units waddle side to side as they walk (faster walkers waddle faster) and lean into every blow they strike
 - Possessed followers waddle too

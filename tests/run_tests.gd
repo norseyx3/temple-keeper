@@ -381,6 +381,14 @@ func _rival_faith() -> void:
 	check("New game" in title_buttons and "Continue saved game" in title_buttons and "Quit" in title_buttons, "Title screen has New game, Continue and Quit")
 	title_scene.queue_free()
 	await frames(1)
+	var opts := Settings.make_panel(Callable())
+	root.add_child(opts)
+	check(opts.find_children("*", "HSlider", true, false).size() == 2 and opts.find_children("*", "CheckBox", true, false).size() == 2, "Options panel has volume, camera speed, edge scroll and numbers")
+	opts.queue_free()
+	var saved_vol: float = Settings.volume
+	Settings.volume = 0.0
+	check(Settings.volume_db() <= -79.0, "Volume 0 is silent")
+	Settings.volume = saved_vol
 
 	# Temple level 2 (Next temple after a victory): a new map and tougher Tidecallers.
 	var main_script: GDScript = load("res://scripts/main.gd")

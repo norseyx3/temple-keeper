@@ -121,6 +121,7 @@ func setup(g: Node) -> void:
 			["Save game (F5)", func(): game.quicksave()],
 			["Load game (F9)", func(): game.quickload()],
 			["Help (F1)", func(): game.toggle_help()],
+			["Options", func(): _open_options()],
 			["Title screen", func(): game.to_title()]]:
 		var b := Button.new()
 		b.text = item[0]
@@ -264,6 +265,13 @@ func add_message(text: String, color: Color) -> void:
 func set_speed(sp: int) -> void:
 	_speed_label.text = "Speed x%d  (F)" % sp
 	_speed_label.visible = sp > 1
+
+func _open_options() -> void:
+	_pause_menu.visible = false
+	var opts := Settings.make_panel(func():
+		if is_instance_valid(_pause_menu):
+			_pause_menu.visible = get_tree().paused)
+	get_parent().add_child(opts)
 
 func set_paused(p: bool) -> void:
 	_pause_label.visible = p

@@ -76,6 +76,7 @@ func _ready() -> void:
 	Blessings.active.clear()
 	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # in case we left while possessing a follower
+	Settings.ensure_loaded()
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)

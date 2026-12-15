@@ -6,6 +6,11 @@ func _initialize() -> void:
 func _go() -> void:
 	var t = load("res://title.tscn").instantiate()
 	root.add_child(t)
+	var args0 := OS.get_cmdline_user_args()
+	if args0.size() > 1 and args0[1] == "options":
+		for b in t.find_children("*", "Button", true, false):
+			if b.text == "Options":
+				b.pressed.emit()
 	for i in 10:
 		await process_frame
 	var args := OS.get_cmdline_user_args()
