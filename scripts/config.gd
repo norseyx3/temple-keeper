@@ -172,3 +172,6 @@ const SURGE_COOLDOWN := 15.0
 # Call to Arms (v0.4.16)
 const CALL_COST := 60
 const CALL_TIME := 30.0
+
+# Power unlocks (v0.4.19): lifetime Faith earned needed for each power. Others are available from the start.
+const POWER_UNLOCK := {2: 150, 3: 400, 4: 700}   # Divine Favor, Thunderclap, Call to Arms (Powers enum values)

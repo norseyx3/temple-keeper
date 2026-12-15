@@ -239,7 +239,10 @@ func refresh(delta: float) -> void:
 	_goal.text = game.current_objective()
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
-		b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
+		if game.power_unlocked(p):
+			b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
+		else:
+			b.text = "%s  %s  (unlocks at %d / %d faith earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)
 	for r in _room_counts:
 		_room_counts[r].text = str(game.map.room_count(r))

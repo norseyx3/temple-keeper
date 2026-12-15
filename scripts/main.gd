@@ -12,7 +12,13 @@ var zeus: Zeus
 var acolytes: Array[Acolyte] = []
 var followers: Array[Follower] = []
 var offerings := Config.START_OFFERINGS
-var faith := 0.0
+var faith := 0.0:
+	set(v):
+		if v > faith:
+			faith_earned += v - faith   # lifetime Faith unlocks powers
+		faith = v
+var faith_earned := 0.0
+var _unlocked := {}
 var room_tool := -1          # -1 = digging; a Rooms type; or Rooms.SELL
 var payday_in := Config.PAYDAY_INTERVAL
 var _arrival_in := Config.ARRIVAL_INTERVAL
@@ -346,8 +352,11 @@ func power_cost(p: int, at: Vector3) -> int:
 		cost = int(cost * (1.0 - Config.POWER_NEAR_DISCOUNT))
 	return cost
 
+func power_unlocked(p: int) -> bool:
+	return faith_earned >= float(Config.POWER_UNLOCK.get(p, 0))
+
 func power_available(p: int) -> bool:
-	return p == Powers.SUMMON or zeus_alive()
+	return power_unlocked(p) and (p == Powers.SUMMON or zeus_alive())
 
 func select_power(p: int) -> void:
 	if p >= 0 and not power_available(p):
@@ -719,6 +728,11 @@ func _process(delta: float) -> void:
 	_tick_alerts(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
+	for p in Config.POWER_UNLOCK:
+		if not _unlocked.has(p) and power_unlocked(p):
+			_unlocked[p] = true
+			Sfx.ui("chime", -4.0)
+			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Powers.INFO[p]["key"]], Color(0.6, 0.85, 1.0))
 	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
 	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
@@ -1219,7 +1233,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Favor, Thunderclap and Call to Arms unlock as you earn Faith (150 / 400 / 700 in total). Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Other[/b]  J jump to the latest event   P or Space pause   M sound   F5 save   F9 load"""

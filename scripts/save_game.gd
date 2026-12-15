@@ -44,7 +44,7 @@ static func capture(g) -> Dictionary:
 		"gate_owned": m.gate_owned,
 		"rooms": rooms,
 		"marked": marked,
-		"offerings": g.offerings, "faith": g.faith, "payday_in": g.payday_in,
+		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
 		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
 		"raid_in": g.raid_in, "raids_sent": g.raids_sent,
@@ -102,6 +102,10 @@ static func apply(g, d: Dictionary) -> void:
 		g.on_gate_claimed()
 	g.offerings = int(d["offerings"])
 	g.faith = float(d["faith"])
+	g.faith_earned = float(d.get("faith_earned", 1e6))
+	for p in Config.POWER_UNLOCK:
+		if g.power_unlocked(p):
+			g._unlocked[p] = true   # no repeat announcements after loading
 	g.payday_in = float(d["payday_in"])
 	g.summons = int(d["summons"])
 	g.zeus_deaths = int(d["zeus_deaths"])

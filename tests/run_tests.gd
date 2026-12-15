@@ -474,8 +474,14 @@ func _rival_faith() -> void:
 	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
 	check(main.prison_space() == 2, "Cells freed after conversion")
 
-	# Call to Arms sends every follower to one spot.
-	main.faith = 500.0
+	# Call to Arms sends every follower to one spot (once enough Faith has been earned).
+	main.faith = 0.0
+	main.faith_earned = 100.0
+	check(not main.power_unlocked(Powers.CALL) and not main.power_unlocked(Powers.FAVOR), "Favor and Call to Arms start locked")
+	main.faith = 700.0
+	check(main.power_unlocked(Powers.CALL), "Earning Faith unlocks Call to Arms (%d earned)" % int(main.faith_earned))
+	await frames(2)
+	check(main.messages.any(func(t): return "unlocks a new power: Call to Arms" in t), "Unlock is announced")
 	var spot2: Vector2i = map.throne_cells[4] + Vector2i(-2, -2)
 	check(main.cast_power(Powers.CALL, spot2), "Call to Arms cast")
 	var mustered := 0

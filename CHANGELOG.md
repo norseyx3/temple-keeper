@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.19: powers unlock with Faith (iteration)
+- Like research in the genre, the stronger powers unlock as your temple earns Faith over the whole game (spending doesn't undo it): **Divine Favor at 150**, **Thunderclap at 400**, **Call to Arms at 700**. Lightning and Summon Acolyte are available from the start
+- Locked powers show their progress in the Powers tab ("unlocks at 230 / 400 faith earned"), and each unlock is announced
+- Change the thresholds with `POWER_UNLOCK` in `scripts/config.gd` (set them to 0 to have everything from the start)
+
 ## v0.4.18: advisor (iteration)
 - An advisor message (lavender, "Advisor: ...") points out problems you might miss: storage full with Acolytes holding gold, followers starving (no Grove, or not enough olives), followers with no bed, a gate that nobody will come through yet, unhappy followers about to leave, and running short of Acolytes
 - At most one tip every 15 seconds, and the same tip at most every 2 minutes
