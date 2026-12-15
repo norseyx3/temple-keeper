@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.24: buried relics (iteration)
+Exploring now pays off. Four small chambers are hidden in the rock, each with a glowing relic on a pedestal. Dig to one and the Acolyte who claims its tile takes it:
+- **Golden Fleece:** +1,500 gold
+- **Laurel of Victory:** every follower gains a level
+- **Amphora of Plenty:** 12 olives spill around the Throne
+- **Winged Sandals:** the whole map is revealed
+- Hover a relic to see what it does. Relics found are saved and shown on the end screen
+
 ## v0.4.23: game speed (iteration)
 - **F** cycles game speed x1, x2, x3 (shown top right). The camera and messages keep normal speed. Quickload and Play again reset it to x1
 

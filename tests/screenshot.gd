@@ -91,6 +91,12 @@ func _run() -> void:
 		main.faith = 450.0
 		var tc: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
 		tc.current_tab = 1
+	if args.size() > 1 and args[1] == "relic":
+		main.map.reveal_all()
+		var rc: Vector2i = main.map.relics.keys()[0]
+		main.rig.position = GameMap.cell_to_world(rc)
+		main.rig.zoom = 6.0
+		main.cycle_speed()
 	if args.size() > 1 and args[1] == "help":
 		main.toggle_help()
 	if args.size() > 1 and args[1] == "won":

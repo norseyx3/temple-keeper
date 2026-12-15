@@ -105,6 +105,16 @@ const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
 const RIVAL_THRONE_HP := 4000.0
+
+# Relics: one-off treasures in buried chambers. An Acolyte claiming the tile finds it.
+const RELICS := {
+	"fleece":  {"name": "Golden Fleece",     "text": "+1,500 gold"},
+	"laurel":  {"name": "Laurel of Victory", "text": "every follower gains a level"},
+	"amphora": {"name": "Amphora of Plenty", "text": "olives spill across the temple"},
+	"sandals": {"name": "Winged Sandals",    "text": "the whole map is revealed"},
+}
+const RELIC_GOLD := 1500
+const RELIC_OLIVES := 12
 const RAIDER_STATS := [90.0, 10.0, 1.3, 1.0]
 const PRIEST_STATS := [60.0, 4.0, 1.3, 1.5]
 const POSEIDON_STATS := [450.0, 26.0, 1.6, 0.9]

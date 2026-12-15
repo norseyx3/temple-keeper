@@ -40,7 +40,7 @@ var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
-var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost": 0, "followers_lost": 0, "most_followers": 0}
+var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost": 0, "followers_lost": 0, "most_followers": 0, "relics": 0}
 var _help: CanvasLayer
 var objectives_done := {}   # objective index -> true (stays done)
 var _objective_check := 0.0
@@ -1149,6 +1149,31 @@ func _build_gate() -> void:
 		on_gate_claimed()
 		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
 
+	map.relic_found.connect(on_relic_found)
+
+func on_relic_found(c: Vector2i, id: String) -> void:
+	var at := GameMap.cell_to_world(c)
+	match id:
+		"fleece":
+			offerings += Config.RELIC_GOLD
+		"laurel":
+			for f in followers:
+				if is_instance_valid(f) and not f.dead and f.level < Config.LEVEL_XP.size():
+					f.set_level(f.level + 1, Config.LEVEL_XP[f.level])
+					f.hp = f.max_hp
+		"amphora":
+			for i in Config.RELIC_OLIVES:
+				var spot := map.random_owned_near(map.throne_cells[4], 4, _rng)
+				map.spawn_olive(GameMap.cell_to_world(spot) + Vector3(_rng.randf_range(-0.3, 0.3), 0, _rng.randf_range(-0.3, 0.3)))
+		"sandals":
+			map.reveal_all()
+	stats["relics"] = stats.get("relics", 0) + 1
+	var info: Dictionary = Config.RELICS[id]
+	Sfx.at("chime", at, 0.0)
+	Effects.ring(self, at, 2.5, Color(1.0, 0.85, 0.3))
+	Effects.pop(self, at + Vector3(0, 1.5, 0), info["name"], Color(1.0, 0.85, 0.35), true)
+	announce("Relic found: %s! (%s)" % [info["name"], info["text"]], Color(1.0, 0.85, 0.35), at)
+
 static var pending_load := {}   # a save to apply when the next level starts
 
 func quickload() -> void:
@@ -1228,6 +1253,9 @@ func _describe_under(mp: Vector2) -> String:
 		return "Rock" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
+	elif map.relics.has(c):
+		var ri: Dictionary = Config.RELICS[map.relics[c]]
+		text = "Relic: %s (%s). An Acolyte claiming this tile takes it" % [ri["name"], ri["text"]]
 	elif t == Tiles.GATE:
 		text = "Pilgrim Gate" + ("" if map.gate_owned else " (claim it to let followers in)")
 	elif t == Tiles.RIVAL_THRONE:
@@ -1260,9 +1288,10 @@ func focus_next(kind_name: String) -> void:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return "Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)" % [
+	return "Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
 		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"],
-		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths]
+		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
+		stats["relics"], Config.RELICS.size()]
 
 const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
@@ -1273,6 +1302,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  X Sell  Esc Dig
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Favor, Thunderclap and Call to Arms unlock as you earn Faith (150 / 400 / 700 in total). Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.

@@ -42,6 +42,8 @@ static func capture(g) -> Dictionary:
 		"tiles": Array(m.tiles),
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
+		"relics": m.relics.keys().map(func(c): return [c.x, c.y, m.relics[c]]),
+		"relics_found": g.stats.get("relics", 0),
 		"rooms": rooms,
 		"marked": marked,
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
@@ -85,6 +87,11 @@ static func apply(g, d: Dictionary) -> void:
 	m.tiles = PackedInt32Array(d["tiles"])
 	m.revealed = PackedByteArray(d["revealed"])
 	m.gate_owned = d["gate_owned"]
+	if d.has("relics"):
+		m.relics.clear()
+		for r in d["relics"]:
+			m.relics[Vector2i(int(r[0]), int(r[1]))] = str(r[2])
+		g.stats["relics"] = int(d.get("relics_found", 0))
 	m.rooms.clear()
 	m.room_counts.clear()
 	m.marked.clear()

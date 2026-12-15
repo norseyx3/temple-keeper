@@ -251,6 +251,23 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.faith = 100.0
 	check(not main.buy_blessing("walls"), "Can't buy a blessing without the Faith")
 
+	# Relics lie in buried chambers; claiming the tile takes them.
+	check(main.map.relics.size() == Config.RELICS.size(), "%d relics are buried in the map" % main.map.relics.size())
+	var relic_at := {}
+	for rc in main.map.relics:
+		relic_at[main.map.relics[rc]] = rc
+	var gold_before: int = main.offerings
+	main.map.claim(relic_at["fleece"])
+	check(main.offerings == gold_before + Config.RELIC_GOLD and not main.map.relics.has(relic_at["fleece"]), "Claiming the Golden Fleece's tile gives its gold")
+	var lvl_before: int = o.level
+	main.map.claim(relic_at["laurel"])
+	check(o.level == mini(lvl_before + 1, Config.LEVEL_XP.size()) and main.stats["relics"] == 2, "The Laurel raises every follower a level (%d -> %d)" % [lvl_before, o.level])
+	var olives_before: int = main.map.ground_olives.size()
+	main.map.claim(relic_at["amphora"])
+	check(main.map.ground_olives.size() == olives_before + Config.RELIC_OLIVES, "The Amphora spills olives")
+	var rsnap := SaveGame.capture(main)
+	check(rsnap["relics"].size() == 1 and rsnap["relics_found"] == 3, "Relics left and found are saved")
+
 	# The advisor notices problems.
 	o.mood = 20.0
 	var tips: Array[String] = main.advice()

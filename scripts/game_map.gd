@@ -17,6 +17,8 @@ var throne_cells: Array[Vector2i] = []
 var gate_cells: Array[Vector2i] = []
 var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
 signal gate_claimed
+signal relic_found(cell: Vector2i, id: String)
+var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
 var room_counts := {}     # room type -> number of tiles
 var ground_olives: Array[Olive] = []   # olives lying on the floor
@@ -107,6 +109,11 @@ func claim(c: Vector2i) -> void:
 	match get_tile(c):
 		Tiles.DIRT, Tiles.RIVAL_FLOOR:
 			set_tile(c, Tiles.CLAIMED)
+			if relics.has(c):
+				var id: String = relics[c]
+				relics.erase(c)
+				_dirty = true
+				relic_found.emit(c, id)
 		Tiles.GATE:
 			if not gate_owned:
 				gate_owned = true
@@ -156,6 +163,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 		for x in range(28, 36):
 			if Vector2(x - 31.5, (y - (height / 2 - 5)) * 1.3).length() < 4.2:
 				_put(Vector2i(x, y), Tiles.WATER)
+	_place_relics(rng, home)
 	# The Pilgrim Gate: a 3x3 temple front buried in the rock, south-east of home.
 	gate_owned = false
 	gate_cells.clear()
@@ -212,6 +220,35 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	diggers.clear()
 	dig_progress.clear()
 	_dirty = true
+
+func _place_relics(rng: RandomNumberGenerator, home: Vector2i) -> void:
+	## Small forgotten chambers in the rock, each holding one relic. Kept away from home,
+	## the gate, the lake and Poseidon's side of the map.
+	relics.clear()
+	var ids: Array = Config.RELICS.keys()
+	var placed: Array[Vector2i] = []
+	for id in ids:
+		for attempt in 200:
+			var c := Vector2i(rng.randi_range(5, width - 24), rng.randi_range(5, height - 6))
+			var d := c.distance_to(home)
+			if d < 9 or d > 30 or c.distance_to(home + Vector2i(10, 8)) < 5:
+				continue
+			if placed.any(func(p): return p.distance_to(c) < 10):
+				continue
+			var ok := true
+			for y in range(-2, 3):
+				for x in range(-2, 3):
+					var t := get_tile(c + Vector2i(x, y))
+					if t == Tiles.WATER or (t == Tiles.BEDROCK and absi(x) <= 1 and absi(y) <= 1):
+						ok = false
+			if not ok:
+				continue
+			for y in range(-1, 2):
+				for x in range(-1, 2):
+					_put(c + Vector2i(x, y), Tiles.DIRT)
+			relics[c] = id
+			placed.append(c)
+			break
 
 func _put(c: Vector2i, t: int) -> void:
 	if in_bounds(c):
@@ -585,6 +622,11 @@ func _redraw() -> void:
 			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
+	# Relics glow on their pedestals once you have seen them.
+	for c in relics:
+		if is_revealed(c):
+			per_key["relic_base"].append(cell_to_world(c))
+			per_key["relic_glow"].append(cell_to_world(c) + Vector3(0, 0.85, 0))
 	# Torches on fortified walls, every few tiles, facing your floor.
 	for y in height:
 		for x in width:
@@ -672,6 +714,34 @@ func _build_layers() -> void:
 	fm.emission = Color(1.0, 0.5, 0.1)
 	flame.material = fm
 	_layers["torch_flame"] = _make_layer(flame)
+	var pedestal := CylinderMesh.new()
+	pedestal.top_radius = 0.22
+	pedestal.bottom_radius = 0.3
+	pedestal.height = 0.6
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.85, 0.82, 0.74)
+	pedestal.material = stone
+	var ped_mesh := ArrayMesh.new()
+	var pst := SurfaceTool.new()
+	pst.create_from(pedestal, 0)
+	var parr := pst.commit_to_arrays()
+	var pv: PackedVector3Array = parr[Mesh.ARRAY_VERTEX]
+	for i in pv.size():
+		pv[i].y += 0.3
+	parr[Mesh.ARRAY_VERTEX] = pv
+	ped_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, parr)
+	ped_mesh.surface_set_material(0, stone)
+	_layers["relic_base"] = _make_layer(ped_mesh)
+	var orb := SphereMesh.new()
+	orb.radius = 0.2
+	orb.height = 0.4
+	var om := StandardMaterial3D.new()
+	om.albedo_color = Color(1.0, 0.85, 0.35)
+	om.emission_enabled = true
+	om.emission = Color(1.0, 0.75, 0.2)
+	om.emission_energy_multiplier = 2.0
+	orb.material = om
+	_layers["relic_glow"] = _make_layer(orb)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))
