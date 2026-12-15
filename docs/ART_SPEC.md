@@ -30,6 +30,12 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 | `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
 | `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
 | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
+| `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
+| `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
+| `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
+| `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
+| `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
+| `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
 
 ## Style guide
 
@@ -44,4 +50,4 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 
 ## Coming later
 
-Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room floors (Treasury, Dormitory, Olive Grove, Shrine, Barracks), and doors. These names aren't wired up yet.
+Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room furniture models (beds, trees, altars) and doors. These names aren't wired up yet.

@@ -2,7 +2,7 @@ class_name Tiles
 extends RefCounted
 ## Tile types and their rules. Art files are looked up in res://art/tiles/ by the names below.
 
-enum { ROCK, BEDROCK, GOLD, DIRT, CLAIMED, WATER, THRONE, FORTIFIED }
+enum { ROCK, BEDROCK, GOLD, DIRT, CLAIMED, WATER, THRONE, FORTIFIED, GATE }
 
 const INFO := {
 	ROCK:    {"name": "rock",    "block": true,  "diggable": true,  "walkable": false, "color": Color(0.36, 0.31, 0.27)},
@@ -12,6 +12,7 @@ const INFO := {
 	CLAIMED: {"name": "claimed", "block": false, "diggable": false, "walkable": true,  "color": Color(0.58, 0.56, 0.50)},
 	WATER:   {"name": "water",   "block": false, "diggable": false, "walkable": false, "color": Color(0.15, 0.35, 0.55)},
 	FORTIFIED: {"name": "fortified", "block": true, "diggable": true, "walkable": false, "color": Color(0.55, 0.52, 0.48)},
+	GATE:    {"name": "gate_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.70, 0.68, 0.62)},
 	THRONE:  {"name": "throne_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.36, 0.42, 0.58)},
 }
 

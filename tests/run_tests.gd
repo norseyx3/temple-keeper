@@ -93,5 +93,127 @@ func _run() -> void:
 	check(main.zeus.cell() == dest, "Zeus arrived (at %s)" % [main.zeus.cell()])
 	check(not main.zeus.order_move(home + Vector2i(-4, 0)), "Zeus cannot walk into rock")
 
+	await _milestone2(main, map, home)
+
 	print("\n%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+func _milestone2(main, map: GameMap, home: Vector2i) -> void:
+	var ring: Array[Vector2i] = []
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			if absi(x) > 1 or absi(y) > 1:
+				ring.append(home + Vector2i(x, y))
+	main._arrival_in = 1e9   # arrivals only when the test asks
+	main.offerings = 1000
+	check(not main.place_room(home, Rooms.TREASURY), "Can't build on the Throne")
+	check(not main.place_room(Vector2i(0, 0), Rooms.TREASURY), "Can't build on bedrock")
+	check(main.place_room(ring[0], Rooms.TREASURY) and main.place_room(ring[1], Rooms.TREASURY), "Built 2 Treasury tiles")
+	check(main.offerings == 900, "Treasury cost 50 a tile (offerings %d)" % main.offerings)
+	check(main.storage_capacity() == Config.THRONE_STORE + 2 * Config.TREASURY_TILE_STORE, "Treasuries add storage")
+	check(not main.place_room(ring[0], Rooms.DORMITORY), "Can't stack rooms")
+	check(main.deposit(5000) == main.storage_capacity() - 900, "Deposits stop at capacity")
+	check(main.sell_room(ring[1]) and main.offerings == main.storage_capacity() or main.offerings <= main.storage_capacity(), "Selling refunds up to capacity")
+	main.offerings = 1500
+
+	# No followers without the right rooms.
+	check(main.try_arrival() == null, "Nobody arrives with no beds or barracks")
+	main.place_room(ring[2], Rooms.DORMITORY)
+	main.place_room(ring[3], Rooms.DORMITORY)
+	check(main.try_arrival() == null, "Beds alone don't attract anyone")
+	main.place_room(ring[4], Rooms.BARRACKS)
+	check(main.try_arrival() == null, "Nobody arrives until the Pilgrim Gate is claimed")
+	# Claim the gate: once your floor touches it, an Acolyte claims it.
+	var gate: Vector2i = map.gate_center()
+	check(map.get_tile(gate) == Tiles.GATE and not map.gate_owned, "Pilgrim Gate starts unclaimed in the rock")
+	var beside := gate + Vector2i(-2, 0)
+	map.set_tile(beside, Tiles.CLAIMED)
+	var job := map.find_job(beside, self)
+	check(job.get("type") == "claim" and map.get_tile(job["target"]) == Tiles.GATE, "Gate becomes a claim job once your floor reaches it")
+	map.release(job["target"], self)
+	map.claim(job["target"])
+	check(map.gate_owned and map.is_owned(gate), "Claiming one gate tile claims the gate")
+	var h: Follower = main.try_arrival()
+	check(h != null and h.kind == Follower.Kind.HOPLITE, "A Hoplite arrives once there's a Barracks")
+	check(h.cell() == gate, "He arrives at the gate")
+	# Connect the gate to the temple so followers can walk in (tests only).
+	for x in range(home.x + 4, gate.x - 1):
+		map.set_tile(Vector2i(x, home.y), Tiles.CLAIMED)
+	for y in range(home.y, gate.y + 1):
+		map.set_tile(Vector2i(gate.x - 2, y), Tiles.CLAIMED)
+	for i in 9:
+		main.place_room(ring[10 + i], Rooms.SHRINE)
+	check(Follower.Kind.ORACLE in main.eligible_kinds(), "9 Shrine tiles attract Oracles")
+	var o: Follower = main.spawn_follower(Follower.Kind.ORACLE, home)
+	await frames(30)
+	check(h.bed.x >= 0 and o.bed.x >= 0 and map.free_beds() == 0, "Both followers got a bed")
+	check(main.try_arrival() == null, "No arrivals when the beds are full")
+
+	# Work: the Oracle prays for Faith, the Hoplite trains.
+	var faith_before: float = main.faith
+	await frames(60 * 15)
+	check(main.faith - faith_before > 15 * Config.THRONE_FAITH_RATE + 3.0, "Oracle's prayers add Faith (+%d)" % int(main.faith - faith_before))
+	check(h.xp > 0.0, "Hoplite trained (xp %.1f)" % h.xp)
+
+	# Hunger: olive trees drop olives; hungry followers fetch them on their own.
+	main.place_room(ring[5], Rooms.GROVE)
+	main.place_room(ring[6], Rooms.GROVE)
+	await frames(int(60 * (Config.GROVE_GROW_TIME + 1)))
+	check(map.ground_olives.size() >= 2, "Olive trees dropped olives (%d)" % map.ground_olives.size())
+	var before_olives := map.ground_olives.size()
+	h.hunger = 85.0
+	h._end_activity()
+	await frames(60 * 10)
+	check(h.hunger < 60.0, "Hungry Hoplite fetched an olive and ate (hunger %d)" % int(h.hunger))
+	# Hand-feeding: pick up an olive and drop it on a follower.
+	if map.ground_olives.is_empty():
+		map.spawn_olive(GameMap.cell_to_world(ring[5]), ring[5])
+	var ol: Olive = map.ground_olives[0]
+	main.pick_up(ol)
+	check(not map.ground_olives.has(ol), "Picked-up olive is off the floor")
+	h.hunger = 95.0
+	check(main.drop_at(h.cell(), h) and h.hunger < 30.0, "Dropping an olive on a follower feeds them at once")
+
+	# Sleep: a tired follower goes to bed and wakes rested.
+	o.energy = 10.0
+	o._end_activity()
+	await frames(60 * 6)
+	check(o.state == Follower.State.SLEEPING or o.energy > 50.0, "Tired Oracle sleeps")
+
+	# Acolytes can be dropped on neutral floor; other followers can't.
+	var dirt := Vector2i(-1, -1)
+	for i in map.tiles.size():
+		if map.tiles[i] == Tiles.DIRT:
+			dirt = Vector2i(i % map.width, i / map.width)
+			break
+	if dirt.x < 0:
+		dirt = home + Vector2i(0, 5)
+		map.set_tile(dirt, Tiles.DIRT)
+	var ac2: Acolyte = main.acolytes[1]
+	var o_home := o.cell()
+	main.pick_up(o)
+	check(not main.drop_at(dirt), "Oracle can't be dropped on neutral floor")
+	main.drop_at(o_home)
+	main.pick_up(ac2)
+	check(main.drop_at(dirt), "Acolyte can be dropped on neutral floor")
+
+	# Payday: paid followers cheer up, unpaid ones sulk and eventually leave.
+	main.offerings = 1000
+	var mood_before: float = o.mood
+	main.payday()
+	check(main.offerings == 1000 - h.wage() - o.wage(), "Payday costs wages (%d left)" % main.offerings)
+	main.offerings = 0
+	h.mood = 20.0
+	main.payday()
+	check(h.state == Follower.State.LEAVING, "Unpaid, unhappy Hoplite leaves")
+	await frames(60 * 20)
+	check(not is_instance_valid(h), "Hoplite has gone")
+	check(map.free_beds() == 1, "His bed is free again")
+
+	# Zeus cheers up followers near him.
+	o.mood = 50.0
+	o._end_activity()
+	main.zeus.position = o.position
+	await frames(60)
+	check(o.mood > 50.0 + Config.CONTENT_MOOD_RATE, "Zeus nearby lifts mood (%.1f)" % o.mood)

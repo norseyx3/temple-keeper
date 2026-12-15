@@ -36,6 +36,14 @@ func step_along_path(delta: float) -> void:
 	else:
 		position += to / dist * travel
 
+func picked_up() -> void:
+	path.clear()
+	set_process(false)
+
+func dropped(at: Vector3) -> void:
+	position = at
+	set_process(true)
+
 func add_body(color: Color, radius: float, body_height: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var cap := CapsuleMesh.new()

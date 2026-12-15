@@ -3,7 +3,7 @@ extends Unit
 ## Worker follower. Digs marked rock, claims dirt next to your floor,
 ## carries gold Offerings back to the Throne, and fortifies walls when there's nothing else to do.
 
-signal offerings_delivered(amount: int)
+var game: Node   # main: deposit(), storage_space()
 
 enum State { IDLE, MOVING, WORKING }
 
@@ -56,8 +56,8 @@ func _process(delta: float) -> void:
 					_finish()
 
 func _choose_job() -> void:
-	if carrying > 0:
-		job = {"type": "deliver", "target": map.nearest_throne_cell(cell())}
+	if carrying > 0 and game.storage_space() > 0:
+		job = {"type": "deliver", "target": map.nearest_storage_cell(cell())}
 		job["stand"] = job["target"]
 	else:
 		job = map.find_job(cell(), self)
@@ -72,9 +72,8 @@ func _arrived() -> void:
 	var t: Vector2i = job.get("target", Vector2i.ZERO)
 	match job.get("type", ""):
 		"deliver":
-			offerings_delivered.emit(carrying)
-			carrying = 0
-			_gold.visible = false
+			carrying -= game.deposit(carrying)
+			_gold.visible = carrying > 0
 			_drop_job()
 		"dig":
 			if map.marked.has(t):
@@ -83,7 +82,7 @@ func _arrived() -> void:
 			else:
 				_drop_job()
 		"claim":
-			if map.get_tile(t) == Tiles.DIRT:
+			if map.get_tile(t) == Tiles.DIRT or (map.get_tile(t) == Tiles.GATE and not map.gate_owned):
 				work_left = Config.CLAIM_TIME
 				state = State.WORKING
 			else:
@@ -114,8 +113,7 @@ func _finish() -> void:
 	var t: Vector2i = job["target"]
 	match job["type"]:
 		"claim":
-			if map.get_tile(t) == Tiles.DIRT:
-				map.set_tile(t, Tiles.CLAIMED)
+			map.claim(t)
 		"fortify":
 			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
 				map.set_tile(t, Tiles.FORTIFIED)
@@ -129,14 +127,22 @@ func _drop_job() -> void:
 	_think = 0.0
 	_body.position.y = 0.35
 
+func activity() -> String:
+	if carrying > 0 and job.get("type", "") != "dig":
+		return "Carrying gold"
+	match job.get("type", ""):
+		"dig": return "Digging"
+		"claim": return "Claiming"
+		"fortify": return "Fortifying"
+		"deliver": return "Carrying gold"
+	return "Idle"
+
 func picked_up() -> void:
 	_drop_job()
-	path.clear()
-	set_process(false)
+	super()
 
 func dropped(at: Vector3) -> void:
-	position = at
-	set_process(true)
+	super(at)
 	_think = 0.5   # a moment to recover from the fall
 
 func look_at_cell(c: Vector2i) -> void:

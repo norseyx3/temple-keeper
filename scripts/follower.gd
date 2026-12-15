@@ -1,0 +1,235 @@
+class_name Follower
+extends Unit
+## A devotee who joined your faith: picks up olives to eat, sleeps in the Dormitory,
+## trains (Hoplite) or prays (Oracle), expects wages, and leaves if unhappy.
+
+enum Kind { HOPLITE, ORACLE }
+const KINDS := {
+	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS},
+	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE},
+}
+const NONE := Vector2i(-1, -1)
+
+enum State { IDLE, MOVING, EATING, SLEEPING, WORKING, LEAVING }
+
+var kind := Kind.HOPLITE
+var game: Node            # main: faith, zeus, follower_left()
+var state := State.IDLE
+var hunger := 0.0
+var energy := 100.0
+var mood := Config.START_MOOD
+var bed := NONE
+var xp := 0.0
+var _goal := ""
+var _spot := NONE
+var _olive: Olive = null
+var _timer := 0.0
+var _think := 0.0
+var _rng := RandomNumberGenerator.new()
+var _body: MeshInstance3D
+var _orb_mat: StandardMaterial3D
+
+
+func _ready() -> void:
+	speed = KINDS[kind]["speed"]
+	_rng.randomize()
+	_body = add_body(KINDS[kind]["color"], 0.22, 0.95)
+	var orb := MeshInstance3D.new()
+	var s := SphereMesh.new()
+	s.radius = 0.07
+	s.height = 0.14
+	_orb_mat = StandardMaterial3D.new()
+	_orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	s.material = _orb_mat
+	orb.mesh = s
+	orb.position.y = 1.25
+	add_child(orb)
+
+func kind_name() -> String:
+	return KINDS[kind]["name"]
+
+func wage() -> int:
+	return KINDS[kind]["wage"]
+
+func _process(delta: float) -> void:
+	hunger = minf(100.0, hunger + Config.HUNGER_RATE * delta)
+	if state != State.SLEEPING:
+		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
+	_update_mood(delta)
+	match state:
+		State.IDLE:
+			_think -= delta
+			if _think <= 0.0:
+				_think = 0.5
+				_decide()
+		State.MOVING, State.LEAVING:
+			step_along_path(delta)
+			if not is_moving():
+				_arrived()
+		State.EATING:
+			_timer -= delta
+			if _timer <= 0.0:
+				if _olive and is_instance_valid(_olive) and map.ground_olives.has(_olive):
+					map.remove_olive(_olive)
+					feed()
+				_olive = null
+				_end_activity()
+		State.SLEEPING:
+			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
+			if energy >= 100.0 or hunger >= Config.STARVING_AT:
+				_end_activity()
+		State.WORKING:
+			_timer -= delta
+			if kind == Kind.ORACLE:
+				game.faith += Config.ORACLE_FAITH_RATE * delta
+			else:
+				xp += delta
+			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
+			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
+				_end_activity()
+	_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
+
+func _update_mood(delta: float) -> void:
+	if state == State.LEAVING:
+		return
+	var rate := Config.CONTENT_MOOD_RATE
+	if hunger >= Config.STARVING_AT:
+		rate = Config.STARVING_MOOD_RATE
+	if bed == NONE:
+		rate += Config.NO_BED_MOOD_RATE
+	if game and game.zeus and position.distance_to(game.zeus.position) <= Config.ZEUS_AURA_RADIUS:
+		rate += Config.ZEUS_MOOD_RATE
+	mood = clampf(mood + rate * delta, 0.0, 100.0)
+	if mood <= 0.0:
+		leave()
+
+func _decide() -> void:
+	if bed == NONE:
+		bed = map.assign_bed(self)
+	if hunger >= Config.HUNGRY_AT:
+		_olive = map.reserve_nearest_olive(cell(), self)
+		if _olive:
+			_goal = "eat"
+			if walk_to(_olive.cell()):
+				state = State.MOVING
+				return
+			_olive.reserved_by = null
+			_olive = null
+	if energy <= Config.TIRED_AT:
+		if bed != NONE:
+			_go("sleep", bed)
+		else:
+			_lie_down()   # no bed: sleep on the floor
+		return
+	var w := map.claim_spot(KINDS[kind]["work_room"], cell(), self)
+	if w != NONE:
+		_go("work", w)
+		return
+	var c := map.random_owned_near(cell(), 4, _rng)
+	if c != NONE and walk_to(c):
+		_goal = "wander"
+		state = State.MOVING
+
+func _go(goal: String, c: Vector2i) -> void:
+	_goal = goal
+	if goal != "sleep":
+		_spot = c
+	if walk_to(c):
+		state = State.MOVING
+	else:
+		_release()
+		state = State.IDLE
+
+func _arrived() -> void:
+	if state == State.LEAVING:
+		game.follower_left(self)
+		return
+	match _goal:
+		"eat":
+			if _olive and is_instance_valid(_olive) and map.ground_olives.has(_olive):
+				_timer = Config.EAT_TIME
+				state = State.EATING
+			else:
+				_end_activity()
+		"sleep":
+			_lie_down()
+		"work":
+			_timer = Config.WORK_SESSION
+			state = State.WORKING
+		_:
+			state = State.IDLE
+
+func _lie_down() -> void:
+	state = State.SLEEPING
+	_body.rotation.x = PI / 2
+	_body.position.y = 0.25
+
+func _end_activity() -> void:
+	_release()
+	_body.rotation.x = 0.0
+	_body.position.y = 0.475
+	state = State.IDLE
+	_think = 0.2
+
+func activity() -> String:
+	match state:
+		State.EATING: return "Eating"
+		State.SLEEPING: return "Sleeping"
+		State.WORKING: return "Praying" if kind == Kind.ORACLE else "Training"
+		State.LEAVING: return "Leaving"
+		State.MOVING:
+			match _goal:
+				"eat": return "Fetching food"
+				"sleep": return "Going to bed"
+				"work": return "Going to work"
+	return "Idle"
+
+func feed() -> void:
+	## Eating an olive: fills the belly (and heals, once there's combat).
+	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
+
+func olive_taken(o: Olive) -> void:
+	## The player snatched the olive we were walking to.
+	if _olive == o:
+		_olive = null
+		if state == State.MOVING or state == State.EATING:
+			_end_activity()
+
+func _release() -> void:
+	if _olive and is_instance_valid(_olive) and _olive.reserved_by == self:
+		_olive.reserved_by = null
+	_olive = null
+	if _spot != NONE:
+		map.release_spot(_spot, self)
+		_spot = NONE
+
+func pay(paid: bool) -> void:
+	mood = clampf(mood + (Config.PAID_MOOD_BOOST if paid else -Config.UNPAID_MOOD_HIT), 0.0, 100.0)
+	if mood <= 0.0:
+		leave()
+
+func leave() -> void:
+	## Gives up on your faith and walks out through the Pilgrim Gate.
+	if state == State.LEAVING:
+		return
+	_end_activity()
+	map.free_bed(self)
+	bed = NONE
+	state = State.LEAVING
+	if not walk_to(_exit()):
+		game.follower_left(self)
+
+func _exit() -> Vector2i:
+	return map.gate_center() if map.gate_owned else map.nearest_throne_cell(cell())
+
+func picked_up() -> void:
+	if state != State.LEAVING:
+		_end_activity()
+	super()
+
+func dropped(at: Vector3) -> void:
+	super(at)
+	if state == State.LEAVING:
+		walk_to(_exit())
+	else:
+		_think = 0.5
