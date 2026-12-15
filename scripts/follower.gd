@@ -250,6 +250,14 @@ func _check_fight(delta: float) -> bool:
 	step_along_path(delta)
 	return true
 
+func set_level(new_level: int, new_xp: float) -> void:
+	## Quiet version of levelling up, for loading a saved game.
+	level = clampi(new_level, 1, Config.LEVEL_XP.size())
+	xp = new_xp
+	var base: Array = KINDS[kind]["stats"]
+	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1))
+	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
+
 func gain_xp(n: float) -> void:
 	xp += n
 	while level < Config.LEVEL_XP.size() and xp >= Config.LEVEL_XP[level]:

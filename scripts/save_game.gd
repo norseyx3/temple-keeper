@@ -1,0 +1,160 @@
+class_name SaveGame
+extends RefCounted
+## Quicksave / quickload (F5 / F9). Saves the map, rooms, resources, timers and every
+## unit's place, health, level and needs to user://quicksave.json.
+## Jobs, paths, carried gold, olives on the floor and captives are not saved: units
+## simply pick new jobs after loading.
+
+const PATH := "user://quicksave.json"
+const VERSION := 1
+
+
+static func capture(g) -> Dictionary:
+	var m: GameMap = g.map
+	var rooms := []
+	for c in m.rooms:
+		rooms.append([c.x, c.y, m.rooms[c]])
+	var marked := []
+	for c in m.marked:
+		marked.append([c.x, c.y])
+	var acolytes := []
+	for a in g.acolytes:
+		if is_instance_valid(a) and not g.hand.has(a):
+			acolytes.append({"x": a.position.x, "z": a.position.z, "hp": a.hp})
+	var followers := []
+	for f in g.followers:
+		if is_instance_valid(f):
+			var p: Vector3 = f.position
+			if g.hand.has(f):
+				p = g.zeus.position if not g.zeus.dead else GameMap.cell_to_world(m.throne_cells[7])
+			followers.append({"kind": f.kind, "x": p.x, "z": p.z, "hp": f.hp, "xp": f.xp, "level": f.level,
+				"hunger": f.hunger, "energy": f.energy, "mood": f.mood})
+	var enemies := []
+	for e in g.enemies:
+		if is_instance_valid(e) and not e.dead:
+			enemies.append({"kind": e.kind, "x": e.position.x, "z": e.position.z, "hp": e.hp, "guard": e.guard,
+				"home": [e.home.x, e.home.y]})
+	var done := []
+	for i in g.objectives_done:
+		done.append(i)
+	return {
+		"version": VERSION,
+		"tiles": Array(m.tiles),
+		"revealed": Array(m.revealed),
+		"gate_owned": m.gate_owned,
+		"rooms": rooms,
+		"marked": marked,
+		"offerings": g.offerings, "faith": g.faith, "payday_in": g.payday_in,
+		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
+		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
+		"raid_in": g.raid_in, "raids_sent": g.raids_sent,
+		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
+			"respawn_in": g.zeus_respawn_in},
+		"poseidon": {"x": g.poseidon.position.x, "z": g.poseidon.position.z, "hp": g.poseidon.hp,
+			"dead": g.poseidon.dead, "respawn_in": g.poseidon_respawn_in},
+		"acolytes": acolytes, "followers": followers, "enemies": enemies,
+		"objectives_done": done,
+		"camera": [g.rig.position.x, g.rig.position.z],
+	}
+
+static func write(g) -> bool:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(capture(g)))
+	return true
+
+static func read() -> Dictionary:
+	if not FileAccess.file_exists(PATH):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if parsed is Dictionary and int(parsed.get("version", 0)) == VERSION:
+		return parsed
+	return {}
+
+static func apply(g, d: Dictionary) -> void:
+	## Load onto a freshly started level (main.gd's starting units are replaced).
+	var m: GameMap = g.map
+	for list in [g.acolytes, g.followers, g.enemies]:
+		for u in list:
+			if is_instance_valid(u):
+				u.queue_free()
+		list.clear()
+	g.hand.clear()
+	m.tiles = PackedInt32Array(d["tiles"])
+	m.revealed = PackedByteArray(d["revealed"])
+	m.gate_owned = d["gate_owned"]
+	m.rooms.clear()
+	m.room_counts.clear()
+	m.marked.clear()
+	m.reserved.clear()
+	m.diggers.clear()
+	m.dig_progress.clear()
+	m.occupied.clear()
+	m.bed_owner.clear()
+	m._rebuild_astar()
+	for r in d["rooms"]:
+		m.place_room(Vector2i(int(r[0]), int(r[1])), int(r[2]))
+	for c in d["marked"]:
+		m.set_mark(Vector2i(int(c[0]), int(c[1])), true)
+	m._dirty = true
+	if m.gate_owned:
+		g.on_gate_claimed()
+	g.offerings = int(d["offerings"])
+	g.faith = float(d["faith"])
+	g.payday_in = float(d["payday_in"])
+	g.summons = int(d["summons"])
+	g.zeus_deaths = int(d["zeus_deaths"])
+	g.raid_in = float(d["raid_in"])
+	g.raids_sent = int(d["raids_sent"])
+	g.objectives_done.clear()
+	for i in d["objectives_done"]:
+		g.objectives_done[int(i)] = true
+	# Thrones: re-apply damage so a broken throne looks broken.
+	g.throne_hp = Config.THRONE_HP
+	g.rival_throne_hp = Config.RIVAL_THRONE_HP
+	var th := float(d["throne_hp"])
+	if th < Config.THRONE_HP:
+		g._throne_alarm = 999.0
+		g.throne_hp = th + 0.001 if th > 0.0 else 0.001
+		g.damage_throne(0.001 if th > 0.0 else 1.0)
+	var rth := float(d["rival_throne_hp"])
+	if rth <= 0.0:
+		g.rival_throne_hp = 0.001
+		g.damage_rival_throne(1.0)
+	else:
+		g.rival_throne_hp = rth
+	for a in d["acolytes"]:
+		var u: Acolyte = g.spawn_acolyte(Vector2i.ZERO)
+		u.position = Vector3(float(a["x"]), 0, float(a["z"]))
+		u.hp = float(a["hp"])
+	for f in d["followers"]:
+		var u: Follower = g.spawn_follower(int(f["kind"]), Vector2i.ZERO)
+		u.position = Vector3(float(f["x"]), 0, float(f["z"]))
+		u.set_level(int(f["level"]), float(f["xp"]))
+		u.hp = minf(float(f["hp"]), u.max_hp)
+		u.hunger = float(f["hunger"])
+		u.energy = float(f["energy"])
+		u.mood = float(f["mood"])
+	for e in d["enemies"]:
+		var h: Array = e["home"]
+		var u: Enemy = g.spawn_enemy(int(e["kind"]), Vector2i(int(h[0]), int(h[1])), bool(e["guard"]))
+		u.position = Vector3(float(e["x"]), 0, float(e["z"]))
+		u.hp = float(e["hp"])
+	var z: Dictionary = d["zeus"]
+	g.zeus.position = Vector3(float(z["x"]), 0, float(z["z"]))
+	g.zeus.path.clear()
+	g.zeus.hp = float(z["hp"])
+	g.zeus.dead = bool(z["dead"])
+	g.zeus.visible = not g.zeus.dead
+	g.zeus_respawn_in = float(z["respawn_in"])
+	var p: Dictionary = d["poseidon"]
+	g.poseidon.position = Vector3(float(p["x"]), 0, float(p["z"]))
+	g.poseidon.hp = float(p["hp"])
+	g.poseidon.dead = bool(p["dead"])
+	g.poseidon.visible = not g.poseidon.dead
+	g.poseidon_respawn_in = float(p["respawn_in"])
+	for u in g.acolytes + g.followers + g.enemies + [g.zeus, g.poseidon]:
+		u._update_hp_bar()
+	var cam: Array = d["camera"]
+	g.rig.position = Vector3(float(cam[0]), 0, float(cam[1]))

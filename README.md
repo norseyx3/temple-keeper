@@ -33,6 +33,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | P or Space | Pause |
 | M | Sound on/off |
+| F5 / F9 | Quicksave / quickload (one slot) |
 | Esc | Back to digging |
 | F2 | Summon an extra Acolyte (testing only) |
 | Mouse wheel | Zoom |

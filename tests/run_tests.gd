@@ -447,6 +447,32 @@ func _rival_faith() -> void:
 	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
 	check(main.prison_space() == 2, "Cells freed after conversion")
 
+	# Quicksave and load onto a fresh level.
+	main.faith = 321.0
+	main.rival_throne_hp = 2500.0
+	var lv_f: Follower = main.followers[0]
+	var snap := SaveGame.capture(main)
+	var json_ok: bool = JSON.parse_string(JSON.stringify(snap)) is Dictionary
+	check(json_ok, "Save data is valid JSON")
+	var fresh = load("res://main.tscn").instantiate()
+	root.add_child(fresh)
+	await frames(2)
+	SaveGame.apply(fresh, JSON.parse_string(JSON.stringify(snap)))
+	await frames(2)
+	check(fresh.map.tiles == map.tiles and fresh.map.rooms.size() == map.rooms.size(), "Loaded map and rooms match (%d rooms)" % fresh.map.rooms.size())
+	check(fresh.followers.size() == main.followers.size() and fresh.acolytes.size() == main.acolytes.filter(func(a): return not main.hand.has(a)).size(), "Loaded units match")
+	var best_lvl := 0
+	for f in fresh.followers:
+		best_lvl = maxi(best_lvl, f.level)
+	var orig_lvl := 0
+	for f in main.followers:
+		orig_lvl = maxi(orig_lvl, f.level)
+	check(best_lvl == orig_lvl, "Follower levels kept (best %d)" % best_lvl)
+	check(absf(fresh.faith - 321.0) < 2.0 and is_equal_approx(fresh.rival_throne_hp, 2500.0), "Faith and Poseidon's Throne hp kept (%.1f, %d)" % [fresh.faith, int(fresh.rival_throne_hp)])
+	check(fresh.map.gate_owned == map.gate_owned, "Gate ownership kept")
+	fresh.queue_free()
+	await frames(2)
+
 	# Victory needs Poseidon dead AND his Throne destroyed.
 	main.poseidon.take_damage(100000.0)
 	check(main.poseidon.dead and main.result == "", "Poseidon down, but not victory yet")

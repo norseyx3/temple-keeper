@@ -86,6 +86,11 @@ func _ready() -> void:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_rival()
 	_build_hud()
+	if not pending_load.is_empty():
+		var d := pending_load
+		pending_load = {}
+		SaveGame.apply(self, d)
+		announce("Game loaded.", Color(0.8, 0.9, 1.0))
 
 func spawn_acolyte(c: Vector2i) -> Acolyte:
 	var a := Acolyte.new()
@@ -738,6 +743,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5: set_room_tool(Rooms.BARRACKS)
 			KEY_0: set_room_tool(Rooms.PRISON)
 			KEY_X: set_room_tool(Rooms.SELL)
+			KEY_F5:
+				announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
+			KEY_F9:
+				quickload()
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne until the real power exists.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
@@ -969,9 +978,31 @@ func _build_gate() -> void:
 	_gate_light.position = Vector3(0, 1.2, 0)
 	gate.add_child(_gate_light)
 	map.gate_claimed.connect(func():
-		_gate_light.light_color = Color(0.55, 0.75, 1.0)
-		_gate_light.light_energy = 2.0
+		on_gate_claimed()
 		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
+
+static var pending_load := {}   # a save to apply when the next level starts
+
+func quickload() -> void:
+	var d := SaveGame.read()
+	if d.is_empty():
+		announce("No saved game yet (F5 saves).", Color(1.0, 0.7, 0.5))
+		return
+	pending_load = d
+	var tree := get_tree()
+	tree.paused = false
+	var was_current := tree.current_scene == self
+	var fresh: Node = load("res://main.tscn").instantiate()
+	var parent := get_parent()
+	parent.remove_child(self)
+	parent.add_child(fresh)
+	if was_current:
+		tree.current_scene = fresh
+	queue_free()
+
+func on_gate_claimed() -> void:
+	_gate_light.light_color = Color(0.55, 0.75, 1.0)
+	_gate_light.light_energy = 2.0
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()

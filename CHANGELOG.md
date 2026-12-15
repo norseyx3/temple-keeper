@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.8: quicksave (iteration)
+- F5 saves, F9 loads (one slot, `user://quicksave.json`). It keeps the map and what you've explored, rooms, dig marks, Offerings, Faith, timers, both thrones, Zeus and Poseidon (including respawn timers), and every Acolyte, follower (level, hunger, energy, mood) and Tidecaller
+- Not saved: jobs in progress, gold being carried, olives on the floor and knocked-out captives. Everyone simply picks up new work after loading
+
 ## v0.4.7: floating numbers (iteration)
 - Damage floats up from anything hit (red when it's yours, white when it's theirs), healing in green, gold in yellow when Acolytes bank it, and "Level N!" on level-ups
 - Turn them off with `SHOW_POPS` in `scripts/config.gd`
