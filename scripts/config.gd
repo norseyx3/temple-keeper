@@ -191,7 +191,12 @@ const CALL_COST := 60
 const CALL_TIME := 30.0
 
 # Power unlocks (v0.4.19): lifetime Faith earned needed for each power. Others are available from the start.
-const POWER_UNLOCK := {2: 150, 3: 400, 4: 700}   # Divine Favor, Thunderclap, Call to Arms (Powers enum values)
+const POWER_UNLOCK := {2: 150, 3: 400, 4: 700, 5: 250}   # Divine Favor, Thunderclap, Call to Arms, Possess (Powers enum values)
+# Possess: see through a follower's eyes and fight with them yourself.
+const POSSESS_COST := 40          # Faith to enter...
+const POSSESS_DRAIN := 2.0        # ...and Faith per second while inside
+const POSSESS_BOOST := 1.3        # a possessed follower fights 30% harder
+const POSSESS_TURN := 0.004       # radians per pixel of mouse movement
 
 # Divine Prod (v0.4.20): middle-click or Ctrl+click one of your units
 const PROD_TIME := 12.0        # seconds of hurrying

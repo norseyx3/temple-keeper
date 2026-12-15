@@ -87,8 +87,8 @@ func _process(delta: float) -> void:
 	if state != State.SLEEPING:
 		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
 	_update_mood(delta)
-	if stunned > 0.0:
-		return
+	if stunned > 0.0 or possessed:
+		return   # possessed: the player moves and fights for them (main.gd)
 	if _check_fight(delta):
 		_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
 		return

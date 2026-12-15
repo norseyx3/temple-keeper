@@ -19,6 +19,7 @@ var dead := false
 var stunned := 0.0        # seconds left
 var favor := 0.0          # seconds of Divine Favor left
 var prodded := 0.0        # seconds of Divine Prod left
+var possessed := false    # the player is steering this unit (Possess power)
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var _hp_mat: StandardMaterial3D
@@ -67,6 +68,8 @@ func strength() -> float:
 	var s := Config.FAVOR_BOOST if favor > 0.0 else 1.0
 	if prodded > 0.0:
 		s *= Config.PROD_BOOST
+	if possessed:
+		s *= Config.POSSESS_BOOST
 	if self is Follower and Blessings.has("bronze"):
 		s *= 1.15
 	var z := Zeus.instance

@@ -372,6 +372,7 @@ func power_base_cost(p: int) -> int:
 		Powers.FAVOR: return Config.FAVOR_COST
 		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
 		Powers.CALL: return Config.CALL_COST
+		Powers.POSSESS: return Config.POSSESS_COST
 	return 0
 
 func power_cost(p: int, at: Vector3) -> int:
@@ -445,8 +446,142 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 			Effects.banner(self, at, Config.CALL_TIME)
 			Sfx.ui("alarm", -8.0)
 			announce("Call to Arms! %d follower(s) are on their way." % n, Color(1.0, 0.8, 0.4))
+		Powers.POSSESS:
+			if not (target is Follower) or target.dead or hand.has(target):
+				return false
+			faith -= cost
+			select_power(-1)
+			start_possession(target)
+			return true
 	faith -= cost
 	return true
+
+# ---------- possession (v0.4.28) ----------
+
+var possessed: Follower = null
+var _possess_cam: Camera3D
+var _crosshair: Label
+
+func start_possession(f: Follower) -> void:
+	if possessed:
+		end_possession()
+	possessed = f
+	f.possessed = true
+	f._end_activity()
+	f.state = Follower.State.IDLE
+	f.path.clear()
+	f.foe = null
+	_possess_cam = Camera3D.new()
+	_possess_cam.fov = 70.0
+	f.add_child(_possess_cam)
+	# Just behind and above the follower's head, looking the way they face (+Z).
+	_possess_cam.position = Vector3(0, 2.1, -2.0)
+	_possess_cam.rotation = Vector3(deg_to_rad(-24.0), PI, 0)
+	_possess_cam.current = true
+	rig.set_process(false)
+	rig.set_process_unhandled_input(false)
+	zeus.selected = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_crosshair = Label.new()
+	_crosshair.text = "+"
+	_crosshair.add_theme_font_size_override("font_size", 28)
+	_crosshair.add_theme_color_override("font_outline_color", Color.BLACK)
+	_crosshair.add_theme_constant_override("outline_size", 4)
+	_crosshair.anchor_left = 0.5
+	_crosshair.anchor_top = 0.5
+	_crosshair.anchor_right = 0.5
+	_crosshair.anchor_bottom = 0.5
+	_crosshair.position = Vector2(-8, -95)   # above the follower's head
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.get_parent().add_child(_crosshair)
+	Sfx.ui("favor", -6.0)
+	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves. (-%d Faith/s)" % [f.kind_name(), int(Config.POSSESS_DRAIN)], Color(0.8, 0.9, 1.0))
+
+func end_possession() -> void:
+	if possessed == null:
+		return
+	if is_instance_valid(possessed):
+		possessed.possessed = false
+		possessed.path.clear()
+		rig.position = Vector3(possessed.position.x, 0, possessed.position.z)
+	possessed = null
+	if is_instance_valid(_possess_cam):
+		_possess_cam.queue_free()
+	_possess_cam = null
+	if is_instance_valid(_crosshair):
+		_crosshair.queue_free()
+	_crosshair = null
+	rig.camera.current = true
+	rig.set_process(true)
+	rig.set_process_unhandled_input(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _tick_possession(delta: float) -> void:
+	var f := possessed
+	if not is_instance_valid(f) or f.dead or not zeus_alive() or result != "":
+		end_possession()
+		return
+	faith -= Config.POSSESS_DRAIN * delta
+	if faith <= 0.0:
+		faith = 0.0
+		end_possession()
+		announce("Your Faith ran out and the vision fades.", Color(1.0, 0.7, 0.5))
+		return
+	if f.stunned > 0.0:
+		return
+	var move := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): move.y += 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): move.y -= 1
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): move.x += 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): move.x -= 1
+	if Input.is_physical_key_pressed(KEY_Q): f.rotation.y += 2.0 * delta
+	if Input.is_physical_key_pressed(KEY_E): f.rotation.y -= 2.0 * delta
+	if move != Vector2.ZERO:
+		possess_step(move.normalized(), delta)
+
+func possess_step(move: Vector2, delta: float) -> void:
+	## move.y = forward, move.x = left, relative to where the follower faces.
+	var f := possessed
+	var fwd := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
+	var left := Vector3(fwd.z, 0, -fwd.x)
+	var step := (fwd * move.y + left * move.x) * f.speed * 1.2 * delta
+	# Slide along walls: try each axis on its own.
+	for d in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
+		var p: Vector3 = f.position + d
+		var probe: Vector3 = p + d.normalized() * 0.25 if d.length() > 0.0 else p
+		if map.is_walkable(GameMap.world_to_cell(probe)):
+			f.position = p
+
+func possess_strike() -> bool:
+	## Attack the enemy most in front of the possessed follower, if one is in reach.
+	var f := possessed
+	if f == null or not is_instance_valid(f):
+		return false
+	var fwd := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
+	var best: Unit = null
+	var best_score := -1.0
+	for e in enemies_near(f.position, f.attack_range + 0.4):
+		var to: Vector3 = e.position - f.position
+		to.y = 0
+		var facing := fwd.dot(to.normalized()) if to.length() > 0.01 else 1.0
+		if facing > 0.5 and facing > best_score:
+			best = e
+			best_score = facing
+	if best and f._attack_timer <= 0.0:
+		var keep_yaw := f.rotation.y
+		f.attack(best)
+		f.rotation.y = keep_yaw
+		return true
+	# Hoplites can also hack at Poseidon's Throne.
+	if f.kind == Follower.Kind.HOPLITE and f._attack_timer <= 0.0:
+		var tc: Vector2i = rival_throne_near(f.position, 1.6)
+		if tc.x >= 0:
+			f._attack_timer = f.attack_cooldown
+			damage_rival_throne(f.damage * f.strength() * Config.FOLLOWER_THRONE_FACTOR)
+			Sfx.at("hit", f.position, -6.0)
+			return true
+	return false
 
 func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 	var out: Array[Unit] = []
@@ -790,6 +925,8 @@ func _process(delta: float) -> void:
 		_update_hud(0.0)
 		return
 	_tick_economy(delta)
+	if possessed:
+		_tick_possession(delta)
 	_tick_zeus(delta)
 	_tick_rival(delta)
 	_tick_alerts(delta)
@@ -834,6 +971,27 @@ func _process(delta: float) -> void:
 		map.set_preview(one)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if possessed:
+		if event is InputEventMouseMotion:
+			possessed.rotation.y -= event.relative.x * Config.POSSESS_TURN
+			return
+		if event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				possess_strike()
+			elif event.button_index == MOUSE_BUTTON_RIGHT:
+				end_possession()
+			return
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.physical_keycode:
+				KEY_ESCAPE, KEY_V:
+					end_possession()
+				KEY_P, KEY_SPACE:
+					toggle_pause()
+				KEY_F:
+					cycle_speed()
+				KEY_M:
+					announce("Sound off." if sfx.toggle_mute() else "Sound on.")
+		return
 	if event is InputEventMouseButton:
 		var c := _mouse_cell(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -913,6 +1071,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_C: select_power(Powers.CALL)
+			KEY_V: select_power(Powers.POSSESS)
 			KEY_J:
 				if last_event_at != Vector3.INF:
 					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
@@ -1270,6 +1429,11 @@ func _update_hud(delta: float) -> void:
 	var mp := get_viewport().get_mouse_position()
 	_tooltip.position = mp + Vector2(18, 14)
 	_tooltip.text = "" if mp.x < SidePanel.WIDTH or result != "" else _describe_under(mp)
+	if possessed and is_instance_valid(possessed):
+		var size := get_viewport().get_visible_rect().size
+		_tooltip.position = Vector2(SidePanel.WIDTH + 24, size.y - 80)
+		_tooltip.text = "Possessing a %s (level %d)   hp %d / %d   Faith %d   |   WASD walk  mouse or Q/E turn  click strike  Esc leave" % [
+			possessed.kind_name(), possessed.level, int(possessed.hp), int(possessed.max_hp), int(faith)]
 
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
@@ -1340,7 +1504,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms. Favor, Thunderclap and Call to Arms unlock as you earn Faith (150 / 400 / 700 in total). Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it drains Faith while you stay. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.

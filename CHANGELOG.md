@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.28: Possess (iteration)
+- New power **Possess** (V, unlocks at 250 Faith earned): click a follower and the camera drops in just behind them
+  - WASD walk, mouse (or Q/E) turns, left-click strikes the enemy in front (Archers shoot), Esc or right-click leaves
+  - Hoplites can hack at Poseidon's Throne while possessed
+  - The possessed follower fights 30% harder; it costs 40 Faith to enter and 2 Faith a second to stay
+  - Ends by itself when Faith runs out, the follower dies or Zeus falls
+- A status line at the bottom shows hp and Faith while you are inside
+
 ## v0.4.27: polish (iteration)
 - Advisor has three new tips: build an Archery Range when raids keep killing followers, spend piled-up Faith on Blessings, and a hint about relics if none is found after 10 minutes
 - The hover tooltip no longer shows through the Victory/Defeat screen

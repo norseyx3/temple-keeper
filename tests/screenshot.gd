@@ -95,6 +95,13 @@ func _run() -> void:
 		for i in 3:
 			main.spawn_follower(Follower.Kind.ARCHER, home + Vector2i(2, 2))
 		main.rig.zoom = 7.0
+	if args.size() > 1 and args[1] == "possess":
+		main.faith = 400.0
+		var pf: Follower = main.followers[0]
+		pf.position = GameMap.cell_to_world(home + Vector2i(-2, 3))
+		pf.rotation.y = 0.0
+		main.start_possession(pf)
+		main.faith = 400.0
 	if args.size() > 1 and args[1] == "relic":
 		main.map.reveal_all()
 		var rc: Vector2i = main.map.relics.keys()[0]

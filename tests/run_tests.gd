@@ -551,6 +551,39 @@ func _rival_faith() -> void:
 	for f in main.followers:
 		f.muster_left = 0.0
 
+	# Possess: steer a follower yourself.
+	main.faith = 500.0
+	var pf: Follower = main.followers[0]
+	check(main.cast_power(Powers.POSSESS, pf.cell(), pf) and main.possessed == pf and pf.possessed, "Possessed a %s" % pf.kind_name())
+	check(main._possess_cam != null and main._possess_cam.current, "The view moves behind their eyes")
+	var faith_in: float = main.faith
+	await frames(60)
+	check(main.faith < faith_in - Config.POSSESS_DRAIN * 0.8 and pf.state == Follower.State.IDLE and pf.path.is_empty(), "Possession drains Faith and the follower's own mind rests")
+	# Face an open direction and walk.
+	var open_dir := Vector2i.ZERO
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if map.is_walkable(pf.cell() + d) and map.is_walkable(pf.cell() + d * 2):
+			open_dir = d
+	pf.rotation.y = atan2(float(open_dir.x), float(open_dir.y))
+	var p_from: Vector3 = pf.position
+	for i in 20:
+		main.possess_step(Vector2(0, 1), 1.0 / 60.0)
+	check(open_dir != Vector2i.ZERO and pf.position.distance_to(p_from) > 0.5, "WASD walks the possessed follower (%.2f)" % pf.position.distance_to(p_from))
+	pf.rotation.y = atan2(float(open_dir.x), float(open_dir.y))
+	var vic: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, pf.cell())
+	vic.set_process(false)
+	vic.position = pf.position + Vector3(open_dir.x, 0, open_dir.y) * 0.8
+	pf._attack_timer = 0.0
+	var vic_hp: float = vic.hp
+	check(main.possess_strike() and vic.hp < vic_hp, "Clicking strikes the enemy in front (hp %d -> %d)" % [int(vic_hp), int(vic.hp)])
+	vic.take_damage(1e6)
+	main.end_possession()
+	check(main.possessed == null and not pf.possessed and main.rig.camera.current, "Esc leaves and the view returns")
+	main.faith = 0.02
+	main.start_possession(pf)
+	await frames(10)
+	check(main.possessed == null, "Running out of Faith ends possession")
+
 	# Zeus's presence and guard order.
 	var near_f: Follower = main.followers[0]
 	near_f.favor = 0.0
