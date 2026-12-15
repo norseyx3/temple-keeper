@@ -171,6 +171,19 @@ func _end_activity() -> void:
 	state = State.IDLE
 	_think = 0.2
 
+func activity() -> String:
+	match state:
+		State.EATING: return "Eating"
+		State.SLEEPING: return "Sleeping"
+		State.WORKING: return "Praying" if kind == Kind.ORACLE else "Training"
+		State.LEAVING: return "Leaving"
+		State.MOVING:
+			match _goal:
+				"eat": return "Fetching food"
+				"sleep": return "Going to bed"
+				"work": return "Going to work"
+	return "Idle"
+
 func feed() -> void:
 	## Eating an olive: fills the belly (and heals, once there's combat).
 	hunger = maxf(0.0, hunger - Config.MEAL_FILL)

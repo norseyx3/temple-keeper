@@ -1,0 +1,255 @@
+class_name SidePanel
+extends PanelContainer
+## The left-hand control panel: resources, minimap, and tabs for Rooms, Powers and
+## Followers. Layout inspired by classic keeper games, with its own look.
+
+const WIDTH := 300
+const BG := Color(0.09, 0.08, 0.10, 0.94)
+const GOLD := Color(1.0, 0.82, 0.35)
+const FAITH := Color(0.55, 0.78, 1.0)
+
+var game: Node
+var minimap: TextureRect
+var _img: Image
+var _tex: ImageTexture
+var _offer_bar: ProgressBar
+var _offer_label: Label
+var _faith_label: Label
+var _status: Label
+var _hand_label: Label
+var _tool_label: Label
+var _room_buttons := {}
+var _room_counts := {}
+var _power_buttons := {}
+var _follower_rows := {}
+var _map_timer := 0.0
+
+
+func setup(g: Node) -> void:
+	game = g
+	custom_minimum_size = Vector2(WIDTH, 0)
+	anchor_bottom = 1.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = BG
+	sb.border_color = Color(0.55, 0.45, 0.25)
+	sb.border_width_right = 2
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	add_theme_stylebox_override("panel", sb)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	add_child(col)
+
+	var title := Label.new()
+	title.text = "TEMPLE OF ZEUS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", GOLD)
+	col.add_child(title)
+
+	# Minimap: click to move the camera there.
+	minimap = TextureRect.new()
+	minimap.custom_minimum_size = Vector2(WIDTH - 20, WIDTH - 20)
+	minimap.stretch_mode = TextureRect.STRETCH_SCALE
+	minimap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
+	minimap.gui_input.connect(_on_minimap_input)
+	col.add_child(minimap)
+	_img = Image.create(Config.MAP_W, Config.MAP_H, false, Image.FORMAT_RGB8)
+	_tex = ImageTexture.create_from_image(_img)
+	minimap.texture = _tex
+
+	# Resources.
+	_offer_label = _label(col, "", 16, GOLD)
+	_offer_bar = ProgressBar.new()
+	_offer_bar.show_percentage = false
+	_offer_bar.custom_minimum_size = Vector2(0, 8)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = GOLD
+	_offer_bar.add_theme_stylebox_override("fill", fill)
+	col.add_child(_offer_bar)
+	_faith_label = _label(col, "", 16, FAITH)
+	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
+
+	# Tabs.
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(tabs)
+	tabs.add_child(_rooms_tab())
+	tabs.add_child(_powers_tab())
+	tabs.add_child(_followers_tab())
+
+	_tool_label = _label(col, "", 13, Color(0.9, 0.9, 0.7))
+	_hand_label = _label(col, "", 13, Color(0.9, 0.8, 0.6))
+	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _label(parent: Control, text: String, size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	parent.add_child(l)
+	return l
+
+func _button(text: String, toggle := false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = toggle
+	b.focus_mode = Control.FOCUS_NONE
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return b
+
+func _rooms_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Rooms"
+	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5"}
+	for r in Rooms.INFO:
+		var row := HBoxContainer.new()
+		var b := _button("%s  %s  (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]], true)
+		b.pressed.connect(func(): game.set_room_tool(r))
+		row.add_child(b)
+		var n := Label.new()
+		n.custom_minimum_size = Vector2(36, 0)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_child(n)
+		box.add_child(row)
+		_room_buttons[r] = b
+		_room_counts[r] = n
+	var sell := _button("X  Sell rooms (half back)", true)
+	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
+	box.add_child(sell)
+	_room_buttons[Rooms.SELL] = sell
+	var dig := _button("Esc  Dig tool", false)
+	dig.pressed.connect(func(): game.set_room_tool(-1))
+	box.add_child(dig)
+	return box
+
+func _powers_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Powers"
+	var info := Label.new()
+	info.name = "PowersInfo"
+	info.text = "Zeus's powers arrive in v0.3.0."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(info)
+	return box
+
+func _followers_tab() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Followers"
+	var hint := Label.new()
+	hint.text = "Click a row to pick one up.\nRight-click a row to find one."
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.modulate = Color(1, 1, 1, 0.7)
+	box.add_child(hint)
+	for key in ["Acolyte", "Hoplite", "Oracle"]:
+		var b := _button("")
+		b.add_theme_font_size_override("font_size", 13)
+		b.gui_input.connect(func(e: InputEvent):
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+				game.focus_next(key))
+		b.pressed.connect(func(): game.pick_up_next(key))
+		box.add_child(b)
+		_follower_rows[key] = b
+	return box
+
+func set_tool(t: int) -> void:
+	for k in _room_buttons:
+		_room_buttons[k].button_pressed = (k == t)
+
+func refresh(delta: float) -> void:
+	var cap: int = game.storage_capacity()
+	_offer_label.text = "Offerings  %d / %d" % [game.offerings, cap]
+	_offer_bar.max_value = cap
+	_offer_bar.value = game.offerings
+	_faith_label.text = "Faith  %d" % int(game.faith)
+	_status.text = "Beds free %d    Olives on floor %d\nPayday in %ds    Gate %s" % [
+		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
+		"open" if game.map.gate_owned else "not claimed"]
+	for r in _room_counts:
+		_room_counts[r].text = str(game.map.room_count(r))
+	_refresh_followers()
+	var t: int = game.room_tool
+	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build " + Rooms.INFO[t]["label"]))
+	var names: Array[String] = []
+	for item in game.hand:
+		names.append(item.kind_name() if item is Follower else ("Acolyte" if item is Acolyte else "Olive"))
+	_hand_label.text = "In hand: " + (", ".join(names) if not names.is_empty() else "nothing")
+	_map_timer -= delta
+	if _map_timer <= 0.0:
+		_map_timer = 0.25
+		_draw_minimap()
+
+func _refresh_followers() -> void:
+	var groups := {"Acolyte": game.acolytes.duplicate()}
+	for f in game.followers:
+		groups[f.kind_name()] = groups.get(f.kind_name(), []) + [f]
+	for key in _follower_rows:
+		var list: Array = groups.get(key, [])
+		var acts := {}
+		var mood := 0.0
+		for u in list:
+			var a: String = u.activity()
+			acts[a] = acts.get(a, 0) + 1
+			if u is Follower:
+				mood += u.mood
+		var parts: Array[String] = []
+		for a in acts:
+			parts.append("%s %d" % [a.to_lower(), acts[a]])
+		var head := "%s  x%d" % [key + "s", list.size()]
+		if key != "Acolyte" and list.size() > 0:
+			head += "   mood %d%%" % int(mood / list.size())
+		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
+
+func _tile_color(map: GameMap, c: Vector2i) -> Color:
+	var t := map.get_tile(c)
+	if t == Tiles.CLAIMED and map.rooms.has(c):
+		return Rooms.INFO[map.rooms[c]]["color"].lightened(0.25)
+	if map.marked.has(c):
+		return Color(0.9, 0.75, 0.2)
+	match t:
+		Tiles.ROCK: return Color(0.22, 0.18, 0.15)
+		Tiles.FORTIFIED: return Color(0.42, 0.40, 0.38)
+		Tiles.BEDROCK: return Color(0.05, 0.05, 0.06)
+		Tiles.GOLD: return Color(0.75, 0.6, 0.15)
+		Tiles.DIRT: return Color(0.45, 0.33, 0.22)
+		Tiles.CLAIMED: return Color(0.75, 0.73, 0.68)
+		Tiles.THRONE: return Color(0.4, 0.5, 0.8)
+		Tiles.GATE: return Color(0.6, 0.8, 1.0) if map.gate_owned else Color(0.55, 0.55, 0.55)
+		Tiles.WATER: return Color(0.12, 0.3, 0.5)
+	return Color.MAGENTA
+
+func _draw_minimap() -> void:
+	var map: GameMap = game.map
+	for y in map.height:
+		for x in map.width:
+			_img.set_pixel(x, y, _tile_color(map, Vector2i(x, y)))
+	for a in game.acolytes:
+		_dot(a.cell(), Color(0.95, 0.9, 0.75))
+	for f in game.followers:
+		_dot(f.cell(), Follower.KINDS[f.kind]["color"].lightened(0.3))
+	var enemies = game.get("enemies")
+	if enemies != null:
+		for e in enemies:
+			if is_instance_valid(e):
+				_dot(e.cell(), Color(1.0, 0.2, 0.2))
+	_dot(game.zeus.cell(), Color(1, 1, 1))
+	# Camera position.
+	var cam := GameMap.world_to_cell(game.rig.position)
+	for d in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
+		_dot(cam + d, Color(0.4, 1.0, 1.0))
+	_tex.update(_img)
+
+func _dot(c: Vector2i, col: Color) -> void:
+	if c.x >= 0 and c.y >= 0 and c.x < _img.get_width() and c.y < _img.get_height():
+		_img.set_pixelv(c, col)
+
+func _on_minimap_input(e: InputEvent) -> void:
+	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var p: Vector2 = e.position / minimap.size * Vector2(Config.MAP_W, Config.MAP_H)
+		game.rig.position = Vector3(p.x, 0, p.y)

@@ -16,7 +16,6 @@ var room_tool := -1          # -1 = digging; a Rooms type; or Rooms.SELL
 var payday_in := Config.PAYDAY_INTERVAL
 var _arrival_in := Config.ARRIVAL_INTERVAL
 var _rng := RandomNumberGenerator.new()
-var _room_buttons := {}
 
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
@@ -31,7 +30,9 @@ var _right_dragging := false
 var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
 var _gate_light: OmniLight3D
-var _hud: Label
+var panel: SidePanel
+var _tooltip: Label
+var _focus_index := -1
 
 
 func _ready() -> void:
@@ -147,7 +148,7 @@ func _tick_economy(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_tick_economy(delta)
-	_update_hud()
+	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
@@ -252,8 +253,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_room_tool(t: int) -> void:
 	room_tool = -1 if t == room_tool else t
-	for k in _room_buttons:
-		_room_buttons[k].button_pressed = (k == room_tool)
+	if panel:
+		panel.set_tool(room_tool)
 
 func _apply_tool(c: Vector2i) -> void:
 	if room_tool == -1:
@@ -471,47 +472,67 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	_hud = Label.new()
-	_hud.position = Vector2(16, 12)
-	_hud.add_theme_font_size_override("font_size", 20)
-	layer.add_child(_hud)
-	var bar := HBoxContainer.new()
-	bar.anchor_top = 1.0
-	bar.anchor_bottom = 1.0
-	bar.position = Vector2(16, -92)
-	bar.add_theme_constant_override("separation", 6)
-	layer.add_child(bar)
-	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5"}
-	for r in Rooms.INFO:
-		_add_room_button(bar, r, "%s  %s (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]])
-	_add_room_button(bar, Rooms.SELL, "X  Sell (half back)")
+	panel = SidePanel.new()
+	layer.add_child(panel)
+	panel.setup(self)
+	_tooltip = Label.new()
+	_tooltip.add_theme_font_size_override("font_size", 14)
+	_tooltip.add_theme_color_override("font_outline_color", Color.BLACK)
+	_tooltip.add_theme_constant_override("outline_size", 4)
+	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_tooltip)
 	var help := Label.new()
-	help.text = "Left-drag: dig marks, or paint the chosen room (Shift: rectangle)   |   Click a follower: pick up, right-click: drop   |   Click Zeus, right-click: move   |   Right-drag / WASD: pan   Hold Q/E: rotate   Wheel: zoom   |   F2: extra Acolyte (test)"
-	help.add_theme_font_size_override("font_size", 14)
-	help.modulate = Color(1, 1, 1, 0.75)
+	help.text = "Left-drag: dig, or paint the chosen room (Shift: rectangle)   |   Left-click: pick up   Right-click: drop / move Zeus   |   Right-drag, WASD: pan   Hold Q/E: rotate   Wheel: zoom   |   F2: test Acolyte"
+	help.add_theme_font_size_override("font_size", 13)
+	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
 	help.anchor_bottom = 1.0
-	help.position = Vector2(16, -34)
+	help.position = Vector2(SidePanel.WIDTH + 16, -28)
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(help)
 
-func _add_room_button(bar: HBoxContainer, r: int, text: String) -> void:
-	var b := Button.new()
-	b.text = text
-	b.toggle_mode = true
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(func(): set_room_tool(r))
-	bar.add_child(b)
-	_room_buttons[r] = b
+func _update_hud(delta: float) -> void:
+	panel.refresh(delta)
+	var mp := get_viewport().get_mouse_position()
+	_tooltip.position = mp + Vector2(18, 14)
+	_tooltip.text = "" if mp.x < SidePanel.WIDTH else _describe_under(mp)
 
-func _update_hud() -> void:
-	var counts := {}
-	for f in followers:
-		counts[f.kind_name()] = counts.get(f.kind_name(), 0) + 1
-	var tool_name := "Dig"
-	if room_tool == Rooms.SELL:
-		tool_name = "Sell rooms"
-	elif room_tool >= 0:
-		tool_name = "Build " + Rooms.INFO[room_tool]["label"]
-	_hud.text = "Offerings: %d / %d     Faith: %d     Olives on floor: %d     Beds free: %d     Payday in %ds\nAcolytes: %d     Hoplites: %d     Oracles: %d     In hand: %d     Tool: %s" % [
-		offerings, storage_capacity(), int(faith), map.ground_olives.size(), map.free_beds(), int(payday_in),
-		acolytes.size(), counts.get("Hoplite", 0), counts.get("Oracle", 0), hand.size(), tool_name]
+func _describe_under(mp: Vector2) -> String:
+	var u := _unit_under(mp)
+	if u is Follower:
+		return "%s: %s\nmood %d   hunger %d   energy %d" % [u.kind_name(), u.activity(), int(u.mood), int(u.hunger), int(u.energy)]
+	if u is Acolyte:
+		return "Acolyte: " + u.activity()
+	if u == zeus:
+		return "Zeus" + (" (selected: right-click to move)" if zeus.selected else " (click to select)")
+	var c := _mouse_cell(mp)
+	if not map.in_bounds(c):
+		return ""
+	var t := map.get_tile(c)
+	var text: String = Tiles.INFO[t]["name"].capitalize().replace("_", " ")
+	if map.rooms.has(c):
+		text = Rooms.INFO[map.rooms[c]]["label"]
+	elif t == Tiles.GATE:
+		text = "Pilgrim Gate" + ("" if map.gate_owned else " (claim it to let followers in)")
+	elif t == Tiles.THRONE:
+		text = "Throne of Olympus"
+	if map.marked.has(c):
+		text += " (marked for digging)"
+	return text
+
+func pick_up_next(kind_name: String) -> void:
+	## Side panel: grab the next follower of this kind, idle ones first.
+	var pool: Array = acolytes if kind_name == "Acolyte" else followers.filter(func(f): return f.kind_name() == kind_name)
+	pool = pool.filter(func(u): return not hand.has(u))
+	if pool.is_empty():
+		return
+	pool.sort_custom(func(a, b): return a.activity() == "Idle" and b.activity() != "Idle")
+	pick_up(pool[0])
+
+func focus_next(kind_name: String) -> void:
+	## Side panel: jump the camera to followers of this kind, one after another.
+	var pool: Array = acolytes if kind_name == "Acolyte" else followers.filter(func(f): return f.kind_name() == kind_name)
+	if pool.is_empty():
+		return
+	_focus_index = (_focus_index + 1) % pool.size()
+	rig.position = Vector3(pool[_focus_index].position.x, 0, pool[_focus_index].position.z)

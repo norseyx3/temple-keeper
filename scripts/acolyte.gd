@@ -127,6 +127,16 @@ func _drop_job() -> void:
 	_think = 0.0
 	_body.position.y = 0.35
 
+func activity() -> String:
+	if carrying > 0 and job.get("type", "") != "dig":
+		return "Carrying gold"
+	match job.get("type", ""):
+		"dig": return "Digging"
+		"claim": return "Claiming"
+		"fortify": return "Fortifying"
+		"deliver": return "Carrying gold"
+	return "Idle"
+
 func picked_up() -> void:
 	_drop_job()
 	super()
