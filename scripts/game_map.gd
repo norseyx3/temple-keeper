@@ -390,11 +390,7 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 					diggers[n] = crew
 					return {"type": "dig", "target": n, "stand": c}
 		if fortify_job.is_empty() and is_owned(c):
-			for d in DIRS:
-				var w: Vector2i = c + d
-				if get_tile(w) == Tiles.ROCK and not marked.has(w) and not reserved.has(w):
-					fortify_job = {"type": "fortify", "target": w, "stand": c}
-					break
+			fortify_job = _fortify_job_at(c)
 		if claim_job.is_empty() and get_tile(c) in [Tiles.DIRT, Tiles.RIVAL_FLOOR] and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
 		if claim_job.is_empty() and get_tile(c) == Tiles.GATE and not gate_owned and not reserved.has(c) and _touches_owned(c):
@@ -409,6 +405,53 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 	if not job.is_empty():
 		reserved[job["target"]] = worker
 	return job
+
+const DIAGONALS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+
+func _fortifiable(w: Vector2i) -> bool:
+	return get_tile(w) == Tiles.ROCK and not marked.has(w) and not reserved.has(w)
+
+func _fortify_job_at(c: Vector2i) -> Dictionary:
+	## A wall to fortify from owned floor tile c: rock beside it, or the rock corner where
+	## two fortified walls meet diagonally across from it (so corners get finished too).
+	for d in DIRS:
+		var w: Vector2i = c + d
+		if _fortifiable(w):
+			return {"type": "fortify", "target": w, "stand": c}
+	for dd in DIAGONALS:
+		var w: Vector2i = c + dd
+		if _fortifiable(w) and get_tile(c + Vector2i(dd.x, 0)) == Tiles.FORTIFIED and get_tile(c + Vector2i(0, dd.y)) == Tiles.FORTIFIED:
+			return {"type": "fortify", "target": w, "stand": c}
+	return {}
+
+func find_job_near(center: Vector2i, worker: Object) -> Dictionary:
+	## Jobs within 1 tile of center (where the player dropped an Acolyte), in the usual
+	## order dig > claim > fortify. Empty if there's nothing to do there.
+	var area: Array[Vector2i] = []
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			area.append(center + Vector2i(x, y))
+	for n in area:
+		if marked.has(n):
+			var crew: Array = diggers.get(n, [])
+			if crew.size() < Config.MAX_DIGGERS and not crew.has(worker):
+				for d in DIRS:
+					if is_walkable(n + d):
+						crew.append(worker)
+						diggers[n] = crew
+						return {"type": "dig", "target": n, "stand": n + d}
+	for n in area:
+		var t := get_tile(n)
+		if ((t in [Tiles.DIRT, Tiles.RIVAL_FLOOR]) or (t == Tiles.GATE and not gate_owned)) and not reserved.has(n) and _touches_owned(n):
+			reserved[n] = worker
+			return {"type": "claim", "target": n, "stand": n}
+	for n in area:
+		if is_owned(n):
+			var job := _fortify_job_at(n)
+			if not job.is_empty() and Vector2(job["target"] - center).length() <= 1.5:
+				reserved[job["target"]] = worker
+				return job
+	return {}
 
 func release(c: Vector2i, worker: Object) -> void:
 	if reserved.get(c) == worker:

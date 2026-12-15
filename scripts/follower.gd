@@ -3,11 +3,14 @@ extends Unit
 ## A devotee who joined your faith: picks up olives to eat, sleeps in the Dormitory,
 ## trains (Hoplite) or prays (Oracle), expects wages, and leaves if unhappy.
 
-enum Kind { HOPLITE, ORACLE, ARCHER }
+enum Kind { HOPLITE, ORACLE, ARCHER, SUPPLICANT }
 const KINDS := {
 	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS, "stats": Config.HOPLITE_STATS},
 	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE, "stats": Config.ORACLE_STATS},
 	Kind.ARCHER:  {"name": "Archer",  "color": Color(0.36, 0.52, 0.30), "speed": 2.8, "wage": 35, "work_room": Rooms.RANGE, "stats": Config.ARCHER_STATS},
+	# Supplicants come when you have none of the rooms the others need, only temple floor.
+	# They need no bed and pray beside the Throne.
+	Kind.SUPPLICANT: {"name": "Supplicant", "color": Color(0.66, 0.6, 0.5), "speed": 2.4, "wage": 10, "work_room": -1, "stats": Config.SUPPLICANT_STATS},
 }
 const NONE := Vector2i(-1, -1)
 
@@ -56,6 +59,9 @@ func _ready() -> void:
 		add_part(cyl(0.015, 0.015, 1.3), Vector3(0.26, 0.65, 0.05), Color(0.45, 0.32, 0.2))       # spear shaft
 		add_part(prism(Vector3(0.07, 0.14, 0.02)), Vector3(0.26, 1.36, 0.05), bronze, Vector3.ZERO, true)
 		_crest = add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
+	elif kind == Kind.SUPPLICANT:
+		add_part(cyl(0.015, 0.015, 1.0), Vector3(0.24, 0.5, 0.05), Color(0.5, 0.4, 0.28))          # walking stick
+		add_part(cyl(0.09, 0.06, 0.05), Vector3(-0.2, 0.55, 0.12), Color(0.55, 0.4, 0.3))          # offering bowl
 	elif kind == Kind.ARCHER:
 		var wood := Color(0.42, 0.28, 0.15)
 		add_part(box(Vector3(0.03, 0.9, 0.04)), Vector3(-0.26, 0.6, 0.06), wood)                   # bow stave
@@ -128,6 +134,8 @@ func _process(delta: float) -> void:
 				_end_activity()
 		State.WORKING:
 			_timer -= delta
+			if kind == Kind.SUPPLICANT:
+				game.faith += Config.SUPPLICANT_FAITH_RATE * delta * strength()
 			if kind == Kind.ORACLE:
 				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 					* (2.0 if game.festival_left > 0.0 else 1.0)
@@ -143,7 +151,7 @@ func _update_mood(delta: float) -> void:
 	var rate := Config.CONTENT_MOOD_RATE
 	if hunger >= Config.STARVING_AT:
 		rate = Config.STARVING_MOOD_RATE
-	if bed == NONE:
+	if bed == NONE and kind != Kind.SUPPLICANT:
 		rate += Config.NO_BED_MOOD_RATE
 	if game and game.zeus and position.distance_to(game.zeus.position) <= Config.ZEUS_AURA_RADIUS:
 		rate += Config.ZEUS_MOOD_RATE
@@ -182,7 +190,13 @@ func _decide() -> void:
 		else:
 			_lie_down()   # no bed: sleep on the floor
 		return
-	var w := map.claim_spot(KINDS[kind]["work_room"], cell(), self)
+	var w := NONE
+	if kind == Kind.SUPPLICANT:
+		w = map.random_owned_near(map.throne_cells[4], 3, _rng)   # pray beside the Throne
+		if w != NONE and map.get_tile(w) == Tiles.THRONE:
+			w = NONE
+	else:
+		w = map.claim_spot(KINDS[kind]["work_room"], cell(), self)
 	if w != NONE:
 		_go("work", w)
 		return
@@ -241,7 +255,7 @@ func activity() -> String:
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
-		State.WORKING: return "Praying" if kind == Kind.ORACLE else "Training"
+		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else "Training"
 		State.LEAVING: return "Leaving"
 		State.MOVING:
 			match _goal:
@@ -266,7 +280,7 @@ func _check_fight(delta: float) -> bool:
 	if _fight_think <= 0.0:
 		_fight_think = 0.3
 		if foe == null:
-			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE else Config.ORACLE_AGGRO_RANGE
+			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT else Config.ORACLE_AGGRO_RANGE
 			foe = game.nearest_enemy(position, r)
 			if foe == null and kind == Kind.HOPLITE:
 				_throne_foe = game.rival_throne_near(position, Config.AGGRO_RANGE)

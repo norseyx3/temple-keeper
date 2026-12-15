@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.44: ian's playtest asks (iteration)
+- **Start with 1,000 Faith**
+- **Summon Acolyte gets pricier** the more you have: 40 + 20 per Acolyte you already own
+- **Drop focus:** a dropped Acolyte spends 30 seconds on dig, claim and fortify jobs within 1 block of where it landed, then goes back to the normal dig > claim > fortify > carry order
+- **Supplicants:** a low-level follower who comes through the Pilgrim Gate when you have none of the needed rooms (Barracks, Shrine, Archery Range) but spare claimed floor. Up to 6, one per 6 free tiles, no bed needed. They pray near the Throne for a little Faith
+- **Fortified corners:** when two fortified walls meet at a corner, Acolytes fortify the corner block too
+- **Gold pouch:** Acolytes carry up to 600 gold without stopping work. When their jobs run out (only fortifying left) they drop it at storage before going back to normal
+- **Art guide** rewritten around LibreSprite: canvas sizes, seam check with Tiled Mode, PNG export into `art/tiles/`
+
 ## v0.4.43: late-game Blessings (iteration)
 - A 45-minute bot game ran clean (no script errors) but ended with 15,000 unspent Faith, so there are two pricier Blessings:
   - **Aegis** (1,200): Zeus and the Throne of Olympus take 25% less damage

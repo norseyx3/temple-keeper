@@ -12,7 +12,7 @@ var zeus: Zeus
 var acolytes: Array[Acolyte] = []
 var followers: Array[Follower] = []
 var offerings := Config.START_OFFERINGS
-var faith := 0.0:
+var faith := Config.START_FAITH:   # the default skips the setter, so it isn't "earned"
 	set(v):
 		if v > faith:
 			faith_earned += v - faith   # lifetime Faith unlocks powers
@@ -388,7 +388,7 @@ func _finish(r: String) -> void:
 func power_base_cost(p: int) -> int:
 	match p:
 		Powers.LIGHTNING: return Config.LIGHTNING_COST
-		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * summons
+		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * acolytes.size()
 		Powers.FAVOR: return Config.FAVOR_COST
 		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
 		Powers.CALL: return Config.CALL_COST
@@ -774,7 +774,7 @@ func advice() -> Array[String]:
 	if tired > 0 and map.free_beds() == 0:
 		tips.append("%d follower(s) have no bed and sleep on the floor. Build more Dormitory (2)." % tired)
 	if map.gate_owned and eligible_kinds().is_empty():
-		tips.append("Pilgrims won't come until you build a Barracks (5) or a 9-tile Shrine (4).")
+		tips.append("Only Supplicants come for now. Build a Barracks (5), a 9-tile Shrine (4) or a 6-tile Archery Range (=) for stronger followers.")
 	var unhappy := 0
 	for f in followers:
 		if f.mood < 30.0:
@@ -1017,14 +1017,39 @@ func gate_status() -> String:
 	if not map.gate_owned:
 		return "not claimed"
 	if eligible_kinds().is_empty():
-		return "needs a Barracks, Shrine or Archery Range"
+		if supplicant_room():
+			return "open to Supplicants"
+		return "needs a Barracks, Shrine or Archery Range, or free temple floor"
 	if map.free_beds() <= 0:
 		return "needs free beds"
 	return "open"
 
+func supplicant_room() -> bool:
+	## Supplicants come when no room attracts anyone else but there's free temple floor.
+	if not map.gate_owned or not eligible_kinds().is_empty():
+		return false
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.SUPPLICANT:
+			n += 1
+	if n >= Config.SUPPLICANT_MAX:
+		return false
+	var free := 0
+	for y in map.height:
+		for x in map.width:
+			var c := Vector2i(x, y)
+			if map.get_tile(c) == Tiles.CLAIMED and not map.rooms.has(c):
+				free += 1
+	return free >= Config.SUPPLICANT_SPACE * (n + 1)
+
 func try_arrival() -> Follower:
 	## A follower walks in through your Pilgrim Gate if there's a free bed and a room that attracts them.
 	var kinds := eligible_kinds()
+	if supplicant_room():
+		var s := spawn_follower(Follower.Kind.SUPPLICANT, map.gate_center())
+		Sfx.at("chime", s.position)
+		announce("A humble Supplicant has come through the Pilgrim Gate.", Color(0.7, 0.9, 1.0), s.position)
+		return s
 	if not map.gate_owned or kinds.is_empty() or map.free_beds() <= 0:
 		return null
 	# Pilgrims of the rarer kind come first, so a temple with both rooms gets a mix.

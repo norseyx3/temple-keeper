@@ -9,13 +9,15 @@ A mythology god game in the underground-management genre. Play as a deity (start
 
 ## How followers work
 
-- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles.
+- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
 - **Needs:** Olive Grove trees drop olives on the floor; hungry followers fetch and eat them on their own. You can also pick up an olive and right-click it onto a follower to feed them instantly. Tired followers sleep in their own Dormitory bed. No bed or starving = mood falls.
 - **Work:** Hoplites train in the Barracks; Oracles pray at the Shrine for Faith. The Throne also makes a little Faith.
 - **Wages:** every 2 minutes, Hoplites cost 30 and Oracles 40 Offerings. Unpaid followers get much unhappier; at zero mood they walk out.
 - **Zeus:** followers within 3 tiles of him cheer up. The coloured orb over each head shows mood (green = happy, red = about to leave).
 - **Orichalcum:** two orange seams of the gods' metal never run out. Mark one and Acolytes keep mining 40 gold a chunk until you unmark it.
 - **Relics:** four small chambers in the rock each hold a glowing relic (Golden Fleece, Laurel of Victory, Amphora of Plenty, Winged Sandals). Dig to one and an Acolyte claiming its tile takes it.
+- **Acolytes:** you start with 1,000 Faith. Summoning an Acolyte costs 40 plus 20 for each Acolyte you already have. Their jobs go dig, claim, fortify, then carry captives. Drop one somewhere and for 30 seconds it works the tiles within 1 block of that spot first. Fortified walls now fill in the corner where two of them meet.
+- **Carrying gold:** an Acolyte can carry up to 600 gold while still digging and claiming; once its work runs out (or it's full) it drops the gold at storage before going back to normal.
 - **Storage:** the Throne holds 1,000 Offerings; each Treasury tile adds 500. Acolytes hold on to gold when storage is full.
 
 ## Controls

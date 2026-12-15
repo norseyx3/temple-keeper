@@ -29,6 +29,40 @@ func _run() -> void:
 	check(map.get_tile(home) == Tiles.THRONE, "Throne is at the centre of the start area")
 	check(main.acolytes.size() == Config.START_ACOLYTES, "Start with %d Acolytes" % Config.START_ACOLYTES)
 	check(map.get_tile(Vector2i(0, 0)) == Tiles.BEDROCK, "Map border is bedrock")
+	check(absf(main.faith - Config.START_FAITH) < 5.0 and main.faith_earned < 5.0, "Start with %d Faith (powers still locked)" % int(Config.START_FAITH))
+	check(main.power_base_cost(Powers.SUMMON) == Config.SUMMON_COST + Config.SUMMON_COST_STEP * main.acolytes.size(), "Summon cost grows with Acolytes owned (%d)" % main.power_base_cost(Powers.SUMMON))
+	# Corners: where two fortified walls meet, the rock corner between them is a fortify job.
+	var corner := home + Vector2i(-4, -4)
+	map.set_tile(home + Vector2i(-3, -4), Tiles.FORTIFIED)
+	map.set_tile(home + Vector2i(-4, -3), Tiles.FORTIFIED)
+	var cj: Dictionary = map._fortify_job_at(home + Vector2i(-3, -3))
+	check(cj.get("target") == corner, "Acolytes finish a wall corner (%s)" % str(cj.get("target")))
+	# A dropped Acolyte works within 1 tile of where it landed first.
+	var drop_spot := home + Vector2i(3, -3)
+	var mwall := home + Vector2i(4, -3)
+	map.set_mark(mwall, true)
+	var nj: Dictionary = map.find_job_near(drop_spot, self)
+	check(nj.get("type") == "dig" and nj.get("target") == mwall, "Dropped Acolyte digs the marked rock beside it first")
+	map.release(mwall, self)
+	map.set_mark(mwall, false)
+	# Gold doesn't stop an Acolyte from working: it digs first, delivers when only idle work is left.
+	var gac: Acolyte = main.acolytes[0]
+	gac._drop_job()
+	gac.drop_focus = Vector2i(-1, -1)
+	gac.carrying = 100
+	map.set_mark(mwall, true)
+	gac._choose_job()
+	check(gac.job.get("type") == "dig", "An Acolyte carrying gold still takes a dig job (%s)" % gac.job.get("type"))
+	gac._drop_job()
+	map.set_mark(mwall, false)
+	gac._choose_job()
+	check(gac.job.get("type") == "deliver", "...and drops the gold off when there's only fortifying left (%s)" % gac.job.get("type"))
+	gac._drop_job()
+	gac.carrying = 0
+	gac._gold.visible = false
+	for wc in [home + Vector2i(-3, -4), home + Vector2i(-4, -3)]:
+		map.set_tile(wc, Tiles.ROCK)
+	map.release(corner, self)
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:
@@ -414,6 +448,11 @@ func _rival_faith() -> void:
 	check(is_equal_approx(lv2.rival_throne_hp, Config.RIVAL_THRONE_HP * 1.25) and lv2.rival_guards() == Config.RIVAL_GUARDS + 1, "Level 2: Throne %d hp, %d guards" % [int(lv2.rival_throne_hp), lv2.rival_guards()])
 	check(lv2.enemies[0].max_hp > main.enemies[0].max_hp * 1.1 and lv2.raid_in < main.raid_in, "Level 2 Tidecallers are tougher and raid sooner")
 	check(SaveGame.capture(lv2)["level"] == 2, "The temple level is saved")
+	# Supplicants: with free temple floor but none of the rooms others need, humble walk-ins come.
+	lv2.map.gate_owned = true
+	var sup: Follower = lv2.try_arrival()
+	check(sup != null and sup.kind == Follower.Kind.SUPPLICANT and sup.wage() == 10, "A Supplicant arrives at a temple with no rooms")
+	check(lv2.gate_status() == "open to Supplicants" or lv2.gate_status().begins_with("needs"), "Gate status mentions Supplicants (%s)" % lv2.gate_status())
 	lv2.queue_free()
 	main_script.level = 1
 	await frames(2)

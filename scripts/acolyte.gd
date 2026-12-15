@@ -16,6 +16,8 @@ var _flee_check := 0.0
 var _bob := 0.0
 var _body: MeshInstance3D
 var _gold: MeshInstance3D
+var drop_focus := Vector2i(-1, -1)   # where the player dropped us: work around here first
+var _focus_left := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	tick_status(delta)
+	_focus_left -= delta
 	if dead or stunned > 0.0:
 		return
 	# Acolytes only fight back against enemies right next to them.
@@ -77,11 +80,25 @@ func _process(delta: float) -> void:
 					_finish()
 
 func _choose_job() -> void:
-	if carrying > 0 and game.storage_space() > 0:
-		job = {"type": "deliver", "target": map.nearest_storage_cell(cell())}
-		job["stand"] = job["target"]
-	else:
+	## Jobs come first even while carrying gold (dig > claim > fortify > carry captives);
+	## the gold is dropped off when there's nothing but idle fortifying left, or the load is heavy.
+	var can_store: bool = game.storage_space() > 0
+	job = {}
+	if carrying >= Config.ACOLYTE_GOLD_CAP and can_store:
+		_deliver_job()
+	if job.is_empty() and drop_focus.x >= 0:
+		job = map.find_job_near(drop_focus, self)
+		if job.is_empty() or _focus_left <= 0.0:
+			if not job.is_empty():
+				map.release(job["target"], self)
+				job = {}
+			drop_focus = Vector2i(-1, -1)   # nothing left around the drop: back to normal
+	if job.is_empty():
 		job = map.find_job(cell(), self)
+		if carrying > 0 and can_store and (job.is_empty() or job["type"] == "fortify"):
+			if not job.is_empty():
+				map.release(job["target"], self)
+			_deliver_job()
 		if job.is_empty():
 			job = game.find_carry_job(self)   # lowest priority: carry captives
 		if job.is_empty():
@@ -90,6 +107,10 @@ func _choose_job() -> void:
 		state = State.MOVING
 	else:
 		_drop_job()
+
+func _deliver_job() -> void:
+	job = {"type": "deliver", "target": map.nearest_storage_cell(cell())}
+	job["stand"] = job["target"]
 
 func _flee() -> void:
 	## Run to Zeus if he's alive and not in the fight himself, otherwise to the Throne.
@@ -204,16 +225,15 @@ func _drop_job() -> void:
 	_body.position.y = 0.35
 
 func activity() -> String:
-	if carrying > 0 and job.get("type", "") != "dig":
-		return "Carrying gold"
+	var gold := " (carrying %d gold)" % carrying if carrying > 0 else ""
 	match job.get("type", ""):
-		"carry", "deliver_captive": return "Carrying a captive"
-		"dig": return "Digging"
-		"claim": return "Claiming"
-		"fortify": return "Fortifying"
-		"deliver": return "Carrying gold"
+		"carry", "deliver_captive": return "Carrying a captive" + gold
+		"dig": return "Digging" + gold
+		"claim": return "Claiming" + gold
+		"fortify": return "Fortifying" + gold
+		"deliver": return "Taking %d gold to storage" % carrying
 		"flee": return "Running from danger"
-	return "Idle"
+	return "Idle" + gold
 
 func picked_up() -> void:
 	_drop_job()
@@ -222,6 +242,8 @@ func picked_up() -> void:
 func dropped(at: Vector3) -> void:
 	super(at)
 	_think = 0.5   # a moment to recover from the fall
+	drop_focus = cell()
+	_focus_left = Config.DROP_FOCUS_TIME
 
 func look_at_cell(c: Vector2i) -> void:
 	var to := GameMap.cell_to_world(c) - position

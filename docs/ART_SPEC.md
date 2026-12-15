@@ -55,9 +55,32 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 - **Zeus's temple:** white and cream marble, bronze trim, storm blue accents. **The mountain:** warm greys and browns.
 - **Read from far away.** The camera usually shows tiles at about 40 to 70 px on screen, so big shapes beat fine detail.
 
-## Tools
+## Making tiles in LibreSprite
 
-[LibreSprite](https://libresprite.github.io/) and [Piskel](https://www.piskelapp.com/) are free; [Aseprite](https://www.aseprite.org/) is the paid favourite. Set the canvas to the size in the table and turn on tiled preview mode to check seams.
+LibreSprite is free and works well for this. [Piskel](https://www.piskelapp.com/) and [Aseprite](https://www.aseprite.org/) work the same way if you ever switch.
+
+**One-time setup**
+
+1. Open LibreSprite and go to **Edit > Preferences > Grid & Background**. Set the grid to 8 x 8 so you can see quarters of a tile.
+2. Make a palette: open any tile, pick your 16 to 32 colours, then **Palette > Save Palette** (the menu on the palette strip) as `temple.gpl`. Load it for every new tile so the set matches.
+
+**Making one tile**
+
+1. **File > New** (Ctrl+N). Width and height from the Files table: **32 x 32** for tops and floors, **32 x 48** for wall sides. Colour mode **RGBA**, background **Transparent** (it doesn't matter for floors since you fill every pixel).
+2. Zoom in (scroll wheel or the number keys) and draw with the **Pencil** (B). Leave anti-aliasing off; every pixel should be a single solid colour.
+3. Check the seams: **View > Tiled Mode > Tile in both axes**. The tile repeats around itself, so any edge that doesn't line up shows straight away. Turn it off the same way.
+4. **File > Save As**, set the file type to **PNG**, and save straight into the game's `temple-keeper/art/tiles/` folder with the exact name from the Files table, for example `claimed.png`. Lower case, underscores, no spaces.
+5. Also keep a `.ase` copy (Save As again with `.ase`) somewhere outside the game folder if you want layers later. The game only reads the PNGs.
+
+**Seeing it in the game**
+
+Open the project in Godot once after adding or changing PNGs so it imports them (it does this automatically when the editor opens), then run the game. Any name the game doesn't recognise is simply ignored, and a missing file falls back to the built-in placeholder, so you can do tiles one at a time.
+
+**Tips**
+
+- Start with `rock_top.png`, `rock_side.png` and `claimed.png`. They cover most of the screen.
+- Fortified walls now fill in the corner where two fortified walls meet, so `fortified_top.png` and `fortified_side.png` show up as solid runs. Make sure their edges tile cleanly in every direction.
+- Keep wall sides darker at the very bottom row only if you like a grounded look; avoid a light direction otherwise.
 
 ## Sounds
 
