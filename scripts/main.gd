@@ -899,6 +899,16 @@ func cycle_speed() -> void:
 		panel.set_speed(game_speed)
 	announce("Game speed x%d." % game_speed, Color(0.8, 0.9, 1.0))
 
+func quicksave() -> void:
+	announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
+
+func to_title() -> void:
+	end_possession()
+	var tree := get_tree()
+	tree.paused = false
+	Engine.time_scale = 1.0
+	tree.change_scene_to_file("res://title.tscn")
+
 func toggle_pause() -> void:
 	get_tree().paused = not get_tree().paused
 	if panel:
@@ -1222,7 +1232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_Y: set_room_tool(Rooms.GAZE)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
-				announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
+				quicksave()
 			KEY_F9:
 				quickload()
 			KEY_F2:
@@ -1703,7 +1713,7 @@ func _show_end_screen() -> void:
 	box.add_child(again)
 	var menu := Button.new()
 	menu.text = "Title screen"
-	menu.pressed.connect(func(): get_tree().change_scene_to_file("res://title.tscn"))
+	menu.pressed.connect(to_title)
 	box.add_child(menu)
 
 

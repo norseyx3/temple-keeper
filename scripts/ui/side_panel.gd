@@ -28,6 +28,7 @@ var _map_timer := 0.0
 var _log: VBoxContainer
 var _pause_label: Label
 var _speed_label: Label
+var _pause_menu: VBoxContainer
 const MESSAGE_TIME := 8.0
 
 
@@ -108,6 +109,27 @@ func setup(g: Node) -> void:
 	_pause_label.visible = false
 	_pause_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_parent().add_child.call_deferred(_pause_label)
+	# Pause menu buttons under the PAUSED banner.
+	_pause_menu = VBoxContainer.new()
+	_pause_menu.anchor_left = 0.5
+	_pause_menu.anchor_right = 0.5
+	_pause_menu.position = Vector2(-60, 190)
+	_pause_menu.custom_minimum_size = Vector2(260, 0)
+	_pause_menu.add_theme_constant_override("separation", 8)
+	_pause_menu.visible = false
+	for item in [["Resume", func(): game.toggle_pause()],
+			["Save game (F5)", func(): game.quicksave()],
+			["Load game (F9)", func(): game.quickload()],
+			["Help (F1)", func(): game.toggle_help()],
+			["Title screen", func(): game.to_title()]]:
+		var b := Button.new()
+		b.text = item[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 38)
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(item[1])
+		_pause_menu.add_child(b)
+	get_parent().add_child.call_deferred(_pause_menu)
 	_speed_label = Label.new()
 	_speed_label.add_theme_font_size_override("font_size", 22)
 	_speed_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
@@ -245,6 +267,7 @@ func set_speed(sp: int) -> void:
 
 func set_paused(p: bool) -> void:
 	_pause_label.visible = p
+	_pause_menu.visible = p
 
 func _age_messages(delta: float) -> void:
 	delta /= maxf(Engine.time_scale, 0.01)   # messages last the same real time at any speed

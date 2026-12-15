@@ -112,6 +112,8 @@ func _run() -> void:
 			main.map.set_tile(home + Vector2i(i, 5), Tiles.CLAIMED)
 		main.rig.position = GameMap.cell_to_world(home + Vector2i(1, 5))
 		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "paused":
+		main.toggle_pause()
 	if args.size() > 1 and args[1] == "relic":
 		main.map.reveal_all()
 		var rc: Vector2i = main.map.relics.keys()[0]
