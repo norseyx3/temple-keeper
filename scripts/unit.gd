@@ -2,9 +2,96 @@ class_name Unit
 extends Node3D
 ## Anything that walks the grid: Acolytes, Zeus, and later followers and enemies.
 
+signal died(unit: Unit)
+
 var map: GameMap
 var speed := 3.0
 var path: Array[Vector3] = []
+
+# Combat
+var faction := 0          # 0 = yours, 1 = the rival faith
+var max_hp := 100.0
+var hp := 100.0
+var damage := 10.0        # per hit
+var attack_range := 1.3   # tiles
+var attack_cooldown := 1.0
+var dead := false
+var stunned := 0.0        # seconds left
+var favor := 0.0          # seconds of Divine Favor left
+var _attack_timer := 0.0
+var _hp_bar: MeshInstance3D
+var _hp_mat: StandardMaterial3D
+var _bar_height := 1.2
+
+
+func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
+	max_hp = hp_
+	hp = hp_
+	damage = damage_
+	attack_range = range_
+	attack_cooldown = cooldown_
+
+func take_damage(n: float, _from: Unit = null) -> void:
+	if dead:
+		return
+	if faction == 0 and map and map.is_owned(cell()):
+		n *= Config.HOME_DEFENSE
+	hp = maxf(0.0, hp - n)
+	_update_hp_bar()
+	if hp <= 0.0:
+		die()
+
+func heal(n: float) -> void:
+	if dead:
+		return
+	hp = minf(max_hp, hp + n)
+	_update_hp_bar()
+
+func die() -> void:
+	dead = true
+	path.clear()
+	died.emit(self)
+
+func strength() -> float:
+	## Damage and work multiplier (Divine Favor).
+	return Config.FAVOR_BOOST if favor > 0.0 else 1.0
+
+func tick_status(delta: float) -> void:
+	stunned = maxf(0.0, stunned - delta)
+	favor = maxf(0.0, favor - delta)
+	_attack_timer = maxf(0.0, _attack_timer - delta)
+
+func can_attack(target: Unit) -> bool:
+	return target != null and is_instance_valid(target) and not target.dead and _attack_timer <= 0.0 \
+		and stunned <= 0.0 and position.distance_to(target.position) <= attack_range
+
+func attack(target: Unit) -> void:
+	_attack_timer = attack_cooldown
+	var to := target.position - position
+	rotation.y = atan2(to.x, to.z)
+	target.take_damage(damage * strength(), self)
+
+func _update_hp_bar() -> void:
+	if not _hp_bar:
+		return
+	var f := hp / max_hp
+	_hp_bar.visible = f < 0.999 and not dead
+	_hp_bar.scale.x = maxf(0.02, f)
+	_hp_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.9, 0.3), f)
+
+func _make_hp_bar(height: float) -> void:
+	_hp_bar = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.6, 0.07)
+	_hp_mat = StandardMaterial3D.new()
+	_hp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_hp_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	_hp_mat.no_depth_test = true
+	q.material = _hp_mat
+	_hp_bar.mesh = q
+	_hp_bar.position.y = height
+	_hp_bar.visible = false
+	add_child(_hp_bar)
 
 
 func cell() -> Vector2i:
@@ -22,12 +109,12 @@ func is_moving() -> bool:
 	return not path.is_empty()
 
 func step_along_path(delta: float) -> void:
-	if path.is_empty():
+	if path.is_empty() or stunned > 0.0:
 		return
 	var target: Vector3 = path[0]
 	var to := Vector3(target.x - position.x, 0, target.z - position.z)
 	var dist := to.length()
-	var travel := speed * delta
+	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
 	if dist <= travel:
@@ -63,4 +150,5 @@ func add_body(color: Color, radius: float, body_height: float) -> MeshInstance3D
 	nose.mesh = nb
 	nose.position = Vector3(0, body_height * 0.75, radius)
 	add_child(nose)
+	_make_hp_bar(body_height + 0.35)
 	return mi

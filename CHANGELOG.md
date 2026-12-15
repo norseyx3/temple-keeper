@@ -3,6 +3,34 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.3.1: Poseidon's Tidecallers (END OF THE ORIGINAL PLAN)
+This is the last step of the original three-milestone plan: level 1 is playable from start to victory or defeat.
+- Poseidon's temple in the east: sea-green floor, a coral-and-bronze Throne (1,500 hp), Poseidon himself (320 hp, trident) and 2 guards
+- Raids: the first comes after 5 minutes, then every 150s, 15s sooner each time (min 60s). Raids grow: 2 raiders, then 3, then 4 with a priest, and so on
+- Tide Raiders tunnel through rock toward your Throne (3s per rock tile, 12s per fortified wall, so fortifying really matters) and fight anything within 4 tiles
+- Tide Priests heal wounded Tidecallers
+- Your side fights automatically: Hoplites engage within 6 tiles, Oracles cast from 3.5 tiles, Acolytes only hit back at enemies right beside them, Zeus defends within 3 tiles
+- Right-click an enemy with Zeus selected to attack it; right-click Poseidon's Throne to smash it. Hoplites near Poseidon's Throne attack it on their own
+- Lightning Bolt also damages Poseidon's Throne
+- Your units take 20% less damage on your own floor
+- Acolytes can claim Tidecaller floor, so you can push your territory into their temple and drop followers there
+- Each kill gives 10 Faith (50 for Poseidon). Poseidon respawns like Zeus while his Throne stands
+- **Victory:** Poseidon dead and his Throne destroyed. **Defeat:** Zeus dead and your Throne destroyed
+- Panel: next raid timer and Poseidon's Throne hp; minimap shows enemies in red and Poseidon in blue
+- Left alone with no player input, the temple falls in about 12 minutes (tests/soak.gd)
+
+## v0.3.0: Zeus in danger, and his powers
+- Health for every unit, with a bar over anyone hurt; olives heal 40 hp, sleep heals over time
+- Zeus has 300 hp (about three Hoplites). If he dies he returns at the Throne after 3 minutes (+1 minute each later death, max 5)
+- The Throne of Olympus has 1,500 hp and can't be repaired. **You lose only when Zeus is dead and the Throne is destroyed**, in either order; Victory/Defeat screen with Play again
+- Powers tab (keys 6 to 9), paid in Faith, half price within 4 tiles of Zeus:
+  - Lightning Bolt (50): 60 damage to enemies on a tile
+  - Summon Acolyte (100, +25 each time): works even while Zeus is dead
+  - Divine Favor (80): full heal, then 30s of +50% damage and work and +30% speed
+  - Thunderclap (150): stuns enemies within 2.5 tiles for 5s
+- While Zeus is dead every power except Summon is greyed out
+- Panel shows Zeus's hp or respawn countdown and the Throne's hp
+
 ## v0.2.2: side panel UI
 - Left-hand panel inspired by classic keeper games: title, minimap (click or drag to move the camera), Offerings with a storage bar, Faith, beds, olives on the floor, payday timer, gate status
 - Tabs: **Rooms** (build buttons with tile counts, Sell, Dig), **Powers** (placeholder until v0.3.0), **Followers** (counts, what each group is doing, average mood; click a row to pick one up, right-click a row to jump the camera to them)

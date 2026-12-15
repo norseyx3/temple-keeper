@@ -5,12 +5,12 @@ extends Unit
 
 enum Kind { HOPLITE, ORACLE }
 const KINDS := {
-	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS},
-	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE},
+	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS, "stats": Config.HOPLITE_STATS},
+	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE, "stats": Config.ORACLE_STATS},
 }
 const NONE := Vector2i(-1, -1)
 
-enum State { IDLE, MOVING, EATING, SLEEPING, WORKING, LEAVING }
+enum State { IDLE, MOVING, EATING, SLEEPING, WORKING, LEAVING, FIGHTING }
 
 var kind := Kind.HOPLITE
 var game: Node            # main: faith, zeus, follower_left()
@@ -23,6 +23,10 @@ var xp := 0.0
 var _goal := ""
 var _spot := NONE
 var _olive: Olive = null
+var foe: Unit = null
+var _throne_foe := Vector2i(-1, -1)
+var _fight_think := 0.0
+var _repath := 0.0
 var _timer := 0.0
 var _think := 0.0
 var _rng := RandomNumberGenerator.new()
@@ -32,6 +36,8 @@ var _orb_mat: StandardMaterial3D
 
 func _ready() -> void:
 	speed = KINDS[kind]["speed"]
+	var st: Array = KINDS[kind]["stats"]
+	set_stats(st[0], st[1], st[2], st[3])
 	_rng.randomize()
 	_body = add_body(KINDS[kind]["color"], 0.22, 0.95)
 	var orb := MeshInstance3D.new()
@@ -52,10 +58,18 @@ func wage() -> int:
 	return KINDS[kind]["wage"]
 
 func _process(delta: float) -> void:
+	tick_status(delta)
+	if dead:
+		return
 	hunger = minf(100.0, hunger + Config.HUNGER_RATE * delta)
 	if state != State.SLEEPING:
 		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
 	_update_mood(delta)
+	if stunned > 0.0:
+		return
+	if _check_fight(delta):
+		_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
+		return
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -76,14 +90,15 @@ func _process(delta: float) -> void:
 				_end_activity()
 		State.SLEEPING:
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta)
+			heal(Config.SLEEP_HEAL_RATE * delta)
 			if energy >= 100.0 or hunger >= Config.STARVING_AT:
 				_end_activity()
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta
+				game.faith += Config.ORACLE_FAITH_RATE * delta * strength()
 			else:
-				xp += delta
+				xp += delta * strength()
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()
@@ -173,6 +188,7 @@ func _end_activity() -> void:
 
 func activity() -> String:
 	match state:
+		State.FIGHTING: return "Fighting"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
 		State.WORKING: return "Praying" if kind == Kind.ORACLE else "Training"
@@ -184,9 +200,54 @@ func activity() -> String:
 				"work": return "Going to work"
 	return "Idle"
 
+func _check_fight(delta: float) -> bool:
+	## Notice enemies (or Poseidon's Throne) nearby and fight. Returns true while fighting.
+	if state == State.LEAVING or not game:
+		return false
+	_fight_think -= delta
+	_repath -= delta
+	if foe and (not is_instance_valid(foe) or foe.dead):
+		foe = null
+	if _throne_foe.x >= 0 and game.rival_throne_hp <= 0.0:
+		_throne_foe = Vector2i(-1, -1)
+	if _fight_think <= 0.0:
+		_fight_think = 0.3
+		if foe == null:
+			var r := Config.ORACLE_AGGRO_RANGE if kind == Kind.ORACLE else Config.AGGRO_RANGE
+			foe = game.nearest_enemy(position, r)
+			if foe == null and kind == Kind.HOPLITE:
+				_throne_foe = game.rival_throne_near(position, Config.AGGRO_RANGE)
+	if foe == null and _throne_foe.x < 0:
+		if state == State.FIGHTING:
+			state = State.IDLE
+			path.clear()
+		return false
+	if state != State.FIGHTING:
+		_end_activity()
+		state = State.FIGHTING
+	if foe:
+		if can_attack(foe):
+			attack(foe)
+			path.clear()
+		elif position.distance_to(foe.position) > attack_range and (path.is_empty() or _repath <= 0.0):
+			_repath = 0.5
+			walk_to(foe.cell())
+	else:
+		if GameMap.cell_to_world(_throne_foe).distance_to(position) <= attack_range + 0.2:
+			path.clear()
+			if _attack_timer <= 0.0:
+				_attack_timer = attack_cooldown
+				game.damage_rival_throne(damage * strength())
+		elif path.is_empty() or _repath <= 0.0:
+			_repath = 1.0
+			walk_to(_throne_foe)
+	step_along_path(delta)
+	return true
+
 func feed() -> void:
 	## Eating an olive: fills the belly (and heals, once there's combat).
 	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
+	heal(Config.FEED_HEAL)
 
 func olive_taken(o: Olive) -> void:
 	## The player snatched the olive we were walking to.

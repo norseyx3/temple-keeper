@@ -94,6 +94,10 @@ func _run() -> void:
 	check(not main.zeus.order_move(home + Vector2i(-4, 0)), "Zeus cannot walk into rock")
 
 	await _milestone2(main, map, home)
+	await _zeus_and_powers(main, map, home)
+	main.queue_free()
+	await frames(2)
+	await _rival_faith()
 
 	print("\n%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
@@ -217,3 +221,138 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	main.zeus.position = o.position
 	await frames(60)
 	check(o.mood > 50.0 + Config.CONTENT_MOOD_RATE, "Zeus nearby lifts mood (%.1f)" % o.mood)
+
+
+func _dummy_enemy(main, at: Vector2i) -> Unit:
+	var e := Unit.new()
+	e.map = main.map
+	e.faction = 1
+	e.position = GameMap.cell_to_world(at)
+	main.add_child(e)
+	e.add_body(Color.RED, 0.2, 0.9)
+	e.died.connect(main._on_unit_died)
+	main.enemies.append(e)
+	return e
+
+func _zeus_and_powers(main, map: GameMap, home: Vector2i) -> void:
+	var zeus: Zeus = main.zeus
+	check(zeus.max_hp == Config.ZEUS_STATS[0], "Zeus has %d hp" % int(zeus.max_hp))
+	main.faith = 1000.0
+	# Lightning hurts enemies on the tile; cheaper next to Zeus.
+	var spot := home + Vector2i(0, 3)
+	var n_enemies: int = main.enemies.size()
+	var e := _dummy_enemy(main, spot)
+	zeus.position = GameMap.cell_to_world(spot + Vector2i(1, 0))
+	check(main.power_cost(Powers.LIGHTNING, GameMap.cell_to_world(spot)) == int(Config.LIGHTNING_COST * (1.0 - Config.POWER_NEAR_DISCOUNT)), "Powers are cheaper near Zeus")
+	zeus.position = GameMap.cell_to_world(home + Vector2i(-3, -3))
+	check(main.power_cost(Powers.LIGHTNING, GameMap.cell_to_world(spot)) == Config.LIGHTNING_COST, "Full price away from Zeus")
+	var hp0 := e.hp
+	check(main.cast_power(Powers.LIGHTNING, spot) and e.hp == hp0 - Config.LIGHTNING_DAMAGE, "Lightning Bolt hits the enemy")
+	check(main.faith == 1000.0 - Config.LIGHTNING_COST, "Lightning cost Faith")
+	# Thunderclap stuns.
+	check(main.cast_power(Powers.THUNDERCLAP, spot) and e.stunned > 0.0, "Thunderclap stuns enemies")
+	# Lightning can kill.
+	main.cast_power(Powers.LIGHTNING, spot)
+	await frames(2)
+	check(not is_instance_valid(e) and main.enemies.size() == n_enemies, "Enemy killed by lightning is removed")
+	# Divine Favor heals and boosts a follower.
+	var f: Follower = main.followers[0]
+	f.take_damage(30.0)
+	check(main.cast_power(Powers.FAVOR, f.cell(), f) and f.hp == f.max_hp and f.favor > 0.0, "Divine Favor heals and blesses")
+	check(not main.cast_power(Powers.FAVOR, f.cell(), null), "Divine Favor needs a target")
+	# Summon Acolyte, rising cost.
+	var n: int = main.acolytes.size()
+	var c1: int = main.power_base_cost(Powers.SUMMON)
+	check(main.cast_power(Powers.SUMMON, home + Vector2i(-3, 0)) and main.acolytes.size() == n + 1, "Summon Acolyte on your floor")
+	check(main.power_base_cost(Powers.SUMMON) > c1, "Each summon costs more")
+	check(not main.cast_power(Powers.SUMMON, Vector2i(0, 0)), "Can't summon onto bedrock")
+
+	# Zeus dies: powers go dark except Summon; he respawns at the Throne.
+	zeus.take_damage(10000.0)
+	check(zeus.dead and main.zeus_respawn_in == Config.RESPAWN_FIRST, "Zeus dies and will respawn in %ds" % int(Config.RESPAWN_FIRST))
+	check(not main.power_available(Powers.LIGHTNING) and main.power_available(Powers.SUMMON), "Only Summon works while Zeus is dead")
+	check(main.result == "", "Losing Zeus alone isn't defeat")
+	main.zeus_respawn_in = 0.05
+	await frames(10)
+	check(not zeus.dead and zeus.hp == zeus.max_hp and map.throne_cells.has(zeus.cell()), "Zeus respawns at the Throne")
+	zeus.take_damage(10000.0)
+	check(main.zeus_respawn_in == Config.RESPAWN_FIRST + Config.RESPAWN_STEP, "Second death: longer respawn")
+	main._respawn_zeus()
+
+	# The Throne alone isn't defeat either; both together are.
+	main.damage_throne(Config.THRONE_HP)
+	check(main.throne_hp == 0.0 and main.result == "", "Throne destroyed but Zeus alive: still in the game")
+	zeus.take_damage(10000.0)
+	check(main.result == "lost", "Zeus dead and Throne destroyed: defeat")
+
+
+func _rival_faith() -> void:
+	var main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await frames(2)
+	var map: GameMap = main.map
+	var home: Vector2i = map.throne_cells[4]
+	var rival: Vector2i = map.rival_center()
+	check(map.get_tile(rival) == Tiles.RIVAL_THRONE, "Poseidon's temple is in the east")
+	check(main.poseidon != null and main.poseidon.guard, "Poseidon guards his temple")
+	check(main.enemies.size() == Config.RIVAL_GUARDS, "%d Tidecaller guards at the start" % Config.RIVAL_GUARDS)
+	check(main.raid_in > Config.RAID_FIRST - 1.0, "First raid comes after %ds" % int(Config.RAID_FIRST))
+
+	# A raider tunnels through rock to the Throne and attacks it.
+	main.zeus.position = GameMap.cell_to_world(home + Vector2i(-3, 3))
+	var start := home + Vector2i(8, 0)
+	map.set_tile(start, Tiles.DIRT)
+	var raider: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, start)
+	var ac_hp := 0.0
+	for a in main.acolytes:
+		ac_hp += a.hp
+	await frames(60 * 25)
+	var ac_hp_after := 0.0
+	for a in main.acolytes:
+		ac_hp_after += a.hp
+	var dug := 0
+	for x in range(4, 8):
+		if Tiles.is_walkable(map.get_tile(home + Vector2i(x, 0))):
+			dug += 1
+	check(dug >= 3, "Raider dug a tunnel toward the Throne (%d tiles)" % dug)
+	check(main.throne_hp < Config.THRONE_HP or ac_hp_after < ac_hp, "Raider attacked the temple (Throne %d, Acolyte hp %d -> %d)" % [int(main.throne_hp), int(ac_hp), int(ac_hp_after)])
+
+	# A Hoplite notices the raider and fights it.
+	var h: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, -2))
+	for i in 60 * 25:
+		await process_frame
+		if not is_instance_valid(raider) or raider.dead:
+			break
+	check(not is_instance_valid(raider), "Hoplite killed the raider")
+	check(is_instance_valid(h) and not h.dead, "Hoplite survived")
+	check(main.faith >= Config.KILL_FAITH, "Kills give Faith")
+
+	# Raids grow over time.
+	var before: int = main.enemies.size()
+	var p1: Array = main.send_raid()
+	var p2: Array = main.send_raid()
+	var p3: Array = main.send_raid()
+	check(p1.size() == 2 and p2.size() == 3 and p3.size() == 4, "Raids grow (%d, %d, %d)" % [p1.size(), p2.size(), p3.size()])
+	var priests := 0
+	for e in p3:
+		if e.kind == Enemy.Kind.PRIEST:
+			priests += 1
+	check(priests == 1, "Third raid brings a priest")
+	for e in p1 + p2 + p3:
+		e.queue_free()
+		main.enemies.erase(e)
+
+	# Acolytes can claim Tidecaller floor.
+	var edge := rival + Vector2i(-4, 0)
+	map.set_tile(edge, Tiles.CLAIMED)
+	var job := map.find_job(edge, self)
+	check(job.get("type") == "claim" and map.get_tile(job["target"]) == Tiles.RIVAL_FLOOR, "Rival floor becomes a claim job")
+	map.claim(job["target"])
+	check(map.get_tile(job["target"]) == Tiles.CLAIMED, "Claimed rival floor is yours")
+
+	# Victory needs Poseidon dead AND his Throne destroyed.
+	main.poseidon.take_damage(100000.0)
+	check(main.poseidon.dead and main.result == "", "Poseidon down, but not victory yet")
+	main.damage_rival_throne(Config.RIVAL_THRONE_HP)
+	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
+	main.queue_free()

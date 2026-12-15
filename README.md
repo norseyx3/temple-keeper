@@ -30,6 +30,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Hold Q / E | Rotate |
 | 1 to 5, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks), then left-drag on claimed floor to paint it |
 | X | Sell rooms (half the cost back) |
+| 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | Esc | Back to digging |
 | F2 | Summon an extra Acolyte (testing only) |
 | Mouse wheel | Zoom |
@@ -37,7 +38,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 ## Milestones
 1. **Dig and claim** (done): grid map, camera, digging, fortifying, Acolytes, pick up and drop, Zeus moves
 2. **Build and attract** (done): rooms, Treasury storage, Faith, Hoplites and Oracles who eat, sleep, train, pray, get paid and leave if unhappy
-3. Fight and win: Zeus's powers and respawn, rival raids, win and lose
+3. **Fight and win** (done, v0.3.1): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
 
 ## Tests
 

@@ -1,0 +1,138 @@
+class_name Enemy
+extends Unit
+## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
+## Raiders tunnel toward your Throne and attack whatever they meet on the way.
+
+enum Kind { RAIDER, PRIEST, POSEIDON }
+const KINDS := {
+	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
+	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
+	Kind.POSEIDON: {"name": "Poseidon",    "color": Color(0.20, 0.45, 0.75), "size": [0.3, 1.3], "stats": Config.POSEIDON_STATS},
+}
+
+var kind := Kind.RAIDER
+var game: Node
+var guard := false          # stays home and defends the rival temple
+var home := Vector2i.ZERO
+var foe: Unit = null
+var _route: Array[Vector2i] = []
+var _dig_left := 0.0
+var _think := 0.0
+
+
+func _ready() -> void:
+	faction = 1
+	speed = Config.ENEMY_SPEED
+	var st: Array = KINDS[kind]["stats"]
+	set_stats(st[0], st[1], st[2], st[3])
+	var sz: Array = KINDS[kind]["size"]
+	add_body(KINDS[kind]["color"], sz[0], sz[1])
+	if kind == Kind.POSEIDON:
+		_trident()
+
+func kind_name() -> String:
+	return KINDS[kind]["name"]
+
+func activity() -> String:
+	if _dig_left > 0.0:
+		return "Tunnelling"
+	if is_instance_valid(foe):
+		return "Fighting"
+	if guard:
+		return "Guarding"
+	return "Raiding"
+
+func _process(delta: float) -> void:
+	tick_status(delta)
+	if dead or stunned > 0.0:
+		return
+	_think -= delta
+	if _think <= 0.0:
+		_think = 0.4
+		_choose_target()
+	if kind == Kind.PRIEST and _try_heal():
+		return
+	if is_instance_valid(foe) and not foe.dead:
+		if can_attack(foe):
+			attack(foe)
+		elif position.distance_to(foe.position) > attack_range:
+			_advance(delta, foe.cell())
+		return
+	if guard:
+		if cell() != home:
+			_advance(delta, home)
+		return
+	# Raid: tunnel to the Throne and smash it.
+	var throne: Vector2i = map.nearest_throne_cell(cell())
+	if game.throne_hp > 0.0 and Vector2(throne - cell()).length() <= 1.5:
+		if _attack_timer <= 0.0:
+			_attack_timer = attack_cooldown
+			game.damage_throne(damage * strength())
+		return
+	_advance(delta, throne)
+
+func _choose_target() -> void:
+	var r := Config.GUARD_AGGRO_RANGE if guard else Config.ENEMY_AGGRO_RANGE
+	var best: Unit = game.nearest_player_unit(position, r)
+	foe = best
+
+func _try_heal() -> bool:
+	## Priests mend wounded Tidecallers instead of fighting.
+	if _attack_timer > 0.0:
+		return false
+	for e in game.enemies:
+		if is_instance_valid(e) and not e.dead and e != self and e.hp < e.max_hp - 1.0 \
+				and position.distance_to(e.position) <= Config.PRIEST_HEAL_RANGE:
+			e.heal(Config.PRIEST_HEAL)
+			_attack_timer = attack_cooldown
+			return true
+	return false
+
+func _advance(delta: float, goal: Vector2i) -> void:
+	## Move one step along a tunnel route toward the goal, digging rock in the way.
+	if _route.is_empty() or _route.back() != goal:
+		_route = map.find_tunnel(cell(), goal)
+		_dig_left = 0.0
+		if _route.is_empty():
+			return
+	var next: Vector2i = _route[0]
+	var t := map.get_tile(next)
+	if Tiles.is_block(t):
+		if _dig_left <= 0.0:
+			_dig_left = Config.ENEMY_FORTIFIED_DIG_TIME if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
+		_dig_left -= delta * strength()
+		var to := GameMap.cell_to_world(next) - position
+		rotation.y = atan2(to.x, to.z)
+		if _dig_left <= 0.0:
+			map.dig(next)
+		return
+	if not Tiles.is_walkable(t):
+		_route.clear()
+		return
+	path.clear()
+	path.append(GameMap.cell_to_world(next))
+	step_along_path(delta)
+	if path.is_empty():
+		_route.pop_front()
+
+func _trident() -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.75, 0.35)
+	m.metallic = 0.8
+	var shaft := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = 0.025
+	c.bottom_radius = 0.025
+	c.height = 1.6
+	c.material = m
+	shaft.mesh = c
+	shaft.position = Vector3(0.35, 0.8, 0)
+	add_child(shaft)
+	for dx in [-0.1, 0.0, 0.1]:
+		var prong := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.03, 0.25, 0.03)
+		b.material = m
+		prong.mesh = b
+		prong.position = Vector3(0.35 + dx, 1.7, 0)
+		add_child(prong)
