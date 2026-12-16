@@ -16,37 +16,55 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 
 ## Files
 
-| File | Size | What it is | Notes |
-| --- | --- | --- | --- |
-| `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
-| `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
-| `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
-| `bedrock_side.png` | 32x48 | Wall face of bedrock | |
-| `fortified_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
-| `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
-| `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
-| `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
-| `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Reddish-orange metal, glinting; must read differently from gold. |
-| `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
-| `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
-| `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
-| `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
-| `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
-| `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
-| `rival_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
-| `rival_throne_floor.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
-| `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
-| `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
-| `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
-| `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
-| `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
-| `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
-| `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
-| `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
-| `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
-| `unknown.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Very dark, featureless stone. Should look darker than ordinary rock. |
-| `room_door.png` | 32x32 | Floor under a Bronze Door | Bronze threshold plate. The door frame is drawn on top. |
-| `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. Five are done and 31 still need drawing.
+
+| Status | File | Size | What it is | Notes |
+| --- | --- | --- | --- | --- |
+| Done | `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
+| Done | `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
+| Needed | `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
+| Needed | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
+| Done | `fortified_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
+| Done | `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
+| Needed | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
+| Needed | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
+| Needed | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Reddish-orange metal, glinting; must read differently from gold. |
+| Needed | `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
+| Needed | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
+| Done | `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
+| Needed | `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
+| Needed | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
+| Needed | `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
+| Needed | `rival_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
+| Needed | `rival_throne_floor.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
+| Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
+| Needed | `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
+| Needed | `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
+| Needed | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
+| Needed | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
+| Needed | `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
+| Needed | `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
+| Needed | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
+| Needed | `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
+| Needed | `unknown.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Very dark, featureless stone. Should look darker than ordinary rock. |
+| Needed | `room_door.png` | 32x32 | Floor under a Bronze Door | Bronze threshold plate. The door frame is drawn on top. |
+| Needed | `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
+| Needed | `room_forge.png` | 32x32 | Forge floor | Scorched flagstones, soot, a few ember cracks. The anvil and hearth are drawn on top. |
+| Needed | `room_sentry.png` | 32x32 | Sentry Post floor | Plain stone with a bronze ring where the sentry stands. |
+| Needed | `bridge.png` | 32x32 | Bridge planks over water | Wooden planks running left-right with dark gaps; the game adds the seams between tiles. |
+| Needed | `trap_fire.png` | 32x32 | Greek Fire trap floor | Flagstone with a bronze nozzle grate and scorch marks. |
+| Needed | `trap_boulder.png` | 32x32 | Rolling Boulder trap floor | Flagstone with a groove or ramp lip; the boulder is drawn by the game. |
+
+## What to draw next
+
+In rough order of how much screen they cover:
+
+1. `dirt.png`, `gold_top.png`, `gold_side.png`, `bedrock_top.png`, `bedrock_side.png`: seen everywhere from the first minute.
+2. `unknown.png` + `unknown_side.png`, `water.png`, `throne_floor.png`, `gate_floor.png`.
+3. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
+4. `rival_floor.png`, `rival_throne_floor.png`, `orichalcum_top.png`, `orichalcum_side.png`.
+5. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
+6. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder`.
 
 ## Style guide
 
@@ -105,6 +123,14 @@ Any tile can have extra looks: save them next to the base file with `_2`, `_3`, 
 
 The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy walls (`fortified_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
 
-## Coming later
+## Coming later (not loadable yet)
 
-Rival-faith claimed floor, room furniture models (beds, trees, altars) and doors.
+These are still built from simple 3D shapes in code. The game can't load art for them yet, so there's no need to draw them now; this list is here so you can plan.
+
+- **Units:** Zeus, Acolyte, Hoplite, Oracle, Archer, Supplicant, Cyclops, Centaur; rival side Raider, Priest, Poseidon, Harpooner, Digger, Breaker, Siren, Rider, Wyrm, Minotaur. Likely format: small sprite sheets (front, back, side; idle, walk, attack), size to be decided.
+- **Room furniture:** beds, olive trees, altars, training dummies, archery targets, anvil and hearth, cages, the Statue of Zeus, the Pilgrim Gate, both Thrones, Bronze Door frame.
+- **Trap pieces:** spikes, fire jet, Gorgon head, boulder.
+- **Pickups and effects:** gold piles, olives, spoils, lightning, petrified statues.
+- **Interface:** room and power icons for the side panel (likely 24x24 or 32x32).
+
+Say which of these you'd like to start on and the game will get a loader for it first.
