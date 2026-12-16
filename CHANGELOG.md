@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.59: advisor spots sprawling rooms (iteration)
+- The advisor now names your least efficient room (4+ tiles, under 80%) and suggests squaring it off and walling it in
+- Bot check: a 30-minute game with no attack ran clean (no script errors, 11 raids held off)
+
 ## v0.4.58: every room cares about its shape (iteration)
 - **Treasury** space now follows room efficiency: 375 to 625 gold a tile (500 for an open rectangle)
 - **Penitentiary** prisoners convert faster in a neat, walled prison (90s at 100%, 72s at 125%)

@@ -797,6 +797,19 @@ func advice() -> Array[String]:
 			tips.append("Poseidon's Tide Diggers keep widening his temple. Send a few Hoplites to stop them, or capture one.")
 	if faith >= 1500.0 and Blessings.active.size() < Blessings.INFO.size():
 		tips.append("Faith is piling up. Spend it on Blessings in the Powers tab.")
+	# Sprawling rooms (v0.4.59): point at the worst one big enough to matter.
+	var worst_r := -1
+	var worst_e := 0.8
+	for rc in map.rooms:
+		var rr: int = map.rooms[rc]
+		if rr == Rooms.DOOR or Rooms.is_trap(rr):
+			continue
+		var ei: Array = map.room_eff_info(rc)
+		if ei[1] >= 4 and ei[0] < worst_e:
+			worst_e = ei[0]
+			worst_r = rr
+	if worst_r >= 0:
+		tips.append("Your %s is only %d%% efficient. Square it off and wall it in (doors count as wall) to make it work harder." % [Rooms.INFO[worst_r]["label"], roundi(worst_e * 100.0)])
 	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
 		tips.append("Legends tell of relics in forgotten chambers deep in the rock. Dig outwards to find them.")
 	return tips
