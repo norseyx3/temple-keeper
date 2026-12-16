@@ -414,7 +414,30 @@ func _check_fight(delta: float) -> bool:
 			_repath = 1.0
 			walk_to(_throne_foe)
 	step_along_path(delta)
+	_separate(delta)
 	return true
+
+func _separate(delta: float) -> void:
+	## Fighters spread out instead of piling onto one spot (v0.4.94).
+	if not path.is_empty() or foe == null:
+		return   # only while standing and trading blows
+	var push := Vector3.ZERO
+	for f in game.followers:
+		if f == self or not is_instance_valid(f) or f.dead:
+			continue
+		var d := Vector3(position.x - f.position.x, 0, position.z - f.position.z)
+		var l := d.length()
+		if l < Config.SEPARATION_DIST:
+			if l < 0.01:
+				d = Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1))
+				l = maxf(d.length(), 0.01)
+			push += d / l * (Config.SEPARATION_DIST - l)
+	if push == Vector3.ZERO:
+		return
+	var np := position + push.limit_length(1.0) * Config.SEPARATION_SPEED * delta
+	var nc := GameMap.world_to_cell(np)
+	if map.is_walkable(nc) and not map.is_door(nc) and (nc == cell() or not map.is_door(cell())):
+		position = np
 
 func _color_crest() -> void:
 	## Hoplite crests show rank: red, orange, gold, blue, purple, white at level 6.

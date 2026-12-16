@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.94: room to swing (iteration)
+- Followers trading blows now spread out a little instead of piling onto one spot, so fights read better and you can see how many are fighting. They never step onto a Bronze Door while doing it.
+- The Tidewyrm now rises just south of Poseidon's Throne, clear of Poseidon himself.
+
 ## v0.4.93: the Tidewyrm (iteration)
 - When Poseidon's Throne drops below half its health, the **Tidewyrm** rises once beside it: a huge sea serpent (650 hp, hits for 28) that guards the Throne. It can't be captured. Slaying it is worth 250 Faith. The final push on Poseidon's temple now has a proper last stand.
 - Saves remember whether it has risen.
