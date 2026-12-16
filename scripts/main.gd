@@ -1223,6 +1223,24 @@ func trial_reward_text() -> String:
 		return "%d Offerings" % trial["reward_gold"]
 	return "%d Faith" % trial.get("reward_faith", 0)
 
+var gift_in := Config.GIFT_EVERY
+
+func _tick_gifts(delta: float) -> void:
+	## Pilgrims passing a renowned temple leave gifts at the Gate (v0.4.134).
+	gift_in -= delta
+	if gift_in > 0.0:
+		return
+	gift_in = Config.GIFT_EVERY
+	if not map.gate_owned:
+		return
+	var gold := mini(Config.GIFT_MAX, int(renown() * Config.GIFT_PER_RENOWN))
+	if gold < 10:
+		return
+	var got := deposit(gold)
+	if got > 0:
+		Sfx.at("gold", GameMap.cell_to_world(map.gate_center()), -4.0)
+		announce("Passing pilgrims leave %d gold at your Gate, drawn by your temple's renown." % got, Color(1.0, 0.85, 0.4), GameMap.cell_to_world(map.gate_center()))
+
 func _tick_trials(delta: float) -> void:
 	if trial.is_empty():
 		trial_in -= delta
@@ -1997,6 +2015,7 @@ func _process(delta: float) -> void:
 	_tick_traps(delta)
 	_tick_omens(delta)
 	_tick_trials(delta)
+	_tick_gifts(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
@@ -2679,7 +2698,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers, and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims: every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers, and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Shift+right-click = Lightning Leap: he strikes down on any floor you can see, stunning foes there (50 Faith, every 45s). Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock. It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.

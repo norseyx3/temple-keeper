@@ -1238,6 +1238,12 @@ func _rival_faith() -> void:
 	wd_s.take_damage(1e6)
 	main.followers.erase(wd_f)
 	wd_f.queue_free()
+	# Pilgrim gifts (v0.4.134).
+	main.offerings = 0
+	main.gift_in = 0.01
+	var gf_expect: int = mini(Config.GIFT_MAX, int(main.renown() * Config.GIFT_PER_RENOWN))
+	main._tick_gifts(0.1)
+	check(gf_expect < 10 or main.offerings == gf_expect or not main.map.gate_owned, "Pilgrims leave gifts at a renowned temple's Gate (%d)" % main.offerings)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

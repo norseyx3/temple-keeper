@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.134: Pilgrim gifts (iteration)
+- Every 3 minutes, pilgrims passing a temple with a claimed Pilgrim Gate leave gold there: half your Renown, up to 250 (nothing until your Renown reaches 20). Building rooms, Statues and Heroes now pays a little income too.
+
 ## v0.4.133: Oracle's ward (iteration)
 - Oracles now chant against the Sirens: any of your units within 3 tiles of an Oracle resists Siren song ("Warded") instead of standing entranced. Bring an Oracle along when Sirens raid.
 
