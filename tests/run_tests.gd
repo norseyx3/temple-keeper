@@ -968,6 +968,9 @@ func _rival_faith() -> void:
 	dp.queue_free()
 	main.map.gate_owned = gate_was
 	check(main.room_use_text(Rooms.DORMITORY).contains("beds free"), "Dormitory tooltip counts free beds: %s" % main.room_use_text(Rooms.DORMITORY))
+	main.toggle_room_overlay()
+	check(main._overlay != null and main._overlay.get_child_count() == main.room_groups().size(), "O labels every room (%d)" % main.room_groups().size())
+	main.toggle_room_overlay()
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
 	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
 	cap.subdued = true

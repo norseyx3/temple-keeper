@@ -82,6 +82,9 @@ func _run() -> void:
 		ol.layer = 20
 		main.add_child(ol)
 		ol.add_child(Settings.make_panel(Callable()))
+	if args.size() > 1 and args[1] == "overlay":
+		main.toggle_room_overlay()
+		main.rig.zoom = 14.0
 	if args.size() > 1 and args[1] == "band":
 		var bc: Vector2i = main.waiting.keys()[0]
 		main.rig.position = GameMap.cell_to_world(bc)

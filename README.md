@@ -50,6 +50,8 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Right-click with a power, room, trap or Sell picked | Cancel it |
 | J | Jump the camera to the latest event (raid, intruders, Throne attacked, door smashed, new follower) |
 | N | Jump to the next follower with a need word over their head (Angry, Starving, No bed...) |
+| O | Show or hide room labels: each room's efficiency (red to green) and who is using it |
+| R | Pick the last room or trap tool again |
 | P or Space | Pause, with a menu: resume, save, load, help, options (sound, camera, difficulty: Gentle, Normal or Wrathful), title screen |
 | F11 | Fullscreen on/off |
 | H / Z | Camera to your Throne / select Zeus and look at him |

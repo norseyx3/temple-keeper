@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.97: planning view (iteration)
+- **O** shows or hides a label over every room: its efficiency (red when sprawling, green when neat and walled) and who is using it. It updates every second while shown, so you can reshape a room and watch the number climb.
+- **R** picks the last room or trap tool again.
+
 ## v0.4.96: who's using it (iteration)
 - Room tooltips now say who is using that kind of room: "3 of 8 beds free" for Dormitories, "2 prisoner(s)" for the Penitentiary, "4 at work" for Barracks, Shrines, Ranges, Forges, Groves and Sentry Posts.
 - Tidecallers in a melee now spread out a little too, like your followers.

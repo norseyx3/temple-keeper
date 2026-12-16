@@ -318,6 +318,67 @@ func desecrate_gate(by: Enemy) -> void:
 	event_ping = 3.0
 	announce("A Tide Priest defiled your Pilgrim Gate! No pilgrims will come until an Acolyte reclaims it.", Color(1.0, 0.45, 0.35), by.position)
 
+# ---------- room overlay (v0.4.97) ----------
+
+var _overlay: Node3D = null
+var _overlay_t := 0.0
+
+func room_groups() -> Array:
+	## Connected patches of the same room: [[type, cells], ...]
+	var seen := {}
+	var out := []
+	for c in map.rooms:
+		if seen.has(c):
+			continue
+		var r: int = map.rooms[c]
+		if r == Rooms.DOOR or Rooms.is_trap(r):
+			continue
+		var cells: Array[Vector2i] = []
+		var stack: Array[Vector2i] = [c]
+		seen[c] = true
+		while not stack.is_empty():
+			var p: Vector2i = stack.pop_back()
+			cells.append(p)
+			for d in GameMap.DIRS:
+				var n: Vector2i = p + d
+				if not seen.has(n) and map.rooms.get(n, -99) == r:
+					seen[n] = true
+					stack.append(n)
+		out.append([r, cells])
+	return out
+
+func toggle_room_overlay() -> void:
+	## O: label every room with its efficiency, so you can see which to tidy up.
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
+		return
+	_overlay = Node3D.new()
+	add_child(_overlay)
+	_refresh_overlay()
+
+func _refresh_overlay() -> void:
+	if not _overlay:
+		return
+	for ch in _overlay.get_children():
+		ch.queue_free()
+	for g in room_groups():
+		var cells: Array = g[1]
+		var sum := Vector3.ZERO
+		for c in cells:
+			sum += GameMap.cell_to_world(c)
+		var ei: Array = map.room_eff_info(cells[0])
+		var l := Label3D.new()
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.font_size = 44
+		l.pixel_size = 0.007
+		l.outline_size = 12
+		l.text = "%s %d%%\n%s" % [Rooms.INFO[g[0]].get("short", Rooms.INFO[g[0]]["label"]), roundi(ei[0] * 100.0), room_use_text(g[0])]
+		l.modulate = Color(1.0, 0.4, 0.3).lerp(Color(0.5, 1.0, 0.5), clampf((ei[0] - Config.ROOM_EFF_MIN) / (Config.ROOM_EFF_MAX - Config.ROOM_EFF_MIN), 0.0, 1.0))
+		l.position = sum / cells.size() + Vector3(0, 1.4, 0)
+		_overlay.add_child(l)
+
 func room_use_text(rr: int) -> String:
 	## Who is using this kind of room right now (v0.4.96).
 	if rr == Rooms.DORMITORY:
@@ -1416,6 +1477,11 @@ func _process(delta: float) -> void:
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
+	if _overlay:
+		_overlay_t -= delta
+		if _overlay_t <= 0.0:
+			_overlay_t = 1.0
+			_refresh_overlay()
 	for p in Config.POWER_UNLOCK:
 		if not _unlocked.has(p) and power_unlocked(p):
 			_unlocked[p] = true
@@ -1607,6 +1673,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_L: set_room_tool(Rooms.SENTRY)
 			KEY_I: set_room_tool(Rooms.FIRE)
 			KEY_N: focus_needy()
+			KEY_R:
+				if last_room_tool >= 0 and room_tool != last_room_tool:
+					set_room_tool(last_room_tool)
+			KEY_O: toggle_room_overlay()
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				quicksave()
@@ -1618,8 +1688,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				# Debug: summon an Acolyte at the Throne until the real power exists.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
 
+var last_room_tool := -1
+
 func set_room_tool(t: int) -> void:
 	room_tool = -1 if t == room_tool else t
+	if room_tool >= 0:
+		last_room_tool = room_tool
 	if room_tool != -1 and selected_power != -1:
 		selected_power = -1
 		if panel:
@@ -2064,7 +2138,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Aegis, Thunder Lord.
-[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:
