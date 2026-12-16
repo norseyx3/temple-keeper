@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.87: small comforts (iteration)
+- **Ambrosia:** about 1 in 25 olives a Grove grows is golden ambrosia. Whoever eats it (or is hand-fed it) is fully healed and rested and gets +25 mood.
+- **Sanctuary:** followers standing near the Throne heal 2 hp a second while they aren't fighting. Drop a wounded Hoplite beside it.
+- When a named Hero falls, the whole temple hears of it.
+
 ## v0.4.86: Acolyte ranks (iteration)
 - Acolytes now get better with practice. After 2, 5 and 10 minutes of actual work (digging, claiming, fortifying, shoring up walls) they rank up and work 12%, 24% and 36% faster. Their rope belt turns bronze, then silver, then gold, and the tooltip shows their rank. Losing a veteran Acolyte now hurts.
 - Saves keep each Acolyte's experience.

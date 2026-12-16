@@ -905,6 +905,17 @@ func _rival_faith() -> void:
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))
 	check(main.event_ping > 0.0, "A raider hammering a fortified wall raises the alarm")
 
+	# Ambrosia (v0.4.87): a golden olive heals fully.
+	var amb_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	amb_f.hp = 10.0
+	amb_f.mood = 40.0
+	var amb_o: Olive = main.map.spawn_olive(amb_f.position, Vector2i(-1, -1), true)
+	main.hand.append(amb_o)
+	main.drop_at(amb_f.cell(), amb_f)
+	check(is_equal_approx(amb_f.hp, amb_f.max_hp) and amb_f.mood >= 60.0, "Hand-fed ambrosia heals fully and cheers (mood %d)" % int(amb_f.mood))
+	main.followers.erase(amb_f)
+	amb_f.queue_free()
 	# Acolyte ranks (v0.4.86): practice makes them faster.
 	var rk: Acolyte = main.acolytes[0]
 	var rk_skill: float = rk.skill

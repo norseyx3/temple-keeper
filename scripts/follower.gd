@@ -116,6 +116,9 @@ func _process(delta: float) -> void:
 	if state != State.SLEEPING:
 		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
 	_update_mood(delta)
+	# The Throne is a sanctuary: followers resting beside it heal (v0.4.87).
+	if state != State.FIGHTING and hp < max_hp and position.distance_to(GameMap.cell_to_world(map.throne_cells[4])) <= Config.THRONE_HEAL_RADIUS:
+		heal(Config.THRONE_HEAL_RATE * delta)
 	if kind == Kind.ORACLE and stunned <= 0.0:
 		_mend_t -= delta
 		if _mend_t <= 0.0:
@@ -148,8 +151,9 @@ func _process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				if _olive and is_instance_valid(_olive) and map.ground_olives.has(_olive):
+					var gold_olive := _olive.golden
 					map.remove_olive(_olive)
-					feed()
+					feed(gold_olive)
 				_olive = null
 				_end_activity()
 		State.SLEEPING:
@@ -596,7 +600,12 @@ func _follow(delta: float) -> bool:
 		path.clear()
 	return true
 
-func feed() -> void:
+func feed(ambrosia := false) -> void:
+	if ambrosia:
+		heal(max_hp)
+		mood = minf(100.0, mood + Config.AMBROSIA_MOOD)
+		energy = 100.0
+		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Ambrosia!", Color(1.0, 0.85, 0.35), true)
 	## Eating an olive: fills the belly (and heals, once there's combat).
 	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
 	heal(Config.FEED_HEAL)

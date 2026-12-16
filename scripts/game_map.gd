@@ -695,8 +695,9 @@ func release_spot(c: Vector2i, unit: Object) -> void:
 
 # ---------- olives ----------
 
-func spawn_olive(at: Vector3, grove := Vector2i(-1, -1)) -> Olive:
+func spawn_olive(at: Vector3, grove := Vector2i(-1, -1), golden := false) -> Olive:
 	var o := Olive.new()
+	o.golden = golden
 	o.grove_cell = grove
 	o.position = at
 	add_child(o)
@@ -797,7 +798,7 @@ func _process(delta: float) -> void:
 			_grove_acc[c] -= 1.0
 			if olives_from(c) < Config.GROVE_MAX_OLIVES:
 				var jitter := Vector3(randf_range(-0.35, 0.35), 0, randf_range(-0.35, 0.35))
-				spawn_olive(cell_to_world(c) + jitter, c)
+				spawn_olive(cell_to_world(c) + jitter, c, randf() < Config.AMBROSIA_CHANCE)
 	if _dirty:
 		_dirty = false
 		_redraw()
