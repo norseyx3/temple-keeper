@@ -266,6 +266,9 @@ func has_mentor() -> bool:
 			break
 	return _mentored
 
+func preaching() -> bool:
+	return kind == Kind.ORACLE and state == State.WORKING and _goal == "preach"
+
 func try_brawl() -> Follower:
 	## A sulking follower picks a fight with a neighbour (v0.4.108). Nobody dies of it,
 	## but both come away bruised and sourer still: keep your people happy.
@@ -321,6 +324,11 @@ func _decide() -> void:
 			map.occupied[post] = self
 			_go("guard", post)
 			return
+	if kind == Kind.ORACLE and _rng.randf() < Config.PREACH_CHANCE:
+		var pc: Vector2i = game.preach_spot(cell())
+		if pc != NONE:
+			_go("preach", pc)
+			return
 	var w := NONE
 	if kind == Kind.SUPPLICANT:
 		w = map.random_owned_near(map.throne_cells[4], 3, _rng)   # pray beside the Throne
@@ -367,6 +375,9 @@ func _arrived() -> void:
 		"work":
 			_timer = Config.WORK_SESSION
 			state = State.WORKING
+		"preach":
+			_timer = Config.WORK_SESSION * 0.6
+			state = State.WORKING
 		"guard":
 			_timer = Config.WORK_SESSION
 			guarding = true
@@ -398,6 +409,7 @@ func activity() -> String:
 		State.SLEEPING: return "Sleeping"
 		State.WORKING when guarding: return "Standing guard" + (" (posted here)" if post != NONE else "")
 		State.WORKING when kind == Kind.CYCLOPS: return "Forging Bronze Arms"
+		State.WORKING when _goal == "preach": return "Preaching to a captive"
 		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training")
 		State.LEAVING: return "Leaving"
 		State.MOVING:
@@ -406,6 +418,7 @@ func activity() -> String:
 				"sleep": return "Going to bed"
 				"work": return "Going to work"
 				"guard": return "Going to stand guard"
+				"preach": return "Going to preach to a captive"
 	return "Idle"
 
 func _check_fight(delta: float) -> bool:

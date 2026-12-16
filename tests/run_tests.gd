@@ -769,6 +769,17 @@ func _rival_faith() -> void:
 	var r2: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(2, 2))
 	r2.take_damage(100000.0)
 	check(not r2.subdued, "With the cells full, raiders die again")
+	# Oracles preach to captives (v0.4.112).
+	var pr_spot: Vector2i = main.preach_spot(home)
+	check(pr_spot.x >= 0 and Vector2(pr_spot - r1.cell_in_prison).length() < 1.5 or Vector2(pr_spot - p1e.cell_in_prison).length() < 1.5, "A captive gives an Oracle somewhere to preach (%s)" % pr_spot)
+	var pr_o: Follower = main.spawn_follower(Follower.Kind.ORACLE, pr_spot)
+	await frames(2)
+	pr_o._goal = "preach"
+	pr_o.state = Follower.State.WORKING
+	check(main.preached_to(r1.cell_in_prison) or main.preached_to(p1e.cell_in_prison), "An Oracle preaching beside a cell speeds conversion")
+	main.followers.erase(pr_o)
+	pr_o.queue_free()
+	await frames(1)
 	# Conversion.
 	var hop_before: int = main.followers.size()
 	r1.convert_left = 0.05
