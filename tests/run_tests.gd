@@ -1294,6 +1294,20 @@ func _rival_faith() -> void:
 		check(tr_e.trample_olives() >= 1, "Raiders trample olives in a Grove")
 		tr_e.take_damage(1e6)
 		main.map.sell_room(tr_g)
+	# Petrified by the Gorgon (v0.4.142).
+	var pg_c := Vector2i(-1, -1)
+	for by in range(-5, 6):
+		for bx in range(-5, 6):
+			if pg_c.x < 0 and main.map.can_place_room(home + Vector2i(bx, by)):
+				pg_c = home + Vector2i(bx, by)
+	var pg_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, pg_c)
+	pg_e.set_process(false)
+	await frames(1)
+	pg_e.hp = pg_e.max_hp * 0.1
+	var pg_n: int = int(main.stats.get("petrified", 0))
+	main.spring_trap(pg_c, Rooms.GAZE)
+	main.trap_rearm.erase(pg_c)
+	check(int(main.stats["petrified"]) == pg_n + 1 and (not is_instance_valid(pg_e) or pg_e.dead), "The Gorgon's Gaze turns a badly wounded raider to stone")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

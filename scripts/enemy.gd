@@ -23,7 +23,8 @@ var game: Node
 var guard := false          # stays home and defends the rival temple
 var home := Vector2i.ZERO
 var fleeing := false
-var defector := false     # awed by your renown, it changes sides on reaching your temple (v0.4.138)       # badly hurt raiders run home to heal and join the garrison (v0.4.110)
+var defector := false
+var petrified := false    # turned to stone by a Gorgon: never captured (v0.4.142)     # awed by your renown, it changes sides on reaching your temple (v0.4.138)       # badly hurt raiders run home to heal and join the garrison (v0.4.110)
 var foe: Unit = null
 var _route: Array[Vector2i] = []
 var _dig_left := 0.0
@@ -442,7 +443,7 @@ func die() -> void:
 		loot = 0
 		if _sack:
 			_sack.visible = false
-	if not subdued and kind != Kind.POSEIDON and kind != Kind.WYRM and kind != Kind.MINOTAUR and game and game.can_capture():
+	if not subdued and not petrified and kind != Kind.POSEIDON and kind != Kind.WYRM and kind != Kind.MINOTAUR and game and game.can_capture():
 		subdued = true
 		dead = true
 		path.clear()

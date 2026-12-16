@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.142: Gorgon petrifies (iteration)
+- Gorgon's Gaze traps now turn any Tidecaller caught below a quarter of its health to stone: it dies on the spot (never captured), leaving a grey stone figure behind. Each one adds 5 Renown. Poseidon, the Tidewyrm and the Minotaur are too strong to be petrified.
+
 ## v0.4.141: Trampled groves (iteration)
 - Tidecallers marching through an Olive Grove now trample any olives lying on the tiles they cross (ones a follower is already walking to fetch are spared). Keep raids out of your Grove, or post a Centaur or two there.
 

@@ -1132,6 +1132,19 @@ func _tick_traps(delta: float) -> void:
 			continue
 		spring_trap(c, r)
 
+func _leave_statue(at: Vector3) -> void:
+	var st := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.14
+	cm.bottom_radius = 0.2
+	cm.height = 0.9
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.6, 0.6, 0.57)
+	cm.material = mat
+	st.mesh = cm
+	add_child(st)
+	st.position = at + Vector3(0, 0.45, 0)
+
 func spring_trap(c: Vector2i, r: int) -> void:
 	var at := GameMap.cell_to_world(c)
 	match r:
@@ -1152,6 +1165,14 @@ func spring_trap(c: Vector2i, r: int) -> void:
 			trap_rearm[c] = Config.GAZE_REARM
 			for e in enemies_near(at, Config.GAZE_RADIUS):
 				e.stunned = maxf(e.stunned, Config.GAZE_STUN)
+				if e is Enemy and e.hp < e.max_hp * Config.GAZE_PETRIFY_HP and e.kind != Enemy.Kind.POSEIDON \
+						and e.kind != Enemy.Kind.WYRM and e.kind != Enemy.Kind.MINOTAUR:
+					# The badly wounded can't look away: turned to stone (v0.4.142).
+					Effects.pop(self, e.position + Vector3(0, 1.4, 0), "Turned to stone!", Color(0.75, 0.75, 0.7))
+					_leave_statue(e.position)
+					stats["petrified"] = int(stats.get("petrified", 0)) + 1
+					e.petrified = true
+					e.take_damage(1e6)
 			Effects.ring(self, at, Config.GAZE_RADIUS, Color(0.4, 1.0, 0.4, 0.9))
 			Sfx.at("thunderclap", at, -6.0)
 	if not _trap_announced:
@@ -1502,7 +1523,7 @@ func advice() -> Array[String]:
 	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
 		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
 	if raids_sent >= 2 and offerings >= 500 and map.room_count(Rooms.SPIKES) + map.room_count(Rooms.GAZE) == 0:
-		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T), Gorgon's Gaze (Y) or Rolling Boulder ([) where they enter.")
+		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T), Gorgon's Gaze (Y, turns badly wounded Tidecallers to stone) or Rolling Boulder ([) where they enter.")
 	if rival_throne_hp > 0.0 and rival_diggers() > 0 and stats["time"] > 900.0:
 		var rival_floor := 0
 		for t in map.tiles:
@@ -1970,7 +1991,8 @@ func renown() -> int:
 		if is_instance_valid(f) and f.hero_name != "":
 			heroes += 1
 	return map.rooms.size() + Config.RENOWN_STATUE * map.room_count(Rooms.STATUE) \
-		+ Config.RENOWN_HERO * heroes + Config.RENOWN_RELIC * int(stats.get("relics", 0))
+		+ Config.RENOWN_HERO * heroes + Config.RENOWN_RELIC * int(stats.get("relics", 0)) \
+		+ Config.RENOWN_PETRIFIED * int(stats.get("petrified", 0))
 
 func arrival_level() -> int:
 	return 1 + mini(Config.RENOWN_MAX_BONUS, renown() / Config.RENOWN_STEP)
