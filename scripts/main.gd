@@ -2618,6 +2618,12 @@ func focus_next(kind_name: String) -> void:
 	rig.position = Vector3(pool[_focus_index].position.x, 0, pool[_focus_index].position.z)
 
 
+func laurels() -> Dictionary:
+	## Up to three honours for a win (v0.4.128): the victory itself, a swift one, an unbowed one.
+	var swift: bool = stats["time"] < Config.LAUREL_SWIFT
+	var unbowed: bool = zeus_deaths == 0 and throne_hp >= Config.THRONE_HP * 0.5
+	return {"swift": swift, "unbowed": unbowed, "count": 1 + int(swift) + int(unbowed)}
+
 func stats_text() -> String:
 	var t := int(stats["time"])
 	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
@@ -2732,6 +2738,16 @@ func _show_end_screen() -> void:
 			rl.text = "Best on level %d (%s): %d:%02d" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], b2 / 60, b2 % 60]
 		rl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
 		box.add_child(rl)
+		var won := laurels()
+		var ll := Label.new()
+		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var names: Array[String] = []
+		for pair in [["Victory", true], ["Swift (under %d min)" % (Config.LAUREL_SWIFT / 60), won["swift"]], ["Unbowed (Zeus never fell, Throne above half)", won["unbowed"]]]:
+			names.append(("* " if pair[1] else "- ") + pair[0])
+		var best := Settings.submit_laurels(level, won["count"])
+		ll.text = "Honours %d/3%s\n%s" % [won["count"], ("" if best <= won["count"] else "   (best %d/3)" % best), "    ".join(names)]
+		ll.add_theme_color_override("font_color", Color(0.75, 0.95, 0.6))
+		box.add_child(ll)
 	if result == "won":
 		var next := Button.new()
 		next.text = "Next temple (level %d): tougher Tidecallers" % (level + 1)

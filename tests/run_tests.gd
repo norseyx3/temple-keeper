@@ -1179,6 +1179,12 @@ func _rival_faith() -> void:
 	check(main.lightning_leap(lp_c) and main.zeus.cell() == lp_c and main.faith <= 500.0 - Config.LEAP_COST + 0.1, "Zeus leaps as lightning to a floor he can see")
 	check(not main.lightning_leap(home + Vector2i(-1, 3)), "...then must wait before leaping again")
 	main.leap_cd = 0.0
+	# Laurels (v0.4.128).
+	var la: Dictionary = main.laurels()
+	check(la["count"] >= 1 and la["count"] == 1 + int(la["swift"]) + int(la["unbowed"]), "Laurels counted (%s)" % la)
+	DirAccess.remove_absolute("user://test_laurels.json")
+	check(Settings.submit_laurels(1, 2, "user://test_laurels.json") == 2 and Settings.submit_laurels(1, 1, "user://test_laurels.json") == 2, "The best laurel count is kept")
+	DirAccess.remove_absolute("user://test_laurels.json")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
@@ -1237,9 +1243,9 @@ func _rival_faith() -> void:
 	var bw_b: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))
 	await frames(2)
 	bw_a.mood = 10.0
-	var bw_hp: float = bw_b.hp
+	var bw_hp: float = bw_a.hp
 	var bw_other: Follower = bw_a.try_brawl()
-	check(bw_other != null and bw_other.hp < bw_hp and bw_a.mood < 10.0 and not bw_other.dead, "An unhappy follower brawls with a neighbour (nobody dies of it)")
+	check(bw_other != null and bw_a.hp < bw_hp and bw_a.mood < 10.0 and not bw_other.dead, "An unhappy follower brawls with a neighbour (nobody dies of it)")
 	bw_a.hp = 1.5
 	bw_b.hp = 1.5
 	bw_a.try_brawl()

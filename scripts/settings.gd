@@ -80,6 +80,23 @@ static func submit_time(level: int, secs: float, path := RECORDS_PATH) -> Dictio
 			f.store_string(JSON.stringify(recs))
 	return {"best": best, "new": is_new}
 
+static func submit_laurels(level: int, n: int, path := RECORDS_PATH) -> int:
+	## Keeps the most laurels won on a level and difficulty (v0.4.128). Returns the best so far.
+	var recs := {}
+	if FileAccess.file_exists(path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary:
+			recs = d
+	var key := "laurels_" + record_key(level)
+	var best := int(recs.get(key, 0))
+	if n > best:
+		recs[key] = n
+		best = n
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(recs))
+	return best
+
 static func volume_db() -> float:
 	## Extra volume for every sound. -80 dB is silence.
 	return -80.0 if volume <= 0.01 else linear_to_db(volume) + Config.SFX_VOLUME_DB

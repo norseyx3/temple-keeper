@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.128: Honours (iteration)
+- Each win now earns up to three honours, shown on the victory screen: Victory, Swift (won in under 15 minutes) and Unbowed (Zeus never fell and your Throne stayed above half health). The best count for each level and difficulty is saved, and the title screen shows it as stars next to your fastest times.
+
 ## v0.4.127: Lightning Leap (iteration)
 - With Zeus selected, Shift+right-click any floor you can see: he vanishes in a bolt and strikes down there at once, stunning Tidecallers within 2 tiles for 1.5s. Costs 50 Faith, then 45 seconds before he can leap again. Handy to rush home when a raid hits an unguarded temple, or to join a fight across the map.
 

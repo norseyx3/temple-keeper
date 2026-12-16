@@ -256,6 +256,7 @@ const MINOTAUR_AGGRO := 3.5      # wakes when something comes this close
 const MINOTAUR_LEASH := 7.0      # gives up a chase this far from its lair
 const MINOTAUR_GOLD := 400       # treasure it guarded, left as spoils
 const MINOTAUR_FAITH := 150
+const LAUREL_SWIFT := 900       # a win under this many seconds earns the Swift laurel (v0.4.128)
 const LEAP_COST := 50             # Lightning Leap: Zeus strikes down anywhere he can see (v0.4.127)
 const LEAP_COOLDOWN := 45.0
 const LEAP_STUN_RADIUS := 2.0

@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.127"
+const VERSION := "v0.4.128"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -119,7 +119,8 @@ func _ready() -> void:
 		var key := Settings.record_key(lvl)
 		if recs.has(key):
 			var t := int(recs[key])
-			parts.append("level %d  %d:%02d" % [lvl, t / 60, t % 60])
+			var lau := int(recs.get("laurels_" + key, 0))
+			parts.append("level %d  %d:%02d%s" % [lvl, t / 60, t % 60, ("  " + "*".repeat(lau)) if lau > 0 else ""])
 	if not parts.is_empty():
 		var rl := Label.new()
 		rl.text = "Fastest wins (%s): %s" % [Settings.DIFFICULTY_NAMES[Settings.difficulty], "    ".join(parts)]
