@@ -148,6 +148,12 @@ func sing_to(target: Unit) -> void:
 	## A Siren's song leaves a follower or Acolyte standing entranced (Zeus shrugs it off). v0.4.76
 	if target.faction != 0 or target == Zeus.instance or target.stunned > 0.0:
 		return
+	for f in game.followers:
+		# An Oracle's chant drowns out the song for anyone near her (v0.4.133).
+		if is_instance_valid(f) and f != target and f.kind == Follower.Kind.ORACLE and not f.dead \
+				and f.position.distance_to(target.position) <= Config.ORACLE_WARD_RADIUS:
+			Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Warded", Color(0.75, 0.7, 1.0))
+			return
 	target.stunned = Config.SIREN_TRANCE
 	Sfx.at("song", position, -4.0)
 	Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Entranced", Color(0.6, 0.95, 0.9))

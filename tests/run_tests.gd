@@ -1224,6 +1224,20 @@ func _rival_faith() -> void:
 	check(vg_f.favor >= Config.VENGEANCE_TIME - 1.0, "A fallen Hero's comrades swear vengeance (Divine Favor)")
 	main.followers.erase(vg_f)
 	vg_f.queue_free()
+	# Oracle's ward (v0.4.133).
+	var wd_s: Enemy = main.spawn_enemy(Enemy.Kind.SIREN, home + Vector2i(-5, 3))
+	var wd_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	var wd_o: Follower = main.spawn_follower(Follower.Kind.ORACLE, home + Vector2i(-1, 2))
+	wd_s.set_process(false)
+	await frames(1)
+	wd_f.stunned = 0.0
+	wd_s.sing_to(wd_f)
+	check(wd_f.stunned <= 0.0, "An Oracle nearby wards off a Siren's song")
+	main.followers.erase(wd_o)
+	wd_o.queue_free()
+	wd_s.take_damage(1e6)
+	main.followers.erase(wd_f)
+	wd_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

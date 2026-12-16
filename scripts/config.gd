@@ -238,6 +238,7 @@ const RIVAL_GROWTH_RADIUS := 11.0  # they dig and claim out to this many tiles f
 const DIGGER_DIG_TIME := 4.0
 const DIGGER_CLAIM_TIME := 2.5
 const SIREN_STATS := [55.0, 4.0, 3.5, 2.6]    # Sirens: frail singers from range...
+const ORACLE_WARD_RADIUS := 3.0   # units this close to an Oracle resist Siren song (v0.4.133)
 const SIREN_TRANCE := 2.0                     # ...whose song freezes a follower this long
 const RAID_SIRENS_FROM := 4                   # Sirens join raids from this raid on...
 const RAID_MAX_SIRENS := 2                    # ...one more every fourth raid, up to this
