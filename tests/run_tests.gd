@@ -820,6 +820,18 @@ func _rival_faith() -> void:
 		var zv: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, -2))
 		zv.take_damage(1e6, main.zeus)
 	check(main.zeus.level == zl_lv + 1 and main.zeus.max_hp > zl_hp * 1.1, "Zeus levels up from his own kills (level %d, %d hp)" % [main.zeus.level, int(main.zeus.max_hp)])
+	# Storm Strike (v0.4.79): a blow arcs to two foes nearby.
+	var ss_base: Vector2i = main.map.throne_cells[4] + Vector2i(0, -2)
+	var ss: Array[Enemy] = []
+	for si in 3:
+		var se: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, ss_base)
+		se.position = GameMap.cell_to_world(ss_base) + Vector3(si * 0.8, 0, 0)
+		ss.append(se)
+	var ss_hp: float = ss[2].hp
+	check(main.zeus.storm_strike(ss[0]) == 2 and ss[2].hp < ss_hp, "Zeus's Storm Strike arcs to two more foes")
+	for se in ss:
+		main.enemies.erase(se)
+		se.queue_free()
 	# Forge (v0.4.72): Cyclopes forge Bronze Arms for other followers.
 	var cy: Follower = main.spawn_follower(Follower.Kind.CYCLOPS, main.map.throne_cells[4] + Vector2i(0, 2))
 	check(cy.kind_name() == "Cyclops" and cy.max_hp >= Config.CYCLOPS_STATS[0], "A Cyclops joins with %d hp" % int(cy.max_hp))

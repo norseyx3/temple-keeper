@@ -17,6 +17,43 @@ var guard_post := Vector2i(-1, -1)   # set with G: Zeus holds this spot
 var level := 1                       # Zeus grows mightier with every foe he slays himself (v0.4.66)
 var kills := 0
 
+var _hits := 0
+
+func attack(target: Unit) -> void:
+	super(target)
+	# Storm Strike (v0.4.79): from level 3, every few blows arc to foes nearby.
+	if level < Config.STORM_STRIKE_LEVEL or not game:
+		return
+	_hits += 1
+	if _hits % Config.STORM_STRIKE_EVERY != 0:
+		return
+	storm_strike(target)
+
+func storm_strike(first: Unit) -> int:
+	var from: Vector3 = first.position + Vector3(0, 0.7, 0)
+	var hit := 0
+	var done := [first]
+	for i in Config.STORM_STRIKE_JUMPS:
+		var best: Unit = null
+		var best_d := Config.STORM_STRIKE_RANGE
+		for e in game.enemies:
+			if is_instance_valid(e) and not e.dead and not e.subdued and not done.has(e):
+				var d: float = e.position.distance_to(from)
+				if d <= best_d:
+					best_d = d
+					best = e
+		if best == null:
+			break
+		var to: Vector3 = best.position + Vector3(0, 0.7, 0)
+		Effects.arc(get_parent(), from, to)
+		best.take_damage(damage * strength() * Config.STORM_STRIKE_SHARE, self)
+		done.append(best)
+		from = to
+		hit += 1
+	if hit > 0:
+		Sfx.at("lightning", position, -10.0)
+	return hit
+
 func on_kill(victim: Unit) -> void:
 	## Poseidon counts as 5 kills. Levels at 3 / 8 / 15 / 25 kills: +15% hp and damage each.
 	kills += 5 if (victim is Enemy and victim.kind == Enemy.Kind.POSEIDON) else 1
@@ -31,7 +68,8 @@ func on_kill(victim: Unit) -> void:
 		damage *= 1.0 + Config.ZEUS_LEVEL_GAIN
 		hp = minf(max_hp, max_hp * frac + max_hp * 0.25)
 		if game:
-			game.announce("Zeus grows mightier: level %d (%d hp, hits for %d)." % [level, int(max_hp), int(damage)], Color(1.0, 0.85, 0.4), position)
+			game.announce("Zeus grows mightier: level %d (%d hp, hits for %d).%s" % [level, int(max_hp), int(damage),
+				" His blows now arc to nearby foes (Storm Strike)." if level == Config.STORM_STRIKE_LEVEL else ""], Color(1.0, 0.85, 0.4), position)
 		Sfx.at("chime", position)
 
 func _ready() -> void:

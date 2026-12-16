@@ -54,6 +54,20 @@ static func ring(parent: Node, at: Vector3, radius: float, color := Color(0.7, 0
 	tw.tween_property(mi, "scale", Vector3(radius, 0.3, radius), 0.35)
 	_fade_out(parent, mi, mat, null, 0.6)
 
+static func arc(parent: Node, from: Vector3, to: Vector3) -> void:
+	## A crackling bolt jumping from one foe to the next (Zeus's Storm Strike).
+	if parent == null or not parent.is_inside_tree() or from.distance_to(to) < 0.05:
+		return
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = Vector3(0.05, 0.05, from.distance_to(to))
+	var mat := _glow_mat(Color(0.8, 0.9, 1.0, 1.0))
+	b.material = mat
+	mi.mesh = b
+	parent.add_child(mi)
+	mi.look_at_from_position((from + to) * 0.5, to, Vector3.UP)
+	_fade_out(parent, mi, mat, null, 0.3)
+
 static func arrow(parent: Node, from: Vector3, to: Vector3) -> void:
 	## A quick arrow flying from an Archer to its target.
 	if parent == null or not parent.is_inside_tree():
