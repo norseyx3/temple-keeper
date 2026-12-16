@@ -537,6 +537,19 @@ func _rival_faith() -> void:
 	var party: Array[Enemy] = main.send_raid()
 	var harps := party.filter(func(e): return e.kind == Enemy.Kind.HARPOONER)
 	check(harps.size() == 2 and harps[0].attack_range >= 4.0, "Raid 6 brings %d Harpooners with %.1f-tile reach" % [harps.size(), harps[0].attack_range if harps.size() > 0 else 0.0])
+	var sirens := party.filter(func(e): return e.kind == Enemy.Kind.SIREN)
+	check(sirens.size() == 1, "Raid 6 brings a Siren")
+	if sirens.size() == 1:
+		var sf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4])
+		sf.stunned = 0.0
+		sirens[0].sing_to(sf)
+		check(sf.stunned > 0.0, "A Siren's song entrances a %s" % sf.kind_name())
+		sf.stunned = 0.0
+		main.zeus.stunned = 0.0
+		sirens[0].sing_to(main.zeus)
+		check(main.zeus.stunned == 0.0, "Zeus shrugs off the Siren's song")
+		main.followers.erase(sf)
+		sf.queue_free()
 	var thieves := party.filter(func(e): return e.thief)
 	check(thieves.size() == 1, "Later raids bring a Tide Thief")
 	if thieves.size() == 1:

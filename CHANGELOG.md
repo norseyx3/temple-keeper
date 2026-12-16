@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.76: Sirens (iteration)
+- New Tidecaller, the **Siren**: frail (55 hp) but sings from 3.5 tiles away. Every song that lands leaves a follower or Acolyte entranced, standing still for 2 seconds. Zeus shrugs it off. Sirens join raids from the 4th raid on, one more every fourth raid (up to 2). Kill them first, with Archers, Lightning or Zeus himself.
+- A Siren converted in the Penitentiary becomes an Oracle.
+- The F1 guide now fills the screen height and scrolls if it ever outgrows it.
+
 ## v0.4.75: archers keep their distance (iteration)
 - Archers and Oracles now step back when a melee Tidecaller gets within arm's reach, then shoot again from the new spot (at most once every 1.4 seconds, never through rock corners, and only to a spot still in range). Harpooners and other ranged foes don't make them back off.
 

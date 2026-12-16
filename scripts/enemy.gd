@@ -3,7 +3,7 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
@@ -11,6 +11,7 @@ const KINDS := {
 	Kind.HARPOONER: {"name": "Harpooner",  "color": Color(0.10, 0.40, 0.50), "size": [0.21, 0.92], "stats": Config.HARPOONER_STATS},
 	Kind.DIGGER:    {"name": "Tide Digger", "color": Color(0.30, 0.50, 0.45), "size": [0.17, 0.65], "stats": Config.DIGGER_STATS},
 	Kind.BREAKER:   {"name": "Wall Breaker", "color": Color(0.18, 0.42, 0.40), "size": [0.27, 1.0], "stats": Config.BREAKER_STATS},
+	Kind.SIREN:     {"name": "Siren",        "color": Color(0.55, 0.80, 0.78), "size": [0.19, 0.9], "stats": Config.SIREN_STATS},
 }
 
 var kind := Kind.RAIDER
@@ -61,6 +62,12 @@ func _ready() -> void:
 			add_part(cyl(0.02, 0.02, 0.8), Vector3(0.24, 0.75, -0.1), Color(0.45, 0.35, 0.25), Vector3(-30, 0, 0))
 			add_part(box(Vector3(0.2, 0.16, 0.16)), Vector3(0.24, 1.1, -0.32), Color(0.85, 0.5, 0.45), Vector3(-30, 0, 0), true)
 			add_part(cyl(0.16, 0.2, 0.08), Vector3(0, top + 0.02, 0), Color(0.12, 0.3, 0.3))
+		Kind.SIREN:
+			# Long sea-green hair and a shell lyre.
+			add_part(box(Vector3(0.3, 0.5, 0.08)), Vector3(0, top - 0.25, -0.17), Color(0.2, 0.55, 0.45))
+			add_part(cyl(0.12, 0.08, 0.06), Vector3(-0.22, 0.6, 0.12), Color(0.95, 0.8, 0.75), Vector3(90, 0, 0), true)
+			add_part(box(Vector3(0.02, 0.3, 0.02)), Vector3(-0.28, 0.75, 0.12), Color(0.95, 0.85, 0.6))
+			add_part(box(Vector3(0.02, 0.3, 0.02)), Vector3(-0.16, 0.75, 0.12), Color(0.95, 0.85, 0.6))
 		Kind.PRIEST:
 			add_part(cyl(0.0, 0.13, 0.34), Vector3(0, top + 0.1, 0), Color(0.95, 0.75, 0.7))                  # conch-shell mitre
 		Kind.POSEIDON:
@@ -73,6 +80,15 @@ func attack(target: Unit) -> void:
 	if kind == Kind.HARPOONER:
 		Effects.arrow(get_parent(), position + Vector3(0, 0.8, 0), target.position + Vector3(0, 0.6, 0))
 	super(target)
+	if kind == Kind.SIREN and is_instance_valid(target) and not target.dead:
+		sing_to(target)
+
+func sing_to(target: Unit) -> void:
+	## A Siren's song leaves a follower or Acolyte standing entranced (Zeus shrugs it off). v0.4.76
+	if target.faction != 0 or target == Zeus.instance or target.stunned > 0.0:
+		return
+	target.stunned = Config.SIREN_TRANCE
+	Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Entranced", Color(0.6, 0.95, 0.9))
 
 func fortified_time() -> float:
 	## Seconds this unit needs to break a fortified wall (Wall Breakers are much quicker).
