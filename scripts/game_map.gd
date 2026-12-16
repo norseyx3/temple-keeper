@@ -23,6 +23,7 @@ var lost_bands := {}      # Vector2i -> follower kind: pilgrims lost in a buried
 var lair := Vector2i(-1, -1)   # the Minotaur's buried lair (v0.4.122)
 var lairs: Array[Vector2i] = []   # every lair; later temples hide more than one (v0.4.136)
 var temple_level := 1             # set by main before generate(): later temples get extra features
+var cyclopean := {}       # fortified walls rebuilt in Cyclopean masonry (v0.4.140)
 var ruins := {}           # Vector2i -> room type: an ancient room buried in the rock; claim the floor and it is yours (v0.4.113)
 var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
@@ -87,6 +88,8 @@ func set_tile(c: Vector2i, t: int) -> void:
 	_set_tunnel_point(c, t)
 	if not Tiles.is_diggable(t):
 		marked.erase(c)
+	if t != Tiles.FORTIFIED:
+		cyclopean.erase(c)
 	_dirty = true
 	tile_changed.emit(c)
 
@@ -178,6 +181,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	tiles.fill(Tiles.ROCK)
+	cyclopean.clear()
 	bridge_count = 0
 	# Bedrock border, two tiles thick.
 	for y in height:
@@ -928,6 +932,27 @@ func _process(delta: float) -> void:
 		_redraw()
 	_draw_bars()
 
+func masonry_spot(from: Vector2i, by: Object) -> Array:
+	## The nearest plain fortified wall beside your floor, and a free tile to work it from.
+	var best: Array = []
+	var best_d := INF
+	for y in range(maxi(0, from.y - 14), mini(height, from.y + 15)):
+		for x in range(maxi(0, from.x - 14), mini(width, from.x + 15)):
+			var w := Vector2i(x, y)
+			if tiles[y * width + x] != Tiles.FORTIFIED or cyclopean.has(w) or reserved.has(w):
+				continue
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var st: Vector2i = w + d
+				if is_owned(st) and is_walkable(st) and not occupied.has(st):
+					var dd := Vector2(st - from).length()
+					if dd < best_d:
+						best_d = dd
+						best = [st, w]
+					break
+	if not best.is_empty():
+		reserved[best[1]] = by
+	return best
+
 func tend_grove(c: Vector2i, work: float) -> void:
 	## A Centaur tending this tree makes it drop olives faster (v0.4.119).
 	_grove_acc[c] = _grove_acc.get(c, 0.0) + work * Config.CENTAUR_TEND / Config.GROVE_GROW_TIME
@@ -991,6 +1016,9 @@ func _redraw() -> void:
 			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
+	# A bronze-banded course on Cyclopean walls (v0.4.140).
+	for c in cyclopean:
+		per_key["cyclopean_band"].append(cell_to_world(c) + Vector3(0, Config.WALL_HEIGHT + 0.02, 0))
 	# Plank seams on bridges (v0.4.121).
 	for y in height:
 		for x in width:
@@ -1182,6 +1210,13 @@ func _build_layers() -> void:
 	sm2.albedo_color = Color(0.25, 0.17, 0.1)
 	seam.material = sm2
 	_layers["bridge_seam"] = _make_layer(seam)
+	var band := BoxMesh.new()
+	band.size = Vector3(0.5, 0.05, 0.5)
+	var bm3 := StandardMaterial3D.new()
+	bm3.albedo_color = Color(0.72, 0.55, 0.3)
+	bm3.metallic = 0.5
+	band.material = bm3
+	_layers["cyclopean_band"] = _make_layer(band)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))

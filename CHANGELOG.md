@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.140: Cyclopean masonry (iteration)
+- Once every follower has Bronze Arms, Cyclopes with time on their hands walk to the nearest plain fortified wall beside your floor and spend 20 seconds rebuilding it in Cyclopean masonry. Those walls take Tidecallers twice as long to break (Wall Breakers included) and are marked with a bronze plate on top. Hovering the Cyclops shows "Laying Cyclopean masonry". Saved with the game.
+
 ## v0.4.139: Saves keep the raid (iteration)
 - Saved games now remember which Tidecallers belong to the raid on its way (so "Raid repelled!" and the raid arrow still work after loading), which ones are fleeing home, and which are secretly about to defect.
 - Hovering the Minotaur says "Asleep in its lair"; fleeing Tidecallers say "Fleeing home".

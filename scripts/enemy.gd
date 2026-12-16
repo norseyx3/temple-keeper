@@ -159,9 +159,12 @@ func sing_to(target: Unit) -> void:
 	Sfx.at("song", position, -4.0)
 	Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Entranced", Color(0.6, 0.95, 0.9))
 
-func fortified_time() -> float:
+func fortified_time(c := Vector2i(-1, -1)) -> float:
 	## Seconds this unit needs to break a fortified wall (Wall Breakers are much quicker).
+	## Walls a Cyclops has laid in Cyclopean masonry take far longer (v0.4.140).
 	var base := Config.BREAKER_FORTIFIED_TIME if kind == Kind.BREAKER else Config.ENEMY_FORTIFIED_DIG_TIME
+	if c.x >= 0 and map.cyclopean.has(c):
+		base *= Config.CYCLOPEAN_MULT
 	return base * (2.0 if Blessings.has("walls") else 1.0)
 
 func kind_name() -> String:
@@ -537,12 +540,12 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		return
 	if Tiles.is_block(t):
 		if _dig_left <= 0.0:
-			_dig_left = fortified_time() if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
+			_dig_left = fortified_time(next) if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
 			if t == Tiles.FORTIFIED and game.has_method("wall_under_attack"):
-				game.wall_under_attack(next, fortified_time(), kind == Kind.BREAKER)
+				game.wall_under_attack(next, fortified_time(next), kind == Kind.BREAKER)
 		_dig_left -= delta * strength()
 		if t == Tiles.FORTIFIED:
-			var total := fortified_time()
+			var total := fortified_time(next)
 			if map.repair.has(next):   # Acolytes shoring it up from inside undo the damage
 				_dig_left = minf(total, _dig_left + float(map.repair[next]))
 				map.repair.erase(next)

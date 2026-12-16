@@ -46,6 +46,8 @@ func _run() -> void:
 				for d in GameMap.DIRS + GameMap.DIAGONALS:
 					if Tiles.is_owned_floor(main.map.get_tile(wc + d)):
 						main.map.set_tile(wc, Tiles.FORTIFIED)
+						if args.size() > 2 and x < 0:
+							main.map.cyclopean[wc] = true
 						break
 		main.map._dirty = true
 		main.rig.position = GameMap.cell_to_world(home) + Vector3(0, 0, -1)

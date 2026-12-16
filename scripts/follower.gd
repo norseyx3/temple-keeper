@@ -198,6 +198,16 @@ func _process(delta: float) -> void:
 			if kind == Kind.SUPPLICANT:
 				game.faith += Config.SUPPLICANT_FAITH_RATE * delta * strength()
 			var room_k := map.room_mult(cell()) if map.room_at(cell()) == KINDS[kind]["work_room"] else 1.0
+			if kind == Kind.CYCLOPS and _goal == "masonry" and _mason_wall.x >= 0:
+				_mason_left -= delta * strength()
+				if fmod(_timer, 1.2) < delta:
+					Sfx.at("hit", position, -12.0)
+				if _mason_left <= 0.0:
+					if map.get_tile(_mason_wall) == Tiles.FORTIFIED:
+						map.cyclopean[_mason_wall] = true
+						map._dirty = true
+						Effects.pop(get_parent(), position + Vector3(0, 1.6, 0), "Cyclopean wall!", Color(0.95, 0.8, 0.5))
+					_timer = 0.0
 			if kind == Kind.CYCLOPS and map.room_at(cell()) == Rooms.FORGE:
 				game.forge_work(delta * strength() * room_k)
 				if fmod(_timer, 1.2) < delta:
@@ -353,6 +363,14 @@ func _decide() -> void:
 			map.occupied[post] = self
 			_go("guard", post)
 			return
+	if kind == Kind.CYCLOPS and game._next_unarmed() == null and _rng.randf() < Config.MASONRY_CHANCE:
+		# Everyone is armed: lay the walls in Cyclopean masonry instead (v0.4.140).
+		var ms: Array = map.masonry_spot(cell(), self)
+		if not ms.is_empty():
+			_mason_wall = ms[1]
+			_mason_left = Config.MASONRY_TIME
+			_go("masonry", ms[0])
+			return
 	if kind == Kind.ORACLE and _rng.randf() < Config.PREACH_CHANCE:
 		var pc: Vector2i = game.preach_spot(cell())
 		if pc != NONE:
@@ -407,6 +425,11 @@ func _arrived() -> void:
 		"preach":
 			_timer = Config.WORK_SESSION * 0.6
 			state = State.WORKING
+		"masonry":
+			_timer = Config.MASONRY_TIME * 3.0
+			state = State.WORKING
+			var to_w := GameMap.cell_to_world(_mason_wall) - position
+			rotation.y = atan2(to_w.x, to_w.z)
 		"guard":
 			_timer = Config.WORK_SESSION
 			guarding = true
@@ -421,6 +444,9 @@ func _lie_down() -> void:
 
 func _end_activity() -> void:
 	_release()
+	if _mason_wall.x >= 0:
+		map.release(_mason_wall, self)
+		_mason_wall = NONE
 	guarding = false
 	_body.rotation.x = 0.0
 	_body.position.y = _body_y
@@ -437,6 +463,7 @@ func activity() -> String:
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
 		State.WORKING when guarding: return "Standing guard" + (" (posted here)" if post != NONE else "")
+		State.WORKING when kind == Kind.CYCLOPS and _goal == "masonry": return "Laying Cyclopean masonry"
 		State.WORKING when kind == Kind.CYCLOPS: return "Forging Bronze Arms"
 		State.WORKING when kind == Kind.CENTAUR: return "Tending the olive trees"
 		State.WORKING when _goal == "preach": return "Preaching to a captive"
@@ -735,6 +762,8 @@ func attack(target: Unit) -> void:
 		gain_xp(Config.KILL_XP)
 
 var _charged := false
+var _mason_wall := Vector2i(-1, -1)
+var _mason_left := 0.0
 
 func rally() -> void:
 	## Zeus is on the move: fall in behind him.

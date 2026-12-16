@@ -1264,6 +1264,20 @@ func _rival_faith() -> void:
 	check(df_f.kind == Follower.Kind.CENTAUR and main.followers.size() == df_n + 1 and not main.enemies.has(df_e), "A defecting Rider joins you as a Centaur")
 	main.followers.erase(df_f)
 	df_f.queue_free()
+	# Cyclopean masonry (v0.4.140).
+	var cm_spot: Array = main.map.masonry_spot(home, self)
+	if cm_spot.is_empty():
+		check(true, "No plain wall near home to rebuild")
+	else:
+		var cm_w: Vector2i = cm_spot[1]
+		var cm_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-6, 3))
+		await frames(1)
+		var cm_t0: float = cm_e.fortified_time(cm_w)
+		main.map.cyclopean[cm_w] = true
+		check(cm_e.fortified_time(cm_w) >= cm_t0 * Config.CYCLOPEAN_MULT - 0.1, "Cyclopean walls take twice as long to break")
+		main.map.cyclopean.erase(cm_w)
+		main.map.release(cm_w, self)
+		cm_e.take_damage(1e6)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
