@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.50: rock walls (iteration)
+- ian's `rock_side.png`: rock wall faces to match his rock tops
+
 ## v0.4.49: rock tile, take three (iteration)
 - ian's updated `rock_top.png`
 
