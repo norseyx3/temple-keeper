@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.108: Brawling (iteration)
+- Followers whose mood falls below 18 may pick a fight with a neighbour, as in the classics: both take a few points of damage and lose more mood. Brawls never kill anyone, but a sour temple gets sourer, so feed, house and pay your people or keep Zeus close. A warning tells you when it starts.
+
 ## v0.4.107: Raids repelled (iteration)
 - When every Tidecaller of a raid has been slain or captured (Poseidon counts once he is dead or back home), the temple celebrates: "Raid repelled!", +30 Faith (+10 more for each raid repelled before) and +10 mood for every follower. Holding the line now pays off, not just surviving it.
 - The victory and defeat screens count raids repelled. Saved games keep the count.

@@ -233,6 +233,8 @@ func _update_mood(delta: float) -> void:
 	if _statue_check <= 0.0:
 		_statue_check = 1.0
 		_show_need()
+		if mood < Config.BRAWL_MOOD and randf() < Config.BRAWL_CHANCE:
+			try_brawl()
 		_near_statue = false
 		for c in map.room_cells(Rooms.STATUE):
 			if Vector2(c - cell()).length() <= Config.STATUE_RADIUS:
@@ -245,6 +247,33 @@ func _update_mood(delta: float) -> void:
 	mood = clampf(mood + rate * delta, 0.0, 100.0)
 	if mood <= 0.0:
 		leave()
+
+func try_brawl() -> Follower:
+	## A sulking follower picks a fight with a neighbour (v0.4.108). Nobody dies of it,
+	## but both come away bruised and sourer still: keep your people happy.
+	if state == State.LEAVING or state == State.SLEEPING or state == State.FIGHTING or possessed or stunned > 0.0:
+		return null
+	if foe != null or hp < max_hp * 0.4 or not visible:
+		return null
+	var other: Follower = null
+	for f in game.followers:
+		if f != self and is_instance_valid(f) and not f.dead and f.visible and f.foe == null \
+				and f.state != State.FIGHTING and f.state != State.LEAVING \
+				and f.position.distance_to(position) <= Config.BRAWL_RADIUS:
+			other = f
+			break
+	if other == null:
+		return null
+	for u in [self, other]:
+		u.take_damage(clampf(u.hp - 1.0, 0.0, Config.BRAWL_DAMAGE))
+		u.mood = maxf(0.0, u.mood - Config.BRAWL_MOOD_HIT)
+		u._lunge = 1.0
+	var to := other.position - position
+	rotation.y = atan2(to.x, to.z)
+	other.rotation.y = rotation.y + PI
+	Sfx.at("hit", position, -4.0)
+	game.brawl_warning(self)
+	return other
 
 func _decide() -> void:
 	if bed == NONE:

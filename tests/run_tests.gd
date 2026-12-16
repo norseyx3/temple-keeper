@@ -1010,6 +1010,21 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Brawling (v0.4.108).
+	var bw_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))
+	var bw_b: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))
+	await frames(2)
+	bw_a.mood = 10.0
+	var bw_hp: float = bw_b.hp
+	var bw_other: Follower = bw_a.try_brawl()
+	check(bw_other != null and bw_other.hp < bw_hp and bw_a.mood < 10.0 and not bw_other.dead, "An unhappy follower brawls with a neighbour (nobody dies of it)")
+	bw_a.hp = 1.5
+	bw_b.hp = 1.5
+	bw_a.try_brawl()
+	check(not bw_a.dead and not bw_b.dead, "Brawls never kill")
+	for bw in [bw_a, bw_b]:
+		main.followers.erase(bw)
+		bw.queue_free()
 	# Raid repelled (v0.4.107).
 	var rr_a: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-8, 3))
 	var rr_b: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-8, 4))
