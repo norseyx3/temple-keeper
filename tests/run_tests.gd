@@ -1021,6 +1021,19 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Archers pick their shots (v0.4.114).
+	var pe_r: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-6, 3))
+	var pe_p: Enemy = main.spawn_enemy(Enemy.Kind.PRIEST, home + Vector2i(-6, 4))
+	var pe_w: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-7, 3))
+	await frames(2)
+	var pe_at: Vector3 = GameMap.cell_to_world(home + Vector2i(-4, 3))
+	check(main.priority_enemy(pe_at, 6.0) == pe_p, "Archers shoot Priests first")
+	pe_p.take_damage(1e6)
+	pe_w.hp = pe_w.max_hp * 0.3
+	check(main.priority_enemy(pe_at, 6.0) == pe_w, "...then the most wounded")
+	for pe in [pe_r, pe_w]:
+		if is_instance_valid(pe):
+			pe.take_damage(1e6)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

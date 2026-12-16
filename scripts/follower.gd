@@ -443,6 +443,10 @@ func _check_fight(delta: float) -> bool:
 			foe = game.nearest_enemy(position, r)
 			if foe == null:   # every follower now attacks Poseidon's Throne when close (ian, v0.4.54)
 				_throne_foe = game.rival_throne_near(position, r)
+		if kind == Kind.ARCHER and foe != null and foe != game.poseidon:
+			var pick: Unit = game.priority_enemy(position, attack_range)
+			if pick != null:
+				foe = pick   # Archers pick their shots: Priests and Sirens first, then the wounded (v0.4.114)
 	if foe == null and _throne_foe.x < 0:
 		if state == State.FIGHTING:
 			state = State.IDLE
