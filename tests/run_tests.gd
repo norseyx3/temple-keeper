@@ -998,6 +998,12 @@ func _rival_faith() -> void:
 	main.faith = 321.0
 	main.rival_throne_hp = 2500.0
 	var lv_f: Follower = main.followers[0]
+	lv_f.give_arms()
+	lv_f.post = Vector2i(3, 4)
+	if lv_f.hero_name == "":
+		lv_f.become_hero("Testos the Saved")
+	var saved_hero: String = lv_f.hero_name
+	main.forge_progress = 17.0
 	var snap := SaveGame.capture(main)
 	var json_ok: bool = JSON.parse_string(JSON.stringify(snap)) is Dictionary
 	check(json_ok, "Save data is valid JSON")
@@ -1022,6 +1028,11 @@ func _rival_faith() -> void:
 	check(hl != null and hl._crest.mesh.material.albedo_color != Follower.CREST_COLORS[0], "A veteran Hoplite's crest shows his rank")
 	check(absf(fresh.faith - 321.0) < 2.0 and is_equal_approx(fresh.rival_throne_hp, 2500.0), "Faith and Poseidon's Throne hp kept (%.1f, %d)" % [fresh.faith, int(fresh.rival_throne_hp)])
 	check(fresh.map.gate_owned == map.gate_owned, "Gate ownership kept")
+	var fh: Array = fresh.followers.filter(func(f): return f.hero_name == saved_hero)
+	check(fh.size() == 1 and fh[0].armed, "Hero name and Bronze Arms kept")
+	check(snap["followers"].any(func(f): return f["post"] == [3, 4]), "Sentry posts are saved")
+	check(is_equal_approx(fresh.forge_progress, 17.0), "Forge progress kept")
+	check(fresh.waiting.size() == main.waiting.size(), "Lost bands already found stay found (%d waiting)" % fresh.waiting.size())
 	fresh.queue_free()
 	await frames(2)
 
