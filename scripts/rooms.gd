@@ -2,7 +2,7 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY, FIRE, BOULDER }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY, FIRE, BOULDER, BRIDGE }
 const SELL := -2
 
 const INFO := {
@@ -16,6 +16,7 @@ const INFO := {
 	RANGE:     {"label": "Archery Range", "art": "room_range",   "cost": 100, "color": Color(0.44, 0.40, 0.24), "key": "=", "short": "Range"},
 	FORGE:     {"label": "Forge",        "art": "room_forge",    "cost": 125, "color": Color(0.50, 0.26, 0.14), "key": "K"},
 	SENTRY:    {"label": "Sentry Post",  "art": "room_sentry",   "cost": 40,  "color": Color(0.40, 0.36, 0.30), "key": "L", "short": "Sentry"},
+	BRIDGE:    {"label": "Bridge",       "art": "bridge",        "cost": 60,  "color": Color(0.52, 0.38, 0.24), "key": "]", "bridge": true},
 	STATUE:    {"label": "Statue of Zeus", "art": "room_statue", "cost": 250, "color": Color(0.55, 0.53, 0.48), "key": "U", "short": "Statue"},
 	# Traps: painted like rooms, one per tile, sprung by Tidecallers who step on them.
 	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true, "key": "T", "short": "Spikes"},

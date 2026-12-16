@@ -91,6 +91,21 @@ func _run() -> void:
 		main.rig.zoom = 9.0
 		if args.size() > 2:
 			main.map.reveal_circle(bc, 5.0)
+	if args.size() > 1 and args[1] == "bridge":
+		var by: int = main.map.height / 2 - 5
+		var x0 := 26
+		while main.map.get_tile(Vector2i(x0 + 1, by)) != Tiles.WATER:
+			x0 += 1
+		main.map.set_tile(Vector2i(x0, by), Tiles.CLAIMED)
+		main.map.set_tile(Vector2i(x0 - 1, by), Tiles.CLAIMED)
+		main.offerings = 2000
+		var bx := x0 + 1
+		while main.map.get_tile(Vector2i(bx, by)) == Tiles.WATER:
+			main.place_room(Vector2i(bx, by), Rooms.BRIDGE)
+			bx += 1
+		main.map.reveal_circle(Vector2i(x0 + 4, by), 7.0)
+		main.rig.position = GameMap.cell_to_world(Vector2i(x0 + 4, by))
+		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "ruins":
 		var rk: Array = main.map.ruins.keys()
 		var rc: Vector2i = rk[4]

@@ -73,7 +73,12 @@ func get_tile(c: Vector2i) -> int:
 func set_tile(c: Vector2i, t: int) -> void:
 	if not in_bounds(c):
 		return
+	var was := tiles[c.y * width + c.x]
 	tiles[c.y * width + c.x] = t
+	if was == Tiles.BRIDGE:
+		bridge_count -= 1
+	if t == Tiles.BRIDGE:
+		bridge_count += 1
 	_eff_dirty = true
 	astar.set_point_solid(c, not Tiles.is_walkable(t))
 	_set_tunnel_point(c, t)
@@ -170,6 +175,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	tiles.fill(Tiles.ROCK)
+	bridge_count = 0
 	# Bedrock border, two tiles thick.
 	for y in height:
 		for x in width:
@@ -703,7 +709,26 @@ func room_at(c: Vector2i) -> int:
 	return rooms.get(c, -1)
 
 func room_count(r: int) -> int:
+	if r == Rooms.BRIDGE:
+		return bridge_count
 	return room_counts.get(r, 0)
+
+var bridge_count := 0
+
+func can_bridge(c: Vector2i) -> bool:
+	## Water next to your own floor (or another bridge) can be bridged (v0.4.121).
+	if get_tile(c) != Tiles.WATER:
+		return false
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if is_owned(c + d):
+			return true
+	return false
+
+func build_bridge(c: Vector2i) -> bool:
+	if not can_bridge(c):
+		return false
+	set_tile(c, Tiles.BRIDGE)
+	return true
 
 func room_cells(r: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -909,6 +934,12 @@ func _redraw() -> void:
 			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
+	# Plank seams on bridges (v0.4.121).
+	for y in height:
+		for x in width:
+			if tiles[y * width + x] == Tiles.BRIDGE:
+				for dz in [-0.25, 0.0, 0.25]:
+					per_key["bridge_seam"].append(cell_to_world(Vector2i(x, y)) + Vector3(0, 0.01, dz))
 	# Broken columns mark ancient ruins you have seen but not yet claimed.
 	for c in ruins:
 		if is_revealed(c) and (c.x + c.y) % 2 == 0:
@@ -1088,6 +1119,12 @@ func _build_layers() -> void:
 	col_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, carr)
 	col_mesh.surface_set_material(0, cm)
 	_layers["ruin_column"] = _make_layer(col_mesh)
+	var seam := BoxMesh.new()
+	seam.size = Vector3(1.0, 0.02, 0.035)
+	var sm2 := StandardMaterial3D.new()
+	sm2.albedo_color = Color(0.25, 0.17, 0.1)
+	seam.material = sm2
+	_layers["bridge_seam"] = _make_layer(seam)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))

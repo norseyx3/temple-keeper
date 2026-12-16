@@ -1106,6 +1106,18 @@ func _rival_faith() -> void:
 	check(ro_e.fleeing and not ro_b.fleeing, "When Poseidon falls his raiders flee (Breakers stand)")
 	ro_e.take_damage(1e6)
 	ro_b.take_damage(1e6)
+	# Bridges (v0.4.121).
+	var br_w := Vector2i(-1, -1)
+	for y in main.map.height:
+		for x in main.map.width:
+			if br_w.x < 0 and main.map.get_tile(Vector2i(x, y)) == Tiles.WATER and main.map.get_tile(Vector2i(x - 1, y)) != Tiles.WATER:
+				br_w = Vector2i(x, y)
+	check(not main.map.can_bridge(br_w), "Water away from your floor can't be bridged")
+	main.map.set_tile(br_w + Vector2i(-1, 0), Tiles.CLAIMED)
+	main.offerings = 500
+	var br_n: int = main.map.room_count(Rooms.BRIDGE)
+	check(main.place_room(br_w, Rooms.BRIDGE) and main.map.get_tile(br_w) == Tiles.BRIDGE and main.map.is_walkable(br_w) and main.map.room_count(Rooms.BRIDGE) == br_n + 1, "A Bridge over water next to your floor can be walked")
+	check(main.place_room(br_w + Vector2i(1, 0), Rooms.BRIDGE) or main.map.get_tile(br_w + Vector2i(1, 0)) != Tiles.WATER, "Bridges extend from bridges")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

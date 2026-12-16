@@ -88,6 +88,10 @@ static func apply(g, d: Dictionary) -> void:
 		list.clear()
 	g.hand.clear()
 	m.tiles = PackedInt32Array(d["tiles"])
+	m.bridge_count = 0
+	for t in m.tiles:
+		if t == Tiles.BRIDGE:
+			m.bridge_count += 1
 	m.revealed = PackedByteArray(d["revealed"])
 	m.gate_owned = d["gate_owned"]
 	if d.has("lost_bands"):
