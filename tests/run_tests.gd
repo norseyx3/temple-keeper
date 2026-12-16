@@ -914,6 +914,14 @@ func _rival_faith() -> void:
 	Settings.difficulty = 0
 	check(main.enemy_scale() < es_n, "Gentle makes them weaker")
 	Settings.difficulty = diff0
+	var rp := "user://records_test.json"
+	if FileAccess.file_exists(rp):
+		DirAccess.remove_absolute(rp)
+	var rec1 := Settings.submit_time(1, 700.0, rp)
+	var rec2 := Settings.submit_time(1, 650.0, rp)
+	var rec3 := Settings.submit_time(1, 900.0, rp)
+	check(rec1["new"] and rec2["new"] and is_equal_approx(rec2["best"], 700.0) and not rec3["new"] and is_equal_approx(rec3["best"], 650.0), "Best times are kept per level and difficulty")
+	DirAccess.remove_absolute(rp)
 	# Lost pilgrims (v0.4.81): bands wait in buried chambers until your tunnels reach them.
 	check(main.waiting.size() == Config.LOST_BAND_KINDS.size(), "%d lost pilgrim bands wait in the rock" % main.waiting.size())
 	if not main.waiting.is_empty():

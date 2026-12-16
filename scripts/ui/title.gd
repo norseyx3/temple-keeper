@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.83"
+const VERSION := "v0.4.84"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -113,6 +113,19 @@ func _ready() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 	box.add_child(hint)
+	var recs := Settings.load_records()
+	var parts: Array[String] = []
+	for lvl in range(1, 10):
+		var key := Settings.record_key(lvl)
+		if recs.has(key):
+			var t := int(recs[key])
+			parts.append("level %d  %d:%02d" % [lvl, t / 60, t % 60])
+	if not parts.is_empty():
+		var rl := Label.new()
+		rl.text = "Fastest wins (%s): %s" % [Settings.DIFFICULTY_NAMES[Settings.difficulty], "    ".join(parts)]
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.add_theme_color_override("font_color", Color(0.85, 0.72, 0.4))
+		box.add_child(rl)
 	var ver := Label.new()
 	ver.text = VERSION
 	ver.anchor_left = 1.0

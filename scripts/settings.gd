@@ -49,6 +49,36 @@ static func toggle_fullscreen() -> void:
 	apply_window()
 	save()
 
+# ---------- best times (v0.4.84) ----------
+
+const RECORDS_PATH := "user://records.json"
+
+static func record_key(level: int) -> String:
+	return "%d_%d" % [level, difficulty]
+
+static func load_records() -> Dictionary:
+	if not FileAccess.file_exists(RECORDS_PATH):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(RECORDS_PATH))
+	return d if d is Dictionary else {}
+
+static func submit_time(level: int, secs: float, path := RECORDS_PATH) -> Dictionary:
+	## Returns {"best": previous best or -1, "new": true if this beat it}. Saves new records.
+	var recs := load_records() if path == RECORDS_PATH else {}
+	if path != RECORDS_PATH and FileAccess.file_exists(path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary:
+			recs = d
+	var key := record_key(level)
+	var best := float(recs.get(key, -1.0))
+	var is_new := best < 0.0 or secs < best
+	if is_new:
+		recs[key] = secs
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(recs))
+	return {"best": best, "new": is_new}
+
 static func volume_db() -> float:
 	## Extra volume for every sound. -80 dB is silence.
 	return -80.0 if volume <= 0.01 else linear_to_db(volume) + Config.SFX_VOLUME_DB

@@ -2002,6 +2002,21 @@ func _show_end_screen() -> void:
 	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	box.add_child(st)
 	if result == "won":
+		var rec := Settings.submit_time(level, stats["time"])
+		var rl := Label.new()
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var t := int(stats["time"])
+		if rec["new"] and rec["best"] >= 0.0:
+			var b := int(rec["best"])
+			rl.text = "New record for level %d on %s! %d:%02d (was %d:%02d)" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], t / 60, t % 60, b / 60, b % 60]
+		elif rec["new"]:
+			rl.text = "First win on level %d (%s): %d:%02d" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], t / 60, t % 60]
+		else:
+			var b2 := int(rec["best"])
+			rl.text = "Best on level %d (%s): %d:%02d" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], b2 / 60, b2 % 60]
+		rl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		box.add_child(rl)
+	if result == "won":
 		var next := Button.new()
 		next.text = "Next temple (level %d): tougher Tidecallers" % (level + 1)
 		next.pressed.connect(next_temple)
