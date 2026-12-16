@@ -219,6 +219,7 @@ func _on_unit_died(u: Unit) -> void:
 		stats["slain"] += 1
 		poseidon.visible = false
 		poseidon_respawn_in = Config.RESPAWN_FIRST
+		rout()
 		check_end()
 	else:
 		enemies.erase(u)
@@ -591,6 +592,20 @@ func _check_raid_repelled() -> void:
 			return
 	raid_party.clear()
 	raid_repelled()
+
+func rout() -> int:
+	## Poseidon has fallen: his raiders in the field lose heart and run for home (v0.4.120).
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing \
+				and e.kind in Config.ENEMY_FLEE_KINDS:
+			e.fleeing = true
+			e.foe = null
+			e._route.clear()
+			n += 1
+	if n > 0:
+		announce("With Poseidon fallen, %d Tidecaller%s flee in panic!" % [n, "" if n == 1 else "s"], Color(0.6, 1.0, 0.6))
+	return n
 
 func raid_repelled() -> void:
 	## Every raider of a raid slain or captured: the temple celebrates (v0.4.107).

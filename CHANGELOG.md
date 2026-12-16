@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.120: Battle morale (iteration)
+- When Poseidon is slain, every Raider, Priest, Harpooner, Siren and Rider still in the field loses heart and runs for home. Chase them down while they flee.
+- When Zeus strikes a foe down, followers near him cheer up a little (+4 mood).
+
 ## v0.4.119: Centaurs (iteration)
 - New follower: the Centaur. A 12-tile Olive Grove (with free beds) brings them through the Pilgrim Gate. Centaurs are the fastest followers (120 hp, 45 wage). Their first blow in every fight is a charge that hits twice as hard. Between fights they tend the Grove: each tree they work beside drops olives about twice as fast.
 - They have their own row in the Followers tab, and the advisor mentions them once your Grove is half way there.

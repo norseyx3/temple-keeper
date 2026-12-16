@@ -57,6 +57,11 @@ func storm_strike(first: Unit) -> int:
 func on_kill(victim: Unit) -> void:
 	## Poseidon counts as 5 kills. Levels at 3 / 8 / 15 / 25 kills: +15% hp and damage each.
 	kills += 5 if (victim is Enemy and victim.kind == Enemy.Kind.POSEIDON) else 1
+	if game:
+		# His followers take heart when they see him strike a foe down (v0.4.120).
+		for f in game.followers:
+			if is_instance_valid(f) and f.position.distance_to(position) <= Config.ZEUS_AURA_RADIUS:
+				f.mood = minf(100.0, f.mood + Config.ZEUS_KILL_MOOD)
 	var want := 1
 	for need in Config.ZEUS_LEVEL_KILLS:
 		if kills >= need:

@@ -1098,6 +1098,14 @@ func _rival_faith() -> void:
 	main.map._grove_acc.erase(ce_g)
 	main.followers.erase(ce)
 	ce.queue_free()
+	# Rout (v0.4.120).
+	var ro_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-6, 4))
+	var ro_b: Enemy = main.spawn_enemy(Enemy.Kind.BREAKER, home + Vector2i(-6, 5))
+	await frames(1)
+	main.rout()
+	check(ro_e.fleeing and not ro_b.fleeing, "When Poseidon falls his raiders flee (Breakers stand)")
+	ro_e.take_damage(1e6)
+	ro_b.take_damage(1e6)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
