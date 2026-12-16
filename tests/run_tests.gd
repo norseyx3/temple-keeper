@@ -971,6 +971,12 @@ func _rival_faith() -> void:
 	main.toggle_room_overlay()
 	check(main._overlay != null and main._overlay.get_child_count() == main.room_groups().size(), "O labels every room (%d)" % main.room_groups().size())
 	main.toggle_room_overlay()
+	# Throne defence (v0.4.102).
+	var dfd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	check(main.defend_throne() >= 1 and dfd.muster_left > 0.0, "Followers rush to defend an attacked Throne")
+	main.followers.erase(dfd)
+	dfd.queue_free()
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
 	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
 	cap.subdued = true

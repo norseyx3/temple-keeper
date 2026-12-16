@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.102: to the Throne! (iteration)
+- When your Throne comes under attack, every healthy follower within 14 tiles drops what they're doing and rushes to defend it for 15 seconds, like a free Call to Arms (wounded, fleeing and already-mustered followers are left alone).
+
 ## v0.4.101: Wrathful means it (iteration)
 - **Wrathful** difficulty is harder: Tidecallers have 40% more health and damage (was 30%) and Poseidon's Throne has 40% more health. **Gentle** gives his Throne 20% less. In bot tests, Wrathful level 1 is now a close win and Wrathful level 3 a loss for the scripted player, where both were easy wins before.
 - Test bot: set BOT_DIFF=0/1/2 to pick the difficulty.
