@@ -44,6 +44,15 @@ func _run() -> void:
 	var nj: Dictionary = map.find_job_near(drop_spot, self)
 	check(nj.get("type") == "dig" and nj.get("target") == mwall, "Dropped Acolyte digs the marked rock beside it first")
 	map.release(mwall, self)
+	# A dropped Acolyte keeps doing the same kind of job: "claim" skips the marked rock.
+	var dirt_c := home + Vector2i(0, 2)
+	var dirt_old: int = map.get_tile(dirt_c)
+	map.set_tile(dirt_c, Tiles.DIRT)
+	var cj2: Dictionary = map.find_job(home, self, "claim")
+	check(cj2.get("type") == "claim", "An Acolyte dropped to claim keeps claiming, even with rock marked to dig (%s)" % cj2.get("type"))
+	if cj2.has("target"):
+		map.release(cj2["target"], self)
+	map.set_tile(dirt_c, dirt_old)
 	map.set_mark(mwall, false)
 	# Gold doesn't stop an Acolyte from working: it digs first, delivers when only idle work is left.
 	var gac: Acolyte = main.acolytes[0]
@@ -90,6 +99,21 @@ func _run() -> void:
 	for ec in eff_saved:
 		map.sell_room(ec)
 		map.set_tile(ec, eff_saved[ec])
+	# Three Acolytes on one rock stand side by side.
+	var row_t := home + Vector2i(0, -5)
+	var row_pos := []
+	for ri in 3:
+		var ra: Acolyte = main.acolytes[ri]
+		ra.job = {"type": "dig", "target": row_t, "stand": row_t + Vector2i(0, 1)}
+		var crew: Array = map.diggers.get(row_t, [])
+		crew.append(ra)
+		map.diggers[row_t] = crew
+	for ri in 3:
+		row_pos.append(main.acolytes[ri].dig_slot_position(row_t))
+	check(row_pos[0].distance_to(row_pos[1]) > 0.25 and row_pos[1].distance_to(row_pos[2]) > 0.5 and absf(row_pos[0].z - row_pos[2].z) < 0.01, "Three diggers on one tile line up in a row")
+	map.diggers.erase(row_t)
+	for ri in 3:
+		main.acolytes[ri].job = {}
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:
@@ -701,6 +725,17 @@ func _rival_faith() -> void:
 	rc_up.position = rc_pos
 	main._unhandled_input(rc_up)
 	check(main.selected_power == -1, "Right-click cancels the picked power")
+	main.set_room_tool(Rooms.SHRINE)
+	main._unhandled_input(rc_down)
+	main._unhandled_input(rc_up)
+	check(main.room_tool == -1, "Right-click cancels the picked room too")
+	var rf_cell: Vector2i = main.map.throne_cells[4] + Vector2i(2, 2)
+	var rf_old: int = main.map.get_tile(rf_cell)
+	main.map.set_tile(rf_cell, Tiles.RIVAL_FLOOR)
+	check(not main.can_drop(main.acolytes[0], rf_cell), "Acolytes can't be dropped on Poseidon's floor")
+	main.map.set_tile(rf_cell, Tiles.DIRT)
+	check(main.can_drop(main.acolytes[0], rf_cell), "...but can on neutral floor")
+	main.map.set_tile(rf_cell, rf_old)
 	check(main.power_base_cost(Powers.POSSESS) == 0, "Possess is free")
 
 	# Possess: steer a follower yourself.

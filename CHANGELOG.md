@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.54: ian's control and AI asks (iteration)
+- **Right-click cancels anything picked:** a power, a room, a door, a trap or Sell (Zeus stays selected)
+- **Dropped Acolytes stick to the task:** drop one on a claim job and it keeps claiming anywhere until nothing is left to claim (same for digging and fortifying), then returns to dig > claim > fortify. Replaces the 30-second "work within 1 block" rule
+- **Acolytes can't be dropped on Poseidon's floor** (neutral floor and yours are fine)
+- **Diggers line up:** up to 3 Acolytes on one rock now stand side by side in a row facing it
+- **Every follower attacks Poseidon's Throne** when it's close and nothing else is (before, only Hoplites did)
+- **Fortified walls hold:** a raider needs 90 seconds per fortified wall (was 12; Blessed Walls doubles it). Raids no longer punch a road into your temple for you, so dig your own tunnel to Poseidon. The bot now does, and wins at minute 6
+
 ## v0.4.53: tile variants, ivy walls (iteration)
 - **Tile variants:** any tile can have extra looks named `<tile>_2.png`, `_3` ... Each map tile always picks the same one. `TILE_BASE_WEIGHT` in config makes some rarer
 - ian's `fortified_side.png` (columns) plus 4 ivy versions: clean, light, medium and overgrown, mixed evenly

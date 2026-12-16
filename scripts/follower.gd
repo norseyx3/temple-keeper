@@ -284,8 +284,8 @@ func _check_fight(delta: float) -> bool:
 		if foe == null:
 			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT else Config.ORACLE_AGGRO_RANGE
 			foe = game.nearest_enemy(position, r)
-			if foe == null and kind == Kind.HOPLITE:
-				_throne_foe = game.rival_throne_near(position, Config.AGGRO_RANGE)
+			if foe == null:   # every follower now attacks Poseidon's Throne when close (ian, v0.4.54)
+				_throne_foe = game.rival_throne_near(position, r)
 	if foe == null and _throne_foe.x < 0:
 		if state == State.FIGHTING:
 			state = State.IDLE

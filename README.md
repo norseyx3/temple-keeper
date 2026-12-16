@@ -16,7 +16,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 - **Zeus:** followers within 3 tiles of him cheer up. The coloured orb over each head shows mood (green = happy, red = about to leave).
 - **Orichalcum:** two orange seams of the gods' metal never run out. Mark one and Acolytes keep mining 40 gold a chunk until you unmark it.
 - **Relics:** four small chambers in the rock each hold a glowing relic (Golden Fleece, Laurel of Victory, Amphora of Plenty, Winged Sandals). Dig to one and an Acolyte claiming its tile takes it.
-- **Acolytes:** you start with 1,000 Faith. Summoning an Acolyte costs 40 plus 20 for each Acolyte you already have. Their jobs go dig, claim, fortify, then carry captives. Drop one somewhere and for 30 seconds it works the tiles within 1 block of that spot first. Fortified walls now fill in the corner where two of them meet.
+- **Acolytes:** you start with 1,000 Faith. Summoning an Acolyte costs 40 plus 20 for each Acolyte you already have. Their jobs go dig, claim, fortify, then carry captives. Drop one on a job (rock marked to dig, floor to claim, a wall to fortify) and it keeps doing that kind of job until there is none left, then goes back to normal. Acolytes can be dropped on neutral floor or yours, not on Poseidon's. Up to 3 dig a tile side by side. Fortified walls now fill in the corner where two of them meet.
 - **Carrying gold:** an Acolyte can carry up to 600 gold while still digging and claiming; once its work runs out (or it's full) it drops the gold at storage before going back to normal.
 - **Room shape matters:** Barracks, Shrine, Archery Range, Dormitory, Olive Grove and Statue tiles work at 75% to 125%. Half of that comes from shape (how much of its bounding rectangle the room fills) and half from walls (how much of its edge is rock, wall or Bronze Door; one open doorway is free). An open rectangle in a big hall is 100%. Hover a room tile to see its score.
 - **Storage:** the Throne holds 1,000 Offerings; each Treasury tile adds 500. Acolytes hold on to gold when storage is full.
@@ -41,7 +41,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | C | Call to Arms: click a spot and every follower rushes there to fight for 30s (60 Faith) |
 | V | Possess: click a follower to take control (free). WASD walk, mouse or Q/E turn, left-click strike, Esc or right-click to leave |
-| Right-click with a power picked | Cancel the power |
+| Right-click with a power, room, trap or Sell picked | Cancel it |
 | J | Jump the camera to the latest event (raid, intruders, Throne attacked, door smashed, new follower) |
 | P or Space | Pause, with a menu: resume, save, load, help, options, title screen |
 | F11 | Fullscreen on/off |

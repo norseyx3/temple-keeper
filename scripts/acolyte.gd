@@ -16,8 +16,8 @@ var _flee_check := 0.0
 var _bob := 0.0
 var _body: MeshInstance3D
 var _gold: MeshInstance3D
-var drop_focus := Vector2i(-1, -1)   # where the player dropped us: work around here first
-var _focus_left := 0.0
+var drop_focus := Vector2i(-1, -1)   # where the player dropped us: pick the task there...
+var drop_task := ""                   # ...then keep doing that kind of job until none is left (ian, v0.4.54)
 
 
 func _ready() -> void:
@@ -44,7 +44,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	tick_status(delta)
-	_focus_left -= delta
 	if dead or stunned > 0.0:
 		return
 	# Acolytes only fight back against enemies right next to them.
@@ -87,12 +86,14 @@ func _choose_job() -> void:
 	if carrying >= Config.ACOLYTE_GOLD_CAP and can_store:
 		_deliver_job()
 	if job.is_empty() and drop_focus.x >= 0:
+		# Just dropped: the job under the hand decides what this Acolyte keeps doing.
 		job = map.find_job_near(drop_focus, self)
-		if job.is_empty() or _focus_left <= 0.0:
-			if not job.is_empty():
-				map.release(job["target"], self)
-				job = {}
-			drop_focus = Vector2i(-1, -1)   # nothing left around the drop: back to normal
+		drop_focus = Vector2i(-1, -1)
+		drop_task = job.get("type", "")
+	elif job.is_empty() and drop_task != "":
+		job = map.find_job(cell(), self, drop_task)
+		if job.is_empty():
+			drop_task = ""   # nothing of that kind left anywhere: back to normal priorities
 	if job.is_empty():
 		job = map.find_job(cell(), self)
 		if carrying > 0 and can_store and (job.is_empty() or job["type"] == "fortify"):
@@ -188,6 +189,7 @@ func _dig_tick(delta: float) -> void:
 	if not map.marked.has(t):
 		_drop_job()
 		return
+	_line_up(t, delta)
 	var got := map.add_dig_progress(t, delta)
 	if randf() < delta * 2.5:
 		Sfx.at("dig", GameMap.cell_to_world(t), -8.0)
@@ -196,6 +198,27 @@ func _dig_tick(delta: float) -> void:
 		carrying += got
 		_gold.visible = carrying > 0
 		_drop_job()
+
+func dig_slot_position(t: Vector2i) -> Vector3:
+	## Diggers on one tile stand side by side in a row of up to 3, facing the rock (ian, v0.4.54).
+	var stand: Vector2i = job.get("stand", cell())
+	var crew: Array = map.diggers.get(t, [])
+	var i := maxi(crew.find(self), 0)
+	var side: float = [0.0, -0.3, 0.3][i % 3]
+	var dir := Vector2(t - stand)
+	if dir == Vector2.ZERO:
+		dir = Vector2(0, 1)
+	dir = dir.normalized()
+	var perp := Vector2(-dir.y, dir.x)
+	var p: Vector3 = GameMap.cell_to_world(stand) + Vector3(dir.x, 0, dir.y) * 0.22 + Vector3(perp.x, 0, perp.y) * side
+	return Vector3(p.x, position.y, p.z)
+
+func _line_up(t: Vector2i, delta: float) -> void:
+	var want := dig_slot_position(t)
+	position = position.move_toward(want, 1.5 * delta)
+	var to := GameMap.cell_to_world(t) - GameMap.cell_to_world(job.get("stand", cell()))
+	if to != Vector3.ZERO:
+		rotation.y = atan2(to.x, to.z)
 
 func _finish() -> void:
 	var t: Vector2i = job["target"]
@@ -243,7 +266,7 @@ func dropped(at: Vector3) -> void:
 	super(at)
 	_think = 0.5   # a moment to recover from the fall
 	drop_focus = cell()
-	_focus_left = Config.DROP_FOCUS_TIME
+	drop_task = ""
 
 func look_at_cell(c: Vector2i) -> void:
 	var to := GameMap.cell_to_world(c) - position

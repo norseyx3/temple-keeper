@@ -376,9 +376,10 @@ func find_path(from: Vector2i, to: Vector2i) -> Array[Vector3]:
 		out.append(cell_to_world(ids[i]))
 	return out
 
-func find_job(from: Vector2i, worker: Object) -> Dictionary:
+func find_job(from: Vector2i, worker: Object, only := "") -> Dictionary:
 	## Breadth-first search from the worker. Priority: dig > claim > fortify
 	## (> carry creature, once there are prisons or conversion).
+	## only = "dig", "claim" or "fortify" finds just that kind (a dropped Acolyte sticks to its task).
 	var seen := {from: true}
 	var queue: Array[Vector2i] = [from]
 	var claim_job := {}
@@ -389,23 +390,29 @@ func find_job(from: Vector2i, worker: Object) -> Dictionary:
 		head += 1
 		for d in DIRS:
 			var n: Vector2i = c + d
-			if marked.has(n):
+			if marked.has(n) and (only == "" or only == "dig"):
 				var crew: Array = diggers.get(n, [])
 				if crew.size() < Config.MAX_DIGGERS and not crew.has(worker):
 					crew.append(worker)
 					diggers[n] = crew
 					return {"type": "dig", "target": n, "stand": c}
-		if fortify_job.is_empty() and is_owned(c):
+		if only == "dig":
+			pass
+		elif fortify_job.is_empty() and is_owned(c) and only != "claim":
 			fortify_job = _fortify_job_at(c)
-		if claim_job.is_empty() and get_tile(c) in [Tiles.DIRT, Tiles.RIVAL_FLOOR] and not reserved.has(c) and _touches_owned(c):
+		if only == "dig" or only == "fortify":
+			pass
+		elif claim_job.is_empty() and get_tile(c) in [Tiles.DIRT, Tiles.RIVAL_FLOOR] and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
-		if claim_job.is_empty() and get_tile(c) == Tiles.GATE and not gate_owned and not reserved.has(c) and _touches_owned(c):
+		elif claim_job.is_empty() and get_tile(c) == Tiles.GATE and not gate_owned and not reserved.has(c) and _touches_owned(c):
 			claim_job = {"type": "claim", "target": c, "stand": c}
 		for d in DIRS:
 			var n: Vector2i = c + d
 			if not seen.has(n) and is_walkable(n):
 				seen[n] = true
 				queue.append(n)
+		if only == "claim" and not claim_job.is_empty():
+			break   # nearest claim found; no need to search further
 	# Claiming beats fortifying; fortifying is what idle Acolytes do.
 	var job := claim_job if not claim_job.is_empty() else fortify_job
 	if not job.is_empty():

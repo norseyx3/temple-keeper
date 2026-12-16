@@ -1230,6 +1230,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _right_down and not _right_dragging:
 					if selected_power >= 0:
 						select_power(-1)   # right-click cancels a picked power (ian, v0.4.45)
+					elif room_tool != -1:
+						set_room_tool(-1)  # ...and a picked room, door, trap or Sell (v0.4.54)
 					elif not hand.is_empty():
 						var target := _unit_under(event.position)
 						drop_at(c, target)
@@ -1344,10 +1346,13 @@ func pick_up(a: Node3D) -> void:
 	Sfx.ui("pickup", -6.0)
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
-	## Acolytes and olives can go on any open floor; other followers only on yours.
+	## Acolytes go on neutral floor or yours (not Poseidon's); olives on any open floor;
+	## other followers only on yours.
 	if not map.is_revealed(c):
 		return false
-	if item is Acolyte or item is Olive or item is Enemy:
+	if item is Acolyte:
+		return map.is_walkable(c) and not map.get_tile(c) in [Tiles.RIVAL_FLOOR, Tiles.RIVAL_THRONE]
+	if item is Olive or item is Enemy:
 		return map.is_walkable(c)
 	if map.is_owned(c):
 		return true

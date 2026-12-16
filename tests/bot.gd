@@ -111,6 +111,21 @@ func _think(sec: int) -> void:
 		if not _marched:
 			print("  [bot] marching on Poseidon at %ds with %d trained Hoplites" % [sec, hop])
 			_marched = true
+		# Fortified walls now stop raiders for 90s, so raids rarely open a road: dig our own.
+		var rc: Vector2i = map.rival_center()
+		if map.find_path(main.zeus.cell(), rc + Vector2i(-2, 0)).is_empty():
+			var x0 := mini(home.x, rc.x)
+			var x1 := maxi(home.x, rc.x)
+			for x in range(x0, x1 + 1):
+				var tc := Vector2i(x, home.y)
+				if Tiles.is_diggable(map.get_tile(tc)) and not map.marked.has(tc):
+					map.set_mark(tc, true)
+			var y0 := mini(home.y, rc.y)
+			var y1 := maxi(home.y, rc.y)
+			for y in range(y0, y1 + 1):
+				var tc2 := Vector2i(rc.x - 2, y)
+				if Tiles.is_diggable(map.get_tile(tc2)) and not map.marked.has(tc2):
+					map.set_mark(tc2, true)
 		for f in main.followers:
 			if f.kind == Follower.Kind.HOPLITE and not main.hand.has(f):
 				main.pick_up(f)
