@@ -1244,6 +1244,18 @@ func _rival_faith() -> void:
 	var gf_expect: int = mini(Config.GIFT_MAX, int(main.renown() * Config.GIFT_PER_RENOWN))
 	main._tick_gifts(0.1)
 	check(gf_expect < 10 or main.offerings == gf_expect or not main.map.gate_owned, "Pilgrims leave gifts at a renowned temple's Gate (%d)" % main.offerings)
+	# Idle Zeus defends the Throne (v0.4.135).
+	var zd_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, 2))
+	zd_e.set_process(false)
+	main.zeus.position = GameMap.cell_to_world(main.map.throne_cells[4] + Vector2i(2, 2))
+	main.zeus.path.clear()
+	main.zeus.foe = null
+	main.zeus.guard_post = Vector2i(-1, -1)
+	main.zeus.throne_target = Vector2i(-1, -1)
+	main.defend_throne()
+	check(main.zeus.foe == zd_e, "An idle Zeus near the Throne comes to defend it")
+	main.zeus.foe = null
+	zd_e.take_damage(1e6)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

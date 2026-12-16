@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.135: Zeus defends his Throne (iteration)
+- When your Throne is attacked, Zeus now joins the followers rushing to defend it, provided he is within 14 tiles and has no orders (not walking, guarding or attacking somewhere you sent him). A Zeus you've given orders keeps to them.
+
 ## v0.4.134: Pilgrim gifts (iteration)
 - Every 3 minutes, pilgrims passing a temple with a claimed Pilgrim Gate leave gold there: half your Renown, up to 250 (nothing until your Renown reaches 20). Building rooms, Statues and Heroes now pays a little income too.
 

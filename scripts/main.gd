@@ -746,6 +746,14 @@ func defend_throne() -> int:
 			f.muster(tc)
 			f.muster_left = Config.DEFEND_TIME
 			n += 1
+	# An idle Zeus close by comes too (v0.4.135); one you've given orders keeps to them.
+	if zeus_alive() and zeus.path.is_empty() and zeus.foe == null and zeus.guard_post.x < 0 \
+			and zeus.throne_target.x < 0 and not possessed \
+			and zeus.position.distance_to(GameMap.cell_to_world(tc)) <= Config.DEFEND_RADIUS:
+		var e := nearest_enemy(GameMap.cell_to_world(tc), 4.0)
+		if e != null:
+			zeus.order_attack(e)
+			n += 1
 	return n
 
 func check_end() -> void:
