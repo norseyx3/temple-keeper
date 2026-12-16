@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.123: Temple renown (iteration)
+- Your temple now has Renown: one point per room tile, plus 10 per Statue tile, 25 per Hero and 30 per relic found. The Followers tab shows it. Every 120 Renown, new followers walk through the Pilgrim Gate one level higher (up to level 3), already trained.
+
 ## v0.4.122: The Minotaur (iteration)
 - Every temple level now hides a Minotaur's lair: a 3x3 chamber deep in the rock where the beast sleeps (420 hp, hits hard). It wakes and fights anything that comes within a few tiles, chases a little, then returns to its lair to heal. It can't be captured. Slay it for 150 Faith and its hoard of 400 gold (more on tougher temples), left as spoils for your Acolytes to carry home.
 - Fix: the Tidewyrm now drops its spoils too (v0.4.118 skipped it because it stands guard).

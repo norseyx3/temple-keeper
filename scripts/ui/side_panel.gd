@@ -24,6 +24,7 @@ var _room_buttons := {}
 var _room_counts := {}
 var _power_buttons := {}
 var _follower_rows := {}
+var _renown_label: Label
 var _map_timer := 0.0
 var _log: VBoxContainer
 var _pause_label: Label
@@ -245,6 +246,7 @@ func _followers_tab() -> Control:
 	box.name = "Followers"
 	var hint := Label.new()
 	hint.text = "Click a row to pick one up.\nRight-click a row to find one."
+	_renown_label = hint
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
@@ -388,6 +390,8 @@ func _refresh_followers() -> void:
 		if key == "Cyclops" and list.size() > 0:
 			head += "\n  next Bronze Arms %d%%" % int(100.0 * game.forge_progress / Config.FORGE_ARMS_TIME)
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
+	if _renown_label:
+		_renown_label.text = "Renown %d: newcomers arrive at level %d\nClick a row to pick one up. Right-click to find one." % [game.renown(), game.arrival_level()]
 
 func _tile_color(map: GameMap, c: Vector2i) -> Color:
 	var t := map.get_tile(c)

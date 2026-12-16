@@ -1133,6 +1133,18 @@ func _rival_faith() -> void:
 		await frames(2)
 		check(not is_instance_valid(mi) and main.spoils.has(mi_cell) and main.spoils[mi_cell][0] >= Config.MINOTAUR_GOLD * 0.7, "Slain (never captured), the Minotaur leaves its hoard")
 		main.take_spoils(mi_cell)
+	# Renown (v0.4.123).
+	var rn: int = main.renown()
+	check(rn >= main.map.rooms.size() and main.arrival_level() == 1 + mini(2, rn / Config.RENOWN_STEP), "Renown %d sets newcomers' level %d" % [rn, main.arrival_level()])
+	var rn_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(1)
+	var rn_rel: int = int(main.stats["relics"])
+	main.stats["relics"] = 99
+	main._seasoned(rn_f)
+	check(rn_f.level == 3 and rn_f.hp == rn_f.max_hp, "A renowned temple draws level 3 pilgrims")
+	main.stats["relics"] = rn_rel
+	main.followers.erase(rn_f)
+	rn_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
