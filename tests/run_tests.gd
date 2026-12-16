@@ -748,6 +748,10 @@ func _rival_faith() -> void:
 	check(main.can_drop(main.acolytes[0], rf_cell), "...but can on neutral floor")
 	main.map.set_tile(rf_cell, rf_old)
 	check(main.power_base_cost(Powers.POSSESS) == 0, "Possess is free")
+	main._wall_alert_at = -1000.0
+	main.event_ping = 0.0
+	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))
+	check(main.event_ping > 0.0, "A raider hammering a fortified wall raises the alarm")
 
 	# Possess: steer a follower yourself.
 	main.faith = 500.0

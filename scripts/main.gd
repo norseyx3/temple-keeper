@@ -926,6 +926,17 @@ func intruder_alert(at := Vector3.INF) -> void:
 var last_event_at := Vector3.INF   # where the latest important event happened (J jumps there)
 var event_ping := 0.0              # seconds the minimap keeps flashing it
 
+var _wall_alert_at := -1000.0
+
+func wall_under_attack(c: Vector2i) -> void:
+	## A raider has started hammering a fortified wall (v0.4.61). At most one warning a minute.
+	var now: float = stats["time"]
+	if now - _wall_alert_at < 60.0:
+		return
+	_wall_alert_at = now
+	var secs := int(Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0))
+	announce("Tidecallers are breaking through a fortified wall! It holds for about %ds. Press J to look." % secs, Color(1.0, 0.6, 0.4), GameMap.cell_to_world(c))
+
 func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
 	if at != Vector3.INF:
 		last_event_at = at
