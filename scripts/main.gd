@@ -1753,17 +1753,17 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
 
-[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls. They run to Zeus when enemies come close.
+[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job.
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles and a 6-tile Archery Range brings Archers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
-[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it. Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
-[b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims.
+[b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
