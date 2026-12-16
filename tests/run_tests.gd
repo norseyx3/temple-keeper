@@ -830,6 +830,17 @@ func _rival_faith() -> void:
 		var zv: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, -2))
 		zv.take_damage(1e6, main.zeus)
 	check(main.zeus.level == zl_lv + 1 and main.zeus.max_hp > zl_hp * 1.1, "Zeus levels up from his own kills (level %d, %d hp)" % [main.zeus.level, int(main.zeus.max_hp)])
+	# Aegis aura (v0.4.92): followers beside a level-5 Zeus take less damage.
+	var ag: Follower = main.spawn_follower(Follower.Kind.ORACLE, main.map.throne_cells[4])
+	ag.position = main.zeus.position + Vector3(1, 0, 0)
+	var zl_save: int = main.zeus.level
+	main.zeus.level = 4
+	var ag_m4: float = ag.damage_taken_mult()
+	main.zeus.level = Config.AEGIS_AURA_LEVEL
+	check(ag.damage_taken_mult() < ag_m4 - 0.1, "A level-5 Zeus shields followers beside him (%.2f)" % ag.damage_taken_mult())
+	main.zeus.level = zl_save
+	main.followers.erase(ag)
+	ag.queue_free()
 	# Storm Strike (v0.4.79): a blow arcs to two foes nearby.
 	var ss_base: Vector2i = main.map.throne_cells[4] + Vector2i(0, -2)
 	var ss: Array[Enemy] = []

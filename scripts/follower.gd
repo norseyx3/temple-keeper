@@ -513,7 +513,12 @@ func phalanx_allies() -> int:
 	return n
 
 func damage_taken_mult() -> float:
-	return 1.0 - Config.PHALANX_GUARD * phalanx_allies()
+	var m := 1.0 - Config.PHALANX_GUARD * phalanx_allies()
+	# Zeus's Aegis (v0.4.92): from level 5 his presence shields followers close by.
+	if game and game.zeus and not game.zeus.dead and game.zeus.level >= Config.AEGIS_AURA_LEVEL \
+			and position.distance_to(game.zeus.position) <= Config.AEGIS_AURA_RADIUS:
+		m *= 1.0 - Config.AEGIS_AURA_GUARD
+	return m
 
 func _apply_stats() -> void:
 	## Base stats, scaled by level and Bronze Arms.

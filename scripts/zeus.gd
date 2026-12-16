@@ -69,7 +69,8 @@ func on_kill(victim: Unit) -> void:
 		hp = minf(max_hp, max_hp * frac + max_hp * 0.25)
 		if game:
 			game.announce("Zeus grows mightier: level %d (%d hp, hits for %d).%s" % [level, int(max_hp), int(damage),
-				" His blows now arc to nearby foes (Storm Strike)." if level == Config.STORM_STRIKE_LEVEL else ""], Color(1.0, 0.85, 0.4), position)
+				" His blows now arc to nearby foes (Storm Strike)." if level == Config.STORM_STRIKE_LEVEL else
+				(" His Aegis now shields followers near him (15% less damage)." if level == Config.AEGIS_AURA_LEVEL else "")], Color(1.0, 0.85, 0.4), position)
 		Sfx.at("chime", position)
 
 func _ready() -> void:

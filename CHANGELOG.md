@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.92: Zeus's Aegis (iteration)
+- From level 5 (25 kills of his own), Zeus's Aegis shields followers within 3 tiles of him: they take 15% less damage. It stacks with the Hoplite phalanx. The level-up message tells you when it unlocks.
+- The follower tooltip now shows the total damage cut from phalanx and Aegis together ("shielded -28% damage").
+
 ## v0.4.91: find the trouble (iteration)
 - **N** jumps the camera to the next follower with a need word over their head and says who it is and what they lack ("Timon the Bright (Hoplite): No bed, 1 of 3 in need"). Press again for the next one. If nobody is in need, it says so.
 
