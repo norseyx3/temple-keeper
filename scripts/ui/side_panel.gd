@@ -357,6 +357,7 @@ func _refresh_followers() -> void:
 		var mood := 0.0
 		var top_level := 1
 		var armed := 0
+		var heroes: Array[String] = []
 		for u in list:
 			var a: String = u.activity()
 			acts[a] = acts.get(a, 0) + 1
@@ -365,6 +366,8 @@ func _refresh_followers() -> void:
 				top_level = maxi(top_level, u.level)
 				if u.armed:
 					armed += 1
+				if u.hero_name != "":
+					heroes.append(u.hero_name)
 		var parts: Array[String] = []
 		for a in acts:
 			parts.append("%s %d" % [a.to_lower(), acts[a]])
@@ -373,6 +376,8 @@ func _refresh_followers() -> void:
 			head += "   mood %d%%   best lvl %d" % [int(mood / list.size()), top_level]
 			if armed > 0:
 				head += "   armed %d" % armed
+			if not heroes.is_empty():
+				head += "\n  Heroes: " + ", ".join(heroes)
 		if key == "Cyclops" and list.size() > 0:
 			head += "\n  next Bronze Arms %d%%" % int(100.0 * game.forge_progress / Config.FORGE_ARMS_TIME)
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")

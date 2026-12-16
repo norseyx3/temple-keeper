@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.80: Heroes of Zeus (iteration)
+- A follower who reaches level 6 becomes a **Hero of Zeus**: they get a name and title (e.g. "Timon the Bright"), a golden halo, +10% health and damage, and their mood falls half as fast. The whole temple hears about it.
+- Hero names show in tooltips and in the Followers tab. Saves keep them.
+
 ## v0.4.79: Storm Strike (iteration)
 - From level 3 (8 kills), every third blow Zeus lands arcs as lightning to up to two more Tidecallers within 3 tiles of each other, for half his damage each. The level-up message tells you when it unlocks. Kills from the arc count toward his next level.
 

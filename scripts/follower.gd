@@ -34,6 +34,7 @@ var _mend_t := 0.0
 var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
+var hero_name := ""       # set when they reach the top level (v0.4.80)
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -216,6 +217,8 @@ func _update_mood(delta: float) -> void:
 				break
 	if _near_statue:
 		rate += Config.STATUE_MOOD_RATE
+	if hero_name != "" and rate < 0.0:
+		rate *= 0.5   # Heroes are steadfast
 	mood = clampf(mood + rate * delta, 0.0, 100.0)
 	if mood <= 0.0:
 		leave()
@@ -478,8 +481,9 @@ func _apply_stats() -> void:
 	var base: Array = KINDS[kind]["stats"]
 	var arms_hp := 1.0 + (Config.ARMS_HP if armed else 0.0)
 	var arms_dmg := 1.0 + (Config.ARMS_DAMAGE if armed else 0.0)
-	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1)) * arms_hp
-	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1)) * arms_dmg
+	var hero := 1.0 + (Config.HERO_BONUS if hero_name != "" else 0.0)
+	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1)) * arms_hp * hero
+	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1)) * arms_dmg * hero
 
 func give_arms() -> void:
 	## A Cyclops finished a set of Bronze Arms for this follower.
@@ -503,8 +507,38 @@ func gain_xp(n: float) -> void:
 		_color_crest()
 		Sfx.at("chime", position, -3.0)
 		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Level %d!" % level, Color(1.0, 0.9, 0.45), true)
-		if game:
+		if level >= Config.LEVEL_XP.size() and hero_name == "":
+			become_hero()
+		elif game:
 			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5), position)
+
+func become_hero(given := "") -> void:
+	## Top level: they earn a name, a halo and a little more might (v0.4.80).
+	if given != "":
+		hero_name = given
+	else:
+		var taken := {}
+		if game:
+			for f in game.followers:
+				if is_instance_valid(f) and f.hero_name != "":
+					taken[f.hero_name] = true
+		for i in 20:
+			var n: String = Config.HERO_NAMES[_rng.randi() % Config.HERO_NAMES.size()] + " " + Config.HERO_EPITHETS[_rng.randi() % Config.HERO_EPITHETS.size()]
+			hero_name = n
+			if not taken.has(n):
+				break
+	_apply_stats()
+	hp = max_hp
+	_update_hp_bar()
+	var halo := add_part(Unit.cyl(0.2, 0.2, 0.025), Vector3(0, _body_y * 2.0 + 0.2, 0), Color(1.0, 0.85, 0.35), Vector3.ZERO, true)
+	(halo.mesh.material as StandardMaterial3D).emission_enabled = true
+	(halo.mesh.material as StandardMaterial3D).emission = Color(1.0, 0.8, 0.3)
+	if given == "" and game:
+		Sfx.at("victory", position, -6.0)
+		game.announce("A %s has become a Hero of Zeus: %s!" % [kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
+
+func display_name() -> String:
+	return hero_name + " (" + kind_name() + ")" if hero_name != "" else kind_name()
 
 func attack(target: Unit) -> void:
 	if kind == Kind.ARCHER:

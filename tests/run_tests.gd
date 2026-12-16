@@ -626,7 +626,15 @@ func _rival_faith() -> void:
 	await frames(2)
 	var dmg0 := lv.damage
 	lv.gain_xp(Config.LEVEL_XP[2] + 1.0)
+	check(lv.hero_name == "", "No hero name below the top level")
 	check(lv.level == 3 and lv.damage > dmg0 and lv.max_hp > Config.HOPLITE_STATS[0], "Hoplite levels up to 3 (hp %d, dmg %.1f)" % [int(lv.max_hp), lv.damage])
+	var hv: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	hv.gain_xp(Config.LEVEL_XP[Config.LEVEL_XP.size() - 1] + 1.0)
+	check(hv.hero_name != "" and hv.display_name().contains(hv.hero_name), "A top-level Hoplite becomes a Hero: %s" % hv.display_name())
+	check(hv.damage > Config.HOPLITE_STATS[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * 5) * 1.05, "Heroes hit harder than a plain level 6 (%.1f)" % hv.damage)
+	main.followers.erase(hv)
+	hv.queue_free()
 	# Training costs Offerings; with none, a Hoplite learns nothing.
 	var bk_cell: Vector2i = map.nearest_room_cell(Rooms.BARRACKS, lv.cell())
 	var bk_temp := false
