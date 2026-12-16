@@ -110,6 +110,10 @@ func _run() -> void:
 		ah.give_arms()
 		line.append(cy)
 		line.append(ah)
+		ah.hunger = 100.0
+		ah._show_need()
+		cy.mood = 5.0
+		cy._show_need()
 		for u in line:
 			u.set_process(false)
 			u.rotation.y = 0.0

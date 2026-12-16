@@ -918,6 +918,20 @@ func _rival_faith() -> void:
 	check(is_equal_approx(amb_f.hp, amb_f.max_hp) and amb_f.mood >= 60.0, "Hand-fed ambrosia heals fully and cheers (mood %d)" % int(amb_f.mood))
 	main.followers.erase(amb_f)
 	amb_f.queue_free()
+	# Need words (v0.4.90).
+	var nd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	nd.bed = Follower.NONE
+	nd.hunger = 0.0
+	nd.mood = 60.0
+	check(nd.need_text() == "No bed", "A follower without a bed says so (%s)" % nd.need_text())
+	nd.hunger = 100.0
+	check(nd.need_text() == "Starving", "...and starving trumps it")
+	nd.mood = 5.0
+	nd._show_need()
+	check(nd.need_text() == "Angry" and nd._need.visible, "An angry follower shows it over their head")
+	main.followers.erase(nd)
+	nd.queue_free()
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
 	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
 	cap.subdued = true

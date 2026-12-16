@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.90: thought words (iteration)
+- Followers now show what's wrong over their heads, like thought bubbles: **Angry** (mood under 25), **Starving**, **No bed**, **No Offerings** (can't pay for training) or **Leaving!**. Only the most pressing one shows, and nothing shows when they're content, so a glance at the temple tells you where the trouble is.
+
 ## v0.4.89: ransom (iteration)
 - **Ransom captives:** pick up a knocked-out Tidecaller and drop it on your Throne, and Poseidon pays 180 gold to get it back (scaled up on later temples). Convert the ones you want, ransom the rest when gold is short.
 - Advisor: if raiders keep killing Acolytes and you have no Sentry Post, it suggests one.

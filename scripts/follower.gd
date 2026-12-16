@@ -34,7 +34,8 @@ var _mend_t := 0.0
 var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
-var hero_name := ""       # set when they reach the top level (v0.4.80)
+var hero_name := ""
+var _need: Label3D        # a word over their head when something is wrong (v0.4.90)       # set when they reach the top level (v0.4.80)
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -101,6 +102,15 @@ func _ready() -> void:
 	orb.mesh = s
 	orb.position.y = 1.25
 	add_child(orb)
+	_need = Label3D.new()
+	_need.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_need.no_depth_test = true
+	_need.font_size = 40
+	_need.pixel_size = 0.0035
+	_need.outline_size = 10
+	_need.position.y = _body_y * 2.0 + 0.55
+	_need.visible = false
+	add_child(_need)
 
 func kind_name() -> String:
 	return KINDS[kind]["name"]
@@ -214,6 +224,7 @@ func _update_mood(delta: float) -> void:
 	_statue_check -= delta
 	if _statue_check <= 0.0:
 		_statue_check = 1.0
+		_show_need()
 		_near_statue = false
 		for c in map.room_cells(Rooms.STATUE):
 			if Vector2(c - cell()).length() <= Config.STATUE_RADIUS:
@@ -464,6 +475,30 @@ func kite_from(f: Unit) -> bool:
 	path.append(GameMap.cell_to_world(best))
 	return true
 
+func need_text() -> String:
+	## The most pressing unmet need, shown over their head like a thought.
+	if state == State.LEAVING:
+		return "Leaving!"
+	if mood < Config.NEED_ANGRY_MOOD:
+		return "Angry"
+	if hunger >= Config.STARVING_AT:
+		return "Starving"
+	if bed == NONE and kind != Kind.SUPPLICANT:
+		return "No bed"
+	if unpaid_training:
+		return "No Offerings"
+	return ""
+
+func _show_need() -> void:
+	if not _need:
+		return
+	var t := need_text()
+	_need.visible = t != "" and not possessed
+	if t != "":
+		_need.text = t
+		_need.modulate = {"Leaving!": Color(1.0, 0.3, 0.25), "Angry": Color(1.0, 0.35, 0.25), "Starving": Color(1.0, 0.6, 0.2),
+			"No bed": Color(0.6, 0.8, 1.0), "No Offerings": Color(1.0, 0.85, 0.3)}.get(t, Color.WHITE)
+
 func phalanx_allies() -> int:
 	## Hoplites shoulder to shoulder lock shields (v0.4.73).
 	if kind != Kind.HOPLITE or not game:
@@ -638,6 +673,7 @@ func leave() -> void:
 	map.free_bed(self)
 	bed = NONE
 	state = State.LEAVING
+	_show_need()
 	if not walk_to(_exit()):
 		game.follower_left(self)
 
