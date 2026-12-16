@@ -52,7 +52,7 @@ static func capture(g) -> Dictionary:
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
 		"raid_in": g.raid_in, "raids_sent": g.raids_sent,
 		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
-			"respawn_in": g.zeus_respawn_in},
+			"respawn_in": g.zeus_respawn_in, "level": g.zeus.level, "kills": g.zeus.kills},
 		"poseidon": {"x": g.poseidon.position.x, "z": g.poseidon.position.z, "hp": g.poseidon.hp,
 			"dead": g.poseidon.dead, "respawn_in": g.poseidon_respawn_in},
 		"acolytes": acolytes, "followers": followers, "enemies": enemies,
@@ -160,6 +160,11 @@ static func apply(g, d: Dictionary) -> void:
 	var z: Dictionary = d["zeus"]
 	g.zeus.position = Vector3(float(z["x"]), 0, float(z["z"]))
 	g.zeus.path.clear()
+	g.zeus.level = int(z.get("level", 1))
+	g.zeus.kills = int(z.get("kills", 0))
+	var zk := pow(1.0 + Config.ZEUS_LEVEL_GAIN, g.zeus.level - 1)
+	g.zeus.max_hp = Config.ZEUS_STATS[0] * zk
+	g.zeus.damage = Config.ZEUS_STATS[1] * zk
 	g.zeus.hp = float(z["hp"])
 	g.zeus.dead = bool(z["dead"])
 	g.zeus.visible = not g.zeus.dead

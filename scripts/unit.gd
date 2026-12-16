@@ -53,6 +53,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), str(roundi(n)), col)
 	if hp <= 0.0:
 		die()
+		if _from != null and _from == Zeus.instance and faction != 0:
+			Zeus.instance.on_kill(self)
 
 func heal(n: float) -> void:
 	if dead:

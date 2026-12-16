@@ -758,6 +758,12 @@ func _rival_faith() -> void:
 	check(main.can_drop(main.acolytes[0], rf_cell), "...but can on neutral floor")
 	main.map.set_tile(rf_cell, rf_old)
 	check(main.power_base_cost(Powers.POSSESS) == 0, "Possess is free")
+	var zl_hp: float = main.zeus.max_hp
+	var zl_lv: int = main.zeus.level
+	for zi in 3:
+		var zv: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, -2))
+		zv.take_damage(1e6, main.zeus)
+	check(main.zeus.level == zl_lv + 1 and main.zeus.max_hp > zl_hp * 1.1, "Zeus levels up from his own kills (level %d, %d hp)" % [main.zeus.level, int(main.zeus.max_hp)])
 	main._wall_alert_at = -1000.0
 	main.event_ping = 0.0
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))

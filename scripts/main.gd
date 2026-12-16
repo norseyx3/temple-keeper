@@ -1690,7 +1690,7 @@ func _describe_under(mp: Vector2) -> String:
 	if u is Enemy:
 		return "%s: %s   hp %d / %d" % [u.kind_name(), u.activity(), int(u.hp), int(u.max_hp)]
 	if u == zeus:
-		return "Zeus" + (" (guarding)" if zeus.guard_post.x >= 0 else "") + (" (selected: right-click to move, G to guard here)" if zeus.selected else " (click to select)")
+		return "Zeus" + (" level %d (%d kills)" % [zeus.level, zeus.kills] if zeus.level > 1 else "") + (" (guarding)" if zeus.guard_post.x >= 0 else "") + (" (selected: right-click to move, G to guard here)" if zeus.selected else " (click to select)")
 	var c := _mouse_cell(mp)
 	if not map.in_bounds(c):
 		return ""

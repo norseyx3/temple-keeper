@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.66: Zeus levels up (iteration)
+- Zeus grows mightier with foes he slays himself: levels 2 to 5 at 3 / 8 / 15 / 25 kills (Poseidon counts as 5). Each level adds 15% hp and damage and heals him a little
+- His level shows in the side panel and his tooltip, and is kept in saves
+
 ## v0.4.65: help update (iteration)
 - F1 help covers the 90s walls, Acolytes shoring up walls, sticky dropped Acolytes, right-click cancelling, and lists all six Blessings (checked that it still fits at 1600x900)
 

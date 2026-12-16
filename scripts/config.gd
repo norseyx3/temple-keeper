@@ -83,6 +83,8 @@ const UNPAID_MOOD_HIT := 35.0
 const CONTENT_MOOD_RATE := 0.3   # mood per second when needs are met
 const STARVING_MOOD_RATE := -2.0
 const NO_BED_MOOD_RATE := -0.5
+const ZEUS_LEVEL_KILLS := [3, 8, 15, 25]   # Zeus's own kills needed for levels 2-5
+const ZEUS_LEVEL_GAIN := 0.15                # +15% hp and damage per level
 const ZEUS_AURA_RADIUS := 3.0    # tiles
 const ZEUS_MOOD_RATE := 1.5      # extra mood per second near Zeus
 

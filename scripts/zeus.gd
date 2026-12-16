@@ -14,6 +14,25 @@ var _ring: MeshInstance3D
 
 static var instance: Zeus = null
 var guard_post := Vector2i(-1, -1)   # set with G: Zeus holds this spot
+var level := 1                       # Zeus grows mightier with every foe he slays himself (v0.4.66)
+var kills := 0
+
+func on_kill(victim: Unit) -> void:
+	## Poseidon counts as 5 kills. Levels at 3 / 8 / 15 / 25 kills: +15% hp and damage each.
+	kills += 5 if (victim is Enemy and victim.kind == Enemy.Kind.POSEIDON) else 1
+	var want := 1
+	for need in Config.ZEUS_LEVEL_KILLS:
+		if kills >= need:
+			want += 1
+	while level < want:
+		level += 1
+		var frac := hp / max_hp
+		max_hp *= 1.0 + Config.ZEUS_LEVEL_GAIN
+		damage *= 1.0 + Config.ZEUS_LEVEL_GAIN
+		hp = minf(max_hp, max_hp * frac + max_hp * 0.25)
+		if game:
+			game.announce("Zeus grows mightier: level %d (%d hp, hits for %d)." % [level, int(max_hp), int(damage)], Color(1.0, 0.85, 0.4), position)
+		Sfx.at("chime", position)
 
 func _ready() -> void:
 	instance = self

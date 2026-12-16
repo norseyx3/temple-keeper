@@ -306,7 +306,7 @@ func refresh(delta: float) -> void:
 	_offer_bar.max_value = cap
 	_offer_bar.value = game.offerings
 	_faith_label.text = "Faith  %d" % int(game.faith)
-	var zeus_text := "Zeus %d / %d hp" % [int(game.zeus.hp), int(game.zeus.max_hp)]
+	var zeus_text := "Zeus%s %d / %d hp" % ["" if game.zeus.level <= 1 else " (level %d)" % game.zeus.level, int(game.zeus.hp), int(game.zeus.max_hp)]
 	if game.zeus.dead:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
 	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
