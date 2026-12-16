@@ -930,6 +930,7 @@ func _rival_faith() -> void:
 	nd.mood = 5.0
 	nd._show_need()
 	check(nd.need_text() == "Angry" and nd._need.visible, "An angry follower shows it over their head")
+	check(main.focus_needy() != null, "N finds a follower in need")
 	main.followers.erase(nd)
 	nd.queue_free()
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.

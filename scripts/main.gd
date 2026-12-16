@@ -1565,6 +1565,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_K: set_room_tool(Rooms.FORGE)
 			KEY_L: set_room_tool(Rooms.SENTRY)
 			KEY_I: set_room_tool(Rooms.FIRE)
+			KEY_N: focus_needy()
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				quicksave()
@@ -1976,6 +1977,20 @@ func pick_up_next(kind_name: String) -> void:
 	pool.sort_custom(func(a, b): return a.activity() == "Idle" and b.activity() != "Idle")
 	pick_up(pool[0])
 
+var _need_index := -1
+
+func focus_needy() -> Follower:
+	## N: jump the camera to the next follower with a word over their head (v0.4.91).
+	var pool: Array = followers.filter(func(f): return is_instance_valid(f) and not hand.has(f) and f.need_text() != "")
+	if pool.is_empty():
+		announce("All your followers are content.", Color(0.6, 1.0, 0.6))
+		return null
+	_need_index = (_need_index + 1) % pool.size()
+	var f: Follower = pool[_need_index]
+	rig.position = Vector3(f.position.x, 0, f.position.z)
+	announce("%s: %s (%d of %d in need)" % [f.display_name(), f.need_text(), _need_index + 1, pool.size()], Color(1.0, 0.85, 0.6))
+	return f
+
 func focus_next(kind_name: String) -> void:
 	## Side panel: jump the camera to followers of this kind, one after another.
 	var pool: Array = acolytes if kind_name == "Acolyte" else followers.filter(func(f): return f.kind_name() == kind_name)
@@ -2007,7 +2022,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Aegis, Thunder Lord.
-[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
 
 func toggle_help() -> void:
 	if _help:

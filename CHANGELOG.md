@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.91: find the trouble (iteration)
+- **N** jumps the camera to the next follower with a need word over their head and says who it is and what they lack ("Timon the Bright (Hoplite): No bed, 1 of 3 in need"). Press again for the next one. If nobody is in need, it says so.
+
 ## v0.4.90: thought words (iteration)
 - Followers now show what's wrong over their heads, like thought bubbles: **Angry** (mood under 25), **Starving**, **No bed**, **No Offerings** (can't pay for training) or **Leaving!**. Only the most pressing one shows, and nothing shows when they're content, so a glance at the temple tells you where the trouble is.
 
