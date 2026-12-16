@@ -318,6 +318,22 @@ func desecrate_gate(by: Enemy) -> void:
 	event_ping = 3.0
 	announce("A Tide Priest defiled your Pilgrim Gate! No pilgrims will come until an Acolyte reclaims it.", Color(1.0, 0.45, 0.35), by.position)
 
+func room_use_text(rr: int) -> String:
+	## Who is using this kind of room right now (v0.4.96).
+	if rr == Rooms.DORMITORY:
+		return "%d of %d beds free" % [map.free_beds(), map.room_count(Rooms.DORMITORY)]
+	if rr == Rooms.PRISON:
+		var held := 0
+		for e in enemies:
+			if is_instance_valid(e) and e.cell_in_prison.x >= 0:
+				held += 1
+		return "%d prisoner(s)" % held
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.state == Follower.State.WORKING and map.room_at(f.cell()) == rr:
+			n += 1
+	return "%d at work" % n if rr != Rooms.TREASURY and rr != Rooms.STATUE else ""
+
 func raid_extras(party: Array) -> String:
 	## Name the dangerous ones so the player can plan (v0.4.77).
 	var names := {}
@@ -1976,6 +1992,7 @@ func _describe_under(mp: Vector2) -> String:
 		if rr != Rooms.DOOR and not Rooms.is_trap(rr):
 			var ei: Array = map.room_eff_info(c)
 			text += "   %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [ei[1], roundi(ei[0] * 100.0), roundi(ei[2] * 100.0), roundi(ei[3] * 100.0)]
+			text += "   " + room_use_text(rr)
 	elif t == Tiles.ORICHALCUM:
 		text = "Orichalcum seam: never runs out. Mark it and Acolytes mine %d gold a chunk until you unmark it" % Config.ORICHALCUM_GOLD
 	elif map.relics.has(c):

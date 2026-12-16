@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.96: who's using it (iteration)
+- Room tooltips now say who is using that kind of room: "3 of 8 beds free" for Dormitories, "2 prisoner(s)" for the Penitentiary, "4 at work" for Barracks, Shrines, Ranges, Forges, Groves and Sentry Posts.
+- Tidecallers in a melee now spread out a little too, like your followers.
+
 ## v0.4.95: defiled gate (iteration)
 - Tide Priests in a raid now make for your Pilgrim Gate instead of your Throne. If one stands at the gate for 8 seconds it defiles it: no more pilgrims arrive until an Acolyte claims it again (they do so on their own when it touches your floor). Guard the gate, or catch Priests on the way.
 

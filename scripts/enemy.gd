@@ -166,6 +166,8 @@ func _process(delta: float) -> void:
 			attack(foe)
 		elif position.distance_to(foe.position) > attack_range:
 			_advance(delta, foe.cell())
+		if position.distance_to(foe.position) <= attack_range + 0.2:
+			_separate(delta)
 		return
 	if guard:
 		if cell() != home:
@@ -183,6 +185,23 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+func _separate(delta: float) -> void:
+	## Tidecallers in a melee spread out a little too (v0.4.96).
+	var push := Vector3.ZERO
+	for e in game.enemies:
+		if e == self or not is_instance_valid(e) or e.dead:
+			continue
+		var d := Vector3(position.x - e.position.x, 0, position.z - e.position.z)
+		var l := d.length()
+		if l < Config.SEPARATION_DIST and l > 0.01:
+			push += d / l * (Config.SEPARATION_DIST - l)
+	if push == Vector3.ZERO:
+		return
+	var np := position + push.limit_length(1.0) * Config.SEPARATION_SPEED * delta
+	var nc := GameMap.world_to_cell(np)
+	if (nc == cell() or map.is_walkable(nc)) and not map.is_door(nc):
+		position = np
 
 func _gate_tick(delta: float) -> bool:
 	## Priests make for your Pilgrim Gate and defile it, so no more followers arrive until it's reclaimed.

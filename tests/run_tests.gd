@@ -967,6 +967,7 @@ func _rival_faith() -> void:
 	main.enemies.erase(dp)
 	dp.queue_free()
 	main.map.gate_owned = gate_was
+	check(main.room_use_text(Rooms.DORMITORY).contains("beds free"), "Dormitory tooltip counts free beds: %s" % main.room_use_text(Rooms.DORMITORY))
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
 	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
 	cap.subdued = true
