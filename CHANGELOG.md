@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.48: darker rock (iteration)
+- ian's second `rock_top.png`: darker grey cobbled rock, so the temple stands out
+
 ## v0.4.47: ian's first tile (iteration)
 - `art/tiles/rock_top.png`: ian's cracked rock top, drawn in LibreSprite. Tiles seamlessly
 
