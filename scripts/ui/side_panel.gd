@@ -248,7 +248,7 @@ func _followers_tab() -> Control:
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
-	for key in ["Acolyte", "Hoplite", "Oracle", "Archer", "Cyclops", "Supplicant"]:
+	for key in ["Acolyte", "Hoplite", "Oracle", "Archer", "Cyclops", "Centaur", "Supplicant"]:
 		var b := _button("")
 		b.add_theme_font_size_override("font_size", 13)
 		b.gui_input.connect(func(e: InputEvent):

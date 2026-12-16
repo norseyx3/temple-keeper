@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.119: Centaurs (iteration)
+- New follower: the Centaur. A 12-tile Olive Grove (with free beds) brings them through the Pilgrim Gate. Centaurs are the fastest followers (120 hp, 45 wage). Their first blow in every fight is a charge that hits twice as hard. Between fights they tend the Grove: each tree they work beside drops olives about twice as fast.
+- They have their own row in the Followers tab, and the advisor mentions them once your Grove is half way there.
+
 ## v0.4.118: Spoils of war (iteration)
 - Slain Tidecallers now leave a small pile of gold where they fall (25, more on tougher temples; the Tidewyrm leaves five times that). Acolytes with nothing better to do than fortify walk over, gather it and carry it to storage. Hovering an Acolyte shows "Gathering spoils of war".
 

@@ -123,6 +123,9 @@ func _run() -> void:
 		ah.give_arms()
 		line.append(cy)
 		line.append(ah)
+		main.map.set_tile(row + Vector2i(3, 1), Tiles.CLAIMED)
+		var cen: Follower = main.spawn_follower(Follower.Kind.CENTAUR, row + Vector2i(3, 1))
+		line.append(cen)
 		ah.hunger = 100.0
 		ah._show_need()
 		cy.mood = 5.0
@@ -130,6 +133,7 @@ func _run() -> void:
 		for u in line:
 			u.set_process(false)
 			u.rotation.y = 0.0
+		cen.rotation.y = 0.8
 		main.zeus.position = GameMap.cell_to_world(row + Vector2i(-1, 0))
 		main.zeus.set_process(false)
 		main.rig.position = GameMap.cell_to_world(row + Vector2i(1, 0))

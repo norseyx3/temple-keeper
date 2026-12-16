@@ -846,6 +846,10 @@ func _process(delta: float) -> void:
 		_redraw()
 	_draw_bars()
 
+func tend_grove(c: Vector2i, work: float) -> void:
+	## A Centaur tending this tree makes it drop olives faster (v0.4.119).
+	_grove_acc[c] = _grove_acc.get(c, 0.0) + work * Config.CENTAUR_TEND / Config.GROVE_GROW_TIME
+
 func _draw_bars() -> void:
 	if _bar_layers.is_empty():
 		return

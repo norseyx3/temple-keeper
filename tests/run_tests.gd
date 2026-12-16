@@ -1075,6 +1075,29 @@ func _rival_faith() -> void:
 	check(so_job.get("type", "") == "spoils" and main.find_spoils_job(main.acolytes[1]).is_empty(), "One Acolyte goes to gather a pile")
 	main.release_spoils(so_c, so_a)
 	check(main.take_spoils(so_c) == 50 and main.spoils.is_empty(), "Gathering takes the whole pile")
+	# Centaurs (v0.4.119).
+	var ce: Follower = main.spawn_follower(Follower.Kind.CENTAUR, home + Vector2i(-2, 2))
+	await frames(2)
+	check(ce.kind_name() == "Centaur" and ce.wage() == 45 and ce.speed > 3.0, "Centaurs are fast and cost 45")
+	var ce_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-2, 3))
+	ce_e.set_process(false)
+	await frames(1)
+	var ce_hp: float = ce_e.hp
+	ce.attack(ce_e)
+	var ce_first: float = ce_hp - ce_e.hp
+	var ce_hp2: float = ce_e.hp
+	ce._attack_timer = 0.0
+	ce.attack(ce_e)
+	var ce_second: float = ce_hp2 - ce_e.hp
+	check(ce_first > ce_second * 1.6, "A Centaur's charge: the first blow hits twice as hard (%d then %d)" % [int(ce_first), int(ce_second)])
+	ce_e.take_damage(1e6)
+	var ce_g := Vector2i(5, 5)
+	var ce_acc: float = main.map._grove_acc.get(ce_g, 0.0)
+	main.map.tend_grove(ce_g, Config.GROVE_GROW_TIME)
+	check(main.map._grove_acc[ce_g] >= ce_acc + 0.99, "A Centaur tending a tree makes it drop olives faster")
+	main.map._grove_acc.erase(ce_g)
+	main.followers.erase(ce)
+	ce.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
