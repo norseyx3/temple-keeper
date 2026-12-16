@@ -5,6 +5,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 - Engine: Godot 4.8 ([download](https://godotengine.org/download)); open `project.godot` and press Play (F5)
 - Design doc: https://claude.ai/artifact/FY4DVdqQCr1v3afpWeCwVh
 - Art: see [docs/ART_SPEC.md](docs/ART_SPEC.md)
+- Making maps: **Map Builder** on the title screen, see [docs/MAP_BUILDER.md](docs/MAP_BUILDER.md)
 - Tweak numbers (dig speed, gold per vein, wages, hunger, camera): `scripts/config.gd`
 
 ## How followers work

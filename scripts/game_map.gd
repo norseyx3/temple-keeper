@@ -220,10 +220,18 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 				var oc: Vector2i = home + d + Vector2i(x, y)
 				if get_tile(oc) == Tiles.ROCK or get_tile(oc) == Tiles.GOLD:
 					_put(oc, Tiles.ORICHALCUM)
-	# The Pilgrim Gate: a 3x3 temple front buried in the rock, south-east of home.
+	_build_gate_at(home + Vector2i(10, 8))
+	_build_rival_at(Vector2i(width - 13, height / 2))
+	var rival := rival_throne_cells[4]
+	for x in range(rival.x - 12, rival.x - 3):
+		_put(Vector2i(x, rival.y), Tiles.DIRT)
+	_build_home_at(home)
+	_finish_setup()
+
+func _build_gate_at(gate: Vector2i) -> void:
+	## The Pilgrim Gate: a 3x3 temple front buried in the rock.
 	gate_owned = false
 	gate_cells.clear()
-	var gate := home + Vector2i(10, 8)
 	for y in range(-2, 3):
 		for x in range(-2, 3):
 			if get_tile(gate + Vector2i(x, y)) != Tiles.ROCK:
@@ -232,9 +240,9 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 		for x in range(-1, 2):
 			_put(gate + Vector2i(x, y), Tiles.GATE)
 			gate_cells.append(gate + Vector2i(x, y))
-	# The Tidecallers' temple in the east: 7x7 floor, their 3x3 Throne, and a tunnel
-	# that already runs part of the way west.
-	var rival := Vector2i(width - 13, height / 2)
+
+func _build_rival_at(rival: Vector2i) -> void:
+	## The Tidecallers' temple: 7x7 floor and their 3x3 Throne, walled in rock.
 	rival_throne_cells.clear()
 	for y in range(-4, 5):
 		for x in range(-4, 5):
@@ -247,9 +255,9 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 				rival_throne_cells.append(c)
 			else:
 				_put(c, Tiles.RIVAL_FLOOR)
-	for x in range(rival.x - 12, rival.x - 3):
-		_put(Vector2i(x, rival.y), Tiles.DIRT)
-	# Starting temple: 7x7 claimed floor with the 3x3 Throne in the middle.
+
+func _build_home_at(home: Vector2i) -> void:
+	## Starting temple: 7x7 claimed floor with the 3x3 Throne in the middle.
 	throne_cells.clear()
 	for y in range(-3, 4):
 		for x in range(-3, 4):
@@ -259,8 +267,10 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 				throne_cells.append(c)
 			else:
 				_put(c, Tiles.CLAIMED)
+
+func _finish_setup() -> void:
 	revealed.fill(0)
-	_reveal_area(gate, 2)
+	_reveal_area(gate_center(), 2)
 	for c in rival_throne_cells:
 		_reveal_area(c, 0)
 	_rebuild_astar()
@@ -276,6 +286,55 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	diggers.clear()
 	dig_progress.clear()
 	_dirty = true
+
+func load_custom(d: Dictionary) -> void:
+	## Builds a map made in the Map Builder (see MapFile). Size must already be set.
+	tiles = PackedInt32Array(d["tiles"])
+	cyclopean.clear()
+	bridge_count = 0
+	relics.clear()
+	lost_bands.clear()
+	ruins.clear()
+	lairs.clear()
+	lair = Vector2i(-1, -1)
+	var relic_ids: Array = Config.RELICS.keys()
+	var markers: Dictionary = d["markers"]
+	var big := {}
+	for c in markers:
+		var k: String = markers[c]
+		if k in ["Z", "P", "G"]:
+			big[k] = c
+			continue
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				_put(c + Vector2i(x, y), Tiles.DIRT)
+				if k == "s" or k == "k":
+					ruins[c + Vector2i(x, y)] = Rooms.SHRINE if k == "s" else Rooms.BARRACKS
+		match k:
+			"r":
+				if not relic_ids.is_empty():
+					relics[c] = relic_ids.pop_front()
+			"h": lost_bands[c] = Follower.Kind.HOPLITE
+			"a": lost_bands[c] = Follower.Kind.ARCHER
+			"m": lairs.append(c)
+	if not lairs.is_empty():
+		lair = lairs[0]
+	_build_gate_at(big["G"])
+	var painted := PackedInt32Array(tiles)
+	_build_rival_at(big["P"])
+	# Dug floor painted on the rival temple's wall stays open: an entrance into it.
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			var rc: Vector2i = big["P"] + Vector2i(x, y)
+			if (absi(x) == 4 or absi(y) == 4) and in_bounds(rc) and painted[rc.y * width + rc.x] == Tiles.DIRT:
+				_put(rc, Tiles.DIRT)
+	_build_home_at(big["Z"])
+	# The outer two tiles are always bedrock, whatever the map says.
+	for y in height:
+		for x in width:
+			if x < 2 or y < 2 or x >= width - 2 or y >= height - 2:
+				tiles[y * width + x] = Tiles.BEDROCK
+	_finish_setup()
 
 func _place_relics(rng: RandomNumberGenerator, home: Vector2i) -> void:
 	## Small forgotten chambers in the rock, each holding one relic. Kept away from home,

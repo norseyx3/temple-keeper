@@ -69,7 +69,7 @@ func setup(g: Node) -> void:
 	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
 	minimap.gui_input.connect(_on_minimap_input)
 	col.add_child(minimap)
-	_img = Image.create(Config.MAP_W, Config.MAP_H, false, Image.FORMAT_RGB8)
+	_img = Image.create(game.map.width, game.map.height, false, Image.FORMAT_RGB8)
 	_tex = ImageTexture.create_from_image(_img)
 	minimap.texture = _tex
 
@@ -463,5 +463,5 @@ func _dot(c: Vector2i, col: Color) -> void:
 
 func _on_minimap_input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		var p: Vector2 = e.position / minimap.size * Vector2(Config.MAP_W, Config.MAP_H)
+		var p: Vector2 = e.position / minimap.size * Vector2(game.map.width, game.map.height)
 		game.rig.position = Vector3(p.x, 0, p.y)

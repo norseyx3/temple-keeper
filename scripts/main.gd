@@ -38,6 +38,8 @@ var _throne_node: Node3D
 var poseidon: Enemy
 var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
+static var custom_map := {}
+static var editor_return := false   # Title screen goes back to the Map Builder after a test play   # a Map Builder map to play instead of the generated temple (MapFile)
 var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
@@ -84,16 +86,26 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 	map = GameMap.new()
+	if not custom_map.is_empty():
+		level = int(custom_map["level"])
+		map.width = int(custom_map["width"])
+		map.height = int(custom_map["height"])
 	add_child(map)
 	map.process_mode = Node.PROCESS_MODE_PAUSABLE
 	map.temple_level = level
-	map.generate(Config.LEVEL_SEED + (level - 1) * 7919)
+	if custom_map.is_empty():
+		map.generate(Config.LEVEL_SEED + (level - 1) * 7919)
+	else:
+		map.load_custom(custom_map)
+		faith = float(custom_map["faith"])
+		faith_earned = 0.0
 	rival_throne_hp = rival_throne_max()
 	raid_in = Config.RAID_FIRST / raid_speedup()
 	_build_throne()
 	_build_gate()
 	var home := map.throne_cells[4]
 	rig = CameraRig.new()
+	rig.bounds = Rect2(0, 0, map.width, map.height)
 	add_child(rig)
 	rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
@@ -110,7 +122,9 @@ func _ready() -> void:
 	for lc in map.lairs:
 		spawn_enemy(Enemy.Kind.MINOTAUR, lc, true)
 	_build_hud()
-	if level > 1:
+	if not custom_map.is_empty():
+		announce("%s%s" % [custom_map["name"], (" by " + str(custom_map["author"])) if str(custom_map["author"]) != "" else ""], Color(1.0, 0.85, 0.5))
+	elif level > 1:
 		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
 	if not pending_load.is_empty():
 		var d := pending_load
@@ -770,7 +784,7 @@ func check_end() -> void:
 
 func _finish(r: String) -> void:
 	result = r
-	if r == "won" and get_tree().current_scene == self:   # not in tests
+	if r == "won" and get_tree().current_scene == self and custom_map.is_empty():   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	Sfx.ui("victory" if r == "won" else "defeat")
 	_show_end_screen()
@@ -1862,6 +1876,11 @@ func to_title() -> void:
 	var tree := get_tree()
 	tree.paused = false
 	Engine.time_scale = 1.0
+	if editor_return:
+		editor_return = false
+		tree.change_scene_to_file("res://editor.tscn")   # test-playing a map: back to the Map Builder
+		return
+	custom_map = {}
 	tree.change_scene_to_file("res://title.tscn")
 
 func toggle_pause() -> void:
@@ -2643,6 +2662,7 @@ func quickload() -> void:
 		return
 	pending_load = d
 	level = int(d.get("level", 1))
+	custom_map = SaveGame.custom_map_of(d)
 	var tree := get_tree()
 	tree.paused = false
 	var was_current := tree.current_scene == self
@@ -2954,7 +2974,7 @@ func _show_end_screen() -> void:
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	box.add_child(st)
-	if result == "won":
+	if result == "won" and custom_map.is_empty():   # records are for the standard temples only
 		var rec := Settings.submit_time(level, stats["time"])
 		var rl := Label.new()
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2979,7 +2999,7 @@ func _show_end_screen() -> void:
 		ll.text = "Honours %d/3%s\n%s" % [won["count"], ("" if best <= won["count"] else "   (best %d/3)" % best), "    ".join(names)]
 		ll.add_theme_color_override("font_color", Color(0.75, 0.95, 0.6))
 		box.add_child(ll)
-	if result == "won":
+	if result == "won" and custom_map.is_empty():
 		var next := Button.new()
 		next.text = "Next temple (level %d): tougher Tidecallers" % (level + 1)
 		next.pressed.connect(next_temple)

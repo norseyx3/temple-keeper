@@ -221,6 +221,7 @@ func _run() -> void:
 	main.queue_free()
 	await frames(2)
 	await _rival_faith()
+	await _map_builder()
 
 	print("\n%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
@@ -1721,3 +1722,76 @@ func _rival_faith() -> void:
 	main.damage_rival_throne(Config.RIVAL_THRONE_HP)
 	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
 	main.queue_free()
+
+
+func _map_builder() -> void:
+	## Custom maps made in the Map Builder (v0.4.144).
+	var mb_blank := MapFile.blank()
+	check(MapFile.validate(mb_blank).is_empty(), "A new blank map is playable as it is")
+	var mb_back := MapFile.parse(MapFile.to_text(mb_blank))
+	check(mb_back["errors"].is_empty() and mb_back["markers"] == mb_blank["markers"] and mb_back["tiles"] == mb_blank["tiles"], "A map survives saving as text and reading back")
+	var mb_bad := mb_blank.duplicate()
+	mb_bad["markers"] = {Vector2i(12, 32): "Z", Vector2i(13, 33): "G"}
+	var mb_errs := MapFile.validate(mb_bad)
+	check(mb_errs.size() >= 2, "A map with no Poseidon and an overlapping Gate is flagged (%s)" % " / ".join(mb_errs))
+	check(not MapFile.parse("size: 40 40\nmap:\nQQQ\n")["errors"].is_empty(), "Unknown letters and wrong row counts are flagged")
+	check(MapFile.file_name_for("The Drowned Hall!") == "the_drowned_hall.tkmap", "Map file names are tidy (%s)" % MapFile.file_name_for("The Drowned Hall!"))
+	# A generated temple turned into a map plays the same.
+	var mb_gen := GameMap.new()
+	mb_gen.tiles.resize(mb_gen.width * mb_gen.height)
+	mb_gen.revealed.resize(mb_gen.width * mb_gen.height)
+	mb_gen.generate(Config.LEVEL_SEED)
+	var mb_d := MapFile.from_game_map(mb_gen)
+	check(MapFile.validate(mb_d).is_empty(), "The standard temple exports as a valid map")
+	var mb_load := GameMap.new()
+	mb_load.tiles.resize(mb_load.width * mb_load.height)
+	mb_load.revealed.resize(mb_load.width * mb_load.height)
+	mb_load.load_custom(MapFile.parse(MapFile.to_text(mb_d)))
+	check(mb_load.throne_cells == mb_gen.throne_cells and mb_load.gate_cells == mb_gen.gate_cells and mb_load.rival_throne_cells == mb_gen.rival_throne_cells, "...and loads with the Throne, Gate and Poseidon in the same places")
+	check(mb_load.relics.size() == mb_gen.relics.size() and mb_load.lost_bands == mb_gen.lost_bands and mb_load.ruins == mb_gen.ruins and mb_load.lairs == mb_gen.lairs, "...with the same relics, lost pilgrims, ruins and lairs")
+	var mb_same := 0
+	for i in mb_gen.tiles.size():
+		if mb_gen.tiles[i] == mb_load.tiles[i]:
+			mb_same += 1
+	check(mb_same == mb_gen.tiles.size(), "...and every tile the same (%d of %d)" % [mb_same, mb_gen.tiles.size()])
+	mb_gen.free()
+	mb_load.free()
+	# Playing a small custom map.
+	var mb_small := MapFile.blank(40, 36)
+	mb_small["name"] = "Test cave"
+	mb_small["faith"] = 2500
+	mb_small["markers"] = {Vector2i(9, 18): "Z", Vector2i(30, 18): "P", Vector2i(17, 26): "G", Vector2i(20, 8): "r", Vector2i(8, 6): "a"}
+	check(MapFile.validate(mb_small).is_empty(), "A small 40x36 map is valid (%s)" % " / ".join(MapFile.validate(mb_small)))
+	var mb_main_script = load("res://scripts/main.gd")
+	mb_main_script.custom_map = MapFile.parse(MapFile.to_text(mb_small))
+	var mb_main = load("res://main.tscn").instantiate()
+	root.add_child(mb_main)
+	await frames(3)
+	check(mb_main.map.width == 40 and mb_main.map.height == 36 and mb_main.map.throne_cells[4] == Vector2i(9, 18), "The game plays the custom map at its own size")
+	check(absf(mb_main.faith - 2500.0) < 5.0 and mb_main.faith_earned < 5.0, "The map's starting Faith is used")
+	check(mb_main.waiting.size() == 1 and mb_main.map.relics.size() == 1, "Its lost Archers and relic chamber are there")
+	check(mb_main.rig.bounds.size == Vector2(40, 36), "The camera keeps to the smaller map")
+	var mb_save := SaveGame.capture(mb_main)
+	check(SaveGame.custom_map_of(mb_save).get("width", 0) == 40, "A save remembers which custom map it was")
+	await frames(30)
+	mb_main.queue_free()
+	mb_main_script.custom_map = {}
+	await frames(2)
+	# The Map Builder itself.
+	var mb_ed = load("res://editor.tscn").instantiate()
+	mb_ed.set("current", {})
+	root.add_child(mb_ed)
+	await frames(2)
+	mb_ed.tool = Tiles.WATER
+	mb_ed.brush = 3
+	mb_ed.mirror = 1
+	mb_ed.paint(Vector2i(10, 10), Tiles.WATER)
+	var mb_ed_w: int = mb_ed.d["width"]
+	check(mb_ed.d["tiles"][10 * mb_ed_w + 9] == Tiles.WATER and mb_ed.d["tiles"][11 * mb_ed_w + (mb_ed_w - 1 - 11)] == Tiles.WATER, "The Map Builder paints with a 3x3 brush, mirrored")
+	mb_ed._push_undo()
+	mb_ed.paint(Vector2i(20, 20), "P")
+	check(mb_ed.d["markers"].values().count("P") == 1 and mb_ed.d["markers"].has(Vector2i(20, 20)), "Placing Poseidon's Throne again moves it (never two)")
+	mb_ed.undo()
+	check(not mb_ed.d["markers"].has(Vector2i(20, 20)), "Undo puts it back")
+	mb_ed.queue_free()
+	await frames(2)

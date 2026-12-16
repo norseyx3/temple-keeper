@@ -43,6 +43,7 @@ static func capture(g) -> Dictionary:
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
 		"level": g.level,
+		"custom_map": MapFile.to_text(g.custom_map) if not g.custom_map.is_empty() else "",
 		"relics": m.relics.keys().map(func(c): return [c.x, c.y, m.relics[c]]),
 		"relics_found": g.stats.get("relics", 0),
 		"ruins": m.ruins.keys().map(func(c): return [c.x, c.y, m.ruins[c]]),
@@ -226,3 +227,9 @@ static func apply(g, d: Dictionary) -> void:
 		u._update_hp_bar()
 	var cam: Array = d["camera"]
 	g.rig.position = Vector3(float(cam[0]), 0, float(cam[1]))
+
+
+static func custom_map_of(d: Dictionary) -> Dictionary:
+	## The Map Builder map a save was played on, or {} for a standard temple.
+	var text := str(d.get("custom_map", ""))
+	return {} if text == "" else MapFile.parse(text)

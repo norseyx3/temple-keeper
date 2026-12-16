@@ -3,6 +3,16 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.144: Map Builder (iteration)
+- New **Map Builder** on the title screen. Paint rock, bedrock, gold, orichalcum, dug floor, water, claimed floor and fortified walls from above, then place Zeus's Throne, Poseidon's Throne, the Pilgrim Gate, relic chambers, lost Hoplites and Archers, ancient Shrines and Barracks, and Minotaur lairs.
+- Brushes from 1x1 to 9x9, Shift+drag rectangles, undo and redo, zoom and pan, and mirror painting (left-right, top-bottom, both, or rotated) for fair maps.
+- Each map sets its own temple level (toughness), starting Faith and size (32 to 96 tiles each way).
+- A problems box says what would stop a map from playing. **Test play** runs it, and Title screen from the pause menu brings you back to the builder.
+- Maps are small `.tkmap` text files. Share them as files (the Maps folder button opens the folder) or as text with Copy as text / Paste text.
+- **Custom maps** on the title screen lists every map to play. Two example maps ship with the game (the classic level 1 and level 3 temples). Saves remember which custom map they were on. Custom maps don't count toward fastest-win records.
+- Random temple makes a normal generated temple to start from.
+- Guide for ian and friends: docs/MAP_BUILDER.md.
+
 ## v0.4.143: Research and working any room (iteration)
 - New games start with only the basic rooms: Treasury, Dormitory, Olive Grove, Shrine and Barracks.
 - Followers working in a Shrine now also research new rooms, one at a time: Penitentiary, Archery Range, Door, Sentry Post, Forge, Bridge, then Statue. A line in the Rooms tab shows what is being researched and how far along it is.
