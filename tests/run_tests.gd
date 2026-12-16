@@ -971,6 +971,19 @@ func _rival_faith() -> void:
 	main.toggle_room_overlay()
 	check(main._overlay != null and main._overlay.get_child_count() == main.room_groups().size(), "O labels every room (%d)" % main.room_groups().size())
 	main.toggle_room_overlay()
+	# Specialties (v0.4.104): Cyclops blows daze.
+	var cyd: Follower = main.spawn_follower(Follower.Kind.CYCLOPS, home + Vector2i(-2, 2))
+	var cyt: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-2, 2))
+	cyt.set_stats(1e6, 0.0, 1.3, 1.0)
+	await frames(2)
+	for bi in 3:
+		cyd._attack_timer = 0.0
+		cyd.attack(cyt)
+	check(cyt.stunned > 0.0, "Every third Cyclops blow dazes")
+	main.enemies.erase(cyt)
+	cyt.queue_free()
+	main.followers.erase(cyd)
+	cyd.queue_free()
 	# Throne defence (v0.4.102).
 	var dfd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
 	await frames(2)

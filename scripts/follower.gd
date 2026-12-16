@@ -134,6 +134,10 @@ func _process(delta: float) -> void:
 		if _mend_t <= 0.0:
 			_mend_t = Config.ORACLE_MEND_EVERY
 			mend_nearby()
+	if kind == Kind.ARCHER:
+		# Archers on a Sentry Post shoot further from the raised platform (v0.4.104).
+		var base: Array = KINDS[kind]["stats"]
+		attack_range = base[2] + (Config.SENTRY_ARCHER_RANGE if map.room_at(cell()) == Rooms.SENTRY else 0.0)
 	if stunned > 0.0 or possessed:
 		return   # possessed: the player moves and fights for them (main.gd)
 	if _check_fight(delta):
@@ -611,7 +615,15 @@ func become_hero(given := "") -> void:
 func display_name() -> String:
 	return hero_name + " (" + kind_name() + ")" if hero_name != "" else kind_name()
 
+var _blows := 0
+
 func attack(target: Unit) -> void:
+	if kind == Kind.CYCLOPS:
+		# Every few swings the hammer lands hard enough to daze (v0.4.104).
+		_blows += 1
+		if _blows % Config.CYCLOPS_DAZE_EVERY == 0 and target.faction != 0 and target != game.poseidon:
+			target.stunned = maxf(target.stunned, Config.CYCLOPS_DAZE)
+			Effects.pop(get_parent(), target.position + Vector3(0, 1.3, 0), "Dazed", Color(1.0, 0.85, 0.5))
 	if kind == Kind.ARCHER:
 		Effects.arrow(get_parent(), position + Vector3(0, 0.8, 0), target.position + Vector3(0, 0.6, 0))
 	super(target)
