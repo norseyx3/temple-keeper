@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.103: early warnings (iteration)
+- You now hear about trouble while there's still time: "A Tide Priest is defiling your Pilgrim Gate!" the moment one starts (it takes 8 seconds), and "A Hippocamp Rider is hunting your Acolytes!" when a Rider picks an Acolyte to chase. Both work with J to jump there, and they don't repeat more than every 30 to 45 seconds.
+
 ## v0.4.102: to the Throne! (iteration)
 - When your Throne comes under attack, every healthy follower within 14 tiles drops what they're doing and rushes to defend it for 15 seconds, like a free Call to Arms (wounded, fleeing and already-mustered followers are left alone).
 

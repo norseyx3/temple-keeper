@@ -210,6 +210,8 @@ func _gate_tick(delta: float) -> bool:
 	if Vector2(g - cell()).length() > 1.5:
 		_advance(delta, g)
 		return true
+	if _desecrate <= 0.0:
+		game.gate_warning(self)
 	_desecrate += delta * strength()
 	var to_g := GameMap.cell_to_world(g) - position
 	if to_g.length() > 0.05:
@@ -419,6 +421,8 @@ func _choose_target() -> void:
 				if d < bd:
 					bd = d
 					best = a
+		if best is Acolyte and foe != best:
+			game.rider_warning(self)
 	foe = best
 
 func _try_heal() -> bool:

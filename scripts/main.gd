@@ -309,6 +309,22 @@ func send_raid() -> Array[Enemy]:
 		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0), poseidon.position)
 	return party
 
+var _gate_warned_at := -100.0
+var _rider_warned_at := -100.0
+
+func gate_warning(by: Enemy) -> void:
+	if stats["time"] - _gate_warned_at < 30.0:
+		return
+	_gate_warned_at = stats["time"]
+	Sfx.ui("alarm", -4.0)
+	announce("A Tide Priest is defiling your Pilgrim Gate! (J to look)", Color(1.0, 0.55, 0.35), by.position)
+
+func rider_warning(by: Enemy) -> void:
+	if stats["time"] - _rider_warned_at < 45.0:
+		return
+	_rider_warned_at = stats["time"]
+	announce("A Hippocamp Rider is hunting your Acolytes! (J to look)", Color(1.0, 0.6, 0.35), by.position)
+
 func desecrate_gate(by: Enemy) -> void:
 	if not map.gate_owned:
 		return
