@@ -1213,6 +1213,17 @@ func _rival_faith() -> void:
 	hk_e.take_damage(1e6)
 	main.followers.erase(hk_f)
 	hk_f.queue_free()
+	# Vengeance (v0.4.132).
+	var vg_h: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	var vg_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-1, 2))
+	await frames(1)
+	vg_h.hero_name = "Testor"
+	vg_f.favor = 0.0
+	vg_h.take_damage(1e6)
+	await frames(1)
+	check(vg_f.favor >= Config.VENGEANCE_TIME - 1.0, "A fallen Hero's comrades swear vengeance (Divine Favor)")
+	main.followers.erase(vg_f)
+	vg_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
