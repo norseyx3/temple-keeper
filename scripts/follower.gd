@@ -173,6 +173,9 @@ func _update_mood(delta: float) -> void:
 		rate = Config.STARVING_MOOD_RATE
 	if bed == NONE and kind != Kind.SUPPLICANT:
 		rate += Config.NO_BED_MOOD_RATE
+	elif state == State.SLEEPING and map.room_at(cell()) == Rooms.DORMITORY:
+		# A neat, walled Dormitory is restful; a sprawling open one isn't (v0.4.70).
+		rate += Config.DORM_COMFORT_MOOD * (map.room_mult(cell()) - 1.0) * 4.0
 	if game and game.zeus and position.distance_to(game.zeus.position) <= Config.ZEUS_AURA_RADIUS:
 		rate += Config.ZEUS_MOOD_RATE
 	_statue_check -= delta

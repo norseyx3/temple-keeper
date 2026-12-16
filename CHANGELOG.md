@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.70: restful dorms, Zeus's bolts (iteration)
+- Sleeping in a neat, walled Dormitory now cheers followers up (up to +0.5 mood a second at 125%); a sprawling open one makes them a little grumpy (down to -0.5 at 75%). 100% is neutral
+- Kills with Lightning count as Zeus's own kills, so they level him up too
+
 ## v0.4.69: Tide Thieves (iteration)
 - From raid 3, one raider in each raid is a **Tide Thief**: it sneaks to your nearest Treasury (only fighting what blocks its way), grabs up to 250 Offerings and runs home. Kill or knock it out on the way and you get the Offerings back; if it gets home they're gone
 - Advisor warns when followers can't train because you're out of Offerings

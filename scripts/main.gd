@@ -439,7 +439,7 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 	match p:
 		Powers.LIGHTNING:
 			for e in enemies_near(at, 1.6 if Blessings.has("thunder") else 0.9):
-				e.take_damage(Config.LIGHTNING_DAMAGE)
+				e.take_damage(Config.LIGHTNING_DAMAGE, zeus if zeus_alive() else null)   # Zeus's bolt: his kill
 			if map.rival_throne_cells.has(c):
 				damage_rival_throne(Config.LIGHTNING_DAMAGE * Config.LIGHTNING_THRONE_FACTOR)
 			Effects.lightning(self, at)
