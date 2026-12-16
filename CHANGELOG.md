@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.81: lost pilgrims (iteration)
+- Every temple now hides two buried chambers of **lost pilgrims**, asleep in the rock: two Archers in one, two Hoplites in the other (11 to 28 tiles from your Throne). Dig a tunnel that reaches a chamber and they wake up and join you, happy and free of charge, with no Pilgrim Gate or bed needed to arrive. Eagle's Sight is a good way to find them.
+- Saves remember which bands you've already found.
+
 ## v0.4.80: Heroes of Zeus (iteration)
 - A follower who reaches level 6 becomes a **Hero of Zeus**: they get a name and title (e.g. "Timon the Bright"), a golden halo, +10% health and damage, and their mood falls half as fast. The whole temple hears about it.
 - Hero names show in tooltips and in the Followers tab. Saves keep them.

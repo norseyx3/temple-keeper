@@ -899,6 +899,15 @@ func _rival_faith() -> void:
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))
 	check(main.event_ping > 0.0, "A raider hammering a fortified wall raises the alarm")
 
+	# Lost pilgrims (v0.4.81): bands wait in buried chambers until your tunnels reach them.
+	check(main.waiting.size() == Config.LOST_BAND_KINDS.size(), "%d lost pilgrim bands wait in the rock" % main.waiting.size())
+	if not main.waiting.is_empty():
+		var lb_c: Vector2i = main.waiting.keys()[0]
+		var lb_before: int = main.followers.size()
+		main._band_check = 0.0
+		main._tick_lost_bands(0.1)
+		check(main.waiting.has(lb_c), "They stay put while no tunnel reaches them")
+		check(main.activate_band(lb_c) == Config.LOST_BAND_SIZE and main.followers.size() == lb_before + Config.LOST_BAND_SIZE, "Reaching a band adds them as followers")
 	# Possess: steer a follower yourself.
 	main.faith = 500.0
 	var pf: Follower = main.followers[0]

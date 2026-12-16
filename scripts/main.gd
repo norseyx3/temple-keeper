@@ -103,6 +103,7 @@ func _ready() -> void:
 	for i in Config.START_ACOLYTES:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_rival()
+	_spawn_lost_bands()
 	_build_hud()
 	if level > 1:
 		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
@@ -111,6 +112,50 @@ func _ready() -> void:
 		pending_load = {}
 		SaveGame.apply(self, d)
 		announce("Game loaded.", Color(0.8, 0.9, 1.0))
+
+# ---------- lost pilgrims (v0.4.81) ----------
+
+var waiting := {}   # chamber centre -> Array of Followers asleep there, not yet yours
+var _band_check := 1.0
+
+func _spawn_lost_bands() -> void:
+	for c in map.lost_bands:
+		var band: Array = []
+		for i in Config.LOST_BAND_SIZE:
+			var f := spawn_follower(int(map.lost_bands[c]), c + Vector2i(i * 2 - 1, 0))
+			followers.erase(f)
+			f.set_process(false)
+			f._lie_down()
+			band.append(f)
+		waiting[c] = band
+
+func _tick_lost_bands(delta: float) -> void:
+	_band_check -= delta
+	if _band_check > 0.0 or waiting.is_empty():
+		return
+	_band_check = 1.0
+	for c in waiting.keys():
+		if not map.find_path(map.throne_cells[4] + Vector2i(0, 2), c).is_empty():
+			activate_band(c)
+
+func activate_band(c: Vector2i) -> int:
+	## Your tunnels reached them: they wake and take up Zeus's cause.
+	var band: Array = waiting.get(c, [])
+	waiting.erase(c)
+	map.lost_bands.erase(c)
+	var n := 0
+	for f in band:
+		if is_instance_valid(f) and not f.dead:
+			followers.append(f)
+			f.set_process(true)
+			f.mood = 90.0
+			f._end_activity()
+			n += 1
+	if n > 0:
+		Sfx.ui("chime")
+		announce("You found %d lost pilgrims! %d %ss join Zeus." % [n, n, band[0].kind_name()], Color(0.6, 1.0, 0.6), GameMap.cell_to_world(c))
+		event_ping = 3.0
+	return n
 
 func spawn_acolyte(c: Vector2i) -> Acolyte:
 	var a := Acolyte.new()
@@ -1227,6 +1272,7 @@ func _process(delta: float) -> void:
 	_tick_omens(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
+	_tick_lost_bands(delta)
 	for p in Config.POWER_UNLOCK:
 		if not _unlocked.has(p) and power_unlocked(p):
 			_unlocked[p] = true
@@ -1847,7 +1893,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
-[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
+[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.

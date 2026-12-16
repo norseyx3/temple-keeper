@@ -45,6 +45,7 @@ static func capture(g) -> Dictionary:
 		"level": g.level,
 		"relics": m.relics.keys().map(func(c): return [c.x, c.y, m.relics[c]]),
 		"relics_found": g.stats.get("relics", 0),
+		"lost_bands": g.waiting.keys().map(func(c): return [c.x, c.y]),
 		"rooms": rooms,
 		"marked": marked,
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
@@ -88,6 +89,16 @@ static func apply(g, d: Dictionary) -> void:
 	m.tiles = PackedInt32Array(d["tiles"])
 	m.revealed = PackedByteArray(d["revealed"])
 	m.gate_owned = d["gate_owned"]
+	if d.has("lost_bands"):
+		var keep := {}
+		for lb in d["lost_bands"]:
+			keep[Vector2i(int(lb[0]), int(lb[1]))] = true
+		for c in g.waiting.keys():
+			if not keep.has(c):
+				for f in g.waiting[c]:
+					f.queue_free()
+				g.waiting.erase(c)
+				m.lost_bands.erase(c)
 	if d.has("relics"):
 		m.relics.clear()
 		for r in d["relics"]:

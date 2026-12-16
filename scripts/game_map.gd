@@ -18,6 +18,7 @@ var gate_cells: Array[Vector2i] = []
 var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
 signal gate_claimed
 signal relic_found(cell: Vector2i, id: String)
+var lost_bands := {}      # Vector2i -> follower kind: pilgrims lost in a buried chamber (v0.4.81)
 var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
 var room_counts := {}     # room type -> number of tiles
@@ -186,6 +187,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 			if Vector2(x - 31.5, (y - (height / 2 - 5)) * 1.3).length() < 4.2:
 				_put(Vector2i(x, y), Tiles.WATER)
 	_place_relics(rng, home)
+	_place_lost_bands(rng, home)
 	# Two seams of orichalcum, the gods' own metal: they never run out.
 	for d in [Vector2i(6, -15), Vector2i(18, 13)]:
 		for y in 2:
@@ -277,6 +279,32 @@ func _place_relics(rng: RandomNumberGenerator, home: Vector2i) -> void:
 					_put(c + Vector2i(x, y), Tiles.DIRT)
 			relics[c] = id
 			placed.append(c)
+			break
+
+func _place_lost_bands(rng: RandomNumberGenerator, home: Vector2i) -> void:
+	## Pilgrims who lost their way, sheltering in buried chambers. Dig to them and they join you.
+	lost_bands.clear()
+	var kinds: Array = Config.LOST_BAND_KINDS
+	for kind in kinds:
+		for attempt in 300:
+			var c := Vector2i(rng.randi_range(5, width - 24), rng.randi_range(5, height - 6))
+			var d := c.distance_to(home)
+			if d < 11 or d > 28 or c.distance_to(home + Vector2i(10, 8)) < 5:
+				continue
+			if relics.keys().any(func(p): return p.distance_to(c) < 8) or lost_bands.keys().any(func(p): return p.distance_to(c) < 10):
+				continue
+			var ok := true
+			for y in range(-2, 3):
+				for x in range(-2, 3):
+					var t := get_tile(c + Vector2i(x, y))
+					if t != Tiles.ROCK and t != Tiles.GOLD:
+						ok = false
+			if not ok:
+				continue
+			for y in range(-1, 2):
+				for x in range(-1, 2):
+					_put(c + Vector2i(x, y), Tiles.DIRT)
+			lost_bands[c] = kind
 			break
 
 func _put(c: Vector2i, t: int) -> void:
