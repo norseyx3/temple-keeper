@@ -542,6 +542,23 @@ func room_mult(c: Vector2i) -> float:
 	## An open rectangle in a big hall comes out at 1.0.
 	return Config.ROOM_EFF_MIN + (Config.ROOM_EFF_MAX - Config.ROOM_EFF_MIN) * room_efficiency(c)
 
+func preview_efficiency(cells: Array, r: int) -> Array:
+	## What room r would score if built on these cells (only the ones it can go on).
+	## Returns room_eff_info for the new room, or [] if none of the cells can take it.
+	var added: Array[Vector2i] = []
+	for c in cells:
+		if can_place_room(c):
+			rooms[c] = r
+			added.append(c)
+	if added.is_empty():
+		return []
+	_compute_efficiency()
+	var info: Array = _eff.get(added[0], [])
+	for c in added:
+		rooms.erase(c)
+	_eff_dirty = true
+	return info
+
 func _compute_efficiency() -> void:
 	_eff_dirty = false
 	_eff.clear()

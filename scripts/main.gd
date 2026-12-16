@@ -1161,12 +1161,14 @@ func _process(delta: float) -> void:
 			for x in range(r.position.x, r.end.x):
 				cells.append(Vector2i(x, y))
 		map.set_preview(cells)
+		_preview_cells = cells
 	elif c != _hover:
 		_hover = c
 		var one: Array[Vector2i] = []
 		if map.in_bounds(c):
 			one.append(c)
 		map.set_preview(one)
+		_preview_cells = one
 
 func _unhandled_input(event: InputEvent) -> void:
 	if possessed:
@@ -1652,6 +1654,22 @@ func _update_hud(delta: float) -> void:
 		_tooltip.text = "Possessing a %s (level %d)   hp %d / %d   Faith %d   |   WASD walk  mouse or Q/E turn  click strike  Esc leave" % [
 			possessed.kind_name(), possessed.level, int(possessed.hp), int(possessed.max_hp), int(faith)]
 
+var _preview_cells: Array[Vector2i] = []
+var _preview_eff_key := ""
+var _preview_eff_text := ""
+
+func _room_preview_text() -> String:
+	## With a room picked, the tooltip says how efficient the room would be (v0.4.60).
+	if room_tool < 0 or room_tool == Rooms.DOOR or Rooms.is_trap(room_tool) or _preview_cells.is_empty():
+		return ""
+	var key := "%d %s %d" % [room_tool, str(_preview_cells), map.rooms.size()]
+	if key != _preview_eff_key:
+		_preview_eff_key = key
+		var info: Array = map.preview_efficiency(_preview_cells, room_tool)
+		_preview_eff_text = "" if info.is_empty() else "%s here: %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [
+			Rooms.INFO[room_tool]["label"], info[1], roundi(info[0] * 100.0), roundi(info[2] * 100.0), roundi(info[3] * 100.0)]
+	return _preview_eff_text
+
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
@@ -1665,6 +1683,9 @@ func _describe_under(mp: Vector2) -> String:
 	var c := _mouse_cell(mp)
 	if not map.in_bounds(c):
 		return ""
+	var preview := _room_preview_text()
+	if preview != "":
+		return preview
 	var t := map.get_tile(c)
 	var text: String = Tiles.INFO[t]["name"].capitalize().replace("_", " ")
 	if not map.is_revealed(c) and not Tiles.is_block(t):

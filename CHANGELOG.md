@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.60: room preview (iteration)
+- With a room picked, the tooltip shows how efficient it would be before you build: hover a tile, or Shift-drag a rectangle, e.g. "Shrine here: 9 tiles, 100% efficient (shape 100%, walls 89%)". It counts the room it would join
+
 ## v0.4.59: advisor spots sprawling rooms (iteration)
 - The advisor now names your least efficient room (4+ tiles, under 80%) and suggests squaring it off and walling it in
 - Bot check: a 30-minute game with no attack ran clean (no script errors, 11 raids held off)

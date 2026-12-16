@@ -96,6 +96,8 @@ func _run() -> void:
 	map.place_room(eo + Vector2i(3, 0), Rooms.BARRACKS)   # sticks out: L-ish shape
 	var eff_l := map.room_efficiency(eo)
 	check(eff_l < eff_box - 0.1, "An odd-shaped, open room is less efficient (%.2f)" % eff_l)
+	var pv: Array = map.preview_efficiency([eo + Vector2i(0, 3), eo + Vector2i(1, 3)], Rooms.SHRINE)
+	check(pv.size() == 4 and pv[1] == 2 and not map.rooms.has(eo + Vector2i(0, 3)), "Room preview scores a room without building it")
 	for ec in eff_saved:
 		map.sell_room(ec)
 		map.set_tile(ec, eff_saved[ec])
