@@ -20,6 +20,7 @@ var kind := Kind.RAIDER
 var game: Node
 var guard := false          # stays home and defends the rival temple
 var home := Vector2i.ZERO
+var fleeing := false       # badly hurt raiders run home to heal and join the garrison (v0.4.110)
 var foe: Unit = null
 var _route: Array[Vector2i] = []
 var _dig_left := 0.0
@@ -154,6 +155,20 @@ func _process(delta: float) -> void:
 	if kind == Kind.DIGGER:
 		_digger_tick(delta)
 		return
+	if not guard and not fleeing and not thief and kind in Config.ENEMY_FLEE_KINDS and hp < max_hp * Config.ENEMY_FLEE_HP:
+		fleeing = true
+		foe = null
+		_route.clear()
+		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Flees!", Color(0.7, 0.9, 1.0))
+	if fleeing:
+		if Vector2(home - cell()).length() <= 1.5:
+			fleeing = false
+			guard = true   # safe home: it heals and stands guard with the garrison
+		else:
+			_advance(delta, home)
+		return
+	if guard and foe == null and kind != Kind.POSEIDON and hp < max_hp and Vector2(home - cell()).length() <= 1.5:
+		heal(Config.ENEMY_HOME_REGEN * delta)
 	_think -= delta
 	if _think <= 0.0:
 		_think = 0.4

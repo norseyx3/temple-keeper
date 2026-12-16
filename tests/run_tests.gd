@@ -1010,6 +1010,25 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Wounded raiders flee (v0.4.110).
+	var fl_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-9, 2))
+	fl_e.home = home + Vector2i(-5, 2)
+	await frames(2)
+	fl_e.hp = fl_e.max_hp * 0.1
+	await frames(3)
+	check(fl_e.fleeing and fl_e.foe == null, "A badly hurt raider flees for home")
+	main.raid_party.clear()
+	main.raid_party.append(fl_e)
+	var fl_n: int = main.raids_repelled
+	main._check_raid_repelled()
+	check(main.raids_repelled == fl_n + 1, "Driving the last raider off counts as repelling the raid")
+	var fl_b: Enemy = main.spawn_enemy(Enemy.Kind.BREAKER, home + Vector2i(-9, 3))
+	await frames(2)
+	fl_b.hp = fl_b.max_hp * 0.1
+	await frames(3)
+	check(not fl_b.fleeing, "Wall Breakers never flee")
+	fl_e.take_damage(1e6)
+	fl_b.take_damage(1e6)
 	# Trials of Zeus (v0.4.109).
 	main.trial = {}
 	main.start_trial("slay")
