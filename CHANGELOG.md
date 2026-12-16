@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.98: new sounds (iteration)
+- New sounds: a Siren's song when she entrances someone, the Tidewyrm's roar when it rises, Greek Fire bursting, and the ring of a Cyclops's hammer at the Forge. All made in code like the others; a file in art/sounds/ with the same name (song, roar, fire, forge) replaces each.
+
 ## v0.4.97: planning view (iteration)
 - **O** shows or hides a label over every room: its efficiency (red when sprawling, green when neat and walled) and who is using it. It updates every second while shown, so you can reshape a room and watch the number climb.
 - **R** picks the last room or trap tool again.

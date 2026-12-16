@@ -111,6 +111,7 @@ func sing_to(target: Unit) -> void:
 	if target.faction != 0 or target == Zeus.instance or target.stunned > 0.0:
 		return
 	target.stunned = Config.SIREN_TRANCE
+	Sfx.at("song", position, -4.0)
 	Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Entranced", Color(0.6, 0.95, 0.9))
 
 func fortified_time() -> float:

@@ -8,7 +8,8 @@ extends Node
 
 const RATE := 22050
 const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
-	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock"]
+	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
+	"song", "roar", "fire", "forge"]
 
 static var current: Sfx = null   # the game's sound player, for units to call
 
@@ -109,6 +110,10 @@ func _make(n: String) -> AudioStreamWAV:
 		"victory":     s = _arp([523.0, 659.0, 784.0, 1046.0, 1318.0], 0.18, 0.4)
 		"defeat":      s = _arp([392.0, 311.0, 261.0, 196.0], 0.3, 0.4)
 		"lock":        s = _mix(_noise(0.05, 0.5, 3000.0), _delay(_tone(240.0, 0.15, 0.4), 0.04))
+		"song":        s = _mix(_arp([880.0, 1046.0, 988.0, 784.0], 0.16, 0.18), _delay(_arp([660.0, 784.0, 740.0, 587.0], 0.16, 0.12), 0.03))   # Siren
+		"roar":        s = _mix(_noise(1.2, 0.7, 200.0, 1.5), _sweep(110.0, 45.0, 1.2, 0.7))   # Tidewyrm
+		"fire":        s = _noise(0.8, 0.5, 1200.0, 1.2)   # Greek Fire bursting
+		"forge":       s = _mix(_tone(1500.0, 0.18, 0.25), _noise(0.05, 0.4, 4000.0))   # hammer on anvil
 	return _to_wav(s)
 
 func _env(t: float, length: float) -> float:

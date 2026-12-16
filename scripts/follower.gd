@@ -183,6 +183,8 @@ func _process(delta: float) -> void:
 			var room_k := map.room_mult(cell()) if map.room_at(cell()) == KINDS[kind]["work_room"] else 1.0
 			if kind == Kind.CYCLOPS and map.room_at(cell()) == Rooms.FORGE:
 				game.forge_work(delta * strength() * room_k)
+				if fmod(_timer, 1.2) < delta:
+					Sfx.at("forge", position, -12.0)
 			if kind == Kind.ORACLE:
 				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * room_k * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 					* (2.0 if game.festival_left > 0.0 else 1.0)
