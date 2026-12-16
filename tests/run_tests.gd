@@ -605,6 +605,32 @@ func _rival_faith() -> void:
 	var dmg0 := lv.damage
 	lv.gain_xp(Config.LEVEL_XP[2] + 1.0)
 	check(lv.level == 3 and lv.damage > dmg0 and lv.max_hp > Config.HOPLITE_STATS[0], "Hoplite levels up to 3 (hp %d, dmg %.1f)" % [int(lv.max_hp), lv.damage])
+	# Training costs Offerings; with none, a Hoplite learns nothing.
+	var bk_cell: Vector2i = map.nearest_room_cell(Rooms.BARRACKS, lv.cell())
+	var bk_temp := false
+	if bk_cell.x < 0:
+		bk_temp = true
+		for by in range(-4, 5):
+			for bx in range(-4, 5):
+				if bk_cell.x < 0 and map.can_place_room(home + Vector2i(bx, by)):
+					bk_cell = home + Vector2i(bx, by)
+					map.place_room(bk_cell, Rooms.BARRACKS)
+	check(bk_cell.x >= 0, "Found a Barracks tile for the training-cost test")
+	if bk_cell.x >= 0:
+		var off_before: int = main.offerings
+		main.offerings = 0
+		lv.position = GameMap.cell_to_world(bk_cell)
+		lv.path.clear()
+		lv.state = Follower.State.WORKING
+		lv._timer = 5.0
+		var xp_before: float = lv.xp
+		await frames(150)
+		check(lv.xp <= xp_before + 0.6 and lv.unpaid_training, "No Offerings, no training (xp %.1f -> %.1f)" % [xp_before, lv.xp])
+		main.offerings = off_before
+		lv.unpaid_training = false
+		lv._end_activity()
+		if bk_temp:
+			map.sell_room(bk_cell)
 	# Zeus's retinue: followers near him follow when he moves.
 	main.zeus.position = lv.position
 	main.zeus.order_move(home + Vector2i(-3, -3))
@@ -887,6 +913,7 @@ func _rival_faith() -> void:
 	if hurt.bed.x < 0:
 		hurt.bed = hurt.cell()   # tests only: the beds are all taken here
 	hurt.muster_left = 0.0
+	hurt.hunger = 0.0   # keep him from going to eat instead
 	hurt.follow_zeus = 0.0
 	hurt._end_activity()
 	hurt.hp = hurt.max_hp * 0.1
@@ -897,7 +924,7 @@ func _rival_faith() -> void:
 	check(hurt.fleeing > 0.0 and hurt.foe == null, "A follower at 10%% hp retreats (%s)" % hurt.activity())
 	bully.take_damage(1e6)
 	await frames(60 * 8)
-	check(hurt.state == Follower.State.SLEEPING or hurt._goal == "sleep", "...and heads to bed (%s)" % hurt.activity())
+	check(hurt.state == Follower.State.SLEEPING or hurt._goal == "sleep", "...and heads to bed (%s) bed %s cell %s kind %s hunger %d" % [hurt.activity(), hurt.bed, hurt.cell(), hurt.kind_name(), int(hurt.hunger)])
 	hurt.hp = hurt.max_hp
 
 	# Omens: random events.

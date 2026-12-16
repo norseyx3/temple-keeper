@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.68: training costs Offerings (iteration)
+- Hoplites in the Barracks and Archers on the Range cost 1 Offering every 2 seconds each while they train (free once they hit the top level). With no Offerings they learn nothing, and their tooltip says so
+- Gives late-game gold a use; early on it means digging gold matters more. Bot check: the 8-Hoplite march now leaves at 520s instead of 440s and still wins at minute 11
+
 ## v0.4.67: Wall Breakers (iteration)
 - New Tidecaller: the **Wall Breaker**, a tough raider with a coral maul. Joins raids from raid 5 (one more every third raid, up to 2)
 - Breakers smash a fortified wall in 20s instead of 90s, and they plan their route straight through your walls instead of going round, so the rest of the raid can follow them in. Acolytes can still shore the wall up

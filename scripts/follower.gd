@@ -23,6 +23,8 @@ var hunger := 0.0
 var energy := 100.0
 var mood := Config.START_MOOD
 var bed := NONE
+var _train_debt := 0.0
+var unpaid_training := false   # Offerings ran out: training teaches nothing
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -141,7 +143,23 @@ func _process(delta: float) -> void:
 			if kind == Kind.ORACLE:
 				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * room_k * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 					* (2.0 if game.festival_left > 0.0 else 1.0)
-			gain_xp(delta * strength() * room_k)
+			var learn := delta * strength() * room_k
+			var drilling: bool = (kind == Kind.HOPLITE or kind == Kind.ARCHER) and map.room_at(cell()) == KINDS[kind]["work_room"] and level < Config.LEVEL_XP.size()
+			if drilling:
+				# Training costs Offerings, like any good drill sergeant (v0.4.68). Broke temple: no progress.
+				_train_debt += delta * Config.TRAIN_COST
+				if game.offerings <= 0:
+					unpaid_training = true
+				elif _train_debt >= 1.0:
+					if game.spend(int(_train_debt)):
+						_train_debt -= int(_train_debt)
+						unpaid_training = false
+					else:
+						_train_debt = 1.0
+						unpaid_training = true
+				if unpaid_training:
+					learn = 0.0
+			gain_xp(learn)
 			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()
@@ -257,7 +275,7 @@ func activity() -> String:
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
-		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else "Training"
+		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training")
 		State.LEAVING: return "Leaving"
 		State.MOVING:
 			match _goal:

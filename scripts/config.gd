@@ -174,6 +174,7 @@ const PRIEST_HEAL := 10.0        # hp per heal
 const PRIEST_HEAL_RANGE := 3.5
 const ENEMY_SPEED := 2.3
 const ENEMY_DIG_TIME := 3.0      # seconds for a raider to dig one rock tile
+const TRAIN_COST := 0.5          # Offerings per second for each Hoplite or Archer training in their room
 const REPAIR_RATE := 0.6        # an Acolyte shoring up a wall undoes 0.6s of a raider's hammering per second
 const MAX_REPAIRERS := 2        # Acolytes that can shore up one wall
 const NON_HOPLITE_THRONE_FACTOR := 0.4   # Oracles, Archers and Supplicants chip at Poseidon's Throne for less (v0.4.62)
