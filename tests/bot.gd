@@ -46,6 +46,9 @@ func _run() -> void:
 		print("min %2d  offerings %4d  faith %4d  throne %4d  zeus %s  rival %4d  raids %d  enemies %d  ac %d  hop %d  ora %d  rooms %d  result '%s'" % [
 			m + 1, main.offerings, int(main.faith), int(main.throne_hp), "dead" if main.zeus.dead else "%3d" % int(main.zeus.hp),
 			int(main.rival_throne_hp), main.raids_sent, main.enemies.size(), main.acolytes.size(), hop, ora, map.rooms.size(), main.result])
+		if OS.get_environment("BOT_ENEMIES") != "":
+			for e in main.enemies:
+				print("    kind ", e.kind, " guard ", e.guard, " at ", e.cell(), " subdued ", e.subdued, " route ", e._route.size(), " dig ", e._dig_cell)
 		if main.result != "":
 			break
 	print("real time %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))

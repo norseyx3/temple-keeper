@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.57: wall stone lines up, raiders go round (iteration)
+- The stone inside wall-top frames is now ian's rock top pixel for pixel, so the cobbles line up with the rock beside the wall (as in his original tile)
+- Raiders price a fortified wall by how long it takes to break (90s), so they look for an open tunnel first instead of camping at a wall
+- Bot check: raids reach the temple and get knocked out; the 8-Hoplite march wins at minute 9
+
 ## v0.4.56: closed wall frames (iteration)
 - Wall-top gold frames are now closed at outside corners, wall ends and inside corners (a proper 5x5 corner square)
 - Removed the silver quartz rock variant. The crack and moss variants are just as rare as before

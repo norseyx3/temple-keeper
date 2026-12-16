@@ -310,7 +310,8 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 	elif t == Tiles.ROCK or t == Tiles.GOLD:
 		w = 4.0
 	elif t == Tiles.FORTIFIED:
-		w = 14.0
+		# Priced by how long it takes to break (v0.4.57): raiders look for a way round first.
+		w = 4.0 * Config.ENEMY_FORTIFIED_DIG_TIME / Config.ENEMY_DIG_TIME
 	tunnel_astar.set_point_weight_scale(c, w)
 
 func find_tunnel(from: Vector2i, to: Vector2i) -> Array[Vector2i]:

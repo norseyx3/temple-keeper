@@ -66,7 +66,16 @@ static func _load_base() -> void:
 	if _base.is_compressed():
 		_base.decompress()
 	_base.convert(Image.FORMAT_RGBA8)
-	# A clean stone fill with no band, spine or medallion: rows from the plain parts of the tile.
+	# The stone inside the frame is ian's rock top, pixel for pixel, so the cobbles line up
+	# with the uncut rock next to the wall (v0.4.57).
+	if ResourceLoader.exists(TileArt.ART_DIR + "rock_top.png"):
+		var rt: Texture2D = load(TileArt.ART_DIR + "rock_top.png")
+		_fill = rt.get_image()
+		if _fill.is_compressed():
+			_fill.decompress()
+		_fill.convert(Image.FORMAT_RGBA8)
+		return
+	# No rock art: a clean fill from the plain rows of the wall top.
 	_fill = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	var rows := [7, 8, 9, 10, 11, 20, 21, 22, 23, 24, 25]
 	for y in 32:
