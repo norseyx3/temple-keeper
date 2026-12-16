@@ -1044,6 +1044,26 @@ func _rival_faith() -> void:
 	var sw_route: Array[Vector2i] = main.map.find_tunnel(sw_from, sw_w + Vector2i(1, 0), false, true)
 	var sw_land: Array[Vector2i] = main.map.find_tunnel(sw_from, sw_w + Vector2i(1, 0))
 	check(sw_route.has(sw_w) and not sw_land.has(sw_w), "Hippocamp Riders swim across the lake; others go round")
+	# Rolling Boulder (v0.4.117).
+	var bo_c := Vector2i(-1, -1)
+	for by in range(-6, 7):
+		for bx in range(-6, 7):
+			var bcc: Vector2i = home + Vector2i(bx, by)
+			if bo_c.x < 0 and main.map.can_place_room(bcc) and main.boulder_dir(bcc)[1] >= 3:
+				bo_c = bcc
+	check(bo_c.x >= 0 and main.map.place_room(bo_c, Rooms.BOULDER), "A Rolling Boulder trap is placed")
+	var bo_d: Vector2i = main.boulder_dir(bo_c)[0]
+	var bo_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, bo_c + bo_d * 2)
+	bo_e.set_process(false)
+	var bo_hp: float = bo_e.hp
+	main.spring_trap(bo_c, Rooms.BOULDER)
+	await frames(60)
+	check(not is_instance_valid(bo_e) or bo_e.dead or bo_e.hp < bo_hp - Config.BOULDER_DAMAGE * 0.5, "The boulder rolls down the tunnel and crushes a raider in its path")
+	if is_instance_valid(bo_e):
+		bo_e.take_damage(1e6)
+	await frames(90)
+	check(main.boulders.is_empty(), "The boulder breaks up at the end of its run")
+	main.map.sell_room(bo_c)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

@@ -2,7 +2,7 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY, FIRE }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY, FIRE, BOULDER }
 const SELL := -2
 
 const INFO := {
@@ -20,6 +20,7 @@ const INFO := {
 	# Traps: painted like rooms, one per tile, sprung by Tidecallers who step on them.
 	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true, "key": "T", "short": "Spikes"},
 	FIRE:      {"label": "Greek Fire",    "art": "trap_fire",    "cost": 180, "color": Color(0.45, 0.32, 0.22), "trap": true, "key": "I", "short": "Fire"},
+	BOULDER:   {"label": "Rolling Boulder", "art": "trap_boulder", "cost": 220, "color": Color(0.46, 0.42, 0.36), "trap": true, "key": "[", "short": "Boulder"},
 	GAZE:      {"label": "Gorgon's Gaze", "art": "trap_gaze",    "cost": 200, "color": Color(0.42, 0.48, 0.40), "trap": true, "key": "Y", "short": "Gorgon"},
 }
 
@@ -79,6 +80,10 @@ static func props(r: int) -> Array:
 			out.append([_box(Vector3(0.6, 0.04, 0.6), Color(0.3, 0.28, 0.26)), Vector3(0, 0.02, 0)])
 			out.append([_sphere(0.18, Color(0.6, 0.35, 0.2)), Vector3(0, 0.2, 0)])
 			out.append([_cyl(0.06, 0.1, Color(0.5, 0.3, 0.18)), Vector3(0, 0.4, 0)])
+		BOULDER:
+			# A great round stone resting in a shallow cradle.
+			out.append([_box(Vector3(0.7, 0.05, 0.7), Color(0.38, 0.35, 0.3)), Vector3(0, 0.025, 0)])
+			out.append([_sphere(0.3, Color(0.62, 0.58, 0.5)), Vector3(0, 0.33, 0)])
 		GAZE:
 			# A stone head with glowing green eyes.
 			out.append([_box(Vector3(0.3, 0.25, 0.3), Color(0.6, 0.6, 0.55)), Vector3(0, 0.125, 0)])

@@ -993,8 +993,68 @@ func _tick_fires(delta: float) -> void:
 				f[1].queue_free()
 			fires.erase(c)
 
+var boulders: Array = []   # [node, from cell, dir, tiles rolled, hit dict, tiles to go]
+
+func boulder_dir(c: Vector2i) -> Array:
+	## The direction with the longest open run from the trap: [dir, tiles].
+	var best := Vector2i.ZERO
+	var best_n := 0
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n := 0
+		while n < Config.BOULDER_RANGE and map.is_walkable(c + d * (n + 1)):
+			n += 1
+		if n > best_n:
+			best_n = n
+			best = d
+	return [best, best_n]
+
+func _roll_boulder(c: Vector2i) -> void:
+	## Release the stone: it rolls down the longest open tunnel, crushing Tidecallers (v0.4.117).
+	var bd: Array = boulder_dir(c)
+	var stone := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.38
+	sm.height = 0.76
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.62, 0.58, 0.5)
+	sm.material = mat
+	stone.mesh = sm
+	add_child(stone)
+	stone.position = GameMap.cell_to_world(c) + Vector3(0, 0.38, 0)
+	boulders.append([stone, c, bd[0], 0.0, {}, float(bd[1])])
+	Sfx.at("rock_break", stone.position, 0.0)
+	Effects.pop(self, stone.position + Vector3(0, 0.8, 0), "Boulder!", Color(0.9, 0.85, 0.7))
+	_crush(boulders.back())
+
+func _crush(b: Array) -> void:
+	var stone: MeshInstance3D = b[0]
+	for e in enemies_near(stone.position, 0.75):
+		if not b[4].has(e):
+			b[4][e] = true
+			e.take_damage(Config.BOULDER_DAMAGE)
+			e.stunned = maxf(e.stunned, 0.8)
+
+func _tick_boulders(delta: float) -> void:
+	for b in boulders.duplicate():
+		var stone: MeshInstance3D = b[0]
+		var dir: Vector2i = b[2]
+		b[3] = float(b[3]) + Config.BOULDER_SPEED * delta
+		if not is_instance_valid(stone):
+			boulders.erase(b)
+			continue
+		if float(b[3]) >= float(b[5]):
+			b[3] = b[5]
+		stone.position = GameMap.cell_to_world(b[1]) + Vector3(dir.x, 0, dir.y) * float(b[3]) + Vector3(0, 0.38, 0)
+		stone.rotate(Vector3(dir.y, 0, -dir.x).normalized() if dir != Vector2i.ZERO else Vector3.RIGHT, -Config.BOULDER_SPEED * delta / 0.38)
+		_crush(b)
+		if float(b[3]) >= float(b[5]):
+			Sfx.at("rock_break", stone.position, -4.0)
+			stone.queue_free()
+			boulders.erase(b)
+
 func _tick_traps(delta: float) -> void:
 	_tick_fires(delta)
+	_tick_boulders(delta)
 	for c in trap_rearm.keys():
 		trap_rearm[c] -= delta
 		if trap_rearm[c] <= 0.0:
@@ -1021,6 +1081,9 @@ func spring_trap(c: Vector2i, r: int) -> void:
 			trap_rearm[c] = Config.FIRE_REARM
 			_ignite(c)
 			Sfx.at("fire", at, -2.0)
+		Rooms.BOULDER:
+			trap_rearm[c] = Config.BOULDER_REARM
+			_roll_boulder(c)
 		Rooms.GAZE:
 			trap_rearm[c] = Config.GAZE_REARM
 			for e in enemies_near(at, Config.GAZE_RADIUS):
@@ -1280,7 +1343,7 @@ func advice() -> Array[String]:
 	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
 		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
 	if raids_sent >= 2 and offerings >= 500 and map.room_count(Rooms.SPIKES) + map.room_count(Rooms.GAZE) == 0:
-		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T) or Gorgon's Gaze (Y) where they enter.")
+		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T), Gorgon's Gaze (Y) or Rolling Boulder ([) where they enter.")
 	if rival_throne_hp > 0.0 and rival_diggers() > 0 and stats["time"] > 900.0:
 		var rival_floor := 0
 		for t in map.tiles:
@@ -1918,6 +1981,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_K: set_room_tool(Rooms.FORGE)
 			KEY_L: set_room_tool(Rooms.SENTRY)
 			KEY_I: set_room_tool(Rooms.FIRE)
+			KEY_BRACKETLEFT: set_room_tool(Rooms.BOULDER)
 			KEY_N: focus_needy()
 			KEY_R:
 				if last_room_tool >= 0 and room_tool != last_room_tool:
@@ -2393,7 +2457,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]Hippocamp Riders[/b]  Riders swim straight across the underground lake, faster than on land. Only Archers (and Zeus's lightning) can reach them on the water.
 
