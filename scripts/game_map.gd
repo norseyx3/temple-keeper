@@ -30,6 +30,7 @@ var _grove_acc := {}       # grove cell -> fractional olives owed (room efficien
 # Room efficiency (v0.4.45): each connected room scores on shape and walls.
 var _eff := {}             # room cell -> [efficiency 0..1, tiles, shape 0..1, walls 0..1]
 var _eff_dirty := true
+var _wall_tops := WallTiles.available()
 var _variants := {}        # art key -> number of looks (base + <name>_2.png ...), see TileArt.variant_count
 var astar := AStarGrid2D.new()
 var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
@@ -736,7 +737,12 @@ func _redraw() -> void:
 				key = Rooms.INFO[rooms[c]]["art"]
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
-			per_key[_variant_key(key, x, y)].append(Vector3(x + 0.5, 0, y + 0.5))
+			var vk := _variant_key(key, x, y)
+			if t == Tiles.FORTIFIED and _wall_tops:
+				vk = _wall_layer(vk, WallTiles.mask_at(self, c))
+				if not per_key.has(vk):
+					per_key[vk] = []
+			per_key[vk].append(Vector3(x + 0.5, 0, y + 0.5))
 	# Furniture on room tiles.
 	for c in rooms:
 		var r: int = rooms[c]
@@ -765,7 +771,7 @@ func _redraw() -> void:
 					break
 	for key in _layers:
 		var mm: MultiMesh = _layers[key].multimesh
-		var list: Array = per_key[key]
+		var list: Array = per_key.get(key, [])
 		mm.instance_count = list.size()
 		for i in list.size():
 			var item = list[i]
@@ -783,6 +789,21 @@ func _add_variants(key: String, block: bool, color: Color, y: float) -> void:
 	for v in range(2, n + 1):
 		var mesh: Mesh = TileArt.block_mesh(key, color, Config.WALL_HEIGHT, v) if block else TileArt.floor_mesh(key, color, y, v)
 		_layers[key + "#%d" % v] = _make_layer(mesh)
+
+const IVY_FOR_VARIANT := [0, 1, 0, 1, 2, 3, 2, 1, 0, 3]   # wall-side look -> ivy on its top
+
+func _wall_layer(vk: String, mask: int) -> String:
+	## Fortified walls: one layer per (neighbour mask, look). The top joins its neighbours
+	## (WallTiles); the side keeps the look's PNG so ivy on top matches ivy down the face.
+	var v := 1
+	if "#" in vk:
+		v = int(vk.get_slice("#", 1))
+	var k := "fwall_%d_%d" % [mask, v]
+	if not _layers.has(k):
+		var info: Dictionary = Tiles.INFO[Tiles.FORTIFIED]
+		var tex := WallTiles.texture(mask, IVY_FOR_VARIANT[v])
+		_layers[k] = _make_layer(TileArt.block_mesh("fortified", info["color"], Config.WALL_HEIGHT, v, tex))
+	return k
 
 func _variant_key(key: String, x: int, y: int) -> String:
 	## Picks a look for this tile, the same one every time. The base PNG gets

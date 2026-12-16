@@ -51,7 +51,7 @@ static func _variant_file(name: String, v: int) -> String:
 	return name
 
 
-static func block_mesh(key: String, color: Color, h: float, v := 1) -> ArrayMesh:
+static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null) -> ArrayMesh:
 	## A 1 x h x 1 block. Surface 0 = top (<key>_top.png), surface 1 = sides (<key>_side.png).
 	var mesh := ArrayMesh.new()
 	var top := SurfaceTool.new()
@@ -66,7 +66,12 @@ static func block_mesh(key: String, color: Color, h: float, v := 1) -> ArrayMesh
 		var up := Vector3(0, h, 0)
 		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
 	sides.commit(mesh)
-	mesh.surface_set_material(0, material(_variant_file(key + "_top", v), color.darkened(0.45)))
+	var top_mat := material(_variant_file(key + "_top", v), color.darkened(0.45))
+	if top_tex:
+		top_mat.albedo_texture = top_tex
+		top_mat.albedo_color = Color.WHITE
+		top_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	mesh.surface_set_material(0, top_mat)
 	mesh.surface_set_material(1, material(_variant_file(key + "_side", v), color.darkened(0.15)))
 	return mesh
 

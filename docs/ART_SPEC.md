@@ -88,6 +88,13 @@ The game makes simple placeholder sounds from sine waves and noise. To replace o
 
 `dig`, `rock_break`, `gold`, `claim`, `hit`, `lightning`, `thunderclap`, `summon`, `favor`, `chime` (level up, new follower, convert), `alarm` (raids, Throne attacked), `death`, `pickup`, `drop`, `lock` (prisoner locked up), `victory`, `defeat`.
 
+## Joined wall tops
+
+`fortified_top.png` is drawn once, as a wall running left to right: the top 5 rows are the edge band (row 0 is the outer edge), the middle holds the spine and the medallion. The game cuts every joined piece from it, so keep:
+- the band in rows 0 to 4 (the bottom 5 rows are not used; the band is mirrored there),
+- the spine colour at pixel (0, 15),
+- the medallion within columns 13 to 18, rows 12 to 19, in colours lighter than the stone.
+
 ## Variants
 
 Any tile can have extra looks: save them next to the base file with `_2`, `_3`, and so on up to `_9`, e.g. `rock_top_2.png`, `rock_side_3.png`, `fortified_side_4.png`, `claimed_2.png`. Numbers must run without gaps. Each tile on the map always picks the same look.

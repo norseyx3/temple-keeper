@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.55: joined wall tops (iteration)
+- ian's `fortified_top.png` (gold-trimmed band, dark stone, spine and medallion)
+- **Wall tops join up:** every piece (straights, corners, T-junctions, crossings, ends and inside corners) is cut from that one PNG while the game loads. The band shows only on sides facing floor or rock, the spine runs toward joined walls, and inside corners get a small gold square. Redraw the one file and every piece follows
+- **Ivy on top:** each wall's top gets the same amount of ivy as its side (clean, light, medium or overgrown), creeping in from the open edges
+
 ## v0.4.54: ian's control and AI asks (iteration)
 - **Right-click cancels anything picked:** a power, a room, a door, a trap or Sell (Zeus stays selected)
 - **Dropped Acolytes stick to the task:** drop one on a claim job and it keeps claiming anywhere until nothing is left to claim (same for digging and fortifying), then returns to dig > claim > fortify. Replaces the 30-second "work within 1 block" rule

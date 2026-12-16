@@ -114,6 +114,14 @@ func _run() -> void:
 	map.diggers.erase(row_t)
 	for ri in 3:
 		main.acolytes[ri].job = {}
+	# Wall tops join their neighbours (built from fortified_top.png).
+	if WallTiles.available():
+		var wt_a: Image = WallTiles.build(0, 0)
+		var wt_b: Image = WallTiles.build(WallTiles.E | WallTiles.W, 0)
+		check(wt_a.get_width() == 32 and wt_a.get_pixel(31, 8) != wt_b.get_pixel(31, 8), "A wall top joined east and west drops its side bands")
+		var wt_c: Image = WallTiles.build(WallTiles.N | WallTiles.E | WallTiles.NE, 0)
+		check(wt_c.get_pixel(31, 0) == wt_a.get_pixel(0, 0), "Inside corners get a gold corner square")
+		check(WallTiles.build(0, 3).get_pixel(15, 2) != null, "Ivy versions build")
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:
