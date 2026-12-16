@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.99: guide refresh (iteration)
+- README milestones and the F1 guide brought up to date with everything since v0.4.19. The guide scrolls with the mouse wheel now that it's longer than one screen.
+
 ## v0.4.98: new sounds (iteration)
 - New sounds: a Siren's song when she entrances someone, the Tidewyrm's roar when it rises, Greek Fire bursting, and the ring of a Cyclops's hammer at the Forge. All made in code like the others; a file in art/sounds/ with the same name (song, roar, fire, forge) replaces each.
 
