@@ -100,7 +100,7 @@ func _run() -> void:
 		main.map.reveal_all()
 		var line := [main.spawn_acolyte(row), main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(1, 0)),
 			main.spawn_follower(Follower.Kind.ORACLE, row + Vector2i(2, 0)),
-			main.spawn_enemy(Enemy.Kind.RAIDER, row + Vector2i(3, 0), true), main.spawn_enemy(Enemy.Kind.PRIEST, row + Vector2i(4, 0), true)]
+			main.spawn_enemy(Enemy.Kind.RIDER, row + Vector2i(3, 0), true), main.spawn_enemy(Enemy.Kind.SIREN, row + Vector2i(4, 0), true)]
 		for c in [row + Vector2i(0, 1), row + Vector2i(1, 1), row + Vector2i(2, 1)]:
 			main.map.set_tile(c, Tiles.CLAIMED)
 			main.map.place_room(c, Rooms.FORGE)

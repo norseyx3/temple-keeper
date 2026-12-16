@@ -3,7 +3,7 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN, RIDER }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
@@ -11,6 +11,7 @@ const KINDS := {
 	Kind.HARPOONER: {"name": "Harpooner",  "color": Color(0.10, 0.40, 0.50), "size": [0.21, 0.92], "stats": Config.HARPOONER_STATS},
 	Kind.DIGGER:    {"name": "Tide Digger", "color": Color(0.30, 0.50, 0.45), "size": [0.17, 0.65], "stats": Config.DIGGER_STATS},
 	Kind.BREAKER:   {"name": "Wall Breaker", "color": Color(0.18, 0.42, 0.40), "size": [0.27, 1.0], "stats": Config.BREAKER_STATS},
+	Kind.RIDER:     {"name": "Hippocamp Rider", "color": Color(0.12, 0.48, 0.52), "size": [0.19, 0.8], "stats": Config.RIDER_STATS},
 	Kind.SIREN:     {"name": "Siren",        "color": Color(0.55, 0.80, 0.78), "size": [0.19, 0.9], "stats": Config.SIREN_STATS},
 }
 
@@ -41,6 +42,8 @@ func _ready() -> void:
 	speed = Config.ENEMY_SPEED
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])
+	if kind == Kind.RIDER:
+		speed *= Config.RIDER_SPEED_MULT
 	var sz: Array = KINDS[kind]["size"]
 	add_body(KINDS[kind]["color"], sz[0], sz[1])
 	var top: float = sz[1]
@@ -62,6 +65,14 @@ func _ready() -> void:
 			add_part(cyl(0.02, 0.02, 0.8), Vector3(0.24, 0.75, -0.1), Color(0.45, 0.35, 0.25), Vector3(-30, 0, 0))
 			add_part(box(Vector3(0.2, 0.16, 0.16)), Vector3(0.24, 1.1, -0.32), Color(0.85, 0.5, 0.45), Vector3(-30, 0, 0), true)
 			add_part(cyl(0.16, 0.2, 0.08), Vector3(0, top + 0.02, 0), Color(0.12, 0.3, 0.3))
+		Kind.RIDER:
+			# A sea-horse mount: long body, arched neck, curled fish tail. The rider sits up top.
+			var mount := Color(0.2, 0.55, 0.6)
+			add_part(box(Vector3(0.28, 0.3, 0.75)), Vector3(0, 0.3, 0), mount)
+			add_part(cyl(0.07, 0.1, 0.5), Vector3(0, 0.6, 0.36), mount, Vector3(30, 0, 0))
+			add_part(box(Vector3(0.14, 0.14, 0.26)), Vector3(0, 0.85, 0.5), mount)
+			add_part(prism(Vector3(0.04, 0.3, 0.3)), Vector3(0, 0.45, -0.45), Color(0.4, 0.75, 0.7), Vector3(-40, 0, 0))
+			add_part(cyl(0.015, 0.015, 0.9), Vector3(0.24, 0.9, 0.1), Color(0.7, 0.7, 0.65), Vector3(60, 0, 0))   # lance
 		Kind.SIREN:
 			# Long sea-green hair and a shell lyre.
 			add_part(box(Vector3(0.3, 0.5, 0.08)), Vector3(0, top - 0.25, -0.17), Color(0.2, 0.55, 0.45))
@@ -350,6 +361,15 @@ func _choose_target() -> void:
 	if thief:
 		r = 1.2   # thieves only fight what blocks their way
 	var best: Unit = game.nearest_player_unit(position, r)
+	if kind == Kind.RIDER:
+		# Riders hunt Acolytes first: they ride down your workers (v0.4.88).
+		var bd := r * Config.RIDER_HUNT_MULT
+		for a in game.acolytes:
+			if is_instance_valid(a) and not a.dead and not game.hand.has(a):
+				var d: float = a.position.distance_to(position)
+				if d < bd:
+					bd = d
+					best = a
 	foe = best
 
 func _try_heal() -> bool:

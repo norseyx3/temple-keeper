@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.88: Hippocamp Riders (iteration)
+- New Tidecaller, the **Hippocamp Rider**: a lancer on a sea-horse mount, 60% faster than other Tidecallers. Riders spot Acolytes from half again as far and go for them before anything else, so a raid can now cut down your workers out in the tunnels. They join raids from the 4th raid on, one more every third raid (up to 2). Sentry Posts and traps near your digging sites help.
+- Converted Riders become Hoplites. The raid alarm names them.
+
 ## v0.4.87: small comforts (iteration)
 - **Ambrosia:** about 1 in 25 olives a Grove grows is golden ambrosia. Whoever eats it (or is hand-fed it) is fully healed and rested and gets +25 mood.
 - **Sanctuary:** followers standing near the Throne heal 2 hp a second while they aren't fighting. Drop a wounded Hoplite beside it.

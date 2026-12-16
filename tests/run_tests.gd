@@ -539,6 +539,8 @@ func _rival_faith() -> void:
 	check(harps.size() == 2 and harps[0].attack_range >= 4.0, "Raid 6 brings %d Harpooners with %.1f-tile reach" % [harps.size(), harps[0].attack_range if harps.size() > 0 else 0.0])
 	var sirens := party.filter(func(e): return e.kind == Enemy.Kind.SIREN)
 	check(sirens.size() == 1, "Raid 6 brings a Siren")
+	var riders_p := party.filter(func(e): return e.kind == Enemy.Kind.RIDER)
+	check(riders_p.size() == 1 and riders_p[0].speed > Config.ENEMY_SPEED * 1.3, "Raid 6 brings a fast Hippocamp Rider")
 	check(main.raid_extras(party).contains("Siren") and main.raid_extras(party).contains("Harpooners"), "The raid alarm names the dangerous ones: %s" % main.raid_extras(party))
 	if sirens.size() == 1:
 		var sf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4])

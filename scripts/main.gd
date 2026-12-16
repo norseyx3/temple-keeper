@@ -279,10 +279,15 @@ func send_raid() -> Array[Enemy]:
 	var sirens := 0
 	if raids_sent >= Config.RAID_SIRENS_FROM:
 		sirens = mini(1 + (raids_sent - Config.RAID_SIRENS_FROM) / 4, Config.RAID_MAX_SIRENS)
-	for i in raiders + priests + harpooners + breakers + sirens:
+	var riders := 0
+	if raids_sent >= Config.RAID_RIDERS_FROM:
+		riders = mini(1 + (raids_sent - Config.RAID_RIDERS_FROM) / 3, Config.RAID_MAX_RIDERS)
+	for i in raiders + priests + harpooners + breakers + sirens + riders:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		var k := Enemy.Kind.RAIDER
-		if i >= raiders + priests + harpooners + breakers:
+		if i >= raiders + priests + harpooners + breakers + sirens:
+			k = Enemy.Kind.RIDER
+		elif i >= raiders + priests + harpooners + breakers:
 			k = Enemy.Kind.SIREN
 		elif i >= raiders + priests + harpooners:
 			k = Enemy.Kind.BREAKER
@@ -305,7 +310,7 @@ func raid_extras(party: Array) -> String:
 	## Name the dangerous ones so the player can plan (v0.4.77).
 	var names := {}
 	for e in party:
-		if e.kind == Enemy.Kind.SIREN or e.kind == Enemy.Kind.BREAKER or e.kind == Enemy.Kind.HARPOONER or e.thief or e.kind == Enemy.Kind.POSEIDON:
+		if e.kind == Enemy.Kind.SIREN or e.kind == Enemy.Kind.RIDER or e.kind == Enemy.Kind.BREAKER or e.kind == Enemy.Kind.HARPOONER or e.thief or e.kind == Enemy.Kind.POSEIDON:
 			var n: String = e.kind_name()
 			names[n] = names.get(n, 0) + 1
 	if names.is_empty():
@@ -1976,7 +1981,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
-[b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance. Omens (good and bad) come every few minutes.
+[b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
