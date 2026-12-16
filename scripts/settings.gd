@@ -10,6 +10,10 @@ static var edge_scroll := true    # move the camera when the mouse touches the s
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
+static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
+const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
+const DIFFICULTY_ENEMY := [0.75, 1.0, 1.3]   # Tidecaller health and damage
+const DIFFICULTY_RAIDS := [0.75, 1.0, 1.3]   # how much sooner raids come
 static var _loaded := false
 
 
@@ -26,13 +30,14 @@ static func ensure_loaded() -> void:
 		camera_speed = clampf(float(d.get("camera_speed", camera_speed)), 0.25, 3.0)
 		show_pops = bool(d.get("show_pops", show_pops))
 		fullscreen = bool(d.get("fullscreen", fullscreen))
+		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty}))
 
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -70,6 +75,21 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
 	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
 	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
+	var drow := HBoxContainer.new()
+	var dl := Label.new()
+	dl.text = "Difficulty"
+	dl.custom_minimum_size = Vector2(150, 0)
+	drow.add_child(dl)
+	var dopt := OptionButton.new()
+	for n in DIFFICULTY_NAMES:
+		dopt.add_item(n)
+	dopt.selected = difficulty
+	dopt.focus_mode = Control.FOCUS_NONE
+	dopt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dopt.tooltip_text = "Gentle: weaker Tidecallers, slower raids. Wrathful: tougher and sooner."
+	dopt.item_selected.connect(func(i): difficulty = i)
+	drow.add_child(dopt)
+	box.add_child(drow)
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on

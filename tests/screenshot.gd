@@ -75,6 +75,11 @@ func _run() -> void:
 		for x in range(-6, 4):
 			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
 		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "options":
+		var ol := CanvasLayer.new()
+		ol.layer = 20
+		main.add_child(ol)
+		ol.add_child(Settings.make_panel(Callable()))
 	if args.size() > 1 and args[1] == "band":
 		var bc: Vector2i = main.waiting.keys()[0]
 		main.rig.position = GameMap.cell_to_world(bc)

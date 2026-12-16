@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.83: difficulty (iteration)
+- New **Difficulty** option in Options (title screen or pause menu): **Gentle** (Tidecallers have 25% less health and damage, raids come 25% slower), **Normal**, or **Wrathful** (30% tougher, 30% sooner). It takes effect for Tidecallers spawned and raids scheduled from then on, and it's remembered between games. The F1 stats line shows which one you're on.
+- Tests: the save round trip now covers Heroes, Bronze Arms, Sentry posts, Forge progress and found pilgrim bands.
+
 ## v0.4.82: hurled from on high (iteration)
 - Dropping a follower right among the Tidecallers now lands with a small thunderclap: every Tidecaller within 1.8 tiles is stunned for 1.2 seconds (once every 4 seconds, so you can't chain it). Grab a Hoplite and drop them into the fight.
 - Lost pilgrims sit around a little campfire in their chamber, which goes out when they join you.

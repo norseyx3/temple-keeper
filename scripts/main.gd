@@ -242,13 +242,13 @@ func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
 # ---------- temple levels ----------
 
 func enemy_scale() -> float:
-	return 1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)
+	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty]
 
 func rival_throne_max() -> float:
 	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1))
 
 func raid_speedup() -> float:
-	return 1.0 + Config.LEVEL_RAID_SPEEDUP * (level - 1)
+	return (1.0 + Config.LEVEL_RAID_SPEEDUP * (level - 1)) * Settings.DIFFICULTY_RAIDS[Settings.difficulty]
 
 func _scale_enemy(e: Enemy) -> void:
 	var s := enemy_scale()
@@ -1914,7 +1914,7 @@ func focus_next(kind_name: String) -> void:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return "Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
 		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"],
 		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
 		stats["relics"], Config.RELICS.size()]

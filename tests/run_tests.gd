@@ -905,6 +905,15 @@ func _rival_faith() -> void:
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))
 	check(main.event_ping > 0.0, "A raider hammering a fortified wall raises the alarm")
 
+	# Difficulty (v0.4.83): Wrathful Tidecallers are tougher.
+	var diff0: int = Settings.difficulty
+	Settings.difficulty = 1
+	var es_n: float = main.enemy_scale()
+	Settings.difficulty = 2
+	check(main.enemy_scale() > es_n * 1.2 and main.raid_speedup() > 1.0, "Wrathful makes Tidecallers tougher and raids sooner")
+	Settings.difficulty = 0
+	check(main.enemy_scale() < es_n, "Gentle makes them weaker")
+	Settings.difficulty = diff0
 	# Lost pilgrims (v0.4.81): bands wait in buried chambers until your tunnels reach them.
 	check(main.waiting.size() == Config.LOST_BAND_KINDS.size(), "%d lost pilgrim bands wait in the rock" % main.waiting.size())
 	if not main.waiting.is_empty():
