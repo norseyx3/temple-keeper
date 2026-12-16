@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.115: Offer captives at the Shrine (iteration)
+- Captives now have three fates. Leave them in a cell to convert, drop them on your Throne to ransom them for gold, or (new) drop them on any Shrine tile to offer them up to Zeus: a thunderbolt takes them and you gain 120 Faith (more on later, tougher temples).
+
 ## v0.4.114: Archers pick their shots (iteration)
 - Once in a fight, Archers choose their target among the foes in reach: Tide Priests (who heal) and Sirens (who entrance) first, then whoever is closest to falling, so fleeing raiders get finished off. Poseidon still holds their attention while they fight him.
 

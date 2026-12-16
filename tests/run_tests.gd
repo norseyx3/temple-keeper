@@ -1130,6 +1130,24 @@ func _rival_faith() -> void:
 	main.hand.append(cap)
 	main.offerings = 0
 	check(main.drop_at(main.map.throne_cells[4], null) and main.offerings >= Config.RANSOM_GOLD and not main.enemies.has(cap), "A captive dropped on the Throne is ransomed (%d gold)" % main.offerings)
+	# Offering a captive at a Shrine (v0.4.115).
+	var of_c := Vector2i(-1, -1)
+	for c in main.map.rooms:
+		if main.map.rooms[c] == Rooms.SHRINE:
+			of_c = c
+			break
+	if of_c.x < 0:
+		for by in range(-4, 5):
+			for bx in range(-4, 5):
+				if of_c.x < 0 and main.map.can_place_room(home + Vector2i(bx, by)):
+					of_c = home + Vector2i(bx, by)
+					main.map.place_room(of_c, Rooms.SHRINE)
+	var of_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
+	of_e.subdued = true
+	of_e.dead = true
+	main.hand.append(of_e)
+	var of_f: float = main.faith
+	check(main.drop_at(of_c, null) and main.faith >= of_f + Config.OFFER_FAITH * 0.7 and not main.enemies.has(of_e), "A captive dropped on a Shrine is offered to Zeus for Faith")
 	# Acolyte ranks (v0.4.86): practice makes them faster.
 	var rk: Acolyte = main.acolytes[0]
 	var rk_skill: float = rk.skill

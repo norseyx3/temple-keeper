@@ -1556,6 +1556,22 @@ func ransom(e: Enemy) -> int:
 	announce("Poseidon paid %d gold to ransom a %s.%s" % [gold, e.kind_name(), "" if got == gold else " (storage full: %d kept)" % got], Color(1.0, 0.85, 0.4), at)
 	return got
 
+func offer_captive(e: Enemy, c: Vector2i) -> int:
+	## A captive laid on a Shrine is offered up to Zeus for Faith (v0.4.115).
+	var gain: int = int(Config.OFFER_FAITH * enemy_scale())
+	faith += gain
+	if e.cell_in_prison.x >= 0:
+		map.release_spot(e.cell_in_prison, e)
+	enemies.erase(e)
+	hand.erase(e)
+	var at := GameMap.cell_to_world(c)
+	e.queue_free()
+	Effects.lightning(self, at)
+	Sfx.at("lightning", at, -4.0)
+	Effects.pop(self, at + Vector3(0, 1.4, 0), "+%d Faith" % gain, Color(0.6, 0.8, 1.0), true)
+	announce("A %s was offered up to Zeus at the Shrine. +%d Faith." % [e.kind_name(), gain], Color(0.6, 0.8, 1.0), at)
+	return gain
+
 func storage_space() -> int:
 	return maxi(0, storage_capacity() - offerings)
 
@@ -1992,6 +2008,10 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 		hand.pop_back()
 		ransom(item)
 		return true
+	if item is Enemy and item.subdued and map.room_at(c) == Rooms.SHRINE:
+		hand.pop_back()
+		offer_captive(item, c)
+		return true
 	if not can_drop(item, c):
 		return false
 	hand.pop_back()
@@ -2383,7 +2403,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
-[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold.
+[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""

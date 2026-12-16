@@ -97,6 +97,7 @@ const AMBROSIA_CHANCE := 0.04     # a Grove olive is golden ambrosia this often:
 const AMBROSIA_MOOD := 25.0       # ...plus this much mood (v0.4.87)
 const THRONE_HEAL_RADIUS := 2.6   # followers this close to the Throne's centre and not fighting...
 const THRONE_HEAL_RATE := 2.0     # ...heal this much a second (v0.4.87)
+const OFFER_FAITH := 120           # Faith for a captive offered up at a Shrine (v0.4.115)
 const RANSOM_GOLD := 180          # a captive laid on your Throne is ransomed for this much (v0.4.89)
 const MENTOR_BONUS := 1.5     # training speed with a veteran drilling nearby (v0.4.111)
 const MENTOR_GAP := 2         # ...who is at least this many levels higher
