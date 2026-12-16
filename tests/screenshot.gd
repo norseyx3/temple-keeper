@@ -112,6 +112,17 @@ func _run() -> void:
 		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "raidarrow":
 		main.raid_party.append_array(main.send_raid())
+	if args.size() > 1 and args[1] == "bedrock":
+		# A dug pocket against the bedrock border, near home, to see bedrock beside rock.
+		var bh: Vector2i = main.map.throne_cells[4]
+		var bc := Vector2i(2, bh.y - 6)
+		main.map.reveal_circle(bc, 6.0)
+		for y in range(-2, 3):
+			for x in range(0, 4):
+				main.map.dig(bc + Vector2i(x, y))
+				main.map.claim(bc + Vector2i(x, y))
+		main.rig.position = GameMap.cell_to_world(bc + Vector2i(2, 0))
+		main.rig.zoom = 12.0
 	if args.size() > 1 and args[1] == "ruins":
 		var rk: Array = main.map.ruins.keys()
 		var rc: Vector2i = rk[4]
@@ -172,7 +183,7 @@ func _run() -> void:
 	if args.size() > 1 and args[1] == "archers":
 		for i in 3:
 			main.spawn_follower(Follower.Kind.ARCHER, home + Vector2i(2, 2))
-		main.rig.zoom = 7.0
+		main.rig.zoom = 12.0
 	if args.size() > 1 and args[1] == "possess":
 		main.faith = 400.0
 		var pf: Follower = main.followers[0]

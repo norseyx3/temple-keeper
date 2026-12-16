@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.146: Bedrock art (iteration)
+- ian's bedrock_top.png and bedrock_side.png are in. Undiggable rock now has its own dark look.
+- Art guide: 7 tiles done, 29 to go.
+- Screenshot mode "bedrock" shows a dug pocket against the border.
+
 ## v0.4.145: Art named per god (iteration)
 - Art that belongs to one god is now named after that god, so more gods can be added later (ian's scheme): `zeus_floor.png` (was claimed), `zeus_throne.png` (was throne_floor), `zeus_wall_top.png` / `zeus_wall_side.png` (were fortified_top/side), `poseidon_floor.png` (was rival_floor), `poseidon_throne.png` (was rival_throne_floor). Variants follow the same pattern (`zeus_wall_side_2.png` ...).
 - ian's existing tiles were renamed to match. Old names still load as a fallback.

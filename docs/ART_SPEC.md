@@ -22,14 +22,14 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## Files
 
-**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. Five are done and 31 still need drawing.
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. Seven are done and 29 still need drawing.
 
 | Status | File | Size | What it is | Notes |
 | --- | --- | --- | --- | --- |
 | Done | `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
 | Done | `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
-| Needed | `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
-| Needed | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
+| Done | `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
+| Done | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
 | Done | `zeus_wall_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
 | Done | `zeus_wall_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
 | Needed | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
@@ -65,7 +65,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 In rough order of how much screen they cover:
 
-1. `dirt.png`, `gold_top.png`, `gold_side.png`, `bedrock_top.png`, `bedrock_side.png`: seen everywhere from the first minute.
+1. `dirt.png`, `gold_top.png`, `gold_side.png`: seen everywhere from the first minute.
 2. `unknown.png` + `unknown_side.png`, `water.png`, `zeus_throne.png`, `gate_floor.png`.
 3. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
 4. `poseidon_floor.png`, `poseidon_throne.png`, `orichalcum_top.png`, `orichalcum_side.png`.
