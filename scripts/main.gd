@@ -220,7 +220,10 @@ func send_raid() -> Array[Enemy]:
 			k = Enemy.Kind.HARPOONER
 		elif i >= raiders:
 			k = Enemy.Kind.PRIEST
-		party.append(spawn_enemy(k, c))
+		var ne := spawn_enemy(k, c)
+		if i == 0 and raids_sent >= Config.RAID_THIEVES_FROM:
+			ne.thief = true
+		party.append(ne)
 	if raids_sent % Config.POSEIDON_RAID_EVERY == 0 and poseidon and not poseidon.dead \
 			and poseidon.hp >= poseidon.max_hp * 0.8:
 		poseidon.guard = false
@@ -764,6 +767,12 @@ func advice() -> Array[String]:
 		carrying += a.carrying
 	if storage_space() <= 0 and carrying > 0:
 		tips.append("Your storage is full and Acolytes are holding gold. Build a Treasury (1).")
+	var broke := 0
+	for bf in followers:
+		if is_instance_valid(bf) and bf.unpaid_training:
+			broke += 1
+	if broke > 0:
+		tips.append("%d follower(s) can't train: training costs Offerings and you have none. Dig more gold." % broke)
 	var hungry := 0
 	for f in followers:
 		if f.hunger >= Config.STARVING_AT:

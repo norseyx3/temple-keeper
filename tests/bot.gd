@@ -48,7 +48,7 @@ func _run() -> void:
 			int(main.rival_throne_hp), main.raids_sent, main.enemies.size(), main.acolytes.size(), hop, ora, map.rooms.size(), main.result])
 		if OS.get_environment("BOT_ENEMIES") != "":
 			for e in main.enemies:
-				print("    kind ", e.kind, " guard ", e.guard, " at ", e.cell(), " subdued ", e.subdued, " route ", e._route.size(), " dig ", e._dig_cell)
+				print("    kind ", e.kind, " thief ", e.thief, " loot ", e.loot, " guard ", e.guard, " at ", e.cell(), " subdued ", e.subdued, " route ", e._route.size(), " dig ", e._dig_cell)
 		if main.result != "":
 			break
 	print("real time %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))

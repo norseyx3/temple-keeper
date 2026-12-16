@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.69: Tide Thieves (iteration)
+- From raid 3, one raider in each raid is a **Tide Thief**: it sneaks to your nearest Treasury (only fighting what blocks its way), grabs up to 250 Offerings and runs home. Kill or knock it out on the way and you get the Offerings back; if it gets home they're gone
+- Advisor warns when followers can't train because you're out of Offerings
+
 ## v0.4.68: training costs Offerings (iteration)
 - Hoplites in the Barracks and Archers on the Range cost 1 Offering every 2 seconds each while they train (free once they hit the top level). With no Offerings they learn nothing, and their tooltip says so
 - Gives late-game gold a use; early on it means digging gold matters more. Bot check: the 8-Hoplite march now leaves at 520s instead of 440s and still wins at minute 11

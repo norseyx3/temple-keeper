@@ -30,6 +30,9 @@ var captive_left := 0.0
 var carrier: Node3D = null  # the Acolyte carrying it, or the player's hand
 var cell_in_prison := Vector2i(-1, -1)
 var convert_left := 0.0
+var thief := false          # v0.4.69: makes for your Treasury, grabs Offerings and runs home
+var loot := 0
+var _sack: MeshInstance3D
 
 
 func _ready() -> void:
@@ -77,7 +80,7 @@ func fortified_time() -> float:
 	return base * (2.0 if Blessings.has("walls") else 1.0)
 
 func kind_name() -> String:
-	return KINDS[kind]["name"]
+	return "Tide Thief" if thief or loot > 0 else KINDS[kind]["name"]
 
 func activity() -> String:
 	if cell_in_prison.x >= 0:
@@ -88,6 +91,10 @@ func activity() -> String:
 		return "Digging for Poseidon" if _job_kind == "dig" else ("Claiming for Poseidon" if _job_kind == "claim" else "Looking for work")
 	if _dig_left > 0.0:
 		return "Tunnelling"
+	if loot > 0:
+		return "Running home with %d stolen Offerings" % loot
+	if thief:
+		return "Sneaking toward your Treasury"
 	if is_instance_valid(foe):
 		return "Fighting"
 	if guard:
@@ -125,6 +132,8 @@ func _process(delta: float) -> void:
 		if cell() != home:
 			_advance(delta, home)
 		return
+	if thief and _thief_tick(delta):
+		return
 	# Raid: tunnel to the Throne and smash it.
 	var throne: Vector2i = map.nearest_throne_cell(cell())
 	if game.throne_hp > 0.0 and Vector2(throne - cell()).length() <= 1.5:
@@ -133,6 +142,35 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+# ---------- Tide Thieves ----------
+
+func _thief_tick(delta: float) -> bool:
+	## Returns true while the thief is busy stealing or running home with the loot.
+	if loot > 0:
+		if cell() == home or Vector2(cell() - home).length() <= 1.5:
+			game.announce("A Tide Thief got away with %d Offerings." % loot, Color(1.0, 0.6, 0.4))
+			loot = 0
+			thief = false
+			guard = true   # stays home with the spoils
+			_sack.visible = false
+			return true
+		_advance(delta, home)
+		return true
+	var vault: Vector2i = map.nearest_room_cell(Rooms.TREASURY, cell())
+	if vault.x < 0 or game.offerings <= 0:
+		return false   # nothing worth stealing: raid like the others
+	if cell() == vault:
+		loot = mini(Config.THIEF_LOOT, game.offerings)
+		game.spend(loot)
+		if _sack == null:
+			_sack = add_part(box(Vector3(0.22, 0.24, 0.2)), Vector3(-0.15, 0.75, -0.18), Color(0.95, 0.75, 0.25), Vector3.ZERO, true)
+		_sack.visible = true
+		Sfx.at("gold", position)
+		game.announce("A Tide Thief stole %d Offerings from your Treasury! Catch it before it gets home." % loot, Color(1.0, 0.5, 0.3), position)
+		return true
+	_advance(delta, vault)
+	return true
 
 # ---------- Tide Diggers: grow Poseidon's territory ----------
 
@@ -238,6 +276,12 @@ func _poseidon_tick(delta: float) -> void:
 
 func die() -> void:
 	## With a free Penitentiary cell, raiders and priests are knocked out instead of killed.
+	if loot > 0 and game:
+		game.offerings += loot   # stolen gold spills back into your coffers
+		game.announce("You got back %d stolen Offerings." % loot, Color(1.0, 0.85, 0.4), position)
+		loot = 0
+		if _sack:
+			_sack.visible = false
 	if not subdued and kind != Kind.POSEIDON and game and game.can_capture():
 		subdued = true
 		dead = true
@@ -287,6 +331,8 @@ func dropped(at: Vector3) -> void:
 
 func _choose_target() -> void:
 	var r := Config.GUARD_AGGRO_RANGE if guard else Config.ENEMY_AGGRO_RANGE
+	if thief:
+		r = 1.2   # thieves only fight what blocks their way
 	var best: Unit = game.nearest_player_unit(position, r)
 	foe = best
 
