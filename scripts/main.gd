@@ -250,7 +250,7 @@ func enemy_scale() -> float:
 	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty]
 
 func rival_throne_max() -> float:
-	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1))
+	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1)) * Settings.DIFFICULTY_THRONE[Settings.difficulty]
 
 func raid_speedup() -> float:
 	return (1.0 + Config.LEVEL_RAID_SPEEDUP * (level - 1)) * Settings.DIFFICULTY_RAIDS[Settings.difficulty]

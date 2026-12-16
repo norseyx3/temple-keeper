@@ -12,8 +12,9 @@ static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
 const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
-const DIFFICULTY_ENEMY := [0.75, 1.0, 1.3]   # Tidecaller health and damage
+const DIFFICULTY_ENEMY := [0.75, 1.0, 1.4]   # Tidecaller health and damage
 const DIFFICULTY_RAIDS := [0.75, 1.0, 1.3]   # how much sooner raids come
+const DIFFICULTY_THRONE := [0.8, 1.0, 1.4]   # Poseidon's Throne health
 static var _loaded := false
 
 
@@ -116,7 +117,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	dopt.selected = difficulty
 	dopt.focus_mode = Control.FOCUS_NONE
 	dopt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dopt.tooltip_text = "Gentle: weaker Tidecallers, slower raids. Wrathful: tougher and sooner."
+	dopt.tooltip_text = "Gentle: weaker Tidecallers, slower raids, a weaker Throne to break. Wrathful: tougher, sooner, and a sturdier Throne."
 	dopt.item_selected.connect(func(i): difficulty = i)
 	drow.add_child(dopt)
 	box.add_child(drow)

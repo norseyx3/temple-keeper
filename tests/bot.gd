@@ -24,6 +24,9 @@ func _run() -> void:
 	if args.size() > 2:
 		var ms: GDScript = load("res://scripts/main.gd")
 		ms.level = int(args[2])
+	if OS.get_environment("BOT_DIFF") != "":
+		Settings.ensure_loaded()
+		Settings.difficulty = int(OS.get_environment("BOT_DIFF"))
 	main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
