@@ -1018,6 +1018,8 @@ func advice() -> Array[String]:
 			hop_n += 1
 	if hop_n >= 4 and map.room_count(Rooms.FORGE) == 0 and offerings >= 1200:
 		tips.append("You have Hoplites and gold to spare. A 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms for them.")
+	if stats["acolytes_lost"] >= 2 and map.room_count(Rooms.SENTRY) == 0:
+		tips.append("Raiders are picking off your Acolytes. A Sentry Post (L) near your digging keeps followers on watch there.")
 	if raids_sent >= Config.RAID_SIRENS_FROM and map.room_count(Rooms.RANGE) == 0:
 		tips.append("Sirens freeze your followers from afar. Archers (6-tile Range, =) or a Lightning Bolt (6) deal with them.")
 	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
@@ -1207,6 +1209,21 @@ func treasury_store() -> int:
 
 func storage_capacity() -> int:
 	return Config.THRONE_STORE + treasury_store()
+
+func ransom(e: Enemy) -> int:
+	## A captive laid on the Throne is ransomed back to Poseidon for gold (v0.4.89).
+	var gold: int = int(Config.RANSOM_GOLD * enemy_scale()) + e.loot
+	var got := deposit(gold)
+	if e.cell_in_prison.x >= 0:
+		map.release_spot(e.cell_in_prison, e)
+	enemies.erase(e)
+	hand.erase(e)
+	var at := e.position
+	e.queue_free()
+	Sfx.at("gold", at)
+	Effects.pop(self, at + Vector3(0, 1.4, 0), "+%d" % got, Color(1.0, 0.85, 0.3), true)
+	announce("Poseidon paid %d gold to ransom a %s.%s" % [gold, e.kind_name(), "" if got == gold else " (storage full: %d kept)" % got], Color(1.0, 0.85, 0.4), at)
+	return got
 
 func storage_space() -> int:
 	return maxi(0, storage_capacity() - offerings)
@@ -1625,6 +1642,10 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 		onto.feed(amb)
 		Sfx.at("favor", onto.position, -6.0)
 		return true
+	if item is Enemy and item.subdued and map.get_tile(c) == Tiles.THRONE:
+		hand.pop_back()
+		ransom(item)
+		return true
 	if not can_drop(item, c):
 		return false
 	hand.pop_back()
@@ -1983,7 +2004,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
-[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
+[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""

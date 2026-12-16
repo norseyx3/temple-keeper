@@ -918,6 +918,13 @@ func _rival_faith() -> void:
 	check(is_equal_approx(amb_f.hp, amb_f.max_hp) and amb_f.mood >= 60.0, "Hand-fed ambrosia heals fully and cheers (mood %d)" % int(amb_f.mood))
 	main.followers.erase(amb_f)
 	amb_f.queue_free()
+	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
+	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
+	cap.subdued = true
+	cap.dead = true
+	main.hand.append(cap)
+	main.offerings = 0
+	check(main.drop_at(main.map.throne_cells[4], null) and main.offerings >= Config.RANSOM_GOLD and not main.enemies.has(cap), "A captive dropped on the Throne is ransomed (%d gold)" % main.offerings)
 	# Acolyte ranks (v0.4.86): practice makes them faster.
 	var rk: Acolyte = main.acolytes[0]
 	var rk_skill: float = rk.skill
