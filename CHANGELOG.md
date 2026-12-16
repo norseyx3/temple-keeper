@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.105: Oracle foresight (iteration)
+- While at least one Oracle is praying at a Shrine, the panel's raid timer also shows how many Tidecallers the next raid will bring ("Raid in 140s: 9 foes"). Hover the status lines to see which kinds ("2 Harpooners, 1 Siren, 1 Rider...").
+
 ## v0.4.104: specialties (iteration)
 - **Archers on a Sentry Post** shoot 1.5 tiles further from the raised platform. Post a couple at a tunnel mouth.
 - **Cyclopes** daze whatever they hit with every third hammer blow (1 second; Poseidon is too proud to be dazed).

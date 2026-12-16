@@ -265,26 +265,52 @@ func next_temple() -> void:
 	level += 1
 	get_tree().reload_current_scene()
 
+func raid_plan(n: int) -> Dictionary:
+	## How many of each Tidecaller raid number n brings.
+	var plan := {"raiders": mini(2 + n / 2, Config.RAID_MAX_RAIDERS), "priests": mini(n / 3, Config.RAID_MAX_PRIESTS),
+		"breakers": 0, "harpooners": 0, "sirens": 0, "riders": 0}
+	if n >= Config.RAID_BREAKERS_FROM:
+		plan["breakers"] = mini(1 + (n - Config.RAID_BREAKERS_FROM) / 3, Config.RAID_MAX_BREAKERS)
+	if n >= Config.RAID_HARPOONERS_FROM:
+		plan["harpooners"] = mini(1 + (n - Config.RAID_HARPOONERS_FROM) / 2, Config.RAID_MAX_HARPOONERS)
+	if n >= Config.RAID_SIRENS_FROM:
+		plan["sirens"] = mini(1 + (n - Config.RAID_SIRENS_FROM) / 4, Config.RAID_MAX_SIRENS)
+	if n >= Config.RAID_RIDERS_FROM:
+		plan["riders"] = mini(1 + (n - Config.RAID_RIDERS_FROM) / 3, Config.RAID_MAX_RIDERS)
+	return plan
+
+func oracle_foresight() -> String:
+	## With an Oracle at prayer, the panel tells you what the next raid brings (v0.4.105).
+	var seer := false
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.ORACLE and f.state == Follower.State.WORKING and not f.guarding:
+			seer = true
+			break
+	if not seer:
+		return ""
+	var plan := raid_plan(raids_sent + 1)
+	var total := 0
+	for k in plan:
+		total += plan[k]
+	var extras: Array[String] = []
+	for pair in [["priests", "Priest"], ["harpooners", "Harpooner"], ["breakers", "Breaker"], ["sirens", "Siren"], ["riders", "Rider"]]:
+		if plan[pair[0]] > 0:
+			extras.append("%d %s%s" % [plan[pair[0]], pair[1], "s" if plan[pair[0]] > 1 else ""])
+	return "%d Tidecallers%s" % [total, (": " + ", ".join(extras)) if not extras.is_empty() else ""]
+
 func send_raid() -> Array[Enemy]:
 	## Raids grow: 2 raiders at first, one more every second raid, a priest every third.
 	var party: Array[Enemy] = []
 	if rival_throne_hp <= 0.0:
 		return party
 	raids_sent += 1
-	var raiders := mini(2 + raids_sent / 2, Config.RAID_MAX_RAIDERS)
-	var priests := mini(raids_sent / 3, Config.RAID_MAX_PRIESTS)
-	var breakers := 0
-	if raids_sent >= Config.RAID_BREAKERS_FROM:
-		breakers = mini(1 + (raids_sent - Config.RAID_BREAKERS_FROM) / 3, Config.RAID_MAX_BREAKERS)
-	var harpooners := 0
-	if raids_sent >= Config.RAID_HARPOONERS_FROM:
-		harpooners = mini(1 + (raids_sent - Config.RAID_HARPOONERS_FROM) / 2, Config.RAID_MAX_HARPOONERS)
-	var sirens := 0
-	if raids_sent >= Config.RAID_SIRENS_FROM:
-		sirens = mini(1 + (raids_sent - Config.RAID_SIRENS_FROM) / 4, Config.RAID_MAX_SIRENS)
-	var riders := 0
-	if raids_sent >= Config.RAID_RIDERS_FROM:
-		riders = mini(1 + (raids_sent - Config.RAID_RIDERS_FROM) / 3, Config.RAID_MAX_RIDERS)
+	var plan := raid_plan(raids_sent)
+	var raiders: int = plan["raiders"]
+	var priests: int = plan["priests"]
+	var harpooners: int = plan["harpooners"]
+	var breakers: int = plan["breakers"]
+	var sirens: int = plan["sirens"]
+	var riders: int = plan["riders"]
 	for i in raiders + priests + harpooners + breakers + sirens + riders:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		var k := Enemy.Kind.RAIDER
@@ -2160,7 +2186,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. Archers and Oracles step back from foes that get too close. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.

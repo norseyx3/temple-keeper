@@ -310,6 +310,11 @@ func refresh(delta: float) -> void:
 	if game.zeus.dead:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
 	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
+	var seen: String = game.oracle_foresight() if game.rival_throne_hp > 0 else ""
+	if seen != "":
+		raid = "Raid in %ds: %s" % [int(game.raid_in), seen.get_slice(" ", 0) + " foes"]
+	_status.tooltip_text = ("Your Oracles foresee the next raid: " + seen) if seen != "" else ""
+	_status.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
 	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds") % [
 		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(game.rival_throne_max()),

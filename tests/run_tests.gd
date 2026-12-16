@@ -984,6 +984,8 @@ func _rival_faith() -> void:
 	cyt.queue_free()
 	main.followers.erase(cyd)
 	cyd.queue_free()
+	var rp6: Dictionary = main.raid_plan(6)
+	check(rp6["sirens"] == 1 and rp6["riders"] == 1 and rp6["harpooners"] == 2, "Raid plans match what raids bring")
 	# Throne defence (v0.4.102).
 	var dfd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
 	await frames(2)
