@@ -117,6 +117,32 @@ func attack(target: Unit) -> void:
 	super(target)
 	if kind == Kind.SIREN and is_instance_valid(target) and not target.dead:
 		sing_to(target)
+	if kind == Kind.HARPOONER and is_instance_valid(target) and not target.dead:
+		_throws += 1
+		if _throws % Config.HOOK_EVERY == 0:
+			hook(target)
+
+var _throws := 0
+
+func hook(target: Unit) -> bool:
+	## Every few throws the harpoon bites and the line drags the victim in (v0.4.130).
+	## Zeus is too mighty to be reeled.
+	if target == Zeus.instance or target.dead:
+		return false
+	var to := position - target.position
+	to.y = 0.0
+	var dist := to.length()
+	if dist < 1.2:
+		return false
+	var step := to.normalized() * minf(Config.HOOK_PULL, dist - 1.0)
+	var dest := target.position + step
+	if not map.is_walkable(GameMap.world_to_cell(dest)):
+		return false
+	target.position = dest
+	target.path.clear()
+	target.stunned = maxf(target.stunned, 0.5)
+	Effects.pop(get_parent(), target.position + Vector3(0, 1.3, 0), "Hooked!", Color(0.6, 0.9, 1.0))
+	return true
 
 func sing_to(target: Unit) -> void:
 	## A Siren's song leaves a follower or Acolyte standing entranced (Zeus shrugs it off). v0.4.76

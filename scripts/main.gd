@@ -2664,6 +2664,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Spoils of war[/b]  Slain Tidecallers drop a little gold where they fall (the Tidewyrm a lot). Idle Acolytes gather it up and carry it to storage.
 
+[b]Harpooners[/b]  They throw harpoons from range, and every third throw hooks its target and reels it 1.5 tiles closer, out of your shield line (Zeus is too mighty to be reeled).
+
 [b]Hippocamp Riders[/b]  Riders swim straight across the underground lake, faster than on land. Only Archers (and Zeus's lightning) can reach them on the water.
 
 [b]Fleeing Tidecallers[/b]  Raiders, Priests, Harpooners, Sirens and Riders run home when badly hurt, then heal and stand guard there. Chase them down (or knock them out for your Penitentiary) before they get away. Breakers, Diggers and the Tidewyrm never flee.

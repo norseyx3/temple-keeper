@@ -1198,6 +1198,21 @@ func _rival_faith() -> void:
 	for ch in [ch_v, ch_h]:
 		main.followers.erase(ch)
 		ch.queue_free()
+	# Harpoon hooks (v0.4.130).
+	for hx in range(-6, -2):
+		if not main.map.is_walkable(home + Vector2i(hx, 3)):
+			main.map.set_tile(home + Vector2i(hx, 3), Tiles.CLAIMED)
+	var hk_e: Enemy = main.spawn_enemy(Enemy.Kind.HARPOONER, home + Vector2i(-6, 3))
+	var hk_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-3, 3))
+	hk_e.set_process(false)
+	hk_f.set_process(false)
+	await frames(1)
+	var hk_d: float = hk_e.position.distance_to(hk_f.position)
+	check(hk_e.hook(hk_f) and hk_e.position.distance_to(hk_f.position) < hk_d - 1.0, "A Harpooner's hook reels a follower in")
+	check(not hk_e.hook(main.zeus), "Zeus can't be hooked")
+	hk_e.take_damage(1e6)
+	main.followers.erase(hk_f)
+	hk_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
