@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.118: Spoils of war (iteration)
+- Slain Tidecallers now leave a small pile of gold where they fall (25, more on tougher temples; the Tidewyrm leaves five times that). Acolytes with nothing better to do than fortify walk over, gather it and carry it to storage. Hovering an Acolyte shows "Gathering spoils of war".
+
 ## v0.4.117: Rolling Boulder trap (iteration)
 - New trap: the Rolling Boulder (key [, 220 gold). When a Tidecaller steps on it, a great stone breaks loose and rolls down the longest open tunnel from the trap (up to 12 tiles), crushing every Tidecaller in its way for 70 damage and stunning them briefly. Your own followers are safe. It re-arms after 35 seconds. Best placed at the end of a long straight corridor raiders must use.
 

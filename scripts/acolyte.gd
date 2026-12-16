@@ -127,7 +127,13 @@ func _choose_job() -> void:
 				map.release(job["target"], self)
 			_deliver_job()
 		if job.is_empty():
-			job = game.find_carry_job(self)   # lowest priority: carry captives
+			job = game.find_carry_job(self)   # carry captives
+		if (job.is_empty() or job["type"] == "fortify") and carrying < Config.ACOLYTE_GOLD_CAP:
+			var sp: Dictionary = game.find_spoils_job(self)   # then gather the spoils of war (v0.4.118)
+			if not sp.is_empty():
+				if not job.is_empty():
+					map.release(job["target"], self)
+				job = sp
 		if job.is_empty():
 			return
 	if walk_to(job["stand"]):
@@ -204,6 +210,13 @@ func _arrived() -> void:
 						return
 					map.release_spot(c, captive)
 			_drop_job()
+		"spoils":
+			var got: int = game.take_spoils(t)
+			if got > 0:
+				carrying += got
+				_gold.visible = true
+				Sfx.at("gold", position, -8.0)
+			_drop_job()
 		"deliver_captive":
 			var captive: Enemy = job["captive"]
 			if is_instance_valid(captive) and captive.subdued:
@@ -272,6 +285,8 @@ func _drop_job() -> void:
 			captive.position = Vector3(position.x, 0.2, position.z)
 			if job.get("type") == "deliver_captive":
 				map.release_spot(job["target"], captive)
+	if job.get("type") == "spoils":
+		game.release_spoils(job["target"], self)
 	if job.has("target") and job.get("type") in ["dig", "claim", "fortify", "repair"]:
 		map.release(job["target"], self)
 	job = {}
@@ -290,6 +305,7 @@ func activity() -> String:
 		"claim": return "Claiming" + gold
 		"fortify": return "Fortifying" + gold
 		"deliver": return "Taking %d gold to storage" % carrying
+		"spoils": return "Gathering spoils of war" + gold
 		"flee": return "Running from danger"
 	return "Idle" + gold
 

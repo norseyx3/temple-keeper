@@ -223,6 +223,8 @@ func _on_unit_died(u: Unit) -> void:
 	else:
 		enemies.erase(u)
 		faith += Config.KILL_FAITH
+		if u is Enemy and not u.guard:
+			drop_spoils(u.cell(), int(Config.SPOILS_GOLD * enemy_scale() * (5.0 if u.kind == Enemy.Kind.WYRM else 1.0)))
 		if u is Enemy and u.kind == Enemy.Kind.WYRM:
 			faith += Config.WYRM_FAITH
 			announce("The Tidewyrm is slain! +%d Faith." % Config.WYRM_FAITH, Color(0.5, 1.0, 0.6), u.position)
@@ -1434,6 +1436,61 @@ func on_subdued(e: Enemy) -> void:
 func captive_lost(e: Enemy) -> void:
 	announce("A captive %s died before reaching a cell." % e.kind_name(), Color(0.8, 0.6, 0.6))
 
+# ---------- spoils of war (v0.4.118) ----------
+
+var spoils := {}   # cell -> [gold, node, reserved_by]
+
+func drop_spoils(c: Vector2i, gold: int) -> void:
+	## A slain Tidecaller leaves its trinkets behind; Acolytes gather them up.
+	if gold <= 0 or not map.is_walkable(c) or map.get_tile(c) == Tiles.RIVAL_FLOOR:
+		return
+	if spoils.has(c):
+		spoils[c][0] += gold
+		return
+	var pile := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.12
+	bm.bottom_radius = 0.2
+	bm.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.8, 0.3)
+	mat.metallic = 0.7
+	mat.roughness = 0.35
+	bm.material = mat
+	pile.mesh = bm
+	add_child(pile)
+	pile.position = GameMap.cell_to_world(c) + Vector3(0.18, 0.06, 0.12)
+	spoils[c] = [gold, pile, null]
+
+func find_spoils_job(a: Acolyte) -> Dictionary:
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for c in spoils:
+		var r = spoils[c][2]
+		if r != null and is_instance_valid(r) and r != a:
+			continue
+		var d: float = GameMap.cell_to_world(c).distance_to(a.position)
+		if d < best_d and d <= Config.SPOILS_RANGE:
+			best_d = d
+			best = c
+	if best.x < 0:
+		return {}
+	spoils[best][2] = a
+	return {"type": "spoils", "target": best, "stand": best}
+
+func take_spoils(c: Vector2i) -> int:
+	if not spoils.has(c):
+		return 0
+	var gold: int = spoils[c][0]
+	if is_instance_valid(spoils[c][1]):
+		spoils[c][1].queue_free()
+	spoils.erase(c)
+	return gold
+
+func release_spoils(c: Vector2i, a: Acolyte) -> void:
+	if spoils.has(c) and spoils[c][2] == a:
+		spoils[c][2] = null
+
 func find_carry_job(a: Acolyte) -> Dictionary:
 	var best: Enemy = null
 	var best_d := INF
@@ -2459,6 +2516,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
+[b]Spoils of war[/b]  Slain Tidecallers drop a little gold where they fall (the Tidewyrm a lot). Idle Acolytes gather it up and carry it to storage.
+
 [b]Hippocamp Riders[/b]  Riders swim straight across the underground lake, faster than on land. Only Archers (and Zeus's lightning) can reach them on the water.
 
 [b]Fleeing Tidecallers[/b]  Raiders, Priests, Harpooners, Sirens and Riders run home when badly hurt, then heal and stand guard there. Chase them down (or knock them out for your Penitentiary) before they get away. Breakers, Diggers and the Tidewyrm never flee.

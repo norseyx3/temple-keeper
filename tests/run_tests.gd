@@ -1064,6 +1064,17 @@ func _rival_faith() -> void:
 	await frames(90)
 	check(main.boulders.is_empty(), "The boulder breaks up at the end of its run")
 	main.map.sell_room(bo_c)
+	# Spoils of war (v0.4.118).
+	main.spoils.clear()
+	var so_c: Vector2i = home + Vector2i(-2, 2)
+	main.drop_spoils(so_c, 30)
+	main.drop_spoils(so_c, 20)
+	check(main.spoils.has(so_c) and main.spoils[so_c][0] == 50, "Spoils pile up on the floor")
+	var so_a: Acolyte = main.acolytes[0]
+	var so_job: Dictionary = main.find_spoils_job(so_a)
+	check(so_job.get("type", "") == "spoils" and main.find_spoils_job(main.acolytes[1]).is_empty(), "One Acolyte goes to gather a pile")
+	main.release_spoils(so_c, so_a)
+	check(main.take_spoils(so_c) == 50 and main.spoils.is_empty(), "Gathering takes the whole pile")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
