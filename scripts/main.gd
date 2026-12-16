@@ -328,7 +328,7 @@ var wyrm_risen := false
 func raise_wyrm() -> Enemy:
 	## Poseidon's last guardian surfaces beside his cracked Throne (v0.4.93).
 	wyrm_risen = true
-	var w := spawn_enemy(Enemy.Kind.WYRM, map.rival_throne_cells[4] + Vector2i(-2, 0), true)
+	var w := spawn_enemy(Enemy.Kind.WYRM, map.rival_throne_cells[4] + Vector2i(0, 2), true)
 	Sfx.ui("alarm")
 	Effects.ring(self, w.position, 3.0, Color(0.3, 0.8, 1.0, 0.9))
 	announce("The Tidewyrm rises from the deep to guard Poseidon's cracked Throne!", Color(0.4, 0.85, 1.0), w.position)

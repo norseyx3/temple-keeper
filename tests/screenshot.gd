@@ -71,6 +71,8 @@ func _run() -> void:
 		main.announce("A Hoplite has come through the Pilgrim Gate.", Color(0.7, 0.9, 1.0))
 	if args.size() > 1 and args[1] == "rival":
 		main.map.reveal_all()
+		if args.size() > 2:
+			main.raise_wyrm()
 		main.rig.position = GameMap.cell_to_world(main.map.rival_center())
 		for x in range(-6, 4):
 			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
