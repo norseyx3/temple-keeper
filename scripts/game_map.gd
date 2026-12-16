@@ -30,6 +30,8 @@ var _grove_acc := {}       # grove cell -> fractional olives owed (room efficien
 # Room efficiency (v0.4.45): each connected room scores on shape and walls.
 var _eff := {}             # room cell -> [efficiency 0..1, tiles, shape 0..1, walls 0..1]
 var _eff_dirty := true
+var siege_progress := {}   # fortified wall -> Vector2(0..1 progress, frame last hammered)
+var _bar_layers := {}
 var _wall_tops := WallTiles.available()
 var _variants := {}        # art key -> number of looks (base + <name>_2.png ...), see TileArt.variant_count
 var astar := AStarGrid2D.new()
@@ -740,6 +742,36 @@ func _process(delta: float) -> void:
 	if _dirty:
 		_dirty = false
 		_redraw()
+	_draw_bars()
+
+func _draw_bars() -> void:
+	if _bar_layers.is_empty():
+		return
+	var sets := {"dig": {}, "siege": {}}
+	var now := Engine.get_process_frames()
+	for c in siege_progress.keys():
+		var sp: Vector2 = siege_progress[c]
+		if now - int(sp.y) > 3 or get_tile(c) != Tiles.FORTIFIED:
+			siege_progress.erase(c)   # nobody's hammering it any more
+		else:
+			sets["siege"][c] = sp.x
+	for c in dig_progress:
+		var needed := Config.DIG_TIME
+		match get_tile(c):
+			Tiles.GOLD: needed = Config.GOLD_DIG_TIME
+			Tiles.ORICHALCUM: needed = Config.ORICHALCUM_DIG_TIME
+			Tiles.FORTIFIED: needed = Config.FORTIFIED_DIG_TIME
+		sets["dig"][c] = clampf(dig_progress[c] / needed, 0.0, 1.0)
+	for k in sets:
+		var mm: MultiMesh = _bar_layers[k].multimesh
+		var d: Dictionary = sets[k]
+		mm.instance_count = d.size()
+		var i := 0
+		for c in d:
+			var f: float = maxf(0.02, d[c])
+			var pos := cell_to_world(c) + Vector3(-0.5 + f * 0.5, Config.WALL_HEIGHT + 0.06, 0)
+			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(f, 1, 1)), pos))
+			i += 1
 
 func _redraw() -> void:
 	update_reveal()
@@ -931,6 +963,15 @@ func _build_layers() -> void:
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))
 	_mark_layer = _make_layer(mark_box)
+	# Progress bars on top of blocks being dug (gold) or hammered by raiders (red), v0.4.63.
+	for bar in [["dig", Color(1.0, 0.8, 0.25)], ["siege", Color(1.0, 0.3, 0.2)]]:
+		var bar_mesh := BoxMesh.new()
+		bar_mesh.size = Vector3(1.0, 0.05, 0.14)
+		var bar_mat := StandardMaterial3D.new()
+		bar_mat.albedo_color = bar[1]
+		bar_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bar_mesh.material = bar_mat
+		_bar_layers[bar[0]] = _make_layer(bar_mesh)
 	var hover := BoxMesh.new()
 	hover.size = Vector3(1.02, 0.06, 1.02)
 	hover.material = TileArt.overlay_material(Color(0.4, 0.9, 1.0, 0.55))

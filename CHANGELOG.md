@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.63: progress bars (iteration)
+- Blocks your Acolytes are digging show a gold progress bar on top
+- Fortified walls a raider is hammering show a red bar, so you can see how long it will hold
+
 ## v0.4.62: Hoplites lead sieges (iteration)
 - Oracles, Archers and Supplicants still attack Poseidon's Throne, but for 40% of the damage. Hoplites (and Zeus) are the siege troops, so Archers can't safely shoot the Throne down from range
 - Bot check on levels 2 and 3: no script errors; level 3 won at minute 10 with 8 Hoplites

@@ -323,6 +323,9 @@ func _advance(delta: float, goal: Vector2i) -> void:
 			if t == Tiles.FORTIFIED and game.has_method("wall_under_attack"):
 				game.wall_under_attack(next)
 		_dig_left -= delta * strength()
+		if t == Tiles.FORTIFIED:
+			var total := Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0)
+			map.siege_progress[next] = Vector2(clampf(1.0 - _dig_left / total, 0.0, 1.0), Engine.get_process_frames())
 		if t == Tiles.FORTIFIED and _attack_timer <= 0.0:
 			_attack_timer = attack_cooldown
 			Sfx.at("hit", GameMap.cell_to_world(next), -10.0)
