@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.131: More Trials of Zeus (iteration)
+- Two new kinds of Trial of Zeus: "build 12 new room tiles" (3 minutes, 150 Faith; offered when you have 600+ gold) and "repel the next raid" (5 minutes, 300 Offerings; offered when the next raid is due in time).
+
 ## v0.4.130: Harpoon hooks (iteration)
 - Harpooners got nastier: every third throw hooks its target and reels it 1.5 tiles closer (briefly stunned), pulling followers and Acolytes out of their shield line. Zeus is too mighty to be reeled.
 

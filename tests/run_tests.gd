@@ -1265,6 +1265,13 @@ func _rival_faith() -> void:
 	main.start_trial("gold")
 	main._tick_trials(Config.TRIAL_TIME["gold"] + 1.0)
 	check(main.trial.is_empty(), "An unmet trial lapses")
+	main.start_trial("repel")
+	main.raids_repelled += 1
+	main._tick_trials(0.1)
+	check(main.trial.is_empty(), "A 'repel the next raid' trial passes once a raid is beaten")
+	main.start_trial("build")
+	check(main.trial_text().contains("build 12"), "Build trials ask for new room tiles")
+	main.trial = {}
 	main.trial_in = 9999.0
 	# Brawling (v0.4.108).
 	var bw_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))

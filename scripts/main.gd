@@ -1158,6 +1158,8 @@ func trial_progress() -> int:
 		"slay": return int(stats["slain"]) - int(trial["base"])
 		"gold": return int(stats["gold"]) - int(trial["base"])
 		"convert": return int(stats["converted"]) - int(trial["base"])
+		"build": return map.rooms.size() - int(trial["base"])
+		"repel": return raids_repelled - int(trial["base"])
 	return 0
 
 func trial_text() -> String:
@@ -1168,6 +1170,8 @@ func trial_text() -> String:
 		"slay": what = "slay %d Tidecallers" % trial["need"]
 		"gold": what = "mine %d gold" % trial["need"]
 		"convert": what = "convert %d captive" % trial["need"]
+		"build": what = "build %d new room tiles" % trial["need"]
+		"repel": what = "repel the next raid"
 	return "Trial of Zeus: %s (%d/%d), %ds left" % [what, mini(trial_progress(), trial["need"]), trial["need"], int(trial["left"])]
 
 func start_trial(kind := "") -> void:
@@ -1177,6 +1181,10 @@ func start_trial(kind := "") -> void:
 			kinds.append("slay")
 		if map.room_count(Rooms.PRISON) > 0:
 			kinds.append("convert")
+		if offerings >= 600:
+			kinds.append("build")
+		if rival_throne_hp > 0.0 and raids_sent >= 1 and raid_in < Config.TRIAL_TIME["repel"] - 60.0:
+			kinds.append("repel")
 		kind = kinds[_rng.randi() % kinds.size()]
 	var t := {"kind": kind, "left": Config.TRIAL_TIME[kind], "reward_faith": 0, "reward_gold": 0}
 	match kind:
@@ -1191,6 +1199,14 @@ func start_trial(kind := "") -> void:
 		"convert":
 			t["need"] = 1
 			t["base"] = stats["converted"]
+			t["reward_gold"] = Config.TRIAL_REWARD_GOLD
+		"build":
+			t["need"] = 12
+			t["base"] = map.rooms.size()
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"repel":
+			t["need"] = 1
+			t["base"] = raids_repelled
 			t["reward_gold"] = Config.TRIAL_REWARD_GOLD
 	trial = t
 	Sfx.ui("favor")
@@ -2670,7 +2686,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Fleeing Tidecallers[/b]  Raiders, Priests, Harpooners, Sirens and Riders run home when badly hurt, then heal and stand guard there. Chase them down (or knock them out for your Penitentiary) before they get away. Breakers, Diggers and the Tidewyrm never flee.
 
-[b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
+[b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive, build rooms, repel a raid). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
 
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
