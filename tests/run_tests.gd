@@ -858,6 +858,19 @@ func _rival_faith() -> void:
 	ka.queue_free()
 	main.followers.erase(mo)
 	mo.queue_free()
+	# Sentry Post (v0.4.78): a follower dropped on one keeps guarding it.
+	var sp_c: Vector2i = main.map.throne_cells[4] + Vector2i(0, 3)
+	var sp_ok: bool = main.map.place_room(sp_c, Rooms.SENTRY) or main.map.room_at(sp_c) == Rooms.SENTRY
+	if sp_ok:
+		ph1.dropped(GameMap.cell_to_world(sp_c))
+		check(ph1.post == sp_c, "A Hoplite dropped on a Sentry Post takes it as their post")
+		ph1.hunger = 0.0
+		ph1.energy = 100.0
+		ph1._decide()
+		check(ph1._goal == "guard", "...and goes to stand guard there (goal %s)" % ph1._goal)
+		main.map.sell_room(sp_c)
+	else:
+		check(false, "Could place a Sentry Post at %s" % sp_c)
 	for phf in [ph1, ph2]:
 		main.followers.erase(phf)
 		phf.queue_free()

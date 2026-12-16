@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.78: Sentry Posts (iteration)
+- New room, the **Sentry Post** (key L, 40 gold a tile). Followers with no work spot free stand guard on it instead of wandering, and anyone on a Sentry Post spots Tidecallers 60% further away.
+- **Posting:** drop a follower onto a Sentry Post tile and it becomes their post ("On guard"). They go back to it after every meal and nap, until you pick them up and drop them somewhere else. Good for holding a tunnel mouth or guarding the Treasury against Tide Thieves.
+- Saves keep each follower's post.
+
 ## v0.4.77: know your enemy (iteration)
 - The raid alarm now names the dangerous troops in it, e.g. "A Tidecaller raid of 9 has set out! With: Tide Thief, 2 Harpooners, Wall Breaker, Siren."
 - Cyclopes are siege troops: they hit Poseidon's Throne 1.5 times as hard as Hoplites.

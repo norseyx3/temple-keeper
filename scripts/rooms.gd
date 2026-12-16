@@ -2,7 +2,7 @@ class_name Rooms
 extends RefCounted
 ## Room types. Rooms are painted onto claimed floor. Floor art: res://art/tiles/<art>.png
 
-enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE }
+enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY }
 const SELL := -2
 
 const INFO := {
@@ -15,6 +15,7 @@ const INFO := {
 	DOOR:      {"label": "Bronze Door",  "art": "room_door",     "cost": 150, "color": Color(0.40, 0.33, 0.22), "key": "-", "short": "Door"},
 	RANGE:     {"label": "Archery Range", "art": "room_range",   "cost": 100, "color": Color(0.44, 0.40, 0.24), "key": "=", "short": "Range"},
 	FORGE:     {"label": "Forge",        "art": "room_forge",    "cost": 125, "color": Color(0.50, 0.26, 0.14), "key": "K"},
+	SENTRY:    {"label": "Sentry Post",  "art": "room_sentry",   "cost": 40,  "color": Color(0.40, 0.36, 0.30), "key": "L", "short": "Sentry"},
 	STATUE:    {"label": "Statue of Zeus", "art": "room_statue", "cost": 250, "color": Color(0.55, 0.53, 0.48), "key": "U", "short": "Statue"},
 	# Traps: painted like rooms, one per tile, sprung by Tidecallers who step on them.
 	SPIKES:    {"label": "Spike Trap",    "art": "trap_spikes",  "cost": 120, "color": Color(0.50, 0.48, 0.43), "trap": true, "key": "T", "short": "Spikes"},
@@ -53,6 +54,12 @@ static func props(r: int) -> Array:
 			out.append([_box(Vector3(0.36, 0.12, 0.18), Color(0.3, 0.3, 0.33)), Vector3(-0.15, 0.36, 0.1)])
 			out.append([_box(Vector3(0.3, 0.3, 0.3), Color(0.35, 0.3, 0.28)), Vector3(0.22, 0.15, -0.22)])
 			out.append([_sphere(0.1, Color(1.0, 0.5, 0.15), true), Vector3(0.22, 0.34, -0.22)])
+		SENTRY:
+			# A brazier on a tripod and a planted spear.
+			out.append([_cyl(0.03, 0.6, Color(0.3, 0.28, 0.25)), Vector3(0.25, 0.3, 0.25)])
+			out.append([_cyl(0.14, 0.12, Color(0.75, 0.55, 0.25)), Vector3(0.25, 0.64, 0.25)])
+			out.append([_sphere(0.08, Color(1.0, 0.55, 0.2), true), Vector3(0.25, 0.74, 0.25)])
+			out.append([_cyl(0.015, 1.2, Color(0.45, 0.32, 0.2)), Vector3(-0.28, 0.6, -0.28)])
 		STATUE:
 			# Plinth, robed figure, raised arm with a golden thunderbolt.
 			var marble := Color(0.92, 0.9, 0.85)

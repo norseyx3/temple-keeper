@@ -32,6 +32,8 @@ var _arms_part: MeshInstance3D
 var _body_y := 0.475
 var _mend_t := 0.0
 var _kite_cd := 0.0
+var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
+var guarding := false
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -155,6 +157,10 @@ func _process(delta: float) -> void:
 			heal(Config.SLEEP_HEAL_RATE * delta * bed_mult)
 			if (energy >= 100.0 and hp >= max_hp * 0.95) or hunger >= Config.STARVING_AT:
 				_end_activity()
+		State.WORKING when guarding:
+			_timer -= delta
+			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
+				_end_activity()
 		State.WORKING:
 			_timer -= delta
 			if kind == Kind.SUPPLICANT:
@@ -235,6 +241,13 @@ func _decide() -> void:
 		else:
 			_lie_down()   # no bed: sleep on the floor
 		return
+	if post != NONE:
+		if map.room_at(post) != Rooms.SENTRY:
+			post = NONE
+		elif map.occupied.get(post) == null or map.occupied.get(post) == self:
+			map.occupied[post] = self
+			_go("guard", post)
+			return
 	var w := NONE
 	if kind == Kind.SUPPLICANT:
 		w = map.random_owned_near(map.throne_cells[4], 3, _rng)   # pray beside the Throne
@@ -245,6 +258,11 @@ func _decide() -> void:
 	if w != NONE:
 		_go("work", w)
 		return
+	if kind != Kind.SUPPLICANT:
+		w = map.claim_spot(Rooms.SENTRY, cell(), self)   # nothing to do: stand guard
+		if w != NONE:
+			_go("guard", w)
+			return
 	var c := map.random_owned_near(cell(), 4, _rng)
 	if c != NONE and walk_to(c):
 		_goal = "wander"
@@ -276,6 +294,10 @@ func _arrived() -> void:
 		"work":
 			_timer = Config.WORK_SESSION
 			state = State.WORKING
+		"guard":
+			_timer = Config.WORK_SESSION
+			guarding = true
+			state = State.WORKING
 		_:
 			state = State.IDLE
 
@@ -286,6 +308,7 @@ func _lie_down() -> void:
 
 func _end_activity() -> void:
 	_release()
+	guarding = false
 	_body.rotation.x = 0.0
 	_body.position.y = _body_y
 	state = State.IDLE
@@ -300,6 +323,7 @@ func activity() -> String:
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
+		State.WORKING when guarding: return "Standing guard" + (" (posted here)" if post != NONE else "")
 		State.WORKING when kind == Kind.CYCLOPS: return "Forging Bronze Arms"
 		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training")
 		State.LEAVING: return "Leaving"
@@ -308,6 +332,7 @@ func activity() -> String:
 				"eat": return "Fetching food"
 				"sleep": return "Going to bed"
 				"work": return "Going to work"
+				"guard": return "Going to stand guard"
 	return "Idle"
 
 func _check_fight(delta: float) -> bool:
@@ -327,6 +352,8 @@ func _check_fight(delta: float) -> bool:
 		_fight_think = 0.3
 		if foe == null:
 			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT or kind == Kind.CYCLOPS else Config.ORACLE_AGGRO_RANGE
+			if guarding or map.room_at(cell()) == Rooms.SENTRY:
+				r *= Config.SENTRY_AGGRO_MULT   # sentries watch further
 			foe = game.nearest_enemy(position, r)
 			if foe == null:   # every follower now attacks Poseidon's Throne when close (ian, v0.4.54)
 				_throne_foe = game.rival_throne_near(position, r)
@@ -585,3 +612,7 @@ func dropped(at: Vector3) -> void:
 		walk_to(_exit())
 	else:
 		_think = 0.5
+		# Dropped on a Sentry Post: that's their post now. Dropped anywhere else: free again.
+		post = cell() if map.room_at(cell()) == Rooms.SENTRY else NONE
+		if post != NONE:
+			Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "On guard", Color(0.9, 0.85, 0.6))

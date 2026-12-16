@@ -37,6 +37,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | 1 to 5, 0, - and =, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks, Penitentiary, Bronze Door, Archery Range), then left-drag on claimed floor to paint it |
 | U | Statue of Zeus: cheers up followers within 4 tiles and adds a little Faith |
 | K | Forge: brings Cyclopes (9+ tiles), who forge Bronze Arms for your followers |
+| L | Sentry Post: followers with nothing to do stand guard here and spot foes from further away. Drop a follower on one to post them there for good (drop them anywhere else to free them) |
 | T / Y | Spike Trap / Gorgon's Gaze: paint traps onto claimed floor like rooms |
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
