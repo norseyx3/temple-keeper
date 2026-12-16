@@ -833,6 +833,15 @@ func _rival_faith() -> void:
 	ph2.hp = ph2.max_hp * 0.5
 	var mend_hp: float = ph2.hp
 	check(mo.mend_nearby() == ph2 and ph2.hp > mend_hp, "An Oracle mends the wounded Hoplite nearby (%d -> %d)" % [int(mend_hp), int(ph2.hp)])
+	# Kiting (v0.4.75): an Archer steps back from a Raider in its face.
+	var ka: Follower = main.spawn_follower(Follower.Kind.ARCHER, main.map.throne_cells[4] + Vector2i(0, 2))
+	var kr: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, 2))
+	kr.position = ka.position + Vector3(0.6, 0, 0)
+	check(ka.kite_from(kr) and ka.path.size() == 1 and ka.path[0].distance_to(kr.position) > 1.0, "An Archer steps back from a Raider at arm's length")
+	main.enemies.erase(kr)
+	kr.queue_free()
+	main.followers.erase(ka)
+	ka.queue_free()
 	main.followers.erase(mo)
 	mo.queue_free()
 	for phf in [ph1, ph2]:

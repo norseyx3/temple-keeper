@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.75: archers keep their distance (iteration)
+- Archers and Oracles now step back when a melee Tidecaller gets within arm's reach, then shoot again from the new spot (at most once every 1.4 seconds, never through rock corners, and only to a spot still in range). Harpooners and other ranged foes don't make them back off.
+
 ## v0.4.74: Oracles mend (iteration)
 - Oracles now heal: every 2.5 seconds each Oracle mends the most wounded friend within 3 tiles (followers and Zeus) for 6 hp, more at higher levels, with Favor, or with Zeus nearby. They do it while praying, walking or fighting, but not asleep. An Oracle or two behind the Hoplite line keeps it standing much longer.
 

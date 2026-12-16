@@ -31,6 +31,7 @@ var armed := false             # wears Bronze Arms from the Forge (v0.4.72)
 var _arms_part: MeshInstance3D
 var _body_y := 0.475
 var _mend_t := 0.0
+var _kite_cd := 0.0
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -347,7 +348,10 @@ func _check_fight(delta: float) -> bool:
 	if state != State.FIGHTING:
 		_end_activity()
 		state = State.FIGHTING
-	if foe:
+	_kite_cd -= delta
+	if foe and _kite_cd <= 0.0 and kite_from(foe):
+		pass   # stepping back out of reach; shoot again from there
+	elif foe:
 		if can_attack(foe):
 			attack(foe)
 			path.clear()
@@ -399,6 +403,32 @@ func mend_nearby() -> Unit:
 	if best:
 		best.heal(Config.ORACLE_MEND * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) * strength())
 	return best
+
+func kite_from(f: Unit) -> bool:
+	## Archers and Oracles step back from a melee foe that gets too close (v0.4.75).
+	if (kind != Kind.ARCHER and kind != Kind.ORACLE) or f.attack_range >= 2.0 or f.stunned > 0.0:
+		return false
+	var d := position.distance_to(f.position)
+	if d > Config.KITE_DISTANCE:
+		return false
+	var best := NONE
+	var best_d := d + 0.4
+	for dir in GameMap.DIRS + GameMap.DIAGONALS:
+		var c: Vector2i = cell() + dir
+		if not map.is_walkable(c):
+			continue
+		if dir.x != 0 and dir.y != 0 and not (map.is_walkable(cell() + Vector2i(dir.x, 0)) and map.is_walkable(cell() + Vector2i(0, dir.y))):
+			continue   # don't cut corners through rock
+		var nd := GameMap.cell_to_world(c).distance_to(f.position)
+		if nd > best_d and nd <= attack_range:
+			best_d = nd
+			best = c
+	if best == NONE:
+		return false
+	_kite_cd = Config.KITE_COOLDOWN
+	path.clear()
+	path.append(GameMap.cell_to_world(best))
+	return true
 
 func phalanx_allies() -> int:
 	## Hoplites shoulder to shoulder lock shields (v0.4.73).
