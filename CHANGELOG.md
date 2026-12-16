@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.111: Mentors (iteration)
+- A Hoplite or Archer training next to a veteran of the same kind (at least 2 levels higher, also drilling, within 3.5 tiles) learns 50% faster. Keep a seasoned follower in the Barracks or Range to bring recruits up quickly.
+
 ## v0.4.110: Wounded Tidecallers flee (iteration)
 - Raiders, Priests, Harpooners, Sirens and Riders below 20% health break off and run back to Poseidon's temple, where they heal and join the garrison. Chase them down or knock them out for your Penitentiary before they get home. Wall Breakers, Diggers, Thieves and the Tidewyrm never flee.
 - Tidecallers resting at home heal slowly.

@@ -1010,6 +1010,21 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Mentors (v0.4.111).
+	var mt_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	var mt_b: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	mt_a.level = 1
+	mt_b.level = 4
+	mt_b.state = Follower.State.WORKING
+	mt_a._mentor_check = 0
+	check(mt_a.has_mentor(), "A veteran Hoplite drilling nearby mentors a recruit")
+	mt_b.level = 2
+	mt_a._mentor_check = 0
+	check(not mt_a.has_mentor(), "...but only one at least 2 levels higher")
+	for mt in [mt_a, mt_b]:
+		main.followers.erase(mt)
+		mt.queue_free()
 	# Wounded raiders flee (v0.4.110).
 	var fl_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-9, 2))
 	fl_e.home = home + Vector2i(-5, 2)

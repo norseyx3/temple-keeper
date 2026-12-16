@@ -210,6 +210,8 @@ func _process(delta: float) -> void:
 						unpaid_training = true
 				if unpaid_training:
 					learn = 0.0
+				elif has_mentor():
+					learn *= Config.MENTOR_BONUS
 			gain_xp(learn)
 			_body.position.y = _body_y + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
@@ -247,6 +249,22 @@ func _update_mood(delta: float) -> void:
 	mood = clampf(mood + rate * delta, 0.0, 100.0)
 	if mood <= 0.0:
 		leave()
+
+var _mentor_check := 0.0
+var _mentored := false
+
+func has_mentor() -> bool:
+	## A veteran of the same calling drilling nearby teaches faster (v0.4.111).
+	if Engine.get_process_frames() < _mentor_check:
+		return _mentored
+	_mentor_check = Engine.get_process_frames() + 30
+	_mentored = false
+	for f in game.followers:
+		if f != self and is_instance_valid(f) and f.kind == kind and f.level >= level + Config.MENTOR_GAP \
+				and f.state == State.WORKING and f.position.distance_to(position) <= Config.MENTOR_RADIUS:
+			_mentored = true
+			break
+	return _mentored
 
 func try_brawl() -> Follower:
 	## A sulking follower picks a fight with a neighbour (v0.4.108). Nobody dies of it,
