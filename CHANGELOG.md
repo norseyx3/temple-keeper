@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.100: two more Blessings (iteration)
+- **Hearth of Olympus** (350 Faith): sleeping in a Dormitory heals and rests 50% faster.
+- **Tireless Anvil** (350 Faith): Cyclopes forge Bronze Arms 50% faster.
+- Both are in the Powers tab with the other Blessings.
+
 ## v0.4.99: guide refresh (iteration)
 - README milestones and the F1 guide brought up to date with everything since v0.4.19. The guide scrolls with the mouse wheel now that it's longer than one screen.
 

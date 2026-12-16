@@ -168,6 +168,8 @@ func _process(delta: float) -> void:
 				_end_activity()
 		State.SLEEPING:
 			var bed_mult := map.room_mult(bed) if bed.x >= 0 and map.room_at(cell()) == Rooms.DORMITORY else 1.0
+			if Blessings.has("hearth") and map.room_at(cell()) == Rooms.DORMITORY:
+				bed_mult *= 1.5
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta * bed_mult)
 			heal(Config.SLEEP_HEAL_RATE * delta * bed_mult)
 			if (energy >= 100.0 and hp >= max_hp * 0.95) or hunger >= Config.STARVING_AT:
