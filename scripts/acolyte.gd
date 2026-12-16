@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 		if e and can_attack(e):
 			attack(e)
 	_flee_check -= delta
-	if game and _flee_check <= 0.0 and job.get("type") != "flee":
+	if game and _flee_check <= 0.0 and job.get("type") != "flee" and not (job.get("type") == "repair" and state == State.WORKING):
 		_flee_check = 0.5
 		if game.nearest_enemy(position, Config.ACOLYTE_FLEE_RANGE) != null:
 			_flee()
@@ -73,6 +73,14 @@ func _process(delta: float) -> void:
 			_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
 			if job["type"] == "dig":
 				_dig_tick(delta * strength())
+			elif job["type"] == "repair":
+				# Shore up a wall a raider is hammering from the other side (v0.4.64).
+				var rt: Vector2i = job["target"]
+				if not map.siege_progress.has(rt) or map.get_tile(rt) != Tiles.FORTIFIED:
+					_drop_job()
+				else:
+					map.repair[rt] = map.repair.get(rt, 0.0) + delta * strength() * Config.REPAIR_RATE
+					look_at_cell(rt)
 			else:
 				work_left -= delta * strength()
 				if work_left <= 0.0:
@@ -144,6 +152,12 @@ func _arrived() -> void:
 			_drop_job()
 		"dig":
 			if map.marked.has(t):
+				look_at_cell(t)
+				state = State.WORKING
+			else:
+				_drop_job()
+		"repair":
+			if map.siege_progress.has(t):
 				look_at_cell(t)
 				state = State.WORKING
 			else:
@@ -240,7 +254,7 @@ func _drop_job() -> void:
 			captive.position = Vector3(position.x, 0.2, position.z)
 			if job.get("type") == "deliver_captive":
 				map.release_spot(job["target"], captive)
-	if job.has("target") and job.get("type") in ["dig", "claim", "fortify"]:
+	if job.has("target") and job.get("type") in ["dig", "claim", "fortify", "repair"]:
 		map.release(job["target"], self)
 	job = {}
 	state = State.IDLE
@@ -254,6 +268,7 @@ func activity() -> String:
 	match job.get("type", ""):
 		"carry", "deliver_captive": return "Carrying a captive" + gold
 		"dig": return "Digging" + gold
+		"repair": return "Shoring up a wall under attack" + gold
 		"claim": return "Claiming" + gold
 		"fortify": return "Fortifying" + gold
 		"deliver": return "Taking %d gold to storage" % carrying

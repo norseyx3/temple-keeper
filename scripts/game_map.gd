@@ -32,6 +32,8 @@ var _eff := {}             # room cell -> [efficiency 0..1, tiles, shape 0..1, w
 var _eff_dirty := true
 var siege_progress := {}   # fortified wall -> Vector2(0..1 progress, frame last hammered)
 var _bar_layers := {}
+var repair := {}           # wall under siege -> seconds of repair waiting for the raider to lose
+var repairers := {}        # wall under siege -> Acolytes shoring it up
 var _wall_tops := WallTiles.available()
 var _variants := {}        # art key -> number of looks (base + <name>_2.png ...), see TileArt.variant_count
 var astar := AStarGrid2D.new()
@@ -392,6 +394,14 @@ func find_job(from: Vector2i, worker: Object, only := "") -> Dictionary:
 	while head < queue.size():
 		var c: Vector2i = queue[head]
 		head += 1
+		if only == "" and not siege_progress.is_empty() and is_owned(c):
+			for d in DIRS:
+				var w: Vector2i = c + d
+				var crew_r: Array = repairers.get(w, [])
+				if siege_progress.has(w) and crew_r.size() < Config.MAX_REPAIRERS and not crew_r.has(worker):
+					crew_r.append(worker)
+					repairers[w] = crew_r
+					return {"type": "repair", "target": w, "stand": c}
 		for d in DIRS:
 			var n: Vector2i = c + d
 			if marked.has(n) and (only == "" or only == "dig"):
@@ -473,6 +483,10 @@ func find_job_near(center: Vector2i, worker: Object) -> Dictionary:
 func release(c: Vector2i, worker: Object) -> void:
 	if reserved.get(c) == worker:
 		reserved.erase(c)
+	if repairers.has(c):
+		repairers[c].erase(worker)
+		if repairers[c].is_empty():
+			repairers.erase(c)
 	if diggers.has(c):
 		diggers[c].erase(worker)
 		if diggers[c].is_empty():
@@ -752,6 +766,7 @@ func _draw_bars() -> void:
 	for c in siege_progress.keys():
 		var sp: Vector2 = siege_progress[c]
 		if now - int(sp.y) > 3 or get_tile(c) != Tiles.FORTIFIED:
+			repair.erase(c)
 			siege_progress.erase(c)   # nobody's hammering it any more
 		else:
 			sets["siege"][c] = sp.x

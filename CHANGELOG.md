@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.64: Acolytes shore up walls (iteration)
+- When a raider is hammering a fortified wall, up to 2 Acolytes rush to the inside of it and shore it up (top priority, and they don't flee while doing it). Each undoes 0.6s of hammering per second, so two Acolytes hold off one raider; two raiders still get through
+- Bot check: 25-minute game with no attack ran clean
+
 ## v0.4.63: progress bars (iteration)
 - Blocks your Acolytes are digging show a gold progress bar on top
 - Fortified walls a raider is hammering show a red bar, so you can see how long it will hold

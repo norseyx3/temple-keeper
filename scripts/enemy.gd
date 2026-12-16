@@ -325,6 +325,9 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		_dig_left -= delta * strength()
 		if t == Tiles.FORTIFIED:
 			var total := Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0)
+			if map.repair.has(next):   # Acolytes shoring it up from inside undo the damage
+				_dig_left = minf(total, _dig_left + float(map.repair[next]))
+				map.repair.erase(next)
 			map.siege_progress[next] = Vector2(clampf(1.0 - _dig_left / total, 0.0, 1.0), Engine.get_process_frames())
 		if t == Tiles.FORTIFIED and _attack_timer <= 0.0:
 			_attack_timer = attack_cooldown

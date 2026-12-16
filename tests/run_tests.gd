@@ -124,6 +124,16 @@ func _run() -> void:
 		var wt_c: Image = WallTiles.build(WallTiles.N | WallTiles.E | WallTiles.NE, 0)
 		check(wt_c.get_pixel(31, 0) == wt_a.get_pixel(0, 0), "Inside corners get a gold corner square")
 		check(WallTiles.build(0, 3).get_pixel(15, 2) != null, "Ivy versions build")
+	# Acolytes shore up a wall a raider is hammering.
+	var sg_wall := home + Vector2i(0, -3)
+	var sg_old: int = map.get_tile(sg_wall)
+	map.set_tile(sg_wall, Tiles.FORTIFIED)
+	map.siege_progress[sg_wall] = Vector2(0.3, Engine.get_process_frames())
+	var rj: Dictionary = map.find_job(home, self)
+	check(rj.get("type") == "repair" and rj.get("target") == sg_wall, "Acolytes rush to shore up a wall under attack (%s)" % rj.get("type"))
+	map.release(sg_wall, self)
+	map.siege_progress.erase(sg_wall)
+	map.set_tile(sg_wall, sg_old)
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:
