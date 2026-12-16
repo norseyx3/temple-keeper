@@ -88,6 +88,16 @@ The game makes simple placeholder sounds from sine waves and noise. To replace o
 
 `dig`, `rock_break`, `gold`, `claim`, `hit`, `lightning`, `thunderclap`, `summon`, `favor`, `chime` (level up, new follower, convert), `alarm` (raids, Throne attacked), `death`, `pickup`, `drop`, `lock` (prisoner locked up), `victory`, `defeat`.
 
+## Variants
+
+Any tile can have extra looks: save them next to the base file with `_2`, `_3`, and so on up to `_9`, e.g. `rock_top_2.png`, `rock_side_3.png`, `fortified_side_4.png`, `claimed_2.png`. Numbers must run without gaps. Each tile on the map always picks the same look.
+
+- By default every look is equally common (the ivy walls work this way).
+- To make variants rare, raise the base look's share in `scripts/config.gd`, `TILE_BASE_WEIGHT`. Rock is set to 15, so each rock variant shows up on about 1 tile in 18.
+- For a block, a variant can change just the top or just the side; the other one falls back to the base PNG.
+
+The rock oddities (`rock_top_2` to `_4`, `rock_side_2` to `_4`) and the ivy walls (`fortified_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
+
 ## Coming later
 
-Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room furniture models (beds, trees, altars) and doors. These names aren't wired up yet.
+Rival-faith claimed floor, room furniture models (beds, trees, altars) and doors.

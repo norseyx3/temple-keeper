@@ -30,6 +30,7 @@ var _grove_acc := {}       # grove cell -> fractional olives owed (room efficien
 # Room efficiency (v0.4.45): each connected room scores on shape and walls.
 var _eff := {}             # room cell -> [efficiency 0..1, tiles, shape 0..1, walls 0..1]
 var _eff_dirty := true
+var _variants := {}        # art key -> number of looks (base + <name>_2.png ...), see TileArt.variant_count
 var astar := AStarGrid2D.new()
 var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
 var rival_throne_cells: Array[Vector2i] = []
@@ -728,7 +729,7 @@ func _redraw() -> void:
 				key = Rooms.INFO[rooms[c]]["art"]
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
-			per_key[key].append(Vector3(x + 0.5, 0, y + 0.5))
+			per_key[_variant_key(key, x, y)].append(Vector3(x + 0.5, 0, y + 0.5))
 	# Furniture on room tiles.
 	for c in rooms:
 		var r: int = rooms[c]
@@ -769,6 +770,26 @@ func _redraw() -> void:
 		mm2.set_instance_transform(j, Transform3D(Basis(), cell_to_world(c) + Vector3(0, Config.WALL_HEIGHT * 0.5, 0)))
 		j += 1
 
+func _add_variants(key: String, block: bool, color: Color, y: float) -> void:
+	var n := TileArt.variant_count(key, block)
+	_variants[key] = n
+	for v in range(2, n + 1):
+		var mesh: Mesh = TileArt.block_mesh(key, color, Config.WALL_HEIGHT, v) if block else TileArt.floor_mesh(key, color, y, v)
+		_layers[key + "#%d" % v] = _make_layer(mesh)
+
+func _variant_key(key: String, x: int, y: int) -> String:
+	## Picks a look for this tile, the same one every time. The base PNG gets
+	## TILE_BASE_WEIGHT shares (default 1) and every variant gets one.
+	var n: int = _variants.get(key, 1)
+	if n <= 1:
+		return key
+	var h := (x * 374761393 + y * 668265263) & 0x7fffffff
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+	h = h ^ (h >> 16)
+	var base_w: int = Config.TILE_BASE_WEIGHT.get(key, 1)
+	var r := h % (base_w + n - 1)
+	return key if r < base_w else key + "#%d" % (r - base_w + 2)
+
 func _build_layers() -> void:
 	for t in Tiles.INFO:
 		var info: Dictionary = Tiles.INFO[t]
@@ -780,11 +801,13 @@ func _build_layers() -> void:
 			var y := -0.12 if t == Tiles.WATER else 0.0
 			mesh = TileArt.floor_mesh(name_key, info["color"], y)
 		_layers[name_key] = _make_layer(mesh)
+		_add_variants(name_key, info["block"], info["color"], -0.12 if t == Tiles.WATER else 0.0)
 	# Unexplored rock: a dark block that hides what is really there.
 	_layers["unknown"] = _make_layer(TileArt.block_mesh("unknown", Color(0.13, 0.11, 0.10), Config.WALL_HEIGHT))
 	for r in Rooms.INFO:
 		var info: Dictionary = Rooms.INFO[r]
 		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))
+		_add_variants(info["art"], false, info["color"], 0.0)
 		var keys := []
 		var offsets := []
 		var parts := Rooms.props(r)

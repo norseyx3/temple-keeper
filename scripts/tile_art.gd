@@ -29,7 +29,29 @@ static func overlay_material(c: Color) -> StandardMaterial3D:
 	return m
 
 
-static func block_mesh(key: String, color: Color, h: float) -> ArrayMesh:
+static func variant_count(key: String, block: bool) -> int:
+	## How many looks a tile has: the base PNG plus <name>_2.png, _3 ... (stops at the first gap).
+	var n := 1
+	while n < 9:
+		var v := n + 1
+		var names := [key + "_top_%d" % v, key + "_side_%d" % v] if block else [key + "_%d" % v]
+		var found := false
+		for nm in names:
+			if ResourceLoader.exists(ART_DIR + nm + ".png"):
+				found = true
+		if not found:
+			break
+		n = v
+	return n
+
+
+static func _variant_file(name: String, v: int) -> String:
+	if v > 1 and ResourceLoader.exists(ART_DIR + name + "_%d.png" % v):
+		return name + "_%d" % v
+	return name
+
+
+static func block_mesh(key: String, color: Color, h: float, v := 1) -> ArrayMesh:
 	## A 1 x h x 1 block. Surface 0 = top (<key>_top.png), surface 1 = sides (<key>_side.png).
 	var mesh := ArrayMesh.new()
 	var top := SurfaceTool.new()
@@ -44,18 +66,18 @@ static func block_mesh(key: String, color: Color, h: float) -> ArrayMesh:
 		var up := Vector3(0, h, 0)
 		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
 	sides.commit(mesh)
-	mesh.surface_set_material(0, material(key + "_top", color.darkened(0.45)))
-	mesh.surface_set_material(1, material(key + "_side", color.darkened(0.15)))
+	mesh.surface_set_material(0, material(_variant_file(key + "_top", v), color.darkened(0.45)))
+	mesh.surface_set_material(1, material(_variant_file(key + "_side", v), color.darkened(0.15)))
 	return mesh
 
 
-static func floor_mesh(key: String, color: Color, y: float) -> ArrayMesh:
+static func floor_mesh(key: String, color: Color, y: float, v := 1) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_quad(st, Vector3(-0.5, y, -0.5), Vector3(0.5, y, -0.5), Vector3(0.5, y, 0.5), Vector3(-0.5, y, 0.5), Vector3.UP)
 	st.commit(mesh)
-	mesh.surface_set_material(0, material(key, color))
+	mesh.surface_set_material(0, material(_variant_file(key, v), color))
 	return mesh
 
 

@@ -51,6 +51,7 @@ const HOPLITE_BARRACKS_MIN := 1  # Barracks tiles needed to attract Hoplites
 const ARCHER_RANGE_MIN := 6      # Archery Range tiles needed to attract Archers
 const STATUE_RADIUS := 4.0       # followers this close to a Statue of Zeus...
 const STATUE_MOOD_RATE := 0.4     # ...gain this much mood per second
+const TILE_BASE_WEIGHT := {"rock": 15}   # art variants: base look's share vs 1 per variant (rare rock oddities)
 const ROOM_EFF_MIN := 0.75       # room multiplier for a sprawling, open room...
 const ROOM_EFF_MAX := 1.25       # ...and for a neat rectangle walled in (doors count as wall)
 const STATUE_FAITH := 0.05        # Faith per second from each statue tile

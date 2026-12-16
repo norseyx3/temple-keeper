@@ -36,6 +36,20 @@ func _run() -> void:
 	for i in 60 * 12:
 		await process_frame
 	main.rig.position = GameMap.cell_to_world(home) + Vector3(2, 0, 1)
+	if args.size() > 1 and args[1] == "walls":
+		# Fortify every rock wall touching the temple to show off wall art.
+		for y in range(-8, 9):
+			for x in range(-8, 9):
+				var wc: Vector2i = home + Vector2i(x, y)
+				if main.map.get_tile(wc) != Tiles.ROCK:
+					continue
+				for d in GameMap.DIRS + GameMap.DIAGONALS:
+					if Tiles.is_owned_floor(main.map.get_tile(wc + d)):
+						main.map.set_tile(wc, Tiles.FORTIFIED)
+						break
+		main.map._dirty = true
+		main.rig.position = GameMap.cell_to_world(home) + Vector3(0, 0, -1)
+		main.rig.rotation.y = PI
 	if args.size() > 1 and args[1] == "fight":
 		for x in range(4, 9):
 			main.map.dig(home + Vector2i(x, 0))
