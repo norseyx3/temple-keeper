@@ -1118,6 +1118,21 @@ func _rival_faith() -> void:
 	var br_n: int = main.map.room_count(Rooms.BRIDGE)
 	check(main.place_room(br_w, Rooms.BRIDGE) and main.map.get_tile(br_w) == Tiles.BRIDGE and main.map.is_walkable(br_w) and main.map.room_count(Rooms.BRIDGE) == br_n + 1, "A Bridge over water next to your floor can be walked")
 	check(main.place_room(br_w + Vector2i(1, 0), Rooms.BRIDGE) or main.map.get_tile(br_w + Vector2i(1, 0)) != Tiles.WATER, "Bridges extend from bridges")
+	# The Minotaur (v0.4.122).
+	var mi: Enemy = null
+	for e in main.enemies:
+		if is_instance_valid(e) and e.kind == Enemy.Kind.MINOTAUR:
+			mi = e
+	check(main.map.lair.x >= 0 and mi != null and mi.guard and mi.home == main.map.lair, "A Minotaur sleeps in its buried lair")
+	if mi != null:
+		var mi_rg: int = main.rival_guards()
+		check(mi.kind_name() == "Minotaur" and mi.max_hp >= Config.MINOTAUR_STATS[0] * 0.7, "The Minotaur is a %s with %d hp, not one of Poseidon's guards" % [mi.kind_name(), int(mi.max_hp)])
+		main.spoils.clear()
+		var mi_cell: Vector2i = mi.cell()
+		mi.take_damage(1e6)
+		await frames(2)
+		check(not is_instance_valid(mi) and main.spoils.has(mi_cell) and main.spoils[mi_cell][0] >= Config.MINOTAUR_GOLD * 0.7, "Slain (never captured), the Minotaur leaves its hoard")
+		main.take_spoils(mi_cell)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

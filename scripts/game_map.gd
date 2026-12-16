@@ -20,6 +20,7 @@ signal gate_claimed
 signal relic_found(cell: Vector2i, id: String)
 signal ruin_claimed(cell: Vector2i, room: int)
 var lost_bands := {}      # Vector2i -> follower kind: pilgrims lost in a buried chamber (v0.4.81)
+var lair := Vector2i(-1, -1)   # the Minotaur's buried lair (v0.4.122)
 var ruins := {}           # Vector2i -> room type: an ancient room buried in the rock; claim the floor and it is yours (v0.4.113)
 var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
@@ -203,6 +204,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 	_place_relics(rng, home)
 	_place_lost_bands(rng, home)
 	_place_ruins(rng, home)
+	_place_lair(rng, home)
 	# Two seams of orichalcum, the gods' own metal: they never run out.
 	for d in [Vector2i(6, -15), Vector2i(18, 13)]:
 		for y in 2:
@@ -350,6 +352,30 @@ func _place_ruins(rng: RandomNumberGenerator, home: Vector2i) -> void:
 					ruins[c + Vector2i(x, y)] = kind
 			placed.append(c)
 			break
+
+func _place_lair(rng: RandomNumberGenerator, home: Vector2i) -> void:
+	lair = Vector2i(-1, -1)
+	for attempt in 400:
+		var c := Vector2i(rng.randi_range(5, width - 22), rng.randi_range(5, height - 6))
+		var d := c.distance_to(home)
+		if d < 14 or d > 28 or c.distance_to(home + Vector2i(10, 8)) < 7:
+			continue
+		if relics.keys().any(func(p): return p.distance_to(c) < 6) or lost_bands.keys().any(func(p): return p.distance_to(c) < 9) \
+				or ruins.keys().any(func(p): return p.distance_to(c) < 7):
+			continue
+		var ok := true
+		for y in range(-2, 3):
+			for x in range(-2, 3):
+				var t := get_tile(c + Vector2i(x, y))
+				if t != Tiles.ROCK and t != Tiles.GOLD:
+					ok = false
+		if not ok:
+			continue
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				_put(c + Vector2i(x, y), Tiles.DIRT)
+		lair = c
+		return
 
 func _put(c: Vector2i, t: int) -> void:
 	if in_bounds(c):

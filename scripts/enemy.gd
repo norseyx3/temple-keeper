@@ -3,7 +3,7 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN, RIDER, WYRM }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN, RIDER, WYRM, MINOTAUR }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
@@ -13,6 +13,8 @@ const KINDS := {
 	Kind.BREAKER:   {"name": "Wall Breaker", "color": Color(0.18, 0.42, 0.40), "size": [0.27, 1.0], "stats": Config.BREAKER_STATS},
 	Kind.RIDER:     {"name": "Hippocamp Rider", "color": Color(0.12, 0.48, 0.52), "size": [0.19, 0.8], "stats": Config.RIDER_STATS},
 	Kind.WYRM:      {"name": "Tidewyrm", "color": Color(0.10, 0.38, 0.45), "size": [0.42, 1.0], "stats": Config.WYRM_STATS},
+	# Not a Tidecaller at all: a beast of the old labyrinths, sleeping in its lair (v0.4.122).
+	Kind.MINOTAUR:  {"name": "Minotaur",     "color": Color(0.36, 0.24, 0.16), "size": [0.32, 1.25], "stats": Config.MINOTAUR_STATS},
 	Kind.SIREN:     {"name": "Siren",        "color": Color(0.55, 0.80, 0.78), "size": [0.19, 0.9], "stats": Config.SIREN_STATS},
 }
 
@@ -86,6 +88,15 @@ func _ready() -> void:
 			add_part(prism(Vector3(0.05, 0.35, 0.5)), Vector3(0, 1.95, 0.2), Color(0.3, 0.75, 0.7))
 			for ex in [-0.12, 0.12]:
 				add_part(box(Vector3(0.06, 0.06, 0.04)), Vector3(ex, 1.78, 0.57), Color(1.0, 0.9, 0.3), Vector3.ZERO, true)
+		Kind.MINOTAUR:
+			# Bull head with pale horns, and a double-headed labrys.
+			add_part(box(Vector3(0.3, 0.26, 0.34)), Vector3(0, top + 0.02, 0.06), KINDS[kind]["color"].darkened(0.2))
+			for hx in [-1.0, 1.0]:
+				add_part(cyl(0.0, 0.05, 0.3), Vector3(hx * 0.22, top + 0.16, 0.06), Color(0.92, 0.88, 0.78), Vector3(0, 0, -hx * 55.0))
+			add_part(box(Vector3(0.12, 0.08, 0.06)), Vector3(0, top - 0.02, 0.26), Color(0.25, 0.18, 0.12))   # snout
+			add_part(cyl(0.025, 0.025, 1.1), Vector3(0.36, 0.6, 0.05), Color(0.4, 0.3, 0.2))
+			for ax in [-1.0, 1.0]:
+				add_part(prism(Vector3(0.04, 0.26, 0.2)), Vector3(0.36 + ax * 0.12, 1.08, 0.05), Color(0.72, 0.72, 0.75), Vector3(0, 0, ax * 90.0), true)
 		Kind.SIREN:
 			# Long sea-green hair and a shell lyre.
 			add_part(box(Vector3(0.3, 0.5, 0.08)), Vector3(0, top - 0.25, -0.17), Color(0.2, 0.55, 0.45))
@@ -375,7 +386,7 @@ func die() -> void:
 		loot = 0
 		if _sack:
 			_sack.visible = false
-	if not subdued and kind != Kind.POSEIDON and kind != Kind.WYRM and game and game.can_capture():
+	if not subdued and kind != Kind.POSEIDON and kind != Kind.WYRM and kind != Kind.MINOTAUR and game and game.can_capture():
 		subdued = true
 		dead = true
 		path.clear()
@@ -425,6 +436,11 @@ func dropped(at: Vector3) -> void:
 
 func _choose_target() -> void:
 	var r := Config.GUARD_AGGRO_RANGE if guard else Config.ENEMY_AGGRO_RANGE
+	if kind == Kind.MINOTAUR:
+		r = Config.MINOTAUR_AGGRO
+		if Vector2(cell() - home).length() > Config.MINOTAUR_LEASH:
+			foe = null   # strayed too far from the lair: back to it
+			return
 	if thief:
 		r = 1.2   # thieves only fight what blocks their way
 	var best: Unit = game.nearest_player_unit(position, r)

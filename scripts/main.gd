@@ -106,6 +106,8 @@ func _ready() -> void:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_rival()
 	_spawn_lost_bands()
+	if map.lair.x >= 0:
+		spawn_enemy(Enemy.Kind.MINOTAUR, map.lair, true)
 	_build_hud()
 	if level > 1:
 		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
@@ -224,7 +226,11 @@ func _on_unit_died(u: Unit) -> void:
 	else:
 		enemies.erase(u)
 		faith += Config.KILL_FAITH
-		if u is Enemy and not u.guard:
+		if u is Enemy and u.kind == Enemy.Kind.MINOTAUR:
+			drop_spoils(u.cell(), int(Config.MINOTAUR_GOLD * enemy_scale()))
+			faith += Config.MINOTAUR_FAITH
+			announce("The Minotaur is slain! Its hoard of %d gold lies in the lair. +%d Faith." % [int(Config.MINOTAUR_GOLD * enemy_scale()), Config.MINOTAUR_FAITH], Color(0.5, 1.0, 0.6), u.position)
+		elif u is Enemy and (not u.guard or u.kind == Enemy.Kind.WYRM):
 			drop_spoils(u.cell(), int(Config.SPOILS_GOLD * enemy_scale() * (5.0 if u.kind == Enemy.Kind.WYRM else 1.0)))
 		if u is Enemy and u.kind == Enemy.Kind.WYRM:
 			faith += Config.WYRM_FAITH
@@ -2542,6 +2548,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers, and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
+[b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock. It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.
+
 [b]Spoils of war[/b]  Slain Tidecallers drop a little gold where they fall (the Tidewyrm a lot). Idle Acolytes gather it up and carry it to storage.
 
 [b]Hippocamp Riders[/b]  Riders swim straight across the underground lake, faster than on land. Only Archers (and Zeus's lightning) can reach them on the water.
@@ -2702,7 +2710,7 @@ const GUARD_POSTS := [Vector2i(-3, -2), Vector2i(-3, 2), Vector2i(2, -3), Vector
 func rival_guards() -> int:
 	var n := 0
 	for e in enemies:
-		if is_instance_valid(e) and e.guard and not e.dead and e.kind != Enemy.Kind.DIGGER:
+		if is_instance_valid(e) and e.guard and not e.dead and e.kind != Enemy.Kind.DIGGER and e.kind != Enemy.Kind.MINOTAUR:
 			n += 1
 	return n
 
