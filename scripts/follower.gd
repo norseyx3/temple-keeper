@@ -30,6 +30,7 @@ var unpaid_training := false   # Offerings ran out: training teaches nothing
 var armed := false             # wears Bronze Arms from the Forge (v0.4.72)
 var _arms_part: MeshInstance3D
 var _body_y := 0.475
+var _mend_t := 0.0
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -111,6 +112,11 @@ func _process(delta: float) -> void:
 	if state != State.SLEEPING:
 		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
 	_update_mood(delta)
+	if kind == Kind.ORACLE and stunned <= 0.0:
+		_mend_t -= delta
+		if _mend_t <= 0.0:
+			_mend_t = Config.ORACLE_MEND_EVERY
+			mend_nearby()
 	if stunned > 0.0 or possessed:
 		return   # possessed: the player moves and fights for them (main.gd)
 	if _check_fight(delta):
@@ -373,6 +379,26 @@ func set_level(new_level: int, new_xp: float) -> void:
 	xp = new_xp
 	_apply_stats()
 	_color_crest()
+
+func mend_nearby() -> Unit:
+	## Oracles lay hands on the most wounded friend nearby, Zeus included (v0.4.74).
+	if not game or state == State.LEAVING or state == State.SLEEPING:
+		return null
+	var best: Unit = null
+	var worst := 0.999
+	var pool: Array = []
+	pool.append_array(game.followers)
+	if game.zeus and not game.zeus.dead:
+		pool.append(game.zeus)
+	for u in pool:
+		if is_instance_valid(u) and not u.dead and u.position.distance_to(position) <= Config.ORACLE_MEND_RADIUS:
+			var share: float = u.hp / u.max_hp
+			if share < worst:
+				worst = share
+				best = u
+	if best:
+		best.heal(Config.ORACLE_MEND * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) * strength())
+	return best
 
 func phalanx_allies() -> int:
 	## Hoplites shoulder to shoulder lock shields (v0.4.73).

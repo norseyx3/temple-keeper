@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.74: Oracles mend (iteration)
+- Oracles now heal: every 2.5 seconds each Oracle mends the most wounded friend within 3 tiles (followers and Zeus) for 6 hp, more at higher levels, with Favor, or with Zeus nearby. They do it while praying, walking or fighting, but not asleep. An Oracle or two behind the Hoplite line keeps it standing much longer.
+
 ## v0.4.73: the phalanx (iteration)
 - Hoplites standing close together lock shields: each other Hoplite within 1.6 tiles cuts the damage they take by 15%, counting up to two neighbours (30% less). Keep your Hoplites in a block at the chokepoint rather than scattered.
 - The tooltip shows it while it's working ("phalanx -30% damage"). Help screen explains it.

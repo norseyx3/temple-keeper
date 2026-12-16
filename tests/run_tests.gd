@@ -828,6 +828,13 @@ func _rival_faith() -> void:
 	var ph2: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(-1, 2))
 	ph2.position = ph1.position + Vector3(1, 0, 0)
 	check(is_equal_approx(ph1.damage_taken_mult(), 1.0 - Config.PHALANX_GUARD), "Two Hoplites together lock shields (%.2f)" % ph1.damage_taken_mult())
+	var mo: Follower = main.spawn_follower(Follower.Kind.ORACLE, main.map.throne_cells[4] + Vector2i(-1, 2))
+	mo.position = ph1.position + Vector3(0, 0, 1)
+	ph2.hp = ph2.max_hp * 0.5
+	var mend_hp: float = ph2.hp
+	check(mo.mend_nearby() == ph2 and ph2.hp > mend_hp, "An Oracle mends the wounded Hoplite nearby (%d -> %d)" % [int(mend_hp), int(ph2.hp)])
+	main.followers.erase(mo)
+	mo.queue_free()
 	for phf in [ph1, ph2]:
 		main.followers.erase(phf)
 		phf.queue_free()
