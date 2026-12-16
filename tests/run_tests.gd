@@ -1010,6 +1010,21 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Raid repelled (v0.4.107).
+	var rr_a: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-8, 3))
+	var rr_b: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-8, 4))
+	rr_a.set_process(false)
+	rr_b.set_process(false)
+	main.raid_party.clear()
+	main.raid_party.append_array([rr_a, rr_b])
+	var rr_n: int = main.raids_repelled
+	var rr_f: float = main.faith
+	rr_a.take_damage(1e6)
+	main._check_raid_repelled()
+	check(main.raids_repelled == rr_n, "A raid is not repelled while one raider still stands")
+	rr_b.take_damage(1e6)
+	main._check_raid_repelled()
+	check(main.raids_repelled == rr_n + 1 and main.faith >= rr_f + Config.REPEL_FAITH and main.raid_party.is_empty(), "Beating every raider counts as a repelled raid (+Faith)")
 	# Throne defence (v0.4.102).
 	var dfd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
 	await frames(2)

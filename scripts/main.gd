@@ -42,6 +42,8 @@ var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
+var raid_party: Array = []   # the raid on its way; when all are beaten it counts as repelled (v0.4.107)
+var raids_repelled := 0
 var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost": 0, "followers_lost": 0, "most_followers": 0, "relics": 0}
 var _help: CanvasLayer
 var objectives_done := {}   # objective index -> true (stays done)
@@ -547,11 +549,40 @@ func rival_throne_near(at: Vector3, radius: float) -> Vector2i:
 			best = c
 	return best
 
+func _check_raid_repelled() -> void:
+	if raid_party.is_empty():
+		return
+	for e in raid_party:
+		if not is_instance_valid(e):
+			continue
+		if e == poseidon:
+			if not poseidon.dead and not poseidon.guard:
+				return
+			continue
+		if not e.dead and not e.subdued:
+			return
+	raid_party.clear()
+	raid_repelled()
+
+func raid_repelled() -> void:
+	## Every raider of a raid slain or captured: the temple celebrates (v0.4.107).
+	raids_repelled += 1
+	var gain: int = Config.REPEL_FAITH + Config.REPEL_FAITH_STEP * (raids_repelled - 1)
+	faith += gain
+	for f in followers:
+		if is_instance_valid(f):
+			f.mood = minf(100.0, f.mood + Config.REPEL_MOOD)
+	Sfx.ui("chime")
+	announce("Raid repelled! Your followers rejoice. +%d Faith." % gain, Color(0.6, 1.0, 0.6))
+
 func _tick_rival(delta: float) -> void:
+	_check_raid_repelled()
 	if rival_throne_hp > 0.0:
 		raid_in -= delta
 		if raid_in <= 0.0:
 			var party := send_raid()
+			raid_party.clear()
+			raid_party.append_array(party)
 			Sfx.ui("alarm")
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
@@ -2198,8 +2229,8 @@ func focus_next(kind_name: String) -> void:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
-		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"],
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
+		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled,
 		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
 		stats["relics"], Config.RELICS.size()]
 
