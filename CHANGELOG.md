@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.77: know your enemy (iteration)
+- The raid alarm now names the dangerous troops in it, e.g. "A Tidecaller raid of 9 has set out! With: Tide Thief, 2 Harpooners, Wall Breaker, Siren."
+- Cyclopes are siege troops: they hit Poseidon's Throne 1.5 times as hard as Hoplites.
+- Advisor: suggests a Forge once you have 4+ Hoplites and spare gold, and Archers or Lightning once Sirens start coming.
+
 ## v0.4.76: Sirens (iteration)
 - New Tidecaller, the **Siren**: frail (55 hp) but sings from 3.5 tiles away. Every song that lands leaves a follower or Acolyte entranced, standing still for 2 seconds. Zeus shrugs it off. Sirens join raids from the 4th raid on, one more every fourth raid (up to 2). Kill them first, with Archers, Lightning or Zeus himself.
 - A Siren converted in the Penitentiary becomes an Oracle.

@@ -236,6 +236,20 @@ func send_raid() -> Array[Enemy]:
 		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0), poseidon.position)
 	return party
 
+func raid_extras(party: Array) -> String:
+	## Name the dangerous ones so the player can plan (v0.4.77).
+	var names := {}
+	for e in party:
+		if e.kind == Enemy.Kind.SIREN or e.kind == Enemy.Kind.BREAKER or e.kind == Enemy.Kind.HARPOONER or e.thief or e.kind == Enemy.Kind.POSEIDON:
+			var n: String = e.kind_name()
+			names[n] = names.get(n, 0) + 1
+	if names.is_empty():
+		return ""
+	var parts: Array[String] = []
+	for n in names:
+		parts.append(n if names[n] == 1 else "%d %ss" % [names[n], n])
+	return " With: " + ", ".join(parts) + "."
+
 func damage_rival_throne(n: float) -> void:
 	if rival_throne_hp <= 0.0:
 		return
@@ -308,7 +322,7 @@ func _tick_rival(delta: float) -> void:
 		if raid_in <= 0.0:
 			var party := send_raid()
 			Sfx.ui("alarm")
-			announce("A Tidecaller raid of %d has set out from Poseidon's temple!" % party.size(), Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
+			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
 		_digger_in -= delta
 		if _digger_in <= 0.0:
@@ -867,6 +881,15 @@ func advice() -> Array[String]:
 			worst_r = rr
 	if worst_r >= 0:
 		tips.append("Your %s is only %d%% efficient. Square it off and wall it in (doors count as wall) to make it work harder." % [Rooms.INFO[worst_r]["label"], roundi(worst_e * 100.0)])
+	# v0.4.77: point at the newer tools.
+	var hop_n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.HOPLITE:
+			hop_n += 1
+	if hop_n >= 4 and map.room_count(Rooms.FORGE) == 0 and offerings >= 1200:
+		tips.append("You have Hoplites and gold to spare. A 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms for them.")
+	if raids_sent >= Config.RAID_SIRENS_FROM and map.room_count(Rooms.RANGE) == 0:
+		tips.append("Sirens freeze your followers from afar. Archers (6-tile Range, =) or a Lightning Bolt (6) deal with them.")
 	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
 		tips.append("Legends tell of relics in forgotten chambers deep in the rock. Dig outwards to find them.")
 	return tips

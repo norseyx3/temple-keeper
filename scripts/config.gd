@@ -61,6 +61,7 @@ const GAZE_STUN := 4.0            # Gorgon's Gaze: stuns Tidecallers within GAZE
 const GAZE_RADIUS := 1.6
 const GAZE_REARM := 15.0          # ...then rests this long
 const ORACLE_SHRINE_MIN := 9     # Shrine tiles needed to attract Oracles
+const CYCLOPS_THRONE_FACTOR := 1.5   # Cyclopes smash Poseidon's Throne half again as hard as Hoplites
 const CYCLOPS_FORGE_MIN := 9      # Forge tiles needed to attract Cyclopes
 const FORGE_ARMS_TIME := 40.0     # Cyclops-seconds of forging to make one set of Bronze Arms
 const ARMS_DAMAGE := 0.25         # Bronze Arms: +25% damage...
