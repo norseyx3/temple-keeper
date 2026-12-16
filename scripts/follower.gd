@@ -197,7 +197,11 @@ func _process(delta: float) -> void:
 			_timer -= delta
 			if kind == Kind.SUPPLICANT:
 				game.faith += Config.SUPPLICANT_FAITH_RATE * delta * strength()
-			var room_k := map.room_mult(cell()) if map.room_at(cell()) == KINDS[kind]["work_room"] else 1.0
+			# Any follower can work any room (ian, v0.4.143); in their own room they work at full
+			# pace, elsewhere at OFF_ROOM_EFF. What the work does depends on the room.
+			var here := map.room_at(cell())
+			var room_k := map.room_mult(cell()) if here >= 0 else 1.0
+			var eff := 1.0 if here == KINDS[kind]["work_room"] else Config.OFF_ROOM_EFF
 			if kind == Kind.CYCLOPS and _goal == "masonry" and _mason_wall.x >= 0:
 				_mason_left -= delta * strength()
 				if fmod(_timer, 1.2) < delta:
@@ -208,17 +212,22 @@ func _process(delta: float) -> void:
 						map._dirty = true
 						Effects.pop(get_parent(), position + Vector3(0, 1.6, 0), "Cyclopean wall!", Color(0.95, 0.8, 0.5))
 					_timer = 0.0
-			if kind == Kind.CYCLOPS and map.room_at(cell()) == Rooms.FORGE:
-				game.forge_work(delta * strength() * room_k)
-				if fmod(_timer, 1.2) < delta:
-					Sfx.at("forge", position, -12.0)
-			if kind == Kind.CENTAUR and map.room_at(cell()) == Rooms.GROVE:
-				map.tend_grove(cell(), delta * strength() * room_k)
-			if kind == Kind.ORACLE:
-				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * room_k * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
-					* (2.0 if game.festival_left > 0.0 else 1.0)
-			var learn := delta * strength() * room_k
-			var drilling: bool = (kind == Kind.HOPLITE or kind == Kind.ARCHER) and map.room_at(cell()) == KINDS[kind]["work_room"] and level < Config.LEVEL_XP.size()
+			var work := delta * strength() * room_k * eff
+			if _goal == "work":
+				match here:
+					Rooms.FORGE:
+						game.forge_work(work)
+						if fmod(_timer, 1.2) < delta:
+							Sfx.at("forge", position, -12.0)
+					Rooms.GROVE:
+						map.tend_grove(cell(), work)
+					Rooms.SHRINE:
+						game.faith += Config.ORACLE_FAITH_RATE * work * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
+							* (2.0 if game.festival_left > 0.0 else 1.0)
+						game.add_research(work * Config.RESEARCH_RATE)
+			# Barracks drill makes the fastest progress; other rooms teach more slowly (ian, v0.4.143).
+			var learn: float = delta * strength() * room_k * float(Config.ROOM_XP.get(here, Config.ROOM_XP_OTHER))
+			var drilling: bool = (here == Rooms.BARRACKS or here == Rooms.RANGE) and level < Config.LEVEL_XP.size()
 			if drilling:
 				# Training costs Offerings, like any good drill sergeant (v0.4.68). Broke temple: no progress.
 				_train_debt += delta * Config.TRAIN_COST
@@ -383,6 +392,13 @@ func _decide() -> void:
 			w = NONE
 	else:
 		w = map.claim_spot(KINDS[kind]["work_room"], cell(), self)
+		if w == NONE:
+			# Own room full or missing: lend a hand in another room, less efficiently (v0.4.143).
+			for r in Config.WORK_ROOMS:
+				if r != KINDS[kind]["work_room"] and map.room_count(r) > 0:
+					w = map.claim_spot(r, cell(), self)
+					if w != NONE:
+						break
 	if w != NONE:
 		_go("work", w)
 		return
@@ -464,10 +480,8 @@ func activity() -> String:
 		State.SLEEPING: return "Sleeping"
 		State.WORKING when guarding: return "Standing guard" + (" (posted here)" if post != NONE else "")
 		State.WORKING when kind == Kind.CYCLOPS and _goal == "masonry": return "Laying Cyclopean masonry"
-		State.WORKING when kind == Kind.CYCLOPS: return "Forging Bronze Arms"
-		State.WORKING when kind == Kind.CENTAUR: return "Tending the olive trees"
 		State.WORKING when _goal == "preach": return "Preaching to a captive"
-		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training")
+		State.WORKING: return _work_text()
 		State.LEAVING: return "Leaving"
 		State.MOVING:
 			match _goal:
@@ -477,6 +491,17 @@ func activity() -> String:
 				"guard": return "Going to stand guard"
 				"preach": return "Going to preach to a captive"
 	return "Idle"
+
+func _work_text() -> String:
+	var here := map.room_at(cell())
+	var off := "" if here == KINDS[kind]["work_room"] or kind == Kind.SUPPLICANT else " (not their own room: half pace)"
+	match here:
+		Rooms.FORGE: return "Forging" + off
+		Rooms.GROVE: return "Tending the olive trees" + off
+		Rooms.SHRINE: return "Praying and studying" + off
+		Rooms.BARRACKS, Rooms.RANGE:
+			return ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training") + off
+	return "Praying"
 
 func _check_fight(delta: float) -> bool:
 	## Notice enemies (or Poseidon's Throne) nearby and fight. Returns true while fighting.

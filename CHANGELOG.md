@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.143: Research and working any room (iteration)
+- New games start with only the basic rooms: Treasury, Dormitory, Olive Grove, Shrine and Barracks.
+- Followers working in a Shrine now also research new rooms, one at a time: Penitentiary, Archery Range, Door, Sentry Post, Forge, Bridge, then Statue. A line in the Rooms tab shows what is being researched and how far along it is.
+- Traps are researched at the Forge: while traps are still undiscovered, half of the forge work goes into research (Spikes, Fire, Gorgon Gaze, Rolling Boulder).
+- Locked room buttons are greyed out with a "?" and a tooltip saying where they are researched.
+- New option: "Unlock all rooms and traps (skip research)" for testing. Old saves load with everything researched.
+- Any follower can now work any work room (Shrine, Barracks, Range, Forge, Grove) when their own room is full, at half pace. The activity text says so.
+- Barracks give XP fastest; the Range gives 70% of that, other rooms 40%.
+
 ## v0.4.142: Gorgon petrifies (iteration)
 - Gorgon's Gaze traps now turn any Tidecaller caught below a quarter of its health to stone: it dies on the spot (never captured), leaving a grey stone figure behind. Each one adds 5 Renown. Poseidon, the Tidewyrm and the Minotaur are too strong to be petrified.
 

@@ -25,6 +25,7 @@ var _room_counts := {}
 var _power_buttons := {}
 var _follower_rows := {}
 var _renown_label: Label
+var _research_label: Label
 var _map_timer := 0.0
 var _log: VBoxContainer
 var _pause_label: Label
@@ -191,6 +192,10 @@ func _rooms_tab() -> Control:
 		grid.add_child(row)
 		_room_buttons[r] = b
 		_room_counts[r] = n
+	_research_label = Label.new()
+	_research_label.add_theme_font_size_override("font_size", 12)
+	_research_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
+	box.add_child(_research_label)
 	var tools := HBoxContainer.new()
 	var sell := _button("X  Sell (half back)", true)
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
@@ -341,7 +346,13 @@ func refresh(delta: float) -> void:
 		bb.text = "%s %s" % [Blessings.INFO[id]["label"], "✓" if owned else str(Blessings.INFO[id]["cost"])]
 		bb.disabled = owned or game.faith < Blessings.INFO[id]["cost"]
 	for r in _room_counts:
-		_room_counts[r].text = str(game.map.room_count(r))
+		var open: bool = game.room_unlocked(r)
+		_room_counts[r].text = str(game.map.room_count(r)) if open else "?"
+		_room_buttons[r].disabled = not open
+		_room_buttons[r].tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]] if open \
+			else "%s: not discovered yet (research at the %s)" % [Rooms.INFO[r]["label"], "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == r) else "Shrine"]
+	if _research_label:
+		_research_label.text = game.research_text()
 	_refresh_followers()
 	var t: int = game.room_tool
 	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build %s (%d a tile)" % [Rooms.INFO[t]["label"], Rooms.INFO[t]["cost"]]))

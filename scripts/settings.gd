@@ -11,6 +11,7 @@ static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
+static var unlock_all := false    # skip Shrine and Forge research: every room and trap from the start (v0.4.143)
 const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
 const DIFFICULTY_ENEMY := [0.75, 1.0, 1.4]   # Tidecaller health and damage
 const DIFFICULTY_RAIDS := [0.75, 1.0, 1.3]   # how much sooner raids come
@@ -32,13 +33,14 @@ static func ensure_loaded() -> void:
 		show_pops = bool(d.get("show_pops", show_pops))
 		fullscreen = bool(d.get("fullscreen", fullscreen))
 		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
+		unlock_all = bool(d.get("unlock_all", unlock_all))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all}))
 
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -139,6 +141,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	drow.add_child(dopt)
 	box.add_child(drow)
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on
 		apply_window()))

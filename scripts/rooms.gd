@@ -5,6 +5,12 @@ extends RefCounted
 enum { TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS, PRISON, DOOR, RANGE, SPIKES, GAZE, STATUE, FORGE, SENTRY, FIRE, BOULDER, BRIDGE }
 const SELL := -2
 
+# Research (v0.4.143, ian): only the basic rooms to start with. Followers working in a Shrine
+# discover the rest in this order; Cyclopes at the Forge work out the traps. [room, points]
+const BASE := [TREASURY, DORMITORY, GROVE, SHRINE, BARRACKS]
+const SHRINE_RESEARCH := [[PRISON, 120], [RANGE, 160], [DOOR, 160], [SENTRY, 180], [FORGE, 240], [BRIDGE, 200], [STATUE, 320]]
+const FORGE_RESEARCH := [[SPIKES, 60], [FIRE, 90], [GAZE, 120], [BOULDER, 150]]
+
 const INFO := {
 	TREASURY:  {"label": "Treasury",    "art": "room_treasury",  "cost": 50,  "color": Color(0.45, 0.36, 0.16), "key": "1"},
 	DORMITORY: {"label": "Dormitory",   "art": "room_dormitory", "cost": 50,  "color": Color(0.42, 0.30, 0.34), "key": "2", "short": "Dormitory"},

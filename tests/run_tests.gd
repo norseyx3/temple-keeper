@@ -20,6 +20,8 @@ func frames(n: int) -> void:
 		await process_frame
 
 func _run() -> void:
+	Settings.ensure_loaded()
+	Settings.unlock_all = true   # most tests build any room; research has its own test below
 	var main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await frames(2)
@@ -503,7 +505,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 2 and opts.find_children("*", "CheckBox", true, false).size() == 3, "Options panel has volume, camera speed, edge scroll and numbers")
+	check(opts.find_children("*", "HSlider", true, false).size() == 2 and opts.find_children("*", "CheckBox", true, false).size() == 4, "Options panel has volume, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -1308,6 +1310,30 @@ func _rival_faith() -> void:
 	main.spring_trap(pg_c, Rooms.GAZE)
 	main.trap_rearm.erase(pg_c)
 	check(int(main.stats["petrified"]) == pg_n + 1 and (not is_instance_valid(pg_e) or pg_e.dead), "The Gorgon's Gaze turns a badly wounded raider to stone")
+	# Research (v0.4.143).
+	Settings.unlock_all = false
+	var rs_keep: Dictionary = main.researched.duplicate()
+	main.researched.clear()
+	check(not main.room_unlocked(Rooms.RANGE) and main.room_unlocked(Rooms.BARRACKS), "Only the basic rooms are open at first")
+	main.offerings = 1000
+	var rs_c := Vector2i(-1, -1)
+	for by in range(-5, 6):
+		for bx in range(-5, 6):
+			if rs_c.x < 0 and main.map.can_place_room(home + Vector2i(bx, by)):
+				rs_c = home + Vector2i(bx, by)
+	check(not main.place_room(rs_c, Rooms.RANGE), "A room not yet discovered can't be built")
+	var rs_t: Array = main.shrine_target()
+	check(rs_t[0] == Rooms.PRISON, "The Shrine researches the Penitentiary first")
+	main.add_research(float(rs_t[1]) + 1.0)
+	check(main.room_unlocked(Rooms.PRISON) and main.shrine_target()[0] == Rooms.RANGE, "Research discovers it, then moves on")
+	var rs_ft: Array = main.forge_target()
+	main.forge_work(float(rs_ft[1]) * 2.0 + 1.0)
+	check(main.room_unlocked(Rooms.SPIKES), "Forge work discovers the Spike Trap")
+	check(main.research_text().contains("Shrine research"), "The panel shows research progress (%s)" % main.research_text().replace("\n", " / "))
+	main.researched = rs_keep
+	Settings.unlock_all = true
+	# Any follower works any room; Barracks teaches fastest (v0.4.143).
+	check(Config.ROOM_XP[Rooms.BARRACKS] > Config.ROOM_XP[Rooms.RANGE] and Config.ROOM_XP[Rooms.RANGE] > Config.ROOM_XP_OTHER, "Barracks give XP fastest")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

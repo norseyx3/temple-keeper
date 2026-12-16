@@ -7,6 +7,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out := "user://screenshot.png"
+	Settings.ensure_loaded()
+	Settings.unlock_all = true
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]

@@ -1294,14 +1294,67 @@ func _tick_trials(delta: float) -> void:
 		trial = {}
 		announce("The Trial of Zeus has passed unmet. Another will come.", Color(0.8, 0.75, 0.6))
 
+# ---------- research (v0.4.143) ----------
+
+var researched := {}          # room type -> true once discovered
+var shrine_research := 0.0    # points toward the Shrine's current discovery
+var forge_research := 0.0     # forge work toward the current trap
+
+func room_unlocked(r: int) -> bool:
+	return r < 0 or Settings.unlock_all or r in Rooms.BASE or researched.has(r)
+
+func _next_research(list: Array) -> Array:
+	for item in list:
+		if not room_unlocked(item[0]):
+			return item
+	return []
+
+func shrine_target() -> Array:
+	return _next_research(Rooms.SHRINE_RESEARCH)
+
+func forge_target() -> Array:
+	return _next_research(Rooms.FORGE_RESEARCH)
+
+func add_research(points: float) -> void:
+	var t := shrine_target()
+	if t.is_empty():
+		return
+	shrine_research += points
+	if shrine_research >= float(t[1]):
+		shrine_research = 0.0
+		_discover(t[0], "Your followers at the Shrine")
+
+func _discover(r: int, who: String) -> void:
+	researched[r] = true
+	Sfx.ui("favor")
+	announce("%s have discovered the %s! (key %s)" % [who, Rooms.INFO[r]["label"], Rooms.INFO[r]["key"]], Color(1.0, 0.9, 0.5))
+
+func research_text() -> String:
+	var lines: Array[String] = []
+	var st := shrine_target()
+	if not st.is_empty():
+		lines.append("Shrine research: %s %d%%" % [Rooms.INFO[st[0]].get("short", Rooms.INFO[st[0]]["label"]), int(100.0 * shrine_research / float(st[1]))])
+	var ft := forge_target()
+	if not ft.is_empty() and room_unlocked(Rooms.FORGE):
+		lines.append("Forge research: %s %d%%" % [Rooms.INFO[ft[0]].get("short", Rooms.INFO[ft[0]]["label"]), int(100.0 * forge_research / float(ft[1]))])
+	return "\n".join(lines)
+
 # ---------- the Forge (v0.4.72) ----------
 
 var forge_progress := 0.0
 
 func forge_work(amount: float) -> void:
 	## A Cyclops hammering at the Forge. Every FORGE_ARMS_TIME of work arms one follower.
+	## While traps remain undiscovered, half the work goes into working them out (v0.4.143).
 	if Blessings.has("anvil"):
 		amount *= 1.5
+	var ft := forge_target()
+	if not ft.is_empty():
+		forge_research += amount * 0.5
+		amount *= 0.5
+		if forge_research >= float(ft[1]):
+			forge_research = 0.0
+			_discover(ft[0], "Your smiths at the Forge")
 	var target := _next_unarmed()
 	if target == null:
 		forge_progress = minf(forge_progress + amount, Config.FORGE_ARMS_TIME)
@@ -1911,6 +1964,8 @@ func spend(n: int) -> bool:
 	return true
 
 func place_room(c: Vector2i, r: int) -> bool:
+	if not room_unlocked(r):
+		return false
 	if r == Rooms.BRIDGE:
 		if not map.can_bridge(c) or not spend(Rooms.INFO[r]["cost"]):
 			return false
@@ -2292,6 +2347,10 @@ func _unhandled_input(event: InputEvent) -> void:
 var last_room_tool := -1
 
 func set_room_tool(t: int) -> void:
+	if t >= 0 and not room_unlocked(t):
+		var where := "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == t) else "Shrine"
+		announce("The %s isn't discovered yet: followers working at the %s research it." % [Rooms.INFO[t]["label"], where], Color(0.85, 0.8, 0.7))
+		return
 	room_tool = -1 if t == room_tool else t
 	if room_tool >= 0:
 		last_room_tool = room_tool
@@ -2801,6 +2860,10 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Research[/b]  You start with the Treasury, Dormitory, Olive Grove, Shrine and Barracks. Followers working in a Shrine discover the rest in turn (Penitentiary, Archery Range, Bronze Door, Sentry Post, Forge, Bridge, Statue), and Cyclopes at the Forge put half their work into the traps (Spikes, Greek Fire, Gorgon's Gaze, Rolling Boulder). The Rooms tab shows what is being researched. Options can unlock everything at once.
+
+[b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.
+
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Shift+right-click = Lightning Leap: he strikes down on any floor you can see, stunning foes there (50 Faith, every 45s). Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock (two of them from temple level 3; level 2 onward also has a second, smaller lake). It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.
