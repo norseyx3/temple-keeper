@@ -1021,6 +1021,13 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Ancient ruins (v0.4.113).
+	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
+	var ru_c: Vector2i = main.map.ruins.keys()[0]
+	var ru_r: int = main.map.ruins[ru_c]
+	var ru_n: int = main.map.room_count(ru_r)
+	main.map.claim(ru_c)
+	check(main.map.rooms.get(ru_c, -1) == ru_r and main.map.room_count(ru_r) == ru_n + 1 and not main.map.ruins.has(ru_c), "Claiming a ruin tile gives you the room for free")
 	# Mentors (v0.4.111).
 	var mt_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
 	var mt_b: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))

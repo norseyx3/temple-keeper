@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.113: Ancient ruins (iteration)
+- Every temple level now hides two ancient rooms in 3x3 chambers in the rock: a Shrine and a Barracks of an older faith, marked by broken columns once you see them. Tunnel in and let your Acolytes claim the floor: each tile they claim there becomes that room for free (a full 9-tile Shrine is enough to bring Oracles).
+- Hovering a ruin tile says what it is. Ruins are saved with the game.
+
 ## v0.4.112: Oracles preach to captives (iteration)
 - With captives in the Penitentiary, an Oracle choosing what to do next sometimes walks over and preaches beside a cell instead of praying at the Shrine. A captive with an Oracle preaching next to it converts twice as fast. Hovering the Oracle shows "Preaching to a captive".
 

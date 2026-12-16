@@ -250,6 +250,7 @@ const TRIAL_REWARD_GOLD := 300
 const ENEMY_FLEE_HP := 0.2         # raiders below this share of hp run home (v0.4.110)
 const ENEMY_FLEE_KINDS := [0, 1, 3, 6, 7]   # Raider, Priest, Harpooner, Siren, Rider (not Breakers, Diggers, Poseidon, Wyrm)
 const ENEMY_HOME_REGEN := 3.0       # hp/s for a Tidecaller resting at home
+const RUIN_ROOMS := [3, 4]          # ancient 3x3 rooms buried in the rock: a Shrine and a Barracks (v0.4.113)
 const REPEL_FAITH := 30             # Faith when a whole raid is slain or captured (v0.4.107)
 const REPEL_FAITH_STEP := 10        # ...plus this much per raid repelled before
 const REPEL_MOOD := 10.0            # every follower cheers

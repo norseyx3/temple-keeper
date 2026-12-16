@@ -91,6 +91,14 @@ func _run() -> void:
 		main.rig.zoom = 9.0
 		if args.size() > 2:
 			main.map.reveal_circle(bc, 5.0)
+	if args.size() > 1 and args[1] == "ruins":
+		var rk: Array = main.map.ruins.keys()
+		var rc: Vector2i = rk[4]
+		main.map.reveal_circle(rc, 4.0)
+		for i in 3:
+			main.map.claim(rk[i])
+		main.rig.position = GameMap.cell_to_world(rc)
+		main.rig.zoom = 8.0
 	if args.size() > 1 and args[1] == "gate":
 		main.map.claim(main.map.gate_center())
 		for x in range(-2, 3):

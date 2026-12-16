@@ -18,7 +18,9 @@ var gate_cells: Array[Vector2i] = []
 var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
 signal gate_claimed
 signal relic_found(cell: Vector2i, id: String)
+signal ruin_claimed(cell: Vector2i, room: int)
 var lost_bands := {}      # Vector2i -> follower kind: pilgrims lost in a buried chamber (v0.4.81)
+var ruins := {}           # Vector2i -> room type: an ancient room buried in the rock; claim the floor and it is yours (v0.4.113)
 var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
 var room_counts := {}     # room type -> number of tiles
@@ -132,6 +134,11 @@ func claim(c: Vector2i) -> void:
 	match get_tile(c):
 		Tiles.DIRT, Tiles.RIVAL_FLOOR:
 			set_tile(c, Tiles.CLAIMED)
+			if ruins.has(c):
+				var rr: int = ruins[c]
+				ruins.erase(c)
+				place_room(c, rr)
+				ruin_claimed.emit(c, rr)
 			if relics.has(c):
 				var id: String = relics[c]
 				relics.erase(c)
@@ -188,6 +195,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 				_put(Vector2i(x, y), Tiles.WATER)
 	_place_relics(rng, home)
 	_place_lost_bands(rng, home)
+	_place_ruins(rng, home)
 	# Two seams of orichalcum, the gods' own metal: they never run out.
 	for d in [Vector2i(6, -15), Vector2i(18, 13)]:
 		for y in 2:
@@ -305,6 +313,35 @@ func _place_lost_bands(rng: RandomNumberGenerator, home: Vector2i) -> void:
 				for x in range(-1, 2):
 					_put(c + Vector2i(x, y), Tiles.DIRT)
 			lost_bands[c] = kind
+			break
+
+func _place_ruins(rng: RandomNumberGenerator, home: Vector2i) -> void:
+	## Ancient rooms of an older faith, buried in 3x3 chambers. Claiming their floor
+	## gives you the room for free (v0.4.113).
+	ruins.clear()
+	var placed: Array[Vector2i] = []
+	for kind in Config.RUIN_ROOMS:
+		for attempt in 400:
+			var c := Vector2i(rng.randi_range(5, width - 24), rng.randi_range(5, height - 6))
+			var d := c.distance_to(home)
+			if d < 10 or d > 26 or c.distance_to(home + Vector2i(10, 8)) < 6:
+				continue
+			if relics.keys().any(func(p): return p.distance_to(c) < 6) or lost_bands.keys().any(func(p): return p.distance_to(c) < 7) \
+					or placed.any(func(p): return p.distance_to(c) < 10):
+				continue
+			var ok := true
+			for y in range(-2, 3):
+				for x in range(-2, 3):
+					var t := get_tile(c + Vector2i(x, y))
+					if t != Tiles.ROCK and t != Tiles.GOLD:
+						ok = false
+			if not ok:
+				continue
+			for y in range(-1, 2):
+				for x in range(-1, 2):
+					_put(c + Vector2i(x, y), Tiles.DIRT)
+					ruins[c + Vector2i(x, y)] = kind
+			placed.append(c)
 			break
 
 func _put(c: Vector2i, t: int) -> void:
@@ -863,6 +900,10 @@ func _redraw() -> void:
 			per_key[parts[i]].append(pos)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
+	# Broken columns mark ancient ruins you have seen but not yet claimed.
+	for c in ruins:
+		if is_revealed(c) and (c.x + c.y) % 2 == 0:
+			per_key["ruin_column"].append(cell_to_world(c) + Vector3(0.22, 0, -0.18))
 	# Relics glow on their pedestals once you have seen them.
 	for c in relics:
 		if is_revealed(c):
@@ -1020,6 +1061,24 @@ func _build_layers() -> void:
 	om.emission_energy_multiplier = 2.0
 	orb.material = om
 	_layers["relic_glow"] = _make_layer(orb)
+	var col := CylinderMesh.new()
+	col.top_radius = 0.1
+	col.bottom_radius = 0.13
+	col.height = 0.55
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.78, 0.75, 0.66)
+	col.material = cm
+	var col_mesh := ArrayMesh.new()
+	var cst := SurfaceTool.new()
+	cst.create_from(col, 0)
+	var carr := cst.commit_to_arrays()
+	var cv: PackedVector3Array = carr[Mesh.ARRAY_VERTEX]
+	for i in cv.size():
+		cv[i].y += 0.275
+	carr[Mesh.ARRAY_VERTEX] = cv
+	col_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, carr)
+	col_mesh.surface_set_material(0, cm)
+	_layers["ruin_column"] = _make_layer(col_mesh)
 	var mark_box := BoxMesh.new()
 	mark_box.size = Vector3(1.04, Config.WALL_HEIGHT + 0.04, 1.04)
 	mark_box.material = TileArt.overlay_material(Color(1.0, 0.85, 0.2, 0.35))

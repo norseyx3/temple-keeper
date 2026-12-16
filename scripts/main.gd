@@ -2146,6 +2146,18 @@ func _build_gate() -> void:
 		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
 
 	map.relic_found.connect(on_relic_found)
+	map.ruin_claimed.connect(on_ruin_claimed)
+
+var _ruin_announced := {}
+
+func on_ruin_claimed(c: Vector2i, r: int) -> void:
+	## An Acolyte claimed a tile of an ancient room: it is yours, free (v0.4.113).
+	Effects.sparkle(self, GameMap.cell_to_world(c) + Vector3(0, 0.4, 0), Color(0.9, 0.85, 0.6))
+	if _ruin_announced.has(r):
+		return
+	_ruin_announced[r] = true
+	Sfx.at("chime", GameMap.cell_to_world(c))
+	announce("Your Acolytes reclaim an ancient %s! Each tile they claim there is yours for free." % Rooms.INFO[r]["label"], Color(0.95, 0.9, 0.6), GameMap.cell_to_world(c))
 
 func on_relic_found(c: Vector2i, id: String) -> void:
 	var at := GameMap.cell_to_world(c)
@@ -2281,6 +2293,8 @@ func _describe_under(mp: Vector2) -> String:
 			text += "   " + room_use_text(rr)
 	elif t == Tiles.ORICHALCUM:
 		text = "Orichalcum seam: never runs out. Mark it and Acolytes mine %d gold a chunk until you unmark it" % Config.ORICHALCUM_GOLD
+	elif map.ruins.has(c) and map.is_revealed(c):
+		text = "Ruins of an ancient %s. Claim the floor and the room is yours for free" % Rooms.INFO[map.ruins[c]]["label"]
 	elif map.relics.has(c):
 		var ri: Dictionary = Config.RELICS[map.relics[c]]
 		text = "Relic: %s (%s). An Acolyte claiming this tile takes it" % [ri["name"], ri["text"]]
@@ -2348,7 +2362,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
 
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
-[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
+[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold.
