@@ -61,6 +61,10 @@ const GAZE_STUN := 4.0            # Gorgon's Gaze: stuns Tidecallers within GAZE
 const GAZE_RADIUS := 1.6
 const GAZE_REARM := 15.0          # ...then rests this long
 const ORACLE_SHRINE_MIN := 9     # Shrine tiles needed to attract Oracles
+const CYCLOPS_FORGE_MIN := 9      # Forge tiles needed to attract Cyclopes
+const FORGE_ARMS_TIME := 40.0     # Cyclops-seconds of forging to make one set of Bronze Arms
+const ARMS_DAMAGE := 0.25         # Bronze Arms: +25% damage...
+const ARMS_HP := 0.2              # ...and +20% health
 
 # Follower needs
 const START_MOOD := 70.0
@@ -92,6 +96,7 @@ const ZEUS_MOOD_RATE := 1.5      # extra mood per second near Zeus
 const ACOLYTE_STATS := [40.0, 3.0, 1.3, 1.2]
 const HOPLITE_STATS := [100.0, 12.0, 1.4, 1.0]
 const ORACLE_STATS := [60.0, 7.0, 3.5, 1.4]   # weak ranged magic
+const CYCLOPS_STATS := [170.0, 15.0, 1.4, 1.5]   # big, slow, hits hard
 const ARCHER_STATS := [70.0, 10.0, 4.5, 1.2]  # bows: fragile, hit from afar
 const ZEUS_STATS := [300.0, 25.0, 1.6, 0.9]   # about three Hoplites
 const FEED_HEAL := 40.0          # hp an olive restores
@@ -104,7 +109,7 @@ const FESTIVAL_MOOD := 20.0      # ...and every follower cheers up this much
 const HARVEST_OLIVES := 8
 const CALM_SEAS_DELAY := 60.0    # the next raid comes this much later
 const STORM_SURGE_HURRY := 45.0  # ...or this much sooner
-const FLEE_HP := {0: 0.2, 1: 0.3, 2: 0.3, 3: 0.4}   # followers break off a fight below this share of hp (Hoplite, Oracle, Archer, Supplicant)...
+const FLEE_HP := {0: 0.2, 1: 0.3, 2: 0.3, 3: 0.4, 4: 0.15}   # followers break off a fight below this share of hp (Hoplite, Oracle, Archer, Supplicant)...
 const FLEE_TIME := 6.0           # ...and ignore enemies this long while they run to bed
 const WOUNDED_REST_HP := 0.5     # out of combat, followers below this share of hp go to bed to heal
 

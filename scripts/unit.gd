@@ -226,6 +226,12 @@ static func cyl(top: float, bottom: float, h: float) -> CylinderMesh:
 	c.height = h
 	return c
 
+static func sphere(r: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	return m
+
 static func prism(size: Vector3) -> PrismMesh:
 	var p := PrismMesh.new()
 	p.size = size

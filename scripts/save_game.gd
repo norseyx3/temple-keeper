@@ -28,7 +28,7 @@ static func capture(g) -> Dictionary:
 			if g.hand.has(f):
 				p = g.zeus.position if not g.zeus.dead else GameMap.cell_to_world(m.throne_cells[7])
 			followers.append({"kind": f.kind, "x": p.x, "z": p.z, "hp": f.hp, "xp": f.xp, "level": f.level,
-				"hunger": f.hunger, "energy": f.energy, "mood": f.mood})
+				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed})
 	var enemies := []
 	for e in g.enemies:
 		if is_instance_valid(e) and not e.dead:
@@ -50,7 +50,7 @@ static func capture(g) -> Dictionary:
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
 		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
-		"raid_in": g.raid_in, "raids_sent": g.raids_sent,
+		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "forge_progress": g.forge_progress,
 		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
 			"respawn_in": g.zeus_respawn_in, "level": g.zeus.level, "kills": g.zeus.kills},
 		"poseidon": {"x": g.poseidon.position.x, "z": g.poseidon.position.z, "hp": g.poseidon.hp,
@@ -134,6 +134,7 @@ static func apply(g, d: Dictionary) -> void:
 		g._throne_alarm = 999.0
 		g.throne_hp = th + 0.001 if th > 0.0 else 0.001
 		g.damage_throne(0.001 if th > 0.0 else 1.0)
+	g.forge_progress = float(d.get("forge_progress", 0.0))
 	var rth := float(d["rival_throne_hp"])
 	if rth <= 0.0:
 		g.rival_throne_hp = 0.001
@@ -147,6 +148,8 @@ static func apply(g, d: Dictionary) -> void:
 	for f in d["followers"]:
 		var u: Follower = g.spawn_follower(int(f["kind"]), Vector2i.ZERO)
 		u.position = Vector3(float(f["x"]), 0, float(f["z"]))
+		if f.get("armed", false):
+			u.give_arms()
 		u.set_level(int(f["level"]), float(f["xp"]))
 		u.hp = minf(float(f["hp"]), u.max_hp)
 		u.hunger = float(f["hunger"])

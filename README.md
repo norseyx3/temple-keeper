@@ -9,7 +9,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 
 ## How followers work
 
-- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
+- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles; Cyclopes need a Forge of 9+ tiles, where they hammer out Bronze Arms (+25% damage, +20% health) for your other followers, Hoplites first. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
 - **Needs:** Olive Grove trees drop olives on the floor; hungry followers fetch and eat them on their own. You can also pick up an olive and right-click it onto a follower to feed them instantly. Tired followers sleep in their own Dormitory bed. No bed or starving = mood falls.
 - **Work:** Hoplites train in the Barracks (training costs 1 Offering every 2 seconds each; with no Offerings they learn nothing); Oracles pray at the Shrine for Faith. The Throne also makes a little Faith.
 - **Wages:** every 2 minutes, Hoplites cost 30 and Oracles 40 Offerings. Unpaid followers get much unhappier; at zero mood they walk out.
@@ -36,6 +36,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Hold Q / E | Rotate |
 | 1 to 5, 0, - and =, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks, Penitentiary, Bronze Door, Archery Range), then left-drag on claimed floor to paint it |
 | U | Statue of Zeus: cheers up followers within 4 tiles and adds a little Faith |
+| K | Forge: brings Cyclopes (9+ tiles), who forge Bronze Arms for your followers |
 | T / Y | Spike Trap / Gorgon's Gaze: paint traps onto claimed floor like rooms |
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |

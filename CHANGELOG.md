@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.72: the Forge and the Cyclopes (iteration)
+- New room, the **Forge** (key K, 125 gold a tile). A Forge of 9+ tiles brings **Cyclopes** through the Pilgrim Gate: big, slow, tough fighters (170 hp, heavy hammer, wage 50).
+- Cyclopes work the Forge. Every 40 seconds of forging (faster in a neat, walled Forge, or with Favor or Zeus nearby) makes one set of **Bronze Arms** for a follower: +25% damage and +20% health, shown as a bronze breastplate. Hoplites get theirs first, then Archers, Oracles and Supplicants, highest level first.
+- A Wall Breaker converted in the Penitentiary now becomes a Cyclops.
+- Followers tab: a Cyclopes row with how far along the next Bronze Arms are, and an "armed" count per kind. Tooltips show Bronze Arms. Saves keep both.
+
 ## v0.4.71: Eagle's Sight (iteration)
 - New power, **Eagle's Sight** (key B, 100 Faith, unlocks after 200 Faith earned): click anywhere on the map, even unseen rock, and Zeus's eagle reveals everything within 5 tiles for good. Good for scouting gem seams, the rival temple, or a raid's tunnel before it arrives.
 - Help screen and README list the new key.

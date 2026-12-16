@@ -248,7 +248,7 @@ func _followers_tab() -> Control:
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
-	for key in ["Acolyte", "Hoplite", "Oracle", "Archer", "Supplicant"]:
+	for key in ["Acolyte", "Hoplite", "Oracle", "Archer", "Cyclops", "Supplicant"]:
 		var b := _button("")
 		b.add_theme_font_size_override("font_size", 13)
 		b.gui_input.connect(func(e: InputEvent):
@@ -356,18 +356,25 @@ func _refresh_followers() -> void:
 		var acts := {}
 		var mood := 0.0
 		var top_level := 1
+		var armed := 0
 		for u in list:
 			var a: String = u.activity()
 			acts[a] = acts.get(a, 0) + 1
 			if u is Follower:
 				mood += u.mood
 				top_level = maxi(top_level, u.level)
+				if u.armed:
+					armed += 1
 		var parts: Array[String] = []
 		for a in acts:
 			parts.append("%s %d" % [a.to_lower(), acts[a]])
-		var head := "%s  x%d" % [key + "s", list.size()]
+		var head := "%s  x%d" % ["Cyclopes" if key == "Cyclops" else key + "s", list.size()]
 		if key != "Acolyte" and list.size() > 0:
 			head += "   mood %d%%   best lvl %d" % [int(mood / list.size()), top_level]
+			if armed > 0:
+				head += "   armed %d" % armed
+		if key == "Cyclops" and list.size() > 0:
+			head += "\n  next Bronze Arms %d%%" % int(100.0 * game.forge_progress / Config.FORGE_ARMS_TIME)
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
 
 func _tile_color(map: GameMap, c: Vector2i) -> Color:

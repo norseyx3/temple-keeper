@@ -673,6 +673,38 @@ const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge"]
 var omen_in := Config.OMEN_FIRST
 var festival_left := 0.0
 
+# ---------- the Forge (v0.4.72) ----------
+
+var forge_progress := 0.0
+
+func forge_work(amount: float) -> void:
+	## A Cyclops hammering at the Forge. Every FORGE_ARMS_TIME of work arms one follower.
+	var target := _next_unarmed()
+	if target == null:
+		forge_progress = minf(forge_progress + amount, Config.FORGE_ARMS_TIME)
+		return
+	forge_progress += amount
+	if forge_progress >= Config.FORGE_ARMS_TIME:
+		forge_progress -= Config.FORGE_ARMS_TIME
+		target.give_arms()
+		stats["armed"] = stats.get("armed", 0) + 1
+		Sfx.at("hit", target.position)
+		Effects.pop(self, target.position + Vector3(0, 1.5, 0), "Bronze Arms!", Color(0.95, 0.7, 0.35), true)
+		announce("The Cyclopes forged Bronze Arms for a %s." % target.kind_name(), Color(0.95, 0.75, 0.45), target.position)
+
+func _next_unarmed() -> Follower:
+	## Hoplites first (they hold the line), then Archers, Oracles, Supplicants. Highest level first.
+	var best: Follower = null
+	var best_score := -INF
+	const ORDER := {0: 400.0, 2: 300.0, 1: 200.0, 3: 100.0, 4: 0.0}
+	for f in followers:
+		if is_instance_valid(f) and not f.armed and f.state != Follower.State.LEAVING and not f.dead:
+			var sc: float = ORDER.get(f.kind, 0.0) + f.level
+			if sc > best_score:
+				best_score = sc
+				best = f
+	return best
+
 func _tick_omens(delta: float) -> void:
 	festival_left = maxf(0.0, festival_left - delta)
 	omen_in -= delta
@@ -890,6 +922,8 @@ func convert_prisoner(e: Enemy) -> void:
 		kind = Follower.Kind.ORACLE
 	elif e.kind == Enemy.Kind.HARPOONER:
 		kind = Follower.Kind.ARCHER
+	elif e.kind == Enemy.Kind.BREAKER:
+		kind = Follower.Kind.CYCLOPS   # a reformed Wall Breaker swings a hammer for Zeus now
 	var c := e.cell_in_prison
 	if e.kind == Enemy.Kind.DIGGER:
 		# A converted Tide Digger becomes one of your Acolytes.
@@ -1065,6 +1099,8 @@ func eligible_kinds() -> Array[int]:
 		kinds.append(Follower.Kind.ORACLE)
 	if map.room_count(Rooms.RANGE) >= Config.ARCHER_RANGE_MIN:
 		kinds.append(Follower.Kind.ARCHER)
+	if map.room_count(Rooms.FORGE) >= Config.CYCLOPS_FORGE_MIN:
+		kinds.append(Follower.Kind.CYCLOPS)
 	return kinds
 
 func gate_status() -> String:
@@ -1073,7 +1109,7 @@ func gate_status() -> String:
 	if eligible_kinds().is_empty():
 		if supplicant_room():
 			return "open to Supplicants"
-		return "needs a Barracks, Shrine or Archery Range, or free temple floor"
+		return "needs a Barracks, Shrine, Archery Range or Forge, or free temple floor"
 	if map.free_beds() <= 0:
 		return "needs free beds"
 	return "open"
@@ -1350,6 +1386,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_T: set_room_tool(Rooms.SPIKES)
 			KEY_Y: set_room_tool(Rooms.GAZE)
 			KEY_U: set_room_tool(Rooms.STATUE)
+			KEY_K: set_room_tool(Rooms.FORGE)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				quicksave()
@@ -1707,7 +1744,7 @@ func _room_preview_text() -> String:
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
-		return "%s (level %d): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.kind_name(), u.level, u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
+		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.kind_name(), u.level, ", Bronze Arms" if u.armed else "", u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
 	if u is Acolyte:
 		return "Acolyte: " + u.activity()
 	if u is Enemy:
@@ -1777,8 +1814,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job.
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles and a 6-tile Archery Range brings Archers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.

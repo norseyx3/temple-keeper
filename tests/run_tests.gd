@@ -806,6 +806,21 @@ func _rival_faith() -> void:
 		var zv: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, -2))
 		zv.take_damage(1e6, main.zeus)
 	check(main.zeus.level == zl_lv + 1 and main.zeus.max_hp > zl_hp * 1.1, "Zeus levels up from his own kills (level %d, %d hp)" % [main.zeus.level, int(main.zeus.max_hp)])
+	# Forge (v0.4.72): Cyclopes forge Bronze Arms for other followers.
+	var cy: Follower = main.spawn_follower(Follower.Kind.CYCLOPS, main.map.throne_cells[4] + Vector2i(0, 2))
+	check(cy.kind_name() == "Cyclops" and cy.max_hp >= Config.CYCLOPS_STATS[0], "A Cyclops joins with %d hp" % int(cy.max_hp))
+	var arm_target: Follower = main._next_unarmed()
+	if arm_target:
+		var forge_dmg: float = arm_target.damage
+		var fhp0: float = arm_target.max_hp
+		main.forge_progress = 0.0
+		main.forge_work(Config.FORGE_ARMS_TIME + 1.0)
+		check(arm_target.armed and arm_target.damage > forge_dmg * 1.2 and arm_target.max_hp > fhp0 * 1.15, "Forging arms a %s (dmg %.1f -> %.1f)" % [arm_target.kind_name(), forge_dmg, arm_target.damage])
+		var lvl: int = arm_target.level
+		arm_target.set_level(lvl, arm_target.xp)
+		check(arm_target.damage > forge_dmg * 1.2, "Bronze Arms survive a stat refresh")
+	main.followers.erase(cy)
+	cy.queue_free()
 	main._wall_alert_at = -1000.0
 	main.event_ping = 0.0
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))

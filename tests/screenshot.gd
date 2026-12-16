@@ -89,6 +89,15 @@ func _run() -> void:
 		var line := [main.spawn_acolyte(row), main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(1, 0)),
 			main.spawn_follower(Follower.Kind.ORACLE, row + Vector2i(2, 0)),
 			main.spawn_enemy(Enemy.Kind.RAIDER, row + Vector2i(3, 0), true), main.spawn_enemy(Enemy.Kind.PRIEST, row + Vector2i(4, 0), true)]
+		for c in [row + Vector2i(0, 1), row + Vector2i(1, 1), row + Vector2i(2, 1)]:
+			main.map.set_tile(c, Tiles.CLAIMED)
+			main.map.place_room(c, Rooms.FORGE)
+		main.map._dirty = true
+		var cy: Follower = main.spawn_follower(Follower.Kind.CYCLOPS, row + Vector2i(0, 1))
+		var ah: Follower = main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(2, 1))
+		ah.give_arms()
+		line.append(cy)
+		line.append(ah)
 		for u in line:
 			u.set_process(false)
 			u.rotation.y = 0.0

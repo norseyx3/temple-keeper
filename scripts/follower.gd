@@ -3,7 +3,7 @@ extends Unit
 ## A devotee who joined your faith: picks up olives to eat, sleeps in the Dormitory,
 ## trains (Hoplite) or prays (Oracle), expects wages, and leaves if unhappy.
 
-enum Kind { HOPLITE, ORACLE, ARCHER, SUPPLICANT }
+enum Kind { HOPLITE, ORACLE, ARCHER, SUPPLICANT, CYCLOPS }
 const KINDS := {
 	Kind.HOPLITE: {"name": "Hoplite", "color": Color(0.72, 0.36, 0.22), "speed": 2.6, "wage": 30, "work_room": Rooms.BARRACKS, "stats": Config.HOPLITE_STATS},
 	Kind.ORACLE:  {"name": "Oracle",  "color": Color(0.62, 0.52, 0.88), "speed": 2.2, "wage": 40, "work_room": Rooms.SHRINE, "stats": Config.ORACLE_STATS},
@@ -11,6 +11,8 @@ const KINDS := {
 	# Supplicants come when you have none of the rooms the others need, only temple floor.
 	# They need no bed and pray beside the Throne.
 	Kind.SUPPLICANT: {"name": "Supplicant", "color": Color(0.66, 0.6, 0.5), "speed": 2.4, "wage": 10, "work_room": -1, "stats": Config.SUPPLICANT_STATS},
+	# Cyclopes come for a big Forge and hammer out Bronze Arms for your other followers.
+	Kind.CYCLOPS: {"name": "Cyclops", "color": Color(0.55, 0.5, 0.42), "speed": 2.0, "wage": 50, "work_room": Rooms.FORGE, "stats": Config.CYCLOPS_STATS},
 }
 const NONE := Vector2i(-1, -1)
 
@@ -25,6 +27,9 @@ var mood := Config.START_MOOD
 var bed := NONE
 var _train_debt := 0.0
 var unpaid_training := false   # Offerings ran out: training teaches nothing
+var armed := false             # wears Bronze Arms from the Forge (v0.4.72)
+var _arms_part: MeshInstance3D
+var _body_y := 0.475
 var xp := 0.0
 var level := 1
 var follow_zeus := 0.0   # seconds left following Zeus
@@ -54,13 +59,21 @@ func _ready() -> void:
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])
 	_rng.randomize()
-	_body = add_body(KINDS[kind]["color"], 0.22, 0.95)
+	var big := kind == Kind.CYCLOPS
+	_body = add_body(KINDS[kind]["color"], 0.3 if big else 0.22, 1.25 if big else 0.95)
+	_body_y = _body.position.y
 	var bronze := Color(0.8, 0.6, 0.3)
 	if kind == Kind.HOPLITE:
 		add_part(cyl(0.2, 0.2, 0.04), Vector3(-0.25, 0.55, 0.05), bronze, Vector3(0, 0, 90), true)   # round shield
 		add_part(cyl(0.015, 0.015, 1.3), Vector3(0.26, 0.65, 0.05), Color(0.45, 0.32, 0.2))       # spear shaft
 		add_part(prism(Vector3(0.07, 0.14, 0.02)), Vector3(0.26, 1.36, 0.05), bronze, Vector3.ZERO, true)
 		_crest = add_part(box(Vector3(0.05, 0.1, 0.34)), Vector3(0, 1.0, -0.02), Color(0.75, 0.15, 0.12))  # helmet crest
+	elif kind == Kind.CYCLOPS:
+		add_part(sphere(0.09), Vector3(0, 1.08, 0.27), Color(0.95, 0.93, 0.85), Vector3.ZERO, true)   # the one eye
+		add_part(sphere(0.045), Vector3(0, 1.08, 0.34), Color(0.15, 0.1, 0.08))
+		add_part(cyl(0.025, 0.025, 0.8), Vector3(0.36, 0.55, 0.05), Color(0.42, 0.3, 0.2))          # hammer haft
+		add_part(box(Vector3(0.24, 0.14, 0.14)), Vector3(0.36, 0.98, 0.05), Color(0.35, 0.35, 0.38), Vector3.ZERO, true)
+		add_part(box(Vector3(0.5, 0.3, 0.06)), Vector3(0, 0.55, 0.29), Color(0.42, 0.3, 0.2))     # leather apron
 	elif kind == Kind.SUPPLICANT:
 		add_part(cyl(0.015, 0.015, 1.0), Vector3(0.24, 0.5, 0.05), Color(0.5, 0.4, 0.28))          # walking stick
 		add_part(cyl(0.09, 0.06, 0.05), Vector3(-0.2, 0.55, 0.12), Color(0.55, 0.4, 0.3))          # offering bowl
@@ -140,6 +153,8 @@ func _process(delta: float) -> void:
 			if kind == Kind.SUPPLICANT:
 				game.faith += Config.SUPPLICANT_FAITH_RATE * delta * strength()
 			var room_k := map.room_mult(cell()) if map.room_at(cell()) == KINDS[kind]["work_room"] else 1.0
+			if kind == Kind.CYCLOPS and map.room_at(cell()) == Rooms.FORGE:
+				game.forge_work(delta * strength() * room_k)
 			if kind == Kind.ORACLE:
 				game.faith += Config.ORACLE_FAITH_RATE * delta * strength() * room_k * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 					* (2.0 if game.festival_left > 0.0 else 1.0)
@@ -160,7 +175,7 @@ func _process(delta: float) -> void:
 				if unpaid_training:
 					learn = 0.0
 			gain_xp(learn)
-			_body.position.y = 0.475 + absf(sin(_timer * 6.0)) * 0.05
+			_body.position.y = _body_y + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()
 	_orb_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.95, 0.4), mood / 100.0)
@@ -265,7 +280,7 @@ func _lie_down() -> void:
 func _end_activity() -> void:
 	_release()
 	_body.rotation.x = 0.0
-	_body.position.y = 0.475
+	_body.position.y = _body_y
 	state = State.IDLE
 	_think = 0.2
 
@@ -278,6 +293,7 @@ func activity() -> String:
 		_ when follow_zeus > 0.0: return "Following Zeus"
 		State.EATING: return "Eating"
 		State.SLEEPING: return "Sleeping"
+		State.WORKING when kind == Kind.CYCLOPS: return "Forging Bronze Arms"
 		State.WORKING: return "Praying" if kind == Kind.ORACLE or kind == Kind.SUPPLICANT else ("Training, but there are no Offerings to pay for it" if unpaid_training else "Training")
 		State.LEAVING: return "Leaving"
 		State.MOVING:
@@ -303,7 +319,7 @@ func _check_fight(delta: float) -> bool:
 	if _fight_think <= 0.0:
 		_fight_think = 0.3
 		if foe == null:
-			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT else Config.ORACLE_AGGRO_RANGE
+			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT or kind == Kind.CYCLOPS else Config.ORACLE_AGGRO_RANGE
 			foe = game.nearest_enemy(position, r)
 			if foe == null:   # every follower now attacks Poseidon's Throne when close (ian, v0.4.54)
 				_throne_foe = game.rival_throne_near(position, r)
@@ -355,18 +371,34 @@ func set_level(new_level: int, new_xp: float) -> void:
 	## Quiet version of levelling up, for loading a saved game.
 	level = clampi(new_level, 1, Config.LEVEL_XP.size())
 	xp = new_xp
-	var base: Array = KINDS[kind]["stats"]
-	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1))
-	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
+	_apply_stats()
 	_color_crest()
+
+func _apply_stats() -> void:
+	## Base stats, scaled by level and Bronze Arms.
+	var base: Array = KINDS[kind]["stats"]
+	var arms_hp := 1.0 + (Config.ARMS_HP if armed else 0.0)
+	var arms_dmg := 1.0 + (Config.ARMS_DAMAGE if armed else 0.0)
+	max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1)) * arms_hp
+	damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1)) * arms_dmg
+
+func give_arms() -> void:
+	## A Cyclops finished a set of Bronze Arms for this follower.
+	if armed:
+		return
+	armed = true
+	var old_max := max_hp
+	_apply_stats()
+	hp = minf(max_hp, hp + (max_hp - old_max))
+	_update_hp_bar()
+	if _arms_part == null:
+		_arms_part = add_part(box(Vector3(0.34, 0.26, 0.08)), Vector3(0, 0.68, 0.21 if kind != Kind.CYCLOPS else 0.3), Color(0.82, 0.6, 0.28), Vector3.ZERO, true)   # bronze breastplate
 
 func gain_xp(n: float) -> void:
 	xp += n
 	while level < Config.LEVEL_XP.size() and xp >= Config.LEVEL_XP[level]:
 		level += 1
-		var base: Array = KINDS[kind]["stats"]
-		max_hp = base[0] * (1.0 + Config.LEVEL_HP_GAIN * (level - 1))
-		damage = base[1] * (1.0 + Config.LEVEL_DAMAGE_GAIN * (level - 1))
+		_apply_stats()
 		hp = max_hp
 		_update_hp_bar()
 		_color_crest()
