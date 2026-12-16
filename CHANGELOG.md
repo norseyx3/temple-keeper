@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.138: Defectors (iteration)
+- From 150 Renown, each raid has a chance (Renown/1000, at most 50%) that one raider is secretly wavering: when it reaches your temple floor it throws down its weapon and joins you on the spot.
+- Captured or defecting Hippocamp Riders now become Centaurs (they used to become Hoplites).
+
 ## v0.4.137: Raid arrow (iteration)
 - While a raid is on its way and off screen, an orange "→ Raid →" marker sits on the edge of the view pointing toward it. It disappears once the raiders are in view, or once the raid is beaten, captured or fleeing.
 

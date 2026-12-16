@@ -22,7 +22,8 @@ var kind := Kind.RAIDER
 var game: Node
 var guard := false          # stays home and defends the rival temple
 var home := Vector2i.ZERO
-var fleeing := false       # badly hurt raiders run home to heal and join the garrison (v0.4.110)
+var fleeing := false
+var defector := false     # awed by your renown, it changes sides on reaching your temple (v0.4.138)       # badly hurt raiders run home to heal and join the garrison (v0.4.110)
 var foe: Unit = null
 var _route: Array[Vector2i] = []
 var _dig_left := 0.0
@@ -217,6 +218,9 @@ func _process(delta: float) -> void:
 		_think = 0.4
 		_choose_target()
 		if not guard and map.is_owned(cell()):
+			if defector and not fleeing:
+				game.defect(self)
+				return
 			game.intruder_alert(position)
 	if kind == Kind.PRIEST and _try_heal():
 		return

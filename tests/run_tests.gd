@@ -1256,6 +1256,14 @@ func _rival_faith() -> void:
 	check(main.zeus.foe == zd_e, "An idle Zeus near the Throne comes to defend it")
 	main.zeus.foe = null
 	zd_e.take_damage(1e6)
+	# Defectors (v0.4.138).
+	var df_e: Enemy = main.spawn_enemy(Enemy.Kind.RIDER, home + Vector2i(-2, 2))
+	await frames(1)
+	var df_n: int = main.followers.size()
+	var df_f: Follower = main.defect(df_e)
+	check(df_f.kind == Follower.Kind.CENTAUR and main.followers.size() == df_n + 1 and not main.enemies.has(df_e), "A defecting Rider joins you as a Centaur")
+	main.followers.erase(df_f)
+	df_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
