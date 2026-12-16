@@ -4,13 +4,37 @@ extends RefCounted
 ## otherwise the tile falls back to a flat placeholder colour. See docs/ART_SPEC.md.
 
 const ART_DIR := "res://art/tiles/"
+## Art belonging to one god is named after the god (v0.4.145, ian): zeus_floor.png, not
+## claimed.png. Internal tile key -> file name prefix. Old names still load as a fallback.
+const GOD_FILES := {
+	"rival_throne_floor": "poseidon_throne",
+	"rival_floor": "poseidon_floor",
+	"throne_floor": "zeus_throne",
+	"claimed": "zeus_floor",
+	"fortified": "zeus_wall",
+}
+
+
+static func path(name: String) -> String:
+	## The PNG for an art name (e.g. "fortified_top_2" -> zeus_wall_top_2.png), or "" if none.
+	for old in GOD_FILES:
+		if name == old or name.begins_with(old + "_"):
+			var p: String = ART_DIR + GOD_FILES[old] + name.substr(old.length()) + ".png"
+			if ResourceLoader.exists(p):
+				return p
+			break
+	var legacy := ART_DIR + name + ".png"
+	return legacy if ResourceLoader.exists(legacy) else ""
+
+static func has(name: String) -> bool:
+	return path(name) != ""
 
 
 static func material(file_name: String, fallback: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	var path := ART_DIR + file_name + ".png"
-	if ResourceLoader.exists(path):
-		m.albedo_texture = load(path)
+	var p := path(file_name)
+	if p != "":
+		m.albedo_texture = load(p)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	else:
 		m.albedo_color = fallback
@@ -37,7 +61,7 @@ static func variant_count(key: String, block: bool) -> int:
 		var names := [key + "_top_%d" % v, key + "_side_%d" % v] if block else [key + "_%d" % v]
 		var found := false
 		for nm in names:
-			if ResourceLoader.exists(ART_DIR + nm + ".png"):
+			if has(nm):
 				found = true
 		if not found:
 			break
@@ -46,7 +70,7 @@ static func variant_count(key: String, block: bool) -> int:
 
 
 static func _variant_file(name: String, v: int) -> String:
-	if v > 1 and ResourceLoader.exists(ART_DIR + name + "_%d.png" % v):
+	if v > 1 and has(name + "_%d" % v):
 		return name + "_%d" % v
 	return name
 

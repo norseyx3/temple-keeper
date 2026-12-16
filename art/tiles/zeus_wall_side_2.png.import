@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb37uajyjr07"
-path="res://.godot/imported/fortified_side.png-9919b5a37056ba31bee77f336b95d5fe.ctex"
+uid="uid://cmnowmimku2y5"
+path="res://.godot/imported/zeus_wall_side_2.png-2a676c162158a067919dae9b2b78c8f5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tiles/fortified_side.png"
-dest_files=["res://.godot/imported/fortified_side.png-9919b5a37056ba31bee77f336b95d5fe.ctex"]
+source_file="res://art/tiles/zeus_wall_side_2.png"
+dest_files=["res://.godot/imported/zeus_wall_side_2.png-2a676c162158a067919dae9b2b78c8f5.ctex"]
 
 [params]
 

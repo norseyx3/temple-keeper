@@ -1,7 +1,7 @@
 class_name WallTiles
 extends RefCounted
 ## Joins fortified wall tops to their neighbours (v0.4.55, ian's ask).
-## Everything is cut from ian's one art/tiles/fortified_top.png at runtime, so redrawing
+## Everything is cut from ian's one art/tiles/zeus_wall_top.png at runtime, so redrawing
 ## that single file updates every piece:
 ##   - the decorated band along its top edge (rows 0-4) is drawn on every side that faces
 ##     something other than wall, rotated to fit;
@@ -32,7 +32,7 @@ static var _cache := {}
 
 
 static func available() -> bool:
-	return ResourceLoader.exists(TileArt.ART_DIR + "fortified_top.png")
+	return TileArt.has("fortified_top")
 
 
 static func mask_at(map, c: Vector2i) -> int:
@@ -61,15 +61,15 @@ static func texture(mask: int, ivy: int) -> ImageTexture:
 static func _load_base() -> void:
 	if _base:
 		return
-	var tex: Texture2D = load(TileArt.ART_DIR + "fortified_top.png")
+	var tex: Texture2D = load(TileArt.path("fortified_top"))
 	_base = tex.get_image()
 	if _base.is_compressed():
 		_base.decompress()
 	_base.convert(Image.FORMAT_RGBA8)
 	# The stone inside the frame is ian's rock top, pixel for pixel, so the cobbles line up
 	# with the uncut rock next to the wall (v0.4.57).
-	if ResourceLoader.exists(TileArt.ART_DIR + "rock_top.png"):
-		var rt: Texture2D = load(TileArt.ART_DIR + "rock_top.png")
+	if TileArt.has("rock_top"):
+		var rt: Texture2D = load(TileArt.path("rock_top"))
 		_fill = rt.get_image()
 		if _fill.is_compressed():
 			_fill.decompress()

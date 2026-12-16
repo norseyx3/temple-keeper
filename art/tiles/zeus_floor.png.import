@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdi3w1mbi8bpm"
-path="res://.godot/imported/claimed.png-ea3fedccb4a91a8d5b1756fdfc8c5b73.ctex"
+uid="uid://5w77hil522eh"
+path="res://.godot/imported/zeus_floor.png-64fe9c7e52409e006e2edc6db222ee2c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tiles/claimed.png"
-dest_files=["res://.godot/imported/claimed.png-ea3fedccb4a91a8d5b1756fdfc8c5b73.ctex"]
+source_file="res://art/tiles/zeus_floor.png"
+dest_files=["res://.godot/imported/zeus_floor.png-64fe9c7e52409e006e2edc6db222ee2c.ctex"]
 
 [params]
 
