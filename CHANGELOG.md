@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.95: defiled gate (iteration)
+- Tide Priests in a raid now make for your Pilgrim Gate instead of your Throne. If one stands at the gate for 8 seconds it defiles it: no more pilgrims arrive until an Acolyte claims it again (they do so on their own when it touches your floor). Guard the gate, or catch Priests on the way.
+
 ## v0.4.94: room to swing (iteration)
 - Followers trading blows now spread out a little instead of piling onto one spot, so fights read better and you can see how many are fighting. They never step onto a Bronze Door while doing it.
 - The Tidewyrm now rises just south of Poseidon's Throne, clear of Poseidon himself.

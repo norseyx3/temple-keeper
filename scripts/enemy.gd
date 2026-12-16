@@ -33,6 +33,7 @@ var captive_left := 0.0
 var carrier: Node3D = null  # the Acolyte carrying it, or the player's hand
 var cell_in_prison := Vector2i(-1, -1)
 var convert_left := 0.0
+var _desecrate := 0.0       # v0.4.95: Tide Priests defile a claimed Pilgrim Gate
 var thief := false          # v0.4.69: makes for your Treasury, grabs Offerings and runs home
 var loot := 0
 var _sack: MeshInstance3D
@@ -172,6 +173,8 @@ func _process(delta: float) -> void:
 		return
 	if thief and _thief_tick(delta):
 		return
+	if kind == Kind.PRIEST and map.gate_owned and _gate_tick(delta):
+		return
 	# Raid: tunnel to the Throne and smash it.
 	var throne: Vector2i = map.nearest_throne_cell(cell())
 	if game.throne_hp > 0.0 and Vector2(throne - cell()).length() <= 1.5:
@@ -180,6 +183,21 @@ func _process(delta: float) -> void:
 			game.damage_throne(damage * strength())
 		return
 	_advance(delta, throne)
+
+func _gate_tick(delta: float) -> bool:
+	## Priests make for your Pilgrim Gate and defile it, so no more followers arrive until it's reclaimed.
+	var g: Vector2i = map.gate_center()
+	if Vector2(g - cell()).length() > 1.5:
+		_advance(delta, g)
+		return true
+	_desecrate += delta * strength()
+	var to_g := GameMap.cell_to_world(g) - position
+	if to_g.length() > 0.05:
+		rotation.y = atan2(to_g.x, to_g.z)
+	if _desecrate >= Config.DESECRATE_TIME:
+		_desecrate = 0.0
+		game.desecrate_gate(self)
+	return true
 
 # ---------- Tide Thieves ----------
 

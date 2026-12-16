@@ -958,6 +958,15 @@ func _rival_faith() -> void:
 	check(main.focus_needy() != null, "N finds a follower in need")
 	main.followers.erase(nd)
 	nd.queue_free()
+	# Gate desecration (v0.4.95).
+	var gate_was: bool = main.map.gate_owned
+	main.map.gate_owned = true
+	var dp: Enemy = main.spawn_enemy(Enemy.Kind.PRIEST, main.map.gate_center())
+	main.desecrate_gate(dp)
+	check(not main.map.gate_owned, "A Tide Priest can defile the Pilgrim Gate")
+	main.enemies.erase(dp)
+	dp.queue_free()
+	main.map.gate_owned = gate_was
 	# Ransom (v0.4.89): a captive dropped on the Throne is sold back for gold.
 	var cap: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(0, 3))
 	cap.subdued = true

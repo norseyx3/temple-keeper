@@ -222,6 +222,7 @@ const RAID_MAX_RIDERS := 2                    # ...one more every third raid, up
 const WYRM_STATS := [650.0, 28.0, 1.9, 1.7]   # the Tidewyrm: rises once to guard a half-broken Throne (v0.4.93)
 const WYRM_AT := 0.5                           # ...when Poseidon's Throne falls below this share of its hp
 const WYRM_FAITH := 250                        # Faith for slaying it
+const DESECRATE_TIME := 8.0     # seconds a Tide Priest needs at your Pilgrim Gate to defile it (v0.4.95)
 const BREAKER_STATS := [110.0, 8.0, 1.3, 1.6]  # Wall Breakers: tough, slow swing, smash walls
 const BREAKER_FORTIFIED_TIME := 20.0   # seconds for a Wall Breaker to smash a fortified wall
 const RAID_BREAKERS_FROM := 5          # Wall Breakers join raids from this raid on...
