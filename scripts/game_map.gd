@@ -21,6 +21,8 @@ signal relic_found(cell: Vector2i, id: String)
 signal ruin_claimed(cell: Vector2i, room: int)
 var lost_bands := {}      # Vector2i -> follower kind: pilgrims lost in a buried chamber (v0.4.81)
 var lair := Vector2i(-1, -1)   # the Minotaur's buried lair (v0.4.122)
+var lairs: Array[Vector2i] = []   # every lair; later temples hide more than one (v0.4.136)
+var temple_level := 1             # set by main before generate(): later temples get extra features
 var ruins := {}           # Vector2i -> room type: an ancient room buried in the rock; claim the floor and it is yours (v0.4.113)
 var relics := {}          # Vector2i -> relic id, lying in buried chambers until an Acolyte claims the tile
 var rooms := {}           # Vector2i -> room type (on claimed floor)
@@ -201,6 +203,8 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 		for x in range(28, 36):
 			if Vector2(x - 31.5, (y - (height / 2 - 5)) * 1.3).length() < 4.2:
 				_put(Vector2i(x, y), Tiles.WATER)
+	if temple_level >= 2:
+		_second_lake(rng, home)
 	_place_relics(rng, home)
 	_place_lost_bands(rng, home)
 	_place_ruins(rng, home)
@@ -355,13 +359,40 @@ func _place_ruins(rng: RandomNumberGenerator, home: Vector2i) -> void:
 
 func _place_lair(rng: RandomNumberGenerator, home: Vector2i) -> void:
 	lair = Vector2i(-1, -1)
+	lairs.clear()
+	for n in (2 if temple_level >= 3 else 1):
+		_place_one_lair(rng, home)
+	if not lairs.is_empty():
+		lair = lairs[0]
+
+func _second_lake(rng: RandomNumberGenerator, home: Vector2i) -> void:
+	## Later temples have a second, smaller underground lake (v0.4.136).
+	for attempt in 300:
+		var c := Vector2i(rng.randi_range(8, width - 24), rng.randi_range(6, height - 7))
+		var d := c.distance_to(home)
+		if d < 11 or d > 24 or c.distance_to(home + Vector2i(10, 8)) < 6:
+			continue
+		var ok := true
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				if get_tile(c + Vector2i(x, y)) != Tiles.ROCK:
+					ok = false
+		if not ok:
+			continue
+		for y in range(-3, 4):
+			for x in range(-3, 4):
+				if Vector2(x, y * 1.3).length() < 2.8:
+					_put(c + Vector2i(x, y), Tiles.WATER)
+		return
+
+func _place_one_lair(rng: RandomNumberGenerator, home: Vector2i) -> void:
 	for attempt in 400:
 		var c := Vector2i(rng.randi_range(5, width - 22), rng.randi_range(5, height - 6))
 		var d := c.distance_to(home)
 		if d < 14 or d > 28 or c.distance_to(home + Vector2i(10, 8)) < 7:
 			continue
 		if relics.keys().any(func(p): return p.distance_to(c) < 6) or lost_bands.keys().any(func(p): return p.distance_to(c) < 9) \
-				or ruins.keys().any(func(p): return p.distance_to(c) < 7):
+				or ruins.keys().any(func(p): return p.distance_to(c) < 7) or lairs.any(func(p): return p.distance_to(c) < 10):
 			continue
 		var ok := true
 		for y in range(-2, 3):
@@ -374,7 +405,7 @@ func _place_lair(rng: RandomNumberGenerator, home: Vector2i) -> void:
 		for y in range(-1, 2):
 			for x in range(-1, 2):
 				_put(c + Vector2i(x, y), Tiles.DIRT)
-		lair = c
+		lairs.append(c)
 		return
 
 func _put(c: Vector2i, t: int) -> void:

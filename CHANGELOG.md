@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.136: Later temples vary (iteration)
+- Later temples now look and play a little differently: from level 2 there is a second, smaller underground lake somewhere near your temple (bridge it, or watch Riders swim it), and from level 3 two Minotaurs lurk in separate lairs.
+
 ## v0.4.135: Zeus defends his Throne (iteration)
 - When your Throne is attacked, Zeus now joins the followers rushing to defend it, provided he is within 14 tiles and has no orders (not walking, guarding or attacking somewhere you sent him). A Zeus you've given orders keeps to them.
 
