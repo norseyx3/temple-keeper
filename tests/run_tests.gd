@@ -986,6 +986,30 @@ func _rival_faith() -> void:
 	cyd.queue_free()
 	var rp6: Dictionary = main.raid_plan(6)
 	check(rp6["sirens"] == 1 and rp6["riders"] == 1 and rp6["harpooners"] == 2, "Raid plans match what raids bring")
+	# Supplicant promotion (v0.4.106).
+	var spm: Follower = main.spawn_follower(Follower.Kind.SUPPLICANT, home + Vector2i(-2, 2))
+	await frames(2)
+	var bk_c := Vector2i(-1, -1)
+	if main.map.room_count(Rooms.BARRACKS) == 0:
+		for by in range(-4, 5):
+			for bx in range(-4, 5):
+				if bk_c.x < 0 and main.map.can_place_room(home + Vector2i(bx, by)):
+					bk_c = home + Vector2i(bx, by)
+					main.map.place_room(bk_c, Rooms.BARRACKS)
+	var fol_n: int = main.followers.size()
+	spm.gain_xp(Config.LEVEL_XP[Config.SUPPLICANT_PROMOTE_LEVEL - 1] + 1.0)
+	if main.eligible_kinds().is_empty():
+		check(main.followers.has(spm), "With no rooms calling, a Supplicant stays one")
+	else:
+		var newest: Follower = main.followers[main.followers.size() - 1]
+		check(not main.followers.has(spm) and main.followers.size() == fol_n and newest.kind != Follower.Kind.SUPPLICANT and newest.level >= Config.SUPPLICANT_PROMOTE_LEVEL, "A seasoned Supplicant becomes a %s" % newest.kind_name())
+		main.followers.erase(newest)
+		newest.queue_free()
+	if main.followers.has(spm):
+		main.followers.erase(spm)
+		spm.queue_free()
+	if bk_c.x >= 0:
+		main.map.sell_room(bk_c)
 	# Throne defence (v0.4.102).
 	var dfd: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
 	await frames(2)
@@ -1214,7 +1238,7 @@ func _rival_faith() -> void:
 	check(victim.hp <= v_hp - Config.SPIKES_DAMAGE + 0.1 and main.trap_rearm.has(tc1), "Spikes hurt the raider (hp %d -> %d)" % [int(v_hp), int(victim.hp)])
 	var v_hp2: float = victim.hp
 	await frames(3)
-	check(is_equal_approx(victim.hp, v_hp2), "Spikes need time to re-arm")
+	check(main.trap_rearm.has(tc1) and victim.hp > v_hp2 - Config.SPIKES_DAMAGE + 0.1, "Spikes need time to re-arm")
 	victim.position = GameMap.cell_to_world(tc2)
 	await frames(3)
 	check(victim.stunned > Config.GAZE_STUN - 0.5, "Gorgon's Gaze stuns (%.1fs)" % victim.stunned)

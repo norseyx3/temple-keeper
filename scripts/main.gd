@@ -1347,6 +1347,28 @@ func toggle_pause() -> void:
 	if possessed and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
 
+func promote_supplicant(s: Follower) -> bool:
+	## A seasoned Supplicant takes up a proper calling once you have the room for it (v0.4.106).
+	var kinds := eligible_kinds()
+	if kinds.is_empty():
+		return false
+	var k: int = kinds[_rng.randi() % kinds.size()]
+	var c := s.cell()
+	var f := spawn_follower(k, c)
+	f.position = s.position
+	f.set_level(s.level, s.xp)
+	f.mood = s.mood
+	f.hunger = s.hunger
+	f.energy = s.energy
+	hand.erase(s)
+	followers.erase(s)
+	map.free_bed(s)
+	s._release()
+	s.queue_free()
+	Sfx.at("chime", f.position, -4.0)
+	announce("A devoted Supplicant has become a %s." % f.kind_name(), Color(0.8, 0.95, 0.7), f.position)
+	return true
+
 func follower_left(f: Follower) -> void:
 	if not f.dead:
 		announce("A %s has lost faith and left." % f.kind_name(), Color(1.0, 0.6, 0.4))

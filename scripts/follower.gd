@@ -582,6 +582,8 @@ func gain_xp(n: float) -> void:
 		_color_crest()
 		Sfx.at("chime", position, -3.0)
 		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Level %d!" % level, Color(1.0, 0.9, 0.45), true)
+		if kind == Kind.SUPPLICANT and level >= Config.SUPPLICANT_PROMOTE_LEVEL and game and game.promote_supplicant(self):
+			return
 		if level >= Config.LEVEL_XP.size() and hero_name == "":
 			become_hero()
 		elif game:

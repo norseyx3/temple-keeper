@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.106: Supplicants rise (iteration)
+- A Supplicant who reaches level 3 (by praying beside the Throne) takes up a proper calling as soon as you have a room that attracts followers: they become a Hoplite, Oracle, Archer or Cyclops (whichever your rooms call for), keeping their level and mood. Your humble early followers now grow into real ones.
+- Tests: the Spike Trap re-arm check no longer trips when a follower happens to hit the test raider.
+
 ## v0.4.105: Oracle foresight (iteration)
 - While at least one Oracle is praying at a Shrine, the panel's raid timer also shows how many Tidecallers the next raid will bring ("Raid in 140s: 9 foes"). Hover the status lines to see which kinds ("2 Harpooners, 1 Siren, 1 Rider...").
 
