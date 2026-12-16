@@ -1278,6 +1278,22 @@ func _rival_faith() -> void:
 		main.map.cyclopean.erase(cm_w)
 		main.map.release(cm_w, self)
 		cm_e.take_damage(1e6)
+	# Trampled olives (v0.4.141).
+	var tr_g := Vector2i(-1, -1)
+	for by in range(-5, 6):
+		for bx in range(-5, 6):
+			if tr_g.x < 0 and main.map.can_place_room(home + Vector2i(bx, by)):
+				tr_g = home + Vector2i(bx, by)
+				main.map.place_room(tr_g, Rooms.GROVE)
+	check(tr_g.x >= 0, "A Grove tile for the trample test")
+	if tr_g.x >= 0:
+		var tr_o: Olive = main.map.spawn_olive(GameMap.cell_to_world(tr_g), tr_g)
+		var tr_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, tr_g)
+		tr_e.set_process(false)
+		await frames(1)
+		check(tr_e.trample_olives() >= 1, "Raiders trample olives in a Grove")
+		tr_e.take_damage(1e6)
+		main.map.sell_room(tr_g)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

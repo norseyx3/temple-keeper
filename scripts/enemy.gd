@@ -159,6 +159,17 @@ func sing_to(target: Unit) -> void:
 	Sfx.at("song", position, -4.0)
 	Effects.pop(get_parent(), target.position + Vector3(0, 1.5, 0), "Entranced", Color(0.6, 0.95, 0.9))
 
+func trample_olives() -> int:
+	## Raiders crossing an Olive Grove trample the olives lying there (v0.4.141).
+	var n := 0
+	for o in map.ground_olives.duplicate():
+		if is_instance_valid(o) and o.cell() == cell() and o.reserved_by == null:
+			map.remove_olive(o)
+			n += 1
+	if n > 0:
+		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), "Trampled!", Color(0.6, 0.8, 0.4))
+	return n
+
 func fortified_time(c := Vector2i(-1, -1)) -> float:
 	## Seconds this unit needs to break a fortified wall (Wall Breakers are much quicker).
 	## Walls a Cyclops has laid in Cyclopean masonry take far longer (v0.4.140).
@@ -247,6 +258,8 @@ func _process(delta: float) -> void:
 		return
 	if kind == Kind.PRIEST and map.gate_owned and _gate_tick(delta):
 		return
+	if map.room_at(cell()) == Rooms.GROVE:
+		trample_olives()
 	# Raid: tunnel to the Throne and smash it.
 	var throne: Vector2i = map.nearest_throne_cell(cell())
 	if game.throne_hp > 0.0 and Vector2(throne - cell()).length() <= 1.5:

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.141: Trampled groves (iteration)
+- Tidecallers marching through an Olive Grove now trample any olives lying on the tiles they cross (ones a follower is already walking to fetch are spared). Keep raids out of your Grove, or post a Centaur or two there.
+
 ## v0.4.140: Cyclopean masonry (iteration)
 - Once every follower has Bronze Arms, Cyclopes with time on their hands walk to the nearest plain fortified wall beside your floor and spend 20 seconds rebuilding it in Cyclopean masonry. Those walls take Tidecallers twice as long to break (Wall Breakers included) and are marked with a bronze plate on top. Hovering the Cyclops shows "Laying Cyclopean masonry". Saved with the game.
 
