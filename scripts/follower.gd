@@ -646,6 +646,8 @@ func dropped(at: Vector3) -> void:
 		walk_to(_exit())
 	else:
 		_think = 0.5
+		if game:
+			game.drop_shock(position)
 		# Dropped on a Sentry Post: that's their post now. Dropped anywhere else: free again.
 		post = cell() if map.room_at(cell()) == Rooms.SENTRY else NONE
 		if post != NONE:

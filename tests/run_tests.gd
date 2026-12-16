@@ -872,6 +872,12 @@ func _rival_faith() -> void:
 	var kr: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, 2))
 	kr.position = ka.position + Vector3(0.6, 0, 0)
 	check(ka.kite_from(kr) and ka.path.size() == 1 and ka.path[0].distance_to(kr.position) > 1.0, "An Archer steps back from a Raider at arm's length")
+	kr.stunned = 0.0
+	main._drop_shock_at = -100.0
+	ka.dropped(kr.position + Vector3(0.5, 0, 0))
+	check(kr.stunned > 0.0, "Dropping a follower beside a Raider stuns it")
+	kr.stunned = 0.0
+	check(main.drop_shock(kr.position) == 0, "...but not again straight away")
 	main.enemies.erase(kr)
 	kr.queue_free()
 	main.followers.erase(ka)

@@ -29,7 +29,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Left-drag over rock | Paint dig marks under the cursor (start on a marked tile to unmark) |
 | Shift (any time during a drag) | Switch to marking a rectangle |
 | Left-click an Acolyte, follower or olive | Pick it up (click more to hold several) |
-| Right-click while holding | Drop the last thing picked up. Acolytes and olives can go on any open floor; other followers only on your floor. An olive dropped on a follower feeds them. |
+| Right-click while holding | Drop the last thing picked up. A follower dropped among Tidecallers stuns those around it for a moment (once every 4s). Acolytes and olives can go on any open floor; other followers only on your floor. An olive dropped on a follower feeds them. |
 | Middle-click or Ctrl+click a unit | Divine Prod: it works and fights 40% harder and moves faster for 12s, but takes 4 damage (followers also lose a little mood) |
 | Left-click Zeus | Select him (he can't be picked up) |
 | Right-click floor | Move Zeus there |

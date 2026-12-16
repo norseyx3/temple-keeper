@@ -127,6 +127,21 @@ func _spawn_lost_bands() -> void:
 			f.set_process(false)
 			f._lie_down()
 			band.append(f)
+		# A little campfire of embers between them.
+		var fire := MeshInstance3D.new()
+		var fm := SphereMesh.new()
+		fm.radius = 0.16
+		fm.height = 0.2
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1.0, 0.45, 0.15)
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.4, 0.1)
+		mat.emission_energy_multiplier = 2.0
+		fm.material = mat
+		fire.mesh = fm
+		fire.position = GameMap.cell_to_world(c) + Vector3(0, 0.06, 0)
+		add_child(fire)
+		band.append(fire)
 		waiting[c] = band
 
 func _tick_lost_bands(delta: float) -> void:
@@ -145,6 +160,9 @@ func activate_band(c: Vector2i) -> int:
 	map.lost_bands.erase(c)
 	var n := 0
 	for f in band:
+		if not f is Follower:
+			f.queue_free()   # the campfire
+			continue
 		if is_instance_valid(f) and not f.dead:
 			followers.append(f)
 			f.set_process(true)
@@ -153,7 +171,7 @@ func activate_band(c: Vector2i) -> int:
 			n += 1
 	if n > 0:
 		Sfx.ui("chime")
-		announce("You found %d lost pilgrims! %d %ss join Zeus." % [n, n, band[0].kind_name()], Color(0.6, 1.0, 0.6), GameMap.cell_to_world(c))
+		announce("You found %d lost pilgrims! %d %ss join Zeus." % [n, n, followers[followers.size() - 1].kind_name()], Color(0.6, 1.0, 0.6), GameMap.cell_to_world(c))
 		event_ping = 3.0
 	return n
 
@@ -332,6 +350,23 @@ func nearest_player_unit(at: Vector3, radius: float) -> Unit:
 			best_d = d
 			best = u
 	return best
+
+var _drop_shock_at := -100.0
+
+func drop_shock(at: Vector3) -> int:
+	## A follower hurled down from Zeus's hand lands with a thunderclap of its own (v0.4.82).
+	if stats["time"] - _drop_shock_at < Config.DROP_SHOCK_COOLDOWN:
+		return 0
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and e.position.distance_to(at) <= Config.DROP_SHOCK_RADIUS:
+			e.stunned = maxf(e.stunned, Config.DROP_SHOCK_STUN)
+			n += 1
+	if n > 0:
+		_drop_shock_at = stats["time"]
+		Effects.ring(self, at, Config.DROP_SHOCK_RADIUS, Color(1.0, 0.9, 0.6, 0.9))
+		Sfx.at("thunderclap", at, -8.0)
+	return n
 
 func nearest_enemy(at: Vector3, radius: float) -> Unit:
 	var best: Unit = null
@@ -1892,7 +1927,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. Archers and Oracles step back from foes that get too close. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby.
-[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
