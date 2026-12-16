@@ -243,7 +243,9 @@ const CALL_COST := 60
 const CALL_TIME := 30.0
 
 # Power unlocks (v0.4.19): lifetime Faith earned needed for each power. Others are available from the start.
-const POWER_UNLOCK := {2: 150, 3: 400, 4: 700, 5: 250}   # Divine Favor, Thunderclap, Call to Arms, Possess (Powers enum values)
+const POWER_UNLOCK := {2: 150, 3: 400, 4: 700, 5: 250, 6: 200}   # Divine Favor, Thunderclap, Call to Arms, Possess, Eagle's Sight (Powers enum values)
+const SIGHT_COST := 100
+const SIGHT_RADIUS := 5.0
 # Possess: see through a follower's eyes and fight with them yourself.
 const POSSESS_COST := 0           # free since v0.4.45 (ian)...
 const POSSESS_DRAIN := 0.0        # ...and Faith per second while inside

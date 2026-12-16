@@ -401,6 +401,7 @@ func power_base_cost(p: int) -> int:
 		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
 		Powers.CALL: return Config.CALL_COST
 		Powers.POSSESS: return Config.POSSESS_COST
+		Powers.SIGHT: return Config.SIGHT_COST
 	return 0
 
 func power_cost(p: int, at: Vector3) -> int:
@@ -430,7 +431,7 @@ func select_power(p: int) -> void:
 func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 	if result != "" or not power_available(p) or not map.in_bounds(c):
 		return false
-	if not map.is_revealed(c):
+	if not map.is_revealed(c) and p != Powers.SIGHT:
 		return false   # the gods can only strike what they can see
 	var at := GameMap.cell_to_world(c)
 	var cost := power_cost(p, at)
@@ -474,6 +475,11 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 			Effects.banner(self, at, Config.CALL_TIME)
 			Sfx.ui("alarm", -8.0)
 			announce("Call to Arms! %d follower(s) are on their way." % n, Color(1.0, 0.8, 0.4))
+		Powers.SIGHT:
+			map.reveal_circle(c, Config.SIGHT_RADIUS)
+			Effects.ring(self, at, Config.SIGHT_RADIUS, Color(0.9, 0.85, 0.5, 0.8))
+			Sfx.ui("chime", -6.0)
+			announce("Zeus's eagle circles overhead and the rock gives up its secrets.", Color(0.9, 0.85, 0.5))
 		Powers.POSSESS:
 			if not (target is Follower) or target.dead or hand.has(target):
 				return false
@@ -1304,6 +1310,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_C: select_power(Powers.CALL)
 			KEY_V: select_power(Powers.POSSESS)
+			KEY_B: select_power(Powers.SIGHT)
 			KEY_H:
 				rig.position = GameMap.cell_to_world(map.throne_cells[4])
 			KEY_Z:
@@ -1776,7 +1783,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor. Omens (good and bad) come every few minutes.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess. Favor, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Aegis, Thunder Lord.

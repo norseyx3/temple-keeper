@@ -794,6 +794,12 @@ func _rival_faith() -> void:
 	check(main.can_drop(main.acolytes[0], rf_cell), "...but can on neutral floor")
 	main.map.set_tile(rf_cell, rf_old)
 	check(main.power_base_cost(Powers.POSSESS) == 0, "Possess is free")
+	if Config.FOG_OF_WAR:
+		var far_c: Vector2i = main.map.rival_center() + Vector2i(-8, 0)
+		main.faith = 500.0
+		main.faith_earned = maxf(main.faith_earned, 1000.0)
+		var was_seen: bool = main.map.is_revealed(far_c)
+		check(main.cast_power(Powers.SIGHT, far_c) and main.map.is_revealed(far_c), "Eagle's Sight reveals unseen rock (was seen: %s)" % was_seen)
 	var zl_hp: float = main.zeus.max_hp
 	var zl_lv: int = main.zeus.level
 	for zi in 3:

@@ -40,6 +40,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | C | Call to Arms: click a spot and every follower rushes there to fight for 30s (60 Faith) |
+| B | Eagle's Sight: click anywhere, even unseen rock, to reveal everything within 5 tiles for good (100 Faith, unlocks at 200 Faith earned) |
 | V | Possess: click a follower to take control (free). WASD walk, mouse or Q/E turn, left-click strike, Esc or right-click to leave |
 | Right-click with a power, room, trap or Sell picked | Cancel it |
 | J | Jump the camera to the latest event (raid, intruders, Throne attacked, door smashed, new follower) |

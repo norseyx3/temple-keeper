@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.71: Eagle's Sight (iteration)
+- New power, **Eagle's Sight** (key B, 100 Faith, unlocks after 200 Faith earned): click anywhere on the map, even unseen rock, and Zeus's eagle reveals everything within 5 tiles for good. Good for scouting gem seams, the rival temple, or a raid's tunnel before it arrives.
+- Help screen and README list the new key.
+
 ## v0.4.70: restful dorms, Zeus's bolts (iteration)
 - Sleeping in a neat, walled Dormitory now cheers followers up (up to +0.5 mood a second at 125%); a sprawling open one makes them a little grumpy (down to -0.5 at 75%). 100% is neutral
 - Kills with Lightning count as Zeus's own kills, so they level him up too

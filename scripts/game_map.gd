@@ -94,6 +94,16 @@ func _reveal_area(center: Vector2i, r: int) -> void:
 			if in_bounds(c):
 				revealed[c.y * width + c.x] = 1
 
+func reveal_circle(center: Vector2i, r: float) -> void:
+	## Eagle's Sight (v0.4.71): everything within r tiles is seen for good.
+	var ri := ceili(r)
+	for y in range(-ri, ri + 1):
+		for x in range(-ri, ri + 1):
+			var c := center + Vector2i(x, y)
+			if in_bounds(c) and Vector2(x, y).length() <= r:
+				revealed[c.y * width + c.x] = 1
+	_dirty = true
+
 func update_reveal() -> void:
 	## Everything you can walk to from your Throne is seen, plus the walls around it.
 	## Unseen rock and gold still show (you can plan digs); unseen open spaces look like rock.
