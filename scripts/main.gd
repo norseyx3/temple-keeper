@@ -1303,12 +1303,40 @@ func trigger_omen(id: String) -> void:
 	Sfx.ui("chime", -6.0)
 
 func _tick_alerts(delta: float) -> void:
+	leap_cd = maxf(0.0, leap_cd - delta)
 	_throne_alarm -= delta
 	_intruder_alarm -= delta
 	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
 		Sfx.ui("alarm", -6.0)
 		var guards := home_defenders()
 		announce("The sea stirs: a raid comes in 15 seconds.%s" % ("" if guards > 0 or followers.is_empty() else " Your temple is unguarded: every fighter is far from the Throne! (Followers posted on a Sentry Post stay home.)"), Color(1.0, 0.7, 0.4))
+
+var leap_cd := 0.0
+
+func lightning_leap(c: Vector2i) -> bool:
+	## Shift+right-click with Zeus selected: he strikes down as lightning on a tile he can see (v0.4.127).
+	if not zeus_alive() or not map.is_walkable(c) or not map.is_revealed(c):
+		return false
+	if leap_cd > 0.0:
+		announce("Zeus must gather his strength before leaping again (%ds)." % ceili(leap_cd), Color(0.8, 0.8, 0.9))
+		return false
+	if faith < Config.LEAP_COST:
+		announce("Lightning Leap needs %d Faith." % Config.LEAP_COST, Color(0.8, 0.8, 0.9))
+		return false
+	faith -= Config.LEAP_COST
+	leap_cd = Config.LEAP_COOLDOWN
+	Effects.lightning(self, zeus.position)
+	zeus.path.clear()
+	zeus.foe = null
+	zeus.guard_post = Vector2i(-1, -1)
+	zeus.throne_target = Vector2i(-1, -1)
+	zeus.position = GameMap.cell_to_world(c)
+	Effects.lightning(self, zeus.position)
+	Effects.ring(self, zeus.position, Config.LEAP_STUN_RADIUS, Color(0.7, 0.85, 1.0, 0.9))
+	Sfx.at("lightning", zeus.position)
+	for e in enemies_near(zeus.position, Config.LEAP_STUN_RADIUS):
+		e.stunned = maxf(e.stunned, Config.LEAP_STUN)
+	return true
 
 func home_defenders() -> int:
 	## Fighters within reach of your Throne (v0.4.126).
@@ -2067,6 +2095,8 @@ func _unhandled_input(event: InputEvent) -> void:
 							zeus.order_attack(foe)
 						elif map.rival_throne_cells.has(c):
 							zeus.order_attack_throne(c)
+						elif map.is_walkable(c) and event.shift_pressed:
+							lightning_leap(c)
 						elif map.is_walkable(c):
 							zeus.order_move(c)
 				_right_down = false
@@ -2602,7 +2632,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers, and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims: every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
-[b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
+[b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Shift+right-click = Lightning Leap: he strikes down on any floor you can see, stunning foes there (50 Faith, every 45s). Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock. It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.
 
 [b]Spoils of war[/b]  Slain Tidecallers drop a little gold where they fall (the Tidewyrm a lot). Idle Acolytes gather it up and carry it to storage.

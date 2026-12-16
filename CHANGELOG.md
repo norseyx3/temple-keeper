@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.127: Lightning Leap (iteration)
+- With Zeus selected, Shift+right-click any floor you can see: he vanishes in a bolt and strikes down there at once, stunning Tidecallers within 2 tiles for 1.5s. Costs 50 Faith, then 45 seconds before he can leap again. Handy to rush home when a raid hits an unguarded temple, or to join a fight across the map.
+
 ## v0.4.126: Unguarded warning (iteration)
 - The 15-second raid warning now also tells you when your temple is unguarded, meaning no follower (and not Zeus) is within 14 tiles of your Throne, for example while your whole army is marching on Poseidon. Followers posted on a Sentry Post stay home.
 

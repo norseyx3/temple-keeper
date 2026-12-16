@@ -35,6 +35,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | Middle-click or Ctrl+click a unit | Divine Prod: it works and fights 40% harder and moves faster for 12s, but takes 4 damage (followers also lose a little mood) |
 | Left-click Zeus | Select him (he can't be picked up) |
 | Right-click floor | Move Zeus there |
+| Shift+right-click floor (Zeus selected) | Lightning Leap: Zeus strikes down there at once, stunning foes nearby (50 Faith, every 45s, any floor you can see) |
 | Right-drag, WASD, arrows, screen edge | Pan |
 | Hold Q / E | Rotate |
 | 1 to 5, 0, - and =, or the buttons | Pick a room (Treasury, Dormitory, Olive Grove, Shrine, Barracks, Penitentiary, Bronze Door, Archery Range), then left-drag on claimed floor to paint it |

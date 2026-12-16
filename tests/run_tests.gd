@@ -1172,6 +1172,13 @@ func _rival_faith() -> void:
 	check(main.home_defenders() == hd_n + 1, "Fighters near the Throne count as home defenders")
 	main.followers.erase(hd_f)
 	hd_f.queue_free()
+	# Lightning Leap (v0.4.127).
+	main.faith = 500.0
+	main.leap_cd = 0.0
+	var lp_c: Vector2i = home + Vector2i(-2, 3)
+	check(main.lightning_leap(lp_c) and main.zeus.cell() == lp_c and main.faith <= 500.0 - Config.LEAP_COST + 0.1, "Zeus leaps as lightning to a floor he can see")
+	check(not main.lightning_leap(home + Vector2i(-1, 3)), "...then must wait before leaping again")
+	main.leap_cd = 0.0
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
