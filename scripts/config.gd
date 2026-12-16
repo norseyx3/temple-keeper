@@ -65,6 +65,9 @@ const CYCLOPS_FORGE_MIN := 9      # Forge tiles needed to attract Cyclopes
 const FORGE_ARMS_TIME := 40.0     # Cyclops-seconds of forging to make one set of Bronze Arms
 const ARMS_DAMAGE := 0.25         # Bronze Arms: +25% damage...
 const ARMS_HP := 0.2              # ...and +20% health
+const PHALANX_RADIUS := 1.6       # Hoplites this close to each other lock shields...
+const PHALANX_GUARD := 0.15       # ...taking 15% less damage per neighbour...
+const PHALANX_MAX := 2            # ...counting up to two (so up to 30% less)
 
 # Follower needs
 const START_MOOD := 70.0

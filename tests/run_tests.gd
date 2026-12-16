@@ -821,6 +821,16 @@ func _rival_faith() -> void:
 		check(arm_target.damage > forge_dmg * 1.2, "Bronze Arms survive a stat refresh")
 	main.followers.erase(cy)
 	cy.queue_free()
+	# Phalanx (v0.4.73): Hoplites side by side take less damage.
+	var ph1: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(-1, 2))
+	ph1.position = Vector3(500, 0, 500)   # far from everyone
+	check(ph1.damage_taken_mult() == 1.0, "A lone Hoplite has no phalanx")
+	var ph2: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(-1, 2))
+	ph2.position = ph1.position + Vector3(1, 0, 0)
+	check(is_equal_approx(ph1.damage_taken_mult(), 1.0 - Config.PHALANX_GUARD), "Two Hoplites together lock shields (%.2f)" % ph1.damage_taken_mult())
+	for phf in [ph1, ph2]:
+		main.followers.erase(phf)
+		phf.queue_free()
 	main._wall_alert_at = -1000.0
 	main.event_ping = 0.0
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))

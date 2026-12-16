@@ -374,6 +374,22 @@ func set_level(new_level: int, new_xp: float) -> void:
 	_apply_stats()
 	_color_crest()
 
+func phalanx_allies() -> int:
+	## Hoplites shoulder to shoulder lock shields (v0.4.73).
+	if kind != Kind.HOPLITE or not game:
+		return 0
+	var n := 0
+	for f in game.followers:
+		if f != self and is_instance_valid(f) and not f.dead and f.kind == Kind.HOPLITE \
+				and f.position.distance_to(position) <= Config.PHALANX_RADIUS:
+			n += 1
+			if n >= Config.PHALANX_MAX:
+				break
+	return n
+
+func damage_taken_mult() -> float:
+	return 1.0 - Config.PHALANX_GUARD * phalanx_allies()
+
 func _apply_stats() -> void:
 	## Base stats, scaled by level and Bronze Arms.
 	var base: Array = KINDS[kind]["stats"]

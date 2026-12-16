@@ -46,6 +46,7 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		n *= Config.HOME_DEFENSE
 	if self == Zeus.instance and Blessings.has("aegis"):
 		n *= 0.75
+	n *= damage_taken_mult()
 	hp = maxf(0.0, hp - n)
 	_update_hp_bar()
 	if visible and n >= 1.0:
@@ -55,6 +56,9 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		die()
 		if _from != null and _from == Zeus.instance and faction != 0:
 			Zeus.instance.on_kill(self)
+
+func damage_taken_mult() -> float:
+	return 1.0   # followers override this (Hoplite phalanx)
 
 func heal(n: float) -> void:
 	if dead:

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.73: the phalanx (iteration)
+- Hoplites standing close together lock shields: each other Hoplite within 1.6 tiles cuts the damage they take by 15%, counting up to two neighbours (30% less). Keep your Hoplites in a block at the chokepoint rather than scattered.
+- The tooltip shows it while it's working ("phalanx -30% damage"). Help screen explains it.
+
 ## v0.4.72: the Forge and the Cyclopes (iteration)
 - New room, the **Forge** (key K, 125 gold a tile). A Forge of 9+ tiles brings **Cyclopes** through the Pilgrim Gate: big, slow, tough fighters (170 hp, heavy hammer, wage 50).
 - Cyclopes work the Forge. Every 40 seconds of forging (faster in a neat, walled Forge, or with Favor or Zeus nearby) makes one set of **Bronze Arms** for a follower: +25% damage and +20% health, shown as a bronze breastplate. Hoplites get theirs first, then Archers, Oracles and Supplicants, highest level first.
