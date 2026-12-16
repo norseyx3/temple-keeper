@@ -537,6 +537,8 @@ func _rival_faith() -> void:
 	var party: Array[Enemy] = main.send_raid()
 	var harps := party.filter(func(e): return e.kind == Enemy.Kind.HARPOONER)
 	check(harps.size() == 2 and harps[0].attack_range >= 4.0, "Raid 6 brings %d Harpooners with %.1f-tile reach" % [harps.size(), harps[0].attack_range if harps.size() > 0 else 0.0])
+	var brks := party.filter(func(e): return e.kind == Enemy.Kind.BREAKER)
+	check(brks.size() == 1 and brks[0].fortified_time() < Config.ENEMY_FORTIFIED_DIG_TIME / 3.0, "Raid 6 brings a Wall Breaker who smashes walls in %ds" % (int(brks[0].fortified_time()) if brks.size() > 0 else -1))
 	for e in party:
 		if e != main.poseidon:
 			main.enemies.erase(e)

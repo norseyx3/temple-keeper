@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.67: Wall Breakers (iteration)
+- New Tidecaller: the **Wall Breaker**, a tough raider with a coral maul. Joins raids from raid 5 (one more every third raid, up to 2)
+- Breakers smash a fortified wall in 20s instead of 90s, and they plan their route straight through your walls instead of going round, so the rest of the raid can follow them in. Acolytes can still shore the wall up
+- Converted Wall Breakers become Hoplites
+- Bot check: 20-minute game ran clean through raid 6
+
 ## v0.4.66: Zeus levels up (iteration)
 - Zeus grows mightier with foes he slays himself: levels 2 to 5 at 3 / 8 / 15 / 25 kills (Poseidon counts as 5). Each level adds 15% hp and damage and heals him a little
 - His level shows in the side panel and his tooltip, and is kept in saves

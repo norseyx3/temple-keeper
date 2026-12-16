@@ -205,13 +205,18 @@ func send_raid() -> Array[Enemy]:
 	raids_sent += 1
 	var raiders := mini(2 + raids_sent / 2, Config.RAID_MAX_RAIDERS)
 	var priests := mini(raids_sent / 3, Config.RAID_MAX_PRIESTS)
+	var breakers := 0
+	if raids_sent >= Config.RAID_BREAKERS_FROM:
+		breakers = mini(1 + (raids_sent - Config.RAID_BREAKERS_FROM) / 3, Config.RAID_MAX_BREAKERS)
 	var harpooners := 0
 	if raids_sent >= Config.RAID_HARPOONERS_FROM:
 		harpooners = mini(1 + (raids_sent - Config.RAID_HARPOONERS_FROM) / 2, Config.RAID_MAX_HARPOONERS)
-	for i in raiders + priests + harpooners:
+	for i in raiders + priests + harpooners + breakers:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		var k := Enemy.Kind.RAIDER
-		if i >= raiders + priests:
+		if i >= raiders + priests + harpooners:
+			k = Enemy.Kind.BREAKER
+		elif i >= raiders + priests:
 			k = Enemy.Kind.HARPOONER
 		elif i >= raiders:
 			k = Enemy.Kind.PRIEST
@@ -928,14 +933,16 @@ var event_ping := 0.0              # seconds the minimap keeps flashing it
 
 var _wall_alert_at := -1000.0
 
-func wall_under_attack(c: Vector2i) -> void:
+func wall_under_attack(c: Vector2i, secs := -1.0, breaker := false) -> void:
 	## A raider has started hammering a fortified wall (v0.4.61). At most one warning a minute.
 	var now: float = stats["time"]
 	if now - _wall_alert_at < 60.0:
 		return
 	_wall_alert_at = now
-	var secs := int(Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0))
-	announce("Tidecallers are breaking through a fortified wall! It holds for about %ds. Press J to look." % secs, Color(1.0, 0.6, 0.4), GameMap.cell_to_world(c))
+	if secs < 0.0:
+		secs = Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0)
+	var who := "A Wall Breaker is smashing" if breaker else "Tidecallers are breaking through"
+	announce("%s a fortified wall! It holds for about %ds. Press J to look." % [who, int(secs)], Color(1.0, 0.6, 0.4), GameMap.cell_to_world(c))
 
 func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
 	if at != Vector3.INF:

@@ -56,6 +56,7 @@ func _run() -> void:
 		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(7, 0))
 		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(8, 0))
 		main.spawn_enemy(Enemy.Kind.PRIEST, home + Vector2i(8, 0))
+		main.spawn_enemy(Enemy.Kind.BREAKER, home + Vector2i(8, 0))
 		main.zeus.position = GameMap.cell_to_world(home + Vector2i(3, 0))
 		main.faith = 500
 		for i in 50:

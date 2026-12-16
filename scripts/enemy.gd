@@ -3,13 +3,14 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
 	Kind.POSEIDON: {"name": "Poseidon",    "color": Color(0.20, 0.45, 0.75), "size": [0.3, 1.3], "stats": Config.POSEIDON_STATS},
 	Kind.HARPOONER: {"name": "Harpooner",  "color": Color(0.10, 0.40, 0.50), "size": [0.21, 0.92], "stats": Config.HARPOONER_STATS},
 	Kind.DIGGER:    {"name": "Tide Digger", "color": Color(0.30, 0.50, 0.45), "size": [0.17, 0.65], "stats": Config.DIGGER_STATS},
+	Kind.BREAKER:   {"name": "Wall Breaker", "color": Color(0.18, 0.42, 0.40), "size": [0.27, 1.0], "stats": Config.BREAKER_STATS},
 }
 
 var kind := Kind.RAIDER
@@ -52,6 +53,11 @@ func _ready() -> void:
 		Kind.DIGGER:
 			add_part(cyl(0.012, 0.012, 0.55), Vector3(0.2, 0.4, 0.05), Color(0.45, 0.35, 0.25))      # pick handle
 			add_part(box(Vector3(0.24, 0.04, 0.05)), Vector3(0.2, 0.66, 0.05), Color(0.6, 0.6, 0.6), Vector3.ZERO, true)
+		Kind.BREAKER:
+			# A heavy coral maul over one shoulder.
+			add_part(cyl(0.02, 0.02, 0.8), Vector3(0.24, 0.75, -0.1), Color(0.45, 0.35, 0.25), Vector3(-30, 0, 0))
+			add_part(box(Vector3(0.2, 0.16, 0.16)), Vector3(0.24, 1.1, -0.32), Color(0.85, 0.5, 0.45), Vector3(-30, 0, 0), true)
+			add_part(cyl(0.16, 0.2, 0.08), Vector3(0, top + 0.02, 0), Color(0.12, 0.3, 0.3))
 		Kind.PRIEST:
 			add_part(cyl(0.0, 0.13, 0.34), Vector3(0, top + 0.1, 0), Color(0.95, 0.75, 0.7))                  # conch-shell mitre
 		Kind.POSEIDON:
@@ -64,6 +70,11 @@ func attack(target: Unit) -> void:
 	if kind == Kind.HARPOONER:
 		Effects.arrow(get_parent(), position + Vector3(0, 0.8, 0), target.position + Vector3(0, 0.6, 0))
 	super(target)
+
+func fortified_time() -> float:
+	## Seconds this unit needs to break a fortified wall (Wall Breakers are much quicker).
+	var base := Config.BREAKER_FORTIFIED_TIME if kind == Kind.BREAKER else Config.ENEMY_FORTIFIED_DIG_TIME
+	return base * (2.0 if Blessings.has("walls") else 1.0)
 
 func kind_name() -> String:
 	return KINDS[kind]["name"]
@@ -294,7 +305,7 @@ func _try_heal() -> bool:
 func _advance(delta: float, goal: Vector2i) -> void:
 	## Move one step along a tunnel route toward the goal, digging rock in the way.
 	if _route.is_empty() or _route.back() != goal:
-		_route = map.find_tunnel(cell(), goal)
+		_route = map.find_tunnel(cell(), goal, kind == Kind.BREAKER)
 		if _route.is_empty():
 			if is_instance_valid(foe) and foe.cell() == goal:
 				foe = null   # can't reach them: go back to raiding
@@ -319,12 +330,12 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		return
 	if Tiles.is_block(t):
 		if _dig_left <= 0.0:
-			_dig_left = Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0) if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
+			_dig_left = fortified_time() if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
 			if t == Tiles.FORTIFIED and game.has_method("wall_under_attack"):
-				game.wall_under_attack(next)
+				game.wall_under_attack(next, fortified_time(), kind == Kind.BREAKER)
 		_dig_left -= delta * strength()
 		if t == Tiles.FORTIFIED:
-			var total := Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0)
+			var total := fortified_time()
 			if map.repair.has(next):   # Acolytes shoring it up from inside undo the damage
 				_dig_left = minf(total, _dig_left + float(map.repair[next]))
 				map.repair.erase(next)
