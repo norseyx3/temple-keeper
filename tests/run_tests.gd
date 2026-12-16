@@ -1117,7 +1117,15 @@ func _rival_faith() -> void:
 	victim.position = GameMap.cell_to_world(tc2)
 	await frames(3)
 	check(victim.stunned > Config.GAZE_STUN - 0.5, "Gorgon's Gaze stuns (%.1fs)" % victim.stunned)
-	victim.take_damage(1e6)
+	main.sell_room(tc1)
+	check(main.place_room(tc1, Rooms.FIRE), "Greek Fire placed")
+	main.trap_rearm.erase(tc1)
+	victim.position = GameMap.cell_to_world(tc1)
+	var v_hp3: float = victim.hp
+	await frames(20)
+	check(main.fires.has(tc1) and (not is_instance_valid(victim) or victim.hp < v_hp3 - Config.FIRE_DPS * 0.2), "Greek Fire burns the raider")
+	if is_instance_valid(victim):
+		victim.take_damage(1e6)
 	main.sell_room(tc1)
 	main.sell_room(tc2)
 

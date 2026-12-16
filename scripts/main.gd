@@ -733,7 +733,46 @@ func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 var trap_rearm := {}   # trap tile -> seconds until it can spring again
 var _trap_announced := false
 
+var fires := {}   # cell -> [seconds left, flame node] (Greek Fire, v0.4.85)
+
+func _ignite(c: Vector2i) -> void:
+	var flame := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = Config.FIRE_RADIUS
+	sm.height = 0.8
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.5, 0.1, 0.55)
+	sm.material = mat
+	flame.mesh = sm
+	flame.position = GameMap.cell_to_world(c) + Vector3(0, 0.3, 0)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.2)
+	light.light_energy = 2.5
+	light.omni_range = 3.5
+	flame.add_child(light)
+	add_child(flame)
+	if fires.has(c) and is_instance_valid(fires[c][1]):
+		fires[c][1].queue_free()
+	fires[c] = [Config.FIRE_TIME, flame]
+
+func _tick_fires(delta: float) -> void:
+	for c in fires.keys():
+		var f: Array = fires[c]
+		f[0] -= delta
+		var at := GameMap.cell_to_world(c)
+		for e in enemies_near(at, Config.FIRE_RADIUS):
+			e.take_damage(Config.FIRE_DPS * delta)
+		if is_instance_valid(f[1]):
+			f[1].scale = Vector3.ONE * (0.85 + 0.15 * sin(stats["time"] * 17.0))
+		if f[0] <= 0.0:
+			if is_instance_valid(f[1]):
+				f[1].queue_free()
+			fires.erase(c)
+
 func _tick_traps(delta: float) -> void:
+	_tick_fires(delta)
 	for c in trap_rearm.keys():
 		trap_rearm[c] -= delta
 		if trap_rearm[c] <= 0.0:
@@ -756,6 +795,10 @@ func spring_trap(c: Vector2i, r: int) -> void:
 				e.take_damage(Config.SPIKES_DAMAGE)
 			Sfx.at("hit", at, 0.0)
 			Effects.pop(self, at + Vector3(0, 1.0, 0), "Spikes!", Color(0.9, 0.7, 0.4))
+		Rooms.FIRE:
+			trap_rearm[c] = Config.FIRE_REARM
+			_ignite(c)
+			Sfx.at("lightning", at, -10.0)
 		Rooms.GAZE:
 			trap_rearm[c] = Config.GAZE_REARM
 			for e in enemies_near(at, Config.GAZE_RADIUS):
@@ -1497,6 +1540,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_U: set_room_tool(Rooms.STATUE)
 			KEY_K: set_room_tool(Rooms.FORGE)
 			KEY_L: set_room_tool(Rooms.SENTRY)
+			KEY_I: set_room_tool(Rooms.FIRE)
 			KEY_X: set_room_tool(Rooms.SELL)
 			KEY_F5:
 				quicksave()
@@ -1925,7 +1969,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job.
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. Archers and Oracles step back from foes that get too close. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby.
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.

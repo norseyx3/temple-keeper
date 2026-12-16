@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.85: Greek Fire (iteration)
+- New trap, **Greek Fire** (key I, 180 gold). When a Tidecaller steps on it the jar bursts and the spot burns for 6 seconds, hurting every Tidecaller within 1.3 tiles by 14 a second. It refills after 20 seconds. Pair it with Gorgon's Gaze: stunned raiders stand in the flames.
+
 ## v0.4.84: best times (iteration)
 - Winning a temple now records your time for that temple level and difficulty. The victory screen says whether it's your first win, a new record (and what it beat), or shows the time to beat. The title screen lists your fastest wins on the current difficulty.
 
