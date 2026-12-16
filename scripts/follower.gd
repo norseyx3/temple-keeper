@@ -263,6 +263,22 @@ func _update_mood(delta: float) -> void:
 	if mood <= 0.0:
 		leave()
 
+var _inspire_check := 0.0
+var _inspired := false
+
+func strength() -> float:
+	## A Hero fighting nearby lifts everyone's arm (v0.4.124).
+	var s := super()
+	if Engine.get_process_frames() >= _inspire_check and game:
+		_inspire_check = Engine.get_process_frames() + 30
+		_inspired = false
+		for f in game.followers:
+			if f != self and is_instance_valid(f) and f.hero_name != "" and not f.dead \
+					and f.position.distance_to(position) <= Config.HERO_INSPIRE_RADIUS:
+				_inspired = true
+				break
+	return s * (1.0 + Config.HERO_INSPIRE) if _inspired else s
+
 var _mentor_check := 0.0
 var _mentored := false
 

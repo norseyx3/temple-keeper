@@ -1145,6 +1145,18 @@ func _rival_faith() -> void:
 	main.stats["relics"] = rn_rel
 	main.followers.erase(rn_f)
 	rn_f.queue_free()
+	# Heroes inspire (v0.4.124).
+	var hi_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	var hi_h: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(2)
+	hi_a._inspire_check = 0
+	var hi_s0: float = hi_a.strength()
+	hi_h.hero_name = "Testos"
+	hi_a._inspire_check = 0
+	check(hi_a.strength() > hi_s0 * 1.05, "A Hero nearby inspires other followers")
+	for hi in [hi_a, hi_h]:
+		main.followers.erase(hi)
+		hi.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
