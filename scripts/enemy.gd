@@ -182,6 +182,10 @@ func activity() -> String:
 		return "Sneaking toward your Treasury"
 	if is_instance_valid(foe):
 		return "Fighting"
+	if kind == Kind.MINOTAUR:
+		return "Asleep in its lair"
+	if fleeing:
+		return "Fleeing home"
 	if guard:
 		return "Guarding"
 	return "Raiding"

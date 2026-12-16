@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.139: Saves keep the raid (iteration)
+- Saved games now remember which Tidecallers belong to the raid on its way (so "Raid repelled!" and the raid arrow still work after loading), which ones are fleeing home, and which are secretly about to defect.
+- Hovering the Minotaur says "Asleep in its lair"; fleeing Tidecallers say "Fleeing home".
+
 ## v0.4.138: Defectors (iteration)
 - From 150 Renown, each raid has a chance (Renown/1000, at most 50%) that one raider is secretly wavering: when it reaches your temple floor it throws down its weapon and joins you on the spot.
 - Captured or defecting Hippocamp Riders now become Centaurs (they used to become Hoplites).

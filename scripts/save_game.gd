@@ -33,7 +33,7 @@ static func capture(g) -> Dictionary:
 	for e in g.enemies:
 		if is_instance_valid(e) and not e.dead:
 			enemies.append({"kind": e.kind, "x": e.position.x, "z": e.position.z, "hp": e.hp, "guard": e.guard,
-				"home": [e.home.x, e.home.y]})
+				"home": [e.home.x, e.home.y], "raid": g.raid_party.has(e), "fleeing": e.fleeing, "defector": e.defector})
 	var done := []
 	for i in g.objectives_done:
 		done.append(i)
@@ -185,11 +185,16 @@ static func apply(g, d: Dictionary) -> void:
 		u.hunger = float(f["hunger"])
 		u.energy = float(f["energy"])
 		u.mood = float(f["mood"])
+	g.raid_party.clear()
 	for e in d["enemies"]:
 		var h: Array = e["home"]
 		var u: Enemy = g.spawn_enemy(int(e["kind"]), Vector2i(int(h[0]), int(h[1])), bool(e["guard"]))
 		u.position = Vector3(float(e["x"]), 0, float(e["z"]))
 		u.hp = float(e["hp"])
+		u.fleeing = bool(e.get("fleeing", false))
+		u.defector = bool(e.get("defector", false))
+		if bool(e.get("raid", false)):
+			g.raid_party.append(u)
 	var z: Dictionary = d["zeus"]
 	g.zeus.position = Vector3(float(z["x"]), 0, float(z["z"]))
 	g.zeus.path.clear()
