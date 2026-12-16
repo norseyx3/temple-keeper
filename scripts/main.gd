@@ -481,12 +481,36 @@ func raise_wyrm() -> Enemy:
 	announce("The Tidewyrm rises from the deep to guard Poseidon's cracked Throne!", Color(0.4, 0.85, 1.0), w.position)
 	return w
 
+var last_stand := false
+
+func call_last_stand() -> int:
+	## His Throne nearly broken, Poseidon recalls every raider to defend it (v0.4.125).
+	last_stand = true
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing \
+				and e.kind != Enemy.Kind.DIGGER and e.kind != Enemy.Kind.MINOTAUR:
+			e.fleeing = true
+			e.foe = null
+			e._route.clear()
+			n += 1
+	if poseidon and not poseidon.dead and not poseidon.guard:
+		poseidon.guard = true
+		poseidon.foe = null
+	for i in Config.LAST_STAND_GUARDS:
+		_add_guard()
+	Sfx.ui("alarm")
+	announce("Poseidon makes his last stand! He calls every Tidecaller home to defend his Throne.", Color(0.5, 0.8, 1.0), GameMap.cell_to_world(map.rival_center()))
+	return n
+
 func damage_rival_throne(n: float) -> void:
 	if rival_throne_hp <= 0.0:
 		return
 	rival_throne_hp = maxf(0.0, rival_throne_hp - n)
 	if not wyrm_risen and rival_throne_hp > 0.0 and rival_throne_hp < rival_throne_max() * Config.WYRM_AT:
 		raise_wyrm()
+	if not last_stand and rival_throne_hp > 0.0 and rival_throne_hp < rival_throne_max() * Config.LAST_STAND_AT:
+		call_last_stand()
 	if rival_throne_hp <= 0.0:
 		announce("Poseidon's Throne is broken! No more raids will come.", Color(0.5, 1.0, 0.6))
 		for child in _rival_throne_node.get_children():

@@ -1157,6 +1157,14 @@ func _rival_faith() -> void:
 	for hi in [hi_a, hi_h]:
 		main.followers.erase(hi)
 		hi.queue_free()
+	# Last stand (v0.4.125).
+	var ls_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-6, 4))
+	await frames(1)
+	var ls_g: int = main.rival_guards()
+	main.last_stand = false
+	main.call_last_stand()
+	check(ls_e.fleeing and main.rival_guards() >= ls_g + Config.LAST_STAND_GUARDS and main.last_stand, "Poseidon's last stand recalls his raiders and adds guards")
+	ls_e.take_damage(1e6)
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]
