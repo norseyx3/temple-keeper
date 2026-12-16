@@ -466,6 +466,8 @@ func _check_fight(delta: float) -> bool:
 		_throne_foe = Vector2i(-1, -1)
 	if _fight_think <= 0.0:
 		_fight_think = 0.3
+		if foe != null and position.distance_to(foe.position) > Config.CHASE_LEASH:
+			foe = null   # it got away: don't chase it across the map (v0.4.129)
 		if foe == null:
 			var r := Config.AGGRO_RANGE if kind == Kind.HOPLITE or kind == Kind.SUPPLICANT or kind == Kind.CYCLOPS or kind == Kind.CENTAUR else Config.ORACLE_AGGRO_RANGE
 			if guarding or map.room_at(cell()) == Rooms.SENTRY:

@@ -1185,6 +1185,19 @@ func _rival_faith() -> void:
 	DirAccess.remove_absolute("user://test_laurels.json")
 	check(Settings.submit_laurels(1, 2, "user://test_laurels.json") == 2 and Settings.submit_laurels(1, 1, "user://test_laurels.json") == 2, "The best laurel count is kept")
 	DirAccess.remove_absolute("user://test_laurels.json")
+	# Calling for help (v0.4.129).
+	var ch_v: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	var ch_h: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-1, -2))
+	var ch_e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(-6, 3))
+	ch_e.set_process(false)
+	await frames(2)
+	ch_h.foe = null
+	ch_v.take_damage(5.0, ch_e)
+	check(ch_h.foe == ch_e, "Followers come to help one of their own under attack")
+	ch_e.take_damage(1e6)
+	for ch in [ch_v, ch_h]:
+		main.followers.erase(ch)
+		ch.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

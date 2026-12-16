@@ -48,6 +48,10 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		n *= 0.75
 	n *= damage_taken_mult()
 	hp = maxf(0.0, hp - n)
+	if faction == 0 and _from != null and is_instance_valid(_from) and _from.faction != 0 and not _from.dead:
+		var g = get("game")
+		if g != null and g.has_method("call_for_help"):
+			g.call_for_help(self, _from)
 	_update_hp_bar()
 	if visible and n >= 1.0:
 		var col := Color(1.0, 0.35, 0.3) if faction == 0 else Color(1.0, 0.95, 0.85)
