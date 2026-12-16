@@ -1900,7 +1900,7 @@ func _describe_under(mp: Vector2) -> String:
 	if u is Follower:
 		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", phalanx -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.phalanx_allies() > 0 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
 	if u is Acolyte:
-		return "Acolyte: " + u.activity()
+		return "Acolyte%s: %s" % [(" (rank %d, works %d%% faster)" % [u.rank, roundi(100.0 * (u.work_mult() - 1.0))]) if u.rank > 1 else "", u.activity()]
 	if u is Enemy:
 		return "%s: %s   hp %d / %d" % [u.kind_name(), u.activity(), int(u.hp), int(u.max_hp)]
 	if u == zeus:
@@ -1967,7 +1967,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
 
-[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job.
+[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. Archers and Oracles step back from foes that get too close. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove, sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby.

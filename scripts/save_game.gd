@@ -20,7 +20,7 @@ static func capture(g) -> Dictionary:
 	var acolytes := []
 	for a in g.acolytes:
 		if is_instance_valid(a) and not g.hand.has(a):
-			acolytes.append({"x": a.position.x, "z": a.position.z, "hp": a.hp})
+			acolytes.append({"x": a.position.x, "z": a.position.z, "hp": a.hp, "skill": a.skill})
 	var followers := []
 	for f in g.followers:
 		if is_instance_valid(f):
@@ -156,6 +156,7 @@ static func apply(g, d: Dictionary) -> void:
 		var u: Acolyte = g.spawn_acolyte(Vector2i.ZERO)
 		u.position = Vector3(float(a["x"]), 0, float(a["z"]))
 		u.hp = float(a["hp"])
+		u.add_skill(float(a.get("skill", 0.0)), true)
 	for f in d["followers"]:
 		var u: Follower = g.spawn_follower(int(f["kind"]), Vector2i.ZERO)
 		u.position = Vector3(float(f["x"]), 0, float(f["z"]))

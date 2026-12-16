@@ -17,7 +17,10 @@ var _bob := 0.0
 var _body: MeshInstance3D
 var _gold: MeshInstance3D
 var drop_focus := Vector2i(-1, -1)   # where the player dropped us: pick the task there...
-var drop_task := ""                   # ...then keep doing that kind of job until none is left (ian, v0.4.54)
+var drop_task := ""
+var skill := 0.0                      # seconds of work done: Acolytes get better with practice (v0.4.86)
+var rank := 1
+var _belt: MeshInstance3D                   # ...then keep doing that kind of job until none is left (ian, v0.4.54)
 
 
 func _ready() -> void:
@@ -27,7 +30,7 @@ func _ready() -> void:
 	_body = add_body(Color(0.62, 0.55, 0.42), 0.18, 0.7)
 	add_part(cyl(0.012, 0.012, 0.5), Vector3(0.2, 0.45, 0.05), Color(0.45, 0.32, 0.2), Vector3(0, 0, 20))   # pick handle
 	add_part(box(Vector3(0.24, 0.04, 0.04)), Vector3(0.28, 0.68, 0.05), Color(0.6, 0.6, 0.62), Vector3(0, 0, 20), true)
-	add_part(cyl(0.19, 0.19, 0.05), Vector3(0, 0.38, 0), Color(0.45, 0.35, 0.25))   # rope belt
+	_belt = add_part(cyl(0.19, 0.19, 0.05), Vector3(0, 0.38, 0), Color(0.45, 0.35, 0.25))   # rope belt: bronze, silver, gold with rank
 	_gold = MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.12
@@ -71,20 +74,35 @@ func _process(delta: float) -> void:
 		State.WORKING:
 			_bob += delta
 			_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
+			add_skill(delta)
 			if job["type"] == "dig":
-				_dig_tick(delta * strength())
+				_dig_tick(delta * strength() * work_mult())
 			elif job["type"] == "repair":
 				# Shore up a wall a raider is hammering from the other side (v0.4.64).
 				var rt: Vector2i = job["target"]
 				if not map.siege_progress.has(rt) or map.get_tile(rt) != Tiles.FORTIFIED:
 					_drop_job()
 				else:
-					map.repair[rt] = map.repair.get(rt, 0.0) + delta * strength() * Config.REPAIR_RATE
+					map.repair[rt] = map.repair.get(rt, 0.0) + delta * strength() * work_mult() * Config.REPAIR_RATE
 					look_at_cell(rt)
 			else:
-				work_left -= delta * strength()
+				work_left -= delta * strength() * work_mult()
 				if work_left <= 0.0:
 					_finish()
+
+func work_mult() -> float:
+	return 1.0 + Config.ACOLYTE_RANK_GAIN * (rank - 1)
+
+func add_skill(secs: float, quiet := false) -> void:
+	skill += secs
+	while rank < Config.ACOLYTE_RANK_WORK.size() and skill >= Config.ACOLYTE_RANK_WORK[rank]:
+		rank += 1
+		var m: StandardMaterial3D = _belt.mesh.material
+		m.albedo_color = [Color(0.45, 0.35, 0.25), Color(0.8, 0.55, 0.3), Color(0.8, 0.82, 0.85), Color(1.0, 0.82, 0.3)][rank - 1]
+		m.metallic = 0.6
+		if not quiet:
+			Sfx.at("chime", position, -8.0)
+			Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), "Skilled! +%d%%" % roundi(100.0 * (work_mult() - 1.0)), Color(1.0, 0.9, 0.5))
 
 func _choose_job() -> void:
 	## Jobs come first even while carrying gold (dig > claim > fortify > carry captives);

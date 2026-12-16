@@ -905,6 +905,13 @@ func _rival_faith() -> void:
 	main.wall_under_attack(main.map.throne_cells[4] + Vector2i(3, 3))
 	check(main.event_ping > 0.0, "A raider hammering a fortified wall raises the alarm")
 
+	# Acolyte ranks (v0.4.86): practice makes them faster.
+	var rk: Acolyte = main.acolytes[0]
+	var rk_skill: float = rk.skill
+	var rk_rank: int = rk.rank
+	rk.add_skill(Config.ACOLYTE_RANK_WORK[1] + 1.0, true)
+	check(rk.rank > rk_rank or rk_rank == Config.ACOLYTE_RANK_WORK.size(), "Practice ranks an Acolyte up (rank %d)" % rk.rank)
+	check(rk.work_mult() > 1.0, "Ranked Acolytes work faster (x%.2f)" % rk.work_mult())
 	# Difficulty (v0.4.83): Wrathful Tidecallers are tougher.
 	var diff0: int = Settings.difficulty
 	Settings.difficulty = 1

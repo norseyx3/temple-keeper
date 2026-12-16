@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.86: Acolyte ranks (iteration)
+- Acolytes now get better with practice. After 2, 5 and 10 minutes of actual work (digging, claiming, fortifying, shoring up walls) they rank up and work 12%, 24% and 36% faster. Their rope belt turns bronze, then silver, then gold, and the tooltip shows their rank. Losing a veteran Acolyte now hurts.
+- Saves keep each Acolyte's experience.
+
 ## v0.4.85: Greek Fire (iteration)
 - New trap, **Greek Fire** (key I, 180 gold). When a Tidecaller steps on it the jar bursts and the spot burns for 6 seconds, hurting every Tidecaller within 1.3 tiles by 14 a second. It refills after 20 seconds. Pair it with Gorgon's Gaze: stunned raiders stand in the flames.
 
