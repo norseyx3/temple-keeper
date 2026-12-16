@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.116: Riders swim (iteration)
+- Hippocamp Riders now swim: they cut straight across the underground lake (faster than going round), so expect them from unexpected directions. Your followers can't follow them into the water; Archers and Lightning can still reach them.
+
 ## v0.4.115: Offer captives at the Shrine (iteration)
 - Captives now have three fates. Leave them in a cell to convert, drop them on your Throne to ransom them for gold, or (new) drop them on any Shrine tile to offer them up to Zeus: a thunderbolt takes them and you gain 120 Faith (more on later, tougher temples).
 

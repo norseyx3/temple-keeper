@@ -41,6 +41,7 @@ var _wall_tops := WallTiles.available()
 var _variants := {}        # art key -> number of looks (base + <name>_2.png ...), see TileArt.variant_count
 var astar := AStarGrid2D.new()
 var tunnel_astar := AStarGrid2D.new()   # for raiders, who dig through rock to reach you
+var sea_astar := AStarGrid2D.new()      # for Hippocamp Riders, who swim the lake (v0.4.116)
 var breaker_astar := AStarGrid2D.new()  # for Wall Breakers, who don't mind fortified walls (v0.4.67)
 var rival_throne_cells: Array[Vector2i] = []
 var revealed := PackedByteArray()   # 1 = the player has seen this tile
@@ -370,7 +371,7 @@ func _rebuild_astar() -> void:
 		for x in width:
 			var c := Vector2i(x, y)
 			astar.set_point_solid(c, not Tiles.is_walkable(get_tile(c)))
-	for g in [tunnel_astar, breaker_astar]:
+	for g in [tunnel_astar, breaker_astar, sea_astar]:
 		g.region = Rect2i(0, 0, width, height)
 		g.cell_size = Vector2.ONE
 		g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
@@ -396,13 +397,17 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 		# Priced by how long it takes to break (v0.4.57): raiders look for a way round first.
 		w = 4.0 * Config.ENEMY_FORTIFIED_DIG_TIME / Config.ENEMY_DIG_TIME
 	tunnel_astar.set_point_weight_scale(c, w)
+	sea_astar.set_point_solid(c, solid and t != Tiles.WATER)
+	sea_astar.set_point_weight_scale(c, 0.6 if t == Tiles.WATER else w)
 	if t == Tiles.FORTIFIED and rooms.get(c, -1) != Rooms.DOOR:
 		w = 4.0 * Config.BREAKER_FORTIFIED_TIME / Config.ENEMY_DIG_TIME
 	breaker_astar.set_point_weight_scale(c, w)
 
-func find_tunnel(from: Vector2i, to: Vector2i, breaker := false) -> Array[Vector2i]:
+func find_tunnel(from: Vector2i, to: Vector2i, breaker := false, swimmer := false) -> Array[Vector2i]:
 	## A raider's route: open floor where possible, digging where not. Excludes the start.
-	var ids := (breaker_astar if breaker else tunnel_astar).get_id_path(from, to)
+	if not in_bounds(from) or not in_bounds(to):
+		return []
+	var ids := (sea_astar if swimmer else (breaker_astar if breaker else tunnel_astar)).get_id_path(from, to)
 	var out: Array[Vector2i] = []
 	for i in range(1, ids.size()):
 		out.append(ids[i])

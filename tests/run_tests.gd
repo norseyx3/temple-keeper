@@ -1034,6 +1034,16 @@ func _rival_faith() -> void:
 	for pe in [pe_r, pe_w]:
 		if is_instance_valid(pe):
 			pe.take_damage(1e6)
+	# Riders swim (v0.4.116).
+	var sw_w := Vector2i(-1, -1)
+	for y in main.map.height:
+		for x in main.map.width:
+			if sw_w.x < 0 and main.map.get_tile(Vector2i(x, y)) == Tiles.WATER:
+				sw_w = Vector2i(x, y)
+	var sw_from := sw_w + Vector2i(-1, 0)
+	var sw_route: Array[Vector2i] = main.map.find_tunnel(sw_from, sw_w + Vector2i(1, 0), false, true)
+	var sw_land: Array[Vector2i] = main.map.find_tunnel(sw_from, sw_w + Vector2i(1, 0))
+	check(sw_route.has(sw_w) and not sw_land.has(sw_w), "Hippocamp Riders swim across the lake; others go round")
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

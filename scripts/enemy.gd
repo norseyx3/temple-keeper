@@ -456,7 +456,7 @@ func _try_heal() -> bool:
 func _advance(delta: float, goal: Vector2i) -> void:
 	## Move one step along a tunnel route toward the goal, digging rock in the way.
 	if _route.is_empty() or _route.back() != goal:
-		_route = map.find_tunnel(cell(), goal, kind == Kind.BREAKER)
+		_route = map.find_tunnel(cell(), goal, kind == Kind.BREAKER, kind == Kind.RIDER)
 		if _route.is_empty():
 			if is_instance_valid(foe) and foe.cell() == goal:
 				foe = null   # can't reach them: go back to raiding
@@ -499,7 +499,7 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		if _dig_left <= 0.0:
 			map.dig(next)
 		return
-	if not Tiles.is_walkable(t):
+	if not Tiles.is_walkable(t) and not (t == Tiles.WATER and kind == Kind.RIDER):
 		_route.clear()
 		return
 	path.clear()
