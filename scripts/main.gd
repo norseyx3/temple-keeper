@@ -2574,6 +2574,14 @@ func _build_hud() -> void:
 	_tooltip.add_theme_constant_override("outline_size", 4)
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_tooltip)
+	_raid_arrow = Label.new()
+	_raid_arrow.add_theme_font_size_override("font_size", 18)
+	_raid_arrow.add_theme_color_override("font_color", Color(1.0, 0.55, 0.35))
+	_raid_arrow.add_theme_color_override("font_outline_color", Color.BLACK)
+	_raid_arrow.add_theme_constant_override("outline_size", 5)
+	_raid_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raid_arrow.visible = false
+	layer.add_child(_raid_arrow)
 	var help := Label.new()
 	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  F: speed  |  F1: help"
 	help.add_theme_font_size_override("font_size", 13)
@@ -2584,8 +2592,47 @@ func _build_hud() -> void:
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(help)
 
+var _raid_arrow: Label
+
+func raid_centre() -> Vector3:
+	## Where the raid on its way is, on average (INF when there's none).
+	var sum := Vector3.ZERO
+	var n := 0
+	for e in raid_party:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing:
+			sum += e.position
+			n += 1
+	return Vector3.INF if n == 0 else sum / n
+
+func _update_raid_arrow() -> void:
+	## An arrow on the screen edge pointing at an incoming raid you can't see (v0.4.137).
+	if _raid_arrow == null:
+		return
+	var at := raid_centre()
+	if at == Vector3.INF or rig == null or rig.camera == null:
+		_raid_arrow.visible = false
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var cam: Camera3D = rig.camera
+	var on := not cam.is_position_behind(at)
+	var sp := cam.unproject_position(at)
+	var view := Rect2(Vector2(SidePanel.WIDTH, 0), Vector2(vp.x - SidePanel.WIDTH, vp.y))
+	if on and view.grow(-20).has_point(sp):
+		_raid_arrow.visible = false
+		return
+	var centre := view.get_center()
+	var dir := (sp - centre).normalized() if on else (centre - sp).normalized()
+	var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
+	var idx := int(round(fposmod(dir.angle(), TAU) / (TAU / 8.0))) % 8
+	_raid_arrow.text = "%s Raid %s" % [arrows[idx], arrows[idx]]
+	var half := view.size * 0.5 - Vector2(70, 30)
+	var k := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
+	_raid_arrow.position = centre + dir * k - Vector2(40, 12)
+	_raid_arrow.visible = true
+
 func _update_hud(delta: float) -> void:
 	panel.refresh(delta)
+	_update_raid_arrow()
 	var mp := get_viewport().get_mouse_position()
 	_tooltip.position = mp + Vector2(18, 14)
 	_tooltip.text = "" if mp.x < SidePanel.WIDTH or result != "" else _describe_under(mp)

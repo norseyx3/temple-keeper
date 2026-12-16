@@ -106,6 +106,8 @@ func _run() -> void:
 		main.map.reveal_circle(Vector2i(x0 + 4, by), 7.0)
 		main.rig.position = GameMap.cell_to_world(Vector2i(x0 + 4, by))
 		main.rig.zoom = 10.0
+	if args.size() > 1 and args[1] == "raidarrow":
+		main.raid_party.append_array(main.send_raid())
 	if args.size() > 1 and args[1] == "ruins":
 		var rk: Array = main.map.ruins.keys()
 		var rc: Vector2i = rk[4]
