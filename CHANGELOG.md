@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.47: ian's first tile (iteration)
+- `art/tiles/rock_top.png`: ian's cracked rock top, drawn in LibreSprite. Tiles seamlessly
+
 ## v0.4.46: room shape matters (iteration)
 - Every room now has an **efficiency** score, from 75% to 125%:
   - half is **shape**: how much of its bounding rectangle the room fills (a neat rectangle is 100%)
