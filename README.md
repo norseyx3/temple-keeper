@@ -9,7 +9,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 
 ## How followers work
 
-- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles; Cyclopes need a Forge of 9+ tiles, where they hammer out Bronze Arms (+25% damage, +20% health) for your other followers, Hoplites first. Hoplites standing within reach of each other lock shields and take 15% less damage per neighbour (up to 30%). Oracles mend the most wounded friend within 3 tiles (Zeus too) every few seconds. Archers and Oracles step back from melee foes that get too close. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
+- **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles; Cyclopes need a Forge of 9+ tiles, where they hammer out Bronze Arms (+25% damage, +20% health) for your other followers, Hoplites first. Centaurs need an Olive Grove of 12+ tiles: fast lancers whose first blow in a fight is a double-damage charge, and who tend the trees so they drop olives faster. Your temple's Renown (rooms, Statues, Heroes, relics) makes newcomers arrive at up to level 3. Hoplites standing within reach of each other lock shields and take 15% less damage per neighbour (up to 30%). Oracles mend the most wounded friend within 3 tiles (Zeus too) every few seconds. Archers and Oracles step back from melee foes that get too close. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
 - **Needs:** Olive Grove trees drop olives on the floor; hungry followers fetch and eat them on their own. You can also pick up an olive and right-click it onto a follower to feed them instantly. Tired followers sleep in their own Dormitory bed. No bed or starving = mood falls.
 - **Work:** Hoplites train in the Barracks (training costs 1 Offering every 2 seconds each; with no Offerings they learn nothing); Oracles pray at the Shrine for Faith. The Throne also makes a little Faith.
 - **Wages:** every 2 minutes, Hoplites cost 30 and Oracles 40 Offerings. Unpaid followers get much unhappier; at zero mood they walk out.
@@ -42,6 +42,8 @@ A mythology god game in the underground-management genre. Play as a deity (start
 | K | Forge: brings Cyclopes (9+ tiles), who forge Bronze Arms for your followers |
 | L | Sentry Post: followers with nothing to do stand guard here and spot foes from further away. Drop a follower on one to post them there for good (drop them anywhere else to free them) |
 | T / Y / I | Spike Trap / Gorgon's Gaze / Greek Fire (sets the spot ablaze for 6s, hurting every Tidecaller in it): paint traps onto claimed floor like rooms |
+| [ | Rolling Boulder trap: rolls down the longest open tunnel from it, crushing every Tidecaller in its way |
+| ] | Bridge: paint over water next to your floor to cross the underground lake (permanent) |
 | X | Sell rooms (half the cost back) |
 | 6 to 9, or the Powers tab | Pick a power (Lightning, Summon Acolyte, Divine Favor, Thunderclap), then left-click to cast |
 | C | Call to Arms: click a spot and every follower rushes there to fight for 30s (60 Faith) |
@@ -68,7 +70,7 @@ A mythology god game in the underground-management genre. Play as a deity (start
 1. **Dig and claim** (done): grid map, camera, digging, fortifying, Acolytes, pick up and drop, Zeus moves
 2. **Build and attract** (done): rooms, Treasury storage, Faith, Hoplites and Oracles who eat, sleep, train, pray, get paid and leave if unhappy
 3. **Fight and win** (done, v0.3.1, **the end of the original plan**): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
-4. **Iteration** (v0.4.0 onward): prisons and conversion, darkness, sounds, goals, saves, doors, room efficiency, the Forge and Cyclopes, Sentry Posts, Heroes, new Tidecallers (Thieves, Breakers, Sirens, Riders, the Tidewyrm), difficulty, best times and much more. See [CHANGELOG.md](CHANGELOG.md)
+4. **Iteration** (v0.4.0 onward): prisons and conversion, darkness, sounds, goals, saves, doors, room efficiency, the Forge and Cyclopes, Sentry Posts, Heroes, new Tidecallers (Thieves, Breakers, Sirens, Riders, the Tidewyrm), difficulty, best times, Trials of Zeus, ancient ruins, the Minotaur, Centaurs, bridges, spoils of war, captives offered at the Shrine, Poseidon's last stand and much more. See [CHANGELOG.md](CHANGELOG.md)
 
 New to the game? Press **F1** in-game for a one-page guide; the green goal line in the panel tells you what to do next.
 
