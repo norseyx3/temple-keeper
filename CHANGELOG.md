@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.58: every room cares about its shape (iteration)
+- **Treasury** space now follows room efficiency: 375 to 625 gold a tile (500 for an open rectangle)
+- **Penitentiary** prisoners convert faster in a neat, walled prison (90s at 100%, 72s at 125%)
+- Hovering any room tile now shows its efficiency, Treasury and Penitentiary included
+- A dropped Acolyte's tooltip says which job it's sticking to
+
 ## v0.4.57: wall stone lines up, raiders go round (iteration)
 - The stone inside wall-top frames is now ian's rock top pixel for pixel, so the cobbles line up with the rock beside the wall (as in his original tile)
 - Raiders price a fortified wall by how long it takes to break (90s), so they look for an open tunnel first instead of camping at a wall

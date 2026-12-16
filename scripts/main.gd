@@ -960,8 +960,15 @@ func follower_left(f: Follower) -> void:
 
 # ---------- economy ----------
 
+func treasury_store() -> int:
+	## Each Treasury tile holds 375 to 625 depending on how neat its room is (v0.4.58).
+	var total := 0.0
+	for c in map.room_cells(Rooms.TREASURY):
+		total += Config.TREASURY_TILE_STORE * map.room_mult(c)
+	return int(total)
+
 func storage_capacity() -> int:
-	return Config.THRONE_STORE + Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+	return Config.THRONE_STORE + treasury_store()
 
 func storage_space() -> int:
 	return maxi(0, storage_capacity() - offerings)
@@ -1091,7 +1098,7 @@ func _tick_economy(delta: float) -> void:
 	if _arrival_in <= 0.0:
 		_arrival_in = 12.0 if Blessings.has("pilgrims") else Config.ARRIVAL_INTERVAL
 		try_arrival()
-	var store := Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+	var store := treasury_store()
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
 func _process(delta: float) -> void:
@@ -1652,7 +1659,7 @@ func _describe_under(mp: Vector2) -> String:
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
 		var rr: int = map.rooms[c]
-		if rr != Rooms.DOOR and not Rooms.is_trap(rr) and rr != Rooms.TREASURY and rr != Rooms.PRISON:
+		if rr != Rooms.DOOR and not Rooms.is_trap(rr):
 			var ei: Array = map.room_eff_info(c)
 			text += "   %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [ei[1], roundi(ei[0] * 100.0), roundi(ei[2] * 100.0), roundi(ei[3] * 100.0)]
 	elif t == Tiles.ORICHALCUM:

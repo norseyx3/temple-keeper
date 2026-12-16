@@ -244,7 +244,7 @@ func die() -> void:
 
 func _captive_tick(delta: float) -> void:
 	if cell_in_prison.x >= 0:
-		convert_left -= delta
+		convert_left -= delta * map.room_mult(cell_in_prison)   # neat, walled cells convert faster
 		if convert_left <= 0.0:
 			game.convert_prisoner(self)
 	elif carrier == null or not is_instance_valid(carrier):

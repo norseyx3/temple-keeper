@@ -224,7 +224,8 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(not main.place_room(Vector2i(0, 0), Rooms.TREASURY), "Can't build on bedrock")
 	check(main.place_room(ring[0], Rooms.TREASURY) and main.place_room(ring[1], Rooms.TREASURY), "Built 2 Treasury tiles")
 	check(main.offerings == 900, "Treasury cost 50 a tile (offerings %d)" % main.offerings)
-	check(main.storage_capacity() == Config.THRONE_STORE + 2 * Config.TREASURY_TILE_STORE, "Treasuries add storage")
+	var tre_cap: int = main.storage_capacity() - Config.THRONE_STORE
+	check(tre_cap >= int(2 * Config.TREASURY_TILE_STORE * Config.ROOM_EFF_MIN) and tre_cap <= int(2 * Config.TREASURY_TILE_STORE * Config.ROOM_EFF_MAX), "Treasuries add storage, scaled by room shape (%d)" % tre_cap)
 	check(not main.place_room(ring[0], Rooms.DORMITORY), "Can't stack rooms")
 	check(main.deposit(5000) == main.storage_capacity() - 900, "Deposits stop at capacity")
 	check(main.sell_room(ring[1]) and main.offerings == main.storage_capacity() or main.offerings <= main.storage_capacity(), "Selling refunds up to capacity")

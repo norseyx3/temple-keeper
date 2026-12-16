@@ -249,6 +249,8 @@ func _drop_job() -> void:
 
 func activity() -> String:
 	var gold := " (carrying %d gold)" % carrying if carrying > 0 else ""
+	if drop_task != "":
+		gold += " [sticking to %s until it's done]" % {"dig": "digging", "claim": "claiming", "fortify": "fortifying"}.get(drop_task, drop_task)
 	match job.get("type", ""):
 		"carry", "deliver_captive": return "Carrying a captive" + gold
 		"dig": return "Digging" + gold
