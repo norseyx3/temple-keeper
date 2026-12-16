@@ -1010,6 +1010,18 @@ func _rival_faith() -> void:
 		spm.queue_free()
 	if bk_c.x >= 0:
 		main.map.sell_room(bk_c)
+	# Trials of Zeus (v0.4.109).
+	main.trial = {}
+	main.start_trial("slay")
+	var tr_f: float = main.faith
+	check(main.trial_text().begins_with("Trial of Zeus: slay"), "A trial is set (%s)" % main.trial_text())
+	main.stats["slain"] += int(main.trial["need"])
+	main._tick_trials(0.1)
+	check(main.trial.is_empty() and main.faith >= tr_f + Config.TRIAL_FAITH and main.trials_won >= 1, "Passing a trial pays its reward")
+	main.start_trial("gold")
+	main._tick_trials(Config.TRIAL_TIME["gold"] + 1.0)
+	check(main.trial.is_empty(), "An unmet trial lapses")
+	main.trial_in = 9999.0
 	# Brawling (v0.4.108).
 	var bw_a: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))
 	var bw_b: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 1))

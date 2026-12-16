@@ -51,7 +51,7 @@ static func capture(g) -> Dictionary:
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
 		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
-		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "raids_repelled": g.raids_repelled, "forge_progress": g.forge_progress, "wyrm_risen": g.wyrm_risen,
+		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "raids_repelled": g.raids_repelled, "trials_won": g.trials_won, "trial_in": g.trial_in, "forge_progress": g.forge_progress, "wyrm_risen": g.wyrm_risen,
 		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
 			"respawn_in": g.zeus_respawn_in, "level": g.zeus.level, "kills": g.zeus.kills},
 		"poseidon": {"x": g.poseidon.position.x, "z": g.poseidon.position.z, "hp": g.poseidon.hp,
@@ -132,6 +132,8 @@ static func apply(g, d: Dictionary) -> void:
 	g.raid_in = float(d["raid_in"])
 	g.raids_sent = int(d["raids_sent"])
 	g.raids_repelled = int(d.get("raids_repelled", 0))
+	g.trials_won = int(d.get("trials_won", 0))
+	g.trial_in = float(d.get("trial_in", Config.TRIAL_FIRST))
 	Blessings.active.clear()
 	for id in d.get("blessings", []):
 		Blessings.active[str(id)] = true

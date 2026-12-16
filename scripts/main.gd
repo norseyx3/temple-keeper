@@ -1019,6 +1019,81 @@ const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge"]
 var omen_in := Config.OMEN_FIRST
 var festival_left := 0.0
 
+# ---------- trials of Zeus (v0.4.109) ----------
+
+var trial := {}                   # the trial under way: kind, need, base, left, reward_faith, reward_gold
+var trial_in := Config.TRIAL_FIRST
+var trials_won := 0
+
+func trial_progress() -> int:
+	match str(trial.get("kind", "")):
+		"slay": return int(stats["slain"]) - int(trial["base"])
+		"gold": return int(stats["gold"]) - int(trial["base"])
+		"convert": return int(stats["converted"]) - int(trial["base"])
+	return 0
+
+func trial_text() -> String:
+	if trial.is_empty():
+		return ""
+	var what := ""
+	match str(trial["kind"]):
+		"slay": what = "slay %d Tidecallers" % trial["need"]
+		"gold": what = "mine %d gold" % trial["need"]
+		"convert": what = "convert %d captive" % trial["need"]
+	return "Trial of Zeus: %s (%d/%d), %ds left" % [what, mini(trial_progress(), trial["need"]), trial["need"], int(trial["left"])]
+
+func start_trial(kind := "") -> void:
+	if kind == "":
+		var kinds: Array[String] = ["gold"]
+		if raids_sent >= 1:
+			kinds.append("slay")
+		if map.room_count(Rooms.PRISON) > 0:
+			kinds.append("convert")
+		kind = kinds[_rng.randi() % kinds.size()]
+	var t := {"kind": kind, "left": Config.TRIAL_TIME[kind], "reward_faith": 0, "reward_gold": 0}
+	match kind:
+		"slay":
+			t["need"] = 3 + raids_sent / 2
+			t["base"] = stats["slain"]
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"gold":
+			t["need"] = Config.TRIAL_GOLD + 100 * trials_won
+			t["base"] = stats["gold"]
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"convert":
+			t["need"] = 1
+			t["base"] = stats["converted"]
+			t["reward_gold"] = Config.TRIAL_REWARD_GOLD
+	trial = t
+	Sfx.ui("favor")
+	announce(trial_text().replace(", %ds left" % int(t["left"]), "") + " within %d minutes. Reward: %s." % [int(t["left"]) / 60, trial_reward_text()], Color(1.0, 0.85, 0.4))
+
+func trial_reward_text() -> String:
+	if int(trial.get("reward_gold", 0)) > 0:
+		return "%d Offerings" % trial["reward_gold"]
+	return "%d Faith" % trial.get("reward_faith", 0)
+
+func _tick_trials(delta: float) -> void:
+	if trial.is_empty():
+		trial_in -= delta
+		if trial_in <= 0.0:
+			trial_in = Config.TRIAL_EVERY
+			start_trial()
+		return
+	trial["left"] = float(trial["left"]) - delta
+	if trial_progress() >= int(trial["need"]):
+		trials_won += 1
+		var msg := trial_reward_text()
+		faith += int(trial["reward_faith"])
+		if int(trial["reward_gold"]) > 0:
+			deposit(int(trial["reward_gold"]))
+		trial = {}
+		Sfx.ui("chime")
+		announce("Trial of Zeus passed! %s." % msg, Color(0.6, 1.0, 0.6))
+	elif float(trial["left"]) <= 0.0:
+		trial = {}
+		announce("The Trial of Zeus has passed unmet. Another will come.", Color(0.8, 0.75, 0.6))
+
 # ---------- the Forge (v0.4.72) ----------
 
 var forge_progress := 0.0
@@ -1593,6 +1668,7 @@ func _process(delta: float) -> void:
 	_tick_alerts(delta)
 	_tick_traps(delta)
 	_tick_omens(delta)
+	_tick_trials(delta)
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
@@ -2237,8 +2313,8 @@ func focus_next(kind_name: String) -> void:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
-		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled,
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
+		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled, trials_won,
 		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
 		stats["relics"], Config.RELICS.size()]
 
@@ -2250,6 +2326,8 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), sleep, train or pray, and want wages every 2 minutes.
 [b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
+[b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
+
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.

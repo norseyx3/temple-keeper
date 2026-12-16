@@ -322,7 +322,9 @@ func refresh(delta: float) -> void:
 	var gate: String = game.gate_status()
 	if gate.begins_with("needs"):
 		_status.text += "\nGate " + gate   # only when it's blocking new followers
-	_goal.text = game.current_objective()
+	var trial_line: String = game.trial_text()
+	_goal.text = trial_line if trial_line != "" else game.current_objective()
+	_goal.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if trial_line != "" else Color(0.75, 0.95, 0.75))
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
 		if game.power_unlocked(p):

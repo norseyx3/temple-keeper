@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.109: Trials of Zeus (iteration)
+- Four minutes into a level, and every few minutes after, Zeus sets a timed trial: mine 400 gold (more each time), slay 3 or more Tidecallers (after the first raid), or convert a captive (once you have a Penitentiary). The trial shows in gold where the current goal usually is, with progress and time left.
+- Passing pays 150 Faith (or 300 Offerings for a conversion). Missing one costs nothing; another comes later.
+- The end screen counts trials passed. Saved games keep the count and the timer.
+
 ## v0.4.108: Brawling (iteration)
 - Followers whose mood falls below 18 may pick a fight with a neighbour, as in the classics: both take a few points of damage and lose more mood. Brawls never kill anyone, but a sour temple gets sourer, so feed, house and pay your people or keep Zeus close. A warning tells you when it starts.
 
