@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.147: Gold and orichalcum art (iteration)
+- ian's gold_top, gold_side, orichalcum_top and orichalcum_side are in.
+- Orichalcum is green in ian's art, so the minimap and the Map Builder now show it green too.
+- Art guide: 11 tiles done, 25 to go.
+- Screenshot mode "ores" shows a tunnel between a gold seam and an orichalcum seam.
+
 ## v0.4.146: Bedrock art (iteration)
 - ian's bedrock_top.png and bedrock_side.png are in. Undiggable rock now has its own dark look.
 - Art guide: 7 tiles done, 29 to go.

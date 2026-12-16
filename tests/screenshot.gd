@@ -112,6 +112,17 @@ func _run() -> void:
 		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "raidarrow":
 		main.raid_party.append_array(main.send_raid())
+	if args.size() > 1 and args[1] == "ores":
+		# A dug pocket between a gold seam (south) and an orichalcum seam (north).
+		var oh: Vector2i = main.map.throne_cells[4]
+		for y in range(-13, -9):
+			for x in range(-2, 10):
+				var oc: Vector2i = oh + Vector2i(x, y)
+				if main.map.get_tile(oc) == Tiles.ROCK:
+					main.map.dig(oc)
+		main.map.reveal_circle(oh + Vector2i(4, -11), 8.0)
+		main.rig.position = GameMap.cell_to_world(oh + Vector2i(4, -11))
+		main.rig.zoom = 12.0
 	if args.size() > 1 and args[1] == "bedrock":
 		# A dug pocket against the bedrock border, near home, to see bedrock beside rock.
 		var bh: Vector2i = main.map.throne_cells[4]

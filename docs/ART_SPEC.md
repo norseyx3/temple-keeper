@@ -22,7 +22,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## Files
 
-**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. Seven are done and 29 still need drawing.
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 11 are done and 25 still need drawing.
 
 | Status | File | Size | What it is | Notes |
 | --- | --- | --- | --- | --- |
@@ -32,10 +32,10 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
 | Done | `zeus_wall_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
 | Done | `zeus_wall_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
-| Needed | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
-| Needed | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
-| Needed | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Reddish-orange metal, glinting; must read differently from gold. |
-| Needed | `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
+| Done | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
+| Done | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
+| Done | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Green, glinting (ian's look); must read differently from gold and from ivy. |
+| Done | `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
 | Needed | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
 | Done | `zeus_floor.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
 | Needed | `zeus_throne.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
@@ -65,10 +65,10 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 In rough order of how much screen they cover:
 
-1. `dirt.png`, `gold_top.png`, `gold_side.png`: seen everywhere from the first minute.
+1. `dirt.png`: seen everywhere from the first minute.
 2. `unknown.png` + `unknown_side.png`, `water.png`, `zeus_throne.png`, `gate_floor.png`.
 3. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
-4. `poseidon_floor.png`, `poseidon_throne.png`, `orichalcum_top.png`, `orichalcum_side.png`.
+4. `poseidon_floor.png`, `poseidon_throne.png`.
 5. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
 6. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder`.
 
