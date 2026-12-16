@@ -1307,7 +1307,19 @@ func _tick_alerts(delta: float) -> void:
 	_intruder_alarm -= delta
 	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
 		Sfx.ui("alarm", -6.0)
-		announce("The sea stirs: a raid comes in 15 seconds.", Color(1.0, 0.7, 0.4))
+		var guards := home_defenders()
+		announce("The sea stirs: a raid comes in 15 seconds.%s" % ("" if guards > 0 or followers.is_empty() else " Your temple is unguarded: every fighter is far from the Throne! (Followers posted on a Sentry Post stay home.)"), Color(1.0, 0.7, 0.4))
+
+func home_defenders() -> int:
+	## Fighters within reach of your Throne (v0.4.126).
+	var throne := GameMap.cell_to_world(map.throne_cells[4])
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and not f.dead and f.position.distance_to(throne) <= Config.HOME_GUARD_RADIUS:
+			n += 1
+	if zeus_alive() and zeus.position.distance_to(throne) <= Config.HOME_GUARD_RADIUS:
+		n += 1
+	return n
 
 # ---------- objectives (v0.4.6) ----------
 

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.126: Unguarded warning (iteration)
+- The 15-second raid warning now also tells you when your temple is unguarded, meaning no follower (and not Zeus) is within 14 tiles of your Throne, for example while your whole army is marching on Poseidon. Followers posted on a Sentry Post stay home.
+
 ## v0.4.125: Poseidon's last stand (iteration)
 - When Poseidon's Throne falls below a quarter of its health, he makes his last stand: every raider still in the field is called home to defend it, Poseidon himself returns to guard it, and two fresh guards appear. The final push on his temple is now a real battle, but your own temple gets a breather.
 - Balance check (scripted player, level 3, Normal): rushing Poseidon with 6 Hoplites around minute 4 often fails and leaves the temple open; waiting for 8 Hoplites wins around minute 16. Turtling on level 3 holds comfortably for 18+ minutes.

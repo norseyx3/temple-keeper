@@ -1165,6 +1165,13 @@ func _rival_faith() -> void:
 	main.call_last_stand()
 	check(ls_e.fleeing and main.rival_guards() >= ls_g + Config.LAST_STAND_GUARDS and main.last_stand, "Poseidon's last stand recalls his raiders and adds guards")
 	ls_e.take_damage(1e6)
+	# Home defenders (v0.4.126).
+	var hd_n: int = main.home_defenders()
+	var hd_f: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home + Vector2i(-2, 2))
+	await frames(1)
+	check(main.home_defenders() == hd_n + 1, "Fighters near the Throne count as home defenders")
+	main.followers.erase(hd_f)
+	hd_f.queue_free()
 	# Ancient ruins (v0.4.113).
 	check(main.map.ruins.size() == 18, "Two 3x3 ancient ruins lie buried (%d tiles)" % main.map.ruins.size())
 	var ru_c: Vector2i = main.map.ruins.keys()[0]

@@ -256,6 +256,7 @@ const MINOTAUR_AGGRO := 3.5      # wakes when something comes this close
 const MINOTAUR_LEASH := 7.0      # gives up a chase this far from its lair
 const MINOTAUR_GOLD := 400       # treasure it guarded, left as spoils
 const MINOTAUR_FAITH := 150
+const HOME_GUARD_RADIUS := 14.0  # the raid warning notes when no fighter is this close to your Throne (v0.4.126)
 const LAST_STAND_AT := 0.25     # Poseidon recalls his raiders when his Throne falls below this (v0.4.125)
 const LAST_STAND_GUARDS := 2   # ...and gains this many fresh guards
 const WYRM_STATS := [650.0, 28.0, 1.9, 1.7]   # the Tidewyrm: rises once to guard a half-broken Throne (v0.4.93)
