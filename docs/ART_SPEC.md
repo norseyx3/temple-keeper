@@ -103,7 +103,7 @@ Any tile can have extra looks: save them next to the base file with `_2`, `_3`, 
 - To make variants rare, raise the base look's share in `scripts/config.gd`, `TILE_BASE_WEIGHT`. Rock is set to 15, so each rock variant shows up on about 1 tile in 18.
 - For a block, a variant can change just the top or just the side; the other one falls back to the base PNG.
 
-The rock oddities (`rock_top_2` to `_4`, `rock_side_2` to `_4`) and the ivy walls (`fortified_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
+The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy walls (`fortified_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
 
 ## Coming later
 

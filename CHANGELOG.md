@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.56: closed wall frames (iteration)
+- Wall-top gold frames are now closed at outside corners, wall ends and inside corners (a proper 5x5 corner square)
+- Removed the silver quartz rock variant. The crack and moss variants are just as rare as before
+
 ## v0.4.55: joined wall tops (iteration)
 - ian's `fortified_top.png` (gold-trimmed band, dark stone, spine and medallion)
 - **Wall tops join up:** every piece (straights, corners, T-junctions, crossings, ends and inside corners) is cut from that one PNG while the game loads. The band shows only on sides facing floor or rock, the spine runs toward joined walls, and inside corners get a small gold square. Redraw the one file and every piece follows

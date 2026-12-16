@@ -98,13 +98,13 @@ static func build(mask: int, ivy: int) -> Image:
 			if not (mask & S): img.set_pixel(31 - i, 31 - r, px)
 			if not (mask & E): img.set_pixel(31 - r, i, px)
 			if not (mask & W): img.set_pixel(r, 31 - i, px)
-	# Inside corners: a little gold square where two joined walls turn around open floor.
-	var corners := [[NE, 32 - BAND, 0], [SE, 32 - BAND, 32 - BAND], [SW, 0, 32 - BAND], [NW, 0, 0]]
+	# Corner squares close the gold frame: outside corners (both sides open) and inside
+	# corners (both sides joined around an open diagonal) get the same closed 5x5 piece.
+	var corners := [[N, E, NE, 32 - BAND, 0], [S, E, SE, 32 - BAND, 32 - BAND], [S, W, SW, 0, 32 - BAND], [N, W, NW, 0, 0]]
 	for cn in corners:
-		if mask & cn[0]:
-			for y in BAND:
-				for x in BAND:
-					img.set_pixel(cn[1] + x, cn[2] + y, _base.get_pixel(x, y))
+		var outside: bool = not (mask & cn[0]) and not (mask & cn[1])
+		if outside or (mask & cn[2]):
+			_corner_piece(img, cn[3], cn[4])
 	# Medallion: the non-stone pixels of the tile's centre.
 	for y in range(12, 20):
 		for x in range(13, 19):
@@ -114,6 +114,17 @@ static func build(mask: int, ivy: int) -> Image:
 	if ivy > 0:
 		_add_ivy(img, mask, ivy)
 	return img
+
+
+static func _corner_piece(img: Image, ox: int, oy: int) -> void:
+	## A closed square: the band's edge line all round, its gold pattern (rows 1-3) inside.
+	var line := _base.get_pixel(0, 0)
+	for y in BAND:
+		for x in BAND:
+			var p := line
+			if x > 0 and y > 0 and x < BAND - 1 and y < BAND - 1:
+				p = _base.get_pixel(x - 1, y)
+			img.set_pixel(ox + x, oy + y, p)
 
 
 static func _is_trim(p: Color) -> bool:
