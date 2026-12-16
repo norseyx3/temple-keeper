@@ -221,6 +221,9 @@ func _on_unit_died(u: Unit) -> void:
 	else:
 		enemies.erase(u)
 		faith += Config.KILL_FAITH
+		if u is Enemy and u.kind == Enemy.Kind.WYRM:
+			faith += Config.WYRM_FAITH
+			announce("The Tidewyrm is slain! +%d Faith." % Config.WYRM_FAITH, Color(0.5, 1.0, 0.6), u.position)
 		stats["slain"] += 1
 		u.queue_free()
 
@@ -320,10 +323,23 @@ func raid_extras(party: Array) -> String:
 		parts.append(n if names[n] == 1 else "%d %ss" % [names[n], n])
 	return " With: " + ", ".join(parts) + "."
 
+var wyrm_risen := false
+
+func raise_wyrm() -> Enemy:
+	## Poseidon's last guardian surfaces beside his cracked Throne (v0.4.93).
+	wyrm_risen = true
+	var w := spawn_enemy(Enemy.Kind.WYRM, map.rival_throne_cells[4] + Vector2i(-2, 0), true)
+	Sfx.ui("alarm")
+	Effects.ring(self, w.position, 3.0, Color(0.3, 0.8, 1.0, 0.9))
+	announce("The Tidewyrm rises from the deep to guard Poseidon's cracked Throne!", Color(0.4, 0.85, 1.0), w.position)
+	return w
+
 func damage_rival_throne(n: float) -> void:
 	if rival_throne_hp <= 0.0:
 		return
 	rival_throne_hp = maxf(0.0, rival_throne_hp - n)
+	if not wyrm_risen and rival_throne_hp > 0.0 and rival_throne_hp < rival_throne_max() * Config.WYRM_AT:
+		raise_wyrm()
 	if rival_throne_hp <= 0.0:
 		announce("Poseidon's Throne is broken! No more raids will come.", Color(0.5, 1.0, 0.6))
 		for child in _rival_throne_node.get_children():
@@ -2009,7 +2025,7 @@ func stats_text() -> String:
 
 const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
-[b]Goal[/b]  Slay Poseidon and break his Throne in the east. You lose only if Zeus is dead AND your Throne is broken.
+[b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
 [b]Followers[/b]  Dig to the Pilgrim Gate and claim it. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too. Archers and Oracles step back from foes that get too close. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack. Followers who reach level 6 become named Heroes (+10% might, steadier mood). Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal, sleep, train or pray, and want wages every 2 minutes.

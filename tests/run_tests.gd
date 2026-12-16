@@ -531,6 +531,20 @@ func _rival_faith() -> void:
 	Zeus.instance = main.zeus   # the level-2 test temple replaced these statics
 	Sfx.current = main.sfx
 
+	# Tidewyrm (v0.4.93): rises once when Poseidon's Throne is half broken.
+	var wy_before: int = main.enemies.size()
+	main.wyrm_risen = false
+	var rth_save: float = main.rival_throne_hp
+	main.rival_throne_hp = main.rival_throne_max() * 0.55
+	main.damage_rival_throne(main.rival_throne_max() * 0.1)
+	var wyrms: Array = main.enemies.filter(func(e): return e.kind == Enemy.Kind.WYRM)
+	check(main.wyrm_risen and wyrms.size() == 1 and wyrms[0].max_hp >= Config.WYRM_STATS[0], "The Tidewyrm rises at half Throne hp")
+	main.damage_rival_throne(1.0)
+	check(main.enemies.filter(func(e): return e.kind == Enemy.Kind.WYRM).size() == 1, "...only once")
+	for wy in wyrms:
+		main.enemies.erase(wy)
+		wy.queue_free()
+	main.rival_throne_hp = rth_save
 	# Later raids bring Harpooners, who throw from range.
 	var saved_raids: int = main.raids_sent
 	main.raids_sent = 5

@@ -51,7 +51,7 @@ static func capture(g) -> Dictionary:
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
 		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
-		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "forge_progress": g.forge_progress,
+		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "forge_progress": g.forge_progress, "wyrm_risen": g.wyrm_risen,
 		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
 			"respawn_in": g.zeus_respawn_in, "level": g.zeus.level, "kills": g.zeus.kills},
 		"poseidon": {"x": g.poseidon.position.x, "z": g.poseidon.position.z, "hp": g.poseidon.hp,
@@ -146,6 +146,7 @@ static func apply(g, d: Dictionary) -> void:
 		g.throne_hp = th + 0.001 if th > 0.0 else 0.001
 		g.damage_throne(0.001 if th > 0.0 else 1.0)
 	g.forge_progress = float(d.get("forge_progress", 0.0))
+	g.wyrm_risen = bool(d.get("wyrm_risen", false))
 	var rth := float(d["rival_throne_hp"])
 	if rth <= 0.0:
 		g.rival_throne_hp = 0.001

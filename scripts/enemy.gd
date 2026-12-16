@@ -3,7 +3,7 @@ extends Unit
 ## A Tidecaller: Poseidon's raiders, priests, and the sea god himself.
 ## Raiders tunnel toward your Throne and attack whatever they meet on the way.
 
-enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN, RIDER }
+enum Kind { RAIDER, PRIEST, POSEIDON, HARPOONER, DIGGER, BREAKER, SIREN, RIDER, WYRM }
 const KINDS := {
 	Kind.RAIDER:   {"name": "Tide Raider", "color": Color(0.15, 0.55, 0.55), "size": [0.22, 0.95], "stats": Config.RAIDER_STATS},
 	Kind.PRIEST:   {"name": "Tide Priest", "color": Color(0.35, 0.75, 0.70), "size": [0.2, 0.9], "stats": Config.PRIEST_STATS},
@@ -12,6 +12,7 @@ const KINDS := {
 	Kind.DIGGER:    {"name": "Tide Digger", "color": Color(0.30, 0.50, 0.45), "size": [0.17, 0.65], "stats": Config.DIGGER_STATS},
 	Kind.BREAKER:   {"name": "Wall Breaker", "color": Color(0.18, 0.42, 0.40), "size": [0.27, 1.0], "stats": Config.BREAKER_STATS},
 	Kind.RIDER:     {"name": "Hippocamp Rider", "color": Color(0.12, 0.48, 0.52), "size": [0.19, 0.8], "stats": Config.RIDER_STATS},
+	Kind.WYRM:      {"name": "Tidewyrm", "color": Color(0.10, 0.38, 0.45), "size": [0.42, 1.0], "stats": Config.WYRM_STATS},
 	Kind.SIREN:     {"name": "Siren",        "color": Color(0.55, 0.80, 0.78), "size": [0.19, 0.9], "stats": Config.SIREN_STATS},
 }
 
@@ -73,6 +74,16 @@ func _ready() -> void:
 			add_part(box(Vector3(0.14, 0.14, 0.26)), Vector3(0, 0.85, 0.5), mount)
 			add_part(prism(Vector3(0.04, 0.3, 0.3)), Vector3(0, 0.45, -0.45), Color(0.4, 0.75, 0.7), Vector3(-40, 0, 0))
 			add_part(cyl(0.015, 0.015, 0.9), Vector3(0.24, 0.9, 0.1), Color(0.7, 0.7, 0.65), Vector3(60, 0, 0))   # lance
+		Kind.WYRM:
+			# A sea serpent: coils behind, a raised neck and a crested head with glowing eyes.
+			var scale_c := Color(0.12, 0.42, 0.48)
+			for i in 4:
+				add_part(cyl(0.3 - i * 0.05, 0.3 - i * 0.05, 0.22), Vector3(0, 0.12, -0.35 - i * 0.32), scale_c)
+			add_part(cyl(0.16, 0.22, 0.9), Vector3(0, 1.25, 0.12), scale_c, Vector3(15, 0, 0))
+			add_part(box(Vector3(0.34, 0.24, 0.5)), Vector3(0, 1.72, 0.32), scale_c)
+			add_part(prism(Vector3(0.05, 0.35, 0.5)), Vector3(0, 1.95, 0.2), Color(0.3, 0.75, 0.7))
+			for ex in [-0.12, 0.12]:
+				add_part(box(Vector3(0.06, 0.06, 0.04)), Vector3(ex, 1.78, 0.57), Color(1.0, 0.9, 0.3), Vector3.ZERO, true)
 		Kind.SIREN:
 			# Long sea-green hair and a shell lyre.
 			add_part(box(Vector3(0.3, 0.5, 0.08)), Vector3(0, top - 0.25, -0.17), Color(0.2, 0.55, 0.45))
@@ -309,7 +320,7 @@ func die() -> void:
 		loot = 0
 		if _sack:
 			_sack.visible = false
-	if not subdued and kind != Kind.POSEIDON and game and game.can_capture():
+	if not subdued and kind != Kind.POSEIDON and kind != Kind.WYRM and game and game.can_capture():
 		subdued = true
 		dead = true
 		path.clear()
