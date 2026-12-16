@@ -168,6 +168,7 @@ const PRIEST_HEAL := 10.0        # hp per heal
 const PRIEST_HEAL_RANGE := 3.5
 const ENEMY_SPEED := 2.3
 const ENEMY_DIG_TIME := 3.0      # seconds for a raider to dig one rock tile
+const NON_HOPLITE_THRONE_FACTOR := 0.4   # Oracles, Archers and Supplicants chip at Poseidon's Throne for less (v0.4.62)
 const ENEMY_FORTIFIED_DIG_TIME := 90.0   # one raider needs 1.5 minutes per fortified wall (ian, v0.4.54)
 const ENEMY_DOOR_BREAK_TIME := 25.0  # seconds for a raider to smash a Bronze Door
 const RAID_FIRST := 300.0        # seconds until the first raid

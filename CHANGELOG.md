@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.62: Hoplites lead sieges (iteration)
+- Oracles, Archers and Supplicants still attack Poseidon's Throne, but for 40% of the damage. Hoplites (and Zeus) are the siege troops, so Archers can't safely shoot the Throne down from range
+- Bot check on levels 2 and 3: no script errors; level 3 won at minute 10 with 8 Hoplites
+
 ## v0.4.61: wall alarm (iteration)
 - When a raider starts hammering a fortified wall you get a warning with how long it will hold (J jumps there). At most once a minute
 - Raiders hammering walls now make hit sounds

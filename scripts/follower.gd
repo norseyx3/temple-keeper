@@ -316,7 +316,8 @@ func _check_fight(delta: float) -> bool:
 			path.clear()
 			if _attack_timer <= 0.0:
 				_attack_timer = attack_cooldown
-				game.damage_rival_throne(damage * strength() * Config.FOLLOWER_THRONE_FACTOR)
+				var siege := 1.0 if kind == Kind.HOPLITE else Config.NON_HOPLITE_THRONE_FACTOR   # Hoplites are the siege troops
+				game.damage_rival_throne(damage * strength() * Config.FOLLOWER_THRONE_FACTOR * siege)
 		elif path.is_empty() or _repath <= 0.0:
 			_repath = 1.0
 			walk_to(_throne_foe)
