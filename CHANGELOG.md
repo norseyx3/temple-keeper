@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.152: Blue orichalcum veins and gritty stone (iteration)
+- Orichalcum now uses the same vein style as ian's new gold, rotated so it doesn't match, in bluer tones with the green taken out.
+- The grey stone (rock, its variants, bedrock, and the rock around gold and orichalcum veins) now has the same gritty texture as the dirt floor. Each grey moves one shade up or down in small clumps, so the cobbles keep their shapes. Moss, roots and veins are untouched.
+- tools/grit.py is the script that adds the grit, for re-running on redrawn tiles.
+
 ## v0.4.151: Gritty gold (iteration)
 - ian redrew gold_top and gold_side in the gritty dirt style: gold veins in clumps through dark rock, with a few bright sparkles.
 
