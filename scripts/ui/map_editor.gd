@@ -557,7 +557,7 @@ static func tile_color(t: int) -> Color:
 		Tiles.FORTIFIED: return Color(0.52, 0.50, 0.47)
 		Tiles.BEDROCK: return Color(0.08, 0.08, 0.10)
 		Tiles.GOLD: return Color(0.80, 0.64, 0.18)
-		Tiles.ORICHALCUM: return Color(0.30, 0.75, 0.30)
+		Tiles.ORICHALCUM: return Color(0.25, 0.72, 0.62)
 		Tiles.DIRT: return Color(0.50, 0.38, 0.26)
 		Tiles.CLAIMED: return Color(0.78, 0.76, 0.70)
 		Tiles.THRONE: return Color(0.40, 0.50, 0.85)

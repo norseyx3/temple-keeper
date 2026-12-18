@@ -34,7 +34,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `zeus_wall_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
 | Done | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
 | Done | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
-| Done | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Green, glinting (ian's look); must read differently from gold and from ivy. |
+| Done | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Blue-green, glinting (ian's look); must read differently from gold and from ivy. |
 | Done | `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
 | Needed | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
 | Done | `zeus_floor.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
