@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.150: Seamless dirt (iteration)
+- ian redrew dirt.png so it tiles seamlessly: dug floor now reads as one patch of earth instead of a grid of squares.
+- The three variants (dirt_2 to dirt_4) are rebuilt from the new tile.
+
 ## v0.4.149: Dirt art (iteration)
 - ian's dug-floor tile (dirt.png) is in: darker brown, so unclaimed floor reads apart from the marble.
 - Three variants (dirt_2 to dirt_4), made from mirrored and slightly re-shaded copies of it, break up the repeat.
