@@ -2565,11 +2565,13 @@ func _build_throne() -> void:
 	gold.albedo_color = Color(1.0, 0.78, 0.25)
 	gold.metallic = 0.7
 	gold.roughness = 0.35
-	_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), marble)
-	_box(throne, Vector3(1.0, 0.5, 0.9), Vector3(0, 0.45, 0), gold)
-	_box(throne, Vector3(1.0, 1.6, 0.18), Vector3(0, 1.0, -0.4), gold)
-	_box(throne, Vector3(0.15, 0.35, 0.8), Vector3(-0.45, 0.85, 0.0), gold)
-	_box(throne, Vector3(0.15, 0.35, 0.8), Vector3(0.45, 0.85, 0.0), gold)
+	# The seat stands at the back of the 3x3 so the Throne floor's centre picture shows (v0.4.155).
+	var back := Vector3(0, 0, -0.85)
+	_box(throne, Vector3(1.4, 0.14, 1.1), back + Vector3(0, 0.07, -0.05), marble)
+	_box(throne, Vector3(1.0, 0.5, 0.9), back + Vector3(0, 0.45, 0), gold)
+	_box(throne, Vector3(1.0, 1.6, 0.18), back + Vector3(0, 1.0, -0.4), gold)
+	_box(throne, Vector3(0.15, 0.35, 0.8), back + Vector3(-0.45, 0.85, 0.0), gold)
+	_box(throne, Vector3(0.15, 0.35, 0.8), back + Vector3(0.45, 0.85, 0.0), gold)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.8, 0.5)
 	light.light_energy = 1.4

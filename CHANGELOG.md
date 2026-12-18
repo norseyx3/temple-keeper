@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.155: Throne art and darker unexplored rock (iteration)
+- Hya's new zeus_floor and a 96x96 zeus_throne. A Throne picture three tiles wide is cut across the 3x3 Throne floor, row by row.
+- The Throne's seat now stands at the back of the 3x3 on a smaller dais, so the eagle in the middle shows.
+- Unexplored rock is darkened by the block shader instead of needing separate "unknown" art. Hidden chambers look like the rock around them, and explored rock stands out.
+
 ## v0.4.154: Rock blending (iteration)
 - Blocks now blend into each other (ian's ask), using a small shader (shaders/block.gdshader) with pixel-stepped shading so it stays crisp:
   - Rock tops get a dark edge where they touch gold or orichalcum.

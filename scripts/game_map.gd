@@ -1059,6 +1059,8 @@ func _redraw() -> void:
 			var key: String = Tiles.INFO[t]["name"]
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
+			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
+				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
 			var vk := _variant_key(key, x, y)
@@ -1168,7 +1170,8 @@ func block_shade(c: Vector2i) -> Color:
 			# Outer corner: the wall stops here. Inner corner: another wall juts out in front.
 			if not _drawn_block(beside) or _drawn_block(beside + d):
 				side |= 1 << (i * 2 + k)
-	return Color(top, side, 0, 0)
+	var hidden := 1 if Config.FOG_OF_WAR and not is_revealed(c) else 0
+	return Color(top, side, hidden, 0)
 
 func _wall_layer(vk: String, mask: int) -> String:
 	## Fortified walls: one layer per (neighbour mask, look). The top joins its neighbours
@@ -1196,6 +1199,28 @@ func _variant_key(key: String, x: int, y: int) -> String:
 	var r := h % (base_w + n - 1)
 	return key if r < base_w else key + "#%d" % (r - base_w + 2)
 
+func _build_big_floor(t: int) -> void:
+	## A 3x3 floor (the Throne) can be drawn as one 96x96 picture: it is cut into nine
+	## 32x32 layers, <name>@0 to @8, row by row from the north-west corner.
+	var info: Dictionary = Tiles.INFO[t]
+	var p := TileArt.path(info["name"])
+	if p == "":
+		return
+	var img: Image = (load(p) as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	if img.get_width() < 96 or img.get_height() < 96:
+		return
+	var cell := img.get_width() / 3
+	for i in 9:
+		var part := img.get_region(Rect2i((i % 3) * cell, (i / 3) * cell, cell, cell))
+		var mesh := TileArt.floor_mesh(info["name"], info["color"], 0.0)
+		var m: StandardMaterial3D = mesh.surface_get_material(0)
+		m.albedo_texture = ImageTexture.create_from_image(part)
+		m.albedo_color = Color.WHITE
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		_layers[info["name"] + "@%d" % i] = _make_layer(mesh)
+
 func _build_layers() -> void:
 	for t in Tiles.INFO:
 		var info: Dictionary = Tiles.INFO[t]
@@ -1208,8 +1233,11 @@ func _build_layers() -> void:
 			mesh = TileArt.floor_mesh(name_key, info["color"], y)
 		_layers[name_key] = _make_layer(mesh)
 		_add_variants(name_key, info["block"], info["color"], -0.12 if t == Tiles.WATER else 0.0)
-	# Unexplored rock: a dark block that hides what is really there.
-	_layers["unknown"] = _make_layer(TileArt.block_mesh("unknown", Color(0.13, 0.11, 0.10), Config.WALL_HEIGHT))
+	# Unexplored floor is drawn as plain rock, hiding what is really there. All unexplored
+	# blocks are darkened by the block shader (v0.4.155), so no separate art is needed.
+	var unk_key := "unknown" if TileArt.has("unknown_top") else "rock"
+	_layers["unknown"] = _make_layer(TileArt.block_mesh(unk_key, Tiles.INFO[Tiles.ROCK]["color"], Config.WALL_HEIGHT))
+	_build_big_floor(Tiles.THRONE)
 	for r in Rooms.INFO:
 		var info: Dictionary = Rooms.INFO[r]
 		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))

@@ -13,15 +13,18 @@ uniform bool use_tex = true;
 uniform float edge_dark = 0.5;
 uniform float corner_dark = 0.38;
 uniform float top_band = 0.34;
+uniform float unexplored_dark = 0.55;   // INSTANCE_CUSTOM.b = 1: the player hasn't seen this block yet
 
 varying vec3 n_model;
 varying flat int top_mask;
 varying flat int side_mask;
+varying float hidden;
 
 void vertex() {
 	n_model = NORMAL;
 	top_mask = int(INSTANCE_CUSTOM.r + 0.5);
 	side_mask = int(INSTANCE_CUSTOM.g + 0.5);
+	hidden = INSTANCE_CUSTOM.b;
 }
 
 float step_dark(float px, float strength) {
@@ -46,6 +49,6 @@ void fragment() {
 		if ((side_mask & (1 << (face * 2))) != 0) dark = max(dark, step_dark(col * 0.75, corner_dark));
 		if ((side_mask & (1 << (face * 2 + 1))) != 0) dark = max(dark, step_dark((31.0 - col) * 0.75, corner_dark));
 	}
-	ALBEDO = c.rgb * (1.0 - dark);
+	ALBEDO = c.rgb * (1.0 - dark) * (1.0 - unexplored_dark * hidden);
 	ROUGHNESS = 0.95;
 }
