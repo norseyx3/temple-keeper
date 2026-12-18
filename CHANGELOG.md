@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.153: New rock style (iteration)
+- ian redrew rock_top and rock_side in the gritty dirt style: blotchy stone, no cobble outlines.
+- Touched up with tools/grit.py for in-between shades.
+- The rock oddity variants (cracks, moss) were rebuilt on the new base with tools/rock_variants.py, so they match.
+
 ## v0.4.152: Blue orichalcum veins and gritty stone (iteration)
 - Orichalcum now uses the same vein style as ian's new gold, rotated so it doesn't match, in bluer tones with the green taken out.
 - The grey stone (rock, its variants, bedrock, and the rock around gold and orichalcum veins) now has the same gritty texture as the dirt floor. Each grey moves one shade up or down in small clumps, so the cobbles keep their shapes. Moss, roots and veins are untouched.
