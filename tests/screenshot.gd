@@ -112,6 +112,22 @@ func _run() -> void:
 		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "raidarrow":
 		main.raid_party.append_array(main.send_raid())
+	if args.size() > 1 and args[1] == "blend":
+		# A small dug room with a rock pillar, an inner corner and gold beside rock, to check block shading.
+		var bh2: Vector2i = main.map.throne_cells[4]
+		var bc2: Vector2i = bh2 + Vector2i(0, -12)
+		for y in range(-2, 3):
+			for x in range(-3, 4):
+				main.map.set_tile(bc2 + Vector2i(x, y), Tiles.DIRT)
+		for x in range(-3, 0):
+			main.map.set_tile(bc2 + Vector2i(x, -2), Tiles.ROCK)   # a step in the wall: inner and outer corners
+		main.map.set_tile(bc2, Tiles.ROCK)                       # a pillar
+		for x in range(1, 4):
+			main.map.set_tile(bc2 + Vector2i(x, -3), Tiles.GOLD)  # gold beside rock on the top
+			main.map.set_tile(bc2 + Vector2i(x, -4), Tiles.GOLD)
+		main.map.reveal_circle(bc2, 7.0)
+		main.rig.position = GameMap.cell_to_world(bc2)
+		main.rig.zoom = 9.0
 	if args.size() > 1 and args[1] == "ores":
 		# A dug pocket between a gold seam (south) and an orichalcum seam (north).
 		var oh: Vector2i = main.map.throne_cells[4]
@@ -123,6 +139,8 @@ func _run() -> void:
 		main.map.reveal_circle(oh + Vector2i(4, -11), 8.0)
 		main.rig.position = GameMap.cell_to_world(oh + Vector2i(4, -11))
 		main.rig.zoom = 12.0
+		if args.size() > 2:
+			main.rig.zoom = float(args[2])
 	if args.size() > 1 and args[1] == "bedrock":
 		# A dug pocket against the bedrock border, near home, to see bedrock beside rock.
 		var bh: Vector2i = main.map.throne_cells[4]

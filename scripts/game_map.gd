@@ -1049,6 +1049,7 @@ func _draw_bars() -> void:
 func _redraw() -> void:
 	update_reveal()
 	var per_key := {}
+	var shade := {}   # layer key -> Array of Color: block shading masks, one per instance
 	for key in _layers:
 		per_key[key] = []
 	for y in height:
@@ -1066,6 +1067,10 @@ func _redraw() -> void:
 				if not per_key.has(vk):
 					per_key[vk] = []
 			per_key[vk].append(Vector3(x + 0.5, 0, y + 0.5))
+			if Tiles.is_block(t) or key == "unknown":
+				if not shade.has(vk):
+					shade[vk] = []
+				shade[vk].append(block_shade(c))
 	# Furniture on room tiles.
 	for c in rooms:
 		var r: int = rooms[c]
@@ -1109,9 +1114,12 @@ func _redraw() -> void:
 		var mm: MultiMesh = _layers[key].multimesh
 		var list: Array = per_key.get(key, [])
 		mm.instance_count = list.size()
+		var masks: Array = shade.get(key, [])
 		for i in list.size():
 			var item = list[i]
 			mm.set_instance_transform(i, item if item is Transform3D else Transform3D(Basis(), item))
+			if i < masks.size():
+				mm.set_instance_custom_data(i, masks[i])
 	var mm2 := _mark_layer.multimesh
 	mm2.instance_count = marked.size()
 	var j := 0
@@ -1127,6 +1135,40 @@ func _add_variants(key: String, block: bool, color: Color, y: float) -> void:
 		_layers[key + "#%d" % v] = _make_layer(mesh)
 
 const IVY_FOR_VARIANT := [0, 1, 0, 1, 2, 3, 2, 1, 0, 3]   # wall-side look -> ivy on its top
+
+func _drawn_block(c: Vector2i) -> bool:
+	## Whether a block is drawn on this tile (unexplored floor is drawn as rock too).
+	if not in_bounds(c):
+		return true
+	var t := get_tile(c)
+	return Tiles.is_block(t) or (Config.FOG_OF_WAR and not Tiles.is_block(t) and revealed[c.y * width + c.x] == 0)
+
+const _ORE := [Tiles.GOLD, Tiles.ORICHALCUM]
+const _FACES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]   # N E S W
+
+func block_shade(c: Vector2i) -> Color:
+	## Shading masks for one block (shaders/block.gdshader): r = top edges touching ore,
+	## g = wall-face edges at an outer or inner corner.
+	var t := get_tile(c)
+	var top := 0
+	var side := 0
+	for i in 4:
+		var d: Vector2i = _FACES[i]
+		var n := c + d
+		if t == Tiles.ROCK and get_tile(n) in _ORE:
+			top |= 1 << i
+		if _drawn_block(n):
+			continue   # this face is hidden
+		# The face's uv.x = 0 side points along -r, with r = (-n) x up, as in TileArt.block_mesh.
+		var r3 := Vector3(-d.x, 0, -d.y).cross(Vector3.UP)
+		var r := Vector2i(roundi(r3.x), roundi(r3.z))
+		for k in 2:
+			var along: Vector2i = -r if k == 0 else r
+			var beside := c + along
+			# Outer corner: the wall stops here. Inner corner: another wall juts out in front.
+			if not _drawn_block(beside) or _drawn_block(beside + d):
+				side |= 1 << (i * 2 + k)
+	return Color(top, side, 0, 0)
 
 func _wall_layer(vk: String, mask: int) -> String:
 	## Fortified walls: one layer per (neighbour mask, look). The top joins its neighbours
@@ -1298,6 +1340,7 @@ func _make_layer(mesh: Mesh) -> MultiMeshInstance3D:
 	var mmi := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true   # block shading masks (shaders/block.gdshader)
 	mm.mesh = mesh
 	mmi.multimesh = mm
 	add_child(mmi)

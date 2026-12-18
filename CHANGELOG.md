@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.154: Rock blending (iteration)
+- Blocks now blend into each other (ian's ask), using a small shader (shaders/block.gdshader) with pixel-stepped shading so it stays crisp:
+  - Rock tops get a dark edge where they touch gold or orichalcum.
+  - Wall faces darken along outer corners (where a wall turns away) and inner corners (where another wall juts out), like a soft shadow.
+  - The top rows of every wall face are darker, so the dark block tops flow down onto the face.
+- Strengths are uniforms at the top of the shader (edge_dark, corner_dark, top_band) if they need tuning.
+- Screenshot mode "blend" shows a test room with a step, a pillar and gold beside rock.
+
 ## v0.4.153: New rock style (iteration)
 - ian redrew rock_top and rock_side in the gritty dirt style: blotchy stone, no cobble outlines.
 - Touched up with tools/grit.py for in-between shades.

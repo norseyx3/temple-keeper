@@ -90,14 +90,27 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 		var up := Vector3(0, h, 0)
 		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
 	sides.commit(mesh)
-	var top_mat := material(_variant_file(key + "_top", v), color.darkened(0.45))
-	if top_tex:
-		top_mat.albedo_texture = top_tex
-		top_mat.albedo_color = Color.WHITE
-		top_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	var top_mat := block_material(_variant_file(key + "_top", v), color.darkened(0.45), top_tex)
 	mesh.surface_set_material(0, top_mat)
-	mesh.surface_set_material(1, material(_variant_file(key + "_side", v), color.darkened(0.15)))
+	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15)))
 	return mesh
+
+
+const BLOCK_SHADER := preload("res://shaders/block.gdshader")
+
+static func block_material(file_name: String, fallback: Color, tex: Texture2D = null) -> ShaderMaterial:
+	## Blocks use a shader that darkens edges and corners per tile (see shaders/block.gdshader).
+	var m := ShaderMaterial.new()
+	m.shader = BLOCK_SHADER
+	var p := path(file_name)
+	if tex == null and p != "":
+		tex = load(p)
+	m.set_shader_parameter("use_tex", tex != null)
+	if tex:
+		m.set_shader_parameter("tex", tex)
+	else:
+		m.set_shader_parameter("tint", fallback)
+	return m
 
 
 static func floor_mesh(key: String, color: Color, y: float, v := 1) -> ArrayMesh:
