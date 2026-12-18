@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.156: Water and a darker game (iteration)
+- Hya's water.png is in.
+- The whole game is a little darker by default (Hya's ask). Options has a new Brightness slider (0.4 to 1.3, default 0.7). It darkens colours evenly and adds a touch of saturation so the art stays rich.
+
 ## v0.4.155: Throne art and darker unexplored rock (iteration)
 - Hya's new zeus_floor and a 96x96 zeus_throne. A Throne picture three tiles wide is cut across the 3x3 Throne floor, row by row.
 - The Throne's seat now stands at the back of the 3x3 on a smaller dais, so the eagle in the middle shows.

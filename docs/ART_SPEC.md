@@ -22,7 +22,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## Files
 
-**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 13 are done and 22 still need drawing.
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 14 are done and 21 still need drawing.
 
 | Status | File | Size | What it is | Notes |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
 | Done | `zeus_floor.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
 | Done | `zeus_throne.png` | 96x96 (or 32x32) | The 3x3 floor under the Throne | One 96x96 picture is cut across the nine tiles; a 32x32 tile repeats on each. |
-| Needed | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
+| Done | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
 | Needed | `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
 | Needed | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
 | Needed | `poseidon_throne.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
@@ -65,7 +65,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 In rough order of how much screen they cover:
 
-1. `water.png`, `gate_floor.png`.
+1. `gate_floor.png`.
 2. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
 3. `poseidon_floor.png`, `poseidon_throne.png`.
 4. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.

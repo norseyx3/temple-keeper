@@ -16,6 +16,8 @@ const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
 const DIFFICULTY_ENEMY := [0.75, 1.0, 1.4]   # Tidecaller health and damage
 const DIFFICULTY_RAIDS := [0.75, 1.0, 1.3]   # how much sooner raids come
 const DIFFICULTY_THRONE := [0.8, 1.0, 1.4]   # Poseidon's Throne health
+static var brightness := 0.7    # overall exposure: darker keeps the art's colours rich (v0.4.156, Hya)
+static var env: Environment       # the game's environment, so the slider applies at once
 static var _loaded := false
 
 
@@ -34,13 +36,22 @@ static func ensure_loaded() -> void:
 		fullscreen = bool(d.get("fullscreen", fullscreen))
 		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
 		unlock_all = bool(d.get("unlock_all", unlock_all))
+		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness}))
+
+static func apply_brightness() -> void:
+	if env:
+		# Colour adjustment, not light: everything darkens evenly, and a touch more
+		# saturation keeps the art's colours rich.
+		env.adjustment_enabled = true
+		env.adjustment_brightness = brightness
+		env.adjustment_saturation = 1.0 + (1.0 - brightness) * 0.4
 
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -123,6 +134,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	title.add_theme_font_size_override("font_size", 24)
 	box.add_child(title)
 	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
+	box.add_child(_slider_row("Brightness", 0.4, 1.3, 0.05, brightness, func(v): brightness = v; apply_brightness()))
 	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
 	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
 	var drow := HBoxContainer.new()

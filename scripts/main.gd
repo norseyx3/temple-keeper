@@ -2537,6 +2537,8 @@ func _build_environment() -> void:
 	env.glow_enabled = true          # torch flames, lightning and glowing orbs bloom a little
 	env.glow_intensity = 0.6
 	env.glow_hdr_threshold = 0.9
+	Settings.env = env
+	Settings.apply_brightness()   # a little darker by default (v0.4.156)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
