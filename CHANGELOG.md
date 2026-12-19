@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.158: Cleaner bridge planks (iteration)
+- The bridge tile was redrawn from Hya's palette as four clean planks: light top edge, dark bottom edge, a dark gap between boards, long grain lines, staggered joints and a nail at each board end.
+- tools/make_bridge.py makes it; Hya's first version is kept in project files.
+
 ## v0.4.157: Wooden bridge (iteration)
 - Hya's bridge.png is in. Planks always run across the bridge: east-west bridges use the art turned a quarter.
 - Bridges now have wooden posts and a rail along every side that faces water.
