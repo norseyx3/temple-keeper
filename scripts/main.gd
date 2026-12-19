@@ -6,12 +6,19 @@ extends Node3D
 ## Left-click an Acolyte: pick it up. Right-click your floor: drop it. Right-drag: pan.
 
 var map: GameMap
+var sfx: Sfx
 var rig: CameraRig
 var zeus: Zeus
 var acolytes: Array[Acolyte] = []
 var followers: Array[Follower] = []
 var offerings := Config.START_OFFERINGS
-var faith := 0.0
+var faith := Config.START_FAITH:   # the default skips the setter, so it isn't "earned"
+	set(v):
+		if v > faith:
+			faith_earned += v - faith   # lifetime Faith unlocks powers
+		faith = v
+var faith_earned := 0.0
+var _unlocked := {}
 var room_tool := -1          # -1 = digging; a Rooms type; or Rooms.SELL
 var payday_in := Config.PAYDAY_INTERVAL
 var _arrival_in := Config.ARRIVAL_INTERVAL
@@ -29,11 +36,27 @@ var _throne_node: Node3D
 
 # The rival faith
 var poseidon: Enemy
+var _digger_in := Config.RIVAL_DIGGER_RESPAWN
+static var level := 1   # which temple: goes up with "Next temple" after a victory
+static var custom_map := {}
+static var editor_return := false   # Title screen goes back to the Map Builder after a test play   # a Map Builder map to play instead of the generated temple (MapFile)
 var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
 var raid_in := Config.RAID_FIRST
 var raids_sent := 0
+var raid_party: Array = []   # the raid on its way; when all are beaten it counts as repelled (v0.4.107)
+var raids_repelled := 0
+var stats := {"time": 0.0, "gold": 0, "slain": 0, "converted": 0, "acolytes_lost": 0, "followers_lost": 0, "most_followers": 0, "relics": 0}
+var _help: CanvasLayer
+var objectives_done := {}   # objective index -> true (stays done)
+var _objective_check := 0.0
+var _advice_in := 20.0
+var _advice_given := {}   # tip -> time it was last shown
+var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
+var messages: Array[String] = []
+var _throne_alarm := 0.0
+var _intruder_alarm := 0.0
 
 enum Drag { NONE, PAINT, RECT }
 var _drag := Drag.NONE
@@ -54,15 +77,37 @@ var _focus_index := -1
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
+	Blessings.active.clear()
+	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # in case we left while possessing a follower
+	Settings.ensure_loaded()
 	_build_environment()
+	sfx = Sfx.new()
+	add_child(sfx)
 	map = GameMap.new()
+	if not custom_map.is_empty():
+		level = int(custom_map["level"])
+		map.width = int(custom_map["width"])
+		map.height = int(custom_map["height"])
 	add_child(map)
-	map.generate()
+	map.process_mode = Node.PROCESS_MODE_PAUSABLE
+	map.temple_level = level
+	if custom_map.is_empty():
+		map.generate(Config.LEVEL_SEED + (level - 1) * 7919)
+	else:
+		map.load_custom(custom_map)
+		faith = float(custom_map["faith"])
+		faith_earned = 0.0
+	rival_throne_hp = rival_throne_max()
+	raid_in = Config.RAID_FIRST / raid_speedup()
 	_build_throne()
 	_build_gate()
 	var home := map.throne_cells[4]
 	rig = CameraRig.new()
+	rig.bounds = Rect2(0, 0, map.width, map.height)
 	add_child(rig)
+	rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
 	zeus = Zeus.new()
 	zeus.map = map
@@ -73,7 +118,81 @@ func _ready() -> void:
 	for i in Config.START_ACOLYTES:
 		spawn_acolyte(home + Vector2i(-2 + i, 2))
 	_build_rival()
+	_spawn_lost_bands()
+	for lc in map.lairs:
+		spawn_enemy(Enemy.Kind.MINOTAUR, lc, true)
 	_build_hud()
+	if not custom_map.is_empty():
+		announce("%s%s" % [custom_map["name"], (" by " + str(custom_map["author"])) if str(custom_map["author"]) != "" else ""], Color(1.0, 0.85, 0.5))
+	elif level > 1:
+		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
+	if not pending_load.is_empty():
+		var d := pending_load
+		pending_load = {}
+		SaveGame.apply(self, d)
+		announce("Game loaded.", Color(0.8, 0.9, 1.0))
+
+# ---------- lost pilgrims (v0.4.81) ----------
+
+var waiting := {}   # chamber centre -> Array of Followers asleep there, not yet yours
+var _band_check := 1.0
+
+func _spawn_lost_bands() -> void:
+	for c in map.lost_bands:
+		var band: Array = []
+		for i in Config.LOST_BAND_SIZE:
+			var f := spawn_follower(int(map.lost_bands[c]), c + Vector2i(i * 2 - 1, 0))
+			followers.erase(f)
+			f.set_process(false)
+			f._lie_down()
+			band.append(f)
+		# A little campfire of embers between them.
+		var fire := MeshInstance3D.new()
+		var fm := SphereMesh.new()
+		fm.radius = 0.16
+		fm.height = 0.2
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(1.0, 0.45, 0.15)
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.4, 0.1)
+		mat.emission_energy_multiplier = 2.0
+		fm.material = mat
+		fire.mesh = fm
+		fire.position = GameMap.cell_to_world(c) + Vector3(0, 0.06, 0)
+		add_child(fire)
+		band.append(fire)
+		waiting[c] = band
+
+func _tick_lost_bands(delta: float) -> void:
+	_band_check -= delta
+	if _band_check > 0.0 or waiting.is_empty():
+		return
+	_band_check = 1.0
+	for c in waiting.keys():
+		if not map.find_path(map.throne_cells[4] + Vector2i(0, 2), c).is_empty():
+			activate_band(c)
+
+func activate_band(c: Vector2i) -> int:
+	## Your tunnels reached them: they wake and take up Zeus's cause.
+	var band: Array = waiting.get(c, [])
+	waiting.erase(c)
+	map.lost_bands.erase(c)
+	var n := 0
+	for f in band:
+		if not f is Follower:
+			f.queue_free()   # the campfire
+			continue
+		if is_instance_valid(f) and not f.dead:
+			followers.append(f)
+			f.set_process(true)
+			f.mood = 90.0
+			f._end_activity()
+			n += 1
+	if n > 0:
+		Sfx.ui("chime")
+		announce("You found %d lost pilgrims! %d %ss join Zeus." % [n, n, followers[followers.size() - 1].kind_name()], Color(0.6, 1.0, 0.6), GameMap.cell_to_world(c))
+		event_ping = 3.0
+	return n
 
 func spawn_acolyte(c: Vector2i) -> Acolyte:
 	var a := Acolyte.new()
@@ -97,23 +216,47 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 	return f
 
 func _on_unit_died(u: Unit) -> void:
+	Sfx.at("death", u.position, -3.0)
 	hand.erase(u)
 	if u == zeus:
 		_zeus_died()
 	elif u is Acolyte:
+		stats["acolytes_lost"] += 1
 		acolytes.erase(u)
 		u._drop_job()
 		u.queue_free()
 	elif u is Follower:
+		stats["followers_lost"] += 1
+		if u.hero_name != "":
+			var avengers := 0
+			for f in followers:
+				if is_instance_valid(f) and f != u and not f.dead and f.position.distance_to(u.position) <= Config.VENGEANCE_RADIUS:
+					f.favor = maxf(f.favor, Config.VENGEANCE_TIME)
+					avengers += 1
+			Effects.ring(self, u.position, Config.VENGEANCE_RADIUS, Color(1.0, 0.6, 0.3, 0.9))
+			announce("%s, Hero of Zeus, has fallen.%s" % [u.hero_name, (" %d follower%s swear vengeance!" % [avengers, "" if avengers == 1 else "s"]) if avengers > 0 else ""], Color(0.9, 0.6, 0.4), u.position)
 		follower_left(u)
 	elif u == poseidon:
+		announce("Poseidon is slain!" + ("" if rival_throne_hp <= 0.0 else " He will return while his Throne stands."), Color(0.5, 1.0, 0.6))
 		faith += Config.KILL_FAITH * 5
+		stats["slain"] += 1
 		poseidon.visible = false
 		poseidon_respawn_in = Config.RESPAWN_FIRST
+		rout()
 		check_end()
 	else:
 		enemies.erase(u)
 		faith += Config.KILL_FAITH
+		if u is Enemy and u.kind == Enemy.Kind.MINOTAUR:
+			drop_spoils(u.cell(), int(Config.MINOTAUR_GOLD * enemy_scale()))
+			faith += Config.MINOTAUR_FAITH
+			announce("The Minotaur is slain! Its hoard of %d gold lies in the lair. +%d Faith." % [int(Config.MINOTAUR_GOLD * enemy_scale()), Config.MINOTAUR_FAITH], Color(0.5, 1.0, 0.6), u.position)
+		elif u is Enemy and (not u.guard or u.kind == Enemy.Kind.WYRM):
+			drop_spoils(u.cell(), int(Config.SPOILS_GOLD * enemy_scale() * (5.0 if u.kind == Enemy.Kind.WYRM else 1.0)))
+		if u is Enemy and u.kind == Enemy.Kind.WYRM:
+			faith += Config.WYRM_FAITH
+			announce("The Tidewyrm is slain! +%d Faith." % Config.WYRM_FAITH, Color(0.5, 1.0, 0.6), u.position)
+		stats["slain"] += 1
 		u.queue_free()
 
 
@@ -129,8 +272,63 @@ func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
 	e.position = GameMap.cell_to_world(c)
 	add_child(e)
 	e.died.connect(_on_unit_died)
+	_scale_enemy(e)
 	enemies.append(e)
 	return e
+
+# ---------- temple levels ----------
+
+func enemy_scale() -> float:
+	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty]
+
+func rival_throne_max() -> float:
+	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1)) * Settings.DIFFICULTY_THRONE[Settings.difficulty]
+
+func raid_speedup() -> float:
+	return (1.0 + Config.LEVEL_RAID_SPEEDUP * (level - 1)) * Settings.DIFFICULTY_RAIDS[Settings.difficulty]
+
+func _scale_enemy(e: Enemy) -> void:
+	var s := enemy_scale()
+	e.max_hp *= s
+	e.hp = e.max_hp
+	e.damage *= s
+
+func next_temple() -> void:
+	level += 1
+	get_tree().reload_current_scene()
+
+func raid_plan(n: int) -> Dictionary:
+	## How many of each Tidecaller raid number n brings.
+	var plan := {"raiders": mini(2 + n / 2, Config.RAID_MAX_RAIDERS), "priests": mini(n / 3, Config.RAID_MAX_PRIESTS),
+		"breakers": 0, "harpooners": 0, "sirens": 0, "riders": 0}
+	if n >= Config.RAID_BREAKERS_FROM:
+		plan["breakers"] = mini(1 + (n - Config.RAID_BREAKERS_FROM) / 3, Config.RAID_MAX_BREAKERS)
+	if n >= Config.RAID_HARPOONERS_FROM:
+		plan["harpooners"] = mini(1 + (n - Config.RAID_HARPOONERS_FROM) / 2, Config.RAID_MAX_HARPOONERS)
+	if n >= Config.RAID_SIRENS_FROM:
+		plan["sirens"] = mini(1 + (n - Config.RAID_SIRENS_FROM) / 4, Config.RAID_MAX_SIRENS)
+	if n >= Config.RAID_RIDERS_FROM:
+		plan["riders"] = mini(1 + (n - Config.RAID_RIDERS_FROM) / 3, Config.RAID_MAX_RIDERS)
+	return plan
+
+func oracle_foresight() -> String:
+	## With an Oracle at prayer, the panel tells you what the next raid brings (v0.4.105).
+	var seer := false
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.ORACLE and f.state == Follower.State.WORKING and not f.guarding:
+			seer = true
+			break
+	if not seer:
+		return ""
+	var plan := raid_plan(raids_sent + 1)
+	var total := 0
+	for k in plan:
+		total += plan[k]
+	var extras: Array[String] = []
+	for pair in [["priests", "Priest"], ["harpooners", "Harpooner"], ["breakers", "Breaker"], ["sirens", "Siren"], ["riders", "Rider"]]:
+		if plan[pair[0]] > 0:
+			extras.append("%d %s%s" % [plan[pair[0]], pair[1], "s" if plan[pair[0]] > 1 else ""])
+	return "%d Tidecallers%s" % [total, (": " + ", ".join(extras)) if not extras.is_empty() else ""]
 
 func send_raid() -> Array[Enemy]:
 	## Raids grow: 2 raiders at first, one more every second raid, a priest every third.
@@ -138,24 +336,222 @@ func send_raid() -> Array[Enemy]:
 	if rival_throne_hp <= 0.0:
 		return party
 	raids_sent += 1
-	var raiders := 2 + raids_sent / 2
-	var priests := raids_sent / 3
-	for i in raiders + priests:
+	var plan := raid_plan(raids_sent)
+	var raiders: int = plan["raiders"]
+	var priests: int = plan["priests"]
+	var harpooners: int = plan["harpooners"]
+	var breakers: int = plan["breakers"]
+	var sirens: int = plan["sirens"]
+	var riders: int = plan["riders"]
+	for i in raiders + priests + harpooners + breakers + sirens + riders:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
-		party.append(spawn_enemy(Enemy.Kind.PRIEST if i >= raiders else Enemy.Kind.RAIDER, c))
+		var k := Enemy.Kind.RAIDER
+		if i >= raiders + priests + harpooners + breakers + sirens:
+			k = Enemy.Kind.RIDER
+		elif i >= raiders + priests + harpooners + breakers:
+			k = Enemy.Kind.SIREN
+		elif i >= raiders + priests + harpooners:
+			k = Enemy.Kind.BREAKER
+		elif i >= raiders + priests:
+			k = Enemy.Kind.HARPOONER
+		elif i >= raiders:
+			k = Enemy.Kind.PRIEST
+		var ne := spawn_enemy(k, c)
+		if i == 0 and raids_sent >= Config.RAID_THIEVES_FROM:
+			ne.thief = true
+		elif i == 1 and renown() >= Config.DEFECT_RENOWN and _rng.randf() < minf(Config.DEFECT_MAX_CHANCE, renown() / 1000.0):
+			ne.defector = true
+		party.append(ne)
+	if raids_sent % Config.POSEIDON_RAID_EVERY == 0 and poseidon and not poseidon.dead \
+			and poseidon.hp >= poseidon.max_hp * 0.8:
+		poseidon.guard = false
+		party.append(poseidon)
+		announce("Poseidon himself leads this raid!", Color(0.4, 0.8, 1.0), poseidon.position)
 	return party
+
+var _gate_warned_at := -100.0
+var _rider_warned_at := -100.0
+
+func gate_warning(by: Enemy) -> void:
+	if stats["time"] - _gate_warned_at < 30.0:
+		return
+	_gate_warned_at = stats["time"]
+	Sfx.ui("alarm", -4.0)
+	announce("A Tide Priest is defiling your Pilgrim Gate! (J to look)", Color(1.0, 0.55, 0.35), by.position)
+
+var _brawl_warned_at := -100.0
+
+func brawl_warning(by: Follower) -> void:
+	if stats["time"] - _brawl_warned_at < 40.0:
+		return
+	_brawl_warned_at = stats["time"]
+	announce("Unhappy followers are brawling! Feed, house and pay them, or bring Zeus near.", Color(1.0, 0.6, 0.35), by.position)
+
+func rider_warning(by: Enemy) -> void:
+	if stats["time"] - _rider_warned_at < 45.0:
+		return
+	_rider_warned_at = stats["time"]
+	announce("A Hippocamp Rider is hunting your Acolytes! (J to look)", Color(1.0, 0.6, 0.35), by.position)
+
+func desecrate_gate(by: Enemy) -> void:
+	if not map.gate_owned:
+		return
+	map.gate_owned = false
+	map._dirty = true
+	Sfx.ui("alarm")
+	event_ping = 3.0
+	announce("A Tide Priest defiled your Pilgrim Gate! No pilgrims will come until an Acolyte reclaims it.", Color(1.0, 0.45, 0.35), by.position)
+
+# ---------- room overlay (v0.4.97) ----------
+
+var _overlay: Node3D = null
+var _overlay_t := 0.0
+
+func room_groups() -> Array:
+	## Connected patches of the same room: [[type, cells], ...]
+	var seen := {}
+	var out := []
+	for c in map.rooms:
+		if seen.has(c):
+			continue
+		var r: int = map.rooms[c]
+		if r == Rooms.DOOR or Rooms.is_trap(r):
+			continue
+		var cells: Array[Vector2i] = []
+		var stack: Array[Vector2i] = [c]
+		seen[c] = true
+		while not stack.is_empty():
+			var p: Vector2i = stack.pop_back()
+			cells.append(p)
+			for d in GameMap.DIRS:
+				var n: Vector2i = p + d
+				if not seen.has(n) and map.rooms.get(n, -99) == r:
+					seen[n] = true
+					stack.append(n)
+		out.append([r, cells])
+	return out
+
+func toggle_room_overlay() -> void:
+	## O: label every room with its efficiency, so you can see which to tidy up.
+	if _overlay:
+		_overlay.queue_free()
+		_overlay = null
+		return
+	_overlay = Node3D.new()
+	add_child(_overlay)
+	_refresh_overlay()
+
+func _refresh_overlay() -> void:
+	if not _overlay:
+		return
+	for ch in _overlay.get_children():
+		ch.queue_free()
+	for g in room_groups():
+		var cells: Array = g[1]
+		var sum := Vector3.ZERO
+		for c in cells:
+			sum += GameMap.cell_to_world(c)
+		var ei: Array = map.room_eff_info(cells[0])
+		var l := Label3D.new()
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.no_depth_test = true
+		l.font_size = 44
+		l.pixel_size = 0.007
+		l.outline_size = 12
+		l.text = "%s %d%%\n%s" % [Rooms.INFO[g[0]].get("short", Rooms.INFO[g[0]]["label"]), roundi(ei[0] * 100.0), room_use_text(g[0])]
+		l.modulate = Color(1.0, 0.4, 0.3).lerp(Color(0.5, 1.0, 0.5), clampf((ei[0] - Config.ROOM_EFF_MIN) / (Config.ROOM_EFF_MAX - Config.ROOM_EFF_MIN), 0.0, 1.0))
+		l.position = sum / cells.size() + Vector3(0, 1.4, 0)
+		_overlay.add_child(l)
+
+func room_use_text(rr: int) -> String:
+	## Who is using this kind of room right now (v0.4.96).
+	if rr == Rooms.DORMITORY:
+		return "%d of %d beds free" % [map.free_beds(), map.room_count(Rooms.DORMITORY)]
+	if rr == Rooms.PRISON:
+		var held := 0
+		for e in enemies:
+			if is_instance_valid(e) and e.cell_in_prison.x >= 0:
+				held += 1
+		return "%d prisoner(s)" % held
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.state == Follower.State.WORKING and map.room_at(f.cell()) == rr:
+			n += 1
+	return "%d at work" % n if rr != Rooms.TREASURY and rr != Rooms.STATUE else ""
+
+func raid_extras(party: Array) -> String:
+	## Name the dangerous ones so the player can plan (v0.4.77).
+	var names := {}
+	for e in party:
+		if e.kind == Enemy.Kind.SIREN or e.kind == Enemy.Kind.RIDER or e.kind == Enemy.Kind.BREAKER or e.kind == Enemy.Kind.HARPOONER or e.thief or e.kind == Enemy.Kind.POSEIDON:
+			var n: String = e.kind_name()
+			names[n] = names.get(n, 0) + 1
+	if names.is_empty():
+		return ""
+	var parts: Array[String] = []
+	for n in names:
+		parts.append(n if names[n] == 1 else "%d %ss" % [names[n], n])
+	return " With: " + ", ".join(parts) + "."
+
+var wyrm_risen := false
+
+func raise_wyrm() -> Enemy:
+	## Poseidon's last guardian surfaces beside his cracked Throne (v0.4.93).
+	wyrm_risen = true
+	var w := spawn_enemy(Enemy.Kind.WYRM, map.rival_throne_cells[4] + Vector2i(0, 2), true)
+	Sfx.ui("roar")
+	Effects.ring(self, w.position, 3.0, Color(0.3, 0.8, 1.0, 0.9))
+	announce("The Tidewyrm rises from the deep to guard Poseidon's cracked Throne!", Color(0.4, 0.85, 1.0), w.position)
+	return w
+
+var last_stand := false
+
+func call_last_stand() -> int:
+	## His Throne nearly broken, Poseidon recalls every raider to defend it (v0.4.125).
+	last_stand = true
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing \
+				and e.kind != Enemy.Kind.DIGGER and e.kind != Enemy.Kind.MINOTAUR:
+			e.fleeing = true
+			e.foe = null
+			e._route.clear()
+			n += 1
+	if poseidon and not poseidon.dead and not poseidon.guard:
+		poseidon.guard = true
+		poseidon.foe = null
+	for i in Config.LAST_STAND_GUARDS:
+		_add_guard()
+	Sfx.ui("alarm")
+	announce("Poseidon makes his last stand! He calls every Tidecaller home to defend his Throne.", Color(0.5, 0.8, 1.0), GameMap.cell_to_world(map.rival_center()))
+	return n
 
 func damage_rival_throne(n: float) -> void:
 	if rival_throne_hp <= 0.0:
 		return
 	rival_throne_hp = maxf(0.0, rival_throne_hp - n)
+	if not wyrm_risen and rival_throne_hp > 0.0 and rival_throne_hp < rival_throne_max() * Config.WYRM_AT:
+		raise_wyrm()
+	if not last_stand and rival_throne_hp > 0.0 and rival_throne_hp < rival_throne_max() * Config.LAST_STAND_AT:
+		call_last_stand()
 	if rival_throne_hp <= 0.0:
+		announce("Poseidon's Throne is broken! No more raids will come.", Color(0.5, 1.0, 0.6))
 		for child in _rival_throne_node.get_children():
 			if child is MeshInstance3D and child.position.y > 0.3:
 				child.visible = false
 			elif child is OmniLight3D:
 				child.light_energy = 0.3
 		check_end()
+
+func player_units_near(at: Vector3, radius: float) -> Array[Unit]:
+	var out: Array[Unit] = []
+	var pool: Array = [zeus]
+	pool.append_array(acolytes)
+	pool.append_array(followers)
+	for u in pool:
+		if is_instance_valid(u) and not u.dead and not hand.has(u) and u.position.distance_to(at) <= radius:
+			out.append(u)
+	return out
 
 func nearest_player_unit(at: Vector3, radius: float) -> Unit:
 	var best: Unit = null
@@ -172,6 +568,23 @@ func nearest_player_unit(at: Vector3, radius: float) -> Unit:
 			best = u
 	return best
 
+var _drop_shock_at := -100.0
+
+func drop_shock(at: Vector3) -> int:
+	## A follower hurled down from Zeus's hand lands with a thunderclap of its own (v0.4.82).
+	if stats["time"] - _drop_shock_at < Config.DROP_SHOCK_COOLDOWN:
+		return 0
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and e.position.distance_to(at) <= Config.DROP_SHOCK_RADIUS:
+			e.stunned = maxf(e.stunned, Config.DROP_SHOCK_STUN)
+			n += 1
+	if n > 0:
+		_drop_shock_at = stats["time"]
+		Effects.ring(self, at, Config.DROP_SHOCK_RADIUS, Color(1.0, 0.9, 0.6, 0.9))
+		Sfx.at("thunderclap", at, -8.0)
+	return n
+
 func nearest_enemy(at: Vector3, radius: float) -> Unit:
 	var best: Unit = null
 	var best_d := radius
@@ -184,6 +597,24 @@ func nearest_enemy(at: Vector3, radius: float) -> Unit:
 		var d: float = e.position.distance_to(at)
 		if d <= best_d:
 			best_d = d
+			best = e
+	return best
+
+func priority_enemy(at: Vector3, radius: float) -> Unit:
+	## What an Archer would rather shoot (v0.4.114): healers and singers first, then whoever
+	## is closest to falling. Only foes it can reach from where it stands.
+	var best: Unit = null
+	var best_score := INF
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead or e.subdued:
+			continue
+		if e.position.distance_to(at) > radius:
+			continue
+		var score: float = e.hp / e.max_hp
+		if e.kind == Enemy.Kind.PRIEST or e.kind == Enemy.Kind.SIREN:
+			score -= 1.0
+		if score < best_score:
+			best_score = score
 			best = e
 	return best
 
@@ -200,17 +631,73 @@ func rival_throne_near(at: Vector3, radius: float) -> Vector2i:
 			best = c
 	return best
 
+func _check_raid_repelled() -> void:
+	if raid_party.is_empty():
+		return
+	for e in raid_party:
+		if not is_instance_valid(e):
+			continue
+		if e == poseidon:
+			if not poseidon.dead and not poseidon.guard:
+				return
+			continue
+		if not e.dead and not e.subdued and not e.fleeing and not e.guard:
+			return
+	raid_party.clear()
+	raid_repelled()
+
+func rout() -> int:
+	## Poseidon has fallen: his raiders in the field lose heart and run for home (v0.4.120).
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing \
+				and e.kind in Config.ENEMY_FLEE_KINDS:
+			e.fleeing = true
+			e.foe = null
+			e._route.clear()
+			n += 1
+	if n > 0:
+		announce("With Poseidon fallen, %d Tidecaller%s flee in panic!" % [n, "" if n == 1 else "s"], Color(0.6, 1.0, 0.6))
+	return n
+
+func raid_repelled() -> void:
+	## Every raider of a raid slain or captured: the temple celebrates (v0.4.107).
+	raids_repelled += 1
+	var gain: int = Config.REPEL_FAITH + Config.REPEL_FAITH_STEP * (raids_repelled - 1)
+	faith += gain
+	for f in followers:
+		if is_instance_valid(f):
+			f.mood = minf(100.0, f.mood + Config.REPEL_MOOD)
+	Sfx.ui("chime")
+	announce("Raid repelled! Your followers rejoice. +%d Faith." % gain, Color(0.6, 1.0, 0.6))
+
 func _tick_rival(delta: float) -> void:
+	_check_raid_repelled()
 	if rival_throne_hp > 0.0:
 		raid_in -= delta
 		if raid_in <= 0.0:
-			send_raid()
-			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1))
+			var party := send_raid()
+			raid_party.clear()
+			raid_party.append_array(party)
+			Sfx.ui("alarm")
+			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
+			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
+		_digger_in -= delta
+		if _digger_in <= 0.0:
+			_digger_in = Config.RIVAL_DIGGER_RESPAWN
+			if rival_diggers() < Config.RIVAL_DIGGERS:
+				spawn_enemy(Enemy.Kind.DIGGER, map.rival_throne_cells[4] + Vector2i(-2, 0), true)
+		_garrison_in -= delta
+		if _garrison_in <= 0.0:
+			_garrison_in = Config.GARRISON_INTERVAL
+			if rival_guards() < Config.RIVAL_GUARDS_MAX:
+				_add_guard()
 	if poseidon_respawn_in >= 0.0:
 		poseidon_respawn_in -= delta
 		if poseidon_respawn_in <= 0.0:
 			if rival_throne_hp > 0.0:
 				poseidon_respawn_in = -1.0
+				poseidon.guard = true
 				poseidon.dead = false
 				poseidon.hp = poseidon.max_hp
 				poseidon._update_hp_bar()
@@ -223,6 +710,7 @@ func _tick_rival(delta: float) -> void:
 # ---------- Zeus and the Throne ----------
 
 func _zeus_died() -> void:
+	announce("Zeus has fallen! Protect the Throne until he returns.", Color(1.0, 0.35, 0.3))
 	zeus_deaths += 1
 	zeus.selected = false
 	zeus.visible = false
@@ -238,6 +726,7 @@ func _respawn_zeus() -> void:
 	zeus._update_hp_bar()
 	zeus.position = GameMap.cell_to_world(map.throne_cells[7])
 	zeus.visible = true
+	announce("Zeus returns to the Throne of Olympus.", Color(1.0, 0.9, 0.5))
 
 func zeus_alive() -> bool:
 	return not zeus.dead
@@ -245,8 +734,16 @@ func zeus_alive() -> bool:
 func damage_throne(n: float) -> void:
 	if throne_hp <= 0.0:
 		return
+	if Blessings.has("aegis"):
+		n *= 0.75
 	throne_hp = maxf(0.0, throne_hp - n)
+	if _throne_alarm <= 0.0:
+		_throne_alarm = 15.0
+		Sfx.ui("alarm")
+		announce("Your Throne is under attack! (J to look)", Color(1.0, 0.35, 0.3), GameMap.cell_to_world(map.throne_cells[4]))
+		defend_throne()
 	if throne_hp <= 0.0:
+		announce("The Throne of Olympus is broken!", Color(1.0, 0.2, 0.2))
 		# Broken: the gold seat topples and the light goes out.
 		for child in _throne_node.get_children():
 			if child is MeshInstance3D and child.position.y > 0.3:
@@ -254,6 +751,27 @@ func damage_throne(n: float) -> void:
 			elif child is OmniLight3D:
 				child.light_energy = 0.3
 		check_end()
+
+func defend_throne() -> int:
+	## Followers nearby drop what they're doing and rush to the Throne (v0.4.102).
+	var n := 0
+	var tc: Vector2i = map.throne_cells[4]
+	for f in followers:
+		if is_instance_valid(f) and not f.dead and not hand.has(f) and f.state != Follower.State.LEAVING \
+				and f.muster_left <= 0.0 and f.fleeing <= 0.0 and f.hp > f.max_hp * 0.4 \
+				and f.position.distance_to(GameMap.cell_to_world(tc)) <= Config.DEFEND_RADIUS:
+			f.muster(tc)
+			f.muster_left = Config.DEFEND_TIME
+			n += 1
+	# An idle Zeus close by comes too (v0.4.135); one you've given orders keeps to them.
+	if zeus_alive() and zeus.path.is_empty() and zeus.foe == null and zeus.guard_post.x < 0 \
+			and zeus.throne_target.x < 0 and not possessed \
+			and zeus.position.distance_to(GameMap.cell_to_world(tc)) <= Config.DEFEND_RADIUS:
+		var e := nearest_enemy(GameMap.cell_to_world(tc), 4.0)
+		if e != null:
+			zeus.order_attack(e)
+			n += 1
+	return n
 
 func check_end() -> void:
 	## You lose only when Zeus is dead AND the Throne is destroyed (either order).
@@ -266,6 +784,9 @@ func check_end() -> void:
 
 func _finish(r: String) -> void:
 	result = r
+	if r == "won" and get_tree().current_scene == self and custom_map.is_empty():   # not in tests
+		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
+	Sfx.ui("victory" if r == "won" else "defeat")
 	_show_end_screen()
 
 
@@ -274,9 +795,12 @@ func _finish(r: String) -> void:
 func power_base_cost(p: int) -> int:
 	match p:
 		Powers.LIGHTNING: return Config.LIGHTNING_COST
-		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * summons
+		Powers.SUMMON: return Config.SUMMON_COST + Config.SUMMON_COST_STEP * acolytes.size()
 		Powers.FAVOR: return Config.FAVOR_COST
 		Powers.THUNDERCLAP: return Config.THUNDERCLAP_COST
+		Powers.CALL: return Config.CALL_COST
+		Powers.POSSESS: return Config.POSSESS_COST
+		Powers.SIGHT: return Config.SIGHT_COST
 	return 0
 
 func power_cost(p: int, at: Vector3) -> int:
@@ -286,8 +810,11 @@ func power_cost(p: int, at: Vector3) -> int:
 		cost = int(cost * (1.0 - Config.POWER_NEAR_DISCOUNT))
 	return cost
 
+func power_unlocked(p: int) -> bool:
+	return faith_earned >= float(Config.POWER_UNLOCK.get(p, 0))
+
 func power_available(p: int) -> bool:
-	return p == Powers.SUMMON or zeus_alive()
+	return power_unlocked(p) and (p == Powers.SUMMON or zeus_alive())
 
 func select_power(p: int) -> void:
 	if p >= 0 and not power_available(p):
@@ -303,35 +830,193 @@ func select_power(p: int) -> void:
 func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 	if result != "" or not power_available(p) or not map.in_bounds(c):
 		return false
+	if not map.is_revealed(c) and p != Powers.SIGHT:
+		return false   # the gods can only strike what they can see
 	var at := GameMap.cell_to_world(c)
 	var cost := power_cost(p, at)
 	if faith < cost:
 		return false
 	match p:
 		Powers.LIGHTNING:
-			for e in enemies_near(at, 0.9):
-				e.take_damage(Config.LIGHTNING_DAMAGE)
+			for e in enemies_near(at, 1.6 if Blessings.has("thunder") else 0.9):
+				e.take_damage(Config.LIGHTNING_DAMAGE, zeus if zeus_alive() else null)   # Zeus's bolt: his kill
 			if map.rival_throne_cells.has(c):
-				damage_rival_throne(Config.LIGHTNING_DAMAGE)
+				damage_rival_throne(Config.LIGHTNING_DAMAGE * Config.LIGHTNING_THRONE_FACTOR)
 			Effects.lightning(self, at)
+			Sfx.at("lightning", at)
 		Powers.SUMMON:
 			if not map.is_owned(c):
 				return false
 			spawn_acolyte(c)
 			summons += 1
 			Effects.sparkle(self, at, Color(1.0, 0.9, 0.6))
+			Sfx.at("summon", at)
 		Powers.FAVOR:
 			if target == null or target.faction != 0 or target.dead:
 				return false
 			target.heal(target.max_hp)
 			target.favor = Config.FAVOR_TIME
 			Effects.sparkle(self, target.position, Color(0.6, 0.85, 1.0))
+			Sfx.at("favor", target.position)
 		Powers.THUNDERCLAP:
 			for e in enemies_near(at, Config.THUNDERCLAP_RADIUS):
 				e.stunned = Config.THUNDERCLAP_STUN
 			Effects.ring(self, at, Config.THUNDERCLAP_RADIUS)
+			Sfx.at("thunderclap", at)
+		Powers.CALL:
+			if not map.is_walkable(c):
+				return false
+			var n := 0
+			for f in followers:
+				if is_instance_valid(f) and not hand.has(f):
+					f.muster(c)
+					n += 1
+			Effects.banner(self, at, Config.CALL_TIME)
+			Sfx.ui("alarm", -8.0)
+			announce("Call to Arms! %d follower(s) are on their way." % n, Color(1.0, 0.8, 0.4))
+		Powers.SIGHT:
+			map.reveal_circle(c, Config.SIGHT_RADIUS)
+			Effects.ring(self, at, Config.SIGHT_RADIUS, Color(0.9, 0.85, 0.5, 0.8))
+			Sfx.ui("chime", -6.0)
+			announce("Zeus's eagle circles overhead and the rock gives up its secrets.", Color(0.9, 0.85, 0.5))
+		Powers.POSSESS:
+			if not (target is Follower) or target.dead or hand.has(target):
+				return false
+			faith -= cost
+			select_power(-1)
+			start_possession(target)
+			return true
 	faith -= cost
 	return true
+
+# ---------- possession (v0.4.28) ----------
+
+var possessed: Follower = null
+var _possess_cam: Camera3D
+var _crosshair: Label
+
+func start_possession(f: Follower) -> void:
+	if possessed:
+		end_possession()
+	possessed = f
+	f.possessed = true
+	f._end_activity()
+	f.state = Follower.State.IDLE
+	f.path.clear()
+	f.foe = null
+	_possess_cam = Camera3D.new()
+	_possess_cam.fov = 70.0
+	f.add_child(_possess_cam)
+	# Just behind and above the follower's head, looking the way they face (+Z).
+	_possess_cam.position = Vector3(0, 2.1, -2.0)
+	_possess_cam.rotation = Vector3(deg_to_rad(-24.0), PI, 0)
+	_possess_cam.current = true
+	rig.set_process(false)
+	rig.set_process_unhandled_input(false)
+	zeus.selected = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_crosshair = Label.new()
+	_crosshair.text = "+"
+	_crosshair.add_theme_font_size_override("font_size", 28)
+	_crosshair.add_theme_color_override("font_outline_color", Color.BLACK)
+	_crosshair.add_theme_constant_override("outline_size", 4)
+	_crosshair.anchor_left = 0.5
+	_crosshair.anchor_top = 0.5
+	_crosshair.anchor_right = 0.5
+	_crosshair.anchor_bottom = 0.5
+	_crosshair.position = Vector2(-8, -95)   # above the follower's head
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tooltip.get_parent().add_child(_crosshair)
+	Sfx.ui("favor", -6.0)
+	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.kind_name()], Color(0.8, 0.9, 1.0))
+
+func end_possession() -> void:
+	if possessed == null:
+		return
+	if is_instance_valid(possessed):
+		possessed.possessed = false
+		possessed.path.clear()
+		rig.position = Vector3(possessed.position.x, 0, possessed.position.z)
+	possessed = null
+	if is_instance_valid(_possess_cam):
+		_possess_cam.queue_free()
+	_possess_cam = null
+	if is_instance_valid(_crosshair):
+		_crosshair.queue_free()
+	_crosshair = null
+	rig.camera.current = true
+	rig.set_process(true)
+	rig.set_process_unhandled_input(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _tick_possession(delta: float) -> void:
+	var f := possessed
+	if not is_instance_valid(f) or f.dead or not zeus_alive() or result != "":
+		end_possession()
+		return
+	if Config.POSSESS_DRAIN > 0.0:
+		faith -= Config.POSSESS_DRAIN * delta
+	if Config.POSSESS_DRAIN > 0.0 and faith <= 0.0:
+		faith = 0.0
+		end_possession()
+		announce("Your Faith ran out and the vision fades.", Color(1.0, 0.7, 0.5))
+		return
+	if f.stunned > 0.0:
+		return
+	var move := Vector2.ZERO
+	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): move.y += 1
+	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): move.y -= 1
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): move.x += 1
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): move.x -= 1
+	if Input.is_physical_key_pressed(KEY_Q): f.rotation.y += 2.0 * delta
+	if Input.is_physical_key_pressed(KEY_E): f.rotation.y -= 2.0 * delta
+	if move != Vector2.ZERO:
+		possess_step(move.normalized(), delta)
+
+func possess_step(move: Vector2, delta: float) -> void:
+	## move.y = forward, move.x = left, relative to where the follower faces.
+	var f := possessed
+	var fwd := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
+	var left := Vector3(fwd.z, 0, -fwd.x)
+	var step := (fwd * move.y + left * move.x) * f.speed * 1.2 * delta
+	f.walk_anim(delta)
+	# Slide along walls: try each axis on its own.
+	for d in [Vector3(step.x, 0, 0), Vector3(0, 0, step.z)]:
+		var p: Vector3 = f.position + d
+		var probe: Vector3 = p + d.normalized() * 0.25 if d.length() > 0.0 else p
+		if map.is_walkable(GameMap.world_to_cell(probe)):
+			f.position = p
+
+func possess_strike() -> bool:
+	## Attack the enemy most in front of the possessed follower, if one is in reach.
+	var f := possessed
+	if f == null or not is_instance_valid(f):
+		return false
+	var fwd := Vector3(sin(f.rotation.y), 0, cos(f.rotation.y))
+	var best: Unit = null
+	var best_score := -1.0
+	for e in enemies_near(f.position, f.attack_range + 0.4):
+		var to: Vector3 = e.position - f.position
+		to.y = 0
+		var facing := fwd.dot(to.normalized()) if to.length() > 0.01 else 1.0
+		if facing > 0.5 and facing > best_score:
+			best = e
+			best_score = facing
+	if best and f._attack_timer <= 0.0:
+		var keep_yaw := f.rotation.y
+		f.attack(best)
+		f.rotation.y = keep_yaw
+		return true
+	# Hoplites can also hack at Poseidon's Throne.
+	if f.kind == Follower.Kind.HOPLITE and f._attack_timer <= 0.0:
+		var tc: Vector2i = rival_throne_near(f.position, 1.6)
+		if tc.x >= 0:
+			f._attack_timer = f.attack_cooldown
+			damage_rival_throne(f.damage * f.strength() * Config.FOLLOWER_THRONE_FACTOR)
+			Sfx.at("hit", f.position, -6.0)
+			return true
+	return false
 
 func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 	var out: Array[Unit] = []
@@ -343,7 +1028,895 @@ func enemies_near(at: Vector3, radius: float) -> Array[Unit]:
 			out.append(e)
 	return out
 
+# ---------- traps (v0.4.30) ----------
+
+var trap_rearm := {}   # trap tile -> seconds until it can spring again
+var _trap_announced := false
+
+var fires := {}   # cell -> [seconds left, flame node] (Greek Fire, v0.4.85)
+
+func _ignite(c: Vector2i) -> void:
+	var flame := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = Config.FIRE_RADIUS
+	sm.height = 0.8
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.5, 0.1, 0.55)
+	sm.material = mat
+	flame.mesh = sm
+	flame.position = GameMap.cell_to_world(c) + Vector3(0, 0.3, 0)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.55, 0.2)
+	light.light_energy = 2.5
+	light.omni_range = 3.5
+	flame.add_child(light)
+	add_child(flame)
+	if fires.has(c) and is_instance_valid(fires[c][1]):
+		fires[c][1].queue_free()
+	fires[c] = [Config.FIRE_TIME, flame]
+
+func _tick_fires(delta: float) -> void:
+	for c in fires.keys():
+		var f: Array = fires[c]
+		f[0] -= delta
+		var at := GameMap.cell_to_world(c)
+		for e in enemies_near(at, Config.FIRE_RADIUS):
+			e.take_damage(Config.FIRE_DPS * delta)
+		if is_instance_valid(f[1]):
+			f[1].scale = Vector3.ONE * (0.85 + 0.15 * sin(stats["time"] * 17.0))
+		if f[0] <= 0.0:
+			if is_instance_valid(f[1]):
+				f[1].queue_free()
+			fires.erase(c)
+
+var boulders: Array = []   # [node, from cell, dir, tiles rolled, hit dict, tiles to go]
+
+func boulder_dir(c: Vector2i) -> Array:
+	## The direction with the longest open run from the trap: [dir, tiles].
+	var best := Vector2i.ZERO
+	var best_n := 0
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var n := 0
+		while n < Config.BOULDER_RANGE and map.is_walkable(c + d * (n + 1)):
+			n += 1
+		if n > best_n:
+			best_n = n
+			best = d
+	return [best, best_n]
+
+func _roll_boulder(c: Vector2i) -> void:
+	## Release the stone: it rolls down the longest open tunnel, crushing Tidecallers (v0.4.117).
+	var bd: Array = boulder_dir(c)
+	var stone := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.38
+	sm.height = 0.76
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.62, 0.58, 0.5)
+	sm.material = mat
+	stone.mesh = sm
+	add_child(stone)
+	stone.position = GameMap.cell_to_world(c) + Vector3(0, 0.38, 0)
+	boulders.append([stone, c, bd[0], 0.0, {}, float(bd[1])])
+	Sfx.at("rock_break", stone.position, 0.0)
+	Effects.pop(self, stone.position + Vector3(0, 0.8, 0), "Boulder!", Color(0.9, 0.85, 0.7))
+	_crush(boulders.back())
+
+func _crush(b: Array) -> void:
+	var stone: MeshInstance3D = b[0]
+	for e in enemies_near(stone.position, 0.75):
+		if not b[4].has(e):
+			b[4][e] = true
+			e.take_damage(Config.BOULDER_DAMAGE)
+			e.stunned = maxf(e.stunned, 0.8)
+
+func _tick_boulders(delta: float) -> void:
+	for b in boulders.duplicate():
+		var stone: MeshInstance3D = b[0]
+		var dir: Vector2i = b[2]
+		b[3] = float(b[3]) + Config.BOULDER_SPEED * delta
+		if not is_instance_valid(stone):
+			boulders.erase(b)
+			continue
+		if float(b[3]) >= float(b[5]):
+			b[3] = b[5]
+		stone.position = GameMap.cell_to_world(b[1]) + Vector3(dir.x, 0, dir.y) * float(b[3]) + Vector3(0, 0.38, 0)
+		stone.rotate(Vector3(dir.y, 0, -dir.x).normalized() if dir != Vector2i.ZERO else Vector3.RIGHT, -Config.BOULDER_SPEED * delta / 0.38)
+		_crush(b)
+		if float(b[3]) >= float(b[5]):
+			Sfx.at("rock_break", stone.position, -4.0)
+			stone.queue_free()
+			boulders.erase(b)
+
+func _tick_traps(delta: float) -> void:
+	_tick_fires(delta)
+	_tick_boulders(delta)
+	for c in trap_rearm.keys():
+		trap_rearm[c] -= delta
+		if trap_rearm[c] <= 0.0:
+			trap_rearm.erase(c)
+	for e in enemies:
+		if not is_instance_valid(e) or e.dead or e.subdued or e.carrier != null:
+			continue
+		var c: Vector2i = e.cell()
+		var r := map.room_at(c)
+		if not Rooms.is_trap(r) or trap_rearm.has(c):
+			continue
+		spring_trap(c, r)
+
+func _leave_statue(at: Vector3) -> void:
+	var st := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.14
+	cm.bottom_radius = 0.2
+	cm.height = 0.9
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.6, 0.6, 0.57)
+	cm.material = mat
+	st.mesh = cm
+	add_child(st)
+	st.position = at + Vector3(0, 0.45, 0)
+
+func spring_trap(c: Vector2i, r: int) -> void:
+	var at := GameMap.cell_to_world(c)
+	match r:
+		Rooms.SPIKES:
+			trap_rearm[c] = Config.SPIKES_REARM
+			for e in enemies_near(at, 0.75):
+				e.take_damage(Config.SPIKES_DAMAGE)
+			Sfx.at("hit", at, 0.0)
+			Effects.pop(self, at + Vector3(0, 1.0, 0), "Spikes!", Color(0.9, 0.7, 0.4))
+		Rooms.FIRE:
+			trap_rearm[c] = Config.FIRE_REARM
+			_ignite(c)
+			Sfx.at("fire", at, -2.0)
+		Rooms.BOULDER:
+			trap_rearm[c] = Config.BOULDER_REARM
+			_roll_boulder(c)
+		Rooms.GAZE:
+			trap_rearm[c] = Config.GAZE_REARM
+			for e in enemies_near(at, Config.GAZE_RADIUS):
+				e.stunned = maxf(e.stunned, Config.GAZE_STUN)
+				if e is Enemy and e.hp < e.max_hp * Config.GAZE_PETRIFY_HP and e.kind != Enemy.Kind.POSEIDON \
+						and e.kind != Enemy.Kind.WYRM and e.kind != Enemy.Kind.MINOTAUR:
+					# The badly wounded can't look away: turned to stone (v0.4.142).
+					Effects.pop(self, e.position + Vector3(0, 1.4, 0), "Turned to stone!", Color(0.75, 0.75, 0.7))
+					_leave_statue(e.position)
+					stats["petrified"] = int(stats.get("petrified", 0)) + 1
+					e.petrified = true
+					e.take_damage(1e6)
+			Effects.ring(self, at, Config.GAZE_RADIUS, Color(0.4, 1.0, 0.4, 0.9))
+			Sfx.at("thunderclap", at, -6.0)
+	if not _trap_announced:
+		_trap_announced = true
+		announce("A %s caught the Tidecallers!" % Rooms.INFO[r]["label"], Color(0.8, 1.0, 0.6), at)
+
+# ---------- omens (v0.4.32) ----------
+
+const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge"]
+var omen_in := Config.OMEN_FIRST
+var festival_left := 0.0
+
+# ---------- trials of Zeus (v0.4.109) ----------
+
+var trial := {}                   # the trial under way: kind, need, base, left, reward_faith, reward_gold
+var trial_in := Config.TRIAL_FIRST
+var trials_won := 0
+
+func trial_progress() -> int:
+	match str(trial.get("kind", "")):
+		"slay": return int(stats["slain"]) - int(trial["base"])
+		"gold": return int(stats["gold"]) - int(trial["base"])
+		"convert": return int(stats["converted"]) - int(trial["base"])
+		"build": return map.rooms.size() - int(trial["base"])
+		"repel": return raids_repelled - int(trial["base"])
+	return 0
+
+func trial_text() -> String:
+	if trial.is_empty():
+		return ""
+	var what := ""
+	match str(trial["kind"]):
+		"slay": what = "slay %d Tidecallers" % trial["need"]
+		"gold": what = "mine %d gold" % trial["need"]
+		"convert": what = "convert %d captive" % trial["need"]
+		"build": what = "build %d new room tiles" % trial["need"]
+		"repel": what = "repel the next raid"
+	return "Trial of Zeus: %s (%d/%d), %ds left" % [what, mini(trial_progress(), trial["need"]), trial["need"], int(trial["left"])]
+
+func start_trial(kind := "") -> void:
+	if kind == "":
+		var kinds: Array[String] = ["gold"]
+		if raids_sent >= 1:
+			kinds.append("slay")
+		if map.room_count(Rooms.PRISON) > 0:
+			kinds.append("convert")
+		if offerings >= 600:
+			kinds.append("build")
+		if rival_throne_hp > 0.0 and raids_sent >= 1 and raid_in < Config.TRIAL_TIME["repel"] - 60.0:
+			kinds.append("repel")
+		kind = kinds[_rng.randi() % kinds.size()]
+	var t := {"kind": kind, "left": Config.TRIAL_TIME[kind], "reward_faith": 0, "reward_gold": 0}
+	match kind:
+		"slay":
+			t["need"] = 3 + raids_sent / 2
+			t["base"] = stats["slain"]
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"gold":
+			t["need"] = Config.TRIAL_GOLD + 100 * trials_won
+			t["base"] = stats["gold"]
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"convert":
+			t["need"] = 1
+			t["base"] = stats["converted"]
+			t["reward_gold"] = Config.TRIAL_REWARD_GOLD
+		"build":
+			t["need"] = 12
+			t["base"] = map.rooms.size()
+			t["reward_faith"] = Config.TRIAL_FAITH
+		"repel":
+			t["need"] = 1
+			t["base"] = raids_repelled
+			t["reward_gold"] = Config.TRIAL_REWARD_GOLD
+	trial = t
+	Sfx.ui("favor")
+	announce(trial_text().replace(", %ds left" % int(t["left"]), "") + " within %d minutes. Reward: %s." % [int(t["left"]) / 60, trial_reward_text()], Color(1.0, 0.85, 0.4))
+
+func trial_reward_text() -> String:
+	if int(trial.get("reward_gold", 0)) > 0:
+		return "%d Offerings" % trial["reward_gold"]
+	return "%d Faith" % trial.get("reward_faith", 0)
+
+var gift_in := Config.GIFT_EVERY
+
+func _tick_gifts(delta: float) -> void:
+	## Pilgrims passing a renowned temple leave gifts at the Gate (v0.4.134).
+	gift_in -= delta
+	if gift_in > 0.0:
+		return
+	gift_in = Config.GIFT_EVERY
+	if not map.gate_owned:
+		return
+	var gold := mini(Config.GIFT_MAX, int(renown() * Config.GIFT_PER_RENOWN))
+	if gold < 10:
+		return
+	var got := deposit(gold)
+	if got > 0:
+		Sfx.at("gold", GameMap.cell_to_world(map.gate_center()), -4.0)
+		announce("Passing pilgrims leave %d gold at your Gate, drawn by your temple's renown." % got, Color(1.0, 0.85, 0.4), GameMap.cell_to_world(map.gate_center()))
+
+func _tick_trials(delta: float) -> void:
+	if trial.is_empty():
+		trial_in -= delta
+		if trial_in <= 0.0:
+			trial_in = Config.TRIAL_EVERY
+			start_trial()
+		return
+	trial["left"] = float(trial["left"]) - delta
+	if trial_progress() >= int(trial["need"]):
+		trials_won += 1
+		var msg := trial_reward_text()
+		faith += int(trial["reward_faith"])
+		if int(trial["reward_gold"]) > 0:
+			deposit(int(trial["reward_gold"]))
+		trial = {}
+		Sfx.ui("chime")
+		announce("Trial of Zeus passed! %s." % msg, Color(0.6, 1.0, 0.6))
+	elif float(trial["left"]) <= 0.0:
+		trial = {}
+		announce("The Trial of Zeus has passed unmet. Another will come.", Color(0.8, 0.75, 0.6))
+
+# ---------- research (v0.4.143) ----------
+
+var researched := {}          # room type -> true once discovered
+var shrine_research := 0.0    # points toward the Shrine's current discovery
+var forge_research := 0.0     # forge work toward the current trap
+
+func room_unlocked(r: int) -> bool:
+	return r < 0 or Settings.unlock_all or r in Rooms.BASE or researched.has(r)
+
+func _next_research(list: Array) -> Array:
+	for item in list:
+		if not room_unlocked(item[0]):
+			return item
+	return []
+
+func shrine_target() -> Array:
+	return _next_research(Rooms.SHRINE_RESEARCH)
+
+func forge_target() -> Array:
+	return _next_research(Rooms.FORGE_RESEARCH)
+
+func add_research(points: float) -> void:
+	var t := shrine_target()
+	if t.is_empty():
+		return
+	shrine_research += points
+	if shrine_research >= float(t[1]):
+		shrine_research = 0.0
+		_discover(t[0], "Your followers at the Shrine")
+
+func _discover(r: int, who: String) -> void:
+	researched[r] = true
+	Sfx.ui("favor")
+	announce("%s have discovered the %s! (key %s)" % [who, Rooms.INFO[r]["label"], Rooms.INFO[r]["key"]], Color(1.0, 0.9, 0.5))
+
+func research_text() -> String:
+	var lines: Array[String] = []
+	var st := shrine_target()
+	if not st.is_empty():
+		lines.append("Shrine research: %s %d%%" % [Rooms.INFO[st[0]].get("short", Rooms.INFO[st[0]]["label"]), int(100.0 * shrine_research / float(st[1]))])
+	var ft := forge_target()
+	if not ft.is_empty() and room_unlocked(Rooms.FORGE):
+		lines.append("Forge research: %s %d%%" % [Rooms.INFO[ft[0]].get("short", Rooms.INFO[ft[0]]["label"]), int(100.0 * forge_research / float(ft[1]))])
+	return "\n".join(lines)
+
+# ---------- the Forge (v0.4.72) ----------
+
+var forge_progress := 0.0
+
+func forge_work(amount: float) -> void:
+	## A Cyclops hammering at the Forge. Every FORGE_ARMS_TIME of work arms one follower.
+	## While traps remain undiscovered, half the work goes into working them out (v0.4.143).
+	if Blessings.has("anvil"):
+		amount *= 1.5
+	var ft := forge_target()
+	if not ft.is_empty():
+		forge_research += amount * 0.5
+		amount *= 0.5
+		if forge_research >= float(ft[1]):
+			forge_research = 0.0
+			_discover(ft[0], "Your smiths at the Forge")
+	var target := _next_unarmed()
+	if target == null:
+		forge_progress = minf(forge_progress + amount, Config.FORGE_ARMS_TIME)
+		return
+	forge_progress += amount
+	if forge_progress >= Config.FORGE_ARMS_TIME:
+		forge_progress -= Config.FORGE_ARMS_TIME
+		target.give_arms()
+		stats["armed"] = stats.get("armed", 0) + 1
+		Sfx.at("hit", target.position)
+		Effects.pop(self, target.position + Vector3(0, 1.5, 0), "Bronze Arms!", Color(0.95, 0.7, 0.35), true)
+		announce("The Cyclopes forged Bronze Arms for a %s." % target.kind_name(), Color(0.95, 0.75, 0.45), target.position)
+
+func _next_unarmed() -> Follower:
+	## Hoplites first (they hold the line), then Archers, Oracles, Supplicants. Highest level first.
+	var best: Follower = null
+	var best_score := -INF
+	const ORDER := {0: 400.0, 2: 300.0, 1: 200.0, 3: 100.0, 4: 0.0}
+	for f in followers:
+		if is_instance_valid(f) and not f.armed and f.state != Follower.State.LEAVING and not f.dead:
+			var sc: float = ORDER.get(f.kind, 0.0) + f.level
+			if sc > best_score:
+				best_score = sc
+				best = f
+	return best
+
+func _tick_omens(delta: float) -> void:
+	festival_left = maxf(0.0, festival_left - delta)
+	omen_in -= delta
+	if omen_in > 0.0:
+		return
+	omen_in = _rng.randf_range(Config.OMEN_INTERVAL[0], Config.OMEN_INTERVAL[1])
+	var options: Array = OMENS.filter(func(o): return omen_possible(o))
+	if not options.is_empty():
+		trigger_omen(options[_rng.randi() % options.size()])
+
+func omen_possible(id: String) -> bool:
+	match id:
+		"festival": return followers.size() > 0
+		"harvest": return map.room_count(Rooms.GROVE) > 0
+		"calm_seas", "storm_surge": return rival_throne_hp > 0.0 and raid_in > 90.0
+		"pilgrim": return map.gate_owned and not eligible_kinds().is_empty()
+	return false
+
+func trigger_omen(id: String) -> void:
+	var col := Color(0.95, 0.85, 1.0)
+	match id:
+		"festival":
+			festival_left = Config.FESTIVAL_TIME
+			for f in followers:
+				if is_instance_valid(f):
+					f.mood = minf(100.0, f.mood + Config.FESTIVAL_MOOD)
+			announce("Omen: a Festival of Zeus! Followers rejoice and Oracles pray twice as hard for a minute.", col)
+		"harvest":
+			var groves := map.room_cells(Rooms.GROVE)
+			for i in Config.HARVEST_OLIVES:
+				var g: Vector2i = groves[_rng.randi() % groves.size()]
+				map.spawn_olive(GameMap.cell_to_world(g) + Vector3(_rng.randf_range(-0.35, 0.35), 0, _rng.randf_range(-0.35, 0.35)), g)
+			announce("Omen: a bountiful harvest! Olives fall from every tree.", col, GameMap.cell_to_world(groves[0]))
+		"calm_seas":
+			raid_in += Config.CALM_SEAS_DELAY
+			announce("Omen: calm seas. Poseidon's next raid is delayed.", col)
+		"storm_surge":
+			raid_in = maxf(20.0, raid_in - Config.STORM_SURGE_HURRY)
+			announce("Bad omen: a storm surge! Poseidon's next raid comes sooner.", Color(1.0, 0.65, 0.45))
+		"pilgrim":
+			var kinds := eligible_kinds()
+			var f := spawn_follower(kinds[_rng.randi() % kinds.size()], map.gate_center())
+			Sfx.at("chime", f.position)
+			announce("Omen: a wandering %s arrives unbidden at the Pilgrim Gate." % f.kind_name(), col, f.position)
+	Sfx.ui("chime", -6.0)
+
+func _tick_alerts(delta: float) -> void:
+	leap_cd = maxf(0.0, leap_cd - delta)
+	_throne_alarm -= delta
+	_intruder_alarm -= delta
+	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
+		Sfx.ui("alarm", -6.0)
+		var guards := home_defenders()
+		announce("The sea stirs: a raid comes in 15 seconds.%s" % ("" if guards > 0 or followers.is_empty() else " Your temple is unguarded: every fighter is far from the Throne! (Followers posted on a Sentry Post stay home.)"), Color(1.0, 0.7, 0.4))
+
+var _help_called := {}   # attacker -> time, so one foe raises one alarm at a time
+
+func call_for_help(victim: Unit, attacker: Unit) -> int:
+	## Your people stand together (v0.4.129): when one of yours is struck, idle or busy
+	## followers within reach drop what they're doing and come to fight the attacker.
+	var now: float = stats["time"]
+	if now - float(_help_called.get(attacker, -100.0)) < Config.HELP_EVERY:
+		return 0
+	_help_called[attacker] = now
+	var n := 0
+	for f in followers:
+		if not is_instance_valid(f) or f == victim or f.dead or f.foe != null or hand.has(f) or f.possessed:
+			continue
+		if f.state == Follower.State.LEAVING or (f.state == Follower.State.SLEEPING and f.hp < f.max_hp * 0.5):
+			continue
+		if f.fleeing > 0.0 or f.position.distance_to(victim.position) > Config.HELP_RADIUS:
+			continue
+		f.foe = attacker
+		n += 1
+	return n
+
+var leap_cd := 0.0
+
+func lightning_leap(c: Vector2i) -> bool:
+	## Shift+right-click with Zeus selected: he strikes down as lightning on a tile he can see (v0.4.127).
+	if not zeus_alive() or not map.is_walkable(c) or not map.is_revealed(c):
+		return false
+	if leap_cd > 0.0:
+		announce("Zeus must gather his strength before leaping again (%ds)." % ceili(leap_cd), Color(0.8, 0.8, 0.9))
+		return false
+	if faith < Config.LEAP_COST:
+		announce("Lightning Leap needs %d Faith." % Config.LEAP_COST, Color(0.8, 0.8, 0.9))
+		return false
+	faith -= Config.LEAP_COST
+	leap_cd = Config.LEAP_COOLDOWN
+	Effects.lightning(self, zeus.position)
+	zeus.path.clear()
+	zeus.foe = null
+	zeus.guard_post = Vector2i(-1, -1)
+	zeus.throne_target = Vector2i(-1, -1)
+	zeus.position = GameMap.cell_to_world(c)
+	Effects.lightning(self, zeus.position)
+	Effects.ring(self, zeus.position, Config.LEAP_STUN_RADIUS, Color(0.7, 0.85, 1.0, 0.9))
+	Sfx.at("lightning", zeus.position)
+	for e in enemies_near(zeus.position, Config.LEAP_STUN_RADIUS):
+		e.stunned = maxf(e.stunned, Config.LEAP_STUN)
+	return true
+
+func home_defenders() -> int:
+	## Fighters within reach of your Throne (v0.4.126).
+	var throne := GameMap.cell_to_world(map.throne_cells[4])
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and not f.dead and f.position.distance_to(throne) <= Config.HOME_GUARD_RADIUS:
+			n += 1
+	if zeus_alive() and zeus.position.distance_to(throne) <= Config.HOME_GUARD_RADIUS:
+		n += 1
+	return n
+
+# ---------- objectives (v0.4.6) ----------
+
+const OBJECTIVES := [
+	"Dig out some gold (try the seam beside your temple)",
+	"Tunnel to the Pilgrim Gate and claim it",
+	"Build a Dormitory and a Barracks to attract Hoplites",
+	"Gather 4 followers",
+	"Build a Shrine of 9 tiles to attract Oracles",
+	"Build a Penitentiary to capture raiders",
+	"Explore your way to Poseidon's temple",
+	"Slay Poseidon",
+	"Destroy Poseidon's Throne",
+]
+
+func _objective_met(i: int) -> bool:
+	match i:
+		0: return stats["gold"] > 0 or map.get_tile(map.throne_cells[4] + Vector2i(5, 0)) != Tiles.GOLD
+		1: return map.gate_owned
+		2: return map.room_count(Rooms.DORMITORY) > 0 and map.room_count(Rooms.BARRACKS) > 0
+		3: return followers.size() >= 4
+		4: return map.room_count(Rooms.SHRINE) >= Config.ORACLE_SHRINE_MIN
+		5: return map.room_count(Rooms.PRISON) > 0
+		6: return map.is_revealed(map.rival_center() + Vector2i(-3, 0))
+		7: return poseidon != null and poseidon.dead
+		8: return rival_throne_hp <= 0.0
+	return false
+
+func _tick_objectives(delta: float) -> void:
+	_objective_check -= delta
+	if _objective_check > 0.0:
+		return
+	_objective_check = 1.0
+	for i in OBJECTIVES.size():
+		if not objectives_done.has(i) and _objective_met(i):
+			objectives_done[i] = true
+			if i < OBJECTIVES.size() - 1:   # the last one is announced as victory
+				Sfx.ui("chime", -6.0)
+				announce("Goal complete: %s." % OBJECTIVES[i], Color(0.75, 0.95, 0.75))
+
+func advice() -> Array[String]:
+	## Plain-language tips about problems the player may not have noticed.
+	var tips: Array[String] = []
+	var carrying := 0
+	for a in acolytes:
+		carrying += a.carrying
+	if storage_space() <= 0 and carrying > 0:
+		tips.append("Your storage is full and Acolytes are holding gold. Build a Treasury (1).")
+	var broke := 0
+	for bf in followers:
+		if is_instance_valid(bf) and bf.unpaid_training:
+			broke += 1
+	if broke > 0:
+		tips.append("%d follower(s) can't train: training costs Offerings and you have none. Dig more gold." % broke)
+	var hungry := 0
+	for f in followers:
+		if f.hunger >= Config.STARVING_AT:
+			hungry += 1
+	if hungry > 0:
+		if map.room_count(Rooms.GROVE) == 0:
+			tips.append("Your followers are starving. Build an Olive Grove (3).")
+		elif map.ground_olives.size() == 0:
+			tips.append("Your followers are starving. A bigger Olive Grove grows more olives.")
+	var tired := 0
+	for f in followers:
+		if f.bed == Vector2i(-1, -1):
+			tired += 1
+	if tired > 0 and map.free_beds() == 0:
+		tips.append("%d follower(s) have no bed and sleep on the floor. Build more Dormitory (2)." % tired)
+	if map.gate_owned and eligible_kinds().is_empty():
+		tips.append("Only Supplicants come for now. Build a Barracks (5), a 9-tile Shrine (4) or a 6-tile Archery Range (=) for stronger followers.")
+	var unhappy := 0
+	for f in followers:
+		if f.mood < 30.0:
+			unhappy += 1
+	if unhappy > 0:
+		tips.append("%d follower(s) are unhappy and may leave. Pay wages, feed them, or bring Zeus close." % unhappy)
+	if acolytes.size() <= 1 and faith >= power_base_cost(Powers.SUMMON):
+		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
+	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
+		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
+	if raids_sent >= 2 and offerings >= 500 and map.room_count(Rooms.SPIKES) + map.room_count(Rooms.GAZE) == 0:
+		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T), Gorgon's Gaze (Y, turns badly wounded Tidecallers to stone) or Rolling Boulder ([) where they enter.")
+	if rival_throne_hp > 0.0 and rival_diggers() > 0 and stats["time"] > 900.0:
+		var rival_floor := 0
+		for t in map.tiles:
+			if t == Tiles.RIVAL_FLOOR:
+				rival_floor += 1
+		if rival_floor > 120:
+			tips.append("Poseidon's Tide Diggers keep widening his temple. Send a few Hoplites to stop them, or capture one.")
+	if faith >= 1500.0 and Blessings.active.size() < Blessings.INFO.size():
+		tips.append("Faith is piling up. Spend it on Blessings in the Powers tab.")
+	# Sprawling rooms (v0.4.59): point at the worst one big enough to matter.
+	var worst_r := -1
+	var worst_e := 0.8
+	for rc in map.rooms:
+		var rr: int = map.rooms[rc]
+		if rr == Rooms.DOOR or Rooms.is_trap(rr):
+			continue
+		var ei: Array = map.room_eff_info(rc)
+		if ei[1] >= 4 and ei[0] < worst_e:
+			worst_e = ei[0]
+			worst_r = rr
+	if worst_r >= 0:
+		tips.append("Your %s is only %d%% efficient. Square it off and wall it in (doors count as wall) to make it work harder." % [Rooms.INFO[worst_r]["label"], roundi(worst_e * 100.0)])
+	# v0.4.77: point at the newer tools.
+	var hop_n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.HOPLITE:
+			hop_n += 1
+	if hop_n >= 4 and map.room_count(Rooms.FORGE) == 0 and offerings >= 1200:
+		tips.append("You have Hoplites and gold to spare. A 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms for them.")
+	if map.room_count(Rooms.GROVE) >= 6 and map.room_count(Rooms.GROVE) < Config.CENTAUR_GROVE_MIN and offerings >= 600 and stats["time"] >= 480.0:
+		tips.append("Grow your Olive Grove to %d tiles and Centaurs will come: fast lancers who charge into battle and tend the trees." % Config.CENTAUR_GROVE_MIN)
+	if stats["acolytes_lost"] >= 2 and map.room_count(Rooms.SENTRY) == 0:
+		tips.append("Raiders are picking off your Acolytes. A Sentry Post (L) near your digging keeps followers on watch there.")
+	if raids_sent >= Config.RAID_SIRENS_FROM and map.room_count(Rooms.RANGE) == 0:
+		tips.append("Sirens freeze your followers from afar. Archers (6-tile Range, =) or a Lightning Bolt (6) deal with them.")
+	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
+		tips.append("Legends tell of relics in forgotten chambers deep in the rock. Dig outwards to find them.")
+	return tips
+
+func _tick_advice(delta: float) -> void:
+	_advice_in -= delta
+	if _advice_in > 0.0:
+		return
+	_advice_in = 15.0
+	var now: float = stats["time"]
+	for tip in advice():
+		if now - float(_advice_given.get(tip, -1000.0)) >= 120.0:   # each tip at most every 2 minutes
+			_advice_given[tip] = now
+			announce("Advisor: " + tip, Color(0.85, 0.8, 1.0))
+			return   # one tip at a time
+
+func current_objective() -> String:
+	for i in OBJECTIVES.size():
+		if not objectives_done.has(i):
+			return "Goal %d/%d: %s" % [i + 1, OBJECTIVES.size(), OBJECTIVES[i]]
+	return "All goals complete"
+
+# ---------- capture and conversion (v0.4.2) ----------
+
+func prison_space() -> int:
+	var used := 0
+	for e in enemies:
+		if is_instance_valid(e) and e.subdued:
+			used += 1   # imprisoned or waiting to be carried in
+	return map.room_count(Rooms.PRISON) - used
+
+func can_capture() -> bool:
+	return prison_space() > 0
+
+func preach_spot(from: Vector2i) -> Vector2i:
+	## A free floor tile beside an imprisoned captive, for an Oracle to preach from (v0.4.112).
+	for e in enemies:
+		if not is_instance_valid(e) or not e.subdued or e.cell_in_prison.x < 0 or preached_to(e.cell_in_prison):
+			continue
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+			var c: Vector2i = e.cell_in_prison + d
+			if map.is_walkable(c) and map.is_owned(c) and not map.occupied.has(c):
+				return c
+	return Vector2i(-1, -1)
+
+func preached_to(c: Vector2i) -> bool:
+	for f in followers:
+		if is_instance_valid(f) and f.preaching() and Vector2(f.cell() - c).length() <= 1.5:
+			return true
+	return false
+
+func on_subdued(e: Enemy) -> void:
+	announce("A %s is down. Acolytes will carry it to the Penitentiary." % e.kind_name(), Color(0.8, 0.8, 0.95))
+
+func captive_lost(e: Enemy) -> void:
+	announce("A captive %s died before reaching a cell." % e.kind_name(), Color(0.8, 0.6, 0.6))
+
+# ---------- spoils of war (v0.4.118) ----------
+
+var spoils := {}   # cell -> [gold, node, reserved_by]
+
+func drop_spoils(c: Vector2i, gold: int) -> void:
+	## A slain Tidecaller leaves its trinkets behind; Acolytes gather them up.
+	if gold <= 0 or not map.is_walkable(c) or map.get_tile(c) == Tiles.RIVAL_FLOOR:
+		return
+	if spoils.has(c):
+		spoils[c][0] += gold
+		return
+	var pile := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.12
+	bm.bottom_radius = 0.2
+	bm.height = 0.12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.8, 0.3)
+	mat.metallic = 0.7
+	mat.roughness = 0.35
+	bm.material = mat
+	pile.mesh = bm
+	add_child(pile)
+	pile.position = GameMap.cell_to_world(c) + Vector3(0.18, 0.06, 0.12)
+	spoils[c] = [gold, pile, null]
+
+func find_spoils_job(a: Acolyte) -> Dictionary:
+	var best := Vector2i(-1, -1)
+	var best_d := INF
+	for c in spoils:
+		var r = spoils[c][2]
+		if r != null and is_instance_valid(r) and r != a:
+			continue
+		var d: float = GameMap.cell_to_world(c).distance_to(a.position)
+		if d < best_d and d <= Config.SPOILS_RANGE:
+			best_d = d
+			best = c
+	if best.x < 0:
+		return {}
+	spoils[best][2] = a
+	return {"type": "spoils", "target": best, "stand": best}
+
+func take_spoils(c: Vector2i) -> int:
+	if not spoils.has(c):
+		return 0
+	var gold: int = spoils[c][0]
+	if is_instance_valid(spoils[c][1]):
+		spoils[c][1].queue_free()
+	spoils.erase(c)
+	return gold
+
+func release_spoils(c: Vector2i, a: Acolyte) -> void:
+	if spoils.has(c) and spoils[c][2] == a:
+		spoils[c][2] = null
+
+func find_carry_job(a: Acolyte) -> Dictionary:
+	var best: Enemy = null
+	var best_d := INF
+	for e in enemies:
+		if is_instance_valid(e) and e.subdued and e.cell_in_prison.x < 0 and e.carrier == null and map.is_walkable(e.cell()):
+			var d := e.position.distance_to(a.position)
+			if d < best_d:
+				best_d = d
+				best = e
+	if best == null or map.nearest_room_cell(Rooms.PRISON, best.cell(), true).x < 0:
+		return {}
+	best.carrier = a
+	return {"type": "carry", "captive": best, "stand": best.cell()}
+
+func defect(e: Enemy) -> Follower:
+	## A raider awed by your temple's renown throws down its trident and joins you (v0.4.138).
+	var kind := follower_kind_for(e)
+	var c := e.cell()
+	enemies.erase(e)
+	raid_party.erase(e)
+	hand.erase(e)
+	var at := e.position
+	e.queue_free()
+	var f := spawn_follower(kind, c)
+	f.position = at
+	stats["converted"] += 1
+	Sfx.at("chime", at)
+	Effects.sparkle(self, at + Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.5))
+	announce("Awed by your temple's renown, a %s defects to Zeus as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), at)
+	return f
+
+func follower_kind_for(e: Enemy) -> int:
+	if e.kind == Enemy.Kind.PRIEST or e.kind == Enemy.Kind.SIREN:
+		return Follower.Kind.ORACLE
+	if e.kind == Enemy.Kind.HARPOONER:
+		return Follower.Kind.ARCHER
+	if e.kind == Enemy.Kind.BREAKER:
+		return Follower.Kind.CYCLOPS
+	if e.kind == Enemy.Kind.RIDER:
+		return Follower.Kind.CENTAUR
+	return Follower.Kind.HOPLITE
+
+func convert_prisoner(e: Enemy) -> void:
+	var kind := follower_kind_for(e)   # a reformed Breaker swings a hammer as a Cyclops; a Rider becomes a Centaur
+	var c := e.cell_in_prison
+	if e.kind == Enemy.Kind.DIGGER:
+		# A converted Tide Digger becomes one of your Acolytes.
+		map.release_spot(c, e)
+		enemies.erase(e)
+		hand.erase(e)
+		e.queue_free()
+		var a := spawn_acolyte(c)
+		stats["converted"] += 1
+		Sfx.at("chime", a.position)
+		announce("A Tide Digger has turned to Zeus and joined you as an Acolyte!", Color(0.6, 1.0, 0.6), a.position)
+		return
+	map.release_spot(c, e)
+	enemies.erase(e)
+	hand.erase(e)
+	e.queue_free()
+	var f := spawn_follower(kind, c)
+	stats["converted"] += 1
+	Sfx.at("chime", f.position)
+	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), f.position)
+
+func buy_blessing(id: String) -> bool:
+	var info: Dictionary = Blessings.INFO[id]
+	if Blessings.has(id) or faith < info["cost"]:
+		return false
+	faith -= info["cost"]
+	Blessings.active[id] = true
+	Sfx.ui("chime")
+	announce("Zeus grants a blessing: %s. %s." % [info["label"], info["help"]], Color(1.0, 0.9, 0.5))
+	return true
+
+func prod(u: Unit) -> void:
+	## Divine Prod: a jab from the heavens. Faster work for a while, at a small cost.
+	if u.dead or hand.has(u):
+		return
+	u.prodded = Config.PROD_TIME
+	u.take_damage(Config.PROD_DAMAGE)
+	if u is Follower:
+		u.mood = maxf(0.0, u.mood - Config.PROD_MOOD)
+	Sfx.at("hit", u.position, -4.0)
+	Effects.pop(self, u.position + Vector3(0, 1.6, 0), "Hurry!", Color(1.0, 0.9, 0.4), true)
+
+func door_broken(c: Vector2i) -> void:
+	map.sell_room(c)
+	Sfx.at("rock_break", GameMap.cell_to_world(c))
+	announce("Tidecallers smashed a Bronze Door! (J to look)", Color(1.0, 0.45, 0.3), GameMap.cell_to_world(c))
+
+func intruder_alert(at := Vector3.INF) -> void:
+	if _intruder_alarm <= 0.0:
+		_intruder_alarm = 20.0
+		Sfx.ui("alarm", -4.0)
+		announce("Tidecallers have broken into your temple! (J to look)", Color(1.0, 0.35, 0.3), at)
+
+var last_event_at := Vector3.INF   # where the latest important event happened (J jumps there)
+var event_ping := 0.0              # seconds the minimap keeps flashing it
+
+var _wall_alert_at := -1000.0
+
+func wall_under_attack(c: Vector2i, secs := -1.0, breaker := false) -> void:
+	## A raider has started hammering a fortified wall (v0.4.61). At most one warning a minute.
+	var now: float = stats["time"]
+	if now - _wall_alert_at < 60.0:
+		return
+	_wall_alert_at = now
+	if secs < 0.0:
+		secs = Config.ENEMY_FORTIFIED_DIG_TIME * (2.0 if Blessings.has("walls") else 1.0)
+	var who := "A Wall Breaker is smashing" if breaker else "Tidecallers are breaking through"
+	announce("%s a fortified wall! It holds for about %ds. Press J to look." % [who, int(secs)], Color(1.0, 0.6, 0.4), GameMap.cell_to_world(c))
+
+func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
+	if at != Vector3.INF:
+		last_event_at = at
+		event_ping = 6.0
+	messages.append(text)
+	if panel:
+		panel.add_message(text, color)
+
+var game_speed := 1
+
+func cycle_speed() -> void:
+	game_speed = game_speed % 3 + 1
+	Engine.time_scale = float(game_speed)
+	if panel:
+		panel.set_speed(game_speed)
+	announce("Game speed x%d." % game_speed, Color(0.8, 0.9, 1.0))
+
+func quicksave() -> void:
+	announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
+
+func to_title() -> void:
+	end_possession()
+	var tree := get_tree()
+	tree.paused = false
+	Engine.time_scale = 1.0
+	if editor_return:
+		editor_return = false
+		tree.change_scene_to_file("res://editor.tscn")   # test-playing a map: back to the Map Builder
+		return
+	custom_map = {}
+	tree.change_scene_to_file("res://title.tscn")
+
+func toggle_pause() -> void:
+	get_tree().paused = not get_tree().paused
+	if panel:
+		panel.set_paused(get_tree().paused)
+	if possessed and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if get_tree().paused else Input.MOUSE_MODE_CAPTURED
+
+func promote_supplicant(s: Follower) -> bool:
+	## A seasoned Supplicant takes up a proper calling once you have the room for it (v0.4.106).
+	var kinds := eligible_kinds()
+	if kinds.is_empty():
+		return false
+	var k: int = kinds[_rng.randi() % kinds.size()]
+	var c := s.cell()
+	var f := spawn_follower(k, c)
+	f.position = s.position
+	f.set_level(s.level, s.xp)
+	f.mood = s.mood
+	f.hunger = s.hunger
+	f.energy = s.energy
+	hand.erase(s)
+	followers.erase(s)
+	map.free_bed(s)
+	s._release()
+	s.queue_free()
+	Sfx.at("chime", f.position, -4.0)
+	announce("A devoted Supplicant has become a %s." % f.kind_name(), Color(0.8, 0.95, 0.7), f.position)
+	return true
+
 func follower_left(f: Follower) -> void:
+	if not f.dead:
+		announce("A %s has lost faith and left." % f.kind_name(), Color(1.0, 0.6, 0.4))
+	else:
+		announce("A %s has died." % f.kind_name(), Color(1.0, 0.4, 0.4))
 	hand.erase(f)
 	followers.erase(f)
 	map.free_bed(f)
@@ -352,8 +1925,46 @@ func follower_left(f: Follower) -> void:
 
 # ---------- economy ----------
 
+func treasury_store() -> int:
+	## Each Treasury tile holds 375 to 625 depending on how neat its room is (v0.4.58).
+	var total := 0.0
+	for c in map.room_cells(Rooms.TREASURY):
+		total += Config.TREASURY_TILE_STORE * map.room_mult(c)
+	return int(total)
+
 func storage_capacity() -> int:
-	return Config.THRONE_STORE + Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+	return Config.THRONE_STORE + treasury_store()
+
+func ransom(e: Enemy) -> int:
+	## A captive laid on the Throne is ransomed back to Poseidon for gold (v0.4.89).
+	var gold: int = int(Config.RANSOM_GOLD * enemy_scale()) + e.loot
+	var got := deposit(gold)
+	if e.cell_in_prison.x >= 0:
+		map.release_spot(e.cell_in_prison, e)
+	enemies.erase(e)
+	hand.erase(e)
+	var at := e.position
+	e.queue_free()
+	Sfx.at("gold", at)
+	Effects.pop(self, at + Vector3(0, 1.4, 0), "+%d" % got, Color(1.0, 0.85, 0.3), true)
+	announce("Poseidon paid %d gold to ransom a %s.%s" % [gold, e.kind_name(), "" if got == gold else " (storage full: %d kept)" % got], Color(1.0, 0.85, 0.4), at)
+	return got
+
+func offer_captive(e: Enemy, c: Vector2i) -> int:
+	## A captive laid on a Shrine is offered up to Zeus for Faith (v0.4.115).
+	var gain: int = int(Config.OFFER_FAITH * enemy_scale())
+	faith += gain
+	if e.cell_in_prison.x >= 0:
+		map.release_spot(e.cell_in_prison, e)
+	enemies.erase(e)
+	hand.erase(e)
+	var at := GameMap.cell_to_world(c)
+	e.queue_free()
+	Effects.lightning(self, at)
+	Sfx.at("lightning", at, -4.0)
+	Effects.pop(self, at + Vector3(0, 1.4, 0), "+%d Faith" % gain, Color(0.6, 0.8, 1.0), true)
+	announce("A %s was offered up to Zeus at the Shrine. +%d Faith." % [e.kind_name(), gain], Color(0.6, 0.8, 1.0), at)
+	return gain
 
 func storage_space() -> int:
 	return maxi(0, storage_capacity() - offerings)
@@ -362,6 +1973,7 @@ func deposit(n: int) -> int:
 	## Stores up to n Offerings. Returns how many fit.
 	var accepted := mini(n, storage_space())
 	offerings += accepted
+	stats["gold"] += accepted
 	return accepted
 
 func spend(n: int) -> bool:
@@ -371,6 +1983,14 @@ func spend(n: int) -> bool:
 	return true
 
 func place_room(c: Vector2i, r: int) -> bool:
+	if not room_unlocked(r):
+		return false
+	if r == Rooms.BRIDGE:
+		if not map.can_bridge(c) or not spend(Rooms.INFO[r]["cost"]):
+			return false
+		map.build_bridge(c)
+		Sfx.at("claim", GameMap.cell_to_world(c), -4.0)
+		return true
 	if not map.can_place_room(c) or offerings < Rooms.INFO[r]["cost"]:
 		return false
 	spend(Rooms.INFO[r]["cost"])
@@ -384,8 +2004,16 @@ func sell_room(c: Vector2i) -> bool:
 	return true
 
 func payday() -> void:
+	var unpaid := 0
 	for f in followers.duplicate():
-		f.pay(spend(f.wage()))
+		var ok := spend(f.wage())
+		if not ok:
+			unpaid += 1
+		f.pay(ok)
+	if unpaid > 0:
+		announce("Payday: %d follower(s) went unpaid. Dig more gold!" % unpaid, Color(1.0, 0.5, 0.3))
+	elif not followers.is_empty():
+		announce("Payday: wages paid.", Color(1.0, 0.85, 0.4))
 
 func eligible_kinds() -> Array[int]:
 	var kinds: Array[int] = []
@@ -393,15 +2021,88 @@ func eligible_kinds() -> Array[int]:
 		kinds.append(Follower.Kind.HOPLITE)
 	if map.room_count(Rooms.SHRINE) >= Config.ORACLE_SHRINE_MIN:
 		kinds.append(Follower.Kind.ORACLE)
+	if map.room_count(Rooms.RANGE) >= Config.ARCHER_RANGE_MIN:
+		kinds.append(Follower.Kind.ARCHER)
+	if map.room_count(Rooms.FORGE) >= Config.CYCLOPS_FORGE_MIN:
+		kinds.append(Follower.Kind.CYCLOPS)
+	if map.room_count(Rooms.GROVE) >= Config.CENTAUR_GROVE_MIN:
+		kinds.append(Follower.Kind.CENTAUR)
 	return kinds
+
+func gate_status() -> String:
+	if not map.gate_owned:
+		return "not claimed"
+	if eligible_kinds().is_empty():
+		if supplicant_room():
+			return "open to Supplicants"
+		return "needs a Barracks, Shrine, Archery Range or Forge, or free temple floor"
+	if map.free_beds() <= 0:
+		return "needs free beds"
+	return "open"
+
+func supplicant_room() -> bool:
+	## Supplicants come when no room attracts anyone else but there's free temple floor.
+	if not map.gate_owned or not eligible_kinds().is_empty():
+		return false
+	var n := 0
+	for f in followers:
+		if is_instance_valid(f) and f.kind == Follower.Kind.SUPPLICANT:
+			n += 1
+	if n >= Config.SUPPLICANT_MAX:
+		return false
+	var free := 0
+	for y in map.height:
+		for x in map.width:
+			var c := Vector2i(x, y)
+			if map.get_tile(c) == Tiles.CLAIMED and not map.rooms.has(c):
+				free += 1
+	return free >= Config.SUPPLICANT_SPACE * (n + 1)
+
+func renown() -> int:
+	## How famous your temple is (v0.4.123): rooms, statues, heroes and relics all count.
+	var heroes := 0
+	for f in followers:
+		if is_instance_valid(f) and f.hero_name != "":
+			heroes += 1
+	return map.rooms.size() + Config.RENOWN_STATUE * map.room_count(Rooms.STATUE) \
+		+ Config.RENOWN_HERO * heroes + Config.RENOWN_RELIC * int(stats.get("relics", 0)) \
+		+ Config.RENOWN_PETRIFIED * int(stats.get("petrified", 0))
+
+func arrival_level() -> int:
+	return 1 + mini(Config.RENOWN_MAX_BONUS, renown() / Config.RENOWN_STEP)
+
+func _seasoned(f: Follower) -> void:
+	var lv := arrival_level()
+	if lv > 1:
+		f.set_level(lv, Config.LEVEL_XP[lv - 1])
+		f.hp = f.max_hp
 
 func try_arrival() -> Follower:
 	## A follower walks in through your Pilgrim Gate if there's a free bed and a room that attracts them.
 	var kinds := eligible_kinds()
+	if supplicant_room():
+		var s := spawn_follower(Follower.Kind.SUPPLICANT, map.gate_center())
+		Sfx.at("chime", s.position)
+		announce("A humble Supplicant has come through the Pilgrim Gate.", Color(0.7, 0.9, 1.0), s.position)
+		return s
 	if not map.gate_owned or kinds.is_empty() or map.free_beds() <= 0:
 		return null
+	# Pilgrims of the rarer kind come first, so a temple with both rooms gets a mix.
+	var counts := {}
+	for k in kinds:
+		counts[k] = 0
+	for fl in followers:
+		if counts.has(fl.kind):
+			counts[fl.kind] += 1
 	var kind: int = kinds[_rng.randi() % kinds.size()]
-	return spawn_follower(kind, map.gate_center())
+	for k in kinds:
+		if counts[k] < counts[kind]:
+			kind = k
+	var f := spawn_follower(kind, map.gate_center())
+	_seasoned(f)
+	Sfx.at("chime", f.position)
+	announce("A %s has come through the Pilgrim Gate.%s" % [f.kind_name(), (" Drawn by your temple's renown, they arrive at level %d." % f.level) if f.level > 1 else ""], Color(0.7, 0.9, 1.0), f.position)
+	return f
 
 func _tick_zeus(delta: float) -> void:
 	if zeus_respawn_in >= 0.0:
@@ -413,24 +2114,53 @@ func _tick_zeus(delta: float) -> void:
 				zeus_respawn_in = 0.0
 
 func _tick_economy(delta: float) -> void:
-	faith += Config.THRONE_FAITH_RATE * delta
+	var statue_k := 0.0
+	for sc in map.room_cells(Rooms.STATUE):
+		statue_k += map.room_mult(sc)
+	faith += (Config.THRONE_FAITH_RATE + Config.STATUE_FAITH * statue_k) * delta
 	payday_in -= delta
 	if payday_in <= 0.0:
 		payday_in = Config.PAYDAY_INTERVAL
 		payday()
 	_arrival_in -= delta
 	if _arrival_in <= 0.0:
-		_arrival_in = Config.ARRIVAL_INTERVAL
+		_arrival_in = 12.0 if Blessings.has("pilgrims") else Config.ARRIVAL_INTERVAL
 		try_arrival()
-	var store := Config.TREASURY_TILE_STORE * map.room_count(Rooms.TREASURY)
+	var store := treasury_store()
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
 func _process(delta: float) -> void:
 	if result != "":
 		return
+	if get_tree().paused:
+		_update_hud(0.0)
+		return
 	_tick_economy(delta)
+	if possessed:
+		_tick_possession(delta)
 	_tick_zeus(delta)
 	_tick_rival(delta)
+	_tick_alerts(delta)
+	_tick_traps(delta)
+	_tick_omens(delta)
+	_tick_trials(delta)
+	_tick_gifts(delta)
+	_tick_objectives(delta)
+	_tick_advice(delta)
+	_tick_lost_bands(delta)
+	if _overlay:
+		_overlay_t -= delta
+		if _overlay_t <= 0.0:
+			_overlay_t = 1.0
+			_refresh_overlay()
+	for p in Config.POWER_UNLOCK:
+		if not _unlocked.has(p) and power_unlocked(p):
+			_unlocked[p] = true
+			Sfx.ui("chime", -4.0)
+			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Powers.INFO[p]["key"]], Color(0.6, 0.85, 1.0))
+	event_ping = maxf(0.0, event_ping - delta)
+	stats["time"] += delta
+	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
@@ -454,14 +2184,38 @@ func _process(delta: float) -> void:
 			for x in range(r.position.x, r.end.x):
 				cells.append(Vector2i(x, y))
 		map.set_preview(cells)
+		_preview_cells = cells
 	elif c != _hover:
 		_hover = c
 		var one: Array[Vector2i] = []
 		if map.in_bounds(c):
 			one.append(c)
 		map.set_preview(one)
+		_preview_cells = one
 
 func _unhandled_input(event: InputEvent) -> void:
+	if possessed:
+		if event is InputEventMouseMotion:
+			if not get_tree().paused:
+				possessed.rotation.y -= event.relative.x * Config.POSSESS_TURN
+			return
+		if event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				possess_strike()
+			elif event.button_index == MOUSE_BUTTON_RIGHT:
+				end_possession()
+			return
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.physical_keycode:
+				KEY_ESCAPE, KEY_V:
+					end_possession()
+				KEY_P, KEY_SPACE:
+					toggle_pause()
+				KEY_F:
+					cycle_speed()
+				KEY_M:
+					announce("Sound off." if sfx.toggle_mute() else "Sound on.")
+		return
 	if event is InputEventMouseButton:
 		var c := _mouse_cell(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -473,10 +2227,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				if unit == zeus:
 					zeus.selected = true
 					return
+				if (unit is Acolyte or unit is Follower) and event.ctrl_pressed:
+					prod(unit)
+					return
 				if unit is Acolyte or unit is Follower:
 					pick_up(unit)
 					return
 				if unit is Enemy:
+					if unit.subdued:
+						pick_up(unit)
 					return
 				var olive := _olive_under(event.position)
 				if olive:
@@ -501,6 +2260,10 @@ func _unhandled_input(event: InputEvent) -> void:
 							_apply_tool(Vector2i(x, y))
 				_drag = Drag.NONE
 				_hover = Vector2i(-1, -1)
+		elif event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
+			var target := _unit_under(event.position)
+			if target is Acolyte or target is Follower:
+				prod(target)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				_right_down = true
@@ -510,7 +2273,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				# A short click (no drag) drops a held follower, or else moves Zeus.
 				if _right_down and not _right_dragging:
-					if not hand.is_empty():
+					if selected_power >= 0:
+						select_power(-1)   # right-click cancels a picked power (ian, v0.4.45)
+					elif room_tool != -1:
+						set_room_tool(-1)  # ...and a picked room, door, trap or Sell (v0.4.54)
+					elif not hand.is_empty():
 						var target := _unit_under(event.position)
 						drop_at(c, target)
 					elif zeus.selected:
@@ -519,6 +2286,8 @@ func _unhandled_input(event: InputEvent) -> void:
 							zeus.order_attack(foe)
 						elif map.rival_throne_cells.has(c):
 							zeus.order_attack_throne(c)
+						elif map.is_walkable(c) and event.shift_pressed:
+							lightning_leap(c)
 						elif map.is_walkable(c):
 							zeus.order_move(c)
 				_right_down = false
@@ -531,11 +2300,33 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_C: select_power(Powers.CALL)
+			KEY_V: select_power(Powers.POSSESS)
+			KEY_B: select_power(Powers.SIGHT)
+			KEY_H:
+				rig.position = GameMap.cell_to_world(map.throne_cells[4])
+			KEY_Z:
+				if not zeus.dead:
+					zeus.selected = true
+					rig.position = Vector3(zeus.position.x, 0, zeus.position.z)
+			KEY_J:
+				if last_event_at != Vector3.INF:
+					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
+			KEY_F1:
+				toggle_help()
+			KEY_G:
+				if zeus.selected and not zeus.dead:
+					zeus.order_guard()
+					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
 			KEY_ESCAPE:
 				zeus.selected = false
 				_drag = Drag.NONE
 				set_room_tool(-1)
 				select_power(-1)
+			KEY_P, KEY_SPACE: toggle_pause()
+			KEY_F: cycle_speed()
+			KEY_M:
+				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
 			KEY_6: select_power(Powers.LIGHTNING)
 			KEY_7: select_power(Powers.SUMMON)
 			KEY_8: select_power(Powers.FAVOR)
@@ -545,13 +2336,43 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_3: set_room_tool(Rooms.GROVE)
 			KEY_4: set_room_tool(Rooms.SHRINE)
 			KEY_5: set_room_tool(Rooms.BARRACKS)
+			KEY_0: set_room_tool(Rooms.PRISON)
+			KEY_MINUS: set_room_tool(Rooms.DOOR)
+			KEY_EQUAL: set_room_tool(Rooms.RANGE)
+			KEY_T: set_room_tool(Rooms.SPIKES)
+			KEY_Y: set_room_tool(Rooms.GAZE)
+			KEY_U: set_room_tool(Rooms.STATUE)
+			KEY_K: set_room_tool(Rooms.FORGE)
+			KEY_L: set_room_tool(Rooms.SENTRY)
+			KEY_I: set_room_tool(Rooms.FIRE)
+			KEY_BRACKETLEFT: set_room_tool(Rooms.BOULDER)
+			KEY_BRACKETRIGHT: set_room_tool(Rooms.BRIDGE)
+			KEY_N: focus_needy()
+			KEY_R:
+				if last_room_tool >= 0 and room_tool != last_room_tool:
+					set_room_tool(last_room_tool)
+			KEY_O: toggle_room_overlay()
 			KEY_X: set_room_tool(Rooms.SELL)
+			KEY_F5:
+				quicksave()
+			KEY_F9:
+				quickload()
+			KEY_F11:
+				Settings.toggle_fullscreen()
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne until the real power exists.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
 
+var last_room_tool := -1
+
 func set_room_tool(t: int) -> void:
+	if t >= 0 and not room_unlocked(t):
+		var where := "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == t) else "Shrine"
+		announce("The %s isn't discovered yet: followers working at the %s research it." % [Rooms.INFO[t]["label"], where], Color(0.85, 0.8, 0.7))
+		return
 	room_tool = -1 if t == room_tool else t
+	if room_tool >= 0:
+		last_room_tool = room_tool
 	if room_tool != -1 and selected_power != -1:
 		selected_power = -1
 		if panel:
@@ -588,12 +2409,21 @@ func pick_up(a: Node3D) -> void:
 		a.grove_cell = Vector2i(-1, -1)
 	a.picked_up()
 	hand.append(a)
+	Sfx.ui("pickup", -6.0)
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
-	## Acolytes and olives can go on any open floor; other followers only on yours.
-	if item is Acolyte or item is Olive:
+	## Acolytes go on neutral floor or yours (not Poseidon's); olives on any open floor;
+	## other followers only on yours.
+	if not map.is_revealed(c):
+		return false
+	if item is Acolyte:
+		return map.is_walkable(c) and not map.get_tile(c) in [Tiles.RIVAL_FLOOR, Tiles.RIVAL_THRONE]
+	if item is Olive or item is Enemy:
 		return map.is_walkable(c)
-	return map.is_owned(c)
+	if map.is_owned(c):
+		return true
+	# Divine presence: followers can be dropped on open floor right beside Zeus.
+	return not zeus.dead and map.is_walkable(c) and GameMap.cell_to_world(c).distance_to(zeus.position) <= Config.DROP_NEAR_ZEUS
 
 func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 	if hand.is_empty():
@@ -602,13 +2432,24 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 	if item is Olive and onto is Follower:
 		# Hand-feeding: the follower eats it straight away.
 		hand.pop_back()
+		var amb: bool = item.golden
 		map.remove_olive(item)
-		onto.feed()
+		onto.feed(amb)
+		Sfx.at("favor", onto.position, -6.0)
+		return true
+	if item is Enemy and item.subdued and map.get_tile(c) == Tiles.THRONE:
+		hand.pop_back()
+		ransom(item)
+		return true
+	if item is Enemy and item.subdued and map.room_at(c) == Rooms.SHRINE:
+		hand.pop_back()
+		offer_captive(item, c)
 		return true
 	if not can_drop(item, c):
 		return false
 	hand.pop_back()
 	item.dropped(GameMap.cell_to_world(c))
+	Sfx.at("drop", GameMap.cell_to_world(c), -4.0)
 	if item is Olive:
 		map.ground_olives.append(item)
 	return true
@@ -642,9 +2483,9 @@ func _unit_under(screen_pos: Vector2, enemies_only := false) -> Unit:
 			if not hand.has(f):
 				units.append(f)
 	for e in enemies:
-		if is_instance_valid(e) and not e.dead:
+		if is_instance_valid(e) and e.visible and (not e.dead or (e.subdued and not enemies_only)):
 			units.append(e)
-	if poseidon and not poseidon.dead:
+	if poseidon and not poseidon.dead and poseidon.visible:
 		units.append(poseidon)
 	for u in units:
 		var p := u.global_position + Vector3(0, 0.5, 0)
@@ -693,6 +2534,11 @@ func _build_environment() -> void:
 	env.ambient_light_color = Color(0.45, 0.45, 0.6)
 	env.ambient_light_energy = 0.35
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true          # torch flames, lightning and glowing orbs bloom a little
+	env.glow_intensity = 0.6
+	env.glow_hdr_threshold = 0.9
+	Settings.env = env
+	Settings.apply_brightness()   # a little darker by default (v0.4.156)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -721,11 +2567,13 @@ func _build_throne() -> void:
 	gold.albedo_color = Color(1.0, 0.78, 0.25)
 	gold.metallic = 0.7
 	gold.roughness = 0.35
-	_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), marble)
-	_box(throne, Vector3(1.0, 0.5, 0.9), Vector3(0, 0.45, 0), gold)
-	_box(throne, Vector3(1.0, 1.6, 0.18), Vector3(0, 1.0, -0.4), gold)
-	_box(throne, Vector3(0.15, 0.35, 0.8), Vector3(-0.45, 0.85, 0.0), gold)
-	_box(throne, Vector3(0.15, 0.35, 0.8), Vector3(0.45, 0.85, 0.0), gold)
+	# The seat stands at the back of the 3x3 so the Throne floor's centre picture shows (v0.4.155).
+	var back := Vector3(0, 0, -0.85)
+	_box(throne, Vector3(1.4, 0.14, 1.1), back + Vector3(0, 0.07, -0.05), marble)
+	_box(throne, Vector3(1.0, 0.5, 0.9), back + Vector3(0, 0.45, 0), gold)
+	_box(throne, Vector3(1.0, 1.6, 0.18), back + Vector3(0, 1.0, -0.4), gold)
+	_box(throne, Vector3(0.15, 0.35, 0.8), back + Vector3(-0.45, 0.85, 0.0), gold)
+	_box(throne, Vector3(0.15, 0.35, 0.8), back + Vector3(0.45, 0.85, 0.0), gold)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.8, 0.5)
 	light.light_energy = 1.4
@@ -769,8 +2617,70 @@ func _build_gate() -> void:
 	_gate_light.position = Vector3(0, 1.2, 0)
 	gate.add_child(_gate_light)
 	map.gate_claimed.connect(func():
-		_gate_light.light_color = Color(0.55, 0.75, 1.0)
-		_gate_light.light_energy = 2.0)
+		on_gate_claimed()
+		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
+
+	map.relic_found.connect(on_relic_found)
+	map.ruin_claimed.connect(on_ruin_claimed)
+
+var _ruin_announced := {}
+
+func on_ruin_claimed(c: Vector2i, r: int) -> void:
+	## An Acolyte claimed a tile of an ancient room: it is yours, free (v0.4.113).
+	Effects.sparkle(self, GameMap.cell_to_world(c) + Vector3(0, 0.4, 0), Color(0.9, 0.85, 0.6))
+	if _ruin_announced.has(r):
+		return
+	_ruin_announced[r] = true
+	Sfx.at("chime", GameMap.cell_to_world(c))
+	announce("Your Acolytes reclaim an ancient %s! Each tile they claim there is yours for free." % Rooms.INFO[r]["label"], Color(0.95, 0.9, 0.6), GameMap.cell_to_world(c))
+
+func on_relic_found(c: Vector2i, id: String) -> void:
+	var at := GameMap.cell_to_world(c)
+	match id:
+		"fleece":
+			offerings += Config.RELIC_GOLD
+		"laurel":
+			for f in followers:
+				if is_instance_valid(f) and not f.dead and f.level < Config.LEVEL_XP.size():
+					f.set_level(f.level + 1, Config.LEVEL_XP[f.level])
+					f.hp = f.max_hp
+		"amphora":
+			for i in Config.RELIC_OLIVES:
+				var spot := map.random_owned_near(map.throne_cells[4], 4, _rng)
+				map.spawn_olive(GameMap.cell_to_world(spot) + Vector3(_rng.randf_range(-0.3, 0.3), 0, _rng.randf_range(-0.3, 0.3)))
+		"sandals":
+			map.reveal_all()
+	stats["relics"] = stats.get("relics", 0) + 1
+	var info: Dictionary = Config.RELICS[id]
+	Sfx.at("chime", at, 0.0)
+	Effects.ring(self, at, 2.5, Color(1.0, 0.85, 0.3))
+	Effects.pop(self, at + Vector3(0, 1.5, 0), info["name"], Color(1.0, 0.85, 0.35), true)
+	announce("Relic found: %s! (%s)" % [info["name"], info["text"]], Color(1.0, 0.85, 0.35), at)
+
+static var pending_load := {}   # a save to apply when the next level starts
+
+func quickload() -> void:
+	var d := SaveGame.read()
+	if d.is_empty():
+		announce("No saved game yet (F5 saves).", Color(1.0, 0.7, 0.5))
+		return
+	pending_load = d
+	level = int(d.get("level", 1))
+	custom_map = SaveGame.custom_map_of(d)
+	var tree := get_tree()
+	tree.paused = false
+	var was_current := tree.current_scene == self
+	var fresh: Node = load("res://main.tscn").instantiate()
+	var parent := get_parent()
+	parent.remove_child(self)
+	parent.add_child(fresh)
+	if was_current:
+		tree.current_scene = fresh
+	queue_free()
+
+func on_gate_claimed() -> void:
+	_gate_light.light_color = Color(0.55, 0.75, 1.0)
+	_gate_light.light_energy = 2.0
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
@@ -793,8 +2703,16 @@ func _build_hud() -> void:
 	_tooltip.add_theme_constant_override("outline_size", 4)
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_tooltip)
+	_raid_arrow = Label.new()
+	_raid_arrow.add_theme_font_size_override("font_size", 18)
+	_raid_arrow.add_theme_color_override("font_color", Color(1.0, 0.55, 0.35))
+	_raid_arrow.add_theme_color_override("font_outline_color", Color.BLACK)
+	_raid_arrow.add_theme_constant_override("outline_size", 5)
+	_raid_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raid_arrow.visible = false
+	layer.add_child(_raid_arrow)
 	var help := Label.new()
-	help.text = "Left-drag: dig, or paint the chosen room (Shift: rectangle)   |   Left-click: pick up   Right-click: drop / move Zeus   |   Right-drag, WASD: pan   Hold Q/E: rotate   Wheel: zoom   |   F2: test Acolyte"
+	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  F: speed  |  F1: help"
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
@@ -803,33 +2721,110 @@ func _build_hud() -> void:
 	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(help)
 
+var _raid_arrow: Label
+
+func raid_centre() -> Vector3:
+	## Where the raid on its way is, on average (INF when there's none).
+	var sum := Vector3.ZERO
+	var n := 0
+	for e in raid_party:
+		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing:
+			sum += e.position
+			n += 1
+	return Vector3.INF if n == 0 else sum / n
+
+func _update_raid_arrow() -> void:
+	## An arrow on the screen edge pointing at an incoming raid you can't see (v0.4.137).
+	if _raid_arrow == null:
+		return
+	var at := raid_centre()
+	if at == Vector3.INF or rig == null or rig.camera == null:
+		_raid_arrow.visible = false
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var cam: Camera3D = rig.camera
+	var on := not cam.is_position_behind(at)
+	var sp := cam.unproject_position(at)
+	var view := Rect2(Vector2(SidePanel.WIDTH, 0), Vector2(vp.x - SidePanel.WIDTH, vp.y))
+	if on and view.grow(-20).has_point(sp):
+		_raid_arrow.visible = false
+		return
+	var centre := view.get_center()
+	var dir := (sp - centre).normalized() if on else (centre - sp).normalized()
+	var arrows := ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"]
+	var idx := int(round(fposmod(dir.angle(), TAU) / (TAU / 8.0))) % 8
+	_raid_arrow.text = "%s Raid %s" % [arrows[idx], arrows[idx]]
+	var half := view.size * 0.5 - Vector2(70, 30)
+	var k := minf(half.x / maxf(absf(dir.x), 0.001), half.y / maxf(absf(dir.y), 0.001))
+	_raid_arrow.position = centre + dir * k - Vector2(40, 12)
+	_raid_arrow.visible = true
+
 func _update_hud(delta: float) -> void:
 	panel.refresh(delta)
+	_update_raid_arrow()
 	var mp := get_viewport().get_mouse_position()
 	_tooltip.position = mp + Vector2(18, 14)
-	_tooltip.text = "" if mp.x < SidePanel.WIDTH else _describe_under(mp)
+	_tooltip.text = "" if mp.x < SidePanel.WIDTH or result != "" else _describe_under(mp)
+	if possessed and is_instance_valid(possessed):
+		var size := get_viewport().get_visible_rect().size
+		_tooltip.position = Vector2(SidePanel.WIDTH + 24, size.y - 80)
+		_tooltip.text = "Possessing a %s (level %d)   hp %d / %d   Faith %d   |   WASD walk  mouse or Q/E turn  click strike  Esc leave" % [
+			possessed.kind_name(), possessed.level, int(possessed.hp), int(possessed.max_hp), int(faith)]
+
+var _preview_cells: Array[Vector2i] = []
+var _preview_eff_key := ""
+var _preview_eff_text := ""
+
+func _room_preview_text() -> String:
+	## With a room picked, the tooltip says how efficient the room would be (v0.4.60).
+	if room_tool < 0 or room_tool == Rooms.DOOR or room_tool == Rooms.BRIDGE or Rooms.is_trap(room_tool) or _preview_cells.is_empty():
+		return ""
+	var key := "%d %s %d" % [room_tool, str(_preview_cells), map.rooms.size()]
+	if key != _preview_eff_key:
+		_preview_eff_key = key
+		var info: Array = map.preview_efficiency(_preview_cells, room_tool)
+		_preview_eff_text = "" if info.is_empty() else "%s here: %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [
+			Rooms.INFO[room_tool]["label"], info[1], roundi(info[0] * 100.0), roundi(info[2] * 100.0), roundi(info[3] * 100.0)]
+	return _preview_eff_text
 
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
-		return "%s: %s\nmood %d   hunger %d   energy %d" % [u.kind_name(), u.activity(), int(u.mood), int(u.hunger), int(u.energy)]
+		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", shielded -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.damage_taken_mult() < 0.999 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
 	if u is Acolyte:
-		return "Acolyte: " + u.activity()
+		return "Acolyte%s: %s" % [(" (rank %d, works %d%% faster)" % [u.rank, roundi(100.0 * (u.work_mult() - 1.0))]) if u.rank > 1 else "", u.activity()]
 	if u is Enemy:
 		return "%s: %s   hp %d / %d" % [u.kind_name(), u.activity(), int(u.hp), int(u.max_hp)]
 	if u == zeus:
-		return "Zeus" + (" (selected: right-click to move)" if zeus.selected else " (click to select)")
+		return "Zeus" + (" level %d (%d kills)" % [zeus.level, zeus.kills] if zeus.level > 1 else "") + (" (guarding)" if zeus.guard_post.x >= 0 else "") + (" (selected: right-click to move, G to guard here)" if zeus.selected else " (click to select)")
 	var c := _mouse_cell(mp)
 	if not map.in_bounds(c):
 		return ""
+	var preview := _room_preview_text()
+	if preview != "":
+		return preview
 	var t := map.get_tile(c)
 	var text: String = Tiles.INFO[t]["name"].capitalize().replace("_", " ")
+	if not map.is_revealed(c) and not Tiles.is_block(t):
+		return "Rock" + ("   (marked for digging)" if map.marked.has(c) else "")
 	if map.rooms.has(c):
 		text = Rooms.INFO[map.rooms[c]]["label"]
+		var rr: int = map.rooms[c]
+		if rr != Rooms.DOOR and not Rooms.is_trap(rr):
+			var ei: Array = map.room_eff_info(c)
+			text += "   %d tiles, %d%% efficient (shape %d%%, walls %d%%)" % [ei[1], roundi(ei[0] * 100.0), roundi(ei[2] * 100.0), roundi(ei[3] * 100.0)]
+			text += "   " + room_use_text(rr)
+	elif t == Tiles.ORICHALCUM:
+		text = "Orichalcum seam: never runs out. Mark it and Acolytes mine %d gold a chunk until you unmark it" % Config.ORICHALCUM_GOLD
+	elif map.ruins.has(c) and map.is_revealed(c):
+		text = "Ruins of an ancient %s. Claim the floor and the room is yours for free" % Rooms.INFO[map.ruins[c]]["label"]
+	elif map.relics.has(c):
+		var ri: Dictionary = Config.RELICS[map.relics[c]]
+		text = "Relic: %s (%s). An Acolyte claiming this tile takes it" % [ri["name"], ri["text"]]
 	elif t == Tiles.GATE:
 		text = "Pilgrim Gate" + ("" if map.gate_owned else " (claim it to let followers in)")
 	elif t == Tiles.RIVAL_THRONE:
-		text = "Poseidon's Throne   %d / %d" % [int(rival_throne_hp), int(Config.RIVAL_THRONE_HP)]
+		text = "Poseidon's Throne   %d / %d" % [int(rival_throne_hp), int(rival_throne_max())]
 	elif t == Tiles.RIVAL_FLOOR:
 		text = "Tidecaller temple floor (Acolytes can claim it)"
 	elif t == Tiles.THRONE:
@@ -847,6 +2842,20 @@ func pick_up_next(kind_name: String) -> void:
 	pool.sort_custom(func(a, b): return a.activity() == "Idle" and b.activity() != "Idle")
 	pick_up(pool[0])
 
+var _need_index := -1
+
+func focus_needy() -> Follower:
+	## N: jump the camera to the next follower with a word over their head (v0.4.91).
+	var pool: Array = followers.filter(func(f): return is_instance_valid(f) and not hand.has(f) and f.need_text() != "")
+	if pool.is_empty():
+		announce("All your followers are content.", Color(0.6, 1.0, 0.6))
+		return null
+	_need_index = (_need_index + 1) % pool.size()
+	var f: Follower = pool[_need_index]
+	rig.position = Vector3(f.position.x, 0, f.position.z)
+	announce("%s: %s (%d of %d in need)" % [f.display_name(), f.need_text(), _need_index + 1, pool.size()], Color(1.0, 0.85, 0.6))
+	return f
+
 func focus_next(kind_name: String) -> void:
 	## Side panel: jump the camera to followers of this kind, one after another.
 	var pool: Array = acolytes if kind_name == "Acolyte" else followers.filter(func(f): return f.kind_name() == kind_name)
@@ -856,7 +2865,87 @@ func focus_next(kind_name: String) -> void:
 	rig.position = Vector3(pool[_focus_index].position.x, 0, pool[_focus_index].position.z)
 
 
+func laurels() -> Dictionary:
+	## Up to three honours for a win (v0.4.128): the victory itself, a swift one, an unbowed one.
+	var swift: bool = stats["time"] < Config.LAUREL_SWIFT
+	var unbowed: bool = zeus_deaths == 0 and throne_hp >= Config.THRONE_HP * 0.5
+	return {"swift": swift, "unbowed": unbowed, "count": 1 + int(swift) + int(unbowed)}
+
+func stats_text() -> String:
+	var t := int(stats["time"])
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
+		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled, trials_won,
+		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
+		stats["relics"], Config.RELICS.size()]
+
+const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
+
+[b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
+
+[b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Research[/b]  You start with the Treasury, Dormitory, Olive Grove, Shrine and Barracks. Followers working in a Shrine discover the rest in turn (Penitentiary, Archery Range, Bronze Door, Sentry Post, Forge, Bridge, Statue), and Cyclopes at the Forge put half their work into the traps (Spikes, Greek Fire, Gorgon's Gaze, Rolling Boulder). The Rooms tab shows what is being researched. Options can unlock everything at once.
+
+[b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.
+
+[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
+[b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Shift+right-click = Lightning Leap: he strikes down on any floor you can see, stunning foes there (50 Faith, every 45s). Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
+[b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock (two of them from temple level 3; level 2 onward also has a second, smaller lake). It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.
+
+[b]Spoils of war[/b]  Slain Tidecallers drop a little gold where they fall (the Tidewyrm a lot). Idle Acolytes gather it up and carry it to storage.
+
+[b]Raids and your Grove[/b]  Tidecallers marching through an Olive Grove trample the olives lying there. Keep raids away from your food.
+
+[b]Harpooners[/b]  They throw harpoons from range, and every third throw hooks its target and reels it 1.5 tiles closer, out of your shield line (Zeus is too mighty to be reeled).
+
+[b]Hippocamp Riders[/b]  Riders swim straight across the underground lake, faster than on land. Only Archers (and Zeus's lightning) can reach them on the water.
+
+[b]Fleeing Tidecallers[/b]  Raiders, Priests, Harpooners, Sirens and Riders run home when badly hurt, then heal and stand guard there. Chase them down (or knock them out for your Penitentiary) before they get away. Breakers, Diggers and the Tidewyrm never flee.
+
+[b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive, build rooms, repel a raid). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
+
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
+[b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
+[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
+[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
+[b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+
+func toggle_help() -> void:
+	if _help:
+		_help.queue_free()
+		_help = null
+		return
+	_help = CanvasLayer.new()
+	_help.layer = 9
+	add_child(_help)
+	var bg := PanelContainer.new()
+	# Fill the screen height and scroll if the guide outgrows it (v0.4.76).
+	var vs := get_viewport().get_visible_rect().size
+	bg.position = Vector2(SidePanel.WIDTH + 40, 20)
+	bg.custom_minimum_size = Vector2(minf(1100.0, vs.x - SidePanel.WIDTH - 80.0), vs.y - 40.0)
+	bg.size = bg.custom_minimum_size
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.06, 0.09, 0.93)
+	style.border_color = Color(0.85, 0.7, 0.3)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(18)
+	bg.add_theme_stylebox_override("panel", style)
+	_help.add_child(bg)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = false
+	text.scroll_active = true
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	text.add_theme_font_size_override("normal_font_size", 16)
+	text.add_theme_font_size_override("bold_font_size", 17)
+	text.text = HELP_TEXT + "\n\n" + stats_text()
+	bg.add_child(text)
+
 func _show_end_screen() -> void:
+	end_possession()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -870,7 +2959,7 @@ func _show_end_screen() -> void:
 	box.anchor_top = 0.5
 	box.anchor_right = 0.5
 	box.anchor_bottom = 0.5
-	box.position = Vector2(-220, -90)
+	box.position = Vector2(-220, -150)
 	box.custom_minimum_size = Vector2(440, 180)
 	box.add_theme_constant_override("separation", 16)
 	layer.add_child(box)
@@ -884,10 +2973,51 @@ func _show_end_screen() -> void:
 	sub.text = "Poseidon is slain and his Throne lies broken." if result == "won" else "Zeus has fallen and the Throne of Olympus is broken."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
+	var st := Label.new()
+	st.text = stats_text()
+	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
+	box.add_child(st)
+	if result == "won" and custom_map.is_empty():   # records are for the standard temples only
+		var rec := Settings.submit_time(level, stats["time"])
+		var rl := Label.new()
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var t := int(stats["time"])
+		if rec["new"] and rec["best"] >= 0.0:
+			var b := int(rec["best"])
+			rl.text = "New record for level %d on %s! %d:%02d (was %d:%02d)" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], t / 60, t % 60, b / 60, b % 60]
+		elif rec["new"]:
+			rl.text = "First win on level %d (%s): %d:%02d" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], t / 60, t % 60]
+		else:
+			var b2 := int(rec["best"])
+			rl.text = "Best on level %d (%s): %d:%02d" % [level, Settings.DIFFICULTY_NAMES[Settings.difficulty], b2 / 60, b2 % 60]
+		rl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4))
+		box.add_child(rl)
+		var won := laurels()
+		var ll := Label.new()
+		ll.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var names: Array[String] = []
+		for pair in [["Victory", true], ["Swift (under %d min)" % (Config.LAUREL_SWIFT / 60), won["swift"]], ["Unbowed (Zeus never fell, Throne above half)", won["unbowed"]]]:
+			names.append(("* " if pair[1] else "- ") + pair[0])
+		var best := Settings.submit_laurels(level, won["count"])
+		ll.text = "Honours %d/3%s\n%s" % [won["count"], ("" if best <= won["count"] else "   (best %d/3)" % best), "    ".join(names)]
+		ll.add_theme_color_override("font_color", Color(0.75, 0.95, 0.6))
+		box.add_child(ll)
+	if result == "won" and custom_map.is_empty():
+		var next := Button.new()
+		next.text = "Next temple (level %d): tougher Tidecallers" % (level + 1)
+		next.pressed.connect(next_temple)
+		box.add_child(next)
 	var again := Button.new()
-	again.text = "Play again"
+	again.text = ("Play level %d again" % level) if level > 1 or result != "won" else "Play again"
+	if result != "won":
+		again.text = "Try again" if level == 1 else "Try level %d again" % level
 	again.pressed.connect(func(): get_tree().reload_current_scene())
 	box.add_child(again)
+	var menu := Button.new()
+	menu.text = "Title screen"
+	menu.pressed.connect(to_title)
+	box.add_child(menu)
 
 
 func _build_rival() -> void:
@@ -924,5 +3054,32 @@ func _build_rival() -> void:
 	poseidon.position = GameMap.cell_to_world(poseidon.home)
 	add_child(poseidon)
 	poseidon.died.connect(_on_unit_died)
-	for i in Config.RIVAL_GUARDS:
-		spawn_enemy(Enemy.Kind.RAIDER, map.rival_center() + Vector2i(-3, -2 + 4 * i), true)
+	_scale_enemy(poseidon)
+	for i in Config.RIVAL_DIGGERS:
+		spawn_enemy(Enemy.Kind.DIGGER, map.rival_center() + Vector2i(-2 + i * 4, 2), true)
+	for i in mini(Config.RIVAL_GUARDS + Config.LEVEL_EXTRA_GUARDS * (level - 1), Config.RIVAL_GUARDS_MAX):
+		_add_guard()
+
+const GUARD_POSTS := [Vector2i(-3, -2), Vector2i(-3, 2), Vector2i(2, -3), Vector2i(2, 3),
+	Vector2i(-2, -3), Vector2i(-2, 3), Vector2i(3, -2), Vector2i(3, 2)]
+
+func rival_guards() -> int:
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and e.guard and not e.dead and e.kind != Enemy.Kind.DIGGER and e.kind != Enemy.Kind.MINOTAUR:
+			n += 1
+	return n
+
+func rival_diggers() -> int:
+	var n := 0
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and e.kind == Enemy.Kind.DIGGER:
+			n += 1
+	return n
+
+func _add_guard() -> Enemy:
+	var n := rival_guards()
+	var post: Vector2i = map.rival_center() + GUARD_POSTS[n % GUARD_POSTS.size()]
+	# Every fourth guard is a priest who heals the others.
+	var kind := Enemy.Kind.PRIEST if n % 4 == 3 else Enemy.Kind.RAIDER
+	return spawn_enemy(kind, post, true)

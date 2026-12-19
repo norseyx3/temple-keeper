@@ -3,6 +3,719 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.159: Animated water, textured rails, no wall gaps (iteration)
+- Water is animated: the texture drifts slowly with a gentle sway, moving in whole pixels so it stays crisp (shaders/water.gdshader). It's also continuous across a whole lake now.
+- Bridge posts and rails use the bridge's plank texture at the same pixel size as the tiles. The deck has wooden sides down to the water.
+- Light dithering on the bridge planks along each plank's light and dark edge.
+- Fixed the black gaps where walls meet water: wall faces now reach below the sunken water surface.
+
+## v0.4.158: Cleaner bridge planks (iteration)
+- The bridge tile was redrawn from Hya's palette as four clean planks: light top edge, dark bottom edge, a dark gap between boards, long grain lines, staggered joints and a nail at each board end.
+- tools/make_bridge.py makes it; Hya's first version is kept in project files.
+
+## v0.4.157: Wooden bridge (iteration)
+- Hya's bridge.png is in. Planks always run across the bridge: east-west bridges use the art turned a quarter.
+- Bridges now have wooden posts and a rail along every side that faces water.
+- The old drawn plank seams only show when there is no bridge art.
+
+## v0.4.156: Water and a darker game (iteration)
+- Hya's water.png is in.
+- The whole game is a little darker by default (Hya's ask). Options has a new Brightness slider (0.4 to 1.3, default 0.7). It darkens colours evenly and adds a touch of saturation so the art stays rich.
+
+## v0.4.155: Throne art and darker unexplored rock (iteration)
+- Hya's new zeus_floor and a 96x96 zeus_throne. A Throne picture three tiles wide is cut across the 3x3 Throne floor, row by row.
+- The Throne's seat now stands at the back of the 3x3 on a smaller dais, so the eagle in the middle shows.
+- Unexplored rock is darkened by the block shader instead of needing separate "unknown" art. Hidden chambers look like the rock around them, and explored rock stands out.
+
+## v0.4.154: Rock blending (iteration)
+- Blocks now blend into each other (ian's ask), using a small shader (shaders/block.gdshader) with pixel-stepped shading so it stays crisp:
+  - Rock tops get a dark edge where they touch gold or orichalcum.
+  - Wall faces darken along outer corners (where a wall turns away) and inner corners (where another wall juts out), like a soft shadow.
+  - The top rows of every wall face are darker, so the dark block tops flow down onto the face.
+- Strengths are uniforms at the top of the shader (edge_dark, corner_dark, top_band) if they need tuning.
+- Screenshot mode "blend" shows a test room with a step, a pillar and gold beside rock.
+
+## v0.4.153: New rock style (iteration)
+- ian redrew rock_top and rock_side in the gritty dirt style: blotchy stone, no cobble outlines.
+- Touched up with tools/grit.py for in-between shades.
+- The rock oddity variants (cracks, moss) were rebuilt on the new base with tools/rock_variants.py, so they match.
+
+## v0.4.152: Blue orichalcum veins and gritty stone (iteration)
+- Orichalcum now uses the same vein style as ian's new gold, rotated so it doesn't match, in bluer tones with the green taken out.
+- The grey stone (rock, its variants, bedrock, and the rock around gold and orichalcum veins) now has the same gritty texture as the dirt floor. Each grey moves one shade up or down in small clumps, so the cobbles keep their shapes. Moss, roots and veins are untouched.
+- tools/grit.py is the script that adds the grit, for re-running on redrawn tiles.
+
+## v0.4.151: Gritty gold (iteration)
+- ian redrew gold_top and gold_side in the gritty dirt style: gold veins in clumps through dark rock, with a few bright sparkles.
+
+## v0.4.150: Seamless dirt (iteration)
+- ian redrew dirt.png so it tiles seamlessly: dug floor now reads as one patch of earth instead of a grid of squares.
+- The three variants (dirt_2 to dirt_4) are rebuilt from the new tile.
+
+## v0.4.149: Dirt art (iteration)
+- ian's dug-floor tile (dirt.png) is in: darker brown, so unclaimed floor reads apart from the marble.
+- Three variants (dirt_2 to dirt_4), made from mirrored and slightly re-shaded copies of it, break up the repeat.
+- Art guide: 12 tiles done, 24 to go.
+
+## v0.4.148: Bluer orichalcum (iteration)
+- ian redrew orichalcum_top and orichalcum_side in a bluer green, so the seams no longer blend in with ivy and moss.
+- The minimap and the Map Builder show orichalcum blue-green to match.
+
+## v0.4.147: Gold and orichalcum art (iteration)
+- ian's gold_top, gold_side, orichalcum_top and orichalcum_side are in.
+- Orichalcum is green in ian's art, so the minimap and the Map Builder now show it green too.
+- Art guide: 11 tiles done, 25 to go.
+- Screenshot mode "ores" shows a tunnel between a gold seam and an orichalcum seam.
+
+## v0.4.146: Bedrock art (iteration)
+- ian's bedrock_top.png and bedrock_side.png are in. Undiggable rock now has its own dark look.
+- Art guide: 7 tiles done, 29 to go.
+- Screenshot mode "bedrock" shows a dug pocket against the border.
+
+## v0.4.145: Art named per god (iteration)
+- Art that belongs to one god is now named after that god, so more gods can be added later (ian's scheme): `zeus_floor.png` (was claimed), `zeus_throne.png` (was throne_floor), `zeus_wall_top.png` / `zeus_wall_side.png` (were fortified_top/side), `poseidon_floor.png` (was rival_floor), `poseidon_throne.png` (was rival_throne_floor). Variants follow the same pattern (`zeus_wall_side_2.png` ...).
+- ian's existing tiles were renamed to match. Old names still load as a fallback.
+- docs/ART_SPEC.md uses the new names and explains the scheme.
+
+## v0.4.144: Map Builder (iteration)
+- New **Map Builder** on the title screen. Paint rock, bedrock, gold, orichalcum, dug floor, water, claimed floor and fortified walls from above, then place Zeus's Throne, Poseidon's Throne, the Pilgrim Gate, relic chambers, lost Hoplites and Archers, ancient Shrines and Barracks, and Minotaur lairs.
+- Brushes from 1x1 to 9x9, Shift+drag rectangles, undo and redo, zoom and pan, and mirror painting (left-right, top-bottom, both, or rotated) for fair maps.
+- Each map sets its own temple level (toughness), starting Faith and size (32 to 96 tiles each way).
+- A problems box says what would stop a map from playing. **Test play** runs it, and Title screen from the pause menu brings you back to the builder.
+- Maps are small `.tkmap` text files. Share them as files (the Maps folder button opens the folder) or as text with Copy as text / Paste text.
+- **Custom maps** on the title screen lists every map to play. Two example maps ship with the game (the classic level 1 and level 3 temples). Saves remember which custom map they were on. Custom maps don't count toward fastest-win records.
+- Random temple makes a normal generated temple to start from.
+- Guide for ian and friends: docs/MAP_BUILDER.md.
+
+## v0.4.143: Research and working any room (iteration)
+- New games start with only the basic rooms: Treasury, Dormitory, Olive Grove, Shrine and Barracks.
+- Followers working in a Shrine now also research new rooms, one at a time: Penitentiary, Archery Range, Door, Sentry Post, Forge, Bridge, then Statue. A line in the Rooms tab shows what is being researched and how far along it is.
+- Traps are researched at the Forge: while traps are still undiscovered, half of the forge work goes into research (Spikes, Fire, Gorgon Gaze, Rolling Boulder).
+- Locked room buttons are greyed out with a "?" and a tooltip saying where they are researched.
+- New option: "Unlock all rooms and traps (skip research)" for testing. Old saves load with everything researched.
+- Any follower can now work any work room (Shrine, Barracks, Range, Forge, Grove) when their own room is full, at half pace. The activity text says so.
+- Barracks give XP fastest; the Range gives 70% of that, other rooms 40%.
+
+## v0.4.142: Gorgon petrifies (iteration)
+- Gorgon's Gaze traps now turn any Tidecaller caught below a quarter of its health to stone: it dies on the spot (never captured), leaving a grey stone figure behind. Each one adds 5 Renown. Poseidon, the Tidewyrm and the Minotaur are too strong to be petrified.
+
+## v0.4.141: Trampled groves (iteration)
+- Tidecallers marching through an Olive Grove now trample any olives lying on the tiles they cross (ones a follower is already walking to fetch are spared). Keep raids out of your Grove, or post a Centaur or two there.
+
+## v0.4.140: Cyclopean masonry (iteration)
+- Once every follower has Bronze Arms, Cyclopes with time on their hands walk to the nearest plain fortified wall beside your floor and spend 20 seconds rebuilding it in Cyclopean masonry. Those walls take Tidecallers twice as long to break (Wall Breakers included) and are marked with a bronze plate on top. Hovering the Cyclops shows "Laying Cyclopean masonry". Saved with the game.
+
+## v0.4.139: Saves keep the raid (iteration)
+- Saved games now remember which Tidecallers belong to the raid on its way (so "Raid repelled!" and the raid arrow still work after loading), which ones are fleeing home, and which are secretly about to defect.
+- Hovering the Minotaur says "Asleep in its lair"; fleeing Tidecallers say "Fleeing home".
+
+## v0.4.138: Defectors (iteration)
+- From 150 Renown, each raid has a chance (Renown/1000, at most 50%) that one raider is secretly wavering: when it reaches your temple floor it throws down its weapon and joins you on the spot.
+- Captured or defecting Hippocamp Riders now become Centaurs (they used to become Hoplites).
+
+## v0.4.137: Raid arrow (iteration)
+- While a raid is on its way and off screen, an orange "→ Raid →" marker sits on the edge of the view pointing toward it. It disappears once the raiders are in view, or once the raid is beaten, captured or fleeing.
+
+## v0.4.136: Later temples vary (iteration)
+- Later temples now look and play a little differently: from level 2 there is a second, smaller underground lake somewhere near your temple (bridge it, or watch Riders swim it), and from level 3 two Minotaurs lurk in separate lairs.
+
+## v0.4.135: Zeus defends his Throne (iteration)
+- When your Throne is attacked, Zeus now joins the followers rushing to defend it, provided he is within 14 tiles and has no orders (not walking, guarding or attacking somewhere you sent him). A Zeus you've given orders keeps to them.
+
+## v0.4.134: Pilgrim gifts (iteration)
+- Every 3 minutes, pilgrims passing a temple with a claimed Pilgrim Gate leave gold there: half your Renown, up to 250 (nothing until your Renown reaches 20). Building rooms, Statues and Heroes now pays a little income too.
+
+## v0.4.133: Oracle's ward (iteration)
+- Oracles now chant against the Sirens: any of your units within 3 tiles of an Oracle resists Siren song ("Warded") instead of standing entranced. Bring an Oracle along when Sirens raid.
+
+## v0.4.132: Vengeance (iteration)
+- When a Hero falls, every follower within 8 tiles swears vengeance and fights with Divine Favor (+damage) for 20 seconds. The announcement tells you how many took the oath.
+
+## v0.4.131: More Trials of Zeus (iteration)
+- Two new kinds of Trial of Zeus: "build 12 new room tiles" (3 minutes, 150 Faith; offered when you have 600+ gold) and "repel the next raid" (5 minutes, 300 Offerings; offered when the next raid is due in time).
+
+## v0.4.130: Harpoon hooks (iteration)
+- Harpooners got nastier: every third throw hooks its target and reels it 1.5 tiles closer (briefly stunned), pulling followers and Acolytes out of their shield line. Zeus is too mighty to be reeled.
+
+## v0.4.129: Standing together (iteration)
+- When a Tidecaller strikes one of your units (Zeus, an Acolyte or a follower), followers within 10 tiles who aren't already fighting drop what they're doing and come to fight it. Badly hurt sleepers stay in bed.
+- Followers now give up a chase once the foe is more than 12 tiles away, so they no longer follow fleeing raiders all the way back to Poseidon's temple.
+
+## v0.4.128: Honours (iteration)
+- Each win now earns up to three honours, shown on the victory screen: Victory, Swift (won in under 15 minutes) and Unbowed (Zeus never fell and your Throne stayed above half health). The best count for each level and difficulty is saved, and the title screen shows it as stars next to your fastest times.
+
+## v0.4.127: Lightning Leap (iteration)
+- With Zeus selected, Shift+right-click any floor you can see: he vanishes in a bolt and strikes down there at once, stunning Tidecallers within 2 tiles for 1.5s. Costs 50 Faith, then 45 seconds before he can leap again. Handy to rush home when a raid hits an unguarded temple, or to join a fight across the map.
+
+## v0.4.126: Unguarded warning (iteration)
+- The 15-second raid warning now also tells you when your temple is unguarded, meaning no follower (and not Zeus) is within 14 tiles of your Throne, for example while your whole army is marching on Poseidon. Followers posted on a Sentry Post stay home.
+
+## v0.4.125: Poseidon's last stand (iteration)
+- When Poseidon's Throne falls below a quarter of its health, he makes his last stand: every raider still in the field is called home to defend it, Poseidon himself returns to guard it, and two fresh guards appear. The final push on his temple is now a real battle, but your own temple gets a breather.
+- Balance check (scripted player, level 3, Normal): rushing Poseidon with 6 Hoplites around minute 4 often fails and leaves the temple open; waiting for 8 Hoplites wins around minute 16. Turtling on level 3 holds comfortably for 18+ minutes.
+
+## v0.4.124: Heroes inspire (iteration)
+- Heroes now lead by example: every other follower within 3.5 tiles of a Hero fights and works 10% harder (training, praying, forging and tending included).
+
+## v0.4.123: Temple renown (iteration)
+- Your temple now has Renown: one point per room tile, plus 10 per Statue tile, 25 per Hero and 30 per relic found. The Followers tab shows it. Every 120 Renown, new followers walk through the Pilgrim Gate one level higher (up to level 3), already trained.
+
+## v0.4.122: The Minotaur (iteration)
+- Every temple level now hides a Minotaur's lair: a 3x3 chamber deep in the rock where the beast sleeps (420 hp, hits hard). It wakes and fights anything that comes within a few tiles, chases a little, then returns to its lair to heal. It can't be captured. Slay it for 150 Faith and its hoard of 400 gold (more on tougher temples), left as spoils for your Acolytes to carry home.
+- Fix: the Tidewyrm now drops its spoils too (v0.4.118 skipped it because it stands guard).
+
+## v0.4.121: Bridges (iteration)
+- New build option: the Bridge (key ], 60 gold a tile). Paint it over water next to your own floor (or an existing bridge) to lay planks across the underground lake. Your units can then cross, and chase Hippocamp Riders who swim it. Tidecallers can use your bridges too. Bridges are permanent (they can't be sold).
+
+## v0.4.120: Battle morale (iteration)
+- When Poseidon is slain, every Raider, Priest, Harpooner, Siren and Rider still in the field loses heart and runs for home. Chase them down while they flee.
+- When Zeus strikes a foe down, followers near him cheer up a little (+4 mood).
+
+## v0.4.119: Centaurs (iteration)
+- New follower: the Centaur. A 12-tile Olive Grove (with free beds) brings them through the Pilgrim Gate. Centaurs are the fastest followers (120 hp, 45 wage). Their first blow in every fight is a charge that hits twice as hard. Between fights they tend the Grove: each tree they work beside drops olives about twice as fast.
+- They have their own row in the Followers tab, and the advisor mentions them once your Grove is half way there.
+
+## v0.4.118: Spoils of war (iteration)
+- Slain Tidecallers now leave a small pile of gold where they fall (25, more on tougher temples; the Tidewyrm leaves five times that). Acolytes with nothing better to do than fortify walk over, gather it and carry it to storage. Hovering an Acolyte shows "Gathering spoils of war".
+
+## v0.4.117: Rolling Boulder trap (iteration)
+- New trap: the Rolling Boulder (key [, 220 gold). When a Tidecaller steps on it, a great stone breaks loose and rolls down the longest open tunnel from the trap (up to 12 tiles), crushing every Tidecaller in its way for 70 damage and stunning them briefly. Your own followers are safe. It re-arms after 35 seconds. Best placed at the end of a long straight corridor raiders must use.
+
+## v0.4.116: Riders swim (iteration)
+- Hippocamp Riders now swim: they cut straight across the underground lake (faster than going round), so expect them from unexpected directions. Your followers can't follow them into the water; Archers and Lightning can still reach them.
+
+## v0.4.115: Offer captives at the Shrine (iteration)
+- Captives now have three fates. Leave them in a cell to convert, drop them on your Throne to ransom them for gold, or (new) drop them on any Shrine tile to offer them up to Zeus: a thunderbolt takes them and you gain 120 Faith (more on later, tougher temples).
+
+## v0.4.114: Archers pick their shots (iteration)
+- Once in a fight, Archers choose their target among the foes in reach: Tide Priests (who heal) and Sirens (who entrance) first, then whoever is closest to falling, so fleeing raiders get finished off. Poseidon still holds their attention while they fight him.
+
+## v0.4.113: Ancient ruins (iteration)
+- Every temple level now hides two ancient rooms in 3x3 chambers in the rock: a Shrine and a Barracks of an older faith, marked by broken columns once you see them. Tunnel in and let your Acolytes claim the floor: each tile they claim there becomes that room for free (a full 9-tile Shrine is enough to bring Oracles).
+- Hovering a ruin tile says what it is. Ruins are saved with the game.
+
+## v0.4.112: Oracles preach to captives (iteration)
+- With captives in the Penitentiary, an Oracle choosing what to do next sometimes walks over and preaches beside a cell instead of praying at the Shrine. A captive with an Oracle preaching next to it converts twice as fast. Hovering the Oracle shows "Preaching to a captive".
+
+## v0.4.111: Mentors (iteration)
+- A Hoplite or Archer training next to a veteran of the same kind (at least 2 levels higher, also drilling, within 3.5 tiles) learns 50% faster. Keep a seasoned follower in the Barracks or Range to bring recruits up quickly.
+
+## v0.4.110: Wounded Tidecallers flee (iteration)
+- Raiders, Priests, Harpooners, Sirens and Riders below 20% health break off and run back to Poseidon's temple, where they heal and join the garrison. Chase them down or knock them out for your Penitentiary before they get home. Wall Breakers, Diggers, Thieves and the Tidewyrm never flee.
+- Tidecallers resting at home heal slowly.
+- A raid counts as repelled once its last member is dead, captured or running home.
+
+## v0.4.109: Trials of Zeus (iteration)
+- Four minutes into a level, and every few minutes after, Zeus sets a timed trial: mine 400 gold (more each time), slay 3 or more Tidecallers (after the first raid), or convert a captive (once you have a Penitentiary). The trial shows in gold where the current goal usually is, with progress and time left.
+- Passing pays 150 Faith (or 300 Offerings for a conversion). Missing one costs nothing; another comes later.
+- The end screen counts trials passed. Saved games keep the count and the timer.
+
+## v0.4.108: Brawling (iteration)
+- Followers whose mood falls below 18 may pick a fight with a neighbour, as in the classics: both take a few points of damage and lose more mood. Brawls never kill anyone, but a sour temple gets sourer, so feed, house and pay your people or keep Zeus close. A warning tells you when it starts.
+
+## v0.4.107: Raids repelled (iteration)
+- When every Tidecaller of a raid has been slain or captured (Poseidon counts once he is dead or back home), the temple celebrates: "Raid repelled!", +30 Faith (+10 more for each raid repelled before) and +10 mood for every follower. Holding the line now pays off, not just surviving it.
+- The victory and defeat screens count raids repelled. Saved games keep the count.
+
+## v0.4.106: Supplicants rise (iteration)
+- A Supplicant who reaches level 3 (by praying beside the Throne) takes up a proper calling as soon as you have a room that attracts followers: they become a Hoplite, Oracle, Archer or Cyclops (whichever your rooms call for), keeping their level and mood. Your humble early followers now grow into real ones.
+- Tests: the Spike Trap re-arm check no longer trips when a follower happens to hit the test raider.
+
+## v0.4.105: Oracle foresight (iteration)
+- While at least one Oracle is praying at a Shrine, the panel's raid timer also shows how many Tidecallers the next raid will bring ("Raid in 140s: 9 foes"). Hover the status lines to see which kinds ("2 Harpooners, 1 Siren, 1 Rider...").
+
+## v0.4.104: specialties (iteration)
+- **Archers on a Sentry Post** shoot 1.5 tiles further from the raised platform. Post a couple at a tunnel mouth.
+- **Cyclopes** daze whatever they hit with every third hammer blow (1 second; Poseidon is too proud to be dazed).
+
+## v0.4.103: early warnings (iteration)
+- You now hear about trouble while there's still time: "A Tide Priest is defiling your Pilgrim Gate!" the moment one starts (it takes 8 seconds), and "A Hippocamp Rider is hunting your Acolytes!" when a Rider picks an Acolyte to chase. Both work with J to jump there, and they don't repeat more than every 30 to 45 seconds.
+
+## v0.4.102: to the Throne! (iteration)
+- When your Throne comes under attack, every healthy follower within 14 tiles drops what they're doing and rushes to defend it for 15 seconds, like a free Call to Arms (wounded, fleeing and already-mustered followers are left alone).
+
+## v0.4.101: Wrathful means it (iteration)
+- **Wrathful** difficulty is harder: Tidecallers have 40% more health and damage (was 30%) and Poseidon's Throne has 40% more health. **Gentle** gives his Throne 20% less. In bot tests, Wrathful level 1 is now a close win and Wrathful level 3 a loss for the scripted player, where both were easy wins before.
+- Test bot: set BOT_DIFF=0/1/2 to pick the difficulty.
+
+## v0.4.100: two more Blessings (iteration)
+- **Hearth of Olympus** (350 Faith): sleeping in a Dormitory heals and rests 50% faster.
+- **Tireless Anvil** (350 Faith): Cyclopes forge Bronze Arms 50% faster.
+- Both are in the Powers tab with the other Blessings.
+
+## v0.4.99: guide refresh (iteration)
+- README milestones and the F1 guide brought up to date with everything since v0.4.19. The guide scrolls with the mouse wheel now that it's longer than one screen.
+
+## v0.4.98: new sounds (iteration)
+- New sounds: a Siren's song when she entrances someone, the Tidewyrm's roar when it rises, Greek Fire bursting, and the ring of a Cyclops's hammer at the Forge. All made in code like the others; a file in art/sounds/ with the same name (song, roar, fire, forge) replaces each.
+
+## v0.4.97: planning view (iteration)
+- **O** shows or hides a label over every room: its efficiency (red when sprawling, green when neat and walled) and who is using it. It updates every second while shown, so you can reshape a room and watch the number climb.
+- **R** picks the last room or trap tool again.
+
+## v0.4.96: who's using it (iteration)
+- Room tooltips now say who is using that kind of room: "3 of 8 beds free" for Dormitories, "2 prisoner(s)" for the Penitentiary, "4 at work" for Barracks, Shrines, Ranges, Forges, Groves and Sentry Posts.
+- Tidecallers in a melee now spread out a little too, like your followers.
+
+## v0.4.95: defiled gate (iteration)
+- Tide Priests in a raid now make for your Pilgrim Gate instead of your Throne. If one stands at the gate for 8 seconds it defiles it: no more pilgrims arrive until an Acolyte claims it again (they do so on their own when it touches your floor). Guard the gate, or catch Priests on the way.
+
+## v0.4.94: room to swing (iteration)
+- Followers trading blows now spread out a little instead of piling onto one spot, so fights read better and you can see how many are fighting. They never step onto a Bronze Door while doing it.
+- The Tidewyrm now rises just south of Poseidon's Throne, clear of Poseidon himself.
+
+## v0.4.93: the Tidewyrm (iteration)
+- When Poseidon's Throne drops below half its health, the **Tidewyrm** rises once beside it: a huge sea serpent (650 hp, hits for 28) that guards the Throne. It can't be captured. Slaying it is worth 250 Faith. The final push on Poseidon's temple now has a proper last stand.
+- Saves remember whether it has risen.
+
+## v0.4.92: Zeus's Aegis (iteration)
+- From level 5 (25 kills of his own), Zeus's Aegis shields followers within 3 tiles of him: they take 15% less damage. It stacks with the Hoplite phalanx. The level-up message tells you when it unlocks.
+- The follower tooltip now shows the total damage cut from phalanx and Aegis together ("shielded -28% damage").
+
+## v0.4.91: find the trouble (iteration)
+- **N** jumps the camera to the next follower with a need word over their head and says who it is and what they lack ("Timon the Bright (Hoplite): No bed, 1 of 3 in need"). Press again for the next one. If nobody is in need, it says so.
+
+## v0.4.90: thought words (iteration)
+- Followers now show what's wrong over their heads, like thought bubbles: **Angry** (mood under 25), **Starving**, **No bed**, **No Offerings** (can't pay for training) or **Leaving!**. Only the most pressing one shows, and nothing shows when they're content, so a glance at the temple tells you where the trouble is.
+
+## v0.4.89: ransom (iteration)
+- **Ransom captives:** pick up a knocked-out Tidecaller and drop it on your Throne, and Poseidon pays 180 gold to get it back (scaled up on later temples). Convert the ones you want, ransom the rest when gold is short.
+- Advisor: if raiders keep killing Acolytes and you have no Sentry Post, it suggests one.
+
+## v0.4.88: Hippocamp Riders (iteration)
+- New Tidecaller, the **Hippocamp Rider**: a lancer on a sea-horse mount, 60% faster than other Tidecallers. Riders spot Acolytes from half again as far and go for them before anything else, so a raid can now cut down your workers out in the tunnels. They join raids from the 4th raid on, one more every third raid (up to 2). Sentry Posts and traps near your digging sites help.
+- Converted Riders become Hoplites. The raid alarm names them.
+
+## v0.4.87: small comforts (iteration)
+- **Ambrosia:** about 1 in 25 olives a Grove grows is golden ambrosia. Whoever eats it (or is hand-fed it) is fully healed and rested and gets +25 mood.
+- **Sanctuary:** followers standing near the Throne heal 2 hp a second while they aren't fighting. Drop a wounded Hoplite beside it.
+- When a named Hero falls, the whole temple hears of it.
+
+## v0.4.86: Acolyte ranks (iteration)
+- Acolytes now get better with practice. After 2, 5 and 10 minutes of actual work (digging, claiming, fortifying, shoring up walls) they rank up and work 12%, 24% and 36% faster. Their rope belt turns bronze, then silver, then gold, and the tooltip shows their rank. Losing a veteran Acolyte now hurts.
+- Saves keep each Acolyte's experience.
+
+## v0.4.85: Greek Fire (iteration)
+- New trap, **Greek Fire** (key I, 180 gold). When a Tidecaller steps on it the jar bursts and the spot burns for 6 seconds, hurting every Tidecaller within 1.3 tiles by 14 a second. It refills after 20 seconds. Pair it with Gorgon's Gaze: stunned raiders stand in the flames.
+
+## v0.4.84: best times (iteration)
+- Winning a temple now records your time for that temple level and difficulty. The victory screen says whether it's your first win, a new record (and what it beat), or shows the time to beat. The title screen lists your fastest wins on the current difficulty.
+
+## v0.4.83: difficulty (iteration)
+- New **Difficulty** option in Options (title screen or pause menu): **Gentle** (Tidecallers have 25% less health and damage, raids come 25% slower), **Normal**, or **Wrathful** (30% tougher, 30% sooner). It takes effect for Tidecallers spawned and raids scheduled from then on, and it's remembered between games. The F1 stats line shows which one you're on.
+- Tests: the save round trip now covers Heroes, Bronze Arms, Sentry posts, Forge progress and found pilgrim bands.
+
+## v0.4.82: hurled from on high (iteration)
+- Dropping a follower right among the Tidecallers now lands with a small thunderclap: every Tidecaller within 1.8 tiles is stunned for 1.2 seconds (once every 4 seconds, so you can't chain it). Grab a Hoplite and drop them into the fight.
+- Lost pilgrims sit around a little campfire in their chamber, which goes out when they join you.
+
+## v0.4.81: lost pilgrims (iteration)
+- Every temple now hides two buried chambers of **lost pilgrims**, asleep in the rock: two Archers in one, two Hoplites in the other (11 to 28 tiles from your Throne). Dig a tunnel that reaches a chamber and they wake up and join you, happy and free of charge, with no Pilgrim Gate or bed needed to arrive. Eagle's Sight is a good way to find them.
+- Saves remember which bands you've already found.
+
+## v0.4.80: Heroes of Zeus (iteration)
+- A follower who reaches level 6 becomes a **Hero of Zeus**: they get a name and title (e.g. "Timon the Bright"), a golden halo, +10% health and damage, and their mood falls half as fast. The whole temple hears about it.
+- Hero names show in tooltips and in the Followers tab. Saves keep them.
+
+## v0.4.79: Storm Strike (iteration)
+- From level 3 (8 kills), every third blow Zeus lands arcs as lightning to up to two more Tidecallers within 3 tiles of each other, for half his damage each. The level-up message tells you when it unlocks. Kills from the arc count toward his next level.
+
+## v0.4.78: Sentry Posts (iteration)
+- New room, the **Sentry Post** (key L, 40 gold a tile). Followers with no work spot free stand guard on it instead of wandering, and anyone on a Sentry Post spots Tidecallers 60% further away.
+- **Posting:** drop a follower onto a Sentry Post tile and it becomes their post ("On guard"). They go back to it after every meal and nap, until you pick them up and drop them somewhere else. Good for holding a tunnel mouth or guarding the Treasury against Tide Thieves.
+- Saves keep each follower's post.
+
+## v0.4.77: know your enemy (iteration)
+- The raid alarm now names the dangerous troops in it, e.g. "A Tidecaller raid of 9 has set out! With: Tide Thief, 2 Harpooners, Wall Breaker, Siren."
+- Cyclopes are siege troops: they hit Poseidon's Throne 1.5 times as hard as Hoplites.
+- Advisor: suggests a Forge once you have 4+ Hoplites and spare gold, and Archers or Lightning once Sirens start coming.
+
+## v0.4.76: Sirens (iteration)
+- New Tidecaller, the **Siren**: frail (55 hp) but sings from 3.5 tiles away. Every song that lands leaves a follower or Acolyte entranced, standing still for 2 seconds. Zeus shrugs it off. Sirens join raids from the 4th raid on, one more every fourth raid (up to 2). Kill them first, with Archers, Lightning or Zeus himself.
+- A Siren converted in the Penitentiary becomes an Oracle.
+- The F1 guide now fills the screen height and scrolls if it ever outgrows it.
+
+## v0.4.75: archers keep their distance (iteration)
+- Archers and Oracles now step back when a melee Tidecaller gets within arm's reach, then shoot again from the new spot (at most once every 1.4 seconds, never through rock corners, and only to a spot still in range). Harpooners and other ranged foes don't make them back off.
+
+## v0.4.74: Oracles mend (iteration)
+- Oracles now heal: every 2.5 seconds each Oracle mends the most wounded friend within 3 tiles (followers and Zeus) for 6 hp, more at higher levels, with Favor, or with Zeus nearby. They do it while praying, walking or fighting, but not asleep. An Oracle or two behind the Hoplite line keeps it standing much longer.
+
+## v0.4.73: the phalanx (iteration)
+- Hoplites standing close together lock shields: each other Hoplite within 1.6 tiles cuts the damage they take by 15%, counting up to two neighbours (30% less). Keep your Hoplites in a block at the chokepoint rather than scattered.
+- The tooltip shows it while it's working ("phalanx -30% damage"). Help screen explains it.
+
+## v0.4.72: the Forge and the Cyclopes (iteration)
+- New room, the **Forge** (key K, 125 gold a tile). A Forge of 9+ tiles brings **Cyclopes** through the Pilgrim Gate: big, slow, tough fighters (170 hp, heavy hammer, wage 50).
+- Cyclopes work the Forge. Every 40 seconds of forging (faster in a neat, walled Forge, or with Favor or Zeus nearby) makes one set of **Bronze Arms** for a follower: +25% damage and +20% health, shown as a bronze breastplate. Hoplites get theirs first, then Archers, Oracles and Supplicants, highest level first.
+- A Wall Breaker converted in the Penitentiary now becomes a Cyclops.
+- Followers tab: a Cyclopes row with how far along the next Bronze Arms are, and an "armed" count per kind. Tooltips show Bronze Arms. Saves keep both.
+
+## v0.4.71: Eagle's Sight (iteration)
+- New power, **Eagle's Sight** (key B, 100 Faith, unlocks after 200 Faith earned): click anywhere on the map, even unseen rock, and Zeus's eagle reveals everything within 5 tiles for good. Good for scouting gem seams, the rival temple, or a raid's tunnel before it arrives.
+- Help screen and README list the new key.
+
+## v0.4.70: restful dorms, Zeus's bolts (iteration)
+- Sleeping in a neat, walled Dormitory now cheers followers up (up to +0.5 mood a second at 125%); a sprawling open one makes them a little grumpy (down to -0.5 at 75%). 100% is neutral
+- Kills with Lightning count as Zeus's own kills, so they level him up too
+
+## v0.4.69: Tide Thieves (iteration)
+- From raid 3, one raider in each raid is a **Tide Thief**: it sneaks to your nearest Treasury (only fighting what blocks its way), grabs up to 250 Offerings and runs home. Kill or knock it out on the way and you get the Offerings back; if it gets home they're gone
+- Advisor warns when followers can't train because you're out of Offerings
+
+## v0.4.68: training costs Offerings (iteration)
+- Hoplites in the Barracks and Archers on the Range cost 1 Offering every 2 seconds each while they train (free once they hit the top level). With no Offerings they learn nothing, and their tooltip says so
+- Gives late-game gold a use; early on it means digging gold matters more. Bot check: the 8-Hoplite march now leaves at 520s instead of 440s and still wins at minute 11
+
+## v0.4.67: Wall Breakers (iteration)
+- New Tidecaller: the **Wall Breaker**, a tough raider with a coral maul. Joins raids from raid 5 (one more every third raid, up to 2)
+- Breakers smash a fortified wall in 20s instead of 90s, and they plan their route straight through your walls instead of going round, so the rest of the raid can follow them in. Acolytes can still shore the wall up
+- Converted Wall Breakers become Hoplites
+- Bot check: 20-minute game ran clean through raid 6
+
+## v0.4.66: Zeus levels up (iteration)
+- Zeus grows mightier with foes he slays himself: levels 2 to 5 at 3 / 8 / 15 / 25 kills (Poseidon counts as 5). Each level adds 15% hp and damage and heals him a little
+- His level shows in the side panel and his tooltip, and is kept in saves
+
+## v0.4.65: help update (iteration)
+- F1 help covers the 90s walls, Acolytes shoring up walls, sticky dropped Acolytes, right-click cancelling, and lists all six Blessings (checked that it still fits at 1600x900)
+
+## v0.4.64: Acolytes shore up walls (iteration)
+- When a raider is hammering a fortified wall, up to 2 Acolytes rush to the inside of it and shore it up (top priority, and they don't flee while doing it). Each undoes 0.6s of hammering per second, so two Acolytes hold off one raider; two raiders still get through
+- Bot check: 25-minute game with no attack ran clean
+
+## v0.4.63: progress bars (iteration)
+- Blocks your Acolytes are digging show a gold progress bar on top
+- Fortified walls a raider is hammering show a red bar, so you can see how long it will hold
+
+## v0.4.62: Hoplites lead sieges (iteration)
+- Oracles, Archers and Supplicants still attack Poseidon's Throne, but for 40% of the damage. Hoplites (and Zeus) are the siege troops, so Archers can't safely shoot the Throne down from range
+- Bot check on levels 2 and 3: no script errors; level 3 won at minute 10 with 8 Hoplites
+
+## v0.4.61: wall alarm (iteration)
+- When a raider starts hammering a fortified wall you get a warning with how long it will hold (J jumps there). At most once a minute
+- Raiders hammering walls now make hit sounds
+
+## v0.4.60: room preview (iteration)
+- With a room picked, the tooltip shows how efficient it would be before you build: hover a tile, or Shift-drag a rectangle, e.g. "Shrine here: 9 tiles, 100% efficient (shape 100%, walls 89%)". It counts the room it would join
+
+## v0.4.59: advisor spots sprawling rooms (iteration)
+- The advisor now names your least efficient room (4+ tiles, under 80%) and suggests squaring it off and walling it in
+- Bot check: a 30-minute game with no attack ran clean (no script errors, 11 raids held off)
+
+## v0.4.58: every room cares about its shape (iteration)
+- **Treasury** space now follows room efficiency: 375 to 625 gold a tile (500 for an open rectangle)
+- **Penitentiary** prisoners convert faster in a neat, walled prison (90s at 100%, 72s at 125%)
+- Hovering any room tile now shows its efficiency, Treasury and Penitentiary included
+- A dropped Acolyte's tooltip says which job it's sticking to
+
+## v0.4.57: wall stone lines up, raiders go round (iteration)
+- The stone inside wall-top frames is now ian's rock top pixel for pixel, so the cobbles line up with the rock beside the wall (as in his original tile)
+- Raiders price a fortified wall by how long it takes to break (90s), so they look for an open tunnel first instead of camping at a wall
+- Bot check: raids reach the temple and get knocked out; the 8-Hoplite march wins at minute 9
+
+## v0.4.56: closed wall frames (iteration)
+- Wall-top gold frames are now closed at outside corners, wall ends and inside corners (a proper 5x5 corner square)
+- Removed the silver quartz rock variant. The crack and moss variants are just as rare as before
+
+## v0.4.55: joined wall tops (iteration)
+- ian's `fortified_top.png` (gold-trimmed band, dark stone, spine and medallion)
+- **Wall tops join up:** every piece (straights, corners, T-junctions, crossings, ends and inside corners) is cut from that one PNG while the game loads. The band shows only on sides facing floor or rock, the spine runs toward joined walls, and inside corners get a small gold square. Redraw the one file and every piece follows
+- **Ivy on top:** each wall's top gets the same amount of ivy as its side (clean, light, medium or overgrown), creeping in from the open edges
+
+## v0.4.54: ian's control and AI asks (iteration)
+- **Right-click cancels anything picked:** a power, a room, a door, a trap or Sell (Zeus stays selected)
+- **Dropped Acolytes stick to the task:** drop one on a claim job and it keeps claiming anywhere until nothing is left to claim (same for digging and fortifying), then returns to dig > claim > fortify. Replaces the 30-second "work within 1 block" rule
+- **Acolytes can't be dropped on Poseidon's floor** (neutral floor and yours are fine)
+- **Diggers line up:** up to 3 Acolytes on one rock now stand side by side in a row facing it
+- **Every follower attacks Poseidon's Throne** when it's close and nothing else is (before, only Hoplites did)
+- **Fortified walls hold:** a raider needs 90 seconds per fortified wall (was 12; Blessed Walls doubles it). Raids no longer punch a road into your temple for you, so dig your own tunnel to Poseidon. The bot now does, and wins at minute 6
+
+## v0.4.53: tile variants, ivy walls (iteration)
+- **Tile variants:** any tile can have extra looks named `<tile>_2.png`, `_3` ... Each map tile always picks the same one. `TILE_BASE_WEIGHT` in config makes some rarer
+- ian's `fortified_side.png` (columns) plus 4 ivy versions: clean, light, medium and overgrown, mixed evenly
+- Rare rock oddities (about 1 tile in 6 overall): a crack, a moss patch, a quartz vein on tops; a crack, hanging roots and moss on wall faces
+- Art guide has a new Variants section
+- `tests/screenshot.gd ... walls` fortifies the temple's walls for an art check
+
+## v0.4.52: calmer claimed floor (iteration)
+- ian's updated `claimed.png`: darker slabs and a smaller bolt
+
+## v0.4.51: claimed floor (iteration)
+- ian's `claimed.png`: cream tiled slabs with a golden thunderbolt
+
+## v0.4.50: rock walls (iteration)
+- ian's `rock_side.png`: rock wall faces to match his rock tops
+
+## v0.4.49: rock tile, take three (iteration)
+- ian's updated `rock_top.png`
+
+## v0.4.48: darker rock (iteration)
+- ian's second `rock_top.png`: darker grey cobbled rock, so the temple stands out
+
+## v0.4.47: ian's first tile (iteration)
+- `art/tiles/rock_top.png`: ian's cracked rock top, drawn in LibreSprite. Tiles seamlessly
+
+## v0.4.46: room shape matters (iteration)
+- Every room now has an **efficiency** score, from 75% to 125%:
+  - half is **shape**: how much of its bounding rectangle the room fills (a neat rectangle is 100%)
+  - half is **walls**: how much of its edge is rock, fortified wall or a **Bronze Door**. One open doorway is free
+  - an open rectangle in a big hall comes out at 100%, so old temples play the same
+- It speeds up training (Barracks, Archery Range), Oracle prayer (Shrine), sleep and healing (Dormitory), olive growth (Olive Grove) and Statue Faith
+- Hover a room tile to see e.g. "Barracks 9 tiles, 100% efficient (shape 100%, walls 100%)"
+- Bot check: 6-Hoplite rush still wins at minute 11
+
+## v0.4.45: cleaner panel, free Possess (iteration)
+- **Right-click cancels** a picked power (before, it would drop or move Zeus)
+- **Possess is free** (no entry cost, no drain)
+- **Side panel trimmed** to things you can't already see on the map: no more "Beds free", "Olives on floor" or "Gate claimed". The gate line only appears when it's blocking new followers (for example "Gate needs free beds")
+
+## v0.4.44: ian's playtest asks (iteration)
+- **Start with 1,000 Faith**
+- **Summon Acolyte gets pricier** the more you have: 40 + 20 per Acolyte you already own
+- **Drop focus:** a dropped Acolyte spends 30 seconds on dig, claim and fortify jobs within 1 block of where it landed, then goes back to the normal dig > claim > fortify > carry order
+- **Supplicants:** a low-level follower who comes through the Pilgrim Gate when you have none of the needed rooms (Barracks, Shrine, Archery Range) but spare claimed floor. Up to 6, one per 6 free tiles, no bed needed. They pray near the Throne for a little Faith
+- **Fortified corners:** when two fortified walls meet at a corner, Acolytes fortify the corner block too
+- **Gold pouch:** Acolytes carry up to 600 gold without stopping work. When their jobs run out (only fortifying left) they drop it at storage before going back to normal
+- **Art guide** rewritten around LibreSprite: canvas sizes, seam check with Tiled Mode, PNG export into `art/tiles/`
+
+## v0.4.43: late-game Blessings (iteration)
+- A 45-minute bot game ran clean (no script errors) but ended with 15,000 unspent Faith, so there are two pricier Blessings:
+  - **Aegis** (1,200): Zeus and the Throne of Olympus take 25% less damage
+  - **Thunder Lord** (1,500): Lightning Bolt strikes a 3x3 area
+- Powers tab is a little more compact so all six Blessings fit
+
+## v0.4.42: advisor knows the new tools (iteration)
+- Advisor suggests a Spike Trap or Gorgon's Gaze once raids keep coming and you have gold to spare
+- After 15 minutes it warns when Poseidon's Tide Diggers have spread his floor a long way
+
+## v0.4.41: help update (iteration)
+- The F1 help screen has a new "World" line covering orichalcum, traps, Tide Diggers and omens (checked that it still fits at 1600x900)
+
+## v0.4.40: Statue of Zeus, tidier Rooms tab (iteration)
+- New room: **Statue of Zeus** (U, 250 a tile). Followers within 4 tiles of a statue slowly cheer up, and each statue tile adds a trickle of Faith
+- The Rooms tab is now two columns with short names (hover a button for the full name and cost), so there is room to spare. The tool line shows the cost per tile while building
+- Art: `room_statue.png` added to the art spec
+
+## v0.4.39: Tide Diggers (iteration)
+- Poseidon now has two **Tide Diggers** (small, with a pick) who dig out rock around his temple and claim it as his floor, slowly growing his territory up to 11 tiles from his Throne (about 7 tiles a minute)
+- They barely fight. Kill them to stop the growth, or capture one: a converted Tide Digger becomes your Acolyte
+- A lost Digger is replaced every 2 minutes while his Throne stands
+- Your Acolytes can still claim his floor back once your tunnels reach it
+
+## v0.4.38: fullscreen (iteration)
+- **F11** switches fullscreen on and off (title screen and in game); also a checkbox in Options. Remembered between games
+
+## v0.4.37: options (iteration)
+- **Options** window on the title screen and in the pause menu: sound volume, camera speed, scroll at the screen edge on/off, floating numbers on/off
+- Saved in `user://settings.json`, so they stick between games
+
+## v0.4.36: a little life (iteration)
+- Units waddle side to side as they walk (faster walkers waddle faster) and lean into every blow they strike
+- Possessed followers waddle too
+
+## v0.4.35: pause menu (iteration)
+- Pausing (P or Space) now shows buttons: Resume, Save game, Load game, Help and Title screen
+
+## v0.4.34: title screen (iteration)
+- The game now opens on a **title screen**: New game, Continue saved game (your F5 quicksave), and Quit
+- After you win a temple, a level picker appears there so you can start straight at any level you have reached (progress is kept in `user://progress.json`)
+- The Victory/Defeat screen has a Title screen button
+- `tests/title_check.gd` screenshots the title screen
+
+## v0.4.33: possession fixes (iteration)
+- Loading a game (F9), Play again or Next temple while possessing a follower no longer leaves the mouse pointer hidden
+- Pausing while possessing frees the mouse pointer so you can use the panel; unpausing grabs it again. The view no longer turns while paused
+- Winning or losing while possessed returns you to the normal view
+
+## v0.4.32: omens and camera keys (iteration)
+- **Omens:** every 4 to 6 minutes (first at minute 4) something happens:
+  - Festival of Zeus: followers cheer up and Oracles pray twice as hard for a minute
+  - Bountiful harvest: 8 olives fall in your Groves
+  - Wandering pilgrim: a free follower arrives at the gate, even without a bed
+  - Calm seas: the next raid is 60s later
+  - Storm surge (bad): the next raid is 45s sooner
+- **H** moves the camera to your Throne; **Z** selects Zeus and looks at him
+
+## v0.4.31: retreat and rest (iteration)
+- Followers no longer fight to the death on their own: below 20% hp (Hoplites) or 30% (Oracles, Archers) they shout "Retreat!", ignore enemies for 6s and run to their bed
+- Out of combat, a follower under half health goes to bed and sleeps until healed (they used to wake as soon as they were rested)
+- Followers answering a Call to Arms or marching with Zeus still stand and fight
+- Hover text shows "Retreating to heal" / "Resting to heal"
+
+## v0.4.30: traps (iteration)
+Traps are painted onto claimed floor like rooms (Rooms tab, sell for half back), one per tile. Tidecallers who step on one spring it:
+- **Spike Trap** (T, 120): 45 damage to everyone on the tile, re-arms after 6s
+- **Gorgon's Gaze** (Y, 200): a stone head whose glowing eyes stun every Tidecaller within 1.6 tiles for 4s, rests 15s
+- Good in the tunnel from the gate and in front of a Bronze Door
+- Art: `trap_spikes.png`, `trap_gaze.png` floor tiles added to the art spec
+
+## v0.4.29: Harpooners and orichalcum (iteration)
+- New enemy: the **Harpooner** throws harpoons from 4 tiles. One joins raid 4, two from raid 6, up to three. A converted Harpooner becomes an Archer
+- New tile: **orichalcum**, the gods' own metal (orange blocks). Two seams sit a medium tunnel from home. Mark one and Acolytes mine 40 gold a chunk from it forever; unmark it when you need them elsewhere. Raiders can't tunnel through it
+- Why: bot games showed gold running out around minute 17, after which wages went unpaid and armies stopped growing. With orichalcum the treasury stays full
+- Art: `orichalcum_top.png` / `orichalcum_side.png` added to the art spec
+
+## v0.4.28: Possess (iteration)
+- New power **Possess** (V, unlocks at 250 Faith earned): click a follower and the camera drops in just behind them
+  - WASD walk, mouse (or Q/E) turns, left-click strikes the enemy in front (Archers shoot), Esc or right-click leaves
+  - Hoplites can hack at Poseidon's Throne while possessed
+  - The possessed follower fights 30% harder; it costs 40 Faith to enter and 2 Faith a second to stay
+  - Ends by itself when Faith runs out, the follower dies or Zeus falls
+- A status line at the bottom shows hp and Faith while you are inside
+
+## v0.4.27: polish (iteration)
+- Advisor has three new tips: build an Archery Range when raids keep killing followers, spend piled-up Faith on Blessings, and a hint about relics if none is found after 10 minutes
+- The hover tooltip no longer shows through the Victory/Defeat screen
+- Sharper Bronze now says it boosts all followers (it always did, Archers included)
+
+## v0.4.26: next temple (iteration)
+- After a victory the end screen offers **Next temple (level 2, 3, ...)**: a new map (different gold, rock and relic spots) and tougher Tidecallers
+- Each level: enemies +15% hp and damage, Poseidon's Throne +25% hp, raids 12% sooner, one more starting guard
+- The panel title shows the level; it is saved with F5. "Play again" replays the same level
+- Bot check: level 2 won at minute 14 with 6 Hoplites, level 3 at minute 17 with 11
+
+## v0.4.25: Archers (iteration)
+- New follower: the **Archer**. Fragile (70 hp) but shoots arrows from 4.5 tiles, so they pick off raiders while Hoplites hold the line. Wage 35
+- New room: **Archery Range** (key =, 100 per tile). A Range of 6+ tiles attracts Archers through the Pilgrim Gate; they train there like Hoplites
+- Archers have their own row in the Followers tab. Room buttons are a little more compact so the list still fits
+- Art: `room_range.png` added to the art spec
+
+## v0.4.24: buried relics (iteration)
+Exploring now pays off. Four small chambers are hidden in the rock, each with a glowing relic on a pedestal. Dig to one and the Acolyte who claims its tile takes it:
+- **Golden Fleece:** +1,500 gold
+- **Laurel of Victory:** every follower gains a level
+- **Amphora of Plenty:** 12 olives spill around the Throne
+- **Winged Sandals:** the whole map is revealed
+- Hover a relic to see what it does. Relics found are saved and shown on the end screen
+
+## v0.4.23: game speed (iteration)
+- **F** cycles game speed x1, x2, x3 (shown top right). The camera and messages keep normal speed. Quickload and Play again reset it to x1
+
+## v0.4.22: Blessings (iteration)
+Faith used to pile up into the thousands late in a game. Now spare Faith buys permanent **Blessings** (Powers tab, each once per game):
+- **Blessed Walls** (300): raiders take twice as long to dig through fortified walls
+- **Bountiful Groves** (250): olives drop 50% faster
+- **Sharper Bronze** (400): Hoplites and Oracles deal 15% more damage
+- **Swift Pilgrims** (300): followers arrive every 12s instead of 20s
+- Saved with F5. Panel tidied so everything fits at 1600x900 (long button labels are clipped instead of widening the panel)
+
+## v0.4.21: scales to your screen (iteration)
+- The game now scales its interface to the window: on a 1080p or 1440p monitor (or a resized or maximised window) the panel and text grow to match instead of staying small. Wider screens show more of the map. Clicking units and tiles was checked at 1920x1080
+- Checked performance: a full map redraw takes about 2 ms, and the game logic well under 1 ms a frame
+
+## v0.4.20: Divine Prod (iteration)
+- **Middle-click** (or **Ctrl+click**) one of your Acolytes or followers to prod it: for 12 seconds it digs, claims, trains and fights 40% harder and moves 25% faster. Each prod costs it 4 health, and followers lose 5 mood. Useful to rush a tunnel or a claim before a raid
+- "Hurry!" floats above the prodded unit
+
+## v0.4.19: powers unlock with Faith (iteration)
+- Like research in the genre, the stronger powers unlock as your temple earns Faith over the whole game (spending doesn't undo it): **Divine Favor at 150**, **Thunderclap at 400**, **Call to Arms at 700**. Lightning and Summon Acolyte are available from the start
+- Locked powers show their progress in the Powers tab ("unlocks at 230 / 400 faith earned"), and each unlock is announced
+- Change the thresholds with `POWER_UNLOCK` in `scripts/config.gd` (set them to 0 to have everything from the start)
+
+## v0.4.18: advisor (iteration)
+- An advisor message (lavender, "Advisor: ...") points out problems you might miss: storage full with Acolytes holding gold, followers starving (no Grove, or not enough olives), followers with no bed, a gate that nobody will come through yet, unhappy followers about to leave, and running short of Acolytes
+- At most one tip every 15 seconds, and the same tip at most every 2 minutes
+
+## v0.4.17: jump to events (iteration)
+- **J** moves the camera to the latest important event: a raid setting out, Poseidon leading one, intruders in your temple, the Throne under attack, a door smashed, a new follower, a convert or a level-up
+- The minimap flashes a yellow box around that spot for 6 seconds, and the alarm messages say "(J to look)"
+
+## v0.4.16: Call to Arms (iteration)
+- New power **Call to Arms** (C, 60 Faith): click any open tile you can see. A golden banner goes up and every follower drops what they're doing and rushes there for 30 seconds, fighting whatever comes near. Starving or exhausted followers ignore it
+- Good for holding a Bronze Door when a raid hits, or gathering an army before marching with Zeus
+
+## v0.4.15: torches and ranks (iteration)
+- Fortified walls get a torch every few tiles, facing your floor, so a well-kept temple glows
+- Soft glow (bloom) on flames, orbs and lightning
+- Hoplite helmet crests change colour with rank: red, orange, gold, blue, purple, then white at level 6
+
+## v0.4.14: unit gear (iteration)
+- Placeholder bodies now have gear so you can tell units apart at a glance: Acolytes carry a pick and a rope belt; Hoplites have a round bronze shield, a spear and a red helmet crest; Oracles wear a hood and carry a staff; Tide Raiders have a fin crest and a harpoon; Tide Priests wear a conch-shell mitre; Poseidon has a golden crown with his trident
+- `tests/screenshot.gd -- out.png units` shows a close-up line-up (see docs/screens/v0.4.14-units.png)
+
+## v0.4.13: Poseidon takes the field (iteration)
+- **Poseidon leads every fourth raid himself** (if he's in good health), announced when it sets out
+- **Tidal Surge:** every 15s, if your units are within 2.5 tiles, he hits them all for 15 and stuns them for 2s (blue ring)
+- **Retreat:** below 35% hp he breaks off and goes home, where he heals 3 hp/s. Catch him on the way back
+- He respawns as a guard. Scripted player: a 6-Hoplite rush wins at about minute 9, an 11-Hoplite army at about minute 17; an idle temple falls at about minute 10
+
+## v0.4.12: fixes from a review pass (iteration)
+- Fix: a slain Poseidon became visible again a moment after dying (bug since v0.4.3)
+- Fix: the first goal could get stuck if you never dug the gold beside the temple. Any gold now counts
+- Fix: a knocked-out Tidecaller in your hand was listed as "Olive"
+- Checked: a 60-minute scripted game runs with no script errors
+
+## v0.4.11: help screen and stats (iteration)
+- **F1** opens a one-page how-to-play covering goals, digging, followers, rooms, Zeus, the hand, powers, prisoners, camera and keys, plus your stats so far. The hint bar mentions it
+- The Victory and Defeat screens show stats: time, gold mined, Tidecallers slain, converted, most followers, followers and Acolytes lost, and how often Zeus fell
+
+## v0.4.10: Bronze Doors (iteration)
+- New build option: **Bronze Door** (key -, 150 per tile). Put one in a corridor on your floor. Your units walk straight through it
+- Tidecallers have to stop and hammer at a door for 25 seconds before it breaks, and the break is announced. Raiders avoid doors when digging around one is cheaper, so fortify the walls beside a door to make it really hold
+- Fix: raiders no longer freeze when the unit they're chasing can't be reached, and re-routing no longer resets their digging progress
+- Panel: Sell and Dig share one row to make room
+
+## v0.4.9: Zeus guards and inspires (iteration)
+Based on your earlier idea that the deity could "boost morale, help tasks or guard an area":
+- **Divine presence:** your Acolytes and followers within 3 tiles of Zeus dig, claim, train and fight 25% harder (this stacks with Divine Favor). He already lifted mood
+- **Guard (G):** with Zeus selected, press G and he holds that spot. He goes after any enemy within 6 tiles of it, then walks back. Any move or attack order ends guarding
+- Scripted player: a 6-Hoplite rush wins at about minute 11, a 10-Hoplite army at about minute 24
+
+## v0.4.8: quicksave (iteration)
+- F5 saves, F9 loads (one slot, `user://quicksave.json`). It keeps the map and what you've explored, rooms, dig marks, Offerings, Faith, timers, both thrones, Zeus and Poseidon (including respawn timers), and every Acolyte, follower (level, hunger, energy, mood) and Tidecaller
+- Not saved: jobs in progress, gold being carried, olives on the floor and knocked-out captives. Everyone simply picks up new work after loading
+
+## v0.4.7: floating numbers (iteration)
+- Damage floats up from anything hit (red when it's yours, white when it's theirs), healing in green, gold in yellow when Acolytes bank it, and "Level N!" on level-ups
+- Turn them off with `SHOW_POPS` in `scripts/config.gd`
+
+## v0.4.6: goals (iteration)
+- The side panel shows your next goal (9 in all): dig the gold, claim the gate, Dormitory and Barracks, 4 followers, a 9-tile Shrine, a Penitentiary, find Poseidon's temple, slay Poseidon, destroy his Throne
+- Each finished goal is announced with a chime
+- Minimap is a little smaller so the panel fits at 1600x900
+
+## v0.4.5: balance pass (iteration)
+Tuned with a new scripted player (`tests/bot.gd`) that digs, builds, defends and attacks. Before: it went broke after the first two gold tiles and lost at minute 15. Once it had gold, it won by minute 8.
+- **More gold:** 22 bigger gold seams instead of 12 small ones, plus two guaranteed 3x2 seams a short tunnel from home (north and south-west)
+- **Gold shows through the darkness**, so you can plan tunnels to it. Only open spaces (caves, the lake, Poseidon's temple) stay hidden
+- **Acolytes run from danger:** when an enemy comes within 3.5 tiles they drop their work and run to Zeus, or to the Throne if Zeus is busy fighting or dead
+- **Gate status explains itself:** the panel says when the gate needs a Barracks or Shrine, or free beds
+- **Pilgrims balance out:** with both a Barracks and a Shrine, the rarer kind arrives first
+- **Raids are gentler and capped:** 180s apart at first, shrinking 10s each, minimum 100s. They stop growing at 6 raiders and 2 priests
+- **Poseidon's temple is tougher:** 4 guards at the start, plus one more every 90s up to 9 (every fourth is a priest). Poseidon has 450 hp and hits for 26. His Throne has 4,000 hp
+- **Thrones are warded:** followers do 35% damage to a throne and Lightning 25%. Zeus does full damage, so bring him along
+- **Faith:** Oracles pray for 0.75/s (was 1.5). Powers can only be cast on explored tiles
+- Results: a 6-Hoplite rush wins at about minute 10, a turtling player holds for 40+ minutes, and an idle temple falls at about minute 10
+
+## v0.4.4: placeholder sounds (iteration)
+- 17 sound effects generated in code at start-up, so no audio files are needed: digging taps, rock breaking, gold clink, claim, sword hits, lightning, thunderclap, summon, favor, level-up and new-follower chimes, raid and Throne alarms, deaths, pick up and drop, prisoner locked up, victory and defeat
+- World sounds get quieter the further they are from the camera; alarms always play at full volume
+- M toggles sound. `SFX_VOLUME_DB` in config sets overall loudness. Drop a `.wav`/`.ogg` with the same name into `art/sounds/` to replace any sound (names in ART_SPEC.md)
+
+## v0.4.3: unexplored darkness (iteration)
+- Rock you haven't dug near is drawn as dark unknown stone, so gold veins, the lake and Poseidon's temple stay hidden until you tunnel close. Anything you can walk to from your Throne is revealed, along with the walls around it, and stays revealed
+- The Pilgrim Gate and Poseidon's Throne are always shown as landmarks
+- Tidecallers in unexplored areas are invisible (also on the minimap) until they come into the open; when their raids tunnel into you, the tunnel reveals the way back to their temple
+- You can still mark unexplored rock for digging, but you can't drop anything there
+- Turn it off with `FOG_OF_WAR` in `scripts/config.gd`
+
+## v0.4.2: Penitentiary, capture and conversion (iteration)
+- New room: **Penitentiary** (key 0, 125 offerings per tile, bars on each tile). Each tile is one cell
+- While you have a free cell, Tide Raiders and Priests are knocked out instead of killed (Poseidon can't be captured)
+- Acolytes carry knocked-out Tidecallers to a free cell. This is their lowest priority, after dig, claim and fortify, as you asked. You can also pick a captive up with left-click and drop it onto a cell yourself
+- A captive left lying for 40s dies. After 90s in a cell, a prisoner turns to Zeus: raiders become Hoplites, priests become Oracles
+- With every cell full, enemies die as before
+
+## v0.4.1: levels and Zeus's retinue (iteration)
+- Hoplites and Oracles level up (to 6) from training or praying, plus 15 xp per kill: +12% hp and +15% damage per level, Oracles pray 15% better per level. Level-ups are announced; the tooltip shows level and hp, the Followers tab shows the best level
+- **Retinue:** when you order Zeus to move or attack, followers within 3 tiles fall in behind him for 25s (unless starving or exhausted). March him to Poseidon's temple with an escort
+- Followers can be dropped on any open floor within 2.5 tiles of Zeus, not just your own floor
+
+## v0.4.0: announcements and pause (iteration)
+- Messages at the top of the screen for things you need to know: raid warning 15s ahead, raid setting out, intruders in your temple, Throne under attack, Zeus fallen and returned, Poseidon slain, Thrones broken, gate claimed, follower arrived, left or died, payday paid or unpaid
+- P or Space pauses the game; you can still look around, use the panel and the minimap
+
 ## v0.3.1: Poseidon's Tidecallers (END OF THE ORIGINAL PLAN)
 This is the last step of the original three-milestone plan: level 1 is playable from start to victory or defeat.
 - Poseidon's temple in the east: sea-green floor, a coral-and-bronze Throne (1,500 hp), Poseidon himself (320 hp, trident) and 2 guards

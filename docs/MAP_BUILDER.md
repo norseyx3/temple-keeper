@@ -1,0 +1,65 @@
+# Map Builder
+
+Make your own temples, test them, and swap them with friends. Open it from the title screen with **Map Builder**. Maps you make show up under **Custom maps** on the title screen.
+
+## Painting
+
+| Do this | To |
+| --- | --- |
+| Left-click or drag | Paint with the chosen tool |
+| Right-click or drag | Paint rock (or remove a placed thing) |
+| Shift + drag | Fill a rectangle |
+| Middle-drag, or Space + drag | Move the view |
+| Mouse wheel | Zoom |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Ctrl+S | Save |
+
+**Brush** paints 1x1, 3x3, 5x5 or 9x9 at once. **Mirror** paints the other half of the map too (left-right, top-bottom, both, or rotated for two players), so fair maps are quick to make.
+
+## What you can paint
+
+Rock, bedrock (can't be dug), gold, orichalcum (never runs out), dug floor, water, claimed floor and fortified walls. The outer two tiles of every map are always bedrock.
+
+## What you can place
+
+Each of these is built around the tile you click. The yellow box shows how much room it takes.
+
+| Thing | Letter | Notes |
+| --- | --- | --- |
+| Zeus's Throne | `Z` | Your start: a 7x7 claimed temple. Exactly one. |
+| Poseidon's Throne | `P` | The Tidecallers' 7x7 temple inside a rock wall. Exactly one. Paint dug floor on its wall to give it an open entrance. |
+| Pilgrim Gate | `G` | Where new followers arrive once you dig to it and claim it. Exactly one. |
+| Relic chamber | `r` | Up to four (one per relic). |
+| Lost Hoplites / Lost Archers | `h` / `a` | A sleeping band that joins you when you reach it. |
+| Ancient Shrine / Barracks | `s` / `k` | A buried 3x3 room that becomes yours when claimed. |
+| Minotaur lair | `m` | A Minotaur guards it. |
+
+Placing a Throne or the Gate again moves it. **Remove placed** deletes anything you click on.
+
+## Map settings
+
+- **Temple level** sets how tough the Tidecallers are and how soon they raid, like levels 1 to 9 of the normal game.
+- **Starting Faith** is how much Faith you begin with.
+- **Size** can be anything from 32 to 96 tiles each way. Resize keeps the top-left corner.
+
+**Random temple** makes a normal generated temple that you can then change. Two classic temples come with the game under **Open...**.
+
+## Testing
+
+Press **Test play**. The problems box above the map must say "Ready to play." first. When you're done, open the pause menu and choose **Title screen**: it takes you back to the Map Builder with your map still open. Custom maps don't count toward the fastest-win records.
+
+## Sharing with friends
+
+Maps are small text files ending in `.tkmap`. There are two ways to share them:
+
+1. **As a file:** press **Maps folder** to open the folder they're saved in, and send the file. Your friend puts it in their own maps folder, and it appears under **Custom maps**.
+2. **As text:** press **Copy as text** and paste the map straight into a chat message. Your friend copies it and presses **Paste text** in their Map Builder.
+
+The text is easy to read. Each letter is one tile: `#` rock, `X` bedrock, `$` gold, `O` orichalcum, `.` dug floor, `~` water, `_` claimed floor, `F` fortified wall, plus the letters in the table above. You can even fix a map in a plain text editor.
+
+## Tips for fun maps
+
+- Give the first gold a short dig from the Throne, so the opening isn't slow.
+- Put relics and lost bands where reaching them is a choice: closer to danger is more exciting.
+- Water and bedrock make chokepoints. Raiders dig through rock, so a bedrock wall forces them round.
+- Playtest on more than one difficulty. A map that's fun on Normal can be a slog on Wrathful.

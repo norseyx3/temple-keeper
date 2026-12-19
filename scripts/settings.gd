@@ -1,0 +1,194 @@
+class_name Settings
+extends RefCounted
+## Player options, kept in user://settings.json: sound volume, edge scrolling,
+## camera speed and floating numbers. Changed from the Options panel (title screen or pause menu).
+
+const PATH := "user://settings.json"
+
+static var volume := 0.8          # 0 = silent, 1 = full
+static var edge_scroll := true    # move the camera when the mouse touches the screen edge
+static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
+static var show_pops := true      # floating damage, gold and level-up numbers
+static var fullscreen := false
+static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
+static var unlock_all := false    # skip Shrine and Forge research: every room and trap from the start (v0.4.143)
+const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
+const DIFFICULTY_ENEMY := [0.75, 1.0, 1.4]   # Tidecaller health and damage
+const DIFFICULTY_RAIDS := [0.75, 1.0, 1.3]   # how much sooner raids come
+const DIFFICULTY_THRONE := [0.8, 1.0, 1.4]   # Poseidon's Throne health
+static var brightness := 0.7    # overall exposure: darker keeps the art's colours rich (v0.4.156, Hya)
+static var env: Environment       # the game's environment, so the slider applies at once
+static var _loaded := false
+
+
+static func ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	if not FileAccess.file_exists(PATH):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if d is Dictionary:
+		volume = clampf(float(d.get("volume", volume)), 0.0, 1.0)
+		edge_scroll = bool(d.get("edge_scroll", edge_scroll))
+		camera_speed = clampf(float(d.get("camera_speed", camera_speed)), 0.25, 3.0)
+		show_pops = bool(d.get("show_pops", show_pops))
+		fullscreen = bool(d.get("fullscreen", fullscreen))
+		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
+		unlock_all = bool(d.get("unlock_all", unlock_all))
+		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
+	apply_window()
+
+static func save() -> void:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"volume": volume, "edge_scroll": edge_scroll,
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness}))
+
+static func apply_brightness() -> void:
+	if env:
+		# Colour adjustment, not light: everything darkens evenly, and a touch more
+		# saturation keeps the art's colours rich.
+		env.adjustment_enabled = true
+		env.adjustment_brightness = brightness
+		env.adjustment_saturation = 1.0 + (1.0 - brightness) * 0.4
+
+static func apply_window() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+static func toggle_fullscreen() -> void:
+	fullscreen = not fullscreen
+	apply_window()
+	save()
+
+# ---------- best times (v0.4.84) ----------
+
+const RECORDS_PATH := "user://records.json"
+
+static func record_key(level: int) -> String:
+	return "%d_%d" % [level, difficulty]
+
+static func load_records() -> Dictionary:
+	if not FileAccess.file_exists(RECORDS_PATH):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(RECORDS_PATH))
+	return d if d is Dictionary else {}
+
+static func submit_time(level: int, secs: float, path := RECORDS_PATH) -> Dictionary:
+	## Returns {"best": previous best or -1, "new": true if this beat it}. Saves new records.
+	var recs := load_records() if path == RECORDS_PATH else {}
+	if path != RECORDS_PATH and FileAccess.file_exists(path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary:
+			recs = d
+	var key := record_key(level)
+	var best := float(recs.get(key, -1.0))
+	var is_new := best < 0.0 or secs < best
+	if is_new:
+		recs[key] = secs
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(recs))
+	return {"best": best, "new": is_new}
+
+static func submit_laurels(level: int, n: int, path := RECORDS_PATH) -> int:
+	## Keeps the most laurels won on a level and difficulty (v0.4.128). Returns the best so far.
+	var recs := {}
+	if FileAccess.file_exists(path):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if d is Dictionary:
+			recs = d
+	var key := "laurels_" + record_key(level)
+	var best := int(recs.get(key, 0))
+	if n > best:
+		recs[key] = n
+		best = n
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(recs))
+	return best
+
+static func volume_db() -> float:
+	## Extra volume for every sound. -80 dB is silence.
+	return -80.0 if volume <= 0.01 else linear_to_db(volume) + Config.SFX_VOLUME_DB
+
+static func make_panel(on_close: Callable) -> PanelContainer:
+	## A small Options window. Changes apply at once and are saved when it closes.
+	ensure_loaded()
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.position = Vector2(-200, -150)
+	panel.custom_minimum_size = Vector2(400, 0)
+	panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = "Options"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	box.add_child(title)
+	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
+	box.add_child(_slider_row("Brightness", 0.4, 1.3, 0.05, brightness, func(v): brightness = v; apply_brightness()))
+	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
+	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
+	var drow := HBoxContainer.new()
+	var dl := Label.new()
+	dl.text = "Difficulty"
+	dl.custom_minimum_size = Vector2(150, 0)
+	drow.add_child(dl)
+	var dopt := OptionButton.new()
+	for n in DIFFICULTY_NAMES:
+		dopt.add_item(n)
+	dopt.selected = difficulty
+	dopt.focus_mode = Control.FOCUS_NONE
+	dopt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dopt.tooltip_text = "Gentle: weaker Tidecallers, slower raids, a weaker Throne to break. Wrathful: tougher, sooner, and a sturdier Throne."
+	dopt.item_selected.connect(func(i): difficulty = i)
+	drow.add_child(dopt)
+	box.add_child(drow)
+	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
+	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
+		fullscreen = on
+		apply_window()))
+	var done := Button.new()
+	done.text = "Done"
+	done.focus_mode = Control.FOCUS_NONE
+	done.pressed.connect(func():
+		save()
+		panel.queue_free()
+		if on_close.is_valid():
+			on_close.call())
+	box.add_child(done)
+	return panel
+
+static func _slider_row(label: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> Control:
+	var row := HBoxContainer.new()
+	var l := Label.new()
+	l.text = label
+	l.custom_minimum_size = Vector2(150, 0)
+	row.add_child(l)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = value
+	s.focus_mode = Control.FOCUS_NONE
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.value_changed.connect(setter)
+	row.add_child(s)
+	return row
+
+static func _check(label: String, on: bool, setter: Callable) -> CheckBox:
+	var c := CheckBox.new()
+	c.text = label
+	c.button_pressed = on
+	c.focus_mode = Control.FOCUS_NONE
+	c.toggled.connect(setter)
+	return c

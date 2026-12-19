@@ -16,13 +16,22 @@ var _offer_bar: ProgressBar
 var _offer_label: Label
 var _faith_label: Label
 var _status: Label
+var _goal: Label
+var _blessing_buttons := {}
 var _hand_label: Label
 var _tool_label: Label
 var _room_buttons := {}
 var _room_counts := {}
 var _power_buttons := {}
 var _follower_rows := {}
+var _renown_label: Label
+var _research_label: Label
 var _map_timer := 0.0
+var _log: VBoxContainer
+var _pause_label: Label
+var _speed_label: Label
+var _pause_menu: VBoxContainer
+const MESSAGE_TIME := 8.0
 
 
 func setup(g: Node) -> void:
@@ -45,7 +54,7 @@ func setup(g: Node) -> void:
 	add_child(col)
 
 	var title := Label.new()
-	title.text = "TEMPLE OF ZEUS"
+	title.text = "TEMPLE OF ZEUS" if game.level == 1 else "TEMPLE OF ZEUS  (level %d)" % game.level
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", GOLD)
@@ -53,13 +62,14 @@ func setup(g: Node) -> void:
 
 	# Minimap: click to move the camera there.
 	minimap = TextureRect.new()
-	minimap.custom_minimum_size = Vector2(WIDTH - 20, WIDTH - 20)
+	minimap.custom_minimum_size = Vector2(WIDTH - 70, WIDTH - 70)
+	minimap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	minimap.stretch_mode = TextureRect.STRETCH_SCALE
 	minimap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
 	minimap.gui_input.connect(_on_minimap_input)
 	col.add_child(minimap)
-	_img = Image.create(Config.MAP_W, Config.MAP_H, false, Image.FORMAT_RGB8)
+	_img = Image.create(game.map.width, game.map.height, false, Image.FORMAT_RGB8)
 	_tex = ImageTexture.create_from_image(_img)
 	minimap.texture = _tex
 
@@ -74,6 +84,8 @@ func setup(g: Node) -> void:
 	col.add_child(_offer_bar)
 	_faith_label = _label(col, "", 16, FAITH)
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
+	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Tabs.
 	var tabs := TabContainer.new()
@@ -83,6 +95,55 @@ func setup(g: Node) -> void:
 	tabs.add_child(_powers_tab())
 	tabs.add_child(_followers_tab())
 
+	# Announcements, top centre of the screen, newest at the bottom.
+	_log = VBoxContainer.new()
+	_log.position = Vector2(WIDTH + 24, 16)
+	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_log)
+	_pause_label = Label.new()
+	_pause_label.text = "PAUSED  (P or Space to resume)"
+	_pause_label.add_theme_font_size_override("font_size", 34)
+	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_pause_label.add_theme_constant_override("outline_size", 6)
+	_pause_label.anchor_left = 0.5
+	_pause_label.anchor_right = 0.5
+	_pause_label.position = Vector2(-120, 120)
+	_pause_label.visible = false
+	_pause_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_pause_label)
+	# Pause menu buttons under the PAUSED banner.
+	_pause_menu = VBoxContainer.new()
+	_pause_menu.anchor_left = 0.5
+	_pause_menu.anchor_right = 0.5
+	_pause_menu.position = Vector2(-60, 190)
+	_pause_menu.custom_minimum_size = Vector2(260, 0)
+	_pause_menu.add_theme_constant_override("separation", 8)
+	_pause_menu.visible = false
+	for item in [["Resume", func(): game.toggle_pause()],
+			["Save game (F5)", func(): game.quicksave()],
+			["Load game (F9)", func(): game.quickload()],
+			["Help (F1)", func(): game.toggle_help()],
+			["Options", func(): _open_options()],
+			["Title screen", func(): game.to_title()]]:
+		var b := Button.new()
+		b.text = item[0]
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 38)
+		b.add_theme_font_size_override("font_size", 18)
+		b.pressed.connect(item[1])
+		_pause_menu.add_child(b)
+	get_parent().add_child.call_deferred(_pause_menu)
+	_speed_label = Label.new()
+	_speed_label.add_theme_font_size_override("font_size", 22)
+	_speed_label.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	_speed_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_speed_label.add_theme_constant_override("outline_size", 5)
+	_speed_label.anchor_left = 1.0
+	_speed_label.anchor_right = 1.0
+	_speed_label.position = Vector2(-170, 12)
+	_speed_label.visible = false
+	_speed_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	get_parent().add_child.call_deferred(_speed_label)
 	_tool_label = _label(col, "", 13, Color(0.9, 0.9, 0.7))
 	_hand_label = _label(col, "", 13, Color(0.9, 0.8, 0.6))
 	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -102,48 +163,83 @@ func _button(text: String, toggle := false) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true   # long labels never widen the panel
 	return b
 
 func _rooms_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Rooms"
-	var keys := {Rooms.TREASURY: "1", Rooms.DORMITORY: "2", Rooms.GROVE: "3", Rooms.SHRINE: "4", Rooms.BARRACKS: "5"}
+	box.add_theme_constant_override("separation", 4)
+	var grid := GridContainer.new()   # two columns so every room and trap fits
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 2)
+	grid.add_theme_constant_override("v_separation", 1)
+	box.add_child(grid)
 	for r in Rooms.INFO:
 		var row := HBoxContainer.new()
-		var b := _button("%s  %s  (%d)" % [keys[r], Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]], true)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_theme_constant_override("separation", 0)
+		var b := _button("%s %s" % [Rooms.INFO[r]["key"], Rooms.INFO[r].get("short", Rooms.INFO[r]["label"])], true)
+		b.add_theme_font_size_override("font_size", 12)
+		b.tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]]
 		b.pressed.connect(func(): game.set_room_tool(r))
 		row.add_child(b)
 		var n := Label.new()
-		n.custom_minimum_size = Vector2(36, 0)
+		n.custom_minimum_size = Vector2(20, 0)
+		n.add_theme_font_size_override("font_size", 12)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(n)
-		box.add_child(row)
+		grid.add_child(row)
 		_room_buttons[r] = b
 		_room_counts[r] = n
-	var sell := _button("X  Sell rooms (half back)", true)
+	_research_label = Label.new()
+	_research_label.add_theme_font_size_override("font_size", 12)
+	_research_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
+	box.add_child(_research_label)
+	var tools := HBoxContainer.new()
+	var sell := _button("X  Sell (half back)", true)
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
-	box.add_child(sell)
+	tools.add_child(sell)
 	_room_buttons[Rooms.SELL] = sell
-	var dig := _button("Esc  Dig tool", false)
+	var dig := _button("Esc  Dig", false)
 	dig.pressed.connect(func(): game.set_room_tool(-1))
-	box.add_child(dig)
+	tools.add_child(dig)
+	box.add_child(tools)
 	return box
 
 func _powers_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Powers"
+	box.add_theme_constant_override("separation", 1)
 	for p in Powers.INFO:
 		var b := _button("", true)
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = Powers.INFO[p]["help"]
 		b.pressed.connect(func(): game.select_power(p))
 		box.add_child(b)
 		_power_buttons[p] = b
 	var hint := Label.new()
-	hint.text = "Half price within 4 tiles of Zeus.\nWhile Zeus is dead, only Summon works."
-	hint.add_theme_font_size_override("font_size", 12)
+	hint.text = "Half price near Zeus. Only Summon while he's dead."
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(WIDTH - 30, 0)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
+	var head := Label.new()
+	head.text = "Blessings (one-time, paid in Faith)"
+	head.add_theme_font_size_override("font_size", 13)
+	head.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
+	box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	box.add_child(grid)
+	for id in Blessings.INFO:
+		var b := _button("", false)
+		b.add_theme_font_size_override("font_size", 11)
+		b.tooltip_text = Blessings.INFO[id]["help"]
+		b.pressed.connect(func(): game.buy_blessing(id))
+		grid.add_child(b)
+		_blessing_buttons[id] = b
 	return box
 
 func set_power(p: int) -> void:
@@ -155,10 +251,11 @@ func _followers_tab() -> Control:
 	box.name = "Followers"
 	var hint := Label.new()
 	hint.text = "Click a row to pick one up.\nRight-click a row to find one."
+	_renown_label = hint
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
-	for key in ["Acolyte", "Hoplite", "Oracle"]:
+	for key in ["Acolyte", "Hoplite", "Oracle", "Archer", "Cyclops", "Centaur", "Supplicant"]:
 		var b := _button("")
 		b.add_theme_font_size_override("font_size", 13)
 		b.gui_input.connect(func(e: InputEvent):
@@ -169,38 +266,101 @@ func _followers_tab() -> Control:
 		_follower_rows[key] = b
 	return box
 
+func add_message(text: String, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 5)
+	l.set_meta("age", 0.0)
+	_log.add_child(l)
+	while _log.get_child_count() > 6:
+		_log.get_child(0).free()
+
+func set_speed(sp: int) -> void:
+	_speed_label.text = "Speed x%d  (F)" % sp
+	_speed_label.visible = sp > 1
+
+func _open_options() -> void:
+	_pause_menu.visible = false
+	var opts := Settings.make_panel(func():
+		if is_instance_valid(_pause_menu):
+			_pause_menu.visible = get_tree().paused)
+	get_parent().add_child(opts)
+
+func set_paused(p: bool) -> void:
+	_pause_label.visible = p
+	_pause_menu.visible = p
+
+func _age_messages(delta: float) -> void:
+	delta /= maxf(Engine.time_scale, 0.01)   # messages last the same real time at any speed
+	for l in _log.get_children():
+		var age: float = l.get_meta("age") + delta
+		l.set_meta("age", age)
+		l.modulate.a = clampf((MESSAGE_TIME - age) / 1.5, 0.0, 1.0)
+		if age > MESSAGE_TIME:
+			l.queue_free()
+
 func set_tool(t: int) -> void:
 	for k in _room_buttons:
 		_room_buttons[k].button_pressed = (k == t)
 
 func refresh(delta: float) -> void:
+	_age_messages(delta)
 	var cap: int = game.storage_capacity()
 	_offer_label.text = "Offerings  %d / %d" % [game.offerings, cap]
 	_offer_bar.max_value = cap
 	_offer_bar.value = game.offerings
 	_faith_label.text = "Faith  %d" % int(game.faith)
-	var zeus_text := "Zeus %d / %d hp" % [int(game.zeus.hp), int(game.zeus.max_hp)]
+	var zeus_text := "Zeus%s %d / %d hp" % ["" if game.zeus.level <= 1 else " (level %d)" % game.zeus.level, int(game.zeus.hp), int(game.zeus.max_hp)]
 	if game.zeus.dead:
 		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
 	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
-	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nBeds free %d    Olives on floor %d\nPayday in %ds    Gate %s") % [
-		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(Config.RIVAL_THRONE_HP),
-		game.map.free_beds(), game.map.ground_olives.size(), int(game.payday_in),
-		"open" if game.map.gate_owned else "not claimed"]
+	var seen: String = game.oracle_foresight() if game.rival_throne_hp > 0 else ""
+	if seen != "":
+		raid = "Raid in %ds: %s" % [int(game.raid_in), seen.get_slice(" ", 0) + " foes"]
+	_status.tooltip_text = ("Your Oracles foresee the next raid: " + seen) if seen != "" else ""
+	_status.mouse_filter = Control.MOUSE_FILTER_PASS
+	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
+	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds") % [
+		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(game.rival_throne_max()),
+		int(game.payday_in)]
+	var gate: String = game.gate_status()
+	if gate.begins_with("needs"):
+		_status.text += "\nGate " + gate   # only when it's blocking new followers
+	var trial_line: String = game.trial_text()
+	_goal.text = trial_line if trial_line != "" else game.current_objective()
+	_goal.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if trial_line != "" else Color(0.75, 0.95, 0.75))
 	for p in _power_buttons:
 		var b: Button = _power_buttons[p]
-		b.text = "%s  %s  (%d faith)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], game.power_base_cost(p)]
+		if game.power_unlocked(p):
+			var cost_txt := "free" if game.power_base_cost(p) == 0 else "%d faith" % game.power_base_cost(p)
+			b.text = "%s  %s  (%s)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], cost_txt]
+		else:
+			b.text = "%s  %s  (locked: %d / %d earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)
+	for id in _blessing_buttons:
+		var bb: Button = _blessing_buttons[id]
+		var owned := Blessings.has(id)
+		bb.text = "%s %s" % [Blessings.INFO[id]["label"], "✓" if owned else str(Blessings.INFO[id]["cost"])]
+		bb.disabled = owned or game.faith < Blessings.INFO[id]["cost"]
 	for r in _room_counts:
-		_room_counts[r].text = str(game.map.room_count(r))
+		var open: bool = game.room_unlocked(r)
+		_room_counts[r].text = str(game.map.room_count(r)) if open else "?"
+		_room_buttons[r].disabled = not open
+		_room_buttons[r].tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]] if open \
+			else "%s: not discovered yet (research at the %s)" % [Rooms.INFO[r]["label"], "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == r) else "Shrine"]
+	if _research_label:
+		_research_label.text = game.research_text()
 	_refresh_followers()
 	var t: int = game.room_tool
-	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build " + Rooms.INFO[t]["label"]))
+	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build %s (%d a tile)" % [Rooms.INFO[t]["label"], Rooms.INFO[t]["cost"]]))
 	if game.selected_power >= 0:
 		_tool_label.text = "Power: %s (left-click to cast, Esc to stop)" % Powers.INFO[game.selected_power]["label"]
 	var names: Array[String] = []
 	for item in game.hand:
-		names.append(item.kind_name() if item is Follower else ("Acolyte" if item is Acolyte else "Olive"))
+		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))
 	_hand_label.text = "In hand: " + (", ".join(names) if not names.is_empty() else "nothing")
 	_map_timer -= delta
 	if _map_timer <= 0.0:
@@ -215,18 +375,34 @@ func _refresh_followers() -> void:
 		var list: Array = groups.get(key, [])
 		var acts := {}
 		var mood := 0.0
+		var top_level := 1
+		var armed := 0
+		var heroes: Array[String] = []
 		for u in list:
 			var a: String = u.activity()
 			acts[a] = acts.get(a, 0) + 1
 			if u is Follower:
 				mood += u.mood
+				top_level = maxi(top_level, u.level)
+				if u.armed:
+					armed += 1
+				if u.hero_name != "":
+					heroes.append(u.hero_name)
 		var parts: Array[String] = []
 		for a in acts:
 			parts.append("%s %d" % [a.to_lower(), acts[a]])
-		var head := "%s  x%d" % [key + "s", list.size()]
+		var head := "%s  x%d" % ["Cyclopes" if key == "Cyclops" else key + "s", list.size()]
 		if key != "Acolyte" and list.size() > 0:
-			head += "   mood %d%%" % int(mood / list.size())
+			head += "   mood %d%%   best lvl %d" % [int(mood / list.size()), top_level]
+			if armed > 0:
+				head += "   armed %d" % armed
+			if not heroes.is_empty():
+				head += "\n  Heroes: " + ", ".join(heroes)
+		if key == "Cyclops" and list.size() > 0:
+			head += "\n  next Bronze Arms %d%%" % int(100.0 * game.forge_progress / Config.FORGE_ARMS_TIME)
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
+	if _renown_label:
+		_renown_label.text = "Renown %d: newcomers arrive at level %d\nClick a row to pick one up. Right-click to find one." % [game.renown(), game.arrival_level()]
 
 func _tile_color(map: GameMap, c: Vector2i) -> Color:
 	var t := map.get_tile(c)
@@ -234,11 +410,14 @@ func _tile_color(map: GameMap, c: Vector2i) -> Color:
 		return Rooms.INFO[map.rooms[c]]["color"].lightened(0.25)
 	if map.marked.has(c):
 		return Color(0.9, 0.75, 0.2)
+	if not map.is_revealed(c) and not Tiles.is_block(t):
+		return Color(0.22, 0.18, 0.15)   # looks like plain rock until explored
 	match t:
 		Tiles.ROCK: return Color(0.22, 0.18, 0.15)
 		Tiles.FORTIFIED: return Color(0.42, 0.40, 0.38)
 		Tiles.BEDROCK: return Color(0.05, 0.05, 0.06)
 		Tiles.GOLD: return Color(0.75, 0.6, 0.15)
+		Tiles.ORICHALCUM: return Color(0.25, 0.72, 0.62)   # ian drew it blue-green
 		Tiles.DIRT: return Color(0.45, 0.33, 0.22)
 		Tiles.CLAIMED: return Color(0.75, 0.73, 0.68)
 		Tiles.THRONE: return Color(0.4, 0.5, 0.8)
@@ -260,12 +439,18 @@ func _draw_minimap() -> void:
 	var enemies = game.get("enemies")
 	if enemies != null:
 		for e in enemies:
-			if is_instance_valid(e):
+			if is_instance_valid(e) and e.visible:
 				_dot(e.cell(), Color(1.0, 0.2, 0.2))
-	if game.poseidon and not game.poseidon.dead:
+	if game.poseidon and not game.poseidon.dead and game.poseidon.visible:
 		_dot(game.poseidon.cell(), Color(0.3, 0.6, 1.0))
 	if not game.zeus.dead:
 		_dot(game.zeus.cell(), Color(1, 1, 1))
+	# Flash a box around the latest event.
+	if game.event_ping > 0.0 and int(game.event_ping * 4.0) % 2 == 0:
+		var ev := GameMap.world_to_cell(game.last_event_at)
+		for i in range(-3, 4):
+			for d in [Vector2i(i, -3), Vector2i(i, 3), Vector2i(-3, i), Vector2i(3, i)]:
+				_dot(ev + d, Color(1.0, 0.95, 0.4))
 	# Camera position.
 	var cam := GameMap.world_to_cell(game.rig.position)
 	for d in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
@@ -278,5 +463,5 @@ func _dot(c: Vector2i, col: Color) -> void:
 
 func _on_minimap_input(e: InputEvent) -> void:
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
-		var p: Vector2 = e.position / minimap.size * Vector2(Config.MAP_W, Config.MAP_H)
+		var p: Vector2 = e.position / minimap.size * Vector2(game.map.width, game.map.height)
 		game.rig.position = Vector3(p.x, 0, p.y)

@@ -17,6 +17,7 @@ func _ready() -> void:
 	_place_camera()
 
 func _process(delta: float) -> void:
+	delta /= maxf(Engine.time_scale, 0.01)   # camera ignores game speed
 	var move := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP):
 		move.y -= 1
@@ -26,7 +27,7 @@ func _process(delta: float) -> void:
 		move.x -= 1
 	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
 		move.x += 1
-	if DisplayServer.window_is_focused():
+	if Settings.edge_scroll and DisplayServer.window_is_focused():
 		var mp := get_viewport().get_mouse_position()
 		var size := get_viewport().get_visible_rect().size
 		var m := Config.EDGE_SCROLL_MARGIN
@@ -39,7 +40,7 @@ func _process(delta: float) -> void:
 		move = move.normalized()
 		var right := Vector3(cos(_yaw), 0, -sin(_yaw))
 		var forward := Vector3(-sin(_yaw), 0, -cos(_yaw))
-		var speed := Config.CAMERA_PAN_SPEED * (zoom / Config.CAMERA_ZOOM_DEFAULT)
+		var speed := Config.CAMERA_PAN_SPEED * Settings.camera_speed * (zoom / Config.CAMERA_ZOOM_DEFAULT)
 		pan_by((right * move.x - forward * move.y) * speed * delta)
 	var turn := 0.0
 	if Input.is_physical_key_pressed(KEY_Q):

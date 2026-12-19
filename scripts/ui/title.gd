@@ -1,0 +1,226 @@
+extends Control
+## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
+
+const VERSION := "v0.4.159"
+const PROGRESS_PATH := "user://progress.json"
+const MAIN_SCRIPT := preload("res://scripts/main.gd")
+
+var _level := 1
+var _level_label: Label
+var _best := 1
+
+
+static func best_level() -> int:
+	if not FileAccess.file_exists(PROGRESS_PATH):
+		return 1
+	var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
+	if d is Dictionary:
+		return maxi(1, int(d.get("best_level", 1)))
+	return 1
+
+static func record_level_reached(n: int) -> void:
+	## Called on victory: the next temple becomes selectable here.
+	if n <= best_level():
+		return
+	var f := FileAccess.open(PROGRESS_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"best_level": n}))
+
+
+func _ready() -> void:
+	Engine.time_scale = 1.0
+	Settings.ensure_loaded()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	_best = best_level()
+	_level = _best
+	var bg := ColorRect.new()
+	bg.color = Color(0.06, 0.05, 0.05)
+	bg.anchor_right = 1.0
+	bg.anchor_bottom = 1.0
+	add_child(bg)
+	var glow := ColorRect.new()   # a warm band behind the title, like torchlight
+	glow.color = Color(0.35, 0.22, 0.08, 0.35)
+	glow.anchor_right = 1.0
+	glow.anchor_top = 0.18
+	glow.anchor_bottom = 0.38
+	add_child(glow)
+	var box := VBoxContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.2
+	box.position = Vector2(-220, 0)
+	box.custom_minimum_size = Vector2(440, 0)
+	box.add_theme_constant_override("separation", 14)
+	add_child(box)
+	var title := Label.new()
+	title.text = "TEMPLE KEEPER"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
+	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.0))
+	title.add_theme_constant_override("outline_size", 8)
+	box.add_child(title)
+	var sub := Label.new()
+	sub.text = "Zeus's temple beneath the earth. Poseidon's tide is rising."
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_color_override("font_color", Color(0.8, 0.75, 0.65))
+	box.add_child(sub)
+	box.add_child(_spacer(30))
+	var new_game := _button("New game")
+	new_game.pressed.connect(func(): start(1))
+	box.add_child(new_game)
+	var cont := _button("Continue saved game")
+	cont.disabled = SaveGame.read().is_empty()
+	cont.pressed.connect(continue_saved)
+	box.add_child(cont)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var prev := _button("<")
+	prev.custom_minimum_size = Vector2(50, 0)
+	prev.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	prev.pressed.connect(func(): _change_level(-1))
+	row.add_child(prev)
+	_level_label = Label.new()
+	_level_label.custom_minimum_size = Vector2(200, 0)
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(_level_label)
+	var next := _button(">")
+	next.custom_minimum_size = Vector2(50, 0)
+	next.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	next.pressed.connect(func(): _change_level(1))
+	row.add_child(next)
+	var go := _button("Play")
+	go.custom_minimum_size = Vector2(90, 0)
+	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	go.pressed.connect(func(): start(_level))
+	row.add_child(go)
+	box.add_child(row)
+	row.visible = _best > 1   # only once you have won a temple
+	_change_level(0)
+	var maps_row := HBoxContainer.new()
+	maps_row.add_theme_constant_override("separation", 10)
+	var custom := _button("Custom maps")
+	custom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom.pressed.connect(func():
+		box.visible = false
+		add_child(_custom_maps_panel(func(): box.visible = true)))
+	maps_row.add_child(custom)
+	var builder := _button("Map Builder")
+	builder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	builder.pressed.connect(func(): get_tree().change_scene_to_file("res://editor.tscn"))
+	maps_row.add_child(builder)
+	box.add_child(maps_row)
+	var opts := _button("Options")
+	opts.pressed.connect(func():
+		box.visible = false
+		add_child(Settings.make_panel(func(): box.visible = true)))
+	box.add_child(opts)
+	var quit := _button("Quit")
+	quit.pressed.connect(func(): get_tree().quit())
+	box.add_child(quit)
+	box.add_child(_spacer(30))
+	var hint := Label.new()
+	hint.text = "F1 in game shows the controls."
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+	box.add_child(hint)
+	var recs := Settings.load_records()
+	var parts: Array[String] = []
+	for lvl in range(1, 10):
+		var key := Settings.record_key(lvl)
+		if recs.has(key):
+			var t := int(recs[key])
+			var lau := int(recs.get("laurels_" + key, 0))
+			parts.append("level %d  %d:%02d%s" % [lvl, t / 60, t % 60, ("  " + "*".repeat(lau)) if lau > 0 else ""])
+	if not parts.is_empty():
+		var rl := Label.new()
+		rl.text = "Fastest wins (%s): %s" % [Settings.DIFFICULTY_NAMES[Settings.difficulty], "    ".join(parts)]
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.add_theme_color_override("font_color", Color(0.85, 0.72, 0.4))
+		box.add_child(rl)
+	var ver := Label.new()
+	ver.text = VERSION
+	ver.anchor_left = 1.0
+	ver.anchor_right = 1.0
+	ver.anchor_top = 1.0
+	ver.anchor_bottom = 1.0
+	ver.position = Vector2(-90, -34)
+	ver.add_theme_color_override("font_color", Color(0.5, 0.5, 0.5))
+	add_child(ver)
+
+func _spacer(h: float) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, h)
+	return c
+
+func _button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size = Vector2(0, 46)
+	return b
+
+func _change_level(d: int) -> void:
+	_level = clampi(_level + d, 1, _best)
+	_level_label.text = "Temple level %d" % _level
+
+func start(level: int) -> void:
+	MAIN_SCRIPT.level = level
+	MAIN_SCRIPT.custom_map = {}
+	get_tree().change_scene_to_file("res://main.tscn")
+
+func _custom_maps_panel(on_close: Callable) -> PanelContainer:
+	## Every map made in the Map Builder (and any shipped with the game), ready to play.
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.2
+	panel.position = Vector2(-280, 0)
+	panel.custom_minimum_size = Vector2(560, 0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var t := Label.new()
+	t.text = "Custom maps"
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	var paths := MapFile.list()
+	if paths.is_empty():
+		var none := Label.new()
+		none.text = "No maps yet. Make one in the Map Builder, or put .tkmap files a friend sent you\ninto the maps folder (the Map Builder's \"Maps folder\" button opens it)."
+		box.add_child(none)
+	for p in paths:
+		var md := MapFile.load_path(p)
+		var b := _button("%s%s  (level %d)" % [md.get("name", p.get_file()), ("  by " + str(md["author"])) if str(md.get("author", "")) != "" else "", int(md.get("level", 1))])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var errs: Array = md.get("errors", [])
+		b.disabled = not errs.is_empty()
+		b.tooltip_text = str(md.get("about", "")) if errs.is_empty() else "Can't play this map:\n" + "\n".join(errs)
+		b.pressed.connect(func(): play_custom(md))
+		box.add_child(b)
+	var close := _button("Back")
+	close.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	box.add_child(close)
+	return panel
+
+func play_custom(md: Dictionary) -> void:
+	MAIN_SCRIPT.custom_map = md
+	MAIN_SCRIPT.editor_return = false
+	get_tree().change_scene_to_file("res://main.tscn")
+
+func continue_saved() -> void:
+	var d := SaveGame.read()
+	if d.is_empty():
+		return
+	MAIN_SCRIPT.level = int(d.get("level", 1))
+	MAIN_SCRIPT.pending_load = d
+	MAIN_SCRIPT.custom_map = SaveGame.custom_map_of(d)
+	get_tree().change_scene_to_file("res://main.tscn")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		Settings.toggle_fullscreen()

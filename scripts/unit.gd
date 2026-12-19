@@ -18,11 +18,19 @@ var attack_cooldown := 1.0
 var dead := false
 var stunned := 0.0        # seconds left
 var favor := 0.0          # seconds of Divine Favor left
+var prodded := 0.0        # seconds of Divine Prod left
+var possessed := false    # the player is steering this unit (Possess power)
+var _walk_t := 0.0        # waddle phase while walking
+var _walked := false      # moved since the last tick_status
+var _lunge := 0.0         # 1 -> 0 after an attack: a quick forward lean
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var _hp_mat: StandardMaterial3D
 var _bar_height := 1.2
 
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE   # freezes when the game is paused
 
 func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
 	max_hp = hp_
@@ -36,16 +44,34 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		return
 	if faction == 0 and map and map.is_owned(cell()):
 		n *= Config.HOME_DEFENSE
+	if self == Zeus.instance and Blessings.has("aegis"):
+		n *= 0.75
+	n *= damage_taken_mult()
 	hp = maxf(0.0, hp - n)
+	if faction == 0 and _from != null and is_instance_valid(_from) and _from.faction != 0 and not _from.dead:
+		var g = get("game")
+		if g != null and g.has_method("call_for_help"):
+			g.call_for_help(self, _from)
 	_update_hp_bar()
+	if visible and n >= 1.0:
+		var col := Color(1.0, 0.35, 0.3) if faction == 0 else Color(1.0, 0.95, 0.85)
+		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), str(roundi(n)), col)
 	if hp <= 0.0:
 		die()
+		if _from != null and _from == Zeus.instance and faction != 0:
+			Zeus.instance.on_kill(self)
+
+func damage_taken_mult() -> float:
+	return 1.0   # followers override this (Hoplite phalanx)
 
 func heal(n: float) -> void:
 	if dead:
 		return
+	var before := hp
 	hp = minf(max_hp, hp + n)
 	_update_hp_bar()
+	if visible and hp - before >= 5.0:
+		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), "+%d" % roundi(hp - before), Color(0.5, 1.0, 0.5))
 
 func die() -> void:
 	dead = true
@@ -53,12 +79,31 @@ func die() -> void:
 	died.emit(self)
 
 func strength() -> float:
-	## Damage and work multiplier (Divine Favor).
-	return Config.FAVOR_BOOST if favor > 0.0 else 1.0
+	## Damage and work multiplier: Divine Favor, and Zeus's presence nearby.
+	var s := Config.FAVOR_BOOST if favor > 0.0 else 1.0
+	if prodded > 0.0:
+		s *= Config.PROD_BOOST
+	if possessed:
+		s *= Config.POSSESS_BOOST
+	if self is Follower and Blessings.has("bronze"):
+		s *= 1.15
+	var z := Zeus.instance
+	if faction == 0 and z != null and z != self and is_instance_valid(z) and not z.dead \
+			and position.distance_to(z.position) <= Config.ZEUS_AURA_RADIUS:
+		s *= Config.ZEUS_PRESENCE_BOOST
+	return s
 
 func tick_status(delta: float) -> void:
+	# Simple life: a side-to-side waddle when walking and a lean into each blow.
+	if not _walked:
+		rotation.z = move_toward(rotation.z, 0.0, delta * 1.5)
+	_walked = false
+	if _lunge > 0.0:
+		_lunge = maxf(0.0, _lunge - delta * 5.0)
+		rotation.x = 0.32 * sin(_lunge * PI)
 	stunned = maxf(0.0, stunned - delta)
 	favor = maxf(0.0, favor - delta)
+	prodded = maxf(0.0, prodded - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 
 func can_attack(target: Unit) -> bool:
@@ -67,9 +112,11 @@ func can_attack(target: Unit) -> bool:
 
 func attack(target: Unit) -> void:
 	_attack_timer = attack_cooldown
+	_lunge = 1.0
 	var to := target.position - position
 	rotation.y = atan2(to.x, to.z)
 	target.take_damage(damage * strength(), self)
+	Sfx.at("hit", target.position, -6.0)
 
 func _update_hp_bar() -> void:
 	if not _hp_bar:
@@ -114,14 +161,20 @@ func step_along_path(delta: float) -> void:
 	var target: Vector3 = path[0]
 	var to := Vector3(target.x - position.x, 0, target.z - position.z)
 	var dist := to.length()
-	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0)
+	var travel := speed * delta * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
+	walk_anim(delta)
 	if dist <= travel:
 		position = Vector3(target.x, position.y, target.z)
 		path.pop_front()
 	else:
 		position += to / dist * travel
+
+func walk_anim(delta: float) -> void:
+	_walked = true
+	_walk_t += delta * speed * 4.5
+	rotation.z = sin(_walk_t) * 0.09
 
 func picked_up() -> void:
 	path.clear()
@@ -152,3 +205,42 @@ func add_body(color: Color, radius: float, body_height: float) -> MeshInstance3D
 	add_child(nose)
 	_make_hp_bar(body_height + 0.35)
 	return mi
+
+# ---------- simple gear on top of the capsule bodies (v0.4.14) ----------
+
+func add_part(mesh: Mesh, pos: Vector3, color: Color, rot := Vector3.ZERO, metal := false) -> MeshInstance3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	if metal:
+		m.metallic = 0.7
+		m.roughness = 0.35
+	mesh.set("material", m)   # all the primitive meshes used here have a material slot
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position = pos
+	mi.rotation_degrees = rot
+	add_child(mi)
+	return mi
+
+static func box(size: Vector3) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = size
+	return b
+
+static func cyl(top: float, bottom: float, h: float) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = top
+	c.bottom_radius = bottom
+	c.height = h
+	return c
+
+static func sphere(r: float) -> SphereMesh:
+	var m := SphereMesh.new()
+	m.radius = r
+	m.height = r * 2.0
+	return m
+
+static func prism(size: Vector3) -> PrismMesh:
+	var p := PrismMesh.new()
+	p.size = size
+	return p

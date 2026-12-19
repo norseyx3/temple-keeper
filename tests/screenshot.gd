@@ -7,6 +7,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var out := "user://screenshot.png"
+	Settings.ensure_loaded()
+	Settings.unlock_all = true
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
@@ -22,12 +24,13 @@ func _run() -> void:
 		for x in range(-3, 4):
 			if absi(x) > 1 or absi(y) > 1:
 				ring.append(home + Vector2i(x, y))
-	main.offerings = 1000
+	main.offerings = 3000
 	for i in 3: main.place_room(ring[i], Rooms.TREASURY)
 	for i in range(3, 7): main.place_room(ring[i], Rooms.DORMITORY)
 	for i in range(7, 10): main.place_room(ring[i], Rooms.GROVE)
 	for i in range(10, 19): main.place_room(ring[i], Rooms.SHRINE)
 	for i in range(19, 22): main.place_room(ring[i], Rooms.BARRACKS)
+	main.place_room(ring[22], Rooms.DOOR)
 	main.offerings = 2000
 	main.spawn_follower(Follower.Kind.HOPLITE, home)
 	main.spawn_follower(Follower.Kind.ORACLE, home)
@@ -35,12 +38,30 @@ func _run() -> void:
 	for i in 60 * 12:
 		await process_frame
 	main.rig.position = GameMap.cell_to_world(home) + Vector3(2, 0, 1)
+	if args.size() > 1 and args[1] == "walls":
+		# Fortify every rock wall touching the temple to show off wall art.
+		for y in range(-8, 9):
+			for x in range(-8, 9):
+				var wc: Vector2i = home + Vector2i(x, y)
+				if main.map.get_tile(wc) != Tiles.ROCK:
+					continue
+				for d in GameMap.DIRS + GameMap.DIAGONALS:
+					if Tiles.is_owned_floor(main.map.get_tile(wc + d)):
+						main.map.set_tile(wc, Tiles.FORTIFIED)
+						if args.size() > 2 and x < 0:
+							main.map.cyclopean[wc] = true
+						break
+		main.map._dirty = true
+		main.rig.position = GameMap.cell_to_world(home) + Vector3(0, 0, -1)
+		main.rig.rotation.y = PI
 	if args.size() > 1 and args[1] == "fight":
 		for x in range(4, 9):
 			main.map.dig(home + Vector2i(x, 0))
 		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(7, 0))
 		main.spawn_enemy(Enemy.Kind.RAIDER, home + Vector2i(8, 0))
 		main.spawn_enemy(Enemy.Kind.PRIEST, home + Vector2i(8, 0))
+		main.spawn_enemy(Enemy.Kind.BREAKER, home + Vector2i(8, 0))
+		main.spawn_enemy(Enemy.Kind.SIREN, home + Vector2i(8, 0))
 		main.zeus.position = GameMap.cell_to_world(home + Vector2i(3, 0))
 		main.faith = 500
 		for i in 50:
@@ -50,17 +71,178 @@ func _run() -> void:
 			await process_frame
 		main.rig.position = GameMap.cell_to_world(home + Vector2i(5, 0))
 		main.rig.zoom = 10.0
+		main.announce("Tidecallers have broken into your temple!", Color(1.0, 0.35, 0.3))
+		main.announce("A Hoplite has come through the Pilgrim Gate.", Color(0.7, 0.9, 1.0))
 	if args.size() > 1 and args[1] == "rival":
+		main.map.reveal_all()
+		if args.size() > 2:
+			main.raise_wyrm()
 		main.rig.position = GameMap.cell_to_world(main.map.rival_center())
 		for x in range(-6, 4):
 			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
 		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "options":
+		var ol := CanvasLayer.new()
+		ol.layer = 20
+		main.add_child(ol)
+		ol.add_child(Settings.make_panel(Callable()))
+	if args.size() > 1 and args[1] == "overlay":
+		main.toggle_room_overlay()
+		main.rig.zoom = 14.0
+	if args.size() > 1 and args[1] == "band":
+		var bc: Vector2i = main.waiting.keys()[0]
+		main.rig.position = GameMap.cell_to_world(bc)
+		main.rig.zoom = 9.0
+		if args.size() > 2:
+			main.map.reveal_circle(bc, 5.0)
+	if args.size() > 1 and args[1] == "bridge":
+		var by: int = main.map.height / 2 - 5
+		var x0 := 26
+		while main.map.get_tile(Vector2i(x0 + 1, by)) != Tiles.WATER:
+			x0 += 1
+		main.map.set_tile(Vector2i(x0, by), Tiles.CLAIMED)
+		main.map.set_tile(Vector2i(x0 - 1, by), Tiles.CLAIMED)
+		main.offerings = 2000
+		var bx := x0 + 1
+		while main.map.get_tile(Vector2i(bx, by)) == Tiles.WATER:
+			main.place_room(Vector2i(bx, by), Rooms.BRIDGE)
+			bx += 1
+		main.map.reveal_circle(Vector2i(x0 + 4, by), 7.0)
+		main.rig.position = GameMap.cell_to_world(Vector2i(x0 + 4, by))
+		main.rig.zoom = 10.0
+	if args.size() > 1 and args[1] == "raidarrow":
+		main.raid_party.append_array(main.send_raid())
+	if args.size() > 1 and args[1] == "blend":
+		# A small dug room with a rock pillar, an inner corner and gold beside rock, to check block shading.
+		var bh2: Vector2i = main.map.throne_cells[4]
+		var bc2: Vector2i = bh2 + Vector2i(0, -12)
+		for y in range(-2, 3):
+			for x in range(-3, 4):
+				main.map.set_tile(bc2 + Vector2i(x, y), Tiles.DIRT)
+		for x in range(-3, 0):
+			main.map.set_tile(bc2 + Vector2i(x, -2), Tiles.ROCK)   # a step in the wall: inner and outer corners
+		main.map.set_tile(bc2, Tiles.ROCK)                       # a pillar
+		for x in range(1, 4):
+			main.map.set_tile(bc2 + Vector2i(x, -3), Tiles.GOLD)  # gold beside rock on the top
+			main.map.set_tile(bc2 + Vector2i(x, -4), Tiles.GOLD)
+		main.map.reveal_circle(bc2, 7.0)
+		main.rig.position = GameMap.cell_to_world(bc2)
+		main.rig.zoom = 9.0
+	if args.size() > 1 and args[1] == "ores":
+		# A dug pocket between a gold seam (south) and an orichalcum seam (north).
+		var oh: Vector2i = main.map.throne_cells[4]
+		for y in range(-13, -9):
+			for x in range(-2, 10):
+				var oc: Vector2i = oh + Vector2i(x, y)
+				if main.map.get_tile(oc) == Tiles.ROCK:
+					main.map.dig(oc)
+		main.map.reveal_circle(oh + Vector2i(4, -11), 8.0)
+		main.rig.position = GameMap.cell_to_world(oh + Vector2i(4, -11))
+		main.rig.zoom = 12.0
+		if args.size() > 2:
+			main.rig.zoom = float(args[2])
+	if args.size() > 1 and args[1] == "bedrock":
+		# A dug pocket against the bedrock border, near home, to see bedrock beside rock.
+		var bh: Vector2i = main.map.throne_cells[4]
+		var bc := Vector2i(2, bh.y - 6)
+		main.map.reveal_circle(bc, 6.0)
+		for y in range(-2, 3):
+			for x in range(0, 4):
+				main.map.dig(bc + Vector2i(x, y))
+				main.map.claim(bc + Vector2i(x, y))
+		main.rig.position = GameMap.cell_to_world(bc + Vector2i(2, 0))
+		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "ruins":
+		var rk: Array = main.map.ruins.keys()
+		var rc: Vector2i = rk[4]
+		main.map.reveal_circle(rc, 4.0)
+		for i in 3:
+			main.map.claim(rk[i])
+		main.rig.position = GameMap.cell_to_world(rc)
+		main.rig.zoom = 8.0
 	if args.size() > 1 and args[1] == "gate":
 		main.map.claim(main.map.gate_center())
 		for x in range(-2, 3):
 			main.map.dig(main.map.gate_center() + Vector2i(x, -2))
 		main.rig.position = GameMap.cell_to_world(main.map.gate_center())
 		main.rig.zoom = 9.0
+	if args.size() > 1 and args[1] == "units":
+		# A line-up of every unit, close up.
+		var row := home + Vector2i(-2, -3)
+		for c in [row, row + Vector2i(1, 0), row + Vector2i(2, 0), row + Vector2i(3, 0), row + Vector2i(4, 0)]:
+			main.map.set_tile(c, Tiles.CLAIMED)
+		main.map.reveal_all()
+		var line := [main.spawn_acolyte(row), main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(1, 0)),
+			main.spawn_follower(Follower.Kind.ORACLE, row + Vector2i(2, 0)),
+			main.spawn_enemy(Enemy.Kind.RIDER, row + Vector2i(3, 0), true), main.spawn_enemy(Enemy.Kind.SIREN, row + Vector2i(4, 0), true)]
+		for c in [row + Vector2i(0, 1), row + Vector2i(1, 1), row + Vector2i(2, 1)]:
+			main.map.set_tile(c, Tiles.CLAIMED)
+			main.map.place_room(c, Rooms.FORGE)
+		main.map._dirty = true
+		var cy: Follower = main.spawn_follower(Follower.Kind.CYCLOPS, row + Vector2i(0, 1))
+		var ah: Follower = main.spawn_follower(Follower.Kind.HOPLITE, row + Vector2i(2, 1))
+		ah.give_arms()
+		line.append(cy)
+		line.append(ah)
+		main.map.set_tile(row + Vector2i(3, 1), Tiles.CLAIMED)
+		var cen: Follower = main.spawn_follower(Follower.Kind.CENTAUR, row + Vector2i(3, 1))
+		line.append(cen)
+		ah.hunger = 100.0
+		ah._show_need()
+		cy.mood = 5.0
+		cy._show_need()
+		for u in line:
+			u.set_process(false)
+			u.rotation.y = 0.0
+		cen.rotation.y = 0.8
+		main.zeus.position = GameMap.cell_to_world(row + Vector2i(-1, 0))
+		main.zeus.set_process(false)
+		main.rig.position = GameMap.cell_to_world(row + Vector2i(1, 0))
+		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "torches":
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				var w: Vector2i = home + Vector2i(x, y)
+				if main.map.get_tile(w) == Tiles.ROCK:
+					main.map.set_tile(w, Tiles.FORTIFIED)
+	if args.size() > 1 and args[1] == "powers":
+		main.faith = 450.0
+		var tc: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
+		tc.current_tab = 1
+	if args.size() > 1 and args[1] == "archers":
+		for i in 3:
+			main.spawn_follower(Follower.Kind.ARCHER, home + Vector2i(2, 2))
+		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "possess":
+		main.faith = 400.0
+		var pf: Follower = main.followers[0]
+		pf.position = GameMap.cell_to_world(home + Vector2i(-2, 3))
+		pf.rotation.y = 0.0
+		main.start_possession(pf)
+		main.faith = 400.0
+	if args.size() > 1 and args[1] == "traps":
+		main.offerings = 2000
+		for i in 3:
+			var tcl: Vector2i = home + Vector2i(i, 4)
+			main.map.set_tile(tcl, Tiles.CLAIMED)
+			main.place_room(tcl, [Rooms.SPIKES, Rooms.GAZE, Rooms.STATUE][i])
+		for i in 3:
+			main.map.set_tile(home + Vector2i(i, 5), Tiles.CLAIMED)
+		main.rig.position = GameMap.cell_to_world(home + Vector2i(1, 5))
+		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "paused":
+		main.toggle_pause()
+	if args.size() > 1 and args[1] == "relic":
+		main.map.reveal_all()
+		var rc: Vector2i = main.map.relics.keys()[0]
+		main.rig.position = GameMap.cell_to_world(rc)
+		main.rig.zoom = 6.0
+		main.cycle_speed()
+	if args.size() > 1 and args[1] == "help":
+		main.toggle_help()
+	if args.size() > 1 and args[1] == "won":
+		main.poseidon.take_damage(1e6)
+		main.damage_rival_throne(1e6)
 	for i in 10:
 		await process_frame
 	root.get_texture().get_image().save_png(out)

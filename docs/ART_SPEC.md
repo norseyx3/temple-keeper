@@ -2,6 +2,12 @@
 
 Drop PNG files into `art/tiles/` with the exact names below. The game picks them up automatically; any file that is missing falls back to a flat placeholder colour. Open the project in the Godot editor once after adding files so Godot imports them, then press Play.
 
+## Naming: one set per god
+
+Anything that belongs to one god starts with that god's name, so more gods can be added later without renaming: `zeus_floor.png`, `zeus_throne.png`, `zeus_wall_top.png`, `zeus_wall_side.png`, `poseidon_floor.png`, `poseidon_throne.png`. A new god gets the same files with its own name (for example `hades_floor.png`). Shared things like rock, gold, water and the rooms have no god in the name.
+
+(The old names `claimed.png`, `fortified_top.png` and so on still work, but use the new ones.)
+
 ## The basics
 
 | Setting | Value |
@@ -16,28 +22,54 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 
 ## Files
 
-| File | Size | What it is | Notes |
-| --- | --- | --- | --- |
-| `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
-| `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
-| `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
-| `bedrock_side.png` | 32x48 | Wall face of bedrock | |
-| `fortified_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
-| `fortified_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
-| `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
-| `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
-| `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
-| `claimed.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
-| `throne_floor.png` | 32x32 | The 3x3 floor under the Throne | Richer marble, storm-blue inlay, perhaps a lightning motif. |
-| `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
-| `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
-| `rival_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
-| `rival_throne_floor.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
-| `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
-| `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
-| `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
-| `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
-| `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 15 are done and 20 still need drawing.
+
+| Status | File | Size | What it is | Notes |
+| --- | --- | --- | --- | --- |
+| Done | `rock_top.png` | 32x32 | Top of diggable rock, seen from above | Paint it dark. It is most of the screen, and dark tops make the dug-out temple pop. |
+| Done | `rock_side.png` | 32x48 | Wall face of diggable rock | Top row of pixels = top of the wall. Rough, cracked, earthy. |
+| Done | `bedrock_top.png` | 32x32 | Top of undiggable rock | Must read as "can't dig" at a glance: darker, smoother or crystalline. |
+| Done | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
+| Done | `zeus_wall_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
+| Done | `zeus_wall_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
+| Done | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
+| Done | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
+| Done | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Blue-green, glinting (ian's look); must read differently from gold and from ivy. |
+| Done | `orichalcum_side.png` | 32x48 | Wall face of an orichalcum seam | Same metal seen from the side. |
+| Done | `dirt.png` | 32x32 | Floor that's been dug but not claimed | Rough, brown, a bit messy. |
+| Done | `zeus_floor.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
+| Done | `zeus_throne.png` | 96x96 (or 32x32) | The 3x3 floor under the Throne | One 96x96 picture is cut across the nine tiles; a 32x32 tile repeats on each. |
+| Done | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
+| Needed | `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
+| Needed | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
+| Needed | `poseidon_throne.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
+| Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
+| Needed | `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
+| Needed | `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
+| Needed | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
+| Needed | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
+| Needed | `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
+| Needed | `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
+| Needed | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
+| Needed | `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
+| Optional | `unknown_top.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Not needed: the game darkens unexplored rock itself. Only draw these for a different look. |
+| Needed | `room_door.png` | 32x32 | Floor under a Bronze Door | Bronze threshold plate. The door frame is drawn on top. |
+| Needed | `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
+| Needed | `room_forge.png` | 32x32 | Forge floor | Scorched flagstones, soot, a few ember cracks. The anvil and hearth are drawn on top. |
+| Needed | `room_sentry.png` | 32x32 | Sentry Post floor | Plain stone with a bronze ring where the sentry stands. |
+| Done | `bridge.png` | 32x32 | Bridge planks over water | Wooden planks running left-right with dark gaps; the game adds the seams between tiles. |
+| Needed | `trap_fire.png` | 32x32 | Greek Fire trap floor | Flagstone with a bronze nozzle grate and scorch marks. |
+| Needed | `trap_boulder.png` | 32x32 | Rolling Boulder trap floor | Flagstone with a groove or ramp lip; the boulder is drawn by the game. |
+
+## What to draw next
+
+In rough order of how much screen they cover:
+
+1. `gate_floor.png`.
+2. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
+3. `poseidon_floor.png`, `poseidon_throne.png`.
+4. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
+5. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder`.
 
 ## Style guide
 
@@ -46,10 +78,64 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 - **Zeus's temple:** white and cream marble, bronze trim, storm blue accents. **The mountain:** warm greys and browns.
 - **Read from far away.** The camera usually shows tiles at about 40 to 70 px on screen, so big shapes beat fine detail.
 
-## Tools
+## Making tiles in LibreSprite
 
-[LibreSprite](https://libresprite.github.io/) and [Piskel](https://www.piskelapp.com/) are free; [Aseprite](https://www.aseprite.org/) is the paid favourite. Set the canvas to the size in the table and turn on tiled preview mode to check seams.
+LibreSprite is free and works well for this. [Piskel](https://www.piskelapp.com/) and [Aseprite](https://www.aseprite.org/) work the same way if you ever switch.
 
-## Coming later
+**One-time setup**
 
-Random variants (`rock_side_2.png`, `rock_side_3.png`) to break up repetition, rival-faith claimed floor, room furniture models (beds, trees, altars) and doors. These names aren't wired up yet.
+1. Open LibreSprite and go to **Edit > Preferences > Grid & Background**. Set the grid to 8 x 8 so you can see quarters of a tile.
+2. Make a palette: open any tile, pick your 16 to 32 colours, then **Palette > Save Palette** (the menu on the palette strip) as `temple.gpl`. Load it for every new tile so the set matches.
+
+**Making one tile**
+
+1. **File > New** (Ctrl+N). Width and height from the Files table: **32 x 32** for tops and floors, **32 x 48** for wall sides. Colour mode **RGBA**, background **Transparent** (it doesn't matter for floors since you fill every pixel).
+2. Zoom in (scroll wheel or the number keys) and draw with the **Pencil** (B). Leave anti-aliasing off; every pixel should be a single solid colour.
+3. Check the seams: **View > Tiled Mode > Tile in both axes**. The tile repeats around itself, so any edge that doesn't line up shows straight away. Turn it off the same way.
+4. **File > Save As**, set the file type to **PNG**, and save straight into the game's `temple-keeper/art/tiles/` folder with the exact name from the Files table, for example `zeus_floor.png`. Lower case, underscores, no spaces.
+5. Also keep a `.ase` copy (Save As again with `.ase`) somewhere outside the game folder if you want layers later. The game only reads the PNGs.
+
+**Seeing it in the game**
+
+Open the project in Godot once after adding or changing PNGs so it imports them (it does this automatically when the editor opens), then run the game. Any name the game doesn't recognise is simply ignored, and a missing file falls back to the built-in placeholder, so you can do tiles one at a time.
+
+**Tips**
+
+- Start with `rock_top.png`, `rock_side.png` and `zeus_floor.png`. They cover most of the screen.
+- Fortified walls now fill in the corner where two fortified walls meet, so `zeus_wall_top.png` and `zeus_wall_side.png` show up as solid runs. Make sure their edges tile cleanly in every direction.
+- Keep wall sides darker at the very bottom row only if you like a grounded look; avoid a light direction otherwise.
+
+## Sounds
+
+The game makes simple placeholder sounds from sine waves and noise. To replace one, put a `.wav` or `.ogg` with the same name in `art/sounds/`. Short (under 1 second), mono is fine.
+
+`dig`, `rock_break`, `gold`, `claim`, `hit`, `lightning`, `thunderclap`, `summon`, `favor`, `chime` (level up, new follower, convert), `alarm` (raids, Throne attacked), `death`, `pickup`, `drop`, `lock` (prisoner locked up), `victory`, `defeat`.
+
+## Joined wall tops
+
+`zeus_wall_top.png` is drawn once, as a wall running left to right: the top 5 rows are the edge band (row 0 is the outer edge), the middle holds the spine and the medallion. The game cuts every joined piece from it, so keep:
+- the band in rows 0 to 4 (the bottom 5 rows are not used; the band is mirrored there),
+- the spine colour at pixel (0, 15),
+- the medallion within columns 13 to 18, rows 12 to 19, in colours lighter than the stone.
+
+## Variants
+
+Any tile can have extra looks: save them next to the base file with `_2`, `_3`, and so on up to `_9`, e.g. `rock_top_2.png`, `rock_side_3.png`, `zeus_wall_side_4.png`, `zeus_floor_2.png`. Numbers must run without gaps. Each tile on the map always picks the same look.
+
+- By default every look is equally common (the ivy walls work this way).
+- To make variants rare, raise the base look's share in `scripts/config.gd`, `TILE_BASE_WEIGHT`. Rock is set to 15, so each rock variant shows up on about 1 tile in 18.
+- For a block, a variant can change just the top or just the side; the other one falls back to the base PNG.
+
+The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy walls (`zeus_wall_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
+
+## Coming later (not loadable yet)
+
+These are still built from simple 3D shapes in code. The game can't load art for them yet, so there's no need to draw them now; this list is here so you can plan.
+
+- **Units:** Zeus, Acolyte, Hoplite, Oracle, Archer, Supplicant, Cyclops, Centaur; rival side Raider, Priest, Poseidon, Harpooner, Digger, Breaker, Siren, Rider, Wyrm, Minotaur. Likely format: small sprite sheets (front, back, side; idle, walk, attack), size to be decided.
+- **Room furniture:** beds, olive trees, altars, training dummies, archery targets, anvil and hearth, cages, the Statue of Zeus, the Pilgrim Gate, both Thrones, Bronze Door frame.
+- **Trap pieces:** spikes, fire jet, Gorgon head, boulder.
+- **Pickups and effects:** gold piles, olives, spoils, lightning, petrified statues.
+- **Interface:** room and power icons for the side panel (likely 24x24 or 32x32).
+
+Say which of these you'd like to start on and the game will get a loader for it first.

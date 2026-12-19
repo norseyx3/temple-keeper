@@ -4,13 +4,37 @@ extends RefCounted
 ## otherwise the tile falls back to a flat placeholder colour. See docs/ART_SPEC.md.
 
 const ART_DIR := "res://art/tiles/"
+## Art belonging to one god is named after the god (v0.4.145, ian): zeus_floor.png, not
+## claimed.png. Internal tile key -> file name prefix. Old names still load as a fallback.
+const GOD_FILES := {
+	"rival_throne_floor": "poseidon_throne",
+	"rival_floor": "poseidon_floor",
+	"throne_floor": "zeus_throne",
+	"claimed": "zeus_floor",
+	"fortified": "zeus_wall",
+}
+
+
+static func path(name: String) -> String:
+	## The PNG for an art name (e.g. "fortified_top_2" -> zeus_wall_top_2.png), or "" if none.
+	for old in GOD_FILES:
+		if name == old or name.begins_with(old + "_"):
+			var p: String = ART_DIR + GOD_FILES[old] + name.substr(old.length()) + ".png"
+			if ResourceLoader.exists(p):
+				return p
+			break
+	var legacy := ART_DIR + name + ".png"
+	return legacy if ResourceLoader.exists(legacy) else ""
+
+static func has(name: String) -> bool:
+	return path(name) != ""
 
 
 static func material(file_name: String, fallback: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	var path := ART_DIR + file_name + ".png"
-	if ResourceLoader.exists(path):
-		m.albedo_texture = load(path)
+	var p := path(file_name)
+	if p != "":
+		m.albedo_texture = load(p)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	else:
 		m.albedo_color = fallback
@@ -29,7 +53,29 @@ static func overlay_material(c: Color) -> StandardMaterial3D:
 	return m
 
 
-static func block_mesh(key: String, color: Color, h: float) -> ArrayMesh:
+static func variant_count(key: String, block: bool) -> int:
+	## How many looks a tile has: the base PNG plus <name>_2.png, _3 ... (stops at the first gap).
+	var n := 1
+	while n < 9:
+		var v := n + 1
+		var names := [key + "_top_%d" % v, key + "_side_%d" % v] if block else [key + "_%d" % v]
+		var found := false
+		for nm in names:
+			if has(nm):
+				found = true
+		if not found:
+			break
+		n = v
+	return n
+
+
+static func _variant_file(name: String, v: int) -> String:
+	if v > 1 and has(name + "_%d" % v):
+		return name + "_%d" % v
+	return name
+
+
+static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null) -> ArrayMesh:
 	## A 1 x h x 1 block. Surface 0 = top (<key>_top.png), surface 1 = sides (<key>_side.png).
 	var mesh := ArrayMesh.new()
 	var top := SurfaceTool.new()
@@ -43,26 +89,63 @@ static func block_mesh(key: String, color: Color, h: float) -> ArrayMesh:
 		var c: Vector3 = n * 0.5
 		var up := Vector3(0, h, 0)
 		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
+		# A skirt below floor level, so walls meet the sunken water with no gap (v0.4.159).
+		var down := Vector3(0, -0.2, 0)
+		_quad(sides, c - r * 0.5, c + r * 0.5, c + r * 0.5 + down, c - r * 0.5 + down, n, true)
 	sides.commit(mesh)
-	mesh.surface_set_material(0, material(key + "_top", color.darkened(0.45)))
-	mesh.surface_set_material(1, material(key + "_side", color.darkened(0.15)))
+	var top_mat := block_material(_variant_file(key + "_top", v), color.darkened(0.45), top_tex)
+	mesh.surface_set_material(0, top_mat)
+	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15)))
 	return mesh
 
 
-static func floor_mesh(key: String, color: Color, y: float) -> ArrayMesh:
+const BLOCK_SHADER := preload("res://shaders/block.gdshader")
+const WATER_SHADER := preload("res://shaders/water.gdshader")
+
+static func block_material(file_name: String, fallback: Color, tex: Texture2D = null) -> ShaderMaterial:
+	## Blocks use a shader that darkens edges and corners per tile (see shaders/block.gdshader).
+	var m := ShaderMaterial.new()
+	m.shader = BLOCK_SHADER
+	var p := path(file_name)
+	if tex == null and p != "":
+		tex = load(p)
+	m.set_shader_parameter("use_tex", tex != null)
+	if tex:
+		m.set_shader_parameter("tex", tex)
+	else:
+		m.set_shader_parameter("tint", fallback)
+	return m
+
+
+static func floor_mesh(key: String, color: Color, y: float, v := 1) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_quad(st, Vector3(-0.5, y, -0.5), Vector3(0.5, y, -0.5), Vector3(0.5, y, 0.5), Vector3(-0.5, y, 0.5), Vector3.UP)
 	st.commit(mesh)
-	mesh.surface_set_material(0, material(key, color))
+	if key == "water":
+		var wm := ShaderMaterial.new()
+		wm.shader = WATER_SHADER
+		var wp := path(_variant_file(key, v))
+		wm.set_shader_parameter("use_tex", wp != "")
+		if wp != "":
+			wm.set_shader_parameter("tex", load(wp))
+		else:
+			wm.set_shader_parameter("tint", color)
+		mesh.surface_set_material(0, wm)
+		return mesh
+	mesh.surface_set_material(0, material(_variant_file(key, v), color))
 	return mesh
 
 
-static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, bottom_row := false) -> void:
 	# a = top-left, b = top-right, c = bottom-right, d = bottom-left (as seen from outside).
+	# bottom_row stretches the texture's last row over the quad (for skirts below the floor).
 	var verts := [a, b, c, a, c, d]
 	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]
+	if bottom_row:
+		for i in uvs.size():
+			uvs[i].y = 0.995
 	for i in 6:
 		st.set_normal(n)
 		st.set_uv(uvs[i])
