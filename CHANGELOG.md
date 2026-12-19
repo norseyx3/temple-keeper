@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.157: Wooden bridge (iteration)
+- Hya's bridge.png is in. Planks always run across the bridge: east-west bridges use the art turned a quarter.
+- Bridges now have wooden posts and a rail along every side that faces water.
+- The old drawn plank seams only show when there is no bridge art.
+
 ## v0.4.156: Water and a darker game (iteration)
 - Hya's water.png is in.
 - The whole game is a little darker by default (Hya's ask). Options has a new Brightness slider (0.4 to 1.3, default 0.7). It darkens colours evenly and adds a touch of saturation so the art stays rich.

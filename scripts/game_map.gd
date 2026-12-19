@@ -1059,6 +1059,8 @@ func _redraw() -> void:
 			var key: String = Tiles.INFO[t]["name"]
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
+			elif t == Tiles.BRIDGE and _bridge_art and not Tiles.is_walkable(get_tile(c + Vector2i(0, -1))) and not Tiles.is_walkable(get_tile(c + Vector2i(0, 1))):
+				key = "bridge@r"   # an east-west bridge: planks turned to run across it
 			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
 				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
@@ -1085,12 +1087,27 @@ func _redraw() -> void:
 	# A bronze-banded course on Cyclopean walls (v0.4.140).
 	for c in cyclopean:
 		per_key["cyclopean_band"].append(cell_to_world(c) + Vector3(0, Config.WALL_HEIGHT + 0.02, 0))
-	# Plank seams on bridges (v0.4.121).
+	# Bridges: plank seams when there is no bridge art, and posts and rails along the water (v0.4.157).
+	var posts := {}
 	for y in height:
 		for x in width:
-			if tiles[y * width + x] == Tiles.BRIDGE:
+			if tiles[y * width + x] != Tiles.BRIDGE:
+				continue
+			var bc := Vector2i(x, y)
+			if not _bridge_art:
 				for dz in [-0.25, 0.0, 0.25]:
-					per_key["bridge_seam"].append(cell_to_world(Vector2i(x, y)) + Vector3(0, 0.01, dz))
+					per_key["bridge_seam"].append(cell_to_world(bc) + Vector3(0, 0.01, dz))
+			for d in _FACES:
+				if get_tile(bc + d) != Tiles.WATER:
+					continue
+				var edge := cell_to_world(bc) + Vector3(d.x, 0, d.y) * 0.46
+				var basis := Basis() if d.y != 0 else Basis(Vector3.UP, PI / 2)
+				per_key["bridge_rail"].append(Transform3D(basis, edge + Vector3(0, 0.32, 0)))
+				var along := Vector3(absi(d.y), 0, absi(d.x)) * 0.46
+				for p in [edge - along, edge + along]:
+					posts[Vector3i(roundi(p.x * 100), 0, roundi(p.z * 100))] = p
+	for p in posts.values():
+		per_key["bridge_post"].append(p + Vector3(0, 0.2, 0))
 	# Broken columns mark ancient ruins you have seen but not yet claimed.
 	for c in ruins:
 		if is_revealed(c) and (c.x + c.y) % 2 == 0:
@@ -1137,6 +1154,8 @@ func _add_variants(key: String, block: bool, color: Color, y: float) -> void:
 		_layers[key + "#%d" % v] = _make_layer(mesh)
 
 const IVY_FOR_VARIANT := [0, 1, 0, 1, 2, 3, 2, 1, 0, 3]   # wall-side look -> ivy on its top
+
+var _bridge_art := false
 
 func _drawn_block(c: Vector2i) -> bool:
 	## Whether a block is drawn on this tile (unexplored floor is drawn as rock too).
@@ -1339,6 +1358,28 @@ func _build_layers() -> void:
 	sm2.albedo_color = Color(0.25, 0.17, 0.1)
 	seam.material = sm2
 	_layers["bridge_seam"] = _make_layer(seam)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.30, 0.19, 0.11)
+	wood.roughness = 0.95
+	var post := BoxMesh.new()
+	post.size = Vector3(0.09, 0.4, 0.09)
+	post.material = wood
+	_layers["bridge_post"] = _make_layer(post)
+	var rail := BoxMesh.new()
+	rail.size = Vector3(0.96, 0.05, 0.05)
+	rail.material = wood
+	_layers["bridge_rail"] = _make_layer(rail)
+	# Bridge art runs its planks left to right; east-west bridges use it turned a quarter.
+	_bridge_art = TileArt.has("bridge")
+	if _bridge_art:
+		var bimg: Image = (load(TileArt.path("bridge")) as Texture2D).get_image()
+		if bimg.is_compressed():
+			bimg.decompress()
+		bimg.rotate_90(CLOCKWISE)
+		var bmesh := TileArt.floor_mesh("bridge", Tiles.INFO[Tiles.BRIDGE]["color"], 0.0)
+		var bmat: StandardMaterial3D = bmesh.surface_get_material(0)
+		bmat.albedo_texture = ImageTexture.create_from_image(bimg)
+		_layers["bridge@r"] = _make_layer(bmesh)
 	var band := BoxMesh.new()
 	band.size = Vector3(0.5, 0.05, 0.5)
 	var bm3 := StandardMaterial3D.new()

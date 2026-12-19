@@ -22,7 +22,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## Files
 
-**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 14 are done and 21 still need drawing.
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 15 are done and 20 still need drawing.
 
 | Status | File | Size | What it is | Notes |
 | --- | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Needed | `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
 | Needed | `room_forge.png` | 32x32 | Forge floor | Scorched flagstones, soot, a few ember cracks. The anvil and hearth are drawn on top. |
 | Needed | `room_sentry.png` | 32x32 | Sentry Post floor | Plain stone with a bronze ring where the sentry stands. |
-| Needed | `bridge.png` | 32x32 | Bridge planks over water | Wooden planks running left-right with dark gaps; the game adds the seams between tiles. |
+| Done | `bridge.png` | 32x32 | Bridge planks over water | Wooden planks running left-right with dark gaps; the game adds the seams between tiles. |
 | Needed | `trap_fire.png` | 32x32 | Greek Fire trap floor | Flagstone with a bronze nozzle grate and scorch marks. |
 | Needed | `trap_boulder.png` | 32x32 | Rolling Boulder trap floor | Flagstone with a groove or ramp lip; the boulder is drawn by the game. |
 
