@@ -89,6 +89,9 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 		var c: Vector3 = n * 0.5
 		var up := Vector3(0, h, 0)
 		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
+		# A skirt below floor level, so walls meet the sunken water with no gap (v0.4.159).
+		var down := Vector3(0, -0.2, 0)
+		_quad(sides, c - r * 0.5, c + r * 0.5, c + r * 0.5 + down, c - r * 0.5 + down, n, true)
 	sides.commit(mesh)
 	var top_mat := block_material(_variant_file(key + "_top", v), color.darkened(0.45), top_tex)
 	mesh.surface_set_material(0, top_mat)
@@ -97,6 +100,7 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 
 
 const BLOCK_SHADER := preload("res://shaders/block.gdshader")
+const WATER_SHADER := preload("res://shaders/water.gdshader")
 
 static func block_material(file_name: String, fallback: Color, tex: Texture2D = null) -> ShaderMaterial:
 	## Blocks use a shader that darkens edges and corners per tile (see shaders/block.gdshader).
@@ -119,14 +123,29 @@ static func floor_mesh(key: String, color: Color, y: float, v := 1) -> ArrayMesh
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_quad(st, Vector3(-0.5, y, -0.5), Vector3(0.5, y, -0.5), Vector3(0.5, y, 0.5), Vector3(-0.5, y, 0.5), Vector3.UP)
 	st.commit(mesh)
+	if key == "water":
+		var wm := ShaderMaterial.new()
+		wm.shader = WATER_SHADER
+		var wp := path(_variant_file(key, v))
+		wm.set_shader_parameter("use_tex", wp != "")
+		if wp != "":
+			wm.set_shader_parameter("tex", load(wp))
+		else:
+			wm.set_shader_parameter("tint", color)
+		mesh.surface_set_material(0, wm)
+		return mesh
 	mesh.surface_set_material(0, material(_variant_file(key, v), color))
 	return mesh
 
 
-static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, bottom_row := false) -> void:
 	# a = top-left, b = top-right, c = bottom-right, d = bottom-left (as seen from outside).
+	# bottom_row stretches the texture's last row over the quad (for skirts below the floor).
 	var verts := [a, b, c, a, c, d]
 	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]
+	if bottom_row:
+		for i in uvs.size():
+			uvs[i].y = 0.995
 	for i in 6:
 		st.set_normal(n)
 		st.set_uv(uvs[i])

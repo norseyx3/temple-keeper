@@ -1103,6 +1103,7 @@ func _redraw() -> void:
 				var edge := cell_to_world(bc) + Vector3(d.x, 0, d.y) * 0.46
 				var basis := Basis() if d.y != 0 else Basis(Vector3.UP, PI / 2)
 				per_key["bridge_rail"].append(Transform3D(basis, edge + Vector3(0, 0.32, 0)))
+				per_key["bridge_beam"].append(Transform3D(basis, cell_to_world(bc) + Vector3(d.x, 0, d.y) * 0.49 + Vector3(0, -0.07, 0)))
 				var along := Vector3(absi(d.y), 0, absi(d.x)) * 0.46
 				for p in [edge - along, edge + along]:
 					posts[Vector3i(roundi(p.x * 100), 0, roundi(p.z * 100))] = p
@@ -1361,6 +1362,14 @@ func _build_layers() -> void:
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.30, 0.19, 0.11)
 	wood.roughness = 0.95
+	if TileArt.has("bridge"):
+		# Posts and rails wear the bridge planks, at the same pixel size as the tiles.
+		wood.albedo_color = Color.WHITE
+		wood.albedo_texture = load(TileArt.path("bridge"))
+		wood.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		wood.uv1_triplanar = true
+		wood.uv1_world_triplanar = true
+		wood.uv1_scale = Vector3.ONE
 	var post := BoxMesh.new()
 	post.size = Vector3(0.09, 0.4, 0.09)
 	post.material = wood
@@ -1369,6 +1378,10 @@ func _build_layers() -> void:
 	rail.size = Vector3(0.96, 0.05, 0.05)
 	rail.material = wood
 	_layers["bridge_rail"] = _make_layer(rail)
+	var beam := BoxMesh.new()   # the side of the deck, down to the water, so there's no dark gap under it
+	beam.size = Vector3(1.0, 0.16, 0.04)
+	beam.material = wood
+	_layers["bridge_beam"] = _make_layer(beam)
 	# Bridge art runs its planks left to right; east-west bridges use it turned a quarter.
 	_bridge_art = TileArt.has("bridge")
 	if _bridge_art:

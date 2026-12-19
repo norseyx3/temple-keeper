@@ -41,5 +41,17 @@ for plank in range(4):
     # a nail at each board end, beside the joint
     px[(joint - 2) % 32, y0 + 3] = NAIL + (255,)
     px[(joint + 2) % 32, y0 + 3] = NAIL + (255,)
+# Dithering (light touch): every other pixel just inside each plank's light top edge and
+# dark bottom edge takes that edge's colour, and grain lines fade out with one dithered pixel.
+for plank in range(4):
+    y0 = plank * 8
+    joint = [9, 25, 3, 18][plank]
+    for x in range(32):
+        if abs(x - joint) <= 1:
+            continue
+        if (x + plank) % 2 == 0 and px[x, y0 + 1][:3] == MID:
+            px[x, y0 + 1] = LIGHT + (255,)
+        if (x + plank) % 2 == 1 and px[x, y0 + 5][:3] == MID:
+            px[x, y0 + 5] = DARK + (255,)
 im.save("art/tiles/bridge.png")
 im.resize((256, 256), Image.NEAREST).save("/tmp/bridge_zoom.png")

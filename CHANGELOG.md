@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.159: Animated water, textured rails, no wall gaps (iteration)
+- Water is animated: the texture drifts slowly with a gentle sway, moving in whole pixels so it stays crisp (shaders/water.gdshader). It's also continuous across a whole lake now.
+- Bridge posts and rails use the bridge's plank texture at the same pixel size as the tiles. The deck has wooden sides down to the water.
+- Light dithering on the bridge planks along each plank's light and dark edge.
+- Fixed the black gaps where walls meet water: wall faces now reach below the sunken water surface.
+
 ## v0.4.158: Cleaner bridge planks (iteration)
 - The bridge tile was redrawn from Hya's palette as four clean planks: light top edge, dark bottom edge, a dark gap between boards, long grain lines, staggered joints and a nail at each board end.
 - tools/make_bridge.py makes it; Hya's first version is kept in project files.
