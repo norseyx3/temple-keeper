@@ -107,8 +107,19 @@ func _run() -> void:
 		while main.map.get_tile(Vector2i(bx, by)) == Tiles.WATER:
 			main.place_room(Vector2i(bx, by), Rooms.BRIDGE)
 			bx += 1
+		if args.size() > 2 and args[2] == "turn":
+			# A branch going south from the bridge (a T), which then turns east (an L).
+			for wy in range(1, 6):
+				for wx in range(1, 9):
+					main.map.set_tile(Vector2i(x0 + wx, by + wy), Tiles.WATER)
+			for k in range(1, 4):
+				if main.map.get_tile(Vector2i(x0 + 3, by + k)) == Tiles.WATER:
+					main.map.set_tile(Vector2i(x0 + 3, by + k), Tiles.BRIDGE)
+			for k in range(4, 6):
+				if main.map.get_tile(Vector2i(x0 + k, by + 3)) == Tiles.WATER:
+					main.map.set_tile(Vector2i(x0 + k, by + 3), Tiles.BRIDGE)
 		main.map.reveal_circle(Vector2i(x0 + 4, by), 7.0)
-		main.rig.position = GameMap.cell_to_world(Vector2i(x0 + 4, by))
+		main.rig.position = GameMap.cell_to_world(Vector2i(x0 + 4, by + (2 if args.size() > 2 else 0)))
 		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "raidarrow":
 		main.raid_party.append_array(main.send_raid())

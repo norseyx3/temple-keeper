@@ -1059,7 +1059,7 @@ func _redraw() -> void:
 			var key: String = Tiles.INFO[t]["name"]
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
-			elif t == Tiles.BRIDGE and _bridge_art and not Tiles.is_walkable(get_tile(c + Vector2i(0, -1))) and not Tiles.is_walkable(get_tile(c + Vector2i(0, 1))):
+			elif t == Tiles.BRIDGE and _bridge_art and _bridge_runs_east_west(c):
 				key = "bridge@r"   # an east-west bridge: planks turned to run across it
 			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
 				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
@@ -1157,6 +1157,16 @@ func _add_variants(key: String, block: bool, color: Color, y: float) -> void:
 const IVY_FOR_VARIANT := [0, 1, 0, 1, 2, 3, 2, 1, 0, 3]   # wall-side look -> ivy on its top
 
 var _bridge_art := false
+
+func _bridge_runs_east_west(c: Vector2i) -> bool:
+	## Which way a bridge tile runs, from where it connects: more links east-west than
+	## north-south. A T keeps its main line; a corner follows the bridge (not the shore).
+	var link := func(n: Vector2i) -> int:
+		var nt := get_tile(n)
+		return 2 if nt == Tiles.BRIDGE else (1 if Tiles.is_walkable(nt) else 0)
+	var ew: int = link.call(c + Vector2i(1, 0)) + link.call(c + Vector2i(-1, 0))
+	var ns: int = link.call(c + Vector2i(0, 1)) + link.call(c + Vector2i(0, -1))
+	return ew > ns
 
 func _drawn_block(c: Vector2i) -> bool:
 	## Whether a block is drawn on this tile (unexplored floor is drawn as rock too).

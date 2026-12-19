@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.160: Bridges that turn (iteration)
+- Bridge planks now follow the bridge through turns and junctions. Each tile counts its links (bridge links count double), so a T keeps its main line, the branch runs its own way, and corners follow the bridge, not the shore.
+- Rails and posts already went along every edge facing water, including dead ends.
+- Screenshot mode "bridge turn" builds a T and an L to check.
+
 ## v0.4.159: Animated water, textured rails, no wall gaps (iteration)
 - Water is animated: the texture drifts slowly with a gentle sway, moving in whole pixels so it stays crisp (shaders/water.gdshader). It's also continuous across a whole lake now.
 - Bridge posts and rails use the bridge's plank texture at the same pixel size as the tiles. The deck has wooden sides down to the water.
