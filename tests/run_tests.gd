@@ -795,6 +795,23 @@ func _rival_faith() -> void:
 		kinds[f.kind] = true
 	check(kinds.has(Follower.Kind.ORACLE), "A converted priest becomes an Oracle")
 	check(main.prison_space() == 2, "Cells freed after conversion")
+	# Enslaving (Hya, v0.4.161): any captive becomes a Bound Acolyte, faster.
+	main.toggle_enslave()
+	check(main.enslave and main.captive_rate() > 1.5, "Penitentiary set to enslave works faster (x%.1f)" % main.captive_rate())
+	var sl_e: Enemy = main.spawn_enemy(Enemy.Kind.HARPOONER, home + Vector2i(2, 3))
+	sl_e.take_damage(100000.0)
+	check(sl_e.subdued, "Harpooner knocked out")
+	main.pick_up(sl_e)
+	check(main.drop_at(cells[0]), "Harpooner dropped in a cell")
+	var ac_before: int = main.acolytes.size()
+	var fo_before: int = main.followers.size()
+	sl_e.convert_left = 0.05
+	await frames(10)
+	check(main.acolytes.size() == ac_before + 1 and main.followers.size() == fo_before, "An enslaved Harpooner becomes an Acolyte, not an Archer")
+	var bound_a: Acolyte = main.acolytes[main.acolytes.size() - 1]
+	check(bound_a.bound and bound_a.work_mult() < 1.0, "Bound Acolytes work a little slower (x%.2f)" % bound_a.work_mult())
+	main.toggle_enslave()
+	check(not main.enslave, "Penitentiary set back to convert")
 
 	# Call to Arms sends every follower to one spot (once enough Faith has been earned).
 	main.faith = 0.0

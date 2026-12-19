@@ -365,6 +365,8 @@ const CAPTIVE_TIME := 40.0       # seconds a knocked-out raider lies there befor
 const PREACH_CHANCE := 0.35        # an Oracle with captives to preach to goes to them this often (v0.4.112)
 const PREACH_MULT := 2.0           # conversion speed while an Oracle preaches beside the cell
 const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining your faith
+const ENSLAVE_TIME := 45.0       # seconds to break a captive into a Bound Acolyte instead (v0.4.161)
+const BOUND_WORK := 0.85         # Bound Acolytes work a little slower than willing ones
 
 # Exploration (v0.4.3)
 const FOG_OF_WAR := true          # rock you have not dug near stays dark and hides what is inside

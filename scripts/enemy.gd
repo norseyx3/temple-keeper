@@ -461,7 +461,7 @@ func die() -> void:
 func _captive_tick(delta: float) -> void:
 	if cell_in_prison.x >= 0:
 		convert_left -= delta * map.room_mult(cell_in_prison) \
-			* (Config.PREACH_MULT if game.preached_to(cell_in_prison) else 1.0)   # neat, walled cells convert faster; Oracles preaching help
+			* game.captive_rate() * (Config.PREACH_MULT if game.preached_to(cell_in_prison) else 1.0)   # neat, walled cells convert faster; Oracles preaching help
 		if convert_left <= 0.0:
 			game.convert_prisoner(self)
 	elif carrier == null or not is_instance_valid(carrier):

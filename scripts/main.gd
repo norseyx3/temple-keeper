@@ -505,6 +505,7 @@ func raise_wyrm() -> Enemy:
 	return w
 
 var last_stand := false
+var enslave := false   # Penitentiary order: false = convert captives to followers, true = enslave them as Bound Acolytes (Hya, v0.4.161)
 
 func call_last_stand() -> int:
 	## His Throne nearly broken, Poseidon recalls every raider to defend it (v0.4.125).
@@ -1780,9 +1781,30 @@ func follower_kind_for(e: Enemy) -> int:
 		return Follower.Kind.CENTAUR
 	return Follower.Kind.HOPLITE
 
+func toggle_enslave() -> void:
+	enslave = not enslave
+	Sfx.ui("click")
+	announce("Penitentiary order: %s." % ("enslave captives as Bound Acolytes" if enslave else "convert captives to your faith"), Color(0.9, 0.8, 0.6))
+
+func captive_rate() -> float:
+	## How fast a cell works on its captive: enslaving breaks a will faster than winning a heart.
+	return Config.CONVERT_TIME / Config.ENSLAVE_TIME if enslave else 1.0
+
 func convert_prisoner(e: Enemy) -> void:
 	var kind := follower_kind_for(e)   # a reformed Breaker swings a hammer as a Cyclops; a Rider becomes a Centaur
 	var c := e.cell_in_prison
+	if enslave:
+		map.release_spot(c, e)
+		enemies.erase(e)
+		hand.erase(e)
+		var at := GameMap.cell_to_world(c)
+		e.queue_free()
+		var b := spawn_acolyte(c)
+		b.set_bound(true)
+		stats["converted"] += 1
+		Sfx.at("hit", at, -6.0)
+		announce("A %s has been broken in your Penitentiary and toils as a Bound Acolyte." % e.kind_name(), Color(0.85, 0.75, 0.6), at)
+		return
 	if e.kind == Enemy.Kind.DIGGER:
 		# A converted Tide Digger becomes one of your Acolytes.
 		map.release_spot(c, e)
@@ -2908,7 +2930,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
-[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
+[b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""

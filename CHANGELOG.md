@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.161: Enslave captives as Acolytes (iteration)
+- New Penitentiary order, set with the "Captives:" button in the Rooms tab (Hya's call: followers can be converted or enslaved into Acolytes).
+  - Convert (default): as before, captives join you as followers after 90s (Tide Diggers become Acolytes).
+  - Enslave: any captive is broken in 45s and becomes a Bound Acolyte. Bound Acolytes wear iron shackles and a duller robe, and dig/claim/fortify 15% slower than willing ones.
+- Oracles preaching and neat walled cells speed up both orders. The order and Bound status are saved.
+
 ## v0.4.160: Bridges that turn (iteration)
 - Bridge planks now follow the bridge through turns and junctions. Each tile counts its links (bridge links count double), so a T keeps its main line, the branch runs its own way, and corners follow the bridge, not the shore.
 - Rails and posts already went along every edge facing water, including dead ends.

@@ -25,6 +25,7 @@ var _room_counts := {}
 var _power_buttons := {}
 var _follower_rows := {}
 var _renown_label: Label
+var _enslave_button: Button
 var _research_label: Label
 var _map_timer := 0.0
 var _log: VBoxContainer
@@ -196,6 +197,11 @@ func _rooms_tab() -> Control:
 	_research_label.add_theme_font_size_override("font_size", 12)
 	_research_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
 	box.add_child(_research_label)
+	_enslave_button = _button("", false)
+	_enslave_button.add_theme_font_size_override("font_size", 12)
+	_enslave_button.tooltip_text = "Penitentiary order. Convert: captives join you as followers in 90s.\nEnslave: any captive is broken in 45s into a Bound Acolyte (digs and claims 15% slower)."
+	_enslave_button.pressed.connect(func(): game.toggle_enslave())
+	box.add_child(_enslave_button)
 	var tools := HBoxContainer.new()
 	var sell := _button("X  Sell (half back)", true)
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
@@ -353,6 +359,7 @@ func refresh(delta: float) -> void:
 			else "%s: not discovered yet (research at the %s)" % [Rooms.INFO[r]["label"], "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == r) else "Shrine"]
 	if _research_label:
 		_research_label.text = game.research_text()
+		_enslave_button.text = "Captives: %s" % ("Enslave (Acolytes)" if game.enslave else "Convert")
 	_refresh_followers()
 	var t: int = game.room_tool
 	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build %s (%d a tile)" % [Rooms.INFO[t]["label"], Rooms.INFO[t]["cost"]]))

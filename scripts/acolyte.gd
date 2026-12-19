@@ -20,6 +20,8 @@ var drop_focus := Vector2i(-1, -1)   # where the player dropped us: pick the tas
 var drop_task := ""
 var skill := 0.0                      # seconds of work done: Acolytes get better with practice (v0.4.86)
 var rank := 1
+var bound := false                    # enslaved captive (v0.4.161): iron shackles, works a little slower
+var _shackles: MeshInstance3D
 var _belt: MeshInstance3D                   # ...then keep doing that kind of job until none is left (ian, v0.4.54)
 
 
@@ -91,7 +93,14 @@ func _process(delta: float) -> void:
 					_finish()
 
 func work_mult() -> float:
-	return 1.0 + Config.ACOLYTE_RANK_GAIN * (rank - 1)
+	return (1.0 + Config.ACOLYTE_RANK_GAIN * (rank - 1)) * (Config.BOUND_WORK if bound else 1.0)
+
+func set_bound(b: bool) -> void:
+	bound = b
+	if b and _shackles == null:
+		_shackles = add_part(cyl(0.2, 0.2, 0.06), Vector3(0, 0.12, 0), Color(0.28, 0.28, 0.3), Vector3.ZERO, true)   # iron fetters at the ankles
+		var m: StandardMaterial3D = _body.mesh.material
+		m.albedo_color = Color(0.5, 0.46, 0.4)   # duller, ragged robe
 
 func add_skill(secs: float, quiet := false) -> void:
 	skill += secs
