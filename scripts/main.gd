@@ -213,6 +213,8 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 	add_child(f)
 	f.died.connect(_on_unit_died)
 	followers.append(f)
+	if c == map.gate_center() and map.gate_cells.size() == 9:
+		rise_from_pit(f)
 	return f
 
 func _on_unit_died(u: Unit) -> void:
@@ -2746,6 +2748,77 @@ func on_gate_claimed() -> void:
 var _pit_glow: StandardMaterial3D
 var _pit_light: OmniLight3D
 
+func _build_pit_fog(gate: Node3D) -> void:
+	## Dark fog curling out of the pit and creeping over its lip (Hya, v0.4.164): soft, dark,
+	## see-through puffs that rise a little, spread out along the floor and fade.
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var d := Vector2(x - 15.5, y - 15.5).length() / 15.5
+			var a := clampf(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a * a))
+	var puff := QuadMesh.new()
+	puff.size = Vector2(0.7, 0.7)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	puff.material = m
+	# Out over the lip: rises a little, creeps outward along the floor.
+	gate.add_child(_fog_emitter(puff, "PitFog", 44, 5.0, Vector3(0.45, 0.05, 0.45), 0.12, 0.05, 0.12, 0.25, 0.4, 0.8))
+	# Inside the shaft: a thick, slowly churning layer that newcomers rise out of.
+	gate.add_child(_fog_emitter(puff, "PitFogInner", 22, 3.0, Vector3(0.3, 0.1, 0.3), -0.42, 0.02, 0.08, 0.0, 0.0, 0.8))
+
+func _fog_emitter(puff: Mesh, fog_name: String, amount: int, life: float, box: Vector3, y: float,
+		v_min: float, v_max: float, out_min: float, out_max: float, alpha: float) -> CPUParticles3D:
+	var fog := CPUParticles3D.new()
+	fog.name = fog_name
+	fog.mesh = puff
+	fog.amount = amount
+	fog.lifetime = life
+	fog.preprocess = life
+	fog.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fog.emission_box_extents = box
+	fog.position = Vector3(0, y, 0)
+	fog.direction = Vector3(0, 1, 0)
+	fog.spread = 80.0
+	fog.initial_velocity_min = v_min
+	fog.initial_velocity_max = v_max
+	fog.gravity = Vector3(0, -0.04, 0)   # settles low, like heavy smoke
+	fog.radial_accel_min = out_min
+	fog.radial_accel_max = out_max
+	fog.damping_min = 0.05
+	fog.damping_max = 0.1
+	fog.angle_min = -180.0
+	fog.angle_max = 180.0
+	fog.angular_velocity_min = -15.0
+	fog.angular_velocity_max = 15.0
+	fog.scale_amount_min = 0.7
+	fog.scale_amount_max = 1.3
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.5))
+	grow.add_point(Vector2(1, 1.6))
+	fog.scale_amount_curve = grow
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.04, 0.03, 0.05, 0.0))
+	ramp.set_color(1, Color(0.04, 0.03, 0.05, 0.0))
+	ramp.add_point(0.25, Color(0.05, 0.04, 0.06, alpha))
+	ramp.add_point(0.7, Color(0.06, 0.05, 0.07, alpha * 0.6))
+	fog.color_ramp = ramp
+	return fog
+
+func rise_from_pit(u: Unit) -> void:
+	## A newcomer spins up out of the fog in the Gate's pit (Hya, v0.4.164).
+	if _pit_glow == null:
+		return
+	u.position.y = -0.55
+	var tw := u.create_tween().set_parallel(true)
+	tw.tween_property(u, "position:y", 0.0, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(u, "rotation:y", u.rotation.y + TAU * 2.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 func _build_gate_pit(gate: Node3D, stone: Material) -> void:
 	## The arrival pit: a sunken shaft in the middle tile, walled in marble, with a glowing
 	## floor (the centre of Hya's gate art) and a raised lip around the rim.
@@ -2780,6 +2853,7 @@ func _build_gate_pit(gate: Node3D, stone: Material) -> void:
 	floor_mi.mesh = pm
 	floor_mi.position.y = -DEPTH
 	gate.add_child(floor_mi)
+	_build_pit_fog(gate)
 	_pit_light = OmniLight3D.new()
 	_pit_light.light_color = Color(1.0, 0.92, 0.7)
 	_pit_light.light_energy = 0.5

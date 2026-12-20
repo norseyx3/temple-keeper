@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.164: Fog in the Gate pit (iteration)
+- Dark fog churns inside the Pilgrim Gate's pit and creeps out over the lip onto the floor (Hya). Two particle layers: a thick one in the shaft, a thinner one that rises, settles low and spreads out.
+- New followers arriving at the Gate spin up out of the fog in the pit (two turns, about a second) and walk straight on.
+
 ## v0.4.163: Gate pit and textured props (iteration)
 - Pilgrim Gate rebuilt (Hya): a temple front along the back edge (four fluted columns, architrave, pediment), and in the middle a glowing arrival pit with a raised marble lip, like a Dungeon Keeper portal. The pit's floor is the centre of Hya's gate art; it glows brighter once the Gate is claimed.
 - New generated textures from the colours of Hya's claim wall: `gate_marble.png` (stonework) and `gate_column.png` (fluted columns). Tool: tools/make_marble.py.
