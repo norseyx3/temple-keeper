@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.162: Pilgrim Gate floor (iteration)
+- Hya's new gate floor art is installed as `gate_floor.png` (96x96, cut across the 3x3 Pilgrim Gate like the Throne). The lightning bolts were removed (the Gate belongs to no god) and the dark tiles lifted a little.
+- With gate floor art present, the Pilgrim Gate is open to the sky: columns on plinths, a ring of beams and two gables, no solid roof or steps, so the floor and its glowing arrival stone show.
+
 ## v0.4.161: Enslave captives as Acolytes (iteration)
 - New Penitentiary order, set with the "Captives:" button in the Rooms tab (Hya's call: followers can be converted or enslaved into Acolytes).
   - Convert (default): as before, captives join you as followers after 90s (Tide Diggers become Acolytes).

@@ -2611,8 +2611,13 @@ func _build_gate() -> void:
 	add_child(gate)
 	var marble := StandardMaterial3D.new()
 	marble.albedo_color = Color(0.88, 0.87, 0.82)
-	_box(gate, Vector3(2.8, 0.12, 2.8), Vector3(0, 0.06, 0), marble)
-	_box(gate, Vector3(2.5, 0.12, 2.5), Vector3(0, 0.18, 0), marble)
+	# With Hya's gate floor art (v0.4.162) the temple is open to the sky, so the floor and its
+	# glowing arrival stone show: columns on the floor, a ring of beams and two gables, no roof.
+	var open := TileArt.has("gate_floor")
+	var base := 0.0 if open else 0.24
+	if not open:
+		_box(gate, Vector3(2.8, 0.12, 2.8), Vector3(0, 0.06, 0), marble)
+		_box(gate, Vector3(2.5, 0.12, 2.5), Vector3(0, 0.18, 0), marble)
 	for x in [-1.0, 0.0, 1.0]:
 		for z in [-0.9, 0.9]:
 			var col := MeshInstance3D.new()
@@ -2622,16 +2627,33 @@ func _build_gate() -> void:
 			cm.height = 1.5
 			cm.material = marble
 			col.mesh = cm
-			col.position = Vector3(x, 0.24 + 0.75, z)
+			col.position = Vector3(x, base + 0.75, z)
 			gate.add_child(col)
-	_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), marble)
-	var ped := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(2.6, 0.5, 2.2)
-	pm.material = marble
-	ped.mesh = pm
-	ped.position = Vector3(0, 2.17, 0)
-	gate.add_child(ped)
+			if open:
+				_box(gate, Vector3(0.34, 0.08, 0.34), Vector3(x, 0.04, z), marble)   # plinth
+	var top := base + 1.59
+	if open:
+		for z in [-0.9, 0.9]:
+			_box(gate, Vector3(2.6, 0.18, 0.3), Vector3(0, top, z), marble)
+		for x in [-1.15, 1.15]:
+			_box(gate, Vector3(0.3, 0.18, 2.1), Vector3(x, top, 0), marble)
+		for z in [-0.9, 0.9]:
+			var gab := MeshInstance3D.new()
+			var gm := PrismMesh.new()
+			gm.size = Vector3(2.6, 0.5, 0.16)
+			gm.material = marble
+			gab.mesh = gm
+			gab.position = Vector3(0, top + 0.34, z)
+			gate.add_child(gab)
+	else:
+		_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), marble)
+		var ped := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(2.6, 0.5, 2.2)
+		pm.material = marble
+		ped.mesh = pm
+		ped.position = Vector3(0, 2.17, 0)
+		gate.add_child(ped)
 	_gate_light = OmniLight3D.new()
 	_gate_light.light_color = Color(0.6, 0.6, 0.6)
 	_gate_light.light_energy = 0.4

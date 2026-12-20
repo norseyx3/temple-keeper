@@ -40,7 +40,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `zeus_floor.png` | 32x32 | Floor your Acolytes have claimed | White marble tiles with a thin bronze or blue border. This is "your territory". |
 | Done | `zeus_throne.png` | 96x96 (or 32x32) | The 3x3 floor under the Throne | One 96x96 picture is cut across the nine tiles; a 32x32 tile repeats on each. |
 | Done | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
-| Needed | `gate_floor.png` | 32x32 | Floor under the Pilgrim Gate | Worn marble steps. |
+| Done | `gate_floor.png` | 32x32 or 96x96 | Floor under the Pilgrim Gate | A 96x96 picture is cut across the 3x3 Gate (like the Throne). With this art the Gate has no roof, so the floor shows. |
 | Needed | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
 | Needed | `poseidon_throne.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
 | Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |

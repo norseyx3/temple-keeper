@@ -1063,6 +1063,8 @@ func _redraw() -> void:
 				key = "bridge@r"   # an east-west bridge: planks turned to run across it
 			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
 				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
+			elif t == Tiles.GATE and _layers.has(key + "@0") and gate_cells.has(c):
+				key = key + "@%d" % gate_cells.find(c)   # and across the 3x3 Pilgrim Gate (v0.4.162)
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
 			var vk := _variant_key(key, x, y)
@@ -1230,7 +1232,7 @@ func _variant_key(key: String, x: int, y: int) -> String:
 	return key if r < base_w else key + "#%d" % (r - base_w + 2)
 
 func _build_big_floor(t: int) -> void:
-	## A 3x3 floor (the Throne) can be drawn as one 96x96 picture: it is cut into nine
+	## A 3x3 floor (the Throne, the Pilgrim Gate) can be drawn as one 96x96 picture: it is cut into nine
 	## 32x32 layers, <name>@0 to @8, row by row from the north-west corner.
 	var info: Dictionary = Tiles.INFO[t]
 	var p := TileArt.path(info["name"])
@@ -1268,6 +1270,7 @@ func _build_layers() -> void:
 	var unk_key := "unknown" if TileArt.has("unknown_top") else "rock"
 	_layers["unknown"] = _make_layer(TileArt.block_mesh(unk_key, Tiles.INFO[Tiles.ROCK]["color"], Config.WALL_HEIGHT))
 	_build_big_floor(Tiles.THRONE)
+	_build_big_floor(Tiles.GATE)
 	for r in Rooms.INFO:
 		var info: Dictionary = Rooms.INFO[r]
 		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))
