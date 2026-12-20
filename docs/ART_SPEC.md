@@ -66,7 +66,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 In rough order of how much screen they cover:
 
-1. `gate_floor.png`.
+1. ~~`gate_floor.png`~~ (done).
 2. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
 3. `poseidon_floor.png`, `poseidon_throne.png`.
 4. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
@@ -129,14 +129,76 @@ Any tile can have extra looks: save them next to the base file with `_2`, `_3`, 
 
 The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy walls (`zeus_wall_side_2` to `_5`) were drawn by Claude on top of ian's tiles as a starting point. Redraw them freely.
 
+## 3D models
+
+Units, furniture and props are still plain shapes built in code. Models are the next big art step after the tiles. The game does not load models yet. A loader gets built as soon as you start your first one, so you can test it right away.
+
+### Tool: Blockbench (free)
+
+- Download it from blockbench.net. Pick **File > New > Generic Model**.
+- It is made for low-poly models with pixel-art textures, so the models will match the tiles. You paint the texture right on the model, like in LibreSprite.
+- It can animate, and it exports straight to a file Godot reads: **File > Export > Export glTF Model**, binary (`.glb`).
+- Good starter tutorials: search "Blockbench beginner tutorial" and "Blockbench animation tutorial" on YouTube.
+
+### Size and scale
+
+- **1 tile = 1 metre = 16 Blockbench units** (a Blockbench "block" is 16 pixels). Keep the default grid.
+- **Texture pixels:** 32 per tile, the same as the floors. In Blockbench that means 1 unit = 2 texture pixels (for example a 64x64 texture for a person). Don't mix sizes.
+- **Heights:**
+
+| Model | Height (units) | Notes |
+|---|---|---|
+| Acolyte, Archer, Oracle, Supplicant | 11 to 12 | A bit smaller than a tile, so 3 can work one tile. |
+| Hoplite, raiders | 12 to 13 | Shield and spear can poke out. |
+| Zeus, Poseidon | 18 to 20 | About 1.5 times a follower. |
+| Cyclops, Minotaur, Centaur | 16 to 18 | The Centaur is about a tile long. |
+| Beds, trees, altars, anvils | Fit inside 1 tile | Stay a little inside the tile edges so neighbours don't touch. |
+
+- **Origin (pivot):** at the feet, in the middle. The model stands on Y = 0.
+- **Facing:** the front faces **north** in Blockbench (toward -Z). The game turns it from there.
+- **Keep it chunky:** about 6 to 30 cubes for a person. Cubes only, no smoothing. Fine details go in the texture, not the shape.
+
+### Texture and style
+
+- One texture per model, PNG, painted with the same palette as the tiles (load `temple.gpl`).
+- Don't paint lighting, same as the tiles. The game lights the models.
+- Followers wear **Zeus colours** (cream, bronze, storm blue). Rivals wear **Poseidon colours** (sea green, teal, coral). Give each kind one clear colour or shape you can read from far away: the Hoplite's round shield, the Oracle's purple robe, the Archer's bow.
+
+### Animations (for units)
+
+Name them exactly like this in Blockbench's Animate tab so the game can find them. Loop the first three.
+
+| Name | Length | What |
+|---|---|---|
+| `idle` | 1 to 2 s, loop | Breathing, a small sway. |
+| `walk` | 0.6 to 0.8 s, loop | Two steps. |
+| `work` | 0.5 to 1 s, loop | Digging for Acolytes, praying for Oracles, drilling for Hoplites. |
+| `attack` | 0.4 to 0.6 s | One swing or shot. |
+| `die` | about 1 s | Fall over. The game removes the body after. |
+
+A model with no animations still works: the game falls back to its current bobbing.
+
+### Files
+
+- Keep the Blockbench project (`.bbmodel`) somewhere safe. Export `.glb` into `temple-keeper/art/models/`, named like the tiles: lower case with underscores. Examples: `acolyte.glb`, `hoplite.glb`, `zeus.glb`, `tide_raider.glb`, `bed.glb`, `olive_tree.glb`.
+- God-specific models get the god's name, the same as tiles: `zeus_throne_seat.glb`, `poseidon_throne_seat.glb`.
+
+### Which models first
+
+1. **Acolyte.** It's on screen the whole game and is the simplest person, so it's the one to learn the tool on and to test the loader with.
+2. **Hoplite**, then **Zeus**.
+3. **Tide Raider**, so the first raids look right.
+4. The furniture of the five starting rooms: bed, olive tree, altar, training dummy, gold pile.
+5. Everything else as you like.
+
 ## Coming later (not loadable yet)
 
 These are still built from simple 3D shapes in code. The game can't load art for them yet, so there's no need to draw them now; this list is here so you can plan.
 
-- **Units:** Zeus, Acolyte, Hoplite, Oracle, Archer, Supplicant, Cyclops, Centaur; rival side Raider, Priest, Poseidon, Harpooner, Digger, Breaker, Siren, Rider, Wyrm, Minotaur. Likely format: small sprite sheets (front, back, side; idle, walk, attack), size to be decided.
+- **Units:** Zeus, Acolyte, Hoplite, Oracle, Archer, Supplicant, Cyclops, Centaur; rival side Raider, Priest, Poseidon, Harpooner, Digger, Breaker, Siren, Rider, Wyrm, Minotaur. Planned as 3D models (see **3D models** above).
 - **Room furniture:** beds, olive trees, altars, training dummies, archery targets, anvil and hearth, cages, the Statue of Zeus, the Pilgrim Gate, both Thrones, Bronze Door frame.
 - **Trap pieces:** spikes, fire jet, Gorgon head, boulder.
 - **Pickups and effects:** gold piles, olives, spoils, lightning, petrified statues.
 - **Interface:** room and power icons for the side panel (likely 24x24 or 32x32).
 
-Say which of these you'd like to start on and the game will get a loader for it first.
+Tell Claude when you start on one, and the game gets a loader for it first.
