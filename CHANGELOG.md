@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.163: Gate pit and textured props (iteration)
+- Pilgrim Gate rebuilt (Hya): a temple front along the back edge (four fluted columns, architrave, pediment), and in the middle a glowing arrival pit with a raised marble lip, like a Dungeon Keeper portal. The pit's floor is the centre of Hya's gate art; it glows brighter once the Gate is claimed.
+- New generated textures from the colours of Hya's claim wall: `gate_marble.png` (stonework) and `gate_column.png` (fluted columns). Tool: tools/make_marble.py.
+- Gate floor: grit texture added (tools/floor_grit.py) and a normal map made from its brightness, so slabs look raised and grout sunken.
+- Plain-coloured props now have a pixel texture: room furniture (beds, trees, targets, dummies), torch brackets, Shrine pedestals, ruin columns, statues, boulders, and both Thrones (marble and hammered gold). `prop_grit.png` is multiplied by each prop's colour.
+
 ## v0.4.162: Pilgrim Gate floor (iteration)
 - Hya's new gate floor art is installed as `gate_floor.png` (96x96, cut across the 3x3 Pilgrim Gate like the Throne). The lightning bolts were removed (the Gate belongs to no god) and the dark tiles lifted a little.
 - With gate floor art present, the Pilgrim Gate is open to the sky: columns on plinths, a ring of beams and two gables, no solid roof or steps, so the floor and its glowing arrival stone show.

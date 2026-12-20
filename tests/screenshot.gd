@@ -175,7 +175,7 @@ func _run() -> void:
 		main.map.claim(main.map.gate_center())
 		for x in range(-2, 3):
 			main.map.dig(main.map.gate_center() + Vector2i(x, -2))
-		main.rig.position = GameMap.cell_to_world(main.map.gate_center())
+		main.rig.position = GameMap.cell_to_world(main.map.gate_center()) + Vector3(0, 0, -2.5)   # keep the cursor off the pit
 		main.rig.zoom = 9.0
 	if args.size() > 1 and args[1] == "units":
 		# A line-up of every unit, close up.

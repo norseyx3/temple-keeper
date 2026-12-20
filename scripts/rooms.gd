@@ -115,6 +115,8 @@ static func _mat(c: Color, glow := false) -> StandardMaterial3D:
 	if glow:
 		m.emission_enabled = true
 		m.emission = c
+	else:
+		TileArt.grit(m)
 	return m
 
 static func _box(size: Vector3, c: Color) -> BoxMesh:

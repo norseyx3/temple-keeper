@@ -43,6 +43,54 @@ static func material(file_name: String, fallback: Color) -> StandardMaterial3D:
 	return m
 
 
+static func normal_map(img: Image, strength := 2.5) -> ImageTexture:
+	## A pixel-sharp normal map from a picture's brightness: light parts read as raised,
+	## dark parts as sunken (v0.4.163, gate floor slabs). Wraps at the edges.
+	var w := img.get_width()
+	var h := img.get_height()
+	var out := Image.create(w, h, false, Image.FORMAT_RGB8)
+	for y in h:
+		for x in w:
+			var l := img.get_pixel((x - 1 + w) % w, y).get_luminance()
+			var r := img.get_pixel((x + 1) % w, y).get_luminance()
+			var u := img.get_pixel(x, (y - 1 + h) % h).get_luminance()
+			var d := img.get_pixel(x, (y + 1) % h).get_luminance()
+			var n := Vector3((l - r) * strength, (u - d) * strength, 1.0).normalized()
+			out.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5))
+	return ImageTexture.create_from_image(out)
+
+
+static func textured(file_name: String, fallback: Color, scale := Vector3.ONE, triplanar := false) -> StandardMaterial3D:
+	## Material for props (the Pilgrim Gate's marble, v0.4.163): the PNG if there is one, else a flat colour.
+	var m := StandardMaterial3D.new()
+	var p := path(file_name)
+	if p != "":
+		m.albedo_texture = load(p)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		m.uv1_scale = scale
+		m.uv1_triplanar = triplanar
+		m.uv1_world_triplanar = triplanar
+	else:
+		m.albedo_color = fallback
+	m.roughness = 0.9
+	return m
+
+
+static func grit(m: StandardMaterial3D, stone := false) -> StandardMaterial3D:
+	## Give a plain-coloured prop material a pixel texture (v0.4.163): marble for stonework,
+	## a light grit for everything else. The colour still tints it. World-mapped at 32 px a tile.
+	var p := path("gate_marble" if stone else "prop_grit")
+	if p == "" or m.albedo_texture != null:
+		return m
+	m.albedo_texture = load(p)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	if stone:
+		m.albedo_color = m.albedo_color * Color(1.12, 1.12, 1.15)   # the marble PNG is already greyish
+	return m
+
+
 static func overlay_material(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c

@@ -1065,6 +1065,8 @@ func _redraw() -> void:
 				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
 			elif t == Tiles.GATE and _layers.has(key + "@0") and gate_cells.has(c):
 				key = key + "@%d" % gate_cells.find(c)   # and across the 3x3 Pilgrim Gate (v0.4.162)
+				if key.ends_with("@4"):
+					continue   # the middle is the arrival pit, built by main.gd (v0.4.163)
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
 			var vk := _variant_key(key, x, y)
@@ -1251,6 +1253,9 @@ func _build_big_floor(t: int) -> void:
 		m.albedo_texture = ImageTexture.create_from_image(part)
 		m.albedo_color = Color.WHITE
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		if t == Tiles.GATE:
+			m.normal_enabled = true   # raised slabs, sunken grout (v0.4.163)
+			m.normal_texture = TileArt.normal_map(part)
 		_layers[info["name"] + "@%d" % i] = _make_layer(mesh)
 
 func _build_layers() -> void:
@@ -1308,7 +1313,7 @@ func _build_layers() -> void:
 	bracket.size = Vector3(0.1, 0.3, 0.1)
 	var bm := StandardMaterial3D.new()
 	bm.albedo_color = Color(0.35, 0.25, 0.15)
-	bracket.material = bm
+	bracket.material = TileArt.grit(bm)
 	_layers["torch"] = _make_layer(bracket)
 	var flame := SphereMesh.new()
 	flame.radius = 0.11
@@ -1326,7 +1331,7 @@ func _build_layers() -> void:
 	pedestal.height = 0.6
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = Color(0.85, 0.82, 0.74)
-	pedestal.material = stone
+	pedestal.material = TileArt.grit(stone, true)
 	var ped_mesh := ArrayMesh.new()
 	var pst := SurfaceTool.new()
 	pst.create_from(pedestal, 0)
@@ -1354,7 +1359,7 @@ func _build_layers() -> void:
 	col.height = 0.55
 	var cm := StandardMaterial3D.new()
 	cm.albedo_color = Color(0.78, 0.75, 0.66)
-	col.material = cm
+	col.material = TileArt.grit(cm, true)
 	var col_mesh := ArrayMesh.new()
 	var cst := SurfaceTool.new()
 	cst.create_from(col, 0)

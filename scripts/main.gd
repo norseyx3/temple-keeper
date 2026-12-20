@@ -1096,7 +1096,7 @@ func _roll_boulder(c: Vector2i) -> void:
 	sm.height = 0.76
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.62, 0.58, 0.5)
-	sm.material = mat
+	sm.material = TileArt.grit(mat, true)
 	stone.mesh = sm
 	add_child(stone)
 	stone.position = GameMap.cell_to_world(c) + Vector3(0, 0.38, 0)
@@ -1155,7 +1155,7 @@ func _leave_statue(at: Vector3) -> void:
 	cm.height = 0.9
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.6, 0.6, 0.57)
-	cm.material = mat
+	cm.material = TileArt.grit(mat, true)
 	st.mesh = cm
 	add_child(st)
 	st.position = at + Vector3(0, 0.45, 0)
@@ -2585,10 +2585,12 @@ func _build_throne() -> void:
 	add_child(throne)
 	var marble := StandardMaterial3D.new()
 	marble.albedo_color = Color(0.9, 0.9, 0.86)
+	TileArt.grit(marble, true)
 	var gold := StandardMaterial3D.new()
 	gold.albedo_color = Color(1.0, 0.78, 0.25)
 	gold.metallic = 0.7
 	gold.roughness = 0.35
+	TileArt.grit(gold)   # hammered gold
 	# The seat stands at the back of the 3x3 so the Throne floor's centre picture shows (v0.4.155).
 	var back := Vector3(0, 0, -0.85)
 	_box(throne, Vector3(1.4, 0.14, 1.1), back + Vector3(0, 0.07, -0.05), marble)
@@ -2611,46 +2613,58 @@ func _build_gate() -> void:
 	add_child(gate)
 	var marble := StandardMaterial3D.new()
 	marble.albedo_color = Color(0.88, 0.87, 0.82)
-	# With Hya's gate floor art (v0.4.162) the temple is open to the sky, so the floor and its
-	# glowing arrival stone show: columns on the floor, a ring of beams and two gables, no roof.
+	# With Hya's gate floor art the floor shows (v0.4.162), and in the middle pilgrims climb out
+	# of a glowing pit with a raised marble lip, like a Dungeon Keeper portal (v0.4.163).
 	var open := TileArt.has("gate_floor")
 	var base := 0.0 if open else 0.24
+	var stone: StandardMaterial3D = TileArt.textured("gate_marble", marble.albedo_color, Vector3(0.6, 0.6, 0.6), true)
+	var flutes: StandardMaterial3D = TileArt.textured("gate_column", marble.albedo_color, Vector3(2, 1, 1))
 	if not open:
-		_box(gate, Vector3(2.8, 0.12, 2.8), Vector3(0, 0.06, 0), marble)
-		_box(gate, Vector3(2.5, 0.12, 2.5), Vector3(0, 0.18, 0), marble)
-	for x in [-1.0, 0.0, 1.0]:
-		for z in [-0.9, 0.9]:
-			var col := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.11
-			cm.bottom_radius = 0.13
-			cm.height = 1.5
-			cm.material = marble
-			col.mesh = cm
-			col.position = Vector3(x, base + 0.75, z)
-			gate.add_child(col)
-			if open:
-				_box(gate, Vector3(0.34, 0.08, 0.34), Vector3(x, 0.04, z), marble)   # plinth
-	var top := base + 1.59
+		_box(gate, Vector3(2.8, 0.12, 2.8), Vector3(0, 0.06, 0), stone)
+		_box(gate, Vector3(2.5, 0.12, 2.5), Vector3(0, 0.18, 0), stone)
+	# Open gate (v0.4.163): a temple front along the back edge, so the arrival pit in front
+	# of it stays in view from the usual camera. Without floor art: the old closed temple.
+	var cols: Array = []
 	if open:
-		for z in [-0.9, 0.9]:
-			_box(gate, Vector3(2.6, 0.18, 0.3), Vector3(0, top, z), marble)
-		for x in [-1.15, 1.15]:
-			_box(gate, Vector3(0.3, 0.18, 2.1), Vector3(x, top, 0), marble)
-		for z in [-0.9, 0.9]:
-			var gab := MeshInstance3D.new()
-			var gm := PrismMesh.new()
-			gm.size = Vector3(2.6, 0.5, 0.16)
-			gm.material = marble
-			gab.mesh = gm
-			gab.position = Vector3(0, top + 0.34, z)
-			gate.add_child(gab)
+		for x in [-1.1, -0.37, 0.37, 1.1]:
+			cols.append(Vector3(x, 0, -1.05))
 	else:
-		_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), marble)
+		for x in [-1.0, 0.0, 1.0]:
+			for z in [-0.9, 0.9]:
+				cols.append(Vector3(x, 0, z))
+	for cp in cols:
+		var col := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.11
+		cm.bottom_radius = 0.13
+		cm.height = 1.5
+		cm.radial_segments = 16
+		cm.material = flutes
+		col.mesh = cm
+		col.position = Vector3(cp.x, base + 0.75, cp.z)
+		gate.add_child(col)
+		_box(gate, Vector3(0.3, 0.06, 0.3), Vector3(cp.x, base + 1.52, cp.z), stone)   # capital
+		if open:
+			_box(gate, Vector3(0.34, 0.1, 0.34), Vector3(cp.x, 0.05, cp.z), stone)   # plinth
+	var top := base + 1.62
+	if open:
+		_box(gate, Vector3(2.75, 0.1, 0.5), Vector3(0, 0.05, -1.05), stone)   # stylobate
+		_box(gate, Vector3(2.7, 0.2, 0.42), Vector3(0, top, -1.05), stone)   # architrave
+		_box(gate, Vector3(2.85, 0.06, 0.5), Vector3(0, top + 0.13, -1.05), stone)   # cornice
+		var gab := MeshInstance3D.new()
+		var gm := PrismMesh.new()
+		gm.size = Vector3(2.85, 0.55, 0.44)
+		gm.material = stone
+		gab.mesh = gm
+		gab.position = Vector3(0, top + 0.43, -1.05)
+		gate.add_child(gab)
+		_build_gate_pit(gate, stone)
+	else:
+		_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), stone)
 		var ped := MeshInstance3D.new()
 		var pm := PrismMesh.new()
 		pm.size = Vector3(2.6, 0.5, 2.2)
-		pm.material = marble
+		pm.material = stone
 		ped.mesh = pm
 		ped.position = Vector3(0, 2.17, 0)
 		gate.add_child(ped)
@@ -2724,7 +2738,54 @@ func quickload() -> void:
 
 func on_gate_claimed() -> void:
 	_gate_light.light_color = Color(0.55, 0.75, 1.0)
-	_gate_light.light_energy = 2.0
+	_gate_light.light_energy = 1.2 if _pit_glow else 2.0
+	if _pit_glow:
+		_pit_glow.emission_energy_multiplier = 0.45
+		_pit_light.light_energy = 0.6
+
+var _pit_glow: StandardMaterial3D
+var _pit_light: OmniLight3D
+
+func _build_gate_pit(gate: Node3D, stone: Material) -> void:
+	## The arrival pit: a sunken shaft in the middle tile, walled in marble, with a glowing
+	## floor (the centre of Hya's gate art) and a raised lip around the rim.
+	const DEPTH := 0.5
+	const LIP_H := 0.1
+	const LIP_W := 0.12
+	var half := 0.5
+	var shaft: StandardMaterial3D = stone.duplicate()
+	shaft.albedo_color = Color(0.55, 0.52, 0.48)   # the shaft is in shadow
+	for side in [-1.0, 1.0]:   # shaft walls, just inside the tile edge
+		_box(gate, Vector3(1.0, DEPTH, 0.04), Vector3(0, -DEPTH * 0.5, side * (half - 0.02)), shaft)
+		_box(gate, Vector3(0.04, DEPTH, 1.0), Vector3(side * (half - 0.02), -DEPTH * 0.5, 0), shaft)
+	for side in [-1.0, 1.0]:   # the lip: a raised kerb astride the rim
+		_box(gate, Vector3(1.0 + LIP_W, LIP_H, LIP_W), Vector3(0, LIP_H * 0.5, side * half), stone)
+		_box(gate, Vector3(LIP_W, LIP_H, 1.0 + LIP_W), Vector3(side * half, LIP_H * 0.5, 0), stone)
+	_pit_glow = StandardMaterial3D.new()
+	var img: Image = (load(TileArt.path("gate_floor")) as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width() / 3
+	var mid := ImageTexture.create_from_image(img.get_region(Rect2i(w, w, w, w)) if img.get_width() >= 96 else img)
+	_pit_glow.albedo_texture = mid
+	_pit_glow.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	_pit_glow.emission_enabled = true
+	_pit_glow.emission_texture = mid
+	_pit_glow.emission = Color(0.9, 0.85, 0.6)
+	_pit_glow.emission_energy_multiplier = 0.3
+	var floor_mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(0.96, 0.96)
+	pm.material = _pit_glow
+	floor_mi.mesh = pm
+	floor_mi.position.y = -DEPTH
+	gate.add_child(floor_mi)
+	_pit_light = OmniLight3D.new()
+	_pit_light.light_color = Color(1.0, 0.92, 0.7)
+	_pit_light.light_energy = 0.5
+	_pit_light.omni_range = 1.6
+	_pit_light.position = Vector3(0, -0.2, 0)
+	gate.add_child(_pit_light)
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
@@ -3078,6 +3139,8 @@ func _build_rival() -> void:
 	var bronze := StandardMaterial3D.new()
 	bronze.albedo_color = Color(0.8, 0.65, 0.3)
 	bronze.metallic = 0.7
+	for tm in [stone, coral, bronze]:
+		TileArt.grit(tm)
 	_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), stone)
 	_box(throne, Vector3(1.0, 0.5, 0.9), Vector3(0, 0.45, 0), coral)
 	_box(throne, Vector3(1.0, 1.4, 0.18), Vector3(0.4, 0.9, 0), coral)
