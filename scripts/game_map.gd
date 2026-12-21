@@ -1063,6 +1063,8 @@ func _redraw() -> void:
 				key = "bridge@r"   # an east-west bridge: planks turned to run across it
 			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
 				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
+			elif t == Tiles.RIVAL_THRONE and _layers.has(key + "@0") and rival_throne_cells.has(c):
+				key = key + "@%d" % rival_throne_cells.find(c)   # Poseidon's 96x96 throne art (v0.4.167)
 			elif t == Tiles.GATE and _layers.has(key + "@0") and gate_cells.has(c):
 				key = key + "@%d" % gate_cells.find(c)   # and across the 3x3 Pilgrim Gate (v0.4.162)
 				if key.ends_with("@4"):
@@ -1276,6 +1278,7 @@ func _build_layers() -> void:
 	_layers["unknown"] = _make_layer(TileArt.block_mesh(unk_key, Tiles.INFO[Tiles.ROCK]["color"], Config.WALL_HEIGHT))
 	_build_big_floor(Tiles.THRONE)
 	_build_big_floor(Tiles.GATE)
+	_build_big_floor(Tiles.RIVAL_THRONE)
 	for r in Rooms.INFO:
 		var info: Dictionary = Rooms.INFO[r]
 		_layers[info["art"]] = _make_layer(TileArt.floor_mesh(info["art"], info["color"], 0.0))

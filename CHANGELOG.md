@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.167: Poseidon tiles, raised bolt test (iteration)
+- Poseidon floor: Hya's corrected tile (teal slabs, gold trident, no stray blue line) replaces Claude's recolour.
+- Poseidon throne: Hya's 96x96 art is cut across his 3x3 like Zeus's (winged horse in the middle). His seat moved further back so the centre shows.
+- Test: Zeus floor's lightning bolt is raised 2 px (drawn 2 px higher, with a shadow where it stood). A 1 px version is in the shared shots folder.
+
 ## v0.4.166: Poseidon's throne floor (iteration)
 - Hya's Poseidon throne floor installed as `poseidon_throne.png` (deep teal slabs with a big gold trident, tiled across the 3x3).
 - Poseidon's throne seat now stands at the back (east) of the 3x3 on a small dais instead of a big slab covering the whole floor, so the art shows (like Zeus's Throne). The backrest now faces the right way.
