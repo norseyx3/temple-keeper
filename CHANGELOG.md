@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.165: Poseidon's floor (iteration)
+- Hya's Poseidon temple floor installed as `poseidon_floor.png`. Of the two versions, the navy-grout one was picked (the cream one was too close to Zeus's floor). Fix-up: the flat gold slabs are now three shades of sea-green with grit (so they no longer look like gold ore), the trident is gold, and the grout has a little grit.
+
 ## v0.4.164: Fog in the Gate pit (iteration)
 - Dark fog churns inside the Pilgrim Gate's pit and creeps out over the lip onto the floor (Hya). Two particle layers: a thick one in the shaft, a thinner one that rises, settles low and spreads out.
 - New followers arriving at the Gate spin up out of the fog in the pit (two turns, about a second) and walk straight on.

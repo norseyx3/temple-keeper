@@ -42,7 +42,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `water.png` | 32x32 | Underground lake surface | Dark blue-green; it sits slightly below floor level. |
 | Done | `gate_floor.png` | 32x32 or 96x96 | Floor under the Pilgrim Gate | A 96x96 picture is cut across the 3x3 Gate (like the Throne). The middle tile is the glowing bottom of the arrival pit. Light parts read as raised, dark parts as sunken. |
 | Done (generated) | `gate_marble.png`, `gate_column.png`, `prop_grit.png` | 32x32 | Gate stonework, fluted columns, grit for plain props | Made by tools/make_marble.py from zeus_wall_side colours. Redraw any of them to replace. |
-| Needed | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Sea-green tiles, shells, wave pattern. |
+| Done | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Hya's navy-grout tiles with a trident; slabs recoloured sea-green, trident gold. |
 | Needed | `poseidon_throne.png` | 32x32 | Floor under Poseidon's Throne | Deep blue mosaic. |
 | Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
 | Needed | `room_dormitory.png` | 32x32 | Dormitory floor | Woven rugs or reed mats; beds are drawn on top. |
