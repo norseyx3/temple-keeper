@@ -1076,6 +1076,10 @@ func _redraw() -> void:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c))
 			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
 				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
+			elif t == Tiles.CLAIMED and not rooms.has(c) and key == "claimed":
+				var em := _room_edge_mask(c)
+				if em != 0:
+					vk = _edged_claimed_layer(em)   # a dark lip where the floor meets a room (v0.4.170)
 			if not per_key.has(vk):
 				per_key[vk] = []
 			per_key[vk].append(Vector3(x + 0.5, 0, y + 0.5))
@@ -1222,6 +1226,55 @@ func _wall_layer(vk: String, mask: int) -> String:
 		var info: Dictionary = Tiles.INFO[Tiles.FORTIFIED]
 		var tex := WallTiles.texture(mask, IVY_FOR_VARIANT[v])
 		_layers[k] = _make_layer(TileArt.block_mesh("fortified", info["color"], Config.WALL_HEIGHT, v, tex))
+	return k
+
+func _room_edge_mask(c: Vector2i) -> int:
+	## Sides (N1 E2 S4 W8) and corners (NE16 SE32 SW64 NW128) of a claimed tile that touch a room.
+	var m := 0
+	for d in [[Vector2i(0, -1), 1], [Vector2i(1, 0), 2], [Vector2i(0, 1), 4], [Vector2i(-1, 0), 8],
+			[Vector2i(1, -1), 16], [Vector2i(1, 1), 32], [Vector2i(-1, 1), 64], [Vector2i(-1, -1), 128]]:
+		if rooms.has(c + d[0]) and get_tile(c + d[0]) == Tiles.CLAIMED:
+			m |= d[1]
+	return m
+
+static var _claimed_img: Image
+
+func _edged_claimed_layer(mask: int) -> String:
+	## Hya (v0.4.170): claimed floor darkens in a 2 px lip along any side that meets a room,
+	## so rugs and room floors don't start abruptly.
+	var k := "claimed@edge%d" % mask
+	if _layers.has(k):
+		return k
+	if _claimed_img == null:
+		var p := TileArt.path("claimed")
+		if p == "":
+			return "claimed"
+		_claimed_img = (load(p) as Texture2D).get_image()
+		if _claimed_img.is_compressed():
+			_claimed_img.decompress()
+		_claimed_img.convert(Image.FORMAT_RGBA8)
+	var img: Image = _claimed_img.duplicate()
+	var w := img.get_width()
+	var dark := [0.62, 0.8]   # outer row, next row
+	for x in w:
+		for y in w:
+			var k2 := 1.0
+			for i in 2:
+				if (mask & 1 and y == i) or (mask & 4 and y == w - 1 - i) or (mask & 8 and x == i) or (mask & 2 and x == w - 1 - i):
+					k2 = minf(k2, dark[i])
+			# corner touches only: a small dark notch
+			for cn in [[16, w - 1 - x, y], [32, w - 1 - x, w - 1 - y], [64, x, w - 1 - y], [128, x, y]]:
+				if mask & cn[0] and cn[1] < 2 and cn[2] < 2:
+					k2 = minf(k2, dark[maxi(cn[1], cn[2])])
+			if k2 < 1.0:
+				var c := img.get_pixel(x, y)
+				img.set_pixel(x, y, Color(c.r * k2, c.g * k2, c.b * k2, c.a))
+	var mesh := TileArt.floor_mesh("claimed", Color.WHITE, 0.0)
+	var m: StandardMaterial3D = mesh.surface_get_material(0)
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.albedo_color = Color.WHITE
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	_layers[k] = _make_layer(mesh)
 	return k
 
 func _rug_layer(art: String, mask: int) -> String:

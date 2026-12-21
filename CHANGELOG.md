@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.170: Dark lip where floor meets rooms (iteration)
+- Claimed floor gets a dark 2 px lip on any side (and a small notch at any corner) that touches a room, so rooms like the Dormitory rug no longer start abruptly (Hya). Built at runtime from zeus_floor.png, one layer per edge pattern.
+
 ## v0.4.169: Dormitory rug, raised throne emblems (iteration)
 - Hya's Dormitory floor: a rug with a gold key border. Woven texture added (tools/rug_weave.py). New scripts/rug_tiles.gd cuts it at runtime: the border runs around the room's outline only, rotated per side, with small closed key squares at outside and inside (L-shaped) corners; every tile whose 8 neighbours are all Dormitory gets a round gold medallion (a 3x3 rug has one, a 3x4 has two).
 - Throne emblems raised 2 px like the floor symbols: Zeus's eagle and Poseidon's winged horse in the middle of each 3x3, plus the bolts on Zeus's 8 outer throne tiles.
