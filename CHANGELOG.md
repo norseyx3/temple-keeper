@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.168: Raised tridents (iteration)
+- Hya kept the 2 px raised lightning bolt on Zeus's floor.
+- The tridents on Poseidon's floor and on the 8 outer tiles of his throne are raised 2 px the same way (the winged horse in the middle is left flat). New tool: tools/raise_emblem.py.
+
 ## v0.4.167: Poseidon tiles, raised bolt test (iteration)
 - Poseidon floor: Hya's corrected tile (teal slabs, gold trident, no stray blue line) replaces Claude's recolour.
 - Poseidon throne: Hya's 96x96 art is cut across his 3x3 like Zeus's (winged horse in the middle). His seat moved further back so the centre shows.
