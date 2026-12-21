@@ -1074,8 +1074,10 @@ func _redraw() -> void:
 			var vk := _variant_key(key, x, y)
 			if t == Tiles.FORTIFIED and _wall_tops:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c))
-				if not per_key.has(vk):
-					per_key[vk] = []
+			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
+				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
+			if not per_key.has(vk):
+				per_key[vk] = []
 			per_key[vk].append(Vector3(x + 0.5, 0, y + 0.5))
 			if Tiles.is_block(t) or key == "unknown":
 				if not shade.has(vk):
@@ -1220,6 +1222,17 @@ func _wall_layer(vk: String, mask: int) -> String:
 		var info: Dictionary = Tiles.INFO[Tiles.FORTIFIED]
 		var tex := WallTiles.texture(mask, IVY_FOR_VARIANT[v])
 		_layers[k] = _make_layer(TileArt.block_mesh("fortified", info["color"], Config.WALL_HEIGHT, v, tex))
+	return k
+
+func _rug_layer(art: String, mask: int) -> String:
+	var k := "%s@rug%d" % [art, mask]
+	if not _layers.has(k):
+		var mesh := TileArt.floor_mesh(art, Color.WHITE, 0.0)
+		var m: StandardMaterial3D = mesh.surface_get_material(0)
+		m.albedo_texture = RugTiles.texture(art, mask)
+		m.albedo_color = Color.WHITE
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		_layers[k] = _make_layer(mesh)
 	return k
 
 func _variant_key(key: String, x: int, y: int) -> String:

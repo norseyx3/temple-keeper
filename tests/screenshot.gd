@@ -171,6 +171,24 @@ func _run() -> void:
 			main.map.claim(rk[i])
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 8.0
+	if args.size() > 1 and args[1] == "rug":
+		# A 3x4 Dormitory and an L-shaped one, side by side, to show rug edges and medallions.
+		var o: Vector2i = home + Vector2i(-12, -4)
+		main.offerings = 5000
+		for y in range(-1, 9):
+			for x in range(-1, 10):
+				main.map.set_tile(o + Vector2i(x, y), Tiles.CLAIMED)
+		main.map.reveal_all()
+		for y in 4:
+			for x in 3:
+				main.place_room(o + Vector2i(x, y), Rooms.DORMITORY)
+		for y in 5:
+			for x in 4:
+				if x < 2 or y >= 3:
+					main.place_room(o + Vector2i(5 + x, y), Rooms.DORMITORY)
+		await process_frame
+		main.rig.position = GameMap.cell_to_world(o + Vector2i(4, 2))
+		main.rig.zoom = 10.0
 	if args.size() > 1 and args[1] == "gate":
 		main.map.claim(main.map.gate_center())
 		for x in range(-2, 3):

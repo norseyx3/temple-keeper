@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.169: Dormitory rug, raised throne emblems (iteration)
+- Hya's Dormitory floor: a rug with a gold key border. Woven texture added (tools/rug_weave.py). New scripts/rug_tiles.gd cuts it at runtime: the border runs around the room's outline only, rotated per side, with small closed key squares at outside and inside (L-shaped) corners; every tile whose 8 neighbours are all Dormitory gets a round gold medallion (a 3x3 rug has one, a 3x4 has two).
+- Throne emblems raised 2 px like the floor symbols: Zeus's eagle and Poseidon's winged horse in the middle of each 3x3, plus the bolts on Zeus's 8 outer throne tiles.
+- tools/raise_emblem.py can now raise only inside a box ("only").
+- Screenshot mode "rug" (a 3x4 and an L-shaped Dormitory).
+
 ## v0.4.168: Raised tridents (iteration)
 - Hya kept the 2 px raised lightning bolt on Zeus's floor.
 - The tridents on Poseidon's floor and on the 8 outer tiles of his throne are raised 2 px the same way (the winged horse in the middle is left flat). New tool: tools/raise_emblem.py.
