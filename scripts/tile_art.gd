@@ -123,7 +123,7 @@ static func _variant_file(name: String, v: int) -> String:
 	return name
 
 
-static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null, side_tex: Texture2D = null) -> ArrayMesh:
+static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null, side_tex: Texture2D = null, inset := 0.0) -> ArrayMesh:
 	## A 1 x h x 1 block. Surface 0 = top (<key>_top.png), surface 1 = sides (<key>_side.png).
 	var mesh := ArrayMesh.new()
 	var top := SurfaceTool.new()
@@ -136,7 +136,10 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 		var r: Vector3 = (-n).cross(Vector3.UP)
 		var c: Vector3 = n * 0.5
 		var up := Vector3(0, h, 0)
-		_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
+		if inset > 0.0:
+			_inset_face(sides, n, r, h, inset)
+		else:
+			_quad(sides, c - r * 0.5 + up, c + r * 0.5 + up, c + r * 0.5, c - r * 0.5, n)
 		# A skirt below floor level, so walls meet the sunken water with no gap (v0.4.159).
 		var down := Vector3(0, -0.2, 0)
 		_quad(sides, c - r * 0.5, c + r * 0.5, c + r * 0.5 + down, c - r * 0.5 + down, n, true)
@@ -145,6 +148,40 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 	mesh.surface_set_material(0, top_mat)
 	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15), side_tex))
 	return mesh
+
+
+const CAP_ROWS := 3    # fortified walls (v0.4.172, Hya): the side art's top 3 rows are a jutting cap,
+const BASE_ROWS := 3   # its bottom 3 rows a jutting base, and the columns between sit back by `inset`
+
+static func _inset_face(st: SurfaceTool, n: Vector3, r: Vector3, h: float, inset: float) -> void:
+	## One wall face in three bands: cap and base flush with the tile edge, the middle set back,
+	## with little ledges joining them. UVs match the flat face, so the art lines up the same.
+	var row := h / 48.0
+	var y_cap := h - CAP_ROWS * row
+	var y_base := BASE_ROWS * row
+	var v_cap := CAP_ROWS / 48.0
+	var v_base := 1.0 - BASE_ROWS / 48.0
+	var out := n * 0.5
+	var back := n * (0.5 - inset)
+	var l := -r * 0.5
+	var rr := r * 0.5
+	var Y := func(y: float) -> Vector3: return Vector3(0, y, 0)
+	_quad_v(st, out + l + Y.call(h), out + rr + Y.call(h), out + rr + Y.call(y_cap), out + l + Y.call(y_cap), n, 0.0, v_cap)
+	_quad_v(st, back + l + Y.call(y_cap), back + rr + Y.call(y_cap), back + rr + Y.call(y_base), back + l + Y.call(y_base), n, v_cap, v_base)
+	_quad_v(st, out + l + Y.call(y_base), out + rr + Y.call(y_base), out + rr, out + l, n, v_base, 1.0)
+	# Underside of the cap (seen when the camera tilts low) and the top of the base ledge.
+	_quad_v(st, back + l + Y.call(y_cap), back + rr + Y.call(y_cap), out + rr + Y.call(y_cap), out + l + Y.call(y_cap), Vector3.DOWN, v_cap, v_cap)
+	_quad_v(st, out + l + Y.call(y_base), out + rr + Y.call(y_base), back + rr + Y.call(y_base), back + l + Y.call(y_base), Vector3.UP, v_base - 0.5 / 48.0, v_base - 0.5 / 48.0)
+
+
+static func _quad_v(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, v0: float, v1: float) -> void:
+	# Like _quad, but the texture's rows v0..v1 run from the a-b edge to the d-c edge.
+	var verts := [a, b, c, a, c, d]
+	var uvs := [Vector2(0, v0), Vector2(1, v0), Vector2(1, v1), Vector2(0, v0), Vector2(1, v1), Vector2(0, v1)]
+	for i in 6:
+		st.set_normal(n)
+		st.set_uv(uvs[i])
+		st.add_vertex(verts[i])
 
 
 const BLOCK_SHADER := preload("res://shaders/block.gdshader")

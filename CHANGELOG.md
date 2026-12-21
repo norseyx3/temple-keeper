@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.172: Inset wall columns (iteration)
+- Fortified walls are now built in 3D with a lip (Hya): the side art's top 3 rows form a cap and its bottom 3 rows a base, both flush with the tile edge, and the columns between sit 3 px back (Config.WALL_INSET), with small ledges joining them. Works for every side's walls. Rock and other blocks are unchanged.
+
 ## v0.4.171: Walls in each side's colours (iteration)
 - Poseidon's walls (Hya): `poseidon_wall_side.png` (Hya's teal columns) and `poseidon_wall_top.png` (Hya's top, recoloured to his navy and teal with grit, gold kept).
 - Walls now belong to a side (new scripts/factions.gd; GameMap.wall_owner, saved). Poseidon's temple is ringed in his own fortified walls instead of rock; the way in stays open. Wall tops only join walls of the same side.

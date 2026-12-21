@@ -7,6 +7,7 @@ const MAP_W := 64
 const MAP_H := 64
 const LEVEL_SEED := 1234
 const WALL_HEIGHT := 1.5        # height of rock blocks, in tiles
+const WALL_INSET := 0.094       # fortified walls: columns sit 3 px back between a jutting cap and base (v0.4.172)
 
 # Economy
 const START_OFFERINGS := 500

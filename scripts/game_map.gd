@@ -1254,7 +1254,7 @@ func _wall_layer(vk: String, mask: int, owner := 0) -> String:
 				if si.is_compressed():
 					si.decompress()
 				side = ImageTexture.create_from_image(Factions.recolour(si, tint))
-		_layers[k] = _make_layer(TileArt.block_mesh(key, info["color"], Config.WALL_HEIGHT, v, tex, side))
+		_layers[k] = _make_layer(TileArt.block_mesh(key, info["color"], Config.WALL_HEIGHT, v, tex, side, Config.WALL_INSET))
 	return k
 
 func _room_edge_mask(c: Vector2i) -> int:
