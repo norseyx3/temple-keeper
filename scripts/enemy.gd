@@ -553,18 +553,19 @@ func _advance(delta: float, goal: Vector2i) -> void:
 			game.door_broken(next)
 		return
 	if Tiles.is_block(t):
+		var fort := t == Tiles.FORTIFIED and not map.wall_owner.has(next)   # your walls; their own open like rock (v0.4.171)
 		if _dig_left <= 0.0:
-			_dig_left = fortified_time(next) if t == Tiles.FORTIFIED else Config.ENEMY_DIG_TIME
-			if t == Tiles.FORTIFIED and game.has_method("wall_under_attack"):
+			_dig_left = fortified_time(next) if fort else Config.ENEMY_DIG_TIME
+			if fort and game.has_method("wall_under_attack"):
 				game.wall_under_attack(next, fortified_time(next), kind == Kind.BREAKER)
 		_dig_left -= delta * strength()
-		if t == Tiles.FORTIFIED:
+		if fort:
 			var total := fortified_time(next)
 			if map.repair.has(next):   # Acolytes shoring it up from inside undo the damage
 				_dig_left = minf(total, _dig_left + float(map.repair[next]))
 				map.repair.erase(next)
 			map.siege_progress[next] = Vector2(clampf(1.0 - _dig_left / total, 0.0, 1.0), Engine.get_process_frames())
-		if t == Tiles.FORTIFIED and _attack_timer <= 0.0:
+		if fort and _attack_timer <= 0.0:
 			_attack_timer = attack_cooldown
 			Sfx.at("hit", GameMap.cell_to_world(next), -10.0)
 		var to := GameMap.cell_to_world(next) - position

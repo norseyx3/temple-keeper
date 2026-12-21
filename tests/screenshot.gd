@@ -48,8 +48,10 @@ func _run() -> void:
 				for d in GameMap.DIRS + GameMap.DIAGONALS:
 					if Tiles.is_owned_floor(main.map.get_tile(wc + d)):
 						main.map.set_tile(wc, Tiles.FORTIFIED)
-						if args.size() > 2 and x < 0:
+						if args.size() > 2 and args[2] == "cyc" and x < 0:
 							main.map.cyclopean[wc] = true
+						if args.size() > 2 and args[2] == "sides" and wc.y < home.y - 2:
+							main.map.wall_owner[wc] = 2 if wc.x < home.x else 3   # spare sides' recoloured walls
 						break
 		main.map._dirty = true
 		main.rig.position = GameMap.cell_to_world(home) + Vector3(0, 0, -1)

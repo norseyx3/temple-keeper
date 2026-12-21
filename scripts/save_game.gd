@@ -48,6 +48,7 @@ static func capture(g) -> Dictionary:
 		"relics_found": g.stats.get("relics", 0),
 		"ruins": m.ruins.keys().map(func(c): return [c.x, c.y, m.ruins[c]]),
 		"cyclopean": m.cyclopean.keys().map(func(c): return [c.x, c.y]),
+		"wall_owner": m.wall_owner.keys().map(func(c): return [c.x, c.y, m.wall_owner[c]]),
 		"lost_bands": g.waiting.keys().map(func(c): return [c.x, c.y]),
 		"rooms": rooms,
 		"marked": marked,
@@ -109,6 +110,9 @@ static func apply(g, d: Dictionary) -> void:
 	m.cyclopean.clear()
 	for cc in d.get("cyclopean", []):
 		m.cyclopean[Vector2i(int(cc[0]), int(cc[1]))] = true
+	m.wall_owner.clear()
+	for wo in d.get("wall_owner", []):
+		m.wall_owner[Vector2i(int(wo[0]), int(wo[1]))] = int(wo[2])
 	if d.has("ruins"):
 		m.ruins.clear()
 		for r in d["ruins"]:

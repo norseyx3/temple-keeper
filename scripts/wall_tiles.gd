@@ -28,6 +28,8 @@ const FLOWER := Color8(205, 183, 95)
 
 static var _base: Image
 static var _fill: Image
+static var _bases := {}   # god -> top image (v0.4.171: each side's walls have their own art)
+static var _fills := {}
 static var _cache := {}
 
 
@@ -39,43 +41,57 @@ static func mask_at(map, c: Vector2i) -> int:
 	## Which neighbours are fortified wall too, plus open diagonals inside joined corners.
 	var m := 0
 	var dirs := [[Vector2i(0, -1), N], [Vector2i(1, 0), E], [Vector2i(0, 1), S], [Vector2i(-1, 0), W]]
+	var own: int = map.wall_owner.get(c, 0)
+	var same := func(o: Vector2i) -> bool: return map.get_tile(o) == Tiles.FORTIFIED and map.wall_owner.get(o, 0) == own
 	for d in dirs:
-		if map.get_tile(c + d[0]) == Tiles.FORTIFIED:
+		if same.call(c + d[0]):
 			m |= d[1]
 	var diags := [[Vector2i(1, -1), N, E, NE], [Vector2i(1, 1), S, E, SE], [Vector2i(-1, 1), S, W, SW], [Vector2i(-1, -1), N, W, NW]]
 	for d in diags:
-		if (m & d[1]) and (m & d[2]) and map.get_tile(c + d[0]) != Tiles.FORTIFIED:
+		if (m & d[1]) and (m & d[2]) and not same.call(c + d[0]):
 			m |= d[3]
 	return m
 
 
-static func texture(mask: int, ivy: int) -> ImageTexture:
-	var key := "%d_%d" % [mask, ivy]
+static func texture(mask: int, ivy: int, god := "zeus", tint := Color.TRANSPARENT) -> ImageTexture:
+	## god: whose wall art; "" with a tint recolours Zeus's for a side with no art yet.
+	var key := "%d_%d_%s_%s" % [mask, ivy, god, tint.to_html()]
 	if _cache.has(key):
 		return _cache[key]
-	var tex := ImageTexture.create_from_image(build(mask, ivy))
+	var img := build(mask, ivy, god if god != "" else "zeus")
+	if god == "":
+		img = Factions.recolour(img, tint)
+	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex
 	return tex
 
 
-static func _load_base() -> void:
-	if _base:
+static func _load_base(god := "zeus") -> void:
+	if _bases.has(god):
+		_base = _bases[god]
+		_fill = _fills[god]
 		return
-	var tex: Texture2D = load(TileArt.path("fortified_top"))
+	var tex: Texture2D = load(TileArt.path("fortified_top" if god == "zeus" else god + "_wall_top"))
 	_base = tex.get_image()
 	if _base.is_compressed():
 		_base.decompress()
 	_base.convert(Image.FORMAT_RGBA8)
+	_bases[god] = _base
+	_load_fill(god)
+	_fills[god] = _fill
+
+
+static func _load_fill(god: String) -> void:
 	# The stone inside the frame is ian's rock top, pixel for pixel, so the cobbles line up
-	# with the uncut rock next to the wall (v0.4.57).
-	if TileArt.has("rock_top"):
+	# with the uncut rock next to the wall (v0.4.57). Other gods keep their own drawn fill.
+	if god == "zeus" and TileArt.has("rock_top"):
 		var rt: Texture2D = load(TileArt.path("rock_top"))
 		_fill = rt.get_image()
 		if _fill.is_compressed():
 			_fill.decompress()
 		_fill.convert(Image.FORMAT_RGBA8)
 		return
-	# No rock art: a clean fill from the plain rows of the wall top.
+	# Other gods, or no rock art: a clean fill from the plain rows of the wall top.
 	_fill = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	var rows := [7, 8, 9, 10, 11, 20, 21, 22, 23, 24, 25]
 	for y in 32:
@@ -85,8 +101,8 @@ static func _load_base() -> void:
 			_fill.set_pixel(x, y, _base.get_pixel(31 - x if flip else x, src))
 
 
-static func build(mask: int, ivy: int) -> Image:
-	_load_base()
+static func build(mask: int, ivy: int, god := "zeus") -> Image:
+	_load_base(god)
 	var img: Image = _fill.duplicate()
 	var spine := _base.get_pixel(0, 15)
 	# Spine arms toward joined sides.

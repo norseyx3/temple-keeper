@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.171: Walls in each side's colours (iteration)
+- Poseidon's walls (Hya): `poseidon_wall_side.png` (Hya's teal columns) and `poseidon_wall_top.png` (Hya's top, recoloured to his navy and teal with grit, gold kept).
+- Walls now belong to a side (new scripts/factions.gd; GameMap.wall_owner, saved). Poseidon's temple is ringed in his own fortified walls instead of rock; the way in stays open. Wall tops only join walls of the same side.
+- Tidecallers open their own walls like rock (no siege, no alarm); your Acolytes can still dig through them, as slowly as any fortified wall. Cyclopes don't rebuild enemy walls.
+- Spare sides for later PvP (Crimson, Violet) get Zeus's wall art recoloured in their colour until they have art of their own. Screenshot mode "walls sides" shows them.
+
 ## v0.4.170: Dark lip where floor meets rooms (iteration)
 - Claimed floor gets a dark 2 px lip on any side (and a small notch at any corner) that touches a room, so rooms like the Dormitory rug no longer start abruptly (Hya). Built at runtime from zeus_floor.png, one layer per edge pattern.
 

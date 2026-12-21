@@ -123,7 +123,7 @@ static func _variant_file(name: String, v: int) -> String:
 	return name
 
 
-static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null) -> ArrayMesh:
+static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Texture2D = null, side_tex: Texture2D = null) -> ArrayMesh:
 	## A 1 x h x 1 block. Surface 0 = top (<key>_top.png), surface 1 = sides (<key>_side.png).
 	var mesh := ArrayMesh.new()
 	var top := SurfaceTool.new()
@@ -143,7 +143,7 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 	sides.commit(mesh)
 	var top_mat := block_material(_variant_file(key + "_top", v), color.darkened(0.45), top_tex)
 	mesh.surface_set_material(0, top_mat)
-	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15)))
+	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15), side_tex))
 	return mesh
 
 

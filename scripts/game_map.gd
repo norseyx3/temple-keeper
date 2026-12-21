@@ -15,6 +15,7 @@ var diggers := {}         # Vector2i -> Array of workers digging it (up to MAX_D
 var dig_progress := {}    # Vector2i -> seconds of digging done so far
 var throne_cells: Array[Vector2i] = []
 var gate_cells: Array[Vector2i] = []
+var wall_owner := {}   # fortified cell -> side (Factions), only for walls that aren't yours (v0.4.171)
 var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
 signal gate_claimed
 signal relic_found(cell: Vector2i, id: String)
@@ -90,6 +91,7 @@ func set_tile(c: Vector2i, t: int) -> void:
 		marked.erase(c)
 	if t != Tiles.FORTIFIED:
 		cyclopean.erase(c)
+		wall_owner.erase(c)
 	_dirty = true
 	tile_changed.emit(c)
 
@@ -269,6 +271,17 @@ func _build_home_at(home: Vector2i) -> void:
 				_put(c, Tiles.CLAIMED)
 
 func _finish_setup() -> void:
+	# Poseidon's temple is walled in his own fortified stone (v0.4.171, Hya): the rock ring
+	# round it becomes his walls; tunnels and entrances already cut through it stay open.
+	wall_owner.clear()
+	if not rival_throne_cells.is_empty():
+		var rv := rival_throne_cells[4]
+		for y in range(-4, 5):
+			for x in range(-4, 5):
+				var rc := rv + Vector2i(x, y)
+				if (absi(x) == 4 or absi(y) == 4) and in_bounds(rc) and tiles[rc.y * width + rc.x] == Tiles.ROCK:
+					tiles[rc.y * width + rc.x] = Tiles.FORTIFIED
+					wall_owner[rc] = Factions.POSEIDON
 	revealed.fill(0)
 	_reveal_area(gate_center(), 2)
 	for c in rival_throne_cells:
@@ -519,13 +532,15 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 		w = 25.0
 	elif t == Tiles.ROCK or t == Tiles.GOLD:
 		w = 4.0
+	elif t == Tiles.FORTIFIED and wall_owner.has(c):
+		w = 4.0   # the Tidecallers' own walls: they open them like rock
 	elif t == Tiles.FORTIFIED:
 		# Priced by how long it takes to break (v0.4.57): raiders look for a way round first.
 		w = 4.0 * Config.ENEMY_FORTIFIED_DIG_TIME / Config.ENEMY_DIG_TIME
 	tunnel_astar.set_point_weight_scale(c, w)
 	sea_astar.set_point_solid(c, solid and t != Tiles.WATER)
 	sea_astar.set_point_weight_scale(c, 0.6 if t == Tiles.WATER else w)
-	if t == Tiles.FORTIFIED and rooms.get(c, -1) != Rooms.DOOR:
+	if t == Tiles.FORTIFIED and rooms.get(c, -1) != Rooms.DOOR and not wall_owner.has(c):
 		w = 4.0 * Config.BREAKER_FORTIFIED_TIME / Config.ENEMY_DIG_TIME
 	breaker_astar.set_point_weight_scale(c, w)
 
@@ -998,7 +1013,7 @@ func masonry_spot(from: Vector2i, by: Object) -> Array:
 	for y in range(maxi(0, from.y - 14), mini(height, from.y + 15)):
 		for x in range(maxi(0, from.x - 14), mini(width, from.x + 15)):
 			var w := Vector2i(x, y)
-			if tiles[y * width + x] != Tiles.FORTIFIED or cyclopean.has(w) or reserved.has(w):
+			if tiles[y * width + x] != Tiles.FORTIFIED or cyclopean.has(w) or reserved.has(w) or wall_owner.has(w):
 				continue
 			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var st: Vector2i = w + d
@@ -1073,7 +1088,7 @@ func _redraw() -> void:
 				key = "unknown"
 			var vk := _variant_key(key, x, y)
 			if t == Tiles.FORTIFIED and _wall_tops:
-				vk = _wall_layer(vk, WallTiles.mask_at(self, c))
+				vk = _wall_layer(vk, WallTiles.mask_at(self, c), wall_owner.get(c, 0))
 			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
 				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
 			elif t == Tiles.CLAIMED and not rooms.has(c) and key == "claimed":
@@ -1215,17 +1230,31 @@ func block_shade(c: Vector2i) -> Color:
 	var hidden := 1 if Config.FOG_OF_WAR and not is_revealed(c) else 0
 	return Color(top, side, hidden, 0)
 
-func _wall_layer(vk: String, mask: int) -> String:
-	## Fortified walls: one layer per (neighbour mask, look). The top joins its neighbours
+func _wall_layer(vk: String, mask: int, owner := 0) -> String:
+	## Fortified walls: one layer per (neighbour mask, look, side). The top joins its neighbours
 	## (WallTiles); the side keeps the look's PNG so ivy on top matches ivy down the face.
+	## Each side's walls wear its own art, or Zeus's recoloured (Factions, v0.4.171).
 	var v := 1
 	if "#" in vk:
 		v = int(vk.get_slice("#", 1))
-	var k := "fwall_%d_%d" % [mask, v]
+	var god := Factions.wall_god(owner)
+	if owner != 0:
+		v = 1   # other sides have one look for now
+	var k := "fwall_%d_%d_o%d" % [mask, v, owner]
 	if not _layers.has(k):
 		var info: Dictionary = Tiles.INFO[Tiles.FORTIFIED]
-		var tex := WallTiles.texture(mask, IVY_FOR_VARIANT[v])
-		_layers[k] = _make_layer(TileArt.block_mesh("fortified", info["color"], Config.WALL_HEIGHT, v, tex))
+		var tint := Factions.tint(owner)
+		var tex := WallTiles.texture(mask, IVY_FOR_VARIANT[v] if owner == 0 else 0, god, tint)
+		var key := "fortified" if god == "zeus" or god == "" else god + "_wall"
+		var side: Texture2D = null
+		if god == "":
+			var sp := TileArt.path("fortified_side")
+			if sp != "":
+				var si: Image = (load(sp) as Texture2D).get_image()
+				if si.is_compressed():
+					si.decompress()
+				side = ImageTexture.create_from_image(Factions.recolour(si, tint))
+		_layers[k] = _make_layer(TileArt.block_mesh(key, info["color"], Config.WALL_HEIGHT, v, tex, side))
 	return k
 
 func _room_edge_mask(c: Vector2i) -> int:

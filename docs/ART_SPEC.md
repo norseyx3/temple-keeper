@@ -4,6 +4,8 @@ Drop PNG files into `art/tiles/` with the exact names below. The game picks them
 
 ## Naming: one set per god
 
+Walls belong to a side. A side with no wall art of its own (spare PvP sides for now) gets Zeus's walls recoloured in its colour (see scripts/factions.gd).
+
 Anything that belongs to one god starts with that god's name, so more gods can be added later without renaming: `zeus_floor.png`, `zeus_throne.png`, `zeus_wall_top.png`, `zeus_wall_side.png`, `poseidon_floor.png`, `poseidon_throne.png`. A new god gets the same files with its own name (for example `hades_floor.png`). Shared things like rock, gold, water and the rooms have no god in the name.
 
 (The old names `claimed.png`, `fortified_top.png` and so on still work, but use the new ones.)
@@ -32,6 +34,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `bedrock_side.png` | 32x48 | Wall face of bedrock | |
 | Done | `zeus_wall_top.png` | 32x32 | Top of a wall your Acolytes have fortified | Dressed stone blocks; should look built, not natural. |
 | Done | `zeus_wall_side.png` | 32x48 | Wall face of a fortified wall | Masonry, maybe a bronze band or Greek key pattern. |
+| Done | `poseidon_wall_top.png`, `poseidon_wall_side.png` | 32x32, 32x48 | Poseidon's fortified walls (his temple is walled in them) | Same layout as Zeus's: the top's band, spine and medallion are joined to neighbours by the game. Rows 7-11 and 20-25 of the top are the plain fill. |
 | Done | `gold_top.png` | 32x32 | Top of a gold vein | Rock with obvious gold flecks. |
 | Done | `gold_side.png` | 32x48 | Wall face of a gold vein | Gold should be visible from the side too. |
 | Done | `orichalcum_top.png` | 32x32 | Top of an orichalcum seam | Blue-green, glinting (ian's look); must read differently from gold and from ivy. |

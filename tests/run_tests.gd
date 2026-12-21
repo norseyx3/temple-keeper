@@ -217,6 +217,7 @@ func _run() -> void:
 	check(not main.zeus.order_move(home + Vector2i(-4, 0)), "Zeus cannot walk into rock")
 
 	await _milestone2(main, map, home)
+	_wall_sides(map)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
 	await frames(2)
@@ -1740,6 +1741,24 @@ func _rival_faith() -> void:
 	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
 	main.queue_free()
 
+
+func _wall_sides(wm: GameMap) -> void:
+	## Each side's walls (v0.4.171): Poseidon's temple is walled in his own fortified stone.
+	var rv: Vector2i = wm.rival_center()
+	var ring := 0
+	for y in range(-4, 5):
+		for x in range(-4, 5):
+			var rc := rv + Vector2i(x, y)
+			if (absi(x) == 4 or absi(y) == 4) and wm.get_tile(rc) == Tiles.FORTIFIED and wm.wall_owner.get(rc, -1) == Factions.POSEIDON:
+				ring += 1
+	check(ring >= 28, "Poseidon's temple is ringed by his own walls (%d)" % ring)
+	var corner := rv + Vector2i(-4, -4)
+	check(WallTiles.mask_at(wm, corner) == (WallTiles.E | WallTiles.S | WallTiles.SE), "His wall corner joins only his own walls (%d)" % WallTiles.mask_at(wm, corner))
+	wm.set_tile(corner, Tiles.DIRT)
+	check(not wm.wall_owner.has(corner), "A dug-out wall forgets its owner")
+	wm.set_tile(corner, Tiles.FORTIFIED)
+	wm.wall_owner[corner] = Factions.POSEIDON
+	check(Factions.wall_god(Factions.POSEIDON) == "poseidon" and Factions.wall_god(2) == "", "Poseidon has wall art; spare sides are recoloured")
 
 func _map_builder() -> void:
 	## Custom maps made in the Map Builder (v0.4.144).
