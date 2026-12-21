@@ -3215,11 +3215,16 @@ func _build_rival() -> void:
 	bronze.metallic = 0.7
 	for tm in [stone, coral, bronze]:
 		TileArt.grit(tm)
-	_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), stone)
-	_box(throne, Vector3(1.0, 0.5, 0.9), Vector3(0, 0.45, 0), coral)
-	_box(throne, Vector3(1.0, 1.4, 0.18), Vector3(0.4, 0.9, 0), coral)
+	# The seat stands at the back (east) of the 3x3, on a small dais, so Hya's throne floor shows (v0.4.166).
+	var back := Vector3(0.85, 0, 0) if TileArt.has("poseidon_throne") else Vector3.ZERO
+	if back == Vector3.ZERO:
+		_box(throne, Vector3(2.2, 0.2, 2.2), Vector3(0, 0.1, 0), stone)
+	else:
+		_box(throne, Vector3(1.1, 0.14, 1.4), back + Vector3(0.05, 0.07, 0), stone)
+	_box(throne, Vector3(1.0, 0.5, 0.9), back + Vector3(0, 0.45, 0), coral)
+	_box(throne, Vector3(0.18, 1.4, 1.0), back + Vector3(0.4, 0.9, 0), coral)
 	for dz in [-0.35, 0.0, 0.35]:
-		_box(throne, Vector3(0.06, 0.5, 0.06), Vector3(0.4, 1.85, dz), bronze)
+		_box(throne, Vector3(0.06, 0.5, 0.06), back + Vector3(0.4, 1.85, dz), bronze)
 	var light := OmniLight3D.new()
 	light.light_color = Color(0.3, 0.8, 0.8)
 	light.light_energy = 1.6
