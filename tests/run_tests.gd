@@ -221,6 +221,7 @@ func _run() -> void:
 	_audio(main)
 	_biomes()
 	_pvp_maps()
+	_commands(main, home)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
@@ -1850,6 +1851,21 @@ func _pvp_maps() -> void:
 	gm.load_custom(md)
 	check(gm.get_tile(Vector2i(32, 10)) == Tiles.DIRT and gm.get_tile(Vector2i(34, 56)) == Tiles.DIRT, "Extra starts are open temple sites solo")
 	gm.free()
+
+func _commands(main, home: Vector2i) -> void:
+	## Command layer (v0.4.182): actions by dictionary, units by Net id.
+	var n: int = main.command_log.size()
+	var rock := home + Vector2i(-5, 3)
+	check(main.command({"do": "mark", "cell": rock, "on": true}) and main.map.marked.has(rock), "Mark command marks rock")
+	main.command({"do": "mark", "cell": rock, "on": false})
+	check(not main.map.marked.has(rock), "Mark command unmarks")
+	check(main.command_log.size() == n + 2 and main.command_log[-1][1]["by"] == 0, "Commands are logged with their player")
+	var a: Acolyte = main.acolytes[0]
+	var id := Net.id_of(a)
+	check(id > 0 and Net.find(id) == a and Net.id_of(a) == id, "Net ids are stable")
+	check(main.command({"do": "pick", "unit": id}) and main.hand.has(a), "Pick command picks up by id")
+	check(main.command({"do": "drop", "cell": home + Vector2i(0, 2), "onto": 0}) and not main.hand.has(a), "Drop command drops")
+	check(not main.command({"do": "nonsense"}), "Unknown commands do nothing")
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

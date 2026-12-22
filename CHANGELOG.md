@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.182: Command layer (iteration)
+- **Multiplayer groundwork:** every action you take on the game (dig marks, rooms, selling, powers, pick up, drop, prod, Zeus's orders and Lightning Leap) now goes through one `command()` path as a small message naming the player. Units and olives get network ids. In a networked game the host runs the game and the other players send these messages. Nothing changes in how it plays.
+- The last 500 commands are kept in memory, ready for replays or bug reports later.
+
 ## v0.4.181: PvP map groundwork (iteration)
 - **PvP maps can be made now:** the Map Builder has a Mode picker (Campaign/solo, 1v1, Free-for-all 3-4, 2v2) and **Start 3** / **Start 4** markers. Zeus's Throne is start 1, Poseidon's is start 2. 2v2 teams are starts 1+3 against 2+4.
 - The builder checks each mode has the right number of starts; `.tkmap` files gain a `mode:` line.

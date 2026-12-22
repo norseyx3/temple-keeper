@@ -84,6 +84,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # in case we left while possessing a follower
 	Settings.ensure_loaded()
 	Biomes.set_biome(biome_now())
+	Net.reset()
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -2260,24 +2261,24 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.pressed:
 				var unit := _unit_under(event.position)
 				if selected_power >= 0:
-					cast_power(selected_power, c, unit)
+					command({"do": "cast", "power": selected_power, "cell": c, "target": Net.id_of(unit)})
 					return
 				if unit == zeus:
 					zeus.selected = true
 					return
 				if (unit is Acolyte or unit is Follower) and event.ctrl_pressed:
-					prod(unit)
+					command({"do": "prod", "unit": Net.id_of(unit)})
 					return
 				if unit is Acolyte or unit is Follower:
-					pick_up(unit)
+					command({"do": "pick", "unit": Net.id_of(unit)})
 					return
 				if unit is Enemy:
 					if unit.subdued:
-						pick_up(unit)
+						command({"do": "pick", "unit": Net.id_of(unit)})
 					return
 				var olive := _olive_under(event.position)
 				if olive:
-					pick_up(olive)
+					command({"do": "pick", "unit": Net.id_of(olive)})
 					return
 				zeus.selected = false
 				if map.in_bounds(c):
@@ -2301,7 +2302,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_MIDDLE and event.pressed:
 			var target := _unit_under(event.position)
 			if target is Acolyte or target is Follower:
-				prod(target)
+				command({"do": "prod", "unit": Net.id_of(target)})
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				_right_down = true
@@ -2317,17 +2318,17 @@ func _unhandled_input(event: InputEvent) -> void:
 						set_room_tool(-1)  # ...and a picked room, door, trap or Sell (v0.4.54)
 					elif not hand.is_empty():
 						var target := _unit_under(event.position)
-						drop_at(c, target)
+						command({"do": "drop", "cell": c, "onto": Net.id_of(target)})
 					elif zeus.selected:
 						var foe := _unit_under(event.position, true)
 						if foe:
-							zeus.order_attack(foe)
+							command({"do": "zeus_attack", "unit": Net.id_of(foe)})
 						elif map.rival_throne_cells.has(c):
-							zeus.order_attack_throne(c)
+							command({"do": "zeus_throne", "cell": c})
 						elif map.is_walkable(c) and event.shift_pressed:
-							lightning_leap(c)
+							command({"do": "leap", "cell": c})
 						elif map.is_walkable(c):
-							zeus.order_move(c)
+							command({"do": "zeus_move", "cell": c})
 				_right_down = false
 				_right_dragging = false
 	elif event is InputEventMouseMotion and _right_down:
@@ -2354,7 +2355,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				toggle_help()
 			KEY_G:
 				if zeus.selected and not zeus.dead:
-					zeus.order_guard()
+					command({"do": "zeus_guard"})
 					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
 			KEY_ESCAPE:
 				zeus.selected = false
@@ -2420,11 +2421,64 @@ func set_room_tool(t: int) -> void:
 
 func _apply_tool(c: Vector2i) -> void:
 	if room_tool == -1:
-		map.set_mark(c, _drag_mark)
+		command({"do": "mark", "cell": c, "on": _drag_mark})
 	elif room_tool == Rooms.SELL:
-		sell_room(c)
+		command({"do": "sell", "cell": c})
 	else:
-		place_room(c, room_tool)
+		command({"do": "room", "cell": c, "room": room_tool})
+
+# ---------- commands (v0.4.182) ----------
+# Every action a player takes on the game goes through command(): dig marks, rooms, powers,
+# the hand and Zeus's orders. In a networked game the host runs the game and players send
+# these dictionaries to it; units are named by Net ids. "by" is the player (0 for now).
+
+var command_log: Array = []   # [game time, command], the newest COMMAND_LOG_MAX kept
+
+func command(cmd: Dictionary) -> bool:
+	cmd["by"] = int(cmd.get("by", 0))
+	command_log.append([stats["time"], cmd])
+	if command_log.size() > Config.COMMAND_LOG_MAX:
+		command_log.pop_front()
+	var c: Vector2i = cmd.get("cell", Vector2i(-1, -1))
+	var u: Node = Net.find(int(cmd.get("unit", 0)))
+	match str(cmd.get("do", "")):
+		"mark":
+			map.set_mark(c, bool(cmd.get("on", true)))
+			return true
+		"room":
+			return place_room(c, int(cmd["room"]))
+		"sell":
+			return sell_room(c)
+		"cast":
+			return cast_power(int(cmd["power"]), c, Net.find(int(cmd.get("target", 0))) as Unit)
+		"prod":
+			if u is Unit:
+				prod(u)
+				return true
+		"pick":
+			if u is Node3D:
+				pick_up(u)
+				return true
+		"drop":
+			return drop_at(c, Net.find(int(cmd.get("onto", 0))) as Unit)
+		"zeus_attack":
+			if u is Unit and not zeus.dead:
+				zeus.order_attack(u)
+				return true
+		"zeus_throne":
+			if not zeus.dead:
+				zeus.order_attack_throne(c)
+				return true
+		"zeus_move":
+			if not zeus.dead:
+				return zeus.order_move(c)
+		"leap":
+			return lightning_leap(c)
+		"zeus_guard":
+			if not zeus.dead:
+				zeus.order_guard()
+				return true
+	return false
 
 func _ground_point(screen_pos: Vector2) -> Vector3:
 	var cam := rig.camera
