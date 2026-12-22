@@ -220,6 +220,7 @@ func _run() -> void:
 	_wall_sides(map)
 	_audio(main)
 	_biomes()
+	_pvp_maps()
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
@@ -1827,6 +1828,28 @@ func _biomes() -> void:
 	var back := MapFile.parse(MapFile.to_text(md))
 	check(back["biome"] == "lava" and back["errors"].is_empty(), "Map files keep their biome")
 	check(not MapFile.parse(MapFile.to_text(md).replace("biome: lava", "biome: moon"))["errors"].is_empty(), "Unknown biome is an error")
+
+func _pvp_maps() -> void:
+	## PvP map groundwork (v0.4.181): modes check the number of starts; solo play opens extra starts.
+	var md := MapFile.blank()
+	md["mode"] = "2v2"
+	check(not MapFile.validate(md).is_empty(), "A 2v2 map with 2 starts is refused")
+	md["markers"][Vector2i(32, 10)] = "3"
+	md["markers"][Vector2i(32, 54)] = "4"
+	var errs := MapFile.validate(md)
+	check(errs.is_empty(), "A 2v2 map with 4 starts plays (%s)" % [errs])
+	var back := MapFile.parse(MapFile.to_text(md))
+	check(back["mode"] == "2v2" and back["errors"].is_empty(), "Map files keep their mode")
+	md["mode"] = "1v1"
+	check(not MapFile.validate(md).is_empty(), "A 1v1 map with 4 starts is refused")
+	var gm := GameMap.new()
+	gm.width = md["width"]
+	gm.height = md["height"]
+	gm.tiles.resize(gm.width * gm.height)
+	gm.revealed.resize(gm.width * gm.height)
+	gm.load_custom(md)
+	check(gm.get_tile(Vector2i(32, 10)) == Tiles.DIRT and gm.get_tile(Vector2i(34, 56)) == Tiles.DIRT, "Extra starts are open temple sites solo")
+	gm.free()
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

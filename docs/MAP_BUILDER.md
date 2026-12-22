@@ -63,3 +63,10 @@ The text is easy to read. Each letter is one tile: `#` rock, `X` bedrock, `$` go
 - Put relics and lost bands where reaching them is a choice: closer to danger is more exciting.
 - Water and bedrock make chokepoints. Raiders dig through rock, so a bedrock wall forces them round.
 - Playtest on more than one difficulty. A map that's fun on Normal can be a slog on Wrathful.
+
+## Biome and mode (v0.4.180 and v0.4.181)
+
+- **Biome:** where the map is: Temple caverns, Desert, Snow, Lava, Under the sea or Outdoors. Saved as `biome: snow`.
+- **Mode:** what the map is for. `campaign` (solo, 2 starts), `1v1` (2 starts), `ffa` (3 or 4 starts) or `2v2` (4 starts; teams are starts 1+3 against 2+4). Saved as `mode: 2v2`.
+- **Starts:** Zeus's Throne is start 1 and Poseidon's Throne is start 2. Place **Start 3** and **Start 4** for bigger maps. The "Rotate" and "Mirror both" options help make them fair.
+- Multiplayer isn't playable yet. Until it is, a PvP map plays solo as you against Poseidon, and starts 3 and 4 are empty temple sites you can claim. Design PvP maps now and they'll be ready when it lands.

@@ -9,6 +9,8 @@ extends RefCounted
 ##   about: A short line shown in the map list.
 ##   level: 1          temple level: how tough the Tidecallers are (1-9)
 ##   faith: 1000       Faith in the bank at the start
+##   biome: snow       temple, desert, snow, lava, underwater or outdoor (v0.4.180)
+##   mode: 1v1         campaign, 1v1, ffa or 2v2: how many starts the map has (v0.4.181)
 ##   size: 64 64       width height, 32 to 96
 ##   map:
 ##   XXXXXXXX...       one line per row, one character per tile (see CHARS and MARKERS)
@@ -29,6 +31,8 @@ const CHARS := {
 const MARKERS := {
 	"Z": ["Zeus's Throne (your start)", 3],
 	"P": ["Poseidon's Throne", 4],
+	"3": ["Start 3 (Crimson)", 3],
+	"4": ["Start 4 (Violet)", 3],
 	"G": ["Pilgrim Gate", 2],
 	"r": ["Relic chamber", 1],
 	"h": ["Lost Hoplites", 1],
@@ -38,11 +42,18 @@ const MARKERS := {
 	"m": ["Minotaur lair", 1],
 }
 const REQUIRED := {"Z": 1, "P": 1, "G": 1}
+## Markers that are one each and never mirrored (thrones, gate, extra starts).
+const SINGLE := ["Z", "P", "G", "3", "4"]
+## PvP groundwork (v0.4.181): a map says which mode it's for. Starts: Z is 1, P is 2, then 3 and 4.
+## Until multiplayer exists, starts 3 and 4 are empty temple sites when played solo.
+## 2v2 teams: starts 1 and 3 against 2 and 4.
+const MODES := {"campaign": [2, 2], "1v1": [2, 2], "ffa": [3, 4], "2v2": [4, 4]}
+const MODE_NAMES := {"campaign": "Campaign / solo", "1v1": "1v1", "ffa": "Free-for-all (3-4)", "2v2": "2v2 (1+3 vs 2+4)"}
 
 
 static func blank(w := 64, h := 64) -> Dictionary:
 	## Solid rock inside a two-tile bedrock border, with the three required structures.
-	var d := {"name": "New map", "author": "", "about": "", "level": 1, "biome": "temple", "faith": int(Config.START_FAITH),
+	var d := {"name": "New map", "author": "", "about": "", "level": 1, "biome": "temple", "mode": "campaign", "faith": int(Config.START_FAITH),
 		"width": w, "height": h, "tiles": PackedInt32Array(), "markers": {}}
 	d["tiles"].resize(w * h)
 	for y in h:
@@ -89,6 +100,7 @@ static func to_text(d: Dictionary) -> String:
 		"about: " + str(d["about"]).replace("\n", " "),
 		"level: %d" % int(d["level"]),
 		"biome: " + str(d.get("biome", "temple")),
+		"mode: " + str(d.get("mode", "campaign")),
 		"faith: %d" % int(d["faith"]),
 		"size: %d %d" % [d["width"], d["height"]],
 		"map:"]
@@ -133,6 +145,11 @@ static func parse(text: String) -> Dictionary:
 				d["level"] = clampi(val.to_int(), 1, 9)
 			"faith":
 				d["faith"] = maxi(0, val.to_int())
+			"mode":
+				if MODES.has(val):
+					d["mode"] = val
+				else:
+					errors.append("Unknown mode \"%s\" (try %s)." % [val, ", ".join(MODES.keys())])
 			"biome":
 				if val in Biomes.LIST:
 					d["biome"] = val
@@ -189,12 +206,23 @@ static func validate(d: Dictionary) -> Array[String]:
 	for k in REQUIRED:
 		if counts.get(k, 0) != REQUIRED[k]:
 			errors.append("The map needs exactly one %s (it has %d)." % [MARKERS[k][0], counts.get(k, 0)])
+	for k in ["3", "4"]:
+		if counts.get(k, 0) > 1:
+			errors.append("The map can have only one %s." % MARKERS[k][0])
+	var starts: int = 2 + int(counts.get("3", 0)) + int(counts.get("4", 0))
+	var mode := str(d.get("mode", "campaign"))
+	var want: Array = MODES.get(mode, [2, 2])
+	if starts < want[0] or starts > want[1]:
+		errors.append("A %s map needs %s starts (it has %d)." % [MODE_NAMES.get(mode, mode),
+			str(want[0]) if want[0] == want[1] else "%d to %d" % want, starts])
+	if counts.get("4", 0) > 0 and counts.get("3", 0) == 0:
+		errors.append("Place Start 3 before Start 4.")
 	if counts.get("r", 0) > Config.RELICS.size():
 		errors.append("There are only %d relics, so at most %d relic chambers." % [Config.RELICS.size(), Config.RELICS.size()])
 	# Big structures mustn't overlap each other.
 	var big: Array = []
 	for c in d["markers"]:
-		if d["markers"][c] in ["Z", "P", "G"]:
+		if d["markers"][c] in SINGLE:
 			big.append(c)
 	for i in big.size():
 		for j in range(i + 1, big.size()):

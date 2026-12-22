@@ -8,7 +8,7 @@ const TILE_TOOLS := [
 	["Rock", Tiles.ROCK], ["Bedrock", Tiles.BEDROCK], ["Gold", Tiles.GOLD], ["Orichalcum", Tiles.ORICHALCUM],
 	["Dug floor", Tiles.DIRT], ["Water", Tiles.WATER], ["Claimed floor", Tiles.CLAIMED], ["Fortified wall", Tiles.FORTIFIED],
 ]
-const MARKER_TOOLS := ["Z", "P", "G", "r", "h", "a", "s", "k", "m"]
+const MARKER_TOOLS := ["Z", "P", "3", "4", "G", "r", "h", "a", "s", "k", "m"]
 const MIRRORS := ["No mirror", "Mirror left-right", "Mirror top-bottom", "Mirror both", "Rotate (2 players)"]
 
 static var current := {}   # the map being edited; kept while you test-play it
@@ -130,6 +130,21 @@ func _build_panel(col: VBoxContainer) -> void:
 	biome_row.add_child(biome_opt)
 	col.add_child(biome_row)
 	_fields["biome"] = biome_opt
+	var mode_row := HBoxContainer.new()
+	var mode_l := Label.new()
+	mode_l.text = "Mode"
+	mode_l.custom_minimum_size = Vector2(120, 0)
+	mode_row.add_child(mode_l)
+	var mode_opt := OptionButton.new()
+	for m in MapFile.MODES:
+		mode_opt.add_item(MapFile.MODE_NAMES[m])
+	mode_opt.focus_mode = Control.FOCUS_NONE
+	mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mode_opt.tooltip_text = "Which kind of game the map is for. PvP maps place Start 3 and 4 for more players.\nSolo play treats extra starts as empty temple sites until multiplayer arrives."
+	mode_opt.item_selected.connect(func(i): d["mode"] = MapFile.MODES.keys()[i]; _refresh())
+	mode_row.add_child(mode_opt)
+	col.add_child(mode_row)
+	_fields["mode"] = mode_opt
 	var size_row := HBoxContainer.new()
 	var sl := Label.new()
 	sl.text = "Size"
@@ -255,6 +270,7 @@ func _load_fields() -> void:
 	_fields["level"].set_value_no_signal(int(d["level"]))
 	_fields["faith"].set_value_no_signal(int(d["faith"]))
 	_fields["biome"].selected = maxi(0, Biomes.LIST.find(str(d.get("biome", "temple"))))
+	_fields["mode"].selected = maxi(0, MapFile.MODES.keys().find(str(d.get("mode", "campaign"))))
 	_fields["w"].set_value_no_signal(int(d["width"]))
 	_fields["h"].set_value_no_signal(int(d["height"]))
 
@@ -284,8 +300,8 @@ func resize_map(w: int, h: int) -> void:
 	## Keeps the top-left of the map; new space is rock. Markers off the map are dropped.
 	_push_undo()
 	var nd := MapFile.blank(w, h)
-	for k in ["name", "author", "about", "level", "faith", "biome"]:
-		nd[k] = d.get(k, "temple")
+	for k in ["name", "author", "about", "level", "faith", "biome", "mode"]:
+		nd[k] = d.get(k, MapFile.blank()[k])
 	nd["markers"] = {}
 	var ow: int = d["width"]
 	for y in mini(h, int(d["height"])):
@@ -418,7 +434,7 @@ func paint(c: Vector2i, t: Variant) -> void:
 	var r := brush / 2
 	for base in mirrored(c):
 		if typeof(t) == TYPE_STRING and t != "erase":
-			if base == c or not t in MapFile.REQUIRED:   # one Throne and one Gate each, never mirrored
+			if base == c or not t in MapFile.SINGLE:   # one Throne, start and Gate each, never mirrored
 				_place_marker(base, t)
 			continue
 		for y in range(-r, r + 1):
@@ -434,7 +450,7 @@ func paint(c: Vector2i, t: Variant) -> void:
 func _place_marker(c: Vector2i, k: String) -> void:
 	if not _inside(c):
 		return
-	if k in MapFile.REQUIRED:   # one each: placing it again moves it
+	if k in MapFile.SINGLE:   # one each: placing it again moves it
 		for o in d["markers"].keys():
 			if d["markers"][o] == k:
 				d["markers"].erase(o)
@@ -552,6 +568,10 @@ func preview_tiles() -> PackedInt32Array:
 						if edge and pc.x >= 0 and pc.y >= 0 and pc.x < w and pc.y < h and d["tiles"][pc.y * w + pc.x] == Tiles.DIRT:
 							continue   # dug floor on the wall is an entrance
 						put.call(c + Vector2i(x, y), Tiles.ROCK if edge else (Tiles.RIVAL_THRONE if absi(x) <= 1 and absi(y) <= 1 else Tiles.RIVAL_FLOOR))
+			"3", "4":
+				for y in range(-3, 4):
+					for x in range(-3, 4):
+						put.call(c + Vector2i(x, y), Tiles.THRONE if absi(x) <= 1 and absi(y) <= 1 else Tiles.DIRT)
 			"G":
 				for y in range(-2, 3):
 					for x in range(-2, 3):

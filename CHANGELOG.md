@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.181: PvP map groundwork (iteration)
+- **PvP maps can be made now:** the Map Builder has a Mode picker (Campaign/solo, 1v1, Free-for-all 3-4, 2v2) and **Start 3** / **Start 4** markers. Zeus's Throne is start 1, Poseidon's is start 2. 2v2 teams are starts 1+3 against 2+4.
+- The builder checks each mode has the right number of starts; `.tkmap` files gain a `mode:` line.
+- Until multiplayer is playable, a PvP map plays solo against Poseidon and starts 3 and 4 are empty temple sites to claim.
+- **Design doc:** new "Multiplayer plan" (groundwork, then co-op vs AI, then 1v1, then FFA/2v2; host runs the game) and "Biomes" sections. One open question for Hya: should co-op share one temple or run two allied temples?
+- docs/MAP_BUILDER.md explains biome, mode and starts.
+
 ## v0.4.180: Biomes (iteration)
 - **Biomes (Hya):** Desert, Snow, Lava, Under the sea and Outdoors join the Temple caverns. Each recolours the natural tiles (rock, dirt, bedrock, water), changes the light and fog, and adds drifting dust, snow, embers, bubbles or leaves. Floors, walls and rooms keep their art.
 - Lava biome: the water becomes glowing lava. Snow: the water freezes still. Outdoors: rock tops become grassy hedges over earth sides.

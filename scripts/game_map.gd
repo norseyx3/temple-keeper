@@ -318,6 +318,12 @@ func load_custom(d: Dictionary) -> void:
 		if k in ["Z", "P", "G"]:
 			big[k] = c
 			continue
+		if k == "3" or k == "4":
+			# A PvP start, played solo: an empty temple site to claim (v0.4.181).
+			for y in range(-3, 4):
+				for x in range(-3, 4):
+					_put(c + Vector2i(x, y), Tiles.DIRT)
+			continue
 		for y in range(-1, 2):
 			for x in range(-1, 2):
 				_put(c + Vector2i(x, y), Tiles.DIRT)
