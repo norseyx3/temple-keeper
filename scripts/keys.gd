@@ -1,0 +1,125 @@
+class_name Keys
+extends RefCounted
+## Rebindable keys (v0.4.194). Every keyboard shortcut is an action with a default physical key;
+## Options > Controls changes them, saved in user://keys.json. Arrow keys always pan as well,
+## and Esc and the F-keys stay fixed so nobody can lock themselves out.
+
+const PATH := "user://keys.json"
+
+## [action, label, default key], in the order the Controls panel lists them.
+const ACTIONS := [
+	["pan_up", "Pan camera up", KEY_W], ["pan_down", "Pan camera down", KEY_S],
+	["pan_left", "Pan camera left", KEY_A], ["pan_right", "Pan camera right", KEY_D],
+	["turn_left", "Turn camera left", KEY_Q], ["turn_right", "Turn camera right", KEY_E],
+	["pause", "Pause", KEY_P], ["speed", "Game speed", KEY_F], ["mute", "Sound on/off", KEY_M],
+	["home", "Jump to the Throne", KEY_H], ["zeus", "Select Zeus", KEY_Z],
+	["event", "Jump to the last event", KEY_J], ["guard", "Zeus stands guard", KEY_G],
+	["needy", "Next follower in need", KEY_N], ["repeat", "Repeat last room", KEY_R],
+	["overlay", "Room overlay", KEY_O], ["sell", "Sell tool", KEY_X],
+	["power_lightning", "Lightning Bolt", KEY_6], ["power_summon", "Summon Acolyte", KEY_7],
+	["power_favor", "Divine Favor", KEY_8], ["power_thunderclap", "Thunderclap", KEY_9],
+	["power_call", "Call to Arms", KEY_C], ["power_possess", "Possess", KEY_V],
+	["power_sight", "Eagle's Sight", KEY_B],
+	["room_treasury", "Treasury", KEY_1], ["room_dormitory", "Dormitory", KEY_2],
+	["room_grove", "Olive Grove", KEY_3], ["room_shrine", "Shrine", KEY_4],
+	["room_barracks", "Barracks", KEY_5], ["room_prison", "Penitentiary", KEY_0],
+	["room_door", "Bronze Door", KEY_MINUS], ["room_range", "Archery Range", KEY_EQUAL],
+	["room_forge", "Forge", KEY_K], ["room_sentry", "Sentry Post", KEY_L],
+	["room_bridge", "Bridge", KEY_BRACKETRIGHT], ["room_statue", "Statue of Zeus", KEY_U],
+	["trap_spikes", "Spike Trap", KEY_T], ["trap_fire", "Greek Fire", KEY_I],
+	["trap_boulder", "Rolling Boulder", KEY_BRACKETLEFT], ["trap_gaze", "Gorgon's Gaze", KEY_Y],
+]
+## Keys that can't be bound: they keep their fixed jobs.
+const FIXED := [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F5, KEY_F9, KEY_F11, KEY_SPACE,
+	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
+
+static var binds := {}      # action -> physical keycode
+static var _by_key := {}    # physical keycode -> action
+static var _loaded := false
+
+static func ensure_loaded() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	reset(false)
+	if FileAccess.file_exists(PATH):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		if d is Dictionary:
+			for a in d:
+				if binds.has(a) and int(d[a]) > 0 and not FIXED.has(int(d[a])):
+					binds[a] = int(d[a])
+	_reindex()
+
+static func reset(save_now := true) -> void:
+	binds.clear()
+	for row in ACTIONS:
+		binds[row[0]] = row[2]
+	_reindex()
+	if save_now:
+		save()
+
+static func save() -> void:
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(binds))
+
+static func _reindex() -> void:
+	_by_key.clear()
+	for a in binds:
+		_by_key[binds[a]] = a
+
+## The action a key press means, or "".
+static func action_for(physical_keycode: int) -> String:
+	ensure_loaded()
+	return _by_key.get(physical_keycode, "")
+
+static func held(action: String) -> bool:
+	ensure_loaded()
+	return Input.is_physical_key_pressed(binds.get(action, KEY_NONE))
+
+## Binds a key. A key already used elsewhere swaps over, so nothing is left without a key.
+## Returns false for a key that can't be bound.
+static func bind(action: String, key: int) -> bool:
+	ensure_loaded()
+	if FIXED.has(key) or not binds.has(action):
+		return false
+	var other: String = _by_key.get(key, "")
+	if other != "" and other != action:
+		binds[other] = binds[action]
+	binds[action] = key
+	_reindex()
+	save()
+	return true
+
+const SHORT := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]",
+	KEY_PERIOD: ".", KEY_COMMA: ",", KEY_SLASH: "/", KEY_SEMICOLON: ";", KEY_APOSTROPHE: "'",
+	KEY_BACKSLASH: "\\", KEY_QUOTELEFT: "`"}
+
+static func label(action: String) -> String:
+	ensure_loaded()
+	return key_name(binds.get(action, KEY_NONE))
+
+static func key_name(key: int) -> String:
+	return SHORT.get(key, OS.get_keycode_string(key))
+
+static func action_label(action: String) -> String:
+	for row in ACTIONS:
+		if row[0] == action:
+			return row[1]
+	return action
+
+## The action for a room or trap, from its art name (room_treasury, trap_spikes, bridge).
+static func room_action(r: int) -> String:
+	var art: String = Rooms.INFO[r]["art"]
+	return "room_bridge" if art == "bridge" else art
+
+static func room_key(r: int) -> String:
+	return label(room_action(r))
+
+static func power_action(p: int) -> String:
+	return {Powers.LIGHTNING: "power_lightning", Powers.SUMMON: "power_summon", Powers.FAVOR: "power_favor",
+		Powers.THUNDERCLAP: "power_thunderclap", Powers.CALL: "power_call", Powers.POSSESS: "power_possess",
+		Powers.SIGHT: "power_sight"}.get(p, "")
+
+static func power_key(p: int) -> String:
+	return label(power_action(p))

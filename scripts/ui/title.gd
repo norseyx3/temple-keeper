@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.193"
+const VERSION := "v0.4.194"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 

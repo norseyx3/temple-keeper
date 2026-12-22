@@ -227,6 +227,7 @@ func _run() -> void:
 	_weather(main)
 	_ui_art(main)
 	_ui_scale(main)
+	_keys(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -1982,6 +1983,32 @@ func _ui_scale(main) -> void:
 	check(is_equal_approx(main.get_tree().root.content_scale_factor, 1.5), "Interface size scales the menus")
 	Settings.ui_scale = was
 	Settings.apply_ui_scale()
+
+func _keys(main) -> void:
+	## Rebindable keys (v0.4.194).
+	Keys.reset(false)
+	check(Keys.action_for(KEY_1) == "room_treasury" and Keys.action_for(KEY_V) == "power_possess", "Default keys")
+	var tool_was: int = main.room_tool
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_2
+	e.pressed = true
+	main._unhandled_input(e)
+	check(main.room_tool == Rooms.DORMITORY, "Number keys still pick rooms")
+	main.set_room_tool(-1)
+	check(Keys.bind("room_dormitory", KEY_1) and Keys.action_for(KEY_1) == "room_dormitory" and Keys.label("room_treasury") == "2", "A taken key swaps over")
+	check(not Keys.bind("pause", KEY_ESCAPE), "Esc can't be rebound")
+	var cp := ControlsPanel.new()
+	main.add_child(cp)
+	cp._wait_for("sell")
+	cp.press(KEY_PERIOD)
+	check(Keys.action_for(KEY_PERIOD) == "sell", "The Controls panel binds the next key pressed")
+	cp.queue_free()
+	var opts := Settings.make_panel(Callable())
+	check(opts.find_child("Controls", true, false) != null, "Options has a Controls button")
+	opts.free()
+	Keys.reset(false)
+	DirAccess.remove_absolute(Keys.PATH)
+	main.room_tool = tool_was
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.

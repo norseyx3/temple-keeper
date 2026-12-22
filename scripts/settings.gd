@@ -188,6 +188,18 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on
 		apply_window()))
+	var keys := Button.new()
+	keys.text = "Controls..."
+	keys.name = "Controls"
+	keys.focus_mode = Control.FOCUS_NONE
+	keys.pressed.connect(func():
+		var cp := ControlsPanel.new()
+		panel.visible = false
+		cp.on_close = func():
+			if is_instance_valid(panel):
+				panel.visible = true
+		panel.get_parent().add_child(cp))
+	box.add_child(keys)
 	var done := Button.new()
 	done.text = "Done"
 	done.focus_mode = Control.FOCUS_NONE

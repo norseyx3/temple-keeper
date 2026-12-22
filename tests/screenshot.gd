@@ -93,6 +93,11 @@ func _run() -> void:
 		for x in range(-6, 4):
 			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
 		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "controls":
+		var cl := CanvasLayer.new()
+		cl.layer = 20
+		main.add_child(cl)
+		cl.add_child(ControlsPanel.new())
 	if args.size() > 1 and args[1] == "options":
 		var ol := CanvasLayer.new()
 		ol.layer = 20

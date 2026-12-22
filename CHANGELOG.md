@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.194: Change any key (iteration)
+- **Controls.** Options now has a **Controls...** button. Click any action, then press the key you want. It covers camera panning and turning, pause, speed, sound, Zeus, every room, trap and power, and the other shortcuts.
+  - If the key was already in use, the two actions swap, so nothing ends up without a key.
+  - **Reset to defaults** puts everything back.
+  - The arrow keys, Space, Esc and the F-keys keep their fixed jobs, so you can't lock yourself out.
+  - Saved between games. Room and power buttons, and the "discovered" messages, show your keys.
+
 ## v0.4.193: Interface size option (iteration)
 - **Interface size** slider in Options (75%, 100%, 125%, 150%). It makes the side panel, menus and text bigger or smaller. It's saved.
 - The side panel scrolls when it doesn't fit, at a large Interface size or in a short window. At the normal size it looks the same as before.

@@ -204,7 +204,7 @@ func _rooms_tab() -> Control:
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 0)
-		var b := _button("%s %s" % [Rooms.INFO[r]["key"], Rooms.INFO[r].get("short", Rooms.INFO[r]["label"])], true)
+		var b := _button("%s %s" % [Keys.room_key(r), Rooms.INFO[r].get("short", Rooms.INFO[r]["label"])], true)
 		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]]
 		b.pressed.connect(func(): game.set_room_tool(r))
@@ -373,9 +373,9 @@ func refresh(delta: float) -> void:
 		var b: Button = _power_buttons[p]
 		if game.power_unlocked(p):
 			var cost_txt := "free" if game.power_base_cost(p) == 0 else "%d faith" % game.power_base_cost(p)
-			b.text = "%s  %s  (%s)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], cost_txt]
+			b.text = "%s  %s  (%s)" % [Keys.power_key(p), Powers.INFO[p]["label"], cost_txt]
 		else:
-			b.text = "%s  %s  (locked: %d / %d earned)" % [Powers.INFO[p]["key"], Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
+			b.text = "%s  %s  (locked: %d / %d earned)" % [Keys.power_key(p), Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)
 	for id in _blessing_buttons:
 		var bb: Button = _blessing_buttons[id]

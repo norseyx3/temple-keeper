@@ -987,12 +987,12 @@ func _tick_possession(delta: float) -> void:
 	if f.stunned > 0.0:
 		return
 	var move := Vector2.ZERO
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP): move.y += 1
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN): move.y -= 1
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT): move.x += 1
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT): move.x -= 1
-	if Input.is_physical_key_pressed(KEY_Q): f.rotation.y += 2.0 * delta
-	if Input.is_physical_key_pressed(KEY_E): f.rotation.y -= 2.0 * delta
+	if Keys.held("pan_up") or Input.is_physical_key_pressed(KEY_UP): move.y += 1
+	if Keys.held("pan_down") or Input.is_physical_key_pressed(KEY_DOWN): move.y -= 1
+	if Keys.held("pan_left") or Input.is_physical_key_pressed(KEY_LEFT): move.x += 1
+	if Keys.held("pan_right") or Input.is_physical_key_pressed(KEY_RIGHT): move.x -= 1
+	if Keys.held("turn_left"): f.rotation.y += 2.0 * delta
+	if Keys.held("turn_right"): f.rotation.y -= 2.0 * delta
 	if move != Vector2.ZERO:
 		possess_step(move.normalized(), delta)
 
@@ -1365,7 +1365,7 @@ func add_research(points: float) -> void:
 func _discover(r: int, who: String) -> void:
 	researched[r] = true
 	Sfx.ui("favor")
-	announce("%s have discovered the %s! (key %s)" % [who, Rooms.INFO[r]["label"], Rooms.INFO[r]["key"]], Color(1.0, 0.9, 0.5))
+	announce("%s have discovered the %s! (key %s)" % [who, Rooms.INFO[r]["label"], Keys.room_key(r)], Color(1.0, 0.9, 0.5))
 
 func research_text() -> String:
 	var lines: Array[String] = []
@@ -2209,7 +2209,7 @@ func _process(delta: float) -> void:
 		if not _unlocked.has(p) and power_unlocked(p):
 			_unlocked[p] = true
 			Sfx.ui("chime", -4.0)
-			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Powers.INFO[p]["key"]], Color(0.6, 0.85, 1.0))
+			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Keys.power_key(p)], Color(0.6, 0.85, 1.0))
 	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
 	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
@@ -2258,15 +2258,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				end_possession()
 			return
 		if event is InputEventKey and event.pressed and not event.echo:
-			match event.physical_keycode:
-				KEY_ESCAPE, KEY_V:
-					end_possession()
-				KEY_P, KEY_SPACE:
-					toggle_pause()
-				KEY_F:
-					cycle_speed()
-				KEY_M:
-					announce("Sound off." if sfx.toggle_mute() else "Sound on.")
+			var act := Keys.action_for(event.physical_keycode)
+			if event.physical_keycode == KEY_ESCAPE or act == "power_possess":
+				end_possession()
+			elif event.physical_keycode == KEY_SPACE or act == "pause":
+				toggle_pause()
+			elif act == "speed":
+				cycle_speed()
+			elif act == "mute":
+				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
 		return
 	if event is InputEventMouseButton:
 		var c := _mouse_cell(event.position)
@@ -2351,69 +2351,67 @@ func _unhandled_input(event: InputEvent) -> void:
 			# Keep the grabbed ground point under the cursor.
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_C: select_power(Powers.CALL)
-			KEY_V: select_power(Powers.POSSESS)
-			KEY_B: select_power(Powers.SIGHT)
-			KEY_H:
-				rig.position = GameMap.cell_to_world(map.throne_cells[4])
-			KEY_Z:
-				if not zeus.dead:
-					zeus.selected = true
-					rig.position = Vector3(zeus.position.x, 0, zeus.position.z)
-			KEY_J:
-				if last_event_at != Vector3.INF:
-					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
+		match event.physical_keycode:   # fixed keys
 			KEY_F1:
 				toggle_help()
-			KEY_G:
-				if zeus.selected and not zeus.dead:
-					command({"do": "zeus_guard"})
-					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
+				return
 			KEY_ESCAPE:
 				zeus.selected = false
 				_drag = Drag.NONE
 				set_room_tool(-1)
 				select_power(-1)
-			KEY_P, KEY_SPACE: toggle_pause()
-			KEY_F: cycle_speed()
-			KEY_M:
-				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
-			KEY_6: select_power(Powers.LIGHTNING)
-			KEY_7: select_power(Powers.SUMMON)
-			KEY_8: select_power(Powers.FAVOR)
-			KEY_9: select_power(Powers.THUNDERCLAP)
-			KEY_1: set_room_tool(Rooms.TREASURY)
-			KEY_2: set_room_tool(Rooms.DORMITORY)
-			KEY_3: set_room_tool(Rooms.GROVE)
-			KEY_4: set_room_tool(Rooms.SHRINE)
-			KEY_5: set_room_tool(Rooms.BARRACKS)
-			KEY_0: set_room_tool(Rooms.PRISON)
-			KEY_MINUS: set_room_tool(Rooms.DOOR)
-			KEY_EQUAL: set_room_tool(Rooms.RANGE)
-			KEY_T: set_room_tool(Rooms.SPIKES)
-			KEY_Y: set_room_tool(Rooms.GAZE)
-			KEY_U: set_room_tool(Rooms.STATUE)
-			KEY_K: set_room_tool(Rooms.FORGE)
-			KEY_L: set_room_tool(Rooms.SENTRY)
-			KEY_I: set_room_tool(Rooms.FIRE)
-			KEY_BRACKETLEFT: set_room_tool(Rooms.BOULDER)
-			KEY_BRACKETRIGHT: set_room_tool(Rooms.BRIDGE)
-			KEY_N: focus_needy()
-			KEY_R:
-				if last_room_tool >= 0 and room_tool != last_room_tool:
-					set_room_tool(last_room_tool)
-			KEY_O: toggle_room_overlay()
-			KEY_X: set_room_tool(Rooms.SELL)
+				return
+			KEY_SPACE:
+				toggle_pause()
+				return
 			KEY_F5:
 				quicksave()
+				return
 			KEY_F9:
 				quickload()
+				return
 			KEY_F11:
 				Settings.toggle_fullscreen()
+				return
 			KEY_F2:
-				# Debug: summon an Acolyte at the Throne until the real power exists.
+				# Debug: summon an Acolyte at the Throne.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
+				return
+		var action := Keys.action_for(event.physical_keycode)
+		if action.begins_with("room_") or action.begins_with("trap_"):
+			for r in Rooms.INFO:
+				if Keys.room_action(r) == action:
+					set_room_tool(r)
+			return
+		if action.begins_with("power_"):
+			for p in Powers.INFO:
+				if Keys.power_action(p) == action:
+					select_power(p)
+			return
+		match action:
+			"home":
+				rig.position = GameMap.cell_to_world(map.throne_cells[4])
+			"zeus":
+				if not zeus.dead:
+					zeus.selected = true
+					rig.position = Vector3(zeus.position.x, 0, zeus.position.z)
+			"event":
+				if last_event_at != Vector3.INF:
+					rig.position = Vector3(last_event_at.x, 0, last_event_at.z)
+			"guard":
+				if zeus.selected and not zeus.dead:
+					command({"do": "zeus_guard"})
+					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
+			"pause": toggle_pause()
+			"speed": cycle_speed()
+			"mute":
+				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
+			"needy": focus_needy()
+			"repeat":
+				if last_room_tool >= 0 and room_tool != last_room_tool:
+					set_room_tool(last_room_tool)
+			"overlay": toggle_room_overlay()
+			"sell": set_room_tool(Rooms.SELL)
 
 var last_room_tool := -1
 
