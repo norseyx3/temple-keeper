@@ -234,6 +234,7 @@ func _run() -> void:
 	_hazards(main)
 	_random_map(main)
 	_gods(main)
+	_flee_sight(main)
 	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
@@ -2117,6 +2118,28 @@ func _net_mirror(main) -> void:
 	title.add_child(lp)
 	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
 	title.queue_free()
+
+func _flee_sight(main) -> void:
+	## v0.4.215 (Hya): Acolytes don't run from a foe on the other side of the rock.
+	var home: Vector2i = main.map.throne_cells[4]
+	var a := home + Vector2i(0, -6)
+	var b := a + Vector2i(4, 0)
+	var keep := {}
+	for x in range(0, 5):
+		var c := a + Vector2i(x, 0)
+		keep[c] = main.map.get_tile(c)
+		main.map.tiles[c.y * main.map.width + c.x] = Tiles.DIRT
+	var wall := a + Vector2i(2, 0)
+	var e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, b)
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	var at := GameMap.cell_to_world(a)
+	check(main.threat_near(at, 6.0) == e, "A foe in plain sight is a threat")
+	main.map.tiles[wall.y * main.map.width + wall.x] = Tiles.ROCK
+	check(main.threat_near(at, 6.0) == null, "A foe behind rock is not")
+	for c in keep:
+		main.map.tiles[c.y * main.map.width + c.x] = keep[c]
+	main.enemies.erase(e)
+	e.queue_free()
 
 func _gods(main) -> void:
 	## Swappable gods (v0.4.214): Zeus is defined like any other god.

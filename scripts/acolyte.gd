@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 	_flee_check -= delta
 	if game and _flee_check <= 0.0 and job.get("type") != "flee" and not (job.get("type") == "repair" and state == State.WORKING):
 		_flee_check = 0.5
-		if game.nearest_enemy(position, Config.ACOLYTE_FLEE_RANGE) != null:
+		if game.threat_near(position, Config.ACOLYTE_FLEE_RANGE) != null:
 			_flee()
 	if job.get("type") == "deliver_captive" and is_instance_valid(job.get("captive")):
 		job["captive"].position = position + Vector3(0, 0.95, 0)
@@ -158,7 +158,7 @@ func _deliver_job() -> void:
 func _flee() -> void:
 	## Run to Zeus if he's alive and not in the fight himself, otherwise to the Throne.
 	var safe: Vector2i = map.throne_cells[7]
-	if game.zeus_alive() and game.nearest_enemy(game.zeus.position, Config.ACOLYTE_FLEE_RANGE) == null:
+	if game.zeus_alive() and game.threat_near(game.zeus.position, Config.ACOLYTE_FLEE_RANGE) == null:
 		safe = game.zeus.cell()
 	if position.distance_to(GameMap.cell_to_world(safe)) < 1.5:
 		return

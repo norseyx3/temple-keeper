@@ -709,6 +709,32 @@ func nearest_enemy(at: Vector3, radius: float) -> Unit:
 			best = e
 	return best
 
+## The nearest enemy that could actually come for you: in range and in sight, not behind rock
+## or a wall, and not turned to stone (v0.4.215, Hya: Acolytes fled from a foe through the wall).
+func threat_near(at: Vector3, radius: float) -> Unit:
+	var best: Unit = null
+	var best_d := radius
+	var pool: Array = enemies.duplicate()
+	if poseidon and not poseidon.dead:
+		pool.append(poseidon)
+	for e in pool:
+		if not is_instance_valid(e) or e.dead or e.get("petrified"):
+			continue
+		var d: float = e.position.distance_to(at)
+		if d <= best_d and in_sight(at, e.position):
+			best_d = d
+			best = e
+	return best
+
+## True when no rock, wall or other solid block stands on the straight line between two points.
+func in_sight(a: Vector3, b: Vector3) -> bool:
+	var steps := int(ceil(a.distance_to(b) / 0.4))
+	for i in range(1, steps):
+		var p := a.lerp(b, float(i) / steps)
+		if Tiles.is_block(map.get_tile(GameMap.world_to_cell(p))):
+			return false
+	return true
+
 func priority_enemy(at: Vector3, radius: float) -> Unit:
 	## What an Archer would rather shoot (v0.4.114): healers and singers first, then whoever
 	## is closest to falling. Only foes it can reach from where it stands.

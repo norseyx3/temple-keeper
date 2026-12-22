@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.215: Acolytes only flee foes they can see (iteration)
+- **Fix (Hya):** Acolytes ran from danger when an enemy was close but on the other side of solid rock or a wall, such as a buried Minotaur lair or a sleeping guard. Now they only flee an enemy that's in range **and in plain sight**, with no rock, wall or vein between them. Petrified enemies don't count either.
+
 ## v0.4.214: Gods are swappable (iteration)
 - **Gods are now swappable in the code.** Zeus is defined like any god: his name, powers, blessings, art and colours. The side panel's title and Powers tab follow the current god, and saves remember which god you played. Nothing changes in play yet, since Zeus is the only playable god.
 - You chose to add a second god before co-op. The design doc now has a first **proposal for Athena**: powers (Spear of Athena, Aegis, Owl's Eye, Strategist's Call, Weaver's Hand), blessings, the art set she'd need (`athena_floor`, `athena_throne`, `athena_wall_top/side`) and a home biome. It's all open to change.
