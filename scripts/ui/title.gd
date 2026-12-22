@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.202"
+const VERSION := "v0.4.203"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -164,8 +164,16 @@ func _ready() -> void:
 	rnd.name = "RandomMap"
 	rnd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rnd.tooltip_text = "A new layout every time, as tough as the temple level shown above (level 1 until you've won one)."
-	rnd.pressed.connect(func(): start(_level, randi_range(1, 999999)))
+	var seed_box := LineEdit.new()
+	seed_box.name = "SeedBox"
+	seed_box.placeholder_text = "seed"
+	seed_box.custom_minimum_size = Vector2(90, 0)
+	seed_box.tooltip_text = "Optional: type a seed someone shared to play their random map."
+	rnd.pressed.connect(func():
+		var typed := seed_box.text.strip_edges()
+		start(_level, int(typed) if typed.is_valid_int() and int(typed) > 0 else randi_range(1, 999999)))
 	maps_row.add_child(rnd)
+	maps_row.add_child(seed_box)
 	var custom := _button("Custom maps")
 	custom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom.pressed.connect(func():
@@ -202,6 +210,16 @@ func _ready() -> void:
 			box.visible = false
 			add_child(whats_new_panel(func(): box.visible = true)))
 		box.add_child(news)
+	# Sound Test, Achievements and What's new share one row so the menu fits on screen.
+	var extras := HBoxContainer.new()
+	extras.add_theme_constant_override("separation", 10)
+	for b in [test, ach, box.find_child("WhatsNewButton", false, false)]:
+		if b:
+			box.remove_child(b)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			extras.add_child(b)
+	ach.text = "Achievements %d/%d" % [Achievements.count(), Achievements.LIST.size()]
+	box.add_child(extras)
 	var quit := _button("Quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit)

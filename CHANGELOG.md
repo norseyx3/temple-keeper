@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.203: Shared seeds, tidier title (iteration)
+- **Seed box** beside Random map. Type a seed someone shared to play their map. Leave it empty for a new one.
+- The title menu is tidier. Sound Test, Achievements and What's new share a row, so everything fits on screen even with the level picker showing.
+
 ## v0.4.202: Random maps (iteration)
 - **Random map** button on the title screen. It makes a fresh temple layout every time, as tough as the temple level picked above (level 1 until you've won one). The biome picker works with it too.
   - The seed shows at the start, so a good map can be shared. "Next temple" after a win rolls a new random map.
