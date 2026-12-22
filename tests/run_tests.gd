@@ -1839,6 +1839,12 @@ func _biomes() -> void:
 	check(Biomes.mod("hunger") == 1.0 or Biomes.current != "temple", "Temple has no rule changes")
 	for b in Biomes.MODS:
 		check(Biomes.MODS[b].has("about"), "Biome %s explains its rule" % b)
+	var was := Biomes.current
+	Biomes.current = "snow"
+	check(Tiles.is_walkable(Tiles.WATER), "Snow: the lake is walkable ice")
+	Biomes.current = "lava"
+	check(not Tiles.is_walkable(Tiles.WATER) and Biomes.no_swim(), "Lava: nobody walks or swims it")
+	Biomes.current = was
 
 func _pvp_maps() -> void:
 	## PvP map groundwork (v0.4.181): modes check the number of starts; solo play opens extra starts.

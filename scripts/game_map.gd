@@ -530,7 +530,7 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 	## Raiders walk open floor and dig through rock; fortified walls slow them a lot.
 	if tunnel_astar.region.size == Vector2i.ZERO:
 		return
-	var solid := t == Tiles.BEDROCK or t == Tiles.WATER or t == Tiles.ORICHALCUM
+	var solid := t == Tiles.BEDROCK or (t == Tiles.WATER and not Biomes.frozen()) or t == Tiles.ORICHALCUM
 	tunnel_astar.set_point_solid(c, solid)
 	breaker_astar.set_point_solid(c, solid)
 	var w := 1.0
@@ -544,7 +544,7 @@ func _set_tunnel_point(c: Vector2i, t: int) -> void:
 		# Priced by how long it takes to break (v0.4.57): raiders look for a way round first.
 		w = 4.0 * Config.ENEMY_FORTIFIED_DIG_TIME / Config.ENEMY_DIG_TIME
 	tunnel_astar.set_point_weight_scale(c, w)
-	sea_astar.set_point_solid(c, solid and t != Tiles.WATER)
+	sea_astar.set_point_solid(c, solid and (t != Tiles.WATER or Biomes.no_swim()))
 	sea_astar.set_point_weight_scale(c, 0.6 if t == Tiles.WATER else w)
 	if t == Tiles.FORTIFIED and rooms.get(c, -1) != Rooms.DOOR and not wall_owner.has(c):
 		w = 4.0 * Config.BREAKER_FORTIFIED_TIME / Config.ENEMY_DIG_TIME

@@ -573,7 +573,7 @@ func _advance(delta: float, goal: Vector2i) -> void:
 		if _dig_left <= 0.0:
 			map.dig(next)
 		return
-	if not Tiles.is_walkable(t) and not (t == Tiles.WATER and kind == Kind.RIDER):
+	if not Tiles.is_walkable(t) and not (t == Tiles.WATER and kind == Kind.RIDER and not Biomes.no_swim()):
 		_route.clear()
 		return
 	path.clear()

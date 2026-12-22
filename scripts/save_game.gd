@@ -43,6 +43,7 @@ static func capture(g) -> Dictionary:
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
 		"level": g.level,
+		"biome": Biomes.current,
 		"custom_map": MapFile.to_text(g.custom_map) if not g.custom_map.is_empty() else "",
 		"relics": m.relics.keys().map(func(c): return [c.x, c.y, m.relics[c]]),
 		"relics_found": g.stats.get("relics", 0),

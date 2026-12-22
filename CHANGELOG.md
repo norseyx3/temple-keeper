@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.186: Ice and lava (iteration)
+- **Snow:** lakes freeze. Anyone can walk across the ice, raiders too, so lakes stop being walls. Bot check: Snow level 3 still won by minute 8.
+- **Lava:** nobody swims lava. Hippocamp Riders stay home and raids send Tide Raiders in their place.
+- Saves remember their biome, so Continue and F9 bring you back to the same place.
+
 ## v0.4.185: Furniture models and unit sounds (iteration)
 - **Furniture models:** `art/models/bed.glb`, `olive_tree.glb`, `altar.glb`, `training_dummy.glb` and the rest (art guide lists all 14) replace a room's placeholder shapes on every tile.
 - **Unit sounds:** `art/sounds/<unit>_attack.ogg`, `_hurt`, `_die` give a creature its own voice (for example `hoplite_attack.ogg`, `tide_raider_die.ogg`, variants with `_2`). Without one the general sound plays.

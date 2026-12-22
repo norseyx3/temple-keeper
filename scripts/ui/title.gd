@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.185"
+const VERSION := "v0.4.186"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -328,7 +328,7 @@ func continue_saved() -> void:
 		return
 	MAIN_SCRIPT.level = int(d.get("level", 1))
 	MAIN_SCRIPT.pending_load = d
-	MAIN_SCRIPT.biome_override = ""   # a save comes back in the biome it was played in
+	MAIN_SCRIPT.biome_override = str(d.get("biome", ""))   # a save comes back in the biome it was played in
 	MAIN_SCRIPT.custom_map = SaveGame.custom_map_of(d)
 	get_tree().change_scene_to_file("res://main.tscn")
 

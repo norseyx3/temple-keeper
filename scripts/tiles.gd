@@ -27,6 +27,8 @@ static func is_diggable(t: int) -> bool:
 	return INFO[t]["diggable"]
 
 static func is_walkable(t: int) -> bool:
+	if t == WATER and Biomes.frozen():   # snow: the lake is ice anyone can cross (v0.4.186)
+		return true
 	return INFO[t]["walkable"]
 
 static func is_owned_floor(t: int) -> bool:

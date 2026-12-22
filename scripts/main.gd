@@ -362,7 +362,7 @@ func send_raid() -> Array[Enemy]:
 		var c: Vector2i = map.rival_throne_cells[_rng.randi() % map.rival_throne_cells.size()]
 		var k := Enemy.Kind.RAIDER
 		if i >= raiders + priests + harpooners + breakers + sirens:
-			k = Enemy.Kind.RIDER
+			k = Enemy.Kind.RAIDER if Biomes.no_swim() else Enemy.Kind.RIDER   # nobody rides lava
 		elif i >= raiders + priests + harpooners + breakers:
 			k = Enemy.Kind.SIREN
 		elif i >= raiders + priests + harpooners:
@@ -2905,6 +2905,8 @@ func quickload() -> void:
 	pending_load = d
 	level = int(d.get("level", 1))
 	custom_map = SaveGame.custom_map_of(d)
+	biome_override = str(d.get("biome", ""))
+	tutorial = false
 	var tree := get_tree()
 	tree.paused = false
 	var was_current := tree.current_scene == self
