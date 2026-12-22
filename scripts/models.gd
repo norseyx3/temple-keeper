@@ -58,8 +58,34 @@ static func _scene(n: String) -> PackedScene:
 				_own(node, node)
 				ps.pack(node)
 				node.free()
+	if ps:
+		_add_reset(ps)
 	_cache[n] = ps
 	return ps
+
+static func _add_reset(ps: PackedScene) -> void:
+	var inst := ps.instantiate()
+	var p := find_player(inst)
+	if p and not p.has_animation("RESET"):
+		var base: Node = p.get_node(p.root_node)
+		var reset := Animation.new()
+		reset.length = 0.001
+		var todo: Array = base.get_children()
+		while not todo.is_empty():
+			var part: Node = todo.pop_back()
+			todo.append_array(part.get_children())
+			if not (part is Node3D) or part is Skeleton3D:
+				continue
+			var path := NodePath(String(base.get_path_to(part)))
+			var i := reset.add_track(Animation.TYPE_POSITION_3D)
+			reset.track_set_path(i, path)
+			reset.position_track_insert_key(i, 0.0, part.position)
+			i = reset.add_track(Animation.TYPE_ROTATION_3D)
+			reset.track_set_path(i, path)
+			reset.rotation_track_insert_key(i, 0.0, part.quaternion)
+		if p.has_animation_library(""):
+			p.get_animation_library("").add_animation("RESET", reset)
+	inst.free()
 
 static func _own(n: Node, owner: Node) -> void:
 	## PackedScene.pack keeps only nodes owned by the root.

@@ -88,6 +88,7 @@ func apply_model() -> void:
 ## playing clip doesn't animate, so parts blend back to rest smoothly instead of snapping,
 ## and a part a clip doesn't move never jumps to zero.
 func _add_reset_clip() -> void:
+	if _anim != null: _anim.deterministic = true
 	if _anim == null or _anim.has_animation("RESET"):
 		return
 	var root: Node = _anim.get_node(_anim.root_node)

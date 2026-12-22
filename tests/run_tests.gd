@@ -1828,8 +1828,9 @@ func _models(main, home: Vector2i) -> void:
 	if a._clips.has("attack"):
 		check(a._anim.get_animation(a._clips["attack"]).loop_mode == Animation.LOOP_NONE, "Attack plays once")
 	var part: Node3D = null
+	var anim_root: Node = a._anim.get_node(a._anim.root_node)
 	for n in a._rest:
-		if n is Node3D and not n is Skeleton3D:
+		if n is Node3D and not n is Skeleton3D and n != anim_root:
 			part = n
 			break
 	if part:
@@ -2181,7 +2182,20 @@ func _ragdoll(main) -> void:
 		Models.dir_override = "user://models_rag/"
 		Models.clear_cache()
 		var a: Acolyte = main.spawn_acolyte(home + Vector2i(1, 2))
+		a.process_mode = Node.PROCESS_MODE_DISABLED
 		await frames(2)
+		# The first unit of a kind keeps its parts in place through clip changes (v0.4.223).
+		for clip in ["walk", "idle", "work", "idle"]:
+			a._play(clip)
+			for i in 20:
+				a._anim.advance(1.0 / 30.0)
+		var lumped := 0
+		for part in a._rest:
+			if part is Node3D and not part is Skeleton3D and a._rest[part].origin.length() > 0.05:
+				if part.position.length() < a._rest[part].origin.length() * 0.3:
+					lumped += 1
+		check(lumped == 0, "First unit of a kind: no part collapses to the middle (%d did)" % lumped)
+		check(a._anim.deterministic, "and its animation player uses the rest pose")
 		a.last_blow = a.max_hp
 		var r2 := Ragdoll.spawn(a, main)
 		check(r2 != null and r2._limbs.size() >= 4, "Model limbs flop (%d parts)" % (r2._limbs.size() if r2 else 0))
