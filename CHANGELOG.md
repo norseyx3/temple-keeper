@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.216: Hya's logo (iteration)
+- **Hya's logo** (`art/ui/logo.png`, 220x60) now replaces the plain "TEMPLE KEEPER" text on the title screen, scaled up 2x by whole pixels so it stays crisp. Claude made the dark background transparent so it sits on the title band; the letters are untouched.
+
 ## v0.4.215: Acolytes only flee foes they can see (iteration)
 - **Fix (Hya):** Acolytes ran from danger when an enemy was close but on the other side of solid rock or a wall, such as a buried Minotaur lair or a sleeping guard. Now they only flee an enemy that's in range **and in plain sight**, with no rock, wall or vein between them. Petrified enemies don't count either.
 
