@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.175: Back to every-tile emblems (iteration)
+- Reverted v0.4.174 at Hya's request: every claimed and Poseidon floor tile shows its emblem again, as in v0.4.173. The blank floor tiles are removed. (The spacing idea is parked for later.)
+
 ## v0.4.174: Fewer emblems on big floors (iteration)
 - Floor emblems are spaced out like the rug medallions (Hya): a claimed or Poseidon floor tile shows its bolt or trident only when all 8 neighbours are the same plain floor, and never within 2 tiles of another emblem. A 3x3 patch has one in the middle; narrow tunnels show none. Throne floors are unchanged.
 - New tiles `zeus_floor_blank.png` and `poseidon_floor_blank.png`: Hya's floors with the emblem painted out, used everywhere else. The dark lip next to rooms works on both.

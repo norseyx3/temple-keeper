@@ -1067,15 +1067,11 @@ func _redraw() -> void:
 	var shade := {}   # layer key -> Array of Color: block shading masks, one per instance
 	for key in _layers:
 		per_key[key] = []
-	var emblems := {}   # floor tiles that show their god's emblem (v0.4.174)
 	for y in height:
 		for x in width:
 			var t := tiles[y * width + x]
 			var c := Vector2i(x, y)
 			var key: String = Tiles.INFO[t]["name"]
-			if (t == Tiles.CLAIMED and not rooms.has(c)) or t == Tiles.RIVAL_FLOOR:
-				if _layers.has(key + "_blank") and not _shows_emblem(c, t, emblems):
-					key += "_blank"   # big floors show the bolt or trident only here and there (Hya)
 			if t == Tiles.CLAIMED and rooms.has(c):
 				key = Rooms.INFO[rooms[c]]["art"]
 			elif t == Tiles.BRIDGE and _bridge_art and _bridge_runs_east_west(c):
@@ -1095,10 +1091,10 @@ func _redraw() -> void:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c), wall_owner.get(c, 0))
 			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
 				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
-			elif t == Tiles.CLAIMED and not rooms.has(c) and key.begins_with("claimed"):
+			elif t == Tiles.CLAIMED and not rooms.has(c) and key == "claimed":
 				var em := _room_edge_mask(c)
 				if em != 0:
-					vk = _edged_claimed_layer(em, key)   # a dark lip where the floor meets a room (v0.4.170)
+					vk = _edged_claimed_layer(em)   # a dark lip where the floor meets a room (v0.4.170)
 			if not per_key.has(vk):
 				per_key[vk] = []
 			per_key[vk].append(Vector3(x + 0.5, 0, y + 0.5))
@@ -1270,39 +1266,23 @@ func _room_edge_mask(c: Vector2i) -> int:
 			m |= d[1]
 	return m
 
-func _shows_emblem(c: Vector2i, t: int, chosen: Dictionary) -> bool:
-	## Like the rug medallions: only a tile whose 8 neighbours are the same plain floor shows
-	## the emblem, and never within 2 tiles of another one (picked row by row), so a 3x3 patch
-	## has one in the middle and big floors get them spaced out. Narrow tunnels show none.
-	for d in DIRS + DIAGONALS:
-		var n: Vector2i = c + d
-		if get_tile(n) != t or rooms.has(n):
-			return false
-	for dy in range(-2, 1):
-		for dx in range(-2, 3):
-			if (dy < 0 or dx < 0) and chosen.has(c + Vector2i(dx, dy)):
-				return false
-	chosen[c] = true
-	return true
+static var _claimed_img: Image
 
-static var _claimed_imgs := {}
-
-func _edged_claimed_layer(mask: int, base := "claimed") -> String:
+func _edged_claimed_layer(mask: int) -> String:
 	## Hya (v0.4.170): claimed floor darkens in a 2 px lip along any side that meets a room,
 	## so rugs and room floors don't start abruptly.
-	var k := "%s@edge%d" % [base, mask]
+	var k := "claimed@edge%d" % mask
 	if _layers.has(k):
 		return k
-	if not _claimed_imgs.has(base):
-		var p := TileArt.path(base)
+	if _claimed_img == null:
+		var p := TileArt.path("claimed")
 		if p == "":
-			return base
-		var ci: Image = (load(p) as Texture2D).get_image()
-		if ci.is_compressed():
-			ci.decompress()
-		ci.convert(Image.FORMAT_RGBA8)
-		_claimed_imgs[base] = ci
-	var img: Image = _claimed_imgs[base].duplicate()
+			return "claimed"
+		_claimed_img = (load(p) as Texture2D).get_image()
+		if _claimed_img.is_compressed():
+			_claimed_img.decompress()
+		_claimed_img.convert(Image.FORMAT_RGBA8)
+	var img: Image = _claimed_img.duplicate()
 	var w := img.get_width()
 	var dark := [0.62, 0.8]   # outer row, next row
 	for x in w:
@@ -1391,10 +1371,6 @@ func _build_layers() -> void:
 	# blocks are darkened by the block shader (v0.4.155), so no separate art is needed.
 	var unk_key := "unknown" if TileArt.has("unknown_top") else "rock"
 	_layers["unknown"] = _make_layer(TileArt.block_mesh(unk_key, Tiles.INFO[Tiles.ROCK]["color"], Config.WALL_HEIGHT))
-	for bk in ["claimed", "rival_floor"]:
-		if TileArt.has(bk + "_blank"):
-			var bi: Dictionary = Tiles.INFO[Tiles.CLAIMED if bk == "claimed" else Tiles.RIVAL_FLOOR]
-			_layers[bk + "_blank"] = _make_layer(TileArt.floor_mesh(bk + "_blank", bi["color"], 0.0))
 	_build_big_floor(Tiles.THRONE)
 	_build_big_floor(Tiles.GATE)
 	_build_big_floor(Tiles.RIVAL_THRONE)

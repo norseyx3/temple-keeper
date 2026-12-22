@@ -46,7 +46,6 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `gate_floor.png` | 32x32 or 96x96 | Floor under the Pilgrim Gate | A 96x96 picture is cut across the 3x3 Gate (like the Throne). The middle tile is the glowing bottom of the arrival pit. Light parts read as raised, dark parts as sunken. |
 | Done (generated) | `gate_marble.png`, `gate_column.png`, `prop_grit.png` | 32x32 | Gate stonework, fluted columns, grit for plain props | Made by tools/make_marble.py from zeus_wall_side colours. Redraw any of them to replace. |
 | Done | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Teal slabs, navy grout, gold trident. |
-| Done | `zeus_floor_blank.png`, `poseidon_floor_blank.png` | 32x32 | The floors without their emblem | Used on most tiles; the emblem version only shows on tiles fully surrounded by floor, spaced 3 apart. Made by Claude from your tiles. Redraw freely. |
 | Done | `poseidon_throne.png` | 96x96 | Floor under Poseidon's Throne | Cut across the 3x3 like Zeus's; a winged horse in the middle. |
 | Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
 | Done | `room_dormitory.png` | 32x32 | Dormitory floor | A rug: the key band on the top edge (rows 0-6) is run around the room's outline by the game, with corner squares, and a round medallion on every tile whose 8 neighbours are rug. Weave added by tools/rug_weave.py. |
