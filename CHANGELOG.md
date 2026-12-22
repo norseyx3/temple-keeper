@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.177: Flush room borders (iteration)
+- Grove and Barracks borders run flush along the room's edge (Hya): straight runs now take the border from the middle of the tile's side instead of its corner, so there's no little notch where two room tiles meet.
+
 ## v0.4.176: Room floors (iteration)
 - Hya's floors for the Treasury (checked marble), Olive Grove (dirt, tree pit, grass edge), Shrine (blue and gold mosaic) and Barracks (packed sand, bronze frame) are in, with a texture pass to match the other tiles (tools/room_floors.py).
 - The Grove's grass and the Barracks' frame now run only round the room's outline, with inside corners, instead of round every tile (same system as the Dormitory rug; plain fills room_grove_fill.png and room_barracks_fill.png are used inside).

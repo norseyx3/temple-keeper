@@ -147,6 +147,20 @@ static func _build_framed(art: String, mask: int) -> Image:
 			# Inside corners (both sides joined, the diagonal open): the PNG's own corner piece.
 			var inner := (mask & NE and x > 31 - w and y < w) or (mask & SE and x > 31 - w and y > 31 - w) \
 				or (mask & SW and x < w and y > 31 - w) or (mask & NW and x < w and y < w)
-			if edge or inner:
+			if inner:
 				img.set_pixel(x, y, b.get_pixel(x, y))
+			elif edge:
+				# Along a straight run, take the border from the middle of the PNG's side, not its
+				# corner, so there's no notch where two room tiles meet (Hya, v0.4.177).
+				var sx := x
+				var sy := y
+				var horiz := (not (mask & N) and y < w) or (not (mask & S) and y > 31 - w)
+				var vert := (not (mask & W) and x < w) or (not (mask & E) and x > 31 - w)
+				if horiz and not vert:
+					if x < w: sx = x + w
+					elif x > 31 - w: sx = x - w
+				elif vert and not horiz:
+					if y < w: sy = y + w
+					elif y > 31 - w: sy = y - w
+				img.set_pixel(x, y, b.get_pixel(sx, sy))
 	return img
