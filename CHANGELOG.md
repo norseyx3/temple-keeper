@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.199: Lava scorches, ice slides (iteration)
+- **Lava scorches.** In the Lava and Volcano biomes, anyone standing on or beside the lava loses 1% of their health each second. That goes for followers, Zeus and raiders alike, so a fight on the lava's edge hurts both sides.
+- **Ice slides.** On the Snow biome's frozen lakes, everyone moves 40% faster, raiders included.
+- The biome descriptions mention both.
+- Test bot: an L1 game in Lava was won at minute 7 and one in Snow at minute 10, so the hazards don't break the balance. The bot can now pick a biome with BOT_BIOME.
+
 ## v0.4.198: Lifetime totals (iteration)
 - The Achievements screen shows **lifetime totals**: levels played and won, foes slain, captives turned, gold mined and minutes played.
 - Checked level 2 (now Mediterranean) with the test bot on Normal: won at minute 10, as before.

@@ -164,14 +164,14 @@ const DEF := {
 ## hunger, tire (follower rates), enemy (Tidecaller strength), faith (Oracle prayer).
 const MODS := {
 	"desert": {"tire": 1.2, "about": "The heat tires followers 20% faster."},
-	"snow": {"hunger": 1.25, "ice": 1.0, "about": "The cold makes followers 25% hungrier, and the lakes are frozen: anyone can walk across the ice, raiders too."},
-	"lava": {"enemy": 0.9, "faith": 1.1, "no_swim": 1.0, "about": "The heat saps the sea-born Tidecallers (10% weaker), and prayers burn 10% brighter."},
+	"snow": {"hunger": 1.25, "ice": 1.0, "about": "The cold makes followers 25% hungrier, and the lakes are frozen: anyone can walk (and slide, 40% faster) across the ice, raiders too."},
+	"lava": {"enemy": 0.9, "faith": 1.1, "no_swim": 1.0, "about": "The heat saps the sea-born Tidecallers (10% weaker), prayers burn 10% brighter, and standing beside the lava scorches anyone."},
 	"underwater": {"enemy": 1.15, "about": "Poseidon's home waters: Tidecallers are 15% stronger."},
 	"outdoor": {"faith": 1.15, "about": "Under the open sky, Oracles pray 15% better."},
 	"mediterranean": {"faith": 1.1, "about": "Zeus's own homeland: prayers are 10% stronger."},
 	"jungle": {"hunger": 0.85, "tire": 1.1, "about": "Fruit everywhere: followers get hungry 15% slower, but the damp heat tires them 10% faster."},
 	"beach": {"enemy": 1.1, "about": "Poseidon's shore: Tidecallers are 10% stronger."},
-	"volcano": {"tire": 1.15, "no_swim": 1.0, "about": "Ash and heat tire followers 15% faster, and nobody swims the lava."},
+	"volcano": {"tire": 1.15, "no_swim": 1.0, "about": "Ash and heat tire followers 15% faster, nobody swims the lava, and standing beside it scorches."},
 	"forest": {"hunger": 0.9, "about": "Nuts and berries: followers get hungry 10% slower."},
 	"plains": {"tire": 0.9, "about": "Open, easy ground: followers tire 10% slower."},
 }

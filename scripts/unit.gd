@@ -167,6 +167,33 @@ func tick_status(delta: float) -> void:
 	favor = maxf(0.0, favor - delta)
 	prodded = maxf(0.0, prodded - delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
+	_tick_hazard(delta)
+
+var _hazard_t := 0.0
+
+## Biome hazards (v0.4.199): standing beside lava scorches anyone, a little each second.
+func _tick_hazard(delta: float) -> void:
+	if map == null or dead or not Biomes.no_swim():
+		return
+	_hazard_t += delta
+	if _hazard_t < 1.0:
+		return
+	_hazard_t -= 1.0
+	if near_lava():
+		take_damage(max_hp * Config.LAVA_BURN)
+
+func near_lava() -> bool:
+	var c := cell()
+	for d in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		if map.get_tile(c + d) == Tiles.WATER:
+			return true
+	return false
+
+## On frozen lakes everyone slides along faster.
+func _ice_boost() -> float:
+	if map != null and Biomes.frozen() and map.get_tile(cell()) == Tiles.WATER:
+		return Config.ICE_SLIDE
+	return 1.0
 
 func can_attack(target: Unit) -> bool:
 	return target != null and is_instance_valid(target) and not target.dead and _attack_timer <= 0.0 \
@@ -223,7 +250,7 @@ func step_along_path(delta: float) -> void:
 	var target: Vector3 = path[0]
 	var to := Vector3(target.x - position.x, 0, target.z - position.z)
 	var dist := to.length()
-	var travel := speed * delta * Biomes.mod("move") * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
+	var travel := speed * delta * Biomes.mod("move") * _ice_boost() * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
 	walk_anim(delta)

@@ -230,6 +230,7 @@ func _run() -> void:
 	_keys(main)
 	_achievements(main)
 	_autosave(main)
+	_hazards(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -2059,6 +2060,32 @@ func _autosave(main) -> void:
 	DirAccess.remove_absolute(SaveGame.AUTO_PATH)
 	var path: String = main.take_screenshot()
 	check(path == "" or FileAccess.file_exists(path), "F12 screenshot does not crash")
+
+func _hazards(main) -> void:
+	## Lava scorches, ice slides (v0.4.199).
+	var f: Unit = main.followers[0] if not main.followers.is_empty() else main.acolytes[0]
+	var c: Vector2i = f.cell() + Vector2i.RIGHT
+	var i: int = c.y * main.map.width + c.x
+	var old: int = main.map.tiles[i]
+	main.map.tiles[i] = Tiles.WATER
+	var was := Biomes.current
+	Biomes.current = "lava"
+	var hp0: float = f.hp
+	f._hazard_t = 0.0
+	f._tick_hazard(1.01)
+	check(f.hp < hp0, "Standing beside lava scorches")
+	f.hp = hp0
+	Biomes.current = "temple"
+	f._tick_hazard(1.01)
+	check(f.hp == hp0, "Water elsewhere is harmless")
+	main.map.tiles[i] = old
+	Biomes.current = "snow"
+	var j: int = f.cell().y * main.map.width + f.cell().x
+	var old2: int = main.map.tiles[j]
+	main.map.tiles[j] = Tiles.WATER
+	check(is_equal_approx(f._ice_boost(), Config.ICE_SLIDE), "Units slide faster on ice")
+	main.map.tiles[j] = old2
+	Biomes.current = was
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.

@@ -27,6 +27,8 @@ func _run() -> void:
 	if OS.get_environment("BOT_DIFF") != "":
 		Settings.ensure_loaded()
 		Settings.difficulty = int(OS.get_environment("BOT_DIFF"))
+	if OS.get_environment("BOT_BIOME") != "":
+		load("res://scripts/main.gd").biome_override = OS.get_environment("BOT_BIOME")
 	Settings.ensure_loaded()
 	Settings.unlock_all = OS.get_environment("BOT_RESEARCH") != "1"   # the bot's build order assumes every room
 	main = load("res://main.tscn").instantiate()
