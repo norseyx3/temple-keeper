@@ -1,0 +1,266 @@
+class_name Sfx
+extends Node
+## Placeholder sound effects, made from sine waves and noise when the game starts
+## (no audio files needed). A file at res://sounds/<name>.wav, .ogg or .mp3 replaces
+## the generated sound of the same name. <name>_2, <name>_3 ... are variants: one is picked
+## at random each time, so repeated sounds (dig, hit) don't sound copy-pasted (v0.4.178).
+## Files that Godot hasn't imported yet are read straight from disk, so a new sound works
+## without opening the editor. docs/SOUND_SPEC.md lists every sound.
+## play(name, at) plays it in the world (quieter far from the camera);
+## play_ui(name) plays it flat, for alerts.
+
+const RATE := 22050
+const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
+	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
+	"song", "roar", "fire", "forge", "click", "build", "sell", "convert", "level_up", "spawn",
+	"trap", "heal", "petrify", "raid_horn"]
+## What each sound is for: shown in the Sound Test screen and docs/SOUND_SPEC.md.
+const ABOUT := {
+	"dig": "pickaxe on rock, one swing", "rock_break": "a dug block falls apart",
+	"gold": "gold or offerings picked up", "claim": "a floor tile turns yours",
+	"hit": "a melee blow lands", "lightning": "Zeus's lightning bolt power",
+	"thunderclap": "big thunder (Smite, Lightning Leap)", "summon": "Summon Acolyte",
+	"favor": "favor gained or a blessing cast", "chime": "good news: new follower, level up",
+	"alarm": "bad news: raid, Throne attacked", "death": "a unit dies",
+	"pickup": "the hand picks a unit up", "drop": "the hand drops a unit",
+	"victory": "level won (short jingle)", "defeat": "level lost (short jingle)",
+	"lock": "a prisoner locked up", "song": "a Siren sings", "roar": "the Tidewyrm roars",
+	"fire": "Greek Fire bursts", "forge": "hammer on anvil in the Forge",
+	"click": "UI button press", "build": "a room tile placed", "sell": "a room tile sold",
+	"convert": "a captive converted to your side", "level_up": "a unit gains a level",
+	"spawn": "a follower rises from the Pilgrim Gate",
+	"trap": "a trap goes off", "heal": "a unit healed (olive, Oracle)",
+	"petrify": "a Gorgon turns someone to stone", "raid_horn": "a raid begins (horn)",
+}
+
+static var current: Sfx = null   # the game's sound player, for units to call
+
+var muted := false
+var _streams := {}     # name -> Array of streams (variants)
+var custom := {}       # name -> how many of its variants came from Hya's files
+var _pool3d: Array[AudioStreamPlayer3D] = []
+var _pool2d: Array[AudioStreamPlayer] = []
+var _last := {}   # name -> time it last played, so crowds don't stack the same sound
+
+
+static func at(n: String, pos: Vector3, volume_db := 0.0) -> void:
+	if is_instance_valid(current):
+		current.play(n, pos, volume_db)
+
+static func ui(n: String, volume_db := 0.0) -> void:
+	if is_instance_valid(current):
+		current.play_ui(n, volume_db)
+
+func _ready() -> void:
+	current = self
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for n in NAMES:
+		_streams[n] = _load_all(n)
+	for i in 10:
+		var p := AudioStreamPlayer3D.new()
+		p.unit_size = 18.0
+		p.max_distance = 90.0
+		p.bus = "Master"
+		add_child(p)
+		_pool3d.append(p)
+	for i in 4:
+		var p2 := AudioStreamPlayer.new()
+		add_child(p2)
+		_pool2d.append(p2)
+
+func play(n: String, at: Vector3, volume_db := 0.0) -> void:
+	if not _ready_to_play(n):
+		return
+	for p in _pool3d:
+		if not p.playing:
+			p.stream = _pick(n)
+			p.position = at
+			p.volume_db = volume_db
+			p.pitch_scale = randf_range(0.93, 1.07)
+			p.play()
+			return
+
+func play_ui(n: String, volume_db := 0.0) -> void:
+	if not _ready_to_play(n):
+		return
+	for p in _pool2d:
+		if not p.playing:
+			p.stream = _pick(n)
+			p.volume_db = volume_db
+			p.play()
+			return
+
+func toggle_mute() -> bool:
+	muted = not muted
+	return muted
+
+func _ready_to_play(n: String) -> bool:
+	if muted or not _streams.has(n):
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - float(_last.get(n, -10.0)) < 0.09:
+		return false
+	_last[n] = now
+	return true
+
+
+# ---------- sound making ----------
+
+func _pick(n: String) -> AudioStream:
+	var list: Array = _streams[n]
+	return list[randi() % list.size()]
+
+func _load_all(n: String) -> Array:
+	## <name> then <name>_2, _3 ... until one is missing. None found: the generated sound.
+	var out := []
+	var f := load_file("res://sounds/" + n)
+	if f:
+		out.append(f)
+	var i := 2
+	while true:
+		var v := load_file("res://sounds/%s_%d" % [n, i])
+		if v == null:
+			break
+		out.append(v)
+		i += 1
+	custom[n] = out.size()
+	if out.is_empty():
+		out.append(_make(n))
+	return out
+
+static func load_file(base: String) -> AudioStream:
+	## base is a path without extension. Imported files load normally; a file Godot hasn't
+	## imported yet (dropped in while the game wasn't opened in the editor) is read raw.
+	for ext in ["ogg", "wav", "mp3"]:
+		var path := "%s.%s" % [base, ext]
+		if ResourceLoader.exists(path):
+			var r = load(path)
+			if r is AudioStream:
+				return r
+		if FileAccess.file_exists(path):
+			var raw: AudioStream = null
+			match ext:
+				"ogg": raw = AudioStreamOggVorbis.load_from_file(path)
+				"wav": raw = AudioStreamWAV.load_from_file(path)
+				"mp3": raw = AudioStreamMP3.load_from_file(path)
+			if raw:
+				return raw
+	return null
+
+func _make(n: String) -> AudioStreamWAV:
+	var s := PackedFloat32Array()
+	match n:
+		"dig":         s = _noise(0.09, 0.35, 900.0)
+		"rock_break":  s = _mix(_noise(0.35, 0.6, 500.0), _sweep(140.0, 60.0, 0.3, 0.5))
+		"gold":        s = _mix(_tone(1320.0, 0.25, 0.35), _delay(_tone(1980.0, 0.22, 0.3), 0.06))
+		"claim":       s = _tone(660.0, 0.16, 0.25)
+		"hit":         s = _mix(_noise(0.07, 0.45, 2500.0), _tone(190.0, 0.08, 0.4))
+		"lightning":   s = _mix(_noise(0.7, 0.9, 6000.0, 3.0), _sweep(90.0, 40.0, 0.7, 0.6))
+		"thunderclap": s = _mix(_noise(1.0, 0.8, 300.0, 2.0), _sweep(70.0, 30.0, 1.0, 0.8))
+		"summon":      s = _sweep(300.0, 900.0, 0.45, 0.35)
+		"favor":       s = _mix(_sweep(500.0, 1000.0, 0.4, 0.25), _sweep(750.0, 1500.0, 0.4, 0.15))
+		"chime":       s = _arp([523.0, 659.0, 784.0, 1046.0], 0.1, 0.35)
+		"alarm":       s = _arp([440.0, 330.0, 440.0, 330.0], 0.2, 0.35, true)
+		"death":       s = _sweep(420.0, 140.0, 0.45, 0.4)
+		"pickup":      s = _sweep(400.0, 700.0, 0.08, 0.25)
+		"drop":        s = _sweep(500.0, 250.0, 0.1, 0.3)
+		"victory":     s = _arp([523.0, 659.0, 784.0, 1046.0, 1318.0], 0.18, 0.4)
+		"defeat":      s = _arp([392.0, 311.0, 261.0, 196.0], 0.3, 0.4)
+		"lock":        s = _mix(_noise(0.05, 0.5, 3000.0), _delay(_tone(240.0, 0.15, 0.4), 0.04))
+		"song":        s = _mix(_arp([880.0, 1046.0, 988.0, 784.0], 0.16, 0.18), _delay(_arp([660.0, 784.0, 740.0, 587.0], 0.16, 0.12), 0.03))   # Siren
+		"roar":        s = _mix(_noise(1.2, 0.7, 200.0, 1.5), _sweep(110.0, 45.0, 1.2, 0.7))   # Tidewyrm
+		"fire":        s = _noise(0.8, 0.5, 1200.0, 1.2)   # Greek Fire bursting
+		"forge":       s = _mix(_tone(1500.0, 0.18, 0.25), _noise(0.05, 0.4, 4000.0))   # hammer on anvil
+		"click":       s = _tone(1200.0, 0.04, 0.2)
+		"build":       s = _mix(_noise(0.08, 0.4, 1500.0), _tone(330.0, 0.12, 0.3))
+		"sell":        s = _mix(_sweep(600.0, 300.0, 0.15, 0.25), _delay(_tone(1320.0, 0.15, 0.2), 0.05))
+		"convert":     s = _arp([392.0, 523.0, 659.0], 0.12, 0.3)
+		"level_up":    s = _arp([659.0, 784.0, 988.0], 0.08, 0.3)
+		"spawn":       s = _mix(_sweep(200.0, 700.0, 0.6, 0.25), _noise(0.6, 0.15, 800.0, 1.0))
+		"trap":        s = _mix(_noise(0.1, 0.6, 3500.0), _sweep(800.0, 200.0, 0.12, 0.35))
+		"heal":        s = _sweep(500.0, 800.0, 0.3, 0.2)
+		"petrify":     s = _mix(_noise(0.5, 0.5, 400.0, 1.5), _sweep(300.0, 80.0, 0.5, 0.3))
+		"raid_horn":   s = _mix(_square(147.0, 0.9, 0.3), _delay(_square(220.0, 0.6, 0.2), 0.3))
+	return _to_wav(s)
+
+func _env(t: float, length: float) -> float:
+	## Fast attack, smooth decay.
+	var attack := minf(1.0, t / 0.005)
+	return attack * pow(1.0 - t / length, 2.0)
+
+func _tone(freq: float, length: float, amp: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(length * RATE))
+	for i in out.size():
+		var t := float(i) / RATE
+		out[i] = sin(TAU * freq * t) * amp * _env(t, length)
+	return out
+
+func _square(freq: float, length: float, amp: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(length * RATE))
+	for i in out.size():
+		var t := float(i) / RATE
+		var v := sin(TAU * freq * t) + sin(TAU * freq * 3.0 * t) / 3.0 + sin(TAU * freq * 5.0 * t) / 5.0
+		out[i] = v * amp * 0.6 * minf(1.0, (length - t) / 0.03) * minf(1.0, t / 0.01)
+	return out
+
+func _sweep(f0: float, f1: float, length: float, amp: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(length * RATE))
+	var phase := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		phase += TAU * lerpf(f0, f1, t / length) / RATE
+		out[i] = sin(phase) * amp * _env(t, length)
+	return out
+
+func _noise(length: float, amp: float, cutoff: float, crackle := 0.0) -> PackedFloat32Array:
+	## Low-passed noise; crackle > 0 adds random loud spikes (for lightning).
+	var out := PackedFloat32Array()
+	out.resize(int(length * RATE))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(length + cutoff)
+	var a := clampf(TAU * cutoff / RATE, 0.0, 1.0)
+	var y := 0.0
+	for i in out.size():
+		var t := float(i) / RATE
+		var x := rng.randf_range(-1.0, 1.0)
+		if crackle > 0.0 and rng.randf() < 0.002:
+			x *= crackle * 4.0
+		y += a * (x - y)
+		out[i] = y * amp * _env(t, length) * (1.0 / sqrt(maxf(a, 0.05)))
+	return out
+
+func _arp(freqs: Array, step: float, amp: float, square := false) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i in freqs.size():
+		var note := _square(freqs[i], step, amp) if square else _tone(freqs[i], step * 2.0, amp)
+		out = _mix(out, _delay(note, step * i))
+	return out
+
+func _delay(s: PackedFloat32Array, seconds: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(int(seconds * RATE))
+	out.append_array(s)
+	return out
+
+func _mix(a: PackedFloat32Array, b: PackedFloat32Array) -> PackedFloat32Array:
+	var out := a.duplicate()
+	if b.size() > out.size():
+		out.resize(b.size())
+	for i in b.size():
+		out[i] += b[i]
+	return out
+
+func _to_wav(s: PackedFloat32Array) -> AudioStreamWAV:
+	var data := PackedByteArray()
+	data.resize(s.size() * 2)
+	for i in s.size():
+		data.encode_s16(i * 2, int(clampf(s[i], -1.0, 1.0) * 32000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.stereo = false
+	w.data = data
+	return w

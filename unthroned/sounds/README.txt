@@ -1,0 +1,1 @@
+Drop <name>.wav, .ogg or .mp3 here to replace a stand-in sound. Names used: hit, lightning, thunderclap, death, trap, chime, favor, heal, alarm, roar, song, victory, defeat, click, rock_break, pickup.
