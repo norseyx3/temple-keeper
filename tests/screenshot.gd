@@ -173,6 +173,24 @@ func _run() -> void:
 			main.map.claim(rk[i])
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 8.0
+	if args.size() > 1 and args[1] == "rooms":
+		# Each starting room as a block, some touching, to show floors and outline borders.
+		var o: Vector2i = home + Vector2i(-13, -5)
+		main.offerings = 20000
+		for y in range(-1, 10):
+			for x in range(-1, 14):
+				main.map.set_tile(o + Vector2i(x, y), Tiles.CLAIMED)
+		main.map.reveal_all()
+		var blocks := [[Rooms.TREASURY, Vector2i(0, 0), Vector2i(3, 3)], [Rooms.GROVE, Vector2i(3, 0), Vector2i(3, 4)],
+			[Rooms.SHRINE, Vector2i(7, 0), Vector2i(3, 3)], [Rooms.BARRACKS, Vector2i(0, 5), Vector2i(4, 3)],
+			[Rooms.BARRACKS, Vector2i(4, 7), Vector2i(2, 1)], [Rooms.DORMITORY, Vector2i(7, 4), Vector2i(4, 4)]]
+		for bl in blocks:
+			for y in bl[2].y:
+				for x in bl[2].x:
+					main.place_room(o + bl[1] + Vector2i(x, y), bl[0])
+		await process_frame
+		main.rig.position = GameMap.cell_to_world(o + Vector2i(5, 4))
+		main.rig.zoom = 12.0
 	if args.size() > 1 and args[1] == "rug":
 		# A 3x4 Dormitory and an L-shaped one, side by side, to show rug edges and medallions.
 		var o: Vector2i = home + Vector2i(-12, -4)

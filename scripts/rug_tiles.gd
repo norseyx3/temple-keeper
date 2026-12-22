@@ -20,12 +20,18 @@ const SW := 64
 const NW := 128
 const CIRCLE := 256
 const ROOMS := ["room_dormitory"]
+## Framed rooms (v0.4.176): the PNG has its border drawn on all four sides, `width` px wide.
+## Inside the room the game uses <art>_fill.png instead, and copies the PNG's own border only
+## onto sides on the room's outline, so the frame goes round the room, not round every tile.
+const FRAMED := {"room_grove": 7, "room_barracks": 3}
 
 static var _base := {}
 static var _cache := {}
 
 
 static func available(art: String) -> bool:
+	if FRAMED.has(art):
+		return TileArt.has(art) and TileArt.has(art + "_fill")
 	return art in ROOMS and TileArt.has(art)
 
 
@@ -67,6 +73,8 @@ static func _load(art: String) -> Image:
 
 
 static func build(art: String, mask: int) -> Image:
+	if FRAMED.has(art):
+		return _build_framed(art, mask & 255)
 	var b := _load(art)
 	var gold := b.get_pixel(0, 1)
 	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
@@ -126,3 +134,19 @@ static func _medallion(img: Image, b: Image, gold: Color) -> void:
 		var a := k * TAU / 8.0
 		var p := Vector2(15.5, 15.5) + Vector2(cos(a), sin(a)) * 9.3
 		img.set_pixel(int(round(p.x)), int(round(p.y)), gold)
+
+
+static func _build_framed(art: String, mask: int) -> Image:
+	var b := _load(art)
+	var img: Image = _load(art + "_fill").duplicate()
+	var w: int = FRAMED[art]
+	for y in 32:
+		for x in 32:
+			var edge := (not (mask & N) and y < w) or (not (mask & S) and y > 31 - w) \
+				or (not (mask & W) and x < w) or (not (mask & E) and x > 31 - w)
+			# Inside corners (both sides joined, the diagonal open): the PNG's own corner piece.
+			var inner := (mask & NE and x > 31 - w and y < w) or (mask & SE and x > 31 - w and y > 31 - w) \
+				or (mask & SW and x < w and y > 31 - w) or (mask & NW and x < w and y < w)
+			if edge or inner:
+				img.set_pixel(x, y, b.get_pixel(x, y))
+	return img

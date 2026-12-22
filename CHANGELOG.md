@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.176: Room floors (iteration)
+- Hya's floors for the Treasury (checked marble), Olive Grove (dirt, tree pit, grass edge), Shrine (blue and gold mosaic) and Barracks (packed sand, bronze frame) are in, with a texture pass to match the other tiles (tools/room_floors.py).
+- The Grove's grass and the Barracks' frame now run only round the room's outline, with inside corners, instead of round every tile (same system as the Dormitory rug; plain fills room_grove_fill.png and room_barracks_fill.png are used inside).
+- Screenshot mode "rooms" shows every starting room as a block.
+
 ## v0.4.175: Back to every-tile emblems (iteration)
 - Reverted v0.4.174 at Hya's request: every claimed and Poseidon floor tile shows its emblem again, as in v0.4.173. The blank floor tiles are removed. (The spacing idea is parked for later.)
 

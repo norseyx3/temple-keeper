@@ -47,11 +47,11 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done (generated) | `gate_marble.png`, `gate_column.png`, `prop_grit.png` | 32x32 | Gate stonework, fluted columns, grit for plain props | Made by tools/make_marble.py from zeus_wall_side colours. Redraw any of them to replace. |
 | Done | `poseidon_floor.png` | 32x32 | Poseidon's temple floor | Teal slabs, navy grout, gold trident. |
 | Done | `poseidon_throne.png` | 96x96 | Floor under Poseidon's Throne | Cut across the 3x3 like Zeus's; a winged horse in the middle. |
-| Needed | `room_treasury.png` | 32x32 | Treasury floor | Gold-trimmed flagstones. Gold piles are drawn on top by the game. |
+| Done | `room_treasury.png` | 32x32 | Treasury floor | Hya's checked marble; grit added. |
 | Done | `room_dormitory.png` | 32x32 | Dormitory floor | A rug: the key band on the top edge (rows 0-6) is run around the room's outline by the game, with corner squares, and a round medallion on every tile whose 8 neighbours are rug. Weave added by tools/rug_weave.py. |
-| Needed | `room_grove.png` | 32x32 | Olive Grove floor | Grass and soil; olive trees are drawn on top. |
-| Needed | `room_shrine.png` | 32x32 | Shrine floor | Blue-and-white mosaic, lightning or eagle motif. |
-| Needed | `room_barracks.png` | 32x32 | Barracks floor | Packed sand training ground with a bronze edge. |
+| Done | `room_grove.png` | 32x32 | Olive Grove floor | Hya's dirt with a tree pit and a grass border. The grass only runs round the room's outline (`room_grove_fill.png`, made by Claude, is used inside). |
+| Done | `room_shrine.png` | 32x32 | Shrine floor | Hya's blue and gold mosaic; light grain added. |
+| Done | `room_barracks.png` | 32x32 | Barracks floor | Hya's packed sand with a 3 px bronze frame. The frame only runs round the room's outline (`room_barracks_fill.png` is used inside). |
 | Needed | `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
 | Needed | `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
 | Needed | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
