@@ -9,6 +9,11 @@ func _go() -> void:
 	Settings.ensure_loaded()
 	var scene = load(args[1]).instantiate()
 	root.add_child(scene)
+	if args.size() > 2 and args[2] == "art":
+		for c in scene.get_children():
+			if c is VBoxContainer:
+				c.visible = false
+		scene.add_child(scene.art_check_panel(func(): pass))
 	if args.size() > 2 and args[2] == "news":
 		for c in scene.get_children():
 			if c is VBoxContainer:

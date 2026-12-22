@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.208: Art check screen (iteration)
+- **Art check** on the title screen (beside Sound Test). It lists every art slot the game looks for, in four groups: tiles, 3D models, interface pieces and icons. Your files show with their picture and a gold name, and the rest are grey (still the built-in look). The top line counts what's yours so far, for example "Tiles 25 / 35".
+- Help (F1) mentions Enter to chat and Alt+click to ping in LAN play.
+
 ## v0.4.207: Pings (iteration)
 - **Pings** in LAN play. **Alt+click** (or a watcher's middle click) puts a green ring on that spot for everyone, with a chime and a message. Press **J** to jump the camera there. Handy for "raiders coming from here!". Checked over the network.
 

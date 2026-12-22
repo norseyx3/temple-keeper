@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.207"
+const VERSION := "v0.4.208"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -222,7 +222,14 @@ func _ready() -> void:
 	# Sound Test, Achievements and What's new share one row so the menu fits on screen.
 	var extras := HBoxContainer.new()
 	extras.add_theme_constant_override("separation", 10)
-	for b in [test, ach, box.find_child("WhatsNewButton", false, false)]:
+	var art := _button("Art check")
+	art.name = "ArtCheckButton"
+	art.tooltip_text = "Every art slot the game looks for, and which ones use your own files."
+	art.pressed.connect(func():
+		box.visible = false
+		add_child(art_check_panel(func(): box.visible = true)))
+	box.add_child(art)
+	for b in [test, art, ach, box.find_child("WhatsNewButton", false, false)]:
 		if b:
 			box.remove_child(b)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -477,6 +484,79 @@ func lan_panel(on_close: Callable) -> PanelContainer:
 		panel.queue_free()
 		on_close.call())
 	refresh.call()
+	return panel
+
+func art_check_panel(on_close: Callable) -> PanelContainer:
+	## Every art slot with your file's picture, or "built-in" where the game still draws it (v0.4.208).
+	var list := ArtCheck.entries()
+	var counts := ArtCheck.counts(list)
+	var panel := PanelContainer.new()
+	panel.name = "ArtCheckPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.04
+	panel.anchor_bottom = 0.96
+	panel.position = Vector2(-420, 0)
+	panel.custom_minimum_size = Vector2(840, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "Art check"
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(t)
+	var sum := []
+	for sec in counts:
+		sum.append("%s %d / %d" % [sec, counts[sec][0], counts[sec][1]])
+	var note := Label.new()
+	note.text = "Yours so far: " + "   ".join(sum) + "\nGold names are your files; grey ones still use the built-in look. See docs/ART_SPEC.md."
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	outer.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
+	var grid: GridContainer = null
+	var section := ""
+	for e in list:
+		if e[0] != section:
+			section = e[0]
+			var h := Label.new()
+			h.text = section
+			h.add_theme_font_size_override("font_size", 18)
+			h.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+			col.add_child(h)
+			grid = GridContainer.new()
+			grid.columns = 4
+			grid.add_theme_constant_override("h_separation", 12)
+			col.add_child(grid)
+		var cell := HBoxContainer.new()
+		cell.custom_minimum_size = Vector2(195, 36)
+		var pic := TextureRect.new()
+		pic.custom_minimum_size = Vector2(32, 32)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pic.texture = e[3]
+		cell.add_child(pic)
+		var l := Label.new()
+		l.text = str(e[1])
+		l.clip_text = true
+		l.custom_minimum_size = Vector2(155, 0)
+		l.tooltip_text = str(e[1])
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if e[2] else Color(0.5, 0.5, 0.5))
+		cell.add_child(l)
+		grid.add_child(cell)
+	var back := _button("Back")
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(back)
 	return panel
 
 func achievements_panel(on_close: Callable) -> PanelContainer:
