@@ -111,7 +111,7 @@ Open the project in Godot once after adding or changing PNGs so it imports them 
 
 ## Biomes
 
-Levels can be Temple caverns, Desert, Snow, Lava, Under the sea or Outdoors (v0.4.180). The game recolours the natural tiles (rock, dirt, bedrock, water) for each biome, so nothing is needed. To draw your own version, put a PNG with the same name in `art/tiles/<biome>/`, for example `art/tiles/snow/rock_top.png` or `art/tiles/lava/water.png`. Folder names: `desert`, `snow`, `lava`, `underwater`, `outdoor`. Floors, walls and rooms keep their art in every biome.
+Levels can be Temple caverns, Desert, Snow, Lava, Under the sea, Outdoors, Mediterranean, Jungle, Beach, Volcano, Forest or Plains (v0.4.180, more in v0.4.187). The game recolours the natural tiles (rock, dirt, bedrock, water) for each biome, so nothing is needed. To draw your own version, put a PNG with the same name in `art/tiles/<biome>/`, for example `art/tiles/snow/rock_top.png` or `art/tiles/lava/water.png`. Folder names: `desert`, `snow`, `lava`, `underwater`, `outdoor`, `mediterranean`, `jungle`, `beach`, `volcano`, `forest`, `plains`. Floors, walls and rooms keep their art in every biome.
 
 ## Sounds and music
 

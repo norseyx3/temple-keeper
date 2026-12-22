@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.187: Six more biomes, day and night (iteration)
+- **Six more biomes (Hya):** Mediterranean (Zeus's homeland: olive scrub, white limestone, terracotta floors, turquoise sea; prayers +10%), Jungle (fireflies; hunger slower, tiredness faster), Beach (sea spray; Tidecallers +10%), Volcano (falling ash, lava nobody swims; tiredness +15%), Forest (falling leaves; hunger slower), Plains (pollen; tiredness slower). Pick them on the title screen or in the Map Builder. The campaign order is unchanged for now.
+- **Day and night:** outdoor biomes have an 8-minute day: the sun crosses the sky, evening glows orange, and night turns blue and dark. Looks only.
+- **Co-op decided (Hya):** each co-op player gets their own allied temple. The design doc is updated, and its biome table lists all twelve.
+
 ## v0.4.186: Ice and lava (iteration)
 - **Snow:** lakes freeze. Anyone can walk across the ice, raiders too, so lakes stop being walls. Bot check: Snow level 3 still won by minute 8.
 - **Lava:** nobody swims lava. Hippocamp Riders stay home and raids send Tide Raiders in their place.

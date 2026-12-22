@@ -7,9 +7,11 @@ extends RefCounted
 ## recoloured one for that biome.
 ## Campaign levels pick a biome from CAMPAIGN; custom maps say "biome: snow" in the .tkmap.
 
-const LIST := ["temple", "desert", "snow", "lava", "underwater", "outdoor"]
+const LIST := ["temple", "desert", "snow", "lava", "underwater", "outdoor",
+	"mediterranean", "jungle", "beach", "volcano", "forest", "plains"]
 const NAMES := {"temple": "Temple caverns", "desert": "Desert", "snow": "Snow", "lava": "Lava",
-	"underwater": "Under the sea", "outdoor": "Outdoors"}
+	"underwater": "Under the sea", "outdoor": "Outdoors", "mediterranean": "Mediterranean",
+	"jungle": "Jungle", "beach": "Beach", "volcano": "Volcano", "forest": "Forest", "plains": "Plains"}
 ## Temple level -> biome. A design choice that is easy to change (v0.4.180): Poseidon's
 ## underwater home comes last in the first run, then it cycles.
 const CAMPAIGN := ["temple", "desert", "snow", "lava", "outdoor", "underwater"]
@@ -78,7 +80,81 @@ const DEF := {
 		"bg": Color(0.45, 0.65, 0.88), "ambient": Color(0.75, 0.82, 0.95), "ambient_energy": 0.7,
 		"sun": Color(1.0, 0.95, 0.85), "sun_energy": 1.1,
 		"fog": Color(0.7, 0.8, 0.92), "fog_density": 0.006,
-		"particles": "leaves",
+		"particles": "leaves", "daylight": true,
+	},
+	# v0.4.187 (Hya): six more, for the gods to come. Mediterranean is the Greek homeland.
+	"mediterranean": {
+		"rock_top": [Color(0.24, 0.30, 0.14), Color(0.62, 0.64, 0.42), Color(0.96, 0.94, 0.84)],
+		"rock_side": [Color(0.46, 0.38, 0.28), Color(0.76, 0.68, 0.54), Color(0.94, 0.89, 0.78)],
+		"dirt": [Color(0.42, 0.22, 0.12), Color(0.68, 0.40, 0.24), Color(0.86, 0.60, 0.40)],
+		"bedrock": [Color(0.18, 0.16, 0.14), Color(0.36, 0.33, 0.29), Color(0.52, 0.48, 0.42)],
+		"water": [Color(0.02, 0.28, 0.50), Color(0.08, 0.55, 0.75), Color(0.45, 0.85, 0.92)],
+		"keep": 0.12,
+		"bg": Color(0.50, 0.72, 0.95), "ambient": Color(0.95, 0.88, 0.75), "ambient_energy": 0.75,
+		"sun": Color(1.0, 0.94, 0.82), "sun_energy": 1.2,
+		"fog": Color(0.80, 0.88, 0.95), "fog_density": 0.004,
+		"particles": "dust", "daylight": true,
+	},
+	"jungle": {
+		"rock_top": [Color(0.03, 0.14, 0.05), Color(0.12, 0.36, 0.12), Color(0.38, 0.62, 0.22)],
+		"rock_side": [Color(0.08, 0.10, 0.05), Color(0.22, 0.26, 0.14), Color(0.40, 0.44, 0.26)],
+		"dirt": [Color(0.12, 0.08, 0.04), Color(0.28, 0.20, 0.10), Color(0.46, 0.36, 0.20)],
+		"bedrock": [Color(0.04, 0.06, 0.04), Color(0.12, 0.16, 0.10), Color(0.24, 0.28, 0.20)],
+		"water": [Color(0.04, 0.16, 0.10), Color(0.12, 0.34, 0.24), Color(0.36, 0.56, 0.40)],
+		"keep": 0.12,
+		"bg": Color(0.08, 0.16, 0.08), "ambient": Color(0.55, 0.75, 0.5), "ambient_energy": 0.5,
+		"sun": Color(0.95, 1.0, 0.8), "sun_energy": 0.7,
+		"fog": Color(0.35, 0.5, 0.3), "fog_density": 0.014,
+		"particles": "fireflies", "daylight": true,
+	},
+	"beach": {
+		"rock_top": [Color(0.62, 0.54, 0.38), Color(0.88, 0.80, 0.62), Color(1.0, 0.96, 0.84)],
+		"rock_side": [Color(0.44, 0.36, 0.26), Color(0.70, 0.60, 0.44), Color(0.88, 0.80, 0.64)],
+		"dirt": [Color(0.70, 0.62, 0.46), Color(0.90, 0.84, 0.68), Color(1.0, 0.98, 0.88)],
+		"bedrock": [Color(0.20, 0.18, 0.16), Color(0.40, 0.36, 0.32), Color(0.58, 0.54, 0.48)],
+		"water": [Color(0.0, 0.35, 0.45), Color(0.10, 0.65, 0.72), Color(0.60, 0.92, 0.90)],
+		"keep": 0.1,
+		"bg": Color(0.55, 0.78, 0.95), "ambient": Color(0.9, 0.9, 0.85), "ambient_energy": 0.75,
+		"sun": Color(1.0, 0.96, 0.88), "sun_energy": 1.2,
+		"fog": Color(0.85, 0.92, 0.96), "fog_density": 0.005,
+		"particles": "spray", "daylight": true,
+	},
+	"volcano": {
+		"rock_top": [Color(0.04, 0.04, 0.04), Color(0.18, 0.17, 0.17), Color(0.38, 0.36, 0.35)],
+		"rock_side": [Color(0.08, 0.03, 0.02), Color(0.24, 0.10, 0.06), Color(0.46, 0.22, 0.12)],
+		"dirt": [Color(0.12, 0.12, 0.12), Color(0.30, 0.29, 0.28), Color(0.50, 0.48, 0.46)],
+		"bedrock": [Color(0.02, 0.01, 0.01), Color(0.10, 0.05, 0.04), Color(0.22, 0.10, 0.06)],
+		"water": [Color(0.45, 0.05, 0.0), Color(0.95, 0.35, 0.05), Color(1.0, 0.85, 0.35)],
+		"water_glow": 1.6,
+		"keep": 0.06,
+		"bg": Color(0.14, 0.10, 0.09), "ambient": Color(0.7, 0.6, 0.55), "ambient_energy": 0.45,
+		"sun": Color(1.0, 0.8, 0.65), "sun_energy": 0.65,
+		"fog": Color(0.28, 0.25, 0.24), "fog_density": 0.01,
+		"particles": "ash", "daylight": true,
+	},
+	"forest": {
+		"rock_top": [Color(0.04, 0.12, 0.05), Color(0.14, 0.30, 0.14), Color(0.32, 0.50, 0.24)],
+		"rock_side": [Color(0.14, 0.09, 0.05), Color(0.32, 0.22, 0.13), Color(0.50, 0.38, 0.24)],
+		"dirt": [Color(0.20, 0.13, 0.06), Color(0.40, 0.28, 0.14), Color(0.60, 0.46, 0.26)],
+		"bedrock": [Color(0.06, 0.06, 0.06), Color(0.18, 0.18, 0.16), Color(0.32, 0.32, 0.28)],
+		"water": [Color(0.02, 0.12, 0.18), Color(0.08, 0.28, 0.36), Color(0.30, 0.52, 0.56)],
+		"keep": 0.14,
+		"bg": Color(0.30, 0.45, 0.55), "ambient": Color(0.65, 0.75, 0.6), "ambient_energy": 0.6,
+		"sun": Color(1.0, 0.95, 0.8), "sun_energy": 0.9,
+		"fog": Color(0.5, 0.6, 0.5), "fog_density": 0.009,
+		"particles": "leaves", "daylight": true,
+	},
+	"plains": {
+		"rock_top": [Color(0.30, 0.32, 0.10), Color(0.58, 0.62, 0.26), Color(0.84, 0.84, 0.48)],
+		"rock_side": [Color(0.26, 0.18, 0.10), Color(0.48, 0.38, 0.24), Color(0.68, 0.58, 0.42)],
+		"dirt": [Color(0.40, 0.32, 0.20), Color(0.64, 0.54, 0.36), Color(0.84, 0.76, 0.56)],
+		"bedrock": [Color(0.12, 0.12, 0.12), Color(0.28, 0.28, 0.26), Color(0.46, 0.46, 0.42)],
+		"water": [Color(0.05, 0.22, 0.38), Color(0.15, 0.45, 0.65), Color(0.55, 0.80, 0.92)],
+		"keep": 0.14,
+		"bg": Color(0.50, 0.70, 0.92), "ambient": Color(0.85, 0.85, 0.8), "ambient_energy": 0.75,
+		"sun": Color(1.0, 0.96, 0.85), "sun_energy": 1.15,
+		"fog": Color(0.80, 0.85, 0.90), "fog_density": 0.004,
+		"particles": "pollen", "daylight": true,
 	},
 }
 
@@ -90,6 +166,12 @@ const MODS := {
 	"lava": {"enemy": 0.9, "faith": 1.1, "no_swim": 1.0, "about": "The heat saps the sea-born Tidecallers (10% weaker), and prayers burn 10% brighter."},
 	"underwater": {"enemy": 1.15, "about": "Poseidon's home waters: Tidecallers are 15% stronger."},
 	"outdoor": {"faith": 1.15, "about": "Under the open sky, Oracles pray 15% better."},
+	"mediterranean": {"faith": 1.1, "about": "Zeus's own homeland: prayers are 10% stronger."},
+	"jungle": {"hunger": 0.85, "tire": 1.1, "about": "Fruit everywhere: followers get hungry 15% slower, but the damp heat tires them 10% faster."},
+	"beach": {"enemy": 1.1, "about": "Poseidon's shore: Tidecallers are 10% stronger."},
+	"volcano": {"tire": 1.15, "no_swim": 1.0, "about": "Ash and heat tire followers 15% faster, and nobody swims the lava."},
+	"forest": {"hunger": 0.9, "about": "Nuts and berries: followers get hungry 10% slower."},
+	"plains": {"tire": 0.9, "about": "Open, easy ground: followers tire 10% slower."},
 }
 
 static var current := "temple"

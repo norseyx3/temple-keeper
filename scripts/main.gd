@@ -72,6 +72,8 @@ var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
 var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
+var _sun: DirectionalLight3D
+var _env: Environment
 var _gate_light: OmniLight3D
 var panel: SidePanel
 var _tooltip: Label
@@ -2194,6 +2196,7 @@ func _process(delta: float) -> void:
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
 	_tick_music(delta)
+	_tick_daylight(delta)
 	if _overlay:
 		_overlay_t -= delta
 		if _overlay_t <= 0.0:
@@ -2663,6 +2666,8 @@ func _build_environment() -> void:
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
+	_sun = sun
+	_env = env
 	sun.rotation_degrees = Vector3(-60, 30, 0)
 	sun.light_energy = bi.get("sun_energy", 0.45)
 	sun.light_color = bi.get("sun", Color.WHITE)
@@ -2739,6 +2744,47 @@ func _build_biome_particles() -> void:
 			quad.size = Vector2(0.06, 0.06)
 			col = Color(0.75, 0.95, 1.0, 0.6)
 			p.amount = 140
+		"fireflies":
+			pm.direction = Vector3(0, 0.2, 0)
+			pm.gravity = Vector3.ZERO
+			pm.initial_velocity_min = 0.05
+			pm.initial_velocity_max = 0.2
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 1.0
+			quad.size = Vector2(0.04, 0.04)
+			col = Color(1.6, 2.0, 0.5, 0.9)   # glows
+			p.amount = 90
+			p.position = Vector3(0, 1.0, 0)
+			pm.emission_box_extents = Vector3(16, 1.5, 12)
+		"ash":
+			pm.direction = Vector3(0.3, -1, 0)
+			pm.gravity = Vector3(0.05, -0.2, 0)
+			pm.initial_velocity_min = 0.2
+			pm.initial_velocity_max = 0.5
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.5
+			quad.size = Vector2(0.05, 0.05)
+			col = Color(0.35, 0.33, 0.32, 0.8)
+		"spray":
+			pm.direction = Vector3(1, 0.1, 0.2)
+			pm.gravity = Vector3(0, -0.05, 0)
+			pm.initial_velocity_min = 0.6
+			pm.initial_velocity_max = 1.2
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.4
+			quad.size = Vector2(0.03, 0.03)
+			col = Color(0.95, 1.0, 1.0, 0.55)
+			p.amount = 120
+		"pollen":
+			pm.direction = Vector3(1, 0.2, 0.3)
+			pm.gravity = Vector3.ZERO
+			pm.initial_velocity_min = 0.2
+			pm.initial_velocity_max = 0.5
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.8
+			quad.size = Vector2(0.03, 0.03)
+			col = Color(1.0, 0.95, 0.6, 0.7)
+			p.amount = 80
 		"leaves":
 			pm.direction = Vector3(0.6, -0.5, 0.2)
 			pm.gravity = Vector3(0.1, -0.15, 0)
@@ -3009,6 +3055,23 @@ func music_mood() -> String:
 	if on_floor > 0 or (raid_in > 0.0 and raid_in < 30.0):
 		return "tense"
 	return "calm"
+
+func _tick_daylight(_delta: float) -> void:
+	## Outdoors (v0.4.187): the sun crosses the sky and night falls, a full day every
+	## Config.DAY_LENGTH seconds. Looks only; the rules don't change at night.
+	if not Biomes.info().get("daylight", false) or _sun == null:
+		return
+	var t := fmod(stats["time"] / Config.DAY_LENGTH + 0.25, 1.0)   # starts mid-morning
+	var height := sin(t * TAU)                # 1 noon, -1 midnight
+	var day := clampf(height * 1.5 + 0.5, 0.0, 1.0)
+	var bi := Biomes.info()
+	_sun.rotation_degrees = Vector3(-20.0 - 50.0 * maxf(0.0, height), 30.0 + t * 360.0, 0)
+	_sun.light_energy = lerpf(0.12, float(bi.get("sun_energy", 1.0)), day)
+	_sun.light_color = Color(0.55, 0.6, 0.95).lerp(Color(1.0, 0.75, 0.5), clampf(1.0 - absf(height) * 3.0, 0.0, 1.0) * day).lerp(bi.get("sun", Color.WHITE), clampf(height, 0.0, 1.0))
+	if _env:
+		_env.ambient_light_energy = lerpf(0.25, float(bi.get("ambient_energy", 0.7)), day)
+		_env.ambient_light_color = Color(0.35, 0.4, 0.7).lerp(bi.get("ambient", Color.WHITE), day)
+		_env.background_color = Color(0.03, 0.04, 0.10).lerp(bi.get("bg", Color.BLACK), day)
 
 func _tick_music(delta: float) -> void:
 	_music_t -= delta

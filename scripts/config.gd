@@ -376,6 +376,7 @@ const FOG_OF_WAR := true          # rock you have not dug near stays dark and hi
 const SFX_VOLUME_DB := -4.0      # overall loudness of the placeholder sounds; M mutes
 const MUSIC_VOLUME_DB := -8.0    # overall loudness of the music (v0.4.178)
 const TUTORIAL_RAID_HOLD := 600.0  # raids wait while the tutorial runs (v0.4.184)
+const DAY_LENGTH := 480.0        # Outdoors: seconds for a full day and night (v0.4.187)
 const COMMAND_LOG_MAX := 500      # player commands kept (v0.4.182)
 const MUSIC_CHECK := 1.0         # seconds between music mood checks
 const SHOW_POPS := true         # floating damage / gold / level-up numbers (v0.4.7)
