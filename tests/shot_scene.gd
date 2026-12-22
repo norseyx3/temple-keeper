@@ -9,6 +9,11 @@ func _go() -> void:
 	Settings.ensure_loaded()
 	var scene = load(args[1]).instantiate()
 	root.add_child(scene)
+	if args.size() > 2 and args[2] == "news":
+		for c in scene.get_children():
+			if c is VBoxContainer:
+				c.visible = false
+		scene.add_child(scene.whats_new_panel(func(): pass))
 	for i in 10:
 		await process_frame
 	if args.size() > 2 and args[2] == "random":

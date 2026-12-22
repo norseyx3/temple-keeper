@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.200: What's new screen (iteration)
+- **What's new** button on the title screen. It shows the latest 12 changelog entries, nicely formatted, so you and your playtesters can see what changed without opening the file.
+
 ## v0.4.199: Lava scorches, ice slides (iteration)
 - **Lava scorches.** In the Lava and Volcano biomes, anyone standing on or beside the lava loses 1% of their health each second. That goes for followers, Zeus and raiders alike, so a fight on the lava's edge hurts both sides.
 - **Ice slides.** On the Snow biome's frozen lakes, everyone moves 40% faster, raiders included.

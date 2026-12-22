@@ -2048,6 +2048,9 @@ func _achievements(main) -> void:
 	var panel: Control = title.achievements_panel(func(): pass)
 	title.add_child(panel)
 	check(panel.find_children("*", "HBoxContainer", true, false).size() == Achievements.LIST.size(), "The Achievements screen lists every one")
+	var bb: String = title.changelog_bbcode("# X\n## v1: One\n- **Bold** and `code` [x]\n  - sub\n## v0: Old\n- gone", 1)
+	check(bb.contains("[b]Bold[/b]") and bb.contains("[lb]x]") and not bb.contains("gone"), "What's new turns the changelog into rich text")
+	check(title.find_child("WhatsNewButton", true, false) != null, "The title has a What's new button")
 	title.queue_free()
 	Achievements.reset_for_tests("user://test_achievements.json")
 	Achievements.path = Achievements.PATH

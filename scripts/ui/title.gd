@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.199"
+const VERSION := "v0.4.200"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -188,6 +188,14 @@ func _ready() -> void:
 		box.visible = false
 		add_child(achievements_panel(func(): box.visible = true)))
 	box.add_child(ach)
+	if FileAccess.file_exists(CHANGELOG):
+		var news := _button("What's new")
+		news.name = "WhatsNewButton"
+		news.tooltip_text = "The latest changes, from CHANGELOG.md."
+		news.pressed.connect(func():
+			box.visible = false
+			add_child(whats_new_panel(func(): box.visible = true)))
+		box.add_child(news)
 	var quit := _button("Quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit)
@@ -278,6 +286,61 @@ func _custom_maps_panel(on_close: Callable) -> PanelContainer:
 		panel.queue_free()
 		on_close.call())
 	box.add_child(close)
+	return panel
+
+const CHANGELOG := "res://CHANGELOG.md"
+const NEWS_ENTRIES := 12
+
+## The newest CHANGELOG entries as BBCode for a RichTextLabel (v0.4.200).
+static func changelog_bbcode(md: String, entries := NEWS_ENTRIES) -> String:
+	var out := []
+	var seen := 0
+	var bold := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	var code := RegEx.create_from_string("`([^`]+)`")
+	for line in md.split("\n"):
+		if line.begins_with("## "):
+			seen += 1
+			if seen > entries:
+				break
+			out.append("\n[font_size=20][color=#ffd060]%s[/color][/font_size]" % line.substr(3).replace(" (iteration)", "").replace("[", "[lb]"))
+		elif seen > 0 and line.strip_edges() != "":
+			var l := line.replace("[", "[lb]")
+			l = bold.sub(l, "[b]$1[/b]", true)
+			l = code.sub(l, "[color=#a0d0ff]$1[/color]", true)
+			var indent := line.length() - line.lstrip(" ").length()
+			l = l.strip_edges()
+			if l.begins_with("- "):
+				l = "    ".repeat(indent / 2) + "• " + l.substr(2)
+			out.append(l)
+	return "\n".join(out).strip_edges()
+
+func whats_new_panel(on_close: Callable) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "WhatsNewPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.position = Vector2(-380, 0)
+	panel.custom_minimum_size = Vector2(760, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "What's new"
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(t)
+	var rt := RichTextLabel.new()
+	rt.name = "News"
+	rt.bbcode_enabled = true
+	rt.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rt.text = changelog_bbcode(FileAccess.get_file_as_string(CHANGELOG))
+	outer.add_child(rt)
+	var back := _button("Back")
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(back)
 	return panel
 
 func achievements_panel(on_close: Callable) -> PanelContainer:
