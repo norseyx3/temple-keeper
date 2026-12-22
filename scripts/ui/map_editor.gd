@@ -89,6 +89,7 @@ func _build_panel(col: VBoxContainer) -> void:
 	var title := Label.new()
 	title.text = "MAP BUILDER"
 	title.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(title)
 	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
 	col.add_child(title)
 	var top := HBoxContainer.new()
@@ -359,6 +360,7 @@ func _open_list() -> void:
 	var l := Label.new()
 	l.text = "Open a map"
 	l.add_theme_font_size_override("font_size", 22)
+	UiArt.titled(l)
 	box.add_child(l)
 	var paths := MapFile.list()
 	if paths.is_empty():

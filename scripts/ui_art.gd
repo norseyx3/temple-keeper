@@ -8,7 +8,8 @@ extends RefCounted
 ##   art/ui/bar.png, bar_fill.png   progress bar back and fill
 ##   art/ui/tooltip.png        tooltip background
 ##   art/ui/frame.png          the frame around the minimap
-##   art/ui/font.ttf (or .otf) the font for everything
+##   art/ui/font.ttf (or .otf) the font for everything (default fonts/InterTight.ttf)
+##   art/ui/title_font.ttf (or .otf) the font for titles (default fonts/CinzelDecorative-Bold.ttf)
 ##   art/ui/icons/<name>.png   icons on buttons: room_treasury, trap_spikes, lightning_bolt,
 ##                             blessing_walls, gold, faith ... (UiArt.ICONS lists every name)
 
@@ -26,6 +27,7 @@ static func clear_cache() -> void:
 	_tex.clear()
 	_theme = null
 	_theme_done = false
+	_title_done = false
 
 static func tex(name: String) -> Texture2D:
 	if _tex.has(name):
@@ -56,9 +58,43 @@ static func box(name: String) -> StyleBoxTexture:
 		sb.set_content_margin(side, m + 2)
 	return sb
 
+## Game fonts chosen by Hya (v0.4.218, both SIL Open Font Licence, in fonts/): Inter Tight for
+## all text, Cinzel Decorative for titles. art/ui/font.* and art/ui/title_font.* override them.
+const BODY_FONT := "res://fonts/InterTight.ttf"
+const TITLE_FONT := "res://fonts/CinzelDecorative-Bold.ttf"
+static var _title_font: Font = null
+static var _body: FontVariation = null
+static var _title_done := false
+
 static func font() -> Font:
+	var own := _font_file("font")
+	if own:
+		return own
+	if _body == null and ResourceLoader.exists(BODY_FONT):
+		# Inter Tight is a variable font; its default instance is thin, so pick a sturdy weight
+		# that reads well light-on-dark.
+		_body = FontVariation.new()
+		_body.base_font = load(BODY_FONT)
+		_body.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 480}
+	return _body
+
+static func title_font() -> Font:
+	if not _title_done:
+		_title_done = true
+		_title_font = _font_file("title_font")
+		if _title_font == null and ResourceLoader.exists(TITLE_FONT):
+			_title_font = load(TITLE_FONT)
+	return _title_font
+
+## Sets a heading or screen title in the title font.
+static func titled(c: Control) -> void:
+	var f := title_font()
+	if f:
+		c.add_theme_font_override("font", f)
+
+static func _font_file(name: String) -> Font:
 	for ext in ["ttf", "otf"]:
-		var p: String = dir + "font." + ext
+		var p: String = dir + name + "." + ext
 		if ResourceLoader.exists(p):
 			return load(p)
 		if FileAccess.file_exists(p):

@@ -3684,6 +3684,7 @@ func _show_end_screen() -> void:
 	title.text = "VICTORY" if result == "won" else "DEFEAT"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
+	UiArt.titled(title)
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35) if result == "won" else Color(0.9, 0.3, 0.25))
 	box.add_child(title)
 	var sub := Label.new()

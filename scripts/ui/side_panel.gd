@@ -67,6 +67,7 @@ func setup(g: Node) -> void:
 	title.text = temple if game.level == 1 else "%s  (level %d)" % [temple, game.level]
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 18)
+	UiArt.titled(title)
 	title.add_theme_color_override("font_color", GOLD)
 	col.add_child(title)
 
@@ -113,6 +114,7 @@ func setup(g: Node) -> void:
 	_pause_label = Label.new()
 	_pause_label.text = "PAUSED  (P or Space to resume)"
 	_pause_label.add_theme_font_size_override("font_size", 34)
+	UiArt.titled(_pause_label)
 	_pause_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_pause_label.add_theme_constant_override("outline_size", 6)
 	_pause_label.anchor_left = 0.5

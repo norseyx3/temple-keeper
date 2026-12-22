@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.217"
+const VERSION := "v0.4.218"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -77,6 +77,7 @@ func _ready() -> void:
 	title.text = "TEMPLE KEEPER"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 64)
+	UiArt.titled(title)
 	title.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
 	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.0))
 	title.add_theme_constant_override("outline_size", 8)
@@ -324,6 +325,7 @@ func _custom_maps_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "Custom maps"
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
 	var paths := MapFile.list()
@@ -387,6 +389,7 @@ func whats_new_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "What's new"
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var rt := RichTextLabel.new()
@@ -418,6 +421,7 @@ func lan_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "LAN play  (early test)"
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var about := Label.new()
@@ -521,6 +525,7 @@ func art_check_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "Art check"
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var sum := []
@@ -584,6 +589,7 @@ const CREDITS := """[font_size=22][color=#ffd060]Temple Keeper[/color][/font_siz
 [b]Playtesting[/b] Hya and friends
 
 Made with the Godot Engine (godotengine.org).
+Fonts: Cinzel Decorative by Natanael Gama and Inter Tight by The Inter Project Authors, both under the SIL Open Font License 1.1 (full text in fonts/).
 """
 
 ## Credits and licences (v0.4.209). Godot's MIT licence asks that its notice ship with the game,
@@ -634,6 +640,7 @@ func achievements_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "Achievements  %d / %d" % [Achievements.count(), Achievements.LIST.size()]
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var tot := Label.new()
@@ -692,6 +699,7 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 	var t := Label.new()
 	t.text = "Sound Test"
 	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var note := Label.new()
@@ -707,12 +715,14 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 	var head := Label.new()
 	head.text = "Music"
 	head.add_theme_font_size_override("font_size", 20)
+	UiArt.titled(head)
 	list.add_child(head)
 	for m in Music.MOODS:
 		list.add_child(_test_row(m, Music.ABOUT[m], Music.has_file(m), func(): Music.play_mood(m, true)))
 	var head2 := Label.new()
 	head2.text = "Sounds"
 	head2.add_theme_font_size_override("font_size", 20)
+	UiArt.titled(head2)
 	list.add_child(head2)
 	for n in Sfx.NAMES:
 		var mine: int = Sfx.current.custom.get(n, 0) if is_instance_valid(Sfx.current) else 0

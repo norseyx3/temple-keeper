@@ -23,7 +23,7 @@ const ROOMS := ["room_dormitory"]
 ## Framed rooms (v0.4.176): the PNG has its border drawn on all four sides, `width` px wide.
 ## Inside the room the game uses <art>_fill.png instead, and copies the PNG's own border only
 ## onto sides on the room's outline, so the frame goes round the room, not round every tile.
-const FRAMED := {"room_grove": 7, "room_barracks": 3, "room_prison": 2}
+const FRAMED := {"room_grove": 7, "room_barracks": 3, "room_prison": 2, "room_statue": 6, "room_range": 3}
 
 static var _base := {}
 static var _cache := {}

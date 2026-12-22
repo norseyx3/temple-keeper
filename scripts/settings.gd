@@ -154,6 +154,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	title.text = "Options"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
+	UiArt.titled(title)
 	outer.add_child(title)
 	var scroll := ScrollContainer.new()   # scrolls if the window is short or the Interface size big
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

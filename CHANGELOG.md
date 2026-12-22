@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.218: Hya's fonts, Statue and Range floors (iteration)
+- **Hya's fonts:** all text now uses **Inter Tight** (at a sturdy weight so it reads well on dark panels). Titles and headings use **Cinzel Decorative**: the side panel's "Temple of Zeus", the pause banner, Victory/Defeat, Options, Controls, the title-screen panels and the Map Builder. Both are free under the SIL Open Font License; the files and licences are in `fonts/` and the Credits list them. `art/ui/font.ttf` and the new `art/ui/title_font.ttf` slot still override them.
+- **Hya's marble Statue floor** (`room_statue.png`): white marble with grey veins and a green inlay with corner squares. The inlay only runs round the room's outline. Inside, a fill with the inlay painted out and the veins carried through is used. Claude added soft clouding to the marble (tools/statue_floor.py).
+- **Hya's Archery Range floor** (`room_range.png`): green turf, chalk lane lines with distance markers, dark frame round the outline. Claude's changes (tools/range_floor.py): grass texture and blades; lane lines spaced every 8 px instead of 4 and running the full tile height, so the lanes carry on from tile to tile and don't look stripy; a little wear on the chalk.
+- Screenshot modes `statue` and `range`.
+
 ## v0.4.217: Hya's Penitentiary floor (iteration)
 - **Hya's Penitentiary floor** (`room_prison.png`): cobblestones with a dark 2 px frame. Same treatment as the other room floors: the frame only runs round the room's outline, and inside the room a plain fill (`room_prison_fill.png`) is used.
 - Claude's touch-ups (tools/prison_floor.py): the fill carries the cobbles across the tile edges, so stones line up from tile to tile with no seam lines. Each cobble gets its own slight shade, plus fine grit and a soft highlight on its top-left edge.

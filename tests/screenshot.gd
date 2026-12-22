@@ -206,7 +206,7 @@ func _run() -> void:
 		await process_frame
 		main.rig.position = GameMap.cell_to_world(o + Vector2i(5, 4))
 		main.rig.zoom = 12.0
-	if args.size() > 1 and args[1] == "prison":
+	if args.size() > 1 and args[1] in ["prison", "statue", "range"]:
 		# A 4x3 Penitentiary and an L-shaped one: cobbles line up, frame only round the outline.
 		var o: Vector2i = home + Vector2i(-12, -4)
 		main.offerings = 5000
@@ -216,11 +216,11 @@ func _run() -> void:
 		main.map.reveal_all()
 		for y in 3:
 			for x in 4:
-				main.place_room(o + Vector2i(x, y), Rooms.PRISON)
+				main.place_room(o + Vector2i(x, y), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE}[args[1]])
 		for y in 5:
 			for x in 4:
 				if x < 2 or y >= 3:
-					main.place_room(o + Vector2i(5 + x, y + 2), Rooms.PRISON)
+					main.place_room(o + Vector2i(5 + x, y + 2), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE}[args[1]])
 		await process_frame
 		main.rig.position = GameMap.cell_to_world(o + Vector2i(4, 3))
 		main.rig.zoom = 10.0

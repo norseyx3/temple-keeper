@@ -1954,7 +1954,9 @@ func _decor(main) -> void:
 func _ui_art(main) -> void:
 	## UI art slots (v0.4.191): no files means no theme; files are picked up.
 	UiArt.clear_cache()
-	check(UiArt.theme() == null, "No UI art: the built-in look stays")
+	var bare := UiArt.theme()
+	check(bare != null and bare.default_font is FontVariation and bare.default_font.base_font == load(UiArt.BODY_FONT) and not bare.has_stylebox("normal", "Button"), "No UI art: only the default fonts change the look")
+	check(UiArt.title_font() == load(UiArt.TITLE_FONT), "Titles use Cinzel Decorative by default")
 	var d := "user://test_ui/"
 	DirAccess.make_dir_recursive_absolute(d + "icons")
 	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)

@@ -23,6 +23,7 @@ func _init() -> void:
 	title.text = "Controls"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
+	UiArt.titled(title)
 	box.add_child(title)
 	_note = Label.new()
 	_note.text = "Click a key to change it. Arrow keys, Space, Esc and F-keys stay as they are."
