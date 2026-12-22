@@ -1829,6 +1829,9 @@ func _biomes() -> void:
 	var back := MapFile.parse(MapFile.to_text(md))
 	check(back["biome"] == "lava" and back["errors"].is_empty(), "Map files keep their biome")
 	check(not MapFile.parse(MapFile.to_text(md).replace("biome: lava", "biome: moon"))["errors"].is_empty(), "Unknown biome is an error")
+	check(Biomes.mod("hunger") == 1.0 or Biomes.current != "temple", "Temple has no rule changes")
+	for b in Biomes.MODS:
+		check(Biomes.MODS[b].has("about"), "Biome %s explains its rule" % b)
 
 func _pvp_maps() -> void:
 	## PvP map groundwork (v0.4.181): modes check the number of starts; solo play opens extra starts.

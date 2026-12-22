@@ -134,9 +134,9 @@ func _process(delta: float) -> void:
 	tick_status(delta)
 	if dead:
 		return
-	hunger = minf(100.0, hunger + Config.HUNGER_RATE * delta)
+	hunger = minf(100.0, hunger + Config.HUNGER_RATE * Biomes.mod("hunger") * delta)
 	if state != State.SLEEPING:
-		energy = maxf(0.0, energy - Config.TIRE_RATE * delta)
+		energy = maxf(0.0, energy - Config.TIRE_RATE * Biomes.mod("tire") * delta)
 	_update_mood(delta)
 	# The Throne is a sanctuary: followers resting beside it heal (v0.4.87).
 	if state != State.FIGHTING and hp < max_hp and position.distance_to(GameMap.cell_to_world(map.throne_cells[4])) <= Config.THRONE_HEAL_RADIUS:
@@ -223,7 +223,7 @@ func _process(delta: float) -> void:
 					Rooms.GROVE:
 						map.tend_grove(cell(), work)
 					Rooms.SHRINE:
-						game.faith += Config.ORACLE_FAITH_RATE * work * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
+						game.faith += Config.ORACLE_FAITH_RATE * Biomes.mod("faith") * work * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 							* (2.0 if game.festival_left > 0.0 else 1.0)
 						game.add_research(work * Config.RESEARCH_RATE)
 			# Barracks drill makes the fastest progress; other rooms teach more slowly (ian, v0.4.143).

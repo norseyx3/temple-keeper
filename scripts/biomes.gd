@@ -82,7 +82,24 @@ const DEF := {
 	},
 }
 
+## Small rule changes per biome (v0.4.183, Claude's first pick, easy to change):
+## hunger, tire (follower rates), enemy (Tidecaller strength), faith (Oracle prayer).
+const MODS := {
+	"desert": {"tire": 1.2, "about": "The heat tires followers 20% faster."},
+	"snow": {"hunger": 1.25, "about": "The cold makes followers 25% hungrier."},
+	"lava": {"enemy": 0.9, "faith": 1.1, "about": "The heat saps the sea-born Tidecallers (10% weaker), and prayers burn 10% brighter."},
+	"underwater": {"enemy": 1.15, "about": "Poseidon's home waters: Tidecallers are 15% stronger."},
+	"outdoor": {"faith": 1.15, "about": "Under the open sky, Oracles pray 15% better."},
+}
+
 static var current := "temple"
+
+
+static func mod(key: String) -> float:
+	return float(MODS.get(current, {}).get(key, 1.0))
+
+static func about() -> String:
+	return str(MODS.get(current, {}).get("about", ""))
 static var _cache := {}   # "biome|path" -> ImageTexture
 
 

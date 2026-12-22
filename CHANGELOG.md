@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.183: Biome rules (iteration)
+- **Biomes change the rules a little** (first pick, easy to change), announced when the level starts:
+  - Desert: the heat tires followers 20% faster.
+  - Snow: the cold makes followers 25% hungrier.
+  - Lava: Tidecallers 10% weaker, prayers 10% stronger.
+  - Under the sea: Poseidon's home waters, Tidecallers 15% stronger.
+  - Outdoors: Oracles pray 15% better under the open sky.
+
 ## v0.4.182: Command layer (iteration)
 - **Multiplayer groundwork:** every action you take on the game (dig marks, rooms, selling, powers, pick up, drop, prod, Zeus's orders and Lightning Leap) now goes through one `command()` path as a small message naming the player. Units and olives get network ids. In a networked game the host runs the game and the other players send these messages. Nothing changes in how it plays.
 - The last 500 commands are kept in memory, ready for replays or bug reports later.

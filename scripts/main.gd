@@ -132,6 +132,8 @@ func _ready() -> void:
 		announce("%s%s" % [custom_map["name"], (" by " + str(custom_map["author"])) if str(custom_map["author"]) != "" else ""], Color(1.0, 0.85, 0.5))
 	elif level > 1:
 		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
+	if Biomes.about() != "":
+		announce("%s: %s" % [Biomes.NAMES[Biomes.current], Biomes.about()], Color(0.85, 0.8, 0.6))
 	if not pending_load.is_empty():
 		var d := pending_load
 		pending_load = {}
@@ -287,7 +289,7 @@ func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
 # ---------- temple levels ----------
 
 func enemy_scale() -> float:
-	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty]
+	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy")
 
 func rival_throne_max() -> float:
 	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1)) * Settings.DIFFICULTY_THRONE[Settings.difficulty]
