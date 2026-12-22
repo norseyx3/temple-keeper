@@ -603,3 +603,9 @@ func _trident() -> void:
 		prong.mesh = b
 		prong.position = Vector3(0.35 + dx, 1.7, 0)
 		add_child(prong)
+
+func model_name() -> String:
+	return Models.snake(KINDS[kind]["name"])
+
+func is_working() -> bool:
+	return _dig_left > 0.0 or (kind == Kind.DIGGER and _job_kind != "")

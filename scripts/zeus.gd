@@ -108,6 +108,7 @@ func _ready() -> void:
 	rm.material = sm
 	_ring.mesh = rm
 	_ring.position.y = 0.03
+	_ring.set_meta("keep", true)
 	_bar_height = 1.8
 	_ring.scale = Vector3(1, 0.2, 1)
 	_ring.visible = false
@@ -195,3 +196,6 @@ func order_attack_throne(c: Vector2i) -> void:
 	_rally()
 	throne_target = c
 	walk_to(c)
+
+func model_name() -> String:
+	return "zeus"

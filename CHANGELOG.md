@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.179: 3D model loader (iteration)
+- **3D models load:** put `art/models/<name>.glb` (Blockbench export) in place and every unit of that kind shows your model instead of the code shapes. Health bars, the mood orb, carried gold and Zeus's ring stay.
+- Clips named `idle`, `walk`, `work`, `attack`, `die` play by themselves (Blockbench's `animation.x.walk` style counts). A missing clip falls back to the old waddle or lean.
+- Un-imported `.glb` files are read straight from disk, so a fresh export works after a restart.
+- Models are turned to match Blockbench's "front faces north" rule from the art guide.
+- Art guide lists every unit file name. Furniture and props come next once you start on them.
+
 ## v0.4.178: Sound and music system (iteration)
 - **Your own sounds:** drop `<name>.ogg/.wav/.mp3` into `art/sounds/` to replace a stand-in. `<name>_2`, `_3` ... are variants picked at random. Files Godot hasn't imported yet are read straight from disk.
 - **Music:** new mood system (title, calm, tense, battle, victory, defeat) that crossfades as the game changes. Files go in `art/music/<mood>.ogg`, with `_2`, `_3` alternatives taking turns. Until you make tracks, a quiet generated lyre loop stands in (Options can turn it off).

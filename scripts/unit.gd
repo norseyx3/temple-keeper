@@ -27,10 +27,69 @@ var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var _hp_mat: StandardMaterial3D
 var _bar_height := 1.2
+# Hya's 3D model, when art/models/<model_name()>.glb exists (v0.4.179)
+var model: Node3D = null
+var _anim: AnimationPlayer = null
+var _clips := {}          # idle/walk/work/attack/die -> clip name in the file
+var _clip := ""
+var _shapes: Node3D = null   # the code-built shapes, hidden while a model shows
 
 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE   # freezes when the game is paused
+	ready.connect(apply_model, CONNECT_ONE_SHOT)   # after the subclass built its shapes
+
+func model_name() -> String:
+	## The file this unit looks for in art/models/. Subclasses name their kind.
+	return ""
+
+func is_working() -> bool:
+	## Plays the model's "work" clip. Subclasses say when they dig, pray, drill...
+	return false
+
+func apply_model() -> void:
+	## Swaps the code-built shapes for Hya's model. Health bars, the mood orb, carried gold
+	## and selection rings (meta "keep") stay.
+	var n := model_name()
+	if n == "" or not Models.has(n):
+		return
+	model = Models.instance(n)
+	_shapes = Node3D.new()
+	_shapes.name = "CodeShapes"
+	_shapes.visible = false
+	add_child(_shapes)
+	for c in get_children():
+		if c is MeshInstance3D and c != _hp_bar and not c.has_meta("keep"):
+			c.reparent(_shapes, false)
+	add_child(model)
+	_anim = Models.find_player(model)
+	_clips = Models.anim_names(_anim)
+	_play("idle")
+
+func _play(a: String, restart := false) -> void:
+	if _anim == null or not _clips.has(a):
+		return
+	if _clip == a and not restart:
+		return
+	_clip = a
+	_anim.play(_clips[a], 0.15)
+
+func _tick_model() -> void:
+	if _anim == null:
+		return
+	if dead:
+		_play("die")
+	elif _lunge > 0.6 and _clips.has("attack"):
+		if _clip != "attack":
+			_play("attack", true)
+	elif _clip == "attack" and _anim.is_playing() and _lunge > 0.0:
+		pass   # let the swing finish
+	elif _walked:
+		_play("walk")
+	elif is_working():
+		_play("work")
+	else:
+		_play("idle")
 
 func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
 	max_hp = hp_
@@ -95,12 +154,13 @@ func strength() -> float:
 
 func tick_status(delta: float) -> void:
 	# Simple life: a side-to-side waddle when walking and a lean into each blow.
-	if not _walked:
+	_tick_model()
+	if not _walked or _clips.has("walk"):
 		rotation.z = move_toward(rotation.z, 0.0, delta * 1.5)
 	_walked = false
 	if _lunge > 0.0:
 		_lunge = maxf(0.0, _lunge - delta * 5.0)
-		rotation.x = 0.32 * sin(_lunge * PI)
+		rotation.x = 0.0 if _clips.has("attack") else 0.32 * sin(_lunge * PI)
 	stunned = maxf(0.0, stunned - delta)
 	favor = maxf(0.0, favor - delta)
 	prodded = maxf(0.0, prodded - delta)
@@ -174,7 +234,8 @@ func step_along_path(delta: float) -> void:
 func walk_anim(delta: float) -> void:
 	_walked = true
 	_walk_t += delta * speed * 4.5
-	rotation.z = sin(_walk_t) * 0.09
+	if not _clips.has("walk"):   # a model with a walk clip walks properly instead
+		rotation.z = sin(_walk_t) * 0.09
 
 func picked_up() -> void:
 	path.clear()

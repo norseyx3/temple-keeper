@@ -112,6 +112,7 @@ func _ready() -> void:
 	s.material = _orb_mat
 	orb.mesh = s
 	orb.position.y = 1.25
+	orb.set_meta("keep", true)
 	add_child(orb)
 	_need = Label3D.new()
 	_need.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -903,3 +904,9 @@ func dropped(at: Vector3) -> void:
 		post = cell() if map.room_at(cell()) == Rooms.SENTRY else NONE
 		if post != NONE:
 			Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "On guard", Color(0.9, 0.85, 0.6))
+
+func model_name() -> String:
+	return Models.snake(KINDS[kind]["name"])
+
+func is_working() -> bool:
+	return state == State.WORKING

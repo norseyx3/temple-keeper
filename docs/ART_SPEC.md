@@ -133,7 +133,9 @@ The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy wal
 
 ## 3D models
 
-Units, furniture and props are still plain shapes built in code. Models are the next big art step after the tiles. The game does not load models yet. A loader gets built as soon as you start your first one, so you can test it right away.
+Units, furniture and props are still plain shapes built in code. Models are the next big art step after the tiles.
+
+**The loader is ready (v0.4.179).** Export `art/models/<name>.glb` and restart the game: every unit of that kind shows your model instead of the shapes. Health bars, the mood orb, carried gold and Zeus's selection ring stay. Animations named `idle`, `walk`, `work`, `attack`, `die` play on their own (Blockbench names like `animation.acolyte.walk` work too). Unit file names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. Furniture and props don't load models yet.
 
 ### Tool: Blockbench (free)
 
@@ -178,7 +180,7 @@ Name them exactly like this in Blockbench's Animate tab so the game can find the
 | `attack` | 0.4 to 0.6 s | One swing or shot. |
 | `die` | about 1 s | Fall over. The game removes the body after. |
 
-A model with no animations still works: the game falls back to its current bobbing.
+A model with no animations still works: the game falls back to its current waddle and lean. Missing clips fall back the same way, one by one.
 
 ### Files
 

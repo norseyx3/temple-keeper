@@ -219,6 +219,7 @@ func _run() -> void:
 	await _milestone2(main, map, home)
 	_wall_sides(map)
 	_audio(main)
+	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
 	await frames(2)
@@ -1742,6 +1743,74 @@ func _rival_faith() -> void:
 	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
 	main.queue_free()
 
+
+static func make_test_glb(path: String) -> Error:
+	## A two-box "person" with idle, walk and Blockbench-style named attack clips, exported to .glb.
+	var root := Node3D.new()
+	root.name = "test_model"
+	var body := MeshInstance3D.new()
+	body.name = "body"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.4, 0.7, 0.3)
+	body.mesh = bm
+	body.position.y = 0.35
+	root.add_child(body)
+	var head := MeshInstance3D.new()
+	head.name = "head"
+	var hm := BoxMesh.new()
+	hm.size = Vector3(0.3, 0.3, 0.3)
+	head.mesh = hm
+	head.position = Vector3(0, 0.85, -0.05)   # nose toward -Z, like Blockbench's north
+	root.add_child(head)
+	var ap := AnimationPlayer.new()
+	ap.name = "AnimationPlayer"
+	root.add_child(ap)
+	var lib := AnimationLibrary.new()
+	for clip in ["idle", "walk", "animation.test.attack"]:
+		var a := Animation.new()
+		a.length = 0.6
+		var tr := a.add_track(Animation.TYPE_POSITION_3D)
+		a.track_set_path(tr, "head")
+		a.position_track_insert_key(tr, 0.0, Vector3(0, 0.85, -0.05))
+		a.position_track_insert_key(tr, 0.3, Vector3(0, 0.9 if clip == "idle" else 0.8, -0.05))
+		a.position_track_insert_key(tr, 0.6, Vector3(0, 0.85, -0.05))
+		lib.add_animation(clip, a)
+	ap.add_animation_library("", lib)
+	body.owner = root
+	head.owner = root
+	ap.owner = root
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	var err := doc.append_from_scene(root, st)
+	if err == OK:
+		err = doc.write_to_filesystem(st, path)
+	root.free()
+	return err
+
+func _models(main, home: Vector2i) -> void:
+	## 3D model loader (v0.4.179): a .glb in the models folder replaces the code shapes.
+	DirAccess.make_dir_recursive_absolute("user://models_test")
+	check(make_test_glb("user://models_test/acolyte.glb") == OK, "Test model exported")
+	Models.dir_override = "user://models_test/"
+	Models.clear_cache()
+	check(Models.has("acolyte") and not Models.has("hoplite"), "Loader finds acolyte.glb only")
+	var a: Acolyte = main.spawn_acolyte(home + Vector2i(1, 1))
+	await frames(2)
+	check(a.model != null, "The new Acolyte shows the model")
+	check(a._shapes != null and not a._shapes.visible and a._shapes.get_child_count() > 0, "Its code shapes are hidden")
+	check(a._gold.get_parent() == a, "Carried gold stays visible")
+	check(a._clips.has("idle") and a._clips.has("walk") and a._clips.has("attack"), "Clips found by name (%s)" % [a._clips])
+	check(a._clip == "idle", "Idle plays at rest")
+	a._walked = true
+	a._tick_model()
+	check(a._clip == "walk", "Walk plays while moving (%s)" % a._clip)
+	a._walked = false
+	a._lunge = 1.0
+	a._tick_model()
+	check(a._clip == "attack", "Attack plays on a blow (%s)" % a._clip)
+	Models.dir_override = ""
+	Models.clear_cache()
+	check(not Models.has("acolyte") or FileAccess.file_exists("res://art/models/acolyte.glb"), "Back to the real folder")
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

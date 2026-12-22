@@ -45,6 +45,7 @@ func _ready() -> void:
 	_gold.mesh = s
 	_gold.position.y = 0.95
 	_gold.visible = false
+	_gold.set_meta("keep", true)
 	add_child(_gold)
 
 func _process(delta: float) -> void:
@@ -331,3 +332,9 @@ func dropped(at: Vector3) -> void:
 func look_at_cell(c: Vector2i) -> void:
 	var to := GameMap.cell_to_world(c) - position
 	rotation.y = atan2(to.x, to.z)
+
+func model_name() -> String:
+	return "acolyte"
+
+func is_working() -> bool:
+	return state == State.WORKING
