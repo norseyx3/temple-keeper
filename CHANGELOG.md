@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.202: Random maps (iteration)
+- **Random map** button on the title screen. It makes a fresh temple layout every time, as tough as the temple level picked above (level 1 until you've won one). The biome picker works with it too.
+  - The seed shows at the start, so a good map can be shared. "Next temple" after a win rolls a new random map.
+  - Random maps don't move your campaign progress. Saves remember the seed.
+- Checked 60 random seeds: every one had a full Throne, Pilgrim Gate and rival temple, all reachable by digging.
+
 ## v0.4.201: Thunderstorms (iteration)
 - **Thunderstorm** weather in the Mediterranean, Outdoors, Plains and Forest biomes. It's Zeus's own sky:
   - Every power costs half as much while it lasts.

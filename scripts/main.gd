@@ -39,6 +39,7 @@ var poseidon: Enemy
 var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
 static var custom_map := {}
+static var map_seed := 0   # Random map (v0.4.202): a fresh layout instead of the campaign's; 0 = campaign
 static var tutorial := false   # the title screen's Tutorial button (v0.4.184)
 static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
 static var editor_return := false   # Title screen goes back to the Map Builder after a test play   # a Map Builder map to play instead of the generated temple (MapFile)
@@ -104,7 +105,9 @@ func _ready() -> void:
 	map.process_mode = Node.PROCESS_MODE_PAUSABLE
 	map.temple_level = level
 	if custom_map.is_empty():
-		map.generate(Config.LEVEL_SEED + (level - 1) * 7919)
+		if map_seed != 0:
+			announce.call_deferred("Random map, seed %d (strength of temple level %d)." % [map_seed, level], Color(0.85, 0.85, 1.0))
+		map.generate(map_seed if map_seed != 0 else Config.LEVEL_SEED + (level - 1) * 7919)
 	else:
 		map.load_custom(custom_map)
 		faith = float(custom_map["faith"])
@@ -315,6 +318,8 @@ func _scale_enemy(e: Enemy) -> void:
 
 func next_temple() -> void:
 	level += 1
+	if map_seed != 0:
+		map_seed = randi_range(1, 999999)   # random maps stay random
 	get_tree().reload_current_scene()
 
 func raid_plan(n: int) -> Dictionary:
@@ -806,7 +811,7 @@ func check_end() -> void:
 
 func _finish(r: String) -> void:
 	result = r
-	if r == "won" and get_tree().current_scene == self and custom_map.is_empty():   # not in tests
+	if r == "won" and get_tree().current_scene == self and custom_map.is_empty() and map_seed == 0:   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	if get_tree().current_scene == self:   # real games only, not tests
 		Achievements.finished(self, r == "won")
@@ -2983,6 +2988,7 @@ func quickload() -> void:
 		return
 	pending_load = d
 	level = int(d.get("level", 1))
+	map_seed = int(d.get("map_seed", 0))
 	custom_map = SaveGame.custom_map_of(d)
 	biome_override = str(d.get("biome", ""))
 	tutorial = false

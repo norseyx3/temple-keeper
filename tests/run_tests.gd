@@ -231,6 +231,7 @@ func _run() -> void:
 	_achievements(main)
 	_autosave(main)
 	_hazards(main)
+	_random_map(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -2063,6 +2064,21 @@ func _autosave(main) -> void:
 	DirAccess.remove_absolute(SaveGame.AUTO_PATH)
 	var path: String = main.take_screenshot()
 	check(path == "" or FileAccess.file_exists(path), "F12 screenshot does not crash")
+
+func _random_map(main) -> void:
+	## Random map (v0.4.202): a different layout per seed, still a full temple.
+	var m := GameMap.new()
+	main.add_child(m)
+	m.generate(424242)
+	var a := m.tiles.duplicate()
+	check(m.throne_cells.size() == 9 and m.gate_cells.size() == 9 and m.rival_throne_cells.size() == 9, "A random seed still makes a full temple")
+	m.generate(171717)
+	check(m.tiles != a, "Different seeds, different maps")
+	m.queue_free()
+	var title = load("res://title.tscn").instantiate()
+	main.add_child(title)
+	check(title.find_child("RandomMap", true, false) != null, "The title has a Random map button")
+	title.queue_free()
 
 func _hazards(main) -> void:
 	## Lava scorches, ice slides (v0.4.199).

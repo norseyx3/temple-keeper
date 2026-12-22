@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.201"
+const VERSION := "v0.4.202"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -160,6 +160,12 @@ func _ready() -> void:
 	_change_level(0)
 	var maps_row := HBoxContainer.new()
 	maps_row.add_theme_constant_override("separation", 10)
+	var rnd := _button("Random map")
+	rnd.name = "RandomMap"
+	rnd.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rnd.tooltip_text = "A new layout every time, as tough as the temple level shown above (level 1 until you've won one)."
+	rnd.pressed.connect(func(): start(_level, randi_range(1, 999999)))
+	maps_row.add_child(rnd)
 	var custom := _button("Custom maps")
 	custom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom.pressed.connect(func():
@@ -246,8 +252,9 @@ func _change_level(d: int) -> void:
 	var b: String = MAIN_SCRIPT.biome_override if MAIN_SCRIPT.biome_override != "" else Biomes.for_level(_level)
 	_level_label.text = "Temple level %d: %s" % [_level, Biomes.NAMES[b]]
 
-func start(level: int) -> void:
+func start(level: int, seed_value := 0) -> void:
 	MAIN_SCRIPT.level = level
+	MAIN_SCRIPT.map_seed = seed_value
 	MAIN_SCRIPT.tutorial = false
 	MAIN_SCRIPT.custom_map = {}
 	get_tree().change_scene_to_file("res://main.tscn")
@@ -475,6 +482,7 @@ func play_custom(md: Dictionary) -> void:
 	MAIN_SCRIPT.custom_map = md
 	MAIN_SCRIPT.editor_return = false
 	MAIN_SCRIPT.tutorial = false
+	MAIN_SCRIPT.map_seed = 0
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func continue_saved() -> void:
@@ -482,6 +490,7 @@ func continue_saved() -> void:
 	if d.is_empty():
 		return
 	MAIN_SCRIPT.level = int(d.get("level", 1))
+	MAIN_SCRIPT.map_seed = int(d.get("map_seed", 0))
 	MAIN_SCRIPT.pending_load = d
 	MAIN_SCRIPT.biome_override = str(d.get("biome", ""))   # a save comes back in the biome it was played in
 	MAIN_SCRIPT.custom_map = SaveGame.custom_map_of(d)

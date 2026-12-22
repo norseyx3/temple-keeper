@@ -40,6 +40,7 @@ static func capture(g) -> Dictionary:
 	return {
 		"version": VERSION,
 		"tiles": Array(m.tiles),
+		"map_seed": g.map_seed,
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
 		"level": g.level,
