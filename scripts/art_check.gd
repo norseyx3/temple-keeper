@@ -22,7 +22,7 @@ static func entries() -> Array:
 		var have := ResourceLoader.exists(Models.path_for(n)) or FileAccess.file_exists(Models.path_for(n))
 		out.append(["3D models", n + ".glb", have, null])
 	for n in ["panel", "button", "button_hover", "button_pressed", "button_disabled", "tab", "tab_off",
-			"tab_hover", "bar", "bar_fill", "tooltip", "logo", "title_bg", "icon"]:
+			"tab_hover", "bar", "bar_fill", "tooltip", "logo", "title_bg", "icon", "check_on", "check_off"]:
 		var t := UiArt.tex(n)
 		out.append(["Interface", n + ".png", t != null, t])
 	for n in UiArt.icon_names():

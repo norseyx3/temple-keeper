@@ -143,6 +143,7 @@ These stretch to any size. The outer **6 pixels on each side stay as drawn**: co
 | `tab.png`, `tab_off.png`, `tab_hover.png` | The Rooms / Powers / Followers tabs: chosen, not chosen, mouse over | 24x16 |
 | `bar.png`, `bar_fill.png` | Progress bars: the empty back and the fill | 16x8 |
 | `tooltip.png` | Tooltip background | 24x24 |
+| `check_on.png`, `check_off.png` | Tick boxes in Options, ticked and empty (not 9-slice) | 16x16 |
 
 Sizes can be bigger (for example 48x32 for a fancier button). Just keep the 6-pixel border rule. Text is drawn on top in light cream, so keep middles fairly dark.
 

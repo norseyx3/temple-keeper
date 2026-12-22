@@ -99,6 +99,11 @@ static func theme() -> Theme:
 		th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
 			th.set_color(c, "Button", TEXT)
+	for k in [["checked", "check_on"], ["unchecked", "check_off"]]:   # tick boxes (v0.4.212)
+		var t := tex(k[1])
+		if t:
+			th.set_icon(k[0], "CheckBox", t)
+			any = true
 	var f := font()
 	if f:
 		th.default_font = f
