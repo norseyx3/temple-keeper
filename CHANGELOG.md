@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.188: Biome music (iteration)
+- **Biome music:** `art/music/<biome>_<mood>.ogg` (for example `snow_calm.ogg`, `volcano_battle.ogg`) plays in that biome instead of the general track. Missing ones fall back. SOUND_SPEC.md lists the biome names.
+
 ## v0.4.187: Six more biomes, day and night (iteration)
 - **Six more biomes (Hya):** Mediterranean (Zeus's homeland: olive scrub, white limestone, terracotta floors, turquoise sea; prayers +10%), Jungle (fireflies; hunger slower, tiredness faster), Beach (sea spray; Tidecallers +10%), Volcano (falling ash, lava nobody swims; tiredness +15%), Forest (falling leaves; hunger slower), Plains (pollen; tiredness slower). Pick them on the title screen or in the Map Builder. The campaign order is unchanged for now.
 - **Day and night:** outdoor biomes have an 8-minute day: the sun crosses the sky, evening glows orange, and night turns blue and dark. Looks only.

@@ -58,18 +58,7 @@ func _ready() -> void:
 	add_child(_b)
 	_a.finished.connect(_on_finished)
 	for m in MOODS:
-		var list := []
-		var f := Sfx.load_file("res://art/music/" + m)
-		if f:
-			list.append(f)
-		var i := 2
-		while true:
-			var v := Sfx.load_file("res://art/music/%s_%d" % [m, i])
-			if v == null:
-				break
-			list.append(v)
-			i += 1
-		_files[m] = list
+		_list(m)
 	if mood != "":
 		var want := mood
 		mood = ""
@@ -118,7 +107,7 @@ func _target_db() -> float:
 	var db := Settings.music_db()
 	if is_instance_valid(Sfx.current) and Sfx.current.muted:
 		return -80.0
-	if _files.get(mood, []).is_empty():
+	if mood != "" and _list(_key(mood)).is_empty():
 		db += PLACEHOLDER_DB
 	return db
 
@@ -134,8 +123,32 @@ func _on_finished() -> void:
 		_a.stream = s
 		_a.play()
 
+func _list(key: String) -> Array:
+	## Tracks for a mood ("calm") or a biome's mood ("snow_calm"), loaded once.
+	if not _files.has(key):
+		var list := []
+		var f := Sfx.load_file("res://art/music/" + key)
+		if f:
+			list.append(f)
+		var i := 2
+		while true:
+			var v := Sfx.load_file("res://art/music/%s_%d" % [key, i])
+			if v == null:
+				break
+			list.append(v)
+			i += 1
+		_files[key] = list
+	return _files[key]
+
+func _key(m: String) -> String:
+	## A biome can have its own music (v0.4.188): art/music/<biome>_<mood>.ogg wins over <mood>.ogg.
+	var bk := Biomes.current + "_" + m
+	return bk if m != "title" and not _list(bk).is_empty() else m
+
 func _stream_for(m: String) -> AudioStream:
-	var list: Array = _files.get(m, [])
+	var key := _key(m)
+	var list: Array = _list(key)
+	m = key
 	if not list.is_empty():
 		var i := (int(_last_pick.get(m, -1)) + 1) % list.size()
 		if list.size() > 2:

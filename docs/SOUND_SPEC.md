@@ -43,6 +43,8 @@ The game switches mood on its own and crossfades over about 2.5 seconds. Calmer 
 | `victory` | level won (once) |
 | `defeat` | level lost (once) |
 
+**Biome music:** `art/music/<biome>_<mood>.ogg` plays in that biome instead of the general track, for example `snow_calm.ogg`, `volcano_battle.ogg`, `underwater_tense.ogg`. Biome names: `temple`, `desert`, `snow`, `lava`, `underwater`, `outdoor`, `mediterranean`, `jungle`, `beach`, `volcano`, `forest`, `plains`. Missing ones fall back to the general track.
+
 Ideas: lyre, aulos (a reed pipe, like an oboe), frame drums, low choir for battle. D Dorian is
 what the stand-in uses, if you want something that sits with it.
 
