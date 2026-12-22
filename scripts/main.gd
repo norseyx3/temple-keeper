@@ -85,6 +85,8 @@ func _ready() -> void:
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
+	Music.ensure(get_tree())
+	Music.play_mood("calm", true)
 	map = GameMap.new()
 	if not custom_map.is_empty():
 		level = int(custom_map["level"])
@@ -683,6 +685,7 @@ func _tick_rival(delta: float) -> void:
 			raid_party.clear()
 			raid_party.append_array(party)
 			Sfx.ui("alarm")
+			Sfx.ui("raid_horn", -4.0)
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
 		_digger_in -= delta
@@ -790,6 +793,7 @@ func _finish(r: String) -> void:
 	if r == "won" and get_tree().current_scene == self and custom_map.is_empty():   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	Sfx.ui("victory" if r == "won" else "defeat")
+	Music.play_mood("victory" if r == "won" else "defeat", true)
 	_show_end_screen()
 
 
@@ -1164,6 +1168,7 @@ func _leave_statue(at: Vector3) -> void:
 
 func spring_trap(c: Vector2i, r: int) -> void:
 	var at := GameMap.cell_to_world(c)
+	Sfx.at("trap", at, -4.0)
 	match r:
 		Rooms.SPIKES:
 			trap_rearm[c] = Config.SPIKES_REARM
@@ -1189,6 +1194,7 @@ func spring_trap(c: Vector2i, r: int) -> void:
 					_leave_statue(e.position)
 					stats["petrified"] = int(stats.get("petrified", 0)) + 1
 					e.petrified = true
+					Sfx.at("petrify", e.position)
 					e.take_damage(1e6)
 			Effects.ring(self, at, Config.GAZE_RADIUS, Color(0.4, 1.0, 0.4, 0.9))
 			Sfx.at("thunderclap", at, -6.0)
@@ -1815,7 +1821,7 @@ func convert_prisoner(e: Enemy) -> void:
 		e.queue_free()
 		var a := spawn_acolyte(c)
 		stats["converted"] += 1
-		Sfx.at("chime", a.position)
+		Sfx.at("convert", a.position)
 		announce("A Tide Digger has turned to Zeus and joined you as an Acolyte!", Color(0.6, 1.0, 0.6), a.position)
 		return
 	map.release_spot(c, e)
@@ -1824,7 +1830,7 @@ func convert_prisoner(e: Enemy) -> void:
 	e.queue_free()
 	var f := spawn_follower(kind, c)
 	stats["converted"] += 1
-	Sfx.at("chime", f.position)
+	Sfx.at("convert", f.position)
 	announce("A %s has turned to Zeus and joined you as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), f.position)
 
 func buy_blessing(id: String) -> bool:
@@ -2018,13 +2024,17 @@ func place_room(c: Vector2i, r: int) -> bool:
 	if not map.can_place_room(c) or offerings < Rooms.INFO[r]["cost"]:
 		return false
 	spend(Rooms.INFO[r]["cost"])
-	return map.place_room(c, r)
+	var ok := map.place_room(c, r)
+	if ok:
+		Sfx.at("build", GameMap.cell_to_world(c), -6.0)
+	return ok
 
 func sell_room(c: Vector2i) -> bool:
 	var r := map.sell_room(c)
 	if r < 0:
 		return false
 	offerings = mini(offerings + Rooms.INFO[r]["cost"] / 2, storage_capacity())
+	Sfx.at("sell", GameMap.cell_to_world(c), -6.0)
 	return true
 
 func payday() -> void:
@@ -2172,6 +2182,7 @@ func _process(delta: float) -> void:
 	_tick_objectives(delta)
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
+	_tick_music(delta)
 	if _overlay:
 		_overlay_t -= delta
 		if _overlay_t <= 0.0:
@@ -2810,11 +2821,39 @@ func _fog_emitter(puff: Mesh, fog_name: String, amount: int, life: float, box: V
 	fog.color_ramp = ramp
 	return fog
 
+var _music_t := 0.0
+
+func music_mood() -> String:
+	## battle: a rival is fighting on or next to your floor, or the Throne was just hit.
+	## tense: a raid comes within 30 s, or rivals walk your floor without fighting.
+	var on_floor := 0
+	for e in enemies:
+		if not is_instance_valid(e) or e.subdued or e.cell_in_prison.x >= 0 or e.hp <= 0.0:
+			continue
+		var c := GameMap.world_to_cell(e.position)
+		if map.is_owned(c):
+			on_floor += 1
+			if is_instance_valid(e.foe):
+				return "battle"
+	if _throne_alarm > 10.0:
+		return "battle"
+	if on_floor > 0 or (raid_in > 0.0 and raid_in < 30.0):
+		return "tense"
+	return "calm"
+
+func _tick_music(delta: float) -> void:
+	_music_t -= delta
+	if _music_t > 0.0:
+		return
+	_music_t = Config.MUSIC_CHECK
+	Music.play_mood(music_mood())
+
 func rise_from_pit(u: Unit) -> void:
 	## A newcomer spins up out of the fog in the Gate's pit (Hya, v0.4.164).
 	if _pit_glow == null:
 		return
 	u.position.y = -0.55
+	Sfx.at("spawn", u.global_position if u.is_inside_tree() else u.position, -4.0)
 	var tw := u.create_tween().set_parallel(true)
 	tw.tween_property(u, "position:y", 0.0, 1.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(u, "rotation:y", u.rotation.y + TAU * 2.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

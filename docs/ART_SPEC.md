@@ -109,11 +109,10 @@ Open the project in Godot once after adding or changing PNGs so it imports them 
 - Fortified walls now fill in the corner where two fortified walls meet, so `zeus_wall_top.png` and `zeus_wall_side.png` show up as solid runs. Make sure their edges tile cleanly in every direction.
 - Keep wall sides darker at the very bottom row only if you like a grounded look; avoid a light direction otherwise.
 
-## Sounds
+## Sounds and music
 
-The game makes simple placeholder sounds from sine waves and noise. To replace one, put a `.wav` or `.ogg` with the same name in `art/sounds/`. Short (under 1 second), mono is fine.
-
-`dig`, `rock_break`, `gold`, `claim`, `hit`, `lightning`, `thunderclap`, `summon`, `favor`, `chime` (level up, new follower, convert), `alarm` (raids, Throne attacked), `death`, `pickup`, `drop`, `lock` (prisoner locked up), `victory`, `defeat`.
+See **docs/SOUND_SPEC.md**: every sound name, the music moods, where files go and format tips.
+The title screen's **Sound Test** plays everything and shows which ones are yours.
 
 ## Joined wall tops
 

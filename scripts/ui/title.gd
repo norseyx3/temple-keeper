@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.177"
+const VERSION := "v0.4.178"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -30,6 +30,9 @@ static func record_level_reached(n: int) -> void:
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	Settings.ensure_loaded()
+	add_child(Sfx.new())   # the menu can click, and the Sound Test can play everything
+	Music.ensure(get_tree())
+	Music.play_mood("title", true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	anchor_right = 1.0
 	anchor_bottom = 1.0
@@ -117,6 +120,12 @@ func _ready() -> void:
 		box.visible = false
 		add_child(Settings.make_panel(func(): box.visible = true)))
 	box.add_child(opts)
+	var test := _button("Sound Test")
+	test.tooltip_text = "Hear every sound and music mood, and see which ones use your own files."
+	test.pressed.connect(func():
+		box.visible = false
+		add_child(sound_test_panel(func(): box.visible = true)))
+	box.add_child(test)
 	var quit := _button("Quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit)
@@ -206,6 +215,76 @@ func _custom_maps_panel(on_close: Callable) -> PanelContainer:
 		on_close.call())
 	box.add_child(close)
 	return panel
+
+func sound_test_panel(on_close: Callable) -> PanelContainer:
+	## Every sound and music mood with a Play button, and whether it's your file or the
+	## generated stand-in (v0.4.178). Files go in art/sounds/ and art/music/ (docs/SOUND_SPEC.md).
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.position = Vector2(-340, 0)
+	panel.custom_minimum_size = Vector2(680, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "Sound Test"
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(t)
+	var note := Label.new()
+	note.text = "Drop a file named like the left column into art/sounds/ (sounds) or art/music/ (music).\n.ogg, .wav or .mp3. name_2, name_3 ... add variants. Restart the game to hear new files."
+	note.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
+	outer.add_child(note)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var head := Label.new()
+	head.text = "Music"
+	head.add_theme_font_size_override("font_size", 20)
+	list.add_child(head)
+	for m in Music.MOODS:
+		list.add_child(_test_row(m, Music.ABOUT[m], Music.has_file(m), func(): Music.play_mood(m, true)))
+	var head2 := Label.new()
+	head2.text = "Sounds"
+	head2.add_theme_font_size_override("font_size", 20)
+	list.add_child(head2)
+	for n in Sfx.NAMES:
+		var mine: int = Sfx.current.custom.get(n, 0) if is_instance_valid(Sfx.current) else 0
+		list.add_child(_test_row(n, Sfx.ABOUT.get(n, ""), mine > 0, func(): Sfx.ui(n), mine))
+	var close := _button("Back")
+	close.pressed.connect(func():
+		Music.play_mood("title", true)
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(close)
+	return panel
+
+func _test_row(n: String, about: String, mine: bool, play: Callable, variants := 0) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var b := Button.new()
+	b.text = "Play"
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(play)
+	row.add_child(b)
+	var name_l := Label.new()
+	name_l.text = n
+	name_l.custom_minimum_size = Vector2(120, 0)
+	row.add_child(name_l)
+	var src := Label.new()
+	src.text = ("yours" + (" x%d" % variants if variants > 1 else "")) if mine else "stand-in"
+	src.custom_minimum_size = Vector2(80, 0)
+	src.add_theme_color_override("font_color", Color(0.5, 0.9, 0.5) if mine else Color(0.6, 0.6, 0.6))
+	row.add_child(src)
+	var a := Label.new()
+	a.text = about
+	a.add_theme_color_override("font_color", Color(0.8, 0.75, 0.65))
+	row.add_child(a)
+	return row
 
 func play_custom(md: Dictionary) -> void:
 	MAIN_SCRIPT.custom_map = md

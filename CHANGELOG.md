@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.178: Sound and music system (iteration)
+- **Your own sounds:** drop `<name>.ogg/.wav/.mp3` into `art/sounds/` to replace a stand-in. `<name>_2`, `_3` ... are variants picked at random. Files Godot hasn't imported yet are read straight from disk.
+- **Music:** new mood system (title, calm, tense, battle, victory, defeat) that crossfades as the game changes. Files go in `art/music/<mood>.ogg`, with `_2`, `_3` alternatives taking turns. Until you make tracks, a quiet generated lyre loop stands in (Options can turn it off).
+- **Options:** Music volume slider and a "stand-in music" checkbox. M mutes music too.
+- **Sound Test** on the title screen: Play every sound and mood, and see which are yours.
+- 10 new sounds with stand-ins: click, build, sell, convert, level_up, spawn (Gate pit), trap, heal, petrify, raid_horn.
+- **docs/SOUND_SPEC.md:** every name, when it plays, folders, and format tips.
+- Design choice (easy to change): calmer moods wait 8 s before taking over so short lulls don't cut the battle music.
+
 ## v0.4.177: Flush room borders (iteration)
 - Grove and Barracks borders run flush along the room's edge (Hya): straight runs now take the border from the middle of the tile's side instead of its corner, so there's no little notch where two room tiles meet.
 

@@ -1,20 +1,43 @@
 class_name Sfx
 extends Node
 ## Placeholder sound effects, made from sine waves and noise when the game starts
-## (no audio files needed). A file at res://art/sounds/<name>.wav or .ogg replaces
-## the generated sound of the same name.
+## (no audio files needed). A file at res://art/sounds/<name>.wav, .ogg or .mp3 replaces
+## the generated sound of the same name. <name>_2, <name>_3 ... are variants: one is picked
+## at random each time, so repeated sounds (dig, hit) don't sound copy-pasted (v0.4.178).
+## Files that Godot hasn't imported yet are read straight from disk, so a new sound works
+## without opening the editor. docs/SOUND_SPEC.md lists every sound.
 ## play(name, at) plays it in the world (quieter far from the camera);
 ## play_ui(name) plays it flat, for alerts.
 
 const RATE := 22050
 const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
 	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
-	"song", "roar", "fire", "forge"]
+	"song", "roar", "fire", "forge", "click", "build", "sell", "convert", "level_up", "spawn",
+	"trap", "heal", "petrify", "raid_horn"]
+## What each sound is for: shown in the Sound Test screen and docs/SOUND_SPEC.md.
+const ABOUT := {
+	"dig": "pickaxe on rock, one swing", "rock_break": "a dug block falls apart",
+	"gold": "gold or offerings picked up", "claim": "a floor tile turns yours",
+	"hit": "a melee blow lands", "lightning": "Zeus's lightning bolt power",
+	"thunderclap": "big thunder (Smite, Lightning Leap)", "summon": "Summon Acolyte",
+	"favor": "favor gained or a blessing cast", "chime": "good news: new follower, level up",
+	"alarm": "bad news: raid, Throne attacked", "death": "a unit dies",
+	"pickup": "the hand picks a unit up", "drop": "the hand drops a unit",
+	"victory": "level won (short jingle)", "defeat": "level lost (short jingle)",
+	"lock": "a prisoner locked up", "song": "a Siren sings", "roar": "the Tidewyrm roars",
+	"fire": "Greek Fire bursts", "forge": "hammer on anvil in the Forge",
+	"click": "UI button press", "build": "a room tile placed", "sell": "a room tile sold",
+	"convert": "a captive converted to your side", "level_up": "a unit gains a level",
+	"spawn": "a follower rises from the Pilgrim Gate",
+	"trap": "a trap goes off", "heal": "a unit healed (olive, Oracle)",
+	"petrify": "a Gorgon turns someone to stone", "raid_horn": "a raid begins (horn)",
+}
 
 static var current: Sfx = null   # the game's sound player, for units to call
 
 var muted := false
-var _streams := {}
+var _streams := {}     # name -> Array of streams (variants)
+var custom := {}       # name -> how many of its variants came from Hya's files
 var _pool3d: Array[AudioStreamPlayer3D] = []
 var _pool2d: Array[AudioStreamPlayer] = []
 var _last := {}   # name -> time it last played, so crowds don't stack the same sound
@@ -32,7 +55,7 @@ func _ready() -> void:
 	current = self
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for n in NAMES:
-		_streams[n] = _load_or_make(n)
+		_streams[n] = _load_all(n)
 	for i in 10:
 		var p := AudioStreamPlayer3D.new()
 		p.unit_size = 18.0
@@ -50,7 +73,7 @@ func play(n: String, at: Vector3, volume_db := 0.0) -> void:
 		return
 	for p in _pool3d:
 		if not p.playing:
-			p.stream = _streams[n]
+			p.stream = _pick(n)
 			p.position = at
 			p.volume_db = volume_db + Settings.volume_db()
 			p.pitch_scale = randf_range(0.93, 1.07)
@@ -62,7 +85,7 @@ func play_ui(n: String, volume_db := 0.0) -> void:
 		return
 	for p in _pool2d:
 		if not p.playing:
-			p.stream = _streams[n]
+			p.stream = _pick(n)
 			p.volume_db = volume_db + Settings.volume_db()
 			p.play()
 			return
@@ -83,12 +106,46 @@ func _ready_to_play(n: String) -> bool:
 
 # ---------- sound making ----------
 
-func _load_or_make(n: String) -> AudioStream:
-	for ext in ["wav", "ogg"]:
-		var path := "res://art/sounds/%s.%s" % [n, ext]
+func _pick(n: String) -> AudioStream:
+	var list: Array = _streams[n]
+	return list[randi() % list.size()]
+
+func _load_all(n: String) -> Array:
+	## <name> then <name>_2, _3 ... until one is missing. None found: the generated sound.
+	var out := []
+	var f := load_file("res://art/sounds/" + n)
+	if f:
+		out.append(f)
+	var i := 2
+	while true:
+		var v := load_file("res://art/sounds/%s_%d" % [n, i])
+		if v == null:
+			break
+		out.append(v)
+		i += 1
+	custom[n] = out.size()
+	if out.is_empty():
+		out.append(_make(n))
+	return out
+
+static func load_file(base: String) -> AudioStream:
+	## base is a path without extension. Imported files load normally; a file Godot hasn't
+	## imported yet (dropped in while the game wasn't opened in the editor) is read raw.
+	for ext in ["ogg", "wav", "mp3"]:
+		var path := "%s.%s" % [base, ext]
 		if ResourceLoader.exists(path):
-			return load(path)
-	return _make(n)
+			var r = load(path)
+			if r is AudioStream:
+				return r
+		if FileAccess.file_exists(path):
+			var raw: AudioStream = null
+			match ext:
+				"ogg": raw = AudioStreamOggVorbis.load_from_file(path)
+				"wav": raw = AudioStreamWAV.load_from_file(path)
+				"mp3": raw = AudioStreamMP3.load_from_file(path)
+			if raw:
+				return raw
+	return null
 
 func _make(n: String) -> AudioStreamWAV:
 	var s := PackedFloat32Array()
@@ -114,6 +171,16 @@ func _make(n: String) -> AudioStreamWAV:
 		"roar":        s = _mix(_noise(1.2, 0.7, 200.0, 1.5), _sweep(110.0, 45.0, 1.2, 0.7))   # Tidewyrm
 		"fire":        s = _noise(0.8, 0.5, 1200.0, 1.2)   # Greek Fire bursting
 		"forge":       s = _mix(_tone(1500.0, 0.18, 0.25), _noise(0.05, 0.4, 4000.0))   # hammer on anvil
+		"click":       s = _tone(1200.0, 0.04, 0.2)
+		"build":       s = _mix(_noise(0.08, 0.4, 1500.0), _tone(330.0, 0.12, 0.3))
+		"sell":        s = _mix(_sweep(600.0, 300.0, 0.15, 0.25), _delay(_tone(1320.0, 0.15, 0.2), 0.05))
+		"convert":     s = _arp([392.0, 523.0, 659.0], 0.12, 0.3)
+		"level_up":    s = _arp([659.0, 784.0, 988.0], 0.08, 0.3)
+		"spawn":       s = _mix(_sweep(200.0, 700.0, 0.6, 0.25), _noise(0.6, 0.15, 800.0, 1.0))
+		"trap":        s = _mix(_noise(0.1, 0.6, 3500.0), _sweep(800.0, 200.0, 0.12, 0.35))
+		"heal":        s = _sweep(500.0, 800.0, 0.3, 0.2)
+		"petrify":     s = _mix(_noise(0.5, 0.5, 400.0, 1.5), _sweep(300.0, 80.0, 0.5, 0.3))
+		"raid_horn":   s = _mix(_square(147.0, 0.9, 0.3), _delay(_square(220.0, 0.6, 0.2), 0.3))
 	return _to_wav(s)
 
 func _env(t: float, length: float) -> float:

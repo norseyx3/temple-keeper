@@ -139,7 +139,7 @@ func _run() -> void:
 	# Sounds are generated at start-up (no audio files needed).
 	var all_made := true
 	for n in Sfx.NAMES:
-		var st = main.sfx._streams.get(n)
+		var st = main.sfx._streams.get(n, [null])[0]
 		if not (st is AudioStreamWAV and st.data.size() > 1000):
 			all_made = false
 	check(all_made, "All %d placeholder sounds generated" % Sfx.NAMES.size())
@@ -218,6 +218,7 @@ func _run() -> void:
 
 	await _milestone2(main, map, home)
 	_wall_sides(map)
+	_audio(main)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
 	await frames(2)
@@ -507,7 +508,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 3 and opts.find_children("*", "CheckBox", true, false).size() == 4, "Options panel has volume, brightness, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 4 and opts.find_children("*", "CheckBox", true, false).size() == 5, "Options panel has volume, music, stand-in music, brightness, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -1741,6 +1742,17 @@ func _rival_faith() -> void:
 	check(main.result == "won", "Poseidon dead and his Throne destroyed: victory")
 	main.queue_free()
 
+
+func _audio(main) -> void:
+	## Sound and music systems (v0.4.178): every sound is described, moods resolve.
+	for n in Sfx.NAMES:
+		check(Sfx.ABOUT.has(n), "Sound %s has a description" % n)
+	check(is_instance_valid(Music.current), "A music player exists")
+	check(main.music_mood() in ["calm", "tense", "battle"], "Music mood resolves (%s)" % main.music_mood())
+	check(Sfx.load_file("res://art/sounds/nothing_here") == null, "A missing sound file gives null")
+	for m in Music.MOODS:
+		var s: AudioStream = Music.current._stream_for(m) if Settings.placeholder_music else null
+		check(s != null, "Mood %s has something to play" % m)
 
 func _wall_sides(wm: GameMap) -> void:
 	## Each side's walls (v0.4.171): Poseidon's temple is walled in his own fortified stone.

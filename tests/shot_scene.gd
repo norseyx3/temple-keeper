@@ -16,6 +16,12 @@ func _go() -> void:
 		scene.mirror = 1
 		scene._hover = Vector2i(20, 20)
 		scene._refresh()
+	if args.size() > 2 and args[2] == "soundtest":
+		scene.get_child(scene.get_child_count() - 1)   # title built
+		for c in scene.get_children():
+			if c is Control and c.visible and c.get_child_count() > 0 and c is VBoxContainer:
+				c.visible = false
+		scene.add_child(scene.sound_test_panel(func(): pass))
 	for i in 10:
 		await process_frame
 	root.get_viewport().get_texture().get_image().save_png(args[0])

@@ -729,7 +729,7 @@ func gain_xp(n: float) -> void:
 		hp = max_hp
 		_update_hp_bar()
 		_color_crest()
-		Sfx.at("chime", position, -3.0)
+		Sfx.at("level_up", position, -3.0)
 		Effects.pop(get_parent(), position + Vector3(0, 1.5, 0), "Level %d!" % level, Color(1.0, 0.9, 0.45), true)
 		if kind == Kind.SUPPLICANT and level >= Config.SUPPLICANT_PROMOTE_LEVEL and game and game.promote_supplicant(self):
 			return
@@ -848,6 +848,8 @@ func feed(ambrosia := false) -> void:
 	## Eating an olive: fills the belly (and heals, once there's combat).
 	hunger = maxf(0.0, hunger - Config.MEAL_FILL)
 	heal(Config.FEED_HEAL)
+	if hp < max_hp:
+		Sfx.at("heal", position, -8.0)
 
 func olive_taken(o: Olive) -> void:
 	## The player snatched the olive we were walking to.

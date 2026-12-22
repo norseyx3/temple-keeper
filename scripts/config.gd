@@ -374,6 +374,8 @@ const FOG_OF_WAR := true          # rock you have not dug near stays dark and hi
 
 # Sound (v0.4.4)
 const SFX_VOLUME_DB := -4.0      # overall loudness of the placeholder sounds; M mutes
+const MUSIC_VOLUME_DB := -8.0    # overall loudness of the music (v0.4.178)
+const MUSIC_CHECK := 1.0         # seconds between music mood checks
 const SHOW_POPS := true         # floating damage / gold / level-up numbers (v0.4.7)
 
 # Poseidon (v0.4.13)
