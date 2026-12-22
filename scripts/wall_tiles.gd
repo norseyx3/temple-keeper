@@ -83,15 +83,15 @@ static func _load_base(god := "zeus") -> void:
 
 static func _load_fill(god: String) -> void:
 	# The stone inside the frame is ian's rock top, pixel for pixel, so the cobbles line up
-	# with the uncut rock next to the wall (v0.4.57). Other gods keep their own drawn fill.
-	if god == "zeus" and TileArt.has("rock_top"):
+	# with the uncut rock next to the wall (v0.4.57). Every side's walls share it (Hya, v0.4.173).
+	if TileArt.has("rock_top"):
 		var rt: Texture2D = load(TileArt.path("rock_top"))
 		_fill = rt.get_image()
 		if _fill.is_compressed():
 			_fill.decompress()
 		_fill.convert(Image.FORMAT_RGBA8)
 		return
-	# Other gods, or no rock art: a clean fill from the plain rows of the wall top.
+	# No rock art: a clean fill from the plain rows of the wall top.
 	_fill = Image.create(32, 32, false, Image.FORMAT_RGBA8)
 	var rows := [7, 8, 9, 10, 11, 20, 21, 22, 23, 24, 25]
 	for y in 32:

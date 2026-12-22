@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.173: Poseidon walls match Zeus's (iteration)
+- Poseidon's wall top is now Zeus's wall top with the gold turned to blues (Hya), and every side's wall tops use the same rock fill (rock_top.png), so the two sets match. The gold dots on Poseidon's wall side are blue too.
+
 ## v0.4.172: Inset wall columns (iteration)
 - Fortified walls are now built in 3D with a lip (Hya): the side art's top 3 rows form a cap and its bottom 3 rows a base, both flush with the tile edge, and the columns between sit 3 px back (Config.WALL_INSET), with small ledges joining them. Works for every side's walls. Rock and other blocks are unchanged.
 
