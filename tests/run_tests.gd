@@ -1973,6 +1973,20 @@ func _ui_art(main) -> void:
 	main.get_tree().node_added.disconnect(UiArt._adopt)
 	main.get_tree().root.theme = null
 	check(UiArt.icon_names().has("lightning_bolt") and UiArt.icon_names().has("blessing_walls"), "Icon names cover powers and blessings")
+	var logo := Image.create(110, 30, false, Image.FORMAT_RGBA8)
+	logo.fill(Color(1.0, 0.8, 0.3))
+	logo.save_png(d + "logo.png")
+	logo.save_png(d + "title_bg.png")
+	UiArt.clear_cache()
+	var title = load("res://title.tscn").instantiate()
+	main.add_child(title)
+	var ln: Control = title.find_child("Logo", true, false)
+	check(ln != null and ln.custom_minimum_size.y == 120.0, "The logo replaces the title words, scaled by whole pixels")
+	check(title.find_child("TitleBackground", true, false) != null, "The title background is used")
+	title.queue_free()
+	if main.get_tree().node_added.is_connected(UiArt._adopt):
+		main.get_tree().node_added.disconnect(UiArt._adopt)
+	main.get_tree().root.theme = null
 	UiArt.dir = UiArt.DIR
 	UiArt.clear_cache()
 

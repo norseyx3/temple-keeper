@@ -158,6 +158,11 @@ Put them in `art/ui/icons/`. **16x16** is the size to start with. Up to 24x24 wo
 
 A good first set is `gold`, `faith` and the five starting rooms (`room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`), since those are always on screen.
 
+### Title screen
+
+- `art/ui/logo.png`: the game's logo, shown instead of the words "TEMPLE KEEPER". It's scaled up by whole pixels to about 440 pixels wide, so a 110x30 or 220x60 logo stays crisp.
+- `art/ui/title_bg.png`: a picture behind the title menu. It fills the screen and gets cropped at the edges. 480x270 (16:9) scales up cleanly to 1920x1080. Keep the middle calm, since the menu sits there.
+
 ### Font
 
 Put a `font.ttf` or `font.otf` in `art/ui/` and every piece of text uses it. Free pixel fonts with game-friendly licences: search "pixel font" on fonts.google.com (for example **Pixelify Sans** or **Silkscreen**, both OFL) or itch.io (check that the licence allows commercial use). Pixel fonts usually look best at sizes that are multiples of their design size.

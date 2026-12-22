@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.194"
+const VERSION := "v0.4.195"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -50,6 +50,18 @@ func _ready() -> void:
 	glow.anchor_top = 0.18
 	glow.anchor_bottom = 0.38
 	add_child(glow)
+	var bg_art := UiArt.tex("title_bg")   # Hya's own title background (v0.4.195)
+	if bg_art:
+		var bgr := TextureRect.new()
+		bgr.name = "TitleBackground"
+		bgr.texture = bg_art
+		bgr.anchor_right = 1.0
+		bgr.anchor_bottom = 1.0
+		bgr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bgr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		bgr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(bgr)
+		glow.visible = false
 	var box := VBoxContainer.new()
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
@@ -66,6 +78,20 @@ func _ready() -> void:
 	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.0))
 	title.add_theme_constant_override("outline_size", 8)
 	box.add_child(title)
+	var logo_art := UiArt.tex("logo")   # Hya's logo replaces the words
+	if logo_art:
+		var logo := TextureRect.new()
+		logo.name = "Logo"
+		logo.texture = logo_art
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var w := logo_art.get_width()
+		var k: float = maxi(1, 440 / w) if w <= 440 else 440.0 / w   # whole pixels keep pixel art crisp
+		logo.custom_minimum_size = Vector2(440, logo_art.get_height() * k)
+		box.add_child(logo)
+		box.move_child(logo, title.get_index())
+		title.visible = false
 	var sub := Label.new()
 	sub.text = "Zeus's temple beneath the earth. Poseidon's tide is rising."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

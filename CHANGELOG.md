@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.195: Title logo and background slots (iteration)
+- **Title screen art.** `art/ui/logo.png` replaces the words "TEMPLE KEEPER" with your logo, scaled up by whole pixels so it stays crisp. `art/ui/title_bg.png` puts a picture behind the menu.
+- The art guide's "UI elements" section has the sizes (logo about 110x30 or 220x60, background 480x270).
+
 ## v0.4.194: Change any key (iteration)
 - **Controls.** Options now has a **Controls...** button. Click any action, then press the key you want. It covers camera panning and turning, pause, speed, sound, Zeus, every room, trap and power, and the other shortcuts.
   - If the key was already in use, the two actions swap, so nothing ends up without a key.
