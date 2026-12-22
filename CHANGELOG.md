@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.205: LAN play: watch a friend's game (iteration)
+- **LAN play (early test).** This is the first multiplayer step. On the title screen, open **LAN play**:
+  - One player presses **Host**. Friends on the same network type the host's address (it's shown after hosting) and press **Join**.
+  - Everyone sees who's connected and can **chat**.
+  - When the host presses **Start**, the others **watch the host's game live**: the same map, followers, raiders, Zeus and numbers, updated several times a second. Watchers can move their own camera but can't give orders yet. A friend who joins mid-game goes straight in.
+  - **Co-op is the next step.** It uses the same connection and snapshots, plus each player's own temple and orders sent to the host.
+- Tested with two games talking over the network on one machine. The watcher matched the host's 4 Acolytes, 1 Hoplite, 7 Tidecallers and Offerings exactly. The README explains setup, including the Windows firewall prompt (port 24680).
+
 ## v0.4.204: Ready-to-play builds (iteration)
 - **Ready-to-play builds.** Each release now also makes a Windows and a Linux build, so friends can playtest without installing Godot. They're in the project files' `play/` folder: `TempleKeeper-windows.zip` (unzip, run `TempleKeeper.exe`) and `TempleKeeper-linux.zip`.
   - Windows may warn about an unknown publisher because the build isn't signed. Click "More info", then "Run anyway".

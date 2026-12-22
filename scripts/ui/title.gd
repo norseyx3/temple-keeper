@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.204"
+const VERSION := "v0.4.205"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -33,6 +33,8 @@ func _ready() -> void:
 	add_child(Sfx.new())   # the menu can click, and the Sound Test can play everything
 	Music.ensure(get_tree())
 	UiArt.apply(get_tree())
+	NetSession.ensure(get_tree())
+	MAIN_SCRIPT.net_watch = false
 	Music.play_mood("title", true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	anchor_right = 1.0
@@ -185,6 +187,13 @@ func _ready() -> void:
 	builder.pressed.connect(func(): get_tree().change_scene_to_file("res://editor.tscn"))
 	maps_row.add_child(builder)
 	box.add_child(maps_row)
+	var lan := _button("LAN play (early test)")
+	lan.name = "LanButton"
+	lan.tooltip_text = "Host a game friends on your network can watch live, or join one. Co-op comes next."
+	lan.pressed.connect(func():
+		box.visible = false
+		add_child(lan_panel(func(): box.visible = true)))
+	box.add_child(lan)
 	var opts := _button("Options")
 	opts.pressed.connect(func():
 		box.visible = false
@@ -366,6 +375,108 @@ func whats_new_panel(on_close: Callable) -> PanelContainer:
 		panel.queue_free()
 		on_close.call())
 	outer.add_child(back)
+	return panel
+
+func lan_panel(on_close: Callable) -> PanelContainer:
+	## LAN play (v0.4.205): host or join, see who's here, chat, and the host starts the game.
+	var net := NetSession.current if NetSession.current else NetSession.ensure(get_tree())
+	var panel := PanelContainer.new()
+	panel.name = "LanPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.08
+	panel.anchor_bottom = 0.92
+	panel.position = Vector2(-320, 0)
+	panel.custom_minimum_size = Vector2(640, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "LAN play  (early test)"
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(t)
+	var about := Label.new()
+	about.text = "For now, friends watch the host's game live on their own screen. Co-op, where each of you builds an allied temple, is the next step. Everyone needs the same game version."
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about.add_theme_color_override("font_color", Color(0.75, 0.75, 0.75))
+	outer.add_child(about)
+	var name_row := HBoxContainer.new()
+	var nl := Label.new()
+	nl.text = "Your name"
+	nl.custom_minimum_size = Vector2(110, 0)
+	name_row.add_child(nl)
+	var name_box := LineEdit.new()
+	name_box.text = net.my_name
+	name_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_box.text_changed.connect(func(s): net.my_name = s.left(24))
+	name_row.add_child(name_box)
+	outer.add_child(name_row)
+	var host_row := HBoxContainer.new()
+	var host_b := _button("Host")
+	host_b.name = "HostButton"
+	host_b.pressed.connect(func(): net.host())
+	host_row.add_child(host_b)
+	var addr := LineEdit.new()
+	addr.placeholder_text = "host's address, e.g. 192.168.1.20"
+	addr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host_row.add_child(addr)
+	var join_b := _button("Join")
+	join_b.pressed.connect(func():
+		if addr.text.strip_edges() != "":
+			net.join(addr.text.strip_edges()))
+	host_row.add_child(join_b)
+	outer.add_child(host_row)
+	var status := Label.new()
+	status.name = "Status"
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
+	outer.add_child(status)
+	var roster := Label.new()
+	roster.name = "Roster"
+	outer.add_child(roster)
+	var log := RichTextLabel.new()
+	log.name = "Chat"
+	log.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	log.scroll_following = true
+	outer.add_child(log)
+	var chat_row := HBoxContainer.new()
+	var chat_box := LineEdit.new()
+	chat_box.placeholder_text = "say something, Enter to send"
+	chat_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_box.text_submitted.connect(func(s):
+		net.say(s)
+		chat_box.text = "")
+	chat_row.add_child(chat_box)
+	outer.add_child(chat_row)
+	var start_b := _button("Start: temple level %d (host only)" % _level)
+	start_b.name = "StartButton"
+	start_b.tooltip_text = "Starts the level picked on the title screen, in the biome picked there. Everyone connected watches."
+	start_b.pressed.connect(func(): start(_level))
+	outer.add_child(start_b)
+	var back := _button("Back")
+	outer.add_child(back)
+	var refresh := func():
+		var names := []
+		for id in net.players:
+			names.append(str(net.players[id]) + (" (host)" if int(id) == 1 else ""))
+		roster.text = "Here: " + (", ".join(names) if not names.is_empty() else "nobody yet")
+		start_b.disabled = net.role != "host"
+		host_b.disabled = net.is_online()
+		join_b.disabled = net.is_online()
+	var on_status := func(s: String): status.text = s
+	var on_chat := func(who: String, text: String):
+		log.append_text(("[color=#ffd060]%s:[/color] " % who.replace("[", "[lb]") if who != "" else "") + text.replace("[", "[lb]") + "\n")
+	net.roster_changed.connect(refresh)
+	net.status_changed.connect(on_status)
+	net.chat_received.connect(on_chat)
+	panel.tree_exiting.connect(func():
+		net.roster_changed.disconnect(refresh)
+		net.status_changed.disconnect(on_status)
+		net.chat_received.disconnect(on_chat))
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	refresh.call()
 	return panel
 
 func achievements_panel(on_close: Callable) -> PanelContainer:

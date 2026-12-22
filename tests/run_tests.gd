@@ -232,6 +232,7 @@ func _run() -> void:
 	_autosave(main)
 	_hazards(main)
 	_random_map(main)
+	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -2064,6 +2065,34 @@ func _autosave(main) -> void:
 	DirAccess.remove_absolute(SaveGame.AUTO_PATH)
 	var path: String = main.take_screenshot()
 	check(path == "" or FileAccess.file_exists(path), "F12 screenshot does not crash")
+
+func _net_mirror(main) -> void:
+	## LAN watch (v0.4.205): a watcher's game copies the host's from snapshots.
+	var d := NetMirror.capture(main, true)
+	var back := NetMirror.unpack(NetMirror.pack(d))
+	check(back.has("map") and back["units"].size() == d["units"].size(), "Snapshots pack and unpack")
+	var ms: GDScript = load("res://scripts/main.gd")
+	ms.net_watch = true
+	var w = load("res://main.tscn").instantiate()
+	main.get_parent().add_child(w)
+	check(w.watching and not main.watching and w.followers.is_empty() and w.acolytes.is_empty(), "A watcher starts without units of its own")
+	NetMirror.apply(w, back)
+	var host_units: int = d["units"].size()
+	check(w.acolytes.size() == main.acolytes.size() and w.followers.size() == main.followers.size(), "The watcher gets the host's followers and Acolytes")
+	check(w.map.tiles == main.map.tiles and w.map.rooms.size() == main.map.rooms.size(), "The watcher gets the host's map")
+	check(w.offerings == main.offerings, "The watcher shows the host's Offerings")
+	check(not w.command({"do": "mark", "rect": Rect2i(0, 0, 1, 1), "on": true}), "Watchers can't give orders")
+	var gone: Array = d["units"].filter(func(r): return r[1] != "acolyte")
+	d["units"] = gone
+	NetMirror.apply(w, d)
+	check(w.acolytes.is_empty(), "Units the host no longer has disappear")
+	w.queue_free()
+	var title = load("res://title.tscn").instantiate()
+	main.add_child(title)
+	var lp: Control = title.lan_panel(func(): pass)
+	title.add_child(lp)
+	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
+	title.queue_free()
 
 func _random_map(main) -> void:
 	## Random map (v0.4.202): a different layout per seed, still a full temple.

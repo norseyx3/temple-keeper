@@ -1000,7 +1000,14 @@ func set_preview(cells: Array[Vector2i]) -> void:
 		var y := Config.WALL_HEIGHT if Tiles.is_block(get_tile(c)) else 0.0
 		mm.set_instance_transform(i, Transform3D(Basis(), cell_to_world(c) + Vector3(0, y, 0)))
 
+var puppet := false   # LAN watch: the host's map is copied in, nothing grows here (v0.4.205)
+
 func _process(delta: float) -> void:
+	if puppet:
+		if _dirty:
+			_dirty = false
+			_redraw()
+		return
 	_grove_timer += delta
 	if _grove_timer >= Config.GROVE_GROW_TIME / (1.5 if Blessings.has("groves") else 1.0):
 		_grove_timer = 0.0

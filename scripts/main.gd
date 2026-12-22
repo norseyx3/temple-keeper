@@ -39,6 +39,9 @@ var poseidon: Enemy
 var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
 static var custom_map := {}
+static var net_watch := false   # LAN watch (v0.4.205): this game copies the host's instead of running
+var mirror := {}                 # watcher: host net id -> puppet unit
+var watching := false            # this game is a LAN watcher's copy (set from net_watch at start)
 static var map_seed := 0   # Random map (v0.4.202): a fresh layout instead of the campaign's; 0 = campaign
 static var tutorial := false   # the title screen's Tutorial button (v0.4.184)
 static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
@@ -151,6 +154,25 @@ func _ready() -> void:
 		pending_load = {}
 		SaveGame.apply(self, d)
 		announce("Game loaded.", Color(0.8, 0.9, 1.0))
+	watching = net_watch
+	net_watch = false
+	if watching:
+		_begin_watching()
+	elif NetSession.current and NetSession.current.role == "host":
+		NetSession.current.host_started(self)
+
+func _begin_watching() -> void:
+	## LAN watch (v0.4.205): drop our own units; the host's arrive with the first snapshot.
+	NetMirror.clear_units(self)
+	for band in waiting.values():
+		for f in band:
+			if is_instance_valid(f):
+				f.queue_free()
+	waiting.clear()
+	map.puppet = true
+	if NetSession.current:
+		NetSession.current.watch_started(self)
+	announce("Watching the host's game live. Co-op, where you build your own temple beside theirs, comes next.", Color(0.8, 0.9, 1.0))
 
 # ---------- lost pilgrims (v0.4.81) ----------
 
@@ -1924,10 +1946,14 @@ func cycle_speed() -> void:
 	announce("Game speed x%d." % game_speed, Color(0.8, 0.9, 1.0))
 
 func quicksave() -> void:
+	if watching:
+		return
 	announce("Game saved (F9 to load)." if SaveGame.write(self) else "Could not save the game.", Color(0.8, 0.9, 1.0))
 
 func to_title() -> void:
 	end_possession()
+	if NetSession.current and NetSession.current.is_online():
+		NetSession.current.leave()
 	var tree := get_tree()
 	tree.paused = false
 	Engine.time_scale = 1.0
@@ -2189,6 +2215,10 @@ func _tick_economy(delta: float) -> void:
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
 func _process(delta: float) -> void:
+	if watching:
+		NetMirror.glide(self, delta)
+		_update_hud(delta)
+		return
 	if result != "":
 		return
 	if get_tree().paused:
@@ -2489,6 +2519,8 @@ func tutorial_done() -> void:
 	announce("The tutorial is over. Poseidon stirs: raids begin in %d seconds." % int(raid_in), Color(1.0, 0.85, 0.5))
 
 func command(cmd: Dictionary) -> bool:
+	if watching:
+		return false   # watchers look but don't touch (co-op will send these to the host)
 	cmd["by"] = int(cmd.get("by", 0))
 	command_count += 1
 	command_log.append([stats["time"], cmd, command_count])

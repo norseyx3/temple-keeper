@@ -9,6 +9,12 @@ A mythology god game in the underground-management genre. Play as a deity (start
 - Making maps: **Map Builder** on the title screen, see [docs/MAP_BUILDER.md](docs/MAP_BUILDER.md)
 - Tweak numbers (dig speed, gold per vein, wages, hunger, camera): `scripts/config.gd`
 
+## LAN play (early test, v0.4.205)
+
+Title screen > **LAN play**. One player presses **Host**, and the others type the host's address (shown after hosting, like 192.168.1.20) and press **Join**. There's a chat. When the host presses **Start**, everyone else watches the host's game live on their own screen: same map, units and numbers. Co-op, where each player builds their own allied temple, is the next step. Everyone needs the same version, and Windows may ask the host to let the game through the firewall (allow it on private networks). Port 24680 (UDP).
+
+Developer check: run `tests/net_host.gd`, then `tests/net_client.gd`, as two headless Godot processes on one machine.
+
 ## How followers work
 
 - **Arriving:** first dig a tunnel to the Pilgrim Gate (the little temple poking out of the rock south-east of home) so an Acolyte can claim it. Then every 20 seconds, if you have a free Dormitory bed, a follower walks in through the gate. Hoplites need a Barracks; Oracles need a Shrine of 9+ tiles; Archers need an Archery Range of 6+ tiles; Cyclopes need a Forge of 9+ tiles, where they hammer out Bronze Arms (+25% damage, +20% health) for your other followers, Hoplites first. Centaurs need an Olive Grove of 12+ tiles: fast lancers whose first blow in a fight is a double-damage charge, and who tend the trees so they drop olives faster. Your temple's Renown (rooms, Statues, Heroes, relics) makes newcomers arrive at up to level 3. Hoplites standing within reach of each other lock shields and take 15% less damage per neighbour (up to 30%). Oracles mend the most wounded friend within 3 tiles (Zeus too) every few seconds. Archers and Oracles step back from melee foes that get too close. With none of those rooms but plenty of spare claimed floor, humble **Supplicants** come instead (up to 6, 6 free tiles each, no bed needed): they pray near the Throne for a little Faith and can fight in a pinch.
