@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.197"
+const VERSION := "v0.4.198"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -297,6 +297,16 @@ func achievements_panel(on_close: Callable) -> PanelContainer:
 	t.add_theme_font_size_override("font_size", 26)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
+	var tot := Label.new()
+	tot.name = "Totals"
+	var parts := []
+	for row in Achievements.TOTALS:
+		parts.append("%s %d" % [row[1], int(Achievements.totals.get(row[0], 0))])
+	tot.text = "   ".join(parts)
+	tot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tot.add_theme_color_override("font_color", Color(0.75, 0.8, 0.9))
+	outer.add_child(tot)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

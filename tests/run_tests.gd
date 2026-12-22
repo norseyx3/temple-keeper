@@ -2040,6 +2040,7 @@ func _achievements(main) -> void:
 	Achievements.finished(main, true)
 	check(Achievements.has("first_win") and Achievements.has("swift") and Achievements.has("unbowed"), "A quick, clean win earns its achievements")
 	check(Achievements.biomes_won.has(Biomes.current), "The biome is remembered for Well Travelled")
+	check(int(Achievements.totals.get("played", 0)) == 1 and int(Achievements.totals.get("won", 0)) == 1, "Lifetime totals count levels")
 	main.zeus_deaths = deaths
 	var title = load("res://title.tscn").instantiate()
 	main.add_child(title)

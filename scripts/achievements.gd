@@ -30,6 +30,9 @@ const LIST := {
 
 static var unlocked := {}   # id -> unix time
 static var biomes_won := []
+static var totals := {}     # lifetime numbers for the Achievements screen (v0.4.198)
+const TOTALS := [["played", "Levels played"], ["won", "Levels won"], ["slain", "Foes slain"],
+	["converted", "Captives turned"], ["gold", "Gold mined"], ["minutes", "Minutes played"]]
 static var _loaded := false
 static var path := PATH     # tests use another file
 
@@ -39,11 +42,13 @@ static func ensure_loaded() -> void:
 	_loaded = true
 	unlocked = {}
 	biomes_won = []
+	totals = {}
 	if FileAccess.file_exists(path):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 		if d is Dictionary:
 			unlocked = d.get("unlocked", {})
 			biomes_won = d.get("biomes_won", [])
+			totals = d.get("totals", {})
 
 static func reset_for_tests(p: String) -> void:
 	path = p
@@ -55,7 +60,7 @@ static func reset_for_tests(p: String) -> void:
 static func save() -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"unlocked": unlocked, "biomes_won": biomes_won}))
+		f.store_string(JSON.stringify({"unlocked": unlocked, "biomes_won": biomes_won, "totals": totals}))
 
 static func has(id: String) -> bool:
 	ensure_loaded()
@@ -99,6 +104,12 @@ static func tick(g: Node) -> void:
 ## The end of a level.
 static func finished(g: Node, won: bool) -> void:
 	tick(g)
+	ensure_loaded()
+	for k in [["played", 1], ["won", int(won)], ["slain", int(g.stats.get("slain", 0))],
+			["converted", int(g.stats.get("converted", 0))], ["gold", int(g.stats.get("gold", 0))],
+			["minutes", int(float(g.stats.get("time", 0.0)) / 60.0)]]:
+		totals[k[0]] = int(totals.get(k[0], 0)) + int(k[1])
+	save()
 	if not won:
 		return
 	unlock("first_win", g)

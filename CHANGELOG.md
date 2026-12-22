@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.198: Lifetime totals (iteration)
+- The Achievements screen shows **lifetime totals**: levels played and won, foes slain, captives turned, gold mined and minutes played.
+- Checked level 2 (now Mediterranean) with the test bot on Normal: won at minute 10, as before.
+
 ## v0.4.197: Autosave and screenshot key (iteration)
 - **Autosave** every 5 minutes of play, in a separate slot from your F5 save. **Continue** on the title screen and **F9** load whichever save is newer.
 - **F12 takes a screenshot**, saved in a `screenshots` folder in the game's user folder. The message shows the full path. Handy for sharing progress or a future Steam page.
