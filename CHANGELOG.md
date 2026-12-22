@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.213: Watchers follow the host's view (iteration)
+- **Watchers follow the host's view** in LAN play. Their camera glides along with the host's (position, turn and zoom), so they see what the host sees. Moving the camera yourself switches to a free camera, and **F** follows the host again.
+
 ## v0.4.212: Tick box art slots (iteration)
 - **Tick box art:** `art/ui/check_on.png` and `check_off.png` (16x16) restyle every tick box in Options. Templates are in `docs/ui_templates/`, and the art guide and Art check list them.
 

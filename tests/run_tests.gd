@@ -2097,6 +2097,14 @@ func _net_mirror(main) -> void:
 	check(w.map.tiles == main.map.tiles and w.map.rooms.size() == main.map.rooms.size(), "The watcher gets the host's map")
 	check(w.offerings == main.offerings, "The watcher shows the host's Offerings")
 	check(not w.command({"do": "mark", "rect": Rect2i(0, 0, 1, 1), "on": true}), "Watchers can't give orders")
+	w.set_meta("cam_to", [w.rig.position.x + 5.0, w.rig.position.z, w.rig._yaw, w.rig.zoom])
+	var cx: float = w.rig.position.x
+	for i in 30:
+		NetMirror.glide(w, 0.05)
+	check(w.rig.position.x > cx + 4.0 and w.follow_host, "The watcher's camera follows the host's view")
+	w.rig.pan_by(Vector3(0, 0, 3))
+	NetMirror.glide(w, 0.05)
+	check(not w.follow_host, "Moving the camera yourself stops following")
 	var gone: Array = d["units"].filter(func(r): return r[1] != "acolyte")
 	d["units"] = gone
 	NetMirror.apply(w, d)

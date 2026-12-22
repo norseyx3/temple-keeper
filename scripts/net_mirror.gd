@@ -37,7 +37,8 @@ static func capture_map(g: Node) -> Dictionary:
 
 static func capture(g: Node, with_map: bool) -> Dictionary:
 	var d := {"units": capture_units(g), "res": {}, "faith": float(g.faith), "weather": Biomes.weather,
-		"weather_left": float(g.weather_left), "result": g.result}
+		"weather_left": float(g.weather_left), "result": g.result,
+		"cam": [g.rig.position.x, g.rig.position.z, g.rig._yaw, g.rig.zoom]}
 	for k in RESOURCES:
 		d["res"][k] = g.get(k)
 	if with_map:
@@ -82,6 +83,8 @@ static func apply(g: Node, d: Dictionary) -> void:
 	g.faith = float(d.get("faith", g.faith))
 	g.weather_left = float(d.get("weather_left", 0.0))
 	Biomes.weather = str(d.get("weather", ""))
+	if d.has("cam"):
+		g.set_meta("cam_to", d["cam"])
 	var seen := {}
 	for row in d.get("units", []):
 		var id: int = row[0]
@@ -138,8 +141,22 @@ static func _apply_map(m: GameMap, md: Dictionary) -> void:
 	m._dirty = true
 	m._eff_dirty = true
 
-## Every frame: puppets glide to where the host last put them.
+## Every frame: puppets glide to where the host last put them, and the camera follows the
+## host's view until the watcher moves it themselves (F follows again).
 static func glide(g: Node, delta: float) -> void:
+	if g.follow_host and g.has_meta("cam_to"):
+		var rig = g.rig
+		if g.has_meta("cam_set") and (rig.position.distance_to(g.get_meta("cam_set")[0]) > 0.05 or absf(rig._yaw - g.get_meta("cam_set")[1]) > 0.01 or absf(rig.zoom - g.get_meta("cam_set")[2]) > 0.01):
+			g.follow_host = false
+			g.announce("Free camera. Press F to follow the host's view again.", Color(0.8, 0.9, 1.0))
+		else:
+			var c: Array = g.get_meta("cam_to")
+			var k := minf(1.0, delta * 6.0)
+			rig.position = rig.position.lerp(Vector3(c[0], 0, c[1]), k)
+			rig._yaw = lerp_angle(rig._yaw, c[2], k)
+			rig.rotation.y = rig._yaw
+			rig.zoom = lerpf(rig.zoom, c[3], k)
+			g.set_meta("cam_set", [rig.position, rig._yaw, rig.zoom])
 	for u in g.mirror.values():
 		if is_instance_valid(u) and u.has_meta("mirror_to"):
 			var to: Vector3 = u.get_meta("mirror_to")

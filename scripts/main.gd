@@ -41,7 +41,8 @@ static var level := 1   # which temple: goes up with "Next temple" after a victo
 static var custom_map := {}
 static var net_watch := false   # LAN watch (v0.4.205): this game copies the host's instead of running
 var mirror := {}                 # watcher: host net id -> puppet unit
-var watching := false            # this game is a LAN watcher's copy (set from net_watch at start)
+var watching := false
+var follow_host := true          # watcher: the camera follows the host's view            # this game is a LAN watcher's copy (set from net_watch at start)
 static var map_seed := 0   # Random map (v0.4.202): a fresh layout instead of the campaign's; 0 = campaign
 static var tutorial := false   # the title screen's Tutorial button (v0.4.184)
 static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
@@ -2524,7 +2525,13 @@ func _unhandled_input(event: InputEvent) -> void:
 					command({"do": "zeus_guard"})
 					announce("Zeus stands guard here.", Color(1.0, 0.9, 0.5))
 			"pause": toggle_pause()
-			"speed": cycle_speed()
+			"speed":
+				if watching:
+					follow_host = true
+					remove_meta("cam_set") if has_meta("cam_set") else null
+					announce("Following the host's view.", Color(0.8, 0.9, 1.0))
+				else:
+					cycle_speed()
 			"mute":
 				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
 			"needy": focus_needy()
