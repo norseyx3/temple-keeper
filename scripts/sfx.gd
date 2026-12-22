@@ -43,6 +43,37 @@ var _pool2d: Array[AudioStreamPlayer] = []
 var _last := {}   # name -> time it last played, so crowds don't stack the same sound
 
 
+## Unit sounds (v0.4.185): art/sounds/<unit>_<event>.ogg, e.g. hoplite_attack, tide_raider_die,
+## acolyte_hurt. Unit names are the model names (docs/ART_SPEC.md). Without a file the
+## general sound plays (or nothing, for hurt).
+const UNIT_EVENTS := ["attack", "hurt", "die"]
+
+static func unit(u: Node, event: String, fallback: String, volume_db := 0.0) -> void:
+	if not is_instance_valid(current) or not is_instance_valid(u):
+		return
+	var n := str(u.call("model_name")) + "_" + event if u.has_method("model_name") else ""
+	if n != "_" + event and current._has_unit_sound(n):
+		current.play(n, u.position, volume_db)
+	elif fallback != "":
+		current.play(fallback, u.position, volume_db)
+
+func _has_unit_sound(n: String) -> bool:
+	if not _streams.has(n):
+		var list := []
+		var f := load_file("res://art/sounds/" + n)
+		if f:
+			list.append(f)
+			var i := 2
+			while true:
+				var v := load_file("res://art/sounds/%s_%d" % [n, i])
+				if v == null:
+					break
+				list.append(v)
+				i += 1
+		_streams[n] = list
+		custom[n] = list.size()
+	return not (_streams[n] as Array).is_empty()
+
 static func at(n: String, pos: Vector3, volume_db := 0.0) -> void:
 	if is_instance_valid(current):
 		current.play(n, pos, volume_db)
@@ -95,7 +126,7 @@ func toggle_mute() -> bool:
 	return muted
 
 func _ready_to_play(n: String) -> bool:
-	if muted or not _streams.has(n):
+	if muted or not _streams.has(n) or (_streams[n] as Array).is_empty():
 		return false
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last.get(n, -10.0)) < 0.09:

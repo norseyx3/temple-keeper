@@ -82,7 +82,10 @@ what the stand-in uses, if you want something that sits with it.
 | `petrify` | a Gorgon turns someone to stone |
 | `raid_horn` | a raid begins (horn) |
 
-Units will get their own sounds (footsteps, attack, hurt, die per creature) once the 3D models land; names will be added here then.
+### Unit sounds (optional)
+
+Give a creature its own voice with `art/sounds/<unit>_<event>.ogg`. Events: `attack` (a swing lands), `hurt` (takes a hit), `die`. Without a file the general `hit` or `death` sound plays (hurt is silent).
+Unit names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. Example: `hoplite_attack.ogg`, `hoplite_attack_2.ogg`, `tide_raider_die.ogg`.
 
 ## Tutorial voice-over
 

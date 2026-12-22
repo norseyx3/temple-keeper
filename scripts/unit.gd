@@ -112,6 +112,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		if g != null and g.has_method("call_for_help"):
 			g.call_for_help(self, _from)
 	_update_hp_bar()
+	if visible and n >= 1.0 and hp > 0.0:
+		Sfx.unit(self, "hurt", "", -8.0)
 	if visible and n >= 1.0:
 		var col := Color(1.0, 0.35, 0.3) if faction == 0 else Color(1.0, 0.95, 0.85)
 		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), str(roundi(n)), col)
@@ -176,7 +178,7 @@ func attack(target: Unit) -> void:
 	var to := target.position - position
 	rotation.y = atan2(to.x, to.z)
 	target.take_damage(damage * strength(), self)
-	Sfx.at("hit", target.position, -6.0)
+	Sfx.unit(self, "attack", "hit", -6.0)
 
 func _update_hp_bar() -> void:
 	if not _hp_bar:

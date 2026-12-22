@@ -1812,6 +1812,12 @@ func _models(main, home: Vector2i) -> void:
 	a._lunge = 1.0
 	a._tick_model()
 	check(a._clip == "attack", "Attack plays on a blow (%s)" % a._clip)
+	check(make_test_glb("user://models_test/bed.glb") == OK, "Test bed exported")
+	Models.clear_cache()
+	var bed_parts := Rooms.model_props(Rooms.DORMITORY)
+	check(bed_parts.size() == 2 and bed_parts[0][1] is Transform3D, "A bed model becomes Dormitory furniture (%d parts)" % bed_parts.size())
+	check(Rooms.model_props(Rooms.GROVE).is_empty(), "Rooms without a model keep their shapes")
+	DirAccess.remove_absolute("user://models_test/bed.glb")
 	Models.dir_override = ""
 	Models.clear_cache()
 	check(not Models.has("acolyte") or FileAccess.file_exists("res://art/models/acolyte.glb"), "Back to the real folder")

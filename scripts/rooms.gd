@@ -31,6 +31,42 @@ const INFO := {
 	GAZE:      {"label": "Gorgon's Gaze", "art": "trap_gaze",    "cost": 200, "color": Color(0.42, 0.48, 0.40), "trap": true, "key": "Y", "short": "Gorgon"},
 }
 
+## Hya's furniture models (v0.4.185): art/models/<name>.glb replaces the placeholder
+## shapes on every tile of that room. One model per tile, centred, facing north like units.
+const PROP_MODELS := {
+	DORMITORY: "bed", GROVE: "olive_tree", SHRINE: "altar", BARRACKS: "training_dummy",
+	PRISON: "cage", DOOR: "bronze_door", FORGE: "anvil", RANGE: "archery_target",
+	SENTRY: "sentry_post", STATUE: "statue_of_zeus", SPIKES: "trap_spikes", FIRE: "trap_fire",
+	BOULDER: "trap_boulder", GAZE: "trap_gorgon",
+}
+
+static func model_props(r: int) -> Array:
+	## [mesh, Transform3D] pairs from the room's model, or [] when there's no model file.
+	if not PROP_MODELS.has(r) or not Models.has(PROP_MODELS[r]):
+		return []
+	var root := Models.instance(PROP_MODELS[r])
+	var out := []
+	_collect(root, Transform3D.IDENTITY, out)
+	root.free()
+	return out
+
+static func _collect(n: Node, xf: Transform3D, out: Array) -> void:
+	var here := xf
+	if n is Node3D:
+		here = xf * (n as Node3D).transform
+	if n is MeshInstance3D and n.mesh:
+		var mesh: Mesh = n.mesh.duplicate()
+		# Bake material overrides into the copy, since multimesh layers draw the mesh alone.
+		for i in mesh.get_surface_count():
+			var mo: Material = n.get_surface_override_material(i)
+			if mo == null and n.material_override:
+				mo = n.material_override
+			if mo:
+				mesh.surface_set_material(i, mo)
+		out.append([mesh, here])
+	for c in n.get_children():
+		_collect(c, here, out)
+
 static func props(r: int) -> Array:
 	## Simple placeholder furniture: [mesh, offset] pairs drawn on every tile of the room.
 	var out := []

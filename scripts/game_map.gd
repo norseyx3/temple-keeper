@@ -1113,8 +1113,11 @@ func _redraw() -> void:
 		var r: int = rooms[c]
 		var parts: Array = _prop_keys.get(r, [])
 		for i in parts.size():
-			var pos: Vector3 = cell_to_world(c) + _prop_offsets[r][i]
-			per_key[parts[i]].append(pos)
+			var off = _prop_offsets[r][i]
+			if off is Transform3D:   # a part of Hya's model (v0.4.185)
+				per_key[parts[i]].append(Transform3D(off.basis, cell_to_world(c) + off.origin))
+			else:
+				per_key[parts[i]].append(cell_to_world(c) + off)
 		if r == Rooms.TREASURY and treasury_fill > 0.01:
 			per_key["gold_pile"].append(Transform3D(Basis().scaled(Vector3(1, treasury_fill, 1)), cell_to_world(c)))
 	# A bronze-banded course on Cyclopean walls (v0.4.140).
@@ -1386,7 +1389,9 @@ func _build_layers() -> void:
 		_add_variants(info["art"], false, info["color"], 0.0)
 		var keys := []
 		var offsets := []
-		var parts := Rooms.props(r)
+		var parts := Rooms.model_props(r)
+		if parts.is_empty():
+			parts = Rooms.props(r)
 		for i in parts.size():
 			var k := "prop_%d_%d" % [r, i]
 			_layers[k] = _make_layer(parts[i][0])

@@ -231,7 +231,7 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 	return f
 
 func _on_unit_died(u: Unit) -> void:
-	Sfx.at("death", u.position, -3.0)
+	Sfx.unit(u, "die", "death", -3.0)
 	hand.erase(u)
 	if u == zeus:
 		_zeus_died()
