@@ -236,6 +236,7 @@ func _run() -> void:
 	_gods(main)
 	_flee_sight(main)
 	_door_turn(main)
+	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
@@ -2133,6 +2134,58 @@ func _net_mirror(main) -> void:
 	title.add_child(lp)
 	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
 	title.queue_free()
+
+func _ragdoll(main) -> void:
+	## v0.4.221 (Hya): bodies fly further the harder the final blow.
+	var home: Vector2i = main.map.throne_cells[4]
+	var o: Vector2i = home + Vector2i(-12, -10)
+	var keep := {}
+	for y in range(-1, 14):
+		for x in range(-2, 3):
+			var n: Vector2i = o + Vector2i(x, y)
+			keep[n] = main.map.get_tile(n)
+			main.map.tiles[n.y * main.map.width + n.x] = Tiles.CLAIMED
+	var dist := []
+	for blow in [0.05, 1.2]:
+		var e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o)
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+		e.last_blow = blow * e.max_hp
+		e.last_hit_from = e.position + Vector3(0, 0, -1)
+		var r := Ragdoll.spawn(e, main)
+		check(r != null and r._body.get_child_count() > 0, "A dying unit leaves a body (blow %.2f)" % blow)
+		r.process_mode = Node.PROCESS_MODE_DISABLED
+		var start := r.position
+		for i in 240:
+			r.step(1.0 / 60.0)
+		dist.append(Vector2(r.position.x - start.x, r.position.z - start.z).length())
+		check(r._landed and absf(cos(r.tilt)) < 0.2, "It ends up lying down (tilt %.2f)" % r.tilt)
+		main.enemies.erase(e)
+		e.queue_free()
+		r.rest_left = 0.0
+		for i in 120:
+			if is_instance_valid(r):
+				r.step(1.0 / 30.0)
+		check(not Ragdoll.alive.has(r), "and sinks away after a while")
+	check(dist[1] > dist[0] + 1.0, "A big blow throws it much further (%.1f vs %.1f)" % [dist[1], dist[0]])
+	for n in keep:
+		main.map.tiles[n.y * main.map.width + n.x] = keep[n]
+	# A Blockbench-style model: limbs get their own flail.
+	if FileAccess.file_exists("/mnt/project-files/temple-keeper/acolyte_guide/acolyte.glb"):
+		DirAccess.make_dir_recursive_absolute("user://models_rag")
+		DirAccess.copy_absolute("/mnt/project-files/temple-keeper/acolyte_guide/acolyte.glb", ProjectSettings.globalize_path("user://models_rag/acolyte.glb"))
+		Models.dir_override = "user://models_rag/"
+		Models.clear_cache()
+		var a: Acolyte = main.spawn_acolyte(home + Vector2i(1, 2))
+		await frames(2)
+		a.last_blow = a.max_hp
+		var r2 := Ragdoll.spawn(a, main)
+		check(r2 != null and r2._limbs.size() >= 4, "Model limbs flop (%d parts)" % (r2._limbs.size() if r2 else 0))
+		main.acolytes.erase(a)
+		a.queue_free()
+		if r2:
+			r2.queue_free()
+		Models.dir_override = ""
+		Models.clear_cache()
 
 func _door_turn(main) -> void:
 	## v0.4.219: a doorway's threshold runs across the passage.

@@ -422,3 +422,11 @@ const PROD_BOOST := 1.4        # work and fight this much harder...
 const PROD_SPEED := 1.25       # ...and walk this much faster
 const PROD_DAMAGE := 4.0       # but it stings
 const PROD_MOOD := 5.0         # and followers resent it a little
+
+# Ragdoll deaths (v0.4.221): flight scales with the final blow / max health (0..1.5).
+const RAGDOLLS := true
+const RAGDOLL_PUSH := 4.0     # sideways speed at a blow equal to full health
+const RAGDOLL_LIFT := 3.5     # upward speed at the same
+const RAGDOLL_SPIN := 6.0     # extra tumble, radians per second
+const RAGDOLL_REST := 6.0     # seconds a body lies still before it sinks away
+const RAGDOLL_MAX := 30       # bodies on the map at once; the oldest goes first

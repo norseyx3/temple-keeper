@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.221: Ragdoll deaths (iteration)
+- **Ragdoll deaths (Hya):** when a unit dies, its body is thrown away from whoever struck it and tumbles. How far depends on the final blow compared to the unit's health: a light finishing tap makes it crumple where it stands, while a blow as big as its whole health (Lightning, a Cyclops, the Tidewyrm) sends it flying several tiles, bouncing off the floor and walls. Bodies roll onto their back or front, lie still for 6 seconds, then sink into the floor. At most 30 lie around at once.
+- Blockbench models with parts named `head`, `arm_right`, `arm_left`, `leg_right`, `leg_left` also flail their limbs in the air, then settle splayed out. Tested on the sample Acolyte model: all 5 parts flop. This replaces the model's `die` clip, which never got time to play anyway because the unit was removed the moment it died.
+- Simulated by hand (scripts/ragdoll.gd), no physics engine, so it's cheap and the same on every machine. Settings live in config.gd (RAGDOLL_*).
+- Screenshot mode `ragdoll`; tests check a big blow throws further than a small one, bodies end up lying down and then go away.
+
 ## v0.4.220: Model animations loop and reset (iteration)
 - **Fix (models):** a unit model's `idle`, `walk` and `work` clips played once and then froze, because .glb files carry no loop setting. The game now loops those three itself; `attack` and `die` still play once. Names like `loop_walk` keep working.
 - **Fix (models):** when a clip didn't move a part (for example idle not touching the legs), the part kept its pose from the last clip, so legs could stay stuck mid-stride after walking. Every part now goes back to its rest pose when the clip changes.

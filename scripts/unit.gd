@@ -25,6 +25,8 @@ var _walked := false      # moved since the last tick_status
 var _lunge := 0.0         # 1 -> 0 after an attack: a quick forward lean
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
+var last_blow := 0.0
+var last_hit_from := Vector3.INF
 var _hp_mat: StandardMaterial3D
 var _bar_height := 1.2
 # Hya's 3D model, when art/models/<model_name()>.glb exists (v0.4.179)
@@ -129,6 +131,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		n *= 0.75
 	n *= damage_taken_mult()
 	hp = maxf(0.0, hp - n)
+	last_blow = n   # for the ragdoll: how hard the final blow was (v0.4.221)
+	last_hit_from = _from.position if _from != null and is_instance_valid(_from) else Vector3.INF
 	if faction == 0 and _from != null and is_instance_valid(_from) and _from.faction != 0 and not _from.dead:
 		var g = get("game")
 		if g != null and g.has_method("call_for_help"):

@@ -327,6 +327,29 @@ func _run() -> void:
 			main.map.set_tile(home + Vector2i(i, 5), Tiles.CLAIMED)
 		main.rig.position = GameMap.cell_to_world(home + Vector2i(1, 5))
 		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "ragdoll":
+		# Five raiders struck by Zeus with blows from a tap to twice their health, mid-flight.
+		var o: Vector2i = home + Vector2i(-12, -6)
+		for y in range(-3, 8):
+			for x in range(-2, 9):
+				main.map.set_tile(o + Vector2i(x, y), Tiles.CLAIMED)
+		main.map.reveal_all()
+		main.zeus.position = GameMap.cell_to_world(o + Vector2i(-1, 2))
+		var foes := []
+		for i in 5:
+			var e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o + Vector2i(0, i))
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+			foes.append(e)
+		main.rig.position = GameMap.cell_to_world(o + Vector2i(3, 2))
+		main.rig.zoom = 9.0
+		for i in 5:
+			await process_frame
+		var blows := [0.1, 0.4, 0.8, 1.2, 1.5]
+		for i in 5:
+			foes[i].hp = foes[i].max_hp * blows[i] * 0.99
+			foes[i].take_damage(foes[i].max_hp * blows[i] + 0.001, main.zeus)
+		for i in int(OS.get_environment("RAGDOLL_FRAMES") if OS.get_environment("RAGDOLL_FRAMES") != "" else "24"):
+			await process_frame
 	if args.size() > 1 and args[1] == "paused":
 		main.toggle_pause()
 	if args.size() > 1 and args[1] == "relic":
