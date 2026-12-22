@@ -210,6 +210,12 @@ func open_chat() -> bool:
 	_chat_box.grab_focus()
 	return true
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Settings.pause_unfocused and not watching \
+			and result == "" and is_inside_tree() and not get_tree().paused \
+			and not (NetSession.current and NetSession.current.is_online()):
+		toggle_pause()   # alt-tabbed away: the temple waits for you (not in LAN games)
+
 func _exit_tree() -> void:
 	if NetSession.current and NetSession.current.chat_received.is_connected(_on_net_chat):
 		NetSession.current.chat_received.disconnect(_on_net_chat)

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.210: Window icon, pause when away (iteration)
+- **Window icon slot:** `art/ui/icon.png` (32x32 or 64x64) becomes the game window's taskbar icon. It's in the art guide and Art check.
+- **Pauses when you switch windows** (alt-tab), so the temple waits for you. You can turn this off in Options. It never pauses in LAN games.
+
 ## v0.4.209: Credits and licences (iteration)
 - **Credits** on the title screen. It credits you for design, art and direction, and code written with Claude. It also includes the Godot Engine licence and third-party notices, which the licence asks to ship with any build you give out (needed for the playtest builds and Steam).
 - The title menu is tidier again. Options and LAN play share a row, and the small buttons (Sound Test, Art check, Achievements, What's new, Credits) share one row.

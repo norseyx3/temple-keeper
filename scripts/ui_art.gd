@@ -123,6 +123,12 @@ static func _adopt(n: Node) -> void:
 	if n is Control and not (n.get_parent() is Control) and (n as Control).theme == null:
 		(n as Control).theme = theme()
 
+## The window's icon from art/ui/icon.png, if drawn (v0.4.210). 32x32 or 64x64 works well.
+static func apply_window_icon() -> void:
+	var t := tex("icon")
+	if t and DisplayServer.get_name() != "headless":
+		DisplayServer.set_icon(t.get_image())
+
 ## Gives a button its icon if Hya drew one.
 static func put_icon(b: Button, name: String) -> void:
 	var t := icon(name)

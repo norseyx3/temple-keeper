@@ -227,6 +227,7 @@ func _run() -> void:
 	_weather(main)
 	_ui_art(main)
 	_ui_scale(main)
+	_focus_pause(main)
 	_keys(main)
 	_achievements(main)
 	_autosave(main)
@@ -524,7 +525,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 6, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 7, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -1994,6 +1995,13 @@ func _ui_art(main) -> void:
 	main.get_tree().root.theme = null
 	UiArt.dir = UiArt.DIR
 	UiArt.clear_cache()
+
+func _focus_pause(main) -> void:
+	var was: bool = main.get_tree().paused
+	main._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check(main.get_tree().paused, "Switching windows pauses the game")
+	if main.get_tree().paused != was:
+		main.toggle_pause()
 
 func _ui_scale(main) -> void:
 	var was := Settings.ui_scale

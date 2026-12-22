@@ -13,6 +13,7 @@ static var edge_scroll := true    # move the camera when the mouse touches the s
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
+static var pause_unfocused := true   # pause when you switch to another window (v0.4.210)
 static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
 static var unlock_all := false    # skip Shrine and Forge research: every room and trap from the start (v0.4.143)
@@ -45,13 +46,14 @@ static func ensure_loaded() -> void:
 		unlock_all = bool(d.get("unlock_all", unlock_all))
 		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
 		ui_scale = clampf(float(d.get("ui_scale", ui_scale)), 0.75, 1.5)
+		pause_unfocused = bool(d.get("pause_unfocused", pause_unfocused))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -184,6 +186,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	drow.add_child(dopt)
 	box.add_child(drow)
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_check("Pause when the game isn't the active window", pause_unfocused, func(on): pause_unfocused = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on

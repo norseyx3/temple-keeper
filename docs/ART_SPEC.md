@@ -163,6 +163,7 @@ A good first set is `gold`, `faith` and the five starting rooms (`room_treasury`
 ### Title screen
 
 - `art/ui/logo.png`: the game's logo, shown instead of the words "TEMPLE KEEPER". It's scaled up by whole pixels to about 440 pixels wide, so a 110x30 or 220x60 logo stays crisp.
+- `art/ui/icon.png`: the game window's icon (the little picture in the taskbar). 32x32 or 64x64, transparent background. A bold shape (a lightning bolt, the temple front) reads best that small.
 - `art/ui/title_bg.png`: a picture behind the title menu. It fills the screen and gets cropped at the edges. 480x270 (16:9) scales up cleanly to 1920x1080. Keep the middle calm, since the menu sits there.
 
 ### Font
