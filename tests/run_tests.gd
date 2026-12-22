@@ -233,6 +233,7 @@ func _run() -> void:
 	_autosave(main)
 	_hazards(main)
 	_random_map(main)
+	_coop_site(main)
 	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
@@ -2116,6 +2117,26 @@ func _net_mirror(main) -> void:
 	title.add_child(lp)
 	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
 	title.queue_free()
+
+func _coop_site(main) -> void:
+	## Co-op stage 1: player two's temple site, owned floor (coop branch).
+	for sd in [11, 4242, 90001, 123457]:
+		var m := GameMap.new()
+		m.coop = true
+		main.add_child(m)
+		m.generate(sd)
+		var ok := m.ally_throne_cells.size() == 9 and m.owner_of(m.ally_throne_cells[0] + Vector2i(-1, -1)) == Factions.ALLY
+		var seen := {m.throne_cells[4]: true}
+		var q := [m.throne_cells[4]]
+		while not q.is_empty():
+			var c: Vector2i = q.pop_back()
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var n: Vector2i = c + d
+				if m.in_bounds(n) and not seen.has(n) and m.get_tile(n) != Tiles.BEDROCK:
+					seen[n] = true
+					q.append(n)
+		check(ok and seen.has(m.ally_throne_cells[4]) and m.owner_of(m.throne_cells[0]) == 0, "Co-op seed %d: an allied temple, reachable from home" % sd)
+		m.queue_free()
 
 func _random_map(main) -> void:
 	## Random map (v0.4.202): a different layout per seed, still a full temple.

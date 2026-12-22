@@ -15,6 +15,10 @@ var diggers := {}         # Vector2i -> Array of workers digging it (up to MAX_D
 var dig_progress := {}    # Vector2i -> seconds of digging done so far
 var throne_cells: Array[Vector2i] = []
 var gate_cells: Array[Vector2i] = []
+var coop := false        # co-op (v0.4.214, coop branch): a second, allied temple for player two
+var ally_site := Vector2i(-1, -1)
+var ally_throne_cells: Array[Vector2i] = []
+var floor_owner := {}    # claimed cell -> side, only for floor that isn't side 0's (Factions)
 var wall_owner := {}   # fortified cell -> side (Factions), only for walls that aren't yours (v0.4.171)
 var gate_owned := false   # the Pilgrim Gate only lets followers in once an Acolyte claims it
 signal gate_claimed
@@ -195,6 +199,7 @@ func generate(seed_value: int = Config.LEVEL_SEED) -> void:
 			if x < 2 or y < 2 or x >= width - 2 or y >= height - 2:
 				tiles[y * width + x] = Tiles.BEDROCK
 	var home := Vector2i(12, height / 2)
+	ally_site = Vector2i(12, maxi(6, height / 2 - 17))   # co-op: player two's temple, north of home
 	# Bedrock outcrops and gold veins, kept away from the start.
 	for i in 7:
 		_blob(rng, Tiles.BEDROCK, home, 10, rng.randi_range(5, 12))
@@ -274,10 +279,33 @@ func _build_home_at(home: Vector2i) -> void:
 			else:
 				_put(c, Tiles.CLAIMED)
 
+## Player two's temple in co-op: the same 7x7 start, owned by the ally side (Factions.ALLY).
+func _build_ally_at(site: Vector2i) -> void:
+	ally_throne_cells.clear()
+	for y in range(-3, 4):
+		for x in range(-3, 4):
+			var c := site + Vector2i(x, y)
+			if absi(x) <= 1 and absi(y) <= 1:
+				_put(c, Tiles.THRONE)
+				ally_throne_cells.append(c)
+			else:
+				_put(c, Tiles.CLAIMED)
+			floor_owner[c] = Factions.ALLY
+
+## Which side owns a floor or throne tile: 0 (you), Factions.ALLY, or -1 if nobody's.
+func owner_of(c: Vector2i) -> int:
+	if not is_owned(c):
+		return -1
+	return floor_owner.get(c, 0)
+
 func _finish_setup() -> void:
 	# Poseidon's temple is walled in his own fortified stone (v0.4.171, Hya): the rock ring
 	# round it becomes his walls; tunnels and entrances already cut through it stay open.
 	wall_owner.clear()
+	floor_owner.clear()
+	ally_throne_cells.clear()
+	if coop and in_bounds(ally_site):
+		_build_ally_at(ally_site)
 	if not rival_throne_cells.is_empty():
 		var rv := rival_throne_cells[4]
 		for y in range(-4, 5):
@@ -290,6 +318,8 @@ func _finish_setup() -> void:
 	_reveal_area(gate_center(), 2)
 	for c in rival_throne_cells:
 		_reveal_area(c, 0)
+	if not ally_throne_cells.is_empty():
+		_reveal_area(ally_throne_cells[4], 4)
 	_rebuild_astar()
 	marked.clear()
 	reserved.clear()
@@ -307,6 +337,7 @@ func _finish_setup() -> void:
 func load_custom(d: Dictionary) -> void:
 	## Builds a map made in the Map Builder (see MapFile). Size must already be set.
 	decor_seed = absi(hash(str(d.get("name", "")))) % 100000 + 7
+	ally_site = Vector2i(-1, -1)
 	_decor_noise = null
 	tiles = PackedInt32Array(d["tiles"])
 	cyclopean.clear()
@@ -324,6 +355,8 @@ func load_custom(d: Dictionary) -> void:
 		if k in ["Z", "P", "G"]:
 			big[k] = c
 			continue
+		if k == "3" and coop and not in_bounds(ally_site):
+			ally_site = c   # co-op: start 3 is player two's temple
 		if k == "3" or k == "4":
 			# A PvP start, played solo: an empty temple site to claim (v0.4.181).
 			for y in range(-3, 4):
@@ -1109,7 +1142,9 @@ func _redraw() -> void:
 			elif t == Tiles.BRIDGE and _bridge_art and _bridge_runs_east_west(c):
 				key = "bridge@r"   # an east-west bridge: planks turned to run across it
 			elif t == Tiles.THRONE and _layers.has(key + "@0") and throne_cells.has(c):
-				key = key + "@%d" % throne_cells.find(c)   # one 96x96 picture across the 3x3 Throne
+				key = key + "@%d" % throne_cells.find(c)
+			elif t == Tiles.THRONE and _layers.has(key + "@0") and ally_throne_cells.has(c):
+				key = key + "@%d" % ally_throne_cells.find(c)   # player two's Throne, same picture   # one 96x96 picture across the 3x3 Throne
 			elif t == Tiles.RIVAL_THRONE and _layers.has(key + "@0") and rival_throne_cells.has(c):
 				key = key + "@%d" % rival_throne_cells.find(c)   # Poseidon's 96x96 throne art (v0.4.167)
 			elif t == Tiles.GATE and _layers.has(key + "@0") and gate_cells.has(c):
@@ -1127,6 +1162,8 @@ func _redraw() -> void:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c), wall_owner.get(c, 0))
 			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
 				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
+			elif t == Tiles.CLAIMED and not rooms.has(c) and floor_owner.has(c):
+				vk = _owned_floor_layer(floor_owner[c])
 			elif t == Tiles.CLAIMED and not rooms.has(c) and key == "claimed":
 				var em := _room_edge_mask(c)
 				if em != 0:
@@ -1340,6 +1377,25 @@ func _edged_claimed_layer(mask: int) -> String:
 	var mesh := TileArt.floor_mesh("claimed", Color.WHITE, 0.0)
 	var m: StandardMaterial3D = mesh.surface_get_material(0)
 	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.albedo_color = Color.WHITE
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	_layers[k] = _make_layer(mesh)
+	return k
+
+## Another side's plain floor: Zeus's floor in that side's colours (co-op, like their walls).
+func _owned_floor_layer(owner: int) -> String:
+	var k := "claimed@o%d" % owner
+	if _layers.has(k):
+		return k
+	var p := TileArt.path("claimed")
+	if p == "":
+		return "claimed"
+	var img: Image = (load(p) as Texture2D).get_image()
+	if img.is_compressed():
+		img.decompress()
+	var mesh := TileArt.floor_mesh("claimed", Color.WHITE, 0.0)
+	var m: StandardMaterial3D = mesh.surface_get_material(0)
+	m.albedo_texture = ImageTexture.create_from_image(Factions.recolour(img, Factions.tint(owner)))
 	m.albedo_color = Color.WHITE
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	_layers[k] = _make_layer(mesh)

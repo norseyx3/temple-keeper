@@ -43,6 +43,7 @@ static var net_watch := false   # LAN watch (v0.4.205): this game copies the hos
 var mirror := {}                 # watcher: host net id -> puppet unit
 var watching := false
 var follow_host := true          # watcher: the camera follows the host's view            # this game is a LAN watcher's copy (set from net_watch at start)
+static var coop := false   # co-op (coop branch): a second, allied temple for player two
 static var map_seed := 0   # Random map (v0.4.202): a fresh layout instead of the campaign's; 0 = campaign
 static var tutorial := false   # the title screen's Tutorial button (v0.4.184)
 static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
@@ -108,6 +109,7 @@ func _ready() -> void:
 	add_child(map)
 	map.process_mode = Node.PROCESS_MODE_PAUSABLE
 	map.temple_level = level
+	map.coop = coop
 	if custom_map.is_empty():
 		if map_seed != 0:
 			announce.call_deferred("Random map, seed %d (strength of temple level %d)." % [map_seed, level], Color(0.85, 0.85, 1.0))
@@ -119,6 +121,8 @@ func _ready() -> void:
 	rival_throne_hp = rival_throne_max()
 	raid_in = Config.RAID_FIRST / raid_speedup()
 	_build_throne()
+	if not map.ally_throne_cells.is_empty():
+		_build_throne(map.ally_throne_cells[4], Factions.ALLY)
 	_build_gate()
 	var home := map.throne_cells[4]
 	rig = CameraRig.new()
@@ -2947,11 +2951,12 @@ func _build_biome_particles() -> void:
 	p.position = Vector3(0, 3, 0)
 	rig.add_child(p)
 
-func _build_throne() -> void:
-	var center := GameMap.cell_to_world(map.throne_cells[4])
+func _build_throne(at := Vector2i(-1, -1), side := 0) -> void:
+	var center := GameMap.cell_to_world(map.throne_cells[4] if side == 0 else at)
 	var throne := Node3D.new()
-	_throne_node = throne
-	throne.name = "Throne"
+	if side == 0:
+		_throne_node = throne
+	throne.name = "Throne" if side == 0 else "AllyThrone"
 	throne.position = center
 	add_child(throne)
 	var marble := StandardMaterial3D.new()
@@ -2975,6 +2980,10 @@ func _build_throne() -> void:
 	light.omni_range = 7.0
 	light.position = Vector3(0, 2.5, 0.5)
 	throne.add_child(light)
+	if side != 0:   # player two's Throne wears their side's colour on the backrest
+		var cloth := StandardMaterial3D.new()
+		cloth.albedo_color = Factions.tint(side)
+		_box(throne, Vector3(0.7, 1.1, 0.04), back + Vector3(0, 1.0, -0.3), cloth)
 
 func _build_gate() -> void:
 	## A small temple front: steps, six columns, an architrave and a pediment.

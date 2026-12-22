@@ -16,6 +16,7 @@ func _run() -> void:
 	main_script.biome_override = args[2] if args.size() > 2 and args[1] == "biome" else ""
 	main_script.tutorial = args.size() > 1 and args[1] == "tutorial"
 	Settings.matte = args.size() > 1 and args[1] == "matte"
+	main_script.coop = args.size() > 1 and args[1] == "coop"
 	if args.size() > 1 and args[1] == "uiscale":
 		Settings.ui_scale = 1.25
 		Settings.apply_ui_scale()
@@ -93,6 +94,10 @@ func _run() -> void:
 		for x in range(-6, 4):
 			main.map.dig(main.map.rival_center() + Vector2i(x, -4))
 		main.rig.zoom = 12.0
+	if args.size() > 1 and args[1] == "coop":
+		main.map.reveal_all()
+		main.rig.position = GameMap.cell_to_world(main.map.ally_throne_cells[4] + Vector2i(0, 6))
+		main.rig.zoom = 22.0
 	if args.size() > 1 and args[1] == "controls":
 		var cl := CanvasLayer.new()
 		cl.layer = 20

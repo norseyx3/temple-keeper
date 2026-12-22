@@ -13,6 +13,7 @@ const LIST := [
 ]
 const PLAYER := 0
 const POSEIDON := 1
+const ALLY := 2   # co-op player two (Crimson until they pick their own god)
 
 
 static func wall_god(owner: int) -> String:
