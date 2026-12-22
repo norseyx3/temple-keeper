@@ -222,6 +222,7 @@ func _run() -> void:
 	_biomes()
 	_pvp_maps()
 	_commands(main, home)
+	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
@@ -1869,6 +1870,28 @@ func _commands(main, home: Vector2i) -> void:
 	check(main.command({"do": "pick", "unit": id}) and main.hand.has(a), "Pick command picks up by id")
 	check(main.command({"do": "drop", "cell": home + Vector2i(0, 2), "onto": 0}) and not main.hand.has(a), "Drop command drops")
 	check(not main.command({"do": "nonsense"}), "Unknown commands do nothing")
+
+func _tutorial(main) -> void:
+	## Tutorial (v0.4.184): steps wait for the player, raids hold, the end lets raids come.
+	var tut := Tutorial.new()
+	tut.main = main
+	main.add_child(tut)
+	await frames(2)
+	check(tut.step == 0 and tut._next.visible, "Tutorial opens with a Next button")
+	tut.advance()
+	check(tut.step == 1 and not tut._next.visible, "Action steps wait for the player")
+	tut._process(0.5)
+	check(main.raid_in >= Config.TUTORIAL_RAID_HOLD, "No raids during the tutorial")
+	tut.step = 10   # Zeus
+	tut._show()
+	check(not tut.met("zeus"), "Zeus step waits")
+	main.command({"do": "zeus_move", "cell": main.zeus.cell()})
+	check(tut.met("zeus"), "Moving Zeus finishes the Zeus step")
+	for s in Tutorial.STEPS:
+		check(s[2] == "" or s[2] in ["camera", "marked", "gold", "treasury", "gate", "rooms", "barracks", "followers", "drop", "zeus", "cast"], "Tutorial step %s has a known goal" % s[0])
+	tut.finish()
+	check(main.raid_in <= Config.RAID_FIRST, "Raids come back after the tutorial")
+	await frames(1)
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

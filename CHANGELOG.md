@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.184: Tutorial (iteration)
+- **Tutorial** (Hya's "short tutorial via voice over or text box"): a Tutorial button next to New game. 13 text boxes walk through the camera, digging, gold, the Treasury, the Pilgrim Gate, rooms, followers, the hand, Zeus and powers. Each step waits until you've done it; Skip tutorial ends it.
+- Raids hold off during the tutorial, then start their normal clock.
+- **Voice-over slots:** record `art/voice/tutorial_<id>.ogg` and it plays with its box. Every line is listed in docs/SOUND_SPEC.md.
+
 ## v0.4.183: Biome rules (iteration)
 - **Biomes change the rules a little** (first pick, easy to change), announced when the level starts:
   - Desert: the heat tires followers 20% faster.

@@ -83,3 +83,23 @@ what the stand-in uses, if you want something that sits with it.
 | `raid_horn` | a raid begins (horn) |
 
 Units will get their own sounds (footsteps, attack, hurt, die per creature) once the 3D models land; names will be added here then.
+
+## Tutorial voice-over
+
+The Tutorial (title screen) shows one text box per step. Record a line as `art/voice/tutorial_<id>.ogg` and it plays with its box. Read the text as written, or your own version of it: the box keeps the written text.
+
+| File | Line |
+|---|---|
+| `tutorial_welcome` | Welcome, Zeus. Your temple lies deep beneath the mountain, and Poseidon's Tidecallers want it gone. Let's make it great first. |
+| `tutorial_camera` | Move your view with W A S D, or hold the right mouse button and drag. Q and E turn the view, the wheel zooms. |
+| `tutorial_dig` | Your Acolytes dig for you. Hold the left mouse button and drag over rock to mark it, and they will tunnel through. |
+| `tutorial_gold` | Gold seams glitter in the rock. Mark one to dig: Acolytes carry the gold home as Offerings, which pay for rooms. |
+| `tutorial_treasury` | Gold needs somewhere to go. Press 1 for a Treasury, then paint it on your claimed floor. |
+| `tutorial_gate` | Followers come through the Pilgrim Gate. Dig a tunnel to it, and your Acolytes will claim it. |
+| `tutorial_rooms` | Pilgrims want a bed and food. Press 2 to paint a Dormitory and 3 for an Olive Grove. |
+| `tutorial_barracks` | Press 5 for a Barracks. It draws Hoplites, your soldiers, and trains anyone who works there. |
+| `tutorial_followers` | Followers arrive on their own once they like your temple. Keep building while they come. |
+| `tutorial_hand` | You are the hand of god. Click a follower to pick them up, and right-click to drop them where you need them. |
+| `tutorial_zeus` | Zeus walks the temple himself. Click him, then right-click the floor to send him there, or right-click a foe to attack. |
+| `tutorial_powers` | Prayers become Faith, and Faith pays for powers. Press 6 for Lightning, then click a spot to strike it. |
+| `tutorial_end` | Poseidon's raiders will come soon. Build defences, slay Poseidon and break his Throne to win. Press F1 any time for the full guide. |

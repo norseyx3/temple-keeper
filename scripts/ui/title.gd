@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.183"
+const VERSION := "v0.4.184"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -71,9 +71,20 @@ func _ready() -> void:
 	sub.add_theme_color_override("font_color", Color(0.8, 0.75, 0.65))
 	box.add_child(sub)
 	box.add_child(_spacer(30))
+	var new_row := HBoxContainer.new()
+	new_row.add_theme_constant_override("separation", 10)
 	var new_game := _button("New game")
+	new_game.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	new_game.pressed.connect(func(): start(1))
-	box.add_child(new_game)
+	new_row.add_child(new_game)
+	var tut := _button("Tutorial")
+	tut.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tut.tooltip_text = "Temple level 1 with a guide that walks you through the basics."
+	tut.pressed.connect(func():
+		start(1)
+		MAIN_SCRIPT.tutorial = true)
+	new_row.add_child(tut)
+	box.add_child(new_row)
 	var cont := _button("Continue saved game")
 	cont.disabled = SaveGame.read().is_empty()
 	cont.pressed.connect(continue_saved)
@@ -195,6 +206,7 @@ func _change_level(d: int) -> void:
 
 func start(level: int) -> void:
 	MAIN_SCRIPT.level = level
+	MAIN_SCRIPT.tutorial = false
 	MAIN_SCRIPT.custom_map = {}
 	get_tree().change_scene_to_file("res://main.tscn")
 
@@ -307,6 +319,7 @@ func _test_row(n: String, about: String, mine: bool, play: Callable, variants :=
 func play_custom(md: Dictionary) -> void:
 	MAIN_SCRIPT.custom_map = md
 	MAIN_SCRIPT.editor_return = false
+	MAIN_SCRIPT.tutorial = false
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func continue_saved() -> void:

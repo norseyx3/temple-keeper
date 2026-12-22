@@ -39,6 +39,7 @@ var poseidon: Enemy
 var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
 static var custom_map := {}
+static var tutorial := false   # the title screen's Tutorial button (v0.4.184)
 static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
 static var editor_return := false   # Title screen goes back to the Map Builder after a test play   # a Map Builder map to play instead of the generated temple (MapFile)
 var rival_throne_hp := Config.RIVAL_THRONE_HP
@@ -132,6 +133,10 @@ func _ready() -> void:
 		announce("%s%s" % [custom_map["name"], (" by " + str(custom_map["author"])) if str(custom_map["author"]) != "" else ""], Color(1.0, 0.85, 0.5))
 	elif level > 1:
 		announce("Temple level %d: the Tidecallers are tougher and raid sooner. Poseidon's Throne has %d hp." % [level, int(rival_throne_max())], Color(0.6, 0.85, 1.0))
+	if tutorial and pending_load.is_empty():
+		var tut := Tutorial.new()
+		tut.main = self
+		add_child(tut)
 	if Biomes.about() != "":
 		announce("%s: %s" % [Biomes.NAMES[Biomes.current], Biomes.about()], Color(0.85, 0.8, 0.6))
 	if not pending_load.is_empty():
@@ -2434,11 +2439,18 @@ func _apply_tool(c: Vector2i) -> void:
 # the hand and Zeus's orders. In a networked game the host runs the game and players send
 # these dictionaries to it; units are named by Net ids. "by" is the player (0 for now).
 
-var command_log: Array = []   # [game time, command], the newest COMMAND_LOG_MAX kept
+var command_log: Array = []   # [game time, command, number], the newest COMMAND_LOG_MAX kept
+var command_count := 0        # commands ever given this game
+
+func tutorial_done() -> void:
+	tutorial = false
+	raid_in = minf(raid_in, Config.RAID_FIRST)
+	announce("The tutorial is over. Poseidon stirs: raids begin in %d seconds." % int(raid_in), Color(1.0, 0.85, 0.5))
 
 func command(cmd: Dictionary) -> bool:
 	cmd["by"] = int(cmd.get("by", 0))
-	command_log.append([stats["time"], cmd])
+	command_count += 1
+	command_log.append([stats["time"], cmd, command_count])
 	if command_log.size() > Config.COMMAND_LOG_MAX:
 		command_log.pop_front()
 	var c: Vector2i = cmd.get("cell", Vector2i(-1, -1))
