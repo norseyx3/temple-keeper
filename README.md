@@ -3,6 +3,7 @@
 A mythology god game in the underground-management genre. Play as a deity (starting with Zeus), carve a temple out of a mountain, attract followers, and defend your faith against a rival god.
 
 - Engine: Godot 4.8 ([download](https://godotengine.org/download)); open `project.godot` and press Play (F5)
+- **Without Godot:** `play/TempleKeeper-windows.zip` (or `-linux.zip`) in the project files is a ready-to-run build of the latest version for playtesters. Unzip and run `TempleKeeper.exe`. Windows may warn that it's from an unknown publisher (the build isn't signed): click "More info", then "Run anyway". Your own art, sounds and models dropped into `art/` only show in the Godot project, not in these builds, until the next build.
 - Design doc: https://claude.ai/artifact/FY4DVdqQCr1v3afpWeCwVh
 - Art: see [docs/ART_SPEC.md](docs/ART_SPEC.md)
 - Making maps: **Map Builder** on the title screen, see [docs/MAP_BUILDER.md](docs/MAP_BUILDER.md)

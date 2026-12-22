@@ -9,7 +9,7 @@ extends RefCounted
 ##   about: A short line shown in the map list.
 ##   level: 1          temple level: how tough the Tidecallers are (1-9)
 ##   faith: 1000       Faith in the bank at the start
-##   biome: snow       temple, desert, snow, lava, underwater or outdoor (v0.4.180)
+##   biome: snow       any of the 12 in Biomes.LIST, e.g. temple, desert, snow, lava, jungle (v0.4.180)
 ##   mode: 1v1         campaign, 1v1, ffa or 2v2: how many starts the map has (v0.4.181)
 ##   size: 64 64       width height, 32 to 96
 ##   map:

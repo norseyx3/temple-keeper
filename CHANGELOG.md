@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.204: Ready-to-play builds (iteration)
+- **Ready-to-play builds.** Each release now also makes a Windows and a Linux build, so friends can playtest without installing Godot. They're in the project files' `play/` folder: `TempleKeeper-windows.zip` (unzip, run `TempleKeeper.exe`) and `TempleKeeper-linux.zip`.
+  - Windows may warn about an unknown publisher because the build isn't signed. Click "More info", then "Run anyway".
+  - Saves, settings and achievements live in the player's own user folder, as usual.
+  - Art you drop into `art/` shows in the Godot project straight away, and in these builds from the next release.
+- The README explains this.
+
 ## v0.4.203: Shared seeds, tidier title (iteration)
 - **Seed box** beside Random map. Type a seed someone shared to play their map. Leave it empty for a new one.
 - The title menu is tidier. Sound Test, Achievements and What's new share a row, so everything fits on screen even with the level picker showing.
