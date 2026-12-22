@@ -156,10 +156,55 @@ func _ready() -> void:
 		announce("Game loaded.", Color(0.8, 0.9, 1.0))
 	watching = net_watch
 	net_watch = false
+	_setup_net_chat()
 	if watching:
 		_begin_watching()
 	elif NetSession.current and NetSession.current.role == "host":
 		NetSession.current.host_started(self)
+
+var _chat_box: LineEdit
+
+## LAN chat in game (v0.4.206): Enter opens a line, Enter sends, Esc closes. Messages show as announcements.
+func _setup_net_chat() -> void:
+	var net := NetSession.current
+	if net == null or not net.is_online():
+		return
+	net.chat_received.connect(_on_net_chat)
+	_chat_box = LineEdit.new()
+	_chat_box.placeholder_text = "Say something to everyone (Enter sends, Esc closes)"
+	_chat_box.anchor_left = 0.5
+	_chat_box.anchor_right = 0.5
+	_chat_box.anchor_top = 1.0
+	_chat_box.anchor_bottom = 1.0
+	_chat_box.position = Vector2(-250, -90)
+	_chat_box.custom_minimum_size = Vector2(500, 0)
+	_chat_box.visible = false
+	_chat_box.text_submitted.connect(func(s):
+		net.say(s)
+		_chat_box.text = ""
+		_chat_box.visible = false
+		_chat_box.release_focus())
+	_chat_box.gui_input.connect(func(e):
+		if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
+			_chat_box.visible = false
+			_chat_box.release_focus()
+			_chat_box.accept_event())
+	panel.get_parent().add_child(_chat_box)
+
+func _on_net_chat(who: String, text: String) -> void:
+	if is_inside_tree():
+		announce(("%s: %s" % [who, text]) if who != "" else text, Color(0.75, 1.0, 0.85))
+
+func open_chat() -> bool:
+	if _chat_box == null:
+		return false
+	_chat_box.visible = true
+	_chat_box.grab_focus()
+	return true
+
+func _exit_tree() -> void:
+	if NetSession.current and NetSession.current.chat_received.is_connected(_on_net_chat):
+		NetSession.current.chat_received.disconnect(_on_net_chat)
 
 func _begin_watching() -> void:
 	## LAN watch (v0.4.205): drop our own units; the host's arrive with the first snapshot.
@@ -2402,6 +2447,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.pan_by(_grab_point - _ground_point(event.position))
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:   # fixed keys
+			KEY_ENTER, KEY_KP_ENTER:
+				if open_chat():
+					get_viewport().set_input_as_handled()
+				return
 			KEY_F1:
 				toggle_help()
 				return

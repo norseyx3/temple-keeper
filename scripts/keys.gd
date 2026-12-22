@@ -30,7 +30,7 @@ const ACTIONS := [
 	["trap_boulder", "Rolling Boulder", KEY_BRACKETLEFT], ["trap_gaze", "Gorgon's Gaze", KEY_Y],
 ]
 ## Keys that can't be bound: they keep their fixed jobs.
-const FIXED := [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F5, KEY_F9, KEY_F11, KEY_F12, KEY_SPACE,
+const FIXED := [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F5, KEY_F9, KEY_F11, KEY_F12, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE,
 	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 
 static var binds := {}      # action -> physical keycode

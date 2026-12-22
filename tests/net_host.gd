@@ -18,6 +18,7 @@ func _init():
 	await create_timer(1.0).timeout
 	net.say("hello from host")
 	main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 2))
+	net.chat_received.connect(func(w, s): print("host chat: ", w, ": ", s))
 	await create_timer(30.0).timeout
 	print("host: acolytes %d followers %d enemies %d offerings %d" % [main.acolytes.size(), main.followers.size(), main.enemies.size(), main.offerings])
 	await create_timer(3.0).timeout

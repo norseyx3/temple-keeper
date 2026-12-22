@@ -12,6 +12,8 @@ func _init():
 	print("client: watching=", current_scene != null and current_scene.get("watching"))
 	await create_timer(8.0).timeout
 	var g = current_scene
+	net.say("hi from the watcher")
+	await create_timer(1.0).timeout
 	if g:
 		print("client: acolytes %d followers %d enemies %d offerings %d mirror %d" % [g.acolytes.size(), g.followers.size(), g.enemies.size(), g.offerings, g.mirror.size()])
 		var args := OS.get_cmdline_user_args()
