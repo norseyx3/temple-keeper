@@ -2104,6 +2104,17 @@ func _weather(main) -> void:
 	main.start_weather("rain")
 	check(is_instance_valid(main._weather_fx), "Rain shows rain")
 	main.end_weather()
+	Biomes.current = "mediterranean"
+	var full: int = main.power_cost(Powers.LIGHTNING, Vector3(999, 0, 999))
+	main.start_weather("thunderstorm")
+	check(main.power_cost(Powers.LIGHTNING, Vector3(999, 0, 999)) == full / 2, "Thunderstorms halve power costs")
+	var e: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(2, 2))
+	var hp0: float = e.hp
+	var hit = main.storm_bolt()
+	check(hit != null and hit.hp < hp0 or hit != e, "Stray bolts strike raiders")
+	main.end_weather()
+	e.queue_free()
+	main.enemies.erase(e)
 	Biomes.current = was
 
 func _audio(main) -> void:

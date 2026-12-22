@@ -187,13 +187,15 @@ const WEATHER := {
 		"about": "Ash rains from the mountain. Followers tire 50% faster."},
 	"rain": {"name": "Rain", "hunger": 0.7, "faith": 1.1, "fog": 1.6, "rain": true,
 		"about": "Warm rain: the land is generous (hunger 30% slower) and prayers rise 10%."},
+	"thunderstorm": {"name": "Thunderstorm", "power_cost": 0.5, "fog": 1.5, "rain": true, "bolts": true,
+		"about": "A thunderstorm: Zeus's own sky! Powers cost half as much, and stray bolts strike raiders."},
 	"heatwave": {"name": "Heatwave", "tire": 1.3, "enemy": 0.9, "fog": 1.3,
 		"about": "A heatwave: followers tire 30% faster, and the sea-born Tidecallers wilt (10% weaker)."},
 }
 const BIOME_WEATHER := {
 	"desert": ["sandstorm", "heatwave"], "snow": ["blizzard"], "lava": ["ashfall"],
-	"volcano": ["ashfall"], "jungle": ["rain"], "forest": ["rain"], "plains": ["rain", "heatwave"],
-	"outdoor": ["rain"], "mediterranean": ["heatwave", "rain"], "beach": ["rain", "heatwave"],
+	"volcano": ["ashfall"], "jungle": ["rain"], "forest": ["rain", "thunderstorm"], "plains": ["rain", "heatwave", "thunderstorm"],
+	"outdoor": ["rain", "thunderstorm"], "mediterranean": ["heatwave", "rain", "thunderstorm"], "beach": ["rain", "heatwave"],
 }
 
 static var current := "temple"

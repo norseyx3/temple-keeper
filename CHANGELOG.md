@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.201: Thunderstorms (iteration)
+- **Thunderstorm** weather in the Mediterranean, Outdoors, Plains and Forest biomes. It's Zeus's own sky:
+  - Every power costs half as much while it lasts.
+  - Every 6 to 12 seconds a stray bolt strikes a raider you can see, for 60% of a Lightning Bolt's damage.
+  - Rain falls, and the side panel shows how long the storm has left.
+
 ## v0.4.200: What's new screen (iteration)
 - **What's new** button on the title screen. It shows the latest 12 changelog entries, nicely formatted, so you and your playtesters can see what changed without opening the file.
 

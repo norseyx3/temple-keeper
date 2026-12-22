@@ -830,7 +830,7 @@ func power_base_cost(p: int) -> int:
 
 func power_cost(p: int, at: Vector3) -> int:
 	## Cheaper when cast close to Zeus.
-	var cost := power_base_cost(p)
+	var cost := int(power_base_cost(p) * Biomes.mod("power_cost"))   # half price in a thunderstorm (v0.4.201)
 	if zeus_alive() and Vector2(at.x - zeus.position.x, at.z - zeus.position.z).length() <= Config.POWER_NEAR_ZEUS:
 		cost = int(cost * (1.0 - Config.POWER_NEAR_DISCOUNT))
 	return cost
@@ -3116,6 +3116,11 @@ func _tick_weather(delta: float) -> void:
 		return
 	if Biomes.weather != "":
 		weather_left -= delta
+		if Biomes.WEATHER[Biomes.weather].get("bolts", false):
+			_bolt_in -= delta
+			if _bolt_in <= 0.0:
+				_bolt_in = _rng.randf_range(Config.STORM_BOLT_EVERY[0], Config.STORM_BOLT_EVERY[1])
+				storm_bolt()
 		if weather_left <= 0.0:
 			end_weather()
 		return
@@ -3125,6 +3130,19 @@ func _tick_weather(delta: float) -> void:
 	weather_in -= delta
 	if weather_in <= 0.0:
 		start_weather(kinds[_rng.randi() % kinds.size()])
+
+var _bolt_in := 5.0
+
+## Thunderstorm: a stray bolt hits a raider somewhere in your temple, or the open ground.
+func storm_bolt() -> Enemy:
+	var pool: Array = enemies.filter(func(e): return is_instance_valid(e) and not e.dead and not e.guard and map.is_revealed(e.cell()))
+	if pool.is_empty():
+		return null
+	var e: Enemy = pool[_rng.randi() % pool.size()]
+	e.take_damage(Config.LIGHTNING_DAMAGE * Config.STORM_BOLT_DAMAGE)
+	Effects.lightning(self, e.position)
+	Sfx.at("lightning", e.position, -4.0)
+	return e
 
 func start_weather(w: String) -> void:
 	Biomes.weather = w
