@@ -170,6 +170,7 @@ func _setup_net_chat() -> void:
 	if net == null or not net.is_online():
 		return
 	net.chat_received.connect(_on_net_chat)
+	net.ping_received.connect(_on_net_ping)
 	_chat_box = LineEdit.new()
 	_chat_box.placeholder_text = "Say something to everyone (Enter sends, Esc closes)"
 	_chat_box.anchor_left = 0.5
@@ -191,6 +192,13 @@ func _setup_net_chat() -> void:
 			_chat_box.accept_event())
 	panel.get_parent().add_child(_chat_box)
 
+func _on_net_ping(who: String, at: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	Effects.ring(self, at + Vector3(0, 0.05, 0), 1.2, Color(0.5, 1.0, 0.7, 0.95))
+	Sfx.ui("chime", -6.0)
+	announce("%s points here (J to look)." % who, Color(0.6, 1.0, 0.75), at)
+
 func _on_net_chat(who: String, text: String) -> void:
 	if is_inside_tree():
 		announce(("%s: %s" % [who, text]) if who != "" else text, Color(0.75, 1.0, 0.85))
@@ -205,6 +213,7 @@ func open_chat() -> bool:
 func _exit_tree() -> void:
 	if NetSession.current and NetSession.current.chat_received.is_connected(_on_net_chat):
 		NetSession.current.chat_received.disconnect(_on_net_chat)
+		NetSession.current.ping_received.disconnect(_on_net_ping)
 
 func _begin_watching() -> void:
 	## LAN watch (v0.4.205): drop our own units; the host's arrive with the first snapshot.
@@ -2362,6 +2371,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				cycle_speed()
 			elif act == "mute":
 				announce("Sound off." if sfx.toggle_mute() else "Sound on.")
+		return
+	if event is InputEventMouseButton and event.pressed and NetSession.current and NetSession.current.is_online() \
+			and ((event.button_index == MOUSE_BUTTON_LEFT and event.alt_pressed) or (watching and event.button_index == MOUSE_BUTTON_MIDDLE)):
+		NetSession.current.ping(_ground_point(event.position))   # LAN: show everyone this spot (v0.4.207)
 		return
 	if event is InputEventMouseButton:
 		var c := _mouse_cell(event.position)

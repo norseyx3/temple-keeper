@@ -7,6 +7,7 @@ extends Node
 signal roster_changed
 signal chat_received(who: String, text: String)
 signal status_changed(text: String)
+signal ping_received(who: String, at: Vector3)
 
 static var current: NetSession
 
@@ -127,6 +128,27 @@ func _chat_up(text: String) -> void:
 @rpc("authority", "reliable")
 func _chat(who: String, text: String) -> void:
 	chat_received.emit(who, text)
+
+## Alt+click (or a watcher's middle click): everyone sees a ring there (v0.4.207).
+func ping(at: Vector3) -> void:
+	if not is_online():
+		return
+	if multiplayer.is_server():
+		_ping.rpc(my_name, at.x, at.z)
+		ping_received.emit(my_name, Vector3(at.x, 0, at.z))
+	else:
+		_ping_up.rpc_id(1, at.x, at.z)
+
+@rpc("any_peer", "reliable")
+func _ping_up(x: float, z: float) -> void:
+	if multiplayer.is_server():
+		var who: String = players.get(multiplayer.get_remote_sender_id(), "?")
+		_ping.rpc(who, x, z)
+		ping_received.emit(who, Vector3(x, 0, z))
+
+@rpc("authority", "reliable")
+func _ping(who: String, x: float, z: float) -> void:
+	ping_received.emit(who, Vector3(x, 0, z))
 
 func _say_local(who: String, text: String) -> void:
 	chat_received.emit(who, text)

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.207: Pings (iteration)
+- **Pings** in LAN play. **Alt+click** (or a watcher's middle click) puts a green ring on that spot for everyone, with a chime and a message. Press **J** to jump the camera there. Handy for "raiders coming from here!". Checked over the network.
+
 ## v0.4.206: Chat in game (iteration)
 - **Chat in game** during LAN play. Press **Enter**, type, and press Enter again to send (Esc closes). Messages, including who joined or left, show as announcements for everyone. Checked with two games on one machine, chatting both ways.
 

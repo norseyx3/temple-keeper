@@ -13,6 +13,7 @@ func _init():
 	await create_timer(8.0).timeout
 	var g = current_scene
 	net.say("hi from the watcher")
+	net.ping(Vector3(3, 0, 4))
 	await create_timer(1.0).timeout
 	if g:
 		print("client: acolytes %d followers %d enemies %d offerings %d mirror %d" % [g.acolytes.size(), g.followers.size(), g.enemies.size(), g.offerings, g.mirror.size()])
