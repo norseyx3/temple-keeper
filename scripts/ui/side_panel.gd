@@ -47,7 +47,8 @@ func setup(g: Node) -> void:
 	sb.content_margin_right = 10
 	sb.content_margin_top = 10
 	sb.content_margin_bottom = 10
-	add_theme_stylebox_override("panel", sb)
+	var art := UiArt.box("panel")
+	add_theme_stylebox_override("panel", art if art else sb)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var col := VBoxContainer.new()
@@ -75,7 +76,7 @@ func setup(g: Node) -> void:
 	minimap.texture = _tex
 
 	# Resources.
-	_offer_label = _label(col, "", 16, GOLD)
+	_offer_label = _label(_icon_row(col, "gold"), "", 16, GOLD)
 	_offer_bar = ProgressBar.new()
 	_offer_bar.show_percentage = false
 	_offer_bar.custom_minimum_size = Vector2(0, 8)
@@ -83,7 +84,7 @@ func setup(g: Node) -> void:
 	fill.bg_color = GOLD
 	_offer_bar.add_theme_stylebox_override("fill", fill)
 	col.add_child(_offer_bar)
-	_faith_label = _label(col, "", 16, FAITH)
+	_faith_label = _label(_icon_row(col, "faith"), "", 16, FAITH)
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
 	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -157,6 +158,22 @@ func _label(parent: Control, text: String, size: int, color: Color) -> Label:
 	parent.add_child(l)
 	return l
 
+## A row with Hya's icon (if drawn) in front, for a resource label.
+func _icon_row(parent: Control, icon_name: String) -> Control:
+	var t := UiArt.icon(icon_name)
+	if t == null:
+		return parent
+	var row := HBoxContainer.new()
+	var tr := TextureRect.new()
+	tr.texture = t
+	tr.name = "Icon"
+	tr.custom_minimum_size = Vector2(UiArt.ICON_MAX, UiArt.ICON_MAX)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(tr)
+	parent.add_child(row)
+	return row
+
 func _button(text: String, toggle := false) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -184,6 +201,7 @@ func _rooms_tab() -> Control:
 		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]]
 		b.pressed.connect(func(): game.set_room_tool(r))
+		UiArt.put_icon(b, str(Rooms.INFO[r]["art"]))
 		row.add_child(b)
 		var n := Label.new()
 		n.custom_minimum_size = Vector2(20, 0)
@@ -207,8 +225,10 @@ func _rooms_tab() -> Control:
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
 	tools.add_child(sell)
 	_room_buttons[Rooms.SELL] = sell
+	UiArt.put_icon(sell, "sell")
 	var dig := _button("Esc  Dig", false)
 	dig.pressed.connect(func(): game.set_room_tool(-1))
+	UiArt.put_icon(dig, "dig")
 	tools.add_child(dig)
 	box.add_child(tools)
 	return box
@@ -222,6 +242,7 @@ func _powers_tab() -> Control:
 		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = Powers.INFO[p]["help"]
 		b.pressed.connect(func(): game.select_power(p))
+		UiArt.put_icon(b, UiArt.snake(Powers.INFO[p]["label"]))
 		box.add_child(b)
 		_power_buttons[p] = b
 	var hint := Label.new()
@@ -244,6 +265,7 @@ func _powers_tab() -> Control:
 		b.add_theme_font_size_override("font_size", 11)
 		b.tooltip_text = Blessings.INFO[id]["help"]
 		b.pressed.connect(func(): game.buy_blessing(id))
+		UiArt.put_icon(b, "blessing_" + str(id))
 		grid.add_child(b)
 		_blessing_buttons[id] = b
 	return box

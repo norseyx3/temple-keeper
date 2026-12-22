@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.191: Slots for your UI art (iteration)
+- **Your UI art.** Drop PNGs into `art/ui/` and the game uses them in the title screen, side panel, pause menu, Map Builder and popups. Any piece you haven't drawn keeps the current look.
+  - 9-slice frames that stretch to fit: `panel`, `button` (+ `button_hover`, `button_pressed`, `button_disabled`), `tab` (+ `tab_off`, `tab_hover`), `bar` + `bar_fill`, `tooltip`.
+  - Icons in `art/ui/icons/` show on the room, trap, power, blessing, Dig and Sell buttons, and beside Offerings and Faith.
+  - `art/ui/font.ttf` or `.otf` replaces the font everywhere.
+  - Pixel art stays crisp (no blur) once any UI art is present.
+- **Starter templates** in `docs/ui_templates/`: a plain bronze frame for every piece at the right size, two sample icons, and a slicing guide.
+- Art guide: new "UI elements" section with sizes, the 6-pixel border rule, every icon name, and free pixel fonts.
+
 ## v0.4.190: Biome weather (iteration)
 - **Weather events.** Most biomes now get passing weather every 3 to 6 minutes, lasting a minute or more:
   - Sandstorm (Desert): everyone walks 25% slower.

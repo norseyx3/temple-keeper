@@ -37,6 +37,7 @@ var _popup: Control
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	Settings.ensure_loaded()
+	UiArt.apply(get_tree())
 	anchor_right = 1.0
 	anchor_bottom = 1.0
 	d = current if not current.is_empty() else MapFile.blank()

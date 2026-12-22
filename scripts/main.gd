@@ -81,6 +81,7 @@ var _focus_index := -1
 
 
 func _ready() -> void:
+	UiArt.apply(get_tree())
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keeps input and the panel alive while paused
 	Blessings.active.clear()
 	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed

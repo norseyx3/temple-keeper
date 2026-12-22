@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.190"
+const VERSION := "v0.4.191"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -32,6 +32,7 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	add_child(Sfx.new())   # the menu can click, and the Sound Test can play everything
 	Music.ensure(get_tree())
+	UiArt.apply(get_tree())
 	Music.play_mood("title", true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	anchor_right = 1.0

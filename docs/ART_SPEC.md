@@ -74,6 +74,7 @@ In rough order of how much screen they cover:
 3. `poseidon_floor.png`, `poseidon_throne.png`.
 4. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
 5. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder`.
+6. UI: `panel`, `button` (+ hover/pressed), then icons `gold`, `faith` and the starting rooms. See "UI elements".
 
 ## Style guide
 
@@ -114,12 +115,52 @@ Open the project in Godot once after adding or changing PNGs so it imports them 
 | For | Start with | Also good | Notes |
 |---|---|---|---|
 | Tiles and textures | LibreSprite (what you use) | Pixelorama | 32x32, load `temple.gpl` for the palette. |
+| UI pieces and icons | LibreSprite | Pixelorama | See "UI elements" below: frames are 9-slice with a 6-pixel border, icons 16x16. |
 | 3D models | **Blockbench** (blockbench.net) | Blender (powerful, much harder), MagicaVoxel (voxel models) | Blockbench matches the pixel style and exports `.glb`. See "3D models" below. |
 | Sound effects | **ChipTone** (sfbgames.itch.io/chiptone, runs in the browser) | jsfxr (browser), Audacity (record and edit) | Record real sounds (stone scrapes, cloth, your voice) on your phone, then trim them in Audacity. |
 | Music | **GarageBand** (free on iPhone, iPad and Mac) or **BandLab** (browser and phone) | Bosca Ceoil Blue (simplest), LMMS (full free studio, Windows) with the free Surge XT synth | Export `.ogg` or `.wav`; see docs/SOUND_SPEC.md for names and lengths. |
 | Voice-over | Your phone's voice memo app + Audacity | | Quiet room, phone 20 cm from your mouth; trim and normalise in Audacity. |
 
 **Steam and licences:** anything you make yourself is fine. Sounds from free libraries are only safe if they're CC0 (public domain), for example Freesound.org with the "Creative Commons 0" filter. Keep a note of any you use.
+
+## UI elements
+
+The menus, side panel, tabs, bars and tooltips can all use your art (v0.4.191). Put PNGs in `art/ui/`. Anything you haven't drawn keeps the current look, so you can do one piece at a time and see it in the game straight away.
+
+**Starter templates** are in `docs/ui_templates/` at the right sizes (a plain bronze frame). Copy one into `art/ui/`, open it in LibreSprite and paint over it.
+
+### Frames (9-slice)
+
+These stretch to any size. The outer **6 pixels on each side stay as drawn**: corners never stretch, the edges stretch along their length, and the middle fills the rest (see `docs/ui_templates/slicing_guide.png`). Keep detail like rivets and corner ornaments inside those 6 pixels, and keep the middle plain or a soft repeating texture.
+
+| File | What it is | Template size |
+|---|---|---|
+| `panel.png` | Side panel, pause menu, popups and the tab page | 24x24 |
+| `button.png` | Every button. If you only draw this one, it's used for all states | 24x16 |
+| `button_hover.png` | Mouse over a button | 24x16 |
+| `button_pressed.png` | Held down, or a selected tool | 24x16 |
+| `button_disabled.png` | Can't be used yet (locked or too expensive) | 24x16 |
+| `tab.png`, `tab_off.png`, `tab_hover.png` | The Rooms / Powers / Followers tabs: chosen, not chosen, mouse over | 24x16 |
+| `bar.png`, `bar_fill.png` | Progress bars: the empty back and the fill | 16x8 |
+| `tooltip.png` | Tooltip background | 24x24 |
+
+Sizes can be bigger (for example 48x32 for a fancier button). Just keep the 6-pixel border rule. Text is drawn on top in light cream, so keep middles fairly dark.
+
+### Icons
+
+Put them in `art/ui/icons/`. **16x16** is the size to start with. Up to 24x24 works too. Use a transparent background and a 1-pixel dark outline so they read on any button. They appear in front of the button's text.
+
+- Resources: `gold`, `faith` (templates included)
+- Tools: `dig`, `sell`
+- Rooms and traps: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`, `room_prison`, `room_door`, `room_range`, `room_forge`, `room_sentry`, `bridge`, `room_statue`, `trap_spikes`, `trap_fire`, `trap_boulder`, `trap_gaze`
+- Powers: `lightning_bolt`, `summon_acolyte`
+- Blessings: `blessing_walls`, `blessing_groves`, `blessing_bronze`, `blessing_pilgrims`, `blessing_hearth`, `blessing_anvil`, `blessing_aegis`, `blessing_thunder`
+
+A good first set is `gold`, `faith` and the five starting rooms (`room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`), since those are always on screen.
+
+### Font
+
+Put a `font.ttf` or `font.otf` in `art/ui/` and every piece of text uses it. Free pixel fonts with game-friendly licences: search "pixel font" on fonts.google.com (for example **Pixelify Sans** or **Silkscreen**, both OFL) or itch.io (check that the licence allows commercial use). Pixel fonts usually look best at sizes that are multiples of their design size.
 
 ## Biomes
 
@@ -223,6 +264,5 @@ These are still built from simple 3D shapes in code. The game can't load art for
 - **Room furniture:** beds, olive trees, altars, training dummies, archery targets, anvil and hearth, cages, the Statue of Zeus, the Pilgrim Gate, both Thrones, Bronze Door frame.
 - **Trap pieces:** spikes, fire jet, Gorgon head, boulder.
 - **Pickups and effects:** gold piles, olives, spoils, lightning, petrified statues.
-- **Interface:** room and power icons for the side panel (likely 24x24 or 32x32).
 
 Tell Claude when you start on one, and the game gets a loader for it first.

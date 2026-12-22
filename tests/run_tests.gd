@@ -225,6 +225,7 @@ func _run() -> void:
 	_matte(main)
 	_decor(main)
 	_weather(main)
+	_ui_art(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -1939,6 +1940,39 @@ func _decor(main) -> void:
 		check(SurfaceDecor.mesh(k).get_surface_count() > 0, "Feature %s has a shape" % k)
 	var c: Vector2i = main.map.throne_cells[4]
 	check(main.map._decor_at(c + Vector2i(0, 0), false).is_empty() or main.map.get_tile(c) != Tiles.ROCK, "No features on open floor")
+
+func _ui_art(main) -> void:
+	## UI art slots (v0.4.191): no files means no theme; files are picked up.
+	UiArt.clear_cache()
+	check(UiArt.theme() == null, "No UI art: the built-in look stays")
+	var d := "user://test_ui/"
+	DirAccess.make_dir_recursive_absolute(d + "icons")
+	var img := Image.create(24, 24, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.6, 0.45, 0.2))
+	for n in ["panel", "button", "icons/gold", "icons/room_treasury", "icons/lightning_bolt"]:
+		img.save_png(d + n + ".png")
+	UiArt.dir = d
+	UiArt.clear_cache()
+	var th := UiArt.theme()
+	check(th != null and th.has_stylebox("normal", "Button") and th.has_stylebox("hover", "Button"), "A button picture styles every button state")
+	check(th != null and th.has_stylebox("panel", "PanelContainer"), "The panel picture is used")
+	check(UiArt.icon("gold") != null and UiArt.icon("faith") == null, "Icons load by name")
+	var b := Button.new()
+	UiArt.put_icon(b, "room_treasury")
+	check(b.icon != null, "Room buttons get their icon")
+	b.free()
+	var layer := CanvasLayer.new()
+	main.add_child(layer)
+	UiArt.apply(main.get_tree())
+	var b2 := Button.new()
+	layer.add_child(b2)
+	check(b2.get_theme_stylebox("normal") is StyleBoxTexture, "Buttons on the HUD layer use the button picture")
+	layer.queue_free()
+	main.get_tree().node_added.disconnect(UiArt._adopt)
+	main.get_tree().root.theme = null
+	check(UiArt.icon_names().has("lightning_bolt") and UiArt.icon_names().has("blessing_walls"), "Icon names cover powers and blessings")
+	UiArt.dir = UiArt.DIR
+	UiArt.clear_cache()
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.
