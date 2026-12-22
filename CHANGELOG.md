@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.192: Twelve-biome campaign (iteration)
+- **The campaign now passes through all twelve biomes:** Temple caverns, Mediterranean, Plains, Forest, Desert, Beach, Jungle, Snow, Outdoors, Lava, Volcano, and finally Under the sea in Poseidon's home waters for level 12. After that it starts the round again, harder each time.
+  - Earlier it cycled through six. Saves keep the biome they started in.
+  - The order is easy to change (one line in scripts/biomes.gd).
+- The side panel shows any current weather and how many seconds it has left.
+
 ## v0.4.191: Slots for your UI art (iteration)
 - **Your UI art.** Drop PNGs into `art/ui/` and the game uses them in the title screen, side panel, pause menu, Map Builder and popups. Any piece you haven't drawn keeps the current look.
   - 9-slice frames that stretch to fit: `panel`, `button` (+ `button_hover`, `button_pressed`, `button_disabled`), `tab` (+ `tab_off`, `tab_hover`), `bar` + `bar_fill`, `tooltip`.

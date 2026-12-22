@@ -1828,7 +1828,7 @@ func _models(main, home: Vector2i) -> void:
 
 func _biomes() -> void:
 	## Biomes (v0.4.180): campaign order, natural tiles only, map files keep the biome.
-	check(Biomes.for_level(1) == "temple" and Biomes.for_level(2) == "desert", "Campaign biomes by level")
+	check(Biomes.for_level(1) == "temple" and Biomes.for_level(2) == "mediterranean" and Biomes.for_level(12) == "underwater", "Campaign biomes by level")
 	check(Biomes.group("res://art/tiles/rock_top_2.png") == "rock_top" and Biomes.group("res://art/tiles/zeus_floor.png") == "", "Only natural tiles recolour")
 	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.5, 0.5, 0.5))

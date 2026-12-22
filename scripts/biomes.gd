@@ -14,7 +14,9 @@ const NAMES := {"temple": "Temple caverns", "desert": "Desert", "snow": "Snow", 
 	"jungle": "Jungle", "beach": "Beach", "volcano": "Volcano", "forest": "Forest", "plains": "Plains"}
 ## Temple level -> biome. A design choice that is easy to change (v0.4.180): Poseidon's
 ## underwater home comes last in the first run, then it cycles.
-const CAMPAIGN := ["temple", "desert", "snow", "lava", "outdoor", "underwater"]
+## v0.4.192: all twelve, from Zeus's Greek home out to Poseidon's sea for the finale.
+const CAMPAIGN := ["temple", "mediterranean", "plains", "forest", "desert", "beach",
+	"jungle", "snow", "outdoor", "lava", "volcano", "underwater"]
 
 ## Per biome: three-stop colour ramps by brightness (dark, mid, light) for each natural tile
 ## group, plus how much of the original colour survives, and the scene settings.
