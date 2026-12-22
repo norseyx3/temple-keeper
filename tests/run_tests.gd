@@ -1823,6 +1823,18 @@ func _models(main, home: Vector2i) -> void:
 	a._walked = true
 	a._tick_model()
 	check(a._clip == "walk", "Walk plays while moving (%s)" % a._clip)
+	check(a._anim.get_animation(a._clips["walk"]).loop_mode == Animation.LOOP_LINEAR, "Walk loops (v0.4.220)")
+	if a._clips.has("attack"):
+		check(a._anim.get_animation(a._clips["attack"]).loop_mode == Animation.LOOP_NONE, "Attack plays once")
+	var part: Node3D = null
+	for n in a._rest:
+		if n is Node3D and not n is Skeleton3D:
+			part = n
+			break
+	if part:
+		part.position += Vector3(0, 0.5, 0)
+		a._play("idle")
+		check(part.position.is_equal_approx(a._rest[part].origin), "A clip change puts parts back to rest")
 	a._walked = false
 	a._lunge = 1.0
 	a._tick_model()

@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.220: Model animations loop and reset (iteration)
+- **Fix (models):** a unit model's `idle`, `walk` and `work` clips played once and then froze, because .glb files carry no loop setting. The game now loops those three itself; `attack` and `die` still play once. Names like `loop_walk` keep working.
+- **Fix (models):** when a clip didn't move a part (for example idle not touching the legs), the part kept its pose from the last clip, so legs could stay stuck mid-stride after walking. Every part now goes back to its rest pose when the clip changes.
+- ART_SPEC.md's animation section says so. Both bugs were found while testing a sample Acolyte model for the Blockbench guide.
+
 ## v0.4.219: Hya's Forge, Sentry and doorway floors (iteration)
 - **Hya's Forge floor** (`room_forge.png`): red panels with an iron X and cross channels that join up into a lattice across the room. Claude made it about 25% lighter (Hya: "maybe make lighter if it's too dark"), added fine grit and a few faint embers in the red panels.
 - **Hya's Sentry Post floor** (`room_sentry.png`): a framed flagstone with a round boss for the post. Fine grit added.

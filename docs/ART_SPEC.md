@@ -240,7 +240,7 @@ Units, furniture and props are still plain shapes built in code. Models are the 
 
 ### Animations (for units)
 
-Name them exactly like this in Blockbench's Animate tab so the game can find them. Loop the first three.
+Name them exactly like this in Blockbench's Animate tab so the game can find them. The game loops `idle`, `walk` and `work` by itself (v0.4.220), so loop settings in Blockbench don't matter. The names `loop_idle`, `loop_walk` and `loop_work` work too. A part a clip doesn't move goes back to its rest pose, so legs don't stay stuck mid-stride after walking.
 
 | Name | Length | What |
 |---|---|---|

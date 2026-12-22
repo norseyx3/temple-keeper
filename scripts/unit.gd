@@ -30,6 +30,7 @@ var _bar_height := 1.2
 # Hya's 3D model, when art/models/<model_name()>.glb exists (v0.4.179)
 var model: Node3D = null
 var _anim: AnimationPlayer = null
+var _rest := {}   # model part -> its transform at load (Skeleton3D -> "skeleton")
 var _clips := {}          # idle/walk/work/attack/die -> clip name in the file
 var _clip := ""
 var _shapes: Node3D = null   # the code-built shapes, hidden while a model shows
@@ -64,6 +65,20 @@ func apply_model() -> void:
 	add_child(model)
 	_anim = Models.find_player(model)
 	_clips = Models.anim_names(_anim)
+	# glTF has no loop flag: idle, walk and work loop; attack and die play once (v0.4.220).
+	for a in ["idle", "walk", "work"]:
+		if _clips.has(a):
+			_anim.get_animation(_clips[a]).loop_mode = Animation.LOOP_LINEAR
+	# Each part's rest pose, so a clip that doesn't move a part puts it back (v0.4.220).
+	_rest.clear()
+	var todo: Array = model.get_children()
+	while not todo.is_empty():
+		var part: Node = todo.pop_back()
+		if part is Node3D:
+			_rest[part] = part.transform
+		if part is Skeleton3D:
+			_rest[part] = "skeleton"
+		todo.append_array(part.get_children())
 	_play("idle")
 
 func _play(a: String, restart := false) -> void:
@@ -72,6 +87,13 @@ func _play(a: String, restart := false) -> void:
 	if _clip == a and not restart:
 		return
 	_clip = a
+	for n in _rest:
+		if not is_instance_valid(n):
+			continue
+		if n is Skeleton3D:
+			n.reset_bone_poses()
+		else:
+			n.transform = _rest[n]
 	_anim.play(_clips[a], 0.15)
 
 func _tick_model() -> void:
