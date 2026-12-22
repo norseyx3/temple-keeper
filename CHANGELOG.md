@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.211: Weather option, Options fits (iteration)
+- **Weather events** can be turned off in Options, for calmer games or fair map testing.
+- The Options panel had grown taller than the screen, which hid Controls and Done. It now fits the screen and scrolls if needed, and Controls and Done are always visible.
+- Balance check after the night's changes: level 3 (Plains) won at minute 12, level 5 (Desert) won once and lost once, and level 5 in the Temple biome won at minute 10. That's within the bot's normal ups and downs.
+
 ## v0.4.210: Window icon, pause when away (iteration)
 - **Window icon slot:** `art/ui/icon.png` (32x32 or 64x64) becomes the game window's taskbar icon. It's in the art guide and Art check.
 - **Pauses when you switch windows** (alt-tab), so the temple waits for you. You can turn this off in Options. It never pauses in LAN games.

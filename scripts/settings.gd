@@ -13,6 +13,7 @@ static var edge_scroll := true    # move the camera when the mouse touches the s
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
+static var weather_events := true   # biome weather (v0.4.211)
 static var pause_unfocused := true   # pause when you switch to another window (v0.4.210)
 static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
@@ -47,13 +48,14 @@ static func ensure_loaded() -> void:
 		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
 		ui_scale = clampf(float(d.get("ui_scale", ui_scale)), 0.75, 1.5)
 		pause_unfocused = bool(d.get("pause_unfocused", pause_unfocused))
+		weather_events = bool(d.get("weather_events", weather_events))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -140,19 +142,27 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
-	panel.anchor_top = 0.5
-	panel.anchor_bottom = 0.5
-	panel.position = Vector2(-200, -150)
-	panel.custom_minimum_size = Vector2(400, 0)
+	panel.anchor_top = 0.06
+	panel.anchor_bottom = 0.94
+	panel.position = Vector2(-230, 0)
+	panel.custom_minimum_size = Vector2(460, 0)
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
 	var title := Label.new()
 	title.text = "Options"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 24)
-	box.add_child(title)
+	outer.add_child(title)
+	var scroll := ScrollContainer.new()   # scrolls if the window is short or the Interface size big
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
 	box.add_child(_slider_row("Music volume", 0.0, 1.0, 0.05, music_volume, func(v): music_volume = v))
 	box.add_child(_check("Stand-in music where no track exists yet", placeholder_music, func(on):
@@ -186,6 +196,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	drow.add_child(dopt)
 	box.add_child(drow)
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_check("Weather events (storms, heatwaves...)", weather_events, func(on): weather_events = on))
 	box.add_child(_check("Pause when the game isn't the active window", pause_unfocused, func(on): pause_unfocused = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
@@ -202,7 +213,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 			if is_instance_valid(panel):
 				panel.visible = true
 		panel.get_parent().add_child(cp))
-	box.add_child(keys)
+	outer.add_child(keys)
 	var done := Button.new()
 	done.text = "Done"
 	done.focus_mode = Control.FOCUS_NONE
@@ -211,7 +222,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 		panel.queue_free()
 		if on_close.is_valid():
 			on_close.call())
-	box.add_child(done)
+	outer.add_child(done)
 	return panel
 
 static func _slider_row(label: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> Control:

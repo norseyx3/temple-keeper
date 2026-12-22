@@ -3218,7 +3218,7 @@ var _weather_fx: GPUParticles3D
 
 func _tick_weather(delta: float) -> void:
 	var kinds: Array = Biomes.BIOME_WEATHER.get(Biomes.current, [])
-	if kinds.is_empty():
+	if kinds.is_empty() or (not Settings.weather_events and Biomes.weather == ""):
 		return
 	if Biomes.weather != "":
 		weather_left -= delta
