@@ -109,9 +109,25 @@ Open the project in Godot once after adding or changing PNGs so it imports them 
 - Fortified walls now fill in the corner where two fortified walls meet, so `zeus_wall_top.png` and `zeus_wall_side.png` show up as solid runs. Make sure their edges tile cleanly in every direction.
 - Keep wall sides darker at the very bottom row only if you like a grounded look; avoid a light direction otherwise.
 
+## Tools (all free)
+
+| For | Start with | Also good | Notes |
+|---|---|---|---|
+| Tiles and textures | LibreSprite (what you use) | Pixelorama | 32x32, load `temple.gpl` for the palette. |
+| 3D models | **Blockbench** (blockbench.net) | Blender (powerful, much harder), MagicaVoxel (voxel models) | Blockbench matches the pixel style and exports `.glb`. See "3D models" below. |
+| Sound effects | **ChipTone** (sfbgames.itch.io/chiptone, runs in the browser) | jsfxr (browser), Audacity (record and edit) | Record real sounds (stone scrapes, cloth, your voice) on your phone, then trim them in Audacity. |
+| Music | **GarageBand** (free on iPhone, iPad and Mac) or **BandLab** (browser and phone) | Bosca Ceoil Blue (simplest), LMMS (full free studio, Windows) with the free Surge XT synth | Export `.ogg` or `.wav`; see docs/SOUND_SPEC.md for names and lengths. |
+| Voice-over | Your phone's voice memo app + Audacity | | Quiet room, phone 20 cm from your mouth; trim and normalise in Audacity. |
+
+**Steam and licences:** anything you make yourself is fine. Sounds from free libraries are only safe if they're CC0 (public domain), for example Freesound.org with the "Creative Commons 0" filter. Keep a note of any you use.
+
 ## Biomes
 
 Levels can be Temple caverns, Desert, Snow, Lava, Under the sea, Outdoors, Mediterranean, Jungle, Beach, Volcano, Forest or Plains (v0.4.180, more in v0.4.187). The game recolours the natural tiles (rock, dirt, bedrock, water) for each biome, so nothing is needed. To draw your own version, put a PNG with the same name in `art/tiles/<biome>/`, for example `art/tiles/snow/rock_top.png` or `art/tiles/lava/water.png`. Folder names: `desert`, `snow`, `lava`, `underwater`, `outdoor`, `mediterranean`, `jungle`, `beach`, `volcano`, `forest`, `plains`. Floors, walls and rooms keep their art in every biome.
+
+## Surface features
+
+Groves, peaks, dunes, ice spikes, coral and more stand on the uncut rock in clusters that fit the biome, and vanish as you dig (v0.4.189). They're simple shapes for now. To replace one, export `art/models/decor_<name>.glb`. Names: `stalagmite`, `big_stalagmite`, `crystal`, `dune`, `spire`, `pine`, `ice_spike`, `obsidian`, `vent`, `coral`, `kelp`, `tree`, `bush`, `boulder`, `olive`, `cypress`, `palm`, `grass`, `fern`, `mountain` (on bedrock). Keep them inside one tile and under about 16 Blockbench units tall, except mountains.
 
 ## Sounds and music
 

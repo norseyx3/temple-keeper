@@ -13,18 +13,34 @@ uniform bool use_tex = true;
 uniform float edge_dark = 0.5;
 uniform float corner_dark = 0.38;
 uniform float top_band = 0.34;
-uniform float unexplored_dark = 0.55;   // INSTANCE_CUSTOM.b = 1: the player hasn't seen this block yet
+uniform float unexplored_dark = 0.55;
+uniform float unexplored_note = 0.0;   // INSTANCE_CUSTOM.b = 1: the player hasn't seen this block yet
+uniform float specular = 0.5;   // 0 with the "less shiny" option (v0.4.189)
+uniform float macro = 0.18;     // large soft patches of lighter and darker rock (v0.4.189)
 
 varying vec3 n_model;
 varying flat int top_mask;
 varying flat int side_mask;
 varying float hidden;
+varying vec2 cell;
 
 void vertex() {
 	n_model = NORMAL;
 	top_mask = int(INSTANCE_CUSTOM.r + 0.5);
 	side_mask = int(INSTANCE_CUSTOM.g + 0.5);
 	hidden = INSTANCE_CUSTOM.b;
+	cell = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz;
+}
+
+float hash2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 float step_dark(float px, float strength) {
@@ -49,6 +65,10 @@ void fragment() {
 		if ((side_mask & (1 << (face * 2))) != 0) dark = max(dark, step_dark(col * 0.75, corner_dark));
 		if ((side_mask & (1 << (face * 2 + 1))) != 0) dark = max(dark, step_dark((31.0 - col) * 0.75, corner_dark));
 	}
+	// Per tile (whole cells, so each block stays one flat pixel-art tone), patchy at map scale.
+	float m = value_noise(floor(cell) * 0.13) * 0.65 + value_noise(floor(cell) * 0.37 + 17.0) * 0.35;
+	c.rgb *= 1.0 + macro * (m - 0.5) * 2.0;
 	ALBEDO = c.rgb * (1.0 - dark) * (1.0 - unexplored_dark * hidden);
 	ROUGHNESS = 0.95;
+	SPECULAR = specular;
 }

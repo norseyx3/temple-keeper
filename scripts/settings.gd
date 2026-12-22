@@ -7,7 +7,8 @@ const PATH := "user://settings.json"
 
 static var volume := 0.8          # 0 = silent, 1 = full
 static var music_volume := 0.6    # background music (v0.4.178)
-static var placeholder_music := true   # play the generated lyre loop for moods with no music file
+static var placeholder_music := true
+static var matte := false         # "less shiny" lighting (v0.4.189)   # play the generated lyre loop for moods with no music file
 static var edge_scroll := true    # move the camera when the mouse touches the screen edge
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
@@ -34,6 +35,7 @@ static func ensure_loaded() -> void:
 		volume = clampf(float(d.get("volume", volume)), 0.0, 1.0)
 		music_volume = clampf(float(d.get("music_volume", music_volume)), 0.0, 1.0)
 		placeholder_music = bool(d.get("placeholder_music", placeholder_music))
+		matte = bool(d.get("matte", matte))
 		edge_scroll = bool(d.get("edge_scroll", edge_scroll))
 		camera_speed = clampf(float(d.get("camera_speed", camera_speed)), 0.25, 3.0)
 		show_pops = bool(d.get("show_pops", show_pops))
@@ -46,7 +48,7 @@ static func ensure_loaded() -> void:
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "edge_scroll": edge_scroll,
+		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
 			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness}))
 
 static func apply_brightness() -> void:
@@ -56,6 +58,7 @@ static func apply_brightness() -> void:
 		env.adjustment_enabled = true
 		env.adjustment_brightness = brightness
 		env.adjustment_saturation = 1.0 + (1.0 - brightness) * 0.4
+		env.glow_intensity = 0.3 if matte else 0.6
 
 static func apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -149,6 +152,11 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 			Music.current.mood = ""
 			Music.current.set_mood(m, true)))
 	box.add_child(_slider_row("Brightness", 0.4, 1.3, 0.05, brightness, func(v): brightness = v; apply_brightness()))
+	box.add_child(_check("Less shiny (matte lighting)", matte, func(on):
+		matte = on
+		apply_brightness()
+		if on and Engine.get_main_loop() is SceneTree:
+			Matte.apply_all((Engine.get_main_loop() as SceneTree).root)))
 	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
 	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
 	var drow := HBoxContainer.new()

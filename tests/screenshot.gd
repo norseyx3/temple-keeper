@@ -15,6 +15,7 @@ func _run() -> void:
 	var main_script = load("res://scripts/main.gd")
 	main_script.biome_override = args[2] if args.size() > 2 and args[1] == "biome" else ""
 	main_script.tutorial = args.size() > 1 and args[1] == "tutorial"
+	Settings.matte = args.size() > 1 and args[1] == "matte"
 	var main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	var home: Vector2i = main.map.throne_cells[4]

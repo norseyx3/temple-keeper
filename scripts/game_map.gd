@@ -56,6 +56,8 @@ var _mark_layer: MultiMeshInstance3D
 var _preview_layer: MultiMeshInstance3D
 var _dirty := true
 var _prop_keys := {}
+var decor_seed := 1                      # surface features (v0.4.189)
+var _decor_noise: FastNoiseLite
 var _prop_offsets := {}
 
 
@@ -180,6 +182,8 @@ static func world_to_cell(p: Vector3) -> Vector2i:
 # ---------- level ----------
 
 func generate(seed_value: int = Config.LEVEL_SEED) -> void:
+	decor_seed = seed_value
+	_decor_noise = null
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	tiles.fill(Tiles.ROCK)
@@ -302,6 +306,8 @@ func _finish_setup() -> void:
 
 func load_custom(d: Dictionary) -> void:
 	## Builds a map made in the Map Builder (see MapFile). Size must already be set.
+	decor_seed = absi(hash(str(d.get("name", "")))) % 100000 + 7
+	_decor_noise = null
 	tiles = PackedInt32Array(d["tiles"])
 	cyclopean.clear()
 	bridge_count = 0
@@ -1067,6 +1073,19 @@ func _draw_bars() -> void:
 			mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(f, 1, 1)), pos))
 			i += 1
 
+func _decor_at(c: Vector2i, bedrock: bool) -> Array:
+	## Surface features in clusters (v0.4.189). Not next to open ground, so tunnel walls stay clear.
+	if _decor_noise == null:
+		_decor_noise = FastNoiseLite.new()
+		_decor_noise.seed = decor_seed
+		_decor_noise.frequency = 0.09
+	if not bedrock:
+		for d in _FACES:
+			var n := c + d
+			if in_bounds(n) and not Tiles.is_block(get_tile(n)) and is_revealed(n):
+				return []
+	return SurfaceDecor.pick(decor_seed, c, bedrock, _decor_noise)
+
 func _redraw() -> void:
 	update_reveal()
 	var per_key := {}
@@ -1092,6 +1111,10 @@ func _redraw() -> void:
 					continue   # the middle is the arrival pit, built by main.gd (v0.4.163)
 			elif Config.FOG_OF_WAR and revealed[y * width + x] == 0 and not Tiles.is_block(t):
 				key = "unknown"
+			if Config.SURFACE_DECOR and (t == Tiles.ROCK or t == Tiles.BEDROCK or key == "unknown"):
+				var dec := _decor_at(c, t == Tiles.BEDROCK)
+				if not dec.is_empty():
+					per_key["decor_" + dec[0]].append(Transform3D(dec[1].basis, cell_to_world(c) + dec[1].origin))
 			var vk := _variant_key(key, x, y)
 			if t == Tiles.FORTIFIED and _wall_tops:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c), wall_owner.get(c, 0))
@@ -1399,6 +1422,8 @@ func _build_layers() -> void:
 			offsets.append(parts[i][1])
 		_prop_keys[r] = keys
 		_prop_offsets[r] = offsets
+	for kind in SurfaceDecor.KINDS:
+		_layers["decor_" + kind] = _make_layer(SurfaceDecor.mesh(kind), false)
 	var pile := BoxMesh.new()
 	pile.size = Vector3(0.7, 0.5, 0.7)
 	var pm := StandardMaterial3D.new()
@@ -1545,11 +1570,13 @@ func _build_layers() -> void:
 	hover.material = TileArt.overlay_material(Color(0.4, 0.9, 1.0, 0.55))
 	_preview_layer = _make_layer(hover)
 
-func _make_layer(mesh: Mesh) -> MultiMeshInstance3D:
+func _make_layer(mesh: Mesh, custom := true) -> MultiMeshInstance3D:
 	var mmi := MultiMeshInstance3D.new()
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_custom_data = true   # block shading masks (shaders/block.gdshader)
+	# Block shading masks (shaders/block.gdshader). Off for vertex-coloured meshes: in the
+	# Compatibility renderer custom data blanks their vertex colours (v0.4.189).
+	mm.use_custom_data = custom
 	mm.mesh = mesh
 	mmi.multimesh = mm
 	add_child(mmi)

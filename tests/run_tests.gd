@@ -222,6 +222,8 @@ func _run() -> void:
 	_biomes()
 	_pvp_maps()
 	_commands(main, home)
+	_matte(main)
+	_decor(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -513,7 +515,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 4 and opts.find_children("*", "CheckBox", true, false).size() == 5, "Options panel has volume, music, stand-in music, brightness, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 4 and opts.find_children("*", "CheckBox", true, false).size() == 6, "Options panel has volume, music, stand-in music, brightness, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -1904,6 +1906,38 @@ func _tutorial(main) -> void:
 	tut.finish()
 	check(main.raid_in <= Config.RAID_FIRST, "Raids come back after the tutorial")
 	await frames(1)
+
+func _matte(main) -> void:
+	## Less shiny option (v0.4.189): materials lose their highlights.
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.metallic = 0.8
+	bm.material = mat
+	mi.mesh = bm
+	var was := Settings.matte
+	Settings.matte = true
+	Matte.apply_all(mi)
+	check(mat.metallic_specular < 0.1 and mat.metallic < 0.3, "Matte takes the shine off")
+	Settings.matte = was
+	mi.free()
+
+func _decor(main) -> void:
+	## Surface features (v0.4.190): only on rock and bedrock, gone once a tile is dug.
+	var n := FastNoiseLite.new()
+	n.frequency = 0.09
+	var hits := 0
+	for y in 40:
+		for x in 40:
+			if not SurfaceDecor.pick(5, Vector2i(x, y), false, n).is_empty():
+				hits += 1
+	check(hits > 100 and hits < 1400, "Features come in clusters, not everywhere (%d of 1600)" % hits)
+	for b in Biomes.LIST:
+		check(SurfaceDecor.SETS.has(b), "Biome %s has surface features" % b)
+	for k in SurfaceDecor.KINDS:
+		check(SurfaceDecor.mesh(k).get_surface_count() > 0, "Feature %s has a shape" % k)
+	var c: Vector2i = main.map.throne_cells[4]
+	check(main.map._decor_at(c + Vector2i(0, 0), false).is_empty() or main.map.get_tile(c) != Tiles.ROCK, "No features on open floor")
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

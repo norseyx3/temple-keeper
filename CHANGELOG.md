@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.189: Surface features, less shiny option (iteration)
+- **Surface features (Hya):** the uncut rock gets features in clusters that fit the biome: tree groves, olive trees and cypresses, pines, rocky boulders, dunes and sandstone spires, ice spikes, obsidian and smoking vents, coral and kelp, stalagmites and glowing crystals in the temple caverns. Mountains stand on the bedrock edge. They vanish as you dig, and they still hide unexplored tunnels.
+- **Less monotone rock:** soft, large patches of lighter and darker rock across the map, one tone per block so the pixel art stays crisp.
+- Replace any feature with your own model: `art/models/decor_<name>.glb` (names in the art guide).
+- **Less shiny option** (Options): takes the highlights and most of the metal sheen off everything and softens the glow and hand light.
+- **Art guide:** new "Tools (all free)" section for pixel art, 3D models, sound effects, music and voice-over, plus a note on CC0 sounds for Steam.
+
 ## v0.4.188: Biome music (iteration)
 - **Biome music:** `art/music/<biome>_<mood>.ogg` (for example `snow_calm.ogg`, `volcano_battle.ogg`) plays in that biome instead of the general track. Missing ones fall back. SOUND_SPEC.md lists the biome names.
 

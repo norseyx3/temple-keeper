@@ -88,6 +88,7 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	Biomes.set_biome(biome_now())
 	Net.reset()
+	Matte.watch(get_tree())
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -2676,7 +2677,7 @@ func _build_environment() -> void:
 	# The "hand of god" light that follows the mouse.
 	_cursor_light = OmniLight3D.new()
 	_cursor_light.light_color = Color(1.0, 0.85, 0.6)
-	_cursor_light.light_energy = 1.6
+	_cursor_light.light_energy = 0.9 if Settings.matte else 1.6
 	_cursor_light.omni_range = 6.0
 	add_child(_cursor_light)
 

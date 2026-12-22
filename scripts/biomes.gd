@@ -202,6 +202,7 @@ static func set_biome(b: String) -> void:
 		return
 	current = b
 	WallTiles.clear_cache()
+	SurfaceDecor.clear_cache()
 
 static func info() -> Dictionary:
 	return DEF.get(current, {})
