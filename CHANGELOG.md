@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.219: Hya's Forge, Sentry and doorway floors (iteration)
+- **Hya's Forge floor** (`room_forge.png`): red panels with an iron X and cross channels that join up into a lattice across the room. Claude made it about 25% lighter (Hya: "maybe make lighter if it's too dark"), added fine grit and a few faint embers in the red panels.
+- **Hya's Sentry Post floor** (`room_sentry.png`): a framed flagstone with a round boss for the post. Fine grit added.
+- **Hya's doorway floor** (`room_door.png`): paving with a dark threshold groove. The picture turns a quarter when the door sits in an east-west passage, so the threshold always runs across the way you walk through (`GameMap._passage_runs_east_west`, test added). Fine grit added.
+- Screenshot modes `forge`, `sentry` and `door`.
+
 ## v0.4.218: Hya's fonts, Statue and Range floors (iteration)
 - **Hya's fonts:** all text now uses **Inter Tight** (at a sturdy weight so it reads well on dark panels). Titles and headings use **Cinzel Decorative**: the side panel's "Temple of Zeus", the pause banner, Victory/Defeat, Options, Controls, the title-screen panels and the Map Builder. Both are free under the SIL Open Font License; the files and licences are in `fonts/` and the Credits list them. `art/ui/font.ttf` and the new `art/ui/title_font.ttf` slot still override them.
 - **Hya's marble Statue floor** (`room_statue.png`): white marble with grey veins and a green inlay with corner squares. The inlay only runs round the room's outline. Inside, a fill with the inlay painted out and the veins carried through is used. Claude added soft clouding to the marble (tools/statue_floor.py).

@@ -235,6 +235,7 @@ func _run() -> void:
 	_random_map(main)
 	_gods(main)
 	_flee_sight(main)
+	_door_turn(main)
 	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
@@ -2120,6 +2121,24 @@ func _net_mirror(main) -> void:
 	title.add_child(lp)
 	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
 	title.queue_free()
+
+func _door_turn(main) -> void:
+	## v0.4.219: a doorway's threshold runs across the passage.
+	var c: Vector2i = main.map.throne_cells[4] + Vector2i(0, -8)
+	var keep := {}
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var n: Vector2i = c + Vector2i(x, y)
+			keep[n] = main.map.get_tile(n)
+			main.map.tiles[n.y * main.map.width + n.x] = Tiles.CLAIMED if y == 0 else Tiles.FORTIFIED
+	check(main.map._passage_runs_east_west(c), "A door in an east-west corridor faces along it")
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var n: Vector2i = c + Vector2i(x, y)
+			main.map.tiles[n.y * main.map.width + n.x] = Tiles.CLAIMED if x == 0 else Tiles.FORTIFIED
+	check(not main.map._passage_runs_east_west(c), "and in a north-south one it doesn't turn")
+	for n in keep:
+		main.map.tiles[n.y * main.map.width + n.x] = keep[n]
 
 func _flee_sight(main) -> void:
 	## v0.4.215 (Hya): Acolytes don't run from a foe on the other side of the rock.

@@ -206,7 +206,7 @@ func _run() -> void:
 		await process_frame
 		main.rig.position = GameMap.cell_to_world(o + Vector2i(5, 4))
 		main.rig.zoom = 12.0
-	if args.size() > 1 and args[1] in ["prison", "statue", "range"]:
+	if args.size() > 1 and args[1] in ["prison", "statue", "range", "forge", "sentry"]:
 		# A 4x3 Penitentiary and an L-shaped one: cobbles line up, frame only round the outline.
 		var o: Vector2i = home + Vector2i(-12, -4)
 		main.offerings = 5000
@@ -216,14 +216,29 @@ func _run() -> void:
 		main.map.reveal_all()
 		for y in 3:
 			for x in 4:
-				main.place_room(o + Vector2i(x, y), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE}[args[1]])
+				main.place_room(o + Vector2i(x, y), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE, "forge": Rooms.FORGE, "sentry": Rooms.SENTRY}[args[1]])
 		for y in 5:
 			for x in 4:
 				if x < 2 or y >= 3:
-					main.place_room(o + Vector2i(5 + x, y + 2), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE}[args[1]])
+					main.place_room(o + Vector2i(5 + x, y + 2), {"prison": Rooms.PRISON, "statue": Rooms.STATUE, "range": Rooms.RANGE, "forge": Rooms.FORGE, "sentry": Rooms.SENTRY}[args[1]])
 		await process_frame
 		main.rig.position = GameMap.cell_to_world(o + Vector2i(4, 3))
 		main.rig.zoom = 10.0
+	if args.size() > 1 and args[1] == "door":
+		# A cross of corridors in rock with a door in a north-south and an east-west passage.
+		var o: Vector2i = home + Vector2i(-10, -4)
+		main.offerings = 5000
+		for y in range(-3, 4):
+			for x in range(-4, 5):
+				var cc := o + Vector2i(x, y)
+				main.map.set_tile(cc, Tiles.CLAIMED if (x == 0 or y == 0) else Tiles.FORTIFIED)
+		main.map.reveal_all()
+		main.place_room(o + Vector2i(0, -2), Rooms.DOOR)
+		main.place_room(o + Vector2i(3, 0), Rooms.DOOR)
+		main.place_room(o + Vector2i(-3, 0), Rooms.DOOR)
+		await process_frame
+		main.rig.position = GameMap.cell_to_world(o)
+		main.rig.zoom = 7.0
 	if args.size() > 1 and args[1] == "rug":
 		# A 3x4 Dormitory and an L-shaped one, side by side, to show rug edges and medallions.
 		var o: Vector2i = home + Vector2i(-12, -4)

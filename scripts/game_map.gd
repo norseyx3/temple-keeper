@@ -1125,6 +1125,8 @@ func _redraw() -> void:
 			var vk := _variant_key(key, x, y)
 			if t == Tiles.FORTIFIED and _wall_tops:
 				vk = _wall_layer(vk, WallTiles.mask_at(self, c), wall_owner.get(c, 0))
+			elif t == Tiles.CLAIMED and rooms.get(c, -1) == Rooms.DOOR and TileArt.has(key) and _passage_runs_east_west(c):
+				vk = _turned_layer(key)   # the threshold runs across the passage (v0.4.219)
 			elif t == Tiles.CLAIMED and rooms.has(c) and RugTiles.available(key):
 				vk = _rug_layer(key, RugTiles.mask_at(self, c))   # rugs follow the room's outline (v0.4.169)
 			elif t == Tiles.CLAIMED and not rooms.has(c) and key == "claimed":
@@ -1344,6 +1346,30 @@ func _edged_claimed_layer(mask: int) -> String:
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	_layers[k] = _make_layer(mesh)
 	return k
+
+## A floor picture turned a quarter, for tiles that face along a passage (doorways).
+func _turned_layer(art: String) -> String:
+	var k := art + "@r"
+	if not _layers.has(k):
+		var img: Image = (load(TileArt.path(art)) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.rotate_90(CLOCKWISE)
+		var mesh := TileArt.floor_mesh(art, Color.WHITE, 0.0)
+		var m: StandardMaterial3D = mesh.surface_get_material(0)
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.albedo_color = Color.WHITE
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		_layers[k] = _make_layer(mesh)
+	return k
+
+## True when you walk through this tile east-west (open ground east and west, walls north and south).
+func _passage_runs_east_west(c: Vector2i) -> bool:
+	var open := func(n: Vector2i) -> int:
+		return 1 if Tiles.is_walkable(get_tile(n)) else 0
+	var ew: int = open.call(c + Vector2i(1, 0)) + open.call(c + Vector2i(-1, 0))
+	var ns: int = open.call(c + Vector2i(0, 1)) + open.call(c + Vector2i(0, -1))
+	return ew > ns
 
 func _rug_layer(art: String, mask: int) -> String:
 	var k := "%s@rug%d" % [art, mask]
