@@ -174,7 +174,28 @@ const MODS := {
 	"plains": {"tire": 0.9, "about": "Open, easy ground: followers tire 10% slower."},
 }
 
+## Weather (v0.4.190): a biome's passing event, a minute or so at a time. Same keys as MODS,
+## plus "move" (walking speed for everyone).
+const WEATHER := {
+	"sandstorm": {"name": "Sandstorm", "move": 0.75, "fog": 3.0, "particles": 3.0,
+		"about": "A sandstorm! Everyone walks 25% slower until it passes."},
+	"blizzard": {"name": "Blizzard", "move": 0.8, "hunger": 1.5, "fog": 3.0, "particles": 3.0,
+		"about": "A blizzard! Everyone walks 20% slower and followers grow hungry fast."},
+	"ashfall": {"name": "Ashfall", "tire": 1.5, "fog": 2.0, "particles": 3.0,
+		"about": "Ash rains from the mountain. Followers tire 50% faster."},
+	"rain": {"name": "Rain", "hunger": 0.7, "faith": 1.1, "fog": 1.6, "rain": true,
+		"about": "Warm rain: the land is generous (hunger 30% slower) and prayers rise 10%."},
+	"heatwave": {"name": "Heatwave", "tire": 1.3, "enemy": 0.9, "fog": 1.3,
+		"about": "A heatwave: followers tire 30% faster, and the sea-born Tidecallers wilt (10% weaker)."},
+}
+const BIOME_WEATHER := {
+	"desert": ["sandstorm", "heatwave"], "snow": ["blizzard"], "lava": ["ashfall"],
+	"volcano": ["ashfall"], "jungle": ["rain"], "forest": ["rain"], "plains": ["rain", "heatwave"],
+	"outdoor": ["rain"], "mediterranean": ["heatwave", "rain"], "beach": ["rain", "heatwave"],
+}
+
 static var current := "temple"
+static var weather := ""   # the event happening now, or ""
 
 
 static func frozen() -> bool:
@@ -185,7 +206,10 @@ static func no_swim() -> bool:
 	return MODS.get(current, {}).has("no_swim")
 
 static func mod(key: String) -> float:
-	return float(MODS.get(current, {}).get(key, 1.0))
+	var m := float(MODS.get(current, {}).get(key, 1.0))
+	if weather != "":
+		m *= float(WEATHER[weather].get(key, 1.0))
+	return m
 
 static func about() -> String:
 	return str(MODS.get(current, {}).get("about", ""))
@@ -201,6 +225,7 @@ static func set_biome(b: String) -> void:
 	if b == current:
 		return
 	current = b
+	weather = ""
 	WallTiles.clear_cache()
 	SurfaceDecor.clear_cache()
 

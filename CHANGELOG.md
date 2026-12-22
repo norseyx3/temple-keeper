@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.190: Biome weather (iteration)
+- **Weather events.** Most biomes now get passing weather every 3 to 6 minutes, lasting a minute or more:
+  - Sandstorm (Desert): everyone walks 25% slower.
+  - Blizzard (Snow): everyone walks 20% slower, and followers get hungry 50% faster.
+  - Ashfall (Lava, Volcano): followers tire 50% faster.
+  - Rain (Jungle, Forest, Plains, Outdoor, Beach, Mediterranean): hunger 30% slower, prayers 10% stronger, with falling rain.
+  - Heatwave (Desert, Plains, Beach, Mediterranean): followers tire 30% faster, and Tidecallers are 10% weaker.
+- Fog thickens and the biome's particles speed up during a storm. A message says when it starts and when it passes.
+
 ## v0.4.189: Surface features, less shiny option (iteration)
 - **Surface features (Hya):** the uncut rock gets features in clusters that fit the biome: tree groves, olive trees and cypresses, pines, rocky boulders, dunes and sandstone spires, ice spikes, obsidian and smoking vents, coral and kelp, stalagmites and glowing crystals in the temple caverns. Mountains stand on the bedrock edge. They vanish as you dig, and they still hide unexplored tunnels.
 - **Less monotone rock:** soft, large patches of lighter and darker rock across the map, one tone per block so the pixel art stays crisp.

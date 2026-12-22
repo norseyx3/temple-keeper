@@ -2198,6 +2198,7 @@ func _process(delta: float) -> void:
 	_tick_lost_bands(delta)
 	_tick_music(delta)
 	_tick_daylight(delta)
+	_tick_weather(delta)
 	if _overlay:
 		_overlay_t -= delta
 		if _overlay_t <= 0.0:
@@ -3073,6 +3074,83 @@ func _tick_daylight(_delta: float) -> void:
 		_env.ambient_light_energy = lerpf(0.25, float(bi.get("ambient_energy", 0.7)), day)
 		_env.ambient_light_color = Color(0.35, 0.4, 0.7).lerp(bi.get("ambient", Color.WHITE), day)
 		_env.background_color = Color(0.03, 0.04, 0.10).lerp(bi.get("bg", Color.BLACK), day)
+
+var weather_in := 0.0     # seconds until the biome's next weather event (v0.4.190)
+var weather_left := 0.0
+var _weather_fx: GPUParticles3D
+
+func _tick_weather(delta: float) -> void:
+	var kinds: Array = Biomes.BIOME_WEATHER.get(Biomes.current, [])
+	if kinds.is_empty():
+		return
+	if Biomes.weather != "":
+		weather_left -= delta
+		if weather_left <= 0.0:
+			end_weather()
+		return
+	if weather_in <= 0.0:
+		weather_in = _rng.randf_range(Config.WEATHER_INTERVAL[0], Config.WEATHER_INTERVAL[1])
+		return
+	weather_in -= delta
+	if weather_in <= 0.0:
+		start_weather(kinds[_rng.randi() % kinds.size()])
+
+func start_weather(w: String) -> void:
+	Biomes.weather = w
+	weather_left = _rng.randf_range(Config.WEATHER_TIME[0], Config.WEATHER_TIME[1])
+	var info: Dictionary = Biomes.WEATHER[w]
+	announce(info["about"], Color(0.85, 0.85, 0.7))
+	if _env and _env.fog_enabled:
+		_env.fog_density = float(Biomes.info().get("fog_density", 0.01)) * float(info.get("fog", 1.0))
+	var bp := rig.get_node_or_null("BiomeParticles") as GPUParticles3D
+	if bp:
+		bp.amount_ratio = 1.0
+		bp.speed_scale = float(info.get("particles", 1.0))
+	if info.get("rain", false):
+		_weather_fx = _rain_particles()
+		rig.add_child(_weather_fx)
+
+func end_weather() -> void:
+	if Biomes.weather == "":
+		return
+	announce("The %s has passed." % str(Biomes.WEATHER[Biomes.weather]["name"]).to_lower(), Color(0.75, 0.8, 0.7))
+	Biomes.weather = ""
+	weather_in = _rng.randf_range(Config.WEATHER_INTERVAL[0], Config.WEATHER_INTERVAL[1])
+	if _env and _env.fog_enabled:
+		_env.fog_density = float(Biomes.info().get("fog_density", 0.01))
+	var bp := rig.get_node_or_null("BiomeParticles") as GPUParticles3D
+	if bp:
+		bp.speed_scale = 1.0
+	if is_instance_valid(_weather_fx):
+		_weather_fx.queue_free()
+	_weather_fx = null
+
+func _rain_particles() -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(16, 1, 12)
+	pm.direction = Vector3(0.1, -1, 0)
+	pm.spread = 3.0
+	pm.initial_velocity_min = 9.0
+	pm.initial_velocity_max = 11.0
+	pm.gravity = Vector3(0, -4, 0)
+	pm.color = Color(0.7, 0.8, 1.0, 0.5)
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.015, 0.25)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	quad.material = mat
+	p.draw_pass_1 = quad
+	p.amount = 500
+	p.lifetime = 1.0
+	p.position = Vector3(0, 7, 0)
+	p.visibility_aabb = AABB(Vector3(-20, -10, -16), Vector3(40, 14, 32))
+	return p
 
 func _tick_music(delta: float) -> void:
 	_music_t -= delta

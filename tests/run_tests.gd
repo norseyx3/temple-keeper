@@ -224,6 +224,7 @@ func _run() -> void:
 	_commands(main, home)
 	_matte(main)
 	_decor(main)
+	_weather(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -1938,6 +1939,22 @@ func _decor(main) -> void:
 		check(SurfaceDecor.mesh(k).get_surface_count() > 0, "Feature %s has a shape" % k)
 	var c: Vector2i = main.map.throne_cells[4]
 	check(main.map._decor_at(c + Vector2i(0, 0), false).is_empty() or main.map.get_tile(c) != Tiles.ROCK, "No features on open floor")
+
+func _weather(main) -> void:
+	## Weather events (v0.4.190): start, change rules, pass.
+	for b in Biomes.BIOME_WEATHER:
+		for w in Biomes.BIOME_WEATHER[b]:
+			check(Biomes.WEATHER.has(w), "Weather %s exists" % w)
+	var was := Biomes.current
+	Biomes.current = "desert"
+	main.start_weather("sandstorm")
+	check(Biomes.weather == "sandstorm" and is_equal_approx(Biomes.mod("move"), 0.75), "A sandstorm slows everyone")
+	main.end_weather()
+	check(Biomes.weather == "" and Biomes.mod("move") == 1.0, "Weather passes")
+	main.start_weather("rain")
+	check(is_instance_valid(main._weather_fx), "Rain shows rain")
+	main.end_weather()
+	Biomes.current = was
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.
