@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.208"
+const VERSION := "v0.4.209"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -229,11 +229,28 @@ func _ready() -> void:
 		box.visible = false
 		add_child(art_check_panel(func(): box.visible = true)))
 	box.add_child(art)
-	for b in [test, art, ach, box.find_child("WhatsNewButton", false, false)]:
+	var credits := _button("Credits")
+	credits.name = "CreditsButton"
+	credits.pressed.connect(func():
+		box.visible = false
+		add_child(credits_panel(func(): box.visible = true)))
+	box.add_child(credits)
+	for b in [test, art, ach, box.find_child("WhatsNewButton", false, false), credits]:
 		if b:
 			box.remove_child(b)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size", 15)
 			extras.add_child(b)
+	var lan_b: Control = box.find_child("LanButton", false, false)
+	if lan_b:   # Options and LAN play side by side
+		var orow := HBoxContainer.new()
+		orow.add_theme_constant_override("separation", 10)
+		box.add_child(orow)
+		box.move_child(orow, opts.get_index())
+		for b in [opts, lan_b]:
+			box.remove_child(b)
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			orow.add_child(b)
 	ach.text = "Achievements %d/%d" % [Achievements.count(), Achievements.LIST.size()]
 	box.add_child(extras)
 	var quit := _button("Quit")
@@ -552,6 +569,48 @@ func art_check_panel(on_close: Callable) -> PanelContainer:
 		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if e[2] else Color(0.5, 0.5, 0.5))
 		cell.add_child(l)
 		grid.add_child(cell)
+	var back := _button("Back")
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(back)
+	return panel
+
+const CREDITS := """[font_size=22][color=#ffd060]Temple Keeper[/color][/font_size]
+
+[b]Created by[/b] Hyacinth (Hya): game design, pixel art, direction
+[b]Code[/b] written with Claude (Anthropic), from Hya's designs
+[b]Playtesting[/b] Hya and friends
+
+Made with the Godot Engine (godotengine.org).
+"""
+
+## Credits and licences (v0.4.209). Godot's MIT licence asks that its notice ship with the game,
+## so the full text and the third-party notices are here.
+func credits_panel(on_close: Callable) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "CreditsPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.position = Vector2(-380, 0)
+	panel.custom_minimum_size = Vector2(760, 0)
+	var outer := VBoxContainer.new()
+	panel.add_child(outer)
+	var rt := RichTextLabel.new()
+	rt.name = "CreditsText"
+	rt.bbcode_enabled = true
+	rt.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var text := CREDITS + "\n[color=#ffd060]Godot Engine licence[/color]\n" + Engine.get_license_text().replace("[", "[lb]")
+	text += "\n[color=#ffd060]Third-party notices (parts of Godot)[/color]\n"
+	for info in Engine.get_copyright_info():
+		var parts: Array = info.get("parts", [])
+		var lic := ""
+		if not parts.is_empty():
+			lic = str(parts[0].get("license", ""))
+		text += "%s (%s)\n" % [str(info.get("name", "")).replace("[", "[lb]"), lic]
+	rt.text = text
+	outer.add_child(rt)
 	var back := _button("Back")
 	back.pressed.connect(func():
 		panel.queue_free()
