@@ -81,7 +81,40 @@ func apply_model() -> void:
 		if part is Skeleton3D:
 			_rest[part] = "skeleton"
 		todo.append_array(part.get_children())
+	_add_reset_clip()
 	_play("idle")
+
+## A RESET clip holding every part's rest pose (v0.4.222). Godot uses it for any part the
+## playing clip doesn't animate, so parts blend back to rest smoothly instead of snapping,
+## and a part a clip doesn't move never jumps to zero.
+func _add_reset_clip() -> void:
+	if _anim == null or _anim.has_animation("RESET"):
+		return
+	var root: Node = _anim.get_node(_anim.root_node)
+	var reset := Animation.new()
+	reset.length = 0.001
+	for part in _rest:
+		if not (part is Node3D) or part is Skeleton3D or not is_instance_valid(part):
+			continue
+		var path := NodePath(String(root.get_path_to(part)))
+		var t: Transform3D = _rest[part]
+		var i := reset.add_track(Animation.TYPE_POSITION_3D)
+		reset.track_set_path(i, path)
+		reset.position_track_insert_key(i, 0.0, t.origin)
+		i = reset.add_track(Animation.TYPE_ROTATION_3D)
+		reset.track_set_path(i, path)
+		reset.rotation_track_insert_key(i, 0.0, t.basis.get_rotation_quaternion())
+		i = reset.add_track(Animation.TYPE_SCALE_3D)
+		reset.track_set_path(i, path)
+		reset.scale_track_insert_key(i, 0.0, t.basis.get_scale())
+	var lib: AnimationLibrary
+	if _anim.has_animation_library(""):
+		lib = _anim.get_animation_library("")
+	else:
+		lib = AnimationLibrary.new()
+		_anim.add_animation_library("", lib)
+	lib.add_animation("RESET", reset)
+	_anim.deterministic = true
 
 func _play(a: String, restart := false) -> void:
 	if _anim == null or not _clips.has(a):
@@ -90,13 +123,9 @@ func _play(a: String, restart := false) -> void:
 		return
 	_clip = a
 	for n in _rest:
-		if not is_instance_valid(n):
-			continue
-		if n is Skeleton3D:
-			n.reset_bone_poses()
-		else:
-			n.transform = _rest[n]
-	_anim.play(_clips[a], 0.15)
+		if n is Skeleton3D and is_instance_valid(n):
+			n.reset_bone_poses()   # bones: the RESET clip covers plain parts
+	_anim.play(_clips[a], 0.25)   # a quarter-second blend between clips (v0.4.222, smoother)
 
 func _tick_model() -> void:
 	if _anim == null:
@@ -106,8 +135,8 @@ func _tick_model() -> void:
 	elif _lunge > 0.6 and _clips.has("attack"):
 		if _clip != "attack":
 			_play("attack", true)
-	elif _clip == "attack" and _anim.is_playing() and _lunge > 0.0:
-		pass   # let the swing finish
+	elif _clip == "attack" and _anim.is_playing() and not _walked:
+		pass   # let the whole swing play out unless the unit walks off (v0.4.222)
 	elif _walked:
 		_play("walk")
 	elif is_working():

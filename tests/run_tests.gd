@@ -1833,9 +1833,14 @@ func _models(main, home: Vector2i) -> void:
 			part = n
 			break
 	if part:
-		part.position += Vector3(0, 0.5, 0)
-		a._play("idle")
-		check(part.position.is_equal_approx(a._rest[part].origin), "A clip change puts parts back to rest")
+		var reset: Animation = a._anim.get_animation("RESET") if a._anim.has_animation("RESET") else null
+		check(reset != null and reset.find_track(a._anim.get_node(a._anim.root_node).get_path_to(part), Animation.TYPE_POSITION_3D) >= 0, "A RESET clip holds each part's rest pose (v0.4.222)")
+	if a._clips.has("attack"):
+		a._play("attack", true)
+		a._lunge = 0.0
+		a._walked = false
+		a._tick_model()
+		check(a._clip == "attack", "A swing plays to its end once the lunge is over")
 	a._walked = false
 	a._lunge = 1.0
 	a._tick_model()

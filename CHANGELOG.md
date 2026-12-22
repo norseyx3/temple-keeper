@@ -3,6 +3,12 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.222: Smoother model animations (iteration)
+- **Smoother model animations (Hya):**
+  - Attack swings now play to their end. Before, they were cut off after about 0.2 seconds, so a 0.6 to 0.9 second swing never finished. A swing only stops early if the unit walks off or dies.
+  - Clips blend into each other over a quarter second instead of 0.15 s.
+  - The game builds a RESET pose from the model's rest pose. Any part a clip doesn't animate now eases back to rest instead of snapping, and never jumps to the origin when one clip moves a part's position and another doesn't.
+
 ## v0.4.221: Ragdoll deaths (iteration)
 - **Ragdoll deaths (Hya):** when a unit dies, its body is thrown away from whoever struck it and tumbles. How far depends on the final blow compared to the unit's health: a light finishing tap makes it crumple where it stands, while a blow as big as its whole health (Lightning, a Cyclops, the Tidewyrm) sends it flying several tiles, bouncing off the floor and walls. Bodies roll onto their back or front, lie still for 6 seconds, then sink into the floor. At most 30 lie around at once.
 - Blockbench models with parts named `head`, `arm_right`, `arm_left`, `leg_right`, `leg_left` also flail their limbs in the air, then settle splayed out. Tested on the sample Acolyte model: all 5 parts flop. This replaces the model's `die` clip, which never got time to play anyway because the unit was removed the moment it died.
