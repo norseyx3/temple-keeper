@@ -67,17 +67,29 @@ static func capture(g) -> Dictionary:
 		"camera": [g.rig.position.x, g.rig.position.z],
 	}
 
-static func write(g) -> bool:
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+const AUTO_PATH := "user://autosave.json"   # written every few minutes (v0.4.197)
+
+static func write(g, path := PATH) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(capture(g)))
 	return true
 
-static func read() -> Dictionary:
-	if not FileAccess.file_exists(PATH):
+## The newer of the quicksave and the autosave, or {}.
+static func latest() -> Dictionary:
+	var q := read()
+	var a := read(AUTO_PATH)
+	if a.is_empty():
+		return q
+	if q.is_empty() or FileAccess.get_modified_time(AUTO_PATH) > FileAccess.get_modified_time(PATH):
+		return a
+	return q
+
+static func read(path := PATH) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return {}
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if parsed is Dictionary and int(parsed.get("version", 0)) == VERSION:
 		return parsed
 	return {}

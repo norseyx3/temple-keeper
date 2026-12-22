@@ -229,6 +229,7 @@ func _run() -> void:
 	_ui_scale(main)
 	_keys(main)
 	_achievements(main)
+	_autosave(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -2049,6 +2050,14 @@ func _achievements(main) -> void:
 	Achievements.reset_for_tests("user://test_achievements.json")
 	Achievements.path = Achievements.PATH
 	Achievements._loaded = false
+
+func _autosave(main) -> void:
+	## Autosave (v0.4.197): Continue and F9 pick the newer of quicksave and autosave.
+	check(SaveGame.write(main, SaveGame.AUTO_PATH), "Autosave writes")
+	check(not SaveGame.latest().is_empty(), "The autosave can be loaded")
+	DirAccess.remove_absolute(SaveGame.AUTO_PATH)
+	var path: String = main.take_screenshot()
+	check(path == "" or FileAccess.file_exists(path), "F12 screenshot does not crash")
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.

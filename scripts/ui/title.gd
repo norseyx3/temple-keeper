@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.196"
+const VERSION := "v0.4.197"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -113,7 +113,8 @@ func _ready() -> void:
 	new_row.add_child(tut)
 	box.add_child(new_row)
 	var cont := _button("Continue saved game")
-	cont.disabled = SaveGame.read().is_empty()
+	cont.disabled = SaveGame.latest().is_empty()
+	cont.tooltip_text = "Carries on from your last save (F5) or the autosave, whichever is newer."
 	cont.pressed.connect(continue_saved)
 	box.add_child(cont)
 	var brow := HBoxContainer.new()
@@ -404,7 +405,7 @@ func play_custom(md: Dictionary) -> void:
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func continue_saved() -> void:
-	var d := SaveGame.read()
+	var d := SaveGame.latest()
 	if d.is_empty():
 		return
 	MAIN_SCRIPT.level = int(d.get("level", 1))

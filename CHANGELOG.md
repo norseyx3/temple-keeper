@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.197: Autosave and screenshot key (iteration)
+- **Autosave** every 5 minutes of play, in a separate slot from your F5 save. **Continue** on the title screen and **F9** load whichever save is newer.
+- **F12 takes a screenshot**, saved in a `screenshots` folder in the game's user folder. The message shows the full path. Handy for sharing progress or a future Steam page.
+- Help (F1) lists both.
+
 ## v0.4.196: Achievements (iteration)
 - **Achievements.** There are 18 to earn, for example The First Stone (win a level), Swift as Hermes (win in under 10 minutes), Unbowed (Zeus never falls), Wyrmslayer, Stone Cold (petrify with the Gorgon's Gaze), Weathered (win during a storm), Well Travelled (win in 6 biomes) and Master of the Deep (win level 12).
   - A message and a chime show when you earn one. They're saved between games.

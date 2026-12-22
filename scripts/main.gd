@@ -2203,6 +2203,11 @@ func _process(delta: float) -> void:
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
 	_tick_music(delta)
+	autosave_in -= delta
+	if autosave_in <= 0.0:
+		autosave_in = Config.AUTOSAVE_EVERY
+		if get_tree().current_scene == self and possessed == null:
+			SaveGame.write(self, SaveGame.AUTO_PATH)
 	_achieve_in -= delta
 	if _achieve_in <= 0.0:
 		_achieve_in = 3.0
@@ -2383,6 +2388,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F11:
 				Settings.toggle_fullscreen()
 				return
+			KEY_F12:
+				take_screenshot()
+				return
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
@@ -2425,6 +2433,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 var last_room_tool := -1
 var _achieve_in := 3.0
+var autosave_in := Config.AUTOSAVE_EVERY
+
+func take_screenshot() -> String:
+	## F12: saves what's on screen to user://screenshots/ (v0.4.197).
+	DirAccess.make_dir_recursive_absolute("user://screenshots")
+	var t := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	var path := "user://screenshots/temple_%s.png" % t
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.save_png(path) != OK:
+		announce("Could not save the screenshot.", Color(1.0, 0.6, 0.5))
+		return ""
+	announce("Screenshot saved: %s" % ProjectSettings.globalize_path(path), Color(0.8, 0.9, 1.0))
+	return path
 
 func set_room_tool(t: int) -> void:
 	if t >= 0 and not room_unlocked(t):
@@ -2956,7 +2977,7 @@ func on_relic_found(c: Vector2i, id: String) -> void:
 static var pending_load := {}   # a save to apply when the next level starts
 
 func quickload() -> void:
-	var d := SaveGame.read()
+	var d := SaveGame.latest()
 	if d.is_empty():
 		announce("No saved game yet (F5 saves).", Color(1.0, 0.7, 0.5))
 		return
@@ -3450,7 +3471,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
-[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load (or the newer autosave)   F12 screenshot   Options > Controls changes keys"""
 
 func toggle_help() -> void:
 	if _help:
