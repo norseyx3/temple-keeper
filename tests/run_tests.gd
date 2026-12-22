@@ -226,6 +226,7 @@ func _run() -> void:
 	_decor(main)
 	_weather(main)
 	_ui_art(main)
+	_ui_scale(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -517,7 +518,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 4 and opts.find_children("*", "CheckBox", true, false).size() == 6, "Options panel has volume, music, stand-in music, brightness, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 6, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -1973,6 +1974,14 @@ func _ui_art(main) -> void:
 	check(UiArt.icon_names().has("lightning_bolt") and UiArt.icon_names().has("blessing_walls"), "Icon names cover powers and blessings")
 	UiArt.dir = UiArt.DIR
 	UiArt.clear_cache()
+
+func _ui_scale(main) -> void:
+	var was := Settings.ui_scale
+	Settings.ui_scale = 1.5
+	Settings.apply_ui_scale()
+	check(is_equal_approx(main.get_tree().root.content_scale_factor, 1.5), "Interface size scales the menus")
+	Settings.ui_scale = was
+	Settings.apply_ui_scale()
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.

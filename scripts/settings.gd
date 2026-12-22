@@ -13,6 +13,7 @@ static var edge_scroll := true    # move the camera when the mouse touches the s
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
+static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
 static var unlock_all := false    # skip Shrine and Forge research: every room and trap from the start (v0.4.143)
 const DIFFICULTY_NAMES := ["Gentle", "Normal", "Wrathful"]
@@ -43,13 +44,14 @@ static func ensure_loaded() -> void:
 		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
 		unlock_all = bool(d.get("unlock_all", unlock_all))
 		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
+		ui_scale = clampf(float(d.get("ui_scale", ui_scale)), 0.75, 1.5)
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -60,7 +62,13 @@ static func apply_brightness() -> void:
 		env.adjustment_saturation = 1.0 + (1.0 - brightness) * 0.4
 		env.glow_intensity = 0.3 if matte else 0.6
 
+static func apply_ui_scale() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree:
+		tree.root.content_scale_factor = ui_scale
+
 static func apply_window() -> void:
+	apply_ui_scale()
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
@@ -157,6 +165,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 		apply_brightness()
 		if on and Engine.get_main_loop() is SceneTree:
 			Matte.apply_all((Engine.get_main_loop() as SceneTree).root)))
+	box.add_child(_slider_row("Interface size", 0.75, 1.5, 0.25, ui_scale, func(v): ui_scale = v; apply_ui_scale()))
 	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
 	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
 	var drow := HBoxContainer.new()

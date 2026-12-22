@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.193: Interface size option (iteration)
+- **Interface size** slider in Options (75%, 100%, 125%, 150%). It makes the side panel, menus and text bigger or smaller. It's saved.
+- The side panel scrolls when it doesn't fit, at a large Interface size or in a short window. At the normal size it looks the same as before.
+
 ## v0.4.192: Twelve-biome campaign (iteration)
 - **The campaign now passes through all twelve biomes:** Temple caverns, Mediterranean, Plains, Forest, Desert, Beach, Jungle, Snow, Outdoors, Lava, Volcano, and finally Under the sea in Poseidon's home waters for level 12. After that it starts the round again, harder each time.
   - Earlier it cycled through six. Saves keep the biome they started in.

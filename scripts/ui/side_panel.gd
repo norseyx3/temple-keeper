@@ -51,9 +51,16 @@ func setup(g: Node) -> void:
 	add_theme_stylebox_override("panel", art if art else sb)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
+	# Scrolls only when it doesn't fit (big Interface size or a short window).
+	var scroll := ScrollContainer.new()
+	scroll.name = "Scroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
-	add_child(col)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(col)
 
 	var title := Label.new()
 	title.text = "TEMPLE OF ZEUS" if game.level == 1 else "TEMPLE OF ZEUS  (level %d)" % game.level

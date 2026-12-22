@@ -16,6 +16,9 @@ func _run() -> void:
 	main_script.biome_override = args[2] if args.size() > 2 and args[1] == "biome" else ""
 	main_script.tutorial = args.size() > 1 and args[1] == "tutorial"
 	Settings.matte = args.size() > 1 and args[1] == "matte"
+	if args.size() > 1 and args[1] == "uiscale":
+		Settings.ui_scale = 1.25
+		Settings.apply_ui_scale()
 	if args.size() > 1 and args[1] == "uiart":   # the starter UI templates, as if Hya dropped them in
 		UiArt.dir = "res://docs/ui_templates/"
 		UiArt.clear_cache()
