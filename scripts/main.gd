@@ -927,7 +927,7 @@ func power_unlocked(p: int) -> bool:
 	return faith_earned >= float(Config.POWER_UNLOCK.get(p, 0))
 
 func power_available(p: int) -> bool:
-	return power_unlocked(p) and (p == Powers.SUMMON or zeus_alive())
+	return Gods.has_power(p) and power_unlocked(p) and (p == Powers.SUMMON or zeus_alive())
 
 func select_power(p: int) -> void:
 	if p >= 0 and not power_available(p):

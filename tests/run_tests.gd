@@ -233,6 +233,7 @@ func _run() -> void:
 	_autosave(main)
 	_hazards(main)
 	_random_map(main)
+	_gods(main)
 	_net_mirror(main)
 	await _tutorial(main)
 	await _models(main, home)
@@ -2116,6 +2117,15 @@ func _net_mirror(main) -> void:
 	title.add_child(lp)
 	check(lp.find_child("StartButton", true, false).disabled, "Only a host can start a LAN game")
 	title.queue_free()
+
+func _gods(main) -> void:
+	## Swappable gods (v0.4.214): Zeus is defined like any other god.
+	check(Gods.current == "zeus" and Gods.display_name() == "Zeus" and Gods.playable() == ["zeus"], "Zeus is the playable god")
+	var all_powers := true
+	for p in Powers.INFO:
+		all_powers = all_powers and Gods.has_power(p)
+	check(all_powers and Gods.has_blessing("thunder"), "Zeus has every power and blessing")
+	check(SaveGame.capture(main).get("god", "") == "zeus", "Saves remember the god")
 
 func _random_map(main) -> void:
 	## Random map (v0.4.202): a different layout per seed, still a full temple.

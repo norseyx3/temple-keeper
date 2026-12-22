@@ -63,7 +63,8 @@ func setup(g: Node) -> void:
 	scroll.add_child(col)
 
 	var title := Label.new()
-	title.text = "TEMPLE OF ZEUS" if game.level == 1 else "TEMPLE OF ZEUS  (level %d)" % game.level
+	var temple := "TEMPLE OF " + Gods.display_name().to_upper()
+	title.text = temple if game.level == 1 else "%s  (level %d)" % [temple, game.level]
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 18)
 	title.add_theme_color_override("font_color", GOLD)
@@ -245,6 +246,8 @@ func _powers_tab() -> Control:
 	box.name = "Powers"
 	box.add_theme_constant_override("separation", 1)
 	for p in Powers.INFO:
+		if not Gods.has_power(p):
+			continue   # each god has their own powers (Gods)
 		var b := _button("", true)
 		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = Powers.INFO[p]["help"]
@@ -268,6 +271,8 @@ func _powers_tab() -> Control:
 	grid.columns = 2
 	box.add_child(grid)
 	for id in Blessings.INFO:
+		if not Gods.has_blessing(id):
+			continue
 		var b := _button("", false)
 		b.add_theme_font_size_override("font_size", 11)
 		b.tooltip_text = Blessings.INFO[id]["help"]

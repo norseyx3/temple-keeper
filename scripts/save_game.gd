@@ -41,6 +41,7 @@ static func capture(g) -> Dictionary:
 		"version": VERSION,
 		"tiles": Array(m.tiles),
 		"map_seed": g.map_seed,
+		"god": Gods.current,
 		"revealed": Array(m.revealed),
 		"gate_owned": m.gate_owned,
 		"level": g.level,
@@ -96,6 +97,7 @@ static func read(path := PATH) -> Dictionary:
 	return {}
 
 static func apply(g, d: Dictionary) -> void:
+	Gods.current = str(d.get("god", "zeus")) if Gods.LIST.has(str(d.get("god", "zeus"))) else "zeus"
 	## Load onto a freshly started level (main.gd's starting units are replaced).
 	var m: GameMap = g.map
 	for list in [g.acolytes, g.followers, g.enemies]:
