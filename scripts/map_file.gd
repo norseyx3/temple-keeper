@@ -42,7 +42,7 @@ const REQUIRED := {"Z": 1, "P": 1, "G": 1}
 
 static func blank(w := 64, h := 64) -> Dictionary:
 	## Solid rock inside a two-tile bedrock border, with the three required structures.
-	var d := {"name": "New map", "author": "", "about": "", "level": 1, "faith": int(Config.START_FAITH),
+	var d := {"name": "New map", "author": "", "about": "", "level": 1, "biome": "temple", "faith": int(Config.START_FAITH),
 		"width": w, "height": h, "tiles": PackedInt32Array(), "markers": {}}
 	d["tiles"].resize(w * h)
 	for y in h:
@@ -88,6 +88,7 @@ static func to_text(d: Dictionary) -> String:
 		"author: " + str(d["author"]).replace("\n", " "),
 		"about: " + str(d["about"]).replace("\n", " "),
 		"level: %d" % int(d["level"]),
+		"biome: " + str(d.get("biome", "temple")),
 		"faith: %d" % int(d["faith"]),
 		"size: %d %d" % [d["width"], d["height"]],
 		"map:"]
@@ -132,6 +133,11 @@ static func parse(text: String) -> Dictionary:
 				d["level"] = clampi(val.to_int(), 1, 9)
 			"faith":
 				d["faith"] = maxi(0, val.to_int())
+			"biome":
+				if val in Biomes.LIST:
+					d["biome"] = val
+				else:
+					errors.append("Unknown biome \"%s\" (try %s)." % [val, ", ".join(Biomes.LIST)])
 			"size":
 				var p := val.split(" ", false)
 				if p.size() == 2:

@@ -34,7 +34,7 @@ static func material(file_name: String, fallback: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	var p := path(file_name)
 	if p != "":
-		m.albedo_texture = load(p)
+		m.albedo_texture = Biomes.texture(p)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	else:
 		m.albedo_color = fallback
@@ -193,7 +193,7 @@ static func block_material(file_name: String, fallback: Color, tex: Texture2D = 
 	m.shader = BLOCK_SHADER
 	var p := path(file_name)
 	if tex == null and p != "":
-		tex = load(p)
+		tex = Biomes.texture(p)
 	m.set_shader_parameter("use_tex", tex != null)
 	if tex:
 		m.set_shader_parameter("tex", tex)
@@ -214,9 +214,14 @@ static func floor_mesh(key: String, color: Color, y: float, v := 1) -> ArrayMesh
 		var wp := path(_variant_file(key, v))
 		wm.set_shader_parameter("use_tex", wp != "")
 		if wp != "":
-			wm.set_shader_parameter("tex", load(wp))
+			wm.set_shader_parameter("tex", Biomes.texture(wp))
 		else:
 			wm.set_shader_parameter("tint", color)
+		var bi := Biomes.info()
+		if bi.get("water_still", false):
+			wm.set_shader_parameter("drift", Vector2.ZERO)
+			wm.set_shader_parameter("sway", 0.0)
+		wm.set_shader_parameter("glow", float(bi.get("water_glow", 0.0)))
 		mesh.surface_set_material(0, wm)
 		return mesh
 	mesh.surface_set_material(0, material(_variant_file(key, v), color))

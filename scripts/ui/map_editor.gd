@@ -116,6 +116,20 @@ func _build_panel(col: VBoxContainer) -> void:
 		_fields[f[0]] = e
 	_fields["level"] = _spin(col, "Temple level (toughness)", 1, 9, 1, func(v): d["level"] = int(v))
 	_fields["faith"] = _spin(col, "Starting Faith", 0, 100000, 100, func(v): d["faith"] = int(v))
+	var biome_row := HBoxContainer.new()
+	var biome_l := Label.new()
+	biome_l.text = "Biome"
+	biome_l.custom_minimum_size = Vector2(120, 0)
+	biome_row.add_child(biome_l)
+	var biome_opt := OptionButton.new()
+	for b in Biomes.LIST:
+		biome_opt.add_item(Biomes.NAMES[b])
+	biome_opt.focus_mode = Control.FOCUS_NONE
+	biome_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	biome_opt.item_selected.connect(func(i): d["biome"] = Biomes.LIST[i])
+	biome_row.add_child(biome_opt)
+	col.add_child(biome_row)
+	_fields["biome"] = biome_opt
 	var size_row := HBoxContainer.new()
 	var sl := Label.new()
 	sl.text = "Size"
@@ -240,6 +254,7 @@ func _load_fields() -> void:
 		_fields[k].text = str(d[k])
 	_fields["level"].set_value_no_signal(int(d["level"]))
 	_fields["faith"].set_value_no_signal(int(d["faith"]))
+	_fields["biome"].selected = maxi(0, Biomes.LIST.find(str(d.get("biome", "temple"))))
 	_fields["w"].set_value_no_signal(int(d["width"]))
 	_fields["h"].set_value_no_signal(int(d["height"]))
 
@@ -269,8 +284,8 @@ func resize_map(w: int, h: int) -> void:
 	## Keeps the top-left of the map; new space is rock. Markers off the map are dropped.
 	_push_undo()
 	var nd := MapFile.blank(w, h)
-	for k in ["name", "author", "about", "level", "faith"]:
-		nd[k] = d[k]
+	for k in ["name", "author", "about", "level", "faith", "biome"]:
+		nd[k] = d.get(k, "temple")
 	nd["markers"] = {}
 	var ow: int = d["width"]
 	for y in mini(h, int(d["height"])):

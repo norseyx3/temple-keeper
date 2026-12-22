@@ -109,6 +109,10 @@ Open the project in Godot once after adding or changing PNGs so it imports them 
 - Fortified walls now fill in the corner where two fortified walls meet, so `zeus_wall_top.png` and `zeus_wall_side.png` show up as solid runs. Make sure their edges tile cleanly in every direction.
 - Keep wall sides darker at the very bottom row only if you like a grounded look; avoid a light direction otherwise.
 
+## Biomes
+
+Levels can be Temple caverns, Desert, Snow, Lava, Under the sea or Outdoors (v0.4.180). The game recolours the natural tiles (rock, dirt, bedrock, water) for each biome, so nothing is needed. To draw your own version, put a PNG with the same name in `art/tiles/<biome>/`, for example `art/tiles/snow/rock_top.png` or `art/tiles/lava/water.png`. Folder names: `desert`, `snow`, `lava`, `underwater`, `outdoor`. Floors, walls and rooms keep their art in every biome.
+
 ## Sounds and music
 
 See **docs/SOUND_SPEC.md**: every sound name, the music moods, where files go and format tips.

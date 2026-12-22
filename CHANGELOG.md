@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.180: Biomes (iteration)
+- **Biomes (Hya):** Desert, Snow, Lava, Under the sea and Outdoors join the Temple caverns. Each recolours the natural tiles (rock, dirt, bedrock, water), changes the light and fog, and adds drifting dust, snow, embers, bubbles or leaves. Floors, walls and rooms keep their art.
+- Lava biome: the water becomes glowing lava. Snow: the water freezes still. Outdoors: rock tops become grassy hedges over earth sides.
+- **Campaign order** (easy to change): level 1 Temple, 2 Desert, 3 Snow, 4 Lava, 5 Outdoors, 6 Under the sea (Poseidon's home), then repeating.
+- **Title screen:** a Biome picker to play any level in any biome. The level label shows its biome.
+- **Map Builder:** a Biome picker; `.tkmap` files gain a `biome:` line.
+- Your own biome tiles: `art/tiles/<biome>/rock_top.png` etc. replace the recolour (art guide, "Biomes").
+
 ## v0.4.179: 3D model loader (iteration)
 - **3D models load:** put `art/models/<name>.glb` (Blockbench export) in place and every unit of that kind shows your model instead of the code shapes. Health bars, the mood orb, carried gold and Zeus's ring stay.
 - Clips named `idle`, `walk`, `work`, `attack`, `die` play by themselves (Blockbench's `animation.x.walk` style counts). A missing clip falls back to the old waddle or lean.

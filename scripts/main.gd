@@ -39,6 +39,7 @@ var poseidon: Enemy
 var _digger_in := Config.RIVAL_DIGGER_RESPAWN
 static var level := 1   # which temple: goes up with "Next temple" after a victory
 static var custom_map := {}
+static var biome_override := ""   # the title screen's biome pick, for trying them out (v0.4.180)
 static var editor_return := false   # Title screen goes back to the Map Builder after a test play   # a Map Builder map to play instead of the generated temple (MapFile)
 var rival_throne_hp := Config.RIVAL_THRONE_HP
 var poseidon_respawn_in := -1.0
@@ -82,6 +83,7 @@ func _ready() -> void:
 	Engine.time_scale = 1.0   # a quickload or Play again starts at normal speed
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE   # in case we left while possessing a follower
 	Settings.ensure_loaded()
+	Biomes.set_biome(biome_now())
 	_build_environment()
 	sfx = Sfx.new()
 	add_child(sfx)
@@ -111,6 +113,7 @@ func _ready() -> void:
 	add_child(rig)
 	rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
+	_build_biome_particles()
 	zeus = Zeus.new()
 	zeus.map = map
 	zeus.game = self
@@ -2561,13 +2564,27 @@ func _mouse_world(screen_pos: Vector2) -> Vector3:
 func _mouse_cell(screen_pos: Vector2) -> Vector2i:
 	return GameMap.world_to_cell(_mouse_world(screen_pos))
 
+func biome_now() -> String:
+	## The title screen's pick, else the custom map's, else the campaign level's.
+	if biome_override != "":
+		return biome_override
+	if not custom_map.is_empty():
+		return str(custom_map.get("biome", "temple"))
+	return Biomes.for_level(level)
+
 func _build_environment() -> void:
+	var bi := Biomes.info()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.02, 0.02, 0.03)
+	env.background_color = bi.get("bg", Color(0.02, 0.02, 0.03))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.45, 0.45, 0.6)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_color = bi.get("ambient", Color(0.45, 0.45, 0.6))
+	env.ambient_light_energy = bi.get("ambient_energy", 0.35)
+	if bi.has("fog"):
+		env.fog_enabled = true
+		env.fog_light_color = bi["fog"]
+		env.fog_density = bi["fog_density"]
+		env.fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true          # torch flames, lightning and glowing orbs bloom a little
 	env.glow_intensity = 0.6
@@ -2579,7 +2596,8 @@ func _build_environment() -> void:
 	add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-60, 30, 0)
-	sun.light_energy = 0.45
+	sun.light_energy = bi.get("sun_energy", 0.45)
+	sun.light_color = bi.get("sun", Color.WHITE)
 	sun.shadow_enabled = true
 	add_child(sun)
 	# The "hand of god" light that follows the mouse.
@@ -2588,6 +2606,87 @@ func _build_environment() -> void:
 	_cursor_light.light_energy = 1.6
 	_cursor_light.omni_range = 6.0
 	add_child(_cursor_light)
+
+func _build_biome_particles() -> void:
+	## Drifting dust, snow, embers, bubbles or leaves around the view (v0.4.180).
+	var kind: String = Biomes.info().get("particles", "")
+	if kind == "":
+		return
+	var p := GPUParticles3D.new()
+	p.name = "BiomeParticles"
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(16, 4, 12)
+	var quad := QuadMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	quad.material = mat
+	p.draw_pass_1 = quad
+	p.amount = 300
+	p.lifetime = 8.0
+	p.preprocess = 8.0
+	p.visibility_aabb = AABB(Vector3(-20, -6, -16), Vector3(40, 14, 32))
+	var col := Color.WHITE
+	match kind:
+		"snow":
+			pm.direction = Vector3(0.2, -1, 0)
+			pm.gravity = Vector3(0.1, -0.4, 0)
+			pm.initial_velocity_min = 0.5
+			pm.initial_velocity_max = 1.0
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.4
+			quad.size = Vector2(0.07, 0.07)
+			col = Color(1, 1, 1, 0.85)
+		"dust":
+			pm.direction = Vector3(1, 0, 0.3)
+			pm.gravity = Vector3(0, -0.02, 0)
+			pm.initial_velocity_min = 0.3
+			pm.initial_velocity_max = 0.8
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.6
+			quad.size = Vector2(0.035, 0.035)
+			col = Color(0.95, 0.8, 0.55, 0.5)
+		"embers":
+			pm.direction = Vector3(0, 1, 0)
+			pm.gravity = Vector3(0, 0.15, 0)
+			pm.initial_velocity_min = 0.2
+			pm.initial_velocity_max = 0.6
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.8
+			quad.size = Vector2(0.05, 0.05)
+			col = Color(2.4, 0.9, 0.25, 0.9)   # over 1: it blooms
+			p.amount = 160
+		"bubbles":
+			pm.direction = Vector3(0, 1, 0)
+			pm.gravity = Vector3(0, 0.3, 0)
+			pm.initial_velocity_min = 0.3
+			pm.initial_velocity_max = 0.7
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.5
+			pm.scale_min = 0.5
+			pm.scale_max = 1.5
+			quad.size = Vector2(0.06, 0.06)
+			col = Color(0.75, 0.95, 1.0, 0.6)
+			p.amount = 140
+		"leaves":
+			pm.direction = Vector3(0.6, -0.5, 0.2)
+			pm.gravity = Vector3(0.1, -0.15, 0)
+			pm.initial_velocity_min = 0.3
+			pm.initial_velocity_max = 0.6
+			pm.turbulence_enabled = true
+			pm.turbulence_noise_strength = 0.7
+			pm.angular_velocity_min = -90.0
+			pm.angular_velocity_max = 90.0
+			quad.size = Vector2(0.08, 0.05)
+			col = Color(0.55, 0.75, 0.3, 0.9)
+			p.amount = 60
+	pm.color = col
+	p.process_material = pm
+	p.position = Vector3(0, 3, 0)
+	rig.add_child(p)
 
 func _build_throne() -> void:
 	var center := GameMap.cell_to_world(map.throne_cells[4])

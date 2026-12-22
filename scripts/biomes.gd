@@ -1,0 +1,159 @@
+class_name Biomes
+extends RefCounted
+## Level biomes (v0.4.180, Hya): the same temple game in different places. A biome recolours
+## the natural tiles (rock, dirt, bedrock, water), changes the light, fog and sky, and adds
+## drifting particles. Built tiles (floors, walls, rooms) keep their art.
+## Hya's own art wins: art/tiles/<biome>/rock_top.png (any natural tile name) replaces the
+## recoloured one for that biome.
+## Campaign levels pick a biome from CAMPAIGN; custom maps say "biome: snow" in the .tkmap.
+
+const LIST := ["temple", "desert", "snow", "lava", "underwater", "outdoor"]
+const NAMES := {"temple": "Temple caverns", "desert": "Desert", "snow": "Snow", "lava": "Lava",
+	"underwater": "Under the sea", "outdoor": "Outdoors"}
+## Temple level -> biome. A design choice that is easy to change (v0.4.180): Poseidon's
+## underwater home comes last in the first run, then it cycles.
+const CAMPAIGN := ["temple", "desert", "snow", "lava", "outdoor", "underwater"]
+
+## Per biome: three-stop colour ramps by brightness (dark, mid, light) for each natural tile
+## group, plus how much of the original colour survives, and the scene settings.
+const DEF := {
+	"temple": {},
+	"desert": {
+		"rock_top": [Color(0.42, 0.28, 0.16), Color(0.74, 0.55, 0.33), Color(0.95, 0.82, 0.58)],
+		"rock_side": [Color(0.36, 0.22, 0.12), Color(0.66, 0.45, 0.26), Color(0.88, 0.70, 0.46)],
+		"dirt": [Color(0.55, 0.42, 0.25), Color(0.80, 0.66, 0.44), Color(0.96, 0.88, 0.66)],
+		"bedrock": [Color(0.20, 0.12, 0.08), Color(0.40, 0.26, 0.16), Color(0.58, 0.40, 0.26)],
+		"water": [Color(0.05, 0.30, 0.32), Color(0.12, 0.55, 0.52), Color(0.45, 0.85, 0.78)],
+		"keep": 0.12,
+		"bg": Color(0.10, 0.07, 0.04), "ambient": Color(0.75, 0.6, 0.45), "ambient_energy": 0.45,
+		"sun": Color(1.0, 0.85, 0.6), "sun_energy": 0.7,
+		"fog": Color(0.55, 0.42, 0.28), "fog_density": 0.007,
+		"particles": "dust",
+	},
+	"snow": {
+		"rock_top": [Color(0.55, 0.62, 0.72), Color(0.84, 0.89, 0.95), Color(1.0, 1.0, 1.0)],
+		"rock_side": [Color(0.20, 0.24, 0.32), Color(0.42, 0.48, 0.58), Color(0.68, 0.74, 0.82)],
+		"dirt": [Color(0.50, 0.58, 0.68), Color(0.76, 0.83, 0.90), Color(0.94, 0.97, 1.0)],
+		"bedrock": [Color(0.08, 0.10, 0.16), Color(0.20, 0.24, 0.34), Color(0.36, 0.42, 0.54)],
+		"water": [Color(0.45, 0.62, 0.78), Color(0.68, 0.84, 0.94), Color(0.90, 0.97, 1.0)],
+		"water_still": true,   # frozen
+		"keep": 0.1,
+		"bg": Color(0.05, 0.07, 0.10), "ambient": Color(0.6, 0.7, 0.9), "ambient_energy": 0.5,
+		"sun": Color(0.85, 0.92, 1.0), "sun_energy": 0.55,
+		"fog": Color(0.7, 0.78, 0.9), "fog_density": 0.009,
+		"particles": "snow",
+	},
+	"lava": {
+		"rock_top": [Color(0.05, 0.04, 0.04), Color(0.20, 0.15, 0.14), Color(0.40, 0.30, 0.26)],
+		"rock_side": [Color(0.04, 0.03, 0.03), Color(0.16, 0.11, 0.10), Color(0.34, 0.22, 0.18)],
+		"dirt": [Color(0.10, 0.07, 0.06), Color(0.26, 0.19, 0.16), Color(0.45, 0.34, 0.28)],
+		"bedrock": [Color(0.02, 0.01, 0.01), Color(0.10, 0.05, 0.04), Color(0.22, 0.10, 0.06)],
+		"water": [Color(0.45, 0.05, 0.0), Color(0.95, 0.35, 0.05), Color(1.0, 0.85, 0.35)],
+		"water_glow": 1.6,   # the lava shines
+		"keep": 0.06,
+		"bg": Color(0.08, 0.02, 0.01), "ambient": Color(0.8, 0.4, 0.3), "ambient_energy": 0.4,
+		"sun": Color(1.0, 0.55, 0.35), "sun_energy": 0.35,
+		"fog": Color(0.35, 0.1, 0.05), "fog_density": 0.012,
+		"particles": "embers",
+	},
+	"underwater": {
+		"rock_top": [Color(0.04, 0.16, 0.20), Color(0.14, 0.40, 0.42), Color(0.36, 0.66, 0.62)],
+		"rock_side": [Color(0.03, 0.12, 0.16), Color(0.10, 0.32, 0.36), Color(0.28, 0.54, 0.54)],
+		"dirt": [Color(0.40, 0.42, 0.36), Color(0.66, 0.68, 0.58), Color(0.86, 0.86, 0.74)],
+		"bedrock": [Color(0.01, 0.05, 0.08), Color(0.04, 0.14, 0.20), Color(0.10, 0.26, 0.32)],
+		"water": [Color(0.0, 0.05, 0.16), Color(0.02, 0.18, 0.38), Color(0.15, 0.40, 0.62)],
+		"keep": 0.12,
+		"bg": Color(0.0, 0.06, 0.10), "ambient": Color(0.35, 0.65, 0.8), "ambient_energy": 0.5,
+		"sun": Color(0.55, 0.85, 1.0), "sun_energy": 0.45,
+		"fog": Color(0.05, 0.3, 0.4), "fog_density": 0.03,
+		"particles": "bubbles",
+	},
+	"outdoor": {
+		"rock_top": [Color(0.10, 0.22, 0.08), Color(0.28, 0.48, 0.18), Color(0.55, 0.72, 0.32)],
+		"rock_side": [Color(0.22, 0.16, 0.11), Color(0.44, 0.34, 0.24), Color(0.66, 0.56, 0.42)],
+		"dirt": [Color(0.32, 0.26, 0.16), Color(0.55, 0.47, 0.32), Color(0.76, 0.70, 0.52)],
+		"bedrock": [Color(0.10, 0.10, 0.10), Color(0.26, 0.26, 0.26), Color(0.45, 0.45, 0.44)],
+		"water": [Color(0.05, 0.20, 0.35), Color(0.15, 0.42, 0.62), Color(0.55, 0.78, 0.92)],
+		"keep": 0.15,
+		"bg": Color(0.45, 0.65, 0.88), "ambient": Color(0.75, 0.82, 0.95), "ambient_energy": 0.7,
+		"sun": Color(1.0, 0.95, 0.85), "sun_energy": 1.1,
+		"fog": Color(0.7, 0.8, 0.92), "fog_density": 0.006,
+		"particles": "leaves",
+	},
+}
+
+static var current := "temple"
+static var _cache := {}   # "biome|path" -> ImageTexture
+
+
+static func for_level(level: int) -> String:
+	return CAMPAIGN[(maxi(1, level) - 1) % CAMPAIGN.size()]
+
+static func set_biome(b: String) -> void:
+	if not (b in LIST):
+		b = "temple"
+	if b == current:
+		return
+	current = b
+	WallTiles.clear_cache()
+
+static func info() -> Dictionary:
+	return DEF.get(current, {})
+
+static func group(file_path: String) -> String:
+	## Which natural tile group a PNG belongs to ("" for built tiles that keep their art).
+	var f := file_path.get_file().get_basename()
+	for g in ["rock_top", "rock_side", "bedrock", "dirt", "water"]:
+		if f == g or f.begins_with(g + "_"):
+			return g
+	return ""
+
+static func texture(p: String) -> Texture2D:
+	## The tile texture at path p, as this biome shows it.
+	var g := group(p)
+	if current == "temple" or g == "":
+		return load(p)
+	var key := current + "|" + p
+	if _cache.has(key):
+		return _cache[key]
+	var own := "res://art/tiles/%s/%s" % [current, p.get_file()]
+	var tex: Texture2D
+	if ResourceLoader.exists(own):
+		tex = load(own)
+	else:
+		var img: Image = (load(p) as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		tex = ImageTexture.create_from_image(recolour(img, g))
+	_cache[key] = tex
+	return tex
+
+static func recolour(img: Image, g: String, biome := "") -> Image:
+	var d: Dictionary = DEF.get(biome if biome != "" else current, {})
+	var ramp_key := "bedrock" if g == "bedrock" else g
+	if g == "bedrock" and not d.has("bedrock"):
+		ramp_key = "rock_side"
+	if not d.has(ramp_key):
+		return img
+	var ramp: Array = d[ramp_key]
+	var keep: float = d.get("keep", 0.1)
+	var out := img.duplicate() as Image
+	# Stretch the tile's own brightness range over the ramp so contrast survives.
+	var lo := 1.0
+	var hi := 0.0
+	for y in img.get_height():
+		for x in img.get_width():
+			var l := img.get_pixel(x, y).get_luminance()
+			lo = minf(lo, l)
+			hi = maxf(hi, l)
+	var span := maxf(0.05, hi - lo)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var t := clampf((c.get_luminance() - lo) / span, 0.0, 1.0)
+			var r: Color = ramp[0].lerp(ramp[1], t * 2.0) if t < 0.5 else ramp[1].lerp(ramp[2], t * 2.0 - 1.0)
+			var mixed := r.lerp(c, keep)
+			mixed.a = c.a
+			out.set_pixel(x, y, mixed)
+	return out

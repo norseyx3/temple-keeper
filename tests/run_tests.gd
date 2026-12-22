@@ -219,6 +219,7 @@ func _run() -> void:
 	await _milestone2(main, map, home)
 	_wall_sides(map)
 	_audio(main)
+	_biomes()
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
 	main.queue_free()
@@ -1811,6 +1812,21 @@ func _models(main, home: Vector2i) -> void:
 	Models.dir_override = ""
 	Models.clear_cache()
 	check(not Models.has("acolyte") or FileAccess.file_exists("res://art/models/acolyte.glb"), "Back to the real folder")
+
+func _biomes() -> void:
+	## Biomes (v0.4.180): campaign order, natural tiles only, map files keep the biome.
+	check(Biomes.for_level(1) == "temple" and Biomes.for_level(2) == "desert", "Campaign biomes by level")
+	check(Biomes.group("res://art/tiles/rock_top_2.png") == "rock_top" and Biomes.group("res://art/tiles/zeus_floor.png") == "", "Only natural tiles recolour")
+	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.5, 0.5, 0.5))
+	img.set_pixel(0, 0, Color(0.1, 0.1, 0.1))
+	var snow := Biomes.recolour(img, "rock_top", "snow")
+	check(snow.get_pixel(1, 1).b > 0.6, "Snow whitens rock tops")
+	var md := MapFile.blank()
+	md["biome"] = "lava"
+	var back := MapFile.parse(MapFile.to_text(md))
+	check(back["biome"] == "lava" and back["errors"].is_empty(), "Map files keep their biome")
+	check(not MapFile.parse(MapFile.to_text(md).replace("biome: lava", "biome: moon"))["errors"].is_empty(), "Unknown biome is an error")
 
 func _audio(main) -> void:
 	## Sound and music systems (v0.4.178): every sound is described, moods resolve.

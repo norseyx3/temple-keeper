@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.179"
+const VERSION := "v0.4.180"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -78,6 +78,23 @@ func _ready() -> void:
 	cont.disabled = SaveGame.read().is_empty()
 	cont.pressed.connect(continue_saved)
 	box.add_child(cont)
+	var brow := HBoxContainer.new()
+	brow.alignment = BoxContainer.ALIGNMENT_CENTER
+	var bl := Label.new()
+	bl.text = "Biome"
+	brow.add_child(bl)
+	var bopt := OptionButton.new()
+	bopt.add_item("Campaign order")
+	for b in Biomes.LIST:
+		bopt.add_item(Biomes.NAMES[b])
+	bopt.focus_mode = Control.FOCUS_NONE
+	bopt.tooltip_text = "Each temple level has its own biome. Pick one here to play any level there instead."
+	bopt.selected = 0 if MAIN_SCRIPT.biome_override == "" else Biomes.LIST.find(MAIN_SCRIPT.biome_override) + 1
+	bopt.item_selected.connect(func(i):
+		MAIN_SCRIPT.biome_override = "" if i == 0 else Biomes.LIST[i - 1]
+		_change_level(0))
+	brow.add_child(bopt)
+	box.add_child(brow)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var prev := _button("<")
@@ -86,7 +103,7 @@ func _ready() -> void:
 	prev.pressed.connect(func(): _change_level(-1))
 	row.add_child(prev)
 	_level_label = Label.new()
-	_level_label.custom_minimum_size = Vector2(200, 0)
+	_level_label.custom_minimum_size = Vector2(320, 0)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_level_label)
 	var next := _button(">")
@@ -173,7 +190,8 @@ func _button(text: String) -> Button:
 
 func _change_level(d: int) -> void:
 	_level = clampi(_level + d, 1, _best)
-	_level_label.text = "Temple level %d" % _level
+	var b: String = MAIN_SCRIPT.biome_override if MAIN_SCRIPT.biome_override != "" else Biomes.for_level(_level)
+	_level_label.text = "Temple level %d: %s" % [_level, Biomes.NAMES[b]]
 
 func start(level: int) -> void:
 	MAIN_SCRIPT.level = level
@@ -297,6 +315,7 @@ func continue_saved() -> void:
 		return
 	MAIN_SCRIPT.level = int(d.get("level", 1))
 	MAIN_SCRIPT.pending_load = d
+	MAIN_SCRIPT.biome_override = ""   # a save comes back in the biome it was played in
 	MAIN_SCRIPT.custom_map = SaveGame.custom_map_of(d)
 	get_tree().change_scene_to_file("res://main.tscn")
 

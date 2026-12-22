@@ -32,6 +32,12 @@ static var _bases := {}   # god -> top image (v0.4.171: each side's walls have t
 static var _fills := {}
 static var _cache := {}
 
+static func clear_cache() -> void:
+	## A new biome: wall tops rebuild with its rock.
+	_bases.clear()
+	_fills.clear()
+	_cache.clear()
+
 
 static func available() -> bool:
 	return TileArt.has("fortified_top")
@@ -85,7 +91,7 @@ static func _load_fill(god: String) -> void:
 	# The stone inside the frame is ian's rock top, pixel for pixel, so the cobbles line up
 	# with the uncut rock next to the wall (v0.4.57). Every side's walls share it (Hya, v0.4.173).
 	if TileArt.has("rock_top"):
-		var rt: Texture2D = load(TileArt.path("rock_top"))
+		var rt: Texture2D = Biomes.texture(TileArt.path("rock_top"))   # the biome's rock (v0.4.180)
 		_fill = rt.get_image()
 		if _fill.is_compressed():
 			_fill.decompress()

@@ -9,6 +9,7 @@ uniform bool use_tex = true;
 uniform vec2 drift = vec2(0.55, 0.35);   // texture pixels per second
 uniform float sway = 1.5;                // texture pixels
 uniform float sway_speed = 0.6;
+uniform float glow = 0.0;                // lava biome: the surface shines (v0.4.180)
 
 varying vec2 world_xz;
 
@@ -23,4 +24,5 @@ void fragment() {
 	vec4 c = use_tex ? texture(tex, uv + shift) * tint : tint;
 	ALBEDO = c.rgb;
 	ROUGHNESS = 0.6;
+	EMISSION = c.rgb * glow;
 }
