@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.217: Hya's Penitentiary floor (iteration)
+- **Hya's Penitentiary floor** (`room_prison.png`): cobblestones with a dark 2 px frame. Same treatment as the other room floors: the frame only runs round the room's outline, and inside the room a plain fill (`room_prison_fill.png`) is used.
+- Claude's touch-ups (tools/prison_floor.py): the fill carries the cobbles across the tile edges, so stones line up from tile to tile with no seam lines. Each cobble gets its own slight shade, plus fine grit and a soft highlight on its top-left edge.
+- Screenshot mode `prison` shows a block and an L-shaped Penitentiary.
+
 ## v0.4.216: Hya's logo (iteration)
 - **Hya's logo** (`art/ui/logo.png`, 220x60) now replaces the plain "TEMPLE KEEPER" text on the title screen, scaled up 2x by whole pixels so it stays crisp. Claude made the dark background transparent so it sits on the title band; the letters are untouched.
 
