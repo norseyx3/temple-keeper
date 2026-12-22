@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.195"
+const VERSION := "v0.4.196"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -181,6 +181,12 @@ func _ready() -> void:
 		box.visible = false
 		add_child(sound_test_panel(func(): box.visible = true)))
 	box.add_child(test)
+	var ach := _button("Achievements  (%d / %d)" % [Achievements.count(), Achievements.LIST.size()])
+	ach.name = "AchievementsButton"
+	ach.pressed.connect(func():
+		box.visible = false
+		add_child(achievements_panel(func(): box.visible = true)))
+	box.add_child(ach)
 	var quit := _button("Quit")
 	quit.pressed.connect(func(): get_tree().quit())
 	box.add_child(quit)
@@ -271,6 +277,54 @@ func _custom_maps_panel(on_close: Callable) -> PanelContainer:
 		panel.queue_free()
 		on_close.call())
 	box.add_child(close)
+	return panel
+
+func achievements_panel(on_close: Callable) -> PanelContainer:
+	## Every achievement: earned ones in gold, the rest greyed out with how to earn them (v0.4.196).
+	var panel := PanelContainer.new()
+	panel.name = "AchievementsPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_top = 0.05
+	panel.anchor_bottom = 0.95
+	panel.position = Vector2(-300, 0)
+	panel.custom_minimum_size = Vector2(600, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 8)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "Achievements  %d / %d" % [Achievements.count(), Achievements.LIST.size()]
+	t.add_theme_font_size_override("font_size", 26)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outer.add_child(t)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	for id in Achievements.LIST:
+		var got := Achievements.has(id)
+		var row := HBoxContainer.new()
+		var icon := TextureRect.new()   # art/ui/icons/achievement_<id>.png if Hya draws them
+		icon.custom_minimum_size = Vector2(32, 32)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture = UiArt.icon("achievement_" + id)
+		icon.modulate = Color.WHITE if got else Color(0.3, 0.3, 0.3)
+		row.add_child(icon)
+		var l := Label.new()
+		l.text = "%s\n%s" % [Achievements.LIST[id][0], Achievements.LIST[id][1]]
+		l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.4) if got else Color(0.55, 0.55, 0.55))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		list.add_child(row)
+	var back := _button("Back")
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(back)
 	return panel
 
 func sound_test_panel(on_close: Callable) -> PanelContainer:

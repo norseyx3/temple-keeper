@@ -97,6 +97,8 @@ func _show() -> void:
 
 func advance() -> void:
 	if step >= STEPS.size() - 1:
+		if main and main.get_tree().current_scene == main:
+			Achievements.unlock("tutorial", main)
 		finish()
 		return
 	step += 1

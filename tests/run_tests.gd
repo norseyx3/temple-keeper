@@ -228,6 +228,7 @@ func _run() -> void:
 	_ui_art(main)
 	_ui_scale(main)
 	_keys(main)
+	_achievements(main)
 	await _tutorial(main)
 	await _models(main, home)
 	await _zeus_and_powers(main, map, home)
@@ -2023,6 +2024,31 @@ func _keys(main) -> void:
 	Keys.reset(false)
 	DirAccess.remove_absolute(Keys.PATH)
 	main.room_tool = tool_was
+
+func _achievements(main) -> void:
+	## Achievements (v0.4.196): unlock once, saved, checked at the end of a level.
+	Achievements.reset_for_tests("user://test_achievements.json")
+	check(Achievements.count() == 0, "No achievements to start")
+	check(Achievements.unlock("convert") and not Achievements.unlock("convert"), "An achievement unlocks only once")
+	Achievements._loaded = false
+	Achievements.ensure_loaded()
+	check(Achievements.has("convert"), "Achievements are saved")
+	var deaths: int = main.zeus_deaths
+	main.zeus_deaths = 0
+	main.stats["time"] = 300.0
+	Achievements.finished(main, true)
+	check(Achievements.has("first_win") and Achievements.has("swift") and Achievements.has("unbowed"), "A quick, clean win earns its achievements")
+	check(Achievements.biomes_won.has(Biomes.current), "The biome is remembered for Well Travelled")
+	main.zeus_deaths = deaths
+	var title = load("res://title.tscn").instantiate()
+	main.add_child(title)
+	var panel: Control = title.achievements_panel(func(): pass)
+	title.add_child(panel)
+	check(panel.find_children("*", "HBoxContainer", true, false).size() == Achievements.LIST.size(), "The Achievements screen lists every one")
+	title.queue_free()
+	Achievements.reset_for_tests("user://test_achievements.json")
+	Achievements.path = Achievements.PATH
+	Achievements._loaded = false
 
 func _weather(main) -> void:
 	## Weather events (v0.4.190): start, change rules, pass.

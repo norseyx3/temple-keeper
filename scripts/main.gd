@@ -274,6 +274,7 @@ func _on_unit_died(u: Unit) -> void:
 			drop_spoils(u.cell(), int(Config.SPOILS_GOLD * enemy_scale() * (5.0 if u.kind == Enemy.Kind.WYRM else 1.0)))
 		if u is Enemy and u.kind == Enemy.Kind.WYRM:
 			faith += Config.WYRM_FAITH
+			stats["wyrm"] = 1
 			announce("The Tidewyrm is slain! +%d Faith." % Config.WYRM_FAITH, Color(0.5, 1.0, 0.6), u.position)
 		stats["slain"] += 1
 		u.queue_free()
@@ -807,6 +808,8 @@ func _finish(r: String) -> void:
 	result = r
 	if r == "won" and get_tree().current_scene == self and custom_map.is_empty():   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
+	if get_tree().current_scene == self:   # real games only, not tests
+		Achievements.finished(self, r == "won")
 	Sfx.ui("victory" if r == "won" else "defeat")
 	Music.play_mood("victory" if r == "won" else "defeat", true)
 	_show_end_screen()
@@ -1788,6 +1791,7 @@ func defect(e: Enemy) -> Follower:
 	var f := spawn_follower(kind, c)
 	f.position = at
 	stats["converted"] += 1
+	stats["converted_hearts"] = int(stats.get("converted_hearts", 0)) + 1
 	Sfx.at("chime", at)
 	Effects.sparkle(self, at + Vector3(0, 0.6, 0), Color(1.0, 0.9, 0.5))
 	announce("Awed by your temple's renown, a %s defects to Zeus as a %s!" % [e.kind_name(), f.kind_name()], Color(0.6, 1.0, 0.6), at)
@@ -1825,6 +1829,7 @@ func convert_prisoner(e: Enemy) -> void:
 		var b := spawn_acolyte(c)
 		b.set_bound(true)
 		stats["converted"] += 1
+		stats["enslaved"] = int(stats.get("enslaved", 0)) + 1
 		Sfx.at("hit", at, -6.0)
 		announce("A %s has been broken in your Penitentiary and toils as a Bound Acolyte." % e.kind_name(), Color(0.85, 0.75, 0.6), at)
 		return
@@ -2198,6 +2203,11 @@ func _process(delta: float) -> void:
 	_tick_advice(delta)
 	_tick_lost_bands(delta)
 	_tick_music(delta)
+	_achieve_in -= delta
+	if _achieve_in <= 0.0:
+		_achieve_in = 3.0
+		if get_tree().current_scene == self:
+			Achievements.tick(self)
 	_tick_daylight(delta)
 	_tick_weather(delta)
 	if _overlay:
@@ -2414,6 +2424,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"sell": set_room_tool(Rooms.SELL)
 
 var last_room_tool := -1
+var _achieve_in := 3.0
 
 func set_room_tool(t: int) -> void:
 	if t >= 0 and not room_unlocked(t):

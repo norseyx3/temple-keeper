@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.196: Achievements (iteration)
+- **Achievements.** There are 18 to earn, for example The First Stone (win a level), Swift as Hermes (win in under 10 minutes), Unbowed (Zeus never falls), Wyrmslayer, Stone Cold (petrify with the Gorgon's Gaze), Weathered (win during a storm), Well Travelled (win in 6 biomes) and Master of the Deep (win level 12).
+  - A message and a chime show when you earn one. They're saved between games.
+  - The title screen has an **Achievements** button that lists them all. Earned ones are gold, and the rest say how to earn them.
+  - The ids are fixed, so they can map one-to-one onto Steam achievements later.
+- Optional achievement icons (`art/ui/icons/achievement_<id>.png`) are listed in the art guide.
+
 ## v0.4.195: Title logo and background slots (iteration)
 - **Title screen art.** `art/ui/logo.png` replaces the words "TEMPLE KEEPER" with your logo, scaled up by whole pixels so it stays crisp. `art/ui/title_bg.png` puts a picture behind the menu.
 - The art guide's "UI elements" section has the sizes (logo about 110x30 or 220x60, background 480x270).
