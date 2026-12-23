@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.5.0 (2026-12-23 17:37 UTC): Training range
+- New training range (Play, Practice range), with lanes marked at 10, 20, 30 and 40 m, five enemy dummies and two friendly ones.
+- T opens the training menu: swap any dummy for any hero, one at a time or all together.
+- Dummies can stand still, strafe, roam, shoot at you, or fight you properly. You can also order one to use any of its abilities.
+- G fills your ultimate at once. Switches for: ultimate always ready, no cooldowns, endless ammunition, you can't fall, dummies that never fall, and slow motion.
+- A readout shows damage a second, healing a second, critical hits, your last hit with its distance, and how far away you are aiming.
+- H changes your own hero on the spot.
+
 ## v0.4.0 (2026-12-23 17:13 UTC): Hints and sharper bots
 - Hints for new players: one short line at a time (follow the light, stand in the ring, your ultimate is ready, how to heal), each gone once you have done it. Turn them off, or start them over, in Options.
 - Bots finish off hurt foes together, step out of clouds and roots, and those who fight at range climb to the galleries when friends hold the altar.

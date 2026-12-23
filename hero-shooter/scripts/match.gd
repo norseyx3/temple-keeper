@@ -17,7 +17,7 @@ const TAKE := [8.0, 5.0, 4.0]    # seconds to take an altar with 1, 2, 3+ fighte
 const RULES := {
 	"koth": {"name": "King of the Hill", "goal": 2, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 1.2, "quick": 1.0, "text": "One altar. Hold it to 100%. Win two rounds."},
 	"flash": {"name": "Flashpoint", "goal": 3, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 0.7, "quick": 1.5, "text": "Five altars, one lit at a time. Win three of them."},
-	"range": {"name": "Practice range", "goal": 1, "ready": 0.5, "unlock": 1e9, "rate": 0.0, "quick": 1.0, "text": "Try any hero on targets that stand still. Abilities return fast."},
+	"range": {"name": "Practice range", "goal": 1, "ready": 0.5, "unlock": 1e9, "rate": 0.0, "quick": 1.0, "text": "Try any hero on any dummy. Instant ultimates, no cooldowns, your rules."},
 }
 const FUSE := 3.0                # how long an empty altar survives in overtime
 
@@ -59,7 +59,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 	rng.randomize()
 	if map != "": maps = [map]
 	elif mode == "koth": maps = Maps.KOTH.duplicate(); maps.shuffle()
-	elif mode == "range": maps = ["court"]
+	elif mode == "range": maps = ["training"]
 	else: maps = [Maps.FLASH[rng.randi() % Maps.FLASH.size()]]
 	_enter(maps[0])
 	for i in roster.size():
@@ -75,6 +75,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 			b.setup(f, diff)
 			f.add_child(b)
 	for f in fighters: paint(f)
+	if mode == "range" and me: _open_range()
 	_place_all()
 	arena.light(point, -1, false)
 
@@ -99,7 +100,7 @@ func swap(f: Fighter, id: String) -> bool:   # only at home or while dead, and o
 	if f.alive and not arena.in_spawn(f.global_position, f.team) and mode != "range": return false
 	if f.hero == id: return false
 	for o in fighters:
-		if o != f and o.team == f.team and o.hero == id: return false
+		if mode != "range" and o != f and o.team == f.team and o.hero == id: return false
 	var dead := not f.alive
 	f.become(id); paint(f)
 	if dead: f.body.visible = false; f.collision_layer = 0; f.hp = 0.0
@@ -115,13 +116,12 @@ func slot_of(f: Fighter) -> int:
 func _place_all() -> void:
 	for f in fighters:
 		var at := post(f)
-		f.revive(at, arena.yaw_to(at, arena.points[point]))
+		f.revive(at, (arena.yaw_to(at, arena.points[point]) if mode != "range" else 0.0))
 
 func post(f: Fighter) -> Vector3:   # where a fighter comes back
 	if mode == "range" and f != me:
-		var i := fighters.find(f)
-		var spots := [Vector3(-3, 0, -2), Vector3(0, 0, -5), Vector3(3.5, 0, -2), Vector3(8, 0, 4), Vector3(-6, 0, 4)]
-		return arena.floor_at(altar_at() + spots[(i - 1) % spots.size()] + Vector3.UP * 4.0)
+		var s: Array = arena.info["foes" if f.team == 1 else "friends"][slot_of(f) - int(f.team == me.team)]
+		return arena.floor_at(arena.pos(s[0], s[1], 4.0))
 	return arena.spawn_point(f.team, slot_of(f), point)
 
 func altar_at() -> Vector3: return arena.points[point]
@@ -241,17 +241,73 @@ func _point_won(t: int) -> void:
 	_reset_altar(); unlock = 22.0
 	notice.emit("Next: %s" % arena.point_name(point), -1)
 
+# --- the training ground. Everything the training menu can change is kept here
+var drill := {"ult": false, "cool": false, "ammo": false, "safe": true, "tough": false, "slow": false}
+const DUTIES := {"still": "Stand still", "strafe": "Step side to side", "roam": "Run and jump about", "shoot": "Shoot at me", "duel": "Fight me"}
+var taps := {}                   # dummy -> [button, seconds left]
+var struck: Array = []           # my hits: [time, amount, critical]
+var mended: Array = []           # my healing: [time, amount]
+var last_hit := {}
+
+func _open_range() -> void:
+	for f in fighters:
+		if f != me: f.set_meta("duty", "strafe" if fighters.find(f) == 3 else "still")
+	me.dealt.connect(func(x, crit, kill, who):
+		if x > 0.0: struck.append([total, x, crit]); last_hit = {"x": x, "crit": crit, "kill": kill, "m": me.global_position.distance_to(who.global_position)})
+	me.healed_other.connect(func(x): mended.append([total, x]))
+
+func dummies(team := -1) -> Array: return fighters.filter(func(f): return f != me and (team < 0 or f.team == team))
+func set_dummy(f: Fighter, id: String) -> void:   # any hero, even one that is already there
+	var at := f.global_position if f.alive else post(f)
+	f.become(id); paint(f); f.revive(at, arena.yaw_to(at, me.global_position)); f.label = "Dummy"
+func set_duty(f: Fighter, what: String) -> void:
+	f.set_meta("duty", what)
+	for c in f.get_children(): if c is Brain: c.queue_free()
+	f.cmd = Cmd.new(); f.human = false
+	if what == "duel": var b := Brain.new(); b.setup(f, difficulty); f.add_child(b)
+func use(f: Fighter, slot: String) -> void:   # make a dummy do something now
+	if not f.alive: return
+	if slot == "q": f.faith = 100.0
+	elif slot != "fire": f.cds[slot] = 0.0
+	taps[f] = [slot, 2.0 if f.d[slot].get("hold", false) or slot == "fire" else 0.12]
+func tidy() -> void:   # everyone back to their places
+	for f: Fighter in dummies(): f.revive(post(f), arena.yaw_to(post(f), me.global_position))
+	struck.clear(); mended.clear(); last_hit = {}
+func spared(f: Fighter) -> bool:   # hurt, but never felled
+	return mode == "range" and (drill.safe if f == me else drill.tough or f.team == me.team)
+
 func _range(dt: float) -> void:
 	if me == null: return
-	for k in me.cds: me.cds[k] = maxf(0.0, me.cds[k] - dt * 3.0)
-	me.faith = minf(100.0, me.faith + dt * 14.0)
-	for f in fighters:
-		if f == me: continue
-		f.cmd.yaw = arena.yaw_to(f.global_position, me.global_position)
-		if f.team == me.team:
-			if f.hp > f.max_hp * 0.35: f.hp -= dt * 12.0
-		elif fighters.find(f) == 4: f.cmd.move.x = signf(sin(total * 1.2))   # one that weaves
+	if drill.cool: for k in me.cds: me.cds[k] = 0.0
+	if drill.ult and me.vars.get("ult_t", 0.0) <= 0.0: me.faith = 100.0
+	if drill.ammo and me.ammo > 0: me.ammo = me.d.fire.get("ammo", 0)
+	struck = struck.filter(func(h): return total - h[0] < 5.0); mended = mended.filter(func(h): return total - h[0] < 5.0)
+	for f: Fighter in dummies():
 		f.respawn_in = minf(f.respawn_in, 2.0)
+		if not f.alive: continue
+		var duty: String = f.get_meta("duty", "still")
+		if f.team == me.team: if f.hp > f.max_hp * 0.35: f.hp -= dt * 12.0
+		elif drill.tough and f.since_hurt > 1.5: f.hp = f.max_hp
+		if duty == "duel" and not taps.has(f): continue
+		var c := f.cmd; var home := post(f); var goal := home
+		c.yaw = arena.yaw_to(f.global_position, me.global_position); c.aim_at = me.chest() if me.alive else home
+		var v := c.aim_at - f.head_pos(); c.pitch = atan2(v.y, Vector2(v.x, v.z).length())
+		match duty:
+			"strafe": goal = home + Vector3(sin(total * 1.1) * 5.0, 0, 0)
+			"roam":
+				if not f.has_meta("spot") or rng.randf() < dt * 0.9: f.set_meta("spot", Vector3(rng.randf_range(-5, 5), 0, rng.randf_range(-4, 4)))
+				goal = home + f.get_meta("spot")
+			_: if f.since_hurt < 1.0: goal = f.global_position   # shoved: wait a moment before walking back
+		var way := (goal - f.global_position) * Vector3(1, 0, 1)
+		var dir := way.limit_length(1.0) if way.length() > (0.15 if duty == "strafe" else 0.6) else Vector3.ZERO
+		c.move = Vector2(dir.dot(f.right()), dir.dot(f.facing()))
+		c.jump = duty == "roam" and rng.randf() < dt * 0.8
+		for k in Heroes.SLOTS + ["q", "fire"]: c.set(k, false)
+		if duty == "shoot" and me.alive: c.fire = f.hero != "atalanta" or f.draw < 1.0
+		if taps.has(f):
+			taps[f][1] -= dt
+			if taps[f][1] > 0.0: c.set(taps[f][0], true)
+			else: taps.erase(f)
 
 func _respawns(dt: float) -> void:
 	for f in fighters:
@@ -259,7 +315,7 @@ func _respawns(dt: float) -> void:
 		f.respawn_in -= dt
 		if f.respawn_in <= 0.0:
 			var at := post(f)
-			f.revive(at, arena.yaw_to(at, arena.points[point]))
+			f.revive(at, (arena.yaw_to(at, arena.points[point]) if mode != "range" else 0.0))
 			Fx.ring(self, f.global_position, 1.6, f.d.color)
 
 func finish(t: int) -> void:

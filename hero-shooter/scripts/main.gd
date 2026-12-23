@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.4.0"
+const VERSION := "0.5.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -109,7 +109,7 @@ func select(change := false) -> void:
 			if change and m:
 				b.disabled = Heroes.DATA[id].role != m.me.d.role and m.mode != "range"
 				for o in m.fighters:
-					if o != m.me and o.team == m.me.team and o.hero == id: b.disabled = true
+					if m.mode != "range" and o != m.me and o.team == m.me.team and o.hero == id: b.disabled = true
 			elif picking.is_valid(): b.disabled = not net.fits(multiplayer.get_unique_id(), net.people[multiplayer.get_unique_id()].team, id)
 			h.add_child(b)
 	place(row, Control.PRESET_CENTER_BOTTOM, Vector2(0, -34))
@@ -175,7 +175,7 @@ static func make_roster(hero: String) -> Array:
 	var out := []; var names := BOTS.duplicate(); names.shuffle()
 	var want: Dictionary = Heroes.DATA[hero]
 	out.append([hero, 0, Settings.name])
-	if Settings.mode == "range": return out + [["achilles", 1, "Straw Achilles"], ["polyphemus", 1, "Straw giant"], ["zeus", 1, "Straw Zeus"], ["medusa", 1, "Straw Medusa"], ["siren", 0, "Hurt friend"]]
+	if Settings.mode == "range": return out + [["zeus", 1, "Dummy"], ["medusa", 1, "Dummy"], ["hyacinthus", 1, "Dummy"], ["polyphemus", 1, "Dummy"], ["atalanta", 1, "Dummy"], ["achilles", 0, "Dummy"], ["siren", 0, "Dummy"]]
 	for t in 2:
 		for role in Heroes.ROLES:
 			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role and not (t == 0 and h == hero)); pool.shuffle()
@@ -208,6 +208,7 @@ func _take_part() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func leave(quit_net := false) -> void:
+	Engine.time_scale = 1.0
 	if quit_net and Net.role != Net.OFF: net.stop()
 	if is_instance_valid(reel): reel.queue_free()
 	reel = null; net.m = null
@@ -279,6 +280,10 @@ func _unhandled_input(e: InputEvent) -> void:
 			if in_menu: resume()
 			elif hud and hud.show_help: hud.show_help = false
 			else: pause()
+	if m and m.mode == "range" and not in_menu:
+		if e.is_action_pressed("drill"): DrillMenu.open(self); get_viewport().set_input_as_handled(); return
+		if e.is_action_pressed("fill"): m.me.faith = 100.0
+	elif m and m.mode == "range" and e.is_action_pressed("drill") and page.get_children().any(func(c): return c is DrillMenu): resume(); return
 	if m and not over and not in_menu and e.is_action_pressed("help") and hud: hud.show_help = not hud.show_help
 	if m and not over and not in_menu and e.is_action_pressed("swap"):
 		if not m.me.alive or m.mode == "range" or m.arena.in_spawn(m.me.global_position, m.me.team): select(true)

@@ -145,7 +145,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	var real := minf(hp, amount - soak)
 	hp -= amount - soak
 	since_hurt = 0.0
-	if has("immortal") and hp < 1.0: hp = 1.0
+	if (has("immortal") or match_.spared(self)) and hp < 1.0: hp = 1.0
 	var done := real + soak
 	hurt_by.emit(done, from, info.get("crit", false))
 	body.flash()

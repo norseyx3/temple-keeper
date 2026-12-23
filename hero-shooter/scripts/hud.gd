@@ -279,10 +279,29 @@ func _me() -> void:
 		if not on and not again: txt(r.get_center() + Vector2(0, 9), "%d" % ceili(cd), 26, Color.WHITE, 1)
 		txt(r.get_center() + Vector2(0, 50), Settings.key_name(slot), 14, Look.CREAM, 1)
 		x -= 72
-	if m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero      %s  Abilities" % [Settings.key_name("swap"), Settings.key_name("help")], 17, Look.CREAM, 1)
+	if m.mode != "range" and m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero      %s  Abilities" % [Settings.key_name("swap"), Settings.key_name("help")], 17, Look.CREAM, 1)
+
+func _meter() -> void:   # the training ground: keys, and how hard I am hitting
+	var key := func(a: String) -> String: return Settings.key_name(a)
+	txt(Vector2(size.x * 0.5, 44), "%s  Training menu      %s  Fill ultimate      %s  Change hero      %s  Abilities" % [key.call("drill"), key.call("fill"), key.call("swap"), key.call("help")], 18, Look.CREAM, 1)
+	var on := []
+	for x in [["ult", "ultimate always ready"], ["cool", "no cooldowns"], ["ammo", "endless ammo"], ["tough", "dummies never fall"], ["slow", "slow motion"]]: if m.drill[x[0]]: on.append(x[1])
+	if on: txt(Vector2(size.x * 0.5, 70), ", ".join(on), 15, Look.GOLD, 1)
+	var sum := 0.0; var crits := 0
+	for h in m.struck: sum += h[1]; crits += int(h[2])
+	var heal := 0.0
+	for h in m.mended: heal += h[1]
+	var o := Vector2(size.x - 262, 96)
+	draw_rect(Rect2(o, Vector2(232, 150)), Color(0.06, 0.07, 0.11, 0.8)); draw_rect(Rect2(o, Vector2(232, 150)), Color(0.42, 0.4, 0.34), false, 2)
+	var hit := m.last_hit
+	var rows := [["Damage a second", "%d" % (sum / 5.0)], ["Healing a second", "%d" % (heal / 5.0)], ["Critical hits", "%d%%" % (100.0 * crits / m.struck.size()) if m.struck else "-"], ["Last hit", ("%d at %d m" % [hit.x, hit.m]) if hit else "-"], ["Aiming at", _aimed_m()]]
+	for i in rows.size():
+		txt(o + Vector2(14, 28 + i * 27), rows[i][0], 15, Look.CREAM, 0, Look.font); txt(o + Vector2(218, 28 + i * 27), rows[i][1], 17, Color.WHITE, 2)
+
+func _aimed_m() -> String: return "%d m" % int(f.head_pos().distance_to(f.cmd.aim_at)) if f.head_pos().distance_to(f.cmd.aim_at) < 85.0 else "-"
 
 func _top() -> void:
-	if m.mode == "range": txt(Vector2(size.x * 0.5, 50), "Practice range.  %s  Change hero" % Settings.key_name("swap"), 20, Look.CREAM, 1); return
+	if m.mode == "range": _meter(); return
 	var c := Vector2(size.x * 0.5, 54)
 	_altar_icon(c, 30, side(m.owner_team) if m.owner_team >= 0 else Look.CREAM)
 	for s in [-1, 1]:
@@ -318,7 +337,7 @@ func _top() -> void:
 		draw_rect(Rect2(c.x - 100, 126, 200, 5), Color(0, 0, 0, 0.6)); draw_rect(Rect2(c.x - 100, 126, 200 * m.fuse / Match.FUSE, 5), Color(1, 0.7, 0.25))
 
 func _feed() -> void:
-	var y := 120.0
+	var y := 120.0 if m.mode != "range" else 278.0
 	for e in feed:
 		var a := clampf(7.0 - (t - e[2]), 0, 1)
 		if a <= 0.0 or not is_instance_valid(e[1]): continue

@@ -88,6 +88,7 @@ func _look() -> void:
 			if k < low and o.global_position.distance_to(f.global_position) < 26.0 and m.sees(eyes(), o.center()): low = k; hurt_friend = o
 
 func _choose() -> void:
+	if m.mode == "range": goal = m.me.global_position; return   # a duel on the training ground
 	var at := m.altar_at()
 	if post == Vector3.ZERO or rng.randf() < 0.04 or post.distance_to(at) > 7.0:
 		var a := rng.randf() * TAU; var r := rng.randf_range(1.8, 4.8)
@@ -144,7 +145,7 @@ func _steer(dt: float) -> void:
 	if strafe_t <= 0.0: strafe_t = rng.randf_range(0.5, 1.4); strafe = -strafe if rng.randf() < 0.75 else 0.0
 	if strafe == 0.0 and rng.randf() < 0.02: strafe = 1.0
 	var on_alt := m.arena.on_point(f.global_position, m.point)
-	if is_instance_valid(foe) and foe.alive and m.open:
+	if is_instance_valid(foe) and foe.alive and (m.open or m.mode == "range"):
 		var v := (foe.global_position - f.global_position) * Vector3(1, 0, 1)
 		var r := v.length(); v = v.normalized()
 		var side := v.cross(Vector3.UP) * strafe

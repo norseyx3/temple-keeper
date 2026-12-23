@@ -31,6 +31,21 @@ func _ready() -> void:
 	await press("Change hero"); main.pick = "medusa"; await press("Take this hero"); check("lobby hero", main.net.people[1].hero == "medusa"); check("lobby again", button("Start the match") != null)
 	await press("Mode:"); await press("Switch sides"); await press("Start the match"); await wait(10); check("hosted match", main.m != null and main.m.mode == "flash" and main.m.me.team == 1)
 	await tap(KEY_ESCAPE); await press("Leave match"); check("title", button("Flashpoint") != null)
+	# the training ground
+	await press("Practice range"); await press("Fight"); await wait(6); await phys(60); m = main.m; f = m.me
+	check("training began", m.mode == "range" and m.dummies(1).size() == 5 and m.dummies(0).size() == 2)
+	check("looking down the range", absf(wrapf(main.player.yaw, -PI, PI)) < 0.2)
+	await tap(KEY_G); check("G fills the ultimate", f.faith >= 99.0)
+	await tap(KEY_T); check("T opens the menu", button("Back to training") != null)
+	await press("All foes"); await press_at(main.page.find_child("as_hades", true, false)); check("dummies are Hades", m.dummies(1).all(func(d): return d.hero == "hades"))
+	await press("Shoot at me"); await press("Ultimate always ready"); await press("No cooldowns"); await press("Back to training"); check("menu closed", not main.in_menu)
+	await phys(150); check("they shoot", f.since_hurt < 2.0 and f.alive); check("ultimate stays ready", f.faith >= 100.0)
+	await tap(KEY_T); await press("Hades,"); await press_at(main.page.find_child("as_poseidon", true, false)); check("one swapped", m.dummies(1).filter(func(d): return d.hero == "poseidon").size() == 1)
+	await press("Fight me"); await press("Earthshaker"); await phys(30); check("dummy used its ultimate", m.dummies(1).any(func(d): return d.hero == "poseidon" and d.faith < 30.0))
+	for d in m.dummies(1): d.set_meta("duty", "still"); d.hurt(9999.0, f)
+	check("meter counts", m.last_hit.get("kill", false)); await phys(150); check("dummies come back", m.dummies(1).all(func(d): return d.alive))
+	f.hurt(9999.0, null); check("I can't fall", f.alive)
+	await tap(KEY_T); await press("Everyone back"); await tap(KEY_ESCAPE); await press("Leave match")
 	print("fails: ", bad); get_tree().quit()
 func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
 func button(t: String) -> Button:
@@ -42,6 +57,11 @@ func press(t: String) -> void:   # a real click where the button is drawn
 	if b == null: check("button " + t, false); return
 	var p := get_viewport().get_screen_transform() * b.get_global_rect().get_center()
 	var mo := InputEventMouseMotion.new(); mo.position = p; mo.global_position = p; Input.parse_input_event(mo); await wait(1)
+	for on in [true, false]:
+		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = on; e.position = p; e.global_position = p; Input.parse_input_event(e); await wait(1)
+	await wait(4)
+func press_at(b: Control) -> void:
+	await wait(2); var p := get_viewport().get_screen_transform() * b.get_global_rect().get_center()
 	for on in [true, false]:
 		var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = on; e.position = p; e.global_position = p; Input.parse_input_event(e); await wait(1)
 	await wait(4)

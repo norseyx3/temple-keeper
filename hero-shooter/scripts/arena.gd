@@ -154,7 +154,7 @@ func guard_spawns(f: Fighter, dt: float) -> void:
 			f.global_position += v.limit_length(maxf(0.0, v.length() - T * 0.5))
 	else:
 		if in_spawn(f.global_position, f.team): f.heal(dt * 90.0)
-		elif in_spawn(f.global_position, 1 - f.team): f.hurt(dt * 160.0, null)
+		elif match_.mode != "range" and in_spawn(f.global_position, 1 - f.team): f.hurt(dt * 160.0, null)
 
 func on_point(p: Vector3, i: int) -> bool:
 	var v := p - points[i]
@@ -198,6 +198,7 @@ func point_name(i: int) -> String: return info.names[i] if info.has("names") els
 func floor_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
+	if info.has("marks") and ch in [".", ","]: return "room_prison_fill" if ch == "." else "room_treasury"
 	if info.has("theme"):
 		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
 		if info.theme == "olympus" and ch == "," and (c + r) % 4 == 0 and c % 2 == 0: return "zeus_floor" if r > rows / 2 else "poseidon_floor"
@@ -366,6 +367,16 @@ func _props() -> void:
 		flames.append({"ring": ring, "fire": fire, "lamp": lamp, "beam": beam})
 		light(i, -1, false)
 	_dress()
+	if info.has("marks"):   # the training ground: no altar, but distances
+		for f in flames: for k in ["ring", "fire", "lamp", "beam"]: f[k].queue_free()
+		flames.clear()
+		for w in info.marks:
+			for c in [5, 11, 17]:   # painted on the ground
+				var g_ := Label3D.new(); g_.text = w; g_.font = Look.bold; g_.font_size = 128; g_.pixel_size = 0.012; g_.outline_size = 30; g_.modulate = Color(1, 0.9, 0.55); g_.rotation.x = -PI * 0.42
+				g_.position = pos(c, info.marks[w] + 1.1, 0.35); add_child(g_)
+			for c in [2, cols - 3]:
+				var l := Label3D.new(); l.text = w; l.font = Look.bold; l.font_size = 96; l.pixel_size = 0.011; l.outline_size = 24; l.modulate = Color(1, 0.9, 0.55); l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+				l.position = pos(c, info.marks[w], 1.5); add_child(l)
 	for k in room_mid.size():   # braziers beside each gate
 		var out := (Vector3.ZERO - room_mid[k]) * Vector3(1, 0, 1)
 		var l := OmniLight3D.new(); l.position = room_mid[k] + Vector3.UP * 3.5; l.omni_range = 10.0; l.light_energy = 0.7; l.light_color = Color(1, 0.85, 0.6); add_child(l)
@@ -391,6 +402,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 
 func light(i: int, team: int, lit: bool) -> void:
 	Net.sure("light", [match_.point, i, team, lit])
+	if flames.is_empty(): return
 	var f: Dictionary = flames[i]
 	var c := Color(1, 0.92, 0.7)
 	if team >= 0: c = side_col(team)

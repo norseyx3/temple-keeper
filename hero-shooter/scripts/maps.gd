@@ -3,6 +3,7 @@ class_name Maps
 ##   # wall   . floor   , second floor   p altar floor   ~ water   b low cover   c column   T statue
 ##   1 low step (0.9 m)   2 gallery (3 m)   ^ v < > ramps, pointing uphill   S spawn   A altar   h H healing ambrosia
 ## "turn" 2: the drawn half is spun half way round to make the other side.
+## "turn" 1: used as drawn.
 ## "turn" 4: the drawn quarter is spun round four times.
 
 const ALL := {
@@ -133,6 +134,45 @@ const ALL := {
 			"A",
 		],
 	},
+	"training": {
+		"name": "The Training Ground", "turn": 1, "mode": "range", "sky": "day", "theme": "olympus",
+		"marks": {"10 m": 21, "20 m": 16, "30 m": 11, "40 m": 6},   # rows, counted from the line in front of your home
+		"foes": [[11, 21], [8, 16], [14, 16], [11, 11], [4, 4]], "friends": [[4, 24], [7, 23]],
+		"rows": [
+			"#######################",
+			"##########SSS##########",
+			"##...................##",
+			"##...................##",
+			"##2222...........2222##",
+			"##2222...........2222##",
+			"##.^^.............^^.##",
+			"##.^^.............^^.##",
+			"##.^^.............^^.##",
+			"##...................##",
+			"##...................##",
+			"##,,,,,,,,,,,,,,,,,,,##",
+			"##...................##",
+			"##.c...............c.##",
+			"##...................##",
+			"##...................##",
+			"##,,,,,,,,,,,,,,,,,,,##",
+			"##.................####",
+			"##~~~~....bbb......####",
+			"##~~~~.............####",
+			"##~~~~.............####",
+			"##,,,,,,,,,,,,,,,,,,,##",
+			"##................2222#",
+			"##..............>>2222#",
+			"##..............>>2222#",
+			"##...................##",
+			"##,,,,,,,,,,,,,,,,,,,##",
+			"##,,,,,,,SSSSS,,,,,,,##",
+			"##,,h,,,,SSSSS,,,,h,,##",
+			"##,,,,,,,SSSSS,,,,,,,##",
+			"##A####################",
+			"#######################",
+		],
+	},
 }
 const FLASH := ["five_altars", "houses"]            # one per match
 const KOTH := ["court", "ball_court", "asphodel"]   # one per round, in a random order
@@ -155,6 +195,7 @@ static func grid(id: String) -> Array:   # -> rows of single letters
 	var m: Dictionary = ALL[id]
 	var src: Array = m.rows
 	var out := []
+	if m.turn == 1: return src.map(func(r): return Array(String(r).split("")))
 	if m.turn == 2:
 		for r in src: out.append(Array(String(r).split("")))
 		for i in range(src.size() - 2, -1, -1):

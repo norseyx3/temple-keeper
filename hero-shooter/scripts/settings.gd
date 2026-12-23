@@ -19,13 +19,13 @@ static var address := ""
 static var name := "You"
 const KEYS := ["sens", "stick", "music", "hints", "learned", "fov", "volume", "invert", "shake", "numbers", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
 static var binds := {}           # action -> [type, code]
-const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["reload", "Reload"], ["score", "Scoreboard"], ["swap", "Change hero"], ["ping", "Ping"], ["help", "Show abilities"]]
+const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["reload", "Reload"], ["score", "Scoreboard"], ["swap", "Change hero"], ["ping", "Ping"], ["help", "Show abilities"], ["drill", "Training menu"], ["fill", "Training: fill ultimate"]]
 const DEFAULTS := {"forward": ["key", KEY_W], "back": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "jump": ["key", KEY_SPACE], "fire": ["mouse", MOUSE_BUTTON_LEFT], "alt": ["mouse", MOUSE_BUTTON_RIGHT],
-	"shift": ["key", KEY_SHIFT], "e": ["key", KEY_E], "q": ["key", KEY_Q], "reload": ["key", KEY_R], "score": ["key", KEY_TAB], "swap": ["key", KEY_H], "ping": ["mouse", MOUSE_BUTTON_MIDDLE], "help": ["key", KEY_F1]}
+	"shift": ["key", KEY_SHIFT], "e": ["key", KEY_E], "q": ["key", KEY_Q], "reload": ["key", KEY_R], "score": ["key", KEY_TAB], "swap": ["key", KEY_H], "ping": ["mouse", MOUSE_BUTTON_MIDDLE], "help": ["key", KEY_F1], "drill": ["key", KEY_T], "fill": ["key", KEY_G]}
 # a controller works alongside: [button] or [axis, direction]
 const PAD := {"forward": [JOY_AXIS_LEFT_Y, -1.0], "back": [JOY_AXIS_LEFT_Y, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "alt": [JOY_AXIS_TRIGGER_LEFT, 1.0],
-	"jump": [JOY_BUTTON_A], "shift": [JOY_BUTTON_LEFT_SHOULDER], "e": [JOY_BUTTON_RIGHT_SHOULDER], "q": [JOY_BUTTON_Y], "reload": [JOY_BUTTON_X], "score": [JOY_BUTTON_BACK], "swap": [JOY_BUTTON_DPAD_UP], "ping": [JOY_BUTTON_B], "help": [JOY_BUTTON_DPAD_DOWN]}
-const PAD_NAMES := {"fire": "RT", "alt": "LT", "jump": "A", "shift": "LB", "e": "RB", "q": "Y", "reload": "X", "score": "Back", "swap": "Up", "ping": "B", "help": "Down"}
+	"jump": [JOY_BUTTON_A], "shift": [JOY_BUTTON_LEFT_SHOULDER], "e": [JOY_BUTTON_RIGHT_SHOULDER], "q": [JOY_BUTTON_Y], "reload": [JOY_BUTTON_X], "score": [JOY_BUTTON_BACK], "swap": [JOY_BUTTON_DPAD_UP], "ping": [JOY_BUTTON_B], "help": [JOY_BUTTON_DPAD_DOWN], "drill": [JOY_BUTTON_DPAD_LEFT], "fill": [JOY_BUTTON_DPAD_RIGHT]}
+const PAD_NAMES := {"fire": "RT", "alt": "LT", "jump": "A", "shift": "LB", "e": "RB", "q": "Y", "reload": "X", "score": "Back", "swap": "Up", "ping": "B", "help": "Down", "drill": "Left", "fill": "Right"}
 static var pad := false          # the last thing touched was a controller
 const PATH := "user://settings.cfg"
 
