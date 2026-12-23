@@ -986,6 +986,10 @@ func _finish(r: String) -> void:
 	Sfx.ui("victory" if r == "won" else "defeat")
 	if r == "won":
 		RivalLines.zeus_says(self, "win")
+		for group in [followers, acolytes, [zeus]]:
+			for u in group:
+				if is_instance_valid(u) and not hand.has(u):
+					u.cheer()
 	Music.play_mood("victory" if r == "won" else "defeat", true)
 	_show_end_screen()
 

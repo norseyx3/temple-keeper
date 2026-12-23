@@ -309,6 +309,19 @@ func _make_hp_bar(height: float) -> void:
 	add_child(_hp_bar)
 
 
+## A happy little hop or three, when you win (v0.4.272).
+func cheer() -> void:
+	var n: Node3D = model if model != null and model.visible else _shapes
+	if n == null or dead or not is_inside_tree():
+		return
+	var base := n.position.y
+	var tw := create_tween()
+	tw.tween_interval(randf_range(0.0, 0.5))
+	for i in 3:
+		tw.tween_property(n, "position:y", base + 0.35, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(n, "position:y", base, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_interval(randf_range(0.15, 0.5))
+
 func cell() -> Vector2i:
 	return GameMap.world_to_cell(position)
 
