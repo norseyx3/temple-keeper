@@ -168,6 +168,13 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	panel.position = Vector2(-230, 0)
 	panel.custom_minimum_size = Vector2(460, 0)
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	if UiArt.box("panel") == null:   # solid, so the game behind doesn't show through the text (v0.4.260)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.06, 0.05, 0.96)
+		sb.border_color = Color(0.75, 0.6, 0.3)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(14)
+		panel.add_theme_stylebox_override("panel", sb)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 8)
 	panel.add_child(outer)
@@ -185,6 +192,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_theme_constant_override("separation", 8)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
+	box.add_child(_header("Sound"))
 	box.add_child(_slider_row("Sound volume", 0.0, 1.0, 0.05, volume, func(v): volume = v))
 	box.add_child(_slider_row("Music volume", 0.0, 1.0, 0.05, music_volume, func(v): music_volume = v))
 	box.add_child(_check("Stand-in music where no track exists yet", placeholder_music, func(on):
@@ -193,6 +201,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 			var m := Music.current.mood
 			Music.current.mood = ""
 			Music.current.set_mood(m, true)))
+	box.add_child(_header("Display"))
 	box.add_child(_slider_row("Brightness", 0.4, 1.3, 0.05, brightness, func(v): brightness = v; apply_brightness()))
 	box.add_child(_check("Less shiny (matte lighting)", matte, func(on):
 		matte = on
@@ -200,8 +209,20 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 		if on and Engine.get_main_loop() is SceneTree:
 			Matte.apply_all((Engine.get_main_loop() as SceneTree).root)))
 	box.add_child(_slider_row("Interface size", 0.75, 1.5, 0.25, ui_scale, func(v): ui_scale = v; apply_ui_scale()))
+	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
+		fullscreen = on
+		apply_window()))
+	box.add_child(_check("VSync (smoother, may add a little delay)", vsync, func(on):
+		vsync = on
+		apply_window()))
+	box.add_child(_check("Show FPS", show_fps, func(on): show_fps = on))
+
+	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_header("Camera"))
 	box.add_child(_slider_row("Camera speed", 0.25, 3.0, 0.05, camera_speed, func(v): camera_speed = v))
 	box.add_child(_check("Scroll at the screen edge", edge_scroll, func(on): edge_scroll = on))
+	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
+	box.add_child(_header("Game"))
 	var drow := HBoxContainer.new()
 	var dl := Label.new()
 	dl.text = "Difficulty"
@@ -217,24 +238,16 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	dopt.item_selected.connect(func(i): difficulty = i)
 	drow.add_child(dopt)
 	box.add_child(drow)
-	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
+	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Weather events (storms, heatwaves...)", weather_events, func(on): weather_events = on))
 	box.add_child(_check("Pause when the game isn't the active window", pause_unfocused, func(on): pause_unfocused = on))
 	box.add_child(_check("Pause when a raid sets out", pause_on_raid, func(on): pause_on_raid = on))
 	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
-	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
 	box.add_child(_check("Gods speak (Poseidon taunts, Zeus answers)", rival_lines, func(on): rival_lines = on))
+	box.add_child(_header("Accessibility"))
 	box.add_child(_check("Colour-blind friendly (blue = yours, orange = foes)", colorblind, func(on): colorblind = on))
 	box.add_child(_check("Reduce flashing (softer lightning, no blinking)", calm_flashes, func(on): calm_flashes = on))
 	box.add_child(_check("Always show health bars (or hold Alt)", always_bars, func(on): always_bars = on))
-	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
-	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
-		fullscreen = on
-		apply_window()))
-	box.add_child(_check("VSync (smoother, may add a little delay)", vsync, func(on):
-		vsync = on
-		apply_window()))
-	box.add_child(_check("Show FPS", show_fps, func(on): show_fps = on))
 	var keys := Button.new()
 	keys.text = "Controls..."
 	keys.name = "Controls"
@@ -257,6 +270,15 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 			on_close.call())
 	outer.add_child(done)
 	return panel
+
+static func _header(text: String) -> Label:
+	## A section title in Options (v0.4.260).
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 17)
+	l.add_theme_color_override("font_color", Color(1.0, 0.82, 0.4))
+	UiArt.titled(l)
+	return l
 
 static func _slider_row(label: String, lo: float, hi: float, step: float, value: float, setter: Callable) -> Control:
 	var row := HBoxContainer.new()

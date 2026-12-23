@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.260: Tidier Options (iteration)
+- **Tidier Options:** the Options window is now grouped under headings (Sound, Display, Camera, Game, Accessibility) and has a solid background, so the game behind no longer shows through the text. Hya's `panel.png` still replaces the background when it exists.
+
 ## v0.4.259: Colour-blind option (iteration)
 - **Colour-blind friendly option:** shows your people as blue and foes as orange on the minimap, and health bars go from blue (healthy) to orange (hurt) instead of green to red. Off by default.
 
