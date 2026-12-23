@@ -45,8 +45,7 @@ static var cache := {}
 static func draw(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: float, c: Color) -> void:
 	var k := hero + "_" + slot
 	if not cache.has(k):
-		var file := "res://art/icons/%s.png" % k
-		cache[k] = load(file) if ResourceLoader.exists(file) else null
+		cache[k] = Art.tex("icons", k)
 	if cache[k]: ci.draw_texture_rect(cache[k], Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, c); return
 	if not ART.has(k): return
 	var s := r * 2.0 / 9.0; var y := 0

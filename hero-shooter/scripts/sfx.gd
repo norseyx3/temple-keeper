@@ -1,6 +1,7 @@
 class_name Sfx
 ## Sounds. Each name can be replaced by a file art/sounds/<name>.ogg or .wav; until then it is made here by code.
 const RATE := 22050
+const names := ["bolt", "zap", "thunder", "splash", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
 static var lib := {}
 static var off := false
 static var root: Node
@@ -69,9 +70,7 @@ static func ready(host: Node) -> void:
 	}
 	var long := {"thunder": 1.2, "quake": 1.0, "song": 1.1, "howl": 0.8, "horn": 1.05, "altar_good": 1.2, "altar_bad": 1.2, "win": 2.0, "lose": 2.0, "ult": 1.05, "spring": 1.4, "cerberus": 1.05, "bells": 0.9, "chime": 0.8, "gaze": 0.62, "slither": 0.55, "roots": 0.8, "owl": 0.66, "sheep": 0.58, "grunt": 0.4}
 	for k in make:
-		var own = null
-		for ext in [".ogg", ".wav"]:
-			if ResourceLoader.exists("res://art/sounds/" + k + ext): own = load("res://art/sounds/" + k + ext)
+		var own: AudioStream = Art.find("sounds", k)
 		lib[k] = own if own else _bake(make[k], long.get(k, 0.5))
 
 static var _lp := 0.0

@@ -23,6 +23,7 @@ func setup(f: Fighter, at: Vector3) -> void:
 		s.add_child(Fx.block(Vector3(0.14, 0.7, 0.14), Color(0.36, 0.55, 0.32), Vector3(0, 0.3, 0)))
 		s.add_child(Fx.block(Vector3(0.2, 0.18, 0.34), Color(0.5, 0.7, 0.35), Vector3(0, 0.7, -0.08)))
 		add_child(s); snakes.append(s)
+	Art.swap(self, "nest")
 	scale = Vector3.ONE * 0.1
 	create_tween().tween_property(self, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK)
 

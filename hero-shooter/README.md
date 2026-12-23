@@ -28,6 +28,6 @@ Every key can be changed in Options. A controller works too: sticks to move and 
 - `scripts/heroes.gd`: every hero's numbers and words. `scripts/kits.gd`: what the abilities do.
 - `scripts/maps.gd`: arenas drawn as text, one letter per 2 m square.
 - `scripts/match.gd`: rules of both modes; `PACE` makes all fights longer or shorter.
-- Your own art and sound: `art/tiles/*.png`, `art/models/<hero>.glb`, `art/icons/<hero>_<slot>.png`, `art/sounds/<name>.ogg` (names are in `scripts/sfx.gd`), `art/music/<title, olympus, xibalba, asphodel, overtime>.ogg`.
+- Your own art and sound: put files in the `art` folder beside the game. `ART_GUIDE.md` lists every name and size, and the title screen shows which files are in use.
 - Tests: `godot --headless --fixed-fps 60 --script res://tests/sim.gd -- 2 koth` plays whole bot matches and prints a balance table.
 - `tools/net_test.sh koth 25` plays a host and two guests against each other on one machine; `scripts/net.gd` is the network code.

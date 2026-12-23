@@ -1,0 +1,201 @@
+# Agon art guide
+
+Every piece you can replace in the hero shooter, with exact file names and sizes. It follows the Temple Keeper guide, so the same tools, palette and Blockbench settings work here.
+
+**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 13 fighters.
+
+## How to swap something
+
+1. Unzip the game. Beside `Agon.exe` there is a folder called `art`, with a folder inside for each kind of piece.
+2. Save your file there under the exact name from this guide, for example `art/models/hades.glb`.
+3. Start the game. The title screen shows **Your art: 3 in use** in the bottom right corner. Click it to see every file, and what is wrong with any that can't be used.
+4. While you work, leave the game open on that screen and press **Load again** after each save.
+
+If a file is missing or unusable, the game uses its own version, so nothing breaks. When you update to a new version, copy your `art` folder across. Only you see your art until you send Claude the files to build in.
+
+**Agon-art-pack.zip** has the current version of everything: the Blockbench file for each fighter, all icons, portraits, tiles, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
+
+## What to draw first
+
+1. **Your five:** `hades`, `hyacinthus`, `hun_batz`, `persephone`, `ah_puch`. Their shapes are Claude's. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
+2. **The right arm and weapon of each fighter.** In first person, that is the part of your own fighter you see all match.
+3. **The other eight fighters.**
+4. **Altar, column and cup.** They are on every map and are plain blocks today. (The training range has no altar.)
+5. **Logo and title background.**
+6. **Ability icons.** The current ones are readable but very simple.
+
+## Fighters (3D models)
+
+`art/models/<name>.glb`
+
+| File | Fighter | Height (units) | Eyes at | Colour in menus | Holds |
+|---|---|---|---|---|---|
+| `hades.glb` | Hades, tank | 18.6 | 15.3 | Violet | Bident |
+| `poseidon.glb` | Poseidon, tank | 17.2 | 15.3 | Sea teal | Trident |
+| `achilles.glb` | Achilles, tank | 11.7 | 9.6 | Red | Spear, and a shield on the left arm |
+| `polyphemus.glb` | Polyphemus, tank | 16.9 | 14.8 | Sand | Club |
+| `hyacinthus.glb` | Hyacinthus, damage | 12.0 | 9.6 | Hyacinth blue | Discus |
+| `hun_batz.glb` | Hun Batz, damage | 11.2 | 9.4 | Jade | Chisel |
+| `zeus.glb` | Zeus, damage | 18.1 | 15.3 | Sky blue | Thunderbolt |
+| `atalanta.glb` | Atalanta, damage | 11.4 | 9.5 | Olive green | Bow |
+| `medusa.glb` | Medusa, damage | 12.1 | 10.4 | Snake green | Bow |
+| `persephone.glb` | Persephone, healer | 11.7 | 9.5 | Pink | Flower staff |
+| `ah_puch.glb` | Ah Puch, healer | 12.0 | 9.9 | Bone green | Bell staff |
+| `pythia.glb` | Pythia, healer | 12.5 | 9.6 | Mint | Staff |
+| `siren.glb` | Thelxi, healer | 11.3 | 9.4 | Sea green | Lyre |
+
+**Height** is from the floor to the top of the head or headdress in Blockbench units. The game stretches the model so this height matches the fighter's size in play, so keep to it within about half a unit. The eye height decides where headshots land and where the portrait is taken. Weapons can go higher.
+
+### What must be in the file
+
+- A group called `arm_right`, with a group called `weapon` inside it. The first-person view uses these two.
+- A group called `arm_left`. It is shown in first person for Achilles, Atalanta, Medusa and Thelxi.
+- Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
+- Four animations: `loop_idle`, `loop_walk`, `attack`, `die`. `loop_work` is in the files but not used in this game.
+- One texture, with box or per-face UV. 64x64 pixels for the small fighters and 128x128 for the big four (Zeus, Hades, Poseidon, Polyphemus).
+- The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.
+
+`body` and `head` groups are good to keep too, but the game doesn't check for them.
+
+### Tips
+
+- **Attack** is squeezed or stretched to fit the weapon's speed, so only the shape of the swing matters. Current ones last 0.5 to 0.9 seconds.
+- **Paint the back of the right hand and the weapon with care.** They are large on screen. Tiny details on the back of the legs are hardly ever seen.
+- **Outlines and hit flashes** are added by the game: red for foes, and flashes when hurt, stunned or turned to stone. Don't paint an outline.
+- **Players must know a fighter from 30 metres.** One big shape on the head does most of that: Hades' horns, Hun Batz' feathers, Medusa's snakes.
+- Export with **File > Export > glTF**, format binary `.glb`, scale 16, armature off, the same as the Acolyte.
+
+## Props and thrown things (3D models)
+
+These are plain blocks made by code today. All are optional, and go in `art/models/`. **16 units = 1 metre.** Animations are optional: if there are any, the one with `idle` in its name plays over and over.
+
+| File | What it is | Fits in (wide x tall x long, units) | Stands on |
+|---|---|---|---|
+| `altar.glb` | The altar teams fight over. The game adds the fire on top, at height 20 | 19 x 19 x 19 | Feet at 0 |
+| `column.glb` | Columns on every map | 26 x 89 x 26, shaft about 18 wide | Feet at 0 |
+| `cup.glb` | The healing cup that floats over its stand | 7 x 9 x 7 | Centre at 0 |
+| `statue_zeus.glb`, `statue_hades.glb` | Statues on The Broken Court. Asphodel also uses Hades | About 55 tall for Zeus, 80 for Hades | Feet at 0, on the plinth |
+| `statue_persephone.glb` | Asphodel | About 50 tall | Same |
+| `statue_ah_puch.glb`, `statue_hun_batz.glb` | The Xibalba maps | About 50 tall | Same |
+| `hound.glb` | Cerberus, Hades' ultimate | 46 x 56 x 60 | Feet at 0 |
+| `owl.glb` | Ah Puch's owl | 17 x 9 x 5 | Centre at 0 |
+| `nest.glb` | Medusa's snake nest | 16 x 18 x 16 | Feet at 0 |
+
+Without its own file, a statue is the fighter's model in grey stone, so a new `hades.glb` changes his statue too.
+
+Thrown things point **north** (the way they fly) with their centre at 0:
+
+| File | Thrown by | Size (wide x tall x long, units) |
+|---|---|---|
+| `shot_bolt.glb` | Zeus | 3 x 3 x 18 |
+| `shot_soul.glb`, `shot_chain.glb` | Hades: his main attack, Chains of Tartarus | 4 x 4 x 12, 4 x 4 x 20 |
+| `shot_water.glb`, `shot_wave.glb` | Poseidon: his main attack, Undertow | 3 x 3 x 13, 18 x 13 x 9 |
+| `shot_spear.glb` | Achilles' spear | 3 x 1 x 42 |
+| `shot_rock.glb` | Polyphemus | 14 x 16 x 14 |
+| `shot_arrow.glb`, `shot_apple.glb` | Atalanta | 3 x 1 x 20, 6 x 8 x 6 |
+| `shot_venom.glb` | Medusa | 2 x 2 x 6 |
+| `shot_discus.glb`, `shot_sun.glb` | Hyacinthus: normal, and during his ultimate (it spins) | 10 x 2 x 10, 15 x 3 x 15 |
+| `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 1 x 9, 4 x 4 x 10, 9 x 6 x 16 |
+| `shot_thorn.glb` | Persephone | 1 x 1 x 7 |
+| `shot_rot.glb` | Ah Puch | 4 x 4 x 10 |
+| `shot_orb.glb` | Pythia | 4 x 4 x 10 |
+| `shot_note.glb`, `shot_lullaby.glb` | Thelxi | 5 x 8 x 2, 9 x 15 x 3 |
+
+Make these bright and simple. They cross the screen in under a second, and players dodge by their colour.
+
+## Ability icons
+
+`art/icons/<name>.png`. **21x21** pixels (or 42x42), transparent background. They show at about 42 pixels wide in a match. White or very pale works best, because the game puts the fighter's colour behind and greys the icon while the ability recharges. Colour works too.
+
+| Fighter | Right mouse | Shift | E |
+|---|---|---|---|
+| Hades | `hades_alt` Chains of Tartarus | `hades_shift` Helm of Darkness | `hades_e` Wall of Shades |
+| Poseidon | `poseidon_alt` Undertow | `poseidon_shift` Breaker | `poseidon_e` Tidal Wall |
+| Achilles | `achilles_alt` Bronze Shield | `achilles_shift` Swift-Footed | `achilles_e` Pelian Spear |
+| Polyphemus | `polyphemus_alt` Boulder | `polyphemus_shift` Stomp | `polyphemus_e` Eat a Sheep |
+| Hyacinthus | `hyacinthus_alt` Apollo's Throw | `hyacinthus_shift` West Wind | `hyacinthus_e` Buried Bulb |
+| Hun Batz | `hun_batz_alt` Howl | `hun_batz_shift` Vine Swing | `hun_batz_e` Ink Pot |
+| Zeus | `zeus_alt` Chain Lightning | `zeus_shift` Storm Step | `zeus_e` Thundercloud |
+| Atalanta | `atalanta_alt` Split Arrow | `atalanta_shift` Fleet of Foot | `atalanta_e` Golden Apple |
+| Medusa | `medusa_alt` Stony Gaze | `medusa_shift` Slither | `medusa_e` Snake Nest |
+| Persephone | `persephone_alt` In Bloom | `persephone_shift` Pomegranate Seeds | `persephone_e` Grasping Roots |
+| Ah Puch | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest |
+| Pythia | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours |
+| Thelxi | `siren_alt` Soothing Verse | `siren_shift` Riptide | `siren_e` Lullaby |
+
+![The current icons](docs/art_icons.png)
+
+## Portraits
+
+`art/portraits/<fighter>.png`, with the same names as the fighter models. Square, **40x40** (or 80x80 or 160x160), transparent background.
+
+**You may not need these.** The game photographs each fighter's model by itself, so a new model gets a new portrait. Draw one only if you want a hand-drawn face. They show from 32 to 72 pixels wide, so go for a big head and shoulders.
+
+## Floors and walls
+
+`art/tiles/<name>.png`. These are your Temple Keeper tiles, and **nothing here is needed**. Floors and tops are 32x32, walls 32x48, no transparency, and they must repeat without a seam. Any larger size with the same shape works too (64x64, 64x96). One tile covers 2 metres here.
+
+Changing a tile in Agon's folder doesn't touch Temple Keeper. If you want one map to feel different, these cover the most ground:
+
+| Where | Main floor | Middle floor and altar | Walls |
+|---|---|---|---|
+| The Broken Court | `room_prison_fill` | `room_statue_fill`, `room_barracks_fill`, `room_shrine` | `zeus_wall_side` (and `_2` to `_5`), `poseidon_wall_side` |
+| Xibalba maps (Ball Court, Houses of Xibalba) | `room_prison_fill`, `rock_top_3` | `room_barracks_fill`, `dirt` | `rock_side` (and `_2` to `_4`) |
+| Asphodel | `room_statue_fill`, `gate_marble` | `room_treasury` | `bedrock_side`, `orichalcum_side` |
+| The Five Altars | `dirt_2`, `rock_top`, `room_prison_fill`, `room_statue_fill` | `room_shrine`, `room_forge`, `room_barracks_fill`, `room_grove_fill` | all of the above |
+| Every map | `room_dormitory` (home bases), `room_door` | `gate_marble` (raised ground, ramps, stonework), `gate_column` (columns) | |
+
+`water` is every pool (each map tints it) and `prop_grit` is the stone of the statues.
+
+![The current tiles](docs/art_tiles.png)
+
+## Menus
+
+`art/ui/`
+
+| File | What it is | Size |
+|---|---|---|
+| `logo.png` | Shown in place of the word "Agon". That name is only Claude's working title. | 175x47 fills the space exactly at 4 times its size. Any shape fits. |
+| `title_bg.png` | Behind every menu. Keep the middle calm, because buttons sit there. | 480x270 |
+| `panel.png` | Panels and popups | 24x24 |
+| `button.png` | Every button. If you draw only this one, it is used for all states. | 24x16 |
+| `button_hover.png`, `button_pressed.png`, `button_disabled.png` | Mouse over; held down or chosen; not available | 24x16 |
+
+Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle fills the rest. Every pixel shows as 2 on screen. Text is light cream, so keep the middles dark. The templates in the art pack are the right size.
+
+**Not replaceable yet:** the health bar, crosshair and score strip in a match, the sky, and particle effects (fire, lightning, petals). Tell Claude if you want to draw one of these and it gets a slot.
+
+**Fonts** are the two you chose, Cinzel Decorative and Inter Tight.
+
+## Sounds
+
+`art/sounds/<name>.ogg` or `.wav`. Mono, short, and no silence at the start. All 55 are made by code today. The pack has each one, so you can hear what you are replacing.
+
+- **Heard most, so best to replace first:** `tick` (your shot hit), `crit` (headshot), `kill`, `heal`, `reload`, `death`, `ult`, `jump`, `land`, `click`
+- **The match:** `horn` (altar lights, overtime), `altar_good`, `altar_bad`, `win`, `lose`
+- **Hades:** `soul`, `chain`, `blink`, `cerberus`. **Poseidon:** `splash`, `wave`, `quake`. **Achilles:** `swing`, `hit`, `clang`, `charge`, `swing_big`. **Polyphemus:** `swing_big`, `hit_big`, `quake`, `sheep`, `grunt`
+- **Hyacinthus:** `discus`, `wind`, `bloom`, `chime`. **Hun Batz:** `chisel`, `howl`, `vine`. **Zeus:** `bolt`, `zap`, `thunder`. **Atalanta:** `draw`, `arrow`, `chime`. **Medusa:** `venom`, `gaze`, `slither`, `stone`
+- **Persephone:** `thorn`, `roots`, `blink`, `spring`. **Ah Puch:** `rot`, `owl`, `bells`. **Pythia:** `chime`, `ward`, `blink`. **Thelxi:** `pluck`, `song`
+
+Some are shared between fighters.
+
+## Music
+
+`art/music/<name>.ogg`. Loops forever, so the end must run into the start. Stereo.
+
+| File | Plays |
+|---|---|
+| `title.ogg` | Menus |
+| `olympus.ogg` | The Broken Court, The Five Altars, training |
+| `xibalba.ogg` | The Ball Court, the Houses of Xibalba |
+| `asphodel.ogg` | Asphodel |
+| `overtime.ogg` | The last seconds, when both teams are fighting for it. Fast. |
+
+## Style
+
+- **Retro pixel art, sharp shapes:** flat sides, hard corners, single angled cuts. The same rule as your Temple Keeper models.
+- **Don't paint light or shadow from one side.** The game lights everything.
+- **Fighters should be brighter than the floor.** Floors here are muted on purpose so people stand out.
+- **Blue and red mean friend and foe** on health bars and outlines, so avoid a fighter that is all one of them.
+
+For Steam: anything you replace here stops counting as AI-made. Tell Claude which pieces are yours and `AI_DISCLOSURE.md` gets updated.

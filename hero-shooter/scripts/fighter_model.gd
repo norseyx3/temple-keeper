@@ -24,7 +24,7 @@ void fragment(){ ALBEDO = col.rgb; }"
 static var rim_shader: Shader
 
 func setup(model: String, height: float, top: float) -> void:
-	root = (load("res://art/models/%s.glb" % model) as PackedScene).instantiate()
+	root = Art.model(model)
 	add_child(root)
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(m)

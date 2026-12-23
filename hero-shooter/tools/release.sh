@@ -14,14 +14,17 @@ godot --headless --import >/dev/null 2>&1 || true
 rm -rf build; mkdir -p build/windows build/linux
 godot --headless --export-release Windows build/windows/Agon.exe > /tmp/exp.log 2>&1; godot --headless --export-release Linux build/linux/Agon.x86_64 >> /tmp/exp.log 2>&1
 grep -E "^ERROR|SCRIPT ERROR" /tmp/exp.log | sort | uniq -c | head -5 || true
-cp README.md build/windows/README.txt; cp README.md build/linux/README.txt
-(cd build/windows && zip -q ../Agon-windows.zip *); (cd build/linux && zip -q ../Agon-linux.zip *)
+for D in windows linux; do   # the art folder beside the game: empty, ready for drawings (see ART_GUIDE.md)
+	cp README.md build/$D/README.txt
+	for a in tiles models icons portraits ui sounds music; do mkdir -p build/$D/art/$a; echo "Put your $a here. Names and sizes: ART_GUIDE.md in the project files." > build/$D/art/$a/README.txt; done
+done
+(cd build/windows && zip -qr ../Agon-windows.zip *); (cd build/linux && zip -qr ../Agon-linux.zip *)
 timeout 20 ./build/linux/Agon.x86_64 --headless --quit-after 20 2>&1 | grep -E "ERROR" | head -5 || true
 cd ..; git add hero-shooter; git commit -qm "Agon v$V: $T
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01YGQGGJVfvQHtFZwmEuwo3W"; git push -q -u origin claude/project-thread-94ci03 2>&1 | grep -v "^remote" || true
 git archive --format=zip -o /tmp/agon-src.zip HEAD:hero-shooter
-cp /tmp/agon-src.zip $O/versions/agon-v$V.zip; cp hero-shooter/build/Agon-*.zip $O/play/; cp hero-shooter/{CHANGELOG,README,AI_DISCLOSURE}.md $O/
+cp /tmp/agon-src.zip $O/versions/agon-v$V.zip; cp hero-shooter/build/Agon-*.zip $O/play/; cp hero-shooter/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; mkdir -p $O/docs; cp hero-shooter/docs/art_*.png $O/docs/
 H=$(date -u +%Y-%m-%d_%H00); ls $O/hourly | grep -q "$H" || cp /tmp/agon-src.zip $O/hourly/agon-${H}-v$V.zip
 sleep 8; ls -la $O/play $O/hourly $O/versions | tail -20

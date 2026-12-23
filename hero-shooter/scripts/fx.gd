@@ -84,7 +84,7 @@ static func shot(look: String) -> Node3D:
 		"venom": n.add_child(block(Vector3(0.1, 0.1, 0.34), c, Vector3.ZERO, true))
 		_: # orbs of soul, rot, omen, ink
 			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))
-	return n
+	return Art.swap(n, "shot_" + look)
 
 # --- marks on the ground ---
 static func _flat(r: float, m: Material) -> MeshInstance3D:

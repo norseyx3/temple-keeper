@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.6.0 (2026-12-23 17:45 UTC): Your own art
+- An `art` folder beside the game: put a picture, model or sound in it under the right name and the game uses it. No Godot needed.
+- The title screen shows how many of your files are in use, and lists what is wrong with any that can't be used. "Load again" picks up changes without restarting.
+- New replaceable pieces: altar, columns, healing cup, statues, Cerberus, the owl, the snake nest, everything thrown, portraits, the logo, the title background, panels and buttons.
+- ART_GUIDE.md lists every piece with its name and size.
+
 ## v0.5.0 (2026-12-23 17:37 UTC): Training range
 - New training range (Play, Practice range), with lanes marked at 10, 20, 30 and 40 m, five enemy dummies and two friendly ones.
 - T opens the training menu: swap any dummy for any hero, one at a time or all together.

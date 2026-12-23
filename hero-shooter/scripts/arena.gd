@@ -171,7 +171,7 @@ func floor_at(p: Vector3) -> Vector3:
 
 # ---------------------------------------------------------------- looks
 static func tex(n: String) -> Texture2D:
-	if not tex_cache.has(n): tex_cache[n] = load("res://art/tiles/%s.png" % n)
+	if not tex_cache.has(n): tex_cache[n] = Art.tex("tiles", n)
 	return tex_cache[n]
 
 static func mat(n: String, tint := Color.WHITE) -> StandardMaterial3D:
@@ -339,13 +339,17 @@ func _props() -> void:
 			var p := pos(c, r)
 			match at(c, r):
 				"c":
+					var own := Art.prop("column")
+					if own: own.position = p; add_child(own); continue
 					_box(Vector3(1.5, 0.35, 1.5), "gate_marble", p + Vector3.UP * 0.17)
 					var col := _box(Vector3(1.1, 4.8, 1.1), "gate_column", p + Vector3.UP * 2.7)
 					(col.material_override as StandardMaterial3D).uv1_scale = Vector3(0.9, 0.5, 0.9)
 					_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 5.3)
 				"T":   # a statue of the side's patron
 					_box(Vector3(1.9, 1.1, 1.9), "gate_marble", p + Vector3.UP * 0.55)
-					var s := (load("res://art/models/%s.glb" % theme.statues[0 if p.z > 0 else 1]) as PackedScene).instantiate() as Node3D
+					var s := Art.model(theme.statues[0 if p.z > 0 else 1])
+					var own := Art.prop("statue_" + String(theme.statues[0 if p.z > 0 else 1]))   # drawn as a statue: it keeps its own paint and size
+					if own: s.queue_free(); own.position = p + Vector3.UP * 1.1; own.rotation.y = yaw_to(p, Vector3.ZERO); add_child(own); continue
 					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4); s.rotation.y = yaw_to(p, Vector3.ZERO)
 					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.72, 0.71, 0.66); stone.albedo_texture = tex("prop_grit"); stone.roughness = 1.0
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): x.material_override = stone
@@ -354,12 +358,12 @@ func _props() -> void:
 					var n := Node3D.new(); n.position = p; add_child(n)
 					_box(Vector3(0.9, 0.3, 0.9), "gate_marble", Vector3.UP * 0.15, Color.WHITE, n)
 					var cup := Node3D.new(); n.add_child(cup); cup.position.y = 0.9
-					cup.add_child(Fx.block(Vector3(0.42, 0.3, 0.42), Color(0.95, 0.78, 0.35), Vector3.ZERO, true)); cup.add_child(Fx.block(Vector3(0.16, 0.25, 0.16), Color(0.8, 0.62, 0.3), Vector3(0, -0.25, 0)))
+					cup.add_child(Fx.block(Vector3(0.42, 0.3, 0.42), Color(0.95, 0.78, 0.35), Vector3.ZERO, true)); cup.add_child(Fx.block(Vector3(0.16, 0.25, 0.16), Color(0.8, 0.62, 0.3), Vector3(0, -0.25, 0))); Art.swap(cup, "cup")
 					packs.append({"at": p, "amount": 75.0, "cd": 0.0, "cup": cup})
 	for i in points.size():
 		var p := points[i]
 		var n := Node3D.new(); n.position = p; add_child(n)
-		_box(Vector3(1.2, 0.5, 1.2), "gate_marble", Vector3.UP * 0.25, Color.WHITE, n); _box(Vector3(0.8, 0.5, 0.8), "gate_column", Vector3.UP * 0.75, Color.WHITE, n); _box(Vector3(1.1, 0.2, 1.1), "gate_marble", Vector3.UP * 1.1, Color.WHITE, n)
+		_box(Vector3(1.2, 0.5, 1.2), "gate_marble", Vector3.UP * 0.25, Color.WHITE, n); _box(Vector3(0.8, 0.5, 0.8), "gate_column", Vector3.UP * 0.75, Color.WHITE, n); _box(Vector3(1.1, 0.2, 1.1), "gate_marble", Vector3.UP * 1.1, Color.WHITE, n); Art.swap(n, "altar")
 		var ring := Fx.point_ring(POINT_R); n.add_child(ring)
 		var fire := Fx.fire(); fire.position.y = 1.25; n.add_child(fire)
 		var lamp := OmniLight3D.new(); lamp.position.y = 2.5; lamp.omni_range = 11.0; lamp.light_energy = 1.6; n.add_child(lamp)

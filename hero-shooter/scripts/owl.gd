@@ -18,6 +18,7 @@ func setup(from: Fighter, to: Fighter) -> void:
 		var w := Node3D.new(); w.position = Vector3(0.12 * s, 0.08, 0)
 		w.add_child(Fx.block(Vector3(0.45, 0.05, 0.22), c.darkened(0.2), Vector3(0.22 * s, 0, 0)))
 		add_child(w); wings.append(w)
+	Art.swap(self, "owl")
 
 func _physics_process(dt: float) -> void:
 	t += dt

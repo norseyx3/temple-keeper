@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.5.0"
+const VERSION := "0.6.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -21,7 +21,7 @@ var force_map := ""              # play one named arena (tests, map making)
 
 func _ready() -> void:
 	Settings.load_all()
-	Look.ready(); Sfx.ready(self)
+	Art.ready(); Look.ready(); Sfx.ready(self)
 	Look.portraits(self)
 	ui = CanvasLayer.new(); add_child(ui)
 	pick = Settings.hero
@@ -46,6 +46,9 @@ func place(c: Control, preset: int, off := Vector2.ZERO) -> Control:
 	return c
 
 func backdrop(dark := 1.0) -> void:
+	if Art.tex("ui", "title_bg"):
+		var pic := TextureRect.new(); pic.texture = Art.tex("ui", "title_bg"); pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; pic.modulate = Color(dark, dark, dark); pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pic.set_anchors_preset(Control.PRESET_FULL_RECT); page.add_child(pic); return
 	var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.color = Color.WHITE; page.add_child(r)
 	var s := ShaderMaterial.new(); s.shader = Fx._shader("sky", "shader_type canvas_item; uniform float dark = 1.0;
 float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
@@ -70,7 +73,11 @@ func title() -> void:
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	clear(); backdrop()
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	if Art.tex("ui", "logo"):
+		var pic := TextureRect.new(); pic.texture = Art.tex("ui", "logo"); pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; pic.custom_minimum_size = Vector2(700, 190); v.add_child(pic)
+	else:
+		var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	var s := Look.label("Gods, heroes and monsters. Five against five.", 24, Look.CREAM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var gap := Control.new(); gap.custom_minimum_size.y = 34; v.add_child(gap)
 	for k in ["koth", "flash", "range"]:
@@ -79,7 +86,25 @@ func title() -> void:
 	for x in [["Play with friends", friends], ["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
 		var b := Look.button(x[0], x[1], 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 	place(v, Control.PRESET_CENTER)
+	if Art.root and (Art.yours or Art.wrong):
+		place(Look.button("Your art: %d in use%s" % [Art.yours.size(), ", %d not usable" % Art.wrong.size() if Art.wrong else ""], your_art, 16), Control.PRESET_BOTTOM_RIGHT, Vector2(-20, -14))
 	place(Look.label("v" + VERSION + "  prototype", 15, Look.DIM), Control.PRESET_BOTTOM_LEFT, Vector2(20, -14))
+
+func your_art() -> void:   # what was found in the art folder beside the game
+	clear(); backdrop(0.5)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12)
+	v.add_child(Look.label("Your art", 44, Look.GOLD, Look.title_font)); v.add_child(Look.label(Art.root, 15, Look.DIM))
+	var s := ScrollContainer.new(); s.custom_minimum_size = Vector2(860, 470); s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(s)
+	var l := VBoxContainer.new(); l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.add_child(l)
+	for x in Art.wrong: l.add_child(Look.label("Not usable   " + x, 18, Color(1, 0.6, 0.5)))
+	for x in Art.yours: l.add_child(Look.label("In use   " + x, 18, Color(0.65, 0.95, 0.7)))
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h)
+	h.add_child(Look.button("Load again", func(): reload_art(); your_art(), 20)); h.add_child(Look.button("Open the folder", func(): OS.shell_open(Art.root), 20)); h.add_child(Look.button("Back", title, 20))
+	var p := Look.panel(26); p.add_child(v); place(p, Control.PRESET_CENTER)
+
+func reload_art() -> void:
+	Art.ready(); Arena.tex_cache.clear(); Icons.cache.clear(); Look.faces.clear(); Look.portraits(self); Sfx.lib.clear(); Sfx.ready(self)
+	Music.one.playing = ""; Music.play("title")
 
 # ---------------------------------------------------------------- hero select
 func select(change := false) -> void:
@@ -134,7 +159,7 @@ func show_hero() -> void:
 	var d: Dictionary = Heroes.DATA[pick]
 	for b in page.find_child("Row", true, false).find_children("*", "Button", true, false): Look.style(b, b.name == pick)
 	if stage: stage.queue_free()
-	stage = (load("res://art/models/%s.glb" % d.model) as PackedScene).instantiate(); stage_view.add_child(stage)
+	stage = Art.model(d.model); stage_view.add_child(stage)
 	stage.scale = Vector3.ONE * d.h / (d.top / 16.0) * 1.05
 	turn = PI + 0.35
 	var ap: AnimationPlayer = stage.find_child("AnimationPlayer", true, false)

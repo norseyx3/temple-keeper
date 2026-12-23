@@ -47,7 +47,7 @@ func _hands() -> void:
 	for c in hands.get_children(): c.queue_free()
 	arm_l = null
 	var h: Array = HOLD[f.d.model]
-	var src := (load("res://art/models/%s.glb" % f.d.model) as PackedScene).instantiate() as Node3D
+	var src := Art.model(f.d.model)
 	var k: float = minf(f.d.h, 2.2) / (float(f.d.top) / 16.0)
 	for n in ["arm_right", "arm_left"]:
 		var a := src.find_child(n, true, false) as Node3D

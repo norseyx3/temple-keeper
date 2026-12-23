@@ -32,6 +32,7 @@ func setup(who: Fighter) -> void:
 			var l := Node3D.new(); l.position = Vector3(x, 1.2, z)
 			l.add_child(Fx.block(Vector3(0.45, 1.2, 0.5), c.darkened(0.15), Vector3(0, -0.6, 0)))
 			add_child(l); legs.append(l)
+	Art.swap(self, "hound")
 	Fx.quake(m, position, 3.0, Color(0.6, 0.4, 0.9))
 
 func _physics_process(dt: float) -> void:
