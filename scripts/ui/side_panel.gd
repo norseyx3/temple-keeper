@@ -339,6 +339,10 @@ func _followers_tab() -> Control:
 		b.pressed.connect(func(): game.pick_up_next(key))
 		box.add_child(b)
 		_follower_rows[key] = b
+	var roster := _button("Roster: everyone by name")   # (v0.4.304)
+	roster.add_theme_font_size_override("font_size", 13)
+	roster.pressed.connect(func(): game.toggle_roster())
+	box.add_child(roster)
 	return box
 
 func add_message(text: String, color: Color) -> void:

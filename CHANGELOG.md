@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.304: Roster (iteration)
+- **Roster:** a new button at the bottom of the Followers tab opens a list of every follower by name, with their level, kills, mood (red when angry) and friend, sorted strongest first. Click a name to move the camera to them, or click **Rename** to rename them. Hover a name to see their quirk.
+
 ## v0.4.303: More wishes, Codex entries (iteration)
 - **More kinds of wish:** a follower may now wish to be fed an olive from your own hand (pick one up from the Grove and right-click it onto them), or to train and gain a level.
 - **Codex:** new entries for Names, Friends and Wishes under Followers, with their numbers.

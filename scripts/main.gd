@@ -1708,6 +1708,77 @@ func _tick_wishes(delta: float) -> void:
 		announce("%s's wish went unanswered." % who.display_name(), Color(0.7, 0.7, 0.75))
 		wish = {}
 
+var _roster: CanvasLayer = null
+
+## Every follower by name, level, kills, mood and friend (v0.4.304). Click a name to find them.
+func toggle_roster() -> void:
+	if is_instance_valid(_roster):
+		_roster.queue_free()
+		_roster = null
+		return
+	_roster = CanvasLayer.new()
+	_roster.layer = 65
+	add_child(_roster)
+	var panel := PanelContainer.new()
+	panel.name = "Roster"
+	var vs := get_viewport().get_visible_rect().size
+	panel.position = Vector2(SidePanel.WIDTH + 20, 60)
+	panel.custom_minimum_size = Vector2(minf(620, vs.x - SidePanel.WIDTH - 40), minf(560, vs.y - 120))
+	_roster.add_child(panel)
+	var v := VBoxContainer.new()
+	panel.add_child(v)
+	var title := Label.new()
+	title.text = "Roster  (%d followers)" % followers.filter(func(f): return is_instance_valid(f)).size()
+	title.add_theme_font_size_override("font_size", 20)
+	UiArt.titled(title)
+	v.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 16)
+	scroll.add_child(grid)
+	for h in ["Name", "Level", "Kills", "Mood", "Friend", ""]:
+		var hl := Label.new()
+		hl.text = h
+		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+		grid.add_child(hl)
+	var list: Array = followers.filter(func(f): return is_instance_valid(f) and not f.dead)
+	list.sort_custom(func(a, b): return a.level > b.level or (a.level == b.level and a.kills > b.kills))
+	for f in list:
+		var nb := Button.new()
+		nb.text = f.display_name()
+		nb.flat = true
+		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		nb.focus_mode = Control.FOCUS_NONE
+		nb.tooltip_text = (f.quirk_text() + "\n" if f.quirk_text() != "" else "") + "Click to find them."
+		nb.pressed.connect(func():
+			if is_instance_valid(f):
+				rig.position = Vector3(f.position.x, 0, f.position.z))
+		grid.add_child(nb)
+		for t in [str(f.level) + (" (Hero)" if f.hero_name != "" else ""), str(f.kills), str(int(f.mood)),
+				f.friend.given_name if is_instance_valid(f.friend) and f.friend.given_name != "" else "-"]:
+			var l := Label.new()
+			l.text = t
+			if t == str(int(f.mood)) and f.mood < Config.NEED_ANGRY_MOOD:
+				l.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
+			grid.add_child(l)
+		var rb := Button.new()
+		rb.text = "Rename"
+		rb.focus_mode = Control.FOCUS_NONE
+		rb.pressed.connect(func():
+			toggle_roster()
+			if is_instance_valid(f):
+				open_rename(f))
+		grid.add_child(rb)
+	var close := Button.new()
+	close.text = "Close"
+	close.pressed.connect(toggle_roster)
+	v.add_child(close)
+
 func focus_wish() -> bool:
 	if wish.is_empty() or not is_instance_valid(wish["who"]):
 		return false

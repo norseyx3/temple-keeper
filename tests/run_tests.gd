@@ -362,6 +362,11 @@ func _run() -> void:
 	wf.set_meta("hand_fed", true)
 	main._tick_wishes(0.1)
 	check(main.wish.is_empty(), "Hand-feeding grants a feeding wish")
+	main.toggle_roster()
+	var rp: Control = main._roster.get_node("Roster")
+	check(rp.find_children("*", "Button", true, false).filter(func(b): return b.text == "Rename").size() == main.followers.filter(func(f): return is_instance_valid(f) and not f.dead).size(), "The roster lists every follower with a Rename button")
+	main.toggle_roster()
+	check(main._roster == null, "The roster closes again")
 	main.stats["wishes"] = 3
 	Achievements.tick(main)
 	check(Achievements.unlocked.has("wishes"), "Granting 3 wishes earns Answered Prayers")
