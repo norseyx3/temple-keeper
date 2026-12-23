@@ -2395,6 +2395,40 @@ func _tick_bars() -> void:
 			if u != null and is_instance_valid(u):
 				u._update_hp_bar()
 
+var _hover_ring: MeshInstance3D = null
+
+## A ring under whoever the mouse is over (v0.4.268): gold for yours, red for foes,
+## so you can see what a click will pick up or attack.
+func _tick_hover_ring() -> void:
+	if _hover_ring == null:
+		_hover_ring = MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.36
+		tm.outer_radius = 0.44
+		tm.rings = 24
+		tm.ring_segments = 6
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.no_depth_test = true
+		tm.material = mat
+		_hover_ring.mesh = tm
+		_hover_ring.scale = Vector3(1, 0.15, 1)
+		_hover_ring.visible = false
+		add_child(_hover_ring)
+	var u: Unit = null
+	if not photo_mode and get_viewport().gui_get_hovered_control() == null:
+		u = _unit_under(get_viewport().get_mouse_position())
+	if u == null or hand.has(u) or not u.visible:
+		_hover_ring.visible = false
+		return
+	_hover_ring.visible = true
+	_hover_ring.position = u.position + Vector3(0, 0.04, 0)
+	var col := Color(1.0, 0.3, 0.25, 0.85) if u.faction != 0 else Color(1.0, 0.85, 0.35, 0.85)
+	if Settings.colorblind and u.faction != 0:
+		col = Color(1.0, 0.6, 0.0, 0.9)
+	((_hover_ring.mesh as TorusMesh).material as StandardMaterial3D).albedo_color = col
+
 var _drip_in := 4.0
 var _ambient: AudioStreamPlayer = null
 
@@ -2470,6 +2504,7 @@ func _process(delta: float) -> void:
 		return
 	_tick_vignette(delta)
 	_tick_bars()
+	_tick_hover_ring()
 	_tick_ambience(delta)
 	Challenges.tick(self)
 	_tick_economy(delta)
