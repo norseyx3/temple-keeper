@@ -355,6 +355,8 @@ func _on_unit_died(u: Unit) -> void:
 		stats["slain"] += 1
 		poseidon.visible = false
 		poseidon_respawn_in = Config.RESPAWN_FIRST
+		if rival_throne_hp > 0.0:
+			RivalLines.say(self, "poseidon_down")
 		rout()
 		check_end()
 	else:
@@ -626,6 +628,7 @@ var enslave := false   # Penitentiary order: false = convert captives to followe
 func call_last_stand() -> int:
 	## His Throne nearly broken, Poseidon recalls every raider to defend it (v0.4.125).
 	last_stand = true
+	RivalLines.say(self, "last_stand")
 	var n := 0
 	for e in enemies:
 		if is_instance_valid(e) and not e.dead and not e.subdued and not e.guard and not e.fleeing \
@@ -813,6 +816,7 @@ func raid_repelled() -> void:
 			f.mood = minf(100.0, f.mood + Config.REPEL_MOOD)
 	Sfx.ui("chime")
 	announce("Raid repelled! Your followers rejoice. +%d Faith." % gain, Color(0.6, 1.0, 0.6))
+	RivalLines.say(self, "raid_repelled")
 
 func _tick_rival(delta: float) -> void:
 	_check_raid_repelled()
@@ -825,6 +829,8 @@ func _tick_rival(delta: float) -> void:
 			Sfx.ui("alarm")
 			Sfx.ui("raid_horn", -4.0)
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
+			if raids_sent == 1 or randf() < 0.5:
+				RivalLines.say(self, "raid")
 			if Settings.pause_on_raid and not get_tree().paused and not watching:
 				toggle_pause()   # Options: pause when a raid sets out (v0.4.235)
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
@@ -856,6 +862,8 @@ func _tick_rival(delta: float) -> void:
 # ---------- Zeus and the Throne ----------
 
 func _zeus_died() -> void:
+	if poseidon and not poseidon.dead and rival_throne_hp > 0.0:
+		RivalLines.say(self, "zeus_down")
 	announce("Zeus has fallen! Protect the Throne until he returns.", Color(1.0, 0.35, 0.3))
 	zeus_deaths += 1
 	zeus.selected = false
@@ -882,7 +890,10 @@ func damage_throne(n: float) -> void:
 		return
 	if Blessings.has("aegis"):
 		n *= 0.75
+	var was_hp := throne_hp
 	throne_hp = maxf(0.0, throne_hp - n)
+	if was_hp >= Config.THRONE_HP * 0.5 and throne_hp < Config.THRONE_HP * 0.5 and rival_throne_hp > 0.0:
+		RivalLines.say(self, "throne_hurt")
 	rig.shake(clampf(n / 150.0, 0.03, 0.3), GameMap.cell_to_world(map.throne_cells[4]))
 	if _throne_alarm <= 0.0:
 		_throne_alarm = 15.0

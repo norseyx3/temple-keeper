@@ -19,6 +19,7 @@ static var pause_on_raid := false  # (v0.4.235)
 static var weather_events := true   # biome weather (v0.4.211)
 static var ragdolls := true   # bodies fly and tumble on death (v0.4.226)
 static var screen_shake := true   # (v0.4.227)
+static var rival_lines := true    # Poseidon speaks at big moments (v0.4.250)
 static var always_bars := false   # every unit's health bar, not just hurt ones (v0.4.249)
 static var pause_unfocused := true   # pause when you switch to another window (v0.4.210)
 static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
@@ -61,13 +62,14 @@ static func ensure_loaded() -> void:
 		ragdolls = bool(d.get("ragdolls", ragdolls))
 		screen_shake = bool(d.get("screen_shake", screen_shake))
 		always_bars = bool(d.get("always_bars", always_bars))
+		rival_lines = bool(d.get("rival_lines", rival_lines))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps, "pause_on_raid": pause_on_raid, "always_bars": always_bars}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps, "pause_on_raid": pause_on_raid, "always_bars": always_bars, "rival_lines": rival_lines}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -217,6 +219,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Pause when a raid sets out", pause_on_raid, func(on): pause_on_raid = on))
 	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
 	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
+	box.add_child(_check("Poseidon taunts you", rival_lines, func(on): rival_lines = on))
 	box.add_child(_check("Always show health bars (or hold Alt)", always_bars, func(on): always_bars = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
