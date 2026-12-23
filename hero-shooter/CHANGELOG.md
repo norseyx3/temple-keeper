@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.11.0 (2026-12-23 23:17 UTC): The river and the moon
+- **New King of the Hill map: The Hall of Two Truths.** An Egyptian temple on the river, with obelisks, sandstone galleries and lotus on the water.
+- **New King of the Hill map: The Moon Palace.** Chang'e's home, under a huge moon. Everyone jumps higher and falls slowly there.
+- Each new map has its own music.
+- **Hou Yi lands beside Chang'e** when he leaps to her. He used to fly past.
+- **Balance, from about 100 bot matches:**
+  - Hephaestus throws faster, and Ra's ray burns hotter.
+  - Thelxi's Soothing Verse heals 90 (was 75).
+  - Arachne's Mending Thread heals 55 a second (was 45).
+- The art guide lists the new maps, statues and music, and which sounds the fifteen new fighters use.
+
 ## v0.10.0 (2026-12-23 23:06 UTC): Fifteen new fighters
 - **Fifteen new fighters**, so there are 29 to choose from. F1 in a match shows every ability.
   - **Hou Yi** (Tank): heavy red arrows, wards for friends, and nine suns that fall where you aim.

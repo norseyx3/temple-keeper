@@ -194,7 +194,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			var her := lover(f)
 			if her and her.global_position.distance_to(here) < 35.0 and look.dot((her.center() - f.head_pos()).normalized()) > 0.93 and m.sees(f.head_pos(), her.center()):
 				var v: Vector3 = her.global_position + Vector3.UP * 1.0 - here; var secs := clampf(v.length() / 36.0, 0.12, 0.9)
-				f.dash(v / secs, secs)
+				f.dash(v / secs, secs); f.vars["to_her"] = true
 				for t in [f, her]: t.ward = maxf(t.ward, 60.0)
 				Fx.beam(m, f.chest(), her.chest(), Color(1, 0.6, 0.7), 0.1, secs)
 			else:
@@ -503,7 +503,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			if v.has("thread"):
 				var t = v.thread.who; v.thread.t -= dt
 				if v.thread.t <= 0.0 or not is_instance_valid(t) or not t.alive or t.global_position.distance_to(f.global_position) > 20.0: v.erase("thread")
-				else: t.heal(45.0 * dt, f); Fx.beam(m, f.muzzle(), t.center(), Color(0.9, 0.85, 1), 0.04)
+				else: t.heal(55.0 * dt, f); Fx.beam(m, f.muzzle(), t.center(), Color(0.9, 0.85, 1), 0.04)
 			if v.ult_t > 0.0: _aura(f, dt, 16.0, 34.0, func(t): t.give("guard", 0.5, 0.25); if t != f: Fx.beam(m, f.center(), t.center(), Color(0.9, 0.85, 1), 0.05, 0.25))
 		"xochipilli":
 			if v.ult_t > 0.0: f.body.dance = 0.1; _aura(f, dt, 13.0, 32.0, func(t): t.give("haste", 0.5, 0.3); t.give("fury", 0.5, 1.25))

@@ -91,11 +91,13 @@ These are plain blocks made by code today. All are optional, and go in `art/mode
 | File | What it is | Fits in (wide x tall x long, units) | Stands on |
 |---|---|---|---|
 | `altar.glb` | The altar teams fight over. The game adds the fire on top, at height 20 | 19 x 19 x 19 | Feet at 0 |
-| `column.glb` | Columns on every map | 26 x 89 x 26, shaft about 18 wide | Feet at 0 |
+| `column.glb` | Columns on every map (also replaces the obelisks and the red moon pillars) | 26 x 89 x 26, shaft about 18 wide | Feet at 0 |
 | `cup.glb` | The healing cup that floats over its stand | 7 x 9 x 7 | Centre at 0 |
 | `statue_zeus.glb`, `statue_hades.glb` | Statues on The Broken Court. Asphodel also uses Hades | About 55 tall for Zeus, 80 for Hades | Feet at 0, on the plinth |
 | `statue_persephone.glb` | Asphodel | About 50 tall | Same |
 | `statue_ah_puch.glb`, `statue_hun_batz.glb` | The Xibalba maps | About 50 tall | Same |
+| `statue_horus.glb`, `statue_set.glb` | The Hall of Two Truths | About 73 and 68 tall | Same |
+| `statue_chang_e.glb`, `statue_hou_yi.glb` | The Moon Palace | About 63 and 55 tall | Same |
 | `hound.glb` | Cerberus, Hades' ultimate | 46 x 56 x 60 | Feet at 0 |
 | `owl.glb` | Ah Puch's owl | 17 x 9 x 5 | Centre at 0 |
 | `nest.glb` | Medusa's snake nest | 16 x 18 x 16 | Feet at 0 |
@@ -193,7 +195,9 @@ Changing a tile in Agon's folder doesn't touch Temple Keeper. If you want one ma
 |---|---|---|---|
 | The Broken Court | `room_prison_fill` | `room_statue_fill`, `room_barracks_fill`, `room_shrine` | `zeus_wall_side` (and `_2` to `_5`), `poseidon_wall_side` |
 | Xibalba maps (Ball Court, Houses of Xibalba) | `room_prison_fill`, `rock_top_3` | `room_barracks_fill`, `dirt` | `rock_side` (and `_2` to `_4`) |
-| Asphodel | `room_statue_fill`, `gate_marble` | `room_treasury` | `bedrock_side`, `orichalcum_side` |
+| Asphodel, The Five Rivers | `room_statue_fill`, `gate_marble` | `room_treasury` | `bedrock_side`, `orichalcum_side` |
+| The Hall of Two Truths (tinted like sandstone) | `room_prison_fill`, `dirt` | `room_barracks_fill`, `room_treasury` | `gate_marble`, `gold_side` |
+| The Moon Palace (tinted blue) | `room_statue_fill` | `room_shrine` | `poseidon_wall_side` |
 | The Five Altars | `dirt_2`, `rock_top`, `room_prison_fill`, `room_statue_fill` | `room_shrine`, `room_forge`, `room_barracks_fill`, `room_grove_fill` | all of the above |
 | Every map | `room_dormitory` (home bases), `room_door` | `gate_marble` (raised ground, ramps, stonework), `gate_column` (columns) | |
 
@@ -228,6 +232,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Hades:** `soul`, `chain`, `blink`, `cerberus`. **Poseidon:** `splash`, `wave`, `quake`. **Achilles:** `swing`, `hit`, `clang`, `charge`, `swing_big`. **Polyphemus:** `swing_big`, `hit_big`, `quake`, `sheep`, `grunt`
 - **Hyacinthus:** `discus`, `wind`, `bloom`, `chime`. **Hun Batz:** `chisel`, `howl`, `vine`. **Zeus:** `bolt`, `zap`, `thunder`. **Atalanta:** `draw`, `arrow`, `chime`. **Camazotz:** `chisel`, `howl`, `swing`, `wave`. **Medusa:** `venom`, `gaze`, `slither`, `stone`
 - **Persephone:** `thorn`, `roots`, `blink`, `spring`. **Ah Puch:** `rot`, `owl`, `bells`. **Pythia:** `chime`, `ward`, `blink`. **Thelxi:** `pluck`, `song`
+- **The fifteen from 23 December** borrow from the others: **Hou Yi:** `arrow`, `ward`, `charge`, `horn`. **Horus:** `arrow`, `wind`, `ward`, `horn`. **Chang'e:** `discus`, `wind`, `chime`, `song`. **Patroclus:** `swing`, `clang`, `charge`, `heal`. **Hephaestus:** `splash`, `swing_big`, `clang`, `ward`, `quake`. **Set:** `wind`, `blink`, `thunder`. **Freya:** `chisel`, `chime`, `wind`, `sheep`, `horn`. **Khepri:** `soul`, `slither`, `swing_big`, `charge`, `spring`. **Arachne:** `thorn`, `vine`, `song`. **Xochipilli:** `bloom`, `song`, `bells`, `spring`. **Charon:** `chime`, `wave`, `ward`. **Ne Zha:** `discus`, `charge`, `swing`, `horn`. **Ra:** `chime`, `wave`, `gaze`. **Loki:** `blink`, `chisel`. **Thor:** `swing_big`, `wind`, `thunder`
 
 Some are shared between fighters.
 
@@ -240,7 +245,9 @@ Some are shared between fighters.
 | `title.ogg` | Menus |
 | `olympus.ogg` | The Broken Court, The Five Altars, training |
 | `xibalba.ogg` | The Ball Court, the Houses of Xibalba |
-| `asphodel.ogg` | Asphodel |
+| `asphodel.ogg` | Asphodel, The Five Rivers |
+| `egypt.ogg` | The Hall of Two Truths |
+| `moon.ogg` | The Moon Palace |
 | `overtime.ogg` | The last seconds, when both teams are fighting for it. Fast. |
 
 ## Style

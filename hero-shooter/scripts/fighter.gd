@@ -292,12 +292,13 @@ func _move(dt: float) -> void:
 		dash_t -= dt
 		velocity = dash_v
 		if dash_t <= 0.0: velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else dash_v * 0.6
+		if dash_t <= 0.0 and vars.erase("to_her"): velocity = dash_v.limit_length(1.5)   # he lands beside her, not past her
 	else:
 		var flat := Vector3(velocity.x, 0, velocity.z)
 		flat = flat.move_toward(want, dt * (70.0 if grounded else (45.0 if has("float") else 22.0)))
 		velocity.x = flat.x; velocity.z = flat.z
 		if has("float") and not grounded: velocity.y = move_toward(velocity.y, 5.5 if cmd.jump else -0.6, dt * (24.0 if velocity.y > 0.0 else 45.0))
-		else: velocity.y -= GRAVITY * dt
+		else: velocity.y -= GRAVITY * match_.arena.pull * dt
 		if can_act() and not has("root"):
 			if grounded:
 				vars["air"] = 1

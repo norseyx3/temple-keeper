@@ -75,6 +75,50 @@ const ALL := {
 			"##..c.....pppAppp.....c..##",
 		],
 	},
+	"two_truths": {   # where the heart is weighed, on the bank of the river
+		"name": "The Hall of Two Truths", "turn": 2, "mode": "koth", "sky": "gold", "theme": "egypt",
+		"rows": [
+			"#########################",
+			"########SSSSSSSSS########",
+			"###.....SSSSSSSSS.....###",
+			"##......,,,,,,,,,......##",
+			"##..####..,,,,,..####..##",
+			"##..####..,,T,,..####..##",
+			"##..h.....,,,,,.....h..##",
+			"##........c...c........##",
+			"##222<<...........>>222##",
+			"##222<<..b.....b..>>222##",
+			"##2222.............2222##",
+			"##2222.c..#####..c.2222##",
+			"##2222.............2222##",
+			"##.......c.....c.......##",
+			"##~~~~~~..ppppp..~~~~~~##",
+			"##~~~~~~.ppppppp.~~~~~~##",
+			"##..b....pppAppp....b..##",
+		],
+	},
+	"moon": {   # Chang'e's home: everyone falls slowly here
+		"name": "The Moon Palace", "turn": 2, "mode": "koth", "sky": "moon", "theme": "moon", "pull": 0.55,
+		"rows": [
+			"#########################",
+			"########SSSSSSSSS########",
+			"######..SSSSSSSSS..######",
+			"###...................###",
+			"##....c...........c....##",
+			"##..h.......T.......h..##",
+			"##.....###.....###.....##",
+			"##.....#22<<.>>22#.....##",
+			"##.....#22.....22#.....##",
+			"##.....222.....222.....##",
+			"##..b...............b..##",
+			"##....vv.........vv....##",
+			"##....vv.........vv....##",
+			"##....22..b...b..22....##",
+			"##.h..22...ppp...22..h.##",
+			"##....22<<ppppp>>22....##",
+			"##....22.pppAppp.22....##",
+		],
+	},
 	"five_altars": {
 		"name": "The Five Altars", "turn": 4, "mode": "flash", "sky": "dusk",
 		"names": ["The Grove", "The Forge", "The Temple", "The Sea Shrine", "The Ball Court"],
@@ -206,18 +250,22 @@ const ALL := {
 	},
 }
 const FLASH := ["five_altars", "houses", "rivers"]            # one per match
-const KOTH := ["court", "ball_court", "asphodel"]   # one per round, in a random order
+const KOTH := ["court", "ball_court", "asphodel", "two_truths", "moon"]   # one per round, in a random order
 
 ## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.
 const THEMES := {
 	"olympus": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["zeus_wall_side", "zeus_wall_side", "zeus_wall_side_2", "zeus_wall_side_3", "zeus_wall_side_4", "zeus_wall_side_5"], "top": "zeus_wall_top", "low": "gate_marble", "water": Color(1, 1, 1), "statues": ["zeus", "hades"]},
 	"xibalba": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["gate_marble", "gate_marble", "rock_top_3"], "ramp": ["room_prison_fill"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "rock_side_2", "rock_side"], "top": "rock_top_3", "low": "gate_marble", "water": Color(0.85, 0.2, 0.2), "statues": ["ah_puch", "hun_batz"]},
 	"asphodel": {".": ["room_statue_fill", "room_statue_fill", "gate_marble"], ",": ["room_statue_fill"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_treasury"], "wall": ["bedrock_side", "bedrock_side", "bedrock_side", "orichalcum_side"], "top": "bedrock_top", "low": "bedrock_side", "water": Color(0.45, 0.4, 0.75), "statues": ["hades", "persephone"]},
+	"egypt": {".": ["room_prison_fill", "room_prison_fill", "dirt"], ",": ["room_treasury"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_barracks_fill"], "wall": ["gate_marble", "gate_marble", "gate_marble", "gate_marble", "gate_marble", "gold_side"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.45, 0.85, 0.8), "statues": ["horus", "set"], "tint": Color(1.08, 0.98, 0.78), "ground_tint": Color(1.5, 1.42, 1.2)},
+	"moon": {".": ["room_statue_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["poseidon_wall_side"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.7, 0.8, 1), "statues": ["chang_e", "hou_yi"], "tint": Color(0.85, 0.9, 1.12)},
 }
 const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, ambient strength
 	"day": [Color(0.28, 0.5, 0.78), Color(0.78, 0.86, 0.9), Color(1, 0.95, 0.85), 0.8, Color(0.72, 0.76, 0.85), 0.42],
 	"dusk": [Color(0.25, 0.25, 0.48), Color(0.95, 0.62, 0.45), Color(1, 0.8, 0.62), 0.75, Color(0.62, 0.6, 0.74), 0.42],
 	"night": [Color(0.03, 0.06, 0.1), Color(0.1, 0.24, 0.24), Color(0.75, 0.92, 0.95), 0.95, Color(0.62, 0.8, 0.76), 0.85],
+	"gold": [Color(0.24, 0.42, 0.62), Color(0.98, 0.8, 0.55), Color(1, 0.86, 0.6), 0.95, Color(0.8, 0.72, 0.66), 0.45],
+	"moon": [Color(0.03, 0.03, 0.12), Color(0.2, 0.2, 0.42), Color(0.95, 0.96, 1), 0.75, Color(0.6, 0.64, 0.95), 0.6],
 	"dead": [Color(0.16, 0.13, 0.24), Color(0.5, 0.45, 0.6), Color(0.85, 0.8, 1), 0.6, Color(0.62, 0.58, 0.78), 0.45],
 }
 const TURN := {"^": ">", ">": "v", "v": "<", "<": "^"}

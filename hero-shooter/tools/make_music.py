@@ -117,6 +117,38 @@ def asphodel():
         if bar >= 10: k.put(b, flute(note(65, DORIAN, a[bar - 10]), 3.2 * k.beat, 0.2), 0.15, 0.1)
     k.room(0.55, 2.8); k.save("asphodel", 0.12)
 
+def egypt():       # slow frame drums, a reed pipe and a harp, in the scale with the wide step
+    k = Track(100, 24); HIJAZ = [0, 1, 4, 5, 7, 8, 10]; roots = [0, 0, 1, 0, 3, 3, 1, 0]
+    a, b2 = tune(8, 0, 8), tune(8, 2, 9)
+    for bar in range(24):
+        b = bar * 4; c = roots[bar % 8]
+        for x, f, v in [(0, 58, 1.0), (1, 120, .4), (1.5, 120, .5), (2, 58, .8), (3, 120, .6), (3.5, 120, .3)]: k.put(b + x, drum(f, 0.6, 0.25), v * 0.8)
+        for x in range(8): k.put(b + x / 2, rattle(0.09), 0.13 if x % 2 else 0.05, 0.45)
+        for x in (0, 1.5, 2.5): k.put(b + x, bass(note(38, HIJAZ, c)), 0.42)
+        for j, d in enumerate([0, 2, 4, 7, 4, 2]): k.put(b + j * 2 / 3, lyre(note(50, HIJAZ, c + d), 1.4, 0.9), 0.17, -0.4)
+        if bar % 8 >= 2:
+            line = a if (bar // 4) % 2 == 0 else b2
+            for j in range(2): k.put(b + j * 2 + 0.25 * (bar % 2), flute(note(62, HIJAZ, line[(bar % 4) * 2 + j]), 1.5 * k.beat, 0.28), 0.2, 0.3)
+        if bar % 4 == 0: k.put(b, choir(38, 15 * k.beat), 0.06)
+    k.room(0.4, 2.2); k.save("egypt")
+
+def moon():        # a plucked five-note tune over still, wide chords
+    k = Track(88, 24); PENTA = [0, 2, 4, 7, 9]; roots = [0, 3, 0, 4]
+    a, b2 = tune(16, 2, 11, 5), tune(16, 2, 11, 7)
+    for bar in range(24):
+        b = bar * 4; c = roots[bar // 2 % 4]
+        if bar % 2 == 0:
+            for j, d in enumerate((0, 2, 4)): k.put(b, choir(note(43, PENTA, c + d), 8 * k.beat - 0.4), 0.05, (j - 1) * 0.6)
+            k.put(b, drum(50, 1.2, 0.05), 0.7)
+        k.put(b + 2, drum(74, 0.7, 0.1), 0.35); k.put(b, bass(note(43, PENTA, c), 1.6), 0.35)
+        for j in range(8):
+            if (j * 5 + bar) % 8 < 4: k.put(b + j / 2, lyre(note(55, PENTA, c + [0, 2, 4, 5][j % 4]), 2.0, 0.7), 0.11, 0.5)
+        line = a if (bar // 4) % 2 == 0 else b2
+        for j in range(4):
+            if (j + bar) % 5: k.put(b + j + (0.5 if j == 3 else 0), lyre(note(67, PENTA, line[(bar % 4) * 4 + j]), 2.4, 1.15), 0.2, -0.3)
+        if bar >= 12 and bar % 2 == 0: k.put(b + 1, flute(note(67, PENTA, line[(bar % 4) * 4]), 4 * k.beat, 0.18), 0.12, 0.1)
+    k.room(0.6, 3.0); k.save("moon", 0.12)
+
 def overtime():
     k = Track(148, 8)
     for bar in range(8):
@@ -126,6 +158,6 @@ def overtime():
         for j, d in enumerate([0, 1]): k.put(b, choir(50 + [0, 1, 3, 1][bar // 2] + d * 7, 3.4 * k.beat), 0.06, 0.6 - 1.2 * j)
     k.room(0.2, 1.0); k.save("overtime", 0.15)
 
-ALL = [title, olympus, xibalba, asphodel, overtime]
+ALL = [title, olympus, xibalba, asphodel, egypt, moon, overtime]
 for f in ALL:
     if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

@@ -23,6 +23,7 @@ var flames: Array = []            # per point: {disc, fire, light}
 var night := false
 var info: Dictionary
 var theme: Dictionary
+var pull := 1.0                   # how hard the ground draws you
 var h := {}                       # cell -> corner heights [nw, ne, se, sw]
 static var tex_cache := {}
 
@@ -31,7 +32,7 @@ func build(m: Match, which: String) -> void:
 	match_ = m
 	info = Maps.ALL[id]
 	theme = Maps.THEMES.get(info.get("theme", "olympus"))
-	g = Maps.grid(id)
+	g = Maps.grid(id); pull = info.get("pull", 1.0)
 	rows = g.size(); cols = g[0].size()
 	for r in rows:
 		for c in cols: h[Vector2i(c, r)] = _corners(c, r)
@@ -284,6 +285,7 @@ func _mesh() -> void:
 	var am := ArrayMesh.new()
 	for n in st:
 		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
+		if theme.has("tint"): m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
 		if n.begins_with("water"):
 			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else info.rivers[int(n.trim_prefix("water"))], 0.82)
 			if n != "water": m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = 0.25
@@ -345,6 +347,16 @@ func _props() -> void:
 				"c":
 					var own := Art.prop("column")
 					if own: own.position = p; add_child(own); continue
+					if info.get("theme") == "egypt":   # an obelisk with a gilded tip
+						_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 0.25, theme.tint)
+						for k in 4: _box(Vector3(1.15 - k * 0.14, 1.4, 1.15 - k * 0.14), "gate_marble", p + Vector3.UP * (1.2 + k * 1.4), theme.tint)
+						add_child(Fx.block(Vector3(0.55, 0.45, 0.55), Color(1, 0.8, 0.35), p + Vector3.UP * 6.3, true)); add_child(Fx.block(Vector3(0.28, 0.35, 0.28), Color(1, 0.88, 0.5), p + Vector3.UP * 6.7, true))
+						continue
+					if info.get("theme") == "moon":   # a red pillar with a round lantern
+						_box(Vector3(1.5, 0.4, 1.5), "gate_marble", p + Vector3.UP * 0.2, theme.tint)
+						add_child(Fx.block(Vector3(0.95, 4.6, 0.95), Color(0.62, 0.18, 0.2), p + Vector3.UP * 2.6))
+						for k in 3: add_child(Fx.block(Vector3(1.5 + k * 0.5, 0.28, 1.5 + k * 0.5), Color(0.2, 0.36, 0.5).lightened(0.08 * k), p + Vector3.UP * (5.6 - k * 0.28)))
+						continue
 					_box(Vector3(1.5, 0.35, 1.5), "gate_marble", p + Vector3.UP * 0.17)
 					var col := _box(Vector3(1.1, 4.8, 1.1), "gate_column", p + Vector3.UP * 2.7)
 					(col.material_override as StandardMaterial3D).uv1_scale = Vector3(0.9, 0.5, 0.9)
@@ -396,7 +408,16 @@ func _dress() -> void:   # small things that make each place itself; none of the
 		for c in cols:
 			var ch := at(c, r); var p := pos(c, r, flat(c, r))
 			var q := quarter(c, r)
-			if info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
+			if info.get("theme") == "egypt" and ch == "~" and r0.randf() < 0.35:   # lotus on the river
+				var o := p + Vector3(r0.randf_range(-0.6, 0.6), 0.28, r0.randf_range(-0.6, 0.6))
+				add_child(Fx.block(Vector3(0.9, 0.05, 0.9), Color(0.25, 0.5, 0.3), o))
+				if r0.randf() < 0.6: add_child(Fx.block(Vector3(0.3, 0.22, 0.3), [Color(0.5, 0.65, 1), Color(1, 0.9, 0.95)][r0.randi() % 2], o + Vector3.UP * 0.12, true))
+			elif info.get("theme") == "moon" and ch == "c":
+				var l := OmniLight3D.new(); l.position = p + Vector3(0, 4.2, 0); l.omni_range = 9.0; l.light_energy = 1.4; l.light_color = Color(1, 0.7, 0.45); add_child(l)
+				for s in [-1, 1]: add_child(Fx.block(Vector3(0.42, 0.5, 0.42), Color(1, 0.55, 0.3), p + Vector3(s * 1.0, 4.4, 0), true))
+			elif info.get("theme") == "moon" and ch == "." and r0.randf() < 0.07:   # osmanthus, always in flower up here
+				var f := Fx.flowers(0.8, 3, Color(1, 0.86, 0.5)); f.position = p; add_child(f)
+			elif info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
 				var f := Fx.flowers(0.9, 3, Color(0.93, 0.92, 1.0) if q != 0 else [Color(1, 0.6, 0.75), Color(0.7, 0.62, 1), Color(1, 0.88, 0.5)][r0.randi() % 3]); f.position = p; add_child(f)
 			elif info.has("lamps") and (ch == "c" or ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
 				var col: Color = info.lamps[ward(c, r)]
@@ -424,12 +445,12 @@ func side_col(team: int) -> Color:   # friends are always blue, foes always red
 	if match_.me == null: return TEAM_COL[team]
 	return TEAM_COL[0] if team == match_.me.team else TEAM_COL[1]
 
-const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0;
+const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0);
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 void sky(){ vec3 d = floor(EYEDIR * 90.0) / 90.0; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
  vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y); c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
- float s = dot(EYEDIR, LIGHT0_DIRECTION); c = mix(c, sun, step(0.9975, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
+ float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.07 * step(0.7, h(floor(EYEDIR * 22.0))) * step(disc, 0.99)), step(disc, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
 
 func _light() -> void:
 	var k: Array = Maps.SKIES[info.sky]
@@ -440,10 +461,11 @@ func _light() -> void:
 	add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
-	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky == "day" else (0.4 if info.sky == "dusk" else 1.0))
+	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky in ["day", "gold"] else (0.4 if info.sky == "dusk" else 1.0))
+	if info.sky == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
-	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk"] else 0.006; env.fog_sky_affect = 0.0
+	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk", "gold"] else 0.006; env.fog_sky_affect = 0.0
 	we.environment = env; add_child(we)
 
 func _physics_process(dt: float) -> void:

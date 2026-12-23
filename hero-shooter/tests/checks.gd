@@ -58,7 +58,7 @@ func run() -> void:
 
 ## a small stage: [[hero, team], ...] standing still at the altar, in full view of each other
 func stage(who: Array) -> Match:
-	var m := Match.new(); root.add_child(m); m.start(who.map(func(x): return [x[0], x[1], "x"]), 0, 1, "koth"); m.me.is_player = false
+	var m := Match.new(); root.add_child(m); m.start(who.map(func(x): return [x[0], x[1], "x"]), 0, 1, "koth", OS.get_environment("ON_MAP")); m.me.is_player = false
 	for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
 	await ticks(3); m.state = Match.PLAY; m.open = true
 	var spot := m.arena.points[0]

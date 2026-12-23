@@ -380,7 +380,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Fx.ring(m, f.global_position, 11.0, f.d.color); Sfx.at(m, "song", f.global_position, -2)
 			for t in m.friends(f.team):
 				if t.global_position.distance_to(f.global_position) < 11.0:
-					t.heal(75.0, f); Fx.heal(m, t.center())
+					t.heal(90.0, f); Fx.heal(m, t.center())
 		["siren", "shift"]:
 			f.dash(go * 22.0 + Vector3.UP * 0.5, 0.35)
 			for t in m.friends(f.team):
