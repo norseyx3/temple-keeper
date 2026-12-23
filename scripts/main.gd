@@ -2392,6 +2392,25 @@ func _process(delta: float) -> void:
 		_preview_cells = one
 
 func _unhandled_input(event: InputEvent) -> void:
+	if photo_mode:
+		# Photo mode (v0.4.234): only the camera, screenshots and leaving work.
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.physical_keycode:
+				KEY_F10, KEY_ESCAPE:
+					toggle_photo_mode()
+				KEY_F12:
+					take_screenshot()
+				KEY_F11:
+					Settings.toggle_fullscreen()
+			return
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			_right_dragging = event.pressed
+			if event.pressed:
+				_grab_point = _ground_point(event.position)
+			return
+		if event is InputEventMouseMotion and _right_dragging:
+			rig.pan_by(_grab_point - _ground_point(event.position))
+		return
 	if possessed:
 		if event is InputEventMouseMotion:
 			if not get_tree().paused:
@@ -2530,6 +2549,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F12:
 				take_screenshot()
 				return
+			KEY_F10:
+				toggle_photo_mode()
+				return
 			KEY_F2:
 				# Debug: summon an Acolyte at the Throne.
 				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
@@ -2579,6 +2601,32 @@ func _unhandled_input(event: InputEvent) -> void:
 var last_room_tool := -1
 var _achieve_in := 3.0
 var autosave_in := Config.AUTOSAVE_EVERY
+
+var photo_mode := false
+var _photo_hidden: Array = []
+var _photo_paused := false
+
+## F10: hides the whole interface and pauses, so you can line up a clean shot (F12 saves it).
+## The camera still pans, turns and zooms. F10 or Esc brings everything back.
+func toggle_photo_mode() -> void:
+	photo_mode = not photo_mode
+	if photo_mode:
+		_photo_hidden.clear()
+		for c in get_children():
+			if c is CanvasLayer and c.visible:
+				c.visible = false
+				_photo_hidden.append(c)
+		_photo_paused = not get_tree().paused
+		if _photo_paused:
+			get_tree().paused = true
+	else:
+		for c in _photo_hidden:
+			if is_instance_valid(c):
+				c.visible = true
+		_photo_hidden.clear()
+		if _photo_paused and get_tree().paused:
+			get_tree().paused = false
+		_photo_paused = false
 
 func take_screenshot() -> String:
 	## F12: saves what's on screen to user://screenshots/ (v0.4.197).
@@ -3638,7 +3686,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
-[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load (or the newer autosave)   F12 screenshot   Options > Controls changes keys   LAN play: Enter chats, Alt+click pings"""
+[b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load (or the newer autosave)   F12 screenshot   F10 photo mode (hides the interface)   Options > Controls changes keys   LAN play: Enter chats, Alt+click pings"""
 
 func toggle_help() -> void:
 	if _help:

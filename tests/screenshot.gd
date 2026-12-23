@@ -358,6 +358,8 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "photo":
+		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":
 		main.toggle_help()
 	if args.size() > 1 and args[1] == "won":

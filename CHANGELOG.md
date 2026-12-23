@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.234: Photo mode (iteration)
+- **Photo mode (F10):** hides the whole interface and pauses the game so you can line up a clean shot for Steam or a trailer. The camera still pans (right-drag or keys), turns and zooms. F12 saves the picture, and F10 or Esc brings everything back. Listed in the F1 help.
+
 ## v0.4.233: Two achievements for flinging (iteration)
 - **New achievements (now 20):** "Strike!" (knock down 3 Tidecallers with one flung body) and "Far Flung" (send a Tidecaller flying 6 tiles). Their icon names are in the art guide.
 

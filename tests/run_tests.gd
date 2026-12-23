@@ -237,6 +237,7 @@ func _run() -> void:
 	_flee_sight(main)
 	_door_turn(main)
 	_shake(main)
+	_photo(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -2254,6 +2255,26 @@ func _ragdoll(main) -> void:
 			r2.queue_free()
 		Models.dir_override = ""
 		Models.clear_cache()
+
+func _photo(main) -> void:
+	## v0.4.234: F10 hides every interface layer and pauses; F10 again restores both.
+	var shown := 0
+	for c in main.get_children():
+		if c is CanvasLayer and c.visible:
+			shown += 1
+	var was_paused: bool = main.get_tree().paused
+	main.toggle_photo_mode()
+	var still := 0
+	for c in main.get_children():
+		if c is CanvasLayer and c.visible:
+			still += 1
+	check(shown > 0 and still == 0 and main.get_tree().paused, "Photo mode hides the interface and pauses")
+	main.toggle_photo_mode()
+	var back := 0
+	for c in main.get_children():
+		if c is CanvasLayer and c.visible:
+			back += 1
+	check(back == shown and main.get_tree().paused == was_paused, "Leaving it brings everything back")
 
 func _shake(main) -> void:
 	## v0.4.227: big moments shake the view; far away ones less; it can be switched off.
