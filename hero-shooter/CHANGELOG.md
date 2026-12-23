@@ -1,5 +1,18 @@
 # Agon changelog
 
+## v0.9.0 (2026-12-23 22:06 UTC): The death bat
+- **New fighter: Camazotz, the death bat of Xibalba** (Damage, Maya). He is the first fighter who can fly.
+  - **Night Flight** (passive): hold jump in the air to fly up. When his wings tire he glides, and they rest when he lands. A small bar under the crosshair shows how much flight is left.
+  - **Sacrificial Flints** (left mouse): quick, straight stone knives.
+  - **Blood Drink** (right mouse): swoop where you aim and bite the first foe you meet. You mend as much as you bite.
+  - **Take Wing** (Shift): burst up into the air with rested wings.
+  - **Echo Shriek** (E): hurts and slows foes in front, and shows you every foe through walls for four seconds.
+  - **House of Bats** (Q): for six seconds a storm of bats tears at everyone near you and feeds you.
+- **Balance, from bot matches:**
+  - Persephone's In Bloom also softens blows against the friend she wraps by 15%, and mends her 30 a second.
+  - Hun Batz's chisels do 21 damage each (was 23).
+- The art guide and art pack include Camazotz.
+
 ## v0.8.0 (2026-12-23 18:29 UTC): How you fell
 - **How you fell.** A moment after you fall, you see the last seconds again through the eyes of whoever felled you. Space skips it, and Options has a switch to turn it off ("Show how you fell").
 - **New Flashpoint map: The Five Rivers.** Five altars in the underworld, each ringed by its own river: the Styx, the Acheron, the Lethe, the Cocytus and the Phlegethon. Wading slows you, unless you are Poseidon or Thelxi.

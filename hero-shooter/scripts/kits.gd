@@ -130,6 +130,10 @@ static func fire(f: Fighter, dt: float) -> void:
 			f.body.attack(0.4); Sfx.at(m, "chisel", f.global_position, -6)
 			for i in w.count: Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(w.spread) * (i - 1)), o.duplicate())
 			return
+		"camazotz":
+			o.look = "flint"; dir = spread(m, dir, 0.5)
+			if not f.vars.has("att") or f.time - f.vars.att > 0.25: f.body.attack(0.32); f.vars["att"] = f.time
+			Sfx.at(m, "chisel", f.global_position, -9, 1.35)
 		"persephone":
 			o.look = "thorn"; dir = spread(m, dir, 0.5)
 			if not f.vars.has("att") or f.time - f.vars.att > 0.45: f.body.attack(0.45); f.vars["att"] = f.time
@@ -462,6 +466,24 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["hun_batz", "q"]:
 			f.vars.ult_t = 1.7; f.vars["troupe"] = 0.0; f.give("guard", 1.7, 0.3)
 			Sfx.at(m, "howl", f.global_position, 6, 1.3)
+		# ---- Camazotz
+		["camazotz", "alt"]:
+			f.dash((f.cmd.aim_at - f.head_pos()).normalized() * 27.0, 0.42); f.vars["ram"] = {"t": 0.46, "dmg": 50.0, "hit": [], "knock": 3.0, "stun": 0.0, "one": true, "drink": true}
+			Fx.trail(f, 0.45, f.d.color); Sfx.at(m, "swing_big", f.global_position, 0, 1.4)
+		["camazotz", "shift"]:
+			f.velocity = go * 7.0 + Vector3.UP * 13.0; f.vars["climb"] = f.stamina(); f.grounded = false
+			Fx.ring(m, f.global_position, 2.0, f.d.color); Sfx.at(m, "wave", f.global_position, -4, 1.6)
+		["camazotz", "e"]:
+			Fx.cone(f, 14.0, f.d.color); Sfx.at(m, "howl", f.global_position, 2, 2.1)
+			f.give("hunt", 4.0)
+			for t in m.near(f.head_pos(), 14.0, f.team):
+				var v: Vector3 = t.center() - f.head_pos()
+				if v.length() > 1.6 and (f.cmd.aim_at - f.head_pos()).normalized().dot(v.normalized()) < 0.8: continue
+				t.hurt(35.0, f)
+				if t is Fighter: t.give("slow", 2.2, 0.35)
+		["camazotz", "q"]:
+			f.vars.ult_t = 6.0; f.vars["bats"] = 0.0; f.give("guard", 6.0, 0.25)
+			Sfx.at(m, "howl", f.global_position, 6, 1.7)
 		# ---- Persephone
 		["persephone", "shift"]:
 			if f.vars.has("seed"):
@@ -546,7 +568,8 @@ static func tick(f: Fighter, dt: float) -> void:
 		for t in m.near(f.center() + f.dash_v.normalized() * 0.6, 1.3, f.team, false):
 			if t in r.hit: continue
 			r.hit.append(t)
-			t.hurt(r.dmg, f, {"from": f.global_position})
+			var bit: float = t.hurt(r.dmg, f, {"from": f.global_position})
+			if r.has("drink"): f.heal(bit, f); Fx.burst(m, t.center(), Color(0.9, 0.15, 0.2), 14, 4.0)
 			if t is Fighter:
 				var away: Vector3 = (t.global_position - f.global_position) * Vector3(1, 0, 1)
 				t.knock(away.normalized() * r.knock + Vector3.UP * 3.5)
@@ -574,6 +597,13 @@ static func tick(f: Fighter, dt: float) -> void:
 					var d := (f.facing() + f.right() * m.rng.randf_range(-0.9, 0.9) + Vector3.UP * m.rng.randf_range(0.3, 0.9)).normalized()
 					Projectile.launch(f, f.muzzle() + Vector3.UP * 0.4, d, {"dmg": 48.0, "speed": 19.0, "rad": 0.4, "look": "monkey", "homing": 7.0, "seek": -1.0, "life": 4.0, "bounce": 4, "even": true})
 					Sfx.at(m, "chisel", f.global_position, -4, 0.7)
+		"camazotz":
+			if v.ult_t > 0.0 and f.alive:
+				v.climb = f.stamina(); v.bats -= dt
+				if v.bats <= 0.0:
+					v.bats = 0.25
+					Fx.ring(m, f.center(), 7.5, f.d.color); Fx.burst(m, f.center(), Color(0.22, 0.13, 0.2), 16, 11.0, 0.2); Sfx.at(m, "swing", f.global_position, -8, 1.7)
+					for t in m.near(f.center(), 7.5, f.team): f.heal(t.hurt(26.0, f, {"from": f.global_position}) * 0.35, f)
 		"persephone":
 			if v.has("seed") and not is_instance_valid(v.seed):
 				v.erase("seed"); f.cds.shift = f.d.shift.cd
@@ -583,7 +613,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				if was and is_instance_valid(v.bloom) and v.bloom.alive and v.bloom.center().distance_to(f.center()) < 19.0 and m.sees(f.head_pos(), v.bloom.center()): t = v.bloom
 				else: t = aimed(f, 17.0, 0.9, f.team)
 			if t:
-				v["bloom"] = t; t.heal(90.0 * dt, f)
+				v["bloom"] = t; t.heal(90.0 * dt, f); t.give("guard", 0.25, 0.15); f.heal(30.0 * dt, f)
 				Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.06)
 				if not was: Sfx.at(m, "bloom", f.global_position, -8)
 			elif was: v.erase("bloom")

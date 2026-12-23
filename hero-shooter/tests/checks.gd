@@ -43,5 +43,13 @@ func run() -> void:
 		for f in m.fighters: for n in f.st.keys(): f.drop(n)
 		foe.hp = 500.0; Input.action_press("melee"); await ticks(20); Input.action_release("melee")
 		ok("%s melee: %.0f" % [id, 500.0 - foe.hp], foe.hp <= 500.0 - 20.0)
+		if id == "camazotz":   # wings: up, then a glide, and rested again on the ground
+			me.vars.ult_t = 0.0; me.global_position = spot + Vector3(0, 0.1, 4); me.velocity = Vector3.ZERO; await ticks(20)
+			var top := 0.0; var low := 0.0; var y0 := me.global_position.y; Input.action_press("jump")
+			for i in 260:
+				await ticks(1); top = maxf(top, me.global_position.y - y0)
+				if i > 130: low = minf(low, me.velocity.y)
+			ok("camazotz flies %.1f m up and glides down at %.1f m/s" % [top, -low], top > 5.0 and top < 11.0 and low > -2.6 and low < -1.0)
+			Input.action_release("jump"); await ticks(150); ok("his wings rest on the ground", me.grounded and me.vars.climb == me.stamina())
 		m.queue_free(); await ticks(2)
 	print("fails: ", fails); quit(1 if fails else 0)

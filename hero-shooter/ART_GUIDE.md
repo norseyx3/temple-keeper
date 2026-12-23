@@ -2,7 +2,7 @@
 
 Every piece you can replace in the hero shooter, with exact file names and sizes. It follows the Temple Keeper guide, so the same tools, palette and Blockbench settings work here.
 
-**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 13 fighters.
+**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 14 fighters.
 
 ## How to swap something
 
@@ -39,6 +39,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `zeus.glb` | Zeus, damage | 18.1 | 15.3 | Sky blue | Thunderbolt |
 | `atalanta.glb` | Atalanta, damage | 11.4 | 9.5 | Olive green | Bow |
 | `medusa.glb` | Medusa, damage | 12.1 | 10.4 | Snake green | Nothing: her snakes spit |
+| `camazotz.glb` | Camazotz, damage | 11.1 | 9.6 | Blood red | Flint knife |
 | `persephone.glb` | Persephone, healer | 11.7 | 9.5 | Pink | Flower staff |
 | `ah_puch.glb` | Ah Puch, healer | 12.0 | 9.9 | Bone green | Bell staff |
 | `pythia.glb` | Pythia, healer | 12.5 | 9.6 | Mint | Staff |
@@ -48,8 +49,9 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ### What must be in the file
 
-- Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa and Thelxi.
+- Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa, Camazotz and Thelxi.
 - A group called `weapon` inside the arm that holds it: the left arm for Atalanta and Thelxi, the right arm for everyone else. Medusa has none.
+- For Camazotz, groups `wing_right` and `wing_left` inside `body`: his animations fold, spread and beat them.
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
@@ -96,6 +98,7 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | `shot_rock.glb` | Polyphemus | 14 x 16 x 14 |
 | `shot_arrow.glb`, `shot_apple.glb` | Atalanta | 3 x 1 x 20, 6 x 8 x 6 |
 | `shot_venom.glb` | Medusa | 2 x 2 x 6 |
+| `shot_flint.glb` | Camazotz | 1 x 3 x 8 |
 | `shot_discus.glb`, `shot_sun.glb` | Hyacinthus: normal, and during his ultimate (it spins) | 10 x 2 x 10, 15 x 3 x 15 |
 | `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 1 x 9, 4 x 4 x 10, 9 x 6 x 16 |
 | `shot_thorn.glb` | Persephone | 1 x 1 x 7 |
@@ -120,6 +123,7 @@ Make these bright and simple. They cross the screen in under a second, and playe
 | Zeus | `zeus_alt` Chain Lightning | `zeus_shift` Storm Step | `zeus_e` Thundercloud |
 | Atalanta | `atalanta_alt` Split Arrow | `atalanta_shift` Fleet of Foot | `atalanta_e` Golden Apple |
 | Medusa | `medusa_alt` Stony Gaze | `medusa_shift` Slither | `medusa_e` Snake Nest |
+| Camazotz | `camazotz_alt` Blood Drink | `camazotz_shift` Take Wing | `camazotz_e` Echo Shriek |
 | Persephone | `persephone_alt` In Bloom | `persephone_shift` Pomegranate Seeds | `persephone_e` Grasping Roots |
 | Ah Puch | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest |
 | Pythia | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours |
@@ -176,7 +180,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Heard most, so best to replace first:** `tick` (your shot hit), `crit` (headshot), `kill`, `heal`, `reload`, `death`, `ult`, `jump`, `land`, `click`
 - **The match:** `horn` (altar lights, overtime), `altar_good`, `altar_bad`, `win`, `lose`
 - **Hades:** `soul`, `chain`, `blink`, `cerberus`. **Poseidon:** `splash`, `wave`, `quake`. **Achilles:** `swing`, `hit`, `clang`, `charge`, `swing_big`. **Polyphemus:** `swing_big`, `hit_big`, `quake`, `sheep`, `grunt`
-- **Hyacinthus:** `discus`, `wind`, `bloom`, `chime`. **Hun Batz:** `chisel`, `howl`, `vine`. **Zeus:** `bolt`, `zap`, `thunder`. **Atalanta:** `draw`, `arrow`, `chime`. **Medusa:** `venom`, `gaze`, `slither`, `stone`
+- **Hyacinthus:** `discus`, `wind`, `bloom`, `chime`. **Hun Batz:** `chisel`, `howl`, `vine`. **Zeus:** `bolt`, `zap`, `thunder`. **Atalanta:** `draw`, `arrow`, `chime`. **Camazotz:** `chisel`, `howl`, `swing`, `wave`. **Medusa:** `venom`, `gaze`, `slither`, `stone`
 - **Persephone:** `thorn`, `roots`, `blink`, `spring`. **Ah Puch:** `rot`, `owl`, `bells`. **Pythia:** `chime`, `ward`, `blink`. **Thelxi:** `pluck`, `song`
 
 Some are shared between fighters.

@@ -247,6 +247,8 @@ func _shown(dt: float) -> void:   # on a guest's screen
 	body.animate(self, dt)
 	last["jump"] = cmd.jump
 
+func stamina() -> float: return 1.5 if hero == "camazotz" else 1.2   # seconds of climbing or flying
+
 func pressed(k: String) -> bool:
 	return cmd.held(k) and not last.get(k, false)
 
@@ -290,7 +292,12 @@ func _move(dt: float) -> void:
 					velocity.y = 6.0; vars["climb"] = vars.get("climb", 1.2) - dt
 				elif pressed("jump") and vars.get("air", 1) > 0:
 					vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
-			if grounded: vars["climb"] = 1.2
+			elif hero == "camazotz" and cmd.jump:   # wings: up while they last, then a glide
+				if vars.get("climb", stamina()) > 0.0:
+					if velocity.y < 4.6: velocity.y = move_toward(velocity.y, 4.6, dt * 60.0)
+					vars["climb"] = vars.get("climb", stamina()) - dt
+				else: velocity.y = maxf(velocity.y, -2.2)
+			if grounded: vars["climb"] = stamina()
 	var keep := velocity
 	velocity += impulse
 	var air := not grounded

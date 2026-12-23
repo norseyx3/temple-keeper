@@ -102,6 +102,23 @@ for i,(x,z) in enumerate(((0,-1.45),(1.1,-1.3),(-1.1,-1.3),(2.0,-.5),(-2.0,-.5))
 U["ah_puch"]=(person("ah_puch",hip=3.4,wst=4.8,sh=7.6,neck=8.2,ax=2.4,lx=.95,wy=4.6,wz=-1.1),A);ALIAS["ah_puch"]="oracle"
 bn=[(4.9,BONE2),(5.3,GOLD),(6.3,BONE2),(7.2,SPOT),(99,BONE2)]
 COL["ah_puch"]=dict(arm_right=bn,arm_left=bn,leg_right=[(1.4,BONE2),(2.0,SPOT),(99,BONE2)],leg_left=[(2.4,BONE2),(2.9,SPOT),(99,BONE2)],skirt=[(2.5,GOLD),(99,(64,84,72))],flap=[(1.6,GOLD),(99,ROT)],belt=GOLD,spine=BONE2,rib_1=BONE2,rib_2=BONE2,rib_3=BONE2,shoulders=BONE2,mantle=[(4.6,(84,64,52)),(6.2,OWL),(99,(84,64,52))],head=[(11.0,BONE2),(11.3,SPOT),(99,BONE2)],nose_hole=INK,jaw=BONE2,headdress=JADE,owl=OWL,owl_beak=GOLD,owl_eye_right=(250,214,96),owl_eye_left=(250,214,96),tuft_right=OWL,tuft_left=OWL,staff=WOOD,staff_bar=WOOD,staff_skull=BONE2,bell_1=GOLD,bell_2=GOLD,**{f"eye_{i}":(240,236,220) if i%2 else ROT for i in range(1,6)})
+# CAMAZOTZ: death bat of Xibalba: great ears, leaf nose, wings on his back, a sacrificial flint in his fist
+BAT,BAT2,HIDE,FLINT=(58,44,58),(96,68,76),(128,52,58),(226,206,160)
+A=limbs(2.5,mon,1.0,lambda c:lathe([(0,.7,1.3,0,-.3),(.6,.7,1.2,0,-.25),(.6,.5,.7,0),(3.2,.75,.95,0)],c,0,True))
+A+=[("loincloth","body",lathe([(2.4,1.8,1.4,0),(4.6,1.75,1.3,0)])),("loin_flap","body",plate([(-.8,4.6),(.8,4.6),(.6,1.6),(0,1.0),(-.6,1.6)],-1.8,-1.4)),("belt","body",lathe([(4.2,2.0,1.5,0),(4.9,2.0,1.5,0)])),("torso","body",lathe([(4.8,1.5,1.2,0),(6.8,2.05,1.55,0),(8.0,1.75,1.3,0)],0,0,True)),
+ ("ruff","body",lathe([(6.9,2.3,1.8,0),(7.7,2.45,1.95,0),(8.5,1.5,1.35,0)],0,0,True)),("bones","body",plate([(-1.2,7.0),(1.2,7.0),(.8,6.0),(-.8,6.0)],-2.0,-1.6)),
+ ("head","head",lathe([(8.1,1.35,1.35,0,-.1),(10.2,1.55,1.5,0,0),(11.1,1.1,1.1,0,.1)],0,0,True)),("snout","head",zlathe([(-2.5,9.0,.6,.5,0),(-1.4,9.1,.9,.75,0)])),("nose_leaf","head",plate([(-.5,9.2),(.5,9.2),(.35,10.4),(0,11.2),(-.35,10.4)],-2.55,-2.2)),
+ ("eye_right","head",plate([(.55,9.8),(1.2,10.0),(1.15,10.45),(.55,10.3)],-1.75,-1.4)),("eye_left","head",plate([(-.55,9.8),(-1.2,10.0),(-1.15,10.45),(-.55,10.3)],-1.75,-1.4)),("fang_right","head",plate([(.2,8.7),(.55,8.7),(.38,8.0)],-2.4,-2.1)),("fang_left","head",plate([(-.2,8.7),(-.55,8.7),(-.38,8.0)],-2.4,-2.1)),
+ ("ear_right","head",slab([(.5,10.6),(1.7,10.0),(2.9,12.6),(2.7,14.6),(1.5,13.0)],"z",[(-.35,1),(.25,1)])),("ear_left","head",slab([(-.5,10.6),(-1.7,10.0),(-2.9,12.6),(-2.7,14.6),(-1.5,13.0)],"z",[(-.35,1),(.25,1)])),
+ ("inner_right","head",plate([(.9,11.0),(1.6,10.8),(2.45,12.7),(2.35,13.7),(1.6,12.6)],-.5,-.3)),("inner_left","head",plate([(-.9,11.0),(-1.6,10.8),(-2.45,12.7),(-2.35,13.7),(-1.6,12.6)],-.5,-.3)),
+ ("flint","weapon",plate([(2.2,4.6),(3.2,4.6),(3.6,7.0),(2.9,9.6),(2.0,7.2)],-1.4,-1.0)),("grip","weapon",rod([(2.7,2.9,-1.2,.32),(2.7,4.8,-1.2,.32)])),("grip_band","weapon",lathe([(4.3,.5,.5,0),(4.9,.5,.5,0)],2.7,-1.2,True))]
+for s,k in((1,"right"),(-1,"left")):
+    A+=[(f"wing_{k}_skin",f"wing_{k}",plate([(s*x,y) for x,y in((.9,7.4),(3.0,10.4),(7.2,9.8),(8.0,6.0),(6.2,6.9),(5.0,4.2),(3.7,5.7),(2.2,3.2),(1.0,4.8))],1.45,1.7)),(f"wing_{k}_bone",f"wing_{k}",rod([(s*.9,7.2,1.6,.34),(s*3.0,10.5,1.6,.3),(s*7.3,9.9,1.6,.2)])),
+        (f"wing_{k}_claw",f"wing_{k}",rod([(s*3.0,10.4,1.6,.26),(s*3.1,11.7,1.3,.08)]))]
+G=person("camazotz",hip=3.0,wst=4.8,sh=7.6,neck=8.1,ax=2.5,lx=1.0,wy=4.0,wz=-1.2,extra={"wing_right":("body",(.9,7.2,1.5)),"wing_left":("body",(-.9,7.2,1.5))})
+U["camazotz"]=(G,A);ALIAS["camazotz"]="supplicant";ar=[(4.6,BAT2),(5.6,GOLD),(99,BAT)]
+COL["camazotz"]=dict(arm_right=ar,arm_left=ar,leg_right=[(.6,BAT2),(1.3,GOLD),(99,BAT)],leg_left=[(.6,BAT2),(1.3,GOLD),(99,BAT)],loincloth=JADE,loin_flap=[(2.2,GOLD),(99,HIDE)],belt=GOLD,torso=BAT,ruff=BAT2,bones=BONE2,head=BAT,snout=BAT2,nose_leaf=HIDE,eye_right=(255,196,72),eye_left=(255,196,72),fang_right=BONE2,fang_left=BONE2,ear_right=BAT,ear_left=BAT,inner_right=HIDE,inner_left=HIDE,flint=FLINT,grip=WOOD,grip_band=RED,
+ **{f"wing_{k}_{p}":c for k in("right","left") for p,c in(("skin",HIDE),("bone",BAT),("claw",BONE2))})
 # HYACINTHUS: Spartan prince, short violet chiton, curls, wreath of his own flowers, bronze discus
 HY,HY2=(112,96,196),(164,148,232)
 A=limbs(2.55,slim,.98,lambda c:shin(c))
@@ -148,7 +165,7 @@ def steady(n,G,T,tr,want=None):    # keep the weapon upright (or at `want`) howe
     return{g:t for g,t in tr.items() if g in G or g=="root"}
 BIG=("hades","zeus","poseidon","polyphemus")
 def stance(n,G):   # breath, weight moving from foot to foot, eyes wandering
-    T=3.6 if n in BIG else 3.2;k={"polyphemus":1.3,"hun_batz":1.5,"persephone":1.2,"siren":1.4,"ah_puch":1.2}.get(n,1.0);w=n in LEFTY
+    T=3.6 if n in BIG else 3.2;k={"polyphemus":1.3,"hun_batz":1.5,"persephone":1.2,"siren":1.4,"ah_puch":1.2,"camazotz":1.4}.get(n,1.0);w=n in LEFTY
     t={"body":{"rx":wave(T,-2,1.6*k,0,2),"rz":wave(T,0,1.8*k,.25),"ry":wave(T,0,2.6*k,.3)},"head":{"rx":wave(T,2,-1.8*k,.1,2),"ry":wave(T,0,5*k,.45),"rz":wave(T,0,-1.6*k,.3)},
        "arm_right":{"rx":wave(T,4,3.4*k,.12,2),"rz":wave(T,3 if w else 1.5,1.5,.3)},"arm_left":{"rx":wave(T,4,3.4*k,.2,2),"rz":wave(T,-3 if not w else -1.5,-1.8,.35)},
        "leg_right":{"rx":wave(T,2,.8,.25)},"leg_left":{"rx":wave(T,-2,-.8,.25)},"root":{"py":C2([(0,0),(T/4,-.12),(T/2,0),(3*T/4,-.12),(T,0)])}}
@@ -165,6 +182,7 @@ def habit(n,G):
      "polyphemus":(3.2,dict(arm_right={"rx":[(0,0),(.7,60),(1.0,128),(2.2,132),(3.2,0)]},arm_left={"rx":[(0,0),(1.0,140),(1.4,146),(2.0,150),(3.2,0)],"rz":[(0,0),(1.1,-24),(2.0,-28),(3.2,0)]},body={"rx":[(0,0),(1.1,12),(2.1,15),(2.6,-5),(3.2,0)]},head={"rx":[(0,0),(1.1,22),(2.1,26),(2.6,-6),(3.2,0)]})),
      "hyacinthus":(2.2,dict(arm_right={"rx":[(0,0),(.35,24),(.6,104),(.85,96),(1.1,104),(1.4,96),(2.2,0)],"ry":[(0,0),(.6,0),(.85,28),(1.1,-24),(1.4,14),(2.2,0)]},body={"rx":[(0,0),(.6,4),(2.2,0)],"ry":[(0,0),(.7,9),(1.4,6),(2.2,0)]},head={"rx":[(0,0),(.6,8),(1.4,10),(2.2,0)],"rz":[(0,0),(.8,-9),(1.4,-9),(2.2,0)]},arm_left={"rx":[(0,0),(.6,-16),(1.4,-16),(2.2,0)],"rz":[(0,0),(.6,-18),(1.4,-18),(2.2,0)]})),
      "hun_batz":(2.4,dict(arm_left={"rx":[(0,0),(.4,166),(.6,158),(.75,170),(.9,158),(1.05,170),(1.2,158),(1.35,168),(2.0,10),(2.4,0)],"rz":[(0,0),(.4,18),(1.35,18),(2.4,0)]},head={"rz":[(0,0),(.4,-16),(1.4,-16),(2.4,0)],"ry":[(0,0),(1.5,0),(1.7,24),(2.0,24),(2.4,0)],"rx":[(0,0),(.5,-6),(1.4,-6),(2.4,0)]},body={"rx":[(0,0),(.5,-8),(1.4,-8),(2.4,0)],"rz":[(0,0),(.5,-6),(1.4,-6),(2.4,0)]},tail={"ry":[(0,0),(.5,34),(1.1,-30),(1.7,30),(2.4,0)]},tail_tip={"ry":[(0,0),(.6,44),(1.2,-40),(1.8,40),(2.4,0)]},root={"py":[(0,0),(.5,-.35),(1.4,-.35),(2.4,0)]})),
+     "camazotz":(2.6,dict(arm_right={"rx":[(0,0),(.5,92),(.75,84),(1.0,94),(1.25,84),(1.5,92),(2.6,0)],"rz":[(0,0),(.5,-20),(1.5,-20),(2.6,0)]},arm_left={"rx":[(0,0),(1.6,0),(1.9,40),(2.6,0)]},head={"rz":[(0,0),(.6,16),(1.4,16),(1.8,-18),(2.1,-18),(2.6,0)],"rx":[(0,0),(.6,-8),(1.4,-8),(2.6,0)],"ry":[(0,0),(1.7,0),(1.9,26),(2.1,26),(2.6,0)]},body={"rx":[(0,0),(.6,-6),(1.5,-6),(2.6,0)]},root={"py":[(0,0),(.6,-.3),(1.5,-.3),(2.6,0)]})),
      "atalanta":(2.6,dict(arm_right={"rx":[(0,0),(.5,146),(1.7,146),(2.6,0)],"rz":[(0,0),(.5,-22),(1.7,-22),(2.6,0)]},head={"ry":[(0,0),(.6,24),(1.1,24),(1.6,-26),(2.0,-20),(2.6,0)],"rx":[(0,0),(.6,4),(1.7,4),(2.6,0)]},body={"ry":[(0,0),(.7,8),(1.7,-9),(2.6,0)],"rx":[(0,0),(.6,-5),(1.7,-5),(2.6,0)]},arm_left={"rx":[(0,0),(.6,-10),(2.0,-10),(2.6,0)]},root={"py":[(0,0),(.6,-.2),(1.8,-.2),(2.6,0)]})),
      "medusa":(2.4,dict(body={"rx":[(0,0),(.6,8),(1.0,-14),(1.7,-12),(2.4,0)],"ry":[(0,0),(.9,-10),(1.7,14),(2.4,0)]},head={"rz":[(0,0),(1.0,14),(1.7,-12),(2.4,0)],"rx":[(0,0),(1.0,10),(1.7,10),(2.4,0)]},snakes={"rx":[(0,0),(.5,-14),(.95,24),(1.1,12),(1.25,24),(1.4,12),(1.7,18),(2.4,0)],"rz":[(0,0),(.8,16),(1.5,-16),(2.4,0)]},arm_right={"rx":[(0,12),(1.0,52),(1.7,46),(2.4,12)]},arm_left={"rx":[(0,12),(1.0,40),(1.7,50),(2.4,12)]},tail_tip={"ry":[(0,0),(.4,34),(.7,-30),(1.0,34),(1.3,-30),(1.6,30),(2.4,0)]})),
      "persephone":(2.8,dict(arm_right={"rx":[(0,0),(.7,58),(1.9,60),(2.8,0)],"rz":[(0,0),(.7,-12),(1.9,-12),(2.8,0)]},head={"rx":[(0,0),(.8,-16),(1.4,-18),(1.9,8),(2.3,8),(2.8,0)],"ry":[(0,0),(.8,-14),(1.5,-14),(2.8,0)]},body={"rx":[(0,0),(.8,-7),(1.4,-8),(1.9,4),(2.8,0)],"rz":[(0,0),(.9,3),(1.9,-3),(2.8,0)]},arm_left={"rx":[(0,0),(.8,64),(1.6,64),(2.8,0)],"rz":[(0,0),(.8,14),(1.6,14),(2.8,0)]})),
@@ -200,10 +218,21 @@ def jab(n,G):
         t=blend(T,**{hold:{"rx":[(0,0),(.06,52),(.14,78),(.24,70),(T,0)],"ry":[(0,0),(.06,-s*52),(.14,s*30),(.24,s*46),(T,0)]},free:{"rx":[(0,0),(.14,-26),(.28,-20),(T,0)],"rz":[(0,0),(.14,-s*22),(.28,-s*18),(T,0)]},"body":{"rx":[(0,0),(.06,3),(.14,-12),(.26,-9),(T,0)],"ry":[(0,0),(.06,-s*24),(.14,s*22),(.24,s*32),(T,0)]},"head":{"rx":[(0,0),(.14,9),(.26,7),(T,0)],"ry":[(0,0),(.06,s*20),(.14,-s*18),(.24,-s*26),(T,0)]}},**step)
         w=C2([(0,0),(.06,-30),(.14,-78),(.24,-72),(T,0)])
     return T,0,steady(n,G,T,t,w)
+def winged(A):   # folded on the back, spread and beating in the air
+    for c,(T,lp,tr) in A.items():
+        for s,k in((1,"right"),(-1,"left")):
+            if c=="jump":t={"ry":wave(T,s*-8,s*10,.1),"rz":wave(T,s*12,s*34)}
+            elif c in("cast","melee","attack"):t={"ry":L((0,s*-62),(T*.28,s*-6),(T*.5,s*-12),(T,s*-62)),"rz":L((0,s*-14),(T*.28,s*24),(T,s*-14))}
+            elif c=="habit":t={"ry":L((0,s*-62),(1.7,s*-62),(1.95,s*-4),(2.15,s*-10),(T,s*-62)),"rz":L((0,s*-14),(1.7,s*-14),(1.95,s*22),(T,s*-14))}
+            else:t={"ry":wave(T,s*-62,s*(9 if c=="walk" else 4),.1),"rz":wave(T,s*-14,s*(6 if c=="walk" else 3))}
+            tr["wing_"+k]=t
+    if "jump" in A:T,lp,tr=A["jump"];tr["root"]={"py":wave(T,0,-.5)}
+    return A
 def full(n,G):
     A=pick(n,G);me=now[0]
     if me!="medusa":A["idle"]=stance(me,G)
     A.update(habit=habit(me,G),jump=leap(me,G),cast=cast(me,G),melee=jab(me,G))
+    if me=="camazotz":winged(A)
     return A
 now=[""]
 anim2.clips=full

@@ -6,7 +6,7 @@ const HOLD := {
 	"zeus": [78, -28, Vector3(0.5, -0.62, -0.75), false], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.5, -0.62, -0.62), false],
 	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.24, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
 	"polyphemus": [66, -38, Vector3(0.72, -0.8, -0.95), false], "medusa": [84, 0, Vector3(0.36, -0.42, -0.62), true], "siren": [78, 0, Vector3(0.3, -0.46, -0.75), true],
-	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.48, -0.66, -0.75), false], "ah_puch": [62, -40, Vector3(0.48, -0.66, -0.75), false]}
+	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.48, -0.66, -0.75), false], "ah_puch": [62, -40, Vector3(0.48, -0.66, -0.75), false], "camazotz": [70, -36, Vector3(0.42, -0.46, -0.7), true]}
 # moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
 const MOVES := {
 	"throw": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.13, -0.1, -0.02, -0.26, -34, 10, 0], [0.32, -0.08, -0.05, -0.2, -30, 9, 0], [0.7, 0.03, 0.05, 0.07, 12, -3, 0], [1, 0, 0, 0, 0, 0, 0]]},
@@ -26,8 +26,8 @@ const MOVES := {
 	"claw": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.12, 0.16, 0.16, 26, -16, 0], ["H", -0.2, 0.04, -0.46, -30, 24, 0], ["F", -0.26, -0.06, -0.34, -40, 28, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.12, 0.16, 0.16, 26, 16, 0], ["H", 0.2, 0.04, -0.46, -30, -24, 0], ["F", 0.26, -0.06, -0.34, -40, -28, 0], [1, 0, 0, 0, 0, 0, 0]]},
 	"look": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.16, 0.12, 0.02, 14, 26, 24], [0.42, -0.18, 0.14, 0.02, 16, 30, 28], [0.62, -0.12, 0.13, 0, 14, -14, -32], [0.8, -0.1, 0.1, 0, 10, -10, -26], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.06, 0.05, 0, 8, -8, -14], [0.7, 0.05, 0.05, 0, 6, 8, 12], [1, 0, 0, 0, 0, 0, 0]]},
 	"reload": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.04, -0.24, 0.1, -20, 10, 20], [0.5, 0.02, -0.3, 0.1, -26, 14, 28], [0.72, 0.03, -0.2, 0.06, -14, 6, 12], [0.88, 0, 0.05, -0.04, 7, 0, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.08, -0.12, 0.05, -8, -6, 0], [0.6, 0.12, -0.05, -0.04, 6, -10, 0], [0.88, 0, 0.03, 0, 3, 0, 0], [1, 0, 0, 0, 0, 0, 0]]}}
-const PRIMARY := {"zeus": "throw", "hades": "thrust", "poseidon": "thrust", "achilles": "stab", "polyphemus": "club", "hyacinthus": "fling", "hun_batz": "flick", "atalanta": "loose", "medusa": "hiss", "persephone": "wave", "ah_puch": "wave", "pythia": "wave", "siren": "pluck"}
-const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "atalanta": "sweep_left", "siren": "sweep_left"}
+const PRIMARY := {"zeus": "throw", "hades": "thrust", "poseidon": "thrust", "achilles": "stab", "polyphemus": "club", "hyacinthus": "fling", "hun_batz": "flick", "atalanta": "loose", "medusa": "hiss", "camazotz": "flick", "persephone": "wave", "ah_puch": "wave", "pythia": "wave", "siren": "pluck"}
+const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "camazotz": "claw", "atalanta": "sweep_left", "siren": "sweep_left"}
 
 ## A weight on a spring. `goal` is chased; `v` can be kicked.
 class Spring:

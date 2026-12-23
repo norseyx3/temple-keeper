@@ -169,6 +169,9 @@ func _steer(dt: float) -> void:
 		else: stuck = maxf(0.0, stuck - dt * 2.0)
 		if stuck > 0.5: c.jump = true; repath = 0.0
 		if stuck > 1.6: stuck = 0.0; post = Vector3.ZERO; strafe = -strafe
+	if f.hero == "camazotz" and is_instance_valid(foe) and foe.alive and not (on_alt and m.on[f.team] <= 1):   # fight from the air, unless the altar needs him
+		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
+		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
 	last_at = f.global_position
 
 func _aim(dt: float) -> void:
@@ -287,6 +290,11 @@ func _fight(dt: float) -> void:
 			if weak < 0.5 and near_foes >= 1 or far_from_altar and not up: _press("shift")
 			if m.arena.on_point(f.global_position, m.point) and (up or m.owner_team == f.team): _press("e")
 			if full and on_it and foes_10 >= 2: _press("q")
+		"camazotz":
+			if on_it and ready and r < 11.0 and (weak < 0.75 or foe.hp < 90.0): _press("alt")
+			if near_foes >= 1 and weak < 0.55 or far_from_altar and not up: _press("shift")
+			if up and r < 13.0 and on_it: _press("e")
+			if full and up and r < 9.0 and foes_10 >= 2: _press("q")
 		"persephone":
 			c.alt = hurt_friend != null and (weak > 0.35 or not up)
 			if up and near_foes >= 1 and weak < 0.5: _press("shift")

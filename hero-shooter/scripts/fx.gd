@@ -2,7 +2,7 @@ class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
 const LOOK_COL := {"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
-	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.2, 0.2, 0.35), "monkey": Color(0.4, 0.95, 0.65), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38)}
+	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.2, 0.2, 0.35), "monkey": Color(0.4, 0.95, 0.65), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38), "flint": Color(1, 0.72, 0.5)}
 static var off := false          # headless tests
 static var mats := {}
 static var numbers: Callable     # the HUD takes over floating text
@@ -81,6 +81,8 @@ static func shot(look: String) -> Node3D:
 			n.add_child(block(Vector3(0.36, 0.34, 0.36), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.24, 0.2, 0.12), c.lightened(0.5), Vector3(0, -0.03, -0.2), true)); n.add_child(block(Vector3(0.08, 0.08, 0.6), c, Vector3(0, 0.12, 0.42), true))
 			for s in [-1, 1]: n.add_child(block(Vector3(0.12, 0.14, 0.06), c.lightened(0.3), Vector3(0.23 * s, 0.05, 0), true))
 		"thorn": n.add_child(block(Vector3(0.07, 0.07, 0.42), c, Vector3.ZERO, true))
+		"flint":
+			n.add_child(block(Vector3(0.05, 0.16, 0.36), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.07, 0.08, 0.16), Color(0.75, 0.2, 0.2), Vector3(0, 0, 0.24), true))
 		"venom": n.add_child(block(Vector3(0.1, 0.1, 0.34), c, Vector3.ZERO, true))
 		_: # orbs of soul, rot, omen, ink
 			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))

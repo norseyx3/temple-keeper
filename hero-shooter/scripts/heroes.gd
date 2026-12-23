@@ -3,7 +3,7 @@ class_name Heroes
 ## h = height in metres, r = body radius, head = height of the head's centre, head_r = crit radius.
 ## cd = cooldown in seconds. Faith (the ultimate) fills from damage, healing, time and the altar.
 
-const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "persephone", "ah_puch", "pythia", "siren"]
+const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "persephone", "ah_puch", "pythia", "siren"]
 const ROLES := ["Tank", "Damage", "Support"]
 const NEED := {"Tank": 1, "Damage": 2, "Support": 2}   # one, two, two: the shape of every team
 # top = height of the model in its own units, eye = middle of the face in the same units
@@ -114,19 +114,30 @@ const DATA := {
 		"name": "Hun Batz", "kind": "God", "role": "Damage", "title": "Howler Monkey Scribe", "pantheon": "Maya", "model": "hun_batz", "top": 11.2, "eye": 9.4,
 		"color": Color(0.35, 0.85, 0.6), "hp": 225, "speed": 6.6, "h": 1.9, "r": 0.44, "head_r": 0.26,
 		"range": 9.0, "faith": 1500,
-		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 23, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
+		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 21, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
 		"alt": {"name": "Howl", "cd": 8.0, "text": "A howl heard for miles: hurts, shoves back and briefly stuns foes in front."},
 		"shift": {"name": "Vine Swing", "cd": 6.0, "text": "Swing to the spot you aim at."},
 		"e": {"name": "Ink Pot", "cd": 10.0, "text": "Splash foes with ink. Whoever is written in the codex takes 25% more damage for four seconds."},
 		"q": {"name": "The Troupe", "text": "Eight monkey spirits leap from your page and hunt down foes."},
 		"passive": {"name": "Canopy", "text": "Jump again in the air, and hold jump against a wall to climb."},
 	},
+	"camazotz": {
+		"name": "Camazotz", "kind": "Monster", "role": "Damage", "title": "Death Bat of Xibalba", "pantheon": "Maya", "model": "camazotz", "top": 11.1, "eye": 9.6,
+		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 6.2, "h": 1.95, "r": 0.44, "head_r": 0.26,
+		"range": 12.0, "faith": 1550,
+		"fire": {"name": "Sacrificial Flints", "rate": 0.27, "dmg": 25, "speed": 54.0, "rad": 0.14, "crit": 1.5, "ammo": 18, "reload": 1.2, "text": "Fling stone knives, quick and straight."},
+		"alt": {"name": "Blood Drink", "cd": 8.0, "text": "Swoop where you aim and bite the first foe you meet. You mend as much as you bite."},
+		"shift": {"name": "Take Wing", "cd": 7.0, "text": "Burst up into the air, with your wings rested."},
+		"e": {"name": "Echo Shriek", "cd": 12.0, "text": "A shriek that hurts and slows foes in front. For four seconds its echoes show you every foe through walls."},
+		"q": {"name": "House of Bats", "text": "For six seconds a storm of bats flies around you, tearing at every foe near you and feeding you. Your wings never tire."},
+		"passive": {"name": "Night Flight", "text": "Hold jump in the air to fly up. When your wings tire you glide, and they rest when you land."},
+	},
 	"persephone": {
 		"name": "Persephone", "kind": "God", "role": "Support", "title": "Queen of Two Worlds", "pantheon": "Greek", "model": "persephone", "top": 11.7, "eye": 9.5,
 		"color": Color(1.0, 0.62, 0.78), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.45, "head_r": 0.25,
 		"range": 14.0, "faith": 1550,
 		"fire": {"name": "Thorns", "rate": 0.24, "dmg": 15, "speed": 46.0, "rad": 0.14, "crit": 1.5, "ammo": 24, "reload": 1.3, "text": "A quick stream of thorns."},
-		"alt": {"name": "In Bloom", "cd": 0.0, "hold": true, "text": "Hold to wrap the friend you aim at in flowers, mending 90 health a second."},
+		"alt": {"name": "In Bloom", "cd": 0.0, "hold": true, "text": "Hold to wrap the friend you aim at in flowers, mending 90 health a second. Blows against them do 15% less, and you mend 30 a second yourself."},
 		"shift": {"name": "Pomegranate Seeds", "cd": 10.0, "text": "Leave a seed. Within eight seconds, press again: like it or not, you return to it, and mend 60."},
 		"e": {"name": "Grasping Roots", "cd": 11.0, "text": "Roots burst from the ground and hold foes in place."},
 		"q": {"name": "Return of Spring", "text": "Friends who fell nearby in the last ten seconds rise again. The living mend 120."},
@@ -144,7 +155,7 @@ const DATA := {
 }
 
 const MELEE := {"hades": "Bident sweep", "poseidon": "Trident sweep", "achilles": "Shield bash", "polyphemus": "Left fist", "zeus": "Left hook", "hyacinthus": "Discus slap", "hun_batz": "Tail whirl",
-	"atalanta": "Bow swipe", "medusa": "Snake bite", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing"}
+	"atalanta": "Bow swipe", "medusa": "Snake bite", "camazotz": "Wing buffet", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing"}
 const SLOTS := ["alt", "shift", "e"]
 
 static func get_data(id: String) -> Dictionary:
