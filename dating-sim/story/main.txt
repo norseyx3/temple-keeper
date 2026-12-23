@@ -99,6 +99,27 @@ You touch the taper to the first lamp.
     Aithe gives you the flame. She closes your fingers round it. It doesn't burn.
 @if mene.close
     The moon has come down as low as she dares, and is looking in at the window like a neighbour.
+@if stoa.close
+    High above, the third column from the left says, "Hm." It means *look at that*.
+@if keraunos.close
+    There's a gold flicker at the window, and somebody shouts, "HI! Is it now? Is it NOW?"
+@if podarge.close
+    Podarge has come with all four of them. One of the lamps is already missing a handle.
+@if phix.close
+    Phix has a riddle ready for the occasion. She decides just to say that it's nice.
+@if naus.close
+    In the cove a ship is ringing her bell, out of time, with great feeling.
+@if echo.close
+    "Beautiful," you say, to nobody. "Beautiful," says somebody.
+@if nikias.close
+    @if not kline.close
+        Nikias is standing next to Doros. Doros has kept him a place.
+    @else
+        Nikias and Kline are sharing the blanket. Doros has kept them both a place.
+@if aspis.close
+    Aspis has checked all the exits. Then she's come and stood beside you.
+@if maron.close
+    Maron's holding a cup of water, very high. He's crying already.
 The eighth lamp catches.
 @shake
 All through the mountain, stone remembers it is stone. You hear columns straighten their backs.

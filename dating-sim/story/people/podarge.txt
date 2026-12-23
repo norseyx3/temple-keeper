@@ -1,0 +1,139 @@
+name: Podarge
+title: the Harpy
+kind: monster
+pronouns: she/her
+place: market
+spot: 1090 338 344 430
+color: b98ad0
+glimpse: Someone with wings and your coin purse
+blurb: "Snatcher", professionally. Ace-spec, sharp-elbowed, raising four eggs on her own. Steals; always leaves a feather.
+
+== podarge.1
+podarge: Looking for this?
+She's holding up your purse. It has two olives in it, and a button.
+podarge neutral: It's the saddest one I've ever had. I've come to give it *back*.
+* Keep the button.
+    @mischief
+    @love
+    podarge surprised: ...Really? It's a good button.
+    It goes into her feathers with a hundred others. She clinks when she moves.
+* Give that back!
+    @trust
+    podarge: I *am*. Weren't you listening? This is me being nice. Look closely, it doesn't come round often.
+* Have an olive.
+    @warmth
+    @love
+    She looks at the olive. She looks at you. She eats it, stone and all, without taking her eyes off you.
+Brown wings, bright yellow eyes, plum-dark hair chopped short with something that wasn't scissors. She's standing with one foot on a covered basket, and she hasn't moved that foot once.
+podarge: Podarge. "Swift-foot." We're the Snatchers. Something goes missing, they say that the harpies had it. Usually we did.
+* What's in the basket?
+    @trust
+    podarge angry: *Nothing.* What basket?
+    The basket, very faintly, goes *tup*.
+* Do you like it? Stealing?
+    @wit
+    @trust
+    podarge: I like *having*. I don't like *asking*. You'd be surprised how few ways that leaves.
+
+== podarge.2
+There's a stallholder shouting. There's a gap on his counter the size of a blanket. There's a long brown feather in the gap.
+* "She went that way!" Point the wrong way.
+    @mischief
+    @love 2
+    He runs off. A pile of rugs behind you says, "Huh."
+* Pay for the blanket.
+    @warmth
+    @trust 2
+    podarge angry: What'd you do that for? Now it's just a *blanket*!
+    podarge: ...Now it's just ours. Huh.
+* "Podarge, give it back."
+    @spite
+    podarge neutral: You've never been cold with something that can't be cold with you, have you.
+She lets you see. She'd bite anybody else for it; she makes that clear. In the basket, under the blanket, there are four eggs. They're speckled, and as big as loaves.
+podarge: Their father's the west wind. It was the once. I didn't see what the fuss was about, to be honest. He was very *pleased* with himself. But I looked at these and I thought, oh. *You* lot. You lot, I'd rob a palace for.
+* You're doing it all alone?
+    @trust
+    podarge: I've got sisters. They're in Thrace, tormenting a king. It's a good job. They get lunch.
+* They're beautiful.
+    @love
+    podarge shy: That one's a kicker.
+
+== podarge.3
+podarge: Hold these.
+She's gone. You're holding a basket. It's very warm.
+* Sing to them.
+    @love 2
+    You only know the one about the turnip. Halfway through, all four of them start to kick in time.
+    podarge surprised: What are you *teaching* them?
+    She's been behind you for some time.
+* Stand absolutely still until she comes back.
+    @trust 2
+    It's two hours. You've lost all feeling in your arms. She comes back, and looks, and she counts them. She always counts them.
+    podarge: Four. You didn't even put it *down*.
+podarge: I don't leave them with people. I left them with you, and got to the corner, and I thought, what have I *done*. I came back over the roofs and watched you for an hour and three-quarters.
+* You could have just asked me.
+    @trust
+    podarge sad: And if you'd said no? If I take something, nobody gets to say no. I know that isn't right. I've got it all worked out, how it isn't right. I just don't know how you do the other one.
+* So how did I do?
+    @love
+    @mischief
+    podarge laugh: Bit pitchy.
+
+== podarge.4
+podarge: I'm going to try something, and you're not to say a word.
+She walks up to the stall. The blanket man's stall. Her wings are clamped so tight that they're shaking.
+podarge: Can.
+podarge: Can I. *Ugh.* Can I have one of those honey things. *Please.*
+He looks at her. He looks at the feathers. He's a big man with a bad temper, and he has grandchildren.
+He gives her two.
+podarge surprised: He just... I said it, and then he *just*...
+* Hug her.
+    @love
+    She goes stiff as a plank. Then a wing comes round your back, slowly, as if it was somebody else's idea.
+* "How was it?"
+    @trust 2
+    podarge laugh: *Horrible!* I want to do it again!
+podarge: Listen. I don't go in for all the... I like somebody about. I like a hand to hold in the dark when they're kicking. I'd like the *two cups* part. Beyond that I can take it or leave it, and mostly I'd leave it. So if that's a thing you'd be waiting for.
+* I like the two cups part.
+    @love 2
+    podarge shy: Good. That's good. I've already nicked the cups.
+* You never need to explain that to me.
+    @trust 2
+    podarge: No. But I *wanted* to. It's a day for it.
+
+== podarge.5
+*Tup.* *Tup tup.* TUP.
+podarge surprised: {name}! It's *now*! All of them! I can't... I've only got two *hands*...
+You're there. You've got two as well. By midnight there are four damp, furious, enormous-eyed creatures sitting on your cloak, and one of them is trying to steal your sandal.
+podarge laugh: That's my *girl*!
+@if spite >= 2
+    podarge neutral: You can go now, if you'd like. You never did like how I got the blanket.
+* "Can I stay? *Please?*" [if love >= 4]
+    podarge surprised: You're *asking*.
+    you: I had a good teacher.
+    podarge shy: You daft... you don't have to *ask*, you're holding two of my...
+    podarge: No. No, do. Ask me again. It's nice, isn't it? It's nice from this side, too.
+    You ask her again. She says yes. She says it with her mouth full, because a chick has just handed her your button.
+    @ending love
+    Six in the bed. There are feathers in everything. She holds your hand across the lot of them, all night, in the dark.
+* "Which one am I the terrible uncle to?" Or aunt. Or whatever the word is. [if trust >= 2]
+    podarge laugh: All of them! There's no word! We'll *steal* one!
+    @ending friend
+    They call you "Zuzu". Nobody knows why. By spring, it's what the entire market calls you.
+* "It's a lot, Podarge. I didn't sign up for a family."
+    podarge neutral: No. You didn't sign anything. I'd have pinched the pen.
+    @ending spurned
+    In the morning there's nobody there. Your purse is back in your pocket. There's nothing in it but a feather.
+
+== podarge.love_1
+podarge laugh: She *flew*! Off the stall, on to the baker's *head*!
+
+== podarge.love_2
+There are two cups on the step. They don't match. One of them has the royal seal of Thrace on it. You don't ask.
+
+== podarge.friend_1
+podarge: Zuzu! Hold these!
+You're holding four children. She's gone.
+
+== podarge.spurned_1
+She sees you. She checks her basket, and moves one stall further along.

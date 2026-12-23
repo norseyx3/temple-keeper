@@ -1,0 +1,140 @@
+name: Maron
+title: the Satyr
+kind: monster
+pronouns: he/him
+place: grove
+spot: 230 338 344 430
+faces: right
+color: cf8f5a
+glimpse: A satyr with a cup of water and a very loud shirt
+blurb: Used to be the life of every party. Three hundred days sober. Fat, hairy, pansexual, better company than ever.
+
+== maron.1
+maron laugh: A NEW person! Sit! Have a drink! It's water! It's EXCELLENT water! I've become an awful snob about it!
+* Raise your cup.
+    @trust
+    maron: To the pond!
+* A satyr with *water*?
+    @wit
+    maron smile: I know! It's like a fish with a bicycle! Whatever that is! I'll tell you about it if you're staying. If you're not, it's just a phase.
+    @trust
+* Nice shirt.
+    @love
+    maron laugh: It's got PARROTS on it! Nobody here knows what they are! I had it off a sailor! Not like that! Well, like that, but there was *also* a shirt!
+He's vast and curly, with little goat horns, crinkled eyes and a belly that arrives before he does. There's a knotted string round his wrist. It's nearly all knots.
+maron: Maron! Of the vineyard Marons! My gran's wine put a cyclops to sleep! I've put *myself* to sleep in most of the ditches between here and Naxos!
+* What's the string for?
+    @trust 2
+    maron: One knot, one day. It's two hundred and ninety-one.
+    He says it lightly. He's got his thumb on the last one.
+* You must know all the good parties.
+    @love
+    maron: I *was* all the good parties, darling.
+maron shy: I'm still working out who came to them. Come back! There's a frog I want you to meet!
+
+== maron.2
+maron: Frog's asleep. You've got me. I'm nervous, so I'll talk. Stop me if I do the one about the nun.
+* What's a nun?
+    @mischief
+    @love
+    maron: I've *no idea*! It's got a great punchline!
+* Why are you nervous?
+    @trust
+    maron surprised: Because I like you! And I'm *sober*! Do you know how much more of it there is? It just keeps on arriving!
+maron: See, I used to walk in and be Maron! Big horns, big belly, big jug! Everybody cheers! I never had to wonder if they liked me. They liked the *jug*. And I never had to wonder if I did.
+* When did you stop?
+    @trust 2
+    maron sad: There was a boy fell in the river. At one of mine. Someone fished him out. He was fine. He thought it was *funny*. And I couldn't have told you his name, and I couldn't have stood up.
+    maron: So the next morning, I tied a knot.
+* I like you, and I've never seen the jug.
+    @love 2
+    maron shy: No. You haven't, have you? You've only met *this* one. Blimey. Is he any good?
+* One cup can't hurt.
+    @spite 2
+    maron neutral: It's not one, though, is it, mate. Not for me. It's the *next* one that I drown in.
+
+== maron.3
+There's music from the village. It's the vintage. You can smell it from here, purple and sweet. He's holding on to a tree.
+maron sad: That's the first press. That's my gran's *grapes*, that is. I can smell her apron.
+* Stay with him. All night, if need be.
+    @love
+    @trust
+    You sit against the tree. He sits against you. It's like being leaned on by a warm hill. He doesn't talk. You had no idea that he could not talk.
+* Take him right to the other side of the mountain.
+    @trust 2
+    @wit
+    "Walk," you say. You walk. Up, over, down the far side, until there's only thyme and stars. He's puffing like a bellows.
+    maron laugh: You've cured me! I'm too *tired* to be tempted!
+* Would dancing help?
+    @love 2
+    There's still the music. It's allowed to be only music. He's got hooves and rhythm and three hundred years of practice, and he goes across the grass like a leaf. A leaf the size of a *cow*.
+    maron surprised: I can feel my FEET! I've never *once* felt my feet!
+Morning comes. He ties a knot. His hands are shaking.
+maron: Two hundred and ninety-nine.
+* I'm proud of you.
+    @love
+    maron shy: Don't be nice, I'll go. I'll *go*. ...There, I've gone.
+
+== maron.4
+maron: I had a visitor. *Him.* Himself. Dionysus. All leopards.
+* Was he angry?
+    @trust
+    maron: That's what I'd thought! I thought, that's it, that's my horns off! And he sat down just there. He said, "I never wanted you to *drown* in it, Maron. It was meant to be a door. You were living in the doorway."
+    maron sad: And he'd brought me a melon.
+* Were you tempted?
+    @trust
+    maron: Not by the wine! By the *leopards*, a bit!
+    @mischief
+maron: And he asked me what I do now. For joy. And d'you know, I'd got a list! There's frogs. There's that shirt. There's hot bread. Dawn. I never saw a dawn from the *front* before. And there's you.
+maron shy: You were quite high up. You came in just above bread.
+* *Above* bread?
+    @love 2
+    maron: Don't let it go to your head! It was a *flatbread*!
+* I'm glad you've got a list.
+    @trust 2
+    maron smile: I'm glad I can *read* it.
+* I've been thinking the same about you.
+    @love
+    @courage
+    maron surprised: Me? Which me? *This* me? With the *knees*?
+
+== maron.5
+Three hundred. He's made a cake. He's made it himself. It's slumped on one side, as if it had heard bad news. The frog's wearing a very small hat.
+maron laugh: It's a PARTY! There's four of us! One's a frog! Nobody's fallen in *anything*!
+@if spite >= 2
+    maron neutral: There's water, or there's water. I'd be glad if you didn't make the joke today.
+He gives you the string. There's one end of it left.
+maron shy: You do it. Go on. My fingers are all cake. I want to remember who tied it.
+* Tie the knot. Don't let go of his wrist. [if love >= 4]
+    maron: That's three hundred.
+    maron: You've still got hold of my...
+    you: Yes.
+    maron shy: I haven't done this *awake*, you know. Not in about two hundred years. I might be terrible.
+    He isn't terrible. He's slow, and careful, and he laughs in the middle of it, and he tastes of honey and pond. Afterwards he holds you at arm's length and has a good look, as if at a dawn.
+    @ending love
+    maron laugh: I'm going to REMEMBER that! I'm going to remember the WHOLE THING!
+* Tie the knot, and start him a new string. [if trust >= 2]
+    maron surprised: You've brought *more string*.
+    you: It's a big ball. I'm expecting to need it.
+    He picks you up off the ground. He does it without any warning. The frog's hat comes off.
+    @ending friend
+    maron laugh: To the POND! To my FRIEND! To the BLOODY LOVELY *WATER*!
+* "I bet you were more fun before."
+    It's extremely quiet. Even the frog stops.
+    maron neutral: Yeah. A lot of people say that.
+    @ending spurned
+    He ties the knot by himself, with his teeth.
+
+== maron.love_1
+maron: Come and see the dawn! It's on again! They do it *EVERY DAY*!
+
+== maron.love_2
+He sings to you in the mornings. He does all the parts. The frog does the bass.
+
+== maron.friend_1
+maron laugh: Have you heard the one about the nun?
+* Every day this week.
+    maron: And has it got any *BETTER*?
+
+== maron.spurned_1
+maron neutral: Water's there if you want it. It's for anyone.

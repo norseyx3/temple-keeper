@@ -1,0 +1,170 @@
+name: Echo
+title: the voice on the roof
+kind: monster
+pronouns: she/her
+place: rooftop
+spot: 260 338 344 430
+faces: right
+color: a9c9b8
+glimpse: Someone who was just about to say something
+blurb: Cursed to say only the ends of what others say. Has got extremely good at it. Bi, wry, a wonderful listener by law.
+
+== echo.1
+There's somebody up here: a slight grey-green woman, half see-through, sitting on the parapet and hugging her knees.
+you: Hello?
+echo smile: Hello.
+* Is there someone there?
+    echo: Someone there.
+    She points at you, helpfully.
+    @love
+* Who are you?
+    echo: You?
+    you: I'm {name}.
+    echo smile: {name}!
+    @trust
+* Are you copying me?
+    echo laugh: Copying me!
+    @mischief
+    @love
+You work it out in the end. She can only say the last of whatever's just been said. Somebody did this to her. She's had a long time to get good at it.
+* That must be so hard.
+    echo neutral: So hard.
+    She rolls her eyes. Then she shrugs. Then she makes a small gesture, like someone throwing a cloak over a chair: *but there you are.*
+    @trust
+* I'll have to be careful how I end my sentences. You're clever.
+    echo smile: You're clever.
+    You both sit there for a moment, looking at what just happened.
+    @love 2
+* I'll do the talking, then.
+    @spite
+    echo neutral: Then.
+Before you go you say, "Well, good night. I'd like to see you again. Come back tomorrow?"
+echo smile: Come back tomorrow.
+
+== echo.2
+You've been practising. You've got it written on your arm.
+you: I thought you could choose. I'll say a few things, and you can pick the end that you want. Is your name Alke, or Ione, or Echo?
+echo laugh: Echo!
+* Echo! Do you like figs, or do you hate figs?
+    echo: Hate figs.
+    you: Oh, good. More for me.
+    echo laugh: More for me!
+    She takes one anyway. It seems that she was joking. She's *thrilled*. You think it may be her first in centuries.
+    @love 2
+    @mischief
+* Who did this to you? Was it Hera?
+    echo sad: Hera.
+    She mimes it. A queen, asking a question. A girl, talking and talking, keeping her at the door, while somebody else's husband climbs out of a window.
+    you: You were covering for your friends.
+    echo: Your friends.
+    She nods. She'd do it again. You can see that she would.
+    @trust 2
+* Can't you just *try* to talk?
+    echo neutral: Try to talk.
+    She looks at you until you've heard it.
+    @spite 2
+you: Everyone must tell you about Narcissus.
+She puts a finger down her throat.
+you: You weren't in love with him?
+She waggles a hand. She draws a face in the air. Lovely, lovely face. She taps the side of the head. She knocks on it. It's hollow.
+echo laugh: In love with him!
+
+== echo.3
+You've brought her a present. It's a list.
+you: They're sentences. I wrote them so the ends would be useful. I'll read them out, and if you want one, you have it. All right?
+echo: All right!
+* "It's bitter up here in the wind, and I'm cold."
+    echo: I'm cold.
+    You give her your cloak. It goes about halfway through her, and then decides to stay on. Her eyes are very bright.
+    @love
+    @trust
+* "People think I'm sweet, but sometimes I'm *furious*."
+    echo angry: I'm *furious*!
+    echo angry: I'm FURIOUS!
+    It rolls right down the mountain. Several goats sit down. She claps both hands over her mouth, and then she takes them away again, grinning.
+    @trust 2
+    @courage
+* "Nobody asked, but I really miss dancing."
+    echo surprised: I really miss dancing.
+    She says it very softly. Then she looks at you. Then she holds out her hand.
+    You dance. There's no music. You hum something, and the end of it comes back to you, a little higher, in harmony.
+    @love 2
+You read her the whole list. She takes eleven. At the bottom there's one you'd forgotten you'd put down.
+you: "You don't have to if it isn't true. But... I'm glad you're here."
+echo shy: I'm glad you're here.
+
+== echo.4
+You're late. You've been crying. You'd hoped it wouldn't show.
+She doesn't say anything. She can't. She looks at you, and she waits.
+* "It's stupid."
+    She raises an eyebrow. She doesn't repeat it. It turns out that she's able not to. It costs her something: you can see it in her jaw.
+    @love
+* "I had a bad day."
+    echo sad: A bad day.
+    She pats the wall next to her.
+    @trust
+you: I just get so tired of being cheerful. Everybody up here has waited so long, and I don't want to let them down. What if I'm not enough?
+echo: I'm not enough?
+* "...That's what it sounds like, isn't it."
+    echo: Isn't.
+    you: Isn't what?
+    She jabs you in the chest with one see-through finger.
+    echo: *Isn't.*
+    @love
+    @trust
+    @wit
+* "I am, though. Aren't I? I'm enough."
+    echo smile: I'm enough.
+    you: You are too.
+    echo laugh: You are *too*!
+    @love 2
+You stay up there until it's dark, and talk, and she gives you back the best bits.
+you: No one listens the way you do. Everybody else is only waiting for their turn.
+echo laugh: Their turn!
+She mimes it: her, waiting for her turn. Tapping her foot. Looking at the sun. Eight hundred years.
+
+== echo.5
+You've done a lot of thinking about this one. You've worked out how it ends. That's the whole trick of it, with her. You have to mean the end.
+@if mene.close
+    The moon's keeping extremely quiet. They're not even pretending to look at something else.
+@if spite >= 2
+    She's got her arms folded. She'll wait for you to say it, because she has to. She doesn't have to help.
+* "I don't need to hear it back. I only want to say it. I love you." [if love >= 4]
+    There's a silence. It goes on for much too long. She's holding it in with both hands, and shaking, because this one she won't have as an accident. This one she's not going to have because she *must*.
+    She takes your face in her hands. She waits until every bit of the sound has gone from the air, until there's nothing left that she could possibly be repeating.
+    And then Echo, who has never in eight hundred years said anything first, opens her mouth.
+    echo shy: {name}.
+    You both hear it. It's come from nowhere. It's come from *her*.
+    echo surprised: {name}! {name}! *{name}!*
+    @ending love
+    It's the only word that she can do. She does it for hours. You never get tired of the way it ends.
+* "Whatever happens, and whoever's talking, we're friends." [if trust >= 2]
+    echo smile: We're friends.
+    you: You'd say so if we weren't?
+    echo laugh: If we *weren't*!
+    She punches you on the arm. It goes about halfway through.
+    @ending friend
+    You write her a new list every week. She has started to make corrections.
+* "I can't do this. It's like talking to myself."
+    She waits, in case there's any more of it. In case there's some better end.
+    @ending spurned
+    echo sad: Myself.
+
+== echo.love_1
+echo laugh: {name}!
+you: What is it?
+She doesn't have anything else. She just likes having one.
+
+== echo.love_2
+you: Do you want to dance, or shall we go to bed?
+echo smile: Dance, or... 
+She stops. You've both stopped. That wasn't the end. That was the *middle*.
+echo surprised: *Dance!*
+
+== echo.friend_1
+you: Tell me honestly, is this hat a masterpiece or a disaster?
+echo laugh: A *disaster*!
+
+== echo.spurned_1
+you: Echo? Are you there?
+There's nothing. She doesn't have to. You hadn't known that she was choosing to.

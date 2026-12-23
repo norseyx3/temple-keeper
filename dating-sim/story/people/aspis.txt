@@ -1,0 +1,155 @@
+name: Aspis
+title: the bronze Shield
+kind: thing
+pronouns: she/her
+place: forge
+spot: 220 450 220 220
+color: e0a83a
+glimpse: A round shield, hung low, polished to a mirror
+blurb: Knightly, literal-minded, deeply lesbian. Has protected everyone she has ever met. Doesn't know what to do on days off.
+
+== aspis.1
+aspis: Get behind me!
+* Get behind her.
+    @trust
+    aspis: Good! Stay low!
+    You stay low. Nothing happens. A spoon falls off a shelf.
+    aspis: Contained.
+* Why? What is it?
+    @wit
+    aspis: I don't know yet!
+* Get in front of *her*.
+    @courage
+    @love 2
+    aspis surprised: That's. You can't. That's the wrong way *round*.
+    She stares at you as though you'd stood on the ceiling.
+She's round-faced, bronze all over, close-cropped, and polished until you can see yourself in her cheek. There's an eight-pointed star on her chest. She's standing at attention.
+aspis: Aspis, ma'am! Sir! Friend! ...Which?
+you: {name}. It's {they}.
+aspis smile: {name}! {They}! I'll defend {them} to the death!
+* That's very sudden.
+    @mischief
+    @love
+    aspis: It's my only speed!
+* You really don't have to do that.
+    @trust
+    aspis neutral: But then what would I be doing?
+aspis: I'm in for a dent. Arges is seeing to it. They say it'll be done by the spring. They said that in the spring.
+
+== aspis.2
+aspis: I've made a list of what could hurt you. Fire. Falling. Goats. Bees. Drowning. Zeus. Stairs. Soup.
+* Soup?
+    @love
+    aspis: It can be *very hot*.
+* You're missing "boredom".
+    @mischief
+    @love
+    aspis surprised: That's a *threat*?
+    She adds it. She underlines it.
+* Did you have a person, before?
+    @trust 2
+    aspis: Kleo. She carried me for nineteen years. Left arm. She was sort of small. People laughed, and then they stopped.
+    aspis: She'd breathe on me and rub the star with her sleeve, before we went in. Every time. She didn't have to. It didn't do anything for the *bronze*.
+* What happened to her?
+    @trust
+    aspis neutral: She got old.
+    aspis surprised: I *won*, {name}. I kept every single thing off her. She got old, and she had a garden. She hung me on the kitchen wall.
+    aspis sad: Nobody'd told me what you do after you've won.
+* Lucky Kleo.
+    @love
+    aspis shy: No. No, it was me. I had the inside of her arm.
+
+== aspis.3
+aspis: You're bleeding.
+you: It's a paper cut.
+aspis angry: WHO DID IT.
+* "The paper."
+    @mischief
+    @love
+    aspis: *WHERE IS IT NOW.*
+* Let her bandage it.
+    @love 2
+    She does it as if you'd lost the arm. She's got the tip of her tongue between her teeth. She breathes on the knot, and rubs it with her sleeve.
+    She sees what she's done. She goes the colour of new copper.
+* You can't stop everything, Aspis.
+    @trust
+    @wit
+    aspis sad: I know. I've got a dent that says so.
+aspis: It was the last day. The dent. We weren't fighting. We were hanging on the wall. She fell. It was just the kitchen step. And I was on a *nail*.
+aspis sad: Nineteen years of spears. I was eight feet away.
+* You couldn't have moved.
+    @trust 2
+    aspis: I did, though. That's what the dent is. I jumped off the nail.
+    aspis: I didn't get there. But I *jumped*.
+* Kleo would have known you tried.
+    @love
+    @warmth
+    aspis: She put her hand on me. We were both on the floor. She said, "Well, look at the state of *us*."
+
+== aspis.4
+aspis: Arges says that the dent's ready to come out. I'm to say yes or no. I've been stood here since Tuesday.
+* Do you want it out?
+    @trust
+    aspis: Everybody wants a dent *out*!
+    aspis sad: ...It's just that it's where her hand was.
+* Keep it. It's yours.
+    @love 2
+    aspis surprised: You can *keep* them?
+    She puts her palm flat over it. It fits.
+* A shield ought to be mended.
+    @spite 2
+    aspis neutral: Yes. Of course. For the next person.
+aspis: I thought I would take the day off. Doros says that people do that. I've been off since breakfast. I've sat on a wall. I saw a *duck*. What do you do with your *arms*?
+* Hold hands with her.
+    @love 2
+    aspis shy: Oh. This. This is what they're for?
+    you: It's one of the things.
+    aspis: What are we defending?
+    you: Nothing. It's just nice.
+    She thinks it over, all the way round the pond.
+* Teach her to skim stones.
+    @trust 2
+    She's appalling at it. She keeps on trying to get in front of the stone.
+@if kline.close
+    That night she asks Kline what one does in a bed, apart from guard it. Kline says it's the best question they've had in years.
+
+== aspis.5
+She's down off the wall. She's shined herself up until she's hard to look at. The dent's still there, and she's shined that most of all.
+aspis: {name}. I've got a report.
+@if spite >= 2
+    aspis neutral: It's a short one. You wanted the dent out. I've thought about it, and I'm keeping it.
+aspis: When I first saw you, I thought: *there's someone to stand in front of.* I've done some thinking, and I'd like to amend it. I don't want to stand in front of you. You can't see anything from there. It's all just my back.
+aspis shy: I'd like to try *next to*. I've not done next to. I'll need instructions.
+* Step up beside her. Shoulder to shoulder. "Like this." [if love >= 4]
+    aspis: Is that all?
+    you: That's all of it.
+    aspis surprised: You're not covered on the left.
+    you: You are, though. I've got you.
+    It takes her a moment. You see it go in. In all her life there has never been anybody on the *other* side of the shield.
+    She breathes on your cheek, very lightly, and rubs it with her sleeve. Then she kisses the clean place.
+    @ending love
+    aspis laugh: Get *beside* me!
+* "Friends stand next to each other as well." [if trust >= 2]
+    aspis surprised: Do they? *All* of them? At the same time?
+    you: You can make quite a long line.
+    aspis laugh: A *PHALANX*!
+    @ending friend
+    She's drawn up a duty rota for ducks. You're down for Thursdays.
+* "I don't need protecting, Aspis."
+    aspis neutral: No. I know. That's not what I...
+    @ending spurned
+    aspis: Understood.
+    She goes back up on to the nail.
+
+== aspis.love_1
+aspis smile: Report! I had a day off, and I *liked* it. There were two ducks!
+
+== aspis.love_2
+You trip on the forge step. She doesn't jump in front of you. She catches your hand.
+aspis laugh: Look at the state of *us*!
+
+== aspis.friend_1
+aspis: Soup's hot! I've tested it! I've burned my *mouth*! Go ahead!
+
+== aspis.spurned_1
+You can see yourself in her. That's all that you can see.

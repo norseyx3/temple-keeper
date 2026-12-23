@@ -1,0 +1,140 @@
+name: Keraunos
+title: the Thunderbolt
+kind: thing
+pronouns: any pronouns, quickly
+place: hall
+spot: 696 264 208 172
+color: f7d774
+glimpse: Zeus's second-best thunderbolt, on the wall
+blurb: Hung up after a small misunderstanding with a barn. Any pronouns, no brakes, very large heart.
+
+== keraunos.1
+keraunos laugh: Hi! Hi hi hi! You can see me! You're {name}! I heard Aithe say it! I like your ears! What's your favourite kind of loud?
+* Thunder, obviously.
+    @love
+    keraunos surprised: That's *MINE*! That's my kind! We've got so much in *common*!
+* Slow down.
+    @trust
+    keraunos: Can't! Never have! I go from the sky to the ground, that's about it! It's over in no time! I've been awake for the *whole* of my life, and it's four seconds!
+* What are you doing on the wall?
+    @trust
+    keraunos sad: There was a barn.
+    keraunos laugh: Nobody was *in* it!
+There's somebody sitting astride the bronze shield, swinging their legs. They have white-gold hair standing straight up, a crooked grin, and a zigzag for a nose, as if it'd been broken, or drawn in a hurry.
+keraunos: He, she, they, whatever's nearest! I don't stay anywhere long enough for one to stick! Call me "duck"! People often do!
+* Don't you mind which?
+    @wit
+    @trust
+    keraunos: I like *all* of them! It's like being thrown a different hat every time! I love hats! I've burned every hat I've ever had!
+* Duck.
+    @mischief
+    @love
+    Aithe ducks.
+    keraunos laugh: I LOVE YOU. Not like that! Maybe like that! I've known you a *minute*!
+
+== keraunos.2
+keraunos: Question! Do you ever get it where there's a *lot* of you and not very much time and you want to tell someone everything, and it all comes out as one enormous noise?
+* All the time.
+    @love 2
+    keraunos surprised: Really? You? But you've got such a *quiet* outside!
+* No. But I like listening to it.
+    @love
+    @trust
+    keraunos shy: Oh. People mostly count how far off I am.
+* Have you tried breathing?
+    @spite
+    keraunos neutral: Yeah. People say that.
+keraunos: I'm the *second*-best one. There's a first-best. She's in the treasury with a velvet thing. She's hit titans. I've hit a barn, two trees, a different barn, and Semele's *neighbour's* chimney.
+keraunos sad: He said, "Let's just hang you up for a bit." That was four hundred years ago. I'm really good at a bit! I've been *so* good at it!
+* You've been still for four hundred years?
+    @trust 2
+    keraunos: Well, not *inside*.
+* What would you hit, if you could pick?
+    @love
+    @wit
+    keraunos surprised: ...Nothing. I'd just like to go *across*. You know, cloud to cloud? You don't have to land on anybody. It's just for the looking.
+
+== keraunos.3
+You've brought a jar. It's an ordinary one, a water jar, with a bit of Arges's bronze through the lid.
+keraunos: What's that, what's it for, is it for me, is it a hat?
+* It's somewhere to put some of it. When there's too much.
+    @love
+    @trust
+    You hold it up. They touch one finger to the bronze. *Snap.* The jar hums blue.
+    keraunos surprised: Oh! It's *quiet*. There's this much less. Is this what it's like for you? You could hear a *thought* in here!
+* It's a lamp. You're going to be a lamp.
+    @love 2
+    keraunos shy: A lamp's *useful*. Lamps get *carried about*.
+* It's a trap for lightning.
+    @spite 2
+    keraunos sad: Oh. No, that's fair. There were two barns.
+With a bit less in them they're nearly slow. They sit down next to you. It smells of rain. They look at their own hands.
+keraunos: Can I say a thing, while I've got the room? Everybody jumps. I come in, and they jump. I saw a baby once, right down there by a window, and I thought hello, *hello*, and it screamed. And I was already over.
+* Babies scream at everything.
+    @trust
+    keraunos laugh: Do they? At *soup*?
+    you: Especially at soup.
+* I won't jump.
+    @courage
+    @love 2
+    They look round at you, very fast. Then, for the first time, they look at you slowly.
+
+== keraunos.4
+There's a storm coming in off the sea. Every hair on your arms is up. Keraunos is vibrating so hard that the shield's singing.
+keraunos: They're *calling*. All the others. I can hear them. They're going cloud to cloud. I'm not, I shouldn't, I'm on a *wall*...
+* Take them down off the wall.
+    @courage
+    @love 2
+    You climb up on the table and unhook the shield. It weighs about as much as a breath. They stare at the bare nail.
+    keraunos surprised: It wasn't even *locked*?
+* Ask Zeus. Properly.
+    @trust 2
+    @wit
+    You ask him. He's having his supper. He looks at you, and he looks at the shield. "Four *hundred*?" he says. "I told them a bit. Has nobody...? Good grief. Go. Go!"
+* It's too dangerous.
+    @spite 2
+    keraunos neutral: Yep. Probably. Yep.
+    They hold on to the shield with both hands until it's over.
+@if spite < 2
+    From the roof you see it: one long crooked golden line, from one end of the sky to the other, that doesn't come down on anybody. Then again. And again. It's writing something. It has terrible handwriting. It says HELLO.
+keraunos: I'm back I'm back I'm BACK! Did you see?
+* Every bit of it.
+    @love
+    keraunos shy: And you didn't jump.
+
+== keraunos.5
+The jar's on the windowsill, humming. The nail on the wall is empty. Keraunos could be anywhere in the sky at all, and is sitting on the end of a table, swinging their legs.
+keraunos: So the thing is I've been thinking, and it took me *ages*, it took nearly a minute.
+@if spite >= 2
+    keraunos neutral: I think you want a smaller one of me. I get that. I've just only got this size.
+keraunos shy: I'm over really quickly. I always was. And you go on for *years*. I don't know how you'd do a thing like that, a quick thing and a long one.
+* "You just keep coming back." [if love >= 4]
+    keraunos surprised: Like, more than *once*?
+    you: That's what a storm is.
+    keraunos laugh: That's what a STORM is!
+    You don't jump. It's like biting a lemon. It's like missing a stair and finding that you can fly. All your hair stands up, and stays like that for a week.
+    @ending love
+    keraunos: One, two, three, four...
+    you: What are you counting?
+    keraunos shy: How far off you are. *None.* You're no miles off!
+* "Friends flash by all the time. I'll always look up." [if trust >= 2]
+    keraunos laugh: Every time? Even for a *little* one?
+    you: Especially a little one.
+    @ending friend
+    Now, on a clear night, there's sometimes one small gold blink over the mountain. You always wave.
+* "I need things to be calm, Keraunos."
+    keraunos neutral: Yep. No. That makes sense.
+    @ending spurned
+    They're gone before the sound of it gets to you.
+
+== keraunos.love_1
+keraunos laugh: Guess where I've been! Everywhere! Guess what it had in it! Not you! I came *straight* back!
+
+== keraunos.love_2
+They're asleep. You've never seen it before. It lasted for four seconds, and it was beautiful.
+
+== keraunos.friend_1
+keraunos: Hi! Can't stop! Love the ears! *Bye!*
+
+== keraunos.spurned_1
+There's a rumble, a long way off. You count. It's further than it was.

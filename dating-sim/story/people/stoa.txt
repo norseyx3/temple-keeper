@@ -1,0 +1,153 @@
+name: Stoa
+title: the third Column
+kind: thing
+pronouns: he/him
+place: gallery
+spot: 575 126 90 560
+color: d9cdb8
+glimpse: A column, holding up the roof
+blurb: Says very little, holds up a great deal. Pansexual, stoical, and not nearly as fine as he says.
+
+== stoa.1
+stoa: Hm.
+* Hm?
+    @love
+    stoa: Hm.
+    You feel that went well.
+* Are you all right up there?
+    @trust
+    stoa: Roof's heavy. Roof's meant to be heavy.
+* Lean on him.
+    @love
+    @mischief
+    stoa surprised: ...People generally ask.
+    you: Sorry. May I?
+    stoa smile: Already doing it.
+He's enormous and fluted and calm, with a square jaw and a scrolled moustache. He looks straight ahead. He has always looked straight ahead.
+stoa: Stoa. Third from the left. Hold up the roof. Been doing it six hundred years. No complaints.
+* None at all?
+    @trust
+    There's a pause. A little plaster falls.
+    stoa: No complaints *worth the roof*.
+* What do you think about, all day?
+    @love
+    @wit
+    stoa: Roof.
+    stoa: ...Doves, sometimes.
+* That's no way to live.
+    @spite
+    stoa neutral: It's a way for the *others* to live.
+stoa: You can lean again. If you're passing.
+
+== stoa.2
+There's a new crack in the floor, just at his foot. He hasn't mentioned it. You mention it.
+stoa: That's nothing.
+you: I can put my *hand* in it.
+stoa: It's a nothing you can put your hand in.
+* Who do you tell, when something hurts?
+    @trust 2
+    stoa surprised: Tell?
+    He turns the idea over slowly, as if somebody had handed him a fish.
+* You're allowed to be tired.
+    @love
+    @warmth
+    stoa: If I'm tired, the roof's on Sthenno.
+* Fine. Say nothing. I'll sit here and say nothing as well.
+    @love 2
+    You sit. It's a superb silence. You could lay bricks on it.
+    After an hour he says, all in one breath, "It's the left foot, it's been the left foot since the earthquake."
+stoa: There's a philosopher used to teach by me. He said, don't mind what you can't change. I thought that was very good. I've been doing it ever since.
+stoa sad: He used to go home, though. At night. I don't know if he did it at home.
+
+== stoa.3
+stoa: I've a thing to say. I've been getting it ready.
+* Take your time.
+    @trust
+    He does. The sun moves right across the floor.
+* Is it "hm"?
+    @mischief
+    @love
+    stoa laugh: ...It *was* going to be.
+stoa shy: There's a dove. She nests on my left scroll. Every spring. I hold very still, so the eggs don't roll.
+stoa: That's not for the roof. That's for me. I like it. I thought that somebody ought to know there was a bit that's for me.
+* What's her name?
+    @love
+    stoa shy: Don't laugh.
+    you: I won't.
+    stoa: Roof.
+    You don't laugh. It's one of the hardest things that you've ever done.
+* Thank you for telling me.
+    @trust 2
+    stoa smile: It was quite easy, after the first six hundred years.
+* What else is for you?
+    @love 2
+    stoa surprised: Rain on the far side. That bit in the evening when it's gold. And there's somebody comes by with a broom.
+    stoa shy: That's the list.
+
+== stoa.4
+@shake
+It isn't an earthquake. It's only a cart going by. But something in his left foot goes *tick*, and he shuts his eyes.
+* Run and get a wedge under him.
+    @courage
+    @trust
+    @love
+    You kick a block of marble under his heel, and put your whole back against it. It takes. It holds.
+* "Tell me where it hurts. In words, Stoa."
+    @trust 2
+    stoa sad: Left. Low down. Like a cold nail. It's *bad*. I'm frightened. I don't...
+    stoa surprised: Oh. That's... is that *it*? I just say it?
+* Tell him that he's the strongest person you know.
+    @love
+    @spite
+    stoa neutral: Yes. That's rather the trouble with it.
+@if arges.close
+    Arges comes at a run, with an iron ring as wide as a cartwheel, and shrinks it on hot. "You should've *said*," they tell him. "I know," says Stoa. "I'm new at it."
+@else
+    Doros comes with mortar. It's not elegant, but it's sound.
+stoa: I thought if I ever said it, the whole roof would come down.
+you: And?
+He looks up. It's the first time you've ever seen him do that.
+stoa surprised: It's just a *roof*.
+
+== stoa.5
+The gold bit of the evening. There's a dove on his left scroll, looking smug.
+stoa: Hm.
+You've learned a good many of them by now. That's the shy one.
+@if spite >= 2
+    stoa neutral: You like a strong fellow. I know. I'm not always one. I'd need that to be all right.
+* Lean on him, and say, "Now you." [if love >= 4]
+    stoa: Now I what?
+    you: Lean on *me*.
+    stoa surprised: I'm eleven tons.
+    you: Just a bit of it. Just the bit that's yours.
+    He thinks it over. Then very, very carefully, he tips his forehead down to yours, and lets out a breath he's had in since the roof went on.
+    The roof stays up. It turns out that there are other columns.
+    stoa shy: Hm.
+    It's a new one. You're fairly sure it means *love*. You say it back.
+    @ending love
+    The dove looks away, politely.
+* Settle in with your back against him. Say nothing. [if trust >= 2]
+    stoa smile: Good, this.
+    you: Hm.
+    stoa laugh: You're getting the *accent*!
+    @ending friend
+    He tells you when his foot hurts now. He does it at some length. You wouldn't miss it for the world.
+* "I need somebody who talks more."
+    stoa neutral: Ah.
+    @ending spurned
+    stoa sad: No complaints.
+
+== stoa.love_1
+stoa smile: I've got a list. Of things that are for me. It's got long. You'll want to sit down.
+
+== stoa.love_2
+stoa: Hm?
+you: Hm.
+stoa laugh: *Hm!*
+Sthenno puts down her chisel and says that you're both unbearable.
+
+== stoa.friend_1
+stoa: Foot's a four today. Out of ten. And there are *eggs*.
+
+== stoa.spurned_1
+He holds up the roof. He'd hold it up over anybody.

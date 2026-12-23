@@ -1,0 +1,147 @@
+name: Naus
+title: the old warship
+kind: thing
+pronouns: she/her
+place: cove
+spot: 550 236 360 264
+color: 8fc6d8
+glimpse: A ship at anchor, not going anywhere
+blurb: Fifty oars, three wars, one anchor. A lesbian of the sea. Has decided to be a boat again, and not a weapon.
+
+== naus.1
+naus: Permission to come aboard denied. Permission to stand there looking wet, granted.
+* Aye aye.
+    @trust
+    naus smile: *Hm.* Somebody's had some manners put in them.
+* I'm coming aboard anyway.
+    @courage
+    @love
+    You wade out and get a leg over the side. You hang there. You make a noise.
+    naus laugh: Oh, that's *dreadful*! Bend your knee! *Other* knee!
+* You're the ship?
+    naus: And you're the barnacle.
+She's broad as a door, wind-burned, grey coming in at the temples, with a painted eye on each shoulder and a rope-scar round one wrist.
+naus: Naus. Fifty oars. I was at the straits, and I was at the other straits. There's a ram under this waterline that's gone through nine ships. I used to be able to tell you all their names.
+* You used to?
+    @trust 2
+    naus neutral: I can still. I just used to do it at parties.
+* You must have stories.
+    @love
+    naus: I've got nine that I don't tell and one about a pig.
+    * Tell me the pig.
+        @love
+        @mischief
+        It's a very good story. It's possible that the pig is still an admiral.
+    * What about the nine?
+        @courage
+        @trust
+        naus: ...Not on a first tide, sailor.
+
+== naus.2
+There's weed on her anchor chain as thick as your arm.
+* How long have you been at anchor?
+    @trust
+    naus: Eleven years. They all just walked off up the beach. The crew did. I thought that they were getting water.
+* Start pulling off the weed.
+    @love
+    @warmth
+    naus surprised: You needn't do that. ...Left a bit.
+naus: There was another ship. I might as well tell you. *Halia.* Little grey merchantman out of Rhodes, broad in the beam. She had a laugh like a flag. We used to lie up in the same harbour, and knock together, all night. Gently. They'd say, "Those two need better fenders."
+* What happened?
+    @trust
+    naus sad: War did. She was on the other side of it.
+    naus: No. I didn't. It wasn't me. But I heard about it from the one who had, and *she* was proud of it, and I'd been proud too, hadn't I? Nine times.
+* Did you love her?
+    @love
+    naus shy: I'd let my anchor drag. On purpose. Just so as to drift across.
+* It was a war. You did what you had to.
+    @spite
+    naus neutral: That's what everybody says who's never been a ram.
+
+== naus.3
+naus: I want it off.
+you: What?
+naus: The ram. The bronze. I've been thinking about it since you did my chain. I want it *off* me.
+* Get your saw.
+    @courage
+    @love
+    It takes you three days, underwater, holding your breath. You're blue. She sings you the count.
+* Are you sure?
+    @trust 2
+    naus: No. I've had it since I was launched. I don't know what the front of me *is*, without it. That's why.
+* Isn't it a part of your history?
+    @wit
+    naus: You can keep the history. I'm not asking you to saw off that.
+    @trust
+@if arges.close
+    Arges takes the bronze. It's a big piece. They go very quiet, and then say, "This'd make nine bells."
+@else
+    You roll it up the beach together. It sits there in the sand looking smaller than you'd have thought.
+naus surprised: Oh, I'm *light*. My nose has come right up. {name}! I'm *bobbing*!
+* You look twenty years younger.
+    @love 2
+    naus laugh: I look like a *bathtub*! I've never been so happy in my life!
+* Say the names. If you want to. I'll listen.
+    @trust 2
+    She says them. There are nine. You say each one of them back to her, so that they've been said by two people.
+
+== naus.4
+naus: I can't go to sea with one hand aboard. It takes fifty.
+* What about ten?
+    @wit
+    @trust
+    naus: ...With the mainsail, in a kind wind. I'd take ten.
+    You go up the hill and ask. You get Doros, a cook, four goatherds, two retired priestesses, someone who's only there for the lunch, and you.
+    naus laugh: What a *shambles*! Oh, bless them! Bend your *knees*!
+* Then we won't go far.
+    @love 2
+    You let out the anchor chain as long as it'll go. She drifts. It's about forty yards. She shuts her eyes and puts her face into the wind as if it were halfway to Egypt.
+* You're better off safe in the harbour.
+    @spite 2
+    naus neutral: You sound like the ones who walked up the beach.
+naus: You know what I'd thought? When you waded out, that first day? I thought, "Here's another one that wants to be carried somewhere."
+naus shy: Never once asked me, did you. Where I go. You just got the weed off.
+* Where do you want to go?
+    @love
+    @trust
+    naus smile: Out to where you can't see any land. And then *back*. I never did the "back" part for the pleasure of it.
+
+== naus.5
+A clear morning, a kind wind. She's got new paint. The two eyes on her bow have been done in blue. The sail hasn't got a trident on it any more. It's got nothing on it yet.
+naus: You can put something on it. If you've a mind to. It ought to be somebody's colours.
+@if spite >= 2
+    naus neutral: Or don't. I've sailed under enough flags that didn't care what they were hung on.
+* Paint two ships on it, knocking together. [if love >= 4]
+    naus surprised: That's...
+    naus sad: That's *Halia*.
+    you: That's one of them.
+    She looks at it for a long time. She looks at the other one, the small one, that's nearly all patches and has its knee bent the wrong way.
+    naus shy: That's a barnacle.
+    you: Yes.
+    naus: Come here, then. Mind the gunwale. *Other* knee.
+    It's a kiss with a good deal of weather in it. Out beyond the point there's no land in any direction. It's a while until either of you does the "back" part.
+    @ending love
+    naus smile: My anchor's dragging.
+    you: On purpose?
+    naus: *Entirely* on purpose.
+* Paint a pig in an admiral's hat. [if trust >= 2]
+    She laughs so hard that two goatherds fall in.
+    naus laugh: *Under that* I'd sail to the end of the world!
+    @ending friend
+    You go out every Thursday. You never go to anywhere. The lunch gets better and better.
+* "I get seasick, Naus. I don't think I'm made for this."
+    naus neutral: No shame in that. There's plenty that aren't.
+    @ending spurned
+    She's out past the point by noon. She does come back. It just isn't to you.
+
+== naus.love_1
+naus: You've got sea legs. Look at you. You're walking like a *crab*. It's gorgeous.
+
+== naus.love_2
+At night she knocks against the jetty outside your window. Gently. You've never slept so well.
+
+== naus.friend_1
+naus laugh: Thursday, barnacle! Bring the *cheese* thing!
+
+== naus.spurned_1
+She's riding at anchor, with her back to the beach.

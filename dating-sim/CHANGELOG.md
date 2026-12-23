@@ -3,6 +3,22 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.2.0: Nine more (2026-12-23 12:20Z)
+
+Nine more to date, which makes 23. Each has five scenes and three endings. About 22,800 words in all.
+
+- Stoa, the third column from the left (Gallery), who says "hm" and means nine different things by it.
+- Keraunos, Zeus's second-best thunderbolt (Feast Hall). Any pronouns, quickly.
+- Podarge the Harpy (Market), a thief raising four eggs on her own.
+- Phix the Sphinx (Shrine), who asks riddles because it's easier than asking for things.
+- Naus, a retired warship (Cove) who would like her ram taken off.
+- Echo (Rooftop), who can only say the ends of what you say. Choose your words for her.
+- Nikias, the ghost in the green bed (Dormitory). There's a letter, and it's to somebody you know.
+- Aspis, a bronze shield (Forge) who doesn't know what to do on her day off.
+- Maron the Satyr (Olive Grove), two hundred and ninety-one days sober.
+- The festival finale has a line for each of them.
+- There is now a version for browsers and phones, with bigger text on phones.
+
 ## 0.1.0: Come to the gate (2026-12-23 12:12Z)
 
 The first playable build.

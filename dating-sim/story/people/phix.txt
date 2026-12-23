@@ -1,0 +1,156 @@
+name: Phix
+title: the Sphinx
+kind: monster
+pronouns: she/they
+place: shrine
+spot: 280 338 344 430
+faces: right
+color: e0b04a
+glimpse: Someone with paws, waiting to be asked
+blurb: Asks riddles because it's easier than asking for things. Queer in both senses. Hasn't eaten anyone since Thebes.
+
+== phix.1
+phix: Halt. What has four legs in the morning, two at noon...
+* A person. Everybody knows that one.
+    @wit
+    phix sad: *Everybody* does. He told everybody. One clever boy with bad ankles, and that's three hundred years of work down the well.
+    @trust
+* Let her finish.
+    @love
+    phix surprised: ...and three in the evening? You didn't interrupt. They always *interrupt*.
+* A very unlucky dog.
+    @mischief
+    @love
+    phix laugh: *Oh*, that's horrible! Oh, I like that so much better!
+She has a lion's gold shoulders, folded wings, dark hair in heavy plaits, and ink on her paws. Heaps of torn-up riddles lie all around.
+phix: Phix. That's the old Theban for it. "She" does, and so does "they". I've been workshopping it.
+phix: Try a new one. "I am given to you once. I belong to you. But everybody else uses me more than you do."
+* My name.
+    @trust
+    @love
+    phix shy: Yes. ...I don't suppose I could use yours?
+    you: It's {name}.
+    phix smile: That's a good answer.
+* My comb.
+    @mischief
+    phix laugh: Who are you *living* with?
+* Do you eat me if I'm wrong?
+    @trust
+    phix: I've not eaten anyone since Thebes. It was only ever nerves.
+
+== phix.2
+phix: "I'm not hungry, but I'm always being fed. If you give me water then I'm dead." Go.
+* Fire.
+    @wit
+    @trust
+    phix: Yes. Aithe hates that one. I read it to her, and she said, "Is that a *threat*?"
+* A cat.
+    @mischief
+    @love
+    phix laugh: That's my *cousin*!
+phix: Can I tell you why I do them? Properly? If I say, "What's your favourite thing," you'd be polite. But if I make it a riddle, you *think*. You go all quiet, and your whole face comes to the front. It's the nearest I ever get to anybody.
+* You could just ask me something.
+    @trust 2
+    phix surprised: With no trick in it? You'd be able to see what I *wanted*.
+* I like your riddles.
+    @love
+    phix shy: I do have some that I don't show people.
+* That's a lot of work to avoid a chat.
+    @spite
+    phix neutral: Yes. Well. Not all of us were issued with small talk.
+phix: Here's one. "What gets bigger, the more you take away from it?"
+you: A hole.
+phix sad: Hm. I'd put "the space beside me". But I expect a hole's better.
+
+== phix.3
+There's a scrap of papyrus under the door of your room. It says: *I come every night without being called. I'm gone each day without being stolen. Meet me under me.*
+@bg rooftop
+@place shrine
+phix smile: You got it!
+you: Stars.
+phix: You came *up* here. You could have just got it, and stayed in bed.
+* I wanted to see who'd be here.
+    @love 2
+    phix shy: Only me, I'm afraid.
+    you: That was the answer that I was hoping for.
+* I got lost twice.
+    @mischief
+    @trust
+    phix laugh: That's *how* you do a riddle!
+Their tail's wrapped around their paws, very tidy. It's twitching at the end.
+phix: When I was at Thebes they'd stand in front of me and shake. I'd have this lovely question. I'd worked on it for weeks. And they'd be so frightened they couldn't even hear it. I just wanted one of them to say, "Ooh. Hang on. Let me think."
+* Ooh. Hang on. Let me think.
+    @love 2
+    phix surprised: I haven't *asked* you anything.
+    you: I know. I just wanted you to hear it.
+    She puts one enormous paw over her eyes.
+* So why did you eat them?
+    @trust
+    @courage
+    phix sad: The first one was an accident. After that people were so *sure*. It's hard to be something other than what everybody has walked four days to be afraid of.
+* They were right to be scared.
+    @spite 2
+    phix neutral: Yes. They were.
+
+== phix.4
+phix: I've got one, and I don't know the answer. That's never happened. I always start from the answer.
+phix: "What do you call it, when you've made a door out of locks, because you were afraid that nobody would knock?"
+* Phix.
+    @love
+    @trust
+    phix shy: ...That's what I got too.
+* A very interesting door. I'd knock.
+    @love 2
+    phix: You did. You've been knocking for days. I kept on shouting "Who's there," and hoping that you wouldn't say it was a joke.
+* Let's take one of the locks off.
+    @trust 2
+    @warmth
+    phix: Which?
+    you: Ask me something. Anything. No trick.
+    It takes her four goes. Her wings go up and down.
+    phix shy: How. How was your day?
+    You tell her. She listens as if it was the best riddle in the world.
+@if manto.close
+    Behind the curtain, Manto says, "Oh, *finally*," and somebody shushes her. It's Manto as well.
+
+== phix.5
+The floor's been swept. All the torn-up riddles are gone. There's only one piece of papyrus left, and she's sitting on it.
+phix: It's not a good one. It doesn't scan.
+@if spite >= 2
+    phix neutral: And I don't know that you'll like what it says. I'm not used to not knowing. I'd be glad if you'd be gentle.
+You hold out your hand. She gets up, and looks hard at the ceiling. On the papyrus it says: *Do you like me?* There are two boxes.
+* Tick yes. Then write another one underneath. [if love >= 4]
+    phix: What's it say? I can't look. What does it say?
+    you: "What do I want to do right now, if you'll let me?"
+    phix surprised: Ooh. Hang on.
+    phix shy: ...Let me *think*.
+    She does get it. She gets it right the first time. She's never been so pleased with an answer in her life, and she checks it twice.
+    @ending love
+    phix laugh: "What has six legs in the evening, and two hearts, and doesn't care who sees?" It's *us*! I've just made that up! It's *awful*!
+* Draw a third box. Write "very much, as a friend," and tick it. [if trust >= 2]
+    phix surprised: You can add *boxes*?
+    phix laugh: You can just *add boxes*! Oh, that's going to change everything!
+    @ending friend
+    She puts it up on the wall. It's the only one she's ever kept.
+* Tick no.
+    phix neutral: Yes. That's clear. Thank you for reading the question.
+    @ending spurned
+    phix sad: They usually only got as far as running away.
+
+== phix.love_1
+phix: How was your day? *How was your day?* I can do it twice in a row now!
+
+== phix.love_2
+phix smile: "What's warm, snores, and has stolen my entire left wing?"
+* Me.
+    phix: You're not even *trying* to think.
+
+== phix.friend_1
+phix: "What's brown and sticky?"
+* A stick.
+    phix laugh: I've been at this for three *hundred* years, and that's the best one there is!
+
+== phix.spurned_1
+phix neutral: Halt.
+She thinks about it.
+phix: No. Never mind. Go on.

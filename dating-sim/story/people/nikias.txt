@@ -1,0 +1,140 @@
+name: Nikias
+title: the ghost in the green bed
+kind: thing
+pronouns: he/him
+place: dorm
+spot: 560 500 390 190
+color: 7fc2b4
+glimpse: The green bed, which is made, but not empty
+blurb: Died eleven years ago of a cold and an argument. Gay, chatty, transparent. Would like his socks back.
+
+== nikias.1
+nikias laugh: Boo!
+* Scream.
+    @trust
+    nikias surprised: Oh, sorry! Sorry! Oh, that worked *much* too well!
+* Boo yourself.
+    @mischief
+    @love
+    nikias laugh: Oh, thank goodness. The last one *fainted*. I couldn't even fetch him any water.
+* You're dead.
+    @wit
+    nikias: Yes, I'd got as far as that. It's what comes next that nobody tells you.
+A young man of thirty or so, freckled, with a big nose and one sock. You can read the pattern of the blanket through him.
+nikias: Nikias! I was an Acolyte. I had this bed. I went out in the rain to win an argument, and I *did* win it, and then I had a cold for nine days, and then I had this.
+* What was the argument about?
+    @love
+    nikias: Whether it was raining.
+* Why haven't you gone on?
+    @trust
+    nikias neutral: Hermes came. Nice hat. He said, "Ready?" and I said, "Can I just finish something?" and he said to take all the time I needed.
+    nikias: I can't remember what it was. It's *infuriating*.
+* So I've been sleeping in a room with a dead man.
+    @spite
+    nikias sad: You say it as if I'd been *rude* about it.
+nikias: You're in Kline, aren't you? They're lovely. They've got the good mattress. I put my hand through this one.
+
+== nikias.2
+nikias: I've been trying to remember it. My thing. I've narrowed it down. It's either somebody I had to talk to, or I left some soup on.
+* Let's go through your belongings.
+    @trust
+    There's a box under the bed. One sock. A comb with a broken tooth. A letter, folded small. He can't pick it up. He puts his hand through it, and through it, and through it.
+    nikias: Would you?
+* If it was the soup, it's done.
+    @mischief
+    @love
+    nikias laugh: It'll have *reduced* a bit!
+You find a letter, in the box, in his handwriting. It says *D.* It says, *I think you know what I'm going to say, so if you'd rather that I didn't, be out when I get back.* It isn't finished.
+nikias surprised: Oh.
+nikias shy: Oh, it's *D*. Oh, no. It's not soup.
+* Who's D?
+    @trust 2
+    nikias: He was new. He'd only been there a week. He was carrying so many buckets. I said, "It's raining, you'll catch your death." He said, "It isn't raining." So I went out there to show him.
+* You don't have to tell me.
+    @love
+    nikias: No, I'd *like* to. I haven't had anybody to tell. I've only had a green blanket.
+There's only one D in this temple. He's been the new Acolyte for eleven years.
+
+== nikias.3
+@show doros neutral
+Doros is making up the beds. He does yours, and he does his own. He does the green one last. He does it slowest. He turns the corner down, as if for somebody.
+nikias sad: He does it every day. I sit here. I say, "Hello, you." He says, "There we are."
+nikias: He isn't talking to me. He's talking to the *pillow*.
+* "Doros. Why do you make the empty bed?"
+    @courage
+    @trust 2
+    doros sad: Oh. There was a fellow. He was very kind to me my first week. I was being an idiot about the weather.
+    doros: I just always thought, if he came back, he'd be tired.
+* Leave a drop of nectar on Doros's washstand.
+    @wit
+    @love 2
+    You don't say what it is. You just say, "It's good for tired eyes." He's very obedient. He always has been. He puts it on.
+    It'll take until tomorrow. It always takes a night, the first time.
+* Say nothing.
+    nikias: No. You're right. It's been eleven years. It'd only...
+    nikias sad: He'd only start being sad *again*.
+    @spite
+@hide doros
+nikias: You're very kind. You know that? I've been thinking how it's going to be awful, when I do go on. I'd just got used to someone answering.
+* I'd got used to you as well.
+    @love 2
+    nikias shy: Don't. I've no blood, and I'm *blushing*. I don't know how it's even being done.
+* That's what friends are for.
+    @trust
+
+== nikias.4
+@show doros surprised
+doros surprised: Niki?
+nikias surprised: ...
+nikias: It *was* raining.
+doros laugh: It was. It was *pouring*. I knew that it was. I just wanted you to keep on talking to me.
+@hide doros
+They talk all night. You go and sleep in the grove. In the morning Nikias is sitting on the green bed, thinner round the edges, with the sun coming through him like a leaf.
+nikias: He's all right. He's got somebody, did you know that? The cheese man from the village. It's *very* serious. He was so worried about telling me.
+nikias laugh: I was *so happy*. Isn't that funny? I'd kept it warm for eleven years, and it turned out it was only ever that I wanted him to have had a nice time.
+* So that was the thing. You're finished.
+    @trust 2
+    nikias: Yes. I felt it go. Like taking off a boot.
+* Are you going to leave?
+    @love 2
+    nikias shy: Well, that's what's odd. Hermes came. Hat and all. "Ready?" he said. And I said, "Can I just...", and he laughed so much he had to sit down.
+nikias: I think I've started something else.
+
+== nikias.5
+Rain on the shutters. Nikias has got one foot on the floor, and it's *on* the floor. He's staring at it.
+nikias surprised: Look at that. It's holding. I think it's that somebody keeps expecting me to be here.
+@if spite >= 2
+    nikias neutral: I do know that I'm not much of a catch. "Dead man, one sock." You did say it, the first day.
+nikias shy: I've got a letter. It's to {name}. It's not finished. It says, "I think you know what I'm going to say, so if you'd rather that I didn't, be out when I get back."
+* Be in. [if love >= 4]
+    You're sitting on the green bed. You've got the other sock. You found it behind the washstand weeks ago, and you've been waiting for the moment.
+    nikias surprised: You're *in*.
+    you: It's raining. You'll catch your death.
+    nikias laugh: *Bit late!*
+    His mouth is cool, and hardly there, like breath on a window. And then he laughs, and it's there. Kline very ostentatiously looks at the wall.
+    @ending love
+    nikias smile: Can I just finish something?
+    you: How long will it take?
+    nikias: I'm hoping *decades*.
+* Finish the letter for him. "...Dear friend." [if trust >= 2]
+    nikias smile: Yes. That's *it*. That's what I couldn't get. I had "dear" and then I'd got stuck.
+    @ending friend
+    He's decided to stay on a while. He says that somebody's got to keep an eye on the weather.
+* Be out.
+    You walk about in the rain for some time. When you come back in the green bed's been slept in, and it's empty.
+    @ending spurned
+    He's still in the temple. You hear him sometimes, in another room, stop talking.
+
+== nikias.love_1
+nikias laugh: I picked up a *spoon* today! I dropped it at once. But there was a *middle* part!
+
+== nikias.love_2
+Doros still makes the green bed every morning. He turns down both of the corners now.
+
+== nikias.friend_1
+nikias: It's going to rain.
+you: It isn't.
+nikias laugh: Oh, I'm not falling for *that*.
+
+== nikias.spurned_1
+It's a green bed. It's made. It's a bit cold on that side of the room.
