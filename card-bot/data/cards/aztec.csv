@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+jaguar-warrior,Jaguar Warrior,Claw of the Night Sun,mortal,7,3,2,tiger-head,tribal-shield,forest,gold,He takes his captives alive. This is not good news for them.
+ballplayer,Ballplayer,Runner of the Court,mortal,5,4,3,barbed-sun,stone-wheel,city,copper,"Hips only, no hands, through a ring of stone. And the gods are watching."
+axolotl,Xolotl's Axolotl,The God in Hiding,mortal,1,5,6,axolotl,lily-pads,marsh,rose,"To dodge the sacrifice a god became maize, then maguey, then this small smile."
+chaneque,Chaneque,Child of the Springs,mortal,2,6,4,totem-mask,monstera-leaf,forest,jade,"They borrow a frightened traveller's soul. You can ask for it back, nicely."
+ahuizotl,Ahuizotl,The Hand in the Lake,blessed,5,7,3,beaver,severed-hand,sea,abyss,"There is a fifth hand, at the end of its tail. It cries like a baby."
+cihuateteo,Cihuateteo,Women of the West,blessed,6,3,6,calavera,sunset,sunrise,plum,"They died in childbirth, honoured as warriors, and they carry the sun down."
+xolotl,Xolotl,Hound of the Evening Star,blessed,4,5,6,sniffing-dog,star-swirl,underworld,violet,Someone has to walk the sun through the land of the dead. Good dog.
+mictecacihuatl,Mictecacihuatl,Lady of the Dead,heroic,3,7,8,skull-signet,flowers,underworld,rose,"She watches over the bones, and over the feast you set out for them."
+huitzilopochtli,Huitzilopochtli,Hummingbird of the South,heroic,10,4,4,hummingbird,cuauhtli,sunrise,jade,"He was born fully armed, and four hundred brothers wished he had not been."
+tlaloc,Tlaloc,He Who Makes Things Sprout,divine,7,6,9,heavy-rain,corn,storm,abyss,Four jars stand in his house. Only one of them holds the good rain.
+tezcatlipoca,Tezcatlipoca,The Smoking Mirror,divine,7,10,5,smoking-orb,tiger,stars,night,"He is on both sides of every quarrel, and he always knew how it would end."
+quetzalcoatl,Quetzalcoatl,The Feathered Serpent,primordial,8,9,9,snake-totem,feather,sky,jade,"He stole back the bones of the dead, bled on them, and there we were."

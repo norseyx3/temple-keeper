@@ -1,0 +1,109 @@
+"""Starts the bot and keeps it tidy."""
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import discord
+from discord import app_commands
+from discord.ext import commands, tasks
+
+from . import __version__
+from .cards import MINE
+from .collecting import Collecting
+from .dueling import Dueling
+from .game import DRAW_WAIT, PACK_PRICE, TEAM_HELP, Game
+from .ui import embed, say_error
+
+log = logging.getLogger("votive")
+
+HELP = (
+    ("Get cards", "**/draw** turns over three cards every {draw} minutes. You keep one.\n"
+                  "**/daily** gives a free pack and obols.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one."),
+    ("Look at cards", "**/collection**, **/card**, **/sets**, **/profile**, **/top**"),
+    ("Swap cards", "**/trade** and **/gift** between players. **/lock** keeps a card safe. **/wish** tells the deck what you want."),
+    ("Use spares", "**/offer** burns cards for obols. **/ascend** turns extra copies into stars."),
+    ("Fight", "Choose three cards with **/team**, then **/trial** against guardians or **/duel** a friend.\n" + TEAM_HELP),
+)
+
+
+class Tree(app_commands.CommandTree):
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.guild_id:
+            interaction.client.game.visit(interaction.user.id, interaction.guild_id)
+        return True
+
+    async def on_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
+        await say_error(interaction, getattr(error, "original", error))
+
+
+class Votive(commands.Bot):
+    def __init__(self, game: Game, backups: Path | None = None):
+        super().__init__(command_prefix=commands.when_mentioned, intents=discord.Intents(guilds=True), tree_cls=Tree, help_command=None)
+        self.game, self.backups = game, backups
+
+    async def setup_hook(self):
+        await self.add_cogs()
+        synced = await self.tree.sync()
+        log.info("%d commands ready", len(synced))
+        if self.backups:
+            self.save_copy.start()
+
+    async def add_cogs(self):
+        await self.add_cog(Collecting(self))
+        await self.add_cog(Dueling(self))
+
+        @self.tree.command(name="help", description="How to play")
+        async def help_command(interaction: discord.Interaction):
+            e = embed("Votive", "Collect gods, heroes and monsters from the world's mythologies.")
+            for name, text in HELP:
+                e.add_field(name=name, value=text.format(draw=DRAW_WAIT // 60, pack=PACK_PRICE), inline=False)
+            e.set_footer(text=f"Version {__version__}. Card shapes from game-icons.net, CC BY 3.0")
+            await interaction.response.send_message(embed=e, ephemeral=True)
+
+    async def on_ready(self):
+        log.info("Online as %s in %d server(s). Leave this window open.", self.user, len(self.guilds))
+        if not self.guilds:
+            log.info("Invite the bot to your server with this link:\n%s", invite_link(self.application_id))
+
+    @tasks.loop(hours=6)
+    async def save_copy(self):
+        """Keep a week of save-file copies."""
+        self.backups.mkdir(parents=True, exist_ok=True)
+        now = datetime.now(timezone.utc)
+        self.game.backup(self.backups / f"votive-{now:%Y-%m-%d-%H}.db")
+        for old in self.backups.glob("votive-*.db"):
+            if datetime.fromtimestamp(old.stat().st_mtime, timezone.utc) < now - timedelta(days=7):
+                old.unlink()
+
+
+def invite_link(app_id: int) -> str:
+    # View channels, send messages, embed links, attach files.
+    return discord.utils.oauth_url(app_id, permissions=discord.Permissions(view_channel=True, send_messages=True, embed_links=True, attach_files=True),
+                                   scopes=("bot", "applications.commands"))
+
+
+def read_token(path: Path = MINE / "token.txt") -> str:
+    """The token from token.txt. Asks for it the first time."""
+    if path.exists() and (token := path.read_text(encoding="utf-8-sig").strip()):
+        return token
+    print("\nVotive needs your bot's token once. SETUP.txt shows where to find it.")
+    token = input("Paste the token here and press Enter: ").strip().strip('"')
+    if token.count(".") != 2:
+        raise SystemExit("That doesn't look like a bot token. It has three parts with dots between them.")
+    path.write_text(token, encoding="utf-8")
+    return token
+
+
+def main():
+    discord.utils.setup_logging(level=logging.INFO)
+    (MINE / "art").mkdir(parents=True, exist_ok=True)
+    token = read_token()
+    game = Game(MINE / "votive.db")
+    bot = Votive(game, MINE / "backups")
+    try:
+        bot.run(token, log_handler=None)
+    except discord.LoginFailure:
+        (MINE / "token.txt").unlink(missing_ok=True)
+        raise SystemExit("Discord did not accept that token. Start again and paste a fresh one.")

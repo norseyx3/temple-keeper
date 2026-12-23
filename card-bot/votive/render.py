@@ -1,0 +1,163 @@
+"""Draws finished cards: picture + frame + words + foil.
+
+A picture saved as my-files/art/<card id>.png (or .jpg / .webp) replaces the built-in one.
+"""
+from __future__ import annotations
+
+import io
+from functools import lru_cache
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
+
+from .cards import MINE, ROOT, STATS, Card
+
+W, H = 640, 900
+INK = (246, 239, 224)
+SOFT = (203, 192, 214)
+STAT_TINT = {"might": (255, 157, 122), "guile": (142, 209, 255), "grace": (255, 224, 138)}
+
+
+@lru_cache(maxsize=64)
+def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
+    name, axis = {
+        "title": ("CinzelDecorative-Bold", None),
+        "caps": ("Cinzel", 600),
+        "text": ("InterTight", 450),
+        "bold": ("InterTight", 700),
+    }[kind]
+    # Basic layout keeps Cinzel Decorative from joining letters into hard-to-read pairs.
+    f = ImageFont.truetype(str(ROOT / f"assets/fonts/{name}.ttf"), size, layout_engine=ImageFont.Layout.BASIC)
+    if axis:
+        f.set_variation_by_axes([axis])
+    return f
+
+
+@lru_cache(maxsize=32)
+def ui(name: str) -> Image.Image:
+    return Image.open(ROOT / f"assets/ui/{name}.png").convert("RGBA")
+
+
+@lru_cache(maxsize=64)
+def symbol(name: str, size: int, tint: tuple[int, int, int]) -> Image.Image:
+    path = ROOT / f"assets/ui/sym_{name}.png"
+    if not path.exists():
+        return Image.new("RGBA", (size, size))
+    alpha = Image.open(path).convert("RGBA").getchannel("A").resize((size, size), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), tint)
+    out.putalpha(alpha)
+    return out
+
+
+def picture(card: Card) -> Image.Image:
+    for ext in ("png", "jpg", "jpeg", "webp"):
+        path = MINE / f"art/{card.id}.{ext}"
+        if path.exists():
+            return ImageOps.fit(Image.open(path).convert("RGB"), (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+    path = ROOT / f"assets/art/{card.id}.webp"
+    if path.exists():
+        return Image.open(path).convert("RGB")
+    return Image.new("RGB", (W, H), (58, 44, 92))  # a new card with no picture yet
+
+
+def fit_font(kind: str, text: str, size: int, width: int, smallest: int = 14):
+    while size > smallest and font(kind, size).getlength(text) > width:
+        size -= 1
+    return font(kind, size)
+
+
+def wrap(text: str, f, width: int) -> list[str]:
+    lines, line = [], ""
+    for word in text.split():
+        trial = f"{line} {word}".strip()
+        if line and f.getlength(trial) > width:
+            lines.append(line)
+            line = word
+        else:
+            line = trial
+    return lines + [line]
+
+
+def wrap_even(text: str, f, width: int) -> list[str]:
+    """Wrap without leaving one lonely word on the last line."""
+    lines = wrap(text, f, width)
+    while width > 200 and len(wrap(text, f, width - 10)) == len(lines):
+        width -= 10
+    return wrap(text, f, width)
+
+
+@lru_cache(maxsize=256)
+def _face(card: Card, finish: str) -> Image.Image:
+    """Everything that is the same on every copy of a card."""
+    im = picture(card).convert("RGBA")
+    im.alpha_composite(ui(f"frame_{card.rarity}"))
+    d = ImageDraw.Draw(im)
+    d.text((W / 2, 640), card.name, font=fit_font("title", card.name, 46, 540), fill=INK, anchor="mm",
+           stroke_width=2, stroke_fill=(16, 11, 28))
+    d.text((W / 2, 680), card.title.upper(), font=fit_font("caps", card.title.upper(), 19, 520), fill=SOFT, anchor="mm")
+    for size in range(22, 14, -1):
+        f = font("text", size)
+        lines = wrap_even(card.lore, f, 500)
+        step = int(size * 1.32)
+        if len(lines) * step <= 82:
+            break
+    y = 760 - (len(lines) - 1) * step / 2
+    for line in lines:
+        d.text((W / 2, y), line, font=f, fill=INK, anchor="mm")
+        y += step
+    for x, stat in zip((130, 320, 510), STATS):
+        tint = STAT_TINT[stat]
+        im.alpha_composite(symbol(stat, 34, tint), (x - 62, 815))
+        d.text((x - 18, 832), stat.upper(), font=font("bold", 15), fill=SOFT, anchor="lm")
+        d.text((x + 62, 832), str(card.stat(stat)), font=font("bold", 30), fill=tint, anchor="rm")
+    im.alpha_composite(symbol(card.pantheon, 44, INK), (44, 44))
+    if finish != "plain":
+        im.alpha_composite(ui(f"finish_{finish}"))
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), ui("mask").getchannel("A")))
+    return im
+
+
+def card_image(card: Card, serial: int | None = None, finish: str = "plain", stars: int = 0) -> Image.Image:
+    im = _face(card, finish).copy()
+    d = ImageDraw.Draw(im)
+    if serial is not None:
+        text = f"#{serial}"
+        f = font("bold", 26)
+        w = f.getlength(text) + 28
+        d.rounded_rectangle((604 - w, 40, 604, 80), 20, fill=(21, 16, 31, 235), outline=(255, 224, 138), width=2)
+        d.text((604 - w / 2, 60), text, font=f, fill=INK, anchor="mm")
+    for i in range(stars):
+        _star(d, 590 - i * 28, 104)
+    return im
+
+
+def _star(d: ImageDraw.ImageDraw, x: float, y: float, r: float = 12):
+    from math import cos, pi, sin
+    pts = [(x + cos(-pi / 2 + i * pi / 5) * (r if i % 2 == 0 else r * 0.45),
+            y + sin(-pi / 2 + i * pi / 5) * (r if i % 2 == 0 else r * 0.45)) for i in range(10)]
+    d.polygon(pts, fill=(255, 214, 94), outline=(70, 38, 10))
+
+
+def back_image() -> Image.Image:
+    return ui("back").copy()
+
+
+def row(images: list[Image.Image], height: int = 450, gap: int = 18, per_row: int = 5) -> Image.Image:
+    """Lay cards out side by side on a see-through sheet."""
+    w = round(W * height / H)
+    cols = min(per_row, len(images))
+    rows = -(-len(images) // per_row)
+    sheet = Image.new("RGBA", (cols * w + (cols - 1) * gap, rows * height + (rows - 1) * gap))
+    for i, im in enumerate(images):
+        r = i // per_row
+        in_row = min(per_row, len(images) - r * per_row)
+        left = (sheet.width - (in_row * w + (in_row - 1) * gap)) // 2
+        sheet.paste(im.resize((w, height), Image.LANCZOS), (left + (i % per_row) * (w + gap), r * (height + gap)))
+    return sheet
+
+
+def to_bytes(im: Image.Image) -> io.BytesIO:
+    buf = io.BytesIO()
+    im.save(buf, "WEBP", quality=88, method=2)
+    buf.seek(0)
+    return buf

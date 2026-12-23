@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+hoplite,Hoplite,Shield of the Phalanx,mortal,6,2,4,spartan,spears,temple,copper,"""Stand close,"" the old hands said. ""Your shield is for the man on your left."""
+satyr,Satyr,Reveller of the Thicket,mortal,3,5,4,pan-flute,grapes,forest,plum,He knows every song in the woods and the ending of none of them.
+harpy,Harpy,The Snatcher,mortal,4,6,2,harpy,feather,storm,storm,"A gust, a shriek, and the table is bare."
+cerberus,Cerberus,Hound of the Threshold,heroic,9,4,5,direwolf,locked-door,underworld,blood,He lets everyone in. It is the leaving he objects to.
+dryad,Dryad,Soul of the Oak,mortal,2,3,7,oak,leaf-swirl,forest,verdant,Cut the tree and you will hear her. Water it and you may see her.
+chiron,Chiron,Teacher of Heroes,blessed,4,5,6,centaur,star-swirl,mountains,dusk,"He raised Achilles, Jason and Asclepius, and outlived his patience with none of them."
+minotaur,Asterion,The Bull in the Maze,blessed,9,3,3,minotaur,maze,cave,ember,Before he was a monster he was a child with a name that meant starry.
+sphinx,Sphinx,The Riddler at Thebes,blessed,4,9,2,greek-sphinx,uncertainty,desert,sand,One wrong answer is the usual number.
+medusa,Medusa,The Gorgon,heroic,6,7,5,medusa-head,snake,temple,jade,"They carved her face on shields for centuries, to keep other monsters away."
+athena,Athena,The Grey-Eyed,divine,7,9,6,owl,olive,temple,frost,She was born in armour and has never lost an argument since.
+hades,Hades,The Unseen King,divine,7,8,7,throne-king,gems,underworld,violet,"He drew the short lot, and turned out to own everything buried in the earth."
+zeus,Zeus,Cloud-Gatherer,primordial,10,7,9,zeus-sword,lightning-storm,storm,gold,"When he nods, Olympus shakes. When he winks, everyone should worry."

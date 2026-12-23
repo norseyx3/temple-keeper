@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+kitsune,Kitsune,Fox of Many Tails,blessed,2,8,5,fox,fire-tail,forest,ember,"A tail for each hundred years, and a grudge for each poor host."
+tanuki,Tanuki,The Jolly Cheat,mortal,3,6,3,raccoon-head,sake-bottle,forest,copper,He paid for the sake with money. In the morning it was leaves.
+kappa,Kappa,Imp of the River,mortal,5,4,3,turtle,lily-pads,marsh,jade,"Bow to him. He must bow back, and spill the water that makes him strong."
+kasa-obake,Kasa-obake,The Old Umbrella,mortal,1,5,6,umbrella,eyeball,moon,plum,A tool that serves a hundred years may wake up. It hopes you were kind.
+chochin-obake,Chōchin-obake,The Grinning Lantern,mortal,2,5,5,asian-lantern,flame,city,ember,It cannot hurt you. It just very much wants to see your face.
+tengu,Tengu,Swordmaster of the Peak,blessed,6,7,2,kenku-head,feather,mountains,blood,He teaches the sword superbly and humility by example of its absence.
+yuki-onna,Yuki-onna,The Snow Woman,blessed,4,4,7,person-in-blizzard,snowflake-2,ice,frost,"She spared him on one condition. He kept it for years, then told his wife."
+shuten-doji,Shuten-dōji,King of the Oni,heroic,10,4,4,oni,sake-bottle,fire,blood,"They beat him with poisoned sake, and his cut head still bit the helmet."
+raijin,Raijin,Drummer of Storms,heroic,8,3,7,drum,lightning-trio,storm,violet,"Hide your belly button in a storm, children. He is fond of those."
+susanoo,Susanoo,The Storm Brother,divine,10,6,6,katana,sea-serpent,sea,storm,"Eight heads, eight vats of sake, one sword. Sometimes a plan is simple."
+inari,Inari,Lady and Lord of Rice,divine,4,8,10,shinto-shrine,wheat,sunrise,rose,"Old man, young woman, or neither: Inari comes as Inari pleases."
+amaterasu,Amaterasu,Light of Heaven,primordial,7,9,10,sunrise,shinto-shrine-mirror,sunrise,gold,She hid in a cave and the world went dark. It was laughter that brought her out.

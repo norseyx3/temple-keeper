@@ -1,0 +1,48 @@
+VOTIVE: SETTING UP YOUR BOT
+===========================
+This takes about ten minutes, once. You don't write any code.
+
+
+1. MAKE THE BOT ON DISCORD
+   - Go to https://discord.com/developers/applications and sign in.
+   - Press "New Application". Name it Votive, or anything you like.
+   - Open "Bot" on the left. Press "Reset Token", then "Copy".
+
+   The token is the bot's password. Never post it or send it to anyone.
+   If it ever gets out, press "Reset Token" again and the old one stops working.
+
+
+2. START IT
+   - Unzip this folder somewhere you will keep it, such as Documents.
+   - Double-click "Start Votive.bat".
+     If Windows shows a blue "protected your PC" box, press "More info",
+     then "Run anyway". It appears because the file is not from a big company.
+   - Paste the token into the black window (right-click pastes) and press Enter.
+
+
+3. INVITE IT
+   - The black window shows a link. Open it, choose your server, press Authorise.
+   - In your server, type /help. New commands can take a minute to show up.
+     If they don't appear, press Ctrl+R in Discord.
+
+
+GOOD TO KNOW
+   - The bot is online only while the black window is open.
+   - Everything of yours is in the "my-files" folder: the token, the save file,
+     its backups, and your own art.
+   - To update: close the window, unzip the new version, and copy your old
+     "my-files" folder into it.
+
+
+USING YOUR OWN ART
+   Save a picture as my-files/art/<card id>.png and it replaces the built-in one.
+   The card ids are the first column of the files in data/cards, for example
+   my-files/art/zeus.png or my-files/art/baba-yaga.png.
+   Best size: 640 wide, 900 tall. The bottom third sits behind the words, so
+   keep the subject in the upper part. Restart the bot to see it.
+
+
+CHANGING OR ADDING CARDS
+   Each mythology is one file in data/cards. They open in Excel, LibreOffice or
+   Notepad. Save as CSV UTF-8 so that accents survive. Once people own a card,
+   don't change its id.

@@ -1,0 +1,50 @@
+import random
+
+from votive.cards import CardSet
+from votive.contest import Contest, Fighter, choose, guardian
+
+cards = CardSet()
+
+
+def contest(a, b, stats):
+    return Contest(([Fighter(cards[c]) for c in a], [Fighter(cards[c]) for c in b]), list(stats))
+
+
+def play(c, a, b):
+    assert c.pick(0, a) is None
+    return c.pick(1, b)
+
+
+def test_boons():
+    c = contest(["hoplite", "minotaur", "satyr"], ["draugr", "fenrir", "huldra"], ["might", "might", "guile"])
+    r = play(c, 0, 0)
+    assert r.totals == (6, 7) and r.winner == 1
+    r = play(c, 1, 1)  # neither: the Greek side is behind, the Norse side ahead
+    assert r.totals == (9, 10)
+    assert c.over and c.winner == 1
+
+
+def test_defiance_and_trickery():
+    c = contest(["draugr", "shieldmaiden", "huldra"], ["kappa", "tanuki", "kasa-obake"], ["guile", "might", "might"])
+    play(c, 0, 0)
+    assert c.score == [0, 1]
+    assert play(c, 1, 1).totals == (6, 3)  # Trickery stops Defiance
+
+
+def test_celtic_wins_ties_and_winter_bites():
+    c = contest(["bard", "selkie", "puca"], ["satyr", "harpy", "dryad"], ["grace", "might", "guile"])
+    assert play(c, 0, 0).winner == 0
+    c = contest(["domovoi", "rusalka", "bannik"], ["hoplite", "satyr", "dryad"], ["grace", "might", "guile"])
+    assert play(c, 0, 0).totals == (6, 3)
+
+
+def test_whole_contests_and_guardians():
+    rng = random.Random(3)
+    for step in range(1, 120):
+        _, a = guardian(cards, step, rng)
+        _, b = guardian(cards, step, rng)
+        c = Contest.start(a, b, rng)
+        while not c.over:
+            c.pick(0, choose(c, 0, rng))
+            c.pick(1, choose(c, 1, rng))
+        assert 1 <= len(c.rounds) <= 3

@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+ziggurat-priest,Priestess of Ur,Voice at the Summit,mortal,2,5,5,prayer,mayan-pyramid,temple,sand,"The first author we know by name was a priestess, and she wrote hymns."
+lamassu,Lamassu,Guardian of the Gate,blessed,7,3,5,bull,feathered-wing,city,sand,"Five legs, so it stands firm from the front and strides from the side."
+scorpion-man,Scorpion-Man,Watcher at the Mountain,mortal,6,3,3,scorpion,mountains,desert,copper,He opens the gate each dawn and shuts it behind the sun each night.
+mushussu,Mušḫuššu,Dragon of Babylon,mortal,7,2,3,sea-dragon,stone-wall,city,abyss,"Snake in front, eagle behind, and on the king's payroll throughout."
+utukku,Utukku,Whisper of the Dust,mortal,3,6,3,sandstorm,evil-eyes,desert,bone,Forget a grave long enough and something in it stops being polite.
+pazuzu,Pazuzu,King of the Wind Demons,blessed,7,5,3,gargoyle,tornado,storm,ember,"A terror, certainly. But he frightens off something worse, so mothers wore his face."
+humbaba,Humbaba,Terror of the Cedars,blessed,8,2,5,tribal-mask,pine-tree,forest,verdant,The gods set him to guard the forest. The heroes wanted timber.
+enkidu,Enkidu,Brother of the Wild,heroic,8,3,7,barbarian,deer,forest,copper,"He ran with gazelles, until he found one person worth staying for."
+gilgamesh,Gilgamesh,King of Uruk,heroic,8,6,4,crown,lion,city,gold,"He went to the end of the world to escape death, and came home with a story."
+ishtar,Ishtar,Queen of Heaven,divine,8,7,7,star-formation,lion,stars,rose,At each of seven gates she gave something up. At the eighth step she took it back.
+ea,Ea,Lord of the Deep,divine,4,10,8,double-fish,water-drop,sea,jade,"He swore not to warn mankind of the flood. So he told a reed wall, loudly."
+tiamat,Tiamat,The Salt Sea,primordial,10,7,9,hydra,whirlwind,sea,abyss,They split her in two. One half is the sky. You are standing on the other.

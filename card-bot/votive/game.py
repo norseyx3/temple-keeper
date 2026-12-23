@@ -1,0 +1,473 @@
+"""The rules of the game and its save file. Knows nothing about Discord.
+
+Every method that can fail for a reason the player should hear about raises
+GameError with a sentence that can be shown as it is.
+"""
+from __future__ import annotations
+
+import random
+import sqlite3
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .cards import RARITIES, Card, CardSet
+
+MINUTE, HOUR, DAY = 60, 3600, 86400
+
+ODDS = {"mortal": 580, "blessed": 270, "heroic": 110, "divine": 34, "primordial": 6}
+FINISH_ODDS = {"plain": 940, "gilded": 50, "starlit": 10}
+OFFER_VALUE = {"mortal": 5, "blessed": 12, "heroic": 35, "divine": 110, "primordial": 350}
+FINISH_VALUE = {"plain": 1, "gilded": 2, "starlit": 5}
+
+DRAW_WAIT = 15 * MINUTE
+CLAIM_WAIT = 5 * MINUTE  # between cards taken from other people's draws
+FIRST_PICK = 12  # seconds in which only the drawer may choose
+DRAW_OPEN = 2 * MINUTE
+PACK_SIZE = 5
+PACK_PRICE = 150
+PANTHEON_PACK_PRICE = 250
+PITY = 10  # a Divine or better at least once in this many packs
+WISH_SLOTS = 5
+WISH_CHANCE = 0.06  # chance that a card in your own draw is swapped for a wish of the same rarity
+TEAM_HELP = "A team may weigh 7: Mortal 1, Blessed 2, Heroic 3, Divine 4, Primordial 5."
+STAR_COST = (1, 2, 3)  # extra copies needed for each star
+SET_REWARD = 1000
+START_OBOLS = 100
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users(
+  id INTEGER PRIMARY KEY, obols INTEGER NOT NULL, packs INTEGER NOT NULL DEFAULT 0,
+  next_draw REAL NOT NULL DEFAULT 0, next_claim REAL NOT NULL DEFAULT 0,
+  daily_day INTEGER NOT NULL DEFAULT 0, streak INTEGER NOT NULL DEFAULT 0,
+  pity INTEGER NOT NULL DEFAULT 0, trial INTEGER NOT NULL DEFAULT 0,
+  trial_day INTEGER NOT NULL DEFAULT 0, trial_used INTEGER NOT NULL DEFAULT 0,
+  wins INTEGER NOT NULL DEFAULT 0, losses INTEGER NOT NULL DEFAULT 0, joined REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS copies(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, card TEXT NOT NULL, serial INTEGER NOT NULL,
+  finish TEXT NOT NULL, stars INTEGER NOT NULL DEFAULT 0, owner INTEGER NOT NULL,
+  locked INTEGER NOT NULL DEFAULT 0, got_at REAL NOT NULL, UNIQUE(card, serial));
+CREATE INDEX IF NOT EXISTS copies_owner ON copies(owner, card);
+CREATE TABLE IF NOT EXISTS serials(card TEXT PRIMARY KEY, last INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS seen(user INTEGER, card TEXT, PRIMARY KEY(user, card));
+CREATE TABLE IF NOT EXISTS wishes(user INTEGER, card TEXT, PRIMARY KEY(user, card));
+CREATE TABLE IF NOT EXISTS sets_done(user INTEGER, pantheon TEXT, at REAL, PRIMARY KEY(user, pantheon));
+CREATE TABLE IF NOT EXISTS places(user INTEGER, server INTEGER, PRIMARY KEY(user, server));
+CREATE TABLE IF NOT EXISTS team(user INTEGER, slot INTEGER, copy INTEGER, PRIMARY KEY(user, slot));
+"""
+
+
+class GameError(Exception):
+    """Something the player did that cannot be done, worded for the player."""
+
+
+class Wait(GameError):
+    def __init__(self, what: str, until: float):
+        self.until = until
+        super().__init__(f"{what} <t:{int(until) + 1}:R>.")
+
+
+@dataclass(frozen=True)
+class Copy:
+    id: int
+    card: Card
+    serial: int
+    finish: str
+    stars: int
+    owner: int
+    locked: bool
+    got_at: float
+
+    @property
+    def label(self) -> str:
+        extra = "" if self.finish == "plain" else f" {self.finish}"
+        return f"{self.card.name} #{self.serial}{extra}{' ' + '★' * self.stars if self.stars else ''}"
+
+    def stat(self, name: str) -> int:
+        """A star adds 1 to the best stat, then the second best, then the last."""
+        from .cards import STATS
+        order = sorted(STATS, key=lambda s: -self.card.stat(s))
+        return self.card.stat(name) + (1 if order.index(name) < self.stars else 0)
+
+    @property
+    def offer_value(self) -> int:
+        return OFFER_VALUE[self.card.rarity] * FINISH_VALUE[self.finish]
+
+
+@dataclass
+class Pull:
+    card: Card
+    finish: str
+    wished: bool = False
+    taken_by: int | None = None
+
+
+@dataclass
+class Draw:
+    owner: int
+    pulls: list[Pull]
+    made_at: float
+    takers: set[int] = field(default_factory=set)
+
+
+@dataclass
+class Daily:
+    obols: int
+    streak: int
+
+
+class Game:
+    def __init__(self, path: str | Path = ":memory:", cards: CardSet | None = None, rng=None, clock=time.time):
+        self.cards = cards or CardSet()
+        self.rng = rng or random.SystemRandom()
+        self.clock = clock
+        self.db = sqlite3.connect(path, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(SCHEMA)
+
+    @contextmanager
+    def write(self):
+        """All of it happens or none of it does."""
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield self.db
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
+        self.db.execute("COMMIT")
+
+    # --- people -----------------------------------------------------------
+    def user(self, uid: int) -> sqlite3.Row:
+        row = self.db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        if row is None:
+            self.db.execute("INSERT INTO users(id, obols, packs, joined) VALUES(?,?,1,?)", (uid, START_OBOLS, self.clock()))
+            row = self.db.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        return row
+
+    def visit(self, uid: int, server: int):
+        """Remember that someone plays in a server, for its leaderboard and wish pings."""
+        self.db.execute("INSERT OR IGNORE INTO places VALUES(?,?)", (uid, server))
+
+    def players(self, server: int) -> set[int]:
+        return {r[0] for r in self.db.execute("SELECT user FROM places WHERE server=?", (server,))}
+
+    def _pay(self, uid: int, amount: int):
+        have = self.user(uid)["obols"]
+        if have < amount:
+            raise GameError(f"That costs {amount} obols and you have {have}.")
+        self.db.execute("UPDATE users SET obols=obols-? WHERE id=?", (amount, uid))
+
+    def _earn(self, uid: int, amount: int):
+        self.user(uid)
+        self.db.execute("UPDATE users SET obols=obols+? WHERE id=?", (amount, uid))
+
+    # --- making cards -----------------------------------------------------
+    def _pick(self, table: dict[str, int]) -> str:
+        return self.rng.choices(list(table), weights=list(table.values()))[0]
+
+    def roll(self, at_least: str = "mortal", pantheon: str | None = None) -> Pull:
+        floor = RARITIES.index(at_least)
+        pool = [c for c in self.cards.all if c.tier >= floor and (pantheon is None or c.pantheon == pantheon)]
+        there = {c.rarity for c in pool}
+        rarity = self._pick({r: w for r, w in ODDS.items() if r in there})
+        return Pull(self.rng.choice([c for c in pool if c.rarity == rarity]), self._pick(FINISH_ODDS))
+
+    def _mint(self, uid: int, pull: Pull) -> Copy:
+        self.user(uid)
+        self.db.execute("INSERT INTO serials VALUES(?,1) ON CONFLICT(card) DO UPDATE SET last=last+1", (pull.card.id,))
+        serial = self.db.execute("SELECT last FROM serials WHERE card=?", (pull.card.id,)).fetchone()[0]
+        cur = self.db.execute("INSERT INTO copies(card, serial, finish, owner, got_at) VALUES(?,?,?,?,?)",
+                              (pull.card.id, serial, pull.finish, uid, self.clock()))
+        self._saw(uid, pull.card.id)
+        return self.copy(cur.lastrowid)
+
+    def _saw(self, uid: int, card_id: str):
+        self.db.execute("INSERT OR IGNORE INTO seen VALUES(?,?)", (uid, card_id))
+
+    # --- draws ------------------------------------------------------------
+    def draw(self, uid: int) -> Draw:
+        now = self.clock()
+        user = self.user(uid)
+        if user["next_draw"] > now:
+            raise Wait("You can draw again", user["next_draw"])
+        pulls = [self.roll() for _ in range(3)]
+        wishes = self.wishes(uid)
+        for pull in pulls:
+            same = [c for c in wishes if c.rarity == pull.card.rarity]
+            if same and self.rng.random() < WISH_CHANCE:
+                pull.card = self.rng.choice(same)
+            pull.wished = pull.card in wishes
+        self.db.execute("UPDATE users SET next_draw=? WHERE id=?", (now + DRAW_WAIT, uid))
+        return Draw(uid, pulls, now)
+
+    def claim(self, draw: Draw, index: int, uid: int) -> Copy:
+        now = self.clock()
+        pull = draw.pulls[index]
+        if now > draw.made_at + DRAW_OPEN:
+            raise GameError("Too late, these cards have gone back to the deck.")
+        if pull.taken_by is not None:
+            raise GameError(f"{pull.card.name} has already been taken.")
+        if uid in draw.takers:
+            raise GameError("You already took a card from this draw.")
+        if uid != draw.owner:
+            if now < draw.made_at + FIRST_PICK:
+                raise Wait("The person who drew picks first. You can choose", draw.made_at + FIRST_PICK)
+            user = self.user(uid)
+            if user["next_claim"] > now:
+                raise Wait("You can take a card from someone else's draw again", user["next_claim"])
+        with self.write():
+            copy = self._mint(uid, pull)
+            if uid != draw.owner:
+                self.db.execute("UPDATE users SET next_claim=? WHERE id=?", (now + CLAIM_WAIT, uid))
+        pull.taken_by = uid
+        draw.takers.add(uid)
+        return copy
+
+    # --- daily and packs --------------------------------------------------
+    def daily(self, uid: int) -> Daily:
+        today = int(self.clock() // DAY)
+        with self.write():
+            user = self.user(uid)
+            if user["daily_day"] == today:
+                raise Wait("You have had today's gift. The next one comes", (today + 1) * DAY)
+            streak = user["streak"] + 1 if user["daily_day"] == today - 1 else 1
+            obols = 60 + 10 * min(streak, 7)
+            self.db.execute("UPDATE users SET daily_day=?, streak=?, obols=obols+?, packs=packs+1 WHERE id=?",
+                            (today, streak, obols, uid))
+        return Daily(obols, streak)
+
+    def open_pack(self, uid: int, pantheon: str | None = None) -> list[Copy]:
+        if pantheon is not None and pantheon not in self.cards.pantheons:
+            raise GameError("I don't know that mythology.")
+        with self.write():
+            user = self.user(uid)
+            if pantheon:
+                self._pay(uid, PANTHEON_PACK_PRICE)
+            elif user["packs"]:
+                self.db.execute("UPDATE users SET packs=packs-1 WHERE id=?", (uid,))
+            else:
+                self._pay(uid, PACK_PRICE)
+            last = "divine" if user["pity"] + 1 >= PITY else "blessed"
+            pulls = [self.roll(pantheon=pantheon) for _ in range(PACK_SIZE - 1)]
+            if last == "divine" and any(p.card.tier >= 3 for p in pulls):
+                last = "blessed"
+            pulls.append(self.roll(last, pantheon))
+            pity = 0 if any(p.card.tier >= 3 for p in pulls) else user["pity"] + 1
+            self.db.execute("UPDATE users SET pity=? WHERE id=?", (pity, uid))
+            return [self._mint(uid, p) for p in pulls]
+
+    # --- the collection ---------------------------------------------------
+    def _copy(self, row: sqlite3.Row) -> Copy:
+        return Copy(row["id"], self.cards[row["card"]], row["serial"], row["finish"], row["stars"],
+                    row["owner"], bool(row["locked"]), row["got_at"])
+
+    def copy(self, copy_id: int) -> Copy:
+        row = self.db.execute("SELECT * FROM copies WHERE id=?", (copy_id,)).fetchone()
+        if row is None:
+            raise GameError("That card is no longer in anyone's collection.")
+        return self._copy(row)
+
+    def own(self, uid: int, copy_id: int) -> Copy:
+        copy = self.copy(copy_id)
+        if copy.owner != uid:
+            raise GameError(f"{copy.label} is not yours.")
+        return copy
+
+    def collection(self, uid: int, pantheon: str | None = None, rarity: str | None = None, sort: str = "rarity") -> list[Copy]:
+        rows = self.db.execute("SELECT * FROM copies WHERE owner=?", (uid,)).fetchall()
+        # A card taken out of the data files stays in the save but is not shown.
+        copies = [self._copy(r) for r in rows if r["card"] in self.cards.by_id]
+        copies = [c for c in copies if pantheon in (None, c.card.pantheon) and rarity in (None, c.card.rarity)]
+        keys = {
+            "rarity": lambda c: (-c.card.tier, c.card.name, c.serial),
+            "newest": lambda c: (-c.got_at, -c.id),
+            "name": lambda c: (c.card.name, c.serial),
+            "serial": lambda c: (c.serial, -c.card.tier, c.card.name),
+        }
+        return sorted(copies, key=keys[sort])
+
+    def lock(self, uid: int, copy_id: int) -> Copy:
+        copy = self.own(uid, copy_id)
+        self.db.execute("UPDATE copies SET locked=1-locked WHERE id=?", (copy_id,))
+        return self.copy(copy.id)
+
+    def _spare(self, copy: Copy, verb: str):
+        if copy.locked:
+            raise GameError(f"{copy.label} is locked. Unlock it with /lock before you {verb} it.")
+        if self.db.execute("SELECT 1 FROM team WHERE copy=?", (copy.id,)).fetchone():
+            raise GameError(f"{copy.label} is on your team. Change your /team before you {verb} it.")
+
+    def give(self, uid: int, to: int, copy_id: int) -> Copy:
+        if uid == to:
+            raise GameError("You already own it.")
+        return self.trade(uid, [copy_id], to, [])[1][0]
+
+    def trade(self, a: int, from_a: list[int], b: int, from_b: list[int]) -> tuple[list[Copy], list[Copy]]:
+        """Swap cards. Returns what a and b received."""
+        if a == b:
+            raise GameError("You can't trade with yourself.")
+        if not from_a and not from_b:
+            raise GameError("There is nothing in this trade.")
+        with self.write():
+            for uid, ids, to in ((a, from_a, b), (b, from_b, a)):
+                for cid in ids:
+                    self._spare(self.own(uid, cid), "trade")
+                self.user(to)
+            for ids, to in ((from_a, b), (from_b, a)):
+                for cid in ids:
+                    self.db.execute("UPDATE copies SET owner=?, got_at=? WHERE id=?", (to, self.clock(), cid))
+                    self._saw(to, self.copy(cid).card.id)
+        return [self.copy(c) for c in from_b], [self.copy(c) for c in from_a]
+
+    def offer(self, uid: int, copy_ids: list[int]) -> int:
+        """Burn cards for obols."""
+        with self.write():
+            copies = [self.own(uid, c) for c in dict.fromkeys(copy_ids)]
+            for copy in copies:
+                self._spare(copy, "offer")
+                self.db.execute("DELETE FROM copies WHERE id=?", (copy.id,))
+            total = sum(c.offer_value for c in copies)
+            self._earn(uid, total)
+        return total
+
+    def spares(self, uid: int, up_to: str = "blessed") -> list[Copy]:
+        """Plain, unstarred, unlocked extras, keeping the best copy of every card."""
+        on_team = {r[0] for r in self.db.execute("SELECT copy FROM team WHERE user=?", (uid,))}
+        groups: dict[str, list[Copy]] = {}
+        for c in self.collection(uid):
+            if c.card.tier <= RARITIES.index(up_to):
+                groups.setdefault(c.card.id, []).append(c)
+        out = []
+        for group in groups.values():
+            group.sort(key=lambda c: (-c.locked, -(c.id in on_team), -c.stars, -FINISH_VALUE[c.finish], c.serial))
+            out += [c for c in group[1:] if not (c.locked or c.stars or c.id in on_team) and c.finish == "plain"]
+        return out
+
+    def ascend(self, uid: int, copy_id: int) -> Copy:
+        """Feed extra copies to one copy to give it a star."""
+        with self.write():
+            copy = self.own(uid, copy_id)
+            if copy.stars >= len(STAR_COST):
+                raise GameError(f"{copy.label} already has every star.")
+            need = STAR_COST[copy.stars]
+            extras = [c for c in self.spares_of(uid, copy)]
+            if len(extras) < need:
+                raise GameError(f"The next star for {copy.card.name} takes {need} spare "
+                                f"{'copy' if need == 1 else 'copies'} and you have {len(extras)}. "
+                                "Locked, starred, foil and team copies are not used.")
+            for extra in extras[:need]:
+                self.db.execute("DELETE FROM copies WHERE id=?", (extra.id,))
+            self.db.execute("UPDATE copies SET stars=stars+1 WHERE id=?", (copy_id,))
+        return self.copy(copy_id)
+
+    def spares_of(self, uid: int, keep: Copy) -> list[Copy]:
+        on_team = {r[0] for r in self.db.execute("SELECT copy FROM team WHERE user=?", (uid,))}
+        out = [c for c in self.collection(uid) if c.card == keep.card and c.id != keep.id
+               and not c.locked and not c.stars and c.finish == "plain" and c.id not in on_team]
+        return sorted(out, key=lambda c: -c.serial)
+
+    # --- wishes and sets --------------------------------------------------
+    def wishes(self, uid: int) -> list[Card]:
+        rows = self.db.execute("SELECT card FROM wishes WHERE user=? ORDER BY rowid", (uid,))
+        return [self.cards[r[0]] for r in rows if r[0] in self.cards.by_id]
+
+    def wish(self, uid: int, card: Card) -> bool:
+        """Add or remove a wish. True if it is now on the list."""
+        self.user(uid)
+        if self.db.execute("DELETE FROM wishes WHERE user=? AND card=?", (uid, card.id)).rowcount:
+            return False
+        if len(self.wishes(uid)) >= WISH_SLOTS:
+            raise GameError(f"You can wish for {WISH_SLOTS} cards at a time. Remove one first.")
+        self.db.execute("INSERT INTO wishes VALUES(?,?)", (uid, card.id))
+        return True
+
+    def wishers(self, card: Card) -> list[int]:
+        return [r[0] for r in self.db.execute("SELECT user FROM wishes WHERE card=?", (card.id,))]
+
+    def progress(self, uid: int) -> dict[str, tuple[int, int, bool]]:
+        """For each mythology: cards ever found, cards there are, reward taken."""
+        seen = {r[0] for r in self.db.execute("SELECT card FROM seen WHERE user=?", (uid,))}
+        done = {r[0] for r in self.db.execute("SELECT pantheon FROM sets_done WHERE user=?", (uid,))}
+        return {p: (sum(c.id in seen for c in self.cards.pantheon(p)), len(self.cards.pantheon(p)), p in done)
+                for p in self.cards.pantheons}
+
+    def found(self, uid: int) -> set[str]:
+        return {r[0] for r in self.db.execute("SELECT card FROM seen WHERE user=?", (uid,))}
+
+    def reward_sets(self, uid: int) -> list[str]:
+        """Pay out for every newly finished mythology."""
+        new = [p for p, (have, total, done) in self.progress(uid).items() if have >= total and not done]
+        with self.write():
+            for p in new:
+                self.db.execute("INSERT INTO sets_done VALUES(?,?,?)", (uid, p, self.clock()))
+                self._earn(uid, SET_REWARD)
+        return new
+
+    # --- teams and trials -------------------------------------------------
+    def team(self, uid: int) -> list[Copy]:
+        rows = self.db.execute("SELECT c.* FROM team t JOIN copies c ON c.id=t.copy WHERE t.user=? AND c.owner=? ORDER BY slot", (uid, uid))
+        return [self._copy(r) for r in rows if r["card"] in self.cards.by_id]
+
+    def set_team(self, uid: int, copy_ids: list[int]) -> list[Copy]:
+        from .contest import check_team
+        copies = [self.own(uid, c) for c in copy_ids]
+        check_team(copies)
+        with self.write():
+            self.db.execute("DELETE FROM team WHERE user=?", (uid,))
+            for slot, copy in enumerate(copies):
+                self.db.execute("INSERT INTO team VALUES(?,?,?)", (uid, slot, copy.id))
+        return copies
+
+    TRIALS_A_DAY = 5
+
+    def begin_trial(self, uid: int) -> int:
+        """Use one of today's tries. Returns the step being climbed, from 1."""
+        today = int(self.clock() // DAY)
+        user = self.user(uid)
+        used = user["trial_used"] if user["trial_day"] == today else 0
+        if used >= self.TRIALS_A_DAY:
+            raise Wait(f"You have used today's {self.TRIALS_A_DAY} trials. More come", (today + 1) * DAY)
+        self.db.execute("UPDATE users SET trial_day=?, trial_used=? WHERE id=?", (today, used + 1, uid))
+        return user["trial"] + 1
+
+    def end_trial(self, uid: int, step: int, won: bool) -> int:
+        """Pay for a trial. Returns the obols earned."""
+        if not won:
+            self._earn(uid, 5)
+            return 5
+        reward = 20 + 4 * min(step, 20) + (100 if step % 10 == 0 else 0)
+        with self.write():
+            self.db.execute("UPDATE users SET trial=MAX(trial, ?) WHERE id=?", (step, uid))
+            self._earn(uid, reward)
+        return reward
+
+    def end_duel(self, winner: int, loser: int):
+        with self.write():
+            for uid, column in ((winner, "wins"), (loser, "losses")):
+                self.user(uid)
+                self.db.execute(f"UPDATE users SET {column}={column}+1 WHERE id=?", (uid,))
+
+    # --- leaderboards -----------------------------------------------------
+    BOARDS = {
+        "cards found": "SELECT user, COUNT(*) n FROM seen GROUP BY user",
+        "collection size": "SELECT owner, COUNT(*) n FROM copies GROUP BY owner",
+        "duel wins": "SELECT id, wins n FROM users WHERE wins>0",
+        "trial steps": "SELECT id, trial n FROM users WHERE trial>0",
+        "obols": "SELECT id, obols n FROM users",
+    }
+
+    def top(self, board: str, among: set[int] | None = None, limit: int = 10) -> list[tuple[int, int]]:
+        rows = self.db.execute(self.BOARDS[board] + " ORDER BY n DESC, 1").fetchall()
+        return [(r[0], r[1]) for r in rows if among is None or r[0] in among][:limit]
+
+    def copies_of(self, card: Card) -> int:
+        row = self.db.execute("SELECT last FROM serials WHERE card=?", (card.id,)).fetchone()
+        return row[0] if row else 0
+
+    def backup(self, path: str | Path):
+        out = sqlite3.connect(path)
+        with out:
+            self.db.backup(out)
+        out.close()

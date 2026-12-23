@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+domovoi,Domovoi,Keeper of the Stove,mortal,3,3,6,fireplace,bread,city,ember,"Leave him bread and salt when you move house, or he will not come along."
+rusalka,Rusalka,Girl in the Reeds,mortal,2,6,4,mermaid,reed,marsh,jade,"She combs her wet hair and sings, and the path bends toward the water."
+leshy,Leshy,Master of the Woods,blessed,6,5,4,tree-face,mushrooms,forest,verdant,"Tall as the pines among pines, small as the grass in grass. You are lost."
+kikimora,Kikimora,Spinner by Night,mortal,2,6,4,spinning-wheel,spider-web,cave,plum,"If you hear the wheel turning and no one is up, do not go and look."
+bannik,Bannik,Spirit of the Bathhouse,mortal,4,4,4,steam,hooded-figure,cave,bone,"Turn your back and ask your future. Hope for the soft paw, not the claw."
+vodyanoy,Vodyanoy,Miller's Bad Neighbour,blessed,7,5,3,frog,water-mill,marsh,abyss,"He keeps drowned souls under upturned teacups, and he loves company."
+firebird,Firebird,Feather of Dawn,blessed,3,4,8,eagle-emblem,fire-tail,fire,gold,"One fallen feather can light a hall, and start a great deal of trouble."
+koschei,Koschei,The Deathless,heroic,6,8,4,crowned-skull,big-egg,underworld,jade,"His death is in a needle, in an egg, in a duck, in a hare, in a chest, on an island."
+baba-yaga,Baba Yaga,Bone-Leg,heroic,5,8,5,witch-flight,hut,forest,night,"She may eat you or she may help you. Be polite, and do the chores."
+veles,Veles,Lord of Cattle and Below,divine,7,9,6,bull-horns,snake-spiral,underworld,verdant,Thunder hunts him up and down the world tree. That is what storms are.
+morana,Marzanna,Winter's Effigy,divine,6,7,9,scarecrow,snowflake-2,ice,frost,"Every spring they burn her, drown her, and sing. Every autumn she is back."
+perun,Perun,The Thunderer,primordial,10,7,9,war-axe,oak,storm,gold,"Where his axe strikes an oak, that ground is his for good."

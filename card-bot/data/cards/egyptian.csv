@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+scribe,Temple Scribe,Keeper of Reeds,mortal,1,6,5,scroll-quill,papyrus,temple,sand,"Everything the king ever did, he did because a scribe wrote it down."
+scarab,Scarab,Roller of the Sun,mortal,2,3,7,gold-scarab,sun,desert,gold,"If a beetle can push a ball uphill, dawn seems quite possible."
+ushabti,Ushabti,The Answerer,mortal,4,2,6,mummy-head,wheat,cave,jade,"""Here I am,"" it says, and does your chores for eternity."
+crocodile,Nile Crocodile,Teeth in the Shallows,mortal,8,3,1,croc-jaws,lily-pads,marsh,verdant,The river gives. The river also has opinions.
+bastet,Bastet,Lady of the Ointment Jar,blessed,4,5,6,bastet,perfume-bottle,temple,rose,She kills the serpent by night and is asleep on your papers by noon.
+khepri,Khepri,He Who Becomes,blessed,3,4,8,scarab-beetle,sunrise,sunrise,ember,"Each morning the sun is new, and somebody has to roll it."
+sobek,Sobek,Lord of the Waters,blessed,8,4,3,croc-sword,water-splash,marsh,abyss,Feed him honey cakes. It is much cheaper than the alternative.
+anubis,Anubis,Guardian of the Scales,heroic,5,6,7,anubis,scales,underworld,night,He steadies the balance himself. Your heart had better be light.
+sekhmet,Sekhmet,The Powerful One,heroic,10,3,5,lion,sun-spear,desert,blood,They stopped her slaughter with seven thousand jars of red-dyed beer.
+isis,Isis,Great of Magic,divine,4,9,9,angel-wings,ankh,stars,gold,"She searched the whole Nile for the pieces, and put a king back together."
+horus,Horus,The Distant One,divine,8,6,8,horus,eye-of-horus,sky,frost,"One eye is the sun and one is the moon. He lost the moon once, and won it back."
+ra,Ra,Sailor of the Sky,primordial,9,8,9,sun-priest,egyptian-pyramids,sunrise,gold,By day he crosses the sky. By night he fights a serpent so that there can be a day.

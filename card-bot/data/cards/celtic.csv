@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+bard,Wandering Bard,Satirist of Kings,mortal,1,7,4,harp,musical-notes,forest,plum,One bad verse from a good poet could raise blisters on a king.
+selkie,Selkie,Skin of the Seal,mortal,2,4,6,juggling-seal,waves,sea,frost,"Hide her coat and she will stay. She will also be looking for it, always."
+banshee,Banshee,The Keening Woman,mortal,2,4,6,screaming,moon,moon,bone,She does not bring the death. She only grieves for it early.
+puca,Púca,Shape in the Lane,mortal,4,6,2,goat,evil-moon,marsh,night,"Horse, hare or goat, he offers you a lift. You will not enjoy the lift."
+salmon,Salmon of Knowledge,Eater of Hazelnuts,blessed,1,9,5,salmon,acorn,sea,copper,"A boy burned his thumb on it, licked the thumb, and knew everything."
+dullahan,Dullahan,The Headless Rider,blessed,7,5,3,cloaked-figure-on-horseback,lantern-flame,moon,blood,"When he stops riding, someone dies. He is afraid of nothing but gold."
+scathach,Scáthach,The Shadowy Teacher,blessed,6,6,3,swordwoman,castle,mountains,storm,To reach her school you must cross a bridge that throws you off. That is lesson one.
+cuchulainn,Cú Chulainn,Hound of Ulster,heroic,9,4,5,spear-hook,hound,mountains,ember,He tied himself to a standing stone so that he could die on his feet.
+manannan,Manannán mac Lir,Rider of the Waves,heroic,5,7,6,trident,high-tide,sea,jade,"To him the sea is a flowering plain, and his chariot raises no spray."
+morrigan,The Morrígan,Phantom Queen,divine,8,9,5,raven,crossed-swords,storm,blood,"She offered the hero her love, then her warning. He should have taken either."
+brigid,Brigid,The Exalted One,divine,4,8,10,fire-bowl,anvil,fire,ember,"Poets, healers and smiths all pray to the same flame."
+dagda,The Dagda,The Good God,primordial,9,7,10,cauldron,harp,stars,verdant,One end of his club kills nine men. The other end brings them back.

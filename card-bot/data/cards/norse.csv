@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+shieldmaiden,Shield-Maiden,Wall of the Longhouse,mortal,6,3,3,viking-shield,axe-sword,ice,copper,She has buried two axes and three people who called her bluff.
+draugr,Draugr,The Barrow-Walker,mortal,7,3,2,half-dead,coins,cave,abyss,He took his gold to the grave and has been counting it since.
+ratatoskr,Ratatoskr,Gossip of the World Tree,mortal,1,8,3,squirrel,chat-bubble,forest,ember,The eagle said WHAT about the serpent? He'll run straight down and tell him.
+huldra,Huldra,Maiden of the Forest,mortal,3,5,4,fox-tail,pine-tree,forest,verdant,Lovely from the front. Politeness forbids mentioning the tail.
+valkyrie,Valkyrie,Chooser of the Slain,blessed,6,3,6,winged-sword,raven,sky,frost,"She rides over the battle with a list, and it is already written."
+sleipnir,Sleipnir,The Eight-Legged,blessed,6,3,6,horse-head,rune-stone,sky,storm,Best of all horses. Do not ask who his mother is. (It's Loki.)
+huginn,Huginn and Muninn,Thought and Memory,blessed,1,9,5,raven,all-seeing-eye,moon,night,"Odin fears for Thought each morning, but he fears more for Memory."
+fenrir,Fenrir,The Bound Wolf,heroic,10,4,4,wolf-howl,crossed-chains,ice,blood,The ribbon that holds him was made of a cat's footfall and a fish's breath.
+hel,Hel,Half in Shadow,heroic,4,6,8,duality-mask,skeletal-hand,underworld,bone,"She keeps a hall for all who die in bed, and she keeps it fairly."
+freyja,Freyja,Lady of the Falcon Cloak,divine,6,7,9,falcon-moon,necklace,moon,rose,First pick of the fallen is hers. Odin takes what is left.
+loki,Loki,The Sky-Walker,divine,5,10,7,fire-silhouette,snake-spiral,fire,jade,Half the gods' troubles were his fault. So was half of their treasure.
+yggdrasil,Yggdrasil,The World Tree,primordial,7,9,10,tree-roots,stars-stack,stars,verdant,Nine worlds hang in its branches. A dragon chews the root. It holds.
