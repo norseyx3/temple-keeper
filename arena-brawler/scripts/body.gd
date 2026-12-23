@@ -1,0 +1,78 @@
+class_name Body
+extends RefCounted
+## One champion in the arena: numbers only. Fighter (fighter.gd) is what you see.
+const SLOTS := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
+const HARD := ["stun", "sleep", "charm", "lure", "fear"]        # you lose control
+const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom"]
+var id := 0
+var team := 0
+var hero := ""
+var name := ""
+var d: Dictionary
+var abil := {}                  # this champion's own copy: boons change it
+var boons: Array = []
+var offer: Array = []           # boons to choose from
+var human := false
+var pos := Vector2.ZERO
+var was := Vector2.ZERO         # a tick ago, for smooth drawing
+var vel := Vector2.ZERO
+var face := Vector2.UP
+var r := 0.45
+var hp := 200.0
+var cap := 200.0                # healing stops here
+var max_hp := 200.0
+var energy := 0.0
+var alive := true
+var cd := {}
+var cast := {}                  # {slot, t, all}
+var rest := 0.0
+var move := {}                  # a leap or dash under way
+var stream := {}                # an ability that keeps going
+var st := {}                    # status -> {t, p, by, all}
+var seed_at := Vector2.INF
+var combo := 0
+var want := ""; var want_t := 0.0
+var cmd := {"move": Vector2.ZERO, "aim": Vector2.ZERO, "press": 0, "hold": 0, "cancel": false}
+var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0}
+var hard_t := 0.0               # since the last loss of control: a second one soon after is shorter
+var last_hit := -1              # who hurt them last
+var dmg_mul := 1.0; var heal_mul := 1.0; var speed_mul := 1.0; var drain := 0.0
+
+func setup(h: String) -> void:
+	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45)
+	abil = {}
+	for s in SLOTS: abil[s] = d[s].duplicate(true)
+	max_hp = d.hp; dmg_mul = 1.0; heal_mul = 1.0; speed_mul = 1.0; drain = 0.0
+	boons = []; offer = []; energy = 0.0
+	fresh()
+
+func fresh() -> void:           # the start of a round
+	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0
+	seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; hard_t = 9.0
+	for s in SLOTS: cd[s] = 0.0
+
+func has(n: String) -> bool: return st.has(n)
+func amount(n: String) -> float: return st[n].p if st.has(n) else 0.0
+func helpless() -> bool:
+	for n in HARD: if st.has(n): return true
+	return false
+func aloft() -> bool: return move.get("kind", "") in ["leap", "blink"]
+func untouchable() -> bool: return st.has("ghost") or aloft() or move.get("safe", false)
+func aim_dir() -> Vector2:
+	var v: Vector2 = cmd.aim - pos
+	return v.normalized() if v.length() > 0.05 else face
+func speed() -> float:
+	if st.has("root") or st.has("stun") or st.has("sleep"): return 0.0
+	var s: float = d.speed * speed_mul * (1.0 + amount("haste")) * (1.0 - (0.0 if st.has("steady") else amount("slow")))
+	if st.has("fury"): s *= 1.25
+	if cast: s *= abil[cast.slot].get("move", 0.55)
+	return s
+func cost(s: String) -> float: return abil[s].get("cost", 0.0)
+func ready(s: String) -> bool:
+	if abil[s].kind == "seed" and seed_at != Vector2.INF: return true
+	return cd[s] <= 0.0 and energy >= cost(s) - 0.01
+func cast_time(s: String) -> float:
+	if abil[s].kind == "seed" and seed_at != Vector2.INF: return 0.0
+	var t: float = abil[s].get("cast", 0.0)
+	if s == "m1" and st.has("hunt"): t *= 0.42
+	return t

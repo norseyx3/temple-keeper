@@ -1,0 +1,47 @@
+extends Node
+## Pictures for checking by eye. HUBRIS_TEST=shots HUBRIS_SHOT="title;select:thoth;fight:raijin:12;boons:raijin;end" HUBRIS_OUT=/tmp/shots
+var main: Node
+func _ready() -> void:
+	main = get_parent(); Sfx.off = true; await wait(3)
+	var out := OS.get_environment("HUBRIS_OUT") if OS.has_environment("HUBRIS_OUT") else "/tmp/shots"; DirAccess.make_dir_recursive_absolute(out); var i := 0
+	for job in OS.get_environment("HUBRIS_SHOT").split(";"):
+		var a := job.split(":")
+		match a[0]:
+			"title": main.title(); await run(4.0)
+			"select": main.leave(); main.pick = a[1]; main.select()
+			"how": main.how()
+			"options": main.options(main.title)
+			"art": main.your_art()
+			"practice": main.begin(a[1], true); await run(0.5)
+			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
+			"fight": Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
+			"use":   # use:hero:slot:seconds after : one ability against three foes close by
+				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
+				for b in main.brains: b.stay = true
+				for b in s.bodies: b.pos = Vector2(-7, 2.4) + (Vector2(4.0, -1.6 + b.id * 1.5 - 3.6) if b.team == 1 else Vector2(0, b.id * 2.2)); b.was = b.pos
+				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = Vector3(-4, 0, 3); main.set_physics_process(false)
+				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true
+			"faces": pass
+			"close":   # close:hero : the model, large
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Heroes.ORDER if a[1] == "all" else [a[1]]
+				for k in hs.size():
+					for side in 2: var x := Art.model(Heroes.DATA[hs[k]].model); v.add_child(x); x.position = Vector3((k - (hs.size() - 1) * 0.5) * 1.35, 1.3 - side * 1.9, 0); x.scale = Vector3.ONE * 1.5 / 1.0; x.rotation.y = PI - 0.5 if side == 0 else 0.6; var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false); ap.play(ap.get_animation_list()[0]); for n in ap.get_animation_list(): if "idle" in n: ap.play(n)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 1.4, 9); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.6; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_close.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"end": Settings.map = ""; fight("xochipilli"); await run(4.0); main.sim.score = [3, 1]; main.finish()
+		await wait(2); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a)]); print("shot ", job); i += 1
+	get_tree().quit()
+
+func fight(h: String) -> void:
+	Settings.size = 3; Settings.boons = false; main.begin(h); main.sim.clock = 0.1
+	main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true)
+func wait(n: int) -> void: for k in n: await get_tree().process_frame
+func run(secs: float) -> void:   # play on without drawing each frame
+	main.set_physics_process(false); RenderingServer.render_loop_enabled = false
+	for k in int(secs * 60):
+		var s: Sim = main.sim
+		for b in main.brains: b.tick(Sim.DT)
+		s.step(); if main.view: main.view.cursor = s.bodies[0].cmd.aim; main.view.hear(s.ev)
+		s.ev.clear()
+		if k % 2 == 0: await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true

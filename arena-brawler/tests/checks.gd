@@ -1,0 +1,46 @@
+extends SceneTree
+## Every ability of every champion, pressed the way a player presses it, must do what its numbers say.
+var bad := 0
+func ok(c: bool, what: String) -> void: if not c: bad += 1; print("WRONG  ", what)
+func arena(h: String) -> Sim:
+	var s := Sim.new("olympus", 3); s.use_boons = false; s.practice = true
+	s.add(h, 0); s.add("persephone", 0); s.add("raijin", 1); s.add("thoth", 1); s.begin(); s.state = Sim.FIGHT; s.clock = 1.0
+	s.bodies[0].pos = Vector2(-6, 4); s.bodies[1].pos = Vector2(-7.5, 4); s.bodies[2].pos = Vector2(-4.2, 4); s.bodies[3].pos = Vector2(-1, 4)
+	return s
+func _init() -> void:
+	for h in Heroes.ORDER:
+		for slot in Body.SLOTS:
+			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0
+			for o in s.bodies: o.hp = o.max_hp - 40.0
+			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 3.0, b)
+			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var seen := {}
+			for k in 200:
+				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos; b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
+				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
+				for e in s.ev: if e[0] == "loose": seen["loose"] = true
+				s.ev.clear()
+			var id := "%s %s %s" % [h, slot, a.name]
+			ok(seen.has("loose"), id + ": never went off")
+			var hurts: bool = a.get("dmg", 0.0) > 0.0 or a.get("land", {}).get("dmg", 0.0) > 0.0 or a.get("leave", {}).get("dmg", 0.0) > 0.0
+			ok(not hurts or s.bodies[2].hp + s.bodies[3].hp < hp0 - 2.0, id + ": no damage")
+			ok(not (a.get("heal", 0.0) > 0.0 and not a.kind in ["seed", "shot"]) or b.hp + s.bodies[1].hp > mine + 1.0, id + ": mended nobody")
+			ok(not a.kind in ["leap", "blink", "dash"] or b.pos.distance_to(from) > 0.4, id + ": went nowhere")
+			for x in a.get("fx", a.get("land", {}).get("fx", [])): ok(seen.has("1" + x[0]), id + ": foe never had " + x[0])
+			for x in a.get("gift", []) + a.get("own", []): ok(seen.has("0" + x[0]), id + ": friend never had " + x[0])
+			if slot != "m1": ok(b.cd[slot] > 0.0 or a.get("cd", 0.0) < 3.3, id + ": no cooldown")
+			if a.get("cost", 0.0) >= 100.0: ok(b.energy < 60.0, id + ": cost nothing")
+	# counters, blocks, rebounds
+	var s := arena("xochipilli"); var x := s.bodies[0]; s.status(x, "counter", 1.0); s.touch(s.bodies[2], x, {"dmg": 10.0}, Vector2.LEFT); ok(s.bodies[2].has("charm") and x.hp == x.max_hp, "Encore charms the attacker")
+	s = arena("thoth"); x = s.bodies[0]; s.status(x, "aegis", 1.5); s.shot(s.bodies[2], s.bodies[3].abil.m1, Vector2.LEFT); for k in 60: s.step()
+	ok(s.bodies[2].hp < s.bodies[2].max_hp and x.hp == x.max_hp, "Moon Disc throws shots back")
+	s = arena("persephone"); x = s.bodies[0]; var home := x.pos; x.cmd.aim = Vector2(-6, 12); x.cmd.press = 4; for k in 60: s.step()
+	ok(x.pos.distance_to(home) > 3.0, "Seed carries her away"); x.cmd.press = 4; for k in 30: s.step()
+	ok(x.pos.distance_to(home) < 0.8, "Seed brings her back")
+	# recovery cap, boons
+	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
+	for h in Heroes.ORDER:
+		for l in [Heroes.DATA[h].boons, Heroes.COMMON]:
+			for bn in l:
+				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
+		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
+	print("checks done, %d wrong" % bad); quit()

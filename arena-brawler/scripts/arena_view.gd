@@ -1,0 +1,126 @@
+class_name ArenaView
+extends Node3D
+## Builds what you see of an arena from its MapData: floor, walls, water, stands full of worshippers, light.
+const T := MapData.T
+const WALL := 1.25
+const THEMES := {
+	"olympus": {"floor": ["gate_marble"], "ring": "room_statue_fill", "tint": Color(0.74, 0.72, 0.7), "mark": ["zeus_floor"], "home": "room_dormitory", "side": "zeus_wall_side", "top": "zeus_wall_top", "edge": "rock_side", "ground": "dirt", "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
+		"crowd": [Color(0.86, 0.82, 0.72), Color(0.45, 0.55, 0.8), Color(0.8, 0.68, 0.38)]},
+	"xibalba": {"floor": ["room_prison_fill", "room_prison_fill", "rock_top_3"], "mark": ["room_treasury"], "home": "room_barracks_fill", "side": "orichalcum_side", "top": "orichalcum_top", "edge": "bedrock_side", "ground": "bedrock_top", "sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
+		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
+	"asphodel": {"floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
+		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
+}
+var map: MapData
+var th: Dictionary
+var crowd: MultiMeshInstance3D
+var cheer := 0.0
+var tools := {}
+static var mats := {}
+
+func build(m: MapData) -> void:
+	map = m; th = THEMES[MapData.ALL[m.id].theme]
+	for r in map.rows: for c in map.cols:
+		var ch := map.at(c, r)
+		if ch == " ": continue
+		var p := map.pos(c, r)
+		if ch == "#": _box(p, 0.0, WALL, th.side, th.top)
+		elif ch == "~": _quad("poseidon_floor", p, -0.45); _banks(c, r, p)
+		else: _quad(_floor(c, r, ch), p, 0.0)
+		if ch == "o": _column(p)
+		_edges(c, r, p)
+	for n in tools:
+		var st: SurfaceTool = tools[n]; st.generate_normals(); st.generate_tangents()
+		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat(n); add_child(mi)
+		if th.has("tint") and not n in [th.side, th.top, th.edge]: mi.material_override = mat(n).duplicate(); mi.material_override.albedo_color = th.tint
+	tools.clear()
+	_water(); _ground(); _stands(); _light()
+
+func _floor(c: int, r: int, ch: String) -> String:
+	if ch in ["1", "2"]: return th.home
+	if ch == "O": return th.mark[0]
+	if ch == ",": return th.mark[0] if (c + r) % 2 == 0 else "gate_marble" if th == THEMES.olympus else th.mark[0]
+	if th.has("ring") and (map.at(c - 1, r) == " " or map.at(c + 1, r) == " "): return th.ring
+	return th.floor[absi(c * 7 + r * 13 + c * r * 3) % th.floor.size()]
+
+static func mat(n: String) -> StandardMaterial3D:
+	if not mats.has(n):
+		var m := StandardMaterial3D.new(); m.albedo_texture = Art.tex("tiles", n); m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS; m.roughness = 1.0; m.metallic_specular = 0.05; mats[n] = m
+	return mats[n]
+
+func _st(n: String) -> SurfaceTool:
+	if not tools.has(n): var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); tools[n] = st
+	return tools[n]
+func _face(n: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, v := 1.0) -> void:   # clockwise from the top left, seen from outside
+	var st := _st(n); var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, v), Vector2(0, v)]; var p := [a, b, c, d]
+	for i in [0, 1, 2, 0, 2, 3]: st.set_uv(uv[i]); st.add_vertex(p[i])
+func _quad(n: String, p: Vector2, y: float) -> void:
+	var h := T * 0.5; _face(n, Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y + h))
+const SIDES := [[Vector2i(0, 1), Vector2(-1, 1), Vector2(1, 1)], [Vector2i(0, -1), Vector2(1, -1), Vector2(-1, -1)], [Vector2i(1, 0), Vector2(1, 1), Vector2(1, -1)], [Vector2i(-1, 0), Vector2(-1, -1), Vector2(-1, 1)]]
+func _wall(n: String, p: Vector2, s: Array, y0: float, y1: float) -> void:
+	var a: Vector2 = p + s[1] * T * 0.5; var b: Vector2 = p + s[2] * T * 0.5
+	_face(n, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(b.x, y0, b.y), Vector3(a.x, y0, a.y))
+func _box(p: Vector2, y0: float, y1: float, side: String, top: String) -> void:
+	_quad(top, p, y1); var c := map.cell(p)
+	for s in SIDES: if map.at(c.x + s[0].x, c.y + s[0].y) != "#": _wall(side, p, s, y0, y1)
+func _edges(c: int, r: int, p: Vector2) -> void:
+	for s in SIDES: if map.at(c + s[0].x, r + s[0].y) == " ": _wall(th.edge, p, s, -1.6, 0.0)
+func _banks(c: int, r: int, p: Vector2) -> void:   # the sides of a channel face inward
+	for s in SIDES:
+		if map.at(c + s[0].x, r + s[0].y) != "~":
+			var a: Vector2 = p + s[2] * T * 0.5; var b: Vector2 = p + s[1] * T * 0.5
+			_face(th.edge, Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(b.x, -0.5, b.y), Vector3(a.x, -0.5, a.y), 0.3)
+
+func _column(p: Vector2) -> void:
+	var o := Art.prop("column")
+	if o == null:
+		o = Node3D.new()
+		for l in [[0.0, 0.3, 0.86, 8], [0.3, 1.9, 0.6, 10], [1.9, 2.2, 0.78, 8]]:
+			var mi := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.height = l[1] - l[0]; cy.top_radius = l[2]; cy.bottom_radius = l[2] * 1.04; cy.radial_segments = l[3]; mi.mesh = cy; mi.position.y = (l[0] + l[1]) * 0.5
+			var m := mat("gate_marble").duplicate() as StandardMaterial3D; m.uv1_scale = Vector3(3, 1, 1); m.albedo_color = Color(0.92, 0.9, 0.86) if th == THEMES.olympus else Color(0.6, 0.58, 0.66); mi.material_override = m; o.add_child(mi)
+	o.position = Vector3(p.x, 0, p.y); add_child(o)
+
+func _water() -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var any := false
+	for r in map.rows: for c in map.cols:
+		if map.at(c, r) != "~": continue
+		any = true; var p := map.pos(c, r); var h := T * 0.5; var y := -0.14
+		for v in [Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y + h)]: st.add_vertex(v)
+	if not any: return
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Fx.water(Color(0.35, 0.6, 0.75), 0.55); add_child(mi)
+
+func _ground() -> void:
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(160, 160); mi.mesh = q; mi.position.y = -1.6
+	var m := mat(th.ground).duplicate() as StandardMaterial3D; m.uv1_scale = Vector3(80, 80, 1); m.albedo_color = Color(0.62, 0.6, 0.62); mi.material_override = m; add_child(mi)
+
+func _stands() -> void:   # steps of stone round the arena, and those who came to watch
+	var at: Array[Vector3] = []; var rng := RandomNumberGenerator.new(); rng.seed = 5
+	var rx := map.cols * T * 0.5 + 2.2; var ry := map.rows * T * 0.5 + 2.2; var n := 40
+	var stone := mat("room_statue_fill" if th == THEMES.olympus else "rock_top_3").duplicate() as StandardMaterial3D; stone.uv1_triplanar = true; stone.uv1_scale = Vector3.ONE * 0.5; stone.uv1_triplanar_sharpness = 8.0; stone.albedo_color = Color(0.74, 0.72, 0.72)
+	for tier in 4:
+		var a := rx + tier * 1.7; var b := ry + tier * 1.7; var y := -0.9 + tier * 0.75
+		for i in n:
+			var t0 := TAU * i / n; if i % 10 == 0: continue        # stairs
+			if sin(t0) > 0.35 and tier > 1: continue               # low on the near side, so nothing hides the fight
+			var p := Vector3(cos(t0) * a, y, sin(t0) * b); var p2 := Vector3(cos(t0 + TAU / n) * a, y, sin(t0 + TAU / n) * b)
+			var mi := MeshInstance3D.new(); var bx := BoxMesh.new(); bx.size = Vector3(p.distance_to(p2) + 0.25, 1.6, 1.8); mi.mesh = bx; mi.material_override = stone; add_child(mi)
+			mi.look_at_from_position((p + p2) * 0.5 - Vector3(0, 0.8, 0), Vector3(0, y - 0.8, 0))
+			for k in 3: if rng.randf() < 0.75: at.append(p.lerp(p2, (k + 0.5) / 3.0 + rng.randf_range(-0.06, 0.06)) + Vector3(0, 0, rng.randf_range(-0.3, 0.3)))
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size() * 2
+	var box := BoxMesh.new(); box.size = Vector3(0.5, 0.75, 0.4); mm.mesh = box
+	for i in at.size():
+		var face := Basis(Vector3.UP, atan2(at[i].x, at[i].z)); var c: Color = th.crowd[rng.randi() % 3].darkened(rng.randf() * 0.25); var ph := Color(rng.randf(), rng.randf(), 0, 0)
+		mm.set_instance_transform(i * 2, Transform3D(face, at[i] + Vector3.UP * 0.38)); mm.set_instance_color(i * 2, c); mm.set_instance_custom_data(i * 2, ph)
+		mm.set_instance_transform(i * 2 + 1, Transform3D(face.scaled(Vector3(0.62, 0.45, 0.8)), at[i] + Vector3.UP * 0.94)); mm.set_instance_color(i * 2 + 1, [Color(0.82, 0.66, 0.5), Color(0.6, 0.42, 0.3), Color(0.4, 0.28, 0.22)][rng.randi() % 3]); mm.set_instance_custom_data(i * 2 + 1, ph)
+	crowd = MultiMeshInstance3D.new(); crowd.multimesh = mm; var sm := ShaderMaterial.new(); sm.shader = Shader.new(); crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sm.shader.code = "shader_type spatial; render_mode specular_disabled; uniform float cheer = 0.0; varying vec4 c; void vertex(){ c = COLOR; float h = abs(sin(TIME * (5.0 + INSTANCE_CUSTOM.y * 4.0) + INSTANCE_CUSTOM.x * 6.28)); VERTEX.y += h * (0.03 + cheer * (0.35 + INSTANCE_CUSTOM.y * 0.4)); } void fragment(){ ALBEDO = c.rgb; ROUGHNESS = 1.0; }"
+	crowd.material_override = sm; add_child(crowd)
+
+func _process(dt: float) -> void:
+	cheer = maxf(0.0, cheer - dt * 0.5)
+	if crowd: (crowd.material_override as ShaderMaterial).set_shader_parameter("cheer", minf(1.0, cheer))
+
+func _light() -> void:
+	var l := DirectionalLight3D.new(); l.rotation = Vector3(-1.0, -0.55, 0); l.light_color = th.sun; l.light_energy = th.power; l.shadow_enabled = true; l.directional_shadow_max_distance = 60.0; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; add_child(l)
+	var w := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = th.sky; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = th.amb; e.ambient_light_energy = 0.62
+	w.environment = e; add_child(w)

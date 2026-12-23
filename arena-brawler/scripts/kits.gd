@@ -1,0 +1,146 @@
+class_name Kits
+## What each kind of ability does. The numbers are in heroes.gd.
+
+static func reach_point(sim: Sim, b: Body, far: float) -> Vector2:
+	return b.pos + (Vector2(b.cmd.aim) - b.pos).limit_length(far)
+
+static func pick_friend(sim: Sim, b: Body, far: float) -> Body:   # the friend nearest the cursor; yourself when nobody is near it
+	var best := b; var d: float = Vector2(b.cmd.aim).distance_to(b.pos)
+	for o in sim.friends(b):
+		var x: float = o.pos.distance_to(b.cmd.aim)
+		if x < d and o.pos.distance_to(b.pos) <= far: best = o; d = x
+	return best
+
+static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
+	var dir := b.face
+	if a.has("snd") and a.get("delay", 0.0) <= 0.0: sim.snd(a.snd, b.pos)
+	for x in a.get("own", []): sim.status(b, x[0], x[1], x[2] if x.size() > 2 else 0.0, b)
+	if a.has("leave") and not a.kind in ["leap", "blink"]: sim.zone(b, a.leave, b.pos)
+	if a.has("rewind"): for k in Body.SLOTS: if k != slot: b.cd[k] = maxf(0.0, b.cd[k] - a.rewind)
+	if a.has("gust"):   # friends close by share it
+		for o in sim.friends(b): if o != b and o.pos.distance_to(b.pos) < 5.0: for x in a.gust: sim.status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, b)
+	if a.has("stream"): b.stream = {"a": a, "left": a.stream[0], "gap": a.stream[1], "t": 0.0, "slot": slot}; return
+	match a.kind:
+		"swing": swing(sim, b, slot, a, dir)
+		"nova":
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color)])
+			for t in sim.bodies: if t.alive and t.pos.distance_to(b.pos) < a.rad + t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
+			if sim.orb.pos.distance_to(b.pos) < a.rad: sim.hit_orb(b, a.get("dmg", 0.0))
+		"shot": fan(sim, b, a, dir)
+		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
+		"zone": sim.zone(b, a, b.pos if a.get("here", false) else (b.pos + dir * 1.6 if a.get("wall", false) else reach_point(sim, b, a.range)))
+		"friend":
+			var t := pick_friend(sim, b, a.range)
+			if t == b or not a.has("speed"): sim.touch(b, t, a, dir)
+			else: sim.shot(b, a, dir, Vector2.INF, t.id)
+			if a.get("both", false) and t != b: sim.touch(b, b, a, dir); sim.say("beam", t.pos, [b.pos, b.d.color])
+			if a.get("everyone", false): for o in sim.friends(b): if o != t and o.pos.distance_to(b.pos) < a.range: sim.shot(b, a, dir, Vector2.INF, o.id)
+		"self": sim.touch(b, b, a, dir)
+		"leap", "blink":
+			var to := sim.map.spot(reach_point(sim, b, a.range), b.r)
+			if a.has("leave"): go(sim, b, slot, a.leave)
+			b.move = {"kind": a.kind, "from": b.pos, "to": to, "t": 0.0, "all": a.get("time", 0.45 if a.kind == "leap" else 0.08), "a": a, "slot": slot}
+			sim.say("dust", b.pos)
+		"dash":
+			var way: Vector2 = b.cmd.move if Vector2(b.cmd.move).length() > 0.1 and not a.has("dmg") else dir
+			b.move = {"kind": "dash", "dir": way.normalized(), "left": a.range, "a": a, "hit": [], "safe": a.get("safe", false), "slot": slot}; b.face = way.normalized()
+		"chain": chain(sim, b, a)
+		"seed":
+			if b.seed_at != Vector2.INF:
+				sim.say("petals", b.pos, b.d.color); b.move = {"kind": "blink", "from": b.pos, "to": b.seed_at, "t": 0.0, "all": 0.12, "a": {"land": {"kind": "self", "heal": a.heal}}, "slot": slot}; b.seed_at = Vector2.INF
+			else:
+				b.seed_at = b.pos; sim.zone(b, {"kind": "zone", "life": a.life, "rad": 0.6, "seed": true, "every": 9.0}, b.pos)
+				var way: Vector2 = b.cmd.move if Vector2(b.cmd.move).length() > 0.1 else dir
+				b.move = {"kind": "dash", "dir": way.normalized(), "left": a.range, "a": {"speed": 17.0}, "hit": [], "safe": true, "slot": slot}
+		"harvest":
+			for t in sim.foes(b):
+				if not t.has("rot") or t.pos.distance_to(b.pos) > a.range: continue
+				sim.say("beam", t.pos, [b.pos, b.d.color]); sim.say("burst", t.pos, b.d.color); t.st.erase("rot"); sim.touch(b, t, a, (t.pos - b.pos).normalized())
+				for o in sim.friends(b): if o.pos.distance_to(b.pos) < a.range: sim.heal(o, a.each, b)
+		"fetch":   # bring a friend to your side
+			var t := pick_friend(sim, b, a.range)
+			if t != b: t.move = {"kind": "blink", "from": t.pos, "to": sim.map.spot(b.pos - dir * 1.2, t.r), "t": 0.0, "all": 0.15, "a": {}, "slot": ""}
+			sim.touch(b, t, a, dir)
+
+static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) -> void:
+	var hit := a
+	if a.has("third"):   # every third blow is a heavier one
+		b.combo += 1
+		if b.combo % 3 == 0: hit = a.duplicate(); hit.merge(a.third, true)
+	sim.ev.append(["swing", b.id, hit.reach, hit.cone, hit.has("third") and b.combo % 3 == 0])
+	for t in sim.bodies:
+		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
+		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
+	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
+	if hit.has("with"): fan(sim, b, hit.with, dir)
+
+static func in_cone(b: Body, dir: Vector2, p: Vector2, r: float, a: Dictionary) -> bool:
+	var v := p - b.pos; var d := v.length()
+	if d > a.reach + r: return false
+	return d < 0.8 or absf(dir.angle_to(v)) <= deg_to_rad(a.cone * 0.5) + asin(clampf(r / d, 0.0, 1.0))
+
+static func fan(sim: Sim, b: Body, a: Dictionary, dir: Vector2) -> void:
+	var n: int = a.get("count", 1)
+	for i in n: sim.shot(b, a, dir.rotated(deg_to_rad(a.get("spread", 0.0) * (i - (n - 1) * 0.5))))
+
+static func chain(sim: Sim, b: Body, a: Dictionary) -> void:
+	var at := b.pos; var seen := []; var far: float = a.range; var first := true
+	for k in int(a.jumps):
+		var best: Body = null
+		for t in sim.foes(b):
+			if t.id in seen or t.has("hide") or not sim.map.clear(at, t.pos) or t.pos.distance_to(at) > far: continue
+			if first and absf(b.face.angle_to(t.pos - b.pos)) > 0.5: continue
+			if best == null or t.pos.distance_to(at) < best.pos.distance_to(at): best = t
+		if best == null: break
+		sim.say("zap", at, best.pos); sim.touch(b, best, a, (best.pos - at).normalized()); seen.append(best.id); at = best.pos; far = 5.0; first = false
+	if seen.is_empty(): sim.say("zap", b.pos, b.pos + b.face * a.range * 0.8)
+
+static func riposte(sim: Sim, b: Body, by: Body) -> void:
+	for s in Body.SLOTS:
+		var a: Dictionary = b.abil[s]
+		if not a.has("riposte"): continue
+		var x: Dictionary = a.riposte
+		if x.get("jump", false) and by.pos.distance_to(b.pos) < 12.0:
+			sim.say("dust", b.pos); b.pos = sim.map.spot(by.pos - by.face * 1.1, b.r); b.was = b.pos; b.face = (by.pos - b.pos).normalized(); sim.say("dust", b.pos)
+		sim.touch(b, by, x, (by.pos - b.pos).normalized())
+		for y in x.get("own", []): sim.status(b, y[0], y[1], y[2] if y.size() > 2 else 0.0, b)
+		return
+
+static func stream(sim: Sim, b: Body, dt: float) -> void:
+	var s := b.stream; s.t -= dt
+	if s.t > 0.0: return
+	s.t += s.gap; s.left -= 1
+	var a: Dictionary = s.a
+	if a.has("snd"): sim.snd(a.snd, b.pos)
+	match a.kind:
+		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
+		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
+		"nova":
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color)])
+			for t in sim.bodies: if t != b and t.alive and t.pos.distance_to(b.pos) < a.rad: sim.touch(b, t, a, (t.pos - b.pos).normalized())
+		"self": sim.touch(b, b, a, b.face)
+	if s.left <= 0: b.stream = {}
+
+static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and dashes under way
+	var m := b.move; var a: Dictionary = m.a
+	if m.kind == "dash":
+		var v: float = a.get("speed", 16.0) * dt
+		var to: Vector2 = b.pos + m.dir * v
+		b.vel = m.dir * a.get("speed", 16.0) * 0.5
+		if sim.map.solid(to, b.r * 0.8): m.left = 0.0
+		else: b.pos = to; m.left -= v
+		if a.has("dmg") or a.has("fx"):
+			for t in sim.foes(b):
+				if t.id in m.hit or t.pos.distance_to(b.pos) > t.r + b.r + 0.25: continue
+				m.hit.append(t.id)
+				if t.untouchable(): continue
+				sim.touch(b, t, a, m.dir, 1.0, true)
+				if a.get("stop", false): m.left = 0.0
+		if m.left <= 0.0: b.move = {}; b.pos = sim.map.spot(b.pos, b.r); _land(sim, b, m)
+		return
+	m.t += dt
+	b.pos = Vector2(m.from).lerp(m.to, minf(1.0, m.t / m.all)); b.vel = Vector2.ZERO
+	if m.t >= m.all: b.pos = m.to; b.move = {}; _land(sim, b, m)
+
+static func _land(sim: Sim, b: Body, m: Dictionary) -> void:
+	if m.a.has("land"): go(sim, b, m.slot, m.a.land)

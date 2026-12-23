@@ -1,0 +1,243 @@
+class_name Hud
+extends Control
+## Everything drawn over the arena: health bars, abilities, score, numbers, boon cards.
+signal boon(i: int)
+var sim: Sim
+var view: View
+var me := -1
+var nums: Array = []             # {pos, text, col, t, v, size, id, kind, sum}
+var feed: Array = []
+var says: Array = []
+var word := ""; var word_t := 0.0; var word_all := 1.0; var word_col := Look.GOLD
+var ult := {}                    # {name, by, t, col, hero}
+var hurt_t := 0.0
+var lag := {}                    # id -> health a moment ago, for the bar that trails behind
+var show_score := false
+var show_help := false
+var cards: Array[Rect2] = []
+var hover := -1
+var deny := {}                   # slot -> flash when it can't be used
+var ready_t := {}                # slot -> glow when it comes back
+var hint := ""
+var last_say := ""
+const NAMES := {"stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden"}
+
+func setup(s: Sim, v: View, who: int) -> void:
+	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
+
+func _process(dt: float) -> void:
+	for n in nums: n.t += dt; n.pos.y -= dt * (46.0 if n.t < 0.25 else 20.0)
+	nums = nums.filter(func(n): return n.t < 0.9)
+	for l in [feed, says]:
+		for x in l: x.t -= dt
+	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0)
+	word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
+	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
+	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
+	for k in ready_t.keys(): ready_t[k] -= dt; if ready_t[k] <= 0.0: ready_t.erase(k)
+	for b in sim.bodies:
+		var h: float = lag.get(b.id, b.hp); lag[b.id] = b.hp if b.hp > h else move_toward(h, b.hp, dt * maxf(40.0, (h - b.hp) * 3.0))
+	queue_redraw()
+
+# ------------------------------------------------------------------ told by the view
+func number(id: int, amt: float, kind: String) -> void:
+	if not Settings.numbers: return
+	var words := {"block": "Blocked", "counter": "Countered"}
+	var dot := kind in ["burn", "rot", "venom", "ring", "heal"]
+	for n in nums:   # small ticks add up into one number
+		if n.id == id and n.kind == kind and dot and n.t < 0.55: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.2); return
+	if amt < 0.5 and not words.has(kind) and not dot: return
+	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(kind, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
+	nums.append({"pos": Vector2(randf_range(-26, 26), randf_range(-8, 8)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": clampi(20 + int(amt * 0.45), 20, 40) if not words.has(kind) else 22, "id": id, "kind": kind, "sum": amt})
+func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
+func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
+func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
+func fell(b: Body, by: Body) -> void: feed.append({"who": b, "by": by, "t": 5.0})
+func round_start(n: int) -> void: feed.clear(); big("Round %d" % n, 1.6)
+func won(team: int) -> void:
+	if team < 0: big("Nobody left standing", 3.0, Look.CREAM)
+	else: big("Round won" if view.kin(team) else "Round lost", 3.0, View.KIN.lightened(0.3) if view.kin(team) else View.FOE.lightened(0.2))
+
+# ------------------------------------------------------------------ drawing
+func txt(p: Vector2, t: String, sz: int, c: Color, align := 0, f: Font = null, edge := true) -> void:   # align: 0 centre, -1 left, 1 right
+	var fo := f if f else Look.bold; var w := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	var at := Vector2(p.x - (w * 0.5 if align == 0 else (w if align == 1 else 0.0)), p.y)
+	if edge: draw_string_outline(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, maxi(4, sz / 5), Color(0.05, 0.05, 0.09, 0.85 * c.a))
+	draw_string(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
+func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -> float:
+	draw_multiline_string(Look.font, p, t, HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT, w, sz, -1, c); return Look.font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, sz).y
+
+func _draw() -> void:
+	if sim == null or view == null or view.cam == null: return
+	for f in view.men: _over(f)
+	_numbers(); _top(); _feed()
+	if me >= 0: _bar(); _edges()
+	_words()
+	if me >= 0 and sim.state == Sim.BOON: _boons()
+	if show_score: _score()
+	if show_help and me >= 0: _help()
+	if hint and sim.state == Sim.FIGHT: var w := Look.font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; draw_rect(Rect2(size.x * 0.5 - w * 0.5 - 16, size.y - 252, w + 32, 36), Color(0.06, 0.07, 0.11, 0.85)); txt(Vector2(size.x * 0.5, size.y - 227), hint, 20, Look.CREAM, 0, Look.font, false)
+	if me >= 0 and not show_score and sim.state in [Sim.FIGHT, Sim.READY] and not Settings.pad: _cursor()
+
+func screen(p: Vector3) -> Vector2: return view.cam.unproject_position(p)
+
+func _over(f: Fighter) -> void:
+	var b := f.b
+	if not b.alive or (b.has("hide") and not view.kin(b.team)): return
+	var at := screen(f.position + Vector3.UP * (b.d.h + 0.45)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
+	if at.x < -80 or at.x > size.x + 80 or at.y < -20 or at.y > size.y + 40: return
+	var r := Rect2(at - Vector2(w * 0.5, h), Vector2(w, h)); var c := Color(0.45, 0.88, 0.45) if b.id == me else view.team_col(b.team)
+	draw_rect(r.grow(2), Color(0.04, 0.04, 0.07, 0.92)); var full: float = maxf(b.max_hp, b.hp + b.amount("shield"))
+	var x := func(v: float) -> float: return w * clampf(v / full, 0, 1)
+	draw_rect(Rect2(r.position, Vector2(x.call(b.cap), h)), Color(0.33, 0.33, 0.38))                  # what can still be mended
+	draw_rect(Rect2(r.position, Vector2(x.call(lag.get(b.id, b.hp)), h)), Color(1, 0.92, 0.8))
+	draw_rect(Rect2(r.position, Vector2(x.call(b.hp), h)), c); draw_rect(Rect2(r.position, Vector2(x.call(b.hp), h * 0.35)), c.lightened(0.25))
+	if b.has("shield"): draw_rect(Rect2(r.position + Vector2(x.call(b.hp), 0), Vector2(x.call(b.amount("shield")), h)), Color(0.85, 0.93, 1))
+	for k in range(1, int(full / 50.0) + 1): draw_rect(Rect2(r.position + Vector2(x.call(k * 50.0), 0), Vector2(1.5, h * 0.55)), Color(0, 0, 0, 0.55))
+	if view.kin(b.team): draw_rect(Rect2(r.position + Vector2(-2, h + 2), Vector2(w + 4, 5)), Color(0.04, 0.04, 0.07, 0.92)); draw_rect(Rect2(r.position + Vector2(0, h + 2), Vector2(w * b.energy / 100.0, 3)), Color(1, 0.82, 0.35))
+	if b.id != me: txt(at + Vector2(0, -h - 7), b.name, 15, c.lightened(0.55), 0, Look.font)
+	var y := at.y + 9.0 + (6.0 if view.kin(b.team) else 0.0)
+	if b.cast and b.cast.all > 0.15:
+		var cw := w * 0.86; draw_rect(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); draw_rect(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
+	for n in NAMES:
+		if not b.has(n): continue
+		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide"]
+		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
+		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); draw_rect(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break
+
+func _numbers() -> void:
+	for n in nums:
+		if n.sum < 0.5 and not n.kind in ["block", "counter"]: continue
+		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos
+		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
+		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1)))
+
+func face(hero: String, r: Rect2, dim := false) -> void:
+	draw_rect(r, Color(Heroes.DATA[hero].color.darkened(0.6), 1.0) if not dim else Color(0.12, 0.12, 0.14))
+	if Look.faces.has(hero): draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38) if dim else Color.WHITE)
+
+func _top() -> void:
+	var cx := size.x * 0.5
+	if sim.practice: txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); return
+	draw_rect(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
+	var left := Sim.CLOSE_AT - sim.clock; var fight := sim.state == Sim.FIGHT
+	txt(Vector2(cx, 45), ("%d:%02d" % [int(ceilf(left)) / 60, int(ceilf(left)) % 60] if left > 0 else "Closing") if fight else "Round %d" % sim.round_n, 28 if fight and left > 0 else 20, Color(1, 0.55, 0.5) if fight and left < 10.0 else Look.CREAM)
+	for side in 2:
+		var team := view.side() if side == 0 else 1 - view.side(); var s := -1.0 if side == 0 else 1.0
+		for k in Sim.TO_WIN:
+			var p := Vector2(cx + s * (76 + k * 26), 35); var on: bool = sim.score[team] > k
+			draw_set_transform(p, PI / 4, Vector2.ONE); draw_rect(Rect2(-9, -9, 18, 18), Color(0.05, 0.05, 0.08, 0.9)); draw_rect(Rect2(-7, -7, 14, 14), view.team_col(team) if on else Color(0.24, 0.25, 0.3)); draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+		var i := 0
+		for b in sim.bodies:
+			if b.team != team: continue
+			var r := Rect2(cx + s * (168 + i * 58) - (50 if side == 0 else 0), 10, 50, 50); draw_rect(r.grow(2), view.team_col(team) if b.alive else Color(0.15, 0.15, 0.18)); face(b.hero, r, not b.alive)
+			if b.alive: draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * b.hp / b.max_hp, 5)), Color(0.5, 0.95, 0.5))
+			if b.alive and b.energy >= 100.0: draw_rect(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
+			i += 1
+
+func _feed() -> void:
+	var y := 90.0
+	for x in feed:
+		var a := clampf(x.t, 0, 1); var r := Rect2(size.x - 176, y, 160, 44); draw_rect(r, Color(0.06, 0.07, 0.11, 0.8 * a))
+		if x.by: face(x.by.hero, Rect2(r.position + Vector2(6, 4), Vector2(36, 36)))
+		txt(r.position + Vector2(80, 29), "felled" if x.by else "fell", 16, Look.CREAM, 0, Look.font); face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), true)
+		draw_rect(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
+	y = 96.0
+	for x in says: txt(Vector2(size.x * 0.5, y), x.text, 20, Color(x.col.lightened(0.35), clampf(x.t, 0, 1))); y += 26
+
+func _words() -> void:
+	if word_t > 0.0 and sim.state != Sim.BOON:
+		var a := clampf(word_t * 3.0, 0, 1); var k := 1.0 + maxf(0.0, word_t - word_all + 0.12) * 3.0
+		txt(Vector2(size.x * 0.5, size.y * 0.3), word, int(64 * k), Color(word_col, a), 0, Look.title_font)
+	if ult:
+		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var x := 30.0 - slide if mine else size.x - 390.0 + slide; var y := size.y * 0.2
+		draw_rect(Rect2(x, y, 360, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); draw_rect(Rect2(x, y, 360, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60))
+		txt(Vector2(x + 80, y + 32), Heroes.DATA[ult.hero].name, 17, Color(Look.DIM, a), -1, Look.font); txt(Vector2(x + 80, y + 58), ult.name, 25, Color(ult.col.lightened(0.3), a), -1)
+
+const SHOW := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
+func slot_rect(i: int) -> Rect2:
+	var s := 62.0; var gap := 10.0; var w := SHOW.size() * s + (SHOW.size() - 1) * gap + 28.0
+	return Rect2(size.x * 0.5 - w * 0.5 + i * (s + gap) + (14.0 if i >= 6 else 0.0) + (14.0 if i >= 8 else 0.0), size.y - 104, s, s)
+
+func _bar() -> void:
+	var b := sim.bodies[me]; var first := slot_rect(0); var last := slot_rect(SHOW.size() - 1); var w := last.end.x - first.position.x
+	# health and energy
+	var hy := first.position.y - 46.0; var r := Rect2(first.position.x, hy, w, 20); draw_rect(r.grow(3), Color(0.05, 0.05, 0.08, 0.9))
+	var full := maxf(b.max_hp, b.hp + b.amount("shield")); draw_rect(Rect2(r.position, Vector2(w * b.cap / full, 20)), Color(0.33, 0.33, 0.38)); draw_rect(Rect2(r.position, Vector2(w * b.hp / full, 20)), Color(0.4, 0.8, 0.42) if b.hp > b.max_hp * 0.3 else Color(0.95, 0.4, 0.35))
+	if b.has("shield"): draw_rect(Rect2(r.position + Vector2(w * b.hp / full, 0), Vector2(w * b.amount("shield") / full, 20)), Color(0.85, 0.93, 1))
+	txt(r.get_center() + Vector2(0, 7), "%d / %d" % [ceili(b.hp), roundi(b.max_hp)], 17, Color.WHITE)
+	var ey := hy + 26.0; draw_rect(Rect2(first.position.x - 3, ey - 1, w + 6, 12), Color(0.05, 0.05, 0.08, 0.9))
+	for k in 4: var seg := (w - 9.0) / 4.0; var x := first.position.x + k * (seg + 3.0); draw_rect(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); draw_rect(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < 100.0 else Color(1, 0.93, 0.6))
+	for i in SHOW.size():
+		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence")); var c: Color = b.d.color
+		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s
+		draw_rect(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); draw_rect(q, Color(0.13, 0.14, 0.2) if ok else Color(0.08, 0.08, 0.1))
+		Icons.draw(self, b.hero, s, q.get_center(), 23, c.lightened(0.25) if ok else Color(0.42, 0.42, 0.46))
+		var cd: float = b.cd[s]
+		if cd > 0.0 and s != "m1" and not (a.kind == "seed" and b.seed_at != Vector2.INF):
+			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); draw_rect(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.62)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % cd, 26, Color.WHITE)
+		if ready_t.has(s): draw_rect(q, Color(1, 1, 0.9, ready_t[s] * 1.6))
+		if deny.has(s): draw_rect(q, Color(1, 0.25, 0.2, deny[s] * 1.6))
+		if b.cost(s) > 0.0 and s != "f": txt(q.position + Vector2(q.size.x - 5, 16), str(int(b.cost(s))), 14, Color(1, 0.8, 0.35) if not poor else Color(0.95, 0.45, 0.4), 1)
+		var key := Settings.key_name(s); draw_rect(Rect2(q.position.x, q.end.y + 6, q.size.x, 20), Color(0.05, 0.05, 0.08, 0.85)); txt(Vector2(q.get_center().x, q.end.y + 21), key, 15, Look.CREAM, 0, Look.bold, false)
+	var bx := first.position.x - 86.0; face(b.hero, Rect2(bx, hy - 2, 74, 74), not b.alive); draw_rect(Rect2(bx, hy - 2, 74, 74), b.d.color, false, 2)
+	if b.boons: txt(Vector2(last.end.x + 16, first.position.y - 20), "Boons", 15, Look.GOLD, -1, Look.bold); for k in b.boons.size(): txt(Vector2(last.end.x + 16, first.position.y + 2 + k * 20), b.boons[k], 15, Look.CREAM, -1, Look.font)
+	if not b.alive and sim.state == Sim.FIGHT: txt(Vector2(size.x * 0.5, first.position.y - 66), "You have fallen. The round goes on.", 22, Look.CREAM)
+
+func _edges() -> void:   # struck, or badly hurt
+	var b := sim.bodies[me]; var a := hurt_t * 0.9 + (0.16 + 0.08 * sin(sim.time * 5.0) if b.alive and b.hp < b.max_hp * 0.25 else 0.0)
+	if sim.state == Sim.FIGHT and b.pos.distance_to(sim.map.orb) > sim.ring: a = 0.45
+	if a <= 0.0: return
+	for k in 5: draw_rect(Rect2(Vector2.ONE * k * 9, size - Vector2.ONE * k * 18), Color(0.85, 0.15, 0.12, a * (1.0 - k * 0.2)), false, 9)
+	for f in view.men:   # arrows to foes off the screen are left out on purpose: you hear them instead
+		pass
+
+func _cursor() -> void:
+	var p := get_local_mouse_position(); var c := Look.CREAM
+	for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(p + v * 6, p + v * 15, Color(0, 0, 0, 0.8), 5); draw_line(p + v * 7, p + v * 14, c, 2)
+	draw_rect(Rect2(p - Vector2.ONE * 2, Vector2.ONE * 4), Look.GOLD)
+
+func _boons() -> void:
+	var b := sim.bodies[me]; cards.clear()
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.06, 0.45))
+	txt(Vector2(size.x * 0.5, size.y * 0.2), "Choose a boon" if b.offer else "Waiting for the others", 44, Look.GOLD, 0, Look.title_font); txt(Vector2(size.x * 0.5, size.y * 0.2 + 34), "It lasts for the whole match  ·  %d s" % ceili(sim.clock), 19, Look.CREAM, 0, Look.font)
+	var w := 320.0; var n := b.offer.size()
+	for i in n:
+		var r := Rect2(size.x * 0.5 - (n * w + (n - 1) * 24) * 0.5 + i * (w + 24), size.y * 0.32, w, 220); cards.append(r); var on := hover == i
+		draw_rect(r.grow(3), Look.GOLD if on else Color(0.42, 0.4, 0.34)); draw_rect(r, Color(0.17, 0.19, 0.28) if on else Color(0.1, 0.12, 0.18))
+		var x: Dictionary = b.offer[i]; var slot: String = str(x.do[0]).get_slice(".", 0)
+		if b.abil.has(slot): Icons.draw(self, b.hero, slot, r.position + Vector2(w * 0.5, 52), 27, b.d.color.lightened(0.25))
+		else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Look.GOLD)
+		txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Look.CREAM, 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Look.DIM.lightened(0.2), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Look.GOLD, 0, Look.bold, false)
+
+func _gui_input(_e: InputEvent) -> void: pass
+func point(p: Vector2) -> void:
+	hover = -1
+	for i in cards.size(): if cards[i].has_point(p): hover = i
+func press(p: Vector2) -> bool:
+	if me < 0 or sim.state != Sim.BOON or sim.bodies[me].offer.is_empty(): return false
+	point(p)
+	if hover < 0: return false
+	Sfx.ui("click"); boon.emit(hover); return true
+
+func _score() -> void:
+	var w := 860.0; var at := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.2); draw_rect(Rect2(at, Vector2(w, 90 + sim.bodies.size() * 46)), Color(0.06, 0.07, 0.11, 0.94)); table(at + Vector2(24, 20), w - 48)
+
+func table(at: Vector2, w: float) -> void:
+	var cols := [["Felled", "kills"], ["Falls", "falls"], ["Damage", "dmg"], ["Mended", "heal"], ["Orbs", "orbs"]]
+	for i in cols.size(): txt(at + Vector2(w - 480 + i * 104, 22), cols[i][0], 16, Look.DIM, 0, Look.font, false)
+	var y := 36.0
+	for t in 2:
+		var team := view.side() if t == 0 else 1 - view.side()
+		for b in sim.bodies:
+			if b.team != team: continue
+			draw_rect(Rect2(at + Vector2(0, y), Vector2(w, 42)), Color(view.team_col(team), 0.2 if b.id != me else 0.38)); face(b.hero, Rect2(at + Vector2(6, y + 3), Vector2(36, 36))); txt(at + Vector2(54, y + 28), b.name + ("  (you)" if b.id == me else ""), 19, Look.CREAM, -1, Look.bold, false)
+			for i in cols.size(): txt(at + Vector2(w - 480 + i * 104, y + 28), str(roundi(b.tally[cols[i][1]])), 19, Look.CREAM, 0, Look.font, false)
+			y += 46
+		y += 8
+
+func _help() -> void:
+	var b := sim.bodies[me]; var w := 760.0; var at := Vector2(24, 84); draw_rect(Rect2(at, Vector2(w, 44 + SHOW.size() * 70)), Color(0.06, 0.07, 0.11, 0.93)); txt(at + Vector2(18, 32), b.d.name, 26, Look.GOLD, -1, Look.title_font, false)
+	for i in SHOW.size():
+		var a: Dictionary = b.abil[SHOW[i]]; var y := 46.0 + i * 70; Icons.draw(self, b.hero, SHOW[i], at + Vector2(40, y + 28), 20, b.d.color.lightened(0.25))
+		txt(at + Vector2(76, y + 18), "%s  [%s]" % [a.name, Settings.key_name(SHOW[i])], 18, Look.CREAM, -1, Look.bold, false); txt(at + Vector2(w - 16, y + 18), Heroes.facts(a), 14, Look.GOLD, 1, Look.font, false); para(at + Vector2(76, y + 40), a.text, 16, Look.DIM.lightened(0.2), w - 96)

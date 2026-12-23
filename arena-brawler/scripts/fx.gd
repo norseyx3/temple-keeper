@@ -1,0 +1,281 @@
+class_name Fx
+## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
+const LOOK_COL := {"drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
+	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
+	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
+	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.42, 0.5, 0.95), "monkey": Color(1, 0.75, 0.3), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38)}
+static var off := false          # headless tests
+static var mats := {}
+static var numbers: Callable     # the HUD takes over floating text
+
+static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
+	var k := [c, alpha]
+	if not mats.has(k):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(c.r, c.g, c.b, alpha)
+		if alpha < 1.0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mats[k] = m
+	return mats[k]
+
+static func plain(c: Color) -> StandardMaterial3D:
+	var k := ["p", c]
+	if not mats.has(k):
+		var m := StandardMaterial3D.new(); m.albedo_color = c; m.roughness = 1.0; m.metallic_specular = 0.1
+		mats[k] = m
+	return mats[k]
+
+static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size
+	mi.mesh = b; mi.material_override = glow(c) if lit else plain(c); mi.position = at
+	return mi
+
+static func water(c: Color, a: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = _shader("water", "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix;
+uniform vec4 col : source_color; uniform float a;
+varying vec3 p; void vertex(){ p = VERTEX; }
+void fragment(){ vec2 q = floor(vec2(p.x + p.z, p.y) * 5.0) / 5.0; float w = sin(q.x * 3.0 + TIME * 2.0) + sin(q.y * 4.0 - TIME * 4.0 + q.x); ALBEDO = col.rgb * (0.85 + 0.2 * step(0.9, w)); ALPHA = a + 0.25 * step(0.9, w); }")
+	m.set_shader_parameter("col", c); m.set_shader_parameter("a", a)
+	return m
+
+static var shaders := {}
+static func _shader(n: String, code: String) -> Shader:
+	if not shaders.has(n):
+		var s := Shader.new(); s.code = code; shaders[n] = s
+	return shaders[n]
+
+static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
+	if not l[0] in ["disc", "cloud", "vapour", "flowers", "thorns", "block"]: return Node3D.new()
+	return Fx.new().callv(l[0], l.slice(1))
+
+# --- the look of thrown things ---
+static func shot(look: String) -> Node3D:
+	var n := Node3D.new()
+	if off: return n
+	var c: Color = LOOK_COL.get(look, Color.WHITE)
+	match look:
+		"bolt":
+			for i in 3: n.add_child(block(Vector3(0.1, 0.1, 0.42), c.lightened(0.3), Vector3(0.09 * (i % 2) - 0.045, 0.07 * (1 - i % 2), (i - 1) * 0.36), true))
+		"water": n.add_child(block(Vector3(0.18, 0.18, 0.8), c, Vector3.ZERO, true))
+		"wave":
+			n.add_child(block(Vector3(1.1, 0.5, 0.4), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.7, 0.8, 0.3), c.lightened(0.3), Vector3(0, 0.1, 0.25), true))
+		"arrow":
+			n.add_child(block(Vector3(0.05, 0.05, 1.0), Color(0.6, 0.45, 0.3))); n.add_child(block(Vector3(0.1, 0.1, 0.2), Color(0.9, 0.9, 0.85), Vector3(0, 0, -0.55), true)); n.add_child(block(Vector3(0.18, 0.03, 0.22), c, Vector3(0, 0, 0.42), true))
+		"spear":
+			n.add_child(block(Vector3(0.08, 0.08, 2.4), Color(0.55, 0.4, 0.28))); n.add_child(block(Vector3(0.2, 0.08, 0.5), Color(0.95, 0.9, 0.8), Vector3(0, 0, -1.35), true))
+		"rock": n.add_child(block(Vector3(0.9, 0.8, 0.9), Color(0.5, 0.46, 0.4))); n.add_child(block(Vector3(0.6, 1.0, 0.7), Color(0.42, 0.39, 0.34), Vector3(0.12, 0, 0.1)))
+		"note":
+			n.add_child(block(Vector3(0.2, 0.15, 0.12), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.05, 0.42, 0.05), c, Vector3(0.09, 0.2, 0), true)); n.add_child(block(Vector3(0.17, 0.07, 0.05), c, Vector3(0.16, 0.4, 0), true))
+		"lullaby":
+			n.add_child(block(Vector3(0.4, 0.3, 0.2), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.09, 0.8, 0.09), c, Vector3(0.17, 0.4, 0), true)); n.add_child(block(Vector3(0.34, 0.13, 0.09), c, Vector3(0.32, 0.75, 0), true))
+		"apple": n.add_child(block(Vector3(0.34, 0.34, 0.34), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.06, 0.14, 0.06), Color(0.4, 0.3, 0.2), Vector3(0, 0.22, 0)))
+		"discus", "sun":
+			n.add_child(block(Vector3(0.62, 0.08, 0.3), c, Vector3.ZERO, look == "sun")); n.add_child(block(Vector3(0.3, 0.08, 0.62), c, Vector3.ZERO, look == "sun")); n.add_child(block(Vector3(0.5, 0.08, 0.5), c.darkened(0.12), Vector3.ZERO, look == "sun")); n.add_child(block(Vector3(0.2, 0.13, 0.2), Color(0.6, 0.42, 0.25)))
+			if look == "sun": n.scale = Vector3.ONE * 1.5
+			var s := Node3D.new(); s.add_child(n); n = s
+			n.get_child(0).rotation.x = 0.0
+		"chisel": n.add_child(block(Vector3(0.09, 0.05, 0.5), Color(0.2, 0.2, 0.28))); n.add_child(block(Vector3(0.05, 0.06, 0.3), c, Vector3(0, 0, -0.25), true))
+		"chain":
+			for i in 5: n.add_child(block(Vector3(0.22 if i % 2 else 0.08, 0.08 if i % 2 else 0.22, 0.24), c, Vector3(0, 0, i * 0.26), true))
+		"monkey":
+			n.add_child(block(Vector3(0.36, 0.34, 0.36), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.24, 0.2, 0.12), c.lightened(0.5), Vector3(0, -0.03, -0.2), true)); n.add_child(block(Vector3(0.08, 0.08, 0.6), c, Vector3(0, 0.12, 0.42), true))
+			for s in [-1, 1]: n.add_child(block(Vector3(0.12, 0.14, 0.06), c.lightened(0.3), Vector3(0.23 * s, 0.05, 0), true))
+		"drum":
+			for z in [-0.35, 0.35]: n.add_child(block(Vector3(1.35, 1.35, 0.12), Color(0.95, 0.9, 0.78), Vector3(0, 0, z), true))
+			n.add_child(block(Vector3(1.5, 1.5, 0.6), Color(0.6, 0.18, 0.2))); n.add_child(block(Vector3(1.56, 0.2, 0.62), c, Vector3.ZERO, true))
+		"petal":
+			n.add_child(block(Vector3(0.26, 0.06, 0.5), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.14, 0.08, 0.7), c.lightened(0.4), Vector3.ZERO, true))
+		"butterfly":
+			for s in [-1, 1]: var w := block(Vector3(0.34, 0.04, 0.36), c if s < 0 else c.lightened(0.15), Vector3(0.2 * s, 0.06, 0), true); w.rotation.z = 0.5 * s; n.add_child(w)
+			n.add_child(block(Vector3(0.07, 0.07, 0.4), Color(0.25, 0.18, 0.2)))
+		"glyph":
+			for k in 8: var a := TAU * k / 8.0; n.add_child(block(Vector3(0.14, 0.08, 0.14), c, Vector3(cos(a) * 0.36, 0, sin(a) * 0.36), true))
+			n.add_child(block(Vector3(0.16, 0.1, 0.4), c.lightened(0.5), Vector3.ZERO, true))
+		"needle":
+			n.add_child(block(Vector3(0.06, 0.06, 0.7), Color(0.95, 0.92, 0.85), Vector3(0, 0, -0.1), true))
+			for i in 5: n.add_child(block(Vector3(0.05, 0.05, 0.22), c, Vector3(0.09 * (i % 2) - 0.045, 0, 0.35 + i * 0.2), true))
+		"thread":
+			for i in 9: n.add_child(block(Vector3(0.1, 0.1, 0.32), c, Vector3(0.16 * sin(i * 1.4), 0, i * 0.28), true))
+		"cake": n.add_child(block(Vector3(0.46, 0.22, 0.32), c)); n.add_child(block(Vector3(0.32, 0.22, 0.46), c)); n.add_child(block(Vector3(0.24, 0.26, 0.24), c.lightened(0.35), Vector3.ZERO, true))
+		"owl":
+			n.add_child(block(Vector3(0.3, 0.3, 0.5), c.darkened(0.3))); n.add_child(block(Vector3(0.34, 0.3, 0.26), c, Vector3(0, 0.12, -0.3), true)); n.add_child(block(Vector3(0.95, 0.06, 0.34), c.darkened(0.15), Vector3(0, 0.08, 0.05), true))
+			for s in [-1, 1]: n.add_child(block(Vector3(0.1, 0.1, 0.05), Color(1, 0.85, 0.35), Vector3(0.09 * s, 0.16, -0.45), true))
+		"thorn": n.add_child(block(Vector3(0.07, 0.07, 0.42), c, Vector3.ZERO, true))
+		"venom": n.add_child(block(Vector3(0.1, 0.1, 0.34), c, Vector3.ZERO, true))
+		_: # orbs of soul, rot, omen, ink
+			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))
+	return Art.swap(n, "shot_" + look)
+
+# --- marks on the ground ---
+static func _flat(r: float, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2.ONE * r * 2.0
+	mi.mesh = q; mi.material_override = m; mi.position.y = 0.07; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+const DISC := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 col : source_color = vec4(1.0); uniform float fill = 0.22; uniform float px = 24.0;
+void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
+ float a = atan(q.y, q.x); float dash = step(0.0, sin(a * 10.0 + TIME * 0.8)); ALBEDO = col.rgb; ALPHA = max(ring * (0.55 + 0.4 * dash), step(d, 1.0) * fill) * col.a; }"
+static func disc(r: float, c: Color, _team := 0) -> Node3D:
+	if off: return Node3D.new()
+	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 12.0, 16.0, 96.0))
+	return _flat(r, m)
+static func point_ring(r: float) -> MeshInstance3D:
+	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("fill", 0.1); m.set_shader_parameter("px", 96.0)
+	return _flat(r, m)
+static func pillar() -> MeshInstance3D:   # a shaft of light over the lit altar, seen across the map
+	var mi := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.7; c.bottom_radius = 0.7; c.height = 40.0; c.radial_segments = 8; c.cap_top = false; c.cap_bottom = false
+	mi.mesh = c; mi.position.y = 21.5; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = _shader("pillar", "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+uniform vec4 col : source_color = vec4(1.0); uniform float power = 0.4;
+void fragment(){ ALBEDO = col.rgb; float near = smoothstep(9.0, 26.0, length(VERTEX)); ALPHA = near * power * pow(UV.y * 2.0, 0.7) * 0.55 * (0.85 + 0.15 * sin(TIME * 2.0 + UV.y * 30.0)); }")
+	mi.material_override = m
+	return mi
+
+static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
+	var tw := n.create_tween()
+	if grow != Vector3.ZERO: tw.tween_property(n, "scale", grow, secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	else: tw.tween_interval(secs)
+	tw.tween_callback(n.queue_free)
+
+static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if off: return
+	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
+	_fade(n, 0.45, Vector3.ONE)
+	var mm: ShaderMaterial = n.material_override
+	n.create_tween().tween_method(func(a): mm.set_shader_parameter("col", Color(c, a)), 1.0, 0.0, 0.45).set_ease(Tween.EASE_IN)
+
+static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if off: return
+	ring(m, at, r, c)
+	for i in 14:
+		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
+		var b := block(Vector3(0.5, randf_range(0.5, 1.3), 0.5), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.7, sin(a) * d))
+		m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
+		var tw := b.create_tween()
+		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
+		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
+
+# --- particles ---
+static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
+	if off: return
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size; b.material = glow(c); p.mesh = b
+	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
+	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
+	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
+	m.add_child(p); p.global_position = at; p.emitting = true
+	p.finished.connect(p.queue_free)
+static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
+static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
+	burst(m, at, c, n, speed, 0.16); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
+static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
+static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if off: return
+	burst(m, at, c, 14, r * 3.0, 0.16)
+	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
+	mi.material_override = glow(c, 0.35); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
+static func fire() -> CPUParticles3D:
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
+	p.amount = 28; p.lifetime = 0.9; p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 1.6; p.initial_velocity_max = 3.0; p.gravity = Vector3(0, 1.5, 0); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.05, 0.3)
+	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
+	return p
+static func fire_col(p: CPUParticles3D, c: Color) -> void:
+	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
+static func vapour(r: float, c: Color) -> Node3D:
+	if off: return Node3D.new()
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.45; b.material = glow(c, 0.3); p.mesh = b
+	p.amount = int(r * 9); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, r * 0.7)
+	return p
+static func cloud(at: Vector3, c: Color) -> Node3D:
+	var n := Node3D.new(); n.position = at
+	if not off:
+		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
+	return n
+static func flowers(r: float, n: int, c: Color) -> Node3D:
+	var o := Node3D.new()
+	if off: return o
+	for i in n:
+		var a := randf() * TAU; var d := sqrt(randf()) * r; var h := randf_range(0.25, 0.6); var at := Vector3(cos(a) * d, 0, sin(a) * d)
+		o.add_child(block(Vector3(0.05, h, 0.05), Color(0.35, 0.55, 0.3), at + Vector3.UP * h * 0.5)); o.add_child(block(Vector3(0.2, 0.24, 0.2), c.lightened(randf() * 0.3), at + Vector3.UP * h, true))
+	return o
+static func thorns(r: float) -> Node3D:
+	var o := Node3D.new()
+	if off: return o
+	for i in 16:
+		var a := randf() * TAU; var d := sqrt(randf()) * r; var h := randf_range(0.5, 1.3)
+		var b := block(Vector3(0.16, h, 0.16), Color(0.36, 0.5, 0.26), Vector3(cos(a) * d, h * 0.4, sin(a) * d)); b.rotation = Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)); o.add_child(b)
+	return o
+
+# --- lines ---
+static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
+	if off or a.distance_to(b) < 0.1: return
+	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
+	_fade(n, secs)
+static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:
+	if off: return
+	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
+	for i in range(1, n + 1):
+		var q := a.lerp(b, float(i) / n)
+		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
+		beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
+	spark(m, b, Color(0.75, 0.9, 1))
+static func strike(m: Node3D, at: Vector3, r: float) -> void:
+	if off: return
+	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
+static func trail(f: Fighter, secs: float, c: Color) -> void:
+	if off: return
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.18; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
+	p.amount = 40; p.lifetime = 0.5; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
+	f.add_child(p)
+	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
+# --- made for the arena ---
+const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0;
+void fragment(){ float cut = floor(UV.x * 14.0) / 14.0; float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
+static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24) -> void:   # the sweep of a blow, seen from above
+	if off: return
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 14; var half := deg_to_rad(cone_) * 0.5
+	for i in n:
+		var q := []
+		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:
+			var a: float = half - half * 2.0 * k[0] / n; var r := lerpf(reach * 0.3, reach, k[1]); q.append([Vector3(-sin(a) * r, 0, -cos(a) * r), Vector2(float(k[0]) / n, k[1])])
+		for v in q: st.set_uv(v[1]); st.add_vertex(v[0])
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
+	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
+
+static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -> void:   # a staff that is suddenly much longer
+	if off: return
+	var o := Node3D.new(); m.add_child(o); o.position = at; o.rotation.y = yaw
+	o.add_child(block(Vector3(0.2, 0.2, 1.0), Color(0.24, 0.22, 0.3), Vector3(0, 0, -0.5))); o.add_child(block(Vector3(0.3, 0.3, 0.12), c, Vector3(0, 0, -0.94), true)); o.scale = Vector3(1, 1, 0.5)
+	var tw := o.create_tween(); tw.tween_property(o, "scale:z", reach, 0.07).set_ease(Tween.EASE_OUT); tw.tween_interval(0.06); tw.tween_property(o, "scale:z", 0.3, 0.12); tw.tween_callback(o.queue_free)
+
+const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0;
+void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.7, d) * step(d, 1.0); float a = atan(q.y, q.x);
+ float teeth = step(0.55, sin(a * 24.0)) * step(1.0 - e * 4.0, d) * step(d, 1.0); float grow = step(d, prog); float lip = step(prog - e * 1.6, d) * grow * step(prog, 0.999);
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.26 + lip * 0.6 + step(d, 1.0) * 0.1, 0.0, 1.0) * col.a * strong; }"
+static func mark(r: float, c: Color) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)
+	var m := ShaderMaterial.new(); m.shader = _shader("mark", MARK); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 22.0, 24.0, 160.0))
+	return _flat(r, m)
+
+static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> void:   # how a marked spot goes off
+	if off: return
+	match what:
+		"strike": strike(m, at, r); boom(m, at + Vector3.UP * 0.4, r * 0.7, Color(0.75, 0.9, 1))
+		"petals": ring(m, at, r, c); petals(m, at + Vector3.UP * 0.3, Color(1, 0.55, 0.7), 30, r * 4.0)
+		"roots", "frost":
+			quake(m, at, r, Color(0.45, 0.7, 0.35) if what == "roots" else Color(0.7, 0.9, 1)); petals(m, at, Color(0.5, 0.75, 0.4) if what == "roots" else Color(0.8, 0.95, 1), 16)
+		"glyph", "written":
+			ring(m, at, r, c); burst(m, at, c.lightened(0.3), 20, 6.0)
+			for k in 8: var a := TAU * k / 8.0; beam(m, at + Vector3(cos(a) * r * 0.8, 0, sin(a) * r * 0.8), at + Vector3(cos(a) * r * 0.8, 2.2 if what == "glyph" else 5.0, sin(a) * r * 0.8), c, 0.16, 0.22)
+		"sunfall":
+			boom(m, at, r, Color(1, 0.75, 0.3)); ring(m, at, r, Color(1, 0.8, 0.4)); burst(m, at, Color(1, 0.7, 0.25), 60, 14.0, 0.24); beam(m, at + Vector3.UP * 26.0, at, Color(1, 0.85, 0.5), 0.7, 0.18)
+		"pillar":
+			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.5, 9.0, 1.5), Color(0.24, 0.22, 0.3), at + Vector3.UP * 4.5); m.add_child(o); o.add_child(block(Vector3(1.8, 1.2, 1.8), Color(1, 0.8, 0.35), Vector3(0, -3.8, 0), true))
+			var tw := o.create_tween(); tw.tween_interval(0.35); tw.tween_property(o, "position:y", 16.0, 0.25); tw.tween_callback(o.queue_free)
+		"dust": burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2); ring(m, at, r, Color(0.8, 0.75, 0.65))
+		_: boom(m, at, r, c); ring(m, at, r, c)

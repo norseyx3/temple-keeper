@@ -1,0 +1,231 @@
+class_name View
+extends Node3D
+## Shows a Sim: champions, shots, marks on the ground, the camera. It reads the match and never changes it.
+const KIN := Color(0.36, 0.66, 1.0)
+const FOE := Color(1.0, 0.36, 0.3)
+var sim: Sim
+var me := -1                     # whose eyes; -1 watches
+var arena: ArenaView
+var cam: Camera3D
+var men: Array[Fighter] = []
+var shots := {}                  # id -> node
+var zones := {}
+var cups: Array[Node3D] = []
+var orb: Node3D
+var orb_mark: MeshInstance3D
+var flood: MeshInstance3D
+var aim: MeshInstance3D; var spot: MeshInstance3D; var far: MeshInstance3D
+var focus := Vector3.ZERO
+var shake := 0.0
+var hud: Hud
+var cursor := Vector2.ZERO       # on the ground
+var showing := ""                # the ability being aimed
+var streak := {"by": -1, "n": 0, "t": 0.0}
+var dist := 21.0
+var still := false               # tests hold the camera
+
+func setup(s: Sim, who: int) -> void:
+	sim = s; me = who
+	arena = ArenaView.new(); add_child(arena); arena.build(sim.map)
+	cam = Camera3D.new(); cam.fov = 38.0; cam.far = 120.0; add_child(cam); cam.make_current()
+	var ear := AudioListener3D.new(); add_child(ear); ear.make_current(); ear.name = "Ear"
+	for b in sim.bodies:
+		var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if b.id != me else Color(1, 0.86, 0.4), b.id == me, kin(b.team)); men.append(f)
+	for c in sim.cups:
+		var n := Art.prop("cup")
+		if n == null:
+			n = Node3D.new(); n.add_child(Fx.block(Vector3(0.34, 0.12, 0.34), Color(0.86, 0.68, 0.32), Vector3(0, 0.1, 0))); n.add_child(Fx.block(Vector3(0.12, 0.25, 0.12), Color(0.86, 0.68, 0.32), Vector3(0, 0.28, 0))); n.add_child(Fx.block(Vector3(0.5, 0.3, 0.5), Color(0.92, 0.75, 0.38), Vector3(0, 0.52, 0))); n.add_child(Fx.block(Vector3(0.4, 0.06, 0.4), Color(0.5, 1.0, 0.6), Vector3(0, 0.68, 0), true))
+		n.position = Vector3(c.pos.x, 0, c.pos.y); add_child(n); cups.append(n)
+	orb = Art.prop("orb")
+	if orb == null:
+		orb = Node3D.new(); var core := Node3D.new(); orb.add_child(core)
+		for k in 3: var x := Fx.block(Vector3.ONE * 0.85, Color(1, 0.84, 0.4) if k else Color(1, 0.95, 0.75), Vector3(0, 1.0, 0), true); x.rotation = Vector3(k * 0.8, k * 1.1, k * 0.5); x.scale = Vector3.ONE * (1.0 - k * 0.12); orb.add_child(x)
+	orb.position = v3(sim.orb.pos); add_child(orb)
+	orb_mark = Fx.mark(1.15, Color(1, 0.84, 0.4)); add_child(orb_mark); orb_mark.position = v3(sim.orb.pos, 0.05)
+	flood = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(120, 120); flood.mesh = q; flood.position = v3(sim.map.orb, 0.16); var m := ShaderMaterial.new(); m.shader = Shader.new(); flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float r = 50.0; varying vec2 p; void vertex(){ p = VERTEX.xz; } void fragment(){ vec2 q = floor(p * 5.0) / 5.0; float a = atan(q.y, q.x); float d = length(q) + 0.18 * sin(a * 14.0 + TIME * 2.0); float w = step(0.8, sin(q.x * 2.0 + TIME * 1.6) + sin(q.y * 2.6 - TIME * 2.2)); ALBEDO = mix(vec3(0.38, 0.12, 0.42), vec3(0.75, 0.3, 0.6), w) + vec3(0.5, 0.35, 0.4) * step(d, r + 0.35); ALPHA = step(r, d) * (0.62 + 0.15 * w); }"
+	flood.material_override = m; add_child(flood)
+	aim = MeshInstance3D.new(); var ap := PlaneMesh.new(); ap.size = Vector2.ONE; aim.mesh = ap; aim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var am := ShaderMaterial.new(); am.shader = Shader.new()
+	am.shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, cull_disabled; uniform float power = 0.3; uniform vec4 col : source_color = vec4(1.0); void fragment(){ float side = step(0.38, abs(UV.x - 0.5)); ALBEDO = col.rgb; ALPHA = power * (0.28 + side * 0.6) * smoothstep(0.0, 0.12, UV.y) * mix(1.0, smoothstep(1.0, 0.88, UV.y), 0.0); }"
+	aim.material_override = am; add_child(aim)
+	spot = Fx.mark(1.0, Color(1, 0.95, 0.8)); add_child(spot); far = Fx.disc(1.0, Color(1, 1, 1, 0.35)); add_child(far); spot.visible = false; far.visible = false
+	focus = v3(sim.bodies[me].pos if me >= 0 else sim.map.orb); _camera(0.0, true)
+
+static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
+func side() -> int: return sim.bodies[me].team if me >= 0 else 0
+func kin(team: int) -> bool: return team == side()
+func team_col(team: int) -> Color: return KIN if kin(team) else FOE
+
+func ground_at(screen: Vector2) -> Vector2:
+	var o := cam.project_ray_origin(screen); var d := cam.project_ray_normal(screen)
+	var t := -o.y / d.y if absf(d.y) > 0.001 else 0.0
+	return Vector2(o.x + d.x * t, o.z + d.z * t)
+
+func _camera(dt: float, snap := false) -> void:
+	if still: return
+	var to := v3(sim.map.orb)
+	if me >= 0:
+		to = men[me].position; to.y = 0.0
+		if sim.bodies[me].alive: to += (v3(cursor) - to).limit_length(9.0) * Settings.ahead
+		elif sim.friends(sim.bodies[me]): to = men[sim.friends(sim.bodies[me])[0].id].position * Vector3(1, 0, 1)
+	else:
+		var n := 0; var c := Vector3.ZERO
+		for f in men: if f.b.alive: c += f.position; n += 1
+		if n: to = c / n
+	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * 7.0))
+	shake = maxf(0.0, shake - dt * 2.6)
+	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * shake * 0.3 if Settings.shake else Vector3.ZERO
+	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
+	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
+
+func _process(dt: float) -> void:
+	if sim == null: return
+	var k := Engine.get_physics_interpolation_fraction() if not get_tree().paused else 1.0
+	for f in men: f.follow(k, dt)
+	_camera(dt)
+	_shots(k, dt); _marks(dt); _aim()
+	for i in cups.size(): cups[i].visible = sim.cups[i].t <= 0.0; cups[i].rotation.y += dt
+	orb.visible = sim.orb.hp > 0.0; orb.rotation.y += dt * 1.2; orb.position.y = sin(sim.time * 2.0) * 0.12
+	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
+	flood.visible = sim.clock > Sim.CLOSE_AT - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
+
+func _shots(k: float, dt: float) -> void:
+	for s in sim.shots:
+		var n: Node3D = shots.get(s.id)
+		if n == null:
+			n = Fx.shot(s.look); add_child(n); shots[s.id] = n
+			if s.look != "drum":
+				var g := Fx.disc(maxf(s.rad, 0.25) + 0.12, Color(team_col(s.team), 0.8)); g.position.y = -0.92; n.add_child(g)
+		var p: Vector2 = s.was.lerp(s.pos, k); n.position = v3(p, 0.95)
+		var yaw := Fighter.yaw_of(s.dir)
+		if s.look in ["discus", "sun"]: n.rotation.y += dt * 20.0
+		elif s.look == "drum": n.rotation.y = yaw; n.get_child(0).rotation.x = 0.0
+		else: n.rotation.y = yaw
+		if s.look == "butterfly": n.position.y += sin(sim.time * 16.0 + s.id) * 0.18
+
+func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
+	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
+	match a.get("look", ""):
+		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
+		"ink", "vapour", "xibalba", "moon":
+			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7)}[a.look]
+			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.72; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
+			if a.look != "ink": o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
+		"bulb":
+			var p := Art.prop("bulb")
+			if p == null: p = Node3D.new(); p.add_child(Fx.block(Vector3(0.4, 0.3, 0.4), Color(0.5, 0.36, 0.5), Vector3(0, 0.15, 0))); p.add_child(Fx.block(Vector3(0.14, 0.4, 0.14), Color(0.4, 0.65, 0.35), Vector3(0, 0.45, 0)))
+			o.add_child(p)
+		"decoy":
+			var p := Art.prop("decoy")
+			if p == null:
+				var fm := FighterModel.new(); o.add_child(fm); var d: Dictionary = sim.bodies[z.by].d; fm.setup(d.model, d.h, d.top / 16.0); fm.set_rim(c); fm.rotation.y = Fighter.yaw_of(sim.bodies[z.by].face); fm.status("ink", true)
+			else: o.add_child(p)
+	if a.get("seed", false):
+		var p := Art.prop("seed"); o.add_child(p if p else Fx.block(Vector3(0.3, 0.36, 0.3), Color(0.85, 0.15, 0.25), Vector3(0, 0.3, 0), true))
+	return o
+
+func _marks(_dt: float) -> void:
+	for z in sim.zones:
+		var n: Node3D = zones.get(z.id)
+		if n == null:
+			n = Node3D.new(); add_child(n); zones[z.id] = n
+			if not (z.a.get("trap", false) and not kin(z.team)):   # their traps are for you to find... almost: see below
+				var g := Fx.mark(z.rad, team_col(z.team)); g.name = "Mark"; n.add_child(g)
+			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
+		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9))
+		var mk := n.get_node_or_null("Mark")
+		if mk:
+			var mm := (mk as MeshInstance3D).material_override as ShaderMaterial
+			mm.set_shader_parameter("prog", clampf(1.0 - z.delay / z.wait, 0.0, 1.0) if z.delay > 0.0 else 1.0); mm.set_shader_parameter("strong", 1.0 if z.delay > 0.0 else 0.75)
+		if z.delay <= 0.0 and not n.has_meta("up"): n.add_child(_ink(z)); n.set_meta("up", true)
+
+func _aim() -> void:   # your reach, and where an ability will land
+	aim.visible = false; spot.visible = false; far.visible = false
+	if me < 0 or not sim.bodies[me].alive or not sim.state in [Sim.FIGHT, Sim.READY]: return
+	var b := sim.bodies[me]; var s := showing if showing else str(b.cast.get("slot", ""))
+	var strong := s != ""
+	if s == "": s = "m1"
+	if not strong and not Settings.aim_line: return
+	var a: Dictionary = b.abil[s]; var at := men[me].position; at.y = 0.09
+	if a.kind in ["shot", "dash", "swing"]:
+		var long: float = a.get("range", a.get("reach", 5.0)); var w: float = a.get("rad", 0.3) * 2.0
+		if a.kind == "swing" and a.cone > 20.0:
+			far.visible = true; far.position = at; far.scale = Vector3.ONE * a.reach; return
+		aim.visible = true; aim.scale = Vector3(maxf(w, 0.45), 1, long); aim.rotation.y = Fighter.yaw_of(b.face); aim.position = at + v3(b.face) * long * 0.5
+		(aim.material_override as ShaderMaterial).set_shader_parameter("power", 0.55 if strong else 0.16)
+	elif a.has("range") and strong:
+		far.visible = a.range > 0.5; far.position = at; far.scale = Vector3.ONE * a.range
+		var r: float = a.get("rad", a.get("land", {}).get("rad", 0.6))
+		spot.visible = a.range > 0.5; spot.scale = Vector3.ONE * r; spot.position = v3(b.pos + (Vector2(b.cmd.aim) - b.pos).limit_length(a.range), 0.1)
+	elif a.has("rad") and strong: far.visible = true; far.position = at; far.scale = Vector3.ONE * a.rad
+
+# ------------------------------------------------------------------ what just happened
+func hear(events: Array) -> void:
+	for e in events:
+		match e[0]:
+			"snd": Sfx.at(self, e[1], v3(e[2], 1.0))
+			"fx": _fx(e[1], v3(e[2], 0.1), e[3])
+			"num": if hud: hud.number(e[1], e[2], e[3]); _hurt(e)
+			"cast":
+				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
+				if e[3] > 0.0: men[e[1]].model.attack(maxf(0.42, e[3] * 1.9), a.get("anim", "cast"))
+			"loose":
+				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
+				if b.cast_time(e[2]) <= 0.0 and a.has("anim"): men[e[1]].model.attack(0.45, a.anim)
+				if e[2] == "f":
+					shake = maxf(shake, 0.6); arena.cheer = 1.2; Fx.ring(self, v3(b.pos, 0.1), 3.0, b.d.color)
+					if hud: hud.call_out(b, a.name)
+				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, b.d.color)
+				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
+			"swing":
+				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)
+				if e[3] < 20.0: Fx.thrust(self, at, y, e[2], f.b.d.color)
+				else: Fx.arc(self, at, y, e[2] + 0.2, e[3], f.b.d.color.lightened(0.25) if e[4] else Color(1, 0.97, 0.88), 0.3 if e[4] else 0.22)
+			"pop":
+				if shots.has(e[1]): Fx.spark(self, shots[e[1]].position, Fx.LOOK_COL.get("arrow")); shots[e[1]].queue_free(); shots.erase(e[1])
+			"gone":
+				if zones.has(e[1]): zones[e[1]].queue_free(); zones.erase(e[1])
+			"fall":
+				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); Fx.burst(self, v3(b.pos, 1.0), b.d.color, 36, 7.0, 0.18)
+				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null)
+				if e[2] == me: Sfx.ui("kill")
+			"orb":
+				if e[1] >= 0 and hud: hud.notice("%s took the ambrosia" % ("Your side" if kin(e[1]) else "The other side"), team_col(e[1]))
+			"round": _clear(); if hud: hud.round_start(e[1])
+			"count":
+				Sfx.ui("tick" if e[1] else "horn"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
+			"closing":
+				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
+			"won":
+				arena.cheer = 3.0
+				if hud: hud.won(e[1])
+				Sfx.ui("altar_good" if e[1] >= 0 and kin(e[1]) else "altar_bad"); Music.play(MapData.ALL[sim.map.id].music)
+
+func _hurt(e: Array) -> void:
+	if e[3] != "hit" or e[2] < 1.0: return
+	men[e[1]].model.flash()
+	if e[1] == me: shake = maxf(shake, clampf(e[2] / 40.0, 0.2, 0.8)); if hud: hud.hurt_t = 0.3
+
+func _fx(n: String, at: Vector3, x) -> void:
+	match n:
+		"hit":
+			for f in men: if f.b.pos.distance_to(Vector2(at.x, at.z)) < 0.05: f.model.flinch(at - v3(x[0]), x[1] * 1.6)
+			Fx.burst(self, at + Vector3.UP, Color(1, 0.9, 0.7), 5 + int(x[1] * 0.5), 5.0, 0.11)
+		"spark": Fx.spark(self, at + Vector3.UP, x)
+		"burst": Fx.burst(self, at + Vector3.UP, x)
+		"petals":
+			if x is Array: Fx.drop(self, at, x[0], n, x[1])
+			else: Fx.petals(self, at + Vector3.UP * 0.4, x)
+		"mend": Fx.heal(self, at + Vector3.UP)
+		"dust":
+			if x is Array: Fx.drop(self, at, x[0], n, x[1])
+			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
+		"nova": Fx.ring(self, at, x[0], x[1])
+		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), x[1], 0.09, 0.3)
+		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
+		"boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar": Fx.drop(self, at, x[0], n, x[1]); shake = maxf(shake, 0.25 + x[0] * 0.09)
+
+func _clear() -> void:
+	for d in [shots, zones]:
+		for k in d: d[k].queue_free()
+		d.clear()

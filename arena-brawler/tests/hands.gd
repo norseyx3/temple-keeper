@@ -1,0 +1,72 @@
+extends Node
+## Plays through the screens with real clicks and key presses, as a person would. HUBRIS_TEST=hands (tools/hands_test.sh)
+var main: Node
+var bad := 0
+func _ready() -> void:
+	main = get_parent(); Sfx.off = true; get_tree().create_timer(200.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
+	main.title(); await wait(8)
+	await press("How to play"); check("how page", button("Back") != null); await press("Back")
+	await press("Your art"); check("art page", button("Load again") != null); await press("Load again"); await press("Back")
+	await press("Options"); check("options", button("Done") != null)
+	await press("Q"); await tap(KEY_Z); check("Q became Z", Settings.key_name("q") == "Z"); await press("Reset keys"); check("keys reset", Settings.key_name("q") == "Q"); await press("Done")
+	await press("Play"); check("champion select", button("Fight") != null)
+	await press_at(main.page.find_child("pick_raijin", true, false)); check("picked Raijin", main.pick == "raijin")
+	await press("Any arena" if button("Any arena") else MapData.ALL.olympus.name); Settings.map = "olympus"
+	await press("2v2"); check("2v2", Settings.size == 2); await press("Fierce"); await press("Fight"); await wait(10)
+	var s: Sim = main.sim; check("match began", main.hud != null and s.bodies.size() == 4)
+	check("boons offered", s.state == Sim.BOON); await click_at(main.hud.cards[1].get_center()); check("a click takes a boon", s.bodies[0].boons.size() == 1)
+	for i in 900:
+		await phys(1)
+		if s.state == Sim.FIGHT: break
+	check("the fight starts", s.state == Sim.FIGHT)
+	main.brains.clear(); var b: Body = s.bodies[0]; for o in s.bodies: o.cmd.move = Vector2.ZERO; o.cmd.hold = 0; o.cmd.press = 0
+	for k in [[KEY_W, Vector2.UP], [KEY_S, Vector2.DOWN], [KEY_A, Vector2.LEFT], [KEY_D, Vector2.RIGHT]]:
+		b.pos = s.map.spot(s.map.orb + Vector2(0, 3), 0.5); await phys(5); var at := b.pos; hold(k[0], true); await phys(20); hold(k[0], false); check("%s walks" % OS.get_keycode_string(k[0]), (b.pos - at).dot(k[1]) > 0.5); await phys(5)
+	for d in [Vector2(250, 0), Vector2(-250, 0), Vector2(0, -150), Vector2(0, 120)]:
+		var from: Vector2 = main.view.cam.unproject_position(Vector3(b.pos.x, 0, b.pos.y)); move_to(from + d * 0.6); await wait(3); await phys(6)
+		check("aims to the cursor %s" % d, b.cmd.aim.distance_to(b.pos) > 0.5 and (b.cmd.aim - b.pos).normalized().dot(d.normalized()) > 0.85)
+	var e: Body = s.bodies.filter(func(o): return o.team == 1)[0]
+	for x in [["m1", MOUSE_BUTTON_LEFT], ["m2", MOUSE_BUTTON_RIGHT], ["space", KEY_SPACE], ["q", KEY_Q], ["e", KEY_E], ["r", KEY_R], ["ex1", KEY_1], ["ex2", KEY_2], ["f", KEY_F]]:
+		b.energy = 100.0; b.hp = b.max_hp; b.cd[x[0]] = 0.0; b.pos = s.map.spot(s.map.orb + Vector2(-4, 5), 0.5); e.pos = b.pos + Vector2(2, 0); e.hp = e.max_hp; await phys(60); move_to(main.view.cam.unproject_position(Vector3(e.pos.x, 0, e.pos.y))); await wait(2); var u: int = b.tally.get("used", {}).get(x[0], 0)
+		if x[0].begins_with("m"): button_down(x[1], true); await phys(8); button_down(x[1], false)
+		else: hold(x[1], true); await phys(8); hold(x[1], false)
+		await phys(50); check("%s works" % x[0], b.cd[x[0]] > 0.0 or b.energy < 90.0 or b.tally.dmg > 0.0)
+	hold(KEY_TAB, true); await phys(5); check("Tab shows the score", main.hud.show_score); hold(KEY_TAB, false)
+	await tap(KEY_F1); check("F1 opens", main.hud.show_help); await tap(KEY_F1); check("F1 closes", not main.hud.show_help)
+	await tap(KEY_ESCAPE); check("Esc pauses", main.paused); var c := s.clock; await phys(20); check("clock stands still", s.clock == c)
+	await press("Options"); await press("Done"); await press("Go on"); check("resumed", not main.paused and Input.mouse_mode == Input.MOUSE_MODE_HIDDEN)
+	await tap(KEY_ESCAPE); await press("Start over"); check("a new match", main.sim != s and main.sim != null); s = main.sim
+	await tap(KEY_ESCAPE); await press("Change champion"); check("select again", button("Fight") != null); await press("Fight"); s = main.sim
+	s.score[0] = 2; var frames := 0
+	while button("Again") == null and frames < 3000:
+		frames += 1; await phys(1)
+		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 1 and o.alive: s.hurt(o, 9999.0, s.bodies[0])
+	check("the end screen", button("Again") != null); await press("Again"); check("again", main.sim != s and main.hud != null)
+	await tap(KEY_ESCAPE); await press("Leave"); check("title", button("Practice") != null)
+	await press("Practice"); await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
+	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)
+	print("fails: ", bad); get_tree().quit()
+func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
+func button(t: String) -> Button:
+	if main.page == null: return null
+	for b: Button in main.page.find_children("*", "Button", true, false):
+		if b.text.begins_with(t) and b.is_visible_in_tree() and not b.is_queued_for_deletion(): return b
+	return null
+func press(t: String) -> void:
+	await wait(3); var b := button(t)
+	if b == null: check("button " + t, false); return
+	await press_at(b)
+func press_at(b: Control) -> void:
+	if b == null: check("control missing", false); return
+	var p := b.get_global_rect().get_center(); check("on screen", get_viewport().get_visible_rect().encloses(b.get_global_rect())); await click_at(p)
+func click_at(p: Vector2) -> void: move_to(p); await wait(1); button_down(MOUSE_BUTTON_LEFT, true, p); await wait(1); button_down(MOUSE_BUTTON_LEFT, false, p); await wait(4)
+var at_p := Vector2.ZERO
+func move_to(p: Vector2) -> void: at_p = get_viewport().get_screen_transform() * p; Input.warp_mouse(at_p); var mo := InputEventMouseMotion.new(); mo.position = at_p; mo.global_position = at_p; mo.relative = Vector2(5, 5); Input.parse_input_event(mo)
+func button_down(i: int, on: bool, _p := Vector2.ZERO) -> void: var e := InputEventMouseButton.new(); e.button_index = i as MouseButton; e.pressed = on; e.position = at_p; e.global_position = at_p; Input.parse_input_event(e)
+func hold(k: int, on: bool) -> void: var e := InputEventKey.new(); e.keycode = k as Key; e.physical_keycode = k as Key; e.pressed = on; Input.parse_input_event(e)
+func tap(k: int) -> void: hold(k, true); await wait(2); hold(k, false); await wait(4)
+func wait(n: int) -> void: for i in n: await get_tree().process_frame
+func phys(n: int) -> void:   # drawing is off meanwhile, which makes this quick
+	RenderingServer.render_loop_enabled = false
+	for i in n: await get_tree().physics_frame
+	RenderingServer.render_loop_enabled = true
