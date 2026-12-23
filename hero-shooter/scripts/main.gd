@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.1.1"
+const VERSION := "0.1.2"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -97,6 +97,12 @@ func select(change := false) -> void:
 		var d := Look.button("", func(): pass, 18, 250)
 		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
 		d.pressed.connect(func(): Settings.difficulty = (Settings.difficulty + 1) % 3; name_it.call()); name_it.call(); side.add_child(d)
+		if Settings.mode != "range":
+			var ids: Array = [""] + (Maps.KOTH if Settings.mode == "koth" else Maps.FLASH)
+			if not Settings.map in ids: Settings.map = ""
+			var mb := Look.button("", func(): pass, 18, 250)
+			var name_map := func(): mb.text = "Map: " + ("Any" if Settings.map == "" else String(Maps.ALL[Settings.map].name).trim_prefix("The "))
+			mb.pressed.connect(func(): Settings.map = ids[(ids.find(Settings.map) + 1) % ids.size()]; name_map.call()); name_map.call(); side.add_child(mb)
 	side.add_child(Look.button("Back", func(): (resume() if change else title()), 18, 250))
 	place(side, Control.PRESET_TOP_RIGHT, Vector2(-40, 40))
 	if change and m.mode != "range" and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
@@ -151,7 +157,7 @@ func begin(hero: String, spectate := false) -> void:
 	leave()
 	clear(); in_menu = false; over = false
 	m = Match.new(); add_child(m)
-	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map)
+	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map if force_map != "" else (Settings.map if Settings.mode != "range" else ""))
 	if spectate: return
 	player = Player.new(); m.add_child(player); player.setup(m)
 	hud = Hud.new(); page.add_child(hud); hud.setup(m, player)

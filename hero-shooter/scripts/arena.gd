@@ -170,15 +170,22 @@ static func mat(n: String, tint := Color.WHITE) -> StandardMaterial3D:
 
 func quarter(c: int, r: int) -> int:   # which corner of the map, for its look: 0 grove, 1 forge, 2 ball court, 3 sea shrine, -1 middle
 	var p := pos(c, r)
-	if info.turn == 2 or maxf(absf(p.x), absf(p.z)) < 18.0: return -1
+	if info.has("theme") or maxf(absf(p.x), absf(p.z)) < 18.0: return -1
 	if p.x < 0 and p.z < 0: return 0
 	if p.z < 0: return 1
 	return 2 if p.x > 0 else 3
 
+func ward(c: int, r: int) -> int:   # which altar's ground this is, in the order altars are read
+	var p := pos(c, r)
+	if maxf(absf(p.x), absf(p.z)) < 13.0: return 2
+	return (0 if p.x < 0 else 1) + (0 if p.z < 0 else 3)
+
+func point_name(i: int) -> String: return info.names[i] if info.has("names") else "The altar"
+
 func floor_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
-	if info.turn == 2:
+	if info.has("theme"):
 		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
 		if info.theme == "olympus" and ch == "," and (c + r) % 4 == 0 and c % 2 == 0: return "zeus_floor" if r > rows / 2 else "poseidon_floor"
 		if ch == "S": return "room_dormitory"
@@ -217,6 +224,7 @@ func top_tex(c: int, r: int) -> String:
 		1, 2: return "rock_top"
 		3: return "poseidon_wall_top"
 	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_top"
+	if info.has("lamps") and at(c, r) == "#": return "rock_top_3"
 	return theme.top
 
 func _mesh() -> void:
@@ -358,6 +366,12 @@ func _dress() -> void:   # small things that make each place itself; none of the
 			var q := quarter(c, r)
 			if info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
 				var f := Fx.flowers(0.9, 3, Color(0.93, 0.92, 1.0) if q != 0 else [Color(1, 0.6, 0.75), Color(0.7, 0.62, 1), Color(1, 0.88, 0.5)][r0.randi() % 3]); f.position = p; add_child(f)
+			elif info.has("lamps") and (ch == "c" or ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
+				var col: Color = info.lamps[ward(c, r)]
+				var y := 5.6 if ch == "c" else 0.9
+				if ch == "2": _box(Vector3(0.6, 0.8, 0.6), "gate_marble", p + Vector3.UP * 0.4)
+				var f := Fx.fire(); Fx.fire_col(f, col); f.position = p + Vector3.UP * y; add_child(f)
+				var l := OmniLight3D.new(); l.position = p + Vector3.UP * (y + 0.6); l.omni_range = 11.0; l.light_energy = 1.7; l.light_color = col; add_child(l)
 			elif info.get("theme") == "xibalba" and ch == "c" or q in [1, 2] and ch == "c":
 				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.6; add_child(f)
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.0; l.omni_range = 9.0; l.light_energy = 1.3; l.light_color = Color(0.5, 1, 0.65) if q != 1 else Color(1, 0.6, 0.35); add_child(l)

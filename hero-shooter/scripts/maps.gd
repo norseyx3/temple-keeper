@@ -76,6 +76,7 @@ const ALL := {
 	},
 	"five_altars": {
 		"name": "The Five Altars", "turn": 4, "mode": "flash", "sky": "dusk",
+		"names": ["The Grove", "The Forge", "The Temple", "The Sea Shrine", "The Ball Court"],
 		"rows": [
 			"#######################",
 			"#################SSSSSS",
@@ -102,7 +103,38 @@ const ALL := {
 			"A",
 		],
 	},
+	"houses": {   # the test houses of the Popol Vuh, where the lords of Xibalba send their guests
+		"name": "The Houses of Xibalba", "turn": 4, "mode": "flash", "sky": "night", "theme": "xibalba",
+		"names": ["The Cold House", "The Jaguar House", "The Dark House", "The Bat House", "The Fire House"],
+		"lamps": [Color(0.5, 0.85, 1.0), Color(1.0, 0.8, 0.3), Color(0.45, 1.0, 0.6), Color(0.75, 0.5, 1.0), Color(1.0, 0.42, 0.2)],
+		"rows": [
+			"#######################",
+			"#################SSSSSS",
+			"####..........###SSSSSS",
+			"##.............##SSSSSS",
+			"##..2222...2222..#,,,,,",
+			"##..2222...2222........",
+			"##..22.......22....c...",
+			"##..22..ppp..22........",
+			"##.....ppppp......bb...",
+			"##.....ppApp...........",
+			"##.....ppppp......bb..T",
+			"##..22..ppp..22........",
+			"##..22.......22....c...",
+			"##..2222...2222........",
+			"##..2222...2222...b....",
+			"##..^^.......^^...b....",
+			"##..^^..h....^^........",
+			"####^^.......^^..##....",
+			"#SSS.............##..vv",
+			"#SSS....bb.........1111",
+			"#SSS...............1111",
+			"#SSS..............>1111",
+			"A",
+		],
+	},
 }
+const FLASH := ["five_altars", "houses"]            # one per match
 const KOTH := ["court", "ball_court", "asphodel"]   # one per round, in a random order
 
 ## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.

@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.1.2 (2026-12-23 12:37 UTC): The Houses of Xibalba
+- A second Flashpoint map, The Houses of Xibalba: five altars in the test houses of the Popol Vuh (Cold, Jaguar, Dark, Bat and Fire), each with its own coloured torches and a raised rim to fight from.
+- Every Flashpoint altar has a name now, shown on screen when it lights and when it is claimed.
+- Pick a map next to the hero list, or leave it on Any.
+- "Choose" is spelled out properly in the title font.
+
 ## v0.1.1 (2026-12-23 12:33 UTC): New maps and a practice range
 - Every King of the Hill round now has its own map: The Broken Court (Olympus), the Ball Court of Xibalba, and Asphodel, the white meadow of the underworld, each with its own sky and colours.
 - Practice range on the title screen: any hero, four enemies to hit (one keeps moving), one hurt friend to heal, and abilities that return fast.

@@ -14,7 +14,7 @@ func _ready() -> void:
 			"options": main.options(main.title); await wait(4)
 			"select": main.pick = a[1]; main.select(); await wait(8)
 			"fp", "act":   # fp:hero:mode:seconds[:key held]
-				Settings.mode = a[2]; main.begin(a[1])
+				Settings.mode = a[2]; main.force_map = OS.get_environment("AGON_MAP"); main.begin(a[1])
 				var mm: Match = main.m
 				if a[0] == "act": mm.clock = 9.9; mm.unlock = 0.1
 				await run(float(a[3]), a[1])

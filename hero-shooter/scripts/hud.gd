@@ -255,7 +255,7 @@ func _top() -> void:
 			i += 1
 	var s := ""
 	if m.state == Match.READY: s = "Gates open in %d" % ceili(m.rules.ready - m.clock)
-	elif not m.open and m.state == Match.PLAY: s = "Altar lights in %d" % ceili(m.unlock)
+	elif not m.open and m.state == Match.PLAY: s = "%s lights in %d" % [m.arena.point_name(m.point), ceili(m.unlock)]
 	elif m.overtime: s = "Overtime"
 	elif m.busy == 2: s = "Contested"
 	elif m.busy >= 0: s = "Taking the altar" if m.busy == f.team else "They are taking the altar"
@@ -304,7 +304,7 @@ func _dead() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))
 	var k = p.killer
 	txt(Vector2(size.x * 0.5, size.y * 0.34), "You have fallen", 44, Look.CREAM, 1, Look.title_font)
-	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), "to %s, with %d health left" % [k.d.name, ceili(k.hp)], 20, Color(1, 0.7, 0.62), 1)
+	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), ("to %s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "to %s, who fell too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72 + 32), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
 

@@ -58,7 +58,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 	if map != "": maps = [map]
 	elif mode == "koth": maps = Maps.KOTH.duplicate(); maps.shuffle()
 	elif mode == "range": maps = ["court"]
-	else: maps = ["five_altars"]
+	else: maps = [Maps.FLASH[rng.randi() % Maps.FLASH.size()]]
 	_enter(maps[0])
 	for i in roster.size():
 		var f := Fighter.new()
@@ -137,7 +137,7 @@ func _physics_process(dt: float) -> void:
 				if unlock <= 0.0:
 					open = true
 					arena.light(point, -1, true)
-					notice.emit("The altar is lit. Take it!", -1); Sfx.ui("horn")
+					notice.emit("%s is lit. Take it!" % arena.point_name(point), -1); Sfx.ui("horn")
 			else: _altar(dt)
 			_respawns(dt)
 			if mode == "range": _range(dt)
@@ -203,12 +203,13 @@ func _point_won(t: int) -> void:
 		notice.emit("%s wins the round" % TEAM_NAMES[t], t)
 		state = BREAK; clock = 0.0
 		return
-	notice.emit("%s claims an altar. The next one is stirring" % TEAM_NAMES[t], t)
+	notice.emit("%s claims %s" % [TEAM_NAMES[t], arena.point_name(point).replace("The ", "the ")], t)
 	arena.light(point, t, false)
 	used.append(point)
 	var rest := range(arena.points.size()).filter(func(i): return not i in used)
 	point = rest[rng.randi() % rest.size()]
 	_reset_altar(); unlock = 22.0
+	notice.emit("Next: %s" % arena.point_name(point), -1)
 
 func _range(dt: float) -> void:
 	if me == null: return
