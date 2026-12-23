@@ -74,6 +74,17 @@ func _corners(c: int, r: int) -> Array:
 		"<": return [y1, y0, y0, y1]
 	return [y0, y1, y1, y0]
 
+var perches := {}                 # altar index -> places up high that look down on it
+func perch(i: int, rng: RandomNumberGenerator) -> Vector3:   # INF when there is none
+	if not perches.has(i):
+		perches[i] = []
+		for c in h:
+			if at(c.x, c.y) != "2": continue
+			var p := pos(c.x, c.y, LEVEL["2"])
+			var r := Vector2(p.x - points[i].x, p.z - points[i].z).length()
+			if r > 5.0 and r < 20.0 and match_.sees(p + Vector3.UP * 1.7, points[i] + Vector3.UP * 1.6): perches[i].append(p)
+	return perches[i][rng.randi() % perches[i].size()] if perches[i] else Vector3.INF
+
 func _scan() -> void:
 	var seen := {}
 	for r in rows:
@@ -425,6 +436,6 @@ func _physics_process(dt: float) -> void:
 		if match_.remote: continue
 		for f in match_.fighters:
 			if f.alive and f.hp < f.max_hp - 1.0 and f.global_position.distance_to(k.at) < 1.4:
-				f.heal(k.amount); k.cd = 12.0; k.cup.visible = false; Net.sure("pack", [packs.find(k)])
+				f.set_meta("cup", true); f.heal(k.amount); k.cd = 12.0; k.cup.visible = false; Net.sure("pack", [packs.find(k)])
 				Fx.heal(match_, f.center()); Sfx.at(match_, "heal", f.global_position)
 				break

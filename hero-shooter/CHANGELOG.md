@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.4.0 (2026-12-23 17:13 UTC): Hints and sharper bots
+- Hints for new players: one short line at a time (follow the light, stand in the ring, your ultimate is ready, how to heal), each gone once you have done it. Turn them off, or start them over, in Options.
+- Bots finish off hurt foes together, step out of clouds and roots, and those who fight at range climb to the galleries when friends hold the altar.
+- Several falls in quick succession are called out, with a rising sound.
+- Options has two columns, so it fits the screen again.
+
 ## v0.3.1 (2026-12-23 17:02 UTC): Lobby fix
 - Fixed: Change hero in the lobby started a match against bots instead of taking the hero.
 - Achilles has 400 health, and Persephone's roots hurt more.

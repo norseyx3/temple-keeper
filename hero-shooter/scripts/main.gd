@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.3.1"
+const VERSION := "0.4.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -305,16 +305,21 @@ func options(back: Callable) -> void:
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Fullscreen (F11)", "fullscreen"]]:
+	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
-		c.toggled.connect(func(on): Settings.new().set(o[1], on); Settings.apply()); v.add_child(c)
-	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6); v.add_child(g)
+		c.toggled.connect(func(on):
+			Settings.new().set(o[1], on); Settings.apply()
+			if o[1] == "hints" and on: Settings.learned = [])   # teach it all again
+		v.add_child(c)
+	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6)
+	var both := HBoxContainer.new(); both.add_theme_constant_override("separation", 50); both.add_child(v)
+	var keys := VBoxContainer.new(); keys.add_theme_constant_override("separation", 12); keys.add_child(Look.label("Keys", 24, Look.GOLD, Look.bold)); keys.add_child(g); both.add_child(keys)
 	for a in Settings.ACTIONS:
 		g.add_child(Look.label(a[1], 17))
 		var b := Look.button(Settings.key_name(a[0]), func(): pass, 16, 130)
 		b.pressed.connect(func(): b.text = "Press a key"; _rebind(a[0], b)); g.add_child(b)
 	v.add_child(Look.button("Done", func(): Settings.save(); back.call(), 24, 200))
-	var p := Look.panel(26); p.add_child(v); place(p, Control.PRESET_CENTER)
+	var p := Look.panel(26); p.add_child(both); place(p, Control.PRESET_CENTER)
 
 var binding := ""
 var bind_button: Button

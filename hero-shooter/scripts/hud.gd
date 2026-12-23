@@ -11,6 +11,10 @@ var hitm := 0.0
 var hit_kind := 0                # 0 hit, 1 crit, 2 blocked
 var kill_t := 0.0
 var kill_name := ""
+var run := 0                     # falls in quick succession
+var run_t := 0.0
+var hint := ""                   # the lesson on show
+var hint_t := 0.0
 var hurts: Array = []            # [from, age]
 var t := 0.0
 var show_score := false
@@ -24,12 +28,39 @@ func setup(match_: Match, player: Player) -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 	m.feed.connect(func(k, v, _h):
 		feed.push_front([k, v, t]); if feed.size() > 5: feed.pop_back()
-		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; Sfx.ui("kill"))
+		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; run = run + 1 if run_t > 0.0 else 1; run_t = 5.0; Sfx.ui("kill", -4.0, 1.0 + 0.12 * (run - 1)))
 	m.notice.connect(func(s, team): notes.push_front([s, team, t]); if notes.size() > 3: notes.pop_back())
 	f.dealt.connect(_dealt)
 	f.healed_other.connect(func(x): _num("heal", f.cmd.aim_at, x, Color(0.5, 1, 0.55)))
 	f.hurt_by.connect(func(_a, from, _c): hurts.append([from, 0.0]); if hurts.size() > 6: hurts.pop_front())
 	Fx.numbers = func(at, s, c): nums.append([at, s, c, 0.0, false, null])
+
+## Hints: name -> [words, when to show it, when it has been learned]. One at a time, in this order, each only until done once.
+func _lessons() -> Dictionary:
+	var key := func(a: String) -> String: return Settings.key_name(a)
+	var ability: String = {"persephone": "Hold %s on a hurt friend to heal them", "ah_puch": "%s sends an owl to heal the friend you aim at", "pythia": "Your orbs heal friends you hit. %s wards one", "siren": "%s heals every friend around you"}.get(f.hero, "")
+	var near := f.global_position.distance_to(m.altar_at())
+	return {
+		"help": ["%s shows what your hero can do" % key.call("help"), m.state == Match.READY or m.mode == "range", show_help],
+		"go": ["Follow the beam of light to the altar", m.open and near > 14.0, m.open and near < 8.0],
+		"hold": ["Stand in the ring to take the altar", m.open and near < 14.0 and m.owner_team != f.team, m.owner_team == f.team and near < 7.0],
+		"heal": [ability % key.call("alt") if ability else "", ability != "" and m.friends(f.team).any(func(o): return o != f and o.hp < o.max_hp * 0.7), f.stats.heal > 80.0],
+		"cup": ["Golden cups heal you. So does your home", f.hp < f.max_hp * 0.5 and f.since_hurt > 1.0, f.has_meta("cup")],
+		"ult": ["Your ultimate is ready: press %s" % key.call("q"), f.faith >= 100.0, f.vars.get("ult_t", 0.0) > 0.0 or f.has_meta("ulted")],
+		"ping": ["%s points things out to your side" % key.call("ping"), m.open and f.stats.deaths > 0, m.pings.any(func(p): return p.f == f)],
+	}
+
+func _teach(dt: float) -> void:
+	hint_t -= dt
+	if not Settings.hints or m.watched: hint = ""; return
+	if f.faith >= 100.0: f.set_meta("full", true)
+	elif f.has_meta("full") and f.faith < 50.0 and f.alive: f.set_meta("ulted", true)
+	var l := _lessons()
+	for k in l:
+		if l[k][2] and not k in Settings.learned: Settings.learned.append(k); Settings.save()
+	if hint and (hint in Settings.learned or not l[hint][1]): hint = ""
+	if hint == "" and hint_t <= 0.0:
+		for k in l: if l[k][1] and not k in Settings.learned: hint = k; hint_t = 2.0; break
 
 func _dealt(x: float, crit: bool, _kill: bool, who) -> void:
 	hitm = 0.22; hit_kind = 2 if x <= 0.0 else (1 if crit else 0)
@@ -47,7 +78,7 @@ func _num(key, at: Vector3, x: float, c: Color, big := false) -> void:
 
 func _process(dt: float) -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f): return
-	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt)
+	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
 	for n in nums: n[3] += dt
 	nums = nums.filter(func(n): return n[3] < 0.9)
 	for h in hurts: h[1] += dt
@@ -73,6 +104,10 @@ func _draw() -> void:
 	if f.alive: _aim(); _me()
 	else: _dead()
 	_top(); _feed(); _notes(); _hurt()
+	if hint and f.alive and not show_help and not show_score:
+		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
+		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.7, w, 44)
+		draw_rect(r, Color(0.06, 0.07, 0.11, 0.85)); draw_rect(r, Look.GOLD, false, 2); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
 	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
 
@@ -190,6 +225,7 @@ func _aim() -> void:
 		var g := 9.0 + (0.22 - hitm) * 30.0
 		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
 	if kill_t > 0.0: txt(c + Vector2(0, 96), "%s falls" % kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)), 1)
+	if kill_t > 0.0 and run > 1: txt(c + Vector2(0, 128), ["Two", "Three", "Four", "All five"][mini(run, 5) - 2] + " in a row!", 28, Color(1, 0.85, 0.4, minf(1, kill_t * 2)), 1)
 	if f.hero == "achilles":
 		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / 300.0
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))

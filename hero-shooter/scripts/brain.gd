@@ -28,6 +28,9 @@ var stuck := 0.0
 var last_at := Vector3.ZERO
 var post := Vector3.ZERO              # its own spot on the altar
 var gather := 0.0
+var perch := Vector3.INF             # a high place to shoot from, for those who fight at range
+var perch_for := -1
+var danger: Node3D = null            # a foe's zone it is standing in
 
 func setup(who: Fighter, diff: int) -> void:
 	f = who; m = who.match_; lvl = clampi(diff, 0, 2)
@@ -61,6 +64,8 @@ func _look() -> void:
 		if not spots(o): continue
 		var r: float = o.global_position.distance_to(f.global_position)
 		var s: float = -r * 1.2 - o.hp * 0.05
+		if lvl > 0 and o.since_hurt < 1.2: s += 3.0 * lvl      # finish what friends have started
+		if o.hp < 70.0: s += 4.0
 		if o == foe: s += 6.0
 		if m.pings and m.called(f.team, o): s += 14.0
 		if o.d.role == "Support": s += 1.5
@@ -69,6 +74,10 @@ func _look() -> void:
 		if m.arena.on_point(o.global_position, m.point): s += 5.0
 		if s > bs: bs = s; best = o
 	if best != foe: foe = best; seen_for = 0.0
+	danger = null
+	if lvl > 0:
+		for z in m.get_children():
+			if z is Zone and z.owner_.team != f.team and not z.has_meta("bulb") and z.inside(f): danger = z; break
 	hurt_friend = null
 	if f.d.role == "Support":
 		var low := 0.92
@@ -113,8 +122,10 @@ func _choose() -> void:
 				var home := (f.global_position - lead.global_position) * Vector3(1, 0, 1)
 				goal = lead.global_position + (home.normalized() if home.length() > 0.5 else back.normalized()) * 5.0
 		"Damage":   # hold the altar from a little way off when friends stand on it
-			if m.on[f.team] >= 2 and foe == null and f.d.range > 12.0:
-				goal = at + (post - at).normalized() * 9.0
+			if f.d.range > 12.0 and m.on[f.team] >= 1 and m.on[f.team] >= m.on[1 - f.team] and not m.overtime:
+				if perch_for != m.point: perch_for = m.point; perch = m.arena.perch(m.point, rng) if rng.randf() < 0.3 + 0.25 * lvl else Vector3.INF
+				if perch != Vector3.INF: goal = perch
+				elif m.on[f.team] >= 2 and foe == null: goal = at + (post - at).normalized() * 9.0
 
 func _steer(dt: float) -> void:
 	var c := f.cmd
@@ -145,6 +156,9 @@ func _steer(dt: float) -> void:
 		elif on_alt or r < want * 1.1:
 			dir = dir * (0.35 if on_alt or m.on[f.team] > 0 else 0.9) + side * 0.8
 		if rng.randf() < 0.004 * (lvl + 1) and r < 15.0: c.jump = true
+	if is_instance_valid(danger):   # step out of the storm
+		var away := (f.global_position - danger.global_position) * Vector3(1, 0, 1)
+		dir = (away.normalized() if away.length() > 0.3 else f.right()) + dir * 0.3
 	if dir.length() > 0.05:
 		dir = dir.normalized()
 		# do not strafe off the path into a wall
