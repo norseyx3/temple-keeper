@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.307: Yelps (iteration)
+- **Yelps:** followers and Acolytes sometimes yelp when you pick them up ("Wheee!", "Not again!", "Mind the ceiling!"). Prodding gets a random protest ("Ow!", "I'm going, I'm going!"), and a follower hurled into Tidecallers shouts on landing ("Fodder away!", "Special delivery!"). The lines are part of Zeus's attitude, so another god can have their own.
+
 ## v0.4.306: Sacrifice (iteration)
 - **Sacrifice your followers:** pick up one of your followers and press **X** (the Sell key) to cash them in for Faith: 40 per level, so seasoned ones are worth more. A bolt of lightning strikes by Zeus, and everyone else's mood dips a little as they pretend not to notice. In Zeus's voice: "A Hoplite is offered up to Zeus. It was that or a raise." The side panel shows the price while you hold one, and F1 help explains it.
 

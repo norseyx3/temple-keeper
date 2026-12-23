@@ -721,6 +721,7 @@ func drop_shock(at: Vector3) -> int:
 		_drop_shock_at = stats["time"]
 		Effects.ring(self, at, Config.DROP_SHOCK_RADIUS, Color(1.0, 0.9, 0.6, 0.9))
 		Sfx.at("thunderclap", at, -8.0)
+		Effects.pop(self, at + Vector3(0, 1.8, 0), Gods.line("yelp_drop"), Color(1.0, 0.85, 0.5), true)   # (v0.4.307)
 	return n
 
 func nearest_enemy(at: Vector3, radius: float) -> Unit:
@@ -2294,7 +2295,7 @@ func prod(u: Unit) -> void:
 	if u is Follower:
 		u.mood = maxf(0.0, u.mood - Config.PROD_MOOD)
 	Sfx.at("hit", u.position, -4.0)
-	Effects.pop(self, u.position + Vector3(0, 1.6, 0), "Hurry!", Color(1.0, 0.9, 0.4), true)
+	Effects.pop(self, u.position + Vector3(0, 1.6, 0), Gods.line("yelp_prod"), Color(1.0, 0.9, 0.4), true)
 
 func door_broken(c: Vector2i) -> void:
 	map.sell_room(c)
@@ -3279,6 +3280,8 @@ func pick_up(a: Node3D) -> void:
 	Sfx.ui("pickup", -6.0)
 	if a is Unit:
 		Sfx.unit(a, "pick", "", -4.0)   # Hya's yelp: art/sounds/<unit>_pick.ogg (v0.4.290)
+		if (a is Follower or a is Acolyte) and _rng.randf() < 0.3:
+			Effects.pop(self, a.position + Vector3(0, 1.6, 0), Gods.line("yelp_pick"), Color(1.0, 1.0, 0.85), true)   # (v0.4.307)
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes go on neutral floor or yours (not Poseidon's); olives on any open floor;
