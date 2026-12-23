@@ -62,6 +62,7 @@ var _advice_given := {}   # tip -> time it was last shown
 var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
 var messages: Array[String] = []
+var fallen: Array[String] = []   # names of followers who died this level, for the end screen (v0.4.296)
 var message_log: Array = []   # [game seconds, text, colour], the newest 300
 var _throne_alarm := 0.0
 var _intruder_alarm := 0.0
@@ -2198,6 +2199,8 @@ func _who(f: Follower) -> String:
 	return f.display_name() if f.given_name != "" or f.hero_name != "" else "A " + f.kind_name()
 
 func follower_left(f: Follower) -> void:
+	if f.dead and (f.given_name != "" or f.hero_name != ""):
+		fallen.append(f.display_name())
 	if not f.dead:
 		announce("%s has lost faith and left." % _who(f), Color(1.0, 0.6, 0.4))
 	elif f.hero_name == "":   # heroes get their own message
@@ -3976,8 +3979,16 @@ func honours_text() -> String:
 		return ""
 	var parts: Array[String] = []
 	for f in best.slice(0, 3):
-		parts.append("%s (%s, level %d): %d kill%s" % [f.display_name(), f.kind_name(), f.level, f.kills, "" if f.kills == 1 else "s"])
+		parts.append("%s (level %d): %d kill%s" % [f.display_name(), f.level, f.kills, "" if f.kills == 1 else "s"])
 	return "Honours:  " + "   ".join(parts)
+
+## Followers who died this level, remembered on the end screen (v0.4.296).
+func fallen_text() -> String:
+	if fallen.is_empty():
+		return ""
+	var shown := fallen.slice(0, 6)
+	var more := fallen.size() - shown.size()
+	return "Remembered:  " + ",  ".join(shown) + ("  and %d more" % more if more > 0 else "")
 
 func stats_text() -> String:
 	var t := int(stats["time"])
@@ -4099,6 +4110,15 @@ func _show_end_screen() -> void:
 		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 		box.add_child(hl)
+	var rem := fallen_text()
+	if rem != "":
+		var rl := Label.new()
+		rl.text = rem
+		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rl.custom_minimum_size = Vector2(700, 0)
+		rl.add_theme_color_override("font_color", Color(0.7, 0.72, 0.8))
+		box.add_child(rl)
 	if history.size() >= 2:
 		history.append([stats["time"], followers.size(), enemies.size(), offerings])
 		var chart := HistoryChart.new()

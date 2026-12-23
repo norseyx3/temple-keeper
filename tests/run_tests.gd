@@ -312,6 +312,11 @@ func _run() -> void:
 			named[nf.given_name] = true
 	check(main.followers.size() > 0 and not named.has("") and named.size() == mini(main.followers.size(), Config.FOLLOWER_NAMES.size()), "Followers have their own names (%s)" % ", ".join(named.keys().slice(0, 4)))
 	check(main.followers[0].display_name().contains(" the "), "A follower is called by name: %s" % main.followers[0].display_name())
+	main.fallen.clear()
+	for k in 8:
+		main.fallen.append("Name%d the Hoplite" % k)
+	check(main.fallen_text().begins_with("Remembered:  Name0") and main.fallen_text().ends_with("and 2 more"), "The end screen remembers fallen followers by name")
+	main.fallen.clear()
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

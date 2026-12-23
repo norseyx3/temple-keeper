@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.296: Remembered (iteration)
+- **Remembered:** the end screen now lists the followers who died that level by name ("Remembered: Nikias the Hoplite, Theano the Oracle ..."), up to six and then "and N more". Kept in saves.
+- The Honours line no longer repeats the follower's kind now that they have names.
+
 ## v0.4.295: Followers have names (iteration)
 - **Followers have names:** every follower now arrives with a Greek name, like *Nikias the Hoplite* or *Theano the Oracle*. No two share a name until all 60 are used. You see it when you hover or pick one up, and the messages say who left or died ("Nikias the Hoplite has died."). Names are kept in saves. Heroes still get their grand hero names.
 

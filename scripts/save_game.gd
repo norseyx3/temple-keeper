@@ -56,7 +56,7 @@ static func capture(g) -> Dictionary:
 		"rooms": rooms,
 		"marked": marked,
 		"offerings": g.offerings, "faith": g.faith, "faith_earned": g.faith_earned, "payday_in": g.payday_in,
-		"summons": g.summons, "zeus_deaths": g.zeus_deaths,
+		"summons": g.summons, "zeus_deaths": g.zeus_deaths, "fallen": g.fallen,
 		"throne_hp": g.throne_hp, "rival_throne_hp": g.rival_throne_hp,
 		"raid_in": g.raid_in, "raids_sent": g.raids_sent, "raids_repelled": g.raids_repelled, "trials_won": g.trials_won, "trial_in": g.trial_in, "forge_progress": g.forge_progress, "wyrm_risen": g.wyrm_risen, "researched": g.researched.keys(), "shrine_research": g.shrine_research, "forge_research": g.forge_research, "last_stand": g.last_stand, "enslave": g.enslave,
 		"zeus": {"x": g.zeus.position.x, "z": g.zeus.position.z, "hp": g.zeus.hp, "dead": g.zeus.dead,
@@ -194,6 +194,9 @@ static func apply(g, d: Dictionary) -> void:
 	g.payday_in = float(d["payday_in"])
 	g.summons = int(d["summons"])
 	g.zeus_deaths = int(d["zeus_deaths"])
+	g.fallen.clear()
+	for fname in d.get("fallen", []):
+		g.fallen.append(str(fname))
 	g.raid_in = float(d["raid_in"])
 	g.raids_sent = int(d["raids_sent"])
 	g.raids_repelled = int(d.get("raids_repelled", 0))
