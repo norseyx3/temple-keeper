@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.292: Record sounds in the game (iteration)
+- **Record sounds in the game:** the Sound Test (title screen) now has a red **Rec** button beside every sound. Click it, make the sound into your microphone, click **Stop** (6 seconds at most), and it's saved straight away as `art/sounds/<name>.wav` and used from then on, no restart needed. Recording only silence keeps the old sound. In an exported build the file goes to your user folder instead. SOUND_SPEC.md explains it.
+
 ## v0.4.291: Test fix for quirks (iteration)
 - Fix (tests only): v0.4.290 went out with one failing test, because a follower's random quirk (Brave) nudged a number the test checks exactly. Tests now turn quirks off, with their own test that quirks still roll. The game itself was fine. The release script now refuses to publish unless the last test run passed.
 

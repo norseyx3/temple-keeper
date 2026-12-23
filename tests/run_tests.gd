@@ -296,6 +296,15 @@ func _run() -> void:
 	main.trigger_omen("eclipse")
 	check(main.eclipse_left > 0.0 and main.messages.back().begins_with("Bad omen: the sun"), "New omens: golden rain and eclipse")
 	main.eclipse_left = 0.0
+	# v0.4.292: a sound recorded in an exported build (user://sounds/) is picked up at once.
+	if is_instance_valid(Sfx.current):
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://sounds/"))
+		var w: AudioStreamWAV = Sfx.current._make("chime")
+		w.save_to_wav(ProjectSettings.globalize_path("user://sounds/drip.wav"))
+		Sfx.current.reload("drip")
+		check(int(Sfx.current.custom.get("drip", 0)) == 1, "A recorded sound replaces the stand-in without a restart")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://sounds/drip.wav"))
+		Sfx.current.reload("drip")
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.291"
+const VERSION := "v0.4.292"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -834,7 +834,25 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 	list.add_child(head2)
 	for n in Sfx.NAMES:
 		var mine: int = Sfx.current.custom.get(n, 0) if is_instance_valid(Sfx.current) else 0
-		list.add_child(_test_row(n, Sfx.ABOUT.get(n, ""), mine > 0, func(): Sfx.ui(n), mine))
+		var row := _test_row(n, Sfx.ABOUT.get(n, ""), mine > 0, func(): Sfx.ui(n), mine)
+		var rec := Button.new()   # record your own with a microphone (v0.4.292)
+		rec.text = "Rec"
+		rec.focus_mode = Control.FOCUS_NONE
+		rec.tooltip_text = "Record this sound with your microphone (up to 6 seconds). Click again to stop."
+		rec.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
+		rec.pressed.connect(func():
+			var r := Recorder.ensure(self)
+			if r.recording == n:
+				var saved := r.stop()
+				rec.text = "Rec"
+				note.text = ("Saved %s. Press Play to hear it." % saved) if saved != "" else "Nothing was recorded. Is a microphone plugged in and allowed?"
+			elif r.recording == "":
+				if r.start(n):
+					rec.text = "Stop"
+					note.text = "Recording \"%s\"... click Stop when done (6 seconds at most)." % n)
+		row.add_child(rec)
+		row.move_child(rec, 1)
+		list.add_child(row)
 	var close := _button("Back")
 	close.pressed.connect(func():
 		Music.play_mood("title", true)

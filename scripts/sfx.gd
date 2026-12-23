@@ -145,7 +145,9 @@ func _pick(n: String) -> AudioStream:
 func _load_all(n: String) -> Array:
 	## <name> then <name>_2, _3 ... until one is missing. None found: the generated sound.
 	var out := []
-	var f := load_file("res://art/sounds/" + n)
+	var f := load_file("user://sounds/" + n)   # recorded in an exported build (v0.4.292)
+	if f == null:
+		f = load_file("res://art/sounds/" + n)
 	if f:
 		out.append(f)
 	var i := 2
@@ -159,6 +161,10 @@ func _load_all(n: String) -> Array:
 	if out.is_empty():
 		out.append(_make(n))
 	return out
+
+## Picks up a newly recorded or added file for one sound without restarting (v0.4.292).
+func reload(n: String) -> void:
+	_streams[n] = _load_all(n)
 
 static func load_file(base: String) -> AudioStream:
 	## base is a path without extension. Imported files load normally; a file Godot hasn't
