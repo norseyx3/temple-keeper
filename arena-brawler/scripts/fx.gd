@@ -208,8 +208,9 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 	else: tw.tween_interval(secs)
 	tw.tween_callback(n.queue_free)
 
+static var no_ring := false       # while something that is not round goes off
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
-	if off: return
+	if off or no_ring: return
 	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
 	_fade(n, 0.45, Vector3.ONE)
 	var mm: ShaderMaterial = n.material_override
@@ -218,8 +219,9 @@ static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	ring(m, at, r, c)
-	for i in 9:
-		var a := TAU * i / 9.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
+	var n := 4 if no_ring else 9
+	for i in n:
+		var a := TAU * i / n + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
 		var b := block(Vector3(0.32, randf_range(0.35, 0.8), 0.32), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.5, sin(a) * d))
 		m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
 		var tw := b.create_tween()
@@ -252,11 +254,11 @@ static func fire() -> CPUParticles3D:
 	return p
 static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
-static func vapour(r: float, c: Color) -> Node3D:
+static func vapour(r: float, c: Color, thin := 0.0) -> Node3D:
 	if off: return Node3D.new()
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.28; b.material = glow(c, 0.2); p.mesh = b
 	p.amount = int(r * 6); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, r * 0.7)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, (thin if thin > 0.0 else r) * 0.7)
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
 	var n := Node3D.new(); n.position = at
@@ -338,7 +340,9 @@ static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, 
 	for i in n:
 		var q := []
 		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:
-			var a: float = half - half * 2.0 * k[0] / n; var r := lerpf(reach * 0.3, reach, k[1]); q.append([Vector3(-sin(a) * r, 0, -cos(a) * r), Vector2(float(k[0]) / n, k[1])])
+			var a: float = half - half * 2.0 * k[0] / n; var r := lerpf(reach * 0.3, reach, k[1]); q.append([Vector3(-sin(a) * r, k[1] * 0.3 - 0.2, -cos(a) * r), Vector2(float(k[0]) / n, k[1])])
+		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:   # and its outer edge is a low wall
+			var a: float = half - half * 2.0 * k[0] / n; q.append([Vector3(-sin(a) * reach, 0.1 + k[1] * 0.5, -cos(a) * reach), Vector2(float(k[0]) / n, 0.9 - k[1] * 0.55)])
 		for v in q: st.set_uv(v[1]); st.add_vertex(v[0])
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
@@ -350,13 +354,20 @@ static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -
 	o.add_child(block(Vector3(0.2, 0.2, 1.0), Color(0.24, 0.22, 0.3), Vector3(0, 0, -0.5))); o.add_child(block(Vector3(0.3, 0.3, 0.12), c, Vector3(0, 0, -0.94), true)); o.scale = Vector3(1, 1, 0.5)
 	var tw := o.create_tween(); tw.tween_property(o, "scale:z", reach, 0.07).set_ease(Tween.EASE_OUT); tw.tween_interval(0.06); tw.tween_property(o, "scale:z", 0.3, 0.12); tw.tween_callback(o.queue_free)
 
+const SHAPE := "uniform int shape = 0; uniform float hole = 0.0; uniform float thin = 1.0;
+float box(vec2 v){ return length(max(v, 0.0)) + min(max(v.x, v.y), 0.0); }
+float edge(vec2 q){ vec2 p = abs(q); if (shape == 1) return max(length(q) - 1.0, hole - length(q)); if (shape == 2) return box(p - vec2(1.0, thin)); if (shape == 3) return min(box(p - vec2(1.0, thin)), box(p.yx - vec2(1.0, thin))); if (shape == 4) return box(p - vec2(1.0)); return length(q) - 1.0; }
+float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3 ? thin : 1.0); }
+"   # the same outlines as form.gd, one metre being `rad`
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
-void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.7, d) * step(d, 1.0); float a = atan(q.y, q.x);
- float teeth = step(0.55, sin(a * 24.0)) * step(1.0 - e * 4.0, d) * step(d, 1.0); float grow = step(d, prog); float lip = step(prog - e * 1.6, d) * grow * step(prog, 0.999);
- ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.26 + lip * 0.6 + step(d, 1.0) * 0.1 + (foe ? 0.2 * step(d, 1.0) * step(0.5, fract((q.x + q.y) * px * 0.045)) + 0.6 * step(1.0 - e * 3.0, d) * step(d, 1.0) : 0.0), 0.0, 1.0) * col.a * strong; }"
-static func mark(r: float, c: Color, foe := false) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)
-	var m := ShaderMaterial.new(); m.shader = _shader("mark", MARK); m.set_shader_parameter("foe", foe); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 22.0, 24.0, 160.0))
+" + SHAPE + "void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
+ float teeth = shape < 2 ? step(0.55, sin(a * 24.0)) * step(-e * 4.0, s) * in_ : 0.0; float grow = step(d, prog); float lip = step(prog - e * 1.6 / deep(), d) * grow * step(prog, 0.999);
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.2 + lip * 0.6 + in_ * 0.1 + (foe ? 0.2 * in_ * step(0.5, fract((q.x + q.y) * px * 0.045)) : 0.0), 0.0, 1.0) * col.a * strong; }"
+static func shaped(m: ShaderMaterial, a: Dictionary, rad: float) -> void:
+	m.set_shader_parameter("shape", maxi(0, Form.NAMES.find(a.get("shape", "")))); m.set_shader_parameter("hole", a.get("hole", 0.0) / rad); m.set_shader_parameter("thin", a.get("thin", rad) / rad)
+static func mark(r: float, c: Color, foe := false, a := {}) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)
+	var m := ShaderMaterial.new(); m.shader = _shader("mark", MARK); m.set_shader_parameter("foe", foe); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 22.0, 24.0, 160.0)); shaped(m, a, r)
 	return _flat(r, m)
 
 static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> void:   # how a marked spot goes off

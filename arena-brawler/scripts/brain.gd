@@ -39,7 +39,9 @@ func _point(slot: String) -> void:
 func _lead(t: Body, a: Dictionary) -> Vector2:
 	var v: float = a.get("speed", 0.0); var wait: float = b.cast.get("t", a.get("cast", 0.0)) + a.get("delay", 0.0)
 	if a.kind == "shot" and v > 0.0: wait += b.pos.distance_to(t.pos) / v
-	return t.pos + t.vel * wait * [0.3, 0.7, 0.95][skill] + err * minf(1.0, b.pos.distance_to(t.pos) / 6.0)
+	var at: Vector2 = t.pos + t.vel * wait * [0.3, 0.7, 0.95][skill] + err * minf(1.0, b.pos.distance_to(t.pos) / 6.0)
+	if a.get("shape", "") == "ring": at -= (t.pos - b.pos).normalized() * (a.rad + a.hole) * 0.5   # a ring is empty in the middle
+	return at
 
 func _pick() -> void:
 	var best: Body = null; var score := 1e9
@@ -56,7 +58,8 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 	for z in sim.zones:
 		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") in ["nest", "turret", "blade"]: continue
 		var v: Vector2 = b.pos - z.pos
-		if v.length() < z.rad + b.r + 0.3: out += (v.normalized() if v.length() > 0.1 else Vector2.RIGHT.rotated(b.id)) * 2.0
+		if Form.out(z.a, z.rad, z.side, v) < b.r + 0.3:
+			var way := Form.away(z.a, z.rad, z.side, v); out += (way if way else Vector2.RIGHT.rotated(b.id)) * 2.0
 	for s in sim.shots:
 		if s.team == b.team or s.a.get("dmg", 0.0) <= 0.0: continue
 		var v: Vector2 = b.pos - s.pos; var ahead: float = v.dot(s.dir)

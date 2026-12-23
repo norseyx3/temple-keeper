@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.5.0"
+const VERSION := "0.6.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -207,7 +207,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 
 const HOW := [
 	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
-	["Aim everything", "WASD to walk, the mouse to aim. Nothing homes in for you unless it says so, so step aside and it misses you too. Press C to take back a cast and fool someone."],
+	["Aim everything", "WASD to walk, the mouse to aim. Nothing homes in for you unless it says so, so step aside and it misses you too. A leap clears everything except storms, which stand tall. Press C to take back a cast and fool someone."],
 	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. You keep energy between rounds."],
 	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
 	["The ambrosia", "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Small cups at the edges mend a little."],

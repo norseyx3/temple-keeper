@@ -18,6 +18,9 @@ var height := 0.0
 var shown := {}
 var marks: Node3D                # the ring at their feet
 var tell: MeshInstance3D         # the shape of a blow a foe is winding up
+var body_of: MeshInstance3D       # and that shape standing up
+var ground: MeshInstance3D
+var told := ""; var col_ := Color.WHITE
 var foe := false
 var was_alive := true
 
@@ -25,18 +28,31 @@ func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	b = body; view = v; match_ = v; d = {"fire": {"reload": 1.0}}
 	model = FighterModel.new(); add_child(model); model.friendly = kin
 	model.setup(b.d.model, b.d.h * BIG, b.d.top / 16.0); model.set_rim(col); model.rim.set_shader_parameter("w", 0.024 if kin else 0.034)
-	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin
+	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin; col_ = col
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
 	model.animate(self, 0.0)
 
 func _tell() -> void:
 	var a: Dictionary = b.abil[b.cast.slot] if foe and b.cast and b.alive and b.cast.slot != "m1" else {}
-	tell.visible = a.get("kind", "") in ["swing", "nova", "dash"] and (a.has("dmg") or a.has("fx")) and b.cast.all > 0.14
-	if not tell.visible: return
-	var far: float = a.reach + 0.3 if a.kind == "swing" else (a.rad if a.kind == "nova" else a.range)
-	tell.scale = Vector3(far, 1, far); tell.position.y = 0.05 - height; tell.rotation.y = yaw_of(b.face)
-	var m: ShaderMaterial = tell.material_override
-	m.set_shader_parameter("half", PI if a.kind == "nova" else (deg_to_rad(maxf(a.cone, 8.0)) * 0.5 if a.kind == "swing" else 0.0)); m.set_shader_parameter("lane", (b.r + 0.35) / far if a.kind == "dash" else 0.0); m.set_shader_parameter("prog", 1.0 - b.cast.t / b.cast.all)
+	var on: bool = a.get("kind", "") in ["swing", "nova", "dash"] and (a.has("dmg") or a.has("fx")) and b.cast.all > 0.14
+	if told != (b.cast.slot if on else ""):
+		if body_of: body_of.queue_free(); body_of = null
+		if ground: ground.queue_free(); ground = null
+		told = b.cast.slot if on else ""; tell.visible = on and a.kind != "nova"
+		if on:
+			var w: float = b.r + 0.35; var far: float = a.reach + 0.3 if a.kind == "swing" else a.get("range", 1.0)
+			match a.kind:
+				"nova": body_of = Volume.wall(a, a.rad, 0.2, col_, true); ground = Fx.mark(a.rad, col_, true, a); add_child(ground)
+				"swing": body_of = Volume.curtain(Volume.wedge(far, a.cone), 0.2, col_, true)
+				"dash": body_of = Volume.curtain([PackedVector2Array([Vector2(-w, 0), Vector2(-w, -far), Vector2(w, -far), Vector2(w, 0)])], 0.2, col_, true)
+			add_child(body_of)
+			var m: ShaderMaterial = tell.material_override; tell.scale = Vector3(far, 1, far)
+			m.set_shader_parameter("half", deg_to_rad(maxf(a.get("cone", 0.0), 8.0)) * 0.5); m.set_shader_parameter("lane", w / far if a.kind == "dash" else 0.0)
+	if not on: return
+	var k: float = 1.0 - b.cast.t / b.cast.all; var y := yaw_of(b.face) if a.kind != "nova" else -Form.turned(a, b.face).angle()
+	body_of.rotation.y = y; body_of.position.y = 0.05 - height; Volume.rise(body_of, 0.25 + 0.85 * k); tell.position.y = 0.05 - height; tell.rotation.y = y
+	((ground if ground else tell).material_override as ShaderMaterial).set_shader_parameter("prog", k)
+	if ground: ground.rotation.y = y; ground.position.y = 0.05 - height
 
 static func yaw_of(v: Vector2) -> float: return atan2(-v.x, -v.y)
 func has(n: String) -> bool: return b.has(n)
@@ -49,6 +65,7 @@ func follow(k: float, dt: float) -> void:
 	b.slip *= exp(-dt * 12.0)
 	var up := 0.0
 	if b.move.get("kind", "") == "leap": up = sin(clampf(b.move.t / b.move.all, 0, 1) * PI) * 2.4
+	elif b.has("shove"): up = sin(clampf(b.st.shove.t / b.st.shove.all, 0, 1) * PI) * minf(1.2, Vector2(b.st.shove.at).length() * 0.12)   # thrown, not slid
 	height = lerpf(height, up, 1.0 - exp(-dt * 26.0))
 	position = Vector3(p.x, height, p.y); grounded = height < 0.25
 	marks.position.y = 0.06 - height; _tell()

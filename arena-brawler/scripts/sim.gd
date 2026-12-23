@@ -280,10 +280,10 @@ func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Ve
 
 func cleanse(b: Body) -> void: for n in Body.BAD: b.st.erase(n)
 
-func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO) -> float:
+func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall := false) -> float:
 	if not t.alive or dmg <= 0.0 or state == OVER and kind == "ring": return 0.0
 	if kind != "ring":
-		if t.untouchable(): return 0.0
+		if t.untouchable() and not (tall and t.leaping()): return 0.0
 		if src and src != t: dmg *= src.dmg_mul * (1.3 if src.has("fury") else 1.0)
 		if t.has("ink"): dmg *= 1.25
 		if t.has("fury"): dmg *= 0.8
@@ -332,7 +332,8 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 		for x in a.get("gift", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src); did = true
 		if did: say("mend", t.pos); snd("heal", t.pos); gain(src, a.get("gain", 4.0))
 		return did
-	if t.untouchable(): return false
+	var tall: bool = a.get("tall", false) and t.leaping()   # storms reach up to whoever jumps over them
+	if t.untouchable() and not tall: return false
 	if t.has("counter") and not a.get("quiet", false):
 		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src); return false
 	if t.has("block") and dir.dot(t.face) < -0.3:
@@ -340,11 +341,11 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	var dmg: float = a.get("dmg", 0.0) * mul
 	if melee and src.has("ambush"): dmg += src.amount("ambush"); src.st.erase("ambush"); say("burst", t.pos, Color(0.7, 0.4, 1))
 	if a.has("back") and dir.dot(t.face) > 0.35: dmg += a.back
-	var did_dmg := hurt(t, dmg, src, "", dir)
+	var did_dmg := hurt(t, dmg, src, "", dir, tall)
 	if dmg > 0.0 and did_dmg <= 0.0: return false
 	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd("hit_big" if dmg >= 20 else "hit", t.pos)
 	for x in a.get("fx", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src, t.pos)
-	if t.alive and not t.has("steady"):
+	if t.alive and not t.has("steady") and not tall:
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)
 		if a.get("pull", 0.0) > 0.0: var v := src.pos - t.pos; shove(t, v.normalized() * minf(a.pull, maxf(0.0, v.length() - 1.3)))
 	if a.has("tally"):   # the third blade to the same foe pins them
@@ -428,6 +429,7 @@ func _burst(s: Dictionary, src: Body, but: Body = null) -> void:   # some shots 
 # ------------------------------------------------------------------ marks on the ground
 func zone(b: Body, a: Dictionary, at: Vector2) -> Dictionary:
 	var z := {"id": next_id, "team": b.team, "by": b.id, "pos": at, "a": a, "rad": a.get("rad", 1.5), "delay": a.get("delay", 0.0), "wait": maxf(a.get("delay", 0.0), 0.01), "life": a.get("life", 0.0), "tick": 0.0, "side": Vector2.ZERO, "orb": false}
+	if a.has("shape"): z.side = Form.turned(a, b.face)
 	if a.get("wall", false): z.side = b.face.orthogonal() * z.rad
 	next_id += 1; zones.append(z); ev.append(["zone", z.id]); return z
 
@@ -447,7 +449,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		if z.delay > 0.0: return true
 		if a.has("snd"): snd(a.snd, z.pos)
 		if z.life <= 0.0:
-			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color), z.team])
+			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color), z.team, a.get("n", 0), z.side.angle()])
 			_ground(z, src, a); return false
 	z.life -= dt
 	if a.has("blade"): return src.alive and z.life > 0.0
@@ -474,10 +476,10 @@ func _zone(z: Dictionary, dt: float) -> bool:
 
 func _ground(z: Dictionary, src: Body, a: Dictionary) -> void:
 	for t in bodies:
-		if t.alive and t.pos.distance_to(z.pos) < z.rad + t.r * 0.5:
+		if t.alive and Form.out(a, z.rad, z.side, t.pos - z.pos) < t.r * 0.5:
 			if t.team == z.team: touch(src, t, a, Vector2.ZERO)
 			else:
 				touch(src, t, a, (t.pos - z.pos).normalized())
 				if a.has("lure") and not t.untouchable(): status(t, "lure", a.lure, 0.0, src, z.pos)
 				if a.has("gather") and t.alive and not t.untouchable() and not t.has("steady"): shove(t, (z.pos - t.pos) * 0.85)
-	if a.get("dmg", 0.0) >= 4.0 and orb.hp > 0.0 and orb.pos.distance_to(z.pos) < z.rad + 0.6: hit_orb(src, a.dmg)
+	if a.get("dmg", 0.0) >= 4.0 and orb.hp > 0.0 and Form.out(a, z.rad, z.side, orb.pos - z.pos) < 0.6: hit_orb(src, a.dmg)

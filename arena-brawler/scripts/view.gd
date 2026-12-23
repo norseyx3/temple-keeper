@@ -17,7 +17,7 @@ var cups: Array[Node3D] = []
 var orb: Node3D
 var orb_mark: MeshInstance3D
 var flood: MeshInstance3D
-var aim: MeshInstance3D; var spot: MeshInstance3D; var far: MeshInstance3D
+var aim: MeshInstance3D; var spot := Node3D.new(); var spot_key := []; var far: MeshInstance3D
 var focus := Vector3.ZERO
 var shake := 0.0
 var hud: Hud
@@ -51,7 +51,7 @@ func setup(s: Sim, who: int) -> void:
 	aim = MeshInstance3D.new(); var ap := PlaneMesh.new(); ap.size = Vector2.ONE; aim.mesh = ap; aim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var am := ShaderMaterial.new(); am.shader = Shader.new()
 	am.shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, cull_disabled; uniform float power = 0.3; uniform vec4 col : source_color = vec4(1.0); void fragment(){ float side = step(0.38, abs(UV.x - 0.5)); ALBEDO = col.rgb; ALPHA = power * (0.28 + side * 0.6) * smoothstep(0.0, 0.12, UV.y) * mix(1.0, smoothstep(1.0, 0.88, UV.y), 0.0); }"
 	aim.material_override = am; add_child(aim)
-	spot = Fx.mark(1.0, Color(1, 0.95, 0.8)); add_child(spot); far = Fx.disc(1.0, Color(1, 1, 1, 0.35)); add_child(far); spot.visible = false; far.visible = false
+	add_child(spot); far = Fx.disc(1.0, Color(1, 1, 1, 0.35)); add_child(far); spot.visible = false; far.visible = false
 	focus = v3(sim.bodies[me].pos if me >= 0 else sim.map.orb); _camera(0.0, true)
 
 static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
@@ -113,8 +113,8 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
 		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist", "fire", "sand":
 			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65), "fire": Color(0.75, 0.28, 0.08), "sand": Color(0.7, 0.5, 0.28)}[a.look].lerp(c, 0.55)
-			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.45; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
-			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
+			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; " + Fx.SHAPE + "void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = 1.0 + edge(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * (0.2 + 0.22 * w); }"); m.set_shader_parameter("col", tint); Fx.shaped(m, a, z.rad); o.add_child(Fx._flat(z.rad, m))
+			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35), a.get("thin", 0.0)))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
 		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
 		"turret": var q := Art.prop("turret"); o.add_child(q if q else Fx.turret()); o.name = "Turret"
@@ -139,13 +139,21 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		var p := Art.prop("seed"); o.add_child(p if p else Fx.block(Vector3(0.3, 0.36, 0.3), Color(0.85, 0.15, 0.25), Vector3(0, 0.3, 0), true))
 	return o
 
+func _stand(n: Node3D, z: Dictionary) -> void:   # the see-through part of a lasting mark
+	var foe := not kin(z.team); var w := Volume.lasting(z.a, z.rad, team_col(z.team), foe); n.add_child(w); Volume.strong(w, 0.85 if foe else 0.55)
+
 func _marks(_dt: float) -> void:
 	for z in sim.zones:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
 			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest", "turret", "blade"]:   # their traps are for you to find... almost: see below
-				var g := Fx.mark(z.rad, team_col(z.team), not kin(z.team)); g.name = "Mark"; n.add_child(g)
+				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
+				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
+				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
+					var w := Volume.wall(z.a, z.rad, 0.2, c, foe); w.name = "Wall"; n.add_child(w); Volume.strong(w, 1.0 if foe else 0.5)
+					var o := Volume.coming(z.a, z.rad, (v3(men[z.by].b.pos - z.pos)).rotated(Vector3.UP, -n.rotation.y), c); o.name = "Coming"; n.add_child(o)
+				elif not z.a.get("trap", false) and not z.a.get("seed", false) and z.a.get("look", "") != "decoy": _stand(n, z)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9))
 		if z.a.get("look", "") == "turret" and n.has_node("Turret"):   # the head follows whoever is nearest
@@ -157,8 +165,13 @@ func _marks(_dt: float) -> void:
 		var mk := n.get_node_or_null("Mark")
 		if mk:
 			var mm := (mk as MeshInstance3D).material_override as ShaderMaterial
-			mm.set_shader_parameter("prog", clampf(1.0 - z.delay / z.wait, 0.0, 1.0) if z.delay > 0.0 else 1.0); mm.set_shader_parameter("strong", (1.0 if z.delay > 0.0 else 0.85) if not kin(z.team) else (0.55 if z.delay > 0.0 else 0.4))
-		if z.delay <= 0.0 and not n.has_meta("up"): n.add_child(_ink(z)); n.set_meta("up", true)
+			mm.set_shader_parameter("prog", clampf(1.0 - z.delay / z.wait, 0.0, 1.0) if z.delay > 0.0 else 1.0); mm.set_shader_parameter("strong", (1.0 if z.delay > 0.0 else 0.6) if not kin(z.team) else (0.55 if z.delay > 0.0 else 0.4))
+		if z.delay > 0.0 and n.has_node("Coming"):
+			var k := clampf(1.0 - z.delay / z.wait, 0.0, 1.0); Volume.fall(n.get_node("Coming"), k); Volume.rise(n.get_node("Wall"), (0.3 + 0.9 * k) * (2.0 if z.a.get("tall", false) else 1.0))
+		if z.delay <= 0.0 and not n.has_meta("up"):
+			n.add_child(_ink(z)); n.set_meta("up", true)
+			for x in ["Coming", "Wall"]: if n.has_node(x): n.get_node(x).queue_free()
+			if not z.a.get("trap", false) and z.a.get("look", "") != "decoy": _stand(n, z)
 
 func _aim() -> void:   # your reach, and where an ability will land
 	aim.visible = false; spot.visible = false; far.visible = false
@@ -177,8 +190,17 @@ func _aim() -> void:   # your reach, and where an ability will land
 	elif a.has("range") and strong:
 		far.visible = a.range > 0.5; far.position = at; far.scale = Vector3.ONE * a.range
 		var r: float = a.get("rad", a.get("land", {}).get("rad", 0.6))
-		spot.visible = a.range > 0.5; spot.scale = Vector3.ONE * r; spot.position = v3(b.pos + (Vector2(b.cmd.aim) - b.pos).limit_length(a.range), 0.1)
-	elif a.has("rad") and strong: far.visible = true; far.position = at; far.scale = Vector3.ONE * a.rad
+		if a.range > 0.5: _spot(a if a.has("rad") else a.get("land", {}), r, b.pos + (Vector2(b.cmd.aim) - b.pos).limit_length(a.range), b.face)
+	elif a.has("rad") and strong: _spot(a, a.rad, men_at(me), b.face)
+
+func men_at(i: int) -> Vector2: return Vector2(men[i].position.x, men[i].position.z)
+func _spot(a: Dictionary, r: float, at: Vector2, face: Vector2) -> void:   # the shape it will have, standing where it will land
+	var key := [a.get("shape", ""), r, a.get("tall", false)]
+	if key != spot_key:
+		spot_key = key; var c := Color(1, 0.95, 0.8)
+		for x in spot.get_children(): x.queue_free()
+		spot.add_child(Fx.mark(r, c, false, a)); var w := Volume.wall(a, r, 2.4 if a.get("tall", false) else 0.7, c, false); Volume.strong(w, 0.6); spot.add_child(w)
+	spot.visible = true; spot.position = v3(at, 0.1); spot.rotation.y = -Form.turned(a, face).angle()
 
 # ------------------------------------------------------------------ what just happened
 func hear(events: Array) -> void:
@@ -241,10 +263,23 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"dust":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
-		"nova": Fx.ring(self, at, x[0], owned(x))
+		"nova": _burst(at, x)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar": Fx.drop(self, at, x[0], n, x[1]); Fx.ring(self, at, x[0], owned(x)); shake = maxf(shake, 0.25 + x[0] * 0.09)
+		"boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar": 
+			var a := Form.of(x[3]) if x.size() > 3 else {}
+			if a.get("shape", "") == "": Fx.drop(self, at, x[0], n, x[1])
+			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)
+			else:
+				Fx.no_ring = true
+				for p: Vector2 in Form.along(a, x[0]): Fx.drop(self, at + v3(p.rotated(x[4])), Form.thick(a, x[0]), n, x[1])
+				Fx.no_ring = false
+			_burst(at, x); shake = maxf(shake, 0.25 + x[0] * 0.09)
+
+func _burst(at: Vector3, x: Array) -> void:
+	var a := Form.of(x[3]) if x.size() > 3 else {}; var foe: bool = x.size() > 2 and not kin(x[2])
+	if a.get("shape", "") == "": Fx.ring(self, at, x[0], owned(x))
+	Volume.burst(self, at, a, x[0], x[4] if x.size() > 4 else 0.0, owned(x), foe)
 
 func owned(x: Array) -> Color:   # whose doing it was matters more than whose colour it is
 	return team_col(x[2]) if x.size() > 2 else x[1]

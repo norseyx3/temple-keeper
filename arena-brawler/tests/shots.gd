@@ -16,10 +16,10 @@ func _ready() -> void:
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
-				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
+				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true
 				for b in s.bodies: b.pos = Vector2(-7, 2.4) + (Vector2(4.0, -1.6 + b.id * 1.5 - 3.6) if b.team == 1 else Vector2(0, b.id * 2.2)); b.was = b.pos
-				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = Vector3(-4, 0, 3); main.set_physics_process(false)
+				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = Vector3(-4, 0, 3); main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"faces": pass

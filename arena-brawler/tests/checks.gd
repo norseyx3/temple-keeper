@@ -19,6 +19,8 @@ func _init() -> void:
 			for k in 200:
 				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos
 				if a.kind in ["blink", "leap"] and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
+				if a.get("shape", "") == "ring": b.cmd.aim += Vector2(0, (a.rad + a.hole) * 0.5)   # its middle is empty
+				if a.get("shape", "") == "lane" and a.has("heal"): b.cmd.aim = Vector2(-5.1, 4)   # a narrow one: between friend and foe
 				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
@@ -50,6 +52,14 @@ func _init() -> void:
 	var rider := s.bodies[3]; s.bodies[2].pos = Vector2(-7, 4); rider.pos = Vector2(-7, 5.2); s.bodies[2].cmd.move = Vector2.RIGHT; s.bodies[2].cmd.press = 4; for k in 45: s.step()
 	ok(rider.pos.x > -3.0, "Charon carries a friend: %s, boat %s" % [rider.pos, s.bodies[2].pos])
 	s.bodies[4].hp = 1.0; s.hurt(s.bodies[4], 5.0, s.bodies[5]); ok(rider.has("fury"), "Achilles rages")
+	# shapes and height
+	var ring := {"shape": "ring", "rad": 3.0, "hole": 1.0}; ok(Form.out(ring, 3.0, Vector2.RIGHT, Vector2.ZERO) > 0.0 and Form.out(ring, 3.0, Vector2.RIGHT, Vector2(2, 0)) < 0.0, "a ring is empty in the middle")
+	var bar := {"shape": "lane", "rad": 3.0, "thin": 0.5}; ok(Form.out(bar, 3.0, Vector2.DOWN, Vector2(0, 2.5)) < 0.0 and Form.out(bar, 3.0, Vector2.DOWN, Vector2(2.5, 0)) > 0.0, "a lane lies the way it is turned")
+	for tall in [false, true]:
+		s = arena("zeus"); x = s.bodies[2]; x.move = {"kind": "leap", "from": x.pos, "to": x.pos, "t": 0.0, "all": 9.0, "a": {}, "slot": ""}; s.zone(s.bodies[0], {"kind": "zone", "rad": 2.0, "delay": 0.1, "dmg": 10.0, "push": 3.0, "tall": tall}, x.pos)
+		for k in 12: s.step()
+		ok((x.hp < x.max_hp) == tall and x.move.get("kind", "") == "leap", "only tall storms reach leapers, and they do not stop them")
+	for h in Heroes.ORDER: var fb := Body.new(); fb.setup(h); for sl in Body.SLOTS: ok(Form.of(fb.abil[sl].n).name == fb.abil[sl].name, "ability numbers")
 	# recovery cap, boons
 	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
 	for h in Heroes.ORDER:

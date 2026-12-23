@@ -43,6 +43,7 @@ func setup(h: String) -> void:
 	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45)
 	abil = {}
 	for s in SLOTS: abil[s] = d[s].duplicate(true)
+	Form.stamp(abil, h)
 	max_hp = d.hp; dmg_mul = 1.0; heal_mul = 1.0; speed_mul = 1.0; drain = 0.0
 	boons = []; offer = []; energy = 0.0
 	fresh()
@@ -58,6 +59,7 @@ func helpless() -> bool:
 	for n in HARD: if st.has(n): return true
 	return false
 func aloft() -> bool: return move.get("kind", "") in ["leap", "blink"]
+func leaping() -> bool: return move.get("kind", "") == "leap" and not st.has("ghost") and not move.get("safe", false)
 func untouchable() -> bool: return st.has("ghost") or aloft() or move.get("safe", false)
 func aim_dir() -> Vector2:
 	var v: Vector2 = cmd.aim - pos

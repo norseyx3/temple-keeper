@@ -281,6 +281,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Retro pixel art, sharp shapes:** flat sides, hard corners, single angled cuts. The same rule as your Temple Keeper models.
 - **Don't paint light or shadow from one side.** The game lights everything.
 - **Champions should be brighter than the floor.**
+- **The see-through bubbles, walls and columns around abilities are drawn by the game** in the side's colour, so there is nothing to paint for them. Things lobbed through the air (boulder, apple, ink pot, slag, net) use the same thrown models as shots.
 - **Blue and red mean friend and foe** on outlines, circles, shots and blasts, and green is you. The game adds these itself, so avoid large areas of pure blue, red or green on a champion.
 
 For Steam: anything you replace here stops counting as AI-made. Tell Claude which pieces are yours and `AI_DISCLOSURE.md` gets updated.

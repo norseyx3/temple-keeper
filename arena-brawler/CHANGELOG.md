@@ -1,5 +1,15 @@
 # Hubris changelog
 
+## v0.6.0 (2026-12-23 23:46 UTC): Abilities in three dimensions
+- Area abilities stand up from the ground: bubbles, low walls, tall columns and wedges, all faint and see-through in their side's colour. Foes' walls have a toothed top, friends' are smooth.
+- New shapes instead of circles: Sun Wukong's pillar topples in a lane, Hephaestus cracks a line of fire, Charon's river and Set's wall of thunder run across your path, Persephone's ice and Polyphemus' cracks are crosses, Thoth's seal and Arachne's tapestry are squares, and Pythia's serpent is a ring with a safe middle.
+- Height matters: five storms stand tall and hurt foes who leap through them (Zeus' Thundercloud, Set's Sandstorm and Storm over the Dunes, Camazotz' House of Bats, Thor's Whole Storm). A leap still clears everything else.
+- You see what is coming: boulders, apples, ink pots and slag fly in an arc, suns fall out of the sky, the staff tips over, roots and ice push up.
+- Foes who are thrown back leave the ground, and sweeping blows have a raised edge.
+- Aiming shows the real shape of the ability where it will land.
+- Bots step out of the new shapes the short way.
+- Balance: 96 more bot matches. Charon, Thoth and Poseidon a little stronger; Hephaestus, Medusa and Patroclus a little weaker. These last changes are not measured yet.
+
 ## v0.5.0 (2026-12-23 23:31 UTC): Easier to read
 - Calmer arenas: the same floor tiles, but darker and with less contrast and colour during a match, so champions stand out. "Calm arena colours" in Options turns it off.
 - Friend and foe at a glance: you are green, friends are blue, foes are red. Foes have a thicker outline and a toothed ring at their feet, friends a smooth one, so it does not depend on colour alone. Options can make foes yellow or magenta.

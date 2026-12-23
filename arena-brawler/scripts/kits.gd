@@ -25,9 +25,9 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	match a.kind:
 		"swing": swing(sim, b, slot, a, dir)
 		"nova":
-			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team])
-			for t in sim.bodies: if t.alive and t.pos.distance_to(b.pos) < a.rad + t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
-			if sim.orb.pos.distance_to(b.pos) < a.rad: sim.hit_orb(b, a.get("dmg", 0.0))
+			var way := Form.turned(a, dir); sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), way.angle()])
+			for t in sim.bodies: if t.alive and Form.out(a, a.rad, way, t.pos - b.pos) < t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
+			if Form.out(a, a.rad, way, sim.orb.pos - b.pos) < 0.0: sim.hit_orb(b, a.get("dmg", 0.0))
 		"shot": fan(sim, b, a, dir)
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"zone": sim.zone(b, a, b.pos if a.get("here", false) else (b.pos + dir * 1.6 if a.get("wall", false) else reach_point(sim, b, a.range)))
@@ -137,7 +137,7 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":
-			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team])
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), b.face.angle()])
 			for t in sim.bodies: if t != b and t.alive and t.pos.distance_to(b.pos) < a.rad: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 		"self": sim.touch(b, b, a, b.face)
 	if s.left <= 0: b.stream = {}
