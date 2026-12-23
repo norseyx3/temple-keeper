@@ -62,6 +62,14 @@ func setup(k: String, p: Vector2) -> void:
 		"quill":
 			hp = 15; hw = 13; tall = 44; worth = 6
 			pos.y -= 24; home = pos
+		"hummer":
+			hp = 10; hw = 13; tall = 24; worth = 6
+			pos.y -= 24; home = pos
+		"monarch":
+			hp = 10; hw = 18; tall = 30; worth = 5
+			pos.y -= 24; home = pos
+		"cempa":
+			hp = 20; hw = 21; tall = 50; worth = 8
 	position = pos
 
 
@@ -71,7 +79,7 @@ func go(s: String) -> void:
 
 
 func rect() -> Rect2:
-	if kind in ["ker", "lantern", "page", "quill"]:
+	if kind in ["ker", "lantern", "page", "quill", "hummer", "monarch"]:
 		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
 	if kind == "crawler":
 		var c := pos + up * 11.0
@@ -106,6 +114,9 @@ func tick(dt: float) -> void:
 		"inkling", "droplet": _inkling(dt, to)
 		"page": _page(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"quill": _quill(dt, to)
+		"hummer": _hummer(dt, pl.m.pos + Vector2(0, -30) - pos)
+		"monarch": _monarch(dt, pl.m.pos + Vector2(0, -30) - pos)
+		"cempa": _cempa(dt, to)
 	position = pos
 	if touch > 0 and hurts().intersects(pl.hurtbox()):
 		pl.hurt(touch, pos.x)
@@ -345,6 +356,65 @@ func _quill(dt: float, to: Vector2) -> void:
 	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove * 0.4, 0)) * dt, state == "drop") - Vector2(0, tall * 0.5)
 
 
+## A hummingbird. Fallen warriors come back as these, and still like a straight charge.
+func _hummer(dt: float, to: Vector2) -> void:
+	match state:
+		"idle":
+			vel = vel.lerp((home + Vector2(sin(t * 1.1) * 60, cos(t * 1.7) * 22) - pos) * 2.5, dt * 4.0)
+			if to.length() < 430 and grid.sees(pos, pos + to): go("line")
+		"line":       # get level with you, off to one side
+			var want := Vector2(-signf(to.x) * 210.0, 0) + to
+			vel = vel.lerp((want * 3.0).limit_length(300.0), dt * 6.0)
+			if st > 0.7 and absf(to.y) < 26.0 or st > 1.8:
+				go("ready")
+				Sfx.play("ready", 0.4, 1.7)
+		"ready":
+			vel = Vector2(-signf(to.x) * 60.0, 0)
+			if st > 0.36:
+				go("dart")
+				vel = Vector2(signf(to.x) * 760.0, clampf(to.y * 1.2, -120, 120))
+				Sfx.play("lunge", 0.5, 1.5)
+		"dart":
+			if st > 0.62 or grid.hit_x != 0: go("rest")
+		"rest":
+			vel = vel.lerp(Vector2(0, -50), dt * 5.0)
+			if st > 1.0: go("line" if to.length() < 560 else "idle")
+	face = (1 if to.x > 0 else -1) if state in ["line", "ready"] else (1 if vel.x > 0 else -1)
+	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
+
+
+## A butterfly with obsidian edges to its wings. It lets petals fall toward you.
+func _monarch(dt: float, to: Vector2) -> void:
+	vel = vel.lerp((home + Vector2(sin(t * 0.7) * 130, sin(t * 1.4) * 55) - pos) * 1.6, dt * 3.0)
+	face = 1 if vel.x > 0 else -1
+	if st > 2.3 and to.length() < 520 and grid.sees(pos, pos + to):
+		st = 0.0
+		for k: int in [-1, 1]:
+			main.shoot(pos, to.normalized().rotated(k * 0.2) * 230.0, 0.0, "petal")
+		Sfx.play("spit", 0.4, 1.5)
+	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
+
+
+## A marigold as big as a shield. Shut, nothing hurts it; open, it throws petals.
+func _cempa(dt: float, to: Vector2) -> void:
+	shove = 0.0
+	fall(dt, 0.0)
+	match state:
+		"idle":
+			if st > 1.3 and to.length() < 560:
+				go("open")
+				Sfx.play("ready", 0.4, 0.8)
+		"open":
+			if st > 0.5 and not awake:
+				awake = true
+				for k in 5:
+					main.shoot(pos + Vector2(0, -34), Vector2.from_angle(-PI * (0.12 + 0.19 * k)) * 330.0, 260.0, "petal")
+				Sfx.play("spit", 0.5, 1.2)
+			if st > 2.0:
+				awake = false
+				go("idle")
+
+
 ## Returns true if the blow did damage.
 func hit(dmg: float, dir: Vector2) -> bool:
 	if dead:
@@ -356,10 +426,14 @@ func hit(dmg: float, dir: Vector2) -> bool:
 		shove = dir.x * 120.0
 		go("hunt")
 		return false
+	if kind == "cempa" and state == "idle":
+		Sfx.play("clink", 0.7, 0.9)
+		main.fx.burst(middle(), 6, 220, Color("ffb03a"), 0, 4, 0.3)
+		return false
 	hp -= dmg
 	flash = 1.0
 	if dir.x != 0.0:
-		shove = signf(dir.x) * (330.0 if kind != "bulb" else 0.0)
+		shove = signf(dir.x) * (330.0 if not kind in ["bulb", "cempa"] else 0.0)
 	Sfx.play("hit", 0.8)
 	main.fx.burst(middle(), 8, 300, blood(), 0, 5, 0.4)
 	main.fx.streak(middle(), dir if dir.x != 0 else Vector2(0.3, 1).normalized(), Color("fff0d0"), 60)
@@ -369,7 +443,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -407,6 +481,9 @@ func _draw() -> void:
 		"droplet": _draw_inkling(0.55)
 		"page": _draw_page()
 		"quill": _draw_quill()
+		"hummer": _draw_hummer()
+		"monarch": _draw_monarch()
+		"cempa": _draw_cempa()
 
 
 func _draw_mourner() -> void:
@@ -606,3 +683,60 @@ func _draw_quill() -> void:
 	draw_circle(Vector2(1, -14), 4.0, LINE, true, -1.0, true)
 	draw_circle(Vector2(1, -14), 2.2, body(Color("ffcf6b") if state != "idle" else Color("fff2d0")), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hummer() -> void:
+	draw_set_transform(Vector2.ZERO, clampf(vel.y / 900.0, -0.4, 0.4) * face - (0.25 * face if state != "dart" else 0.0), Vector2(face, 1))
+	var c := body(Color("17a37c"))
+	var beat := sin(t * 60.0)
+	for k: int in [-1, 1]:
+		Ink.blob(self, Ink.oval(Vector2(-4, -6 - 9 * beat * k), 20, 5, -PI * 0.5 + k * 0.5 * beat - 0.3, 14), Color(0.75, 1.0, 0.92, 0.45))
+	Ink.blob(self, PackedVector2Array([Vector2(-10, 2), Vector2(-30, 12), Vector2(-25, 3), Vector2(-31, 0), Vector2(-12, -5)]), c.darkened(0.25), LINE, 1.8)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-14, 2), Vector2(-4, -9), Vector2(9, -11), Vector2(16, -5), Vector2(9, 4), Vector2(-3, 9)]), 2), c, LINE, 2.2)
+	Ink.blob(self, Ink.oval(Vector2(7, 0), 7, 4.4, 0.4, 12), body(Color("ff4f7a")))
+	draw_line(Vector2(15, -5), Vector2(38, -4), LINE, 4.0, true)
+	draw_line(Vector2(15, -5), Vector2(37, -4), body(Color("ffd23f") if state in ["ready", "dart"] else Color("d8d0b8")), 1.8, true)
+	draw_circle(Vector2(10, -6), 2.6, LINE, true, -1.0, true)
+	draw_circle(Vector2(10.8, -6.6), 1.2, Color.WHITE, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_monarch() -> void:
+	var f := 0.35 + 0.65 * absf(sin(t * 7.0))
+	draw_set_transform(Vector2.ZERO, 0.12 * sin(t * 2.0))
+	for k: int in [-1, 1]:
+		var up_ := PackedVector2Array([Vector2(0, -4), Vector2(k * 16 * f, -27), Vector2(k * 35 * f, -25), Vector2(k * 31 * f, -6), Vector2(0, 3)])
+		var low := PackedVector2Array([Vector2(0, 1), Vector2(k * 27 * f, 1), Vector2(k * 25 * f, 17), Vector2(k * 11 * f, 20)])
+		Ink.blob(self, Ink.smooth(low, 1), body(Color("e8552f")), LINE, 3.4)
+		Ink.blob(self, Ink.smooth(up_, 1), body(Color("ff9a3a")), LINE, 3.8)
+		draw_line(Vector2(0, -3), Vector2(k * 28 * f, -20), LINE, 1.8, true)
+		draw_line(Vector2(0, -1), Vector2(k * 28 * f, -8), LINE, 1.8, true)
+		draw_circle(Vector2(k * 27 * f, -20), 2.4, body(Color("fff2d0")), true, -1.0, true)
+		draw_circle(Vector2(k * 17 * f, 10), 2.4, body(Color("fff2d0")), true, -1.0, true)
+	Ink.blob(self, Ink.oval(Vector2.ZERO, 3.8, 13, 0.0, 14), body(Color("2a1a30")), LINE, 1.4)
+	for k: int in [-1, 1]:
+		draw_line(Vector2(0, -12), Vector2(k * 8, -24), LINE, 1.6, true)
+		draw_circle(Vector2(k * 2.4, -9), 1.6, body(Color("ffe08a")), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_cempa() -> void:
+	var o := clampf(st / 0.4, 0, 1) if state == "open" else 1.0 - clampf(st / 0.3, 0, 1)
+	var green := body(Color("2f7a4a"))
+	for k: int in [-1, 1]:
+		Ink.blob(self, PackedVector2Array([Vector2(0, 0), Vector2(k * 30, -17), Vector2(k * 11, -2)]), green, LINE)
+	draw_line(Vector2.ZERO, Vector2(0, -16), green, 9.0, true)
+	var c := Vector2(0, -28)
+	# Three rings of petals fold up into a bud when it shuts
+	for ring in 3:
+		var n := 11 - ring * 2
+		for i in n:
+			var k := (i / 2 + 1) * (1 if i % 2 else -1) if i > 0 else 0   # middle first, so sides overlap it
+			var a := -PI * 0.5 + k * lerpf(0.13, 0.42 + 0.06 * ring, o)
+			var r := lerpf(9.0, 19.0 - ring * 5.0, o)
+			Ink.blob(self, Ink.oval(c + Vector2.from_angle(a) * r, lerpf(17.0, 11.0, o), 6.4, a, 12), body(Color("f07a1a").lerp(Color("ffd23f"), ring * 0.42)), LINE, 1.4)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([c + Vector2(-15, 0), c + Vector2(-7, -4 + 6 * o), c + Vector2(0, 2 + 3 * o), c + Vector2(7, -4 + 6 * o), c + Vector2(15, 0), c + Vector2(8, 13), c + Vector2(-8, 13)]), 1), green, LINE, 1.8)
+	if o > 0.4:
+		for k: int in [-1, 1]:
+			draw_circle(c + Vector2(k * 6, -6), 3.2, LINE, true, -1.0, true)
+			draw_circle(c + Vector2(k * 6 + 0.8, -7), 1.3, Color.WHITE, true, -1.0, true)

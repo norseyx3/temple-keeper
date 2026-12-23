@@ -272,8 +272,8 @@ func _controls(dt: float) -> void:
 			if n > 0:
 				if _hit("right"): _move(1, n)
 				if _hit("left"): _move(-1, n)
-				if _hit("down"): _move(4, n)
-				if _hit("up"): _move(-4, n)
+				if _hit("down"): _move(8, n)
+				if _hit("up"): _move(-8, n)
 				if _hit("yes") or _hit("attack"): _choose()
 			if _hit("satchel") or _hit("pause"):
 				set_mode("play")
@@ -294,7 +294,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -661,7 +661,7 @@ func _satchel() -> void:
 		para(Vector2(520, 156), "Nothing yet. Lovers leave things behind; keep an eye out.", 18, DIM, 560)
 		return
 	for i in G.charms.size():
-		var p := Vector2(556 + (i % 4) * 84, 206 + (i / 4) * 84)
+		var p := Vector2(550 + (i % 8) * 80, 206 + (i / 8) * 84)
 		if i == pick:
 			board.draw_circle(p, 37, Color(GOLD, 0.25), true, -1.0, true)
 		Prop.charm_icon(board, G.charms[i], p, 26, t)

@@ -3,6 +3,7 @@
 set -e
 B=${TMPDIR:-/tmp}/bloom_solve
 mkdir -p "$B"
+[ "$B/solve" -nt tools/solve.cpp ] || rm -rf "$B/cache"
 [ "$B/solve" -nt tools/solve.cpp ] || g++ -O2 -std=c++17 -pthread tools/solve.cpp -o "$B/solve"
 python3 - > "$B/rooms.txt" <<'P'
 import json, glob
@@ -17,5 +18,5 @@ if [ "$1" = drift ]; then
   godot --headless --script res://tests/drift.gd -- "$B/drift.txt" > /dev/null 2>&1
   "$B/solve" replay "$B/drift.txt" < "$B/rooms.txt"
 else
-  "$B/solve" < "$B/rooms.txt"
+  mkdir -p "$B/cache"; "$B/solve" "$B/cache" < "$B/rooms.txt"
 fi

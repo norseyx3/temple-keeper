@@ -13,6 +13,7 @@ var gone := false
 var face := -1.0
 var glow: Node2D
 var hits := 3
+var beat := 0.0              # how hard a drum was just struck
 
 
 func setup(k: String, a: String, p: Vector2, id: String) -> void:
@@ -50,12 +51,20 @@ func can_use(p: Vector2) -> bool:
 
 
 func hit_rect() -> Rect2:
+	if kind == "drum":
+		return Rect2(pos.x - 30, pos.y - 52, 60, 52)
 	if kind == "urn":
 		return Rect2(pos.x - 18, pos.y - 42, 36, 42)
 	return Rect2()
 
 
 func hit(dir: Vector2) -> bool:
+	if kind == "drum":
+		beat = 1.0
+		main.on_drum = dir == Vector2.DOWN
+		Sfx.play("drum", 1.0, 1.0 if dir == Vector2.DOWN else 1.3)
+		main.fx.ring(pos + Vector2(0, -52), 70, Color("ffd23f"))
+		return true
 	if kind != "urn" or gone:
 		return false
 	hits -= 1
@@ -72,6 +81,7 @@ func hit(dir: Vector2) -> bool:
 
 func tick(dt: float) -> void:
 	t += dt
+	beat = maxf(0.0, beat - dt * 4.0)
 	if kind == "person":
 		face = 1.0 if main.player.m.pos.x > pos.x else -1.0
 	if kind == "bloom" and main.player.m.pos.distance_to(pos) < 60.0:
@@ -91,6 +101,8 @@ func _draw() -> void:
 		"bench": _bench()
 		"fragment": _fragment()
 		"person" when arg == "orpheus": _orpheus()
+		"person" when arg == "coyote": _coyote()
+		"drum": _drum(Vector2.ZERO, beat)
 		"person": Figure.stand(self, arg, t, face, main.ui.speaker == arg)
 		"tablet": _tablet()
 		"power": _power()
@@ -205,6 +217,10 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 		"sleeve":
 			Ink.blob(ci, PackedVector2Array([p + Vector2(-10, -8) * s, p + Vector2(5, -8) * s, p + Vector2(10, 9) * s, p + Vector2(4, 6) * s, p + Vector2(0, 10) * s, p + Vector2(-5, 6) * s, p + Vector2(-10, 9) * s]), Color("c23a4b"), LINE, 1.0)
 			ci.draw_line(p + Vector2(-9, -4) * s, p + Vector2(6, -4) * s, Color("ffd77a"), 1.8 * s, true)
+		"anklet":
+			ci.draw_arc(p, 9 * s, 0, TAU, 24, Color("c8364f"), 3.0 * s, true)
+			for k in 7:
+				ci.draw_circle(p + Vector2.from_angle(TAU * k / 7 + sin(tt * 3) * 0.1) * 9 * s, 3.2 * s, Color("ffd23f"), true, -1.0, true)
 		"feather":
 			Ink.blob(ci, Ink.oval(p, 12 * s, 4.4 * s, -0.8, 16), Color("dff1fb"), LINE, 1.0)
 			ci.draw_line(p + Vector2(-9, 10) * s, p + Vector2(7, -8) * s, Color("7aa0b8"), 1.4 * s, true)
@@ -241,6 +257,45 @@ func _orpheus() -> void:
 	draw_set_transform(Vector2(12, -36 + sin(t * 1.4) * 1.2), 0.18, Vector2(face * 1.15, 1.15))
 	Figure.head(self, Figure.CAST["orpheus"], Vector2.ZERO, t, main.ui.speaker == arg)
 	draw_set_transform(Vector2.ZERO)
+
+
+## An upright skin drum, a huehuetl.
+func _drum(p: Vector2, hit_: float) -> void:
+	var q := 5.0 * hit_
+	for k: int in [-1, 0, 1]:
+		Ink.blob(self, PackedVector2Array([p + Vector2(k * 18 - 7, -14), p + Vector2(k * 18 + 7, -14), p + Vector2(k * 20 + 4, 0), p + Vector2(k * 20 - 4, 0)]), Color("5f3322"), LINE, 2.0)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([p + Vector2(-27, -12), p + Vector2(-25 - q * 0.6, -30), p + Vector2(-28, -48 + q), p + Vector2(28, -48 + q), p + Vector2(25 + q * 0.6, -30), p + Vector2(27, -12)]), 1), Color("8a4a2c"), LINE, 2.4)
+	for k in 5:
+		var x := -20.0 + k * 10.0
+		draw_colored_polygon(PackedVector2Array([p + Vector2(x - 5, -18), p + Vector2(x, -30), p + Vector2(x + 5, -18)]), Color("ffd23f") if k % 2 else Color("19b089"))
+	draw_line(p + Vector2(-26, -38), p + Vector2(26, -38), Color("ff5f8a"), 3.0, true)
+	Ink.blob(self, Ink.oval(p + Vector2(0, -49 + q), 29, 6, 0.0, 24), Color("f0dcb4"), LINE, 2.2)
+
+
+## Huehuecoyotl, the old coyote, who drums.
+func _coyote() -> void:
+	var b := absf(sin(t * TAU))
+	draw_set_transform(Vector2(-6 * face, 0), 0.0, Vector2(face * 1.15, 1.15))
+	var fur := Color("b9793f")
+	# Tail, haunches, body wrapped in a dancer's cape
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-12, -8), Vector2(-34, -10 - 6 * b), Vector2(-44, -26 - 6 * b), Vector2(-36, -30 - 4 * b), Vector2(-26, -20), Vector2(-10, -18)]), 2), fur, LINE, 2.0)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-17, 0), Vector2(-18, -22), Vector2(-9, -50), Vector2(9, -50), Vector2(15, -24), Vector2(16, 0)]), 2), Color("c8364f"), LINE, 2.2)
+	for k in 4:
+		draw_circle(Vector2(-11 + k * 8, -10), 3.2, Color("ffd23f"), true, -1.0, true)
+	draw_arc(Vector2(0, -49), 10, 0.1, PI - 0.1, 12, Color("19b089"), 4.0, true)
+	# Head: long muzzle, big ears, a little grey
+	var h := Vector2(3, -64 + 2.0 * b)
+	for k: int in [-1, 1]:
+		Ink.blob(self, PackedVector2Array([h + Vector2(k * 6 - 6, -6), h + Vector2(k * 9 - 3, -26), h + Vector2(k * 6 + 4, -8)]), fur, LINE, 1.8)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([h + Vector2(-12, -5), h + Vector2(0, -12), h + Vector2(12, -5), h + Vector2(27, 3), h + Vector2(26, 8), h + Vector2(8, 11), h + Vector2(-8, 9)]), 2), fur, LINE, 2.0)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([h + Vector2(6, 5), h + Vector2(24, 6), h + Vector2(22, 9), h + Vector2(6, 12), h + Vector2(-6, 9)]), 1), Color("f0dcb4"))
+	draw_circle(h + Vector2(27, 3), 3.0, LINE, true, -1.0, true)
+	draw_line(h + Vector2(5, -2), h + Vector2(11, -1), LINE, 2.4, true)
+	draw_set_transform(Vector2.ZERO)
+	_drum(Vector2(face * 38, 0), b * 0.5)
+	for k: int in [0, 1]:
+		var a := absf(sin(t * TAU + k * PI * 0.5))
+		Ink.limb(self, Vector2(face * 4, -50), Vector2(face * (30 + k * 14), -54 - a * 16), 5, 3.4, Color("b9793f"), LINE)
 
 
 func _knot() -> void:

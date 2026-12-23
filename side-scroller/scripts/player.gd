@@ -252,7 +252,8 @@ func _strike() -> void:
 		G.add_memory(11.0 * (1.35 if G.wears("shell") else 1.0))
 	if got:
 		if atk_dir == Vector2.DOWN:
-			m.bounce(640.0)
+			m.bounce(1080.0 if main.on_drum else 640.0)
+			main.on_drum = false
 			atk_t = 0.0
 			main.fx.ring(m.pos, 34, Color("ffe2a0"))
 		elif atk_dir.x != 0.0 and not G.wears("root"):

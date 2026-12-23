@@ -87,8 +87,11 @@ class Layer:
 				var stem := Ink.curve(Vector2(x, y), Vector2(x - 30, y - tall * 0.5), Vector2(x + 50, y - tall * 0.7), Vector2(x + 20, y - tall))
 				draw_polyline(stem, c, 9.0, true)
 				var head := stem[-1]
+				var bl: Color = [Color("ff5f8a"), Color("ff9a3a"), Color("b45cff")][int(r * 97.0) % 3]
+				bl = Color.from_hsv(bl.h, 0.62, minf(1.0, c.v * 1.05 + 0.12))
 				for k in 10:
-					Ink.blob(self, Ink.oval(head + Vector2.from_angle(TAU * k / 10) * 34, 26, 13, TAU * k / 10, 12), c.lerp(pal.bloom, 0.25))
+					Ink.blob(self, Ink.oval(head + Vector2.from_angle(TAU * k / 10) * 34, 26, 13, TAU * k / 10, 12), bl)
+				draw_circle(head, 17, bl.lerp(Color("ffd75e"), 0.45), true, -1.0, true)
 				for k in 3:
 					Ink.blob(self, Ink.oval(stem[4 + k * 3] + Vector2(34 if k % 2 else -34, 0), 40, 13, -0.5 if k % 2 else 0.5, 14), c)
 

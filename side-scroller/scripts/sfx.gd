@@ -82,3 +82,10 @@ func music_db() -> float:
 
 func refresh_volume() -> void:
 	music_a.volume_db = music_db()
+
+
+## Seconds into a tune, or -1 if that tune can't be heard right now.
+func music_at(id: String) -> float:
+	if quiet or now_playing != id or not music_a.playing:
+		return -1.0
+	return music_a.get_playback_position() + AudioServer.get_time_since_last_mix()

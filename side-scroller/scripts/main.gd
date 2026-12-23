@@ -40,6 +40,7 @@ var busy := false            # changing rooms or dying
 var near: Prop
 var fallen := {}             # foes beaten since the last rest
 var clock := 0.0
+var on_drum := false        # the last blow landed on a drum, which throws you high
 var slow := 1.0
 
 
@@ -192,6 +193,7 @@ func _make_boss(id: String) -> Foe:
 		"monychus": return BossMonychus.new()
 		"inspector": return BossInspector.new()
 		"scholiast": return BossScholiast.new()
+		"macuil": return BossMacuil.new()
 	return Foe.new()
 
 
@@ -372,7 +374,7 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 			if o.hit(dir):
 				got |= 2
 	for s in shots:
-		if not s.kind in ["seal", "pen", "puddle"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
+		if not s.kind in ["seal", "pen", "puddle", "lane"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
 			struck[s.id] = true
 			s.dead = true
 			fx.burst(s.p, 6, 200, Color("ffe0a0"), 0, 4, 0.3)
@@ -548,6 +550,22 @@ func pen(x: float, floor_y: float) -> void:
 	shots.append({"p": Vector2(clampf(x, arena.position.x + 30, arena.end.x - 30), floor_y - 560), "v": Vector2.ZERO, "g": 0.0, "kind": "pen", "t": 0.0, "dead": false, "id": randi(), "floor": floor_y})
 
 
+## A strip of floor that glows, then bursts into flower and flame.
+func lane(x: float, floor_y: float, w: float, wait: float) -> void:
+	shots.append({"p": Vector2(x, floor_y), "v": Vector2.ZERO, "g": 0.0, "kind": "lane", "t": 0.0, "dead": false, "id": randi(), "w": w, "wait": wait})
+
+
+func _tick_lane(s: Dictionary, dt: float) -> void:
+	if s.t >= s.wait and s.t - dt < s.wait:
+		Sfx.play("bloom", 0.7)
+		shake(3.0)
+		fx.burst(s.p + Vector2(0, -30), 7, 420, Color("ff5f8a"), 1, 7, 0.6, 500)
+	if s.t >= s.wait and s.t < s.wait + 0.2 and Rect2(s.p.x - s.w * 0.5 + 8, s.p.y - 170, s.w - 16, 170).intersects(player.hurtbox()):
+		player.hurt(1, s.p.x)
+	if s.t > s.wait + 0.4:
+		s.dead = true
+
+
 ## A line that shows thin first, then cuts.
 func stroke(a: Vector2, b: Vector2, wait: float) -> void:
 	strokes.append({"a": a, "b": b, "wait": wait, "t": 0.0, "hit": false})
@@ -578,6 +596,9 @@ func _tick_shots(dt: float) -> void:
 		s.t += dt
 		if s.kind == "seal":
 			_tick_seal(s, dt)
+			continue
+		if s.kind == "lane":
+			_tick_lane(s, dt)
 			continue
 		if s.kind == "pen":
 			if s.t > 0.5 and s.p.y < s.floor:
@@ -652,6 +673,28 @@ func _tick_coins(dt: float) -> void:
 	coins = coins.filter(func(q: Dictionary) -> bool: return q.t < 25.0)
 
 
+func _draw_lane(n: Node2D, s: Dictionary) -> void:
+	var p: Vector2 = s.p
+	var hw: float = s.w * 0.5 - 4.0
+	if s.t < s.wait:
+		var k: float = s.t / s.wait
+		n.draw_rect(Rect2(p.x - hw, p.y - 170, hw * 2, 170), Color(1.0, 0.75, 0.3, 0.05 + 0.10 * k))
+		n.draw_rect(Rect2(p.x - hw, p.y - 5, hw * 2, 9), Color(1.0, 0.82, 0.35, 0.5 + 0.5 * k))
+		for q in 3:
+			n.draw_circle(p + Vector2((q - 1) * hw * 0.62, -8), 3.0 + 6.0 * k, Color("ffd23f"), true, -1.0, true)
+		return
+	var f: float = clampf((s.t - s.wait) / 0.4, 0.0, 1.0)
+	var up := 170.0 * minf(1.0, f * 6.0) * (1.0 - f * f * 0.6)
+	for q in 5:
+		var x := p.x + (q - 2) * hw * 0.4
+		var top := up * (1.0 - 0.16 * absi(q - 2)) + 8.0 * sin(s.t * 40.0 + q)
+		var c := Color("ff8a3a") if q % 2 else Color("ffd23f")
+		n.draw_colored_polygon(PackedVector2Array([Vector2(x - hw * 0.26, p.y), Vector2(x, p.y - top), Vector2(x + hw * 0.26, p.y)]), Color(c, 0.85 * (1.0 - f)))
+		for k in 5:
+			var a: float = TAU * k / 5 + s.t * 5.0 + q
+			n.draw_circle(Vector2(x, p.y - top * 0.8) + Vector2.from_angle(a) * 8.0, 5.0, Color(1.0, 0.37, 0.54, 1.0 - f), true, -1.0, true)
+
+
 func _draw_shots() -> void:
 	var n := shots_node
 	for w in waves:
@@ -682,6 +725,12 @@ func _draw_shots() -> void:
 				n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(-9, -44), p + Vector2(-6, -84), p + Vector2(5, -100), p + Vector2(9, -60)]), Color(0.85, 0.81, 0.95, al))
 				n.draw_line(p + Vector2(1, -90), p + Vector2(0, -10), Color(0.35, 0.28, 0.5, al), 2.4, true)
 				n.draw_colored_polygon(PackedVector2Array([p + Vector2(-4, -18), p, p + Vector2(4, -18)]), Color(0.8, 0.25, 0.32, al))
+			"lane":
+				_draw_lane(n, s)
+			"petal":
+				var a: float = (s.v as Vector2).angle()
+				Ink.blob(n, Ink.oval(p, 15, 7.5, a, 14), Color("ff5f8a"), Foe.LINE, 2.0)
+				n.draw_line(p - Vector2.from_angle(a) * 9, p + Vector2.from_angle(a) * 9, Color("ffe08a"), 2.0, true)
 			"seed":
 				n.draw_circle(p, 9, Foe.LINE, true, -1.0, true)
 				n.draw_circle(p, 6.5, Color("d6ff9a"), true, -1.0, true)
@@ -729,7 +778,7 @@ func _boss_check() -> void:
 		fighting = true
 		grid.gate_shut = true
 		Sfx.play("gate")
-		Sfx.music("boss", 0.5)
+		Sfx.music(boss.tune if "tune" in boss else "boss", 0.5)
 		boss.wake()
 		ui.boss_card(boss.title, boss.sub)
 

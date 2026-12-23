@@ -13,6 +13,8 @@ const CAST := {
 	"sappho": {"skin": "c08a63", "hair": "3a1f3d", "hair_kind": "curls", "robe": "7a4fb0", "trim": "ffd9a0", "eyes": "fff2d0", "extras": ["violets", "lyre"]},
 	"anactoria": {"skin": "8f5f45", "hair": "241410", "hair_kind": "bun", "robe": "d98a4a", "trim": "ffe9c0", "eyes": "fff2d0", "extras": ["sash"]},
 	"atthis": {"skin": "d8a783", "hair": "a5552c", "hair_kind": "long", "robe": "4a8f8a", "trim": "e8f5d8", "eyes": "fff2d0", "extras": ["violets"]},
+	"macuil": {"skin": "c4472f", "hair": "17120f", "hair_kind": "long", "robe": "19b089", "trim": "ffd23f", "eyes": "ffffff", "extras": ["feather_crown", "oyohualli"], "size": 1.16},
+	"coyote": {"skin": "b9793f", "hair": "8a5a30", "robe": "c8364f", "trim": "ffd23f", "eyes": "ffffff"},
 	"orpheus": {"skin": "b88c78", "hair": "4a3a6a", "hair_kind": "curls", "robe": "ffffff", "trim": "ffffff", "eyes": "e8f0ff"},
 	"inspector": {"skin": "e6c3a0", "hair": "2a2430", "hair_kind": "bun", "robe": "37406b", "trim": "8a7a5a", "eyes": "fff4d8", "extras": ["beard"], "size": 1.08},
 	"kalais": {"skin": "9a6a50", "hair": "cfe8f5", "hair_kind": "short", "robe": "5a8fb0", "trim": "eaf6ff", "eyes": "f0fbff", "extras": ["wings"]},

@@ -62,6 +62,12 @@ func _go() -> void:
 				await _wait(70)
 			"boss":
 				await _wait(150 + (int(p[5]) if p.size() > 5 else 0))
+				if p.size() > 6:
+					# Show one move of the dancer, some frames in
+					main.boss.move = p[6]
+					main.boss.step_n = 0
+					main.boss.hop = 1.0
+					await _wait(int(p[7]))
 			"swing":
 				main.player.atk_buf = 0.1
 				await _wait(4)

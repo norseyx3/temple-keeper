@@ -6,6 +6,7 @@ const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
 	"orpheus": "Orpheus", "kalais": "Kalais", "inspector": "The Inspector",
+	"macuil": "Macuilxochitl", "coyote": "Old Coyote",
 }
 
 const POWERS := {
@@ -42,6 +43,8 @@ const CHARMS := {
 		"myth": "Mizi Xia bit a peach, found it sweet, and gave the rest to his duke, who said: how he loves me.", "src": "Han Feizi, chapter 12"},
 	"sleeve": {"name": "The Cut Sleeve", "cost": 1, "text": "You are safe for longer after being hurt.", "pair": "",
 		"myth": "The emperor Ai woke with Dong Xian asleep on his sleeve, and cut the sleeve off sooner than wake him.", "src": "Book of Han 93"},
+	"anklet": {"name": "Dancer's Bells", "cost": 2, "text": "Swing faster.", "pair": "",
+		"myth": "Small gold bells tied at the ankle, so that the feet can answer the drum.", "src": "after the festival dancers in the Florentine Codex, book 2"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
@@ -65,6 +68,10 @@ const TABLETS := {
 	"frag3": ["...she is like the moon with rosy fingers, after sunset, putting out the stars around her...", ""],
 	"leveret": ["Because the crime was love, the officials of the dead laughed at it kindly, and made him god of the affairs of men.", "after Yuan Mei, What the Master Would Not Discuss"],
 	"shrine": ["He came to a neighbour in a dream and asked for a shrine. They built it, and people came from everywhere to ask for help.", "after Yuan Mei, What the Master Would Not Discuss"],
+	"flowersong": ["Not forever on the earth, only a little while here.", "after the Cantares Mexicanos, a song given to Nezahualcoyotl"],
+	"statue": ["In stone he sits cross-legged, singing. Tobacco, morning glory and sinicuichi climb his body, and a butterfly drinks at his feet.", "the statue of Xochipilli found at Tlalmanalco"],
+	"fast": ["For the feast of flowers they fasted four days. Those who broke the fast had him to answer to.", "after Sahagun, Florentine Codex, book 1"],
+	"modern": ["Today many call him the friend of men who love men. The surviving books do not say so. Most of the books did not survive.", "a modern reading, not an ancient source"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
 
@@ -145,6 +152,48 @@ static func talk(who: String) -> Array:
 				"Atthis: She says I thought nothing of her, back then. That isn't true. I was every kind of terrified.",
 				"Hyacinth: Did you ever tell her?",
 				"Atthis: I'm telling her now. I'm just telling you first, for practice."]
+		"xochipilli":
+			if not f.call("met_xochipilli"):
+				return ["!flag met_xochipilli", "!power climb",
+					"Xochipilli: Shh, shh. Wait for it. There, that's where the drum should come in. Every time. And every time, nothing.",
+					"Hyacinth: I can hear a drum.",
+					"Xochipilli: You hear my friend the coyote being sad with his hands. It isn't the same. I'm Xochipilli. Flowers, songs, dancing, corn when it's young. Sit in the good grass.",
+					"Hyacinth: I turn into a flower. At the end.",
+					"Xochipilli: At the end! No, no. That's the middle. Any gardener will tell you.",
+					"Xochipilli: People bring me candles, you know. Men who love men. Women who love women. They say, you're ours, aren't you? I'm told the old books don't mention it. A great many old books were burned.",
+					"Hyacinth: What do you tell them?",
+					"Xochipilli: I look at them. They've brought flowers, they're singing, somebody is crying and somebody is holding him. And I say, well, of course I am.",
+					"Xochipilli: But my other self has stopped the music. Five Flower. He's me when I'm playing to win. The river got in his ears and he's lost the count, so nobody may dance until somebody keeps time with him.",
+					"Xochipilli: He's up over the wall. Here, this is ololiuqui, morning glory. It never asked a wall for anything."]
+			if not f.call("boss_macuil"):
+				return ["Xochipilli: Lean into the wall and it will hold you. Then leap off, and lean in again.",
+					"Xochipilli: When you meet him, don't fight the drum. The floor lights up one beat before it blooms. One, and TWO."]
+			if not f.call("xochipilli_2"):
+				return ["!flag xochipilli_2",
+					"Xochipilli: Ah! There! Did you hear where the drum came in?",
+					"Hyacinth: My feet did.",
+					"Xochipilli: Then you've been introduced. Whoever's on the end of that red thread of yours, does he dance?",
+					"Hyacinth: He plays. He used to play and watch me. He'd get the tune wrong if I looked back.",
+					"Xochipilli: A god of music, and you put him off his count. Hold on to that one. The river can have the name, it can't have the wrong notes.",
+					"Xochipilli: There's a wind that comes over my garden from the west and never says sorry. Go carefully when you meet him."]
+			return ["Xochipilli: Stay for one more song. There's always one more, that's the trick of it."]
+		"coyote":
+			if not f.call("met_coyote"):
+				return ["!flag met_coyote",
+					"Old Coyote: Huehuecoyotl. Very old coyote. I do the drumming, the gossip, and most of the bad ideas.",
+					"Old Coyote: If you see one of my drums lying about, come down on it hard. It'll throw you higher than your mother ever let you go."]
+			if f.call("boss_macuil"):
+				return ["Old Coyote: He came down here and asked ME for the count. Me! I gave it to him in five and he laughed until his feathers shook."]
+			return ["Old Coyote: Drum, then strike down, then up you go. I'd show you, but my knees are nine hundred years old."]
+		"macuil":
+			if not f.call("met_macuil"):
+				return ["!flag met_macuil",
+					"Macuilxochitl: You stepped on my foot twice.",
+					"Hyacinth: You set the floor on fire.",
+					"Macuilxochitl: In time! I set it on fire in time. Did you hear it? It came back. I'd been counting to four and falling off the end for I don't know how long.",
+					"Macuilxochitl: I play for blankets, for feathers, for a man's whole house. Nobody ever stayed just to finish the dance.",
+					"Macuilxochitl: You win. Take the bells. And come back when you're happy, I'd like to see what that looks like on you."]
+			return ["Macuilxochitl: Again? No? Your ankles, then, not mine."]
 		"orpheus":
 			if not f.call("met_orpheus"):
 				return ["!flag met_orpheus", "!charm feather",

@@ -1,5 +1,14 @@
 # Bloom Below changelog
 
+## v0.4.0: Tamoanchan, House of Flowers (2026-12-23)
+- New region past the library: five rooms of giant dahlias, with Xochipilli and his friend the old coyote on the drums.
+- New ability, Morning Glory: cling to walls and leap off them.
+- New boss, Macuilxochitl (Five Flower). The fight is a dance: the floor lights up one beat before it blooms, in time with his music.
+- Three new foes: hummingbirds, obsidian butterflies and armoured marigolds. Drums you can bounce off.
+- A new keepsake, Dancer's Bells, and four old ones now have a place in the world: Kalamos's Reed, Karpos's Fruit, Nerites's Shell and Athis's Bow.
+- A stone in the garden says plainly that calling Xochipilli the friend of men who love men is a modern reading, not something the surviving old books say.
+- The satchel fits more keepsakes.
+
 ## v0.3.0: Lesbos, the Singing Isle (2026-12-23)
 - **Lesbos**, above the Pale Meadow, once you can double jump. Six rooms: the Singing Stair, the Violet Shore, the Cave at Antissa, the House of the Muses, the Library of Scraps and the Margins.
 - **Sappho** has been torn to pieces. Find the three scraps of her poems and she'll weave you a Crown of Violets. **Anactoria** and **Atthis** are here too, and so is **Orpheus**, or at least his head and his lyre, which the sea carried to Lesbos. He'd like to talk about Kalais.

@@ -125,7 +125,7 @@ void load() {
 struct Res { set<pair<int,int>> exits; set<int> things; };
 struct State { M m; int g; };
 M startAt(int ri, int way) { Room &r = rooms[ri]; M m; if (way < 0) { m.x = 9.5 * T; m.y = 14 * T; return m; } Exit &e = r.exits[way]; auto c = e.cells.back(); if (e.dx) { m.x = (c.first + .5) * T; m.y = (c.second + 1) * T; } else { c = e.cells[e.cells.size() / 2]; m.x = (c.first + .5) * T; m.y = e.dy < 0 ? 56 : r.h * T - 4; m.vy = e.dy < 0 ? 300 : -900; } return m; }
-Res search(int ri, M m0, int ab) {
+Res searchRoom(int ri, M m0, int ab) {
   Room &r = rooms[ri]; Res out; vector<Grid> gs{makeGrid(r, true)}; const int HOLD = 6;
   vector<pair<int,int>> acts; for (int a : {(int)R, (int)L, 0}) { acts.push_back({a, 0}); acts.push_back({a | J, 0}); acts.push_back({a | J, JP}); } acts.push_back({D | J, JP});
   if (ab & DASH) { acts.push_back({R, DP}); acts.push_back({L, DP}); acts.push_back({R | J, DP}); acts.push_back({L | J, DP}); } if (ab & SLAM) acts.push_back({D, DP});
@@ -156,15 +156,26 @@ Res search(int ri, M m0, int ab) {
   if (n >= 900000) printf("  (search limit reached in %s)\n", r.id.c_str());
   return out;
 }
-int power(const Thing &t) { if (t.k == "power") return t.v == "dash" ? DASH : t.v == "climb" ? CLIMB : t.v == "double" ? DOUBLE : t.v == "slam" ? SLAM : 0; if (t.k == "person") return t.v == "caeneus" ? SLAM : t.v == "tuershen" ? DOUBLE : 0; return 0; }
+// A room that hasn't changed keeps its answer from last time (delete the folder in argv[1] to start over).
+string cacheDir;
+Res search(int ri, int way, int ab) {
+  auto text = [](const Room &r) { stringstream o; o << r.id << r.x << ',' << r.y << ',' << r.w; for (auto &q : r.rows) o << q; return o.str(); };
+  string key = text(rooms[ri]) + "/" + to_string(way) + "/" + to_string(ab); for (auto &t : rooms[ri].things) key += "/" + to_string(t.n) + t.k + t.v + to_string(t.x) + "," + to_string(t.y); for (auto &e : rooms[ri].exits) if (e.to >= 0) key += text(rooms[e.to]);
+  string path = cacheDir + "/" + to_string(hash<string>{}(key)); Res out; int n, a; string b;
+  if (ifstream f(path); !cacheDir.empty() && f >> n) { while (n--) { f >> b >> a; if (idx.count(b)) out.exits.insert({idx[b], a}); } while (f >> a) out.things.insert(a); return out; }
+  out = searchRoom(ri, startAt(ri, way), ab);
+  if (!cacheDir.empty()) { ofstream f(path); f << out.exits.size() << "\n"; for (auto &e : out.exits) f << rooms[e.first].id << " " << e.second << "\n"; for (int t : out.things) f << t << "\n"; }
+  return out;
+}
+int power(const Thing &t) { if (t.k == "power") return t.v == "dash" ? DASH : t.v == "climb" ? CLIMB : t.v == "double" ? DOUBLE : t.v == "slam" ? SLAM : 0; if (t.k == "person") return t.v == "caeneus" ? SLAM : t.v == "tuershen" ? DOUBLE : t.v == "xochipilli" ? CLIMB : 0; return 0; }
 int replay(const char *path) { ifstream f(path); string id; int ab, n; long bad = 0, all = 0; double worst = 0; while (f >> id >> ab >> n) { M m; f >> m.x >> m.y; Grid g = makeGrid(rooms[idx[id]], false); for (int i = 0; i < n; i++) { int in; double x, y; f >> in >> x >> y; m.step(in, g, ab); double d = max(fabs(m.x - x), fabs(m.y - y)); worst = max(worst, d); all++; if (d > .5) { bad++; m.x = x; m.y = y; } } } printf("replayed %ld frames, %ld differ, worst %.3f px\n", all, bad, worst); return bad * 2000 > all || all == 0; }
 int main(int c, char **v) {
-  load(); if (c > 2 && !strcmp(v[1], "replay")) return replay(v[2]);
+  load(); if (c > 2 && !strcmp(v[1], "replay")) return replay(v[2]); if (c > 1) cacheDir = v[1];
   int ab = 0; set<pair<int,int>> open{{idx["wake"], -1}}; set<pair<int,int>> got; map<pair<pair<int,int>,int>, Res> cache; mutex mu;
   for (int round = 1;; round++) {
     size_t a = open.size(), b = got.size(); int ab0 = ab; bool grew = true;
     while (grew) { grew = false; vector<pair<int,int>> jobs; for (auto &o : open) if (!cache.count({o, ab})) jobs.push_back(o);
-      vector<thread> th; size_t next = 0; for (int t = 0; t < 4; t++) th.emplace_back([&] { for (;;) { size_t i; { lock_guard<mutex> l(mu); if (next >= jobs.size()) return; i = next++; } Res r; bool have = false; { lock_guard<mutex> l(mu); for (auto &kv : cache) if (kv.first.first == jobs[i] && (kv.first.second & ab) == kv.first.second) { size_t need = rooms[jobs[i].first].exits.size(); for (auto &t : rooms[jobs[i].first].things) need += t.k != "foe" && t.k != "boss" && t.k != "pile"; if (kv.second.exits.size() + kv.second.things.size() >= need) { r = kv.second; have = true; } } } if (!have) r = search(jobs[i].first, startAt(jobs[i].first, jobs[i].second), ab); lock_guard<mutex> l(mu); cache[{jobs[i], ab}] = r; } }); for (auto &t : th) t.join();
+      vector<thread> th; size_t next = 0; for (int t = 0; t < 4; t++) th.emplace_back([&] { for (;;) { size_t i; { lock_guard<mutex> l(mu); if (next >= jobs.size()) return; i = next++; } Res r; bool have = false; { lock_guard<mutex> l(mu); for (auto &kv : cache) if (kv.first.first == jobs[i] && (kv.first.second & ab) == kv.first.second) { size_t need = rooms[jobs[i].first].exits.size(); for (auto &t : rooms[jobs[i].first].things) need += t.k != "foe" && t.k != "boss" && t.k != "pile"; if (kv.second.exits.size() + kv.second.things.size() >= need) { r = kv.second; have = true; } } } if (!have) r = search(jobs[i].first, jobs[i].second, ab); lock_guard<mutex> l(mu); cache[{jobs[i], ab}] = r; } }); for (auto &t : th) t.join();
       for (auto o : set<pair<int,int>>(open)) { Res &r = cache[{o, ab}]; for (auto &e : r.exits) if (open.insert(e).second) grew = true; for (int t : r.things) got.insert({o.first, t}); } }
     for (auto &g : got) for (auto &t : rooms[g.first].things) if (t.n == g.second && power(t) && !(ab & power(t))) { ab |= power(t); printf("  gains %s in %s\n", t.v.c_str(), rooms[g.first].id.c_str()); break; }
     set<int> in; for (auto &o : open) in.insert(o.first);
