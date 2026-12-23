@@ -1,0 +1,753 @@
+extends Node2D
+## Runs the game: rooms, camera, fights, deaths and rest.
+
+const T := Grid.T
+const VIEW := Vector2(1280, 720)
+
+var room := {}
+var room_id := ""
+var grid: Grid
+var pal: Dictionary = Regions.of("asphodel")
+var player: Player
+var terrain: Terrain
+var backdrop: Backdrop
+var fx: Fx
+var actors: Node2D
+var over: Node2D             # in front of the ground
+var shots_node: Node2D
+var cam: Camera2D
+var ui: UI
+var foes: Array[Foe] = []
+var props: Array[Prop] = []
+var shots: Array[Dictionary] = []
+var waves: Array[Dictionary] = []
+var coins: Array[Dictionary] = []
+var boss: Foe
+var arena := Rect2()
+var fighting := false
+var playing := false
+var stop_t := 0.0            # hit-stop
+var shake_v := 0.0
+var cam_pos := Vector2.ZERO
+var look := 0.0
+var look_hold := 0.0
+var fade := 1.0
+var fade_to := 0.0
+var fade_speed := 3.0
+var busy := false            # changing rooms or dying
+var near: Prop
+var fallen := {}             # foes beaten since the last rest
+var clock := 0.0
+var slow := 1.0
+
+
+func _ready() -> void:
+	randomize()
+	World.load_all()
+	backdrop = Backdrop.new()
+	add_child(backdrop)
+	actors = Node2D.new()
+	add_child(actors)
+	terrain = Terrain.new()
+	terrain.z_index = 3
+	add_child(terrain)
+	player = Player.new()
+	player.main = self
+	add_child(player)
+	shots_node = Node2D.new()
+	shots_node.z_index = 6
+	shots_node.draw.connect(_draw_shots)
+	add_child(shots_node)
+	fx = Fx.new()
+	fx.z_index = 7
+	add_child(fx)
+	over = Node2D.new()
+	over.z_index = 8
+	add_child(over)
+	cam = Camera2D.new()
+	add_child(cam)
+	cam.make_current()
+	ui = UI.new()
+	ui.main = self
+	add_child(ui)
+	player.visible = false
+	enter_room(G.START_ROOM, Vector2(9, 13))
+	ui.open_title()
+	Sfx.music("title")
+
+
+func start_game(from_save: bool) -> void:
+	if not (from_save and G.load_game()):
+		G.fresh()
+	fallen = {}
+	playing = true
+	player.visible = true
+	player.dead = false
+	var new_game := not G.flag("begun")
+	wake_at_bench()
+	if new_game:
+		G.set_flag("begun")
+		player.locked = true
+		player.resting = true
+		await get_tree().create_timer(1.6).timeout
+		ui.talk("hyacinth", [
+			"Hyacinth: ...the sun was in my eyes. He called out. Then...",
+			"Hyacinth: He had such warm hands. What was his name?",
+			"Hyacinth: No. No, I know this. I know this."], func() -> void:
+				player.locked = false
+				player.resting = false)
+
+
+func wake_at_bench() -> void:
+	G.hp = G.max_hp
+	var id := G.bench_room if World.rooms.has(G.bench_room) else G.START_ROOM
+	var at := G.bench_pos
+	if at.x < 0:
+		at = Vector2(9, 13)
+	enter_room(id, at)
+	fade = 1.0
+	fade_to = 0.0
+	fade_speed = 1.4
+
+
+## Loads a room. at = the tile the player's feet stand in.
+func enter_room(id: String, at: Vector2) -> void:
+	room = World.rooms[id]
+	room_id = id
+	grid = World.make_grid(id)
+	pal = Regions.of(room.region)
+	for n in actors.get_children():
+		n.queue_free()
+	foes.clear()
+	props.clear()
+	shots.clear()
+	waves.clear()
+	coins.clear()
+	fx.bits.clear()
+	boss = null
+	fighting = false
+	near = null
+	ui.boss = null
+	for y in grid.h:
+		for x in grid.w:
+			var c := grid.at(x, y)
+			if (c == Grid.CRACK or c == Grid.WEAK) and G.flag("open:%s:%d:%d" % [id, x, y]):
+				grid.put(x, y, Grid.EMPTY)
+	terrain.setup(grid, pal, hash(id) & 1023)
+	backdrop.setup(pal, Vector2(grid.w, grid.h) * T, over)
+	var i := 0
+	for th: Dictionary in room.things:
+		i += 1
+		_place(th, "%s:%d" % [id, i])
+	if G.lost_obols > 0 and G.lost_room == id:
+		_prop("bloom", "", G.lost_pos, "")
+	player.place(Vector2((at.x + 0.5) * T, (at.y + 1) * T))
+	cam_pos = _cam_goal()
+	_move_cam(0.0)
+	var was: bool = G.visited.has(id)
+	G.visited[id] = true
+	if playing:
+		Sfx.music(pal.music)
+		if not was and not G.flag("seen_region:" + room.region):
+			G.set_flag("seen_region:" + room.region)
+			ui.region_card(pal.name)
+
+
+func _place(th: Dictionary, uid: String) -> void:
+	var p := Vector2((float(th.x) + 0.5) * T, (float(th.y) + 1) * T)
+	if th.get("if", "") != "" and not G.flag(th["if"]):
+		return
+	if th.get("unless", "") != "" and G.flag(th["unless"]):
+		return
+	match String(th.k):
+		"foe":
+			if fallen.has(uid):
+				return
+			_foe(th.v, p, uid)
+		"boss":
+			arena = Rect2(float(th.ax) * T, float(th.ay) * T, float(th.aw) * T, float(th.ah) * T)
+			if G.flag("boss_" + String(th.v)):
+				return
+			boss = _make_boss(th.v)
+			boss.main = self
+			boss.grid = grid
+			boss.setup(th.v, p)
+			actors.add_child(boss)
+			foes.append(boss)
+		_:
+			if G.flag(uid) or (String(th.k) == "power" and G.flag("power:" + String(th.v))):
+				return
+			_prop(th.k, th.get("v", ""), p, uid)
+
+
+func _make_boss(id: String) -> Foe:
+	match id:
+		"monychus": return BossMonychus.new()
+	return Foe.new()
+
+
+func _foe(k: String, p: Vector2, uid := "") -> Foe:
+	var f := Foe.new()
+	f.main = self
+	f.grid = grid
+	f.uid = uid
+	f.setup(k, p)
+	actors.add_child(f)
+	foes.append(f)
+	return f
+
+
+func _prop(k: String, a: String, p: Vector2, uid: String) -> Prop:
+	var o := Prop.new()
+	o.main = self
+	o.setup(k, a, p, uid)
+	actors.add_child(o)
+	props.append(o)
+	return o
+
+
+# ---- Every frame -------------------------------------------------------------
+
+func _physics_process(dt: float) -> void:
+	clock += dt
+	fade = move_toward(fade, fade_to, dt * fade_speed)
+	ui.tick(dt)
+	if ui.paused():
+		return
+	if stop_t > 0.0:
+		stop_t -= dt
+		return
+	if playing:
+		G.play_time += dt
+		player.tick(dt, grid)
+		if not busy:
+			_leave_check()
+	for f in foes.duplicate():
+		if is_instance_valid(f) and not f.dead:
+			f.tick(dt)
+	foes = foes.filter(func(f: Foe) -> bool: return not f.dead)
+	for n in actors.get_children():
+		if n is Foe and n.dead:
+			n.queue_free()
+	for o in props:
+		o.tick(dt)
+		if o.gone:
+			o.queue_free()
+	props = props.filter(func(o: Prop) -> bool: return not o.gone)
+	_tick_shots(dt)
+	_tick_coins(dt)
+	fx.tick(dt)
+	if playing:
+		_boss_check()
+		_find_near()
+	_move_cam(dt)
+	shots_node.queue_redraw()
+
+
+func _process(dt: float) -> void:
+	backdrop.tick(dt, cam.position)
+
+
+func _cam_goal() -> Vector2:
+	var g := player.m.pos + Vector2(player.m.face * 46.0, -80.0 + look)
+	var size := Vector2(grid.w, grid.h) * T
+	var r := Rect2(Vector2.ZERO, size)
+	if fighting:
+		r = arena
+	var half := VIEW * 0.5
+	for a in 2:
+		if r.size[a] <= VIEW[a]:
+			g[a] = r.get_center()[a]
+		else:
+			g[a] = clampf(g[a], r.position[a] + half[a], r.end[a] - half[a])
+	return g
+
+
+func _move_cam(dt: float) -> void:
+	# Hold up or down while standing still to look around
+	var want := 0.0
+	if playing and player.m.grounded and not player.locked and absf(player.m.vel.x) < 5.0 and near == null:
+		if Input.is_action_pressed("up"): want = -1.0
+		elif Input.is_action_pressed("down"): want = 1.0
+	look_hold = look_hold + dt if want != 0.0 else 0.0
+	look = lerpf(look, want * 190.0 if look_hold > 0.55 else 0.0, minf(1.0, dt * 6.0))
+	var goal := _cam_goal()
+	cam_pos.x = lerpf(cam_pos.x, goal.x, minf(1.0, dt * 6.5))
+	cam_pos.y = lerpf(cam_pos.y, goal.y, minf(1.0, dt * (9.0 if player.m.vel.y > 500 else 6.0)))
+	shake_v = move_toward(shake_v, 0.0, dt * 26.0)
+	var j := Vector2.ZERO
+	if G.settings.shake:
+		j = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_v
+	cam.position = cam_pos + j
+
+
+func shake(v: float) -> void:
+	shake_v = maxf(shake_v, v)
+
+
+func _leave_check() -> void:
+	var p := player.m.pos
+	var w := grid.w * T
+	var h := grid.h * T
+	var c := p + Vector2(0, -28)
+	if c.x >= 0 and c.x < w and c.y >= 0 and c.y < h:
+		return
+	var gx := floori(c.x / T) + int(room.x)
+	var gy := floori(c.y / T) + int(room.y)
+	var to := World.room_at(gx, gy)
+	if to == "" or to == room_id:
+		# A hole in the world's edge should not exist; be safe about it.
+		player.m.pos = Vector2(clampf(p.x, 14, w - 14), clampf(p.y, 56, h - 1))
+		return
+	_go(to, gx, gy, c)
+
+
+func _go(to: String, gx: int, gy: int, c: Vector2) -> void:
+	busy = true
+	var dir := Vector2i(0, 0)
+	if c.x < 0: dir.x = -1
+	elif c.x >= grid.w * T: dir.x = 1
+	elif c.y < 0: dir.y = -1
+	else: dir.y = 1
+	fade_to = 1.0
+	fade_speed = 6.0
+	player.auto_dir = dir.x
+	player.auto_t = 0.35 if dir.x != 0 else 0.0
+	var vel := player.m.vel
+	var feet_y := player.m.pos.y + float(room.y) * T
+	await get_tree().create_timer(0.2, true, true).timeout
+	var r: Dictionary = World.rooms[to]
+	enter_room(to, Vector2(gx - int(r.x), gy - int(r.y)))
+	if dir.x != 0:
+		player.m.pos.y = feet_y - float(r.y) * T
+		player.m.vel = Vector2(0, minf(vel.y, 200.0))
+		player.auto_dir = dir.x
+		player.auto_t = 0.24
+	elif dir.y > 0:
+		player.m.pos.y = 56.0
+		player.m.vel = Vector2(0, 300)
+	else:
+		player.m.pos.y = r.h * T - 4.0
+		player.m.vel = Vector2(0, -900.0)
+		player.m.air_dash = true
+		player.m.air_jump = true
+	player.safe = player.m.pos
+	player.position = player.m.pos
+	cam_pos = _cam_goal()
+	_move_cam(0.0)
+	fade = 1.0
+	fade_to = 0.0
+	fade_speed = 4.5
+	busy = false
+
+
+# ---- Fighting ----------------------------------------------------------------
+
+## Hits everything in the box. Returns 1 if something living was hurt, plus 2 for
+## anything else solid enough to bounce off.
+func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bool) -> int:
+	var got := 0
+	for f in foes:
+		if f.dead or struck.has(f) or not f.rect().intersects(box):
+			continue
+		struck[f] = true
+		if f.hit(dmg, dir):
+			got |= 1
+			stop_t = maxf(stop_t, 0.045)
+			shake(3.5)
+		else:
+			got |= 2
+	for o in props:
+		if not struck.has(o) and o.hit_rect().size != Vector2.ZERO and o.hit_rect().intersects(box):
+			struck[o] = true
+			if o.hit(dir):
+				got |= 2
+	for s in shots:
+		if not struck.has(s.id) and box.grow(8).has_point(s.p):
+			struck[s.id] = true
+			s.dead = true
+			fx.burst(s.p, 6, 200, Color("ffe0a0"), 0, 4, 0.3)
+			Sfx.play("clink", 0.4, 1.3)
+			got |= 2
+	# Walls that give way, and thorns to bounce on
+	var x0 := floori(box.position.x / T)
+	var x1 := floori(box.end.x / T)
+	for cy in range(floori(box.position.y / T), floori(box.end.y / T) + 1):
+		for cx in range(x0, x1 + 1):
+			var c := grid.at(cx, cy)
+			if c == Grid.WEAK and not struck.has("weak"):
+				struck["weak"] = true
+				_hit_weak(Vector2i(cx, cy))
+				got |= 2
+			elif c == Grid.THORN and dir == Vector2.DOWN and not pierce and not struck.has("thorn"):
+				if box.intersects(Rect2(cx * T + 6, cy * T + 14, T - 12, T - 14)):
+					struck["thorn"] = true
+					Sfx.play("clink", 0.7, 1.15)
+					got |= 2
+	return got
+
+
+var weak_hits := {}
+
+func _hit_weak(c: Vector2i) -> void:
+	# Find the whole patch, so it breaks together
+	var patch: Array[Vector2i] = []
+	var todo: Array[Vector2i] = [c]
+	while not todo.is_empty():
+		var q: Vector2i = todo.pop_back()
+		if q in patch or q.x < 0 or q.y < 0 or q.x >= grid.w or q.y >= grid.h or grid.at(q.x, q.y) != Grid.WEAK:
+			continue
+		patch.append(q)
+		for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			todo.append(q + d)
+	patch.sort()
+	var key := "%s:%s" % [room_id, patch[0]]
+	weak_hits[key] = int(weak_hits.get(key, 0)) + 1
+	shake(3.0)
+	Sfx.play("crack")
+	for q in patch:
+		fx.burst((Vector2(q) + Vector2(0.5, 0.5)) * T, 4, 200, pal.rim, 0, 5, 0.5)
+	if weak_hits[key] >= 3:
+		for q in patch:
+			grid.put(q.x, q.y, Grid.EMPTY)
+			G.set_flag("open:%s:%d:%d" % [room_id, q.x, q.y])
+			fx.burst((Vector2(q) + Vector2(0.5, 0.5)) * T, 9, 340, (pal.ink as Color).lightened(0.2), 0, 9, 0.8)
+		Sfx.play("shatter")
+		Sfx.play("secret")
+		terrain.redraw()
+
+
+func floor_broke(cells: Array[Vector2i]) -> void:
+	for q in cells:
+		G.set_flag("open:%s:%d:%d" % [room_id, q.x, q.y])
+		fx.burst((Vector2(q) + Vector2(0.5, 0.5)) * T, 9, 340, (pal.ink as Color).lightened(0.2), 0, 9, 0.8)
+	Sfx.play("shatter")
+	terrain.redraw()
+
+
+func hurt_player(dmg: int) -> void:
+	G.hp -= dmg
+	player.inv_t = 1.25
+	stop_t = 0.13
+	shake(8.0)
+	ui.hurt_flash = 1.0
+	Sfx.play("hurt")
+	fx.burst(player.m.pos + Vector2(0, -34), 14, 340, Color("c69bff"), 1, 6, 0.7)
+	if G.hp <= 0:
+		_die()
+
+
+## Thorns and river water: lose a petal and go back to safe ground.
+func hazard() -> void:
+	if busy or player.dead:
+		return
+	G.hp -= 1
+	ui.hurt_flash = 1.0
+	shake(8.0)
+	Sfx.play("hurt")
+	fx.burst(player.m.pos + Vector2(0, -20), 16, 300, Color("c69bff"), 1, 6, 0.7)
+	if G.hp <= 0:
+		_die()
+		return
+	busy = true
+	player.locked = true
+	fade_to = 1.0
+	fade_speed = 5.0
+	await get_tree().create_timer(0.32).timeout
+	player.m.stop()
+	player.place(player.safe)
+	player.inv_t = 1.2
+	player.locked = false
+	cam_pos = _cam_goal()
+	fade_to = 0.0
+	fade_speed = 4.0
+	busy = false
+
+
+func _die() -> void:
+	if player.dead:
+		return
+	player.dead = true
+	busy = true
+	G.deaths += 1
+	Sfx.play("death")
+	Sfx.music("")
+	fx.burst(player.m.pos + Vector2(0, -34), 60, 420, Color("b58cff"), 1, 7, 1.8, -30)
+	fx.ring(player.m.pos + Vector2(0, -34), 160, Color("e0c8ff"), 0.7)
+	# What you carried stays where you fell; an older loss is gone for good.
+	if G.obols > 0:
+		G.lost_obols = G.obols
+		G.obols = 0
+		G.lost_room = room_id
+		G.lost_pos = player.safe
+	await get_tree().create_timer(1.5).timeout
+	fade_to = 1.0
+	fade_speed = 1.6
+	await get_tree().create_timer(0.9).timeout
+	fallen = {}
+	G.memory = 0.0
+	player.dead = false
+	player.locked = false
+	player.resting = false
+	player.m.stop()
+	busy = false
+	wake_at_bench()
+	G.save_game()
+
+
+func foe_died(f: Foe) -> void:
+	if f.uid != "":
+		fallen[f.uid] = true
+	stop_t = maxf(stop_t, 0.07)
+
+
+func shoot(p: Vector2, v: Vector2, g: float, kind: String) -> void:
+	shots.append({"p": p, "v": v, "g": g, "kind": kind, "t": 0.0, "dead": false, "id": randi()})
+
+
+## A shock wave running along the floor.
+func wave(p: Vector2, dir: int, speed: float) -> void:
+	waves.append({"p": p, "d": dir, "v": speed, "t": 0.0})
+
+
+func _tick_shots(dt: float) -> void:
+	var pl := player
+	for s in shots:
+		s.t += dt
+		s.v.y += s.g * dt
+		s.p += s.v * dt
+		var r := 12.0
+		if s.kind == "log": r = 22.0
+		if s.kind == "cone": r = 15.0
+		if grid.solid_px(s.p.x, s.p.y) and s.t > 0.08:
+			s.dead = true
+			fx.burst(s.p, 7, 200, Color("d8b070") if s.kind != "seed" else Color("c8f09a"), 0, 4, 0.4)
+			if s.kind == "log": Sfx.play("clink", 0.5, 0.5)
+		elif s.t > 8.0:
+			s.dead = true
+		elif Rect2(s.p - Vector2(r, r), Vector2(r, r) * 2).grow(-3).intersects(pl.hurtbox()):
+			pl.hurt(1, s.p.x)
+			s.dead = true
+	shots = shots.filter(func(s: Dictionary) -> bool: return not s.dead)
+	for w in waves:
+		w.t += dt
+		w.p.x += w.d * w.v * dt
+		if int(w.t * 60) % 3 == 0:
+			fx.dust(w.p, 1, pal.rim)
+		if Rect2(w.p.x - 15, w.p.y - 34, 30, 34).intersects(pl.hurtbox()):
+			pl.hurt(1, w.p.x - w.d * 10)
+	waves = waves.filter(func(w: Dictionary) -> bool: return w.t < 2.2 and not grid.solid_px(w.p.x, w.p.y - 10) and grid.solid_px(w.p.x, w.p.y + 10))
+
+
+func drop_obols(p: Vector2, n: int) -> void:
+	if G.wears("fruit"):
+		n = ceili(n * 1.4)
+	while n > 0:
+		var v := 5 if n >= 10 else 1
+		n -= v
+		coins.append({"p": p, "v": Vector2(randf_range(-170, 170), randf_range(-420, -180)), "n": v, "t": 0.0, "spin": randf() * 6})
+
+
+func _tick_coins(dt: float) -> void:
+	var c := player.m.pos + Vector2(0, -28)
+	for q in coins:
+		q.t += dt
+		q.v.y += 1300.0 * dt
+		var old: Vector2 = q.p
+		q.p = grid.move_box(q.p + Vector2(0, 6), 5, 10, q.v * dt) - Vector2(0, 6)
+		if grid.hit_y == 1:
+			q.v = Vector2(q.v.x * 0.55, -q.v.y * 0.4 if q.v.y > 90 else 0.0)
+		if grid.hit_x != 0:
+			q.v.x *= -0.5
+		if q.t > 0.35 and old.distance_to(c) < 46.0 and playing and not player.dead:
+			q.t = 999.0
+			G.obols += q.n
+			Sfx.play("coin", 0.35, 1.0, 0.14)
+	coins = coins.filter(func(q: Dictionary) -> bool: return q.t < 25.0)
+
+
+func _draw_shots() -> void:
+	var n := shots_node
+	for w in waves:
+		var k := minf(1.0, w.t * 8.0)
+		var p: Vector2 = w.p
+		var d := float(w.d)
+		Ink.blob(n, Ink.smooth(PackedVector2Array([p + Vector2(-20 * d, 0), p + Vector2(-8 * d, -22 * k), p + Vector2(6 * d, -40 * k), p + Vector2(9 * d, -20 * k), p + Vector2(20 * d, 0)]), 1), Color("ffcf8a", 0.9), Foe.LINE, 2.0)
+	for s in shots:
+		var p: Vector2 = s.p
+		match s.kind:
+			"seed":
+				n.draw_circle(p, 9, Foe.LINE, true, -1.0, true)
+				n.draw_circle(p, 6.5, Color("d6ff9a"), true, -1.0, true)
+			"cone":
+				Ink.blob(n, Ink.oval(p, 11, 17, sin(s.t * 5) * 0.3, 16), Color("7a5236"), Foe.LINE, 2.4)
+				for k in 3:
+					n.draw_arc(p + Vector2(0, -9 + k * 8), 8, 0.3, PI - 0.3, 8, Color("c49a68"), 1.8, true)
+			"log":
+				var d := Vector2.from_angle(s.t * 7.0) * 30
+				n.draw_line(p - d, p + d, Foe.LINE, 27, true)
+				n.draw_line(p - d, p + d, Color("6b4a32"), 21, true)
+				n.draw_circle(p + d, 10, Color("c79a63"), true, -1.0, true)
+				n.draw_circle(p - d, 10, Color("a87e52"), true, -1.0, true)
+	for q in coins:
+		var w := absf(sin(q.t * 7 + q.spin)) * 0.8 + 0.2
+		if q.v.length() < 30: w = 0.9
+		var r := 6.0 if q.n == 1 else 8.5
+		Ink.blob(n, Ink.oval(q.p, r * w, r, 0.0, 14), Color("e8c66a") if q.n == 1 else Color("fff0b8"), Foe.LINE, 1.8)
+
+
+# ---- Bosses ------------------------------------------------------------------
+
+func _boss_check() -> void:
+	if boss == null or fighting or boss.awake or player.dead or busy:
+		return
+	var p := player.m.pos
+	if arena.grow(-90).has_point(p + Vector2(0, -20)):
+		fighting = true
+		grid.gate_shut = true
+		Sfx.play("gate")
+		Sfx.music("boss", 0.5)
+		boss.wake()
+		ui.boss_card(boss.title, boss.sub)
+
+
+func boss_dying() -> void:
+	stop_t = 0.3
+	shake(16.0)
+	ui.white = 1.0
+	shots.clear()
+	waves.clear()
+	Sfx.music("")
+
+
+func boss_fell(b: Foe) -> void:
+	var id := b.kind
+	G.set_flag("boss_" + b.kind)
+	fighting = false
+	grid.gate_shut = false
+	boss = null
+	shake(12.0)
+	Sfx.play("shatter")
+	Sfx.play("secret")
+	fx.burst(b.middle(), 60, 560, b.blood(), 0, 9, 1.1, 200)
+	drop_obols(b.middle(), b.worth)
+	G.save_game()
+	await get_tree().create_timer(2.0).timeout
+	Sfx.music(pal.music)
+	# People who were waiting for this appear
+	var i := 0
+	for th: Dictionary in room.things:
+		i += 1
+		if th.get("if", "") == "boss_" + id:
+			var p := Vector2((float(th.x) + 0.5) * T, (float(th.y) + 1) * T)
+			fx.burst(p + Vector2(0, -40), 30, 300, Color("ffd98a"), 0, 6, 0.8, 200)
+			Sfx.play("slam", 0.7)
+			_place(th, "%s:%d" % [room_id, i])
+	for o in props:
+		if o.kind == "pile":
+			fx.burst(o.pos + Vector2(0, -40), 40, 420, Color("6b4a32"), 0, 11, 0.9)
+			o.gone = true
+
+
+# ---- People, benches, pick-ups -----------------------------------------------
+
+func _find_near() -> void:
+	near = null
+	if player.locked or player.dead or busy or fighting:
+		if not player.resting:
+			return
+	for o in props:
+		if o.can_use(player.m.pos) and (player.m.grounded or player.resting):
+			if near == null or absf(o.pos.x - player.m.pos.x) < absf(near.pos.x - player.m.pos.x):
+				near = o
+	if player.resting and not ui.talking():
+		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("left") or Input.is_action_just_pressed("right") or Input.is_action_just_pressed("attack"):
+			if G.flag("begun") and not ui.lines_up():
+				player.resting = false
+				player.locked = false
+		return
+	if near and Input.is_action_just_pressed("up"):
+		use(near)
+
+
+func use(o: Prop) -> void:
+	match o.kind:
+		"bench": rest(o)
+		"person":
+			player.locked = true
+			player.m.stop()
+			player.m.face = 1 if o.pos.x > player.m.pos.x else -1
+			ui.talk(o.arg, Story.talk(o.arg), func() -> void: player.locked = false)
+		"tablet":
+			player.locked = true
+			player.m.stop()
+			var tb: Array = Story.TABLETS.get(o.arg, ["The stone is worn smooth.", ""])
+			G.flags["read:" + o.arg] = true
+			ui.tablet(tb[0], tb[1], func() -> void: player.locked = false)
+		"power":
+			o.gone = true
+			gain_power(o.arg)
+		"charm":
+			o.gone = true
+			G.set_flag(o.uid)
+			G.charms.append(o.arg)
+			Sfx.play("power", 0.8)
+			player.locked = true
+			var c: Dictionary = Story.CHARMS[o.arg]
+			ui.found(c.name, c.text, "Wear it from the satchel ([satchel]) while resting at a bench.", o.arg, func() -> void: player.locked = false)
+		"petal":
+			o.gone = true
+			G.set_flag(o.uid)
+			G.petals += 1
+			Sfx.play("power", 0.8)
+			var txt := "%d of 3. Three make you hardier." % G.petals
+			if G.petals >= 3:
+				G.petals = 0
+				G.max_hp += 1
+				G.hp = G.max_hp
+				txt = "Three together. You have one more petal to lose."
+			player.locked = true
+			ui.found("Torn Petal", txt, "", "petal", func() -> void: player.locked = false)
+		"notch":
+			o.gone = true
+			G.set_flag(o.uid)
+			G.notches += 1
+			Sfx.play("power", 0.8)
+			player.locked = true
+			ui.found("Red Thread", "One more knot to tie a keepsake to.", "", "notch", func() -> void: player.locked = false)
+
+
+func gain_power(id: String) -> void:
+	G.set_flag("power:" + id)
+	match id:
+		"dash": G.abil |= Motion.A_DASH
+		"climb": G.abil |= Motion.A_CLIMB
+		"double": G.abil |= Motion.A_DOUBLE
+		"slam": G.abil |= Motion.A_SLAM
+		"throw":
+			G.can_throw = true
+			G.memory = G.MEMORY_MAX
+	var d: Dictionary = Story.POWERS[id]
+	Sfx.play("power")
+	shake(6.0)
+	fx.burst(player.m.pos + Vector2(0, -40), 40, 360, Color("ffe0a0"), 0, 6, 1.0, -60)
+	fx.ring(player.m.pos + Vector2(0, -34), 180, Color("ffe0a0"), 0.6)
+	player.locked = true
+	player.m.stop()
+	ui.found(d.name, d.text, d.how, "", func() -> void: player.locked = false)
+	G.save_game()
+
+
+func rest(o: Prop) -> void:
+	player.m.stop()
+	player.m.pos.x = o.pos.x
+	player.resting = true
+	player.locked = true
+	G.hp = G.max_hp
+	G.bench_room = room_id
+	G.bench_pos = Vector2(floorf(o.pos.x / T), roundf(o.pos.y / T) - 1)
+	fallen = {}
+	Sfx.play("bench")
+	fx.burst(o.pos + Vector2(0, -40), 18, 160, Color("c9a4ff"), 1, 5, 1.2, -40)
+	G.save_game()
+	ui.say_small("Rested. Your progress is saved.")

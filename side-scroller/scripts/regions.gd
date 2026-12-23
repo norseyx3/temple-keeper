@@ -1,0 +1,41 @@
+class_name Regions
+## The look of each part of the world.
+##   sky_top / sky_low: background gradient.  fog: what far things fade into.
+##   ink: the ground's body.  rim: light along its edge.  grass, bloom: what grows on it.
+
+const ALL := {
+	"asphodel": {
+		"name": "The Asphodel Meadows",
+		"sky_top": Color("0d1226"), "sky_low": Color("4b5a86"), "fog": Color("66769f"),
+		"ink": Color("0a0c18"), "rim": Color("8fa3d6"), "grass": Color("39466e"), "bloom": Color("e9e6f7"),
+		"mote": Color("cfd8ff"), "scene": "meadow", "music": "asphodel",
+	},
+	"pines": {
+		"name": "The Lapith Pines",
+		"sky_top": Color("0a1418"), "sky_low": Color("3f6660"), "fog": Color("5c8a7e"),
+		"ink": Color("070d0f"), "rim": Color("8fcdb4"), "grass": Color("26463f"), "bloom": Color("d9b36a"),
+		"mote": Color("ffe3a6"), "scene": "pines", "music": "asphodel",
+	},
+	"moon": {
+		"name": "The Rabbit's Court",
+		"sky_top": Color("1a0d22"), "sky_low": Color("8a3f55"), "fog": Color("b8646a"),
+		"ink": Color("12080f"), "rim": Color("ffb08a"), "grass": Color("5a2438"), "bloom": Color("ff8fa3"),
+		"mote": Color("ffd0a0"), "scene": "court", "music": "moon",
+	},
+	"lesbos": {
+		"name": "Lesbos, the Singing Isle",
+		"sky_top": Color("1b1440"), "sky_low": Color("c46a8e"), "fog": Color("d98aa4"),
+		"ink": Color("0f0a20"), "rim": Color("ffc6a8"), "grass": Color("4a3568"), "bloom": Color("c79bff"),
+		"mote": Color("ffe0c8"), "scene": "isle", "music": "lesbos",
+	},
+	"flower": {
+		"name": "Tamoanchan, House of Flowers",
+		"sky_top": Color("062025"), "sky_low": Color("2f9a78"), "fog": Color("62c79a"),
+		"ink": Color("04120f"), "rim": Color("ffd75e"), "grass": Color("1b6b4d"), "bloom": Color("ff5f8a"),
+		"mote": Color("fff08a"), "scene": "garden", "music": "flower",
+	},
+}
+
+
+static func of(id: String) -> Dictionary:
+	return ALL.get(id, ALL["asphodel"])

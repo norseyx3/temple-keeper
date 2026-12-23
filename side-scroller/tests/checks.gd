@@ -1,0 +1,207 @@
+extends SceneTree
+## Plays short scenes in the real game and checks what happens.
+## godot --headless --fixed-fps 60 --script res://tests/checks.gd
+
+var main: Node
+var g: Node
+var fails := 0
+var count := 0
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func ok(what: bool, name_: String) -> void:
+	count += 1
+	if not what:
+		fails += 1
+		print("FAIL ", name_)
+
+func wait(n: int) -> void:
+	for i in n: await physics_frame
+
+func press(a: String, n := 2) -> void:
+	Input.action_press(a)
+	await wait(n)
+	Input.action_release(a)
+	await wait(1)
+
+func at(room: String, x: int, y: int) -> void:
+	main.fade = 0.0
+	main.busy = false
+	main.player.dead = false
+	main.player.locked = false
+	main.player.resting = false
+	main.player.auto_t = 0.0
+	main.player.inv_t = 0.0
+	main.player.m.stop()
+	main.ui.set_mode("play")
+	g.hp = g.max_hp
+	main.fallen = {}
+	main.enter_room(room, Vector2(x, y))
+	await wait(3)
+
+func _run() -> void:
+	g = root.get_node("G")
+	g.saving_on = false
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await wait(3)
+	ok(main.ui.mode == "title", "opens on the title")
+	g.set_flag("begun")
+	main.playing = true
+	main.player.visible = true
+	var story = load("res://scripts/story.gd")
+	var world = load("res://scripts/world.gd")
+	var fig = load("res://scripts/figure.gd")
+
+	# Every room loads, and everything in it is known to the game
+	for id: String in world.rooms:
+		await at(id, 2, 2)
+		main.set_physics_process(false)
+		for th: Dictionary in world.rooms[id].things:
+			match th.k:
+				"person":
+					ok(fig.CAST.has(th.v) and story.NAMES.has(th.v), "person drawn and named: " + th.v)
+					var script: Array = story.talk(th.v)
+					ok(script.size() > 0 and script[0] != "...", "has lines: " + th.v)
+				"tablet": ok(story.TABLETS.has(th.v), "tablet text: " + th.v)
+				"charm": ok(story.CHARMS.has(th.v), "keepsake: " + th.v)
+				"power": ok(story.POWERS.has(th.v), "power: " + th.v)
+				"boss": ok(main._make_boss(th.v).get_script() != load("res://scripts/foe.gd"), "boss: " + th.v)
+		main.set_physics_process(true)
+
+	# Striking: damage, memory, death, obols
+	await at("wake", 34, 13)
+	main.foes.clear()
+	var f = main._foe("mourner", main.player.m.pos + Vector2(50, 0))
+	main.player.m.face = 1
+	g.memory = 0.0
+	await press("attack")
+	await wait(4)
+	ok(f.hp < 10.0, "a swing hurts")
+	ok(g.memory > 0.0, "a swing fills memory")
+	main.player.inv_t = 9.0
+	await wait(20)
+	f.pos = main.player.m.pos + Vector2(45 * main.player.m.face, 0)
+	await press("attack")
+	await wait(12)
+	ok(not is_instance_valid(f) or f.dead, "two swings end a mourner")
+	ok(main.coins.size() > 0 or g.obols > 0, "it drops obols")
+
+	# Bouncing off a foe
+	await at("wake", 34, 13)
+	f = main._foe("mourner", main.player.m.pos + Vector2(0, 0))
+	f.touch = 0
+	main.player.m.pos.y -= 110
+	Input.action_press("down")
+	await wait(2)
+	await press("attack")
+	var up := false
+	for i in 14:
+		await wait(1)
+		up = up or main.player.m.vel.y < -200
+	Input.action_release("down")
+	ok(up, "striking down bounces")
+
+	# Healing
+	await at("wake", 34, 13)
+	g.hp = 3
+	g.memory = 99.0
+	Input.action_press("focus")
+	await wait(75)
+	Input.action_release("focus")
+	ok(g.hp == 4, "holding focus heals one petal (%d)" % g.hp)
+
+	# Throwing
+	g.can_throw = true
+	g.memory = 99.0
+	await wait(5)
+	await press("focus", 3)
+	await wait(2)
+	ok(not main.player.disc.is_empty(), "tapping focus throws")
+	await wait(90)
+	ok(main.player.disc.is_empty(), "the discus comes back")
+
+	# Walking between rooms
+	await at("wake", 41, 13)
+	Input.action_press("right")
+	await wait(80)
+	Input.action_release("right")
+	ok(main.room_id == "meadow", "walking right leads to the meadow (%s)" % main.room_id)
+	await wait(60)
+	Input.action_press("left")
+	await wait(110)
+	Input.action_release("left")
+	ok(main.room_id == "wake", "and back")
+
+	# Thorns
+	await at("meadow", 23, 25)
+	Input.action_press("right")
+	await wait(50)
+	Input.action_release("right")
+	await wait(60)
+	ok(g.hp == g.max_hp - 1, "thorns cost one petal")
+	ok(main.player.m.pos.x < 25 * 48.0 and not main.busy, "and send you back")
+
+	# Dying: obols stay behind, you wake at the bench
+	await at("wake", 34, 13)
+	g.obols = 50
+	g.hp = 1
+	main.player.hurt(1, 0.0)
+	await wait(260)
+	ok(g.obols == 0 and g.lost_obols == 50, "dying drops obols")
+	ok(not main.player.dead and g.hp == g.max_hp, "you wake again")
+	await at("wake", 34, 13)
+	for o in main.props:
+		if o.kind == "bloom":
+			main.player.m.pos = o.pos
+	await wait(4)
+	ok(g.obols == 50, "and can pick them up")
+
+	# Resting
+	await at("grove", 19, 12)
+	g.hp = 2
+	await press("up")
+	await wait(4)
+	ok(g.hp == g.max_hp and g.bench_room == "grove", "benches heal and save")
+	await wait(10)
+	await press("jump")
+	ok(not main.player.locked, "you can stand up")
+
+	# The boss: gate shuts, he can be beaten, and what follows happens
+	for b: Array in [["arena", 10, 17, "monychus"]]:
+		await at(b[0], b[1], b[2])
+		await wait(10)
+		ok(main.fighting and main.grid.gate_shut, "the gate shuts: " + b[3])
+		main.player.inv_t = 9999.0
+		for i in 2400:
+			if main.boss == null or main.boss.state == "fall":
+				break
+			main.boss.hit(5.0, Vector2.RIGHT)
+			await wait(12)
+		await wait(400)
+		ok(g.flag("boss_" + b[3]) and not main.fighting, "beaten: " + b[3])
+	var found := false
+	for o in main.props:
+		found = found or (o.kind == "person" and o.arg == "caeneus")
+	ok(found, "Caeneus climbs out")
+	await at("arena", 29, 17)
+	await press("up")
+	for i in 60:
+		if main.ui.mode == "play": break
+		await press("jump")
+		await wait(8)
+	await wait(5)
+	ok(g.abil & 8, "Caeneus teaches the slam")
+
+	# Save and load
+	g.saving_on = true
+	g.save_path = "user://check_save.json"
+	g.obols = 77
+	g.save_game()
+	g.obols = 0
+	ok(g.load_game() and g.obols == 77 and g.flag("met_caeneus"), "saving and loading")
+	DirAccess.remove_absolute(g.save_path)
+	g.saving_on = false
+	print("%d checks, %d failed" % [count, fails])
+	quit(1 if fails else 0)

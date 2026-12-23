@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Builds rooms/*.json. Every room sits on one world grid; rooms join wherever
+their openings touch. Run from side-scroller/:  python3 tools/build_rooms.py
+
+Tiles:  # ground   . air   - one-way plank   ^ thorns   X cracked floor (slam)
+        % weak wall (strike)   ~ river water   | gate (shut during a boss)
+"""
+import json, math, os, sys
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "rooms")
+ROOMS = []
+
+
+class Room:
+    def __init__(self, id, name, region, x, y, w, h):
+        self.id, self.name, self.region = id, name, region
+        self.x, self.y, self.w, self.h = x, y, w, h
+        self.c = [["#"] * w for _ in range(h)]
+        self.things = []
+        ROOMS.append(self)
+
+    def put(self, x, y, ch):
+        self.c[y][x] = ch
+
+    def box(self, x0, y0, x1, y1, ch="."):
+        for y in range(max(0, y0), min(self.h, y1 + 1)):
+            for x in range(max(0, x0), min(self.w, x1 + 1)):
+                self.c[y][x] = ch
+
+    def fill(self, x0, y0, x1, y1):
+        self.box(x0, y0, x1, y1, "#")
+
+    def plank(self, x0, x1, y):
+        self.box(x0, y, x1, y, "-")
+
+    def pit(self, x0, x1, top, depth=3, ch="^"):
+        """A gap in the floor with something nasty at the bottom."""
+        self.box(x0, top, x1, top + depth - 1)
+        self.box(x0, top + depth - 1, x1, top + depth - 1, ch)
+
+    def roof(self, x0, x1, y, amp=2, seed=0):
+        """Lets the ceiling hang down unevenly from row y."""
+        for x in range(x0, x1 + 1):
+            n = math.sin(x * 0.55 + seed) + math.sin(x * 0.23 + seed * 2.1)
+            d = int(round((n + 2) / 4 * amp))
+            for k in range(d):
+                if self.c[y + k][x] == ".":
+                    self.c[y + k][x] = "#"
+
+    def add(self, kind, x, y, v="", **kw):
+        self.things.append(dict(k=kind, x=x, y=y, v=v, **kw))
+
+    def foe(self, v, *spots):
+        for x, y in spots:
+            self.add("foe", x, y, v)
+
+    def save(self):
+        d = dict(id=self.id, name=self.name, region=self.region, x=self.x, y=self.y,
+                 w=self.w, h=self.h, rows=["".join(r) for r in self.c], things=self.things)
+        with open(os.path.join(OUT, self.id + ".json"), "w") as f:
+            json.dump(d, f, indent=1)
+            f.write("\n")
+
+
+# ---- The Asphodel Meadows ----------------------------------------------------
+
+r = Room("wake", "Where You Woke", "asphodel", 0, 0, 44, 18)
+r.box(3, 3, 42, 13)
+r.roof(3, 42, 3, 3, 1)
+r.fill(3, 3, 4, 9)
+r.fill(21, 12, 27, 13)          # a step to jump
+r.fill(24, 10, 27, 13)
+r.box(38, 11, 43, 13)
+r.add("bench", 9, 13)
+r.add("tablet", 15, 13, "start")
+r.add("tablet", 32, 13, "strike")
+r.add("urn", 36, 13)
+
+r = Room("meadow", "The Pale Meadow", "asphodel", 44, -12, 60, 30)
+r.box(0, 23, 59, 25)
+r.box(3, 9, 56, 25)
+r.roof(3, 56, 9, 3, 4)
+r.fill(14, 24, 20, 25)
+r.pit(25, 28, 26, 3)
+r.fill(36, 23, 43, 25)
+r.fill(38, 21, 41, 25)
+r.pit(47, 50, 26, 3)
+r.plank(48, 49, 23)
+r.plank(29, 32, 22)
+r.plank(22, 25, 19)
+r.fill(3, 9, 9, 17)              # a shelf on the left, with something behind it
+r.fill(3, 18, 12, 18)
+r.box(3, 13, 7, 17)
+r.box(8, 15, 9, 17, "%")
+r.plank(15, 18, 18)
+r.add("petal", 4, 17)
+r.add("urn", 6, 17)
+r.add("tablet", 32, 25, "heal")
+r.add("tablet", 40, 20, "hyacinth")
+r.foe("mourner", (17, 23), (34, 25), (54, 25))
+r.foe("crawler", (39, 20))
+r.add("urn", 23, 18)
+
+r = Room("grove", "The Listening Grove", "asphodel", 104, 0, 40, 18)
+r.box(0, 11, 39, 13)
+r.box(3, 3, 36, 13)
+r.roof(3, 36, 3, 3, 2)
+r.fill(16, 13, 29, 13)
+r.add("bench", 19, 12)
+r.add("person", 26, 12, "tiresias")
+r.add("tablet", 33, 13, "thamyris")
+
+r = Room("stalks", "The Tall Stalks", "asphodel", 144, -6, 56, 40)
+r.box(0, 17, 12, 19)
+r.box(3, 5, 52, 35)
+r.roof(3, 52, 5, 2, 7)
+r.box(50, 7, 55, 9)             # up and right: the feather
+r.box(50, 33, 55, 35)           # down and right: the pines
+r.fill(0, 20, 12, 24)           # ledge you arrive on
+r.fill(3, 25, 9, 27)
+r.fill(18, 22, 24, 24)
+r.fill(30, 19, 35, 21)
+r.plank(38, 41, 16)
+r.plank(43, 46, 13)
+r.fill(47, 10, 55, 12)
+r.plank(26, 28, 27)
+r.plank(14, 16, 29)
+r.plank(20, 23, 32)
+r.fill(34, 33, 41, 35)
+r.pit(44, 47, 36, 3)
+r.plank(7, 9, 17)
+r.plank(12, 16, 14)
+r.plank(5, 9, 11)
+r.add("charm", 6, 10, "myrtle")
+r.add("power", 6, 35, "throw")
+r.foe("ker", (27, 14), (40, 25), (12, 30))
+r.foe("bulb", (38, 32), (22, 21))
+r.foe("crawler", (32, 18), (36, 32))
+r.foe("mourner", (26, 35))
+r.add("urn", 49, 9)
+r.add("urn", 11, 35)
+
+r = Room("feather", "Where the North Wind Rests", "asphodel", 200, -6, 40, 18)
+r.box(0, 7, 5, 9)
+r.box(3, 3, 36, 9)
+r.roof(3, 36, 3, 2, 3)
+r.pit(9, 12, 10, 3)
+r.fill(17, 8, 19, 9)
+r.pit(20, 23, 10, 3)
+r.fill(24, 8, 25, 9)
+r.foe("ker", (15, 5), (27, 4))
+r.add("power", 33, 9, "dash")
+r.add("tablet", 28, 9, "wind")
+
+# ---- The Lapith Pines ----------------------------------------------------------
+
+r = Room("pines", "The Pine Road", "pines", 200, 12, 64, 24)
+r.box(0, 15, 5, 17)
+r.box(3, 5, 60, 17)
+r.roof(3, 60, 5, 3, 5)
+r.box(58, 15, 63, 17)
+r.pit(13, 20, 18, 4)            # needs the dash
+r.fill(27, 16, 33, 17)
+r.pit(36, 43, 18, 4)
+r.plank(25, 28, 13)
+r.plank(31, 34, 10)
+r.plank(45, 48, 13)
+r.plank(38, 41, 9)
+r.add("charm", 40, 8, "root")
+r.foe("hoplite", (30, 15), (52, 17))
+r.foe("ker", (17, 9), (44, 9))
+r.foe("bulb", (24, 17))
+r.add("urn", 33, 9)
+r.add("urn", 47, 12)
+
+r = Room("rest", "The Last Clearing", "pines", 264, 16, 32, 20)
+r.box(0, 11, 31, 13)
+r.box(3, 4, 28, 13)
+r.roof(3, 28, 4, 3, 9)
+r.add("bench", 11, 13)
+r.add("tablet", 19, 13, "pines")
+r.add("urn", 25, 13)
+
+r = Room("arena", "The Pile", "pines", 296, 12, 38, 24)
+r.box(0, 15, 35, 17)
+r.box(2, 4, 35, 17)
+r.box(1, 15, 1, 17, "|")
+r.add("boss", 26, 17, "monychus", ax=2, ay=4, aw=34, ah=18)
+r.add("pile", 31, 17, unless="boss_monychus")
+r.add("person", 30, 17, "caeneus", **{"if": "boss_monychus"})
+
+
+# ---- Checks ----------------------------------------------------------------------
+
+def check():
+    bad = 0
+    at = {}
+    for r in ROOMS:
+        for y in range(r.h):
+            for x in range(r.w):
+                k = (r.x + x, r.y + y)
+                if k in at:
+                    print("overlap", r.id, at[k][0].id, k); bad += 1; break
+                at[k] = (r, r.c[y][x])
+    for r in ROOMS:
+        links = set()
+        for y in range(r.h):
+            for x in range(r.w):
+                if r.c[y][x] in "#X%":
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < r.w and 0 <= ny < r.h:
+                        continue
+                    o = at.get((r.x + nx, r.y + ny))
+                    if not o or o[1] in "#":
+                        print("open edge leads nowhere:", r.id, x, y); bad += 1
+                    else:
+                        links.add(o[0].id)
+        for t in r.things:
+            x, y = t["x"], t["y"]
+            if r.c[y][x] in "#^X%~":
+                print("thing buried:", r.id, t); bad += 1
+            elif t["k"] != "foe" or t["v"] not in ("ker",):
+                if y + 1 < r.h and r.c[y + 1][x] not in "#-X":
+                    print("thing floats:", r.id, t); bad += 1
+        print(f"{r.id:10} {r.w}x{r.h}  ->", ", ".join(sorted(links)))
+    return bad
+
+
+if __name__ == "__main__":
+    if "-v" in sys.argv:
+        for r in ROOMS:
+            print(r.id)
+            print("\n".join("".join(q) for q in r.c))
+    bad = check()
+    if bad:
+        sys.exit("%d problems" % bad)
+    for f in os.listdir(OUT):
+        if f.endswith(".json"):
+            os.remove(os.path.join(OUT, f))
+    for r in ROOMS:
+        r.save()
+    print(len(ROOMS), "rooms saved")

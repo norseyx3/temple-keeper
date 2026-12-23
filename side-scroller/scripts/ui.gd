@@ -1,0 +1,694 @@
+class_name UI
+extends CanvasLayer
+## Everything on the glass: health, talk, map, satchel, menus.
+
+const GOLD := Color("ffcf6b")
+const PALE := Color("eee8ff")
+const DIM := Color("a59fc4")
+const PANEL := Color(0.035, 0.028, 0.075, 0.93)
+
+var main: Node
+var board: Control          # draws the interface
+var glowb: Control          # and its glowing parts
+var veil: ColorRect
+var title_font: Font
+var text_font: Font
+var bold_font: FontVariation
+
+var mode := "play"          # title, play, talk, tablet, found, map, satchel, pause, options, credits
+var t := 0.0
+var mode_t := 0.0
+var hurt_flash := 0.0
+var white := 0.0
+var boss: Foe
+var speaker := ""
+var pick := 0
+var back_to := "title"
+var pad := false            # last input came from a gamepad
+
+var lines: Array = []
+var line_i := 0
+var shown := 0.0
+var on_done := Callable()
+var talk_name := ""
+var talk_text := ""
+var card := {}
+var small := ""
+var small_t := 0.0
+var region := ""
+var region_t := 0.0
+var boss_name := ""
+var boss_sub := ""
+var boss_t := 0.0
+var shown_obols := 0.0
+var shown_mem := 0.0
+var hot: Array = []          # clickable rows: [Rect2, index]
+
+
+func _ready() -> void:
+	layer = 20
+	title_font = load("res://fonts/CinzelDecorative-Bold.ttf")
+	text_font = load("res://fonts/InterTight.ttf")
+	bold_font = FontVariation.new()
+	bold_font.base_font = text_font
+	bold_font.variation_opentype = {"wght": 650}
+	veil = ColorRect.new()
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/vignette.gdshader")
+	veil.material = m
+	add_child(veil)
+	board = Control.new()
+	board.set_anchors_preset(Control.PRESET_FULL_RECT)
+	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board.draw.connect(_paint)
+	add_child(board)
+	glowb = Control.new()
+	glowb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glowb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gm := CanvasItemMaterial.new()
+	gm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glowb.material = gm
+	glowb.draw.connect(_paint_glow)
+	add_child(glowb)
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
+		pad = true
+	elif e is InputEventKey or e is InputEventMouseButton:
+		pad = false
+	if e is InputEventMouseMotion:
+		for h: Array in hot:
+			if (h[0] as Rect2).has_point(e.position) and pick != h[1]:
+				pick = h[1]
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		for h: Array in hot:
+			if (h[0] as Rect2).has_point(e.position):
+				pick = h[1]
+				_choose()
+				return
+
+
+func paused() -> bool:
+	return mode in ["map", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
+
+
+func talking() -> bool:
+	return mode == "talk"
+
+
+func lines_up() -> bool:
+	return mode != "play"
+
+
+func set_mode(m: String) -> void:
+	mode = m
+	mode_t = 0.0
+	pick = 0
+	hot.clear()
+
+
+func open_title() -> void:
+	set_mode("title")
+
+
+# ---- What the game asks for --------------------------------------------------
+
+func talk(who: String, script: Array, done: Callable) -> void:
+	lines = script
+	line_i = -1
+	on_done = done
+	talk_name = who
+	set_mode("talk")
+	_next_line()
+
+
+func _next_line() -> void:
+	line_i += 1
+	while line_i < lines.size() and String(lines[line_i]).begins_with("!"):
+		var cmd := String(lines[line_i]).substr(1).split(" ")
+		match cmd[0]:
+			"flag": G.set_flag(cmd[1])
+			"map":
+				G.has_map = true
+				say_small("Press [map] to open the map")
+			"power":
+				var id := cmd[1]
+				var after := on_done
+				on_done = func() -> void:
+					after.call()
+					main.gain_power(id)
+		line_i += 1
+	if line_i >= lines.size():
+		speaker = ""
+		set_mode("play")
+		G.save_game()
+		on_done.call()
+		return
+	var s := String(lines[line_i])
+	var cut := s.find(": ")
+	talk_name = s.substr(0, cut)
+	talk_text = keys(s.substr(cut + 2))
+	speaker = ""
+	for id: String in Story.NAMES:
+		if Story.NAMES[id] == talk_name:
+			speaker = id
+	shown = 0.0
+
+
+func tablet(text: String, src: String, done: Callable) -> void:
+	card = {"text": keys(text), "src": src}
+	on_done = done
+	set_mode("tablet")
+	Sfx.play("page", 0.6)
+
+
+func found(name_: String, text: String, how: String, icon: String, done: Callable) -> void:
+	card = {"name": name_, "text": text, "how": keys(how), "icon": icon}
+	on_done = done
+	set_mode("found")
+
+
+func say_small(s: String) -> void:
+	small = keys(s)
+	small_t = 3.6
+
+
+func region_card(s: String) -> void:
+	region = s
+	region_t = 4.2
+
+
+func boss_card(a: String, b: String) -> void:
+	boss_name = a
+	boss_sub = b
+	boss_t = 3.0
+
+
+## Swaps [jump] and friends for the key or button that does it.
+func keys(s: String) -> String:
+	const PADS := {"left": "Left", "right": "Right", "up": "Up", "down": "Down", "jump": "A", "attack": "X", "dash": "RT", "focus": "B", "map": "Back", "satchel": "Y"}
+	for a: String in PADS:
+		if s.contains("[" + a + "]"):
+			var n: String = PADS[a]
+			if not pad:
+				for e in InputMap.action_get_events(a):
+					if e is InputEventKey:
+						n = OS.get_keycode_string(e.physical_keycode)
+						break
+			s = s.replace("[" + a + "]", n)
+	return s
+
+
+# ---- Input -------------------------------------------------------------------
+
+func _hit(a: String) -> bool:
+	return Input.is_action_just_pressed(a)
+
+
+func tick(dt: float) -> void:
+	t += dt
+	mode_t += dt
+	hurt_flash = maxf(0.0, hurt_flash - dt * 1.8)
+	white = maxf(0.0, white - dt * 1.4)
+	if mode in ["play", "satchel"]:
+		small_t = maxf(0.0, small_t - dt)
+	region_t = maxf(0.0, region_t - dt)
+	boss_t = maxf(0.0, boss_t - dt)
+	shown_obols = move_toward(shown_obols, G.obols, dt * maxf(20.0, absf(G.obols - shown_obols) * 4.0))
+	shown_mem = lerpf(shown_mem, G.memory, minf(1.0, dt * 9.0))
+	var low := 0.35 if G.hp == 1 and main.playing else 0.0
+	(veil.material as ShaderMaterial).set_shader_parameter("hurt", maxf(hurt_flash if G.settings.flash else hurt_flash * 0.4, low * (0.7 + 0.3 * sin(t * 4))))
+	if mode_t > 0.12:
+		_controls(dt)
+	board.queue_redraw()
+	glowb.queue_redraw()
+
+
+func _controls(dt: float) -> void:
+	match mode:
+		"play":
+			if not main.playing or main.busy or main.player.dead:
+				return
+			if _hit("pause"):
+				set_mode("pause")
+				Sfx.play("page", 0.5)
+			elif _hit("map"):
+				if G.has_map:
+					set_mode("map")
+					Sfx.play("page", 0.6)
+				else:
+					say_small("You don't have a map yet")
+			elif _hit("satchel"):
+				set_mode("satchel")
+				Sfx.play("page", 0.6)
+		"talk":
+			var before := int(shown)
+			shown += dt * 46.0
+			if int(shown) != before and int(shown) < talk_text.length() and int(shown) % 3 == 0:
+				Sfx.play("blip", 0.22, _voice(), 0.08)
+			if _hit("yes") or _hit("attack") or _hit("jump") or _hit("up"):
+				if shown < talk_text.length():
+					shown = 9999.0
+				else:
+					_next_line()
+		"tablet", "found":
+			if mode_t > (0.35 if mode == "tablet" else 0.9) and (_hit("yes") or _hit("attack") or _hit("jump") or _hit("pause") or _hit("up")):
+				set_mode("play")
+				on_done.call()
+		"map":
+			if _hit("map") or _hit("pause"):
+				set_mode("play")
+		"satchel":
+			var n := G.charms.size()
+			if n > 0:
+				if _hit("right"): _move(1, n)
+				if _hit("left"): _move(-1, n)
+				if _hit("down"): _move(4, n)
+				if _hit("up"): _move(-4, n)
+				if _hit("yes") or _hit("attack"): _choose()
+			if _hit("satchel") or _hit("pause"):
+				set_mode("play")
+		"title", "pause", "options":
+			var n := _rows().size()
+			if _hit("down"): _move(1, n)
+			if _hit("up"): _move(-1, n)
+			if mode == "options":
+				if _hit("left"): _adjust(-1)
+				if _hit("right"): _adjust(1)
+			if _hit("yes"): _choose()
+			if _hit("pause"):
+				if mode == "pause": set_mode("play")
+				elif mode == "options": set_mode(back_to)
+		"credits":
+			if mode_t > 0.3 and (_hit("yes") or _hit("pause")):
+				set_mode("title")
+
+
+func _voice() -> float:
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92}.get(speaker, 1.0)
+
+
+func _move(d: int, n: int) -> void:
+	if n > 0:
+		pick = posmod(pick + d, n) if absi(d) == 1 else clampi(pick + d, 0, n - 1)
+		Sfx.play("tick", 0.4)
+
+
+func _rows() -> Array:
+	match mode:
+		"title":
+			var r := ["New game", "Options", "About", "Quit"]
+			if G.has_save(): r.push_front("Continue")
+			return r
+		"pause": return ["Resume", "Options", "Save and quit to title"]
+		"options":
+			var s := G.settings
+			return ["Music   %d" % roundi(s.music * 10), "Sound   %d" % roundi(s.sound * 10),
+				"Screen shake   %s" % ("On" if s.shake else "Off"), "Bright hurt flash   %s" % ("On" if s.flash else "Off"),
+				"Full screen   %s" % ("On" if s.full else "Off"), "Back"]
+	return []
+
+
+func _adjust(d: int) -> void:
+	var s := G.settings
+	match pick:
+		0: s.music = clampf(s.music + d * 0.1, 0, 1)
+		1: s.sound = clampf(s.sound + d * 0.1, 0, 1)
+		2: s.shake = not s.shake
+		3: s.flash = not s.flash
+		4:
+			s.full = not s.full
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.full else DisplayServer.WINDOW_MODE_WINDOWED)
+	Sfx.refresh_volume()
+	Sfx.play("tick", 0.6)
+	G.save_settings()
+
+
+func _choose() -> void:
+	if mode == "satchel":
+		_toggle_charm()
+		return
+	var rows := _rows()
+	if pick >= rows.size():
+		return
+	Sfx.play("select", 0.6)
+	if mode == "options":
+		if rows[pick] == "Back": set_mode(back_to)
+		else: _adjust(1)
+		return
+	match String(rows[pick]):
+		"Continue":
+			set_mode("play")
+			main.start_game(true)
+		"New game":
+			set_mode("play")
+			main.start_game(false)
+		"Options":
+			back_to = mode
+			set_mode("options")
+		"About": set_mode("credits")
+		"Quit": get_tree().quit()
+		"Resume": set_mode("play")
+		"Save and quit to title":
+			G.save_game()
+			main.playing = false
+			main.player.visible = false
+			main.enter_room(G.START_ROOM, Vector2(9, 13))
+			Sfx.music("title")
+			open_title()
+
+
+func _toggle_charm() -> void:
+	if pick >= G.charms.size():
+		return
+	if not main.player.resting:
+		say_small("Rest at a bench to change keepsakes")
+		return
+	var id: String = G.charms[pick]
+	if id in G.worn:
+		G.worn.erase(id)
+		Sfx.play("tick")
+	elif _used() + int(Story.CHARMS[id].cost) <= G.notches:
+		G.worn.append(id)
+		Sfx.play("select")
+	else:
+		say_small("Not enough threads to tie it on")
+	G.save_game()
+
+
+func _used() -> int:
+	var n := 0
+	for id: String in G.worn:
+		n += int(Story.CHARMS[id].cost)
+	return n
+
+
+# ---- Drawing -----------------------------------------------------------------
+
+func text(p: Vector2, s: String, size: int, c: Color, align := 0, w := 0.0, font: Font = null) -> void:
+	if font == null: font = text_font
+	var width := w
+	if align == 1 and w == 0.0:
+		width = 1200.0
+		p.x -= 600.0
+	board.draw_string(font, p, s, [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][align], width if width > 0 else -1.0, size, c)
+
+
+func para(p: Vector2, s: String, size: int, c: Color, w: float, align := 0, chars := -1, font: Font = null) -> void:
+	if font == null: font = text_font
+	# Wrap the whole text first, so words don't jump lines while typing out
+	var tp := TextParagraph.new()
+	tp.width = w
+	tp.alignment = HORIZONTAL_ALIGNMENT_CENTER if align == 1 else HORIZONTAL_ALIGNMENT_LEFT
+	tp.add_string(s, font, size)
+	var left := chars if chars >= 0 else 999999
+	var y := p.y
+	for i in tp.get_line_count():
+		var r := tp.get_line_range(i)
+		var part := s.substr(r.x, mini(r.y - r.x, left))
+		left -= r.y - r.x
+		text(Vector2(p.x, y + size), part.strip_edges(), size, c, align, w, font)
+		y += size * 1.42
+		if left <= 0: break
+
+
+func panel(r: Rect2, edge := GOLD) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = PANEL
+	sb.set_corner_radius_all(10)
+	sb.set_border_width_all(2)
+	sb.border_color = Color(edge, 0.55)
+	board.draw_style_box(sb, r)
+
+
+func _paint() -> void:
+	hot.clear()
+	if main.playing:
+		_hud()
+		_prompt()
+	var f: float = main.fade
+	if f > 0.0 and mode != "title":
+		board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.01, 0.01, 0.03, f))
+	if white > 0.0 and G.settings.flash:
+		board.draw_rect(Rect2(0, 0, 1280, 720), Color(1, 0.97, 0.9, white * 0.8))
+	_cards()
+	match mode:
+		"title": _title()
+		"talk": _talk()
+		"tablet": _tablet()
+		"found": _found()
+		"map": _map()
+		"satchel": _satchel()
+		"pause", "options": _menu()
+		"credits": _credits()
+
+
+func _hud() -> void:
+	# Memory: an amphora that fills
+	var c := Vector2(62, 62)
+	board.draw_circle(c, 33, Foe.LINE, true, -1.0, true)
+	board.draw_circle(c, 30, Color("1b1636"), true, -1.0, true)
+	var k := shown_mem / G.MEMORY_MAX
+	if k > 0.01:
+		var pts := PackedVector2Array()
+		var y := lerpf(28.0, -28.0, k)
+		var a0 := asin(clampf(y / 28.0, -1, 1))
+		for i in 25:
+			var a := a0 + (PI - 2 * a0) * i / 24.0
+			pts.append(c + Vector2(cos(a), sin(a)) * 28.0)
+		for i in range(1, 12):
+			var f := (i / 12.0) * 2.0 - 1.0
+			pts.append(c + Vector2(f * cos(a0) * 28.0, y + sin(t * 3 + f * 4) * 1.6))
+		if Geometry2D.triangulate_polygon(pts).size() > 0:
+			board.draw_colored_polygon(pts, Color("a884ff") if G.memory >= G.CAST_COST else Color("6d5aa8"))
+	for i: int in [1, 2]:
+		var y2 := c.y + 28 - 56 * i / 3.0
+		var half := sqrt(28.0 * 28.0 - (y2 - c.y) * (y2 - c.y))
+		board.draw_line(Vector2(c.x - half, y2), Vector2(c.x + half, y2), Color(1, 1, 1, 0.16), 1.0)
+	board.draw_arc(c, 31, 0, TAU, 48, GOLD, 2.4, true)
+	for i in G.max_hp:
+		var p := Vector2(122 + i * 34, 52)
+		if i < G.hp:
+			var beat := 1.0 + (0.08 * sin(t * 6) if G.hp == 1 else 0.0)
+			Prop.petal_icon(board, p, 0.92 * beat, Color("b28cff"))
+		else:
+			Prop.petal_icon(board, p, 0.8, Color("2b2446"))
+	Ink.blob(board, Ink.oval(Vector2(116, 90), 7, 7, 0, 16), Color("e8c66a"), Foe.LINE, 1.6)
+	text(Vector2(130, 97), str(roundi(shown_obols)), 20, PALE, 0, 0.0, bold_font)
+
+
+func _prompt() -> void:
+	var o: Prop = main.near
+	if o == null or mode != "play" or main.player.resting:
+		return
+	var p: Vector2 = o.pos - main.cam.position + Vector2(640, 360) + Vector2(0, -128 if o.kind == "person" else -104)
+	var s := "%s   %s" % [keys("[up]"), o.prompt()]
+	var w := bold_font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 28
+	panel(Rect2(p.x - w * 0.5, p.y - 16, w, 32), DIM)
+	text(Vector2(p.x, p.y + 7), s, 18, PALE, 1, 0.0, bold_font)
+
+
+func _cards() -> void:
+	if region_t > 0.0 and mode == "play":
+		var a := clampf(region_t, 0, 1) * clampf((4.2 - region_t) * 1.5, 0, 1)
+		text(Vector2(640, 218), region, 46, Color(PALE, a), 1, 0.0, title_font)
+		board.draw_line(Vector2(640 - 190 * a, 240), Vector2(640 + 190 * a, 240), Color(GOLD, a), 2.0, true)
+	if boss_t > 0.0:
+		var a := clampf(boss_t, 0, 1) * clampf((3.0 - boss_t) * 3.0, 0, 1)
+		text(Vector2(640, 580), boss_name, 54, Color(PALE, a), 1, 0.0, title_font)
+		text(Vector2(640, 616), boss_sub, 22, Color(GOLD, a), 1)
+	if small_t > 0.0 and mode == "play":
+		var a := clampf(small_t, 0, 1)
+		text(Vector2(640, 676), small, 20, Color(PALE, a), 1)
+
+
+func _title() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.38))
+	text(Vector2(640, 232), "Bloom Below", 92, PALE, 1, 0.0, title_font)
+	text(Vector2(640, 280), "a story of the ones the poets called friends", 22, Color("cbb8ff"), 1)
+	_list(Vector2(640, 392), 27, 46)
+	text(Vector2(1156, 700), "v" + G.VERSION, 15, DIM, 2, 100.0)
+	text(Vector2(24, 700), "Arrows or WASD, Enter to choose", 15, DIM)
+
+
+func _list(p: Vector2, size: int, gap: float) -> void:
+	var rows := _rows()
+	for i in rows.size():
+		var y := p.y + i * gap
+		var on := i == pick
+		text(Vector2(p.x, y), rows[i], size, GOLD if on else PALE, 1, 0.0, bold_font)
+		var w := bold_font.get_string_size(rows[i], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		if on:
+			for k: int in [-1, 1]:
+				Prop.petal_icon(board, Vector2(p.x + k * (w * 0.5 + 26), y - size * 0.34), 0.5, Color("b28cff"))
+		hot.append([Rect2(p.x - w * 0.5 - 30, y - size, w + 60, gap - 4), i])
+
+
+func _menu() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.72))
+	text(Vector2(640, 190), "Options" if mode == "options" else "Paused", 52, PALE, 1, 0.0, title_font)
+	_list(Vector2(640, 290), 26, 48)
+	if mode == "options":
+		text(Vector2(640, 620), "Left and right to change", 17, DIM, 1)
+	else:
+		para(Vector2(340, 520), "Move %s %s   Jump %s   Strike %s   Dash %s   Heal or throw %s   Map %s   Satchel %s" % ([keys("[left]"), keys("[right]"), keys("[jump]"), keys("[attack]"), keys("[dash]"), keys("[focus]"), keys("[map]"), keys("[satchel]")]), 17, DIM, 600, 1)
+
+
+func _talk() -> void:
+	var r := Rect2(190, 500, 900, 176)
+	panel(r)
+	if speaker != "":
+		board.draw_circle(Vector2(272, 588), 62, Color("1d1740"), true, -1.0, true)
+		board.draw_arc(Vector2(272, 588), 62, 0, TAU, 60, GOLD, 2.0, true)
+		board.draw_set_transform(Vector2(270, 594), 0.0, Vector2(2.35, 2.35))
+		var who: Dictionary = Figure.CAST[speaker]
+		Figure.head(board, who, Vector2.ZERO, t, shown < talk_text.length())
+		board.draw_set_transform(Vector2.ZERO)
+	text(Vector2(364, 540), talk_name, 25, GOLD, 0, 0.0, title_font)
+	para(Vector2(364, 554), talk_text, 21, PALE, 690, 0, int(minf(shown, 9999)))
+	if shown >= talk_text.length():
+		var y := 652 + sin(t * 5) * 3
+		board.draw_colored_polygon(PackedVector2Array([Vector2(1050, y), Vector2(1066, y), Vector2(1058, y + 10)]), GOLD)
+
+
+func _tablet() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.5))
+	panel(Rect2(290, 250, 700, 210), Color("9fb2ff"))
+	para(Vector2(340, 292), card.text, 26, PALE, 600, 1)
+	if card.src != "":
+		text(Vector2(640, 436), card.src, 17, Color("9fb2ff"), 1)
+
+
+func _found() -> void:
+	var a := clampf(mode_t * 2.0, 0, 1)
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.8 * a))
+	if card.icon == "petal":
+		Prop.petal_icon(board, Vector2(640, 196), 2.6, Color("c69bff"), true)
+	elif card.icon == "notch":
+		board.draw_arc(Vector2(626, 196), 24, 0, TAU, 40, Color("ff5a72"), 8, true)
+		board.draw_arc(Vector2(654, 196), 24, 0, TAU, 40, Color("ff8a9a"), 8, true)
+	elif card.icon != "":
+		Prop.charm_icon(board, card.icon, Vector2(640, 196), 44, t)
+	text(Vector2(640, 326), card.name, 48, Color(GOLD, a), 1, 0.0, title_font)
+	para(Vector2(340, 352), card.text, 23, Color(PALE, a), 600, 1)
+	para(Vector2(340, 452), card.how, 22, Color("cbb8ff"), 600, 1, -1, bold_font)
+	if mode_t > 0.9:
+		text(Vector2(640, 640), keys("[jump]") + " to go on", 17, Color(DIM, 0.6 + 0.4 * sin(t * 4)), 1)
+
+
+func _map() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.025, 0.02, 0.06, 0.95))
+	text(Vector2(640, 62), "Tiresias's Map", 34, PALE, 1, 0.0, title_font)
+	var here: Dictionary = World.rooms[main.room_id]
+	var s := 6.0
+	# Centre on what has been seen; shrink if it doesn't fit
+	var box := Rect2(here.x, here.y, here.w, here.h)
+	for id: String in G.visited:
+		if World.rooms.has(id):
+			var r: Dictionary = World.rooms[id]
+			box = box.merge(Rect2(r.x, r.y, r.w, r.h))
+	s = minf(s, minf(1180.0 / box.size.x, 560.0 / box.size.y))
+	var off := Vector2(640, 390) - box.get_center() * s
+	for id: String in G.visited:
+		if not World.rooms.has(id):
+			continue
+		var r: Dictionary = World.rooms[id]
+		var p: Dictionary = Regions.of(r.region)
+		var fill := (p.sky_low as Color).lerp(p.fog, 0.3)
+		if id == main.room_id: fill = fill.lightened(0.18)
+		for y: int in r.h:
+			var row: String = r.rows[y]
+			var x := 0
+			while x < r.w:
+				if row[x] in ["#", "X", "%"]:
+					x += 1
+					continue
+				var x0 := x
+				while x < r.w and not row[x] in ["#", "X", "%"]:
+					x += 1
+				board.draw_rect(Rect2(off + Vector2(r.x + x0, r.y + y) * s, Vector2(x - x0, 1) * s + Vector2(0.4, 0.4)), fill)
+		for th: Dictionary in r.things:
+			var q := off + Vector2(r.x + th.x + 0.5, r.y + th.y + 0.3) * s
+			if th.k == "bench":
+				board.draw_circle(q, 6, Foe.LINE, true, -1.0, true)
+				board.draw_circle(q, 4.4, GOLD, true, -1.0, true)
+			elif th.k == "person" and G.flag("met_" + String(th.v)):
+				board.draw_circle(q, 5, Color("ff8fa3"), true, -1.0, true)
+	if G.lost_obols > 0 and World.rooms.has(G.lost_room):
+		var r: Dictionary = World.rooms[G.lost_room]
+		var q := off + Vector2(r.x, r.y) * s + G.lost_pos / Grid.T * s
+		board.draw_circle(q, 5 + sin(t * 4), Color("c69bff"), true, -1.0, true)
+	var me: Vector2 = off + Vector2(here.x, here.y) * s + main.player.m.pos / Grid.T * s + Vector2(0, -3)
+	board.draw_circle(me, 8.5, Foe.LINE, true, -1.0, true)
+	board.draw_circle(me, 6.0 + sin(t * 5) * 0.8, PALE, true, -1.0, true)
+	var x := 380.0
+	for e: Array in [[GOLD, "Bench"], [Color("ff8fa3"), "Someone you know"], [Color("c69bff"), "What you dropped"], [PALE, "You"]]:
+		board.draw_circle(Vector2(x, 694), 5, e[0], true, -1.0, true)
+		text(Vector2(x + 13, 700), e[1], 16, DIM)
+		x += 40 + text_font.get_string_size(e[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+
+
+func _satchel() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.025, 0.02, 0.06, 0.95))
+	text(Vector2(640, 72), "Satchel", 40, PALE, 1, 0.0, title_font)
+	# Powers on the left
+	text(Vector2(90, 140), "What you carry", 22, GOLD, 0, 0.0, bold_font)
+	var y := 176.0
+	for id: String in Story.POWERS:
+		if G.flag("power:" + id):
+			text(Vector2(90, y), Story.POWERS[id].name, 20, PALE, 0, 0.0, bold_font)
+			para(Vector2(90, y + 5), keys(Story.POWERS[id].how), 16, DIM, 350)
+			y += 82
+	if y < 180.0:
+		para(Vector2(90, 156), "A bronze discus, and a wound that glows when it rains.", 18, DIM, 340)
+	text(Vector2(90, 610), "Torn petals   %d of 3" % G.petals, 18, PALE)
+	text(Vector2(90, 638), "Time   %d:%02d" % [int(G.play_time) / 3600, int(G.play_time) / 60 % 60], 18, PALE)
+	# Keepsakes on the right
+	text(Vector2(520, 140), "Keepsakes", 22, GOLD, 0, 0.0, bold_font)
+	for i in G.notches:
+		var on := i < _used()
+		board.draw_circle(Vector2(660 + i * 24, 133), 7, Color("ff5a72") if on else Color("3a2f55"), true, -1.0, true)
+	if G.charms.is_empty():
+		para(Vector2(520, 156), "Nothing yet. Lovers leave things behind; keep an eye out.", 18, DIM, 560)
+		return
+	for i in G.charms.size():
+		var p := Vector2(556 + (i % 4) * 84, 206 + (i / 4) * 84)
+		if i == pick:
+			board.draw_circle(p, 37, Color(GOLD, 0.25), true, -1.0, true)
+		Prop.charm_icon(board, G.charms[i], p, 26, t)
+		if G.charms[i] in G.worn:
+			board.draw_circle(p + Vector2(22, 22), 7, Color("ff5a72"), true, -1.0, true)
+		hot.append([Rect2(p - Vector2(36, 36), Vector2(72, 72)), i])
+	pick = clampi(pick, 0, G.charms.size() - 1)
+	var c: Dictionary = Story.CHARMS[G.charms[pick]]
+	panel(Rect2(510, 400, 680, 240))
+	text(Vector2(536, 442), c.name, 27, GOLD, 0, 0.0, title_font)
+	text(Vector2(1070, 442), "Threads   %d" % c.cost, 17, Color("ff8a9a"))
+	para(Vector2(536, 456), c.text + ("  " + c.pair if c.pair != "" else ""), 19, PALE, 620)
+	para(Vector2(536, 526), c.myth, 17, Color("cbb8ff"), 620)
+	text(Vector2(536, 618), c.src, 15, DIM)
+	if small_t > 0.0:
+		text(Vector2(640, 690), small, 18, PALE, 1)
+	else:
+		text(Vector2(640, 690), "Rest at a bench to tie keepsakes on or off" if not main.player.resting else keys("[jump]") + " to tie on or take off", 16, DIM, 1)
+
+
+func _credits() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.86))
+	text(Vector2(640, 120), "About", 48, PALE, 1, 0.0, title_font)
+	para(Vector2(290, 160), "Everyone in this game was already in the old stories. Where a stone or a keepsake quotes a myth, it says which ancient text it comes from. Where the myths disagree, we chose, and where they are silent, we made it up.", 20, PALE, 700, 1)
+	para(Vector2(290, 320), "Everyone here is an adult.", 20, PALE, 700, 1)
+	para(Vector2(290, 380), "Game by Hya. Code, drawing and sound made with Claude, an AI. Fonts: Cinzel Decorative and Inter Tight, under the SIL Open Font License.", 18, DIM, 700, 1)
+	text(Vector2(640, 620), "Enter to go back", 17, DIM, 1)
+
+
+func _paint_glow() -> void:
+	if main.playing and mode == "play" and G.memory >= G.CAST_COST:
+		Ink.glow(glowb, Vector2(62, 62), 62, Color(0.6, 0.45, 1.0, 0.32 + 0.08 * sin(t * 3)))
+	if mode == "title":
+		Ink.glow(glowb, Vector2(640, 210), 460, Color(0.5, 0.35, 0.9, 0.22 + 0.03 * sin(t)))
+	if mode == "found":
+		Ink.glow(glowb, Vector2(640, 210), 300, Color(1.0, 0.8, 0.5, 0.25 * clampf(mode_t, 0, 1)))

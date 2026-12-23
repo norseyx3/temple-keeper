@@ -1,0 +1,355 @@
+class_name Foe
+extends Node2D
+## The small foes. Bosses extend this too (boss_*.gd).
+
+const LINE := Color("0c0712")
+
+var main: Node
+var grid: Grid
+var kind := "mourner"
+var pos := Vector2.ZERO      # feet, or centre for fliers
+var home := Vector2.ZERO
+var vel := Vector2.ZERO
+var face := -1
+var hp := 10.0
+var hw := 15.0
+var tall := 48.0
+var t := 0.0
+var state := "idle"
+var st := 0.0                # time in this state
+var flash := 0.0
+var shove := 0.0
+var dead := false
+var touch := 1               # damage on touch
+var worth := 3               # obols
+var up := Vector2.UP         # crawlers: away from the surface
+var awake := false
+var uid := ""
+
+
+func setup(k: String, p: Vector2) -> void:
+	kind = k
+	pos = p
+	home = p
+	t = randf() * 10.0
+	face = -1 if randf() < 0.5 else 1
+	match kind:
+		"mourner":
+			hp = 10; worth = 3
+		"ker":
+			hp = 10; hw = 17; tall = 30; worth = 4
+			pos.y -= 24; home = pos
+		"bulb":
+			hp = 15; hw = 18; tall = 38; worth = 5
+		"crawler":
+			hp = 10; hw = 14; tall = 22; worth = 2
+		"hoplite":
+			hp = 25; hw = 16; tall = 62; worth = 9
+	position = pos
+
+
+func go(s: String) -> void:
+	state = s
+	st = 0.0
+
+
+func rect() -> Rect2:
+	if kind == "ker":
+		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
+	if kind == "crawler":
+		var c := pos + up * 11.0
+		return Rect2(c - Vector2(15, 15), Vector2(30, 30))
+	return Rect2(pos.x - hw, pos.y - tall, hw * 2, tall)
+
+
+func hurts() -> Rect2:
+	return rect().grow(-4.0)
+
+
+func middle() -> Vector2:
+	return rect().get_center()
+
+
+func tick(dt: float) -> void:
+	t += dt
+	st += dt
+	flash = maxf(0.0, flash - dt * 7.0)
+	shove = move_toward(shove, 0.0, dt * 1500.0)
+	var pl: Player = main.player
+	var to := pl.m.pos - pos
+	match kind:
+		"mourner": _mourner(dt)
+		"ker": _ker(dt, pl.m.pos + Vector2(0, -30) - pos)
+		"bulb": _bulb(dt, to)
+		"crawler": _crawler(dt)
+		"hoplite": _hoplite(dt, to)
+	position = pos
+	if touch > 0 and hurts().intersects(pl.hurtbox()):
+		pl.hurt(touch, pos.x)
+	queue_redraw()
+
+
+func fall(dt: float, vx: float) -> void:
+	vel.y = minf(vel.y + 1900.0 * dt, 800.0)
+	pos = grid.move_box(pos, hw, tall, Vector2(vx + shove, vel.y) * dt)
+	if grid.hit_y == 1:
+		vel.y = 0.0
+
+
+func ledge_ahead() -> bool:
+	return not grid.on_ground(pos + Vector2(face * (hw + 4), 0), 2.0)
+
+
+func _mourner(dt: float) -> void:
+	fall(dt, face * 62.0)
+	if grid.hit_x == face or (vel.y == 0.0 and ledge_ahead() and shove == 0.0):
+		face = -face
+
+
+func _ker(dt: float, to: Vector2) -> void:
+	match state:
+		"idle":
+			var want := home + Vector2(sin(t * 0.8) * 70, sin(t * 1.9) * 18)
+			vel = vel.lerp((want - pos) * 2.0, dt * 3.0)
+			if to.length() < 360 and grid.sees(pos, pos + to):
+				go("ready")
+				Sfx.play("ker", 0.4)
+		"ready":
+			vel = vel.lerp(Vector2(-signf(to.x) * 40, -90), dt * 5.0)
+			if st > 0.5:
+				go("swoop")
+				vel = to.normalized() * 430.0
+		"swoop":
+			vel = vel.lerp(to.normalized() * 260.0, dt * 1.4)
+			if st > 0.85 or grid.hit_x != 0 or grid.hit_y != 0:
+				go("rest")
+		"rest":
+			vel = vel.lerp(Vector2(-signf(to.x) * 90, -110), dt * 3.0)
+			if st > 0.8:
+				go("ready" if to.length() < 460 else "idle")
+	if vel.x != 0.0:
+		face = int(signf(to.x)) if state != "idle" else int(signf(vel.x))
+	var p := grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false)
+	pos = p - Vector2(0, tall * 0.5)
+
+
+func _bulb(dt: float, to: Vector2) -> void:
+	fall(dt, 0.0)
+	shove = 0.0
+	if state == "idle":
+		if st > 1.7 and to.length() < 520:
+			go("spit")
+	elif state == "spit":
+		if st > 0.55:
+			for k in 3:
+				main.shoot(pos + Vector2(0, -38), Vector2((k - 1) * 150.0 + clampf(to.x, -260, 260) * 0.55, -560.0), 950.0, "seed")
+			Sfx.play("spit", 0.5)
+			go("idle")
+
+
+func _crawler(dt: float) -> void:
+	var along := up.orthogonal() * face
+	pos += along * 58.0 * dt
+	if grid.solid_px(pos.x + along.x * 12 + up.x * 6, pos.y + along.y * 12 + up.y * 6):
+		up = -along
+		pos = _snap(pos + along * 12.0)
+	elif not grid.solid_px(pos.x - up.x * 5, pos.y - up.y * 5):
+		var old := up
+		pos = pos - old * 2.0
+		up = along
+		pos = _snap(pos - old * 6.0)
+
+
+## Put a crawler exactly on the tile edge it clings to.
+func _snap(p: Vector2) -> Vector2:
+	if up.x != 0.0:
+		p.x = roundf(p.x / Grid.T) * Grid.T
+	else:
+		p.y = roundf(p.y / Grid.T) * Grid.T
+	return p
+
+
+func _hoplite(dt: float, to: Vector2) -> void:
+	var vx := 0.0
+	match state:
+		"idle":
+			vx = face * 45.0
+			if grid.hit_x == face or ledge_ahead():
+				face = -face
+				vx = 0.0
+			if absf(to.x) < 400 and absf(to.y) < 90 and grid.sees(middle(), middle() + to):
+				go("hunt")
+		"hunt":
+			face = 1 if to.x > 0 else -1
+			vx = face * 105.0
+			if ledge_ahead():
+				vx = 0.0
+			if absf(to.x) < 135 and absf(to.y) < 80 and st > 0.35:
+				go("ready")
+				Sfx.play("ready", 0.45)
+			elif absf(to.x) > 560 or absf(to.y) > 200:
+				go("idle")
+		"ready":
+			if st > 0.45:
+				go("lunge")
+				Sfx.play("lunge", 0.6)
+		"lunge":
+			vx = face * 420.0 * (1.0 - st / 0.24)
+			if ledge_ahead():
+				vx = 0.0
+			var tip := Rect2(pos.x if face > 0 else pos.x - 86, pos.y - 44, 86, 16)
+			if tip.intersects(main.player.hurtbox()):
+				main.player.hurt(1, pos.x)
+			if st > 0.24:
+				go("open")
+		"open":
+			if st > 0.85:
+				go("hunt")
+	fall(dt, vx)
+
+
+## Returns true if the blow did damage.
+func hit(dmg: float, dir: Vector2) -> bool:
+	if dead:
+		return false
+	if kind == "hoplite" and (state == "idle" or state == "hunt") and dir.x == -face and dir.y == 0.0:
+		# Bronze turns the discus aside; hit it from behind, from above, or after a lunge.
+		Sfx.play("clink")
+		main.fx.burst(pos + Vector2(face * 18, -36), 7, 260, Color("ffe0a0"), 0, 3, 0.25)
+		shove = dir.x * 120.0
+		go("hunt")
+		return false
+	hp -= dmg
+	flash = 1.0
+	if dir.x != 0.0:
+		shove = signf(dir.x) * (330.0 if kind != "bulb" else 0.0)
+	Sfx.play("hit", 0.8)
+	main.fx.burst(middle(), 8, 300, blood(), 0, 5, 0.4)
+	main.fx.streak(middle(), dir if dir.x != 0 else Vector2(0.3, 1).normalized(), Color("fff0d0"), 60)
+	if hp <= 0.0:
+		die(dir)
+	return true
+
+
+func blood() -> Color:
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8")}.get(kind, Color("aab4dd"))
+
+
+func die(_dir: Vector2) -> void:
+	dead = true
+	Sfx.play("die", 0.7)
+	main.fx.burst(middle(), 20, 360, blood(), 0, 7, 0.6, 300)
+	main.fx.ring(middle(), 60, blood())
+	main.drop_obols(middle(), worth)
+	main.foe_died(self)
+
+
+# ---- Drawing -----------------------------------------------------------------
+
+func body(c: Color) -> Color:
+	return c.lerp(Color.WHITE, clampf(flash, 0, 1) * 0.85)
+
+
+func _draw() -> void:
+	match kind:
+		"mourner": _draw_mourner()
+		"ker": _draw_ker()
+		"bulb": _draw_bulb()
+		"crawler": _draw_crawler()
+		"hoplite": _draw_hoplite()
+
+
+func _draw_mourner() -> void:
+	# A shade under a veil, with no face left
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var w := sin(t * 5.0)
+	var c := body(Color("59648f"))
+	var pts := PackedVector2Array([Vector2(-7, -44), Vector2(3, -50 + w * 0.6), Vector2(13, -43), Vector2(15, -26), Vector2(18 + w * 2, -4), Vector2(10 + w * 2, 0), Vector2(4 + w * 2, -5), Vector2(-4 + w, 0), Vector2(-11 + w, -4), Vector2(-19 + w * 2, 0), Vector2(-14, -24)])
+	Ink.blob(self, Ink.smooth(pts, 2), c, LINE, 2.4)
+	Ink.blob(self, Ink.oval(Vector2(8, -37), 6.4, 8, 0.0, 14), LINE)
+	draw_circle(Vector2(9, -38), 1.8 + 0.4 * w, body(Color("dfe6ff")), true, -1.0, true)
+	draw_line(Vector2(-4, -26), Vector2(-9 + w, -6), c.darkened(0.3), 1.6, true)
+	draw_line(Vector2(4, -22), Vector2(3 + w, -7), c.darkened(0.3), 1.6, true)
+	Ink.limb(self, Vector2(6, -25), Vector2(19, -21 + w * 2), 4, 2.4, c.lightened(0.08), LINE)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_ker() -> void:
+	draw_set_transform(Vector2.ZERO, clampf(vel.x / 1400.0, -0.4, 0.4), Vector2(face, 1))
+	var beat := sin(t * (26.0 if state == "ready" else 15.0))
+	var c := body(Color("4a2f6e"))
+	for k: int in [-1, 1]:
+		var a := -0.5 + beat * 0.55
+		var tip := Vector2(k * 30, -14 + 26 * a)
+		var pts := PackedVector2Array([Vector2(k * 3, -5), tip + Vector2(0, -8), tip + Vector2(k * 7, 3), Vector2(k * 19, 9 + 8 * a), Vector2(k * 13, 16), Vector2(k * 3, 6)])
+		Ink.blob(self, Ink.smooth(pts, 1), c, LINE, 2.0)
+		draw_circle(tip * 0.72 + Vector2(0, 3), 3.6, body(Color("d0a5ff")), true, -1.0, true)
+	Ink.blob(self, Ink.oval(Vector2(0, 0), 8, 13, 0.0, 16), c.lightened(0.12), LINE, 2.0)
+	for k: float in [-1.0, 5.0]:
+		draw_circle(Vector2(k + 1, -6), 2.4, body(Color("ffcf6b") if state != "idle" else Color("e8dcff")), true, -1.0, true)
+	draw_polyline(PackedVector2Array([Vector2(-1, -12), Vector2(-4, -19), Vector2(-10, -22)]), LINE, 1.8, true)
+	draw_polyline(PackedVector2Array([Vector2(4, -12), Vector2(8, -19), Vector2(14, -20)]), LINE, 1.8, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_bulb() -> void:
+	var sw := sin(t * 2.0) * 1.5
+	var puff := 0.0
+	if state == "spit":
+		puff = clampf(st / 0.55, 0, 1)
+	var c := body(Color("4f7a5a"))
+	for k: int in [-2, -1, 1, 2]:
+		Ink.blob(self, PackedVector2Array([Vector2(k * 3, 0), Vector2(k * 13, -16 - 5 * absf(k)), Vector2(k * 7, 0)]), c.darkened(0.25), LINE)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-15 - 4 * puff, -6), Vector2(-15 - 6 * puff, -24), Vector2(-5 + sw, -40 + 6 * puff), Vector2(5 + sw, -40 + 6 * puff), Vector2(15 + 6 * puff, -24), Vector2(15 + 4 * puff, -6), Vector2(0, 0)]), 2), c, LINE, 2.4)
+	for k: int in [-1, 0, 1]:
+		draw_line(Vector2(k * 9, -7), Vector2(k * 4 + sw, -36), c.darkened(0.28), 1.6, true)
+	Ink.blob(self, Ink.oval(Vector2(sw, -39 + 6 * puff), 7 + 3 * puff, 3.5, 0.0, 14), LINE)
+	draw_circle(Vector2(sw, -39 + 6 * puff), 2.0 + 3 * puff, body(Color("e9ffb0")), true, -1.0, true)
+
+
+func _draw_crawler() -> void:
+	draw_set_transform(Vector2.ZERO, up.angle() + PI / 2, Vector2(face, 1))
+	var c := body(Color("7a4630"))
+	for k in 3:
+		var s := sin(t * 14.0 + k * 2.0) * 3.0
+		draw_polyline(PackedVector2Array([Vector2(-8 + k * 8, -7), Vector2(-11 + k * 9 + s, -5), Vector2(-12 + k * 10 + s, 0)]), LINE, 2.4, true)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-16, -4), Vector2(-13, -16), Vector2(0, -23), Vector2(12, -16), Vector2(15, -4)]), 2), c, LINE, 2.4)
+	draw_arc(Vector2(-1, -5), 11, PI * 1.12, PI * 1.85, 12, body(Color("ffbe78")), 1.8, true)
+	draw_line(Vector2(-1, -20), Vector2(-2, -5), LINE, 1.6, true)
+	draw_circle(Vector2(14, -8), 5, LINE, true, -1.0, true)
+	draw_circle(Vector2(15.5, -9), 1.8, body(Color("ffd98a")), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hoplite() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var c := body(Color("4b6b70"))
+	var bronze := body(Color("b08040"))
+	var w := sin(t * 7.0) if absf(vel.x) + 1.0 > 0.0 and state != "ready" else 0.0
+	var back := 0.0
+	var spear := Vector2(4, -34)
+	var tip := 62.0
+	if state == "ready":
+		back = -8.0 * clampf(st / 0.3, 0, 1)
+		spear.x += back * 2
+	elif state == "lunge":
+		back = 8.0
+		spear.x += 22
+	for k: int in [-1, 1]:
+		Ink.limb(self, Vector2(k * 3 + back * 0.4, -24), Vector2(k * 7 + w * 4 * k, 0), 5, 3.4, c.darkened(0.2), LINE)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-10 + back, -47), Vector2(9 + back, -47), Vector2(12, -24), Vector2(13, -15), Vector2(-13, -15), Vector2(-11, -24)]), 1), c, LINE, 2.2)
+	# Helmet with a crest
+	var hc := Vector2(1 + back * 1.2, -57)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([hc + Vector2(-16, 2), hc + Vector2(-14, -12), hc + Vector2(-2, -20), hc + Vector2(10, -16), hc + Vector2(6, -11), hc + Vector2(-8, -7)]), 1), body(Color("8a3550")), LINE)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([hc + Vector2(-10, 9), hc + Vector2(-11, -6), hc + Vector2(0, -12), hc + Vector2(11, -6), hc + Vector2(11, 9), hc + Vector2(5, 10), hc + Vector2(4, 2), hc + Vector2(1, 10)]), 1), bronze, LINE)
+	draw_circle(hc + Vector2(6, -1), 2.2, body(Color("c8fff0")), true, -1.0, true)
+	# Spear, then shield
+	draw_line(spear + Vector2(-26, 0), spear + Vector2(tip, 0), LINE, 5.0, true)
+	draw_line(spear + Vector2(-26, 0), spear + Vector2(tip, 0), body(Color("6b5440")), 2.8, true)
+	Ink.blob(self, PackedVector2Array([spear + Vector2(tip, -5), spear + Vector2(tip + 17, 0), spear + Vector2(tip, 5)]), body(Color("d8e4e8")), LINE)
+	if state == "open" or state == "lunge":
+		Ink.blob(self, Ink.oval(Vector2(-13, -30), 6, 17, 0.15, 20), bronze, LINE, 2.4)
+	else:
+		Ink.blob(self, Ink.oval(Vector2(15 + back, -32), 8, 18, 0.0, 22), bronze, LINE, 2.4)
+		draw_arc(Vector2(15 + back, -32), 5, 0, TAU, 16, bronze.darkened(0.35), 1.8, true)
+	draw_set_transform(Vector2.ZERO)
