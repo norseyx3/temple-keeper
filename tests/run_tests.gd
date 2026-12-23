@@ -242,6 +242,11 @@ func _run() -> void:
 	_slots(main)
 	_bats(main)
 	_minimap_zeus(main)
+	Settings.always_bars = true
+	main._tick_bars()
+	check(main.acolytes[0]._hp_bar == null or main.acolytes[0]._hp_bar.visible, "Always show health bars shows a full one")
+	Settings.always_bars = false
+	main._tick_bars()
 	main._fight_alert_at = -100.0
 	var far_one: Unit = main.acolytes[0]
 	var keep_cam: Vector3 = main.rig.position
@@ -548,7 +553,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 13, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 14, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0

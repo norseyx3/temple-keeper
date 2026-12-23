@@ -25,6 +25,7 @@ var _walked := false      # moved since the last tick_status
 var _lunge := 0.0         # 1 -> 0 after an attack: a quick forward lean
 var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
+static var show_all_bars := false   # held Alt, or the option (v0.4.249)
 var last_blow := 0.0
 var last_hit_from := Vector3.INF
 var _knock := Vector3.ZERO   # sideways shove from a heavy blow, fades fast
@@ -284,7 +285,7 @@ func _update_hp_bar() -> void:
 	if not _hp_bar:
 		return
 	var f := hp / max_hp
-	_hp_bar.visible = f < 0.999 and not dead
+	_hp_bar.visible = (f < 0.999 or show_all_bars) and not dead
 	_hp_bar.scale.x = maxf(0.02, f)
 	_hp_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.9, 0.3), f)
 
@@ -299,7 +300,7 @@ func _make_hp_bar(height: float) -> void:
 	q.material = _hp_mat
 	_hp_bar.mesh = q
 	_hp_bar.position.y = height
-	_hp_bar.visible = false
+	_hp_bar.visible = show_all_bars
 	add_child(_hp_bar)
 
 
