@@ -35,6 +35,22 @@ static func ensure() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.joy_connection_changed.connect(_on_joy)
+
+
+## Says so when a controller is plugged in or out (v0.4.273), in game as a message,
+## on other screens as a small card.
+func _on_joy(device: int, connected: bool) -> void:
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return
+	var name_text := Input.get_joy_name(device) if connected else "Controller"
+	var text := ("%s connected. Left stick moves the cursor, A clicks, B right-clicks, Back shows help." % name_text) if connected else "Controller disconnected."
+	var scene := tree.current_scene
+	if scene.has_method("announce"):
+		scene.announce(text, Color(0.8, 0.9, 1.0))
+	else:
+		Toast.pop(scene, "Controller" if connected else "Controller unplugged", text)
 
 
 ## A stick's value with the dead zone removed and a gentle curve for fine aiming.

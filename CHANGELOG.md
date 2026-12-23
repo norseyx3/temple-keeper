@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.273: Controller notice (iteration)
+- **Controller notice:** plugging in a controller now shows its name and the basic buttons (in game as a message, on the title screen as a card), and unplugging it says so too.
+
 ## v0.4.272: Victory cheer (iteration)
 - **Victory cheer:** when you win, Zeus, your followers and your Acolytes hop for joy a few times (each a little out of step), behind the victory screen.
 
