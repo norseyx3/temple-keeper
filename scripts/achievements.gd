@@ -26,6 +26,8 @@ const LIST := {
 	"storm": ["Weathered", "Win a level during a weather event."],
 	"biomes": ["Well Travelled", "Win in 6 different biomes."],
 	"custom": ["Builder's Pride", "Win on a custom map."],
+	"strike": ["Strike!", "Knock down 3 Tidecallers with one flung body."],
+	"far_flung": ["Far Flung", "Send a Tidecaller flying 6 tiles."],
 }
 
 static var unlocked := {}   # id -> unix time

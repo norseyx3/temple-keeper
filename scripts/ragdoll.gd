@@ -27,6 +27,8 @@ var _landed := false
 var game = null
 var faction := 0
 var _bowled := {}       # units already knocked down by this body
+var _start := Vector3.ZERO
+var _far_checked := false
 
 
 ## Power 0..1+: the final blow over the unit's maximum health.
@@ -106,6 +108,7 @@ static func spawn(u, parent: Node) -> Ragdoll:
 				settle = Vector3(rnd.randf_range(-0.4, 0.4), rnd.randf_range(-0.6, 0.6), 0)
 			var flail := Vector3(rnd.randf_range(-1, 1), rnd.randf_range(-1, 1), rnd.randf_range(-1, 1)) * (3.0 + 14.0 * k)
 			r._limbs[part] = [flail, part.rotation + settle]
+	r._start = r.position
 	parent.add_child(r)
 	alive.append(r)
 	while alive.size() > Config.RAGDOLL_MAX:
@@ -183,6 +186,11 @@ func step(delta: float) -> void:
 			vel.x = move_toward(vel.x, 0.0, delta * 6.0)
 			vel.z = move_toward(vel.z, 0.0, delta * 6.0)
 			_landed = true
+			if not _far_checked:
+				_far_checked = true
+				var flown := Vector2(position.x - _start.x, position.z - _start.z).length()
+				if faction != 0 and game != null and flown >= 6.0:
+					Achievements.unlock("far_flung", game)
 	if _landed:
 		# Roll to rest flat on the back or front, whichever is nearer.
 		var target := PI / 2.0 + roundf((tilt - PI / 2.0) / PI) * PI
@@ -222,6 +230,8 @@ func _bowl() -> void:
 			v.stunned = maxf(v.stunned, Config.RAGDOLL_BOWL_STUN)
 			v.take_damage(Config.RAGDOLL_BOWL_DAMAGE * speed)
 			vel *= 0.7
+			if faction != 0 and _bowled.size() >= 3:
+				Achievements.unlock("strike", game)
 
 
 static func _height(u: Node3D, src: Array) -> float:
