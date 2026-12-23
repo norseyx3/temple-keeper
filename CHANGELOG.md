@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.271: Raid warning (iteration)
+- **Raid warning:** from the second raid on, a message warns you 15 seconds before a raid sets out, so you have time to pull followers back or get Zeus home.
+
 ## v0.4.270: Idle Acolyte nudge (iteration)
 - **Idle Acolytes:** when any of your Acolytes truly have nothing to do (no digging, claiming, fortifying or carrying left), the side panel says how many are idle, as a nudge to mark more rock.
 

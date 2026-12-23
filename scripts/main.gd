@@ -829,7 +829,10 @@ func raid_repelled() -> void:
 func _tick_rival(delta: float) -> void:
 	_check_raid_repelled()
 	if rival_throne_hp > 0.0:
+		var before := raid_in
 		raid_in -= delta
+		if before > 15.0 and raid_in <= 15.0 and raids_sent > 0:
+			announce("Drums from Poseidon's temple: a raid sets out in 15 seconds.", Color(1.0, 0.7, 0.45))   # (v0.4.271)
 		if raid_in <= 0.0:
 			var party := send_raid()
 			raid_party.clear()
