@@ -73,6 +73,21 @@ func stop() -> String:
 		Sfx.current.reload(n)
 	return path
 
+## Deletes a recording made with Rec (v0.4.294), so the stand-in or the older file plays again.
+## Only .wav files: an .ogg or .mp3 dropped in by hand is never touched. Returns true if one was removed.
+static func clear(n: String, kind := "sounds") -> bool:
+	var gone := false
+	for base in [folder(kind), "user://%s/" % kind]:
+		var p := ProjectSettings.globalize_path(base + n + ".wav")
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(p)
+			if FileAccess.file_exists(p + ".import"):
+				DirAccess.remove_absolute(p + ".import")
+			gone = true
+	if gone and kind == "sounds" and is_instance_valid(Sfx.current):
+		Sfx.current.reload(n)
+	return gone
+
 static func _peak(wav: AudioStreamWAV) -> float:
 	## Loudest sample (0..1) of 16-bit audio, checking every 16th sample.
 	if wav.format != AudioStreamWAV.FORMAT_16_BITS:

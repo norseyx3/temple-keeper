@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.293"
+const VERSION := "v0.4.294"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -811,11 +811,12 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	outer.add_child(t)
 	var note := Label.new()
-	note.text = "Drop a file named like the left column into art/sounds/ (sounds) or art/music/ (music).\n.ogg, .wav or .mp3. name_2, name_3 ... add variants. Restart the game to hear new files."
+	note.text = "Drop a file named like the left column into art/sounds/ (sounds) or art/music/ (music).\n.ogg, .wav or .mp3. name_2, name_3 ... add variants. Restart the game to hear new files.\nOr click Rec, make the sound into your microphone, and click Stop: it plays at once. x deletes a recording."
 	note.add_theme_color_override("font_color", Color(0.7, 0.7, 0.7))
 	outer.add_child(note)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED   # long lines wrap instead (v0.4.294)
 	outer.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -852,6 +853,8 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 					note.text = "Recording \"%s\"... click Stop when done (6 seconds at most)." % n)
 		row.add_child(rec)
 		row.move_child(rec, 1)
+		row.add_child(_clear_button(n, "sounds", note))
+		row.move_child(row.get_child(row.get_child_count() - 1), 2)
 		list.add_child(row)
 	# Voice lines (v0.4.293): read the line, record it, hear it back.
 	var head3 := Label.new()
@@ -881,6 +884,8 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 				add_child(pl)
 				pl.finished.connect(pl.queue_free)
 				pl.play())
+		if not have:
+			(vrow.get_child(2) as Label).text = "not yet"   # no stand-in voice exists
 		var vl: Label = vrow.get_child(vrow.get_child_count() - 1)
 		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -902,6 +907,8 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 					note.text = "Recording \"%s\"... click Stop when done." % vname)
 		vrow.add_child(vrec)
 		vrow.move_child(vrec, 1)
+		vrow.add_child(_clear_button(vname, "voice", note))
+		vrow.move_child(vrow.get_child(vrow.get_child_count() - 1), 2)
 		list.add_child(vrow)
 	var close := _button("Back")
 	close.pressed.connect(func():
@@ -910,6 +917,27 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 		on_close.call())
 	outer.add_child(close)
 	return panel
+
+func _clear_button(n: String, kind: String, note: Label) -> Button:
+	## Undo a recording (v0.4.294). Needs two clicks so one slip doesn't lose it.
+	var b := Button.new()
+	b.text = "x"
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "Delete your recording of this (click twice)"
+	var armed := [false]
+	b.pressed.connect(func():
+		if not armed[0]:
+			armed[0] = true
+			b.text = "sure?"
+			get_tree().create_timer(2.5).timeout.connect(func():
+				if is_instance_valid(b):
+					armed[0] = false
+					b.text = "x")
+			return
+		armed[0] = false
+		b.text = "x"
+		note.text = ("Deleted your recording of \"%s\"." % n) if Recorder.clear(n, kind) else ("There's no recording of \"%s\" to delete (only .wav files can be deleted here)." % n))
+	return b
 
 func _test_row(n: String, about: String, mine: bool, play: Callable, variants := 0) -> HBoxContainer:
 	var row := HBoxContainer.new()

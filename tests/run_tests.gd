@@ -303,8 +303,8 @@ func _run() -> void:
 		w.save_to_wav(ProjectSettings.globalize_path("user://sounds/drip.wav"))
 		Sfx.current.reload("drip")
 		check(int(Sfx.current.custom.get("drip", 0)) == 1, "A recorded sound replaces the stand-in without a restart")
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://sounds/drip.wav"))
-		Sfx.current.reload("drip")
+		check(Recorder.clear("drip"), "A recording can be deleted from the Sound Test")
+		check(int(Sfx.current.custom.get("drip", 0)) == 0, "Deleting a recording brings the stand-in back")
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.294: Delete a recording (iteration)
+- **Delete a recording:** every sound and voice line in the Sound Test now has an **x** button. Click it twice to delete your recording, and the stand-in (or your older file) plays again. Only .wav files can be deleted this way, so a file you made elsewhere as .ogg or .mp3 is safe.
+- The Sound Test no longer scrolls sideways: long voice lines wrap instead. Voice lines you haven't recorded say "not yet", and the note at the top explains Rec and x.
+
 ## v0.4.293: Record voice lines (iteration)
 - **Record voice lines in the game:** the Sound Test now lists every spoken line (Poseidon's taunts, Zeus's lines and the tutorial steps) with the words to read. Click **Rec**, read it into your microphone, click **Stop** (20 seconds at most). It's saved as `art/voice/<name>.wav` and used in the game from then on. Press **Play** to hear what you recorded.
 
