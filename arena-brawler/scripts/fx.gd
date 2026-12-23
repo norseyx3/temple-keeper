@@ -168,6 +168,24 @@ const DISC := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabl
 uniform vec4 col : source_color = vec4(1.0); uniform float fill = 0.22; uniform float px = 24.0;
 void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
  float a = atan(q.y, q.x); float dash = step(0.0, sin(a * 10.0 + TIME * 0.8)); ALBEDO = col.rgb; ALPHA = max(ring * (0.55 + 0.4 * dash), step(d, 1.0) * fill) * col.a; }"
+static func feet(r: float, c: Color, foe: bool) -> MeshInstance3D:   # friends stand in a smooth ring, foes in a toothed one: shape as well as colour
+	var m := ShaderMaterial.new(); m.shader = _shader("feet", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform bool foe;
+void fragment(){ vec2 q = (floor(UV * 30.0) + 0.5) / 30.0 * 2.0 - 1.0; float d = length(q); float a = atan(q.y, q.x); float out_ = foe ? 0.78 + 0.22 * step(0.0, sin(a * 8.0)) : 0.92; float ring = step(foe ? 0.6 : 0.7, d) * step(d, out_); ALBEDO = mix(col.rgb, vec3(0.03), step(out_, d) * step(d, out_ + 0.1)); ALPHA = max(max(ring, step(d, out_) * 0.4), step(d, out_ + 0.1) * 0.55 * step(out_, d)); }")
+	m.set_shader_parameter("col", c); m.set_shader_parameter("foe", foe); return _flat(r, m)
+static func tell(c: Color) -> MeshInstance3D:   # a wedge, a circle or a lane that fills up as the blow comes
+	var m := ShaderMaterial.new(); m.shader = _shader("tell", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float half = 0.5; uniform float lane = 0.0; uniform float prog = 0.0;
+void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float a = abs(atan(q.x, -q.y)); bool in_ = lane > 0.0 ? (abs(q.x) < lane && q.y < 0.0 && q.y > -1.0) : (d < 1.0 && a < half); float k = lane > 0.0 ? -q.y : d; if (!in_) discard;
+ float edge = max(step(0.955, k), lane > 0.0 ? step(lane * 0.8, abs(q.x)) : (half < 3.0 ? step(half - 0.05 / max(d, 0.1), a) : 0.0)); ALBEDO = col.rgb; ALPHA = max(edge * 0.95, 0.2 + 0.28 * step(k, prog)); }")
+	m.set_shader_parameter("col", c); var n := _flat(1.0, m); n.visible = false; return n
+static var rims := {}
+static func outline(n: Node, c: Color) -> void:   # a thrown thing wears its side's colour
+	if off: return
+	if not rims.has(c):
+		var m := ShaderMaterial.new(); m.shader = _shader("rim", FighterModel.RIM); m.set_shader_parameter("col", c); m.set_shader_parameter("w", 0.045); rims[c] = m
+	for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): x.material_overlay = rims[c]
+static func streak(c: Color, r: float, long: float) -> MeshInstance3D:   # the ground it has just crossed
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r * 2.0, long); mi.mesh = q; mi.position = Vector3(0, -0.9, long * 0.5); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = _shader("streak", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * vec2(6.0, 14.0)) / vec2(6.0, 14.0); ALBEDO = col.rgb; ALPHA = (1.0 - q.y) * 0.7 * step(abs(q.x + 0.08 - 0.5), 0.5 - q.y * 0.4); }"); m.set_shader_parameter("col", c); mi.material_override = m; return mi
 static func disc(r: float, c: Color, _team := 0) -> Node3D:
 	if off: return Node3D.new()
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 12.0, 16.0, 96.0))
@@ -200,9 +218,9 @@ static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	ring(m, at, r, c)
-	for i in 14:
-		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
-		var b := block(Vector3(0.5, randf_range(0.5, 1.3), 0.5), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.7, sin(a) * d))
+	for i in 9:
+		var a := TAU * i / 9.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
+		var b := block(Vector3(0.32, randf_range(0.35, 0.8), 0.32), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.5, sin(a) * d))
 		m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
 		var tw := b.create_tween()
 		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
@@ -225,7 +243,7 @@ static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	burst(m, at, c, 14, r * 3.0, 0.16)
 	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
-	mi.material_override = glow(c, 0.35); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.material_override = glow(c, 0.18); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
 static func fire() -> CPUParticles3D:
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
@@ -236,8 +254,8 @@ static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
 static func vapour(r: float, c: Color) -> Node3D:
 	if off: return Node3D.new()
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.45; b.material = glow(c, 0.3); p.mesh = b
-	p.amount = int(r * 9); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.28; b.material = glow(c, 0.2); p.mesh = b
+	p.amount = int(r * 6); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, r * 0.7)
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
@@ -306,8 +324,8 @@ static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
 static func trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.18; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
-	p.amount = 40; p.lifetime = 0.5; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.13; b.material = glow(c, 0.6); p.mesh = b; p.local_coords = false
+	p.amount = 22; p.lifetime = 0.4; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 # --- made for the arena ---
@@ -333,12 +351,12 @@ static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -
 	var tw := o.create_tween(); tw.tween_property(o, "scale:z", reach, 0.07).set_ease(Tween.EASE_OUT); tw.tween_interval(0.06); tw.tween_property(o, "scale:z", 0.3, 0.12); tw.tween_callback(o.queue_free)
 
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0;
+uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
 void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.7, d) * step(d, 1.0); float a = atan(q.y, q.x);
  float teeth = step(0.55, sin(a * 24.0)) * step(1.0 - e * 4.0, d) * step(d, 1.0); float grow = step(d, prog); float lip = step(prog - e * 1.6, d) * grow * step(prog, 0.999);
- ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.26 + lip * 0.6 + step(d, 1.0) * 0.1, 0.0, 1.0) * col.a * strong; }"
-static func mark(r: float, c: Color) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)
-	var m := ShaderMaterial.new(); m.shader = _shader("mark", MARK); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 22.0, 24.0, 160.0))
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.26 + lip * 0.6 + step(d, 1.0) * 0.1 + (foe ? 0.2 * step(d, 1.0) * step(0.5, fract((q.x + q.y) * px * 0.045)) + 0.6 * step(1.0 - e * 3.0, d) * step(d, 1.0) : 0.0), 0.0, 1.0) * col.a * strong; }"
+static func mark(r: float, c: Color, foe := false) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)
+	var m := ShaderMaterial.new(); m.shader = _shader("mark", MARK); m.set_shader_parameter("foe", foe); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 22.0, 24.0, 160.0))
 	return _flat(r, m)
 
 static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> void:   # how a marked spot goes off
@@ -352,9 +370,9 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 			ring(m, at, r, c); burst(m, at, c.lightened(0.3), 20, 6.0)
 			for k in 8: var a := TAU * k / 8.0; beam(m, at + Vector3(cos(a) * r * 0.8, 0, sin(a) * r * 0.8), at + Vector3(cos(a) * r * 0.8, 2.2 if what == "glyph" else 5.0, sin(a) * r * 0.8), c, 0.16, 0.22)
 		"sunfall":
-			boom(m, at, r, Color(1, 0.75, 0.3)); ring(m, at, r, Color(1, 0.8, 0.4)); burst(m, at, Color(1, 0.7, 0.25), 60, 14.0, 0.24); beam(m, at + Vector3.UP * 26.0, at, Color(1, 0.85, 0.5), 0.7, 0.18)
+			boom(m, at, r, Color(1, 0.75, 0.3)); ring(m, at, r, Color(1, 0.8, 0.4)); burst(m, at, Color(1, 0.7, 0.25), 24, 9.0, 0.17); beam(m, at + Vector3.UP * 26.0, at, Color(1, 0.85, 0.5), 0.22, 0.14)
 		"pillar":
-			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.5, 9.0, 1.5), Color(0.24, 0.22, 0.3), at + Vector3.UP * 4.5); m.add_child(o); o.add_child(block(Vector3(1.8, 1.2, 1.8), Color(1, 0.8, 0.35), Vector3(0, -3.8, 0), true))
+			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.1, 3.6, 1.1), Color(0.24, 0.22, 0.3), at + Vector3.UP * 1.8); m.add_child(o); o.add_child(block(Vector3(1.35, 0.7, 1.35), Color(1, 0.8, 0.35), Vector3(0, -1.4, 0), true))
 			var tw := o.create_tween(); tw.tween_interval(0.35); tw.tween_property(o, "position:y", 16.0, 0.25); tw.tween_callback(o.queue_free)
 		"dust": burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2); ring(m, at, r, Color(0.8, 0.75, 0.65))
 		_: boom(m, at, r, c); ring(m, at, r, c)

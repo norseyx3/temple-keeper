@@ -26,7 +26,7 @@ func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(dt: float) -> void:
-	for n in nums: n.t += dt; n.pos.y -= dt * (46.0 if n.t < 0.25 else 20.0)
+	for n in nums: n.t += dt; n.age += dt; n.pos.y -= dt * (46.0 if n.t < 0.25 else 20.0)
 	nums = nums.filter(func(n): return n.t < 0.9)
 	for l in [feed, says]:
 		for x in l: x.t -= dt
@@ -44,11 +44,11 @@ func number(id: int, amt: float, kind: String) -> void:
 	if not Settings.numbers: return
 	var words := {"block": "Blocked", "counter": "Countered"}
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
-	for n in nums:   # small ticks add up into one number
-		if n.id == id and n.kind == kind and dot and n.t < 0.55: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.2); return
+	for n in nums:   # blows close together add up into one number
+		if n.id == id and n.kind == kind and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < 0.9: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = clampi(18 + int(n.sum * 0.4), 18, 34 if id == me else 28); return
 	if amt < 0.5 and not words.has(kind) and not dot: return
 	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(kind, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
-	nums.append({"pos": Vector2(randf_range(-26, 26), randf_range(-8, 8)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": clampi(20 + int(amt * 0.45), 20, 40) if not words.has(kind) else 22, "id": id, "kind": kind, "sum": amt})
+	nums.append({"age": 0.0, "pos": Vector2(58 if kind != "heal" else -58, randf_range(-6, 14)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": clampi(18 + int(amt * 0.4), 18, 34 if id == me else 28) if not words.has(kind) else 22, "id": id, "kind": kind, "sum": amt})
 func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
@@ -84,7 +84,7 @@ func screen(p: Vector3) -> Vector2: return view.cam.unproject_position(p)
 func _over(f: Fighter) -> void:
 	var b := f.b
 	if not b.alive or (b.has("hide") and not view.kin(b.team)): return
-	var at := screen(f.position + Vector3.UP * (b.d.h + 0.45)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
+	var at := screen(f.position + Vector3.UP * (b.d.h * Fighter.BIG + 0.4)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
 	if at.x < -80 or at.x > size.x + 80 or at.y < -20 or at.y > size.y + 40: return
 	var r := Rect2(at - Vector2(w * 0.5, h), Vector2(w, h)); var c := Color(0.45, 0.88, 0.45) if b.id == me else view.team_col(b.team)
 	draw_rect(r.grow(2), Color(0.04, 0.04, 0.07, 0.92)); var full: float = maxf(b.max_hp, b.hp + b.amount("shield"))
@@ -100,7 +100,7 @@ func _over(f: Fighter) -> void:
 	if b.cast and b.cast.all > 0.15:
 		var cw := w * 0.86; draw_rect(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); draw_rect(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
 	for n in NAMES:
-		if not b.has(n): continue
+		if not b.has(n) or (n == "slow" and b.id != me): continue
 		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy"]
 		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
 		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); draw_rect(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break

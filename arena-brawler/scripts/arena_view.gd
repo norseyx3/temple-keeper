@@ -4,11 +4,11 @@ extends Node3D
 const T := MapData.T
 const WALL := 1.25
 const THEMES := {
-	"olympus": {"floor": ["gate_marble"], "ring": "room_statue_fill", "tint": Color(0.74, 0.72, 0.7), "mark": ["zeus_floor"], "home": "room_dormitory", "side": "zeus_wall_side", "top": "zeus_wall_top", "edge": "rock_side", "ground": "dirt", "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
+	"olympus": {"goal": 0.15, "floor": ["gate_marble"], "ring": "room_statue_fill", "tint": Color(0.74, 0.72, 0.7), "mark": ["zeus_floor"], "home": "room_dormitory", "side": "zeus_wall_side", "top": "zeus_wall_top", "edge": "rock_side", "ground": "dirt", "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
 		"crowd": [Color(0.86, 0.82, 0.72), Color(0.45, 0.55, 0.8), Color(0.8, 0.68, 0.38)]},
-	"xibalba": {"floor": ["room_prison_fill", "room_prison_fill", "rock_top_3"], "mark": ["room_treasury"], "home": "room_barracks_fill", "side": "orichalcum_side", "top": "orichalcum_top", "edge": "bedrock_side", "ground": "bedrock_top", "sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
+	"xibalba": {"goal": 0.11, "floor": ["room_prison_fill", "room_prison_fill", "rock_top_3"], "mark": ["room_treasury"], "home": "room_barracks_fill", "side": "orichalcum_side", "top": "orichalcum_top", "edge": "bedrock_side", "ground": "bedrock_top", "sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
 		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
-	"asphodel": {"floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
+	"asphodel": {"goal": 0.1, "floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
 		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
 }
 var map: MapData
@@ -32,7 +32,8 @@ func build(m: MapData) -> void:
 	for n in tools:
 		var st: SurfaceTool = tools[n]; st.generate_normals(); st.generate_tangents()
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat(n); add_child(mi)
-		if th.has("tint") and not n in [th.side, th.top, th.edge]: mi.material_override = mat(n).duplicate(); mi.material_override.albedo_color = th.tint
+		if Settings.calm: mi.material_override = calm(n, 0.38, 0.6, th.goal * (0.7 if n == th.edge else 2.0)) if n in [th.side, th.top, th.edge] else calm(n, 0.3, 0.55, th.goal)
+		elif th.has("tint") and not n in [th.side, th.top, th.edge]: mi.material_override = mat(n).duplicate(); mi.material_override.albedo_color = th.tint
 	tools.clear()
 	_water(); _ground(); _stands(); _light()
 
@@ -42,6 +43,15 @@ func _floor(c: int, r: int, ch: String) -> String:
 	if ch == ",": return th.mark[0] if (c + r) % 2 == 0 else "gate_marble" if th == THEMES.olympus else th.mark[0]
 	if th.has("ring") and (map.at(c - 1, r) == " " or map.at(c + 1, r) == " "): return th.ring
 	return th.floor[absi(c * 7 + r * 13 + c * r * 3) % th.floor.size()]
+
+const CALM := "shader_type spatial; render_mode specular_disabled; uniform sampler2D tex : source_color, filter_nearest_mipmap, repeat_enable; uniform vec3 avg; uniform float keep; uniform float sat; uniform float goal;
+void fragment(){ vec3 c = mix(avg, texture(tex, UV).rgb, keep); float l = dot(c, vec3(0.21, 0.72, 0.07)); c = mix(vec3(l), c, sat); c /= max(dot(avg, vec3(0.21, 0.72, 0.07)), 0.01); ALBEDO = c * min(1.0, 1.7 / max(dot(c, vec3(0.21, 0.72, 0.07)), 0.01)) * goal; ROUGHNESS = 1.0; }"
+## The same tile, quieter: less contrast, less colour, and every tile equally dark, so nothing on the floor competes with a champion.
+static func calm(n: String, keep: float, sat: float, goal: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("calm", CALM); var t: Texture2D = mat(n).albedo_texture; var im := t.get_image(); var sum := Vector3.ZERO
+	if im.is_compressed(): im.decompress()
+	for y in range(0, im.get_height(), 2): for x in range(0, im.get_width(), 2): var c := im.get_pixel(x, y).srgb_to_linear(); sum += Vector3(c.r, c.g, c.b)
+	m.set_shader_parameter("tex", t); m.set_shader_parameter("avg", sum / (ceilf(im.get_height() / 2.0) * ceilf(im.get_width() / 2.0))); m.set_shader_parameter("keep", keep); m.set_shader_parameter("sat", sat); m.set_shader_parameter("goal", goal); return m
 
 static func mat(n: String) -> StandardMaterial3D:
 	if not mats.has(n):
@@ -79,7 +89,7 @@ func _column(p: Vector2) -> void:
 		o = Node3D.new()
 		for l in [[0.0, 0.3, 0.86, 8], [0.3, 1.9, 0.6, 10], [1.9, 2.2, 0.78, 8]]:
 			var mi := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.height = l[1] - l[0]; cy.top_radius = l[2]; cy.bottom_radius = l[2] * 1.04; cy.radial_segments = l[3]; mi.mesh = cy; mi.position.y = (l[0] + l[1]) * 0.5
-			var m := mat("gate_marble").duplicate() as StandardMaterial3D; m.uv1_scale = Vector3(3, 1, 1); m.albedo_color = Color(0.92, 0.9, 0.86) if th == THEMES.olympus else Color(0.6, 0.58, 0.66); mi.material_override = m; o.add_child(mi)
+			var m := mat("gate_marble").duplicate() as StandardMaterial3D; m.uv1_scale = Vector3(3, 1, 1); m.albedo_color = (Color(0.92, 0.9, 0.86) if th == THEMES.olympus else Color(0.6, 0.58, 0.66)).darkened(0.3 if Settings.calm else 0.0); mi.material_override = m; o.add_child(mi)
 	o.position = Vector3(p.x, 0, p.y); add_child(o)
 
 func _water() -> void:
@@ -98,7 +108,7 @@ func _ground() -> void:
 func _stands() -> void:   # steps of stone round the arena, and those who came to watch
 	var at: Array[Vector3] = []; var rng := RandomNumberGenerator.new(); rng.seed = 5
 	var rx := map.cols * T * 0.5 + 2.2; var ry := map.rows * T * 0.5 + 2.2; var n := 40
-	var stone := mat("room_statue_fill" if th == THEMES.olympus else "rock_top_3").duplicate() as StandardMaterial3D; stone.uv1_triplanar = true; stone.uv1_scale = Vector3.ONE * 0.5; stone.uv1_triplanar_sharpness = 8.0; stone.albedo_color = Color(0.74, 0.72, 0.72)
+	var stone := mat("room_statue_fill" if th == THEMES.olympus else "rock_top_3").duplicate() as StandardMaterial3D; stone.uv1_triplanar = true; stone.uv1_scale = Vector3.ONE * 0.5; stone.uv1_triplanar_sharpness = 8.0; stone.albedo_color = Color(0.36, 0.35, 0.38) if Settings.calm else Color(0.74, 0.72, 0.72)
 	for tier in 4:
 		var a := rx + tier * 1.7; var b := ry + tier * 1.7; var y := -0.9 + tier * 0.75
 		for i in n:
@@ -111,9 +121,9 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size() * 2
 	var box := BoxMesh.new(); box.size = Vector3(0.5, 0.75, 0.4); mm.mesh = box
 	for i in at.size():
-		var face := Basis(Vector3.UP, atan2(at[i].x, at[i].z)); var c: Color = th.crowd[rng.randi() % 3].darkened(rng.randf() * 0.25); var ph := Color(rng.randf(), rng.randf(), 0, 0)
+		var face := Basis(Vector3.UP, atan2(at[i].x, at[i].z)); var c: Color = th.crowd[rng.randi() % 3].darkened(rng.randf() * 0.25 + (0.5 if Settings.calm else 0.0)); var ph := Color(rng.randf(), rng.randf(), 0, 0)
 		mm.set_instance_transform(i * 2, Transform3D(face, at[i] + Vector3.UP * 0.38)); mm.set_instance_color(i * 2, c); mm.set_instance_custom_data(i * 2, ph)
-		mm.set_instance_transform(i * 2 + 1, Transform3D(face.scaled(Vector3(0.62, 0.45, 0.8)), at[i] + Vector3.UP * 0.94)); mm.set_instance_color(i * 2 + 1, [Color(0.82, 0.66, 0.5), Color(0.6, 0.42, 0.3), Color(0.4, 0.28, 0.22)][rng.randi() % 3]); mm.set_instance_custom_data(i * 2 + 1, ph)
+		mm.set_instance_transform(i * 2 + 1, Transform3D(face.scaled(Vector3(0.62, 0.45, 0.8)), at[i] + Vector3.UP * 0.94)); mm.set_instance_color(i * 2 + 1, [Color(0.82, 0.66, 0.5), Color(0.6, 0.42, 0.3), Color(0.4, 0.28, 0.22)][rng.randi() % 3].darkened(0.5 if Settings.calm else 0.0)); mm.set_instance_custom_data(i * 2 + 1, ph)
 	crowd = MultiMeshInstance3D.new(); crowd.multimesh = mm; var sm := ShaderMaterial.new(); sm.shader = Shader.new(); crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sm.shader.code = "shader_type spatial; render_mode specular_disabled; uniform float cheer = 0.0; varying vec4 c; void vertex(){ c = COLOR; float h = abs(sin(TIME * (5.0 + INSTANCE_CUSTOM.y * 4.0) + INSTANCE_CUSTOM.x * 6.28)); VERTEX.y += h * (0.03 + cheer * (0.35 + INSTANCE_CUSTOM.y * 0.4)); } void fragment(){ ALBEDO = c.rgb; ROUGHNESS = 1.0; }"
 	crowd.material_override = sm; add_child(crowd)

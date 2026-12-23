@@ -19,6 +19,8 @@ A top-down arena brawler in the spirit of Battlerite, with gods and heroes from 
 | F1 | Show your champion's abilities |
 | Esc / F11 | Pause / fullscreen |
 
+You are green, friends are blue, foes are red with a toothed ring. Options has yellow or magenta foes, and a switch for the calm arena colours.
+
 Every key can be changed in Options. A controller works too: sticks to walk and aim, triggers to attack, A, LB, RB, X, Y and the pad for abilities.
 
 **Champions, 33 of them:** Raijin, Xochipilli, Sun Wukong, Hades, Poseidon, Achilles, Patroclus, Polyphemus, Camazotz, Hou Yi, Ne Zha, Set, Horus, Loki and Thor (melee), Hyacinthus, Thoth, Zeus, Atalanta, Medusa, Hun Batz, Chang'e, Hephaestus, Ra and Freya (ranged), Persephone, Ah Puch, Tu'er Shen, Pythia, Thelxi, Khepri, Arachne and Charon (support).

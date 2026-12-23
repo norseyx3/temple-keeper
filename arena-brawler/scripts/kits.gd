@@ -25,7 +25,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	match a.kind:
 		"swing": swing(sim, b, slot, a, dir)
 		"nova":
-			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color)])
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team])
 			for t in sim.bodies: if t.alive and t.pos.distance_to(b.pos) < a.rad + t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 			if sim.orb.pos.distance_to(b.pos) < a.rad: sim.hit_orb(b, a.get("dmg", 0.0))
 		"shot": fan(sim, b, a, dir)
@@ -35,7 +35,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 			var t := pick_friend(sim, b, a.range)
 			if t == b or not a.has("speed"): sim.touch(b, t, a, dir)
 			else: sim.shot(b, a, dir, Vector2.INF, t.id)
-			if a.get("both", false) and t != b: sim.touch(b, b, a, dir); sim.say("beam", t.pos, [b.pos, b.d.color])
+			if a.get("both", false) and t != b: sim.touch(b, b, a, dir); sim.say("beam", t.pos, [b.pos, b.d.color, b.team])
 			if a.get("everyone", false): for o in sim.friends(b): if o != t and o.pos.distance_to(b.pos) < a.range: sim.shot(b, a, dir, Vector2.INF, o.id)
 		"self": sim.touch(b, b, a, dir)
 		"leap", "blink":
@@ -74,7 +74,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 		"harvest":
 			for t in sim.foes(b):
 				if not t.has("rot") or t.pos.distance_to(b.pos) > a.range: continue
-				sim.say("beam", t.pos, [b.pos, b.d.color]); sim.say("burst", t.pos, b.d.color); t.st.erase("rot"); sim.touch(b, t, a, (t.pos - b.pos).normalized())
+				sim.say("beam", t.pos, [b.pos, b.d.color, b.team]); sim.say("burst", t.pos, b.d.color); t.st.erase("rot"); sim.touch(b, t, a, (t.pos - b.pos).normalized())
 				for o in sim.friends(b): if o.pos.distance_to(b.pos) < a.range: sim.heal(o, a.each, b)
 		"fetch":   # bring a friend to your side
 			var t := pick_friend(sim, b, a.range)
@@ -91,7 +91,7 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
 		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
 	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
-	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color])
+	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color, b.team])
 	if hit.has("with"): fan(sim, b, hit.with, dir)
 
 static func in_cone(b: Body, dir: Vector2, p: Vector2, r: float, a: Dictionary) -> bool:
@@ -137,7 +137,7 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":
-			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color)])
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team])
 			for t in sim.bodies: if t != b and t.alive and t.pos.distance_to(b.pos) < a.rad: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 		"self": sim.touch(b, b, a, b.face)
 	if s.left <= 0: b.stream = {}

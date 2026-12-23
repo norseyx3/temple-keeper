@@ -422,7 +422,7 @@ func _fly(s: Dictionary, dt: float) -> bool:
 func _burst(s: Dictionary, src: Body, but: Body = null) -> void:   # some shots go off when they stop
 	var a: Dictionary = s.a
 	if not a.has("splash"): return
-	say("boom", s.pos, [a.splash, Fx.LOOK_COL.get(s.look, Color.WHITE)])
+	say("boom", s.pos, [a.splash, Fx.LOOK_COL.get(s.look, Color.WHITE), s.team])
 	for t in bodies: if t != but and t.team != s.team and t.alive and t.pos.distance_to(s.pos) < a.splash + t.r: touch(src, t, a, (t.pos - s.pos).normalized(), s.mul * a.get("splash_mul", 0.6))
 
 # ------------------------------------------------------------------ marks on the ground
@@ -447,7 +447,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		if z.delay > 0.0: return true
 		if a.has("snd"): snd(a.snd, z.pos)
 		if z.life <= 0.0:
-			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color)])
+			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color), z.team])
 			_ground(z, src, a); return false
 	z.life -= dt
 	if a.has("blade"): return src.alive and z.life > 0.0

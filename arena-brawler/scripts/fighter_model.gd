@@ -8,6 +8,7 @@ var root: Node3D
 var meshes: Array[MeshInstance3D] = []
 var mats: Array[StandardMaterial3D] = []
 var rim: ShaderMaterial
+var rim_col := Color.WHITE
 var walk := 0.0
 var flash_t := 0.0
 var tint := {}
@@ -36,7 +37,7 @@ const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9),
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);
-uniform float w = 0.02;
+uniform float w = 0.028;
 void vertex(){ vec4 c = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.35, 2.4) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 uniform bool thin = false;
 void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERTEX.z < 1.3 + 1.9 * (float(q.x ^ q.y) * 0.5 + float(q.y) * 0.25 + 0.12)) discard; } ALBEDO = col.rgb; }"
@@ -52,8 +53,10 @@ func setup(model: String, height: float, top: float) -> void:
 			var mat := src.duplicate() as StandardMaterial3D
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			mat.roughness = 1.0; mat.metallic_specular = 0.1
+			mat.emission_texture = mat.albedo_texture; mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
+	_tints()
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
@@ -230,6 +233,8 @@ func flash() -> void:
 			m.emission_enabled = true; m.emission = Color(1, 0.35, 0.25); m.emission_energy_multiplier = 0.55
 	flash_t = 0.09
 
+const GLOW := 0.22   # a little of their own light, so shadow never hides them
+
 func status(n: String, on: bool) -> void:
 	if n == "hidden":
 		for m in meshes: m.transparency = 0.0
@@ -245,24 +250,26 @@ func _tints() -> void:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
 		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c, 0.65)
-		m.emission_enabled = c != null
-		if c != null: m.emission = c; m.emission_energy_multiplier = 0.25
+		if dead: m.albedo_color = Color(0.3, 0.3, 0.34)
+		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
 
 func die(push: Vector3) -> void:
 	dead = true
 	tint.clear(); _tints()
+	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
 	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
 	ap.play(clip("die"), 0.12, 1.3)
 	var tw := create_tween()
 	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.3, 0.5).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.6)
+	tw.tween_interval(0.8)
 	tw.tween_property(self, "scale", Vector3(1, 0.02, 1), 0.4)
 	tw.tween_callback(func(): visible = false)
 	set_meta("tw", tw)
 
 func revive() -> void:
 	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
-	dead = false; visible = true; scale = Vector3.ONE; position = Vector3.ZERO
+	if dead and rim: rim.set_shader_parameter("col", rim_col)
+	dead = false; _tints(); visible = true; scale = Vector3.ONE; position = Vector3.ZERO
 	ap.stop(); flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw
 	feet = rotation.y; fresh = true; _rest()

@@ -1,8 +1,11 @@
 class_name View
 extends Node3D
 ## Shows a Sim: champions, shots, marks on the ground, the camera. It reads the match and never changes it.
-const KIN := Color(0.36, 0.66, 1.0)
-const FOE := Color(1.0, 0.36, 0.3)
+const KIN := Color(0.3, 0.66, 1.0)      # the same colours as the hero shooter
+const MINE := Color(0.42, 1.0, 0.55)   # you: the same green as your own health
+const FOES := [["Red foes", Color(1.0, 0.24, 0.18)], ["Yellow foes", Color(1.0, 0.85, 0.15)], ["Magenta foes", Color(1.0, 0.25, 0.85)]]
+static var FOE: Color:
+	get: return FOES[Settings.foes][1]
 var sim: Sim
 var me := -1                     # whose eyes; -1 watches
 var arena: ArenaView
@@ -30,7 +33,7 @@ func setup(s: Sim, who: int) -> void:
 	cam = Camera3D.new(); cam.fov = 38.0; cam.far = 120.0; add_child(cam); cam.make_current()
 	var ear := AudioListener3D.new(); add_child(ear); ear.make_current(); ear.name = "Ear"
 	for b in sim.bodies:
-		var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if b.id != me else Color(1, 0.86, 0.4), b.id == me, kin(b.team)); men.append(f)
+		var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if b.id != me else MINE, b.id == me, kin(b.team)); men.append(f)
 	for c in sim.cups:
 		var n := Art.prop("cup")
 		if n == null:
@@ -93,14 +96,15 @@ func _shots(k: float, dt: float) -> void:
 	for s in sim.shots:
 		var n: Node3D = shots.get(s.id)
 		if n == null:
-			n = Fx.shot(s.look); add_child(n); shots[s.id] = n
-			if s.look != "drum":
-				var g := Fx.disc(maxf(s.rad, 0.25) + 0.12, Color(team_col(s.team), 0.8)); g.position.y = -0.92; n.add_child(g)
+			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Fx.shot(s.look))
+		if n.get_meta("team", -1) != s.team:   # new, or thrown back at them
+			for x in n.get_children(): if x != n.get_child(0): x.queue_free()
+			var c := team_col(s.team); n.set_meta("team", s.team); Fx.outline(n.get_child(0), c); n.add_child(Fx.streak(c, maxf(s.rad, 0.24), 1.7 if kin(s.team) else 2.4))
+			var g := Fx.disc(maxf(s.rad, 0.25) + 0.14, Color(c, 0.6 if kin(s.team) else 1.0)); g.position.y = -0.88; n.add_child(g)
 		var p: Vector2 = s.was.lerp(s.pos, k); n.position = v3(p, 0.95)
 		var yaw := Fighter.yaw_of(s.dir)
-		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: n.rotation.y += dt * 20.0
-		elif s.look == "drum": n.rotation.y = yaw; n.get_child(0).rotation.x = 0.0
-		else: n.rotation.y = yaw
+		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: (n.get_child(0) as Node3D).rotation.y += dt * 20.0
+		n.rotation.y = yaw
 		if s.look == "butterfly": n.position.y += sin(sim.time * 16.0 + s.id) * 0.18
 
 func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
@@ -108,8 +112,8 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	match a.get("look", ""):
 		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
 		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist", "fire", "sand":
-			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65), "fire": Color(0.75, 0.28, 0.08), "sand": Color(0.7, 0.5, 0.28)}[a.look]
-			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.72; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
+			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65), "fire": Color(0.75, 0.28, 0.08), "sand": Color(0.7, 0.5, 0.28)}[a.look].lerp(c, 0.55)
+			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.45; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
 			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
 		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
@@ -141,7 +145,7 @@ func _marks(_dt: float) -> void:
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
 			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest", "turret", "blade"]:   # their traps are for you to find... almost: see below
-				var g := Fx.mark(z.rad, team_col(z.team)); g.name = "Mark"; n.add_child(g)
+				var g := Fx.mark(z.rad, team_col(z.team), not kin(z.team)); g.name = "Mark"; n.add_child(g)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9))
 		if z.a.get("look", "") == "turret" and n.has_node("Turret"):   # the head follows whoever is nearest
@@ -153,7 +157,7 @@ func _marks(_dt: float) -> void:
 		var mk := n.get_node_or_null("Mark")
 		if mk:
 			var mm := (mk as MeshInstance3D).material_override as ShaderMaterial
-			mm.set_shader_parameter("prog", clampf(1.0 - z.delay / z.wait, 0.0, 1.0) if z.delay > 0.0 else 1.0); mm.set_shader_parameter("strong", 1.0 if z.delay > 0.0 else 0.75)
+			mm.set_shader_parameter("prog", clampf(1.0 - z.delay / z.wait, 0.0, 1.0) if z.delay > 0.0 else 1.0); mm.set_shader_parameter("strong", (1.0 if z.delay > 0.0 else 0.85) if not kin(z.team) else (0.55 if z.delay > 0.0 else 0.4))
 		if z.delay <= 0.0 and not n.has_meta("up"): n.add_child(_ink(z)); n.set_meta("up", true)
 
 func _aim() -> void:   # your reach, and where an ability will land
@@ -190,14 +194,14 @@ func hear(events: Array) -> void:
 				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
 				if b.cast_time(e[2]) <= 0.0 and a.has("anim"): men[e[1]].model.attack(0.45, a.anim)
 				if e[2] == "f":
-					shake = maxf(shake, 0.6); arena.cheer = 1.2; Fx.ring(self, v3(b.pos, 0.1), 3.0, b.d.color)
+					shake = maxf(shake, 0.6); arena.cheer = 1.2; Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
 					if hud: hud.call_out(b, a.name)
-				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, b.d.color)
+				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team))
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)
-				if e[3] < 20.0: Fx.thrust(self, at, y, e[2], f.b.d.color)
-				else: Fx.arc(self, at, y, e[2] + 0.2, e[3], f.b.d.color.lightened(0.25) if e[4] else Color(1, 0.97, 0.88), 0.3 if e[4] else 0.22)
+				if e[3] < 20.0: Fx.thrust(self, at, y, e[2], team_col(f.b.team))
+				else: Fx.arc(self, at, y, e[2] + 0.2, e[3], (Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)), 0.3 if e[4] else 0.22)
 			"pop":
 				if shots.has(e[1]): Fx.spark(self, shots[e[1]].position, Fx.LOOK_COL.get("arrow")); shots[e[1]].queue_free(); shots.erase(e[1])
 			"gone":
@@ -227,7 +231,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 	match n:
 		"hit":
 			for f in men: if f.b.pos.distance_to(Vector2(at.x, at.z)) < 0.05: f.model.flinch(at - v3(x[0]), x[1] * 1.6)
-			Fx.burst(self, at + Vector3.UP, Color(1, 0.9, 0.7), 5 + int(x[1] * 0.5), 5.0, 0.11)
+			Fx.burst(self, at + Vector3.UP, Color(1, 0.9, 0.7), 4 + int(x[1] * 0.25), 4.5, 0.1)
 		"spark": Fx.spark(self, at + Vector3.UP, x)
 		"burst": Fx.burst(self, at + Vector3.UP, x)
 		"petals":
@@ -237,10 +241,13 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"dust":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
-		"nova": Fx.ring(self, at, x[0], x[1])
-		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), x[1], 0.09, 0.3)
+		"nova": Fx.ring(self, at, x[0], owned(x))
+		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar": Fx.drop(self, at, x[0], n, x[1]); shake = maxf(shake, 0.25 + x[0] * 0.09)
+		"boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar": Fx.drop(self, at, x[0], n, x[1]); Fx.ring(self, at, x[0], owned(x)); shake = maxf(shake, 0.25 + x[0] * 0.09)
+
+func owned(x: Array) -> Color:   # whose doing it was matters more than whose colour it is
+	return team_col(x[2]) if x.size() > 2 else x[1]
 
 func _clear() -> void:
 	for d in [shots, zones]:

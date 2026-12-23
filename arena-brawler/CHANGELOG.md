@@ -1,5 +1,15 @@
 # Hubris changelog
 
+## v0.5.0 (2026-12-23 23:31 UTC): Easier to read
+- Calmer arenas: the same floor tiles, but darker and with less contrast and colour during a match, so champions stand out. "Calm arena colours" in Options turns it off.
+- Friend and foe at a glance: you are green, friends are blue, foes are red. Foes have a thicker outline and a toothed ring at their feet, friends a smooth one, so it does not depend on colour alone. Options can make foes yellow or magenta.
+- Danger shows before it lands: when a foe winds up a swing, a blast or a charge, the area it will hit fills up on the ground.
+- Everything thrown has an outline and a trail in its side's colour, and changes colour when it is thrown back.
+- Foes' ground areas are striped with a thick edge. Friends' areas are faint.
+- Champions are drawn 14% bigger with a little light of their own. The fallen turn grey and vanish sooner. How far things reach has not changed.
+- Less clutter: smaller bursts, damage numbers add up instead of piling up, and fewer words over heads.
+- Balance: about 480 bot matches over the thirty-three. Twenty champions adjusted, among them Hun Batz weaker and Sun Wukong stronger. The last small changes are not measured yet.
+
 ## v0.4.0 (2026-12-23 23:06 UTC): Thirty-three champions
 - Fourteen more champions, with their new models from the hero shooter: Patroclus, Hou Yi, Ne Zha, Set, Horus, Loki and Thor (melee), Chang'e, Hephaestus, Ra and Freya (ranged), Khepri, Arachne and Charon (support). That makes thirty-three.
 - Chang'e and Hou Yi are a pair. Her moon blades stay where they land until she calls them all back through her foes, and three hits root. He leaps into fights, and can fly to her from more than twice as far as to anyone else. Near each other, both walk faster.

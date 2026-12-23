@@ -14,7 +14,7 @@ func _ready() -> void:
 			"art": main.your_art()
 			"practice": main.begin(a[1], true); await run(0.5)
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
-			"fight": Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
+			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
 				for b in main.brains: b.stay = true

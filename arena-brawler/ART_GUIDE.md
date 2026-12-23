@@ -210,6 +210,8 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Asphodel Ford | `room_grove_fill`, `dirt`, `dirt_2` | `room_shrine`, `room_grove` | `rock_side`, `rock_top` |
 | Around them | `dirt`, `bedrock_top`, `dirt_3` | `poseidon_floor` under water | `rock_side`, `bedrock_side`, `rock_side_2` |
 
+**The game quiets these tiles during a match:** less contrast, less colour and darker, so champions stand out. Your files are not changed. To see a tile exactly as drawn, turn off **Calm arena colours** in Options.
+
 Columns are made from `gate_marble`, and the stands from `room_statue_fill` or `rock_top_3`.
 
 ![The current tiles](docs/art_tiles.png)
@@ -279,6 +281,6 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Retro pixel art, sharp shapes:** flat sides, hard corners, single angled cuts. The same rule as your Temple Keeper models.
 - **Don't paint light or shadow from one side.** The game lights everything.
 - **Champions should be brighter than the floor.**
-- **Blue and red mean friend and foe** on outlines and circles.
+- **Blue and red mean friend and foe** on outlines, circles, shots and blasts, and green is you. The game adds these itself, so avoid large areas of pure blue, red or green on a champion.
 
 For Steam: anything you replace here stops counting as AI-made. Tell Claude which pieces are yours and `AI_DISCLOSURE.md` gets updated.

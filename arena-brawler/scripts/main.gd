@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.4.0"
+const VERSION := "0.5.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -206,7 +206,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 	return sc
 
 const HOW := [
-	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins."],
+	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
 	["Aim everything", "WASD to walk, the mouse to aim. Nothing homes in for you unless it says so, so step aside and it misses you too. Press C to take back a cast and fool someone."],
 	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. You keep energy between rounds."],
 	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
@@ -230,8 +230,11 @@ func options(back: Callable) -> void:
 	var c := blank(0.88); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
-	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
+	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
 		var b := CheckButton.new(); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(func(on): Settings.new().set(x[1], on); if x[1] == "fullscreen": Settings.apply()); a.add_child(b)
+	var fo := Look.button(View.FOES[Settings.foes][0], func(): pass, 18, 170); fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)); a.add_child(fo)
+	fo.pressed.connect(func(): Settings.foes = (Settings.foes + 1) % View.FOES.size(); fo.text = View.FOES[Settings.foes][0]; fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)))
+	a.add_child(Look.label("Arena and foe colours change with the next match.", 15, Look.DIM))
 	k.add_child(Look.label("Keys (click, then press the new one)", 18, Look.GOLD)); var grid := GridContainer.new(); grid.columns = 4; grid.add_theme_constant_override("h_separation", 12); grid.add_theme_constant_override("v_separation", 6); k.add_child(grid)
 	for x in Settings.ACTIONS:
 		grid.add_child(Look.label(x[1], 17)); var b := Look.button(Settings.key_name(x[0]), func(): pass, 17, 110); grid.add_child(b); b.pressed.connect(func(): waiting = [x[0], b]; b.text = "...")
