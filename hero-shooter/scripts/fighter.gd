@@ -40,6 +40,7 @@ var faith := 0.0
 var fire_cd := 0.0
 var ammo := 0
 var reloading := 0.0
+var melee_cd := 0.0
 var draw := 0.0                  # bow draw, 0..1
 var vars := {}                   # free space for Kits
 var st := {}                     # status name -> [seconds left, strength, extra]
@@ -149,6 +150,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	var done := real + soak
 	hurt_by.emit(done, from, info.get("crit", false))
 	body.flash()
+	if info.has("from"): body.flinch(info.from, done)
 	if src is Fighter and src != self:
 		assists[src] = time
 		src.stats.dmg += done
@@ -210,7 +212,7 @@ func _physics_process(dt: float) -> void:
 		st[n][0] -= dt
 		if st[n][0] <= 0.0: drop(n)
 	for k in cds: cds[k] = maxf(0.0, cds[k] - dt)
-	fire_cd = maxf(0.0, fire_cd - dt)
+	fire_cd = maxf(0.0, fire_cd - dt); melee_cd = maxf(0.0, melee_cd - dt)
 	if ward > 0.0: ward = maxf(0.0, ward - dt * 6.0)
 	if match_.state == Match.PLAY and match_.open: faith = minf(100.0, faith + dt * 100.0 / 150.0)
 	if since_hurt > 6.0 and hp < max_hp: heal(dt * 12.0)
@@ -219,7 +221,7 @@ func _physics_process(dt: float) -> void:
 	_act(dt)
 	Kits.tick(self, dt)
 	body.animate(self, dt)
-	for k in ["fire", "alt", "shift", "e", "q", "jump"]: last[k] = cmd.held(k)
+	for k in ["fire", "alt", "shift", "e", "q", "jump", "melee"]: last[k] = cmd.held(k)
 
 func _piloted(dt: float) -> void:   # use up what the guest has sent: one tick for one tick, two when they pile up
 	if pilot.is_empty():
@@ -232,7 +234,7 @@ func _piloted(dt: float) -> void:   # use up what the guest has sent: one tick f
 		if i: last["jump"] = cmd.jump
 		cmd = pilot.pop_front(); ack = cmd.seq
 		_move(dt)
-		for k in Heroes.SLOTS + ["q", "fire"]: any[k] = any.get(k, false) or cmd.get(k)
+		for k in Heroes.SLOTS + ["q", "fire", "melee"]: any[k] = any.get(k, false) or cmd.get(k)
 	for k in any: if any[k]: cmd.set(k, true)
 
 func _shown(dt: float) -> void:   # on a guest's screen
@@ -240,7 +242,7 @@ func _shown(dt: float) -> void:   # on a guest's screen
 	since_hurt += dt
 	for n in st: st[n][0] -= dt
 	for k in cds: cds[k] = maxf(0.0, cds[k] - dt)
-	fire_cd = maxf(0.0, fire_cd - dt)
+	fire_cd = maxf(0.0, fire_cd - dt); melee_cd = maxf(0.0, melee_cd - dt)
 	if is_player and not Net.led(self): _move(dt)
 	body.animate(self, dt)
 	last["jump"] = cmd.jump
@@ -326,11 +328,11 @@ func _act(dt: float) -> void:
 		reloading -= dt
 		if reloading <= 0.0: ammo = f.ammo
 	if not can_act() or match_.state != Match.PLAY: return
-	if has("hidden") and (cmd.fire or pressed("alt") or pressed("e") or pressed("q")): drop("hidden")
+	if has("hidden") and (cmd.fire or pressed("alt") or pressed("e") or pressed("q") or pressed("melee")): drop("hidden")
 	if pressed("q") and faith >= 100.0 and Kits.ready(self, "q"):
 		faith = 0.0
 		Kits.cast(self, "q")
-		body.attack(0.7)
+		body.attack(0.75, "cast")
 		match_.on_ult(self)
 		return
 	for slot in Heroes.SLOTS:
@@ -338,7 +340,8 @@ func _act(dt: float) -> void:
 		if pressed(slot) and (cds[slot] <= 0.0 or Kits.again(self, slot)) and Kits.ready(self, slot):
 			if Kits.cast(self, slot):
 				cds[slot] = maxf(cds[slot], d[slot].cd)
-				if slot != "shift": body.attack(0.45); fire_cd = maxf(fire_cd, 0.25)
+				if slot != "shift": body.attack(0.55, "cast"); fire_cd = maxf(fire_cd, 0.25)
+	if pressed("melee") and melee_cd <= 0.0 and not vars.get("blocking", false): Kits.melee(self)
 	if f.has("ammo") and reloading <= 0.0 and (ammo <= 0 or (cmd.reload and ammo < f.ammo)):
 		reloading = f.reload
 		Sfx.at(match_, "reload", global_position, -8)

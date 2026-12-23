@@ -35,6 +35,7 @@ func _ready() -> void:
 	await press("Practice range"); await press("Fight"); await wait(6); await phys(60); m = main.m; f = m.me
 	check("training began", m.mode == "range" and m.dummies(1).size() == 5 and m.dummies(0).size() == 2)
 	check("looking down the range", absf(wrapf(main.player.yaw, -PI, PI)) < 0.2)
+	await tap(KEY_V); check("V is a quick melee", f.melee_cd > 0.0 and main.player.hands.move != ""); await phys(60)
 	await tap(KEY_G); check("G fills the ultimate", f.faith >= 99.0)
 	await tap(KEY_T); check("T opens the menu", button("Back to training") != null)
 	await press("All foes"); await press_at(main.page.find_child("as_hades", true, false)); check("dummies are Hades", m.dummies(1).all(func(d): return d.hero == "hades"))

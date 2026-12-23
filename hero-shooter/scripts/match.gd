@@ -302,7 +302,7 @@ func _range(dt: float) -> void:
 		var dir := way.limit_length(1.0) if way.length() > (0.15 if duty == "strafe" else 0.6) else Vector3.ZERO
 		c.move = Vector2(dir.dot(f.right()), dir.dot(f.facing()))
 		c.jump = duty == "roam" and rng.randf() < dt * 0.8
-		for k in Heroes.SLOTS + ["q", "fire"]: c.set(k, false)
+		for k in Heroes.SLOTS + ["q", "fire", "melee"]: c.set(k, false)
 		if duty == "shoot" and me.alive: c.fire = f.hero != "atalanta" or f.draw < 1.0
 		if taps.has(f):
 			taps[f][1] -= dt

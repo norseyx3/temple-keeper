@@ -39,5 +39,9 @@ func run() -> void:
 			for f in m.fighters:
 				f.alive = true; for n in f.st.keys(): f.drop(n)
 		ok("%s: %s" % [id, used], used.size() == 5)
+		foe.alive = true; foe.hp = 500.0; me.fire_cd = 0.0; me.melee_cd = 0.0; me.velocity = Vector3.ZERO; me.global_position = spot + Vector3(0, 0, 4); foe.global_position = spot + Vector3(0, 0, 2.2); p.yaw = 0.0; await ticks(3)
+		for f in m.fighters: for n in f.st.keys(): f.drop(n)
+		foe.hp = 500.0; Input.action_press("melee"); await ticks(20); Input.action_release("melee")
+		ok("%s melee: %.0f" % [id, 500.0 - foe.hp], foe.hp <= 500.0 - 20.0)
 		m.queue_free(); await ticks(2)
 	print("fails: ", fails); quit(1 if fails else 0)

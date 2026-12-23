@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.7.0 (2026-12-23 17:59 UTC): Smoother movement, idles and melee
+- Every fighter now moves at your screen's full frame rate, and each pose flows into the next instead of cutting.
+- Legs follow the way you run, forwards, backwards or sideways. Fighters look up and down, lean, jump, land with weight and flinch when hit.
+- First person rebuilt: hands trail the mouse, breathe, bob with your steps, dip on landing, and have a full swing for every attack, ability and reload.
+- A livelier idle stance, and a habit for each fighter: Hun Batz scratches his head, Hades knocks his bident on the ground, Polyphemus yawns, Persephone smells her flowers.
+- Quick melee for everyone on V (right stick on a controller): 40 damage, with a different move for each fighter. Bots use it too.
+- Options: keys are in two columns again, so they fit on the screen.
+
 ## v0.6.1 (2026-12-23 17:46 UTC): Medusa's own model is accepted
 - Fixed: a repainted Medusa was refused because she holds no weapon. Every file in the art pack now loads when put back into the `art` folder.
 

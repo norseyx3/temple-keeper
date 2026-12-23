@@ -143,6 +143,8 @@ const DATA := {
 	},
 }
 
+const MELEE := {"hades": "Bident sweep", "poseidon": "Trident sweep", "achilles": "Shield bash", "polyphemus": "Left fist", "zeus": "Left hook", "hyacinthus": "Discus slap", "hun_batz": "Tail whirl",
+	"atalanta": "Bow swipe", "medusa": "Snake bite", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing"}
 const SLOTS := ["alt", "shift", "e"]
 
 static func get_data(id: String) -> Dictionary:

@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.6.1"
+const VERSION := "0.7.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -155,6 +155,16 @@ func select(change := false) -> void:
 	if change and m.mode != "range" and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
 	show_hero()
 
+func _show_off(ap: AnimationPlayer) -> void:   # each fighter does the thing they do, every few seconds
+	var idle := ""; var habit := ""
+	for a in ap.get_animation_list():
+		if "idle" in a: idle = a
+		if "habit" in a: habit = a
+	if habit == "": return
+	ap.animation_finished.connect(func(_n): ap.play(idle, 0.45))
+	var tm := Timer.new(); tm.wait_time = 6.5; ap.add_child(tm); tm.timeout.connect(func(): ap.play(habit, 0.45)); tm.start()
+	get_tree().create_timer(1.6).timeout.connect(func(): if is_instance_valid(ap): ap.play(habit, 0.45))
+
 func show_hero() -> void:
 	var d: Dictionary = Heroes.DATA[pick]
 	for b in page.find_child("Row", true, false).find_children("*", "Button", true, false): Look.style(b, b.name == pick)
@@ -164,7 +174,8 @@ func show_hero() -> void:
 	turn = PI + 0.35
 	var ap: AnimationPlayer = stage.find_child("AnimationPlayer", true, false)
 	for a in ap.get_animation_list():
-		if "idle" in a: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR; ap.play(a)
+		if "idle" in a: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR; ap.play(a, 0.3)
+	_show_off(ap)
 	var w := page.find_child("Words", true, false)
 	for c in w.get_children(): c.queue_free()
 	w.add_child(Look.label(d.name, 58, d.color.lightened(0.25), Look.title_font))
@@ -341,7 +352,7 @@ func options(back: Callable) -> void:
 			Settings.new().set(o[1], on); Settings.apply()
 			if o[1] == "hints" and on: Settings.learned = [])   # teach it all again
 		v.add_child(c)
-	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6)
+	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6)
 	var both := HBoxContainer.new(); both.add_theme_constant_override("separation", 50); both.add_child(v)
 	var keys := VBoxContainer.new(); keys.add_theme_constant_override("separation", 12); keys.add_child(Look.label("Keys", 24, Look.GOLD, Look.bold)); keys.add_child(g); both.add_child(keys)
 	for a in Settings.ACTIONS:

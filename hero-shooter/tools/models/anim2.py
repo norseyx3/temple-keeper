@@ -111,7 +111,7 @@ def apply(b,name):
     """replace the five clips in a loaded .bbmodel; shapes and paint are not touched"""
     GR={g["name"]:g for g in b["groups"]};H={g:x["origin"][1] for g,x in GR.items()};rnd=random.Random(name+"smooth");uid=lambda:str(uuid.UUID(int=rnd.getrandbits(128),version=4))
     root=b["outliner"][0]["uuid"];rootname=next(g for g,x in GR.items() if x["uuid"]==root)
-    mine={p+c for p in("","loop_") for c in("idle","walk","work","attack","die")}
+    mine={p+c for p in("","loop_") for c in("idle","walk","work","attack","die","habit","jump","cast","melee")}
     keep=[a for a in b.get("animations",[]) if a["name"] not in mine and any(x.get("keyframes") for x in(a.get("animators")or{}).values())]
     out=[]
     for c,(T,loop,tr) in clips(name,H).items():

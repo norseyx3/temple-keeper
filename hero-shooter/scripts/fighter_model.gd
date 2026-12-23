@@ -13,6 +13,24 @@ var flash_t := 0.0
 var tint := {}
 var dead := false
 var friendly := true
+signal acted(kind: String, secs: float, hit_at: float)
+static var EASE: Curve = _ease()
+var who: Fighter
+var joints: Array[Node3D] = []
+var seen: Array[Quaternion] = []
+var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
+var legs := true
+var fresh := true                # take the first pose as it is
+var full := Vector3.ONE
+var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
+var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 0.0; var draw := 0.0; var guard := 0.0; var busy := 0.0
+var spin := 0.0; var dance := 0.0; var fall := 0.0
+var backwards := false; var stepping := false; var was_air := false
+var habit_t := randf_range(2.0, 6.0)
+var bump := Hands.Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
+
+static func _ease() -> Curve:
+	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
 const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
 	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
 const RIM := "shader_type spatial;
@@ -45,32 +63,42 @@ func clip(part: String) -> String:
 	return ""
 
 func _build_tree() -> void:
-	for c in ["idle", "walk"]: ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
-	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # posed every frame here, so nothing may smooth it a second time
+	joints = []; seen = []
+	for n: Node3D in root.find_children("*", "Node3D", true, false):
+		if not n is MeshInstance3D: joints.append(n); seen.append(n.quaternion)
+	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
+	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false)
+	legs = root.find_child("leg_right", true, false) != null
+	full = root.scale
+	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
 	var bt := AnimationNodeBlendTree.new()
-	for c in ["idle", "walk", "attack"]:
+	for c in ["idle", "walk", "jump", "habit", "attack", "cast", "melee"]:   # art without the newer clips borrows the nearest one
 		var n := AnimationNodeAnimation.new()
-		n.animation = clip(c)
+		n.animation = clip(c) if clip(c) else clip({"jump": "idle", "habit": "idle"}.get(c, "attack"))
 		bt.add_node(c, n)
-	bt.add_node("pace", AnimationNodeTimeScale.new())
-	bt.add_node("move", AnimationNodeBlend2.new())
-	bt.add_node("rate", AnimationNodeTimeScale.new())
-	var shot := AnimationNodeOneShot.new()
-	shot.filter_enabled = true
-	shot.fadein_time = 0.04; shot.fadeout_time = 0.12
-	var an := ap.get_animation(clip("attack"))
-	for i in an.get_track_count():
-		var p := an.track_get_path(i)
-		var leaf := String(p.get_name(p.get_name_count() - 1))
-		if not leaf.begins_with("leg") and p.get_name_count() > 1: shot.set_filter_path(p, true)
-	bt.add_node("shot", shot)
-	bt.connect_node("pace", 0, "walk")
-	bt.connect_node("move", 0, "idle"); bt.connect_node("move", 1, "pace")
-	bt.connect_node("rate", 0, "attack")
-	bt.connect_node("shot", 0, "move"); bt.connect_node("shot", 1, "rate")
-	bt.connect_node("output", 0, "shot")
+	bt.add_node("pace", AnimationNodeTimeScale.new()); bt.connect_node("pace", 0, "walk")
+	bt.add_node("move", AnimationNodeBlend2.new()); bt.connect_node("move", 0, "idle"); bt.connect_node("move", 1, "pace")
+	bt.add_node("air", AnimationNodeBlend2.new()); bt.connect_node("air", 0, "move"); bt.connect_node("air", 1, "jump")
+	var last := "air"
+	for c: String in ["habit", "attack", "cast", "melee"]:
+		var shot := AnimationNodeOneShot.new()
+		shot.fadein_time = 0.35 if c == "habit" else 0.07; shot.fadeout_time = 0.4 if c == "habit" else 0.2
+		shot.fadein_curve = EASE; shot.fadeout_curve = EASE
+		if c != "habit":   # legs keep walking under a blow
+			shot.filter_enabled = true
+			var an := ap.get_animation((bt.get_node(c) as AnimationNodeAnimation).animation)
+			for i in an.get_track_count():
+				var p := an.track_get_path(i)
+				var leaf := String(p.get_name(p.get_name_count() - 1))
+				if not leaf.begins_with("leg") and (p.get_name_count() > 1 or c == "melee"): shot.set_filter_path(p, true)
+		bt.add_node("rate_" + c, AnimationNodeTimeScale.new()); bt.connect_node("rate_" + c, 0, c)
+		bt.add_node("do_" + c, shot); bt.connect_node("do_" + c, 0, last); bt.connect_node("do_" + c, 1, "rate_" + c)
+		last = "do_" + c
+	bt.connect_node("output", 0, last)
 	tree = AnimationTree.new()
 	tree.tree_root = bt
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	add_child(tree)
 	tree.anim_player = tree.get_path_to(ap)
 	tree.active = true
@@ -91,30 +119,103 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.no_depth_test = on
 		m.render_priority = 5 if on else 0
 
-func attack(secs: float) -> void:
-	Net.tell("attack", [get_parent(), secs])
+func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
+	Net.tell("attack", [get_parent(), secs, kind, hit_at])
+	acted.emit(kind, secs, hit_at)
 	if dead or Fx.off: return
-	var len := ap.get_animation(clip("attack")).length
-	tree.set("parameters/rate/scale", len / maxf(secs, 0.05))
-	tree.set("parameters/shot/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	var len := ap.get_animation((tree.tree_root.get_node(kind) as AnimationNodeAnimation).animation).length
+	tree.set("parameters/rate_%s/scale" % kind, len / maxf(secs, 0.05))
+	tree.set("parameters/do_%s/request" % kind, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	_rest()
 
-func animate(f: Fighter, dt: float) -> void:
-	if Fx.off: tree.active = false; return
-	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 25.0))
-	var v := Vector2(f.velocity.x, f.velocity.z).length()
-	var frozen := f.has("stone") or f.has("stun")
-	walk = move_toward(walk, clampf(v / 3.0, 0, 1) if f.grounded and not frozen else 0.15, dt * 8.0)
-	tree.set("parameters/move/blend_amount", walk)
-	tree.set("parameters/pace/scale", clampf(v / 4.2, 0.6, 2.2))
-	tree.active = not frozen
-	# lean into the movement, lie down when asleep
-	var local := f.velocity.rotated(Vector3.UP, -f.cmd.yaw)
-	var lean := Vector3(clampf(local.z, -9, 9) * 0.016, 0, clampf(-local.x, -9, 9) * 0.014)
-	if f.has("sleep"): lean = Vector3(0.5, 0, 0.2)
-	root.rotation = root.rotation.lerp(lean, 1.0 - exp(-dt * 10.0))
+func _rest() -> void:   # too busy for habits
+	if habit_t < 0.0: tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	habit_t = randf_range(3.5, 8.0)
+
+func animate(f: Fighter, _dt: float) -> void: who = f   # the posing itself happens once a frame, however fast the screen is
+
+func flinch(from: Vector3, hard: float) -> void:
+	if dead or Fx.off or who == null: return
+	var d := (global_position - from).rotated(Vector3.UP, -rotation.y); d.y = 0.0
+	if d.length() < 0.1: return
+	d = d.normalized() * clampf(hard / 40.0, 0.3, 1.6)
+	bump.v[0] -= d.z * -2.2; bump.v[1] -= d.x * 2.2
+
+func _process(dt: float) -> void:
+	if dead or Fx.off or who == null or not is_instance_valid(who): return
+	if who.has("stone") or who.has("stun"): return   # held exactly as they were
+	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
+	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
+	# --- how fast, and which way against where they face
+	flow = flow.lerp(f.velocity.rotated(Vector3.UP, -f.cmd.yaw), soft.call(12.0))
+	var v := Vector2(flow.x, flow.z).length()
+	var asleep := f.has("sleep")
+	aloft = lerpf(aloft, 0.0 if f.grounded or asleep else 1.0, soft.call(9.0 if f.grounded else 13.0))
+	var go := clampf(v / 3.0, 0, 1)
+	var heading := atan2(-flow.x, -flow.z) if v > 0.7 else 0.0
+	if absf(heading) > (1.4 if backwards else 1.75): backwards = true; heading = wrapf(heading + PI, -PI, PI)
+	else: backwards = false
+	if v <= 0.7: backwards = false
+	heading = clampf(heading, -1.05, 1.05)
+	# --- standing still, the feet stay planted until the body has turned too far, then step round
+	if v > 0.7: feet = lerp_angle(feet, rotation.y, soft.call(12.0)); stepping = false
+	else:
+		var off := wrapf(rotation.y - feet, -PI, PI)
+		if absf(off) > 0.75: stepping = true
+		if stepping:
+			feet = lerp_angle(feet, rotation.y, soft.call(9.0)); go = maxf(go, clampf(absf(off) * 1.2, 0, 0.6))
+			if absf(off) < 0.08: stepping = false
+		feet = rotation.y - clampf(wrapf(rotation.y - feet, -PI, PI), -1.1, 1.1)
+	hips = lerpf(hips, (heading if legs else heading * 0.35) + wrapf(feet - rotation.y, -PI, PI), soft.call(11.0))
+	walk = lerpf(walk, go, soft.call(11.0)); pace = lerpf(pace, clampf(v / 4.2, 0.75, 2.2) * (-1.0 if backwards else 1.0), soft.call(10.0))
+	tree.set("parameters/move/blend_amount", walk); tree.set("parameters/pace/scale", pace); tree.set("parameters/air/blend_amount", aloft)
+	# --- a habit, now and then, when nothing is happening
+	if v > 0.3 or not f.grounded or asleep or f.fire_cd > 0.0 or f.reloading > 0.0:
+		if habit_t < 2.0: _rest()
+	else:
+		habit_t -= dt
+		if habit_t <= 0.0 and habit_t + dt > 0.0 and clip("habit"): tree.set("parameters/rate_habit/scale", 1.0); tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+		if habit_t < -4.0: habit_t = randf_range(4.0, 9.0)
+	tree.advance(dt)
+	# --- the last pose chases the new one, so no change of clip can ever snap
+	var q := soft.call(34.0) as float
+	if fresh:
+		fresh = false
+		for i in joints.size(): seen[i] = joints[i].quaternion
+	for i in joints.size():
+		var far := seen[i].angle_to(joints[i].quaternion)
+		seen[i] = seen[i].slerp(joints[i].quaternion, minf(q, 26.0 * dt / maxf(far, 0.001))); joints[i].quaternion = seen[i]   # and no limb outruns 1500 degrees a second
+	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
+	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
+	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
+	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
+	if guard > 0.02: _hold(arm_l, 82, guard)
+	if busy > 0.02 and draw < 0.02: _turn(arm_r, Vector3(0.45 * busy, 0, -0.25 * busy)); _turn(arm_l, Vector3(0.7 * busy, 0, 0.3 * busy)); _turn(held, Vector3(-0.45 * busy, 0, 0)); _turn(head, Vector3(-0.2 * busy, 0, 0))
+	aim = lerpf(aim, clampf(f.cmd.pitch, -1.1, 1.1) if not asleep else -0.5, soft.call(16.0))
+	for i in 2: bump.goal[i] = 0.0
+	bump.run(dt)
+	if f.grounded and was_air: bump.v[2] -= clampf(-fall * 0.22, 0.4, 3.0)
+	elif not f.grounded and not was_air and f.velocity.y > 3.0: bump.v[2] += 1.3
+	was_air = not f.grounded
+	if was_air: fall = f.velocity.y
+	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
+	# --- lean into speed and into the change of speed
+	var push := (flow - was_flow) / maxf(dt, 0.001); was_flow = flow
+	var to := Vector3(clampf(flow.z, -9, 9) * 0.013 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)
+	lean = lean.lerp(to, soft.call(9.0))
+	if dance > 0.0: dance -= dt; spin += dt * 22.0
+	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
+	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin)
+	var sq := clampf(bump.x[2], -0.28, 0.2)
+	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if flash_t > 0.0:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
+
+static func _turn(n: Node3D, by: Vector3) -> void:
+	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
+static func _hold(n: Node3D, tilt: float, much: float) -> void:
+	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
 
 func flash() -> void:
 	if Fx.off: return
@@ -144,8 +245,8 @@ func _tints() -> void:
 func die(push: Vector3) -> void:
 	dead = true
 	tint.clear(); _tints()
-	tree.active = false
-	ap.play(clip("die"), 0.05, 1.3)
+	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
+	ap.play(clip("die"), 0.12, 1.3)
 	var tw := create_tween()
 	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.3, 0.5).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(1.6)
@@ -156,5 +257,7 @@ func die(push: Vector3) -> void:
 func revive() -> void:
 	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
 	dead = false; visible = true; scale = Vector3.ONE; position = Vector3.ZERO
-	ap.stop()
+	ap.stop(); flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Hands.Spring.new(3, 210.0, 0.42)
+	if who: rotation.y = who.cmd.yaw
+	feet = rotation.y; fresh = true; _rest()
 	tree.active = true

@@ -15,6 +15,10 @@ func _ready() -> void:
 			"lobby":
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}
 				main.to_lobby(); await wait(6)
+			"clips": await clips(a[1], a.slice(2)); await wait(4)
+			"film": await film(a[1], a[2], out, i)   # film:hero:what, a strip of what you see
+			"smooth": await smooth(float(a[1]))
+			"poses": await poses(a[1]); await wait(2)   # poses:hero  forward, back, left, right, in the air, looking up, looking down
 			"art": main.your_art(); await wait(4)
 			"options": main.options(main.title); await wait(4)
 			"select": main.pick = a[1]; main.select(); await wait(8)
@@ -60,3 +64,78 @@ func run(secs: float, walk: String) -> void:   # the player follows a bot brain 
 	if b:
 		main.player.yaw = b.f.cmd.yaw; main.player.pitch = b.f.cmd.pitch
 		b.queue_free(); main.player.was_alive = b.f.alive; main.player.set_physics_process(true)
+
+## clips:melee:zeus:hades  one row for each hero, eight moments of the clip from left to right
+func clips(clip: String, who: Array) -> void:
+	for c in main.ui.get_children(): c.queue_free()
+	if has_node("strip"): get_node("strip").free()
+	var w := Node3D.new(); w.name = "strip"; add_child(w); Look.light(w)
+	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = who.size() * 1.75; w.add_child(c); c.look_at_from_position(Vector3(-4, 2.2, -10), Vector3.ZERO); c.make_current()
+	for r in who.size():
+		for i in 8:
+			var x := Art.model(Heroes.DATA[who[r]].model); w.add_child(x); x.scale = Vector3.ONE * 1.2 / (float(Heroes.DATA[who[r]].top) / 16.0)
+			x.position = c.basis.x * (i - 3.5) * 1.55 + c.basis.y * ((who.size() - 1) * 0.5 - r) * 1.75 - c.basis.y * 0.65; x.rotation.y = 0.35
+			var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
+			for n in ap.get_animation_list(): if clip in n: ap.play(n); ap.seek(ap.get_animation(n).length * i / 7.99, true); ap.pause()
+
+## film:zeus:attack|melee|cast|reload|jump|turn|look : twelve frames of the first-person hands, 1/20 s apart, saved small
+func film(hero: String, what: String, out: String, n: int) -> void:
+	Settings.mode = "range"; main.begin(hero); await run(1.6, "")
+	var m: Match = main.m; var p: Player = main.player; m.me.global_position.z += 2
+	await run(0.3, "")
+	match what:
+		"attack": Input.action_press("fire")
+		"melee": Input.action_press("melee")
+		"cast": Input.action_press("e")
+		"reload": m.me.ammo = 1; Input.action_press("reload")
+		"jump": Input.action_press("jump")
+		"walk": Input.action_press("forward")
+		"look": p.hands.still = 7.2
+	var strip: Image
+	for i in 12:
+		if what == "turn" and i < 6: p.yaw += 0.12
+		await RenderingServer.frame_post_draw
+		var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+		if strip == null: strip = Image.create_empty(480 * 4, 270 * 3, false, Image.FORMAT_RGB8)
+		strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
+		await run(0.05 if what != "look" else 0.27, "")
+	for k in ["fire", "melee", "e", "reload", "jump", "forward"]: Input.action_release(k)
+	strip.save_png("%s/film_%02d_%s_%s.png" % [out, n, hero, what])
+
+## smooth:secs  how abruptly limbs change speed in a bot match, in degrees per frame per frame
+func smooth(secs: float) -> void:
+	Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); main.m.clock = 9.9; main.m.unlock = 0.1
+	var b := Brain.new(); b.setup(main.m.me, 1); main.m.me.add_child(b); main.player.set_physics_process(false)
+	RenderingServer.render_loop_enabled = false
+	var was := {}; var sp := {}; var all: Array[float] = []
+	for i in int(secs * Engine.get_frames_per_second() if false else secs * 120.0):
+		await get_tree().process_frame
+		for f: Fighter in main.m.fighters:
+			if not f.alive: was.erase(f); sp.erase(f); continue
+			var now := []
+			for n in ["head", "arm_right", "arm_left", "leg_right"]:
+				var x: Node3D = f.body.root.find_child(n, true, false)
+				now.append((f.body.root.global_basis.inverse() * x.global_basis).get_rotation_quaternion() if x else Quaternion.IDENTITY)
+			if was.has(f):
+				var v := []
+				for j in 4: var d: Quaternion = now[j] * (was[f][j] as Quaternion).inverse(); v.append(d.get_axis() * wrapf(d.get_angle(), -PI, PI) if d.get_angle() > 0.0001 else Vector3.ZERO)
+				if sp.has(f):
+					for j in 4:
+						var x := rad_to_deg((v[j] - sp[f][j]).length()); all.append(x)
+						if x > 25.0: print("JUMP %.0f %s joint %d at %.2f st %s cd %.2f reload %.2f draw %.2f dt %.4f" % [x, f.hero, j, main.m.clock, f.st.keys(), f.fire_cd, f.reloading, f.draw, get_process_delta_time()])
+				sp[f] = v
+			was[f] = now
+	RenderingServer.render_loop_enabled = true
+	all.sort(); var n := all.size()
+	print("SMOOTH samples %d  typical %.2f  worst in 100 %.1f  worst in 1000 %.1f  worst %.1f" % [n, all[n / 2], all[int(n * 0.99)], all[int(n * 0.999)], all[n - 1]])
+
+func poses(hero: String) -> void:
+	Settings.mode = "range"; main.begin("zeus"); await run(0.5, "")
+	var m: Match = main.m; var ways := [[0, -6, 0, 1], [0, 6, 0, 1], [-6, 0, 0, 1], [6, 0, 0, 1], [0, -5, 0, 0], [0, 0, 1.0, 1], [0, 0, -1.0, 1]]
+	main.hud.visible = false; main.player.set_process(false); main.player.hands.visible = false
+	var g: Vector3 = m.me.global_position + Vector3(0, 0, -1)
+	for i in ways.size():
+		var f := Fighter.new(); f.set_physics_process(false); m.add_child(f); f.setup(m, hero, 1, "x"); f.set_physics_process(false)
+		f.global_position = g + Vector3((i - 3) * 1.7, 0.0, -4); f.alive = true; f.visible = true
+		var w: Array = ways[i]; f.cmd.yaw = PI - 0.45; f.velocity = Vector3(w[0], 0, w[1]).rotated(Vector3.UP, f.cmd.yaw); f.grounded = w[3] == 1; f.cmd.pitch = w[2]; f.body.who = f
+	main.player.cam.look_at_from_position(g + Vector3(0, 1.9, 2.6), g + Vector3(0, 0.9, -4)); await run(0.75, "")

@@ -11,6 +11,7 @@ A first-person hero shooter in the Temple Keeper world: gods, heroes and monster
 | Left button | Attack |
 | Right button, Shift, E | Abilities |
 | Q | Ultimate, when the circle is full |
+| V | Quick melee, for everyone |
 | R | Reload |
 | Tab | Scoreboard |
 | H | Change hero, at home or while fallen |
@@ -18,7 +19,7 @@ A first-person hero shooter in the Temple Keeper world: gods, heroes and monster
 | Middle button | Ping: show friends a spot or a foe |
 | Esc / F11 | Pause / fullscreen |
 
-Every key can be changed in Options. A controller works too: sticks to move and aim, RT and LT to attack, LB, RB and Y for abilities, A to jump, X to reload, B to ping, up on the pad to change hero, Start to pause.
+Every key can be changed in Options. A controller works too: sticks to move and aim, RT and LT to attack, LB, RB and Y for abilities, A to jump, X to reload, pressing the right stick for melee, B to ping, up on the pad to change hero, Start to pause.
 
 **King of the Hill:** one altar, hold it to 100%, best of three rounds. **Flashpoint:** five altars, one lit at a time, first side to win three.
 

@@ -51,7 +51,8 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa and Thelxi.
 - A group called `weapon` inside the arm that holds it: the left arm for Atalanta and Thelxi, the right arm for everyone else. Medusa has none.
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
-- Four animations: `loop_idle`, `loop_walk`, `attack`, `die`. `loop_work` is in the files but not used in this game.
+- Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
+- Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
 - One texture, with box or per-face UV. 64x64 pixels for the small fighters and 128x128 for the big four (Zeus, Hades, Poseidon, Polyphemus).
 - The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.
 
@@ -59,7 +60,8 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ### Tips
 
-- **Attack** is squeezed or stretched to fit the weapon's speed, so only the shape of the swing matters. Current ones last 0.5 to 0.9 seconds.
+- **Attack** is squeezed or stretched to fit the weapon's speed, so only the shape of the swing matters. Current ones last 0.5 to 0.9 seconds. **Melee** lands 0.14 seconds after it starts.
+- **The game smooths between animations by itself,** and adds the leaning, looking up and down, landing and the direction of the legs. You only need the poses.
 - **Paint the back of the right hand and the weapon with care.** They are large on screen. Tiny details on the back of the legs are hardly ever seen.
 - **Outlines and hit flashes** are added by the game: red for foes, and flashes when hurt, stunned or turned to stone. Don't paint an outline.
 - **Players must know a fighter from 30 metres.** One big shape on the head does most of that: Hades' horns, Hun Batz' feathers, Medusa's snakes.

@@ -137,7 +137,76 @@ def pick(n,G):
     if n in SPECIAL:return SPECIAL[n]()
     A=(P.ZC if ALIAS.get(n,n) in("zeus","hoplite","archer","oracle","cyclops","supplicant") else base_clips)(ALIAS.get(n,n),G)
     return tailed(A) if "tail" in G and n=="hun_batz" else A
-anim2.clips=pick
+
+# ---------- the clips only this game has: a livelier stance, a habit, a jump, a cast and a melee for each fighter ----------
+LEFTY=("atalanta","siren")          # these hold their weapon in the left hand
+def blend(T,**tr):return{g.rstrip("_"):{a:(L(*v) if isinstance(v,list) else v) for a,v in t.items()} for g,t in tr.items()}
+def steady(n,G,T,tr,want=None):    # keep the weapon upright (or at `want`) however the arm and chest turn
+    if "weapon" in G:
+        arm="arm_left" if n in LEFTY else"arm_right"
+        tr.setdefault("weapon",{})["rx"]=anim2.minus(want or anim2.flat(T,0),*(tr[g]["rx"] for g in(arm,"body") if "rx" in tr.get(g,{})))
+    return{g:t for g,t in tr.items() if g in G or g=="root"}
+BIG=("hades","zeus","poseidon","polyphemus")
+def stance(n,G):   # breath, weight moving from foot to foot, eyes wandering
+    T=3.6 if n in BIG else 3.2;k={"polyphemus":1.3,"hun_batz":1.5,"persephone":1.2,"siren":1.4,"ah_puch":1.2}.get(n,1.0);w=n in LEFTY
+    t={"body":{"rx":wave(T,-2,1.6*k,0,2),"rz":wave(T,0,1.8*k,.25),"ry":wave(T,0,2.6*k,.3)},"head":{"rx":wave(T,2,-1.8*k,.1,2),"ry":wave(T,0,5*k,.45),"rz":wave(T,0,-1.6*k,.3)},
+       "arm_right":{"rx":wave(T,4,3.4*k,.12,2),"rz":wave(T,3 if w else 1.5,1.5,.3)},"arm_left":{"rx":wave(T,4,3.4*k,.2,2),"rz":wave(T,-3 if not w else -1.5,-1.8,.35)},
+       "leg_right":{"rx":wave(T,2,.8,.25)},"leg_left":{"rx":wave(T,-2,-.8,.25)},"root":{"py":C2([(0,0),(T/4,-.12),(T/2,0),(3*T/4,-.12),(T,0)])}}
+    if n=="hun_batz":t["tail"]={"ry":wave(T,0,16,.1),"rx":wave(T,0,5,.3,2)};t["tail_tip"]={"ry":wave(T,0,24,.25)}
+    return T,1,steady(n,G,T,t)
+def C2(k):return anim2.C(k)
+def habit(n,G):
+    """something each one does when nothing is happening"""
+    a,b={
+     "hades":(2.6,dict(arm_right={"rx":[(0,0),(.5,26),(.72,26),(.86,4),(1.0,10),(1.2,6),(2.6,0)]},body={"rx":[(0,0),(.5,3),(.88,-6),(1.3,-4),(2.6,0)],"ry":[(0,0),(1.4,-7),(2.0,-7),(2.6,0)]},head={"rx":[(0,0),(.9,-9),(1.3,6),(2.0,6),(2.6,0)],"ry":[(0,0),(1.3,14),(2.0,14),(2.6,0)]},arm_left={"rx":[(0,0),(1.2,30),(2.0,30),(2.6,0)]},root={"py":[(0,0),(.88,-.25),(1.2,0),(2.6,0)]})),
+     "poseidon":(2.6,dict(arm_right={"rx":[(0,0),(.6,70),(1.5,74),(2.1,20),(2.6,0)]},body={"rx":[(0,0),(.7,6),(1.5,7),(2.6,0)]},head={"rx":[(0,0),(.7,12),(1.5,12),(2.6,0)],"ry":[(0,0),(.9,-12),(1.5,10),(2.6,0)]},arm_left={"rx":[(0,0),(.7,-14),(1.5,-14),(2.6,0)],"rz":[(0,0),(.7,-22),(1.5,-22),(2.6,0)]})),
+     "zeus":(2.8,dict(arm_right={"rx":[(0,0),(.6,96),(1.9,92),(2.8,0)],"ry":[(0,0),(.9,20),(1.3,-16),(1.8,14),(2.8,0)]},body={"rx":[(0,0),(.7,4),(2,3),(2.8,0)],"ry":[(0,0),(.8,-6),(1.8,6),(2.8,0)]},head={"rx":[(0,0),(.7,8),(1.9,8),(2.8,0)],"ry":[(0,0),(.7,-16),(1.9,-16),(2.8,0)]},arm_left={"rx":[(0,0),(.8,34),(1.9,34),(2.8,0)]})),
+     "achilles":(2.4,dict(arm_left={"rx":[(0,0),(.4,62),(.7,62),(.95,48),(1.2,62),(1.4,48),(1.6,60),(2.4,0)]},arm_right={"rx":[(0,0),(.4,22),(.72,36),(.95,46),(1.1,32),(1.36,46),(1.6,30),(2.4,0)],"rz":[(0,0),(.5,-14),(1.5,-14),(2.4,0)]},body={"rx":[(0,0),(.95,-6),(1.15,-2),(1.4,-6),(2.4,0)]},head={"rx":[(0,0),(.6,8),(1.6,8),(2.4,0)],"rz":[(0,0),(1.7,9),(2.0,-9),(2.4,0)]})),
+     "polyphemus":(3.2,dict(arm_right={"rx":[(0,0),(.7,60),(1.0,128),(2.2,132),(3.2,0)]},arm_left={"rx":[(0,0),(1.0,140),(1.4,146),(2.0,150),(3.2,0)],"rz":[(0,0),(1.1,-24),(2.0,-28),(3.2,0)]},body={"rx":[(0,0),(1.1,12),(2.1,15),(2.6,-5),(3.2,0)]},head={"rx":[(0,0),(1.1,22),(2.1,26),(2.6,-6),(3.2,0)]})),
+     "hyacinthus":(2.2,dict(arm_right={"rx":[(0,0),(.35,24),(.6,104),(.85,96),(1.1,104),(1.4,96),(2.2,0)],"ry":[(0,0),(.6,0),(.85,28),(1.1,-24),(1.4,14),(2.2,0)]},body={"rx":[(0,0),(.6,4),(2.2,0)],"ry":[(0,0),(.7,9),(1.4,6),(2.2,0)]},head={"rx":[(0,0),(.6,8),(1.4,10),(2.2,0)],"rz":[(0,0),(.8,-9),(1.4,-9),(2.2,0)]},arm_left={"rx":[(0,0),(.6,-16),(1.4,-16),(2.2,0)],"rz":[(0,0),(.6,-18),(1.4,-18),(2.2,0)]})),
+     "hun_batz":(2.4,dict(arm_left={"rx":[(0,0),(.4,166),(.6,158),(.75,170),(.9,158),(1.05,170),(1.2,158),(1.35,168),(2.0,10),(2.4,0)],"rz":[(0,0),(.4,18),(1.35,18),(2.4,0)]},head={"rz":[(0,0),(.4,-16),(1.4,-16),(2.4,0)],"ry":[(0,0),(1.5,0),(1.7,24),(2.0,24),(2.4,0)],"rx":[(0,0),(.5,-6),(1.4,-6),(2.4,0)]},body={"rx":[(0,0),(.5,-8),(1.4,-8),(2.4,0)],"rz":[(0,0),(.5,-6),(1.4,-6),(2.4,0)]},tail={"ry":[(0,0),(.5,34),(1.1,-30),(1.7,30),(2.4,0)]},tail_tip={"ry":[(0,0),(.6,44),(1.2,-40),(1.8,40),(2.4,0)]},root={"py":[(0,0),(.5,-.35),(1.4,-.35),(2.4,0)]})),
+     "atalanta":(2.6,dict(arm_right={"rx":[(0,0),(.5,146),(1.7,146),(2.6,0)],"rz":[(0,0),(.5,-22),(1.7,-22),(2.6,0)]},head={"ry":[(0,0),(.6,24),(1.1,24),(1.6,-26),(2.0,-20),(2.6,0)],"rx":[(0,0),(.6,4),(1.7,4),(2.6,0)]},body={"ry":[(0,0),(.7,8),(1.7,-9),(2.6,0)],"rx":[(0,0),(.6,-5),(1.7,-5),(2.6,0)]},arm_left={"rx":[(0,0),(.6,-10),(2.0,-10),(2.6,0)]},root={"py":[(0,0),(.6,-.2),(1.8,-.2),(2.6,0)]})),
+     "medusa":(2.4,dict(body={"rx":[(0,0),(.6,8),(1.0,-14),(1.7,-12),(2.4,0)],"ry":[(0,0),(.9,-10),(1.7,14),(2.4,0)]},head={"rz":[(0,0),(1.0,14),(1.7,-12),(2.4,0)],"rx":[(0,0),(1.0,10),(1.7,10),(2.4,0)]},snakes={"rx":[(0,0),(.5,-14),(.95,24),(1.1,12),(1.25,24),(1.4,12),(1.7,18),(2.4,0)],"rz":[(0,0),(.8,16),(1.5,-16),(2.4,0)]},arm_right={"rx":[(0,12),(1.0,52),(1.7,46),(2.4,12)]},arm_left={"rx":[(0,12),(1.0,40),(1.7,50),(2.4,12)]},tail_tip={"ry":[(0,0),(.4,34),(.7,-30),(1.0,34),(1.3,-30),(1.6,30),(2.4,0)]})),
+     "persephone":(2.8,dict(arm_right={"rx":[(0,0),(.7,58),(1.9,60),(2.8,0)],"rz":[(0,0),(.7,-12),(1.9,-12),(2.8,0)]},head={"rx":[(0,0),(.8,-16),(1.4,-18),(1.9,8),(2.3,8),(2.8,0)],"ry":[(0,0),(.8,-14),(1.5,-14),(2.8,0)]},body={"rx":[(0,0),(.8,-7),(1.4,-8),(1.9,4),(2.8,0)],"rz":[(0,0),(.9,3),(1.9,-3),(2.8,0)]},arm_left={"rx":[(0,0),(.8,64),(1.6,64),(2.8,0)],"rz":[(0,0),(.8,14),(1.6,14),(2.8,0)]})),
+     "ah_puch":(2.4,dict(arm_right={"rx":[(0,0),(.4,34),(.55,20),(.7,36),(.85,20),(1.0,36),(1.15,20),(1.3,32),(2.4,0)]},head={"rz":[(0,0),(.5,18),(1.2,18),(1.45,-20),(1.9,-18),(2.4,0)],"ry":[(0,0),(1.4,-14),(1.9,-14),(2.4,0)]},body={"rx":[(0,0),(.5,-7),(1.3,-5),(2.4,0)],"rz":[(0,0),(.5,4),(1.4,-5),(2.4,0)]},arm_left={"rx":[(0,0),(.5,40),(1.4,30),(2.4,0)],"rz":[(0,0),(.5,-34),(1.4,-20),(2.4,0)]})),
+     "pythia":(2.8,dict(arm_right={"rx":[(0,0),(.8,46),(1.9,50),(2.8,0)]},arm_left={"rx":[(0,0),(.8,78),(1.2,88),(1.6,76),(2.0,86),(2.8,0)],"rz":[(0,0),(.8,12),(1.4,-12),(2.0,12),(2.8,0)]},body={"rx":[(0,0),(.8,7),(1.9,9),(2.8,0)],"rz":[(0,0),(.9,-5),(1.7,5),(2.8,0)]},head={"rx":[(0,0),(.9,18),(1.9,20),(2.8,0)],"rz":[(0,0),(.9,8),(1.8,-8),(2.8,0)]})),
+     "siren":(2.6,dict(arm_left={"rx":[(0,0),(.5,40),(2.0,42),(2.6,0)]},arm_right={"rx":[(0,0),(.5,64),(.8,48),(1.0,66),(1.25,48),(1.5,66),(1.8,50),(2.6,0)],"rz":[(0,0),(.5,-26),(1.8,-26),(2.6,0)]},body={"rz":[(0,0),(.7,6),(1.4,-6),(2.0,5),(2.6,0)],"ry":[(0,0),(.8,6),(1.5,-6),(2.6,0)]},head={"rz":[(0,0),(.7,-12),(1.4,12),(2.0,-8),(2.6,0)],"rx":[(0,0),(.6,8),(2.0,10),(2.6,0)]})),
+    }[n]
+    t=blend(a,**b);w=None
+    if n=="zeus":w=C2([(0,0),(.6,-50),(1.9,-46),(a,0)])
+    if n=="polyphemus":w=C2([(0,0),(1.0,60),(2.2,64),(a,0)])
+    if n=="hyacinthus":w=C2([(0,0),(.6,-80),(1.4,-76),(a,0)])
+    return a,0,steady(n,G,a,t,w)
+def leap(n,G):   # held while in the air
+    T=.8;t=blend(T,body={"rx":wave(T,-7,1.5)},head={"rx":wave(T,6,-1.5)},arm_right={"rx":wave(T,26,4),"rz":wave(T,12,3)},arm_left={"rx":wave(T,-18,5,.2),"rz":wave(T,-26,-4)},leg_right={"rx":wave(T,34,3)},leg_left={"rx":wave(T,-26,3,.3)},
+        snakes={"rx":wave(T,-18,6)},tail={"rx":wave(T,-20,6)},tail_mid={"ry":wave(T,0,16)},coil={"rx":wave(T,8,2)})
+    if n=="hun_batz":t["tail"]={"rx":wave(T,24,8)}
+    return T,1,steady(n,G,T,t)
+def cast(n,G):   # the free hand throws the ability out
+    T=.65;f,h=("arm_right","arm_left") if n in LEFTY else("arm_left","arm_right");s=-1 if n in LEFTY else 1
+    t=blend(T,**{f:{"rx":[(0,0),(.08,-22),(.2,104),(.34,98),(T,0)],"rz":[(0,0),(.2,s*8),(.34,s*8),(T,0)]},h:{"rx":[(0,0),(.2,-20),(.36,-16),(T,0)]},"body":{"rx":[(0,0),(.08,5),(.2,-12),(.34,-9),(T,0)],"ry":[(0,0),(.08,s*12),(.2,-s*20),(.34,-s*16),(T,0)]},"head":{"rx":[(0,0),(.2,10),(.34,8),(T,0)],"ry":[(0,0),(.08,-s*10),(.2,s*17),(.34,s*13),(T,0)]},"snakes":{"rx":[(0,0),(.08,14),(.2,-20),(T,0)]},"tail":{"ry":[(0,0),(.2,26),(T,0)]}})
+    return T,0,steady(n,G,T,t)
+def jab(n,G):
+    """quick melee: lands at .14 s of .55"""
+    T=.55;hold,free=("arm_left","arm_right") if n in LEFTY else("arm_right","arm_left");s=-1 if n in LEFTY else 1;w=None
+    step=dict(leg_right={"rx":[(0,0),(.14,s*-16),(.26,s*-14),(T,0)]},leg_left={"rx":[(0,0),(.14,s*16),(.26,s*14),(T,0)]},root={"py":[(0,0),(.14,-.35),(.26,-.3),(T,0)]})
+    if n in("achilles","polyphemus","zeus"):   # shield, fist or shoulder from the free side
+        t=blend(T,arm_left={"rx":[(0,0),(.06,-36),(.14,98),(.24,90),(T,0)],"rz":[(0,0),(.06,-14),(.14,10),(.26,8),(T,0)]},arm_right={"rx":[(0,0),(.14,-28),(.28,-22),(T,0)]},body={"rx":[(0,0),(.06,4),(.14,-15),(.26,-11),(T,0)],"ry":[(0,0),(.06,20),(.14,-34),(.26,-28),(T,0)]},head={"rx":[(0,0),(.14,10),(.26,8),(T,0)],"ry":[(0,0),(.06,-16),(.14,28),(.26,23),(T,0)]},**step)
+    elif n=="medusa":   # every snake at once
+        t=blend(T,body={"rx":[(0,0),(.06,16),(.14,-36),(.25,-30),(T,0)]},head={"rx":[(0,0),(.06,10),(.14,14),(.25,10),(T,0)]},snakes={"rx":[(0,0),(.06,30),(.14,-58),(.25,-46),(T,0)]},arm_right={"rx":[(0,12),(.14,-40),(.28,-30),(T,12)]},arm_left={"rx":[(0,12),(.14,-40),(.28,-30),(T,12)]},root={"rx":[(0,0),(.14,-5),(.26,-4),(T,0)]})
+    elif n=="hun_batz":   # a whirl of the tail
+        t=blend(T,root={"ry":[(0,0),(.05,-18),(.3,330),(.4,362),(T,360)],"py":[(0,0),(.14,-.5),(.3,-.3),(T,0)]},body={"rx":[(0,0),(.14,-16),(.3,-12),(T,0)]},head={"rx":[(0,0),(.14,12),(T,0)]},arm_right={"rx":[(0,0),(.14,30),(.3,24),(T,0)],"rz":[(0,0),(.14,46),(.3,40),(T,0)]},arm_left={"rx":[(0,0),(.14,30),(.3,24),(T,0)],"rz":[(0,0),(.14,-46),(.3,-40),(T,0)]},tail={"rx":[(0,0),(.12,-22),(.3,-18),(T,0)]},tail_tip={"rx":[(0,0),(.12,-34),(.3,-28),(T,0)]})
+    else:   # what they hold, swept across
+        t=blend(T,**{hold:{"rx":[(0,0),(.06,52),(.14,78),(.24,70),(T,0)],"ry":[(0,0),(.06,-s*52),(.14,s*30),(.24,s*46),(T,0)]},free:{"rx":[(0,0),(.14,-26),(.28,-20),(T,0)],"rz":[(0,0),(.14,-s*22),(.28,-s*18),(T,0)]},"body":{"rx":[(0,0),(.06,3),(.14,-12),(.26,-9),(T,0)],"ry":[(0,0),(.06,-s*24),(.14,s*22),(.24,s*32),(T,0)]},"head":{"rx":[(0,0),(.14,9),(.26,7),(T,0)],"ry":[(0,0),(.06,s*20),(.14,-s*18),(.24,-s*26),(T,0)]}},**step)
+        w=C2([(0,0),(.06,-30),(.14,-78),(.24,-72),(T,0)])
+    return T,0,steady(n,G,T,t,w)
+def full(n,G):
+    A=pick(n,G);me=now[0]
+    if me!="medusa":A["idle"]=stance(me,G)
+    A.update(habit=habit(me,G),jump=leap(me,G),cast=cast(me,G),melee=jab(me,G))
+    return A
+now=[""]
+anim2.clips=full
 def grit(path):   # clumps one shade up or down, so flat colours read as pixel art
     b=json.load(open(path));t=b["textures"][0];im=Image.open(io.BytesIO(base64.b64decode(t["source"].split(",")[1]))).convert("RGBA");px=im.load();r=random.Random(path.split("/")[-1])
     f=[[r.random() for _ in range(im.width+2)] for _ in range(im.height+2)]
@@ -149,7 +218,8 @@ def grit(path):   # clumps one shade up or down, so flat colours read as pixel a
             px[x,y]=tuple(min(255,round(a*k)) for a in c[:3])+(255,)
     q=io.BytesIO();im.save(q,"PNG");t["source"]="data:image/png;base64,"+base64.b64encode(q.getvalue()).decode();json.dump(b,open(path,"w"),separators=(",",":"))
 if __name__=="__main__":
-    here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=30.
+    here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
     P.COL.update(COL)
     for n in sys.argv[1:] or U:
+        now[0]=n
         p=f"{bb}/{n}.bbmodel";S.build(n,p);P.colour(p,n);grit(p);conv.conv(p,f"{out}/{n}.glb")

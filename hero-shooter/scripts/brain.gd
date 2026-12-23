@@ -211,7 +211,7 @@ func _press(k: String) -> void:
 
 func _fight(dt: float) -> void:
 	var c := f.cmd
-	for k in ["fire", "alt", "shift", "e", "q", "reload"]:
+	for k in ["fire", "alt", "shift", "e", "q", "reload", "melee"]:
 		c.set(k, false); tap[k] = tap.get(k, 0.0) - dt
 	if m.state != Match.PLAY or not m.open and foe == null: return
 	var up: bool = foe != null and is_instance_valid(foe) and foe.alive
@@ -237,6 +237,7 @@ func _fight(dt: float) -> void:
 	if f.hero == "atalanta": c.fire = up and ready and not (f.draw > (0.98 if r > 9.0 else 0.6) and on_it) or (f.draw > 0.0 and not on_it)
 	if f.hero == "pythia" and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
 	if f.ammo < w.get("ammo", 0) * 0.4 and not up: c.reload = true
+	if on_it and ready and r < 2.5 + foe.d.r and f.melee_cd <= 0.0 and (not w.has("reach") or f.reloading > 0.0): _press("melee")
 	var far_from_altar := f.global_position.distance_to(m.altar_at()) > 22.0
 	var full := f.faith >= 100.0
 	match f.hero:

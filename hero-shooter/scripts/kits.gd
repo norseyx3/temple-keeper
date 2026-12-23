@@ -65,6 +65,18 @@ static func ground(f: Fighter, reach: float) -> Vector3:   # where the aim meets
 	var dn := f.match_.wall(p + Vector3.UP * 0.2, p + Vector3.DOWN * 14.0)
 	return dn.position if dn else p
 
+# ---------------------------------------------------------------- quick melee, the same for everyone
+const JAB := {"dmg": 40.0 / Match.PACE, "reach": 2.6, "cone": 100.0, "wait": 0.14, "secs": 0.55, "cd": 0.9}
+static func melee(f: Fighter) -> void:
+	f.melee_cd = JAB.cd; f.fire_cd = maxf(f.fire_cd, JAB.secs); f.draw = 0.0; f.vars.erase("swing")
+	f.vars["jab"] = JAB.wait
+	f.body.attack(JAB.secs, "melee", JAB.wait)
+	Sfx.at(f.match_, "swing", f.global_position, -4, 1.15)
+
+static func _jab(f: Fighter) -> void:
+	_strike(f, JAB)
+	if f.grounded and f.cmd.move.y > 0.5: f.impulse += f.facing() * 3.0   # a step into it
+
 # ---------------------------------------------------------------- primary
 static func fire(f: Fighter, dt: float) -> void:
 	var w: Dictionary = f.d.fire
@@ -74,8 +86,8 @@ static func fire(f: Fighter, dt: float) -> void:
 	if f.hero == "zeus" and f.vars.ult_t > 0.0: return
 	if w.has("reach"):   # clubs and spears
 		f.fire_cd = w.rate / (1.0 + f.power("haste") * 0.6)
-		f.body.attack(w.rate * 0.9)
 		var wind := 0.3 if f.hero == "polyphemus" else 0.13
+		f.body.attack(w.rate * 0.9, "attack", wind)
 		f.vars["swing"] = wind
 		Sfx.at(m, "swing_big" if f.hero == "polyphemus" else "swing", f.global_position, -4)
 		return
@@ -159,8 +171,8 @@ static func _bow(f: Fighter, dt: float) -> void:
 		Sfx.at(f.match_, "arrow", f.global_position, -3)
 		Projectile.launch(f, f.muzzle(), f.aim_dir(), {"dmg": lerpf(w.min, w.dmg, k * k) * (0.7 if f.has("hunt") else 1.0), "speed": lerpf(35.0, w.speed, k), "rad": w.rad, "grav": 5.0, "crit": w.crit, "look": "arrow", "life": 2.5})
 
-static func _strike(f: Fighter) -> void:
-	var w: Dictionary = f.d.fire
+static func _strike(f: Fighter, blow = null) -> void:
+	var w: Dictionary = blow if blow else f.d.fire
 	var m := f.match_
 	var eye := f.chest()
 	var dir := (f.cmd.aim_at - eye).normalized()
@@ -517,6 +529,11 @@ static func cast(f: Fighter, slot: String) -> bool:
 static func tick(f: Fighter, dt: float) -> void:
 	var v := f.vars
 	var m := f.match_
+	if v.has("jab"):
+		v.jab -= dt
+		if v.jab <= 0.0:
+			v.erase("jab")
+			if f.can_act(): _jab(f)
 	if v.ult_t > 0.0: v.ult_t -= dt
 	if v.has("swing"):
 		v.swing -= dt
@@ -572,8 +589,8 @@ static func tick(f: Fighter, dt: float) -> void:
 			elif was: v.erase("bloom")
 		"ah_puch":
 			if v.has("dance"):
-				v.dance -= dt; f.body.root.rotation.y += dt * 22.0
-				if v.dance <= 0.0: v.erase("dance"); f.body.root.rotation.y = 0.0
+				v.dance -= dt; f.body.dance = 0.1
+				if v.dance <= 0.0: v.erase("dance")
 		"achilles":
 			v["broken"] = maxf(0.0, v.get("broken", 0.0) - dt)
 			v["mend"] = maxf(0.0, v.get("mend", 0.0) - dt)

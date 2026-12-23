@@ -1,0 +1,173 @@
+class_name Hands
+extends Node3D
+## Your own arms in first person. Every movement is a target that springs chase, so nothing starts or stops dead.
+# where the hands sit for each model: [arm tilt, weapon tilt, offset, left arm always in view]
+const HOLD := {
+	"zeus": [78, -28, Vector3(0.5, -0.62, -0.75), false], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.5, -0.62, -0.62), false],
+	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.24, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
+	"polyphemus": [66, -38, Vector3(0.72, -0.8, -0.95), false], "medusa": [84, 0, Vector3(0.36, -0.42, -0.62), true], "siren": [78, 0, Vector3(0.3, -0.46, -0.75), true],
+	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.48, -0.66, -0.75), false], "ah_puch": [62, -40, Vector3(0.48, -0.66, -0.75), false]}
+# moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
+const MOVES := {
+	"throw": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.13, -0.1, -0.02, -0.26, -34, 10, 0], [0.32, -0.08, -0.05, -0.2, -30, 9, 0], [0.7, 0.03, 0.05, 0.07, 12, -3, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"thrust": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.13, -0.1, 0.05, -0.34, -12, 6, 8], [0.3, -0.08, 0.04, -0.24, -9, 5, 6], [0.68, 0.02, -0.03, 0.07, 6, -2, -2], [1, 0, 0, 0, 0, 0, 0]]},
+	"wave": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.16, 0.1, -0.16, -16, 18, 10], [0.38, -0.1, 0.05, -0.12, -12, 14, 8], [0.72, 0.04, -0.02, 0.04, 5, -5, -3], [1, 0, 0, 0, 0, 0, 0]]},
+	"fling": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.14, -0.34, 0.08, -0.26, -8, 44, 16], [0.32, -0.38, 0.05, -0.18, -6, 48, 14], [0.66, 0.08, -0.03, 0.08, 4, -14, -6], [1, 0, 0, 0, 0, 0, 0]]},
+	"flick": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.12, -0.07, 0.05, -0.2, -26, 14, 14], [0.3, -0.05, 0.02, -0.14, -20, 11, 9], [0.7, 0.02, 0.02, 0.05, 9, -4, -3], [1, 0, 0, 0, 0, 0, 0]]},
+	"pluck": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.12, -0.1, -0.04, -14, 12, 0], [0.45, -0.07, -0.06, 0, -8, 7, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0, 0.025, 0.03, 4, 0, 4], [1, 0, 0, 0, 0, 0, 0]]},
+	"hiss": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.05, 0.05, -0.12, 8, -8, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, -0.05, 0.05, -0.12, 8, 8, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"loose": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, 0.12, 0.04, 0.2, 12, -14, 0], [0.5, 0.07, 0.02, 0.1, 6, -8, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.16, 0, -0.02, -0.09, -7, 0, -10], [0.5, 0, 0.01, -0.03, 3, 0, 3], [1, 0, 0, 0, 0, 0, 0]]},
+	"stab": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.06, 0.04, 0.26, 4, -6, 0], ["H", -0.16, 0.08, -0.72, -8, 8, 0], ["F", -0.13, 0.06, -0.56, -6, 7, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["H", -0.1, -0.05, 0.12, 0, 8, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"club": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.16, 0.34, 0.22, 42, -16, -12], ["H", -0.42, 0.1, -0.34, -34, 30, 22], ["F", -0.52, 0.02, -0.28, -42, 36, 26], [1, 0, 0, 0, 0, 0, 0]]},
+	"cast": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.26, 0.07, -0.06, 0.12, -6, -6, -6], [0.6, 0.05, -0.04, 0.08, -4, -4, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.1, 0, -0.06, 0.12, -12, 0, 0], [0.28, 0.16, 0.2, -0.24, 22, -6, 0], [0.56, 0.14, 0.17, -0.19, 18, -5, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"sweep": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.24, 0.14, 0.14, 8, -34, -10], ["H", -0.5, 0.16, -0.36, -12, 44, 26], ["F", -0.78, 0.08, -0.2, -14, 60, 30], [1, 0, 0, 0, 0, 0, 0]]},
+	"sweep_left": {"l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.2, 0.12, 0.14, 8, 30, 8], ["H", 0.5, 0.14, -0.34, -8, -42, -20], ["F", 0.7, 0.06, -0.18, -10, -54, -24], [1, 0, 0, 0, 0, 0, 0]], "r": [[0, 0, 0, 0, 0, 0, 0], ["H", 0.14, -0.1, 0.12, 0, -8, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"punch": {"l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.08, 0, 0.2, 0, 8, 0], ["H", 0.36, 0.3, -0.66, 12, -14, -10], ["F", 0.32, 0.26, -0.5, 9, -12, -8], [1, 0, 0, 0, 0, 0, 0]], "r": [[0, 0, 0, 0, 0, 0, 0], ["H", 0.1, -0.08, 0.2, 0, -8, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"claw": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.12, 0.16, 0.16, 26, -16, 0], ["H", -0.2, 0.04, -0.46, -30, 24, 0], ["F", -0.26, -0.06, -0.34, -40, 28, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.12, 0.16, 0.16, 26, 16, 0], ["H", 0.2, 0.04, -0.46, -30, -24, 0], ["F", 0.26, -0.06, -0.34, -40, -28, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"look": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.16, 0.12, 0.02, 14, 26, 24], [0.42, -0.18, 0.14, 0.02, 16, 30, 28], [0.62, -0.12, 0.13, 0, 14, -14, -32], [0.8, -0.1, 0.1, 0, 10, -10, -26], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.06, 0.05, 0, 8, -8, -14], [0.7, 0.05, 0.05, 0, 6, 8, 12], [1, 0, 0, 0, 0, 0, 0]]},
+	"reload": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.04, -0.24, 0.1, -20, 10, 20], [0.5, 0.02, -0.3, 0.1, -26, 14, 28], [0.72, 0.03, -0.2, 0.06, -14, 6, 12], [0.88, 0, 0.05, -0.04, 7, 0, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.08, -0.12, 0.05, -8, -6, 0], [0.6, 0.12, -0.05, -0.04, 6, -10, 0], [0.88, 0, 0.03, 0, 3, 0, 0], [1, 0, 0, 0, 0, 0, 0]]}}
+const PRIMARY := {"zeus": "throw", "hades": "thrust", "poseidon": "thrust", "achilles": "stab", "polyphemus": "club", "hyacinthus": "fling", "hun_batz": "flick", "atalanta": "loose", "medusa": "hiss", "persephone": "wave", "ah_puch": "wave", "pythia": "wave", "siren": "pluck"}
+const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "atalanta": "sweep_left", "siren": "sweep_left"}
+
+## A weight on a spring. `goal` is chased; `v` can be kicked.
+class Spring:
+	var x: Array[float] = []; var v: Array[float] = []; var goal: Array[float] = []
+	var k: float; var c: float
+	func _init(n: int, stiff: float, damp: float) -> void:
+		k = stiff; c = 2.0 * sqrt(stiff) * damp
+		x.resize(n); v.resize(n); goal.resize(n)
+	func run(dt: float) -> void:
+		var n := ceili(dt / 0.005); var h := dt / n
+		for s in n:
+			for i in x.size(): v[i] += ((goal[i] - x[i]) * k - v[i] * c) * h; x[i] += v[i] * h
+
+var f: Fighter
+var arm := {}                    # "r", "l" -> the node that holds that arm
+var rest := {}
+var pose := {"r": Spring.new(6, 1500.0, 0.85), "l": Spring.new(6, 1500.0, 0.85)}
+var sway := Spring.new(3, 130.0, 0.62)     # behind the mouse: turn, pitch, roll
+var body := Spring.new(3, 150.0, 0.5)      # up and down (jumps, landings), forward, side
+var going := 0.0
+var step := 0.0
+var t := 0.0
+var still := 0.0
+var move := ""; var move_t := 0.0; var secs := 1.0; var land_at := 0.3
+var reloading := false
+var old_look := Vector2.ZERO
+var was_air := false
+var fall := 0.0
+var left_shown := 0.0
+
+func build(who: Fighter) -> void:
+	if f and f.body.acted.is_connected(act): f.body.acted.disconnect(act)
+	f = who
+	for c in get_children(): c.queue_free()
+	arm.clear(); move = ""; reloading = false
+	var h: Array = HOLD[f.d.model]
+	var src := Art.model(f.d.model)
+	var k: float = minf(f.d.h, 2.2) / (float(f.d.top) / 16.0)
+	for side in ["r", "l"]:
+		var a := src.find_child("arm_right" if side == "r" else "arm_left", true, false) as Node3D
+		if a == null: continue
+		a.get_parent().remove_child(a); a.owner = null
+		var hold := Node3D.new(); add_child(hold); hold.add_child(a); arm[side] = hold
+		a.position = Vector3.ZERO; a.rotation = Vector3(deg_to_rad(h[0]), 0, 0); a.scale = Vector3.ONE * k * 0.9
+		var o: Vector3 = h[2]
+		rest[side] = (o if side == "r" else Vector3(-o.x if o.x > 0.2 else -0.3, o.y, o.z)) + Vector3(0, 0, 0.12)
+		var weapon := a.find_child("weapon", true, false) as Node3D
+		if weapon: weapon.rotation.x = deg_to_rad(-h[0] + h[1])
+		for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
+			x.owner = null; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			x.set_meta("fp", true)
+			for i in x.mesh.get_surface_count():
+				var mt := (x.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
+				mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; mt.roughness = 1.0
+				x.set_surface_override_material(i, mt)
+	src.queue_free()
+	f.body.acted.connect(act)
+	raise()
+
+func raise() -> void:   # come up from below: after choosing a hero, and after coming back
+	body.x[0] = -0.7; body.v[0] = 0.0; still = 0.0; move = ""; left_shown = 0.0
+
+func act(kind: String, long: float, hit_at: float) -> void:
+	var now: String = {"attack": PRIMARY[f.d.model], "cast": "cast", "melee": JAB.get(f.d.model, "sweep")}[kind]
+	move = now; move_t = 0.0; still = 0.0; secs = maxf(long, 0.16); land_at = clampf(hit_at / secs, 0.1, 0.6)
+	body.v[1] -= 0.5 if kind == "attack" else 0.9
+
+## a smooth curve through the keys, with no corners where they meet
+func key(keys: Array, at: float) -> Array:
+	var when := func(i: int) -> float:
+		var w = keys[i][0]
+		return w if not w is String else {"W": land_at * 0.55, "H": land_at, "F": minf(land_at + 0.14, 0.85)}[w]
+	var i := 0
+	while i < keys.size() - 2 and at > when.call(i + 1): i += 1
+	var a: float = when.call(i); var b: float = when.call(i + 1); var gap := maxf(b - a, 0.001); var u := clampf((at - a) / gap, 0, 1)
+	var out := []
+	for j in range(1, 7):
+		var p: float = keys[i][j]; var q: float = keys[i + 1][j]; var ma := 0.0; var mb := 0.0
+		if i > 0: ma = _slope(p - float(keys[i - 1][j]), a - when.call(i - 1), q - p, gap) * gap
+		if i + 2 < keys.size(): mb = _slope(q - p, gap, float(keys[i + 2][j]) - q, when.call(i + 2) - b) * gap
+		var u2 := u * u; var u3 := u2 * u
+		out.append((2 * u3 - 3 * u2 + 1) * p + (u3 - 2 * u2 + u) * ma + (3 * u2 - 2 * u3) * q + (u3 - u2) * mb)
+	return out
+func _slope(d0: float, t0: float, d1: float, t1: float) -> float:   # flat at a turning point, so it never overshoots a key
+	if d0 * d1 <= 0.0: return 0.0
+	var a := d0 / maxf(t0, 0.001); var b := d1 / maxf(t1, 0.001)
+	return signf(a) * minf(absf(a + b) * 0.5, 3.0 * minf(absf(a), absf(b)))
+
+func run(dt: float, look: Vector2) -> void:
+	t += dt; still += dt
+	# --- the mouse: hands trail behind the view and catch up
+	var turn := Vector2(wrapf(look.x - old_look.x, -PI, PI), look.y - old_look.y) / maxf(dt, 0.001); old_look = look
+	sway.goal[0] = clampf(turn.x * 0.022, -0.11, 0.11); sway.goal[1] = clampf(turn.y * 0.02, -0.09, 0.09)
+	# --- the feet
+	var local := f.velocity.rotated(Vector3.UP, -look.x); var v := Vector2(local.x, local.z).length()
+	going = lerpf(going, clampf(v / 5.5, 0, 1.25) if f.grounded and f.dash_t <= 0.0 else 0.0, 1.0 - exp(-dt * 9.0))
+	step += dt * (3.0 + v * 1.0) * (1.0 if going > 0.03 else 0.0)
+	sway.goal[2] = clampf(-local.x * 0.009, -0.07, 0.07)
+	body.goal[0] = clampf(-f.velocity.y * 0.007, -0.05, 0.07) if not f.grounded else 0.0
+	body.goal[1] = clampf(local.z * 0.004, -0.04, 0.04) + (0.13 if f.dash_t > 0.0 else 0.0); body.goal[2] = clampf(-local.x * 0.003, -0.025, 0.025)
+	if f.grounded and was_air: body.v[0] -= clampf(-fall * 0.17, 0.0, 2.4)
+	elif not f.grounded and not was_air and f.velocity.y > 3.0: body.v[0] -= 0.55
+	was_air = not f.grounded
+	if was_air: fall = f.velocity.y
+	sway.run(dt); body.run(dt)
+	# --- what the hands are doing
+	if f.reloading > 0.0 and not reloading: reloading = true; move = "reload"; move_t = 0.0; secs = f.reloading
+	elif f.reloading <= 0.0: reloading = false
+	if v > 0.5 or turn.length() > 0.4 and still > 2.0 and move != "look" or f.draw > 0.0 or f.vars.get("blocking", false): still = minf(still, 1.0)
+	if move == "look" and still < 2.0: move = ""
+	if still > 7.0 and move == "": move = "look"; move_t = 0.0; secs = 3.4; still = 2.5
+	if move:
+		move_t += dt / secs
+		if move_t >= 1.0: move = ""
+	if v > 0.5 and move == "look": move = ""
+	var always: bool = HOLD[f.d.model][3]
+	var wants: bool = always or (move != "" and move != "reload" and move != "look" and MOVES[move].has("l") and move_t < 0.8)
+	left_shown = move_toward(left_shown, 1.0 if wants else 0.0, dt * (9.0 if wants else 4.0))
+	var blocking: bool = f.vars.get("blocking", false)
+	var calm := 1.0 - clampf(going, 0, 1)
+	for side: String in arm:
+		var p: Spring = pose[side]
+		var g := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+		if move and MOVES[move].has(side): g = key(MOVES[move][side], move_t)
+		if f.draw > 0.0 and move == "":   # the bowstring
+			var pull := f.draw * f.draw * (3.0 - 2.0 * f.draw)
+			if side == "r": g = [0.03 * pull, 0.03 * pull, 0.34 * pull, 4 * pull, -8 * pull, 0]
+			else: g = [0.02 * pull, 0.03 * pull, -0.05 * pull, 0, 0, -7 * pull]
+			g[1] += sin(t * 31.0) * 0.0025 * float(f.draw >= 1.0)
+		if blocking and side == "l": g = [0.3, 0.24, -0.1, 4, -10, 0]
+		if blocking and side == "r": g = [0.1, -0.1, 0.14, -8, -6, 0]
+		for i in 6: p.goal[i] = g[i]
+		p.run(dt)
+		var s := 1.0 if side == "r" else -1.0; var lag := 0.0 if side == "r" else 0.9
+		var breath := Vector3(sin(t * 0.8 + lag) * 0.005, sin(t * 1.7 + lag) * 0.009, 0) * (0.35 + 0.65 * calm)
+		var walk := Vector3(cos(step + lag * 0.4) * 0.02, sin(step * 2.0 + lag * 0.4) * 0.013, 0) * going
+		var n: Node3D = arm[side]
+		var hide := 0.0 if always or side == "r" else 1.0 - left_shown * left_shown * (3.0 - 2.0 * left_shown)
+		n.position = rest[side] + Vector3(p.x[0], p.x[1] - hide * 0.75, p.x[2]) + breath + walk
+		n.rotation = Vector3(deg_to_rad(p.x[3]) + sin(t * 1.7 + 0.5 + lag) * 0.012 * calm + sin(step * 2.0 + 0.8) * 0.014 * going, deg_to_rad((8.0 if side == "r" else -10.0) + p.x[4]), deg_to_rad(p.x[5]) + s * cos(step + 0.6) * 0.02 * going)
+		n.visible = hide < 0.98
+	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
+	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)
