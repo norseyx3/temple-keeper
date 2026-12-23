@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.258: Reduce flashing option (iteration)
+- **Reduce flashing:** a new option for players sensitive to flashing light. Lightning (yours and the storm's) glows much less brightly and fades more slowly, the red Throne-danger glow stays steady instead of pulsing, and the minimap's event marker stays lit instead of blinking. Screen shake keeps its own option.
+
 ## v0.4.257: Codex (iteration)
 - **Codex:** a new Codex (title screen, and the pause menu in game) lists every follower, Tidecaller, room, trap and power with its numbers (health, damage, reach, swing speed, wages, costs, keys) and a short note on what it does. The numbers are read from the game's settings, so they stay right after balance changes. Tidecaller numbers are for temple level 1 on Normal; they get tougher on later levels.
 

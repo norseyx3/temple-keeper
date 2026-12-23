@@ -2404,7 +2404,7 @@ func _tick_vignette(delta: float) -> void:
 	var hurt := 1.0 - throne_hp / maxf(1.0, Config.THRONE_HP)
 	var want := clampf((hurt - 0.65) / 0.35, 0.0, 1.0)   # starts below 35% health
 	_vignette_t += delta / maxf(Engine.time_scale, 0.01)
-	var pulse := 0.75 + 0.25 * sin(_vignette_t * 4.0)
+	var pulse := 0.85 if Settings.calm_flashes else 0.75 + 0.25 * sin(_vignette_t * 4.0)
 	_vignette.modulate.a = move_toward(_vignette.modulate.a, want * pulse, delta * 2.0)
 
 func _process(delta: float) -> void:

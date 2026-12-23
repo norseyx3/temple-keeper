@@ -625,7 +625,7 @@ func _draw_minimap() -> void:
 	if not game.zeus.dead:
 		_dot(game.zeus.cell(), Color(1, 1, 1))
 	# Flash a box around the latest event.
-	if game.event_ping > 0.0 and int(game.event_ping * 4.0) % 2 == 0:
+	if game.event_ping > 0.0 and (Settings.calm_flashes or int(game.event_ping * 4.0) % 2 == 0):
 		var ev := GameMap.world_to_cell(game.last_event_at)
 		for i in range(-3, 4):
 			for d in [Vector2i(i, -3), Vector2i(i, 3), Vector2i(-3, i), Vector2i(3, i)]:

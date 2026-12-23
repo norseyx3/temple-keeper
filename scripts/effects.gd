@@ -33,11 +33,13 @@ static func lightning(parent: Node, at: Vector3) -> void:
 	root.add_child(bolt)
 	var light := OmniLight3D.new()
 	light.light_color = Color(0.7, 0.8, 1.0)
-	light.light_energy = 8.0
+	light.light_energy = 1.5 if Settings.calm_flashes else 8.0   # Reduce flashing (v0.4.258)
 	light.omni_range = 8.0
 	light.position.y = 1.0
 	root.add_child(light)
-	_fade_out(parent, root, mat, light, 0.4)
+	if Settings.calm_flashes:
+		mat.albedo_color.a = 0.6
+	_fade_out(parent, root, mat, light, 0.7 if Settings.calm_flashes else 0.4)
 
 static func ring(parent: Node, at: Vector3, radius: float, color := Color(0.7, 0.85, 1.0, 0.9)) -> void:
 	var mi := MeshInstance3D.new()
