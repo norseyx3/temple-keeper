@@ -76,7 +76,7 @@ static func find_folder() -> String:
 
 
 ## Forget everything, so changed files are read again (F5 in the game).
-static func reload() -> void:
+static func forget() -> void:
 	cache.clear()
 
 

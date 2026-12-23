@@ -97,7 +97,7 @@ func _run() -> void:
 	for e: Array in [["foes/mourner", 768, 144], ["foes/mourner_typo", 192, 144], ["tiles/ground", 48, 48], ["tiles/ground_2", 48, 48], ["tiles/top", 48, 48], ["hyacinth/idle", 128, 128]]:
 		Image.create(e[1], e[2], false, Image.FORMAT_RGBA8).save_png(dir.path_join(e[0] + ".png"))
 	art.folder = dir
-	art.reload()
+	art.forget()
 	ok(art.frames(art.get_tex("foes/mourner"), art.FOE_BOX) == 4, "a strip of four frames")
 	ok(art.hero("dash", true) != null, "one picture of him does for every pose")
 	ok(art.tile("moon", "ground", 0.9) == art.get_tex("tiles/ground_2"), "tile variants are mixed in")
@@ -111,7 +111,7 @@ func _run() -> void:
 	ok(FileAccess.file_exists(dir.path_join("_check.txt")) and main.ui.small.begins_with("Art read again: 4 fine, 2"), "F5 reads the folder again (%s)" % main.ui.small)
 	await wait(20)
 	art.folder = "/nowhere"
-	art.reload()
+	art.forget()
 
 	# Striking: damage, memory, death, obols
 	await at("wake", 34, 13)

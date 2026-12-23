@@ -920,7 +920,7 @@ func _draw_lane(n: Node2D, s: Dictionary) -> void:
 
 ## F5: read the art folder again and write down what was found in it.
 func reload_art() -> void:
-	Art.reload()
+	Art.forget()
 	terrain.redraw()
 	backdrop.setup(pal, Vector2(grid.w, grid.h) * T, over)
 	if not DirAccess.dir_exists_absolute(Art.find_folder()):

@@ -1,5 +1,8 @@
 # Bloom Below changelog
 
+## v0.11.1: F5 Works (2026-12-23)
+- Fixed: pressing F5 to read the art folder again did not work in v0.11.0.
+
 ## v0.11.0: Your Own Pictures (2026-12-23)
 - Every person, foe, boss, tile, backdrop, keepsake and prop can now be replaced with a PNG. Put it in the `art` folder beside the game with the right name, and press F5 to see it straight away.
 - An art guide lists every name and size, and the game's own drawings come as templates to paint over.

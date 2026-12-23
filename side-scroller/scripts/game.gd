@@ -1,7 +1,7 @@
 extends Node
 ## Everything that lasts between rooms: health, abilities, what's been found, saving.
 
-const VERSION := "0.11.0"
+const VERSION := "0.11.1"
 const SETTINGS := "user://bloom_settings.json"
 const START_ROOM := "wake"
 
