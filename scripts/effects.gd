@@ -17,6 +17,38 @@ static func _fade_out(parent: Node, node: Node3D, mat: StandardMaterial3D, light
 		tw.tween_property(light, "light_energy", 0.0, time)
 	tw.chain().tween_callback(node.queue_free)
 
+static var _star: Texture2D = null
+
+## A tiny four-pointed twinkle, for gold seams catching the light (v0.4.282).
+static func glint(parent: Node, at: Vector3, c := Color(1.0, 0.9, 0.5)) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	if _star == null:
+		var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		for y in 16:
+			for x in 16:
+				var dx := absf(x - 7.5)
+				var dy := absf(y - 7.5)
+				var a := clampf(1.0 - minf(dx, dy) / 1.6, 0.0, 1.0) * clampf(1.0 - maxf(dx, dy) / 8.0, 0.0, 1.0)
+				a = maxf(a, clampf(1.0 - Vector2(dx, dy).length() / 3.0, 0.0, 1.0))
+				img.set_pixel(x, y, Color(1, 1, 1, a))
+		_star = ImageTexture.create_from_image(img)
+	var sp := Sprite3D.new()
+	sp.texture = _star
+	sp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sp.shaded = false
+	sp.modulate = c
+	sp.pixel_size = 0.028
+	sp.no_depth_test = false
+	sp.position = at
+	sp.scale = Vector3.ONE * 0.1
+	parent.add_child(sp)
+	var tw := sp.create_tween()
+	tw.tween_property(sp, "scale", Vector3.ONE, 0.18)
+	tw.parallel().tween_property(sp, "rotation:z", 0.6, 0.45)
+	tw.tween_property(sp, "scale", Vector3.ONE * 0.05, 0.27)
+	tw.tween_callback(sp.queue_free)
+
 static var _fx_tex := {}
 
 ## Hya's effect pictures (v0.4.277): art/effects/<name>.png, or null.

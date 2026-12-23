@@ -2438,6 +2438,7 @@ func _tick_hover_ring() -> void:
 	((_hover_ring.mesh as TorusMesh).material as StandardMaterial3D).albedo_color = col
 
 var _drip_in := 4.0
+var _glint_in := 1.0
 var _ambient: AudioStreamPlayer = null
 
 ## Cave ambience (v0.4.264): a water drop now and then somewhere near the camera, and
@@ -2457,6 +2458,20 @@ func _tick_ambience(delta: float) -> void:
 			_ambient.volume_db = Settings.volume_db() - 12.0
 			_ambient.finished.connect(_ambient.play)
 			_ambient.play()
+	_glint_in -= delta
+	if _glint_in <= 0.0:
+		_glint_in = 0.25
+		var gc := GameMap.world_to_cell(rig.position) + Vector2i(_rng.randi_range(-9, 9), _rng.randi_range(-6, 6))
+		if map.in_bounds(gc) and map.is_revealed(gc):
+			var gt := map.get_tile(gc)
+			if gt == Tiles.GOLD or gt == Tiles.ORICHALCUM:
+				var side := Vector3(_rng.randf_range(-0.45, 0.45), _rng.randf_range(0.2, Config.WALL_HEIGHT + 0.02), _rng.randf_range(-0.45, 0.45))
+				if side.y < Config.WALL_HEIGHT:   # on a wall face: push it out to the edge
+					if absf(side.x) > absf(side.z):
+						side.x = signf(side.x) * 0.52
+					else:
+						side.z = signf(side.z) * 0.52
+				Effects.glint(self, GameMap.cell_to_world(gc) + side, Color(1.0, 0.9, 0.5) if gt == Tiles.GOLD else Color(0.6, 1.0, 0.9))
 	_drip_in -= delta
 	if _drip_in > 0.0 or not Biomes.current in ["temple", "underwater", "snow"]:
 		return

@@ -362,6 +362,19 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "glint":
+		var best := Vector2i(-1, -1)
+		for y in main.map.height:
+			for x in main.map.width:
+				if main.map.get_tile(Vector2i(x, y)) == Tiles.GOLD and main.map.is_revealed(Vector2i(x, y)) and best.x < 0:
+					best = Vector2i(x, y)
+		if best.x >= 0:
+			main.rig.position = GameMap.cell_to_world(best)
+			main.rig.zoom = 6.0
+			for i in 6:
+				Effects.glint(main, GameMap.cell_to_world(best) + Vector3(randf_range(-0.5, 0.5), Config.WALL_HEIGHT + 0.05, randf_range(-0.5, 0.5)))
+		for i in 8:
+			await process_frame
 	if args.size() > 1 and args[1] == "statue":
 		for i in 3:
 			var e = main.spawn_enemy(Enemy.Kind.RAIDER, GameMap.world_to_cell(main.rig.position) + Vector2i(i - 1, 1))
