@@ -134,6 +134,8 @@ func setup(g: Node) -> void:
 	for item in [["Resume", func(): game.toggle_pause()],
 			["Save game (F5)", func(): game.quicksave()],
 			["Load game (F9)", func(): game.quickload()],
+			["Save to a slot...", func(): _open_slots(true)],
+			["Load a slot...", func(): _open_slots(false)],
 			["Help (F1)", func(): game.toggle_help()],
 			["Options", func(): _open_options()],
 			["Title screen", func(): game.to_title()]]:
@@ -330,6 +332,54 @@ func _open_options() -> void:
 		if is_instance_valid(_pause_menu):
 			_pause_menu.visible = get_tree().paused)
 	get_parent().add_child(opts)
+
+## Five save slots (v0.4.239): pick one to save into or load from.
+func _open_slots(saving: bool) -> void:
+	_pause_menu.visible = false
+	var panel := PanelContainer.new()
+	panel.name = "SlotsPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -260
+	panel.offset_right = 260
+	panel.offset_top = -170
+	panel.offset_bottom = 170
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var t := Label.new()
+	t.text = "Save to a slot" if saving else "Load a slot"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 22)
+	UiArt.titled(t)
+	box.add_child(t)
+	var close := func():
+		panel.queue_free()
+		if is_instance_valid(_pause_menu):
+			_pause_menu.visible = get_tree().paused
+	for i in range(1, SaveGame.SLOTS + 1):
+		var b := Button.new()
+		b.text = SaveGame.slot_label(i)
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(0, 36)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var empty := SaveGame.read(SaveGame.slot_path(i)).is_empty()
+		b.disabled = not saving and empty
+		b.pressed.connect(func():
+			close.call()
+			if saving:
+				game.save_slot(i)
+			else:
+				game.load_slot(i))
+		box.add_child(b)
+	var back := Button.new()
+	back.text = "Back"
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(close)
+	box.add_child(back)
+	get_parent().add_child(panel)
 
 func set_paused(p: bool) -> void:
 	_pause_label.visible = p

@@ -3178,6 +3178,23 @@ func quickload() -> void:
 	if d.is_empty():
 		announce("No saved game yet (F5 saves).", Color(1.0, 0.7, 0.5))
 		return
+	load_save(d)
+
+## Save slots (v0.4.239): five named saves besides the quicksave and autosave.
+func save_slot(i: int) -> void:
+	if watching:
+		return
+	var ok := SaveGame.write(self, SaveGame.slot_path(i))
+	announce(("Saved in slot %d." % i) if ok else "Could not save the game.", Color(0.8, 0.9, 1.0))
+
+func load_slot(i: int) -> void:
+	var d := SaveGame.read(SaveGame.slot_path(i))
+	if d.is_empty():
+		announce("Slot %d is empty." % i, Color(1.0, 0.7, 0.5))
+		return
+	load_save(d)
+
+func load_save(d: Dictionary) -> void:
 	pending_load = d
 	level = int(d.get("level", 1))
 	map_seed = int(d.get("map_seed", 0))

@@ -350,8 +350,12 @@ func _run() -> void:
 			foes[i].take_damage(foes[i].max_hp * blows[i] + 0.001, main.zeus)
 		for i in int(OS.get_environment("RAGDOLL_FRAMES") if OS.get_environment("RAGDOLL_FRAMES") != "" else "24"):
 			await process_frame
-	if args.size() > 1 and args[1] == "paused":
+	if args.size() > 1 and args[1] in ["paused", "slots"]:
 		main.toggle_pause()
+		if args[1] == "slots":
+			main.save_slot(1)
+			await process_frame
+			main.panel._open_slots(false)
 	if args.size() > 1 and args[1] == "relic":
 		main.map.reveal_all()
 		var rc: Vector2i = main.map.relics.keys()[0]

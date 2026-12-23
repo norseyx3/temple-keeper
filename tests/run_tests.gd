@@ -239,6 +239,7 @@ func _run() -> void:
 	_shake(main)
 	_photo(main)
 	_gamepad(main)
+	_slots(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -2256,6 +2257,17 @@ func _ragdoll(main) -> void:
 			r2.queue_free()
 		Models.dir_override = ""
 		Models.clear_cache()
+
+func _slots(main) -> void:
+	## v0.4.239: five save slots.
+	var p := SaveGame.slot_path(5)
+	if FileAccess.file_exists(p):
+		DirAccess.remove_absolute(p)
+	check(SaveGame.slot_label(5).ends_with("empty"), "An unused slot says it's empty")
+	main.save_slot(5)
+	check(SaveGame.slot_label(5).contains("level %d" % main.level), "A used slot shows the level (%s)" % SaveGame.slot_label(5))
+	check(int(SaveGame.read(p).get("level", 0)) == main.level, "and holds the game")
+	DirAccess.remove_absolute(p)
 
 func _gamepad(main) -> void:
 	## v0.4.238: stick dead zone and curve; pad-held actions count as keys.

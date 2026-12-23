@@ -67,6 +67,7 @@ static func capture(g) -> Dictionary:
 		"objectives_done": done,
 		"blessings": Blessings.active.keys(),
 		"camera": [g.rig.position.x, g.rig.position.z],
+		"play_time": float(g.stats.get("time", 0.0)),
 	}
 
 const AUTO_PATH := "user://autosave.json"   # written every few minutes (v0.4.197)
@@ -75,8 +76,27 @@ static func write(g, path := PATH) -> bool:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(capture(g)))
+	var d := capture(g)
+	d["saved_at"] = int(Time.get_unix_time_from_system())
+	f.store_string(JSON.stringify(d))
 	return true
+
+const SLOTS := 5
+
+static func slot_path(i: int) -> String:
+	return "user://save_slot_%d.json" % i
+
+## One line about a slot for the Save/Load list, or "Empty".
+static func slot_label(i: int) -> String:
+	var d := read(slot_path(i))
+	if d.is_empty():
+		return "Slot %d: empty" % i
+	var when := ""
+	if d.has("saved_at"):
+		when = Time.get_datetime_string_from_unix_time(int(d["saved_at"]) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60, true).substr(0, 16)
+	var mins := int(float(d.get("play_time", 0.0)) / 60.0)
+	var where := "custom map" if str(d.get("custom_map", "")) != "" else "level %d" % int(d.get("level", 1))
+	return "Slot %d: %s, %d min in   %s" % [i, where, mins, when]
 
 ## The newer of the quicksave and the autosave, or {}.
 static func latest() -> Dictionary:
