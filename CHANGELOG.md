@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.244: Level chart (iteration)
+- **Level chart:** the win/lose screen now shows a small line chart of how many followers you had and how many Tidecallers were on the map over the level (sampled every 30 seconds), so you can see when a raid turned the tide. Levels shorter than a minute skip it.
+
 ## v0.4.243: Throne danger glow (iteration)
 - **Throne in danger:** when your Throne drops below 35% health, a red glow pulses at the edges of the screen, stronger the lower it gets, so you notice even while busy elsewhere. It fades out once the Throne is safe again (it can't be repaired, so it stays while the Throne is low). Screenshot mode `danger`.
 

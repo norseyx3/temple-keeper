@@ -2317,6 +2317,8 @@ func _tick_economy(delta: float) -> void:
 	var store := treasury_store()
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
+var history: Array = []   # [seconds, followers, enemies, offerings] every 30 s, for the end chart (v0.4.244)
+var _history_in := 0.0
 var _vignette: TextureRect = null
 var _vignette_t := 0.0
 
@@ -2401,6 +2403,10 @@ func _process(delta: float) -> void:
 			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Keys.power_key(p)], Color(0.6, 0.85, 1.0))
 	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
+	_history_in -= delta
+	if _history_in <= 0.0:
+		_history_in = 30.0
+		history.append([stats["time"], followers.size(), enemies.size(), offerings])
 	stats["most_followers"] = maxi(stats["most_followers"], followers.size())
 	_update_hud(delta)
 	var mp := get_viewport().get_mouse_position()
@@ -3814,6 +3820,12 @@ func _show_end_screen() -> void:
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	box.add_child(st)
+	if history.size() >= 2:
+		history.append([stats["time"], followers.size(), enemies.size(), offerings])
+		var chart := HistoryChart.new()
+		chart.samples = history
+		chart.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(chart)
 	if result == "won" and custom_map.is_empty():   # records are for the standard temples only
 		var rec := Settings.submit_time(level, stats["time"])
 		var rl := Label.new()
