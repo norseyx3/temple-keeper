@@ -13,6 +13,7 @@ var gone := false
 var face := -1.0
 var glow: Node2D
 var mirror: Node2D          # someone seen in the water
+var said := false
 var hits := 3
 var beat := 0.0              # how hard a drum was just struck
 
@@ -35,6 +36,7 @@ func setup(k: String, a: String, p: Vector2, id: String) -> void:
 		mirror.draw.connect(func() -> void: Figure.stand(mirror, "apollo", t, face, main.ui.speaker == "apollo"))
 		add_child(mirror)
 	z_index = 1 if kind in ["person", "bench"] else 2
+	if kind == "arch": z_index = 0
 
 
 ## What pressing up here does, or "" for nothing.
@@ -89,6 +91,10 @@ func tick(dt: float) -> void:
 	beat = maxf(0.0, beat - dt * 4.0)
 	if kind == "person":
 		face = 1.0 if main.player.m.pos.x > pos.x else -1.0
+	if kind == "arch" and not said and main.playing and absf(main.player.m.pos.x - pos.x) < 40 and absf(main.player.m.pos.y - pos.y) < 90:
+		said = true
+		main.ui.say_small(Story.GATES[int(arg) - 1])
+		Sfx.play("gate", 0.35, 0.8 - 0.05 * int(arg))
 	if kind == "bloom" and main.player.m.pos.distance_to(pos) < 60.0:
 		gone = true
 		G.obols += G.lost_obols
@@ -119,8 +125,27 @@ func _draw() -> void:
 		"petal": _petal(Vector2(0, -34 + sin(t * 2) * 4), 1.0)
 		"notch": _knot()
 		"urn": _urn()
+		"arch": _arch()
 		"bloom": _bloom()
 		"pile": _pile()
+
+
+## One of the seven gates: lapis brick, a dark way through, rows of rosettes.
+func _arch() -> void:
+	var blue := Color("22407e")
+	Ink.blob(self, PackedVector2Array([Vector2(-92, 0), Vector2(-92, -176), Vector2(92, -176), Vector2(92, 0), Vector2(46, 0), Vector2(46, -92), Vector2(32, -122), Vector2(0, -136), Vector2(-32, -122), Vector2(-46, -92), Vector2(-46, 0)]), blue, LINE, 2.6)
+	for y in 11:
+		for k: int in [-1, 1]:
+			draw_line(Vector2(k * 48, -8 - y * 15), Vector2(k * 91, -8 - y * 15), blue.darkened(0.3), 1.2)
+	draw_polyline(PackedVector2Array([Vector2(-46, 0), Vector2(-46, -92), Vector2(-32, -122), Vector2(0, -136), Vector2(32, -122), Vector2(46, -92), Vector2(46, 0)]), Color("e0b050"), 4.0, true)
+	for k in 9:
+		var p := Vector2(-80 + k * 20, -162)
+		for q in 6: draw_circle(p + Vector2.from_angle(TAU * q / 6) * 4.4, 2.6, Color("f4ead0"), true, -1.0, true)
+		draw_circle(p, 2.4, Color("e0b050"), true, -1.0, true)
+	for k: int in [-1, 1]:      # as many wedges as gates so far
+		for q in int(arg):
+			var w := Vector2(k * 69 - 4, -140 + q * 18)
+			draw_colored_polygon(PackedVector2Array([w, w + Vector2(11, 3), w + Vector2(3, 12)]), Color("e0b050"))
 
 
 func _bench() -> void:
@@ -189,6 +214,10 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 			for k: int in [-1, 0, 1]:
 				ci.draw_line(p + Vector2(k * 4, 11) * s, p + Vector2(k * 6 + 2, -8 - 3 * absi(k)) * s, Color("8fcf7a"), 2.4 * s, true)
 				Ink.blob(ci, Ink.oval(p + Vector2(k * 6 + 2, -7 - 3 * absi(k)) * s, 2.4 * s, 4.6 * s, 0.0, 10), Color("b98a55"))
+		"skin":
+			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(-9, 4) * s, p + Vector2(-5, -5) * s, p + Vector2(4, -6) * s, p + Vector2(9, 3) * s, p + Vector2(4, 10) * s, p + Vector2(-5, 10) * s]), 2), Color("b5793f"), LINE)
+			ci.draw_line(p + Vector2(4, -6) * s, p + Vector2(8, -11) * s, Color("e8c890"), 3.4 * s, true)
+			Ink.blob(ci, Ink.oval(p + Vector2(0, 4) * s, 2.6 * s, 3.6 * s, 0.0, 10), Color("6fd0e8"))
 		"fruit":
 			Ink.blob(ci, Ink.oval(p + Vector2(0, 2) * s, 8.5 * s, 9 * s, 0.0, 20), Color("e2563f"), LINE)
 			Ink.blob(ci, Ink.oval(p + Vector2(4, -8) * s, 5 * s, 2.4 * s, -0.5, 10), Color("8fcf7a"))

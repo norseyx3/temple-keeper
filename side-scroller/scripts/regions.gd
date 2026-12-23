@@ -46,6 +46,12 @@ const ALL := {
 		"ink": Color("140c1e"), "rim": Color("ffd98a"), "grass": Color("6a4a8a"), "bloom": Color("a98bff"),
 		"mote": Color("ffe9b0"), "scene": "meadow", "music": "thread",
 	},
+	"kur": {
+		"name": "Kurnugi, the Land of No Return",
+		"sky_top": Color("120a10"), "sky_low": Color("7a4a34"), "fog": Color("a8704c"),
+		"ink": Color("0e0809"), "rim": Color("e8b878"), "grass": Color("4a2f2a"), "bloom": Color("4f7fd0"),
+		"mote": Color("e8c898"), "scene": "kur", "music": "kur",
+	},
 	"flower": {
 		"name": "Tamoanchan, House of Flowers",
 		"sky_top": Color("062025"), "sky_low": Color("2f9a78"), "fog": Color("62c79a"),

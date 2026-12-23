@@ -325,7 +325,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58, "asushunamir": 1.22}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -824,11 +824,11 @@ func _satchel() -> void:
 		if G.flag("power:" + id):
 			text(Vector2(90, y), Story.POWERS[id].name, 20, PALE, 0, 0.0, bold_font)
 			para(Vector2(90, y + 5), keys(Story.POWERS[id].how), 16, DIM, 350)
-			y += 82
+			y += 75
 	if y < 180.0:
 		para(Vector2(90, 156), "A bronze discus, and a wound that glows when it rains.", 18, DIM, 340)
-	text(Vector2(90, 610), "Torn petals   %d of 3" % G.petals, 18, PALE)
-	text(Vector2(90, 638), "Time   %d:%02d" % [int(G.play_time) / 3600, int(G.play_time) / 60 % 60], 18, PALE)
+	text(Vector2(90, 640), "Torn petals   %d of 3" % G.petals, 18, PALE)
+	text(Vector2(90, 666), "Time   %d:%02d" % [int(G.play_time) / 3600, int(G.play_time) / 60 % 60], 18, PALE)
 	# Keepsakes on the right
 	text(Vector2(520, 140), "Keepsakes", 22, GOLD, 0, 0.0, bold_font)
 	for i in G.notches:

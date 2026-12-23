@@ -112,6 +112,24 @@ class Layer:
 					Ink.limb(self, Vector2(x, y), top, 15, 6, c)
 					for k in 4:
 						Ink.blob(self, Ink.oval(top + Vector2(k * 38 - 10, -k * 6), 74 - 9 * k, 17 - 2 * k, -0.12, 16), c)
+			"kur":
+				if r < 0.6:       # city towers with stepped battlements and a dark gate
+					var w := 88.0 + 40.0 * r
+					var tall := 330.0 + 330.0 * Ink.h(i, 5, index)
+					draw_rect(Rect2(x - w, y - tall, w * 2, tall), c)
+					for k in 5:
+						var bx := x - w + (k + 0.5) * w * 0.4
+						draw_rect(Rect2(bx - w * 0.14, y - tall - 20, w * 0.28, 22), c)
+						draw_rect(Rect2(bx - w * 0.07, y - tall - 36, w * 0.14, 20), c)
+					var gate := c.darkened(0.45)
+					draw_rect(Rect2(x - w * 0.36, y - tall * 0.42, w * 0.72, tall * 0.42), gate)
+					draw_circle(Vector2(x, y - tall * 0.42), w * 0.36, gate, true, -1.0, true)
+					for k in 9:
+						draw_circle(Vector2(x - w + (k + 0.5) * w * 2 / 9.0, y - tall + 26), 6.0, c.lerp(Color("4f7fd0"), 0.45), true, -1.0, true)
+				else:             # the long wall between them
+					draw_rect(Rect2(x - 190, y - 210, 380, 210), c)
+					for k in 7:
+						draw_rect(Rect2(x - 186 + k * 56, y - 232, 32, 24), c)
 			"garden":
 				var tall := 240.0 + 280.0 * r
 				var stem := Ink.curve(Vector2(x, y), Vector2(x - 30, y - tall * 0.5), Vector2(x + 50, y - tall * 0.7), Vector2(x + 20, y - tall))

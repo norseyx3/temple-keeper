@@ -80,6 +80,8 @@ func setup(k: String, p: Vector2) -> void:
 			hp = 15; hw = 16; tall = 62; worth = 6
 		"thrower":
 			hp = 30; hw = 17; tall = 70; worth = 12
+		"plumed":
+			hp = 25; hw = 16; tall = 56; worth = 9
 		"cempa":
 			hp = 20; hw = 21; tall = 50; worth = 8
 	position = pos
@@ -134,6 +136,7 @@ func tick(dt: float) -> void:
 		"gull": _gull(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"whirl": _whirl(dt, to)
 		"thrower": _thrower(dt, to)
+		"plumed": _plumed(dt, to)
 	position = pos
 	if touch > 0 and hurts().intersects(pl.hurtbox()):
 		pl.hurt(touch, pos.x)
@@ -441,6 +444,41 @@ func _nameless(dt: float, to: Vector2) -> void:
 	fall(dt, vx)
 
 
+## The dead of Kurnugi, dressed in feathers. They leap, hang in the air, come
+## down on you, and then stop to eat the dust.
+func _plumed(dt: float, to: Vector2) -> void:
+	var vx := 0.0
+	match state:
+		"idle":
+			vx = face * 46.0
+			if ledge_ahead() or grid.hit_x == face: face = -face; vx = 0.0
+			if absf(to.x) < 360 and absf(to.y) < 150 and st > 0.5: go("crouch")
+		"crouch":
+			face = 1 if to.x > 0 else -1
+			if st > 0.42:
+				vel.y = -780.0
+				go("rise")
+				Sfx.play("ker", 0.5, 0.6)
+		"rise":
+			vx = face * 120.0
+			if vel.y >= 0.0: go("hang")
+		"hang":       # wings out, drifting over you
+			vx = clampf(to.x * 3.0, -190.0, 190.0)
+			vel.y = minf(vel.y, 30.0)
+			if absf(to.x) > 20: face = 1 if to.x > 0 else -1
+			if absf(to.x) < 16 or st > 0.8: go("drop")
+		"drop":
+			if st > 0.22: vel.y = 760.0
+			else: vel.y = minf(vel.y, 0.0)
+			if st > 0.22 and grid.on_ground(pos, hw):
+				go("eat")
+				Sfx.play("land", 0.6, 0.7)
+				main.fx.dust(pos, 9, main.pal.rim)
+		"eat":
+			if st > 1.3: go("idle")
+	fall(dt, vx)
+
+
 ## A lost word. It goes through walls, slowly, looking for somebody to belong to.
 func _wisp(dt: float, to: Vector2) -> void:
 	var want := (home - pos) * 0.8 + Vector2(cos(t) * 40, sin(t * 1.7) * 30)
@@ -565,7 +603,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a"), "gull": Color("ffffff"), "nameless": Color("9fd6e8"), "wisp": Color("dff6fb"), "whirl": Color("dff1fb"), "thrower": Color("e8e4dc")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a"), "gull": Color("ffffff"), "nameless": Color("9fd6e8"), "wisp": Color("dff6fb"), "whirl": Color("dff1fb"), "plumed": Color("d8a878"), "thrower": Color("e8e4dc")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -611,6 +649,7 @@ func _draw() -> void:
 		"wisp": _draw_wisp()
 		"whirl": _draw_whirl()
 		"thrower": _draw_thrower()
+		"plumed": _draw_plumed()
 
 
 func _draw_mourner() -> void:
@@ -948,6 +987,32 @@ func _draw_nameless() -> void:
 	Ink.blob(self, Ink.oval(Vector2(3, -56), 10, 12, 0.08, 18), body(Color("cfe9ef")), LINE, 2.2)
 	for k in 2:      # features half rubbed out
 		draw_line(Vector2(3 + k * 7, -57), Vector2(3 + k * 7, -48 + 3 * sin(t * 2 + k)), Color("6a9db0", 0.8), 2.4, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_plumed() -> void:
+	var eat := state == "eat"
+	var open := 1.0 if state in ["hang", "drop"] else (0.55 if state == "rise" else 0.0)
+	var low := 12.0 if state == "crouch" else (15.0 if eat else 0.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var c := body(Color("6a4638"))
+	var clay := body(Color("c99a70"))
+	for k: int in [-1, 1]:      # wings
+		for q in 4:
+			var a := (PI * 0.5 - k * 0.3) if open == 0.0 else lerpf(PI * 0.5 - k * 0.3, PI * 0.5 - k * (1.5 + 0.22 * q), open)
+			var root := Vector2(k * 8, -42 + low)
+			var l := 17.0 + 9.0 * open - q
+			Ink.blob(self, Ink.oval(root + Vector2.from_angle(a) * l, l, 6.0, a, 14), c.lightened(0.05 * q), LINE, 1.8)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-10, -46 + low), Vector2(10, -46 + low), Vector2(15, -20 + low * 0.4), Vector2(11, 0), Vector2(-11, 0), Vector2(-15, -20 + low * 0.4)]), 2), c, LINE, 2.2)
+	for row in 4:
+		for k in 4 - row % 2:
+			draw_arc(Vector2(-9 + k * 6 + 3 * (row % 2), -38 + row * 9 + low * 0.6), 4.0, 0.1, PI - 0.1, 8, c.lightened(0.28), 1.6, true)
+	var h := Vector2(3, -54 + low)
+	if eat: h = Vector2(15, -26 + 5.0 * absf(sin(st * 9.0)))
+	Ink.blob(self, Ink.oval(h, 10, 11, 0.0, 18), clay, LINE, 2.2)
+	Ink.blob(self, PackedVector2Array([h + Vector2(7, -3), h + Vector2(18, 3), h + Vector2(7, 5)]), clay.darkened(0.25), LINE, 1.6)
+	draw_circle(h + Vector2(3, -2), 2.6, LINE, true, -1.0, true)
+	if state in ["crouch", "hang", "drop"]: draw_circle(h + Vector2(3.4, -2.4), 1.4, Color("ffb84a"), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)
 
 

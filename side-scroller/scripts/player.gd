@@ -157,7 +157,7 @@ func _focus(dt: float) -> void:
 			if focus_held > FOCUS_WAIT + _heal_time():
 				focus_held = FOCUS_WAIT
 				G.add_memory(-G.heal_cost())
-				G.hp += 1
+				G.hp = mini(G.max_hp, G.hp + (2 if G.wears("skin") else 1))
 				main.fx.burst(m.pos + Vector2(0, -34), 16, 190, Color("c9a4ff"), 1, 5, 0.7, -60)
 				main.fx.ring(m.pos + Vector2(0, -34), 64, Color("d8b8ff"))
 				Sfx.play("heal")

@@ -71,6 +71,16 @@ func _run() -> void:
 				"boss": ok(main._make_boss(th.v).get_script() != load("res://scripts/foe.gd"), "boss: " + th.v)
 		main.set_physics_process(true)
 
+	# After the ending, people have one new thing to say, then go back to themselves
+	g.set_flag("ended")
+	for id: String in story.LATER:
+		ok(story.NAMES.has(id), "named: " + id)
+		g.set_flag("met_" + id)
+		ok(story.after(id)[0] == "!flag later_" + id, "something new to say: " + id)
+		g.set_flag("later_" + id)
+		ok(story.after(id) == story.talk(id), "and then the usual: " + id)
+	g.flags = {"begun": true}
+
 	# Striking: damage, memory, death, obols
 	await at("wake", 34, 13)
 	main.foes.clear()
@@ -170,7 +180,7 @@ func _run() -> void:
 	ok(not main.player.locked, "you can stand up")
 
 	# The boss: gate shuts, he can be beaten, and what follows happens
-	for b: Array in [["mouth", 14, 15, "lethe"], ["summit", 14, 15, "zephyrus"], ["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
+	for b: Array in [["irkalla", 8, 13, "namtar"], ["mouth", 14, 15, "lethe"], ["summit", 14, 15, "zephyrus"], ["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
 		await at(b[0], b[1], b[2])
 		await wait(10)
 		ok(main.fighting and main.grid.gate_shut, "the gate shuts: " + b[3])

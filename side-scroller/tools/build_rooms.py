@@ -77,6 +77,8 @@ r.add("tablet", 32, 13, "strike")
 r.add("urn", 36, 13)
 r.plank(33, 36, 7)               # for when you come back able to leap twice
 r.add("charm", 34, 6, "reed")
+r.box(16, 14, 19, 15, "X")        # and for when you can break a floor
+r.box(16, 16, 19, 17)
 
 r = Room("meadow", "The Pale Meadow", "asphodel", 44, -12, 60, 30)
 r.box(0, 23, 59, 25)
@@ -611,6 +613,50 @@ r.roof(3, 36, 3, 1, 3)
 r.add("bench", 9, 15)
 r.add("tablet", 15, 15, "heaven")
 r.add("person", 27, 15, "apollo")
+
+# ---- Kurnugi, the Land of No Return ------------------------------------------------------
+
+r = Room("gates", "The Seven Gates", "kur", 0, 18, 44, 44)
+r.box(3, 1, 40, 39)
+r.box(16, 0, 19, 0)
+r.roof(3, 9, 1, 1, 2)
+for k in range(7):                # seven floors, with the way down at alternate ends
+    y = 5 + 5 * k
+    left = k % 2 == 1
+    r.fill(9 if left else 3, y, 40 if left else 34, y)
+    r.plank(4 if left else 36, 7 if left else 39, y + 2)
+    r.add("arch", 27 if left else 14, y - 1, str(k + 1))
+r.plank(16, 19, 2)
+r.add("tablet", 24, 4, "kurnugi")
+r.foe("plumed", (24, 14), (18, 24), (24, 34))
+r.foe("ker", (30, 17), (12, 27))
+r.add("urn", 33, 14)
+r.add("urn", 4, 24)
+r.box(38, 37, 43, 39)
+
+r = Room("dust", "The House of Dust", "kur", 44, 44, 44, 26)
+r.box(3, 3, 40, 21)
+r.box(0, 11, 3, 13)
+r.roof(3, 40, 3, 2, 6)
+r.fill(0, 14, 12, 25)
+r.add("bench", 5, 13)
+r.add("person", 10, 13, "asushunamir")
+r.plank(13, 15, 19)
+r.plank(13, 15, 16)
+r.add("tablet", 18, 21, "assinnu")
+r.fill(25, 8, 28, 25)             # only a climber gets over
+r.add("urn", 26, 7)
+r.add("urn", 21, 21)
+r.foe("plumed", (22, 21), (33, 21), (38, 21))
+r.foe("wisp", (20, 8))
+r.box(41, 19, 43, 21)
+
+r = Room("irkalla", "Where the Queen Sits", "kur", 88, 52, 38, 20)
+r.box(2, 2, 35, 13)
+r.box(0, 11, 3, 13)
+r.box(1, 11, 1, 13, "|")
+r.add("boss", 26, 13, "namtar", ax=2, ay=2, aw=34, ah=16)
+r.add("notch", 31, 13, **{"if": "boss_namtar"})
 
 
 # ---- Checks ----------------------------------------------------------------------

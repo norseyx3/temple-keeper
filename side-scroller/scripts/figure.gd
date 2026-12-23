@@ -27,6 +27,7 @@ const CAST := {
 	"hermaphroditus": {"skin": "b07a5c", "hair": "7a2f5a", "hair_kind": "long", "robe": "d65a9a", "trim": "7fe0e8", "eyes": "fff2d0", "extras": ["beard", "sash", "wares"], "size": 1.06},
 	"orpheus": {"skin": "b88c78", "hair": "4a3a6a", "hair_kind": "curls", "robe": "ffffff", "trim": "ffffff", "eyes": "e8f0ff"},
 	"inspector": {"skin": "e6c3a0", "hair": "2a2430", "hair_kind": "bun", "robe": "37406b", "trim": "8a7a5a", "eyes": "fff4d8", "extras": ["beard"], "size": 1.08},
+	"asushunamir": {"skin": "a8714c", "hair": "1a1420", "hair_kind": "bun", "robe": "2f5fc0", "trim": "ffc94a", "eyes": "fff2d0", "extras": ["sash", "beads", "star"], "size": 1.08},
 	"kalais": {"skin": "9a6a50", "hair": "cfe8f5", "hair_kind": "short", "robe": "5a8fb0", "trim": "eaf6ff", "eyes": "f0fbff", "extras": ["wings"]},
 }
 
@@ -113,6 +114,11 @@ static func stand(ci: CanvasItem, id: String, t: float, face: float, talking := 
 				sn.append(Vector2(17.5 + k * 5 * sin(f * 9.0 + t), -34 - f * 44))
 			ci.draw_polyline(sn, Color("7fae7a") if k > 0 else Color("c9a75a"), 2.6, true)
 	head(ci, who, Vector2(1, -65 + br + nod), t, talking)
+	if "beads" in extras:     # lapis, carnelian and gold, in rows
+		for row in 3:
+			for k in 7:
+				var a := PI * (0.12 + 0.76 * k / 6.0)
+				ci.draw_circle(Vector2(0, -53 + br) + Vector2(cos(a) * (6.5 + row * 2.6), sin(a) * (4.5 + row * 3.4)), 1.7, [Color("ff6a3a"), Color("ffd76a"), Color("5fc8e8")][row], true, -1.0, true)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
@@ -192,6 +198,14 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, 2), c + Vector2(-13, -10), c + Vector2(-2, -17), c + Vector2(10, -13), c + Vector2(13, -5), c + Vector2(4, -8), c + Vector2(-5, -5), c + Vector2(-9, 1)]), 2), hair, LINE, 1.6)
 		_:
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, 1), c + Vector2(-12, -10), c + Vector2(0, -16), c + Vector2(12, -9), c + Vector2(13, -3), c + Vector2(3, -9), c + Vector2(-8, -4)]), 2), hair, LINE, 1.6)
+	if "star" in extras:      # Ishtar's eight-pointed star on a band, and long earrings
+		ci.draw_arc(c + Vector2(0, 1), 13.0, -PI * 0.92, -PI * 0.08, 16, Color("ffc94a"), 3.4, true)
+		for k in 8:
+			var a := TAU * k / 8.0
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2(2, -13) + Vector2.from_angle(a - 0.5) * 2.6, c + Vector2(2, -13) + Vector2.from_angle(a) * 8.0, c + Vector2(2, -13) + Vector2.from_angle(a + 0.5) * 2.6]), Color("fff0b0"))
+		var er := c + Vector2(-10, 6)
+		ci.draw_line(er, er + Vector2(sin(t * 1.6), 9), Color("ffc94a"), 2.2, true)
+		ci.draw_circle(er + Vector2(sin(t * 1.6), 10), 2.6, Color("5fc8e8"), true, -1.0, true)
 	if "violets" in extras:
 		for k in 5:
 			var p := c + Vector2.from_angle(-PI * 0.93 + k * 0.42) * 14.0

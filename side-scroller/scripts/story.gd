@@ -9,7 +9,7 @@ const NAMES := {
 	"apollo": "Apollo", "narcissus": "Narcissus", "karpos": "Karpos", "kalamos": "Kalamos",
 	"zephyrus": "Zephyrus", "achilles": "Achilles", "patroclus": "Patroclus", "iphis": "Iphis", "ianthe": "Ianthe",
 	"hermaphroditus": "Hermaphroditus",
-	"macuil": "Macuilxochitl", "coyote": "Old Coyote",
+	"asushunamir": "Asushunamir", "macuil": "Macuilxochitl", "coyote": "Old Coyote",
 }
 
 const POWERS := {
@@ -56,6 +56,8 @@ const CHARMS := {
 		"myth": "On Cyprus stood a Venus with a beard. Men came to her dressed as women, and women dressed as men.", "src": "Macrobius, Saturnalia 3.8"},
 	"anklet": {"name": "Dancer's Bells", "cost": 2, "text": "Swing faster.", "pair": "",
 		"myth": "Small gold bells tied at the ankle, so that the feet can answer the drum.", "src": "after the festival dancers in the Florentine Codex, book 2"},
+	"skin": {"name": "The Waterskin", "cost": 3, "text": "Healing gives two petals at a time, and costs half as much again.", "pair": "",
+		"myth": "Asushunamir pleased the queen of the dead, and when she was in a good mood asked her for the waterskin.", "src": "The Descent of Ishtar"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
@@ -98,8 +100,43 @@ const TABLETS := {
 	"narcissus": ["Even here he found a pool, and went on looking.", "after Ovid, Metamorphoses 3, where the pool is the Styx"],
 	"daughter": ["Hard Strife bore painful Toil, and Forgetting, and Hunger, and tearful Sorrows.", "after Hesiod, Theogony 226"],
 	"two": ["You will find a spring to the left of the house of Hades. Do not go near it. Say: I am a child of Earth and starry Heaven. Give me the water of Memory.", "after the gold tablets buried with the dead, 4th century BC"],
+	"kurnugi": ["The house where those who enter have no light. Dust is their food and clay is their bread, and they are dressed like birds, in feathers.", "after The Descent of Ishtar, from Nineveh, 7th century BC"],
+	"assinnu": ["Ea thought of it, and made Asushunamir, the assinnu: go, turn your face to the gate of the land of no return, and the seven gates shall open for you.", "after The Descent of Ishtar. Scholars still argue about the word assinnu. It was somebody in Ishtar's service who wasn't counted as a man like other men"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
+
+
+const GATES := ["The first gate. Here she gave up her crown.", "The second gate. Her earrings.", "The third gate. The beads around her neck.",
+	"The fourth gate. The jewels on her breast.", "The fifth gate. Her girdle of birthstones.", "The sixth gate. The bangles on her hands and feet.",
+	"The seventh gate. Her robe. Your keepsakes sleep until you climb back out."]
+
+## What people say the first time you see them after the ending.
+const LATER := {
+	"tiresias": ["Tiresias: Footsteps, and they're coming DOWN. Nobody comes down twice on purpose.",
+		"Hyacinth: I get three days up there, when the flowers are out. Then I come back and tell everyone how it was.",
+		"Tiresias: Seven years of this, seven of that. You'll find you get used to being two things. Sit. How was it?"],
+	"caeneus": ["Caeneus: You went up! And you came back! In that order! Do you know how rare that is?"],
+	"tuershen": ["Tu'er Shen: Your file is closed. I closed it myself. I used the good ink.",
+		"Hyacinth: What does it say?",
+		"Tu'er Shen: 'Granted.'"],
+	"sappho": ["Sappho: I heard it. The whole island heard it. He's written eleven songs about your left ear.",
+		"Hyacinth: Are they good?",
+		"Sappho: Two are good. I've sent notes."],
+	"xochipilli": ["Xochipilli: So! Does he dance?", "Hyacinth: Terribly.", "Xochipilli: Ah. Then it's love."],
+	"achilles": ["Achilles: Is it strange, having him back?", "Hyacinth: I keep checking he's there.", "Achilles: That goes on for about a thousand years. It's all right. He'll be checking too."],
+	"zephyrus": ["Zephyrus: I carried it straight.", "Hyacinth: You did.", "Zephyrus: I'd like to go on carrying things. If anybody has something that needs to arrive."],
+	"hermaphroditus": ["Hermaphroditus: The man of the hour! No discount. All right, a smile."],
+	"asushunamir": ["Asushunamir: You went up and came back, and nobody had to be left in your place?", "Hyacinth: Nobody.",
+		"Asushunamir: Hm. They should have tried that the first time."],
+	"apollo": ["Apollo: It's only been a season. I counted. I wasn't going to say that I counted.", "Hyacinth: Is the song finished?",
+		"Apollo: No. I don't want to finish it. Come up when you like. I'll leave the thread where it is."],
+}
+
+
+static func after(who: String) -> Array:
+	if G.flag("ended") and G.flag("met_" + who) and LATER.has(who) and not G.flag("later_" + who):
+		return ["!flag later_" + who] + LATER[who]
+	return talk(who)
 
 
 static func talk(who: String) -> Array:
@@ -379,6 +416,29 @@ static func talk(who: String) -> Array:
 					"Hyacinth: ...He's still holding the other end?",
 					"Tu'er Shen: My dear, he has been holding it for three thousand years. There is singing above the pale meadow. Start there."]
 			return ["Tu'er Shen: This one says, 'He laughed at my joke. What do I do?' Laugh at his, of course. Honestly."]
+		"asushunamir":
+			if not f.call("met_asushunamir"):
+				return ["!flag met_asushunamir",
+					"Asushunamir: Oh, a visitor. With his own face still on. How did you get past seven gates?",
+					"Hyacinth: The floor broke. It keeps doing that.",
+					"Asushunamir: I'm Asushunamir. 'His looks are dazzling.' Or 'her'. My maker wasn't fussy, and neither am I.",
+					"Asushunamir: Ishtar came down here and couldn't get out, and upstairs all the love stopped. Bulls, donkeys, husbands. So wise Ea thought, who could walk in where nobody walks out? Somebody the rule forgot to mention.",
+					"Hyacinth: And it worked?",
+					"Asushunamir: I made the queen of the dead laugh! She swore me an oath before she knew what she was swearing. Ishtar went home by all seven gates, and she got her earrings back.",
+					"Asushunamir: I got a curse. Bread from the gutter, and the shadow of the wall to stand in. That's the thanks. You'll find people like me by a lot of walls.",
+					"Hyacinth: I'll stand here too, for a bit.",
+					"Asushunamir: ...Well. There's room.",
+					"Asushunamir: I never did get to keep the waterskin. Namtar has it, the queen's vizier, over that wall. He let sixty diseases out once and he's still trying to count them back in. Climb if you go. And don't stand where he's looking."]
+			if f.call("boss_namtar") and not f.call("charm_skin"):
+				return ["!flag charm_skin",
+					"Asushunamir: You've got it. You've actually got it. Do you know I asked her for that so sweetly that they wrote it down?",
+					"Asushunamir: No, you carry it. I only wanted to win.",
+					"Asushunamir: They tell a new ending now, up there. That Ishtar was sorry, and gave people like me the gift of seeing what's coming. It isn't on any old tablet. I like it anyway.",
+					"Hyacinth: What do you see coming?",
+					"Asushunamir: You, going up. After that it's very bright and I have to squint.", "!charm skin"]
+			if f.call("boss_namtar"):
+				return ["Asushunamir: It's a good wall, really. It just wanted company."]
+			return ["Asushunamir: When he breathes the sixty out in a ring, look for the door in it. There's always a door. That's my whole philosophy."]
 		"inspector":
 			if not f.call("met_inspector"):
 				return ["!flag met_inspector",

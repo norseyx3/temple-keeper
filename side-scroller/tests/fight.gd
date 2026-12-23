@@ -5,7 +5,7 @@ extends SceneTree
 
 const FIGHTS := {
 	"monychus": ["arena", 10, 17, 1], "inspector": ["tribunal", 10, 15, 13], "scholiast": ["margins", 14, 15, 13],
-	"macuil": ["dance", 12, 15, 15], "zephyrus": ["summit", 14, 15, 15], "lethe": ["mouth", 14, 15, 15],
+	"macuil": ["dance", 12, 15, 15], "zephyrus": ["summit", 14, 15, 15], "lethe": ["mouth", 14, 15, 15], "namtar": ["irkalla", 8, 13, 15],
 }
 const THINK := 5         # frames between decisions
 const LAG := 9           # it acts on what it saw this many frames ago

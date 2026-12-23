@@ -200,6 +200,7 @@ func enter_room(id: String, at: Vector2) -> void:
 	room_id = id
 	grid = World.make_grid(id)
 	pal = Regions.of(room.region)
+	G.bare = room.region == "kur"
 	for n in actors.get_children():
 		n.queue_free()
 	foes.clear()
@@ -287,6 +288,7 @@ func _make_boss(id: String) -> Foe:
 		"macuil": return BossMacuil.new()
 		"zephyrus": return BossZephyrus.new()
 		"lethe": return BossLethe.new()
+		"namtar": return BossNamtar.new()
 	return Foe.new()
 
 
@@ -809,6 +811,7 @@ func _tick_shots(dt: float) -> void:
 		var r := 12.0
 		if s.kind == "log": r = 22.0
 		if s.kind == "cone": r = 15.0
+		if s.kind == "blight": r = 11.0
 		if grid.solid_px(s.p.x, s.p.y) and s.t > 0.08:
 			s.dead = true
 			fx.burst(s.p, 7, 200, Color("d8b070") if s.kind != "seed" else Color("c8f09a"), 0, 4, 0.4)
@@ -968,6 +971,11 @@ func _draw_shots() -> void:
 					var w := (9.0 + q * 4.6) * k
 					var ox := sin(s.t * 13.0 + q * 0.8) * 6.0
 					n.draw_arc(Vector2(p.x + ox, y), w, s.t * 15.0 + q, s.t * 15.0 + q + 4.3, 14, Color(0.93, 0.98, 1.0, 0.9 - 0.05 * q), 4.0, true)
+			"blight":
+				n.draw_circle(p, 17 + 2 * sin(s.t * 9), Color(0.79, 0.85, 0.35, 0.22), true, -1.0, true)
+				n.draw_circle(p, 10.5, Foe.LINE, true, -1.0, true)
+				n.draw_circle(p, 8.0, Color("c9d85a"), true, -1.0, true)
+				n.draw_circle(p + Vector2(-2, -2), 3.4, Color("5f3a6a"), true, -1.0, true)
 			"stone":
 				Ink.blob(n, Ink.oval(p, 15, 6, 0.0, 18), Color("cfcac2"), Foe.LINE, 2.2)
 				n.draw_line(p - Vector2(8, 0), p + Vector2(8, 0), Color("8a867e"), 2.0, true)
@@ -1098,7 +1106,7 @@ func use(o: Prop) -> void:
 			player.locked = true
 			player.m.stop()
 			player.m.face = 1 if o.pos.x > player.m.pos.x else -1
-			ui.talk(o.arg, Story.talk(o.arg), func() -> void:
+			ui.talk(o.arg, Story.after(o.arg), func() -> void:
 				if o.arg == "hermaphroditus": ui.set_mode("shop")
 				else: player.locked = false)
 		"tablet":

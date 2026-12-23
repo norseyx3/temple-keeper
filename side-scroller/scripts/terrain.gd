@@ -275,6 +275,11 @@ func _flower(x: int, y: int, r: float, scene: String) -> void:
 				for k in 4:
 					_dot(tip + Vector2.from_angle(TAU * k / 4 + 0.6) * 3.4, 3.4, bloom, 0.3)
 				_dot(tip, 1.8, Color("ffe08a"), 0.3)
+		"kur":  # nothing grows here; clay lamps, lit
+			if r > 0.8:
+				_dot(root + Vector2(0, -4), 8.0, (pal.rim as Color).darkened(0.45), 0.0, 0.55)
+				_dot(root + Vector2(6, -11), 4.6, Color("ffb84a"), 0.35, 1.5)
+				_dot(root + Vector2(6, -10), 2.4, Color("fff1c0"), 0.35, 1.5)
 		"garden":  # dahlias and marigolds
 			var tall := 26.0 + 34.0 * Ink.h(x, y, 42)
 			var c := bloom if Ink.h(x, y, 43) > 0.5 else Color("ff9a3d")

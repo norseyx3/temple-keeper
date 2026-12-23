@@ -1,7 +1,7 @@
 extends Node
 ## Everything that lasts between rooms: health, abilities, what's been found, saving.
 
-const VERSION := "0.7.0"
+const VERSION := "0.8.0"
 const SETTINGS := "user://bloom_settings.json"
 const START_ROOM := "wake"
 
@@ -31,6 +31,7 @@ var lost_pos := Vector2.ZERO
 var petals := 0              # petal shards; 3 make a new petal
 var play_time := 0.0
 var deaths := 0
+var bare := false            # past the seven gates, nothing you wear helps you
 var settings := {"music": 0.7, "sound": 0.9, "shake": true, "flash": true, "full": false, "gentle": false}
 var saving_on := true        # tests turn this off
 
@@ -139,7 +140,7 @@ func set_flag(k: String) -> void:
 
 
 func heal_cost() -> float:
-	return 24.0 if wears("violet") else CAST_COST
+	return (24.0 if wears("violet") else CAST_COST) * (1.5 if wears("skin") else 1.0)
 
 
 func add_memory(v: float) -> void:
@@ -147,7 +148,7 @@ func add_memory(v: float) -> void:
 
 
 func wears(id: String) -> bool:
-	return id in worn
+	return id in worn and not bare
 
 
 # ---- Keys -------------------------------------------------------------------

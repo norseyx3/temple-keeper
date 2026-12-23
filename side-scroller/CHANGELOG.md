@@ -1,5 +1,15 @@
 # Bloom Below changelog
 
+## v0.8.0: The Land of No Return (2026-12-23)
+- A hidden region, Kurnugi, from the Mesopotamian Descent of Ishtar. The way in is a cracked floor in the very first room, once you can break floors. Three rooms, with new music.
+- Seven lapis gates go down, and each one says what Ishtar gave up there. While you are below them your keepsakes do nothing. They work again when you climb out.
+- Asushunamir, whom Ea made to walk in where nobody walks out, is standing by the wall they were cursed to stand by. They have a favour to ask.
+- An optional boss, Namtar, who let out the sixty diseases. He throws them in rings, spirals and walls, always with a gap.
+- A new foe, the feathered dead, who leap, hover and drop on you, then stop to eat dust.
+- A new keepsake, the Waterskin: healing gives two petals at once and costs half as much again.
+- After the ending you can carry on playing, and ten people have something new to say.
+- Fixed: the list of powers ran over the petal count in the satchel.
+
 ## v0.7.0: Fairer Fights (2026-12-23)
 - A computer player now fights every boss and counts what hits it, so unfair attacks show up in numbers. It is a rough guide, not a person.
 - Monychus, the first boss, was the hardest of all. He has less health, warns longer before he charges, runs slower, and rests longer after hitting the wall. The computer player loses about 10 petals to him now, down from about 25.
