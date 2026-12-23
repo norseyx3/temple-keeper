@@ -275,6 +275,8 @@ func _run() -> void:
 	RivalLines.say(main, "raid")
 	RivalLines.say(main, "nonsense")
 	check(main.messages.size() == nm + 1 and main.messages.back().begins_with("Poseidon: "), "Poseidon taunts at a raid")
+	RivalLines.zeus_says(main, "return")
+	check(main.messages.back().begins_with("Zeus: "), "and Zeus answers back")
 	Settings.always_bars = true
 	main._tick_bars()
 	check(main.acolytes[0]._hp_bar == null or main.acolytes[0]._hp_bar.visible, "Always show health bars shows a full one")

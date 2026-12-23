@@ -219,7 +219,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Pause when a raid sets out", pause_on_raid, func(on): pause_on_raid = on))
 	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
 	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
-	box.add_child(_check("Poseidon taunts you", rival_lines, func(on): rival_lines = on))
+	box.add_child(_check("Gods speak (Poseidon taunts, Zeus answers)", rival_lines, func(on): rival_lines = on))
 	box.add_child(_check("Always show health bars (or hold Alt)", always_bars, func(on): always_bars = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):

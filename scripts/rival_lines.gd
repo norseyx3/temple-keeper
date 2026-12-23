@@ -32,22 +32,47 @@ const LINES := {
 	],
 }
 
+## Zeus answers back (v0.4.255): art/voice/zeus_<event>_<n>.ogg for recordings.
+const ZEUS := {
+	"return": [
+		"Olympus does not stay fallen.",
+		"Did you miss me, brother?",
+	],
+	"level": [
+		"The storm grows.",
+		"Feel that? The sky is listening.",
+	],
+	"poseidon_down": [
+		"Back to the shallows with you.",
+		"Even the sea bows to thunder.",
+	],
+	"win": [
+		"Let the heavens ring. This temple stands.",
+	],
+}
+
 static var _last := {}
 
 static func say(game: Node, event: String) -> void:
-	if not LINES.has(event) or game == null or Settings.rival_lines == false:
+	_speak(game, "poseidon", LINES, event, Color(0.45, 0.75, 1.0))
+
+static func zeus_says(game: Node, event: String) -> void:
+	_speak(game, "zeus", ZEUS, event, Color(1.0, 0.9, 0.55))
+
+static func _speak(game: Node, who: String, table: Dictionary, event: String, color: Color) -> void:
+	if not table.has(event) or game == null or Settings.rival_lines == false:
 		return
-	var list: Array = LINES[event]
+	var list: Array = table[event]
 	var i := randi() % list.size()
-	if list.size() > 1 and _last.get(event, -1) == i:
+	var key := who + "_" + event
+	if list.size() > 1 and _last.get(key, -1) == i:
 		i = (i + 1) % list.size()
-	_last[event] = i
+	_last[key] = i
 	var line: String = list[i]
-	var color := Color(0.45, 0.75, 1.0)
 	if game.has_method("announce"):
-		game.announce("Poseidon: \"%s\"" % line, color)
-	# Hya's recording, if there is one: art/voice/poseidon_<event>_<n>.ogg (n counts from 1).
-	var v := Sfx.load_file("res://art/voice/poseidon_%s_%d" % [event, i + 1])
+		game.announce("%s: \"%s\"" % [who.capitalize(), line], color)
+	# Hya's recording, if there is one: art/voice/<who>_<event>_<n>.ogg (n counts from 1).
+	var v := Sfx.load_file("res://art/voice/%s_%s_%d" % [who, event, i + 1])
 	if v:
 		var player := AudioStreamPlayer.new()
 		player.stream = v
@@ -55,6 +80,6 @@ static func say(game: Node, event: String) -> void:
 		game.add_child(player)
 		player.finished.connect(player.queue_free)
 		player.play()
-	var p = game.get("poseidon")
+	var p = game.get(who)
 	if p != null and is_instance_valid(p) and p.visible and not p.dead:
 		Effects.pop(game, p.position + Vector3(0, 1.4, 0), line, color, false)

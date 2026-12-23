@@ -91,7 +91,7 @@ Unit names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyc
 
 ## Poseidon's lines
 
-Poseidon says these in the message log at big moments (Options: "Poseidon taunts you"). Record one as `art/voice/<name>.ogg` (or .wav/.mp3) and it plays with the text.
+Poseidon says these in the message log at big moments (Options: "Gods speak"). Record one as `art/voice/<name>.ogg` (or .wav/.mp3) and it plays with the text.
 
 | File | Line |
 |---|---|
@@ -109,6 +109,18 @@ Poseidon says these in the message log at big moments (Options: "Poseidon taunts
 | `poseidon_throne_hurt_1` | Your seat is cracking, brother. |
 | `poseidon_throne_hurt_2` | Hear that? That is your Throne, breaking. |
 | `poseidon_last_stand_1` | You dare strike my Throne? Every soul to me! |
+
+Zeus answers back with these:
+
+| File | Line |
+|---|---|
+| `zeus_return_1` | Olympus does not stay fallen. |
+| `zeus_return_2` | Did you miss me, brother? |
+| `zeus_level_1` | The storm grows. |
+| `zeus_level_2` | Feel that? The sky is listening. |
+| `zeus_poseidon_down_1` | Back to the shallows with you. |
+| `zeus_poseidon_down_2` | Even the sea bows to thunder. |
+| `zeus_win_1` | Let the heavens ring. This temple stands. |
 
 ## Tutorial voice-over
 

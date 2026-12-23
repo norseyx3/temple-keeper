@@ -357,6 +357,8 @@ func _on_unit_died(u: Unit) -> void:
 		poseidon_respawn_in = Config.RESPAWN_FIRST
 		if rival_throne_hp > 0.0:
 			RivalLines.say(self, "poseidon_down")
+		elif randf() < 0.6:
+			RivalLines.zeus_says(self, "poseidon_down")
 		rout()
 		check_end()
 	else:
@@ -884,6 +886,7 @@ func _respawn_zeus() -> void:
 	zeus.position = GameMap.cell_to_world(map.throne_cells[7])
 	zeus.visible = true
 	announce("Zeus returns to the Throne of Olympus.", Color(1.0, 0.9, 0.5))
+	RivalLines.zeus_says(self, "return")
 
 func zeus_alive() -> bool:
 	return not zeus.dead
@@ -953,6 +956,8 @@ func _finish(r: String) -> void:
 	if get_tree().current_scene == self:   # real games only, not tests
 		Achievements.finished(self, r == "won")
 	Sfx.ui("victory" if r == "won" else "defeat")
+	if r == "won":
+		RivalLines.zeus_says(self, "win")
 	Music.play_mood("victory" if r == "won" else "defeat", true)
 	_show_end_screen()
 
