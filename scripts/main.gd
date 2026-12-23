@@ -3889,7 +3889,12 @@ func toggle_help() -> void:
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 16)
 	text.add_theme_font_size_override("bold_font_size", 17)
-	text.text = HELP_TEXT + "\n\n" + stats_text()
+	# Easier to read (v0.4.262): a gap between topics and gold topic names.
+	var body := HELP_TEXT.replace("\n[b]", "\n\n[b]").replace("[b]", "[b][color=#ffd36a]").replace("[/b]", "[/color][/b]")
+	while body.contains("\n\n\n"):
+		body = body.replace("\n\n\n", "\n\n")
+	text.text = body + "\n\n" + stats_text() + "\n\n[i]Every unit, room, trap and power with its numbers: Codex, in the pause menu.[/i]"
+	text.add_theme_constant_override("line_separation", 3)
 	bg.add_child(text)
 
 func _show_end_screen() -> void:

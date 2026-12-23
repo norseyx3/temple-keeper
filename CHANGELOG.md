@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.262: Easier-to-read help (iteration)
+- **Easier-to-read help:** the F1 guide now leaves a gap between topics and shows each topic name in gold, and points to the Codex for exact numbers.
+
 ## v0.4.261: Solid menu windows (iteration)
 - **Solid menu windows:** every pop-up window (pause menu, help, save slots, achievements and the rest) now has a solid dark background with a bronze edge until Hya's `panel.png` exists, so text over the busy game view stays easy to read.
 
