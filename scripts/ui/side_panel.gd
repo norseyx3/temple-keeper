@@ -500,9 +500,9 @@ func refresh(delta: float) -> void:
 	_status.tooltip_text = ("Your Oracles foresee the next raid: " + seen) if seen != "" else ""
 	_status.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
-	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds") % [
+	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds    Time %s") % [
 		zeus_text, int(game.throne_hp), int(game.throne_max()), int(game.rival_throne_hp), int(game.rival_throne_max()),
-		int(game.payday_in)]
+		int(game.payday_in), "%d:%02d" % [int(game.stats["time"]) / 60, int(game.stats["time"]) % 60]]
 	if Biomes.weather != "":
 		_status.text += "\n%s: %ds left" % [Biomes.WEATHER[Biomes.weather]["name"], int(game.weather_left)]
 	var gate: String = game.gate_status()
