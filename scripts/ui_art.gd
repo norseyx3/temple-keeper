@@ -104,6 +104,25 @@ static func _font_file(name: String) -> Font:
 				return f
 	return null
 
+## A plain 16x16 tick box: a light outline, with a gold tick when on.
+static func _drawn_box(on: bool) -> Texture2D:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var edge := Color(0.82, 0.8, 0.72)
+	for i in range(1, 15):
+		for j in [1, 14]:
+			img.set_pixel(i, j, edge)
+			img.set_pixel(j, i, edge)
+	for y in range(2, 14):
+		for x in range(2, 14):
+			img.set_pixel(x, y, Color(0.08, 0.08, 0.1, 0.85))
+	if on:
+		var gold := Color(1.0, 0.82, 0.35)
+		for p in [Vector2i(4, 8), Vector2i(5, 9), Vector2i(6, 10), Vector2i(7, 9), Vector2i(8, 8), Vector2i(9, 7), Vector2i(10, 6), Vector2i(11, 5)]:
+			img.set_pixel(p.x, p.y, gold)
+			img.set_pixel(p.x, p.y - 1, gold)
+	return ImageTexture.create_from_image(img)
+
 ## A Theme built from whatever pieces exist, or null when there are none.
 static func theme() -> Theme:
 	if _theme_done:
@@ -137,9 +156,10 @@ static func theme() -> Theme:
 			th.set_color(c, "Button", TEXT)
 	for k in [["checked", "check_on"], ["unchecked", "check_off"]]:   # tick boxes (v0.4.212)
 		var t := tex(k[1])
-		if t:
-			th.set_icon(k[0], "CheckBox", t)
-			any = true
+		if t == null:
+			t = _drawn_box(k[1] == "check_on")   # visible on dark panels until Hya draws hers (v0.4.232)
+		th.set_icon(k[0], "CheckBox", t)
+		any = true
 	var f := font()
 	if f:
 		th.default_font = f

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.232: VSync, Show FPS, visible tick boxes (iteration)
+- **Options:** "VSync" (on by default) and "Show FPS", which puts a frames-per-second readout in the top-right corner, on every screen.
+- **Fix:** unticked boxes in Options were nearly invisible on the dark panel. Until Hya draws `check_on`/`check_off`, the game draws plain boxes with a light outline and a gold tick.
+
 ## v0.4.231: Hit sparks (iteration)
 - **Hit sparks:** every blow throws a small burst of sparks off the unit it hits, away from the attacker. Bigger hits throw more sparks, faster (4 for a scratch, up to 28 for a blow worth a unit's whole health). Hits with no attacker (traps, weather) don't spark.
 

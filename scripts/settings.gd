@@ -13,6 +13,8 @@ static var edge_scroll := true    # move the camera when the mouse touches the s
 static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
+static var vsync := true      # (v0.4.232)
+static var show_fps := false  # (v0.4.232)
 static var weather_events := true   # biome weather (v0.4.211)
 static var ragdolls := true   # bodies fly and tumble on death (v0.4.226)
 static var screen_shake := true   # (v0.4.227)
@@ -45,6 +47,8 @@ static func ensure_loaded() -> void:
 		camera_speed = clampf(float(d.get("camera_speed", camera_speed)), 0.25, 3.0)
 		show_pops = bool(d.get("show_pops", show_pops))
 		fullscreen = bool(d.get("fullscreen", fullscreen))
+		vsync = bool(d.get("vsync", vsync))
+		show_fps = bool(d.get("show_fps", show_fps))
 		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
 		unlock_all = bool(d.get("unlock_all", unlock_all))
 		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
@@ -59,7 +63,7 @@ static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -77,8 +81,10 @@ static func apply_ui_scale() -> void:
 
 static func apply_window() -> void:
 	apply_ui_scale()
+	FpsCounter.ensure()
 	if DisplayServer.get_name() == "headless":
 		return
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 static func toggle_fullscreen() -> void:
@@ -209,6 +215,10 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on
 		apply_window()))
+	box.add_child(_check("VSync (smoother, may add a little delay)", vsync, func(on):
+		vsync = on
+		apply_window()))
+	box.add_child(_check("Show FPS", show_fps, func(on): show_fps = on))
 	var keys := Button.new()
 	keys.text = "Controls..."
 	keys.name = "Controls"
