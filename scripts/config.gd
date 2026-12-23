@@ -433,3 +433,4 @@ const RAGDOLL_MAX := 30       # bodies on the map at once; the oldest goes first
 const RAGDOLL_BOWL_SPEED := 3.0   # a body flying faster than this knocks over its own side
 const RAGDOLL_BOWL_STUN := 0.8    # seconds
 const RAGDOLL_BOWL_DAMAGE := 2.0  # per unit of speed
+const KNOCKBACK := 12.0   # shove speed from a blow worth half the unit's health: about 0.4 tiles (v0.4.228)

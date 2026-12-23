@@ -2173,6 +2173,17 @@ func _ragdoll(main) -> void:
 			if is_instance_valid(r):
 				r.step(1.0 / 30.0)
 		check(not Ragdoll.alive.has(r), "and sinks away after a while")
+	# A heavy blow that doesn't kill shoves the unit back (v0.4.228).
+	var e6: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o + Vector2i(0, 4))
+	e6.process_mode = Node.PROCESS_MODE_DISABLED
+	var p6 := e6.position
+	e6.take_damage(e6.max_hp * 0.4, main.zeus)
+	for i in 30:
+		e6.tick_status(1.0 / 60.0)
+	var pushed := Vector2(e6.position.x - p6.x, e6.position.z - p6.z).length()
+	check(pushed > 0.2 and pushed < 1.2, "A heavy blow shoves a unit back a little (%.2f)" % pushed)
+	main.enemies.erase(e6)
+	e6.queue_free()
 	# A body thrown hard into its friends knocks them down.
 	var e4: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o)
 	var e5: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o + Vector2i(0, 2))

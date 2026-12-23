@@ -27,6 +27,7 @@ var _attack_timer := 0.0
 var _hp_bar: MeshInstance3D
 var last_blow := 0.0
 var last_hit_from := Vector3.INF
+var _knock := Vector3.ZERO   # sideways shove from a heavy blow, fades fast
 var _hp_mat: StandardMaterial3D
 var _bar_height := 1.2
 # Hya's 3D model, when art/models/<model_name()>.glb exists (v0.4.179)
@@ -163,6 +164,13 @@ func take_damage(n: float, _from: Unit = null) -> void:
 	hp = maxf(0.0, hp - n)
 	last_blow = n   # for the ragdoll: how hard the final blow was (v0.4.221)
 	last_hit_from = _from.position if _from != null and is_instance_valid(_from) else Vector3.INF
+	# Hit reaction (v0.4.228): a heavy blow shoves the unit back a little.
+	if last_hit_from != Vector3.INF and hp > 0.0 and Settings.ragdolls:
+		var away := position - last_hit_from
+		away.y = 0.0
+		var k := clampf(n / maxf(1.0, max_hp), 0.0, 0.5)
+		if away.length() > 0.01 and k > 0.08:
+			_knock = away.normalized() * Config.KNOCKBACK * k
 	if faction == 0 and _from != null and is_instance_valid(_from) and _from.faction != 0 and not _from.dead:
 		var g = get("game")
 		if g != null and g.has_method("call_for_help"):
@@ -213,6 +221,11 @@ func strength() -> float:
 func tick_status(delta: float) -> void:
 	# Simple life: a side-to-side waddle when walking and a lean into each blow.
 	_tick_model()
+	if _knock != Vector3.ZERO:
+		var next := position + _knock * delta
+		if map == null or Tiles.is_walkable(map.get_tile(GameMap.world_to_cell(next))):
+			position = next
+		_knock = _knock.move_toward(Vector3.ZERO, delta * Config.KNOCKBACK * 4.0)
 	if not _walked or _clips.has("walk"):
 		rotation.z = move_toward(rotation.z, 0.0, delta * 1.5)
 	_walked = false

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.228: Heavy hits shove units back (iteration)
+- **Knockback:** a heavy blow that doesn't kill shoves the unit back a little, up to about 0.4 tiles for a hit worth half its health. Light hits do nothing, and walls stop the shove. It goes with the "Ragdolls" option. Bot check: level 3 still won at minute 9.
+
 ## v0.4.227: Screen shake (iteration)
 - **Screen shake:** the view shakes on Lightning strikes, thunderstorm bolts, big finishing blows (the ones that send bodies flying) and hits on your Throne (gently, scaled by the damage). Things far from where you're looking shake it less or not at all. It fades out in well under a second.
 - **Options:** "Screen shake" tick box to turn it off.
