@@ -15,6 +15,7 @@ static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
 static var vsync := true      # (v0.4.232)
 static var show_fps := false  # (v0.4.232)
+static var pause_on_raid := false  # (v0.4.235)
 static var weather_events := true   # biome weather (v0.4.211)
 static var ragdolls := true   # bodies fly and tumble on death (v0.4.226)
 static var screen_shake := true   # (v0.4.227)
@@ -49,6 +50,7 @@ static func ensure_loaded() -> void:
 		fullscreen = bool(d.get("fullscreen", fullscreen))
 		vsync = bool(d.get("vsync", vsync))
 		show_fps = bool(d.get("show_fps", show_fps))
+		pause_on_raid = bool(d.get("pause_on_raid", pause_on_raid))
 		difficulty = clampi(int(d.get("difficulty", difficulty)), 0, 2)
 		unlock_all = bool(d.get("unlock_all", unlock_all))
 		brightness = clampf(float(d.get("brightness", brightness)), 0.4, 1.3)
@@ -63,7 +65,7 @@ static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps, "pause_on_raid": pause_on_raid}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -209,6 +211,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
 	box.add_child(_check("Weather events (storms, heatwaves...)", weather_events, func(on): weather_events = on))
 	box.add_child(_check("Pause when the game isn't the active window", pause_unfocused, func(on): pause_unfocused = on))
+	box.add_child(_check("Pause when a raid sets out", pause_on_raid, func(on): pause_on_raid = on))
 	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
 	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))

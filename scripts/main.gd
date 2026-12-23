@@ -820,6 +820,8 @@ func _tick_rival(delta: float) -> void:
 			Sfx.ui("alarm")
 			Sfx.ui("raid_horn", -4.0)
 			announce("A Tidecaller raid of %d has set out from Poseidon's temple!%s" % [party.size(), raid_extras(party)], Color(1.0, 0.5, 0.3), GameMap.cell_to_world(map.rival_center()))
+			if Settings.pause_on_raid and not get_tree().paused and not watching:
+				toggle_pause()   # Options: pause when a raid sets out (v0.4.235)
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
 		_digger_in -= delta
 		if _digger_in <= 0.0:

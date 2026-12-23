@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.235: Pause when a raid sets out (iteration)
+- **Options:** "Pause when a raid sets out" (off by default). When a Tidecaller raid leaves Poseidon's temple, the game pauses so you can plan. Press Space to carry on.
+
 ## v0.4.234: Photo mode (iteration)
 - **Photo mode (F10):** hides the whole interface and pauses the game so you can line up a clean shot for Steam or a trailer. The camera still pans (right-drag or keys), turns and zooms. F12 saves the picture, and F10 or Esc brings everything back. Listed in the F1 help.
 
