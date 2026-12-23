@@ -92,6 +92,7 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.render_priority = 5 if on else 0
 
 func attack(secs: float) -> void:
+	Net.tell("attack", [get_parent(), secs])
 	if dead or Fx.off: return
 	var len := ap.get_animation(clip("attack")).length
 	tree.set("parameters/rate/scale", len / maxf(secs, 0.05))
@@ -102,7 +103,7 @@ func animate(f: Fighter, dt: float) -> void:
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 25.0))
 	var v := Vector2(f.velocity.x, f.velocity.z).length()
 	var frozen := f.has("stone") or f.has("stun")
-	walk = move_toward(walk, clampf(v / 3.0, 0, 1) if f.is_on_floor() and not frozen else 0.15, dt * 8.0)
+	walk = move_toward(walk, clampf(v / 3.0, 0, 1) if f.grounded and not frozen else 0.15, dt * 8.0)
 	tree.set("parameters/move/blend_amount", walk)
 	tree.set("parameters/pace/scale", clampf(v / 4.2, 0.6, 2.2))
 	tree.active = not frozen

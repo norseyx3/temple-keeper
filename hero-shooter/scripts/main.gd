@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.1.2"
+const VERSION := "0.2.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -14,6 +14,8 @@ var stage_view: SubViewport
 var turn := 0.0
 var in_menu := true
 var swapping := false
+var net: Net
+var picking := Callable()        # set while choosing a hero for a lobby
 var force_map := ""              # play one named arena (tests, map making)
 
 func _ready() -> void:
@@ -22,6 +24,9 @@ func _ready() -> void:
 	Look.portraits(self)
 	ui = CanvasLayer.new(); add_child(ui)
 	pick = Settings.hero
+	net = Net.new(); net.name = "Net"; net.main = self; add_child(net)
+	net.left.connect(func(why): leave(); friends(why))
+	if OS.has_environment("AGON_NET"): add_child(load("res://tests/net.gd").new()); return
 	if OS.has_environment("AGON_SHOT"): add_child(load("res://tests/shots.gd").new()); return
 	title()
 
@@ -45,7 +50,15 @@ void fragment(){ vec2 g = floor(UV * vec2(240.0, 135.0)); vec2 u = g / vec2(240.
  float temple = max(col * step(hh, u.y), cap); temple = max(temple, step(0.93, u.y)); c = mix(c, vec3(0.09, 0.08, 0.15) + 0.03 * h(g), temple); COLOR = vec4(c * dark, 1.0); }")
 	s.set_shader_parameter("dark", dark); r.material = s
 
+func friends(why := "") -> void:
+	picking = Callable()
+	var l := Lobby.open(self)
+	if why: l.old = why; l.draw_all()
+func to_lobby() -> void:
+	leave(); picking = Callable(); Lobby.open(self)
+
 func title() -> void:
+	picking = Callable()
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	clear(); backdrop()
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -55,10 +68,10 @@ func title() -> void:
 	for k in ["koth", "flash", "range"]:
 		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28 if k != "range" else 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 		var l := Look.label(Match.RULES[k].text, 16, Color(0.9, 0.86, 0.8)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	for x in [["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
+	for x in [["Play with friends", friends], ["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
 		var b := Look.button(x[0], x[1], 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 	place(v, Control.PRESET_CENTER)
-	place(Look.label("v" + VERSION + "  prototype against bots", 15, Look.DIM), Control.PRESET_BOTTOM_LEFT, Vector2(20, -14))
+	place(Look.label("v" + VERSION + "  prototype", 15, Look.DIM), Control.PRESET_BOTTOM_LEFT, Vector2(20, -14))
 
 # ---------------------------------------------------------------- hero select
 func select(change := false) -> void:
@@ -66,7 +79,7 @@ func select(change := false) -> void:
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if player: player.locked = false
 	clear(); backdrop(0.45)
-	place(Look.label("Choose your fighter", 44, Look.GOLD, Look.title_font), Control.PRESET_TOP_LEFT, Vector2(50, 34))
+	place(Look.label("Pick your fighter", 44, Look.GOLD, Look.title_font), Control.PRESET_TOP_LEFT, Vector2(50, 34))
 	# the fighter on show
 	var holder := SubViewportContainer.new(); holder.stretch = true; holder.custom_minimum_size = Vector2(620, 640)
 	stage_view = SubViewport.new(); stage_view.own_world_3d = true; stage_view.transparent_bg = true; stage_view.msaa_3d = Viewport.MSAA_4X; holder.add_child(stage_view); Look.light(stage_view)
@@ -89,11 +102,12 @@ func select(change := false) -> void:
 				b.disabled = Heroes.DATA[id].role != m.me.d.role and m.mode != "range"
 				for o in m.fighters:
 					if o != m.me and o.team == m.me.team and o.hero == id: b.disabled = true
+			elif picking.is_valid(): b.disabled = not net.fits(multiplayer.get_unique_id(), net.people[multiplayer.get_unique_id()].team, id)
 			h.add_child(b)
 	place(row, Control.PRESET_CENTER_BOTTOM, Vector2(0, -34))
 	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
-	side.add_child(Look.button("Change to this hero" if change else "Fight", _go, 30, 250))
-	if not change:
+	side.add_child(Look.button("Change to this hero" if change else ("Take this hero" if picking.is_valid() else "Fight"), _go, 30, 250))
+	if not change and not picking.is_valid():
 		var d := Look.button("", func(): pass, 18, 250)
 		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
 		d.pressed.connect(func(): Settings.difficulty = (Settings.difficulty + 1) % 3; name_it.call()); name_it.call(); side.add_child(d)
@@ -103,7 +117,7 @@ func select(change := false) -> void:
 			var mb := Look.button("", func(): pass, 18, 250)
 			var name_map := func(): mb.text = "Map: " + ("Any" if Settings.map == "" else String(Maps.ALL[Settings.map].name).trim_prefix("The "))
 			mb.pressed.connect(func(): Settings.map = ids[(ids.find(Settings.map) + 1) % ids.size()]; name_map.call()); name_map.call(); side.add_child(mb)
-	side.add_child(Look.button("Back", func(): (resume() if change else title()), 18, 250))
+	side.add_child(Look.button("Back", func(): (resume() if change else (to_lobby() if picking.is_valid() else title())), 18, 250))
 	place(side, Control.PRESET_TOP_RIGHT, Vector2(-40, 40))
 	if change and m.mode != "range" and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
 	show_hero()
@@ -135,8 +149,12 @@ func _process(dt: float) -> void:
 	if is_instance_valid(stage): turn += dt * 0.35; stage.rotation.y = turn
 
 func _go() -> void:
+	if picking.is_valid() and not swapping:
+		var fn := picking
+		Settings.hero = pick; Settings.save(); to_lobby(); fn.call(pick); return
 	if swapping:
-		if m.me.hero != pick and not m.swap(m.me, pick): m.notice.emit("You can only change hero at home or while fallen", -1)
+		if m.remote and m.me.hero != pick: net.swap(pick)
+		elif m.me.hero != pick and not m.swap(m.me, pick): m.notice.emit("You can only change hero at home or while fallen", -1)
 		resume(); return
 	Settings.hero = pick; Settings.save()
 	begin(pick)
@@ -154,17 +172,31 @@ static func make_roster(hero: String) -> Array:
 	return out
 
 func begin(hero: String, spectate := false) -> void:
+	if Net.role != Net.OFF: net.stop()
 	leave()
 	clear(); in_menu = false; over = false
 	m = Match.new(); add_child(m)
 	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map if force_map != "" else (Settings.map if Settings.mode != "range" else ""))
 	if spectate: return
+	_take_part()
+
+func begin_net(roster: Array, mine: int, mode: String, map: String, diff: int, seats: Dictionary) -> void:
+	leave(false)
+	clear(); in_menu = false; over = false
+	m = Match.new(); add_child(m); m.remote = Net.role == Net.GUEST
+	for p in seats: if seats[p] != mine: m.guests[seats[p]] = true
+	m.start(roster, mine, diff, mode, map)
+	net.attach(m)
+	_take_part()
+
+func _take_part() -> void:
 	player = Player.new(); m.add_child(player); player.setup(m)
 	hud = Hud.new(); page.add_child(hud); hud.setup(m, player)
 	m.ended.connect(_ended)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func leave() -> void:
+func leave(quit_net := false) -> void:
+	if quit_net and Net.role != Net.OFF: net.stop()
 	if hud and is_instance_valid(hud): hud.queue_free()
 	Fx.numbers = Callable()
 	if m: m.queue_free(); m = null; player = null; hud = null
@@ -179,7 +211,7 @@ func pause() -> void:
 	in_menu = true; player.locked = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10)
 	var t := Look.label("Paused", 44, Look.GOLD, Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
-	for x in [["Back to the fight", resume], ["Change hero", func(): select(true)], ["Options", func(): options(func(): clear(); pause())], ["Leave match", func(): leave(); title()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
+	for x in [["Back to the fight", resume], ["Change hero", func(): select(true)], ["Options", func(): options(func(): clear(); pause())], ["Leave match", func(): (net.finish() if Net.role == Net.HOST else null); leave(true); title()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
 	var p := Look.panel(28); p.add_child(v)
 	place(p, Control.PRESET_CENTER)
 	v.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -195,7 +227,9 @@ func _ended(win: int) -> void:
 	var b: Control = load("res://scripts/end_board.gd").new(); b.set("mm", m); page.add_child(b)
 	var t := Look.label("Victory" if good else "Defeat", 76, Look.GOLD if good else Color(0.9, 0.5, 0.45), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 36))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
-	h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
+	if Net.role == Net.HOST: h.add_child(Look.button("Back to the lobby", func(): net.finish(); to_lobby(), 26, 300))
+	elif Net.role == Net.GUEST: h.add_child(Look.label("Waiting for the host", 24, Look.CREAM)); h.add_child(Look.button("Leave", func(): leave(true); title(), 22, 160))
+	else: h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
 	place(h, Control.PRESET_CENTER_BOTTOM, Vector2(0, -50))
 
 func _unhandled_input(e: InputEvent) -> void:

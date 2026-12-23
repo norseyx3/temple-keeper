@@ -44,6 +44,10 @@ static func _shader(n: String, code: String) -> Shader:
 		var s := Shader.new(); s.code = code; shaders[n] = s
 	return shaders[n]
 
+static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
+	if not l[0] in ["disc", "cloud", "vapour", "flowers", "thorns", "block"]: return Node3D.new()
+	return Fx.new().callv(l[0], l.slice(1))
+
 # --- the look of thrown things ---
 static func shot(look: String) -> Node3D:
 	var n := Node3D.new()
@@ -113,16 +117,16 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 	else: tw.tween_interval(secs)
 	tw.tween_callback(n.queue_free)
 
-static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+static func _ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
 	_fade(n, 0.45, Vector3.ONE)
 	var mm: ShaderMaterial = n.material_override
 	n.create_tween().tween_method(func(a): mm.set_shader_parameter("col", Color(c, a)), 1.0, 0.0, 0.45).set_ease(Tween.EASE_IN)
 
-static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	ring(m, at, r, c)
+	_ring(m, at, r, c)
 	for i in 14:
 		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
 		var b := block(Vector3(0.5, randf_range(0.5, 1.3), 0.5), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.7, sin(a) * d))
@@ -132,7 +136,7 @@ static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
 
 # --- particles ---
-static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
+static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
 	if off: return
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size; b.material = glow(c); p.mesh = b
 	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
@@ -140,13 +144,13 @@ static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size 
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
 	m.add_child(p); p.global_position = at; p.emitting = true
 	p.finished.connect(p.queue_free)
-static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
-static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
-	burst(m, at, c, n, speed, 0.16); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
-static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
-static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+static func _spark(m: Node3D, at: Vector3, c: Color) -> void: _burst(m, at, c, 7, 3.0, 0.08)
+static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
+	_burst(m, at, c, n, speed, 0.16); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
+static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
+static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	burst(m, at, c, 14, r * 3.0, 0.16)
+	_burst(m, at, c, 14, r * 3.0, 0.16)
 	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
 	mi.material_override = glow(c, 0.35); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
@@ -184,46 +188,46 @@ static func thorns(r: float) -> Node3D:
 	return o
 
 # --- lines ---
-static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
+static func _beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
 	if off or a.distance_to(b) < 0.1: return
 	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
 	_fade(n, secs)
-static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:
+static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
 	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
 	for i in range(1, n + 1):
 		var q := a.lerp(b, float(i) / n)
 		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
-		beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
-	spark(m, b, Color(0.75, 0.9, 1))
-static func strike(m: Node3D, at: Vector3, r: float) -> void:
+		_beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
+	_spark(m, b, Color(0.75, 0.9, 1))
+static func _strike(m: Node3D, at: Vector3, r: float) -> void:
 	if off: return
-	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
-static func slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
+	_zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); _ring(m, at, r, Color(0.75, 0.9, 1)); _burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
+static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
 	var from := f.chest() + dir * 0.8
-	if cone < 35.0: beam(f.match_, from, f.chest() + dir * reach, Color(1, 0.9, 0.7), 0.05, 0.08); return
+	if cone < 35.0: _beam(f.match_, from, f.chest() + dir * reach, Color(1, 0.9, 0.7), 0.05, 0.08); return
 	var last := Vector3.ZERO
 	for i in 7:
 		var p := f.chest() + dir.rotated(Vector3.UP, deg_to_rad(cone * 0.5 - cone * i / 6.0)) * reach * 0.85 + Vector3.UP * (0.6 - i * 0.18)
-		if i: beam(f.match_, last, p, Color(1, 0.88, 0.65), 0.12, 0.1)
+		if i: _beam(f.match_, last, p, Color(1, 0.88, 0.65), 0.12, 0.1)
 		last = p
-static func trail(f: Fighter, secs: float, c: Color) -> void:
+static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.18; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
 	p.amount = 40; p.lifetime = 0.5; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
-static func cone(f: Fighter, reach: float, c: Color) -> void:
+static func _cone(f: Fighter, reach: float, c: Color) -> void:
 	if off: return
 	for k in 4:
 		var d := reach * (k + 1) / 4.0
 		for i in 9:
 			var a := deg_to_rad(-55 + i * 13.75); var p := f.head_pos() + f.facing().rotated(Vector3.UP, a) * d
-			spark(f.match_, p, c) if i % 3 == k % 3 else beam(f.match_, p, p + f.facing().rotated(Vector3.UP, a) * 0.9, c, 0.09, 0.12 + k * 0.05)
+			_spark(f.match_, p, c) if i % 3 == k % 3 else _beam(f.match_, p, p + f.facing().rotated(Vector3.UP, a) * 0.9, c, 0.09, 0.12 + k * 0.05)
 
-static func shield(f: Fighter, on: bool) -> void:   # Achilles' raised shield
+static func _shield(f: Fighter, on: bool) -> void:   # Achilles' raised shield
 	if off: return
 	var s = f.get_node_or_null("Shield")
 	if on and s == null:
@@ -231,6 +235,38 @@ static func shield(f: Fighter, on: bool) -> void:   # Achilles' raised shield
 		var x := block(Vector3(1.5, 1.7, 0.08), Color(1, 0.8, 0.45)); x.material_override = glow(Color(1, 0.8, 0.45), 0.28); x.position = Vector3(0, 1.15, -0.95); s.add_child(x)
 	if s: s.visible = on and not f.is_player; s.rotation.y = f.cmd.yaw
 
-static func text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
+static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
 	if off or not numbers.is_valid(): return
 	numbers.call(at, t, c)
+
+# --- what the rest of the game calls: each is also shown on every other player's screen ---
+static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("ring", [m, at, r, c]): _ring(m, at, r, c)
+static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("quake", [m, at, r, c]): _quake(m, at, r, c)
+static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
+	if Net.tell("burst", [m, at, c, n, speed, size]): _burst(m, at, c, n, speed, size)
+static func spark(m: Node3D, at: Vector3, c: Color) -> void:
+	if Net.tell("spark", [m, at, c]): _spark(m, at, c)
+static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
+	if Net.tell("petals", [m, at, c, n, speed]): _petals(m, at, c, n, speed)
+static func heal(m: Node3D, at: Vector3) -> void:
+	if Net.tell("heal", [m, at]): _heal(m, at)
+static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("boom", [m, at, r, c]): _boom(m, at, r, c)
+static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
+	if Net.tell("beam", [m, a, b, c, w, secs]): _beam(m, a, b, c, w, secs)
+static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:
+	if Net.tell("zap", [m, a, b]): _zap(m, a, b)
+static func strike(m: Node3D, at: Vector3, r: float) -> void:
+	if Net.tell("strike", [m, at, r]): _strike(m, at, r)
+static func slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
+	if Net.tell("slash", [f, reach, cone, dir]): _slash(f, reach, cone, dir)
+static func trail(f: Fighter, secs: float, c: Color) -> void:
+	if Net.tell("trail", [f, secs, c]): _trail(f, secs, c)
+static func cone(f: Fighter, reach: float, c: Color) -> void:
+	if Net.tell("cone", [f, reach, c]): _cone(f, reach, c)
+static func shield(f: Fighter, on: bool) -> void:
+	if Net.tell("shield", [f, on]): _shield(f, on)
+static func text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
+	if Net.tell("text", [m, at, t, c]): _text(m, at, t, c)

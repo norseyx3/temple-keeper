@@ -10,6 +10,8 @@ var home: Fighter = null
 var spin: Node3D
 var struck: Array = []
 var back := false
+var seen_only := false
+var told := 0
 
 static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:
 	var p := Projectile.new()
@@ -25,12 +27,32 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	who.match_.add_child(p)
 	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	p.reset_physics_interpolation()
+	var bare := {}
+	for k in ["look", "grav", "life", "spin"]: if opts.has(k): bare[k] = opts[k]
+	Net.track(p, "shot", [who, from, p.vel, bare])
+	return p
+
+static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dictionary) -> Projectile:   # on a guest's screen: flies, but hurts nobody
+	var p := Projectile.new()
+	p.o = opts; p.f = who; p.team = who.team; p.vel = v; p.life = opts.get("life", 2.0) + 0.5; p.seen_only = true
+	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); m.add_child(p)
+	if vel_ok(v): p.look_at(from + v, Vector3.UP if absf(v.normalized().y) < 0.98 else Vector3.RIGHT)
+	p.reset_physics_interpolation()
 	return p
 
 static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
 
 func _physics_process(dt: float) -> void:
 	life -= dt
+	if seen_only:
+		if life <= 0.0 or not is_instance_valid(f): queue_free(); return
+		vel.y -= o.get("grav", 0.0) * dt
+		var on := global_position + vel * dt
+		if visible and f.match_.wall(global_position, on): visible = false
+		if not visible: return
+		global_position = on
+		if vel_ok(vel): look_at(on + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
+		spin.rotation.z += dt * o.get("spin", 0.0); return
 	if life <= 0.0 or not is_instance_valid(f):
 		if o.get("splash_at_end", false) and is_instance_valid(f): _burst(global_position)
 		queue_free(); return
@@ -43,13 +65,16 @@ func _physics_process(dt: float) -> void:
 			vel = (f.chest() - global_position).normalized() * o.speed
 			if global_position.distance_to(f.chest()) < 1.2: queue_free(); return
 	if o.has("homing"): _home(dt)
+	if o.has("homing") or back:
+		told += 1
+		if told % 5 == 0: Net.bend(self, vel)
 	var to := global_position + vel * dt
 	var hit := f.match_.trace(global_position, to, o.rad, team, "any" if o.has("heal") else "foe", f)
 	if hit:
 		var t = hit.target
 		if t == null and o.get("bounce", 0) > 0 and not hit.wall is Barrier:   # a discus rings off the stone
 			o.bounce -= 1
-			vel = vel.bounce(hit.normal); global_position = hit.pos + hit.normal * 0.05
+			vel = vel.bounce(hit.normal); global_position = hit.pos + hit.normal * 0.05; Net.bend(self, vel)
 			if not o.get("even", false): o.dmg *= 1.4
 			Sfx.at(f.match_, "clang", hit.pos, -14, 1.5)
 			return

@@ -48,6 +48,8 @@ var fuse := FUSE
 var on := [0, 0]
 var difficulty := 1
 var rng := RandomNumberGenerator.new()
+var remote := false              # a guest's copy: shows what the host says and decides nothing
+var guests := {}                 # fighter index -> true, for players on other computers
 
 static func barrier_bit(team: int) -> int: return 8 << team
 
@@ -66,8 +68,9 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 		f.setup(self, roster[i][0], roster[i][1], roster[i][2])
 		fighters.append(f)
 		if i == my_index:
-			me = f; f.is_player = true
-		elif mode != "range":
+			me = f; f.is_player = true; f.human = true
+		elif guests.has(i): f.human = true; f.pilot = []
+		elif mode != "range" and not remote:
 			var b := Brain.new()
 			b.setup(f, diff)
 			f.add_child(b)
@@ -82,6 +85,7 @@ func _enter(id: String) -> void:   # build an arena, clearing the last one away
 	things.clear()
 	arena = Arena.new()
 	add_child(arena)
+	Net.sure("map", [id])
 	arena.build(self, id)
 	point = arena.first
 
@@ -122,7 +126,13 @@ func post(f: Fighter) -> Vector3:   # where a fighter comes back
 
 func altar_at() -> Vector3: return arena.points[point]
 
+func cue(n: String, team := -1) -> void:
+	Net.sure("cue", [n, team]); play_cue(n, team)
+func play_cue(n: String, team: int) -> void:
+	Sfx.ui(n if n != "taken" else ("altar_good" if me and me.team == team else "altar_bad"))
+
 func _physics_process(dt: float) -> void:
+	if remote: return
 	clock += dt; total += dt
 	match state:
 		READY:
@@ -130,14 +140,14 @@ func _physics_process(dt: float) -> void:
 				state = PLAY; clock = 0.0; unlock = rules.unlock
 				if mode == "range": return
 				notice.emit("The gates are open. The altar lights in %d." % int(rules.unlock), -1)
-				Sfx.ui("horn")
+				cue("horn")
 		PLAY:
 			if not open:
 				unlock -= dt
 				if unlock <= 0.0:
 					open = true
 					arena.light(point, -1, true)
-					notice.emit("%s is lit. Take it!" % arena.point_name(point), -1); Sfx.ui("horn")
+					notice.emit("%s is lit. Take it!" % arena.point_name(point), -1); cue("horn")
 			else: _altar(dt)
 			_respawns(dt)
 			if mode == "range": _range(dt)
@@ -179,7 +189,7 @@ func _altar(dt: float) -> void:
 		var next: float = score[o] + dt * rules.rate
 		if next >= 99.0 and (fight or overtime):
 			if not overtime and fight:
-				overtime = true; fuse = FUSE; notice.emit("Overtime!", -1); Sfx.ui("horn")
+				overtime = true; fuse = FUSE; notice.emit("Overtime!", -1); cue("horn")
 			if overtime:
 				fuse = FUSE if fight else fuse - dt
 				if fuse > 0.0: next = minf(next, 99.0)
@@ -191,7 +201,7 @@ func _taken(t: int) -> void:
 	owner_team = t; take = 0.0; taking = -1; overtime = false; fuse = FUSE
 	arena.light(point, t, true)
 	notice.emit("%s has taken the altar" % TEAM_NAMES[t], t)
-	Sfx.ui("altar_good" if me and me.team == t else "altar_bad")
+	cue("taken", t)
 	for f in fighters:
 		if f.team == t and f.alive and arena.on_point(f.global_position, point): f.gain_faith(120)
 
@@ -251,7 +261,7 @@ func on_death(f: Fighter, killer, info: Dictionary) -> void:
 	if f.hero == "hyacinthus":   # from the blood, a flower
 		Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):
 			for t in friends(f.team):
-				if z.inside(t): t.heal(6.0, f), [Fx.disc(3.5, f.d.color, f.team), Fx.flowers(3.2, 22, f.d.color)])
+				if z.inside(t): t.heal(6.0, f), [["disc", 3.5, f.d.color], ["flowers", 3.2, 22, f.d.color]])
 		Fx.petals(self, f.center(), f.d.color, 30)
 
 func on_ult(f: Fighter) -> void:

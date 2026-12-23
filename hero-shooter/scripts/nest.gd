@@ -53,7 +53,7 @@ func _physics_process(dt: float) -> void:
 	for i in snakes.size():
 		snakes[i].rotation.z = sin(life * 5.0 + i * 2.0) * 0.18
 		if t: snakes[i].look_at(Vector3(t.global_position.x, snakes[i].global_position.y, t.global_position.z))
-	if t and cd <= 0.0:
+	if t and cd <= 0.0 and not match_.remote:
 		cd = 0.42
 		var from := center() + Vector3.UP * 0.4
 		Projectile.launch(owner_, from, (t.chest() - from).normalized(), {"dmg": 12.0, "speed": 34.0, "rad": 0.15, "look": "venom", "life": 0.6})

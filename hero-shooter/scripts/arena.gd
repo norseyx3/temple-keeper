@@ -8,6 +8,7 @@ const LEVEL := {"1": 0.9, "2": 3.0, "b": 1.15, "~": -0.35, "#": WALL}
 const POINT_R := 6.0
 
 var match_: Match
+var id := ""
 var g: Array
 var rows := 0
 var cols := 0
@@ -25,7 +26,8 @@ var theme: Dictionary
 var h := {}                       # cell -> corner heights [nw, ne, se, sw]
 static var tex_cache := {}
 
-func build(m: Match, id: String) -> void:
+func build(m: Match, which: String) -> void:
+	id = which
 	match_ = m
 	info = Maps.ALL[id]
 	theme = Maps.THEMES.get(info.get("theme", "olympus"))
@@ -377,6 +379,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.0; l.omni_range = 9.0; l.light_energy = 1.3; l.light_color = Color(0.5, 1, 0.65) if q != 1 else Color(1, 0.6, 0.35); add_child(l)
 
 func light(i: int, team: int, lit: bool) -> void:
+	Net.sure("light", [match_.point, i, team, lit])
 	var f: Dictionary = flames[i]
 	var c := Color(1, 0.92, 0.7)
 	if team >= 0: c = side_col(team)
@@ -419,8 +422,9 @@ func _physics_process(dt: float) -> void:
 			if k.cd <= 0.0: k.cup.visible = true
 			continue
 		k.cup.rotation.y += dt * 1.5
+		if match_.remote: continue
 		for f in match_.fighters:
 			if f.alive and f.hp < f.max_hp - 1.0 and f.global_position.distance_to(k.at) < 1.4:
-				f.heal(k.amount); k.cd = 12.0; k.cup.visible = false
+				f.heal(k.amount); k.cd = 12.0; k.cup.visible = false; Net.sure("pack", [packs.find(k)])
 				Fx.heal(match_, f.center()); Sfx.at(match_, "heal", f.global_position)
 				break

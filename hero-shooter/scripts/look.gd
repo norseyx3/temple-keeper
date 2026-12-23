@@ -21,7 +21,7 @@ static func ready() -> void:
 	var b := FontVariation.new(); b.base_font = base; b.variation_opentype = {ts.name_to_tag("wght"): 720}; bold = b
 
 static func label(text: String, size := 20, col := CREAM, f: Font = null) -> Label:
-	var l := Label.new(); l.text = text.replace("oo", "o\u200Co") if f == title_font and f else text   # the title font joins double o
+	var l := Label.new(); l.text = text
 	l.add_theme_font_override("font", f if f else font); l.add_theme_font_size_override("font_size", size); l.add_theme_color_override("font_color", col)
 	return l
 

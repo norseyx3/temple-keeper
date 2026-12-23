@@ -103,13 +103,14 @@ func fired() -> void: kick = 1.0
 
 func _process(dt: float) -> void:
 	if shown != f.hero: _hands()
-	var at := f.get_global_transform_interpolated().origin
+	f.slip *= exp(-dt * 14.0)
+	var at := f.get_global_transform_interpolated().origin + f.slip
 	cam.fov = lerpf(cam.fov, Settings.fov + (6.0 if f.dash_t > 0.0 or f.has("haste") else 0.0) - f.draw * 8.0, 1.0 - exp(-dt * 12.0))
 	shook = maxf(0.0, shook - dt * 1.8)
 	var sh := shook * shook * 0.09 if Settings.shake else 0.0
 	if f.alive:
 		var v := Vector2(f.velocity.x, f.velocity.z).length()
-		if f.is_on_floor(): bob += dt * v * 1.5
+		if f.grounded: bob += dt * v * 1.5
 		cam.position = at + Vector3.UP * (f.head_h() + sin(bob * 2.0) * 0.02)
 		cam.rotation = Vector3(pitch + randf_range(-sh, sh), yaw + randf_range(-sh, sh), 0)
 		hands.visible = true

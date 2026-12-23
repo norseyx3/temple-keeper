@@ -11,6 +11,10 @@ func _ready() -> void:
 		var a := job.split(":")
 		match a[0]:
 			"title": main.title(); await wait(4)
+			"friends": main.friends(); await wait(4)
+			"lobby":
+				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}
+				main.to_lobby(); await wait(6)
 			"options": main.options(main.title); await wait(4)
 			"select": main.pick = a[1]; main.select(); await wait(8)
 			"fp", "act":   # fp:hero:mode:seconds[:key held]

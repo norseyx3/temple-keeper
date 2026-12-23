@@ -93,6 +93,9 @@ static func _bake(fn: Callable, secs: float) -> AudioStreamWAV:
 	return w
 
 static func at(m: Node3D, n: String, p: Vector3, db := 0.0, pitch := 1.0) -> void:
+	if Net.tell("sound", [m, n, p, db, pitch]): play(m, n, p, db, pitch)
+
+static func play(m: Node3D, n: String, p: Vector3, db := 0.0, pitch := 1.0) -> void:
 	if off or not lib.has(n): return
 	var now := Time.get_ticks_msec()
 	var k := n + str(Vector3i(p * 0.25))

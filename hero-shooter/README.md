@@ -1,6 +1,6 @@
 # Agon (working title)
 
-A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. For now you play against bots.
+A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. Play against bots, or with up to nine friends and bots in the empty places.
 
 **To play:** unzip and run `Agon.exe` (Windows) or `Agon.x86_64` (Linux). From source: open `project.godot` in Godot 4.8 and press F5.
 
@@ -20,9 +20,12 @@ Every key can be changed in Options.
 
 **King of the Hill:** one altar, hold it to 100%, best of three rounds. **Flashpoint:** five altars, one lit at a time, first side to win three.
 
+**Play with friends:** one person picks Host a match. Friends on the same network see it in their list; others type the host's address, which works if the host's router sends UDP port 24545 to their computer, or if you share a private network such as Tailscale. Everyone needs the same version. Windows may ask the host to allow Agon through the firewall.
+
 ## Changing things
 - `scripts/heroes.gd`: every hero's numbers and words. `scripts/kits.gd`: what the abilities do.
 - `scripts/maps.gd`: arenas drawn as text, one letter per 2 m square.
 - `scripts/match.gd`: rules of both modes; `PACE` makes all fights longer or shorter.
 - Your own art and sound: `art/tiles/*.png`, `art/models/<hero>.glb`, `art/icons/<hero>_<slot>.png`, `art/sounds/<name>.ogg` (names are in `scripts/sfx.gd`).
 - Tests: `godot --headless --fixed-fps 60 --script res://tests/sim.gd -- 2 koth` plays whole bot matches and prints a balance table.
+- `tools/net_test.sh koth 25` plays a host and two guests against each other on one machine; `scripts/net.gd` is the network code.

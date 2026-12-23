@@ -16,7 +16,14 @@ var d: Dictionary                # Heroes.DATA[hero]
 var match_: Match
 var team := 0
 var label := ""
-var is_player := false
+var is_player := false           # sits at this computer
+var human := false               # is not a bot
+var pilot = null                 # ticks of input waiting, for a guest's fighter on the host
+var ack := 0                     # the last of them that was used
+var heard := 0
+var starved := 0.0
+var slip := Vector3.ZERO         # a correction from the host, eased away by the camera
+var grounded := false
 var cmd := Cmd.new()
 var last := {}                   # what was held last tick, to spot fresh presses
 
@@ -94,6 +101,7 @@ func move_dir() -> Vector3:
 
 # --- statuses ---
 func give(n: String, secs: float, power := 1.0, extra = null) -> void:
+	if match_.remote: return
 	if n in HARM:
 		if has("invuln") or not alive: return
 		if n in ["stun", "sleep", "stone", "charm", "lure"]:
@@ -111,6 +119,7 @@ func can_act() -> bool: return alive and not helpless() and not has("charm") and
 
 # --- being hurt and healed ---
 func hurt(amount: float, src = null, info := {}) -> float:
+	if match_.remote: return 0.0   # only the host decides
 	if not alive or amount <= 0.0: return 0.0
 	if match_.state != Match.PLAY: return 0.0
 	var from: Vector3 = info.get("from", src.global_position if src is Node3D else global_position)
@@ -149,7 +158,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	return done
 
 func heal(amount: float, src = null) -> float:
-	if not alive or has("wither"): return 0.0
+	if match_.remote or not alive or has("wither"): return 0.0
 	var real := minf(max_hp - hp, amount)
 	if real <= 0.0: return 0.0
 	hp += real
@@ -192,6 +201,7 @@ func revive(at: Vector3, yaw: float) -> void:
 # --- the tick ---
 func _physics_process(dt: float) -> void:
 	time += dt
+	if match_.remote: _shown(dt); return
 	if not alive:
 		time_dead += dt
 		return
@@ -204,11 +214,36 @@ func _physics_process(dt: float) -> void:
 	if ward > 0.0: ward = maxf(0.0, ward - dt * 6.0)
 	if match_.state == Match.PLAY and match_.open: faith = minf(100.0, faith + dt * 100.0 / 150.0)
 	if since_hurt > 6.0 and hp < max_hp: heal(dt * 12.0)
-	_move(dt)
+	if pilot == null: _move(dt)
+	else: _piloted(dt)
 	_act(dt)
 	Kits.tick(self, dt)
 	body.animate(self, dt)
 	for k in ["fire", "alt", "shift", "e", "q", "jump"]: last[k] = cmd.held(k)
+
+func _piloted(dt: float) -> void:   # use up what the guest has sent: one tick for one tick, two when they pile up
+	if pilot.is_empty():
+		starved += dt
+		if starved > 0.25: cmd.move = Vector2.ZERO; cmd.jump = false; _move(dt)
+		return
+	starved = 0.0
+	var any := {}
+	for i in (2 if pilot.size() > 3 else 1):
+		if i: last["jump"] = cmd.jump
+		cmd = pilot.pop_front(); ack = cmd.seq
+		_move(dt)
+		for k in Heroes.SLOTS + ["q", "fire"]: any[k] = any.get(k, false) or cmd.get(k)
+	for k in any: if any[k]: cmd.set(k, true)
+
+func _shown(dt: float) -> void:   # on a guest's screen
+	if not alive: time_dead += dt; return
+	since_hurt += dt
+	for n in st: st[n][0] -= dt
+	for k in cds: cds[k] = maxf(0.0, cds[k] - dt)
+	fire_cd = maxf(0.0, fire_cd - dt)
+	if is_player and not Net.led(self): _move(dt)
+	body.animate(self, dt)
+	last["jump"] = cmd.jump
 
 func pressed(k: String) -> bool:
 	return cmd.held(k) and not last.get(k, false)
@@ -231,7 +266,7 @@ func _move(dt: float) -> void:
 			var to: Vector3 = (goal.global_position if is_instance_valid(goal) else global_position) - global_position
 			to.y = 0
 			if to.length() > 1.5: want = to.normalized() * d.speed * 0.62
-			cmd.yaw = lerp_angle(cmd.yaw, atan2(-to.x, -to.z), 0.2) if not is_player else cmd.yaw
+			cmd.yaw = lerp_angle(cmd.yaw, atan2(-to.x, -to.z), 0.2) if not human else cmd.yaw
 		elif not helpless() and not has("root"): want = move_dir() * speed()
 	in_water = match_.arena.is_water(global_position)
 	if dash_t > 0.0:
@@ -240,11 +275,11 @@ func _move(dt: float) -> void:
 		if dash_t <= 0.0: velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else dash_v * 0.6
 	else:
 		var flat := Vector3(velocity.x, 0, velocity.z)
-		flat = flat.move_toward(want, dt * (70.0 if is_on_floor() else 22.0))
+		flat = flat.move_toward(want, dt * (70.0 if grounded else 22.0))
 		velocity.x = flat.x; velocity.z = flat.z
 		velocity.y -= GRAVITY * dt
 		if can_act() and not has("root"):
-			if is_on_floor():
+			if grounded:
 				vars["air"] = 1
 				if cmd.jump:
 					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
@@ -253,16 +288,17 @@ func _move(dt: float) -> void:
 					velocity.y = 6.0; vars["climb"] = vars.get("climb", 1.2) - dt
 				elif pressed("jump") and vars.get("air", 1) > 0:
 					vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
-			if is_on_floor(): vars["climb"] = 1.2
+			if grounded: vars["climb"] = 1.2
 	var keep := velocity
 	velocity += impulse
-	var air := not is_on_floor()
+	var air := not grounded
 	move_and_slide()
+	grounded = is_on_floor()
 	velocity -= impulse
-	if is_on_floor() and velocity.y < 0.0: velocity.y = 0.0
+	if grounded and velocity.y < 0.0: velocity.y = 0.0
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
-	if air and is_on_floor() and keep.y < -7.0: Sfx.at(match_, "land", global_position, -10)
-	impulse = impulse.move_toward(Vector3.ZERO, dt * (30.0 if is_on_floor() else 14.0))
+	if air and grounded and keep.y < -7.0: Sfx.at(match_, "land", global_position, -10)
+	impulse = impulse.move_toward(Vector3.ZERO, dt * (30.0 if grounded else 14.0))
 	match_.arena.guard_spawns(self, dt)
 	if global_position.y < -12.0: hurt(9999.0, null)
 	# fighters nudge each other apart instead of blocking doorways
@@ -278,6 +314,7 @@ func dash(v: Vector3, secs: float) -> void:
 	dash_v = v; dash_t = secs
 
 func knock(v: Vector3) -> void:
+	if match_.remote: return
 	if has("invuln"): return
 	impulse += v * (0.6 if max_hp >= 450.0 else 1.0)
 	if v.y > 0.0:
