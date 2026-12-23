@@ -440,7 +440,7 @@ func _read(b: PackedByteArray) -> int:   # where everybody is and how the match 
 		f.respawn_in = s.get_half(); var faith := s.get_u8()
 		if hp < f.hp - 1.0 and f.alive: f.body.flash()
 		f.hp = hp; f.ward = ward
-		if f != m.me: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0
+		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0
 		var alive := bits & 1 != 0
 		if alive and not f.alive:
 			f.revive(pos, m.arena.yaw_to(pos, m.altar_at())); f.hp = hp

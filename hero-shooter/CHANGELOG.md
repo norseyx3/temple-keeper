@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.8.0 (2026-12-23 18:29 UTC): How you fell
+- **How you fell.** A moment after you fall, you see the last seconds again through the eyes of whoever felled you. Space skips it, and Options has a switch to turn it off ("Show how you fell").
+- **New Flashpoint map: The Five Rivers.** Five altars in the underworld, each ringed by its own river: the Styx, the Acheron, the Lethe, the Cocytus and the Phlegethon. Wading slows you, unless you are Poseidon or Thelxi.
+- **Friends fade when they stand right in front of you**, so they no longer block your view.
+- **Balance, from bot matches:**
+  - Persephone's In Bloom mends 90 health a second (was 75).
+  - Atalanta draws her bow in 0.7 seconds (was 0.8).
+  - Pythia's Omen heals 28 (was 32).
+  - Achilles has 460 health (was 400).
+  - Poseidon's jets do 16 damage each (was 18), and Tidal Wall comes back in 15 seconds (was 13).
+
 ## v0.7.0 (2026-12-23 17:59 UTC): Smoother movement, idles and melee
 - Every fighter now moves at your screen's full frame rate, and each pose flows into the next instead of cutting.
 - Legs follow the way you run, forwards, backwards or sideways. Fighters look up and down, lean, jump, land with weight and flinch when hit.

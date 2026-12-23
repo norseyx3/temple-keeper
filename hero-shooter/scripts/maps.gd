@@ -173,8 +173,39 @@ const ALL := {
 			"#######################",
 		],
 	},
+	"rivers": {   # the five rivers of the underworld, one round each altar
+		"name": "The Five Rivers", "turn": 4, "mode": "flash", "sky": "dead", "theme": "asphodel",
+		"names": ["The Styx", "The Acheron", "The Lethe", "The Cocytus", "The Phlegethon"],
+		"rivers": [Color(0.25, 0.75, 0.5), Color(0.35, 0.45, 0.9), Color(0.9, 0.88, 1.0), Color(0.5, 0.9, 1.0), Color(1.0, 0.4, 0.15)],
+		"lamps": [Color(0.4, 1.0, 0.65), Color(0.45, 0.6, 1.0), Color(0.95, 0.9, 1.0), Color(0.6, 0.95, 1.0), Color(1.0, 0.45, 0.2)],
+		"rows": [
+			"#######################",
+			"#################SSSSSS",
+			"####...........##SSSSSS",
+			"##.............##SSSSSS",
+			"##22.........b...#,,,,,",
+			"##22.~~~...~~~....,,,,,",
+			"##22.~.......~.........",
+			"##22.~..ppp..~....c....",
+			"##22...ppppp.....2222..",
+			"##22...ppApp.....2222..",
+			"##^^...ppppp.....^^....",
+			"##^^.~..ppp..~...^^....",
+			"##^^.~.......~...^^..T.",
+			"##...~~~...~~~.........",
+			"##...........~~~.......",
+			"##..h.........~~~...b..",
+			"####...........~~~~~...",
+			"####..c........~#......",
+			"#SSS...........~.....vv",
+			"#SSS....bb.....~...1111",
+			"#SSS...............1111",
+			"#SSS..............>1111",
+			"A",
+		],
+	},
 }
-const FLASH := ["five_altars", "houses"]            # one per match
+const FLASH := ["five_altars", "houses", "rivers"]            # one per match
 const KOTH := ["court", "ball_court", "asphodel"]   # one per round, in a random order
 
 ## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.

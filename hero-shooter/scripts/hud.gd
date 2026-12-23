@@ -100,6 +100,8 @@ func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team els
 
 func _draw() -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f): return
+	var again: bool = not f.alive and is_instance_valid(p.kill_cam) and p.kill_cam.showing
+	if again: _replay(); _top(); _feed(); return
 	_world()
 	if f.alive: _aim(); _me()
 	else: _dead()
@@ -372,6 +374,14 @@ func _hurt() -> void:
 	if f.alive and weak > 0.6:
 		var k := (weak - 0.6) * 1.6 * (0.8 + 0.2 * sin(t * 6))
 		for i in 6: draw_rect(Rect2(Vector2(i * 14, i * 14), size - Vector2(i * 28, i * 28)), Color(0.85, 0.1, 0.08, k * (0.4 - i * 0.06)), false, 14)
+
+func _replay() -> void:   # over the pictures of how you fell
+	var k: Fighter = m.fighters[p.kill_cam.by]
+	for i in 2: draw_rect(Rect2(0, 0 if i == 0 else size.y - 92, size.x, 92), Color(0.05, 0.03, 0.06, 0.55))
+	txt(Vector2(50, size.y - 48), "How you fell", 36, Look.GOLD, 0, Look.title_font)
+	txt(Vector2(50, size.y - 20), "Through the eyes of %s%s" % [k.d.name, ", with %d health left" % ceili(k.hp) if k.alive else ""], 18, Look.CREAM)
+	txt(Vector2(size.x - 50, size.y - 48), "Back in %d" % ceili(f.respawn_in), 28, Color.WHITE, 2)
+	txt(Vector2(size.x - 50, size.y - 20), "%s  Skip     %s  Change hero" % [Settings.key_name("jump"), Settings.key_name("swap")], 17, Look.CREAM, 2)
 
 func _dead() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))

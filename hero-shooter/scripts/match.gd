@@ -95,6 +95,7 @@ func paint(f: Fighter) -> void:
 	f.body.friendly = not foe
 	f.body.set_rim(Color(0.95, 0.2, 0.15) if foe else Color(0.1, 0.16, 0.28))
 	f.body.first_person(f == me)
+	f.body.thin_out(me != null and f != me and not foe)
 
 func swap(f: Fighter, id: String) -> bool:   # only at home or while dead, and only to a free hero of any role
 	if f.alive and not arena.in_spawn(f.global_position, f.team) and mode != "range": return false
@@ -147,6 +148,7 @@ func called(team: int, foe: Fighter) -> bool:   # has a friend pointed this foe 
 func cue(n: String, team := -1) -> void:
 	Net.sure("cue", [n, team]); play_cue(n, team)
 func play_cue(n: String, team: int) -> void:
+	if watched: return
 	Sfx.ui(n if n != "taken" else ("altar_good" if me and me.team == team else "altar_bad"))
 
 func _physics_process(dt: float) -> void:

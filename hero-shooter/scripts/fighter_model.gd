@@ -34,11 +34,12 @@ static func _ease() -> Curve:
 const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
 	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
 const RIM := "shader_type spatial;
-render_mode unshaded, cull_front, shadows_disabled;
+render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);
 uniform float w = 0.02;
-void vertex(){ vec4 c = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.35, 2.4) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; }
-void fragment(){ ALBEDO = col.rgb; }"
+void vertex(){ vec4 c = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.35, 2.4) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+uniform bool thin = false;
+void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERTEX.z < 1.3 + 1.9 * (float(q.x ^ q.y) * 0.5 + float(q.y) * 0.25 + 0.12)) discard; } ALBEDO = col.rgb; }"
 static var rim_shader: Shader
 
 func setup(model: String, height: float, top: float) -> void:
@@ -110,6 +111,12 @@ func set_rim(c: Color) -> void:
 	rim.shader = rim_shader
 	rim.set_shader_parameter("col", c)
 	for m in mats: m.next_pass = rim
+
+func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
+	rim.set_shader_parameter("thin", on)
+	for m in mats:
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER if on else BaseMaterial3D.DISTANCE_FADE_DISABLED
+		m.distance_fade_min_distance = 1.3; m.distance_fade_max_distance = 3.2
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	for m in meshes: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON

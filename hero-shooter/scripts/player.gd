@@ -5,6 +5,7 @@ var m: Match
 var f: Fighter
 var cam: Camera3D
 var hands: Hands
+var kill_cam: KillCam
 var yaw := 0.0
 var pitch := 0.0
 var up_again := false

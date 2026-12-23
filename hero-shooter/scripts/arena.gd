@@ -202,6 +202,9 @@ func floor_tex(c: int, r: int) -> String:
 	if info.has("theme"):
 		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
 		if info.theme == "olympus" and ch == "," and (c + r) % 4 == 0 and c % 2 == 0: return "zeus_floor" if r > rows / 2 else "poseidon_floor"
+		if info.has("rivers") and ch in [".", ","]:   # dark stone along the banks, pale marble between the rivers
+			for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]: if at(c + o[0], r + o[1]) == "~": return "gate_marble"
+			return "room_statue_fill"
 		if ch == "S": return "room_dormitory"
 		if ch in ["1", "A"]: ch = "p"
 		if DIR.has(ch): ch = "ramp"
@@ -238,7 +241,7 @@ func top_tex(c: int, r: int) -> String:
 		1, 2: return "rock_top"
 		3: return "poseidon_wall_top"
 	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_top"
-	if info.has("lamps") and at(c, r) == "#": return "rock_top_3"
+	if info.get("theme") == "xibalba" and at(c, r) == "#": return "rock_top_3"
 	return theme.top
 
 func _mesh() -> void:
@@ -262,7 +265,7 @@ func _mesh() -> void:
 			if ch == "~":
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
-				add.call("water", w, uv, n, 1.0, false, false)
+				add.call("water%d" % ward(c, r) if info.has("rivers") else "water", w, uv, n, 1.0, false, false)
 			else: add.call(top_tex(c, r) if ch == "#" else ("room_door" if ch == "b" else floor_tex(c, r)), q, uv, n, 1.0)
 			# sides wherever a neighbour is lower
 			var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
@@ -281,8 +284,9 @@ func _mesh() -> void:
 	var am := ArrayMesh.new()
 	for n in st:
 		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
-		if n == "water":
-			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water, 0.82)
+		if n.begins_with("water"):
+			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else info.rivers[int(n.trim_prefix("water"))], 0.82)
+			if n != "water": m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = 0.25
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 0.3
 		m.vertex_color_use_as_albedo = true
 		st[n].commit(am); am.surface_set_material(am.get_surface_count() - 1, m)

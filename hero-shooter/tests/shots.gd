@@ -19,6 +19,23 @@ func _ready() -> void:
 			"film": await film(a[1], a[2], out, i)   # film:hero:what, a strip of what you see
 			"smooth": await smooth(float(a[1]))
 			"poses": await poses(a[1]); await wait(2)   # poses:hero  forward, back, left, right, in the air, looking up, looking down
+			"near":   # near:hero:metres : a friend right in front of you
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await run(1.0, "")
+				var pal: Fighter = main.m.fighters.filter(func(o): return o.team == 0 and o != main.m.me)[0]
+				for o in main.m.fighters: for b in o.get_children(): if b is Brain: b.set_physics_process(false)
+				pal.global_position = main.m.me.global_position - Basis(Vector3.UP, main.player.yaw).z * float(a[2]); pal.reset_physics_interpolation(); await wait(4)
+			"fall":   # fall:hero : be felled by a dummy and watch it again
+				Settings.mode = "koth"; main.force_map = "asphodel" if a.size() < 3 else ""; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(6.0, a[1])
+				for r in 2:
+					var foe: Fighter = main.m.foes(0).filter(func(o): return o.alive)[r]
+					main.player.set_physics_process(true); main.m.me.hurt(9999.0, foe)
+					await run(1.3, ""); await wait(2); print("KILLCAM showing ", main.kill_cam.showing, " first ", r == 0)
+					await run(2.0, ""); await wait(3); get_viewport().get_texture().get_image().save_png("%s/fall_%d.png" % [out, r]); await run(2.0, ""); await wait(2); print("still ", main.kill_cam.showing); await run(5.5, "")
+					print("alive ", main.m.me.alive, " showing ", main.kill_cam.showing, " scale ", Engine.time_scale)
+					if r == 0 and a.size() > 2:   # fall:hero:round : the round ends while you watch, and the next is on another map
+						main.m.me.hurt(9999.0, main.m.foes(0)[1]); await run(1.6, ""); var was: String = main.m.arena.id
+						main.m.score[1] = 99.99; main.m.owner_team = 1; main.m._point_won(1); await run(14.0, ""); print("map ", was, " > ", main.m.arena.id, " showing ", main.kill_cam.showing)
+						print("changed ", main.m.swap(main.m.me, "achilles")); await run(14.0, "")
 			"art": main.your_art(); await wait(4)
 			"options": main.options(main.title); await wait(4)
 			"select": main.pick = a[1]; main.select(); await wait(8)
@@ -46,7 +63,9 @@ func _ready() -> void:
 			"watch":
 				Settings.mode = a[1]; main.force_map = a[4] if a.size() > 4 else ""; main.begin("zeus", true)
 				var c := Camera3D.new(); main.m.add_child(c); c.fov = 60
-				c.look_at_from_position(Vector3(0, 46, 40) if a.size() < 4 or a[3] == "top" else Vector3(16, 9, 16), Vector3(0, 0, 0)); c.make_current()
+				c.look_at_from_position(Vector3(0, 46, 40) if a.size() < 4 or a[3] == "top" else Vector3(16, 9, 16), Vector3(0, 0, 0)); if a.size() > 3 and a[3] == "sky": c.look_at_from_position(Vector3(0, 78, 26), Vector3(0, 0, 4))
+				if a.size() > 3 and a[3] == "corner": c.look_at_from_position(Vector3(-10, 14, -8), Vector3(-28, 0, -28))
+				c.make_current()
 				await run(float(a[2]), ""); await wait(2)
 		get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, job.replace(":", "_")]); i += 1
 		for k in Settings.DEFAULTS: Input.action_release(k)

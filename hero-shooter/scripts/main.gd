@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.7.0"
+const VERSION := "0.8.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -16,6 +16,7 @@ var in_menu := true
 var swapping := false
 var net: Net
 var reel: Reel
+var kill_cam: KillCam
 var picking := Callable()        # set while choosing a hero for a lobby
 var force_map := ""              # play one named arena (tests, map making)
 
@@ -240,6 +241,7 @@ func begin_net(roster: Array, mine: int, mode: String, map: String, diff: int, s
 func _take_part() -> void:
 	player = Player.new(); m.add_child(player); player.setup(m)
 	hud = Hud.new(); page.add_child(hud); hud.setup(m, player)
+	if DisplayServer.get_name() != "headless": kill_cam = KillCam.new(); add_child(kill_cam); kill_cam.setup(self); player.kill_cam = kill_cam
 	m.ended.connect(_ended)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -247,6 +249,8 @@ func leave(quit_net := false) -> void:
 	Engine.time_scale = 1.0
 	if quit_net and Net.role != Net.OFF: net.stop()
 	if is_instance_valid(reel): reel.queue_free()
+	if is_instance_valid(kill_cam): kill_cam.queue_free()
+	kill_cam = null
 	reel = null; net.m = null
 	if hud and is_instance_valid(hud): hud.queue_free()
 	Fx.numbers = Callable()
@@ -292,7 +296,8 @@ func _ended(win: int) -> void:
 
 func _show_again(h: Dictionary, roster: Array) -> void:   # the highlight, then back to the board
 	var who: Fighter = m.fighters[h.who]; var mine := m
-	net.m = null; remove_child(m)      # the old fight must not share the ground with the recording
+	if is_instance_valid(kill_cam): kill_cam.queue_free()
+	kill_cam = null; net.m = null; remove_child(m)      # the old fight must not share the ground with the recording
 	page.visible = true
 	reel = Reel.new(); add_child(reel); reel.play(h, roster, m.me.team)
 	var v: Container = VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
@@ -309,6 +314,7 @@ func _show_again(h: Dictionary, roster: Array) -> void:   # the highlight, then 
 	r.queue_free()
 
 func _unhandled_input(e: InputEvent) -> void:
+	if is_instance_valid(kill_cam) and kill_cam.showing and not in_menu and e.is_action_pressed("jump"): kill_cam.stop(); return
 	if is_instance_valid(reel) and not reel.ended and (e.is_action_pressed("jump") or e.is_action_pressed("ui_cancel")): reel.stop_now(); return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.apply(); Settings.save()
@@ -346,7 +352,7 @@ func options(back: Callable) -> void:
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
+	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
 		c.toggled.connect(func(on):
 			Settings.new().set(o[1], on); Settings.apply()
