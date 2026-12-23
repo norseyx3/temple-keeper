@@ -1,5 +1,6 @@
 #!/bin/bash
-# clicks and plays through every screen like a person would. Run before every release. Exit 0 only if clean.
-cd "$(dirname "$0")/.."; O=$(mktemp)
-HOME=$(mktemp -d) HUBRIS_TEST=hands timeout 110 xvfb-run -a -s "-screen 0 1280x720x24" "$(command -v godot)" --fixed-fps 60 --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 > "$O" 2>&1
-grep -hE "^ok|FAIL|fails|rror" "$O" | grep -v "ok    on screen" | head -100; grep -qx "fails: 0" "$O" && ! grep -q "SCRIPT ERROR" "$O" && echo CLEAN
+# clicks and plays through every screen like a person would, in two halves at once. Run before every release. Exit 0 only if clean.
+cd "$(dirname "$0")/.."; D=$(mktemp -d); G="$(command -v godot)"
+for p in alone friends; do mkdir $D/$p; HOME=$D/$p HUBRIS_PART=$p HUBRIS_TEST=hands timeout 115 xvfb-run -a -s "-screen 0 1280x720x24" "$G" --fixed-fps 60 --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720 > $D/$p.txt 2>&1 & done; wait
+grep -hE "^ok|FAIL|fails|rror" $D/*.txt | grep -v "ok    on screen" | head -100
+[ "$(grep -lx "fails: 0" $D/*.txt | wc -l)" = 2 ] && ! grep -q "SCRIPT ERROR" $D/*.txt && echo CLEAN

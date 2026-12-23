@@ -1,6 +1,6 @@
 # Hubris (working title)
 
-A top-down arena brawler in the spirit of Battlerite, with gods and heroes from many mythologies. Two sides of one, two or three champions, short rounds, and every attack is aimed by hand. First side to three rounds wins. This version is you and bots; it has no online play yet.
+A top-down arena brawler in the spirit of Battlerite, with gods and heroes from many mythologies. Two sides of one, two or three champions, short rounds, and every attack is aimed by hand. First side to three rounds wins. Play against bots, or with up to five friends and bots in the empty places.
 
 **To play:** unzip and run `Hubris.exe` (Windows) or `Hubris.x86_64` (Linux). From source: open `project.godot` in Godot 4.8 and press F5.
 
@@ -25,8 +25,10 @@ Every key can be changed in Options. A controller works too: sticks to walk and 
 
 **Rules worth knowing:** Healing only reaches the grey part of a health bar, so damage adds up over a round. The golden orb in the middle mends and gives energy to the side that strikes it last. After 75 seconds the arena closes in. Before each round you pick one of three boons for the rest of the match (this can be switched off).
 
+**Play with friends:** one person picks Play with friends, then Host a game. Friends on the same network see it in their list. Others type the host's address, which works if the host's router sends UDP port 24547 to their computer, or if you share a private network such as Tailscale. Everyone needs the same version. Windows may ask the host to allow Hubris through the firewall. Friends can also join a match already under way and take over a bot.
+
 ## Changing things
 - `scripts/heroes.gd`: every champion's numbers, words and boons. `scripts/kits.gd`: what the kinds of ability do.
-- `scripts/map_data.gd`: arenas drawn as text. `scripts/sim.gd`: the rules. `scripts/brain.gd`: the bots.
+- `scripts/map_data.gd`: arenas drawn as text. `scripts/sim.gd`: the rules. `scripts/brain.gd`: the bots. `scripts/net.gd`: playing with friends.
 - Your own art and sound: put files in the `art` folder beside the game. `ART_GUIDE.md` lists every name and size.
-- Tests: `tools/hands_test.sh` clicks and plays through every screen, `tools/balance.sh 8 3 2` plays 32 bot matches and prints a table, `godot --headless --script res://tests/checks.gd` tries every ability.
+- Tests: `tools/hands_test.sh` clicks and plays through every screen, `tools/balance.sh 8 3 2` plays 32 bot matches and prints a table, `tools/net_test.sh 40 60 3` plays a host and two guests against each other over a poor connection, `godot --headless --script res://tests/checks.gd` tries every ability.

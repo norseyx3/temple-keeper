@@ -5,6 +5,7 @@ var bad := 0
 func _ready() -> void:
 	main = get_parent(); Sfx.off = true; get_tree().create_timer(200.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
 	main.title(); await wait(8)
+	if OS.get_environment("HUBRIS_PART") == "friends": await friends(); print("fails: ", bad); get_tree().quit(); return
 	await press("How to play"); check("how page", button("Back") != null); await press("Back")
 	await press("Your art"); check("art page", button("Load again") != null); await press("Load again"); await press("Back")
 	await press("Options"); check("options", button("Done") != null)
@@ -46,6 +47,29 @@ func _ready() -> void:
 	await press("Practice"); await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
 	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)
 	print("fails: ", bad); get_tree().quit()
+func friends() -> void:
+	await press("Play with friends"); check("friends page", button("Host a game") != null); await shot("friends")
+	await press("Host a game"); check("lobby", button("Start the match") != null)
+	await press_at(main.page.find_child("pick_wukong", true, false)); check("picked Wukong", main.net.people[1].hero == "wukong")
+	await press("Join this side"); check("changed side", main.net.people[1].team == 1); await press("3v3"); check("size turns", main.net.rules.size == 1); await press("1v1"); check("2v2", main.net.rules.size == 2)
+	await press("Fair bots"); await press("Any arena"); await shot("lobby"); await press("Start the match"); await wait(5); var s: Sim = main.sim
+	check("match began", main.hud != null and s.bodies.size() == 4 and s.bodies[main.me].hero == "wukong" and s.bodies[main.me].team == 1)
+	await click_at(main.hud.cards[0].get_center()); check("a click takes a boon", s.bodies[main.me].boons.size() == 1)
+	for i in 900:
+		await phys(1)
+		if s.state == Sim.FIGHT: break
+	var b: Body = s.bodies[main.me]; var at := b.pos; hold(KEY_A, true); await phys(20); hold(KEY_A, false); check("A walks", b.pos.x < at.x - 0.4)
+	await tap(KEY_ESCAPE); check("menu", button("End the match") != null); var c := s.time; await phys(20); check("the fight goes on", s.time > c); await press("Go on"); check("menu gone", main.page == null)
+	s.score = [0, 2]
+	for i in 3000:
+		await phys(1)
+		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 0 and o.alive: s.hurt(o, 9999.0, b)
+		if main.over: break
+	await wait(3); check("the end", button("Back to the lobby") != null); await press("Back to the lobby"); check("lobby again", button("Start the match") != null)
+	await press("Leave"); check("title", button("Practice") != null and Net.role == Net.OFF)
+	await press("Play with friends"); main.page.get_meta("box").text = "127.0.0.1:9"; await press("Join"); check("calling", button("Stop") != null); await press("Stop"); check("back on the page", button("Host a game") != null); await press("Back"); check("title again", button("Quit") != null)
+func shot(n: String) -> void:
+	if OS.has_environment("HUBRIS_OUT"): await wait(3); get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("HUBRIS_OUT"), n])
 func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
 func button(t: String) -> Button:
 	if main.page == null: return null

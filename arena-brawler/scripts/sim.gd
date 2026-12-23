@@ -187,20 +187,39 @@ func _body(b: Body, dt: float) -> void:
 	if b.stream: Kits.stream(self, b, dt)
 	# --- moving
 	if b.move: Kits.carry(self, b, dt)
+	else: _walk(b, dt)
+
+func _walk(b: Body, dt: float) -> void:
+	var v: Vector2 = Vector2(b.cmd.move).limit_length(1.0) * b.speed()
+	if b.has("charm") or b.has("fear"):
+		var by: Body = bodies[(b.st.charm if b.has("charm") else b.st.fear).by]
+		var to := by.pos - b.pos
+		v = Vector2.ZERO if b.has("charm") and to.length() < 1.3 else to.normalized() * b.d.speed * (0.6 if b.has("charm") else -0.8)
+		if v: b.face = v.normalized()
+	elif b.has("lure"):
+		var to: Vector2 = b.st.lure.at - b.pos
+		v = to.normalized() * b.d.speed * 0.7 if to.length() > 0.3 else Vector2.ZERO
+		if v: b.face = v.normalized()
+	if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
+	b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
+	b.pos = map.slide(b.pos + b.vel * dt, b.r)
+
+## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
+func guess(b: Body, dt: float) -> void:
+	for x in Body.SLOTS: b.cd[x] = maxf(0.0, b.cd[x] - dt)
+	for n in b.st.keys(): b.st[n].t -= dt; if b.st[n].t <= 0.0: b.st.erase(n)
+	if b.cast: b.cast.t -= dt; if b.cast.t <= 0.0: b.cast = {}
+	if not b.alive or not state in [FIGHT, OVER]: return
+	if b.move.is_empty(): _walk(b, dt); return
+	var m := b.move
+	if m.kind == "dash":
+		var to: Vector2 = b.pos + m.dir * m.a.speed * dt; b.vel = m.dir * m.a.speed * 0.5; m.left -= m.a.speed * dt
+		if map.solid(to, b.r * 0.8): m.left = 0.0
+		else: b.pos = to
+		if m.left <= 0.0: b.move = {}; b.pos = map.spot(b.pos, b.r)
 	else:
-		var v: Vector2 = Vector2(b.cmd.move).limit_length(1.0) * b.speed()
-		if b.has("charm") or b.has("fear"):
-			var by: Body = bodies[(b.st.charm if b.has("charm") else b.st.fear).by]
-			var to := by.pos - b.pos
-			v = Vector2.ZERO if b.has("charm") and to.length() < 1.3 else to.normalized() * b.d.speed * (0.6 if b.has("charm") else -0.8)
-			if v: b.face = v.normalized()
-		elif b.has("lure"):
-			var to: Vector2 = b.st.lure.at - b.pos
-			v = to.normalized() * b.d.speed * 0.7 if to.length() > 0.3 else Vector2.ZERO
-			if v: b.face = v.normalized()
-		if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
-		b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
-		b.pos = map.slide(b.pos + b.vel * dt, b.r)
+		m.t += dt; b.pos = Vector2(m.from).lerp(m.to, minf(1.0, m.t / m.all)); b.vel = Vector2.ZERO
+		if m.t >= m.all: b.pos = m.to; b.move = {}
 
 func can(b: Body, s: String) -> bool:
 	if not b.ready(s): return false

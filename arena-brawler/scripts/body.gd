@@ -14,6 +14,7 @@ var boons: Array = []
 var offer: Array = []           # boons to choose from
 var human := false
 var pos := Vector2.ZERO
+var slip := Vector2.ZERO        # a guest's correction, still being smoothed out
 var was := Vector2.ZERO         # a tick ago, for smooth drawing
 var vel := Vector2.ZERO
 var face := Vector2.UP

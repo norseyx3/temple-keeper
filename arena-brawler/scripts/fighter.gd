@@ -33,7 +33,8 @@ func chest() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.55
 func head_pos() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.9
 
 func follow(k: float, dt: float) -> void:
-	var p := b.was.lerp(b.pos, k)
+	var p := b.was.lerp(b.pos, k) + b.slip
+	b.slip *= exp(-dt * 12.0)
 	var up := 0.0
 	if b.move.get("kind", "") == "leap": up = sin(clampf(b.move.t / b.move.all, 0, 1) * PI) * 2.4
 	height = lerpf(height, up, 1.0 - exp(-dt * 26.0))

@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.1.0"
+const VERSION := "0.2.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -15,7 +15,10 @@ var pressed := 0
 var cancel := false
 var pad_aim := Vector2.UP
 var ground: View                 # the arena behind the menus
-var learned := {}
+var net: Net
+var auto: Brain                  # tests: a bot presses this player's buttons
+var at_lobby := false
+var note := ""                   # what the host said last
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -23,12 +26,15 @@ func _ready() -> void:
 	Settings.load_all(); Art.ready(); Look.ready(); Sfx.ready(self)
 	var mu := Music.new(); add_child(mu); Music.one = mu
 	ui = CanvasLayer.new(); ui.layer = 5; add_child(ui); Look.portraits(self); pick = Settings.hero
+	net = Net.new(); net.name = "Net"; net.main = self; add_child(net)
+	net.left.connect(func(why): leave(); friends(why)); net.said.connect(_told); net.changed.connect(_net_changed)
 	get_window().min_size = Vector2i(1024, 576)
 	if OS.has_environment("HUBRIS_TEST"): add_child(load("res://tests/%s.gd" % OS.get_environment("HUBRIS_TEST")).new())
 	else: title()
 
 # ------------------------------------------------------------------ pages
 func show_page(p: Control) -> void:
+	at_lobby = false; at_friends = false
 	if page: page.queue_free()
 	page = p
 	if p: ui.add_child(p)
@@ -41,17 +47,17 @@ func centre(c: Control, inside: Control) -> void:
 func first_focus(b: Control) -> void: if Settings.pad: b.grab_focus.call_deferred()
 
 func title() -> void:
-	leave(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Music.play("title"); backdrop()
+	net.stop(); net.listen(false); leave(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Music.play("title"); backdrop()
 	var c := blank(); var shade := ColorRect.new(); shade.color = Color(0.04, 0.05, 0.09, 0.72); shade.size = Vector2(560, 4000); c.add_child(shade)
 	var bg := Art.tex("ui", "title_bg")
 	if bg: var t := TextureRect.new(); t.texture = bg; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; c.add_child(t); c.move_child(t, 0)
-	var v := column(14); v.position = Vector2(80, 110); c.add_child(v)
+	var v := column(12); v.position = Vector2(80, 90); c.add_child(v)
 	var logo := Art.tex("ui", "logo")
 	if logo: var t := TextureRect.new(); t.texture = logo; t.custom_minimum_size = Vector2(420, 130); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT; v.add_child(t)
 	else: v.add_child(Look.label("Hubris", 104, Look.GOLD, Look.title_font))
 	v.add_child(Look.label("Arena fights between gods who should know better", 21, Look.CREAM)); var gap := Control.new(); gap.custom_minimum_size.y = 26; v.add_child(gap)
 	var b := Look.button("Play", select, 30, 340); v.add_child(b); first_focus(b)
-	for x in [["Practice", func(): select(true)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
+	for x in [["Play with friends", func(): friends()], ["Practice", func(): select(true)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
 	var l := Look.label("v" + VERSION, 16, Look.DIM); l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); l.position = Vector2(80, -44); c.add_child(l); show_page(c)
 
 func backdrop() -> void:   # bots fight behind the menu
@@ -64,6 +70,94 @@ func backdrop() -> void:   # bots fight behind the menu
 func leave() -> void:
 	for n in [view, hud]: if n and is_instance_valid(n): n.queue_free()
 	view = null; hud = null; sim = null; brains = []; ground = null; paused = false; over = false
+
+var at_friends := false
+func friends(why := "") -> void:   # host a game or join one
+	if Net.role != Net.OFF: net.stop()
+	if hud: leave()
+	backdrop(); note = why
+	if net.ear == null: net.listen(true)
+	var typed := Settings.address
+	if at_friends and page and page.has_meta("box") and is_instance_valid(page.get_meta("box")): typed = page.get_meta("box").text
+	var c := blank(0.88); var p := Look.panel(28); var v := column(14); v.custom_minimum_size.x = 720; p.add_child(v); centre(c, p); v.add_child(Look.label("Play with friends", 38, Look.GOLD, Look.title_font))
+	if why: var w := Look.label(why, 18, Color(1, 0.65, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
+	var r1 := row(); v.add_child(r1); r1.add_child(Look.label("Your name", 19)); var who := _box(Settings.name, 220); who.max_length = 16; who.text_changed.connect(func(t): Settings.name = t); r1.add_child(who)
+	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var h := Look.button("Host a game", _host, 24, 300); v.add_child(h); first_focus(h)
+	v.add_child(Look.label("Join a game", 22, Look.CREAM, Look.bold))
+	for a in net.found:
+		var f: Array = net.found[a]; v.add_child(Look.button("%s's game  ·  %d playing%s" % [f[0], f[1], "" if f[2] == VERSION else "  ·  version " + f[2]], func(): _join(a), 20, 460))
+	if net.found.is_empty(): v.add_child(Look.label("Looking for games on this network...", 17, Look.DIM))
+	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
+	var l := Look.label("Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	v.add_child(Look.button("Back", title, 20, 150)); show_page(c); at_friends = true
+
+func _net_changed() -> void:
+	if at_lobby: lobby()
+	elif at_friends:       # another game was found: keep the cursor in the box being typed in
+		var f := get_viewport().gui_get_focus_owner(); var which := "who" if f == page.get_meta("who") else ("box" if f == page.get_meta("box") else "")
+		friends(note)
+		if which: var e: LineEdit = page.get_meta(which); e.grab_focus(); e.caret_column = e.text.length()
+func _host() -> void:
+	Settings.save(); at_friends = false
+	if net.host(): lobby()
+	else: friends("Could not open the port. Is another copy of Hubris already hosting?")
+
+func _box(t: String, wide: int) -> LineEdit:
+	var e := LineEdit.new(); e.text = t; e.custom_minimum_size = Vector2(wide, 40); e.add_theme_font_override("font", Look.font); e.add_theme_font_size_override("font_size", 19)
+	e.add_theme_stylebox_override("normal", Look.box(Color(0.06, 0.07, 0.11), Color(0.42, 0.4, 0.34), 2, 8)); e.add_theme_stylebox_override("focus", Look.box(Color(0.08, 0.09, 0.14), Look.GOLD, 2, 8)); return e
+
+func _join(address: String) -> void:
+	Settings.address = address; Settings.save()
+	if not net.join(address): friends("That address can't be used."); return
+	var c := blank(0.88); var v := column(18); centre(c, v); v.add_child(Look.label("Calling the host...", 30, Look.GOLD, Look.title_font)); v.add_child(Look.button("Stop", func(): friends(), 20, 160)); show_page(c); at_lobby = true
+
+func _told(t: String) -> void:
+	note = t
+	if hud: hud.notice(t, Look.CREAM)
+	elif at_lobby: lobby()
+
+func lobby() -> void:   # who is on which side
+	if hud: leave()
+	backdrop(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var mine := 1 if Net.role == Net.HOST else multiplayer.get_unique_id()
+	if not net.people.has(mine): return
+	var i: Dictionary = net.people[mine]; var hosting := Net.role == Net.HOST; var u: Dictionary = net.rules
+	var c := blank(0.88); var all := column(16); centre(c, all); all.add_child(Look.label("%s's game" % net.people[1].name, 38, Look.GOLD, Look.title_font))
+	var two := row(24); all.add_child(two)
+	for t in 2:
+		var p := Look.panel(18); p.custom_minimum_size = Vector2(500, 236); two.add_child(p); var v := column(8); p.add_child(v); v.add_child(Look.label(["First side", "Second side"][t], 22, [View.KIN, View.FOE][t].lightened(0.3), Look.bold))
+		var n := 0
+		for q in net.people:
+			var x: Dictionary = net.people[q]
+			if x.team != t: continue
+			n += 1; var ro := row(12); v.add_child(ro); var f := TextureRect.new(); f.texture = Look.faces.get(x.hero); f.custom_minimum_size = Vector2(42, 42); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ro.add_child(f); ro.add_child(Look.label(x.name + (" (you)" if q == mine else ""), 20, Look.CREAM, Look.bold)); ro.add_child(Look.label(Heroes.DATA[x.hero].name, 18, Look.DIM))
+		if n < u.size: v.add_child(Look.label("%d bot%s" % [u.size - n, "" if u.size - n == 1 else "s"], 18, Look.DIM))
+		if i.team != t: v.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 18, 180))
+	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := row(8); all.add_child(pics)
+	for h in Heroes.ORDER:
+		var b := Look.button("", func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h), 16, 118); b.name = "pick_" + h; b.custom_minimum_size = Vector2(121, 121); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h)
+		var f := TextureRect.new(); f.texture = Look.faces.get(h); f.set_anchors_preset(Control.PRESET_FULL_RECT); f.offset_left = 6; f.offset_right = -6; f.offset_top = 4; f.offset_bottom = -26; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.modulate = Color(1, 1, 1, 0.35) if b.disabled else Color.WHITE; b.add_child(f)
+		var l := Look.label(Heroes.DATA[h].name, 15, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -25; l.offset_bottom = -4; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	var ru := row(12); all.add_child(ru)
+	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
+	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]]]:
+		var at := 0; for k in x[1].size(): if x[1][k][1] == u[x[0]]: at = k
+		if hosting: ru.add_child(Look.button(x[1][at][0], func(): net.set_rule(x[0], x[1][(at + 1) % x[1].size()][1]), 19, 130))
+		else: ru.add_child(Look.label(x[1][at][0], 19, Look.DIM))
+	if hosting:
+		var ads := Net.addresses(); all.add_child(Look.label("Friends elsewhere on your network can type: " + (", ".join(ads.slice(0, 3)) if ads else "no network found"), 17, Look.DIM))
+	if note: all.add_child(Look.label(note, 18, Color(1, 0.75, 0.55)))
+	note = ""
+	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Leave", title, 22, 140))
+	if hosting: var b := Look.button("Start the match", func(): net.start(), 26, 280); foot.add_child(b); first_focus(b)
+	elif net.running: foot.add_child(Look.button("Join the match under way", func(): net.enter(), 22, 320))
+	else: foot.add_child(Look.label("Waiting for the host to start", 20, Look.CREAM))
+	show_page(c); at_lobby = true
+
+func _free(t: int, h: String) -> String:   # my champion, or another when someone on that side has them
+	var mine := multiplayer.get_unique_id()
+	for x in [h] + Heroes.ORDER: if net.fits(mine, t, x): return x
+	return h
 
 func select(practice := false) -> void:
 	var c := blank(0.9); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
@@ -154,12 +248,29 @@ func begin(hero: String, practice := false) -> void:
 	for h in teams[0]: brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
 	for h in teams[1]: brains.append(Brain.new(sim.add(h, 1), sim, Settings.difficulty))
 	if practice: for h in ["raijin", "persephone"]: brains.append(Brain.new(sim.add(h, 1), sim, 1))
-	sim.begin()
+	_open()
 	if practice:
 		for b in brains: b.stay = true
 		for i in range(1, sim.bodies.size()): sim.bodies[i].pos = sim.map.spot(sim.map.orb + Vector2(5, (i - 2) * 4), 0.5)
-	view = View.new(); add_child(view); view.setup(sim, me); hud = Hud.new(); ui.add_child(hud); hud.setup(sim, view, me); view.hud = hud; hud.boon.connect(func(i): sim.choose(sim.bodies[me], i))
-	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; Music.play(MapData.ALL[which].music); pressed = 0
+	_show_match()
+
+func _open() -> void: sim.begin()
+func _show_match() -> void:
+	view = View.new(); add_child(view); view.setup(sim, me); hud = Hud.new(); ui.add_child(hud); hud.setup(sim, view, me); view.hud = hud; hud.boon.connect(choose)
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; Music.play(MapData.ALL[sim.map.id].music); pressed = 0
+func choose(i: int) -> void:
+	if Net.role != Net.OFF: net.choose(i)
+	else: sim.choose(sim.bodies[me], i)
+
+func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, humans: Array) -> void:   # the same match on every computer: roster is [champion, side, name]
+	leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; me = mine
+	for x in roster: sim.add(x[0], x[1], x[2])
+	if Net.role == Net.HOST:
+		for b in sim.bodies:
+			b.human = b.id in humans
+			if not b.human: brains.append(Brain.new(b, sim, diff))
+		sim.begin()
+	net.attach(sim, mine); _show_match()
 
 func cast_list(hero: String, n: int) -> Array:   # sides with one of each role where they can
 	var out := [[], []]
@@ -191,8 +302,8 @@ func _input(e: InputEvent) -> void:
 	if sim.state == Sim.BOON:
 		if e is InputEventMouseMotion: hud.point(e.position)
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: hud.press(e.position)
-		if e is InputEventKey and e.pressed and e.physical_keycode in [KEY_1, KEY_2, KEY_3]: sim.choose(sim.bodies[me], e.physical_keycode - KEY_1)
-		if e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_B]: sim.choose(sim.bodies[me], [JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_B].find(e.button_index))
+		if e is InputEventKey and e.pressed and e.physical_keycode in [KEY_1, KEY_2, KEY_3]: choose(e.physical_keycode - KEY_1)
+		if e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_B]: choose([JOY_BUTTON_X, JOY_BUTTON_A, JOY_BUTTON_B].find(e.button_index))
 		return
 	for i in Body.SLOTS.size():
 		if e.is_action_pressed(Body.SLOTS[i]):
@@ -207,20 +318,29 @@ func playing() -> bool: return sim != null and hud != null and page == null and 
 func esc() -> void:
 	if sim == null or hud == null or over: return
 	if paused: resume(); return
-	paused = true; get_tree().paused = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; pause_page()
+	paused = true; get_tree().paused = Net.role == Net.OFF;   # a match with friends goes on
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; pause_page()
 func pause_page() -> void:
-	var c := blank(0.6); var p := Look.panel(30); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Paused", 38, Look.GOLD, Look.title_font)); var b := Look.button("Go on", resume, 24, 300); v.add_child(b); first_focus(b)
+	var c := blank(0.6); var p := Look.panel(30); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Paused" if Net.role == Net.OFF else "The fight goes on", 38, Look.GOLD, Look.title_font)); var b := Look.button("Go on", resume, 24, 300); v.add_child(b); first_focus(b)
+	if Net.role != Net.OFF:
+		for x in [["Options", func(): options(pause_page)]] + ([["End the match", func(): resume(); net.finish(); lobby()]] if Net.role == Net.HOST else []) + [["Leave", func(): resume(); title()]]: v.add_child(Look.button(x[0], x[1], 22, 300))
+		show_page(c); return
 	for x in [["Options", func(): options(pause_page)], ["Start over", func(): var pr := sim.practice; resume(); begin(pick, pr)], ["Change champion", func(): var pr := sim.practice; resume(); leave(); backdrop(); select(pr)], ["Leave", func(): resume(); title()]]: v.add_child(Look.button(x[0], x[1], 22, 300))
 	show_page(c)
 func resume() -> void: paused = false; get_tree().paused = false; show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func finish() -> void:
-	over = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
-	var won: bool = sim.score[0] > sim.score[1]; Sfx.ui("win" if won else "lose"); Music.play("title")
+	over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
+	var won: bool = sim.score[sim.bodies[me].team] > sim.score[1 - sim.bodies[me].team]; Sfx.ui("win" if won else "lose"); Music.play("title")
 	var c := blank(0.7); var v := column(16); centre(c, v); var l := Look.label("Victory" if won else "Defeat", 84, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	var s := Look.label("%d to %d" % [sim.score[0], sim.score[1]], 28); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
+	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 28); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(860, 60 + sim.bodies.size() * 48); v.add_child(board); board.add_child(t)
-	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(r); var b := Look.button("Again", func(): begin(pick), 26, 200); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
+	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(r)
+	if Net.role != Net.OFF:
+		if Net.role == Net.HOST: r.add_child(Look.button("Back to the lobby", func(): net.finish(); lobby(), 26, 280))
+		else: r.add_child(Look.label("Waiting for the host", 22)); r.add_child(Look.button("Leave", title, 22, 140))
+		show_page(c); return
+	var b := Look.button("Again", func(): begin(pick), 26, 200); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
 
 func read_player() -> void:
 	var b := sim.bodies[me]; var mv := Input.get_vector("left", "right", "up", "down") if page == null else Vector2.ZERO
@@ -236,12 +356,14 @@ func read_player() -> void:
 	b.cmd.hold = hold; hud.show_score = Input.is_action_pressed("score")
 
 func _physics_process(dt: float) -> void:
-	if sim == null or paused or over: return
+	if sim == null or over or (paused and Net.role == Net.OFF): return
 	var was := {}
-	if me >= 0 and hud: read_player(); was = sim.bodies[me].cd.duplicate()
+	if me >= 0 and hud: read_player(); was = sim.bodies[me].cd.duplicate(); if auto: auto.tick(dt)
 	for b in brains: b.tick(dt)
-	sim.step(); view.hear(sim.ev)
-	var done := sim.ev.any(func(e): return e[0] == "done"); sim.ev.clear()
+	if Net.role == Net.HOST and hud: net.host_before(); sim.step(); net.host_after()
+	elif Net.role == Net.GUEST and hud: net.guest_tick()
+	else: sim.step()
+	view.hear(sim.ev); var done := sim.ev.any(func(e): return e[0] == "done"); sim.ev.clear()
 	if hud:
 		for s in was: if was[s] > 0.0 and sim.bodies[me].cd[s] <= 0.0 and s != "m1": hud.ready_t[s] = 0.3
 		_hints()

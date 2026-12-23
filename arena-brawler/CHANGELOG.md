@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.2.0 (2026-12-23 22:08 UTC): Play with friends
+- **Play with friends:** one person hosts, up to five others join, and bots fill the empty places. Games on the same network show up in a list; anyone else types the host's address.
+- A lobby to choose sides, champions, match size, bot strength, arena and boons.
+- Friends can join a match that is already going and take over a bot. If someone leaves, a bot takes their place.
+- Your own walking is shown at once even when the connection is slow.
+- The round title no longer shows in practice.
+
 ## v0.1.0 (2026-12-23 21:53 UTC): first playable
 - Eight champions: Raijin, Xochipilli, Sun Wukong, Hyacinthus, Thoth, Persephone, Ah Puch and Tu'er Shen the Rabbit God. Each has nine abilities: two attacks, an escape, a defence, a trick, three stronger abilities paid for with energy, and an ultimate.
 - 1v1, 2v2 and 3v3 against bots at three strengths. First to three rounds.
