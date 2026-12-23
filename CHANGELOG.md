@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.290: Pick-up voice slots (iteration)
+- **Pick-up voice slots:** each unit can now have a sound for being grabbed by the hand and for landing again: `art/sounds/<unit>_pick.ogg` (a yelp, a "whoa!") and `<unit>_land.ogg`, e.g. `acolyte_pick.ogg`. Silent until Hya records them. SOUND_SPEC.md lists the new events.
+
 ## v0.4.289: Raid repelled cheer (iteration)
 - **Raid repelled cheer:** when you beat back a raid, every follower who isn't still fighting gives a little hop of joy, as they do on victory.
 

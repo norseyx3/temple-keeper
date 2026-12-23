@@ -3027,6 +3027,8 @@ func pick_up(a: Node3D) -> void:
 	a.picked_up()
 	hand.append(a)
 	Sfx.ui("pickup", -6.0)
+	if a is Unit:
+		Sfx.unit(a, "pick", "", -4.0)   # Hya's yelp: art/sounds/<unit>_pick.ogg (v0.4.290)
 
 func can_drop(item: Node3D, c: Vector2i) -> bool:
 	## Acolytes go on neutral floor or yours (not Poseidon's); olives on any open floor;
@@ -3067,6 +3069,8 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 	hand.pop_back()
 	item.dropped(GameMap.cell_to_world(c))
 	Sfx.at("drop", GameMap.cell_to_world(c), -4.0)
+	if item is Unit:
+		Sfx.unit(item, "land", "", -4.0)   # art/sounds/<unit>_land.ogg (v0.4.290)
 	if item is Olive:
 		map.ground_olives.append(item)
 	return true

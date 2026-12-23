@@ -89,7 +89,7 @@ what the stand-in uses, if you want something that sits with it.
 
 ### Unit sounds (optional)
 
-Give a creature its own voice with `art/sounds/<unit>_<event>.ogg`. Events: `attack` (a swing lands), `hurt` (takes a hit), `die`. Without a file the general `hit` or `death` sound plays (hurt is silent).
+Give a creature its own voice with `art/sounds/<unit>_<event>.ogg`. Events: `attack` (a swing lands), `hurt` (takes a hit), `die`, `pick` (picked up by the hand: a yelp or a "whoa!"), `land` (dropped back down). Without a file the general `hit` or `death` sound plays (hurt is silent).
 Unit names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. Example: `hoplite_attack.ogg`, `hoplite_attack_2.ogg`, `tide_raider_die.ogg`.
 
 ## Poseidon's lines
