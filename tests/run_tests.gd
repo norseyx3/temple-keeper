@@ -349,6 +349,11 @@ func _run() -> void:
 	wf.mood = 50.0
 	main._tick_wishes(Config.WISH_TIME + 1.0)
 	check(main.wish.is_empty() and wf.mood < 50.0, "An ignored prayer fades and they sulk")
+	var ms: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home)
+	ms.position = main.zeus.position + Vector3(0.5, 0, 0)
+	var ms_hp: float = ms.hp
+	check(absf(main.zeus.meat_shield(100.0) - 70.0) < 0.01 and ms.hp < ms_hp, "A follower beside Zeus takes 30% of his blow")
+	ms.position += Vector3(5, 0, 0)
 	var sf_v: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home)
 	sf_v.set_level(3, 0.0)
 	main.hand.append(sf_v)

@@ -161,6 +161,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		n *= Config.HOME_DEFENSE
 	if self == Zeus.instance and Blessings.has("aegis"):
 		n *= 0.75
+	if self == Zeus.instance and n > 0.0:
+		n = Zeus.instance.meat_shield(n)   # a follower beside Zeus takes part of the blow (v0.4.313)
 	n *= damage_taken_mult()
 	hp = maxf(0.0, hp - n)
 	last_blow = n   # for the ragdoll: how hard the final blow was (v0.4.221)

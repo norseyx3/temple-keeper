@@ -13,6 +13,32 @@ var _ring: MeshInstance3D
 
 
 static var instance: Zeus = null
+var _shield_quip := 0.0
+
+## Meat shield (v0.4.313): if one of your followers stands right beside Zeus, they take a
+## share of each blow meant for him. Returns the damage Zeus still takes.
+func meat_shield(n: float) -> float:
+	if game == null or not "followers" in game:
+		return n
+	var best: Unit = null
+	var best_d := Config.MEAT_SHIELD_RADIUS
+	for f in game.followers:
+		if is_instance_valid(f) and not f.dead and not game.hand.has(f):
+			var d := position.distance_to(f.position)
+			if d <= best_d:
+				best_d = d
+				best = f
+	if best == null:
+		return n
+	var share := n * Config.MEAT_SHIELD_SHARE
+	best.hp = maxf(0.0, best.hp - share)
+	if best.hp <= 0.0:
+		best.take_damage(1.0)   # let the usual death happen
+	var now := Time.get_ticks_msec() / 1000.0
+	if now > _shield_quip:
+		_shield_quip = now + 20.0
+		Effects.pop(get_parent(), best.position + Vector3(0, 1.6, 0), Gods.line("yelp_shield"), Color(1.0, 0.8, 0.6), true)
+	return n - share
 var guard_post := Vector2i(-1, -1)   # set with G: Zeus holds this spot
 var level := 1                       # Zeus grows mightier with every foe he slays himself (v0.4.66)
 var kills := 0

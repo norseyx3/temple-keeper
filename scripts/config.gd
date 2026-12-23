@@ -90,6 +90,8 @@ const HERO_BONUS := 0.1           # Heroes (top-level followers): +10% health an
 const HERO_NAMES := ["Theron", "Kallias", "Myrrine", "Lysandra", "Damon", "Xanthe", "Nikandros", "Phaidra",
 	"Arkas", "Eudora", "Timon", "Ione", "Kleon", "Thaleia", "Melanthe", "Doros", "Chloris", "Iason", "Peleia", "Stratos"]
 ## Wishes (v0.4.300): now and then a follower asks for something; granting it lifts everyone.
+const MEAT_SHIELD_RADIUS := 1.2   # a follower this close to Zeus...
+const MEAT_SHIELD_SHARE := 0.3    # ...takes this share of each blow meant for him (v0.4.313)
 const SACRIFICE_FAITH := 40   # Faith per level when you sacrifice your own follower (X while holding one, v0.4.306)
 const SACRIFICE_MOOD := 3.0   # everyone else's mood dips a little
 const WISH_EVERY := 200.0   # seconds between wishes

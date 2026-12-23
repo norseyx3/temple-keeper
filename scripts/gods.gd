@@ -48,6 +48,7 @@ const VOICES := {
 		"content": ["All your followers are content. Suspicious.", "Nobody needs anything. Enjoy it while it lasts."],
 		"eulogy": ["%d followers gave their lives this level. Zeus has already forgotten them.", "%d followers were spent this level. Money well spent.",
 			"In memory of %d followers, whose names nobody wrote down."],
+		"yelp_shield": ["Meat shield!", "Ow! For you, lord!", "Why always me?!", "Honoured... ow..."],
 		"prayer_feast": ["You grant a feast. They eat like they've never seen food. Bless them, they're simple."],
 		"prayer_healing": ["You heal every follower. They'll only get hurt again, but fine."],
 		"prayer_courage": ["You grant courage. Everyone fights with Divine Favor for 20s, briefly forgetting they're expendable."],
