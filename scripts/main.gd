@@ -119,6 +119,7 @@ func _ready() -> void:
 		faith_earned = 0.0
 	rival_throne_hp = rival_throne_max()
 	raid_in = Config.RAID_FIRST / raid_speedup()
+	_apply_challenge()
 	_build_throne()
 	_build_gate()
 	var home := map.throne_cells[4]
@@ -398,7 +399,7 @@ func spawn_enemy(kind: int, c: Vector2i, is_guard := false) -> Enemy:
 # ---------- temple levels ----------
 
 func enemy_scale() -> float:
-	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy")
+	return (1.0 + Config.LEVEL_ENEMY_GAIN * (level - 1)) * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy") * float(Challenges.rule("enemy", 1.0))
 
 func rival_throne_max() -> float:
 	return Config.RIVAL_THRONE_HP * (1.0 + Config.LEVEL_THRONE_GAIN * (level - 1)) * Settings.DIFFICULTY_THRONE[Settings.difficulty]
@@ -414,6 +415,7 @@ func _scale_enemy(e: Enemy) -> void:
 
 func next_temple() -> void:
 	level += 1
+	Challenges.current = ""
 	if map_seed != 0:
 		map_seed = randi_range(1, 999999)   # random maps stay random
 	get_tree().reload_current_scene()
@@ -840,6 +842,7 @@ func _tick_rival(delta: float) -> void:
 			if Settings.pause_on_raid and not get_tree().paused and not watching:
 				toggle_pause()   # Options: pause when a raid sets out (v0.4.235)
 			raid_in = maxf(Config.RAID_INTERVAL_MIN, Config.RAID_INTERVAL - Config.RAID_INTERVAL_STEP * (raids_sent - 1)) / raid_speedup()
+			raid_in = float(Challenges.rule("raid_every", raid_in))
 		_digger_in -= delta
 		if _digger_in <= 0.0:
 			_digger_in = Config.RIVAL_DIGGER_RESPAWN
@@ -899,7 +902,7 @@ func damage_throne(n: float) -> void:
 		n *= 0.75
 	var was_hp := throne_hp
 	throne_hp = maxf(0.0, throne_hp - n)
-	if was_hp >= Config.THRONE_HP * 0.5 and throne_hp < Config.THRONE_HP * 0.5 and rival_throne_hp > 0.0:
+	if was_hp >= throne_max() * 0.5 and throne_hp < throne_max() * 0.5 and rival_throne_hp > 0.0:
 		RivalLines.say(self, "throne_hurt")
 	rig.shake(clampf(n / 150.0, 0.03, 0.3), GameMap.cell_to_world(map.throne_cells[4]))
 	if _throne_alarm <= 0.0:
@@ -941,6 +944,10 @@ func defend_throne() -> int:
 			n += 1
 	return n
 
+## The Throne's full health: less in the Glass Throne challenge (v0.4.266).
+func throne_max() -> float:
+	return float(Challenges.rule("throne_hp", Config.THRONE_HP))
+
 func check_end() -> void:
 	## You lose only when Zeus is dead AND the Throne is destroyed (either order).
 	if result != "":
@@ -950,8 +957,21 @@ func check_end() -> void:
 	elif poseidon and poseidon.dead and rival_throne_hp <= 0.0:
 		_finish("won")
 
+func _apply_challenge() -> void:
+	## A one-off challenge's rules (v0.4.266).
+	if Challenges.current == "":
+		return
+	throne_hp = throne_max()
+	offerings = int(Challenges.rule("offerings", offerings))
+	faith = float(Challenges.rule("faith", faith))
+	faith_earned = 0.0
+	raid_in = float(Challenges.rule("raid_first", raid_in))
+	announce.call_deferred("Challenge: %s. %s" % [Challenges.LIST[Challenges.current]["name"], Challenges.LIST[Challenges.current]["text"]], Color(1.0, 0.85, 0.5))
+
 func _finish(r: String) -> void:
 	result = r
+	if r == "won" and Challenges.current != "" and get_tree().current_scene == self:
+		Challenges.record_win(Challenges.current, stats["time"])
 	if r == "won" and get_tree().current_scene == self and custom_map.is_empty() and map_seed == 0:   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	if get_tree().current_scene == self:   # real games only, not tests
@@ -2429,7 +2449,7 @@ func _tick_vignette(delta: float) -> void:
 		_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_vignette.modulate.a = 0.0
 		layer.add_child(_vignette)
-	var hurt := 1.0 - throne_hp / maxf(1.0, Config.THRONE_HP)
+	var hurt := 1.0 - throne_hp / maxf(1.0, throne_max())
 	var want := clampf((hurt - 0.65) / 0.35, 0.0, 1.0)   # starts below 35% health
 	_vignette_t += delta / maxf(Engine.time_scale, 0.01)
 	var pulse := 0.85 if Settings.calm_flashes else 0.75 + 0.25 * sin(_vignette_t * 4.0)
@@ -2448,6 +2468,7 @@ func _process(delta: float) -> void:
 	_tick_vignette(delta)
 	_tick_bars()
 	_tick_ambience(delta)
+	Challenges.tick(self)
 	_tick_economy(delta)
 	if possessed:
 		_tick_possession(delta)
@@ -3805,7 +3826,7 @@ func _describe_under(mp: Vector2) -> String:
 	elif t == Tiles.RIVAL_FLOOR:
 		text = "Tidecaller temple floor (Acolytes can claim it)"
 	elif t == Tiles.THRONE:
-		text = "Throne of Olympus   %d / %d" % [int(throne_hp), int(Config.THRONE_HP)]
+		text = "Throne of Olympus   %d / %d" % [int(throne_hp), int(throne_max())]
 	if map.marked.has(c):
 		text += " (marked for digging)"
 	return text
@@ -3845,7 +3866,7 @@ func focus_next(kind_name: String) -> void:
 func laurels() -> Dictionary:
 	## Up to three honours for a win (v0.4.128): the victory itself, a swift one, an unbowed one.
 	var swift: bool = stats["time"] < Config.LAUREL_SWIFT
-	var unbowed: bool = zeus_deaths == 0 and throne_hp >= Config.THRONE_HP * 0.5
+	var unbowed: bool = zeus_deaths == 0 and throne_hp >= throne_max() * 0.5
 	return {"swift": swift, "unbowed": unbowed, "count": 1 + int(swift) + int(unbowed)}
 
 ## The three followers with the most kills, for the end screen (v0.4.263).

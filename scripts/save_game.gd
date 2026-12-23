@@ -78,6 +78,7 @@ static func write(g, path := PATH) -> bool:
 		return false
 	var d := capture(g)
 	d["saved_at"] = int(Time.get_unix_time_from_system())
+	d["challenge"] = Challenges.current   # (v0.4.266)
 	f.store_string(JSON.stringify(d))
 	return true
 
@@ -126,6 +127,7 @@ static func read(path := PATH) -> Dictionary:
 	return {}
 
 static func apply(g, d: Dictionary) -> void:
+	Challenges.current = str(d.get("challenge", ""))
 	Gods.current = str(d.get("god", "zeus")) if Gods.LIST.has(str(d.get("god", "zeus"))) else "zeus"
 	## Load onto a freshly started level (main.gd's starting units are replaced).
 	var m: GameMap = g.map
@@ -205,10 +207,10 @@ static func apply(g, d: Dictionary) -> void:
 	for i in d["objectives_done"]:
 		g.objectives_done[int(i)] = true
 	# Thrones: re-apply damage so a broken throne looks broken.
-	g.throne_hp = Config.THRONE_HP
+	g.throne_hp = g.throne_max()
 	g.rival_throne_hp = g.rival_throne_max()
 	var th := float(d["throne_hp"])
-	if th < Config.THRONE_HP:
+	if th < g.throne_max():
 		g._throne_alarm = 999.0
 		g.throne_hp = th + 0.001 if th > 0.0 else 0.001
 		g.damage_throne(0.001 if th > 0.0 else 1.0)

@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.266: Challenges (iteration)
+- **Challenges:** a new Challenges button on the title screen (beside New game and Tutorial) with five one-off games on the first temple, each changing the rules:
+  - **Hold the Line:** raids every 75 seconds from the start; keep your Throne standing for 12 minutes.
+  - **Empty Coffers:** start with no gold and only 200 Faith.
+  - **Thunder Run:** break Poseidon's Throne within 15 minutes, or lose.
+  - **Glass Throne:** your Throne has only 400 health.
+  - **Rising Tide:** every Tidecaller is 50% tougher and hits 50% harder.
+  The side panel shows the time left where it matters, saves remember the challenge, and your fastest win of each is kept on the Challenges screen.
+
 ## v0.4.265: Hero cards (iteration)
 - **Hero cards:** when a follower reaches the top level and becomes a named Hero, a card slides in at the top right with their new name, and a golden ring spreads out from them. The card shows Hya's `hero` icon once there is one (`art/ui/icons/hero.png`, listed in ART_SPEC.md).
 

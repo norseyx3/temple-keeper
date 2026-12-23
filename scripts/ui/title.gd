@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.265"
+const VERSION := "v0.4.266"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -231,6 +231,14 @@ func _ready() -> void:
 		box.visible = false
 		add_child(art_check_panel(func(): box.visible = true)))
 	box.add_child(art)
+	var chal := _button("Challenges")
+	chal.name = "ChallengesButton"
+	chal.tooltip_text = "The first temple with a twist: hold out, race the clock, or win with nothing."
+	chal.pressed.connect(func():
+		box.visible = false
+		add_child(challenges_panel(func(): box.visible = true)))
+	new_row.add_child(chal)   # beside New game and Tutorial, so the menu fits
+	chal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var codex := _button("Codex")
 	codex.name = "CodexButton"
 	codex.tooltip_text = "Every follower, Tidecaller, room, trap and power, with its numbers."
@@ -317,7 +325,72 @@ func start(level: int, seed_value := 0) -> void:
 	MAIN_SCRIPT.map_seed = seed_value
 	MAIN_SCRIPT.tutorial = false
 	MAIN_SCRIPT.custom_map = {}
+	Challenges.current = ""
 	get_tree().change_scene_to_file("res://main.tscn")
+
+func start_challenge(id: String) -> void:
+	start(1)
+	Challenges.current = id
+
+## One-off challenges (v0.4.266): the first temple with a twist, and your best time for each.
+func challenges_panel(on_close: Callable) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "ChallengesPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.08
+	panel.anchor_bottom = 0.92
+	panel.offset_left = -330
+	panel.offset_right = 330
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	panel.add_child(outer)
+	var t := Label.new()
+	t.text = "Challenges"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 26)
+	UiArt.titled(t)
+	outer.add_child(t)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 12)
+	scroll.add_child(list)
+	var rec := Challenges.records()
+	for id in Challenges.LIST:
+		var info: Dictionary = Challenges.LIST[id]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var n := Label.new()
+		n.text = info["name"] + ("   (won in %d:%02d)" % [int(rec[id]) / 60, int(rec[id]) % 60] if rec.has(id) else "")
+		n.add_theme_font_size_override("font_size", 18)
+		n.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if rec.has(id) else Color(0.9, 0.88, 0.8))
+		UiArt.titled(n)
+		col.add_child(n)
+		var d := Label.new()
+		d.text = info["text"]
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(d)
+		row.add_child(col)
+		var play := Button.new()
+		play.text = "Play"
+		play.custom_minimum_size = Vector2(90, 40)
+		play.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		play.pressed.connect(func(): start_challenge(id))
+		row.add_child(play)
+		list.add_child(row)
+	var back := Button.new()
+	back.text = "Back"
+	back.pressed.connect(func():
+		panel.queue_free()
+		on_close.call())
+	outer.add_child(back)
+	return panel
 
 func _custom_maps_panel(on_close: Callable) -> PanelContainer:
 	## Every map made in the Map Builder (and any shipped with the game), ready to play.
@@ -769,6 +842,7 @@ func play_custom(md: Dictionary) -> void:
 	MAIN_SCRIPT.editor_return = false
 	MAIN_SCRIPT.tutorial = false
 	MAIN_SCRIPT.map_seed = 0
+	Challenges.current = ""
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func continue_saved() -> void:
@@ -780,6 +854,7 @@ func continue_saved() -> void:
 	MAIN_SCRIPT.pending_load = d
 	MAIN_SCRIPT.biome_override = str(d.get("biome", ""))   # a save comes back in the biome it was played in
 	MAIN_SCRIPT.custom_map = SaveGame.custom_map_of(d)
+	Challenges.current = str(d.get("challenge", ""))
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func _unhandled_input(event: InputEvent) -> void:

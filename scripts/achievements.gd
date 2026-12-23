@@ -128,7 +128,7 @@ static func finished(g: Node, won: bool) -> void:
 		unlock("swift", g)
 	if g.zeus_deaths == 0:
 		unlock("unbowed", g)
-	if g.throne_hp >= Config.THRONE_HP:
+	if g.throne_hp >= g.throne_max():
 		unlock("spotless", g)
 	if Biomes.weather != "":
 		unlock("storm", g)

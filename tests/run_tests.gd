@@ -276,6 +276,13 @@ func _run() -> void:
 		hf.kills = 4
 		check(main.honours_text().contains("4 kills"), "The end screen honours the deadliest follower")
 		hf.kills = 0
+	# v0.4.266: challenges change the rules and can end the game on time.
+	Challenges.current = "glass"
+	check(main.throne_max() == 400.0, "Glass Throne has 400 health")
+	Challenges.current = "tide"
+	check(is_equal_approx(main.enemy_scale(), 1.5 * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy") * (1.0 + Config.LEVEL_ENEMY_GAIN * (main.level - 1))), "Rising Tide makes Tidecallers tougher")
+	Challenges.current = ""
+	check(main.throne_max() == Config.THRONE_HP and Challenges.status_text(main) == "", "No challenge in the campaign")
 	var cx := Codex.sections()
 	var entries := 0
 	for sec in cx:

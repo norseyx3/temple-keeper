@@ -500,13 +500,16 @@ func refresh(delta: float) -> void:
 	_status.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
 	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds") % [
-		zeus_text, int(game.throne_hp), int(Config.THRONE_HP), int(game.rival_throne_hp), int(game.rival_throne_max()),
+		zeus_text, int(game.throne_hp), int(game.throne_max()), int(game.rival_throne_hp), int(game.rival_throne_max()),
 		int(game.payday_in)]
 	if Biomes.weather != "":
 		_status.text += "\n%s: %ds left" % [Biomes.WEATHER[Biomes.weather]["name"], int(game.weather_left)]
 	var gate: String = game.gate_status()
 	if gate.begins_with("needs"):
 		_status.text += "\nGate " + gate   # only when it's blocking new followers
+	var ch: String = Challenges.status_text(game)
+	if ch != "":
+		_status.text += "\n" + ch
 	var trial_line: String = game.trial_text()
 	_goal.text = trial_line if trial_line != "" else game.current_objective()
 	_goal.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if trial_line != "" else Color(0.75, 0.95, 0.75))

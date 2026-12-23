@@ -343,6 +343,7 @@ func test_play() -> void:
 	# Round-trip through the text format so what you test is exactly what you share.
 	MAIN_SCRIPT.custom_map = MapFile.parse(MapFile.to_text(d))
 	MAIN_SCRIPT.editor_return = true
+	Challenges.current = ""
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func _open_list() -> void:
