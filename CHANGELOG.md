@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.248: Off-screen fight alerts (iteration)
+- **Fights you can't see:** when one of your Acolytes, followers or Zeus is hit somewhere away from where the camera is looking, you get an alarm and a message ("Your followers are under attack! (J to look)"), and the minimap flashes the spot. At most once every 25 seconds, so a long battle doesn't spam it. Fights on screen stay quiet.
+
 ## v0.4.247: Camera bookmarks (iteration)
 - **Camera bookmarks:** press Ctrl+F6, Ctrl+F7 or Ctrl+F8 to remember where the camera is (position, turn and zoom), then F6, F7 or F8 to jump straight back. Good for flicking between the Throne, the Gate and the front line. Listed in the F1 help.
 

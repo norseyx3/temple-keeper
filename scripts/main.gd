@@ -1605,10 +1605,26 @@ func _tick_alerts(delta: float) -> void:
 
 var _help_called := {}   # attacker -> time, so one foe raises one alarm at a time
 
+var _fight_alert_at := -100.0
+
+## A fight you can't see (v0.4.248): when one of yours is struck far from the camera,
+## say so (at most every 25 s) so J jumps there and the minimap flashes the spot.
+func _fight_alert(victim: Unit, now: float) -> void:
+	if now - _fight_alert_at < 25.0 or rig == null:
+		return
+	var d := Vector2(victim.position.x - rig.position.x, victim.position.z - rig.position.z).length()
+	if d < rig.zoom * 0.9:
+		return
+	_fight_alert_at = now
+	var who := "An Acolyte" if victim is Acolyte else ("Zeus" if victim == zeus else "Your followers")
+	announce("%s %s under attack! (J to look)" % [who, "are" if who == "Your followers" else "is"], Color(1.0, 0.55, 0.35), victim.position)
+	Sfx.ui("alarm")
+
 func call_for_help(victim: Unit, attacker: Unit) -> int:
 	## Your people stand together (v0.4.129): when one of yours is struck, idle or busy
 	## followers within reach drop what they're doing and come to fight the attacker.
 	var now: float = stats["time"]
+	_fight_alert(victim, now)
 	if now - float(_help_called.get(attacker, -100.0)) < Config.HELP_EVERY:
 		return 0
 	_help_called[attacker] = now

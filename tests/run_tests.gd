@@ -242,6 +242,15 @@ func _run() -> void:
 	_slots(main)
 	_bats(main)
 	_minimap_zeus(main)
+	main._fight_alert_at = -100.0
+	var far_one: Unit = main.acolytes[0]
+	var keep_cam: Vector3 = main.rig.position
+	main.rig.position = far_one.position + Vector3(40, 0, 40)
+	var n_msgs: int = main.messages.size()
+	main._fight_alert(far_one, 1000.0)
+	main._fight_alert(far_one, 1001.0)
+	check(main.messages.size() == n_msgs + 1 and "under attack" in main.messages.back(), "A fight off-screen is announced once")
+	main.rig.position = keep_cam
 	var was: Vector3 = main.rig.position
 	main.rig.remember(2)
 	main.rig.position += Vector3(5, 0, 3)
