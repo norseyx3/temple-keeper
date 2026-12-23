@@ -98,15 +98,24 @@ static func slot_label(i: int) -> String:
 	var where := "custom map" if str(d.get("custom_map", "")) != "" else "level %d" % int(d.get("level", 1))
 	return "Slot %d: %s, %d min in   %s" % [i, where, mins, when]
 
-## The newer of the quicksave and the autosave, or {}.
+## The newest save, or {}.
 static func latest() -> Dictionary:
-	var q := read()
-	var a := read(AUTO_PATH)
-	if a.is_empty():
-		return q
-	if q.is_empty() or FileAccess.get_modified_time(AUTO_PATH) > FileAccess.get_modified_time(PATH):
-		return a
-	return q
+	## The newest of the quicksave, the autosave and the five slots (v0.4.240).
+	var best := {}
+	var best_t := -1
+	var paths := [PATH, AUTO_PATH]
+	for i in range(1, SLOTS + 1):
+		paths.append(slot_path(i))
+	for p in paths:
+		if not FileAccess.file_exists(p):
+			continue
+		var t := FileAccess.get_modified_time(p)
+		if t > best_t:
+			var d := read(p)
+			if not d.is_empty():
+				best = d
+				best_t = t
+	return best
 
 static func read(path := PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
