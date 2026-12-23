@@ -37,7 +37,9 @@ var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
 var hero_name := ""
-var given_name := ""   # everyday name, e.g. Nikias (v0.4.295)
+var given_name := ""
+var friend: Follower = null   # best friend in the temple, if any (v0.4.299)
+var _near_friend := false   # everyday name, e.g. Nikias (v0.4.295)
 var kills := 0   # foes this follower finished off (v0.4.263)
 ## A little personality (v0.4.281): about half of followers get one quirk.
 const QUIRKS := {
@@ -287,6 +289,7 @@ func _update_mood(delta: float) -> void:
 		_show_need()
 		if mood < Config.BRAWL_MOOD and randf() < Config.BRAWL_CHANCE:
 			try_brawl()
+		_near_friend = is_instance_valid(friend) and not friend.dead and position.distance_to(friend.position) <= Config.FRIEND_RADIUS
 		_near_statue = false
 		for c in map.room_cells(Rooms.STATUE):
 			if Vector2(c - cell()).length() <= Config.STATUE_RADIUS:
@@ -294,6 +297,8 @@ func _update_mood(delta: float) -> void:
 				break
 	if _near_statue:
 		rate += Config.STATUE_MOOD_RATE
+	if _near_friend:
+		rate += Config.FRIEND_MOOD
 	if hero_name != "" and rate < 0.0:
 		rate *= 0.5   # Heroes are steadfast
 	if game and game.get("eclipse_left") != null and game.eclipse_left > 0.0 and not _near_statue:
@@ -795,7 +800,10 @@ func become_hero(given := "") -> void:
 			Effects.ring(get_parent(), position, 3.0, Color(1.0, 0.85, 0.35, 0.9))
 
 func quirk_text() -> String:
-	return "" if quirk == "" or quirk == "none" else "%s: %s" % QUIRKS[quirk]
+	var t := "" if quirk == "" or quirk == "none" else "%s: %s" % QUIRKS[quirk]
+	if is_instance_valid(friend) and not friend.dead:
+		t += ("   " if t != "" else "") + "Friend: " + friend.display_name()
+	return t
 
 func display_name() -> String:
 	if hero_name != "":

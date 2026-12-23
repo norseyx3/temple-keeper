@@ -29,6 +29,9 @@ static func capture(g) -> Dictionary:
 				p = g.zeus.position if not g.zeus.dead else GameMap.cell_to_world(m.throne_cells[7])
 			followers.append({"kind": f.kind, "x": p.x, "z": p.z, "hp": f.hp, "xp": f.xp, "level": f.level,
 				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed, "post": [f.post.x, f.post.y], "hero": f.hero_name, "kills": f.kills, "quirk": f.quirk, "name": f.given_name})
+	var saved_f: Array = g.followers.filter(func(f): return is_instance_valid(f))
+	for i in followers.size():   # friends by place in the list (v0.4.299)
+		followers[i]["friend"] = saved_f.find(saved_f[i].friend) if is_instance_valid(saved_f[i].friend) else -1
 	var enemies := []
 	for e in g.enemies:
 		if is_instance_valid(e) and not e.dead:
@@ -237,8 +240,10 @@ static func apply(g, d: Dictionary) -> void:
 		u.hp = float(a["hp"])
 		u.add_skill(float(a.get("skill", 0.0)), true)
 		u.set_bound(bool(a.get("bound", false)))
+	var loaded_f: Array = []
 	for f in d["followers"]:
 		var u: Follower = g.spawn_follower(int(f["kind"]), Vector2i.ZERO)
+		loaded_f.append(u)
 		if f.has("name"):
 			u.given_name = str(f["name"])
 		if f.has("quirk"):
@@ -257,6 +262,10 @@ static func apply(g, d: Dictionary) -> void:
 		u.hunger = float(f["hunger"])
 		u.energy = float(f["energy"])
 		u.mood = float(f["mood"])
+	for i in loaded_f.size():
+		var fi := int(d["followers"][i].get("friend", -1))
+		if fi >= 0 and fi < loaded_f.size() and fi != i:
+			loaded_f[i].friend = loaded_f[fi]
 	g.raid_party.clear()
 	for e in d["enemies"]:
 		var h: Array = e["home"]

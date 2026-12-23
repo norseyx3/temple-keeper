@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.299: Friendships (iteration)
+- **Friendships:** followers who spend time close together may become friends ("Nikias the Hoplite and Theano the Oracle have become friends."). Near each other their mood rises a little. If one dies, the other mourns (a mood drop) but swears vengeance and fights with Divine Favor for 12 seconds. Hover a follower to see their friend. Friends are kept in saves, and F1 help explains it.
+
 ## v0.4.298: Rename followers (iteration)
 - **Rename followers:** point at a follower and press **F2** to give them your own name (name them after your friends!). Enter keeps it, Esc cancels. Heroes can be renamed too and stay Heroes. The camera doesn't move while you type. Kept in saves. Listed in F1 help.
 - The old F2 "summon a free Acolyte" debug key is gone from the game (it was a cheat left in by mistake).

@@ -89,6 +89,13 @@ const STORM_STRIKE_SHARE := 0.5   # ...for half his damage (v0.4.79)
 const HERO_BONUS := 0.1           # Heroes (top-level followers): +10% health and damage (v0.4.80)
 const HERO_NAMES := ["Theron", "Kallias", "Myrrine", "Lysandra", "Damon", "Xanthe", "Nikandros", "Phaidra",
 	"Arkas", "Eudora", "Timon", "Ione", "Kleon", "Thaleia", "Melanthe", "Doros", "Chloris", "Iason", "Peleia", "Stratos"]
+## Friendships (v0.4.299): followers who spend time together may become friends.
+const FRIEND_EVERY := 25.0      # seconds between tries
+const FRIEND_CHANCE := 0.35     # chance a try makes friends, if a pair is close enough
+const FRIEND_RADIUS := 3.0      # tiles: close enough to befriend, and to cheer each other up
+const FRIEND_MOOD := 0.15       # mood per second while near their friend
+const FRIEND_GRIEF := 25.0      # mood lost when a friend dies...
+const FRIEND_VENGEANCE := 12.0  # ...but they fight with Divine Favor this many seconds
 ## Everyday names for followers (v0.4.295). Heroes keep their own list above.
 const FOLLOWER_NAMES := ["Agathon", "Alexis", "Ariston", "Bion", "Chares", "Demetra", "Dion", "Elpis", "Eirene", "Glauke",
 	"Hermon", "Hipparchia", "Ismene", "Kallisto", "Korinna", "Kritias", "Leander", "Lykos", "Melissa", "Menon",

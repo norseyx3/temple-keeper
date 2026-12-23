@@ -323,6 +323,22 @@ func _run() -> void:
 	check(Keys.typing and not Keys.held("pan_up"), "Typing a name doesn't move the camera")
 	main._rename_box.get_parent().queue_free()
 	Keys.typing = false
+	# v0.4.299 friendships
+	var fa: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home)
+	var fb: Follower = main.spawn_follower(Follower.Kind.ARCHER, home)
+	for of in main.followers:
+		if of != fa and of != fb:
+			of.friend = fa   # everyone else counts as taken for this test
+	fa.friend = null
+	check(main.try_befriend() and fa.friend == fb and fb.friend == fa, "Two followers side by side become friends")
+	check(fa.quirk_text().contains("Friend: " + fb.display_name()), "Hovering shows their friend")
+	var fmood := fb.mood
+	fa.dead = true
+	main.follower_left(fa)
+	check(fb.mood < fmood and fb.favor > 0.0 and fb.friend == null, "A follower mourns a fallen friend and fights for vengeance")
+	fa.queue_free()
+	for of in main.followers:
+		of.friend = null
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)
@@ -1778,6 +1794,10 @@ func _rival_faith() -> void:
 	if lv_f.hero_name == "":
 		lv_f.become_hero("Testos the Saved")
 	var saved_hero: String = lv_f.hero_name
+	var lv_pal: Follower = main.followers[main.followers.size() - 1]
+	if lv_pal != lv_f:
+		lv_f.friend = lv_pal
+		lv_pal.friend = lv_f
 	main.forge_progress = 17.0
 	var snap := SaveGame.capture(main)
 	var json_ok: bool = JSON.parse_string(JSON.stringify(snap)) is Dictionary
@@ -1805,6 +1825,7 @@ func _rival_faith() -> void:
 	check(fresh.map.gate_owned == map.gate_owned, "Gate ownership kept")
 	var fh: Array = fresh.followers.filter(func(f): return f.hero_name == saved_hero)
 	check(fh.size() == 1 and fh[0].armed, "Hero name and Bronze Arms kept")
+	check(lv_pal == lv_f or (fh.size() == 1 and is_instance_valid(fh[0].friend) and fh[0].friend.given_name == lv_pal.given_name and fh[0].friend.friend == fh[0]), "Friends and names are kept in saves")
 	check(snap["followers"].any(func(f): return f["post"] == [3, 4]), "Sentry posts are saved")
 	check(is_equal_approx(fresh.forge_progress, 17.0), "Forge progress kept")
 	check(fresh.waiting.size() == main.waiting.size(), "Lost bands already found stay found (%d waiting)" % fresh.waiting.size())
