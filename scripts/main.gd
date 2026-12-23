@@ -218,7 +218,16 @@ func open_chat() -> bool:
 	_chat_box.grab_focus()
 	return true
 
+func _save_on_leave() -> void:
+	## Leaving mid-game (closing the window or going to the title) autosaves first, so
+	## Continue picks up where you were (v0.4.288).
+	if result == "" and not watching and possessed == null and get_tree() and get_tree().current_scene == self \
+			and not (NetSession.current and NetSession.current.is_online()) and stats["time"] > 10.0:
+		SaveGame.write(self, SaveGame.AUTO_PATH)
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_on_leave()
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and Settings.pause_unfocused and not watching \
 			and result == "" and is_inside_tree() and not get_tree().paused \
 			and not (NetSession.current and NetSession.current.is_online()):
@@ -2140,6 +2149,7 @@ func quicksave() -> void:
 
 func to_title() -> void:
 	end_possession()
+	_save_on_leave()
 	if NetSession.current and NetSession.current.is_online():
 		NetSession.current.leave()
 	var tree := get_tree()

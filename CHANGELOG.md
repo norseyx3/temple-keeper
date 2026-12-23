@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.288: Save on leave (iteration)
+- **Save on leave:** closing the game window or going back to the title screen in the middle of a level now autosaves first, so "Continue saved game" picks up exactly where you left off. (Not after a win or loss, or in LAN games.)
+
 ## v0.4.287: Zoom toward the mouse (iteration)
 - **Zoom toward the mouse:** the mouse wheel now zooms toward whatever is under the cursor (like a map app), so you can dive straight into a spot. "Zoom toward the mouse" in Options (Camera) switches back to zooming on the middle of the screen.
 
