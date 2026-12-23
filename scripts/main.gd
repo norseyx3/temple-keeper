@@ -3840,7 +3840,7 @@ func _room_preview_text() -> String:
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
-		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d%s" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", shielded -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.damage_taken_mult() < 0.999 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy), ("   kills %d" % u.kills) if u.kills > 0 else ""]
+		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d%s" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", shielded -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.damage_taken_mult() < 0.999 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy), (("   kills %d" % u.kills) if u.kills > 0 else "") + (("\n" + u.quirk_text()) if u.quirk_text() != "" else "")]
 	if u is Acolyte:
 		return "Acolyte%s: %s" % [(" (rank %d, works %d%% faster)" % [u.rank, roundi(100.0 * (u.work_mult() - 1.0))]) if u.rank > 1 else "", u.activity()]
 	if u is Enemy:

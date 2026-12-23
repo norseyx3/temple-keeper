@@ -16,6 +16,7 @@ static func sections() -> Array:
 		["Archer", _stats(Config.ARCHER_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.ARCHER]["wage"], "Drawn by a 6-tile Archery Range. Fragile, but they shoot Priests and Sirens first and can hit Riders on the water."],
 		["Cyclops", _stats(Config.CYCLOPS_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.CYCLOPS]["wage"], "Drawn by a 9-tile Forge. They hammer out Bronze Arms for your followers, work out traps, and rebuild walls in Cyclopean masonry."],
 		["Centaur", _stats(Config.CENTAUR_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.CENTAUR]["wage"], "Drawn by a 12-tile Olive Grove. Fast lancers whose first blow hits twice as hard. They tend the trees too."],
+		["Quirks", "About half of your followers have one (hover a follower to see)", ", ".join(Follower.QUIRKS.values().map(func(q): return "%s: %s" % q)) + "."],
 		["Supplicant", _stats(Config.SUPPLICANT_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.SUPPLICANT]["wage"], "Humble walk-ins who come when you have only temple floor. They need no bed and pray beside the Throne, and can be promoted."],
 	]
 	var foes := [

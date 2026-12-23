@@ -38,6 +38,16 @@ var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.
 var guarding := false
 var hero_name := ""
 var kills := 0   # foes this follower finished off (v0.4.263)
+## A little personality (v0.4.281): about half of followers get one quirk.
+const QUIRKS := {
+	"brave": ["Brave", "hits 10% harder"],
+	"swift": ["Swift", "walks 10% faster"],
+	"hardy": ["Hardy", "tires 30% slower"],
+	"cheerful": ["Cheerful", "loses mood 40% slower"],
+	"glutton": ["Glutton", "gets hungry 40% faster"],
+	"grumpy": ["Grumpy", "loses mood 40% faster"],
+}
+var quirk := "none"   # "none" until rolled; "" = no quirk
 var _need: Label3D        # a word over their head when something is wrong (v0.4.90)       # set when they reach the top level (v0.4.80)
 var xp := 0.0
 var level := 1
@@ -64,7 +74,9 @@ const CREST_COLORS := [Color(0.75, 0.15, 0.12), Color(0.85, 0.4, 0.1), Color(0.9
 
 
 func _ready() -> void:
-	speed = KINDS[kind]["speed"]
+	if quirk == "none":
+		quirk = QUIRKS.keys()[randi() % QUIRKS.size()] if randf() < 0.5 else ""
+	speed = KINDS[kind]["speed"] * (1.1 if quirk == "swift" else 1.0)
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])
 	_rng.randomize()
@@ -135,9 +147,9 @@ func _process(delta: float) -> void:
 	tick_status(delta)
 	if dead:
 		return
-	hunger = minf(100.0, hunger + Config.HUNGER_RATE * Biomes.mod("hunger") * delta)
+	hunger = minf(100.0, hunger + Config.HUNGER_RATE * Biomes.mod("hunger") * (1.4 if quirk == "glutton" else 1.0) * delta)
 	if state != State.SLEEPING:
-		energy = maxf(0.0, energy - Config.TIRE_RATE * Biomes.mod("tire") * delta)
+		energy = maxf(0.0, energy - Config.TIRE_RATE * Biomes.mod("tire") * (0.7 if quirk == "hardy" else 1.0) * delta)
 	_update_mood(delta)
 	# The Throne is a sanctuary: followers resting beside it heal (v0.4.87).
 	if state != State.FIGHTING and hp < max_hp and position.distance_to(GameMap.cell_to_world(map.throne_cells[4])) <= Config.THRONE_HEAL_RADIUS:
@@ -280,6 +292,10 @@ func _update_mood(delta: float) -> void:
 		rate += Config.STATUE_MOOD_RATE
 	if hero_name != "" and rate < 0.0:
 		rate *= 0.5   # Heroes are steadfast
+	if rate < 0.0 and quirk == "cheerful":
+		rate *= 0.6
+	elif rate < 0.0 and quirk == "grumpy":
+		rate *= 1.4
 	mood = clampf(mood + rate * delta, 0.0, 100.0)
 	if mood <= 0.0:
 		leave()
@@ -298,6 +314,8 @@ func strength() -> float:
 					and f.position.distance_to(position) <= Config.HERO_INSPIRE_RADIUS:
 				_inspired = true
 				break
+	if quirk == "brave":
+		s *= 1.1
 	return s * (1.0 + Config.HERO_INSPIRE) if _inspired else s
 
 var _mentor_check := 0.0
@@ -769,6 +787,9 @@ func become_hero(given := "") -> void:
 		Toast.pop(game, "A new Hero: " + hero_name, "Your %s reached the top level. Followers near a Hero fight and work 10%% harder." % kind_name().to_lower(), UiArt.icon("hero"))   # (v0.4.265)
 		if visible:
 			Effects.ring(get_parent(), position, 3.0, Color(1.0, 0.85, 0.35, 0.9))
+
+func quirk_text() -> String:
+	return "" if quirk == "" or quirk == "none" else "%s: %s" % QUIRKS[quirk]
 
 func display_name() -> String:
 	return hero_name + " (" + kind_name() + ")" if hero_name != "" else kind_name()
