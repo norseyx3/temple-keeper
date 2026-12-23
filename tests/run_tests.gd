@@ -327,6 +327,21 @@ func _run() -> void:
 	main._fight_alert(far_one, 1001.0)
 	check(main.messages.size() == n_msgs + 1 and "under attack" in main.messages.back(), "A fight off-screen is announced once")
 	main.rig.position = keep_cam
+	var keep_zoom: float = main.rig.zoom
+	main.rig.trauma = 0.0
+	var keep_pos0: Vector3 = main.rig.position
+	main.rig.position = Vector3(main.map.width / 2.0, 0, main.map.height / 2.0)
+	var zp_screen := Vector2(300, 200)
+	var g0: Vector3 = main.rig._ground(zp_screen)
+	var we := InputEventMouseButton.new()
+	we.button_index = MOUSE_BUTTON_WHEEL_UP
+	we.pressed = true
+	we.position = zp_screen
+	main.rig._unhandled_input(we)
+	var g1: Vector3 = main.rig._ground(zp_screen)
+	check(g0 != Vector3.INF and g0.distance_to(g1) < 0.2, "Zooming keeps the spot under the mouse in place (%.2f)" % g0.distance_to(g1))
+	main.rig.zoom = keep_zoom
+	main.rig.position = keep_pos0
 	var keep_rig: Vector3 = main.rig.position
 	var keep_edge := Settings.edge_scroll
 	Settings.edge_scroll = false   # the test's mouse sits at the screen edge
@@ -638,7 +653,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 17, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 18, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0

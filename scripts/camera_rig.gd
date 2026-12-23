@@ -96,10 +96,29 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			zoom = maxf(Config.CAMERA_ZOOM_MIN, zoom * 0.9)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			zoom = minf(Config.CAMERA_ZOOM_MAX, zoom * 1.1)
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			# Zoom toward the spot under the mouse, like a map app (v0.4.287).
+			var before := _ground(event.position)
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				zoom = maxf(Config.CAMERA_ZOOM_MIN, zoom * 0.9)
+			else:
+				zoom = minf(Config.CAMERA_ZOOM_MAX, zoom * 1.1)
+			_place_camera()
+			var after := _ground(event.position)
+			if Settings.zoom_to_cursor and before != Vector3.INF and after != Vector3.INF:
+				pan_by(before - after)
+				_last_pos = position
+
+## Where a screen point meets the floor (y = 0), or INF.
+func _ground(screen: Vector2) -> Vector3:
+	if camera == null or not camera.is_inside_tree():
+		return Vector3.INF
+	var o := camera.project_ray_origin(screen)
+	var d := camera.project_ray_normal(screen)
+	if absf(d.y) < 0.001:
+		return Vector3.INF
+	var t := -o.y / d.y
+	return o + d * t if t > 0.0 else Vector3.INF
 
 func pan_by(offset: Vector3) -> void:
 	position += Vector3(offset.x, 0, offset.z)
