@@ -21,7 +21,7 @@ var show_score := false
 var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
 const ROMAN := ["I", "II", "III"]
-const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury"}
+const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying"}
 
 func setup(match_: Match, player: Player) -> void:
 	m = match_; p = player; f = m.me
@@ -208,8 +208,8 @@ func _aim() -> void:
 	var dk := Color(0, 0, 0, 0.55)
 	var gap := 5.0; var ln := 6.0
 	match f.hero:
-		"poseidon", "hun_batz", "polyphemus", "achilles":
-			var r := 16.0 if f.hero != "hun_batz" else 11.0
+		"poseidon", "hun_batz", "polyphemus", "achilles", "horus", "set", "thor", "loki", "ne_zha":
+			var r := 16.0 if not f.hero in ["hun_batz", "horus"] else 11.0
 			for i in 4:
 				var a := PI * 0.5 * i + PI * 0.25
 				draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, dk, 4); draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, col, 2)
@@ -228,15 +228,15 @@ func _aim() -> void:
 		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
 	if kill_t > 0.0: txt(c + Vector2(0, 96), "%s falls" % kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)), 1)
 	if kill_t > 0.0 and run > 1: txt(c + Vector2(0, 128), ["Two", "Three", "Four", "All five"][mini(run, 5) - 2] + " in a row!", 28, Color(1, 0.85, 0.4, minf(1, kill_t * 2)), 1)
-	if f.hero == "camazotz" and not f.grounded:   # how much flight is left in the wings
-		var k: float = clampf(f.vars.get("climb", 0.0) / f.stamina(), 0.0, 1.0)
+	if (f.d.has("fly") or f.has("float") and f.st.float[0] < 9.0) and not f.grounded:   # how much flight is left in the wings
+		var k: float = clampf(f.vars.get("climb", 0.0) / f.stamina() if not f.has("float") else f.st.float[0] / 3.0, 0.0, 1.0)
 		draw_rect(Rect2(c + Vector2(-35, 44), Vector2(70, 5)), dk); draw_rect(Rect2(c + Vector2(-35, 44), Vector2(70 * k, 5)), f.d.color)
-	if f.hero == "achilles":
-		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / 300.0
+	if f.d.alt.has("block"):
+		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / f.d.alt.block
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
 	var y := 70.0
 	for n in ST:
-		if f.has(n): txt(c + Vector2(0, y + 60), "%s  %.1f" % ["Echoes" if n == "hunt" and f.hero == "camazotz" else ST[n], f.st[n][0]], 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
+		if f.has(n): txt(c + Vector2(0, y + 60), "%s  %.1f" % [{"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, ST[n]) if n == "hunt" else ("Untouched" if n == "invuln" and f.hero != "achilles" else ST[n]), f.st[n][0]], 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
 	if f.has("ink"):
 		for i in 7: var a := i * 2.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a * 1.3) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
 
@@ -275,7 +275,7 @@ func _me() -> void:
 	for slot in ["alt", "e", "shift"]:
 		var a: Dictionary = f.d[slot]; var r := Rect2(Vector2(x - 58, size.y - 112), Vector2(58, 58))
 		var cd: float = f.cds[slot]; var on := cd <= 0.0
-		if f.hero == "achilles" and slot == "alt": on = f.vars.get("broken", 0.0) <= 0.0; cd = f.vars.get("broken", 0.0)
+		if a.has("block"): on = f.vars.get("broken", 0.0) <= 0.0; cd = f.vars.get("broken", 0.0)
 		var again := Kits.again(f, slot)
 		draw_rect(r, Color(0.1, 0.12, 0.18, 0.85) if not on else Color(f.d.color.darkened(0.55), 0.9))
 		if not on and not again: var k := clampf(cd / maxf(a.cd, 0.5), 0, 1); draw_rect(Rect2(r.position, Vector2(58, 58 * k)), Color(0, 0, 0, 0.45))

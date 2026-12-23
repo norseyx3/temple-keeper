@@ -1,5 +1,27 @@
 # Agon changelog
 
+## v0.10.0 (2026-12-23 23:06 UTC): Fifteen new fighters
+- **Fifteen new fighters**, so there are 29 to choose from. F1 in a match shows every ability.
+  - **Hou Yi** (Tank): heavy red arrows, wards for friends, and nine suns that fall where you aim.
+  - **Horus** (Tank): feathers, a winged disc that blocks, a falcon dive, and free flight as an ultimate.
+  - **Chang'e** (Damage): her moon crescents leave petals of light behind. Call them back and they cut everyone on the way.
+  - **Patroclus** (Damage): javelins, a chariot charge, and Achilles' armour. If he falls, Achilles on his side hits 40% harder.
+  - **Hephaestus** (Damage): molten slag, and a bronze sentry that shoots by itself. Hammer it to mend it.
+  - **Ne Zha** (Damage): a double jump, wheels of fire, a ring that comes back, and a sash that binds.
+  - **Set** (Damage): sand at close range, a step behind his foe, and a storm that drags foes together.
+  - **Ra** (Damage): a ray that burns hotter the longer you hold it on someone, and a flying boat.
+  - **Freya** (Damage): darts, a falcon cloak, and two cats who hold whoever they catch.
+  - **Loki** (Damage): knives from behind, vanishing, and doubles he can trade places with.
+  - **Thor** (Damage): a hammer to swing, throw and fly with, and lightning.
+  - **Khepri** (Support): the harm he does mends his friends. He can roll the sun along the ground.
+  - **Arachne** (Support): a mending thread, webs, silk to swing on, and walls she can climb.
+  - **Xochipilli** (Support): flowers that find their mark, a song, a dance, and mushroom visions.
+  - **Charon** (Support): takes a friend aboard his skiff and carries them off, even up into the air. They mend and can still fight.
+- **Chang'e and Hou Yi are a couple.** Close together, both are faster and harder to hurt. He can leap to her from 35 metres, she shares her elixir with him, and if one falls the other strikes harder.
+- **Bots play all fifteen**, and lovers tend to be picked together.
+- The hero screen and the training range have room for everyone.
+- The art guide and art pack include all fifteen.
+
 ## v0.9.0 (2026-12-23 22:06 UTC): The death bat
 - **New fighter: Camazotz, the death bat of Xibalba** (Damage, Maya). He is the first fighter who can fly.
   - **Night Flight** (passive): hold jump in the air to fly up. When his wings tire he glides, and they rest when he lands. A small bar under the crosshair shows how much flight is left.

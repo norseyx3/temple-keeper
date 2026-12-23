@@ -1,8 +1,9 @@
 class_name Art
 ## Finds every replaceable picture, model and sound. A file in the "art" folder beside the game wins over the one built in,
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
-const PROPS := ["altar", "column", "cup", "owl", "hound", "nest", "statue_zeus", "statue_ah_puch", "statue_hades", "statue_persephone", "statue_hun_batz"]
-const SHOTS := ["bolt", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "discus", "sun", "chisel", "chain", "monkey", "thorn", "venom", "soul", "rot", "orb", "ink", "flint"]
+const PROPS := ["altar", "column", "cup", "owl", "hound", "nest", "sentry", "scarab", "statue_zeus", "statue_ah_puch", "statue_hades", "statue_persephone", "statue_hun_batz"]
+const SHOTS := ["bolt", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "discus", "sun", "chisel", "chain", "monkey", "thorn", "venom", "soul", "rot", "orb", "ink", "flint",
+	"sunarrow", "quill", "moon", "javelin", "slag", "sand", "dart", "dawn", "silk", "blossom", "coin", "ember", "flame", "hoop", "sash", "spark", "cat", "knife", "hammer", "sunball", "spore"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]

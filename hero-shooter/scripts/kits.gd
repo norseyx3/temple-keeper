@@ -2,7 +2,7 @@ class_name Kits
 ## What each fighter can actually do. Numbers live in heroes.gd; behaviour lives here.
 
 static func reset(f: Fighter) -> void:
-	f.vars = {"shield": 300.0, "blocking": false, "ult_t": 0.0}
+	f.vars = {"shield": f.d.alt.get("block", 300.0), "blocking": false, "ult_t": 0.0}
 	f.draw = 0.0
 
 static func interrupt(f: Fighter) -> void:   # stunned, asleep, charmed or dead
@@ -10,6 +10,7 @@ static func interrupt(f: Fighter) -> void:   # stunned, asleep, charmed or dead
 	f.vars.erase("gaze")
 	f.vars.erase("stomp")
 	f.vars.erase("chain"); f.vars.erase("bloom")
+	MoreKits.interrupt(f)
 
 static func ready(f: Fighter, slot: String) -> bool:
 	match [f.hero, slot]:
@@ -18,14 +19,14 @@ static func ready(f: Fighter, slot: String) -> bool:
 	return true
 
 static func again(f: Fighter, slot: String) -> bool:   # abilities that can be pressed a second time
-	return f.hero == "persephone" and slot == "shift" and f.vars.has("seed")
+	return f.hero == "persephone" and slot == "shift" and f.vars.has("seed") or MoreKits.again(f, slot)
 
 static func speed_mult(f: Fighter) -> float:
 	if f.vars.get("blocking", false): return 0.62
 	if f.hero == "atalanta" and f.draw > 0.0 and not f.has("hunt"): return 0.7
 	return 1.0
 
-static func block(f: Fighter, amount: float, from: Vector3) -> float:   # Achilles' shield
+static func block(f: Fighter, amount: float, from: Vector3) -> float:   # a raised shield
 	if f.vars.get("blocking", false):
 		var v := (from - f.global_position) * Vector3(1, 0, 1)
 		if v.length() < 0.1 or f.facing().dot(v.normalized()) > 0.25:
@@ -82,6 +83,7 @@ static func fire(f: Fighter, dt: float) -> void:
 	var w: Dictionary = f.d.fire
 	var m := f.match_
 	if f.hero == "atalanta": _bow(f, dt); return
+	if f.hero in MoreKits.WHO: MoreKits.fire(f, dt); return
 	if not f.cmd.fire or f.fire_cd > 0.0 or f.vars.get("blocking", false): return
 	if f.hero == "zeus" and f.vars.ult_t > 0.0: return
 	if w.has("reach"):   # clubs and spears
@@ -193,7 +195,8 @@ static func _strike(f: Fighter, blow = null) -> void:
 		var hit := m.wall(eye, c, Match.barrier_bit(1 - f.team))
 		if hit:
 			hit.collider.hurt(w.dmg, f); continue
-		t.hurt(w.dmg, f, {"from": f.global_position, "push": dir * 5.0})
+		var deep: bool = w.has("back") and t is Fighter and t.facing().dot(fd) > 0.45
+		t.hurt(w.dmg * (w.back if deep else 1.0), f, {"from": f.global_position, "push": dir * 5.0, "crit": deep})
 		if w.has("knock") and t is Fighter: t.knock(fd * w.knock + Vector3.UP * 3.0)
 		Fx.spark(m, c - v.normalized() * 0.4, Color(1, 0.85, 0.6))
 		any = true
@@ -202,6 +205,7 @@ static func _strike(f: Fighter, blow = null) -> void:
 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:
+	if f.hero in MoreKits.WHO: return MoreKits.cast(f, slot)
 	var m := f.match_
 	var dir := f.aim_dir()
 	var go := f.move_dir() if f.move_dir().length() > 0.2 else f.facing()
@@ -526,7 +530,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					if x.hp / x.max_hp < low and x.global_position.distance_to(f.global_position) < 25.0: low = x.hp / x.max_hp; t = x
 			if t == null: return false
 			var o := Owl.new()
-			m.add_child(o); o.setup(f, t); Net.track(o, "owl", [f, t]); Sfx.at(m, "owl", f.global_position, -2)
+			m.add_child(o); o.setup(f, t); Net.track(o, "owl", [f, t, 100.0, "owl"]); Sfx.at(m, "owl", f.global_position, -2)
 		["ah_puch", "shift"]:
 			f.give("guard", 1.2, 0.85); f.give("haste", 1.2, 0.45); f.drop("root"); f.drop("slow"); f.vars["dance"] = 1.2
 			Sfx.at(m, "bells", f.global_position)
@@ -572,7 +576,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			if r.has("drink"): f.heal(bit, f); Fx.burst(m, t.center(), Color(0.9, 0.15, 0.2), 14, 4.0)
 			if t is Fighter:
 				var away: Vector3 = (t.global_position - f.global_position) * Vector3(1, 0, 1)
-				t.knock(away.normalized() * r.knock + Vector3.UP * 3.5)
+				t.knock(away.normalized() * r.knock + Vector3.UP * r.get("up", 3.5))
 				if r.stun > 0.0: t.give("stun", r.stun)
 				if r.has("one"): f.dash_t = 0.0; r.t = 0.0
 			Sfx.at(m, "hit_big", f.global_position)
@@ -582,6 +586,7 @@ static func tick(f: Fighter, dt: float) -> void:
 		v["rot"] = v.get("rot", 0.0) + dt
 		if v.rot >= 0.5 and is_instance_valid(by):
 			v.rot = 0.0; feast(by, f.hurt(7.0, by, {"from": f.global_position, "quiet": true}) * 0.8)
+	if f.hero in MoreKits.WHO: MoreKits.tick(f, dt); return
 	match f.hero:
 		"hades":
 			if v.has("chain"):
@@ -621,13 +626,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			if v.has("dance"):
 				v.dance -= dt; f.body.dance = 0.1
 				if v.dance <= 0.0: v.erase("dance")
-		"achilles":
-			v["broken"] = maxf(0.0, v.get("broken", 0.0) - dt)
-			v["mend"] = maxf(0.0, v.get("mend", 0.0) - dt)
-			var was: bool = v.blocking
-			v.blocking = f.cmd.alt and f.can_act() and v.broken <= 0.0 and v.shield > 0.0 and f.dash_t <= 0.0
-			if v.blocking != was: Fx.shield(f, v.blocking)
-			if not v.blocking and v.mend <= 0.0: v.shield = minf(300.0, v.shield + dt * 60.0)
+		"achilles": guarding(f, dt)
 		"zeus":
 			if v.ult_t > 0.0 and f.can_act():
 				v.bolt -= dt
@@ -667,3 +666,12 @@ static func tick(f: Fighter, dt: float) -> void:
 					Fx.ring(m, f.global_position, 14.0, Color(1, 0.6, 0.85))
 					for t in m.foes(f.team):
 						if t.global_position.distance_to(f.global_position) < 14.0 and m.sees(f.head_pos(), t.head_pos()): t.give("charm", 0.9, 1.0, f); t.hurt(9.0, f)
+
+static func guarding(f: Fighter, dt: float) -> void:   # a shield held up with the second ability
+	var v := f.vars; var most: float = f.d.alt.block
+	v["broken"] = maxf(0.0, v.get("broken", 0.0) - dt)
+	v["mend"] = maxf(0.0, v.get("mend", 0.0) - dt)
+	var was: bool = v.blocking
+	v.blocking = f.cmd.alt and f.can_act() and v.broken <= 0.0 and v.shield > 0.0 and f.dash_t <= 0.0
+	if v.blocking != was: Fx.shield(f, v.blocking)
+	if not v.blocking and v.mend <= 0.0: v.shield = minf(most, v.shield + dt * 60.0)

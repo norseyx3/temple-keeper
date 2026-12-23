@@ -82,7 +82,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 func _enter(id: String) -> void:   # build an arena, clearing the last one away
 	if arena: arena.queue_free()
 	for c in get_children():
-		if c is Zone or c is Projectile or c is Barrier or c is Nest or c is Owl or c is Hound: c.queue_free()
+		if c is Zone or c is Projectile or c is Barrier or c is Nest or c is Gadget or c is Owl or c is Hound: c.queue_free()
 	things.clear()
 	arena = Arena.new()
 	add_child(arena)
@@ -288,7 +288,8 @@ func _range(dt: float) -> void:
 		f.respawn_in = minf(f.respawn_in, 2.0)
 		if not f.alive: continue
 		var duty: String = f.get_meta("duty", "still")
-		if f.team == me.team: if f.hp > f.max_hp * 0.35: f.hp -= dt * 12.0
+		if f.team == me.team:
+			if f.hp > f.max_hp * 0.35: f.hp -= dt * 12.0
 		elif drill.tough and f.since_hurt > 1.5: f.hp = f.max_hp
 		if duty == "duel" and not taps.has(f): continue
 		var c := f.cmd; var home := post(f); var goal := home
@@ -335,6 +336,7 @@ func on_death(f: Fighter, killer, info: Dictionary) -> void:
 	for a in f.assists:
 		if a != best and is_instance_valid(a) and f.time - f.assists[a] < 8.0: a.stats.assists += 1
 	feed.emit(best, f, info)
+	MoreKits.fell(f, best)
 	Fx.burst(self, f.center(), f.d.color, 26, 5.0)
 	if f.hero == "hyacinthus":   # from the blood, a flower
 		Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):

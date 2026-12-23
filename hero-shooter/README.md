@@ -1,6 +1,6 @@
 # Agon (working title)
 
-A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. Play against bots, or with up to nine friends and bots in the empty places.
+A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. Twenty-nine fighters to choose from. Play against bots, or with up to nine friends and bots in the empty places.
 
 **To play:** unzip and run `Agon.exe` (Windows) or `Agon.x86_64` (Linux). From source: open `project.godot` in Godot 4.8 and press F5.
 

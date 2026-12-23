@@ -19,7 +19,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	p.vel = dir * opts.speed
 	p.life = opts.get("life", 2.0)
 	# do not let the muzzle poke through a wall
-	var w := who.match_.wall(who.chest(), from, 1 | Match.barrier_bit(1 - who.team))
+	var w := {} if opts.get("free", false) else who.match_.wall(who.chest(), from, 1 | Match.barrier_bit(1 - who.team))
 	if w: from = w.position + w.normal * 0.05
 	p.position = from
 	p.spin = Fx.shot(opts.get("look", "bolt"))
@@ -28,7 +28,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	p.reset_physics_interpolation()
 	var bare := {}
-	for k in ["look", "grav", "life", "spin"]: if opts.has(k): bare[k] = opts[k]
+	for k in ["look", "grav", "life", "spin", "roll"]: if opts.has(k): bare[k] = opts[k]
 	Net.track(p, "shot", [who, from, p.vel, bare])
 	return p
 
@@ -50,10 +50,11 @@ func _physics_process(dt: float) -> void:
 		var on := global_position + vel * dt
 		if visible and f.match_.wall(global_position, on): visible = false
 		if not visible: return
-		global_position = on
+		global_position = _rolled(on)
 		if vel_ok(vel): look_at(on + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
 		spin.rotation.z += dt * o.get("spin", 0.0); return
 	if life <= 0.0 or not is_instance_valid(f):
+		if o.has("on_end") and is_instance_valid(f): o.on_end.call(global_position)
 		if o.get("splash_at_end", false) and is_instance_valid(f): _burst(global_position)
 		queue_free(); return
 	vel.y -= o.get("grav", 0.0) * dt
@@ -81,10 +82,13 @@ func _physics_process(dt: float) -> void:
 		if o.get("pierce", false):
 			if t:
 				if not t in struck:
-					struck.append(t); t.hurt(o.dmg, f, {"from": f.global_position}); Fx.spark(f.match_, hit.pos, Color(1, 0.85, 0.4))
-				global_position = to; return
-			if not back: turn(); global_position = hit.pos + hit.normal * 0.2; return
-			global_position = to; return
+					struck.append(t)
+					if t is Fighter and t.team == team: t.heal(o.heal, f); Fx.heal(f.match_, t.center())
+					else: t.hurt(o.dmg, f, {"from": f.global_position}); Fx.spark(f.match_, hit.pos, Color(1, 0.85, 0.4))
+					if o.has("on_pass"): o.on_pass.call(t)
+				global_position = _rolled(to); return
+			if back: global_position = to; return
+			if o.has("back"): turn(); global_position = hit.pos + hit.normal * 0.2; return
 		global_position = hit.pos
 		if t is Fighter and t.team == team:
 			if t.hp < t.max_hp:
@@ -98,7 +102,8 @@ func _physics_process(dt: float) -> void:
 			var crit: bool = hit.crit and o.has("crit")
 			var i: Dictionary = o.get("info", {}).duplicate()
 			i["crit"] = crit; i["from"] = f.global_position
-			t.hurt(o.get("dmg", 0.0) * (o.crit if crit else 1.0), f, i)
+			var real: float = t.hurt(o.get("dmg", 0.0) * (o.crit if crit else 1.0), f, i)
+			if o.has("on_hurt") and real > 0.0: o.on_hurt.call(real)
 			if o.has("on_hit") and t is Fighter: o.on_hit.call(t, self)
 		elif hit.wall is Barrier:
 			hit.wall.hurt(o.get("dmg", 0.0), f)
@@ -107,9 +112,15 @@ func _physics_process(dt: float) -> void:
 		if o.has("splash"): _burst(hit.pos + hit.normal * 0.15, t)
 		else: Fx.spark(f.match_, hit.pos, Fx.LOOK_COL.get(o.get("look", ""), Color.WHITE))
 		queue_free(); return
-	global_position = to
+	global_position = _rolled(to)
 	if vel_ok(vel): look_at(to + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
 	spin.rotation.z += dt * o.get("spin", 0.0)
+
+func _rolled(at: Vector3) -> Vector3:   # some things run along the ground
+	if o.has("roll"):
+		var g := f.match_.wall(at + Vector3.UP * 0.6, at + Vector3.DOWN * 3.0)
+		if g: at.y = lerpf(at.y, g.position.y + o.roll, 0.4)
+	return at
 
 func turn() -> void:
 	back = true; struck.clear()

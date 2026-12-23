@@ -13,6 +13,7 @@ func run() -> void:
 	Settings.binds = Settings.DEFAULTS.duplicate(true)
 	for a in Settings.binds: InputMap.add_action(a) if not InputMap.has_action(a) else null
 	OS.set_environment("AGON_SHOT", "1")
+	if OS.has_environment("ONLY_PAIRS"): await pairs(); print("fails: ", fails); quit(); return
 	for id in Heroes.ORDER:   # the player presses every button of every hero against a still foe
 		var m := Match.new(); root.add_child(m)
 		m.start([[id, 0, "me"], ["polyphemus", 1, "foe"], ["zeus", 0, "pal"]], 0, 1, "koth")
@@ -30,7 +31,7 @@ func run() -> void:
 		var used := []
 		for k in ["fire", "alt", "e", "q", "shift"]:
 			foe.hp = 500.0; pal.hp = 60.0; me.hp = me.max_hp * 0.5; me.faith = 100.0; me.global_position = spot + Vector3(0, 0, 4); foe.global_position = spot + Vector3(0, 0, 0.8); p.yaw = 0.0
-			if k == "alt" and id in ["persephone", "pythia", "ah_puch"]: var v: Vector3 = pal.global_position - me.global_position; p.yaw = atan2(-v.x, -v.z)
+			if k == "alt" and id in ["persephone", "pythia", "ah_puch", "khepri", "arachne", "charon"]: var v: Vector3 = pal.global_position - me.global_position; p.yaw = atan2(-v.x, -v.z)
 			var b := [foe.hp, pal.hp, me.hp, me.ward + pal.ward, me.st.size(), me.global_position, m.get_child_count(), foe.st.size()]
 			Input.action_press(k); await ticks(6)
 			if k in ["fire", "alt"]: await ticks(30)
@@ -52,4 +53,54 @@ func run() -> void:
 			ok("camazotz flies %.1f m up and glides down at %.1f m/s" % [top, -low], top > 5.0 and top < 11.0 and low > -2.6 and low < -1.0)
 			Input.action_release("jump"); await ticks(150); ok("his wings rest on the ground", me.grounded and me.vars.climb == me.stamina())
 		m.queue_free(); await ticks(2)
+	await pairs()
 	print("fails: ", fails); quit(1 if fails else 0)
+
+## a small stage: [[hero, team], ...] standing still at the altar, in full view of each other
+func stage(who: Array) -> Match:
+	var m := Match.new(); root.add_child(m); m.start(who.map(func(x): return [x[0], x[1], "x"]), 0, 1, "koth"); m.me.is_player = false
+	for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
+	await ticks(3); m.state = Match.PLAY; m.open = true
+	var spot := m.arena.points[0]
+	for i in m.fighters.size(): var f := m.fighters[i]; f.revive(spot + (Vector3(i * 1.4 - 1.0, 0.05, 3.0) if f.team == 0 else Vector3(i * 1.4 - 2.0, 0.05, -2.5)), 0.0 if f.team == 0 else PI)
+	await ticks(10); return m
+func aim(f: Fighter, at: Vector3) -> void:
+	var v := at - f.head_pos(); f.cmd.yaw = atan2(-v.x, -v.z); f.cmd.pitch = atan2(v.y, Vector2(v.x, v.z).length()); f.cmd.aim_at = at
+func tap(f: Fighter, k: String, hold := 2) -> void:
+	f.cmd.set(k, true); await ticks(hold); f.cmd.set(k, false); await ticks(1)
+
+func pairs() -> void:   # what the newer fighters do to and with others
+	var m := await stage([["chang_e", 0], ["hou_yi", 0], ["zeus", 1]])
+	var a := m.fighters[0]; var b := m.fighters[1]; var foe := m.fighters[2]
+	ok("the lovers feel each other", a.has("bond") and b.has("bond"))
+	foe.d = foe.d.duplicate(); foe.max_hp = 5000.0; foe.hp = 5000.0
+	for i in 4: aim(a, foe.chest() + Vector3(i - 1.5, 0, 0)); a.fire_cd = 0.0; await tap(a, "fire"); await ticks(40)
+	var n: int = a.vars.get("petals", []).size(); ok("crescents leave petals: %d" % n, n >= 3)
+	foe.global_position = (a.global_position + a.vars.petals[0].global_position) * 0.5; await ticks(3)
+	var was := foe.hp; await tap(a, "alt"); await ticks(70); ok("petals come back and cut: %.0f, petals left %d" % [was - foe.hp, a.vars.petals.size()], was - foe.hp > 15.0 and a.vars.petals.is_empty())
+	var at := b.global_position   # the map is drawn at random: stand where he can see her
+	for way in [Vector3(9, 0, 3), Vector3(-9, 0, 3), Vector3(0, 0, 9), Vector3(6, 0, 1), Vector3(-6, 0, 1)]:
+		b.global_position = at + way; await ticks(3)
+		if m.sees(b.head_pos(), a.center()): break
+	aim(b, a.center()); await tap(b, "shift"); await ticks(40); ok("Hou Yi leaps to her: %.1f m, ward %.0f" % [b.global_position.distance_to(a.global_position), a.ward], b.global_position.distance_to(a.global_position) < 3.5 and a.ward > 30.0)
+	b.hurt(9999.0, foe); await ticks(2); ok("if he falls she burns with it", a.has("fury")); m.queue_free(); await ticks(2)
+	m = await stage([["charon", 0], ["ah_puch", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
+	b.hp = 100.0; aim(a, b.center()); await tap(a, "alt"); ok("Charon takes a friend aboard", b.has("aboard"))
+	var from := b.global_position; a.cmd.move = Vector2(0, -1); await ticks(60); ok("and carries them %.1f m, mending to %.0f" % [b.global_position.distance_to(from), b.hp], b.global_position.distance_to(from) > 3.0 and b.hp > 120.0 and b.global_position.distance_to(a.global_position) < 2.5)
+	a.cmd.move = Vector2.ZERO; aim(b, foe.center()); was = foe.hp; b.fire_cd = 0.0; await tap(b, "fire", 6); await ticks(40); ok("who can shoot from the boat", foe.hp < was)
+	await tap(a, "alt"); ok("pressing again sets them down", not b.has("aboard") and a.cds.alt > 1.0)
+	a.cds.alt = 0.0; await ticks(30); aim(a, b.center()); await tap(a, "alt"); var there := b.has("aboard"); await tap(b, "jump"); await ticks(3); ok("and they can jump off", there and not b.has("aboard")); m.queue_free(); await ticks(2)
+	m = await stage([["hephaestus", 0], ["loki", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
+	aim(a, foe.global_position); await tap(a, "e"); was = foe.hp; await ticks(150); ok("the sentry shoots: %.0f" % (was - foe.hp), was - foe.hp > 20.0)
+	var g: Gadget = m.things[0]; g.hurt(100.0); var low := g.hp; a.global_position = g.global_position + Vector3(0, 0, 1.5); aim(a, g.center()); await ticks(2); await tap(a, "alt"); ok("a hammer blow mends it: %.0f to %.0f" % [low, g.hp], g.hp > low)
+	g.hurt(9999.0); await ticks(2); ok("and it can be broken", m.things.is_empty())
+	aim(b, b.head_pos() + Vector3(10, 0, 0)); await tap(b, "alt"); await ticks(60); ok("Loki's double walks away", m.things.size() == 1 and m.things[0].global_position.distance_to(b.global_position) > 3.0)
+	from = b.global_position; var to: Vector3 = m.things[0].global_position; await tap(b, "e"); ok("they trade places", b.global_position.distance_to(to) < 1.5 and m.things[0].global_position.distance_to(from) < 1.5); m.queue_free(); await ticks(2)
+	m = await stage([["ra", 0], ["horus", 0], ["polyphemus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
+	aim(a, foe.chest()); a.cmd.fire = true; await ticks(60); var one := foe.max_hp - foe.hp; foe.hp = foe.max_hp; await ticks(60); var two := foe.max_hp - foe.hp; a.cmd.fire = false; ok("Ra's ray grows hotter: %.0f, then %.0f a second" % [one, two], two > one * 1.2)
+	aim(b, foe.chest()); b.cmd.alt = true; await ticks(5); was = b.hp; b.hurt(50.0, foe, {"from": foe.global_position}); ok("Horus blocks with his disc", b.hp == was and b.vars.shield < 280.0); b.cmd.alt = false
+	b.faith = 100.0; await tap(b, "q"); b.cmd.jump = true; await ticks(120); ok("and flies: %.1f m up" % (b.global_position.y - m.arena.points[0].y), b.global_position.y - m.arena.points[0].y > 5.0); m.queue_free(); await ticks(2)
+	m = await stage([["khepri", 0], ["arachne", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
+	b.hp = 60.0; aim(a, foe.chest()); a.cmd.fire = true; await ticks(60); a.cmd.fire = false; ok("Khepri's harm heals: %.0f" % b.hp, b.hp > 75.0)
+	a.hp = 60.0; aim(b, a.center()); await tap(b, "alt"); await ticks(120); ok("Arachne's thread heals: %.0f" % a.hp, a.hp > 120.0); m.queue_free(); await ticks(2)
+	m = await stage([["patroclus", 0], ["achilles", 0], ["zeus", 1]]); m.fighters[0].hurt(9999.0, m.fighters[2]); await ticks(2); ok("the wrath of Achilles", m.fighters[1].has("fury")); m.queue_free(); await ticks(2)

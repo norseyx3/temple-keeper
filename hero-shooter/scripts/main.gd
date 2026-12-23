@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.9.0"
+const VERSION := "0.10.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -126,10 +126,10 @@ func select(change := false) -> void:
 	for role in Heroes.ROLES:
 		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 6); row.add_child(col)
 		col.add_child(Look.label("%s   %d" % [role, Heroes.NEED[role]], 18, Look.ROLE_COL[role], Look.bold))
-		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); col.add_child(h)
+		var h := GridContainer.new(); h.columns = {"Tank": 3, "Damage": 8, "Support": 4}[role]; h.add_theme_constant_override("h_separation", 6); h.add_theme_constant_override("v_separation", 6); col.add_child(h)
 		for id in Heroes.ORDER:
 			if Heroes.DATA[id].role != role: continue
-			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(88, 96); b.name = id
+			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(76, 76); b.name = id
 			b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.tooltip_text = Heroes.DATA[id].name
 			if change and m:
@@ -214,9 +214,9 @@ static func make_roster(hero: String) -> Array:
 	out.append([hero, 0, Settings.name])
 	if Settings.mode == "range": return out + [["zeus", 1, "Dummy"], ["medusa", 1, "Dummy"], ["hyacinthus", 1, "Dummy"], ["polyphemus", 1, "Dummy"], ["atalanta", 1, "Dummy"], ["achilles", 0, "Dummy"], ["siren", 0, "Dummy"]]
 	for t in 2:
+		var taken := [hero] if t == 0 else []
 		for role in Heroes.ROLES:
-			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role and not (t == 0 and h == hero)); pool.shuffle()
-			for i in Heroes.NEED[role] - (1 if t == 0 and want.role == role else 0): out.append([pool[i], t, names.pop_back()])
+			for id in Heroes.draw(role, Heroes.NEED[role] - (1 if t == 0 and want.role == role else 0), taken): taken.append(id); out.append([id, t, names.pop_back()])
 	return out
 
 func begin(hero: String, spectate := false) -> void:

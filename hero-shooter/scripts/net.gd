@@ -5,7 +5,7 @@ extends Node
 ## A guest's own walking runs at once on their own screen and is corrected if the host disagrees.
 const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
-const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard"]
+const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float"]
 const SHOWS := ["ring", "quake", "burst", "spark", "petals", "heal", "boom", "beam", "zap", "strike", "slash", "trail", "cone", "shield", "text"]
 const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
@@ -163,13 +163,13 @@ func start() -> void:   # host only
 	var roster := []; seats.clear()
 	var names: Array = main.BOTS.duplicate(); names.shuffle()
 	for t in 2:
+		var extra := []
 		for role_ in Heroes.ROLES:
 			var here := people.keys().filter(func(p): return people[p].team == t and Heroes.DATA[people[p].hero].role == role_)
-			var taken := people.values().filter(func(p): return p.team == t).map(func(p): return p.hero)
+			var taken := people.values().filter(func(p): return p.team == t).map(func(p): return p.hero) + extra
 			for p in here:
 				seats[p] = roster.size(); roster.append([people[p].hero, t, people[p].name])
-			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role_ and not h in taken); pool.shuffle()
-			for i in Heroes.NEED[role_] - here.size(): roster.append([pool[i], t, names.pop_back()])
+			for id in Heroes.draw(role_, Heroes.NEED[role_] - here.size(), taken): extra.append(id); roster.append([id, t, names.pop_back()])
 	running = true; m = null; nodes.clear(); loose.clear()
 	main.begin_net(roster, seats[1], rules.mode, rules.map, rules.diff, seats)
 	for p in seats:
@@ -264,7 +264,7 @@ static func tell(n: String, args: Array) -> bool:
 static func sure(n: String, args: Array) -> void:   # one that must arrive
 	if role == GUEST or one == null or one.m == null: return
 	if role == HOST and one.seats.size() > 1: one._all([n] + args)
-	if not Fx.off and one.heard_now.size() < 300 and n in ["shot", "gone", "zone", "wall", "nest", "owl", "hound", "light"]: one.heard_now.append(one._pack([n] + args))
+	if not Fx.off and one.heard_now.size() < 300 and n in ["shot", "gone", "zone", "wall", "nest", "owl", "hound", "light", "gadget"]: one.heard_now.append(one._pack([n] + args))
 func _all(e: Array) -> void:
 	var b := _pack(e)
 	for p in seats: if p != 1 and people.has(p): happened.rpc_id(p, b)
@@ -339,7 +339,8 @@ func _do(a: Array) -> void:
 				var z := Zone.make(a[1], a[2], a[3], a[4], 9999.0, func(_z): pass, a[5]); nodes[a[0]] = z; z.set_meta("nid", a[0])
 		"wall": if a[1]: var b := Barrier.new(); m.add_child(b); b.setup(a[1], a[2], a[3]); nodes[a[0]] = b
 		"nest": if a[1]: var x := Nest.new(); m.add_child(x); x.setup(a[1], a[2]); m.things.append(x); nodes[a[0]] = x
-		"owl": if a[1] and a[2]: var o := Owl.new(); m.add_child(o); o.setup(a[1], a[2]); nodes[a[0]] = o
+		"owl": if a[1] and a[2]: var o := Owl.new(); m.add_child(o); o.setup(a[1], a[2], a[3], a[4]); nodes[a[0]] = o
+		"gadget": if a[1]: var g := Gadget.new(); m.add_child(g); g.setup(a[1], a[2], a[3], a[4]); m.things.append(g); nodes[a[0]] = g
 		"hound": if a[1]: var h := Hound.new(); m.add_child(h); h.setup(a[1]); h.dir = a[3]; h.global_position = a[2]; h.rotation.y = atan2(-a[3].x, -a[3].z); nodes[a[0]] = h
 		"gone":
 			var x = nodes.get(a[0]); nodes.erase(a[0])
@@ -393,7 +394,7 @@ func _own(f: Fighter) -> PackedByteArray:
 	var s := StreamPeerBuffer.new()
 	s.put_u32(f.ack)
 	_v3(s, f.global_position); _v3(s, f.velocity); _h3(s, f.impulse); _h3(s, f.dash_v); s.put_half(f.dash_t)
-	s.put_u8(int(f.vars.get("air", 1))); s.put_half(f.vars.get("climb", 1.2))
+	s.put_u8(int(f.vars.get("air", 1))); s.put_half(f.vars.get("climb", f.stamina()))
 	s.put_u8(f.ammo); s.put_half(f.reloading); s.put_half(f.draw); s.put_half(f.fire_cd); s.put_half(f.faith)
 	for k in ["alt", "shift", "e"]: s.put_half(f.cds[k])
 	s.put_half(f.vars.get("ult_t", 0.0)); s.put_half(f.vars.get("shield", 300.0)); s.put_half(f.vars.get("broken", 0.0))
@@ -419,7 +420,7 @@ func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
 	f.ammo = s.get_u8(); f.reloading = s.get_half(); f.draw = s.get_half(); f.fire_cd = s.get_half(); f.faith = s.get_half()
 	for k in ["alt", "shift", "e"]: f.cds[k] = s.get_half()
-	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.hero == "achilles" and f.cmd.alt and f.vars.broken <= 0.0
+	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.d.alt.has("block") and f.cmd.alt and f.vars.broken <= 0.0
 	var seed_ := s.get_u32()
 	if nodes.has(seed_) and is_instance_valid(nodes[seed_]): f.vars["seed"] = nodes[seed_]
 	else: f.vars.erase("seed")
@@ -494,7 +495,7 @@ func _others(f: Fighter) -> void:   # everyone else, a moment late
 		if far: o.reset_physics_interpolation()
 		if o != f or watching: o.cmd.yaw = lerp_angle(p[1], q[1], k); o.cmd.pitch = lerpf(p[2], q[2], k)
 
-static func led(f: Fighter) -> bool: return f.has("charm") or f.has("lure")   # someone else is moving me
+static func led(f: Fighter) -> bool: return f.has("charm") or f.has("lure") or f.has("aboard")   # someone else is moving me
 
 func _settle(f: Fighter) -> void:   # compare where I thought I was with where the host says I was
 	if fresh.is_empty(): return

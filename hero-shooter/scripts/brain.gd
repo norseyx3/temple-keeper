@@ -12,6 +12,8 @@ var lvl := 1
 var rng := RandomNumberGenerator.new()
 var foe: Fighter = null
 var hurt_friend: Fighter = null
+var bait: Node3D = null                # a double it takes for real, or a sentry or nest worth breaking
+var fooled := {}
 var seen_for := 0.0
 var think := 0.0
 var goal := Vector3.ZERO
@@ -74,6 +76,12 @@ func _look() -> void:
 		if m.arena.on_point(o.global_position, m.point): s += 5.0
 		if s > bs: bs = s; best = o
 	if best != foe: foe = best; seen_for = 0.0
+	bait = null
+	for t in m.things:
+		if t.team == f.team or t.center().distance_to(eyes()) > 20.0 or not m.sees(eyes(), t.center()): continue
+		var two: bool = t is Gadget and t.kind == "double"
+		if two and not fooled.has(t.get_instance_id()): fooled[t.get_instance_id()] = rng.randf() < [0.8, 0.6, 0.4][lvl]
+		if fooled.get(t.get_instance_id(), false) if two else foe == null or foe.global_position.distance_to(f.global_position) > 15.0: bait = t
 	danger = null
 	if lvl > 0:
 		for z in m.get_children():
@@ -169,7 +177,7 @@ func _steer(dt: float) -> void:
 		else: stuck = maxf(0.0, stuck - dt * 2.0)
 		if stuck > 0.5: c.jump = true; repath = 0.0
 		if stuck > 1.6: stuck = 0.0; post = Vector3.ZERO; strafe = -strafe
-	if f.hero == "camazotz" and is_instance_valid(foe) and foe.alive and not (on_alt and m.on[f.team] <= 1):   # fight from the air, unless the altar needs him
+	if (f.d.has("fly") or f.has("float")) and is_instance_valid(foe) and foe.alive and not (on_alt and m.on[f.team] <= 1):   # fight from the air, unless the altar needs him
 		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
 		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
 	last_at = f.global_position
@@ -183,6 +191,7 @@ func _aim(dt: float) -> void:
 	var c := f.cmd
 	var to: Vector3
 	var mark: Fighter = foe
+	if is_instance_valid(bait): mark = null
 	if hurt_friend and is_instance_valid(hurt_friend) and hurt_friend.alive and _mends(): mark = hurt_friend
 	if mark and is_instance_valid(mark) and mark.alive:
 		var w: Dictionary = f.d.fire
@@ -191,7 +200,9 @@ func _aim(dt: float) -> void:
 		if w.has("speed") and mark.team != f.team:
 			var t: float = r / w.speed
 			to += mark.velocity * Vector3(1, 0.3, 1) * t * [0.5, 0.8, 1.0][lvl]
+			if w.get("grav", 0.0) > 0.0: to.y += 0.5 * w.grav * t * t
 			if f.hero == "atalanta": to.y += 0.5 * 5.0 * t * t
+	elif is_instance_valid(bait): to = bait.center()
 	elif wi < way.size(): to = Vector3(way[wi].x, eyes().y, way[wi].z) + (way[wi] - f.global_position).normalized() * 6.0
 	else: to = eyes() + f.facing() * 10.0
 	var v := to - eyes()
@@ -205,8 +216,8 @@ func _aim(dt: float) -> void:
 	c.aim_at = eyes() + dir * maxf(v.length(), 3.0)
 
 func _mends() -> bool:   # does this healer need to look at friends to heal them?
-	if f.hero == "pythia" or f.hero == "persephone": return true
-	return f.hero == "ah_puch" and f.cds.alt <= 0.0
+	if f.d.fire.has("heal") or f.hero == "persephone": return true
+	return f.hero in ["ah_puch", "khepri", "arachne"] and f.cds.alt <= 0.0
 
 func _press(k: String) -> void:
 	if tap.get(k, 0.0) <= 0.0 and rng.randf() < SKILL[lvl]: f.cmd.set(k, true)
@@ -234,15 +245,22 @@ func _fight(dt: float) -> void:
 		if o.global_position.distance_to(f.global_position) < 12.0:
 			friends_10 += 1
 			if o.hp / o.max_hp < 0.65: friends_low += 1
+	if is_instance_valid(bait) and not (hurt_friend and _mends()):
+		var v: Vector3 = bait.center() - eyes()
+		c.fire = dir.dot(v.normalized()) > 0.985 and v.length() < w.get("reach", 20.0) + 0.6 and (f.hero != "atalanta" or f.draw < 0.95)
+		return
 	# primary
-	var reach: float = w.get("reach", w.get("speed", 40.0) * w.get("life", 1.0))
+	var reach: float = w.get("reach", w.get("beam", 0.0) if w.has("beam") else w.get("speed", 40.0) * w.get("life", 1.0))
 	if up and ready and on_it and r < minf(reach + 0.6, 40.0): c.fire = true
 	if f.hero == "atalanta": c.fire = up and ready and not (f.draw > (0.98 if r > 9.0 else 0.6) and on_it) or (f.draw > 0.0 and not on_it)
-	if f.hero == "pythia" and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
+	if w.has("heal") and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
 	if f.ammo < w.get("ammo", 0) * 0.4 and not up: c.reload = true
 	if on_it and ready and r < 2.5 + foe.d.r and f.melee_cd <= 0.0 and (not w.has("reach") or f.reloading > 0.0): _press("melee")
 	var far_from_altar := f.global_position.distance_to(m.altar_at()) > 22.0
 	var full := f.faith >= 100.0
+	if f.hero in MoreKits.WHO:
+		MoreKits.think(self, {"up": up, "r": r, "on_it": on_it, "ready": ready, "weak": weak, "near": near_foes, "foes": foes_10, "low": friends_low, "far": far_from_altar, "full": full})
+		return
 	match f.hero:
 		"hades":
 			if on_it and ready and r < 16.0: _press("alt")

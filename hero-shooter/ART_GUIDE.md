@@ -2,7 +2,7 @@
 
 Every piece you can replace in the hero shooter, with exact file names and sizes. It follows the Temple Keeper guide, so the same tools, palette and Blockbench settings work here.
 
-**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 14 fighters.
+**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 29 fighters.
 
 ## How to swap something
 
@@ -19,7 +19,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 1. **Your five:** `hades`, `hyacinthus`, `hun_batz`, `persephone`, `ah_puch`. Their shapes are Claude's. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
 2. **The right arm and weapon of each fighter.** In first person, that is the part of your own fighter you see all match.
-3. **The other eight fighters.**
+3. **The other fighters.** The fifteen from 23 December are your picks too: Chang'e, Hou Yi, Patroclus, Hephaestus, Ne Zha, Set, Ra, Freya, Loki, Thor, Horus, Khepri, Arachne, Xochipilli and Charon.
 4. **Altar, column and cup.** They are on every map and are plain blocks today. (The training range has no altar.)
 5. **Logo and title background.**
 6. **Ability icons.** The current ones are readable but very simple.
@@ -44,14 +44,29 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `ah_puch.glb` | Ah Puch, healer | 12.0 | 9.9 | Bone green | Bell staff |
 | `pythia.glb` | Pythia, healer | 12.5 | 9.6 | Mint | Staff |
 | `siren.glb` | Thelxi, healer | 11.3 | 9.4 | Sea green | Lyre |
+| `hou_yi.glb` | Hou Yi, tank | 12.6 | 9.5 | Vermilion | Great bow |
+| `horus.glb` | Horus, tank | 16.7 | 9.8 | Gold | Spear, and a winged disc on the left arm |
+| `patroclus.glb` | Patroclus, damage | 11.8 | 9.6 | Light blue | Javelin, and a shield on the left arm |
+| `hephaestus.glb` | Hephaestus, damage | 13.7 | 10.9 | Forge orange | Hammer |
+| `chang_e.glb` | Chang'e, damage | 14.4 | 9.6 | Moon blue | Crescent blade |
+| `ne_zha.glb` | Ne Zha, damage | 12.6 | 9.6 | Coral red | Fire-tipped spear |
+| `set.glb` | Set, damage | 15.4 | 10.1 | Desert red | Was-sceptre |
+| `ra.glb` | Ra, damage | 17.3 | 9.8 | Sun yellow | Ankh staff |
+| `freya.glb` | Freya, damage | 13.0 | 9.6 | Amber | Wand |
+| `loki.glb` | Loki, damage | 13.4 | 9.6 | Sly green | A knife in each hand |
+| `thor.glb` | Thor, damage | 13.0 | 10.8 | Lightning blue | Mjolnir |
+| `khepri.glb` | Khepri, healer | 15.5 | 10.0 | Scarab green | Dawn staff |
+| `arachne.glb` | Arachne, healer | 12.6 | 9.6 | Violet | Spindle |
+| `xochipilli.glb` | Xochipilli, healer | 15.6 | 9.4 | Flower pink | Heart staff |
+| `charon.glb` | Charon, healer | 12.4 | 9.7 | Ghost teal | Oar |
 
 **Height** is from the floor to the top of the head or headdress in Blockbench units. The game stretches the model so this height matches the fighter's size in play, so keep to it within about half a unit. The eye height decides where headshots land and where the portrait is taken. Weapons can go higher.
 
 ### What must be in the file
 
-- Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa, Camazotz and Thelxi.
-- A group called `weapon` inside the arm that holds it: the left arm for Atalanta and Thelxi, the right arm for everyone else. Medusa has none.
-- For Camazotz, groups `wing_right` and `wing_left` inside `body`: his animations fold, spread and beat them.
+- Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa, Camazotz, Thelxi, Hou Yi, Patroclus, Horus, Loki and Arachne.
+- A group called `weapon` inside the arm that holds it: the left arm for Atalanta, Thelxi and Hou Yi, the right arm for everyone else. Medusa has none.
+- For Camazotz and Horus, groups `wing_right` and `wing_left` inside `body`: their animations fold, spread and beat them. Khepri's wing cases and Freya's cloak use the same names. Chang'e and Ne Zha have a `ribbon` group, Arachne an `abdomen`, Charon a `boat`, Set a `tail`.
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
@@ -84,6 +99,8 @@ These are plain blocks made by code today. All are optional, and go in `art/mode
 | `hound.glb` | Cerberus, Hades' ultimate | 46 x 56 x 60 | Feet at 0 |
 | `owl.glb` | Ah Puch's owl | 17 x 9 x 5 | Centre at 0 |
 | `nest.glb` | Medusa's snake nest | 16 x 18 x 16 | Feet at 0 |
+| `sentry.glb` | Hephaestus' bronze sentry | 14 x 21 x 14 | Feet at 0 |
+| `scarab.glb` | Khepri's scarab | 17 x 9 x 5 | Centre at 0 |
 
 Without its own file, a statue is the fighter's model in grey stone, so a new `hades.glb` changes his statue too.
 
@@ -105,6 +122,20 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | `shot_rot.glb` | Ah Puch | 4 x 4 x 10 |
 | `shot_orb.glb` | Pythia | 4 x 4 x 10 |
 | `shot_note.glb`, `shot_lullaby.glb` | Thelxi | 5 x 8 x 2, 9 x 15 x 3 |
+| `shot_moon.glb` | Chang'e | 10 x 1 x 4 |
+| `shot_sunarrow.glb` | Hou Yi | 5 x 3 x 26 |
+| `shot_javelin.glb` | Patroclus | 2 x 1 x 32 |
+| `shot_slag.glb`, `shot_ember.glb` | Hephaestus, and his sentry | 6 x 5 x 8, 2 x 2 x 6 |
+| `shot_flame.glb`, `shot_hoop.glb`, `shot_sash.glb` | Ne Zha: flames, Universe Ring, Red Sash | 4 x 4 x 13, 20 x 2 x 20, 8 x 3 x 30 |
+| `shot_sand.glb` | Set | 2 x 2 x 6 |
+| `shot_dart.glb`, `shot_spark.glb`, `shot_cat.glb` | Freya: darts, Brisingamen, her cats | 3 x 1 x 10, 4 x 4 x 10, 6 x 12 x 26 |
+| `shot_knife.glb` | Loki | 1 x 2 x 10 |
+| `shot_hammer.glb` | Thor | 6 x 15 x 11 |
+| `shot_quill.glb` | Horus | 3 x 1 x 13 |
+| `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 5, 31 x 31 x 22 |
+| `shot_silk.glb` | Arachne | 1 x 1 x 28 |
+| `shot_blossom.glb`, `shot_spore.glb` | Xochipilli: blossoms, Sacred Mushroom | 7 x 7 x 2, 7 x 7 x 8 |
+| `shot_coin.glb` | Charon | 1 x 4 x 4 |
 
 Make these bright and simple. They cross the screen in under a second, and players dodge by their colour.
 
@@ -128,6 +159,21 @@ Make these bright and simple. They cross the screen in under a second, and playe
 | Ah Puch | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest |
 | Pythia | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours |
 | Thelxi | `siren_alt` Soothing Verse | `siren_shift` Riptide | `siren_e` Lullaby |
+| Hou Yi | `hou_yi_alt` Shelter from the Sun | `hou_yi_shift` To Her Side | `hou_yi_e` Shoot Down a Sun |
+| Horus | `horus_alt` Winged Disc | `horus_shift` Falcon Dive | `horus_e` Eye of Horus |
+| Patroclus | `patroclus_alt` Shield Shove | `patroclus_shift` Chariot Charge | `patroclus_e` Healer's Hands |
+| Hephaestus | `hephaestus_alt` Hammer Blow | `hephaestus_shift` Golden Handmaids | `hephaestus_e` Bronze Sentry |
+| Chang'e | `chang_e_alt` Petals Return | `chang_e_shift` Weightless | `chang_e_e` Elixir |
+| Ne Zha | `ne_zha_alt` Universe Ring | `ne_zha_shift` Wind-Fire Wheels | `ne_zha_e` Red Sash |
+| Set | `set_alt` Red Step | `set_shift` Become the Storm | `set_e` Khamsin |
+| Ra | `ra_alt` Solar Flare | `ra_shift` Day Barque | `ra_e` Pillar of Noon |
+| Freya | `freya_alt` Brisingamen | `freya_shift` Falcon Cloak | `freya_e` Her Two Cats |
+| Loki | `loki_alt` Double | `loki_shift` Not Here | `loki_e` Trade Places |
+| Thor | `thor_alt` Hurl the Hammer | `thor_shift` Hammer Flight | `thor_e` Thunderclap |
+| Khepri | `khepri_alt` Scarab | `khepri_shift` Wing Cases | `khepri_e` Roll the Sun |
+| Arachne | `arachne_alt` Mending Thread | `arachne_shift` Silk Swing | `arachne_e` Web |
+| Xochipilli | `xochipilli_alt` Flower Song | `xochipilli_shift` Dance | `xochipilli_e` Sacred Mushroom |
+| Charon | `charon_alt` Ferry | `charon_shift` River Current | `charon_e` River Mist |
 
 ![The current icons](docs/art_icons.png)
 

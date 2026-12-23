@@ -129,12 +129,13 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	amount *= Match.PACE
 	if has("stone"): amount *= 1.4
 	if has("guard"): amount *= 1.0 - power("guard")
+	if has("bond"): amount *= 0.9
 	if has("invuln"):
 		var back := facing().dot((from - global_position).normalized() * Vector3(1, 0, 1)) < -0.35
 		if hero == "achilles" and back: amount *= 1.0
 		else:
 			if src is Fighter: src.dealt.emit(0.0, false, false, self)
-			Fx.text(match_, head_pos(), "Styx", Color(0.6, 0.8, 1))
+			Fx.text(match_, head_pos(), "Styx" if hero == "achilles" else "Untouched", Color(0.6, 0.8, 1))
 			return 0.0
 	amount = Kits.block(self, amount, from)
 	if amount <= 0.0:
@@ -247,7 +248,7 @@ func _shown(dt: float) -> void:   # on a guest's screen
 	body.animate(self, dt)
 	last["jump"] = cmd.jump
 
-func stamina() -> float: return 1.5 if hero == "camazotz" else 1.2   # seconds of climbing or flying
+func stamina() -> float: return d.get("fly", d.get("climb", 1.2))   # seconds of climbing or flying
 
 func pressed(k: String) -> bool:
 	return cmd.held(k) and not last.get(k, false)
@@ -256,12 +257,26 @@ func speed() -> float:
 	var s: float = d.speed
 	if has("slow"): s *= 1.0 - power("slow")
 	if has("haste"): s *= 1.0 + power("haste")
+	if has("bond"): s *= 1.08
 	if in_water: s *= 1.15 if hero in ["poseidon", "siren"] else 0.78
 	s *= Kits.speed_mult(self)
 	if cmd.move.y < -0.1: s *= 0.9
 	return s
 
+func _ride(dt: float) -> bool:   # aboard Charon's skiff: carried along until I jump, leap away or he falls
+	var by = st.aboard[2]
+	if match_.remote: return true
+	if pressed("jump") or dash_t > 0.0 or not is_instance_valid(by) or not by.alive:
+		drop("aboard"); velocity.y = maxf(velocity.y, JUMP * 0.8); return false
+	var at: Vector3 = by.global_position - by.facing() * 1.15 + Vector3.UP * 0.25
+	if match_.wall(by.center(), at + Vector3.UP * d.h * 0.6) or match_.wall(by.center(), at + Vector3.UP * 0.2): at = by.global_position + Vector3.UP * 0.3
+	var was := global_position
+	global_position = global_position.move_toward(at, dt * 40.0)
+	velocity = ((global_position - was) / dt).limit_length(12.0); impulse = Vector3.ZERO; grounded = by.grounded
+	return true
+
 func _move(dt: float) -> void:
+	if has("aboard") and _ride(dt): return
 	var want := Vector3.ZERO
 	if match_.state != Match.OVER:
 		if has("charm") or has("lure"):
@@ -279,20 +294,21 @@ func _move(dt: float) -> void:
 		if dash_t <= 0.0: velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else dash_v * 0.6
 	else:
 		var flat := Vector3(velocity.x, 0, velocity.z)
-		flat = flat.move_toward(want, dt * (70.0 if grounded else 22.0))
+		flat = flat.move_toward(want, dt * (70.0 if grounded else (45.0 if has("float") else 22.0)))
 		velocity.x = flat.x; velocity.z = flat.z
-		velocity.y -= GRAVITY * dt
+		if has("float") and not grounded: velocity.y = move_toward(velocity.y, 5.5 if cmd.jump else -0.6, dt * (24.0 if velocity.y > 0.0 else 45.0))
+		else: velocity.y -= GRAVITY * dt
 		if can_act() and not has("root"):
 			if grounded:
 				vars["air"] = 1
 				if cmd.jump:
 					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
-			elif hero == "hun_batz":
-				if is_on_wall() and cmd.jump and vars.get("climb", 1.2) > 0.0:
-					velocity.y = 6.0; vars["climb"] = vars.get("climb", 1.2) - dt
-				elif pressed("jump") and vars.get("air", 1) > 0:
-					vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
-			elif hero == "camazotz" and cmd.jump:   # wings: up while they last, then a glide
+			elif has("float"): pass
+			elif d.has("climb") and is_on_wall() and cmd.jump and vars.get("climb", stamina()) > 0.0:
+				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt
+			elif d.has("leaps") and pressed("jump") and vars.get("air", 1) > 0:
+				vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
+			elif d.has("fly") and cmd.jump:   # wings: up while they last, then a glide
 				if vars.get("climb", stamina()) > 0.0:
 					if velocity.y < 4.6: velocity.y = move_toward(velocity.y, 4.6, dt * 60.0)
 					vars["climb"] = vars.get("climb", stamina()) - dt
@@ -312,7 +328,7 @@ func _move(dt: float) -> void:
 	if global_position.y < -12.0: hurt(9999.0, null)
 	# fighters nudge each other apart instead of blocking doorways
 	for o: Fighter in match_.fighters:
-		if o == self or not o.alive: continue
+		if o == self or not o.alive or o.has("aboard"): continue
 		var v := global_position - o.global_position
 		if absf(v.y) > 2.0: continue
 		v.y = 0

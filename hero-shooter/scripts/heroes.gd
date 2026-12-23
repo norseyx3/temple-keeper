@@ -3,9 +3,12 @@ class_name Heroes
 ## h = height in metres, r = body radius, head = height of the head's centre, head_r = crit radius.
 ## cd = cooldown in seconds. Faith (the ultimate) fills from damage, healing, time and the altar.
 
-const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "persephone", "ah_puch", "pythia", "siren"]
+const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus",
+	"hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "patroclus", "hephaestus", "chang_e", "ne_zha", "set", "ra", "freya", "loki", "thor",
+	"persephone", "ah_puch", "pythia", "siren", "khepri", "arachne", "xochipilli", "charon"]
 const ROLES := ["Tank", "Damage", "Support"]
 const NEED := {"Tank": 1, "Damage": 2, "Support": 2}   # one, two, two: the shape of every team
+# fly = seconds of flight, climb = seconds up a wall, leaps = extra jumps, alt.block = how much a held shield can take
 # top = height of the model in its own units, eye = middle of the face in the same units
 
 const DATA := {
@@ -34,7 +37,7 @@ const DATA := {
 		"color": Color(0.95, 0.45, 0.35), "hp": 460, "speed": 6.3, "h": 2.1, "r": 0.5, "head_r": 0.25,
 		"range": 3.0, "faith": 1600,
 		"fire": {"name": "Spear Thrust", "rate": 0.55, "dmg": 48, "reach": 4.4, "cone": 28.0, "text": "A long thrust that hits everyone in line."},
-		"alt": {"name": "Bronze Shield", "cd": 0.0, "hold": true, "text": "Hold to block attacks from the front. The shield mends when lowered."},
+		"alt": {"name": "Bronze Shield", "cd": 0.0, "hold": true, "block": 300.0, "text": "Hold to block attacks from the front. The shield mends when lowered."},
 		"shift": {"name": "Swift-Footed", "cd": 7.0, "text": "Charge forward and knock down the first foe in the way."},
 		"e": {"name": "Pelian Spear", "cd": 8.0, "text": "Throw the great ash spear for heavy damage."},
 		"q": {"name": "Dipped in the Styx", "text": "Seven seconds unhurt, except from behind: mind your heel."},
@@ -112,7 +115,7 @@ const DATA := {
 	},
 	"hun_batz": {
 		"name": "Hun Batz", "kind": "God", "role": "Damage", "title": "Howler Monkey Scribe", "pantheon": "Maya", "model": "hun_batz", "top": 11.2, "eye": 9.4,
-		"color": Color(0.35, 0.85, 0.6), "hp": 225, "speed": 6.6, "h": 1.9, "r": 0.44, "head_r": 0.26,
+		"color": Color(0.35, 0.85, 0.6), "climb": 1.2, "leaps": 1, "hp": 225, "speed": 6.6, "h": 1.9, "r": 0.44, "head_r": 0.26,
 		"range": 9.0, "faith": 1500,
 		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 21, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
 		"alt": {"name": "Howl", "cd": 8.0, "text": "A howl heard for miles: hurts, shoves back and briefly stuns foes in front."},
@@ -123,7 +126,7 @@ const DATA := {
 	},
 	"camazotz": {
 		"name": "Camazotz", "kind": "Monster", "role": "Damage", "title": "Death Bat of Xibalba", "pantheon": "Maya", "model": "camazotz", "top": 11.1, "eye": 9.6,
-		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 6.2, "h": 1.95, "r": 0.44, "head_r": 0.26,
+		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 6.2, "h": 1.95, "r": 0.44, "head_r": 0.26, "fly": 1.5,
 		"range": 12.0, "faith": 1550,
 		"fire": {"name": "Sacrificial Flints", "rate": 0.27, "dmg": 25, "speed": 54.0, "rad": 0.14, "crit": 1.5, "ammo": 18, "reload": 1.2, "text": "Fling stone knives, quick and straight."},
 		"alt": {"name": "Blood Drink", "cd": 8.0, "text": "Swoop where you aim and bite the first foe you meet. You mend as much as you bite."},
@@ -152,11 +155,175 @@ const DATA := {
 		"e": {"name": "Harvest", "cd": 10.0, "text": "Burst the rot on every foe in sight. Each burst hurts one foe and mends all friends near you."},
 		"q": {"name": "House of Xibalba", "text": "Open the underworld under your aim: foes inside wither and cannot be healed, friends are restored."},
 	},
+	"chang_e": {
+		"name": "Chang'e", "kind": "God", "role": "Damage", "title": "Lady of the Moon", "pantheon": "Chinese", "model": "chang_e", "top": 14.4, "eye": 9.6,
+		"color": Color(0.78, 0.84, 1.0), "hp": 200, "speed": 6.2, "h": 2.0, "r": 0.43, "head_r": 0.25,
+		"range": 15.0, "faith": 1500,
+		"fire": {"name": "Moon Crescents", "rate": 0.45, "dmg": 42, "speed": 46.0, "rad": 0.24, "life": 0.62, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Slivers of moon. Each one leaves a petal of light where it comes down."},
+		"alt": {"name": "Petals Return", "cd": 6.0, "text": "Every petal flies back to you, cutting through foes on the way. Three or more through one foe root them."},
+		"shift": {"name": "Weightless", "cd": 7.0, "text": "Leap high and drift for two seconds. Hold jump to rise."},
+		"e": {"name": "Elixir", "cd": 13.0, "text": "Drink: for four seconds you move and hit harder, and mend 40. If Hou Yi is near, he shares the cup."},
+		"q": {"name": "Alone on the Moon", "text": "Rise where nothing can touch you, then rain nine crescents ahead of you. Each leaves a petal."},
+		"passive": {"name": "Parted Lovers", "text": "Close to Hou Yi, both of you are faster and harder to hurt. If he falls, you strike harder for six seconds."},
+	},
+	"hou_yi": {
+		"name": "Hou Yi", "kind": "Hero", "role": "Tank", "title": "Who Shot Down Nine Suns", "pantheon": "Chinese", "model": "hou_yi", "top": 12.6, "eye": 9.5,
+		"color": Color(1.0, 0.6, 0.35), "hp": 500, "speed": 5.8, "h": 2.3, "r": 0.55, "head_r": 0.26,
+		"range": 12.0, "faith": 1700,
+		"fire": {"name": "Red Bow", "rate": 0.8, "dmg": 57, "speed": 60.0, "rad": 0.16, "grav": 4.0, "life": 2.0, "crit": 1.4, "text": "Heavy arrows, one after another."},
+		"alt": {"name": "Shelter from the Sun", "cd": 9.0, "text": "Ward yourself for 90 and friends around you for 45. Chang'e gets 100."},
+		"shift": {"name": "To Her Side", "cd": 8.0, "text": "Charge and toss foes into the air. Aim at Chang'e and you leap to her instead, from up to 35 m, warding you both."},
+		"e": {"name": "Shoot Down a Sun", "cd": 11.0, "text": "A sun drops where you aim: a burst that hurts and stuns."},
+		"q": {"name": "Nine Suns Fall", "text": "Nine suns crash down around the place you aim at."},
+		"passive": {"name": "Parted Lovers", "text": "Close to Chang'e, both of you are faster and harder to hurt. If she falls, you strike harder for six seconds."},
+	},
+	"patroclus": {
+		"name": "Patroclus", "kind": "Hero", "role": "Damage", "title": "Beloved of Achilles", "pantheon": "Greek", "model": "patroclus", "top": 11.8, "eye": 9.6,
+		"color": Color(0.5, 0.75, 1.0), "hp": 225, "speed": 6.3, "h": 2.0, "r": 0.45, "head_r": 0.25,
+		"range": 15.0, "faith": 1500,
+		"fire": {"name": "Javelins", "rate": 0.55, "dmg": 51, "speed": 58.0, "rad": 0.14, "grav": 4.0, "life": 2.0, "crit": 1.6, "ammo": 8, "reload": 1.2, "text": "Thrown hard and straight, with a slight drop."},
+		"alt": {"name": "Shield Shove", "cd": 7.0, "text": "Slam your shield into foes in front: hurt, thrown back and stunned for a moment."},
+		"shift": {"name": "Chariot Charge", "cd": 8.0, "text": "Rush ahead, running down everyone in the way."},
+		"e": {"name": "Healer's Hands", "cd": 12.0, "text": "He learned from Chiron too: mend 90 for the friend you aim at, or for yourself."},
+		"q": {"name": "In Achilles' Armour", "text": "Eight seconds in his armour: tougher, faster, and throwing without pause."},
+		"passive": {"name": "The Wrath", "text": "If you fall and Achilles is on your side, his blows are 40% harder for ten seconds."},
+	},
+	"hephaestus": {
+		"name": "Hephaestus", "kind": "God", "role": "Damage", "title": "Smith of the Gods", "pantheon": "Greek", "model": "hephaestus", "top": 13.7, "eye": 10.9,
+		"color": Color(1.0, 0.55, 0.25), "hp": 250, "speed": 5.7, "h": 2.15, "r": 0.52, "head_r": 0.27,
+		"range": 13.0, "faith": 1550,
+		"fire": {"name": "Molten Slag", "rate": 0.6, "dmg": 41, "speed": 40.0, "rad": 0.22, "grav": 11.0, "life": 3.0, "splash": 2.6, "splash_dmg": 31.0, "ammo": 9, "reload": 1.4, "text": "Lob gobs of hot metal that burst where they land."},
+		"alt": {"name": "Hammer Blow", "cd": 5.0, "text": "A wide swing that sends foes flying. Hit your sentry and it mends 90."},
+		"shift": {"name": "Golden Handmaids", "cd": 10.0, "text": "Your handmaids hold you up: a ward of 75, and faster for two seconds."},
+		"e": {"name": "Bronze Sentry", "cd": 12.0, "text": "Set down a bronze sentry that shoots at foes. It stands until it is broken."},
+		"q": {"name": "Forge of Lemnos", "text": "Open the volcano under your aim for six seconds, and your sentry shoots twice as fast."},
+	},
+	"ne_zha": {
+		"name": "Ne Zha", "kind": "God", "role": "Damage", "title": "The Lotus Prince", "pantheon": "Chinese", "model": "ne_zha", "top": 12.6, "eye": 9.6,
+		"color": Color(1.0, 0.45, 0.4), "hp": 225, "speed": 6.6, "h": 1.8, "r": 0.42, "head_r": 0.25, "leaps": 1,
+		"range": 3.2, "faith": 1500,
+		"fire": {"name": "Fire-Tipped Spear", "rate": 0.42, "dmg": 42, "reach": 4.6, "cone": 34.0, "text": "Quick thrusts. Every third one looses a tongue of fire."},
+		"alt": {"name": "Universe Ring", "cd": 7.0, "text": "Throw the ring through foes. It slows them, and cuts them again on its way back."},
+		"shift": {"name": "Wind-Fire Wheels", "cd": 8.0, "text": "The wheels blaze: much faster for two and a half seconds."},
+		"e": {"name": "Red Sash", "cd": 11.0, "text": "The sash flies out and binds the first foe it touches."},
+		"q": {"name": "Three Heads, Six Arms", "text": "For seven seconds you are faster and tougher, and every thrust looses three flames."},
+		"passive": {"name": "Skyborne", "text": "Jump again in the air."},
+	},
+	"set": {
+		"name": "Set", "kind": "God", "role": "Damage", "title": "Lord of the Red Land", "pantheon": "Egyptian", "model": "set", "top": 15.4, "eye": 10.1,
+		"color": Color(0.95, 0.4, 0.25), "hp": 250, "speed": 6.2, "h": 2.15, "r": 0.47, "head_r": 0.26,
+		"range": 6.0, "faith": 1550,
+		"fire": {"name": "Sandblast", "rate": 0.8, "dmg": 12, "speed": 48.0, "rad": 0.16, "count": 7, "spread": 2.3, "life": 0.38, "crit": 1.4, "ammo": 6, "reload": 1.3, "text": "A blast of glassy sand. Deadly up close."},
+		"alt": {"name": "Red Step", "cd": 8.0, "text": "Step out of the sand behind the foe you aim at."},
+		"shift": {"name": "Become the Storm", "cd": 10.0, "text": "For a second you are only sand: fast, and nothing can touch you."},
+		"e": {"name": "Khamsin", "cd": 12.0, "text": "A sandstorm at the place you aim: foes in it are slowed and scoured."},
+		"q": {"name": "Chaos", "text": "Tear open the sky over your aim. For three and a half seconds foes are dragged into the middle."},
+	},
+	"ra": {
+		"name": "Ra", "kind": "God", "role": "Damage", "title": "The Sun at Noon", "pantheon": "Egyptian", "model": "ra", "top": 17.3, "eye": 9.8,
+		"color": Color(1.0, 0.82, 0.35), "hp": 225, "speed": 5.9, "h": 2.3, "r": 0.45, "head_r": 0.25,
+		"range": 15.0, "faith": 1600,
+		"fire": {"name": "Noon Ray", "rate": 0.1, "dmg": 6.6, "most": 12.5, "beam": 23.0, "ammo": 80, "reload": 1.6, "text": "A ray that burns hotter the longer you hold it on one foe."},
+		"alt": {"name": "Solar Flare", "cd": 8.0, "text": "A flash of light: foes in front are burned and slowed."},
+		"shift": {"name": "Day Barque", "cd": 9.0, "text": "Board the sun's boat: fly freely for three seconds."},
+		"e": {"name": "Pillar of Noon", "cd": 10.0, "text": "Noon falls on the place you aim, then the ground keeps burning."},
+		"q": {"name": "The Eye Opens", "text": "For four seconds your ray burns through everyone in its way."},
+	},
+	"freya": {
+		"name": "Freya", "kind": "God", "role": "Damage", "title": "Chooser of the Slain", "pantheon": "Norse", "model": "freya", "top": 13.0, "eye": 9.6,
+		"color": Color(1.0, 0.75, 0.4), "hp": 200, "speed": 6.2, "h": 2.05, "r": 0.44, "head_r": 0.25,
+		"range": 16.0, "faith": 1500,
+		"fire": {"name": "Seidr Darts", "rate": 0.62, "dmg": 18, "speed": 64.0, "rad": 0.14, "crit": 1.6, "burst": 3, "ammo": 24, "reload": 1.3, "text": "Three darts in quick succession."},
+		"alt": {"name": "Brisingamen", "cd": 8.0, "text": "Five sparks from the necklace, each finding its own foe."},
+		"shift": {"name": "Falcon Cloak", "cd": 8.0, "text": "Leap into the air and fly for two seconds."},
+		"e": {"name": "Her Two Cats", "cd": 12.0, "text": "Send her cats after foes. Whoever they pounce on is held in place."},
+		"q": {"name": "Chooser of the Slain", "text": "Seven seconds of battle fury. Each foe who falls to you mends 75 and adds two seconds."},
+	},
+	"loki": {
+		"name": "Loki", "kind": "God", "role": "Damage", "title": "The Trickster", "pantheon": "Norse", "model": "loki", "top": 13.4, "eye": 9.6,
+		"color": Color(0.6, 0.95, 0.5), "hp": 225, "speed": 6.6, "h": 1.95, "r": 0.42, "head_r": 0.25,
+		"range": 2.6, "faith": 1500,
+		"fire": {"name": "Twin Knives", "rate": 0.38, "dmg": 41, "reach": 3.8, "cone": 60.0, "back": 1.7, "text": "Quick cuts, 70% deeper from behind."},
+		"alt": {"name": "Double", "cd": 9.0, "text": "A second you walks off where you aim. Break it and it bursts."},
+		"shift": {"name": "Not Here", "cd": 10.0, "text": "Vanish for two and a half seconds and move faster. Attacking reveals you."},
+		"e": {"name": "Trade Places", "cd": 6.0, "text": "Swap places with your double. With no double about, throw a fan of knives."},
+		"q": {"name": "Too Many Lokis", "text": "Vanish while four doubles rush out. For six seconds your knives cut deeper."},
+	},
+	"thor": {
+		"name": "Thor", "kind": "God", "role": "Damage", "title": "The Thunderer", "pantheon": "Norse", "model": "thor", "top": 13.0, "eye": 10.8,
+		"color": Color(0.6, 0.85, 1.0), "hp": 275, "speed": 6.1, "h": 2.2, "r": 0.52, "head_r": 0.27,
+		"range": 2.9, "faith": 1550,
+		"fire": {"name": "Mjolnir", "rate": 0.6, "dmg": 58, "reach": 3.9, "cone": 80.0, "knock": 2.0, "text": "Broad swings that hit everyone in front."},
+		"alt": {"name": "Hurl the Hammer", "cd": 5.0, "text": "Throw it through foes. It always comes back, hitting them again."},
+		"shift": {"name": "Hammer Flight", "cd": 8.0, "text": "Let the hammer pull you wherever you aim."},
+		"e": {"name": "Thunderclap", "cd": 11.0, "text": "Strike the ground: foes around you are hurt and stunned."},
+		"q": {"name": "Storm Unbound", "text": "For six seconds lightning leaps from you to foes nearby."},
+	},
+	"horus": {
+		"name": "Horus", "kind": "God", "role": "Tank", "title": "The Falcon King", "pantheon": "Egyptian", "model": "horus", "top": 16.7, "eye": 9.8,
+		"color": Color(1.0, 0.8, 0.35), "hp": 500, "speed": 6.0, "h": 2.4, "r": 0.58, "head_r": 0.27,
+		"range": 8.0, "faith": 1700,
+		"fire": {"name": "Sun Feathers", "rate": 0.6, "dmg": 17, "speed": 48.0, "rad": 0.16, "count": 3, "spread": 2.6, "life": 0.6, "crit": 1.4, "ammo": 12, "reload": 1.3, "text": "Three gold feathers at a time."},
+		"alt": {"name": "Winged Disc", "cd": 0.0, "hold": true, "block": 280.0, "text": "Hold to block attacks from the front. The disc mends when lowered."},
+		"shift": {"name": "Falcon Dive", "cd": 8.0, "text": "Leap up, then come down hard: foes nearby are hurt and thrown."},
+		"e": {"name": "Eye of Horus", "cd": 12.0, "text": "Ward friends around you for 60 and yourself for 90. For four seconds you see foes through walls."},
+		"q": {"name": "King of the Sky", "text": "Seven seconds in the air: flying freely, tougher, hitting harder and faster."},
+	},
+	"khepri": {
+		"name": "Khepri", "kind": "God", "role": "Support", "title": "The Sun Reborn", "pantheon": "Egyptian", "model": "khepri", "top": 15.5, "eye": 10.0,
+		"color": Color(0.45, 0.9, 0.8), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.45, "head_r": 0.27,
+		"range": 14.0, "faith": 1500,
+		"fire": {"name": "Dawn Orbs", "rate": 0.34, "dmg": 25, "speed": 42.0, "rad": 0.24, "life": 1.2, "ammo": 18, "reload": 1.3, "text": "Small suns. All the harm they do mends the friend near you who needs it most."},
+		"alt": {"name": "Scarab", "cd": 5.5, "text": "Send a scarab to the friend you aim at. It mends 100 over two seconds."},
+		"shift": {"name": "Wing Cases", "cd": 8.0, "text": "Burst into the air, harder to hurt for a second."},
+		"e": {"name": "Roll the Sun", "cd": 10.0, "text": "Roll a sun along the ground: it burns foes and mends friends 80 as it passes through."},
+		"q": {"name": "First Sunrise", "text": "Dawn breaks around you: friends mend 150 and strike harder, foes are burned and slowed."},
+	},
+	"arachne": {
+		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 12.6, "eye": 9.6,
+		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 1.6,
+		"range": 13.0, "faith": 1500,
+		"fire": {"name": "Silk Needles", "rate": 0.2, "dmg": 13, "speed": 52.0, "rad": 0.13, "spread": 0.8, "crit": 1.5, "ammo": 28, "reload": 1.3, "text": "A quick stream of needles. Their harm mends whoever you hold on a thread."},
+		"alt": {"name": "Mending Thread", "cd": 5.0, "text": "Tie a thread to the friend you aim at: 45 health a second for four seconds, while you stay within 20 m."},
+		"shift": {"name": "Silk Swing", "cd": 7.0, "text": "Swing to the spot you aim at."},
+		"e": {"name": "Web", "cd": 12.0, "text": "Spin a web on the ground: foes are slowed, friends mend."},
+		"q": {"name": "The Tapestry", "text": "Foes close by are bound. For six seconds every friend near you is woven in: mending, and harder to hurt."},
+		"passive": {"name": "Eight Legs", "text": "Hold jump against a wall to climb."},
+	},
+	"xochipilli": {
+		"name": "Xochipilli", "kind": "God", "role": "Support", "title": "Prince of Flowers", "pantheon": "Mexica", "model": "xochipilli", "top": 15.6, "eye": 9.4,
+		"color": Color(1.0, 0.5, 0.7), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.45, "head_r": 0.25,
+		"range": 14.0, "faith": 1500,
+		"fire": {"name": "Blossoms", "rate": 0.4, "dmg": 25, "heal": 27, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Flowers that curve to their mark: mend friends, hurt foes."},
+		"alt": {"name": "Flower Song", "cd": 6.0, "text": "Sing: friends around you mend 60 and move faster."},
+		"shift": {"name": "Dance", "cd": 8.0, "text": "Whirl away: faster, and much harder to hurt."},
+		"e": {"name": "Sacred Mushroom", "cd": 12.0, "text": "Toss spores. Foes in the burst see visions: slowed, and taking 25% more damage."},
+		"q": {"name": "Festival", "text": "For six seconds friends near you dance: faster, stronger and mending."},
+	},
+	"charon": {
+		"name": "Charon", "kind": "God", "role": "Support", "title": "Ferryman of the Dead", "pantheon": "Greek", "model": "charon", "top": 12.4, "eye": 9.7,
+		"color": Color(0.5, 0.9, 0.8), "hp": 225, "speed": 5.8, "h": 2.05, "r": 0.5, "head_r": 0.25, "fly": 2.2,
+		"range": 13.0, "faith": 1500,
+		"fire": {"name": "Obols", "rate": 0.36, "dmg": 25, "heal": 29, "speed": 44.0, "rad": 0.3, "ammo": 18, "reload": 1.3, "text": "Flung coins: a toll for foes, change for friends."},
+		"alt": {"name": "Ferry", "cd": 3.0, "text": "Take the friend you aim at aboard, for up to eight seconds. They ride behind you, mending and harder to hurt, and can still fight. Press again to set them down; they can jump off."},
+		"shift": {"name": "River Current", "cd": 8.0, "text": "The current carries you, and your passenger, the way you are moving."},
+		"e": {"name": "River Mist", "cd": 11.0, "text": "Mist from the Styx: friends in it mend, foes are slowed."},
+		"q": {"name": "The Last Crossing", "text": "For three seconds the river runs with you: foes in the way are swept along, friends you pass mend 120."},
+		"passive": {"name": "Skiff", "text": "Hold jump in the air to float the boat upward. It drifts down when tired."},
+	},
 }
 
 const MELEE := {"hades": "Bident sweep", "poseidon": "Trident sweep", "achilles": "Shield bash", "polyphemus": "Left fist", "zeus": "Left hook", "hyacinthus": "Discus slap", "hun_batz": "Tail whirl",
-	"atalanta": "Bow swipe", "medusa": "Snake bite", "camazotz": "Wing buffet", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing"}
+	"atalanta": "Bow swipe", "medusa": "Snake bite", "camazotz": "Wing buffet", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing",
+	"hou_yi": "Elbow", "horus": "Disc bash", "chang_e": "Crescent cut", "patroclus": "Shield bash", "hephaestus": "Hammer tap", "ne_zha": "Spear sweep", "set": "Sceptre sweep", "ra": "Ankh sweep", "freya": "Wand sweep", "loki": "Low cut", "thor": "Backhand", "khepri": "Staff sweep", "arachne": "Spindle sweep", "xochipilli": "Staff sweep", "charon": "Oar sweep"}
 const SLOTS := ["alt", "shift", "e"]
+
+const PAIRS := {"chang_e": "hou_yi", "hou_yi": "chang_e", "patroclus": "achilles", "achilles": "patroclus"}
+static func draw(role: String, n: int, taken: Array) -> Array:   # bots for one side; those who love someone there often come too
+	var pool := ORDER.filter(func(h): return DATA[h].role == role and not h in taken); pool.shuffle()
+	for h in taken:
+		if PAIRS.has(h) and PAIRS[h] in pool and randf() < 0.6: pool.erase(PAIRS[h]); pool.push_front(PAIRS[h])
+	return pool.slice(0, n)
 
 static func get_data(id: String) -> Dictionary:
 	return DATA[id]

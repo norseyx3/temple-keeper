@@ -29,7 +29,7 @@ func fill() -> void:
 	# as which hero
 	r = _row(v, "Hero")
 	for id in Heroes.ORDER:
-		var b := Look.button("", func(): _all(func(f): m.set_dummy(f, id)); fill()); b.custom_minimum_size = Vector2(70, 70); b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.tooltip_text = Heroes.DATA[id].name; b.name = "as_" + id
+		var b := Look.button("", func(): _all(func(f): m.set_dummy(f, id)); fill()); b.custom_minimum_size = Vector2(56, 56); b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.tooltip_text = Heroes.DATA[id].name; b.name = "as_" + id
 		Look.style(b, them().all(func(f): return f.hero == id)); r.add_child(b)
 	r = _row(v, "It should")
 	for k in Match.DUTIES: _pick(r, Match.DUTIES[k], them().all(func(f): return f.get_meta("duty", "still") == k), func(): _all(func(f): m.set_duty(f, k)); fill())

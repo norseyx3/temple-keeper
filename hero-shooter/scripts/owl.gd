@@ -1,16 +1,16 @@
 class_name Owl
 extends Node3D
-## Xibalba's messenger owl: finds its friend wherever they stand, then mends them.
+## Xibalba's messenger owl, or Khepri's scarab: finds its friend wherever they stand, then mends them.
 var f: Fighter
 var who: Fighter
 var left := 100.0
 var t := 0.0
 var wings: Array[Node3D] = []
 
-func setup(from: Fighter, to: Fighter) -> void:
-	f = from; who = to
+func setup(from: Fighter, to: Fighter, much := 100.0, kind := "owl") -> void:
+	f = from; who = to; left = much
 	position = f.muzzle()
-	var c := Color(0.5, 0.38, 0.28)
+	var c := Color(0.5, 0.38, 0.28) if kind == "owl" else Color(0.15, 0.5, 0.48)
 	add_child(Fx.block(Vector3(0.26, 0.34, 0.26), c, Vector3.ZERO))
 	add_child(Fx.block(Vector3(0.3, 0.22, 0.24), c.lightened(0.15), Vector3(0, 0.25, -0.04)))
 	for s in [-1, 1]:
@@ -18,7 +18,7 @@ func setup(from: Fighter, to: Fighter) -> void:
 		var w := Node3D.new(); w.position = Vector3(0.12 * s, 0.08, 0)
 		w.add_child(Fx.block(Vector3(0.45, 0.05, 0.22), c.darkened(0.2), Vector3(0.22 * s, 0, 0)))
 		add_child(w); wings.append(w)
-	Art.swap(self, "owl")
+	Art.swap(self, kind)
 
 func _physics_process(dt: float) -> void:
 	t += dt
