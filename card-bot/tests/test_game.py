@@ -239,6 +239,27 @@ def test_feats_and_titles(game):
     assert next(done for f, _, done in game.feats(1) if f.id == "first-print"), "a feat stays once it is reached"
 
 
+def test_wandering_cards(game, clock):
+    game.set_wander(5, 88)
+    (server, channel, pull), = game.wanderers_due()
+    assert (server, channel) == (5, 88) and game.wanderers_due() == []
+    game.wander_posted(5, 123)
+    assert game.guess(1, 5, 123, "not a name at all") is None
+    copy = game.guess(1, 5, 123, pull.card.name)
+    assert copy.owner == 1 and copy.card == pull.card
+    with pytest.raises(GameError, match="moved on"):
+        game.guess(2, 5, 123, pull.card.name)
+    assert game.wanderers_due() == []
+    clock.now += g.WANDER_GAP[1]
+    assert len(game.wanderers_due()) == 1
+    game.wander_posted(5, None)
+    clock.now += g.HOUR
+    assert len(game.wanderers_due()) == 1
+    game.set_wander(5, None)
+    clock.now += g.DAY
+    assert game.wanderers_due() == []
+
+
 def test_boss(game, clock):
     for uid in (1, 2):
         game.visit(uid, 5)

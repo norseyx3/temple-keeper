@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import boss as bosses
 from . import feats, quests
-from .cards import RARITIES, Card, CardSet
+from .cards import RARITIES, Card, CardSet, sounds_like
 
 MINUTE, HOUR, DAY = 60, 3600, 86400
 
@@ -38,6 +38,7 @@ STAR_COST = (1, 2, 3)  # extra copies needed for each star
 SET_REWARD = 1000
 START_OBOLS = 100
 EVER = -1  # the "day" under which lifetime counts are kept
+WANDER_GAP = (1.5 * HOUR, 4 * HOUR)  # from one wandering card being caught to the next
 MARKET_SLOTS = 10
 MARKET_FEE = 0.05  # taken from the seller
 MARKET_TOP = 100_000
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS counts(user INTEGER, day INTEGER, key TEXT, n INTEGER
 CREATE TABLE IF NOT EXISTS quests_done(user INTEGER, day INTEGER, slot INTEGER, PRIMARY KEY(user, day, slot));
 CREATE TABLE IF NOT EXISTS market(copy INTEGER PRIMARY KEY, seller INTEGER, server INTEGER, price INTEGER NOT NULL, at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS feats(user INTEGER, feat TEXT, at REAL, PRIMARY KEY(user, feat));
+CREATE TABLE IF NOT EXISTS wander(server INTEGER PRIMARY KEY, channel INTEGER, card TEXT, finish TEXT, next REAL NOT NULL, message INTEGER);
 CREATE TABLE IF NOT EXISTS boss(server INTEGER PRIMARY KEY, boss TEXT, hp INTEGER, max_hp INTEGER, players INTEGER, fell_at REAL);
 CREATE TABLE IF NOT EXISTS strikes(server INTEGER, user INTEGER, damage INTEGER NOT NULL, next REAL NOT NULL, PRIMARY KEY(server, user));
 CREATE TABLE IF NOT EXISTS team(user INTEGER, slot INTEGER, copy INTEGER, PRIMARY KEY(user, slot));
@@ -610,6 +612,43 @@ class Game:
                 self.user(uid)
                 self.db.execute(f"UPDATE users SET {column}={column}+1 WHERE id=?", (uid,))
                 self._did(uid, "fight")
+
+    # --- wandering cards --------------------------------------------------
+    def set_wander(self, server: int, channel: int | None):
+        """Choose where wandering cards appear, or None to stop them."""
+        self.db.execute("DELETE FROM wander WHERE server=?", (server,))
+        if channel:
+            self.db.execute("INSERT INTO wander(server, channel, next) VALUES(?,?,?)", (server, channel, self.clock()))
+
+    def wanderers_due(self) -> list[tuple[int, int, Pull]]:
+        """(server, channel, card) for every server where a new one should appear."""
+        out = []
+        for row in self.db.execute("SELECT * FROM wander WHERE card IS NULL AND next<=?", (self.clock(),)).fetchall():
+            pull = self.roll()
+            self.db.execute("UPDATE wander SET card=?, finish=?, message=NULL WHERE server=?", (pull.card.id, pull.finish, row["server"]))
+            out.append((row["server"], row["channel"], pull))
+        return out
+
+    def wander_posted(self, server: int, message: int | None):
+        """Remember the message, or try again later if it could not be posted."""
+        if message:
+            self.db.execute("UPDATE wander SET message=? WHERE server=?", (message, server))
+        else:
+            self.db.execute("UPDATE wander SET card=NULL, next=? WHERE server=?", (self.clock() + HOUR, server))
+
+    def guess(self, uid: int, server: int, message: int, text: str) -> Copy | None:
+        """The card, if the guess is right."""
+        row = self.db.execute("SELECT * FROM wander WHERE server=? AND message=?", (server, message)).fetchone()
+        if row is None or row["card"] not in self.cards.by_id:
+            raise GameError("This one has already moved on.")
+        card = self.cards[row["card"]]
+        if not sounds_like(text, card):
+            return None
+        with self.write():
+            self.db.execute("UPDATE wander SET card=NULL, message=NULL, next=? WHERE server=?",
+                            (self.clock() + self.rng.uniform(*WANDER_GAP), server))
+            self._did(uid, "guess")
+            return self._mint(uid, Pull(card, row["finish"]))
 
     # --- the server's boss ------------------------------------------------
     def boss(self, server: int) -> sqlite3.Row:

@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import unicodedata
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -49,6 +50,28 @@ def fold(text: str) -> str:
     """Lower-case with accents removed, so 'puca' finds 'Púca'."""
     text = unicodedata.normalize("NFKD", text.casefold())
     return "".join(c for c in text if not unicodedata.combining(c))
+
+
+def name_words(card: Card) -> list[str]:
+    """The words of a name that say who it is: 'scribe' in 'Temple Scribe'."""
+    plain = {"great", "lady", "temple", "wandering", "white", "witch", "woman", "with", "door", "fairy", "mother", "pass"}
+    return [w for w in fold(card.name).split() if len(w) > 3 and w not in plain and not w.endswith("'s")]
+
+
+def blank_name(card: Card) -> str:
+    """The lore with the card's own name taken out, for riddles."""
+    words = {w.rstrip("s") for w in name_words(card)}
+    return " ".join("_____" if any(w in fold(word) for w in words) else word for word in card.lore.split())
+
+
+def sounds_like(guess: str, card: Card) -> bool:
+    """Whether a guess names a card, forgiving small spelling slips and a missing 'the'."""
+    def bare(text: str) -> str:
+        return "".join(c for c in fold(text).removeprefix("the ") if c.isalnum())
+    said, name = bare(guess), bare(card.name)
+    if said and said in map(bare, name_words(card)):
+        return True
+    return said == name or (len(name) > 4 and SequenceMatcher(None, said, name).ratio() >= 0.84)
 
 
 class CardSet:

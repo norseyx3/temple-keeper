@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-from .cards import MINE, ROOT, STATS, Card
+from .cards import MINE, ROOT, STATS, Card, blank_name
 
 W, H = 640, 900
 INK = (246, 239, 224)
@@ -87,17 +87,19 @@ def wrap_even(text: str, f, width: int) -> list[str]:
 
 
 @lru_cache(maxsize=256)
-def _face(card: Card, finish: str) -> Image.Image:
+def _face(card: Card, finish: str, hidden: bool = False) -> Image.Image:
     """Everything that is the same on every copy of a card."""
     im = picture(card).convert("RGBA")
     im.alpha_composite(ui(f"frame_{card.rarity}"))
     d = ImageDraw.Draw(im)
-    d.text((W / 2, 640), card.name, font=fit_font("title", card.name, 46, 540), fill=INK, anchor="mm",
+    name, title = ("Who is this?", "") if hidden else (card.name, card.title.upper())
+    d.text((W / 2, 640), name, font=fit_font("title", name, 46, 540), fill=INK, anchor="mm",
            stroke_width=2, stroke_fill=(16, 11, 28))
-    d.text((W / 2, 680), card.title.upper(), font=fit_font("caps", card.title.upper(), 19, 520), fill=SOFT, anchor="mm")
+    d.text((W / 2, 680), title, font=fit_font("caps", title, 19, 520), fill=SOFT, anchor="mm")
+    lore = blank_name(card) if hidden else card.lore
     for size in range(22, 14, -1):
         f = font("text", size)
-        lines = wrap_even(card.lore, f, 500)
+        lines = wrap_even(lore, f, 500)
         step = int(size * 1.32)
         if len(lines) * step <= 82:
             break
@@ -129,6 +131,11 @@ def card_image(card: Card, serial: int | None = None, finish: str = "plain", sta
     for i in range(stars):
         _star(d, 590 - i * 28, 104)
     return im
+
+
+def riddle_image(card: Card, finish: str) -> Image.Image:
+    """The card with its name and title left out."""
+    return _face(card, finish, True).copy()
 
 
 def _star(d: ImageDraw.ImageDraw, x: float, y: float, r: float = 12):

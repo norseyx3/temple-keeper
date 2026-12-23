@@ -118,6 +118,8 @@ class FakeDiscord:
                 self.replies.setdefault(token, []).append((data, files))
                 return answer_json(msg)
             return answer_json(self.messages[mid])
+        if path == "/channels/88/messages":
+            return answer_json(self.message(data, files))
         raise AssertionError(f"unexpected call {request.method} {path}")
 
     origin: dict = {}
@@ -196,10 +198,15 @@ async def world(monkeypatch):
     task = asyncio.create_task(bot.start("a.b.c"))
     await asyncio.wait_for(fake.ready.wait(), 4)
     await asyncio.sleep(0.1)
+    fake.bot = bot
     yield fake, game
     await bot.close()
     await asyncio.gather(task, return_exceptions=True)
     await fake.runner.cleanup()
+
+
+def game_bot(world):
+    return world[0].bot
 
 
 def newest(fake):
@@ -237,6 +244,33 @@ async def test_a_session(world):
     data = {"id": "1", "name": "card", "type": 1, "options": [{"name": "name", "type": 3, "value": "morr", "focused": True}]}
     replies, _ = await fake.interact(1, 4, data)
     assert replies[0][0]["data"]["choices"][0]["value"] == "morrigan"
+
+
+async def test_a_wandering_card(world):
+    fake, game = world
+    game.set_wander(77, 88)
+    await game_bot(world).get_cog("Wandering").walk()
+    riddle = newest(fake)
+    assert riddle["components"][0]["components"][0]["custom_id"] == "votive:name-it"
+    replies, _ = await fake.press(1, riddle, "Name it")
+    form = replies[0][0]
+    assert form["type"] == 9
+    box = form["data"]["components"][0]
+    box = box.get("component") or box["components"][0]
+
+    async def answer(text):
+        row = {"type": 1, "components": [{"type": 4, "custom_id": box["custom_id"], "value": text}]}
+        return await fake.interact(1, 5, {"custom_id": form["data"]["custom_id"], "components": [row]}, riddle)
+    replies, _ = await answer("nobody")
+    assert "isn't it" in replies[0][0]["data"]["content"]
+    name = game.cards[game.db.execute("SELECT card FROM wander").fetchone()[0]].name
+    await fake.press(1, riddle, "Name it")
+    form = fake.replies[list(fake.replies)[-1]][0][0]
+    box = form["data"]["components"][0]
+    box = box.get("component") or box["components"][0]
+    await answer(name)
+    assert fake.messages[riddle["id"]]["embeds"][0]["title"] == f"It was {name}"
+    assert game.collection(1)[0].card.name == name
 
 
 async def test_trade_and_duel(world):

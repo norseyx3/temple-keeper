@@ -2,6 +2,11 @@
 
 Newest first. Times are UTC.
 
+## 0.5.0 (2026-12-23)
+
+- Wandering cards: now and then a card with no name appears in a channel, and the first person to name it keeps it. Small spelling slips are forgiven. Someone who manages the server turns this on with `/wander` and a channel.
+- Two more achievements, for naming wandering cards.
+
 ## 0.4.1 (2026-12-23)
 
 - Collecting takes longer. In a simulated month, someone who plays a few minutes a day used to find nearly every card. Divine and Primordial cards are rarer now, and a pack costs 300 obols instead of 150.

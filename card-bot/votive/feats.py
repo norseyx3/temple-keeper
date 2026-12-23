@@ -53,6 +53,8 @@ FEATS = (
     Feat("duel-25", "Champion", "Win 25 duels", 25, 500, _user("wins")),
     Feat("boss-1", "Monster Slayer", "Help bring down a server boss", 1, 100, _ever("felled")),
     Feat("boss-10", "Bane of Titans", "Help bring down ten server bosses", 10, 800, _ever("felled")),
+    Feat("guess-5", "Name-Knower", "Name five wandering cards", 5, 100, _ever("guess")),
+    Feat("guess-50", "Walking Library", "Name fifty wandering cards", 50, 700, _ever("guess")),
     Feat("streak-7", "Devoted", "Collect the daily gift seven days in a row", 7, 100, _user("streak")),
     Feat("streak-30", "Faithful", "Collect the daily gift thirty days in a row", 30, 700, _user("streak")),
     Feat("quests-30", "Errand Runner", "Finish 30 quests", 30, 300, _ever("quest")),

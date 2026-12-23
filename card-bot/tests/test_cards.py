@@ -4,7 +4,7 @@ import pytest
 
 from votive import render
 from votive.boss import load as load_bosses
-from votive.cards import FINISHES, RARITIES, ROOT, CardSet
+from votive.cards import FINISHES, RARITIES, ROOT, CardSet, blank_name, sounds_like
 from votive.contest import BOONS
 
 cards = CardSet()
@@ -48,6 +48,20 @@ def test_names_are_found_without_accents():
     assert cards.find("puca").id == "puca"
     assert cards.find("cu chulainn").id == "cuchulainn"
     assert cards.find("nobody") is None
+
+
+def test_riddles_do_not_give_the_name_away():
+    assert "scribe" not in blank_name(cards["scribe"]) and "_____" in blank_name(cards["scribe"])
+    assert blank_name(cards["zeus"]) == cards["zeus"].lore
+
+
+def test_guesses():
+    for guess, card in (("huitzilopotchli", "huitzilopochtli"), ("Morrigan", "morrigan"), ("great pike", "great-pike"), ("baba yaga", "baba-yaga"), ("scribe", "scribe"), ("archer", "pass-archer")):
+        assert sounds_like(guess, cards[card]), guess
+    for guess, card in (("", "ea"), ("ra", "ea"), ("zeus", "hades"), ("satyr", "sphinx")):
+        assert not sounds_like(guess, cards[card]), guess
+    for a in cards.all:
+        assert not [b.id for b in cards.all if b != a and sounds_like(a.name, b) and a.id != "xolotl"], a.id  # Xolotl will do for his axolotl
 
 
 def test_images():
