@@ -87,6 +87,36 @@ static func arrow(parent: Node, from: Vector3, to: Vector3) -> void:
 	tw.tween_property(mi, "position", to, 0.15)
 	tw.tween_callback(mi.queue_free)
 
+## A burst of sparks where a blow lands (v0.4.231): more, faster sparks for a bigger hit
+## (k = damage / the unit's max health), thrown away from the attacker.
+static var _spark_mesh: BoxMesh = null
+
+static func hit(parent: Node, at: Vector3, k: float, away: Vector3) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	if _spark_mesh == null:
+		_spark_mesh = BoxMesh.new()
+		_spark_mesh.size = Vector3(0.035, 0.035, 0.035)
+		var m := _glow_mat(Color(1.0, 0.85, 0.45))
+		m.vertex_color_use_as_albedo = true
+		_spark_mesh.material = m
+	var p := CPUParticles3D.new()
+	p.mesh = _spark_mesh
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = clampi(int(4 + k * 24.0), 4, 28)
+	p.lifetime = 0.35
+	p.direction = (away + Vector3(0, 0.6, 0)).normalized() if away != Vector3.ZERO else Vector3.UP
+	p.spread = 55.0
+	p.initial_velocity_min = 1.5 + k * 2.0
+	p.initial_velocity_max = 3.0 + k * 4.0
+	p.gravity = Vector3(0, -9.0, 0)
+	p.color = Color(1.0, 0.8, 0.4)
+	p.position = at
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
 static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var s := SphereMesh.new()

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.231: Hit sparks (iteration)
+- **Hit sparks:** every blow throws a small burst of sparks off the unit it hits, away from the attacker. Bigger hits throw more sparks, faster (4 for a scratch, up to 28 for a blow worth a unit's whole health). Hits with no attacker (traps, weather) don't spark.
+
 ## v0.4.230: Die clips with Ragdolls off (iteration)
 - **With Ragdolls switched off**, a unit with a model now plays its own `die` animation where it fell, lies there for a few seconds and sinks away, instead of vanishing on the spot. Units still made of code shapes vanish as before.
 
