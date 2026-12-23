@@ -34,6 +34,27 @@ static func instance(n: String) -> Node3D:
 
 static func clear_cache() -> void:
 	_cache.clear()
+	_merged.clear()
+
+static var _merged := {}
+
+## Small pickups (v0.4.229): olive, spoils, gold_pile. The whole model merged into one mesh,
+## so it can be drawn many times cheaply, or null when there's no file.
+const PICKUPS := ["olive", "spoils", "gold_pile"]
+
+static func merged(n: String) -> Mesh:
+	if _merged.has(n):
+		return _merged[n]
+	var m: Mesh = null
+	if has(n):
+		var parts := []
+		var root := instance(n)
+		Rooms._collect(root, Transform3D.IDENTITY, parts)
+		root.free()
+		if parts.size() > 0:
+			m = SurfaceDecor._merge_models(parts)
+	_merged[n] = m
+	return m
 
 static func snake(display_name: String) -> String:
 	## "Tide Raider" -> "tide_raider", "Hippocamp Rider" -> "hippocamp_rider".

@@ -26,6 +26,13 @@ func _ready() -> void:
 	s.material = m
 	mi.mesh = s
 	mi.position.y = 0.065
+	var own := Models.merged("olive")   # Hya's olive model (v0.4.229)
+	if own:
+		mi.mesh = own
+		mi.position.y = 0.0
+		if golden:
+			mi.scale = Vector3.ONE * 1.4
+			mi.material_override = m
 	add_child(mi)
 
 func cell() -> Vector2i:

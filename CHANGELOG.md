@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.229: Pickup model slots, art guide refresh (iteration)
+- **Pickups take models:** `art/models/olive.glb` (golden olives use it bigger and glowing), `spoils.glb` (what slain raiders drop) and `gold_pile.glb` (the Treasury's gold, stretched taller as it fills) replace the code shapes. The Art check lists them.
+- **Art guide refresh:** "What to draw next" now shows what's done (all rooms, Poseidon's tiles, logo, Acolyte) and what's left (traps, UI pieces, title background and icon, painting the Zeus base models). "Coming later" no longer claims units can't take models.
+
 ## v0.4.228: Heavy hits shove units back (iteration)
 - **Knockback:** a heavy blow that doesn't kill shoves the unit back a little, up to about 0.4 tiles for a hit worth half its health. Light hits do nothing, and walls stop the shove. It goes with the "Ragdolls" option. Bot check: level 3 still won at minute 9.
 

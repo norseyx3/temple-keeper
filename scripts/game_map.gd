@@ -1475,7 +1475,8 @@ func _build_layers() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	pile_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	pile_mesh.surface_set_material(0, pm)
-	_layers["gold_pile"] = _make_layer(pile_mesh)
+	var own_pile := Models.merged("gold_pile")   # Hya's Treasury gold model (v0.4.229)
+	_layers["gold_pile"] = _make_layer(own_pile if own_pile else pile_mesh)
 	var bracket := BoxMesh.new()
 	bracket.size = Vector3(0.1, 0.3, 0.1)
 	var bm := StandardMaterial3D.new()

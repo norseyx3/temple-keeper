@@ -47,6 +47,7 @@ static func _model_names() -> Array:
 			out.append(Rooms.PROP_MODELS[r])
 	for k in SurfaceDecor.KINDS:
 		out.append("decor_" + k)
+	out.append_array(Models.PICKUPS)
 	return out
 
 static func counts(list: Array) -> Dictionary:

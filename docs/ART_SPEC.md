@@ -67,14 +67,14 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## What to draw next
 
-In rough order of how much screen they cover:
+Done so far (thank you!): gate floor, all five starting rooms, Poseidon's floor and throne, every researched room (Penitentiary, Range, Door, Sentry, Forge, Bridge, Statue), the logo, and the Acolyte model.
 
-1. ~~`gate_floor.png`~~ (done).
-2. The five starting rooms: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`.
-3. `poseidon_floor.png`, `poseidon_throne.png`.
-4. Researched rooms: `room_prison`, `room_range`, `room_door`, `room_sentry`, `room_forge`, `bridge`, `room_statue`.
-5. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder`.
-6. UI: `panel`, `button` (+ hover/pressed), then icons `gold`, `faith` and the starting rooms. See "UI elements".
+Still to draw, in rough order of how much screen they cover:
+
+1. Traps (researched at the Forge): `trap_spikes`, `trap_fire`, `trap_gaze`, `trap_boulder` (32x32 floors, like the rooms).
+2. UI: `panel`, `button` (+ hover/pressed), then icons `gold`, `faith` and the rooms. See "UI elements".
+3. Title screen: `title_bg.png` behind your logo, and `icon.png` for the window and Steam.
+4. Paint the Zeus base models (Hoplite, Oracle, Archer and the rest) when they're ready.
 
 ## Style guide
 
@@ -205,7 +205,7 @@ The rock oddities (`rock_top_2` and `_3`, `rock_side_2` to `_4`) and the ivy wal
 
 Units, furniture and props are still plain shapes built in code. Models are the next big art step after the tiles.
 
-**The loader is ready (v0.4.179).** Export `art/models/<name>.glb` and restart the game: every unit of that kind shows your model instead of the shapes. Health bars, the mood orb, carried gold and Zeus's selection ring stay. Animations named `idle`, `walk`, `work`, `attack`, `die` play on their own (Blockbench names like `animation.acolyte.walk` work too). Unit file names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. **Room furniture loads too (v0.4.185):** one model per room tile, centred on the tile: `bed`, `olive_tree`, `altar` (Shrine), `training_dummy` (Barracks), `cage` (Penitentiary), `bronze_door`, `anvil` (Forge), `archery_target` (Range), `sentry_post`, `statue_of_zeus`, `trap_spikes`, `trap_fire`, `trap_boulder`, `trap_gorgon`. Furniture models don't animate. Sounds per unit: see docs/SOUND_SPEC.md.
+**The loader is ready (v0.4.179).** Export `art/models/<name>.glb` and restart the game: every unit of that kind shows your model instead of the shapes. Health bars, the mood orb, carried gold and Zeus's selection ring stay. Animations named `idle`, `walk`, `work`, `attack`, `die` play on their own (Blockbench names like `animation.acolyte.walk` work too). Unit file names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. **Room furniture loads too (v0.4.185):** one model per room tile, centred on the tile: `bed`, `olive_tree`, `altar` (Shrine), `training_dummy` (Barracks), `cage` (Penitentiary), `bronze_door`, `anvil` (Forge), `archery_target` (Range), `sentry_post`, `statue_of_zeus`, `trap_spikes`, `trap_fire`, `trap_boulder`, `trap_gorgon`. Furniture models don't animate. **Pickups load too (v0.4.229):** `olive` (golden olives use it bigger and glowing), `spoils` (what slain raiders drop) and `gold_pile` (the gold in the Treasury, stretched taller as it fills; model it about 0.5 tall at full). Sounds per unit: see docs/SOUND_SPEC.md.
 
 ### Tool: Blockbench (free)
 
@@ -267,11 +267,9 @@ A model with no animations still works: the game falls back to its current waddl
 
 ## Coming later (not loadable yet)
 
-These are still built from simple 3D shapes in code. The game can't load art for them yet, so there's no need to draw them now; this list is here so you can plan.
+Almost everything can now take your art: tiles, rooms, UI, unit models and furniture models (see **3D models**). Still built only from code shapes, with no file slot yet:
 
-- **Units:** Zeus, Acolyte, Hoplite, Oracle, Archer, Supplicant, Cyclops, Centaur; rival side Raider, Priest, Poseidon, Harpooner, Digger, Breaker, Siren, Rider, Wyrm, Minotaur. Planned as 3D models (see **3D models** above).
-- **Room furniture:** beds, olive trees, altars, training dummies, archery targets, anvil and hearth, cages, the Statue of Zeus, the Pilgrim Gate, both Thrones, Bronze Door frame.
-- **Trap pieces:** spikes, fire jet, Gorgon head, boulder.
-- **Pickups and effects:** gold piles, olives, spoils, lightning, petrified statues.
+- **Effects:** lightning, petrified statues.
+- **Big pieces:** the Pilgrim Gate's temple front and both Thrones' 3D parts (their floors already take your art).
 
-Tell Claude when you start on one, and the game gets a loader for it first.
+Tell Claude when you want to start on one, and the game gets a loader for it first.

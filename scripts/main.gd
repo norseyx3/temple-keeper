@@ -1853,6 +1853,10 @@ func drop_spoils(c: Vector2i, gold: int) -> void:
 	pile.mesh = bm
 	add_child(pile)
 	pile.position = GameMap.cell_to_world(c) + Vector3(0.18, 0.06, 0.12)
+	var own := Models.merged("spoils")   # Hya's spoils model (v0.4.229)
+	if own:
+		pile.mesh = own
+		pile.position.y = 0.0
 	spoils[c] = [gold, pile, null]
 
 func find_spoils_job(a: Acolyte) -> Dictionary:
