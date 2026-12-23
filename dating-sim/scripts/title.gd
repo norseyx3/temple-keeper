@@ -33,7 +33,7 @@ func _ready() -> void:
 			row.add_child(x)
 		v.add_child(row)
 		if n == 1:
-			b.grab_focus.call_deferred()
+			Ui.focus(b)
 	v.add_child(Ui.button("Settings", func(): main.go("settings", "title")))
 	if not OS.has_feature("web"):
 		v.add_child(Ui.button("Quit", func(): get_tree().quit()))

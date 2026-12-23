@@ -46,7 +46,10 @@ Moods: neutral, smile, laugh, sad, angry, shy, surprised. Put `*stars*` round a 
 | `@bg grove` | Change the picture behind |
 | `@shake`, `@sound click` | Shake the screen, play a sound |
 
-In conditions: `love`, `trust`, `spite`, the four virtues, `day`, `lamps`, and about other people `hermes.met`,
+`story/overheard.txt` holds people talking to each other (`heard.<place>.<name>`), and `story/letters.txt` holds the
+morning letters (`letter.<name>`). Each plays once. A first line `@needs hermes.met and pyle.met` says when.
+
+In conditions: `loves` and `friends` count endings; `love`, `trust`, `spite`, the four virtues, `day`, `lamps`, and about other people `hermes.met`,
 `hermes.loved`, `hermes.friend`, `hermes.close` (either), `hermes.spurned`.
 
 For the player: `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}`, `{are}`, `{have}`, and `{s}` as in

@@ -3,6 +3,17 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.3.0: The temple talks (2026-12-23 12:27Z)
+
+The temple talks among itself.
+
+- 24 conversations to listen in on. When people you've met are talking, a "Listen" button appears in that place.
+  It costs no nectar, and it's once a day.
+- 24 morning letters, scratched on bits of broken pot, from people you're getting to know. (And one from Zeus.)
+- Several loves at once: past three, there's a conversation about it in the Feast Hall. There's a chart.
+- The game is about half the size to download, and moves between places faster.
+- About 24,500 words. A new automatic player now presses the real buttons too, to catch faults.
+
 ## 0.2.0: Nine more (2026-12-23 12:20Z)
 
 Nine more to date, which makes 23. Each has five scenes and three endings. About 22,800 words in all.

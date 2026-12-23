@@ -181,6 +181,7 @@ func daters() -> Array:
 func portrait(id: String, mood: String) -> Texture2D:
 	for m in [mood, "neutral"]:
 		var path := "res://art/portraits/%s_%s.png" % [id, m]
-		if ResourceLoader.exists(path):
-			return load(path)
+		var t := Ui.picture(path)
+		if t:
+			return t
 	return null

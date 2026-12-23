@@ -94,10 +94,28 @@ static func backdrop(place_id: String) -> TextureRect:
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var path := "res://art/places/%s.png" % place_id
-	if ResourceLoader.exists(path):
-		r.texture = load(path)
+	r.texture = picture("res://art/places/%s.png" % place_id)
 	return r
+
+
+static var _recent := {}
+
+## Loads a picture, keeping the last few in memory: unpacking them is slow on phones.
+static func picture(path: String) -> Texture2D:
+	var t: Texture2D = _recent.get(path)
+	if t == null:
+		if not ResourceLoader.exists(path):
+			return null
+		t = load(path)
+	_recent.erase(path)
+	_recent[path] = t
+	if _recent.size() > 40:
+		_recent.erase(_recent.keys()[0])
+	return t
+
+
+static func focus(c: Control) -> void:
+	(func(): if is_instance_valid(c) and c.is_inside_tree(): c.grab_focus()).call_deferred()
 
 
 static func clear(n: Node) -> void:

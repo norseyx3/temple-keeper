@@ -42,7 +42,7 @@ func _initialize() -> void:
 	await shot("frieze")
 	main.go("settings", "place")
 	await shot("settings")
-	for t in [["manto", "manto.1", "shrine", 2], ["mitos", "mitos.2", "labyrinth", 3], ["thronos", "thronos.3", "throne", 2], ["aithe", "aithe.5", "hall", 1], ["", "prologue", "gate", 9]]:
+	for t in [["manto", "manto.1", "shrine", 2], ["mitos", "mitos.2", "labyrinth", 3], ["thronos", "thronos.3", "throne", 2], ["aithe", "aithe.5", "hall", 1], ["", "prologue", "gate", 9], ["", "heard.throne.sisters", "throne", 4], ["", "letter.keraunos", "dorm", 1]]:
 		if wanted("talk_" + t[1].get_slice(".", 0)):
 			game.s.place = t[2]
 			main.talk(t[0], t[1])

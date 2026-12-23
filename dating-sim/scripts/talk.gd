@@ -57,6 +57,12 @@ func _ready() -> void:
 	scene_id = arg.get("scene", "")
 	if scene_id == "":
 		scene_id = Game.next_scene(owner_id)
+	if owner_id == "":
+		Game.s.flags["seen " + scene_id] = 1
+	if scene_id.begins_with("heard."):
+		Game.s.flags["listened"] = int(Game.s.day)
+	if scene_id.begins_with("letter."):
+		back.texture = Ui.backdrop("dorm").texture
 	if owner_id != "":
 		Game.begin_talk(owner_id)
 		_face(owner_id, "neutral")
@@ -129,6 +135,7 @@ func advance() -> void:
 					faces[st.args[0]].queue_free()
 					faces.erase(st.args[0])
 			"sound": main.sound.play(st.args[0])
+			"needs": pass
 			"shake": _shake()
 			"place": Game.s.place = st.args[0]
 			"finish": Game.s.finished = true
@@ -213,7 +220,7 @@ func _menu(st: Dictionary) -> void:
 	choices.reset_size()
 	choices.position = Vector2(60, 568 - choices.get_combined_minimum_size().y)
 	if choices.get_child_count():
-		choices.get_child(0).grab_focus.call_deferred()
+		Ui.focus(choices.get_child(0))
 
 
 ## Only choices locked by one of your virtues are shown greyed out; the rest stay secret.

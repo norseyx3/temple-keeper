@@ -19,7 +19,7 @@ func _ready() -> void:
 	field.placeholder_text = "Acolyte"
 	field.max_length = 18
 	v.add_child(field)
-	field.grab_focus.call_deferred()
+	Ui.focus(field)
 	v.add_child(Ui.label("Your pronouns"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)

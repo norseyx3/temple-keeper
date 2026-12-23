@@ -20,7 +20,7 @@ func _ready() -> void:
 	_tick(v, "Full screen (F11)", "fullscreen")
 	var back := Ui.button("Back", func(): main.go(arg))
 	v.add_child(back)
-	back.grab_focus.call_deferred()
+	Ui.focus(back)
 
 
 func _slider(v: Control, text: String, key: String, lo: float, hi: float) -> void:

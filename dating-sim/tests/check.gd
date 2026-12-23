@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks every story file, then plays the whole game with a random player.
 ##   godot --headless --script res://tests/check.gd [-- runs]
 
-const OPS := ["say", "menu", "jump", "unless", "goto", "bg", "show", "hide", "sound", "shake", "place", "finish", "end", "set", "ending"]
+const OPS := ["say", "menu", "jump", "unless", "goto", "bg", "show", "hide", "sound", "shake", "place", "finish", "end", "set", "ending", "needs"]
 var bad := 0
 var story: Node
 var game: Node
@@ -25,6 +25,7 @@ func _initialize() -> void:
 	var runs := int(args[0]) if args.size() else 300
 	for kind in ["love", "friend", "spurned"]:
 		reach(kind, runs)
+	extras()
 	saves()
 	var words := 0
 	for id in story.scenes:
@@ -66,6 +67,7 @@ func lint() -> void:
 				"ending":
 					if not st.args[0] in ["love", "friend", "spurned"]:
 						fail("%s: no ending '%s'" % [st.at, st.args[0]])
+				"needs": condition(" ".join(st.args), st.at, known)
 				"unless": condition(st.cond, st.at, known)
 				"menu":
 					var free := false
@@ -101,7 +103,7 @@ func lint() -> void:
 func condition(cond: String, at: String, known: Dictionary) -> void:
 	for m in game._word.search_all(cond):
 		var w: String = m.get_string()
-		if w in ["and", "or", "not", "true", "false", "day", "lamps", "nectar"] or w in story.VIRTUES or w in story.EFFECTS or known.has(w):
+		if w in ["and", "or", "not", "true", "false", "day", "lamps", "nectar", "loves", "friends"] or w in story.VIRTUES or w in story.EFFECTS or known.has(w):
 			continue
 		if "." in w and story.people.has(w.get_slice(".", 0)) and w.get_slice(".", 1) in ["met", "loved", "friend", "close", "spurned", "love", "trust", "spite", "step"]:
 			continue
@@ -136,7 +138,7 @@ func play(id: String, owner: String, want := "") -> bool:
 				steps = story.scenes[st.args[0]].steps
 				at = 0
 			"end": return true
-			"say", "bg", "show", "hide", "sound", "shake", "place", "finish": pass
+			"say", "bg", "show", "hide", "sound", "shake", "place", "finish", "needs": pass
 			_: game.apply(st.op, st.args, owner)
 	return false
 
@@ -169,9 +171,34 @@ func reach(kind: String, runs: int) -> void:
 				game.person(p.id).after = n
 				if game.next_scene(p.id) == "" or not play(game.next_scene(p.id), p.id):
 					fail(p.id + " afterwards scene is broken")
-	for id in ["prologue", "finale"]:
-		if not play(id, ""):
+	for id in story.scenes:
+		if story.scenes[id].owner == "" and not play(id, ""):
 			fail(id + " never ends")
+
+
+## Every overheard scene and letter must turn up in a game where everyone ends up close.
+func extras() -> void:
+	game.reset()
+	for p in story.daters():
+		game.person(p.id).merge({"talked": 1, "step": 6, "ending": "love"}, true)
+	for id in story.scenes:
+		if not (id.begins_with("heard.") or id.begins_with("letter.")):
+			continue
+		var part: String = id.get_slice(".", 1)
+		if id.begins_with("heard.") and not story.PLACES.has(part):
+			fail("%s: no place '%s'" % [id, part])
+		var found := false
+		for n in 200:
+			var next: String = game.waiting(id.get_slice(".", 0) + "." + (part + "." if id.begins_with("heard.") else ""))
+			if next == "":
+				break
+			game.s.flags["seen " + next] = 1
+			if next == id:
+				found = true
+				break
+		if not found:
+			fail(id + " never turns up")
+		game.s.flags.clear()
 
 
 func saves() -> void:

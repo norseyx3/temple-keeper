@@ -15,7 +15,7 @@ func _ready() -> void:
 	add_child(Ui.place(Ui.label("Loves %d    Friends %d    Spurned %d        Courage %d    Wit %d    Warmth %d    Mischief %d" % [Game.count_endings("love"), Game.count_endings("friend"), Game.count_endings("spurned"), s.courage, s.wit, s.warmth, s.mischief], Ui.CREAM), 64, 150))
 	var back := Ui.button("Back", func(): main.go("place"))
 	add_child(Ui.place(back, 1420, 84, 120))
-	back.grab_focus.call_deferred()
+	Ui.focus(back)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(Ui.place(scroll, 60, 204, 1490, 670))

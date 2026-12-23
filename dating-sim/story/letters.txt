@@ -1,0 +1,120 @@
+# Letters scratched on bits of broken pot. One is waiting some mornings. "letter.<anything>", with an @needs line.
+
+== letter.hermes
+@needs hermes.step >= 3 and not hermes.spurned
+A potsherd on the windowsill, still warm from somebody's pocket.
+hermes: *In Ephesus. Saw a dog asleep in a fountain. Thought of you. Not because of the dog. Because I stopped to look at it. H.*
+
+== letter.kline
+@needs kline.step >= 3 and not kline.spurned
+There's a potsherd under your pillow.
+kline: *You said "seven" in your sleep, very firmly, four times. I agreed with you. I hope that was right. K.*
+
+== letter.pyle
+@needs pyle.step >= 3 and not pyle.spurned
+The potsherd is square, and has been put down exactly parallel to the edge of the table.
+pyle: *Dear {name}, I have never sent a letter. I asked Hermes how you begin and he said "you've begun". You may read this. Yours, on the threshold, P.*
+
+== letter.arges
+@needs arges.step >= 3 and not arges.spurned
+This one's made of iron. It took two people to lift it.
+arges: *I tried to write on a pot but I broke it. Then I broke the next one. Hello. A.*
+
+== letter.asterion
+@needs asterion.step >= 3 and not asterion.spurned
+There's a leaf stuck to it, still green.
+asterion: *This is the basil you nearly trod on. It says there are no hard feelings. If you come by, bring your own cup, or don't, I've two. A. (star)*
+
+== letter.sthenno
+@needs sthenno.step >= 3 and not sthenno.spurned
+You can't read it with your eyes. It's only when you run your thumb across it that it's there.
+sthenno: *Now you know how I read you. S. (Kevin bit the corner off. I said that he should sign it.)*
+
+== letter.ligeia
+@needs ligeia.step >= 3 and not ligeia.spurned
+It's a shell. You hold it to your ear.
+ligeia: *Darling, it's me. This is a dreadful medium, it does nothing for my top notes. Come to the cove. Bring figs. Mwah.*
+
+== letter.elaia
+@needs elaia.step >= 3 and not elaia.spurned
+Somebody's scratched it on to a flat stone, very slowly, with a twig.
+elaia: *I started this in the spring. Are you eating properly? E.*
+
+== letter.manto
+@needs manto.step >= 3 and not manto.spurned
+manto: *I was going to answer the letter that you'll write me on Tuesday, but I'd like to see what you say. Forget I mentioned it. M.*
+You make a note to write to her on Tuesday.
+
+== letter.mitos
+@needs mitos.step >= 3 and not mitos.spurned
+It isn't a letter. It's a thread, running in at the window. It has been tied into words.
+mitos: *hi hi hi this is as small as I can write. pull if you got this*
+You pull. Somewhere, something laughs.
+
+== letter.keramis
+@needs keramis.step >= 3 and not keramis.spurned
+keramis: *This is a bit of my cousin. He says he doesn't mind. Come down the well with me sometime. I mean, to the well. Not down it. K.*
+
+== letter.thronos
+@needs thronos.step >= 3 and not thronos.spurned
+There's a scroll, with a seal as big as a plate.
+thronos: *BY THE UNMOVED, SEAT OF HEAVEN, ET CETERA, TO THE ACOLYTE {name}: Good morning. That is the whole of the proclamation.*
+
+== letter.aithe
+@needs aithe.step >= 3 and not aithe.spurned
+The words are burned in, and rather singed at the edges.
+aithe: *WEAR A SCARF.*
+
+== letter.mene
+@needs mene.step >= 3 and not mene.spurned
+It's written on the floor, in moonlight. It's already sliding towards the wall.
+mene: *Read quickly! I only wanted to say that I saw you trip on the stairs, and you did it with such*
+It's gone. You never do find out.
+
+== letter.stoa
+@needs stoa.step >= 3 and not stoa.spurned
+It's a chunk of marble with one word on it.
+stoa: *Hm.*
+You think that it's probably about the dove.
+
+== letter.keraunos
+@needs keraunos.step >= 3 and not keraunos.spurned
+There's a potsherd embedded in the wall. It's smoking.
+keraunos: *HI*
+
+== letter.podarge
+@needs podarge.step >= 3 and not podarge.spurned
+There's no letter. Your spoon's gone. There's a feather where it was. Next to the feather there's a much better spoon.
+
+== letter.phix
+@needs phix.step >= 3 and not phix.spurned
+phix: *"What's flat, has your name on it, and took me eleven drafts?" You don't need to answer. It's this. P.*
+
+== letter.naus
+@needs naus.step >= 3 and not naus.spurned
+There's a bottle. It's rolled up from the cove, by itself, uphill.
+naus: *Barnacle. Wind's fair. Tide's at noon. No reason. N.*
+
+== letter.echo
+@needs echo.step >= 3 and not echo.spurned
+It's your own list, sent back. She's crossed out nine of the sentences. Beside one of them she has drawn a small star.
+The one with the star says, *"I'd rather be up here with you."*
+
+== letter.nikias
+@needs nikias.step >= 3 and not nikias.spurned
+The writing's very faint. You have to hold it up to the window.
+nikias: *I'm four feet away from you. I just wanted to see if I still could. N. PS Your other sandal's under the washstand.*
+
+== letter.aspis
+@needs aspis.step >= 3 and not aspis.spurned
+aspis: *REPORT. Night: quiet. Threats: one (1) moth. Dealt with it. We are friends now. The moth's name is Moth. A.*
+
+== letter.maron
+@needs maron.step >= 3 and not maron.spurned
+There's a wet ring on it, and a small muddy footprint.
+maron: *GOOD MORNING! THE FROG SAYS IT AS WELL! M. (and frog)*
+
+== letter.zeus
+@needs lamps >= 5
+It has been delivered by an eagle. The eagle's waiting for a tip.
+zeus: *Acolyte. What does one say to a bed? Asking for a friend. Z.*

@@ -1,0 +1,292 @@
+# People talking to each other. "heard.<place>.<anything>" can be listened to in that place, once, when its
+# @needs line is true. One a day at most, and it costs no nectar.
+
+== heard.hall.first
+@needs aithe.met and keraunos.met
+@show aithe neutral
+@show keraunos smile
+aithe: Feet off the shield.
+keraunos: I *am* the shield!
+aithe: Then sit on yourself properly.
+keraunos laugh: Do you ever want to just go WHOOSH?
+aithe: Once. There was a tapestry.
+keraunos surprised: AITHE. You never SAID!
+aithe shy: It was a very dry tapestry.
+
+== heard.hall.many
+@needs loves >= 3
+@show pyle surprised
+@show kline smile
+pyle: So {they} {are} in love with *several* of us.
+kline: Yes.
+pyle: And that's... allowed? There isn't a queue?
+kline: Do you only let one person through you?
+pyle surprised: ...Oh! Oh, that's *very* clear when you put it like that.
+kline: I've made a chart. It's mostly about who has cold feet.
+* "Is everybody all right with this? Really?"
+    kline: If I weren't, you'd know. I'd be lumpy.
+    pyle smile: I've been let into something. I'm not used to it. I think I'm extremely all right.
+* "Can I see the chart?"
+    kline smile: You've got the worst feet on it.
+@warmth
+
+== heard.hall.lunch
+@needs stoa.close and maron.met
+@show maron laugh
+@show thronos neutral
+maron: So I said to the column, "Don't get up!"
+thronos: And did he?
+maron: ...He's a *column*, mate.
+thronos surprised: I'm a *chair*. I've come to *lunch*.
+maron surprised: Fair! That's completely fair!
+
+== heard.gate.two
+@needs hermes.met and pyle.met
+@show pyle neutral
+@show hermes smile
+hermes: Seven hundred and nine thousand, six hundred and four.
+pyle: Five.
+hermes: What? No. Four.
+pyle: You came back for your hat.
+hermes laugh: You counted the *hat*?
+pyle shy: I always count the hat.
+
+== heard.gate.mitos
+@needs mitos.met and pyle.met
+@show pyle surprised
+@show mitos smile
+pyle: There's a cobweb on me.
+mitos: No there isn't!
+pyle: It's red.
+mitos: It's a very *fashionable* cobweb!
+pyle: It goes all the way to the cove.
+mitos shy: ...In case you wanted to know how the cove was. It's good. It's low tide.
+pyle smile: Oh. I did, actually. Thank you. I've always wondered.
+
+== heard.market.price
+@needs keramis.met and podarge.met
+@show keramis angry
+@show podarge neutral
+keramis: You've nicked my sign.
+podarge: You hated that sign.
+keramis: ...I did hate that sign.
+podarge: It was making you slouch.
+keramis surprised: Did you just do a *nice* thing?
+podarge angry: I needed it for *kindling*!
+
+== heard.market.dent
+@needs keramis.close and aspis.met
+@show aspis neutral
+@show keramis smile
+aspis: You've got a crack.
+keramis: You've got a dent.
+aspis: Yours is gold!
+keramis: Yours has a hand in it.
+They look at each other's for a while, with professional interest.
+aspis smile: I like the bit where it goes round the corner.
+keramis smile: That's the donkey bit.
+
+== heard.dorm.night
+@needs kline.met and nikias.met
+@show kline neutral
+@show nikias smile
+nikias: Are you asleep?
+kline: I'm a *bed*.
+nikias: Is that a yes?
+kline: It's a philosophical position. What is it?
+nikias: Do you think that {name}'s all right? {They} looked tired.
+kline: {They} had {their} shoulders up. I've put in the good pillow.
+nikias: You're a very good bed.
+kline shy: Go to sleep, Niki.
+nikias: I'm *dead*.
+kline: That's not an excuse.
+
+== heard.grove.pond
+@needs elaia.met and maron.met
+@show elaia smile
+@show maron laugh
+maron: Elaia! My darling! My tree! Did I ever disgrace myself under you?
+elaia: Which time?
+maron sad: ...Oh.
+elaia: You planted that one.
+maron surprised: I what?
+elaia: That little one. You were blind drunk, and you were crying because there was only one of me. You went and got a cutting and a bucket. It took you till morning.
+maron: I don't *remember* it.
+elaia: No. That's why I'm telling you. He's forty now. He's a good lad.
+maron shy: ...Can I go and say hello to him?
+
+== heard.grove.moonlight
+@needs elaia.met and mene.met
+@bg rooftop
+@show mene smile
+@show elaia neutral
+mene: You're looking well.
+elaia: I'm looking exactly the same.
+mene: That's what I like about you. You're the only thing down there I can *aim* for.
+elaia smile: And how are you this evening?
+mene: A bit off to one side.
+elaia: You were like that the night that Iole died.
+mene: I remember. I stayed as long as I could.
+elaia: I know you did. I had my leaves turned over. I felt it.
+
+== heard.shrine.cards
+@needs manto.met and phix.met
+@show manto smile
+@show phix neutral
+phix: What walks on four...
+manto: A person.
+phix angry: You *saw* that!
+manto: Darling, everyone's seen that one.
+phix: All right. What am I going to ask you next?
+manto: You're... hm. You haven't decided.
+phix smile: *Ha!*
+manto surprised: Do it again. That was lovely. It was like missing a step.
+
+== heard.shrine.date
+@needs manto.close and phix.close
+@show phix shy
+@show manto smile
+phix: Would you like to have lunch? With no trick in it?
+manto: I was going to say yes tomorrow.
+phix: Is that a yes?
+manto laugh: It's a yes *today*! I'm getting so much better at this!
+
+== heard.forge.bronze
+@needs arges.met and aspis.met
+@show aspis surprised
+@show arges neutral
+aspis: What's that one?
+arges: Spoon.
+aspis: And that one?
+arges: Spoon.
+aspis: And what's that one for?
+arges: Soup.
+aspis angry: So you're *arming* the soup?
+arges surprised: ...
+arges: I'd not looked at it that way round.
+
+== heard.forge.lamps
+@needs arges.close and aithe.close
+@show aithe smile
+@show arges shy
+arges: Would you try them? The lamps? See if they're comfortable?
+aithe: No one's ever asked if it was *comfortable*.
+arges: You'd be sat in it all night.
+Aithe steps from one to the next, all eight, like somebody trying chairs.
+aithe: That one. By the snake. There's a bit where I can put my feet up.
+arges shy: I put that in on purpose.
+
+== heard.gallery.dove
+@needs sthenno.met and stoa.met
+@show sthenno neutral
+@show stoa neutral
+sthenno: You've got a bird on you.
+stoa: Hm.
+sthenno: Kevin's very interested in the bird.
+stoa: *Hm.*
+sthenno: I've told him.
+stoa: ...Hm.
+sthenno smile: No, you're right. He's all talk.
+
+== heard.gallery.model
+@needs sthenno.close and aspis.met
+@show sthenno smile
+@show aspis shy
+sthenno: Hold still.
+aspis: I'm being a statue!
+sthenno: You're *vibrating*.
+aspis: I've never been a picture before! I've only ever been in front of one!
+sthenno: Your face goes all the way up as well. I can hear it.
+
+== heard.labyrinth.string
+@needs asterion.met and mitos.met
+@show asterion smile
+@show mitos smile
+asterion: There's a bit of red round my basil.
+mitos: Is there?
+asterion: It's holding up the stem. It'd have snapped, in that draught.
+mitos: What a lucky basil!
+asterion shy: You were hers, weren't you? Ariadne's.
+mitos sad: I was. I'm sorry. I took him right to you.
+asterion: You took him right *out*, as well.
+asterion: I'm glad that somebody was holding on to him. He was so scared. Do you want some water? I've got four cups.
+
+== heard.cove.shanty
+@needs ligeia.met and naus.met
+@show ligeia laugh
+@show naus angry
+naus: You sank my cousin.
+ligeia: *Which* one, darling?
+naus: The *Thetis*. Off Capri.
+ligeia sad: Oh. The blue one. Oh, I remember. She was beautiful. She came about so slowly.
+naus: ...She was a cow, actually.
+ligeia surprised: Really?
+naus laugh: Never paid a harbour fee in her life! Go on, then. What did you sing to her? How's it go?
+
+== heard.cove.moon
+@needs mene.met and naus.met
+@bg rooftop
+@show mene shy
+@show naus smile
+naus: Evening. Bit more water, if you've got it.
+mene: How much would you like?
+naus: About a foot and a half. The barnacle's trying to dock.
+mene laugh: I'll give you *two*. Bless. Look at {them}. Which knee is that?
+
+== heard.throne.chairs
+@needs thronos.met and stoa.met
+@show thronos neutral
+@show stoa neutral
+thronos: One bears up.
+stoa: Hm.
+thronos: One does not complain.
+stoa: No.
+thronos: ...How's the foot?
+stoa: Bad.
+thronos sad: Mine's the back.
+A long, companionable silence.
+thronos: This is *marvellous*. Is this what they've all been doing?
+
+== heard.throne.sisters
+@needs thronos.close and pyle.close
+@show pyle surprised
+@show thronos smile
+pyle: I've come *all* the way in. I counted. It's ninety-one steps.
+thronos: Dear Gate! I've been announcing people from you for a thousand years, and we have never *met*!
+pyle: You're bigger than you sound.
+thronos: And *you* are a great deal kinder than you look from the back.
+pyle shy: Nobody ever sees my back. What's it like?
+thronos: There's a very handsome lion on it.
+pyle surprised: I've got a *LION*?
+
+== heard.rooftop.stars
+@needs echo.met and mene.met
+@show echo smile
+@show mene laugh
+mene: They always say, "O Moon." Never "Hello, Moon." Never "How was your day, Moon?"
+echo: How was your day, Moon?
+mene surprised: ...
+mene: You've been *waiting* to do that.
+echo laugh: Waiting to do that!
+
+== heard.rooftop.scales
+@needs echo.close and ligeia.close
+@show echo smile
+@show ligeia smile
+ligeia: *Meee.*
+echo: *Meee.*
+ligeia surprised: That was better than mine. Again. *Laaa.*
+echo: *Laaa.*
+ligeia: Do you know that I've been looking for a second soprano for four hundred years?
+echo laugh: Four hundred years!
+ligeia: What are you doing on Thursday?
+echo: On Thursday!
+
+== heard.dorm.doros
+@needs lamps >= 4
+@show doros smile
+doros: I've been wondering whether I should have a go. With the nectar.
+you: Would you like to?
+doros: I put a bit on. Just a bit. Because of Niki. Nobody tell Hermes.
+doros laugh: The *mop's* got opinions! Eleven years! It's called Agatha! It thinks I'm doing *very well*!
+@warmth

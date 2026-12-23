@@ -70,6 +70,21 @@ func next_scene(id: String) -> String:
 	return scene if Story.scenes.has(scene) else ""
 
 
+## The first unseen scene whose name starts with `prefix` and whose @needs line is true.
+func waiting(prefix: String) -> String:
+	for id in Story.scenes:
+		if id.begins_with(prefix) and not s.flags.has("seen " + id):
+			var first: Dictionary = Story.scenes[id].steps[0]
+			if first.op != "needs" or test(" ".join(first.args), ""):
+				return id
+	return ""
+
+
+## Something to listen in on here, if you haven't already today.
+func overheard(place: String) -> String:
+	return "" if int(s.flags.get("listened", 0)) >= int(s.day) else waiting("heard.%s." % place)
+
+
 func begin_talk(id: String) -> void:
 	var p := person(id)
 	p.talked = s.day
@@ -116,8 +131,10 @@ func value(key: String, owner: String) -> Variant:
 		return int(person(owner)[key])
 	if key in Story.VIRTUES or key in ["day", "nectar"]:
 		return int(s[key])
-	if key == "lamps":
-		return lamps()
+	match key:
+		"lamps": return lamps()
+		"loves": return count_endings("love")
+		"friends": return count_endings("friend")
 	if "." in key:
 		var id := key.get_slice(".", 0)
 		var what := key.get_slice(".", 1)

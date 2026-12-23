@@ -30,6 +30,9 @@ func _build() -> void:
 	add_child(tip)
 	if here == "dorm":
 		add_child(Ui.place(Ui.button("Sleep until morning", _sleep), 640, 700, 320))
+	var gossip := Game.overheard(here)
+	if gossip != "":
+		add_child(Ui.place(Ui.button("Listen: someone is talking", func(): main.sound.play("click"); main.talk("", gossip), "Costs no nectar. Once a day."), 30, 164))
 	if here == "throne" and Game.lamps() >= Game.LAMPS_TO_FINISH and not Game.s.flags.has("finale_seen"):
 		add_child(Ui.place(Ui.button("Light the festival lamps", func(): Game.s.flags["finale_seen"] = 1; main.talk("", "finale")), 600, 700, 400))
 
@@ -133,7 +136,7 @@ func _map(here: String) -> void:
 			b.add_theme_stylebox_override(st, Ui.box(Ui.CLAY.darkened(.35) if id == here else Ui.INK, Ui.GOLD if id == here or st == "hover" else Color("5a4030"), 2, 6))
 		grid.add_child(b)
 		if id == here:
-			b.grab_focus.call_deferred()
+			Ui.focus(b)
 
 
 func _travel(id: String) -> void:
@@ -152,4 +155,13 @@ func _sleep() -> void:
 	add_child(veil)
 	var t := create_tween()
 	t.tween_property(veil, "color:a", 1.0, .5)
-	t.tween_callback(func(): _build(); Game.toast.emit("Day %d" % int(Game.s.day)))
+	t.tween_callback(_wake)
+
+
+func _wake() -> void:
+	Game.toast.emit("Day %d" % int(Game.s.day))
+	var letter := Game.waiting("letter.")
+	if letter != "":
+		main.talk("", letter)
+	else:
+		_build()
