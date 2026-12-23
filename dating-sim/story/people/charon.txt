@@ -1,0 +1,161 @@
+name: Charon
+title: the ferryman
+kind: god
+pronouns: he/him
+place: labyrinth
+spot: 200 338 344 430
+faces: right
+color: a9a0d0
+glimpse: Someone in a hood, with an oar and no boat
+blurb: On strike. Has met everyone, once. Gruff, exact, gay as a picnic, owner of one very small dog.
+
+== charon.1
+There's an old man in a hood at the turn of the maze, leaning on an oar. The nearest water's half a mile up.
+charon: No.
+* I haven't asked for anything.
+    @wit
+    charon: They all want to know if it's their time. It isn't your time. If it was, I'd be wet.
+* Are you lost?
+    @mischief
+    @love
+    charon surprised: Am *I*...
+    charon laugh: Ha! *Two thousand years* I've done that crossing. It's one river. There's *two* sides to it. How'd I be *lost*?
+* Is there a puppy in your robe?
+    @love 2
+    charon neutral: No.
+    There's a bark. It's a very small one.
+    charon shy: ...He's called Monos. He's from the big dog's last litter. The others have all got three heads. He's just got three legs. They were going to send him back.
+charon: Charon. Ferryman, retired. No. *On strike*. There's a difference. If you're retired they give you a cup.
+* What are you striking for?
+    @trust
+    charon: A day off. I'd like to see one. I've heard them described.
+* Who's doing the boat?
+    @wit
+    charon: Nobody. There's a rope. They can pull themselves over. You'd be surprised how much people like having something to *do*.
+
+== charon.2
+charon: One coin. They put it under the tongue. Do you know what people *say* to you, with a coin under their tongue?
+you: What?
+charon: "Fankoo."
+* Laugh.
+    @love
+    @mischief
+    charon smile: I've never told anybody that. I've been keeping it.
+* That's sad.
+    @warmth
+    @trust
+    charon: It's both. Most things down there are both.
+He's got the coins on a string about his neck. He doesn't spend them. He can't remember being told that he could.
+charon: I meet everybody. I meet them the once. Twelve minutes, bank to bank. I'm the last one to be told anything. It's all, "Will you tell my wife." I *can't* tell your wife. I'm going the *other way*.
+* So you've just been keeping all of them?
+    @trust 2
+    charon: Well, somebody's got to. "Tell him the key's under the pot." "Tell her I did see the owl." I've got four hundred thousand of those. I go over them of a night.
+* Do you want to tell me one?
+    @love 2
+    charon: ...There was a baker. He said, "Tell Philon that it was never about the bread." I've thought about that every day for six hundred years.
+* You should learn to let it go.
+    @spite 2
+    charon angry: That's what the *river's* for. I'm the *boat*.
+
+== charon.3
+Monos has got hold of the hem of your robe, and he's dragging you round the corner. It takes him some time. He falls over twice.
+charon: He's decided. I can't do anything about it. He's got a very strong character.
+You sit on the ground, all three of you. Charon has brought a lunch. It's an egg. He cuts it in three.
+* Have you ever been on the other side of it? Somebody you wanted to ask to stay?
+    @trust
+    @love
+    charon: Once. He was a ship's cook from Kos. Hands like shovels. He looked at the boat, and he looked at me, and he said, "Budge up, then," and he took the other oar.
+    charon sad: Nobody'd ever taken the other oar. We were across in six minutes. I've never been so *annoyed*.
+    you: You could have gone slower.
+    charon: I didn't know that I *wanted* to till he was getting out.
+* This is a very good egg.
+    @love 2
+    charon shy: I had it off Doros. He's told me I can have one a day. Every *day*, he said. As if there'd just keep on being more of them.
+* Give Monos your bit.
+    @warmth
+    @trust
+    charon: That's the first thing I ever gave him as well. And look at us now. He's got my good blanket.
+charon: I'm not a young man. I never was one. I came out like this, with the beard on. But I look at men. I want that understood. I'm not *dead*. I only work there.
+@if asterion.met
+    There's a plate of figs on the wall, at horn height, that wasn't there before. Asterion's very tactful.
+
+== charon.4
+charon: They've sent a letter. From the office. It says, "We value your contribution." They've offered me a cup.
+* What are you going to do?
+    @trust
+    charon: I was going to go back. I'd got the oar and everything.
+* Burn it.
+    @courage
+    @love
+    charon smile: Can't. It's a cup. I had a go.
+* You ought to go back. People need you.
+    @spite
+    charon: They've got a rope. They've got each other. I went to have a look. There's a grandmother organizing it.
+charon: I sat on the bank, and there was a lad coming down with his coin out, and he saw me and he said, "Is it far?" And I always say, "Twelve minutes." It's all I ever say.
+charon: And I said, "What was your day like? Before?"
+charon sad: He'd had a peach. He told me about it for a *mile*.
+* That's the job, isn't it? That's always been the job.
+    @wit
+    @trust 2
+    charon surprised: ...It's not the *rowing*.
+* Take his hand. It's cold. You hold on to it until it isn't.
+    @love 2
+    charon shy: You'll want that back.
+    you: Not especially.
+    charon: Twelve minutes.
+    you: I'm not counting.
+
+== charon.5
+He's got his hood down. You've never seen him with his hood down. He has got very ordinary ears. Monos is wearing a coin on a ribbon.
+charon: I've settled. They get four days a week. There's a second boat. The grandmother's running it. She's *terrifying*.
+charon: So that leaves three days, with nothing written on them.
+@if spite >= 2
+    charon neutral: I'd a mind to ask you something about that. But I don't think that you'd be told a thing and keep it. I'm particular.
+He undoes the string from round his neck. He holds it for a bit. Then he holds it out.
+charon: That's all my fares. I'd like to buy something. I don't know the prices. Is it enough for a, for a morning? With you?
+* Close his hand on the coins. "It's free." [if love >= 4]
+    charon surprised: What is?
+    you: Mornings. All of them.
+    charon: ...Nobody *said*.
+    You kiss him. He tastes of egg, very slightly, and cold clean water. He keeps his eyes open for it, as if he might be asked about it later.
+    @ending love
+    charon laugh: Budge *up*, then!
+* Spend them all on eggs. Come to breakfast. [if trust >= 2]
+    charon laugh: *All* of them? That's four hundred *thousand* eggs!
+    you: Then you'll need company.
+    @ending friend
+    Monos barks. He's going to be an extremely round dog.
+* Keep them. You'll want them when you go back.
+    charon: ...Aye. Well. That's sense.
+    @ending spurned
+    He puts his hood up. He's got the string in a knot, and he won't let you help him with it.
+
+== charon.love_1
+charon: I'm off till Thursday. I had a lie-in. I lay there and I thought, "This is *in*. I am *lying* in it."
+
+== charon.love_2
+charon: I found Philon. The baker's Philon. Well, I found his great-great-something. I told her that it was never about the bread.
+you: What did she say?
+charon smile: She said, "*Oh, thank God*." The whole family's been wondering.
+
+== charon.friend_1
+charon: Three eggs today. I'm getting reckless.
+
+== charon.spurned_1
+charon neutral: No.
+
+== charon.date_1
+@bg market
+charon: A baker's lad once told me the rules of this. He'd got about halfway. We ran out of river.
+He sits down across the board from you, and counts his coins into two exactly equal piles, and gives you the bigger one.
+@game bones
+@if result == 2
+    charon smile: Cleaned out. I've never had *nothing* round my neck before. It's very airy.
+@elif result == 1
+    charon: Even. That's how I like it. Both banks the same.
+@else
+    charon laugh: I've won! What've I won? It's my own *money*!
+@if loved
+    He walks you home the long way round. When you ask him why, he says he's learned about that. If you like who's in the boat, you *go slower*.
+@else
+    Monos eats one of the knucklebones. You have to finish the game by asking him very nicely.

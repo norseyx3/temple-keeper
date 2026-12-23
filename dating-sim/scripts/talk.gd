@@ -220,7 +220,9 @@ func _face(id: String, mood: String) -> void:
 		r = TextureRect.new()
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.mouse_filter = MOUSE_FILTER_IGNORE
-		var left := owner_id != "" and id != owner_id or owner_id == "" and faces.size() % 2 == 1
+		var left: bool = owner_id != "" and id != owner_id or owner_id == "" and faces.size() % 2 == 1
+		if Story.people[id].get("side", "") == "right":
+			left = false
 		r.flip_h = left
 		add_child(Ui.place(r, 120 if left else 860, 62, 640, 800))
 		move_child(r, box.get_index())
@@ -242,7 +244,7 @@ func _menu(st: Dictionary) -> void:
 		var ok: bool = o.need == "" or Game.test(o.need, owner_id)
 		if not ok and not _is_virtue(o.need):
 			continue
-		var b := Ui.button("%d.  %s" % [picks.size() + 1, Game.fill(o.text)] if ok else "%s  (needs %s)" % [Game.fill(o.text), _need_words(o.need)], pick.bind(o))
+		var b := Ui.button("%d.  %s" % [picks.size() + 1, Game.fill(o.text).replace("*", "")] if ok else "%s  (needs %s)" % [Game.fill(o.text).replace("*", ""), _need_words(o.need)], pick.bind(o))
 		b.disabled = not ok
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.x = 700
@@ -266,7 +268,7 @@ static func _need_words(need: String) -> String:
 
 func pick(o: Dictionary) -> void:
 	main.sound.play("click")
-	log_lines.append("[color=#c26b38]> %s[/color]" % Game.fill(o.text))
+	log_lines.append("[color=#c26b38]> %s[/color]" % Game.fill(o.text).replace("*", ""))
 	picks = []
 	Ui.clear(choices)
 	at = o.goto
@@ -275,7 +277,7 @@ func pick(o: Dictionary) -> void:
 
 func _banner(kind: String) -> void:
 	main.sound.play(kind)
-	var words: String = {"love": "%s loves you", "friend": "%s is your friend", "spurned": "%s is done with you"}[kind] % Story.people[owner_id].name
+	var words: String = ({"love": "%s love you", "friend": "%s are your friends", "spurned": "%s are done with you"} if " and " in Story.people[owner_id].name else {"love": "%s loves you", "friend": "%s is your friend", "spurned": "%s is done with you"})[kind] % Story.people[owner_id].name
 	var l := Ui.title(words, 62, Ui.KIND[kind].lightened(.2))
 	add_child(l)
 	l.position = Vector2(800 - l.get_combined_minimum_size().x / 2, 250)

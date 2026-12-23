@@ -290,3 +290,54 @@ you: Would you like to?
 doros: I put a bit on. Just a bit. Because of Niki. Nobody tell Hermes.
 doros laugh: The *mop's* got opinions! Eleven years! It's called Agatha! It thinks I'm doing *very well*!
 @warmth
+
+== heard.throne.heroes
+@needs kaineus.met and thronos.met
+@show thronos neutral
+@show kaineus shy
+kaineus: You must have had a lot of heroes stand there.
+thronos: Hundreds. They all say that they're not tired.
+kaineus: I'm not tired.
+thronos: No. Of course. I merely mention that I'm a chair.
+kaineus surprised: ...Just for a minute, then.
+He's asleep before he has properly sat down. Thronos holds very still for four hours, and turns away a duke.
+
+== heard.cove.light
+@needs talos.met and ligeia.met
+@show ligeia smile
+@show talos neutral
+ligeia: You threw rocks at ships, and I sang at them. We must have shared a few.
+talos: There was a blue one. It turned away from my rocks, and went towards your singing.
+ligeia sad: Oh, dear. Yes. I remember the blue one.
+talos: I have a rope now.
+ligeia: I do *warnings* now.
+talos smile: We could be a very good beach.
+
+== heard.labyrinth.eggs
+@needs charon.met and asterion.met
+@show asterion shy
+@show charon neutral
+asterion: I thought you'd have come for me. When Theseus did. I waited up.
+charon: You weren't on the list, lad. You were never on the list.
+asterion surprised: I wasn't?
+charon: I checked it twice. I'd have remembered the horns.
+charon: Have an egg.
+
+== heard.grove.mirror
+@needs herma.met and enoptra.met
+@show herma laugh
+@show enoptra surprised
+Somebody's carried the mirror down to the pool. She's leaning on a rock.
+enoptra: You do it as well! You do *reflections*!
+herma: I do them *wobbly*!
+enoptra: Could I learn to do wobbly?
+herma laugh: Oh, my love. You just have to let somebody throw a *frog* in you.
+
+== heard.hall.reviews
+@needs masks.met and keraunos.met
+@show keraunos laugh
+@show threna neutral
+keraunos: DO THE SAD ONE AGAIN!
+threna: It's not a sad *one*. It is the fall of the house of Atreus.
+keraunos: I love it when the HOUSE falls!
+threna shy: ...He has seen it eleven times. He cries at the same place. I do it slightly slower for him.

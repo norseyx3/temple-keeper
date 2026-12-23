@@ -1,0 +1,8 @@
+name: Threna
+title: the Tragic Mask
+kind: thing
+pronouns: she/her
+color: cfd6f2
+date: no
+side: right
+blurb: The weeping half.

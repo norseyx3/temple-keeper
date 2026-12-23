@@ -1,0 +1,165 @@
+name: Talos
+title: the bronze man
+kind: monster
+pronouns: he/it
+place: cove
+spot: 170 338 344 430
+faces: right
+color: e0a05a
+glimpse: A bronze colossus, holding very still for a bird
+blurb: Built to walk round an island three times a day, for ever. Has recently stopped. Asexual, romantic, waterproof.
+
+== talos.1
+A bronze man is standing on the beach, ankle deep. He's the size of a small lighthouse. There's a seabird sitting on his shoulder, in a nest.
+talos: PLEASE STATE YOUR BUSINESS.
+talos shy: Quietly. She's just gone off.
+* (whispering) I'm the new Acolyte.
+    @love
+    @warmth
+    talos smile: (whispering, which sounds like someone rolling a barrel) Welcome. I am Talos.
+* Are you a statue?
+    @wit
+    talos: I have been asked that by pigeons. No. I am a guard. I was a guard.
+* STATE *YOUR* BUSINESS.
+    @mischief
+    @courage
+    The bird opens one eye. All three of you wait. It closes.
+    talos surprised: That was extremely dangerous.
+talos: I walked round Crete. Three times a day. It is what I was made for. Then I was given a new instruction. It said: "Go to the temple and await instructions."
+you: When was that?
+talos: Eleven years.
+* And nobody's given you any?
+    @trust
+    talos: No. I did not know that there would be so much *awaiting* in it.
+* What do you do all day?
+    @love
+    talos: I had a rota. Then a tern sat on me. I do not walk now. She has two eggs. I have cancelled Tuesday.
+
+== talos.2
+talos: I have a question about people. It is permitted not to answer.
+talos: When you stop walking, how do you know that you have not *broken*?
+* You just feel tired.
+    @trust
+    talos: I do not feel tired. I had hoped there might be some other test.
+* You look at who's sitting on your shoulder.
+    @love 2
+    talos surprised: ...That is a good test. That is a much better one.
+* Sometimes you *have* broken. That's allowed as well.
+    @warmth
+    @trust 2
+    talos: Allowed. By whom?
+    you: By me. Just now.
+    talos shy: Noted.
+Up close you can see a bright line at his neck, and at the ankle a single bronze nail. It's the only part of him that's been polished by touching.
+talos: That holds me in. There is one vein. It runs from here to there. If the nail came out, that would be the end of the matter.
+* Why are you telling me that?
+    @trust
+    @love
+    talos: You looked at it. And then you moved your foot, so as not to knock it. I have been stood next to by nine hundred sailors, and you are the first to move your foot.
+* I'd get that seen to.
+    @mischief
+    talos: Arges has offered me a bigger nail. I said that I would think about it. That is the first time that I have said I would think about anything.
+* Useful to know.
+    @spite 2
+    talos neutral: Yes. That is what the last one said.
+
+== talos.3
+The rain's coming in sideways. Talos has bent all the way over, both arms out, like a very expensive tent. The tern's dry. After a moment he lifts one elbow.
+talos: There is room.
+* Get in under the elbow.
+    @love 2
+    It's warm in there. You hadn't expected it. He's warm right through, like a pan somebody's just finished with.
+    talos shy: It is the ichor. I run a little hot. I have been told that it's unpleasant.
+    you: Who told you that?
+    talos: They were invading at the time.
+* Stand in the rain, and hold your cloak over his nail.
+    @warmth
+    @trust 2
+    talos surprised: You are getting wet, on behalf of a *nail*.
+    you: I'm told that it's holding you in.
+talos: I will say a thing now. People like it when things are said beforehand. I do not want what sailors want. The bed part. I was not built with it, and I have looked, and I do not find that I miss it.
+talos: But I would like someone to be *mine*. I would like to be told about their day. I would like it very much. Is that a thing that is made?
+* It's made. Lots of people are made like that.
+    @love
+    @trust 2
+    talos surprised: LOTS?
+    The tern wakes up. It takes the both of you quite some time to apologize to her.
+* It is now.
+    @love 2
+    talos shy: You say these things so *quickly*. It took them nine months to do my *hands*.
+* That sounds more like a friend.
+    @trust
+    talos: I have considered that. No. A friend, I would like to have. This I would like to *keep the light on* for.
+
+== talos.4
+talos: One of them has hatched. It looks terrible. It looks like something out of a drain. I would destroy a fleet for it.
+talos: I was thinking of the sailors. When a ship came near to Crete I threw rocks at it. That was the instruction. I never missed.
+talos sad: Nobody ever came near to ask me the time. I thought that people did not *want* to know the time.
+* You were following orders.
+    @spite
+    talos: Yes. That is what is wrong with it.
+* You could pick the next instruction yourself.
+    @courage
+    @trust 2
+    talos: I have been trying. I stand here and I say, "Talos! Do something!" And I say, "What?" and there we both are.
+* What would you throw now, if a ship came?
+    @love
+    @mischief
+    talos: ...
+    talos smile: A *rope*.
+    He's so pleased with it that he says it again, to the chick.
+@if naus.close
+    Out in the bay, the old warship rings her bell. Talos raises a hand, very carefully, on the side without the nest.
+    talos: She says that I threw a rock at her once. She says it was a good one.
+
+== talos.5
+The nest is empty. There's half an eggshell on his shoulder, and he's standing exactly as he was.
+talos: They went this morning. All three. I kept still, to make it easier.
+talos: So I am free to walk again. I have been standing here since dawn, awaiting instructions, and I have worked out that there are none. There is only what I would *like*.
+@if spite >= 2
+    talos neutral: I would have liked to like you. I do not think you have been very careful with the nail.
+* What would you like? [if love >= 4]
+    talos shy: To walk round the island. Once. Slowly. With you sitting up here. I have swept it.
+    He puts down one hand, flat on the sand, and you step on to it. It's a long way up. You can see the whole coast, and how small a thing it is to guard, and how nice.
+    @ending love
+    talos: Tell me about your day. Start from the beginning. I'm not going anywhere, except round.
+* Come up to supper. There's a chair that'd love to meet you. [if trust >= 2]
+    talos: I would break a chair.
+    you: Not this one.
+    @ending friend
+    talos smile: I will go to *supper*. That is an instruction. I have just given it. I am going to follow it at *once*.
+* Go back to Crete. They'll need you.
+    talos neutral: That is an instruction.
+    @ending spurned
+    He thinks about it for a good while.
+    talos sad: I decline it. That's the first one. I am sorry that it was yours.
+
+== talos.love_1
+talos: I have walked round once today. I stopped nine times. There were *shells*.
+
+== talos.love_2
+There's a cushion on his shoulder now, tied on. It's got your name on it, in letters you could read from Rhodes.
+talos: You were late, so I kept the light on. I am the light. I stood here and *glowed*.
+
+== talos.friend_1
+talos: I threw a rope to a ship. They were so surprised that they threw it back. We did that all afternoon.
+
+== talos.spurned_1
+talos neutral: PLEASE STATE YOUR BUSINESS.
+
+== talos.date_1
+talos: Tonight I would like us to stand on this beach and not guard anything.
+you: Just stand?
+talos: I will be off duty. I have been practising the face for it. This is the face.
+It is exactly the same face.
+@game nothing
+@if result == 2
+    talos smile: Nothing was thrown. Nothing was repelled. I believe that was a *perfect* evening.
+@elif result == 1
+    talos: You moved, but I have known cliffs that moved more.
+@else
+    talos laugh: You are not at all well made for this! You are all *springs*!
+@if loved
+    You fall asleep against his ankle, on the side with the nail. He tells you in the morning that he has never felt so safe.
+@else
+    The tern comes back to visit. She sits on *you*. He's extremely proud.

@@ -1,0 +1,7 @@
+name: Gela
+title: the Comic Mask
+kind: thing
+pronouns: she/her
+color: e8b04a
+date: no
+blurb: The laughing half.

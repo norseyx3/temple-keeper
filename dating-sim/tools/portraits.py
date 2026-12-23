@@ -659,9 +659,145 @@ def maron(m):
     return s
 
 
+def talos(m):
+    """Bronze all through, with a tern's nest on one shoulder and the light of the ichor showing at the seams."""
+    skin, dark, glow = "#b9783a", "#6e431c", "#ffd98a"
+    s = up(shoulders(skin, "#8a5626", glow, broad=96, neck=56, bare=True), 20)
+    s += p("M60 1010 C70 800 130 720 230 690 C320 780 480 780 570 690 C670 720 730 800 740 1010 Z", "#a5652c", w=7)
+    s += p("M400 760 V1010 M170 830 C240 900 340 900 392 850 M630 830 C560 900 460 900 408 850", "none", dark, 7)
+    s += "".join(c(x, y, 9, glow, INK, 4) for x, y in ((130, 830), (150, 780), (190, 742), (610, 742), (650, 780), (670, 830), (320, 772), (480, 772)))
+    s += p("M336 480 L322 560 L340 640 M464 480 L478 560 L460 640", "none", INK, 16) + p("M336 480 L322 560 L340 640 M464 480 L478 560 L460 640", "none", glow, 8)
+    s += p("M256 300 C246 180 320 134 400 134 C480 134 554 180 544 300 L536 420 L480 510 H320 L264 420 Z", skin, w=7)
+    s += p("M264 400 L330 420 L344 508 M536 400 L470 420 L456 508", "none", dark, 5) + c(290, 440, 7, dark) + c(510, 440, 7, dark)
+    s += eyes_front(m, "#e88a1c", dark, brow_w=20) + p("M388 316 L376 390 L400 404 L424 390 L412 316", w=6) + blush_front(m, 404) + mouth_front(m, "#8c4a22", 456)
+    s += p("M250 268 C250 160 320 104 400 104 C480 104 550 160 550 268 C500 226 300 226 250 268 Z", "#8a5626", w=7) + p("M380 100 H420 V236 H380 Z", "#c98a44", w=6) + "".join(c(x, y, 7, glow, INK, 3) for x, y in ((290, 214), (330, 194), (470, 194), (510, 214)))
+    # verdigris, and the tern who lives on him
+    s += e(300, 160, 26, 12, "#5a9a86", rot=-30) + e(610, 900, 40, 22, "#5a9a86", rot=20) + e(180, 940, 30, 18, "#5a9a86")
+    s += p("M560 706 C570 748 700 748 712 706 Z", "#a98a52", w=5) + p("M566 716 l40 20 M600 710 l50 24 M640 712 l40 14 M700 714 l-40 22", w=4)
+    s += p("M580 706 C580 660 620 640 652 650 C660 622 700 622 704 648 L742 656 L704 668 C704 700 660 716 580 706 Z", CREAM, w=5) + p("M650 648 C656 616 704 616 706 646 Z", INK, w=3) + c(690, 650, 4, CREAM) + p("M704 650 L744 657 L704 668 Z", "#d9502e", w=4) + p("M560 690 L630 670 L650 700 Z", "#b9bcc0", w=4)
+    return s
+
+
+def kaineus(m):
+    """A young Lapith, bearded, in a crested helmet pushed well back, with a sprig of fir."""
+    skin, hair, bronze = "#bd7a48", "#3a1c10", "#c9922f"
+    s = p("M250 150 C230 20 560 0 600 150 C650 260 640 440 660 600 L590 620 C570 480 580 330 540 220 Z", "#b8391f", w=7) + "".join(p(f"M{300+i*34} {92-min(i,7-i)*10} l{-6+i*4} -46", "none", "#7c1f18", 5) for i in range(8))
+    s += up(shoulders(skin, "#ead8b0", "#29406e", broad=30, neck=18), 50) + up(drape("#29406e", "#e6b63c", 30), 50)
+    s += e(264, 336, 22, 36, skin, INK, 6) + e(536, 336, 22, 36, skin, INK, 6) + face_front(skin)
+    s += p("M272 360 C290 420 330 424 356 418 C384 410 416 410 444 418 C470 424 510 420 528 360 C526 440 500 500 462 530 C430 552 370 552 338 530 C300 500 274 440 272 360 Z", hair, w=5)
+    s += eyes_front(m, "#4a6a8a", hair, brow_w=14) + p(NOSE, w=5) + blush_front(m, 396) + mouth_front(m, "#a04a30", 456)
+    s += p("M262 300 C256 250 270 220 300 214 C340 236 372 206 400 224 C430 206 466 236 500 214 C530 222 544 250 538 300 C520 262 500 250 470 254 C430 246 370 246 330 254 C300 250 280 262 262 300 Z", hair)
+    s += p("M252 236 C240 120 320 70 400 70 C480 70 560 120 548 236 C500 196 300 196 252 236 Z", bronze, w=7) + p("M262 222 C310 184 490 184 538 222", "none", "#f2cf7a", 8) + p("M400 72 V190", w=5)
+    s += p("M350 214 C340 160 300 150 286 172 M450 214 C460 160 500 150 514 172", "none", INK, 6)
+    s += p("M462 372 l34 -26 M470 390 l24 -20", "none", "#8a4a2c", 6)
+    s += p("M214 700 C200 640 214 600 240 566", "none", "#4a3420", 9) + "".join(p(f"M{212+i*3} {690-i*18} l-30 -20 M{212+i*3} {690-i*18} l32 -16", "none", "#3f6a3a", 8) for i in range(8))
+    return s + meander(262, 910, 6, 26, "#29406e", 5)
+
+
+def charon(m):
+    skin, hood = "#8f9aa6", "#2e2a3c"
+    s = p("M90 1010 C90 800 150 700 240 640 C200 520 190 300 260 180 C310 90 490 90 540 180 C610 300 600 520 560 640 C650 700 710 800 710 1010 Z", hood, w=8)
+    s += p("M290 610 C340 680 460 680 510 610 L560 1010 H240 Z", "#4a4560", w=6) + "".join(p(f"M{300+i*50} {680+(20 if 0<i<4 else 0)} L{280+i*60} 1010", w=4) for i in range(5))
+    s += p("M340 460 L330 640 C360 680 440 680 470 640 L460 460 Z", skin) + face_front(skin)
+    s += p("M286 402 C280 470 310 560 400 590 C490 560 520 470 514 402 C490 440 460 424 440 420 C416 412 384 412 360 420 C340 424 310 440 286 402 Z", "#c3c7cc") + "".join(p(f"M{318+i*28} {450+min(i,6-i)*8} q-4 30 {10-i*3} 60", "none", "#7f858e", 5) for i in range(7))
+    s += eyes_front(m, "#c9a83a", "#c3c7cc", brow_w=16) + p("M390 312 C382 368 364 390 376 402 C390 414 410 414 424 402 C436 390 418 368 410 312", w=5) + blush_front(m, 396) + mouth_front(m, "#5f5a72", 462)
+    s += p("M300 354 q26 16 60 4 M500 354 q-26 16 -60 4 M340 216 q60 -14 120 0", "none", "#5f6b78", 4)
+    s += p("M240 640 C200 520 190 300 260 180 C310 90 490 90 540 180 C610 300 600 520 560 640 L512 560 C560 440 552 300 500 220 C460 180 340 180 300 220 C248 300 240 440 288 560 Z", hood, w=7) + p("M288 560 C240 440 248 300 300 220 C340 180 460 180 500 220 C552 300 560 440 512 560", "none", "#8a7fb0", 8)
+    s += p("M150 1010 L196 560", "none", INK, 34) + p("M150 1010 L196 560", "none", "#8a6a44", 22)
+    for i in range(7):  # the fares, on a string
+        x = 300 + i * 33
+        s += c(x, 690 + 46 * (1 - ((i - 3) / 3) ** 2), 17, "#d9b25a", INK, 5) + c(x, 690 + 46 * (1 - ((i - 3) / 3) ** 2), 7, "none", "#8a6a2a", 3)
+    # a very small three-legged dog looking out of the robe
+    s += p("M560 900 C556 850 580 836 596 856 C612 844 640 844 652 856 C670 838 692 852 688 900 C690 950 660 966 624 966 C588 966 560 950 560 900 Z", "#6b4a34", w=6) + c(604, 894, 7, INK) + c(646, 894, 7, INK) + e(625, 916, 13, 9, INK) + p("M625 924 v12 m-14 4 q14 12 28 0", w=4)
+    return s
+
+
+def herma(m):
+    """Both and glad of it: soft beard, long wet hair, water lilies."""
+    skin, hair = "#c98f62", "#26343a"
+    s = ""
+    for i in range(6):
+        for sx in (1, -1):
+            d = f"M{400+sx*70} {190+i*8} C{400+sx*(190+i*16)} 300 {400+sx*(120+i*18)} 480 {400+sx*(170+i*18)} {760-i*26}"
+            s += p(d, "none", INK, 36) + p(d, "none", hair if i % 2 else "#36525a", 27)
+    s += up(shoulders(skin, "#58b0ae", "#efe0ba", broad=16, neck=6), 40)
+    for i in range(3):  # the hem is water
+        s += p("M" + " ".join(f"{'' if j == 0 else 'L'}{120+j*20} {840+i*54+14*math.sin(j*.9+i):.0f}" for j in range(29)), "none", CREAM, 6)
+    s += face_front(skin)
+    s += p("M276 396 C300 440 334 440 358 424 C384 412 416 412 442 424 C466 440 500 440 524 396 C514 460 484 502 456 516 C424 534 376 534 344 516 C316 502 286 460 276 396 Z", "#26343a", w=0, stroke="none", extra='opacity=".32"')
+    s += eyes_front(m, "#2f8a7c", hair, lash=True, brow_w=11) + p(NOSE, w=5) + blush_front(m, 396) + mouth_front(m, "#b04a4a", 450)
+    s += p("M262 320 C246 200 310 140 400 140 C490 140 554 200 538 320 C530 260 500 214 412 196 C330 214 280 250 262 320 Z", hair) + p("M300 226 C330 186 370 174 404 172 M500 226 C470 186 436 174 404 172", "none", "#5f868c", 5)
+    for x, y, k in ((290, 196, 1), (512, 200, .8), (354, 150, .7)):
+        s += f'<g transform="translate({x} {y}) scale({k})">' + "".join(f'<g transform="rotate({a})">' + p("M0 0 C-18 -24 -12 -48 0 -58 C12 -48 18 -24 0 0 Z", "#f0c8d0" if a % 60 else CREAM, w=5) + "</g>" for a in range(-90, 91, 30)) + c(0, -6, 10, "#e6b63c", INK, 4) + p("M-54 6 C-30 26 30 26 54 6 C30 -2 -30 -2 -54 6 Z", "#5e8a4a", w=5) + "</g>"
+    s += p("M268 424 C260 446 262 458 272 464 C282 456 280 442 268 424 Z M532 424 C540 446 538 458 528 464 C518 456 520 442 532 424 Z", "#5cbab2", w=4)
+    return s
+
+
+def enoptra(m):
+    """A bronze hand mirror; the face is always a little bit the wrong way round."""
+    glass, bronze = "#a9c4c8", "#c9822a"
+    s = p("M352 640 H448 L474 1010 H326 Z", bronze, w=8) + meander(350, 860, 3, 26, "#f2cf7a", 5) + p("M352 640 C300 700 260 680 256 730 C300 760 350 740 400 700 C450 740 500 760 544 730 C540 680 500 700 448 640 Z", "#a5652c", w=7)
+    s += c(400, 350, 312, bronze, INK, 9) + c(400, 350, 284, "none", "#7a4a1a", 5) + "".join(c(400 + math.cos(k / 12 * math.pi) * 298, 350 + math.sin(k / 12 * math.pi) * 298, 7, "#f2cf7a", INK, 3) for k in range(24))
+    s += c(400, 350, 262, glass, INK, 7) + p("M210 250 L320 120 M190 320 L250 250 M560 570 L620 490", "none", "#d9e8ea", 16)
+    s += f'<g transform="translate(400 356) scale(.92) translate(-400 -330)">' + p("M270 300 C262 190 320 150 400 150 C480 150 538 190 530 300 C528 390 500 440 462 480 C436 508 420 520 400 520 C380 520 364 508 338 480 C300 440 272 390 270 300 Z", "#cfdfe0", w=5)
+    s += eyes_front(m, "#8a5a9a", "#5f6b78", lash=True, brow_w=9) + p(NOSE, w=5) + blush_front(m) + mouth_front(m, "#a85f7a", 450)
+    s += p("M262 316 C240 180 320 128 420 134 C520 140 566 210 536 330 C520 270 470 226 380 216 C330 240 290 260 262 316 Z", "#8a9aa6", w=6) + p("M300 226 C350 170 430 160 490 206", "none", "#d9e8ea", 7) + "</g>"
+    return s + p("M480 118 l24 40 l-10 34 l22 30", "none", "#5f7a80", 5)
+
+
+def one_mask(m, comic):
+    """One theatre mask, drawn round (400, 330)."""
+    col, hair = ("#e8b04a", "#b8391f") if comic else ("#dfe0dc", "#29406e")
+    s = p("M250 300 C230 170 320 110 400 110 C480 110 570 170 550 300 C556 420 500 560 400 570 C300 560 244 420 250 300 Z", col, w=8)
+    s += eyes_front(m, "#5a2a1a", hair, y=296, brow_w=15) + p("M390 320 C384 370 370 390 384 402 C394 408 406 408 416 402 C430 390 416 370 410 320", w=6) + blush_front(m, 400)
+    if m in ("surprised",):
+        s += e(400, 476, 34, 40, INK, INK, 6)
+    elif comic:
+        k = {"laugh": 1.25, "smile": 1.1, "sad": .6, "angry": .7}.get(m, .9)
+        s += p(f"M300 {446-14*k:.0f} C340 {470} 460 {470} 500 {446-14*k:.0f} C490 {446+80*k:.0f} 440 {452+90*k:.0f} 400 {452+90*k:.0f} C360 {452+90*k:.0f} 310 {446+80*k:.0f} 300 {446-14*k:.0f} Z", INK, w=8)
+    else:
+        k = {"sad": 1.2, "smile": .55, "laugh": .5, "shy": .7}.get(m, .9)
+        s += (p(f"M320 {500+20*k:.0f} C330 {470-40*k:.0f} 470 {470-40*k:.0f} 480 {500+20*k:.0f} C450 {492} 350 {492} 320 {500+20*k:.0f} Z", INK, w=8) if m not in ("smile", "laugh") else p("M336 456 C360 500 440 500 464 456 C430 470 370 470 336 456 Z", INK, w=8))
+    if comic:
+        s += curls([(252 + i * 33, 176 - 74 * (1 - ((i - 4.5) / 4.5) ** 2)) for i in range(10)], hair, 30)
+    else:
+        for i in (0, 1, 2, 6, 7, 8):   # parted in the middle
+            x = 256 + i * 36
+            y = 180 - 74 * (1 - ((i - 4) / 4) ** 2)
+            d = f"M400 90 C{(400+x)/2:.0f} 80 {x} {y-30:.0f} {x+(i-4)*14} {y+90+abs(i-4)*70:.0f}"
+            s += p(d, "none", INK, 34) + p(d, "none", hair, 24)
+    return s
+
+
+def ribbon(col, sx):
+    X = lambda v: 400 + sx * v
+    return p(f"M{X(150)} 300 C{X(260)} 340 {X(200)} 520 {X(270)} 640 C{X(300)} 760 {X(220)} 800 {X(270)} 940", "none", INK, 26) + p(f"M{X(150)} 300 C{X(260)} 340 {X(200)} 520 {X(270)} 640 C{X(300)} 760 {X(220)} 800 {X(270)} 940", "none", col, 16)
+
+
+def gela(m):
+    s = ribbon("#e6b63c", 1) + ribbon("#b8391f", -1) + up(shoulders("#e8b04a", "#b8391f", "#e6b63c", broad=6), 0)
+    s += "".join(p(f"M{x} {y} l18 26 l-18 26 l-18 -26 Z", "#e6b63c", w=5) for x, y in ((200, 800), (290, 860), (400, 830), (510, 860), (600, 800), (240, 930), (350, 940), (460, 940), (560, 930)))
+    return s + f'<g transform="rotate(6 400 400)">{one_mask(m, True)}</g>'
+
+
+def threna(m):
+    s = ribbon("#8f9ad0", 1) + ribbon("#29406e", -1) + up(shoulders("#dfe0dc", "#29406e", "#cfd6f2", broad=6), 0)
+    s += "".join(p(f"M{x} {y} C{x-16} {y+24} {x-14} {y+38} {x} {y+42} C{x+14} {y+38} {x+16} {y+24} {x} {y} Z", "#cfd6f2", w=5) for x, y in ((200, 800), (290, 860), (400, 830), (510, 860), (600, 800), (240, 930), (350, 940), (460, 940), (560, 930)))
+    return s + f'<g transform="rotate(-5 400 400)">{one_mask(m, False)}</g>'
+
+
+def masks(m):
+    """The pair of them on one nail, for the frieze."""
+    other = {"laugh": "shy", "sad": "surprised"}.get(m, m)
+    s = "".join(p(d, "none", INK, 26) + p(d, "none", col, 16) for d, col in (("M400 60 C200 120 60 260 90 700", "#29406e"), ("M400 60 C560 40 760 200 730 620", "#b8391f"), ("M400 60 C330 300 420 560 330 960", "#8f9ad0"), ("M400 60 C470 300 380 640 480 940", "#e6b63c")))
+    s += f'<g transform="translate(-90 270) scale(.96) rotate(-12 400 330)">{one_mask(other, False)}</g>'
+    return s + f'<g transform="translate(130 0) scale(.96) rotate(10 400 330)">{one_mask(m, True)}</g>' + c(400, 58, 16, "#8b8f93", INK, 5)
+
+
 CAST = dict(manto=manto, hermes=hermes, ligeia=ligeia, sthenno=sthenno, arges=arges, asterion=asterion, zeus=zeus, poseidon=poseidon, doros=doros,
             pyle=pyle, elaia=elaia, mitos=mitos, keramis=keramis, thronos=thronos, kline=kline, aithe=aithe, mene=mene,
-            stoa=stoa, keraunos=keraunos, podarge=podarge, phix=phix, naus=naus, echo=echo, nikias=nikias, aspis=aspis, maron=maron)
+            stoa=stoa, keraunos=keraunos, podarge=podarge, phix=phix, naus=naus, echo=echo, nikias=nikias, aspis=aspis, maron=maron,
+            talos=talos, kaineus=kaineus, charon=charon, herma=herma, enoptra=enoptra, gela=gela, threna=threna, masks=masks)
 
 
 def svg(who, mood):

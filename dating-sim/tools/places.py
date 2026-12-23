@@ -3,7 +3,7 @@
   python3 tools/places.py [name ...]   -> art/places/<name>.png (1600x900)
 """
 import math, pathlib, random, sys
-from portraits import p, c, e, meander, raster, INK, CREAM
+from portraits import enoptra, masks, p, c, e, meander, raster, INK, CREAM
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "art" / "places"
 W, H = 1600, 900
@@ -84,6 +84,7 @@ def dorm():
     for x, col in ((90, "#a8433a"), (560, "#2f6f6d")):
         s += p(f"M{x} 690 V560 H{x+380} V690 M{x} 560 V500 C{x} 470 {x+60} 470 {x+60} 500 V560", "none", BLACK, 18) + p(f"M{x+8} 556 C{x+100} 524 {x+300} 524 {x+374} 556 L{x+382} 640 H{x+4} Z", col, INK, 6) + meander(x + 20, 600, 11, 24, CREAM, 4) + p(f"M{x+16} 548 C{x+20} 500 {x+110} 500 {x+118} 546 Z", CREAM, INK, 6)
     s += p("M80 300 H520 M640 300 H980", "none", BLACK, 14) + "".join(vase(x, 294, .5, k) for x, k in ((130, CLAY), (220, "#d9b27a"), (330, CLAY), (700, "#d9b27a"), (900, CLAY)))
+    s += '<g transform="translate(1444 296) scale(.18)">' + enoptra("neutral") + "</g>"
     return s + p("M1180 690 V560 H1500 V690 M1150 560 H1530", "none", BLACK, 16) + brazier(1450, 552, .5) + p("M1220 552 l60 -30 l70 22 l-20 14 Z M1330 548 l40 -26 l34 26 Z", CLAY, INK, 4) + f
 
 
@@ -162,6 +163,7 @@ def hall():
     s += c(800, 370, 104, "#e6b63c", INK, 8) + p("M800 290 L770 370 H804 L782 450 L846 350 H812 L836 290 Z", CREAM, INK, 5)
     for x in (190, 1000):
         s += p(f"M{x} 690 V590 H{x+400} V690", "none", BLACK, 16) + p(f"M{x-30} 560 H{x+430} V592 H{x-30} Z", "#8a5a34", INK, 6) + vase(x + 60, 556, .5) + vase(x + 340, 556, .42, "#d9b27a") + p(f"M{x+140} 556 C{x+150} 590 {x+270} 590 {x+280} 556 Z", CLAY, INK, 5) + "".join(c(x + 165 + i * 22, 546 - (i % 2) * 12, 14, k, INK, 3) for i, k in enumerate(("#8c2f5a", "#6d7d38", "#8c2f5a", "#c9922f", "#6d7d38")))
+    s += '<g transform="translate(196 296) scale(.25)">' + masks("neutral") + "</g>"
     return s + brazier(800, 700, .9) + f
 
 

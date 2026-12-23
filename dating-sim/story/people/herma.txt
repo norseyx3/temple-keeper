@@ -1,0 +1,158 @@
+name: Hermaphroditos
+title: god of the spring
+kind: god
+pronouns: they/them
+place: grove
+spot: 640 338 344 430
+color: 7cc8c0
+glimpse: Someone in the pool, up to the elbows in lilies
+blurb: Two in one, and perfectly happy about it. Intersex, unhurried, a flirt. Would like people to stop calling them a metaphor.
+
+== herma.1
+You bend down to the pool to fill a jar. The pool says "Cold hands," and somebody sits up in it, streaming with water, with lilies in their hair.
+herma laugh: Sorry! I love doing that. Go on. Scream if you like. It's good for the frogs.
+* Scream.
+    @mischief
+    @love
+    You scream. It rings all round the grove. Four frogs join in.
+    herma laugh: Oh, *lovely*! From the *stomach*!
+* You're in my drinking water.
+    @wit
+    herma: I *am* your drinking water. How've you been finding me?
+* Are you all right in there?
+    @warmth
+    @trust
+    herma smile: I'm *wonderful* in there. Nobody ever asks. Come and put your feet in.
+herma: Hermaphroditos. It's a bit much, I know. I got a name from each of my parents, and neither of them would budge. Herma's fine.
+herma: And before you wonder: *both*, darling. Since I was fifteen. A bit of each, all of me, all the time. I'll take "they".
+* {name}. I'll take "{they}".
+    @love
+    herma: How do you do! Isn't it nice when it's just part of the hello?
+* That must have been hard.
+    @spite
+    herma neutral: Mm. People do rather hope so.
+* You've got a frog in your hair.
+    @mischief
+    @trust
+    herma: That's Salamakis. She goes where I go. It's a long story and she tells it badly.
+
+== herma.2
+herma: Do you know how many poets I've had down here? They sit just there. They look at me for *ages*. And then they write something about the unity of the soul.
+herma: I was eating a pear.
+* What did you want them to write?
+    @trust
+    @love
+    herma: "They had a nice pear." That's all. "Their hair was wet, and they'd got a good laugh. They didn't half go on about frogs."
+* I'd have written about the pear.
+    @wit
+    @love
+    herma laugh: You *would*! I can tell! You're a pear person!
+* But you *are* sort of a symbol, though.
+    @spite 2
+    herma neutral: Yes. And you're sort of a chair. I expect that somebody could sit on you.
+herma: They built me a statue in Rome. Lying down. Everybody walks round to the other side, and then they *gasp*. I've seen it. I went in a hat.
+* Did you gasp?
+    @mischief
+    @love
+    herma laugh: I did! They'd got my *bottom* wrong!
+* Was it horrible?
+    @warmth
+    @trust 2
+    herma: ...A bit. There was a girl there, about fifteen. She didn't gasp. She stood and looked for such a long time. Then she put her shoulders back and she went out like a *queen*.
+    herma smile: So I let them keep it up. It's for her. The rest of them can gasp.
+
+== herma.3
+It's the middle of the night, and hot. There's a light under the water. You've got your feet in the pool, and Herma's got their elbows on the edge.
+herma: The story goes that a nymph fell in love with me, and held on, and prayed we'd never be parted. And I came out like this, and I cursed the water.
+herma: That's a poet's version. Shall I tell you mine?
+* Yes. Take your time.
+    @trust 2
+    herma: I was fifteen and I'd never fitted. I got into the pool. And I looked down, and there I *was*. That's it. Nobody did it to me. I'd just never been anywhere quiet enough to notice.
+    herma: Salamakis was there. She lent me a towel. She's been furious about the poem ever since.
+* Only if there are frogs in it.
+    @mischief
+    @love 2
+    herma laugh: There's *so many* frogs in it!
+    They tell it. There are. Underneath the frogs there's somebody who's fifteen, and looks down into the water, and thinks, *oh, hello, it's you.*
+herma: I didn't curse the water. I *blessed* it. I said, "Anybody who gets into this, let them see what's there." That's all it does. It isn't magic. It's just clean.
+* Get in.
+    @courage
+    @love 2
+    You get in, robe and all. It's cold, and then it isn't. You look down. There you are.
+    herma shy: Hello, you.
+* Not tonight. But I'm glad it's here.
+    @trust
+    herma smile: It'll keep. It's a *spring*.
+@if kaineus.met
+    herma: Kaineus came down once and stood there, just there, in *full armour*. He looked for about a minute. He said, "Yep." And he went home.
+
+== herma.4
+herma: I'll tell you what I'm no good at. People come here to be *changed*. They have a good cry, and I give them a lily, and off they go, all new. And I wave.
+herma sad: I'm very good for people. I'm like a fortnight at the seaside. Nobody ever stays into the autumn.
+* I like autumn.
+    @love 2
+    herma: There's leaves in me in autumn. I go brown.
+    you: Good.
+* Do you ask them to?
+    @wit
+    @trust 2
+    herma surprised: I say, "Go on, then, off you go, you look marvellous!"
+    you: So, no.
+    herma laugh: Oh, *no*. Oh, I shoo them, don't I? I stand here and I *shoo* them!
+* Well, you're a lovely place to visit.
+    @spite
+    herma neutral: So it says on the sign.
+@if elaia.met
+    elaia: I've been here for four hundred autumns, and you've never waved *me* off.
+    herma laugh: You're a *tree*, Elaia!
+    @hide elaia
+
+== herma.5
+There's a stool by the pool, a proper one, with a cushion. There's a second towel hanging on the branch. They've put a jar of flowers out, and moved it, and moved it back. You can see the rings.
+@if spite >= 2
+    herma neutral: I'd set out a chair. And then I remembered how you looked at me, like someone looking for the plaque. I'm sorry. I think I'd rather it was the frogs.
+herma: I'm not going to say, "Off you go." I've been practising. I'm going to say the other one.
+* What's the other one? [if love >= 4]
+    herma shy: "Stay for the leaves."
+    You hang your cloak over the second towel. They look at it, hanging there, as if it was the best line anybody ever wrote.
+    herma: I'm going to kiss you now, and I'd like you to know that it isn't a *metaphor* for anything.
+    It isn't. It's wet, and it tastes of pear.
+    @ending love
+    Behind you, all the frogs go off at once.
+* Take the stool. Tell them about your day. [if trust >= 2]
+    herma smile: You brought a book. You've brought a book and a *sandwich*. That's somebody who's *staying*.
+    @ending friend
+    They read over your shoulder, and drip on it.
+* I only came for some water.
+    herma: Of course you did! Jar's there. Off you... 
+    @ending spurned
+    herma sad: Off you go, then. You look marvellous.
+
+== herma.love_1
+herma: I've gone brown! Look! There's a leaf in my *ear*! And you're *still here*!
+
+== herma.love_2
+The frogs have worked out your name. They do it at dusk, in parts. Salamakis conducts.
+herma smile: I didn't *teach* them it. I only say it a lot.
+
+== herma.friend_1
+herma: Your stool's got moss on it. That means it lives here now.
+
+== herma.spurned_1
+herma neutral: Water's fine. Help yourself.
+
+== herma.date_1
+herma: The frogs want an accompanist. I've told them you play. *Do* you play?
+you: Not really.
+herma laugh: That's all right, they don't really *sing*!
+@game lyre
+@if result == 2
+    herma surprised: They got to the *end*! They've never got to the end! Salamakis is in *tears*!
+@elif result == 1
+    herma smile: The third frog came in early. It wasn't you. He *always* does.
+@else
+    herma laugh: Was that the *overture*? I loved it! I've no idea what it was!
+@if loved
+    You swim back through the stars. They're only in the water, but there's just as many of them.
+@else
+    They give you a lily for your hair, and they don't tell you off you go. They say, "Same again tomorrow?"

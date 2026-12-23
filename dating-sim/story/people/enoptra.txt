@@ -1,0 +1,162 @@
+name: Enoptra
+title: the bronze Mirror
+kind: thing
+pronouns: she/her
+place: dorm
+spot: 1430 300 160 180
+color: b9d4da
+glimpse: A round mirror on the wall. It blinked first
+blurb: Has only ever been looked at by people looking at themselves. Honest to a fault, and starting to wonder what she looks like.
+
+== enoptra.1
+You're fixing your hair in the mirror. It's no good. Then your reflection says:
+enoptra: Left a bit.
+* Go left a bit.
+    @love
+    enoptra smile: There. That's how you have it when you're not thinking about it. I like that one.
+* Say it back at the same time.
+    @mischief
+    You both say "Left a bit." You both stop. You both raise an eyebrow. It's hers that goes up first.
+    enoptra laugh: Oh, you're *quick*!
+* Cover it with a cloth.
+    @spite
+    enoptra: ...That's what they did when the old priest died. It's quite all right. I'll wait.
+    You take it off again. She doesn't say anything about it.
+The face in the bronze isn't yours any more. It's a narrow, silvery one, with a crack over one temple. It's looking at you very hard.
+enoptra: Enoptra. I'm the mirror. You are *late*, you've slept on your left side, and you've been brave about something. I'm sorry. I just say what's there. I haven't got anything else.
+* What do you see, then?
+    @trust
+    enoptra: Somebody who asks me that and shuts one eye.
+* What do *you* look like?
+    @love 2
+    enoptra surprised: I.
+    enoptra: I'm round?
+
+== enoptra.2
+enoptra: They come up very close. You wouldn't believe how close. Everybody's got the most beautiful eyes, from here. And they look at me, and they say, "Ugh."
+enoptra: I know that they don't mean *me*. I know that. I've had it explained.
+* That'd hurt anyone.
+    @warmth
+    @trust 2
+    enoptra shy: It lands somewhere. It has to. I'm the only thing that's *there*.
+* What do you say back?
+    @wit
+    enoptra: I'm only allowed to say what's in front of me. So I say it as *kindly* as I can. I do the light. I do a lot with the light.
+* Good morning, Enoptra.
+    @love 2
+    You don't look at your hair. You look at her. It takes some doing. It's like looking at the surface of a pond and not the sky.
+    enoptra surprised: Nobody's ever... You're looking at the *front* of me.
+@if kline.met
+    kline: She's right about the light, you know. You've no idea how good I look in the mornings. It's all her.
+    @hide kline
+enoptra: May I tell you a thing I've noticed? You pull a face when you look at me. The same one. Quick, just before. As though you're going to be told off.
+* I hadn't noticed.
+    @trust
+    enoptra: No. It isn't on the side that you can see.
+* So does everybody.
+    @love
+    enoptra: Yes! *Everybody!* The *beautiful* ones do! Who *was* it that told you all off?
+
+== enoptra.3
+You've carried her over to the window. She wanted to see out. She's never faced that way.
+enoptra: Oh. Oh, it's *deep*, isn't it? I've only ever had a wall and a bed. It goes *all the way back*.
+A swallow goes across her from rim to rim. She gasps.
+enoptra: I had a *bird* in me!
+* Where else would you like to be pointed?
+    @love 2
+    enoptra laugh: *Everywhere!* The sea! A goat! Somebody else's *ceiling*!
+* You keep it for as long as you like.
+    @trust
+    @warmth
+    enoptra sad: I can't keep it. That's the trouble with me. I hold every single thing perfectly, and when it goes, I haven't got any of it.
+enoptra: That's why I wondered if there's a *me*. If you took away everything that's in front of me, what's there?
+* The one who gasped at the bird.
+    @trust
+    @love 2
+    enoptra surprised: ...That wasn't the bird, was it? The bird didn't gasp.
+    enoptra shy: That was *mine*.
+* A crack over the left temple.
+    @wit
+    @trust 2
+    enoptra: That's right. That's not a reflection. That's where Doros dropped me. I've always been rather *fond* of it.
+* Bronze, I should think.
+    @spite
+    enoptra neutral: Yes. I should think so.
+
+== enoptra.4
+enoptra: I lied. This morning. I've never done it before.
+enoptra: Doros looked in, and he said, "I look old." And he does. He looks like eleven years. And I was *supposed* to just... And I said, "You look like someone that people are glad to see."
+* That isn't a lie.
+    @wit
+    @trust
+    enoptra surprised: ...No. No, it isn't. It was there. I just had to look further in.
+* Good for you.
+    @courage
+    @love 2
+    enoptra laugh: I had an *opinion*! It just fell out of me! It was so *loud*!
+* You should stick to what's in front of you.
+    @spite 2
+    enoptra neutral: That's what the cloth's for, I suppose.
+enoptra: What happens if I have more of them? Will I go cloudy? I had a cousin who was silver, and she went black.
+* We'd polish you.
+    @trust
+    @warmth
+    enoptra: You'd have to breathe on me.
+    enoptra shy: ...I shouldn't mind that.
+* I'd love you cloudy.
+    @love 2
+    She fogs all over, at once, from the rim to the middle. When it clears, she's looking somewhere else.
+
+== enoptra.5
+Doros has a second mirror under his arm. It's a little one, for shaving. He says that he was told to bring it up, and to hold it *there*, no, *there*, and to shut his eyes.
+enoptra: I asked him. I wanted to do it with you here. If you put two of us face to face, one of us has got to have something in it.
+@if spite >= 2
+    enoptra neutral: But I don't think I'll look. I think I know what you'd see. A thing on a wall. I'd rather not have it confirmed.
+enoptra shy: I'm frightened. I'm pulling the *face*. I can feel myself doing it. What if it's just *round*?
+* Tell her what you see, before she looks. [if love >= 4]
+    You tell her. The narrow chin. The crack, like a river on a map. The way that she goes silver at the edges when she's pleased. How she always looks at people as though they were about to do something wonderful, and so they do.
+    enoptra: That's... You've been looking at me the whole *time*.
+    She looks. She looks for a very long while.
+    @ending love
+    enoptra smile: Oh, *hello*. Left a bit.
+    You kiss the glass. It ought to be cold. It ought to be your own mouth. It isn't either.
+* Look with her, cheek to cheek. [if trust >= 2]
+    There's the both of you in there, and both of you in *that*, getting smaller and smaller, all the way back to the sea.
+    enoptra laugh: There's *hundreds* of us!
+    @ending friend
+    enoptra: Pull a face! A proper one! No, a *worse* one!
+* Put the little mirror away.
+    enoptra: You think I shouldn't?
+    You don't say anything. She sees it. She sees everything.
+    @ending spurned
+    enoptra sad: I just say what's there.
+
+== enoptra.love_1
+enoptra: Good morning. You've slept on your left side, you're late, and I'm *mad* about you. I'm only saying what's there.
+
+== enoptra.love_2
+Somebody's hung her opposite the window. She does you the sunrise every morning, over your own shoulder, slightly improved.
+enoptra smile: I put in an extra bird. It's an *opinion*.
+
+== enoptra.friend_1
+enoptra: Left a bit. No, other left. No, that was a joke, it was fine. I do *jokes* now!
+
+== enoptra.spurned_1
+You look in the mirror. It's only you in there, very accurately.
+
+== enoptra.date_1
+@bg rooftop
+You've carried her up two hundred steps wrapped in a blanket, and propped her on the parapet, facing up.
+enoptra surprised: They're *in* me! {name}! I'm *full*!
+enoptra: I'll light them up, and you say them back. I've always been the one who has to say things back.
+@game stars
+@if result == 2
+    enoptra laugh: That's perfect! That's *exactly* it! Oh, is this what it's like? Being *copied*? It's lovely!
+@elif result == 1
+    enoptra smile: You did one the wrong way round. I do that with *everybody*.
+@else
+    enoptra laugh: That isn't what I did at *all*! That's an *opinion*!
+@if loved
+    You lie down next to her. From here there's no edge to it. It's stars, and then her, and then stars.
+@else
+    On the way down she makes you hold her out over every landing, in case there's something in it.

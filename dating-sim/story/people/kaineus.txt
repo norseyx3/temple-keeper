@@ -1,0 +1,161 @@
+name: Kaineus
+title: the man no blade can cut
+kind: mortal
+pronouns: he/him
+place: throne
+spot: 1190 338 344 430
+color: d0a060
+glimpse: A hero, waiting to be seen, trying not to look like it
+blurb: Asked a god to make him who he was, and got it. A trans man, a legend, and awful at being looked after.
+
+== kaineus.1
+There's a man in the throne room in full armour, sitting on the bottom step with his helmet pushed back. He's eating an apple with great concentration.
+kaineus: I've an appointment. I've had it since I died. There's a queue, apparently.
+* There's nobody else here.
+    @wit
+    kaineus laugh: I *know*! I've been wondering what's so slow about it!
+* You're *Kaineus*. You fought the centaurs.
+    @love
+    kaineus shy: I did. They fought me, mostly. I just wouldn't fall over.
+* Do you need somewhere to stay?
+    @trust
+    @warmth
+    kaineus surprised: ...People generally ask me for the story first.
+kaineus: Kaineus. Lapith, king for a bit, sailed with Jason, didn't care for it. You'll have heard I can't be cut. It's true. You'll have heard about the other part as well.
+* I heard that you used to be called something else.
+    @spite
+    kaineus neutral: I used to be called something *wrong*. It's a short story. That was all of it.
+* I heard that you asked for what you wanted, and you got it.
+    @love 2
+    kaineus surprised: ...
+    kaineus smile: Yes. That's exactly how it goes. Most of them tell it the long way round.
+* What other part?
+    @trust
+    kaineus: That everybody took me for a girl, and I told a god that they'd got it wrong. He owed me. So he fixed it, and he threw in the skin as well.
+    kaineus smile: Best day of my life. Beard came in by the *evening*.
+    @if stoa.met
+        From the gallery, faintly, comes a deep, approving "Hm."
+
+== kaineus.2
+He's sharpening a sword. It's as sharp as it'll go. It was as sharp as it'd go an hour ago.
+kaineus: I can't be hurt. So I went in first. You see? It's only sense. If there was a door, I'd be the one to go through it.
+* Every time?
+    @trust
+    kaineus: Well, who else? They'd *bleed*.
+* Did anybody ever go in with you?
+    @love
+    kaineus: What for?
+    you: Company.
+    He stops sharpening.
+* That sounds very useful to everyone.
+    @wit
+    @trust
+    kaineus: It was. I was. I was the most useful man in Thessaly.
+kaineus: Do you know what they did, in the end? The centaurs. They couldn't cut me. So they piled trees on me. Whole fir trees. One after another, till the ground gave. I was standing *up*, the whole way down.
+* I'm so sorry.
+    @warmth
+    @trust
+    kaineus: You needn't be. It's a very good story. It goes down well at dinners.
+    kaineus sad: I still don't like it when people pile up blankets.
+* Is that a fir twig?
+    @love 2
+    kaineus: It was in my hair, when I got here. I kept it. It's not the *tree's* fault.
+* I'd have liked to see it.
+    @spite
+    kaineus neutral: Yes. They sold food.
+
+== kaineus.3
+kaineus: Arges says I've to have my shoulder rubbed. I said there's nothing wrong with it. They said, "It's up by your ear."
+kaineus: Nothing gets through the skin, so I never thought that there'd be anything *under* there.
+* I could do it. If you'd like.
+    @love
+    @trust
+    kaineus shy: I'd. Hm. You'd need to tell me first where you're going to put your hands.
+    You tell him, every time, before you move. It takes most of the afternoon. About halfway down his left shoulder something lets go that's been holding since Thessaly.
+    kaineus surprised: *Oh*. That's been there since the *trees*.
+* You could just admit that it hurts.
+    @wit
+    @trust 2
+    kaineus: It doesn't *hurt*. I can't be...
+    kaineus surprised: It *hurts*! {name}! It's been hurting for *ages*!
+* Do you ever miss being cut?
+    @courage
+    kaineus: Nobody's ever asked me that.
+    kaineus: I miss somebody going to fetch a bandage.
+@if herma.met
+    Someone's left a jar of something on the step. It smells of water lilies. There's a note: *for the shoulder, you proud thing. H.*
+    kaineus smile: That's from the pool. We go back a bit. It's nice to know somebody who doesn't need the footnotes.
+
+== kaineus.4
+You find him in the doorway of the Dormitory. He's looking at the beds. He's looking at them the way you'd look at a river in flood.
+kaineus: I sleep on the floor. By the door. In case.
+* In case of what?
+    @trust
+    kaineus: I've never let it get so far as a *what*.
+* Then I'll sleep on the other side of the door.
+    @love 2
+    @courage
+    kaineus: You *can* be hurt!
+    you: Yes. So could everybody who ever went in behind you.
+    kaineus surprised: ...That's not how I'd. I've never thought about who was *behind* me as being *brave*.
+* Take the bed. I'll take one blanket off for you.
+    @warmth
+    @trust 2
+    @love
+    You take the blankets off till there's only one. You leave the window open, so he can see the sky the whole time.
+    kaineus: No trees.
+    you: No trees.
+kaineus: The gods made me so nothing could touch me. I was *so happy* about it. I'd do it again tomorrow. I'd only ask, this time, if there was a way of being the one without the other.
+
+== kaineus.5
+kaineus: They called my name. Just now. The appointment. "The hero Kaineus may approach and state what he's owed."
+you: What did you say?
+kaineus laugh: I said I'd come back after lunch!
+@if spite >= 2
+    kaineus neutral: I'd half thought of asking you in with me. But I've noticed that you like the story better than me. Most do.
+kaineus: I'd a speech. A statue, a constellation. I've been polishing it since I died. And I got up to the step and I thought, I don't want to be *owed*.
+* What do you want? [if love >= 4]
+    kaineus shy: I want to go in *second*. Somewhere. Anywhere. A *bakery*. I want you to go in first, and I'll come in after, and somebody'll say, "And who's this?"
+    There's a pantry just off the throne room. You go in first. You hold the door.
+    you: This is Kaineus. He's with me.
+    @ending love
+    kaineus laugh: I *AM*! I'm with {them}! Did you hear that, you cheeses?
+    He kisses you among the cheeses. He tells you beforehand exactly where he's going to put his hands.
+* Ask for a chair at the table. A plain one. [if trust >= 2]
+    kaineus smile: With my name on it?
+    you: Without. Just yours because it's where you sit.
+    @ending friend
+    kaineus: You know, I had a *constellation* picked out. I like yours better.
+* You should ask for the statue. You've earned it.
+    kaineus: Yes. That's what a hero'd do.
+    @ending spurned
+    kaineus neutral: Thank you. You've been very useful.
+
+== kaineus.love_1
+kaineus: I stubbed my toe! It didn't break the skin, but I told *everyone*. Three people fetched me a cushion!
+
+== kaineus.love_2
+He's asleep in the middle of the bed, right in the middle, starfished, with the door wide open. You go round to the other side and shove.
+kaineus smile: ...going in second...
+
+== kaineus.friend_1
+kaineus: I've got a chair. It's got a wobble. Don't you *dare* let Arges fix it.
+
+== kaineus.spurned_1
+There's a statue of him now, on the landing. It's very fine. He walks past it with his eyes down.
+
+== kaineus.date_1
+@bg forge
+kaineus: I've used a great many swords. It struck me the other day that I've never made *anything*.
+Arges has given you the small anvil, and gone to stand somewhere else in a marked manner. He's making a hinge. He says that a door ought to have a good hinge, if people are going to be coming in and out of it together.
+@game orange
+@if result == 2
+    kaineus laugh: It *swings*! Look at it! It's the best thing I've ever done, and I've killed a *boar*!
+@elif result == 1
+    kaineus smile: Bit stiff. So am I. It'll ease off.
+@else
+    kaineus laugh: What *is* that? Would you go in second through *that*?
+@if loved
+    He burns his thumb on it, very slightly, right through the unbreakable skin. He's thrilled. You kiss it better. He holds out the other one.
+@else
+    He puts it on the kitchen door. For weeks he goes through it for no reason.

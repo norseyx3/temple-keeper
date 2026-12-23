@@ -118,3 +118,35 @@ maron: *GOOD MORNING! THE FROG SAYS IT AS WELL! M. (and frog)*
 @needs lamps >= 5
 It has been delivered by an eagle. The eagle's waiting for a tip.
 zeus: *Acolyte. What does one say to a bed? Asking for a friend. Z.*
+
+== letter.talos
+@needs talos.step >= 3 and not talos.spurned
+It isn't a potsherd. It's a whole pot, unbroken, with one word pressed into the side of it by a very large thumb.
+talos: *HELLO.*
+
+== letter.kaineus
+@needs kaineus.step >= 3 and not kaineus.spurned
+The handwriting's enormous, and very neat.
+kaineus: *They asked at the desk who to write to if something happened to me. I said that nothing does. Then I put your name. K.*
+
+== letter.charon
+@needs charon.step >= 3 and not charon.spurned
+There's a coin tied to this one, and a small wet pawprint.
+charon: *Dog ate your sandal. Coin is for sandal. He is sorry. He is not sorry. C.*
+
+== letter.herma
+@needs herma.step >= 3 and not herma.spurned
+It's on a lily pad. It's still dripping.
+herma: *Tonight is very loud and very green, and you'd like it. There's no moral. H.*
+
+== letter.enoptra
+@needs enoptra.step >= 3 and not enoptra.spurned
+You can't make it out at all, until you hold it up to the mirror.
+enoptra: *That's better. You smiled when you got it. I saw.*
+
+== letter.masks
+@needs masks.step >= 3 and not masks.spurned
+There's two halves to this one. They fit.
+gela: *Knock knock!*
+threna: *Who is there? Ah. No one. It was only ever the wind.*
+gela: *She LIKES you! xx*

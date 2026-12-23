@@ -1,0 +1,198 @@
+name: Gela and Threna
+title: Comedy and Tragedy
+kind: thing
+pronouns: she/her, both of them
+place: hall
+spot: 180 300 230 170
+color: e8b04a
+glimpse: Two theatre masks on one nail
+blurb: Two masks, married for three hundred years. A matched pair looking for a third. You get both or you get neither.
+
+== masks.1
+@hide masks
+There's a pair of theatre masks on the wall, on one nail, nose to nose. One's laughing. One's crying.
+@show gela laugh
+@show threna sad
+gela laugh: Don't look now, darling, but {they} {have} *noticed* us!
+threna sad: So it begins.
+* So what begins?
+    @wit
+    threna: It's too early to say. It's always too early, and then all at once it is too late.
+    gela laugh: She means *hello*!
+* Which one of you's in charge?
+    @mischief
+    @love
+    gela: *Me!*
+    threna: Her. It was the first of my misfortunes.
+    gela smile: She proposed!
+    threna shy: ...It was the second act. One has to do *something*.
+* You both look wonderful.
+    @warmth
+    @love
+    gela surprised: *Both!* {They} said *both*! People always pick!
+    threna surprised: They do always pick.
+gela: Gela! Comedy. This is my wife.
+threna: Threna. Tragedy. We've been on the one nail for three hundred years.
+* That's a long time to be on one nail.
+    @wit
+    @trust
+    gela laugh: You get to know each other's *chins*!
+* Happily?
+    @trust
+    threna: Yes.
+    gela surprised: She said that without a *but*! Write it down!
+
+== masks.2
+@hide masks
+@show gela smile
+@show threna neutral
+gela: We've had a talk. We had it all night. Then I did it again, with voices.
+threna: We should like to be plain about something. In a play it'd come out in the fourth act, by letter, and somebody would drown.
+gela laugh: We *fancy* you!
+threna shy: Collectively.
+* Both of you? Together?
+    @trust
+    gela: We come as a pair, my love! Matched set! You can't do *one* face, you'd fall over!
+    threna: No secrets, and nobody waiting in the wings. If one of us says stop, then we all stop. It's a very *short* tragedy.
+* I'm flattered. Tell me how it'd work.
+    @love
+    @trust
+    threna: On Tuesdays we would weep.
+    gela: On *Wednesdays*...
+    threna: On Wednesdays also, a little.
+    gela laugh: It's mostly holding hands and doing the voices, honestly!
+* I'd only want one of you.
+    @spite 2
+    gela neutral: Ah.
+    threna neutral: They always pick.
+    gela: Well! You said it early. That's manners.
+@if loves >= 2
+    threna: We know that there are others. The bed keeps a *chart*. We've no objection. Every good play's got a chorus.
+
+== masks.3
+@hide masks
+It's late. The hall's dark. You can hear just the one of them. It isn't the one that you'd expected.
+@show gela sad
+gela sad: Oh! It's you. I was. It's nothing! Ha! Did I ever tell you the one about the goose?
+* You're crying.
+    @trust 2
+    gela: I can't do it with the *mouth*, you see. It's painted. I've got to do it round the back.
+* Tell me the one about the goose.
+    @love 2
+    She tells you the one about the goose. It's very funny. About halfway through it stops being about a goose.
+gela: People come to me when they want cheering up. And I *love* it. I do. But I've done four thousand nights, and nobody has ever said, "And how are you, Gela?" They're frightened that I'd *tell* them.
+* And how are you, Gela?
+    @love 2
+    @warmth
+    gela surprised: ...Tired, my darling. I'm a bit tired. Isn't that awful?
+    you: No.
+* What about Threna?
+    @trust
+    gela smile: Oh, she knows. She's awake. She's just letting me have the scene.
+@show threna shy
+threna: I thought that it was going rather well.
+threna: She holds me up when I'm laughing. No one believes that I do. I've a laugh like a door. I do it into her hair.
+gela laugh: It's the best thing in the *world*!
+
+== masks.4
+@hide masks
+@show gela smile
+@show threna smile
+gela: We're putting on a play! It's two pages! There's a part for you!
+You have a look at it. There's a Comedy half and a Tragedy half, and in the middle there's a space, with your name on it, and no lines.
+* What do I say?
+    @trust
+    threna: We couldn't agree. Every time that I wrote you something sad she crossed it out.
+    gela: Every time I wrote you something funny *she cried*!
+* I'll make it up.
+    @courage
+    @love 2
+    gela laugh: *Improvise!* Oh, I've come over all *hot*!
+    threna surprised: With no *script*? But then *anything* might happen.
+    threna shy: ...Anything might happen.
+* You'd be better off with two.
+    @spite
+    threna neutral: Yes. We've heard that review.
+You do it by the light of the brazier. Threna dies beautifully. Gela falls over the body. You're supposed to be mourning, and you get the giggles. It goes right through all three of you, and it won't stop.
+threna laugh: HA!
+It's a terrible noise. It's just like a door.
+@if aithe.met
+    aithe: Is something the *matter* with her?
+    gela laugh: No! NO! That's IT! That's the LAUGH!
+    @hide aithe
+
+== masks.5
+@hide masks
+@show gela shy
+@show threna shy
+There's a second nail in the wall. It's new. It's just underneath theirs, and in the middle. They're both looking anywhere else.
+gela: We had it put in. No reason!
+threna: There's a reason.
+@if spite >= 2
+    threna neutral: But I've read ahead. I don't think that you want what we are. I think you'd like it better if there were less of us.
+threna: This is the part where the messenger comes in, and it's bad news. I've been bracing for it since Thursday.
+gela: And I've got a *joke* ready, in case. It isn't even funny. {name}? What happens?
+* Hang your lamp on the nail. [if love >= 4]
+    It lights the pair of them up from underneath. They've never looked better. They have never, either of them, looked less like masks.
+    @ending love
+    You kiss Gela, and she's crying. You kiss Threna, and she's laughing, right into your ear, like a door. They've got hold of each other's ribbons, and both of them have got hold of you.
+    threna laugh: It's a *comedy*! I've been in a comedy the whole *time*!
+* "Two seats in the front row, every night. One's for me. One's for my coat." [if trust >= 2]
+    gela laugh: A *REGULAR!* Threna! We've got a REGULAR!
+    @ending friend
+    threna smile: I shall look for your coat. I'll do my dying a bit more to the *left*.
+* It's bad news.
+    threna: Yes.
+    gela: Right! So, there's this goose...
+    @ending spurned
+    She can't finish it. Threna does it for her, very gently, without any voices.
+
+== masks.love_1
+@hide masks
+@show threna smile
+@show gela laugh
+threna: I laughed today, in front of the *soup*. People saw.
+gela laugh: Someone went to check the *hinges*!
+
+== masks.love_2
+@hide masks
+@show threna shy
+@show gela smile
+gela: And how are *you*? No, *us* first! We're fine! We're both fine! She's fine in a *minor key*!
+threna: You were gone for an hour. I composed something about it. It's quite short. It's got a happy ending. I didn't know that I *could*.
+
+== masks.friend_1
+@hide masks
+@show gela laugh
+@show threna smile
+gela: There's our coat! Evening, coat!
+threna: The coat was very moved, last night. I could tell.
+
+== masks.spurned_1
+@hide masks
+@show gela neutral
+@show threna neutral
+gela: Evening!
+threna neutral: Exeunt.
+
+== masks.date_1
+@hide masks
+@show gela laugh
+@show threna smile
+gela laugh: It's a *musical*!
+threna: I was not told that it was a musical.
+gela: You're on lyre, my love! She's the ghost! I'm the goose!
+@game lyre
+@if result == 2
+    threna surprised: They're standing *up*. Gela. They're all standing up. Is there a *fire*?
+    gela laugh: That's an *OVATION*, you daft lovely thing!
+@elif result == 1
+    gela smile: We dropped a verse and nobody *noticed*!
+    threna: I noticed. I shall carry it with me.
+@else
+    gela laugh: It fell to *BITS*! That's the best night I've *had*!
+    threna laugh: HA!
+@if loved
+    You carry them home, one on each arm. They're both doing your voice. They argue, all the way back, about which of them does it better.
+@else
+    They sign the programme for you. One says, *With love*. The other says, *Alas, with love*.

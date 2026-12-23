@@ -120,6 +120,18 @@ You touch the taper to the first lamp.
     Aspis has checked all the exits. Then she's come and stood beside you.
 @if maron.close
     Maron's holding a cup of water, very high. He's crying already.
+@if talos.close
+    There's a bronze face at the window. He's had to kneel. He's brought the tern.
+@if kaineus.close
+    Kaineus holds the door for everybody. Then he comes in last, and looks delighted about it.
+@if charon.close
+    Charon's taken the evening off. Monos is asleep in his hood.
+@if herma.close
+    Someone's left wet footprints all the way up from the grove. Herma's wringing out their hair on Thronos.
+@if enoptra.close
+    Enoptra's been carried in, and hung where she can see everyone. For once, it's their faces that she's keeping.
+@if masks.close
+    Gela's crying. Threna's laughing. Nobody corrects them.
 The eighth lamp catches.
 @shake
 All through the mountain, stone remembers it is stone. You hear columns straighten their backs.

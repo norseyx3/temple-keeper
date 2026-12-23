@@ -3,6 +3,20 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.5.0: Ask for both (2026-12-23 12:42Z)
+
+- Six more to date, so 29 in all:
+  - Talos, a bronze giant with a seabird nesting on him. Romantic, not sexual, and that's treated as a perfectly good way to be.
+  - Kaineus, the hero no blade can cut. He's a trans man in the old myths too.
+  - Charon the ferryman, on strike, with a three-legged puppy.
+  - Hermaphroditos, god of the spring, who would like people to stop calling them a metaphor.
+  - Enoptra, the mirror in the Dormitory.
+  - Gela and Threna, the masks of Comedy and Tragedy. They're married. You date both or neither.
+- Each has an evening out, a letter, and a line at the end of the story. Five new overheard conversations.
+- Two people can now stand on either side in a talk.
+- Fixed: stray asterisks in some choices.
+- Now about 34,000 words and 351 scenes.
+
 ## 0.4.0: Evenings out (2026-12-23 12:36Z)
 
 - Once someone loves you, or is your friend, you can go out together. Everybody has their own evening: 23 in all, with different words for lovers and friends.
