@@ -228,7 +228,7 @@ async def test_market_and_titles(bot):
     a, b = Person(1), Person(2)
     cards = own(bot, 1, "zeus", "satyr", "dryad", "harpy", "hoplite", "medusa", "athena")
     for c in cards:
-        await run(bot, "sell", a, card=str(c.id), price=500)
+        await run(bot, "sell", a, card=str(c.id), price=700)
     bot.game._earn(2, 1000)
     view = (await run(bot, "market", b)).last["view"]
     ask = (await press(bot, view, 4, b)).last["view"]

@@ -2,6 +2,11 @@
 
 Newest first. Times are UTC.
 
+## 0.4.1 (2026-12-23)
+
+- Collecting takes longer. In a simulated month, someone who plays a few minutes a day used to find nearly every card. Divine and Primordial cards are rarer now, and a pack costs 300 obols instead of 150.
+- Offering a Divine or Primordial card pays more.
+
 ## 0.4.0 (2026-12-23)
 
 - `/market`, `/sell` and `/unsell`: sell cards to others in your server for obols. A twentieth of the price is kept back.

@@ -50,7 +50,7 @@ footer{padding:20px max(4vw,16px);font-size:14px}footer a{color:var(--gold)}
 <script>const ART={}</script>
 <!--art-->
 <script>{
-const $=i=>document.getElementById(i),R=['mortal','blessed','heroic','divine','primordial'],odds=[580,270,110,34,6],cap=s=>s[0].toUpperCase()+s.slice(1);
+const $=i=>document.getElementById(i),R=['mortal','blessed','heroic','divine','primordial'],odds=[600,275,102,20,3],cap=s=>s[0].toUpperCase()+s.slice(1);
 const show=src=>{$('big').firstChild.src=src;$('big').showModal()};
 $('big').onclick=()=>$('big').close();
 const make=(c,src,deal)=>{const b=document.createElement('button'),i=new Image;b.className='card'+(deal!==undefined?' deal':'');if(deal!==undefined)b.style.animationDelay=deal*.09+'s';else i.loading='lazy';i.src=src;i.alt=c?`${c.name}, ${c.title}`:'Card back';b.append(i);return b};

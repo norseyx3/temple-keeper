@@ -52,7 +52,7 @@ def test_daily_streak(game, clock):
 
 def test_packs_cost_and_promise(game):
     assert len(game.open_pack(1)) == 5  # the free starting pack
-    with pytest.raises(GameError, match="costs 150"):
+    with pytest.raises(GameError, match="costs 300"):
         game.open_pack(1)
     assert game.user(1)["obols"] < g.PACK_PRICE
     game._earn(1, 100_000)
@@ -195,25 +195,25 @@ def test_reminders_come_once_per_draw(game, clock):
 def test_market(game):
     z = give(game, 1, "zeus")
     game._earn(2, 1000)
-    with pytest.raises(GameError, match="at least 350"):
+    with pytest.raises(GameError, match="at least 600"):
         game.sell(1, z.id, 10, 5)
-    game.sell(1, z.id, 400, 5)
-    for blocked in (lambda: game.offer(1, [z.id]), lambda: game.give(1, 2, z.id), lambda: game.sell(1, z.id, 400, 5)):
+    game.sell(1, z.id, 700, 5)
+    for blocked in (lambda: game.offer(1, [z.id]), lambda: game.give(1, 2, z.id), lambda: game.sell(1, z.id, 700, 5)):
         with pytest.raises(GameError, match="on the market"):
             blocked()
     assert game.market(6) == [] and len(game.market(5)) == 1
     with pytest.raises(GameError, match="your own"):
-        game.buy(1, z.id, 400)
+        game.buy(1, z.id, 700)
     with pytest.raises(GameError, match="no longer"):
-        game.buy(2, z.id, 399)
-    with pytest.raises(GameError, match="costs 400"):
-        game.buy(3, z.id, 400)
+        game.buy(2, z.id, 699)
+    with pytest.raises(GameError, match="costs 700"):
+        game.buy(3, z.id, 700)
     before = game.user(1)["obols"]
-    assert game.buy(2, z.id, 400)[1] == 380
-    assert game.copy(z.id).owner == 2 and game.user(1)["obols"] == before + 380
-    assert game.user(2)["obols"] == g.START_OBOLS + 600
+    assert game.buy(2, z.id, 700)[1] == 665
+    assert game.copy(z.id).owner == 2 and game.user(1)["obols"] == before + 665
+    assert game.user(2)["obols"] == g.START_OBOLS + 300
     with pytest.raises(GameError, match="no longer"):
-        game.buy(3, z.id, 400)
+        game.buy(3, z.id, 700)
 
 
 def test_market_cards_are_not_used_as_spares(game):

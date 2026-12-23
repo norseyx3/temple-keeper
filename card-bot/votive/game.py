@@ -18,9 +18,9 @@ from .cards import RARITIES, Card, CardSet
 
 MINUTE, HOUR, DAY = 60, 3600, 86400
 
-ODDS = {"mortal": 580, "blessed": 270, "heroic": 110, "divine": 34, "primordial": 6}
+ODDS = {"mortal": 600, "blessed": 275, "heroic": 102, "divine": 20, "primordial": 3}
 FINISH_ODDS = {"plain": 940, "gilded": 50, "starlit": 10}
-OFFER_VALUE = {"mortal": 5, "blessed": 12, "heroic": 35, "divine": 110, "primordial": 350}
+OFFER_VALUE = {"mortal": 5, "blessed": 12, "heroic": 35, "divine": 160, "primordial": 600}
 FINISH_VALUE = {"plain": 1, "gilded": 2, "starlit": 5}
 
 DRAW_WAIT = 15 * MINUTE
@@ -28,8 +28,8 @@ CLAIM_WAIT = 5 * MINUTE  # between cards taken from other people's draws
 FIRST_PICK = 12  # seconds in which only the drawer may choose
 DRAW_OPEN = 2 * MINUTE
 PACK_SIZE = 5
-PACK_PRICE = 150
-PANTHEON_PACK_PRICE = 250
+PACK_PRICE = 300
+PANTHEON_PACK_PRICE = 450
 PITY = 10  # a Divine or better at least once in this many packs
 WISH_SLOTS = 5
 WISH_CHANCE = 0.06  # chance that a card in your own draw is swapped for a wish of the same rarity
