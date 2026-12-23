@@ -154,7 +154,7 @@ Put them in `art/ui/icons/`. **16x16** is the size to start with. Up to 24x24 wo
 
 - Resources: `gold`, `faith` (templates included). These sit beside the Offerings and Faith numbers and show at whole-number sizes: a 16x16 icon shows at 16, a 24x24 at 24 (best).
 - Tools: `dig`, `sell`
-- Pop-up cards: `hero` (shown when a follower becomes a Hero; 24x24 or 32x32 looks best)
+- Pop-up cards: `hero` (shown when a follower becomes a Hero), and one per relic: `relic_fleece`, `relic_laurel`, `relic_amphora`, `relic_sandals` (24x24 or 32x32 looks best)
 - Rooms and traps: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`, `room_prison`, `room_door`, `room_range`, `room_forge`, `room_sentry`, `bridge`, `room_statue`, `trap_spikes`, `trap_fire`, `trap_boulder`, `trap_gaze`
 - Powers: `lightning_bolt`, `summon_acolyte`
 - Blessings: `blessing_walls`, `blessing_groves`, `blessing_bronze`, `blessing_pilgrims`, `blessing_hearth`, `blessing_anvil`, `blessing_aegis`, `blessing_thunder`

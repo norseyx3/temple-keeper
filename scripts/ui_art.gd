@@ -211,6 +211,8 @@ static func put_icon(b: Button, name: String) -> void:
 ## Every icon name the game looks for, for the art guide and the tests.
 static func icon_names() -> Array:
 	var out := ["gold", "faith", "dig", "sell", "hero"]
+	for id in Config.RELICS:
+		out.append("relic_" + str(id))   # relic cards (v0.4.280)
 	for r in Rooms.INFO:
 		out.append(str(Rooms.INFO[r]["art"]))
 	for p in Powers.INFO:

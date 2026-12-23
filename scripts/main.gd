@@ -3425,6 +3425,7 @@ func on_relic_found(c: Vector2i, id: String) -> void:
 	Effects.ring(self, at, 2.5, Color(1.0, 0.85, 0.3))
 	Effects.pop(self, at + Vector3(0, 1.5, 0), info["name"], Color(1.0, 0.85, 0.35), true)
 	announce("Relic found: %s! (%s)" % [info["name"], info["text"]], Color(1.0, 0.85, 0.35), at)
+	Toast.pop(self, "Relic: " + str(info["name"]), str(info["text"]).left(1).to_upper() + str(info["text"]).substr(1) + ".", UiArt.icon("relic_" + id))   # (v0.4.280)
 
 static var pending_load := {}   # a save to apply when the next level starts
 

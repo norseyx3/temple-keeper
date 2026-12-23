@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.280: Relic cards (iteration)
+- **Relic cards:** finding a relic now slides in a card with its name and what it did, alongside the message. Each relic can show Hya's icon (`relic_fleece`, `relic_laurel`, `relic_amphora`, `relic_sandals` in `art/ui/icons/`, listed in ART_SPEC.md and Art check).
+
 ## v0.4.279: Follow Zeus (iteration)
 - **Follow Zeus:** press Z (Select Zeus) a second time and the camera glides after him as he moves, handy when he leads a march. Panning, dragging the view, clicking the minimap or jumping elsewhere stops it. Listed in the F1 help.
 
