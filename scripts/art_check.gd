@@ -28,6 +28,9 @@ static func entries() -> Array:
 	for n in UiArt.icon_names():
 		var t := UiArt.icon(n)
 		out.append(["Icons", "icons/" + n + ".png", t != null, t])
+	for n in ["lightning", "stone"]:   # (v0.4.277-278)
+		var t := Effects.fx_tex(n)
+		out.append(["Effects", "effects/" + n + ".png", t != null, t])
 	for id in Achievements.LIST:   # (v0.4.276)
 		var t := UiArt.icon("achievement_" + id)
 		out.append(["Achievement icons", "icons/achievement_" + id + ".png", t != null, t])

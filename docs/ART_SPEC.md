@@ -284,11 +284,8 @@ When a Throne breaks, its model tips over.
 | File | What | Size |
 |---|---|---|
 | `art/effects/lightning.png` | Zeus's lightning bolt (his power, storms, Lightning Leap). A tall, thin picture on a transparent background; the game stands it 9 tiles high, always facing the camera, and fades it out. Bright, with no painted glow needed (the game adds the light) | 32x256 is a good start |
+| `art/effects/stone.png` | The stone of a Tidecaller turned to a statue by the Gorgon's Gaze. A seamless stone texture, wrapped all over the statue | 32x32 |
 
-## Coming later (not loadable yet)
+## Anything else
 
-Almost everything can now take your art: tiles, rooms, UI, unit models and furniture models (see **3D models**). Still built only from code shapes, with no file slot yet:
-
-- **Effects:** petrified statues.
-
-Tell Claude when you want to start on one, and the game gets a loader for it first.
+Everything on screen can now take your art: tiles, rooms, UI, unit, furniture and big-piece models, and the effects above. If you spot something still built from code shapes that you want to draw, tell Claude and the game gets a slot for it first.

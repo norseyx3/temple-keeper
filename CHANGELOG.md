@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.278: Gorgon statues (iteration)
+- **Gorgon statues:** a Tidecaller turned to stone by the Gorgon's Gaze now stays where it stood as a pale stone statue of itself, instead of being flung away like a normal death (up to 24 statues at once; the oldest crumble). No more "1000000" damage number over it either. A new slot, `art/effects/stone.png`, textures the statues with Hya's own stone. ART_SPEC.md and Art check list it.
+
 ## v0.4.277: Lightning art slot (iteration)
 - **Lightning art slot:** Zeus's lightning bolt can now use Hya's own picture: `art/effects/lightning.png`, a tall thin image (32x256 is a good start) that the game stands 9 tiles high, always facing the camera, and fades out with the flash of light. Without it the glowing code-built bolt stays. ART_SPEC.md has a new "Effects" section.
 

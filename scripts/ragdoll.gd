@@ -39,6 +39,9 @@ static func power_of(u) -> float:
 static func spawn(u, parent: Node) -> Ragdoll:
 	if u == null or not u.visible or parent == null:
 		return null
+	if u.get("petrified"):
+		statue(u, parent)
+		return null
 	if not Config.RAGDOLLS or not Settings.ragdolls:
 		return _still(u, parent)
 	var r := Ragdoll.new()
@@ -122,6 +125,56 @@ var still := false   # Ragdolls off: the model plays its own die clip where it f
 
 
 ## With Ragdolls off, a model with a `die` clip plays it in place, lies there, then sinks.
+static var statues: Array = []
+const MAX_STATUES := 24
+
+## A Tidecaller turned to stone by the Gorgon's Gaze stays where it stood, as a grey
+## statue (v0.4.278). art/effects/stone.png textures it if Hya draws one.
+static func statue(u, parent: Node) -> Node3D:
+	var src: Array = []
+	if u.model != null and is_instance_valid(u.model):
+		src.append(u.model)
+	else:
+		for c in u.get_children():
+			if c is MeshInstance3D and c != u._hp_bar and not c.has_meta("keep") and c.visible:
+				src.append(c)
+		if u._shapes != null and is_instance_valid(u._shapes):
+			for c in u._shapes.get_children():
+				if c is MeshInstance3D:
+					src.append(c)
+	if src.is_empty():
+		return null
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.85, 0.84, 0.8)
+	stone.roughness = 0.95
+	var pic := Effects.fx_tex("stone")
+	if pic:
+		stone.albedo_texture = pic
+		stone.albedo_color = Color.WHITE
+		stone.uv1_triplanar = true
+		stone.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	else:
+		TileArt.grit(stone, true)
+	var root := Node3D.new()
+	root.name = "Statue"
+	for s in src:
+		var d: Node = s.duplicate()
+		for p in _find_all(d, "AnimationPlayer"):
+			p.get_parent().remove_child(p)
+			p.free()
+		for m in _find_all(d, "MeshInstance3D") + ([d] if d is MeshInstance3D else []):
+			(m as MeshInstance3D).material_override = stone
+		root.add_child(d)
+	root.position = u.position
+	root.rotation.y = u.rotation.y
+	parent.add_child(root)
+	statues.append(root)
+	while statues.size() > MAX_STATUES:
+		var old = statues.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+	return root
+
 static func _still(u, parent: Node) -> Ragdoll:
 	if u.model == null or not is_instance_valid(u.model) or not u._clips.has("die"):
 		return null

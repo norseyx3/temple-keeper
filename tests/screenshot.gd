@@ -362,6 +362,13 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "statue":
+		for i in 3:
+			var e = main.spawn_enemy(Enemy.Kind.RAIDER, GameMap.world_to_cell(main.rig.position) + Vector2i(i - 1, 1))
+			e.petrified = true
+			e.take_damage(1e6)
+		for i in 10:
+			await process_frame
 	if args.size() > 1 and args[1] == "bolt":
 		var at: Vector3 = main.rig.position
 		Effects.lightning(main, at)

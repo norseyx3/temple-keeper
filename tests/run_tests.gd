@@ -283,6 +283,14 @@ func _run() -> void:
 	check(is_equal_approx(main.enemy_scale(), 1.5 * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy") * (1.0 + Config.LEVEL_ENEMY_GAIN * (main.level - 1))), "Rising Tide makes Tidecallers tougher")
 	Challenges.current = ""
 	check(main.throne_max() == Config.THRONE_HP and Challenges.status_text(main) == "", "No challenge in the campaign")
+	var pe: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, main.map.throne_cells[4] + Vector2i(0, 3))
+	pe.visible = true
+	var ns := Ragdoll.statues.size()
+	pe.petrified = true
+	main.enemies.erase(pe)
+	var st := Ragdoll.statue(pe, main)
+	check(st != null and Ragdoll.statues.size() == ns + 1 and st.get_child_count() > 0, "A petrified Tidecaller leaves a stone statue")
+	pe.queue_free()
 	var mdd := MapFile.blank()
 	mdd["rules"] = "glass"
 	var back := MapFile.parse(MapFile.to_text(mdd))

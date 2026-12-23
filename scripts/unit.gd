@@ -183,7 +183,7 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		var dir := position - last_hit_from
 		dir.y = 0.0
 		Effects.hit(get_parent(), position + Vector3(0, 0.55, 0), clampf(n / maxf(1.0, max_hp), 0.0, 1.0), dir.normalized() if dir.length() > 0.01 else Vector3.ZERO)
-	if visible and n >= 1.0:
+	if visible and n >= 1.0 and not get("petrified"):   # no "1000000" over a Gorgon's statue (v0.4.278)
 		var col := Color(1.0, 0.35, 0.3) if faction == 0 else Color(1.0, 0.95, 0.85)
 		Effects.pop(get_parent(), position + Vector3(0, 1.2, 0), str(roundi(n)), col)
 	if hp <= 0.0:
