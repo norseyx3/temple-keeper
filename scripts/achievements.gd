@@ -32,6 +32,7 @@ const LIST := {
 	"all_challenges": ["Favoured of Olympus", "Win all five challenges."],
 	"wishes": ["Answered Prayers", "Answer 3 prayers in one level."],
 	"friends": ["Kindred Spirits", "Have 3 pairs of friends at once."],
+	"sacrifice": ["Nothing Personal", "Sacrifice 5 of your own followers in one level."],
 }
 
 static var unlocked := {}   # id -> unix time
@@ -95,6 +96,8 @@ static func tick(g: Node) -> void:
 		unlock("crowd", g)
 	if g.offerings >= 5000:
 		unlock("rich", g)
+	if int(g.stats.get("sacrificed", 0)) >= 5:
+		unlock("sacrifice", g)
 	if int(g.stats.get("wishes", 0)) >= 3:
 		unlock("wishes", g)
 	var pairs := 0

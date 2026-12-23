@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.309: Nothing Personal (iteration)
+- **New achievement, Nothing Personal (25 in all):** sacrifice 5 of your own followers in one level. Icon slot `achievement_sacrifice` is listed in ART_SPEC.md.
+- **Codex:** a Sacrifice entry under Followers.
+
 ## v0.4.308: More of Zeus's voice (iteration)
 - **More of Zeus's voice:** payday ("Wages paid. They'll only spend it on olives."), unpaid followers ("Faith should be its own reward, but apparently not."), brawls ("Entertaining, but feed, house and pay them...") and the N key's "nobody needs anything" ("All your followers are content. Suspicious.") now speak with Zeus's attitude.
 
