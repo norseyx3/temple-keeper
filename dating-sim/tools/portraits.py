@@ -8,6 +8,8 @@ These are stand-ins: any PNG drawn by hand with the same name replaces one.
 """
 import json, math, pathlib, random, subprocess, sys, tempfile
 
+from PIL import Image
+
 OUT = pathlib.Path(__file__).resolve().parent.parent / "art" / "portraits"
 W, H = 800, 1000
 INK = "#1b100c"
@@ -676,14 +678,17 @@ def main():
     else:
         OUT.mkdir(parents=True, exist_ok=True)
         jobs = [dict(svg=svg(k, m), out=str(OUT / f"{k}_{m}.png"), w=W, h=H) for k in args or CAST for m in MOODS]
-    raster(jobs)
+    raster(jobs, args[:1] != ["--sheet"])
 
 
-def raster(jobs):
+def raster(jobs, flat=False):
     with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
         json.dump(jobs, f)
         f.flush()
         subprocess.run(["node", str(pathlib.Path(__file__).with_name("raster.js")), f.name], check=True)
+    # Flat colours: 256 of them look the same and make the game a good deal smaller.
+    for j in jobs if flat else []:
+        Image.open(j["out"]).convert("RGBA").quantize(256, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(j["out"])
 
 
 if __name__ == "__main__":
