@@ -613,13 +613,14 @@ func _draw_minimap() -> void:
 			_img.set_pixel(x, y, _tile_color(map, Vector2i(x, y)))
 	for a in game.acolytes:
 		_dot(a.cell(), Color(0.95, 0.9, 0.75))
+	var cb := Settings.colorblind
 	for f in game.followers:
-		_dot(f.cell(), Follower.KINDS[f.kind]["color"].lightened(0.3))
+		_dot(f.cell(), Color(0.3, 0.65, 1.0) if cb else Follower.KINDS[f.kind]["color"].lightened(0.3))
 	var enemies = game.get("enemies")
 	if enemies != null:
 		for e in enemies:
 			if is_instance_valid(e) and e.visible:
-				_dot(e.cell(), Color(1.0, 0.2, 0.2))
+				_dot(e.cell(), Color(1.0, 0.6, 0.0) if cb else Color(1.0, 0.2, 0.2))
 	if game.poseidon and not game.poseidon.dead and game.poseidon.visible:
 		_dot(game.poseidon.cell(), Color(0.3, 0.6, 1.0))
 	if not game.zeus.dead:

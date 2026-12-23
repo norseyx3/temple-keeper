@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.259: Colour-blind option (iteration)
+- **Colour-blind friendly option:** shows your people as blue and foes as orange on the minimap, and health bars go from blue (healthy) to orange (hurt) instead of green to red. Off by default.
+
 ## v0.4.258: Reduce flashing option (iteration)
 - **Reduce flashing:** a new option for players sensitive to flashing light. Lightning (yours and the storm's) glows much less brightly and fades more slowly, the red Throne-danger glow stays steady instead of pulsing, and the minimap's event marker stays lit instead of blinking. Screen shake keeps its own option.
 

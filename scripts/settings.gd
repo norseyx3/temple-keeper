@@ -21,7 +21,8 @@ static var ragdolls := true   # bodies fly and tumble on death (v0.4.226)
 static var screen_shake := true   # (v0.4.227)
 static var rival_lines := true    # Poseidon speaks at big moments (v0.4.250)
 static var always_bars := false
-static var calm_flashes := false   # dimmer lightning, no pulsing or blinking (v0.4.258)   # every unit's health bar, not just hurt ones (v0.4.249)
+static var calm_flashes := false
+static var colorblind := false     # blue for yours, orange for foes, on the minimap and health bars (v0.4.259)   # dimmer lightning, no pulsing or blinking (v0.4.258)   # every unit's health bar, not just hurt ones (v0.4.249)
 static var pause_unfocused := true   # pause when you switch to another window (v0.4.210)
 static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
@@ -65,13 +66,14 @@ static func ensure_loaded() -> void:
 		always_bars = bool(d.get("always_bars", always_bars))
 		rival_lines = bool(d.get("rival_lines", rival_lines))
 		calm_flashes = bool(d.get("calm_flashes", calm_flashes))
+		colorblind = bool(d.get("colorblind", colorblind))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps, "pause_on_raid": pause_on_raid, "always_bars": always_bars, "rival_lines": rival_lines, "calm_flashes": calm_flashes}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls, "screen_shake": screen_shake, "vsync": vsync, "show_fps": show_fps, "pause_on_raid": pause_on_raid, "always_bars": always_bars, "rival_lines": rival_lines, "calm_flashes": calm_flashes, "colorblind": colorblind}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -222,6 +224,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
 	box.add_child(_check("Screen shake", screen_shake, func(on): screen_shake = on))
 	box.add_child(_check("Gods speak (Poseidon taunts, Zeus answers)", rival_lines, func(on): rival_lines = on))
+	box.add_child(_check("Colour-blind friendly (blue = yours, orange = foes)", colorblind, func(on): colorblind = on))
 	box.add_child(_check("Reduce flashing (softer lightning, no blinking)", calm_flashes, func(on): calm_flashes = on))
 	box.add_child(_check("Always show health bars (or hold Alt)", always_bars, func(on): always_bars = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))

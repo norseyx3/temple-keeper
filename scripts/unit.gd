@@ -287,7 +287,10 @@ func _update_hp_bar() -> void:
 	var f := hp / max_hp
 	_hp_bar.visible = (f < 0.999 or show_all_bars) and not dead
 	_hp_bar.scale.x = maxf(0.02, f)
-	_hp_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.9, 0.3), f)
+	if Settings.colorblind:   # orange (hurt) to blue (healthy), no red/green (v0.4.259)
+		_hp_mat.albedo_color = Color(1.0, 0.55, 0.0).lerp(Color(0.25, 0.6, 1.0), f)
+	else:
+		_hp_mat.albedo_color = Color(0.9, 0.2, 0.15).lerp(Color(0.3, 0.9, 0.3), f)
 
 func _make_hp_bar(height: float) -> void:
 	_hp_bar = MeshInstance3D.new()
