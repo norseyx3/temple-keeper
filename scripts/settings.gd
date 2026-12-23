@@ -84,6 +84,7 @@ static func apply_ui_scale() -> void:
 static func apply_window() -> void:
 	apply_ui_scale()
 	FpsCounter.ensure()
+	Gamepad.ensure()
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)

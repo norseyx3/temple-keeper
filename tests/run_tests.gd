@@ -238,6 +238,7 @@ func _run() -> void:
 	_door_turn(main)
 	_shake(main)
 	_photo(main)
+	_gamepad(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -2255,6 +2256,15 @@ func _ragdoll(main) -> void:
 			r2.queue_free()
 		Models.dir_override = ""
 		Models.clear_cache()
+
+func _gamepad(main) -> void:
+	## v0.4.238: stick dead zone and curve; pad-held actions count as keys.
+	check(Gamepad.shape(Vector2(0.1, 0.05)) == Vector2.ZERO, "A resting stick doesn't drift")
+	check(Gamepad.shape(Vector2(1, 0)).is_equal_approx(Vector2(1, 0)), "Full tilt is full speed")
+	check(Gamepad.shape(Vector2(0.5, 0)).x < 0.5, "Half tilt is slower, for fine aiming")
+	Keys.pad_held["turn_left"] = true
+	check(Keys.held("turn_left"), "The triggers turn the camera like Q and E")
+	Keys.pad_held.clear()
 
 func _photo(main) -> void:
 	## v0.4.234: F10 hides every interface layer and pauses; F10 again restores both.

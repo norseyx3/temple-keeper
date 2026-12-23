@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.238: Gamepad controls (iteration)
+- **Gamepad controls (for Steam Deck and controllers):** the pad drives the mouse, so every screen works with it.
+  - Left stick moves the cursor (gently at first, faster the further you push). A is left click, B is right click, and holding either while moving drags, so digging, rectangles, sliders and map-dragging all work.
+  - Right stick pans the camera, LB/RB zoom, and LT/RT turn the camera.
+  - Start pauses, Back shows the help, X selects Zeus, Y jumps to the latest event.
+  - Keyboard and mouse keep working alongside it. Listed in the F1 help.
+- Not yet tried on a real controller, only in tests: please tell Claude if anything feels off.
+
 ## v0.4.237: Claim and fortify feedback (iteration)
 - **Claiming:** a tile flashes gold for half a second as an Acolyte claims it, so you can see your temple spread.
 - **Fortifying:** golden motes drift up a wall when an Acolyte finishes fortifying it.

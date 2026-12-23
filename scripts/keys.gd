@@ -73,9 +73,11 @@ static func action_for(physical_keycode: int) -> String:
 	ensure_loaded()
 	return _by_key.get(physical_keycode, "")
 
+static var pad_held := {}   # actions a gamepad is holding right now (v0.4.238)
+
 static func held(action: String) -> bool:
 	ensure_loaded()
-	return Input.is_physical_key_pressed(binds.get(action, KEY_NONE))
+	return pad_held.has(action) or Input.is_physical_key_pressed(binds.get(action, KEY_NONE))
 
 ## Binds a key. A key already used elsewhere swaps over, so nothing is left without a key.
 ## Returns false for a key that can't be bound.
