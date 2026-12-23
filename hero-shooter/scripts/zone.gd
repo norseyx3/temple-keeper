@@ -45,7 +45,8 @@ func holds(feet: Vector3, tall: float, wide: float) -> bool:   # does any part o
 	return flat < r and v.y < h and v.y + tall > -1.0
 
 func caught(team: int) -> Array:   # foes of that team inside, nests and sentries too
-	var out := match_.foes(team).filter(func(t): return inside(t))
+	var out := []
+	for f in match_.foes(team): if inside(f): out.append(f)
 	for t in match_.things:
 		if is_instance_valid(t) and t.alive and t.team != team and holds(t.global_position, t.tall, t.wide): out.append(t)
 	return out

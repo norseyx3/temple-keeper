@@ -105,7 +105,7 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	a.hp = 60.0; aim(b, a.center()); await tap(b, "alt"); await ticks(120); ok("Arachne's thread heals: %.0f" % a.hp, a.hp > 120.0); m.queue_free(); await ticks(2)
 	m = await stage([["patroclus", 0], ["achilles", 0], ["zeus", 1]]); m.fighters[0].hurt(9999.0, m.fighters[2]); await ticks(2); ok("the wrath of Achilles", m.fighters[1].has("fury")); m.queue_free(); await ticks(2)
 	# what you see is what hits: every shape against a body on the ground and one in the air
-	m = await stage([["persephone", 0], ["ra", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
+	m = await stage([["persephone", 0], ["ra", 0], ["zeus", 1], ["hephaestus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
 	var spot := foe.global_position
 	for s in [["low", 4.0, 1.1, 0.0, true], ["low", 4.0, 1.1, 1.3, false], ["column", 3.6, 5.6, 4.0, true], ["column", 3.6, 5.6, 6.5, false], ["dome", 6.0, 6.0, 5.0, true], ["dome", 6.0, 6.0, 7.0, false], ["ball", 8.5, 3.0, 10.0, true], ["ball", 8.5, 3.0, 12.5, false]]:
 		var z := Zone.make(a, spot, s[1], 5.0, 1.0, func(_z): pass, [["%s" % s[0], s[1], s[2]]])
@@ -114,5 +114,7 @@ func pairs() -> void:   # what the newer fighters do to and with others
 		foe.hp = foe.max_hp; foe.global_position = spot; MoreKits._sun(b, spot, 0.3, 3.5, 60.0, 0.5, false)
 		for i in 30: foe.global_position = spot + Vector3.UP * height; foe.velocity = Vector3.ZERO; await ticks(1)
 		ok("a sun hits at %.0f m: %.0f" % [height, foe.max_hp - foe.hp], foe.hp < foe.max_hp - 20.0)
+	foe.global_position = spot + Vector3(6, 0, 0); MoreKits.cast(m.fighters[3], "e"); await ticks(3); var sentry: Node3D = m.things[0]; var full: float = sentry.hp
+	MoreKits._sun(b, sentry.global_position, 0.3, 3.5, 60.0, 0.0); await ticks(30); ok("and it hits a sentry", not is_instance_valid(sentry) or sentry.hp < full)
 	foe.global_position = spot; ok("a ground wave catches who stands", foe in m.low(spot, 5.0, 1.4, 0))
 	foe.global_position = spot + Vector3.UP * 2.0; ok("and passes under who is up", not foe in m.low(spot, 5.0, 1.4, 0)); m.queue_free(); await ticks(2)

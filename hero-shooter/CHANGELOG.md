@@ -1,5 +1,8 @@
 # Agon changelog
 
+## v0.13.1 (2026-12-23 23:46 UTC): Sentries feel the storm
+- Fixed: area abilities passed straight through sentries, Loki's doubles and nests (new in v0.13.0). They are hit again.
+
 ## v0.13.0 (2026-12-23 23:38 UTC): Abilities in 3D
 - **Abilities have real shapes.** Flat circles are gone for area abilities. Each one is now a faint, see-through volume: domes (Pythia's vapours, the golden apple, Ah Puch's feast), tall pillars (Zeus's cloud, Set's sandstorm, falling suns, Hephaestus's volcano), a ball hanging in the air (Set's Chaos), and low cover on the ground (Persephone's roots, Arachne's web, Charon's mist, spring flowers).
 - **Red for foes, blue for friends**, as before. The body is thin enough to see fighters through, and the edge and the ground ring carry the shape.
