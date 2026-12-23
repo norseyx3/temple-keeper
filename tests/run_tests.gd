@@ -355,6 +355,13 @@ func _run() -> void:
 	main.wish["base"] = 1000000
 	main._tick_wishes(Config.WISH_TIME + 1.0)
 	check(main.wish.is_empty(), "An unanswered wish fades")
+	main.make_wish(wf)
+	main.wish["kind"] = "feed"
+	main._tick_wishes(0.1)
+	check(not main.wish.is_empty(), "A feeding wish waits for the olive")
+	wf.set_meta("hand_fed", true)
+	main._tick_wishes(0.1)
+	check(main.wish.is_empty(), "Hand-feeding grants a feeding wish")
 	main.stats["wishes"] = 3
 	Achievements.tick(main)
 	check(Achievements.unlocked.has("wishes"), "Granting 3 wishes earns Answered Prayers")

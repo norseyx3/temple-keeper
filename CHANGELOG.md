@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.303: More wishes, Codex entries (iteration)
+- **More kinds of wish:** a follower may now wish to be fed an olive from your own hand (pick one up from the Grove and right-click it onto them), or to train and gain a level.
+- **Codex:** new entries for Names, Friends and Wishes under Followers, with their numbers.
+
 ## v0.4.302: Two new achievements (iteration)
 - **Two new achievements (24 in all):** *Answered Prayers* for granting 3 wishes in one level, and *Kindred Spirits* for having 3 pairs of friends at once. Icon slots `achievement_wishes` and `achievement_friends` are listed in ART_SPEC.md.
 
