@@ -210,7 +210,7 @@ static func put_icon(b: Button, name: String) -> void:
 
 ## Every icon name the game looks for, for the art guide and the tests.
 static func icon_names() -> Array:
-	var out := ["gold", "faith", "dig", "sell"]
+	var out := ["gold", "faith", "dig", "sell", "hero"]
 	for r in Rooms.INFO:
 		out.append(str(Rooms.INFO[r]["art"]))
 	for p in Powers.INFO:

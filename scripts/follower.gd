@@ -766,6 +766,9 @@ func become_hero(given := "") -> void:
 	if given == "" and game:
 		Sfx.at("victory", position, -6.0)
 		game.announce("A %s has become a Hero of Zeus: %s!" % [kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
+		Toast.pop(game, "A new Hero: " + hero_name, "Your %s reached the top level. Followers near a Hero fight and work 10%% harder." % kind_name().to_lower(), UiArt.icon("hero"))   # (v0.4.265)
+		if visible:
+			Effects.ring(get_parent(), position, 3.0, Color(1.0, 0.85, 0.35, 0.9))
 
 func display_name() -> String:
 	return hero_name + " (" + kind_name() + ")" if hero_name != "" else kind_name()

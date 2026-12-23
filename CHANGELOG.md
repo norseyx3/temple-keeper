@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.265: Hero cards (iteration)
+- **Hero cards:** when a follower reaches the top level and becomes a named Hero, a card slides in at the top right with their new name, and a golden ring spreads out from them. The card shows Hya's `hero` icon once there is one (`art/ui/icons/hero.png`, listed in ART_SPEC.md).
+
 ## v0.4.264: Cave ambience (iteration)
 - **Cave ambience:** quiet water drops now fall now and then somewhere near where you're looking (caves, snow and underwater levels). There's a new `drip` sound slot, and a looping background slot: `art/sounds/ambient.ogg`, or `ambient_<biome>.ogg` for one biome. Both are in the Sound Test and SOUND_SPEC.md.
 
