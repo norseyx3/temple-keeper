@@ -150,6 +150,16 @@ static func theme() -> Theme:
 		if sb:
 			th.set_stylebox(k[1], k[0], sb)
 			any = true
+	if box("panel") == null:
+		# No panel art yet: a solid dark window with a bronze edge, so menus over the game
+		# stay readable (v0.4.261). Hya's panel.png replaces it.
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.06, 0.05, 0.96)
+		sb.border_color = Color(0.75, 0.6, 0.3)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(12)
+		th.set_stylebox("panel", "PanelContainer", sb)
+		any = true
 	if box("button"):
 		th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 		for c in ["font_color", "font_hover_color", "font_pressed_color"]:
