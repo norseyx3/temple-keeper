@@ -1,5 +1,11 @@
 # Bloom Below changelog
 
+## v0.9.0: Songs of Your Battles (2026-12-23)
+- Thamyris, the singer who loved Hyacinth before Apollo did, now stands in the Listening Grove once Monychus is beaten.
+- He turns your fights into songs. Pick any boss you've beaten and fight them again, and he keeps your best time. Falling in a song costs nothing.
+- Beat all six main bosses and he offers them in a row, with two petals back between each. Finish that and he gives you a new keepsake, Thamyris's Plectrum: every fourth blow lands twice as hard.
+- Faces are easier to read. Long hair falls behind the shoulders instead of over the chest, and beards have a mouth.
+
 ## v0.8.0: The Land of No Return (2026-12-23)
 - A hidden region, Kurnugi, from the Mesopotamian Descent of Ishtar. The way in is a cracked floor in the very first room, once you can break floors. Three rooms, with new music.
 - Seven lapis gates go down, and each one says what Ishtar gave up there. While you are below them your keepsakes do nothing. They work again when you climb out.

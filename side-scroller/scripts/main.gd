@@ -254,6 +254,8 @@ func _uid(th: Dictionary) -> String:
 
 
 func _place(th: Dictionary, uid: String) -> void:
+	if not song.is_empty() and th.k != "boss":
+		return
 	var p := Vector2((float(th.x) + 0.5) * T, (float(th.y) + 1) * T)
 	if th.get("if", "") != "" and not G.flag(th["if"]):
 		return
@@ -266,7 +268,7 @@ func _place(th: Dictionary, uid: String) -> void:
 			_foe(th.v, p, uid)
 		"boss":
 			arena = Rect2(float(th.ax) * T, float(th.ay) * T, float(th.aw) * T, float(th.ah) * T)
-			if G.flag("boss_" + String(th.v)):
+			if song.is_empty() and G.flag("boss_" + String(th.v)):
 				return
 			boss = _make_boss(th.v)
 			boss.main = self
@@ -343,6 +345,8 @@ func _physics_process(dt: float) -> void:
 	_tick_shots(dt)
 	_tick_coins(dt)
 	fx.tick(dt)
+	if not song.is_empty() and boss != null and boss.awake and boss.state != "fall":
+		song.time += dt
 	if playing:
 		_boss_check()
 		_find_near()
@@ -589,6 +593,12 @@ func hazard() -> void:
 
 func _die() -> void:
 	if player.dead:
+		return
+	if not song.is_empty():
+		player.dead = true
+		Sfx.play("death")
+		fx.burst(player.m.pos + Vector2(0, -34), 60, 420, Color("b58cff"), 1, 7, 1.8, -30)
+		_end_song_soon()
 		return
 	player.dead = true
 	busy = true
@@ -1050,6 +1060,9 @@ func boss_dying() -> void:
 
 
 func boss_fell(b: Foe) -> void:
+	if not song.is_empty():
+		_song_next(b)
+		return
 	var id := b.kind
 	G.set_flag("boss_" + b.kind)
 	fighting = false
@@ -1076,6 +1089,111 @@ func boss_fell(b: Foe) -> void:
 		if o.kind == "pile":
 			fx.burst(o.pos + Vector2(0, -40), 40, 420, Color("6b4a32"), 0, 11, 0.9)
 			o.gone = true
+
+
+# ---- Thamyris's songs: beaten bosses, fought again ------------------------------
+
+## Where you stand when each fight begins.
+const STAGES := {
+	"monychus": ["arena", 10, 17, "Monychus"], "inspector": ["tribunal", 10, 15, "The Inspector"],
+	"scholiast": ["margins", 14, 15, "The Scholiast"], "macuil": ["dance", 12, 15, "Macuilxochitl"],
+	"zephyrus": ["summit", 14, 15, "Zephyrus"], "lethe": ["mouth", 14, 15, "Lethe"], "namtar": ["irkalla", 8, 13, "Namtar"],
+}
+var song := {}               # the fights being sung, or empty
+
+
+## Rows for his list: name, small print, which fights, and the name its best time is kept under.
+func songs() -> Array:
+	var out := []
+	var six := []
+	for id: String in STAGES:
+		if G.flag("boss_" + id):
+			out.append([STAGES[id][3], World.rooms[STAGES[id][0]].name, [id], id])
+			if id != "namtar": six.append(id)
+	if six.size() == 6:
+		out.append(["All in one breath", "The six on the road to the river, with two petals back between them", six, "all"])
+	return out
+
+
+func start_song(ids: Array) -> void:
+	if ids.is_empty() or busy:
+		return
+	song = {"ids": ids, "i": 0, "time": 0.0}
+	G.hp = G.max_hp
+	G.memory = 33.0
+	player.resting = false
+	_song_stage()
+
+
+func _song_stage() -> void:
+	var st: Array = STAGES[song.ids[song.i]]
+	player.dead = false
+	player.locked = false
+	player.auto_t = 0.0
+	player.m.stop()
+	enter_room(st[0], Vector2(st[1], st[2]))
+	busy = false
+	fade = 1.0
+	fade_to = 0.0
+	fade_speed = 2.6
+
+
+func _song_next(b: Foe) -> void:
+	boss = null
+	player.inv_t = 9.0           # whatever is still falling can't spoil it
+	player.m.wind = 0.0
+	wind_show = 0.0
+	Sfx.play("shatter")
+	Sfx.play("secret")
+	fx.burst(b.middle(), 60, 560, b.blood(), 0, 9, 1.1, 200)
+	var now := song
+	await get_tree().create_timer(1.6).timeout
+	if song != now or player.dead:
+		return
+	song.i += 1
+	if song.i < song.ids.size():
+		G.hp = mini(G.max_hp, G.hp + 2)
+		_song_stage()
+	else:
+		end_song(true)
+
+
+func _end_song_soon() -> void:
+	var now := song
+	busy = true
+	await get_tree().create_timer(1.6).timeout
+	if song == now:
+		end_song(false)
+
+
+func end_song(won: bool) -> void:
+	var s := song
+	song = {}
+	busy = false
+	G.hp = G.max_hp
+	player.dead = false
+	player.locked = false
+	player.resting = false
+	player.inv_t = 0.0
+	player.m.stop()
+	enter_room("grove", Vector2(28, 12))
+	player.m.face = 1
+	fade = 1.0
+	fade_to = 0.0
+	fade_speed = 2.0
+	if not won:
+		ui.say_small("The song breaks off")
+		return
+	var key := "best:" + ("all" if s.ids.size() > 1 else String(s.ids[0]))
+	var old := float(G.flags.get(key, 0.0))
+	if old <= 0.0 or s.time < old:
+		G.flags[key] = snappedf(s.time, 0.1)
+		ui.say_small("Sung in %s, your best yet" % ui.clock(s.time))
+	else:
+		ui.say_small("Sung in %s" % ui.clock(s.time))
+	if s.ids.size() > 1:
+		G.set_flag("sung_all")
+	G.save_game()
 
 
 # ---- People, benches, pick-ups -----------------------------------------------
@@ -1106,8 +1224,10 @@ func use(o: Prop) -> void:
 			player.locked = true
 			player.m.stop()
 			player.m.face = 1 if o.pos.x > player.m.pos.x else -1
+			var near_song := G.flag("met_thamyris") and (G.flag("charm_plectrum") or not G.flag("sung_all"))
 			ui.talk(o.arg, Story.after(o.arg), func() -> void:
 				if o.arg == "hermaphroditus": ui.set_mode("shop")
+				elif o.arg == "thamyris" and near_song: ui.set_mode("songs")
 				else: player.locked = false)
 		"tablet":
 			player.locked = true

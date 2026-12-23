@@ -31,6 +31,7 @@ var auto_dir := 0             # walking in from another room
 var auto_t := 0.0
 var glow_node: Node2D
 var step_t := 0.0
+var beats := 0                # for the plectrum
 var blows := 0                # for the bitten peach
 var ghost: Array = []         # after-images of a dash
 var inp_override := -1        # tests press keys through this
@@ -64,6 +65,8 @@ func damage() -> float:
 	var d := 7.5 if G.settings.gentle else 5.0      # gentle fights: hit harder, hurt less often
 	if G.wears("bow") and G.hp <= 1:
 		d *= 1.6
+	if G.wears("plectrum") and beats % 4 == 3:
+		d *= 2.0
 	if G.wears("reed") and G.wears("fruit"):
 		d *= 1.2
 	return d
@@ -249,6 +252,7 @@ func _strike() -> void:
 	var got: int = main.strike(swing_box(), damage(), atk_dir, struck, false)
 	if got & 1:      # hit something that lives
 		blows += 1
+		beats += 1
 		if G.wears("peach") and blows >= 14:
 			blows = 0
 			if G.hp < G.max_hp:

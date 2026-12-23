@@ -5,7 +5,7 @@ class_name Story
 const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
-	"orpheus": "Orpheus", "kalais": "Kalais", "inspector": "The Inspector",
+	"orpheus": "Orpheus", "thamyris": "Thamyris", "kalais": "Kalais", "inspector": "The Inspector",
 	"apollo": "Apollo", "narcissus": "Narcissus", "karpos": "Karpos", "kalamos": "Kalamos",
 	"zephyrus": "Zephyrus", "achilles": "Achilles", "patroclus": "Patroclus", "iphis": "Iphis", "ianthe": "Ianthe",
 	"hermaphroditus": "Hermaphroditus",
@@ -58,6 +58,8 @@ const CHARMS := {
 		"myth": "Small gold bells tied at the ankle, so that the feet can answer the drum.", "src": "after the festival dancers in the Florentine Codex, book 2"},
 	"skin": {"name": "The Waterskin", "cost": 3, "text": "Healing gives two petals at a time, and costs half as much again.", "pair": "",
 		"myth": "Asushunamir pleased the queen of the dead, and when she was in a good mood asked her for the waterskin.", "src": "The Descent of Ishtar"},
+	"plectrum": {"name": "Thamyris's Plectrum", "cost": 2, "text": "Every fourth blow you land strikes twice as hard.", "pair": "",
+		"myth": "He boasted he could beat the Muses themselves. They took his sight and made him forget the lyre.", "src": "Homer, Iliad 2.594"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
@@ -416,6 +418,24 @@ static func talk(who: String) -> Array:
 					"Hyacinth: ...He's still holding the other end?",
 					"Tu'er Shen: My dear, he has been holding it for three thousand years. There is singing above the pale meadow. Start there."]
 			return ["Tu'er Shen: This one says, 'He laughed at my joke. What do I do?' Laugh at his, of course. Honestly."]
+		"thamyris":
+			if not f.call("met_thamyris"):
+				return ["!flag met_thamyris",
+					"Thamyris: Don't tell me who it is. The step's lighter. You used to run.",
+					"Hyacinth: ...Thamyris?",
+					"Thamyris: They say I was the first man who ever loved a man. I don't know who was counting. I only know it was you, and I was unbearable about it.",
+					"Hyacinth: You wrote me a song with forty verses.",
+					"Thamyris: Forty-one! Then somebody with better hair came along and played it back to me, improved. I was so cross I went and challenged the Muses.",
+					"Hyacinth: How did that go?",
+					"Thamyris: They took my eyes and they took the tunes. I've had three thousand years to get the tunes back. The eyes I've stopped minding.",
+					"Thamyris: I hear you've been fighting. I'm making songs of it, but I need to hear each one again to get it right. Stand here, I'll play, and it'll be as if you were there. Nothing in a song can hurt you for long.",
+					"Thamyris: Sing me all of them in one breath some day, and I'll give you the thing I played you with."]
+			if f.call("sung_all") and not f.call("charm_plectrum"):
+				return ["!flag charm_plectrum",
+					"Thamyris: All of it, end to end. I didn't miss a bar. Did you hear me not miss a bar?",
+					"Hyacinth: I heard. It was better than the forty-one verses.",
+					"Thamyris: It had a better ending. Here. I only ever played one person with it, and he's happy. That'll do.", "!charm plectrum"]
+			return ["Thamyris: Which one shall I play?"]
 		"asushunamir":
 			if not f.call("met_asushunamir"):
 				return ["!flag met_asushunamir",

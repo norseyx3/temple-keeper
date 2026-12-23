@@ -41,9 +41,16 @@
   },
   {
    "k": "tablet",
-   "x": 33,
+   "x": 35,
    "y": 13,
    "v": "thamyris"
+  },
+  {
+   "k": "person",
+   "x": 31,
+   "y": 13,
+   "v": "thamyris",
+   "if": "boss_monychus"
   },
   {
    "k": "person",

@@ -92,7 +92,7 @@ func _input(e: InputEvent) -> void:
 
 
 func paused() -> bool:
-	return mode in ["map", "shop", "ending", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
+	return mode in ["map", "shop", "songs", "ending", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
 
 
 func talking() -> bool:
@@ -283,6 +283,14 @@ func _controls(dt: float) -> void:
 					return
 			if _hit("map") or _hit("pause"):
 				set_mode("play")
+		"songs":
+			var n: int = main.songs().size()
+			if _hit("down"): _move(1, n)
+			if _hit("up"): _move(-1, n)
+			if mode_t > 0.3 and (_hit("yes") or _hit("attack") or _hit("jump")): _choose()
+			if _hit("pause"):
+				set_mode("play")
+				main.player.locked = false
 		"shop":
 			var n := _wares().size()
 			if _hit("down"): _move(1, n)
@@ -325,7 +333,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58, "asushunamir": 1.22}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58, "asushunamir": 1.22, "thamyris": 0.88}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -340,7 +348,7 @@ func _rows() -> Array:
 			var r := ["New game", "Options", "About", "Quit"]
 			if G.has_save(): r.push_front("Continue")
 			return r
-		"pause": return ["Resume", "Options", "Save and quit to title"]
+		"pause": return ["Resume", "Options", "End the song"] if not main.song.is_empty() else ["Resume", "Options", "Save and quit to title"]
 		"options":
 			var s := G.settings
 			return ["Music   %d" % roundi(s.music * 10), "Sound   %d" % roundi(s.sound * 10),
@@ -370,6 +378,12 @@ func _choose() -> void:
 	if mode == "shop":
 		_buy()
 		return
+	if mode == "songs":
+		var list: Array = main.songs()
+		var ids: Array = list[clampi(pick, 0, list.size() - 1)][2]
+		set_mode("play")
+		main.start_song(ids)
+		return
 	if mode == "satchel":
 		_toggle_charm()
 		return
@@ -394,6 +408,9 @@ func _choose() -> void:
 		"About": set_mode("credits")
 		"Quit": get_tree().quit()
 		"Resume": set_mode("play")
+		"End the song":
+			set_mode("play")
+			main.end_song(false)
 		"Save and quit to title":
 			G.save_game()
 			main.playing = false
@@ -483,6 +500,7 @@ func _paint() -> void:
 		"tablet": _tablet()
 		"found": _found()
 		"map": _map()
+		"songs": _songs()
 		"shop": _shop()
 		"satchel": _satchel()
 		"pause", "options": _menu()
@@ -781,6 +799,29 @@ func _shop() -> void:
 	text(Vector2(640, 660), small if small_t > 0.0 else keys("[jump]") + " to buy, Esc to leave", 17, PALE if small_t > 0.0 else DIM, 1)
 
 
+func clock(sec: float) -> String:
+	return "%d:%04.1f" % [int(sec) / 60, fmod(sec, 60.0)]
+
+
+## Thamyris's list: fights already won, to be fought again.
+func _songs() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.72))
+	panel(Rect2(290, 60, 700, 580))
+	text(Vector2(330, 118), "Songs of Your Battles", 34, GOLD, 0, 0.0, title_font)
+	var list: Array = main.songs()
+	for i in list.size():
+		var w: Array = list[i]
+		var y := 146.0 + i * 59.0
+		var r := Rect2(312, y, 656, 53)
+		if i == pick: board.draw_rect(r, Color(GOLD, 0.14))
+		hot.append([r, i])
+		text(Vector2(336, y + 24), w[0], 21, PALE, 0, 0.0, bold_font)
+		text(Vector2(336, y + 45), w[1], 15, DIM)
+		var best := float(G.flags.get("best:" + String(w[3]), 0.0))
+		text(Vector2(900, y + 34), clock(best) if best > 0.0 else "not sung yet", 18 if best > 0.0 else 15, GOLD if best > 0.0 else DIM, 1)
+	text(Vector2(640, 680), keys("[jump]") + " to begin, Esc to leave. Falling here costs you nothing.", 17, DIM, 1)
+
+
 var end_page := 0
 
 
@@ -838,7 +879,7 @@ func _satchel() -> void:
 		para(Vector2(520, 156), "Nothing yet. Lovers leave things behind; keep an eye out.", 18, DIM, 560)
 		return
 	for i in G.charms.size():
-		var p := Vector2(550 + (i % 8) * 80, 206 + (i / 8) * 84)
+		var p := Vector2(550 + (i % 8) * 80, 204 + (i / 8) * 73)
 		if i == pick:
 			board.draw_circle(p, 37, Color(GOLD, 0.25), true, -1.0, true)
 		Prop.charm_icon(board, G.charms[i], p, 26, t)

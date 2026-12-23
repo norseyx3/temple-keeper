@@ -31,6 +31,8 @@ func _go() -> void:
 		main.ui.speaker = ""
 		main.ui.set_mode("title" if what == "title" else "play")
 		g.set_flag("begun")
+		if what == "met":
+			for id: String in main.STAGES: g.flags["boss_" + id] = true
 		if what in ["map", "satchel"]:
 			for id: String in load("res://scripts/world.gd").rooms: g.visited[id] = true
 			g.charms = load("res://scripts/story.gd").CHARMS.keys()
@@ -68,6 +70,11 @@ func _go() -> void:
 				main.ui.set_mode("ending")
 				main.ui.end_page = int(p[5])
 				await _wait(110)
+			"songs":
+				for id: String in main.STAGES: g.flags["boss_" + id] = true
+				g.flags["best:monychus"] = 71.4
+				main.ui.set_mode("songs")
+				await _wait(10)
 			"shop":
 				g.obols = 180
 				main.ui.set_mode("shop")

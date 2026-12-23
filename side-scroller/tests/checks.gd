@@ -194,6 +194,31 @@ func _run() -> void:
 			await wait(12)
 		await wait(400)
 		ok(g.flag("boss_" + b[3]) and not main.fighting, "beaten: " + b[3])
+	# Thamyris: fight one again, lose one, sing all six
+	ok(main.songs().size() == 8, "seven fights and the long one (%d)" % main.songs().size())
+	await at("grove", 28, 12)
+	g.obols = 40
+	main.start_song(["inspector"])
+	await wait(30)
+	ok(main.fighting and main.boss != null and main.boss.kind == "inspector", "the song begins")
+	g.hp = 1
+	main.player.inv_t = 0.0
+	main.hurt_player(1)
+	await wait(130)
+	ok(main.room_id == "grove" and g.obols == 40 and g.hp == g.max_hp and main.song.is_empty(), "falling in a song costs nothing")
+	for ids: Array in [["namtar"], ["monychus", "inspector"]]:
+		main.start_song(ids)
+		for i in 2400:
+			await wait(4)
+			if main.song.is_empty(): break
+			main.player.inv_t = 9999.0
+			if main.boss and main.boss.awake and main.boss.state != "fall":
+				main.boss.hit(30.0, Vector2.RIGHT)
+				if main.boss.state == "flood" and not main.boss.names.is_empty():
+					main.player.m.pos = main.boss.names[0].p
+		ok(main.song.is_empty() and main.room_id == "grove", "sung to the end: %d (%s)" % [ids.size(), main.song])
+	ok(g.flag("sung_all") and float(g.flags.get("best:all", 0)) > 0.0, "a time is kept")
+	await at("arena", 29, 17)
 	var found := false
 	for o in main.props:
 		found = found or (o.kind == "person" and o.arg == "caeneus")

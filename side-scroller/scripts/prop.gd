@@ -214,6 +214,9 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 			for k: int in [-1, 0, 1]:
 				ci.draw_line(p + Vector2(k * 4, 11) * s, p + Vector2(k * 6 + 2, -8 - 3 * absi(k)) * s, Color("8fcf7a"), 2.4 * s, true)
 				Ink.blob(ci, Ink.oval(p + Vector2(k * 6 + 2, -7 - 3 * absi(k)) * s, 2.4 * s, 4.6 * s, 0.0, 10), Color("b98a55"))
+		"plectrum":
+			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(0, 11) * s, p + Vector2(-8, -3) * s, p + Vector2(-5, -9) * s, p + Vector2(5, -9) * s, p + Vector2(8, -3) * s]), 2), Color("e07a9a"), LINE)
+			ci.draw_arc(p + Vector2(0, -2) * s, 3.4 * s, 0, TAU, 14, Color("fff0d0"), 1.6 * s, true)
 		"skin":
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(-9, 4) * s, p + Vector2(-5, -5) * s, p + Vector2(4, -6) * s, p + Vector2(9, 3) * s, p + Vector2(4, 10) * s, p + Vector2(-5, 10) * s]), 2), Color("b5793f"), LINE)
 			ci.draw_line(p + Vector2(4, -6) * s, p + Vector2(8, -11) * s, Color("e8c890"), 3.4 * s, true)
