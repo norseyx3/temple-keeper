@@ -547,7 +547,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Zone.make(f, at, 7.0, 6.0, 0.25, func(z: Zone):
 				for t in m.fighters:
 					if not z.inside(t): continue
-					if t.team == f.team: t.heal(14.0, f)
+					if t.team == f.team: t.heal(11.0, f)
 					else: t.give("wither", 0.5); t.hurt(8.0, f, {"from": z.global_position}), [["dome", 7.0], ["vapour", 7.0, Color(0.45, 0.6, 0.3), 4.0]])
 	return true
 

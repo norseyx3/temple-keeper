@@ -110,7 +110,7 @@ static func _throw(f: Fighter) -> void:
 		"khepri": o.on_hurt = func(x): _dawn(f, x)
 		"arachne": o.on_hurt = func(x):
 			var t = f.vars.get("thread")
-			if t and is_instance_valid(t.who): t.who.heal(x * 0.7, f)
+			if t and is_instance_valid(t.who): t.who.heal(x * 0.85, f)
 	for i in int(w.get("count", 1)):
 		var d := dir
 		if w.get("count", 1) == 3: d = dir.rotated(Vector3.UP, deg_to_rad(w.spread) * (i - 1))
@@ -384,7 +384,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Zone.make(f, at, 4.4, 6.0, 0.25, func(z: Zone):
 				for t in m.fighters:
 					if not z.inside(t): continue
-					if t.team == f.team: t.heal(6.0, f)
+					if t.team == f.team: t.heal(8.0, f)
 					else: t.give("slow", 0.4, 0.4); t.hurt(3.0, f, {"from": z.global_position, "quiet": true}), [["web", 4.4], ["low", 4.4, 1.0]])
 		["arachne", "q"]:
 			f.vars.ult_t = 6.0; f.vars["weave"] = 0.0; Fx.bubble(f, 16.0, 6.0); Sfx.at(m, "song", here, 4, 0.7)
@@ -503,7 +503,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			if v.has("thread"):
 				var t = v.thread.who; v.thread.t -= dt
 				if v.thread.t <= 0.0 or not is_instance_valid(t) or not t.alive or t.global_position.distance_to(f.global_position) > 20.0: v.erase("thread")
-				else: t.heal(55.0 * dt, f); Fx.beam(m, f.muzzle(), t.center(), Color(0.9, 0.85, 1), 0.04)
+				else: t.heal(70.0 * dt, f); Fx.beam(m, f.muzzle(), t.center(), Color(0.9, 0.85, 1), 0.04)
 			if v.ult_t > 0.0: _aura(f, dt, 16.0, 34.0, func(t): t.give("guard", 0.5, 0.25); if t != f: Fx.beam(m, f.center(), t.center(), Color(0.9, 0.85, 1), 0.05, 0.25))
 		"xochipilli":
 			if v.ult_t > 0.0: f.body.dance = 0.1; _aura(f, dt, 13.0, 32.0, func(t): t.give("haste", 0.5, 0.3); t.give("fury", 0.5, 1.25))

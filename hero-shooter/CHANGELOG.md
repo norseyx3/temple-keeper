@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.13.2 (2026-12-23 23:59 UTC): Small nudges
+- Balance after the new ability shapes, from 77 bot matches. Up: Medusa (fangs 9 to 10.5), Ne Zha (faster spear, 250 health), Arachne (thread mends 70 a second, needles pass on more, the web mends more).
+- Down a little: Ah Puch (his feast mends 11 a beat, was 14) and Set (sandblast slightly slower).
+
 ## v0.13.1 (2026-12-23 23:46 UTC): Sentries feel the storm
 - Fixed: area abilities passed straight through sentries, Loki's doubles and nests (new in v0.13.0). They are hit again.
 
