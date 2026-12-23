@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.264: Cave ambience (iteration)
+- **Cave ambience:** quiet water drops now fall now and then somewhere near where you're looking (caves, snow and underwater levels). There's a new `drip` sound slot, and a looping background slot: `art/sounds/ambient.ogg`, or `ambient_<biome>.ogg` for one biome. Both are in the Sound Test and SOUND_SPEC.md.
+
 ## v0.4.263: Follower kills and honours (iteration)
 - **Kill counts and honours:** each follower now counts the foes they finish off (shown when you hover them, and kept in saves). The win/lose screen names your three deadliest followers under "Honours".
 - Checked: the test bot played levels 1, 3, 6, 9 and 12 for 8 minutes each with no script errors.

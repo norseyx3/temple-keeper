@@ -13,7 +13,7 @@ const RATE := 22050
 const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
 	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
 	"song", "roar", "fire", "forge", "click", "build", "sell", "convert", "level_up", "spawn",
-	"trap", "heal", "petrify", "raid_horn"]
+	"trap", "heal", "petrify", "raid_horn", "drip"]
 ## What each sound is for: shown in the Sound Test screen and docs/SOUND_SPEC.md.
 const ABOUT := {
 	"dig": "pickaxe on rock, one swing", "rock_break": "a dug block falls apart",
@@ -31,6 +31,7 @@ const ABOUT := {
 	"spawn": "a follower rises from the Pilgrim Gate",
 	"trap": "a trap goes off", "heal": "a unit healed (olive, Oracle)",
 	"petrify": "a Gorgon turns someone to stone", "raid_horn": "a raid begins (horn)",
+	"drip": "a water drop somewhere in the cave (quiet, every few seconds)",
 }
 
 static var current: Sfx = null   # the game's sound player, for units to call
@@ -212,6 +213,7 @@ func _make(n: String) -> AudioStreamWAV:
 		"heal":        s = _sweep(500.0, 800.0, 0.3, 0.2)
 		"petrify":     s = _mix(_noise(0.5, 0.5, 400.0, 1.5), _sweep(300.0, 80.0, 0.5, 0.3))
 		"raid_horn":   s = _mix(_square(147.0, 0.9, 0.3), _delay(_square(220.0, 0.6, 0.2), 0.3))
+		"drip":        s = _mix(_sweep(1900.0, 900.0, 0.06, 0.3), _delay(_sweep(1900.0, 900.0, 0.05, 0.1), 0.18))   # cave water drop (v0.4.264)
 	return _to_wav(s)
 
 func _env(t: float, length: float) -> float:

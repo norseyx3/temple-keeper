@@ -2372,6 +2372,34 @@ func _tick_bars() -> void:
 			if u != null and is_instance_valid(u):
 				u._update_hp_bar()
 
+var _drip_in := 4.0
+var _ambient: AudioStreamPlayer = null
+
+## Cave ambience (v0.4.264): a water drop now and then somewhere near the camera, and
+## Hya's looping background at art/sounds/ambient_<biome>.ogg or ambient.ogg if there is one.
+func _tick_ambience(delta: float) -> void:
+	if _ambient == null:
+		_ambient = AudioStreamPlayer.new()
+		_ambient.name = "Ambience"
+		add_child(_ambient)
+		var st := Sfx.load_file("res://art/sounds/ambient_" + Biomes.current)
+		if st == null:
+			st = Sfx.load_file("res://art/sounds/ambient")
+		if st:
+			if "loop" in st:
+				st.loop = true
+			_ambient.stream = st
+			_ambient.volume_db = Settings.volume_db() - 12.0
+			_ambient.finished.connect(_ambient.play)
+			_ambient.play()
+	_drip_in -= delta
+	if _drip_in > 0.0 or not Biomes.current in ["temple", "underwater", "snow"]:
+		return
+	_drip_in = _rng.randf_range(5.0, 14.0)
+	var c := GameMap.world_to_cell(rig.position) + Vector2i(_rng.randi_range(-7, 7), _rng.randi_range(-5, 5))
+	if map.in_bounds(c) and map.is_revealed(c) and not Tiles.is_block(map.get_tile(c)):
+		Sfx.at("drip", GameMap.cell_to_world(c), -16.0)
+
 var _vignette: TextureRect = null
 var _vignette_t := 0.0
 
@@ -2419,6 +2447,7 @@ func _process(delta: float) -> void:
 		return
 	_tick_vignette(delta)
 	_tick_bars()
+	_tick_ambience(delta)
 	_tick_economy(delta)
 	if possessed:
 		_tick_possession(delta)
