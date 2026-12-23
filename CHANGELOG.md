@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.243: Throne danger glow (iteration)
+- **Throne in danger:** when your Throne drops below 35% health, a red glow pulses at the edges of the screen, stronger the lower it gets, so you notice even while busy elsewhere. It fades out once the Throne is safe again (it can't be repaired, so it stays while the Throne is low). Screenshot mode `danger`.
+
 ## v0.4.242: Achievement cards (iteration)
 - **Achievement cards:** unlocking an achievement now slides in a card at the top right for a few seconds, with its name in the title font, what it was for, and Hya's achievement icon once there is one (`art/ui/icons/achievement_<id>.png`). The message log still notes it too.
 

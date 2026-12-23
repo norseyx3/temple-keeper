@@ -362,6 +362,10 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "danger":
+		main.throne_hp = 150.0
+		for i in 90:
+			await process_frame
 	if args.size() > 1 and args[1] == "toast":
 		Toast.pop(main, "Achievement: Strike!", "Knock down 3 Tidecallers with one flung body.", null)
 		for i in 30:

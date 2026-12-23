@@ -2317,6 +2317,41 @@ func _tick_economy(delta: float) -> void:
 	var store := treasury_store()
 	map.set_treasury_fill(0.0 if store == 0 else clampf(float(offerings - Config.THRONE_STORE) / store, 0.0, 1.0))
 
+var _vignette: TextureRect = null
+var _vignette_t := 0.0
+
+## A red glow at the screen's edges that pulses while the Throne is badly hurt (v0.4.243).
+func _tick_vignette(delta: float) -> void:
+	if _vignette == null:
+		var layer := CanvasLayer.new()
+		layer.name = "DangerVignette"
+		layer.layer = 2
+		add_child(layer)
+		var g := Gradient.new()
+		g.set_color(0, Color(0.7, 0.05, 0.02, 0.0))
+		g.set_color(1, Color(0.8, 0.06, 0.03, 0.95))
+		g.add_point(0.5, Color(0.7, 0.05, 0.02, 0.0))
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(0.95, 0.95)
+		gt.width = 256
+		gt.height = 256
+		_vignette = TextureRect.new()
+		_vignette.texture = gt
+		_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_vignette.stretch_mode = TextureRect.STRETCH_SCALE
+		_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_vignette.modulate.a = 0.0
+		layer.add_child(_vignette)
+	var hurt := 1.0 - throne_hp / maxf(1.0, Config.THRONE_HP)
+	var want := clampf((hurt - 0.65) / 0.35, 0.0, 1.0)   # starts below 35% health
+	_vignette_t += delta / maxf(Engine.time_scale, 0.01)
+	var pulse := 0.75 + 0.25 * sin(_vignette_t * 4.0)
+	_vignette.modulate.a = move_toward(_vignette.modulate.a, want * pulse, delta * 2.0)
+
 func _process(delta: float) -> void:
 	if watching:
 		NetMirror.glide(self, delta)
@@ -2327,6 +2362,7 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		_update_hud(0.0)
 		return
+	_tick_vignette(delta)
 	_tick_economy(delta)
 	if possessed:
 		_tick_possession(delta)
