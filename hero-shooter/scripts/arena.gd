@@ -21,12 +21,14 @@ var packs: Array = []             # ambrosia: {at, big, cd, node}
 var flames: Array = []            # per point: {disc, fire, light}
 var night := false
 var info: Dictionary
+var theme: Dictionary
 var h := {}                       # cell -> corner heights [nw, ne, se, sw]
 static var tex_cache := {}
 
 func build(m: Match, id: String) -> void:
 	match_ = m
 	info = Maps.ALL[id]
+	theme = Maps.THEMES.get(info.get("theme", "olympus"))
 	g = Maps.grid(id)
 	rows = g.size(); cols = g[0].size()
 	for r in rows:
@@ -177,13 +179,13 @@ func floor_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
 	if info.turn == 2:
-		match ch:
-			"1", "A": return "room_shrine"
-			"2": return "gate_marble"
-			",": return "zeus_floor" if (c + r) % 4 == 0 and c % 2 == 0 else "room_statue_fill"
-			"S": return "room_dormitory"
-		if DIR.has(ch): return "gate_marble"
-		return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
+		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
+		if info.theme == "olympus" and ch == "," and (c + r) % 4 == 0 and c % 2 == 0: return "zeus_floor" if r > rows / 2 else "poseidon_floor"
+		if ch == "S": return "room_dormitory"
+		if ch in ["1", "A"]: ch = "p"
+		if DIR.has(ch): ch = "ramp"
+		var l: Array = theme.get(ch, theme["."])
+		return l[(v * 5 + c) % l.size()]
 	match ch:
 		"p", "A":
 			if ch == "A" and q == -1: return "room_shrine"
@@ -202,20 +204,20 @@ func floor_tex(c: int, r: int) -> String:
 
 func side_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
-	if ch != "#": return "gate_marble"
+	if ch != "#": return theme.low
 	match quarter(c, r):
 		1: return ["rock_side", "rock_side_2", "gold_side", "rock_side_3"][v % 4] if v != 2 or v % 3 == 0 else "rock_side"
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
 		3: return "poseidon_wall_side"
-	if info.turn == 2 and r < rows / 2: return "poseidon_wall_side"
-	return "zeus_wall_side" if v < 6 else "zeus_wall_side_%d" % (2 + v % 4)
+	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_side"
+	return theme.wall[v % theme.wall.size()]
 
 func top_tex(c: int, r: int) -> String:
 	match quarter(c, r):
 		1, 2: return "rock_top"
 		3: return "poseidon_wall_top"
-	if info.turn == 2 and r < rows / 2: return "poseidon_wall_top"
-	return "zeus_wall_top"
+	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_top"
+	return theme.top
 
 func _mesh() -> void:
 	var st := {}
@@ -258,7 +260,7 @@ func _mesh() -> void:
 	for n in st:
 		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 		if n == "water":
-			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(1, 1, 1, 0.82)
+			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water, 0.82)
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 0.3
 		m.vertex_color_use_as_albedo = true
 		st[n].commit(am); am.surface_set_material(am.get_surface_count() - 1, m)
@@ -321,8 +323,8 @@ func _props() -> void:
 					_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 5.3)
 				"T":   # a statue of the side's patron
 					_box(Vector3(1.9, 1.1, 1.9), "gate_marble", p + Vector3.UP * 0.55)
-					var s := (load("res://art/models/%s.glb" % ("zeus" if p.z > 0 else "hades")) as PackedScene).instantiate() as Node3D
-					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * 3.0; s.rotation.y = yaw_to(p, Vector3.ZERO)
+					var s := (load("res://art/models/%s.glb" % theme.statues[0 if p.z > 0 else 1]) as PackedScene).instantiate() as Node3D
+					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4); s.rotation.y = yaw_to(p, Vector3.ZERO)
 					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.72, 0.71, 0.66); stone.albedo_texture = tex("prop_grit"); stone.roughness = 1.0
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): x.material_override = stone
 					add_child(s)
@@ -342,9 +344,23 @@ func _props() -> void:
 		var beam := Fx.pillar(); n.add_child(beam)
 		flames.append({"ring": ring, "fire": fire, "lamp": lamp, "beam": beam})
 		light(i, -1, false)
+	_dress()
 	for k in room_mid.size():   # braziers beside each gate
 		var out := (Vector3.ZERO - room_mid[k]) * Vector3(1, 0, 1)
 		var l := OmniLight3D.new(); l.position = room_mid[k] + Vector3.UP * 3.5; l.omni_range = 10.0; l.light_energy = 0.7; l.light_color = Color(1, 0.85, 0.6); add_child(l)
+
+func _dress() -> void:   # small things that make each place itself; none of them block anyone
+	if Fx.off: return
+	var r0 := RandomNumberGenerator.new(); r0.seed = 7
+	for r in rows:
+		for c in cols:
+			var ch := at(c, r); var p := pos(c, r, flat(c, r))
+			var q := quarter(c, r)
+			if info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
+				var f := Fx.flowers(0.9, 3, Color(0.93, 0.92, 1.0) if q != 0 else [Color(1, 0.6, 0.75), Color(0.7, 0.62, 1), Color(1, 0.88, 0.5)][r0.randi() % 3]); f.position = p; add_child(f)
+			elif info.get("theme") == "xibalba" and ch == "c" or q in [1, 2] and ch == "c":
+				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.6; add_child(f)
+				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.0; l.omni_range = 9.0; l.light_energy = 1.3; l.light_color = Color(0.5, 1, 0.65) if q != 1 else Color(1, 0.6, 0.35); add_child(l)
 
 func light(i: int, team: int, lit: bool) -> void:
 	var f: Dictionary = flames[i]
@@ -360,20 +376,26 @@ func side_col(team: int) -> Color:   # friends are always blue, foes always red
 	if match_.me == null: return TEAM_COL[team]
 	return TEAM_COL[0] if team == match_.me.team else TEAM_COL[1]
 
+const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0;
+float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+void sky(){ vec3 d = floor(EYEDIR * 90.0) / 90.0; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
+ vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y); c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
+ vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
+ float s = dot(EYEDIR, LIGHT0_DIRECTION); c = mix(c, sun, step(0.9975, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
+
 func _light() -> void:
-	var dusk: bool = info.sky == "dusk"
+	var k: Array = Maps.SKIES[info.sky]
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
-	sun.light_color = Color(1, 0.8, 0.62) if dusk else Color(1, 0.95, 0.85); sun.light_energy = 0.75 if dusk else 0.8
+	sun.light_color = k[2]; sun.light_energy = k[3]
 	sun.shadow_enabled = true; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 0.6
 	add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
-	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.25, 0.25, 0.48) if dusk else Color(0.28, 0.5, 0.78); sm.sky_horizon_color = Color(0.95, 0.62, 0.45) if dusk else Color(0.78, 0.86, 0.9)
-	sm.ground_bottom_color = Color(0.2, 0.18, 0.2); sm.ground_horizon_color = sm.sky_horizon_color; sm.sun_angle_max = 12.0
+	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
+	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky == "day" else (0.4 if info.sky == "dusk" else 1.0))
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.62, 0.6, 0.74) if dusk else Color(0.72, 0.76, 0.85); env.ambient_light_energy = 0.42
-	env.fog_enabled = true; env.fog_light_color = sm.sky_horizon_color; env.fog_density = 0.0022; env.fog_sky_affect = 0.0
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
+	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk"] else 0.006; env.fog_sky_affect = 0.0
 	we.environment = env; add_child(we)
 
 func _physics_process(dt: float) -> void:

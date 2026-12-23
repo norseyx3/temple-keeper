@@ -7,7 +7,7 @@ class_name Maps
 
 const ALL := {
 	"court": {
-		"name": "The Broken Court", "turn": 2, "mode": "koth", "sky": "day",
+		"name": "The Broken Court", "turn": 2, "mode": "koth", "sky": "day", "theme": "olympus",
 		"rows": [
 			"#########################",
 			"#######SSSSSSSSSSS#######",
@@ -28,6 +28,50 @@ const ALL := {
 			"##........11111..~~~~~~##",
 			"##..b....>11111<.....b.##",
 			"##.......>11A11<.......##",
+		],
+	},
+	"ball_court": {
+		"name": "The Ball Court of Xibalba", "turn": 2, "mode": "koth", "sky": "night", "theme": "xibalba",
+		"rows": [
+			"#########################",
+			"########SSSSSSSSS########",
+			"#####...SSSSSSSSS...#####",
+			"###....###.....###....###",
+			"##.....................##",
+			"##..T......bbb......h..##",
+			"##.....................##",
+			"##.####...........####.##",
+			"##.####..c.....c..####.##",
+			"##.vv##...........##vv.##",
+			"##.vv##..b.....b..##vv.##",
+			"##.22222.........22222.##",
+			"##.22222<<.....>>22222.##",
+			"##.22222.........22222.##",
+			"##.##222...ppp...222##.##",
+			"##..#222..ppppp..222#..##",
+			"##...222..ppApp..222...##",
+		],
+	},
+	"asphodel": {
+		"name": "Asphodel", "turn": 2, "mode": "koth", "sky": "dead", "theme": "asphodel",
+		"rows": [
+			"###########################",
+			"#########SSSSSSSSS#########",
+			"####.....SSSSSSSSS.....####",
+			"##......###.....###......##",
+			"##.......................##",
+			"##..h...c....T....c...h..##",
+			"##.......................##",
+			"##..####....bbb....####..##",
+			"##..#222<<.......>>222#..##",
+			"##..#222...c...c...222#..##",
+			"##..#222...........222#..##",
+			"##...........b...........##",
+			"##~~~~~~~..~~.~~..~~~~~~~##",
+			"##~~~~~~~..~~p~~..~~~~~~~##",
+			"##..b...~..ppppp..~...b..##",
+			"##......~.ppppppp.~......##",
+			"##..c.....pppAppp.....c..##",
 		],
 	},
 	"five_altars": {
@@ -58,6 +102,20 @@ const ALL := {
 			"A",
 		],
 	},
+}
+const KOTH := ["court", "ball_court", "asphodel"]   # one per round, in a random order
+
+## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.
+const THEMES := {
+	"olympus": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["zeus_wall_side", "zeus_wall_side", "zeus_wall_side_2", "zeus_wall_side_3", "zeus_wall_side_4", "zeus_wall_side_5"], "top": "zeus_wall_top", "low": "gate_marble", "water": Color(1, 1, 1), "statues": ["zeus", "hades"]},
+	"xibalba": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["gate_marble", "gate_marble", "rock_top_3"], "ramp": ["room_prison_fill"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "rock_side_2", "rock_side"], "top": "rock_top_3", "low": "gate_marble", "water": Color(0.85, 0.2, 0.2), "statues": ["ah_puch", "hun_batz"]},
+	"asphodel": {".": ["room_statue_fill", "room_statue_fill", "gate_marble"], ",": ["room_statue_fill"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_treasury"], "wall": ["bedrock_side", "bedrock_side", "bedrock_side", "orichalcum_side"], "top": "bedrock_top", "low": "bedrock_side", "water": Color(0.45, 0.4, 0.75), "statues": ["hades", "persephone"]},
+}
+const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, ambient strength
+	"day": [Color(0.28, 0.5, 0.78), Color(0.78, 0.86, 0.9), Color(1, 0.95, 0.85), 0.8, Color(0.72, 0.76, 0.85), 0.42],
+	"dusk": [Color(0.25, 0.25, 0.48), Color(0.95, 0.62, 0.45), Color(1, 0.8, 0.62), 0.75, Color(0.62, 0.6, 0.74), 0.42],
+	"night": [Color(0.03, 0.06, 0.1), Color(0.1, 0.24, 0.24), Color(0.75, 0.92, 0.95), 0.95, Color(0.62, 0.8, 0.76), 0.85],
+	"dead": [Color(0.16, 0.13, 0.24), Color(0.5, 0.45, 0.6), Color(0.85, 0.8, 1), 0.6, Color(0.62, 0.58, 0.78), 0.45],
 }
 const TURN := {"^": ">", ">": "v", "v": "<", "<": "^"}
 

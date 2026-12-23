@@ -22,9 +22,9 @@ func _ready() -> void:
 					Input.action_press(a[4]); await run(float(a[5]) if a.size() > 5 else 0.15, "")
 				await wait(2)
 			"watch":
-				Settings.mode = a[1]; main.begin("zeus", true)
+				Settings.mode = a[1]; main.force_map = a[4] if a.size() > 4 else ""; main.begin("zeus", true)
 				var c := Camera3D.new(); main.m.add_child(c); c.fov = 60
-				c.look_at_from_position(Vector3(0, 46, 40) if a.size() < 4 else Vector3(16, 9, 16), Vector3(0, 0, 0)); c.make_current()
+				c.look_at_from_position(Vector3(0, 46, 40) if a.size() < 4 or a[3] == "top" else Vector3(16, 9, 16), Vector3(0, 0, 0)); c.make_current()
 				await run(float(a[2]), ""); await wait(2)
 		get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, job.replace(":", "_")]); i += 1
 		for k in Settings.DEFAULTS: Input.action_release(k)

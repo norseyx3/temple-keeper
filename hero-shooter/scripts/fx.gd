@@ -103,7 +103,7 @@ static func pillar() -> MeshInstance3D:   # a shaft of light over the lit altar,
 	mi.mesh = c; mi.position.y = 21.5; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new(); m.shader = _shader("pillar", "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 0.4;
-void fragment(){ ALBEDO = col.rgb; ALPHA = power * pow(UV.y * 2.0, 0.7) * 0.55 * (0.85 + 0.15 * sin(TIME * 2.0 + UV.y * 30.0)); }")
+void fragment(){ ALBEDO = col.rgb; float near = smoothstep(9.0, 26.0, length(VERTEX)); ALPHA = near * power * pow(UV.y * 2.0, 0.7) * 0.55 * (0.85 + 0.15 * sin(TIME * 2.0 + UV.y * 30.0)); }")
 	mi.material_override = m
 	return mi
 
@@ -139,7 +139,7 @@ static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size 
 	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
 	m.add_child(p); p.global_position = at; p.emitting = true
-	m.get_tree().create_timer(1.0).timeout.connect(func(): if is_instance_valid(p): p.queue_free())
+	p.finished.connect(p.queue_free)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	burst(m, at, c, n, speed, 0.16); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
@@ -214,8 +214,7 @@ static func trail(f: Fighter, secs: float, c: Color) -> void:
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.18; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
 	p.amount = 40; p.lifetime = 0.5; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
-	f.get_tree().create_timer(secs).timeout.connect(func(): if is_instance_valid(p): p.emitting = false)
-	f.get_tree().create_timer(secs + 0.8).timeout.connect(func(): if is_instance_valid(p): p.queue_free())
+	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 static func cone(f: Fighter, reach: float, c: Color) -> void:
 	if off: return
 	for k in 4:

@@ -12,11 +12,12 @@ signal shaken(at: Vector3, power: float)
 enum {READY, PLAY, OVER, BREAK}
 const TEAM_NAMES := ["Storm", "Shade"]
 const RESPAWN := 8.0
-const PACE := 0.78               # all damage is multiplied by this: lower = longer fights
+const PACE := 0.74               # all damage is multiplied by this: lower = longer fights
 const TAKE := [8.0, 5.0, 4.0]    # seconds to take an altar with 1, 2, 3+ fighters
 const RULES := {
 	"koth": {"name": "King of the Hill", "goal": 2, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 1.2, "quick": 1.0, "text": "One altar. Hold it to 100%. Win two rounds."},
 	"flash": {"name": "Flashpoint", "goal": 3, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 0.7, "quick": 1.5, "text": "Five altars, one lit at a time. Win three of them."},
+	"range": {"name": "Practice range", "goal": 1, "ready": 0.5, "unlock": 1e9, "rate": 0.0, "quick": 1.0, "text": "Try any hero on targets that stand still. Abilities return fast."},
 }
 const FUSE := 3.0                # how long an empty altar survives in overtime
 
@@ -28,6 +29,8 @@ var total := 0.0
 var fighters: Array[Fighter] = []
 var things: Array = []           # everything else that can be shot: nests
 var arena: Arena
+var maps: Array = []              # one per round
+var round_no := 0
 var me: Fighter
 var winner := -1
 var wins := [0, 0]
@@ -52,10 +55,11 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 	# roster: [[hero, team, label], ...]
 	difficulty = diff; mode = which; rules = RULES[mode]
 	rng.randomize()
-	arena = Arena.new()
-	add_child(arena)
-	arena.build(self, map if map != "" else ("court" if mode == "koth" else "five_altars"))
-	point = arena.first
+	if map != "": maps = [map]
+	elif mode == "koth": maps = Maps.KOTH.duplicate(); maps.shuffle()
+	elif mode == "range": maps = ["court"]
+	else: maps = ["five_altars"]
+	_enter(maps[0])
 	for i in roster.size():
 		var f := Fighter.new()
 		add_child(f)
@@ -63,13 +67,23 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 		fighters.append(f)
 		if i == my_index:
 			me = f; f.is_player = true
-		else:
+		elif mode != "range":
 			var b := Brain.new()
 			b.setup(f, diff)
 			f.add_child(b)
 	for f in fighters: paint(f)
 	_place_all()
 	arena.light(point, -1, false)
+
+func _enter(id: String) -> void:   # build an arena, clearing the last one away
+	if arena: arena.queue_free()
+	for c in get_children():
+		if c is Zone or c is Projectile or c is Barrier or c is Nest or c is Owl or c is Hound: c.queue_free()
+	things.clear()
+	arena = Arena.new()
+	add_child(arena)
+	arena.build(self, id)
+	point = arena.first
 
 func paint(f: Fighter) -> void:
 	var foe := me != null and f.team != me.team
@@ -78,7 +92,7 @@ func paint(f: Fighter) -> void:
 	f.body.first_person(f == me)
 
 func swap(f: Fighter, id: String) -> bool:   # only at home or while dead, and only to a free hero of any role
-	if f.alive and not arena.in_spawn(f.global_position, f.team): return false
+	if f.alive and not arena.in_spawn(f.global_position, f.team) and mode != "range": return false
 	if f.hero == id: return false
 	for o in fighters:
 		if o != f and o.team == f.team and o.hero == id: return false
@@ -96,8 +110,15 @@ func slot_of(f: Fighter) -> int:
 
 func _place_all() -> void:
 	for f in fighters:
-		var at := arena.spawn_point(f.team, slot_of(f), point)
+		var at := post(f)
 		f.revive(at, arena.yaw_to(at, arena.points[point]))
+
+func post(f: Fighter) -> Vector3:   # where a fighter comes back
+	if mode == "range" and f != me:
+		var i := fighters.find(f)
+		var spots := [Vector3(-3, 0, -2), Vector3(0, 0, -5), Vector3(3.5, 0, -2), Vector3(8, 0, 4), Vector3(-6, 0, 4)]
+		return arena.floor_at(altar_at() + spots[(i - 1) % spots.size()] + Vector3.UP * 4.0)
+	return arena.spawn_point(f.team, slot_of(f), point)
 
 func altar_at() -> Vector3: return arena.points[point]
 
@@ -107,6 +128,7 @@ func _physics_process(dt: float) -> void:
 		READY:
 			if clock >= rules.ready:
 				state = PLAY; clock = 0.0; unlock = rules.unlock
+				if mode == "range": return
 				notice.emit("The gates are open. The altar lights in %d." % int(rules.unlock), -1)
 				Sfx.ui("horn")
 		PLAY:
@@ -118,11 +140,15 @@ func _physics_process(dt: float) -> void:
 					notice.emit("The altar is lit. Take it!", -1); Sfx.ui("horn")
 			else: _altar(dt)
 			_respawns(dt)
+			if mode == "range": _range(dt)
 		BREAK:
 			if clock >= 5.0:
 				state = READY; clock = 0.0
+				round_no += 1
+				if maps.size() > 1: _enter(maps[round_no % maps.size()])
 				_reset_altar()
 				_place_all()
+				notice.emit("Round %d: %s" % [round_no + 1, arena.info.name], -1)
 
 func _reset_altar() -> void:
 	open = false; owner_team = -1; taking = -1; take = 0.0; busy = -1; score = [0.0, 0.0]; overtime = false; fuse = FUSE; unlock = rules.unlock
@@ -184,12 +210,24 @@ func _point_won(t: int) -> void:
 	point = rest[rng.randi() % rest.size()]
 	_reset_altar(); unlock = 22.0
 
+func _range(dt: float) -> void:
+	if me == null: return
+	for k in me.cds: me.cds[k] = maxf(0.0, me.cds[k] - dt * 3.0)
+	me.faith = minf(100.0, me.faith + dt * 14.0)
+	for f in fighters:
+		if f == me: continue
+		f.cmd.yaw = arena.yaw_to(f.global_position, me.global_position)
+		if f.team == me.team:
+			if f.hp > f.max_hp * 0.35: f.hp -= dt * 12.0
+		elif fighters.find(f) == 4: f.cmd.move.x = signf(sin(total * 1.2))   # one that weaves
+		f.respawn_in = minf(f.respawn_in, 2.0)
+
 func _respawns(dt: float) -> void:
 	for f in fighters:
 		if f.alive: continue
 		f.respawn_in -= dt
 		if f.respawn_in <= 0.0:
-			var at := arena.spawn_point(f.team, slot_of(f), point)
+			var at := post(f)
 			f.revive(at, arena.yaw_to(at, arena.points[point]))
 			Fx.ring(self, f.global_position, 1.6, f.d.color)
 

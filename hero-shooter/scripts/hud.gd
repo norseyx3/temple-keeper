@@ -81,6 +81,10 @@ func _spot(at: Vector3) -> Vector2:   # INF when behind
 func _world() -> void:
 	var cam := p.cam.global_position
 	# the altar marker
+	if m.mode != "range": _marker()
+	_people(cam)
+
+func _marker() -> void:
 	var a := m.altar_at() + Vector3.UP * 3.2
 	var s := _spot(a)
 	var edge := Rect2(Vector2(60, 110), size - Vector2(120, 260))
@@ -92,7 +96,8 @@ func _world() -> void:
 	_altar_icon(s, 15.0, c, 0.85)
 	var dist := f.global_position.distance_to(m.altar_at())
 	if dist > 8.0: txt(s + Vector2(0, 34), "%d m" % int(dist), 14, c, 1)
-	# fighters
+
+func _people(cam: Vector3) -> void:
 	for o in m.fighters:
 		if o == f or not o.alive: continue
 		var friend: bool = o.team == f.team
@@ -108,7 +113,7 @@ func _world() -> void:
 			var low: bool = o.hp / o.max_hp < 0.5
 			if f.d.role == "Support" or aimed or low: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 6), o, Color(0.45, 0.85, 1) if not low else Color(1, 0.75, 0.3))
 			var tri := PackedVector2Array([q + Vector2(-6, -9), q + Vector2(6, -9), q + Vector2(0, -2)])
-			draw_colored_polygon(tri, Color(0.4, 0.75, 1, 0.9))
+			if Rect2(Vector2.ZERO, size).grow(200).has_point(q): draw_colored_polygon(tri, Color(0.4, 0.75, 1, 0.9))
 			if aimed: txt(q + Vector2(0, -14), o.d.name, 14, Color(0.75, 0.9, 1), 1)
 		else:
 			_bar(q - Vector2(w * 0.5, 0), Vector2(w, 7), o, Color(1, 0.35, 0.3))
@@ -136,7 +141,7 @@ func _altar_icon(at: Vector2, r: float, c: Color, a := 1.0) -> void:
 		var pts := PackedVector2Array(); var y := r - h    # fill from the bottom
 		if y > 0: pts = [at + Vector2(-(r - y), y), at + Vector2(r - y, y), at + Vector2(0, r)]
 		else: pts = [at + Vector2(-(r + y), y), at + Vector2(r + y, y), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]
-		if (m.take > 0.03 and m.take < 0.97): draw_colored_polygon(pts, Color(side(m.taking), 0.85))
+		if pts.size() > 2 and m.take > 0.03 and m.take < 0.97 and absf(y) > 0.5: draw_colored_polygon(pts, Color(side(m.taking), 0.85))
 	draw_polyline(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0), at + Vector2(0, -r)]), Color(c, a), 2.5)
 	# a small flame
 	var k := r * 0.42
@@ -223,6 +228,7 @@ func _me() -> void:
 	if m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero" % Settings.key_name("swap"), 17, Look.CREAM, 1)
 
 func _top() -> void:
+	if m.mode == "range": txt(Vector2(size.x * 0.5, 50), "Practice range.  %s  Change hero" % Settings.key_name("swap"), 20, Look.CREAM, 1); return
 	var c := Vector2(size.x * 0.5, 54)
 	_altar_icon(c, 30, side(m.owner_team) if m.owner_team >= 0 else Look.CREAM)
 	for s in [-1, 1]:

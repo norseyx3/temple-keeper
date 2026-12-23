@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.1.0"
+const VERSION := "0.1.1"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -14,6 +14,7 @@ var stage_view: SubViewport
 var turn := 0.0
 var in_menu := true
 var swapping := false
+var force_map := ""              # play one named arena (tests, map making)
 
 func _ready() -> void:
 	Settings.load_all()
@@ -51,8 +52,8 @@ func title() -> void:
 	var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	var s := Look.label("Gods, heroes and monsters. Five against five.", 24, Look.CREAM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var gap := Control.new(); gap.custom_minimum_size.y = 34; v.add_child(gap)
-	for k in Match.RULES:
-		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
+	for k in ["koth", "flash", "range"]:
+		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28 if k != "range" else 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 		var l := Look.label(Match.RULES[k].text, 16, Color(0.9, 0.86, 0.8)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	for x in [["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
 		var b := Look.button(x[0], x[1], 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
@@ -85,7 +86,7 @@ func select(change := false) -> void:
 			b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.tooltip_text = Heroes.DATA[id].name
 			if change and m:
-				b.disabled = Heroes.DATA[id].role != m.me.d.role
+				b.disabled = Heroes.DATA[id].role != m.me.d.role and m.mode != "range"
 				for o in m.fighters:
 					if o != m.me and o.team == m.me.team and o.hero == id: b.disabled = true
 			h.add_child(b)
@@ -98,7 +99,7 @@ func select(change := false) -> void:
 		d.pressed.connect(func(): Settings.difficulty = (Settings.difficulty + 1) % 3; name_it.call()); name_it.call(); side.add_child(d)
 	side.add_child(Look.button("Back", func(): (resume() if change else title()), 18, 250))
 	place(side, Control.PRESET_TOP_RIGHT, Vector2(-40, 40))
-	if change and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
+	if change and m.mode != "range" and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
 	show_hero()
 
 func show_hero() -> void:
@@ -139,6 +140,7 @@ static func make_roster(hero: String) -> Array:
 	var out := []; var names := BOTS.duplicate(); names.shuffle()
 	var want: Dictionary = Heroes.DATA[hero]
 	out.append([hero, 0, Settings.name])
+	if Settings.mode == "range": return out + [["achilles", 1, "Straw Achilles"], ["polyphemus", 1, "Straw giant"], ["zeus", 1, "Straw Zeus"], ["medusa", 1, "Straw Medusa"], ["siren", 0, "Hurt friend"]]
 	for t in 2:
 		for role in Heroes.ROLES:
 			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role and not (t == 0 and h == hero)); pool.shuffle()
@@ -149,7 +151,7 @@ func begin(hero: String, spectate := false) -> void:
 	leave()
 	clear(); in_menu = false; over = false
 	m = Match.new(); add_child(m)
-	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode)
+	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map)
 	if spectate: return
 	player = Player.new(); m.add_child(player); player.setup(m)
 	hud = Hud.new(); page.add_child(hud); hud.setup(m, player)
@@ -197,7 +199,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			if in_menu: resume()
 			else: pause()
 	if m and not over and not in_menu and e.is_action_pressed("swap"):
-		if not m.me.alive or m.arena.in_spawn(m.me.global_position, m.me.team): select(true)
+		if not m.me.alive or m.mode == "range" or m.arena.in_spawn(m.me.global_position, m.me.team): select(true)
 		else: m.notice.emit("You can change hero at home or while fallen", -1)
 
 func _notification(what: int) -> void:
