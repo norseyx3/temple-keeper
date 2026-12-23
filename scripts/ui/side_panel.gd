@@ -79,7 +79,15 @@ func setup(g: Node) -> void:
 	minimap.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	minimap.mouse_filter = Control.MOUSE_FILTER_STOP
 	minimap.gui_input.connect(_on_minimap_input)
-	col.add_child(minimap)
+	var frame := UiArt.box("frame")   # art/ui/frame.png around the minimap (v0.4.245)
+	if frame:
+		var holder := PanelContainer.new()
+		holder.add_theme_stylebox_override("panel", frame)
+		holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		holder.add_child(minimap)
+		col.add_child(holder)
+	else:
+		col.add_child(minimap)
 	_img = Image.create(game.map.width, game.map.height, false, Image.FORMAT_RGB8)
 	_tex = ImageTexture.create_from_image(_img)
 	minimap.texture = _tex
@@ -89,9 +97,10 @@ func setup(g: Node) -> void:
 	_offer_bar = ProgressBar.new()
 	_offer_bar.show_percentage = false
 	_offer_bar.custom_minimum_size = Vector2(0, 8)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = GOLD
-	_offer_bar.add_theme_stylebox_override("fill", fill)
+	if UiArt.box("bar_fill") == null:   # Hya's bar_fill.png wins when it exists (v0.4.245)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = GOLD
+		_offer_bar.add_theme_stylebox_override("fill", fill)
 	col.add_child(_offer_bar)
 	_faith_label = _label(_icon_row(col, "faith"), "", 16, FAITH)
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
@@ -179,7 +188,13 @@ func _icon_row(parent: Control, icon_name: String) -> Control:
 	var tr := TextureRect.new()
 	tr.texture = t
 	tr.name = "Icon"
-	tr.custom_minimum_size = Vector2(UiArt.ICON_MAX, UiArt.ICON_MAX)
+	# Whole-number scaling keeps pixel art crisp: a 16x16 icon shows at 16, a 24x24 at 24 (v0.4.245).
+	var side := UiArt.ICON_MAX
+	var w := maxi(t.get_width(), t.get_height())
+	if w <= UiArt.ICON_MAX:
+		side = w * (UiArt.ICON_MAX / w)
+	tr.custom_minimum_size = Vector2(side, side)
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	row.add_child(tr)

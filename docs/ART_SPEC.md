@@ -131,7 +131,7 @@ The menus, side panel, tabs, bars and tooltips can all use your art (v0.4.191). 
 
 ### Frames (9-slice)
 
-These stretch to any size. The outer **6 pixels on each side stay as drawn**: corners never stretch, the edges stretch along their length, and the middle fills the rest (see `docs/ui_templates/slicing_guide.png`). Keep detail like rivets and corner ornaments inside those 6 pixels, and keep the middle plain or a soft repeating texture.
+These stretch to any size. The outer **6 pixels on each side stay as drawn**: corners never stretch, the edges stretch along their length, and the middle fills the rest (see `docs/ui_templates/slicing_guide.png`). Keep detail like rivets and corner ornaments inside those 6 pixels, and keep the middle plain or a soft repeating texture. On a small piece the border is at most a third of the shorter side, so the 24x16 buttons and tabs keep 5 pixels and the 16x8 bars keep 2. Draw them bigger (for example 36x24) if you want the full 6.
 
 | File | What it is | Template size |
 |---|---|---|
@@ -143,6 +143,7 @@ These stretch to any size. The outer **6 pixels on each side stay as drawn**: co
 | `tab.png`, `tab_off.png`, `tab_hover.png` | The Rooms / Powers / Followers tabs: chosen, not chosen, mouse over | 24x16 |
 | `bar.png`, `bar_fill.png` | Progress bars: the empty back and the fill | 16x8 |
 | `tooltip.png` | Tooltip background | 24x24 |
+| `frame.png` | Frame around the minimap (only the 6-pixel border shows; the middle is covered by the map) | 24x24 |
 | `check_on.png`, `check_off.png` | Tick boxes in Options, ticked and empty (not 9-slice) | 16x16 |
 
 Sizes can be bigger (for example 48x32 for a fancier button). Just keep the 6-pixel border rule. Text is drawn on top in light cream, so keep middles fairly dark.
@@ -151,7 +152,7 @@ Sizes can be bigger (for example 48x32 for a fancier button). Just keep the 6-pi
 
 Put them in `art/ui/icons/`. **16x16** is the size to start with. Up to 24x24 works too. Use a transparent background and a 1-pixel dark outline so they read on any button. They appear in front of the button's text.
 
-- Resources: `gold`, `faith` (templates included)
+- Resources: `gold`, `faith` (templates included). These sit beside the Offerings and Faith numbers and show at whole-number sizes: a 16x16 icon shows at 16, a 24x24 at 24 (best).
 - Tools: `dig`, `sell`
 - Rooms and traps: `room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`, `room_prison`, `room_door`, `room_range`, `room_forge`, `room_sentry`, `bridge`, `room_statue`, `trap_spikes`, `trap_fire`, `trap_boulder`, `trap_gaze`
 - Powers: `lightning_bolt`, `summon_acolyte`

@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.245: UI art fixes (iteration)
+- **UI art fixes** (found while writing the UI art guide):
+  - Hya's `bar_fill.png` now shows on the Offerings bar; before, a flat gold fill always covered it.
+  - `frame.png` now frames the minimap (it was listed but never loaded).
+  - The `gold` and `faith` icons beside the numbers now scale by whole numbers, so a 16x16 icon stays crisp at 16 and a 24x24 shows at 24.
+  - ART_SPEC.md now says small frames keep a thinner border (5 px on 24x16 buttons, 2 px on 16x8 bars) and lists `frame.png`.
+
 ## v0.4.244: Level chart (iteration)
 - **Level chart:** the win/lose screen now shows a small line chart of how many followers you had and how many Tidecallers were on the map over the level (sampled every 30 seconds), so you can see when a raid turned the tide. Levels shorter than a minute skip it.
 
