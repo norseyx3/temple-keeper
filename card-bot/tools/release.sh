@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 out=${1%/}
 version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' votive/__init__.py)
-python3 -m pytest -q | tail -1
+python3 -m pytest -q --tb=short
 mkdir -p "$out/hourly" dist
 python3 tools/package.py source dist/source.zip
 python3 tools/package.py windows dist/windows.zip 2>/dev/null

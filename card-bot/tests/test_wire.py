@@ -159,7 +159,7 @@ class FakeDiscord:
         for _ in range(400):
             await asyncio.sleep(0.01)
             got = self.replies.get(token, [])
-            if got and got[0][0].get("type") == 5:
+            if got and got[0][0].get("type") in (5, 6):
                 need = 2
             if len(got) >= need:
                 break
