@@ -98,6 +98,7 @@ def read_token(path: Path = MINE / "token.txt") -> str:
 
 def main():
     discord.utils.setup_logging(level=logging.INFO)
+    logging.getLogger("discord").setLevel(logging.ERROR)  # only what the owner needs to see
     (MINE / "art").mkdir(parents=True, exist_ok=True)
     token = read_token()
     game = Game(MINE / "votive.db")
