@@ -25,7 +25,8 @@ log = logging.getLogger("votive")
 
 HELP = (
     ("Get cards", "**/draw** turns over three cards every {draw} minutes. You keep one.\n"
-                  "**/daily** gives a free pack and obols. **/quests** pays for three small goals a day.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one."),
+                  "**/daily** gives a free pack and obols. **/quests** pays for three small goals a day.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one.\n"
+                  "**/festival** shows which mythology turns up more often this week."),
     ("Look at cards", "**/album**, **/collection**, **/card**, **/sets**, **/profile**, **/top**, **/feats**, **/title**"),
     ("Wandering cards", "Sometimes a card with no name turns up. Name it first and it is yours. "
                         "Someone who manages the server picks the channel with **/wander**."),

@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from votive import boss as bosses
@@ -63,6 +65,21 @@ def test_packs_cost_and_promise(game):
         dry = 0 if any(c.card.tier >= 3 for c in copies) else dry + 1
         assert dry < g.PITY
     assert {c.card.pantheon for c in game.open_pack(1, "norse")} == {"norse"}
+
+
+def test_festival(game, clock):
+    seen = []
+    for _ in range(len(game.cards.pantheons)):
+        p, ends = game.festival()
+        assert clock.now < ends <= clock.now + 7 * g.DAY
+        assert time.gmtime(ends).tm_wday == 0 and time.gmtime(ends).tm_hour == 0
+        seen.append(p)
+        clock.now = ends
+    assert len(set(seen)) >= len(seen) * 0.6
+    guest = game.festival()[0]
+    pulls = [game.roll().card.pantheon for _ in range(4000)]
+    assert 0.17 < pulls.count(guest) / 4000 < 0.26
+    assert game.pantheon_price(guest) == g.PACK_PRICE
 
 
 def test_burning_packs_loses_obols(game):

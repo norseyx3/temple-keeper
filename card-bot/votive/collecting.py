@@ -7,7 +7,7 @@ from discord.ext import commands
 
 from . import render
 from .cards import FINISHES, PANTHEONS, RARITIES
-from .game import DAY, DRAW_OPEN, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
+from .game import DAY, DRAW_OPEN, FESTIVAL_WEIGHT, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
 from .feats import FEATS
 from .quests import ALL_DONE_REWARD, QUEST_REWARD
 from .ui import (COLOURS, FOIL, GEMS, Button, Pages, View, card_line, copy_line, embed, paint, share_news, stats_line)
@@ -175,7 +175,7 @@ class Collecting(commands.Cog):
         await interaction.response.send_message(embed=embed("Today's gift", text))
 
     @app_commands.command(description=f"Open five cards: a free pack if you have one, or {PACK_PRICE} obols")
-    @app_commands.describe(mythology=f"Only cards from one mythology, for {PANTHEON_PACK_PRICE} obols")
+    @app_commands.describe(mythology=f"Only cards from one mythology, for {PANTHEON_PACK_PRICE} obols, or {PACK_PRICE} in its festival week")
     @app_commands.choices(mythology=PantheonChoice)
     async def pack(self, interaction: discord.Interaction, mythology: app_commands.Choice[str] | None = None):
         uid = interaction.user.id
@@ -345,6 +345,19 @@ class Collecting(commands.Cog):
         if copy.stars < len(STAR_COST):
             e.set_footer(text=f"The next star takes {STAR_COST[copy.stars]} spare copies")
         e.set_image(url="attachment://card.webp")
+        await interaction.followup.send(embed=e, file=file)
+
+    @app_commands.command(description="Which mythology is celebrated this week")
+    async def festival(self, interaction: discord.Interaction):
+        p, ends = self.game.festival()
+        have, total, _ = self.game.progress(interaction.user.id)[p]
+        e = embed(f"The {PANTHEONS.get(p, p.title())} festival",
+                  f"Until <t:{int(ends)}:F>, {PANTHEONS.get(p, p.title())} cards turn up {FESTIVAL_WEIGHT} times as often as others of their rarity, "
+                  f"and a pack of only them costs {PACK_PRICE} obols instead of {PANTHEON_PACK_PRICE}.\n\nYou have found {have} of {total}.", COLOURS["heroic"])
+        cards = sorted(self.game.cards.pantheon(p), key=lambda c: -c.tier)[:3]
+        await interaction.response.defer()
+        file = await paint(lambda: render.row([render.card_image(c) for c in cards]), "festival.webp")
+        e.set_image(url="attachment://festival.webp")
         await interaction.followup.send(embed=e, file=file)
 
     @app_commands.command(description="Today's three goals and what they pay")

@@ -2,6 +2,10 @@
 
 Newest first. Times are UTC.
 
+## 0.8.0 (2026-12-23)
+
+- `/festival`: every week celebrates one mythology. Its cards turn up four times as often as others of their rarity, and a pack of only them costs the same as an ordinary one. All sixteen take their turn.
+
 ## 0.7.0 (2026-12-23)
 
 - `/album`: a picture page for each mythology, with your cards in colour and shadows for the ones you still need.

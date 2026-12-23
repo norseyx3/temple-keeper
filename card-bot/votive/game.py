@@ -30,6 +30,7 @@ DRAW_OPEN = 2 * MINUTE
 PACK_SIZE = 5
 PACK_PRICE = 300
 PANTHEON_PACK_PRICE = 450
+FESTIVAL_WEIGHT = 4  # how much likelier a card of the week's mythology is than another of its rarity
 PITY = 10  # a Divine or better at least once in this many packs
 WISH_SLOTS = 5
 WISH_CHANCE = 0.06  # chance that a card in your own draw is swapped for a wish of the same rarity
@@ -273,7 +274,19 @@ class Game:
         pool = [c for c in self.cards.all if c.tier >= floor and (pantheon is None or c.pantheon == pantheon)]
         there = {c.rarity for c in pool}
         rarity = self._pick({r: w for r, w in ODDS.items() if r in there})
-        return Pull(self.rng.choice([c for c in pool if c.rarity == rarity]), self._pick(FINISH_ODDS))
+        same = [c for c in pool if c.rarity == rarity]
+        guest = self.festival()[0]
+        weights = [FESTIVAL_WEIGHT if c.pantheon == guest else 1 for c in same]
+        return Pull(self.rng.choices(same, weights)[0], self._pick(FINISH_ODDS))
+
+    def festival(self) -> tuple[str, float]:
+        """The mythology celebrated this week, and when the week ends (Monday, 00:00 UTC)."""
+        week = int((self.clock() + 3 * DAY) // (7 * DAY))  # the clock started on a Thursday
+        names = self.cards.pantheons
+        # Every mythology has its turn before any comes back, in a new order each time round.
+        turn, place = divmod(week, len(names))
+        order = random.Random(turn).sample(names, len(names))
+        return order[place], (week + 1) * 7 * DAY - 3 * DAY
 
     def _mint(self, uid: int, pull: Pull) -> Copy:
         self.user(uid)
@@ -344,13 +357,16 @@ class Game:
                             (today, streak, obols, uid))
         return Daily(obols, streak)
 
+    def pantheon_price(self, pantheon: str) -> int:
+        return PACK_PRICE if pantheon == self.festival()[0] else PANTHEON_PACK_PRICE
+
     def open_pack(self, uid: int, pantheon: str | None = None) -> list[Copy]:
         if pantheon is not None and pantheon not in self.cards.pantheons:
             raise GameError("I don't know that mythology.")
         with self.write():
             user = self.user(uid)
             if pantheon:
-                self._pay(uid, PANTHEON_PACK_PRICE)
+                self._pay(uid, self.pantheon_price(pantheon))
             elif user["packs"]:
                 self.db.execute("UPDATE users SET packs=packs-1 WHERE id=?", (uid,))
             else:

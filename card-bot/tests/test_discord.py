@@ -164,7 +164,7 @@ async def test_everyday_commands(bot):
     view = ix.last["view"]
     await press(bot, view, 2, a)
     assert "someone else" in (await press(bot, view, 2, b)).last["content"]
-    for name in ("sets", "wish", "profile", "top", "offer"):
+    for name in ("festival", "sets", "wish", "profile", "top", "offer"):
         await run(bot, name, a)
     greek = discord.app_commands.Choice(name="Greek", value="greek")
     await run(bot, "sets", a, mythology=greek)
