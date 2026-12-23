@@ -21,7 +21,7 @@ A top-down arena brawler in the spirit of Battlerite, with gods and heroes from 
 
 Every key can be changed in Options. A controller works too: sticks to walk and aim, triggers to attack, A, LB, RB, X, Y and the pad for abilities.
 
-**Champions:** Raijin, Xochipilli and Sun Wukong (melee), Hyacinthus and Thoth (ranged), Persephone, Ah Puch and Tu'er Shen (support).
+**Champions:** Raijin, Xochipilli, Sun Wukong, Hades, Poseidon, Achilles, Polyphemus and Camazotz (melee), Hyacinthus, Thoth, Zeus, Atalanta, Medusa and Hun Batz (ranged), Persephone, Ah Puch, Tu'er Shen, Pythia and Thelxi (support).
 
 **Rules worth knowing:** Healing only reaches the grey part of a health bar, so damage adds up over a round. The golden orb in the middle mends and gives energy to the side that strikes it last. After 75 seconds the arena closes in. Before each round you pick one of three boons for the rest of the match (this can be switched off).
 

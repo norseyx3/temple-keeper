@@ -107,10 +107,13 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
 	match a.get("look", ""):
 		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
-		"ink", "vapour", "xibalba", "moon":
-			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7)}[a.look]
+		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist":
+			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65)}[a.look]
 			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.72; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
-			if a.look != "ink": o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
+			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
+		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
+		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
+		"nest": var q := Art.prop("nest"); o.add_child(q if q else Fx.nest())
 		"bulb":
 			var p := Art.prop("bulb")
 			if p == null: p = Node3D.new(); p.add_child(Fx.block(Vector3(0.4, 0.3, 0.4), Color(0.5, 0.36, 0.5), Vector3(0, 0.15, 0))); p.add_child(Fx.block(Vector3(0.14, 0.4, 0.14), Color(0.4, 0.65, 0.35), Vector3(0, 0.45, 0)))
@@ -129,10 +132,11 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)):   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest"]:   # their traps are for you to find... almost: see below
 				var g := Fx.mark(z.rad, team_col(z.team)); g.name = "Mark"; n.add_child(g)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9))
+		if z.a.get("look", "") == "bats": n.rotation.y += _dt * 3.0
 		var mk := n.get_node_or_null("Mark")
 		if mk:
 			var mm := (mk as MeshInstance3D).material_override as ShaderMaterial

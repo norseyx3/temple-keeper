@@ -58,9 +58,15 @@ static func ready(host: Node) -> void:
 		"altar_bad": func(t): return (_s(t, 392) + (_s(t, 311) if t > 0.16 else 0.0) + (_s(t, 233) if t > 0.32 else 0.0)) * exp(-t * 2.6) * 0.32,
 		"win": func(t): return (_s(t, 523) + (_s(t, 659) if t > 0.18 else 0.0) + (_s(t, 784) if t > 0.36 else 0.0) + (_s(t, 1046) if t > 0.54 else 0.0)) * exp(-t * 1.5) * 0.24,
 		"lose": func(t): return (_s(t, 311) + (_s(t, 261) if t > 0.25 else 0.0) + (_s(t, 196) if t > 0.5 else 0.0)) * exp(-t * 1.5) * 0.3,
+		"wave": func(t): return _n(0.18) * sin(minf(1, t * 2.2) * PI) * 1.4,
+		"slither": func(t): return _n(0.9) * (0.5 + 0.5 * sin(t * 50)) * sin(minf(1, t * 1.8) * PI) * 0.4,
+		"sheep": func(t): return _sq(t, 340 + 28 * sin(t * 58)) * sin(minf(1, t * 1.7) * PI) * 0.3,
+		"howl": func(t): return (_sq(t, 210 + 190 * sin(minf(1, t * 1.3) * PI) + 14 * sin(t * 45)) * 0.35 + _n(0.3) * 0.35) * sin(minf(1, t * 1.25) * PI),
+		"cerberus": func(t): return (_sq(t, 82 + 30 * sin(minf(1, t) * PI)) * 0.3 + _n(0.25) * 0.8) * sin(minf(1, t * 0.95) * PI),
+		"charge": func(t): return _n(0.25) * sin(minf(1, t * 1.8) * PI) * 0.8 + _s(t, 90 + 60 * t) * exp(-t * 4) * 0.4,
 		"click": func(t): return _s(t, 900) * exp(-t * 80) * 0.4,
 	}
-	var long := {"beat_big": 0.8, "thunder": 1.2, "quake": 1.0, "song": 1.1, "horn": 1.05, "altar_good": 1.2, "altar_bad": 1.2, "win": 2.0, "lose": 2.0, "ult": 1.05, "spring": 1.4, "bells": 0.9, "chime": 0.8, "gaze": 0.62, "roots": 0.8, "owl": 0.66}
+	var long := {"howl": 0.8, "cerberus": 1.05, "slither": 0.55, "sheep": 0.58, "beat_big": 0.8, "thunder": 1.2, "quake": 1.0, "song": 1.1, "horn": 1.05, "altar_good": 1.2, "altar_bad": 1.2, "win": 2.0, "lose": 2.0, "ult": 1.05, "spring": 1.4, "bells": 0.9, "chime": 0.8, "gaze": 0.62, "roots": 0.8, "owl": 0.66}
 	for k in make:
 		var own: AudioStream = Art.find("sounds", k)
 		lib[k] = own if own else _bake(make[k], long.get(k, 0.5))

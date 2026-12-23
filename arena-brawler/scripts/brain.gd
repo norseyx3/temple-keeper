@@ -54,7 +54,7 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 	var out := Vector2.ZERO
 	if sim.rng.randf() > DODGE[skill]: return out
 	for z in sim.zones:
-		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false): continue
+		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") == "nest": continue
 		var v: Vector2 = b.pos - z.pos
 		if v.length() < z.rad + b.r + 0.3: out += (v.normalized() if v.length() > 0.1 else Vector2.RIGHT.rotated(b.id)) * 2.0
 	for s in sim.shots:
@@ -145,6 +145,7 @@ func _act() -> void:
 					var way := _away(target.pos - b.pos) if target else Vector2.UP
 					walk = way; b.cmd.move = way; _press(s, b.pos + way * 7.0); return
 			"peel":
+				if b.d.role == "Melee" and a.get("push", 0.0) >= 3.0 and b.hp > b.max_hp * 0.4: continue   # no sense throwing away what you came for
 				if target and d < a.get("rad", a.get("reach", 3.0)) and safe: _press(s, target.pos); return
 			"guard", "counter":
 				if (close > 0 or _incoming()) and hurt > 8.0 and sim.rng.randf() < 0.6: _press(s); return

@@ -8,6 +8,7 @@ func arena(h: String) -> Sim:
 	s.bodies[0].pos = Vector2(-6, 4); s.bodies[1].pos = Vector2(-7.5, 4); s.bodies[2].pos = Vector2(-4.2, 4); s.bodies[3].pos = Vector2(-1, 4)
 	return s
 func _init() -> void:
+	for h in Heroes.ORDER: for sl in Body.SLOTS: ok(Icons.ART.has(Heroes.DATA[h][sl].icon), h + " " + sl + " has no icon"); var lk: String = Heroes.DATA[h][sl].get("look", ""); ok(lk == "" or lk in Art.SHOTS or lk in Net.INK, h + " unknown look " + lk); ok(Heroes.DATA[h][sl].get("snd", "beat") in Sfx.names, h + " unknown sound " + str(Heroes.DATA[h][sl].get("snd")))
 	for h in Heroes.ORDER:
 		for slot in Body.SLOTS:
 			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0
@@ -15,7 +16,9 @@ func _init() -> void:
 			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 3.0, b)
 			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var seen := {}
 			for k in 200:
-				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos; b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
+				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos
+				if a.kind == "blink" and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
+				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
 				s.ev.clear()
@@ -26,6 +29,7 @@ func _init() -> void:
 			ok(not (a.get("heal", 0.0) > 0.0 and not a.kind in ["seed", "shot"]) or b.hp + s.bodies[1].hp > mine + 1.0, id + ": mended nobody")
 			ok(not a.kind in ["leap", "blink", "dash"] or b.pos.distance_to(from) > 0.4, id + ": went nowhere")
 			for x in a.get("fx", a.get("land", {}).get("fx", [])): ok(seen.has("1" + x[0]), id + ": foe never had " + x[0])
+			if a.has("lure"): ok(seen.has("1lure"), id + ": lured nobody")
 			for x in a.get("gift", []) + a.get("own", []): ok(seen.has("0" + x[0]), id + ": friend never had " + x[0])
 			if slot != "m1": ok(b.cd[slot] > 0.0 or a.get("cd", 0.0) < 3.3, id + ": no cooldown")
 			if a.get("cost", 0.0) >= 100.0: ok(b.energy < 60.0, id + ": cost nothing")

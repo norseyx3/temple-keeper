@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.3.0 (2026-12-23 22:47 UTC): Eleven more champions
+- Eleven more champions, each with nine abilities and five boons of their own, using their models from the hero shooter: Hades, Poseidon, Achilles, Polyphemus and Camazotz (melee), Zeus, Atalanta, Medusa and Hun Batz (ranged), Pythia and Thelxi (support). That makes nineteen.
+- New things to dodge: Poseidon raises a wall of water that stops shots, Medusa leaves a nest that spits venom, Zeus' lightning jumps from foe to foe, Hades lets Cerberus loose down a lane, and Camazotz turns the ground around him into a house of bats.
+- Champion select and the lobby fit the bigger roster, sorted by role.
+- Balance: the new ones were measured against the old over about 60 bot matches and the outliers pulled in. Poseidon, Hades and Hyacinthus are stronger, Achilles and Raijin a little weaker.
+- Art guide, art pack and swappable pieces cover all nineteen, including a Blockbench file for each.
+
 ## v0.2.0 (2026-12-23 22:08 UTC): Play with friends
 - **Play with friends:** one person hosts, up to five others join, and bots fill the empty places. Games on the same network show up in a list; anyone else types the host's address.
 - A lobby to choose sides, champions, match size, bot strength, arena and boons.

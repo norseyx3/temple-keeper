@@ -7,8 +7,8 @@ const PORT := 24547
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
-const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block"]
-const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy"]
+const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy"]
+const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest"]
 const KINDS := ["", "dash", "leap", "blink"]
 const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
@@ -273,7 +273,7 @@ func _snap() -> PackedByteArray:
 	var l := sim.shots.slice(0, 60); s.put_u8(l.size())
 	for x in l: s.put_u32(x.id); s.put_u8(maxi(0, Art.SHOTS.find(x.look))); _put2(s, x.pos); s.put_half(x.dir.angle()); s.put_u8(x.team); s.put_half(x.rad)
 	var g := sim.zones.slice(0, 40); s.put_u8(g.size())
-	for z in g: s.put_u32(z.id); s.put_u8(z.by); s.put_u8(z.team); _put2(s, z.pos); s.put_half(z.rad); s.put_half(z.delay); s.put_half(z.wait); s.put_u8(maxi(0, INK.find(z.a.get("look", "")))); s.put_u8(int(z.a.get("trap", false)) | int(z.a.get("seed", false)) << 1)
+	for z in g: s.put_u32(z.id); s.put_u8(z.by); s.put_u8(z.team); _put2(s, z.pos); s.put_half(z.rad); s.put_half(z.delay); s.put_half(z.wait); s.put_half(z.side.angle()); s.put_u8(maxi(0, INK.find(z.a.get("look", "")))); s.put_u8(int(z.a.get("trap", false)) | int(z.a.get("seed", false)) << 1)
 	return s.data_array
 func _own(b: Body, last: int) -> PackedByteArray:
 	var s := StreamPeerBuffer.new(); s.put_u32(last)
@@ -320,8 +320,8 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 		var id := s.get_u32(); var look: String = Art.SHOTS[s.get_u8()]; var pos := _get2(s)
 		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
 	for i in s.get_u8():
-		var id := s.get_u32(); var z := {"id": id, "by": s.get_u8(), "team": s.get_u8(), "pos": _get2(s), "rad": s.get_half(), "delay": s.get_half(), "wait": s.get_half()}
-		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0}; o.zones[id] = z
+		var id := s.get_u32(); var z := {"id": id, "by": s.get_u8(), "team": s.get_u8(), "pos": _get2(s), "rad": s.get_half(), "delay": s.get_half(), "wait": s.get_half(), "side": Vector2.from_angle(s.get_half())}
+		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look == "wall"}; o.zones[id] = z
 	snaps.append(o)
 	if snaps.size() > 20: snaps.pop_front()
 	s = StreamPeerBuffer.new(); s.data_array = mine; own = {"ack": s.get_u32(), "cd": {}, "body": o.bodies[me], "state": o.state}

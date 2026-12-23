@@ -1,7 +1,7 @@
 #!/bin/bash
-# balance.sh [matches per process] [size] [skill] : four batches of bot matches at once, added up
+# balance.sh [matches per process] [size] [skill] [seed] : four batches of bot matches at once, added up
 cd "$(dirname "$0")/.."; T=$(mktemp -d)
-for i in 1 2 3 4; do timeout 500 godot --headless --script res://tests/sim.gd -- ${1:-10} ${2:-3} ${3:-2} $i > $T/$i 2>&1 & done; wait
+for i in 1 2 3 4; do timeout 500 godot --headless --script res://tests/sim.gd -- ${1:-10} ${2:-3} ${3:-2} $((i + ${4:-0})) > $T/$i 2>&1 & done; wait
 grep -h -E "matches|ERROR" $T/* | sort | uniq -c | head; python3 - $T <<'P'
 import sys,glob,re
 t={};u={}

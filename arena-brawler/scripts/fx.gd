@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
+const LOOK_COL := {"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
 	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.42, 0.5, 0.95), "monkey": Color(1, 0.75, 0.3), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38)}
@@ -101,6 +101,20 @@ static func shot(look: String) -> Node3D:
 		"owl":
 			n.add_child(block(Vector3(0.3, 0.3, 0.5), c.darkened(0.3))); n.add_child(block(Vector3(0.34, 0.3, 0.26), c, Vector3(0, 0.12, -0.3), true)); n.add_child(block(Vector3(0.95, 0.06, 0.34), c.darkened(0.15), Vector3(0, 0.08, 0.05), true))
 			for s in [-1, 1]: n.add_child(block(Vector3(0.1, 0.1, 0.05), Color(1, 0.85, 0.35), Vector3(0.09 * s, 0.16, -0.45), true))
+		"hound":
+			var o := Node3D.new(); var k := Color(0.24, 0.2, 0.3); n.add_child(o); o.scale = Vector3.ONE * 0.72; o.position.y = -0.95
+			o.add_child(block(Vector3(1.5, 1.2, 2.6), k, Vector3(0, 1.5, 0.4))); o.add_child(block(Vector3(0.26, 0.26, 1.3), k.lightened(0.1), Vector3(0, 2.1, 2.2)))
+			for i in 3:
+				var h := Node3D.new(); h.position = Vector3((i - 1) * 0.9, 2.1 + (0.45 if i == 1 else 0.0), -1.1); h.rotation.y = -(i - 1) * 0.35; o.add_child(h)
+				h.add_child(block(Vector3(0.72, 0.72, 1.0), k.lightened(0.1), Vector3(0, 0, -0.4))); h.add_child(block(Vector3(0.5, 0.35, 0.7), k.lightened(0.2), Vector3(0, -0.1, -1.15))); h.add_child(block(Vector3(0.44, 0.12, 0.6), Color(0.8, 0.2, 0.15), Vector3(0, -0.35, -1.1), true))
+				for t in [-1, 1]: h.add_child(block(Vector3(0.16, 0.14, 0.12), Color(1, 0.5, 0.2), Vector3(0.2 * t, 0.24, -0.9), true)); h.add_child(block(Vector3(0.16, 0.4, 0.14), k, Vector3(0.26 * t, 0.5, -0.2)))
+			for x in [-0.55, 0.55]: for z in [-0.6, 1.4]: o.add_child(block(Vector3(0.42, 1.0, 0.46), k.darkened(0.15), Vector3(x, 0.5, z)))
+		"eagle":
+			n.add_child(block(Vector3(0.3, 0.26, 0.8), Color(0.5, 0.34, 0.2))); n.add_child(block(Vector3(0.24, 0.24, 0.26), Color(0.98, 0.95, 0.88), Vector3(0, 0.08, -0.46), true)); n.add_child(block(Vector3(0.1, 0.1, 0.16), c, Vector3(0, 0.04, -0.64), true))
+			for t in [-1, 1]: var w := block(Vector3(0.95, 0.07, 0.42), Color(0.6, 0.42, 0.24), Vector3(0.55 * t, 0.12, 0)); w.rotation.z = 0.25 * t; n.add_child(w); n.add_child(block(Vector3(0.3, 0.06, 0.3), c, Vector3(1.05 * t, 0.27, 0.06), true))
+		"bat":
+			n.add_child(block(Vector3(0.2, 0.2, 0.3), Color(0.24, 0.16, 0.2)))
+			for t in [-1, 1]: var w := block(Vector3(0.42, 0.05, 0.28), c, Vector3(0.28 * t, 0.05, 0), true); w.rotation.z = 0.35 * t; n.add_child(w); n.add_child(block(Vector3(0.05, 0.12, 0.05), Color(0.24, 0.16, 0.2), Vector3(0.07 * t, 0.15, -0.05)))
 		"thorn": n.add_child(block(Vector3(0.07, 0.07, 0.42), c, Vector3.ZERO, true))
 		"venom": n.add_child(block(Vector3(0.1, 0.1, 0.34), c, Vector3.ZERO, true))
 		_: # orbs of soul, rot, omen, ink
@@ -193,6 +207,21 @@ static func cloud(at: Vector3, c: Color) -> Node3D:
 	if not off:
 		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
 	return n
+static func wall(half: float) -> Node3D:   # Poseidon's water, standing up
+	var o := Node3D.new()
+	for i in int(half * 5.0) + 1:
+		var x := -half + i * 0.4; var h := 1.3 + 0.22 * sin(i * 1.9); o.add_child(block(Vector3(0.38, h, 0.34), Color(0.3, 0.75, 0.85), Vector3(x, h * 0.5, 0.05 * sin(i * 2.3)), true)); o.add_child(block(Vector3(0.4, 0.14, 0.42), Color(0.9, 1, 1), Vector3(x, h + 0.05, 0.0), true))
+	return o
+static func nest() -> Node3D:
+	var o := Node3D.new(); o.add_child(block(Vector3(1.0, 0.35, 1.0), Color(0.36, 0.46, 0.27), Vector3(0, 0.17, 0)))
+	for i in 5:
+		var a := TAU * i / 5.0; var at := Vector3(cos(a) * 0.32, 0.3, sin(a) * 0.32); var h := 0.6 + 0.16 * (i % 3)
+		o.add_child(block(Vector3(0.14, h, 0.14), Color(0.36, 0.6, 0.32), at + Vector3(0, h * 0.5, 0))); o.add_child(block(Vector3(0.22, 0.18, 0.34), Color(0.6, 0.85, 0.4), at + Vector3(cos(a) * 0.1, h, sin(a) * 0.1), true))
+	return o
+static func bats(r: float) -> Node3D:   # they circle by themselves
+	var o := Node3D.new()
+	for i in 14: var p := Node3D.new(); var a := TAU * i / 14.0; var d := r * (0.45 + 0.5 * fmod(i * 0.37, 1.0)); p.position = Vector3(cos(a) * d, 0.6 + 0.8 * fmod(i * 0.53, 1.0), sin(a) * d); p.rotation.y = PI - a; p.add_child(shot("bat")); o.add_child(p)
+	return o
 static func flowers(r: float, n: int, c: Color) -> Node3D:
 	var o := Node3D.new()
 	if off: return o

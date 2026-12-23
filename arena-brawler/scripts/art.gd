@@ -1,8 +1,8 @@
 class_name Art
 ## Finds every replaceable picture, model and sound. A file in the "art" folder beside the game wins over the one built in,
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
-const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed"]
-const SHOTS := ["bolt", "drum", "petal", "butterfly", "monkey", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread"]
+const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed", "nest"]
+const SHOTS := ["bolt", "drum", "petal", "butterfly", "monkey", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]
