@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.252: Undo dig marks (iteration)
+- **Undo dig marks:** Ctrl+Z takes back your last dig-marking drag (paint or rectangle), marking or unmarking those tiles as they were. Press it again to go further back, up to 20 drags. Rooms and selling aren't undone, since those cost or refund gold.
+
 ## v0.4.251: Poseidon voice slots (iteration)
 - **Poseidon voice slots:** each of Poseidon's lines can now have a recording. Save it as `art/voice/poseidon_<event>_<n>.ogg` and it plays along with the text. SOUND_SPEC.md has a table of every file name and its line, ready to record.
 

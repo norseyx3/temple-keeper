@@ -242,6 +242,19 @@ func _run() -> void:
 	_slots(main)
 	_bats(main)
 	_minimap_zeus(main)
+	# v0.4.252: Ctrl+Z takes back the last marking drag.
+	var rocks: Array[Vector2i] = []
+	for y in main.map.height:
+		for x in main.map.width:
+			var rc := Vector2i(x, y)
+			if rocks.size() < 3 and main.map.get_tile(rc) == Tiles.ROCK and not main.map.marked.has(rc) and main.map.is_revealed(rc):
+				rocks.append(rc)
+	main._mark_undo.append([])
+	for rc in rocks:
+		main.command({"do": "mark", "cell": rc, "on": true})
+	var marked_all := rocks.all(func(rc): return main.map.marked.has(rc))
+	main.undo_marks()
+	check(rocks.size() == 3 and marked_all and rocks.all(func(rc): return not main.map.marked.has(rc)), "Ctrl+Z unmarks the last drag")
 	var nm: int = main.messages.size()
 	RivalLines.say(main, "raid")
 	RivalLines.say(main, "nonsense")
