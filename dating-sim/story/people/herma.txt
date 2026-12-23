@@ -103,6 +103,12 @@ herma sad: I'm very good for people. I'm like a fortnight at the seaside. Nobody
 * Well, you're a lovely place to visit.
     @spite
     herma neutral: So it says on the sign.
+* Get in the pool and refuse to leave. [if courage >= 4]
+    herma laugh: What are you *doing*?
+    you: Staying into the autumn.
+    herma: It's *June*!
+    you: Then I'm early.
+    @love 2
 @if elaia.met
     elaia: I've been here for four hundred autumns, and you've never waved *me* off.
     herma laugh: You're a *tree*, Elaia!

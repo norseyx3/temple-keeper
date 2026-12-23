@@ -98,6 +98,10 @@ aithe surprised: That's what she was *doing*. Phile. That's what she was doing, 
 * Turn the page.
     @love
     She shifts nearer, so you can see it.
+* Do Phile's voice for the last chapter. [if mischief >= 4]
+    You've never heard it. You do it anyway. It's terrible. Aithe goes up like a bonfire.
+    aithe laugh: She sounded *nothing* like that! She sounded like a *gravel cart*! Do it again! Do it *lower*!
+    @love 2
 aithe: I've only got the one way of touching things, {name}. You know what it does. I've held my hands behind my back for so long I've forgotten they come round the front.
 * There are ways to hold fire. People have done it for a long time.
     @love 2

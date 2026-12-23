@@ -10,12 +10,21 @@ const DIM := Color("b89c7d")
 const KIND := {"love": Color("e2583a"), "friend": Color("e6b63c"), "spurned": Color("7d8aa0")}
 
 
-static func theme(big := false) -> Theme:
+static var big := false      ## Bigger text and buttons: on by itself on phones, or from Settings.
+
+
+## A font size, a third larger when big text is on.
+static func fs(n: int) -> int:
+	return int(n * 1.32) if big else n
+
+
+static func theme(large := false) -> Theme:
+	big = large
 	var t := Theme.new()
 	t.default_font = load("res://fonts/InterTight.ttf")
-	t.default_font_size = 30 if big else 25
+	t.default_font_size = fs(25)
 	for n in ["normal", "hover", "pressed", "disabled", "focus"]:
-		t.set_stylebox(n, "Button", box(GLAZE if n in ["normal", "disabled"] else Color("3a2018"), CLAY if n != "disabled" else Color("5a4030"), 3 if n != "focus" else 5, 14))
+		t.set_stylebox(n, "Button", box(GLAZE if n in ["normal", "disabled"] else Color("3a2018"), CLAY if n != "disabled" else Color("5a4030"), 3 if n != "focus" else 5, 20 if big else 14))
 	t.set_stylebox("focus", "Button", box(Color.TRANSPARENT, GOLD, 4, 14))
 	t.set_color("font_color", "Button", CREAM)
 	t.set_color("font_hover_color", "Button", GOLD)
@@ -34,7 +43,7 @@ static func theme(big := false) -> Theme:
 	italic.variation_transform = Transform2D(Vector2(1, 0), Vector2(.2, 1), Vector2.ZERO)
 	t.set_font("italics_font", "RichTextLabel", italic)
 	for n in ["normal_font_size", "italics_font_size", "bold_font_size"]:
-		t.set_font_size(n, "RichTextLabel", 38 if big else 31)
+		t.set_font_size(n, "RichTextLabel", 42 if big else 31)
 	return t
 
 
@@ -67,7 +76,7 @@ static func label(text: String, color := CREAM, size := 0) -> Label:
 	l.text = text
 	l.add_theme_color_override("font_color", color)
 	if size > 0:
-		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_font_size_override("font_size", fs(size))
 	return l
 
 

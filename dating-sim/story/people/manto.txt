@@ -112,6 +112,11 @@ manto sad: Don't come round. I'm not fit to be looked at.
 * Is it me? Do I die?
     @spite
     manto angry: Yes! Everyone does! That's always the first thing they ask, and it's the only one I'm never wrong about!
+* Tell her about a day when nothing happens at all. [if warmth >= 4]
+    You make it up as you go. There's bread in it. It rains, and then it doesn't. Someone loses a sandal and finds it. By the time you've got to supper, her hands have stopped shaking.
+    manto shy: I looked. While you were talking. That one's *real*. It's about three weeks off.
+    @love 2
+    @trust
 manto: My father was a woman for seven years, did you know that? Then a man again. People ask him which was better. He says it was all *him*, and wasn't it a lovely long walk.
 manto: He told me, "Manto, seeing isn't the same as knowing. You've seen the sea. You haven't swum in it."
 * Then swim.

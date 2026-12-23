@@ -16,7 +16,20 @@ func _ready() -> void:
 		print("selfcheck: %d people, %d scenes, %d errors, portrait %s" % [Story.daters().size(), Story.scenes.size(), Story.errors.size(), Story.portrait("pyle", "smile") != null])
 		get_tree().quit()
 		return
+	get_tree().root.size_changed.connect(_turn)
+	_turn()
 	go("title")
+
+
+## On a phone held upright the whole game lies on its side, so it can fill the screen: turn the phone to play.
+func _turn() -> void:
+	var win: Vector2 = Vector2(get_tree().root.size)
+	var tall := win.y > win.x * 1.25
+	get_tree().root.content_scale_size = Vector2i(900, 1600) if tall else Vector2i(1600, 900)
+	set_anchors_preset(PRESET_TOP_LEFT)
+	size = Vector2(1600, 900)
+	rotation = PI / 2 if tall else 0.0
+	position = Vector2(900, 0) if tall else Vector2.ZERO
 
 
 func go(kind: String, arg: Variant = null) -> void:

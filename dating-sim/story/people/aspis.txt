@@ -100,6 +100,12 @@ aspis: Arges says that the dent's ready to come out. I'm to say yes or no. I've 
 * A shield ought to be mended.
     @spite 2
     aspis neutral: Yes. Of course. For the next person.
+* Let me breathe on it first. Like Kleo did. [if warmth >= 4]
+    You breathe on the star, and rub it with your sleeve. It doesn't do anything for the bronze.
+    aspis shy: ...She always did the left point twice.
+    You do the left point twice.
+    @love 2
+    @trust
 aspis: I thought I would take the day off. Doros says that people do that. I've been off since breakfast. I've sat on a wall. I saw a *duck*. What do you do with your *arms*?
 * Hold hands with her.
     @love 2

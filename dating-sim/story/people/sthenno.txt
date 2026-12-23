@@ -102,6 +102,11 @@ sthenno: I've been asked to put my name on things. I don't. The statues in the o
     @trust
     sthenno surprised: They're... not good company.
     you: They've got you once a month. I'd think they look forward to it.
+* Tell me about one of them. What was he like? [if wit >= 4]
+    sthenno: ...Third from the door. Lykos. He'd got a hole in his boot. He'd have been in a wet sock when he. It's a silly thing to mind about.
+    sthenno: I carved him a new one. A boot. It's down by his foot. I've never told anybody that.
+    @love 2
+    @trust
 sthenno: A woman came, a long while ago. A potter. She was blind from birth. We had eleven years. She said I had the kindest hands on the island, and I'd say, "you don't know what I look like", and she'd say, "Sthenno, neither do *you*."
 sthenno smile: I thought that would be all of it. That I'd had mine. You don't expect them to give you a second pudding.
 * I'm glad you had her.

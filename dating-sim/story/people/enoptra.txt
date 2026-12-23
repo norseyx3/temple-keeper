@@ -98,6 +98,11 @@ enoptra: Doros looked in, and he said, "I look old." And he does. He looks like 
 * You should stick to what's in front of you.
     @spite 2
     enoptra neutral: That's what the cloth's for, I suppose.
+* Go and get Doros. Make her say it to him again. [if mischief >= 4]
+    doros surprised: Did the mirror just say something *nice*?
+    enoptra shy: I'm only saying what's... No. I'm not. I'm saying what I *think*.
+    doros shy: I'm going to go and tell the mop.
+    @love 2
 enoptra: What happens if I have more of them? Will I go cloudy? I had a cousin who was silver, and she went black.
 * We'd polish you.
     @trust

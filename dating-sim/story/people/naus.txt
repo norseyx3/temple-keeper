@@ -100,6 +100,12 @@ naus: I can't go to sea with one hand aboard. It takes fifty.
 * You're better off safe in the harbour.
     @spite 2
     naus neutral: You sound like the ones who walked up the beach.
+* Forty-nine ghosts and me. Call them. [if courage >= 4]
+    naus: ...They'd never.
+    She rings the bell the old way, four and then four. The oars were eaten by worms three hundred years ago. They come out all the same, on both sides, every one of them, very faintly, all together.
+    naus sad: Oh, *lads*.
+    @love 2
+    @trust
 naus: You know what I'd thought? When you waded out, that first day? I thought, "Here's another one that wants to be carried somewhere."
 naus shy: Never once asked me, did you. Where I go. You just got the weed off.
 * Where do you want to go?

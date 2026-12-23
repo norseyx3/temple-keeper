@@ -15,11 +15,11 @@ func _ready() -> void:
 	add_child(Ui.place(Ui.label("Love a god. Love a monster. Love the furniture.", Ui.CREAM, 32), 100, 262))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
-	add_child(Ui.place(v, 100, 350, 520))
+	add_child(Ui.place(v, 100, 340, 560))
 	for n in [1, 2, 3]:
 		var d := Game.peek(n)
 		var row := HBoxContainer.new()
-		var text := "New game"
+		var text := "New game" if n == 1 else "New game (space %d)" % n
 		if not d.is_empty():
 			text = "%s, day %d" % [d.name, int(d.day)]
 		var b := Ui.button(text, _pick.bind(n, d.is_empty()))

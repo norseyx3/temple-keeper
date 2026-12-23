@@ -111,6 +111,14 @@ phix: "What do you call it, when you've made a door out of locks, because you we
     It takes her four goes. Her wings go up and down.
     phix shy: How. How was your day?
     You tell her. She listens as if it was the best riddle in the world.
+* Knock on her. [if mischief >= 4]
+    You lean over, and knock twice on her forehead, very gently.
+    phix surprised: Who's...
+    phix shy: Who's there?
+    you: Me.
+    phix: "Me" who?
+    you: No, that's it. That's the whole of it.
+    @love 2
 @if manto.close
     Behind the curtain, Manto says, "Oh, *finally*," and somebody shushes her. It's Manto as well.
 

@@ -101,6 +101,11 @@ thronos: I've had a thought, and I'd like to have it at somebody. If nobody sat 
 * No. That's what a throne is.
     @spite 2
     thronos neutral: Quite. Quite so. How silly.
+* Shall we find out? Come and sit on the floor with me. [if mischief >= 4]
+    thronos surprised: On the *floor*? *One* doesn't...
+    It takes some time, and there's a good deal of creaking. Then there he is, down on the mosaic, with his legs out in front of him, looking up at the ceiling.
+    thronos laugh: I've been under that for a thousand years, and I'd no idea it had *dolphins* on it!
+    @love 2
 thronos: I should like to be sat *with*. Not on. Is that very common of me?
 * It's the least common thing in the world.
     @love 2

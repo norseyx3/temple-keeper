@@ -106,6 +106,13 @@ kaineus: I sleep on the floor. By the door. In case.
     You take the blankets off till there's only one. You leave the window open, so he can see the sky the whole time.
     kaineus: No trees.
     you: No trees.
+* Tell him that the Bed's been asking after him. [if mischief >= 4]
+    kaineus surprised: The *bed* has?
+    you: Wants to know if you've got something against furniture.
+    kaineus laugh: You can't tell it I'm *scared* of it!
+    He's said it before he's noticed. He puts a hand over his mouth. Then he takes the hand away again.
+    @love 2
+    @trust
 kaineus: The gods made me so nothing could touch me. I was *so happy* about it. I'd do it again tomorrow. I'd only ask, this time, if there was a way of being the one without the other.
 
 == kaineus.5

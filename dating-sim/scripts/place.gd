@@ -31,12 +31,12 @@ func _build() -> void:
 	tip.visible = false
 	add_child(tip)
 	if here == "dorm":
-		add_child(Ui.place(Ui.button("Sleep until morning", _sleep), 640, 700, 320))
+		add_child(Ui.place(Ui.button("Sleep until morning", _sleep), 620, 634 if Ui.big else 700, 360))
 	var gossip := Game.overheard(here)
 	if gossip != "":
 		add_child(Ui.place(Ui.button("Listen: someone is talking", func(): main.sound.play("click"); main.talk("", gossip), "Costs no nectar. Once a day."), 30, 164))
 	if here == "throne" and Game.lamps() >= Game.LAMPS_TO_FINISH and not Game.s.flags.has("finale_seen"):
-		add_child(Ui.place(Ui.button("Light the festival lamps", func(): Game.s.flags["finale_seen"] = 1; main.talk("", "finale")), 600, 700, 400))
+		add_child(Ui.place(Ui.button("Light the festival lamps", func(): Game.s.flags["finale_seen"] = 1; main.talk("", "finale")), 600, 634 if Ui.big else 700, 400))
 
 
 func _add_person(p: Dictionary) -> void:
@@ -75,8 +75,8 @@ func _find(here: String) -> void:
 	b.ignore_texture_size = true
 	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT
 	b.tooltip_text = "Pick up %s" % Game.GIFTS[Game.s.finds[here]]
-	add_child(Ui.place(b, 500, 672, 92, 92))
-	b.pivot_offset = Vector2(46, 46)
+	add_child(Ui.place(b, 480, 616, 120, 120) if Ui.big else Ui.place(b, 500, 672, 92, 92))
+	b.pivot_offset = b.size / 2
 	b.mouse_entered.connect(func(): b.scale = Vector2(1.15, 1.15))
 	b.mouse_exited.connect(func(): b.scale = Vector2.ONE)
 	b.pressed.connect(func(): main.sound.play("click"); Game.pick_up(here); _build())
@@ -131,7 +131,7 @@ func _ask(p: Dictionary) -> void:
 
 
 func _give(p: Dictionary) -> void:
-	var v := _panel("A present for %s" % p.name, Color(p.get("color", "e6b63c")), 760)
+	var v := _panel("A present for %s" % p.name, Color(p.get("color", "e6b63c")), 980 if Ui.big else 760)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
@@ -144,8 +144,8 @@ func _give(p: Dictionary) -> void:
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.add_theme_font_size_override("font_size", 19)
-		b.custom_minimum_size = Vector2(174, 160)
+		b.add_theme_font_size_override("font_size", Ui.fs(19))
+		b.custom_minimum_size = Vector2(220 if Ui.big else 174, 190 if Ui.big else 160)
 		grid.add_child(b)
 	var no := Ui.button("Not now", v.get_parent().get_parent().queue_free)
 	v.add_child(no)
@@ -208,12 +208,14 @@ func _map(here: String) -> void:
 		var waiting := Story.at_place(id).filter(func(p): return Game.can_talk(p.id) and Game.next_scene(p.id) != "" and Game.person(p.id).ending == "").size()
 		var b := Ui.button(Story.PLACES[id] + ("  •" if waiting else ""), _travel.bind(id), "%d waiting to talk" % waiting if waiting else "")
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 21)
+		b.add_theme_font_size_override("font_size", Ui.fs(21))
 		for st in ["normal", "hover", "pressed", "disabled"]:
-			b.add_theme_stylebox_override(st, Ui.box(Ui.CLAY.darkened(.35) if id == here else Ui.INK, Ui.GOLD if id == here or st == "hover" else Color("5a4030"), 2, 6))
+			b.add_theme_stylebox_override(st, Ui.box(Ui.CLAY.darkened(.35) if id == here else Ui.INK, Ui.GOLD if id == here or st == "hover" else Color("5a4030"), 2, 13 if Ui.big else 6))
 		grid.add_child(b)
 		if id == here:
 			Ui.focus(b)
+	panel.reset_size()
+	panel.position.y = 890 - panel.get_combined_minimum_size().y
 
 
 func _travel(id: String) -> void:

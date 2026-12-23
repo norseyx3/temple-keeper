@@ -101,6 +101,13 @@ It isn't an earthquake. It's only a cart going by. But something in his left foo
     @love
     @spite
     stoa neutral: Yes. That's rather the trouble with it.
+* Get your shoulder under the lintel and take some of it. [if courage >= 4]
+    You can't, of course. It's forty tons. You'd do as well to lift the sky. You push all the same, till you can see spots.
+    stoa surprised: ...That's *lighter*.
+    you: It can't be.
+    stoa: No. It is, though.
+    @love 2
+    @trust
 @if arges.close
     Arges comes at a run, with an iron ring as wide as a cartwheel, and shrinks it on hot. "You should've *said*," they tell him. "I know," says Stoa. "I'm new at it."
 @else

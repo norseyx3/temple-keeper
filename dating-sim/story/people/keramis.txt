@@ -103,6 +103,13 @@ keramis: No. No more surprises. I want to be there. I want to *choose* it.
     @trust 2
     @warmth
     "Here? This wide? Shall I stop?" The questions are what makes him cry, not the heat.
+* Tell him about something of yours that broke, and how you mended. [if courage >= 4]
+    You haven't told anybody that one. It takes a while. He listens like a jar does, with all of him.
+    keramis: And does it hold?
+    you: Mostly. It leaks a bit in the rain.
+    keramis smile: That's *just* how I'd put it.
+    @love 2
+    @trust
 keramis: Is it... how is it?
 * It looks like lightning.
     @love

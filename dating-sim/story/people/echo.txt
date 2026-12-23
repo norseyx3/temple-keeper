@@ -104,6 +104,9 @@ She doesn't say anything. She can't. She looks at you, and she waits.
     echo sad: A bad day.
     She pats the wall next to her.
     @trust
+* Laugh. It *is* sort of funny. [if mischief >= 4]
+    It comes out half and half, a snort with a sob in it. She gives you it back exactly, snort and all. And then neither of you can stop.
+    @love 2
 you: I just get so tired of being cheerful. Everybody up here has waited so long, and I don't want to let them down. What if I'm not enough?
 echo: I'm not enough?
 * "...That's what it sounds like, isn't it."

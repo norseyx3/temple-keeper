@@ -3,9 +3,11 @@
 - [ ] More people, batch 4 (anvil, market scales, tapestry over the hole, a centaur, Agatha the mop, Kevin, the Swan?). Charon, the masks, the mirror, Talos, Kaineus and Hermaphroditos are in.
 - [x] People react to each other's endings (cross-talk), and to who else you love
 - [x] Dates for couples after the love ending, with small games (knucklebones, maze, lyre, stars, kiln)
-- [ ] Virtue choices in later scenes
+- [x] Virtue choices in later scenes
 - [x] Gifts; letters on potsherds
 - [x] Calendar events: storm, wedding, Poseidon's visit and five more
 - [ ] Group scenes, and people who are happy to share you (or aren't)
-- [ ] Gamepad and touch check
-- [ ] AI disclosure list
+- [x] Touch: big text and buttons, upright phones
+- [ ] Gamepad check
+- [x] AI disclosure list
+- [ ] Second evenings out (x.date_2)

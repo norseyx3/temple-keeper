@@ -10,7 +10,7 @@ var buttons := {}
 func _ready() -> void:
 	add_child(Ui.backdrop("gate"))
 	var panel := PanelContainer.new()
-	add_child(Ui.place(panel, 400, 170, 800))
+	add_child(Ui.place(panel, 300 if Ui.big else 400, 60 if Ui.big else 170, 1000 if Ui.big else 800))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 18)
 	panel.add_child(v)

@@ -97,6 +97,11 @@ mene shy: I'm a he tonight, I think. It's quite rare. It's about once every nine
     * I mean, does it matter?
         @spite
         mene neutral: It matters to me. It's all right if it doesn't matter to you, but it isn't very kind to say.
+* Bow. Ask him for this dance. [if courage >= 4]
+    mene surprised: I'm two hundred thousand miles up!
+    you: Then we won't tread on each other's feet.
+    You dance on the roof. Your shadow dances with you, very crisp, and just a bit taller than you are. He's leading.
+    @love 2
 mene: I'll tell you what I'm afraid of. You'll like one of them best. People do. You'll wait politely through the thin ones for the one that you like, and I'll *see* you waiting. I see everything. It's my worst quality.
 * I like the way back best. It's the one where you tell me things.
     @love 2

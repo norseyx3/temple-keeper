@@ -88,6 +88,10 @@ ligeia shy: You weren't meant to hear that one. That's the foghorn.
 * I can go back up and come down again louder.
     @trust 2
     ligeia laugh: You absolute *gentleman*. Whatever you are. No, sit.
+* Join in. Badly. Lower. [if mischief >= 4]
+    What you've got isn't a voice, it's more of a leak. Hers comes in under it, and holds it up. Out in the fog a ship toots back, very confused.
+    ligeia laugh: That's *two* foghorns! We'll have the whole *fleet* up the beach!
+    @love 2
 ligeia: I kept it. When I built the new one. You'd think I'd have thrown it off a cliff. But I was so lonely, in that cave, and it was the only one there who sang back.
 ligeia: I used to think there was a she who was real and a he who was a mistake. Now I think there was just one little girl with a terrible foghorn, doing her best.
 * She did very well.

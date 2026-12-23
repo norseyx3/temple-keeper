@@ -105,6 +105,11 @@ hermes: The nectar. The name on it hadn't got wet. There wasn't a name. Nobody s
 * Aphrodite is going to kill you.
     @mischief
     hermes: She's already sent a dove. It was a *very* rude dove.
+* What did you *think* would happen, for four hours? [if wit >= 4]
+    hermes shy: I thought I'd leave it on the step, and go. And you'd never know. Then I thought, "I'll just see their face." Then I'd seen it.
+    hermes: I'm meant to be the quick one. I've been outrun by a *face*.
+    @love 2
+    @trust
 hermes: The temples are going out, {name}. All of them, one by one. I carry the last letters. "Dear god, we are moving to the city." I couldn't carry another one. So I thought, what if somebody just *listened* to the place.
 * You wanted to save them.
     @love

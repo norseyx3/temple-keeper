@@ -94,6 +94,11 @@ podarge surprised: He just... I said it, and then he *just*...
 * "How was it?"
     @trust 2
     podarge laugh: *Horrible!* I want to do it again!
+* Applaud. [if mischief >= 4]
+    You clap. The fish woman claps too. Then it's the whole street. Podarge has turned the colour of a plum.
+    podarge angry: I'll *kill* you! I'll *kill* the lot of you!
+    podarge smile: ...He gave me *two*.
+    @love 2
 podarge: Listen. I don't go in for all the... I like somebody about. I like a hand to hold in the dark when they're kicking. I'd like the *two cups* part. Beyond that I can take it or leave it, and mostly I'd leave it. So if that's a thing you'd be waiting for.
 * I like the two cups part.
     @love 2

@@ -109,6 +109,11 @@ talos sad: Nobody ever came near to ask me the time. I thought that people did n
     talos: ...
     talos smile: A *rope*.
     He's so pleased with it that he says it again, to the chick.
+* It's about ten past four. [if warmth >= 4]
+    talos surprised: ...
+    He looks at the sun. He looks at you. A very small sound comes out of him, like somebody running a finger round a bowl.
+    talos: It *is*. It is about ten past four. Thank you. It has been so many different times, and I had nobody to tell.
+    @love 2
 @if naus.close
     Out in the bay, the old warship rings her bell. Talos raises a hand, very carefully, on the side without the nest.
     talos: She says that I threw a rock at her once. She says it was a good one.

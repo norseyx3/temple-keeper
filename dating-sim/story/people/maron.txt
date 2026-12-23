@@ -86,6 +86,12 @@ maron: I had a visitor. *Him.* Himself. Dionysus. All leopards.
     @trust
     maron: Not by the wine! By the *leopards*, a bit!
     @mischief
+* What did *you* want to say to him? [if courage >= 4]
+    maron: I wanted to say, "I did love it. I did. Nobody ever says that I did." You're only meant to say that you're glad.
+    you: You can be both.
+    maron surprised: Can I? Oh, that's *room*, that is. That's a lot more *room*.
+    @love 2
+    @trust
 maron: And he asked me what I do now. For joy. And d'you know, I'd got a list! There's frogs. There's that shirt. There's hot bread. Dawn. I never saw a dawn from the *front* before. And there's you.
 maron shy: You were quite high up. You came in just above bread.
 * *Above* bread?

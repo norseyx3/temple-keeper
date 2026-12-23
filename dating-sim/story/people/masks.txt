@@ -114,6 +114,11 @@ You have a look at it. There's a Comedy half and a Tragedy half, and in the midd
 * You'd be better off with two.
     @spite
     threna neutral: Yes. We've heard that review.
+* Can I be the goose? [if wit >= 4]
+    gela surprised: There isn't a goose in it.
+    threna: There has *always* been a goose in it. We simply never saw. It was behind us the whole time.
+    gela laugh: She's WEEPING! It's the best note that we've ever HAD!
+    @love 2
 You do it by the light of the brazier. Threna dies beautifully. Gela falls over the body. You're supposed to be mourning, and you get the giggles. It goes right through all three of you, and it won't stop.
 threna laugh: HA!
 It's a terrible noise. It's just like a door.

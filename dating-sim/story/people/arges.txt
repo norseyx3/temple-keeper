@@ -101,6 +101,13 @@ arges: I said no! I sent it back! I wrote NO on it and then I felt bad so I put 
 * What did they say?
     @trust
     arges: Zeus says it's a very good spoon.
+* Now write another one. Ask them for something. [if courage >= 4]
+    arges surprised: Ask *them*? For what?
+    you: What do you want?
+    arges: ...A window. I've always wanted a window.
+    You write it together. They break two pens. There's a window by Thursday. They stand at it for most of Friday.
+    @love 2
+    @trust
 arges: So now I've got all this bronze. It was going to be a war. I've been thinking about what else it might be.
 There's a drawing on the bench. Eight lamps. Each one has a different handle: a wing, a snake, a wave, a key.
 arges shy: For the festival. If you get your eight. *When* you get your eight. I did the handles so each one fits a different sort of hand.

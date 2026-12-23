@@ -20,5 +20,12 @@ const srv = http.createServer((q, r) => {
   await tap(360, 375); await pg.screenshot({ path: out + '/2.png' });
   await tap(480, 600); await pg.screenshot({ path: out + '/3.png' });
   await tap(800, 760); await tap(800, 760); await pg.screenshot({ path: out + '/4.png' });
+  // Held upright, the game lies on its side: game (x, y) is at screen (w - y, x), with a margin top and bottom.
+  const up = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  up.on('pageerror', e => console.log('page error (upright):', e.message));
+  await up.goto(`http://localhost:${srv.address().port}/`);
+  await up.waitForSelector('#wait', { state: 'detached', timeout: 60000 }); await up.waitForTimeout(1500);
+  await up.touchscreen.tap(390 - 375 * .4333, 75 + 360 * .4333); await up.waitForTimeout(900);
+  await up.screenshot({ path: out + '/5.png' });
   await b.close(); srv.close();
 });

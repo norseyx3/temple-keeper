@@ -97,6 +97,11 @@ mitos sad: Somebody cut me. Out at the far end. It was only a sailor. He needed 
     @warmth
     @trust
     mitos: Like being in the middle of a word.
+* Tie the end to your own finger. [if warmth >= 4]
+    You do it in a proper knot, three times round. After a minute there's a bit of pink in it. After ten minutes it's red.
+    mitos smile: It *goes* somewhere. It's got an end, and the end's *you*.
+    @love 2
+    @trust
 mitos: I've never had an end before. I had one tied to a door, and the other one was just *on its way*.
 * You can tie it to me.
     @love 2

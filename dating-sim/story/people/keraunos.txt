@@ -96,6 +96,10 @@ keraunos: They're *calling*. All the others. I can hear them. They're going clou
     @spite 2
     keraunos neutral: Yep. Probably. Yep.
     They hold on to the shield with both hands until it's over.
+* Teach them to count down from ten first. [if wit >= 4]
+    keraunos: Ten! NINE! *EIGHT!* Oh, this is AWFUL! Oh, it's getting BIGGER!
+    keraunos surprised: ...The waiting's *part* of it! Nobody TOLD me the waiting was PART of it!
+    @love 2
 @if spite < 2
     From the roof you see it: one long crooked golden line, from one end of the sky to the other, that doesn't come down on anybody. Then again. And again. It's writing something. It has terrible handwriting. It says HELLO.
 keraunos: I'm back I'm back I'm BACK! Did you see?

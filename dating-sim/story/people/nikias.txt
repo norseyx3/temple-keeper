@@ -99,6 +99,11 @@ nikias laugh: I was *so happy*. Isn't that funny? I'd kept it warm for eleven ye
 * Are you going to leave?
     @love 2
     nikias shy: Well, that's what's odd. Hermes came. Hat and all. "Ready?" he said. And I said, "Can I just...", and he laughed so much he had to sit down.
+* Hold out your hand, though he can't take it. [if warmth >= 4]
+    He puts his where yours is. It's like holding a cold breath. You both hold very still, so as not to spoil it.
+    nikias shy: I've just thought of another thing. That I'd *like*. I didn't know you could get more of them.
+    @love 2
+    @trust
 nikias: I think I've started something else.
 
 == nikias.5

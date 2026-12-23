@@ -106,6 +106,11 @@ asterion: I've only had a strip of it. I didn't know it was joined together.
     @mischief
     He's never run in a straight line before. He's extraordinary at it. He's much worse at stopping.
     asterion laugh: I'm *in* the pond!
+* Lie down next to him and tell him the names of the clouds. [if wit >= 4]
+    you: That one's Gerald. That one's the Duke of Somewhere. That one used to be a horse.
+    asterion laugh: And it's all right that it isn't any more?
+    you: It's thrilled.
+    @love 2
 A child on the path sees him. She's perhaps five. She stares at his horns, and everything about him goes small.
 asterion sad: I should go back. I'm too much. Out here there's nothing to be behind.
 * You're exactly the right amount.

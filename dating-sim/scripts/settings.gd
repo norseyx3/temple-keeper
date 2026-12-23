@@ -26,7 +26,7 @@ func _ready() -> void:
 func _slider(v: Control, text: String, key: String, lo: float, hi: float) -> void:
 	var row := HBoxContainer.new()
 	var l := Ui.label(text)
-	l.custom_minimum_size.x = 240
+	l.custom_minimum_size.x = Ui.fs(240)
 	row.add_child(l)
 	var h := HSlider.new()
 	h.min_value = lo

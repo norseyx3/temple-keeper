@@ -29,10 +29,12 @@ func _ready() -> void:
 	add_child(back)
 	box.add_theme_stylebox_override("panel", Ui.box(Ui.GLAZE, Ui.CLAY, 5, 28))
 	box.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(Ui.place(box, 60, 640, 1480, 230))
+	add_child(Ui.place(box, 60, 610 if Ui.big else 640, 1480, 275 if Ui.big else 230))
 	text.bbcode_enabled = true
 	text.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_child(text)
+	text.custom_minimum_size.x = 1396
+	text.size.x = 1396   # so the first line can be measured before the box is laid out
 	name_label = Ui.title("", 36)
 	var edge := Ui.box(Ui.GLAZE, Ui.CLAY, 5, 4)
 	edge.content_margin_left = 20
@@ -40,9 +42,9 @@ func _ready() -> void:
 	name_plate.add_theme_stylebox_override("panel", edge)
 	name_plate.mouse_filter = MOUSE_FILTER_IGNORE
 	name_plate.add_child(name_label)
-	add_child(Ui.place(name_plate, 84, 584))
+	add_child(Ui.place(name_plate, 84, 546 if Ui.big else 584))
 	more = Ui.label("▼", Ui.GOLD)
-	add_child(Ui.place(more, 1484, 826))
+	add_child(Ui.place(more, 1470 if Ui.big else 1484, 826))
 	choices.add_theme_constant_override("separation", 12)
 	add_child(choices)
 	var tools := HBoxContainer.new()
@@ -51,7 +53,7 @@ func _ready() -> void:
 	for t in [["Log", _show_log], ["Skip", func(): skipping = not skipping]]:
 		var b := Ui.button(t[0], t[1])
 		b.focus_mode = FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", Ui.fs(20))
 		tools.add_child(b)
 	tools.position.x = 1560 - tools.get_combined_minimum_size().x
 	owner_id = arg.get("who", "")
@@ -197,6 +199,7 @@ func _say(st: Dictionary) -> void:
 	name_plate.visible = name_label.text != ""
 	name_plate.reset_size()
 	text.text = _emphasis(line) if who != "" else "[i]%s[/i]" % line.replace("*", "")
+	_fit()
 	text.visible_characters = 0
 	typing = 0.0
 	if who != "" and who != "you":
@@ -204,6 +207,17 @@ func _say(st: Dictionary) -> void:
 	for id in faces:
 		faces[id].modulate = Color.WHITE if who in ["", "you", id] else Color(.62, .56, .56)
 	log_lines.append(("[color=#e6b63c]%s[/color]  " % name_label.text if who != "" else "") + text.text)
+
+
+## Long lines get smaller letters rather than running out of the box.
+func _fit() -> void:
+	var size_now := 42 if Ui.big else 31
+	while true:
+		for n in ["normal_font_size", "italics_font_size"]:
+			text.add_theme_font_size_override(n, size_now)
+		if size_now <= 24 or text.get_content_height() <= box.custom_minimum_size.y - 56:
+			return
+		size_now -= 2
 
 
 static func _emphasis(t: String) -> String:
@@ -248,12 +262,12 @@ func _menu(st: Dictionary) -> void:
 		var b := Ui.button("%d.  %s" % [picks.size() + 1, Game.fill(o.text).replace("*", "")] if ok else "%s  (needs %s)" % [Game.fill(o.text).replace("*", ""), _need_words(o.need)], pick.bind(o))
 		b.disabled = not ok
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size.x = 700
+		b.custom_minimum_size.x = 860 if Ui.big else 700
 		choices.add_child(b)
 		if ok:
 			picks.append(o)
 	choices.reset_size()
-	choices.position = Vector2(60, 568 - choices.get_combined_minimum_size().y)
+	choices.position = Vector2(60, (532 if Ui.big else 568) - choices.get_combined_minimum_size().y)
 	if choices.get_child_count():
 		Ui.focus(choices.get_child(0))
 

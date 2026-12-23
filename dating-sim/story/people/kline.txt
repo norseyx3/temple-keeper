@@ -95,6 +95,10 @@ kline shy: You were in it. We had an argument about curtains.
     @wit
     @trust
     kline: Mustard. With *tassels*.
+* Did we make up? [if warmth >= 4]
+    kline: We did, actually. You said, "Have the yellow ones." And I said that I'd only wanted you to *ask* me.
+    kline shy: I woke up, and I was all warm on one side. There wasn't even anybody *in* me.
+    @love 2
 kline sad: I want to say something, and I need you not to be nice about it. Most people, when I tell them, they say it's fine. And then after a while it isn't fine. They start being *patient* at me. I'd sooner be a plank.
 * I won't be patient at you. I'm not waiting for anything.
     @love 2

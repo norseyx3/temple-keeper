@@ -110,6 +110,12 @@ pyle sad: That's as far as it goes. If I'm not on the line, is there a line? If 
 * You don't have to come in to be loved.
     @trust 2
     pyle shy: Loved. Is that what we're... I thought that was only for people who were in rooms.
+* What's on the other side of the line for you? What would you want? [if wit >= 4]
+    pyle: ...Soup.
+    pyle shy: I've *smelled* it. Every night, for a thousand years. It goes right past me. I don't know what it *is*.
+    You go and fetch some, and sit down with it just inside. It's lentil. The left foot comes over the line all by itself.
+    pyle surprised: {name}. My *foot's* gone to get soup.
+    @love 2
 pyle: At the festival, everyone will go in past me. I'll hear it from behind. I always hear it from behind.
 pyle: I wondered if, on the night before, you might stand here with me a while. In the middle bit. Where it isn't anywhere yet.
 

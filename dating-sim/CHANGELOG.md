@@ -3,6 +3,14 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.7.0: In your hand (2026-12-23 16:56Z)
+
+- Phones: text and buttons are about a third bigger, the box for talking is taller, and long lines shrink to fit rather than running out of it. Hold the phone upright and the game lies on its side to fill the screen, so just turn the phone. The same size is in Settings as "Bigger text".
+- Everybody has a new answer in their fourth talk that only opens if you've been brave, clever, kind or cheeky enough. If you haven't, you'll see what it needed.
+- The button to skip a small game no longer covers its rules.
+- Added docs/AI_DISCLOSURE.md, a list of what was made with AI, for store pages later.
+- Now about 37,700 words.
+
 ## 0.6.0: Presents, and the goat (2026-12-23 12:47Z)
 
 - Presents: three small things turn up around the temple every morning. Pick them up and give them away, one a day to each person. Everybody has two favourites to find out, and the game remembers how they took it. Presents cost no nectar.

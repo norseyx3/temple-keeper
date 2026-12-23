@@ -28,7 +28,7 @@ var gift := "fig"   ## the present being handed over, for {gift}
 
 func _ready() -> void:
 	reset()
-	settings.big_text = OS.has_feature("web_ios") or OS.has_feature("web_android")
+	settings.big_text = DisplayServer.is_touchscreen_available() and OS.has_feature("web")
 	var f := FileAccess.open("user://settings.json", FileAccess.READ)
 	if f:
 		var d = JSON.parse_string(f.get_as_text())

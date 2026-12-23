@@ -25,16 +25,16 @@ func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	var title := Ui.title(heading(), 40)
 	add_child(Ui.place(title, AREA.position.x + 30, AREA.position.y + 14))
-	var h := Ui.label(help(), Ui.DIM, 23)
+	var h := Ui.label(help(), Ui.DIM, 23 if not Ui.big else 20)
 	h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(Ui.place(h, AREA.position.x + 32, AREA.position.y + 68, 936, 60))
 	info.add_theme_font_size_override("font_size", 27)
 	add_child(Ui.place(info, AREA.position.x + 32, AREA.end.y - 52))
-	var skip := Ui.button("Skip the game", done.bind(1))
+	var skip := Ui.button("Skip", done.bind(1), "Skip this game. The evening still goes well enough.")
 	skip.focus_mode = FOCUS_NONE
-	skip.add_theme_font_size_override("font_size", 19)
+	skip.add_theme_font_size_override("font_size", Ui.fs(19))
 	add_child(skip)
-	skip.position = Vector2(AREA.end.x - 200, AREA.position.y + 14)
+	skip.position = AREA.end - skip.get_combined_minimum_size() - Vector2(14, 10)
 	start()
 
 

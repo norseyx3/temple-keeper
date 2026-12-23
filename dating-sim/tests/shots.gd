@@ -16,6 +16,7 @@ func _initialize() -> void:
 	await process_frame
 	var game := root.get_node("Game")
 	game.settings.calm = true
+	game.settings.big_text = OS.has_environment("BIG")   # how it looks on a phone
 	game.settings.text_speed = 99999.0
 	game.settings.music = 0.0
 	game.settings.sounds = 0.0

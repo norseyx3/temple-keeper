@@ -93,6 +93,11 @@ elaia: I've stood out in nineteen hundred winters.
 * Doros helped.
     @trust 2
     elaia laugh: That'll be the knot, then.
+* I'll come out and be the twentieth hundred. [if courage >= 4]
+    You stay all night, with your back against the trunk, and your feet in the last sack. At about four she starts to hum, right down in the wood, to keep you awake.
+    elaia: That's the first one I've not had to *stand* through. I believe I leaned.
+    @love 2
+    @trust
 elaia: Let me say this while I've got a coat on. You'll go before me. They always do. I'll be here with your bit of string on, telling some other young thing about you. I'm not asking you to do anything about that. I only want you to know that I know, and I've *counted it up*, and it still comes out in favour.
 * It comes out in favour for me too.
     @love

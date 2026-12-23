@@ -92,6 +92,11 @@ charon: They've sent a letter. From the office. It says, "We value your contribu
 * You ought to go back. People need you.
     @spite
     charon: They've got a rope. They've got each other. I went to have a look. There's a grandmother organizing it.
+* Write back: "We value ours." [if wit >= 4]
+    charon laugh: *Ha!* "We value *ours*." Put that you've enclosed the cup!
+    you: It won't go in the envelope.
+    charon: I know a man with a whale.
+    @love 2
 charon: I sat on the bank, and there was a lad coming down with his coin out, and he saw me and he said, "Is it far?" And I always say, "Twelve minutes." It's all I ever say.
 charon: And I said, "What was your day like? Before?"
 charon sad: He'd had a peach. He told me about it for a *mile*.
