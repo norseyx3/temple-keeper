@@ -3,6 +3,13 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.6.0: Presents, and the goat (2026-12-23 12:47Z)
+
+- Presents: three small things turn up around the temple every morning. Pick them up and give them away, one a day to each person. Everybody has two favourites to find out, and the game remembers how they took it. Presents cost no nectar.
+- Eight mornings when something happens to the whole temple: a missing snake, a storm, a wedding for two girls from the village, Poseidon turning up without calling ahead, a night with no moon, and a goat that got into the ambrosia, among others. Who turns up depends on who you've met.
+- If three or more people love you, they'll have breakfast together.
+- Now about 36,600 words and 417 scenes.
+
 ## 0.5.0: Ask for both (2026-12-23 12:42Z)
 
 - Six more to date, so 29 in all:

@@ -14,9 +14,16 @@ const PRONOUNS := {
 	"xe/xem": ["xe", "xem", "xyr", "xyrs", "xemself", false],
 }
 
+## Small things to find and give away. Each person's "likes:" line names the ones they love.
+const GIFTS := {
+	"fig": "a fig", "pear": "a pear", "shell": "a shell", "ribbon": "a ribbon", "cheese": "some cheese", "feather": "a feather",
+	"honeycake": "a honey cake", "oil": "a flask of oil", "stick": "a very good stick", "bell": "a small bell", "lily": "a water lily", "button": "a button",
+}
+
 var s := {}
 var settings := {"text_speed": 45.0, "music": 0.6, "sounds": 0.8, "big_text": false, "calm": false, "fullscreen": false}
 var slot := 1
+var gift := "fig"   ## the present being handed over, for {gift}
 
 
 func _ready() -> void:
@@ -34,7 +41,9 @@ func reset() -> void:
 		"name": "Acolyte", "pronouns": "they/them", "day": 1, "nectar": NECTAR, "place": "gate",
 		"courage": 0, "wit": 0, "warmth": 0, "mischief": 0,
 		"people": {}, "flags": {}, "finished": false,
+		"bag": {}, "finds": {},
 	}
+	_scatter()
 
 
 func person(id: String) -> Dictionary:
@@ -115,8 +124,53 @@ func end_talk(id: String) -> void:
 func sleep() -> void:
 	s.day = int(s.day) + 1
 	s.nectar = NECTAR
+	_scatter()
 	save()
 	changed.emit()
+
+
+# ---------------------------------------------------------------- gifts
+## Every morning three small things turn up around the temple.
+func _scatter() -> void:
+	s.finds = {}
+	var places: Array = Story.PLACES.keys()
+	places.shuffle()
+	for i in 3:
+		s.finds[places[i]] = GIFTS.keys().pick_random()
+
+
+func pick_up(place: String) -> void:
+	var g: String = s.finds.get(place, "")
+	if g != "":
+		s.bag[g] = int(s.bag.get(g, 0)) + 1
+		s.finds.erase(place)
+		toast.emit("You found %s." % GIFTS[g])
+		save()
+
+
+func likes(id: String, g: String) -> bool:
+	return g in String(Story.people[id].get("likes", "")).split(" ")
+
+
+## One present a day each, for people you have met who are still speaking to you.
+func can_give(id: String) -> bool:
+	return not s.bag.is_empty() and value(id + ".met", "") and person(id).ending != "spurned" and int(s.flags.get("given " + id, 0)) < int(s.day)
+
+
+## Hands it over and returns the scene to play.
+func give(id: String, g: String) -> String:
+	s.bag[g] = int(s.bag[g]) - 1
+	if s.bag[g] <= 0:
+		s.bag.erase(g)
+	s.flags["given " + id] = int(s.day)
+	var good := likes(id, g)
+	s.flags["tried %s %s" % [id, g]] = 2 if good else 1
+	person(id).trust = int(person(id).trust) + 1
+	if good:
+		person(id).love = int(person(id).love) + 2
+	gift = g
+	save()
+	return id + (".gift_like" if good else ".gift_other")
 
 
 # ---------------------------------------------------------------- effects and conditions
@@ -189,7 +243,7 @@ func fill(text: String) -> String:
 	var words := {
 		"name": s.name, "they": p[0], "them": p[1], "their": p[2], "theirs": p[3], "themself": p[4],
 		"are": "are" if p[5] else "is", "were": "were" if p[5] else "was", "have": "have" if p[5] else "has",
-		"s": "" if p[5] else "s", "es": "" if p[5] else "es", "day": str(int(s.day)), "lamps": str(lamps()),
+		"s": "" if p[5] else "s", "es": "" if p[5] else "es", "day": str(int(s.day)), "lamps": str(lamps()), "gift": GIFTS[gift],
 	}
 	for k in words:
 		text = text.replace("{%s}" % k, words[k]).replace("{%s}" % k.capitalize(), String(words[k]).left(1).to_upper() + String(words[k]).substr(1))

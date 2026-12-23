@@ -93,11 +93,17 @@ func lint() -> void:
 			if not ResourceLoader.exists("res://art/portraits/%s_%s.png" % [p.id, m]):
 				fail("%s has no %s portrait" % [p.id, m])
 	for p in story.daters():
-		for k in ["name", "title", "kind", "pronouns", "place", "spot", "color", "glimpse", "blurb"]:
+		for k in ["name", "title", "kind", "pronouns", "place", "spot", "color", "glimpse", "blurb", "likes"]:
 			if not p.has(k):
 				fail("%s has no '%s:' line" % [p.id, k])
 		if not story.PLACES.has(p.place):
 			fail("%s lives in unknown place '%s'" % [p.id, p.place])
+		for g in String(p.get("likes", "")).split(" "):
+			if not game.GIFTS.has(g):
+				fail("%s likes unknown gift '%s'" % [p.id, g])
+		for part in ["gift_like", "gift_other"]:
+			if not story.scenes.has("%s.%s" % [p.id, part]) or not play("%s.%s" % [p.id, part], p.id):
+				fail("%s.%s is missing or never ends" % [p.id, part])
 		for kind in ["love", "friend", "spurned"]:
 			if not story.scenes.has("%s.%s_1" % [p.id, kind]):
 				fail("%s has no scene for after the %s ending" % [p.id, kind])
@@ -185,10 +191,11 @@ func reach(kind: String, runs: int) -> void:
 ## Every overheard scene and letter must turn up in a game where everyone ends up close.
 func extras() -> void:
 	game.reset()
+	game.s.day = 60
 	for p in story.daters():
 		game.person(p.id).merge({"talked": 1, "step": 6, "ending": "love"}, true)
 	for id in story.scenes:
-		if not (id.begins_with("heard.") or id.begins_with("letter.")):
+		if not (id.begins_with("heard.") or id.begins_with("letter.") or id.begins_with("event.")):
 			continue
 		var part: String = id.get_slice(".", 1)
 		if id.begins_with("heard.") and not story.PLACES.has(part):

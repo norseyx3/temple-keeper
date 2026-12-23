@@ -65,7 +65,8 @@ func _ready() -> void:
 	if scene_id.begins_with("letter."):
 		back.texture = Ui.backdrop("dorm").texture
 	if owner_id != "":
-		Game.begin_talk(owner_id)
+		if not ".gift" in scene_id:
+			Game.begin_talk(owner_id)
 		if ".date" in scene_id:
 			Game.s.nectar = maxi(0, int(Game.s.nectar) - 1)
 		_face(owner_id, "neutral")
@@ -181,7 +182,7 @@ func _done() -> void:
 	if owner_id != "" and ".date" in scene_id:
 		Game.s.flags["dates " + owner_id] = int(Game.s.flags.get("dates " + owner_id, 0)) + 1
 		Game.save()
-	elif owner_id != "":
+	elif owner_id != "" and not ".gift" in scene_id:
 		Game.end_talk(owner_id)
 	else:
 		Game.save()

@@ -6,6 +6,7 @@ place: rooftop
 spot: 1130 136 180 170
 color: cfd6f2
 glimpse: The moon. She seems to be looking at you
+likes: shell bell
 blurb: Has a different face every night and is not sorry. Genderfluid by the calendar. Everyone's confidante; nobody's date.
 
 == mene.1

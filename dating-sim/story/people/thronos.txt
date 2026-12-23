@@ -6,6 +6,7 @@ place: throne
 spot: 640 210 320 400
 color: e6b63c
 glimpse: The Throne, unoccupied
+likes: button cheese
 blurb: Has supported the king of the gods for three thousand years and would like, please, to sit down. Gay, grand, exhausted.
 
 == thronos.1

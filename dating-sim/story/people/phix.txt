@@ -7,6 +7,7 @@ spot: 280 338 344 430
 faces: right
 color: e0b04a
 glimpse: Someone with paws, waiting to be asked
+likes: pear feather
 blurb: Asks riddles because it's easier than asking for things. Queer in both senses. Hasn't eaten anyone since Thebes.
 
 == phix.1

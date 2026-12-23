@@ -7,6 +7,7 @@ spot: 230 338 344 430
 faces: right
 color: cf8f5a
 glimpse: A satyr with a cup of water and a very loud shirt
+likes: pear cheese
 blurb: Used to be the life of every party. Three hundred days sober. Fat, hairy, pansexual, better company than ever.
 
 == maron.1

@@ -7,6 +7,7 @@ spot: 260 338 344 430
 faces: right
 color: a9c9b8
 glimpse: Someone who was just about to say something
+likes: bell lily
 blurb: Cursed to say only the ends of what others say. Has got extremely good at it. Bi, wry, a wonderful listener by law.
 
 == echo.1

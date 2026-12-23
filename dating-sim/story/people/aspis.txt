@@ -6,6 +6,7 @@ place: forge
 spot: 220 450 220 220
 color: e0a83a
 glimpse: A round shield, hung low, polished to a mirror
+likes: oil button
 blurb: Knightly, literal-minded, deeply lesbian. Has protected everyone she has ever met. Doesn't know what to do on days off.
 
 == aspis.1

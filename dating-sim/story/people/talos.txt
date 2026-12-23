@@ -7,6 +7,7 @@ spot: 170 338 344 430
 faces: right
 color: e0a05a
 glimpse: A bronze colossus, holding very still for a bird
+likes: shell oil
 blurb: Built to walk round an island three times a day, for ever. Has recently stopped. Asexual, romantic, waterproof.
 
 == talos.1

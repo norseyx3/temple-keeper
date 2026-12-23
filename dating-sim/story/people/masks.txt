@@ -6,6 +6,7 @@ place: hall
 spot: 180 300 230 170
 color: e8b04a
 glimpse: Two theatre masks on one nail
+likes: ribbon honeycake
 blurb: Two masks, married for three hundred years. A matched pair looking for a third. You get both or you get neither.
 
 == masks.1

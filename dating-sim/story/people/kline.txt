@@ -6,6 +6,7 @@ place: dorm
 spot: 90 500 390 190
 color: e08a7c
 glimpse: The red bed by the wall
+likes: honeycake feather
 blurb: A bed who is asexual and tired of the assumptions. Romantic to the last slat. Will notice if you haven't slept.
 
 == kline.1

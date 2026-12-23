@@ -6,6 +6,7 @@ place: labyrinth
 spot: 560 694 250 74
 color: e2583a
 glimpse: A red thread, going somewhere
+likes: button ribbon
 blurb: Ariadne's thread, still tied at one end. Uses it/its and will thank you to do the same. Aromantic, loyal, tangled.
 
 == mitos.1

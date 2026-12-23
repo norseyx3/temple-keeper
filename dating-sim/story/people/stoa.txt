@@ -6,6 +6,7 @@ place: gallery
 spot: 575 126 90 560
 color: d9cdb8
 glimpse: A column, holding up the roof
+likes: feather fig
 blurb: Says very little, holds up a great deal. Pansexual, stoical, and not nearly as fine as he says.
 
 == stoa.1

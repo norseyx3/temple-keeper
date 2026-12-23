@@ -6,6 +6,7 @@ place: market
 spot: 128 460 106 106
 color: d98a55
 glimpse: An amphora with a crack in it, marked half price
+likes: honeycake lily
 blurb: Was thrown as one thing, fired as another. A trans man with gold in his seams. Do not say "damaged".
 
 == keramis.1

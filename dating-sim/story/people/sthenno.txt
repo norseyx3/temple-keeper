@@ -6,6 +6,7 @@ place: gallery
 spot: 930 338 344 430
 color: a9bd6c
 glimpse: A sculptor in a blindfold, and her hair
+likes: shell bell
 blurb: Medusa's sister, the immortal one. Carves by touch. Loves women, marble and brutal honesty.
 
 == sthenno.1

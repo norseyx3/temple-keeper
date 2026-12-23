@@ -1,0 +1,240 @@
+# Things that happen to the whole temple. One can turn up in the morning, in this order, when its @needs line is true.
+
+== event.kevin
+@needs day >= 4 and sthenno.met
+@bg gallery
+@show sthenno sad
+sthenno: Nobody move their feet.
+sthenno: Kevin's gone. He does go. But he always comes back for breakfast, and he's *missed breakfast*.
+* Look somewhere warm.
+    @wit
+    @bg hall
+    @show aithe neutral
+    aithe: He's here. He's been here since three. I've been burning on *one side*.
+    @love 1 aithe
+    @trust 1 sthenno
+* Look somewhere small.
+    @warmth
+    @bg dorm
+    He's in your left shoe. He's extremely comfortable. He looks at you as if *you'd* turned up in *his*.
+    @love 1 sthenno
+* Stand in the middle of the room and shout "*Biscuits!*"
+    @mischief
+    Eleven snakes, two pilgrims' ghosts, and Doros come round the corner at speed. Kevin's in front.
+    @love 1 sthenno
+sthenno surprised: *There* you are. You horrible boy. You horrible, *horrible* boy.
+sthenno smile: I've got eleven others, you know. You'd think I wouldn't notice.
+you: Would you?
+sthenno shy: It's very *quiet* on that side.
+
+== event.storm
+@needs day >= 6
+@bg hall
+@shake
+The storm comes in off the sea before dawn. By breakfast the roof's leaking in nine places, and everybody has ended up in the Feast Hall, because it only leaks in two.
+doros: Right! Buckets! We've got four! We need nine!
+@if keramis.met
+    keramis smile: Put me under the big one. I've been *waiting* for this.
+    @hide keramis
+@if keraunos.met
+    keraunos laugh: It's NOT ME! It's somebody ELSE'S! It's *GOOD*, though, isn't it?
+    @hide keraunos
+There's one dry patch, and it's a small one. There are blankets, but nothing like enough. You're going to have to sit up against somebody.
+* Sit by the fire, with Aithe. [if aithe.met]
+    aithe: You're wet. Come here. Not *there*. *Here*.
+    She burns low and even all night, on purpose, and she won't admit that it's an effort.
+    @love 2 aithe
+* Sit by Kline, who's been carried in specially. [if kline.met]
+    kline laugh: Everybody *on*! There's room! I've been *made* for this!
+    By midnight there are seven people on them. It's the happiest you've ever seen a piece of furniture.
+    @love 2 kline
+* Sit with Asterion, who's worried about his basil. [if asterion.met]
+    asterion shy: I brought it in. All of it. It's under my cloak. You could. There's some room under there. It smells nice.
+    @love 2 asterion
+* Sit with Aspis, holding her up over everyone. [if aspis.met]
+    aspis: ALL NIGHT! I can do this *ALL NIGHT*!
+    You take the other side of her. Nobody under there gets a drop on them.
+    @love 2 aspis
+* Sit with Doros and the goat.
+    doros smile: This is a good spot, actually. She's very *warm*. Don't let her see the hat.
+    @warmth
+Somebody starts to sing. Somebody else gets the words wrong. The thunder comes in on the chorus, very nearly in time.
+In the morning everything's dripping, and shining, and there's a boat in the grove. No one can explain the boat.
+
+== event.wedding
+@needs day >= 9 and ligeia.met
+@bg cove
+@show ligeia smile
+ligeia: You're coming to a wedding. I need an extra pair of hands, and somebody not to cry.
+Two girls from the fishing village. They're both about twenty. They've both tried to wear the good veil, so they've cut it in half.
+ligeia: The priest's gone home. He said that there isn't a *form* of words. So I'm looking at you, darling. You're an Acolyte. Make some words.
+* "You two. Go on, then."
+    @mischief
+    There's a pause. The one on the left says, "Is that *legal*?" The one on the right's already kissing her.
+* "Nobody drowns. That's the whole of it. You keep each other's heads up."
+    @warmth
+    @love 1 ligeia
+    The shorter one starts to cry. So does the taller one. So does the shorter one's father, who had said that he wasn't coming.
+    ligeia shy: ...That's *good*. I'm having that.
+* "By the power that I've just this minute decided I've got."
+    @courage
+    @love 1 ligeia
+    ligeia laugh: *That's* how it's done! Nobody ever *gives* you it!
+Then Ligeia sings. She does it in the real voice. Every boat in the bay turns round, and comes *in*, gently, and drops its anchor, and gets out the wine.
+@if naus.met
+    Naus has flags up. She's got them on upside down. In signals it means "We are on fire". She says that it's the thought.
+@if maron.met
+    Maron dances every dance on well water. He's very careful to tell everyone. They're very careful to cheer.
+Late on, somebody takes your hand and pulls you in. You never find out who had the other half of the veil. It ends up round your neck.
+
+== event.poseidon
+@needs day >= 12
+@bg throne
+There's a puddle on the landing. There's another on the stairs. By the throne room it's more of a tide.
+@show poseidon neutral
+poseidon: I am told that my brother isn't *in*.
+doros: He's. No. He's asleep, sir. For about a thousand...
+poseidon: I sent word that I was coming. I sent a *whale*.
+* "Would you like a towel?"
+    @warmth
+    poseidon surprised: I. A what?
+    you: You're dripping on the mosaic.
+    poseidon: Nobody has ever...
+    He takes it. He's no idea how it works. He holds it like a baby.
+* "You can wait. There's a queue."
+    @courage
+    poseidon angry: A *QUEUE*?
+    Something out at sea falls over.
+    poseidon: ...How long?
+* "The whale got here Tuesday. It was lovely."
+    @mischief
+    poseidon smile: Did he do the *song*?
+    you: Twice.
+    poseidon laugh: He's been *working* on that!
+He sits on the step. It's an odd thing to see, the sea sitting down.
+poseidon sad: We don't talk. We *summon*. I thought, if I came by myself, with no trident. I left it with your ferryman. He's given me a ticket.
+@if naus.met
+    From the cove, a bell starts up. He lifts his head.
+    poseidon: Is that the *Naus*? I sank that ship.
+    naus: You *MISSED!*
+    poseidon laugh: I never! Did I? Oh, *well done*, old girl!
+    @hide naus
+@if kaineus.met
+    @show kaineus neutral
+    Kaineus has come in and stopped in the doorway. For a while nobody says anything at all. It's got very quiet, and it isn't a kind sort of quiet.
+    poseidon sad: I'd like to say something to you. I've no right to have it heard.
+    kaineus: No. You haven't.
+    kaineus: Say it to the wall. I might be passing.
+    You walk out with Kaineus, and stand next to him in the sun, till his shoulders come down. He doesn't go back in. He says it's the first time he's ever left a room before the other man.
+    @trust 2 kaineus
+    @hide kaineus
+poseidon: Tell him that I came. When he wakes up. Tell him that it wasn't about the horses.
+He leaves you a pearl the size of an egg, and the towel, folded very badly.
+
+== event.dark
+@needs day >= 15 and mene.met
+@bg rooftop
+Everyone's awake. It takes you a minute to work out why. There's no moon.
+@show mene shy
+mene: I took the night off. I've never had one. I asked, and nobody said I *couldn't*.
+mene laugh: I'm in my *nightshirt*!
+* Show her what people do at night.
+    @warmth
+    @love 1 mene
+    You show her a kitchen, with a candle in it. You show her bread, and bare feet on a cold floor, and the way that everybody talks more quietly for no reason.
+    mene surprised: This was all going on *underneath* me?
+* Lie on your backs and look at where she'd be.
+    @wit
+    @love 1 mene
+    mene: Oh! That's what it's like *without*! Oh, there are *thousands* of them! I've been standing in *front* of them!
+* Go and tell the sea that it's got the night off too.
+    @mischief
+    @love 1 mene
+    The tide's very confused. It comes half in, and has a sit down.
+@if echo.met
+    echo: Underneath me!
+    @hide echo
+In the village they lit every lamp they had, and came out into the street with them, to see what was wrong. From the roof it looked like another sky. Mene watched it until the sun came up.
+
+== event.goat
+@needs day >= 18
+@bg gate
+doros: So. The *goat*. She's got into the ambrosia.
+you: How much of the ambrosia?
+There's a sound outside like a very large door. There's a goat looking in over the top of the Pilgrim Gate. She's still chewing.
+@if pyle.met
+    pyle surprised: She doesn't FIT! {name}! What do I do? I've never had somebody who DOESN'T FIT!
+    @hide pyle
+* Talk to her nicely.
+    @warmth
+    You tell her that she's a good girl. You tell her it six or seven times. She lies down. There's now a hill where the road was. It's purring.
+* Challenge her.
+    @courage
+    You lower your head. She lowers hers. Then everything's the sky for some time. You land in the olive tree. She's delighted. She'd like to do it again.
+* "What's got four legs and *isn't* going to eat the Shrine?"
+    @wit
+    She thinks about it. She's so busy thinking about it that she forgets to chew, and shrinks by about a third.
+    @if phix.met
+        phix laugh: That's the best use of one that I've ever *seen*!
+        @hide phix
+* Get on.
+    @mischief
+    You see the whole island. You see it several times. She's really *very* fast.
+By sunset she's back to being the size of a goat. She's got a look on her face, though, as if she remembers.
+hermes: I'd just like to say that I *said*. I said, on the first day. I said, "Don't put it on a goat."
+
+== event.painter
+@needs day >= 21
+@bg market
+A vase painter's come up from Athens. She wants to do the temple before it gets busy. She's got one good vase left, and she's looking at you.
+"Hold still," she says. "I'll put you in the middle. What are you holding?"
+* A lamp.
+    @warmth
+* A sandwich.
+    @mischief
+* Somebody's hand.
+    @courage
+    "Whose?" she says. You look at who's turned up to watch. "How big's the vase?" you say.
+* The question.
+    @wit
+    She thinks about it, and she paints your hand open.
+@if loves >= 3
+    She has to go right round the pot. You're in the middle, and on each side of you there's somebody, and somebody on the other side of *them*, until the last one meets the first one round at the back.
+    "Nobody'll believe it," she says, very pleased.
+@else
+    She does you against the black, all by yourself, very clear. "There's room," she says, and points at the space on both sides.
+They put it on the shelf in the Dormitory. In about two and a half thousand years, someone in a quiet room is going to look at it for a long time, and write on a little card, *Close companions*. And everyone who comes past is going to laugh.
+
+== event.table
+@needs loves >= 3
+@bg hall
+You come down to breakfast. They're all already there. All of the ones who love you. They stop talking.
+@show doros smile
+doros: I just do the toast.
+There's a *silence*. Somebody coughs. It might have been furniture.
+* "Is this about me?"
+    @wit
+    It's about the bath. There's one bath. It's been about the bath for an hour.
+* "Is everybody all right?"
+    @warmth
+    They all look round at one another. It turns out that they are. It takes them a moment, because nobody'd stopped to count.
+* Sit down and take some toast.
+    @courage
+    You'd thought there would be a place you ought to sit. There isn't. They've just shoved up.
+@if kline.close
+    kline: I've done a new chart. It's got a *column* for people who only want to be hugged.
+    @hide kline
+@if talos.close
+    talos: I AM IN THE COLUMN.
+    @hide talos
+@if masks.close
+    threna: Somebody will be jealous. It's the *rule*. I've been watching the door.
+    gela laugh: It was *me*, love! On Tuesday! I *said* so, and I had a cuddle!
+    @hide threna
+    @hide gela
+@if hermes.close
+    hermes: When I'm away, who's got the cold feet?
+    There's a show of hands. You're quite touched.
+    @hide hermes
+doros shy: I used to lay one place, you know. For years. I'd do it nicely.
+He goes to get some more plates.

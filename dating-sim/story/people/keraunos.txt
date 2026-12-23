@@ -6,6 +6,7 @@ place: hall
 spot: 696 264 208 172
 color: f7d774
 glimpse: Zeus's second-best thunderbolt, on the wall
+likes: bell stick
 blurb: Hung up after a small misunderstanding with a barn. Any pronouns, no brakes, very large heart.
 
 == keraunos.1

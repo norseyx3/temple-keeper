@@ -6,6 +6,7 @@ place: cove
 spot: 550 236 360 264
 color: 8fc6d8
 glimpse: A ship at anchor, not going anywhere
+likes: cheese oil
 blurb: Fifty oars, three wars, one anchor. A lesbian of the sea. Has decided to be a boat again, and not a weapon.
 
 == naus.1

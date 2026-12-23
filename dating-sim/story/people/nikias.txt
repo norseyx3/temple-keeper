@@ -6,6 +6,7 @@ place: dorm
 spot: 560 500 390 190
 color: 7fc2b4
 glimpse: The green bed, which is made, but not empty
+likes: pear fig
 blurb: Died eleven years ago of a cold and an argument. Gay, chatty, transparent. Would like his socks back.
 
 == nikias.1

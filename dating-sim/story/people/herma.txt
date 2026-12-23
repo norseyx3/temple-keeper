@@ -6,6 +6,7 @@ place: grove
 spot: 640 338 344 430
 color: 7cc8c0
 glimpse: Someone in the pool, up to the elbows in lilies
+likes: pear lily
 blurb: Two in one, and perfectly happy about it. Intersex, unhurried, a flirt. Would like people to stop calling them a metaphor.
 
 == herma.1

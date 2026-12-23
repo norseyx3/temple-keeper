@@ -6,6 +6,7 @@ place: market
 spot: 1090 338 344 430
 color: b98ad0
 glimpse: Someone with wings and your coin purse
+likes: button shell
 blurb: "Snatcher", professionally. Ace-spec, sharp-elbowed, raising four eggs on her own. Steals; always leaves a feather.
 
 == podarge.1

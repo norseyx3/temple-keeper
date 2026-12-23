@@ -6,6 +6,7 @@ place: cove
 spot: 900 338 344 430
 color: 5cbab2
 glimpse: Someone singing scales, crossly
+likes: shell ribbon
 blurb: Poseidon's envoy, retired from shipwrecks. A trans woman who tuned her own voice, note by note, and will not be shushed.
 
 == ligeia.1

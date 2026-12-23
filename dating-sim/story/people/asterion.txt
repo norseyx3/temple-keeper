@@ -6,6 +6,7 @@ place: labyrinth
 spot: 1010 318 360 450
 color: e0a070
 glimpse: Something very large, being very quiet
+likes: lily ribbon
 blurb: Lives in the middle of the maze and grows jasmine there. Gay, gentle, seven feet tall, sorry about the horns.
 
 == asterion.1

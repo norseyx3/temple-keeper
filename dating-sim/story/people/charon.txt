@@ -7,6 +7,7 @@ spot: 200 338 344 430
 faces: right
 color: a9a0d0
 glimpse: Someone in a hood, with an oar and no boat
+likes: cheese stick
 blurb: On strike. Has met everyone, once. Gruff, exact, gay as a picnic, owner of one very small dog.
 
 == charon.1

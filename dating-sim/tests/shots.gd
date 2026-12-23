@@ -38,11 +38,25 @@ func _initialize() -> void:
 			game.s.place = place
 			main.go("place")
 			await shot("place_" + place)
+	if wanted("gift"):
+		game.s.place = "hall"
+		game.s.finds = {"hall": "cheese"}
+		game.s.bag = {"fig": 1, "ribbon": 2, "shell": 1, "bell": 1, "lily": 1, "stick": 1}
+		game.s.flags["tried pyle bell"] = 2
+		game.s.flags["tried pyle fig"] = 1
+		main.go("place")
+		await shot("gift_find")
+		main.screen._ask(root.get_node("Story").people.pyle)
+		await shot("gift_ask")
+		main.go("place")
+		await process_frame
+		main.screen._give(root.get_node("Story").people.pyle)
+		await shot("gift_give")
 	main.go("frieze")
 	await shot("frieze")
 	main.go("settings", "place")
 	await shot("settings")
-	for t in [["manto", "manto.1", "shrine", 2], ["mitos", "mitos.2", "labyrinth", 3], ["thronos", "thronos.3", "throne", 2], ["aithe", "aithe.5", "hall", 1], ["masks", "masks.1", "hall", 5], ["talos", "talos.1", "cove", 4], ["", "prologue", "gate", 9], ["", "heard.throne.sisters", "throne", 4], ["", "letter.keraunos", "dorm", 1]]:
+	for t in [["manto", "manto.1", "shrine", 2], ["mitos", "mitos.2", "labyrinth", 3], ["thronos", "thronos.3", "throne", 2], ["aithe", "aithe.5", "hall", 1], ["masks", "masks.1", "hall", 5], ["talos", "talos.1", "cove", 4], ["", "prologue", "gate", 9], ["", "heard.throne.sisters", "throne", 4], ["", "letter.keraunos", "dorm", 1], ["", "event.poseidon", "dorm", 5]]:
 		if wanted("talk_" + t[1].get_slice(".", 0)):
 			game.s.place = t[2]
 			main.talk(t[0], t[1])

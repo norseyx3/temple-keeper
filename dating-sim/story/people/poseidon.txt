@@ -1,0 +1,7 @@
+name: Poseidon
+title: the sea
+kind: god
+pronouns: he/him
+color: 4fb7b5
+date: no
+blurb: Brother of Zeus. Doesn't call ahead.

@@ -6,6 +6,7 @@ place: dorm
 spot: 1430 300 160 180
 color: b9d4da
 glimpse: A round mirror on the wall. It blinked first
+likes: feather ribbon
 blurb: Has only ever been looked at by people looking at themselves. Honest to a fault, and starting to wonder what she looks like.
 
 == enoptra.1

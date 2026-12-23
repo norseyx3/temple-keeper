@@ -6,6 +6,7 @@ place: forge
 spot: 1040 318 360 450
 color: e8892b
 glimpse: A cyclops with a hammer and no small talk
+likes: stick cheese
 blurb: Made the lightning. Would rather make spoons. Nonbinary, pansexual, enormous, terrible at receiving compliments.
 
 == arges.1

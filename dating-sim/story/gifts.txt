@@ -1,0 +1,175 @@
+# What people say when you give them something. "<who>.gift_like" is for the things on their "likes:" line,
+# "<who>.gift_other" is for anything else. {gift} is the thing, with its "a" or "some".
+
+== hermes.gift_like
+hermes surprised: For *me*? I carry things to people. I've never been the other end of it.
+hermes shy: ...I don't have to sign, do I?
+== hermes.gift_other
+hermes smile: {Gift}! And who's it going to?
+you: You.
+hermes: Hm! Do you know, I've got nowhere to put it? I'll work something out.
+
+== manto.gift_like
+manto laugh: I didn't see that coming! I didn't see that coming at *all*!
+== manto.gift_other
+manto smile: Thank you. I did know, I'm afraid. But I didn't know you'd look so pleased about it.
+
+== asterion.gift_like
+asterion shy: That's... Can I put it in the middle? Where I can see it from everywhere?
+== asterion.gift_other
+asterion smile: You brought {gift} all the way in here? You must have carried it past *forty corners*.
+
+== sthenno.gift_like
+She turns it over and over in her fingers. The snakes all lean in.
+sthenno smile: Oh, that's *well made*. There's a little rough bit just here. Don't let anybody fix it.
+== sthenno.gift_other
+sthenno: {Gift}. Very nice. Kevin, *no*. Kevin. Spit it out.
+
+== arges.gift_like
+arges laugh: That's *smashing*! That's going right by the bellows, where I can look at it!
+== arges.gift_other
+arges smile: Ta! What's it do? Does it do anything? No? Good for it.
+
+== ligeia.gift_like
+ligeia surprised: Darling. Sailors have thrown me *anchors*. Nobody's ever wrapped it.
+== ligeia.gift_other
+ligeia laugh: How sweet. I shall wear it. I don't care what it is.
+
+== pyle.gift_like
+pyle surprised: Is it to look after? Till somebody comes for it?
+you: It's to keep.
+pyle laugh: To *KEEP*!
+== pyle.gift_other
+pyle smile: Things generally only go past me. This one's *stopped*.
+
+== elaia.gift_like
+elaia smile: Tie it up there, where the wind gets it. A bit higher. There. That's me all dressed.
+== elaia.gift_other
+elaia: That's kind. Put it down by the roots. Give it a hundred years, and we'll see what comes up.
+
+== mitos.gift_like
+mitos laugh: I'm going to tie it to EVERYTHING! It's *joined on* now!
+== mitos.gift_other
+mitos smile: Is that from you to me? That's a *line*! That's a line with you at one end and me at the other!
+
+== keramis.gift_like
+keramis smile: I'll keep it in me. No, inside. I've got a lot of room, and it'll rattle, and I'll know that it's there.
+== keramis.gift_other
+keramis: That's good of you. Is it all right? Is it chipped? It's all right if it's chipped.
+
+== thronos.gift_like
+thronos surprised: A *tribute*? No. No, tributes come with a list. This is a... good heavens. This is a *present*.
+== thronos.gift_other
+thronos smile: I am most sensible of the gesture. I have absolutely no idea what one does with it.
+
+== kline.gift_like
+kline smile: It's going under the pillow. That's the best place I've got.
+== kline.gift_other
+kline: That's lovely. Put it down. Put yourself down as well.
+
+== aithe.gift_like
+aithe surprised: You've brought me something, and it's not to *burn*?
+aithe shy: ...I might burn a corner of it. As a compliment.
+== aithe.gift_other
+aithe: I'll have to put it over there, or it'll go up. But I'll look at it. I'll give it good light.
+
+== mene.gift_like
+mene laugh: It's from *down here*! I've got something from *down here*!
+== mene.gift_other
+mene smile: People leave me things all the time, on hills. They're never still about when I say thank you. *Thank you!*
+
+== stoa.gift_like
+stoa smile: Hm! Tuck it in the scroll. The left. Mind Roof.
+== stoa.gift_other
+stoa: Hm. Very decent.
+
+== keraunos.gift_like
+keraunos laugh: IT'S THE BEST THING ANYBODY'S EVER GIVEN ANYBODY! WATCH THIS!
+You both watch it. It doesn't do anything. They're enchanted.
+== keraunos.gift_other
+keraunos: Is it for THROWING? No? Oh! Is it for *NOT* throwing? I've never had one of *those*!
+
+== podarge.gift_like
+podarge surprised: ...I didn't even nick it. You just *gave* me it. That's. Shut up. It's got something in its eye. *I've* got something in my eye.
+== podarge.gift_other
+podarge smile: I'd have had that off you by Thursday, you know. All right. Ta.
+
+== phix.gift_like
+phix shy: "What costs nothing, weighs nothing, and I'll have it for ever?" It isn't {gift}. It's that you *thought* of it.
+== phix.gift_other
+phix: Is it a clue?
+you: No.
+phix smile: It's a very good one. I'd never have got it.
+
+== naus.gift_like
+naus laugh: That's going up on the *prow*! Let them all see it!
+== naus.gift_other
+naus smile: I'll stow it. Dry side. You'd not believe what I've got in there. There's still half of a *flute-player's lunch*.
+
+== echo.gift_like
+you: This is for you.
+echo surprised: For you?
+you: For *you*.
+echo shy: For... *me*.
+== echo.gift_other
+you: I hope that you like it.
+echo smile: Like it! Like it!
+
+== nikias.gift_like
+nikias laugh: I can *nearly* smell it! Hold it closer! No, that's my nose. That's *through* my nose. Oh, marvellous!
+== nikias.gift_other
+nikias smile: I can't pick it up. Would you hold it for a while, and I'll look at it? That's how I do presents.
+
+== aspis.gift_like
+aspis surprised: I'll guard it with my LIFE!
+aspis shy: Oh. No. I'll just *have* it. I'll just have it, and it'll be nice.
+== aspis.gift_other
+aspis: Is it dangerous? No? Not even a *bit*? ...Thank you!
+
+== maron.gift_like
+maron laugh: Oh, you *beauty*! Look, everybody! Look what I got! The frog's *jealous*!
+== maron.gift_other
+maron smile: You know what I like? I'll *remember* this. Tomorrow I'll wake up and I'll go, "I got given {gift}." Every bit of it.
+
+== talos.gift_like
+talos: THIS IS MINE.
+talos shy: I wished to see what that was like to say. It is very good.
+== talos.gift_other
+talos: I have put it on my other shoulder. Now I'm balanced. I've not been balanced in eleven years.
+
+== kaineus.gift_like
+kaineus laugh: That's not for services rendered? I haven't *done* anything today!
+you: That's the idea.
+== kaineus.gift_other
+kaineus: They generally give me swords. This is much less *pointed*.
+
+== charon.gift_like
+charon: What do I owe you?
+you: Nothing.
+charon smile: That's no way to run a river.
+== charon.gift_other
+charon: You can't take it with you, you know. I'm always telling people.
+charon shy: ...I'll take it with me.
+
+== herma.gift_like
+herma laugh: You didn't leave it on the *altar*! You just handed it over like a person! Oh, I'm going to be *unbearable* about this!
+== herma.gift_other
+herma smile: Is it waterproof? It doesn't matter. It is now.
+
+== enoptra.gift_like
+enoptra surprised: Hold it up. A bit closer. Now there's *two* of them, and one's mine.
+== enoptra.gift_other
+enoptra: That's {gift}. I'm only saying what's there. What's there is that you brought me something.
+
+== masks.gift_like
+@hide masks
+@show gela laugh
+@show threna shy
+gela: A PROP! We've been given a *prop*!
+threna: I shall be found dead holding it. It's the highest compliment I have.
+== masks.gift_other
+@hide masks
+@show gela smile
+@show threna neutral
+gela: For *us*? Both of us? I'll have it Mondays!
+threna: It'll be lost in the third act. They always are. I'll cherish it till then.

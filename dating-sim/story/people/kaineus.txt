@@ -6,6 +6,7 @@ place: throne
 spot: 1190 338 344 430
 color: d0a060
 glimpse: A hero, waiting to be seen, trying not to look like it
+likes: honeycake cheese
 blurb: Asked a god to make him who he was, and got it. A trans man, a legend, and awful at being looked after.
 
 == kaineus.1

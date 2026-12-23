@@ -6,6 +6,7 @@ place: hall
 spot: 710 440 180 250
 color: f09a3a
 glimpse: The fire in the middle of the hall
+likes: oil stick
 blurb: The hearth-fire, never once let go out. Butch, blunt, protective. Warms everybody, touches nobody.
 
 == aithe.1

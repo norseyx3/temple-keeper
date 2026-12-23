@@ -20,6 +20,8 @@ func _build() -> void:
 	add_child(Ui.backdrop(here))
 	for p in Story.at_place(here):
 		_add_person(p)
+	if Game.s.finds.has(here):
+		_find(here)
 	_top_bar(here)
 	_map(here)
 	tip = PanelContainer.new()
@@ -66,6 +68,20 @@ func _add_person(p: Dictionary) -> void:
 	b.pressed.connect(_talk.bind(p))
 
 
+## Something small lying on the floor.
+func _find(here: String) -> void:
+	var b := TextureButton.new()
+	b.texture_normal = Ui.picture("res://art/gifts/%s.png" % Game.s.finds[here])
+	b.ignore_texture_size = true
+	b.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT
+	b.tooltip_text = "Pick up %s" % Game.GIFTS[Game.s.finds[here]]
+	add_child(Ui.place(b, 500, 672, 92, 92))
+	b.pivot_offset = Vector2(46, 46)
+	b.mouse_entered.connect(func(): b.scale = Vector2(1.15, 1.15))
+	b.mouse_exited.connect(func(): b.scale = Vector2.ONE)
+	b.pressed.connect(func(): main.sound.play("click"); Game.pick_up(here); _build())
+
+
 func _show_tip(p: Dictionary, b: Control, known: bool) -> void:
 	var q := Game.person(p.id)
 	var text: String = "%s, %s\n%s" % [p.name, p.get("title", ""), p.get("pronouns", "")] if known else p.get("glimpse", "Someone new")
@@ -81,7 +97,9 @@ func _show_tip(p: Dictionary, b: Control, known: bool) -> void:
 
 func _talk(p: Dictionary) -> void:
 	main.sound.play("click")
-	if Game.next_scene(p.id) == "":
+	if Game.can_give(p.id):
+		_ask(p)
+	elif Game.next_scene(p.id) == "":
 		Game.toast.emit("%s has nothing more to say for now." % p.name)
 	elif not Game.can_talk(p.id):
 		Game.toast.emit("You have already spoken today. Sleep on it.")
@@ -93,24 +111,61 @@ func _talk(p: Dictionary) -> void:
 		main.talk(p.id)
 
 
-## Somebody close to you: talk, or go out for the evening?
+## What would you like to do with them: talk, go out for the evening, or give them something?
 func _ask(p: Dictionary) -> void:
+	var v := _panel(p.name, Color(p.get("color", "e6b63c")))
+	var over: bool = Game.person(p.id).ending != ""
+	var broke: bool = int(Game.s.nectar) <= 0
+	var chat := Ui.button("Talk" if over else "Talk (1 drop)", func(): main.talk(p.id))
+	chat.disabled = Game.next_scene(p.id) == "" or not over and (broke or not Game.can_talk(p.id))
+	v.add_child(chat)
+	if Game.next_date(p.id) != "":
+		var out := Ui.button("Go out together (1 drop)", func(): main.talk(p.id, Game.next_date(p.id)))
+		out.disabled = broke
+		v.add_child(out)
+	if Game.can_give(p.id):
+		v.add_child(Ui.button("Give a present", func(): v.get_parent().get_parent().queue_free(); _give(p)))
+	var no := Ui.button("Not now", v.get_parent().get_parent().queue_free)
+	v.add_child(no)
+	Ui.focus(no if chat.disabled else chat)
+
+
+func _give(p: Dictionary) -> void:
+	var v := _panel("A present for %s" % p.name, Color(p.get("color", "e6b63c")), 760)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	v.add_child(grid)
+	for g in Game.s.bag:
+		var tried := int(Game.s.flags.get("tried %s %s" % [p.id, g], 0))
+		var b := Ui.button("%s%s%s" % [String(Game.GIFTS[g]).trim_prefix("a ").trim_prefix("some ").capitalize(), "  x%d" % int(Game.s.bag[g]) if int(Game.s.bag[g]) > 1 else "", ["", "\n(was polite)", "\n(loved it)"][tried]], func(): main.talk(p.id, Game.give(p.id, g)))
+		b.icon = Ui.picture("res://art/gifts/%s.png" % g)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_font_size_override("font_size", 19)
+		b.custom_minimum_size = Vector2(174, 160)
+		grid.add_child(b)
+	var no := Ui.button("Not now", v.get_parent().get_parent().queue_free)
+	v.add_child(no)
+	Ui.focus(grid.get_child(0))
+
+
+## A box in the middle of a darkened screen. Returns the column to put things in.
+func _panel(heading: String, color: Color, wide := 500) -> VBoxContainer:
 	tip.visible = false
 	var shade := ColorRect.new()
 	shade.color = Color(Ui.INK, .5)
 	shade.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(shade)
 	var panel := PanelContainer.new()
-	shade.add_child(Ui.place(panel, 550, 280, 500))
+	shade.add_child(Ui.place(panel, 800 - wide / 2.0, 190, wide))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 14)
 	panel.add_child(v)
-	v.add_child(Ui.title(p.name, 40, Color(p.get("color", "e6b63c"))))
-	var chat := Ui.button("Talk", func(): main.talk(p.id))
-	v.add_child(chat)
-	v.add_child(Ui.button("Go out together (1 drop)", func(): main.talk(p.id, Game.next_date(p.id))))
-	v.add_child(Ui.button("Not now", shade.queue_free))
-	Ui.focus(chat)
+	v.add_child(Ui.title(heading, 36, color))
+	return v
 
 
 func _top_bar(here: String) -> void:
@@ -182,7 +237,9 @@ func _sleep() -> void:
 
 func _wake() -> void:
 	Game.toast.emit("Day %d" % int(Game.s.day))
-	var letter := Game.waiting("letter.")
+	var letter := Game.waiting("event.")
+	if letter == "":
+		letter = Game.waiting("letter.")
 	if letter != "":
 		main.talk("", letter)
 	else:

@@ -6,6 +6,7 @@ place: gate
 spot: 1150 338 344 430
 color: e0a02c
 glimpse: A god with a hat, about to leave
+likes: stick feather
 blurb: Always on the way to somewhere else. Bisexual, bigendered on alternate Thursdays, never once stayed for breakfast.
 
 == hermes.1

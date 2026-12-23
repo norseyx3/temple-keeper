@@ -59,3 +59,12 @@ For the player: `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}
 "{they} walk{s}". A capital, `{They}`, starts a sentence.
 
 Check your work: `godot --headless --script res://tests/check.gd` names the file and line of anything wrong.
+
+## Presents, letters, gossip and events
+
+- `likes: fig shell` in a person's header names the presents they love. The full list is `GIFTS` in scripts/game.gd; pictures are in art/gifts/.
+  Their answers are in story/gifts.txt: `x.gift_like` and `x.gift_other`. `{gift}` is the thing they were given.
+- `story/letters.txt`: one can arrive each morning. `story/overheard.txt`: `heard.<place>.<name>`, one a day.
+- `story/calendar.txt`: `event.<name>`, things that happen to everyone. They come before letters.
+- All of these can start with `@needs`, such as `@needs day >= 6 and ligeia.met`, and each plays once.
+- `side: right` in a header makes that person stand on the right when they join somebody else's scene.

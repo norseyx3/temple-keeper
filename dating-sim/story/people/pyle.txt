@@ -6,6 +6,7 @@ place: gate
 spot: 560 350 480 330
 color: d9b89a
 glimpse: The Gate itself
+likes: bell lily
 blurb: The threshold of the temple. Agender, anxious, magnificent. Has never been inside.
 
 == pyle.1

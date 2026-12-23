@@ -6,6 +6,7 @@ place: shrine
 spot: 960 338 344 430
 color: b08ad0
 glimpse: A woman who already knows you're there
+likes: fig button
 blurb: Tiresias's daughter. Has seen how everything ends, and would like, just once, to be surprised.
 
 == manto.1

@@ -6,6 +6,7 @@ place: grove
 spot: 1280 230 300 440
 color: b7c46a
 glimpse: The oldest tree in the grove
+likes: feather ribbon
 blurb: Nineteen hundred years old and just getting interesting. Has outlived four wives and will tell you about all of them.
 
 == elaia.1
