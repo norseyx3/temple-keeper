@@ -62,6 +62,7 @@ var _advice_given := {}   # tip -> time it was last shown
 var _garrison_in := Config.GARRISON_INTERVAL
 var _rival_throne_node: Node3D
 var messages: Array[String] = []
+var message_log: Array = []   # [game seconds, text, colour], the newest 300
 var _throne_alarm := 0.0
 var _intruder_alarm := 0.0
 
@@ -2074,6 +2075,9 @@ func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
 		last_event_at = at
 		event_ping = 6.0
 	messages.append(text)
+	message_log.append([float(stats.get("time", 0.0)), text, color])   # for Message history (v0.4.256)
+	if message_log.size() > 300:
+		message_log.pop_front()
 	if panel:
 		panel.add_message(text, color)
 

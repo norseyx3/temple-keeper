@@ -119,7 +119,9 @@ func _think(sec: int) -> void:
 	for f in main.followers:
 		if f.kind == Follower.Kind.HOPLITE and f.level >= 2:
 			hop += 1
-	if not main.zeus.dead and hop >= attack_at_hoplites and sec % 20 == 0:
+	# After 15 minutes, settle for half the escort (bigger maps cap the army lower).
+	var need: int = attack_at_hoplites if sec < 900 else maxi(4, attack_at_hoplites / 2)
+	if not main.zeus.dead and hop >= need and sec % 20 == 0:
 		if not _marched:
 			print("  [bot] marching on Poseidon at %ds with %d trained Hoplites" % [sec, hop])
 			_marched = true

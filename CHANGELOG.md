@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.256: Message history (iteration)
+- **Message history:** the pause menu has a new "Message history" button that lists every message of the game so far (up to the last 300), each with the game time it happened, in its own colour. It opens scrolled to the newest. Handy when a message vanished before you could read it.
+- Test bot: after 15 minutes it now attacks with half its usual escort, so later levels get tested too (level 5: it marches with 9 Hoplites and loses, so the later levels are as hard as planned).
+
 ## v0.4.255: Zeus answers back (iteration)
 - **Zeus answers back:** Zeus now has his own lines too, when he returns after falling, when he levels up, when he slays Poseidon for good and when you win. Each can be recorded as `art/voice/zeus_<event>_<n>.ogg` (table in SOUND_SPEC.md). The option is now called "Gods speak" and turns both gods' lines off.
 

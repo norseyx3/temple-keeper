@@ -145,6 +145,7 @@ func setup(g: Node) -> void:
 			["Load game (F9)", func(): game.quickload()],
 			["Save to a slot...", func(): _open_slots(true)],
 			["Load a slot...", func(): _open_slots(false)],
+			["Message history", func(): _open_history()],
 			["Help (F1)", func(): game.toggle_help()],
 			["Options", func(): _open_options()],
 			["Title screen", func(): game.to_title()]]:
@@ -349,6 +350,69 @@ func _open_options() -> void:
 	get_parent().add_child(opts)
 
 ## Five save slots (v0.4.239): pick one to save into or load from.
+## Every message this game, newest at the bottom (v0.4.256).
+func _open_history() -> void:
+	_pause_menu.visible = false
+	var panel := PanelContainer.new()
+	panel.name = "HistoryPanel"
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 0.5
+	panel.anchor_bottom = 0.5
+	panel.offset_left = -380
+	panel.offset_right = 380
+	panel.offset_top = -230
+	panel.offset_bottom = 310
+	if UiArt.box("panel") == null:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.07, 0.06, 0.05, 0.96)
+		sb.border_color = Color(0.75, 0.6, 0.3)
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(14)
+		panel.add_theme_stylebox_override("panel", sb)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var t := Label.new()
+	t.text = "Message history"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 22)
+	UiArt.titled(t)
+	box.add_child(t)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var log_rows: Array = game.get("message_log") if game.get("message_log") != null else []
+	if log_rows.is_empty():
+		var none := Label.new()
+		none.text = "Nothing has happened yet."
+		list.add_child(none)
+	for row in log_rows:
+		var l := Label.new()
+		var sec := int(row[0])
+		l.text = "%d:%02d  %s" % [sec / 60, sec % 60, row[1]]
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_color_override("font_color", row[2])
+		l.add_theme_font_size_override("font_size", 15)
+		list.add_child(l)
+	var back := Button.new()
+	back.text = "Back"
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(func():
+		panel.queue_free()
+		if is_instance_valid(_pause_menu):
+			_pause_menu.visible = get_tree().paused)
+	box.add_child(back)
+	get_parent().add_child(panel)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(scroll):
+		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+
 func _open_slots(saving: bool) -> void:
 	_pause_menu.visible = false
 	var panel := PanelContainer.new()
