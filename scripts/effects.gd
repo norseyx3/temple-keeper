@@ -299,3 +299,33 @@ static func banner(parent: Node, at: Vector3, time: float) -> void:
 	var tw := parent.create_tween()
 	tw.tween_interval(time)
 	tw.tween_callback(root.queue_free)
+
+
+## A column of golden sparks rising round a unit that levels up (v0.4.253).
+static func level_up(parent: Node, at: Vector3, c := Color(1.0, 0.85, 0.35)) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles3D.new()
+	p.mesh = _spark()
+	p.one_shot = true
+	p.explosiveness = 0.2
+	p.amount = 24
+	p.lifetime = 1.2
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.45
+	p.emission_ring_inner_radius = 0.35
+	p.emission_ring_height = 0.05
+	p.direction = Vector3.UP
+	p.spread = 5.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 2.0
+	p.gravity = Vector3.ZERO
+	p.scale_amount_min = 0.8
+	p.scale_amount_max = 1.4
+	p.color = c
+	p.position = at + Vector3(0, 0.1, 0)
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(1.8).timeout.connect(p.queue_free)
+	ring(parent, at, 1.2, Color(c.r, c.g, c.b, 0.8))

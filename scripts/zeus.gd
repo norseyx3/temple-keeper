@@ -72,6 +72,7 @@ func on_kill(victim: Unit) -> void:
 		max_hp *= 1.0 + Config.ZEUS_LEVEL_GAIN
 		damage *= 1.0 + Config.ZEUS_LEVEL_GAIN
 		hp = minf(max_hp, max_hp * frac + max_hp * 0.25)
+		Effects.level_up(get_parent(), position, Color(0.75, 0.9, 1.0))
 		if game:
 			game.announce("Zeus grows mightier: level %d (%d hp, hits for %d).%s" % [level, int(max_hp), int(damage),
 				" His blows now arc to nearby foes (Storm Strike)." if level == Config.STORM_STRIKE_LEVEL else

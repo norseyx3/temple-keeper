@@ -362,6 +362,13 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "levelup":
+		var f = main.followers[0] if main.followers.size() > 0 else null
+		if f:
+			main.rig.position = Vector3(f.position.x, 0, f.position.z)
+			f.gain_xp(99999.0)
+		for i in 25:
+			await process_frame
 	if args.size() > 1 and args[1] == "danger":
 		main.throne_hp = 150.0
 		for i in 90:

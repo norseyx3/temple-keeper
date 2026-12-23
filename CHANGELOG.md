@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.253: Level-up sparks (iteration)
+- **Level-up sparks:** when a follower levels up, a ring of golden sparks rises around them with a glowing ring on the floor, next to the "Level N!" text. Zeus gets a pale blue version when he grows mightier.
+
 ## v0.4.252: Undo dig marks (iteration)
 - **Undo dig marks:** Ctrl+Z takes back your last dig-marking drag (paint or rectangle), marking or unmarking those tiles as they were. Press it again to go further back, up to 20 drags. Rooms and selling aren't undone, since those cost or refund gold.
 
