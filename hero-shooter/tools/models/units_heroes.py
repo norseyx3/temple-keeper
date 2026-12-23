@@ -131,7 +131,7 @@ hl=[(5.3,SKIN),(6.0,WOOD),(99,SKIN)]
 COL["hyacinthus"]=dict(arm_right=hl,arm_left=hl,leg_right=[(1.6,WOOD),(99,SKIN)],leg_left=[(1.6,WOOD),(99,SKIN)],chiton=[(3.0,GOLD),(99,HY)],belt=GOLD,torso=[(7.0,HY),(99,SKIN)],strap=HY,scarf=HY2,head=SKIN,hair=(70,44,36),curl_1=(70,44,36),curl_2=(70,44,36),curl_3=(70,44,36),curl_4=(70,44,36),discus=[(99,(214,164,84))],discus_hub=(150,104,60),**{f"petal_{i}":(HY if i%2 else HY2) for i in range(1,8)})
 # reused as they are
 for n in("poseidon","siren"):U[n]=S.U[n];COL[n]=P.COL[n]
-S.U.update(U)
+
 # ---------- animations ----------
 base_clips=anim2.clips
 def snake_clips():
@@ -156,14 +156,14 @@ def pick(n,G):
     return tailed(A) if "tail" in G and n=="hun_batz" else A
 
 # ---------- the clips only this game has: a livelier stance, a habit, a jump, a cast and a melee for each fighter ----------
-LEFTY=("atalanta","siren")          # these hold their weapon in the left hand
+LEFTY=("atalanta","siren","hou_yi")          # these hold their weapon in the left hand
 def blend(T,**tr):return{g.rstrip("_"):{a:(L(*v) if isinstance(v,list) else v) for a,v in t.items()} for g,t in tr.items()}
 def steady(n,G,T,tr,want=None):    # keep the weapon upright (or at `want`) however the arm and chest turn
     if "weapon" in G:
         arm="arm_left" if n in LEFTY else"arm_right"
         tr.setdefault("weapon",{})["rx"]=anim2.minus(want or anim2.flat(T,0),*(tr[g]["rx"] for g in(arm,"body") if "rx" in tr.get(g,{})))
     return{g:t for g,t in tr.items() if g in G or g=="root"}
-BIG=("hades","zeus","poseidon","polyphemus")
+BIG=("hades","zeus","poseidon","polyphemus","thor","hephaestus","horus","ra")
 def stance(n,G):   # breath, weight moving from foot to foot, eyes wandering
     T=3.6 if n in BIG else 3.2;k={"polyphemus":1.3,"hun_batz":1.5,"persephone":1.2,"siren":1.4,"ah_puch":1.2,"camazotz":1.4}.get(n,1.0);w=n in LEFTY
     t={"body":{"rx":wave(T,-2,1.6*k,0,2),"rz":wave(T,0,1.8*k,.25),"ry":wave(T,0,2.6*k,.3)},"head":{"rx":wave(T,2,-1.8*k,.1,2),"ry":wave(T,0,5*k,.45),"rz":wave(T,0,-1.6*k,.3)},
@@ -189,7 +189,7 @@ def habit(n,G):
      "ah_puch":(2.4,dict(arm_right={"rx":[(0,0),(.4,34),(.55,20),(.7,36),(.85,20),(1.0,36),(1.15,20),(1.3,32),(2.4,0)]},head={"rz":[(0,0),(.5,18),(1.2,18),(1.45,-20),(1.9,-18),(2.4,0)],"ry":[(0,0),(1.4,-14),(1.9,-14),(2.4,0)]},body={"rx":[(0,0),(.5,-7),(1.3,-5),(2.4,0)],"rz":[(0,0),(.5,4),(1.4,-5),(2.4,0)]},arm_left={"rx":[(0,0),(.5,40),(1.4,30),(2.4,0)],"rz":[(0,0),(.5,-34),(1.4,-20),(2.4,0)]})),
      "pythia":(2.8,dict(arm_right={"rx":[(0,0),(.8,46),(1.9,50),(2.8,0)]},arm_left={"rx":[(0,0),(.8,78),(1.2,88),(1.6,76),(2.0,86),(2.8,0)],"rz":[(0,0),(.8,12),(1.4,-12),(2.0,12),(2.8,0)]},body={"rx":[(0,0),(.8,7),(1.9,9),(2.8,0)],"rz":[(0,0),(.9,-5),(1.7,5),(2.8,0)]},head={"rx":[(0,0),(.9,18),(1.9,20),(2.8,0)],"rz":[(0,0),(.9,8),(1.8,-8),(2.8,0)]})),
      "siren":(2.6,dict(arm_left={"rx":[(0,0),(.5,40),(2.0,42),(2.6,0)]},arm_right={"rx":[(0,0),(.5,64),(.8,48),(1.0,66),(1.25,48),(1.5,66),(1.8,50),(2.6,0)],"rz":[(0,0),(.5,-26),(1.8,-26),(2.6,0)]},body={"rz":[(0,0),(.7,6),(1.4,-6),(2.0,5),(2.6,0)],"ry":[(0,0),(.8,6),(1.5,-6),(2.6,0)]},head={"rz":[(0,0),(.7,-12),(1.4,12),(2.0,-8),(2.6,0)],"rx":[(0,0),(.6,8),(2.0,10),(2.6,0)]})),
-    }[n]
+    }.get(n) or MORE_HABITS[n]
     t=blend(a,**b);w=None
     if n=="zeus":w=C2([(0,0),(.6,-50),(1.9,-46),(a,0)])
     if n=="polyphemus":w=C2([(0,0),(1.0,60),(2.2,64),(a,0)])
@@ -208,7 +208,7 @@ def jab(n,G):
     """quick melee: lands at .14 s of .55"""
     T=.55;hold,free=("arm_left","arm_right") if n in LEFTY else("arm_right","arm_left");s=-1 if n in LEFTY else 1;w=None
     step=dict(leg_right={"rx":[(0,0),(.14,s*-16),(.26,s*-14),(T,0)]},leg_left={"rx":[(0,0),(.14,s*16),(.26,s*14),(T,0)]},root={"py":[(0,0),(.14,-.35),(.26,-.3),(T,0)]})
-    if n in("achilles","polyphemus","zeus"):   # shield, fist or shoulder from the free side
+    if n in("achilles","polyphemus","zeus","patroclus","horus","hou_yi"):   # shield, fist or shoulder from the free side
         t=blend(T,arm_left={"rx":[(0,0),(.06,-36),(.14,98),(.24,90),(T,0)],"rz":[(0,0),(.06,-14),(.14,10),(.26,8),(T,0)]},arm_right={"rx":[(0,0),(.14,-28),(.28,-22),(T,0)]},body={"rx":[(0,0),(.06,4),(.14,-15),(.26,-11),(T,0)],"ry":[(0,0),(.06,20),(.14,-34),(.26,-28),(T,0)]},head={"rx":[(0,0),(.14,10),(.26,8),(T,0)],"ry":[(0,0),(.06,-16),(.14,28),(.26,23),(T,0)]},**step)
     elif n=="medusa":   # every snake at once
         t=blend(T,body={"rx":[(0,0),(.06,16),(.14,-36),(.25,-30),(T,0)]},head={"rx":[(0,0),(.06,10),(.14,14),(.25,10),(T,0)]},snakes={"rx":[(0,0),(.06,30),(.14,-58),(.25,-46),(T,0)]},arm_right={"rx":[(0,12),(.14,-40),(.28,-30),(T,12)]},arm_left={"rx":[(0,12),(.14,-40),(.28,-30),(T,12)]},root={"rx":[(0,0),(.14,-5),(.26,-4),(T,0)]})
@@ -228,11 +228,24 @@ def winged(A):   # folded on the back, spread and beating in the air
             tr["wing_"+k]=t
     if "jump" in A:T,lp,tr=A["jump"];tr["root"]={"py":wave(T,0,-.5)}
     return A
+MORE_HABITS={}
+LOOSE=("khepri","freya","chang_e","ne_zha","arachne","charon","set")
+def trailing(A,G):   # cloaks, ribbons, tails, a spider's body and a small boat follow the rest
+    for c,(T,lp,tr) in A.items():
+        s=2.2 if c in("walk","jump") else 1
+        tr["ribbon"]={"rz":wave(T,0,3*s,.2),"rx":wave(T,4*s,3*s,.35)};tr["boat"]={"rz":wave(T,0,2.5*s,.1),"rx":wave(T,2 if c=="walk" else 0,1.8*s,.3)};tr["abdomen"]={"rx":wave(T,3,3.5*s,.25),"ry":wave(T,0,5*s,.1)}
+        tr["tail"]={"ry":wave(T,0,8*s)};tr["tail_tip"]={"ry":wave(T,0,11*s,.2)}
+        for k,g in((1,"right"),(-1,"left")):tr["wing_"+g]={"rz":wave(T,k*(26 if c=="jump" else 3),k*3*s,.2),"rx":wave(T,34 if c=="jump" else 7*s,4*s,.3),"ry":wave(T,k*(-10 if c=="jump" else 0),0)}
+        if c=="walk":tr["wing_right"]["rx"]=tr["wing_left"]["rx"]=wave(T,16,5,.3)
+        for g in("ribbon","boat","abdomen","tail","tail_tip","wing_right","wing_left"):
+            if g not in G:tr.pop(g,None)
+    return A
 def full(n,G):
     A=pick(n,G);me=now[0]
     if me!="medusa":A["idle"]=stance(me,G)
     A.update(habit=habit(me,G),jump=leap(me,G),cast=cast(me,G),melee=jab(me,G))
-    if me=="camazotz":winged(A)
+    if me in("camazotz","horus"):winged(A)
+    if me in LOOSE:trailing(A,G)
     return A
 now=[""]
 anim2.clips=full
@@ -246,9 +259,10 @@ def grit(path):   # clumps one shade up or down, so flat colours read as pixel a
             v=(f[y][x]*2+f[y+1][x]+f[y][x+1]+f[y+1][x+1])/5;k=1.07 if v>.62 else .92 if v<.36 else 1
             px[x,y]=tuple(min(255,round(a*k)) for a in c[:3])+(255,)
     q=io.BytesIO();im.save(q,"PNG");t["source"]="data:image/png;base64,"+base64.b64encode(q.getvalue()).decode();json.dump(b,open(path,"w"),separators=(",",":"))
+import units_more   # fills the tables above
 if __name__=="__main__":
     here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
-    P.COL.update(COL)
+    P.COL.update(COL);S.U.update(U)
     for n in sys.argv[1:] or U:
         now[0]=n
         p=f"{bb}/{n}.bbmodel";S.build(n,p);P.colour(p,n);grit(p);conv.conv(p,f"{out}/{n}.glb")

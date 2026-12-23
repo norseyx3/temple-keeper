@@ -15,6 +15,7 @@ func _ready() -> void:
 			"lobby":
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}
 				main.to_lobby(); await wait(6)
+			"models": await models(a.slice(1)); await wait(4)   # models:hero:hero  front, side and back of each
 			"clips": await clips(a[1], a.slice(2)); await wait(4)
 			"film": await film(a[1], a[2], out, i)   # film:hero:what, a strip of what you see
 			"smooth": await smooth(float(a[1]))
@@ -83,6 +84,18 @@ func run(secs: float, walk: String) -> void:   # the player follows a bot brain 
 	if b:
 		main.player.yaw = b.f.cmd.yaw; main.player.pitch = b.f.cmd.pitch
 		b.queue_free(); main.player.was_alive = b.f.alive; main.player.set_physics_process(true)
+
+func models(who: Array) -> void:
+	for c in main.ui.get_children(): c.queue_free()
+	if has_node("strip"): get_node("strip").free()
+	var w := Node3D.new(); w.name = "strip"; add_child(w); Look.light(w)
+	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.6; w.add_child(c); c.look_at_from_position(Vector3(0, 2.6, -10), Vector3.ZERO); c.make_current()
+	for i in who.size():
+		for k in 3:
+			var x := (load("res://art/models/%s.glb" % who[i]) as PackedScene).instantiate() as Node3D; w.add_child(x); x.scale = Vector3.ONE * 1.35
+			x.position = c.basis.x * (i * 3 + k - (who.size() * 3 - 1) * 0.5) * 7.6 / (who.size() * 3) + Vector3(0, -1.0, 0); x.rotation.y = [0.35, 1.9, 3.6][k]
+			var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
+			for n in ap.get_animation_list(): if "idle" in n: ap.play(n); ap.seek(0.4, true); ap.pause()
 
 ## clips:melee:zeus:hades  one row for each hero, eight moments of the clip from left to right
 func clips(clip: String, who: Array) -> void:
