@@ -507,6 +507,12 @@ func refresh(delta: float) -> void:
 	var gate: String = game.gate_status()
 	if gate.begins_with("needs"):
 		_status.text += "\nGate " + gate   # only when it's blocking new followers
+	var idle := 0   # (v0.4.270) Acolytes with nothing to do: a nudge to mark more rock
+	for a in game.acolytes:
+		if is_instance_valid(a) and not game.hand.has(a) and a.activity().begins_with("Idle"):
+			idle += 1
+	if idle > 0 and game.acolytes.size() > 0:
+		_status.text += "\n%d Acolyte%s idle: mark rock to dig" % [idle, "" if idle == 1 else "s"]
 	var ch: String = Challenges.status_text(game)
 	if ch != "":
 		_status.text += "\n" + ch
