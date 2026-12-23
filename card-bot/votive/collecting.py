@@ -8,6 +8,7 @@ from discord.ext import commands
 from . import render
 from .cards import PANTHEONS, RARITIES
 from .game import DAY, DRAW_OPEN, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
+from .feats import FEATS
 from .quests import ALL_DONE_REWARD, QUEST_REWARD
 from .ui import (COLOURS, FOIL, GEMS, Button, Pages, View, card_line, copy_line, embed, paint, share_news, stats_line)
 
@@ -319,11 +320,12 @@ class Collecting(commands.Cog):
         user = self.game.user(who.id)
         copies = self.game.collection(who.id)
         progress = self.game.progress(who.id).values()
-        e = embed(who.display_name)
+        e = embed(who.display_name, f"*{user['title']}*" if user["title"] else None)
         e.set_thumbnail(url=who.display_avatar.url)
         for name, value in (("Obols", user["obols"]), ("Free packs", user["packs"]), ("Cards", len(copies)),
                             ("Found", f"{sum(p[0] for p in progress)}/{len(self.game.cards.all)}"),
-                            ("Duels", f"{user['wins']} won, {user['losses']} lost"), ("Trial step", user["trial"])):
+                            ("Duels", f"{user['wins']} won, {user['losses']} lost"), ("Trial step", user["trial"]),
+                            ("Achievements", f"{sum(f[2] for f in self.game.feats(who.id))}/{len(FEATS)}")):
             e.add_field(name=name, value=str(value))
         if user["next_draw"] > self.game.clock():
             e.add_field(name="Next draw", value=f"<t:{int(user['next_draw'])}:R>")

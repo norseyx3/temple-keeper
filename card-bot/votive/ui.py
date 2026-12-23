@@ -68,14 +68,16 @@ async def share_news(interaction: discord.Interaction, *others: int):
     game = interaction.client.game
     if not interaction.response.is_done():
         return
-    told = game.news.pop(interaction.user.id, [])
-    if told:
-        await interaction.followup.send("\n".join(told), ephemeral=True)
-    for uid in (interaction.user.id, *others):
+    me = interaction.user.id
+    for uid in (me, *others):
         for p in game.reward_sets(uid):
             name = PANTHEONS.get(p, p.title())
             await interaction.followup.send(embed=embed(
                 f"{name} set complete!", f"<@{uid}> has found every {name} card and earns **{SET_REWARD} obols**.", COLOURS["primordial"]))
+    earned = [f"Achievement: **{f.title}**. {f.text}. You earn {f.reward} obols and the title." for f in game.reward_feats(me)]
+    told = game.news.pop(me, []) + earned
+    if told:
+        await interaction.followup.send("\n".join(told), ephemeral=True)
 
 
 class View(discord.ui.View):

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import boss as bosses
-from . import quests
+from . import feats, quests
 from .cards import RARITIES, Card, CardSet
 
 MINUTE, HOUR, DAY = 60, 3600, 86400
@@ -37,6 +37,10 @@ TEAM_HELP = "A team may weigh 7: Mortal 1, Blessed 2, Heroic 3, Divine 4, Primor
 STAR_COST = (1, 2, 3)  # extra copies needed for each star
 SET_REWARD = 1000
 START_OBOLS = 100
+EVER = -1  # the "day" under which lifetime counts are kept
+MARKET_SLOTS = 10
+MARKET_FEE = 0.05  # taken from the seller
+MARKET_TOP = 100_000
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
@@ -58,6 +62,8 @@ CREATE TABLE IF NOT EXISTS sets_done(user INTEGER, pantheon TEXT, at REAL, PRIMA
 CREATE TABLE IF NOT EXISTS places(user INTEGER, server INTEGER, PRIMARY KEY(user, server));
 CREATE TABLE IF NOT EXISTS counts(user INTEGER, day INTEGER, key TEXT, n INTEGER NOT NULL, PRIMARY KEY(user, day, key));
 CREATE TABLE IF NOT EXISTS quests_done(user INTEGER, day INTEGER, slot INTEGER, PRIMARY KEY(user, day, slot));
+CREATE TABLE IF NOT EXISTS market(copy INTEGER PRIMARY KEY, seller INTEGER, server INTEGER, price INTEGER NOT NULL, at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS feats(user INTEGER, feat TEXT, at REAL, PRIMARY KEY(user, feat));
 CREATE TABLE IF NOT EXISTS boss(server INTEGER PRIMARY KEY, boss TEXT, hp INTEGER, max_hp INTEGER, players INTEGER, fell_at REAL);
 CREATE TABLE IF NOT EXISTS strikes(server INTEGER, user INTEGER, damage INTEGER NOT NULL, next REAL NOT NULL, PRIMARY KEY(server, user));
 CREATE TABLE IF NOT EXISTS team(user INTEGER, slot INTEGER, copy INTEGER, PRIMARY KEY(user, slot));
@@ -137,7 +143,8 @@ class Game:
         self.news: dict[int, list[str]] = {}  # finished quests a player has not been told about yet
 
     # Added after the first release, so that older saves keep working.
-    NEW_COLUMNS = {"users": {"remind": "INTEGER NOT NULL DEFAULT 0", "reminded": "INTEGER NOT NULL DEFAULT 1"},
+    NEW_COLUMNS = {"users": {"remind": "INTEGER NOT NULL DEFAULT 0", "reminded": "INTEGER NOT NULL DEFAULT 1",
+                             "title": "TEXT NOT NULL DEFAULT ''"},
                    "places": {"last": "REAL NOT NULL DEFAULT 0"}}
 
     def _add_columns(self):
@@ -182,16 +189,45 @@ class Game:
     def _did(self, uid: int, key: str, n: int = 1):
         """Count something towards today's quests and pay for any it finishes."""
         day = self.today
-        self.db.execute("INSERT INTO counts VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET n=n+excluded.n", (uid, day, key, n))
+        for when in (day, EVER):
+            self.db.execute("INSERT INTO counts VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET n=n+excluded.n", (uid, when, key, n))
         for slot, (quest, have, done) in enumerate(self.quests(uid)):
             if quest.key != key or done or have < quest.goal:
                 continue
             self.db.execute("INSERT INTO quests_done VALUES(?,?,?)", (uid, day, slot))
             self._earn(uid, quests.QUEST_REWARD)
+            self._did(uid, "quest")
             self._tell(uid, f"Quest done: {quest.text.lower()}. You earn {quests.QUEST_REWARD} obols.")
             if all(q[2] for q in self.quests(uid)):
                 self._earn(uid, quests.ALL_DONE_REWARD)
                 self._tell(uid, f"That was the last of today's quests. {quests.ALL_DONE_REWARD} obols more!")
+
+    def ever(self, uid: int, key: str) -> int:
+        row = self.db.execute("SELECT n FROM counts WHERE user=? AND day=? AND key=?", (uid, EVER, key)).fetchone()
+        return row[0] if row else 0
+
+    # --- achievements -----------------------------------------------------
+    def feats(self, uid: int) -> list[tuple[feats.Feat, int, bool]]:
+        done = {r[0] for r in self.db.execute("SELECT feat FROM feats WHERE user=?", (uid,))}
+        return [(f, f.goal if f.id in done else min(f.goal, f.have(self, uid)), f.id in done) for f in feats.FEATS]
+
+    def reward_feats(self, uid: int) -> list[feats.Feat]:
+        """Pay out for every newly reached achievement."""
+        new = [f for f, have, done in self.feats(uid) if not done and have >= f.goal]
+        if new:
+            with self.write():
+                for f in new:
+                    self.db.execute("INSERT INTO feats VALUES(?,?,?)", (uid, f.id, self.clock()))
+                    self._earn(uid, f.reward)
+        return new
+
+    def set_title(self, uid: int, feat_id: str | None) -> str:
+        if feat_id and feat_id not in {f.id for f, _, done in self.feats(uid) if done}:
+            raise GameError("You have not earned that title yet. See /feats.")
+        self.user(uid)
+        title = feats.BY_ID[feat_id].title if feat_id else ""
+        self.db.execute("UPDATE users SET title=? WHERE id=?", (title, uid))
+        return title
 
     def _tell(self, uid: int, text: str):
         self.news.setdefault(uid, []).append(text)
@@ -367,7 +403,52 @@ class Game:
             raise GameError(f"{copy.label} is locked. Unlock it with /lock before you {verb} it.")
         if self.db.execute("SELECT 1 FROM team WHERE copy=?", (copy.id,)).fetchone():
             raise GameError(f"{copy.label} is on your team. Change your /team before you {verb} it.")
+        if self.db.execute("SELECT 1 FROM market WHERE copy=?", (copy.id,)).fetchone():
+            raise GameError(f"{copy.label} is on the market. Take it back with /unsell before you {verb} it.")
 
+    def busy(self, uid: int) -> set[int]:
+        """Copies that are on the team or on the market."""
+        return {r[0] for r in self.db.execute("SELECT copy FROM team WHERE user=? UNION SELECT copy FROM market WHERE seller=?", (uid, uid))}
+
+    # --- the market -------------------------------------------------------
+    def sell(self, uid: int, copy_id: int, price: int, server: int):
+        copy = self.own(uid, copy_id)
+        self._spare(copy, "sell")
+        if not copy.offer_value <= price <= MARKET_TOP:
+            raise GameError(f"Ask for at least {copy.offer_value} obols, which is what /offer pays for it, and at most {MARKET_TOP}.")
+        if self.db.execute("SELECT COUNT(*) FROM market WHERE seller=?", (uid,)).fetchone()[0] >= MARKET_SLOTS:
+            raise GameError(f"You can have {MARKET_SLOTS} cards on the market at a time. Take one back with /unsell.")
+        self.db.execute("INSERT INTO market VALUES(?,?,?,?,?)", (copy_id, uid, server, price, self.clock()))
+        return copy
+
+    def unsell(self, uid: int, copy_id: int) -> Copy:
+        copy = self.own(uid, copy_id)
+        if not self.db.execute("DELETE FROM market WHERE copy=? AND seller=?", (copy_id, uid)).rowcount:
+            raise GameError(f"{copy.label} is not on the market.")
+        return copy
+
+    def market(self, server: int, pantheon: str | None = None, rarity: str | None = None, seller: int | None = None) -> list[tuple[Copy, int]]:
+        rows = self.db.execute("SELECT c.*, m.price FROM market m JOIN copies c ON c.id=m.copy WHERE m.server=? ORDER BY m.price", (server,))
+        out = [(self._copy(r), r["price"]) for r in rows if r["card"] in self.cards.by_id]
+        return [(c, p) for c, p in out if pantheon in (None, c.card.pantheon) and rarity in (None, c.card.rarity) and seller in (None, c.owner)]
+
+    def buy(self, uid: int, copy_id: int, price: int) -> tuple[Copy, int]:
+        """Buy at the price the buyer saw. Returns the copy and what the seller got."""
+        with self.write():
+            row = self.db.execute("SELECT * FROM market WHERE copy=?", (copy_id,)).fetchone()
+            if row is None or row["price"] != price:
+                raise GameError("That card is no longer for sale at that price.")
+            if row["seller"] == uid:
+                raise GameError("That is your own card. Take it back with /unsell.")
+            self._pay(uid, price)
+            got = price - max(1, round(price * MARKET_FEE))
+            self._earn(row["seller"], got)
+            self.db.execute("DELETE FROM market WHERE copy=?", (copy_id,))
+            self.db.execute("UPDATE copies SET owner=?, got_at=? WHERE id=?", (uid, self.clock(), copy_id))
+            self._saw(uid, self.copy(copy_id).card.id)
+            self._did(row["seller"], "sale")
+            self._tell(row["seller"], f"{self.copy(copy_id).label} was sold for {price} obols. You receive {got}.")
+        return self.copy(copy_id), got
     def give(self, uid: int, to: int, copy_id: int) -> Copy:
         if uid == to:
             raise GameError("You already own it.")
@@ -388,6 +469,9 @@ class Game:
                 for cid in ids:
                     self.db.execute("UPDATE copies SET owner=?, got_at=? WHERE id=?", (to, self.clock(), cid))
                     self._saw(to, self.copy(cid).card.id)
+            if from_a and from_b:
+                self._did(a, "trade")
+                self._did(b, "trade")
         return [self.copy(c) for c in from_b], [self.copy(c) for c in from_a]
 
     def offer(self, uid: int, copy_ids: list[int]) -> int:
@@ -404,15 +488,15 @@ class Game:
 
     def spares(self, uid: int, up_to: str = "blessed") -> list[Copy]:
         """Plain, unstarred, unlocked extras, keeping the best copy of every card."""
-        on_team = {r[0] for r in self.db.execute("SELECT copy FROM team WHERE user=?", (uid,))}
+        busy = self.busy(uid)
         groups: dict[str, list[Copy]] = {}
         for c in self.collection(uid):
             if c.card.tier <= RARITIES.index(up_to):
                 groups.setdefault(c.card.id, []).append(c)
         out = []
         for group in groups.values():
-            group.sort(key=lambda c: (-c.locked, -(c.id in on_team), -c.stars, -FINISH_VALUE[c.finish], c.serial))
-            out += [c for c in group[1:] if not (c.locked or c.stars or c.id in on_team) and c.finish == "plain"]
+            group.sort(key=lambda c: (-c.locked, -(c.id in busy), -c.stars, -FINISH_VALUE[c.finish], c.serial))
+            out += [c for c in group[1:] if not (c.locked or c.stars or c.id in busy) and c.finish == "plain"]
         return out
 
     def ascend(self, uid: int, copy_id: int) -> Copy:
@@ -426,16 +510,16 @@ class Game:
             if len(extras) < need:
                 raise GameError(f"The next star for {copy.card.name} takes {need} spare "
                                 f"{'copy' if need == 1 else 'copies'} and you have {len(extras)}. "
-                                "Locked, starred, foil and team copies are not used.")
+                                "Copies that are locked, starred, foil, on your team or on the market are not used.")
             for extra in extras[:need]:
                 self.db.execute("DELETE FROM copies WHERE id=?", (extra.id,))
             self.db.execute("UPDATE copies SET stars=stars+1 WHERE id=?", (copy_id,))
         return self.copy(copy_id)
 
     def spares_of(self, uid: int, keep: Copy) -> list[Copy]:
-        on_team = {r[0] for r in self.db.execute("SELECT copy FROM team WHERE user=?", (uid,))}
+        busy = self.busy(uid)
         out = [c for c in self.collection(uid) if c.card == keep.card and c.id != keep.id
-               and not c.locked and not c.stars and c.finish == "plain" and c.id not in on_team]
+               and not c.locked and not c.stars and c.finish == "plain" and c.id not in busy]
         return sorted(out, key=lambda c: -c.serial)
 
     # --- wishes and sets --------------------------------------------------
@@ -484,6 +568,9 @@ class Game:
         from .contest import check_team
         copies = [self.own(uid, c) for c in copy_ids]
         check_team(copies)
+        for copy in copies:
+            if self.db.execute("SELECT 1 FROM market WHERE copy=?", (copy.id,)).fetchone():
+                raise GameError(f"{copy.label} is on the market. Take it back with /unsell first.")
         with self.write():
             self.db.execute("DELETE FROM team WHERE user=?", (uid,))
             for slot, copy in enumerate(copies):
@@ -571,6 +658,7 @@ class Game:
                     rewards[who] = bosses.FLAT + round(bosses.SHARE_POT * state["players"] * dealt / state["max_hp"])
                     self._earn(who, rewards[who])
                     self.db.execute("UPDATE users SET packs=packs+1 WHERE id=?", (who,))
+                    self._did(who, "felled")
         return bosses.Strike(hit, lucky, enemies, hp, not hp, rewards)
 
     # --- leaderboards -----------------------------------------------------

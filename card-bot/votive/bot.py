@@ -14,6 +14,7 @@ from .cards import MINE
 from .collecting import Collecting
 from .dueling import Dueling
 from .game import DRAW_WAIT, PACK_PRICE, TEAM_HELP, Game
+from .trading import Trading
 from .ui import embed, say_error, share_news
 
 log = logging.getLogger("votive")
@@ -21,8 +22,8 @@ log = logging.getLogger("votive")
 HELP = (
     ("Get cards", "**/draw** turns over three cards every {draw} minutes. You keep one.\n"
                   "**/daily** gives a free pack and obols. **/quests** pays for three small goals a day.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one."),
-    ("Look at cards", "**/collection**, **/card**, **/sets**, **/profile**, **/top**"),
-    ("Swap cards", "**/trade** and **/gift** between players. **/lock** keeps a card safe. **/wish** tells the deck what you want. **/remind** messages you when your draw is ready."),
+    ("Look at cards", "**/collection**, **/card**, **/sets**, **/profile**, **/top**, **/feats**, **/title**"),
+    ("Swap cards", "**/trade** and **/gift** between players. **/market**, **/sell** and **/unsell** for obols. **/lock** keeps a card safe. **/wish** tells the deck what you want. **/remind** messages you when your draw is ready."),
     ("Use spares", "**/offer** burns cards for obols. **/ascend** turns extra copies into stars."),
     ("Fight", "Choose three cards with **/team**, then **/trial** against guardians or **/duel** a friend. **/boss** is a monster the whole server fights together.\n" + TEAM_HELP),
 )
@@ -54,6 +55,7 @@ class Votive(commands.Bot):
     async def add_cogs(self):
         await self.add_cog(Collecting(self))
         await self.add_cog(Dueling(self))
+        await self.add_cog(Trading(self))
 
         @self.tree.command(name="help", description="How to play")
         async def help_command(interaction: discord.Interaction):

@@ -92,7 +92,7 @@ class Interaction:
     @property
     def last(self):
         """The last answer that is not just quest news."""
-        return [s for s in self.sent if "Quest done" not in (s["content"] or "")][-1]
+        return [s for s in self.sent if not any(w in (s["content"] or "") for w in ("Quest done", "Achievement:"))][-1]
 
 
 @pytest.fixture
@@ -222,6 +222,27 @@ async def test_duel(bot):
         await press(bot, hands[1], -1, b)
     assert view.message.edits
     assert "wins the duel" in view.result or "draw" in view.result
+
+
+async def test_market_and_titles(bot):
+    a, b = Person(1), Person(2)
+    cards = own(bot, 1, "zeus", "satyr", "dryad", "harpy", "hoplite", "medusa", "athena")
+    for c in cards:
+        await run(bot, "sell", a, card=str(c.id), price=500)
+    bot.game._earn(2, 1000)
+    view = (await run(bot, "market", b)).last["view"]
+    ask = (await press(bot, view, 4, b)).last["view"]
+    await press(bot, ask, 0, b)
+    assert len(bot.game.collection(2)) == 1
+    with pytest.raises(GameError):
+        await press(bot, ask, 0, b)
+    await press(bot, view, 2, b)
+    left = bot.game.market(77)[0][0]
+    await run(bot, "unsell", a, card=str(left.id))
+    await run(bot, "feats", a)
+    bot.game.reward_feats(1)
+    await run(bot, "title", a, title="primordial")
+    assert "Witness" in (await run(bot, "profile", a)).last["embed"].description
 
 
 async def test_boss_quests_and_reminders(bot, clock):

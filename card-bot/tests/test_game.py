@@ -192,6 +192,53 @@ def test_reminders_come_once_per_draw(game, clock):
     assert game.toggle_remind(1) is False
 
 
+def test_market(game):
+    z = give(game, 1, "zeus")
+    game._earn(2, 1000)
+    with pytest.raises(GameError, match="at least 350"):
+        game.sell(1, z.id, 10, 5)
+    game.sell(1, z.id, 400, 5)
+    for blocked in (lambda: game.offer(1, [z.id]), lambda: game.give(1, 2, z.id), lambda: game.sell(1, z.id, 400, 5)):
+        with pytest.raises(GameError, match="on the market"):
+            blocked()
+    assert game.market(6) == [] and len(game.market(5)) == 1
+    with pytest.raises(GameError, match="your own"):
+        game.buy(1, z.id, 400)
+    with pytest.raises(GameError, match="no longer"):
+        game.buy(2, z.id, 399)
+    with pytest.raises(GameError, match="costs 400"):
+        game.buy(3, z.id, 400)
+    before = game.user(1)["obols"]
+    assert game.buy(2, z.id, 400)[1] == 380
+    assert game.copy(z.id).owner == 2 and game.user(1)["obols"] == before + 380
+    assert game.user(2)["obols"] == g.START_OBOLS + 600
+    with pytest.raises(GameError, match="no longer"):
+        game.buy(3, z.id, 400)
+
+
+def test_market_cards_are_not_used_as_spares(game):
+    keep, extra = give(game, 1, "satyr"), give(game, 1, "satyr")
+    game.sell(1, extra.id, 50, 5)
+    assert extra.id not in {c.id for c in game.spares(1)}
+    with pytest.raises(GameError, match="takes 1 spare"):
+        game.ascend(1, keep.id)
+    game.unsell(1, extra.id)
+    assert game.ascend(1, keep.id).stars == 1
+
+
+def test_feats_and_titles(game):
+    assert game.reward_feats(1) == []
+    give(game, 1, "zeus")
+    assert {f.id for f in game.reward_feats(1)} == {"primordial", "first-print"}
+    assert game.reward_feats(1) == []
+    with pytest.raises(GameError, match="not earned"):
+        game.set_title(1, "duel-25")
+    assert game.set_title(1, "primordial") == "Witness to the Beginning"
+    assert game.set_title(1, None) == ""
+    game.offer(1, [game.collection(1)[0].id])
+    assert next(done for f, _, done in game.feats(1) if f.id == "first-print"), "a feat stays once it is reached"
+
+
 def test_boss(game, clock):
     for uid in (1, 2):
         game.visit(uid, 5)

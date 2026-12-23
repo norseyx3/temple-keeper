@@ -2,6 +2,12 @@
 
 Newest first. Times are UTC.
 
+## 0.4.0 (2026-12-23)
+
+- `/market`, `/sell` and `/unsell`: sell cards to others in your server for obols. A twentieth of the price is kept back.
+- `/feats`: 23 achievements that pay obols and give a title. `/title` shows one on your profile.
+- Cards on the market can't be offered, traded, ascended or put on a team until you take them back.
+
 ## 0.3.0 (2026-12-23)
 
 - 48 new cards from four more mythologies: Chinese, Finnish, Persian and Welsh. That makes 144 cards from twelve.

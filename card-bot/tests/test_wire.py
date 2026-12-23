@@ -204,7 +204,7 @@ async def world(monkeypatch):
 
 def newest(fake):
     """The last message that is more than a line of quest news."""
-    return [m for m in fake.messages.values() if "uest" not in m["content"]][-1]
+    return [m for m in fake.messages.values() if not any(w in m["content"] for w in ("uest", "Achievement:"))][-1]
 
 
 def give(game, uid, *names):
@@ -230,7 +230,7 @@ async def test_a_session(world):
     await fake.command(1, "daily")
     replies, _ = await fake.command(1, "pack")
     assert "image" in newest(fake)["embeds"][0]
-    for name in ("collection", "sets", "profile", "top", "wish", "quests", "remind", "boss"):
+    for name in ("collection", "sets", "profile", "top", "wish", "quests", "remind", "boss", "feats"):
         await fake.command(1, name)
     replies, _ = await fake.command(1, "card", name="Baba Yaga")
 
