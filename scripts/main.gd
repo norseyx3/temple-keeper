@@ -834,6 +834,9 @@ func raid_repelled() -> void:
 	Sfx.ui("chime")
 	announce("Raid repelled! Your followers rejoice. +%d Faith." % gain, Color(0.6, 1.0, 0.6))
 	RivalLines.say(self, "raid_repelled")
+	for f in followers:   # a little hop of joy (v0.4.289)
+		if is_instance_valid(f) and not hand.has(f) and f.foe == null:
+			f.cheer()
 
 func _tick_rival(delta: float) -> void:
 	_check_raid_repelled()
