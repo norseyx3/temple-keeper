@@ -242,6 +242,22 @@ func _run() -> void:
 	_slots(main)
 	_bats(main)
 	_minimap_zeus(main)
+	# v0.4.254: art/models/<name>.glb replaces a big piece's code shapes, keeping lights.
+	DirAccess.make_dir_recursive_absolute("user://models_big")
+	DirAccess.copy_absolute(ProjectSettings.globalize_path("res://art/models/acolyte.glb"), ProjectSettings.globalize_path("user://models_big/poseidon_throne.glb"))
+	Models.dir_override = "user://models_big/"
+	Models.clear_cache()
+	var piece := Node3D.new()
+	var box := MeshInstance3D.new()
+	piece.add_child(box)
+	var lamp := OmniLight3D.new()
+	piece.add_child(lamp)
+	main.add_child(piece)
+	var swapped: bool = main._swap_model(piece, "poseidon_throne")
+	check(swapped and not box.visible and lamp.visible and piece.get_node_or_null("Model") != null and not main._swap_model(piece, "no_such_piece"), "A big-piece model replaces the code shapes")
+	piece.queue_free()
+	Models.dir_override = ""
+	Models.clear_cache()
 	# v0.4.252: Ctrl+Z takes back the last marking drag.
 	var rocks: Array[Vector2i] = []
 	for y in main.map.height:

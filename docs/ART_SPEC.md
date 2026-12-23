@@ -256,7 +256,19 @@ A model with no animations still works: the game falls back to its current waddl
 ### Files
 
 - Keep the Blockbench project (`.bbmodel`) somewhere safe. Export `.glb` into `temple-keeper/art/models/`, named like the tiles: lower case with underscores. Examples: `acolyte.glb`, `hoplite.glb`, `zeus.glb`, `tide_raider.glb`, `bed.glb`, `olive_tree.glb`.
-- God-specific models get the god's name, the same as tiles: `zeus_throne_seat.glb`, `poseidon_throne_seat.glb`.
+- God-specific models get the god's name, the same as tiles.
+
+### Big pieces (v0.4.254)
+
+These replace the code-built shapes when the file exists. Centre the model on the piece; 1 Blockbench block of 16 pixels = 1 tile. The floor under them keeps its tile art.
+
+| File | What | Footprint |
+|---|---|---|
+| `zeus_throne.glb` | Zeus's Throne seat. Stand it at the back (north) of the 3x3, so the middle of the Throne floor shows | 3x3 tiles |
+| `poseidon_throne.glb` | Poseidon's Throne | 3x3 tiles |
+| `pilgrim_gate.glb` | The Pilgrim Gate's temple front (steps, columns, roof). The glowing pit in the middle stays, so leave the centre open | 3x3 tiles |
+
+When a Throne breaks, its model tips over.
 
 ### Which models first
 
@@ -271,6 +283,5 @@ A model with no animations still works: the game falls back to its current waddl
 Almost everything can now take your art: tiles, rooms, UI, unit models and furniture models (see **3D models**). Still built only from code shapes, with no file slot yet:
 
 - **Effects:** lightning, petrified statues.
-- **Big pieces:** the Pilgrim Gate's temple front and both Thrones' 3D parts (their floors already take your art).
 
 Tell Claude when you want to start on one, and the game gets a loader for it first.

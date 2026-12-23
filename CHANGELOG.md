@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.254: Throne and Gate model slots (iteration)
+- **Throne and Gate model slots:** the last big pieces built only from code can now take Hya's 3D models: `art/models/zeus_throne.glb`, `poseidon_throne.glb` and `pilgrim_gate.glb`. A model replaces the code shapes, while the lights and the Gate's glowing pit stay. When a Throne breaks, its model tips over. ART_SPEC.md "Big pieces" gives the sizes.
+
 ## v0.4.253: Level-up sparks (iteration)
 - **Level-up sparks:** when a follower levels up, a ring of golden sparks rises around them with a glowing ring on the floor, next to the "Level N!" text. Zeus gets a pale blue version when he grows mightier.
 

@@ -661,6 +661,9 @@ func damage_rival_throne(n: float) -> void:
 				child.visible = false
 			elif child is OmniLight3D:
 				child.light_energy = 0.3
+			elif child.name == "Model" and child is Node3D:
+				child.rotation.z = 0.5   # Hya's model topples over (v0.4.254)
+				child.position.y = -0.2
 		check_end()
 
 func player_units_near(at: Vector3, radius: float) -> Array[Unit]:
@@ -908,6 +911,9 @@ func damage_throne(n: float) -> void:
 				child.visible = false
 			elif child is OmniLight3D:
 				child.light_energy = 0.3
+			elif child.name == "Model" and child is Node3D:
+				child.rotation.z = 0.5   # Hya's model topples over (v0.4.254)
+				child.position.y = -0.2
 		check_end()
 
 func defend_throne() -> int:
@@ -3154,6 +3160,18 @@ func _build_biome_particles() -> void:
 	p.position = Vector3(0, 3, 0)
 	rig.add_child(p)
 
+## Hya's model for a big piece (v0.4.254): art/models/<name>.glb replaces the code-built
+## shapes (lights, and anything marked "keep", stay). Centred on the piece, 1 unit = 1 tile.
+func _swap_model(node: Node3D, model_name: String) -> bool:
+	var m := Models.instance(model_name)
+	if m == null:
+		return false
+	for c in node.get_children():
+		if c is MeshInstance3D and not c.has_meta("keep"):
+			c.visible = false
+	node.add_child(m)
+	return true
+
 func _build_throne() -> void:
 	var center := GameMap.cell_to_world(map.throne_cells[4])
 	var throne := Node3D.new()
@@ -3182,6 +3200,7 @@ func _build_throne() -> void:
 	light.omni_range = 7.0
 	light.position = Vector3(0, 2.5, 0.5)
 	throne.add_child(light)
+	_swap_model(throne, str(Gods.info()["art"]) + "_throne")
 
 func _build_gate() -> void:
 	## A small temple front: steps, six columns, an architrave and a pediment.
@@ -3236,7 +3255,10 @@ func _build_gate() -> void:
 		gab.mesh = gm
 		gab.position = Vector3(0, top + 0.43, -1.05)
 		gate.add_child(gab)
+		var before := gate.get_child_count()
 		_build_gate_pit(gate, stone)
+		for i in range(before, gate.get_child_count()):
+			gate.get_child(i).set_meta("keep", true)   # the pit stays even with Hya's model
 	else:
 		_box(gate, Vector3(2.6, 0.18, 2.2), Vector3(0, 1.83, 0), stone)
 		var ped := MeshInstance3D.new()
@@ -3252,6 +3274,7 @@ func _build_gate() -> void:
 	_gate_light.omni_range = 5.0
 	_gate_light.position = Vector3(0, 1.2, 0)
 	gate.add_child(_gate_light)
+	_swap_model(gate, "pilgrim_gate")
 	map.gate_claimed.connect(func():
 		on_gate_claimed()
 		announce("The Pilgrim Gate is yours. Followers can now find you.", Color(0.7, 0.9, 1.0)))
@@ -3975,6 +3998,7 @@ func _build_rival() -> void:
 	light.omni_range = 7.0
 	light.position = Vector3(0, 2.5, 0)
 	throne.add_child(light)
+	_swap_model(throne, "poseidon_throne")
 	poseidon = Enemy.new()
 	poseidon.kind = Enemy.Kind.POSEIDON
 	poseidon.map = map
