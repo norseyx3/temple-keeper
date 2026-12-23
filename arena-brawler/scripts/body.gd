@@ -3,7 +3,7 @@ extends RefCounted
 ## One champion in the arena: numbers only. Fighter (fighter.gd) is what you see.
 const SLOTS := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
 const HARD := ["stun", "sleep", "charm", "lure", "fear"]        # you lose control
-const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom"]
+const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "bleed"]
 var id := 0
 var team := 0
 var hero := ""
@@ -66,6 +66,7 @@ func speed() -> float:
 	if st.has("root") or st.has("stun") or st.has("sleep"): return 0.0
 	var s: float = d.speed * speed_mul * (1.0 + amount("haste")) * (1.0 - (0.0 if st.has("steady") else amount("slow")))
 	if st.has("fury"): s *= 1.25
+	if st.has("pair"): s *= 1.1
 	if cast: s *= abil[cast.slot].get("move", 0.55)
 	return s
 func cost(s: String) -> float: return abil[s].get("cost", 0.0)

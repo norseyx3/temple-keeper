@@ -1,6 +1,8 @@
 class_name Kits
 ## What each kind of ability does. The numbers are in heroes.gd.
 
+const BLADE := {"kind": "zone", "blade": true, "rad": 0.35, "life": 6.0, "look": "blade", "quiet": true}   # moonlight left lying on the ground
+
 static func reach_point(sim: Sim, b: Body, far: float) -> Vector2:
 	return b.pos + (Vector2(b.cmd.aim) - b.pos).limit_length(far)
 
@@ -44,7 +46,24 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 		"dash":
 			var way: Vector2 = b.cmd.move if Vector2(b.cmd.move).length() > 0.1 and not a.has("dmg") else dir
 			b.move = {"kind": "dash", "dir": way.normalized(), "left": a.range, "a": a, "hit": [], "safe": a.get("safe", false), "slot": slot}; b.face = way.normalized()
+			for o in sim.friends(b):   # whoever is close enough comes along
+				if o == b or not a.has("take") or o.pos.distance_to(b.pos) > a.take or not o.move.is_empty(): continue
+				o.cast = {}; o.move = {"kind": "dash", "dir": b.move.dir, "left": a.range, "a": {"speed": a.speed, "rider": b.id, "seat": (o.pos - b.pos).limit_length(1.1)}, "hit": [], "safe": true, "slot": ""}; sim.say("dust", o.pos)
 		"chain": chain(sim, b, a)
+		"join":   # fly to a friend; further, to the one you are paired with
+			var best: Body = null
+			for o in sim.friends(b):
+				if o == b or o.pos.distance_to(b.pos) > (a.far if o.hero == b.d.get("pair", "") else a.range): continue
+				if best == null or o.pos.distance_to(b.cmd.aim) < best.pos.distance_to(b.cmd.aim): best = o
+			var at := reach_point(sim, b, a.range * 0.6) if best == null else best.pos + (b.pos - best.pos).limit_length(1.0)
+			b.move = {"kind": "leap", "from": b.pos, "to": sim.map.spot(at, b.r), "t": 0.0, "all": a.time, "a": a, "slot": slot}; sim.say("dust", b.pos)
+		"recall":   # everything left lying about flies back through whoever is in the way
+			var blade: Dictionary = a.blade.duplicate(); blade["tally"] = {}
+			for i in range(sim.zones.size() - 1, -1, -1):
+				var z: Dictionary = sim.zones[i]
+				if z.by != b.id or not z.a.has("blade"): continue
+				var back: Vector2 = b.pos - z.pos; var one := blade.duplicate(); one["range"] = back.length() + 0.5; sim.shot(b, one, back.normalized(), z.pos)
+				sim.ev.append(["gone", z.id]); sim.zones.remove_at(i)
 		"seed":
 			if b.seed_at != Vector2.INF:
 				sim.say("petals", b.pos, b.d.color); b.move = {"kind": "blink", "from": b.pos, "to": b.seed_at, "t": 0.0, "all": 0.12, "a": {"land": {"kind": "self", "heal": a.heal}}, "slot": slot}; b.seed_at = Vector2.INF
@@ -72,6 +91,7 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
 		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
 	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
+	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color])
 	if hit.has("with"): fan(sim, b, hit.with, dir)
 
 static func in_cone(b: Body, dir: Vector2, p: Vector2, r: float, a: Dictionary) -> bool:
@@ -113,6 +133,7 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 	var a: Dictionary = s.a
 	if a.has("snd"): sim.snd(a.snd, b.pos)
 	match a.kind:
+		"swing": swing(sim, b, s.slot, a, b.aim_dir())
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":
@@ -127,7 +148,9 @@ static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and d
 		var v: float = a.get("speed", 16.0) * dt
 		var to: Vector2 = b.pos + m.dir * v
 		b.vel = m.dir * a.get("speed", 16.0) * 0.5
-		if sim.map.solid(to, b.r * 0.8): m.left = 0.0
+		if a.has("rider"):   # passengers crowd round the ferryman, and get off when the boat stops
+			b.pos = b.pos.lerp(sim.bodies[a.rider].pos + a.seat, 0.35); m.left = m.left - v if sim.bodies[a.rider].move.get("kind", "") == "dash" else 0.0
+		elif sim.map.solid(to, b.r * 0.8): m.left = 0.0
 		else: b.pos = to; m.left -= v
 		if a.has("dmg") or a.has("fx"):
 			for t in sim.foes(b):

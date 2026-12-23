@@ -101,6 +101,9 @@ func step() -> void:
 
 func _live(dt: float) -> void:
 	for b in bodies: if b.alive: _body(b, dt)
+	for b in bodies:   # two who belong together
+		if b.alive and b.d.has("pair"):
+			for o in bodies: if o.alive and o.team == b.team and o.hero == b.d.pair and o.pos.distance_to(b.pos) < 6.5: status(b, "pair", 0.25, 0.0, o)
 	_apart()
 	_shots(dt)
 	_zones(dt)
@@ -155,7 +158,7 @@ func _body(b: Body, dt: float) -> void:
 		if not b.st.has(n): continue
 		var x: Dictionary = b.st[n]
 		x.t -= dt
-		if n in ["burn", "rot", "venom"]:
+		if n in ["burn", "rot", "venom", "bleed"]:
 			var by: Body = bodies[x.by]
 			hurt(b, x.p * dt, by, n)
 			if n == "rot":
@@ -262,7 +265,7 @@ func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Ve
 	if not b.alive or secs <= 0.0: return
 	if n in Body.BAD:
 		if b.untouchable(): return
-		if b.has("steady") and not n in ["burn", "rot", "venom", "ink", "wither"]: return
+		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither"]: return
 	if n in Body.HARD:
 		if b.hard_t < 2.0: secs *= 0.5
 		b.hard_t = -secs; b.move = {}; snd("stone" if n == "stun" else "gaze", b.pos)
@@ -315,6 +318,7 @@ func _fall(t: Body) -> void:
 	if practice: t.rest = 2.0
 	if t.last_hit >= 0: bodies[t.last_hit].tally.kills += 1
 	ev.append(["fall", t.id, t.last_hit]); snd("death", t.pos)
+	for o in bodies: if o.alive and o.team == t.team and o.d.get("pair", "") == t.hero: for x in o.d.get("pair_fall", []): status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, o); say("burst", o.pos, o.d.color)
 	if t.d.has("on_fall"): Kits.go(self, t, "", t.d.on_fall)
 
 ## Everything one champion does to another passes through here. Returns false when it was avoided.
@@ -343,6 +347,9 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	if t.alive and not t.has("steady"):
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)
 		if a.get("pull", 0.0) > 0.0: var v := src.pos - t.pos; shove(t, v.normalized() * minf(a.pull, maxf(0.0, v.length() - 1.3)))
+	if a.has("tally"):   # the third blade to the same foe pins them
+		a.tally[t.id] = a.tally.get(t.id, 0) + 1
+		if a.tally[t.id] == a.pin[0]: status(t, a.pin[1], a.pin[2], 0.0, src, t.pos)
 	if a.get("drain", 0.0) > 0.0: heal(src, a.drain, src)
 	gain(src, a.get("gain", 6.0)); return true
 
@@ -361,7 +368,9 @@ func _shots(dt: float) -> void:
 	var i := 0
 	while i < shots.size():
 		if _fly(shots[i], dt): i += 1
-		else: ev.append(["pop", shots[i].id, shots[i].pos]); shots.remove_at(i)
+		else:
+			var s: Dictionary = shots[i]; ev.append(["pop", s.id, s.pos]); shots.remove_at(i)
+			if s.a.get("drop", false) and bodies[s.by].d.get("blades", false): zone(bodies[s.by], Kits.BLADE, map.spot(s.pos, 0.2))
 
 func _fly(s: Dictionary, dt: float) -> bool:
 	var a: Dictionary = s.a; var src: Body = bodies[s.by]; var v: float = a.speed * dt
@@ -441,6 +450,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color)])
 			_ground(z, src, a); return false
 	z.life -= dt
+	if a.has("blade"): return src.alive and z.life > 0.0
 	if a.get("seed", false):
 		if z.life <= 0.0: src.seed_at = Vector2.INF
 		return src.alive and src.seed_at != Vector2.INF
@@ -458,7 +468,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 	if a.has("spit"):   # a nest: it picks a foe in reach
 		var best: Body = null
 		for t in bodies: if t.alive and t.team != z.team and not t.has("hide") and t.pos.distance_to(z.pos) < z.rad and map.clear(z.pos, t.pos) and (best == null or t.pos.distance_to(z.pos) < best.pos.distance_to(z.pos)): best = t
-		if best: shot(src, a.spit, (best.pos - z.pos).normalized(), z.pos); snd("venom", z.pos)
+		if best: shot(src, a.spit, (best.pos - z.pos).normalized(), z.pos); snd(a.spit.get("snd", "venom"), z.pos)
 	elif not a.get("wall", false): _ground(z, src, a)
 	return true
 

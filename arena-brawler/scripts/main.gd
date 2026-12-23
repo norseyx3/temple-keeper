@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.3.0"
+const VERSION := "0.4.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -135,9 +135,9 @@ func lobby() -> void:   # who is on which side
 		if i.team != t: v.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 18, 180))
 	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := HFlowContainer.new(); pics.custom_minimum_size.x = 1024; pics.add_theme_constant_override("h_separation", 6); pics.add_theme_constant_override("v_separation", 6); all.add_child(pics)
 	for h in Heroes.ORDER:
-		var b := Look.button("", func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h), 16, 97); b.name = "pick_" + h; b.custom_minimum_size = Vector2(97, 97); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h)
+		var b := Look.button("", func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h), 16, 80); b.name = "pick_" + h; b.custom_minimum_size = Vector2(80, 84); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h)
 		var f := TextureRect.new(); f.texture = Look.faces.get(h); f.set_anchors_preset(Control.PRESET_FULL_RECT); f.offset_left = 6; f.offset_right = -6; f.offset_top = 4; f.offset_bottom = -21; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.modulate = Color(1, 1, 1, 0.35) if b.disabled else Color.WHITE; b.add_child(f)
-		var l := Look.label(Heroes.DATA[h].name, 13, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -21; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+		var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -21; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 	var ru := row(12); all.add_child(ru)
 	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
 	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]]]:
@@ -169,12 +169,12 @@ func select(practice := false) -> void:
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 8); r.add_theme_constant_override("v_separation", 8); r.custom_minimum_size.x = 5 * 112; left.add_child(r)
+		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 8 * 84; left.add_child(r)
 		for h in Heroes.ORDER:
 			if Heroes.DATA[h].role != role: continue
-			var b := Look.button("", func(): pass, 16, 104); b.custom_minimum_size = Vector2(104, 104); b.name = "pick_" + h; tiles[h] = b; r.add_child(b)
-			var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 4; t.offset_bottom = -22; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-			var l := Look.label(Heroes.DATA[h].name, 14, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -23; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+			var b := Look.button("", func(): pass, 16, 78); b.custom_minimum_size = Vector2(78, 82); b.name = "pick_" + h; tiles[h] = b; r.add_child(b)
+			var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
+			var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130))

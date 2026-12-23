@@ -14,21 +14,22 @@ func _init() -> void:
 			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0
 			for o in s.bodies: o.hp = o.max_hp - 40.0
 			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 3.0, b)
+			if a.kind == "recall": for k in 4: s.zone(b, Kits.BLADE, Vector2(-1.5, 4 + k * 0.2))
 			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var seen := {}
 			for k in 200:
 				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos
-				if a.kind == "blink" and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
+				if a.kind in ["blink", "leap"] and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
 				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
 				s.ev.clear()
 			var id := "%s %s %s" % [h, slot, a.name]
 			ok(seen.has("loose"), id + ": never went off")
-			var hurts: bool = a.get("dmg", 0.0) > 0.0 or a.get("land", {}).get("dmg", 0.0) > 0.0 or a.get("leave", {}).get("dmg", 0.0) > 0.0
+			var hurts: bool = a.kind != "join" and (a.get("dmg", 0.0) > 0.0 or a.get("land", {}).get("dmg", 0.0) > 0.0 or a.get("blade", {}).get("dmg", 0.0) > 0.0 or a.get("spit", {}).get("dmg", 0.0) > 0.0 or a.get("leave", {}).get("dmg", 0.0) > 0.0)
 			ok(not hurts or s.bodies[2].hp + s.bodies[3].hp < hp0 - 2.0, id + ": no damage")
 			ok(not (a.get("heal", 0.0) > 0.0 and not a.kind in ["seed", "shot"]) or b.hp + s.bodies[1].hp > mine + 1.0, id + ": mended nobody")
 			ok(not a.kind in ["leap", "blink", "dash"] or b.pos.distance_to(from) > 0.4, id + ": went nowhere")
-			for x in a.get("fx", a.get("land", {}).get("fx", [])): ok(seen.has("1" + x[0]), id + ": foe never had " + x[0])
+			for x in a.get("fx", a.get("land", {}).get("fx", [])) + ([["root"]] if a.has("blade") else []): ok(seen.has("1" + x[0]), id + ": foe never had " + x[0])
 			if a.has("lure"): ok(seen.has("1lure"), id + ": lured nobody")
 			for x in a.get("gift", []) + a.get("own", []): ok(seen.has("0" + x[0]), id + ": friend never had " + x[0])
 			if slot != "m1": ok(b.cd[slot] > 0.0 or a.get("cd", 0.0) < 3.3, id + ": no cooldown")
@@ -40,6 +41,15 @@ func _init() -> void:
 	s = arena("persephone"); x = s.bodies[0]; var home := x.pos; x.cmd.aim = Vector2(-6, 12); x.cmd.press = 4; for k in 60: s.step()
 	ok(x.pos.distance_to(home) > 3.0, "Seed carries her away"); x.cmd.press = 4; for k in 30: s.step()
 	ok(x.pos.distance_to(home) < 0.8, "Seed brings her back")
+	# pairs, passengers, blades
+	s = Sim.new("olympus", 3); s.use_boons = false; s.practice = true; for h in ["hou_yi", "chang_e", "charon", "achilles", "patroclus"]: s.add(h, 0)
+	s.add("raijin", 1); s.begin(); s.state = Sim.FIGHT; s.clock = 1.0; for k in 6: s.bodies[k].pos = Vector2(-7 + k * 2.4, 5)
+	s.step(); ok(s.bodies[0].has("pair") and s.bodies[1].has("pair"), "lovers together walk faster")
+	s.bodies[1].pos = Vector2(8, 5); s.bodies[0].cmd.aim = Vector2(8, 5); s.bodies[0].cmd.press = 8; for k in 60: s.step()
+	ok(s.bodies[0].pos.distance_to(s.bodies[1].pos) < 2.5 and s.bodies[1].has("shield"), "Cross the Sky reaches her")
+	var rider := s.bodies[3]; s.bodies[2].pos = Vector2(-7, 4); rider.pos = Vector2(-7, 5.2); s.bodies[2].cmd.move = Vector2.RIGHT; s.bodies[2].cmd.press = 4; for k in 45: s.step()
+	ok(rider.pos.x > -3.0, "Charon carries a friend: %s, boat %s" % [rider.pos, s.bodies[2].pos])
+	s.bodies[4].hp = 1.0; s.hurt(s.bodies[4], 5.0, s.bodies[5]); ok(rider.has("fury"), "Achilles rages")
 	# recovery cap, boons
 	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
 	for h in Heroes.ORDER:

@@ -54,7 +54,7 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 	var out := Vector2.ZERO
 	if sim.rng.randf() > DODGE[skill]: return out
 	for z in sim.zones:
-		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") == "nest": continue
+		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") in ["nest", "turret", "blade"]: continue
 		var v: Vector2 = b.pos - z.pos
 		if v.length() < z.rad + b.r + 0.3: out += (v.normalized() if v.length() > 0.1 else Vector2.RIGHT.rotated(b.id)) * 2.0
 	for s in sim.shots:
@@ -126,6 +126,7 @@ func _act() -> void:
 			"hit":
 				if not (target and safe): continue
 				var far: float = a.range * (0.92 if a.kind == "shot" else 1.0) + (a.get("rad", 0.0) * 0.5 if a.kind != "shot" else 0.0)
+				if a.has("far"): far = a.far
 				if d > far or (a.kind == "shot" and not seen): continue
 				if s == "f" and target.hp < 25.0: continue
 				_press(s, _lead(target, a)); return
@@ -160,6 +161,16 @@ func _act() -> void:
 					var need: float = f.cap - f.hp if a.use == "mend" else (f.max_hp - f.hp) * (1.0 if f.st.keys().any(func(k): return k in Body.HARD or k in ["root", "burn"]) or f.hp < f.max_hp * 0.6 else 0.0)
 					if need > (a.heal * 0.7 if a.use == "mend" else 20.0) and (best == null or need > best.cap - best.hp): best = f
 				if best: _press(s, best.pos); return
+			"recall":   # worth it when the blades would fly through somebody
+				var n := 0
+				for z in sim.zones: if z.by == b.id and z.a.has("blade"): for o in sim.foes(b): if MapData.near_seg(o.pos, z.pos, b.pos) < 0.7: n += 1
+				if n >= 2 + skill: _press(s); return
+			"join":
+				for f in sim.friends(b):
+					var gap := f.pos.distance_to(b.pos)
+					if f == b or gap > (a.far if f.hero == b.d.get("pair", "") else a.range) or gap < 3.0: continue
+					var fight := sim.foes(b).any(func(o): return o.pos.distance_to(f.pos) < 3.5)
+					if fight and (f.hp < f.max_hp * 0.7 or close == 0): _press(s, f.pos); return
 			"rescue":
 				for f in sim.friends(b): if f != b and f.hp < f.max_hp * 0.45 and f.pos.distance_to(b.pos) < a.range and f.pos.distance_to(b.pos) > 4.0 and close == 0: _press(s, f.pos); return
 			"mend_all":

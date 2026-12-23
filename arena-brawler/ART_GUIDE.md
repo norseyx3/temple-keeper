@@ -34,19 +34,33 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `hades.glb` | Hades, melee | 18.6 | 15.3 | Violet | Bident |
 | `poseidon.glb` | Poseidon, melee | 17.2 | 15.3 | Sea blue | Trident |
 | `achilles.glb` | Achilles, melee | 11.7 | 9.6 | Red | Spear |
+| `patroclus.glb` | Patroclus, melee | 11.3 | 9.6 | Blue | Javelin |
 | `polyphemus.glb` | Polyphemus, melee | 16.9 | 14.8 | Sand | Club |
 | `camazotz.glb` | Camazotz, melee | 11.1 | 9.6 | Blood red | Obsidian blade |
+| `hou_yi.glb` | Hou Yi, melee | 11.8 | 9.6 | Orange red | Red bow, in the left hand |
+| `ne_zha.glb` | Ne Zha, melee | 11.5 | 9.7 | Rose | Fire-tipped spear |
+| `set.glb` | Set, melee | 12.2 | 10.5 | Desert red | Was-sceptre |
+| `horus.glb` | Horus, melee | 12.2 | 10.1 | Gold | Spear |
+| `loki.glb` | Loki, melee | 11.4 | 9.6 | Poison green | Two knives |
+| `thor.glb` | Thor, melee | 12.9 | 11.1 | Storm blue | Mjolnir |
 | `hyacinthus.glb` | Hyacinthus, ranged | 12.0 | 9.6 | Hyacinth blue | Discus |
 | `thoth.glb` | Thoth, ranged | 12.0 | 10.6 | Sky blue | Reed pen |
 | `zeus.glb` | Zeus, ranged | 18.1 | 15.3 | Pale blue | Thunderbolt |
 | `atalanta.glb` | Atalanta, ranged | 11.4 | 9.5 | Lime | Bow |
 | `medusa.glb` | Medusa, ranged | 12.1 | 10.4 | Snake green | Snake wand |
 | `hun_batz.glb` | Hun Batz, ranged | 11.2 | 9.4 | Jade | Chisel |
+| `chang_e.glb` | Chang'e, ranged | 11.4 | 9.6 | Moon white | Crescent |
+| `hephaestus.glb` | Hephaestus, ranged | 12.8 | 11.1 | Forge orange | Hammer |
+| `ra.glb` | Ra, ranged | 12.2 | 10.1 | Sun gold | Ankh staff |
+| `freya.glb` | Freya, ranged | 11.4 | 9.6 | Peach | Seidr wand |
 | `persephone.glb` | Persephone, support | 11.7 | 9.5 | Pink | Flower staff |
 | `ah_puch.glb` | Ah Puch, support | 13.6 | 10.0 | Bone green | Bell staff |
 | `tuer_shen.glb` | Tu'er Shen, support | 13.0 | 9.6 | Red | Needle |
 | `pythia.glb` | Pythia, support | 12.5 | 9.6 | Laurel violet | Staff |
 | `siren.glb` | Thelxi, support | 11.3 | 9.4 | Sea green | Lyre |
+| `khepri.glb` | Khepri, support | 12.6 | 9.6 | Dawn orange | Sun staff |
+| `arachne.glb` | Arachne, support | 12.0 | 9.7 | Violet | Spindle |
+| `charon.glb` | Charon, support | 12.0 | 9.9 | River green | Oar |
 
 **Height** is from the floor to the top of the head in Blockbench units. Keep to it within about half a unit, because the game scales the model by it. Ears, feathers and weapons can go higher. The eye height decides where the portrait is taken.
 
@@ -79,7 +93,10 @@ All optional, in `art/models/`. **16 units = 1 metre.** If a prop has animations
 | `decoy.glb` | The stone likeness Wukong leaves. Without a file it is his own model in grey. | 16 x 33 x 16 | Feet at 0 |
 | `bulb.glb` | Hyacinthus' Buried Bulb | 6 x 10 x 6 | Feet at 0 |
 | `seed.glb` | Persephone's Pomegranate Seed | 5 x 8 x 5 | Feet at 0 |
-| `nest.glb` | Medusa's Snake Nest | 10 x 8 x 10 | Feet at 0 |
+| `nest.glb` | The snakes of Medusa's Snake Nest and Loki's Jormungand's Little Brother | 16 x 20 x 16 | Feet at 0 |
+| `turret.glb` | Hephaestus' automatons. A part named `Head` turns to face foes. | 16 x 22 x 22 | Feet at 0 |
+| `web.glb` | Arachne's Web, flat on the ground | 42 x 2 x 42 | Feet at 0 |
+| `blade.glb` | Chang'e's moon blades while they lie on the ground | 18 x 2 x 10 | Centre at 0 |
 
 ## Thrown things (3D models)
 
@@ -87,34 +104,50 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 
 | File | Thrown by | Size (wide x tall x long, units) |
 |---|---|---|
-| `shot_arrow.glb` | Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 16 |
+| `shot_arrow.glb` | Hou Yi, Bow Limb; Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 16 |
 | `shot_bat.glb` | Camazotz, Little Cousins | 7 x 3 x 5 |
 | `shot_bolt.glb` | Raijin, Thrown Thunder; Zeus, Thunderbolt and The Master Bolt | 2 x 2 x 7 |
 | `shot_butterfly.glb` | Xochipilli, Butterflies | 5 x 1 x 6 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 7 x 4 x 7 |
+| `shot_cat.glb` | Freya, Cat Chariot | 7 x 10 x 13 |
 | `shot_chain.glb` | Hades, Chains of Tartarus | 4 x 4 x 4 |
 | `shot_chisel.glb` | Camazotz, Sacrificial Flints; Hun Batz, Obsidian Chisels and Fast Handwriting | 1 x 1 x 8 |
+| `shot_coffin.glb` | Set, Coffin, Made to Measure | 10 x 7 x 21 |
+| `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 2 x 10 |
 | `shot_drum.glb` | Raijin, The Great Drum | 25 x 24 x 10 |
-| `shot_eagle.glb` | Zeus, Eagle of Zeus | 15 x 4 x 13 |
+| `shot_eagle.glb` | Horus, Hundred Falcons; Zeus, Eagle of Zeus | 15 x 4 x 13 |
+| `shot_ember.glb` | Hephaestus, Hot Rivets and Bronze Automaton and Bigger Automaton; Khepri, Morning Light | 4 x 4 x 5 |
+| `shot_feather.glb` | Freya, Falcon Feather and Rain of Feathers | 4 x 1 x 12 |
 | `shot_glyph.glb` | Thoth, Binding Word | 3 x 2 x 6 |
+| `shot_hammer.glb` | Thor, Thrown Hammer | 14 x 7 x 11 |
 | `shot_hound.glb` | Hades, Loose Cerberus | 24 x 19 x 42 |
 | `shot_ink.glb` | Thoth, Ink Bolt | 4 x 4 x 4 |
+| `shot_knife.glb` | Loki, Thrown Knives | 3 x 1 x 7 |
 | `shot_lullaby.glb` | Thelxi, Lullaby | 6 x 13 x 3 |
 | `shot_monkey.glb` | Sun Wukong, A Handful of Hairs; Hun Batz, The Troupe | 6 x 5 x 10 |
+| `shot_moon.glb` | Chang'e, Moon Blade and Two Crescents and Call Them Home and Osmanthus Storm and Thousand-Mile Moon | 3 x 1 x 4 |
 | `shot_needle.glb` | Tu'er Shen, Needle and Thread | 1 x 1 x 11 |
 | `shot_note.glb` | Thelxi, Lyre | 3 x 7 x 2 |
 | `shot_orb.glb` | Pythia, Omen | 4 x 4 x 4 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 15 x 5 x 8 |
 | `shot_petal.glb` | Xochipilli, Petal Fan | 4 x 1 x 11 |
+| `shot_rabbit.glb` | Chang'e, Jade Rabbit | 6 x 7 x 8 |
+| `shot_ray.glb` | Ra, Sunray | 3 x 3 x 21 |
+| `shot_ring.glb` | Ne Zha, Universe Ring; Freya, Brisingamen | 4 x 2 x 2 |
 | `shot_rot.glb` | Ah Puch, Rot | 4 x 4 x 4 |
-| `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears; Atalanta, Boar-Piercer | 3 x 1 x 38 |
-| `shot_sun.glb` | Hyacinthus, Apollo's Throw and Sunlit Discus | 10 x 2 x 10 |
+| `shot_scarab.glb` | Khepri, Swarm | 5 x 4 x 6 |
+| `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears; Patroclus, Javelin and Volley of Two; Atalanta, Boar-Piercer; Freya, Ride of the Valkyries | 3 x 1 x 38 |
+| `shot_spider.glb` | Arachne, Daughters | 5 x 4 x 6 |
+| `shot_sun.glb` | Hou Yi, Sunshot; Horus, Winged Sun; Hyacinthus, Apollo's Throw and Sunlit Discus | 10 x 2 x 10 |
+| `shot_sunball.glb` | Khepri, Roll the Sun | 21 x 21 x 21 |
 | `shot_thorn.glb` | Persephone, Thorns | 1 x 1 x 7 |
-| `shot_thread.glb` | Tu'er Shen, Red Thread and Thousand Li Thread | 2 x 2 x 5 |
-| `shot_venom.glb` | Medusa, Venom Fangs and Snake Nest | 2 x 2 x 5 |
+| `shot_thread.glb` | Ne Zha, Red Sash; Tu'er Shen, Red Thread and Thousand Li Thread | 2 x 2 x 5 |
+| `shot_venom.glb` | Loki, Jormungand's Little Brother; Medusa, Venom Fangs and Snake Nest | 2 x 2 x 5 |
 | `shot_water.glb` | Poseidon, Undertow | 3 x 3 x 13 |
 | `shot_wave.glb` | Poseidon, The Great Wave; Thelxi, Shipwreck | 18 x 13 x 6 |
+| `shot_web.glb` | Arachne, Spun Bolt | 4 x 4 x 4 |
+| `shot_wolf.glb` | Loki, The Wolf Gets Out | 18 x 18 x 30 |
 
 ## Ability icons
 
@@ -128,19 +161,33 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Hades (`hades_`) | Bident | Chains of Tartarus | Helm of Darkness | Wall of Shades | Grasping Dead | Tithe of Souls | Tartarus Opens | Borrowed Darkness | Loose Cerberus |
 | Poseidon (`poseidon_`) | Trident | Undertow | Breaker | Tidal Wall | Riptide | Whirlpool | The Great Wave | High Tide | Earthshaker |
 | Achilles (`achilles_`) | Spear Thrust | Pelian Spear | Swift-Footed | Bronze Shield | Shield Bash | Rage of Achilles | A Hail of Spears | Over the Wall | Dipped in the Styx |
+| Patroclus (`patroclus_`) | Borrowed Spear | Javelin | Break the Line | His Shield | Shield Rim | Tend the Wounded | Volley of Two | Sixteenth Book | In His Armour |
 | Polyphemus (`polyphemus_`) | Tree-Trunk Club | Boulder | Stomp | Eat a Sheep | Ram's Charge | Cave-In | Rockslide | The Whole Flock | Nobody's Fury |
 | Camazotz (`camazotz_`) | Claws | Sacrificial Flints | Take Wing | Hang in the Dark | Echo Shriek | Blood Drink | Little Cousins | Death from Above | House of Bats |
+| Hou Yi (`hou_yi_`) | Bow Limb | Sunshot | Grand Leap | Cross the Sky | Tenth Sun | Nine Suns Down | Archer's Mercy | The Quickness | The Day of Ten Suns |
+| Ne Zha (`ne_zha_`) | Fire-Tipped Spear | Universe Ring | Wind Fire Wheels | Lotus Body | Red Sash | Three Heads, Six Arms | Golden Brick | Full Tilt | Nine Dragons' Fire |
+| Set (`set_`) | Was-Sceptre | Khamsin | Red Wind | No Remorse | Coffin, Made to Measure | Sandstorm | Storm over the Dunes | Ambush at the Feast | Fourteen Pieces |
+| Horus (`horus_`) | Royal Spear | Winged Sun | Falcon Dive | Under My Wings | Talons | Eye of Horus | Hundred Falcons | Two Lands | Sun and Moon |
+| Loki (`loki_`) | Two Knives | Thrown Knives | Not Here | Fair Copy | Cut Her Hair | Hidden in Plain Sight | Jormungand's Little Brother | Somewhere Else | The Wolf Gets Out |
+| Thor (`thor_`) | Mjolnir | Thrown Hammer | Goat Chariot | Belt of Strength | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
 | Hyacinthus (`hyacinthus_`) | Discus | Apollo's Throw | West Wind | Jealous Gust | Buried Bulb | Bed of Hyacinths | Sunlit Discus | Tailwind | Solar Noon |
 | Thoth (`thoth_`) | Ink Bolt | Hieroglyph | Turn the Page | Moon Disc | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
 | Zeus (`zeus_`) | Thunderbolt | Chain Lightning | Storm Step | Thunderclap | Eagle of Zeus | Thundercloud | The Master Bolt | Guise of the Swan | Wrath of Olympus |
 | Atalanta (`atalanta_`) | Hunting Bow | Split Arrow | Fleet of Foot | Wrestler's Throw | Golden Apple | The Footrace | Boar-Piercer | Bear's Daughter | The Great Hunt |
 | Medusa (`medusa_`) | Venom Fangs | Stony Gaze | Slither | Don't Look | Snake Nest | Spilled Venom | Hard Stare | Shed Skin | Petrify |
 | Hun Batz (`hun_batz_`) | Obsidian Chisels | Howl | Vine Swing | Mocking Dance | Ink Pot | Fast Handwriting | Heard for Miles | Through the Canopy | The Troupe |
+| Chang'e (`chang_e_`) | Moon Blade | Two Crescents | Weightless | Moonlit Veil | Call Them Home | Pool of Moonlight | Osmanthus Storm | Jade Rabbit | Thousand-Mile Moon |
+| Hephaestus (`hephaestus_`) | Hot Rivets | Slag | Steam Vent | Golden Handmaid | Bronze Automaton | Forge Floor | Bigger Automaton | The Net | Etna |
+| Ra (`ra_`) | Sunray | Eye of Ra | Solar Barque | Too Bright | Heatstroke | Hour of Noon | Second Look | Ankh | The Twelve Hours |
+| Freya (`freya_`) | Falcon Feather | Brisingamen | Falcon Cloak | She Said No | Cat Chariot | Seidr | Rain of Feathers | Tears of Gold | Ride of the Valkyries |
 | Persephone (`persephone_`) | Thorns | In Bloom | Pomegranate Seed | Veil of Petals | Grasping Roots | Ring of Flowers | Full Bloom | Winter's Grip | Return of Spring |
 | Ah Puch (`ah_puch_`) | Rot | Owl Messenger | Dance of Bones | Bell Toll | Harvest | Grave Pit | Parliament of Owls | Death Knell | House of Xibalba |
 | Tu'er Shen (`tuer_shen_`) | Needle and Thread | Mooncake | Moon Hop | Two Hearts | Red Thread | Pound the Elixir | Thousand Li Thread | Meet Me Halfway | Fated |
 | Pythia (`pythia_`) | Omen | Good Omen | Foresight | Ward | Bad Omen | Delphic Vapours | Already Foretold | Coils of Python | Prophecy |
 | Thelxi (`siren_`) | Lyre | Soothing Verse | Riptide | Harmony | Lullaby | Crescendo | Shipwreck | Sea Mist | Siren Song |
+| Khepri (`khepri_`) | Morning Light | New Day | Wing Cases | Hard Shell | Roll the Sun | Daybreak | Swarm | Born Again Every Morning | Sunrise |
+| Arachne (`arachne_`) | Spun Bolt | Mend and Make Do | Silk Line | Cocoon | Web | The Loom | Daughters | Pull the Thread | The Tapestry |
+| Charon (`charon_`) | Obol | Paid in Full | All Aboard | Lantern Light | Oar | The Styx Rises | Next Stop | Grey Fog | Last Crossing |
 
 ![The current icons](docs/art_icons.png)
 
@@ -195,19 +242,33 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Hades:** `swing`, `chain`, `blink`, `soul`, `roots`, `cerberus`
 - **Poseidon:** `swing`, `splash`, `wave`, `quake`
 - **Achilles:** `swing`, `swing_big`, `charge`, `clang`, `horn`, `jump`, `land`, `ult`
+- **Patroclus:** `swing`, `arrow`, `charge`, `clang`, `hit_big`, `heal`, `jump`, `quake`, `ult`
 - **Polyphemus:** `swing_big`, `quake`, `jump`, `sheep`, `charge`, `cerberus`
 - **Camazotz:** `swing`, `chisel`, `wind`, `blink`, `howl`, `ult`
+- **Hou Yi:** `swing`, `arrow`, `jump`, `quake`, `ward`, `wind`, `ult`
+- **Ne Zha:** `swing`, `discus`, `wind`, `bloom`, `pluck`, `quake`, `ult`
+- **Set:** `swing`, `wind`, `grunt`, `stone`, `thunder`, `jump`, `quake`, `swing_big`
+- **Horus:** `swing`, `discus`, `wind`, `land`, `ward`, `hit_big`, `heal`, `owl`, `quake`, `ult`
+- **Loki:** `swing`, `chisel`, `blink`, `chime`, `slither`, `howl`
+- **Thor:** `swing_big`, `discus`, `charge`, `grunt`, `thunder`, `zap`, `jump`, `quake`, `ult`
 - **Hyacinthus:** `discus`, `wind`, `bloom`, `ult`
 - **Thoth:** `chisel`, `gaze`, `blink`, `ward`, `splash`, `ult`
 - **Zeus:** `bolt`, `zap`, `thunder`, `owl`, `wind`
 - **Atalanta:** `arrow`, `jump`, `hit_big`, `chime`, `wind`, `horn`
 - **Medusa:** `venom`, `gaze`, `slither`, `ult`
 - **Hun Batz:** `chisel`, `howl`, `vine`, `chime`, `splash`
+- **Chang'e:** `chime`, `chisel`, `wind`, `ward`, `pluck`, `splash`, `thorn`, `bloom`, `ult`
+- **Hephaestus:** `chisel`, `splash`, `jump`, `wind`, `clang`, `thunder`, `chain`, `quake`
+- **Ra:** `bolt`, `gaze`, `wave`, `ward`, `zap`, `heal`
+- **Freya:** `thorn`, `chime`, `wind`, `ward`, `grunt`, `song`, `heal`, `horn`
 - **Persephone:** `thorn`, `bloom`, `blink`, `ward`, `roots`, `spring`, `stone`, `ult`
 - **Ah Puch:** `rot`, `owl`, `bells`, `soul`, `roots`, `ult`
 - **Tu'er Shen:** `chisel`, `pluck`, `jump`, `land`, `chime`, `vine`, `beat_big`, `blink`, `ult`
 - **Pythia:** `chime`, `heal`, `blink`, `ward`, `gaze`, `slither`, `ult`
 - **Thelxi:** `pluck`, `song`, `splash`, `chime`, `wave`, `wind`, `ult`
+- **Khepri:** `chime`, `heal`, `slither`, `clang`, `stone`, `bloom`, `ult`
+- **Arachne:** `pluck`, `heal`, `slither`, `vine`, `song`, `ult`
+- **Charon:** `chime`, `heal`, `wave`, `ward`, `swing_big`, `splash`, `bells`, `wind`, `horn`, `ult`
 
 ## Music
 

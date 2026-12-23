@@ -74,5 +74,61 @@
 "siren": [
 "Sea green",
 "Lyre"
+],
+"patroclus": [
+"Blue",
+"Javelin"
+],
+"hou_yi": [
+"Orange red",
+"Red bow, in the left hand"
+],
+"ne_zha": [
+"Rose",
+"Fire-tipped spear"
+],
+"set": [
+"Desert red",
+"Was-sceptre"
+],
+"horus": [
+"Gold",
+"Spear"
+],
+"loki": [
+"Poison green",
+"Two knives"
+],
+"thor": [
+"Storm blue",
+"Mjolnir"
+],
+"chang_e": [
+"Moon white",
+"Crescent"
+],
+"hephaestus": [
+"Forge orange",
+"Hammer"
+],
+"ra": [
+"Sun gold",
+"Ankh staff"
+],
+"freya": [
+"Peach",
+"Seidr wand"
+],
+"khepri": [
+"Dawn orange",
+"Sun staff"
+],
+"arachne": [
+"Violet",
+"Spindle"
+],
+"charon": [
+"River green",
+"Oar"
 ]
 }

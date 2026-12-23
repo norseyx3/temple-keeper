@@ -20,7 +20,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Hunting"}
+const NAMES := {"prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
@@ -43,7 +43,7 @@ func _process(dt: float) -> void:
 func number(id: int, amt: float, kind: String) -> void:
 	if not Settings.numbers: return
 	var words := {"block": "Blocked", "counter": "Countered"}
-	var dot := kind in ["burn", "rot", "venom", "ring", "heal"]
+	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
 	for n in nums:   # small ticks add up into one number
 		if n.id == id and n.kind == kind and dot and n.t < 0.55: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.2); return
 	if amt < 0.5 and not words.has(kind) and not dot: return

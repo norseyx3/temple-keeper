@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.4.0 (2026-12-23 23:06 UTC): Thirty-three champions
+- Fourteen more champions, with their new models from the hero shooter: Patroclus, Hou Yi, Ne Zha, Set, Horus, Loki and Thor (melee), Chang'e, Hephaestus, Ra and Freya (ranged), Khepri, Arachne and Charon (support). That makes thirty-three.
+- Chang'e and Hou Yi are a pair. Her moon blades stay where they land until she calls them all back through her foes, and three hits root. He leaps into fights, and can fly to her from more than twice as far as to anyone else. Near each other, both walk faster.
+- Achilles and Patroclus are a pair too. If either falls, the other fights in a fury.
+- Charon's boat carries friends who stand close, and nothing can touch anyone on board.
+- Hephaestus sets down bronze automatons that shoot the nearest foe.
+- 65 new ability icons, 16 new thrown things, and new ground effects: fire, sand and webs.
+- Smaller tiles in champion select and the lobby, so everyone fits on one page.
+- Balance: strengths were measured over about 150 bot matches while adding the new ones. With this many champions that is only a rough first pass.
+- Art guide and art pack cover all thirty-three, with a Blockbench file each.
+
 ## v0.3.0 (2026-12-23 22:47 UTC): Eleven more champions
 - Eleven more champions, each with nine abilities and five boons of their own, using their models from the hero shooter: Hades, Poseidon, Achilles, Polyphemus and Camazotz (melee), Zeus, Atalanta, Medusa and Hun Batz (ranged), Pythia and Thelxi (support). That makes nineteen.
 - New things to dodge: Poseidon raises a wall of water that stops shots, Medusa leaves a nest that spits venom, Zeus' lightning jumps from foe to foe, Hades lets Cerberus loose down a lane, and Camazotz turns the ground around him into a house of bats.

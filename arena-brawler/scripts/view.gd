@@ -98,7 +98,7 @@ func _shots(k: float, dt: float) -> void:
 				var g := Fx.disc(maxf(s.rad, 0.25) + 0.12, Color(team_col(s.team), 0.8)); g.position.y = -0.92; n.add_child(g)
 		var p: Vector2 = s.was.lerp(s.pos, k); n.position = v3(p, 0.95)
 		var yaw := Fighter.yaw_of(s.dir)
-		if s.look in ["discus", "sun"]: n.rotation.y += dt * 20.0
+		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: n.rotation.y += dt * 20.0
 		elif s.look == "drum": n.rotation.y = yaw; n.get_child(0).rotation.x = 0.0
 		else: n.rotation.y = yaw
 		if s.look == "butterfly": n.position.y += sin(sim.time * 16.0 + s.id) * 0.18
@@ -107,12 +107,20 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
 	match a.get("look", ""):
 		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
-		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist":
-			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65)}[a.look]
+		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist", "fire", "sand":
+			var tint: Color = {"ink": Color(0.1, 0.12, 0.3), "vapour": Color(0.3, 0.36, 0.2), "xibalba": Color(0.2, 0.1, 0.24), "moon": Color(0.95, 0.9, 0.7), "pool": Color(0.15, 0.45, 0.6), "cloud": Color(0.22, 0.25, 0.36), "mist": Color(0.45, 0.75, 0.65), "fire": Color(0.75, 0.28, 0.08), "sand": Color(0.7, 0.5, 0.28)}[a.look]
 			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * 40.0) / 40.0 * 2.0 - 1.0; float a = atan(q.y, q.x); float d = length(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * 0.72; }"); m.set_shader_parameter("col", tint); o.add_child(Fx._flat(z.rad, m))
 			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35)))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
 		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
+		"turret": var q := Art.prop("turret"); o.add_child(q if q else Fx.turret()); o.name = "Turret"
+		"web": var q := Art.prop("web"); o.add_child(q if q else Fx.web(z.rad))
+		"webbing": o.add_child(Fx.web(z.rad))
+		"blade":
+			var q := Art.prop("blade")
+			if q == null: q = Fx.shot("moon")
+			q.position.y = 0.25; q.rotation.y = z.id * 1.7
+			o.add_child(q); o.add_child(Fx.disc(0.4, Color(c, 0.7)))
 		"nest": var q := Art.prop("nest"); o.add_child(q if q else Fx.nest())
 		"bulb":
 			var p := Art.prop("bulb")
@@ -132,10 +140,15 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest", "turret", "blade"]:   # their traps are for you to find... almost: see below
 				var g := Fx.mark(z.rad, team_col(z.team)); g.name = "Mark"; n.add_child(g)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9))
+		if z.a.get("look", "") == "turret" and n.has_node("Turret"):   # the head follows whoever is nearest
+			var best: Body = null
+			for b in sim.bodies: if b.alive and b.team != z.team and (best == null or b.pos.distance_to(z.pos) < best.pos.distance_to(z.pos)): best = b
+			var hd := n.get_node("Turret").find_child("Head", true, false) as Node3D
+			if best and hd: hd.rotation.y = lerp_angle(hd.rotation.y, Fighter.yaw_of((best.pos - z.pos).normalized()), minf(1.0, _dt * 8.0))
 		if z.a.get("look", "") == "bats": n.rotation.y += _dt * 3.0
 		var mk := n.get_node_or_null("Mark")
 		if mk:

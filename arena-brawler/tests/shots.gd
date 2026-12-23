@@ -23,6 +23,12 @@ func _ready() -> void:
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"faces": pass
+			"thrown":   # everything that is thrown or set down, side by side
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
+				for k in Art.SHOTS.size(): var x := Fx.shot(Art.SHOTS[k]); v.add_child(x); x.position = Vector3((k % 12 - 5.5) * 2.0, 3.6 - (k / 12) * 2.1, 0); x.rotation = Vector3(0.75, 0.6, 0)
+				var ex := [Fx.turret(), Fx.web(0.9), Fx.nest()]
+				for k in ex.size(): v.add_child(ex[k]); ex[k].position = Vector3(-9 + k * 2.6, -5.6, 0); ex[k].rotation = Vector3(0.75, 0.6, 0)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, -0.6, 20); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 13.5; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_thrown.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"close":   # close:hero : the model, large
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Heroes.ORDER if a[1] == "all" else [a[1]]
 				for k in hs.size():
