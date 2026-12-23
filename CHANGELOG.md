@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.225: AI content list for Steam (iteration)
+- **New: docs/AI_DISCLOSURE.md**, the list Steam's AI disclosure needs: what Claude wrote (all code), what's built by code (shapes, particles, recolours), the art files Claude generated (gate marble and columns, prop grit, bridge, tile variants, room fills, the Acolyte model), Hya's art that Claude touched up and how, and the code-generated stand-in sounds and music. Ends with suggested wording for the Steam form. Two items are marked to check with Hya. A copy is in the project files.
+
 ## v0.4.224: Hya's Acolyte model in the game (iteration)
 - **Hya's Acolyte model** (the sharpened version made with the Blockbench thread) is now in the game as `art/models/acolyte.glb`. Every Acolyte uses it, with its idle, walk, work, attack and die animations, ragdoll limbs included. To go back to the old shapes, delete that one file.
 
