@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.276: Art check additions (iteration)
+- **Art check:** the title screen's Art check now also lists the new big-piece model slots (both Thrones and the Pilgrim Gate) and all 22 achievement icons, each showing whether Hya's file is in.
+
 ## v0.4.275: Challenge maps (iteration)
 - **Challenge maps:** the Map Builder has a new Rules picker, so a custom map can be played with a challenge's rules (Hold the Line, Empty Coffers, Thunder Run, Glass Throne or Rising Tide). It's saved in the map file as `rules: <id>`, so friends who open the map get the same challenge. MAP_BUILDER.md explains it.
 

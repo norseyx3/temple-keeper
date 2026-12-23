@@ -28,6 +28,9 @@ static func entries() -> Array:
 	for n in UiArt.icon_names():
 		var t := UiArt.icon(n)
 		out.append(["Icons", "icons/" + n + ".png", t != null, t])
+	for id in Achievements.LIST:   # (v0.4.276)
+		var t := UiArt.icon("achievement_" + id)
+		out.append(["Achievement icons", "icons/achievement_" + id + ".png", t != null, t])
 	return out
 
 static func _shown_name(key: String) -> String:
@@ -48,6 +51,7 @@ static func _model_names() -> Array:
 	for k in SurfaceDecor.KINDS:
 		out.append("decor_" + k)
 	out.append_array(Models.PICKUPS)
+	out.append_array(["zeus_throne", "poseidon_throne", "pilgrim_gate"])   # big pieces (v0.4.254)
 	return out
 
 static func counts(list: Array) -> Dictionary:
