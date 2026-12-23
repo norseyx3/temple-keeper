@@ -1194,6 +1194,7 @@ func _rival_faith() -> void:
 	check(rp6["sirens"] == 1 and rp6["riders"] == 1 and rp6["harpooners"] == 2, "Raid plans match what raids bring")
 	# Supplicant promotion (v0.4.106).
 	var spm: Follower = main.spawn_follower(Follower.Kind.SUPPLICANT, home + Vector2i(-2, 2))
+	var spm_name: String = spm.given_name
 	await frames(2)
 	var bk_c := Vector2i(-1, -1)
 	if main.map.room_count(Rooms.BARRACKS) == 0:
@@ -1208,6 +1209,7 @@ func _rival_faith() -> void:
 		check(main.followers.has(spm), "With no rooms calling, a Supplicant stays one")
 	else:
 		var newest: Follower = main.followers[main.followers.size() - 1]
+		check(newest.given_name == spm_name, "A promoted Supplicant keeps their name (%s)" % newest.display_name())
 		check(not main.followers.has(spm) and main.followers.size() == fol_n and newest.kind != Follower.Kind.SUPPLICANT and newest.level >= Config.SUPPLICANT_PROMOTE_LEVEL, "A seasoned Supplicant becomes a %s" % newest.kind_name())
 		main.followers.erase(newest)
 		newest.queue_free()

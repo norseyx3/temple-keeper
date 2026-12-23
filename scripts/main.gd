@@ -1144,7 +1144,7 @@ func start_possession(f: Follower) -> void:
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.get_parent().add_child(_crosshair)
 	Sfx.ui("favor", -6.0)
-	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.kind_name()], Color(0.8, 0.9, 1.0))
+	announce("You possess %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.display_name() if f.given_name != "" else "a " + f.kind_name()], Color(0.8, 0.9, 1.0))
 
 func end_possession() -> void:
 	if possessed == null:
@@ -1598,7 +1598,7 @@ func forge_work(amount: float) -> void:
 		stats["armed"] = stats.get("armed", 0) + 1
 		Sfx.at("hit", target.position)
 		Effects.pop(self, target.position + Vector3(0, 1.5, 0), "Bronze Arms!", Color(0.95, 0.7, 0.35), true)
-		announce("The Cyclopes forged Bronze Arms for a %s." % target.kind_name(), Color(0.95, 0.75, 0.45), target.position)
+		announce("The Cyclopes forged Bronze Arms for %s." % _who(target), Color(0.95, 0.75, 0.45), target.position)
 
 func _next_unarmed() -> Follower:
 	## Hoplites first (they hold the line), then Archers, Oracles, Supplicants. Highest level first.
@@ -1659,7 +1659,7 @@ func trigger_omen(id: String) -> void:
 			var kinds := eligible_kinds()
 			var f := spawn_follower(kinds[_rng.randi() % kinds.size()], map.gate_center())
 			Sfx.at("chime", f.position)
-			announce("Omen: a wandering %s arrives unbidden at the Pilgrim Gate." % f.kind_name(), col, f.position)
+			announce("Omen: %s, a wanderer, arrives unbidden at the Pilgrim Gate." % _who(f), col, f.position)
 		"golden_rain":
 			# Zeus showers gold on his temple: a few piles land on your floor (v0.4.286).
 			for i in 5:
@@ -2186,13 +2186,18 @@ func promote_supplicant(s: Follower) -> bool:
 	f.mood = s.mood
 	f.hunger = s.hunger
 	f.energy = s.energy
+	if s.given_name != "":
+		f.given_name = s.given_name   # same person, new calling (v0.4.297)
+	f.kills = s.kills
+	f.quirk = s.quirk
+	f.speed = Follower.KINDS[k]["speed"] * (1.1 if f.quirk == "swift" else 1.0)
 	hand.erase(s)
 	followers.erase(s)
 	map.free_bed(s)
 	s._release()
 	s.queue_free()
 	Sfx.at("chime", f.position, -4.0)
-	announce("A devoted Supplicant has become a %s." % f.kind_name(), Color(0.8, 0.95, 0.7), f.position)
+	announce("%s, a devoted Supplicant, has become a %s." % [f.given_name if f.given_name != "" else "A follower", f.kind_name()], Color(0.8, 0.95, 0.7), f.position)
 	return true
 
 func _who(f: Follower) -> String:
@@ -2393,7 +2398,7 @@ func try_arrival() -> Follower:
 	var f := spawn_follower(kind, map.gate_center())
 	_seasoned(f)
 	Sfx.at("chime", f.position)
-	announce("A %s has come through the Pilgrim Gate.%s" % [f.kind_name(), (" Drawn by your temple's renown, they arrive at level %d." % f.level) if f.level > 1 else ""], Color(0.7, 0.9, 1.0), f.position)
+	announce("%s has come through the Pilgrim Gate.%s" % [_who(f), (" Drawn by your temple's renown, they arrive at level %d." % f.level) if f.level > 1 else ""], Color(0.7, 0.9, 1.0), f.position)
 	return f
 
 func _tick_zeus(delta: float) -> void:

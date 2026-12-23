@@ -764,7 +764,7 @@ func gain_xp(n: float) -> void:
 		if level >= Config.LEVEL_XP.size() and hero_name == "":
 			become_hero()
 		elif game:
-			game.announce("A %s reached level %d." % [kind_name(), level], Color(0.9, 0.85, 0.5), position)
+			game.announce("%s reached level %d." % [display_name(), level], Color(0.9, 0.85, 0.5), position)
 
 func become_hero(given := "") -> void:
 	## Top level: they earn a name, a halo and a little more might (v0.4.80).
@@ -789,7 +789,7 @@ func become_hero(given := "") -> void:
 	(halo.mesh.material as StandardMaterial3D).emission = Color(1.0, 0.8, 0.3)
 	if given == "" and game:
 		Sfx.at("victory", position, -6.0)
-		game.announce("A %s has become a Hero of Zeus: %s!" % [kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
+		game.announce("%s has become a Hero of Zeus: %s!" % [(given_name + " the " + kind_name()) if given_name != "" else "A " + kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
 		Toast.pop(game, "A new Hero: " + hero_name, "Your %s reached the top level. Followers near a Hero fight and work 10%% harder." % kind_name().to_lower(), UiArt.icon("hero"))   # (v0.4.265)
 		if visible:
 			Effects.ring(get_parent(), position, 3.0, Color(1.0, 0.85, 0.35, 0.9))

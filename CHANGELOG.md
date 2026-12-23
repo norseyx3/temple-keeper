@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.297: Names in messages (iteration)
+- **Names in messages:** messages now say who: "Theano the Oracle reached level 3.", "Nikias the Hoplite has come through the Pilgrim Gate.", "The Cyclopes forged Bronze Arms for Gorgo the Archer.", possessing, omens and Hero promotions too.
+- A Supplicant who takes up a calling keeps their name, kills and quirk ("Euphro, a devoted Supplicant, has become a Hoplite.").
+
 ## v0.4.296: Remembered (iteration)
 - **Remembered:** the end screen now lists the followers who died that level by name ("Remembered: Nikias the Hoplite, Theano the Oracle ..."), up to six and then "and N more". Kept in saves.
 - The Honours line no longer repeats the follower's kind now that they have names.
