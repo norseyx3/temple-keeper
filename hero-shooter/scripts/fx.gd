@@ -37,7 +37,7 @@ static func water(c: Color, a: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = _shader("water", "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix;
 uniform vec4 col : source_color; uniform float a;
 varying vec3 p; void vertex(){ p = VERTEX; }
-void fragment(){ vec2 q = floor(vec2(p.x + p.z, p.y) * 5.0) / 5.0; float w = sin(q.x * 3.0 + TIME * 2.0) + sin(q.y * 4.0 - TIME * 4.0 + q.x); ALBEDO = col.rgb * (0.85 + 0.2 * step(0.9, w)); ALPHA = a + 0.25 * step(0.9, w); }")
+void fragment(){ vec2 q = floor(vec2(p.x + p.z, p.y) * 5.0) / 5.0; float w = sin(q.x * 3.0 + TIME * 2.0) + sin(q.y * 4.0 - TIME * 4.0 + q.x); ALBEDO = col.rgb * (0.85 + 0.2 * step(0.9, w)); ALPHA = a * (1.0 + 0.45 * step(0.9, w)); }")
 	m.set_shader_parameter("col", c); m.set_shader_parameter("a", a)
 	return m
 
@@ -205,6 +205,8 @@ static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 
 static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	_burst(m, at, c, 14, r * 3.0, 0.16)
+	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
+	if eye and eye.global_position.distance_to(at) < r + 1.5: return
 	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
 	mi.material_override = glow(c, 0.15); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
@@ -226,12 +228,12 @@ static func cloud(at: Vector3, c: Color) -> Node3D:
 	if not off:
 		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
 	return n
-static func flowers(r: float, n: int, c: Color) -> Node3D:
+static func flowers(r: float, n: int, c: Color, lit := true) -> Node3D:   # the ones that only dress the map are not lit, so they never outshine a fighter
 	var o := Node3D.new()
 	if off: return o
 	for i in n:
 		var a := randf() * TAU; var d := sqrt(randf()) * r; var h := randf_range(0.25, 0.6); var at := Vector3(cos(a) * d, 0, sin(a) * d)
-		o.add_child(block(Vector3(0.05, h, 0.05), Color(0.35, 0.55, 0.3), at + Vector3.UP * h * 0.5)); o.add_child(block(Vector3(0.2, 0.24, 0.2), c.lightened(randf() * 0.3), at + Vector3.UP * h, true))
+		o.add_child(block(Vector3(0.05, h, 0.05), Color(0.35, 0.55, 0.3), at + Vector3.UP * h * 0.5)); o.add_child(block(Vector3(0.2, 0.24, 0.2), c.lightened(randf() * 0.3), at + Vector3.UP * h, lit))
 	return o
 static func web(r: float) -> Node3D:
 	var o := Node3D.new()

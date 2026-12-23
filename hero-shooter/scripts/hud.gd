@@ -243,7 +243,7 @@ func _aim() -> void:
 	for n in ST:
 		if f.has(n) and (f.st[n][0] > 0.7 or n in Fighter.HARM): txt(c + Vector2(0, y + 60), ("%s" if f.st[n][0] <= 0.7 else "%s  %.1f") % ([{"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, ST[n]) if n == "hunt" else ("Untouched" if n == "invuln" and f.hero != "achilles" else ST[n]), f.st[n][0]].slice(0, 1 if f.st[n][0] <= 0.7 else 2)), 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
 	if f.has("ink"):
-		for i in 7: var a := i * 2.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a * 1.3) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
+		for i in 7: var a := i * TAU / 7.0 + 0.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
 
 func _me() -> void:
 	var o := Vector2(44, size.y - 50)

@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.12.1 (2026-12-23 23:29 UTC): Quieter still
+- The bright white flowers on Asphodel and The Five Rivers are now dim and fewer. They used to outshine the fighters.
+- Blasts no longer cover your view when you stand inside them.
+- Hun Batz's ink stays around the edge of your screen instead of over your crosshair.
+- Your side's water wall is clearer to look through.
+- Floors and walls on every map have a little less colour again.
+
 ## v0.12.0 (2026-12-23 23:26 UTC): Easy to read
 - **Fights are easier to read.** Hya asked for this.
   - **Maps are quieter.** Floors and walls have about half the contrast and less colour, and shadows are lighter, so fighters stand out. Options has a switch for it: "Quiet floors and walls".

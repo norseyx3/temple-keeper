@@ -189,7 +189,7 @@ static func calm(n: String) -> Texture2D:   # the same tile with its contrast an
 	var goal := lerpf(lum, 0.34 if "side" in n or "wall" in n or "column" in n else 0.44, 0.65)
 	for y in i.get_height(): for x in i.get_width():
 		var c := i.get_pixel(x, y); var a := c.a
-		c = mean.lerp(c, 0.45); var g := c.get_luminance(); c = Color(g, g, g).lerp(c, 0.6) * (goal / maxf(lum, 0.05)); c.a = a
+		c = mean.lerp(c, 0.45); var g := c.get_luminance(); c = Color(g, g, g).lerp(c, 0.5) * (goal / maxf(lum, 0.05)); c.a = a
 		i.set_pixel(x, y, c.clamp())
 	i.generate_mipmaps(); quiet[n] = ImageTexture.create_from_image(i)
 	return quiet[n]
@@ -435,9 +435,9 @@ func _dress() -> void:   # small things that make each place itself; none of the
 				var l := OmniLight3D.new(); l.position = p + Vector3(0, 4.2, 0); l.omni_range = 9.0; l.light_energy = 1.4; l.light_color = Color(1, 0.7, 0.45); add_child(l)
 				for s in [-1, 1]: add_child(Fx.block(Vector3(0.42, 0.5, 0.42), Color(1, 0.55, 0.3), p + Vector3(s * 1.0, 4.4, 0), true))
 			elif info.get("theme") == "moon" and ch == "." and r0.randf() < 0.03:   # osmanthus, always in flower up here
-				var f := Fx.flowers(0.8, 3, Color(0.72, 0.68, 0.62)); f.position = p; add_child(f)
-			elif info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
-				var f := Fx.flowers(0.9, 3, Color(0.93, 0.92, 1.0) if q != 0 else [Color(1, 0.6, 0.75), Color(0.7, 0.62, 1), Color(1, 0.88, 0.5)][r0.randi() % 3]); f.position = p; add_child(f)
+				var f := Fx.flowers(0.8, 3, Color(0.55, 0.52, 0.5), false); f.position = p; add_child(f)
+			elif info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.14 or q == 0 and ch == "." and r0.randf() < 0.22:
+				var f := Fx.flowers(0.9, 3, Color(0.5, 0.48, 0.6) if q != 0 else [Color(0.62, 0.4, 0.48), Color(0.46, 0.42, 0.62), Color(0.62, 0.55, 0.36)][r0.randi() % 3], false); f.position = p; add_child(f)
 			elif info.has("lamps") and (ch == "c" or ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
 				var col: Color = info.lamps[ward(c, r)]
 				var y := 5.6 if ch == "c" else 0.9
