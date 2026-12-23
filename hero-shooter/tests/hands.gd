@@ -20,7 +20,8 @@ func _ready() -> void:
 	await press("Options"); check("options", button("Done") != null); await press("Done"); check("back to pause", button("Back to the fight") != null)
 	await press("Back to the fight"); check("resumed", not main.in_menu and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	f.respawn_in = 9.0; f.hurt(99999.0, null); await wait(4); await tap(KEY_H); check("H opens hero screen when fallen", main.in_menu)
-	main.pick = "atalanta" if f.hero != "atalanta" else "zeus"; main.show_hero(); await press("Change to this hero"); check("hero changed", f.hero == main.pick)
+	var taken: Array = main.m.fighters.filter(func(o): return o.team == f.team).map(func(o): return o.hero)
+	main.pick = ["atalanta", "zeus", "medusa", "hun_batz", "hyacinthus"].filter(func(h): return h != f.hero and not h in taken)[0]; print("ok    team ", taken, " so picking ", main.pick); main.show_hero(); await press("Change to this hero"); check("hero changed", f.hero == main.pick)
 	m.finish(0)
 	for i in 1500:
 		await wait(1)
