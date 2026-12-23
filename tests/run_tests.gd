@@ -283,6 +283,10 @@ func _run() -> void:
 	check(is_equal_approx(main.enemy_scale(), 1.5 * Settings.DIFFICULTY_ENEMY[Settings.difficulty] * Biomes.mod("enemy") * (1.0 + Config.LEVEL_ENEMY_GAIN * (main.level - 1))), "Rising Tide makes Tidecallers tougher")
 	Challenges.current = ""
 	check(main.throne_max() == Config.THRONE_HP and Challenges.status_text(main) == "", "No challenge in the campaign")
+	var mdd := MapFile.blank()
+	mdd["rules"] = "glass"
+	var back := MapFile.parse(MapFile.to_text(mdd))
+	check(str(back.get("rules", "")) == "glass", "Map files keep challenge rules")
 	var cx := Codex.sections()
 	var entries := 0
 	for sec in cx:

@@ -66,6 +66,7 @@ The text is easy to read. Each letter is one tile: `#` rock, `X` bedrock, `$` go
 
 ## Biome and mode (v0.4.180 and v0.4.181)
 
+- **Rules (v0.4.275):** play the map with one of the Challenges' rules: Hold the Line (survive 12 minutes of raids every 75 s), Empty Coffers, Thunder Run (15-minute limit), Glass Throne or Rising Tide. Saved as `rules: siege` (also `pauper`, `blitz`, `glass`, `tide`). Leave it on Normal for ordinary maps. Good for making challenge maps for friends.
 - **Biome:** where the map is: Temple caverns, Desert, Snow, Lava, Under the sea or Outdoors. Saved as `biome: snow`.
 - **Mode:** what the map is for. `campaign` (solo, 2 starts), `1v1` (2 starts), `ffa` (3 or 4 starts) or `2v2` (4 starts; teams are starts 1+3 against 2+4). Saved as `mode: 2v2`.
 - **Starts:** Zeus's Throne is start 1 and Poseidon's Throne is start 2. Place **Start 3** and **Start 4** for bigger maps. The "Rotate" and "Mirror both" options help make them fair.

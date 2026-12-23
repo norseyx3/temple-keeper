@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.274"
+const VERSION := "v0.4.275"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -870,7 +870,7 @@ func play_custom(md: Dictionary) -> void:
 	MAIN_SCRIPT.editor_return = false
 	MAIN_SCRIPT.tutorial = false
 	MAIN_SCRIPT.map_seed = 0
-	Challenges.current = ""
+	Challenges.current = str(md.get("rules", ""))   # a challenge map (v0.4.275)
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func continue_saved() -> void:

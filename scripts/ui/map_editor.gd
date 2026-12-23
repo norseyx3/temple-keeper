@@ -132,6 +132,22 @@ func _build_panel(col: VBoxContainer) -> void:
 	biome_row.add_child(biome_opt)
 	col.add_child(biome_row)
 	_fields["biome"] = biome_opt
+	var rules_row := HBoxContainer.new()   # challenge rules for challenge maps (v0.4.275)
+	var rules_l := Label.new()
+	rules_l.text = "Rules"
+	rules_l.custom_minimum_size = Vector2(120, 0)
+	rules_row.add_child(rules_l)
+	var rules_opt := OptionButton.new()
+	rules_opt.add_item("Normal")
+	for id in Challenges.LIST:
+		rules_opt.add_item(Challenges.LIST[id]["name"])
+	rules_opt.focus_mode = Control.FOCUS_NONE
+	rules_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rules_opt.tooltip_text = "Play this map with a challenge's rules: hold out, race the clock, a glass Throne..."
+	rules_opt.item_selected.connect(func(i): d["rules"] = "" if i == 0 else Challenges.LIST.keys()[i - 1])
+	rules_row.add_child(rules_opt)
+	col.add_child(rules_row)
+	_fields["rules"] = rules_opt
 	var mode_row := HBoxContainer.new()
 	var mode_l := Label.new()
 	mode_l.text = "Mode"
@@ -273,6 +289,7 @@ func _load_fields() -> void:
 	_fields["faith"].set_value_no_signal(int(d["faith"]))
 	_fields["biome"].selected = maxi(0, Biomes.LIST.find(str(d.get("biome", "temple"))))
 	_fields["mode"].selected = maxi(0, MapFile.MODES.keys().find(str(d.get("mode", "campaign"))))
+	_fields["rules"].selected = Challenges.LIST.keys().find(str(d.get("rules", ""))) + 1
 	_fields["w"].set_value_no_signal(int(d["width"]))
 	_fields["h"].set_value_no_signal(int(d["height"]))
 
@@ -302,7 +319,7 @@ func resize_map(w: int, h: int) -> void:
 	## Keeps the top-left of the map; new space is rock. Markers off the map are dropped.
 	_push_undo()
 	var nd := MapFile.blank(w, h)
-	for k in ["name", "author", "about", "level", "faith", "biome", "mode"]:
+	for k in ["name", "author", "about", "level", "faith", "biome", "mode", "rules"]:
 		nd[k] = d.get(k, MapFile.blank()[k])
 	nd["markers"] = {}
 	var ow: int = d["width"]
@@ -343,7 +360,7 @@ func test_play() -> void:
 	# Round-trip through the text format so what you test is exactly what you share.
 	MAIN_SCRIPT.custom_map = MapFile.parse(MapFile.to_text(d))
 	MAIN_SCRIPT.editor_return = true
-	Challenges.current = ""
+	Challenges.current = str(d.get("rules", ""))
 	get_tree().change_scene_to_file("res://main.tscn")
 
 func _open_list() -> void:

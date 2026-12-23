@@ -11,6 +11,7 @@ extends RefCounted
 ##   faith: 1000       Faith in the bank at the start
 ##   biome: snow       any of the 12 in Biomes.LIST, e.g. temple, desert, snow, lava, jungle (v0.4.180)
 ##   mode: 1v1         campaign, 1v1, ffa or 2v2: how many starts the map has (v0.4.181)
+##   rules: siege      optional: a challenge's rules (Challenges.LIST ids) for challenge maps (v0.4.275)
 ##   size: 64 64       width height, 32 to 96
 ##   map:
 ##   XXXXXXXX...       one line per row, one character per tile (see CHARS and MARKERS)
@@ -53,7 +54,7 @@ const MODE_NAMES := {"campaign": "Campaign / solo", "1v1": "1v1", "ffa": "Free-f
 
 static func blank(w := 64, h := 64) -> Dictionary:
 	## Solid rock inside a two-tile bedrock border, with the three required structures.
-	var d := {"name": "New map", "author": "", "about": "", "level": 1, "biome": "temple", "mode": "campaign", "faith": int(Config.START_FAITH),
+	var d := {"name": "New map", "author": "", "about": "", "level": 1, "biome": "temple", "mode": "campaign", "rules": "", "faith": int(Config.START_FAITH),
 		"width": w, "height": h, "tiles": PackedInt32Array(), "markers": {}}
 	d["tiles"].resize(w * h)
 	for y in h:
@@ -101,6 +102,7 @@ static func to_text(d: Dictionary) -> String:
 		"level: %d" % int(d["level"]),
 		"biome: " + str(d.get("biome", "temple")),
 		"mode: " + str(d.get("mode", "campaign")),
+		"rules: " + str(d.get("rules", "")),
 		"faith: %d" % int(d["faith"]),
 		"size: %d %d" % [d["width"], d["height"]],
 		"map:"]
@@ -150,6 +152,11 @@ static func parse(text: String) -> Dictionary:
 					d["mode"] = val
 				else:
 					errors.append("Unknown mode \"%s\" (try %s)." % [val, ", ".join(MODES.keys())])
+			"rules":
+				if val == "" or Challenges.LIST.has(val):
+					d["rules"] = val
+				else:
+					errors.append("Unknown rules \"%s\" (try %s)." % [val, ", ".join(Challenges.LIST.keys())])
 			"biome":
 				if val in Biomes.LIST:
 					d["biome"] = val
