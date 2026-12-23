@@ -89,6 +89,12 @@ const STORM_STRIKE_SHARE := 0.5   # ...for half his damage (v0.4.79)
 const HERO_BONUS := 0.1           # Heroes (top-level followers): +10% health and damage (v0.4.80)
 const HERO_NAMES := ["Theron", "Kallias", "Myrrine", "Lysandra", "Damon", "Xanthe", "Nikandros", "Phaidra",
 	"Arkas", "Eudora", "Timon", "Ione", "Kleon", "Thaleia", "Melanthe", "Doros", "Chloris", "Iason", "Peleia", "Stratos"]
+## Wishes (v0.4.300): now and then a follower asks for something; granting it lifts everyone.
+const WISH_EVERY := 200.0   # seconds between wishes
+const WISH_TIME := 180.0    # seconds to grant one
+const WISH_FAITH := 60
+const WISH_MOOD_ALL := 10.0
+const WISH_MOOD_SELF := 25.0
 ## Friendships (v0.4.299): followers who spend time together may become friends.
 const FRIEND_EVERY := 25.0      # seconds between tries
 const FRIEND_CHANCE := 0.35     # chance a try makes friends, if a pair is close enough

@@ -414,6 +414,10 @@ func _run() -> void:
 		main.throne_hp = 150.0
 		for i in 90:
 			await process_frame
+	if args.size() > 1 and args[1] == "wish":
+		main.make_wish(main.followers[0] if main.followers.size() > 0 else null)
+		for i in 30:
+			await process_frame
 	if args.size() > 1 and args[1] == "toast":
 		Toast.pop(main, "Achievement: Strike!", "Knock down 3 Tidecallers with one flung body.", null)
 		for i in 30:

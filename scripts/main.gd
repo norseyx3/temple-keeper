@@ -1613,6 +1613,90 @@ func _next_unarmed() -> Follower:
 				best = f
 	return best
 
+var wish := {}   # {"who": Follower, "kind": String, "text": String, "left": float, "base": int}
+var _wish_t := Config.WISH_EVERY
+
+## Picks a wish that isn't already granted, for a random follower (v0.4.300).
+func make_wish(who: Follower = null) -> bool:
+	var pool: Array = followers.filter(func(f): return is_instance_valid(f) and not f.dead and f.state != Follower.State.LEAVING)
+	if pool.is_empty():
+		return false
+	if who == null:
+		who = pool[_rng.randi() % pool.size()]
+	var kinds := ["visit"]
+	if storage_space() >= 300:   # only wish for gold there's room to store
+		kinds.append("rich")
+	if room_unlocked(Rooms.STATUE):
+		kinds.append("statue")
+	kinds.append("grove")
+	var k: String = kinds[_rng.randi() % kinds.size()]
+	var base := 0
+	var text := ""
+	match k:
+		"visit":
+			text = "wishes Zeus would come and see them"
+		"rich":
+			base = offerings
+			text = "wishes to see 300 more gold in the Treasury"
+		"statue":
+			base = map.room_cells(Rooms.STATUE).size()
+			text = "wishes for a new Statue (4 more tiles)"
+		"grove":
+			base = map.room_cells(Rooms.GROVE).size()
+			text = "wishes the Olive Grove were bigger (4 more tiles)"
+	wish = {"who": who, "kind": k, "text": text, "left": Config.WISH_TIME, "base": base}
+	announce("%s %s." % [who.display_name(), text], Color(0.95, 0.85, 1.0), who.position)
+	return true
+
+func wish_granted() -> bool:
+	if wish.is_empty() or not is_instance_valid(wish["who"]):
+		return false
+	var who: Follower = wish["who"]
+	match str(wish["kind"]):
+		"visit":
+			return zeus != null and not zeus.dead and zeus.position.distance_to(who.position) <= 3.0
+		"rich":
+			return offerings >= int(wish["base"]) + 300
+		"statue":
+			return map.room_cells(Rooms.STATUE).size() >= int(wish["base"]) + 4
+		"grove":
+			return map.room_cells(Rooms.GROVE).size() >= int(wish["base"]) + 4
+	return false
+
+func _tick_wishes(delta: float) -> void:
+	if wish.is_empty():
+		_wish_t -= delta
+		if _wish_t <= 0.0:
+			_wish_t = Config.WISH_EVERY
+			if followers.size() >= 3:
+				make_wish()
+		return
+	var who = wish["who"]
+	if not is_instance_valid(who) or who.dead:
+		wish = {}
+		return
+	if wish_granted():
+		for f in followers:
+			if is_instance_valid(f):
+				f.mood = minf(100.0, f.mood + Config.WISH_MOOD_ALL)
+		who.mood = minf(100.0, who.mood + Config.WISH_MOOD_SELF)
+		faith += Config.WISH_FAITH
+		Effects.ring(self, who.position, 2.0, Color(1.0, 0.85, 1.0, 0.9))
+		Sfx.at("chime", who.position)
+		announce("Wish granted! %s is overjoyed, and the whole temple is cheered. +%d Faith." % [who.display_name(), Config.WISH_FAITH], Color(1.0, 0.85, 1.0), who.position)
+		wish = {}
+		return
+	wish["left"] = float(wish["left"]) - delta
+	if float(wish["left"]) <= 0.0:
+		announce("%s's wish went unanswered." % who.display_name(), Color(0.7, 0.7, 0.75))
+		wish = {}
+
+func wish_line() -> String:
+	if wish.is_empty() or not is_instance_valid(wish["who"]):
+		return ""
+	var t := int(wish["left"])
+	return "Wish: %s %s (%d:%02d left)" % [wish["who"].given_name if wish["who"].given_name != "" else wish["who"].display_name(), wish["text"], t / 60, t % 60]
+
 var _friend_t := Config.FRIEND_EVERY
 
 ## Now and then two followers who spend time together become friends (v0.4.299).
@@ -2608,6 +2692,7 @@ func _process(delta: float) -> void:
 	_tick_traps(delta)
 	_tick_omens(delta)
 	_tick_friends(delta)
+	_tick_wishes(delta)
 	_tick_trials(delta)
 	_tick_gifts(delta)
 	_tick_objectives(delta)
@@ -4097,7 +4182,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Every few minutes a follower makes a wish (shown in the panel): a visit from Zeus, more gold, a bigger Grove or a new Statue. Grant it within 3 minutes for +60 Faith and a happier temple. Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
 [b]Research[/b]  You start with the Treasury, Dormitory, Olive Grove, Shrine and Barracks. Followers working in a Shrine discover the rest in turn (Penitentiary, Archery Range, Bronze Door, Sentry Post, Forge, Bridge, Statue), and Cyclopes at the Forge put half their work into the traps (Spikes, Greek Fire, Gorgon's Gaze, Rolling Boulder). The Rooms tab shows what is being researched. Options can unlock everything at once.
 
 [b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.

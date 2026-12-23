@@ -104,6 +104,8 @@ func setup(g: Node) -> void:
 	col.add_child(_offer_bar)
 	_faith_label = _label(_icon_row(col, "faith"), "", 16, FAITH)
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a wish can be long (v0.4.300)
+	_status.custom_minimum_size.x = 10
 	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -527,6 +529,8 @@ func refresh(delta: float) -> void:
 	for a in game.acolytes:
 		if is_instance_valid(a) and not game.hand.has(a) and a.activity().begins_with("Idle"):
 			idle += 1
+	if game.has_method("wish_line") and game.wish_line() != "":
+		_status.text += "\n" + game.wish_line()
 	if idle > 0 and game.acolytes.size() > 0:
 		_status.text += "\n%d Acolyte%s idle: mark rock to dig" % [idle, "" if idle == 1 else "s"]
 	var ch: String = Challenges.status_text(game)

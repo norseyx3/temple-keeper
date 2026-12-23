@@ -339,6 +339,20 @@ func _run() -> void:
 	fa.queue_free()
 	for of in main.followers:
 		of.friend = null
+	# v0.4.300 wishes
+	var wf: Follower = main.followers[0]
+	check(main.make_wish(wf) and main.wish_line().begins_with("Wish: "), "A follower makes a wish: %s" % main.wish_line())
+	main.wish["kind"] = "visit"
+	main.zeus.position = wf.position
+	var wfaith: float = main.faith
+	wf.mood = 40.0
+	main._tick_wishes(0.1)
+	check(main.wish.is_empty() and main.faith >= wfaith + Config.WISH_FAITH - 0.01 and wf.mood >= 74.0, "Granting a wish cheers them up and gives Faith")
+	main.make_wish(wf)
+	main.wish["kind"] = "rich"
+	main.wish["base"] = 1000000
+	main._tick_wishes(Config.WISH_TIME + 1.0)
+	check(main.wish.is_empty(), "An unanswered wish fades")
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

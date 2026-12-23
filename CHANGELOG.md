@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.300: Wishes (iteration)
+- **Wishes:** every few minutes (once you have 3 followers) one of them makes a wish, shown in the side panel with a countdown: a visit from Zeus, 300 more gold in the Treasury, 4 more tiles of Olive Grove, or a new Statue. Grant it within 3 minutes and they're overjoyed, every follower's mood rises, and you get +60 Faith. If not, the wish just fades with no penalty. F1 help explains it.
+- The side panel's status lines now wrap instead of running off the edge.
+
 ## v0.4.299: Friendships (iteration)
 - **Friendships:** followers who spend time close together may become friends ("Nikias the Hoplite and Theano the Oracle have become friends."). Near each other their mood rises a little. If one dies, the other mourns (a mood drop) but swears vengeance and fights with Divine Favor for 12 seconds. Hover a follower to see their friend. Friends are kept in saves, and F1 help explains it.
 
