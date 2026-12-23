@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.302: Two new achievements (iteration)
+- **Two new achievements (24 in all):** *Answered Prayers* for granting 3 wishes in one level, and *Kindred Spirits* for having 3 pairs of friends at once. Icon slots `achievement_wishes` and `achievement_friends` are listed in ART_SPEC.md.
+
 ## v0.4.301: Find the wish (iteration)
 - **Find the wish:** the follower who made a wish shows a pink **Wish** over their head, and clicking the wish line in the side panel moves the camera to them. N (next follower in need) finds them too.
 

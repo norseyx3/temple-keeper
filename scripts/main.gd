@@ -1682,6 +1682,7 @@ func _tick_wishes(delta: float) -> void:
 				f.mood = minf(100.0, f.mood + Config.WISH_MOOD_ALL)
 		who.mood = minf(100.0, who.mood + Config.WISH_MOOD_SELF)
 		faith += Config.WISH_FAITH
+		stats["wishes"] = int(stats.get("wishes", 0)) + 1
 		Effects.ring(self, who.position, 2.0, Color(1.0, 0.85, 1.0, 0.9))
 		Sfx.at("chime", who.position)
 		announce("Wish granted! %s is overjoyed, and the whole temple is cheered. +%d Faith." % [who.display_name(), Config.WISH_FAITH], Color(1.0, 0.85, 1.0), who.position)

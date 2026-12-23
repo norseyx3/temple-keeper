@@ -30,6 +30,8 @@ const LIST := {
 	"far_flung": ["Far Flung", "Send a Tidecaller flying 6 tiles."],
 	"challenger": ["Tested by the Gods", "Win a challenge."],
 	"all_challenges": ["Favoured of Olympus", "Win all five challenges."],
+	"wishes": ["Answered Prayers", "Grant 3 wishes in one level."],
+	"friends": ["Kindred Spirits", "Have 3 pairs of friends at once."],
 }
 
 static var unlocked := {}   # id -> unix time
@@ -93,6 +95,14 @@ static func tick(g: Node) -> void:
 		unlock("crowd", g)
 	if g.offerings >= 5000:
 		unlock("rich", g)
+	if int(g.stats.get("wishes", 0)) >= 3:
+		unlock("wishes", g)
+	var pairs := 0
+	for f in g.followers:
+		if is_instance_valid(f) and is_instance_valid(f.friend):
+			pairs += 1
+	if pairs >= 6:   # each pair counts twice
+		unlock("friends", g)
 	if int(g.stats.get("converted_hearts", 0)) > 0:
 		unlock("convert", g)
 	if int(g.stats.get("enslaved", 0)) > 0:

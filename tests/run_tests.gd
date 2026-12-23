@@ -355,6 +355,10 @@ func _run() -> void:
 	main.wish["base"] = 1000000
 	main._tick_wishes(Config.WISH_TIME + 1.0)
 	check(main.wish.is_empty(), "An unanswered wish fades")
+	main.stats["wishes"] = 3
+	Achievements.tick(main)
+	check(Achievements.unlocked.has("wishes"), "Granting 3 wishes earns Answered Prayers")
+	main.stats["wishes"] = 0
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)
