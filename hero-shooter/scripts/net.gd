@@ -37,6 +37,12 @@ var clock := 0.0
 var off_by := 0.0                      # how far the last correction moved us, for the tests
 var fixes := 0
 var got := 0                           # bytes received
+var watching := false                  # this is a Reel: a recording being shown
+# the recorder: the last seconds of the match, kept in the same form guests receive them
+var tape: Array = []                   # [tick, snapshot, [events]]
+var heard_now: Array = []
+var kills := {}                        # fighter index -> ticks of their kills
+var best := {}                         # the moment worth showing again
 var call_out: PacketPeerUDP
 var call_t := 0.0
 
@@ -200,6 +206,8 @@ func go(roster: Array, mine: int, mode: String, map: String, diff: int) -> void:
 
 func attach(match_: Match) -> void:
 	m = match_; tick = 0
+	tape.clear(); heard_now.clear(); kills.clear(); best = {}
+	m.feed.connect(_judge)
 	if role != HOST: return
 	m.notice.connect(func(t, team): sure("notice", [t, team]))
 	m.feed.connect(func(k, v, _i): sure("feed", [k, v]))
@@ -235,28 +243,40 @@ func want_swap(hero: String) -> void:
 	if Heroes.DATA[hero].role == f.d.role and m.swap(f, hero): people[id].hero = hero
 	else: say.rpc_id(id, "You can only change hero at home or while fallen")
 
+@rpc("any_peer", "call_remote", "reliable")
+func want_ping(at: Vector3, foe: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if role != HOST or m == null or not seats.has(id) or not at.is_finite(): return
+	var f: Fighter = m.fighters[seats[id]]
+	var who: Fighter = m.fighters[foe] if foe in range(m.fighters.size()) else null
+	if who and who.team == f.team: who = null
+	m.ping(f, at.limit_length(200.0), who)
+
 # ---------------------------------------------------------------- events
 ## Called by every effect and sound. True: go ahead and show it here. The host also passes it on.
 static func tell(n: String, args: Array) -> bool:
-	if role == OFF: return true
-	if role == GUEST: return false
-	if one.m and one.seats.size() > 1 and one.loose.size() < 400: one.loose.append([n] + args)
+	if role == GUEST or (args[0] is Match and args[0].remote) or (args[0] is Fighter and args[0].match_.remote): return false
+	if one == null or one.m == null: return true
+	if one.seats.size() > 1 and one.loose.size() < 400: one.loose.append([n] + args)
+	if not Fx.off and one.heard_now.size() < 300: one.heard_now.append(one._pack([n] + args))
 	return true
 
 static func sure(n: String, args: Array) -> void:   # one that must arrive
-	if role == HOST and one.m and one.seats.size() > 1: one._all([n] + args)
+	if role == GUEST or one == null or one.m == null: return
+	if role == HOST and one.seats.size() > 1: one._all([n] + args)
+	if not Fx.off and one.heard_now.size() < 300 and n in ["shot", "gone", "zone", "wall", "nest", "owl", "hound", "light"]: one.heard_now.append(one._pack([n] + args))
 func _all(e: Array) -> void:
 	var b := _pack(e)
 	for p in seats: if p != 1 and people.has(p): happened.rpc_id(p, b)
 
 static func track(n: Node3D, kind: String, args: Array) -> void:   # a thing that guests must see too
-	if role != HOST or one.m == null: return
+	if role == GUEST or one == null or one.m == null: return
 	var id := one.next_id; one.next_id += 1
 	n.set_meta("nid", id); one.nodes[id] = n
 	sure(kind, [id] + args)
 	n.tree_exiting.connect(func(): one.nodes.erase(id); sure("gone", [id]))
 static func bend(n: Node3D, vel: Vector3) -> void:   # it changed course
-	if role == HOST and n.has_meta("nid"): tell("bend", [n.get_meta("nid"), n.global_position, vel])
+	if role != GUEST and n.has_meta("nid"): tell("bend", [n.get_meta("nid"), n.global_position, vel])
 
 func _pack(e: Array) -> PackedByteArray:
 	return var_to_bytes(e.map(func(x):
@@ -274,12 +294,16 @@ func _open(e: Array) -> Array:
 @rpc("authority", "call_remote", "reliable")
 func happened(b: PackedByteArray) -> void:
 	got += b.size()
-	if m: _do(_open(bytes_to_var(b)))
+	if m == null: return
+	if heard_now.size() < 300: heard_now.append(b)
+	_do(_open(bytes_to_var(b)))
 @rpc("authority", "call_remote", "unreliable", 2)
 func shown(b: PackedByteArray) -> void:
 	got += b.size()
 	if m == null: return
-	for e in bytes_to_var(b): _do(_open(bytes_to_var(e)))
+	for e in bytes_to_var(b):
+		if heard_now.size() < 300: heard_now.append(e)
+		_do(_open(bytes_to_var(e)))
 
 func _do(a: Array) -> void:
 	var n: String = a.pop_front()
@@ -300,6 +324,7 @@ func _do(a: Array) -> void:
 		"cue": m.play_cue(a[0], a[1])
 		"map": nodes.clear(); past.clear(); m._enter(a[0])
 		"light": m.point = a[0]; m.arena.light(a[1], a[2], a[3])
+		"ping": if a[0]: m.show_ping(a[0], a[1], a[2])
 		"pack": if a[0] < m.arena.packs.size(): m.arena.packs[a[0]].cd = 12.0; m.arena.packs[a[0]].cup.visible = false
 		"who": m.fighters[a[0]].label = a[1]
 		"hurt": m.me.hurt_by.emit(a[0], a[1], a[2])
@@ -326,8 +351,10 @@ func _do(a: Array) -> void:
 
 # ---------------------------------------------------------------- every tick
 func _physics_process(dt: float) -> void:
-	if m == null or role == OFF: return
+	if m == null: return
 	tick += 1
+	if role != GUEST and not Fx.off and tick % 2 == 0 and m.state != Match.OVER: _keep(tick, _snap())
+	if role == OFF: return
 	if role == HOST: _host_tick()
 	elif m.me: _guest_tick(dt)
 
@@ -385,6 +412,20 @@ static func _gh(s: StreamPeerBuffer) -> Vector3:
 func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 	got += b.size() + own.size()
 	if m == null or m.me == null: return
+	var s := StreamPeerBuffer.new()
+	_keep(_read(b), b)
+	# my own
+	s.data_array = own; var f := m.me
+	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
+	f.ammo = s.get_u8(); f.reloading = s.get_half(); f.draw = s.get_half(); f.fire_cd = s.get_half(); f.faith = s.get_half()
+	for k in ["alt", "shift", "e"]: f.cds[k] = s.get_half()
+	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.hero == "achilles" and f.cmd.alt and f.vars.broken <= 0.0
+	var seed_ := s.get_u32()
+	if nodes.has(seed_) and is_instance_valid(nodes[seed_]): f.vars["seed"] = nodes[seed_]
+	else: f.vars.erase("seed")
+	for n in STATUS: if f.has(n): f.st[n] = [s.get_half(), s.get_half(), null]
+
+func _read(b: PackedByteArray) -> int:   # where everybody is and how the match stands
 	var s := StreamPeerBuffer.new(); s.data_array = b
 	var t := s.get_u32()
 	m.state = s.get_u8(); var fl := s.get_u8(); m.open = fl & 1; m.overtime = fl & 2 != 0; m.clock = s.get_float(); m.total = s.get_float(); m.unlock = s.get_half(); m.point = mini(s.get_u8(), m.arena.points.size() - 1)
@@ -416,16 +457,7 @@ func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 		where.append([pos, yaw, pitch, vel])
 	snaps.append([t, where])
 	if snaps.size() > 20: snaps.pop_front()
-	# my own
-	s.data_array = own; var f := m.me
-	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
-	f.ammo = s.get_u8(); f.reloading = s.get_half(); f.draw = s.get_half(); f.fire_cd = s.get_half(); f.faith = s.get_half()
-	for k in ["alt", "shift", "e"]: f.cds[k] = s.get_half()
-	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.hero == "achilles" and f.cmd.alt and f.vars.broken <= 0.0
-	var seed_ := s.get_u32()
-	if nodes.has(seed_) and is_instance_valid(nodes[seed_]): f.vars["seed"] = nodes[seed_]
-	else: f.vars.erase("seed")
-	for n in STATUS: if f.has(n): f.st[n] = [s.get_half(), s.get_half(), null]
+	return t
 
 func _guest_tick(_dt: float) -> void:
 	# say what I am doing. The last three ticks go along in case one gets lost
@@ -441,7 +473,9 @@ func _guest_tick(_dt: float) -> void:
 		s.put_u32(e[0]); s.put_u8(b); s.put_half(x.move.x); s.put_half(x.move.y); s.put_float(x.yaw); s.put_float(x.pitch); _v3(s, x.aim_at)
 	press.rpc_id(1, s.data_array)
 	_settle(f)
-	# everyone else, a moment late
+	_others(f)
+
+func _others(f: Fighter) -> void:   # everyone else, a moment late
 	if snaps.is_empty(): return
 	var want: float = snaps[-1][0] - DELAY
 	if absf(want - clock) > 30.0: clock = want
@@ -451,14 +485,14 @@ func _guest_tick(_dt: float) -> void:
 	var k := clampf((clock - a[0]) / maxf(z[0] - a[0], 1.0), 0.0, 1.0)
 	for i in m.fighters.size():
 		var o := m.fighters[i]
-		if o == f and not led(f) or not o.alive or i >= a[1].size(): continue
+		if o == f and not led(f) and not watching or not o.alive or i >= a[1].size(): continue
 		var p: Array = a[1][i]; var q: Array = z[1][i]
 		var jump: bool = p[0].distance_to(q[0]) > 3.5
 		var at: Vector3 = q[0] if jump else p[0].lerp(q[0], k)
 		var far := at.distance_to(o.global_position) > 3.0
 		o.global_position = at; o.velocity = p[3].lerp(q[3], k)
 		if far: o.reset_physics_interpolation()
-		if o != f: o.cmd.yaw = lerp_angle(p[1], q[1], k); o.cmd.pitch = lerpf(p[2], q[2], k)
+		if o != f or watching: o.cmd.yaw = lerp_angle(p[1], q[1], k); o.cmd.pitch = lerpf(p[2], q[2], k)
 
 static func led(f: Fighter) -> bool: return f.has("charm") or f.has("lure")   # someone else is moving me
 
@@ -498,3 +532,24 @@ func press(b: PackedByteArray) -> void:
 		if not c.move.is_finite() or not is_finite(c.yaw) or not is_finite(c.pitch) or not c.aim_at.is_finite(): return
 		c.seq = q
 		if q > f.heard and f.pilot.size() < 20: f.heard = q; f.pilot.append(c)
+
+# ---------------------------------------------------------------- the highlight
+func _keep(t: int, b: PackedByteArray) -> void:
+	tape.append([t, b, heard_now]); heard_now = []
+	if tape.size() > 420: tape.pop_front()
+	if best and not best.has("tape") and t >= best.to: _cut()
+
+func _judge(killer, victim, _info) -> void:   # most falls in quick succession wins; a tie goes to the later one
+	if killer == null or killer == victim or tape.is_empty(): return
+	var i := m.fighters.find(killer); var t: int = tape[-1][0]
+	var k: Array = kills.get(i, []); k.append(t); kills[i] = k
+	k = k.filter(func(x): return t - x < 60 * 7)
+	if best and best.n > k.size(): return
+	if best and not best.has("tape") and best.who != i: _cut()
+	best = {"who": i, "n": k.size(), "from": k[0] - 150, "to": t + 80, "at": t, "map": m.arena.id}
+
+func _cut() -> void: best["tape"] = tape.filter(func(x): return x[0] >= best.from and x[0] <= best.to)
+
+func highlight() -> Dictionary:   # call when the match is over
+	if best and not best.has("tape"): _cut()
+	return best if best and best.n >= 2 and best.tape.size() > 60 else {}

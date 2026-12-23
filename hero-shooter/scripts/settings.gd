@@ -4,6 +4,8 @@ static var sens := 1.0
 static var fov := 95.0           # sideways, in degrees
 static var volume := 0.8
 static var invert := false
+static var stick := 1.0
+static var music := 0.6
 static var shake := true
 static var numbers := true
 static var difficulty := 1
@@ -13,11 +15,16 @@ static var mode := "koth"
 static var map := ""
 static var address := ""
 static var name := "You"
-const KEYS := ["sens", "fov", "volume", "invert", "shake", "numbers", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
+const KEYS := ["sens", "stick", "music", "fov", "volume", "invert", "shake", "numbers", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
 static var binds := {}           # action -> [type, code]
-const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["reload", "Reload"], ["score", "Scoreboard"], ["swap", "Change hero"]]
+const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["reload", "Reload"], ["score", "Scoreboard"], ["swap", "Change hero"], ["ping", "Ping"], ["help", "Show abilities"]]
 const DEFAULTS := {"forward": ["key", KEY_W], "back": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "jump": ["key", KEY_SPACE], "fire": ["mouse", MOUSE_BUTTON_LEFT], "alt": ["mouse", MOUSE_BUTTON_RIGHT],
-	"shift": ["key", KEY_SHIFT], "e": ["key", KEY_E], "q": ["key", KEY_Q], "reload": ["key", KEY_R], "score": ["key", KEY_TAB], "swap": ["key", KEY_H]}
+	"shift": ["key", KEY_SHIFT], "e": ["key", KEY_E], "q": ["key", KEY_Q], "reload": ["key", KEY_R], "score": ["key", KEY_TAB], "swap": ["key", KEY_H], "ping": ["mouse", MOUSE_BUTTON_MIDDLE], "help": ["key", KEY_F1]}
+# a controller works alongside: [button] or [axis, direction]
+const PAD := {"forward": [JOY_AXIS_LEFT_Y, -1.0], "back": [JOY_AXIS_LEFT_Y, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "alt": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"jump": [JOY_BUTTON_A], "shift": [JOY_BUTTON_LEFT_SHOULDER], "e": [JOY_BUTTON_RIGHT_SHOULDER], "q": [JOY_BUTTON_Y], "reload": [JOY_BUTTON_X], "score": [JOY_BUTTON_BACK], "swap": [JOY_BUTTON_DPAD_UP], "ping": [JOY_BUTTON_B], "help": [JOY_BUTTON_DPAD_DOWN]}
+const PAD_NAMES := {"fire": "RT", "alt": "LT", "jump": "A", "shift": "LB", "e": "RB", "q": "Y", "reload": "X", "score": "Back", "swap": "Up", "ping": "B", "help": "Down"}
+static var pad := false          # the last thing touched was a controller
 const PATH := "user://settings.cfg"
 
 static func load_all() -> void:
@@ -48,8 +55,12 @@ static func apply() -> void:
 			var e := InputEventKey.new(); e.physical_keycode = b[1]; InputMap.action_add_event(a, e)
 		else:
 			var e := InputEventMouseButton.new(); e.button_index = b[1]; InputMap.action_add_event(a, e)
+		if PAD.has(a):
+			if PAD[a].size() == 1: var e := InputEventJoypadButton.new(); e.button_index = PAD[a][0]; e.device = -1; InputMap.action_add_event(a, e)
+			else: var e := InputEventJoypadMotion.new(); e.axis = PAD[a][0]; e.axis_value = PAD[a][1]; e.device = -1; InputMap.action_add_event(a, e); InputMap.action_set_deadzone(a, 0.25)
 
 static func key_name(a: String) -> String:
+	if pad and PAD_NAMES.has(a): return PAD_NAMES[a]
 	var b: Array = binds.get(a, DEFAULTS.get(a, ["key", 0]))
 	if b[0] == "mouse": return {1: "LMB", 2: "RMB", 3: "MMB"}.get(b[1], "M%d" % b[1])
 	return OS.get_keycode_string(b[1])

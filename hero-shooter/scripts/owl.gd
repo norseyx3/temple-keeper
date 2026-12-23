@@ -3,7 +3,7 @@ extends Node3D
 ## Xibalba's messenger owl: finds its friend wherever they stand, then mends them.
 var f: Fighter
 var who: Fighter
-var left := 90.0
+var left := 100.0
 var t := 0.0
 var wings: Array[Node3D] = []
 
@@ -28,6 +28,6 @@ func _physics_process(dt: float) -> void:
 	global_position = global_position.move_toward(goal, dt * 26.0)
 	wings[0].rotation.z = sin(t * 22.0) * 0.7; wings[1].rotation.z = -sin(t * 22.0) * 0.7
 	if far < 2.0:
-		var x := minf(left, dt * 45.0)
+		var x := minf(left, dt * 50.0)
 		left -= x; who.heal(x, f)
 		if left <= 0.0: Fx.burst(f.match_, global_position, Color(0.7, 0.88, 0.45), 8, 2.0); queue_free()

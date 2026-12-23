@@ -75,11 +75,29 @@ func _hands() -> void:
 	src.queue_free()
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not locked: return
+	if locked and e.is_action_pressed("ping"): _ping()
+
+func _input(e: InputEvent) -> void:   # before any menu can take it
+	if not locked or m.watched: return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := 0.0022 * Settings.sens * (0.75 if f.draw > 0.6 else 1.0)
 		yaw = wrapf(yaw - e.relative.x * s, -PI, PI)
 		pitch = clampf(pitch - e.relative.y * s * (-1.0 if Settings.invert else 1.0), -1.5, 1.5)
+
+func _stick(dt: float) -> void:   # aim with a controller: gentle near the middle, and slower while a foe is under the crosshair
+	if not locked or m.watched: return
+	var v := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if v.length() < 0.14: return
+	v = v.normalized() * pow(clampf((v.length() - 0.14) / 0.84, 0, 1), 1.7) * Settings.stick * dt
+	if f.alive and Kits.aimed_foe(f, 40.0, 0.995): v *= 0.55
+	yaw = wrapf(yaw - v.x * 4.2, -PI, PI)
+	pitch = clampf(pitch - v.y * 2.8 * (-1.0 if Settings.invert else 1.0), -1.5, 1.5)
+
+func _ping() -> void:   # show friends what I am looking at
+	var from := cam.global_position; var to := from + look() * 120.0
+	var foe := Kits.aimed_foe(f, 60.0, 0.996) if f.alive else null
+	var w := m.wall(from, to)
+	if foe or w: m.ask_ping(f, foe.global_position if foe else w.position, foe)
 
 func look() -> Vector3: return Vector3(-sin(yaw) * cos(pitch), sin(pitch), -cos(yaw) * cos(pitch))
 
@@ -103,6 +121,7 @@ func fired() -> void: kick = 1.0
 
 func _process(dt: float) -> void:
 	if shown != f.hero: _hands()
+	_stick(dt)
 	f.slip *= exp(-dt * 14.0)
 	var at := f.get_global_transform_interpolated().origin + f.slip
 	cam.fov = lerpf(cam.fov, Settings.fov + (6.0 if f.dash_t > 0.0 or f.has("haste") else 0.0) - f.draw * 8.0, 1.0 - exp(-dt * 12.0))

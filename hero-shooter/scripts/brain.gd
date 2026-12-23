@@ -62,6 +62,7 @@ func _look() -> void:
 		var r: float = o.global_position.distance_to(f.global_position)
 		var s: float = -r * 1.2 - o.hp * 0.05
 		if o == foe: s += 6.0
+		if m.pings and m.called(f.team, o): s += 14.0
 		if o.d.role == "Support": s += 1.5
 		if o.has("invuln") or o.has("immortal"): s -= 30.0
 		if o.has("sleep"): s -= 12.0

@@ -10,7 +10,7 @@ var wins := {}
 var stats := {}
 var sides := [0, 0]
 var tick := 0
-var budget := 55.0               # real seconds; a match cut short still counts for the averages
+var budget := float(OS.get_environment("SIM_SECS")) if OS.has_environment("SIM_SECS") else 55.0               # real seconds; a match cut short still counts for the averages
 var times: Array = []
 
 func _initialize() -> void:

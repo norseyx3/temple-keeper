@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.3.0 (2026-12-23 16:56 UTC): The mouse works, and F1
+- Fixed: moving the mouse did not turn the camera. An invisible full-screen panel was swallowing the mouse.
+- F1 in a match shows your hero's abilities, with keys and cooldowns. The match goes on behind it; F1 or Esc closes it.
+- Highlight of the match: the best run of kills is shown again at the end through that fighter's eyes, with the last blow in slow motion.
+- Pings: press the middle mouse button to show friends a spot or a foe. Bots on your side go for the foe you point out.
+- Controller support, with its own aim speed in Options.
+- Music for the title, each kind of place and overtime, made by code. Swap in your own files in art/music.
+- Balance, from 25 bot matches: Poseidon is weaker; Hades, Atalanta, Persephone's healing and Ah Puch's owl are stronger.
+
 ## v0.2.0 (2026-12-23 12:46 UTC): Play with friends
 - Play with friends: one person hosts, up to nine join, and bots fill the empty places. Works in King of the Hill and Flashpoint.
 - Matches on the same network show up in a list by themselves. Friends elsewhere type the host's address (the host's router has to let UDP port 24545 through, or use a private network such as Tailscale).

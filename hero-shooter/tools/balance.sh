@@ -1,7 +1,7 @@
 #!/bin/bash
 # balance.sh N : 4 processes x N matches, merged table
-cd /home/user/temple-keeper/hero-shooter; rm -f /tmp/b*.json
-for i in 1 2 3 4; do M=$([ $((i%2)) = 0 ] && echo koth || echo flash); SIM_OUT=/tmp/b$i.json /tmp/run.sh ${T:-115} --headless --fixed-fps 60 --script res://tests/sim.gd -- $1 $M ${D:-1} > /tmp/sim$i.log & done; wait
+cd "$(dirname "$0")/.."; rm -f /tmp/b*.json
+for i in 1 2 3 4; do M=$([ $((i%2)) = 0 ] && echo koth || echo flash); SIM_OUT=/tmp/b$i.json tools/run.sh ${T:-115} --headless --fixed-fps 60 --script res://tests/sim.gd -- $1 $M ${D:-1} > /tmp/sim$i.log & done; wait
 grep -hE "ERROR|scripts/" /tmp/sim?.log | sort | uniq -c | head
 python3 - <<'P'
 import json,glob

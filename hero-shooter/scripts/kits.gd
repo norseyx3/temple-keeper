@@ -566,7 +566,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				if was and is_instance_valid(v.bloom) and v.bloom.alive and v.bloom.center().distance_to(f.center()) < 19.0 and m.sees(f.head_pos(), v.bloom.center()): t = v.bloom
 				else: t = aimed(f, 17.0, 0.9, f.team)
 			if t:
-				v["bloom"] = t; t.heal(65.0 * dt, f)
+				v["bloom"] = t; t.heal(75.0 * dt, f)
 				Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.06)
 				if not was: Sfx.at(m, "bloom", f.global_position, -8)
 			elif was: v.erase("bloom")

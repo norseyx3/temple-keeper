@@ -22,9 +22,21 @@ func _ready() -> void:
 				var mm: Match = main.m
 				if a[0] == "act": mm.clock = 9.9; mm.unlock = 0.1
 				await run(float(a[3]), a[1])
-				if a.size() > 4:
+				if a.size() > 4 and a[4] == "help": main.hud.show_help = true; await wait(2)
+				elif a.size() > 4:
 					Input.action_press(a[4]); await run(float(a[5]) if a.size() > 5 else 0.15, "")
+				if mm.me and OS.has_environment("AGON_PING"): var fo: Array = mm.foes(0); mm.show_ping(mm.me, mm.altar_at(), null); mm.show_ping(mm.friends(0)[-1], Vector3.ZERO, fo[0] if fo else null); await run(0.5, "")
 				await wait(2)
+			"reel":   # reel:mode:seconds : play a while, end the match, show the highlight
+				Settings.mode = a[1]; main.force_map = ""; main.begin("hyacinthus"); main.m.clock = 9.9; main.m.unlock = 0.1
+				await run(float(a[2]), "x"); print("best ", main.net.best.get("n"), " by ", main.net.best.get("who"), " tape ", main.net.tape.size())
+				main.m.finish(0)
+				RenderingServer.render_loop_enabled = false
+				for k in 60 * 60:
+					await get_tree().physics_frame
+					if main.reel and main.reel.tick > main.reel.what.at - 6: break
+				RenderingServer.render_loop_enabled = true; await wait(3)
+				if a.size() > 3 and main.reel: main.reel.stop_now(); await wait(5)
 			"watch":
 				Settings.mode = a[1]; main.force_map = a[4] if a.size() > 4 else ""; main.begin("zeus", true)
 				var c := Camera3D.new(); main.m.add_child(c); c.fov = 60

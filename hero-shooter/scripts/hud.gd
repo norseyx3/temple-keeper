@@ -14,6 +14,7 @@ var kill_name := ""
 var hurts: Array = []            # [from, age]
 var t := 0.0
 var show_score := false
+var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
 const ROMAN := ["I", "II", "III"]
 const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury"}
@@ -72,6 +73,7 @@ func _draw() -> void:
 	if f.alive: _aim(); _me()
 	else: _dead()
 	_top(); _feed(); _notes(); _hurt()
+	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
 
 func _spot(at: Vector3) -> Vector2:   # INF when behind
@@ -83,6 +85,22 @@ func _world() -> void:
 	# the altar marker
 	if m.mode != "range": _marker()
 	_people(cam)
+	_pings()
+
+func _pings() -> void:
+	for g in m.pings:
+		if g.f.team != f.team: continue
+		var foe: bool = g.foe != null and is_instance_valid(g.foe)
+		var at: Vector3 = g.foe.get_global_transform_interpolated().origin + Vector3.UP * (g.foe.d.h + 1.0) if foe else g.at + Vector3.UP * 0.4
+		var s := _spot(at)
+		if s == Vector2.INF: continue
+		s = s.clamp(Vector2(60, 110), size - Vector2(60, 160))
+		var c := Color(1, 0.45, 0.35) if foe else Color(1, 0.88, 0.45); c.a = minf(1.0, g.t)
+		var k := 1.0 + maxf(0.0, g.t - 4.6) * 3.0
+		draw_colored_polygon(PackedVector2Array([s + Vector2(0, 0), s + Vector2(-9, -16) * k, s + Vector2(0, -26) * k, s + Vector2(9, -16) * k]), Color(0, 0, 0, 0.5 * c.a))
+		draw_polyline(PackedVector2Array([s, s + Vector2(-9, -16) * k, s + Vector2(0, -26) * k, s + Vector2(9, -16) * k, s]), c, 3)
+		txt(s + Vector2(0, -34), g.foe.d.name if foe else "%s: here" % (g.f.label if g.f != f else "You"), 15, c, 1)
+		txt(s + Vector2(0, 18), "%d m" % int(f.global_position.distance_to(at)), 13, c, 1)
 
 func _marker() -> void:
 	var a := m.altar_at() + Vector3.UP * 3.2
@@ -225,7 +243,7 @@ func _me() -> void:
 		if not on and not again: txt(r.get_center() + Vector2(0, 9), "%d" % ceili(cd), 26, Color.WHITE, 1)
 		txt(r.get_center() + Vector2(0, 50), Settings.key_name(slot), 14, Look.CREAM, 1)
 		x -= 72
-	if m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero" % Settings.key_name("swap"), 17, Look.CREAM, 1)
+	if m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero      %s  Abilities" % [Settings.key_name("swap"), Settings.key_name("help")], 17, Look.CREAM, 1)
 
 func _top() -> void:
 	if m.mode == "range": txt(Vector2(size.x * 0.5, 50), "Practice range.  %s  Change hero" % Settings.key_name("swap"), 20, Look.CREAM, 1); return
@@ -307,6 +325,27 @@ func _dead() -> void:
 	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), ("to %s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "to %s, who fell too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72 + 32), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
+
+func _help() -> void:
+	var slots := ["fire", "alt", "shift", "e", "q", "passive"].filter(func(s): return f.d.has(s))
+	var w := 760.0; var row := 74.0; var tall := 112.0 + row * slots.size()
+	var o := (size - Vector2(w, tall)) * 0.5 - Vector2(0, 10)
+	draw_rect(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9)); draw_rect(Rect2(o, Vector2(w, tall)), f.d.color, false, 2)
+	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
+	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
+	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
+	var y := o.y + 100
+	for s in slots:
+		var a: Dictionary = f.d[s]
+		var r := Rect2(Vector2(o.x + 28, y), Vector2(56, 56))
+		draw_rect(r, Color(f.d.color.darkened(0.6), 0.9)); draw_rect(r, f.d.color, false, 2)
+		if s in Heroes.SLOTS: Icons.draw(self, f.hero, s, r.get_center() - Vector2(0, 6), 17, Color.WHITE); txt(r.get_center() + Vector2(0, 24), Settings.key_name(s), 13, Look.GOLD, 1)
+		else: txt(r.get_center() + Vector2(0, 7), "Always" if s == "passive" else Settings.key_name(s), 14 if s == "passive" else 20, Look.GOLD, 1)
+		txt(Vector2(o.x + 102, y + 17), a.name, 20, f.d.color.lightened(0.4))
+		var note := "ultimate" if s == "q" else ("%s s" % String.num(a.cd, 1).trim_suffix(".0") if a.get("cd", 0.0) > 0.0 else "")
+		if note: txt(Vector2(o.x + w - 28, y + 17), note, 15, Look.CREAM, 2)
+		draw_multiline_string(Look.font, Vector2(o.x + 102, y + 38), a.text, HORIZONTAL_ALIGNMENT_LEFT, w - 130, 16, 2, Look.CREAM)
+		y += row
 
 func _scores(o: Vector2) -> void:
 	board(self, o, m, f)

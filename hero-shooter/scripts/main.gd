@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.2.0"
+const VERSION := "0.3.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -15,6 +15,7 @@ var turn := 0.0
 var in_menu := true
 var swapping := false
 var net: Net
+var reel: Reel
 var picking := Callable()        # set while choosing a hero for a lobby
 var force_map := ""              # play one named arena (tests, map making)
 
@@ -24,15 +25,18 @@ func _ready() -> void:
 	Look.portraits(self)
 	ui = CanvasLayer.new(); add_child(ui)
 	pick = Settings.hero
+	Music.one = Music.new(); add_child(Music.one)
 	net = Net.new(); net.name = "Net"; net.main = self; add_child(net)
 	net.left.connect(func(why): leave(); friends(why))
 	if OS.has_environment("AGON_NET"): add_child(load("res://tests/net.gd").new()); return
+	if OS.has_environment("AGON_MOUSE"): add_child(load("res://tests/mouse.gd").new()); return
 	if OS.has_environment("AGON_SHOT"): add_child(load("res://tests/shots.gd").new()); return
 	title()
 
 func clear() -> void:
 	if page: page.queue_free()
-	page = Control.new(); page.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(page)
+	page = Control.new(); page.mouse_filter = Control.MOUSE_FILTER_IGNORE   # or it swallows the mouse and the view cannot turn
+	page.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(page)
 
 func place(c: Control, preset: int, off := Vector2.ZERO) -> Control:
 	page.add_child(c)
@@ -146,6 +150,9 @@ func show_hero() -> void:
 		var t := Look.label(d[s].text, 17, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 650; v.add_child(t)
 
 func _process(dt: float) -> void:
+	if m == null: Music.play("title")
+	elif m.state == Match.OVER: Music.play("title" if reel == null else m.arena.info.get("theme", "olympus"))
+	else: Music.play("overtime" if m.overtime else m.arena.info.get("theme", "olympus"))
 	if is_instance_valid(stage): turn += dt * 0.35; stage.rotation.y = turn
 
 func _go() -> void:
@@ -177,6 +184,7 @@ func begin(hero: String, spectate := false) -> void:
 	clear(); in_menu = false; over = false
 	m = Match.new(); add_child(m)
 	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map if force_map != "" else (Settings.map if Settings.mode != "range" else ""))
+	net.attach(m)
 	if spectate: return
 	_take_part()
 
@@ -197,9 +205,14 @@ func _take_part() -> void:
 
 func leave(quit_net := false) -> void:
 	if quit_net and Net.role != Net.OFF: net.stop()
+	if is_instance_valid(reel): reel.queue_free()
+	reel = null; net.m = null
 	if hud and is_instance_valid(hud): hud.queue_free()
 	Fx.numbers = Callable()
-	if m: m.queue_free(); m = null; player = null; hud = null
+	if m:
+		if m.is_inside_tree(): m.queue_free()
+		else: m.free()
+	m = null; player = null; hud = null
 	get_tree().paused = false
 
 func resume() -> void:
@@ -224,6 +237,10 @@ func _ended(win: int) -> void:
 	if m == null: return
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	hud.visible = false
+	var h_ := net.highlight()
+	if h_:
+		await _show_again(h_, m.fighters.map(func(f): return [f.hero, f.team, f.label]))
+		if m == null: return
 	var b: Control = load("res://scripts/end_board.gd").new(); b.set("mm", m); page.add_child(b)
 	var t := Look.label("Victory" if good else "Defeat", 76, Look.GOLD if good else Color(0.9, 0.5, 0.45), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 36))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
@@ -232,12 +249,33 @@ func _ended(win: int) -> void:
 	else: h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
 	place(h, Control.PRESET_CENTER_BOTTOM, Vector2(0, -50))
 
+func _show_again(h: Dictionary, roster: Array) -> void:   # the highlight, then back to the board
+	var who: Fighter = m.fighters[h.who]; var mine := m
+	net.m = null; remove_child(m)      # the old fight must not share the ground with the recording
+	page.visible = true
+	reel = Reel.new(); add_child(reel); reel.play(h, roster, m.me.team)
+	var v: Container = VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
+	v.add_child(Look.label("Highlight of the match", 40, Look.GOLD, Look.title_font))
+	v.add_child(Look.label("%s as %s: %d in a row" % [who.label, who.d.name, h.n], 24, Look.CREAM, Look.bold))
+	v.add_child(Look.label("%s to skip" % Settings.key_name("jump"), 16, Look.CREAM))
+	var pan := Look.panel(16); pan.add_child(v); v = pan
+	place(v, Control.PRESET_BOTTOM_LEFT, Vector2(60, -50))
+	var r := reel
+	await r.over
+	if is_instance_valid(v): v.queue_free()
+	if m != mine: return
+	var bg := ColorRect.new(); bg.color = Color(0.07, 0.07, 0.12); bg.set_anchors_preset(Control.PRESET_FULL_RECT); page.add_child(bg)
+	r.queue_free()
+
 func _unhandled_input(e: InputEvent) -> void:
+	if is_instance_valid(reel) and not reel.ended and (e.is_action_pressed("jump") or e.is_action_pressed("ui_cancel")): reel.stop_now(); return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.apply(); Settings.save()
 		if e.keycode == KEY_ESCAPE and m and not over:
 			if in_menu: resume()
+			elif hud and hud.show_help: hud.show_help = false
 			else: pause()
+	if m and not over and not in_menu and e.is_action_pressed("help") and hud: hud.show_help = not hud.show_help
 	if m and not over and not in_menu and e.is_action_pressed("swap"):
 		if not m.me.alive or m.mode == "range" or m.arena.in_spawn(m.me.global_position, m.me.team): select(true)
 		else: m.notice.emit("You can change hero at home or while fallen", -1)
@@ -256,10 +294,12 @@ func options(back: Callable) -> void:
 		var l := Look.label(text, 19); l.custom_minimum_size.x = 230; h.add_child(l)
 		var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = step; s.custom_minimum_size = Vector2(300, 28); s.value = Settings.new().get(k); h.add_child(s)
 		var n := Look.label(show.call(s.value), 19, Look.GOLD); n.custom_minimum_size.x = 70; h.add_child(n)
-		s.value_changed.connect(func(x): Settings.new().set(k, x); n.text = show.call(x); Sfx.vol = Settings.volume)
+		s.value_changed.connect(func(x): Settings.new().set(k, x); n.text = show.call(x); Sfx.vol = Settings.volume; Music.level())
 		v.add_child(h)
 	slide.call("Mouse speed", "sens", 0.1, 4.0, 0.05, func(x): return "%.2f" % x)
+	slide.call("Controller aim speed", "stick", 0.3, 2.5, 0.05, func(x): return "%.2f" % x)
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
+	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
@@ -278,6 +318,13 @@ func _rebind(a: String, b: Button) -> void:
 	await get_tree().process_frame
 	binding = a; bind_button = b
 func _input(e: InputEvent) -> void:
+	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): Settings.pad = true
+	elif e is InputEventMouseMotion or e is InputEventKey or e is InputEventMouseButton: Settings.pad = false
+	if Settings.pad and in_menu and page and get_viewport().gui_get_focus_owner() == null:   # give the controller somewhere to start
+		for b: Button in page.find_children("*", "Button", true, false): if not b.disabled and b.is_visible_in_tree(): b.grab_focus(); break
+	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START and m and not over:
+		if in_menu: resume()
+		else: pause()
 	if binding == "": return
 	if e is InputEventKey and e.pressed: Settings.binds[binding] = ["key", e.physical_keycode if e.physical_keycode else e.keycode]
 	elif e is InputEventMouseButton and e.pressed: Settings.binds[binding] = ["mouse", e.button_index]

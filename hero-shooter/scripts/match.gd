@@ -126,12 +126,32 @@ func post(f: Fighter) -> Vector3:   # where a fighter comes back
 
 func altar_at() -> Vector3: return arena.points[point]
 
+## Pings: {f, at, foe, t}. A friend's mark on the world, for five seconds.
+var pings: Array = []
+var watched := false             # a recording, nobody steers it
+var ping_wait := {}
+func ask_ping(f: Fighter, at: Vector3, foe) -> void:
+	if remote: Net.one.want_ping.rpc_id(1, at, fighters.find(foe))
+	else: ping(f, at, foe)
+func ping(f: Fighter, at: Vector3, foe) -> void:
+	if total - ping_wait.get(f, -9.0) < 0.6: return
+	ping_wait[f] = total
+	Net.sure("ping", [f, at, foe]); show_ping(f, at, foe)
+func show_ping(f: Fighter, at: Vector3, foe) -> void:
+	pings = pings.filter(func(p): return p.f != f)
+	pings.append({"f": f, "at": at, "foe": foe, "t": 5.0})
+	if me and f.team == me.team: Sfx.ui("chime", -10.0, 1.4 if foe else 1.0)
+func called(team: int, foe: Fighter) -> bool:   # has a friend pointed this foe out?
+	return pings.any(func(p): return is_instance_valid(p.foe) and p.foe == foe and p.f.team == team)
+
 func cue(n: String, team := -1) -> void:
 	Net.sure("cue", [n, team]); play_cue(n, team)
 func play_cue(n: String, team: int) -> void:
 	Sfx.ui(n if n != "taken" else ("altar_good" if me and me.team == team else "altar_bad"))
 
 func _physics_process(dt: float) -> void:
+	for p in pings: p.t -= dt
+	pings = pings.filter(func(p): return p.t > 0.0 and not (p.foe and (not is_instance_valid(p.foe) or not p.foe.alive)))
 	if remote: return
 	clock += dt; total += dt
 	match state:
