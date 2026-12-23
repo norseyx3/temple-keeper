@@ -7,7 +7,7 @@ None of the floors here come from Temple Keeper. They are drawn by this game, so
 ## Trying a picture in the game
 
 1. Unzip the game. Beside `BloomBelow.exe` there is a folder called `art`.
-2. Unzip `art_templates.zip` somewhere else. It holds the game's own 356 drawings as PNGs, with the right names, sizes and folders.
+2. Unzip `art_templates.zip` somewhere else. It holds the game's own 338 drawings as PNGs, with the right names, sizes and folders.
 3. Copy one you want to change into the same place in `art`. For example `art/people/sappho.png`.
 4. Paint over it and save.
 5. Start the game. If it is already running, press **F5** and it reads the folder again.

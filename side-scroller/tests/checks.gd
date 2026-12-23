@@ -104,6 +104,11 @@ func _run() -> void:
 	var said: String = "\n".join(art.report())
 	ok(said.contains("NOT USED  foes/mourner_typo") and said.contains("STRETCHED tiles/top") and said.count("ok  ") == 4, "the check names what's wrong")
 	await at("meadow", 23, 25)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_F5
+	key.pressed = true
+	main.ui._input(key)
+	ok(FileAccess.file_exists(dir.path_join("_check.txt")) and main.ui.small.begins_with("Art read again: 4 fine, 2"), "F5 reads the folder again (%s)" % main.ui.small)
 	await wait(20)
 	art.folder = "/nowhere"
 	art.reload()
