@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.306: Sacrifice (iteration)
+- **Sacrifice your followers:** pick up one of your followers and press **X** (the Sell key) to cash them in for Faith: 40 per level, so seasoned ones are worth more. A bolt of lightning strikes by Zeus, and everyone else's mood dips a little as they pretend not to notice. In Zeus's voice: "A Hoplite is offered up to Zeus. It was that or a raise." The side panel shows the price while you hold one, and F1 help explains it.
+
 ## v0.4.305: Zeus doesn't care (iteration)
 Hya's direction: the player is a god and sees followers as fodder, in a funny way.
 - **No more names:** ordinary followers are just "a Hoplite" again. Zeus can't be bothered to learn names. Renaming (F2) and the Rename buttons are gone. The Roster lists followers by kind, level, kills and mood only. Only Heroes keep their grand names, and the end screen lists just the **Fallen Heroes**.

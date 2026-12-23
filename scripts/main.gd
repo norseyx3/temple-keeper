@@ -2455,6 +2455,31 @@ func ransom(e: Enemy) -> int:
 	announce("Poseidon paid %d gold to ransom a %s.%s" % [gold, e.kind_name(), "" if got == gold else " (storage full: %d kept)" % got], Color(1.0, 0.85, 0.4), at)
 	return got
 
+## Holding one of your own followers, press X: Zeus "cashes them in" for Faith (v0.4.306).
+## Worth more the more seasoned they were. The others pretend not to notice (a small mood dip).
+func sacrifice(f: Follower) -> int:
+	if not is_instance_valid(f) or f.dead:
+		return 0
+	var gain := Config.SACRIFICE_FAITH * f.level
+	faith += gain
+	stats["sacrificed"] = int(stats.get("sacrificed", 0)) + 1
+	var at: Vector3 = zeus.position if zeus and not zeus.dead else GameMap.cell_to_world(map.throne_cells[4])
+	Effects.lightning(self, at)
+	Sfx.at("thunderclap", at, -4.0)
+	var pal: Follower = f.friend
+	if is_instance_valid(pal):
+		pal.friend = null
+	hand.erase(f)
+	followers.erase(f)
+	map.free_bed(f)
+	f._release()
+	f.queue_free()
+	for o in followers:
+		if is_instance_valid(o):
+			o.mood = maxf(1.0, o.mood - Config.SACRIFICE_MOOD)
+	announce("%s  +%d Faith." % [Gods.line("sacrifice", [f.display_name()]), gain], Color(0.75, 0.85, 1.0), at)
+	return gain
+
 func offer_captive(e: Enemy, c: Vector2i) -> int:
 	## A captive laid on a Shrine is offered up to Zeus for Faith (v0.4.115).
 	var gain: int = int(Config.OFFER_FAITH * enemy_scale())
@@ -3076,7 +3101,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				if last_room_tool >= 0 and room_tool != last_room_tool:
 					set_room_tool(last_room_tool)
 			"overlay": toggle_room_overlay()
-			"sell": set_room_tool(Rooms.SELL)
+			"sell":
+				if not hand.is_empty() and hand.back() is Follower:
+					sacrifice(hand.back())   # holding a follower, X "sells" them to Zeus (v0.4.306)
+				else:
+					set_room_tool(Rooms.SELL)
 
 var last_room_tool := -1
 var _achieve_in := 3.0
@@ -4239,7 +4268,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive, build rooms, repel a raid). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
 
-[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. Holding one of your followers, press X to sacrifice them for Faith (40 per level; the others pretend not to notice). Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.

@@ -600,6 +600,8 @@ func refresh(delta: float) -> void:
 	for item in game.hand:
 		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))
 	_hand_label.text = "In hand: " + (", ".join(names) if not names.is_empty() else "nothing")
+	if not game.hand.is_empty() and game.hand.back() is Follower:
+		_hand_label.text += "\n%s: sacrifice the last one (+%d Faith)" % [Keys.label("sell"), Config.SACRIFICE_FAITH * game.hand.back().level]
 	_map_timer -= delta
 	if _map_timer <= 0.0:
 		_map_timer = 0.25

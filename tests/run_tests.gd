@@ -349,6 +349,12 @@ func _run() -> void:
 	wf.mood = 50.0
 	main._tick_wishes(Config.WISH_TIME + 1.0)
 	check(main.wish.is_empty() and wf.mood < 50.0, "An ignored prayer fades and they sulk")
+	var sf_v: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home)
+	sf_v.set_level(3, 0.0)
+	main.hand.append(sf_v)
+	var sf_faith: float = main.faith
+	var sf_n: int = main.followers.size()
+	check(main.sacrifice(sf_v) == 120 and main.faith >= sf_faith + 119.0 and main.followers.size() == sf_n - 1 and not main.hand.has(sf_v), "Sacrificing a level 3 follower gives 120 Faith")
 	main.toggle_roster()
 	var rp: Control = main._roster.get_node("Roster")
 	var rnames: Array = rp.find_children("*", "Button", true, false).filter(func(b): return b.flat).map(func(b): return b.text)
