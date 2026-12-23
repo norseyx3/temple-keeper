@@ -430,3 +430,6 @@ const RAGDOLL_LIFT := 3.5     # upward speed at the same
 const RAGDOLL_SPIN := 6.0     # extra tumble, radians per second
 const RAGDOLL_REST := 6.0     # seconds a body lies still before it sinks away
 const RAGDOLL_MAX := 30       # bodies on the map at once; the oldest goes first
+const RAGDOLL_BOWL_SPEED := 3.0   # a body flying faster than this knocks over its own side
+const RAGDOLL_BOWL_STUN := 0.8    # seconds
+const RAGDOLL_BOWL_DAMAGE := 2.0  # per unit of speed

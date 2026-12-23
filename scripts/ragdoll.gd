@@ -24,6 +24,9 @@ var _body: Node3D
 var _limbs := {}         # part -> [angular velocity Vector3, settle rotation Vector3]
 var _yaw := 0.0
 var _landed := false
+var game = null
+var faction := 0
+var _bowled := {}       # units already knocked down by this body
 
 
 ## Power 0..1+: the final blow over the unit's maximum health.
@@ -32,10 +35,12 @@ static func power_of(u) -> float:
 
 
 static func spawn(u, parent: Node) -> Ragdoll:
-	if not Config.RAGDOLLS or u == null or not u.visible or parent == null:
+	if not Config.RAGDOLLS or not Settings.ragdolls or u == null or not u.visible or parent == null:
 		return null
 	var r := Ragdoll.new()
 	r.map = u.map
+	r.game = u.get("game")
+	r.faction = u.faction
 	var body := Node3D.new()
 	body.name = "Body"
 	var src: Array = []
@@ -134,6 +139,7 @@ func step(delta: float) -> void:
 			spin *= 0.6
 			next = position + Vector3(0, vel.y * delta, 0)
 	position = next
+	_bowl()
 	tilt += spin * delta
 	var floor_y := thick + (centre - thick) * absf(cos(tilt))
 	if position.y <= floor_y:
@@ -166,6 +172,29 @@ func step(delta: float) -> void:
 
 
 ## How tall the body is, from its meshes' boxes in the unit's own space.
+## A body flying fast knocks over its own side's units in its path (v0.4.226): they're
+## stunned for a moment and take a little damage, more the faster it's going.
+func _bowl() -> void:
+	var speed := Vector2(vel.x, vel.z).length()
+	if game == null or speed < Config.RAGDOLL_BOWL_SPEED:
+		return
+	var pool: Array = []
+	if faction == 0:
+		pool = game.followers + game.acolytes
+	else:
+		pool = game.enemies.duplicate()
+	for v in pool:
+		if not is_instance_valid(v) or v.dead or _bowled.has(v):
+			continue
+		var d: Vector3 = v.position - position
+		d.y = 0.0
+		if d.length() < 0.6:
+			_bowled[v] = true
+			v.stunned = maxf(v.stunned, Config.RAGDOLL_BOWL_STUN)
+			v.take_damage(Config.RAGDOLL_BOWL_DAMAGE * speed)
+			vel *= 0.7
+
+
 static func _height(u: Node3D, src: Array) -> float:
 	var top := 0.4
 	var inv := u.global_transform.affine_inverse()

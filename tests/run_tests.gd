@@ -529,7 +529,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 8, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 9, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -2172,6 +2172,29 @@ func _ragdoll(main) -> void:
 			if is_instance_valid(r):
 				r.step(1.0 / 30.0)
 		check(not Ragdoll.alive.has(r), "and sinks away after a while")
+	# A body thrown hard into its friends knocks them down.
+	var e4: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o)
+	var e5: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o + Vector2i(0, 2))
+	e4.process_mode = Node.PROCESS_MODE_DISABLED
+	e5.process_mode = Node.PROCESS_MODE_DISABLED
+	e4.last_blow = 1.5 * e4.max_hp
+	e4.last_hit_from = e4.position + Vector3(0, 0, -1)
+	var r4 := Ragdoll.spawn(e4, main)
+	r4.process_mode = Node.PROCESS_MODE_DISABLED
+	var hp5 := e5.hp
+	for i in 90:
+		r4.step(1.0 / 60.0)
+	check(e5.stunned > 0.0 and e5.hp < hp5, "A flung body knocks over a friend in its path")
+	for x in [e4, e5]:
+		main.enemies.erase(x)
+		x.queue_free()
+	r4.queue_free()
+	Settings.ragdolls = false
+	var e3: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o)
+	check(Ragdoll.spawn(e3, main) == null, "Ragdolls can be switched off in Options")
+	Settings.ragdolls = true
+	main.enemies.erase(e3)
+	e3.queue_free()
 	check(dist[1] > dist[0] + 1.0, "A big blow throws it much further (%.1f vs %.1f)" % [dist[1], dist[0]])
 	for n in keep:
 		main.map.tiles[n.y * main.map.width + n.x] = keep[n]

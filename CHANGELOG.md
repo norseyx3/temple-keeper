@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.226: Bodies bowl over their friends (iteration)
+- **Bodies bowl over their friends:** a body flung hard (by Lightning, a Cyclops or a big Zeus hit) knocks down units of its own side in its path. They're stunned for 0.8 seconds and take a little damage, more the faster the body flies. Blasting the front raider of a pack into the ones behind now buys you a moment.
+- **Options:** new "Ragdolls" tick box (on by default) to switch the flying bodies off.
+
 ## v0.4.225: AI content list for Steam (iteration)
 - **New: docs/AI_DISCLOSURE.md**, the list Steam's AI disclosure needs: what Claude wrote (all code), what's built by code (shapes, particles, recolours), the art files Claude generated (gate marble and columns, prop grit, bridge, tile variants, room fills, the Acolyte model), Hya's art that Claude touched up and how, and the code-generated stand-in sounds and music. Ends with suggested wording for the Steam form. Two items are marked to check with Hya. A copy is in the project files.
 

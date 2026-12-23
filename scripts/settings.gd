@@ -14,6 +14,7 @@ static var camera_speed := 1.0    # keyboard / edge panning speed multiplier
 static var show_pops := true      # floating damage, gold and level-up numbers
 static var fullscreen := false
 static var weather_events := true   # biome weather (v0.4.211)
+static var ragdolls := true   # bodies fly and tumble on death (v0.4.226)
 static var pause_unfocused := true   # pause when you switch to another window (v0.4.210)
 static var ui_scale := 1.0        # size of menus and the side panel (v0.4.193)
 static var difficulty := 1        # 0 Gentle, 1 Normal, 2 Wrathful (v0.4.83)
@@ -49,13 +50,14 @@ static func ensure_loaded() -> void:
 		ui_scale = clampf(float(d.get("ui_scale", ui_scale)), 0.75, 1.5)
 		pause_unfocused = bool(d.get("pause_unfocused", pause_unfocused))
 		weather_events = bool(d.get("weather_events", weather_events))
+		ragdolls = bool(d.get("ragdolls", ragdolls))
 	apply_window()
 
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"volume": volume, "music_volume": music_volume, "placeholder_music": placeholder_music, "matte": matte, "edge_scroll": edge_scroll,
-			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events}))
+			"camera_speed": camera_speed, "show_pops": show_pops, "fullscreen": fullscreen, "difficulty": difficulty, "unlock_all": unlock_all, "brightness": brightness, "ui_scale": ui_scale, "pause_unfocused": pause_unfocused, "weather_events": weather_events, "ragdolls": ragdolls}))
 
 static func apply_brightness() -> void:
 	if env:
@@ -199,6 +201,7 @@ static func make_panel(on_close: Callable) -> PanelContainer:
 	box.add_child(_check("Floating numbers", show_pops, func(on): show_pops = on))
 	box.add_child(_check("Weather events (storms, heatwaves...)", weather_events, func(on): weather_events = on))
 	box.add_child(_check("Pause when the game isn't the active window", pause_unfocused, func(on): pause_unfocused = on))
+	box.add_child(_check("Ragdolls (bodies fly from big hits)", ragdolls, func(on): ragdolls = on))
 	box.add_child(_check("Unlock all rooms and traps (skip research)", unlock_all, func(on): unlock_all = on))
 	box.add_child(_check("Fullscreen (F11)", fullscreen, func(on):
 		fullscreen = on
