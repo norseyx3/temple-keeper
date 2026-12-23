@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+tiyanak,Tiyanak,The Crying Child,mortal,3,7,2,baby-face,forest,forest,plum,You hear a baby in the woods at night. Turn your shirt inside out and walk away.
+nuno,Nuno sa Punso,Old Man of the Mound,mortal,1,6,5,bad-gnome,hills,forest,copper,"Say excuse me when you pass an anthill. He is easily offended, and he curses feet."
+kapre,Kapre,Smoker in the Tree,mortal,7,2,3,cigar,oak,moon,ember,That glow high in the balete tree is not a firefly. It is a very large cigar.
+sarimanok,Sarimanok,Bird of Good Fortune,mortal,2,3,7,rooster,fishbone,sunrise,rose,"Every colour there is, a fish in its beak, and luck for the roof it lands on."
+tikbalang,Tikbalang,The Path-Bender,blessed,6,7,2,horse-head,palm-tree,mountains,verdant,Rain while the sun shines means one of them is getting married. Mind the road.
+manananggal,Manananggal,She Who Divides,blessed,7,6,2,bat-wing,half-body-crawling,moon,blood,"At night she leaves her legs behind. Find them, and bring salt."
+makiling,Maria Makiling,Lady of the Mountain,blessed,1,5,9,mountaintop,flowers,mountains,jade,"She lent the poor her jewels for weddings, until somebody failed to bring them back."
+mayari,Mayari,One-Eyed Moon,heroic,6,5,7,moon,eyepatch,moon,frost,She fought her brother to share the sky and lost an eye. That is why night is dimmer.
+apolaki,Apolaki,Lord of the Sun and War,heroic,9,4,5,sun-spear,sunbeams,sunrise,gold,"He put out his sister's eye, was sorry at once, and gave her half of everything."
+bakunawa,Bakunawa,Eater of Moons,divine,10,7,5,sea-serpent,eclipse,sea,violet,"There were seven moons. Bang your pots and pans, and it may spit out the last."
+lakapati,Lakapati,Giver of the Harvest,divine,4,8,10,grain-bundle,hand,sunrise,verdant,"Both man and woman, and the kindest of the gods. The first rice is always theirs."
+bathala,Bathala,Maker of All,primordial,9,8,9,sun-radiations,egyptian-bird,sky,gold,A serpent and a winged ghost once shared his empty world. A coconut tree is all that remains.

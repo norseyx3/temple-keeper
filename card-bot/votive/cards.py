@@ -19,6 +19,7 @@ PANTHEONS = {
     "greek": "Greek", "norse": "Norse", "egyptian": "Egyptian", "celtic": "Celtic",
     "mesopotamian": "Mesopotamian", "japanese": "Japanese", "slavic": "Slavic", "aztec": "Aztec",
     "chinese": "Chinese", "finnish": "Finnish", "persian": "Persian", "welsh": "Welsh",
+    "korean": "Korean", "filipino": "Filipino", "basque": "Basque", "arthurian": "Arthurian",
 }
 
 
@@ -54,7 +55,7 @@ def fold(text: str) -> str:
 
 def name_words(card: Card) -> list[str]:
     """The words of a name that say who it is: 'scribe' in 'Temple Scribe'."""
-    plain = {"great", "lady", "temple", "wandering", "white", "witch", "woman", "with", "door", "fairy", "mother", "pass"}
+    plain = {"great", "lady", "temple", "wandering", "white", "witch", "woman", "with", "door", "fairy", "knight", "black", "green", "princess", "beast", "mother", "pass"}
     return [w for w in fold(card.name).split() if len(w) > 3 and w not in plain and not w.endswith("'s")]
 
 

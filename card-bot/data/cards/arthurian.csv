@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+squire,Kitchen Squire,Hopeful of the Hall,mortal,4,4,4,cooking-pot,visored-helm,city,copper,He has washed dishes for a year without giving his name. Give him a chance.
+questing-beast,Questing Beast,The Barking Quarry,mortal,5,6,1,feline,paw-print,forest,sand,"Snake's head, leopard's body, deer's feet, and thirty hounds barking in its belly."
+ford-damsel,Damsel of the Ford,Bearer of Bad News,mortal,2,7,3,woman-elf-face,horse-head,marsh,plum,She rides beside the knight and insults him for days. She is usually right.
+black-knight,Black Knight,Keeper of the Bridge,mortal,7,2,3,black-knight-helm,stone-bridge,storm,night,"None shall cross. He has forgotten why, and it is much too late to ask."
+green-knight,The Green Knight,Guest at New Year,blessed,7,4,4,battle-axe,oak-leaf,ice,verdant,"""Cut off my head,"" he said, ""and I'll return the favour in a year."""
+guinevere,Guinevere,Queen of Camelot,blessed,2,7,6,queen-crown,rose,city,rose,Everyone tells her story. Nobody has thought to ask her for it.
+gawain,Gawain,Knight of the Noon Sun,blessed,8,2,5,pentacle,sun,sunrise,gold,"His strength grows until midday. He is always polite, and seldom late for lunch."
+lancelot,Lancelot,Knight of the Cart,heroic,10,3,5,mounted-knight,broken-heart,city,frost,"The best knight in the world, and the reason that there is no more round table."
+galahad,Galahad,The Perilous Seat,heroic,7,2,9,holy-grail,throne-king,temple,bone,One chair at the table killed whoever sat in it. He sat down and asked for bread.
+morgan,Morgan le Fay,Healer and Enemy,divine,5,10,7,witch-flight,raven,sea,violet,"She tried to ruin him for years, and came with the boat when he was dying."
+nimue,The Lady of the Lake,Giver of the Sword,divine,5,7,10,sword-altar,lily-pads,marsh,frost,"An arm in white silk, holding a sword out of the water. She would like it back."
+merlin,Merlin,He Who Lives Backwards,primordial,6,10,10,wizard-face,crystal-ball,stars,night,"He remembers the future and forgets the past, and he knew about the cave."

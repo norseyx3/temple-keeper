@@ -6,7 +6,7 @@ This lives on its own branch and has nothing to do with the Temple Keeper game c
 
 - **To run it on Windows**, see `SETUP.txt`.
 - **To run it from source**: Python 3.12 or newer, `pip install -r requirements.txt`, then `python bot.py`.
-- **To test it** (no Discord account needed): `pip install pytest pytest-asyncio`, then `python -m pytest`.
+- **To test it** (no Discord account needed): `pip install pytest pytest-asyncio pytest-xdist`, then `python -m pytest -n 4`.
 
 ## Where things are
 

@@ -14,7 +14,7 @@ TEAM_SIZE = 3
 TEAM_WEIGHT = 7  # Mortal weighs 1, Blessed 2, Heroic 3, Divine 4, Primordial 5
 
 BOONS = {
-    "greek": ("Hubris", "+2 while you are ahead"),
+    "greek": ("Hubris", "+3 while you are ahead"),
     "norse": ("Defiance", "+2 while you are behind"),
     "egyptian": ("Weighing", "+2 against a rarer card"),
     "celtic": ("Otherworld", "wins ties"),
@@ -26,6 +26,10 @@ BOONS = {
     "finnish": ("Old Songs", "may use its best stat, less 3"),
     "persian": ("Royal Glory", "+2 against a more common card"),
     "welsh": ("Shapechange", "+2 in its weakest stat"),
+    "korean": ("Long Patience", "+1 for each card you have already played"),
+    "filipino": ("Kinship", "+1 for each Filipino card beside it"),
+    "basque": ("Old Stones", "losing by 1 or 2 is a tie instead"),
+    "arthurian": ("The Quest", "+2 in its best stat"),
 }
 
 
@@ -119,6 +123,11 @@ class Contest:
         if mine.card.pantheon == "finnish":
             song = max(mine.stat(s) for s in STATS) - 3
             return max(base, song), song > base
+        if mine.card.pantheon == "korean":
+            return base + self.number, self.number > 0
+        if mine.card.pantheon == "filipino":
+            kin = sum(f.card.pantheon == "filipino" for f in self.teams[side]) - 1
+            return base + kin, kin > 0
         lead = self.score[side] - self.score[1 - side]
         works = {
             "greek": lead > 0,
@@ -128,9 +137,10 @@ class Contest:
             "aztec": self.number == TEAM_SIZE - 1,
             "chinese": lead == 0,
             "persian": theirs.card.tier < mine.card.tier,
+            "arthurian": base == max(mine.stat(s) for s in STATS),
             "welsh": base == min(mine.stat(s) for s in STATS),
         }.get(mine.card.pantheon, False)
-        bonus = 1 if mine.card.pantheon == "chinese" else 2
+        bonus = {"chinese": 1, "greek": 3}.get(mine.card.pantheon, 2)
         return base + (bonus if works else 0), works
 
     def compare(self, a: Fighter, b: Fighter) -> tuple[tuple[int, int], tuple[bool, bool], int | None]:
@@ -145,6 +155,10 @@ class Contest:
                 boons[s] = True
         if totals[0] != totals[1]:
             winner = 0 if totals[0] > totals[1] else 1
+            loser = 1 - winner
+            if (cards[loser].card.pantheon == "basque" and cards[winner].card.pantheon != "japanese"
+                    and totals[winner] - totals[loser] <= 2):
+                winner, boons[loser] = None, True
         else:
             celtic = [cards[s].card.pantheon == "celtic" and cards[1 - s].card.pantheon != "japanese" for s in (0, 1)]
             winner = None

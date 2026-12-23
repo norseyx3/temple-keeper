@@ -49,6 +49,19 @@ def test_newer_boons():
     assert play(c, 0, 0).totals == (4, 4)
 
 
+def test_newest_boons():
+    c = contest(["dokkaebi", "haetae", "bulgae"], ["hoplite", "satyr", "dryad"], ["guile", "might", "grace"])
+    assert play(c, 0, 0).totals == (5, 2)
+    assert play(c, 1, 1).totals == (6, 3)
+    c = contest(["tiyanak", "nuno", "satyr"], ["hoplite", "draugr", "dryad"], ["guile", "might", "grace"])
+    assert play(c, 0, 0).totals == (8, 2)
+    c = contest(["gaueko", "lamia", "olentzero"], ["draugr", "hoplite", "dryad"], ["might", "might", "grace"])
+    assert play(c, 0, 0).winner is None
+    assert play(c, 1, 1).winner == 1
+    c = contest(["squire", "black-knight", "ford-damsel"], ["hoplite", "satyr", "kappa"], ["might", "might", "guile"])
+    assert play(c, 1, 0).totals == (9, 6)
+
+
 def test_whole_contests_and_guardians():
     rng = random.Random(3)
     for step in range(1, 120):

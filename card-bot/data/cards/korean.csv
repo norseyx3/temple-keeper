@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+dokkaebi,Dokkaebi,Goblin of the Old Broom,mortal,4,5,3,goblin-head,wood-club,forest,jade,"Born from a thing thrown away. Wrestle him for luck, and push from the right."
+haetae,Haetae,Eater of Fire,mortal,5,3,4,lion,water-drop,temple,sand,"It guards the palace from fire, and can tell at a glance which of you is lying."
+jeoseung-saja,Jeoseung Saja,The Courteous Reaper,mortal,3,4,5,hood,scroll-unfurled,moon,night,"Black hat, black robe, and a list. He says your name three times."
+bulgae,Bulgae,Dog That Bites the Sun,mortal,6,2,4,hound,eclipse,sky,ember,"Sent to fetch the sun, it burns its mouth and lets go. We call that an eclipse."
+gumiho,Gumiho,The Nine-Tailed,blessed,3,8,4,fox-tail,heart-organ,moon,blood,A hundred days without eating anyone and she may become human. Day ninety-nine.
+samjoko,Samjok-o,Crow in the Sun,blessed,3,4,8,raven,sun,sunrise,gold,"Three legs, so it outranks the dragon and the phoenix, both of whom have asked why."
+ungnyeo,Ungnyeo,The Bear Who Waited,blessed,6,2,7,bear-head,garlic,cave,copper,A hundred days of garlic and mugwort in the dark. The tiger gave up.
+yongwang,Yongwang,Dragon King of the Sea,heroic,7,5,6,sea-dragon,pearl-necklace,sea,abyss,Once he fell ill and sent a turtle to fetch a rabbit's liver. The rabbit talked its way home.
+seolmundae,Seolmundae Halmang,Maker of Jeju,heroic,9,2,7,mountaintop,island,sea,verdant,She carried earth in her skirt to build an island. What fell through the holes became hills.
+bari,Princess Bari,Guide of the Dead,divine,4,8,10,flower-emblem,boat-fishing,underworld,rose,"Thrown away as a baby, she walked to the land of the dead to fetch her father's cure."
+haemosu,Hae Mosu,Rider of Five Dragons,divine,9,6,7,chariot,dragon-head,sky,dusk,He holds court on earth each morning and drives home to the sky each night.
+cheonjiwang,Cheonjiwang,King of Heaven and Earth,primordial,8,9,9,sunrise,moon,stars,gold,"Two suns burned the days and two moons froze the nights, until his sons shot one of each."

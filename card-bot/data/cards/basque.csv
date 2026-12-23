@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+galtzagorri,Galtzagorriak,The Red-Trousered,mortal,2,6,4,imp,match-tip,city,blood,"They live in a pincushion and must have work. ""What next? What next? What next?"""
+lamia,Lamia,Lady with Duck's Feet,mortal,2,5,5,comb,duck,marsh,jade,She combs her hair with gold by the river. Compliment the comb. Never the feet.
+gaueko,Gaueko,He of the Night,mortal,6,4,2,wolf-howl,night-sky,moon,night,Night is for him and day is for you. He only minds when somebody bets otherwise.
+olentzero,Olentzero,The Charcoal Burner,mortal,4,2,6,coal-pile,present,ice,ember,"He ate well, drank better, and came down the mountain in winter with gifts."
+basajaun,Basajaun,Lord of the Forest,blessed,8,3,4,sasquatch,sheep,forest,verdant,"He taught people to farm, not entirely on purpose, and he still guards the flocks."
+tartalo,Tartalo,The One-Eyed Shepherd,blessed,9,2,4,cyclops,ring,cave,blood,"The stolen ring would not stop shouting ""Here I am!"" The thief had to lose a finger."
+akerbeltz,Akerbeltz,The Black Goat,blessed,4,6,5,goat,campfire,fire,night,Keep a black goat in the barn and the herd stays well. Don't ask about Fridays.
+herensuge,Herensuge,The Seven-Headed Heir,heroic,8,5,5,hydra,flame,mountains,plum,When its seventh head is grown it catches fire and flies singing into the sea.
+eate,Eate,Voice Before the Storm,heroic,8,3,7,wind-slap,wildfires,storm,storm,A low moan from the hills. You have about as long as it takes to shut the barn.
+sugaar,Sugaar,The Serpent of Fire,divine,9,7,6,fire-tail,sickle,sky,ember,"He crosses the sky as a burning sickle on Fridays, on his way to comb Mari's hair."
+eguzki,Eguzki Amandrea,Grandmother Sun,divine,6,6,10,sun,sunflower,sunrise,gold,Each evening she goes home to her mother in the red seas. Say goodnight to her.
+mari,Mari,The Lady of Anboto,primordial,7,10,9,mountain-cave,lightning-storm,mountains,rose,"She lives on what people deny having. Tell her the truth, and don't sit down."

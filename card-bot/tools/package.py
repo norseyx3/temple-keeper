@@ -18,6 +18,11 @@ START = """@echo off
 title Votive
 set PYTHONUTF8=1
 cd /d "%~dp0"
+if not exist "runtime\\python.exe" (
+  echo Please unzip the whole Votive folder first, then start it from there.
+  pause
+  exit /b
+)
 "runtime\\python.exe" bot.py
 echo.
 echo Votive has stopped.

@@ -2,6 +2,13 @@
 
 Newest first. Times are UTC.
 
+## 0.6.0 (2026-12-23)
+
+- 48 new cards from four more mythologies: Korean, Filipino, Basque and Arthurian. That makes 192 cards from sixteen.
+- Their boons in duels: Long Patience, Kinship, Old Stones and The Quest. Kinship is the first that rewards building a team from one mythology.
+- Four more server bosses: Bulgasari, Minokawa, the Dragon of Aralar and Twrch Trwyth. Sixteen in all.
+- The Greek boon, Hubris, was the weakest. It now gives +3.
+
 ## 0.5.1 (2026-12-23)
 
 A round of bug hunting, with a new test in which four pretend players do ten thousand random things.
