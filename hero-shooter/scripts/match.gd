@@ -341,7 +341,7 @@ func on_death(f: Fighter, killer, info: Dictionary) -> void:
 	if f.hero == "hyacinthus":   # from the blood, a flower
 		Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):
 			for t in friends(f.team):
-				if z.inside(t): t.heal(6.0, f), [["disc", 3.5, f.d.color], ["flowers", 3.2, 22, f.d.color]])
+				if z.inside(t): t.heal(6.0, f), [["low", 3.5, 1.5], ["flowers", 3.2, 22, f.d.color]])
 		Fx.petals(self, f.center(), f.d.color, 30)
 
 func on_ult(f: Fighter) -> void:
@@ -406,6 +406,11 @@ func near(at: Vector3, r: float, team: int, los := true) -> Array:
 	for t in things:
 		if is_instance_valid(t) and t.alive and t.team != team and (t.global_position + Vector3.UP * t.tall * 0.4).distance_to(at) < r + t.wide: res.append(t)
 	return res
+
+func low(at: Vector3, r: float, h: float, team: int) -> Array:   # a blow along the ground: whoever is higher than h is over it
+	return near(at + Vector3.UP, r + 1.0, team).filter(func(t):
+		var v: Vector3 = t.global_position - at
+		return v.y < h and v.y > -2.5 and Vector2(v.x, v.z).length() < r + (t.d.r if t is Fighter else t.wide))
 
 func blast(at: Vector3, r: float, dmg: float, src: Fighter, info := {}, least := 0.4, skip = null) -> void:
 	for t in near(at, r, src.team):

@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.13.0 (2026-12-23 23:38 UTC): Abilities in 3D
+- **Abilities have real shapes.** Flat circles are gone for area abilities. Each one is now a faint, see-through volume: domes (Pythia's vapours, the golden apple, Ah Puch's feast), tall pillars (Zeus's cloud, Set's sandstorm, falling suns, Hephaestus's volcano), a ball hanging in the air (Set's Chaos), and low cover on the ground (Persephone's roots, Arachne's web, Charon's mist, spring flowers).
+- **Red for foes, blue for friends**, as before. The body is thin enough to see fighters through, and the edge and the ground ring carry the shape.
+- **What you see is what hits, up and down too.** A jump clears roots and webs. Flying above a storm is safe. Falling suns hit all the way down, so flyers aren't safe from them. Chaos drags flyers in as well.
+- **Ground blows roll along the ground.** Poseidon's Earthshaker, Polyphemus's stomp and Horus's dive miss anyone in the air.
+- **Cones are real cones.** Medusa's gaze now follows your aim up and down.
+- Big pulses swell out to exactly the space they reach, and auras (Arachne, Xochipilli, the Siren, Camazotz) are a dome that moves with the fighter.
+- Suns can be seen falling, so you can tell how long you have.
+- Bots hop when they stand in roots or webs, and step out of everything else.
+
 ## v0.12.1 (2026-12-23 23:29 UTC): Quieter still
 - The bright white flowers on Asphodel and The Five Rivers are now dim and fewer. They used to outshine the fighters.
 - Blasts no longer cover your view when you stand inside them.

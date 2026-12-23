@@ -48,7 +48,7 @@ static func _shader(n: String, code: String) -> Shader:
 	return shaders[n]
 
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
-	if not l[0] in ["disc", "cloud", "vapour", "flowers", "thorns", "block", "web"]: return Node3D.new()
+	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
 # --- the look of thrown things ---
@@ -149,6 +149,79 @@ static func sided(on: Node3D, f: Fighter, r: float, up := 0.0) -> void:   # the 
 	var foe := f.match_.me != null and f.team != f.match_.me.team
 	var m := ShaderMaterial.new(); m.shader = _shader("sided", SIDED); m.set_shader_parameter("col", Look.foe() if foe else Look.FRIEND); m.set_shader_parameter("r", r); m.set_shader_parameter("foe", foe)
 	var n := _flat(r, m); n.position.y += up; on.add_child(n)
+const SHAPES := ["dome", "ball", "column", "low", "flat"]
+const VOLUME := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color = vec4(1.0); uniform float tall = 3.0; uniform float power = 1.0; uniform bool foe = false; uniform bool open_top = false; uniform bool lip = false;
+varying vec3 p; void vertex(){ p = VERTEX; }
+void fragment(){ float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.6); float up = clamp(p.y / tall, 0.0, 1.0);
+ float a = (foe ? 0.055 : 0.03) + edge * (foe ? 0.34 : 0.22);
+ float line = step(0.93, fract(p.y * 0.8 - TIME * 0.35)); a += line * (foe ? 0.10 : 0.05);
+ if (open_top) a *= 1.0 - smoothstep(0.45, 1.0, up);
+ if (lip) a += step(tall - 0.07, p.y) * (foe ? 0.6 : 0.35);
+ if (!FRONT_FACING) a *= 0.55;
+ ALBEDO = col.rgb; ALPHA = floor(a * 28.0 + 0.5) / 28.0 * power; }"
+static func is_foe(f: Fighter) -> bool: return f.match_.me != null and f.team != f.match_.me.team
+static func _glass(f: Fighter, tall: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = _shader("volume", VOLUME); m.set_shader_parameter("tall", tall)
+	m.set_shader_parameter("foe", is_foe(f)); m.set_shader_parameter("col", Look.foe() if is_foe(f) else Look.FRIEND)
+	return m
+static func _solid(f: Fighter, kind: String, r: float, h: float) -> MeshInstance3D:   # the see-through body of a shape
+	var mi := MeshInstance3D.new(); var m := _glass(f, h); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if kind in ["dome", "ball"]:
+		var s := SphereMesh.new(); s.radius = r; s.height = r if kind == "dome" else r * 2.0; s.is_hemisphere = kind == "dome"; s.radial_segments = 28; s.rings = 10; mi.mesh = s
+		if kind == "ball": mi.position.y = h
+	else:
+		var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 32; c.rings = 1; c.cap_top = false; c.cap_bottom = false
+		mi.mesh = c
+		# the shader counts height from the foot
+		m.shader = _shader("volume_up", VOLUME.replace("p = VERTEX;", "p = VERTEX + vec3(0.0, tall * 0.5, 0.0);"))
+		m.set_shader_parameter("open_top", kind == "column"); m.set_shader_parameter("lip", kind == "low")
+		mi.position.y = h * 0.5
+	return mi
+static func volume(on: Node3D, f: Fighter, kind: String, r: float, h: float) -> void:   # the ground it covers, and the air above it
+	if off: return
+	sided(on, f, r)
+	if kind != "flat": on.add_child(_solid(f, kind, r, h))
+static func _wave(f: Fighter, at: Vector3, r: float, kind := "dome", h := 0.0) -> void:   # a pulse that swells to exactly the space it reached
+	if off: return
+	var n := Node3D.new(); f.match_.add_child(n); n.global_position = at + Vector3.UP * 0.05
+	volume(n, f, kind, r, h if h > 0.0 else r)
+	n.scale = Vector3(0.12, 1.0 if kind == "low" else 0.12, 0.12)
+	var tw := n.create_tween(); tw.tween_property(n, "scale", Vector3.ONE, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_interval(0.12)
+	for c: MeshInstance3D in n.get_children():
+		var mm: ShaderMaterial = c.material_override; var was: Color = mm.get_shader_parameter("col"); var ground := mm.shader == _shader("sided", SIDED)
+		if ground: tw.parallel().tween_callback(c.queue_free).set_delay(0.12)
+		else: tw.parallel().tween_method(func(a): mm.set_shader_parameter("power", a), 1.0, 0.0, 0.3)
+	tw.tween_callback(n.queue_free)
+static func _bubble(f: Fighter, r: float, secs: float) -> void:   # a dome that goes where its fighter goes
+	if off: return
+	var old := f.get_node_or_null("Bubble"); if old: old.name = "Old"; old.queue_free()
+	var n := Node3D.new(); n.name = "Bubble"; f.add_child(n); volume(n, f, "dome", r, r)
+	var tw := n.create_tween(); tw.tween_interval(secs); tw.tween_callback(n.queue_free)
+static func _wedge(f: Fighter, reach: float, half: float) -> void:   # the cone in front of a fighter, up and down as well as sideways
+	if off: return
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var w := deg_to_rad(half); const N := 24; const K := 4
+	var dot := func(i: int, k: int) -> Vector3: var a := TAU * i / N; var t := w * k / K; return Vector3(sin(t) * cos(a), sin(t) * sin(a), -cos(t))
+	for i in N:
+		for k in K:
+			var q := [dot.call(i, k), dot.call(i + 1, k), dot.call(i + 1, k + 1), dot.call(i, k + 1)]
+			for j in [0, 1, 2, 0, 2, 3]: st.set_normal(q[j]); st.add_vertex(q[j] * reach)
+		var a: Vector3 = dot.call(i, K); var b: Vector3 = dot.call(i + 1, K)
+		for v: Vector3 in [Vector3.ZERO, a, b]:
+			var out := (a if v != b else b) * Vector3(1, 1, 0); st.set_normal((out.normalized() * cos(w) + Vector3(0, 0, sin(w))).normalized()); st.add_vertex(v * reach)
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := _glass(f, 1000.0); mi.material_override = m; f.match_.add_child(mi)
+	var d := (f.cmd.aim_at - f.head_pos()).normalized(); var from := f.head_pos() + d * 0.4
+	mi.look_at_from_position(from, from + d, Vector3.UP if absf(d.y) < 0.98 else Vector3.RIGHT); mi.scale = Vector3.ONE * 0.15; mi.reset_physics_interpolation()
+	var mine := 0.5 if f == f.match_.me else 1.0
+	var tw := mi.create_tween(); tw.tween_property(mi, "scale", Vector3.ONE, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(x): m.set_shader_parameter("power", x * mine), 1.0, 0.0, 0.35); tw.tween_callback(mi.queue_free); m.set_shader_parameter("power", mine)
+static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its way down, so you can see how long is left
+	var n := Node3D.new()
+	if off: return n
+	var s := shot("sunball"); s.scale *= r / 1.5; n.add_child(s); n.position.y = 17.0
+	n.ready.connect(func(): var tw := n.create_tween(); tw.tween_property(n, "position:y", 0.4, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(n.hide))
+	return n
 static func side_shot(spin: Node3D, who: Fighter) -> void:   # a foe's shot drags a streak in their colour; a friend's is smaller and quieter than your own
 	if off or who.match_.me == null or who == who.match_.me: return
 	if who.team != who.match_.me.team: spin.add_child(block(Vector3(0.1, 0.1, 1.1), Look.foe(), Vector3(0, 0, 0.75), true))
@@ -217,11 +290,11 @@ static func fire() -> CPUParticles3D:
 	return p
 static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
-static func vapour(r: float, c: Color) -> Node3D:
+static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
 	if off: return Node3D.new()
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.3; b.material = glow(c, 0.16); p.mesh = b
 	p.amount = int(r * 5); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, r * 0.7)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.65, tall * 0.4, r * 0.65); p.position.y = tall * 0.4
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
 	var n := Node3D.new(); n.position = at
@@ -310,6 +383,12 @@ static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
 # --- what the rest of the game calls: each is also shown on every other player's screen ---
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("ring", [m, at, r, c]): _ring(m, at, r, c)
+static func wave(f: Fighter, at: Vector3, r: float, kind := "dome", h := 0.0) -> void:
+	if Net.tell("wave", [f, at, r, kind, h]): _wave(f, at, r, kind, h)
+static func bubble(f: Fighter, r: float, secs: float) -> void:
+	if Net.tell("bubble", [f, r, secs]): _bubble(f, r, secs)
+static func wedge(f: Fighter, reach: float, half: float) -> void:
+	if Net.tell("wedge", [f, reach, half]): _wedge(f, reach, half)
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("quake", [m, at, r, c]): _quake(m, at, r, c)
 static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:

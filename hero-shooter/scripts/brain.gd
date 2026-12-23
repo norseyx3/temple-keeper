@@ -165,7 +165,8 @@ func _steer(dt: float) -> void:
 		elif on_alt or r < want * 1.1:
 			dir = dir * (0.35 if on_alt or m.on[f.team] > 0 else 0.9) + side * 0.8
 		if rng.randf() < 0.004 * (lvl + 1) and r < 15.0: c.jump = true
-	if is_instance_valid(danger):   # step out of the storm
+	if is_instance_valid(danger):   # step out of the storm, and hop over what hugs the ground
+		if danger is Zone and danger.shape == "low" and danger.h < 1.5 and f.grounded: f.cmd.jump = true
 		var away := (f.global_position - danger.global_position) * Vector3(1, 0, 1)
 		dir = (away.normalized() if away.length() > 0.3 else f.right()) + dir * 0.3
 	if dir.length() > 0.05:

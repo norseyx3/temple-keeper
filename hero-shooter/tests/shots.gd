@@ -40,6 +40,15 @@ func _ready() -> void:
 				Zone.make(pals[0], mt.arena.floor_at(Vector3(-5, 1.5, -1)), 3.5, 9.0, 99.0, func(_z): pass, [["disc", 3.5, Color(1, 0.7, 0.3)], ["vapour", 3.5, Color(1, 0.7, 0.3)]])
 				Projectile.launch(foes[1], Vector3(1.5, 1.6, 5), Vector3(-0.4, 0, 1).normalized(), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"}); Projectile.launch(pals[1], Vector3(1.8, 1.8, 6), Vector3(0, 0, -1), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"})
 				await run(0.6, ""); await wait(2)
+			"shape":   # shape:map:hero:slot:secs[:friend] : one ability, seen from in front
+				Settings.mode = "koth"; main.force_map = a[1]; main.begin("pythia"); await run(0.3, "")
+				var ms: Match = main.m; ms.state = Match.PLAY; ms.open = true
+				for o in ms.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var by: Fighter = (ms.friends(0).filter(func(o): return o != ms.me) if a.size() > 5 else ms.foes(0))[0]
+				if by.hero != a[2]: ms.swap(by, a[2])
+				ms.me.global_position = Vector3(-3, 0.1, 13); main.player.yaw = -0.15; main.player.pitch = 0.0; by.global_position = Vector3(4, 0.2, 0); await run(0.3, "")
+				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
+				print("cast ", a[2], " ", Kits.cast(by, a[3])); await run(float(a[4]), ""); await wait(2)
 			"fall":   # fall:hero : be felled by a dummy and watch it again
 				Settings.mode = "koth"; main.force_map = "asphodel" if a.size() < 3 else ""; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(6.0, a[1])
 				for r in 2:
