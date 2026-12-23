@@ -148,7 +148,7 @@ Res search(int ri, M m0, int ab) {
           if (to >= 0 && to != ri) for (size_t e = 0; e < rooms[to].exits.size(); e++) for (auto &c : rooms[to].exits[e].cells) if (rooms[to].exits[e].to == ri && c.first == gx - rooms[to].x && c.second == gy - rooms[to].y) out.exits.insert({to, (int)e}); }
       }
       if (!ok) continue;
-      unsigned long long key = (unsigned long long)(m.x / 10) | (unsigned long long)max(0.0, (m.y + 200) / 10) << 12 | (unsigned long long)(m.ground ? 63 : (int)((m.vy + 1000) / 90)) << 24 | (unsigned long long)m.adash << 30 | (unsigned long long)m.ajump << 31 | (unsigned long long)(m.dcd > 0) << 32 | (unsigned long long)(m.wall + 1) << 33 | (unsigned long long)(m.slam != 0) << 35 | (unsigned long long)(m.dt > 0) << 36 | (unsigned long long)(m.face > 0) << 37;
+      unsigned long long key = (unsigned long long)(m.x / 13) | (unsigned long long)max(0.0, (m.y + 200) / 13) << 12 | (unsigned long long)(m.ground ? 63 : (int)((m.vy + 1000) / 130)) << 24 | (unsigned long long)m.adash << 30 | (unsigned long long)m.ajump << 31 | (unsigned long long)(m.dcd > 0) << 32 | (unsigned long long)(m.wall + 1) << 33 | (unsigned long long)(m.slam != 0) << 35 | (unsigned long long)(m.dt > 0) << 36 | (unsigned long long)(m.face > 0) << 37;
       if (!seen[gi].insert(key).second) continue;
       q.push_back({m, gi});
     }
@@ -164,7 +164,7 @@ int main(int c, char **v) {
   for (int round = 1;; round++) {
     size_t a = open.size(), b = got.size(); int ab0 = ab; bool grew = true;
     while (grew) { grew = false; vector<pair<int,int>> jobs; for (auto &o : open) if (!cache.count({o, ab})) jobs.push_back(o);
-      vector<thread> th; size_t next = 0; for (int t = 0; t < 4; t++) th.emplace_back([&] { for (;;) { size_t i; { lock_guard<mutex> l(mu); if (next >= jobs.size()) return; i = next++; } Res r = search(jobs[i].first, startAt(jobs[i].first, jobs[i].second), ab); lock_guard<mutex> l(mu); cache[{jobs[i], ab}] = r; } }); for (auto &t : th) t.join();
+      vector<thread> th; size_t next = 0; for (int t = 0; t < 4; t++) th.emplace_back([&] { for (;;) { size_t i; { lock_guard<mutex> l(mu); if (next >= jobs.size()) return; i = next++; } Res r; bool have = false; { lock_guard<mutex> l(mu); for (auto &kv : cache) if (kv.first.first == jobs[i] && (kv.first.second & ab) == kv.first.second) { size_t need = rooms[jobs[i].first].exits.size(); for (auto &t : rooms[jobs[i].first].things) need += t.k != "foe" && t.k != "boss" && t.k != "pile"; if (kv.second.exits.size() + kv.second.things.size() >= need) { r = kv.second; have = true; } } } if (!have) r = search(jobs[i].first, startAt(jobs[i].first, jobs[i].second), ab); lock_guard<mutex> l(mu); cache[{jobs[i], ab}] = r; } }); for (auto &t : th) t.join();
       for (auto o : set<pair<int,int>>(open)) { Res &r = cache[{o, ab}]; for (auto &e : r.exits) if (open.insert(e).second) grew = true; for (int t : r.things) got.insert({o.first, t}); } }
     for (auto &g : got) for (auto &t : rooms[g.first].things) if (t.n == g.second && power(t) && !(ab & power(t))) { ab |= power(t); printf("  gains %s in %s\n", t.v.c_str(), rooms[g.first].id.c_str()); break; }
     set<int> in; for (auto &o : open) in.insert(o.first);

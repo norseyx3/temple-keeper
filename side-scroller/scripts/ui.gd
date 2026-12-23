@@ -288,7 +288,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:

@@ -9,7 +9,10 @@ func _initialize() -> void:
 	_go.call_deferred()
 
 func _wait(n: int) -> void:
+	# Skip drawing while the scene plays on: this machine draws slowly
+	RenderingServer.render_loop_enabled = false
 	for i in n: await physics_frame
+	RenderingServer.render_loop_enabled = true
 
 func _go() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -68,6 +71,7 @@ func _go() -> void:
 				main.set_physics_process(false)
 				main.cam.position = Vector2(main.grid.w, main.grid.h) * 24.0
 				await _wait(3)
+		await process_frame
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(args[0] + "/" + p[0] + ".png")

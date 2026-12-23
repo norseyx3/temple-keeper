@@ -14,10 +14,12 @@ class Layer:
 	func _draw() -> void:
 		var fog: Color = pal.fog
 		var ink: Color = pal.ink
-		var c := ink.lerp(fog, 0.16 + 0.24 * index)
+		var c := ink.lerp(fog, 0.24 + 0.2 * index)
 		if front:
 			c = Color(ink.darkened(0.4), 0.93)
 		var step := 150.0 + 50.0 * index
+		if pal.scene == "court":
+			step *= 2.3
 		var n := int(span / step) + 8
 		for i in range(-6, n):
 			var r := Ink.h(i, index, 11)

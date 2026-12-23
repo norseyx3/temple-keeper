@@ -5,7 +5,7 @@ class_name Story
 const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
-	"orpheus": "Orpheus", "kalais": "Kalais",
+	"orpheus": "Orpheus", "kalais": "Kalais", "inspector": "The Inspector",
 }
 
 const POWERS := {
@@ -36,6 +36,10 @@ const CHARMS := {
 		"myth": "He killed his own tame stag by mistake and asked to grieve forever. Apollo made him the cypress.", "src": "Ovid, Metamorphoses 10"},
 	"root": {"name": "Lapith's Stance", "cost": 1, "text": "Striking no longer pushes you back.", "pair": "",
 		"myth": "Caeneus went under the earth upright. He never bent a knee.", "src": "Apollonius, Argonautica 1"},
+	"peach": {"name": "Bitten Peach", "cost": 2, "text": "Every fourteenth blow you land gives back a petal.", "pair": "",
+		"myth": "Mizi Xia bit a peach, found it sweet, and gave the rest to his duke, who said: how he loves me.", "src": "Han Feizi, chapter 12"},
+	"sleeve": {"name": "The Cut Sleeve", "cost": 1, "text": "You are safe for longer after being hurt.", "pair": "",
+		"myth": "The emperor Ai woke with Dong Xian asleep on his sleeve, and cut the sleeve off sooner than wake him.", "src": "Book of Han 93"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
@@ -50,6 +54,8 @@ const TABLETS := {
 	"heaven": ["On the altar they are carving him rising to heaven, with his sister Polyboea.", "after Pausanias 3.19.4"],
 	"thamyris": ["The singer Thamyris loved him too, before any god did.", "after Apollodorus 1.3.3"],
 	"pines": ["He sank beneath the earth, still living, not bending, hammered down by pine trees.", "after Apollonius, Argonautica 1.59"],
+	"leveret": ["Because the crime was love, the officials of the dead laughed at it kindly, and made him god of the affairs of men.", "after Yuan Mei, What the Master Would Not Discuss"],
+	"shrine": ["He came to a neighbour in a dream and asked for a shrine. They built it, and people came from everywhere to ask for help.", "after Yuan Mei, What the Master Would Not Discuss"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
 
@@ -92,4 +98,39 @@ static func talk(who: String) -> Array:
 					"Caeneus: Here. You've got a good heavy bronze thing there. Let me show you what to do when they push you down."]
 			return ["Caeneus: Straight back, straight down, and mean it. Any floor with a crack in it is asking.",
 				"Caeneus: I may just stand here a while. Do you know how long it's been since I saw a sky? Even this one."]
+		"tuershen":
+			if not f.call("met_tuershen"):
+				return ["!flag met_tuershen", "!power double",
+					"Tu'er Shen: Next! Ah. You're not from this department at all, are you?",
+					"Hyacinth: The floor broke.",
+					"Tu'er Shen: It does that. Sit, sit. I'm Tu'er Shen. The Rabbit God, on the banners. Before that I was Hu Tianbao, and I looked at a man for too long and told him why.",
+					"Hyacinth: What did he say?",
+					"Tu'er Shen: He had me beaten to death.",
+					"Tu'er Shen: So I came down here, and the officials opened my file. They read it twice. They couldn't find a crime in it. Only love. So they gave me a desk.",
+					"Tu'er Shen: People write to me. 'Let him notice me.' 'Let my mother come to the wedding.' I read every single one.",
+					"Tu'er Shen: But the river got into the archive, and the Inspector has come down to try me again. He doesn't remember what for. He only remembers that he was sure.",
+					"Hyacinth: I could go and talk to him.",
+					"Tu'er Shen: He's up that wall, behind a great many stamps. Here. A leap from me, and a leap on top of that. Rabbits don't ask the ground for permission twice."]
+			if not f.call("boss_inspector"):
+				return ["Tu'er Shen: Jump, and then jump again, as if you'd changed your mind about coming down.",
+					"Tu'er Shen: If he raises that seal of his, don't stand and admire it."]
+			if not f.call("tuershen_2"):
+				return ["!flag tuershen_2",
+					"Tu'er Shen: It's gone quiet up there.",
+					"Hyacinth: He finally read the file.",
+					"Tu'er Shen: Ah.",
+					"Tu'er Shen: I used to imagine that day. I thought I'd have something cutting to say. Now I mostly hope they find him some useful work.",
+					"Tu'er Shen: And you? Somebody tied a thread to your wrist, long ago, and it goes straight up through the ceiling. It's still pulled tight.",
+					"Hyacinth: ...He's still holding the other end?",
+					"Tu'er Shen: My dear, he has been holding it for three thousand years. There is singing above the pale meadow. Start there."]
+			return ["Tu'er Shen: This one says, 'He laughed at my joke. What do I do?' Laugh at his, of course. Honestly."]
+		"inspector":
+			if not f.call("met_inspector"):
+				return ["!flag met_inspector",
+					"The Inspector: I have it here. The file. It is one page long.",
+					"The Inspector: 'He said that he admired me.' That is the whole of the charge. I wrote the sentence underneath in a very neat hand.",
+					"The Inspector: I had people waiting. I thought about how it would look. I did not think about him at all.",
+					"Hyacinth: You could tell him that.",
+					"The Inspector: Yes. I think I will wait in the queue, like everyone else."]
+			return ["The Inspector: There are four hundred people ahead of me. It is quite all right."]
 	return ["..."]

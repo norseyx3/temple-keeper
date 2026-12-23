@@ -31,6 +31,7 @@ var auto_dir := 0             # walking in from another room
 var auto_t := 0.0
 var glow_node: Node2D
 var step_t := 0.0
+var blows := 0                # for the bitten peach
 var ghost: Array = []         # after-images of a dash
 var inp_override := -1        # tests press keys through this
 
@@ -241,6 +242,13 @@ func _strike() -> void:
 		return
 	var got: int = main.strike(swing_box(), damage(), atk_dir, struck, false)
 	if got & 1:      # hit something that lives
+		blows += 1
+		if G.wears("peach") and blows >= 14:
+			blows = 0
+			if G.hp < G.max_hp:
+				G.hp += 1
+				Sfx.play("heal", 0.7)
+				main.fx.burst(m.pos + Vector2(0, -34), 12, 180, Color("ffb0a0"), 1, 5, 0.7, -60)
 		G.add_memory(11.0 * (1.35 if G.wears("shell") else 1.0))
 	if got:
 		if atk_dir == Vector2.DOWN:

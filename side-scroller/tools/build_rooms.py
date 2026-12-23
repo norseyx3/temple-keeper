@@ -109,6 +109,8 @@ r.fill(16, 13, 29, 13)
 r.add("bench", 19, 12)
 r.add("person", 26, 12, "tiresias")
 r.add("tablet", 33, 13, "thamyris")
+r.box(8, 14, 11, 15, "X")
+r.box(8, 16, 11, 17)
 
 r = Room("stalks", "The Tall Stalks", "asphodel", 144, -6, 56, 40)
 r.box(0, 17, 12, 19)
@@ -189,6 +191,84 @@ r.add("boss", 26, 17, "monychus", ax=2, ay=4, aw=34, ah=18)
 r.add("pile", 31, 17, unless="boss_monychus")
 r.add("person", 30, 17, "caeneus", **{"if": "boss_monychus"})
 
+# ---- The Rabbit's Court --------------------------------------------------------
+
+r = Room("well", "The Petition Well", "moon", 104, 18, 40, 34)
+r.box(8, 0, 11, 3)
+r.box(4, 3, 35, 29)
+r.fill(4, 3, 6, 12)
+r.fill(24, 3, 35, 9)
+r.box(33, 27, 39, 29)
+r.plank(8, 11, 4)
+r.plank(13, 16, 7)
+r.plank(7, 11, 10)
+r.plank(14, 18, 13)
+r.fill(20, 15, 27, 16)
+r.plank(12, 15, 18)
+r.fill(4, 20, 9, 21)
+r.plank(13, 16, 23)
+r.plank(19, 23, 26)
+r.fill(4, 28, 8, 29)
+r.add("tablet", 24, 14, "leveret")
+r.add("urn", 5, 19)
+r.add("urn", 6, 27)
+r.foe("lantern", (19, 8), (29, 19))
+r.foe("hopper", (28, 29))
+r.box(33, 13, 35, 15)            # a high nook for later
+r.fill(31, 16, 35, 17)
+
+r = Room("lanterns", "Lantern Walk", "moon", 144, 34, 56, 24)
+r.box(0, 11, 55, 13)
+r.box(3, 4, 52, 13)
+r.roof(3, 34, 4, 2, 6)
+r.roof(40, 52, 4, 2, 6)
+r.pit(9, 13, 14, 3, "~")
+r.fill(18, 12, 23, 13)
+r.pit(27, 34, 14, 3, "~")
+r.plank(30, 31, 11)
+r.fill(40, 11, 44, 13)
+r.plank(36, 38, 7)
+r.add("charm", 37, 6, "sleeve")
+r.add("urn", 47, 13)
+r.foe("lantern", (22, 6), (36, 7))
+r.foe("hopper", (21, 11), (49, 13))
+r.foe("runner", (43, 10))
+
+r = Room("archive", "The Office of Affairs of the Heart", "moon", 200, 36, 44, 30)
+r.box(0, 9, 5, 11)
+r.box(3, 3, 40, 11)
+r.fill(30, 6, 40, 11)            # needs the second leap
+r.box(38, 3, 43, 5)
+r.box(4, 12, 9, 25)              # down to the stacks
+r.box(4, 20, 38, 25)
+r.fill(4, 12, 5, 19)
+r.plank(6, 9, 15)
+r.plank(6, 9, 18)
+r.plank(6, 9, 12)
+r.plank(6, 9, 22)
+r.add("bench", 15, 11)
+r.add("person", 22, 11, "tuershen")
+r.add("tablet", 27, 11, "shrine")
+r.fill(18, 24, 22, 25)
+r.pit(27, 32, 26, 3, "~")
+r.foe("hopper", (14, 25))
+r.foe("runner", (24, 25))
+r.foe("lantern", (30, 21))
+r.add("petal", 36, 25)
+r.add("urn", 12, 25)
+
+r = Room("tribunal", "The Second Hearing", "moon", 244, 36, 40, 24)
+r.box(2, 3, 37, 15)
+r.box(0, 3, 4, 5)
+r.fill(2, 6, 4, 8)
+r.box(1, 3, 1, 5, "|")
+r.plank(6, 11, 11)
+r.plank(28, 33, 11)
+r.add("boss", 26, 15, "inspector", ax=2, ay=2, aw=36, ah=18)
+r.add("person", 30, 15, "inspector", **{"if": "boss_inspector"})
+r.add("notch", 20, 15, "", **{"if": "boss_inspector"})
+r.add("charm", 35, 15, "peach", **{"if": "boss_inspector"})
+
 
 # ---- Checks ----------------------------------------------------------------------
 
@@ -221,7 +301,7 @@ def check():
             x, y = t["x"], t["y"]
             if r.c[y][x] in "#^X%~":
                 print("thing buried:", r.id, t); bad += 1
-            elif t["k"] != "foe" or t["v"] not in ("ker",):
+            elif t["k"] != "foe" or t["v"] not in ("ker", "lantern"):
                 if y + 1 < r.h and r.c[y + 1][x] not in "#-X":
                     print("thing floats:", r.id, t); bad += 1
         print(f"{r.id:10} {r.w}x{r.h}  ->", ", ".join(sorted(links)))

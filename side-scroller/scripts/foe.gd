@@ -45,6 +45,13 @@ func setup(k: String, p: Vector2) -> void:
 			hp = 10; hw = 14; tall = 22; worth = 2
 		"hoplite":
 			hp = 25; hw = 16; tall = 62; worth = 9
+		"lantern":
+			hp = 15; hw = 17; tall = 40; worth = 5
+			pos.y -= 24; home = pos
+		"hopper":
+			hp = 20; hw = 15; tall = 62; worth = 7
+		"runner":
+			hp = 25; hw = 15; tall = 60; worth = 9
 	position = pos
 
 
@@ -54,7 +61,7 @@ func go(s: String) -> void:
 
 
 func rect() -> Rect2:
-	if kind == "ker":
+	if kind in ["ker", "lantern"]:
 		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
 	if kind == "crawler":
 		var c := pos + up * 11.0
@@ -83,6 +90,9 @@ func tick(dt: float) -> void:
 		"bulb": _bulb(dt, to)
 		"crawler": _crawler(dt)
 		"hoplite": _hoplite(dt, to)
+		"lantern": _lantern(dt, to)
+		"hopper": _hopper(dt, to)
+		"runner": _runner(dt, to)
 	position = pos
 	if touch > 0 and hurts().intersects(pl.hurtbox()):
 		pl.hurt(touch, pos.x)
@@ -208,6 +218,69 @@ func _hoplite(dt: float, to: Vector2) -> void:
 	fall(dt, vx)
 
 
+## A paper lantern that drifts over you and drops embers.
+func _lantern(dt: float, to: Vector2) -> void:
+	var want := home + Vector2(sin(t * 0.6) * 60, sin(t * 1.4) * 12)
+	if absf(to.x) < 380 and to.y > 0 and to.y < 420:
+		want.x = clampf(pos.x + to.x, home.x - 300, home.x + 300)
+		if absf(to.x) < 46 and st > 1.5:
+			go("idle")
+			main.shoot(pos + Vector2(0, 24), Vector2(vel.x * 0.4, 60), 700.0, "ember")
+			Sfx.play("ember", 0.5)
+	vel = vel.lerp(((want - pos) * 1.6).limit_length(165.0), dt * 2.4)
+	var p := grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove * 0.7, 0)) * dt, false)
+	pos = p - Vector2(0, tall * 0.5)
+
+
+## A jiangshi: stiff arms, a paper charm on the brow, and only hops.
+func _hopper(dt: float, to: Vector2) -> void:
+	var near := absf(to.x) < 460 and absf(to.y) < 190
+	var ground := grid.on_ground(pos, hw) and vel.y >= 0.0
+	if ground:
+		if state == "air":
+			go("land")
+			Sfx.play("land", 0.5, 0.8)
+			main.fx.dust(pos, 4, main.pal.rim)
+		elif st > (0.42 if near else 1.1):
+			if near: face = 1 if to.x > 0 else -1
+			elif ledge_ahead() or grid.hit_x == face: face = -face
+			if not ledge_ahead() or near:
+				vel.y = -560.0 if near else -300.0
+				go("air")
+	fall(dt, face * (215.0 if near else 90.0) if state == "air" else 0.0)
+	if grid.hit_x == face and state == "air" and not near:
+		face = -face
+
+
+## A court runner with a long stave.
+func _runner(dt: float, to: Vector2) -> void:
+	var vx := 0.0
+	match state:
+		"idle":
+			vx = face * 55.0
+			if grid.hit_x == face or ledge_ahead():
+				face = -face
+				vx = 0.0
+			if absf(to.x) < 430 and absf(to.y) < 100 and grid.sees(middle(), middle() + to):
+				go("hunt")
+				Sfx.play("ker", 0.4, 0.6)
+		"hunt":
+			face = 1 if to.x > 0 else -1
+			vx = face * 215.0
+			if ledge_ahead(): vx = 0.0
+			if absf(to.x) < 105 and absf(to.y) < 100: go("ready")
+			elif absf(to.x) > 640 or absf(to.y) > 240: go("idle")
+		"ready":
+			if st > 0.42:
+				go("smash")
+				Sfx.play("lunge", 0.7, 0.8)
+		"smash":
+			if st < 0.13 and Rect2(pos.x if face > 0 else pos.x - 104, pos.y - 70, 104, 70).intersects(main.player.hurtbox()):
+				main.player.hurt(1, pos.x)
+			if st > 0.7: go("hunt")
+	fall(dt, vx)
+
+
 ## Returns true if the blow did damage.
 func hit(dmg: float, dir: Vector2) -> bool:
 	if dead:
@@ -232,7 +305,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -257,6 +330,9 @@ func _draw() -> void:
 		"bulb": _draw_bulb()
 		"crawler": _draw_crawler()
 		"hoplite": _draw_hoplite()
+		"lantern": _draw_lantern()
+		"hopper": _draw_hopper()
+		"runner": _draw_runner()
 
 
 func _draw_mourner() -> void:
@@ -352,4 +428,67 @@ func _draw_hoplite() -> void:
 	else:
 		Ink.blob(self, Ink.oval(Vector2(15 + back, -32), 8, 18, 0.0, 22), bronze, LINE, 2.4)
 		draw_arc(Vector2(15 + back, -32), 5, 0, TAU, 16, bronze.darkened(0.35), 1.8, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_lantern() -> void:
+	draw_set_transform(Vector2.ZERO, clampf(vel.x / 700.0, -0.3, 0.3))
+	draw_circle(Vector2.ZERO, 62, Color(1.0, 0.6, 0.3, 0.07 + 0.02 * sin(t * 7)), true, -1.0, true)
+	var c := body(Color("e8553f"))
+	Ink.blob(self, Ink.oval(Vector2.ZERO, 19, 21, 0.0, 22), c, LINE, 2.4)
+	for k: float in [-0.55, 0.0, 0.55]:
+		draw_line(Vector2(k * 18, -19 + absf(k) * 5), Vector2(k * 26, 0), c.darkened(0.25), 1.6, true)
+		draw_line(Vector2(k * 26, 0), Vector2(k * 18, 19 - absf(k) * 5), c.darkened(0.25), 1.6, true)
+	draw_rect(Rect2(-9, -25, 18, 6), body(Color("d8a24a")))
+	draw_rect(Rect2(-9, 19, 18, 5), body(Color("d8a24a")))
+	for k: float in [-6.0, 7.0]:
+		Ink.blob(self, Ink.oval(Vector2(k, -2), 3.4, 5.0, 0.0, 12), Color("fff0b0"))
+		draw_circle(Vector2(k, -1), 1.8, LINE, true, -1.0, true)
+	draw_arc(Vector2(0, 5), 6, 0.2, PI - 0.2, 10, Color("fff0b0"), 2.4, true)
+	for k in 3:
+		draw_line(Vector2(-5 + k * 5, 24), Vector2(-5 + k * 5 + 3 * sin(t * 4 + k), 38), body(Color("ffd98a")), 2.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hopper() -> void:
+	var sq := 1.0 - (0.12 if state == "land" and st < 0.12 else 0.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, sq))
+	var c := body(Color("2f5a62"))
+	var skin := body(Color("a9c9b4"))
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-11, -46), Vector2(10, -46), Vector2(13, -22), Vector2(13, 0), Vector2(-13, 0), Vector2(-13, -22)]), 1), c, LINE, 2.4)
+	draw_line(Vector2(0, -44), Vector2(1, -2), body(Color("d8a24a")), 2.4, true)
+	Ink.limb(self, Vector2(-1, -42), Vector2(26, -43 + sin(t * 3)), 5, 4, c.lightened(0.07), LINE)
+	draw_circle(Vector2(29, -43 + sin(t * 3)), 4, skin, true, -1.0, true)
+	Ink.blob(self, Ink.oval(Vector2(2, -56), 11, 11.5, 0.0, 18), skin, LINE, 2.2)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-13, -60), Vector2(-9, -71), Vector2(2, -76), Vector2(12, -71), Vector2(16, -60)]), 1), body(Color("1f2233")), LINE, 2.0)
+	draw_circle(Vector2(2, -76), 3.2, body(Color("e8553f")), true, -1.0, true)
+	draw_circle(Vector2(-1, -55), 2.0, LINE, true, -1.0, true)
+	var flap := sin(t * 6.0) * 2.0
+	Ink.blob(self, PackedVector2Array([Vector2(3, -65), Vector2(11, -65), Vector2(12 + flap, -45), Vector2(4 + flap, -45)]), body(Color("ffe08a")), LINE, 1.4)
+	draw_line(Vector2(7, -62), Vector2(8 + flap * 0.6, -48), body(Color("c23a4b")), 2.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_runner() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var c := body(Color("7a2a3a"))
+	var skin := body(Color("cfa98a"))
+	var w := sin(t * 16.0) if state == "hunt" else sin(t * 6.0) * 0.5
+	for k: int in [-1, 1]:
+		Ink.limb(self, Vector2(k * 3, -24), Vector2(k * 6 + w * 9 * k, 0), 5, 3.4, body(Color("2a2438")), LINE)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-10, -46), Vector2(10, -46), Vector2(13, -18), Vector2(-13, -18)]), 1), c, LINE, 2.2)
+	draw_circle(Vector2(1, -34), 6.5, body(Color("f3e3bd")), true, -1.0, true)
+	draw_line(Vector2(-11, -24), Vector2(12, -24), LINE, 3.0, true)
+	Ink.blob(self, Ink.oval(Vector2(2, -54), 9.5, 10, 0.0, 16), skin, LINE, 2.0)
+	Ink.blob(self, PackedVector2Array([Vector2(-14, -58), Vector2(2, -74), Vector2(18, -58)]), body(Color("2a2438")), LINE, 2.0)
+	draw_line(Vector2(5, -54), Vector2(10, -53), body(Color("ffd98a")), 2.4, true)
+	var a := -1.15
+	if state == "ready": a = lerpf(-1.15, -2.3, clampf(st / 0.25, 0, 1))
+	if state == "smash": a = lerpf(-2.3, 0.35, clampf(st / 0.1, 0, 1))
+	var hand := Vector2(11, -38)
+	var d := Vector2.from_angle(a)
+	draw_line(hand - d * 24, hand + d * 88, LINE, 9.0, true)
+	draw_line(hand - d * 24, hand + d * 88, body(Color("1f1a2a")), 6.0, true)
+	draw_line(hand + d * 40, hand + d * 88, body(Color("c23a4b")), 6.0, true)
+	Ink.limb(self, Vector2(2, -42), hand, 5, 4, c.lightened(0.08), LINE)
 	draw_set_transform(Vector2.ZERO)

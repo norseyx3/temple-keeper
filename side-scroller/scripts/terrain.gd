@@ -7,6 +7,7 @@ const T := Grid.T
 var grid: Grid
 var pal: Dictionary
 var plants: Node2D
+var water: Node2D
 var seed_n := 0
 
 
@@ -21,6 +22,12 @@ func setup(g: Grid, palette: Dictionary, room_seed: int) -> void:
 		plants.material = m
 		plants.draw.connect(_draw_plants)
 		add_child(plants)
+		water = Node2D.new()
+		var wm := ShaderMaterial.new()
+		wm.shader = preload("res://shaders/lethe.gdshader")
+		water.material = wm
+		water.draw.connect(_draw_water)
+		add_child(water)
 	redraw()
 
 
@@ -28,6 +35,7 @@ func redraw() -> void:
 	queue_redraw()
 	if plants:
 		plants.queue_redraw()
+		water.queue_redraw()
 
 
 ## Outside the room we draw solid tiles as if they carry on, 6 tiles deep.
@@ -167,6 +175,30 @@ func _weak(x: int, y: int) -> void:
 	draw_polyline(PackedVector2Array([p + Vector2(4, T * 0.3), p + Vector2(T * 0.45, T * 0.5), p + Vector2(T * 0.4, T * 0.9)]), c, 1.5, true)
 
 
+## River water, one strip per run, reaching half a tile above its cells' foot.
+func _draw_water() -> void:
+	for y in grid.h:
+		var x := 0
+		while x < grid.w:
+			if grid.at(x, y) != Grid.LETHE:
+				x += 1
+				continue
+			var x0 := x
+			while x < grid.w and grid.at(x, y) == Grid.LETHE:
+				x += 1
+			var top := grid.at(x0, y - 1) != Grid.LETHE
+			var n := (x - x0) * 4
+			for i in n:
+				var a := (x0 + i / 4.0) * T
+				var b := a + T / 4.0
+				var y0 := y * T + (4.0 if top else 0.0)
+				var c0 := Color("cfe6ff", 0.75) if top else Color("5b6fb8", 0.55)
+				var c1 := Color("3c4a94", 0.75)
+				var uv := 1.0 if top else 0.0
+				water.draw_polygon(PackedVector2Array([Vector2(a, y0), Vector2(b, y0), Vector2(b, (y + 1) * T), Vector2(a, (y + 1) * T)]),
+					PackedColorArray([c0, c0, c1, c1]), PackedVector2Array([Vector2(0, uv), Vector2(0, uv), Vector2.ZERO, Vector2.ZERO]))
+
+
 # ---- Things that sway --------------------------------------------------------
 
 func _draw_plants() -> void:
@@ -256,7 +288,7 @@ func _flower(x: int, y: int, r: float, scene: String) -> void:
 func _blade_at(a: Vector2, d: Vector2, c: Color, sway: float) -> void:
 	var n := d.normalized().orthogonal() * 1.6
 	var uv := Vector2(0, sway)
-	plants.draw_polygon(PackedVector2Array([a - n, a + d * 0.7 + Vector2(0, -4), a + d, a + n]), PackedColorArray([c, c, c, c]), PackedVector2Array([uv, uv, uv, uv]))
+	plants.draw_polygon(PackedVector2Array([a - n, a + d + Vector2(0, -3), a + n]), PackedColorArray([c, c, c]), PackedVector2Array([uv, uv, uv]))
 
 
 func _hanging(x: int, y: int) -> void:

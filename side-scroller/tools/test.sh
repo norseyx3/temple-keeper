@@ -9,5 +9,6 @@ grep -E "SCRIPT ERROR|Parse Error" "$B/import.txt"
 timeout 40 godot --headless --fixed-fps 60 --script res://tests/checks.gd > "$B/checks.txt" 2>&1 & P2=$!
 wait $P1; D=$?; wait $P2; C=$?
 tail -4 "$B/solve.txt"; cat "$B/drift.txt"
-grep -vE "^Godot|^$|leaked|at: (_free_rids|cleanup)" "$B/checks.txt"
+grep -vE "^Godot|^$|leaked|at: (_free_rids|cleanup)" "$B/checks.txt" | awk '!seen[$0]++' | head -40
+grep -q "ERROR" "$B/checks.txt" && C=2
 [ $S = 0 ] && [ $D = 0 ] && [ $C = 0 ] && echo ALL PASSED || { echo "FAILED (routes $S, copy $D, scenes $C)"; exit 1; }

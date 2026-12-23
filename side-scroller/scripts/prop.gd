@@ -190,6 +190,13 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 			ci.draw_line(p + Vector2(0, -10) * s, p + Vector2(0, 5) * s, Color("c98a4a"), 5.0 * s, true)
 			for k: int in [-1, 0, 1]:
 				ci.draw_line(p + Vector2(0, 3) * s, p + Vector2(k * 8, 11 - absi(k) * 2) * s, Color("c98a4a"), 2.4 * s, true)
+		"peach":
+			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(0, -7) * s, p + Vector2(9, -5) * s, p + Vector2(9, 5) * s, p + Vector2(0, 11) * s, p + Vector2(-9, 5) * s, p + Vector2(-9, -5) * s]), 2), Color("ffae9a"), LINE)
+			ci.draw_circle(p + Vector2(8, -2) * s, 4.4 * s, Color("2c2350"), true, -1.0, true)
+			Ink.blob(ci, Ink.oval(p + Vector2(-3, -9) * s, 5 * s, 2.2 * s, 0.5, 10), Color("8fcf7a"))
+		"sleeve":
+			Ink.blob(ci, PackedVector2Array([p + Vector2(-10, -8) * s, p + Vector2(5, -8) * s, p + Vector2(10, 9) * s, p + Vector2(4, 6) * s, p + Vector2(0, 10) * s, p + Vector2(-5, 6) * s, p + Vector2(-10, 9) * s]), Color("c23a4b"), LINE, 1.0)
+			ci.draw_line(p + Vector2(-9, -4) * s, p + Vector2(6, -4) * s, Color("ffd77a"), 1.8 * s, true)
 		"feather":
 			Ink.blob(ci, Ink.oval(p, 12 * s, 4.4 * s, -0.8, 16), Color("dff1fb"), LINE, 1.0)
 			ci.draw_line(p + Vector2(-9, 10) * s, p + Vector2(7, -8) * s, Color("7aa0b8"), 1.4 * s, true)

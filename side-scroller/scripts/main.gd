@@ -135,10 +135,8 @@ func enter_room(id: String, at: Vector2) -> void:
 				grid.put(x, y, Grid.EMPTY)
 	terrain.setup(grid, pal, hash(id) & 1023)
 	backdrop.setup(pal, Vector2(grid.w, grid.h) * T, over)
-	var i := 0
 	for th: Dictionary in room.things:
-		i += 1
-		_place(th, "%s:%d" % [id, i])
+		_place(th, _uid(th))
 	if G.lost_obols > 0 and G.lost_room == id:
 		_prop("bloom", "", G.lost_pos, "")
 	player.place(Vector2((at.x + 0.5) * T, (at.y + 1) * T))
@@ -151,6 +149,12 @@ func enter_room(id: String, at: Vector2) -> void:
 		if not was and not G.flag("seen_region:" + room.region):
 			G.set_flag("seen_region:" + room.region)
 			ui.region_card(pal.name)
+
+
+## A name for a thing that stays the same when rooms gain or lose others,
+## so old saves still know what was taken.
+func _uid(th: Dictionary) -> String:
+	return "%s:%s:%s:%d:%d" % [room_id, th.k, th.v, int(th.x), int(th.y)]
 
 
 func _place(th: Dictionary, uid: String) -> void:
@@ -183,6 +187,7 @@ func _place(th: Dictionary, uid: String) -> void:
 func _make_boss(id: String) -> Foe:
 	match id:
 		"monychus": return BossMonychus.new()
+		"inspector": return BossInspector.new()
 	return Foe.new()
 
 
@@ -363,7 +368,7 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 			if o.hit(dir):
 				got |= 2
 	for s in shots:
-		if not struck.has(s.id) and box.grow(8).has_point(s.p):
+		if s.kind != "seal" and not struck.has(s.id) and box.grow(8).has_point(s.p):
 			struck[s.id] = true
 			s.dead = true
 			fx.burst(s.p, 6, 200, Color("ffe0a0"), 0, 4, 0.3)
@@ -427,7 +432,7 @@ func floor_broke(cells: Array[Vector2i]) -> void:
 
 func hurt_player(dmg: int) -> void:
 	G.hp -= dmg
-	player.inv_t = 1.25
+	player.inv_t = 1.25 * (1.6 if G.wears("sleeve") else 1.0)
 	stop_t = 0.13
 	shake(8.0)
 	ui.hurt_flash = 1.0
@@ -510,10 +515,37 @@ func wave(p: Vector2, dir: int, speed: float) -> void:
 	waves.append({"p": p, "d": dir, "v": speed, "t": 0.0})
 
 
+## A great stone seal that hangs over a spot, then drops on it.
+func seal(x: float, floor_y: float) -> void:
+	x = clampf(x, arena.position.x + 60, arena.end.x - 60)
+	shots.append({"p": Vector2(x, floor_y - 430), "v": Vector2.ZERO, "g": 0.0, "kind": "seal", "t": 0.0, "dead": false, "id": randi(), "floor": floor_y})
+	Sfx.play("ready", 0.4, 0.7)
+
+
+func _tick_seal(s: Dictionary, dt: float) -> void:
+	if s.t < 0.55:
+		return
+	if s.p.y < s.floor:
+		s.p.y = minf(s.floor, s.p.y + 1900.0 * dt)
+		if Rect2(s.p.x - 42, s.p.y - 84, 84, 84).intersects(player.hurtbox()):
+			player.hurt(1, s.p.x)
+		if s.p.y >= s.floor:
+			s.t = 10.0
+			shake(8.0)
+			Sfx.play("slam", 0.8, 1.1)
+			fx.dust(s.p, 12, pal.rim)
+	elif s.t > 10.35:
+		s.dead = true
+		fx.burst(s.p + Vector2(0, -40), 12, 260, Color("e8553f"), 0, 7, 0.5)
+
+
 func _tick_shots(dt: float) -> void:
 	var pl := player
 	for s in shots:
 		s.t += dt
+		if s.kind == "seal":
+			_tick_seal(s, dt)
+			continue
 		s.v.y += s.g * dt
 		s.p += s.v * dt
 		var r := 12.0
@@ -579,6 +611,23 @@ func _draw_shots() -> void:
 			"seed":
 				n.draw_circle(p, 9, Foe.LINE, true, -1.0, true)
 				n.draw_circle(p, 6.5, Color("d6ff9a"), true, -1.0, true)
+			"ember":
+				n.draw_circle(p, 15, Color(1.0, 0.5, 0.2, 0.25), true, -1.0, true)
+				Ink.blob(n, PackedVector2Array([p + Vector2(0, -20), p + Vector2(7, -2), p + Vector2(0, 8), p + Vector2(-7, -2)]), Color("ffb84a"), Color("c23a2a"), 2.0)
+			"edict":
+				var d: Vector2 = (s.v as Vector2).normalized()
+				var o := d.orthogonal()
+				Ink.blob(n, PackedVector2Array([p - d * 17 - o * 6, p + d * 17 - o * 6, p + d * 17 + o * 6, p - d * 17 + o * 6]), Color("f3e3bd"), Foe.LINE, 2.0)
+				n.draw_line(p - d * 11, p + d * 9, Color("c23a4b"), 2.6, true)
+			"seal":
+				if s.t < 10.0:
+					n.draw_line(Vector2(p.x, p.y), Vector2(p.x, s.floor), Color(1.0, 0.45, 0.35, 0.25), 3.0)
+					Ink.blob(n, Ink.oval(Vector2(p.x, s.floor), 46 * minf(1.0, s.t * 2.2), 7, 0.0, 20), Color(1.0, 0.35, 0.3, 0.5))
+				var j := sin(s.t * 50) * 2.0 if s.t < 0.55 else 0.0
+				Ink.blob(n, PackedVector2Array([p + Vector2(-42 + j, 0), p + Vector2(-42 + j, -38), p + Vector2(-20 + j, -48), p + Vector2(-16 + j, -84), p + Vector2(16 + j, -84), p + Vector2(20 + j, -48), p + Vector2(42 + j, -38), p + Vector2(42 + j, 0)]), Color("b0343f"), Foe.LINE, 3.0)
+				n.draw_rect(Rect2(p.x - 34 + j, p.y - 30, 68, 24), Color("ffd0a0"), false, 3.0)
+				for k in 4:
+					n.draw_line(p + Vector2(-26 + k * 16 + j, -25), p + Vector2(-22 + k * 16 + j, -11), Color("ffd0a0"), 3.0, true)
 			"cone":
 				Ink.blob(n, Ink.oval(p, 11, 17, sin(s.t * 5) * 0.3, 16), Color("7a5236"), Foe.LINE, 2.4)
 				for k in 3:
@@ -635,14 +684,12 @@ func boss_fell(b: Foe) -> void:
 	await get_tree().create_timer(2.0).timeout
 	Sfx.music(pal.music)
 	# People who were waiting for this appear
-	var i := 0
 	for th: Dictionary in room.things:
-		i += 1
 		if th.get("if", "") == "boss_" + id:
 			var p := Vector2((float(th.x) + 0.5) * T, (float(th.y) + 1) * T)
 			fx.burst(p + Vector2(0, -40), 30, 300, Color("ffd98a"), 0, 6, 0.8, 200)
 			Sfx.play("slam", 0.7)
-			_place(th, "%s:%d" % [room_id, i])
+			_place(th, _uid(th))
 	for o in props:
 		if o.kind == "pile":
 			fx.burst(o.pos + Vector2(0, -40), 40, 420, Color("6b4a32"), 0, 11, 0.9)
