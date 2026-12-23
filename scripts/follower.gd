@@ -47,6 +47,7 @@ const QUIRKS := {
 	"glutton": ["Glutton", "gets hungry 40% faster"],
 	"grumpy": ["Grumpy", "loses mood 40% faster"],
 }
+static var quirk_chance := 0.5   # tests set 0 so numbers stay exact
 var quirk := "none"   # "none" until rolled; "" = no quirk
 var _need: Label3D        # a word over their head when something is wrong (v0.4.90)       # set when they reach the top level (v0.4.80)
 var xp := 0.0
@@ -75,7 +76,7 @@ const CREST_COLORS := [Color(0.75, 0.15, 0.12), Color(0.85, 0.4, 0.1), Color(0.9
 
 func _ready() -> void:
 	if quirk == "none":
-		quirk = QUIRKS.keys()[randi() % QUIRKS.size()] if randf() < 0.5 else ""
+		quirk = QUIRKS.keys()[randi() % QUIRKS.size()] if randf() < quirk_chance else ""
 	speed = KINDS[kind]["speed"] * (1.1 if quirk == "swift" else 1.0)
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])

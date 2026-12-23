@@ -22,6 +22,7 @@ func frames(n: int) -> void:
 func _run() -> void:
 	Settings.ensure_loaded()
 	Settings.unlock_all = true   # most tests build any room; research has its own test below
+	Follower.quirk_chance = 0.0   # quirks (v0.4.281) would nudge the exact numbers tests check
 	var main = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await frames(2)
@@ -295,6 +296,12 @@ func _run() -> void:
 	main.trigger_omen("eclipse")
 	check(main.eclipse_left > 0.0 and main.messages.back().begins_with("Bad omen: the sun"), "New omens: golden rain and eclipse")
 	main.eclipse_left = 0.0
+	Follower.quirk_chance = 1.0
+	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
+	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)
+	main.followers.erase(qf)
+	qf.queue_free()
+	Follower.quirk_chance = 0.0
 	var mdd := MapFile.blank()
 	mdd["rules"] = "glass"
 	var back := MapFile.parse(MapFile.to_text(mdd))

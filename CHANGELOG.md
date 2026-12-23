@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.291: Test fix for quirks (iteration)
+- Fix (tests only): v0.4.290 went out with one failing test, because a follower's random quirk (Brave) nudged a number the test checks exactly. Tests now turn quirks off, with their own test that quirks still roll. The game itself was fine. The release script now refuses to publish unless the last test run passed.
+
 ## v0.4.290: Pick-up voice slots (iteration)
 - **Pick-up voice slots:** each unit can now have a sound for being grabbed by the hand and for landing again: `art/sounds/<unit>_pick.ogg` (a yelp, a "whoa!") and `<unit>_land.ogg`, e.g. `acolyte_pick.ogg`. Silent until Hya records them. SOUND_SPEC.md lists the new events.
 
