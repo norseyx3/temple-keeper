@@ -2238,6 +2238,12 @@ func _ragdoll(main) -> void:
 				if part.position.length() < a._rest[part].origin.length() * 0.3:
 					lumped += 1
 		check(lumped == 0, "First unit of a kind: no part collapses to the middle (%d did)" % lumped)
+		Settings.ragdolls = false
+		var rs := Ragdoll.spawn(a, main)
+		check(rs != null and rs.still and Models.find_player(rs._body).is_playing(), "Ragdolls off: the model plays its die clip instead")
+		Settings.ragdolls = true
+		if rs:
+			rs.queue_free()
 		check(a._anim.deterministic, "and its animation player uses the rest pose")
 		a.last_blow = a.max_hp
 		var r2 := Ragdoll.spawn(a, main)

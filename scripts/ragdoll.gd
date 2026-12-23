@@ -35,8 +35,10 @@ static func power_of(u) -> float:
 
 
 static func spawn(u, parent: Node) -> Ragdoll:
-	if not Config.RAGDOLLS or not Settings.ragdolls or u == null or not u.visible or parent == null:
+	if u == null or not u.visible or parent == null:
 		return null
+	if not Config.RAGDOLLS or not Settings.ragdolls:
+		return _still(u, parent)
 	var r := Ragdoll.new()
 	r.map = u.map
 	r.game = u.get("game")
@@ -113,11 +115,38 @@ static func spawn(u, parent: Node) -> Ragdoll:
 	return r
 
 
+var still := false   # Ragdolls off: the model plays its own die clip where it fell
+
+
+## With Ragdolls off, a model with a `die` clip plays it in place, lies there, then sinks.
+static func _still(u, parent: Node) -> Ragdoll:
+	if u.model == null or not is_instance_valid(u.model) or not u._clips.has("die"):
+		return null
+	var r := Ragdoll.new()
+	r.still = true
+	r.rest_left = 4.0
+	var d: Node3D = u.model.duplicate()
+	r.add_child(d)
+	r._body = d
+	r.position = u.position
+	r.rotation.y = u.rotation.y
+	parent.add_child(r)
+	var p := Models.find_player(d)
+	if p:
+		p.play(u._clips["die"])
+	alive.append(r)
+	return r
+
+
 func _physics_process(delta: float) -> void:
 	step(delta)
 
 
 func step(delta: float) -> void:
+	if still and sink <= 0.0:
+		rest_left -= delta
+		if rest_left > 0.0:
+			return
 	if sink > 0.0 or rest_left <= 0.0:
 		sink += delta
 		position.y -= delta * 0.4
