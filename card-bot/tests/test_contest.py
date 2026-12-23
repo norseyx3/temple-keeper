@@ -38,6 +38,17 @@ def test_celtic_wins_ties_and_winter_bites():
     assert play(c, 0, 0).totals == (6, 3)
 
 
+def test_newer_boons():
+    c = contest(["jiangshi", "nian", "door-god"], ["hoplite", "satyr", "dryad"], ["might", "might", "guile"])
+    assert play(c, 0, 0).totals == (7, 6)
+    c = contest(["tonttu", "great-pike", "iku-turso"], ["hoplite", "satyr", "dryad"], ["guile", "might", "guile"])
+    assert play(c, 1, 0).totals == (4, 2)  # seven Might less 3 beats three Guile
+    c = contest(["rostam", "div", "peri"], ["hoplite", "satyr", "dryad"], ["guile", "might", "guile"])
+    assert play(c, 0, 0).totals == (8, 2)
+    c = contest(["afanc", "corgi", "coblynau"], ["hoplite", "satyr", "dryad"], ["grace", "might", "guile"])
+    assert play(c, 0, 0).totals == (4, 4)
+
+
 def test_whole_contests_and_guardians():
     rng = random.Random(3)
     for step in range(1, 120):

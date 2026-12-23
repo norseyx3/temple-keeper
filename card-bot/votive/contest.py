@@ -22,6 +22,10 @@ BOONS = {
     "japanese": ("Trickery", "the other card's boon does nothing"),
     "slavic": ("Long Winter", "the other card gets -1"),
     "aztec": ("Last Sun", "+2 in the last round"),
+    "chinese": ("Harmony", "+1 while the score is level"),
+    "finnish": ("Old Songs", "may use its best stat, less 3"),
+    "persian": ("Royal Glory", "+2 against a more common card"),
+    "welsh": ("Shapechange", "+2 in its weakest stat"),
 }
 
 
@@ -112,6 +116,9 @@ class Contest:
         base = mine.stat(self.stat)
         if theirs.card.pantheon == "japanese":
             return base, False
+        if mine.card.pantheon == "finnish":
+            song = max(mine.stat(s) for s in STATS) - 3
+            return max(base, song), song > base
         lead = self.score[side] - self.score[1 - side]
         works = {
             "greek": lead > 0,
@@ -119,8 +126,12 @@ class Contest:
             "egyptian": theirs.card.tier > mine.card.tier,
             "mesopotamian": self.number == 0,
             "aztec": self.number == TEAM_SIZE - 1,
+            "chinese": lead == 0,
+            "persian": theirs.card.tier < mine.card.tier,
+            "welsh": base == min(mine.stat(s) for s in STATS),
         }.get(mine.card.pantheon, False)
-        return base + (2 if works else 0), works
+        bonus = 1 if mine.card.pantheon == "chinese" else 2
+        return base + (bonus if works else 0), works
 
     def compare(self, a: Fighter, b: Fighter) -> tuple[tuple[int, int], tuple[bool, bool], int | None]:
         cards = (a, b)

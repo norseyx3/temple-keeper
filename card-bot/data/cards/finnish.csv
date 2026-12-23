@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+tonttu,Tonttu,Elf of the Sauna,mortal,2,4,6,dwarf-face,campfire,forest,ember,"Leave the last steam for him. It is only manners, and he does keep count."
+great-pike,The Great Pike,Jaws of Tuonela,mortal,7,3,2,piranha,harp,sea,abyss,"It was big enough to stop a boat, and its jawbone made the first kantele."
+iku-turso,Iku-Turso,The Ancient Ox of the Sea,mortal,6,3,3,sea-creature,waves,sea,storm,"Pulled up by the ears and scolded, he promised never to come up again."
+wind-seller,Lapland Witch,Seller of Winds,mortal,1,7,4,knot,whirlwind,ice,violet,"Three knots in a rope. Undo one for a breeze, two for a gale. Leave the third."
+kullervo,Kullervo,Son of Misfortune,blessed,8,4,3,bowie-knife,cow,storm,blood,"His only heirloom was a knife. When it broke on a stone, so did he."
+louhi,Louhi,Mistress of the North,blessed,4,8,3,crow-dive,locked-chest,ice,night,She locked the sun and moon inside a mountain. It was that sort of winter.
+swan-of-tuonela,Swan of Tuonela,Singer on the Black River,blessed,2,4,9,swan,river,underworld,frost,Whoever hears it is already on the wrong bank.
+lemminkainen,Lemminkäinen,The Far-Minded,heroic,7,7,4,swordman,swan,sea,copper,He drowned in the river of death. His mother came for him with a rake.
+lemminkainens-mother,Lemminkäinen's Mother,She Who Raked the River,heroic,3,6,9,rake,bee,underworld,gold,"She raked up the pieces, sewed them together, and sent a bee to heaven for balm."
+ilmarinen,Ilmarinen,The Eternal Smith,divine,8,7,7,anvil-impact,gears,fire,ember,He hammered out the sky. The mill that grinds gold was a harder job.
+vainamoinen,Väinämöinen,The First Singer,divine,4,10,8,lyre,musical-notes,sea,jade,"He sang his rival into a swamp, up to the chin, and only then stopped to talk."
+ilmatar,Ilmatar,Mother of the Water,primordial,7,9,10,big-egg,duck,sea,dusk,"A bird nested on her knee. The eggs broke, and became the earth and the sky."

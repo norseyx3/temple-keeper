@@ -17,6 +17,7 @@ STATS = ("might", "guile", "grace")
 PANTHEONS = {
     "greek": "Greek", "norse": "Norse", "egyptian": "Egyptian", "celtic": "Celtic",
     "mesopotamian": "Mesopotamian", "japanese": "Japanese", "slavic": "Slavic", "aztec": "Aztec",
+    "chinese": "Chinese", "finnish": "Finnish", "persian": "Persian", "welsh": "Welsh",
 }
 
 

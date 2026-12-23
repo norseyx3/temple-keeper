@@ -2,6 +2,13 @@
 
 Newest first. Times are UTC.
 
+## 0.3.0 (2026-12-23)
+
+- 48 new cards from four more mythologies: Chinese, Finnish, Persian and Welsh. That makes 144 cards from twelve.
+- Each new mythology has its own boon in duels: Harmony, Old Songs, Royal Glory and Shapechange.
+- Four more server bosses: Gonggong, Surma, the White Div and Ysbaddaden.
+- A stat of 10 no longer touches its label on the card.
+
 ## 0.2.0 (2026-12-23)
 
 - `/quests`: three small goals a day, different for every player. Each pays 40 obols, and finishing all three pays 60 more.

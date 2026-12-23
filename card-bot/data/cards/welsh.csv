@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+corgi,Fairy Corgi,Steed of the Tylwyth Teg,mortal,3,3,6,sitting-dog,clover,forest,copper,The mark on its back is where the saddle goes. It will not discuss the matter.
+coblynau,Coblynau,Knocker in the Mine,mortal,4,3,5,miner,gold-nuggets,cave,gold,Three knocks mean a rich seam. Or a cave-in. They are not very clear about it.
+red-dragon,Ddraig Goch,The Red Dragon,blessed,8,3,4,wyvern,castle,mountains,blood,It fought the white dragon under the hill until the castle walls fell down.
+afanc,Afanc,Terror of the Lake,mortal,7,3,2,fish-monster,high-tide,marsh,verdant,"It flooded the whole valley, and was dragged off by two very large oxen."
+gwrach,Gwrach y Rhibyn,Hag of the Mist,mortal,2,5,5,witch-face,window,moon,bone,She flaps at your window by night and calls your name in someone else's voice.
+blodeuwedd,Blodeuwedd,Woman Made of Flowers,blessed,2,7,6,barn-owl,flowers,moon,rose,Two wizards made her out of blossom to be a wife. Nobody had asked her.
+taliesin,Taliesin,The Shining Brow,blessed,1,8,6,open-book,star-swirl,stars,gold,"He was a hare, a fish, a bird and a grain of wheat, all in one afternoon."
+rhiannon,Rhiannon,The Rider None Can Catch,heroic,4,6,8,cavalry,nest-birds,sunrise,rose,He chased her for three days on his best horse. Then he thought of asking her.
+bran,Bendigeidfran,The Blessed Giant,heroic,9,3,6,giant,raven,sea,storm,"No boat could hold him, so he waded to Ireland and lay down as a bridge."
+arawn,Arawn,Lord of Annwn,divine,7,7,8,hound,hunting-horn,underworld,frost,"His hounds are white with red ears, and quietest when they are nearest."
+arthur,Arthur,The Once and Future,divine,9,5,8,sword-in-stone,crown,mountains,gold,He sleeps under a hill. It is worth remembering which hill.
+ceridwen,Ceridwen,Keeper of the Cauldron,primordial,7,10,9,cauldron,moon,stars,violet,"A year and a day of brewing, for three drops of everything there is to know."

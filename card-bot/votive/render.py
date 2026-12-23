@@ -107,8 +107,8 @@ def _face(card: Card, finish: str) -> Image.Image:
         y += step
     for x, stat in zip((130, 320, 510), STATS):
         tint = STAT_TINT[stat]
-        im.alpha_composite(symbol(stat, 34, tint), (x - 62, 815))
-        d.text((x - 18, 832), stat.upper(), font=font("bold", 15), fill=SOFT, anchor="lm")
+        im.alpha_composite(symbol(stat, 34, tint), (x - 66, 815))
+        d.text((x - 29, 832), stat.upper(), font=font("bold", 15), fill=SOFT, anchor="lm")
         d.text((x + 62, 832), str(card.stat(stat)), font=font("bold", 30), fill=tint, anchor="rm")
     im.alpha_composite(symbol(card.pantheon, 44, INK), (44, 44))
     if finish != "plain":

@@ -3,10 +3,12 @@ import collections
 import pytest
 
 from votive import render
+from votive.boss import load as load_bosses
 from votive.cards import FINISHES, RARITIES, ROOT, CardSet
 from votive.contest import BOONS
 
 cards = CardSet()
+bosses = load_bosses()
 BUDGET = {"mortal": 12, "blessed": 15, "heroic": 18, "divine": 22, "primordial": 26}
 
 
@@ -28,6 +30,18 @@ def test_card(card):
     title = render.fit_font("title", card.name, 46, 540)
     assert title.getlength(card.name) <= 540
     assert title.size >= 24, "the name is too long to read"
+
+
+def test_every_mythology_has_a_boss():
+    assert {b.pantheon for b in bosses.values()} == set(cards.pantheons)
+
+
+@pytest.mark.parametrize("boss", bosses.values(), ids=lambda b: b.id)
+def test_boss(boss):
+    assert boss.weak in ("might", "guile", "grace")
+    assert render.boss_image(boss.id, boss.name, boss.title, boss.lore, boss.weak, 5, 10).size == (960, 540)
+    lines = render.wrap_even(boss.lore, render.font("text", 21), 370)
+    assert len(lines) <= 5, "the text runs into the weak spot"
 
 
 def test_names_are_found_without_accents():

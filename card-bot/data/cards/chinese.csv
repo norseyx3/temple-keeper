@@ -1,0 +1,13 @@
+id,name,title,rarity,might,guile,grace,icon,accent,scene,palette,lore
+jiangshi,Jiangshi,The Hopping Dead,mortal,6,2,4,shambling-zombie,scroll-unfurled,moon,jade,Hold your breath and it cannot find you. How long can you hold your breath?
+door-god,Door God,Painted Guardian,mortal,7,2,3,closed-doors,halberd,city,blood,Two generals once stood guard so well that a painting of them does the job.
+nian,Nian,Beast of the New Year,mortal,6,3,3,dragon-head,firework-rocket,ice,ember,"It hates red paper, bright fire and loud noise, and so there is a festival."
+jade-rabbit,Jade Rabbit,Chemist of the Moon,mortal,1,5,6,rabbit,pestle-mortar,moon,frost,Look up. It has been pounding the same medicine for two thousand years.
+bai-suzhen,Bai Suzhen,The White Snake,blessed,3,5,7,snake-tongue,umbrella,sea,frost,"She borrowed an umbrella in the rain, and gave up a thousand years for him."
+zhong-kui,Zhong Kui,Queller of Ghosts,blessed,8,3,4,sword-brandish,imp-laugh,underworld,blood,"Turned away from court for his face, he now commands eighty thousand demons."
+qilin,Qilin,Herald of the Wise,blessed,3,3,9,unicorn,lotus-flower,forest,gold,"It walks on grass without bending a blade, and comes when a sage is born."
+nezha,Nezha,The Lotus Prince,heroic,8,5,5,fire-ring,lotus,sky,rose,"He gave his body back to his parents, and was rebuilt out of lotus flowers."
+chang-e,Chang'e,Lady in the Moon,heroic,2,7,9,moon,rabbit,moon,violet,"She drank the elixir meant for two and rose, lighter and lighter, to the moon."
+guan-yu,Guan Yu,The Loyal Blade,divine,10,5,7,halberd,horse-head,mountains,verdant,He played a board game while a surgeon scraped the poison from his arm.
+wukong,Sun Wukong,"Great Sage, Equal of Heaven",divine,9,10,3,monkey,peach,sky,gold,"Born from a stone, struck from the book of death, and banned from every peach party."
+nuwa,Nüwa,Mender of the Sky,primordial,7,9,10,snake-spiral,rainbow-star,stars,jade,"She shaped people from yellow clay, and when the sky cracked she patched it."

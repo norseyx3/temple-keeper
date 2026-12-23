@@ -10,6 +10,7 @@ icons = json.load(open(sys.argv[1], encoding="utf-8"))["icons"]
 UI = {
     "greek": "greek-temple", "norse": "thor-hammer", "egyptian": "ankh", "celtic": "triquetra",
     "mesopotamian": "stone-tablet", "japanese": "shinto-shrine", "slavic": "oak-leaf", "aztec": "aztec-calendar-sun",
+    "chinese": "pagoda", "finnish": "pine-tree", "persian": "heraldic-sun", "welsh": "wyvern",
     "might": "fist", "guile": "semi-closed-eye", "grace": "sparkles", "back": "ophanim",
 }
 used = set(UI.values())
