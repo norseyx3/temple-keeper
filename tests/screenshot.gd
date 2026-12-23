@@ -362,6 +362,11 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "bolt":
+		var at: Vector3 = main.rig.position
+		Effects.lightning(main, at)
+		for i in 4:
+			await process_frame
 	if args.size() > 1 and args[1] == "hover":
 		var a = main.acolytes[0]
 		main.rig.position = Vector3(a.position.x, 0, a.position.z)

@@ -17,10 +17,41 @@ static func _fade_out(parent: Node, node: Node3D, mat: StandardMaterial3D, light
 		tw.tween_property(light, "light_energy", 0.0, time)
 	tw.chain().tween_callback(node.queue_free)
 
+static var _fx_tex := {}
+
+## Hya's effect pictures (v0.4.277): art/effects/<name>.png, or null.
+static func fx_tex(n: String) -> Texture2D:
+	if _fx_tex.has(n):
+		return _fx_tex[n]
+	var p := "res://art/effects/" + n + ".png"
+	var t: Texture2D = null
+	if ResourceLoader.exists(p):
+		t = load(p)
+	elif FileAccess.file_exists(p):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(p))
+		if img:
+			t = ImageTexture.create_from_image(img)
+	_fx_tex[n] = t
+	return t
+
 static func lightning(parent: Node, at: Vector3) -> void:
 	var root := Node3D.new()
 	root.position = at
 	parent.add_child(root)
+	var pic := fx_tex("lightning")
+	if pic:
+		# Hya's bolt: a tall picture that always faces the camera, standing 9 tiles high.
+		var sp := Sprite3D.new()
+		sp.texture = pic
+		sp.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		sp.shaded = false
+		sp.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		sp.pixel_size = 9.0 / float(pic.get_height())
+		sp.position.y = 4.5
+		sp.modulate = Color(1, 1, 1, 0.8 if Settings.calm_flashes else 1.0)
+		root.add_child(sp)
+		var tw := sp.create_tween()
+		tw.tween_property(sp, "modulate:a", 0.0, 0.7 if Settings.calm_flashes else 0.4)
 	var bolt := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.04
@@ -39,6 +70,8 @@ static func lightning(parent: Node, at: Vector3) -> void:
 	root.add_child(light)
 	if Settings.calm_flashes:
 		mat.albedo_color.a = 0.6
+	if pic:
+		bolt.visible = false
 	_fade_out(parent, root, mat, light, 0.7 if Settings.calm_flashes else 0.4)
 
 static func ring(parent: Node, at: Vector3, radius: float, color := Color(0.7, 0.85, 1.0, 0.9)) -> void:

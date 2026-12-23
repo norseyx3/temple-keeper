@@ -279,10 +279,16 @@ When a Throne breaks, its model tips over.
 4. The furniture of the five starting rooms: bed, olive tree, altar, training dummy, gold pile.
 5. Everything else as you like.
 
+## Effects (v0.4.277)
+
+| File | What | Size |
+|---|---|---|
+| `art/effects/lightning.png` | Zeus's lightning bolt (his power, storms, Lightning Leap). A tall, thin picture on a transparent background; the game stands it 9 tiles high, always facing the camera, and fades it out. Bright, with no painted glow needed (the game adds the light) | 32x256 is a good start |
+
 ## Coming later (not loadable yet)
 
 Almost everything can now take your art: tiles, rooms, UI, unit models and furniture models (see **3D models**). Still built only from code shapes, with no file slot yet:
 
-- **Effects:** lightning, petrified statues.
+- **Effects:** petrified statues.
 
 Tell Claude when you want to start on one, and the game gets a loader for it first.
