@@ -134,6 +134,12 @@ func _next_line() -> void:
 			"map":
 				G.has_map = true
 				say_small("Press [map] to open the map")
+			"charm":
+				var cid := cmd[1]
+				var then := on_done
+				on_done = func() -> void:
+					then.call()
+					main.gain_charm(cid)
 			"power":
 				var id := cmd[1]
 				var after := on_done

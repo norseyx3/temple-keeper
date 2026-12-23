@@ -169,7 +169,7 @@ func _run() -> void:
 	ok(not main.player.locked, "you can stand up")
 
 	# The boss: gate shuts, he can be beaten, and what follows happens
-	for b: Array in [["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
+	for b: Array in [["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
 		await at(b[0], b[1], b[2])
 		await wait(10)
 		ok(main.fighting and main.grid.gate_shut, "the gate shuts: " + b[3])

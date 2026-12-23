@@ -1,5 +1,15 @@
 # Bloom Below changelog
 
+## v0.3.0: Lesbos, the Singing Isle (2026-12-23)
+- **Lesbos**, above the Pale Meadow, once you can double jump. Six rooms: the Singing Stair, the Violet Shore, the Cave at Antissa, the House of the Muses, the Library of Scraps and the Margins.
+- **Sappho** has been torn to pieces. Find the three scraps of her poems and she'll weave you a Crown of Violets. **Anactoria** and **Atthis** are here too, and so is **Orpheus**, or at least his head and his lyre, which the sea carried to Lesbos. He'd like to talk about Kalais.
+- **Boss: the Scholiast**, who writes "friend" in every margin. He crosses out lines with you in them, throws ink that leaves puddles, and drops pens. He's our invention, not from a myth.
+- **Three foes:** inklings that split in two, scraps of papyrus, and quills that drop point first.
+- **Three keepsakes:** the Crown of Violets, the North Wind's Down and Cyparissus's Javelin.
+- **New tune** in the Mixolydian mode, which ancient writers credited to Sappho.
+- Two stones now explain how to drop through thin ledges.
+- Saves remember what you've taken even when rooms change between versions.
+
 ## v0.2.0: The Rabbit's Court (2026-12-23)
 - **Tu'er Shen**, the Rabbit God, keeps the Office of Affairs of the Heart under the grove. Once Caeneus has taught you the slam, break the cracked floor beside Tiresias. Tu'er Shen gives you **Rabbit's Leap**, a double jump.
 - **Four new rooms:** the Petition Well, Lantern Walk, the Office and the Second Hearing, with their own colours and music.

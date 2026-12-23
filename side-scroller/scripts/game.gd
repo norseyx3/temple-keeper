@@ -1,7 +1,7 @@
 extends Node
 ## Everything that lasts between rooms: health, abilities, what's been found, saving.
 
-const VERSION := "0.2.0"
+const VERSION := "0.3.0"
 const SETTINGS := "user://bloom_settings.json"
 const START_ROOM := "wake"
 
@@ -130,12 +130,16 @@ func load_game() -> bool:
 
 
 func flag(k: String) -> bool:
-	return flags.get(k, false)
+	return flags.has(k)
 
 
 func set_flag(k: String) -> void:
 	flags[k] = true
 	changed.emit()
+
+
+func heal_cost() -> float:
+	return 24.0 if wears("violet") else CAST_COST
 
 
 func add_memory(v: float) -> void:

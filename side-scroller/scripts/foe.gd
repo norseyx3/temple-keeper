@@ -52,6 +52,16 @@ func setup(k: String, p: Vector2) -> void:
 			hp = 20; hw = 15; tall = 62; worth = 7
 		"runner":
 			hp = 25; hw = 15; tall = 60; worth = 9
+		"inkling":
+			hp = 15; hw = 18; tall = 32; worth = 5
+		"droplet":
+			hp = 5; hw = 10; tall = 18; worth = 1
+		"page":
+			hp = 5; hw = 13; tall = 26; worth = 2
+			pos.y -= 24; home = pos
+		"quill":
+			hp = 15; hw = 13; tall = 44; worth = 6
+			pos.y -= 24; home = pos
 	position = pos
 
 
@@ -61,7 +71,7 @@ func go(s: String) -> void:
 
 
 func rect() -> Rect2:
-	if kind in ["ker", "lantern"]:
+	if kind in ["ker", "lantern", "page", "quill"]:
 		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
 	if kind == "crawler":
 		var c := pos + up * 11.0
@@ -93,6 +103,9 @@ func tick(dt: float) -> void:
 		"lantern": _lantern(dt, to)
 		"hopper": _hopper(dt, to)
 		"runner": _runner(dt, to)
+		"inkling", "droplet": _inkling(dt, to)
+		"page": _page(dt, pl.m.pos + Vector2(0, -30) - pos)
+		"quill": _quill(dt, to)
 	position = pos
 	if touch > 0 and hurts().intersects(pl.hurtbox()):
 		pl.hurt(touch, pos.x)
@@ -281,6 +294,57 @@ func _runner(dt: float, to: Vector2) -> void:
 	fall(dt, vx)
 
 
+## A blot with opinions. Big ones split in two.
+func _inkling(dt: float, to: Vector2) -> void:
+	var small := kind == "droplet"
+	if grid.on_ground(pos, hw) and vel.y >= 0.0:
+		if state == "air":
+			go("rest")
+		elif st > (0.35 if small else 0.75):
+			if absf(to.x) < 420 and absf(to.y) < 200: face = 1 if to.x > 0 else -1
+			elif ledge_ahead() or grid.hit_x == face: face = -face
+			vel.y = -430.0 if small else -520.0
+			go("air")
+	fall(dt, face * (170.0 if small else 135.0) if state == "air" else 0.0)
+
+
+## A torn scrap of papyrus, fluttering after you.
+func _page(dt: float, to: Vector2) -> void:
+	var want := (home - pos) * 0.8 + Vector2(cos(t * 1.3) * 60, sin(t * 2.6) * 50)
+	if awake or (to.length() < 380 and grid.sees(pos, pos + to)):
+		awake = true
+		want = to.normalized() * 150.0 + Vector2(cos(t * 2.2 + home.x), sin(t * 3.1 + home.x)) * 130.0
+	vel = vel.lerp(want, dt * 2.2)
+	face = 1 if vel.x > 0 else -1
+	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
+
+
+## A pen that hangs over you, then drops point first and sticks.
+func _quill(dt: float, to: Vector2) -> void:
+	match state:
+		"idle":
+			var want := home + Vector2(sin(t) * 40, sin(t * 2.1) * 10)
+			if absf(to.x) < 400 and to.y > 40 and to.y < 420:
+				want.x = pos.x + to.x
+				if absf(to.x) < 24 and st > 0.9:
+					go("ready")
+					Sfx.play("ready", 0.4, 1.4)
+			vel = vel.lerp(((want - pos) * 3.0).limit_length(230.0), dt * 4.0)
+		"ready":
+			vel = Vector2(0, -50)
+			if st > 0.38: go("drop")
+		"drop":
+			vel = Vector2(0, 980)
+			if grid.hit_y == 1 or st > 0.8:
+				go("stuck")
+				Sfx.play("clink", 0.6, 0.7)
+				main.fx.dust(pos + Vector2(0, 20), 4, main.pal.rim)
+		"stuck":
+			vel = Vector2.ZERO
+			if st > 1.3: go("idle")
+	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove * 0.4, 0)) * dt, state == "drop") - Vector2(0, tall * 0.5)
+
+
 ## Returns true if the blow did damage.
 func hit(dmg: float, dir: Vector2) -> bool:
 	if dead:
@@ -305,7 +369,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -314,6 +378,12 @@ func die(_dir: Vector2) -> void:
 	main.fx.burst(middle(), 20, 360, blood(), 0, 7, 0.6, 300)
 	main.fx.ring(middle(), 60, blood())
 	main.drop_obols(middle(), worth)
+	if kind == "inkling":
+		for k: int in [-1, 1]:
+			var d: Foe = main._foe("droplet", pos + Vector2(k * 10, 0))
+			d.vel.y = -380.0
+			d.face = k
+			d.state = "air"
 	main.foe_died(self)
 
 
@@ -333,6 +403,10 @@ func _draw() -> void:
 		"lantern": _draw_lantern()
 		"hopper": _draw_hopper()
 		"runner": _draw_runner()
+		"inkling": _draw_inkling(1.0)
+		"droplet": _draw_inkling(0.55)
+		"page": _draw_page()
+		"quill": _draw_quill()
 
 
 func _draw_mourner() -> void:
@@ -491,4 +565,44 @@ func _draw_runner() -> void:
 	draw_line(hand - d * 24, hand + d * 88, body(Color("1f1a2a")), 6.0, true)
 	draw_line(hand + d * 40, hand + d * 88, body(Color("c23a4b")), 6.0, true)
 	Ink.limb(self, Vector2(2, -42), hand, 5, 4, c.lightened(0.08), LINE)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_inkling(k: float) -> void:
+	var up_ := clampf(-vel.y / 900.0, -0.25, 0.3) if state == "air" else 0.06 * sin(t * 5)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * k * (1.0 - up_), k * (1.0 + up_)))
+	var c := body(Color("2a1f55"))
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-21, 0), Vector2(-20, -16), Vector2(-9, -31), Vector2(2, -37), Vector2(12, -28), Vector2(21, -14), Vector2(21, 0)]), 2), c, body(Color("8f7be0")), 2.6)
+	draw_arc(Vector2(-5, -18), 11, PI * 1.05, PI * 1.4, 8, Color("b9a8ff"), 2.4, true)
+	for q: float in [2.0, 11.0]:
+		Ink.blob(self, Ink.oval(Vector2(q, -17), 3.0, 4.6, 0.0, 12), body(Color("fff2d0")))
+		draw_circle(Vector2(q + 0.8, -16), 1.6, LINE, true, -1.0, true)
+	draw_line(Vector2(0, -24), Vector2(5, -22), body(Color("8f7be0")), 2.0, true)
+	draw_line(Vector2(14, -23), Vector2(9, -22), body(Color("8f7be0")), 2.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_page() -> void:
+	draw_set_transform(Vector2.ZERO, sin(t * 2.4) * 0.35 + vel.x / 700.0, Vector2(face, 1))
+	var w := sin(t * 7.0) * 5.0
+	var c := body(Color("e8d6ac"))
+	Ink.blob(self, PackedVector2Array([Vector2(-15, -13 + w), Vector2(-4, -16 - w * 0.6), Vector2(14, -13 + w), Vector2(17, -4 + w), Vector2(12, 3 + w * 0.5), Vector2(16, 13 + w * 0.5), Vector2(2, 15 - w * 0.6), Vector2(-9, 11 + w), Vector2(-16, 14 + w), Vector2(-12, 2)]), c, LINE, 2.0)
+	for k in 4:
+		draw_line(Vector2(-9, -8 + k * 5.4 + w * 0.6), Vector2(5 + 4 * Ink.h(k, int(home.x)), -9 + k * 5.4 - w * 0.2), body(Color("6a4a5a")), 1.8, true)
+	draw_circle(Vector2(8, -4 + w * 0.4), 2.2, LINE, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_quill() -> void:
+	var a := 0.12 * sin(t * 3)
+	if state == "ready": a = 0.1 * sin(t * 60)
+	draw_set_transform(Vector2.ZERO, a)
+	var c := body(Color("d8d0f0"))
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(0, 14), Vector2(-9, 0), Vector2(-12, -18), Vector2(-5, -36), Vector2(6, -44), Vector2(10, -26), Vector2(8, -6)]), 2), c, LINE, 2.2)
+	for k in 4:
+		draw_line(Vector2(-1, 4 - k * 10), Vector2(-9 + k, -4 - k * 10), c.darkened(0.25), 1.6, true)
+	draw_line(Vector2(2, -34), Vector2(0, 16), body(Color("8a7aa8")), 2.4, true)
+	Ink.blob(self, PackedVector2Array([Vector2(-4, 12), Vector2(4, 12), Vector2(0, 28)]), body(Color("c23a4b")), LINE, 1.6)
+	draw_circle(Vector2(1, -14), 4.0, LINE, true, -1.0, true)
+	draw_circle(Vector2(1, -14), 2.2, body(Color("ffcf6b") if state != "idle" else Color("fff2d0")), true, -1.0, true)
 	draw_set_transform(Vector2.ZERO)

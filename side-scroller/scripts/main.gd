@@ -22,6 +22,8 @@ var props: Array[Prop] = []
 var shots: Array[Dictionary] = []
 var waves: Array[Dictionary] = []
 var coins: Array[Dictionary] = []
+var puddles: Array[Dictionary] = []
+var strokes: Array[Dictionary] = []   # lines that warn, then cut
 var boss: Foe
 var arena := Rect2()
 var fighting := false
@@ -123,6 +125,7 @@ func enter_room(id: String, at: Vector2) -> void:
 	shots.clear()
 	waves.clear()
 	coins.clear()
+	strokes.clear()
 	fx.bits.clear()
 	boss = null
 	fighting = false
@@ -188,6 +191,7 @@ func _make_boss(id: String) -> Foe:
 	match id:
 		"monychus": return BossMonychus.new()
 		"inspector": return BossInspector.new()
+		"scholiast": return BossScholiast.new()
 	return Foe.new()
 
 
@@ -368,7 +372,7 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 			if o.hit(dir):
 				got |= 2
 	for s in shots:
-		if s.kind != "seal" and not struck.has(s.id) and box.grow(8).has_point(s.p):
+		if not s.kind in ["seal", "pen", "puddle"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
 			struck[s.id] = true
 			s.dead = true
 			fx.burst(s.p, 6, 200, Color("ffe0a0"), 0, 4, 0.3)
@@ -539,12 +543,58 @@ func _tick_seal(s: Dictionary, dt: float) -> void:
 		fx.burst(s.p + Vector2(0, -40), 12, 260, Color("e8553f"), 0, 7, 0.5)
 
 
+## A pen dropped from the ceiling.
+func pen(x: float, floor_y: float) -> void:
+	shots.append({"p": Vector2(clampf(x, arena.position.x + 30, arena.end.x - 30), floor_y - 560), "v": Vector2.ZERO, "g": 0.0, "kind": "pen", "t": 0.0, "dead": false, "id": randi(), "floor": floor_y})
+
+
+## A line that shows thin first, then cuts.
+func stroke(a: Vector2, b: Vector2, wait: float) -> void:
+	strokes.append({"a": a, "b": b, "wait": wait, "t": 0.0, "hit": false})
+
+
+func _tick_strokes(dt: float) -> void:
+	for s in strokes:
+		var before: bool = s.t < s.wait
+		s.t += dt
+		if before and s.t >= s.wait:
+			Sfx.play("lunge", 0.6, 1.3)
+			shake(3.0)
+		if s.t >= s.wait and s.t < s.wait + 0.12 and not s.hit:
+			var r := player.hurtbox().grow(5.0)
+			var ab: Vector2 = s.b - s.a
+			# Nearest point on the line to the middle of the player
+			var f := clampf((r.get_center() - s.a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+			if r.has_point(s.a + ab * f):
+				s.hit = true
+				player.hurt(1, player.m.pos.x + player.m.face)
+	strokes = strokes.filter(func(s: Dictionary) -> bool: return s.t < s.wait + 0.3)
+
+
 func _tick_shots(dt: float) -> void:
+	_tick_strokes(dt)
 	var pl := player
 	for s in shots:
 		s.t += dt
 		if s.kind == "seal":
 			_tick_seal(s, dt)
+			continue
+		if s.kind == "pen":
+			if s.t > 0.5 and s.p.y < s.floor:
+				s.p.y = minf(s.floor, s.p.y + 1500.0 * dt)
+				if Rect2(s.p.x - 9, s.p.y - 60, 18, 60).intersects(pl.hurtbox()):
+					pl.hurt(1, s.p.x)
+				if s.p.y >= s.floor:
+					s.t = 10.0
+					Sfx.play("clink", 0.4, 0.8)
+			elif s.t > 10.5:
+				s.dead = true
+			continue
+		if s.kind == "puddle":
+			if s.t > 3.2:
+				s.dead = true
+			elif Rect2(s.p.x - 34, s.p.y - 12, 68, 14).intersects(Rect2(pl.m.pos.x - 10, pl.m.pos.y - 20, 20, 21)):
+				pl.hurt(1, s.p.x)
 			continue
 		s.v.y += s.g * dt
 		s.p += s.v * dt
@@ -555,12 +605,16 @@ func _tick_shots(dt: float) -> void:
 			s.dead = true
 			fx.burst(s.p, 7, 200, Color("d8b070") if s.kind != "seed" else Color("c8f09a"), 0, 4, 0.4)
 			if s.kind == "log": Sfx.play("clink", 0.5, 0.5)
+			if s.kind == "ink" and s.v.y > 0.0:
+				puddles.append({"p": Vector2(s.p.x, floorf(s.p.y / T) * T), "v": Vector2.ZERO, "g": 0.0, "kind": "puddle", "t": 0.0, "dead": false, "id": randi()})
 		elif s.t > 8.0:
 			s.dead = true
 		elif Rect2(s.p - Vector2(r, r), Vector2(r, r) * 2).grow(-3).intersects(pl.hurtbox()):
 			pl.hurt(1, s.p.x)
 			s.dead = true
 	shots = shots.filter(func(s: Dictionary) -> bool: return not s.dead)
+	shots.append_array(puddles)
+	puddles.clear()
 	for w in waves:
 		w.t += dt
 		w.p.x += w.d * w.v * dt
@@ -605,9 +659,29 @@ func _draw_shots() -> void:
 		var p: Vector2 = w.p
 		var d := float(w.d)
 		Ink.blob(n, Ink.smooth(PackedVector2Array([p + Vector2(-20 * d, 0), p + Vector2(-8 * d, -22 * k), p + Vector2(6 * d, -40 * k), p + Vector2(9 * d, -20 * k), p + Vector2(20 * d, 0)]), 1), Color("ffcf8a", 0.9), Foe.LINE, 2.0)
+	for s in strokes:
+		var on: bool = s.t >= s.wait
+		if on:
+			var k: float = 1.0 - (s.t - s.wait) / 0.3
+			n.draw_line(s.a, s.b, Color("8f7be0", k), 26.0 * k + 2.0, true)
+			n.draw_line(s.a, s.b, Color(0.07, 0.04, 0.14, k), 18.0 * k + 1.0, true)
+		else:
+			n.draw_line(s.a, s.b, Color(1.0, 0.35, 0.45, 0.35 + 0.4 * s.t / s.wait), 2.0 + 1.5 * s.t / s.wait, true)
 	for s in shots:
 		var p: Vector2 = s.p
 		match s.kind:
+			"ink":
+				Ink.blob(n, Ink.oval(p, 12, 12 + 5 * sin(s.t * 14), (s.v as Vector2).angle(), 16), Color("2a1f55"), Color("8f7be0"), 2.4)
+			"puddle":
+				var k: float = minf(1.0, s.t * 6.0) * minf(1.0, (3.2 - s.t) * 3.0)
+				Ink.blob(n, Ink.oval(p + Vector2(0, -2), 38 * k + 1, 7, 0.0, 20), Color("2a1f55"), Color("8f7be0"), 2.2)
+			"pen":
+				if s.t < 10.0:
+					n.draw_line(p, Vector2(p.x, s.floor), Color(1.0, 0.4, 0.5, 0.4), 2.0)
+				var al: float = minf(1.0, s.t * 4.0) if s.t < 10.0 else 1.0 - (s.t - 10.0) * 2.0
+				n.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -16), p + Vector2(-9, -44), p + Vector2(-6, -84), p + Vector2(5, -100), p + Vector2(9, -60)]), Color(0.85, 0.81, 0.95, al))
+				n.draw_line(p + Vector2(1, -90), p + Vector2(0, -10), Color(0.35, 0.28, 0.5, al), 2.4, true)
+				n.draw_colored_polygon(PackedVector2Array([p + Vector2(-4, -18), p, p + Vector2(4, -18)]), Color(0.8, 0.25, 0.32, al))
 			"seed":
 				n.draw_circle(p, 9, Foe.LINE, true, -1.0, true)
 				n.draw_circle(p, 6.5, Color("d6ff9a"), true, -1.0, true)
@@ -666,6 +740,7 @@ func boss_dying() -> void:
 	ui.white = 1.0
 	shots.clear()
 	waves.clear()
+	strokes.clear()
 	Sfx.music("")
 
 
@@ -737,11 +812,14 @@ func use(o: Prop) -> void:
 		"charm":
 			o.gone = true
 			G.set_flag(o.uid)
-			G.charms.append(o.arg)
-			Sfx.play("power", 0.8)
+			gain_charm(o.arg)
+		"fragment":
+			o.gone = true
+			G.set_flag(o.uid)
+			G.flags["fragments"] = int(G.flags.get("fragments", 0)) + 1
+			Sfx.play("secret", 0.8)
 			player.locked = true
-			var c: Dictionary = Story.CHARMS[o.arg]
-			ui.found(c.name, c.text, "Wear it from the satchel ([satchel]) while resting at a bench.", o.arg, func() -> void: player.locked = false)
+			ui.tablet(Story.TABLETS[o.arg][0], "a torn piece of papyrus, %d of 3" % int(G.flags["fragments"]), func() -> void: player.locked = false)
 		"petal":
 			o.gone = true
 			G.set_flag(o.uid)
@@ -762,6 +840,17 @@ func use(o: Prop) -> void:
 			Sfx.play("power", 0.8)
 			player.locked = true
 			ui.found("Red Thread", "One more knot to tie a keepsake to.", "", "notch", func() -> void: player.locked = false)
+
+
+func gain_charm(id: String) -> void:
+	if id in G.charms:
+		return
+	G.charms.append(id)
+	Sfx.play("power", 0.8)
+	player.locked = true
+	var c: Dictionary = Story.CHARMS[id]
+	ui.found(c.name, c.text, "Wear it from the satchel ([satchel]) while resting at a bench.", id, func() -> void: player.locked = false)
+	G.save_game()
 
 
 func gain_power(id: String) -> void:

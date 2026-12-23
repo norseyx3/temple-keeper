@@ -37,7 +37,7 @@ func prompt() -> String:
 		"bench": return "Rest"
 		"person": return "Talk"
 		"tablet": return "Read"
-		"power", "charm", "petal", "notch": return "Take"
+		"power", "charm", "petal", "notch", "fragment": return "Take"
 	return ""
 
 
@@ -89,6 +89,8 @@ func tick(dt: float) -> void:
 func _draw() -> void:
 	match kind:
 		"bench": _bench()
+		"fragment": _fragment()
+		"person" when arg == "orpheus": _orpheus()
 		"person": Figure.stand(self, arg, t, face, main.ui.speaker == arg)
 		"tablet": _tablet()
 		"power": _power()
@@ -190,6 +192,12 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 			ci.draw_line(p + Vector2(0, -10) * s, p + Vector2(0, 5) * s, Color("c98a4a"), 5.0 * s, true)
 			for k: int in [-1, 0, 1]:
 				ci.draw_line(p + Vector2(0, 3) * s, p + Vector2(k * 8, 11 - absi(k) * 2) * s, Color("c98a4a"), 2.4 * s, true)
+		"violet":
+			for k in 5:
+				var q := p + Vector2.from_angle(PI * 0.1 + k * PI * 0.2 + PI) * 8 * s + Vector2(0, 4) * s
+				for j in 4:
+					ci.draw_circle(q + Vector2.from_angle(TAU * j / 4 + k) * 2.4 * s, 2.4 * s, Color("b98cff"), true, -1.0, true)
+				ci.draw_circle(q, 1.4 * s, Color("ffe08a"), true, -1.0, true)
 		"peach":
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(0, -7) * s, p + Vector2(9, -5) * s, p + Vector2(9, 5) * s, p + Vector2(0, 11) * s, p + Vector2(-9, 5) * s, p + Vector2(-9, -5) * s]), 2), Color("ffae9a"), LINE)
 			ci.draw_circle(p + Vector2(8, -2) * s, 4.4 * s, Color("2c2350"), true, -1.0, true)
@@ -214,6 +222,25 @@ static func petal_icon(ci: CanvasItem, p: Vector2, s: float, c: Color, shard := 
 	ci.draw_line(p + Vector2(0, -9) * s, p + Vector2(0, 9) * s, c.lightened(0.45), 1.8, true)
 	if shard:
 		ci.draw_line(p + Vector2(-8, 3) * s, p + Vector2(9, -3) * s, LINE, 2.0, true)
+
+
+func _fragment() -> void:
+	var y := -30 + sin(t * 1.8) * 5
+	draw_set_transform(Vector2(0, y), sin(t) * 0.12)
+	Ink.blob(self, PackedVector2Array([Vector2(-15, -13), Vector2(-3, -16), Vector2(14, -12), Vector2(11, 0), Vector2(16, 12), Vector2(1, 15), Vector2(-9, 11), Vector2(-16, 14), Vector2(-11, 1)]), Color("f3e3bd"), LINE, 2.0)
+	for k in 4:
+		draw_line(Vector2(-8, -8 + k * 5), Vector2(6 + 3 * Ink.h(k, 5), -8 + k * 5), Color("7a4a8a"), 1.8, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+## His head and his lyre, where the sea left them.
+func _orpheus() -> void:
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-44, 0), Vector2(-34, -18), Vector2(-8, -26), Vector2(22, -22), Vector2(42, 0)]), 2), Color("2a2148"), LINE, 2.4)
+	draw_set_transform(Vector2(-20, -40), -0.35, Vector2(2.1, 2.1))
+	Figure._lyre(self, Vector2.ZERO, t)
+	draw_set_transform(Vector2(12, -36 + sin(t * 1.4) * 1.2), 0.18, Vector2(face * 1.15, 1.15))
+	Figure.head(self, Figure.CAST["orpheus"], Vector2.ZERO, t, main.ui.speaker == arg)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _knot() -> void:
@@ -251,6 +278,6 @@ func _draw_glow() -> void:
 		"bench": Ink.glow(glow, Vector2(0, -50), 190, Color(0.6, 0.55, 1.0, 0.26 + 0.04 * sin(t)))
 		"tablet": Ink.glow(glow, Vector2(0, -36), 70, Color(0.6, 0.7, 1.0, 0.24))
 		"power": Ink.glow(glow, Vector2(0, -58), 150, Color(1.0, 0.85, 0.5, 0.5 + 0.1 * sin(t * 2)))
-		"charm", "petal", "notch": Ink.glow(glow, Vector2(0, -30), 66, Color(0.8, 0.65, 1.0, 0.5 + 0.1 * sin(t * 3)))
+		"charm", "petal", "notch", "fragment": Ink.glow(glow, Vector2(0, -30), 66, Color(0.8, 0.65, 1.0, 0.5 + 0.1 * sin(t * 3)))
 		"bloom": Ink.glow(glow, Vector2(0, -34), 100, Color(0.7, 0.5, 1.0, 0.6 + 0.15 * sin(t * 3)))
 		"person": Ink.glow(glow, Vector2(0, -40), 130, Color(1.0, 0.85, 0.7, 0.15))

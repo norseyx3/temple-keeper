@@ -5,5 +5,5 @@ v, title = sys.argv[1:3]
 p = "scripts/game.gd"; s = open(p).read()
 open(p, "w").write(re.sub(r'const VERSION := ".*"', f'const VERSION := "{v}"', s))
 p = "CHANGELOG.md"; s = open(p).read()
-entry = f"## v{v}: {title} ({datetime.datetime.utcnow():%Y-%m-%d})\n{sys.stdin.read().strip()}\n\n"
+entry = f"## v{v}: {title} ({datetime.datetime.now(datetime.UTC):%Y-%m-%d})\n{sys.stdin.read().strip()}\n\n"
 i = s.index("## v"); open(p, "w").write(s[:i] + entry + s[i:])

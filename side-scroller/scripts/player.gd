@@ -148,13 +148,13 @@ func _on_crack(grid: Grid) -> bool:
 func _focus(dt: float) -> void:
 	if Input.is_action_pressed("focus") and inp_override < 0:
 		focus_held += dt
-		if focus_held > FOCUS_WAIT and m.grounded and G.hp < G.max_hp and G.memory >= G.CAST_COST:
+		if focus_held > FOCUS_WAIT and m.grounded and G.hp < G.max_hp and G.memory >= G.heal_cost():
 			if not focusing:
 				focusing = true
 				Sfx.play("focus", 0.6, 1.0, 0.0)
 			if focus_held > FOCUS_WAIT + _heal_time():
 				focus_held = FOCUS_WAIT
-				G.add_memory(-G.CAST_COST)
+				G.add_memory(-G.heal_cost())
 				G.hp += 1
 				main.fx.burst(m.pos + Vector2(0, -34), 16, 190, Color("c9a4ff"), 1, 5, 0.7, -60)
 				main.fx.ring(m.pos + Vector2(0, -34), 64, Color("d8b8ff"))

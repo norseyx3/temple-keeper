@@ -36,6 +36,8 @@ const CHARMS := {
 		"myth": "He killed his own tame stag by mistake and asked to grieve forever. Apollo made him the cypress.", "src": "Ovid, Metamorphoses 10"},
 	"root": {"name": "Lapith's Stance", "cost": 1, "text": "Striking no longer pushes you back.", "pair": "",
 		"myth": "Caeneus went under the earth upright. He never bent a knee.", "src": "Apollonius, Argonautica 1"},
+	"violet": {"name": "Crown of Violets", "cost": 2, "text": "Healing costs less memory.", "pair": "",
+		"myth": "She was leaving and weeping. Sappho told her to go gladly, and to remember the crowns of violets they wove together.", "src": "Sappho, fragment 94"},
 	"peach": {"name": "Bitten Peach", "cost": 2, "text": "Every fourteenth blow you land gives back a petal.", "pair": "",
 		"myth": "Mizi Xia bit a peach, found it sweet, and gave the rest to his duke, who said: how he loves me.", "src": "Han Feizi, chapter 12"},
 	"sleeve": {"name": "The Cut Sleeve", "cost": 1, "text": "You are safe for longer after being hurt.", "pair": "",
@@ -49,11 +51,18 @@ const TABLETS := {
 	"start": ["[left] [right] to walk, [jump] to jump. Hold it to jump higher.", ""],
 	"strike": ["[attack] swings the discus. Hold [up] to swing up. In the air, hold [down] to strike below you and bounce.", ""],
 	"heal": ["Striking foes fills your memory. Hold [focus] on the ground to turn memory into a petal.", ""],
+	"drop": ["Hold [down] and press [jump] to drop through a thin ledge.", ""],
 	"lethe": ["Whoever drinks forgets all things.", "Plato, Republic 10, on the river of forgetting"],
 	"hyacinth": ["He was the youngest of the sons of Amyclas, and the most beautiful.", "after Pausanias 3.1.3"],
 	"heaven": ["On the altar they are carving him rising to heaven, with his sister Polyboea.", "after Pausanias 3.19.4"],
 	"thamyris": ["The singer Thamyris loved him too, before any god did.", "after Apollodorus 1.3.3"],
 	"pines": ["He sank beneath the earth, still living, not bending, hammered down by pine trees.", "after Apollonius, Argonautica 1.59"],
+	"remember": ["I believe someone will remember us, in a time that isn't ours.", "after Sappho, fragment 147"],
+	"best": ["Some say the finest thing on the dark earth is cavalry, or infantry, or ships. I say it is whatever you love.", "after Sappho, fragment 16"],
+	"head": ["The sea carried his head and his lyre to Lesbos. Ever since, the island has been full of songs.", "after Phanocles, fragment 1"],
+	"frag1": ["...and I would rather see the way she walks, and the light that moves in her face, than every chariot in Lydia...", ""],
+	"frag2": ["...I loved you, Atthis, long ago, when you thought of me as nothing much...", ""],
+	"frag3": ["...she is like the moon with rosy fingers, after sunset, putting out the stars around her...", ""],
 	"leveret": ["Because the crime was love, the officials of the dead laughed at it kindly, and made him god of the affairs of men.", "after Yuan Mei, What the Master Would Not Discuss"],
 	"shrine": ["He came to a neighbour in a dream and asked for a shrine. They built it, and people came from everywhere to ask for help.", "after Yuan Mei, What the Master Would Not Discuss"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
@@ -98,6 +107,55 @@ static func talk(who: String) -> Array:
 					"Caeneus: Here. You've got a good heavy bronze thing there. Let me show you what to do when they push you down."]
 			return ["Caeneus: Straight back, straight down, and mean it. Any floor with a crack in it is asking.",
 				"Caeneus: I may just stand here a while. Do you know how long it's been since I saw a sky? Even this one."]
+		"sappho":
+			if not f.call("met_sappho"):
+				return ["!flag met_sappho",
+					"Sappho: Hush. Listen. No, it's gone. There was a word there and it's gone.",
+					"Hyacinth: Are you all right?",
+					"Sappho: I'm in pieces, darling. It's not a figure of speech. They had nine whole books of me in Alexandria. Now I'm scraps, and the river is after the scraps.",
+					"Sappho: And upstairs in the library there's a man with four pens going through what's left. Wherever I wrote 'I love her', he writes 'friend' in the margin.",
+					"Hyacinth: They did that to me too.",
+					"Sappho: I know, sweetheart. We should have a club.",
+					"Sappho: Three pieces blew away when he opened the window. One went along the shore, one into the cave, one's still up there with him. Bring them to me, and I'll make you something."]
+			if int(G.flags.get("fragments", 0)) >= 3 and not f.call("sappho_whole"):
+				return ["!flag sappho_whole", "!charm violet",
+					"Sappho: Give them here. Oh. Oh, there she is.",
+					"Sappho: 'I loved you, Atthis, long ago.' I'd lost that line. I knew there was a hole there and I couldn't tell what shape it was.",
+					"Hyacinth: What does it feel like, getting one back?",
+					"Sappho: Like putting your foot down in the dark and finding the stair.",
+					"Sappho: Sit still. Violets. You already have the hair for it."]
+			if f.call("boss_scholiast"):
+				return ["Sappho: He's put his pens down? All four?",
+					"Sappho: Then go and look at the margins before you leave. Somebody ought to see them with nothing written there.",
+					"Sappho: Past the library the air smells of tobacco flowers and somebody's always drumming. I've been meaning to visit."]
+			return ["Sappho: One along the shore, one in the cave, one up with him. And don't fold them.",
+				"Sappho: You've got a face like a man with a song stuck in it."]
+		"anactoria":
+			if not f.call("met_anactoria"):
+				return ["!flag met_anactoria",
+					"Anactoria: She'd take my walk over all the chariots in Lydia. She put that in a poem. In public!",
+					"Hyacinth: Were you embarrassed?",
+					"Anactoria: I walked past her house eleven times the next day."]
+			if f.call("sappho_whole"):
+				return ["Anactoria: Atthis came home. They've been finishing each other's lines for an hour. I'm going to walk past the window."]
+			return ["Anactoria: If the pens stick in the ground, that's your moment. Pull them up by hitting them very hard."]
+		"atthis":
+			return ["!flag met_atthis",
+				"Atthis: I heard my name. All the way out where the river goes flat, I heard someone say my name and 'long ago'.",
+				"Atthis: She says I thought nothing of her, back then. That isn't true. I was every kind of terrified.",
+				"Hyacinth: Did you ever tell her?",
+				"Atthis: I'm telling her now. I'm just telling you first, for practice."]
+		"orpheus":
+			if not f.call("met_orpheus"):
+				return ["!flag met_orpheus", "!charm feather",
+					"Orpheus: Don't be alarmed. It's only my head. The rest of me had other engagements.",
+					"Orpheus: You're wearing something of his. That feather. Did he... was he well?",
+					"Hyacinth: I only found it. It was sitting where the wind comes in.",
+					"Orpheus: Kalais, son of the north wind. I used to sit under the trees and sing about him, and forget to eat.",
+					"Orpheus: They always tell the other one. The wife, the stairs, the looking back. I did love her. And afterwards I loved him. People can hold two songs, if they breathe properly.",
+					"Orpheus: The women of Thrace did not care for the second song. Hence all this.",
+					"Orpheus: Take this. It's down from his wing. When he flew nothing could lay a hand on him."]
+			return ["Orpheus: Stay a while, or don't. I sing either way. It's the only thing I ever found that the river can't get hold of."]
 		"tuershen":
 			if not f.call("met_tuershen"):
 				return ["!flag met_tuershen", "!power double",
