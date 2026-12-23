@@ -28,6 +28,8 @@ const LIST := {
 	"custom": ["Builder's Pride", "Win on a custom map."],
 	"strike": ["Strike!", "Knock down 3 Tidecallers with one flung body."],
 	"far_flung": ["Far Flung", "Send a Tidecaller flying 6 tiles."],
+	"challenger": ["Tested by the Gods", "Win a challenge."],
+	"all_challenges": ["Favoured of Olympus", "Win all five challenges."],
 }
 
 static var unlocked := {}   # id -> unix time

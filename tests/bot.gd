@@ -27,6 +27,7 @@ func _run() -> void:
 	if OS.get_environment("BOT_DIFF") != "":
 		Settings.ensure_loaded()
 		Settings.difficulty = int(OS.get_environment("BOT_DIFF"))
+	Challenges.current = OS.get_environment("BOT_CHALLENGE")   # (v0.4.266)
 	if OS.get_environment("BOT_BIOME") != "":
 		load("res://scripts/main.gd").biome_override = OS.get_environment("BOT_BIOME")
 	Settings.ensure_loaded()

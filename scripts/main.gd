@@ -972,6 +972,9 @@ func _finish(r: String) -> void:
 	result = r
 	if r == "won" and Challenges.current != "" and get_tree().current_scene == self:
 		Challenges.record_win(Challenges.current, stats["time"])
+		Achievements.unlock("challenger", self)
+		if Challenges.records().size() >= Challenges.LIST.size():
+			Achievements.unlock("all_challenges", self)
 	if r == "won" and get_tree().current_scene == self and custom_map.is_empty() and map_seed == 0:   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)
 	if get_tree().current_scene == self:   # real games only, not tests

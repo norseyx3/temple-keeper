@@ -159,7 +159,7 @@ Put them in `art/ui/icons/`. **16x16** is the size to start with. Up to 24x24 wo
 - Powers: `lightning_bolt`, `summon_acolyte`
 - Blessings: `blessing_walls`, `blessing_groves`, `blessing_bronze`, `blessing_pilgrims`, `blessing_hearth`, `blessing_anvil`, `blessing_aegis`, `blessing_thunder`
 
-- Achievements (optional, shown on the title screen's Achievements list, 32x32 looks best): `achievement_first_win`, `achievement_tutorial`, `achievement_level_6`, `achievement_level_12`, `achievement_wrathful`, `achievement_swift`, `achievement_unbowed`, `achievement_spotless`, `achievement_crowd`, `achievement_veteran`, `achievement_convert`, `achievement_enslave`, `achievement_petrify`, `achievement_wyrm`, `achievement_rich`, `achievement_storm`, `achievement_biomes`, `achievement_custom`, `achievement_strike`, `achievement_far_flung`. For Steam you'd later export these at 64x64 too.
+- Achievements (optional, shown on the title screen's Achievements list, 32x32 looks best): `achievement_first_win`, `achievement_tutorial`, `achievement_level_6`, `achievement_level_12`, `achievement_wrathful`, `achievement_swift`, `achievement_unbowed`, `achievement_spotless`, `achievement_crowd`, `achievement_veteran`, `achievement_convert`, `achievement_enslave`, `achievement_petrify`, `achievement_wyrm`, `achievement_rich`, `achievement_storm`, `achievement_biomes`, `achievement_custom`, `achievement_strike`, `achievement_far_flung`, `achievement_challenger`, `achievement_all_challenges`. For Steam you'd later export these at 64x64 too.
 
 A good first set is `gold`, `faith` and the five starting rooms (`room_treasury`, `room_dormitory`, `room_grove`, `room_shrine`, `room_barracks`), since those are always on screen.
 

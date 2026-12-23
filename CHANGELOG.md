@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.267: Challenge achievements (iteration)
+- **Challenge achievements:** "Tested by the Gods" for winning any challenge and "Favoured of Olympus" for winning all five (22 achievements now). Icon names `achievement_challenger` and `achievement_all_challenges` are in ART_SPEC.md.
+- Test bot: `BOT_CHALLENGE=<id>` plays a challenge. It won Hold the Line and Glass Throne with no errors.
+
 ## v0.4.266: Challenges (iteration)
 - **Challenges:** a new Challenges button on the title screen (beside New game and Tutorial) with five one-off games on the first temple, each changing the rules:
   - **Hold the Line:** raids every 75 seconds from the start; keep your Throne standing for 12 minutes.
