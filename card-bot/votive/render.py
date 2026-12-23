@@ -1,16 +1,20 @@
 """Draws finished cards: picture + frame + words + foil.
 
-A picture saved as my-files/art/<card id>.png (or .jpg / .webp) replaces the built-in one.
+A picture saved in my-files/art/ under a built-in one's name replaces it: a card or
+boss id (zeus.png), or a name from assets/ui (frame_divine.png, sym_greek.png, star.png).
 """
 from __future__ import annotations
 
 import io
+import logging
 from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from .cards import MINE, ROOT, STATS, Card, blank_name
+
+log = logging.getLogger("votive")
 
 W, H = 640, 900
 INK = (246, 239, 224)
@@ -33,13 +37,44 @@ def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
     return f
 
 
+def own_art(name: str) -> Image.Image | None:
+    """The owner's replacement for a built-in picture, if there is a readable one."""
+    for ext in ("png", "webp", "jpg", "jpeg"):
+        path = MINE / f"art/{name}.{ext}"
+        if path.exists():
+            try:
+                return Image.open(path).convert("RGBA")
+            except OSError:
+                log.warning("I can't read %s, so I'm using the built-in picture", path.name)
+    return None
+
+
+def scale(im: Image.Image, w: int, h: int) -> Image.Image:
+    """Fill a size, cutting off what doesn't fit. Small pictures are pixel art and stay crisp."""
+    how = Image.NEAREST if im.width <= w // 2 and im.height <= h // 2 else Image.LANCZOS
+    return ImageOps.fit(im, (w, h), how, centering=(0.5, 0.4))
+
+
+def solid(im: Image.Image) -> Image.Image:
+    """Put see-through parts on the dark card colour."""
+    out = Image.new("RGBA", im.size, (28, 22, 48, 255))
+    out.alpha_composite(im)
+    return out.convert("RGB")
+
+
 @lru_cache(maxsize=32)
 def ui(name: str) -> Image.Image:
+    mine = own_art(name)
+    if mine:
+        return scale(mine, W, H)
     return Image.open(ROOT / f"assets/ui/{name}.png").convert("RGBA")
 
 
 @lru_cache(maxsize=64)
 def symbol(name: str, size: int, tint: tuple[int, int, int]) -> Image.Image:
+    mine = own_art(f"sym_{name}")
+    if mine:
+        return scale(mine, size, size)  # in its own colours
     path = ROOT / f"assets/ui/sym_{name}.png"
     if not path.exists():
         return Image.new("RGBA", (size, size))
@@ -50,10 +85,9 @@ def symbol(name: str, size: int, tint: tuple[int, int, int]) -> Image.Image:
 
 
 def picture(card: Card) -> Image.Image:
-    for ext in ("png", "jpg", "jpeg", "webp"):
-        path = MINE / f"art/{card.id}.{ext}"
-        if path.exists():
-            return ImageOps.fit(Image.open(path).convert("RGB"), (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+    mine = own_art(card.id)
+    if mine:
+        return scale(solid(mine), W, H)
     path = ROOT / f"assets/art/{card.id}.webp"
     if path.exists():
         return Image.open(path).convert("RGB")
@@ -128,8 +162,12 @@ def card_image(card: Card, serial: int | None = None, finish: str = "plain", sta
         w = f.getlength(text) + 28
         d.rounded_rectangle((604 - w, 40, 604, 80), 20, fill=(21, 16, 31, 235), outline=(255, 224, 138), width=2)
         d.text((604 - w / 2, 60), text, font=f, fill=INK, anchor="mm")
+    mine = own_art("star") if stars else None
     for i in range(stars):
-        _star(d, 590 - i * 28, 104)
+        if mine:
+            im.alpha_composite(scale(mine, 24, 24), (578 - i * 28, 92))
+        else:
+            _star(d, 590 - i * 28, 104)
     return im
 
 
@@ -173,10 +211,16 @@ def _star(d: ImageDraw.ImageDraw, x: float, y: float, r: float = 12):
 def boss_image(boss_id: str, name: str, title: str, lore: str, weak: str, hp: int, max_hp: int) -> Image.Image:
     """A wide picture of a server's boss with its health."""
     w, h = 960, 540
-    art = Image.open(ROOT / f"assets/art/{boss_id}.webp").convert("RGB")
-    im = art.resize((w, round(H * w / W)), Image.LANCZOS).crop((0, 640, w, 640 + h)).filter(ImageFilter.GaussianBlur(16)).convert("RGBA")
+    mine = own_art(boss_id)
+    if mine:
+        side = scale(solid(mine), h, h)
+        wall = side.resize((w, w), Image.LANCZOS).crop((0, (w - h) // 2, w, (w + h) // 2))
+    else:
+        art = Image.open(ROOT / f"assets/art/{boss_id}.webp").convert("RGB")
+        side = art.crop((40, 45, 600, 605)).resize((h, h), Image.LANCZOS)
+        wall = art.resize((w, round(H * w / W)), Image.LANCZOS).crop((0, 640, w, 640 + h))
+    im = wall.filter(ImageFilter.GaussianBlur(16)).convert("RGBA")
     im.alpha_composite(Image.new("RGBA", (w, h), (13, 10, 24, 120)))
-    side = art.crop((40, 45, 600, 605)).resize((h, h), Image.LANCZOS)
     fade = Image.linear_gradient("L").rotate(90).resize((h, h)).point(lambda v: min(255, v * 4))
     im.paste(side, (0, 0), ImageOps.mirror(fade))
     d = ImageDraw.Draw(im)

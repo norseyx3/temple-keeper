@@ -35,11 +35,12 @@ GOOD TO KNOW
 
 
 USING YOUR OWN ART
-   Save a picture as my-files/art/<card id>.png and it replaces the built-in one.
-   The card ids are the first column of the files in data/cards, for example
-   my-files/art/zeus.png or my-files/art/baba-yaga.png.
-   Best size: 640 wide, 900 tall. The bottom third sits behind the words, so
-   keep the subject in the upper part. Restart the bot to see it.
+   Save a picture in my-files/art under the name of the one it replaces, such as
+   zeus.png for the Zeus card. Then double-click "Check My Art.bat" to see it on
+   a finished card in my-files/preview. Restart the bot to use it.
+   Cards are 640 wide and 900 tall, or 160 by 225 for pixel art. The bottom third
+   sits behind the words, so keep the subject in the upper part.
+   The art guide lists every name and size.
 
 
 CHANGING OR ADDING CARDS

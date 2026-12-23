@@ -2,6 +2,12 @@
 
 Newest first. Times are UTC.
 
+## 0.9.1 (2026-12-23)
+
+- Your own art can now replace every picture, not only the cards: bosses, the five frames, the gilded and starlit shine, the mythology and stat symbols, the star and the card outline. The names are in the art guide.
+- Small pictures count as pixel art and are made bigger with crisp edges.
+- "Check My Art.bat" shows how your pictures look on finished cards, without Discord or a token.
+
 ## 0.9.0 (2026-12-23)
 
 - `/swaps`: pick a friend and see which spare cards each of you could give the other, with wished-for ones first.

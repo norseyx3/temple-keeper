@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PYTHON = "3.13.17"
 SKIP = {"my-files", "__pycache__", ".pytest_cache", "dist"}
 START = """@echo off
-title Votive
+title {title}
 set PYTHONUTF8=1
 cd /d "%~dp0"
 if not exist "runtime\\python.exe" (
@@ -23,11 +23,12 @@ if not exist "runtime\\python.exe" (
   pause
   exit /b
 )
-"runtime\\python.exe" bot.py
+"runtime\\python.exe" {script}
 echo.
-echo Votive has stopped.
-pause
+{end}pause
 """
+STARTERS = {"Start Votive.bat": dict(title="Votive", script="bot.py", end="echo Votive has stopped.\n"),
+            "Check My Art.bat": dict(title="Votive art", script="check_art.py", end="")}
 
 
 def files(only=None):
@@ -38,13 +39,14 @@ def files(only=None):
 
 
 def windows(out: zipfile.ZipFile):
-    only = {"votive", "data", "assets", "bot.py", "SETUP.txt", "CHANGELOG.md", "CREDITS.md"}
+    only = {"votive", "data", "assets", "bot.py", "check_art.py", "SETUP.txt", "CHANGELOG.md", "CREDITS.md"}
     for path, rel in files(only):
         if path.suffix in (".txt", ".md"):  # Notepad line endings
             out.writestr(f"Votive/{rel}", path.read_text(encoding="utf-8").replace("\n", "\r\n"))
         else:
             out.write(path, f"Votive/{rel}")
-    out.writestr("Votive/Start Votive.bat", START.replace("\n", "\r\n"))
+    for name, words in STARTERS.items():
+        out.writestr(f"Votive/{name}", START.format(**words).replace("\n", "\r\n"))
     # The official Python for Windows, as published on NuGet by the Python project.
     url = f"https://api.nuget.org/v3-flatcontainer/python/{PYTHON}/python.{PYTHON}.nupkg"
     with zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(url).read())) as py:

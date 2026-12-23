@@ -78,3 +78,38 @@ def test_own_art_replaces_the_built_in_picture(tmp_path, monkeypatch):
     Image.new("RGB", (300, 200), (255, 0, 0)).save(tmp_path / "art/zeus.png")
     im = render.picture(cards["zeus"])
     assert im.size == (640, 900) and im.getpixel((320, 450)) == (255, 0, 0)
+
+
+def test_own_art_for_everything_else(tmp_path, monkeypatch):
+    import check_art
+    from PIL import Image
+    monkeypatch.setattr(render, "MINE", tmp_path)
+    art = tmp_path / "art"
+    art.mkdir()
+    for cache in (render.ui, render.symbol, render._face):
+        cache.cache_clear()
+    names = check_art.previews()
+    for f in (ROOT / "assets/ui").glob("*.png"):
+        assert f.stem in names or f.stem in ("back", "sym_back"), f.stem
+    before = {n: names[n][2]().tobytes() for n in ("frame_divine", "finish_starlit", "sym_greek", "sym_might", "star", "typhon", "zeus")}
+    for n in before:
+        Image.new("RGBA", (16, 16), (255, 0, 0, 200)).save(art / f"{n}.png")
+    Image.new("RGB", (16, 16)).save(art / "Zeuss.png")
+    (art / "loki.png").write_bytes(b"not a picture")
+    for cache in (render.ui, render.symbol, render._face):
+        cache.cache_clear()
+    for n, old in before.items():
+        assert names[n][2]().tobytes() != old, n
+    assert render.picture(cards["loki"]).size == (640, 900), "a broken file falls back to the built-in picture"
+    lines = "\n".join(check_art.check(art, tmp_path / "preview"))
+    assert "Did you mean zeus.png?" in lines and "loki.png: this file can't be read" in lines
+    assert "OK typhon.png (16x16): the boss Typhon." in lines and (tmp_path / "preview/typhon.png").exists()
+    for cache in (render.ui, render.symbol, render._face):
+        cache.cache_clear()
+
+
+def test_pixel_art_stays_crisp():
+    from PIL import Image
+    im = Image.new("RGB", (160, 225))
+    im.putpixel((80, 100), (255, 255, 255))
+    assert len(render.scale(im, 640, 900).getcolors()) == 2
