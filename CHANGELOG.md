@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.247: Camera bookmarks (iteration)
+- **Camera bookmarks:** press Ctrl+F6, Ctrl+F7 or Ctrl+F8 to remember where the camera is (position, turn and zoom), then F6, F7 or F8 to jump straight back. Good for flicking between the Throne, the Gate and the front line. Listed in the F1 help.
+
 ## v0.4.246: Send Zeus from the minimap (iteration)
 - **Send Zeus from the minimap:** right-click a spot on the minimap and Zeus walks there (followers near him fall in behind, as usual). Handy for answering a raid on the far side of the temple without scrolling there first. Left-click still moves the camera.
 

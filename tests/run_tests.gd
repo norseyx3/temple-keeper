@@ -242,6 +242,10 @@ func _run() -> void:
 	_slots(main)
 	_bats(main)
 	_minimap_zeus(main)
+	var was: Vector3 = main.rig.position
+	main.rig.remember(2)
+	main.rig.position += Vector3(5, 0, 3)
+	check(main.rig.recall(2) and main.rig.position == was and not main.rig.recall(3), "Camera bookmarks jump back to a remembered view")
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)

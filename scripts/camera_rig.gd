@@ -20,6 +20,24 @@ func shake(amount: float, at := Vector3.INF) -> void:
 	trauma = minf(1.0, trauma + amount)
 
 
+## Camera bookmarks (v0.4.247): Ctrl+F6/F7/F8 remembers the view, F6/F7/F8 jumps back.
+var bookmarks := {}
+
+func remember(slot: int) -> void:
+	bookmarks[slot] = [position, _yaw, zoom]
+
+func recall(slot: int) -> bool:
+	if not bookmarks.has(slot):
+		return false
+	var b: Array = bookmarks[slot]
+	position = b[0]
+	_yaw = b[1]
+	rotation.y = _yaw
+	zoom = b[2]
+	_place_camera()
+	return true
+
+
 func _ready() -> void:
 	camera = Camera3D.new()
 	camera.fov = 50.0

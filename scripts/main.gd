@@ -2592,6 +2592,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F9:
 				quickload()
 				return
+			KEY_F6, KEY_F7, KEY_F8:
+				var slot: int = event.physical_keycode - KEY_F6 + 1
+				if event.ctrl_pressed:
+					rig.remember(slot)
+					announce("View %d remembered. Press F%d to come back here." % [slot, slot + 5], Color(0.7, 0.9, 1.0))
+				elif not rig.recall(slot):
+					announce("No view %d yet. Press Ctrl+F%d to remember this one." % [slot, slot + 5], Color(0.8, 0.8, 0.8))
+				return
 			KEY_F11:
 				Settings.toggle_fullscreen()
 				return
@@ -3750,7 +3758,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
-[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there).
+[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load the newest save   F12 screenshot   F10 photo mode (hides the interface)   Gamepad: left stick cursor, A/B click, right stick pan, LB/RB zoom, LT/RT turn, Start pause   Options > Controls changes keys   LAN play: Enter chats, Alt+click pings"""
 
