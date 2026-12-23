@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.237: Claim and fortify feedback (iteration)
+- **Claiming:** a tile flashes gold for half a second as an Acolyte claims it, so you can see your temple spread.
+- **Fortifying:** golden motes drift up a wall when an Acolyte finishes fortifying it.
+
 ## v0.4.236: Rubble when digging (iteration)
 - **Digging feedback:** when Acolytes break a block, chunks in the block's colour (grey rock, gold, orichalcum) burst out and tumble, and a soft puff of dust rises. Screenshot mode `rubble`.
 

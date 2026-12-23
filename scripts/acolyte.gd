@@ -284,9 +284,13 @@ func _finish() -> void:
 		"claim":
 			map.claim(t)
 			Sfx.at("claim", GameMap.cell_to_world(t), -10.0)
+			if visible:
+				Effects.claim_flash(get_parent(), GameMap.cell_to_world(t), Color(1.0, 0.85, 0.4))
 		"fortify":
 			if map.get_tile(t) == Tiles.ROCK and not map.marked.has(t):
 				map.set_tile(t, Tiles.FORTIFIED)
+				if visible:
+					Effects.motes(get_parent(), GameMap.cell_to_world(t), Color(1.0, 0.85, 0.45))
 	_drop_job()
 
 func _drop_job() -> void:

@@ -91,17 +91,20 @@ static func arrow(parent: Node, from: Vector3, to: Vector3) -> void:
 ## (k = damage / the unit's max health), thrown away from the attacker.
 static var _spark_mesh: BoxMesh = null
 
-static func hit(parent: Node, at: Vector3, k: float, away: Vector3) -> void:
-	if parent == null or not parent.is_inside_tree():
-		return
+static func _spark() -> BoxMesh:
 	if _spark_mesh == null:
 		_spark_mesh = BoxMesh.new()
 		_spark_mesh.size = Vector3(0.035, 0.035, 0.035)
 		var m := _glow_mat(Color(1.0, 0.85, 0.45))
 		m.vertex_color_use_as_albedo = true
 		_spark_mesh.material = m
+	return _spark_mesh
+
+static func hit(parent: Node, at: Vector3, k: float, away: Vector3) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
 	var p := CPUParticles3D.new()
-	p.mesh = _spark_mesh
+	p.mesh = _spark()
 	p.one_shot = true
 	p.explosiveness = 1.0
 	p.amount = clampi(int(4 + k * 24.0), 4, 28)
@@ -190,6 +193,43 @@ static func rubble(parent: Node, at: Vector3, c: Color) -> void:
 	var t := parent.get_tree().create_timer(1.6)
 	t.timeout.connect(chunks.queue_free)
 	t.timeout.connect(dust.queue_free)
+
+## A claimed tile flashes in the god's colour as it turns (v0.4.237).
+static func claim_flash(parent: Node, at: Vector3, c: Color) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var mi := MeshInstance3D.new()
+	var q := PlaneMesh.new()
+	q.size = Vector2(0.96, 0.96)
+	var mat := _glow_mat(Color(c.r, c.g, c.b, 0.55))
+	q.material = mat
+	mi.mesh = q
+	mi.position = at + Vector3(0, 0.03, 0)
+	parent.add_child(mi)
+	_fade_out(parent, mi, mat, null, 0.5)
+
+## Golden motes drifting up a newly fortified wall (v0.4.237).
+static func motes(parent: Node, at: Vector3, c: Color) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles3D.new()
+	p.mesh = _spark()
+	p.one_shot = true
+	p.explosiveness = 0.6
+	p.amount = 10
+	p.lifetime = 0.9
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(0.5, 0.6, 0.5)
+	p.direction = Vector3.UP
+	p.spread = 20.0
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 0.9
+	p.gravity = Vector3.ZERO
+	p.color = c
+	p.position = at + Vector3(0, 0.7, 0)
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(1.4).timeout.connect(p.queue_free)
 
 static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	var mi := MeshInstance3D.new()
