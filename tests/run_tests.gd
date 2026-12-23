@@ -323,6 +323,20 @@ func _run() -> void:
 	main._fight_alert(far_one, 1001.0)
 	check(main.messages.size() == n_msgs + 1 and "under attack" in main.messages.back(), "A fight off-screen is announced once")
 	main.rig.position = keep_cam
+	var keep_rig: Vector3 = main.rig.position
+	var keep_edge := Settings.edge_scroll
+	Settings.edge_scroll = false   # the test's mouse sits at the screen edge
+	main.rig.follow = main.zeus
+	main.rig._last_pos = main.rig.position
+	for i in 60:
+		main.rig._process(1.0 / 30.0)
+	var zp := Vector3(main.zeus.position.x, 0, main.zeus.position.z)
+	check(main.rig.position.distance_to(zp) < 0.5, "The camera follows Zeus")
+	main.rig.position += Vector3(4, 0, 0)
+	main.rig._process(1.0 / 30.0)
+	check(main.rig.follow == null, "and stops when the camera is moved")
+	main.rig.position = keep_rig
+	Settings.edge_scroll = keep_edge
 	var was: Vector3 = main.rig.position
 	main.rig.remember(2)
 	main.rig.position += Vector3(5, 0, 3)

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.279: Follow Zeus (iteration)
+- **Follow Zeus:** press Z (Select Zeus) a second time and the camera glides after him as he moves, handy when he leads a march. Panning, dragging the view, clicking the minimap or jumping elsewhere stops it. Listed in the F1 help.
+
 ## v0.4.278: Gorgon statues (iteration)
 - **Gorgon statues:** a Tidecaller turned to stone by the Gorgon's Gaze now stays where it stood as a pale stone statue of itself, instead of being flung away like a normal death (up to 24 statues at once; the oldest crumble). No more "1000000" damage number over it either. A new slot, `art/effects/stone.png`, textures the statues with Hya's own stone. ART_SPEC.md and Art check list it.
 

@@ -22,6 +22,8 @@ func shake(amount: float, at := Vector3.INF) -> void:
 
 ## Camera bookmarks (v0.4.247): Ctrl+F6/F7/F8 remembers the view, F6/F7/F8 jumps back.
 var bookmarks := {}
+var follow: Node3D = null   # the camera glides after this unit until you pan (v0.4.279)
+var _last_pos := Vector3.INF
 
 func remember(slot: int) -> void:
 	bookmarks[slot] = [position, _yaw, zoom]
@@ -65,6 +67,16 @@ func _process(delta: float) -> void:
 			elif mp.x > size.x - m: move.x += 1
 			if mp.y < m: move.y -= 1
 			elif mp.y > size.y - m: move.y += 1
+	if move != Vector2.ZERO:
+		follow = null   # panning takes the camera back
+	elif follow != null:
+		if not is_instance_valid(follow) or follow.get("dead") == true or not follow.visible \
+				or (_last_pos != Vector3.INF and position.distance_to(_last_pos) > 0.01):
+			follow = null   # gone, or moved some other way (minimap, drag, a jump)
+		else:
+			var want := Vector3(follow.position.x, 0, follow.position.z)
+			position = position.lerp(want, minf(1.0, delta * 6.0))
+	_last_pos = position
 	if move != Vector2.ZERO:
 		move = move.normalized()
 		var right := Vector3(cos(_yaw), 0, -sin(_yaw))
