@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.251: Poseidon voice slots (iteration)
+- **Poseidon voice slots:** each of Poseidon's lines can now have a recording. Save it as `art/voice/poseidon_<event>_<n>.ogg` and it plays along with the text. SOUND_SPEC.md has a table of every file name and its line, ready to record.
+
 ## v0.4.250: Poseidon taunts (iteration)
 - **Poseidon taunts you:** your rival now has a voice in the message log (and over his head when he's on screen) at big moments: when a raid sets out, when you repel one, when either god falls, when your Throne drops below half, and when he calls his last stand. All lines are original. Turn it off with "Poseidon taunts you" in Options. Voice-over could later replace the text (see SOUND_SPEC.md).
 

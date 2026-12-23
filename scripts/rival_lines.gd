@@ -46,6 +46,15 @@ static func say(game: Node, event: String) -> void:
 	var color := Color(0.45, 0.75, 1.0)
 	if game.has_method("announce"):
 		game.announce("Poseidon: \"%s\"" % line, color)
+	# Hya's recording, if there is one: art/voice/poseidon_<event>_<n>.ogg (n counts from 1).
+	var v := Sfx.load_file("res://art/voice/poseidon_%s_%d" % [event, i + 1])
+	if v:
+		var player := AudioStreamPlayer.new()
+		player.stream = v
+		player.volume_db = Settings.volume_db() - Config.SFX_VOLUME_DB
+		game.add_child(player)
+		player.finished.connect(player.queue_free)
+		player.play()
 	var p = game.get("poseidon")
 	if p != null and is_instance_valid(p) and p.visible and not p.dead:
 		Effects.pop(game, p.position + Vector3(0, 1.4, 0), line, color, false)

@@ -89,6 +89,27 @@ what the stand-in uses, if you want something that sits with it.
 Give a creature its own voice with `art/sounds/<unit>_<event>.ogg`. Events: `attack` (a swing lands), `hurt` (takes a hit), `die`. Without a file the general `hit` or `death` sound plays (hurt is silent).
 Unit names: `acolyte`, `zeus`, `hoplite`, `oracle`, `archer`, `supplicant`, `cyclops`, `centaur`, `tide_raider`, `tide_priest`, `poseidon`, `harpooner`, `tide_digger`, `wall_breaker`, `hippocamp_rider`, `tidewyrm`, `minotaur`, `siren`. Example: `hoplite_attack.ogg`, `hoplite_attack_2.ogg`, `tide_raider_die.ogg`.
 
+## Poseidon's lines
+
+Poseidon says these in the message log at big moments (Options: "Poseidon taunts you"). Record one as `art/voice/<name>.ogg` (or .wav/.mp3) and it plays with the text.
+
+| File | Line |
+|---|---|
+| `poseidon_raid_1` | The tide comes for you, little sky-god. |
+| `poseidon_raid_2` | My Tidecallers are thirsty. Let them drink your temple. |
+| `poseidon_raid_3` | Count your pilgrims while you still can. |
+| `poseidon_raid_4` | Every wall crumbles, given enough waves. |
+| `poseidon_raid_repelled_1` | A ripple. Nothing more. |
+| `poseidon_raid_repelled_2` | The sea is patient. It always returns. |
+| `poseidon_raid_repelled_3` | Enjoy the low tide, Zeus. |
+| `poseidon_zeus_down_1` | Down you go, brother. Mind the depths. |
+| `poseidon_zeus_down_2` | Thunder fades. The sea remains. |
+| `poseidon_poseidon_down_1` | You have only stilled the surface... |
+| `poseidon_poseidon_down_2` | I will rise again. The sea always does. |
+| `poseidon_throne_hurt_1` | Your seat is cracking, brother. |
+| `poseidon_throne_hurt_2` | Hear that? That is your Throne, breaking. |
+| `poseidon_last_stand_1` | You dare strike my Throne? Every soul to me! |
+
 ## Tutorial voice-over
 
 The Tutorial (title screen) shows one text box per step. Record a line as `art/voice/tutorial_<id>.ogg` and it plays with its box. Read the text as written, or your own version of it: the box keeps the written text.
