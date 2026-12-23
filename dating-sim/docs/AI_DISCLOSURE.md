@@ -5,7 +5,7 @@ Kept for store pages such as Steam, which ask about AI-made content that ships i
 | Part | Made by |
 |---|---|
 | Portraits, places, presents, icon (`art/`) | Claude, as drawings written in code (tools/portraits.py, places.py, gifts.py) |
-| Music and sounds (`sounds/`, tools/music.py) | Claude, as sound made by code |
+| Music and sounds (`audio/`, tools/music.py) | Claude, as sound made by code |
 | Story, dialogue, names of endings (`story/`) | Claude |
 | Code | Claude |
 | Idea, direction, shared world | Hya |
