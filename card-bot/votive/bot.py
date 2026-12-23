@@ -1,10 +1,13 @@
 """Starts the bot and keeps it tidy."""
 from __future__ import annotations
 
+import asyncio
 import logging
+import socket
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands, tasks
@@ -70,6 +73,17 @@ class Votive(commands.Bot):
             e.set_footer(text=f"Version {__version__}. Card shapes from game-icons.net, CC BY 3.0")
             await interaction.response.send_message(embed=e, ephemeral=True)
 
+    async def on_interaction(self, interaction: discord.Interaction):
+        """Answer buttons that nothing listens to any more, such as ones from before a restart."""
+        if interaction.type is not discord.InteractionType.component:
+            return
+        await asyncio.sleep(1.5)
+        if not interaction.response.is_done():
+            try:
+                await interaction.response.send_message("That button is too old. Please use the command again.", ephemeral=True)
+            except discord.HTTPException:
+                pass
+
     async def on_app_command_completion(self, interaction: discord.Interaction, command):
         try:
             await share_news(interaction)
@@ -121,7 +135,18 @@ def read_token(path: Path = MINE / "token.txt") -> str:
     return token
 
 
+def only_one() -> socket.socket:
+    """Holds a port on this computer, so that a second copy of the bot refuses to start."""
+    lock = socket.socket()
+    try:
+        lock.bind(("127.0.0.1", 47113))
+    except OSError:
+        raise SystemExit("Votive is already running in another window.")
+    return lock
+
+
 def main():
+    lock = only_one()
     discord.utils.setup_logging(level=logging.INFO)
     logging.getLogger("discord").setLevel(logging.ERROR)  # only what the owner needs to see
     (MINE / "art").mkdir(parents=True, exist_ok=True)
@@ -133,3 +158,7 @@ def main():
     except discord.LoginFailure:
         (MINE / "token.txt").unlink(missing_ok=True)
         raise SystemExit("Discord did not accept that token. Start again and paste a fresh one.")
+    except aiohttp.ClientConnectorError:
+        raise SystemExit("I can't reach Discord. Check this computer's internet connection, then start again.")
+    finally:
+        lock.close()

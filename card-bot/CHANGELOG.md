@@ -2,6 +2,15 @@
 
 Newest first. Times are UTC.
 
+## 0.5.1 (2026-12-23)
+
+A round of bug hunting, with a new test in which four pretend players do ten thousand random things.
+
+- Fixed: the bot could slowly fill hundreds of megabytes of memory with finished cards.
+- Fixed: a card could gain a star while it was for sale.
+- Old buttons, such as ones from before a restart, now say so instead of failing without a word.
+- Starting the bot twice by accident is refused, and a missing internet connection is explained.
+
 ## 0.5.0 (2026-12-23)
 
 - Wandering cards: now and then a card with no name appears in a channel, and the first person to name it keeps it. Small spelling slips are forgiven. Someone who manages the server turns this on with `/wander` and a channel.

@@ -55,10 +55,13 @@ async def say_error(interaction: discord.Interaction, error: Exception):
     else:
         log.error("Something broke in %s", interaction.data, exc_info=error)
         text = "Something went wrong on my side. Nothing was lost. Please try again."
-    if interaction.response.is_done():
-        await interaction.followup.send(text, ephemeral=True)
-    else:
-        await interaction.response.send_message(text, ephemeral=True)
+    try:
+        if interaction.response.is_done():
+            await interaction.followup.send(text, ephemeral=True)
+        else:
+            await interaction.response.send_message(text, ephemeral=True)
+    except discord.HTTPException as problem:  # Discord has already given up on this click
+        log.warning("Could not answer %s: %s", interaction.user, problem)
 
 
 async def share_news(interaction: discord.Interaction, *others: int):

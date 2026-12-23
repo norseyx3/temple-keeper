@@ -508,7 +508,9 @@ class Game:
             if copy.stars >= len(STAR_COST):
                 raise GameError(f"{copy.label} already has every star.")
             need = STAR_COST[copy.stars]
-            extras = [c for c in self.spares_of(uid, copy)]
+            if self.db.execute("SELECT 1 FROM market WHERE copy=?", (copy_id,)).fetchone():
+                raise GameError(f"{copy.label} is on the market. Take it back with /unsell first.")
+            extras = self.spares_of(uid, copy)
             if len(extras) < need:
                 raise GameError(f"The next star for {copy.card.name} takes {need} spare "
                                 f"{'copy' if need == 1 else 'copies'} and you have {len(extras)}. "

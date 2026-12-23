@@ -86,7 +86,7 @@ def wrap_even(text: str, f, width: int) -> list[str]:
     return wrap(text, f, width)
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=24)  # about 2 MB each
 def _face(card: Card, finish: str, hidden: bool = False) -> Image.Image:
     """Everything that is the same on every copy of a card."""
     im = picture(card).convert("RGBA")

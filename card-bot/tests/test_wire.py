@@ -246,6 +246,13 @@ async def test_a_session(world):
     assert replies[0][0]["data"]["choices"][0]["value"] == "morrigan"
 
 
+async def test_old_buttons_get_an_answer(world):
+    fake, _ = world
+    old = fake.message({"content": "old"}, [])
+    replies, _ = await fake.interact(1, 3, {"component_type": 2, "custom_id": "gone"}, old)
+    assert "too old" in replies[0][0]["data"]["content"]
+
+
 async def test_a_wandering_card(world):
     fake, game = world
     game.set_wander(77, 88)

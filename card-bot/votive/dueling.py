@@ -168,7 +168,7 @@ class Challenge(View):
 
 class BossView(View):
     def __init__(self, cog: "Dueling", server: int):
-        super().__init__(timeout=900)
+        super().__init__(timeout=600)
         self.cog, self.server = cog, server
         self.add_item(Button("Strike with my team", self.strike, discord.ButtonStyle.danger))
 
