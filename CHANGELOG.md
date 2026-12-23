@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.312: Zeus shrugs (iteration)
+- **Zeus shrugs:** with "Gods speak" on, Zeus sometimes comments when a follower dies ("Plenty more where that came from.", "Was that one important? No? Good.") and always when you sacrifice one ("Your service is noted. Briefly."). These are new voice lines you can record in the Sound Test, and they're listed in SOUND_SPEC.md (`zeus_fodder_1-3`, `zeus_sacrifice_1-3`).
+
 ## v0.4.310: A eulogy, of sorts (iteration)
 - **A eulogy, of sorts:** if you lost or sacrificed followers, the end screen says so in Zeus's voice: "12 followers gave their lives this level. Zeus has already forgotten them." or "In memory of 12 followers, whose names nobody wrote down."
 

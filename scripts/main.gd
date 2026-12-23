@@ -2423,6 +2423,8 @@ func follower_left(f: Follower) -> void:
 		announce(Gods.line("left", [f.kind_name()]), Color(1.0, 0.6, 0.4))
 	elif f.hero_name == "":   # heroes get their own message
 		announce(Gods.line("died", [f.kind_name()]), Color(1.0, 0.4, 0.4))
+		if _rng.randf() < 0.2:
+			RivalLines.zeus_says(self, "fodder")
 	hand.erase(f)
 	followers.erase(f)
 	map.free_bed(f)
@@ -2479,6 +2481,7 @@ func sacrifice(f: Follower) -> int:
 		if is_instance_valid(o):
 			o.mood = maxf(1.0, o.mood - Config.SACRIFICE_MOOD)
 	announce("%s  +%d Faith." % [Gods.line("sacrifice", [f.display_name()]), gain], Color(0.75, 0.85, 1.0), at)
+	RivalLines.zeus_says(self, "sacrifice")
 	return gain
 
 func offer_captive(e: Enemy, c: Vector2i) -> int:

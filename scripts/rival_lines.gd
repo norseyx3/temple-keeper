@@ -49,6 +49,16 @@ const ZEUS := {
 	"win": [
 		"Let the heavens ring. This temple stands.",
 	],
+	"fodder": [   # now and then when a follower dies (v0.4.311)
+		"Plenty more where that came from.",
+		"Was that one important? No? Good.",
+		"Mortals. So brief. So replaceable.",
+	],
+	"sacrifice": [
+		"Your service is noted. Briefly.",
+		"Thank you for your contribution.",
+		"Up you go.",
+	],
 }
 
 static var _last := {}

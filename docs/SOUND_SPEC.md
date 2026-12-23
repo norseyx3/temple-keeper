@@ -128,6 +128,12 @@ Zeus answers back with these:
 | `zeus_poseidon_down_1` | Back to the shallows with you. |
 | `zeus_poseidon_down_2` | Even the sea bows to thunder. |
 | `zeus_win_1` | Let the heavens ring. This temple stands. |
+| `zeus_fodder_1` | Plenty more where that came from. |
+| `zeus_fodder_2` | Was that one important? No? Good. |
+| `zeus_fodder_3` | Mortals. So brief. So replaceable. |
+| `zeus_sacrifice_1` | Your service is noted. Briefly. |
+| `zeus_sacrifice_2` | Thank you for your contribution. |
+| `zeus_sacrifice_3` | Up you go. |
 
 ## Tutorial voice-over
 
