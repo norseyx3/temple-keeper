@@ -3,6 +3,14 @@
 A dating sim in the Temple Keeper world (working title). Times are UTC.
 
 
+## 0.4.0: Evenings out (2026-12-23 12:36Z)
+
+- Once someone loves you, or is your friend, you can go out together. Everybody has their own evening: 23 in all, with different words for lovers and friends.
+- Six small games to play on them: knucklebones (Sthenno cheats), naming constellations, a walk through the maze, striking hot metal at the right moment, a lyre duet, and doing nothing at all for 25 seconds, which is harder than it sounds.
+- You can lose any of them, and it's still a good evening. Every one can be skipped.
+- An evening out costs one drop of nectar, the same as a talk.
+- Now about 27,000 words.
+
 ## 0.3.0: The temple talks (2026-12-23 12:27Z)
 
 The temple talks among itself.

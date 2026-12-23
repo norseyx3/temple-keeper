@@ -172,3 +172,22 @@ hermes laugh: {name}! Settle a bet. Is a centaur's lap at the front or the back?
 == hermes.spurned_1
 hermes neutral: Can't stop.
 He really can't, and you both know it.
+
+== hermes.date_1
+@bg market
+hermes smile: No errands. I've put a sign on the hat. It says "closed".
+There's a flat stone at the edge of the market, worn smooth by a thousand years of losing money on it. He produces a set of knucklebones. You didn't see where from.
+hermes: I should tell you I'm the patron of gamblers *and* cheats.
+you: Are you going to cheat?
+hermes shy: I'd thought I'd try it without. I'm told that it's more exciting.
+@game bones
+@if result == 2
+    hermes surprised: You *beat* me. Nobody beats me. Do you know how relaxing that is?
+@elif result == 1
+    hermes laugh: We'll call it a draw. We'll call it whatever you like. Stay for another?
+@else
+    hermes laugh: Ha! Honest winnings! What do you *do* with them? Do I have to declare it?
+@if loved
+    He walks you home, one foot and then the other. He's got rather good at it. At the door he doesn't look at the road at all.
+@else
+    He walks you home. He points out a tree that he's never noticed. It's been there for four hundred years.

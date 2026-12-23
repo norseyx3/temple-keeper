@@ -145,3 +145,18 @@ naus laugh: Thursday, barnacle! Bring the *cheese* thing!
 
 == naus.spurned_1
 She's riding at anchor, with her back to the beach.
+
+== naus.date_1
+naus: There's a song for rowing. And there's one for *not* rowing. You're going to learn the second one.
+She's strung four lines between the mast and the rail. When the wind's right they hum. You can play the whole ship.
+@game lyre
+@if result == 2
+    naus laugh: They can hear that in *Rhodes*!
+@elif result == 1
+    naus smile: That'd get us home. I've gone home to worse.
+@else
+    naus laugh: The gulls have *left*! I've been trying to get rid of those gulls for *years*!
+@if loved
+    You come in on the evening tide, knocking gently.
+@else
+    You have the cheese thing. Everybody agrees that it's the best yet.

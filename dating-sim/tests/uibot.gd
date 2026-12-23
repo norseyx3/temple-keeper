@@ -22,12 +22,13 @@ func _initialize() -> void:
 	for n in (int(args[0]) if args.size() else 6000):
 		await process_frame
 		var s: Control = main.screen
+		if s.has_method("tap") and s.playing:
+			seen[s.scene_id] = true
+			s.bot()
+			continue
 		if s.has_method("tap") and s.picks.is_empty():
 			seen[s.scene_id] = true
 			s.tap()
-			continue
-		if s.has_method("bot"):
-			s.bot()
 			continue
 		var bs: Array = s.find_children("*", "BaseButton", true, false).filter(func(b): return b.is_visible_in_tree() and not b.disabled and not (b is Button and b.text in ["Title", "Quit", "Settings", "Erase", "Log", "Skip", "Full screen (F11)"]))
 		if bs.size():

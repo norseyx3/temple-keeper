@@ -152,3 +152,22 @@ sthenno: Knucklebones? I should warn you that I cheat. It's a family tradition.
 
 == sthenno.spurned_1
 Tap. Tap. It stops when you come in, and starts again when you've gone.
+
+== sthenno.date_1
+@bg hall
+sthenno: I warned you that I cheat.
+you: You did.
+sthenno: Kevin watches your hand. The others make a distraction. It's a very professional outfit. Sit down.
+You're playing in the middle of the hall, out where people can see. She hasn't sat in the middle of a room since the island.
+@game bones
+@if result == 2
+    sthenno laugh: *Kevin!* You had ONE JOB!
+@elif result == 1
+    sthenno smile: Medusa would've had the table over by now. You're very restful.
+@else
+    sthenno laugh: Pay up. I'll take it in descriptions. Three. Good ones.
+Someone at the next table asks, politely, if they can join in. There's a silence. Then she moves her chair over.
+@if loved
+    Under the table she has got hold of your hand. She reads it, now and then, like looking at a clock.
+@else
+    By midnight there are nine people playing. Kevin's got a hat.

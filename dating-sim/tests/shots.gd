@@ -51,6 +51,17 @@ func _initialize() -> void:
 				await process_frame
 				main.screen.tap()
 			await shot("talk_" + t[1].get_slice(".", 0))
+	for g in ["bones", "stars", "maze", "orange", "lyre", "nothing"]:
+		if wanted("game_" + g):
+			game.s.place = "hall"
+			main.talk("arges", "arges.love_1")
+			await process_frame
+			main.screen._play(g)
+			for i in 150:
+				await process_frame
+				if g != "nothing" and i % 9 == 0:
+					main.screen.bot()
+			await shot("game_" + g)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(game.path(98)))
 	quit()
 

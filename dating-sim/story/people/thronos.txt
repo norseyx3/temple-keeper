@@ -144,3 +144,21 @@ thronos: I've gossip. It's about a swan. Bring the stool.
 
 == thronos.spurned_1
 It's a chair. It's gold, and nine feet high, and it's looking over your head.
+
+== thronos.date_1
+thronos: I have drawn up a programme for the evening. Item one: sitting. Item two: *continuing* to sit.
+you: What's item three?
+thronos shy: I had left it open.
+You take the oak bench. He's brought a cushion for you and, after some inner struggle, one for himself.
+@game nothing
+@if result == 2
+    thronos laugh: *Magnificent!* I've sat with kings who couldn't manage that! They *fidget*! It's the guilt!
+@elif result == 1
+    thronos smile: A most creditable sit.
+@else
+    thronos: One rather loses the thread of it, when one's guest gets up to look at a duck.
+    thronos laugh: It *was* a good duck.
+@if loved
+    Item three turns out to be your head on his shoulder. He asks for it to be entered in the minutes.
+@else
+    Item three turns out to be gossip. It takes up most of the evening. Hera's been *busy*.

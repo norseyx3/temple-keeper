@@ -12,6 +12,7 @@ var faces := {}           ## id -> TextureRect
 var typing := 0.0
 var skipping := false
 var scene_id := ""
+var playing: Control     ## the small game on screen, if any
 
 var back: TextureRect
 var name_label: Label
@@ -65,6 +66,8 @@ func _ready() -> void:
 		back.texture = Ui.backdrop("dorm").texture
 	if owner_id != "":
 		Game.begin_talk(owner_id)
+		if ".date" in scene_id:
+			Game.s.nectar = maxi(0, int(Game.s.nectar) - 1)
 		_face(owner_id, "neutral")
 	_enter(scene_id)
 	advance()
@@ -81,13 +84,13 @@ func _process(d: float) -> void:
 		text.visible_characters = int(typing)
 		if skipping:
 			text.visible_ratio = 1.0
-	elif skipping and picks.is_empty():
+	elif skipping and picks.is_empty() and playing == null:
 		advance()
-	more.visible = text.visible_ratio >= 1.0 and picks.is_empty()
+	more.visible = playing == null and text.visible_ratio >= 1.0 and picks.is_empty()
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not is_visible_in_tree() or has_node("Log"):
+	if not is_visible_in_tree() or has_node("Log") or playing:
 		return
 	var click: bool = e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT
 	if click or e.is_action_pressed("ui_accept"):
@@ -135,6 +138,9 @@ func advance() -> void:
 					faces[st.args[0]].queue_free()
 					faces.erase(st.args[0])
 			"sound": main.sound.play(st.args[0])
+			"game":
+				_play(st.args[0])
+				return
 			"needs": pass
 			"shake": _shake()
 			"place": Game.s.place = st.args[0]
@@ -147,9 +153,35 @@ func advance() -> void:
 	_done()
 
 
+## A small game on top of the scene. The story goes on afterwards, and can ask about `result`.
+func _play(kind: String) -> void:
+	playing = load("res://scripts/games/%s.gd" % kind).new()
+	playing.who = owner_id
+	playing.main = main
+	box.visible = false
+	name_plate.visible = false
+	add_child(playing)
+	playing.finished.connect(func(r: int):
+		Game.s.flags["result"] = r
+		playing.queue_free()
+		playing = null
+		box.visible = true
+		advance())
+
+
+func bot() -> void:
+	if playing:
+		playing.bot()
+	else:
+		tap()
+
+
 func _done() -> void:
 	set_process(false)
-	if owner_id != "":
+	if owner_id != "" and ".date" in scene_id:
+		Game.s.flags["dates " + owner_id] = int(Game.s.flags.get("dates " + owner_id, 0)) + 1
+		Game.save()
+	elif owner_id != "":
 		Game.end_talk(owner_id)
 	else:
 		Game.save()

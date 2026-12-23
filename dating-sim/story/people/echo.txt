@@ -168,3 +168,24 @@ echo laugh: A *disaster*!
 == echo.spurned_1
 you: Echo? Are you there?
 There's nothing. She doesn't have to. You hadn't known that she was choosing to.
+
+== echo.date_1
+you: I've brought a lyre. I'll play a bit, and you do the bit after.
+echo smile: The bit after!
+It's cheating, really. It's what she does. But it's never been a *tune* before.
+@game lyre
+@if result == 2
+    It comes back from every side of the mountain, one after another, each a little softer. She conducts them. She's been waiting for centuries to have that many of her in tune.
+@elif result == 1
+    you: That wasn't bad at all!
+    echo laugh: Bad at all!
+    you: Hey!
+    echo: Hey!
+@else
+    you: Was that as terrible as I think?
+    echo laugh: *Terrible!* I think.
+    You both stop. You're nearly sure that she put that last bit there herself.
+@if loved
+    You hum the end of it on your way downstairs. Behind you, somebody's humming what comes next.
+@else
+    She writes a new line at the bottom of your list. It says, *Same time next week?*

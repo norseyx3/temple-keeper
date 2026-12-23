@@ -21,6 +21,8 @@ blurb: One line for the Frieze.
 
 `== pyle.1` starts scene 1. Scenes 1 to 5 play in order, one a day. Scene 5 must reach an ending.
 After an ending these play in turn: `pyle.love_1`, `pyle.love_2`..., `pyle.friend_1`..., `pyle.spurned_1`...
+`pyle.date_1`, `pyle.date_2`... are evenings out, for lovers and friends. They cost a drop of nectar and come round again.
+Inside one, `@if loved` tells a lover from a friend.
 
 ```
 The rain has stopped.                     narration
@@ -42,6 +44,7 @@ Moods: neutral, smile, laugh, sad, angry, shy, surprised. Put `*stars*` round a 
 | `@ending love` (or `friend`, `spurned`) | Their story ends this way |
 | `@if ...` `@elif ...` `@else` | Lines underneath, indented, only play if true |
 | `@set mark` | Remember something; test it later with `@if mark` |
+| `@game bones` | Plays a small game (bones, stars, maze, orange, lyre, nothing). Then test `result`: 0 badly, 1 fine, 2 very well |
 | `@show doros smile`, `@hide doros` | Someone else comes in or leaves |
 | `@bg grove` | Change the picture behind |
 | `@shake`, `@sound click` | Shake the screen, play a sound |

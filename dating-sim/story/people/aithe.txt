@@ -152,3 +152,20 @@ aithe: Feet. Up here. Now. You've been out in the wet.
 
 == aithe.spurned_1
 The hall is warm. She'd never let it be cold, even for you. She just doesn't say anything.
+
+== aithe.date_1
+@bg forge
+aithe: I've come to see how the other half lives.
+You've carried her down to the forge in the clay lamp. She climbs out, and has a look at the furnace, like a farmer looking over somebody else's cow.
+aithe: Bit showy. All right. You strike, and I'll tell you when. I *am* the orange part.
+@game orange
+@if result == 2
+    aithe smile: That's what happens when you listen to me.
+@elif result == 1
+    aithe: Not bad. You flinched. Everybody flinches. Not bad.
+@else
+    aithe laugh: I said *now*! That was *next week*!
+@if loved
+    She rides home in your cupped hands. She says it's to keep you warm.
+@else
+    You go back by the kitchen. She does the toast. She's getting to be a terrible snob about it.

@@ -137,3 +137,21 @@ You're holding four children. She's gone.
 
 == podarge.spurned_1
 She sees you. She checks her basket, and moves one stall further along.
+
+== podarge.date_1
+@bg hall
+podarge: The sisters are over. From Thrace. They've got the kids. I've got *two hours*. I don't know what people *do*.
+you: We could play for buttons.
+podarge laugh: Oh, I was right about you.
+@game bones
+@if result == 2
+    podarge angry: Have the lot, then! Take them! I'm *not* bothered!
+    By the time that you get home, you've got no buttons. You've got no pockets.
+@elif result == 1
+    podarge smile: Even. That's never happened. I usually help it along.
+@else
+    podarge laugh: That's four buttons and a sandal you owe me!
+@if loved
+    She spends the second hour asleep, sitting up, holding on to your hand. It's the best thing you could have given her.
+@else
+    She spends the second hour telling you about the kids. It's *all* she wants to talk about. She's furious about it.

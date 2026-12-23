@@ -160,3 +160,20 @@ asterion laugh: Nine cups! I've *nine* cups now, and a visitor for five of them!
 
 == asterion.spurned_1
 You take a wrong turn, and another. You never do quite reach the middle.
+
+== asterion.date_1
+@bg labyrinth
+asterion shy: I've changed some of the walls. Only the inside ones. So I'd not know it either.
+asterion: I thought that it'd be fair. And there's flowers, if you see any.
+You offer him your arm. He takes it as if it were the handle of something precious. You have to walk slightly sideways, because of the horns.
+@game maze
+@if result == 2
+    asterion laugh: You found all five! I hid that one behind the *lamp*!
+@elif result == 1
+    asterion smile: There's the middle. It's a lot nicer when you come to it *with* somebody.
+@else
+    asterion: We could just stay here. It's a good corner. I've always liked this corner.
+@if loved
+    You put the flowers round his horns. He asks how he looks. You tell him, and it takes you a while.
+@else
+    He gives you half of the flowers in the good cup, the one that leaks.

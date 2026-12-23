@@ -150,3 +150,20 @@ arges laugh: Nail day! It's nail day! Come and make a *terrible* one!
 == arges.spurned_1
 CLANG. CLANG. CLANG.
 arges neutral: I'm at the orange part.
+
+== arges.date_1
+arges smile: I've got the good bronze out. Come on. Your go on the big hammer.
+you: I can't lift the big hammer.
+arges: Nobody can. That's why there's two handles.
+They stand behind you, and close their hands over yours, and the hammer goes up as though it weighed nothing. "Wait for it," they say. "Wait for the orange."
+@game orange
+@if result == 2
+    arges surprised: That's better than *mine*! That's going up on the *wall*!
+@elif result == 1
+    arges smile: That's a spoon! That's an actual, honest *spoon*!
+@else
+    arges laugh: Look at it! It's *hideous*! I love it! What *is* it?
+@if loved
+    You have soup out of it, by the light of the forge, one spoon between the two of you. They let you have the last bit. They pretend that they didn't.
+@else
+    You have your supper sitting on the anvil. They tell you all about grey, which is much more interesting than people think.

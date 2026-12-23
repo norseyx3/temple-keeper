@@ -87,8 +87,30 @@ func _talk(p: Dictionary) -> void:
 		Game.toast.emit("You have already spoken today. Sleep on it.")
 	elif Game.person(p.id).ending == "" and int(Game.s.nectar) <= 0:
 		Game.toast.emit("The nectar is gone for today. Sleep in the Dormitory.")
+	elif Game.next_date(p.id) != "" and int(Game.s.nectar) > 0:
+		_ask(p)
 	else:
 		main.talk(p.id)
+
+
+## Somebody close to you: talk, or go out for the evening?
+func _ask(p: Dictionary) -> void:
+	tip.visible = false
+	var shade := ColorRect.new()
+	shade.color = Color(Ui.INK, .5)
+	shade.set_anchors_preset(PRESET_FULL_RECT)
+	add_child(shade)
+	var panel := PanelContainer.new()
+	shade.add_child(Ui.place(panel, 550, 280, 500))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	panel.add_child(v)
+	v.add_child(Ui.title(p.name, 40, Color(p.get("color", "e6b63c"))))
+	var chat := Ui.button("Talk", func(): main.talk(p.id))
+	v.add_child(chat)
+	v.add_child(Ui.button("Go out together (1 drop)", func(): main.talk(p.id, Game.next_date(p.id))))
+	v.add_child(Ui.button("Not now", shade.queue_free))
+	Ui.focus(chat)
 
 
 func _top_bar(here: String) -> void:

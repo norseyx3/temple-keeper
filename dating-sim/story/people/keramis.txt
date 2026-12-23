@@ -148,3 +148,21 @@ You make the noise. He grins for an hour.
 
 == keramis.spurned_1
 keramis neutral: Not for sale.
+
+== keramis.date_1
+@bg forge
+keramis: I said to Arges that I'd like to see it from the *other* side. The fire. I've only ever been in it.
+He's nervous. He's washed. You're making a cup together: he's thrown it, and you've painted it. It's a dolphin. It might be a boot.
+keramis: You've got to take it out right on the moment. I'd know. I've been taken out right on the moment.
+@game orange
+@if result == 2
+    keramis laugh: *Listen* to it! *Ting!* That's an A as well! That's a little *me*!
+@elif result == 1
+    keramis smile: It holds water. That's the only thing I'd ever ask of anybody.
+@else
+    keramis: It's got a crack in it.
+    keramis laugh: Well, *I* know a fella.
+@if loved
+    You drink out of the same side of it, all the way home.
+@else
+    You fill it up at the well, and pass it back and forth, and both of you make the noise.

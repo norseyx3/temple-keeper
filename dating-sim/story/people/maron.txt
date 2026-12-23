@@ -138,3 +138,19 @@ maron laugh: Have you heard the one about the nun?
 
 == maron.spurned_1
 maron neutral: Water's there if you want it. It's for anyone.
+
+== maron.date_1
+maron laugh: It's OPEN PIPES NIGHT! It's me, and you, and the FROG!
+He's got pipes. He's got a lyre for you. The frog's got a very serious expression.
+maron shy: I always used to play these with a jug in me. I don't actually know if I'm any *good*. Let's find out! Oh, I hate it! Oh, it's *exciting*!
+@game lyre
+@if result == 2
+    maron surprised: I'm GOOD! *We're* good! I was good the *whole time*, and I never once REMEMBERED it!
+@elif result == 1
+    maron laugh: The frog carried us! He absolutely *carried* us!
+@else
+    maron laugh: AWFUL! And I was HERE for it! Every NOTE!
+@if loved
+    You walk back through the wet grass, with no shoes on. He's telling you how it feels. He tells you every single blade.
+@else
+    There's a small crowd by the end. They've all brought their own water.

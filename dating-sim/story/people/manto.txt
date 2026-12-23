@@ -171,3 +171,20 @@ manto: Pick a hand. I haven't looked.
 
 == manto.spurned_1
 manto neutral: You're going to say sorry, or you're going to say nothing. I've stopped checking which.
+
+== manto.date_1
+@bg rooftop
+manto: I'm not going to look ahead. I've got my fingers crossed, and I've had two cups of wine, and I can't see a *thing*.
+you: So you don't know which constellation comes next?
+manto smile: I'm going to make them up. I've been told what they mean all my life. Nobody's ever asked me what they *look* like.
+@game stars
+@if result == 2
+    manto laugh: You got them all! How did you do that? I didn't even know what I was going to *say*!
+@elif result == 1
+    manto smile: Close enough. I expect the sky's used to it.
+@else
+    manto laugh: That isn't a goat! That's, oh, I don't know *what* that is! It's wonderful! We'll keep it!
+@if loved
+    She falls asleep with her head on your arm. She doesn't dream about anything that's going to happen.
+@else
+    You finish off the figs. You both guess how many there are left, and you're both wrong.

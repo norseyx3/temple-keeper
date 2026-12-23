@@ -154,3 +154,19 @@ phix: "What's brown and sticky?"
 phix neutral: Halt.
 She thinks about it.
 phix: No. Never mind. Go on.
+
+== phix.date_1
+@bg rooftop
+phix: It isn't a riddle. It's just pointing. I'm going to say what I see, and you see it too. That's all. There's no trick.
+phix shy: There's very nearly no trick.
+@game stars
+@if result == 2
+    phix surprised: You got them all. You were looking exactly where I was looking. The whole time.
+@elif result == 1
+    phix smile: That's my favourite sort of wrong. That one was *much* nearly.
+@else
+    phix laugh: What *is* it? Go on, what have you drawn? Is it a dog? Is it a very *unlucky* one?
+@if loved
+    phix: "I have you, and you have me, and neither of us has less." Don't answer. I only wanted to say it.
+@else
+    phix: And how was your *evening*? See? I just come out with it now.

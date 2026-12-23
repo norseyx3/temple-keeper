@@ -151,3 +151,21 @@ stoa: Foot's a four today. Out of ten. And there are *eggs*.
 
 == stoa.spurned_1
 He holds up the roof. He'd hold it up over anybody.
+
+== stoa.date_1
+stoa: Thought we might.
+you: Might what?
+stoa: That's it. That's all of it.
+You put your back against his. The gold bit of the evening is just about to start. On the left scroll, Roof tucks in her head.
+@game nothing
+@if result == 2
+    stoa smile: *Hm.*
+    It's the best one yet. You'd frame it, if you knew how.
+@elif result == 1
+    stoa: You did well. There were a lot of ducks.
+@else
+    stoa laugh: You lasted *less than the philosopher*!
+@if loved
+    You go to sleep there. When you wake up you're under a tapestry, and there's a dove on you.
+@else
+    He tells you afterwards that his foot was only a two.

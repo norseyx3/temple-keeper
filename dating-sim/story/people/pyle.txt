@@ -158,3 +158,22 @@ pyle: Fellow column. Report.
 == pyle.spurned_1
 pyle neutral: You may go through.
 That's all they say. They say it to everyone.
+
+== pyle.date_1
+@bg labyrinth
+pyle surprised: It's *all* doorways! {name}! There's nothing here *but* doorways!
+They've come as far as the Labyrinth. It's the furthest they've ever been. They are holding on to your arm with both hands.
+pyle: Good afternoon. Good afternoon. I'm saying hello to the arches. It'd be rude not to.
+@game maze
+@if result == 2
+    pyle smile: Flowers! I've always been the thing that people carry flowers *through*!
+@elif result == 1
+    pyle smile: We got to a *middle*. And I didn't have to stay there to hold it up.
+@else
+    pyle laugh: We're lost! I'm *lost*! I've never not known where I was before!
+@if loved
+    pyle shy: May I...?
+    you: You always may.
+    They kiss you under an arch. The arch, they tell you later, was thrilled.
+@else
+    On the way out they thank every single arch by name. They've given them all names.

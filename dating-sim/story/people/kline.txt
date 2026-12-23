@@ -143,3 +143,19 @@ kline laugh: Someone dreamed about *soup*! Just soup! Come and see!
 
 == kline.spurned_1
 The bed is made. The corners are extremely tight.
+
+== kline.date_1
+kline: We're staying in. I've thought about it. I looked at all the other options, and they're all *outside*.
+You've got the shutters open, one finger's width. It's raining, just enough. There's a bowl of something hot. Nobody wants you for anything.
+kline smile: The plan's that we don't do a single thing. You're *terrible* at it. I've watched you. I want to see you try.
+@game nothing
+@if result == 2
+    kline surprised: Your shoulders came all the way down. Both of them. I *felt* it. I might cry.
+@elif result == 1
+    kline laugh: That's nearly twice what you managed in the spring!
+@else
+    kline: It's all right. You can hold my hand, if you've got to do *something*.
+@if loved
+    They've got your hand. They've got the other one as well. It is, as promised, an absurd amount.
+@else
+    They read to you from the collection. There's a new one. It's about a very good cheese.

@@ -153,3 +153,21 @@ aspis: Soup's hot! I've tested it! I've burned my *mouth*! Go ahead!
 
 == aspis.spurned_1
 You can see yourself in her. That's all that you can see.
+
+== aspis.date_1
+aspis: Arges says I can help! With *making* a thing! I've only ever been on the other end of the hammer!
+aspis: You hit it. I'll hold it still. I'm *very* good at being hit.
+you: Aspis.
+aspis smile: It's a *joke*. I've done a joke. I've been working on it since Tuesday.
+@game orange
+@if result == 2
+    aspis laugh: It's a LADLE! I made a LADLE! It doesn't defend *ANYTHING*!
+@elif result == 1
+    aspis: What's it for? No, wait. It doesn't have to be *for*.
+@else
+    aspis: It has a dent in it.
+    aspis smile: Good.
+@if loved
+    You walk back shoulder to shoulder. She's left the shield bit of herself at home. "I'll get it tomorrow," she says.
+@else
+    She carries it about for a week, and shows it to all the ducks.

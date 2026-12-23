@@ -141,3 +141,20 @@ elaia: Did I ever tell you about the time Iole fell in the pond?
 
 == elaia.spurned_1
 It's just a tree. It's very good at being just a tree.
+
+== elaia.date_1
+elaia: I thought that we might sit.
+you: And do what?
+elaia: I'd planned to leave it at that.
+She pats a root. It's exactly your shape by now. She closes her eyes, and turns her face up. You get the feeling that this is a skill, and she is a master of it, and you're about to be marked.
+@game nothing
+@if result == 2
+    elaia smile: *There*. You'd not believe how few of them can do it. Iole could. The nymph lasted about nine seconds.
+@elif result == 1
+    elaia: Not bad for somebody with legs.
+@else
+    elaia laugh: You *twitch*! It's like sitting with a *squirrel*!
+@if loved
+    A leaf lands on your lip. You know perfectly well who did that.
+@else
+    By the time you get up, it's evening, and you can't remember what you'd been so worried about.

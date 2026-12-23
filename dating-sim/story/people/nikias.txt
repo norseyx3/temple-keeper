@@ -138,3 +138,20 @@ nikias laugh: Oh, I'm not falling for *that*.
 
 == nikias.spurned_1
 It's a green bed. It's made. It's a bit cold on that side of the room.
+
+== nikias.date_1
+nikias: I'm afraid I can't *go* anywhere. I'm fine as far as the washstand.
+you: Then we'll stay in and do nothing.
+nikias smile: I'm *extremely* good at that. I've done eleven years.
+He lies down on the green bed. You lie down next to him, on what there is of it. You listen to the weather.
+@game nothing
+@if result == 2
+    nikias surprised: I could hear your heart. I'd forgotten that they go on *all the time*. What a racket.
+@elif result == 1
+    nikias laugh: That was very good, for the living!
+@else
+    nikias: You breathe awfully *loudly*. I'm not complaining. I'm taking notes.
+@if loved
+    There's a dent in the green blanket, next to yours. It's never had one before. You both look at it for quite some time.
+@else
+    Doros looks in. He sees the two of you, and he goes out again and shuts the door, extremely softly.

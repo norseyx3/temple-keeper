@@ -138,3 +138,19 @@ ligeia laugh: Darling! I did a wedding! I made the *groom's mother* stop rowing!
 
 == ligeia.spurned_1
 She's singing scales. She doesn't miss a single note when you come in. That's how you know.
+
+== ligeia.date_1
+ligeia: I've cancelled a wedding for this. Well, I've postponed one. They'll keep, they're only twenty.
+She puts a lyre in your lap. It's got four strings. She tells you that it used to have seven, but she likes you too much to be cruel.
+ligeia smile: You play. I'll sing. If you go wrong, darling, go wrong *loudly*. It's the only way that anyone respects.
+@game lyre
+@if result == 2
+    ligeia surprised: Well! There are three dolphins out there *weeping*! Take a bow!
+@elif result == 1
+    ligeia laugh: That was *nearly* a song! I've been paid for worse!
+@else
+    ligeia laugh: Oh, that was a *shipwreck*. And I'm an expert. Again!
+@if loved
+    She does the last verse in the low voice, the foghorn one, quite quietly, so it's just for you and the dolphins.
+@else
+    She teaches you a rude one that she learned from the herring.

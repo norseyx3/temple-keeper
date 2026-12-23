@@ -85,6 +85,16 @@ func overheard(place: String) -> String:
 	return "" if int(s.flags.get("listened", 0)) >= int(s.day) else waiting("heard.%s." % place)
 
 
+## The next evening out with someone you love or call a friend: x.date_1, x.date_2 and so on, round again.
+func next_date(id: String) -> String:
+	if not person(id).ending in ["love", "friend"]:
+		return ""
+	var n := 0
+	while Story.scenes.has("%s.date_%d" % [id, n + 1]):
+		n += 1
+	return "" if n == 0 else "%s.date_%d" % [id, int(s.flags.get("dates " + id, 0)) % n + 1]
+
+
 func begin_talk(id: String) -> void:
 	var p := person(id)
 	p.talked = s.day
@@ -135,6 +145,8 @@ func value(key: String, owner: String) -> Variant:
 		"lamps": return lamps()
 		"loves": return count_endings("love")
 		"friends": return count_endings("friend")
+	if key in ["loved", "friended"] and owner != "":
+		return person(owner).ending == ("love" if key == "loved" else "friend")
 	if "." in key:
 		var id := key.get_slice(".", 0)
 		var what := key.get_slice(".", 1)

@@ -144,3 +144,19 @@ mene: They're a crescent, they've had a long week, and they want to hear about y
 
 == mene.spurned_1
 The moon's behind the hill. It'll be behind the hill all night.
+
+== mene.date_1
+mene laugh: Help me name them! I've known them all my life and nobody's ever *introduced* us!
+you: The stars? They've got names.
+mene: They've got *numbers* and dead kings. I want to know which one is the *kettle*.
+@game stars
+@if result == 2
+    mene smile: They like you. They never stay still for me. Look, that one's *showing off*.
+@elif result == 1
+    mene: We'll put the others on tomorrow's. There's always a tomorrow's.
+@else
+    mene laugh: You've joined up *half of the sky*! It's a dog! It's a dog the size of *Persia*!
+@if loved
+    They set very, very slowly, that night. People remark on it. Two fishermen get religion.
+@else
+    They walk you to your door. It's just a patch of light on the path, a step ahead of you, the whole way.

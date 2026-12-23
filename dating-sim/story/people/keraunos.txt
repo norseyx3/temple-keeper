@@ -138,3 +138,18 @@ keraunos: Hi! Can't stop! Love the ears! *Bye!*
 
 == keraunos.spurned_1
 There's a rumble, a long way off. You count. It's further than it was.
+
+== keraunos.date_1
+keraunos laugh: GAMES! I love games! Is it a fast one? Can it be a FAST one? What are the rules, never mind, my *go*!
+They've scorched three of the knucklebones already. You've brought spares.
+@game bones
+@if result == 2
+    keraunos: You WON! That was AMAZING! I was *there*! I saw the *WHOLE THING*!
+@elif result == 1
+    keraunos: Who won? I wasn't looking! I was looking at your *EARS*!
+@else
+    keraunos surprised: I won? *I* won? I've never been *first-best* at *anything*!
+@if loved
+    They stay for a whole minute afterwards, not moving, with their forehead on your shoulder. It's like holding a held breath.
+@else
+    They write GOOD GAME across the sky. It's visible in Crete.

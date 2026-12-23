@@ -145,3 +145,20 @@ mitos: Asterion's sad, Hermes is in Corinth, and the big cyclops is asleep. I'm 
 
 == mitos.spurned_1
 The thread goes around you, and on up the passage. It leaves plenty of room.
+
+== mitos.date_1
+mitos laugh: You hold that end! I'll hold this end! And we'll go *different ways*!
+you: How is that a date?
+mitos: We'll be *together* the whole time! That's what's so good about it! That's what I'm FOR!
+It has a point. You set off. Every so often there's a tug.
+@game maze
+@if result == 2
+    You come round the corner with your arms full of flowers. It's coming round the other corner with *its* arms full of flowers. It's the same corner.
+@elif result == 1
+    mitos smile: There you are! I knew you were! I had hold of you!
+@else
+    You sit down where you are, completely lost, and give two tugs. It's there in about four seconds. It's delighted. It's what it was *born* for.
+@if loved
+    It ties the day into itself, a small neat knot, right next to your name.
+@else
+    It shows you where it's tied Wednesday. You've made it into Wednesday.

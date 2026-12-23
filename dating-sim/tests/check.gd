@@ -2,7 +2,7 @@ extends SceneTree
 ## Checks every story file, then plays the whole game with a random player.
 ##   godot --headless --script res://tests/check.gd [-- runs]
 
-const OPS := ["say", "menu", "jump", "unless", "goto", "bg", "show", "hide", "sound", "shake", "place", "finish", "end", "set", "ending", "needs"]
+const OPS := ["say", "menu", "jump", "unless", "goto", "bg", "show", "hide", "sound", "shake", "place", "finish", "end", "set", "ending", "needs", "game"]
 var bad := 0
 var story: Node
 var game: Node
@@ -67,6 +67,9 @@ func lint() -> void:
 				"ending":
 					if not st.args[0] in ["love", "friend", "spurned"]:
 						fail("%s: no ending '%s'" % [st.at, st.args[0]])
+				"game":
+					if not ResourceLoader.exists("res://scripts/games/%s.gd" % st.args[0]):
+						fail("%s: no game '%s'" % [st.at, st.args[0]])
 				"needs": condition(" ".join(st.args), st.at, known)
 				"unless": condition(st.cond, st.at, known)
 				"menu":
@@ -103,7 +106,7 @@ func lint() -> void:
 func condition(cond: String, at: String, known: Dictionary) -> void:
 	for m in game._word.search_all(cond):
 		var w: String = m.get_string()
-		if w in ["and", "or", "not", "true", "false", "day", "lamps", "nectar", "loves", "friends"] or w in story.VIRTUES or w in story.EFFECTS or known.has(w):
+		if w in ["and", "or", "not", "true", "false", "day", "lamps", "nectar", "loves", "friends", "loved", "friended", "result"] or w in story.VIRTUES or w in story.EFFECTS or known.has(w):
 			continue
 		if "." in w and story.people.has(w.get_slice(".", 0)) and w.get_slice(".", 1) in ["met", "loved", "friend", "close", "spurned", "love", "trust", "spite", "step"]:
 			continue
@@ -139,6 +142,7 @@ func play(id: String, owner: String, want := "") -> bool:
 				at = 0
 			"end": return true
 			"say", "bg", "show", "hide", "sound", "shake", "place", "finish", "needs": pass
+			"game": game.s.flags["result"] = randi() % 3
 			_: game.apply(st.op, st.args, owner)
 	return false
 
@@ -167,7 +171,9 @@ func reach(kind: String, runs: int) -> void:
 		if hits * 20 < runs:
 			fail("%s: %s ending reached in only %d of %d random games" % [p.id, kind, hits, runs])
 		if game.person(p.id).ending != "":
-			for n in 4:
+			for n in 9:
+				if story.scenes.has("%s.date_%d" % [p.id, n]) and not play("%s.date_%d" % [p.id, n], p.id):
+					fail("%s.date_%d never ends" % [p.id, n])
 				game.person(p.id).after = n
 				if game.next_scene(p.id) == "" or not play(game.next_scene(p.id), p.id):
 					fail(p.id + " afterwards scene is broken")
