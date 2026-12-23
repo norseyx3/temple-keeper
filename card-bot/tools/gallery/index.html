@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Votive card gallery</title>
+<meta name="claude:search" content="A gallery of mythology trading cards made for a Discord collecting bot. Open practice packs of five cards, then browse every card by mythology, rarity or name and enlarge any of them. Illustrated emblem cards on a wine-red card table. Also: gacha pack opener, trading card album.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter+Tight:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#641a2b;--deep:#430f1c;--cream:#fff3df;--gold:#ffd27a;--rim:#8d3447}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--cream);font:17px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cinzel Decorative",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,7vw,52px)}h2{font-size:clamp(28px,4vw,36px)}
+p{margin:0;max-width:62ch}
+header,main{padding:clamp(24px,4vw,52px) max(4vw,16px)}
+header>*,main>*{max-width:1240px;margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:26px}
+.top div{flex:1 1 320px;display:grid;gap:10px}
+#pack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.4vw,18px)}
+main{background:var(--deep)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,190px),1fr));gap:clamp(10px,1.6vw,20px);margin-top:22px}
+button,select,input{font:inherit;color:inherit}
+.card{display:block;padding:0;border:0;background:none;cursor:pointer;width:100%;aspect-ratio:32/45;border-radius:5.5%/4%;transition:transform .15s}
+.card:hover{transform:translateY(-6px)}
+.card img{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 10px #0006)}
+.deal{animation:deal .45s both}
+@keyframes deal{from{transform:translateY(-30px) rotateY(85deg);opacity:0}}
+.go{background:var(--gold);color:#3a0d17;border:0;border-radius:999px;padding:14px 28px;font-weight:600;cursor:pointer;min-height:48px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.tools>*{min-height:46px;border-radius:12px;border:1px solid var(--rim);background:var(--felt);padding:0 14px;font-size:16px}
+#q{flex:1 1 200px}#q::placeholder{color:#e9c3b9}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+dialog{border:0;background:none;padding:0;margin:auto;max-width:min(94vw,480px);color:inherit}
+dialog::backdrop{background:#1c050bd9}dialog img{display:block;max-width:100%;max-height:88vh}
+footer{padding:20px max(4vw,16px);font-size:14px}footer a{color:var(--gold)}
+#none{padding:30px 0}
+@media(max-width:640px){#pack{grid-template-columns:repeat(6,minmax(0,1fr))}#pack .card{grid-column:span 2}#pack .card:nth-child(4){grid-column:2/span 2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+ <div class="top"><div><h1>Votive</h1><p id="tally">Open a practice pack. The odds are the same as in the bot.</p></div><button class="go" id="open">Open a pack</button></div>
+ <div id="pack"></div>
+</header>
+<main>
+ <h2>Every card</h2>
+ <div class="tools"><select id="myth" aria-label="Mythology"><option value="">Every mythology</option></select><select id="rare" aria-label="Rarity"><option value="">Every rarity</option></select><input id="q" type="search" placeholder="Find a card" aria-label="Find a card" autocomplete="off"></div>
+ <div id="grid"></div><p id="none" hidden>No card matches that.</p>
+</main>
+<footer>Card shapes from <a href="https://game-icons.net">game-icons.net</a> by Lorc, Delapouite and others, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, recoloured and placed in new scenes.</footer>
+<dialog id="big"><img alt=""></dialog>
+<script src="cards.js"></script>
+<script>const ART={}</script>
+<!--art-->
+<script>{
+const $=i=>document.getElementById(i),R=['mortal','blessed','heroic','divine','primordial'],odds=[580,270,110,34,6],cap=s=>s[0].toUpperCase()+s.slice(1);
+const show=src=>{$('big').firstChild.src=src;$('big').showModal()};
+$('big').onclick=()=>$('big').close();
+const make=(c,src,deal)=>{const b=document.createElement('button'),i=new Image;b.className='card'+(deal!==undefined?' deal':'');if(deal!==undefined)b.style.animationDelay=deal*.09+'s';else i.loading='lazy';i.src=src;i.alt=c?`${c.name}, ${c.title}`:'Card back';b.append(i);return b};
+for(const m of [...new Set(CARDS.map(c=>c.myth))])$('myth').append(new Option(m,m));
+for(const r of R)$('rare').append(new Option(cap(r),r));
+const all=CARDS.map(c=>{const b=make(c,ART[c.id]);b.onclick=()=>show(ART[c.id]);$('grid').append(b);return[c,b,(c.name+' '+c.title).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()]});
+const filter=()=>{const q=$('q').value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();let n=0;for(const[c,b,t]of all){const ok=(!$('myth').value||c.myth===$('myth').value)&&(!$('rare').value||c.rarity===$('rare').value)&&t.includes(q);b.hidden=!ok;b.style.display=ok?'':'none';n+=ok}$('none').hidden=n>0};
+$('q').oninput=$('myth').onchange=$('rare').onchange=filter;
+const roll=min=>{let t=0;for(let i=min;i<5;i++)t+=odds[i];let x=Math.random()*t,i=min;while((x-=odds[i])>=0&&i<4)i++;const p=CARDS.filter(c=>c.rarity===R[i]);return p[Math.random()*p.length|0]};
+const found=new Set;let packs=0;
+for(let i=0;i<5;i++){const b=make(null,ART.back);b.onclick=()=>$('open').click();$('pack').append(b)}
+$('open').onclick=()=>{const p=[0,0,0,0,1].map(roll);packs++;p.forEach(c=>found.add(c.id));$('pack').replaceChildren(...p.map((c,i)=>{const b=make(c,ART[c.id],i);b.onclick=()=>show(ART[c.id]);return b}));$('tally').textContent=`${packs} pack${packs>1?'s':''} opened, ${found.size} of ${CARDS.length} cards found.`;$('open').textContent='Open another'};
+}</script></body></html>
