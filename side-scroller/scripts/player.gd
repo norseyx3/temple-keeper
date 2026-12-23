@@ -31,6 +31,7 @@ var auto_dir := 0             # walking in from another room
 var auto_t := 0.0
 var glow_node: Node2D
 var step_t := 0.0
+var grow_t := 0.0            # for the plant of heartbeat
 var beats := 0                # for the plectrum
 var blows := 0                # for the bitten peach
 var ghost: Array = []         # after-images of a dash
@@ -93,6 +94,15 @@ func _input_bits() -> int:
 func tick(dt: float, grid: Grid) -> void:
 	t += dt
 	inv_t = maxf(0.0, inv_t - dt)
+	if G.wears("plant") and G.hp == 1 and G.max_hp > 1 and not dead:
+		grow_t += dt
+		if grow_t > 12.0:
+			grow_t = 0.0
+			G.hp = 2
+			Sfx.play("heal", 0.7, 0.8)
+			main.fx.ring(m.pos + Vector2(0, -34), 60, Color("b8f0c0"))
+	else:
+		grow_t = 0.0
 	if G.wears("votive") and not dead:
 		G.add_memory(dt * 2.2)
 	atk_t = maxf(0.0, atk_t - dt)

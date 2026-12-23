@@ -1,5 +1,12 @@
 # Bloom Below changelog
 
+## v0.10.0: Lost and Found (2026-12-23)
+- Gilgamesh is searching the seven gates floor by floor, shouting. Enkidu is somewhere below, covered in feathers and too proud to shout back. You can bring them together.
+- Callisto, who ran with Artemis and became the Bear, has a clearing of her own above the Pine Road. You need the double jump to reach it.
+- Two new keepsakes. Callisto's Stars strike every foe near you when you are hurt. The Plant of Heartbeat slowly grows back a petal when you are down to your last.
+- When people stand low on the screen, their words now appear at the top, so the box no longer covers them.
+- Portraits stay inside their frames.
+
 ## v0.9.0: Songs of Your Battles (2026-12-23)
 - Thamyris, the singer who loved Hyacinth before Apollo did, now stands in the Listening Grove once Monychus is beaten.
 - He turns your fights into songs. Pick any boss you've beaten and fight them again, and he keeps your best time. Falling in a song costs nothing.

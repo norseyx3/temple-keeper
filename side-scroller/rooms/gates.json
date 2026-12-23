@@ -142,6 +142,13 @@
    "x": 4,
    "y": 24,
    "v": ""
+  },
+  {
+   "k": "person",
+   "x": 20,
+   "y": 39,
+   "v": "gilgamesh",
+   "unless": "reunited"
   }
  ]
 }

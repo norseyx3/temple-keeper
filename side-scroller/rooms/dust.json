@@ -73,15 +73,28 @@
   },
   {
    "k": "foe",
-   "x": 33,
+   "x": 32,
    "y": 21,
    "v": "plumed"
   },
   {
-   "k": "foe",
+   "k": "person",
+   "x": 36,
+   "y": 21,
+   "v": "enkidu"
+  },
+  {
+   "k": "person",
    "x": 38,
    "y": 21,
-   "v": "plumed"
+   "v": "gilgamesh",
+   "if": "reunited"
+  },
+  {
+   "k": "tablet",
+   "x": 30,
+   "y": 21,
+   "v": "friend"
   },
   {
    "k": "foe",

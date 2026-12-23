@@ -217,6 +217,16 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 		"plectrum":
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(0, 11) * s, p + Vector2(-8, -3) * s, p + Vector2(-5, -9) * s, p + Vector2(5, -9) * s, p + Vector2(8, -3) * s]), 2), Color("e07a9a"), LINE)
 			ci.draw_arc(p + Vector2(0, -2) * s, 3.4 * s, 0, TAU, 14, Color("fff0d0"), 1.6 * s, true)
+		"stars":
+			var pts: Array[Vector2] = [Vector2(-9, -5), Vector2(-4, -7), Vector2(0, -4), Vector2(3, 0), Vector2(2, 6), Vector2(9, 7), Vector2(10, 0)]
+			for k in 6: ci.draw_line(p + pts[k] * s, p + pts[k + 1] * s, Color("8f9fd8"), 1.0 * s, true)
+			for q in pts: ci.draw_circle(p + q * s, 1.9 * s, Color("fff6c8"), true, -1.0, true)
+		"plant":
+			ci.draw_line(p + Vector2(0, 11) * s, p + Vector2(0, -6) * s, Color("4f9a6a"), 2.4 * s, true)
+			for k in 5:
+				var a := -PI * 0.5 + (k - 2) * 0.62
+				Ink.blob(ci, Ink.oval(p + Vector2(0, -2) * s + Vector2.from_angle(a) * 6 * s, 6 * s, 2.2 * s, a, 10), Color("7fd8a0") if k % 2 else Color("b8f0c0"), LINE, 1.0)
+			ci.draw_circle(p + Vector2(0, -3) * s, 2.6 * s, Color("ff6a7a"), true, -1.0, true)
 		"skin":
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(-9, 4) * s, p + Vector2(-5, -5) * s, p + Vector2(4, -6) * s, p + Vector2(9, 3) * s, p + Vector2(4, 10) * s, p + Vector2(-5, 10) * s]), 2), Color("b5793f"), LINE)
 			ci.draw_line(p + Vector2(4, -6) * s, p + Vector2(8, -11) * s, Color("e8c890"), 3.4 * s, true)

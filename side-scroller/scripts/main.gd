@@ -554,6 +554,11 @@ func hurt_player(dmg: int) -> void:
 		ui.say_small("The golden jar holds")
 		fx.ring(player.m.pos + Vector2(0, -30), 150, Color("ffd98a"))
 		Sfx.play("heal", 1.0, 0.7)
+	if G.wears("stars") and G.hp > 0:
+		var c := player.m.pos + Vector2(0, -30)
+		for k in 10: fx.streak(c, Vector2.from_angle(TAU * k / 10), Color("fff6c8"), 150)
+		fx.ring(c, 170, Color("c8d4ff"))
+		strike(Rect2(c - Vector2(165, 130), Vector2(330, 260)), player.damage() * 2.0, Vector2.UP, {}, true)
 	player.inv_t = 1.25 * (1.6 if G.wears("sleeve") else 1.0) * (1.7 if G.settings.gentle else 1.0)
 	stop_t = 0.13
 	shake(8.0)

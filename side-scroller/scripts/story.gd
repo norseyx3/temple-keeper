@@ -5,7 +5,7 @@ class_name Story
 const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
-	"orpheus": "Orpheus", "thamyris": "Thamyris", "kalais": "Kalais", "inspector": "The Inspector",
+	"orpheus": "Orpheus", "thamyris": "Thamyris", "callisto": "Callisto", "gilgamesh": "Gilgamesh", "enkidu": "Enkidu", "kalais": "Kalais", "inspector": "The Inspector",
 	"apollo": "Apollo", "narcissus": "Narcissus", "karpos": "Karpos", "kalamos": "Kalamos",
 	"zephyrus": "Zephyrus", "achilles": "Achilles", "patroclus": "Patroclus", "iphis": "Iphis", "ianthe": "Ianthe",
 	"hermaphroditus": "Hermaphroditus",
@@ -60,6 +60,10 @@ const CHARMS := {
 		"myth": "Asushunamir pleased the queen of the dead, and when she was in a good mood asked her for the waterskin.", "src": "The Descent of Ishtar"},
 	"plectrum": {"name": "Thamyris's Plectrum", "cost": 2, "text": "Every fourth blow you land strikes twice as hard.", "pair": "",
 		"myth": "He boasted he could beat the Muses themselves. They took his sight and made him forget the lyre.", "src": "Homer, Iliad 2.594"},
+	"stars": {"name": "Callisto's Stars", "cost": 2, "text": "When you are hurt, starlight strikes every foe near you.", "pair": "",
+		"myth": "She swore to hunt beside Artemis for ever. They made her a bear, and then they made the bear into stars that never set.", "src": "Ovid, Metamorphoses 2"},
+	"plant": {"name": "Plant of Heartbeat", "cost": 3, "text": "Down to your last petal, another slowly grows back.", "pair": "",
+		"myth": "Gilgamesh dived for it with stones on his feet. A snake ate it while he was having a bath.", "src": "Epic of Gilgamesh, tablet 11. How he got it back is ours"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
@@ -104,6 +108,8 @@ const TABLETS := {
 	"two": ["You will find a spring to the left of the house of Hades. Do not go near it. Say: I am a child of Earth and starry Heaven. Give me the water of Memory.", "after the gold tablets buried with the dead, 4th century BC"],
 	"kurnugi": ["The house where those who enter have no light. Dust is their food and clay is their bread, and they are dressed like birds, in feathers.", "after The Descent of Ishtar, from Nineveh, 7th century BC"],
 	"assinnu": ["Ea thought of it, and made Asushunamir, the assinnu: go, turn your face to the gate of the land of no return, and the seven gates shall open for you.", "after The Descent of Ishtar. Scholars still argue about the word assinnu. It was somebody in Ishtar's service who wasn't counted as a man like other men"],
+	"friend": ["My friend, whom I loved so dearly, who went with me through every danger. Six days and seven nights I wept for him.", "after the Epic of Gilgamesh, tablet 10"],
+	"arktos": ["Everything else in the sky goes down to bathe in the ocean. The Bear alone does not.", "after Homer, Iliad 18.487"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
 
@@ -418,6 +424,58 @@ static func talk(who: String) -> Array:
 					"Hyacinth: ...He's still holding the other end?",
 					"Tu'er Shen: My dear, he has been holding it for three thousand years. There is singing above the pale meadow. Start there."]
 			return ["Tu'er Shen: This one says, 'He laughed at my joke. What do I do?' Laugh at his, of course. Honestly."]
+		"callisto":
+			if not f.call("met_callisto"):
+				return ["!flag met_callisto",
+					"Callisto: Stand downwind. No, other downwind. There. Sorry, I get startled, and then I get large.",
+					"Hyacinth: You've got ears.",
+					"Callisto: I've got a whole bear. I'm Callisto. I ran with Artemis. Forty women, sixty dogs, no husbands. I swore I'd never leave her side, and it was the easiest thing I ever said.",
+					"Hyacinth: What happened?",
+					"Callisto: Somebody wore her face to get near me. I don't tell that part. I tell the part where I could pick her out by her footsteps, among forty.",
+					"Callisto: They say she was the one who sent me away. She was made to look angry. I know what she looks like angry, and it isn't that.",
+					"Hyacinth: Does she know where you are?",
+					"Callisto: I'm seven stars, love. I'm the only ones that never go under the sea. She hunts at night. Who do you think she's steering by?"]
+			if f.call("ended"):
+				return ["Callisto: You found yours. Good. Mine looks up every night around moonrise and pretends she's checking the weather."]
+			return ["Callisto: There's a thing of mine on the ledge there. When something hurts you, let the stars out."]
+		"gilgamesh":
+			if f.call("reunited"):
+				if not f.call("charm_plant"):
+					return ["!flag charm_plant",
+						"Gilgamesh: He's eaten nothing but dust for four thousand years and the first thing he said was that I look tired.",
+						"Enkidu: You do look tired.",
+						"Gilgamesh: I walked to the end of the world because I couldn't stand it. I dived to the bottom of the sea for a plant that makes you young. A snake got it. It took me this long to find the snake.",
+						"Gilgamesh: I only wanted it for him. And he says he doesn't need it, he says sit down. So you have it, little discus man.", "!charm plant"]
+				return ["Gilgamesh: I built walls you can see from three days away. I'd swap every brick for this bit of floor."]
+			if f.call("met_enkidu"):
+				return ["!flag met_gilgamesh", "!flag reunited",
+					"Gilgamesh: ENKIDU! No answer. That's this floor. Next, the",
+					"Hyacinth: He's downstairs. Past the bench, over the high wall. He's dressed in feathers and he's too proud to shout.",
+					"Gilgamesh: ...",
+					"Gilgamesh: You've seen him. You've seen him with your eyes. What did he",
+					"Hyacinth: He asked if you'd washed.",
+					"Gilgamesh: HA! Out of my way.", "!gone gilgamesh"]
+			if not f.call("met_gilgamesh"):
+				return ["!flag met_gilgamesh",
+					"Gilgamesh: ENKIDU! ...No. You're too small. Have you seen a man? Big. Hair like a field of barley. Would fight a bull, has fought a bull.",
+					"Hyacinth: Who is he to you?",
+					"Gilgamesh: Before he came I dreamed about him. A star fell and I couldn't lift it. I told my mother I'd loved it the way you love a wife. She laughed and said, well, that'll be your friend, then.",
+					"Gilgamesh: When he died I sat with him seven days. I wouldn't let them take him. I covered his face like a bride's.",
+					"Gilgamesh: I'm Gilgamesh. King of Uruk. I'm doing one floor at a time."]
+			return ["Gilgamesh: ENKIDU! ...I'll wait a bit and then shout again. He might have been chewing."]
+		"enkidu":
+			if f.call("reunited"):
+				return ["Enkidu: He came through that wall like a bull. I'd forgotten the noise he makes. I'd forgotten there was noise.",
+					"Enkidu: They let me up for one hour, once, through a hole in the ground. We held each other and he asked me what it was like down here. I said, if I tell you, you'll sit down and cry. He said, then I'll sit down and cry."]
+			if not f.call("met_enkidu"):
+				return ["!flag met_enkidu",
+					"Enkidu: Dust. Clay. Dust. You get so you can tell them apart.",
+					"Hyacinth: You're not from the city. You smell of grass.",
+					"Enkidu: I grew up with gazelles. Then there was a door in Uruk, and a king trying to walk through it who shouldn't, and I stood in it. We broke the doorpost. We broke most of the wall. Then he kissed me, and we were friends.",
+					"Hyacinth: There's somebody shouting on the stairs."] + (["Enkidu: Big voice? Counts the floors wrong?", "Hyacinth: That's him.",
+					"Enkidu: ...Has he washed? When I went he put on a lion's skin and let his hair go. Tell him I'm here. Tell him I'm not shouting back, I've got feathers on, I look like a duck."] if f.call("met_gilgamesh") else
+					["Enkidu: People do shout, at first. ...What sort of voice?", "Hyacinth: Like a king who's lost something.", "Enkidu: Has he washed? Go and see if he's washed. And tell him I'm not shouting back. I look like a duck."])
+			return ["Enkidu: Go on. He'll be on the wrong floor. He's always on the wrong floor."]
 		"thamyris":
 			if not f.call("met_thamyris"):
 				return ["!flag met_thamyris",

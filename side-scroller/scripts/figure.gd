@@ -27,6 +27,9 @@ const CAST := {
 	"hermaphroditus": {"skin": "b07a5c", "hair": "7a2f5a", "hair_kind": "long", "robe": "d65a9a", "trim": "7fe0e8", "eyes": "fff2d0", "extras": ["beard", "sash", "wares"], "size": 1.06},
 	"orpheus": {"skin": "b88c78", "hair": "4a3a6a", "hair_kind": "curls", "robe": "ffffff", "trim": "ffffff", "eyes": "e8f0ff"},
 	"thamyris": {"skin": "9c6844", "hair": "241a30", "hair_kind": "curls", "robe": "b03a5e", "trim": "ffd98a", "eyes": "", "extras": ["bandage", "lyre", "beard"], "size": 1.06},
+	"callisto": {"skin": "8f5f42", "hair": "2e2230", "hair_kind": "long", "robe": "4f7a4a", "trim": "e8dcc0", "eyes": "fff6d0", "extras": ["bear_ears", "sash", "freckles"], "size": 1.1},
+	"gilgamesh": {"skin": "a8714c", "hair": "1e1618", "hair_kind": "long", "robe": "a8452e", "trim": "ffcf5a", "eyes": "fff0c0", "extras": ["beard", "sash"], "size": 1.24},
+	"enkidu": {"skin": "8a5a3c", "hair": "5a3520", "hair_kind": "curls", "robe": "7a5a3e", "trim": "d8b890", "eyes": "fff0c0", "extras": ["beard", "shaggy", "plumes"], "size": 1.22},
 	"inspector": {"skin": "e6c3a0", "hair": "2a2430", "hair_kind": "bun", "robe": "37406b", "trim": "8a7a5a", "eyes": "fff4d8", "extras": ["beard"], "size": 1.08},
 	"asushunamir": {"skin": "a8714c", "hair": "1a1420", "hair_kind": "bun", "robe": "2f5fc0", "trim": "ffc94a", "eyes": "fff2d0", "extras": ["sash", "beads", "star"], "size": 1.08},
 	"kalais": {"skin": "9a6a50", "hair": "cfe8f5", "hair_kind": "short", "robe": "5a8fb0", "trim": "eaf6ff", "eyes": "f0fbff", "extras": ["wings"]},
@@ -89,6 +92,15 @@ static func stand(ci: CanvasItem, id: String, t: float, face: float, talking := 
 	if "oyohualli" in extras:
 		ci.draw_arc(Vector2(0, -52 + br), 8, 0.2, PI - 0.2, 12, trim, 1.6, true)
 		Ink.blob(ci, PackedVector2Array([Vector2(0, -46 + br), Vector2(4, -38 + br), Vector2(0, -35 + br), Vector2(-4, -38 + br)]), Color("f4f0e6"), LINE, 1.2)
+	if "shaggy" in extras:
+		for row in 4:
+			for k in 5:
+				var p := Vector2(-10 + k * 5 + (row % 2) * 2, -28 + row * 7)
+				ci.draw_line(p, p + Vector2(-1 + sway * 0.3, 6), robe.lightened(0.22), 1.8, true)
+	if "plumes" in extras:
+		for k in 5:
+			var a := PI * 0.5 + 0.5 + k * 0.16
+			Ink.blob(ci, Ink.oval(Vector2(-8, -48 + br) + Vector2.from_angle(a) * 15, 15 - k, 4.6, a, 12), Color("8a5f48").lightened(0.06 * k), LINE, 1.4)
 	# Arm
 	var hand := Vector2(15, -33 + br + (sin(t * 6.0) * 3.0 if talking else 0.0))
 	if "staff" in extras or "spear" in extras or "flower_staff" in extras:
@@ -136,9 +148,9 @@ static func _lyre(ci: CanvasItem, p: Vector2, t: float) -> void:
 
 
 ## Long hair falls behind the shoulders, so it goes on before the robe.
-static func _long_hair(ci: CanvasItem, c: Vector2, hair: Color, t: float) -> void:
+static func _long_hair(ci: CanvasItem, c: Vector2, hair: Color, t: float, l := 1.0) -> void:
 	var sw := sin(t * 1.2) * 1.5
-	Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, -8), c + Vector2(0, -16), c + Vector2(12, -8), c + Vector2(12, 6), c + Vector2(6, 22 + sw), c + Vector2(-10, 36 + sw), c + Vector2(-19, 27 + sw), c + Vector2(-16, 8)]), 2), hair, LINE, 1.8)
+	Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, -8), c + Vector2(0, -16), c + Vector2(12, -8), c + Vector2(12, 6), c + Vector2(6, 22 * l + sw), c + Vector2(-10, 36 * l + sw), c + Vector2(-19 * minf(1.0, l + 0.35), 27 * l + sw), c + Vector2(-16, 8)]), 2), hair, LINE, 1.8)
 
 
 static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking := false, hair_done := false) -> void:
@@ -164,7 +176,7 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 			Ink.blob(ci, Ink.oval(c + Vector2(k * 6, -9) + Vector2.from_angle(a) * 15, 12, 2.6, a, 12), Color("f29aa5"))
 	match kind:
 		"long":
-			if not hair_done: _long_hair(ci, c, hair, t)
+			if not hair_done: _long_hair(ci, c, hair, t, 0.5)
 		"curls":
 			for k in 6:
 				ci.draw_circle(c + Vector2.from_angle(PI * 0.72 + k * 0.42) * 13.5, 6.6, LINE, true, -1.0, true)
@@ -173,11 +185,19 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 		"bun":
 			ci.draw_circle(c + Vector2(-4, -17), 7.6, LINE, true, -1.0, true)
 			ci.draw_circle(c + Vector2(-4, -17), 6.2, hair, true, -1.0, true)
+	if "bear_ears" in extras:
+		for k: int in [-1, 1]:
+			ci.draw_circle(c + Vector2(k * 10, -12), 6.4, LINE, true, -1.0, true)
+			ci.draw_circle(c + Vector2(k * 10, -12), 4.8, Color("6a4a34"), true, -1.0, true)
+			ci.draw_circle(c + Vector2(k * 10, -11), 2.4, Color("c99a78"), true, -1.0, true)
 	# Face
 	Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-11, -8), c + Vector2(0, -13), c + Vector2(11, -8), c + Vector2(12, 3), c + Vector2(4, 12), c + Vector2(-4, 12), c + Vector2(-11, 5)]), 2), skin, LINE, 2.0)
 	if "beard" in extras:
 		Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-11, 2), c + Vector2(-6, 6), c + Vector2(3, 6), c + Vector2(12, 2), c + Vector2(9, 12), c + Vector2(3, 17), c + Vector2(-5, 14)]), 1), hair.lightened(0.1), LINE, 1.4)
 		ci.draw_line(c + Vector2(1, 9), c + Vector2(6, 8.6), skin.lightened(0.15), 1.8, true)
+	if "freckles" in extras:      # the seven stars of the Bear, across her cheeks
+		for q: Vector2 in [Vector2(-7, 4), Vector2(-4, 6), Vector2(-1, 6.5), Vector2(2, 7), Vector2(3, 10), Vector2(8, 9.5), Vector2(8.5, 6)]:
+			ci.draw_circle(c + q, 1.25, Color("fff6c8"), true, -1.0, true)
 	# Eyes
 	var blink := fmod(t + c.x, 3.7) < 0.12
 	var eye := String(who.get("eyes", ""))

@@ -126,6 +126,7 @@ func talk(who: String, script: Array, done: Callable) -> void:
 	line_i = -1
 	on_done = done
 	talk_name = who
+	talk_up = main.room_id == "thin" or main.player.m.pos.y - main._cam_goal().y + 360.0 > 505.0
 	set_mode("talk")
 	_next_line()
 
@@ -139,6 +140,17 @@ func _next_line() -> void:
 			"map":
 				G.has_map = true
 				say_small("Press [map] to open the map")
+			"gone":           # they leave as soon as you stop talking
+				var o: Prop = null
+				for q: Prop in main.props:
+					if q.arg == cmd[1]: o = q
+				var then_ := on_done
+				on_done = func() -> void:
+					then_.call()
+					if is_instance_valid(o):
+						o.gone = true
+						main.fx.dust(o.pos, 14, main.pal.rim)
+						Sfx.play("dash", 0.7, 0.6)
 			"end":
 				on_done = func() -> void: main.finale()
 			"charm":
@@ -333,7 +345,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58, "asushunamir": 1.22, "thamyris": 0.88}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58, "asushunamir": 1.22, "thamyris": 0.88, "callisto": 0.98, "gilgamesh": 0.6, "enkidu": 0.55}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -608,8 +620,8 @@ func _menu() -> void:
 
 
 func _talk() -> void:
-	# At the end the other person is under the ground, so the words go above
-	var o := -440.0 if main.room_id == "thin" else 0.0
+	# Where the words would cover the people talking, they go above
+	var o := -396.0 if talk_up else 0.0
 	var r := Rect2(190, 500 + o, 900, 176)
 	panel(r)
 	if speaker != "":
@@ -823,6 +835,7 @@ func _songs() -> void:
 
 
 var end_page := 0
+var talk_up := false
 
 
 func _ending() -> void:

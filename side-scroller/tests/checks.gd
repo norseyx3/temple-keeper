@@ -41,6 +41,15 @@ func at(room: String, x: int, y: int) -> void:
 	main.enter_room(room, Vector2(x, y))
 	await wait(3)
 
+func talk_through() -> void:
+	main.player.locked = false
+	await press("up")
+	for i in 90:
+		if main.ui.mode == "play": break
+		await press("jump")
+		await wait(8)
+	await wait(5)
+
 func _run() -> void:
 	g = root.get_node("G")
 	g.saving_on = false
@@ -194,6 +203,29 @@ func _run() -> void:
 			await wait(12)
 		await wait(400)
 		ok(g.flag("boss_" + b[3]) and not main.fighting, "beaten: " + b[3])
+	# Enkidu and Gilgamesh find each other; two keepsakes do what they say
+	await at("dust", 35, 21)
+	await talk_through()
+	ok(g.flag("met_enkidu"), "Enkidu talks")
+	await at("gates", 19, 39)
+	await talk_through()
+	ok(g.flag("reunited"), "Gilgamesh hears where he is")
+	await wait(10)
+	ok(not main.props.any(func(o) -> bool: return o.arg == "gilgamesh"), "and runs")
+	await at("dust", 38, 21)
+	ok(main.props.any(func(o) -> bool: return o.arg == "gilgamesh"), "and gets there")
+	await talk_through()
+	ok("plant" in g.charms, "the plant of heartbeat")
+	await at("den", 9, 12)
+	g.worn = ["plant", "stars"]
+	g.hp = 1
+	await wait(760)
+	ok(g.hp == 2, "a last petal grows back")
+	f = main._foe("mourner", main.player.m.pos + Vector2(90, 0))
+	main.player.hurt(1, 0)
+	ok(f.hp < 10.0, "starlight strikes back")
+	g.worn = []
+
 	# Thamyris: fight one again, lose one, sing all six
 	ok(main.songs().size() == 8, "seven fights and the long one (%d)" % main.songs().size())
 	await at("grove", 28, 12)
