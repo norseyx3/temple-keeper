@@ -240,6 +240,7 @@ func _run() -> void:
 	_photo(main)
 	_gamepad(main)
 	_slots(main)
+	_bats(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -2257,6 +2258,29 @@ func _ragdoll(main) -> void:
 			r2.queue_free()
 		Models.dir_override = ""
 		Models.clear_cache()
+
+func _bats(main) -> void:
+	## v0.4.241: bats appear over bare dug tunnels and fly off when it's claimed.
+	var bats: Bats = main.get_node("Bats")
+	var c := Vector2i(5, 5)
+	var keep := {}
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			var n: Vector2i = c + Vector2i(x, y)
+			keep[n] = main.map.get_tile(n)
+			main.map.tiles[n.y * main.map.width + n.x] = Tiles.DIRT
+	bats._add(c)
+	var b: Dictionary = bats._bats.back()
+	for i in 60:
+		bats._fly(b, 1.0 / 30.0)
+	check(bats._bats.has(b) and main.map.get_tile(GameMap.world_to_cell(b["node"].position)) == Tiles.DIRT, "A bat flits about its tunnel")
+	b["life"] = 0.0
+	for i in 120:
+		if bats._bats.has(b):
+			bats._fly(b, 1.0 / 30.0)
+	check(not bats._bats.has(b), "and flies off in time")
+	for n in keep:
+		main.map.tiles[n.y * main.map.width + n.x] = keep[n]
 
 func _slots(main) -> void:
 	## v0.4.239: five save slots.

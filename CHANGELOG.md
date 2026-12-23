@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.241: Cave bats (iteration)
+- **Cave bats:** a few bats flit about bare dug tunnels (unclaimed dirt floor), for some life in the dark. They scatter when a unit comes near, and drift away after a while or once the tunnel is claimed. They're only for looks: they don't fight or block anything. None in the underwater level.
+- Tools: the balance bot now prints how long each frame took, to watch performance. A 10-minute level 3 game ran at 2 to 4.5 ms of game logic per frame.
+
 ## v0.4.240: Continue picks the newest save (iteration)
 - **Continue** on the title screen and **F9** now load the newest save of all: quicksave, autosave or any of the five slots.
 

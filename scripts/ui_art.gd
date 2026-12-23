@@ -157,7 +157,7 @@ static func theme() -> Theme:
 	for k in [["checked", "check_on"], ["unchecked", "check_off"]]:   # tick boxes (v0.4.212)
 		var t := tex(k[1])
 		if t == null:
-			t = _drawn_box(k[1] == "check_on")   # visible on dark panels until Hya draws hers (v0.4.232)
+			t = _drawn_box(k[1] == "check_on")   # visible on dark panels until Hya draws their own (v0.4.232)
 		th.set_icon(k[0], "CheckBox", t)
 		any = true
 	var f := font()

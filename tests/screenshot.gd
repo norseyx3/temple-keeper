@@ -362,6 +362,19 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "bats":
+		var c1: Vector2i = home + Vector2i(-6, -4)
+		for y in range(-1, 2):
+			for x in range(-3, 4):
+				main.map.set_tile(c1 + Vector2i(x, y), Tiles.DIRT)
+		main.map.reveal_all()
+		main.rig.position = GameMap.cell_to_world(c1)
+		main.rig.zoom = 5.0
+		var bats = main.get_node("Bats")
+		for x in [-2, 0, 2]:
+			bats._add(c1 + Vector2i(x, 0))
+		for i in 20:
+			await process_frame
 	if args.size() > 1 and args[1] == "rubble":
 		var c0: Vector2i = home + Vector2i(-4, -3)
 		main.rig.position = GameMap.cell_to_world(c0)

@@ -39,6 +39,7 @@ func _run() -> void:
 	_opening()
 	var t0 := Time.get_ticks_msec()
 	for m in minutes:
+		var tm := Time.get_ticks_usec()
 		for s in 60:
 			for i in 60:
 				await process_frame
@@ -50,8 +51,9 @@ func _run() -> void:
 		for f in main.followers:
 			if f.kind == Follower.Kind.HOPLITE: hop += 1
 			else: ora += 1
-		print("min %2d  offerings %4d  faith %4d  throne %4d  zeus %s  rival %4d  raids %d  enemies %d  ac %d  hop %d  ora %d  rooms %d  result '%s'" % [
-			m + 1, main.offerings, int(main.faith), int(main.throne_hp), "dead" if main.zeus.dead else "%3d" % int(main.zeus.hp),
+		var ms_frame := float(Time.get_ticks_usec() - tm) / 3600.0 / 1000.0
+		print("min %2d  %.2f ms/frame  offerings %4d  faith %4d  throne %4d  zeus %s  rival %4d  raids %d  enemies %d  ac %d  hop %d  ora %d  rooms %d  result '%s'" % [
+			m + 1, ms_frame, main.offerings, int(main.faith), int(main.throne_hp), "dead" if main.zeus.dead else "%3d" % int(main.zeus.hp),
 			int(main.rival_throne_hp), main.raids_sent, main.enemies.size(), main.acolytes.size(), hop, ora, map.rooms.size(), main.result])
 		if OS.get_environment("BOT_ENEMIES") != "":
 			for e in main.enemies:

@@ -125,6 +125,11 @@ func _ready() -> void:
 	rig.bounds = Rect2(0, 0, map.width, map.height)
 	add_child(rig)
 	rig.process_mode = Node.PROCESS_MODE_ALWAYS
+	var bats := Bats.new()   # cave bats in the bare tunnels, for looks (v0.4.241)
+	bats.name = "Bats"
+	bats.map = map
+	bats.game = self
+	add_child(bats)
 	rig.position = GameMap.cell_to_world(home) + Vector3(3, 0, 0)
 	_build_biome_particles()
 	zeus = Zeus.new()
