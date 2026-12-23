@@ -9,12 +9,14 @@ var pal: Dictionary
 var plants: Node2D
 var water: Node2D
 var seed_n := 0
+var region := ""
 
 
 func setup(g: Grid, palette: Dictionary, room_seed: int) -> void:
 	grid = g
 	pal = palette
 	seed_n = room_seed
+	region = pal.get("id", "")
 	if plants == null:
 		plants = Node2D.new()
 		var m := ShaderMaterial.new()
@@ -58,10 +60,16 @@ func _draw() -> void:
 				draw_rect(Rect2(x0 * T, y * T, (x - x0) * T, T + 0.5), ink)
 			else:
 				x += 1
+	var own := Art.tile(region, "ground", 0.0) != null
+	if own:
+		for y in range(-pad, grid.h + pad):
+			for x in range(-pad, grid.w + pad):
+				if _ground(x, y):
+					draw_texture_rect(Art.tile(region, "ground", Ink.h(x, y, seed_n + 1)), Rect2(x * T, y * T, T + 0.5, T + 0.5), false)
 	# Faint stones inside the body
 	for y in range(-1, grid.h + 1):
 		for x in range(-1, grid.w + 1):
-			if _ground(x, y) and Ink.h(x, y, seed_n) > 0.8:
+			if not own and _ground(x, y) and Ink.h(x, y, seed_n) > 0.8:
 				var c := Vector2(x + 0.5, y + 0.5) * T
 				var s := Ink.h(x, y, 5)
 				draw_colored_polygon(Ink.smooth(PackedVector2Array([c + Vector2(-20, -8 - 6 * s), c + Vector2(14, -14), c + Vector2(24 * s + 4, 10), c + Vector2(-14, 14)]), 1), ink.lightened(0.045))
@@ -93,6 +101,15 @@ func _draw() -> void:
 
 ## One tile's edge: a lumpy lip outside the tile, a glow fading inwards, a bright line.
 func _edge(a: Vector2, along: Vector2, out: Vector2, k: int, k2: int, open_a: bool, open_b: bool) -> void:
+	var part := "top" if out == Vector2.UP else ("under" if out == Vector2.DOWN else "side")
+	var tex := Art.tile(region, part, Ink.h(k, k2, seed_n + 2))
+	if tex:       # the ground's edge is 24 from the open side of the picture
+		var flip := Vector2(-1, 1) if out == Vector2.RIGHT else Vector2.ONE
+		var corner := Vector2(minf(a.x, a.x + along.x * T), minf(a.y, a.y + along.y * T))
+		draw_set_transform(corner, 0.0, flip)
+		draw_texture_rect(tex, {"top": Rect2(0, -24, T, 72), "under": Rect2(0, -48, T, 72), "side": Rect2(-24, 0, 48, T)}[part], false)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var n := 4
 	var lip := PackedVector2Array()
 	var top := out == Vector2.UP
@@ -120,8 +137,21 @@ func _edge(a: Vector2, along: Vector2, out: Vector2, k: int, k2: int, open_a: bo
 	draw_polyline(lip, Color(rim, 0.85 if top else 0.32), 2.4 if top else 1.6, true)
 
 
+## One whole tile from a picture. False if there is none.
+func _tile(part: String, x: int, y: int, turn: float) -> bool:
+	var tex := Art.tile(region, part, Ink.h(x, y, seed_n + 4))
+	if tex == null:
+		return false
+	draw_set_transform(Vector2(x + 0.5, y + 0.5) * T, turn)
+	draw_texture_rect(tex, Rect2(-T * 0.5, -T * 0.5, T, T), false)
+	draw_set_transform(Vector2.ZERO)
+	return true
+
+
 func _plank(x: int, y: int) -> void:
 	var p := Vector2(x, y) * T
+	if _tile("plank", x, y, 0.0):
+		return
 	var left := grid.at(x - 1, y) != Grid.PLANK
 	var right := grid.at(x + 1, y) != Grid.PLANK
 	var ink: Color = pal.ink
@@ -148,6 +178,8 @@ func _thorn(x: int, y: int) -> void:
 		out = Vector2.LEFT
 	elif grid.at(x, y + 1) == Grid.THORN:
 		pass
+	if _tile("thorn", x, y, out.angle() + PI * 0.5):
+		return
 	var c := Vector2(x + 0.5, y + 0.5) * T
 	var along := out.orthogonal()
 	var root := c - out * T * 0.5
@@ -161,6 +193,8 @@ func _thorn(x: int, y: int) -> void:
 
 
 func _crack(x: int, y: int) -> void:
+	if _tile("crack", x, y, 0.0):
+		return
 	var p := Vector2(x, y) * T
 	var c := Color(pal.rim, 0.75)
 	var m := p + Vector2(T * (0.3 + 0.4 * Ink.h(x, y)), T * 0.45)
@@ -170,6 +204,8 @@ func _crack(x: int, y: int) -> void:
 
 
 func _weak(x: int, y: int) -> void:
+	if _tile("weak", x, y, 0.0):
+		return
 	var p := Vector2(x, y) * T
 	var c := Color(pal.rim, 0.3)
 	draw_polyline(PackedVector2Array([p + Vector2(4, T * 0.3), p + Vector2(T * 0.45, T * 0.5), p + Vector2(T * 0.4, T * 0.9)]), c, 1.5, true)
@@ -208,12 +244,12 @@ func _draw_plants() -> void:
 			if not _ground(x, y) or grid.at(x, y) == Grid.CRACK:
 				continue
 			var above := grid.at(x, y - 1)
-			if not _ground(x, y - 1) and (above == Grid.EMPTY or above == Grid.GATE):
+			if not _ground(x, y - 1) and Art.tile(region, "top", 0.0) == null and (above == Grid.EMPTY or above == Grid.GATE):
 				_tuft(x, y)
 				var r := Ink.h(x, y, seed_n + 40)
 				if r > 0.62:
 					_flower(x, y, r, scene)
-			if not _ground(x, y + 1) and Ink.h(x, y, seed_n + 60) > 0.55:
+			if not _ground(x, y + 1) and Art.tile(region, "under", 0.0) == null and Ink.h(x, y, seed_n + 60) > 0.55:
 				_hanging(x, y)
 
 

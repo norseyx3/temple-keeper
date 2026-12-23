@@ -628,6 +628,8 @@ func body(c: Color) -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "foes", Art.FOE_BOX, state):
+		return
 	match kind:
 		"mourner": _draw_mourner()
 		"ker": _draw_ker()

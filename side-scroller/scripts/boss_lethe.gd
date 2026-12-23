@@ -213,6 +213,9 @@ func blood() -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "bosses", Art.BOSS_BOX, state):
+		_draw_names()
+		return
 	var down := state in ["stagger", "fall", "sleep"]
 	var sag := 26.0 if down else 0.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
@@ -265,7 +268,11 @@ func _draw() -> void:
 		draw_line(hc + Vector2(-4, -18), hc + Vector2(3, 2), Color("ffd98a", 0.9), 2.6, true)
 		draw_line(hc + Vector2(3, 2), hc + Vector2(-1, 14), Color("ffd98a", 0.9), 2.2, true)
 	draw_set_transform(Vector2.ZERO)
-	# The names
+	_draw_names()
+
+
+## The names she took, waiting to be caught.
+func _draw_names() -> void:
 	var font: Font = main.ui.title_font
 	for n in names:
 		var p: Vector2 = n.p - pos + Vector2(0, sin(n.t * 2.0 + n.p.x) * 8.0)

@@ -75,6 +75,8 @@ func _ready() -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F5:
+		main.reload_art()
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
 		pad = true
 	elif e is InputEventKey or e is InputEventMouseButton:
@@ -487,6 +489,15 @@ func para(p: Vector2, s: String, size: int, c: Color, w: float, align := 0, char
 
 
 func panel(r: Rect2, edge := GOLD) -> void:
+	var tex := Art.get_tex("ui/panel")
+	if tex:
+		var pic := StyleBoxTexture.new()
+		pic.texture = tex
+		pic.set_texture_margin_all(tex.get_width() / 4.0)       # the outer quarter is border
+		board.draw_set_transform(r.position, 0.0, Vector2.ONE * 48.0 / tex.get_width())
+		board.draw_style_box(pic, Rect2(Vector2.ZERO, r.size * tex.get_width() / 48.0))
+		board.draw_set_transform(Vector2.ZERO)
+		return
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PANEL
 	sb.set_corner_radius_all(10)
@@ -555,10 +566,10 @@ func _hud() -> void:
 		var p := Vector2(122 + i * 34, 52)
 		if i < G.hp:
 			var beat := 1.0 + (0.08 * sin(t * 6) if G.hp == 1 else 0.0)
-			Prop.petal_icon(board, p, 0.92 * beat, Color("b28cff"))
+			if not Art.icon(board, "ui/petal", p, 48 * beat): Prop.petal_icon(board, p, 0.92 * beat, Color("b28cff"))
 		else:
-			Prop.petal_icon(board, p, 0.8, Color("2b2446"))
-	Ink.blob(board, Ink.oval(Vector2(116, 90), 7, 7, 0, 16), Color("e8c66a"), Foe.LINE, 1.6)
+			if not Art.icon(board, "ui/petal_empty", p, 48): Prop.petal_icon(board, p, 0.8, Color("2b2446"))
+	if not Art.icon(board, "ui/obol", Vector2(116, 90), 32): Ink.blob(board, Ink.oval(Vector2(116, 90), 7, 7, 0, 16), Color("e8c66a"), Foe.LINE, 1.6)
 	text(Vector2(130, 97), str(roundi(shown_obols)), 20, PALE, 0, 0.0, bold_font)
 
 
@@ -589,7 +600,11 @@ func _cards() -> void:
 
 func _title() -> void:
 	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.38))
-	text(Vector2(640, 232), "Bloom Below", 92, PALE, 1, 0.0, title_font)
+	var bg := Art.get_tex("ui/title_bg")
+	if bg: board.draw_texture_rect(bg, Rect2(0, 0, 1280, 720), false)
+	var logo := Art.get_tex("ui/logo")
+	if logo: board.draw_texture_rect(logo, Rect2(240, 60, 800, 200), false)
+	else: text(Vector2(640, 232), "Bloom Below", 92, PALE, 1, 0.0, title_font)
 	text(Vector2(640, 280), "a story of the ones the poets called friends", 22, Color("cbb8ff"), 1)
 	_list(Vector2(640, 392), 27, 46)
 	text(Vector2(1156, 700), "v" + G.VERSION, 15, DIM, 2, 100.0)
@@ -627,9 +642,11 @@ func _talk() -> void:
 	if speaker != "":
 		board.draw_circle(Vector2(272, 588 + o), 62, Color("1d1740"), true, -1.0, true)
 		board.draw_arc(Vector2(272, 588 + o), 62, 0, TAU, 60, GOLD, 2.0, true)
-		board.draw_set_transform(Vector2(270, 594 + o), 0.0, Vector2(2.35, 2.35))
-		var who: Dictionary = Figure.CAST[speaker]
-		Figure.head(board, who, Vector2.ZERO, t, shown < talk_text.length())
+		if not Art.icon(board, "portraits/" + speaker, Vector2(272, 588 + o), 192):
+			board.draw_set_transform(Vector2(270, 594 + o), 0.0, Vector2(2.35, 2.35))
+			var who: Dictionary = Figure.CAST[speaker]
+			if speaker == "coyote": Prop.coyote_head(board, Vector2(-5, 2))
+			else: Figure.head(board, who, Vector2.ZERO, t, shown < talk_text.length())
 		board.draw_set_transform(Vector2.ZERO)
 	text(Vector2(364, 540 + o), talk_name, 25, GOLD, 0, 0.0, title_font)
 	para(Vector2(364, 554 + o), talk_text, 21, PALE, 690, 0, int(minf(shown, 9999)))

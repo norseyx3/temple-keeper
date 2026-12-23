@@ -15,6 +15,12 @@ class Layer:
 		var fog: Color = pal.fog
 		var ink: Color = pal.ink
 		var c := ink.lerp(fog, 0.24 + 0.2 * index)
+		if not front:
+			var tex := Art.get_tex("backdrops/%s_%s" % [pal.id, ["near", "mid", "far"][index]])
+			if tex:       # repeats sideways; its ground line is 600 down
+				for i in range(-1, int((span + 1200.0) / 1280.0) + 1):
+					draw_texture_rect(tex, Rect2(i * 1280.0, base_y - 600.0, 1280.5, 900), false)
+				return
 		if front:
 			c = Color(ink.darkened(0.4), 0.93)
 		var step := 150.0 + 50.0 * index
@@ -172,6 +178,7 @@ class Layer:
 
 
 var sky: ColorRect
+var sky_pic: TextureRect
 var sky_layer: CanvasLayer
 var layers: Array[Layer] = []
 var front: Layer
@@ -196,6 +203,11 @@ func setup(palette: Dictionary, room_size: Vector2, front_parent: Node2D) -> voi
 		m.shader = preload("res://shaders/sky.gdshader")
 		sky.material = m
 		sky_layer.add_child(sky)
+		sky_pic = TextureRect.new()
+		sky_pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sky_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		sky_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sky_layer.add_child(sky_pic)
 		motes = Node2D.new()
 		var am := CanvasItemMaterial.new()
 		am.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -203,6 +215,7 @@ func setup(palette: Dictionary, room_size: Vector2, front_parent: Node2D) -> voi
 		motes.draw.connect(_draw_motes)
 		front_parent.add_child(motes)
 	var mat: ShaderMaterial = sky.material
+	sky_pic.texture = Art.get_tex("backdrops/%s_sky" % pal.id)
 	mat.set_shader_parameter("top", pal.sky_top)
 	mat.set_shader_parameter("low", pal.sky_low)
 	mat.set_shader_parameter("fog", pal.fog)

@@ -918,6 +918,51 @@ func _draw_lane(n: Node2D, s: Dictionary) -> void:
 			n.draw_circle(Vector2(x, p.y - top * 0.8) + Vector2.from_angle(a) * 8.0, 5.0, Color(1.0, 0.37, 0.54, 1.0 - f), true, -1.0, true)
 
 
+## F5: read the art folder again and write down what was found in it.
+func reload_art() -> void:
+	Art.reload()
+	terrain.redraw()
+	backdrop.setup(pal, Vector2(grid.w, grid.h) * T, over)
+	if not DirAccess.dir_exists_absolute(Art.find_folder()):
+		ui.say_small("There is no art folder beside the game")
+		return
+	var lines := Art.report()
+	var bad := 0
+	for l in lines:
+		if not l.begins_with("ok"): bad += 1
+	var f := FileAccess.open(Art.find_folder().path_join("_check.txt"), FileAccess.WRITE)
+	if f:
+		f.store_string("Bloom Below art check, %d pictures\n\n%s\n" % [lines.size(), "\n".join(lines)])
+	ui.say_small("Art read again: %d fine%s" % [lines.size() - bad, ", %d to look at in art/_check.txt" % bad if bad else ""])
+
+
+func _shot_from_file(n: Node2D, s: Dictionary) -> bool:
+	if not Art.SHOTS.has(s.kind):
+		return false
+	var tex := Art.get_tex("shots/" + s.kind)
+	if tex == null:
+		return false
+	var how: Array = Art.SHOTS[s.kind]
+	var p: Vector2 = s.p
+	var turn := 0.0
+	var face := 1.0
+	var tint := Color.WHITE
+	if how[2]: turn = (s.v as Vector2).angle()
+	match s.kind:
+		"log": turn = s.t * 7.0
+		"surge": face = signf(s.v.x)
+		"pen":
+			if s.t < 10.0: n.draw_line(p, Vector2(p.x, s.floor), Color(1.0, 0.4, 0.5, 0.4), 2.0)
+			tint.a = minf(1.0, s.t * 4.0) if s.t < 10.0 else maxf(0.0, 1.0 - (s.t - 10.0) * 2.0)
+		"seal":
+			if s.t < 10.0:
+				n.draw_line(p, Vector2(p.x, s.floor), Color(1.0, 0.45, 0.35, 0.25), 3.0)
+				Ink.blob(n, Ink.oval(Vector2(p.x, s.floor), 46 * minf(1.0, s.t * 2.2), 7, 0.0, 20), Color(1.0, 0.35, 0.3, 0.5))
+			if s.t < 0.68: p.x += sin(s.t * 50) * 2.0
+	Art.put(n, tex, how[0], p, int(s.t * Art.FPS), face, not how[1], turn, tint)
+	return true
+
+
 func _draw_shots() -> void:
 	var n := shots_node
 	for c in winds:
@@ -951,6 +996,8 @@ func _draw_shots() -> void:
 			n.draw_line(s.a, s.b, Color(1.0, 0.35, 0.45, 0.35 + 0.4 * s.t / s.wait), 2.0 + 1.5 * s.t / s.wait, true)
 	for s in shots:
 		var p: Vector2 = s.p
+		if _shot_from_file(n, s):
+			continue
 		match s.kind:
 			"ink":
 				Ink.blob(n, Ink.oval(p, 12, 12 + 5 * sin(s.t * 14), (s.v as Vector2).angle(), 16), Color("2a1f55"), Color("8f7be0"), 2.4)

@@ -1,5 +1,12 @@
 # Bloom Below changelog
 
+## v0.11.0: Your Own Pictures (2026-12-23)
+- Every person, foe, boss, tile, backdrop, keepsake and prop can now be replaced with a PNG. Put it in the `art` folder beside the game with the right name, and press F5 to see it straight away.
+- An art guide lists every name and size, and the game's own drawings come as templates to paint over.
+- F5 also writes `art/_check.txt`, which says which files are fine, which have the wrong shape and which names it doesn't know.
+- Old Coyote has his own face in the talk box now. He was showing a human one.
+- Callisto's freckles sit on her cheek and no longer look like a beard.
+
 ## v0.10.0: Lost and Found (2026-12-23)
 - Gilgamesh is searching the seven gates floor by floor, shouting. Enkidu is somewhere below, covered in feathers and too proud to shout back. You can bring them together.
 - Callisto, who ran with Artemis and became the Bear, has a clearing of her own above the Pine Road. You need the double jump to reach it.

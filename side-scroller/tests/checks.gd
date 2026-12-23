@@ -90,6 +90,24 @@ func _run() -> void:
 		ok(story.after(id) == story.talk(id), "and then the usual: " + id)
 	g.flags = {"begun": true}
 
+	# The art folder: a picture replaces a drawing, frames are counted, odd files are named
+	var art = load("res://scripts/art.gd")
+	var dir := OS.get_temp_dir().path_join("bloom_art_test")
+	for d in ["foes", "tiles", "hyacinth"]: DirAccess.make_dir_recursive_absolute(dir.path_join(d))
+	for e: Array in [["foes/mourner", 768, 144], ["foes/mourner_typo", 192, 144], ["tiles/ground", 48, 48], ["tiles/ground_2", 48, 48], ["tiles/top", 48, 48], ["hyacinth/idle", 128, 128]]:
+		Image.create(e[1], e[2], false, Image.FORMAT_RGBA8).save_png(dir.path_join(e[0] + ".png"))
+	art.folder = dir
+	art.reload()
+	ok(art.frames(art.get_tex("foes/mourner"), art.FOE_BOX) == 4, "a strip of four frames")
+	ok(art.hero("dash", true) != null, "one picture of him does for every pose")
+	ok(art.tile("moon", "ground", 0.9) == art.get_tex("tiles/ground_2"), "tile variants are mixed in")
+	var said: String = "\n".join(art.report())
+	ok(said.contains("NOT USED  foes/mourner_typo") and said.contains("STRETCHED tiles/top") and said.count("ok  ") == 4, "the check names what's wrong")
+	await at("meadow", 23, 25)
+	await wait(20)
+	art.folder = "/nowhere"
+	art.reload()
+
 	# Striking: damage, memory, death, obols
 	await at("wake", 34, 13)
 	main.foes.clear()

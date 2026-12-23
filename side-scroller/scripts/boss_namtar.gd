@@ -165,6 +165,8 @@ func blood() -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "bosses", Art.BOSS_BOX, state):
+		return
 	var down := state in ["stagger", "fall", "sleep"]
 	var sag := 18.0 if down else 0.0
 	draw_set_transform(Vector2.ZERO, (0.2 * face if state == "dash" else 0.0), Vector2(face, 1))

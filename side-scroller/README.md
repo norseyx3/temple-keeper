@@ -17,6 +17,7 @@ Gamepads work too: A jump, X strike, RT dash, B heal or throw, Back map, Y satch
 - `scripts/foe.gd`, `scripts/boss_*.gd`: foes and bosses
 - `scripts/story.gd`: every line people say, keepsakes, tablets and their ancient sources
 - `scripts/regions.gd`: colours and scenery for each region
+- `docs/ART_GUIDE.md`, `scripts/art.gd`: replacing the drawings with PNGs; `tools/templates.sh` makes the templates
 - `tools/build_rooms.py`: the map; writes `rooms/*.json`
 - `tools/make_sounds.py`: makes every sound and tune
 - `tools/test.sh`: all checks. `tools/solve.sh` proves every room can be crossed

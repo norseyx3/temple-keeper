@@ -192,17 +192,7 @@ func blood() -> Color:
 	return Color("ffe9c8")
 
 
-func _draw() -> void:
-	modulate.a = clampf(fade_a, 0.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
-	var robe := body(Color("37406b"))
-	var trim := body(Color("d8a24a"))
-	var skin := body(Color("e6c3a0"))
-	var hov := sin(t * 2.0) * 3.0 - 4.0
-	var bow := 0.0
-	if state in ["stagger", "fall"]:
-		bow = 20.0
-		hov = 0.0
+func _draw_scroll() -> void:
 	if state == "scroll" or beam > 0.0:
 		var l := beam
 		if st < 0.6:
@@ -217,6 +207,24 @@ func _draw() -> void:
 				k += 34.0
 			draw_circle(Vector2(26 + l, -15), 19, LINE, true, -1.0, true)
 			draw_circle(Vector2(26 + l, -15), 16, Color("c23a4b"), true, -1.0, true)
+
+
+func _draw() -> void:
+	modulate.a = clampf(fade_a, 0.0, 1.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	if Art.get_tex("bosses/inspector") or Art.get_tex("bosses/inspector_" + state):
+		_draw_scroll()
+		Art.foe(self, "bosses", Art.BOSS_BOX, state)
+		return
+	var robe := body(Color("37406b"))
+	var trim := body(Color("d8a24a"))
+	var skin := body(Color("e6c3a0"))
+	var hov := sin(t * 2.0) * 3.0 - 4.0
+	var bow := 0.0
+	if state in ["stagger", "fall"]:
+		bow = 20.0
+		hov = 0.0
+	_draw_scroll()
 	# Robe: a wide bell with wave borders
 	var sway := sin(t * 1.6) * 3.0
 	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-14 + bow, -76 + hov + bow), Vector2(14 + bow, -76 + hov + bow), Vector2(24 + bow * 0.5, -44 + hov), Vector2(34 + sway, -4), Vector2(16 + sway, 0), Vector2(0 + sway, -4), Vector2(-16 + sway, 0), Vector2(-34 + sway, -4), Vector2(-22, -44 + hov)]), 2), robe, LINE, 3.0)

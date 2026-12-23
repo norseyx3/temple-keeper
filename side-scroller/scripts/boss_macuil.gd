@@ -235,6 +235,8 @@ func blood() -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "bosses", Art.BOSS_BOX, move if state == "dance" else state):
+		return
 	var air := hop < 1.0 and state == "dance"
 	var down := state in ["stagger", "fall", "sleep"]
 	var bow := move == "bow" and not air and not down

@@ -42,6 +42,8 @@ static func col(who: Dictionary, key: String) -> Color:
 
 ## Someone standing still: long robe, small idle movement. Feet at (0, 0).
 static func stand(ci: CanvasItem, id: String, t: float, face: float, talking := false) -> void:
+	if Art.person(ci, id, t, face, talking):
+		return
 	var who: Dictionary = CAST.get(id, CAST["tiresias"])
 	var s: float = who.get("size", 1.0)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * s, s))
@@ -196,8 +198,8 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 		Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-11, 2), c + Vector2(-6, 6), c + Vector2(3, 6), c + Vector2(12, 2), c + Vector2(9, 12), c + Vector2(3, 17), c + Vector2(-5, 14)]), 1), hair.lightened(0.1), LINE, 1.4)
 		ci.draw_line(c + Vector2(1, 9), c + Vector2(6, 8.6), skin.lightened(0.15), 1.8, true)
 	if "freckles" in extras:      # the seven stars of the Bear, across her cheeks
-		for q: Vector2 in [Vector2(-7, 4), Vector2(-4, 6), Vector2(-1, 6.5), Vector2(2, 7), Vector2(3, 10), Vector2(8, 9.5), Vector2(8.5, 6)]:
-			ci.draw_circle(c + q, 1.25, Color("fff6c8"), true, -1.0, true)
+		for q: Vector2 in [Vector2(-9, 2), Vector2(-8, 4), Vector2(-6, 5.4), Vector2(-3.5, 6), Vector2(-3, 8.2), Vector2(-0.4, 8.6), Vector2(0, 6.4)]:
+			ci.draw_circle(c + q, 0.75, Color("ffe7a0"), true, -1.0, true)
 	# Eyes
 	var blink := fmod(t + c.x, 3.7) < 0.12
 	var eye := String(who.get("eyes", ""))
@@ -261,6 +263,12 @@ static func hyacinth_hair(ci: CanvasItem, c: Vector2, hair: Color, t: float, blo
 
 ## The discus: bronze, with a sun on it.
 static func discus(ci: CanvasItem, p: Vector2, r: float, spin: float, tilt := 1.0) -> void:
+	var tex := Art.get_tex("shots/discus")
+	if tex:       # the picture's disc is 15 across from the middle
+		ci.draw_set_transform(p, spin, Vector2.ONE * r / 15.0)
+		ci.draw_texture_rect(tex, Rect2(-32, -32, 64, 64), false)
+		ci.draw_set_transform(Vector2.ZERO)
+		return
 	Ink.blob(ci, Ink.oval(p, r, r * tilt, 0.0, 24), Color("d8963c"), LINE, 2.0)
 	Ink.blob(ci, Ink.oval(p, r * 0.72, r * 0.72 * tilt, 0.0, 20), Color("f4c766"))
 	for k in 6:

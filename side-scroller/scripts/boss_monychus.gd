@@ -188,6 +188,8 @@ func blood() -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "bosses", Art.BOSS_BOX, state):
+		return
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
 	var hide := body(Color("5b3a35"))
 	var dark := hide.darkened(0.35)

@@ -347,6 +347,34 @@ func _swing_cloak(dt: float) -> void:
 		cloak[i] = p
 
 
+## The pose he's in, by the name its picture has.
+func pose() -> String:
+	if resting: return "rest"
+	if hurt_t > 0.0: return "hurt"
+	if m.dash_t > 0.0: return "dash"
+	if m.slam_t != 0.0: return "slam"
+	if atk_cd / ATK_CD > 0.45: return "attack_up" if atk_dir.y < 0 else ("attack_down" if atk_dir.y > 0 else "attack")
+	if focusing: return "heal"
+	if m.wall != 0 and not m.grounded: return "cling"
+	if not m.grounded: return "jump" if m.vel.y < 0 else "fall"
+	return "run" if absf(m.vel.x) > Motion.RUN * 0.1 or auto_t > 0.0 else "idle"
+
+
+func _draw_from_file() -> bool:
+	var p := pose()
+	var tex := Art.hero(p, not disc.is_empty())
+	if tex == null:
+		return false
+	var n := Art.frames(tex, Art.HERO_BOX)
+	var i := int(t * Art.FPS)
+	if p == "run": i = int(run_phase / TAU * n)                      # one strip = two steps
+	elif p.begins_with("attack"): i = mini(n - 1, int((1.0 - atk_cd / ATK_CD) / 0.55 * n))
+	Art.put(self, tex, Art.HERO_BOX, Vector2.ZERO, i, float(m.face))
+	if not disc.is_empty():
+		Figure.discus(self, disc.p - m.pos, 15.0, t * 26.0, 0.75)
+	return true
+
+
 func _draw() -> void:
 	for g: Array in ghost:
 		var gp: Vector2 = g[0] - m.pos
@@ -356,6 +384,8 @@ func _draw() -> void:
 	else:
 		self_modulate = Color.WHITE
 	if dead:
+		return
+	if _draw_from_file():
 		return
 	var who: Dictionary = Figure.CAST["hyacinth"]
 	var skin := Figure.col(who, "skin")

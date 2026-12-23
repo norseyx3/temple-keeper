@@ -168,6 +168,8 @@ func blood() -> Color:
 
 
 func _draw() -> void:
+	if Art.foe(self, "bosses", Art.BOSS_BOX, state):
+		return
 	var down := state in ["stagger", "fall", "sleep"]
 	var tilt := 0.0
 	if state == "swoop": tilt = 0.75 * face

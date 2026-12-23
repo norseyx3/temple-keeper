@@ -107,7 +107,26 @@ func tick(dt: float) -> void:
 	glow.queue_redraw()
 
 
+## A picture from the art folder, if there is one for this thing.
+func _from_file() -> bool:
+	if kind == "person":
+		if arg in ["orpheus", "coyote"]:
+			return Art.person(self, arg, t, face, main.ui.speaker == arg)
+		return false      # everyone else comes through Figure.stand
+	var tex: Texture2D = null
+	if kind == "power": tex = Art.get_tex("props/power_" + arg)
+	elif kind == "charm": return Art.icon(self, "keepsakes/" + arg, Vector2(0, -30 + sin(t * 2) * 4), 48.0)
+	else: tex = Art.get_tex("props/" + kind)
+	if tex == null:
+		return false
+	var bob := sin(t * 2) * 4 if kind in ["petal", "notch", "fragment"] else 0.0
+	Art.put(self, tex, Art.PROPS.get(kind, Vector2(128, 128)), Vector2(0, bob))
+	return true
+
+
 func _draw() -> void:
+	if _from_file():
+		return
 	match kind:
 		"bench": _bench()
 		"fragment": _fragment()
@@ -205,6 +224,8 @@ func _charm() -> void:
 
 ## The keepsake's picture; the satchel screen draws it too.
 static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0.0) -> void:
+	if Art.icon(ci, "keepsakes/" + id, p, r * 3.2):
+		return
 	ci.draw_circle(p, r + 3, LINE, true, -1.0, true)
 	ci.draw_circle(p, r + 1, Color("2c2350"), true, -1.0, true)
 	ci.draw_arc(p, r + 1, 0, TAU, 32, Color("ffcf6b"), 1.6, true)
@@ -337,6 +358,16 @@ func _drum(p: Vector2, hit_: float) -> void:
 	Ink.blob(self, Ink.oval(p + Vector2(0, -49 + q), 29, 6, 0.0, 24), Color("f0dcb4"), LINE, 2.2)
 
 
+static func coyote_head(ci: CanvasItem, h: Vector2) -> void:
+	var fur := Color("b9793f")
+	for k: int in [-1, 1]:
+		Ink.blob(ci, PackedVector2Array([h + Vector2(k * 6 - 6, -6), h + Vector2(k * 9 - 3, -26), h + Vector2(k * 6 + 4, -8)]), fur, LINE, 1.8)
+	Ink.blob(ci, Ink.smooth(PackedVector2Array([h + Vector2(-12, -5), h + Vector2(0, -12), h + Vector2(12, -5), h + Vector2(27, 3), h + Vector2(26, 8), h + Vector2(8, 11), h + Vector2(-8, 9)]), 2), fur, LINE, 2.0)
+	Ink.blob(ci, Ink.smooth(PackedVector2Array([h + Vector2(6, 5), h + Vector2(24, 6), h + Vector2(22, 9), h + Vector2(6, 12), h + Vector2(-6, 9)]), 1), Color("f0dcb4"))
+	ci.draw_circle(h + Vector2(27, 3), 3.0, LINE, true, -1.0, true)
+	ci.draw_line(h + Vector2(5, -2), h + Vector2(11, -1), LINE, 2.4, true)
+
+
 ## Huehuecoyotl, the old coyote, who drums.
 func _coyote() -> void:
 	var b := absf(sin(t * TAU))
@@ -350,12 +381,7 @@ func _coyote() -> void:
 	draw_arc(Vector2(0, -49), 10, 0.1, PI - 0.1, 12, Color("19b089"), 4.0, true)
 	# Head: long muzzle, big ears, a little grey
 	var h := Vector2(3, -64 + 2.0 * b)
-	for k: int in [-1, 1]:
-		Ink.blob(self, PackedVector2Array([h + Vector2(k * 6 - 6, -6), h + Vector2(k * 9 - 3, -26), h + Vector2(k * 6 + 4, -8)]), fur, LINE, 1.8)
-	Ink.blob(self, Ink.smooth(PackedVector2Array([h + Vector2(-12, -5), h + Vector2(0, -12), h + Vector2(12, -5), h + Vector2(27, 3), h + Vector2(26, 8), h + Vector2(8, 11), h + Vector2(-8, 9)]), 2), fur, LINE, 2.0)
-	Ink.blob(self, Ink.smooth(PackedVector2Array([h + Vector2(6, 5), h + Vector2(24, 6), h + Vector2(22, 9), h + Vector2(6, 12), h + Vector2(-6, 9)]), 1), Color("f0dcb4"))
-	draw_circle(h + Vector2(27, 3), 3.0, LINE, true, -1.0, true)
-	draw_line(h + Vector2(5, -2), h + Vector2(11, -1), LINE, 2.4, true)
+	coyote_head(self, h)
 	draw_set_transform(Vector2.ZERO)
 	_drum(Vector2(face * 38, 0), b * 0.5)
 	for k: int in [0, 1]:
