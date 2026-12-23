@@ -190,6 +190,8 @@ func take_damage(n: float, _from: Unit = null) -> void:
 		die()
 		if _from != null and _from == Zeus.instance and faction != 0:
 			Zeus.instance.on_kill(self)
+		elif _from is Follower and is_instance_valid(_from) and faction != 0:
+			_from.kills += 1
 
 func damage_taken_mult() -> float:
 	return 1.0   # followers override this (Hoplite phalanx)

@@ -37,6 +37,7 @@ var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
 var hero_name := ""
+var kills := 0   # foes this follower finished off (v0.4.263)
 var _need: Label3D        # a word over their head when something is wrong (v0.4.90)       # set when they reach the top level (v0.4.80)
 var xp := 0.0
 var level := 1

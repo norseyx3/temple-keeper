@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.263: Follower kills and honours (iteration)
+- **Kill counts and honours:** each follower now counts the foes they finish off (shown when you hover them, and kept in saves). The win/lose screen names your three deadliest followers under "Honours".
+- Checked: the test bot played levels 1, 3, 6, 9 and 12 for 8 minutes each with no script errors.
+
 ## v0.4.262: Easier-to-read help (iteration)
 - **Easier-to-read help:** the F1 guide now leaves a gap between topics and shows each topic name in gold, and points to the Codex for exact numbers.
 

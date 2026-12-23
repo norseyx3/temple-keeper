@@ -271,6 +271,11 @@ func _run() -> void:
 	var marked_all := rocks.all(func(rc): return main.map.marked.has(rc))
 	main.undo_marks()
 	check(rocks.size() == 3 and marked_all and rocks.all(func(rc): return not main.map.marked.has(rc)), "Ctrl+Z unmarks the last drag")
+	if main.followers.size() > 0:
+		var hf: Follower = main.followers[0]
+		hf.kills = 4
+		check(main.honours_text().contains("4 kills"), "The end screen honours the deadliest follower")
+		hf.kills = 0
 	var cx := Codex.sections()
 	var entries := 0
 	for sec in cx:

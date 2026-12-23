@@ -28,7 +28,7 @@ static func capture(g) -> Dictionary:
 			if g.hand.has(f):
 				p = g.zeus.position if not g.zeus.dead else GameMap.cell_to_world(m.throne_cells[7])
 			followers.append({"kind": f.kind, "x": p.x, "z": p.z, "hp": f.hp, "xp": f.xp, "level": f.level,
-				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed, "post": [f.post.x, f.post.y], "hero": f.hero_name})
+				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed, "post": [f.post.x, f.post.y], "hero": f.hero_name, "kills": f.kills})
 	var enemies := []
 	for e in g.enemies:
 		if is_instance_valid(e) and not e.dead:
@@ -242,6 +242,7 @@ static func apply(g, d: Dictionary) -> void:
 		u.set_level(int(f["level"]), float(f["xp"]))
 		if str(f.get("hero", "")) != "":
 			u.become_hero(str(f["hero"]))
+		u.kills = int(f.get("kills", 0))
 		u.hp = minf(float(f["hp"]), u.max_hp)
 		u.hunger = float(f["hunger"])
 		u.energy = float(f["energy"])

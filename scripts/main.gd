@@ -3738,7 +3738,7 @@ func _room_preview_text() -> String:
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
-		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", shielded -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.damage_taken_mult() < 0.999 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy)]
+		return "%s (level %d%s): %s\nhp %d / %d   mood %d   hunger %d   energy %d%s" % [u.display_name(), u.level, (", Bronze Arms" if u.armed else "") + (", shielded -%d%% damage" % roundi(100.0 - 100.0 * u.damage_taken_mult()) if u.damage_taken_mult() < 0.999 else ""), u.activity(), int(u.hp), int(u.max_hp), int(u.mood), int(u.hunger), int(u.energy), ("   kills %d" % u.kills) if u.kills > 0 else ""]
 	if u is Acolyte:
 		return "Acolyte%s: %s" % [(" (rank %d, works %d%% faster)" % [u.rank, roundi(100.0 * (u.work_mult() - 1.0))]) if u.rank > 1 else "", u.activity()]
 	if u is Enemy:
@@ -3818,6 +3818,17 @@ func laurels() -> Dictionary:
 	var swift: bool = stats["time"] < Config.LAUREL_SWIFT
 	var unbowed: bool = zeus_deaths == 0 and throne_hp >= Config.THRONE_HP * 0.5
 	return {"swift": swift, "unbowed": unbowed, "count": 1 + int(swift) + int(unbowed)}
+
+## The three followers with the most kills, for the end screen (v0.4.263).
+func honours_text() -> String:
+	var best: Array = followers.filter(func(f): return is_instance_valid(f) and f.kills > 0)
+	best.sort_custom(func(a, b): return a.kills > b.kills)
+	if best.is_empty():
+		return ""
+	var parts: Array[String] = []
+	for f in best.slice(0, 3):
+		parts.append("%s (%s, level %d): %d kill%s" % [f.display_name(), f.kind_name(), f.level, f.kills, "" if f.kills == 1 else "s"])
+	return "Honours:  " + "   ".join(parts)
 
 func stats_text() -> String:
 	var t := int(stats["time"])
@@ -3932,6 +3943,13 @@ func _show_end_screen() -> void:
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	st.add_theme_color_override("font_color", Color(0.85, 0.85, 0.8))
 	box.add_child(st)
+	var honours := honours_text()
+	if honours != "":
+		var hl := Label.new()
+		hl.text = honours
+		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+		box.add_child(hl)
 	if history.size() >= 2:
 		history.append([stats["time"], followers.size(), enemies.size(), offerings])
 		var chart := HistoryChart.new()
