@@ -305,24 +305,16 @@ func _run() -> void:
 		check(int(Sfx.current.custom.get("drip", 0)) == 1, "A recorded sound replaces the stand-in without a restart")
 		check(Recorder.clear("drip"), "A recording can be deleted from the Sound Test")
 		check(int(Sfx.current.custom.get("drip", 0)) == 0, "Deleting a recording brings the stand-in back")
-	# v0.4.295: everyone has a name, different from the others while names last.
-	var named := {}
-	for nf in main.followers:
-		if is_instance_valid(nf):
-			named[nf.given_name] = true
-	check(main.followers.size() > 0 and not named.has("") and named.size() == mini(main.followers.size(), Config.FOLLOWER_NAMES.size()), "Followers have their own names (%s)" % ", ".join(named.keys().slice(0, 4)))
-	check(main.followers[0].display_name().contains(" the "), "A follower is called by name: %s" % main.followers[0].display_name())
+	# v0.4.305: Zeus doesn't learn names; only Heroes are remembered, in a callous voice.
+	check(main.followers[0].display_name() == main.followers[0].kind_name(), "Ordinary followers have no names: %s" % main.followers[0].display_name())
+	var dl := Gods.line("died", ["Hoplite"])
+	check(dl.contains("Hoplite") and not dl.contains("%"), "Deaths are announced in Zeus's voice: %s" % dl)
+	check(main.fix_articles("A Oracle and a Archer met a Hoplite") == "An Oracle and an Archer met a Hoplite", "Messages say an Oracle, not a Oracle")
 	main.fallen.clear()
 	for k in 8:
-		main.fallen.append("Name%d the Hoplite" % k)
-	check(main.fallen_text().begins_with("Remembered:  Name0") and main.fallen_text().ends_with("and 2 more"), "The end screen remembers fallen followers by name")
+		main.fallen.append("Hero%d (Hoplite)" % k)
+	check(main.fallen_text().begins_with("Fallen Heroes:  Hero0") and main.fallen_text().ends_with("and 2 more"), "The end screen lists fallen Heroes")
 	main.fallen.clear()
-	var rf: Follower = main.followers[0]
-	check(main.rename_follower(rf, "  Hyacinth  ") and rf.display_name().begins_with("Hyacinth the ") and not main.rename_follower(rf, "   "), "A follower can be renamed: %s" % rf.display_name())
-	main.open_rename(rf)
-	check(Keys.typing and not Keys.held("pan_up"), "Typing a name doesn't move the camera")
-	main._rename_box.get_parent().queue_free()
-	Keys.typing = false
 	# v0.4.299 friendships
 	var fa: Follower = main.spawn_follower(Follower.Kind.HOPLITE, home)
 	var fb: Follower = main.spawn_follower(Follower.Kind.ARCHER, home)
@@ -339,37 +331,33 @@ func _run() -> void:
 	fa.queue_free()
 	for of in main.followers:
 		of.friend = null
-	# v0.4.300 wishes
+	# v0.4.305 prayers: answering costs you
 	var wf: Follower = main.followers[0]
-	check(main.make_wish(wf) and main.wish_line().begins_with("Wish: "), "A follower makes a wish: %s" % main.wish_line())
+	check(main.make_wish(wf) and main.wish_line().begins_with("Prayer: "), "A follower prays: %s" % main.wish_line())
 	main.rig.position = Vector3.ZERO
-	check(main.focus_wish() and main.rig.position.distance_to(Vector3(wf.position.x, 0, wf.position.z)) < 0.01, "Clicking the wish finds who made it")
-	main.wish["kind"] = "visit"
-	main.zeus.position = wf.position
-	var wfaith: float = main.faith
+	check(main.focus_wish() and main.rig.position.distance_to(Vector3(wf.position.x, 0, wf.position.z)) < 0.01, "Clicking the prayer finds who made it")
+	main.wish["kind"] = "healing"
+	main.faith = 500.0
+	wf.hp = 1.0
 	wf.mood = 40.0
-	main._tick_wishes(0.1)
-	check(main.wish.is_empty() and main.faith >= wfaith + Config.WISH_FAITH - 0.01 and wf.mood >= 74.0, "Granting a wish cheers them up and gives Faith")
+	check(main.answer_prayer() and main.wish.is_empty() and absf(main.faith - 400.0) < 0.01 and wf.hp >= wf.max_hp - 0.01 and wf.mood >= 49.0, "Answering a prayer for healing costs 100 Faith and heals everyone")
 	main.make_wish(wf)
-	main.wish["kind"] = "rich"
-	main.wish["base"] = 1000000
+	main.wish["kind"] = "feast"
+	main.offerings = 10
+	check(not main.answer_prayer() and not main.wish.is_empty(), "You can't answer a prayer you can't afford")
+	main.offerings = 1000
+	wf.mood = 50.0
 	main._tick_wishes(Config.WISH_TIME + 1.0)
-	check(main.wish.is_empty(), "An unanswered wish fades")
-	main.make_wish(wf)
-	main.wish["kind"] = "feed"
-	main._tick_wishes(0.1)
-	check(not main.wish.is_empty(), "A feeding wish waits for the olive")
-	wf.set_meta("hand_fed", true)
-	main._tick_wishes(0.1)
-	check(main.wish.is_empty(), "Hand-feeding grants a feeding wish")
+	check(main.wish.is_empty() and wf.mood < 50.0, "An ignored prayer fades and they sulk")
 	main.toggle_roster()
 	var rp: Control = main._roster.get_node("Roster")
-	check(rp.find_children("*", "Button", true, false).filter(func(b): return b.text == "Rename").size() == main.followers.filter(func(f): return is_instance_valid(f) and not f.dead).size(), "The roster lists every follower with a Rename button")
+	var rnames: Array = rp.find_children("*", "Button", true, false).filter(func(b): return b.flat).map(func(b): return b.text)
+	check(rnames.size() == main.followers.filter(func(f): return is_instance_valid(f) and not f.dead).size() and not rnames.any(func(t): return t.contains(" the ")), "The roster lists followers by kind, not name")
 	main.toggle_roster()
 	check(main._roster == null, "The roster closes again")
 	main.stats["wishes"] = 3
 	Achievements.tick(main)
-	check(Achievements.unlocked.has("wishes"), "Granting 3 wishes earns Answered Prayers")
+	check(Achievements.unlocked.has("wishes"), "Answering 3 prayers earns Answered Prayers")
 	main.stats["wishes"] = 0
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
@@ -1248,7 +1236,6 @@ func _rival_faith() -> void:
 	check(rp6["sirens"] == 1 and rp6["riders"] == 1 and rp6["harpooners"] == 2, "Raid plans match what raids bring")
 	# Supplicant promotion (v0.4.106).
 	var spm: Follower = main.spawn_follower(Follower.Kind.SUPPLICANT, home + Vector2i(-2, 2))
-	var spm_name: String = spm.given_name
 	await frames(2)
 	var bk_c := Vector2i(-1, -1)
 	if main.map.room_count(Rooms.BARRACKS) == 0:
@@ -1263,7 +1250,6 @@ func _rival_faith() -> void:
 		check(main.followers.has(spm), "With no rooms calling, a Supplicant stays one")
 	else:
 		var newest: Follower = main.followers[main.followers.size() - 1]
-		check(newest.given_name == spm_name, "A promoted Supplicant keeps their name (%s)" % newest.display_name())
 		check(not main.followers.has(spm) and main.followers.size() == fol_n and newest.kind != Follower.Kind.SUPPLICANT and newest.level >= Config.SUPPLICANT_PROMOTE_LEVEL, "A seasoned Supplicant becomes a %s" % newest.kind_name())
 		main.followers.erase(newest)
 		newest.queue_free()
@@ -1857,7 +1843,7 @@ func _rival_faith() -> void:
 	check(fresh.map.gate_owned == map.gate_owned, "Gate ownership kept")
 	var fh: Array = fresh.followers.filter(func(f): return f.hero_name == saved_hero)
 	check(fh.size() == 1 and fh[0].armed, "Hero name and Bronze Arms kept")
-	check(lv_pal == lv_f or (fh.size() == 1 and is_instance_valid(fh[0].friend) and fh[0].friend.given_name == lv_pal.given_name and fh[0].friend.friend == fh[0]), "Friends and names are kept in saves")
+	check(lv_pal == lv_f or (fh.size() == 1 and is_instance_valid(fh[0].friend) and fh[0].friend.kind == lv_pal.kind and fh[0].friend.friend == fh[0]), "Friends are kept in saves")
 	check(snap["followers"].any(func(f): return f["post"] == [3, 4]), "Sentry posts are saved")
 	check(is_equal_approx(fresh.forge_progress, 17.0), "Forge progress kept")
 	check(fresh.waiting.size() == main.waiting.size(), "Lost bands already found stay found (%d waiting)" % fresh.waiting.size())

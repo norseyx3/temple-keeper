@@ -15,6 +15,8 @@ var _tex: ImageTexture
 var _offer_bar: ProgressBar
 var _offer_label: Label
 var _faith_label: Label
+var _prayer_row: HBoxContainer
+var _prayer_btn: Button
 var _status: Label
 var _goal: Label
 var _blessing_buttons := {}
@@ -111,6 +113,20 @@ func setup(g: Node) -> void:
 		# Click the panel's status lines to find the follower with a wish (v0.4.301).
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and game.has_method("focus_wish"):
 			game.focus_wish())
+	# Answer the current prayer, for a price (v0.4.305).
+	var prow := HBoxContainer.new()
+	_prayer_row = prow
+	prow.visible = false
+	col.add_child(prow)
+	_prayer_btn = _button("Answer")
+	_prayer_btn.add_theme_font_size_override("font_size", 13)
+	_prayer_btn.pressed.connect(func(): game.answer_prayer())
+	prow.add_child(_prayer_btn)
+	var ig := _button("Ignore")
+	ig.add_theme_font_size_override("font_size", 13)
+	ig.tooltip_text = "Let it fade now. The one who prayed sulks."
+	ig.pressed.connect(func(): game.ignore_prayer())
+	prow.add_child(ig)
 	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -339,7 +355,7 @@ func _followers_tab() -> Control:
 		b.pressed.connect(func(): game.pick_up_next(key))
 		box.add_child(b)
 		_follower_rows[key] = b
-	var roster := _button("Roster: everyone by name")   # (v0.4.304)
+	var roster := _button("Roster")   # (v0.4.304)
 	roster.add_theme_font_size_override("font_size", 13)
 	roster.pressed.connect(func(): game.toggle_roster())
 	box.add_child(roster)
@@ -540,6 +556,11 @@ func refresh(delta: float) -> void:
 			idle += 1
 	if game.has_method("wish_line") and game.wish_line() != "":
 		_status.text += "\n" + game.wish_line()
+		_prayer_btn.text = "Answer (%s)" % game.prayer_cost_text()
+		_prayer_btn.disabled = not game.can_answer_prayer()
+		_prayer_row.visible = true
+	elif _prayer_row:
+		_prayer_row.visible = false
 	if idle > 0 and game.acolytes.size() > 0:
 		_status.text += "\n%d Acolyte%s idle: mark rock to dig" % [idle, "" if idle == 1 else "s"]
 	var ch: String = Challenges.status_text(game)

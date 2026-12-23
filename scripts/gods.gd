@@ -12,11 +12,45 @@ const LIST := {
 		"powers": [Powers.LIGHTNING, Powers.SUMMON, Powers.FAVOR, Powers.THUNDERCLAP, Powers.CALL, Powers.POSSESS, Powers.SIGHT],
 		"blessings": [],                # empty = every blessing
 		"home_biome": "mediterranean",
+		"attitude": "callous",          # how the god talks about followers (v0.4.305): see VOICES
 		"playable": true,
 	},
 }
 
+## How each kind of god talks about their followers in messages (v0.4.305, Hya: Zeus treats
+## them as fodder, in a funny way; other gods can be kinder). %s is the follower's kind.
+## Add a new attitude here and set it on a god; missing lines fall back to "callous".
+const VOICES := {
+	"callous": {
+		"died": ["A %s has died. There are more where that came from.", "A %s is dead. Someone sweep that up.",
+			"A %s has perished heroically. Or stupidly. Hard to tell from up here.", "One %s fewer. Zeus didn't notice.",
+			"A %s died. Their wages are saved, at least."],
+		"left": ["A %s has lost faith and left. Rude.", "A %s walked out. Zeus is devastated. (He is not.)",
+			"A %s has quit. Good luck finding a better god."],
+		"arrived": ["A %s has come through the Pilgrim Gate. Fresh fodder.", "A new %s arrives, full of hope. Adorable.",
+			"A %s has come to serve. They'll do."],
+		"level": ["A %s reached level %d. It might survive a little longer now.", "A %s reached level %d. Slightly less disposable."],
+		"mourn": ["A %s mourns a fallen comrade, then fights twice as hard. Grief is a great motivator."],
+		"friends": ["Two of your followers have become friends. How sweet. Try not to get them killed. Or do."],
+		"hero_fell": ["%s, Hero of Zeus, has fallen. Zeus will need a new favourite."],
+		"ignored": ["Their prayer goes unanswered. Zeus was busy. Zeus is always busy.",
+			"Prayer ignored. They'll get over it, or they won't.", "No answer from above. They should have prayed harder.",
+			"The prayer echoes off the ceiling. Nobody important heard it."],
+		"prayer_feast": ["You grant a feast. They eat like they've never seen food. Bless them, they're simple."],
+		"prayer_healing": ["You heal every follower. They'll only get hurt again, but fine."],
+		"prayer_courage": ["You grant courage. Everyone fights with Divine Favor for 20s, briefly forgetting they're expendable."],
+		"prayer_wages": ["You hand out a bonus. Morale soars. Your Treasury weeps."],
+	},
+}
+
 static var current := "zeus"
+
+## A line in the current god's voice. args fill the %s / %d in it.
+static func line(event: String, args := []) -> String:
+	var v: Dictionary = VOICES.get(info().get("attitude", "callous"), VOICES["callous"])
+	var pool: Array = v.get(event, VOICES["callous"].get(event, ["%s"]))
+	var t: String = pool[randi() % pool.size()]
+	return t % args if not args.is_empty() else t
 
 static func info(god := "") -> Dictionary:
 	return LIST.get(god if god != "" else current, LIST["zeus"])

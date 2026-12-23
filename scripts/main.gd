@@ -359,7 +359,7 @@ func _on_unit_died(u: Unit) -> void:
 					f.favor = maxf(f.favor, Config.VENGEANCE_TIME)
 					avengers += 1
 			Effects.ring(self, u.position, Config.VENGEANCE_RADIUS, Color(1.0, 0.6, 0.3, 0.9))
-			announce("%s, Hero of Zeus, has fallen.%s" % [u.hero_name, (" %d follower%s swear vengeance!" % [avengers, "" if avengers == 1 else "s"]) if avengers > 0 else ""], Color(0.9, 0.6, 0.4), u.position)
+			announce("%s%s" % [Gods.line("hero_fell", [u.hero_name]), (" %d follower%s swear vengeance!" % [avengers, "" if avengers == 1 else "s"]) if avengers > 0 else ""], Color(0.9, 0.6, 0.4), u.position)
 		follower_left(u)
 	elif u == poseidon:
 		announce("Poseidon is slain!" + ("" if rival_throne_hp <= 0.0 else " He will return while his Throne stands."), Color(0.5, 1.0, 0.6))
@@ -1144,7 +1144,7 @@ func start_possession(f: Follower) -> void:
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.get_parent().add_child(_crosshair)
 	Sfx.ui("favor", -6.0)
-	announce("You possess %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.display_name() if f.given_name != "" else "a " + f.kind_name()], Color(0.8, 0.9, 1.0))
+	announce("You possess a %s. WASD walk, mouse turns, click strikes, Esc leaves." % [f.kind_name()], Color(0.8, 0.9, 1.0))
 
 func end_possession() -> void:
 	if possessed == null:
@@ -1613,71 +1613,82 @@ func _next_unarmed() -> Follower:
 				best = f
 	return best
 
-var wish := {}   # {"who": Follower, "kind": String, "text": String, "left": float, "base": int}
+var wish := {}   # the current prayer (v0.4.305): {"who": Follower, "kind": String, "left": float}
 var _wish_t := Config.WISH_EVERY
 
-## Picks a wish that isn't already granted, for a random follower (v0.4.300).
+## Prayers (v0.4.305, was wishes): a follower begs for something. Answering costs you;
+## ignoring it costs them a little mood, which is their problem.
+const PRAYERS := {
+	"feast":   {"ask": "prays for a feast", "cost": 150, "pay": "gold"},
+	"healing": {"ask": "prays for healing", "cost": 100, "pay": "faith"},
+	"courage": {"ask": "prays for courage", "cost": 120, "pay": "faith"},
+	"wages":   {"ask": "prays for a pay rise", "cost": 200, "pay": "gold"},
+}
 func make_wish(who: Follower = null) -> bool:
 	var pool: Array = followers.filter(func(f): return is_instance_valid(f) and not f.dead and f.state != Follower.State.LEAVING)
 	if pool.is_empty():
 		return false
 	if who == null:
 		who = pool[_rng.randi() % pool.size()]
-	var kinds := ["visit"]
-	if storage_space() >= 300:   # only wish for gold there's room to store
-		kinds.append("rich")
-	if room_unlocked(Rooms.STATUE):
-		kinds.append("statue")
-	kinds.append("grove")
-	if map.room_cells(Rooms.GROVE).size() > 0:
-		kinds.append("feed")
-	if who.level < Config.LEVEL_XP.size():
-		kinds.append("hero")
-	var k: String = kinds[_rng.randi() % kinds.size()]
-	var base := 0
-	var text := ""
-	match k:
-		"visit":
-			text = "wishes Zeus would come and see them"
-		"rich":
-			base = offerings
-			text = "wishes to see 300 more gold in the Treasury"
-		"statue":
-			base = map.room_cells(Rooms.STATUE).size()
-			text = "wishes for a new Statue (4 more tiles)"
-		"grove":
-			base = map.room_cells(Rooms.GROVE).size()
-			text = "wishes the Olive Grove were bigger (4 more tiles)"
-		"feed":
-			if who.has_meta("hand_fed"):
-				who.remove_meta("hand_fed")
-			text = "wishes to be fed an olive by your own hand"
-		"hero":
-			base = who.level
-			text = "wishes to train and grow stronger (gain a level)"
-	wish = {"who": who, "kind": k, "text": text, "left": Config.WISH_TIME, "base": base}
+	var k: String = PRAYERS.keys()[_rng.randi() % PRAYERS.size()]
+	wish = {"who": who, "kind": k, "left": Config.WISH_TIME}
 	who._show_need()
-	announce("%s %s." % [who.display_name(), text], Color(0.95, 0.85, 1.0), who.position)
+	announce("A %s %s. Answer it in the panel (%s), or don't." % [who.kind_name(), PRAYERS[k]["ask"], prayer_cost_text()], Color(0.95, 0.85, 1.0), who.position)
 	return true
 
-func wish_granted() -> bool:
-	if wish.is_empty() or not is_instance_valid(wish["who"]):
+func prayer_cost_text() -> String:
+	if wish.is_empty():
+		return ""
+	var pr: Dictionary = PRAYERS[wish["kind"]]
+	return "%d %s" % [pr["cost"], "gold" if pr["pay"] == "gold" else "Faith"]
+
+func can_answer_prayer() -> bool:
+	if wish.is_empty():
 		return false
-	var who: Follower = wish["who"]
-	match str(wish["kind"]):
-		"visit":
-			return zeus != null and not zeus.dead and zeus.position.distance_to(who.position) <= 3.0
-		"rich":
-			return offerings >= int(wish["base"]) + 300
-		"statue":
-			return map.room_cells(Rooms.STATUE).size() >= int(wish["base"]) + 4
-		"grove":
-			return map.room_cells(Rooms.GROVE).size() >= int(wish["base"]) + 4
-		"feed":
-			return who.has_meta("hand_fed")
-		"hero":
-			return who.level > int(wish["base"])
-	return false
+	var pr: Dictionary = PRAYERS[wish["kind"]]
+	return offerings >= int(pr["cost"]) if pr["pay"] == "gold" else faith >= float(pr["cost"])
+
+## Pays for the current prayer and grants it to the whole temple.
+func answer_prayer() -> bool:
+	if not can_answer_prayer():
+		if not wish.is_empty():
+			announce("You can't afford %s. Divine, but broke." % prayer_cost_text(), Color(1.0, 0.6, 0.4))
+		return false
+	var k: String = wish["kind"]
+	var pr: Dictionary = PRAYERS[k]
+	if pr["pay"] == "gold":
+		offerings -= int(pr["cost"])
+	else:
+		faith -= float(pr["cost"])
+	for f in followers:
+		if not is_instance_valid(f) or f.dead:
+			continue
+		f.mood = minf(100.0, f.mood + Config.WISH_MOOD_ALL)
+		match k:
+			"feast":
+				f.hunger = 0.0
+			"healing":
+				f.heal(f.max_hp)
+			"courage":
+				f.favor = maxf(f.favor, 20.0)
+			"wages":
+				f.mood = minf(100.0, f.mood + Config.WISH_MOOD_ALL)
+	stats["wishes"] = int(stats.get("wishes", 0)) + 1
+	var who = wish["who"]
+	var at: Vector3 = who.position if is_instance_valid(who) else Vector3.INF
+	if at != Vector3.INF:
+		Effects.ring(self, at, 2.0, Color(1.0, 0.85, 1.0, 0.9))
+		Sfx.at("chime", at)
+	announce(Gods.line("prayer_" + k), Color(1.0, 0.85, 1.0), at)
+	wish = {}
+	if is_instance_valid(who):
+		who._show_need()
+	return true
+
+func ignore_prayer() -> void:
+	if not wish.is_empty():
+		wish["left"] = 0.0
+		_tick_wishes(0.0)
 
 func _tick_wishes(delta: float) -> void:
 	if wish.is_empty():
@@ -1691,22 +1702,12 @@ func _tick_wishes(delta: float) -> void:
 	if not is_instance_valid(who) or who.dead:
 		wish = {}
 		return
-	if wish_granted():
-		for f in followers:
-			if is_instance_valid(f):
-				f.mood = minf(100.0, f.mood + Config.WISH_MOOD_ALL)
-		who.mood = minf(100.0, who.mood + Config.WISH_MOOD_SELF)
-		faith += Config.WISH_FAITH
-		stats["wishes"] = int(stats.get("wishes", 0)) + 1
-		Effects.ring(self, who.position, 2.0, Color(1.0, 0.85, 1.0, 0.9))
-		Sfx.at("chime", who.position)
-		announce("Wish granted! %s is overjoyed, and the whole temple is cheered. +%d Faith." % [who.display_name(), Config.WISH_FAITH], Color(1.0, 0.85, 1.0), who.position)
-		wish = {}
-		return
 	wish["left"] = float(wish["left"]) - delta
 	if float(wish["left"]) <= 0.0:
-		announce("%s's wish went unanswered." % who.display_name(), Color(0.7, 0.7, 0.75))
+		who.mood = maxf(1.0, who.mood - Config.WISH_SNUB)
+		announce(Gods.line("ignored"), Color(0.7, 0.7, 0.75))
 		wish = {}
+		who._show_need()
 
 var _roster: CanvasLayer = null
 
@@ -1728,7 +1729,7 @@ func toggle_roster() -> void:
 	var v := VBoxContainer.new()
 	panel.add_child(v)
 	var title := Label.new()
-	title.text = "Roster  (%d followers)" % followers.filter(func(f): return is_instance_valid(f)).size()
+	title.text = "Roster  (%d followers, for now)" % followers.filter(func(f): return is_instance_valid(f)).size()
 	title.add_theme_font_size_override("font_size", 20)
 	UiArt.titled(title)
 	v.add_child(title)
@@ -1737,11 +1738,11 @@ func toggle_roster() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 6
+	grid.columns = 4
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 16)
 	scroll.add_child(grid)
-	for h in ["Name", "Level", "Kills", "Mood", "Friend", ""]:
+	for h in ["Follower", "Level", "Kills", "Mood"]:
 		var hl := Label.new()
 		hl.text = h
 		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
@@ -1754,26 +1755,17 @@ func toggle_roster() -> void:
 		nb.flat = true
 		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nb.focus_mode = Control.FOCUS_NONE
-		nb.tooltip_text = (f.quirk_text() + "\n" if f.quirk_text() != "" else "") + "Click to find them."
+		nb.tooltip_text = (f.quirk_text() + "\n" if f.quirk_text() != "" else "") + "Click to find it."
 		nb.pressed.connect(func():
 			if is_instance_valid(f):
 				rig.position = Vector3(f.position.x, 0, f.position.z))
 		grid.add_child(nb)
-		for t in [str(f.level) + (" (Hero)" if f.hero_name != "" else ""), str(f.kills), str(int(f.mood)),
-				f.friend.given_name if is_instance_valid(f.friend) and f.friend.given_name != "" else "-"]:
+		for t in [str(f.level) + (" (Hero)" if f.hero_name != "" else ""), str(f.kills), str(int(f.mood))]:
 			var l := Label.new()
 			l.text = t
 			if t == str(int(f.mood)) and f.mood < Config.NEED_ANGRY_MOOD:
 				l.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
 			grid.add_child(l)
-		var rb := Button.new()
-		rb.text = "Rename"
-		rb.focus_mode = Control.FOCUS_NONE
-		rb.pressed.connect(func():
-			toggle_roster()
-			if is_instance_valid(f):
-				open_rename(f))
-		grid.add_child(rb)
 	var close := Button.new()
 	close.text = "Close"
 	close.pressed.connect(toggle_roster)
@@ -1791,7 +1783,7 @@ func wish_line() -> String:
 	if wish.is_empty() or not is_instance_valid(wish["who"]):
 		return ""
 	var t := int(wish["left"])
-	return "Wish: %s %s (%d:%02d left, click to find)" % [wish["who"].given_name if wish["who"].given_name != "" else wish["who"].display_name(), wish["text"], t / 60, t % 60]
+	return fix_articles("Prayer: a %s %s (%d:%02d)" % [wish["who"].kind_name(), PRAYERS[wish["kind"]]["ask"], t / 60, t % 60])
 
 var _friend_t := Config.FRIEND_EVERY
 
@@ -1813,7 +1805,7 @@ func try_befriend() -> bool:
 			if a != b and a.position.distance_to(b.position) <= Config.FRIEND_RADIUS:
 				a.friend = b
 				b.friend = a
-				announce("%s and %s have become friends." % [a.display_name(), b.display_name()], Color(0.85, 0.95, 0.75), a.position)
+				announce(Gods.line("friends"), Color(0.85, 0.95, 0.75), a.position)
 				Effects.ring(self, (a.position + b.position) * 0.5, 1.0, Color(1.0, 0.75, 0.85, 0.8))
 				return true
 	return false
@@ -2331,7 +2323,16 @@ func wall_under_attack(c: Vector2i, secs := -1.0, breaker := false) -> void:
 	var who := "A Wall Breaker is smashing" if breaker else "Tidecallers are breaking through"
 	announce("%s a fortified wall! It holds for about %ds. Press J to look." % [who, int(secs)], Color(1.0, 0.6, 0.4), GameMap.cell_to_world(c))
 
+static var _an_re: RegEx = null
+
+## "a Oracle" -> "an Oracle" (v0.4.305).
+static func fix_articles(text: String) -> String:
+	if _an_re == null:
+		_an_re = RegEx.create_from_string("\\b([Aa]) ([AEIOU])")
+	return _an_re.sub(text, "$1n $2", true)
+
 func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
+	text = fix_articles(text)
 	if at != Vector3.INF:
 		last_event_at = at
 		event_ping = 6.0
@@ -2391,8 +2392,6 @@ func promote_supplicant(s: Follower) -> bool:
 	f.mood = s.mood
 	f.hunger = s.hunger
 	f.energy = s.energy
-	if s.given_name != "":
-		f.given_name = s.given_name   # same person, new calling (v0.4.297)
 	f.kills = s.kills
 	f.quirk = s.quirk
 	f.speed = Follower.KINDS[k]["speed"] * (1.1 if f.quirk == "swift" else 1.0)
@@ -2402,11 +2401,11 @@ func promote_supplicant(s: Follower) -> bool:
 	s._release()
 	s.queue_free()
 	Sfx.at("chime", f.position, -4.0)
-	announce("%s, a devoted Supplicant, has become a %s." % [f.given_name if f.given_name != "" else "A follower", f.kind_name()], Color(0.8, 0.95, 0.7), f.position)
+	announce("A devoted Supplicant has become a %s." % f.kind_name(), Color(0.8, 0.95, 0.7), f.position)
 	return true
 
 func _who(f: Follower) -> String:
-	return f.display_name() if f.given_name != "" or f.hero_name != "" else "A " + f.kind_name()
+	return f.hero_name if f.hero_name != "" else "a " + f.kind_name()
 
 func follower_left(f: Follower) -> void:
 	var pal := f.friend
@@ -2415,14 +2414,14 @@ func follower_left(f: Follower) -> void:
 		if f.dead:
 			pal.mood = maxf(pal.mood - Config.FRIEND_GRIEF, 1.0)
 			pal.favor = maxf(pal.favor, Config.FRIEND_VENGEANCE)
-			announce("%s mourns %s, and swears vengeance." % [pal.display_name(), f.display_name()], Color(0.8, 0.75, 0.95), pal.position)
+			announce(Gods.line("mourn", [pal.kind_name()]), Color(0.8, 0.75, 0.95), pal.position)
 	f.friend = null
-	if f.dead and (f.given_name != "" or f.hero_name != ""):
+	if f.dead and f.hero_name != "":   # only Heroes are worth remembering
 		fallen.append(f.display_name())
 	if not f.dead:
-		announce("%s has lost faith and left." % _who(f), Color(1.0, 0.6, 0.4))
+		announce(Gods.line("left", [f.kind_name()]), Color(1.0, 0.6, 0.4))
 	elif f.hero_name == "":   # heroes get their own message
-		announce("%s has died." % _who(f), Color(1.0, 0.4, 0.4))
+		announce(Gods.line("died", [f.kind_name()]), Color(1.0, 0.4, 0.4))
 	hand.erase(f)
 	followers.erase(f)
 	map.free_bed(f)
@@ -2611,7 +2610,7 @@ func try_arrival() -> Follower:
 	var f := spawn_follower(kind, map.gate_center())
 	_seasoned(f)
 	Sfx.at("chime", f.position)
-	announce("%s has come through the Pilgrim Gate.%s" % [_who(f), (" Drawn by your temple's renown, they arrive at level %d." % f.level) if f.level > 1 else ""], Color(0.7, 0.9, 1.0), f.position)
+	announce("%s%s" % [Gods.line("arrived", [f.kind_name()]), (" Drawn by your temple's renown, they arrive at level %d." % f.level) if f.level > 1 else ""], Color(0.7, 0.9, 1.0), f.position)
 	return f
 
 func _tick_zeus(delta: float) -> void:
@@ -3031,14 +3030,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			KEY_F10:
 				toggle_photo_mode()
-				return
-			KEY_F2:
-				# Rename the follower under the mouse (v0.4.298). The old debug summon needs the editor now.
-				var ru := _unit_under(get_viewport().get_mouse_position())
-				if ru is Follower:
-					open_rename(ru)
-				elif OS.has_feature("editor") and event.shift_pressed:
-					spawn_acolyte(map.throne_cells[_rng.randi() % 9])
 				return
 		var action := Keys.action_for(event.physical_keycode)
 		if action.begins_with("room_") or action.begins_with("trap_"):
@@ -4112,58 +4103,6 @@ func _room_preview_text() -> String:
 			Rooms.INFO[room_tool]["label"], info[1], roundi(info[0] * 100.0), roundi(info[2] * 100.0), roundi(info[3] * 100.0)]
 	return _preview_eff_text
 
-var _rename_box: PanelContainer = null
-
-## A small box to give a follower your own name for them (v0.4.298). Enter keeps it, Esc cancels.
-func open_rename(f: Follower) -> void:
-	if is_instance_valid(_rename_box):
-		_rename_box.queue_free()
-	var layer := CanvasLayer.new()
-	layer.layer = 70
-	add_child(layer)
-	var box := PanelContainer.new()
-	_rename_box = box
-	layer.add_child(box)
-	var v := VBoxContainer.new()
-	box.add_child(v)
-	var l := Label.new()
-	l.text = "Rename %s   (Enter keeps it, Esc cancels)" % f.display_name()
-	v.add_child(l)
-	var edit := LineEdit.new()
-	edit.text = f.hero_name if f.hero_name != "" else f.given_name
-	edit.max_length = 24
-	edit.custom_minimum_size = Vector2(320, 0)
-	edit.select_all_on_focus = true
-	v.add_child(edit)
-	box.position = get_viewport().get_visible_rect().size * 0.5 - Vector2(180, 40)
-	Keys.typing = true
-	var close := func():
-		Keys.typing = false
-		if is_instance_valid(layer):
-			layer.queue_free()
-	edit.text_submitted.connect(func(t: String):
-		rename_follower(f, t)
-		close.call())
-	edit.gui_input.connect(func(e: InputEvent):
-		if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
-			edit.accept_event()
-			close.call())
-	edit.focus_exited.connect(func(): close.call())
-	edit.grab_focus()
-
-## Gives a follower a new name. Heroes keep "Hero" status, only the name changes. Blank keeps the old one.
-func rename_follower(f: Follower, t: String) -> bool:
-	t = t.strip_edges().left(24)
-	if t == "" or not is_instance_valid(f):
-		return false
-	var old := f.display_name()
-	if f.hero_name != "":
-		f.hero_name = t
-	else:
-		f.given_name = t
-	announce("%s is now known as %s." % [old, f.display_name()], Color(0.8, 0.9, 1.0), f.position)
-	return true
-
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
@@ -4265,7 +4204,7 @@ func fallen_text() -> String:
 		return ""
 	var shown := fallen.slice(0, 6)
 	var more := fallen.size() - shown.size()
-	return "Remembered:  " + ",  ".join(shown) + ("  and %d more" % more if more > 0 else "")
+	return "Fallen Heroes:  " + ",  ".join(shown) + ("  and %d more" % more if more > 0 else "")
 
 func stats_text() -> String:
 	var t := int(stats["time"])
@@ -4279,7 +4218,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Every few minutes a follower makes a wish (shown in the panel and over their head): a visit from Zeus, more gold, a bigger Grove, a new Statue, an olive from your hand, or a level of training. Grant it within 3 minutes for +60 Faith and a happier temple. Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Every few minutes a follower prays for something (a feast, healing, courage or a pay rise). Pay for it with the Answer button in the panel and every follower cheers up and gets the gift; ignore it and the one who prayed sulks. Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
 [b]Research[/b]  You start with the Treasury, Dormitory, Olive Grove, Shrine and Barracks. Followers working in a Shrine discover the rest in turn (Penitentiary, Archery Range, Bronze Door, Sentry Post, Forge, Bridge, Statue), and Cyclopes at the Forge put half their work into the traps (Spikes, Greek Fire, Gorgon's Gaze, Rolling Boulder). The Rooms tab shows what is being researched. Options can unlock everything at once.
 
 [b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.
@@ -4305,7 +4244,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
-[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Hold Alt to see every health bar. F2 over a follower renames them. Press Z twice to make the camera follow Zeus. Ctrl+Z takes back the last dig marking. Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
+[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Hold Alt to see every health bar. Press Z twice to make the camera follow Zeus. Ctrl+Z takes back the last dig marking. Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load the newest save   F12 screenshot   F10 photo mode (hides the interface)   Gamepad: left stick cursor, A/B click, right stick pan, LB/RB zoom, LT/RT turn, Start pause   Options > Controls changes keys   LAN play: Enter chats, Alt+click pings"""
 

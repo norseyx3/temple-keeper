@@ -30,7 +30,7 @@ const LIST := {
 	"far_flung": ["Far Flung", "Send a Tidecaller flying 6 tiles."],
 	"challenger": ["Tested by the Gods", "Win a challenge."],
 	"all_challenges": ["Favoured of Olympus", "Win all five challenges."],
-	"wishes": ["Answered Prayers", "Grant 3 wishes in one level."],
+	"wishes": ["Answered Prayers", "Answer 3 prayers in one level."],
 	"friends": ["Kindred Spirits", "Have 3 pairs of friends at once."],
 }
 

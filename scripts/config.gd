@@ -92,7 +92,7 @@ const HERO_NAMES := ["Theron", "Kallias", "Myrrine", "Lysandra", "Damon", "Xanth
 ## Wishes (v0.4.300): now and then a follower asks for something; granting it lifts everyone.
 const WISH_EVERY := 200.0   # seconds between wishes
 const WISH_TIME := 180.0    # seconds to grant one
-const WISH_FAITH := 60
+const WISH_SNUB := 10.0     # mood the one who prayed loses if ignored
 const WISH_MOOD_ALL := 10.0
 const WISH_MOOD_SELF := 25.0
 ## Friendships (v0.4.299): followers who spend time together may become friends.
@@ -102,13 +102,6 @@ const FRIEND_RADIUS := 3.0      # tiles: close enough to befriend, and to cheer 
 const FRIEND_MOOD := 0.15       # mood per second while near their friend
 const FRIEND_GRIEF := 25.0      # mood lost when a friend dies...
 const FRIEND_VENGEANCE := 12.0  # ...but they fight with Divine Favor this many seconds
-## Everyday names for followers (v0.4.295). Heroes keep their own list above.
-const FOLLOWER_NAMES := ["Agathon", "Alexis", "Ariston", "Bion", "Chares", "Demetra", "Dion", "Elpis", "Eirene", "Glauke",
-	"Hermon", "Hipparchia", "Ismene", "Kallisto", "Korinna", "Kritias", "Leander", "Lykos", "Melissa", "Menon",
-	"Nikias", "Nysa", "Pherenike", "Philon", "Phoibe", "Praxilla", "Sophron", "Telesilla", "Thales", "Theano",
-	"Thrasos", "Xenia", "Zenon", "Aspasia", "Brasidas", "Charis", "Dorkas", "Euphro", "Gorgo", "Hagnon",
-	"Iris", "Kimon", "Lampito", "Mnason", "Myron", "Neaira", "Olympias", "Pasion", "Rhode", "Sappho",
-	"Sosias", "Thais", "Tyche", "Ammia", "Delphis", "Erinna", "Hylas", "Kydippe", "Lais", "Orion"]
 const HERO_EPITHETS := ["the Unbroken", "Bronzehand", "of the Long Spear", "Stormborn", "the Watchful",
 	"Tidebane", "the Steadfast", "Oakheart", "the Bright", "Thunder-Blessed", "the Patient", "Shieldwall"]
 const LOST_BAND_KINDS := [2, 0]   # Follower kinds of the lost pilgrim bands (Archer, Hoplite)...

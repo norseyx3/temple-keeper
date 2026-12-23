@@ -37,9 +37,8 @@ var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
 var hero_name := ""
-var given_name := ""
 var friend: Follower = null   # best friend in the temple, if any (v0.4.299)
-var _near_friend := false   # everyday name, e.g. Nikias (v0.4.295)
+var _near_friend := false
 var kills := 0   # foes this follower finished off (v0.4.263)
 ## A little personality (v0.4.281): about half of followers get one quirk.
 const QUIRKS := {
@@ -80,8 +79,6 @@ const CREST_COLORS := [Color(0.75, 0.15, 0.12), Color(0.85, 0.4, 0.1), Color(0.9
 func _ready() -> void:
 	if quirk == "none":
 		quirk = QUIRKS.keys()[randi() % QUIRKS.size()] if randf() < quirk_chance else ""
-	if given_name == "":
-		given_name = pick_name(game.followers if game != null and "followers" in game else [])
 	speed = KINDS[kind]["speed"] * (1.1 if quirk == "swift" else 1.0)
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])
@@ -699,7 +696,7 @@ func need_text() -> String:
 	if unpaid_training:
 		return "No Offerings"
 	if game and "wish" in game and not game.wish.is_empty() and game.wish.get("who") == self:
-		return "Wish"   # (v0.4.301)
+		return "Begging"   # a prayer for you to answer (v0.4.305)
 	return ""
 
 func _show_need() -> void:
@@ -710,7 +707,7 @@ func _show_need() -> void:
 	if t != "":
 		_need.text = t
 		_need.modulate = {"Leaving!": Color(1.0, 0.3, 0.25), "Angry": Color(1.0, 0.35, 0.25), "Starving": Color(1.0, 0.6, 0.2),
-			"No bed": Color(0.6, 0.8, 1.0), "No Offerings": Color(1.0, 0.85, 0.3), "Wish": Color(1.0, 0.8, 1.0)}.get(t, Color.WHITE)
+			"No bed": Color(0.6, 0.8, 1.0), "No Offerings": Color(1.0, 0.85, 0.3), "Begging": Color(1.0, 0.8, 1.0)}.get(t, Color.WHITE)
 
 func phalanx_allies() -> int:
 	## Hoplites shoulder to shoulder lock shields (v0.4.73).
@@ -771,7 +768,7 @@ func gain_xp(n: float) -> void:
 		if level >= Config.LEVEL_XP.size() and hero_name == "":
 			become_hero()
 		elif game:
-			game.announce("%s reached level %d." % [display_name(), level], Color(0.9, 0.85, 0.5), position)
+			game.announce(Gods.line("level", [kind_name(), level]), Color(0.9, 0.85, 0.5), position)
 
 func become_hero(given := "") -> void:
 	## Top level: they earn a name, a halo and a little more might (v0.4.80).
@@ -796,7 +793,7 @@ func become_hero(given := "") -> void:
 	(halo.mesh.material as StandardMaterial3D).emission = Color(1.0, 0.8, 0.3)
 	if given == "" and game:
 		Sfx.at("victory", position, -6.0)
-		game.announce("%s has become a Hero of Zeus: %s!" % [(given_name + " the " + kind_name()) if given_name != "" else "A " + kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
+		game.announce("%s has become a Hero of Zeus: %s!" % ["A " + kind_name(), hero_name], Color(1.0, 0.85, 0.35), position)
 		Toast.pop(game, "A new Hero: " + hero_name, "Your %s reached the top level. Followers near a Hero fight and work 10%% harder." % kind_name().to_lower(), UiArt.icon("hero"))   # (v0.4.265)
 		if visible:
 			Effects.ring(get_parent(), position, 3.0, Color(1.0, 0.85, 0.35, 0.9))
@@ -810,17 +807,8 @@ func quirk_text() -> String:
 func display_name() -> String:
 	if hero_name != "":
 		return hero_name + " (" + kind_name() + ")"
-	return given_name + " the " + kind_name() if given_name != "" else kind_name()
+	return kind_name()   # ordinary followers have no names: Zeus can't be bothered (v0.4.305)
 
-## A name nobody in the temple has yet, if one is left.
-static func pick_name(others: Array) -> String:
-	var used := {}
-	for o in others:
-		if o is Follower:
-			used[o.given_name] = true
-	var free: Array = Config.FOLLOWER_NAMES.filter(func(n): return not used.has(n))
-	var pool: Array = free if not free.is_empty() else Config.FOLLOWER_NAMES
-	return pool[randi() % pool.size()]
 
 var _blows := 0
 

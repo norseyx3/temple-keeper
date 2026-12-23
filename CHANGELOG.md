@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.305: Zeus doesn't care (iteration)
+Hya's direction: the player is a god and sees followers as fodder, in a funny way.
+- **No more names:** ordinary followers are just "a Hoplite" again. Zeus can't be bothered to learn names. Renaming (F2) and the Rename buttons are gone. The Roster lists followers by kind, level, kills and mood only. Only Heroes keep their grand names, and the end screen lists just the **Fallen Heroes**.
+- **Callous messages:** deaths, desertions, arrivals, level-ups, mourning and friendships are now announced in Zeus's voice, e.g. "A Hoplite is dead. Someone sweep that up.", "A new Archer arrives, full of hope. Adorable.", "An Oracle reached level 3. Slightly less disposable."
+- **Each god has an attitude:** the voice is set per god (Zeus = callous), so a kinder god added later can talk about followers differently.
+- **Wishes are now prayers, and they cost you:** every few minutes a follower prays for a feast (150 gold: everyone fed), healing (100 Faith: everyone healed), courage (120 Faith: everyone gets Divine Favor for 20s) or a pay rise (200 gold: a big mood boost). Press **Answer** in the side panel to pay, or **Ignore** it, and the one who prayed sulks a little. "Begging" shows over their head. No more free Faith for granting them. The Codex and F1 help are updated, and the achievement is now "Answer 3 prayers in one level".
+- Messages now say "an Oracle", not "a Oracle".
+
 ## v0.4.304: Roster (iteration)
 - **Roster:** a new button at the bottom of the Followers tab opens a list of every follower by name, with their level, kills, mood (red when angry) and friend, sorted strongest first. Click a name to move the camera to them, or click **Rename** to rename them. Hover a name to see their quirk.
 

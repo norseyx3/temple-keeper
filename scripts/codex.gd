@@ -17,9 +17,8 @@ static func sections() -> Array:
 		["Cyclops", _stats(Config.CYCLOPS_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.CYCLOPS]["wage"], "Drawn by a 9-tile Forge. They hammer out Bronze Arms for your followers, work out traps, and rebuild walls in Cyclopean masonry."],
 		["Centaur", _stats(Config.CENTAUR_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.CENTAUR]["wage"], "Drawn by a 12-tile Olive Grove. Fast lancers whose first blow hits twice as hard. They tend the trees too."],
 		["Quirks", "About half of your followers have one (hover a follower to see)", ", ".join(Follower.QUIRKS.values().map(func(q): return "%s: %s" % q)) + "."],
-		["Names", "Every follower has one; F2 over them renames", "Followers arrive with a Greek name. Messages and the end screen use it, and the fallen are remembered by name."],
 		["Friends", "Close followers may befriend each other", "Near a friend, mood rises a little. If a friend dies, the other mourns (-%d mood) but fights with Divine Favor for %ds." % [int(Config.FRIEND_GRIEF), int(Config.FRIEND_VENGEANCE)]],
-		["Wishes", "One at a time, every few minutes", "A visit from Zeus, more gold, a bigger Grove, a new Statue, an olive from your hand or a level of training. Grant it within %d minutes: +%d Faith, everyone's mood +%d." % [int(Config.WISH_TIME / 60.0), Config.WISH_FAITH, int(Config.WISH_MOOD_ALL)]],
+		["Prayers", "One at a time, every few minutes", "A follower prays for a feast, healing, courage or a pay rise. Pay for it with Answer in the panel and everyone gets the gift and cheers up. Ignore it and the one who prayed sulks (-%d mood)." % int(Config.WISH_SNUB)],
 		["Supplicant", _stats(Config.SUPPLICANT_STATS) + "   Wage %d" % Follower.KINDS[Follower.Kind.SUPPLICANT]["wage"], "Humble walk-ins who come when you have only temple floor. They need no bed and pray beside the Throne, and can be promoted."],
 	]
 	var foes := [
