@@ -12,6 +12,7 @@ var t := 0.0
 var gone := false
 var face := -1.0
 var glow: Node2D
+var mirror: Node2D          # someone seen in the water
 var hits := 3
 var beat := 0.0              # how hard a drum was just struck
 
@@ -29,6 +30,10 @@ func setup(k: String, a: String, p: Vector2, id: String) -> void:
 	glow.material = m
 	glow.draw.connect(_draw_glow)
 	add_child(glow)
+	if arg == "apollo" and k == "person":
+		mirror = Node2D.new()
+		mirror.draw.connect(func() -> void: Figure.stand(mirror, "apollo", t, face, main.ui.speaker == "apollo"))
+		add_child(mirror)
 	z_index = 1 if kind in ["person", "bench"] else 2
 
 
@@ -103,6 +108,10 @@ func _draw() -> void:
 		"person" when arg == "orpheus": _orpheus()
 		"person" when arg == "coyote": _coyote()
 		"drum": _drum(Vector2.ZERO, beat)
+		"person" when arg == "apollo": _apollo()
+		"person" when arg == "narcissus":
+			Figure.stand(self, arg, t, 1.0, main.ui.speaker == arg)
+			_ripples(Vector2(48, 2), 46)
 		"person": Figure.stand(self, arg, t, face, main.ui.speaker == arg)
 		"tablet": _tablet()
 		"power": _power()
@@ -310,6 +319,27 @@ func _coyote() -> void:
 	for k: int in [0, 1]:
 		var a := absf(sin(t * TAU + k * PI * 0.5))
 		Ink.limb(self, Vector2(face * 4, -50), Vector2(face * (30 + k * 14), -54 - a * 16), 5, 3.4, Color("b9793f"), LINE)
+
+
+func _ripples(p: Vector2, w: float) -> void:
+	for k in 3:
+		var f := fposmod(t * 0.35 + k / 3.0, 1.0)
+		draw_polyline(Ink.oval(p, w * f + 2, 7 * f + 1, 0.0, 30), Color(0.9, 0.98, 1.0, 0.7 * (1.0 - f)), 2.0, true)
+
+
+## He is not here. He is where the water ends, on the other side of it, upside down.
+func _apollo() -> void:
+	z_index = 4
+	var near := clampf(1.0 - absf(main.player.m.pos.x - pos.x) / 700.0, 0.0, 1.0)
+	Ink.glow(self, Vector2(0, 66), 230 + 10 * sin(t), Color(1.0, 0.78, 0.4, 0.35 + 0.4 * near))
+	var bob := Vector2(0, 3 + 1.5 * sin(t * 1.3))
+	draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(0, 1), bob))
+	mirror.position = bob
+	mirror.scale = Vector2(1, -1)
+	mirror.modulate = Color(1, 1, 1, 0.55 + 0.45 * near)
+	mirror.queue_redraw()
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_ripples(Vector2(0, 1), 90)
 
 
 func _knot() -> void:

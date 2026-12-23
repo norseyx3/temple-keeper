@@ -57,6 +57,17 @@ func _go() -> void:
 			"map", "satchel", "pause":
 				main.ui.set_mode(what)
 				await _wait(10)
+			"flood":
+				for id: String in load("res://scripts/story.gd").NAMES: g.flags["met_" + id] = true
+				await _wait(20)
+				main.boss.hp = 200.0
+				main.boss._choose()
+				await _wait(110)
+			"ending":
+				for id: String in load("res://scripts/story.gd").NAMES: g.flags["met_" + id] = true
+				main.ui.set_mode("ending")
+				main.ui.end_page = int(p[5])
+				await _wait(110)
 			"shop":
 				g.obols = 180
 				main.ui.set_mode("shop")

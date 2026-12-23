@@ -1,5 +1,14 @@
 # Bloom Below changelog
 
+## v0.6.0: The River That Forgets (2026-12-23)
+- The game can now be finished. New last region, Lethe: a long fall, the near bank, the drowned colonnade and the mouth of the river.
+- New boss, Lethe herself. Halfway through she floods the place, and the people you've met call out their names for you to catch.
+- An ending with Apollo, on the other side of the water, then pages about the festival Sparta really held for Hyacinth. Afterwards you can go back and visit everyone.
+- New people: Narcissus at his pool, and Karpos and Kalamos by the river.
+- Two new foes: the nameless, who sink into the floor and come up behind you, and lost words that drift through walls.
+- The map no longer shrinks as the world grows. It follows you, or the bench you're choosing.
+- Curly hair looks like hair now, not like a hood. Two more torn petals to find.
+
 ## v0.5.0: Leuke, the White Isle (2026-12-23)
 - New region above the dancing floor: Leuke, the island where Pausanias says Achilles and Patroclus live on together. Four rooms, with columns of rising air that carry you.
 - New people: Achilles and Patroclus, Iphis and Ianthe on their wedding day, and Kalais, whose feather you've been wearing.

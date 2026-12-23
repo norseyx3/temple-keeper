@@ -34,6 +34,18 @@ const ALL := {
 		"ink": Color("1a2140"), "rim": Color("fff3d8"), "grass": Color("6d8fb0"), "bloom": Color("ffffff"),
 		"mote": Color("ffffff"), "scene": "heights", "music": "leuke",
 	},
+	"lethe": {
+		"name": "Lethe, the River That Forgets",
+		"sky_top": Color("060b14"), "sky_low": Color("2c5c70"), "fog": Color("6f9fae"),
+		"ink": Color("050a10"), "rim": Color("bfe6ee"), "grass": Color("2a4a58"), "bloom": Color("dff6fb"),
+		"mote": Color("dff6fb"), "scene": "drowned", "music": "lethe",
+	},
+	"thread": {
+		"name": "The Thin Place",
+		"sky_top": Color("241436"), "sky_low": Color("f0a860"), "fog": Color("ffd9a0"),
+		"ink": Color("140c1e"), "rim": Color("ffd98a"), "grass": Color("6a4a8a"), "bloom": Color("a98bff"),
+		"mote": Color("ffe9b0"), "scene": "meadow", "music": "thread",
+	},
 	"flower": {
 		"name": "Tamoanchan, House of Flowers",
 		"sky_top": Color("062025"), "sky_low": Color("2f9a78"), "fog": Color("62c79a"),

@@ -92,7 +92,7 @@ func _input(e: InputEvent) -> void:
 
 
 func paused() -> bool:
-	return mode in ["map", "shop", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
+	return mode in ["map", "shop", "ending", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
 
 
 func talking() -> bool:
@@ -103,6 +103,7 @@ func lines_up() -> bool:
 	return mode != "play"
 
 
+var map_at := Vector2.ZERO     # what the map is centred on
 var rumour := ""             # the last one bought
 
 
@@ -138,6 +139,8 @@ func _next_line() -> void:
 			"map":
 				G.has_map = true
 				say_small("Press [map] to open the map")
+			"end":
+				on_done = func() -> void: main.finale()
 			"charm":
 				var cid := cmd[1]
 				var then := on_done
@@ -309,13 +312,20 @@ func _controls(dt: float) -> void:
 			if _hit("pause"):
 				if mode == "pause": set_mode("play")
 				elif mode == "options": set_mode(back_to)
+		"ending":
+			if mode_t > 1.6 and (_hit("yes") or _hit("jump") or _hit("attack")):
+				end_page += 1
+				mode_t = 0.0
+				Sfx.play("page", 0.5)
+				if end_page >= Story.ENDING.size() + 1:
+					main.after_ending()
 		"credits":
 			if mode_t > 0.3 and (_hit("yes") or _hit("pause")):
 				set_mode("title")
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "apollo": 0.9, "narcissus": 1.15, "karpos": 1.2, "kalamos": 0.98, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -475,9 +485,18 @@ func _paint() -> void:
 		"satchel": _satchel()
 		"pause", "options": _menu()
 		"credits": _credits()
+		"ending": _ending()
 
 
 func _hud() -> void:
+	if main.murk > 0.01:      # the river, up to the eyes
+		var m: float = main.murk
+		board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.10, 0.28, 0.36, 0.42 * m))
+		for k in 5:
+			var pts := PackedVector2Array()
+			for i in 33:
+				pts.append(Vector2(i * 40.0, 90.0 + k * 140.0 + 16.0 * sin(i * 0.5 + t * (1.0 + 0.2 * k) + k * 2.0)))
+			board.draw_polyline(pts, Color(0.8, 0.96, 1.0, 0.12 * m), 3.0, true)
 	# Memory: an amphora that fills
 	var c := Vector2(62, 62)
 	board.draw_circle(c, 33, Foe.LINE, true, -1.0, true)
@@ -569,19 +588,21 @@ func _menu() -> void:
 
 
 func _talk() -> void:
-	var r := Rect2(190, 500, 900, 176)
+	# At the end the other person is under the ground, so the words go above
+	var o := -440.0 if main.room_id == "thin" else 0.0
+	var r := Rect2(190, 500 + o, 900, 176)
 	panel(r)
 	if speaker != "":
-		board.draw_circle(Vector2(272, 588), 62, Color("1d1740"), true, -1.0, true)
-		board.draw_arc(Vector2(272, 588), 62, 0, TAU, 60, GOLD, 2.0, true)
-		board.draw_set_transform(Vector2(270, 594), 0.0, Vector2(2.35, 2.35))
+		board.draw_circle(Vector2(272, 588 + o), 62, Color("1d1740"), true, -1.0, true)
+		board.draw_arc(Vector2(272, 588 + o), 62, 0, TAU, 60, GOLD, 2.0, true)
+		board.draw_set_transform(Vector2(270, 594 + o), 0.0, Vector2(2.35, 2.35))
 		var who: Dictionary = Figure.CAST[speaker]
 		Figure.head(board, who, Vector2.ZERO, t, shown < talk_text.length())
 		board.draw_set_transform(Vector2.ZERO)
-	text(Vector2(364, 540), talk_name, 25, GOLD, 0, 0.0, title_font)
-	para(Vector2(364, 554), talk_text, 21, PALE, 690, 0, int(minf(shown, 9999)))
+	text(Vector2(364, 540 + o), talk_name, 25, GOLD, 0, 0.0, title_font)
+	para(Vector2(364, 554 + o), talk_text, 21, PALE, 690, 0, int(minf(shown, 9999)))
 	if shown >= talk_text.length():
-		var y := 652 + sin(t * 5) * 3
+		var y := 652 + o + sin(t * 5) * 3
 		board.draw_colored_polygon(PackedVector2Array([Vector2(1050, y), Vector2(1066, y), Vector2(1058, y + 10)]), GOLD)
 
 
@@ -621,8 +642,19 @@ func _map() -> void:
 		if World.rooms.has(id):
 			var r: Dictionary = World.rooms[id]
 			box = box.merge(Rect2(r.x, r.y, r.w, r.h))
-	s = minf(s, minf(1180.0 / box.size.x, 560.0 / box.size.y))
-	var off := Vector2(640, 390) - box.get_center() * s
+	# Never so small that rooms can't be told apart: past that, the map follows you
+	s = maxf(2.5, minf(s, minf(1180.0 / box.size.x, 560.0 / box.size.y)))
+	var focus: Vector2 = Vector2(here.x, here.y) + main.player.m.pos / Grid.T
+	var stops: Array[String] = main.benches()
+	if main.player.resting and stops.size() > 1:
+		var b: Dictionary = World.rooms[stops[clampi(pick, 0, stops.size() - 1)]]
+		focus = Vector2(b.x + b.w * 0.5, b.y + b.h * 0.5)
+	for a in 2:
+		var half := [590.0, 280.0][a] / s as float
+		if box.size[a] <= half * 2.0: focus[a] = box.get_center()[a]
+		else: focus[a] = clampf(focus[a], box.position[a] + half, box.end[a] - half)
+	map_at = focus if mode_t < 0.05 else map_at.lerp(focus, 0.18)
+	var off := Vector2(640, 390) - map_at * s
 	for id: String in G.visited:
 		if not World.rooms.has(id):
 			continue
@@ -745,6 +777,39 @@ func _shop() -> void:
 	if rumour != "":
 		para(Vector2(330, 530), "\"" + rumour + "\"", 19, Color("cbb8ff"), 620, 1)
 	text(Vector2(640, 660), small if small_t > 0.0 else keys("[jump]") + " to buy, Esc to leave", 17, PALE if small_t > 0.0 else DIM, 1)
+
+
+var end_page := 0
+
+
+func _ending() -> void:
+	var a := clampf(mode_t * 0.8, 0, 1)
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color("fff1d6"))
+	var dark := Color("3a2358")
+	# Hyacinths grow up from the bottom, more with every page
+	for k in 7 + end_page * 5:
+		var x := 40.0 + fposmod(k * 191.0, 1200.0)
+		var tall := (60.0 + 90.0 * Ink.h(k, 4)) * (1.0 if k < 2 + end_page * 5 else a)
+		board.draw_line(Vector2(x, 722), Vector2(x, 722 - tall), Color("5f9a6a"), 4.0, true)
+		for i in 12:
+			var f := i / 11.0
+			board.draw_circle(Vector2(x + (8.0 - 4 * f) * (1 if i % 2 else -1) + 2 * sin(t * 1.5 + k), 722 - tall * (0.45 + 0.65 * f)), 6.4 - 2 * f, Color("7a5cff").lerp(Color("d49bff"), Ink.h(k, i)), true, -1.0, true)
+	if end_page < Story.ENDING.size():
+		var pg: Array = Story.ENDING[end_page]
+		para(Vector2(290, 230), pg[0], 30, Color(dark, a), 700, 1)
+		text(Vector2(640, 470), pg[1], 17, Color(dark, a * 0.65), 1)
+	else:
+		text(Vector2(640, 110), "Bloom Below", 54, Color(dark, a), 1, 0.0, title_font)
+		var met: Array[String] = []
+		for id: String in Story.NAMES:
+			if id == "hyacinth" or G.flag("met_" + id):
+				met.append(Story.NAMES[id])
+		para(Vector2(240, 160), "with " + ", ".join(met), 23, Color(dark, a), 800, 1)
+		text(Vector2(640, 420), "%d:%02d on the road, %d falls, %d keepsakes of %d" % [int(G.play_time) / 3600, int(G.play_time) / 60 % 60, G.deaths, G.charms.size(), Story.CHARMS.size()], 20, Color(dark, a), 1)
+		text(Vector2(640, 462), "Game by Hya. Code, drawing and sound made with Claude, an AI.", 18, Color(dark, a * 0.8), 1)
+		text(Vector2(640, 500), "The road stays open. You can go back and visit everyone.", 18, Color(dark, a * 0.8), 1)
+	if mode_t > 1.6:
+		text(Vector2(640, 560), keys("[jump]"), 16, Color(dark, 0.5 + 0.3 * sin(t * 4)), 1)
 
 
 func _satchel() -> void:

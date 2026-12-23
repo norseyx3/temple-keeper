@@ -15,8 +15,12 @@ const CAST := {
 	"atthis": {"skin": "d8a783", "hair": "a5552c", "hair_kind": "long", "robe": "4a8f8a", "trim": "e8f5d8", "eyes": "fff2d0", "extras": ["violets"]},
 	"macuil": {"skin": "c4472f", "hair": "17120f", "hair_kind": "long", "robe": "19b089", "trim": "ffd23f", "eyes": "ffffff", "extras": ["feather_crown", "oyohualli"], "size": 1.16},
 	"coyote": {"skin": "b9793f", "hair": "8a5a30", "robe": "c8364f", "trim": "ffd23f", "eyes": "ffffff"},
+	"apollo": {"skin": "d99a5e", "hair": "ffc83a", "hair_kind": "curls", "robe": "fff3d6", "trim": "ffb02e", "eyes": "ffffff", "extras": ["sunrays", "lyre", "red_thread"], "size": 1.14},
+	"narcissus": {"skin": "e2b08c", "hair": "f4e6b0", "hair_kind": "curls", "robe": "f7f2dc", "trim": "ffb03a", "eyes": "fff2d0", "extras": ["sash"]},
+	"karpos": {"skin": "c98a60", "hair": "a8442c", "hair_kind": "curls", "robe": "e2563f", "trim": "8fcf7a", "eyes": "fff2d0", "extras": ["sash"]},
+	"kalamos": {"skin": "8a5c40", "hair": "2c4a34", "hair_kind": "long", "robe": "5f9a5a", "trim": "e8dc9a", "eyes": "fff2d0", "extras": []},
 	"zephyrus": {"skin": "c79a7a", "hair": "7ad0c8", "hair_kind": "long", "robe": "3f8fa8", "trim": "ffd98a", "eyes": "eaffff", "extras": ["wings"], "size": 1.12},
-	"achilles": {"skin": "c08a5e", "hair": "e0a040", "hair_kind": "short", "robe": "b8442f", "trim": "ffe0a0", "eyes": "f0ffe8", "extras": ["bronze", "lyre"], "size": 1.12},
+	"achilles": {"skin": "c08a5e", "hair": "e0a040", "hair_kind": "curls", "robe": "b8442f", "trim": "ffe0a0", "eyes": "f0ffe8", "extras": ["bronze", "lyre"], "size": 1.12},
 	"patroclus": {"skin": "9a643f", "hair": "2a1a16", "hair_kind": "curls", "robe": "e8dcc4", "trim": "b8442f", "eyes": "fff0c0", "extras": ["beard", "sash"], "size": 1.1},
 	"iphis": {"skin": "b97f58", "hair": "3a2018", "hair_kind": "short", "robe": "2f6f9a", "trim": "ffd98a", "eyes": "fff2d0", "extras": ["sash"], "size": 1.04},
 	"ianthe": {"skin": "e0ac84", "hair": "6a2f1c", "hair_kind": "curls", "robe": "f0a63a", "trim": "fff2d0", "eyes": "fff2d0", "extras": ["violets"]},
@@ -134,6 +138,11 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 			var a := -PI * 0.5 + (k - 4) * 0.27 + sin(t * 1.5 + k) * 0.02
 			var fc := [Color("19b089"), Color("ffd23f"), Color("ff5f8a")][k % 3] as Color
 			Ink.blob(ci, Ink.oval(c + Vector2.from_angle(a) * 25, 15, 4.6, a, 12), fc, LINE, 1.4)
+	if "sunrays" in extras:
+		for k in 14:
+			var a := TAU * k / 14 + t * 0.15
+			var l := 27.0 + 5.0 * (k % 2) + 1.5 * sin(t * 3 + k)
+			ci.draw_colored_polygon(PackedVector2Array([c + Vector2.from_angle(a - 0.09) * 18, c + Vector2.from_angle(a) * l, c + Vector2.from_angle(a + 0.09) * 18]), Color("ffd96a"))
 	if "rabbit_ears" in extras:
 		for k: int in [-1, 1]:
 			var a := -PI * 0.5 + k * 0.24 + sin(t * 1.3 + k) * 0.05
@@ -144,10 +153,10 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 			var sw := sin(t * 1.2) * 1.5
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, -8), c + Vector2(0, -16), c + Vector2(12, -8), c + Vector2(11, 6), c + Vector2(9, 24 + sw), c + Vector2(-8, 30 + sw), c + Vector2(-17, 20 + sw)]), 2), hair, LINE, 1.8)
 		"curls":
-			for k in 8:
-				ci.draw_circle(c + Vector2.from_angle(PI * 0.35 + k * 0.42) * 13.5, 6.6, LINE, true, -1.0, true)
-			for k in 8:
-				ci.draw_circle(c + Vector2.from_angle(PI * 0.35 + k * 0.42) * 13.5, 5.2, hair.lightened(0.05 * (k % 2)), true, -1.0, true)
+			for k in 6:
+				ci.draw_circle(c + Vector2.from_angle(PI * 0.72 + k * 0.42) * 13.5, 6.6, LINE, true, -1.0, true)
+			for k in 6:
+				ci.draw_circle(c + Vector2.from_angle(PI * 0.72 + k * 0.42) * 13.5, 5.2, hair.lightened(0.05 * (k % 2)), true, -1.0, true)
 		"bun":
 			ci.draw_circle(c + Vector2(-4, -17), 7.6, LINE, true, -1.0, true)
 			ci.draw_circle(c + Vector2(-4, -17), 6.2, hair, true, -1.0, true)
@@ -171,6 +180,14 @@ static func head(ci: CanvasItem, who: Dictionary, c: Vector2, t: float, _talking
 	match kind:
 		"hyacinth":
 			hyacinth_hair(ci, c, hair, t)
+		"curls":
+			for pass_n in 2:
+				for k in 9:
+					var a := -PI * 1.02 + k * 0.4
+					var q := c + Vector2(cos(a) * 12.5, sin(a) * 11.5 - 1.5)
+					ci.draw_circle(q, 5.8 if pass_n == 0 else 4.5, LINE if pass_n == 0 else hair.lightened(0.10 * (k % 3)), true, -1.0, true)
+			for k in 4:
+				ci.draw_circle(c + Vector2(-7 + k * 5, -8.5 + (k % 2) * 2), 4.2, hair.lightened(0.06 + 0.10 * (k % 2)), true, -1.0, true)
 		"short":
 			Ink.blob(ci, Ink.smooth(PackedVector2Array([c + Vector2(-13, 2), c + Vector2(-13, -10), c + Vector2(-2, -17), c + Vector2(10, -13), c + Vector2(13, -5), c + Vector2(4, -8), c + Vector2(-5, -5), c + Vector2(-9, 1)]), 2), hair, LINE, 1.6)
 		_:

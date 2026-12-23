@@ -82,6 +82,23 @@ class Layer:
 					Ink.limb(self, Vector2(x, y), top, 17, 7, c)
 					for k in 6:
 						Ink.blob(self, Ink.oval(top + Vector2(40 * cos(k * 1.1) + 24, 26 * sin(k * 1.9) - 16), 58, 32, 0.1 * k, 16), c)
+			"drowned":
+				if r < 0.35:      # statues up to the waist in the river, faces worn away
+					var w := 40.0 + 16.0 * Ink.h(i, 5, index)
+					var tall := 230.0 + 130.0 * Ink.h(i, 6, index)
+					Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(x - w * 1.3, y), Vector2(x - w, y - tall * 0.5), Vector2(x - w * 1.1, y - tall * 0.72), Vector2(x - w * 0.3, y - tall * 0.8), Vector2(x + w * 0.3, y - tall * 0.8), Vector2(x + w * 1.1, y - tall * 0.72), Vector2(x + w, y - tall * 0.5), Vector2(x + w * 1.3, y)]), 1), c)
+					Ink.blob(self, Ink.oval(Vector2(x + 5, y - tall * 0.92), w * 0.5, w * 0.62, 0.1, 18), c)
+				else:             # willows trailing in the water
+					var top := Vector2(x + 24, y - 330.0 - 170.0 * r)
+					Ink.limb(self, Vector2(x, y), top, 18, 8, c)
+					for k in 5:
+						Ink.blob(self, Ink.oval(top + Vector2((k - 2) * 36.0, 12.0 * absf(k - 2)), 46, 34, 0.0, 16), c)
+					for k in 17:
+						var side := (k - 8) / 8.0
+						var a := top + Vector2(side * 104.0, 6.0 + 26.0 * side * side)
+						var l := 90.0 + 190.0 * Ink.h(i, k, index)
+						var b := a + Vector2(side * 16.0 + 8.0 * sin(k * 2.0), l)
+						draw_colored_polygon(PackedVector2Array([a + Vector2(-9, 0), a + Vector2(9, 0), a.lerp(b, 0.6) + Vector2(6 + side * 5, 0), b, a.lerp(b, 0.6) + Vector2(-6 + side * 5, 0)]), c)
 			"heights":
 				if r < 0.45:      # banks of cloud with sun on top
 					var top := y - 90.0 - 260.0 * Ink.h(i, 5, index)

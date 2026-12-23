@@ -6,6 +6,7 @@ const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
 	"orpheus": "Orpheus", "kalais": "Kalais", "inspector": "The Inspector",
+	"apollo": "Apollo", "narcissus": "Narcissus", "karpos": "Karpos", "kalamos": "Kalamos",
 	"zephyrus": "Zephyrus", "achilles": "Achilles", "patroclus": "Patroclus", "iphis": "Iphis", "ianthe": "Ianthe",
 	"hermaphroditus": "Hermaphroditus",
 	"macuil": "Macuilxochitl", "coyote": "Old Coyote",
@@ -59,6 +60,15 @@ const CHARMS := {
 		"myth": "Orpheus sat in shady groves and sang of his longing for Kalais.", "src": "Phanocles, fragment 1"},
 }
 
+## The last pages: words, and where they come from.
+const ENDING := [
+	["They say he wrote his grief on the flower. Look closer. It was never a cry. It was a name, over and over, so that he couldn't lose it.", "Ovid, Metamorphoses 10, has the petals marked AI AI. The rest is ours."],
+	["In Sparta they kept three days for him. On the first nobody sang and nobody wore a crown.", "after Athenaeus 4.139, on the Hyakinthia"],
+	["And then they sang. There were dances, and feasts, and girls racing in painted carts, and the whole city went out to see.", "after Athenaeus 4.139"],
+	["On the altar they carved him going up into heaven, a grown man with a beard, and his sister beside him.", "after Pausanias 3.19.4"],
+	["Every spring, something purple comes up through the cold ground, a little earlier than anybody expected.", ""],
+]
+
 ## Stone tablets. The first line is what is carved, the second where it comes from.
 const TABLETS := {
 	"start": ["[left] [right] to walk, [jump] to jump. Hold it to jump higher.", ""],
@@ -85,6 +95,9 @@ const TABLETS := {
 	"leuke": ["A man sent here to be healed came home and said he had seen Achilles living, and Patroclus with him.", "after Pausanias 3.19.13"],
 	"myrmidons": ["Had you no reverence for our many kisses?", "Achilles over Patroclus, after Aeschylus, Myrmidons, a lost play"],
 	"isis": ["Do not be afraid. Bring up the child, whatever it is.", "Isis to the mother of Iphis, after Ovid, Metamorphoses 9"],
+	"narcissus": ["Even here he found a pool, and went on looking.", "after Ovid, Metamorphoses 3, where the pool is the Styx"],
+	"daughter": ["Hard Strife bore painful Toil, and Forgetting, and Hunger, and tearful Sorrows.", "after Hesiod, Theogony 226"],
+	"two": ["You will find a spring to the left of the house of Hades. Do not go near it. Say: I am a child of Earth and starry Heaven. Give me the water of Memory.", "after the gold tablets buried with the dead, 4th century BC"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
 
@@ -280,6 +293,55 @@ static func talk(who: String) -> Array:
 					"Hermaphroditus: Everyone has. It's a bad one, told by somebody who thought two in one must be a punishment. On Cyprus they knew better. They'd put a beard on Aphrodite and throw a party.",
 					"Hermaphroditus: He, she, they, darling, whatever's nearest to hand. Now. Look at the tray."]
 			return ["Hermaphroditus: Everything on the tray fell off the back of a ferry. Have a look."]
+		"narcissus":
+			if not f.call("met_narcissus"):
+				return ["!flag met_narcissus",
+					"Narcissus: Shh. He's just about to say something.",
+					"Hyacinth: That's you.",
+					"Narcissus: Everyone says that. Have you seen how he looks at me? Nobody ever looked at me like that and wanted to know what I thought.",
+					"Hyacinth: What does he think?",
+					"Narcissus: ...He never says. I always go first.",
+					"Hyacinth: You're a flower too, you know. Up there. You come out just before me.",
+					"Narcissus: Do we get on?",
+					"Hyacinth: People plant us in the same pot."]
+			return ["Narcissus: I asked him a question and then I kept quiet. It was awful. I think I heard something, though."]
+		"karpos":
+			if not f.call("met_karpos"):
+				return ["!flag met_karpos",
+					"Karpos: Race you! Oh, sorry, thought you were him. We're always racing. He lets me win and then he denies it.",
+					"Hyacinth: You drowned.",
+					"Karpos: Wind changed. Mouthful of river. One minute I was ahead by a length. Then he came in after me, and I've been cross about it ever since. You were supposed to go HOME, Kalamos.",
+					"Karpos: I'm in the corn now, up there. Fruit, generally. He's the reeds. When it's windy you can hear him telling me off."]
+			if G.wears("reed") and G.wears("fruit"):
+				return ["Karpos: You're wearing us! Both of us! On the same string! Kalamos, look, we're jewellery."]
+			return ["Karpos: Don't drink it. Don't swim in it. Honestly just stay off rivers."]
+		"kalamos":
+			if not f.call("met_kalamos"):
+				return ["!flag met_kalamos",
+					"Kalamos: My father was a river. I grew up thinking water would do as I asked.",
+					"Kalamos: This one doesn't know anyone's father. She'll take your name first, because it's on top. When she does, don't hold on to yours. Hold on to someone else's.",
+					"Hyacinth: Whose?",
+					"Kalamos: Anyone's. How many people have you met, coming down here? They all know who you are. That's a lot of rope."]
+			return ["Kalamos: He did win, that last race. I've told him. I'll deny it if you repeat it."]
+		"apollo":
+			if not f.call("met_apollo"):
+				return ["!flag met_apollo",
+					"Hyacinth: Hello?",
+					"Apollo: ...Don't. Don't do that. I've heard that voice every morning for three thousand years and there's never anyone there.",
+					"Hyacinth: You used to lose the count if I looked back at you while you played. You'd pretend it was a new song.",
+					"Apollo: ...",
+					"Apollo: It WAS a new song.",
+					"Hyacinth: Apollo.",
+					"Apollo: Say it again.",
+					"Hyacinth: Apollo. Apollo, Apollo. I had it all along. I only had to come and find somebody to say it to.",
+					"Apollo: It was my hand. I threw it. I'm a god of medicine and I held you and I couldn't",
+					"Hyacinth: It was the wind. He told me. He's carried this up to you without bending a word, so you can believe it. It was never your hand.",
+					"Apollo: I can't come down there. It's the one place I can't go.",
+					"Hyacinth: I know. So I walked.",
+					"Hyacinth: You've still got your end of the thread?",
+					"Apollo: I never let go of it. Not to sleep. Not once.",
+					"Hyacinth: Then pull.", "!end"]
+			return ["Apollo: Come up, come up. I've got a new song and it goes wrong in the middle.", "Hyacinth: Pull, then.", "!end"]
 		"orpheus":
 			if not f.call("met_orpheus"):
 				return ["!flag met_orpheus", "!charm feather",

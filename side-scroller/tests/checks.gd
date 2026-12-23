@@ -170,7 +170,7 @@ func _run() -> void:
 	ok(not main.player.locked, "you can stand up")
 
 	# The boss: gate shuts, he can be beaten, and what follows happens
-	for b: Array in [["summit", 14, 15, "zephyrus"], ["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
+	for b: Array in [["mouth", 14, 15, "lethe"], ["summit", 14, 15, "zephyrus"], ["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
 		await at(b[0], b[1], b[2])
 		await wait(10)
 		ok(main.fighting and main.grid.gate_shut, "the gate shuts: " + b[3])
@@ -179,6 +179,8 @@ func _run() -> void:
 			if main.boss == null or main.boss.state == "fall":
 				break
 			main.boss.hit(5.0, Vector2.RIGHT)
+			if main.boss.state == "flood" and not main.boss.names.is_empty():
+				main.player.m.pos = main.boss.names[0].p
 			await wait(12)
 		await wait(400)
 		ok(g.flag("boss_" + b[3]) and not main.fighting, "beaten: " + b[3])
@@ -255,6 +257,22 @@ func _run() -> void:
 	ok(main.room_id == "wake" and main.player.resting and not main.busy, "roots carry you to another bench (%s)" % main.room_id)
 	main.player.resting = false
 	main.player.locked = false
+
+	# The end, and back to the title with the road still open
+	await at("thin", 26, 15)
+	await press("up")
+	for i in 90:
+		if main.ui.mode == "ending": break
+		await press("jump")
+		await wait(6)
+	ok(main.ui.mode == "ending" and g.flag("ended"), "Apollo's words lead to the ending")
+	for i in 12:
+		if main.ui.mode == "title": break
+		await wait(100)
+		await press("jump")
+	ok(main.ui.mode == "title" and not main.playing, "the pages lead back to the title")
+	main.playing = true
+	main.player.visible = true
 
 	# Save and load
 	g.saving_on = true

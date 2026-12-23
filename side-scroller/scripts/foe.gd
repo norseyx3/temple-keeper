@@ -68,6 +68,11 @@ func setup(k: String, p: Vector2) -> void:
 		"monarch":
 			hp = 10; hw = 18; tall = 30; worth = 5
 			pos.y -= 24; home = pos
+		"nameless":
+			hp = 25; hw = 16; tall = 58; worth = 9
+		"wisp":
+			hp = 5; hw = 13; tall = 26; worth = 3
+			pos.y -= 24; home = pos
 		"gull":
 			hp = 10; hw = 16; tall = 24; worth = 5
 			pos.y -= 24; home = pos
@@ -86,7 +91,7 @@ func go(s: String) -> void:
 
 
 func rect() -> Rect2:
-	if kind in ["ker", "lantern", "page", "quill", "hummer", "monarch", "gull"]:
+	if kind in ["ker", "lantern", "page", "quill", "hummer", "monarch", "gull", "wisp"]:
 		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
 	if kind == "crawler":
 		var c := pos + up * 11.0
@@ -124,6 +129,8 @@ func tick(dt: float) -> void:
 		"hummer": _hummer(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"monarch": _monarch(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"cempa": _cempa(dt, to)
+		"nameless": _nameless(dt, to)
+		"wisp": _wisp(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"gull": _gull(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"whirl": _whirl(dt, to)
 		"thrower": _thrower(dt, to)
@@ -405,6 +412,44 @@ func _monarch(dt: float, to: Vector2) -> void:
 	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
 
 
+## Someone who drank. It sinks into the floor and comes up behind you.
+func _nameless(dt: float, to: Vector2) -> void:
+	var vx := 0.0
+	touch = 0 if state in ["sink", "under", "rise"] else 1
+	match state:
+		"idle":
+			vx = face * 42.0
+			if ledge_ahead() or grid.hit_x == face: face = -face; vx = 0.0
+			if to.length() < 380 and absf(to.y) < 110 and st > 0.9: go("sink")
+		"sink":
+			if st > 0.4: go("under")
+		"under":
+			# Swim along the floor to just past the player
+			var aim := to.x + signf(to.x) * 70.0
+			face = 1 if aim > 0 else -1
+			vx = face * 330.0
+			if ledge_ahead() or grid.hit_x == face or absf(aim) < 14.0 or st > 1.3: vx = 0.0; go("rise")
+		"rise":
+			face = 1 if to.x > 0 else -1
+			if st > 0.45: go("grab"); Sfx.play("lunge", 0.5, 0.8)
+		"grab":
+			vx = face * 260.0 * maxf(0.0, 1.0 - st / 0.25)
+			if ledge_ahead(): vx = 0.0
+			if st < 0.2 and Rect2(pos.x if face > 0 else pos.x - 62, pos.y - 46, 62, 30).intersects(main.player.hurtbox()):
+				main.player.hurt(1, pos.x)
+			if st > 1.1: go("idle")
+	fall(dt, vx)
+
+
+## A lost word. It goes through walls, slowly, looking for somebody to belong to.
+func _wisp(dt: float, to: Vector2) -> void:
+	var want := (home - pos) * 0.8 + Vector2(cos(t) * 40, sin(t * 1.7) * 30)
+	if to.length() < 420: want = to.normalized() * (105.0 + 35.0 * sin(t * 3.0))
+	vel = vel.lerp(want, dt * 1.8)
+	face = 1 if vel.x > 0 else -1
+	pos += (vel + Vector2(shove, 0)) * dt
+
+
 ## A sea bird. They keep the island clean, and you are not clean.
 func _gull(dt: float, to: Vector2) -> void:
 	match state:
@@ -501,6 +546,8 @@ func hit(dmg: float, dir: Vector2) -> bool:
 		shove = dir.x * 120.0
 		go("hunt")
 		return false
+	if kind == "nameless" and state == "under":
+		return false
 	if kind == "cempa" and state == "idle":
 		Sfx.play("clink", 0.7, 0.9)
 		main.fx.burst(middle(), 6, 220, Color("ffb03a"), 0, 4, 0.3)
@@ -518,7 +565,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a"), "gull": Color("ffffff"), "whirl": Color("dff1fb"), "thrower": Color("e8e4dc")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a"), "gull": Color("ffffff"), "nameless": Color("9fd6e8"), "wisp": Color("dff6fb"), "whirl": Color("dff1fb"), "thrower": Color("e8e4dc")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -560,6 +607,8 @@ func _draw() -> void:
 		"monarch": _draw_monarch()
 		"cempa": _draw_cempa()
 		"gull": _draw_gull()
+		"nameless": _draw_nameless()
+		"wisp": _draw_wisp()
 		"whirl": _draw_whirl()
 		"thrower": _draw_thrower()
 
@@ -876,3 +925,36 @@ func _draw_thrower() -> void:
 	draw_line(ch + Vector2(4, -17), ch + Vector2(9, -17), Color("ff9a5a") if state == "ready" else LINE, 2.4, true)
 	draw_line(Vector2(-6, -52), Vector2(1, -40), LINE, 1.4, true)
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_nameless() -> void:
+	var h := 1.0
+	if state == "sink": h = 1.0 - clampf(st / 0.4, 0, 1)
+	elif state == "under": h = 0.0
+	elif state == "rise": h = clampf(st / 0.35, 0, 1)
+	var c := body(Color("3f7f94"))
+	if h < 0.98:
+		Ink.blob(self, Ink.oval(Vector2(0, -3), 30, 6 + 2 * sin(t * 14), 0.0, 20), c, Color("bfe6ee"), 2.2)
+	if h < 0.05: return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face * (1.25 - 0.25 * h), h))
+	var w := sin(t * 3.0) * 2.0
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-8, -48), Vector2(8, -48), Vector2(12, -24), Vector2(17 + w, 0), Vector2(6, -5), Vector2(-3, 0), Vector2(-10, -5), Vector2(-17 + w, 0), Vector2(-12, -24)]), 2), c, LINE, 2.4)
+	var reach := 34.0 if state == "grab" and st < 0.3 else 16.0
+	for k in 2:
+		var hand := Vector2(8 + reach, -34 + k * 9 + w)
+		Ink.limb(self, Vector2(3, -43 + k * 3), hand, 4.6, 3, c.lightened(0.1 * k), LINE)
+		for q in 3:
+			draw_line(hand, hand + Vector2(7, -4 + q * 4), c.lightened(0.2), 2.2, true)
+	Ink.blob(self, Ink.oval(Vector2(3, -56), 10, 12, 0.08, 18), body(Color("cfe9ef")), LINE, 2.2)
+	for k in 2:      # features half rubbed out
+		draw_line(Vector2(3 + k * 7, -57), Vector2(3 + k * 7, -48 + 3 * sin(t * 2 + k)), Color("6a9db0", 0.8), 2.4, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_wisp() -> void:
+	draw_circle(Vector2.ZERO, 24 + 2 * sin(t * 5), Color(0.8, 0.95, 1.0, 0.16), true, -1.0, true)
+	for k in 5:
+		draw_circle(-vel * 0.03 * k + Vector2(0, 3 * sin(t * 4 + k)), 9.0 - 1.5 * k, body(Color(0.75, 0.92, 0.97, 0.9 - 0.16 * k)), true, -1.0, true)
+	var f := ThemeDB.fallback_font
+	var ch: String = "ΑΒΔΕΗΘΚΛΟΣΥΩ"[(int(home.x / Grid.T) + int(home.y / Grid.T)) % 12]
+	draw_string(f, Vector2(-6, 7), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("16303c"))

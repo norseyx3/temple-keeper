@@ -42,6 +42,7 @@ var fallen := {}             # foes beaten since the last rest
 var clock := 0.0
 var winds: Array[Vector3i] = []   # columns of rising air: tile x, top, bottom
 var wind_show := 0.0       # the sideways wind of a fight, for drawing
+var murk := 0.0            # how far the river has covered the screen
 var on_drum := false        # the last blow landed on a drum, which throws you high
 var slow := 1.0
 
@@ -120,6 +121,30 @@ func _bench_in(id: String) -> Vector2:
 	return Vector2(-1, -1)
 
 
+## The last conversation is over: up through the water, and the pages.
+func finale() -> void:
+	player.locked = true
+	G.set_flag("ended")
+	G.save_game()
+	Sfx.play("power")
+	fx.burst(player.m.pos + Vector2(0, -30), 90, 520, Color("ffd98a"), 1, 8, 2.0, -120)
+	fx.ring(player.m.pos + Vector2(0, -30), 420, Color("fff1d6"), 1.4)
+	ui.white = 1.0
+	await get_tree().create_timer(1.6).timeout
+	ui.white = 1.0
+	ui.end_page = 0
+	ui.set_mode("ending")
+
+
+func after_ending() -> void:
+	player.locked = false
+	playing = false
+	player.visible = false
+	enter_room(G.START_ROOM, Vector2(9, 13))
+	Sfx.music("title")
+	ui.open_title()
+
+
 ## A hint about something not yet found, in a room already seen if there is one.
 func rumour() -> String:
 	var seen: Array[String] = []
@@ -195,6 +220,7 @@ func enter_room(id: String, at: Vector2) -> void:
 				grid.put(x, y, Grid.EMPTY)
 	winds.clear()
 	wind_show = 0.0
+	murk = 0.0
 	player.m.wind = 0.0
 	for x in grid.w:
 		for y in grid.h:
@@ -260,6 +286,7 @@ func _make_boss(id: String) -> Foe:
 		"scholiast": return BossScholiast.new()
 		"macuil": return BossMacuil.new()
 		"zephyrus": return BossZephyrus.new()
+		"lethe": return BossLethe.new()
 	return Foe.new()
 
 
@@ -440,7 +467,7 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 			if o.hit(dir):
 				got |= 2
 	for s in shots:
-		if not s.kind in ["seal", "pen", "puddle", "lane", "twister"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
+		if not s.kind in ["seal", "pen", "puddle", "lane", "twister", "surge"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
 			struck[s.id] = true
 			if s.kind == "disc" and is_instance_valid(boss):
 				# This time it goes the other way
@@ -663,21 +690,37 @@ func _tick_disc(s: Dictionary, dt: float) -> void:
 		Sfx.play("clink", 0.6)
 
 
+## A wall of river water that crosses the whole floor. Jump it.
+func surge(x: float, floor_y: float, v: float) -> void:
+	shots.append({"p": Vector2(x, floor_y), "v": Vector2(v, 0), "g": 0.0, "kind": "surge", "t": 0.0, "dead": false, "id": randi()})
+
+
+## A drop of river that drifts after you until it is struck or tires.
+func mist(p: Vector2, v: Vector2) -> void:
+	shots.append({"p": p, "v": v, "g": 0.0, "kind": "mist", "t": 0.0, "dead": false, "id": randi()})
+
+
+func clear_shots() -> void:
+	shots.clear()
+	waves.clear()
+	strokes.clear()
+
+
 ## A small whirlwind that walks along the floor.
 func twister(x: float, floor_y: float, v: float) -> void:
 	shots.append({"p": Vector2(x, floor_y), "v": Vector2(v, 0), "g": 0.0, "kind": "twister", "t": 0.0, "dead": false, "id": randi()})
 
 
 ## A strip of floor that glows, then bursts into flower and flame.
-func lane(x: float, floor_y: float, w: float, wait: float) -> void:
-	shots.append({"p": Vector2(x, floor_y), "v": Vector2.ZERO, "g": 0.0, "kind": "lane", "t": 0.0, "dead": false, "id": randi(), "w": w, "wait": wait})
+func lane(x: float, floor_y: float, w: float, wait: float, wet := false) -> void:
+	shots.append({"p": Vector2(x, floor_y), "v": Vector2.ZERO, "g": 0.0, "kind": "lane", "t": 0.0, "dead": false, "id": randi(), "w": w, "wait": wait, "wet": wet})
 
 
 func _tick_lane(s: Dictionary, dt: float) -> void:
 	if s.t >= s.wait and s.t - dt < s.wait:
 		Sfx.play("bloom", 0.7)
 		shake(3.0)
-		fx.burst(s.p + Vector2(0, -30), 7, 420, Color("ff5f8a"), 1, 7, 0.6, 500)
+		fx.burst(s.p + Vector2(0, -30), 7, 420, Color("ff5f8a") if not s.wet else Color("dff6fb"), 1 if not s.wet else 0, 7, 0.6, 500)
 	if s.t >= s.wait and s.t < s.wait + 0.2 and Rect2(s.p.x - s.w * 0.5 + 8, s.p.y - 170, s.w - 16, 170).intersects(player.hurtbox()):
 		player.hurt(1, s.p.x)
 	if s.t > s.wait + 0.4:
@@ -717,6 +760,23 @@ func _tick_shots(dt: float) -> void:
 			continue
 		if s.kind == "disc":
 			_tick_disc(s, dt)
+			continue
+		if s.kind == "surge":
+			s.p += s.v * dt
+			if Rect2(s.p.x - 24, s.p.y - 92, 48, 92).intersects(pl.hurtbox()):
+				pl.hurt(1, s.p.x)
+			if s.p.x < arena.position.x - 60 or s.p.x > arena.end.x + 60: s.dead = true
+			continue
+		if s.kind == "mist":
+			var to: Vector2 = pl.m.pos + Vector2(0, -28) - s.p
+			if s.t > 0.5: s.v = (s.v as Vector2).move_toward(to.normalized() * 215.0, 330.0 * dt)
+			s.p += s.v * dt
+			if s.t > 5.5:
+				s.dead = true
+				fx.burst(s.p, 5, 120, Color("dff6fb"), 0, 4, 0.4)
+			elif Rect2(s.p - Vector2(11, 11), Vector2(22, 22)).intersects(pl.hurtbox()):
+				pl.hurt(1, s.p.x)
+				s.dead = true
 			continue
 		if s.kind == "twister":
 			s.p += s.v * dt
@@ -800,9 +860,27 @@ func _tick_coins(dt: float) -> void:
 	coins = coins.filter(func(q: Dictionary) -> bool: return q.t < 25.0)
 
 
+func _draw_geyser(n: Node2D, s: Dictionary, hw: float) -> void:
+	var p: Vector2 = s.p
+	if s.t < s.wait:
+		var k: float = s.t / s.wait
+		Ink.blob(n, Ink.oval(p, hw * (0.4 + 0.6 * k), 7, 0.0, 20), Color(0.75, 0.95, 1.0, 0.35 + 0.5 * k))
+		for q in 4:
+			n.draw_circle(p + Vector2((q - 1.5) * hw * 0.4, -10.0 * k * (1 + q % 2) - 4), 3.0 + 3.0 * k, Color(0.87, 0.97, 1.0, k), true, -1.0, true)
+		return
+	var f: float = clampf((s.t - s.wait) / 0.4, 0.0, 1.0)
+	var up := 185.0 * minf(1.0, f * 6.0) * (1.0 - f * f * 0.5)
+	for q in 3:
+		var w := hw * (1.0 - 0.27 * q)
+		n.draw_colored_polygon(PackedVector2Array([p + Vector2(-w, 0), p + Vector2(-w * 0.55 + 4 * sin(s.t * 40 + q), -up * 0.8), p + Vector2(0, -up - 8), p + Vector2(w * 0.55 + 4 * cos(s.t * 40 + q), -up * 0.8), p + Vector2(w, 0)]), [Color(0.2, 0.5, 0.62, 0.8 * (1 - f)), Color(0.5, 0.8, 0.9, 0.8 * (1 - f)), Color(0.93, 1, 1, 0.9 * (1 - f))][q])
+
+
 func _draw_lane(n: Node2D, s: Dictionary) -> void:
 	var p: Vector2 = s.p
 	var hw: float = s.w * 0.5 - 4.0
+	if s.wet:
+		_draw_geyser(n, s, hw)
+		return
 	if s.t < s.wait:
 		var k: float = s.t / s.wait
 		n.draw_rect(Rect2(p.x - hw, p.y - 170, hw * 2, 170), Color(1.0, 0.75, 0.3, 0.05 + 0.10 * k))
@@ -873,6 +951,16 @@ func _draw_shots() -> void:
 			"disc":
 				n.draw_line(p, p - (s.v as Vector2) * 0.07, Color(1.0, 0.85, 0.5, 0.45), 14.0, true)
 				Figure.discus(n, p, 15, s.t * 16.0, 1.0)
+			"surge":
+				var d := signf(s.v.x)
+				for q in 3:
+					var h := 112.0 - q * 26.0
+					var w := 62.0 - q * 12.0
+					Ink.blob(n, Ink.smooth(PackedVector2Array([p + Vector2(-w * 1.5 * d, 0), p + Vector2(-w * 0.5 * d, -h * 0.55), p + Vector2(0, -h * 0.95), p + Vector2(w * 0.75 * d, -h + 6 * sin(s.t * 12)), p + Vector2(w * 0.55 * d, -h * 0.7), p + Vector2(w * 0.35 * d, -h * 0.35), p + Vector2(w * 0.6 * d, 0)]), 2), [Color("1d4a5e"), Color("4f9db4"), Color("cdeef6")][q], Foe.LINE if q == 0 else Color(0, 0, 0, 0), 2.4)
+			"mist":
+				n.draw_circle(p, 21 + 2 * sin(s.t * 7), Color(0.8, 0.95, 1.0, 0.2), true, -1.0, true)
+				Ink.blob(n, Ink.oval(p, 11, 13, 0.0, 16), Color("bfe6ee"), Color("1d4a5e"), 2.4)
+				n.draw_circle(p + Vector2(-3, -4), 3, Color.WHITE, true, -1.0, true)
 			"twister":
 				var k: float = minf(1.0, s.t / 0.35)
 				for q in 9:
