@@ -31,7 +31,7 @@ const DATA := {
 	},
 	"achilles": {
 		"name": "Achilles", "kind": "Hero", "role": "Tank", "title": "Best of the Greeks", "pantheon": "Greek", "model": "achilles", "top": 11.7, "eye": 9.6,
-		"color": Color(0.95, 0.45, 0.35), "hp": 375, "speed": 6.3, "h": 2.1, "r": 0.5, "head_r": 0.25,
+		"color": Color(0.95, 0.45, 0.35), "hp": 400, "speed": 6.3, "h": 2.1, "r": 0.5, "head_r": 0.25,
 		"range": 3.0, "faith": 1600,
 		"fire": {"name": "Spear Thrust", "rate": 0.55, "dmg": 48, "reach": 4.4, "cone": 28.0, "text": "A long thrust that hits everyone in line."},
 		"alt": {"name": "Bronze Shield", "cd": 0.0, "hold": true, "text": "Hold to block attacks from the front. The shield mends when lowered."},

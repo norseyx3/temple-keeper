@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.3.1 (2026-12-23 17:02 UTC): Lobby fix
+- Fixed: Change hero in the lobby started a match against bots instead of taking the hero.
+- Achilles has 400 health, and Persephone's roots hurt more.
+- A new test clicks through every screen with real mouse and key events before each release.
+
 ## v0.3.0 (2026-12-23 16:56 UTC): The mouse works, and F1
 - Fixed: moving the mouse did not turn the camera. An invisible full-screen panel was swallowing the mouse.
 - F1 in a match shows your hero's abilities, with keys and cooldowns. The match goes on behind it; F1 or Esc closes it.

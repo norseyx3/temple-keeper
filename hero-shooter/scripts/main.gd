@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.3.0"
+const VERSION := "0.3.1"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -29,6 +29,7 @@ func _ready() -> void:
 	net = Net.new(); net.name = "Net"; net.main = self; add_child(net)
 	net.left.connect(func(why): leave(); friends(why))
 	if OS.has_environment("AGON_NET"): add_child(load("res://tests/net.gd").new()); return
+	if OS.has_environment("AGON_HANDS"): add_child(load("res://tests/hands.gd").new()); title(); return
 	if OS.has_environment("AGON_MOUSE"): add_child(load("res://tests/mouse.gd").new()); return
 	if OS.has_environment("AGON_SHOT"): add_child(load("res://tests/shots.gd").new()); return
 	title()
@@ -58,6 +59,9 @@ func friends(why := "") -> void:
 	picking = Callable()
 	var l := Lobby.open(self)
 	if why: l.old = why; l.draw_all()
+func lobby_pick(h: String) -> void:   # kept here: the lobby screen is gone by the time a hero is chosen
+	var me: Dictionary = net.people.get(multiplayer.get_unique_id(), {})
+	if me: net.ask(me.team, h)
 func to_lobby() -> void:
 	leave(); picking = Callable(); Lobby.open(self)
 

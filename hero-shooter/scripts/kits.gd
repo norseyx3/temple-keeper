@@ -473,7 +473,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if z.has_meta("hit"): return
 				z.set_meta("hit", true)
 				for t in m.foes(f.team):
-					if z.inside(t): t.hurt(45.0, f, {"from": at}); t.give("root", 1.7), [["disc", 4.0, Color(0.5, 0.75, 0.35)], ["thorns", 4.0]])
+					if z.inside(t): t.hurt(60.0, f, {"from": at}); t.give("root", 1.7), [["disc", 4.0, Color(0.5, 0.75, 0.35)], ["thorns", 4.0]])
 		["persephone", "q"]:
 			Fx.petals(m, f.center(), f.d.color, 90, 9.0); Fx.ring(m, f.global_position, 18.0, Color(0.7, 1, 0.6)); Sfx.at(m, "spring", f.global_position, 5)
 			for t: Fighter in m.fighters:

@@ -106,7 +106,7 @@ func _room() -> void:
 	if hosting: side.add_child(Look.button("Start the match", net.start, 28, 380))
 	elif net.running: side.add_child(Look.button("Join the fight", net.enter, 28, 380))
 	else: side.add_child(Look.label("The host starts the match.", 20, Look.CREAM))
-	side.add_child(Look.button("Change hero", func(): main.pick = mine.hero; main.picking = func(h): net.ask(mine.team, h); main.select(), 20, 380))
+	side.add_child(Look.button("Change hero", func(): main.pick = mine.hero; main.picking = main.lobby_pick; main.select(), 20, 380))
 	side.add_child(Look.button("Switch sides", _switch.bind(mine), 20, 380))
 	var ids: Array = [""] + (Maps.KOTH if net.rules.mode == "koth" else Maps.FLASH)
 	var opts := [
