@@ -46,6 +46,8 @@ const VOICES := {
 		"unpaid": ["Payday: %d follower(s) went unpaid. They're sulking. Dig more gold.", "Payday: %d follower(s) got nothing. Faith should be its own reward, but apparently not."],
 		"brawl": ["Unhappy followers are brawling! Entertaining, but feed, house and pay them, or bring Zeus near.", "A brawl! Zeus would watch, but fix their food, beds or pay before they leave."],
 		"content": ["All your followers are content. Suspicious.", "Nobody needs anything. Enjoy it while it lasts."],
+		"eulogy": ["%d followers gave their lives this level. Zeus has already forgotten them.", "%d followers were spent this level. Money well spent.",
+			"In memory of %d followers, whose names nobody wrote down."],
 		"prayer_feast": ["You grant a feast. They eat like they've never seen food. Bless them, they're simple."],
 		"prayer_healing": ["You heal every follower. They'll only get hurt again, but fine."],
 		"prayer_courage": ["You grant courage. Everyone fights with Divine Favor for 20s, briefly forgetting they're expendable."],

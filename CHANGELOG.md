@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.310: A eulogy, of sorts (iteration)
+- **A eulogy, of sorts:** if you lost or sacrificed followers, the end screen says so in Zeus's voice: "12 followers gave their lives this level. Zeus has already forgotten them." or "In memory of 12 followers, whose names nobody wrote down."
+
 ## v0.4.309: Nothing Personal (iteration)
 - **New achievement, Nothing Personal (25 in all):** sacrifice 5 of your own followers in one level. Icon slot `achievement_sacrifice` is listed in ART_SPEC.md.
 - **Codex:** a Sacrifice entry under Followers.

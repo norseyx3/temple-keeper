@@ -4358,6 +4358,13 @@ func _show_end_screen() -> void:
 		hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 		box.add_child(hl)
+	var lost_n := int(stats.get("followers_lost", 0)) + int(stats.get("sacrificed", 0))
+	if lost_n > 0:   # (v0.4.310) a eulogy, of sorts
+		var eu := Label.new()
+		eu.text = Gods.line("eulogy", [lost_n])
+		eu.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		eu.add_theme_color_override("font_color", Color(0.65, 0.65, 0.7))
+		box.add_child(eu)
 	var rem := fallen_text()
 	if rem != "":
 		var rl := Label.new()
