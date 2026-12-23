@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.285: Restart level (iteration)
+- **Restart level:** the pause menu has a "Restart level" button that starts the same level over (same map, biome, challenge or seed). It asks for a second click within 3 seconds, so a slip of the mouse can't throw a game away.
+
 ## v0.4.284: Game clock (iteration)
 - **Game clock:** the side panel now shows how long the level has run (minutes:seconds, game time) next to Payday, handy for challenges, Today's temple and chasing fastest wins.
 

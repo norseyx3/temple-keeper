@@ -153,6 +153,7 @@ func setup(g: Node) -> void:
 						_pause_menu.visible = get_tree().paused))],
 			["Help (F1)", func(): game.toggle_help()],
 			["Options", func(): _open_options()],
+			["Restart level", func(): _confirm_restart()],
 			["Title screen", func(): game.to_title()]]:
 		var b := Button.new()
 		b.text = item[0]
@@ -160,6 +161,8 @@ func setup(g: Node) -> void:
 		b.custom_minimum_size = Vector2(0, 38)
 		b.add_theme_font_size_override("font_size", 18)
 		b.pressed.connect(item[1])
+		if item[0] == "Restart level":
+			b.name = "RestartButton"
 		_pause_menu.add_child(b)
 	get_parent().add_child.call_deferred(_pause_menu)
 	_speed_label = Label.new()
@@ -356,6 +359,18 @@ func _open_options() -> void:
 
 ## Five save slots (v0.4.239): pick one to save into or load from.
 ## Every message this game, newest at the bottom (v0.4.256).
+## Restart asks twice so a slip of the mouse can't throw away a game (v0.4.285).
+func _confirm_restart() -> void:
+	var b: Button = _pause_menu.get_node_or_null("RestartButton")
+	if b and b.text != "Click again to restart":
+		b.text = "Click again to restart"
+		get_tree().create_timer(3.0, true).timeout.connect(func():
+			if is_instance_valid(b):
+				b.text = "Restart level")
+		return
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
 func _open_history() -> void:
 	_pause_menu.visible = false
 	var panel := PanelContainer.new()
