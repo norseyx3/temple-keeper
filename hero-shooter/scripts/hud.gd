@@ -96,7 +96,7 @@ func txt(at: Vector2, s: String, size: int, c: Color, align := 0, fnt: Font = nu
 	if shadow: draw_string(ff, at + Vector2(1.5, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.7 * c.a))
 	draw_string(ff, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
 
-func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team else Color(1.0, 0.42, 0.36)
+func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team else Look.foe().lightened(0.12)
 
 func _draw() -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f): return
@@ -153,6 +153,11 @@ func _marker() -> void:
 	if dist > 8.0: txt(s + Vector2(0, 34), "%d m" % int(dist), 14, c, 1)
 
 func _people(cam: Vector3) -> void:
+	var near: Fighter = null; var best := 110.0   # only whoever you look at is named, so names never pile up
+	for o in m.fighters:
+		if o == f or not o.alive: continue
+		var q := _spot(o.center())
+		if q != Vector2.INF and q.distance_to(size * 0.5) < best: best = q.distance_to(size * 0.5); near = o
 	for o in m.fighters:
 		if o == f or not o.alive: continue
 		var friend: bool = o.team == f.team
@@ -163,15 +168,15 @@ func _people(cam: Vector3) -> void:
 		var r := cam.distance_to(head)
 		if not friend and r > 40.0 and not f.has("hunt"): continue
 		var w := clampf(900.0 / maxf(r, 6.0), 34.0, 96.0)
-		var aimed: bool = q.distance_to(size * 0.5) < 130.0 or r < 9.0
+		var aimed: bool = o == near
 		if friend:
 			var low: bool = o.hp / o.max_hp < 0.5
-			if f.d.role == "Support" or aimed or low: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 6), o, Color(0.45, 0.85, 1) if not low else Color(1, 0.75, 0.3))
+			if (f.d.role == "Support" and o.hp < o.max_hp) or aimed or low: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 6), o, Color(0.45, 0.85, 1) if not low else Color(1, 0.75, 0.3))
 			var tri := PackedVector2Array([q + Vector2(-6, -9), q + Vector2(6, -9), q + Vector2(0, -2)])
 			if Rect2(Vector2.ZERO, size).grow(200).has_point(q): draw_colored_polygon(tri, Color(0.4, 0.75, 1, 0.9))
 			if aimed: txt(q + Vector2(0, -14), o.d.name, 14, Color(0.75, 0.9, 1), 1)
 		else:
-			_bar(q - Vector2(w * 0.5, 0), Vector2(w, 7), o, Color(1, 0.35, 0.3))
+			if aimed or o.hp < o.max_hp: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 7), o, Look.foe())
 			if aimed: txt(q + Vector2(0, -8), o.d.name, 14, Color(1, 0.75, 0.7), 1)
 	for z in m.get_children():   # Persephone's way back
 		if z is Zone and f.vars.get("seed") == z: var q := _spot(z.global_position + Vector3.UP); if q != Vector2.INF: txt(q, "Return  %.0f" % z.life, 14, Color(1, 0.55, 0.65), 1)
@@ -236,7 +241,7 @@ func _aim() -> void:
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
 	var y := 70.0
 	for n in ST:
-		if f.has(n): txt(c + Vector2(0, y + 60), "%s  %.1f" % [{"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, ST[n]) if n == "hunt" else ("Untouched" if n == "invuln" and f.hero != "achilles" else ST[n]), f.st[n][0]], 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
+		if f.has(n) and (f.st[n][0] > 0.7 or n in Fighter.HARM): txt(c + Vector2(0, y + 60), ("%s" if f.st[n][0] <= 0.7 else "%s  %.1f") % ([{"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, ST[n]) if n == "hunt" else ("Untouched" if n == "invuln" and f.hero != "achilles" else ST[n]), f.st[n][0]].slice(0, 1 if f.st[n][0] <= 0.7 else 2)), 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
 	if f.has("ink"):
 		for i in 7: var a := i * 2.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a * 1.3) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
 

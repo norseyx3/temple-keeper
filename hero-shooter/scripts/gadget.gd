@@ -31,7 +31,7 @@ func setup(f: Fighter, what: String, at: Vector3, yaw: float) -> void:
 		if not Fx.off:
 			var b := FighterModel.new(); add_child(b); b.setup("loki", Heroes.DATA.loki.h, float(Heroes.DATA.loki.top) / 16.0)
 			var foe: bool = match_.me != null and team != match_.me.team
-			b.set_rim(Color(0.95, 0.2, 0.15) if foe else Color(0.1, 0.16, 0.28)); b.thin_out(not foe)
+			b.set_rim(Look.foe() if foe else Look.FRIEND, 1.0 if foe else 0.5); b.thin_out(not foe)
 			b.tree.active = false; b.ap.play(b.clip("walk"))
 	else:
 		var bronze := Color(0.72, 0.5, 0.28); var dark := Color(0.35, 0.28, 0.26)
@@ -42,7 +42,7 @@ func setup(f: Fighter, what: String, at: Vector3, yaw: float) -> void:
 		for s in [-1, 1]:
 			turning.add_child(Fx.block(Vector3(0.12, 0.12, 0.62), dark, Vector3(0.14 * s, -0.04, -0.5))); turning.add_child(Fx.block(Vector3(0.1, 0.1, 0.05), Color(1, 0.6, 0.25), Vector3(0.12 * s, 0.09, -0.31), true))
 			turning.add_child(Fx.block(Vector3(0.08, 0.34, 0.24), bronze, Vector3(0.3 * s, 0.22, 0.12)))
-		Art.swap(self, "sentry")
+		Art.swap(self, "sentry"); Fx.sided(self, f, 0.9, 0.12)
 	scale = Vector3.ONE * 0.1
 	create_tween().tween_property(self, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK)
 

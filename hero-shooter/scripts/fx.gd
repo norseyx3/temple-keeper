@@ -139,6 +139,20 @@ static func disc(r: float, c: Color, _team := 0) -> Node3D:
 	if off: return Node3D.new()
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 12.0, 16.0, 96.0))
 	return _flat(r, m)
+const SIDED := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform vec4 col : source_color = vec4(1.0); uniform float r = 3.0; uniform bool foe = false;
+void fragment(){ vec2 q = (UV * 2.0 - 1.0) * r; q = (floor(q * 12.0) + 0.5) / 12.0; float d = length(q);
+ float edge = step(r - (foe ? 0.24 : 0.12), d) * step(d, r); float bars = foe ? step(0.5, fract((q.x + q.y) * 0.7 - TIME * 0.5)) : 0.0;
+ ALBEDO = col.rgb; ALPHA = max(edge * (foe ? 0.95 : 0.6), step(d, r) * (foe ? 0.16 + 0.12 * bars : 0.08)); }"
+static func sided(on: Node3D, f: Fighter, r: float, up := 0.0) -> void:   # the ground an ability covers: striped with a thick edge when it is a foe's, faint and thin when it is yours
+	if off: return
+	var foe := f.match_.me != null and f.team != f.match_.me.team
+	var m := ShaderMaterial.new(); m.shader = _shader("sided", SIDED); m.set_shader_parameter("col", Look.foe() if foe else Look.FRIEND); m.set_shader_parameter("r", r); m.set_shader_parameter("foe", foe)
+	var n := _flat(r, m); n.position.y += up; on.add_child(n)
+static func side_shot(spin: Node3D, who: Fighter) -> void:   # a foe's shot drags a streak in their colour; a friend's is smaller and quieter than your own
+	if off or who.match_.me == null or who == who.match_.me: return
+	if who.team != who.match_.me.team: spin.add_child(block(Vector3(0.1, 0.1, 1.1), Look.foe(), Vector3(0, 0, 0.75), true))
+	else: spin.scale *= 0.75
 static func point_ring(r: float) -> MeshInstance3D:
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("fill", 0.1); m.set_shader_parameter("px", 96.0)
 	return _flat(r, m)
@@ -178,8 +192,8 @@ static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 # --- particles ---
 static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size; b.material = glow(c); p.mesh = b
-	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size * 0.8; b.material = glow(c, 0.8); p.mesh = b
+	p.amount = maxi(4, int(n * 0.6)); p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
 	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
 	m.add_child(p); p.global_position = at; p.emitting = true
@@ -192,7 +206,7 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	_burst(m, at, c, 14, r * 3.0, 0.16)
 	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
-	mi.material_override = glow(c, 0.35); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.material_override = glow(c, 0.15); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
 static func fire() -> CPUParticles3D:
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
@@ -203,8 +217,8 @@ static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
 static func vapour(r: float, c: Color) -> Node3D:
 	if off: return Node3D.new()
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.45; b.material = glow(c, 0.3); p.mesh = b
-	p.amount = int(r * 9); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.3; b.material = glow(c, 0.16); p.mesh = b
+	p.amount = int(r * 5); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, r * 0.7)
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
@@ -222,7 +236,7 @@ static func flowers(r: float, n: int, c: Color) -> Node3D:
 static func web(r: float) -> Node3D:
 	var o := Node3D.new()
 	if off: return o
-	var c := Color(0.92, 0.88, 1)
+	var c := Color(0.66, 0.62, 0.74)
 	for i in 8:
 		var a := TAU * i / 8.0; var b := block(Vector3(r, 0.04, 0.06), c, Vector3(cos(a), 0, -sin(a)) * r * 0.5 + Vector3.UP * 0.1, true); b.rotation.y = a; o.add_child(b)
 		for k in 3:
@@ -240,6 +254,8 @@ static func thorns(r: float) -> Node3D:
 # --- lines ---
 static func _beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
 	if off or a.distance_to(b) < 0.1: return
+	var eye := m.get_viewport().get_camera_3d()   # a line that starts at your own hand begins a little way out and thinner
+	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 1.6: a += (b - a).normalized() * 1.3; w *= 0.5
 	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
 	_fade(n, secs)
@@ -266,7 +282,7 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.18; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
-	p.amount = 40; p.lifetime = 0.5; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
+	p.amount = 22; p.lifetime = 0.4; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 static func _cone(f: Fighter, reach: float, c: Color) -> void:
@@ -282,7 +298,7 @@ static func _shield(f: Fighter, on: bool) -> void:   # Achilles' raised shield
 	var s = f.get_node_or_null("Shield")
 	if on and s == null:
 		s = Node3D.new(); s.name = "Shield"; f.add_child(s)
-		var x := block(Vector3(1.5, 1.7, 0.08), Color(1, 0.8, 0.45)); x.material_override = glow(Color(1, 0.8, 0.45), 0.28); x.position = Vector3(0, 1.15, -0.95); s.add_child(x)
+		var x := block(Vector3(1.5, 1.7, 0.08), Color(1, 0.8, 0.45)); x.material_override = glow(Look.foe() if f.match_.me and f.team != f.match_.me.team else Color(1, 0.8, 0.45), 0.28); x.position = Vector3(0, 1.15, -0.95); s.add_child(x)
 	if s: s.visible = on and not f.is_player; s.rotation.y = f.cmd.yaw
 
 static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:

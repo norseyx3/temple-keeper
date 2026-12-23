@@ -9,7 +9,7 @@ var meshes: Array[MeshInstance3D] = []
 var mats: Array[StandardMaterial3D] = []
 var rim: ShaderMaterial
 var walk := 0.0
-var flash_t := 0.0
+var flash_t := -1.0
 var tint := {}
 var dead := false
 var friendly := true
@@ -36,10 +36,11 @@ const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9),
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);
-uniform float w = 0.02;
-void vertex(){ vec4 c = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.35, 2.4) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+uniform float w = 0.04;
+void vertex(){ vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec4 c = PROJECTION_MATRIX * v; vec4 far = PROJECTION_MATRIX * (v - vec4(0.0, 0.0, 0.45, 0.0)); c.z = far.z / far.w * c.w;   // pushed back, so only the outer edge shows and not every joint
+ vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.3, 4.5) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 uniform bool thin = false;
-void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERTEX.z < 1.3 + 1.9 * (float(q.x ^ q.y) * 0.5 + float(q.y) * 0.25 + 0.12)) discard; } ALBEDO = col.rgb; }"
+void fragment(){ if (thin && -VERTEX.z < 2.9) discard; ALBEDO = col.rgb; }"
 static var rim_shader: Shader
 
 func setup(model: String, height: float, top: float) -> void:
@@ -54,6 +55,7 @@ func setup(model: String, height: float, top: float) -> void:
 			mat.roughness = 1.0; mat.metallic_specular = 0.1
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
+			_own_light(mat)
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
@@ -104,19 +106,19 @@ func _build_tree() -> void:
 	tree.anim_player = tree.get_path_to(ap)
 	tree.active = true
 
-func set_rim(c: Color) -> void:
+func set_rim(c: Color, thick := 1.0) -> void:
 	if rim_shader == null:
 		rim_shader = Shader.new(); rim_shader.code = RIM
 	rim = ShaderMaterial.new()
 	rim.shader = rim_shader
-	rim.set_shader_parameter("col", c)
+	rim.set_shader_parameter("col", c); rim.set_shader_parameter("w", 0.04 * thick)
 	for m in mats: m.next_pass = rim
 
 func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
 	rim.set_shader_parameter("thin", on)
 	for m in mats:
 		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER if on else BaseMaterial3D.DISTANCE_FADE_DISABLED
-		m.distance_fade_min_distance = 1.3; m.distance_fade_max_distance = 3.2
+		m.distance_fade_min_distance = 2.2; m.distance_fade_max_distance = 2.5
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	for m in meshes: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -218,18 +220,21 @@ func _process(dt: float) -> void:
 	if flash_t > 0.0:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
+	else: flash_t = maxf(flash_t - dt, -1.0)
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
 static func _hold(n: Node3D, tilt: float, much: float) -> void:
 	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
 
-func flash() -> void:
-	if Fx.off: return
-	if flash_t <= 0.0:
-		for m in mats:
-			m.emission_enabled = true; m.emission = Color(1, 0.35, 0.25); m.emission_energy_multiplier = 0.55
-	flash_t = 0.09
+func _own_light(m: StandardMaterial3D) -> void:   # a little light of their own, so nobody is lost in the shade
+	m.emission_enabled = true; m.emission = Color.WHITE; m.emission_texture = m.albedo_texture; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 0.28
+
+func flash() -> void:   # a blink, never a steady glow: under a stream of hits the fighter must still be readable
+	if Fx.off or flash_t > -0.14: return
+	for m in mats:
+		m.emission_enabled = true; m.emission_texture = null; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission = Color(1, 0.85, 0.8); m.emission_energy_multiplier = 0.35
+	flash_t = 0.07
 
 func status(n: String, on: bool) -> void:
 	if n == "hidden":
@@ -246,8 +251,8 @@ func _tints() -> void:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
 		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c, 0.65)
-		m.emission_enabled = c != null
-		if c != null: m.emission = c; m.emission_energy_multiplier = 0.25
+		if c == null: _own_light(m)
+		else: m.emission_texture = null; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission = c; m.emission_energy_multiplier = 0.25
 
 func die(push: Vector3) -> void:
 	dead = true

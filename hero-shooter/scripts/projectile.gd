@@ -23,7 +23,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	if w: from = w.position + w.normal * 0.05
 	p.position = from
 	p.spin = Fx.shot(opts.get("look", "bolt"))
-	p.add_child(p.spin)
+	p.add_child(p.spin); Fx.side_shot(p.spin, who)
 	who.match_.add_child(p)
 	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	p.reset_physics_interpolation()
@@ -35,7 +35,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dictionary) -> Projectile:   # on a guest's screen: flies, but hurts nobody
 	var p := Projectile.new()
 	p.o = opts; p.f = who; p.team = who.team; p.vel = v; p.life = opts.get("life", 2.0) + 0.5; p.seen_only = true
-	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); m.add_child(p)
+	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); Fx.side_shot(p.spin, who); m.add_child(p)
 	if vel_ok(v): p.look_at(from + v, Vector3.UP if absf(v.normalized().y) < 0.98 else Vector3.RIGHT)
 	p.reset_physics_interpolation()
 	return p

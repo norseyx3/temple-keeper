@@ -6,6 +6,9 @@ const GOLD := Color(0.86, 0.73, 0.4)
 const CREAM := Color(0.95, 0.92, 0.82)
 const DIM := Color(0.68, 0.68, 0.66)
 const ROLE_COL := {"Tank": Color(0.45, 0.68, 1.0), "Damage": Color(1.0, 0.55, 0.42), "Support": Color(0.5, 0.92, 0.6)}
+const FRIEND := Color(0.3, 0.66, 1.0)
+const FOES := [["Red", Color(1.0, 0.24, 0.18)], ["Yellow", Color(1.0, 0.9, 0.1)], ["Magenta", Color(1.0, 0.2, 0.9)]]   # the player picks one in Options
+static func foe() -> Color: return FOES[Settings.foe_col % FOES.size()][1]
 static var title_font: Font
 static var font: Font
 static var bold: Font

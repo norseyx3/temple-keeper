@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.11.0"
+const VERSION := "0.12.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -352,12 +352,19 @@ func options(back: Callable) -> void:
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
+	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
 		c.toggled.connect(func(on):
 			Settings.new().set(o[1], on); Settings.apply()
 			if o[1] == "hints" and on: Settings.learned = [])   # teach it all again
 		v.add_child(c)
+	var fc := HBoxContainer.new(); fc.add_theme_constant_override("separation", 14); var fl := Look.label("Foes are marked in", 19); fl.custom_minimum_size.x = 230; fc.add_child(fl); v.add_child(fc)
+	for i in Look.FOES.size():
+		var b := Look.button(Look.FOES[i][0], func(): pass, 17, 96); b.add_theme_color_override("font_color", Look.FOES[i][1]); b.toggle_mode = true; b.button_pressed = i == Settings.foe_col; fc.add_child(b)
+		b.pressed.connect(func():
+			Settings.foe_col = i
+			for o in fc.get_children(): if o is Button: o.button_pressed = o == b
+			if m: for x in m.fighters: m.paint(x))
 	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6)
 	var both := HBoxContainer.new(); both.add_theme_constant_override("separation", 50); both.add_child(v)
 	var keys := VBoxContainer.new(); keys.add_theme_constant_override("separation", 12); keys.add_child(Look.label("Keys", 24, Look.GOLD, Look.bold)); keys.add_child(g); both.add_child(keys)

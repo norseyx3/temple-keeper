@@ -25,6 +25,21 @@ func _ready() -> void:
 				var pal: Fighter = main.m.fighters.filter(func(o): return o.team == 0 and o != main.m.me)[0]
 				for o in main.m.fighters: for b in o.get_children(): if b is Brain: b.set_physics_process(false)
 				pal.global_position = main.m.me.global_position - Basis(Vector3.UP, main.player.yaw).z * float(a[2]); pal.reset_physics_interpolation(); await wait(4)
+			"line":   # line:map : five foes and four friends standing at measured distances
+				seed(3); Settings.mode = "koth"; main.force_map = a[1]; main.begin("pythia"); await run(0.5, "")
+				var mt: Match = main.m; var foes := mt.foes(0); var pals := mt.friends(0).filter(func(o): return o != mt.me)
+				for o in mt.fighters: for b in o.get_children(): if b is Brain: b.free()
+				mt.state = Match.PLAY; mt.open = true
+				for j in 5: mt.swap(foes[j], ["hades", "medusa", "set", "thor", "xochipilli"][j])
+				for j in 4: mt.swap(pals[j], ["achilles", "loki", "ra", "khepri"][j])
+				mt.me.global_position = Vector3(0, 0.1, 13 if a[1] != "two_truths" else 8.6); main.player.yaw = 0.0; main.player.pitch = -0.05
+				for j in 5: foes[j].global_position = mt.arena.floor_at(Vector3([-4, 3, -6.5, 6, 0][j], 1.5, [4, 1, -5, -8, -13][j])) + Vector3.UP * 0.1; foes[j].cmd.yaw = PI
+				for j in 4: pals[j].global_position = mt.arena.floor_at(Vector3([-2, 5, 1.5, -4.5][j], 1.5, [7, 6, -4, -10][j])) + Vector3.UP * 0.1
+				await run(0.4, "")
+				Zone.make(foes[0], mt.arena.floor_at(Vector3(5, 1.5, 0)), 3.5, 9.0, 99.0, func(_z): pass, [["disc", 3.5, Color(1, 0.7, 0.3)], ["vapour", 3.5, Color(1, 0.7, 0.3)]])
+				Zone.make(pals[0], mt.arena.floor_at(Vector3(-5, 1.5, -1)), 3.5, 9.0, 99.0, func(_z): pass, [["disc", 3.5, Color(1, 0.7, 0.3)], ["vapour", 3.5, Color(1, 0.7, 0.3)]])
+				Projectile.launch(foes[1], Vector3(1.5, 1.6, 5), Vector3(-0.4, 0, 1).normalized(), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"}); Projectile.launch(pals[1], Vector3(1.8, 1.8, 6), Vector3(0, 0, -1), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"})
+				await run(0.6, ""); await wait(2)
 			"fall":   # fall:hero : be felled by a dummy and watch it again
 				Settings.mode = "koth"; main.force_map = "asphodel" if a.size() < 3 else ""; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(6.0, a[1])
 				for r in 2:

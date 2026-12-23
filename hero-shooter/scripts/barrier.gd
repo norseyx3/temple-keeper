@@ -17,7 +17,9 @@ func setup(f: Fighter, at: Vector3, yaw: float) -> void:
 	c.shape = b; c.position.y = size.y * 0.5; add_child(c)
 	mesh = MeshInstance3D.new()
 	var m := BoxMesh.new(); m.size = size; mesh.mesh = m; mesh.position.y = size.y * 0.5
-	mesh.material_override = Fx.water(Color(0.25, 0.75, 0.8), 0.5)
+	var foe := match_.me != null and team != match_.me.team   # a foe's wall looks solid, because it stops you; a friend's you can see and shoot through
+	mesh.material_override = Fx.water(Look.foe().lerp(Color(0.25, 0.75, 0.8), 0.35) if foe else Color(0.3, 0.72, 0.95), 0.42 if foe else 0.16)
+	for s in [-1, 1]: mesh.add_child(Fx.block(Vector3(0.06, size.y, 0.52), Look.foe() if foe else Look.FRIEND, Vector3(s * size.x * 0.5, 0, 0), true))
 	add_child(mesh)
 	scale.y = 0.05
 	create_tween().tween_property(self, "scale:y", 1.0, 0.25).set_ease(Tween.EASE_OUT)

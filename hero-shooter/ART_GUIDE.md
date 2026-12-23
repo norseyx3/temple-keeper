@@ -80,7 +80,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - **Attack** is squeezed or stretched to fit the weapon's speed, so only the shape of the swing matters. Current ones last 0.5 to 0.9 seconds. **Melee** lands 0.14 seconds after it starts.
 - **The game smooths between animations by itself,** and adds the leaning, looking up and down, landing and the direction of the legs. You only need the poses.
 - **Paint the back of the right hand and the weapon with care.** They are large on screen. Tiny details on the back of the legs are hardly ever seen.
-- **Outlines and hit flashes** are added by the game: red for foes, and flashes when hurt, stunned or turned to stone. Don't paint an outline.
+- **Outlines and hit flashes** are added by the game: red for foes (or another colour chosen in Options), thin blue for friends, and flashes when hurt, stunned or turned to stone. Don't paint an outline.
 - **Players must know a fighter from 30 metres.** One big shape on the head does most of that: Hades' horns, Hun Batz' feathers, Medusa's snakes.
 - Export with **File > Export > glTF**, format binary `.glb`, scale 16, armature off, the same as the Acolyte.
 
@@ -188,6 +188,8 @@ Make these bright and simple. They cross the screen in under a second, and playe
 ## Floors and walls
 
 `art/tiles/<name>.png`. These are your Temple Keeper tiles, and **nothing here is needed**. Floors and tops are 32x32, walls 32x48, no transparency, and they must repeat without a seam. Any larger size with the same shape works too (64x64, 64x96). One tile covers 2 metres here.
+
+**The game turns tiles down.** Floors and walls lose about half their contrast and some colour, so fighters are always the brightest thing on screen. It does the same to tiles you draw. To see them as painted, switch off **Quiet floors and walls** in Options.
 
 Changing a tile in Agon's folder doesn't touch Temple Keeper. If you want one map to feel different, these cover the most ground:
 

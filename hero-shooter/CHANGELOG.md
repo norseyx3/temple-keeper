@@ -1,5 +1,17 @@
 # Agon changelog
 
+## v0.12.0 (2026-12-23 23:26 UTC): Easy to read
+- **Fights are easier to read.** Hya asked for this.
+  - **Maps are quieter.** Floors and walls have about half the contrast and less colour, and shadows are lighter, so fighters stand out. Options has a switch for it: "Quiet floors and walls".
+  - **Foes have one clean red outline** that stays clear at a distance, instead of red lines at every joint. Friends have a thin blue one.
+  - **Danger areas show whose they are.** Ground covered by a foe's ability is striped with a thick red edge. Your side's is faint blue.
+  - **A foe's shots drag a red streak.** Your friends' shots are smaller.
+  - **A foe's water wall is red and more solid,** because it stops you. Your side's is clear enough to see through.
+  - **Your hands and weapon take up less of the screen,** and Hou Yi's and Atalanta's bows no longer cover the crosshair.
+  - **Clouds, blasts and sparks are thinner and smaller.** Fighters blink when hit instead of glowing red.
+  - **Fewer labels.** Only the fighter you look at is named, and a foe's health bar shows once you look at them or they are hurt.
+- **Options: choose how foes are marked:** red, yellow or magenta, for anyone who finds red hard to see.
+
 ## v0.11.0 (2026-12-23 23:17 UTC): The river and the moon
 - **New King of the Hill map: The Hall of Two Truths.** An Egyptian temple on the river, with obelisks, sandstone galleries and lotus on the water.
 - **New King of the Hill map: The Moon Palace.** Chang'e's home, under a huge moon. Everyone jumps higher and falls slowly there.

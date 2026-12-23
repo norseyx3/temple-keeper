@@ -93,7 +93,7 @@ func _enter(id: String) -> void:   # build an arena, clearing the last one away
 func paint(f: Fighter) -> void:
 	var foe := me != null and f.team != me.team
 	f.body.friendly = not foe
-	f.body.set_rim(Color(0.95, 0.2, 0.15) if foe else Color(0.1, 0.16, 0.28))
+	f.body.set_rim(Look.foe() if foe else Look.FRIEND, 1.0 if foe else 0.5)
 	f.body.first_person(f == me)
 	f.body.thin_out(me != null and f != me and not foe)
 

@@ -14,7 +14,9 @@ static func make(f: Fighter, at: Vector3, radius: float, secs: float, tick: floa
 	z.match_ = f.match_; z.owner_ = f; z.r = radius; z.life = secs; z.every = tick; z.act = fn; z.left = tick
 	f.match_.add_child(z)
 	z.global_position = at
-	for l in looks: z.add_child(Fx.build(l))   # each look is [what, how big, ...]: see Fx.build
+	for l in looks:
+		if l[0] == "disc": Fx.sided(z, f, l[1])   # friend or foe matters more than whose it is
+		else: z.add_child(Fx.build(l))   # each look is [what, how big, ...]: see Fx.build
 	Net.track(z, "zone", [f, at, radius, secs, looks])
 	return z
 

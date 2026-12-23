@@ -4,10 +4,10 @@ extends Node3D
 # where the hands sit for each model: [arm tilt, weapon tilt, offset, left arm always in view]
 const HOLD := {
 	"zeus": [78, -28, Vector3(0.5, -0.62, -0.75), false], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.5, -0.62, -0.62), false],
-	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.24, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
+	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.42, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
 	"polyphemus": [66, -38, Vector3(0.72, -0.8, -0.95), false], "medusa": [84, 0, Vector3(0.36, -0.42, -0.62), true], "siren": [78, 0, Vector3(0.3, -0.46, -0.75), true],
 	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.48, -0.66, -0.75), false], "ah_puch": [62, -40, Vector3(0.48, -0.66, -0.75), false], "camazotz": [70, -36, Vector3(0.42, -0.46, -0.7), true],
-	"chang_e": [68, 0, Vector3(0.44, -0.44, -0.78), false], "hou_yi": [80, 0, Vector3(0.34, -0.46, -0.8), true], "patroclus": [72, -80, Vector3(0.4, -0.44, -0.6), true],
+	"chang_e": [68, 0, Vector3(0.44, -0.44, -0.78), false], "hou_yi": [80, 0, Vector3(0.56, -0.46, -0.8), true], "patroclus": [72, -80, Vector3(0.4, -0.44, -0.6), true],
 	"hephaestus": [70, -36, Vector3(0.56, -0.62, -0.85), false], "ne_zha": [70, -78, Vector3(0.4, -0.44, -0.62), false], "set": [62, -40, Vector3(0.48, -0.66, -0.75), false],
 	"ra": [62, -36, Vector3(0.48, -0.62, -0.78), false], "freya": [64, -40, Vector3(0.46, -0.56, -0.72), false], "loki": [74, 0, Vector3(0.34, -0.4, -0.62), true],
 	"thor": [70, -34, Vector3(0.56, -0.62, -0.85), false], "horus": [64, -62, Vector3(0.46, -0.56, -0.65), true], "khepri": [62, -40, Vector3(0.48, -0.66, -0.75), false],
@@ -77,9 +77,9 @@ func build(who: Fighter) -> void:
 		if a == null: continue
 		a.get_parent().remove_child(a); a.owner = null
 		var hold := Node3D.new(); add_child(hold); hold.add_child(a); arm[side] = hold
-		a.position = Vector3.ZERO; a.rotation = Vector3(deg_to_rad(h[0]), 0, 0); a.scale = Vector3.ONE * k * 0.9
+		a.position = Vector3.ZERO; a.rotation = Vector3(deg_to_rad(h[0]), 0, 0); a.scale = Vector3.ONE * k * 0.74
 		var o: Vector3 = h[2]
-		rest[side] = (o if side == "r" else Vector3(-o.x if o.x > 0.2 else -0.3, o.y, o.z)) + Vector3(0, 0, 0.12)
+		rest[side] = (o if side == "r" else Vector3(-o.x if o.x > 0.2 else -0.3, o.y, o.z)) + Vector3(0.12 if side == "r" else -0.08, -0.05, 0.04)
 		var weapon := a.find_child("weapon", true, false) as Node3D
 		if weapon: weapon.rotation.x = deg_to_rad(-h[0] + h[1])
 		for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):

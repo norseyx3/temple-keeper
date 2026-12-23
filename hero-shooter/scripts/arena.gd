@@ -175,9 +175,28 @@ static func tex(n: String) -> Texture2D:
 	if not tex_cache.has(n): tex_cache[n] = Art.tex("tiles", n)
 	return tex_cache[n]
 
+static var quiet := {}
+static func calm(n: String) -> Texture2D:   # the same tile with its contrast and colour turned down, so fighters are always the loudest thing in view
+	if quiet.has(n): return quiet[n]
+	var src := tex(n)
+	if src == null: return src
+	var i := src.get_image(); i = i.duplicate()
+	if i.is_compressed(): i.decompress()
+	i.clear_mipmaps(); i.convert(Image.FORMAT_RGBA8)
+	var sum := Vector3.ZERO; var px := i.get_width() * i.get_height()
+	for y in i.get_height(): for x in i.get_width(): var c := i.get_pixel(x, y); sum += Vector3(c.r, c.g, c.b)
+	var mean := Color(sum.x / px, sum.y / px, sum.z / px); var lum := mean.get_luminance()
+	var goal := lerpf(lum, 0.34 if "side" in n or "wall" in n or "column" in n else 0.44, 0.65)
+	for y in i.get_height(): for x in i.get_width():
+		var c := i.get_pixel(x, y); var a := c.a
+		c = mean.lerp(c, 0.45); var g := c.get_luminance(); c = Color(g, g, g).lerp(c, 0.6) * (goal / maxf(lum, 0.05)); c.a = a
+		i.set_pixel(x, y, c.clamp())
+	i.generate_mipmaps(); quiet[n] = ImageTexture.create_from_image(i)
+	return quiet[n]
+
 static func mat(n: String, tint := Color.WHITE) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex(n); m.albedo_color = tint
+	m.albedo_texture = calm(n) if Settings.calm and not Fx.off else tex(n); m.albedo_color = tint
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	m.roughness = 1.0; m.metallic_specular = 0.05
 	return m
@@ -415,8 +434,8 @@ func _dress() -> void:   # small things that make each place itself; none of the
 			elif info.get("theme") == "moon" and ch == "c":
 				var l := OmniLight3D.new(); l.position = p + Vector3(0, 4.2, 0); l.omni_range = 9.0; l.light_energy = 1.4; l.light_color = Color(1, 0.7, 0.45); add_child(l)
 				for s in [-1, 1]: add_child(Fx.block(Vector3(0.42, 0.5, 0.42), Color(1, 0.55, 0.3), p + Vector3(s * 1.0, 4.4, 0), true))
-			elif info.get("theme") == "moon" and ch == "." and r0.randf() < 0.07:   # osmanthus, always in flower up here
-				var f := Fx.flowers(0.8, 3, Color(1, 0.86, 0.5)); f.position = p; add_child(f)
+			elif info.get("theme") == "moon" and ch == "." and r0.randf() < 0.03:   # osmanthus, always in flower up here
+				var f := Fx.flowers(0.8, 3, Color(0.72, 0.68, 0.62)); f.position = p; add_child(f)
 			elif info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.3 or q == 0 and ch == "." and r0.randf() < 0.22:
 				var f := Fx.flowers(0.9, 3, Color(0.93, 0.92, 1.0) if q != 0 else [Color(1, 0.6, 0.75), Color(0.7, 0.62, 1), Color(1, 0.88, 0.5)][r0.randi() % 3]); f.position = p; add_child(f)
 			elif info.has("lamps") and (ch == "c" or ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
@@ -443,7 +462,7 @@ func light(i: int, team: int, lit: bool) -> void:
 
 func side_col(team: int) -> Color:   # friends are always blue, foes always red
 	if match_.me == null: return TEAM_COL[team]
-	return TEAM_COL[0] if team == match_.me.team else TEAM_COL[1]
+	return Look.FRIEND if team == match_.me.team else Look.foe()
 
 const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0);
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
@@ -457,7 +476,7 @@ func _light() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
 	sun.light_color = k[2]; sun.light_energy = k[3]
-	sun.shadow_enabled = true; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 0.6
+	sun.shadow_enabled = true; sun.shadow_opacity = 0.7; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 0.6
 	add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
