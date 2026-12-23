@@ -1,0 +1,244 @@
+extends Node
+## Screens: title, hero select, the match, and what shows over it.
+const VERSION := "0.1.0"
+const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
+var ui: CanvasLayer
+var page: Control
+var m: Match
+var player: Player
+var hud: Hud
+var over := false
+var pick := "hyacinthus"
+var stage: Node3D                # the hero on show
+var stage_view: SubViewport
+var turn := 0.0
+var in_menu := true
+var swapping := false
+
+func _ready() -> void:
+	Settings.load_all()
+	Look.ready(); Sfx.ready(self)
+	Look.portraits(self)
+	ui = CanvasLayer.new(); add_child(ui)
+	pick = Settings.hero
+	if OS.has_environment("AGON_SHOT"): add_child(load("res://tests/shots.gd").new()); return
+	title()
+
+func clear() -> void:
+	if page: page.queue_free()
+	page = Control.new(); page.set_anchors_preset(Control.PRESET_FULL_RECT); ui.add_child(page)
+
+func place(c: Control, preset: int, off := Vector2.ZERO) -> Control:
+	page.add_child(c)
+	c.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE)
+	c.position += off
+	return c
+
+func backdrop(dark := 1.0) -> void:
+	var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.color = Color.WHITE; page.add_child(r)
+	var s := ShaderMaterial.new(); s.shader = Fx._shader("sky", "shader_type canvas_item; uniform float dark = 1.0;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+void fragment(){ vec2 g = floor(UV * vec2(240.0, 135.0)); vec2 u = g / vec2(240.0, 135.0); vec3 c = mix(vec3(0.10, 0.11, 0.24), vec3(0.62, 0.34, 0.36), pow(u.y, 1.8)); c = mix(c, vec3(0.95, 0.66, 0.42), smoothstep(0.62, 0.95, u.y) * 0.7);
+ float st = step(0.9965, h(g)) * (1.0 - u.y * 1.5) * (0.6 + 0.4 * sin(TIME * 2.0 + h(g + 3.0) * 20.0)); c += max(st, 0.0);
+ float x = u.x * 14.0; float col = step(0.30, fract(x)) * step(fract(x), 0.72); float hh = 0.70 + 0.04 * sin(floor(x) * 2.4) + step(0.75, h(vec2(floor(x), 2.0))) * 0.14; float cap = step(0.24, fract(x)) * step(fract(x), 0.78) * step(hh - 0.022, u.y) * step(u.y, hh);
+ float temple = max(col * step(hh, u.y), cap); temple = max(temple, step(0.93, u.y)); c = mix(c, vec3(0.09, 0.08, 0.15) + 0.03 * h(g), temple); COLOR = vec4(c * dark, 1.0); }")
+	s.set_shader_parameter("dark", dark); r.material = s
+
+func title() -> void:
+	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	clear(); backdrop()
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.alignment = BoxContainer.ALIGNMENT_CENTER
+	var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	var s := Look.label("Gods, heroes and monsters. Five against five.", 24, Look.CREAM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
+	var gap := Control.new(); gap.custom_minimum_size.y = 34; v.add_child(gap)
+	for k in Match.RULES:
+		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
+		var l := Look.label(Match.RULES[k].text, 16, Color(0.9, 0.86, 0.8)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	for x in [["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
+		var b := Look.button(x[0], x[1], 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
+	place(v, Control.PRESET_CENTER)
+	place(Look.label("v" + VERSION + "  prototype against bots", 15, Look.DIM), Control.PRESET_BOTTOM_LEFT, Vector2(20, -14))
+
+# ---------------------------------------------------------------- hero select
+func select(change := false) -> void:
+	swapping = change
+	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if player: player.locked = false
+	clear(); backdrop(0.45)
+	place(Look.label("Choose your fighter", 44, Look.GOLD, Look.title_font), Control.PRESET_TOP_LEFT, Vector2(50, 34))
+	# the fighter on show
+	var holder := SubViewportContainer.new(); holder.stretch = true; holder.custom_minimum_size = Vector2(620, 640)
+	stage_view = SubViewport.new(); stage_view.own_world_3d = true; stage_view.transparent_bg = true; stage_view.msaa_3d = Viewport.MSAA_4X; holder.add_child(stage_view); Look.light(stage_view)
+	var c := Camera3D.new(); stage_view.add_child(c); c.fov = 32; c.look_at_from_position(Vector3(0, 1.55, 6.0), Vector3(0, 1.3, 0))
+	place(holder, Control.PRESET_CENTER_LEFT, Vector2(20, -20))
+	var words := VBoxContainer.new(); words.name = "Words"; words.custom_minimum_size.x = 760; words.add_theme_constant_override("separation", 7)
+	place(words, Control.PRESET_TOP_LEFT, Vector2(650, 96))
+	# the roster, by role
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 34); row.name = "Row"
+	for role in Heroes.ROLES:
+		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 6); row.add_child(col)
+		col.add_child(Look.label("%s   %d" % [role, Heroes.NEED[role]], 18, Look.ROLE_COL[role], Look.bold))
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); col.add_child(h)
+		for id in Heroes.ORDER:
+			if Heroes.DATA[id].role != role: continue
+			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(88, 96); b.name = id
+			b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.tooltip_text = Heroes.DATA[id].name
+			if change and m:
+				b.disabled = Heroes.DATA[id].role != m.me.d.role
+				for o in m.fighters:
+					if o != m.me and o.team == m.me.team and o.hero == id: b.disabled = true
+			h.add_child(b)
+	place(row, Control.PRESET_CENTER_BOTTOM, Vector2(0, -34))
+	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
+	side.add_child(Look.button("Change to this hero" if change else "Fight", _go, 30, 250))
+	if not change:
+		var d := Look.button("", func(): pass, 18, 250)
+		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
+		d.pressed.connect(func(): Settings.difficulty = (Settings.difficulty + 1) % 3; name_it.call()); name_it.call(); side.add_child(d)
+	side.add_child(Look.button("Back", func(): (resume() if change else title()), 18, 250))
+	place(side, Control.PRESET_TOP_RIGHT, Vector2(-40, 40))
+	if change and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
+	show_hero()
+
+func show_hero() -> void:
+	var d: Dictionary = Heroes.DATA[pick]
+	for b in page.find_child("Row", true, false).find_children("*", "Button", true, false): Look.style(b, b.name == pick)
+	if stage: stage.queue_free()
+	stage = (load("res://art/models/%s.glb" % d.model) as PackedScene).instantiate(); stage_view.add_child(stage)
+	stage.scale = Vector3.ONE * d.h / (d.top / 16.0) * 1.05
+	turn = PI + 0.35
+	var ap: AnimationPlayer = stage.find_child("AnimationPlayer", true, false)
+	for a in ap.get_animation_list():
+		if "idle" in a: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR; ap.play(a)
+	var w := page.find_child("Words", true, false)
+	for c in w.get_children(): c.queue_free()
+	w.add_child(Look.label(d.name, 58, d.color.lightened(0.25), Look.title_font))
+	w.add_child(Look.label("%s.  %s %s, %s.  %d health" % [d.title, d.pantheon, String(d.kind).to_lower(), d.role.to_lower(), d.hp], 20, Look.CREAM))
+	for s in ["fire", "alt", "shift", "e", "q", "passive"]:
+		if not d.has(s): continue
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); w.add_child(h)
+		var k := Look.label("Passive" if s == "passive" else Settings.key_name(s), 16, Look.GOLD, Look.bold); k.custom_minimum_size.x = 66; k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(k)
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); h.add_child(v)
+		var cd := "" if not d[s].has("cd") or d[s].cd <= 0 else "   %d s" % d[s].cd
+		v.add_child(Look.label(d[s].name + cd, 20, d.color.lightened(0.4), Look.bold))
+		var t := Look.label(d[s].text, 17, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 650; v.add_child(t)
+
+func _process(dt: float) -> void:
+	if is_instance_valid(stage): turn += dt * 0.35; stage.rotation.y = turn
+
+func _go() -> void:
+	if swapping:
+		if m.me.hero != pick and not m.swap(m.me, pick): m.notice.emit("You can only change hero at home or while fallen", -1)
+		resume(); return
+	Settings.hero = pick; Settings.save()
+	begin(pick)
+
+# ---------------------------------------------------------------- match
+static func make_roster(hero: String) -> Array:
+	var out := []; var names := BOTS.duplicate(); names.shuffle()
+	var want: Dictionary = Heroes.DATA[hero]
+	out.append([hero, 0, Settings.name])
+	for t in 2:
+		for role in Heroes.ROLES:
+			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role and not (t == 0 and h == hero)); pool.shuffle()
+			for i in Heroes.NEED[role] - (1 if t == 0 and want.role == role else 0): out.append([pool[i], t, names.pop_back()])
+	return out
+
+func begin(hero: String, spectate := false) -> void:
+	leave()
+	clear(); in_menu = false; over = false
+	m = Match.new(); add_child(m)
+	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode)
+	if spectate: return
+	player = Player.new(); m.add_child(player); player.setup(m)
+	hud = Hud.new(); page.add_child(hud); hud.setup(m, player)
+	m.ended.connect(_ended)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func leave() -> void:
+	if hud and is_instance_valid(hud): hud.queue_free()
+	Fx.numbers = Callable()
+	if m: m.queue_free(); m = null; player = null; hud = null
+	get_tree().paused = false
+
+func resume() -> void:
+	in_menu = false; clear()
+	hud = Hud.new(); page.add_child(hud); hud.setup(m, player); player.locked = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func pause() -> void:
+	in_menu = true; player.locked = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10)
+	var t := Look.label("Paused", 44, Look.GOLD, Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
+	for x in [["Back to the fight", resume], ["Change hero", func(): select(true)], ["Options", func(): options(func(): clear(); pause())], ["Leave match", func(): leave(); title()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
+	var p := Look.panel(28); p.add_child(v)
+	place(p, Control.PRESET_CENTER)
+	v.process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _ended(win: int) -> void:
+	over = true; player.locked = false
+	var good := win == m.me.team
+	Sfx.ui("win" if good else "lose", 0.0)
+	await get_tree().create_timer(2.0).timeout
+	if m == null: return
+	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	hud.visible = false
+	var b: Control = load("res://scripts/end_board.gd").new(); b.set("mm", m); page.add_child(b)
+	var t := Look.label("Victory" if good else "Defeat", 76, Look.GOLD if good else Color(0.9, 0.5, 0.45), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 36))
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
+	h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
+	place(h, Control.PRESET_CENTER_BOTTOM, Vector2(0, -50))
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo:
+		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.apply(); Settings.save()
+		if e.keycode == KEY_ESCAPE and m and not over:
+			if in_menu: resume()
+			else: pause()
+	if m and not over and not in_menu and e.is_action_pressed("swap"):
+		if not m.me.alive or m.arena.in_spawn(m.me.global_position, m.me.team): select(true)
+		else: m.notice.emit("You can change hero at home or while fallen", -1)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and m and not in_menu and not over and player and not OS.has_environment("AGON_SHOT"): pause()
+
+# ---------------------------------------------------------------- options
+func options(back: Callable) -> void:
+	clear()
+	if m == null: backdrop(0.5)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9)
+	v.add_child(Look.label("Options", 44, Look.GOLD, Look.title_font))
+	var slide := func(text: String, k: String, lo: float, hi: float, step: float, show: Callable):
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14)
+		var l := Look.label(text, 19); l.custom_minimum_size.x = 230; h.add_child(l)
+		var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = step; s.custom_minimum_size = Vector2(300, 28); s.value = Settings.new().get(k); h.add_child(s)
+		var n := Look.label(show.call(s.value), 19, Look.GOLD); n.custom_minimum_size.x = 70; h.add_child(n)
+		s.value_changed.connect(func(x): Settings.new().set(k, x); n.text = show.call(x); Sfx.vol = Settings.volume)
+		v.add_child(h)
+	slide.call("Mouse speed", "sens", 0.1, 4.0, 0.05, func(x): return "%.2f" % x)
+	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
+	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
+	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Fullscreen (F11)", "fullscreen"]]:
+		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
+		c.toggled.connect(func(on): Settings.new().set(o[1], on); Settings.apply()); v.add_child(c)
+	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 6); v.add_child(g)
+	for a in Settings.ACTIONS:
+		g.add_child(Look.label(a[1], 17))
+		var b := Look.button(Settings.key_name(a[0]), func(): pass, 16, 130)
+		b.pressed.connect(func(): b.text = "Press a key"; _rebind(a[0], b)); g.add_child(b)
+	v.add_child(Look.button("Done", func(): Settings.save(); back.call(), 24, 200))
+	var p := Look.panel(26); p.add_child(v); place(p, Control.PRESET_CENTER)
+
+var binding := ""
+var bind_button: Button
+func _rebind(a: String, b: Button) -> void:
+	await get_tree().process_frame
+	binding = a; bind_button = b
+func _input(e: InputEvent) -> void:
+	if binding == "": return
+	if e is InputEventKey and e.pressed: Settings.binds[binding] = ["key", e.physical_keycode if e.physical_keycode else e.keycode]
+	elif e is InputEventMouseButton and e.pressed: Settings.binds[binding] = ["mouse", e.button_index]
+	else: return
+	get_viewport().set_input_as_handled()
+	Settings.apply(); bind_button.text = Settings.key_name(binding); binding = ""

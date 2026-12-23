@@ -1,0 +1,314 @@
+class_name Fighter
+extends CharacterBody3D
+## A god, hero or monster in the arena. Reads its Cmd every physics tick; Kits holds what each one can do.
+
+signal hurt_by(amount: float, from: Vector3, crit: bool)
+signal dealt(amount: float, crit: bool, kill: bool, target)
+signal healed_other(amount: float)
+signal died(killer)
+
+const GRAVITY := 22.0
+const JUMP := 8.2
+const HARM := ["stun", "sleep", "stone", "charm", "slow", "lure", "root", "ink", "wither", "rot"]
+
+var hero := "zeus"
+var d: Dictionary                # Heroes.DATA[hero]
+var match_: Match
+var team := 0
+var label := ""
+var is_player := false
+var cmd := Cmd.new()
+var last := {}                   # what was held last tick, to spot fresh presses
+
+var hp := 100.0
+var max_hp := 100.0
+var ward := 0.0                  # extra health from wards; fades
+var alive := true
+var respawn_in := 0.0
+var time_dead := 99.0
+var fell_at := Vector3.ZERO
+
+var cds := {"alt": 0.0, "shift": 0.0, "e": 0.0}
+var faith := 0.0
+var fire_cd := 0.0
+var ammo := 0
+var reloading := 0.0
+var draw := 0.0                  # bow draw, 0..1
+var vars := {}                   # free space for Kits
+var st := {}                     # status name -> [seconds left, strength, extra]
+
+var impulse := Vector3.ZERO      # knockback, dies away
+var dash_v := Vector3.ZERO
+var dash_t := 0.0
+var in_water := false
+var since_hurt := 99.0
+var assists := {}                # fighter -> time of last damage to me
+var stats := {"kills": 0, "deaths": 0, "assists": 0, "dmg": 0.0, "heal": 0.0, "blocked": 0.0, "point": 0.0}
+var streak := 0
+var last_kill := -99.0
+
+var body: FighterModel
+var time := 0.0
+
+func setup(m: Match, id: String, t: int, who: String) -> void:
+	match_ = m; team = t; label = who
+	become(id)
+
+func become(id: String) -> void:   # also used to change hero mid-match
+	for c in get_children():
+		if c is CollisionShape3D or c is FighterModel or c.name == "Shield": c.free()
+	hero = id
+	d = Heroes.DATA[id]
+	st.clear(); faith *= 0.3
+	max_hp = d.hp; hp = max_hp
+	ammo = d.fire.get("ammo", 0)
+	collision_layer = 2
+	collision_mask = 1 | Match.barrier_bit(1 - team)
+	floor_max_angle = deg_to_rad(50)
+	floor_snap_length = 0.5
+	var c := CollisionShape3D.new()
+	var s := CapsuleShape3D.new()
+	s.radius = minf(d.r, 0.6); s.height = d.h
+	c.shape = s; c.position.y = d.h * 0.5
+	add_child(c)
+	body = FighterModel.new()
+	add_child(body)
+	body.setup(d.model, d.h, float(d.top) / 16.0)
+	Kits.reset(self)
+
+# --- where things are ---
+func chest() -> Vector3: return global_position + Vector3.UP * d.h * 0.58
+func center() -> Vector3: return global_position + Vector3.UP * d.h * 0.5
+func head_pos() -> Vector3: return global_position + Vector3.UP * head_h()
+func head_h() -> float: return d.h * d.eye / d.top
+func facing() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
+func right() -> Vector3: return Vector3(cos(cmd.yaw), 0, -sin(cmd.yaw))
+func muzzle() -> Vector3: return head_pos() + Vector3.DOWN * 0.22 + right() * 0.28 + facing() * 0.45
+func aim_dir() -> Vector3:
+	var v := cmd.aim_at - muzzle()
+	if v.length() < 1.2: return (Vector3(-sin(cmd.yaw) * cos(cmd.pitch), sin(cmd.pitch), -cos(cmd.yaw) * cos(cmd.pitch)))
+	return v.normalized()
+func move_dir() -> Vector3:
+	var v := right() * cmd.move.x + facing() * cmd.move.y
+	return v.limit_length(1.0)
+
+# --- statuses ---
+func give(n: String, secs: float, power := 1.0, extra = null) -> void:
+	if n in HARM:
+		if has("invuln") or not alive: return
+		if n in ["stun", "sleep", "stone", "charm", "lure"]:
+			dash_t = 0.0; draw = 0.0
+			Kits.interrupt(self)
+	if st.has(n) and st[n][0] > secs and st[n][1] >= power: return
+	st[n] = [secs, power, extra]
+	body.status(n, true)
+func has(n: String) -> bool: return st.has(n)
+func power(n: String, none := 0.0) -> float: return st[n][1] if st.has(n) else none
+func drop(n: String) -> void:
+	if st.erase(n): body.status(n, false)
+func helpless() -> bool: return has("stun") or has("sleep") or has("stone")
+func can_act() -> bool: return alive and not helpless() and not has("charm") and not has("lure")
+
+# --- being hurt and healed ---
+func hurt(amount: float, src = null, info := {}) -> float:
+	if not alive or amount <= 0.0: return 0.0
+	if match_.state != Match.PLAY: return 0.0
+	var from: Vector3 = info.get("from", src.global_position if src is Node3D else global_position)
+	if src is Fighter: amount *= src.power("fury", 1.0)
+	if has("ink"): amount *= 1.25
+	amount *= Match.PACE
+	if has("stone"): amount *= 1.4
+	if has("guard"): amount *= 1.0 - power("guard")
+	if has("invuln"):
+		var back := facing().dot((from - global_position).normalized() * Vector3(1, 0, 1)) < -0.35
+		if hero == "achilles" and back: amount *= 1.0
+		else:
+			if src is Fighter: src.dealt.emit(0.0, false, false, self)
+			Fx.text(match_, head_pos(), "Styx", Color(0.6, 0.8, 1))
+			return 0.0
+	amount = Kits.block(self, amount, from)
+	if amount <= 0.0:
+		if src is Fighter: src.dealt.emit(0.0, false, false, self)
+		return 0.0
+	if has("sleep") and st.sleep[0] < st.sleep[1] - 0.3: drop("sleep")
+	var soak := minf(ward, amount)
+	ward -= soak
+	var real := minf(hp, amount - soak)
+	hp -= amount - soak
+	since_hurt = 0.0
+	if has("immortal") and hp < 1.0: hp = 1.0
+	var done := real + soak
+	hurt_by.emit(done, from, info.get("crit", false))
+	body.flash()
+	if src is Fighter and src != self:
+		assists[src] = time
+		src.stats.dmg += done
+		src.gain_faith(done)
+		src.dealt.emit(done, info.get("crit", false), hp <= 0.0, self)
+	if hp <= 0.0: die(src, info)
+	return done
+
+func heal(amount: float, src = null) -> float:
+	if not alive or has("wither"): return 0.0
+	var real := minf(max_hp - hp, amount)
+	if real <= 0.0: return 0.0
+	hp += real
+	if src is Fighter:
+		src.stats.heal += real
+		if src != self:
+			src.gain_faith(real)
+			src.healed_other.emit(real)
+	return real
+
+func gain_faith(x: float) -> void:
+	if vars.get("ult_t", 0.0) > 0.0: return
+	faith = minf(100.0, faith + 100.0 * x / float(d.faith))
+
+func die(killer, info := {}) -> void:
+	alive = false; hp = 0.0; ward = 0.0; time_dead = 0.0; fell_at = global_position
+	stats.deaths += 1; streak = 0
+	Kits.interrupt(self); Kits.reset(self)
+	for n in st.keys(): drop(n)
+	dash_t = 0.0
+	collision_layer = 0
+	body.die(impulse + info.get("push", Vector3.ZERO))
+	Sfx.at(match_, "death", global_position)
+	died.emit(killer)
+	match_.on_death(self, killer, info)
+
+func revive(at: Vector3, yaw: float) -> void:
+	alive = true; hp = max_hp; ward = 0.0
+	velocity = Vector3.ZERO; impulse = Vector3.ZERO
+	global_position = at
+	reset_physics_interpolation()
+	cmd.yaw = yaw
+	ammo = d.fire.get("ammo", 0); reloading = 0.0; fire_cd = 0.0; draw = 0.0
+	for k in cds: cds[k] = 0.0
+	assists.clear(); since_hurt = 99.0
+	collision_layer = 2
+	body.revive()
+	Kits.reset(self)
+
+# --- the tick ---
+func _physics_process(dt: float) -> void:
+	time += dt
+	if not alive:
+		time_dead += dt
+		return
+	since_hurt += dt
+	for n in st.keys():
+		st[n][0] -= dt
+		if st[n][0] <= 0.0: drop(n)
+	for k in cds: cds[k] = maxf(0.0, cds[k] - dt)
+	fire_cd = maxf(0.0, fire_cd - dt)
+	if ward > 0.0: ward = maxf(0.0, ward - dt * 6.0)
+	if match_.state == Match.PLAY and match_.open: faith = minf(100.0, faith + dt * 100.0 / 150.0)
+	if since_hurt > 6.0 and hp < max_hp: heal(dt * 12.0)
+	_move(dt)
+	_act(dt)
+	Kits.tick(self, dt)
+	body.animate(self, dt)
+	for k in ["fire", "alt", "shift", "e", "q", "jump"]: last[k] = cmd.held(k)
+
+func pressed(k: String) -> bool:
+	return cmd.held(k) and not last.get(k, false)
+
+func speed() -> float:
+	var s: float = d.speed
+	if has("slow"): s *= 1.0 - power("slow")
+	if has("haste"): s *= 1.0 + power("haste")
+	if in_water: s *= 1.15 if hero in ["poseidon", "siren"] else 0.78
+	s *= Kits.speed_mult(self)
+	if cmd.move.y < -0.1: s *= 0.9
+	return s
+
+func _move(dt: float) -> void:
+	var want := Vector3.ZERO
+	if match_.state != Match.OVER:
+		if has("charm") or has("lure"):
+			var k := "charm" if has("charm") else "lure"
+			var goal = st[k][2]
+			var to: Vector3 = (goal.global_position if is_instance_valid(goal) else global_position) - global_position
+			to.y = 0
+			if to.length() > 1.5: want = to.normalized() * d.speed * 0.62
+			cmd.yaw = lerp_angle(cmd.yaw, atan2(-to.x, -to.z), 0.2) if not is_player else cmd.yaw
+		elif not helpless() and not has("root"): want = move_dir() * speed()
+	in_water = match_.arena.is_water(global_position)
+	if dash_t > 0.0:
+		dash_t -= dt
+		velocity = dash_v
+		if dash_t <= 0.0: velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else dash_v * 0.6
+	else:
+		var flat := Vector3(velocity.x, 0, velocity.z)
+		flat = flat.move_toward(want, dt * (70.0 if is_on_floor() else 22.0))
+		velocity.x = flat.x; velocity.z = flat.z
+		velocity.y -= GRAVITY * dt
+		if can_act() and not has("root"):
+			if is_on_floor():
+				vars["air"] = 1
+				if cmd.jump:
+					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
+			elif hero == "hun_batz":
+				if is_on_wall() and cmd.jump and vars.get("climb", 1.2) > 0.0:
+					velocity.y = 6.0; vars["climb"] = vars.get("climb", 1.2) - dt
+				elif pressed("jump") and vars.get("air", 1) > 0:
+					vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
+			if is_on_floor(): vars["climb"] = 1.2
+	var keep := velocity
+	velocity += impulse
+	var air := not is_on_floor()
+	move_and_slide()
+	velocity -= impulse
+	if is_on_floor() and velocity.y < 0.0: velocity.y = 0.0
+	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
+	if air and is_on_floor() and keep.y < -7.0: Sfx.at(match_, "land", global_position, -10)
+	impulse = impulse.move_toward(Vector3.ZERO, dt * (30.0 if is_on_floor() else 14.0))
+	match_.arena.guard_spawns(self, dt)
+	if global_position.y < -12.0: hurt(9999.0, null)
+	# fighters nudge each other apart instead of blocking doorways
+	for o: Fighter in match_.fighters:
+		if o == self or not o.alive: continue
+		var v := global_position - o.global_position
+		if absf(v.y) > 2.0: continue
+		v.y = 0
+		var gap: float = d.r + o.d.r - v.length()
+		if gap > 0.0: move_and_collide((v.normalized() if v.length() > 0.01 else Vector3.RIGHT) * gap * (0.5 if o.team == team else 0.35))
+
+func dash(v: Vector3, secs: float) -> void:
+	dash_v = v; dash_t = secs
+
+func knock(v: Vector3) -> void:
+	if has("invuln"): return
+	impulse += v * (0.6 if max_hp >= 450.0 else 1.0)
+	if v.y > 0.0:
+		velocity.y = maxf(velocity.y, v.y); impulse.y = 0.0
+
+func _act(dt: float) -> void:
+	var f: Dictionary = d.fire
+	if reloading > 0.0:
+		reloading -= dt
+		if reloading <= 0.0: ammo = f.ammo
+	if not can_act() or match_.state != Match.PLAY: return
+	if has("hidden") and (cmd.fire or pressed("alt") or pressed("e") or pressed("q")): drop("hidden")
+	if pressed("q") and faith >= 100.0 and Kits.ready(self, "q"):
+		faith = 0.0
+		Kits.cast(self, "q")
+		body.attack(0.7)
+		match_.on_ult(self)
+		return
+	for slot in Heroes.SLOTS:
+		if d[slot].get("hold", false): continue
+		if pressed(slot) and (cds[slot] <= 0.0 or Kits.again(self, slot)) and Kits.ready(self, slot):
+			if Kits.cast(self, slot):
+				cds[slot] = maxf(cds[slot], d[slot].cd)
+				if slot != "shift": body.attack(0.45); fire_cd = maxf(fire_cd, 0.25)
+	if f.has("ammo") and reloading <= 0.0 and (ammo <= 0 or (cmd.reload and ammo < f.ammo)):
+		reloading = f.reload
+		Sfx.at(match_, "reload", global_position, -8)
+	Kits.fire(self, dt)
+
+func use_ammo() -> bool:
+	if not d.fire.has("ammo"): return true
+	if reloading > 0.0 or ammo <= 0: return false
+	ammo -= 1
+	return true

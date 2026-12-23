@@ -1,0 +1,326 @@
+class_name Hud
+extends Control
+## Everything drawn over the match. One canvas, redrawn every frame.
+var m: Match
+var p: Player
+var f: Fighter
+var feed: Array = []             # [killer, victim, time]
+var notes: Array = []            # [text, team, time]
+var nums: Array = []             # floating text: [pos, text, colour, age, big, key]
+var hitm := 0.0
+var hit_kind := 0                # 0 hit, 1 crit, 2 blocked
+var kill_t := 0.0
+var kill_name := ""
+var hurts: Array = []            # [from, age]
+var t := 0.0
+var show_score := false
+var last_col := Color.WHITE
+const ROMAN := ["I", "II", "III"]
+const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury"}
+
+func setup(match_: Match, player: Player) -> void:
+	m = match_; p = player; f = m.me
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
+	m.feed.connect(func(k, v, _h):
+		feed.push_front([k, v, t]); if feed.size() > 5: feed.pop_back()
+		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; Sfx.ui("kill"))
+	m.notice.connect(func(s, team): notes.push_front([s, team, t]); if notes.size() > 3: notes.pop_back())
+	f.dealt.connect(_dealt)
+	f.healed_other.connect(func(x): _num("heal", f.cmd.aim_at, x, Color(0.5, 1, 0.55)))
+	f.hurt_by.connect(func(_a, from, _c): hurts.append([from, 0.0]); if hurts.size() > 6: hurts.pop_front())
+	Fx.numbers = func(at, s, c): nums.append([at, s, c, 0.0, false, null])
+
+func _dealt(x: float, crit: bool, _kill: bool, who) -> void:
+	hitm = 0.22; hit_kind = 2 if x <= 0.0 else (1 if crit else 0)
+	if x > 3.0 or x <= 0.0: Sfx.ui("crit" if crit else "tick", -10.0 if x > 0 else -16.0, 1.0 if x > 0 else 0.6)
+	if x > 0.0 and is_instance_valid(who): _num(who, who.head_pos() if who is Fighter else who.center(), x, Color(1, 0.82, 0.3) if crit else Color.WHITE, crit)
+
+func _num(key, at: Vector3, x: float, c: Color, big := false) -> void:
+	if not Settings.numbers: return
+	for n in nums:   # add up quick hits on one target
+		if typeof(n[5]) == typeof(key) and n[5] == key and n[3] < 0.35 and n.size() > 6:
+			n[6] += x; n[1] = str(int(n[6])); n[3] = 0.1; n[0] = at; n[4] = n[4] or big
+			if big: n[2] = c
+			return
+	nums.append([at + Vector3(randf_range(-0.3, 0.3), 0.3, 0), str(maxi(1, int(x))), c, 0.0, big, key, x])
+
+func _process(dt: float) -> void:
+	if not is_instance_valid(m) or not is_instance_valid(f): return
+	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt)
+	for n in nums: n[3] += dt
+	nums = nums.filter(func(n): return n[3] < 0.9)
+	for h in hurts: h[1] += dt
+	hurts = hurts.filter(func(h): return h[1] < 1.2)
+	show_score = Input.is_action_pressed("score") or m.state == Match.BREAK
+	var hunting := f.has("hunt")
+	for o in m.fighters:
+		if o.team != f.team and o.body.get_meta("x", false) != hunting: o.body.set_meta("x", hunting); o.body.set_see_through(hunting)
+	queue_redraw()
+
+func txt(at: Vector2, s: String, size: int, c: Color, align := 0, fnt: Font = null, shadow := true) -> void:   # align: 0 left, 1 centre, 2 right
+	var ff := fnt if fnt else Look.bold
+	var w := ff.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	at.x -= w * 0.5 * align
+	if shadow: draw_string(ff, at + Vector2(1.5, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.7 * c.a))
+	draw_string(ff, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
+
+func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team else Color(1.0, 0.42, 0.36)
+
+func _draw() -> void:
+	if not is_instance_valid(m) or not is_instance_valid(f): return
+	_world()
+	if f.alive: _aim(); _me()
+	else: _dead()
+	_top(); _feed(); _notes(); _hurt()
+	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
+
+func _spot(at: Vector3) -> Vector2:   # INF when behind
+	if p.cam.is_position_behind(at): return Vector2.INF
+	return p.cam.unproject_position(at)
+
+func _world() -> void:
+	var cam := p.cam.global_position
+	# the altar marker
+	var a := m.altar_at() + Vector3.UP * 3.2
+	var s := _spot(a)
+	var edge := Rect2(Vector2(60, 110), size - Vector2(120, 260))
+	if s == Vector2.INF or not edge.has_point(s):
+		var v := (p.cam.global_transform.affine_inverse() * a)
+		var d := Vector2(v.x, -v.y); if v.z > 0: d = d if absf(d.x) > 1 else Vector2(1, 0); d.y = absf(d.y)
+		d = d.normalized(); s = size * 0.5 + Vector2(d.x * edge.size.x * 0.5, d.y * edge.size.y * 0.5)
+	var c := side(m.owner_team) if m.owner_team >= 0 else (Look.CREAM if m.open else Look.DIM)
+	_altar_icon(s, 15.0, c, 0.85)
+	var dist := f.global_position.distance_to(m.altar_at())
+	if dist > 8.0: txt(s + Vector2(0, 34), "%d m" % int(dist), 14, c, 1)
+	# fighters
+	for o in m.fighters:
+		if o == f or not o.alive: continue
+		var friend: bool = o.team == f.team
+		var head: Vector3 = o.get_global_transform_interpolated().origin + Vector3.UP * (o.d.h + 0.45)
+		if not friend and (o.has("hidden") or not (m.sees(cam, o.head_pos()) or m.sees(cam, o.center()) or f.has("hunt"))): continue
+		var q := _spot(head)
+		if q == Vector2.INF: continue
+		var r := cam.distance_to(head)
+		if not friend and r > 40.0 and not f.has("hunt"): continue
+		var w := clampf(900.0 / maxf(r, 6.0), 34.0, 96.0)
+		var aimed: bool = q.distance_to(size * 0.5) < 130.0 or r < 9.0
+		if friend:
+			var low: bool = o.hp / o.max_hp < 0.5
+			if f.d.role == "Support" or aimed or low: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 6), o, Color(0.45, 0.85, 1) if not low else Color(1, 0.75, 0.3))
+			var tri := PackedVector2Array([q + Vector2(-6, -9), q + Vector2(6, -9), q + Vector2(0, -2)])
+			draw_colored_polygon(tri, Color(0.4, 0.75, 1, 0.9))
+			if aimed: txt(q + Vector2(0, -14), o.d.name, 14, Color(0.75, 0.9, 1), 1)
+		else:
+			_bar(q - Vector2(w * 0.5, 0), Vector2(w, 7), o, Color(1, 0.35, 0.3))
+			if aimed: txt(q + Vector2(0, -8), o.d.name, 14, Color(1, 0.75, 0.7), 1)
+	for z in m.get_children():   # Persephone's way back
+		if z is Zone and f.vars.get("seed") == z: var q := _spot(z.global_position + Vector3.UP); if q != Vector2.INF: txt(q, "Return  %.0f" % z.life, 14, Color(1, 0.55, 0.65), 1)
+	for n in nums:
+		var q := _spot(n[0] + Vector3.UP * n[3] * 0.9)
+		if q == Vector2.INF: continue
+		var col: Color = n[2]; col.a = clampf((0.9 - n[3]) * 3.0, 0, 1)
+		txt(q, n[1], 26 if n[4] else 19, col, 1)
+
+func _bar(at: Vector2, sz: Vector2, o: Fighter, c: Color) -> void:
+	draw_rect(Rect2(at - Vector2(1, 1), sz + Vector2(2, 2)), Color(0, 0, 0, 0.6))
+	var full := maxf(o.max_hp, o.hp + o.ward)
+	var w := sz.x * o.hp / full
+	draw_rect(Rect2(at, Vector2(w, sz.y)), c)
+	if o.ward > 0: draw_rect(Rect2(at + Vector2(w, 0), Vector2(sz.x * o.ward / full, sz.y)), Color(0.85, 0.75, 1))
+	if o.has("rot"): draw_rect(Rect2(at + Vector2(0, sz.y - 2), Vector2(w, 2)), Color(0.6, 0.85, 0.3))
+
+func _altar_icon(at: Vector2, r: float, c: Color, a := 1.0) -> void:
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]), Color(0.08, 0.09, 0.14, 0.75 * a))
+	if m.take > 0.0 and m.taking >= 0:
+		var h := r * 2.0 * m.take
+		var pts := PackedVector2Array(); var y := r - h    # fill from the bottom
+		if y > 0: pts = [at + Vector2(-(r - y), y), at + Vector2(r - y, y), at + Vector2(0, r)]
+		else: pts = [at + Vector2(-(r + y), y), at + Vector2(r + y, y), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0)]
+		if (m.take > 0.03 and m.take < 0.97): draw_colored_polygon(pts, Color(side(m.taking), 0.85))
+	draw_polyline(PackedVector2Array([at + Vector2(0, -r), at + Vector2(r, 0), at + Vector2(0, r), at + Vector2(-r, 0), at + Vector2(0, -r)]), Color(c, a), 2.5)
+	# a small flame
+	var k := r * 0.42
+	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k * 1.2), at + Vector2(k * 0.8, k * 0.3), at + Vector2(k * 0.4, k), at + Vector2(-k * 0.4, k), at + Vector2(-k * 0.8, k * 0.3)]), Color(c if m.open else Color(0.4, 0.4, 0.4), a))
+
+func _aim() -> void:
+	var c := size * 0.5
+	var col := Color(1, 1, 1, 0.95)
+	var dk := Color(0, 0, 0, 0.55)
+	var gap := 5.0; var ln := 6.0
+	match f.hero:
+		"poseidon", "hun_batz", "polyphemus", "achilles":
+			var r := 16.0 if f.hero != "hun_batz" else 11.0
+			for i in 4:
+				var a := PI * 0.5 * i + PI * 0.25
+				draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, dk, 4); draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, col, 2)
+			draw_rect(Rect2(c - Vector2(1.5, 1.5), Vector2(3, 3)), col)
+		"atalanta":
+			gap = lerpf(16, 4, f.draw)
+			draw_rect(Rect2(c - Vector2(1.5, 1.5), Vector2(3, 3)), col)
+			for x in [-1, 1]: draw_line(c + Vector2(x * gap, 0), c + Vector2(x * (gap + 9), 0), dk, 4); draw_line(c + Vector2(x * gap, 0), c + Vector2(x * (gap + 9), 0), Color(1, 0.8, 0.3) if f.draw >= 1.0 else col, 2)
+		_:
+			for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				draw_line(c + v * (gap - 1), c + v * (gap + ln + 1), dk, 4); draw_line(c + v * gap, c + v * (gap + ln), col, 2)
+			draw_rect(Rect2(c - Vector2(1, 1), Vector2(2, 2)), col)
+	if hitm > 0.0:
+		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7)][hit_kind]; hc.a = hitm / 0.22
+		var g := 9.0 + (0.22 - hitm) * 30.0
+		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
+	if kill_t > 0.0: txt(c + Vector2(0, 96), "%s falls" % kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)), 1)
+	if f.hero == "achilles":
+		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / 300.0
+		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
+	var y := 70.0
+	for n in ST:
+		if f.has(n): txt(c + Vector2(0, y + 60), "%s  %.1f" % [ST[n], f.st[n][0]], 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
+	if f.has("ink"):
+		for i in 7: var a := i * 2.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a * 1.3) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
+
+func _me() -> void:
+	var o := Vector2(44, size.y - 50)
+	# face and health
+	draw_rect(Rect2(o + Vector2(0, -74), Vector2(74, 74)), Color(0.1, 0.12, 0.18, 0.8))
+	if Look.faces.has(f.hero): draw_texture_rect(Look.faces[f.hero], Rect2(o + Vector2(1, -73), Vector2(72, 72)), false)
+	draw_rect(Rect2(o + Vector2(0, -74), Vector2(74, 74)), f.d.color, false, 2)
+	var full := maxf(f.max_hp, f.hp + f.ward); var w := 300.0; var n := ceili(full / 25.0); var bw := w / n
+	var weak := f.hp / f.max_hp < 0.35
+	for i in n:
+		var r := Rect2(o + Vector2(88 + i * bw, -26), Vector2(bw - 2, 22))
+		draw_rect(r, Color(0, 0, 0, 0.55))
+		var k := clampf((f.hp - i * 25.0) / 25.0, 0, 1)
+		if k > 0: draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 0.4, 0.32) if weak else Color(0.95, 0.96, 0.98))
+		var u := clampf((f.hp + f.ward - i * 25.0) / 25.0, 0, 1)
+		if u > k: draw_rect(Rect2(r.position + Vector2(r.size.x * k, 0), Vector2(r.size.x * (u - k), r.size.y)), Color(0.78, 0.65, 1))
+	txt(o + Vector2(88, -36), str(ceili(f.hp + f.ward)), 34, Color(1, 0.55, 0.45) if weak else Color.WHITE)
+	txt(o + Vector2(88 + Look.bold.get_string_size(str(ceili(f.hp + f.ward)), 0, -1, 34).x + 6, -36), "/ %d" % f.max_hp, 18, Look.DIM)
+	# ultimate
+	var c := Vector2(size.x * 0.5, size.y - 74)
+	var full_f := f.faith >= 100.0
+	draw_circle(c, 38, Color(0.08, 0.09, 0.14, 0.8))
+	draw_arc(c, 36, -PI * 0.5, -PI * 0.5 + TAU * f.faith / 100.0, 48, f.d.color if not full_f else Color(1, 0.88, 0.45), 6)
+	if full_f:
+		draw_circle(c, 29 + sin(t * 6) * 2, Color(f.d.color, 0.35)); txt(c + Vector2(0, 10), Settings.key_name("q"), 28, Color(1, 0.94, 0.7), 1)
+		txt(c + Vector2(0, -48), f.d.q.name, 16, Color(1, 0.9, 0.6), 1)
+	else: txt(c + Vector2(0, 8), "%d" % int(f.faith), 24, Look.CREAM, 1)
+	# abilities and ammo
+	var x := size.x - 50.0
+	if f.d.fire.has("ammo"):
+		var s := "%d" % f.ammo if f.reloading <= 0.0 else "..."
+		txt(Vector2(x, size.y - 58), "/%d" % f.d.fire.ammo, 20, Look.DIM, 2); txt(Vector2(x - 42, size.y - 58), s, 42, Color(1, 0.5, 0.4) if f.ammo <= f.d.fire.ammo * 0.25 else Color.WHITE, 2)
+	x -= 118
+	for slot in ["alt", "e", "shift"]:
+		var a: Dictionary = f.d[slot]; var r := Rect2(Vector2(x - 58, size.y - 112), Vector2(58, 58))
+		var cd: float = f.cds[slot]; var on := cd <= 0.0
+		if f.hero == "achilles" and slot == "alt": on = f.vars.get("broken", 0.0) <= 0.0; cd = f.vars.get("broken", 0.0)
+		var again := Kits.again(f, slot)
+		draw_rect(r, Color(0.1, 0.12, 0.18, 0.85) if not on else Color(f.d.color.darkened(0.55), 0.9))
+		if not on and not again: var k := clampf(cd / maxf(a.cd, 0.5), 0, 1); draw_rect(Rect2(r.position, Vector2(58, 58 * k)), Color(0, 0, 0, 0.45))
+		draw_rect(r, Color(1, 0.6, 0.7) if again else (f.d.color if on else Color(0.35, 0.36, 0.4)), false, 2)
+		Icons.draw(self, f.hero, slot, r.get_center(), 21, Color.WHITE if on or again else Color(0.55, 0.55, 0.6))
+		if not on and not again: txt(r.get_center() + Vector2(0, 9), "%d" % ceili(cd), 26, Color.WHITE, 1)
+		txt(r.get_center() + Vector2(0, 50), Settings.key_name(slot), 14, Look.CREAM, 1)
+		x -= 72
+	if m.arena.in_spawn(f.global_position, f.team): txt(Vector2(size.x * 0.5, size.y - 142), "%s  Change hero" % Settings.key_name("swap"), 17, Look.CREAM, 1)
+
+func _top() -> void:
+	var c := Vector2(size.x * 0.5, 54)
+	_altar_icon(c, 30, side(m.owner_team) if m.owner_team >= 0 else Look.CREAM)
+	for s in [-1, 1]:
+		var team: int = f.team if s < 0 else 1 - f.team
+		var col := side(team); var w := 200.0
+		var r := Rect2(Vector2(c.x + (42 if s > 0 else -42 - w), 42), Vector2(w, 20))
+		draw_rect(r.grow(2), Color(0.05, 0.06, 0.1, 0.75))
+		var k: float = m.score[team] / 100.0
+		draw_rect(Rect2(r.position + Vector2(0 if s > 0 else w * (1 - k), 0), Vector2(w * k, 20)), col)
+		txt(Vector2(c.x + s * (54 + w), 60), "%d%%" % int(m.score[team]), 22, col, 0 if s > 0 else 2)
+		for i in m.rules.goal:
+			var q := Vector2(c.x + s * (52 + i * 22), 76); var on: bool = i < m.wins[team]
+			var d := PackedVector2Array([q + Vector2(0, -7), q + Vector2(7, 0), q + Vector2(0, 7), q + Vector2(-7, 0)])
+			draw_colored_polygon(d, col if on else Color(0.05, 0.06, 0.1, 0.8)); d.append(d[0]); draw_polyline(d, col, 1.5)
+		var i := 0
+		for o in m.fighters:
+			if o.team != team: continue
+			var b := Rect2(Vector2(c.x + s * (330 + i * 46) - 20, 34), Vector2(40, 40))
+			draw_rect(b, Color(0.08, 0.09, 0.14, 0.8))
+			if Look.faces.has(o.hero): draw_texture_rect(Look.faces[o.hero], b, false, Color.WHITE if o.alive else Color(0.3, 0.3, 0.3, 0.8))
+			draw_rect(b, col if o.alive else Color(0.3, 0.3, 0.3), false, 2)
+			if not o.alive: txt(b.get_center() + Vector2(0, 7), "%d" % ceili(o.respawn_in), 20, Color.WHITE, 1)
+			elif team == f.team and o.faith >= 100.0: draw_circle(b.position + Vector2(20, 44), 4, Color(1, 0.88, 0.45))
+			i += 1
+	var s := ""
+	if m.state == Match.READY: s = "Gates open in %d" % ceili(m.rules.ready - m.clock)
+	elif not m.open and m.state == Match.PLAY: s = "Altar lights in %d" % ceili(m.unlock)
+	elif m.overtime: s = "Overtime"
+	elif m.busy == 2: s = "Contested"
+	elif m.busy >= 0: s = "Taking the altar" if m.busy == f.team else "They are taking the altar"
+	if s: txt(Vector2(c.x, 118), s, 22, Color(1, 0.8, 0.35) if m.overtime or m.busy == 2 else Look.CREAM, 1)
+	if m.overtime:
+		draw_rect(Rect2(c.x - 100, 126, 200, 5), Color(0, 0, 0, 0.6)); draw_rect(Rect2(c.x - 100, 126, 200 * m.fuse / Match.FUSE, 5), Color(1, 0.7, 0.25))
+
+func _feed() -> void:
+	var y := 120.0
+	for e in feed:
+		var a := clampf(7.0 - (t - e[2]), 0, 1)
+		if a <= 0.0 or not is_instance_valid(e[1]): continue
+		var x := size.x - 30.0
+		var v: Fighter = e[1]
+		var w := Look.bold.get_string_size(v.d.name, 0, -1, 17).x
+		var kn: String = e[0].d.name if e[0] and is_instance_valid(e[0]) else "The arena"
+		var kw := Look.bold.get_string_size(kn, 0, -1, 17).x
+		draw_rect(Rect2(x - w - kw - 62, y - 20, w + kw + 72, 28), Color(0.06, 0.07, 0.11, (0.85 if e[0] == f or v == f else 0.55) * a))
+		if e[0] == f: draw_rect(Rect2(x - w - kw - 62, y - 20, w + kw + 72, 28), Color(1, 0.9, 0.6, a), false, 1.5)
+		txt(Vector2(x, y), v.d.name, 17, Color(side(v.team), a), 2); 
+		var q := Vector2(x - w - 26, y - 6)
+		draw_line(q + Vector2(-8, 0), q + Vector2(6, 0), Color(1, 1, 1, a), 2); draw_colored_polygon(PackedVector2Array([q + Vector2(5, -5), q + Vector2(12, 0), q + Vector2(5, 5)]), Color(1, 1, 1, a))
+		txt(Vector2(x - w - 46, y), kn, 17, Color(side(e[0].team) if e[0] and is_instance_valid(e[0]) else Look.DIM, a), 2)
+		y += 33
+
+func _notes() -> void:
+	var y := 178.0
+	for n in notes:
+		var a := clampf(4.0 - (t - n[2]), 0, 1)
+		if a <= 0.0: continue
+		txt(Vector2(size.x * 0.5, y), n[0], 24, Color(side(n[1]).lightened(0.25) if n[1] >= 0 else Look.CREAM, a), 1); y += 32
+
+func _hurt() -> void:
+	var c := size * 0.5
+	for h in hurts:
+		var v: Vector3 = (h[0] - f.global_position) * Vector3(1, 0, 1)
+		if v.length() < 0.2: continue
+		var a := atan2(v.x, -v.z) + p.yaw - PI * 0.5
+		draw_arc(c, 150, a - 0.22, a + 0.22, 12, Color(1, 0.25, 0.2, 0.8 * (1.0 - h[1] / 1.2)), 7)
+	var weak := 1.0 - f.hp / f.max_hp
+	if f.alive and weak > 0.6:
+		var k := (weak - 0.6) * 1.6 * (0.8 + 0.2 * sin(t * 6))
+		for i in 6: draw_rect(Rect2(Vector2(i * 14, i * 14), size - Vector2(i * 28, i * 28)), Color(0.85, 0.1, 0.08, k * (0.4 - i * 0.06)), false, 14)
+
+func _dead() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))
+	var k = p.killer
+	txt(Vector2(size.x * 0.5, size.y * 0.34), "You have fallen", 44, Look.CREAM, 1, Look.title_font)
+	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), "to %s, with %d health left" % [k.d.name, ceili(k.hp)], 20, Color(1, 0.7, 0.62), 1)
+	txt(Vector2(size.x * 0.5, size.y * 0.72), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
+	txt(Vector2(size.x * 0.5, size.y * 0.72 + 32), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
+
+func _scores(o: Vector2) -> void:
+	board(self, o, m, f)
+
+static func board(ci: Hud, o: Vector2, m: Match, f: Fighter) -> void:
+	ci.draw_rect(Rect2(o, Vector2(1040, 500)), Color(0.06, 0.07, 0.11, 0.92)); ci.draw_rect(Rect2(o, Vector2(1040, 500)), Color(0.42, 0.4, 0.34), false, 2)
+	var heads := ["Kills", "Assists", "Deaths", "Damage", "Healing", "Blocked", "On altar"]
+	var y := o.y + 34
+	for team in [f.team, 1 - f.team]:
+		ci.txt(Vector2(o.x + 24, y), "Your side" if team == f.team else "Their side", 20, ci.side(team))
+		for i in heads.size(): ci.txt(Vector2(o.x + 500 + i * 84, y), heads[i], 14, Look.DIM, 2)
+		y += 14
+		for x in m.fighters:
+			if x.team != team: continue
+			if x == f: ci.draw_rect(Rect2(o.x + 8, y, 1024, 36), Color(1, 0.9, 0.6, 0.12))
+			if Look.faces.has(x.hero): ci.draw_texture_rect(Look.faces[x.hero], Rect2(o.x + 20, y + 2, 32, 32), false, Color.WHITE if x.alive else Color(0.4, 0.4, 0.4))
+			ci.txt(Vector2(o.x + 62, y + 25), x.label, 18, Look.CREAM); ci.txt(Vector2(o.x + 235, y + 25), x.d.role, 14, Look.ROLE_COL[x.d.role])
+			var s: Dictionary = x.stats
+			var vals := [s.kills, s.assists, s.deaths, int(s.dmg), int(s.heal), int(s.blocked), "%d s" % int(s.point)]
+			for i in vals.size(): ci.txt(Vector2(o.x + 500 + i * 84, y + 25), str(vals[i]), 18, Color.WHITE, 2)
+			if x.is_player or team == f.team: ci.txt(Vector2(o.x + 385, y + 25), "%d%%" % int(x.faith), 15, Color(1, 0.88, 0.45), 2)
+			y += 39
+		y += 38

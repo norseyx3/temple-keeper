@@ -1,0 +1,110 @@
+class_name Projectile
+extends Node3D
+## Anything thrown. o holds: dmg, heal, speed, rad, splash, grav, life, homing, crit, look, on_hit, info, pierce_friends
+var o: Dictionary
+var f: Fighter
+var team := 0
+var vel := Vector3.ZERO
+var life := 2.0
+var home: Fighter = null
+var spin: Node3D
+var struck: Array = []
+var back := false
+
+static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:
+	var p := Projectile.new()
+	p.o = opts; p.f = who; p.team = who.team
+	p.vel = dir * opts.speed
+	p.life = opts.get("life", 2.0)
+	# do not let the muzzle poke through a wall
+	var w := who.match_.wall(who.chest(), from, 1 | Match.barrier_bit(1 - who.team))
+	if w: from = w.position + w.normal * 0.05
+	p.position = from
+	p.spin = Fx.shot(opts.get("look", "bolt"))
+	p.add_child(p.spin)
+	who.match_.add_child(p)
+	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
+	p.reset_physics_interpolation()
+	return p
+
+static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
+
+func _physics_process(dt: float) -> void:
+	life -= dt
+	if life <= 0.0 or not is_instance_valid(f):
+		if o.get("splash_at_end", false) and is_instance_valid(f): _burst(global_position)
+		queue_free(); return
+	vel.y -= o.get("grav", 0.0) * dt
+	if o.has("back"):
+		if not back:
+			o.back -= dt
+			if o.back <= 0.0: turn()
+		else:
+			vel = (f.chest() - global_position).normalized() * o.speed
+			if global_position.distance_to(f.chest()) < 1.2: queue_free(); return
+	if o.has("homing"): _home(dt)
+	var to := global_position + vel * dt
+	var hit := f.match_.trace(global_position, to, o.rad, team, "any" if o.has("heal") else "foe", f)
+	if hit:
+		var t = hit.target
+		if t == null and o.get("bounce", 0) > 0 and not hit.wall is Barrier:   # a discus rings off the stone
+			o.bounce -= 1
+			vel = vel.bounce(hit.normal); global_position = hit.pos + hit.normal * 0.05
+			if not o.get("even", false): o.dmg *= 1.4
+			Sfx.at(f.match_, "clang", hit.pos, -14, 1.5)
+			return
+		if o.get("pierce", false):
+			if t:
+				if not t in struck:
+					struck.append(t); t.hurt(o.dmg, f, {"from": f.global_position}); Fx.spark(f.match_, hit.pos, Color(1, 0.85, 0.4))
+				global_position = to; return
+			if not back: turn(); global_position = hit.pos + hit.normal * 0.2; return
+			global_position = to; return
+		global_position = hit.pos
+		if t is Fighter and t.team == team:
+			if t.hp < t.max_hp:
+				t.heal(o.heal, f)
+				Fx.heal(f.match_, t.center())
+				Sfx.at(f.match_, "heal", t.global_position, -8)
+				queue_free(); return
+			global_position = to   # a healthy friend: fly on
+			return
+		if t:
+			var crit: bool = hit.crit and o.has("crit")
+			var i: Dictionary = o.get("info", {}).duplicate()
+			i["crit"] = crit; i["from"] = f.global_position
+			t.hurt(o.get("dmg", 0.0) * (o.crit if crit else 1.0), f, i)
+			if o.has("on_hit") and t is Fighter: o.on_hit.call(t, self)
+		elif hit.wall is Barrier:
+			hit.wall.hurt(o.get("dmg", 0.0), f)
+			if o.has("on_block"): o.on_block.call(hit.pos)
+		if o.has("on_land"): o.on_land.call(hit.pos)
+		if o.has("splash"): _burst(hit.pos + hit.normal * 0.15, t)
+		else: Fx.spark(f.match_, hit.pos, Fx.LOOK_COL.get(o.get("look", ""), Color.WHITE))
+		queue_free(); return
+	global_position = to
+	if vel_ok(vel): look_at(to + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
+	spin.rotation.z += dt * o.get("spin", 0.0)
+
+func turn() -> void:
+	back = true; struck.clear()
+
+func _burst(at: Vector3, direct = null) -> void:
+	var i: Dictionary = o.get("info", {})
+	f.match_.blast(at, o.splash, o.get("splash_dmg", o.get("dmg", 0.0) * 0.5), f, i, 0.4, direct)
+	Fx.boom(f.match_, at, o.splash, Fx.LOOK_COL.get(o.get("look", ""), Color.WHITE))
+	if o.has("boom"): Sfx.at(f.match_, o.boom, at)
+
+func _home(dt: float) -> void:
+	if not (is_instance_valid(home) and home.alive):
+		home = null
+		var best: float = o.get("seek", 0.93)
+		for t in f.match_.fighters:
+			if t == f or not t.alive or (t.team == team and (not o.has("heal") or t.hp >= t.max_hp - 1.0)): continue
+			var v: Vector3 = t.chest() - global_position
+			if v.length() > 22.0: continue
+			var k := v.normalized().dot(vel.normalized())
+			if k > best and f.match_.sees(global_position, t.chest()): best = k; home = t
+	if home:
+		var want := (home.chest() - global_position).normalized()
+		vel = vel.normalized().slerp(want, minf(1.0, dt * o.homing)).normalized() * vel.length() if vel.normalized().dot(want) > -0.9 else vel

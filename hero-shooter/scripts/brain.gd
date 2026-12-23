@@ -1,0 +1,299 @@
+class_name Brain
+extends Node
+## A bot. Picks a place to be and a foe to fight, then fills in its fighter's Cmd like a player would.
+const REACT := [0.45, 0.26, 0.14]     # seconds before it answers what it sees: Easy, Normal, Hard
+const WOBBLE := [0.085, 0.045, 0.02]  # aim error in radians
+const TURN := [4.5, 7.5, 12.0]        # how fast it can turn its aim
+const SKILL := [0.35, 0.7, 0.95]      # chance to use an ability when it would help
+
+var f: Fighter
+var m: Match
+var lvl := 1
+var rng := RandomNumberGenerator.new()
+var foe: Fighter = null
+var hurt_friend: Fighter = null
+var seen_for := 0.0
+var think := 0.0
+var goal := Vector3.ZERO
+var way := PackedVector3Array()
+var wi := 0
+var repath := 0.0
+var strafe := 1.0
+var strafe_t := 0.0
+var err := Vector2.ZERO
+var err_t := 0.0
+var aim := Vector3.ZERO
+var tap := {}
+var stuck := 0.0
+var last_at := Vector3.ZERO
+var post := Vector3.ZERO              # its own spot on the altar
+var gather := 0.0
+
+func setup(who: Fighter, diff: int) -> void:
+	f = who; m = who.match_; lvl = clampi(diff, 0, 2)
+	rng.seed = hash(f.label) + Time.get_ticks_usec()
+	think = rng.randf() * 0.3
+	process_physics_priority = -1
+
+func eyes() -> Vector3: return f.head_pos()
+
+func _physics_process(dt: float) -> void:
+	if not f.alive: foe = null; way = PackedVector3Array(); return
+	think -= dt
+	if think <= 0.0:
+		think = 0.18 + rng.randf() * 0.08
+		_look(); _choose()
+	if is_instance_valid(foe) and foe.alive: seen_for += dt
+	_steer(dt)
+	_aim(dt)
+	_fight(dt)
+
+func spots(o: Fighter) -> bool:
+	if o.has("hidden") and o.global_position.distance_to(f.global_position) > 4.0: return false
+	var v := o.center() - eyes()
+	if v.length() > 45.0: return false
+	if v.length() > 10.0 and f.since_hurt > 1.5 and f.facing().dot(v.normalized()) < 0.15: return false
+	return m.sees(eyes(), o.center()) or m.sees(eyes(), o.head_pos())
+
+func _look() -> void:
+	var best: Fighter = null; var bs := -1e9
+	for o in m.foes(f.team):
+		if not spots(o): continue
+		var r: float = o.global_position.distance_to(f.global_position)
+		var s: float = -r * 1.2 - o.hp * 0.05
+		if o == foe: s += 6.0
+		if o.d.role == "Support": s += 1.5
+		if o.has("invuln") or o.has("immortal"): s -= 30.0
+		if o.has("sleep"): s -= 12.0
+		if m.arena.on_point(o.global_position, m.point): s += 5.0
+		if s > bs: bs = s; best = o
+	if best != foe: foe = best; seen_for = 0.0
+	hurt_friend = null
+	if f.d.role == "Support":
+		var low := 0.92
+		for o in m.friends(f.team):
+			if o == f: continue
+			var k: float = o.hp / o.max_hp
+			if o.d.role == "Tank": k += 0.05
+			if k < low and o.global_position.distance_to(f.global_position) < 26.0 and m.sees(eyes(), o.center()): low = k; hurt_friend = o
+
+func _choose() -> void:
+	var at := m.altar_at()
+	if post == Vector3.ZERO or rng.randf() < 0.04 or post.distance_to(at) > 7.0:
+		var a := rng.randf() * TAU; var r := rng.randf_range(1.8, 4.8)
+		post = at + Vector3(cos(a) * r, 0, sin(a) * r)
+	var weak := f.hp / f.max_hp
+	# hurt: fall back to ambrosia or a healer
+	if weak < 0.35 and f.d.role != "Tank" and not (m.overtime and m.on[f.team] <= 1):
+		var best := 30.0; var to := Vector3.INF
+		for k in m.arena.packs:
+			var r: float = k.at.distance_to(f.global_position)
+			if k.cd <= 0.0 and r < best: best = r; to = k.at
+		if to == Vector3.INF or best > 16.0:
+			for o in m.friends(f.team):
+				if o.d.role == "Support" and o != f and o.global_position.distance_to(f.global_position) < best: to = o.global_position
+		if to != Vector3.INF: goal = to; return
+	# wait for friends rather than trickle in one by one
+	var up := m.friends(f.team).size(); var them := m.foes(f.team).size()
+	var far := f.global_position.distance_to(at)
+	if up <= 2 and them >= 4 and far > 18.0 and not m.overtime and m.score[1 - f.team] < 85.0 and gather < 9.0:
+		gather += think; goal = f.global_position; return
+	if far < 12.0 or up >= 4: gather = 0.0
+	goal = post
+	match f.d.role:
+		"Support":   # stay behind whoever leads
+			var lead: Fighter = null; var close := 999.0
+			for o in m.friends(f.team):
+				if o == f or o.d.role == "Support": continue
+				var r: float = o.global_position.distance_to(at) + (0.0 if o.d.role == "Tank" else 5.0)
+				if r < close: close = r; lead = o
+			if lead and m.on[f.team] > 0 and far > 5.0 or (lead and far > 14.0):
+				var back := (lead.global_position - at) * Vector3(1, 0, 1)
+				var home := (f.global_position - lead.global_position) * Vector3(1, 0, 1)
+				goal = lead.global_position + (home.normalized() if home.length() > 0.5 else back.normalized()) * 5.0
+		"Damage":   # hold the altar from a little way off when friends stand on it
+			if m.on[f.team] >= 2 and foe == null and f.d.range > 12.0:
+				goal = at + (post - at).normalized() * 9.0
+
+func _steer(dt: float) -> void:
+	var c := f.cmd
+	c.move = Vector2.ZERO; c.jump = false
+	if m.state == Match.OVER or m.state == Match.BREAK: return
+	repath -= dt
+	if repath <= 0.0:
+		repath = 0.5 + rng.randf() * 0.3
+		way = m.arena.path(f.global_position, goal); wi = 1
+	var dir := Vector3.ZERO
+	while wi < way.size() and (way[wi] - f.global_position).slide(Vector3.UP).length() < 0.8: wi += 1
+	if wi < way.size() and f.global_position.distance_to(goal) > 1.2:
+		dir = ((way[wi] - f.global_position) * Vector3(1, 0, 1)).normalized()
+	# in a fight: keep the right distance and weave
+	strafe_t -= dt
+	if strafe_t <= 0.0: strafe_t = rng.randf_range(0.5, 1.4); strafe = -strafe if rng.randf() < 0.75 else 0.0
+	if strafe == 0.0 and rng.randf() < 0.02: strafe = 1.0
+	var on_alt := m.arena.on_point(f.global_position, m.point)
+	if is_instance_valid(foe) and foe.alive and m.open:
+		var v := (foe.global_position - f.global_position) * Vector3(1, 0, 1)
+		var r := v.length(); v = v.normalized()
+		var side := v.cross(Vector3.UP) * strafe
+		var want: float = f.d.range
+		if want < 5.0:   # brawlers close in when it is worth it
+			if r < 14.0 and (on_alt or r < 8.0 or m.arena.on_point(foe.global_position, m.point)):
+				dir = (v if r > want * 0.75 else Vector3.ZERO) + side * 0.45
+		elif r < want * 0.45: dir = -v * 0.8 + side
+		elif on_alt or r < want * 1.1:
+			dir = dir * (0.35 if on_alt or m.on[f.team] > 0 else 0.9) + side * 0.8
+		if rng.randf() < 0.004 * (lvl + 1) and r < 15.0: c.jump = true
+	if dir.length() > 0.05:
+		dir = dir.normalized()
+		# do not strafe off the path into a wall
+		if m.wall(f.global_position + Vector3.UP * 0.7, f.global_position + Vector3.UP * 0.7 + dir * 1.1): strafe = -strafe if strafe != 0.0 else 1.0
+		c.move = Vector2(dir.dot(f.right()), dir.dot(f.facing()))
+		if f.global_position.distance_to(last_at) < dt * 1.0: stuck += dt
+		else: stuck = maxf(0.0, stuck - dt * 2.0)
+		if stuck > 0.5: c.jump = true; repath = 0.0
+		if stuck > 1.6: stuck = 0.0; post = Vector3.ZERO; strafe = -strafe
+	last_at = f.global_position
+
+func _aim(dt: float) -> void:
+	err_t -= dt
+	if err_t <= 0.0:
+		err_t = rng.randf_range(0.18, 0.45)
+		var w: float = WOBBLE[lvl]
+		err = Vector2(rng.randfn(0, w), rng.randfn(0, w * 0.7))
+	var c := f.cmd
+	var to: Vector3
+	var mark: Fighter = foe
+	if hurt_friend and is_instance_valid(hurt_friend) and hurt_friend.alive and _mends(): mark = hurt_friend
+	if mark and is_instance_valid(mark) and mark.alive:
+		var w: Dictionary = f.d.fire
+		var r := mark.center().distance_to(eyes())
+		to = mark.head_pos() if w.has("crit") and lvl == 2 and r < 18.0 and f.hero in ["atalanta", "hyacinthus"] else mark.chest()
+		if w.has("speed") and mark.team != f.team:
+			var t: float = r / w.speed
+			to += mark.velocity * Vector3(1, 0.3, 1) * t * [0.5, 0.8, 1.0][lvl]
+			if f.hero == "atalanta": to.y += 0.5 * 5.0 * t * t
+	elif wi < way.size(): to = Vector3(way[wi].x, eyes().y, way[wi].z) + (way[wi] - f.global_position).normalized() * 6.0
+	else: to = eyes() + f.facing() * 10.0
+	var v := to - eyes()
+	var yaw := atan2(-v.x, -v.z) + (err.x if mark else 0.0)
+	var pitch := atan2(v.y, Vector2(v.x, v.z).length()) + (err.y if mark else 0.0)
+	var k: float = TURN[lvl] * dt
+	var dy := wrapf(yaw - c.yaw, -PI, PI)
+	c.yaw = wrapf(c.yaw + clampf(dy * minf(1.0, k * 1.6), -k, k), -PI, PI)
+	c.pitch += clampf((pitch - c.pitch) * minf(1.0, k * 1.6), -k, k)
+	var dir := Vector3(-sin(c.yaw) * cos(c.pitch), sin(c.pitch), -cos(c.yaw) * cos(c.pitch))
+	c.aim_at = eyes() + dir * maxf(v.length(), 3.0)
+
+func _mends() -> bool:   # does this healer need to look at friends to heal them?
+	if f.hero == "pythia" or f.hero == "persephone": return true
+	return f.hero == "ah_puch" and f.cds.alt <= 0.0
+
+func _press(k: String) -> void:
+	if tap.get(k, 0.0) <= 0.0 and rng.randf() < SKILL[lvl]: f.cmd.set(k, true)
+	if tap.get(k, 0.0) <= 0.0: tap[k] = 0.35 + rng.randf() * 0.4
+
+func _fight(dt: float) -> void:
+	var c := f.cmd
+	for k in ["fire", "alt", "shift", "e", "q", "reload"]:
+		c.set(k, false); tap[k] = tap.get(k, 0.0) - dt
+	if m.state != Match.PLAY or not m.open and foe == null: return
+	var up: bool = foe != null and is_instance_valid(foe) and foe.alive
+	var r := foe.center().distance_to(eyes()) if up else 999.0
+	var dir := (c.aim_at - eyes()).normalized()
+	var on_it := up and dir.dot((foe.center() - eyes()).normalized()) > cos(atan2(foe.d.r + 0.45, maxf(r, 1.0)))
+	var ready: bool = seen_for > REACT[lvl]
+	var weak := f.hp / f.max_hp
+	var w: Dictionary = f.d.fire
+	var near_foes := 0; var foes_10 := 0
+	for o in m.foes(f.team):
+		var q: float = o.global_position.distance_to(f.global_position)
+		if q < 6.0: near_foes += 1
+		if q < 12.0 and m.sees(eyes(), o.center()): foes_10 += 1
+	var friends_low := 0; var friends_10 := 0
+	for o in m.friends(f.team):
+		if o.global_position.distance_to(f.global_position) < 12.0:
+			friends_10 += 1
+			if o.hp / o.max_hp < 0.65: friends_low += 1
+	# primary
+	var reach: float = w.get("reach", w.get("speed", 40.0) * w.get("life", 1.0))
+	if up and ready and on_it and r < minf(reach + 0.6, 40.0): c.fire = true
+	if f.hero == "atalanta": c.fire = up and ready and not (f.draw > (0.98 if r > 9.0 else 0.6) and on_it) or (f.draw > 0.0 and not on_it)
+	if f.hero == "pythia" and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
+	if f.ammo < w.get("ammo", 0) * 0.4 and not up: c.reload = true
+	var far_from_altar := f.global_position.distance_to(m.altar_at()) > 22.0
+	var full := f.faith >= 100.0
+	match f.hero:
+		"hades":
+			if on_it and ready and r < 16.0: _press("alt")
+			if foes_10 >= 2 or (weak < 0.5 and foes_10 >= 1): _press("e")
+			if weak < 0.3 and up: _press("shift")
+			if full and on_it and r < 14.0 and foes_10 >= 2: _press("q")
+		"poseidon":
+			if on_it and ready and r > 4.0 and r < 17.0: _press("alt")
+			if up and (weak < 0.6 or friends_low >= 1) and r > 5.0: _press("e")
+			if up and r < 9.0 and r > 3.0 or far_from_altar and not up: _press("shift")
+			if full and foes_10 >= 2 and near_foes >= 1: _press("q")
+		"achilles":
+			c.alt = up and r > 5.0 and f.since_hurt < 1.5 and f.vars.shield > 40.0
+			if up and on_it and r > 5.0 and r < 13.0 and ready: _press("shift")
+			if up and on_it and r > 4.0 and ready: _press("e")
+			if full and near_foes >= 1 and (weak < 0.55 or foes_10 >= 3): _press("q")
+		"polyphemus":
+			if up and on_it and r > 5.0 and ready: _press("alt")
+			if up and r < 9.0 and r > 2.5: _press("shift")
+			if weak < 0.6: _press("e")
+			if full and near_foes >= 1 and foes_10 >= 2: _press("q")
+		"hyacinthus":
+			if on_it and ready and r < 20.0: _press("alt")
+			if weak < 0.45 and near_foes >= 1 or far_from_altar and not up and f.cmd.move.y > 0.5: _press("shift")
+			if up and r < 14.0: _press("e")
+			if full and on_it and foes_10 >= 1: _press("q")
+		"hun_batz":
+			if up and r < 6.5 and on_it: _press("alt")
+			if up and r > 9.0 and r < 20.0 and weak > 0.6 and on_it: _press("shift")
+			if up and on_it and r < 16.0 and ready: _press("e")
+			if full and foes_10 >= 2: _press("q")
+		"zeus":
+			if on_it and ready and r < 19.0: _press("alt")
+			if weak < 0.45 and near_foes >= 1: _press("shift")
+			if up and r < 21.0: _press("e")
+			if full and on_it and foes_10 >= 2 or (full and up and m.overtime): _press("q")
+			if f.vars.ult_t > 0.0: c.fire = false
+		"atalanta":
+			if on_it and r < 9.0: _press("alt")
+			if near_foes >= 1 and weak < 0.8: _press("shift")
+			if up and r < 16.0 and foes_10 >= 2: _press("e")
+			if full and on_it: _press("q")
+		"medusa":
+			if on_it and ready and r < 17.0: _press("alt")
+			if weak < 0.5 and near_foes >= 1 or far_from_altar and not up: _press("shift")
+			if m.arena.on_point(f.global_position, m.point) and (up or m.owner_team == f.team): _press("e")
+			if full and on_it and foes_10 >= 2: _press("q")
+		"persephone":
+			c.alt = hurt_friend != null and (weak > 0.35 or not up)
+			if up and near_foes >= 1 and weak < 0.5: _press("shift")
+			if up and on_it and r < 16.0 and ready: _press("e")
+			if full:
+				var fallen := 0
+				for o in m.fighters:
+					if o.team == f.team and not o.alive and o.time_dead < 8.0 and o.fell_at.distance_to(f.global_position) < 17.0: fallen += 1
+				if fallen >= 2 or (fallen >= 1 and (m.friends(f.team).size() <= 3 or m.overtime)): _press("q")
+		"ah_puch":
+			if hurt_friend: _press("alt")
+			if near_foes >= 1 and f.since_hurt < 0.7: _press("shift")
+			var rotting := 0
+			for o in m.foes(f.team):
+				if o.has("rot") and o.st.rot[0] < 2.6: rotting += 1
+			if rotting >= 2 or (rotting >= 1 and friends_low >= 1): _press("e")
+			if full and up and r < 18.0 and (foes_10 >= 2 or friends_low >= 2): _press("q")
+		"pythia":
+			if (hurt_friend and hurt_friend.since_hurt < 1.0) or weak < 0.5: _press("alt")
+			if near_foes >= 1 and weak < 0.6: _press("shift")
+			if friends_low >= 2 or (friends_low >= 1 and foes_10 >= 1): _press("e")
+			if full and friends_low >= 2 and foes_10 >= 1: _press("q")
+		"siren":
+			if friends_low >= 1: _press("alt")
+			if near_foes >= 1 and weak < 0.6 or far_from_altar and not up: _press("shift")
+			if on_it and ready and r < 18.0 and foe.hp > 120.0: _press("e")
+			if full and foes_10 >= 2: _press("q")

@@ -1,0 +1,53 @@
+class_name Settings
+## The player's options, kept in user://settings.cfg.
+static var sens := 1.0
+static var fov := 95.0           # sideways, in degrees
+static var volume := 0.8
+static var invert := false
+static var shake := true
+static var numbers := true
+static var difficulty := 1
+static var fullscreen := false
+static var hero := "hyacinthus"
+static var mode := "koth"
+static var name := "You"
+const KEYS := ["sens", "fov", "volume", "invert", "shake", "numbers", "difficulty", "fullscreen", "hero", "mode", "name"]
+static var binds := {}           # action -> [type, code]
+const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["reload", "Reload"], ["score", "Scoreboard"], ["swap", "Change hero"]]
+const DEFAULTS := {"forward": ["key", KEY_W], "back": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "jump": ["key", KEY_SPACE], "fire": ["mouse", MOUSE_BUTTON_LEFT], "alt": ["mouse", MOUSE_BUTTON_RIGHT],
+	"shift": ["key", KEY_SHIFT], "e": ["key", KEY_E], "q": ["key", KEY_Q], "reload": ["key", KEY_R], "score": ["key", KEY_TAB], "swap": ["key", KEY_H]}
+const PATH := "user://settings.cfg"
+
+static func load_all() -> void:
+	binds = DEFAULTS.duplicate(true)
+	var c := ConfigFile.new()
+	if c.load(PATH) == OK:
+		var me := new()
+		for k in KEYS: me.set(k, c.get_value("s", k, me.get(k)))
+		for a in DEFAULTS: binds[a] = c.get_value("keys", a, DEFAULTS[a])
+	if not Heroes.DATA.has(hero): hero = "hyacinthus"
+	apply()
+
+static func save() -> void:
+	var c := ConfigFile.new(); var me := new()
+	for k in KEYS: c.set_value("s", k, me.get(k))
+	for a in binds: c.set_value("keys", a, binds[a])
+	c.save(PATH)
+
+static func apply() -> void:
+	Sfx.vol = volume
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	for a in binds:
+		if not InputMap.has_action(a): InputMap.add_action(a)
+		InputMap.action_erase_events(a)
+		var b: Array = binds[a]
+		if b[0] == "key":
+			var e := InputEventKey.new(); e.physical_keycode = b[1]; InputMap.action_add_event(a, e)
+		else:
+			var e := InputEventMouseButton.new(); e.button_index = b[1]; InputMap.action_add_event(a, e)
+
+static func key_name(a: String) -> String:
+	var b: Array = binds.get(a, DEFAULTS.get(a, ["key", 0]))
+	if b[0] == "mouse": return {1: "LMB", 2: "RMB", 3: "MMB"}.get(b[1], "M%d" % b[1])
+	return OS.get_keycode_string(b[1])

@@ -1,0 +1,291 @@
+class_name Match
+extends Node3D
+## One 5v5 bout. Owns the rules of both modes and every hit test.
+## King of the Hill: one altar, best of three rounds. Flashpoint: five altars in turn, first to three.
+
+signal feed(killer, victim, how)
+signal notice(text: String, team: int)
+signal ended(winner: int)
+signal round_won(team: int)
+signal shaken(at: Vector3, power: float)
+
+enum {READY, PLAY, OVER, BREAK}
+const TEAM_NAMES := ["Storm", "Shade"]
+const RESPAWN := 8.0
+const PACE := 0.78               # all damage is multiplied by this: lower = longer fights
+const TAKE := [8.0, 5.0, 4.0]    # seconds to take an altar with 1, 2, 3+ fighters
+const RULES := {
+	"koth": {"name": "King of the Hill", "goal": 2, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 1.2, "quick": 1.0, "text": "One altar. Hold it to 100%. Win two rounds."},
+	"flash": {"name": "Flashpoint", "goal": 3, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 0.7, "quick": 1.5, "text": "Five altars, one lit at a time. Win three of them."},
+}
+const FUSE := 3.0                # how long an empty altar survives in overtime
+
+var mode := "koth"
+var rules: Dictionary
+var state := READY
+var clock := 0.0                 # time in the current state
+var total := 0.0
+var fighters: Array[Fighter] = []
+var things: Array = []           # everything else that can be shot: nests
+var arena: Arena
+var me: Fighter
+var winner := -1
+var wins := [0, 0]
+var point := 0                   # index into arena.points
+var used: Array = []
+var open := false                # is the altar lit?
+var unlock := 0.0
+var owner_team := -1
+var taking := -1                 # whose capture is in progress
+var take := 0.0                  # 0..1
+var busy := -1                   # 0/1 = being taken by, 2 = contested, -1 = quiet
+var score := [0.0, 0.0]          # percent held
+var overtime := false
+var fuse := FUSE
+var on := [0, 0]
+var difficulty := 1
+var rng := RandomNumberGenerator.new()
+
+static func barrier_bit(team: int) -> int: return 8 << team
+
+func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "") -> void:
+	# roster: [[hero, team, label], ...]
+	difficulty = diff; mode = which; rules = RULES[mode]
+	rng.randomize()
+	arena = Arena.new()
+	add_child(arena)
+	arena.build(self, map if map != "" else ("court" if mode == "koth" else "five_altars"))
+	point = arena.first
+	for i in roster.size():
+		var f := Fighter.new()
+		add_child(f)
+		f.setup(self, roster[i][0], roster[i][1], roster[i][2])
+		fighters.append(f)
+		if i == my_index:
+			me = f; f.is_player = true
+		else:
+			var b := Brain.new()
+			b.setup(f, diff)
+			f.add_child(b)
+	for f in fighters: paint(f)
+	_place_all()
+	arena.light(point, -1, false)
+
+func paint(f: Fighter) -> void:
+	var foe := me != null and f.team != me.team
+	f.body.friendly = not foe
+	f.body.set_rim(Color(0.95, 0.2, 0.15) if foe else Color(0.1, 0.16, 0.28))
+	f.body.first_person(f == me)
+
+func swap(f: Fighter, id: String) -> bool:   # only at home or while dead, and only to a free hero of any role
+	if f.alive and not arena.in_spawn(f.global_position, f.team): return false
+	if f.hero == id: return false
+	for o in fighters:
+		if o != f and o.team == f.team and o.hero == id: return false
+	var dead := not f.alive
+	f.become(id); paint(f)
+	if dead: f.body.visible = false; f.collision_layer = 0; f.hp = 0.0
+	return true
+
+func slot_of(f: Fighter) -> int:
+	var n := 0
+	for o in fighters:
+		if o == f: return n
+		if o.team == f.team: n += 1
+	return n
+
+func _place_all() -> void:
+	for f in fighters:
+		var at := arena.spawn_point(f.team, slot_of(f), point)
+		f.revive(at, arena.yaw_to(at, arena.points[point]))
+
+func altar_at() -> Vector3: return arena.points[point]
+
+func _physics_process(dt: float) -> void:
+	clock += dt; total += dt
+	match state:
+		READY:
+			if clock >= rules.ready:
+				state = PLAY; clock = 0.0; unlock = rules.unlock
+				notice.emit("The gates are open. The altar lights in %d." % int(rules.unlock), -1)
+				Sfx.ui("horn")
+		PLAY:
+			if not open:
+				unlock -= dt
+				if unlock <= 0.0:
+					open = true
+					arena.light(point, -1, true)
+					notice.emit("The altar is lit. Take it!", -1); Sfx.ui("horn")
+			else: _altar(dt)
+			_respawns(dt)
+		BREAK:
+			if clock >= 5.0:
+				state = READY; clock = 0.0
+				_reset_altar()
+				_place_all()
+
+func _reset_altar() -> void:
+	open = false; owner_team = -1; taking = -1; take = 0.0; busy = -1; score = [0.0, 0.0]; overtime = false; fuse = FUSE; unlock = rules.unlock
+	arena.light(point, -1, false)
+
+func _altar(dt: float) -> void:
+	on = [0, 0]
+	for f in fighters:
+		if f.alive and arena.on_point(f.global_position, point) and not f.has("stone") and not f.has("hidden"):
+			on[f.team] += 1; f.stats.point += dt
+	busy = -1
+	if on[0] > 0 and on[1] > 0: busy = 2
+	elif on[0] + on[1] > 0:
+		var t := 0 if on[0] > 0 else 1
+		if owner_team != t:
+			busy = t
+			if taking != t:   # wipe the other side's progress first
+				take -= dt * 0.6
+				if take <= 0.0: taking = t; take = 0.0
+			else:
+				take += dt * rules.quick / TAKE[mini(on[t], 3) - 1]
+				if take >= 1.0: _taken(t)
+		elif take > 0.0: take = maxf(0.0, take - dt * 0.6)
+	else: take = maxf(0.0, take - dt * 0.15)
+	if owner_team >= 0:
+		var o := owner_team
+		var fight: bool = on[1 - o] > 0
+		var next: float = score[o] + dt * rules.rate
+		if next >= 99.0 and (fight or overtime):
+			if not overtime and fight:
+				overtime = true; fuse = FUSE; notice.emit("Overtime!", -1); Sfx.ui("horn")
+			if overtime:
+				fuse = FUSE if fight else fuse - dt
+				if fuse > 0.0: next = minf(next, 99.0)
+				else: next = 100.0
+		score[o] = minf(100.0, next)
+		if score[o] >= 100.0: _point_won(o)
+
+func _taken(t: int) -> void:
+	owner_team = t; take = 0.0; taking = -1; overtime = false; fuse = FUSE
+	arena.light(point, t, true)
+	notice.emit("%s has taken the altar" % TEAM_NAMES[t], t)
+	Sfx.ui("altar_good" if me and me.team == t else "altar_bad")
+	for f in fighters:
+		if f.team == t and f.alive and arena.on_point(f.global_position, point): f.gain_faith(120)
+
+func _point_won(t: int) -> void:
+	wins[t] += 1
+	round_won.emit(t)
+	if wins[t] >= rules.goal: finish(t); return
+	if mode == "koth":
+		notice.emit("%s wins the round" % TEAM_NAMES[t], t)
+		state = BREAK; clock = 0.0
+		return
+	notice.emit("%s claims an altar. The next one is stirring" % TEAM_NAMES[t], t)
+	arena.light(point, t, false)
+	used.append(point)
+	var rest := range(arena.points.size()).filter(func(i): return not i in used)
+	point = rest[rng.randi() % rest.size()]
+	_reset_altar(); unlock = 22.0
+
+func _respawns(dt: float) -> void:
+	for f in fighters:
+		if f.alive: continue
+		f.respawn_in -= dt
+		if f.respawn_in <= 0.0:
+			var at := arena.spawn_point(f.team, slot_of(f), point)
+			f.revive(at, arena.yaw_to(at, arena.points[point]))
+			Fx.ring(self, f.global_position, 1.6, f.d.color)
+
+func finish(t: int) -> void:
+	state = OVER; clock = 0.0; winner = t
+	ended.emit(t)
+
+func on_death(f: Fighter, killer, info: Dictionary) -> void:
+	f.respawn_in = RESPAWN
+	var best = killer if killer is Fighter and killer != f else null
+	if best == null:   # fell: credit whoever hurt them last
+		for a in f.assists:
+			if is_instance_valid(a) and f.time - f.assists[a] < 6.0: best = a
+	if best:
+		best.stats.kills += 1; best.streak += 1; best.last_kill = best.time
+	for a in f.assists:
+		if a != best and is_instance_valid(a) and f.time - f.assists[a] < 8.0: a.stats.assists += 1
+	feed.emit(best, f, info)
+	Fx.burst(self, f.center(), f.d.color, 26, 5.0)
+	if f.hero == "hyacinthus":   # from the blood, a flower
+		Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):
+			for t in friends(f.team):
+				if z.inside(t): t.heal(6.0, f), [Fx.disc(3.5, f.d.color, f.team), Fx.flowers(3.2, 22, f.d.color)])
+		Fx.petals(self, f.center(), f.d.color, 30)
+
+func on_ult(f: Fighter) -> void:
+	notice.emit("%s: %s!" % [f.d.name, f.d.q.name], f.team)
+	Sfx.at(self, "ult", f.global_position, 4)
+
+func foes(team: int) -> Array:
+	return fighters.filter(func(f): return f.team != team and f.alive)
+func friends(team: int) -> Array:
+	return fighters.filter(func(f): return f.team == team and f.alive)
+
+# --- hit tests ---
+func wall(from: Vector3, to: Vector3, mask := 1) -> Dictionary:
+	var q := PhysicsRayQueryParameters3D.create(from, to, mask)
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+func sees(from: Vector3, to: Vector3) -> bool:
+	return wall(from, to).is_empty()
+
+## The first thing a shot of radius rad meets. hits: "foe", "friend" or "any" side relative to team.
+## Returns {pos, normal, target (null = wall or barrier collider), crit, wall}
+func trace(from: Vector3, to: Vector3, rad: float, team: int, hits := "foe", skip = null) -> Dictionary:
+	var res := {}
+	var end := to
+	var w := wall(from, to, 1 | barrier_bit(1 - team))
+	if w:
+		end = w.position
+		res = {"pos": w.position, "normal": w.normal, "target": null, "crit": false, "wall": w.collider}
+	var best := from.distance_to(end)
+	if best < 0.0001: return res
+	for f: Fighter in fighters:
+		if not f.alive or f == skip: continue
+		if hits == "foe" and f.team == team: continue
+		if hits == "friend" and f.team != team: continue
+		var r: float = f.d.r
+		var a := f.global_position + Vector3.UP * r
+		var b: Vector3 = f.global_position + Vector3.UP * (f.d.h - r * 0.7)
+		var p := Geometry3D.get_closest_points_between_segments(from, end, a, b)
+		if p[0].distance_to(p[1]) > r + rad: continue
+		var dist := maxf(0.0, from.distance_to(p[0]) - r * 0.6)
+		if dist < best:
+			best = dist
+			var hp := Geometry3D.get_closest_point_to_segment(f.head_pos(), from, to)
+			res = {"pos": from + (to - from).normalized() * dist, "normal": (from - to).normalized(), "target": f, "crit": hp.distance_to(f.head_pos()) < f.d.head_r + rad * 0.6, "wall": null}
+	if hits != "friend":
+		for t in things:
+			if not is_instance_valid(t) or not t.alive or t.team == team: continue
+			var a: Vector3 = t.global_position
+			var p := Geometry3D.get_closest_points_between_segments(from, end, a, a + Vector3.UP * t.tall)
+			if p[0].distance_to(p[1]) > t.wide + rad: continue
+			var dist := maxf(0.0, from.distance_to(p[0]) - t.wide * 0.7)
+			if dist < best:
+				best = dist
+				res = {"pos": from + (to - from).normalized() * dist, "normal": (from - to).normalized(), "target": t, "crit": false, "wall": null}
+	return res
+
+## Everyone hostile to team within r of a point and in the open.
+func near(at: Vector3, r: float, team: int, los := true) -> Array:
+	var res := []
+	for f in fighters:
+		if f.alive and f.team != team and f.center().distance_to(at) < r + f.d.r and (not los or sees(at + Vector3.UP * 0.3, f.center())): res.append(f)
+	for t in things:
+		if is_instance_valid(t) and t.alive and t.team != team and (t.global_position + Vector3.UP * t.tall * 0.4).distance_to(at) < r + t.wide: res.append(t)
+	return res
+
+func blast(at: Vector3, r: float, dmg: float, src: Fighter, info := {}, least := 0.4, skip = null) -> void:
+	for t in near(at, r, src.team):
+		if t == skip: continue
+		var c: Vector3 = t.center()
+		var k := clampf(1.0 - (c.distance_to(at) - t.d.r) / r, 0.0, 1.0) if t is Fighter else 1.0
+		var i := info.duplicate()
+		i["from"] = at
+		t.hurt(dmg * lerpf(least, 1.0, k), src, i)
+		if t is Fighter and info.has("knock"):
+			var v := (c - at) * Vector3(1, 0, 1)
+			t.knock(v.normalized() * info.knock + Vector3.UP * info.get("up", 0.0))
