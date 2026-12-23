@@ -245,11 +245,14 @@ func _dig_tick(delta: float) -> void:
 		_drop_job()
 		return
 	_line_up(t, delta)
+	var was: int = map.get_tile(t)
 	var got := map.add_dig_progress(t, delta)
 	if randf() < delta * 2.5:
 		Sfx.at("dig", GameMap.cell_to_world(t), -8.0)
 	if got >= 0:
 		Sfx.at("rock_break", GameMap.cell_to_world(t), -2.0)
+		if visible:
+			Effects.rubble(get_parent(), GameMap.cell_to_world(t), Tiles.INFO[was]["color"])
 		carrying += got
 		_gold.visible = carrying > 0
 		_drop_job()

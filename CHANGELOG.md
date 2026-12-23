@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.236: Rubble when digging (iteration)
+- **Digging feedback:** when Acolytes break a block, chunks in the block's colour (grey rock, gold, orichalcum) burst out and tumble, and a soft puff of dust rises. Screenshot mode `rubble`.
+
 ## v0.4.235: Pause when a raid sets out (iteration)
 - **Options:** "Pause when a raid sets out" (off by default). When a Tidecaller raid leaves Poseidon's temple, the game pauses so you can plan. Press Space to carry on.
 

@@ -358,6 +358,15 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "rubble":
+		var c0: Vector2i = home + Vector2i(-4, -3)
+		main.rig.position = GameMap.cell_to_world(c0)
+		main.rig.zoom = 6.0
+		for i in 3:
+			main.map.dig(c0 + Vector2i(i * 2 - 2, 0))
+			Effects.rubble(main, GameMap.cell_to_world(c0 + Vector2i(i * 2 - 2, 0)), [Tiles.INFO[Tiles.ROCK]["color"], Tiles.INFO[Tiles.GOLD]["color"], Color(0.45, 0.32, 0.22)][i])
+		for i in 9:
+			await process_frame
 	if args.size() > 1 and args[1] == "photo":
 		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":

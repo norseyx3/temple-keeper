@@ -117,6 +117,80 @@ static func hit(parent: Node, at: Vector3, k: float, away: Vector3) -> void:
 	p.emitting = true
 	parent.get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
+## Chunks and a puff of dust when a block is dug out (v0.4.236), in the block's colour.
+static var _chunk_mesh: BoxMesh = null
+static var _dust_mesh: QuadMesh = null
+
+static func rubble(parent: Node, at: Vector3, c: Color) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	if _chunk_mesh == null:
+		_chunk_mesh = BoxMesh.new()
+		_chunk_mesh.size = Vector3(0.09, 0.07, 0.08)
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 1.0
+		_chunk_mesh.material = m
+		_dust_mesh = QuadMesh.new()
+		_dust_mesh.size = Vector2(0.45, 0.45)
+		var dm := StandardMaterial3D.new()
+		dm.vertex_color_use_as_albedo = true
+		dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		dm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		var puff := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		for y in 16:
+			for x in 16:
+				var d := Vector2(x - 7.5, y - 7.5).length() / 7.5
+				puff.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0) * clampf(1.0 - d, 0.0, 1.0)))
+		dm.albedo_texture = ImageTexture.create_from_image(puff)
+		_dust_mesh.material = dm
+	var chunks := CPUParticles3D.new()
+	chunks.mesh = _chunk_mesh
+	chunks.one_shot = true
+	chunks.explosiveness = 0.95
+	chunks.amount = 14
+	chunks.lifetime = 0.7
+	chunks.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	chunks.emission_box_extents = Vector3(0.35, 0.3, 0.35)
+	chunks.direction = Vector3.UP
+	chunks.spread = 70.0
+	chunks.initial_velocity_min = 1.0
+	chunks.initial_velocity_max = 2.6
+	chunks.gravity = Vector3(0, -9.8, 0)
+	chunks.angular_velocity_min = -400.0
+	chunks.angular_velocity_max = 400.0
+	chunks.color = c.darkened(0.1)
+	chunks.position = at + Vector3(0, 0.5, 0)
+	parent.add_child(chunks)
+	chunks.emitting = true
+	var dust := CPUParticles3D.new()
+	dust.mesh = _dust_mesh
+	dust.one_shot = true
+	dust.explosiveness = 0.8
+	dust.amount = 8
+	dust.lifetime = 1.2
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(0.4, 0.2, 0.4)
+	dust.direction = Vector3.UP
+	dust.spread = 80.0
+	dust.initial_velocity_min = 0.2
+	dust.initial_velocity_max = 0.6
+	dust.gravity = Vector3(0, 0.15, 0)
+	dust.scale_amount_min = 0.6
+	dust.scale_amount_max = 1.4
+	var g := Gradient.new()
+	var dc := c.lerp(Color(0.6, 0.55, 0.48), 0.5)
+	g.set_color(0, Color(dc.r, dc.g, dc.b, 0.45))
+	g.set_color(1, Color(dc.r, dc.g, dc.b, 0.0))
+	dust.color_ramp = g
+	dust.position = at + Vector3(0, 0.3, 0)
+	parent.add_child(dust)
+	dust.emitting = true
+	var t := parent.get_tree().create_timer(1.6)
+	t.timeout.connect(chunks.queue_free)
+	t.timeout.connect(dust.queue_free)
+
 static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var s := SphereMesh.new()
