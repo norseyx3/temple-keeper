@@ -24,6 +24,8 @@ const WALL_T := 0.15
 const DOUBLE_V := 740.0
 const SLAM_WAIT := 0.12
 const SLAM_V := 1250.0
+const LIFT := 5200.0
+const LIFT_V := 540.0
 
 # Input bits
 const L := 1
@@ -67,6 +69,7 @@ var drop_t := 0.0
 var push_t := 0.0
 var push_v := 0.0
 var rising := false      # rising from a jump, so letting go cuts it short
+var wind := 0.0          # a sideways push from outside, in pixels a second
 var events := 0
 var broke: Array[Vector2i] = []
 
@@ -195,6 +198,10 @@ func step(inp: int, grid: Grid, abil: int) -> void:
 			vel.y += G_DOWN * DT
 		var cap := SLIDE_V if wall != 0 and vel.y > 0.0 else FALL_MAX
 		vel.y = minf(vel.y, cap)
+		vel.x += wind
+		if grid.at(floori(pos.x / Grid.T), floori((pos.y - 28.0) / Grid.T)) == Grid.WIND and vel.y > -LIFT_V:
+			vel.y = maxf(vel.y - LIFT * DT, -LIFT_V)
+			rising = false
 
 	var was_grounded := grounded
 	var fall := vel.y

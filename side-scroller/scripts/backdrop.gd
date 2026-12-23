@@ -82,6 +82,19 @@ class Layer:
 					Ink.limb(self, Vector2(x, y), top, 17, 7, c)
 					for k in 6:
 						Ink.blob(self, Ink.oval(top + Vector2(40 * cos(k * 1.1) + 24, 26 * sin(k * 1.9) - 16), 58, 32, 0.1 * k, 16), c)
+			"heights":
+				if r < 0.45:      # banks of cloud with sun on top
+					var top := y - 90.0 - 260.0 * Ink.h(i, 5, index)
+					for k in 6:
+						Ink.blob(self, Ink.oval(Vector2(x + k * 52 - 130, top - 26 * sin(k * 0.63)), 66, 30 + 10 * sin(k * 1.3 + i), 0.0, 18), c.lerp(Color("fff4e8"), 0.35))
+				elif r < 0.62:
+					for k in 3:
+						_column(Vector2(x + k * 78, y), 24.0, 330.0 + 60 * r, c, k == 2)
+				else:             # trees the wind has combed flat
+					var top := Vector2(x + 120, y - 190.0 - 120.0 * r)
+					Ink.limb(self, Vector2(x, y), top, 15, 6, c)
+					for k in 4:
+						Ink.blob(self, Ink.oval(top + Vector2(k * 38 - 10, -k * 6), 74 - 9 * k, 17 - 2 * k, -0.12, 16), c)
 			"garden":
 				var tall := 240.0 + 280.0 * r
 				var stem := Ink.curve(Vector2(x, y), Vector2(x - 30, y - tall * 0.5), Vector2(x + 50, y - tall * 0.7), Vector2(x + 20, y - tall))

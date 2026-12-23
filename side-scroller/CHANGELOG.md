@@ -1,5 +1,14 @@
 # Bloom Below changelog
 
+## v0.5.0: Leuke, the White Isle (2026-12-23)
+- New region above the dancing floor: Leuke, the island where Pausanias says Achilles and Patroclus live on together. Four rooms, with columns of rising air that carry you.
+- New people: Achilles and Patroclus, Iphis and Ianthe on their wedding day, and Kalais, whose feather you've been wearing.
+- New boss: Zephyrus, the west wind who turned the discus. Strike the discus he throws and it goes back to him.
+- A shop. Once Monychus is beaten, Hermaphroditus sets up a tray beside Tiresias and takes your obols for petals, thread, a mirror and rumours.
+- Travel between benches: rest, open the map and pick a bench you've seen.
+- Three new keepsakes: the Golden Jar, Iphis's Tablet and Aphroditos's Mirror. Three new foes: gulls, whirlwinds and marble throwers.
+- The thrown discus grows stronger after Zephyrus.
+
 ## v0.4.0: Tamoanchan, House of Flowers (2026-12-23)
 - New region past the library: five rooms of giant dahlias, with Xochipilli and his friend the old coyote on the drums.
 - New ability, Morning Glory: cling to walls and leap off them.

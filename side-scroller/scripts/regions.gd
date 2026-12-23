@@ -28,6 +28,12 @@ const ALL := {
 		"ink": Color("0f0a20"), "rim": Color("ffc6a8"), "grass": Color("4a3568"), "bloom": Color("c79bff"),
 		"mote": Color("ffe0c8"), "scene": "isle", "music": "lesbos",
 	},
+	"leuke": {
+		"name": "Leuke, the White Isle",
+		"sky_top": Color("24406e"), "sky_low": Color("f2b8a0"), "fog": Color("f7dccb"),
+		"ink": Color("1a2140"), "rim": Color("fff3d8"), "grass": Color("6d8fb0"), "bloom": Color("ffffff"),
+		"mote": Color("ffffff"), "scene": "heights", "music": "leuke",
+	},
 	"flower": {
 		"name": "Tamoanchan, House of Flowers",
 		"sky_top": Color("062025"), "sky_low": Color("2f9a78"), "fog": Color("62c79a"),

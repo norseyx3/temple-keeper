@@ -29,7 +29,7 @@ static func make_grid(id: String) -> Grid:
 	var r: Dictionary = rooms[id]
 	var g := Grid.new()
 	g.setup(r.w, r.h)
-	const KEY := {"#": Grid.SOLID, "-": Grid.PLANK, "^": Grid.THORN, "X": Grid.CRACK, "%": Grid.WEAK, "~": Grid.LETHE, "|": Grid.GATE}
+	const KEY := {"#": Grid.SOLID, "-": Grid.PLANK, "^": Grid.THORN, "X": Grid.CRACK, "%": Grid.WEAK, "~": Grid.LETHE, "|": Grid.GATE, "w": Grid.WIND}
 	for y: int in r.h:
 		var row: String = r.rows[y]
 		for x: int in r.w:

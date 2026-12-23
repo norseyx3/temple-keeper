@@ -33,6 +33,7 @@ func at(room: String, x: int, y: int) -> void:
 	main.player.resting = false
 	main.player.auto_t = 0.0
 	main.player.inv_t = 0.0
+	main.stop_t = 0.0
 	main.player.m.stop()
 	main.ui.set_mode("play")
 	g.hp = g.max_hp
@@ -169,7 +170,7 @@ func _run() -> void:
 	ok(not main.player.locked, "you can stand up")
 
 	# The boss: gate shuts, he can be beaten, and what follows happens
-	for b: Array in [["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
+	for b: Array in [["summit", 14, 15, "zephyrus"], ["dance", 12, 15, "macuil"], ["margins", 14, 15, "scholiast"], ["tribunal", 10, 15, "inspector"], ["arena", 10, 17, "monychus"]]:
 		await at(b[0], b[1], b[2])
 		await wait(10)
 		ok(main.fighting and main.grid.gate_shut, "the gate shuts: " + b[3])
@@ -193,6 +194,67 @@ func _run() -> void:
 		await wait(8)
 	await wait(5)
 	ok(g.abil & 8, "Caeneus teaches the slam")
+
+	# Rising air carries you up
+	await at("landing", 18, 22)
+	await wait(75)
+	ok(main.player.m.pos.y < 11 * 48.0, "wind lifts (%d)" % main.player.m.pos.y)
+
+	# The discus Zephyrus throws can be sent back
+	await at("summit", 14, 15)
+	g.flags.erase("boss_zephyrus")
+	await at("summit", 14, 15)
+	await wait(5)
+	var hp0: float = main.boss.hp
+	main.boss.state = "intro"
+	main.boss.st = -9.0
+	main.player.inv_t = 999.0
+	main.player.m.face = 1
+	main.disc_at(main.player.m.pos + Vector2(60, -30), Vector2(-1, 0))
+	await press("attack")
+	await wait(70)
+	ok(main.boss.hp < hp0 - 10.0, "striking the discus sends it back")
+	g.set_flag("boss_zephyrus")
+
+	# The golden jar saves you once
+	await at("wake", 34, 13)
+	main.jar_used = false
+	g.worn = ["jar"]
+	g.hp = 1
+	main.player.hurt(1, 0.0)
+	ok(g.hp == 1 and not main.player.dead, "the jar holds once")
+	g.worn = []
+
+	# The shop
+	await at("grove", 14, 13)
+	g.obols = 500
+	await press("up")
+	for i in 60:
+		if main.ui.mode == "shop": break
+		await press("jump")
+		await wait(8)
+	ok(main.ui.mode == "shop", "the tray opens after talking")
+	await wait(20)
+	var cost := g.obols as int
+	await press("jump")
+	ok(g.obols == cost - 80 and g.petals == 1, "buying a petal")
+	main.ui.set_mode("play")
+	main.player.locked = false
+
+	# Travelling by the roots
+	g.has_map = true
+	await at("grove", 19, 12)
+	await press("up")
+	await wait(10)
+	await press("map")
+	ok(main.ui.mode == "map", "the map opens while resting")
+	main.ui.pick = main.benches().find("wake")
+	await wait(12)
+	await press("jump")
+	await wait(80)
+	ok(main.room_id == "wake" and main.player.resting and not main.busy, "roots carry you to another bench (%s)" % main.room_id)
+	main.player.resting = false
+	main.player.locked = false
 
 	# Save and load
 	g.saving_on = true

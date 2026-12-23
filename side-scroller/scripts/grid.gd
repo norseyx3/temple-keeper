@@ -11,6 +11,7 @@ const THORN := 3   # hurts, sends you back to safe ground
 const CRACK := 4   # solid until slammed from above
 const WEAK := 5    # solid until struck (secret walls)
 const LETHE := 6   # river water: hurts like thorns
+const WIND := 8    # rising air that carries you up
 const GATE := 7    # solid while a boss fight is on
 
 var w := 0

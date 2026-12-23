@@ -57,6 +57,17 @@ func _go() -> void:
 			"map", "satchel", "pause":
 				main.ui.set_mode(what)
 				await _wait(10)
+			"shop":
+				g.obols = 180
+				main.ui.set_mode("shop")
+				main.ui.rumour = main.rumour()
+				await _wait(10)
+			"roots":
+				for id: String in load("res://scripts/world.gd").rooms: g.visited[id] = true
+				main.player.resting = true
+				main.ui.set_mode("map")
+				main.ui.pick = 3
+				await _wait(10)
 			"card":
 				main.ui.region_card(main.pal.name)
 				await _wait(70)

@@ -6,6 +6,8 @@ const NAMES := {
 	"hyacinth": "Hyacinth", "tiresias": "Tiresias", "caeneus": "Caeneus", "tuershen": "Tu'er Shen",
 	"xochipilli": "Xochipilli", "sappho": "Sappho", "anactoria": "Anactoria", "atthis": "Atthis",
 	"orpheus": "Orpheus", "kalais": "Kalais", "inspector": "The Inspector",
+	"zephyrus": "Zephyrus", "achilles": "Achilles", "patroclus": "Patroclus", "iphis": "Iphis", "ianthe": "Ianthe",
+	"hermaphroditus": "Hermaphroditus",
 	"macuil": "Macuilxochitl", "coyote": "Old Coyote",
 }
 
@@ -18,6 +20,8 @@ const POWERS := {
 		"text": "The last throw was his. The next one is yours."},
 	"double": {"name": "Rabbit's Leap", "how": "Press [jump] again in the air.",
 		"text": "Granted by the office that handles the affairs of men."},
+	"debt": {"name": "The West Wind's Debt", "how": "The thrown discus flies further and strikes harder.",
+		"text": "He will never turn it again. He said so twice."},
 	"climb": {"name": "Morning Glory", "how": "Push into a wall to cling to it. Press [jump] to leap away.",
 		"text": "Ololiuqui, the vine that climbs toward the sun and does not ask the wall."},
 }
@@ -43,6 +47,12 @@ const CHARMS := {
 		"myth": "Mizi Xia bit a peach, found it sweet, and gave the rest to his duke, who said: how he loves me.", "src": "Han Feizi, chapter 12"},
 	"sleeve": {"name": "The Cut Sleeve", "cost": 1, "text": "You are safe for longer after being hurt.", "pair": "",
 		"myth": "The emperor Ai woke with Dong Xian asleep on his sleeve, and cut the sleeve off sooner than wake him.", "src": "Book of Han 93"},
+	"jar": {"name": "The Golden Jar", "cost": 3, "text": "Once between rests, a blow that would end you leaves you one petal.", "pair": "",
+		"myth": "Patroclus asked that one golden jar hold the bones of them both. Achilles saw to it.", "src": "Homer, Iliad 23"},
+	"votive": {"name": "Iphis's Tablet", "cost": 2, "text": "Memory slowly fills by itself.", "pair": "",
+		"myth": "On it, two lines: these gifts, vowed by Iphis the girl, are paid by Iphis the man.", "src": "Ovid, Metamorphoses 9"},
+	"mirror": {"name": "Aphroditos's Mirror", "cost": 1, "text": "Healing strikes every foe close to you.", "pair": "",
+		"myth": "On Cyprus stood a Venus with a beard. Men came to her dressed as women, and women dressed as men.", "src": "Macrobius, Saturnalia 3.8"},
 	"anklet": {"name": "Dancer's Bells", "cost": 2, "text": "Swing faster.", "pair": "",
 		"myth": "Small gold bells tied at the ankle, so that the feet can answer the drum.", "src": "after the festival dancers in the Florentine Codex, book 2"},
 	"feather": {"name": "North Wind's Down", "cost": 2, "text": "Nothing can hurt you while you dash.", "pair": "",
@@ -72,6 +82,9 @@ const TABLETS := {
 	"statue": ["In stone he sits cross-legged, singing. Tobacco, morning glory and sinicuichi climb his body, and a butterfly drinks at his feet.", "the statue of Xochipilli found at Tlalmanalco"],
 	"fast": ["For the feast of flowers they fasted four days. Those who broke the fast had him to answer to.", "after Sahagun, Florentine Codex, book 1"],
 	"modern": ["Today many call him the friend of men who love men. The surviving books do not say so. Most of the books did not survive.", "a modern reading, not an ancient source"],
+	"leuke": ["A man sent here to be healed came home and said he had seen Achilles living, and Patroclus with him.", "after Pausanias 3.19.13"],
+	"myrmidons": ["Had you no reverence for our many kisses?", "Achilles over Patroclus, after Aeschylus, Myrmidons, a lost play"],
+	"isis": ["Do not be afraid. Bring up the child, whatever it is.", "Isis to the mother of Iphis, after Ovid, Metamorphoses 9"],
 	"wind": ["The west wind loved him as well, and it was the wind that turned the discus.", "after Lucian, Dialogues of the Gods 16"],
 }
 
@@ -194,6 +207,79 @@ static func talk(who: String) -> Array:
 					"Macuilxochitl: I play for blankets, for feathers, for a man's whole house. Nobody ever stayed just to finish the dance.",
 					"Macuilxochitl: You win. Take the bells. And come back when you're happy, I'd like to see what that looks like on you."]
 			return ["Macuilxochitl: Again? No? Your ankles, then, not mine."]
+		"kalais":
+			if not f.call("met_kalais"):
+				return ["!flag met_kalais",
+					"Kalais: That's my feather. No, keep it, it suits you. I'm Kalais. My father's the north wind, so I come up here to argue with my uncle.",
+					"Hyacinth: Someone in a cave on Lesbos asked if you were well.",
+					"Kalais: ...Is he still singing?",
+					"Hyacinth: He says it's the only thing the river can't get hold of.",
+					"Kalais: He sang about me, you know. Me. I'd be up a mast with tar on my hands and he'd find a rhyme for it.",
+					"Kalais: The columns of air will carry you. Step in and don't fight. And if my uncle Zephyrus says it was an accident, ask him to say it again slower."]
+			if f.call("met_orpheus"):
+				return ["Kalais: Tell him I'm well. No. Tell him I'm coming down. I know the way, I just kept not going."]
+			return ["Kalais: Let the air have your weight. It's stronger than it looks."]
+		"achilles":
+			if not f.call("met_achilles"):
+				return ["!flag met_achilles",
+					"Achilles: Don't tell me about the war. Everyone who comes here wants to tell me about the war.",
+					"Hyacinth: I was going to ask about the lyre.",
+					"Achilles: Oh! Sit down, then. I was always better at this. Ask him.",
+					"Patroclus: He was not better at this.",
+					"Achilles: They wrote ten thousand lines about how angry I was, and it's all one line really. Somebody took him from me."]
+			if f.call("boss_zephyrus") and not f.call("charm_jar"):
+				return ["!flag charm_jar", "!charm jar",
+					"Achilles: You put the west wind on his back. I heard it from here. Good arm?",
+					"Hyacinth: Good teacher.",
+					"Achilles: Then take this. It's what we were buried in, the two of us, all mixed together so nobody could sort us out afterwards. They've tried. 'Close companions', they say.",
+					"Achilles: We don't need it any more. We've got a house."]
+			return ["Achilles: One more song and I'll help with the washing. I said I would and I will.",
+				"Patroclus: He's said that since Troy."]
+		"patroclus":
+			if not f.call("met_patroclus"):
+				return ["!flag met_patroclus",
+					"Patroclus: Welcome to the White Isle. There's soup. There are also two hundred sea birds and they sweep the temple floor with their wings every morning. I've stopped asking.",
+					"Hyacinth: You two found each other. After.",
+					"Patroclus: I waited on the wrong side of the river a while. I came to him in a dream and he tried to hold me, and it was like holding smoke.",
+					"Patroclus: So I know what it is, being on one side with him on the other. It ends. I promise you it ends."]
+			return ["Patroclus: Yours plays the lyre as well? Oh, you poor thing. Take some soup."]
+		"iphis":
+			if not f.call("met_iphis"):
+				return ["!flag met_iphis", "!charm votive",
+					"Iphis: Mind the garlands! Sorry. We renew it every year. The wedding. We nearly didn't get the first one, so we've been greedy since.",
+					"Hyacinth: What happened to the first one?",
+					"Iphis: I'd been brought up a boy, and I was one, and nobody but my mother and Isis knew there'd be an argument about it. The night before, I was in the temple in pieces. I'd run out of delays.",
+					"Iphis: And I walked out behind my mother with a longer stride than I went in with. That's how he tells it, the Roman. I say the goddess only signed for what was already delivered.",
+					"Iphis: I promised her a tablet, and I paid. This is the spare. Hang it somewhere."]
+			return ["Iphis: Does this look straight? No, the flowers. The flowers."]
+		"ianthe":
+			if not f.call("met_ianthe"):
+				return ["!flag met_ianthe",
+					"Ianthe: Everyone asks him what it was like. Nobody asks me. I'd have married him the week before, too.",
+					"Ianthe: He kept finding reasons to put it off. A fever, an omen, a bird. I thought he'd gone off me. I was so relieved it was only the gods."]
+			return ["Ianthe: This is the three-thousandth and something. He still cries at the same part."]
+		"zephyrus":
+			if not f.call("met_zephyrus"):
+				return ["!flag met_zephyrus", "!power debt",
+					"Zephyrus: I only wanted you to look up.",
+					"Hyacinth: Say it again slower.",
+					"Zephyrus: ...I was jealous. You were laughing, and it was at something he'd said. I leaned on the discus. I knew where it would go.",
+					"Hyacinth: He thinks it was him. He has thought it was his hand, all this time.",
+					"Zephyrus: I know. I hear him. I'm the wind, I hear all of it.",
+					"Hyacinth: I don't forgive you.",
+					"Zephyrus: No.",
+					"Hyacinth: But you're going to carry something for me. When I get to the river, and I call him, you're going to carry it all the way up, and you're not going to bend one word.",
+					"Zephyrus: Not one word. I'll never turn it again. I'll never turn it again."]
+			return ["Zephyrus: Go on to the river. When you call, I'll be there. It's the least of what I owe."]
+		"hermaphroditus":
+			if not f.call("met_hermaphroditus"):
+				return ["!flag met_hermaphroditus",
+					"Hermaphroditus: Obols! You've got pockets full of obols and nobody down here to spend them on. Lucky for you I'm in the trade.",
+					"Hermaphroditus: Hermaphroditus. Father's Hermes, god of merchants. Mother's Aphrodite, goddess of wanting things. What else was I going to be?",
+					"Hyacinth: I heard a story about you and a pool.",
+					"Hermaphroditus: Everyone has. It's a bad one, told by somebody who thought two in one must be a punishment. On Cyprus they knew better. They'd put a beard on Aphrodite and throw a party.",
+					"Hermaphroditus: He, she, they, darling, whatever's nearest to hand. Now. Look at the tray."]
+			return ["Hermaphroditus: Everything on the tray fell off the back of a ferry. Have a look."]
 		"orpheus":
 			if not f.call("met_orpheus"):
 				return ["!flag met_orpheus", "!charm feather",

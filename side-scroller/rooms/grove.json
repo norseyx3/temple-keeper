@@ -44,6 +44,13 @@
    "x": 33,
    "y": 13,
    "v": "thamyris"
+  },
+  {
+   "k": "person",
+   "x": 14,
+   "y": 13,
+   "v": "hermaphroditus",
+   "if": "boss_monychus"
   }
  ]
 }

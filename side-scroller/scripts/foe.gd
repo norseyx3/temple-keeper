@@ -68,6 +68,13 @@ func setup(k: String, p: Vector2) -> void:
 		"monarch":
 			hp = 10; hw = 18; tall = 30; worth = 5
 			pos.y -= 24; home = pos
+		"gull":
+			hp = 10; hw = 16; tall = 24; worth = 5
+			pos.y -= 24; home = pos
+		"whirl":
+			hp = 15; hw = 16; tall = 62; worth = 6
+		"thrower":
+			hp = 30; hw = 17; tall = 70; worth = 12
 		"cempa":
 			hp = 20; hw = 21; tall = 50; worth = 8
 	position = pos
@@ -79,7 +86,7 @@ func go(s: String) -> void:
 
 
 func rect() -> Rect2:
-	if kind in ["ker", "lantern", "page", "quill", "hummer", "monarch"]:
+	if kind in ["ker", "lantern", "page", "quill", "hummer", "monarch", "gull"]:
 		return Rect2(pos.x - hw, pos.y - tall * 0.5, hw * 2, tall)
 	if kind == "crawler":
 		var c := pos + up * 11.0
@@ -117,6 +124,9 @@ func tick(dt: float) -> void:
 		"hummer": _hummer(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"monarch": _monarch(dt, pl.m.pos + Vector2(0, -30) - pos)
 		"cempa": _cempa(dt, to)
+		"gull": _gull(dt, pl.m.pos + Vector2(0, -30) - pos)
+		"whirl": _whirl(dt, to)
+		"thrower": _thrower(dt, to)
 	position = pos
 	if touch > 0 and hurts().intersects(pl.hurtbox()):
 		pl.hurt(touch, pos.x)
@@ -395,6 +405,71 @@ func _monarch(dt: float, to: Vector2) -> void:
 	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
 
 
+## A sea bird. They keep the island clean, and you are not clean.
+func _gull(dt: float, to: Vector2) -> void:
+	match state:
+		"idle":
+			vel = vel.lerp(Vector2(face * 150.0, (home.y + sin(t * 1.6) * 24 - pos.y) * 3.0), dt * 3.0)
+			if absf(pos.x - home.x) > 230 and signf(pos.x - home.x) == face or grid.hit_x == face: face = -face
+			if absf(to.x) < 330 and to.y > 30 and to.y < 420 and st > 1.2 and grid.sees(pos, pos + to):
+				face = 1 if to.x > 0 else -1
+				go("ready")
+				Sfx.play("ker", 0.4, 1.5)
+		"ready":
+			vel = vel.lerp(Vector2(-face * 40.0, -110), dt * 6.0)
+			if st > 0.42:
+				go("dive")
+				vel = to.normalized() * 560.0
+		"dive":       # down, then curving up and away
+			vel.y -= 640.0 * dt
+			if st > 1.1 or (grid.hit_y != 0 and st > 0.1): go("back")
+		"back":
+			vel = vel.lerp((home - pos).limit_length(200.0), dt * 3.0)
+			if st > 1.2: go("idle")
+	if state == "dive": face = 1 if vel.x > 0 else -1
+	pos = grid.move_box(pos + Vector2(0, tall * 0.5), hw, tall, (vel + Vector2(shove, 0)) * dt, false) - Vector2(0, tall * 0.5)
+
+
+## A knot of wind that spins up, charges, and tires.
+func _whirl(dt: float, to: Vector2) -> void:
+	var vx := face * 50.0
+	match state:
+		"idle":
+			if absf(to.x) < 380 and absf(to.y) < 110 and st > 0.8:
+				face = 1 if to.x > 0 else -1
+				go("ready")
+				Sfx.play("dash", 0.4, 0.7)
+		"ready":
+			vx = 0.0
+			if st > 0.5: go("rush")
+		"rush":
+			vx = face * 390.0
+			if st > 1.0 or grid.hit_x == face: go("idle")
+	if ledge_ahead():
+		vx = 0.0
+		if state == "idle": face = -face
+	elif grid.hit_x == face and state == "idle": face = -face
+	fall(dt, vx)
+
+
+## A marble athlete, still throwing. The discus comes back to him too.
+func _thrower(dt: float, to: Vector2) -> void:
+	fall(dt, 0.0)
+	match state:
+		"idle":
+			if absf(to.x) < 560 and absf(to.y) < 150 and st > 1.0:
+				face = 1 if to.x > 0 else -1
+				go("ready")
+				Sfx.play("ready", 0.5, 0.8)
+		"ready":
+			if st > 0.6:
+				go("thrown")
+				main.shoot(pos + Vector2(face * 26, -40), Vector2(face * 520.0, clampf(to.y * 0.5, -90, 90)), 0.0, "stone")
+				Sfx.play("throw", 0.7, 0.7)
+		"thrown":
+			if st > 1.3: go("idle")
+
+
 ## A marigold as big as a shield. Shut, nothing hurts it; open, it throws petals.
 func _cempa(dt: float, to: Vector2) -> void:
 	shove = 0.0
@@ -433,7 +508,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 	hp -= dmg
 	flash = 1.0
 	if dir.x != 0.0:
-		shove = signf(dir.x) * (330.0 if not kind in ["bulb", "cempa"] else 0.0)
+		shove = signf(dir.x) * (330.0 if not kind in ["bulb", "cempa", "thrower"] else 0.0)
 	Sfx.play("hit", 0.8)
 	main.fx.burst(middle(), 8, 300, blood(), 0, 5, 0.4)
 	main.fx.streak(middle(), dir if dir.x != 0 else Vector2(0.3, 1).normalized(), Color("fff0d0"), 60)
@@ -443,7 +518,7 @@ func hit(dmg: float, dir: Vector2) -> bool:
 
 
 func blood() -> Color:
-	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a")}.get(kind, Color("aab4dd"))
+	return {"mourner": Color("aab4dd"), "ker": Color("d0b0ff"), "bulb": Color("b6e08a"), "crawler": Color("ffb870"), "hoplite": Color("9fd0c8"), "lantern": Color("ffb067"), "hopper": Color("9fd8c0"), "runner": Color("ff9a8a"), "inkling": Color("6a55b0"), "droplet": Color("6a55b0"), "page": Color("f3e3bd"), "quill": Color("e6dcff"), "hummer": Color("3fe0a8"), "monarch": Color("ff9a3a"), "cempa": Color("ffb03a"), "gull": Color("ffffff"), "whirl": Color("dff1fb"), "thrower": Color("e8e4dc")}.get(kind, Color("aab4dd"))
 
 
 func die(_dir: Vector2) -> void:
@@ -484,6 +559,9 @@ func _draw() -> void:
 		"hummer": _draw_hummer()
 		"monarch": _draw_monarch()
 		"cempa": _draw_cempa()
+		"gull": _draw_gull()
+		"whirl": _draw_whirl()
+		"thrower": _draw_thrower()
 
 
 func _draw_mourner() -> void:
@@ -740,3 +818,61 @@ func _draw_cempa() -> void:
 		for k: int in [-1, 1]:
 			draw_circle(c + Vector2(k * 6, -6), 3.2, LINE, true, -1.0, true)
 			draw_circle(c + Vector2(k * 6 + 0.8, -7), 1.3, Color.WHITE, true, -1.0, true)
+
+
+func _draw_gull() -> void:
+	draw_set_transform(Vector2.ZERO, clampf(vel.y / 900.0, -0.6, 0.6) * face, Vector2(face, 1))
+	var beat := sin(t * (4.0 if state == "idle" else 12.0)) if state != "dive" else -0.7
+	var c := body(Color("f4f6fa"))
+	Ink.blob(self, Ink.smooth(PackedVector2Array([Vector2(-22, 2), Vector2(-8, -7), Vector2(10, -8), Vector2(18, -3), Vector2(8, 7), Vector2(-9, 7)]), 2), c, LINE, 2.2)
+	for k: int in [-1, 1]:
+		var tip := Vector2(-10 + k * 6, -30 * beat * (1.0 if k > 0 else 0.85) - 4)
+		Ink.blob(self, PackedVector2Array([Vector2(6, -4), tip * 0.6 + Vector2(4, -5), tip + Vector2(-14, 0), Vector2(-9, 0)]), c.darkened(0.12 if k < 0 else 0.0), LINE, 1.8)
+		draw_circle(tip + Vector2(-9, 0), 3.0, LINE, true, -1.0, true)
+	Ink.blob(self, PackedVector2Array([Vector2(16, -6), Vector2(29, -2), Vector2(16, 1)]), body(Color("f2a03a")), LINE, 1.4)
+	draw_circle(Vector2(12, -5), 2.0, LINE if state == "idle" else Color("d8332f"), true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_whirl() -> void:
+	var sp := 8.0 if state == "idle" else 20.0
+	for q in 7:
+		var y := -5.0 - q * 9.0
+		var w := 6.0 + q * 3.6
+		var ox := sin(t * sp * 0.6 + q * 0.8) * 5.0
+		draw_arc(Vector2(ox, y), w, t * sp + q, t * sp + q + 4.4, 14, LINE, 6.0, true)
+		draw_arc(Vector2(ox, y), w, t * sp + q, t * sp + q + 4.4, 14, body(Color("e6f4ff")), 3.4, true)
+	var c := Vector2(face * 4, -44)
+	for k: int in [-1, 1]:
+		draw_circle(c + Vector2(k * 7, 0), 4.0, LINE, true, -1.0, true)
+		draw_circle(c + Vector2(k * 7 + face, -0.6), 2.0, body(Color("7fe8ff") if state == "idle" else Color("ffcf6b")), true, -1.0, true)
+
+
+func _draw_thrower() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1))
+	var c := body(Color("dcd8d2"))
+	var turn := 0.0
+	if state == "ready": turn = clampf(st / 0.4, 0, 1)
+	elif state == "thrown": turn = -clampf(st / 0.1, 0, 1) * maxf(0.0, 1.0 - st)
+	Ink.blob(self, PackedVector2Array([Vector2(-22, 0), Vector2(-18, -9), Vector2(18, -9), Vector2(22, 0)]), c.darkened(0.25), LINE, 2.0)
+	var hip := Vector2(-3 * turn, -36)
+	for k: int in [-1, 1]:
+		var foot := Vector2(k * 11, -9)
+		var knee := Ink.joint(hip, foot, 15, 15, -1.0)
+		Ink.limb(self, hip, knee, 6.4, 5, c.darkened(0.1), LINE)
+		Ink.limb(self, knee, foot, 5, 4, c.darkened(0.1), LINE)
+	var ch := hip + Vector2(4 + 5 * turn, -21 + 3 * turn)
+	Ink.blob(self, Ink.smooth(PackedVector2Array([ch + Vector2(-11, -6), ch + Vector2(11, -6), hip + Vector2(9, 3), hip + Vector2(-9, 3)]), 1), c, LINE, 2.2)
+	Ink.blob(self, PackedVector2Array([hip + Vector2(-10, -3), hip + Vector2(10, -3), hip + Vector2(12, 12), hip + Vector2(-12, 12)]), c.darkened(0.16), LINE, 1.6)
+	var a := lerpf(0.6, 3.5, maxf(0.0, turn)) if turn >= 0.0 else lerpf(0.6, -0.4, -turn)
+	var hand := ch + Vector2.from_angle(a) * 27
+	Ink.limb(self, ch + Vector2(0, -3), hand, 5, 4, c, LINE)
+	if state != "thrown" or st > 1.0:
+		Ink.blob(self, Ink.oval(hand, 11, 11, 0.0, 18), c.darkened(0.2), LINE, 2.0)
+	Ink.limb(self, ch + Vector2(0, -3), ch + Vector2(16, 12), 5, 3.6, c, LINE)
+	Ink.blob(self, Ink.oval(ch + Vector2(3, -17), 8.5, 10, 0.1, 16), c, LINE, 2.0)
+	for k in 5:
+		draw_circle(ch + Vector2(-5 + k * 3.6, -25 + absf(k - 2) * 1.6), 3.0, c.darkened(0.14), true, -1.0, true)
+	draw_line(ch + Vector2(4, -17), ch + Vector2(9, -17), Color("ff9a5a") if state == "ready" else LINE, 2.4, true)
+	draw_line(Vector2(-6, -52), Vector2(1, -40), LINE, 1.4, true)
+	draw_set_transform(Vector2.ZERO)

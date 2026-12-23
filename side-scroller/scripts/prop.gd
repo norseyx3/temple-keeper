@@ -217,6 +217,20 @@ static func charm_icon(ci: CanvasItem, id: String, p: Vector2, r: float, tt := 0
 		"sleeve":
 			Ink.blob(ci, PackedVector2Array([p + Vector2(-10, -8) * s, p + Vector2(5, -8) * s, p + Vector2(10, 9) * s, p + Vector2(4, 6) * s, p + Vector2(0, 10) * s, p + Vector2(-5, 6) * s, p + Vector2(-10, 9) * s]), Color("c23a4b"), LINE, 1.0)
 			ci.draw_line(p + Vector2(-9, -4) * s, p + Vector2(6, -4) * s, Color("ffd77a"), 1.8 * s, true)
+		"jar":
+			Ink.blob(ci, Ink.smooth(PackedVector2Array([p + Vector2(-4, 11) * s, p + Vector2(-9, 0) * s, p + Vector2(-4, -6) * s, p + Vector2(-6, -11) * s, p + Vector2(6, -11) * s, p + Vector2(4, -6) * s, p + Vector2(9, 0) * s, p + Vector2(4, 11) * s]), 2), Color("ffcf4a"), LINE, 1.2)
+			for k: int in [-1, 1]:
+				ci.draw_arc(p + Vector2(k * 7, -5) * s, 4 * s, 0, TAU, 14, Color("ffcf4a"), 1.8 * s, true)
+			ci.draw_line(p + Vector2(-7, 1) * s, p + Vector2(7, 1) * s, Color("b8442f"), 2.4 * s, true)
+		"votive":
+			Ink.blob(ci, PackedVector2Array([p + Vector2(-9, -8) * s, p + Vector2(9, -8) * s, p + Vector2(9, 8) * s, p + Vector2(-9, 8) * s]), Color("d8b48a"), LINE, 1.2)
+			for k in 3:
+				ci.draw_line(p + Vector2(-6, -4 + k * 4) * s, p + Vector2(6 - k * 2, -4 + k * 4) * s, Color("7a4a34"), 1.6 * s, true)
+		"mirror":
+			ci.draw_line(p + Vector2(0, 3) * s, p + Vector2(0, 12) * s, Color("ffcf6b"), 3.4 * s, true)
+			Ink.blob(ci, Ink.oval(p + Vector2(0, -3) * s, 9 * s, 9 * s, 0.0, 20), Color("ffcf6b"), LINE, 1.0)
+			Ink.blob(ci, Ink.oval(p + Vector2(0, -3) * s, 6.6 * s, 6.6 * s, 0.0, 20), Color("bfeaf6"))
+			ci.draw_arc(p + Vector2(0, -3) * s, 4 * s, PI, PI * 1.6, 8, Color.WHITE, 1.6 * s, true)
 		"anklet":
 			ci.draw_arc(p, 9 * s, 0, TAU, 24, Color("c8364f"), 3.0 * s, true)
 			for k in 7:

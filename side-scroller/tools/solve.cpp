@@ -19,7 +19,7 @@
 #include <vector>
 using namespace std;
 const double T = 48, DT = 1.0 / 60, HW = 13, H = 56;
-enum { EMPTY, SOLID, PLANK, THORN, CRACK, WEAK, LETHE, GATE };
+enum { EMPTY, SOLID, PLANK, THORN, CRACK, WEAK, LETHE, GATE, WIND };
 enum { L = 1, R = 2, U = 4, D = 8, J = 16, JP = 32, DP = 64 };
 enum { DASH = 1, CLIMB = 2, DOUBLE = 4, SLAM = 8 };
 struct Grid {
@@ -80,6 +80,7 @@ struct M {
       }
       if (vy < 0) vy += (rising && !(in & J) ? 4600 : 1750) * DT; else { rising = false; vy += 2150 * DT; }
       vy = min(vy, wall && vy > 0 ? 150.0 : 860.0);
+      if (g.at(floor(x / T), floor((y - 28) / T)) == WIND && vy > -540) { vy = max(vy - 5200 * DT, -540.0); rising = false; }
     }
     vx = (float)vx; vy = (float)vy; bool was = ground;
     g.move(x, y, (float)((float)vx * (float)DT), (float)((float)vy * (float)DT), drop <= 0); int hx = g.hx, hy = g.hy; ground = false;
@@ -112,7 +113,7 @@ struct Exit { int dx, dy; vector<pair<int,int>> cells; int to; };
 struct Room { string id; int x, y, w, h; vector<string> rows; vector<Thing> things; vector<Exit> exits; };
 vector<Room> rooms; map<string,int> idx;
 int roomAt(int gx, int gy) { for (size_t i = 0; i < rooms.size(); i++) { auto &r = rooms[i]; if (gx >= r.x && gy >= r.y && gx < r.x + r.w && gy < r.y + r.h) return i; } return -1; }
-Grid makeGrid(const Room &r, bool openWeak) { Grid g; g.w = r.w; g.h = r.h; static const string K = "#-^X%~|"; static const int V[] = {SOLID, PLANK, THORN, CRACK, WEAK, LETHE, GATE}; for (auto &row : r.rows) for (char c : row) { size_t p = K.find(c); int v = p == string::npos ? EMPTY : V[p]; if (v == GATE || (openWeak && v == WEAK)) v = EMPTY; g.c.push_back(v); } return g; }
+Grid makeGrid(const Room &r, bool openWeak) { Grid g; g.w = r.w; g.h = r.h; static const string K = "#-^X%~|w"; static const int V[] = {SOLID, PLANK, THORN, CRACK, WEAK, LETHE, GATE, WIND}; for (auto &row : r.rows) for (char c : row) { size_t p = K.find(c); int v = p == string::npos ? EMPTY : V[p]; if (v == GATE || (openWeak && v == WEAK)) v = EMPTY; g.c.push_back(v); } return g; }
 void load() {
   ifstream f("/dev/stdin"); string line;
   while (getline(f, line)) { stringstream s(line); string k; s >> k;
@@ -125,13 +126,13 @@ void load() {
 struct Res { set<pair<int,int>> exits; set<int> things; };
 struct State { M m; int g; };
 M startAt(int ri, int way) { Room &r = rooms[ri]; M m; if (way < 0) { m.x = 9.5 * T; m.y = 14 * T; return m; } Exit &e = r.exits[way]; auto c = e.cells.back(); if (e.dx) { m.x = (c.first + .5) * T; m.y = (c.second + 1) * T; } else { c = e.cells[e.cells.size() / 2]; m.x = (c.first + .5) * T; m.y = e.dy < 0 ? 56 : r.h * T - 4; m.vy = e.dy < 0 ? 300 : -900; } return m; }
-Res searchRoom(int ri, M m0, int ab) {
+Res searchRoom(int ri, M m0, int ab, double Q, long LIMIT) {
   Room &r = rooms[ri]; Res out; vector<Grid> gs{makeGrid(r, true)}; const int HOLD = 6;
   vector<pair<int,int>> acts; for (int a : {(int)R, (int)L, 0}) { acts.push_back({a, 0}); acts.push_back({a | J, 0}); acts.push_back({a | J, JP}); } acts.push_back({D | J, JP});
   if (ab & DASH) { acts.push_back({R, DP}); acts.push_back({L, DP}); acts.push_back({R | J, DP}); acts.push_back({L | J, DP}); } if (ab & SLAM) acts.push_back({D, DP});
   vector<unordered_set<unsigned long long>> seen(1); deque<State> q{{m0, 0}}; size_t goals = r.exits.size(); for (auto &t : r.things) goals += t.k != "foe" && t.k != "boss" && t.k != "pile";
   long n = 0;
-  while (!q.empty() && n++ < 900000 && out.exits.size() + out.things.size() < goals) {
+  while (!q.empty() && n++ < LIMIT && out.exits.size() + out.things.size() < goals) {
     State s = q.front(); q.pop_front();
     for (auto [hold, first] : acts) {
       if (first == JP && !s.m.ground && s.m.coy <= 0 && !s.m.wall && !((ab & DOUBLE) && s.m.ajump)) continue;
@@ -148,12 +149,12 @@ Res searchRoom(int ri, M m0, int ab) {
           if (to >= 0 && to != ri) for (size_t e = 0; e < rooms[to].exits.size(); e++) for (auto &c : rooms[to].exits[e].cells) if (rooms[to].exits[e].to == ri && c.first == gx - rooms[to].x && c.second == gy - rooms[to].y) out.exits.insert({to, (int)e}); }
       }
       if (!ok) continue;
-      unsigned long long key = (unsigned long long)(m.x / 13) | (unsigned long long)max(0.0, (m.y + 200) / 13) << 12 | (unsigned long long)(m.ground ? 63 : (int)((m.vy + 1000) / 130)) << 24 | (unsigned long long)m.adash << 30 | (unsigned long long)m.ajump << 31 | (unsigned long long)(m.dcd > 0) << 32 | (unsigned long long)(m.wall + 1) << 33 | (unsigned long long)(m.slam != 0) << 35 | (unsigned long long)(m.dt > 0) << 36 | (unsigned long long)(m.face > 0) << 37;
+      unsigned long long key = (unsigned long long)(m.x / Q) | (unsigned long long)max(0.0, (m.y + 200) / Q) << 12 | (unsigned long long)(m.ground ? 63 : (int)((m.vy + 1000) / 130)) << 24 | (unsigned long long)m.adash << 30 | (unsigned long long)m.ajump << 31 | (unsigned long long)(m.dcd > 0) << 32 | (unsigned long long)(m.wall + 1) << 33 | (unsigned long long)(m.slam != 0) << 35 | (unsigned long long)(m.dt > 0) << 36 | (unsigned long long)(m.face > 0) << 37;
       if (!seen[gi].insert(key).second) continue;
       q.push_back({m, gi});
     }
   }
-  if (n >= 900000) printf("  (search limit reached in %s)\n", r.id.c_str());
+  if (Q < 20 && n >= LIMIT) printf("  (search limit reached in %s)\n", r.id.c_str());
   return out;
 }
 // A room that hasn't changed keeps its answer from last time (delete the folder in argv[1] to start over).
@@ -163,7 +164,9 @@ Res search(int ri, int way, int ab) {
   string key = text(rooms[ri]) + "/" + to_string(way) + "/" + to_string(ab); for (auto &t : rooms[ri].things) key += "/" + to_string(t.n) + t.k + t.v + to_string(t.x) + "," + to_string(t.y); for (auto &e : rooms[ri].exits) if (e.to >= 0) key += text(rooms[e.to]);
   string path = cacheDir + "/" + to_string(hash<string>{}(key)); Res out; int n, a; string b;
   if (ifstream f(path); !cacheDir.empty() && f >> n) { while (n--) { f >> b >> a; if (idx.count(b)) out.exits.insert({idx[b], a}); } while (f >> a) out.things.insert(a); return out; }
-  out = searchRoom(ri, startAt(ri, way), ab);
+  out = searchRoom(ri, startAt(ri, way), ab, 30, 500000);   // a rough look first; every route it finds is a real one
+  size_t need = rooms[ri].exits.size(); for (auto &t : rooms[ri].things) need += t.k != "foe" && t.k != "boss" && t.k != "pile";
+  if (out.exits.size() + out.things.size() < need) { Res fine = searchRoom(ri, startAt(ri, way), ab, 13, 900000); out.exits.insert(fine.exits.begin(), fine.exits.end()); out.things.insert(fine.things.begin(), fine.things.end()); }
   if (!cacheDir.empty()) { ofstream f(path); f << out.exits.size() << "\n"; for (auto &e : out.exits) f << rooms[e.first].id << " " << e.second << "\n"; for (int t : out.things) f << t << "\n"; }
   return out;
 }

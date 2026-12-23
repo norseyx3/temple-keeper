@@ -40,6 +40,8 @@ var busy := false            # changing rooms or dying
 var near: Prop
 var fallen := {}             # foes beaten since the last rest
 var clock := 0.0
+var winds: Array[Vector3i] = []   # columns of rising air: tile x, top, bottom
+var wind_show := 0.0       # the sideways wind of a fight, for drawing
 var on_drum := false        # the last blow landed on a drum, which throws you high
 var slow := 1.0
 
@@ -101,7 +103,61 @@ func start_game(from_save: bool) -> void:
 				player.resting = false)
 
 
+## Benches Hyacinth can go to by the roots, from any other bench.
+func benches() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in World.rooms:
+		if G.visited.has(id) and _bench_in(id).x >= 0:
+			out.append(id)
+	out.sort_custom(func(a: String, b: String) -> bool: return World.rooms[a].x < World.rooms[b].x)
+	return out
+
+
+func _bench_in(id: String) -> Vector2:
+	for th: Dictionary in World.rooms[id].things:
+		if th.k == "bench":
+			return Vector2(th.x, th.y)
+	return Vector2(-1, -1)
+
+
+## A hint about something not yet found, in a room already seen if there is one.
+func rumour() -> String:
+	var seen: Array[String] = []
+	var far: Array[String] = []
+	const WHAT := {"petal": "a torn petal", "charm": "a keepsake some lover left", "notch": "a loop of red thread", "fragment": "a scrap of a poem"}
+	for id: String in World.rooms:
+		for th: Dictionary in World.rooms[id].things:
+			if not WHAT.has(th.k) or G.flag("%s:%s:%s:%d:%d" % [id, th.k, th.v, int(th.x), int(th.y)]):
+				continue
+			var line := "There's %s in %s, or I'm no child of Hermes." % [WHAT[th.k], World.rooms[id].name]
+			if G.visited.has(id): seen.append(line)
+			else: far.append(line)
+	if not seen.is_empty(): return seen.pick_random()
+	if not far.is_empty(): return far.pick_random()
+	return "Truly? You've found the lot. I ought to be buying from you."
+
+
+func travel(id: String) -> void:
+	if busy or not player.resting or id == room_id:
+		return
+	busy = true
+	fade_to = 1.0
+	fade_speed = 2.4
+	Sfx.play("secret", 0.7, 0.7)
+	fx.burst(player.m.pos + Vector2(0, -20), 40, 260, Color("a98bff"), 1, 7, 1.0, 200)
+	await get_tree().create_timer(0.55).timeout
+	G.bench_room = id
+	G.bench_pos = _bench_in(id)
+	wake_at_bench()
+	player.resting = true
+	player.locked = true
+	busy = false
+	fx.burst(player.m.pos + Vector2(0, -10), 40, 300, Color("a98bff"), 1, 7, 1.0, -100)
+	G.save_game()
+
+
 func wake_at_bench() -> void:
+	jar_used = false
 	G.hp = G.max_hp
 	var id := G.bench_room if World.rooms.has(G.bench_room) else G.START_ROOM
 	var at := G.bench_pos
@@ -137,6 +193,15 @@ func enter_room(id: String, at: Vector2) -> void:
 			var c := grid.at(x, y)
 			if (c == Grid.CRACK or c == Grid.WEAK) and G.flag("open:%s:%d:%d" % [id, x, y]):
 				grid.put(x, y, Grid.EMPTY)
+	winds.clear()
+	wind_show = 0.0
+	player.m.wind = 0.0
+	for x in grid.w:
+		for y in grid.h:
+			if grid.at(x, y) == Grid.WIND and (y == 0 or grid.at(x, y - 1) != Grid.WIND):
+				var y1 := y
+				while y1 + 1 < grid.h and grid.at(x, y1 + 1) == Grid.WIND: y1 += 1
+				winds.append(Vector3i(x, y, y1))
 	terrain.setup(grid, pal, hash(id) & 1023)
 	backdrop.setup(pal, Vector2(grid.w, grid.h) * T, over)
 	for th: Dictionary in room.things:
@@ -194,6 +259,7 @@ func _make_boss(id: String) -> Foe:
 		"inspector": return BossInspector.new()
 		"scholiast": return BossScholiast.new()
 		"macuil": return BossMacuil.new()
+		"zephyrus": return BossZephyrus.new()
 	return Foe.new()
 
 
@@ -374,8 +440,18 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 			if o.hit(dir):
 				got |= 2
 	for s in shots:
-		if not s.kind in ["seal", "pen", "puddle", "lane"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
+		if not s.kind in ["seal", "pen", "puddle", "lane", "twister"] and not struck.has(s.id) and box.grow(8).has_point(s.p):
 			struck[s.id] = true
+			if s.kind == "disc" and is_instance_valid(boss):
+				# This time it goes the other way
+				s.mine = true
+				s.v = (boss.middle() - s.p).normalized() * 1050.0
+				s.t = 0.0
+				stop_t = maxf(stop_t, 0.08)
+				fx.ring(s.p, 60, Color("ffe2a0"))
+				Sfx.play("clink", 1.0, 0.8)
+				got |= 2
+				continue
 			s.dead = true
 			fx.burst(s.p, 6, 200, Color("ffe0a0"), 0, 4, 0.3)
 			Sfx.play("clink", 0.4, 1.3)
@@ -399,6 +475,7 @@ func strike(box: Rect2, dmg: float, dir: Vector2, struck: Dictionary, pierce: bo
 
 
 var weak_hits := {}
+var jar_used := false      # the golden jar saves you once between rests
 
 func _hit_weak(c: Vector2i) -> void:
 	# Find the whole patch, so it breaks together
@@ -438,6 +515,12 @@ func floor_broke(cells: Array[Vector2i]) -> void:
 
 func hurt_player(dmg: int) -> void:
 	G.hp -= dmg
+	if G.hp <= 0 and G.wears("jar") and not jar_used:
+		jar_used = true
+		G.hp = 1
+		ui.say_small("The golden jar holds")
+		fx.ring(player.m.pos + Vector2(0, -30), 150, Color("ffd98a"))
+		Sfx.play("heal", 1.0, 0.7)
 	player.inv_t = 1.25 * (1.6 if G.wears("sleeve") else 1.0)
 	stop_t = 0.13
 	shake(8.0)
@@ -550,6 +633,41 @@ func pen(x: float, floor_y: float) -> void:
 	shots.append({"p": Vector2(clampf(x, arena.position.x + 30, arena.end.x - 30), floor_y - 560), "v": Vector2.ZERO, "g": 0.0, "kind": "pen", "t": 0.0, "dead": false, "id": randi(), "floor": floor_y})
 
 
+## A discus the wind turns after you. Strike it and it goes back.
+func disc_at(p: Vector2, v: Vector2) -> void:
+	shots.append({"p": p, "v": v, "g": 0.0, "kind": "disc", "t": 0.0, "dead": false, "id": randi(), "mine": false})
+
+
+func _tick_disc(s: Dictionary, dt: float) -> void:
+	if s.mine:
+		if not is_instance_valid(boss):
+			s.dead = true
+		elif boss.rect().grow(12).has_point(s.p):
+			s.dead = true
+			boss.hit(18.0, (s.v as Vector2).normalized())
+			shake(7.0)
+			stop_t = maxf(stop_t, 0.08)
+		else:
+			s.v = (boss.middle() - s.p).normalized() * 1050.0
+	else:
+		var to: Vector2 = player.m.pos + Vector2(0, -28) - s.p
+		if s.t > 0.28 and s.t < 1.5:
+			s.v = (s.v as Vector2).move_toward(to.normalized() * 620.0, 1700.0 * dt)
+		if s.t > 0.1 and Rect2(s.p - Vector2(12, 12), Vector2(24, 24)).intersects(player.hurtbox()):
+			player.hurt(1, s.p.x)
+			s.dead = true
+	s.p += s.v * dt
+	if s.t > 5.0 or (s.t > 0.2 and grid.solid_px(s.p.x, s.p.y)):
+		s.dead = true
+		fx.burst(s.p, 8, 240, Color("ffd98a"), 0, 4, 0.4)
+		Sfx.play("clink", 0.6)
+
+
+## A small whirlwind that walks along the floor.
+func twister(x: float, floor_y: float, v: float) -> void:
+	shots.append({"p": Vector2(x, floor_y), "v": Vector2(v, 0), "g": 0.0, "kind": "twister", "t": 0.0, "dead": false, "id": randi()})
+
+
 ## A strip of floor that glows, then bursts into flower and flame.
 func lane(x: float, floor_y: float, w: float, wait: float) -> void:
 	shots.append({"p": Vector2(x, floor_y), "v": Vector2.ZERO, "g": 0.0, "kind": "lane", "t": 0.0, "dead": false, "id": randi(), "w": w, "wait": wait})
@@ -596,6 +714,15 @@ func _tick_shots(dt: float) -> void:
 		s.t += dt
 		if s.kind == "seal":
 			_tick_seal(s, dt)
+			continue
+		if s.kind == "disc":
+			_tick_disc(s, dt)
+			continue
+		if s.kind == "twister":
+			s.p += s.v * dt
+			if s.t > 0.35 and Rect2(s.p.x - 20, s.p.y - 104, 40, 104).intersects(pl.hurtbox()):
+				pl.hurt(1, s.p.x)
+			if s.t > 7.0 or grid.solid_px(s.p.x + signf(s.v.x) * 24, s.p.y - 20): s.dead = true
 			continue
 		if s.kind == "lane":
 			_tick_lane(s, dt)
@@ -697,6 +824,22 @@ func _draw_lane(n: Node2D, s: Dictionary) -> void:
 
 func _draw_shots() -> void:
 	var n := shots_node
+	for c in winds:
+		var x := (c.x + 0.5) * T
+		var h := (c.z - c.y + 1) * T
+		n.draw_rect(Rect2(c.x * T, c.y * T, T, h), Color(1, 1, 1, 0.09))
+		for k in 6:
+			var f := fposmod(clock * (0.5 + 0.12 * k) + Ink.h(c.x, k), 1.0)
+			var y := (c.z + 1) * T - f * h
+			var sx := x + (Ink.h(c.x, k, 3) - 0.5) * T
+			var a := sin(f * PI) * 0.85
+			var l := 46.0 + 40.0 * Ink.h(k, c.x, 8)
+			n.draw_polyline(PackedVector2Array([Vector2(sx, minf(y + l, (c.z + 1) * T)), Vector2(sx + 4 * sin(clock * 5 + k), y + l * 0.5), Vector2(sx, y)]), Color(1, 1, 1, a), 2.6, true)
+	if absf(wind_show) > 8.0:
+		for k in 26:
+			var f := fposmod(Ink.h(k, 1) + clock * (0.7 + 0.5 * Ink.h(k, 2)) * signf(wind_show), 1.0)
+			var q := cam.position + Vector2((f - 0.5) * 1500.0, (Ink.h(k, 3) - 0.5) * 640.0 + 12 * sin(clock * 3 + k))
+			n.draw_line(q, q + Vector2(120.0, 0), Color(1, 1, 1, 0.35 * minf(1.0, absf(wind_show) / 140.0)), 2.2, true)
 	for w in waves:
 		var k := minf(1.0, w.t * 8.0)
 		var p: Vector2 = w.p
@@ -727,6 +870,23 @@ func _draw_shots() -> void:
 				n.draw_colored_polygon(PackedVector2Array([p + Vector2(-4, -18), p, p + Vector2(4, -18)]), Color(0.8, 0.25, 0.32, al))
 			"lane":
 				_draw_lane(n, s)
+			"disc":
+				n.draw_line(p, p - (s.v as Vector2) * 0.07, Color(1.0, 0.85, 0.5, 0.45), 14.0, true)
+				Figure.discus(n, p, 15, s.t * 16.0, 1.0)
+			"twister":
+				var k: float = minf(1.0, s.t / 0.35)
+				for q in 9:
+					var y := p.y - 8.0 - q * 13.0 * k
+					var w := (9.0 + q * 4.6) * k
+					var ox := sin(s.t * 13.0 + q * 0.8) * 6.0
+					n.draw_arc(Vector2(p.x + ox, y), w, s.t * 15.0 + q, s.t * 15.0 + q + 4.3, 14, Color(0.93, 0.98, 1.0, 0.9 - 0.05 * q), 4.0, true)
+			"stone":
+				Ink.blob(n, Ink.oval(p, 15, 6, 0.0, 18), Color("cfcac2"), Foe.LINE, 2.2)
+				n.draw_line(p - Vector2(8, 0), p + Vector2(8, 0), Color("8a867e"), 2.0, true)
+			"plume":
+				var a: float = (s.v as Vector2).angle()
+				Ink.blob(n, Ink.oval(p, 22, 6.5, a, 16), Color("eef8ff"), Foe.LINE, 2.0)
+				n.draw_line(p - Vector2.from_angle(a) * 20, p + Vector2.from_angle(a) * 17, Color("7aa0b8"), 1.6, true)
 			"petal":
 				var a: float = (s.v as Vector2).angle()
 				Ink.blob(n, Ink.oval(p, 15, 7.5, a, 14), Color("ff5f8a"), Foe.LINE, 2.0)
@@ -797,6 +957,8 @@ func boss_fell(b: Foe) -> void:
 	var id := b.kind
 	G.set_flag("boss_" + b.kind)
 	fighting = false
+	player.m.wind = 0.0
+	wind_show = 0.0
 	grid.gate_shut = false
 	boss = null
 	shake(12.0)
@@ -848,7 +1010,9 @@ func use(o: Prop) -> void:
 			player.locked = true
 			player.m.stop()
 			player.m.face = 1 if o.pos.x > player.m.pos.x else -1
-			ui.talk(o.arg, Story.talk(o.arg), func() -> void: player.locked = false)
+			ui.talk(o.arg, Story.talk(o.arg), func() -> void:
+				if o.arg == "hermaphroditus": ui.set_mode("shop")
+				else: player.locked = false)
 		"tablet":
 			player.locked = true
 			player.m.stop()
@@ -932,6 +1096,7 @@ func rest(o: Prop) -> void:
 	G.bench_room = room_id
 	G.bench_pos = Vector2(floorf(o.pos.x / T), roundf(o.pos.y / T) - 1)
 	fallen = {}
+	jar_used = false
 	Sfx.play("bench")
 	fx.burst(o.pos + Vector2(0, -40), 18, 160, Color("c9a4ff"), 1, 5, 1.2, -40)
 	G.save_game()

@@ -90,6 +90,8 @@ func _input_bits() -> int:
 func tick(dt: float, grid: Grid) -> void:
 	t += dt
 	inv_t = maxf(0.0, inv_t - dt)
+	if G.wears("votive") and not dead:
+		G.add_memory(dt * 2.2)
 	atk_t = maxf(0.0, atk_t - dt)
 	atk_cd = maxf(0.0, atk_cd - dt)
 	atk_buf = maxf(0.0, atk_buf - dt)
@@ -159,6 +161,9 @@ func _focus(dt: float) -> void:
 				main.fx.burst(m.pos + Vector2(0, -34), 16, 190, Color("c9a4ff"), 1, 5, 0.7, -60)
 				main.fx.ring(m.pos + Vector2(0, -34), 64, Color("d8b8ff"))
 				Sfx.play("heal")
+				if G.wears("mirror"):
+					main.fx.ring(m.pos + Vector2(0, -30), 130, Color("ffb0d8"))
+					main.strike(Rect2(m.pos.x - 130, m.pos.y - 130, 260, 150), damage() * 1.6, Vector2.UP, {}, true)
 		elif focusing:
 			focusing = false
 	else:
@@ -191,8 +196,9 @@ func _move_disc(dt: float, grid: Grid) -> void:
 	var home := m.pos + Vector2(0, -32)
 	if not disc.back:
 		disc.v *= 1.0 - 2.2 * dt
-		if disc.t > 0.42 or grid.solid_px(disc.p.x, disc.p.y):
-			if disc.t < 0.42:
+		var far := 0.6 if G.flag("power:debt") else 0.42
+		if disc.t > far or grid.solid_px(disc.p.x, disc.p.y):
+			if disc.t < far:
 				Sfx.play("clink", 0.6)
 				main.fx.burst(disc.p, 6, 220, Color("ffd98a"), 0, 3, 0.3)
 			disc.back = true
@@ -206,7 +212,7 @@ func _move_disc(dt: float, grid: Grid) -> void:
 			return
 	disc.p += disc.v * dt
 	var r := Rect2(disc.p - Vector2(20, 20), Vector2(40, 40))
-	main.strike(r, damage() * (2.6 if G.wears("reed") else 2.0), (disc.v as Vector2).normalized(), disc.hit, true)
+	main.strike(r, damage() * (2.6 if G.wears("reed") else 2.0) * (1.35 if G.flag("power:debt") else 1.0), (disc.v as Vector2).normalized(), disc.hit, true)
 
 
 func _swing(bits: int) -> void:

@@ -15,6 +15,12 @@ const CAST := {
 	"atthis": {"skin": "d8a783", "hair": "a5552c", "hair_kind": "long", "robe": "4a8f8a", "trim": "e8f5d8", "eyes": "fff2d0", "extras": ["violets"]},
 	"macuil": {"skin": "c4472f", "hair": "17120f", "hair_kind": "long", "robe": "19b089", "trim": "ffd23f", "eyes": "ffffff", "extras": ["feather_crown", "oyohualli"], "size": 1.16},
 	"coyote": {"skin": "b9793f", "hair": "8a5a30", "robe": "c8364f", "trim": "ffd23f", "eyes": "ffffff"},
+	"zephyrus": {"skin": "c79a7a", "hair": "7ad0c8", "hair_kind": "long", "robe": "3f8fa8", "trim": "ffd98a", "eyes": "eaffff", "extras": ["wings"], "size": 1.12},
+	"achilles": {"skin": "c08a5e", "hair": "e0a040", "hair_kind": "short", "robe": "b8442f", "trim": "ffe0a0", "eyes": "f0ffe8", "extras": ["bronze", "lyre"], "size": 1.12},
+	"patroclus": {"skin": "9a643f", "hair": "2a1a16", "hair_kind": "curls", "robe": "e8dcc4", "trim": "b8442f", "eyes": "fff0c0", "extras": ["beard", "sash"], "size": 1.1},
+	"iphis": {"skin": "b97f58", "hair": "3a2018", "hair_kind": "short", "robe": "2f6f9a", "trim": "ffd98a", "eyes": "fff2d0", "extras": ["sash"], "size": 1.04},
+	"ianthe": {"skin": "e0ac84", "hair": "6a2f1c", "hair_kind": "curls", "robe": "f0a63a", "trim": "fff2d0", "eyes": "fff2d0", "extras": ["violets"]},
+	"hermaphroditus": {"skin": "b07a5c", "hair": "7a2f5a", "hair_kind": "long", "robe": "d65a9a", "trim": "7fe0e8", "eyes": "fff2d0", "extras": ["beard", "sash", "wares"], "size": 1.06},
 	"orpheus": {"skin": "b88c78", "hair": "4a3a6a", "hair_kind": "curls", "robe": "ffffff", "trim": "ffffff", "eyes": "e8f0ff"},
 	"inspector": {"skin": "e6c3a0", "hair": "2a2430", "hair_kind": "bun", "robe": "37406b", "trim": "8a7a5a", "eyes": "fff4d8", "extras": ["beard"], "size": 1.08},
 	"kalais": {"skin": "9a6a50", "hair": "cfe8f5", "hair_kind": "short", "robe": "5a8fb0", "trim": "eaf6ff", "eyes": "f0fbff", "extras": ["wings"]},
@@ -84,6 +90,11 @@ static func stand(ci: CanvasItem, id: String, t: float, face: float, talking := 
 	ci.draw_circle(hand, 3.6, skin, true, -1.0, true)
 	if "lyre" in extras:
 		_lyre(ci, hand + Vector2(4, -4), t)
+	if "wares" in extras:   # a pedlar's tray
+		ci.draw_line(Vector2(-8, -50 + br), Vector2(26, -30 + br), LINE, 2.0, true)
+		Ink.blob(ci, PackedVector2Array([Vector2(2, -30 + br), Vector2(38, -30 + br), Vector2(35, -22 + br), Vector2(5, -22 + br)]), Color("8a5a34"), LINE, 2.0)
+		for k in 4:
+			ci.draw_circle(Vector2(9 + k * 8, -33 + br), 3.4, [Color("ff5a72"), Color("c69bff"), Color("ffd23f"), Color("7fe0e8")][k], true, -1.0, true)
 	if "red_thread" in extras:
 		var line := PackedVector2Array()
 		for i in 15:

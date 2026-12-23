@@ -117,6 +117,7 @@ r.add("bench", 19, 12)
 r.add("person", 26, 12, "tiresias")
 r.add("tablet", 33, 13, "thamyris")
 r.box(8, 14, 11, 15, "X")
+r.add("person", 14, 13, "hermaphroditus", **{"if": "boss_monychus"})
 r.box(8, 16, 11, 17)
 
 r = Room("stalks", "The Tall Stalks", "asphodel", 144, -6, 56, 40)
@@ -454,10 +455,76 @@ r = Room("dance", "Five Flower's Dancing Floor", "flower", 460, -90, 40, 24)
 r.box(2, 3, 37, 15)
 r.box(0, 13, 3, 15)
 r.box(1, 13, 1, 15, "|")
+r.box(36, 13, 39, 15)
+r.box(38, 13, 38, 15, "|")
 r.add("boss", 27, 15, "macuil", ax=2, ay=2, aw=36, ah=18)
 r.add("person", 28, 15, "macuil", **{"if": "boss_macuil"})
 r.add("notch", 18, 15, "", **{"if": "boss_macuil"})
 r.add("charm", 34, 15, "anklet", **{"if": "boss_macuil"})
+
+# ---- Leuke, the White Isle ------------------------------------------------------------
+
+r = Room("landing", "The Landing", "leuke", 500, -90, 44, 26)
+r.box(0, 13, 10, 15)
+r.box(3, 3, 40, 22)
+r.fill(0, 16, 10, 25)
+r.fill(22, 10, 43, 25)
+r.box(38, 7, 43, 9)
+r.fill(41, 3, 43, 6)
+r.roof(3, 38, 3, 2, 2)
+r.box(17, 7, 19, 22, "w")
+r.plank(24, 27, 7)
+r.add("person", 13, 22, "kalais")
+r.add("tablet", 7, 15, "wind")
+r.add("urn", 21, 22)
+r.add("urn", 25, 6)
+r.foe("gull", (13, 6), (31, 5))
+r.foe("whirl", (30, 9))
+
+r = Room("isle", "The House on the White Isle", "leuke", 544, -94, 44, 20)
+r.box(0, 11, 43, 13)
+r.box(3, 3, 40, 13)
+r.roof(3, 40, 3, 2, 5)
+r.add("tablet", 5, 13, "leuke")
+r.add("bench", 10, 13)
+r.add("person", 16, 13, "achilles")
+r.add("person", 19, 13, "patroclus")
+r.add("tablet", 24, 13, "myrmidons")
+r.add("person", 30, 13, "iphis")
+r.add("person", 33, 13, "ianthe")
+r.add("tablet", 38, 13, "isis")
+
+r = Room("gale", "The Long Gust", "leuke", 588, -110, 60, 40)
+r.box(0, 27, 8, 29)
+r.box(3, 3, 56, 36)
+r.fill(0, 30, 9, 39)
+r.fill(0, 3, 6, 26)
+r.box(10, 36, 46, 36, "^")
+r.box(12, 13, 14, 35, "w")
+r.fill(18, 18, 22, 21)
+r.box(25, 9, 27, 35, "w")
+r.fill(30, 3, 32, 17)
+r.fill(35, 24, 39, 27)
+r.box(42, 7, 44, 35, "w")
+r.fill(47, 8, 59, 39)
+r.box(50, 5, 59, 7)
+r.fill(57, 3, 59, 4)
+r.plank(17, 20, 9)
+r.plank(35, 38, 14)
+r.add("petal", 18, 8)
+r.add("urn", 36, 13)
+r.add("urn", 21, 17)
+r.foe("gull", (18, 5), (37, 9), (29, 24))
+r.foe("thrower", (37, 23), (52, 7))
+r.foe("whirl", (20, 17))
+
+r = Room("summit", "The West Wind's Door", "leuke", 648, -118, 44, 24)
+r.box(2, 3, 41, 15)
+r.box(0, 13, 3, 15)
+r.box(1, 13, 1, 15, "|")
+r.add("boss", 30, 15, "zephyrus", ax=2, ay=2, aw=40, ah=18)
+r.add("person", 30, 15, "zephyrus", **{"if": "boss_zephyrus"})
+r.add("notch", 21, 15, "", **{"if": "boss_zephyrus"})
 
 
 # ---- Checks ----------------------------------------------------------------------
@@ -491,7 +558,7 @@ def check():
             x, y = t["x"], t["y"]
             if r.c[y][x] in "#^X%~":
                 print("thing buried:", r.id, t); bad += 1
-            elif t["k"] != "foe" or t["v"] not in ("ker", "lantern", "page", "quill", "hummer", "monarch"):
+            elif t["k"] != "foe" or t["v"] not in ("ker", "lantern", "page", "quill", "hummer", "monarch", "gull"):
                 if y + 1 < r.h and r.c[y + 1][x] not in "#-X":
                     print("thing floats:", r.id, t); bad += 1
         print(f"{r.id:10} {r.w}x{r.h}  ->", ", ".join(sorted(links)))

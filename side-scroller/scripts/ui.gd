@@ -92,7 +92,7 @@ func _input(e: InputEvent) -> void:
 
 
 func paused() -> bool:
-	return mode in ["map", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
+	return mode in ["map", "shop", "satchel", "pause", "options", "found", "tablet", "credits"] and main.playing
 
 
 func talking() -> bool:
@@ -103,7 +103,11 @@ func lines_up() -> bool:
 	return mode != "play"
 
 
+var rumour := ""             # the last one bought
+
+
 func set_mode(m: String) -> void:
+	rumour = ""
 	mode = m
 	mode_t = 0.0
 	pick = 0
@@ -219,7 +223,7 @@ func tick(dt: float) -> void:
 	mode_t += dt
 	hurt_flash = maxf(0.0, hurt_flash - dt * 1.8)
 	white = maxf(0.0, white - dt * 1.4)
-	if mode in ["play", "satchel"]:
+	if mode in ["play", "satchel", "shop"]:
 		small_t = maxf(0.0, small_t - dt)
 	region_t = maxf(0.0, region_t - dt)
 	boss_t = maxf(0.0, boss_t - dt)
@@ -244,6 +248,7 @@ func _controls(dt: float) -> void:
 			elif _hit("map"):
 				if G.has_map:
 					set_mode("map")
+					pick = maxi(0, main.benches().find(main.room_id))
 					Sfx.play("page", 0.6)
 				else:
 					say_small("You don't have a map yet")
@@ -265,8 +270,24 @@ func _controls(dt: float) -> void:
 				set_mode("play")
 				on_done.call()
 		"map":
+			var there: Array[String] = main.benches()
+			if main.player.resting and there.size() > 1:
+				if _hit("right") or _hit("down"): _move(1, there.size())
+				if _hit("left") or _hit("up"): _move(-1, there.size())
+				if _hit("yes") or _hit("jump") or _hit("attack"):
+					set_mode("play")
+					main.travel(there[clampi(pick, 0, there.size() - 1)])
+					return
 			if _hit("map") or _hit("pause"):
 				set_mode("play")
+		"shop":
+			var n := _wares().size()
+			if _hit("down"): _move(1, n)
+			if _hit("up"): _move(-1, n)
+			if mode_t > 0.3 and (_hit("yes") or _hit("attack") or _hit("jump")): _buy()
+			if _hit("pause") or _hit("satchel"):
+				set_mode("play")
+				main.player.locked = false
 		"satchel":
 			var n := G.charms.size()
 			if n > 0:
@@ -294,7 +315,7 @@ func _controls(dt: float) -> void:
 
 
 func _voice() -> float:
-	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
+	return {"hyacinth": 1.12, "tiresias": 0.8, "caeneus": 0.62, "tuershen": 1.3, "xochipilli": 1.0, "sappho": 1.2, "anactoria": 1.05, "atthis": 1.35, "orpheus": 0.92, "inspector": 0.7, "zephyrus": 0.95, "achilles": 0.72, "patroclus": 0.66, "iphis": 0.88, "ianthe": 1.28, "hermaphroditus": 1.02, "kalais": 1.0, "macuil": 0.86, "coyote": 0.58}.get(speaker, 1.0)
 
 
 func _move(d: int, n: int) -> void:
@@ -334,6 +355,9 @@ func _adjust(d: int) -> void:
 
 
 func _choose() -> void:
+	if mode == "shop":
+		_buy()
+		return
 	if mode == "satchel":
 		_toggle_charm()
 		return
@@ -447,6 +471,7 @@ func _paint() -> void:
 		"tablet": _tablet()
 		"found": _found()
 		"map": _map()
+		"shop": _shop()
 		"satchel": _satchel()
 		"pause", "options": _menu()
 		"credits": _credits()
@@ -630,11 +655,96 @@ func _map() -> void:
 	var me: Vector2 = off + Vector2(here.x, here.y) * s + main.player.m.pos / Grid.T * s + Vector2(0, -3)
 	board.draw_circle(me, 8.5, Foe.LINE, true, -1.0, true)
 	board.draw_circle(me, 6.0 + sin(t * 5) * 0.8, PALE, true, -1.0, true)
+	var there: Array[String] = main.benches()
+	if main.player.resting and there.size() > 1:
+		var id := there[clampi(pick, 0, there.size() - 1)]
+		var r: Dictionary = World.rooms[id]
+		var q: Vector2 = off + (Vector2(r.x, r.y) + main._bench_in(id) + Vector2(0.5, 0.3)) * s
+		board.draw_arc(q, 13 + sin(t * 5) * 2, 0, TAU, 28, GOLD, 3.0, true)
+		text(Vector2(640, 96), "Follow the roots to %s:  %s" % [r.name, "you are here" if id == main.room_id else keys("[jump]")], 19, GOLD, 1)
 	var x := 380.0
 	for e: Array in [[GOLD, "Bench"], [Color("ff8fa3"), "Someone you know"], [Color("c69bff"), "What you dropped"], [PALE, "You"]]:
 		board.draw_circle(Vector2(x, 694), 5, e[0], true, -1.0, true)
 		text(Vector2(x + 13, 700), e[1], 16, DIM)
 		x += 40 + text_font.get_string_size(e[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+
+
+## What Hermaphroditus has on the tray: name, what it does, price, picture.
+func _wares() -> Array:
+	var out := []
+	for k in 3:
+		if not G.flag("bought:petal%d" % k):
+			out.append(["petal%d" % k, "Torn Petal", "Three make you hardier.", [80, 140, 220][k], "petal"])
+			break
+	if not G.flag("bought:thread"):
+		out.append(["thread", "Red Thread", "One more knot to tie a keepsake to.", 240, "notch"])
+	if not "mirror" in G.charms:
+		var c: Dictionary = Story.CHARMS["mirror"]
+		out.append(["mirror", c.name, c.text, 160, "mirror"])
+	out.append(["rumour", "A Rumour", "Where something is hidden.", 25, ""])
+	return out
+
+
+func _buy() -> void:
+	var list := _wares()
+	var w: Array = list[clampi(pick, 0, list.size() - 1)]
+	if G.obols < int(w[3]):
+		say_small("Not enough obols")
+		Sfx.play("clink", 0.5, 0.6)
+		return
+	G.obols -= int(w[3])
+	Sfx.play("coin", 0.8)
+	Sfx.play("select")
+	var id: String = w[0]
+	if id == "rumour":
+		rumour = main.rumour()
+	elif id == "thread":
+		G.set_flag("bought:thread")
+		G.notches += 1
+		say_small("Tied on")
+	elif id == "mirror":
+		G.charms.append("mirror")
+		say_small("It's in your satchel")
+	else:
+		G.set_flag("bought:" + id)
+		G.petals += 1
+		say_small("%d of 3" % G.petals)
+		if G.petals >= 3:
+			G.petals = 0
+			G.max_hp += 1
+			G.hp = G.max_hp
+			say_small("Three together. You have one more petal to lose")
+	pick = clampi(pick, 0, _wares().size() - 1)
+	G.save_game()
+
+
+func _shop() -> void:
+	board.draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.015, 0.05, 0.72))
+	panel(Rect2(290, 90, 700, 520))
+	text(Vector2(330, 150), "The Tray", 36, GOLD, 0, 0.0, title_font)
+	board.draw_circle(Vector2(864, 138), 8, GOLD, true, -1.0, true)
+	text(Vector2(882, 145), str(G.obols), 22, PALE)
+	var list := _wares()
+	for i in list.size():
+		var w: Array = list[i]
+		var y := 190.0 + i * 82.0
+		var r := Rect2(312, y, 656, 74)
+		if i == pick: board.draw_rect(r, Color(GOLD, 0.14))
+		hot.append([r, i])
+		match String(w[4]):
+			"petal": Prop.petal_icon(board, Vector2(350, y + 38), 1.2, Color("c69bff"), true)
+			"notch":
+				board.draw_arc(Vector2(344, y + 37), 11, 0, TAU, 24, Color("ff5a72"), 4, true)
+				board.draw_arc(Vector2(357, y + 37), 11, 0, TAU, 24, Color("ff8a9a"), 4, true)
+			"": text(Vector2(350, y + 50), "?", 36, GOLD, 1, 0.0, title_font)
+			_: Prop.charm_icon(board, w[4], Vector2(350, y + 37), 21, t)
+		var can := G.obols >= int(w[3])
+		text(Vector2(392, y + 32), w[1], 21, PALE if can else DIM, 0, 0.0, bold_font)
+		text(Vector2(392, y + 57), w[2], 16, DIM)
+		text(Vector2(930, y + 44), str(w[3]), 22, GOLD if can else DIM, 1)
+	if rumour != "":
+		para(Vector2(330, 530), "\"" + rumour + "\"", 19, Color("cbb8ff"), 620, 1)
+	text(Vector2(640, 660), small if small_t > 0.0 else keys("[jump]") + " to buy, Esc to leave", 17, PALE if small_t > 0.0 else DIM, 1)
 
 
 func _satchel() -> void:
