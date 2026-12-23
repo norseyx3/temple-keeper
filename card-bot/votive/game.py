@@ -517,6 +517,21 @@ class Game:
             out += [c for c in group[1:] if not (c.locked or c.stars or c.id in busy) and c.finish == "plain"]
         return out
 
+    def swaps(self, giver: int, taker: int) -> list[Copy]:
+        """Extra copies one player could give that the other has none of, wished-for ones first."""
+        has = {c.card.id for c in self.collection(taker)}
+        wished = {c.id for c in self.wishes(taker)}
+        busy = self.busy(giver)
+        groups: dict[str, list[Copy]] = {}
+        for c in self.collection(giver):
+            groups.setdefault(c.card.id, []).append(c)
+        out = []
+        for card_id, group in groups.items():
+            free = [c for c in group if not c.locked and not c.stars and c.id not in busy]
+            if card_id not in has and len(group) > 1 and free:
+                out.append(max(free, key=lambda c: (-FINISH_VALUE[c.finish], c.serial)))
+        return sorted(out, key=lambda c: (c.card.id not in wished, -c.card.tier, c.card.name))
+
     def ascend(self, uid: int, copy_id: int) -> Copy:
         """Feed extra copies to one copy to give it a star."""
         with self.write():

@@ -2,6 +2,11 @@
 
 Newest first. Times are UTC.
 
+## 0.9.0 (2026-12-23)
+
+- `/swaps`: pick a friend and see which spare cards each of you could give the other, with wished-for ones first.
+- New pictures for 16 cards and 5 bosses that looked too much like another one. The Morrigan, Ceridwen, Mayari and Morgan le Fay are among them.
+
 ## 0.8.0 (2026-12-23)
 
 - `/festival`: every week celebrates one mythology. Its cards turn up four times as often as others of their rarity, and a pack of only them costs the same as an ordinary one. All sixteen take their turn.

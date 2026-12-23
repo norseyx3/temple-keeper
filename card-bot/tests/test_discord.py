@@ -190,6 +190,7 @@ async def test_gift_and_trade(bot):
     z, s = own(bot, 1, "zeus", "satyr")
     l, = own(bot, 2, "loki")
     await run(bot, "gift", a, member=b, card=str(s.id))
+    await run(bot, "swaps", a, member=b)
     view = (await run(bot, "trade", a, member=b, give="zeus", want=str(l.id))).last["view"]
     with pytest.raises(GameError):
         await press(bot, view, 0, a)

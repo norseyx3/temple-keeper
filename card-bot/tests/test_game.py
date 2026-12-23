@@ -117,6 +117,15 @@ def test_spares_keep_the_best_copy(game):
     assert foil.id not in {c.id for c in game.spares(1)}
 
 
+def test_swaps(game):
+    a, b = give(game, 1, "satyr"), give(game, 1, "satyr")
+    give(game, 1, "zeus"), give(game, 1, "loki"), give(game, 1, "loki"), give(game, 2, "loki")
+    assert [c.id for c in game.swaps(1, 2)] == [b.id]
+    game.lock(1, b.id)
+    assert [c.id for c in game.swaps(1, 2)] == [a.id]
+    assert game.swaps(2, 1) == []
+
+
 def test_ascend(game):
     keep = give(game, 1, "crocodile")
     with pytest.raises(GameError, match="takes 1 spare copy"):

@@ -2,16 +2,16 @@ id,name,title,weak,icon,accent,scene,palette,lore,pantheon
 typhon,Typhon,Father of Monsters,guile,hydra-shot,smoking-volcano,fire,blood,"A hundred heads, and each one speaks in a different voice. Zeus dropped a mountain on him.",greek
 jormungandr,Jörmungandr,The World Serpent,might,ouroboros,big-wave,sea,abyss,"It circles the whole world and bites its own tail. When it lets go, everything ends.",norse
 apep,Apep,Eater of the Sun,grace,snake,eclipse,stars,night,"Every night it lies in wait for the sun's boat. Every night, somebody has to stop it.",egyptian
-balor,Balor,The Evil Eye,guile,cyclops,burning-eye,storm,ember,"Four men lifted the lid of his eye with a hook. Whatever it looked at, died.",celtic
+balor,Balor,The Evil Eye,guile,burning-eye,spear-hook,storm,ember,"Four men lifted the lid of his eye with a hook. Whatever it looked at, died.",celtic
 anzu,Anzû,Thief of Destinies,might,griffin-symbol,stone-tablet,mountains,copper,"It stole the tablet on which all fates are written, and flew away with everyone's future.",mesopotamian
 orochi,Yamata no Orochi,The Eight-Headed,guile,spiked-dragon-head,sake-bottle,marsh,jade,"Moss and cypress grow on its back, and it fills eight valleys. It cannot resist a drink.",japanese
 zmey,Zmey Gorynych,Dragon of the Bridge,grace,double-dragon,stone-bridge,cave,plum,"Three heads, and a grudge from each. Cut one off and he only picks it up again.",slavic
-cipactli,Cipactli,The First Hunger,grace,croc-jaws,water-splash,sea,verdant,"It had a mouth at every joint and was never full. The gods made the earth out of it.",aztec
-gonggong,Gonggong,Breaker of the Pillar,might,horned-reptile,high-tide,storm,violet,"He lost a war and headbutted the mountain that held up the sky. Rivers have run crooked since.",chinese
-surma,Surma,Jaws of the Underworld,guile,hyena-head,castle-ruins,underworld,bone,"The great hound at the gate of Tuonela. Its name means a sudden and violent end.",finnish
-div-e-sepid,The White Div,Lord of the Seven Caves,grace,brute,cave-entrance,cave,frost,"It blinded a king and his whole army with one storm of stones. It sleeps in the daytime.",persian
-ysbaddaden,Ysbaddaden,Chief of Giants,guile,cyclops,pitchfork,mountains,rose,"His eyelids are held up with forks, and he has forty impossible chores for anyone who visits.",welsh
+cipactli,Cipactli,The First Hunger,grace,shark-jaws,water-splash,sea,verdant,It had a mouth at every joint and was never full. The gods made the earth out of it.,aztec
+gonggong,Gonggong,Breaker of the Pillar,might,horned-reptile,high-tide,storm,violet,He lost a war and headbutted the mountain that held up the sky. Rivers have run crooked since.,chinese
+surma,Surma,Jaws of the Underworld,guile,hyena-head,castle-ruins,underworld,bone,The great hound at the gate of Tuonela. Its name means a sudden and violent end.,finnish
+div-e-sepid,The White Div,Lord of the Seven Caves,grace,brute,cave-entrance,cave,frost,It blinded a king and his whole army with one storm of stones. It sleeps in the daytime.,persian
+ysbaddaden,Ysbaddaden,Chief of Giants,guile,eyeball,pitchfork,mountains,rose,"His eyelids are held up with forks, and he has forty impossible chores for anyone who visits.",welsh
 bulgasari,Bulgasari,Eater of Iron,guile,metal-golem-head,anvil,fire,copper,"It began as a toy made of rice, and ate one needle. Now it eats swords, ploughs and gates.",korean
-minokawa,Minokawa,The Moon-Swallower,might,griffin-symbol,moon,sky,violet,"A bird as large as an island, with a beak of steel. If it gets the moon, it will want the sun next.",filipino
-erensuge,The Dragon of Aralar,Tribute-Taker,grace,wyvern,crossed-chains,mountains,verdant,"It took one person a year, until a knight in chains met it at the mouth of its cave.",basque
+minokawa,Minokawa,The Moon-Swallower,might,eagle-head,moon,sky,violet,"A bird as large as an island, with a beak of steel. If it gets the moon, it will want the sun next.",filipino
+erensuge,The Dragon of Aralar,Tribute-Taker,grace,dragon-spiral,crossed-chains,mountains,verdant,"It took one person a year, until a knight in chains met it at the mouth of its cave.",basque
 twrch,Twrch Trwyth,The Enchanted Boar,guile,boar,comb,forest,blood,"A king turned into a boar, with a comb between his ears. Arthur chased it across three countries for that comb.",arthurian

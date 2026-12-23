@@ -288,6 +288,23 @@ class Collecting(commands.Cog):
         await interaction.response.send_message(f"{interaction.user.mention} gives {member.mention} {copy_line(copy)}")
         await share_news(interaction, member.id)
 
+    @app_commands.command(description="See which spare cards you and someone else could swap")
+    async def swaps(self, interaction: discord.Interaction, member: discord.User):
+        me = interaction.user
+        if member.bot or member.id == me.id:
+            raise GameError("Choose another person to compare with.")
+
+        def side(giver, taker) -> str:
+            wished = {c.id for c in self.game.wishes(taker.id)}
+            copies = self.game.swaps(giver.id, taker.id)
+            lines = [copy_line(c) + (" 💜" if c.card.id in wished else "") for c in copies[:12]]
+            return "\n".join(lines + ([f"and {len(copies) - 12} more"] if len(copies) > 12 else [])) or "nothing spare"
+        e = embed("Possible swaps", "Spare copies that the other person doesn't have. 💜 means it is on their wish list.")
+        e.add_field(name=f"{me.display_name} could give"[:256], value=side(me, member))
+        e.add_field(name=f"{member.display_name} could give"[:256], value=side(member, me))
+        e.set_footer(text="Suggest one with /trade")
+        await interaction.response.send_message(embed=e, ephemeral=True)
+
     @app_commands.command(description="Suggest a trade. The other person has to accept")
     @app_commands.describe(give="Your card", want="Their card", give_2="Another of yours", want_2="Another of theirs")
     async def trade(self, interaction: discord.Interaction, member: discord.User, give: str, want: str,
