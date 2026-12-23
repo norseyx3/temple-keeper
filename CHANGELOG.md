@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.224: Hya's Acolyte model in the game (iteration)
+- **Hya's Acolyte model** (the sharpened version made with the Blockbench thread) is now in the game as `art/models/acolyte.glb`. Every Acolyte uses it, with its idle, walk, work, attack and die animations, ragdoll limbs included. To go back to the old shapes, delete that one file.
+
 ## v0.4.223: Fix: first model of a kind collapsed (iteration)
 - **Fix (models):** the first unit of each kind with a 3D model, which always includes Zeus, could collapse into a lump: parts with a pivot jumped to the middle. The rest-pose clip from v0.4.222 was added too late for that first unit. It's now built once when the model loads, before any unit uses it. Every unit's animation player also uses it now, not just the first. Found and patched by the Blockbench thread while testing the 8 Zeus base models; a new test spawns the first unit of a kind, runs it through walk, idle and work, and checks no part collapses (it fails without the fix). Ragdolls still flop all 5 limbs with the fix.
 
