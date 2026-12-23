@@ -77,6 +77,7 @@ static func unlock(id: String, game: Node = null) -> bool:
 	save()
 	if game and game.has_method("announce"):
 		game.announce("Achievement: %s. %s" % [LIST[id][0], LIST[id][1]], Color(1.0, 0.85, 0.3))
+		Toast.pop(game, "Achievement: " + LIST[id][0], LIST[id][1], UiArt.icon("achievement_" + id))   # (v0.4.242)
 		Sfx.ui("level_up")
 	return true
 

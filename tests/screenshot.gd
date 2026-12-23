@@ -362,6 +362,10 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "toast":
+		Toast.pop(main, "Achievement: Strike!", "Knock down 3 Tidecallers with one flung body.", null)
+		for i in 30:
+			await process_frame
 	if args.size() > 1 and args[1] == "bats":
 		var c1: Vector2i = home + Vector2i(-6, -4)
 		for y in range(-1, 2):
