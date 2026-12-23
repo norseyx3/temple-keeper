@@ -1,0 +1,160 @@
+name: Pyle
+title: spirit of the Gate
+kind: thing
+pronouns: they/them
+place: gate
+spot: 560 350 480 330
+color: d9b89a
+glimpse: The Gate itself
+blurb: The threshold of the temple. Agender, anxious, magnificent. Has never been inside.
+
+== pyle.1
+Up close the dark between the columns gathers itself into a person: tall, pale as marble, shoulders square as a lintel.
+pyle surprised: Oh. Oh no. You can see me. How long have you been able to see me? Was it when I was *humming*?
+* The humming was nice.
+    @love
+    pyle shy: It was a hinge exercise.
+* Just since the nectar.
+    @trust
+    pyle: Then I only have to be embarrassed about today. That's manageable. That's a very contained amount.
+* You looked worried about my shoes.
+    @mischief
+    pyle sad: They're coming apart at the left toe. Everyone's do, by the top. Two thousand years of feet, {name}. I could weep for the feet.
+pyle: I'm Pyle. I'm the Gate. I'm where outside stops. It's a lot of responsibility. If I ever got it wrong, the outside would be *inside*, and then where would you put things?
+* Do you let everyone in?
+    pyle: I let everyone *through*. There's a moment, in the middle, when you're not anywhere yet. Everyone's face does something. That's my part. I get that bit.
+    * What did mine do?
+        @love
+        pyle shy: You looked up. Most people look ahead. You looked up at me and said "oh, well done".
+        You had thought you'd only thought it.
+    * That sounds lonely.
+        @warmth
+        @trust
+        pyle: Does it? It's very brief. I suppose if you added all the brief bits up...
+        pyle sad: Please don't add them up.
+* Have you ever got it wrong?
+    @trust
+    pyle angry: There was a *swan*.
+    They do not elaborate about the swan.
+pyle smile: You may go through. You always may. I just like to say it.
+
+== pyle.2
+pyle: Good morning. You've crossed me nineteen times since we spoke. I wasn't counting. It's just that I count.
+* Was that annoying?
+    pyle surprised: No! No. Eleven was my favourite. You were carrying a melon.
+* Twenty.
+    You step over the threshold and back.
+    @mischief
+    @love
+    pyle laugh: Twenty-*one*, now you've come back!
+pyle: Can I ask you something about being a person? People say "he" and "she" as they go through me. They say it about each other, like putting a hat on somebody. I kept waiting to feel which one I was. I've stood here two thousand years and no hat has ever turned up.
+* Maybe you don't need a hat.
+    @love
+    @trust
+    pyle: I'm a door. I'm neither of the rooms.
+    pyle shy: I've never said it aloud before. It has very good acoustics.
+* A lot of people feel like that.
+    @trust 2
+    pyle surprised: *People* do? With feet?
+    pyle smile: Oh, that's... then I've probably let some of them through. I wish I'd known. I'd have said something at the middle.
+* Everyone's got to be one or the other.
+    @spite 2
+    pyle neutral: I'm a *gate*, {name}. I'm quite literally the counterargument.
+pyle: What's it like? Inside?
+you: You've never seen it?
+pyle: I face out.
+
+== pyle.3
+It has rained since midnight. Pyle is holding very still, the way you do when you have a splinter.
+pyle: It's nothing. It's the crack. On the left, near the top. It's been there since the earthquake. When it's wet I feel everybody I ever didn't stop.
+* Who didn't you stop?
+    @trust
+    pyle sad: People leaving. It was my job to stop bad things coming in. Nobody ever told me what to do about good people going out.
+    pyle: There were forty of them. I let every one of them through. I said "you may", because I always say it.
+* Climb up and look at it.
+    @courage
+    @love
+    pyle surprised: You'll slip! {name}! Your *shoes*!
+    You get an arm around the capital and lay your palm along the crack. It's hardly the length of a finger. Two thousand years, and it's hardly the length of a finger.
+    pyle shy: Oh. It feels smaller with a hand on it.
+* You couldn't have kept them. A door that won't open is a wall.
+    @trust
+    @wit
+    pyle: ...
+    pyle: I've never wanted to be a wall.
+You stay until it stops raining. You describe the inside. The tables, the long floor, the way the lamps make a second ceiling out of smoke.
+pyle smile: And is it... is it all right? What I'm holding up?
+* It's beautiful. It starts with you.
+    @love 2
+    pyle shy: You can't just say things like that at the *entrance* of someone.
+* It needs dusting.
+    @mischief
+    @trust
+    pyle laugh: I *knew* it.
+
+== pyle.4
+pyle: I have been practising. Watch. Watch my left foot.
+They are standing, as they always stand, exactly on the line. Their left foot comes up off it. It shakes. It goes back down.
+pyle sad: That's as far as it goes. If I'm not on the line, is there a line? If I come in, who's the gate?
+* The stones will still be there. You're not only the job.
+    @love
+    @trust
+    pyle: Nobody's ever put a *not only* in front of it.
+* I could stand on the line for a bit. You go.
+    @love 2
+    @courage
+    pyle surprised: You'd be the gate?
+    You stand on it. You square your shoulders. You try to look like where outside stops.
+    pyle laugh: You're letting in *so* many flies.
+* You don't have to come in to be loved.
+    @trust 2
+    pyle shy: Loved. Is that what we're... I thought that was only for people who were in rooms.
+pyle: At the festival, everyone will go in past me. I'll hear it from behind. I always hear it from behind.
+pyle: I wondered if, on the night before, you might stand here with me a while. In the middle bit. Where it isn't anywhere yet.
+
+== pyle.5
+Dusk. The sky one colour in front of you, the hall another colour behind. You are standing on the line, and Pyle is standing on the line, and there is not very much line.
+pyle: This is my favourite time. The sky can't decide either.
+@if spite >= 2
+    pyle neutral: I nearly didn't open today. I thought about what you said, about one or the other. I'd like you to know I'm still neither, and it's still true.
+* Take their hand, and ask if you may come in. [if love >= 4]
+    pyle surprised: Into... the temple? You're always...
+    pyle shy: Oh. *Oh.* You mean into...
+    They have opened for kings and goats and armies, and nobody ever asked.
+    pyle: You may.
+    Their mouth is cool, like a doorway in summer. When you draw back you are both on the inside of the line, one step, and neither of you noticed doing it.
+    pyle surprised: {name}. {name}, my *foot*. Look at it! It's *indoors*!
+    @ending love
+    Behind you the gate stands perfectly well by itself, and for a whole minute nobody guards anything.
+* "I'd like to come and stand here every evening." [if trust >= 2]
+    pyle smile: As a friend? As a sort of... second column?
+    you: Exactly like that.
+    pyle laugh: We'd be a *portico*!
+    @ending friend
+    They hum. It really is good. After a while you find the harmony, a bit flat, and they tell you kindly about your hinge.
+* "I'm only passing through, Pyle."
+    pyle neutral: Yes. Of course. People do.
+    @ending spurned
+    pyle sad: You may.
+
+== pyle.love_1
+pyle laugh: I came in as far as the *second table* today. I touched a spoon.
+* How was the spoon?
+    pyle shy: Curved! In both directions! Did you know, or is this news?
+* I'm proud of you.
+    pyle shy: I went straight back and told the hinges.
+
+== pyle.love_2
+pyle: Crossing number four hundred and six. It's an ordinary one. I'm just very happy about it.
+They stoop, and kiss you exactly in the middle.
+
+== pyle.friend_1
+pyle: Fellow column. Report.
+* Nothing to report.
+    pyle smile: The best kind. Shall we hum?
+* There was a goose.
+    pyle angry: Which *way* was it facing?
+
+== pyle.spurned_1
+pyle neutral: You may go through.
+That's all they say. They say it to everyone.

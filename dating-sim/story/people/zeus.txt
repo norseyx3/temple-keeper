@@ -1,0 +1,7 @@
+name: Zeus
+title: lord of the temple
+kind: god
+pronouns: he/him
+color: e6b63c
+date: no
+blurb: A hundred names, and nobody uses them.

@@ -1,0 +1,146 @@
+name: Mene
+title: the Moon
+kind: thing
+pronouns: she/they
+place: rooftop
+spot: 1130 136 180 170
+color: cfd6f2
+glimpse: The moon. She seems to be looking at you
+blurb: Has a different face every night and is not sorry. Genderfluid by the calendar. Everyone's confidante; nobody's date.
+
+== mene.1
+mene surprised: Goodness, are you talking to me? They're usually talking to *each other*, and I'm just sort of behind them.
+* I'm talking to you.
+    @love
+    mene shy: How do I look? I'm only about a third tonight. I'd have made an effort.
+* Do people do that a lot?
+    @trust
+    mene laugh: "O Moon, witness our love!" All night! From every balcony! I've witnessed so *much* love. I've got the opposite of a dry spell and I'm not in any of it.
+* Can you hear us from up there?
+    @wit
+    mene: I can hear a mouse change its mind.
+She's leaning down over the parapet of the sky, chin on her hand: a long silver face, half of it in shadow, and a robe that goes on for miles.
+mene: Mene. I'm the moon. I should say, I vary. Tonight I'm a she, more or less. By the time I'm full I'll be a they. At the new moon I'm nobody at all, and it's *heaven*.
+* I'll ask you each time.
+    @trust 2
+    @love
+    mene surprised: ...You'd *ask*?
+    mene smile: They usually just write me a poem and get it wrong.
+* That sounds freeing.
+    @trust
+    mene: It is! The sun can't bear it. He's been exactly the same since he was *born*.
+mene: I set in an hour. Stay up with me? You needn't say anything. That would be the novelty.
+
+== mene.2
+you: What are you tonight?
+mene laugh: They remembered! I'm a half. I'm exactly a half, and I'm *both*, it's marvellous, it's like having pockets.
+* You look wonderful.
+    @love
+    mene shy: You'd be amazed how rarely that's meant for me. It's nearly always a run-up to somebody called Phyllis.
+* Come and sit with me a bit.
+    @courage
+    @love 2
+    mene surprised: Down there? On a *roof*? I'd bring the tide in.
+    But they come down, just a little. All along the parapet the ivy turns silver.
+* What's on the far side?
+    @wit
+    @trust
+    mene neutral: ...Nobody asks about that.
+    mene: It's just the same as this side, but nobody's ever written it a song. It's got a sort of peace to it. I go and sit there when I'm sad.
+mene: There was a shepherd. I expect that you've heard. Endymion. He was so beautiful that I asked for him to sleep for ever, so I could always come and look at him.
+mene sad: I got it. I got exactly what I asked for. Do you know how long it takes to work out that somebody has never once looked back?
+* That's a lonely thing to have wanted.
+    @trust
+    mene: I thought it was love. It was just a very good *view*.
+* Is he still asleep?
+    @courage
+    @trust 2
+    mene: I woke him up. A hundred years ago. He was very nice about it. He keeps bees now. He's got a *husband*.
+    mene smile: I shine in at their window on their anniversary. Only for a minute.
+* That was wrong of you.
+    @spite
+    mene sad: Yes. I know that it was.
+
+== mene.3
+There's no moon tonight. You go up all the same, with a blanket.
+* Hello, nobody.
+    @love 2
+    @mischief
+    There's a silence. Then, from nowhere in particular, somebody laughs.
+* Sit down, and don't say anything.
+    @trust 2
+    You sit there for an hour, in the plain dark. The stars are enormous. After a while you're fairly sure you aren't alone.
+"You came when there wasn't anything to look at," says the dark.
+* I didn't come to look.
+    @love 2
+    "Oh," says the dark, very quietly. "Oh, dear. That's gone right in."
+* You said you like this one. I wanted to see why.
+    @trust
+    @love
+    "Because no one wants me to be anything," it says. "You can hear yourself think. Listen."
+    You listen. A mouse, somewhere, changes its mind.
+"Everybody loves me when I'm full," says the dark. "They *howl*. It's flattering. But I'm only like that for a night, {name}. The rest of the time I'm on my way there or on my way back. I'd like someone who'd be fond of the *way back*."
+
+== mene.4
+mene shy: I'm a he tonight, I think. It's quite rare. It's about once every nineteen years. I nearly didn't come up.
+* It's good to see you. How does he like to be greeted?
+    @love
+    @trust
+    mene laugh: With a *handshake*! I've always wanted one!
+    You reach up. Something cool and enormous and very careful shakes you by the hand.
+* You look the same to me.
+    mene: Do I? Is that good?
+    * Yes. You're always you.
+        @love
+        mene smile: That's what I keep telling the tide.
+    * I mean, does it matter?
+        @spite
+        mene neutral: It matters to me. It's all right if it doesn't matter to you, but it isn't very kind to say.
+mene: I'll tell you what I'm afraid of. You'll like one of them best. People do. You'll wait politely through the thin ones for the one that you like, and I'll *see* you waiting. I see everything. It's my worst quality.
+* I like the way back best. It's the one where you tell me things.
+    @love 2
+    mene surprised: ...That's not even a *phase* anybody's named.
+    you: I'll name it, then.
+* If I ever do, tell me off.
+    @trust 2
+    mene laugh: I'll have an *eclipse* at you.
+mene: Three more nights, and I'm full. Come up. I'd like to be looked at, by you. Just the once. For the vanity of it.
+
+== mene.5
+Full moon. The whole mountain's silver. Every dog from here to the coast is singing.
+mene shy: Well. This is all of me. They, tonight. What do you think?
+@if spite >= 2
+    mene neutral: You needn't be polite. I've had it explained to me what I look like by experts, and you've been a bit careless with me, once or twice.
+* "I think you should come down." [if love >= 4]
+    mene surprised: The *tides*...
+    you: For a minute.
+    mene: The tides can have a minute.
+    They come down over the parapet like someone climbing out of a bath, and stand there on the tiles, human-sized, more or less, glowing at the edges. They don't know what to do with their arms. You show them.
+    Down in the cove every wave stops, and stands on tiptoe.
+    mene shy: I've lit this for ten million people. I always wondered what they were all making such a fuss about.
+    You show them that too.
+    @ending love
+    mene laugh: *Oh!* Well, no *wonder*!
+* "I think I'd like to come up here for every one of them. Even nobody." [if trust >= 2]
+    mene smile: All twenty-nine? As a friend?
+    you: As a regular.
+    mene laugh: I've never had a *regular*! I've had howlers, and poets, and one very odd goat...
+    @ending friend
+    You bring a second blanket. You put it over the parapet, on their side.
+* "Honestly? I liked you better thin."
+    mene neutral: And there it is.
+    @ending spurned
+    A cloud goes over. It's a clear night. There wasn't a cloud.
+
+== mene.love_1
+mene smile: Waning tonight. Three days past. The good bit. Move over.
+
+== mene.love_2
+Somebody on a balcony below is saying "O Moon, bear witness".
+mene laugh: Not now, dear, I'm *busy*!
+
+== mene.friend_1
+mene: They're a crescent, they've had a long week, and they want to hear about your *lunch*.
+
+== mene.spurned_1
+The moon's behind the hill. It'll be behind the hill all night.

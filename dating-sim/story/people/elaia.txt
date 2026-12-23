@@ -1,0 +1,143 @@
+name: Elaia
+title: spirit of the oldest olive
+kind: thing
+pronouns: she/her
+place: grove
+spot: 1280 230 300 440
+color: b7c46a
+glimpse: The oldest tree in the grove
+blurb: Nineteen hundred years old and just getting interesting. Has outlived four wives and will tell you about all of them.
+
+== elaia.1
+The bark has a face in it. Then the face has a woman in it: silver hair, brown hands, leaning on her own trunk with her ankles crossed.
+elaia: You're standing on my foot.
+* Sorry! Which bit is the foot?
+    @trust
+    elaia laugh: From here to about the privy.
+* It's a lovely foot.
+    @love
+    elaia smile: Is it, now. Well. Stay on it, then.
+elaia: Elaia. I was planted by a goddess in a temper. She wanted to win an argument with Poseidon. I'm the argument.
+* You're *the* olive tree?
+    @wit
+    @trust
+    elaia: One of her cuttings. We all say we're the original. It gets you a better class of pilgrim.
+* You look good for your age.
+    @love
+    elaia laugh: I look *exactly* like my age. That's what looks good about it.
+elaia: Sit down. You young things always stand like you're about to be sent for. Nobody's sending for you. It's afternoon.
+You sit. It turns out she's right. It is afternoon.
+
+== elaia.2
+elaia: I've been married four times. Shall I do them in order, or by height?
+* In order.
+    @trust
+    elaia: Chloe. She was a goatherd, and sang like one. Then Myrto, who pruned me. *There* was a pair of hands.
+    elaia: Then a nymph, that was a mistake, she was all water. And Iole, who was old when I met her. We had six summers. It was the best one.
+* By height.
+    @mischief
+    @love
+    elaia laugh: Then it's the nymph, Myrto, Chloe, and my Iole down at the end no bigger than a gatepost. And she was the only one of them who could reach me.
+* Four? That's a lot of funerals.
+    @courage
+    elaia: It is. You're a blunt one. I don't mind blunt, it's how you get a clean cut.
+elaia: People think that when you live as long as I do you'd learn not to. "Don't get attached, Elaia." What do they think *roots* are?
+* Doesn't it hurt?
+    @trust
+    elaia: Every time. Look here.
+    She shows you a place on the trunk where a great limb came away. The bark has grown over it in a smooth thick lip.
+    elaia smile: That's the strongest bit of me now. You could hang a church off it.
+* So there's room for a fifth.
+    @love 2
+    elaia surprised: Well!
+    elaia smile: You'd want to know how to use a pruning knife.
+
+== elaia.3
+She hands you the pruning knife.
+elaia: Go on. That one. It's been dead since the spring. I can't reach it myself, it's in the small of my back.
+* Cut carefully, close to the collar, on a slant.
+    @love
+    @trust
+    elaia surprised: Who taught you that?
+    you: You did. Last time. You said "clean".
+    elaia shy: You *listened*. I talk all day, child. I don't expect anybody to be taking it down.
+* Ask her where she wants it.
+    @love 2
+    @warmth
+    elaia laugh: Oh, they always just go at it! Up a bit. ...There. *Ohh*, there.
+    You decide not to look at Doros, who has stopped sweeping.
+* Hack at it.
+    @spite 2
+    elaia angry: That's *me* you're doing that to!
+elaia: You ought to have seen this hill. There was a queue! They'd come up singing. They'd hang ribbons on me for a baby, or a husband, or a sick cow. I used to go home at night, so to speak, *heavy* with ribbons.
+elaia sad: I did what I could. I'm a tree. Mostly I did shade.
+* Shade's not nothing.
+    @trust
+    elaia: No. You find out in August that it's nearly everything.
+* Tie your own ribbon on.
+    @love
+    It's only the string off your left sandal. She holds that branch very still.
+    elaia shy: What's it for?
+    you: I'll tell you if it works.
+
+== elaia.4
+There's a frost. In the night somebody has wrapped the trunk in sacking, all the way round, with a clumsy knot. It was you.
+elaia: I've stood out in nineteen hundred winters.
+* And?
+    @love
+    elaia shy: And nobody ever put a *coat* on me.
+* I know. I just didn't like to think of you cold.
+    @love 2
+    She doesn't say anything. A few leaves come down on your hair, though there isn't any wind.
+* Doros helped.
+    @trust 2
+    elaia laugh: That'll be the knot, then.
+elaia: Let me say this while I've got a coat on. You'll go before me. They always do. I'll be here with your bit of string on, telling some other young thing about you. I'm not asking you to do anything about that. I only want you to know that I know, and I've *counted it up*, and it still comes out in favour.
+* It comes out in favour for me too.
+    @love
+    @trust
+    elaia smile: Good. Then we've done the sums. Now we needn't ever do them again.
+* What will you tell them about me?
+    @trust 2
+    elaia: That you stood on my foot.
+
+== elaia.5
+Harvest. Nets spread under the trees, the whole hill smelling green. Elaia's hair is down. There's fruit in it.
+elaia: There's one branch I don't let them pick. It's the first one. The one the goddess held.
+It bends down until it's level with your hand.
+@if spite >= 2
+    elaia neutral: I'd half a mind to keep it out of your reach. You've a rough way with a knife.
+* Take one olive. Then kiss her. [if love >= 4]
+    It's bitter, and then it isn't, and then it's like every summer there ever was.
+    elaia: Five, then.
+    you: Five.
+    elaia laugh: I'll have to do it by height again! Where do you *go*?
+    She has kissed goatherds and nymphs. She takes her time about it. She has always had plenty.
+    @ending love
+    elaia smile: What was the string for, then?
+    you: This.
+* Pick the olives with her until it's dark. [if trust >= 2]
+    She tells you about Myrto's hands, and Chloe's terrible singing. You tell her about your mother. The baskets fill up.
+    elaia smile: I've had wives enough. I was short of a friend. Funny how you don't notice.
+    @ending friend
+    She lets you have the oil from the first branch. She says it's for cooking. It isn't for cooking.
+* "You're a tree, Elaia."
+    elaia neutral: I've been called worse, by better.
+    @ending spurned
+    The branch goes back up. It doesn't come down again.
+
+== elaia.love_1
+elaia smile: Come and lean. You don't need a reason. I'm *built* for it.
+
+== elaia.love_2
+There's a second string on the branch, next to yours. She won't tell you how she tied it.
+
+== elaia.friend_1
+elaia: Did I ever tell you about the time Iole fell in the pond?
+* Yes. Tell me again.
+    elaia laugh: Good. It's improved.
+* No?
+    elaia: Liar. Sit down.
+
+== elaia.spurned_1
+It's just a tree. It's very good at being just a tree.

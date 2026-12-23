@@ -1,0 +1,154 @@
+name: Sthenno
+title: the Gorgon
+kind: monster
+pronouns: she/her
+place: gallery
+spot: 930 338 344 430
+color: a9bd6c
+glimpse: A sculptor in a blindfold, and her hair
+blurb: Medusa's sister, the immortal one. Carves by touch. Loves women, marble and brutal honesty.
+
+== sthenno.1
+Tap. Tap. A chisel, somewhere in the white crowd. Then it stops. Eleven snakes lift their heads.
+sthenno: Eyes on the floor until I say. The blindfold is for you, not for me.
+* Look at the floor.
+    @trust
+    sthenno: Good. A listener. The hall is full of people who weren't.
+    You look, quickly, at the statues.
+    sthenno laugh: Not *those*. Those I made. Honestly, you should see your shoulders.
+* Look straight at her.
+    @courage
+    @love
+    She's green as old bronze, with marble dust to the elbows. Linen's wound twice about her eyes. A snake winks at you.
+    sthenno smile: I heard you not do it. Brave or stupid. I'll need another visit to tell.
+sthenno: Sthenno. It means "forceful". My sisters got "wanders far" and "queen". I got the one you'd give a mule.
+* You're Medusa's sister.
+    @trust
+    The snakes all go still.
+    sthenno: People say it the other way round, usually. "Medusa." And then they remember there was a family.
+* What are you carving?
+    @love
+    sthenno: I don't know yet. There's somebody in there. I'm trying not to frighten them.
+* Can I pet one?
+    @mischief
+    @love
+    sthenno surprised: ...In three thousand years.
+    sthenno smile: Behind the jaw. Not Kevin. Kevin bites.
+sthenno: Come again if you like. Bring your own hands, I might need to borrow them.
+
+== sthenno.2
+sthenno: Hands.
+She takes them before you've properly offered. She goes over them with her thumbs, knuckle by knuckle, like reading.
+sthenno: Broom. Broom. Old burn. You bite this one. You were cold a lot when you were small.
+* You got all that from my hands?
+    @trust
+    sthenno: Faces lie. They've had practice. Nobody ever taught a thumb to lie.
+* What else?
+    @love 2
+    She turns one over. She takes longer on the palm than she needs to.
+    sthenno shy: That your pulse has gone up. Don't be embarrassed. So has Kevin's.
+* Pull your hands away.
+    @spite
+    sthenno neutral: Hm. I should've asked. I forget that people have edges they'd like to be asked about.
+sthenno: She was the only one of us who could die. Did you know? Medusa. Three sisters, and they gave one of us an ending. She used to say that made her the interesting one.
+sthenno sad: He came while we were asleep. I woke up, and the bed was light on one side.
+* I'm sorry.
+    @trust
+    sthenno: Everyone tells it as a story about a boy with a mirror.
+* Tell me about her. Not the end of it.
+    @love 2
+    @warmth
+    Tap, tap. The chisel starts, stops.
+    sthenno smile: She cheated at knucklebones. She sang in the bath. She had a laugh like a gate. She fell in love every single spring, with *shepherdesses*, and she was no good at it, and we never heard the end of it.
+    sthenno: ...Nobody's ever asked for that part.
+
+== sthenno.3
+The block in the middle has a shoulder now, and the start of a jaw.
+sthenno: Stand here. I need to know how someone stands when they're not afraid of me.
+* Stand there.
+    @trust
+    sthenno: Weight on the left. Chin up. Yes. ...People don't, you know. They stand like a lid.
+* Stand much too close.
+    @love 2
+    sthenno shy: That's not the pose.
+    you: Are you sure?
+    sthenno: I'm sure that if you stay there I'm going to take somebody's nose off.
+sthenno: Do you want to know the worst of it? It isn't being looked at with horror. You get used to horror, it's really very consistent. It's that I've never *once* seen a face looking at me. Only what came after.
+sthenno sad: I know a thousand faces in the last second of their surprise. I couldn't tell you what somebody looks like when they're pleased to see me.
+* Guide her hand to your face. You're smiling.
+    @love 2
+    @courage
+    Cold fingertips, marble grit. The corner of your mouth. The crease by your eye. She goes back over the crease.
+    sthenno surprised: It goes all the way *up*.
+* I could describe it.
+    @trust 2
+    @wit
+    You do your best. You compare it to bread rising. You compare it to a dog hearing the door.
+    sthenno laugh: To a *dog*!
+    you: It's a very accurate dog.
+* Maybe that's for the best.
+    @spite 2
+    sthenno neutral: You may go and stand somewhere else now.
+
+== sthenno.4
+It's finished, under a sheet. She's sitting on the plinth. She won't tell you who it is.
+sthenno: I've been asked to put my name on things. I don't. The statues in the other hall, the ones I *didn't* carve. I know all their names. I dust them on the first of the month.
+* You didn't choose that.
+    @trust
+    sthenno: No. But I'm the one who's still here to dust.
+* I'll help you dust.
+    @love
+    @trust
+    sthenno surprised: They're... not good company.
+    you: They've got you once a month. I'd think they look forward to it.
+sthenno: A woman came, a long while ago. A potter. She was blind from birth. We had eleven years. She said I had the kindest hands on the island, and I'd say, "you don't know what I look like", and she'd say, "Sthenno, neither do *you*."
+sthenno smile: I thought that would be all of it. That I'd had mine. You don't expect them to give you a second pudding.
+* I'm glad you had her.
+    @trust 2
+    sthenno: So am I. What an odd thing to be able to say out loud. So am I.
+* Am I the pudding?
+    @mischief
+    @love 2
+    sthenno laugh: You're *something* with syrup on it.
+sthenno shy: Lift the sheet tomorrow. I'd rather you did it with me there.
+
+== sthenno.5
+You lift the sheet.
+It's a woman laughing. Head back, mouth wide, snakes every which way like washing in the wind. One hand is held out behind her, as if to somebody running to catch up.
+sthenno: Is it like? I only ever knew her by her voice, in the mornings, and by her hair in my face. But is she... does she look like someone you'd have liked?
+@if spite >= 2
+    sthenno neutral: Tell me the truth. You always have, even when I'd have been glad of something else.
+* "She looks like someone who'd tell you to kiss me." [if love >= 4]
+    sthenno surprised: She'd have said it *much* louder.
+    She gets up. She puts both hands on your face, and she doesn't read it this time. She's only holding it.
+    sthenno shy: You'll have to do all the looking, for both of us. For good. Are you sure?
+    you: I'll describe everything. I'm getting better at dogs.
+    When she kisses you, every snake politely turns round and faces the wall. Except Kevin.
+    @ending love
+    Over her shoulder, the marble woman goes on laughing, as if she'd arranged the whole thing.
+* "I'd have liked her enormously. I like her sister, too." [if trust >= 2]
+    sthenno smile: That's the right way round. Me *and* her. Both of us in the one sentence.
+    @ending friend
+    sthenno laugh: Get a cloth. It's the first of the month. I'll introduce you.
+* "It's good work. But I can't be looked after by those hands."
+    Every snake lies down.
+    @ending spurned
+    sthenno neutral: Eyes on the floor on your way out.
+
+== sthenno.love_1
+sthenno: Describe today.
+* Grey, with a gold bit at the edge.
+    sthenno smile: Like a bruise getting better.
+* You've got dust on your nose. It's very fetching.
+    sthenno shy: That's not weather.
+    you: It's what I was looking at.
+
+== sthenno.love_2
+Kevin is asleep in your sleeve. Neither of you has moved for an hour, so as not to wake him.
+sthenno smile: He's never done that. The little *traitor*.
+
+== sthenno.friend_1
+sthenno: Knucklebones? I should warn you that I cheat. It's a family tradition.
+
+== sthenno.spurned_1
+Tap. Tap. It stops when you come in, and starts again when you've gone.

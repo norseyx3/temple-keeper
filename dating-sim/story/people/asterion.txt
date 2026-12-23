@@ -1,0 +1,162 @@
+name: Asterion
+title: the Minotaur
+kind: monster
+pronouns: he/him
+place: labyrinth
+spot: 1010 318 360 450
+color: e0a070
+glimpse: Something very large, being very quiet
+blurb: Lives in the middle of the maze and grows jasmine there. Gay, gentle, seven feet tall, sorry about the horns.
+
+== asterion.1
+You turn the last corner. He fills the whole passage. Horns, shoulders, a watering can.
+asterion surprised: Oh! Mind the seedlings!
+* Freeze with one foot in the air.
+    @trust
+    asterion: Left. Bit more left. There. Thank you. Most people scream and that's when the basil goes.
+* You're the Minotaur!
+    asterion sad: That's more what I am than who I am. Minos's bull. It's like calling somebody "Dave's dog".
+    asterion: It's Asterion. It means "starry".
+    * Sorry. Asterion.
+        @trust
+        @warmth
+        asterion smile: You said it right first time. It took my own mother a while.
+    * It suits you.
+        @love
+        He touches the white star on his forehead as if to check it's still there.
+* What are you growing?
+    @love
+    asterion smile: Basil, thyme, a jasmine that hates me. There's one hour of sun, there, from the crack. I move the pots round after it. It's a sort of a dance.
+asterion: Have you come to kill me? It's all right if you have. It's only that I'd want to finish the watering.
+* No! I came to say hello.
+    asterion surprised: Oh.
+    asterion shy: I don't... I haven't got a second cup. Nobody's ever... wait there. Don't wait there, that's the thyme. Wait *there*.
+* With what, this broom?
+    @mischief
+    @love
+    asterion laugh: Theseus had a ball of string!
+He gives you water in the only cup, and drinks his own from the watering can, politely, with his back turned.
+
+== asterion.2
+There are two cups. One's new, a little crooked. It has a star scratched on the bottom.
+asterion shy: I made it. The handle's more of an idea.
+* It's perfect.
+    @love
+    asterion: It leaks.
+    you: It leaks perfectly.
+* Use it until it falls apart in your hand.
+    @mischief
+    @trust
+    asterion laugh: That took a *whole* minute! That's better than the last three!
+asterion: They told stories about me. That I ate people. I've had the same thing for supper since I was six, and it's barley.
+asterion sad: I had a sister. Ariadne. She used to sit on the other side of the wall and read me poems. And then a boy came with a sword, and she gave him the thread. I don't blame her. She wanted to get out as well.
+* Didn't you?
+    @trust
+    asterion: I know the way out. I've always known. It's left, left, right, and follow the draught.
+    asterion: It's what's at the end of it I don't know the way through.
+* I'll read you a poem.
+    @love 2
+    You only know the one about the farmer and the turnip. It's extremely rude. He listens with his eyes closed as if it were Sappho.
+    asterion smile: What a good turnip.
+* Did you eat anyone?
+    @spite
+    asterion neutral: Barley, I said.
+asterion: You could come back. The jasmine's thinking about flowering. It won't, but it's nice to be there while it's thinking.
+
+== asterion.3
+asterion surprised: You've got a leaf. In your hair. May I...?
+His hand is the size of a dinner plate. He takes the leaf as if it were asleep.
+* Lean into his hand, just a little.
+    @love 2
+    He stops breathing. You can tell, because the thyme stops moving.
+* Thanks. You've got a bee.
+    @mischief
+    @trust
+    asterion: That's Phaedra. She lives there.
+asterion: Can I tell you a thing? I liked him. The boy with the sword. Theseus. Before he saw me. He was singing to himself, coming round the corners, because he was frightened. He had a nice voice. And I thought: oh, I hope he finds the way.
+asterion sad: And then he did.
+* He was a fool.
+    @love
+    asterion shy: He had very good arms, though.
+* Anyone would have been scared.
+    @trust
+    asterion: So was I. I don't think there's a story where both of them were scared. It'd be a short one. They'd just sit down.
+* Do you like men, then?
+    @trust
+    asterion shy: Yes. Well, people, it turns out. It used to be men. Then somebody came round the corner with a broom, and I've had to widen the bed. The flower bed. I mean *in general*.
+    @love
+He is blushing. On a bull it goes all the way up to the ears.
+asterion: It's a good maze, you know. It isn't for keeping things in. If you walk it properly it's for thinking. You just can't be in a hurry to be somebody else at the end.
+
+== asterion.4
+@bg grove
+@place labyrinth
+Left, left, right, and follow the draught. He's holding your sleeve between two fingers, not to pull, just to have hold of it.
+And then there's grass.
+asterion surprised: It goes *all the way up*.
+you: That's the sky.
+asterion: I've only had a strip of it. I didn't know it was joined together.
+* Let him look as long as he likes.
+    @love
+    @warmth
+    He looks for most of an hour. You find you're looking at him.
+* Run! Race you to the pond!
+    @love
+    @mischief
+    He's never run in a straight line before. He's extraordinary at it. He's much worse at stopping.
+    asterion laugh: I'm *in* the pond!
+A child on the path sees him. She's perhaps five. She stares at his horns, and everything about him goes small.
+asterion sad: I should go back. I'm too much. Out here there's nothing to be behind.
+* You're exactly the right amount.
+    @love 2
+    He doesn't say anything. He lets go of your sleeve, and takes your hand instead.
+* Look. She's waving.
+    @trust 2
+    She is. She has made her fingers into horns. She's delighted.
+    Very slowly, he waves back.
+* Maybe we should go before someone screams.
+    @spite 2
+    asterion neutral: Yes. That's what I thought you'd think.
+On the way home he doesn't need the draught. But he walks slowly, and lets you go on thinking you're leading.
+
+== asterion.5
+You smell it three corners away. The jasmine has flowered. It's gone up the wall and over the crack and it's hanging into the passage in a white curtain, and he's standing beneath it with his ears down, holding two cups.
+asterion shy: It wasn't thinking about flowering. It was waiting for company. Me too, I expect.
+@if spite >= 2
+    asterion neutral: I wasn't sure you'd come. I wasn't sure I wanted you to. You looked round that day to see who was watching.
+* Kiss the star on his forehead. [if love >= 4]
+    You have to pull him down by both horns to reach it. He comes down as easily as a branch with fruit on.
+    asterion shy: People usually hold those for a different reason.
+    you: I'll hold them for this one.
+    asterion: I'm not a prince under it. I want you to know that. There's no trick. If you kiss me it's just going to go on being me.
+    you: That's the whole idea.
+    It turns out to be quite possible, if you both tilt left.
+    @ending love
+    asterion laugh: Left, left, and right! It's the *way out*!
+* Drink with him, and tell him he has a friend who knows the way in. [if trust >= 2]
+    asterion smile: A friend. I'm going to need more cups.
+    asterion: I'm going to need a *table*.
+    @ending friend
+    You drink to Theseus's arms, to rude turnips, and to Phaedra the bee.
+* "I'm sorry. I can't get past the horns."
+    asterion neutral: No.
+    asterion sad: No, there's no way round them. I've looked.
+    @ending spurned
+    He shows you the way out. He's polite about it. He's always known the way out.
+
+== asterion.love_1
+asterion smile: I've moved a wall. It's allowed, it's my maze. Now there's two hours of sun, and a bench.
+* Sit on the bench.
+    He sits too. The bench gives up at once. You both stay where you are, on the floor, in the two hours of sun.
+* Sit on him.
+    asterion shy: That's what I *actually* wanted the bench for.
+
+== asterion.love_2
+asterion: Read me the turnip one.
+You know it by heart now. So does he. He does the farmer's wife.
+
+== asterion.friend_1
+asterion laugh: Nine cups! I've *nine* cups now, and a visitor for five of them!
+
+== asterion.spurned_1
+You take a wrong turn, and another. You never do quite reach the middle.

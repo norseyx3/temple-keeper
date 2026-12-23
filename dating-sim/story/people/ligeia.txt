@@ -1,0 +1,140 @@
+name: Ligeia
+title: the Siren
+kind: monster
+pronouns: she/her
+place: cove
+spot: 900 338 344 430
+color: 5cbab2
+glimpse: Someone singing scales, crossly
+blurb: Poseidon's envoy, retired from shipwrecks. A trans woman who tuned her own voice, note by note, and will not be shushed.
+
+== ligeia.1
+ligeia: Me, me, me, me, *meee*... no. Flat. Stop hovering, darling, I can hear your sandals judging me.
+* It sounded beautiful.
+    ligeia: It sounded *adequate*. There's a boat out there that has barely changed course.
+    @love
+* Is it safe to listen?
+    @trust
+    ligeia laugh: Perfectly! I haven't drowned anybody since the treaty. Now they just stop rowing and cry about their mothers.
+* You were flat on the third one.
+    @wit
+    @love 2
+    ligeia surprised: ...
+    ligeia smile: Oh, I'm going to *keep* you.
+ligeia: Ligeia. "Clear-voiced." Envoy of Poseidon to this dry little hill. I'm here to maintain the truce, which means that I go to dinners.
+* How are the dinners?
+    @trust
+    ligeia: So much goat.
+* You chose your own name?
+    @love
+    ligeia surprised: Sharp ear. Yes. I did.
+    ligeia smile: I hatched with a different one. It was a perfectly good name. It belonged to somebody's son.
+ligeia: Come back at the turn of the tide. I'm better in the evenings. Everyone is.
+
+== ligeia.2
+She's sitting on the rocks with her skirts in the sea, taking a tuning peg to a lyre as though it owes her money.
+ligeia: Do you know how a siren gets her voice? You're given it. In the egg. Everyone else in my clutch opened their mouths, and out it came, silver, killing sailors before they could *fly*.
+ligeia: Mine came out like a foghorn.
+* What did you do?
+    @trust
+    ligeia: I went to a sea cave where nobody could hear, and I built one. Every day. A note at a time. It took me nine years. I put it together like a *ship*.
+* I'd have liked the foghorn.
+    @mischief
+    ligeia laugh: The herring did!
+ligeia smile: So when somebody says to me, "what a natural gift", I say: my love, there is nothing natural about it. It's *mine*.
+* That's better than a gift.
+    @love 2
+    ligeia shy: Yes. I always thought so. It's rather nice to hear it from outside.
+* Would you teach me a note?
+    @trust 2
+    It takes an hour. She puts her hand flat under your ribs, and says "from *there*", and out comes something small and true.
+    ligeia smile: There. That one's yours now. Don't let anybody tell you that you were born with it.
+* So what was it like before?
+    @spite
+    ligeia neutral: Private.
+    ligeia: I'll tell people what I built, darling. I don't give tours of the building site.
+
+== ligeia.3
+ligeia angry: Do you know what they want? The *Tidecallers*? They want me to sing at the front. If there's another war. "Just the old song, Ligeia. Just until the ships stop."
+* What's the old song?
+    @trust
+    ligeia sad: You tell them that somebody loves them, and that it's just a little further.
+    ligeia: It's the cruellest thing in the sea, and it works every time. Because there's nobody who isn't waiting to hear it.
+* Refuse.
+    @courage
+    @love
+    ligeia: I'm an envoy. I'm a very *decorative* sort of soldier.
+* Do you miss it?
+    @wit
+    @trust
+    ligeia surprised: ...The singing, no. The being *listened* to like that. As if you were the only shore in the world. Yes.
+    ligeia sad: I don't miss what it cost.
+* Would you ever sing it to me?
+    ligeia: No.
+    ligeia shy: You'd be the one I'd mean it to. I wouldn't know how to stop.
+    @love 2
+The boat on the horizon has a blue trident on its sail. It hasn't moved for days.
+ligeia: He's waiting for my answer. Poseidon is. He's very patient. He thinks that he's the tide.
+
+== ligeia.4
+You hear her before you're halfway down the path. It isn't scales. It's low, and there's a burr in it, like a rope running through a ring.
+She stops the moment that she sees you.
+ligeia shy: You weren't meant to hear that one. That's the foghorn.
+* It's the best thing I've ever heard you sing.
+    @love 2
+    ligeia surprised: It's rough as a *hull*.
+    you: It sounds like someone's home.
+* I can go back up and come down again louder.
+    @trust 2
+    ligeia laugh: You absolute *gentleman*. Whatever you are. No, sit.
+ligeia: I kept it. When I built the new one. You'd think I'd have thrown it off a cliff. But I was so lonely, in that cave, and it was the only one there who sang back.
+ligeia: I used to think there was a she who was real and a he who was a mistake. Now I think there was just one little girl with a terrible foghorn, doing her best.
+* She did very well.
+    @love
+    @warmth
+    ligeia sad: Don't. My kohl's not waterproof. It's an appalling oversight, considering.
+* Sing them both. At once.
+    @love
+    @courage
+    ligeia surprised: You can't just... that isn't...
+    She tries it. The silver, and the rope under it. Out at sea the boat with the trident slowly, slowly turns around and goes home.
+    ligeia: Oh. *That's* my answer.
+
+== ligeia.5
+Low tide, the whole beach shining. She's in her good feathers. She has sent her resignation to Poseidon in a bottle, and he has sent back a very large, very sulky pearl.
+ligeia: I'm unemployed! I'm a kept woman with nobody to keep me! I'm going to sing at *weddings*!
+@if spite >= 2
+    ligeia neutral: You needn't make that face. You do pick at a person, darling. I've noticed it.
+* "Sing me the old song." [if love >= 4]
+    ligeia shy: {name}. I told you. I'd mean it.
+    you: I know.
+    She sings it. Somebody loves you. It's just a little further.
+    It is. It's four steps, over wet sand. Nobody drowns.
+    ligeia: You're supposed to stop rowing at that point.
+    you: I've arrived.
+    She tastes of salt. She hums while she kisses you, and it's the low one, and you can feel it right down in your feet.
+    @ending love
+    ligeia laugh: Tell the herring! Tell *everybody*!
+* "I know a temple with a festival and no singer." [if trust >= 2]
+    ligeia surprised: You're offering me a *venue*.
+    ligeia laugh: Darling, that's the most romantic thing a friend has ever said to me.
+    @ending friend
+    You sing her the one note you own. She builds a whole chord around it so that it won't be alone.
+* "It's a bit much, Ligeia. You're a bit much."
+    ligeia neutral: Yes. On purpose. It took me nine years.
+    @ending spurned
+    She walks into the sea with her head up. It gets out of her way.
+
+== ligeia.love_1
+ligeia smile: I wrote you a song. It's called "Sandals". It isn't flattering, but it's very catchy.
+
+== ligeia.love_2
+ligeia: Come and hear this. The herring have worked out a *harmony*.
+* Listen with your arms around her.
+    ligeia shy: They're flat. I shan't tell them. Look how hard they're trying.
+
+== ligeia.friend_1
+ligeia laugh: Darling! I did a wedding! I made the *groom's mother* stop rowing!
+
+== ligeia.spurned_1
+She's singing scales. She doesn't miss a single note when you come in. That's how you know.

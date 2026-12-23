@@ -1,0 +1,174 @@
+name: Hermes
+title: god of roads
+kind: god
+pronouns: he/they
+place: gate
+spot: 1150 338 344 430
+color: e0a02c
+glimpse: A god with a hat, about to leave
+blurb: Always on the way to somewhere else. Bisexual, bigendered on alternate Thursdays, never once stayed for breakfast.
+
+== hermes.1
+hermes smile: There {they} {are}! How's the nectar? Any side effects? Glowing, floating, sudden opinions about chairs?
+* The gate waved at me.
+    @trust
+    hermes laugh: Pyle *waved*? Pyle hasn't waved since the Persians! You have a gift.
+* I think you gave it to the wrong person.
+    @wit
+    hermes neutral: I'm the god of messages, {name}. I've delivered eleven million of them. Do I seem to you like someone who gets the address wrong?
+    hermes smile: Don't answer that. The hat's a bit big and it affects my credibility.
+* You're better looking than your statues.
+    @love
+    hermes surprised: Well. Hello.
+    hermes smile: They never get the calves right.
+He is juggling three sealed letters. He never seems to look at them.
+hermes: I've got one minute. I've always got one minute. Ask me something people don't ask.
+* What's it like, never arriving?
+    @love
+    @trust
+    One of the letters hits the floor.
+    hermes surprised: ...Huh.
+    hermes shy: Nobody's ever put it that way round. Usually it's "what's it like being so fast".
+* Do you read the letters?
+    @mischief
+    @trust
+    hermes shy: Only the sad ones. Somebody ought to have read them twice.
+* He or they?
+    @trust
+    hermes laugh: Oh, whichever's nearest! I had a child with Aphrodite who came out as both of us at once and frankly it cleared up a lot for me.
+hermes: Minute's up. Keep the gate company. I'll be back.
+He says it lightly, the way you say something you have promised to a great many people.
+
+== hermes.2
+Hermes is sitting on the top step. *Sitting*. Both feet on the ground, wings folded.
+hermes: Don't tell anyone. I'm in Thebes right now. Officially.
+* Sit down next to him.
+    @love
+    You sit. The stone is warm where he's been. He's been here a while.
+* What's wrong with Thebes?
+    @trust
+    hermes: Nothing. Lovely walls. I've got a letter for a man there and he won't like it.
+hermes sad: I take the dead down, you know. That's one of mine too. Everyone forgets, because of the hat.
+hermes: Last night it was an old woman who kept bees. She asked if we could stop so she could look at the road. So we stopped. And I thought, I've been down this road every night since there *were* nights, and I couldn't tell you what's on either side of it.
+* What was on either side?
+    @love 2
+    hermes shy: Poplars. White ones. It's... they're actually really beautiful.
+* You gave her that. That counts.
+    @trust 2
+    hermes: Does it? She gave it to me, I think. I just had the sandals.
+* That's bleak. Tell a joke or something.
+    @spite
+    hermes laugh: Ha! Yes. Right. What's got wings and no home to go to?
+    He doesn't tell you the answer.
+hermes: Anyway. Thebes.
+He stands. It takes him longer than it ought to.
+
+== hermes.3
+hermes laugh: Race you!
+* To where?
+    hermes: That's the *beauty* of it!
+* No. Walk with me.
+    @love
+    @courage
+    hermes surprised: Walk. Like. One and then the other one?
+You go down the hundred steps, at the speed of a person. Hermes keeps drifting a hand's breadth off the ground and having to be pulled back by the sleeve.
+hermes: This is excruciating. What's that?
+you: A beetle.
+hermes: It's *blue*.
+You look at the beetle for some time.
+hermes shy: I've had lovers in every city on the coast. Men, women, one very patient river. And I've left every one before the bread came out of the oven. I'm not proud of it. I'm just telling you what's written on the jar.
+* Why do you leave?
+    @trust
+    hermes sad: Because if I stay long enough to be known, and *then* they'd rather I went...
+    hermes: Better to be missed than sent. That's just good postal practice.
+* Maybe nobody asked you to stay.
+    @love 2
+    He misses a step. The god of roads actually misses a step.
+    hermes shy: ...You're a menace. Has anyone told you that?
+* So this is a warning?
+    @wit
+    @trust
+    hermes: It's a customs declaration.
+You are most of the way back up when you realise he hasn't floated once since the beetle.
+
+== hermes.4
+The flask at your belt hums. Hermes hears it, and winces.
+hermes: I need to tell you something and I'd like you not to throw anything until the end.
+hermes: The nectar. The name on it hadn't got wet. There wasn't a name. Nobody sent it. I stole it off Aphrodite's dressing table, and I stood at the bottom of your hill with it for *four hours*.
+* Why me?
+    @love
+    hermes shy: You talked to a goat on the way up. You asked it if it was having a nice day. And you *waited for the answer*.
+* You lied to me.
+    @trust
+    hermes sad: I did. I do it like other people breathe. I'm trying to do it less at you.
+* Aphrodite is going to kill you.
+    @mischief
+    hermes: She's already sent a dove. It was a *very* rude dove.
+hermes: The temples are going out, {name}. All of them, one by one. I carry the last letters. "Dear god, we are moving to the city." I couldn't carry another one. So I thought, what if somebody just *listened* to the place.
+* You wanted to save them.
+    @love
+    @trust
+    hermes: Don't put it on a statue.
+* You could have listened to them yourself.
+    @courage
+    @trust 2
+    hermes sad: I'd have had to stand still.
+    A long quiet. He is standing still now.
+    hermes: ...Yes, all right. Point taken.
+* You used me.
+    @spite 2
+    hermes sad: Yes. I think that's the accurate word for it.
+hermes: I've a delivery at dawn. But I could come *after*. If there was going to be, for instance, bread.
+
+== hermes.5
+@bg dorm
+Dawn comes in at the window. You have been up since the dark part, with flour on your elbows.
+There's a knock. Hermes has never knocked on anything before; you can tell from how he does it. He knocks once and then says "knock" out loud.
+hermes shy: I ran all the way here and then I stood outside for a bit so it wouldn't look like it.
+The loaf comes out. It is lopsided. It is steaming. This is the exact moment he always leaves.
+@if spite >= 2
+    hermes sad: You know, I keep hearing what you said. That I used you. I've been carrying it about. It's heavier than it looks.
+* Tear the loaf, give him the warm half, and ask him to stay. [if love >= 4]
+    you: Not for ever. For breakfast. And then ask me again tomorrow.
+    hermes surprised: That's... that's *allowed*? You can do it one at a time?
+    hermes laugh: Millennia! For millennia I thought it was all or nothing!
+    He takes off the hat. You've never seen him without it. He puts it on the hook by your bed, next to your cloak, and looks at the two of them hanging there as if they were the west pediment of the Parthenon.
+    hermes shy: I'll still go. I'm the road, love, I have to go. But I'd like somewhere to come *back* from it to. Would you mind very much if it was you?
+    He kisses like someone reading a letter twice.
+    @ending love
+    The bread goes cold. Neither of you is in Thebes.
+* "Sit. Eat. Friends get breakfast too." [if trust >= 2]
+    hermes smile: Friends. You know I've got thousands of those? And not one of them has ever made me hold the *butter*.
+    He stays until the crust is gone. He tells you about the poplars. He asks how you slept and waits for the answer.
+    hermes: I'll bring you something from every road. Nothing stolen. ...Hardly anything stolen.
+    @ending friend
+    There is a blue beetle on your windowsill the next morning, carved, about the size of a thumbnail.
+* "You'd better go. You'd only leave anyway."
+    hermes neutral: Ah.
+    hermes smile: Well! There it is. Sent, not missed. I always did wonder what that one felt like.
+    @ending spurned
+    The door doesn't even close behind him. That's how fast he is.
+
+== hermes.love_1
+hermes smile: I'm back. I've been to Sparta, Sicily and the underworld and I'd like it noted that I came *back*.
+He has brought you a pebble. He explains the pebble for quite some time.
+* Kiss him.
+    hermes laugh: That's going in the ledger under "paid on delivery".
+* Tell me about the pebble again.
+    hermes shy: You're the only person who's ever asked for the second half of a pebble.
+
+== hermes.love_2
+hermes: I stayed four whole hours yesterday and nothing terrible happened. I keep checking.
+you: How's your heart?
+hermes shy: Slow. It's gone all slow. I think it's meant to do that.
+
+== hermes.friend_1
+hermes laugh: {name}! Settle a bet. Is a centaur's lap at the front or the back?
+* Front.
+    hermes: *Thank* you. Chiron owes me an ox.
+* That's a question for the centaur.
+    hermes: See, that's what a good person would say. I'm going to lose this ox.
+
+== hermes.spurned_1
+hermes neutral: Can't stop.
+He really can't, and you both know it.

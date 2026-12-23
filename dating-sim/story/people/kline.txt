@@ -1,0 +1,145 @@
+name: Kline
+title: the Bed
+kind: thing
+pronouns: they/them
+place: dorm
+spot: 90 500 390 190
+color: e08a7c
+glimpse: The red bed by the wall
+blurb: A bed who is asexual and tired of the assumptions. Romantic to the last slat. Will notice if you haven't slept.
+
+== kline.1
+kline: Before you say anything. I've heard it.
+* Heard what?
+    @trust
+    kline: "I'd like to get into *you*." "Are you as soft as you look?" "How many legs?" It's four. It's always been four.
+* You look comfortable.
+    @love
+    kline neutral: Is that a line?
+    you: It's an observation. You've got your feet up.
+    kline surprised: ...I have, haven't I. All right. That's fair.
+* So, how many legs?
+    @spite
+    kline angry: *Every* time.
+They're round and rumpled, wrapped in a red blanket with a Greek key along the hem, and they have the kindest, most suspicious face you've ever seen.
+kline: Kline. I'm the bed. I've held four thousand sleepers. I know who talks, who cries, and who puts cold feet on whom. I know everybody. Nobody's ever stayed awake long enough to know me.
+* I'm awake now.
+    @love
+    kline shy: You're yawning.
+    you: I'm awake *at* you.
+* What would they find out?
+    @trust 2
+    kline surprised: Oh. I hadn't got that far. I like rain. I like when the shutters are open one finger's width. I collect dreams, the boring ones.
+kline: You've not been sleeping. You've been lying there doing sums. Go to bed. I mean that with *no* undertones.
+
+== kline.2
+kline: Do you want to see the collection? It's not much. People take the good ones with them.
+They lift the corner of the mattress. There's a faint light underneath.
+kline: This was a baker. She dreamed she'd found an extra room in her house. That's all. It had a chair in it. This one's a soldier's. He was folding a sheet with his mother.
+* These are wonderful.
+    @love
+    kline smile: Everyone keeps the monsters and the flying. It's the *sheet* that gets me.
+* Have you got one of mine?
+    @trust
+    @love
+    kline shy: ...You were waiting for someone at a gate. You weren't worried. You just knew they'd be along.
+* Is that allowed?
+    @wit
+    kline: I only take what's left on the pillow. I'm not a *thief*, I'm a bed.
+kline: Can I tell you something? It's a stupid thing for a bed to say.
+kline shy: I don't want to. The thing they all joke about. I never have. I've nothing *against* it. I've got a very professional attitude. It just isn't in me. It'd be like you wanting to be a boat.
+* That's not stupid at all.
+    @trust 2
+    kline: The other furniture thinks that it's *hilarious*.
+* What do you want?
+    @love 2
+    @warmth
+    kline surprised: ...The rest of it. Everything else. Somebody's hair in the morning. Being told about the day. Hands. I'd like an *absurd* amount of holding hands.
+* You just haven't met the right person.
+    @spite 2
+    kline neutral: I've met four thousand people. They were *asleep on me*. I've had a very good look.
+
+== kline.3
+You're ill. It's nothing much, just a fever, and the ceiling going in and out.
+kline sad: Shh. I've got you. I've literally got you. Lie still.
+* Ask them to talk to you.
+    @love
+    kline: There was a baker, and she found an extra room in her house...
+* Say you're fine.
+    kline angry: I have *felt your forehead*. With my *pillow*.
+    @trust
+They stay up with you all night. You surface from time to time and they're always there, holding a cloth, or your wrist, or just looking at the shutters, which are open one finger's width.
+It rains. You hear them hear it.
+kline shy: You said something, when you were hot. You said, "is the bed all right?" Four thousand sleepers. *Four thousand*, {name}.
+* Well? Are you?
+    @love 2
+    kline laugh: I'm *terrible*! I've been worried out of my slats!
+* I meant it.
+    @trust
+    @love
+    kline: I know. People don't lie at that temperature.
+In the morning you're better, and they're asleep. It's the first time you've ever seen it. You pull the red blanket up over them, and you go and sit at the table, and stay awake for them.
+
+== kline.4
+kline: I had a dream. *Me.* I've never had one, I thought I only did storage.
+kline shy: You were in it. We had an argument about curtains.
+* Who won?
+    @love
+    kline laugh: You did! They were *hideous*! I was so happy!
+* Can I have it for my collection?
+    @love 2
+    kline surprised: You're collecting?
+    You take a clean jar from the shelf. They breathe into it, and something in there glows, curtain-coloured.
+* What colour?
+    @wit
+    @trust
+    kline: Mustard. With *tassels*.
+kline sad: I want to say something, and I need you not to be nice about it. Most people, when I tell them, they say it's fine. And then after a while it isn't fine. They start being *patient* at me. I'd sooner be a plank.
+* I won't be patient at you. I'm not waiting for anything.
+    @love 2
+    @courage
+    They look at you for a long time, very carefully, like someone testing the ice.
+    kline: ...I believe you. I'm quite annoyed about it. I had a whole speech.
+* Then let's be honest, and say so if it changes.
+    @trust 2
+    kline smile: That's a good rule. That's better than "it's fine". You can put your *weight* on that.
+* I might mind, eventually.
+    @trust
+    kline: Thank you. That's a rotten thing to hear, and I'm glad I heard it on a Tuesday, and not in a year.
+
+== kline.5
+There are new curtains. They're mustard. They have tassels. You put them up yourself, standing on a chair, while Kline was out airing.
+kline surprised: They're *so* ugly.
+@if spite >= 2
+    kline neutral: It's a kind thought. I can't work out if it's an apology. You've said a couple of things that I'm still picking out of the mattress.
+* "Argue with me about them. For years." [if love >= 4]
+    kline: That's...
+    kline shy: That's a proposal. That's what that is. You're proposing with *upholstery*.
+    you: Holding hands. The day's news. An absurd amount.
+    kline sad: And that's enough? I'm not going to turn into a boat, {name}.
+    you: I like it here on land.
+    They take your hand. They turn it over, and lace the fingers, one at a time, like doing up something precious. Then they kiss your forehead, just where the fever was.
+    @ending love
+    You lie there listening to the rain, and argue about tassels until both of you are asleep.
+* "They can be our curtains. Everyone should have a friend with bad taste." [if trust >= 2]
+    kline laugh: You've *ruined* my wall!
+    kline smile: Best thing in the room. Sit down, you've been on your feet all day. Tell me about it. Tell me the boring bits first.
+    @ending friend
+    You tell them the boring bits. They ask questions. It takes hours.
+* "I was hoping you'd change your mind. About the other thing."
+    kline neutral: There it is.
+    @ending spurned
+    kline sad: Use the green bed. He doesn't mind who it is.
+
+== kline.love_1
+kline: Tell me about today. Start with your feet and work up.
+
+== kline.love_2
+You wake at some small hour. They've got your hand. They've had it all night.
+kline shy: Go back to sleep. I'm just having it.
+
+== kline.friend_1
+kline laugh: Someone dreamed about *soup*! Just soup! Come and see!
+
+== kline.spurned_1
+The bed is made. The corners are extremely tight.

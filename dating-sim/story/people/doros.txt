@@ -1,0 +1,7 @@
+name: Doros
+title: the other Acolyte
+kind: mortal
+pronouns: he/him
+color: dc9c68
+date: no
+blurb: Eleven years the new Acolyte. Kind, tired, good with goats.

@@ -1,0 +1,114 @@
+# The story that belongs to nobody in particular. See docs/WRITING.md for how these files work.
+
+== prologue
+@bg gate
+@set prologue
+The road up the mountain takes two days. The last hundred steps take a third, mostly because of the goats.
+At the top there is a gate. Four columns, a triangle of marble, a dark hall breathing cool air at you.
+@show doros smile
+doros smile: You're the new Acolyte! Oh, thank every god on the list. I'm Doros. I've been the new Acolyte for eleven years.
+you: I'm {name}. What do Acolytes do here?
+doros: Sweep. Carry. Dig, if Zeus is in a digging mood. And try not to be noticed by anybody with a weather.
+doros sad: There were forty of us once. People don't come up the mountain so much now. A god nobody visits gets... thin. So does the temple.
+* That sounds lonely.
+    @warmth
+    doros shy: It is, a bit. You're the first person to say so instead of asking where the privy is.
+* Where is the privy?
+    @mischief
+    doros laugh: Behind the grove. Knock first, there's a nymph.
+* How thin, exactly?
+    @wit
+    doros: There's a column in the west hall you can put your hand through. We hung a tapestry over it.
+A gust. A hat with wings on it comes through the gate at head height, followed closely by its owner.
+hermes laugh: Special delivery! One flask of nectar, sealed, urgent, for... hm. The name's got wet. Starts with... it definitely starts.
+doros surprised: Lord Hermes! We didn't order any...
+hermes smile: Everybody orders something, sweet Doros. Some of them do it at night, out loud, thinking no one's listening. You there. Hold out your hands.
+The flask is warm. Something inside it hums, slightly flat.
+hermes: A drop on the eyelids. Five a day, no more, it refills when you sleep. Don't drink it, don't sell it, don't put it on a goat.
+* What does it do?
+    hermes laugh: See, *this* is why I like mortals. The gods never ask. They just sort of smear it on.
+* Did a goat happen before?
+    @mischief
+    hermes neutral: The goat is a constellation now. We don't discuss the goat.
+* Put a drop on right away.
+    @courage
+    hermes surprised: Oh! No questions. Bold. I'm going to be thinking about that all the way to Corinth.
+It stings, and then it doesn't.
+The gate is looking at you.
+It isn't a trick of the light. Between the columns, where there was only shadow, someone is standing very straight, looking at you with enormous worry about your shoes.
+hermes smile: There you go. Everything that's been loved, leaned on, or prayed at has a spirit in it. A *daimon*. They talk all day long. Nobody's answered in centuries.
+doros: Who are you two looking at?
+hermes: And here's the part I'd get into trouble for saying. A temple stands up because of what's felt inside it. Not marble. Marble's just what feelings wear.
+hermes: The Festival of Lamps is coming, whenever somebody can be bothered to light it. Eight lamps, eight true bonds. Love, or friendship, the oil can't tell the difference. Eight, and this place stands another thousand years.
+doros surprised: And if nobody lights them?
+hermes sad: Then it's a very nice hill with a view.
+He puts the hat back on. For a moment he looks at you as if he wants to say something without a joke in it.
+hermes smile: No pressure! Talk to everyone. Talk to the *furniture*. Ta.
+@hide hermes
+doros: ...Did he say talk to the furniture?
+You have five drops of nectar a day. Every new conversation uses one. When they run out, sleep in the Dormitory.
+Look for the open eye. It means something is awake, and hoping.
+
+== finale
+@bg throne
+@show zeus neutral
+Eight lamps stand on the steps of the throne room. You carried them up yourself. None of them is lit, and all of them are warm.
+zeus: Acolyte {name}. I have been told you spent the season talking to my furniture.
+@if thronos.close
+    zeus shy: It... speaks well of you. The chair. It had a great deal to say about my posture.
+@elif thronos.spurned
+    zeus angry: My own chair has asked me to have you thrown off a cliff. It says please.
+@else
+    zeus: I did not know it could.
+* They were lonely, lord. So are you.
+    @courage
+    zeus surprised: ...
+    zeus sad: I have a hundred names. Do you know how long it is since someone said one without wanting rain?
+* You should try it. The bed is lovely.
+    @mischief
+    zeus laugh: Ha! HA! The *bed*, they say.
+* I did what the temple needed.
+    @wit
+    zeus: So you did. I felt it. The west column has stopped being a tapestry.
+@show doros smile
+doros smile: It's nearly dark. They're all here. I mean, I can only see some of them. But the room feels very... attended.
+You touch the taper to the first lamp.
+@if hermes.close
+    Hermes is leaning on a pillar as though he just happened to be passing. He has been there an hour.
+@if manto.close
+    Manto stands with her eyes shut, seeing nothing at all ahead, and smiling about it.
+@if asterion.close
+    Asterion has ducked under the door, both horns wound with jasmine.
+@if sthenno.close
+    Sthenno has turned her face to the warmth. Every snake is looking at you.
+@if arges.close
+    Arges made the lamps. Arges is pretending not to be waiting to hear whether anybody likes the lamps.
+@if ligeia.close
+    From the cove, up the whole height of the mountain, a voice begins to sing. Nobody drowns.
+@if pyle.close
+    And Pyle, who has never once left the threshold, has one foot in the room.
+@if elaia.close
+    The oil in the lamps is Elaia's. She pressed it from the fruit of her oldest branch, the one she never gives away.
+@if keramis.close
+    Keramis carries the water, not spilling a drop, gold seams shining.
+@if mitos.close
+    A red thread runs from lamp to lamp to your wrist. It has tied a bow.
+@if kline.close
+    Someone has dragged a blanket all the way from the Dormitory. Kline didn't want to miss it, but did want to lie down.
+@if aithe.close
+    Aithe gives you the flame. She closes your fingers round it. It doesn't burn.
+@if mene.close
+    The moon has come down as low as she dares, and is looking in at the window like a neighbour.
+The eighth lamp catches.
+@shake
+All through the mountain, stone remembers it is stone. You hear columns straighten their backs.
+zeus smile: There. A thousand years, give or take. What will you do with it?
+* Stay.
+    doros laugh: They're staying! I'm not the new Acolyte any more!
+* Go to bed. Then stay.
+    zeus: A sound policy. I shall do the same.
+* Find everyone I haven't talked to yet.
+    hermes smile: Oh, I *do* like that one.
+@finish
+The lamps burn all night. In the morning the first pilgrims in eleven years are standing at the gate, out of breath, asking about the goats.
+The temple stands. You can go on meeting everyone for as long as you like.

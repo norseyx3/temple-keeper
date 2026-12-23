@@ -1,0 +1,152 @@
+name: Arges
+title: smith of the thunderbolts
+kind: monster
+pronouns: they/them
+place: forge
+spot: 1040 318 360 450
+color: e8892b
+glimpse: A cyclops with a hammer and no small talk
+blurb: Made the lightning. Would rather make spoons. Nonbinary, pansexual, enormous, terrible at receiving compliments.
+
+== arges.1
+@shake
+CLANG.
+arges angry: Not now! I'm at the *orange* part!
+* Wait for the orange part to finish.
+    @trust
+    You wait. It takes some time. The orange becomes red, and the red becomes a spoon.
+    arges surprised: You're still here. You waited for the red as well.
+* What happens after orange?
+    @love
+    arges surprised: What happens... red. Then grey. Then you've missed it, and you melt it and say sorry to it.
+    arges: ...Nobody asks about after orange.
+* That's the loudest spoon I've ever heard.
+    @mischief
+    @love
+    arges laugh: HA! It wants to be a *ladle*!
+arges: Arges. It's "bright". There's three of us. Brontes is thunder, Steropes is lightning, I'm the flash. They got jobs on Olympus. I got the spoons.
+* You made Zeus's thunderbolts?
+    arges sad: The first ones. Yes.
+    arges: Good balance. Lovely edge. I saw what they were *for*, and I put down the big hammer.
+    * That took courage.
+        @trust 2
+        arges shy: It took about a week. I'm slow.
+    * But they're magnificent weapons.
+        @spite
+        arges neutral: They are. That's what's wrong with them.
+* Can I have the spoon?
+    @love
+    arges shy: That one? It's got a wobble in it. You can't have the one with the... 
+    They look at you holding it. Their one eye goes very round.
+    arges: ...Yes. You can have it.
+
+== arges.2
+There are six new spoons on the bench. They're arranged as if by accident facing the door.
+arges: Oh, those. Those are just there.
+* Admire each spoon individually.
+    @love 2
+    By the fourth spoon they've gone the colour of the forge. By the sixth they're hiding behind an anvil, and it isn't a big enough anvil.
+* Did you make these for me?
+    @courage
+    @love
+    arges shy: I made them. And you're here. I wouldn't like to say there's a *connection*.
+* Ask for a lesson.
+    @trust 2
+    arges surprised: You want to hit something? With *me*?
+    They put the small hammer in your hand and close their own hand around it. You make a nail. It's a truly horrible nail.
+    arges laugh: It's got *character*! It's never going into any wood, but it's got character!
+arges: People look at the eye. It's fine. It's a big eye. But they pick one side of my face to talk to, like they're waiting for the other one to turn up.
+* I think it's a beautiful eye.
+    @love
+    arges shy: It's just the one.
+    you: You put a lot into it.
+* Do you see differently?
+    @trust
+    @wit
+    arges: No distance. I've got no far away. Everything's right here, up close, all the time. My brothers bump into things. I just decided to like whatever's in front of me.
+
+== arges.3
+You find them outside for once, sitting on a rock too small for them, glaring at a rolled-up letter.
+arges angry: Olympus. They want a new one. "Bigger." That's the whole brief. *Bigger.*
+* What do you want to do?
+    @trust 2
+    arges surprised: Want. Hm. There isn't a line for that on the form.
+* Say no.
+    @courage
+    @love
+    arges: You can't say no to a mountain.
+    you: You're bigger than most of the mountain.
+    arges laugh: That's... I *am*, though, aren't I?
+* It's a lot of prestige.
+    @spite 2
+    arges neutral: You go and stand under it, then.
+arges sad: When I was made they looked at me and said "smith". Everyone. Before I'd picked anything up. Same way they looked at my brothers and said "brothers", and looked at me and said it again, only with a bit of a pause.
+arges: I didn't mind smith. I'd have got there. I'd have just liked to be asked.
+* What would you have said? If they'd asked?
+    @love
+    @trust
+    arges shy: "Not a brother. Not a sister. Just the flash in the middle." And I'd have said, "please may I do cutlery".
+* I'm asking now.
+    @love 2
+    Their eye fills right up. It takes a lot of filling.
+    arges: They/them. And spoons. And... if you're going spare... you.
+    arges surprised: I said that out *loud*.
+
+== arges.4
+arges: I said no! I sent it back! I wrote NO on it and then I felt bad so I put in a spoon!
+* I'm so proud of you!
+    @love
+    arges laugh: I'm proud of me! I'm *enormous* and I'm *proud*!
+* What did they say?
+    @trust
+    arges: Zeus says it's a very good spoon.
+arges: So now I've got all this bronze. It was going to be a war. I've been thinking about what else it might be.
+There's a drawing on the bench. Eight lamps. Each one has a different handle: a wing, a snake, a wave, a key.
+arges shy: For the festival. If you get your eight. *When* you get your eight. I did the handles so each one fits a different sort of hand.
+* These are the best thing you've ever made.
+    @love
+    arges: Don't. I'll go and stand behind the anvil.
+* Which one's yours?
+    @love 2
+    They turn the drawing over. On the back there is a ninth lamp, very small. It has two handles, on opposite sides. You'd need two people to lift it.
+    arges shy: It's impractical.
+* Need a hand with the bellows?
+    @trust 2
+    You work until the stars are out. You don't talk much. It's the best conversation you've had all week.
+
+== arges.5
+The forge is swept. The tools are hung up in order of size. Arges has washed, and combed their beard, and looks deeply uncomfortable about it.
+arges: I've cooled something for you. It took nine goes. Don't look at the eight.
+It's a ring. It isn't quite round.
+@if spite >= 2
+    arges neutral: I nearly melted it. You liked the bolts better than the spoons. I kept thinking about that.
+* Put it on. It fits like it knows you. [if love >= 4]
+    arges surprised: It's meant to be off by a bit there, so it sits on the bit where you hold the broom...
+    you: I know. I can feel it.
+    arges shy: I don't do far away, {name}. I told you. There's only here. And you've been *in* here, right in the middle, since the spoon with the wobble.
+    You climb on to the anvil to kiss them. It's the only place in the forge that's tall enough. It rings.
+    @ending love
+    arges laugh: That's an *orange*! That was the orange part!
+* Thread it on a cord, next to your worst nail, and wear them both. [if trust >= 2]
+    arges laugh: You *kept* the nail!
+    you: It's got character.
+    arges smile: So've you. It's a friend ring, then. I didn't know what kind it was. I thought I'd see what you did with it.
+    @ending friend
+    They make a second one. They wear it on their little finger, where it looks like a dot.
+* "It's crooked."
+    arges neutral: Yes.
+    @ending spurned
+    It goes back into the fire. It turns orange, and red, and grey, and they don't say anything at all.
+
+== arges.love_1
+arges smile: I made you breakfast. I made the plate. I made the *table*. I got carried away. It's only an egg.
+
+== arges.love_2
+You fall asleep against their side while the furnace ticks and settles. When you wake up there's a blanket over you, and a very small spoon in your hand.
+
+== arges.friend_1
+arges laugh: Nail day! It's nail day! Come and make a *terrible* one!
+
+== arges.spurned_1
+CLANG. CLANG. CLANG.
+arges neutral: I'm at the orange part.

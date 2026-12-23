@@ -1,0 +1,173 @@
+name: Manto
+title: the Oracle
+kind: mortal
+pronouns: she/her
+place: shrine
+spot: 960 338 344 430
+color: b08ad0
+glimpse: A woman who already knows you're there
+blurb: Tiresias's daughter. Has seen how everything ends, and would like, just once, to be surprised.
+
+== manto.1
+manto: You're late. No, you aren't. You're about to say "late for what".
+* Late for what?
+    @trust
+    manto smile: There it is. I'm sorry, it's rude to go first. I had it from my father, along with the headaches.
+* Say nothing.
+    @mischief
+    @love
+    You say nothing. The brazier ticks.
+    manto surprised: ...You were supposed to...
+    manto laugh: Oh, that's *annoying*. Do it again sometime.
+* Late for lunch, I hope.
+    @wit
+    @trust
+    manto smile: Lentils. I'm afraid that one's certain.
+manto: I'm Manto. I see things before they happen. Not all of them. Weather, deaths, and how love affairs end.
+manto: I should tell you I've already seen ours.
+* We have one?
+    @love
+    manto shy: We have several. They branch. I've been trying not to look at the good ones, it feels like reading someone's post.
+* How does it end?
+    @trust
+    manto sad: Everything ends the same way if you look far enough, {name}. That's not prophecy. That's just arithmetic.
+* Then don't tell me.
+    @love
+    @courage
+    manto surprised: Everyone wants to be told.
+    She looks at you with real interest, as if a door had opened in a wall she'd thought was painted.
+manto: Come back tomorrow. Or don't, and I'll be very impressed.
+
+== manto.2
+Smoke curls off the tripod. Manto is waving it away from her face with a tablet marked PROPHECIES, URGENT.
+manto: A man came from Delphi last year to ask who'd win at the races. I told him his wife was going to leave him in the spring. He said, "Yes, but the *races*."
+* What did you tell him?
+    manto laugh: Blue. By a length. She left with the blue charioteer.
+* Do people ever ask about you?
+    @love
+    manto surprised: No. ...No, I don't think that's one I've heard.
+    manto: I like figs. I sleep badly. I was a girl in Thebes, and I liked a girl in Thebes, and I saw how it would end on the first day. So I never said anything to her at all.
+    manto sad: It was a bad fever in the ninth year. We'd have had nine years.
+* That sounds exhausting.
+    @trust
+    @warmth
+    manto: I have a chair in the back I go and face the wall in. It's a very plain wall. I recommend it.
+* You could have warned him properly.
+    @spite
+    manto angry: I did. They hear what they came for. You'll find that out about people, I'm sorry to say.
+manto: What would you do? If you knew the last page of a thing, would you still read it?
+* Yes. I reread books all the time.
+    @love 2
+    manto shy: You'd...
+    manto smile: I never thought of it as *rereading*.
+* I'd skip to the good parts.
+    @mischief
+    @trust
+    manto laugh: That's what the smoke is for!
+* I'd rather not start.
+    manto: Yes. That's what I did, too.
+
+== manto.3
+@bg rooftop
+@place shrine
+She's asked you up to the roof. She has brought figs and a blanket, and a look of great determination.
+manto: I'm trying something. The stars are the only things that don't surprise anybody, so nobody minds if I know what they'll do. It's restful. Lie down.
+You lie down. The tiles are still warm from the day.
+manto: That one's going to fall. ...Now.
+A white scratch across the dark.
+* Make a wish.
+    @love
+    manto: I've never seen the use. I'd only find out.
+    manto shy: ...All right. I've done it. Don't ask me.
+* Now you're just showing off.
+    @mischief
+    @love
+    manto laugh: A little! I never get to! It's all wars and cattle!
+* Do you see yourself up there?
+    @trust
+    manto: That's the odd thing. I can't see my own. When I look for myself it's like looking for your own ear.
+manto: I'll tell you something true. When you walked in, I saw nineteen ways this goes. Then you didn't say your line, and I saw forty. It's been going up ever since.
+manto shy: I looked this morning and I couldn't count them.
+* Does that frighten you?
+    @trust 2
+    manto sad: Out of my mind. Is this how everyone lives? You just get up, and *walk out* into it?
+    you: Mostly after breakfast.
+* Eat a fig. See what happens.
+    @love 2
+    She bites it. She waits, chewing, on full alert.
+    manto surprised: It's a bit *sour*. I didn't know it would be sour!
+    She is so delighted that you have to look at the stars for a while.
+
+== manto.4
+The shrine is dark. The brazier's out. Manto is in the back, on the chair, facing the plain wall.
+manto sad: Don't come round. I'm not fit to be looked at.
+* Sit down with your back against the back of her chair.
+    @love 2
+    You sit. After some time her head tips back and rests on the top of yours.
+* What did you see?
+    @trust
+    manto: You, old.
+    manto: It isn't bad. You've a stick. You're telling somebody off. I just wasn't ready to be so *pleased* about it.
+* Is it me? Do I die?
+    @spite
+    manto angry: Yes! Everyone does! That's always the first thing they ask, and it's the only one I'm never wrong about!
+manto: My father was a woman for seven years, did you know that? Then a man again. People ask him which was better. He says it was all *him*, and wasn't it a lovely long walk.
+manto: He told me, "Manto, seeing isn't the same as knowing. You've seen the sea. You haven't swum in it."
+* Then swim.
+    @courage
+    @love
+    manto shy: I'll be cold.
+    you: For about a minute.
+* I like your father.
+    @trust
+    manto smile: He'd like you. He'd do it before you arrived, to save time.
+manto: Tomorrow I'm going to put out the smoke and take off the wreath, and I'd like you to come, and I won't know what you'll say. I wanted you to have some warning. One of us ought to.
+
+== manto.5
+No smoke. No tablets. Her wreath is hanging on the tripod like a wet hat, and she's standing in the middle of the floor as if it might tip.
+manto shy: I can't see anything. There's just you. It's *horrible*. Say something.
+@if spite >= 2
+    manto neutral: I'm braced for it to be unkind. You have been, once or twice. I'd rather hear it than foresee it.
+* Don't say anything. Hold out your hand. [if love >= 4]
+    She looks at it. You watch her reach for the end of it, out of a lifetime's habit, and not find it, and not find it.
+    manto surprised: I don't know what happens.
+    you: Me neither.
+    She takes your hand. She's laughing, or else it's the other thing.
+    manto laugh: I don't know if you snore! I don't know what we'll fight about! I don't know what your mouth...
+    She finds out. She makes a very small, astonished noise, like a person getting into the sea.
+    @ending love
+    manto shy: Nine years, or fifty. I'm going to read every page.
+* "Friends. For as long as we both can stand lentils." [if trust >= 2]
+    manto smile: Oh, that's a *good* one. I'd never have guessed it.
+    manto laugh: I'd never have *guessed* it!
+    @ending friend
+    She relights the brazier, but only for the lentils.
+* "I think this is where it ends, Manto."
+    manto neutral: Ah.
+    manto sad: Do you know, that's the only one of the forty I'd stopped looking at.
+    @ending spurned
+    She puts the wreath back on, very straight.
+
+== manto.love_1
+manto: Don't tell me what you've brought. I'm guessing. Is it a goose?
+you: It's a comb.
+manto laugh: I was *so* wrong! Come here.
+
+== manto.love_2
+manto smile: You do snore, by the way.
+* I don't.
+    manto: I've no foresight in the matter at all. This is hindsight. It's *much* louder.
+* So do you.
+    manto surprised: Do I? Nobody's ever been there to say!
+
+== manto.friend_1
+manto: Pick a hand. I haven't looked.
+* Left.
+    A fig.
+    manto laugh: I'd have bet on right!
+* Right.
+    A slightly squashed fig.
+    manto smile: The other one was nicer. How marvellous.
+
+== manto.spurned_1
+manto neutral: You're going to say sorry, or you're going to say nothing. I've stopped checking which.

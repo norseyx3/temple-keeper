@@ -1,0 +1,146 @@
+name: Thronos
+title: the Throne
+kind: thing
+pronouns: he/him
+place: throne
+spot: 640 210 320 400
+color: e6b63c
+glimpse: The Throne, unoccupied
+blurb: Has supported the king of the gods for three thousand years and would like, please, to sit down. Gay, grand, exhausted.
+
+== thronos.1
+thronos: KNEEL.
+* Kneel.
+    @trust
+    thronos surprised: Oh! People don't usually... that was mostly to clear my throat. Do get up, the floor's filthy.
+* No.
+    @courage
+    @love
+    thronos surprised: *No?*
+    thronos: Nobody has ever... how thrilling. How *awful*. Say it again.
+* You're a chair.
+    @mischief
+    thronos angry: I am THE chair!
+Out of the gold a man unfolds: broad, splendid, robed to the chin, with bags under his eyes that you could carry shopping in.
+thronos: I am Thronos. Seat of Heaven. The Unmoved. Bearer of the Weight of Majesty.
+* How heavy is it?
+    @love
+    @trust
+    There's a pause. He looks over both shoulders.
+    thronos sad: He *slouches*.
+* How do I address you?
+    @wit
+    thronos: "O Unmoved." Or... there's nobody about. Thronos will do. It'd be nice to hear it, actually. It's mostly "ah, that's better" and then a sort of grunt.
+thronos: You may withdraw. Backwards. Mind the step. ...You'll come back, though? In a sort of forward direction?
+
+== thronos.2
+thronos: I've had the best of everything sit on me. Zeus. Hera, when she's furious with Zeus. A cuckoo once. It's a long story, it was also Zeus.
+* And who do you sit on?
+    @love 2
+    @wit
+    thronos surprised: Who do I...
+    He opens his mouth. He shuts it again. For the first time in three thousand years, the Throne of Heaven has nothing prepared.
+* Doesn't it get tiring?
+    @trust
+    thronos: One is not *tired*, one is *steadfast*.
+    thronos sad: One's lumbar region is steadfast in particular.
+* What's Hera like?
+    @mischief
+    thronos laugh: Bony! And marvellous company! She tells me everything. I know things about Olympus that'd curl your sandals.
+You fetch a stool. It's three-legged, from the kitchen. You put it down in front of him.
+thronos shy: What's that for?
+* Sit down, Thronos.
+    @love
+    @warmth
+    He lowers himself on to it as if it might be a joke. Then something goes out of his shoulders which must have been in there since the Titans.
+    thronos: ...*Oh*. Oh, so *that's* what they've all been going on about.
+* It's for me. You looked like you wanted company.
+    @trust 2
+    thronos smile: Nobody brings their own chair to see a chair. That's extremely correct of you.
+
+== thronos.3
+@show zeus neutral
+Zeus is sitting on him. You sweep the same bit of floor for forty minutes. Behind the god's left ear, Thronos is mouthing something at you.
+zeus: You, Acolyte. Is there a draught? This seat seems... tense.
+* Perhaps it would like a rest, lord.
+    @courage
+    @love 2
+    zeus surprised: The *chair*?
+    zeus: Hm. I do have the balcony.
+    Behind his head, Thronos is looking at you as though you'd pulled down the moon.
+* It's the cushion, lord. I'll see to it.
+    @wit
+    @trust 2
+    zeus smile: Good. Good. I'll take a turn about the clouds.
+* No draught, lord.
+    @spite
+    zeus: Hm.
+    He settles in. He stays for five more hours.
+@hide zeus
+thronos: He's not a bad man. He's just never once looked down.
+thronos sad: I had a friend. The bench, in the old council chamber. Plain oak. He'd had every sort of person on him. Cooks, and generals, and lovers waiting for each other. We used to creak to one another at night. They burned him in the cold winter, before you came. They were quite right to. He'd have been the first to offer.
+* Were you in love with him?
+    @love
+    thronos shy: I never said. I was gold. One was given to understand that one *didn't*.
+* What was his name?
+    @trust 2
+    thronos: Bathron. He said mine without any of the titles.
+
+== thronos.4
+He's standing at the window. You've never seen him stand anywhere else.
+thronos: I've had a thought, and I'd like to have it at somebody. If nobody sat on me, would I still be a throne?
+* You'd be Thronos.
+    @love
+    @trust
+    thronos shy: You say it exactly the way *he* did.
+* You'd be a very uncomfortable cupboard.
+    @mischief
+    @love
+    thronos laugh: I'd be a *superb* cupboard! I'd hold linens!
+* No. That's what a throne is.
+    @spite 2
+    thronos neutral: Quite. Quite so. How silly.
+thronos: I should like to be sat *with*. Not on. Is that very common of me?
+* It's the least common thing in the world.
+    @love 2
+    thronos shy: Then it does suit me.
+* Everyone wants that.
+    @trust 2
+    thronos surprised: *Everyone?* The generals as well?
+    thronos sad: All that time. They must all have been sitting there wanting it.
+He has the kitchen stool under one arm. He's been keeping it behind the curtains.
+
+== thronos.5
+The hall is empty. There are two chairs in it. One is gold and nine feet high, and nobody's in it. The other is a bench: plain oak, new, with the bark still on one side.
+thronos shy: Arges made it. I asked them. Me. I *requested an item*. It's for two.
+@if spite >= 2
+    thronos neutral: Though I did wonder if I ought to have asked for something narrower. You've a way of reminding a chair what it's for.
+* Sit down beside him, and put your head on his shoulder. [if love >= 4]
+    He's solid all the way through. You suppose he would be.
+    thronos: I've held up the sky's own king. I didn't know that it could be so much *less* and so much more to...
+    thronos shy: You weigh hardly anything. I can feel exactly where you are.
+    He turns his head. He's very formal about it. He asks if he might, using the subjunctive.
+    @ending love
+    thronos laugh: Three thousand years, and *that's* what a mouth's for! I thought it was for proclamations!
+* Sit down beside him, and put your feet up. [if trust >= 2]
+    thronos surprised: On the good bench!
+    He looks at your feet. Slowly, with a sense of enormous occasion, he puts up his own.
+    thronos smile: Bathron would've liked you. He'd have said that you've got a well-distributed sort of soul.
+    @ending friend
+    You stay there and creak at one another until it gets dark.
+* Sit in the gold one.
+    thronos neutral: Ah.
+    @ending spurned
+    thronos sad: No, no. Make yourself comfortable. Everybody does.
+
+== thronos.love_1
+thronos smile: KNEEL. ...No? *Splendid.* Come and sit.
+
+== thronos.love_2
+thronos: He asked me today if I was happy. Zeus did. He just turned round and asked. I think you've started something dreadful.
+
+== thronos.friend_1
+thronos: I've gossip. It's about a swan. Bring the stool.
+
+== thronos.spurned_1
+It's a chair. It's gold, and nine feet high, and it's looking over your head.

@@ -1,0 +1,147 @@
+name: Mitos
+title: the Red Thread
+kind: thing
+pronouns: it/its
+place: labyrinth
+spot: 560 694 250 74
+color: e2583a
+glimpse: A red thread, going somewhere
+blurb: Ariadne's thread, still tied at one end. Uses it/its and will thank you to do the same. Aromantic, loyal, tangled.
+
+== mitos.1
+You pick up the thread. It picks you up back.
+mitos surprised: Slack! There's *slack*! Who's got the other end?
+* I have. Hello.
+    @trust
+    mitos smile: Hello, other end.
+* Let go!
+    @spite
+    mitos sad: Oh. Yes, people do say that, quite near the exit.
+* Give it a small tug.
+    @mischief
+    @love
+    It gives a small tug back. This goes on for longer than you'd like to admit.
+It's thin and red and never quite still, all loops, with bright black eyes and hair that goes on down the corridor and round the corner.
+mitos: Mitos! I'm the thread! It's "it", for me. Not "he", not "she". People apologise when they call me "it". Don't! I'm a *string*, it's lovely, it's the shortest word there is!
+* It suits you.
+    @trust 2
+    mitos smile: Doesn't it? It's like a little knot.
+* I'm {name}. It's {they}, for me.
+    @trust
+    @love
+    mitos: {They}! I'll tie one in so I don't forget.
+    It ties a knot in itself, somewhere near the wrist. It looks at the knot with satisfaction.
+mitos: I got everybody out, you know. One boy. Once. And then he dropped me at the door.
+
+== mitos.2
+mitos: I've been thinking about what you said, and I've got tangled.
+It has. It's wound three times around a pillar and once around a sleeping lizard.
+* Untangle it. Slowly.
+    @love
+    @trust
+    It takes an hour. It tells you about each knot as you come to it. "That's Ariadne's. That's from a cat. That one's just Wednesdays."
+* Leave the knots. Move the lizard.
+    @love 2
+    @wit
+    mitos surprised: You're not going to straighten me out?
+    you: Did you want straightening?
+    mitos shy: ...No. No! They're where I *keep* things!
+mitos: Everybody thinks I'm a love story. Ariadne and Theseus! The thread of love! People *sigh* at me.
+mitos: I've been right there, next to it. I was tied to it. And I never felt it. I kept checking. I felt the *holding on*. I'm very, very good at holding on. But the sighing? Nothing. Just string.
+* Holding on is a kind of love.
+    @trust
+    mitos: It *is*, isn't it? But when I say that, they say "aha". And it's not an aha.
+* You don't have to feel it.
+    @trust 2
+    @love
+    mitos surprised: No "aha"?
+    you: No aha.
+    It goes slack all over, the way a rope does when the ship's finally in.
+* Everyone feels it sometime.
+    @spite 2
+    mitos angry: I'm two thousand *yards* long. I've looked the whole way along.
+
+== mitos.3
+mitos laugh: Come on! I found a new bit!
+It pulls you through the maze at a run. Left, right, under. At the end there's a wall with a hole in it no bigger than a coin, and on the other side of it is the sea.
+mitos: I've been out there! I've got yards and *yards* out there! I just let a bit go every day, and the wind takes it. Do you know what I've got hold of? Go on. Guess.
+* A ship?
+    mitos: Three!
+* The horizon.
+    @wit
+    @love
+    mitos laugh: I'm *working* on it!
+* Theseus?
+    @courage
+    mitos sad: ...I tried. In the beginning. I thought he'd want to know where the end was.
+    @trust
+mitos: Asterion's got a bit round his flowerpots. He doesn't know it's me. Doros has some in his hem. The gate's got a bit, it thinks it's a cobweb. I'm just... keeping hold of everybody. In case.
+* In case of what?
+    @trust 2
+    mitos: In case they need to find their way back. Nobody ever says they're going in too deep. They only say it *after*.
+* Can I have a bit?
+    @love 2
+    mitos shy: You've had one since the first day. Left wrist.
+    You look. It's hardly more than a hair. You wouldn't have known.
+
+== mitos.4
+The thread's lying on the floor, all of its colour gone to brown. It doesn't get up.
+mitos sad: Somebody cut me. Out at the far end. It was only a sailor. He needed some string.
+* Find the end, and hold it.
+    @love
+    @trust
+    It takes you most of the night. You follow it through the wall, and down the rocks. There it is, in the wet, frayed into a little brush. You close your hand on it.
+    mitos surprised: Oh! That's you! That's you, *right at the end of me!*
+* What does it feel like?
+    @warmth
+    @trust
+    mitos: Like being in the middle of a word.
+mitos: I've never had an end before. I had one tied to a door, and the other one was just *on its way*.
+* You can tie it to me.
+    @love 2
+    mitos: That's a very big thing to say to a thread.
+    you: I know.
+* We'll splice it. I'll learn how.
+    @trust 2
+    @wit
+    You learn how. You're bad at it. There's a lump. It's the knot that Mitos shows people first, for ever after.
+mitos: I won't ever sigh at you. You do know that? It isn't that I'm shy. It's not going to turn into an aha, one day, with a sunset.
+* I know. I'm not waiting for one.
+    @trust
+    @love
+    mitos smile: Then I think you may be my favourite end.
+
+== mitos.5
+It has woven something. It's never made anything before; it's always been what things are made *of*. It's a cord, red, about as long as an arm. It has a loop at both ends.
+mitos: It isn't a ring. I want to be clear. It's not a ring, and there's no sunset.
+@if spite >= 2
+    mitos neutral: I undid it twice. You keep on wanting me to be a story.
+* Put your wrist through one loop, and hold out the other. [if love >= 4]
+    you: Not a sunset. Just both ends.
+    mitos: For how long?
+    you: How long are you?
+    mitos laugh: Two *thousand yards*! And I'm still going!
+    It puts its own wrist through the other loop. It pulls it snug. That's all that happens. There's no music. It's the most married you've ever felt.
+    @ending love
+    mitos smile: Go wherever you like. Go to the *moon*. I've got you.
+* "Every friend I've got should be tied to you." [if trust >= 2]
+    mitos surprised: Can I? *All* of them?
+    By evening there's a red thread from the forge to the cove to the grove, and Doros has fallen over it twice.
+    @ending friend
+    mitos laugh: He's *fine*! I had hold of him!
+* Take out your knife. "I don't like to be tied down."
+    mitos neutral: No. All right.
+    @ending spurned
+    It's very quiet. It's only a little snip. It lets go of you before you've finished, so that you won't have to pull.
+
+== mitos.love_1
+There's a tug at your left wrist, from three rooms away. You tug back. That's the whole conversation. It's a good one.
+
+== mitos.love_2
+mitos laugh: I got to the horizon! It's *not where you think*!
+
+== mitos.friend_1
+mitos: Asterion's sad, Hermes is in Corinth, and the big cyclops is asleep. I'm just passing it along.
+
+== mitos.spurned_1
+The thread goes around you, and on up the passage. It leaves plenty of room.

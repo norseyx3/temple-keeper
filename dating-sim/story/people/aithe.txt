@@ -1,0 +1,154 @@
+name: Aithe
+title: flame of the great brazier
+kind: thing
+pronouns: she/her
+place: hall
+spot: 710 440 180 250
+color: f09a3a
+glimpse: The fire in the middle of the hall
+blurb: The hearth-fire, never once let go out. Butch, blunt, protective. Warms everybody, touches nobody.
+
+== aithe.1
+aithe: You're letting the heat out.
+* Shut the door.
+    @trust
+    aithe: Better. Doros leaves it open. Eleven years I've been telling that boy.
+* It's you I came to see. The heat's welcome to go.
+    @love
+    @mischief
+    The fire jumps a foot, and then pretends that it didn't.
+    aithe surprised: Does that *work* on people?
+* You're the fire?
+    @wit
+    aithe: No, I'm the soup.
+She's sitting in the brazier with her elbows on her knees like somebody on a back step. She has short copper hair, always moving, and rolled sleeves, and forearms you could cook on.
+aithe: Aithe. I've not gone out since the day this place was built. There's girls whose whole job was to sit up with me. Good girls. I used to do the crackle for them, so they'd stay awake.
+* Do the crackle.
+    @love
+    aithe shy: What, now? ...There.
+    It's an excellent crackle.
+* Who sits up with you now?
+    @trust 2
+    aithe: Nobody. I do it myself. I just don't go to sleep.
+aithe: Are you cold? You look cold. Come here. *Not that close.* There. That's the spot. That's as near as anyone gets.
+
+== aithe.2
+aithe: Eat something.
+There's a pot hanging over her. There wasn't yesterday.
+* What is it?
+    aithe: Hot. That's all I know. I'm not the cook, I'm the *cooking*.
+* Eat with her.
+    @love
+    You set down a second bowl. She looks at it. She holds it. The soup boils away in about a second.
+    aithe laugh: That was *delicious*!
+aithe: I like looking after people. I'm good at it. They come in with their shoulders up round their ears, and I watch them come down. Then they go to bed. That's the job.
+* Who looks after you?
+    @love
+    @warmth
+    aithe: You put a log on. That's looking after.
+    you: That's feeding. I asked who looks after you.
+    aithe neutral: ...You want more soup?
+* It's a good job.
+    @trust
+    aithe smile: Best one there is. Kings come and go. Everybody's got feet.
+aithe: There was one of the girls. Phile. She used to read out loud on the late watch. I don't think that it was to me. But she'd always stop if I got low, and wait till I was up again before she did the ending.
+aithe sad: She got married. Nice fella. She came to say goodbye, and she put out her hand to me, the way you would. And I had to go right down to embers so that I wouldn't...
+* You were protecting her.
+    @trust 2
+    aithe: Yeah. That's what I do.
+* Did she know?
+    @love
+    aithe: She burned her fingers a bit. She was *smiling*. I never have worked it out.
+
+== aithe.3
+@shake
+There's a storm. The hall doors burst open, and the wind comes down the middle of the room like a bull.
+aithe surprised: {name}! The *doors*!
+* Throw yourself against them.
+    @courage
+    @love
+    You get your back against the bronze. It's like holding up the sea. Behind you something goes *thud*. The bar falls into place.
+* Get in front of her. Shield the flame.
+    @love 2
+    You put your back to the wind and your arms around the bowl. She's down to one blue tongue, no bigger than a finger. It's pressed as close to you as it can get.
+    aithe sad: Don't, you'll burn, you'll *burn*, you idiot...
+    You don't. You're just warm.
+* Fetch more wood!
+    @trust 2
+    @wit
+    Cedar, dry, split thin. You feed her a stick at a time, like feeding a bird. She comes back a stick at a time.
+It takes till midnight for the wind to drop. The hall's full of leaves.
+aithe sad: I nearly went out. Three thousand years. I was *that* close, and all I could think was, who's going to do the breakfast.
+* You're allowed to be scared.
+    @trust
+    aithe: Not in front of people.
+    aithe shy: ...You're not people. I don't know what you are. Come and sit.
+* Let me sit up with you tonight.
+    @love 2
+    aithe shy: That's a job for a girl with a book.
+    you: I've got a book.
+
+== aithe.4
+You read to her. It's a dreadful book. It's about a shipwreck, and a pair of twins. Each time she burns low you stop, and wait, and she comes back up.
+aithe surprised: That's what she was *doing*. Phile. That's what she was doing, wasn't it? She was doing the ending *with* me.
+* Yes. I think so.
+    @trust
+    aithe sad: I thought she was only checking the *light*.
+* Turn the page.
+    @love
+    She shifts nearer, so you can see it.
+aithe: I've only got the one way of touching things, {name}. You know what it does. I've held my hands behind my back for so long I've forgotten they come round the front.
+* There are ways to hold fire. People have done it for a long time.
+    @love 2
+    @wit
+    You show her: a clay lamp. A wick, some of Elaia's oil. You hold it out. A little of her steps across, and sits there in your palm, gold and round and trembling.
+    aithe shy: You're... I'm in your *hand*. You've got me in your hand, and you're all right.
+* You don't need to touch me. This is good too.
+    @trust 2
+    aithe: Is it?
+    you: I'm warm the whole way through.
+    aithe smile: Well. That's the *idea*.
+* I'm not afraid of being burned.
+    @courage
+    aithe angry: Well, I am! I'm afraid of it *for* you! That's not brave, that's just making me do the worrying!
+    @spite
+
+== aithe.5
+Late. Everyone's gone up. She has banked herself down to that deep red that only happens when nobody's looking.
+aithe: You'll be wanting your bed.
+@if spite >= 2
+    aithe neutral: Go on. I've been careful of you, and you've not been careful of me. I'm tired.
+* Hold out the clay lamp. "Come with me." [if love >= 4]
+    aithe surprised: Out of the *hall*?
+    you: You've watched everyone go up those stairs for three thousand years.
+    aithe shy: Who'll mind the...
+    @show doros smile
+    doros smile: I will. I've got a stick and everything. Go *on*, Aithe. I can't see you, but I've been able to tell for weeks.
+    @hide doros
+    She steps on to the wick. You carry her up the stairs, with your hand around her, past all the doors she's only ever heard shut. In your room, on your windowsill, she looks at the bed, and the cloak on its hook, and you.
+    aithe: So this is where the shoulders come down.
+    You've read about how it's done. You put two fingers through the flame, quick and light, the way that Phile must have. She kisses them as they go by.
+    @ending love
+    aithe smile: Read me something. I'll do the crackle.
+* Pull up a chair. "I'll take the late watch. Tonight, and Thursdays." [if trust >= 2]
+    aithe smile: Thursdays.
+    you: I'll bring worse books.
+    aithe laugh: There *aren't* any!
+    @ending friend
+    About two in the morning she does something she hasn't done since the place was built. She falls asleep. You keep her lit.
+* "It's too hot in here." Leave the door open.
+    @ending spurned
+    aithe neutral: You're letting the heat out.
+
+== aithe.love_1
+There's a little gold light on your windowsill when you wake up. She's been watching you breathe.
+aithe shy: I was checking for *draughts*.
+
+== aithe.love_2
+aithe laugh: I made toast! I made it *on purpose*!
+
+== aithe.friend_1
+aithe: Feet. Up here. Now. You've been out in the wet.
+
+== aithe.spurned_1
+The hall is warm. She'd never let it be cold, even for you. She just doesn't say anything.
