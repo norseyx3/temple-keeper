@@ -53,7 +53,7 @@ func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = sec
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
 func fell(b: Body, by: Body) -> void: feed.append({"who": b, "by": by, "t": 5.0})
-func round_start(n: int) -> void: feed.clear(); big("Round %d" % n, 1.6)
+func round_start(n: int) -> void: feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
 func won(team: int) -> void:
 	if team < 0: big("Nobody left standing", 3.0, Look.CREAM)
 	else: big("Round won" if view.kin(team) else "Round lost", 3.0, View.KIN.lightened(0.3) if view.kin(team) else View.FOE.lightened(0.2))

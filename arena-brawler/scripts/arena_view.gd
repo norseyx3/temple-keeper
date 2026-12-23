@@ -61,6 +61,8 @@ func _wall(n: String, p: Vector2, s: Array, y0: float, y1: float) -> void:
 	var a: Vector2 = p + s[1] * T * 0.5; var b: Vector2 = p + s[2] * T * 0.5
 	_face(n, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(b.x, y0, b.y), Vector3(a.x, y0, a.y))
 func _box(p: Vector2, y0: float, y1: float, side: String, top: String) -> void:
+	var own := Art.prop("wall")
+	if own: own.position = Vector3(p.x, 0, p.y); add_child(own); return
 	_quad(top, p, y1); var c := map.cell(p)
 	for s in SIDES: if map.at(c.x + s[0].x, c.y + s[0].y) != "#": _wall(side, p, s, y0, y1)
 func _edges(c: int, r: int, p: Vector2) -> void:

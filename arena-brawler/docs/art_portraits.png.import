@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj1j578x1xp0a"
-path="res://.godot/imported/room_statue.png-cfc96083b2c819cdc0cf4b190ba628ce.ctex"
+uid="uid://bf127wgbpfwvi"
+path="res://.godot/imported/art_portraits.png-f8a0d867cff075e4cc0b63f9a8c363c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tiles/room_statue.png"
-dest_files=["res://.godot/imported/room_statue.png-cfc96083b2c819cdc0cf4b190ba628ce.ctex"]
+source_file="res://docs/art_portraits.png"
+dest_files=["res://.godot/imported/art_portraits.png-f8a0d867cff075e4cc0b63f9a8c363c5.ctex"]
 
 [params]
 

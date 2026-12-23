@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5daurafj0wt0"
-path="res://.godot/imported/room_forge.png-8f7cc3ff9a47256604ea38914dab6ab7.ctex"
+uid="uid://7hqd8c7pwj6p"
+path="res://.godot/imported/art_icons.png-8de787af87be23a21f77927dc1148a4d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/tiles/room_forge.png"
-dest_files=["res://.godot/imported/room_forge.png-8f7cc3ff9a47256604ea38914dab6ab7.ctex"]
+source_file="res://docs/art_icons.png"
+dest_files=["res://.godot/imported/art_icons.png-8de787af87be23a21f77927dc1148a4d.ctex"]
 
 [params]
 
