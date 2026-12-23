@@ -271,6 +271,14 @@ func _run() -> void:
 	var marked_all := rocks.all(func(rc): return main.map.marked.has(rc))
 	main.undo_marks()
 	check(rocks.size() == 3 and marked_all and rocks.all(func(rc): return not main.map.marked.has(rc)), "Ctrl+Z unmarks the last drag")
+	var cx := Codex.sections()
+	var entries := 0
+	for sec in cx:
+		entries += sec[1].size()
+	check(cx.size() == 5 and entries >= 40, "The Codex lists %d entries" % entries)
+	var cxp := Codex.panel(func(): pass)
+	main.add_child(cxp)
+	cxp.queue_free()
 	var nm: int = main.messages.size()
 	RivalLines.say(main, "raid")
 	RivalLines.say(main, "nonsense")

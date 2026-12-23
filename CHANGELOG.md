@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.257: Codex (iteration)
+- **Codex:** a new Codex (title screen, and the pause menu in game) lists every follower, Tidecaller, room, trap and power with its numbers (health, damage, reach, swing speed, wages, costs, keys) and a short note on what it does. The numbers are read from the game's settings, so they stay right after balance changes. Tidecaller numbers are for temple level 1 on Normal; they get tougher on later levels.
+
 ## v0.4.256: Message history (iteration)
 - **Message history:** the pause menu has a new "Message history" button that lists every message of the game so far (up to the last 300), each with the game time it happened, in its own colour. It opens scrolled to the newest. Handy when a message vanished before you could read it.
 - Test bot: after 15 minutes it now attacks with half its usual escort, so later levels get tested too (level 5: it marches with 9 Hoplites and loses, so the later levels are as hard as planned).

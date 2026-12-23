@@ -146,6 +146,11 @@ func setup(g: Node) -> void:
 			["Save to a slot...", func(): _open_slots(true)],
 			["Load a slot...", func(): _open_slots(false)],
 			["Message history", func(): _open_history()],
+			["Codex", func():
+				_pause_menu.visible = false
+				get_parent().add_child(Codex.panel(func():
+					if is_instance_valid(_pause_menu):
+						_pause_menu.visible = get_tree().paused))],
 			["Help (F1)", func(): game.toggle_help()],
 			["Options", func(): _open_options()],
 			["Title screen", func(): game.to_title()]]:

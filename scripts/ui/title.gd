@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.256"
+const VERSION := "v0.4.257"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -231,13 +231,20 @@ func _ready() -> void:
 		box.visible = false
 		add_child(art_check_panel(func(): box.visible = true)))
 	box.add_child(art)
+	var codex := _button("Codex")
+	codex.name = "CodexButton"
+	codex.tooltip_text = "Every follower, Tidecaller, room, trap and power, with its numbers."
+	codex.pressed.connect(func():
+		box.visible = false
+		add_child(Codex.panel(func(): box.visible = true)))
+	box.add_child(codex)
 	var credits := _button("Credits")
 	credits.name = "CreditsButton"
 	credits.pressed.connect(func():
 		box.visible = false
 		add_child(credits_panel(func(): box.visible = true)))
 	box.add_child(credits)
-	for b in [test, art, ach, box.find_child("WhatsNewButton", false, false), credits]:
+	for b in [test, art, ach, box.find_child("WhatsNewButton", false, false), codex, credits]:
 		if b:
 			box.remove_child(b)
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
