@@ -572,6 +572,15 @@ func _dot(c: Vector2i, col: Color) -> void:
 		_img.set_pixelv(c, col)
 
 func _on_minimap_input(e: InputEvent) -> void:
+	# Right-click sends Zeus there, as on the map (v0.4.246).
+	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+		var q: Vector2 = e.position / minimap.size * Vector2(game.map.width, game.map.height)
+		var c := Vector2i(int(q.x), int(q.y))
+		if game.zeus and not game.zeus.dead and game.map.in_bounds(c) and game.has_method("command"):
+			if not game.command({"do": "zeus_move", "cell": c}):
+				game.announce("Zeus can't find a way there.", Color(1.0, 0.7, 0.5))
+		accept_event()
+		return
 	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
 		var p: Vector2 = e.position / minimap.size * Vector2(game.map.width, game.map.height)
 		game.rig.position = Vector3(p.x, 0, p.y)

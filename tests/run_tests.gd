@@ -241,6 +241,7 @@ func _run() -> void:
 	_gamepad(main)
 	_slots(main)
 	_bats(main)
+	_minimap_zeus(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -2281,6 +2282,24 @@ func _bats(main) -> void:
 	check(not bats._bats.has(b), "and flies off in time")
 	for n in keep:
 		main.map.tiles[n.y * main.map.width + n.x] = keep[n]
+
+func _minimap_zeus(main) -> void:
+	## v0.4.246: right-clicking the minimap sends Zeus there.
+	var mm: TextureRect = main.panel.minimap
+	var zc := GameMap.world_to_cell(main.zeus.position)
+	var target := zc
+	for y in main.map.height:
+		for x in main.map.width:
+			var c := Vector2i(x, y)
+			if main.map.is_walkable(c) and (c - zc).length() >= 3.0 and (c - zc).length() < 8.0:
+				target = c
+	main.zeus.path.clear()
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_RIGHT
+	e.pressed = true
+	e.position = (Vector2(target) + Vector2(0.5, 0.5)) / Vector2(main.map.width, main.map.height) * mm.size
+	main.panel._on_minimap_input(e)
+	check(main.zeus.path.size() > 0 or GameMap.world_to_cell(main.zeus.position) == target, "Right-clicking the minimap sends Zeus there")
 
 func _slots(main) -> void:
 	## v0.4.239: five save slots.
