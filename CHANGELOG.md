@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.283: AI disclosure update (iteration)
+- **AI disclosure update:** `docs/AI_DISCLOSURE.md` (and the copy in project files) now counts all 33 code-made placeholder sounds and lists the effects drawn by code (lightning, sparks, glints, statue stone, danger glow), noting which of Hya's files replace them.
+
 ## v0.4.282: Gold glints (iteration)
 - **Gold glints:** gold seams near where you're looking now twinkle now and then with a small star of light (orichalcum in blue-green), so they catch the eye in dark rock, as the tutorial promises.
 
