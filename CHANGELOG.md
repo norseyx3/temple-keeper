@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.298: Rename followers (iteration)
+- **Rename followers:** point at a follower and press **F2** to give them your own name (name them after your friends!). Enter keeps it, Esc cancels. Heroes can be renamed too and stay Heroes. The camera doesn't move while you type. Kept in saves. Listed in F1 help.
+- The old F2 "summon a free Acolyte" debug key is gone from the game (it was a cheat left in by mistake).
+
 ## v0.4.297: Names in messages (iteration)
 - **Names in messages:** messages now say who: "Theano the Oracle reached level 3.", "Nikias the Hoplite has come through the Pilgrim Gate.", "The Cyclopes forged Bronze Arms for Gorgo the Archer.", possessing, omens and Hero promotions too.
 - A Supplicant who takes up a calling keeps their name, kills and quirk ("Euphro, a devoted Supplicant, has become a Hoplite.").

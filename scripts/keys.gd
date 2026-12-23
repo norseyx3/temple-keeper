@@ -75,8 +75,12 @@ static func action_for(physical_keycode: int) -> String:
 
 static var pad_held := {}   # actions a gamepad is holding right now (v0.4.238)
 
+static var typing := false   # true while a text box (rename) has the keyboard (v0.4.298)
+
 static func held(action: String) -> bool:
 	ensure_loaded()
+	if typing:
+		return false
 	return pad_held.has(action) or Input.is_physical_key_pressed(binds.get(action, KEY_NONE))
 
 ## Binds a key. A key already used elsewhere swaps over, so nothing is left without a key.

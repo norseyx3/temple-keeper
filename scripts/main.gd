@@ -2818,8 +2818,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				toggle_photo_mode()
 				return
 			KEY_F2:
-				# Debug: summon an Acolyte at the Throne.
-				spawn_acolyte(map.throne_cells[_rng.randi() % 9])
+				# Rename the follower under the mouse (v0.4.298). The old debug summon needs the editor now.
+				var ru := _unit_under(get_viewport().get_mouse_position())
+				if ru is Follower:
+					open_rename(ru)
+				elif OS.has_feature("editor") and event.shift_pressed:
+					spawn_acolyte(map.throne_cells[_rng.randi() % 9])
 				return
 		var action := Keys.action_for(event.physical_keycode)
 		if action.begins_with("room_") or action.begins_with("trap_"):
@@ -3892,6 +3896,58 @@ func _room_preview_text() -> String:
 			Rooms.INFO[room_tool]["label"], info[1], roundi(info[0] * 100.0), roundi(info[2] * 100.0), roundi(info[3] * 100.0)]
 	return _preview_eff_text
 
+var _rename_box: PanelContainer = null
+
+## A small box to give a follower your own name for them (v0.4.298). Enter keeps it, Esc cancels.
+func open_rename(f: Follower) -> void:
+	if is_instance_valid(_rename_box):
+		_rename_box.queue_free()
+	var layer := CanvasLayer.new()
+	layer.layer = 70
+	add_child(layer)
+	var box := PanelContainer.new()
+	_rename_box = box
+	layer.add_child(box)
+	var v := VBoxContainer.new()
+	box.add_child(v)
+	var l := Label.new()
+	l.text = "Rename %s   (Enter keeps it, Esc cancels)" % f.display_name()
+	v.add_child(l)
+	var edit := LineEdit.new()
+	edit.text = f.hero_name if f.hero_name != "" else f.given_name
+	edit.max_length = 24
+	edit.custom_minimum_size = Vector2(320, 0)
+	edit.select_all_on_focus = true
+	v.add_child(edit)
+	box.position = get_viewport().get_visible_rect().size * 0.5 - Vector2(180, 40)
+	Keys.typing = true
+	var close := func():
+		Keys.typing = false
+		if is_instance_valid(layer):
+			layer.queue_free()
+	edit.text_submitted.connect(func(t: String):
+		rename_follower(f, t)
+		close.call())
+	edit.gui_input.connect(func(e: InputEvent):
+		if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
+			edit.accept_event()
+			close.call())
+	edit.focus_exited.connect(func(): close.call())
+	edit.grab_focus()
+
+## Gives a follower a new name. Heroes keep "Hero" status, only the name changes. Blank keeps the old one.
+func rename_follower(f: Follower, t: String) -> bool:
+	t = t.strip_edges().left(24)
+	if t == "" or not is_instance_valid(f):
+		return false
+	var old := f.display_name()
+	if f.hero_name != "":
+		f.hero_name = t
+	else:
+		f.given_name = t
+	announce("%s is now known as %s." % [old, f.display_name()], Color(0.8, 0.9, 1.0), f.position)
+	return true
+
 func _describe_under(mp: Vector2) -> String:
 	var u := _unit_under(mp)
 	if u is Follower:
@@ -4033,7 +4089,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
-[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Hold Alt to see every health bar. Press Z twice to make the camera follow Zeus. Ctrl+Z takes back the last dig marking. Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
+[b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Hold Alt to see every health bar. F2 over a follower renames them. Press Z twice to make the camera follow Zeus. Ctrl+Z takes back the last dig marking. Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
 [b]Other[/b]  H camera to your Throne   Z select Zeus and look at him   J jump to the latest event   N next follower in need   O room efficiency labels   R last room tool again   P or Space pause   F11 fullscreen   F game speed x1/x2/x3   M sound   F5 save   F9 load the newest save   F12 screenshot   F10 photo mode (hides the interface)   Gamepad: left stick cursor, A/B click, right stick pan, LB/RB zoom, LT/RT turn, Start pause   Options > Controls changes keys   LAN play: Enter chats, Alt+click pings"""
 

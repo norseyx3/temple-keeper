@@ -317,6 +317,12 @@ func _run() -> void:
 		main.fallen.append("Name%d the Hoplite" % k)
 	check(main.fallen_text().begins_with("Remembered:  Name0") and main.fallen_text().ends_with("and 2 more"), "The end screen remembers fallen followers by name")
 	main.fallen.clear()
+	var rf: Follower = main.followers[0]
+	check(main.rename_follower(rf, "  Hyacinth  ") and rf.display_name().begins_with("Hyacinth the ") and not main.rename_follower(rf, "   "), "A follower can be renamed: %s" % rf.display_name())
+	main.open_rename(rf)
+	check(Keys.typing and not Keys.held("pan_up"), "Typing a name doesn't move the camera")
+	main._rename_box.get_parent().queue_free()
+	Keys.typing = false
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

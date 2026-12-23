@@ -58,6 +58,8 @@ func _process(delta: float) -> void:
 		move.x -= 1
 	if Keys.held("pan_right") or Input.is_physical_key_pressed(KEY_RIGHT):
 		move.x += 1
+	if Keys.typing:
+		move = Vector2.ZERO   # arrow keys move the text cursor while renaming (v0.4.298)
 	if Settings.edge_scroll and DisplayServer.window_is_focused():
 		var mp := get_viewport().get_mouse_position()
 		var size := get_viewport().get_visible_rect().size
