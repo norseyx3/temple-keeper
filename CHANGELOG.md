@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.286: Two new omens (iteration)
+- **Two new omens:** "a shower of gold" (Zeus drops a few piles of gold on your floor for the Acolytes to gather) and the bad omen "the sun darkens" (for a minute followers' mood sinks a little faster, except near a Statue of Zeus).
+- Fix: the raid warning added in v0.4.271 doubled one the game already had (15 seconds ahead, with a note when the temple is unguarded). The extra one is gone.
+
 ## v0.4.285: Restart level (iteration)
 - **Restart level:** the pause menu has a "Restart level" button that starts the same level over (same map, biome, challenge or seed). It asks for a second click within 3 seconds, so a slip of the mouse can't throw a game away.
 

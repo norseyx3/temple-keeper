@@ -292,6 +292,8 @@ func _update_mood(delta: float) -> void:
 		rate += Config.STATUE_MOOD_RATE
 	if hero_name != "" and rate < 0.0:
 		rate *= 0.5   # Heroes are steadfast
+	if game and game.get("eclipse_left") != null and game.eclipse_left > 0.0 and not _near_statue:
+		rate -= 0.25   # an eclipse unsettles them (v0.4.286)
 	if rate < 0.0 and quirk == "cheerful":
 		rate *= 0.6
 	elif rate < 0.0 and quirk == "grumpy":

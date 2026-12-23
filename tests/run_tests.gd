@@ -291,6 +291,10 @@ func _run() -> void:
 	var st := Ragdoll.statue(pe, main)
 	check(st != null and Ragdoll.statues.size() == ns + 1 and st.get_child_count() > 0, "A petrified Tidecaller leaves a stone statue")
 	pe.queue_free()
+	main.trigger_omen("golden_rain")
+	main.trigger_omen("eclipse")
+	check(main.eclipse_left > 0.0 and main.messages.back().begins_with("Bad omen: the sun"), "New omens: golden rain and eclipse")
+	main.eclipse_left = 0.0
 	var mdd := MapFile.blank()
 	mdd["rules"] = "glass"
 	var back := MapFile.parse(MapFile.to_text(mdd))

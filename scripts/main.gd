@@ -829,10 +829,7 @@ func raid_repelled() -> void:
 func _tick_rival(delta: float) -> void:
 	_check_raid_repelled()
 	if rival_throne_hp > 0.0:
-		var before := raid_in
 		raid_in -= delta
-		if before > 15.0 and raid_in <= 15.0 and raids_sent > 0:
-			announce("Drums from Poseidon's temple: a raid sets out in 15 seconds.", Color(1.0, 0.7, 0.45))   # (v0.4.271)
 		if raid_in <= 0.0:
 			var party := send_raid()
 			raid_party.clear()
@@ -1402,7 +1399,8 @@ func spring_trap(c: Vector2i, r: int) -> void:
 
 # ---------- omens (v0.4.32) ----------
 
-const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge"]
+const OMENS := ["festival", "harvest", "calm_seas", "pilgrim", "storm_surge", "golden_rain", "eclipse"]
+var eclipse_left := 0.0   # Bad omen (v0.4.286): followers' mood sinks a little faster
 var omen_in := Config.OMEN_FIRST
 var festival_left := 0.0
 
@@ -1604,6 +1602,7 @@ func _next_unarmed() -> Follower:
 
 func _tick_omens(delta: float) -> void:
 	festival_left = maxf(0.0, festival_left - delta)
+	eclipse_left = maxf(0.0, eclipse_left - delta)
 	omen_in -= delta
 	if omen_in > 0.0:
 		return
@@ -1618,6 +1617,8 @@ func omen_possible(id: String) -> bool:
 		"harvest": return map.room_count(Rooms.GROVE) > 0
 		"calm_seas", "storm_surge": return rival_throne_hp > 0.0 and raid_in > 90.0
 		"pilgrim": return map.gate_owned and not eligible_kinds().is_empty()
+		"golden_rain": return true
+		"eclipse": return followers.size() > 2 and eclipse_left <= 0.0
 	return false
 
 func trigger_omen(id: String) -> void:
@@ -1646,6 +1647,17 @@ func trigger_omen(id: String) -> void:
 			var f := spawn_follower(kinds[_rng.randi() % kinds.size()], map.gate_center())
 			Sfx.at("chime", f.position)
 			announce("Omen: a wandering %s arrives unbidden at the Pilgrim Gate." % f.kind_name(), col, f.position)
+		"golden_rain":
+			# Zeus showers gold on his temple: a few piles land on your floor (v0.4.286).
+			for i in 5:
+				var spot := map.random_owned_near(map.throne_cells[4], 7, _rng)
+				if spot.x >= 0:
+					drop_spoils(spot, 40)
+					Effects.glint(self, GameMap.cell_to_world(spot) + Vector3(0, 0.6, 0))
+			announce("Omen: a shower of gold falls on your temple! Acolytes will gather it up.", col, GameMap.cell_to_world(map.throne_cells[4]))
+		"eclipse":
+			eclipse_left = 60.0
+			announce("Bad omen: the sun darkens over Olympus. Followers grow uneasy for a minute (Statues and Heroes help).", Color(1.0, 0.65, 0.45))
 	Sfx.ui("chime", -6.0)
 
 func _tick_alerts(delta: float) -> void:
