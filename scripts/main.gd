@@ -518,7 +518,7 @@ func brawl_warning(by: Follower) -> void:
 	if stats["time"] - _brawl_warned_at < 40.0:
 		return
 	_brawl_warned_at = stats["time"]
-	announce("Unhappy followers are brawling! Feed, house and pay them, or bring Zeus near.", Color(1.0, 0.6, 0.35), by.position)
+	announce(Gods.line("brawl"), Color(1.0, 0.6, 0.35), by.position)
 
 func rider_warning(by: Enemy) -> void:
 	if stats["time"] - _rider_warned_at < 45.0:
@@ -2546,9 +2546,9 @@ func payday() -> void:
 			unpaid += 1
 		f.pay(ok)
 	if unpaid > 0:
-		announce("Payday: %d follower(s) went unpaid. Dig more gold!" % unpaid, Color(1.0, 0.5, 0.3))
+		announce(Gods.line("unpaid", [unpaid]), Color(1.0, 0.5, 0.3))
 	elif not followers.is_empty():
-		announce("Payday: wages paid.", Color(1.0, 0.85, 0.4))
+		announce(Gods.line("paid"), Color(1.0, 0.85, 0.4))
 
 func eligible_kinds() -> Array[int]:
 	var kinds: Array[int] = []
@@ -4196,7 +4196,7 @@ func focus_needy() -> Follower:
 	## N: jump the camera to the next follower with a word over their head (v0.4.91).
 	var pool: Array = followers.filter(func(f): return is_instance_valid(f) and not hand.has(f) and f.need_text() != "")
 	if pool.is_empty():
-		announce("All your followers are content.", Color(0.6, 1.0, 0.6))
+		announce(Gods.line("content"), Color(0.6, 1.0, 0.6))
 		return null
 	_need_index = (_need_index + 1) % pool.size()
 	var f: Follower = pool[_need_index]

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.308: More of Zeus's voice (iteration)
+- **More of Zeus's voice:** payday ("Wages paid. They'll only spend it on olives."), unpaid followers ("Faith should be its own reward, but apparently not."), brawls ("Entertaining, but feed, house and pay them...") and the N key's "nobody needs anything" ("All your followers are content. Suspicious.") now speak with Zeus's attitude.
+
 ## v0.4.307: Yelps (iteration)
 - **Yelps:** followers and Acolytes sometimes yelp when you pick them up ("Wheee!", "Not again!", "Mind the ceiling!"). Prodding gets a random protest ("Ow!", "I'm going, I'm going!"), and a follower hurled into Tidecallers shouts on landing ("Fodder away!", "Special delivery!"). The lines are part of Zeus's attitude, so another god can have their own.
 
