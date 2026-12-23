@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Votive Hearts</title>
+<meta name="claude:search" content="Votive Hearts, a playable dating sim (visual novel) set in a Greek temple. The player explores twelve painted rooms, talks to gods, monsters and living objects such as a gate, a bed and the moon, and reaches love, friend or spurned endings. Drawn like a Greek vase in black, terracotta and cream.">
+<style>
+html,body{margin:0;height:100%;background:#201410;color:#f3e3c3;overflow:hidden;touch-action:none;font:17px/1.5 "Inter Tight",Inter,system-ui,sans-serif}
+canvas{display:block;position:fixed;inset:0;outline:none}
+#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#201410;padding:20px}
+#wait h1{margin:0;font:700 clamp(32px,7vw,64px)/1.1 "Cinzel Decorative",Cinzel,Georgia,serif;color:#e6b63c}
+#wait p{margin:0;color:#b89c7d}
+#bar{width:min(360px,70vw);height:16px;border:3px solid #c26b38;padding:3px}
+#fill{height:100%;width:0;background:#e6b63c}
+#turn{display:none;position:fixed;inset:auto 0 24px;text-align:center;color:#e6b63c;pointer-events:none}
+@media(orientation:portrait) and (max-width:700px){#turn{display:block}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Inter+Tight&display=swap">
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="wait"><h1>Votive Hearts</h1><p id="note">Lighting the lamps</p><div id="bar"><div id="fill"></div></div></div>
+<div id="turn">Turn your phone sideways for a bigger picture</div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+  const config = $GODOT_CONFIG;
+  const engine = new Engine(config);
+  const wait = document.getElementById('wait'), note = document.getElementById('note'), fill = document.getElementById('fill');
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) {
+    note.textContent = 'This browser is missing something the game needs: ' + missing.join(', ');
+  } else {
+    engine.startGame({ onProgress: (now, all) => { fill.style.width = (all ? now / all * 100 : 30) + '%'; } })
+      .then(() => wait.remove(), (err) => { note.textContent = 'The game could not start here: ' + (err.message || err); });
+  }
+}
+</script>
+</body>
+</html>

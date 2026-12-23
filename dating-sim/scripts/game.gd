@@ -21,6 +21,7 @@ var slot := 1
 
 func _ready() -> void:
 	reset()
+	settings.big_text = OS.has_feature("web_ios") or OS.has_feature("web_android")
 	var f := FileAccess.open("user://settings.json", FileAccess.READ)
 	if f:
 		var d = JSON.parse_string(f.get_as_text())
