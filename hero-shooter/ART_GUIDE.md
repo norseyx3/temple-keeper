@@ -38,7 +38,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `hun_batz.glb` | Hun Batz, damage | 11.2 | 9.4 | Jade | Chisel |
 | `zeus.glb` | Zeus, damage | 18.1 | 15.3 | Sky blue | Thunderbolt |
 | `atalanta.glb` | Atalanta, damage | 11.4 | 9.5 | Olive green | Bow |
-| `medusa.glb` | Medusa, damage | 12.1 | 10.4 | Snake green | Bow |
+| `medusa.glb` | Medusa, damage | 12.1 | 10.4 | Snake green | Nothing: her snakes spit |
 | `persephone.glb` | Persephone, healer | 11.7 | 9.5 | Pink | Flower staff |
 | `ah_puch.glb` | Ah Puch, healer | 12.0 | 9.9 | Bone green | Bell staff |
 | `pythia.glb` | Pythia, healer | 12.5 | 9.6 | Mint | Staff |
@@ -48,8 +48,8 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ### What must be in the file
 
-- A group called `arm_right`, with a group called `weapon` inside it. The first-person view uses these two.
-- A group called `arm_left`. It is shown in first person for Achilles, Atalanta, Medusa and Thelxi.
+- Groups called `arm_right` and `arm_left`. The first-person view shows the right arm, and also the left arm for Achilles, Atalanta, Medusa and Thelxi.
+- A group called `weapon` inside the arm that holds it: the left arm for Atalanta and Thelxi, the right arm for everyone else. Medusa has none.
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Four animations: `loop_idle`, `loop_walk`, `attack`, `die`. `loop_work` is in the files but not used in this game.
 - One texture, with box or per-face UV. 64x64 pixels for the small fighters and 128x128 for the big four (Zeus, Hades, Poseidon, Polyphemus).

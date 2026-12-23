@@ -1,5 +1,8 @@
 # Agon changelog
 
+## v0.6.1 (2026-12-23 17:46 UTC): Medusa's own model is accepted
+- Fixed: a repainted Medusa was refused because she holds no weapon. Every file in the art pack now loads when put back into the `art` folder.
+
 ## v0.6.0 (2026-12-23 17:45 UTC): Your own art
 - An `art` folder beside the game: put a picture, model or sound in it under the right name and the game uses it. No Godot needed.
 - The title screen shows how many of your files are in use, and lists what is wrong with any that can't be used. "Load again" picks up changes without restarting.

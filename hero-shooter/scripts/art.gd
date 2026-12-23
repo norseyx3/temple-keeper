@@ -60,7 +60,7 @@ static func _open(dir: String, path: String, file: String):
 			var n := doc.generate_scene(st)
 			if n == null: wrong.append("models/%s: there is no model inside" % file); return null
 			var bad := ""
-			if file.get_basename() in Heroes.ORDER: bad = missing(n)
+			if file.get_basename() in Heroes.ORDER: bad = missing(n, file)
 			elif n.find_children("*", "MeshInstance3D", true, false).is_empty(): bad = "there is no shape inside"
 			var p := PackedScene.new(); p.pack(n); n.free()
 			if bad: wrong.append("models/%s: %s" % [file, bad]); return null
@@ -70,9 +70,12 @@ static func _open(dir: String, path: String, file: String):
 	if dir == "tiles": i.generate_mipmaps()
 	return ImageTexture.create_from_image(i)
 
-static func missing(n: Node) -> String:   # what a fighter must have: the parts the hands use and the four clips
-	for part in ["arm_right", "weapon"]:
-		if n.find_child(part, true, false) == null: return "needs a group called " + part
+static func missing(n: Node, file_: String) -> String:   # what a fighter must have: the parts the hands use and the four clips
+	if n.find_child("arm_right", true, false) == null: return "needs a group called arm_right"
+	var name_ := file_.get_basename()   # whoever holds something now must still hold it
+	var old := (load("res://art/models/%s.glb" % name_) as PackedScene).instantiate()
+	var held := old.find_child("weapon", true, false) != null; old.free()
+	if held and n.find_child("weapon", true, false) == null: return "needs a group called weapon"
 	var ap: AnimationPlayer = n.find_child("AnimationPlayer", true, false)
 	if ap == null: return "has no animations"
 	for c in NEEDS:
