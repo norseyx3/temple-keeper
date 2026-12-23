@@ -2,6 +2,13 @@
 
 Newest first. Times are UTC.
 
+## 0.2.0 (2026-12-23)
+
+- `/quests`: three small goals a day, different for every player. Each pays 40 obols, and finishing all three pays 60 more.
+- `/boss`: a monster the whole server fights together. Everyone can strike every four hours with their team, and everyone who struck is paid when it falls. There are eight of them, each with its own picture, a weak spot, and old enemies among the cards.
+- `/remind`: a private message when your next draw is ready.
+- Leaderboards and wish pings only count people who play in your server.
+
 ## 0.1.0 (2026-12-23)
 
 The first playable version.

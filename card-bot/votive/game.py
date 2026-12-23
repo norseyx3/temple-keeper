@@ -12,6 +12,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import boss as bosses
+from . import quests
 from .cards import RARITIES, Card, CardSet
 
 MINUTE, HOUR, DAY = 60, 3600, 86400
@@ -54,6 +56,10 @@ CREATE TABLE IF NOT EXISTS seen(user INTEGER, card TEXT, PRIMARY KEY(user, card)
 CREATE TABLE IF NOT EXISTS wishes(user INTEGER, card TEXT, PRIMARY KEY(user, card));
 CREATE TABLE IF NOT EXISTS sets_done(user INTEGER, pantheon TEXT, at REAL, PRIMARY KEY(user, pantheon));
 CREATE TABLE IF NOT EXISTS places(user INTEGER, server INTEGER, PRIMARY KEY(user, server));
+CREATE TABLE IF NOT EXISTS counts(user INTEGER, day INTEGER, key TEXT, n INTEGER NOT NULL, PRIMARY KEY(user, day, key));
+CREATE TABLE IF NOT EXISTS quests_done(user INTEGER, day INTEGER, slot INTEGER, PRIMARY KEY(user, day, slot));
+CREATE TABLE IF NOT EXISTS boss(server INTEGER PRIMARY KEY, boss TEXT, hp INTEGER, max_hp INTEGER, players INTEGER, fell_at REAL);
+CREATE TABLE IF NOT EXISTS strikes(server INTEGER, user INTEGER, damage INTEGER NOT NULL, next REAL NOT NULL, PRIMARY KEY(server, user));
 CREATE TABLE IF NOT EXISTS team(user INTEGER, slot INTEGER, copy INTEGER, PRIMARY KEY(user, slot));
 """
 
@@ -126,6 +132,20 @@ class Game:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        self._add_columns()
+        self.bosses = bosses.load()
+        self.news: dict[int, list[str]] = {}  # finished quests a player has not been told about yet
+
+    # Added after the first release, so that older saves keep working.
+    NEW_COLUMNS = {"users": {"remind": "INTEGER NOT NULL DEFAULT 0", "reminded": "INTEGER NOT NULL DEFAULT 1"},
+                   "places": {"last": "REAL NOT NULL DEFAULT 0"}}
+
+    def _add_columns(self):
+        for table, columns in self.NEW_COLUMNS.items():
+            there = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}
+            for name, kind in columns.items():
+                if name not in there:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
 
     @contextmanager
     def write(self):
@@ -148,10 +168,53 @@ class Game:
 
     def visit(self, uid: int, server: int):
         """Remember that someone plays in a server, for its leaderboard and wish pings."""
-        self.db.execute("INSERT OR IGNORE INTO places VALUES(?,?)", (uid, server))
+        self.db.execute("INSERT INTO places(user, server, last) VALUES(?,?,?) ON CONFLICT DO UPDATE SET last=excluded.last",
+                        (uid, server, self.clock()))
 
     def players(self, server: int) -> set[int]:
         return {r[0] for r in self.db.execute("SELECT user FROM places WHERE server=?", (server,))}
+
+    # --- quests -----------------------------------------------------------
+    @property
+    def today(self) -> int:
+        return int(self.clock() // DAY)
+
+    def _did(self, uid: int, key: str, n: int = 1):
+        """Count something towards today's quests and pay for any it finishes."""
+        day = self.today
+        self.db.execute("INSERT INTO counts VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET n=n+excluded.n", (uid, day, key, n))
+        for slot, (quest, have, done) in enumerate(self.quests(uid)):
+            if quest.key != key or done or have < quest.goal:
+                continue
+            self.db.execute("INSERT INTO quests_done VALUES(?,?,?)", (uid, day, slot))
+            self._earn(uid, quests.QUEST_REWARD)
+            self._tell(uid, f"Quest done: {quest.text.lower()}. You earn {quests.QUEST_REWARD} obols.")
+            if all(q[2] for q in self.quests(uid)):
+                self._earn(uid, quests.ALL_DONE_REWARD)
+                self._tell(uid, f"That was the last of today's quests. {quests.ALL_DONE_REWARD} obols more!")
+
+    def _tell(self, uid: int, text: str):
+        self.news.setdefault(uid, []).append(text)
+
+    def quests(self, uid: int) -> list[tuple[quests.Quest, int, bool]]:
+        """Today's quests with how far along each is."""
+        day = self.today
+        counts = dict(self.db.execute("SELECT key, n FROM counts WHERE user=? AND day=?", (uid, day)).fetchall())
+        done = {r[0] for r in self.db.execute("SELECT slot FROM quests_done WHERE user=? AND day=?", (uid, day))}
+        return [(q, min(counts.get(q.key, 0), q.goal), i in done) for i, q in enumerate(quests.todays(uid, day))]
+
+    # --- reminders --------------------------------------------------------
+    def toggle_remind(self, uid: int) -> bool:
+        now_on = not self.user(uid)["remind"]
+        waiting = self.user(uid)["next_draw"] > self.clock()
+        self.db.execute("UPDATE users SET remind=?, reminded=? WHERE id=?", (now_on, not waiting, uid))
+        return now_on
+
+    def due_reminders(self) -> list[int]:
+        """Players whose draw has just come back. Each is returned once per draw."""
+        rows = self.db.execute("SELECT id FROM users WHERE remind=1 AND reminded=0 AND next_draw<=?", (self.clock(),)).fetchall()
+        self.db.executemany("UPDATE users SET reminded=1 WHERE id=?", [(r[0],) for r in rows])
+        return [r[0] for r in rows]
 
     def _pay(self, uid: int, amount: int):
         have = self.user(uid)["obols"]
@@ -180,11 +243,14 @@ class Game:
         serial = self.db.execute("SELECT last FROM serials WHERE card=?", (pull.card.id,)).fetchone()[0]
         cur = self.db.execute("INSERT INTO copies(card, serial, finish, owner, got_at) VALUES(?,?,?,?,?)",
                               (pull.card.id, serial, pull.finish, uid, self.clock()))
-        self._saw(uid, pull.card.id)
+        if self._saw(uid, pull.card.id):
+            self._did(uid, "found")
+        if pull.card.tier >= 2:
+            self._did(uid, "rare")
         return self.copy(cur.lastrowid)
 
-    def _saw(self, uid: int, card_id: str):
-        self.db.execute("INSERT OR IGNORE INTO seen VALUES(?,?)", (uid, card_id))
+    def _saw(self, uid: int, card_id: str) -> bool:
+        return self.db.execute("INSERT OR IGNORE INTO seen VALUES(?,?)", (uid, card_id)).rowcount > 0
 
     # --- draws ------------------------------------------------------------
     def draw(self, uid: int) -> Draw:
@@ -199,7 +265,9 @@ class Game:
             if same and self.rng.random() < WISH_CHANCE:
                 pull.card = self.rng.choice(same)
             pull.wished = pull.card in wishes
-        self.db.execute("UPDATE users SET next_draw=? WHERE id=?", (now + DRAW_WAIT, uid))
+        with self.write():
+            self.db.execute("UPDATE users SET next_draw=?, reminded=0 WHERE id=?", (now + DRAW_WAIT, uid))
+            self._did(uid, "draw")
         return Draw(uid, pulls, now)
 
     def claim(self, draw: Draw, index: int, uid: int) -> Copy:
@@ -227,7 +295,7 @@ class Game:
 
     # --- daily and packs --------------------------------------------------
     def daily(self, uid: int) -> Daily:
-        today = int(self.clock() // DAY)
+        today = self.today
         with self.write():
             user = self.user(uid)
             if user["daily_day"] == today:
@@ -256,6 +324,7 @@ class Game:
             pulls.append(self.roll(last, pantheon))
             pity = 0 if any(p.card.tier >= 3 for p in pulls) else user["pity"] + 1
             self.db.execute("UPDATE users SET pity=? WHERE id=?", (pity, uid))
+            self._did(uid, "pack")
             return [self._mint(uid, p) for p in pulls]
 
     # --- the collection ---------------------------------------------------
@@ -330,6 +399,7 @@ class Game:
                 self.db.execute("DELETE FROM copies WHERE id=?", (copy.id,))
             total = sum(c.offer_value for c in copies)
             self._earn(uid, total)
+            self._did(uid, "offer", len(copies))
         return total
 
     def spares(self, uid: int, up_to: str = "blessed") -> list[Copy]:
@@ -424,7 +494,7 @@ class Game:
 
     def begin_trial(self, uid: int) -> int:
         """Use one of today's tries. Returns the step being climbed, from 1."""
-        today = int(self.clock() // DAY)
+        today = self.today
         user = self.user(uid)
         used = user["trial_used"] if user["trial_day"] == today else 0
         if used >= self.TRIALS_A_DAY:
@@ -435,12 +505,16 @@ class Game:
     def end_trial(self, uid: int, step: int, won: bool) -> int:
         """Pay for a trial. Returns the obols earned."""
         if not won:
-            self._earn(uid, 5)
+            with self.write():
+                self._earn(uid, 5)
+                self._did(uid, "fight")
             return 5
         reward = 20 + 4 * min(step, 20) + (100 if step % 10 == 0 else 0)
         with self.write():
             self.db.execute("UPDATE users SET trial=MAX(trial, ?) WHERE id=?", (step, uid))
             self._earn(uid, reward)
+            self._did(uid, "fight")
+            self._did(uid, "trial")
         return reward
 
     def end_duel(self, winner: int, loser: int):
@@ -448,6 +522,56 @@ class Game:
             for uid, column in ((winner, "wins"), (loser, "losses")):
                 self.user(uid)
                 self.db.execute(f"UPDATE users SET {column}={column}+1 WHERE id=?", (uid,))
+                self._did(uid, "fight")
+
+    # --- the server's boss ------------------------------------------------
+    def boss(self, server: int) -> sqlite3.Row:
+        """The boss standing in a server, or the fallen one while the next is on its way."""
+        row = self.db.execute("SELECT * FROM boss WHERE server=?", (server,)).fetchone()
+        if row and (row["fell_at"] is None or self.clock() < row["fell_at"] + bosses.REST):
+            return row
+        last = row["boss"] if row else None
+        name = self.rng.choice([b for b in self.bosses if b != last])
+        week_ago = self.clock() - 7 * DAY
+        players = max(1, self.db.execute("SELECT COUNT(*) FROM places WHERE server=? AND last>?", (server, week_ago)).fetchone()[0])
+        hp = bosses.HP_PER_PLAYER * players
+        with self.write():
+            self.db.execute("DELETE FROM strikes WHERE server=?", (server,))
+            self.db.execute("INSERT OR REPLACE INTO boss VALUES(?,?,?,?,?,NULL)", (server, name, hp, hp, players))
+        return self.db.execute("SELECT * FROM boss WHERE server=?", (server,)).fetchone()
+
+    def strikers(self, server: int) -> list[tuple[int, int]]:
+        rows = self.db.execute("SELECT user, damage FROM strikes WHERE server=? ORDER BY damage DESC", (server,))
+        return [(r[0], r[1]) for r in rows]
+
+    def strike(self, uid: int, server: int) -> bosses.Strike:
+        now = self.clock()
+        state = self.boss(server)
+        boss = self.bosses[state["boss"]]
+        if state["fell_at"] is not None:
+            raise Wait(f"{boss.name} has fallen. Something else will come", state["fell_at"] + bosses.REST)
+        team = self.team(uid)
+        if len(team) < 3:
+            raise GameError("Choose three cards with /team first.")
+        mine = self.db.execute("SELECT * FROM strikes WHERE server=? AND user=?", (server, uid)).fetchone()
+        if mine and mine["next"] > now:
+            raise Wait("Your team is resting. You can strike again", mine["next"])
+        hit, lucky, enemies = bosses.damage(team, boss, self.rng)
+        hit = min(hit, state["hp"])
+        hp = state["hp"] - hit
+        rewards: dict[int, int] = {}
+        with self.write():
+            self.db.execute("INSERT INTO strikes VALUES(?,?,?,?) ON CONFLICT DO UPDATE SET damage=damage+excluded.damage, next=excluded.next",
+                            (server, uid, hit, now + bosses.STRIKE_WAIT))
+            self.db.execute("UPDATE boss SET hp=?, fell_at=? WHERE server=?", (hp, None if hp else now, server))
+            self._did(uid, "strike")
+            self._did(uid, "fight")
+            if not hp:
+                for who, dealt in self.strikers(server):
+                    rewards[who] = bosses.FLAT + round(bosses.SHARE_POT * state["players"] * dealt / state["max_hp"])
+                    self._earn(who, rewards[who])
+                    self.db.execute("UPDATE users SET packs=packs+1 WHERE id=?", (who,))
+        return bosses.Strike(hit, lucky, enemies, hp, not hp, rewards)
 
     # --- leaderboards -----------------------------------------------------
     BOARDS = {

@@ -82,7 +82,7 @@ const SCENES = {
 function stars(r, n) { let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${f(r() * W)}" cy="${f(r() * 640)}" r="${f(.7 + r() * 2.2)}" fill="#fff" opacity="${f(.35 + r() * .65)}"/>`; return s; }
 
 function draw(card, icons) {
-  const r = rng(card.id), P = PAL[card.palette], tier = RARITY[card.rarity], c = t => mix(P[2], P[3], Math.max(0, Math.min(1, t)));
+  const r = rng(card.id), P = PAL[card.palette], tier = RARITY[card.rarity || 'primordial'], c = t => mix(P[2], P[3], Math.max(0, Math.min(1, t)));
   const main = icons[card.icon], acc = icons[card.accent];
   let halo = '', R = 246, n = [0, 24, 36, 48, 72][tier];
   for (let i = 0; i < n; i++) { const L = i % 2 ? 26 + tier * 9 : 14 + tier * 4; halo += `<path d="M-4 ${-R - 8} L0 ${-R - 8 - L} L4 ${-R - 8}Z" transform="rotate(${360 * i / n})" fill="${P[6]}"/>`; }
@@ -113,8 +113,9 @@ function draw(card, icons) {
 
 function cards() { // small CSV reader: quoted fields, no line breaks inside a field
   const dir = path.join(ROOT, 'data/cards'), out = [];
-  for (const file of fs.readdirSync(dir).filter(x => x.endsWith('.csv'))) {
-    const rows = fs.readFileSync(path.join(dir, file), 'utf8').replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean).map(l => {
+  const files = fs.readdirSync(dir).filter(x => x.endsWith('.csv')).map(x => path.join(dir, x)).concat(path.join(ROOT, 'data/bosses.csv'));
+  for (const file of files) {
+    const rows = fs.readFileSync(file, 'utf8').replace(/^\ufeff/, '').split(/\r?\n/).filter(Boolean).map(l => {
       const v = []; l.replace(/("((?:[^"]|"")*)"|[^,]*)(,|$)/g, (m, a, q) => { v.push(q !== undefined ? q.replace(/""/g, '"') : a); return ''; }); return v; });
     rows.slice(1).forEach(v => out.push(Object.fromEntries(rows[0].map((h, i) => [h, v[i]]))));
   } return out; }

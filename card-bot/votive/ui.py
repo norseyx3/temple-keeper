@@ -61,6 +61,23 @@ async def say_error(interaction: discord.Interaction, error: Exception):
         await interaction.response.send_message(text, ephemeral=True)
 
 
+async def share_news(interaction: discord.Interaction, *others: int):
+    """Tell a player about quests they just finished, and everyone about finished sets."""
+    from .cards import PANTHEONS
+    from .game import SET_REWARD
+    game = interaction.client.game
+    if not interaction.response.is_done():
+        return
+    told = game.news.pop(interaction.user.id, [])
+    if told:
+        await interaction.followup.send("\n".join(told), ephemeral=True)
+    for uid in (interaction.user.id, *others):
+        for p in game.reward_sets(uid):
+            name = PANTHEONS.get(p, p.title())
+            await interaction.followup.send(embed=embed(
+                f"{name} set complete!", f"<@{uid}> has found every {name} card and earns **{SET_REWARD} obols**.", COLOURS["primordial"]))
+
+
 class View(discord.ui.View):
     """A view that reports errors to the player and tidies up when it expires."""
     message: discord.Message | discord.InteractionMessage | None = None
@@ -100,6 +117,7 @@ class Button(discord.ui.Button):
 
     async def callback(self, interaction: discord.Interaction):
         await self.run(interaction)
+        await share_news(interaction)
 
 
 class Pages(View):

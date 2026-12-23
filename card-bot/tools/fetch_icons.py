@@ -13,7 +13,7 @@ UI = {
     "might": "fist", "guile": "semi-closed-eye", "grace": "sparkles", "back": "ophanim",
 }
 used = set(UI.values())
-for file in (root / "data/cards").glob("*.csv"):
+for file in [*(root / "data/cards").glob("*.csv"), root / "data/bosses.csv"]:
     for row in csv.DictReader(open(file, encoding="utf-8-sig")):
         used |= {row["icon"], row["accent"]}
 missing = sorted(used - icons.keys())

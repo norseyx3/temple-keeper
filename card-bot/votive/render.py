@@ -8,7 +8,7 @@ import io
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from .cards import MINE, ROOT, STATS, Card
 
@@ -136,6 +136,34 @@ def _star(d: ImageDraw.ImageDraw, x: float, y: float, r: float = 12):
     pts = [(x + cos(-pi / 2 + i * pi / 5) * (r if i % 2 == 0 else r * 0.45),
             y + sin(-pi / 2 + i * pi / 5) * (r if i % 2 == 0 else r * 0.45)) for i in range(10)]
     d.polygon(pts, fill=(255, 214, 94), outline=(70, 38, 10))
+
+
+def boss_image(boss_id: str, name: str, title: str, lore: str, weak: str, hp: int, max_hp: int) -> Image.Image:
+    """A wide picture of a server's boss with its health."""
+    w, h = 960, 540
+    art = Image.open(ROOT / f"assets/art/{boss_id}.webp").convert("RGB")
+    im = art.resize((w, round(H * w / W)), Image.LANCZOS).crop((0, 640, w, 640 + h)).filter(ImageFilter.GaussianBlur(16)).convert("RGBA")
+    im.alpha_composite(Image.new("RGBA", (w, h), (13, 10, 24, 120)))
+    side = art.crop((40, 45, 600, 605)).resize((h, h), Image.LANCZOS)
+    fade = Image.linear_gradient("L").rotate(90).resize((h, h)).point(lambda v: min(255, v * 4))
+    im.paste(side, (0, 0), ImageOps.mirror(fade))
+    d = ImageDraw.Draw(im)
+    x, room = 560, 370
+    f = fit_font("title", name, 46, room)
+    d.text((x, 110), name, font=f, fill=INK, anchor="lm", stroke_width=2, stroke_fill=(16, 11, 28))
+    d.text((x, 154), title.upper(), font=fit_font("caps", title.upper(), 20, room), fill=SOFT, anchor="lm")
+    y = 206
+    for line in wrap_even(lore, font("text", 21), room):
+        d.text((x, y), line, font=font("text", 21), fill=INK, anchor="lm")
+        y += 29
+    im.alpha_composite(symbol(weak, 34, STAT_TINT[weak]), (x, 378))
+    d.text((x + 46, 395), f"Weak to {weak.title()}", font=font("bold", 22), fill=STAT_TINT[weak], anchor="lm")
+    d.rounded_rectangle((x, 440, x + room, 476), 18, fill=(28, 22, 48), outline=INK, width=2)
+    if hp:
+        d.rounded_rectangle((x + 4, 444, x + 4 + max(28, (room - 8) * hp / max_hp), 472), 14, fill=(214, 72, 72))
+    d.text((x + room / 2, 458), f"{hp} / {max_hp}" if hp else "Fallen", font=font("bold", 20), fill=INK, anchor="mm",
+           stroke_width=2, stroke_fill=(16, 11, 28))
+    return im
 
 
 def back_image() -> Image.Image:

@@ -14,17 +14,17 @@ from .cards import MINE
 from .collecting import Collecting
 from .dueling import Dueling
 from .game import DRAW_WAIT, PACK_PRICE, TEAM_HELP, Game
-from .ui import embed, say_error
+from .ui import embed, say_error, share_news
 
 log = logging.getLogger("votive")
 
 HELP = (
     ("Get cards", "**/draw** turns over three cards every {draw} minutes. You keep one.\n"
-                  "**/daily** gives a free pack and obols.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one."),
+                  "**/daily** gives a free pack and obols. **/quests** pays for three small goals a day.\n**/pack** opens five cards. A pack costs {pack} obols when you have no free one."),
     ("Look at cards", "**/collection**, **/card**, **/sets**, **/profile**, **/top**"),
-    ("Swap cards", "**/trade** and **/gift** between players. **/lock** keeps a card safe. **/wish** tells the deck what you want."),
+    ("Swap cards", "**/trade** and **/gift** between players. **/lock** keeps a card safe. **/wish** tells the deck what you want. **/remind** messages you when your draw is ready."),
     ("Use spares", "**/offer** burns cards for obols. **/ascend** turns extra copies into stars."),
-    ("Fight", "Choose three cards with **/team**, then **/trial** against guardians or **/duel** a friend.\n" + TEAM_HELP),
+    ("Fight", "Choose three cards with **/team**, then **/trial** against guardians or **/duel** a friend. **/boss** is a monster the whole server fights together.\n" + TEAM_HELP),
 )
 
 
@@ -47,6 +47,7 @@ class Votive(commands.Bot):
         await self.add_cogs()
         synced = await self.tree.sync()
         log.info("%d commands ready", len(synced))
+        self.reminders.start()
         if self.backups:
             self.save_copy.start()
 
@@ -61,6 +62,23 @@ class Votive(commands.Bot):
                 e.add_field(name=name, value=text.format(draw=DRAW_WAIT // 60, pack=PACK_PRICE), inline=False)
             e.set_footer(text=f"Version {__version__}. Card shapes from game-icons.net, CC BY 3.0")
             await interaction.response.send_message(embed=e, ephemeral=True)
+
+    async def on_app_command_completion(self, interaction: discord.Interaction, command):
+        try:
+            await share_news(interaction)
+        except discord.HTTPException:
+            log.exception("Could not share news")
+
+    @tasks.loop(seconds=30)
+    async def reminders(self):
+        for uid in self.game.due_reminders():
+            try:
+                user = self.get_user(uid) or await self.fetch_user(uid)
+                await user.send("Your draw is ready. Use /draw in your server, or /remind to stop these messages.")
+            except discord.Forbidden:  # they don't take private messages
+                self.game.toggle_remind(uid)
+            except discord.HTTPException:
+                log.warning("Could not remind %s", uid)
 
     async def on_ready(self):
         log.info("Online as %s in %d server(s). Leave this window open.", self.user, len(self.guilds))

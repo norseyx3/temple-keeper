@@ -7,8 +7,9 @@ from discord.ext import commands
 
 from . import render
 from .cards import PANTHEONS, RARITIES
-from .game import DRAW_OPEN, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
-from .ui import (COLOURS, FOIL, GEMS, Button, Pages, View, card_line, copy_line, embed, paint, stats_line)
+from .game import DAY, DRAW_OPEN, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
+from .quests import ALL_DONE_REWARD, QUEST_REWARD
+from .ui import (COLOURS, FOIL, GEMS, Button, Pages, View, card_line, copy_line, embed, paint, share_news, stats_line)
 
 PER_PAGE = 12
 PantheonChoice = [app_commands.Choice(name=v, value=k) for k, v in PANTHEONS.items()]
@@ -44,13 +45,6 @@ def pick_copy(game: Game, uid: int, typed: str, whose: str = "You don't") -> Cop
     return hits[0]
 
 
-async def cheer_sets(interaction: discord.Interaction, game: Game, uid: int):
-    for p in game.reward_sets(uid):
-        await interaction.followup.send(embed=embed(
-            f"{PANTHEONS.get(p, p.title())} set complete!",
-            f"<@{uid}> has found every {PANTHEONS.get(p, p.title())} card and earns **{SET_REWARD} obols**.", COLOURS["primordial"]))
-
-
 class DrawView(View):
     def __init__(self, game: Game, draw: Draw):
         super().__init__(timeout=DRAW_OPEN)
@@ -69,7 +63,6 @@ class DrawView(View):
             await interaction.response.edit_message(view=self)
             await interaction.followup.send(f"{interaction.user.mention} takes {copy_line(copy)}",
                                             allowed_mentions=discord.AllowedMentions.none())
-            await cheer_sets(interaction, self.game, interaction.user.id)
         return take
 
 
@@ -93,8 +86,7 @@ class TradeView(View):
         self.game.trade(self.a.id, [c.id for c in self.give], self.b.id, [c.id for c in self.take])
         self.freeze()
         await interaction.response.edit_message(content=None, embed=self.embed("Done. The cards have changed hands."), view=self)
-        await cheer_sets(interaction, self.game, self.a.id)
-        await cheer_sets(interaction, self.game, self.b.id)
+        await share_news(interaction, self.a.id)
 
     async def cancel(self, interaction: discord.Interaction):
         self.freeze()
@@ -162,7 +154,6 @@ class Collecting(commands.Cog):
         user = self.game.user(uid)
         e.set_footer(text=f"{user['obols']} obols, {user['packs']} free pack{'' if user['packs'] == 1 else 's'} left")
         await interaction.followup.send(embed=e, file=file)
-        await cheer_sets(interaction, self.game, uid)
 
     @app_commands.command(description="Look through a collection")
     @app_commands.describe(member="Whose cards to see. Yours if left out", sort="Which cards come first")
@@ -247,7 +238,7 @@ class Collecting(commands.Cog):
             raise GameError("Bots don't collect cards.")
         copy = self.game.give(interaction.user.id, member.id, pick_copy(self.game, interaction.user.id, card).id)
         await interaction.response.send_message(f"{interaction.user.mention} gives {member.mention} {copy_line(copy)}")
-        await cheer_sets(interaction, self.game, member.id)
+        await share_news(interaction, member.id)
 
     @app_commands.command(description="Suggest a trade. The other person has to accept")
     @app_commands.describe(give="Your card", want="Their card", give_2="Another of yours", want_2="Another of theirs")
@@ -307,6 +298,20 @@ class Collecting(commands.Cog):
             e.set_footer(text=f"The next star takes {STAR_COST[copy.stars]} spare copies")
         e.set_image(url="attachment://card.webp")
         await interaction.followup.send(embed=e, file=file)
+
+    @app_commands.command(description="Today's three goals and what they pay")
+    async def quests(self, interaction: discord.Interaction):
+        lines = [f"{'✅' if done else '⬜'} {q.text} ({have}/{q.goal})" for q, have, done in self.game.quests(interaction.user.id)]
+        e = embed("Today's quests", "\n".join(lines))
+        e.add_field(name="Reward", value=f"{QUEST_REWARD} obols each, and {ALL_DONE_REWARD} more for all three")
+        e.add_field(name="New quests", value=f"<t:{(self.game.today + 1) * DAY}:R>")
+        await interaction.response.send_message(embed=e, ephemeral=True)
+
+    @app_commands.command(description="Get a private message when your next draw is ready, or stop them")
+    async def remind(self, interaction: discord.Interaction):
+        on = self.game.toggle_remind(interaction.user.id)
+        await interaction.response.send_message("I'll message you each time your draw is ready. Use /remind again to stop." if on
+                                                else "No more reminders.", ephemeral=True)
 
     @app_commands.command(description="Your obols, packs and record")
     async def profile(self, interaction: discord.Interaction, member: discord.User | None = None):

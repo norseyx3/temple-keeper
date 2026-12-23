@@ -203,7 +203,8 @@ async def world(monkeypatch):
 
 
 def newest(fake):
-    return list(fake.messages.values())[-1]
+    """The last message that is more than a line of quest news."""
+    return [m for m in fake.messages.values() if "uest" not in m["content"]][-1]
 
 
 def give(game, uid, *names):
@@ -229,7 +230,7 @@ async def test_a_session(world):
     await fake.command(1, "daily")
     replies, _ = await fake.command(1, "pack")
     assert "image" in newest(fake)["embeds"][0]
-    for name in ("collection", "sets", "profile", "top", "wish"):
+    for name in ("collection", "sets", "profile", "top", "wish", "quests", "remind", "boss"):
         await fake.command(1, name)
     replies, _ = await fake.command(1, "card", name="Baba Yaga")
 
@@ -265,6 +266,10 @@ async def test_trade_and_duel(world):
     assert not fake.messages[ask["id"]]["components"]
     text = fake.messages[ask["id"]]["embeds"][0]["description"]
     assert "wins the duel" in text or "draw" in text
+
+    await fake.command(1, "boss")
+    replies, _ = await fake.press(1, newest(fake), "Strike")
+    assert "strikes" in replies[1][0]["content"]
 
     await fake.command(1, "trial")
     trial = newest(fake)

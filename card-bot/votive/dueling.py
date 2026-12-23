@@ -8,6 +8,8 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import render
+from .boss import OLD_ENEMY, REST, STRIKE_WAIT
+from .cards import PANTHEONS
 from .collecting import my_card, pick_copy
 from .contest import BOONS, TEAM_WEIGHT, Contest, Fighter, Round, choose, guardian, weight
 from .game import Game, GameError
@@ -164,6 +166,30 @@ class Challenge(View):
         view.message = await interaction.edit_original_response(content=None, embed=view.embed(), attachments=[file], view=view)
 
 
+class BossView(View):
+    def __init__(self, cog: "Dueling", server: int):
+        super().__init__(timeout=900)
+        self.cog, self.server = cog, server
+        self.add_item(Button("Strike with my team", self.strike, discord.ButtonStyle.danger))
+
+    async def strike(self, interaction: discord.Interaction):
+        game = self.cog.game
+        game.visit(interaction.user.id, self.server)
+        hit = game.strike(interaction.user.id, self.server)
+        boss = game.bosses[game.boss(self.server)["boss"]]
+        await interaction.response.defer()
+        extra = f" {hit.old_enemies} old enem{'y' if hit.old_enemies == 1 else 'ies'} of the beast fought harder." if hit.old_enemies else ""
+        text = f"{interaction.user.mention} strikes {boss.name} for **{hit.damage}**.{extra}"
+        if hit.fell:
+            self.stop()
+            paid = "\n".join(f"<@{u}> earns {n} obols and a free pack" for u, n in list(hit.rewards.items())[:20])
+            await interaction.followup.send(embed=embed(f"{boss.name} has fallen!", f"{text}\n\n{paid}", 0x7FF0DC))
+        else:
+            await interaction.followup.send(text, allowed_mentions=discord.AllowedMentions.none())
+        e, file = await self.cog.boss_post(self.server)
+        await interaction.edit_original_response(embed=e, attachments=[file], view=None if hit.fell else self)
+
+
 class Dueling(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -209,6 +235,33 @@ class Dueling(commands.Cog):
         await interaction.response.send_message(f"{member.mention}, {interaction.user.mention} challenges you to a duel! "
                                                 "You need a /team to accept.", view=view)
         view.message = await interaction.original_response()
+
+    async def boss_post(self, server: int) -> tuple[discord.Embed, discord.File]:
+        state = self.game.boss(server)
+        b = self.game.bosses[state["boss"]]
+        file = await paint(lambda: render.boss_image(b.id, b.name, b.title, b.lore, b.weak, state["hp"], state["max_hp"]), "boss.webp")
+        if state["fell_at"] is None:
+            text = (f"Everyone here can strike with their /team every {STRIKE_WAIT // 3600} hours. {b.weak.title()} counts three times, "
+                    f"and each {PANTHEONS[b.pantheon]} card adds {OLD_ENEMY}. All who struck are paid when it falls.")
+        else:
+            text = f"{b.name} has fallen. The next one comes <t:{int(state['fell_at'] + REST)}:R>."
+        e = embed(None, text, 0xD64848)
+        rows = self.game.strikers(server)[:10]
+        if rows:
+            e.add_field(name="Damage", value="\n".join(f"<@{u}> {n}" for u, n in rows))
+        e.set_image(url="attachment://boss.webp")
+        return e, file
+
+    @app_commands.command(description="See the monster threatening this server, and strike it together")
+    @app_commands.guild_only()
+    async def boss(self, interaction: discord.Interaction):
+        await interaction.response.defer()
+        e, file = await self.boss_post(interaction.guild_id)
+        standing = self.game.boss(interaction.guild_id)["fell_at"] is None
+        view = BossView(self, interaction.guild_id) if standing else discord.utils.MISSING
+        message = await interaction.followup.send(embed=e, file=file, view=view, wait=True)
+        if standing:
+            view.message = message
 
     @app_commands.command(description="Climb the trials against guardians for obols, five tries a day")
     async def trial(self, interaction: discord.Interaction):

@@ -1,6 +1,8 @@
 import pytest
 
+from votive import boss as bosses
 from votive import game as g
+from votive import quests
 from votive.game import Game, GameError, Pull
 
 
@@ -52,7 +54,7 @@ def test_packs_cost_and_promise(game):
     assert len(game.open_pack(1)) == 5  # the free starting pack
     with pytest.raises(GameError, match="costs 150"):
         game.open_pack(1)
-    assert game.user(1)["obols"] == g.START_OBOLS
+    assert game.user(1)["obols"] < g.PACK_PRICE
     game._earn(1, 100_000)
     dry = 0
     for _ in range(200):
@@ -161,6 +163,69 @@ def test_leaderboard_by_server(game):
     assert game.top("cards found", game.players(99)) == [(1, 1)]
     for board in Game.BOARDS:
         game.top(board)
+
+
+def test_quests_pay_once(game, clock):
+    for day in range(30):
+        clock.now += g.DAY
+        todays = game.quests(1)
+        assert todays == game.quests(1) and not any(q[2] for q in todays)
+        before = game.user(1)["obols"]
+        for quest, _, _ in todays:
+            game._did(1, quest.key, quest.goal)
+        assert all(q[2] for q in game.quests(1))
+        assert game.user(1)["obols"] == before + 3 * quests.QUEST_REWARD + quests.ALL_DONE_REWARD
+        game._did(1, todays[0][0].key, 5)
+        assert game.user(1)["obols"] == before + 3 * quests.QUEST_REWARD + quests.ALL_DONE_REWARD
+
+
+def test_reminders_come_once_per_draw(game, clock):
+    game.draw(1)
+    assert game.toggle_remind(1) is True
+    assert game.due_reminders() == []
+    clock.now += g.DRAW_WAIT
+    assert game.due_reminders() == [1]
+    assert game.due_reminders() == []
+    game.draw(1)
+    clock.now += g.DRAW_WAIT
+    assert game.due_reminders() == [1]
+    assert game.toggle_remind(1) is False
+
+
+def test_boss(game, clock):
+    for uid in (1, 2):
+        game.visit(uid, 5)
+        game.set_team(uid, [give(game, uid, c).id for c in ("crocodile", "scarab", "zeus")])
+    first = game.boss(5)
+    assert first["hp"] == 2 * bosses.HP_PER_PLAYER
+    strikes = 0
+    while True:
+        hits = [game.strike(uid, 5) for uid in (1, 2) if game.boss(5)["fell_at"] is None]
+        strikes += len(hits)
+        if hits[-1].fell:
+            break
+        with pytest.raises(GameError, match="resting"):
+            game.strike(1, 5)
+        clock.now += bosses.STRIKE_WAIT
+    assert 6 <= strikes <= 24
+    assert set(hits[-1].rewards) == {1, 2}
+    assert sum(d for _, d in game.strikers(5)) == first["max_hp"]
+    with pytest.raises(GameError, match="has fallen"):
+        game.strike(1, 5)
+    clock.now += bosses.REST
+    assert game.boss(5)["boss"] != first["boss"] and game.strikers(5) == []
+
+
+def test_a_save_from_the_first_release_still_opens(tmp_path):
+    a = Game(tmp_path / "a.db")
+    give(a, 1, "zeus")
+    for table, columns in Game.NEW_COLUMNS.items():
+        for name in columns:
+            a.db.execute(f"ALTER TABLE {table} DROP COLUMN {name}")
+    a.db.close()
+    b = Game(tmp_path / "a.db")
+    b.visit(1, 5)
+    assert b.toggle_remind(1) and len(b.collection(1)) == 1
 
 
 def test_save_file_and_backup(tmp_path):

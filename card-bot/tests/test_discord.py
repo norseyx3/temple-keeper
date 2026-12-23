@@ -7,6 +7,7 @@ import discord
 import pytest
 
 from votive import game as g
+from votive.boss import STRIKE_WAIT
 from votive.bot import Votive, invite_link
 from votive.dueling import ContestView
 from votive.game import Game, GameError, Pull
@@ -27,7 +28,7 @@ def check(content=None, embed=None, view=None, file=None, attachments=(), **kw):
     if embed:
         assert len(embed) <= 6000 and len(embed.title or "") <= 256 and len(embed.description or "") <= 4096
         assert all(0 < len(f.value) <= 1024 and 0 < len(f.name) <= 256 for f in embed.fields)
-    if view is not None:
+    if view is not None and view is not discord.utils.MISSING:
         rows = view.to_components()
         assert len(rows) <= 5
         for row in rows:
@@ -90,7 +91,8 @@ class Interaction:
 
     @property
     def last(self):
-        return self.sent[-1]
+        """The last answer that is not just quest news."""
+        return [s for s in self.sent if "Quest done" not in (s["content"] or "")][-1]
 
 
 @pytest.fixture
@@ -220,6 +222,25 @@ async def test_duel(bot):
         await press(bot, hands[1], -1, b)
     assert view.message.edits
     assert "wins the duel" in view.result or "draw" in view.result
+
+
+async def test_boss_quests_and_reminders(bot, clock):
+    a, b = Person(1), Person(2)
+    await run(bot, "quests", a)
+    assert "message you" in (await run(bot, "remind", a)).last["content"]
+    bot.game.set_team(1, [c.id for c in own(bot, 1, "crocodile", "scarab", "zeus")])
+    view = (await run(bot, "boss", a)).last["view"]
+    assert "strikes" in (await press(bot, view, 0, a)).sent[0]["content"]
+    with pytest.raises(GameError, match="resting"):
+        await press(bot, view, 0, a)
+    with pytest.raises(GameError, match="/team"):
+        await press(bot, view, 0, b)
+    bot.game.db.execute("UPDATE boss SET hp=1")
+    clock.now += STRIKE_WAIT
+    ix = await press(bot, view, 0, a)
+    assert "has fallen" in ix.sent[0]["embed"].title
+    assert ix.last["view"] is None
+    await run(bot, "boss", a)
 
 
 async def test_duel_timeout_favours_whoever_chose(bot):
