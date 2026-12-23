@@ -4,7 +4,7 @@ extends Foe
 ## Halfway through she floods the place, and the people Hyacinth has met call
 ## out their names. Catching one hurts her and heals him.
 
-const MAX := 430.0
+const MAX := 460.0
 const WATER := Color("9fd6e8")
 var title := "Lethe"
 var sub := "the river that forgets"
@@ -74,16 +74,18 @@ func tick(dt: float) -> void:
 			if did < n and st > 0.35 + did * 0.95 / q:
 				var from_left := did % 2 == 0
 				did += 1
-				main.surge(left - 50 if from_left else right + 50, floor_y, (410.0 if from_left else -410.0) * q)
+				main.surge(left - 50 if from_left else right + 50, floor_y, (430.0 if from_left else -430.0) * q)
+				if angry() and did % 2 == 0:      # and something to dodge while in the air
+					main.mist(middle() + Vector2(0, -30), Vector2(0, -200))
 				Sfx.play("dash", 0.8, 0.5)
 			if st > 0.35 + n * 0.95 / q + 0.8: _choose()
 		"geyser":     # the floor comes up under your feet, again and again
 			var n := 8 if angry() else 5
 			if did < n and st > 0.2 + did * 0.42 / q:
 				did += 1
-				main.lane(pp.x + pl.m.vel.x * 0.25, floor_y, 120.0, 0.62, true)
+				main.lane(pp.x + pl.m.vel.x * 0.25, floor_y, 120.0, 0.55, true)
 				if angry() and did % 2 == 0:
-					main.lane(randf_range(left, right), floor_y, 120.0, 0.62, true)
+					main.lane(randf_range(left, right), floor_y, 120.0, 0.55, true)
 			if st > 0.2 + n * 0.42 / q + 0.9: _choose()
 		"mist":       # slow drops that follow you; they can be struck away
 			var n := 7 if angry() else 4
@@ -119,7 +121,7 @@ func tick(dt: float) -> void:
 				main.murk = 0.0
 				main.boss_fell(self)
 	position = pos
-	if not state in ["sleep", "stagger", "intro", "fall", "flood", "rest"] and Rect2(pos.x - 26, pos.y - 130, 52, 120).intersects(pl.hurtbox()):
+	if not state in ["sleep", "stagger", "intro", "fall", "flood", "rest", "drift"] and Rect2(pos.x - 26, pos.y - 130, 52, 120).intersects(pl.hurtbox()):
 		pl.hurt(1, pos.x)
 	queue_redraw()
 

@@ -104,7 +104,7 @@ func tick(dt: float) -> void:
 				dead = true
 				main.boss_fell(self)
 	position = pos
-	if state == "dance" and move != "bow" and Rect2(pos.x - 22, pos.y - 98, 44, 92).intersects(pl.hurtbox()):
+	if state == "dance" and move == "stomp" and hop < 1.0 and Rect2(pos.x - 22, pos.y - 98, 44, 92).intersects(pl.hurtbox()):
 		pl.hurt(1, pos.x)
 	queue_redraw()
 

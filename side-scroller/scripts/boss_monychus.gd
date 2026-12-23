@@ -3,7 +3,7 @@ extends Foe
 ## Monychus, the centaur who called for the pine trunks (Ovid, Metamorphoses 12).
 ## He is still standing guard over the pile he buried Caeneus under.
 
-const MAX := 230.0
+const MAX := 195.0
 var title := "Monychus"
 var sub := "who called for the pines"
 var last := ""
@@ -33,7 +33,7 @@ func rect() -> Rect2:
 
 
 func hurts() -> Rect2:
-	return Rect2(pos.x - 44, pos.y - 100, 88, 96)
+	return Rect2(pos.x - 36, pos.y - 84, 72, 80)
 
 
 func wake() -> void:
@@ -70,11 +70,11 @@ func tick(dt: float) -> void:
 		"paw":      # about to gallop
 			vx = -face * 28.0
 			if fmod(st, 0.22) < dt: main.fx.dust(pos + Vector2(-face * 40, 0), 4, main.pal.rim)
-			if st > 0.75 / quick:
+			if st > 0.95 / quick:
 				go("gallop")
 				Sfx.play("gallop")
 		"gallop":
-			vx = face * 690.0
+			vx = face * (600.0 if not angry() else 660.0)
 			if fmod(st, 0.1) < dt: main.fx.dust(pos, 3, main.pal.rim)
 			if (face > 0 and pos.x >= right - 2) or (face < 0 and pos.x <= left + 2):
 				main.shake(10.0)
@@ -83,7 +83,7 @@ func tick(dt: float) -> void:
 					main.shoot(Vector2(randf_range(left, right), main.arena.position.y + 6), Vector2(0, 40 + randf() * 110), 620.0, "cone")
 				go("daze")
 		"daze":
-			if st > 0.8 / quick:
+			if st > 1.15 / quick:
 				face = -face
 				_choose(to)
 		"raise":    # trunk overhead
@@ -98,8 +98,8 @@ func tick(dt: float) -> void:
 				Sfx.play("slam")
 				var at := pos + Vector2(face * 112, 0)
 				main.fx.dust(at, 14, main.pal.rim)
-				main.wave(at, face, 470.0)
-				if angry(): main.wave(at, -face, 470.0)
+				main.wave(at, face, 410.0)
+				if angry(): main.wave(at, -face, 410.0)
 			if st < 0.2 and Rect2(pos.x + (20 if face > 0 else -165), pos.y - 96, 145, 96).intersects(pl.hurtbox()):
 				pl.hurt(1, pos.x)
 			if st > 0.62 / quick: go("walk")

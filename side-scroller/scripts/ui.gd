@@ -345,7 +345,8 @@ func _rows() -> Array:
 			var s := G.settings
 			return ["Music   %d" % roundi(s.music * 10), "Sound   %d" % roundi(s.sound * 10),
 				"Screen shake   %s" % ("On" if s.shake else "Off"), "Bright hurt flash   %s" % ("On" if s.flash else "Off"),
-				"Full screen   %s" % ("On" if s.full else "Off"), "Back"]
+				"Full screen   %s" % ("On" if s.full else "Off"),
+				"Fights   %s" % ("Gentle" if s.gentle else "As written"), "Back"]
 	return []
 
 
@@ -356,6 +357,7 @@ func _adjust(d: int) -> void:
 		1: s.sound = clampf(s.sound + d * 0.1, 0, 1)
 		2: s.shake = not s.shake
 		3: s.flash = not s.flash
+		5: s.gentle = not s.gentle
 		4:
 			s.full = not s.full
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.full else DisplayServer.WINDOW_MODE_WINDOWED)

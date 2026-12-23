@@ -127,7 +127,7 @@ func tick(dt: float) -> void:
 	pl.m.wind = blow if not pl.locked else 0.0
 	main.wind_show = blow
 	position = pos
-	if not state in ["sleep", "stagger", "intro", "fall"] and Rect2(pos.x - 22, pos.y - 94, 44, 82).intersects(pl.hurtbox()):
+	if state in ["swoop", "twist"] and Rect2(pos.x - 22, pos.y - 94, 44, 82).intersects(pl.hurtbox()):
 		pl.hurt(1, pos.x)
 	queue_redraw()
 

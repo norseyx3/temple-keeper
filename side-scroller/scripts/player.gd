@@ -61,7 +61,7 @@ func hurtbox() -> Rect2:
 
 
 func damage() -> float:
-	var d := 5.0
+	var d := 7.5 if G.settings.gentle else 5.0      # gentle fights: hit harder, hurt less often
 	if G.wears("bow") and G.hp <= 1:
 		d *= 1.6
 	if G.wears("reed") and G.wears("fruit"):

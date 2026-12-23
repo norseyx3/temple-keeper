@@ -117,7 +117,7 @@ func tick(dt: float) -> void:
 				dead = true
 				main.boss_fell(self)
 	position = pos
-	if not state in ["sleep", "stagger", "intro", "fall"] and Rect2(pos.x - 28, pos.y - 104, 56, 98).intersects(pl.hurtbox()):
+	if not state in ["sleep", "stagger", "intro", "fall", "drift", "rest"] and Rect2(pos.x - 28, pos.y - 104, 56, 98).intersects(pl.hurtbox()):
 		pl.hurt(1, pos.x)
 	queue_redraw()
 

@@ -1,7 +1,7 @@
 extends Node
 ## Everything that lasts between rooms: health, abilities, what's been found, saving.
 
-const VERSION := "0.6.0"
+const VERSION := "0.7.0"
 const SETTINGS := "user://bloom_settings.json"
 const START_ROOM := "wake"
 
@@ -31,7 +31,7 @@ var lost_pos := Vector2.ZERO
 var petals := 0              # petal shards; 3 make a new petal
 var play_time := 0.0
 var deaths := 0
-var settings := {"music": 0.7, "sound": 0.9, "shake": true, "flash": true, "full": false, "damage": 1.0}
+var settings := {"music": 0.7, "sound": 0.9, "shake": true, "flash": true, "full": false, "gentle": false}
 var saving_on := true        # tests turn this off
 
 

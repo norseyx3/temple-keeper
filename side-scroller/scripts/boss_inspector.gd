@@ -69,7 +69,7 @@ func tick(dt: float) -> void:
 		"idle":
 			face = 1 if to.x > 0 else -1
 			pos.x += face * 40.0 * dt
-			if st > 0.55 / q: _choose()
+			if st > 0.95 / q: _choose()
 		"vanish":
 			solid = false
 			fade_a = maxf(0.0, 1.0 - st * 6.0)
@@ -134,9 +134,9 @@ func tick(dt: float) -> void:
 				beam = minf(1700.0, beam + dt * 2600.0)
 				var r := Rect2(pos.x + 26, floor_y - 30, beam, 30)
 				if face < 0: r.position.x = pos.x - 26 - beam
-				if st < 0.6 / q + 0.75 and r.intersects(pl.hurtbox()):
+				if st < 0.6 / q + 0.5 and r.intersects(pl.hurtbox()):
 					pl.hurt(1, pos.x)
-			if st > 0.6 / q + 0.8:
+			if st > 0.6 / q + 0.6:
 				beam = 0.0
 				go("idle")
 		"stagger":

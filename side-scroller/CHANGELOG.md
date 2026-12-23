@@ -1,5 +1,14 @@
 # Bloom Below changelog
 
+## v0.7.0: Fairer Fights (2026-12-23)
+- A computer player now fights every boss and counts what hits it, so unfair attacks show up in numbers. It is a rough guide, not a person.
+- Monychus, the first boss, was the hardest of all. He has less health, warns longer before he charges, runs slower, and rests longer after hitting the wall. The computer player loses about 10 petals to him now, down from about 25.
+- The Inspector leaves longer gaps between attacks, his seals hang a little longer before they fall, and his scroll rolls back up sooner.
+- The Scholiast, Zephyrus and Lethe no longer hurt you by touch while they are only moving into place. Macuilxochitl only hurts when he leaps at you.
+- Shock waves can't hurt you in the instant they appear.
+- Lethe was too easy for a last boss, so she is quicker and mixes her attacks after the flood.
+- New option, Fights: Gentle. You hit harder and stay safe longer after being hurt.
+
 ## v0.6.0: The River That Forgets (2026-12-23)
 - The game can now be finished. New last region, Lethe: a long fall, the near bank, the drowned colonnade and the mouth of the river.
 - New boss, Lethe herself. Halfway through she floods the place, and the people you've met call out their names for you to catch.

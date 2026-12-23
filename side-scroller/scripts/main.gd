@@ -548,7 +548,7 @@ func hurt_player(dmg: int) -> void:
 		ui.say_small("The golden jar holds")
 		fx.ring(player.m.pos + Vector2(0, -30), 150, Color("ffd98a"))
 		Sfx.play("heal", 1.0, 0.7)
-	player.inv_t = 1.25 * (1.6 if G.wears("sleeve") else 1.0)
+	player.inv_t = 1.25 * (1.6 if G.wears("sleeve") else 1.0) * (1.7 if G.settings.gentle else 1.0)
 	stop_t = 0.13
 	shake(8.0)
 	ui.hurt_flash = 1.0
@@ -639,7 +639,7 @@ func seal(x: float, floor_y: float) -> void:
 
 
 func _tick_seal(s: Dictionary, dt: float) -> void:
-	if s.t < 0.55:
+	if s.t < 0.68:
 		return
 	if s.p.y < s.floor:
 		s.p.y = minf(s.floor, s.p.y + 1900.0 * dt)
@@ -828,7 +828,7 @@ func _tick_shots(dt: float) -> void:
 		w.p.x += w.d * w.v * dt
 		if int(w.t * 60) % 3 == 0:
 			fx.dust(w.p, 1, pal.rim)
-		if Rect2(w.p.x - 15, w.p.y - 34, 30, 34).intersects(pl.hurtbox()):
+		if w.t > 0.14 and Rect2(w.p.x - 15, w.p.y - 34, 30, 34).intersects(pl.hurtbox()):
 			pl.hurt(1, w.p.x - w.d * 10)
 	waves = waves.filter(func(w: Dictionary) -> bool: return w.t < 2.2 and not grid.solid_px(w.p.x, w.p.y - 10) and grid.solid_px(w.p.x, w.p.y + 10))
 
@@ -994,7 +994,7 @@ func _draw_shots() -> void:
 				if s.t < 10.0:
 					n.draw_line(Vector2(p.x, p.y), Vector2(p.x, s.floor), Color(1.0, 0.45, 0.35, 0.25), 3.0)
 					Ink.blob(n, Ink.oval(Vector2(p.x, s.floor), 46 * minf(1.0, s.t * 2.2), 7, 0.0, 20), Color(1.0, 0.35, 0.3, 0.5))
-				var j := sin(s.t * 50) * 2.0 if s.t < 0.55 else 0.0
+				var j := sin(s.t * 50) * 2.0 if s.t < 0.68 else 0.0
 				Ink.blob(n, PackedVector2Array([p + Vector2(-42 + j, 0), p + Vector2(-42 + j, -38), p + Vector2(-20 + j, -48), p + Vector2(-16 + j, -84), p + Vector2(16 + j, -84), p + Vector2(20 + j, -48), p + Vector2(42 + j, -38), p + Vector2(42 + j, 0)]), Color("b0343f"), Foe.LINE, 3.0)
 				n.draw_rect(Rect2(p.x - 34 + j, p.y - 30, 68, 24), Color("ffd0a0"), false, 3.0)
 				for k in 4:
