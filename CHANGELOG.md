@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.227: Screen shake (iteration)
+- **Screen shake:** the view shakes on Lightning strikes, thunderstorm bolts, big finishing blows (the ones that send bodies flying) and hits on your Throne (gently, scaled by the damage). Things far from where you're looking shake it less or not at all. It fades out in well under a second.
+- **Options:** "Screen shake" tick box to turn it off.
+
 ## v0.4.226: Bodies bowl over their friends (iteration)
 - **Bodies bowl over their friends:** a body flung hard (by Lightning, a Cyclops or a big Zeus hit) knocks down units of its own side in its path. They're stunned for 0.8 seconds and take a little damage, more the faster the body flies. Blasting the front raider of a pack into the ones behind now buys you a moment.
 - **Options:** new "Ragdolls" tick box (on by default) to switch the flying bodies off.

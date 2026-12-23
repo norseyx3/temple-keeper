@@ -236,6 +236,7 @@ func _run() -> void:
 	_gods(main)
 	_flee_sight(main)
 	_door_turn(main)
+	_shake(main)
 	await _ragdoll(main)
 	_net_mirror(main)
 	await _tutorial(main)
@@ -529,7 +530,7 @@ func _rival_faith() -> void:
 	await frames(1)
 	var opts := Settings.make_panel(Callable())
 	root.add_child(opts)
-	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 9, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
+	check(opts.find_children("*", "HSlider", true, false).size() == 5 and opts.find_children("*", "CheckBox", true, false).size() == 10, "Options panel has volume, music, stand-in music, brightness, interface size, camera speed, edge scroll, numbers, fullscreen and unlock-all")
 	opts.queue_free()
 	var saved_vol: float = Settings.volume
 	Settings.volume = 0.0
@@ -2228,6 +2229,21 @@ func _ragdoll(main) -> void:
 			r2.queue_free()
 		Models.dir_override = ""
 		Models.clear_cache()
+
+func _shake(main) -> void:
+	## v0.4.227: big moments shake the view; far away ones less; it can be switched off.
+	main.rig.trauma = 0.0
+	main.rig.shake(0.5, main.rig.position)
+	check(main.rig.trauma > 0.45, "A Lightning strike in view shakes the screen")
+	var near: float = main.rig.trauma
+	main.rig.trauma = 0.0
+	main.rig.shake(0.5, main.rig.position + Vector3(200, 0, 0))
+	check(main.rig.trauma < near * 0.1, "One far off-screen barely does")
+	Settings.screen_shake = false
+	main.rig.shake(0.5, main.rig.position)
+	check(main.rig.trauma < near * 0.1, "Screen shake can be switched off")
+	Settings.screen_shake = true
+	main.rig.trauma = 0.0
 
 func _door_turn(main) -> void:
 	## v0.4.219: a doorway's threshold runs across the passage.

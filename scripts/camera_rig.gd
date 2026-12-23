@@ -7,6 +7,17 @@ var camera: Camera3D
 var zoom := Config.CAMERA_ZOOM_DEFAULT
 var _yaw := 0.0
 var bounds := Rect2(0, 0, Config.MAP_W, Config.MAP_H)
+var trauma := 0.0      # screen shake, 0..1, fades out (v0.4.227)
+var _shake_t := 0.0
+
+## Shakes the view: amount 0..1, weaker the further `at` is from what you're looking at.
+func shake(amount: float, at := Vector3.INF) -> void:
+	if not Settings.screen_shake:
+		return
+	if at != Vector3.INF:
+		var d := Vector2(at.x - position.x, at.z - position.z).length()
+		amount *= clampf(1.0 - d / (zoom * 1.6), 0.0, 1.0)
+	trauma = minf(1.0, trauma + amount)
 
 
 func _ready() -> void:
@@ -49,6 +60,8 @@ func _process(delta: float) -> void:
 		turn -= 1.0
 	_yaw += turn * deg_to_rad(Config.CAMERA_ROTATE_SPEED) * delta
 	rotation.y = _yaw
+	trauma = maxf(0.0, trauma - delta * 1.6)
+	_shake_t += delta
 	_place_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -67,3 +80,7 @@ func _place_camera() -> void:
 	var pitch := deg_to_rad(Config.CAMERA_PITCH_DEG)
 	camera.position = Vector3(0, sin(pitch) * zoom, cos(pitch) * zoom)
 	camera.rotation = Vector3(-pitch, 0, 0)
+	if trauma > 0.0:
+		var k := trauma * trauma * 0.025 * zoom
+		camera.position += Vector3(sin(_shake_t * 47.0) * k, sin(_shake_t * 53.0 + 1.3) * k * 0.6, 0)
+		camera.rotation.z = sin(_shake_t * 41.0 + 0.7) * trauma * trauma * 0.02

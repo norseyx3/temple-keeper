@@ -323,6 +323,8 @@ func spawn_follower(kind: int, c: Vector2i) -> Follower:
 func _on_unit_died(u: Unit) -> void:
 	Sfx.unit(u, "die", "death", -3.0)
 	Ragdoll.spawn(u, self)
+	if Ragdoll.power_of(u) > 0.6:
+		rig.shake(0.2 * Ragdoll.power_of(u), u.position)   # a big finishing blow lands with a thump
 	hand.erase(u)
 	if u == zeus:
 		_zeus_died()
@@ -874,6 +876,7 @@ func damage_throne(n: float) -> void:
 	if Blessings.has("aegis"):
 		n *= 0.75
 	throne_hp = maxf(0.0, throne_hp - n)
+	rig.shake(clampf(n / 150.0, 0.03, 0.3), GameMap.cell_to_world(map.throne_cells[4]))
 	if _throne_alarm <= 0.0:
 		_throne_alarm = 15.0
 		Sfx.ui("alarm")
@@ -984,6 +987,7 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 				damage_rival_throne(Config.LIGHTNING_DAMAGE * Config.LIGHTNING_THRONE_FACTOR)
 			Effects.lightning(self, at)
 			Sfx.at("lightning", at)
+			rig.shake(0.55, at)
 		Powers.SUMMON:
 			if not map.is_owned(c):
 				return false
@@ -3282,6 +3286,7 @@ func storm_bolt() -> Enemy:
 	e.take_damage(Config.LIGHTNING_DAMAGE * Config.STORM_BOLT_DAMAGE)
 	Effects.lightning(self, e.position)
 	Sfx.at("lightning", e.position, -4.0)
+	rig.shake(0.3, e.position)
 	return e
 
 func start_weather(w: String) -> void:
