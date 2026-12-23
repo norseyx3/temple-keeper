@@ -305,6 +305,13 @@ func _run() -> void:
 		check(int(Sfx.current.custom.get("drip", 0)) == 1, "A recorded sound replaces the stand-in without a restart")
 		check(Recorder.clear("drip"), "A recording can be deleted from the Sound Test")
 		check(int(Sfx.current.custom.get("drip", 0)) == 0, "Deleting a recording brings the stand-in back")
+	# v0.4.295: everyone has a name, different from the others while names last.
+	var named := {}
+	for nf in main.followers:
+		if is_instance_valid(nf):
+			named[nf.given_name] = true
+	check(main.followers.size() > 0 and not named.has("") and named.size() == mini(main.followers.size(), Config.FOLLOWER_NAMES.size()), "Followers have their own names (%s)" % ", ".join(named.keys().slice(0, 4)))
+	check(main.followers[0].display_name().contains(" the "), "A follower is called by name: %s" % main.followers[0].display_name())
 	Follower.quirk_chance = 1.0
 	var qf: Follower = main.spawn_follower(Follower.Kind.HOPLITE, main.map.throne_cells[4] + Vector2i(0, 3))
 	check(Follower.QUIRKS.has(qf.quirk) and qf.quirk_text() != "", "New followers can arrive with a quirk (%s)" % qf.quirk)

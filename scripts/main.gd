@@ -2194,11 +2194,14 @@ func promote_supplicant(s: Follower) -> bool:
 	announce("A devoted Supplicant has become a %s." % f.kind_name(), Color(0.8, 0.95, 0.7), f.position)
 	return true
 
+func _who(f: Follower) -> String:
+	return f.display_name() if f.given_name != "" or f.hero_name != "" else "A " + f.kind_name()
+
 func follower_left(f: Follower) -> void:
 	if not f.dead:
-		announce("A %s has lost faith and left." % f.kind_name(), Color(1.0, 0.6, 0.4))
-	else:
-		announce("A %s has died." % f.kind_name(), Color(1.0, 0.4, 0.4))
+		announce("%s has lost faith and left." % _who(f), Color(1.0, 0.6, 0.4))
+	elif f.hero_name == "":   # heroes get their own message
+		announce("%s has died." % _who(f), Color(1.0, 0.4, 0.4))
 	hand.erase(f)
 	followers.erase(f)
 	map.free_bed(f)

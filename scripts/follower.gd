@@ -37,6 +37,7 @@ var _kite_cd := 0.0
 var post := NONE          # Sentry Post tile this follower was dropped on (v0.4.78)
 var guarding := false
 var hero_name := ""
+var given_name := ""   # everyday name, e.g. Nikias (v0.4.295)
 var kills := 0   # foes this follower finished off (v0.4.263)
 ## A little personality (v0.4.281): about half of followers get one quirk.
 const QUIRKS := {
@@ -77,6 +78,8 @@ const CREST_COLORS := [Color(0.75, 0.15, 0.12), Color(0.85, 0.4, 0.1), Color(0.9
 func _ready() -> void:
 	if quirk == "none":
 		quirk = QUIRKS.keys()[randi() % QUIRKS.size()] if randf() < quirk_chance else ""
+	if given_name == "":
+		given_name = pick_name(game.followers if game != null and "followers" in game else [])
 	speed = KINDS[kind]["speed"] * (1.1 if quirk == "swift" else 1.0)
 	var st: Array = KINDS[kind]["stats"]
 	set_stats(st[0], st[1], st[2], st[3])
@@ -795,7 +798,19 @@ func quirk_text() -> String:
 	return "" if quirk == "" or quirk == "none" else "%s: %s" % QUIRKS[quirk]
 
 func display_name() -> String:
-	return hero_name + " (" + kind_name() + ")" if hero_name != "" else kind_name()
+	if hero_name != "":
+		return hero_name + " (" + kind_name() + ")"
+	return given_name + " the " + kind_name() if given_name != "" else kind_name()
+
+## A name nobody in the temple has yet, if one is left.
+static func pick_name(others: Array) -> String:
+	var used := {}
+	for o in others:
+		if o is Follower:
+			used[o.given_name] = true
+	var free: Array = Config.FOLLOWER_NAMES.filter(func(n): return not used.has(n))
+	var pool: Array = free if not free.is_empty() else Config.FOLLOWER_NAMES
+	return pool[randi() % pool.size()]
 
 var _blows := 0
 

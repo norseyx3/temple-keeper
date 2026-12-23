@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.295: Followers have names (iteration)
+- **Followers have names:** every follower now arrives with a Greek name, like *Nikias the Hoplite* or *Theano the Oracle*. No two share a name until all 60 are used. You see it when you hover or pick one up, and the messages say who left or died ("Nikias the Hoplite has died."). Names are kept in saves. Heroes still get their grand hero names.
+
 ## v0.4.294: Delete a recording (iteration)
 - **Delete a recording:** every sound and voice line in the Sound Test now has an **x** button. Click it twice to delete your recording, and the stand-in (or your older file) plays again. Only .wav files can be deleted this way, so a file you made elsewhere as .ogg or .mp3 is safe.
 - The Sound Test no longer scrolls sideways: long voice lines wrap instead. Voice lines you haven't recorded say "not yet", and the note at the top explains Rec and x.

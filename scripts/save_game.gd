@@ -28,7 +28,7 @@ static func capture(g) -> Dictionary:
 			if g.hand.has(f):
 				p = g.zeus.position if not g.zeus.dead else GameMap.cell_to_world(m.throne_cells[7])
 			followers.append({"kind": f.kind, "x": p.x, "z": p.z, "hp": f.hp, "xp": f.xp, "level": f.level,
-				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed, "post": [f.post.x, f.post.y], "hero": f.hero_name, "kills": f.kills, "quirk": f.quirk})
+				"hunger": f.hunger, "energy": f.energy, "mood": f.mood, "armed": f.armed, "post": [f.post.x, f.post.y], "hero": f.hero_name, "kills": f.kills, "quirk": f.quirk, "name": f.given_name})
 	var enemies := []
 	for e in g.enemies:
 		if is_instance_valid(e) and not e.dead:
@@ -236,6 +236,8 @@ static func apply(g, d: Dictionary) -> void:
 		u.set_bound(bool(a.get("bound", false)))
 	for f in d["followers"]:
 		var u: Follower = g.spawn_follower(int(f["kind"]), Vector2i.ZERO)
+		if f.has("name"):
+			u.given_name = str(f["name"])
 		if f.has("quirk"):
 			u.quirk = str(f["quirk"])
 			u.speed = Follower.KINDS[u.kind]["speed"] * (1.1 if u.quirk == "swift" else 1.0)

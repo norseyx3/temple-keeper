@@ -89,6 +89,13 @@ const STORM_STRIKE_SHARE := 0.5   # ...for half his damage (v0.4.79)
 const HERO_BONUS := 0.1           # Heroes (top-level followers): +10% health and damage (v0.4.80)
 const HERO_NAMES := ["Theron", "Kallias", "Myrrine", "Lysandra", "Damon", "Xanthe", "Nikandros", "Phaidra",
 	"Arkas", "Eudora", "Timon", "Ione", "Kleon", "Thaleia", "Melanthe", "Doros", "Chloris", "Iason", "Peleia", "Stratos"]
+## Everyday names for followers (v0.4.295). Heroes keep their own list above.
+const FOLLOWER_NAMES := ["Agathon", "Alexis", "Ariston", "Bion", "Chares", "Demetra", "Dion", "Elpis", "Eirene", "Glauke",
+	"Hermon", "Hipparchia", "Ismene", "Kallisto", "Korinna", "Kritias", "Leander", "Lykos", "Melissa", "Menon",
+	"Nikias", "Nysa", "Pherenike", "Philon", "Phoibe", "Praxilla", "Sophron", "Telesilla", "Thales", "Theano",
+	"Thrasos", "Xenia", "Zenon", "Aspasia", "Brasidas", "Charis", "Dorkas", "Euphro", "Gorgo", "Hagnon",
+	"Iris", "Kimon", "Lampito", "Mnason", "Myron", "Neaira", "Olympias", "Pasion", "Rhode", "Sappho",
+	"Sosias", "Thais", "Tyche", "Ammia", "Delphis", "Erinna", "Hylas", "Kydippe", "Lais", "Orion"]
 const HERO_EPITHETS := ["the Unbroken", "Bronzehand", "of the Long Spear", "Stormborn", "the Watchful",
 	"Tidebane", "the Steadfast", "Oakheart", "the Bright", "Thunder-Blessed", "the Patient", "Shieldwall"]
 const LOST_BAND_KINDS := [2, 0]   # Follower kinds of the lost pilgrim bands (Archer, Hoplite)...
