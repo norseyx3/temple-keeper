@@ -89,7 +89,9 @@ func _show() -> void:
 	_cam_start = main.rig.position if main and main.rig else Vector3.ZERO
 	_log_start = main.command_count if main else 0
 	_voice.stop()
-	var v := Sfx.load_file("res://art/voice/tutorial_" + str(s[0]))
+	var v := Sfx.load_file("user://voice/tutorial_" + str(s[0]))
+	if v == null:
+		v = Sfx.load_file("res://art/voice/tutorial_" + str(s[0]))
 	if v:
 		_voice.stream = v
 		_voice.volume_db = Settings.volume_db() - Config.SFX_VOLUME_DB

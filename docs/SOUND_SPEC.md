@@ -8,6 +8,8 @@ says "yours" or "stand-in".
 
 
 **Record right in the game (v0.4.292):** title screen > Sound Test has a red **Rec** button on every sound. Click it, make the sound into your microphone, click **Stop** (6 seconds at most). It's saved at once as `art/sounds/<name>.wav` (or in your user folder in an exported build) and plays from then on: press Play to hear it. Recording silence keeps the old sound. To redo one, record it again; to go back to the stand-in, delete the file.
+
+**Voice lines too (v0.4.293):** below the sounds, the Sound Test lists every spoken line (Poseidon, Zeus, tutorial) with its text. Click **Rec**, read the line, click **Stop** (20 seconds at most). It's saved as `art/voice/<name>.wav`.
 ## Where files go
 
 | What | Folder | Name |

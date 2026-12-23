@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.292"
+const VERSION := "v0.4.293"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -853,6 +853,56 @@ func sound_test_panel(on_close: Callable) -> PanelContainer:
 		row.add_child(rec)
 		row.move_child(rec, 1)
 		list.add_child(row)
+	# Voice lines (v0.4.293): read the line, record it, hear it back.
+	var head3 := Label.new()
+	head3.text = "Voice lines"
+	head3.add_theme_font_size_override("font_size", 20)
+	UiArt.titled(head3)
+	list.add_child(head3)
+	var lines: Array = []
+	for ev in RivalLines.LINES:
+		for i in RivalLines.LINES[ev].size():
+			lines.append(["poseidon_%s_%d" % [ev, i + 1], "Poseidon: " + RivalLines.LINES[ev][i]])
+	for ev in RivalLines.ZEUS:
+		for i in RivalLines.ZEUS[ev].size():
+			lines.append(["zeus_%s_%d" % [ev, i + 1], "Zeus: " + RivalLines.ZEUS[ev][i]])
+	for st in Tutorial.STEPS:
+		lines.append(["tutorial_" + str(st[0]), "Tutorial: " + str(st[1])])
+	for ln in lines:
+		var vname: String = ln[0]
+		var have := Sfx.load_file("user://voice/" + vname) != null or Sfx.load_file("res://art/voice/" + vname) != null
+		var vrow := _test_row(vname, ln[1], have, func():
+			var st := Sfx.load_file("user://voice/" + vname)
+			if st == null:
+				st = Sfx.load_file("res://art/voice/" + vname)
+			if st:
+				var pl := AudioStreamPlayer.new()
+				pl.stream = st
+				add_child(pl)
+				pl.finished.connect(pl.queue_free)
+				pl.play())
+		var vl: Label = vrow.get_child(vrow.get_child_count() - 1)
+		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vl.custom_minimum_size = Vector2(300, 0)
+		var vrec := Button.new()
+		vrec.text = "Rec"
+		vrec.focus_mode = Control.FOCUS_NONE
+		vrec.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
+		vrec.tooltip_text = "Read the line into your microphone (up to 20 seconds). Click again to stop."
+		vrec.pressed.connect(func():
+			var r := Recorder.ensure(self)
+			if r.recording == vname:
+				var saved := r.stop()
+				vrec.text = "Rec"
+				note.text = ("Saved %s." % saved) if saved != "" else "Nothing was recorded. Is a microphone plugged in and allowed?"
+			elif r.recording == "":
+				if r.start(vname, "voice"):
+					vrec.text = "Stop"
+					note.text = "Recording \"%s\"... click Stop when done." % vname)
+		vrow.add_child(vrec)
+		vrow.move_child(vrec, 1)
+		list.add_child(vrow)
 	var close := _button("Back")
 	close.pressed.connect(func():
 		Music.play_mood("title", true)

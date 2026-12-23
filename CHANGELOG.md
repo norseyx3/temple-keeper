@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.293: Record voice lines (iteration)
+- **Record voice lines in the game:** the Sound Test now lists every spoken line (Poseidon's taunts, Zeus's lines and the tutorial steps) with the words to read. Click **Rec**, read it into your microphone, click **Stop** (20 seconds at most). It's saved as `art/voice/<name>.wav` and used in the game from then on. Press **Play** to hear what you recorded.
+
 ## v0.4.292: Record sounds in the game (iteration)
 - **Record sounds in the game:** the Sound Test (title screen) now has a red **Rec** button beside every sound. Click it, make the sound into your microphone, click **Stop** (6 seconds at most), and it's saved straight away as `art/sounds/<name>.wav` and used from then on, no restart needed. Recording only silence keeps the old sound. In an exported build the file goes to your user folder instead. SOUND_SPEC.md explains it.
 

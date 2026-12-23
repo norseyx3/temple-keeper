@@ -72,7 +72,9 @@ static func _speak(game: Node, who: String, table: Dictionary, event: String, co
 	if game.has_method("announce"):
 		game.announce("%s: \"%s\"" % [who.capitalize(), line], color)
 	# Hya's recording, if there is one: art/voice/<who>_<event>_<n>.ogg (n counts from 1).
-	var v := Sfx.load_file("res://art/voice/%s_%s_%d" % [who, event, i + 1])
+	var v := Sfx.load_file("user://voice/%s_%s_%d" % [who, event, i + 1])
+	if v == null:
+		v = Sfx.load_file("res://art/voice/%s_%s_%d" % [who, event, i + 1])
 	if v:
 		var player := AudioStreamPlayer.new()
 		player.stream = v

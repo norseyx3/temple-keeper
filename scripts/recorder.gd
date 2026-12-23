@@ -37,17 +37,21 @@ func _ready() -> void:
 	_mic.bus = BUS
 	add_child(_mic)
 
-static func folder() -> String:
-	return "res://art/sounds/" if not OS.has_feature("template") else "user://sounds/"
+var _kind := "sounds"
 
-func start(sound_name: String) -> bool:
+static func folder(kind := "sounds") -> String:
+	return ("res://art/%s/" % kind) if not OS.has_feature("template") else ("user://%s/" % kind)
+
+## kind: "sounds" (effects) or "voice" (spoken lines, v0.4.293).
+func start(sound_name: String, kind := "sounds") -> bool:
+	_kind = kind
 	if recording != "" or _effect == null:
 		return false
 	if not _mic.playing:
 		_mic.play()
 	_effect.set_recording_active(true)
 	recording = sound_name
-	_left = MAX_SECONDS
+	_left = MAX_SECONDS if kind == "sounds" else 20.0   # spoken lines can run longer
 	return true
 
 ## Stops and saves. Returns the saved path, or "" if nothing was recorded.
@@ -61,11 +65,11 @@ func stop() -> String:
 	_mic.stop()
 	if wav == null or wav.data.size() < 512 or _peak(wav) < 0.02:
 		return ""   # nothing, or only silence: keep whatever was there
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder()))
-	var path := folder() + n + ".wav"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder(_kind)))
+	var path := folder(_kind) + n + ".wav"
 	if wav.save_to_wav(ProjectSettings.globalize_path(path)) != OK:
 		return ""
-	if is_instance_valid(Sfx.current):
+	if is_instance_valid(Sfx.current) and _kind == "sounds":
 		Sfx.current.reload(n)
 	return path
 
