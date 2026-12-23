@@ -1645,6 +1645,7 @@ func make_wish(who: Follower = null) -> bool:
 			base = map.room_cells(Rooms.GROVE).size()
 			text = "wishes the Olive Grove were bigger (4 more tiles)"
 	wish = {"who": who, "kind": k, "text": text, "left": Config.WISH_TIME, "base": base}
+	who._show_need()
 	announce("%s %s." % [who.display_name(), text], Color(0.95, 0.85, 1.0), who.position)
 	return true
 
@@ -1691,11 +1692,19 @@ func _tick_wishes(delta: float) -> void:
 		announce("%s's wish went unanswered." % who.display_name(), Color(0.7, 0.7, 0.75))
 		wish = {}
 
+func focus_wish() -> bool:
+	if wish.is_empty() or not is_instance_valid(wish["who"]):
+		return false
+	var who: Follower = wish["who"]
+	rig.position = Vector3(who.position.x, 0, who.position.z)
+	Effects.ring(self, who.position, 1.2, Color(1.0, 0.85, 1.0, 0.9))
+	return true
+
 func wish_line() -> String:
 	if wish.is_empty() or not is_instance_valid(wish["who"]):
 		return ""
 	var t := int(wish["left"])
-	return "Wish: %s %s (%d:%02d left)" % [wish["who"].given_name if wish["who"].given_name != "" else wish["who"].display_name(), wish["text"], t / 60, t % 60]
+	return "Wish: %s %s (%d:%02d left, click to find)" % [wish["who"].given_name if wish["who"].given_name != "" else wish["who"].display_name(), wish["text"], t / 60, t % 60]
 
 var _friend_t := Config.FRIEND_EVERY
 

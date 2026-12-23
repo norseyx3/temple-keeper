@@ -106,6 +106,11 @@ func setup(g: Node) -> void:
 	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a wish can be long (v0.4.300)
 	_status.custom_minimum_size.x = 10
+	_status.mouse_filter = Control.MOUSE_FILTER_STOP
+	_status.gui_input.connect(func(e: InputEvent):
+		# Click the panel's status lines to find the follower with a wish (v0.4.301).
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and game.has_method("focus_wish"):
+			game.focus_wish())
 	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 

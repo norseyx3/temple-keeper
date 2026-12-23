@@ -342,6 +342,8 @@ func _run() -> void:
 	# v0.4.300 wishes
 	var wf: Follower = main.followers[0]
 	check(main.make_wish(wf) and main.wish_line().begins_with("Wish: "), "A follower makes a wish: %s" % main.wish_line())
+	main.rig.position = Vector3.ZERO
+	check(main.focus_wish() and main.rig.position.distance_to(Vector3(wf.position.x, 0, wf.position.z)) < 0.01, "Clicking the wish finds who made it")
 	main.wish["kind"] = "visit"
 	main.zeus.position = wf.position
 	var wfaith: float = main.faith
