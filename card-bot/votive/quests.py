@@ -20,7 +20,7 @@ class Quest:
 TABLE = (
     (Quest("draw", 2, "Draw twice"), Quest("draw", 3, "Draw three times"), Quest("found", 1, "Find a card you have never had")),
     (Quest("pack", 1, "Open a pack"), Quest("offer", 3, "Offer three cards"), Quest("rare", 1, "Get a Heroic card or better")),
-    (Quest("trial", 1, "Pass a trial step"), Quest("trial", 2, "Pass two trial steps"), Quest("fight", 3, "Fight three times, win or lose"),
+    (Quest("trial", 1, "Pass a trial step"), Quest("trial", 2, "Pass two trial steps"), Quest("fight", 3, "Fight three contests, win or lose"),
      Quest("strike", 1, "Strike the server's boss")),
 )
 

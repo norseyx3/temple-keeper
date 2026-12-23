@@ -133,6 +133,31 @@ def card_image(card: Card, serial: int | None = None, finish: str = "plain", sta
     return im
 
 
+def album_page(slots: list[tuple[Card, tuple[int, str, int] | None]]) -> Image.Image:
+    """Every card of one mythology: found ones in colour, the rest in shadow.
+
+    Each slot is a card with the (serial, finish, stars) to show, or None.
+    """
+    w, h = 200, 281
+    out = []
+    for card, best in slots:
+        if best:
+            out.append(card_image(card, *best).resize((w, h), Image.LANCZOS))
+            continue
+        im = _face(card, "plain", True).resize((w, h), Image.LANCZOS)
+        alpha = im.getchannel("A")
+        dark = Image.blend(ImageOps.grayscale(im).convert("RGB"), Image.new("RGB", (w, h), (24, 19, 38)), 0.78)
+        ImageDraw.Draw(dark).rectangle((14, 184, w - 14, h - 14), fill=(24, 19, 38))
+        ImageDraw.Draw(dark).text((w / 2, 224), "?", font=font("title", 44), fill=(120, 108, 150), anchor="mm")
+        dark = dark.convert("RGBA")
+        dark.putalpha(alpha)
+        out.append(dark)
+    sheet = Image.new("RGBA", (6 * w + 5 * 10, -(-len(out) // 6) * (h + 10) - 10))
+    for i, im in enumerate(out):
+        sheet.paste(im, (i % 6 * (w + 10), i // 6 * (h + 10)))
+    return sheet
+
+
 def riddle_image(card: Card, finish: str) -> Image.Image:
     """The card with its name and title left out."""
     return _face(card, finish, True).copy()

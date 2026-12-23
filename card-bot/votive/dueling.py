@@ -11,7 +11,7 @@ from . import render
 from .boss import OLD_ENEMY, REST, STRIKE_WAIT
 from .cards import PANTHEONS
 from .collecting import my_card, pick_copy
-from .contest import BOONS, TEAM_WEIGHT, Contest, Fighter, Round, choose, guardian, weight
+from .contest import BOONS, TEAM_WEIGHT, Climb, Contest, Fighter, Round, choose, weight
 from .game import Game, GameError
 from .ui import GEMS, STAT_ICON, Button, View, copy_line, embed, paint, stats_line
 
@@ -63,6 +63,8 @@ class ContestView(View):
             e.description = f"{done}\n\n{self.result}"
         else:
             now = f"**Round {c.number + 1} is a contest of {STAT_ICON[c.stat]} {c.stat.title()}.** Highest number wins."
+            if c.foreseen and c.number < len(c.stats) - 1:
+                now += "\nStill to come: " + ", ".join(f"{STAT_ICON[x]} {x.title()}" for x in c.stats[c.number + 1:])
             if self.players[1] is not None:
                 ready = [self.names[s] for s in (0, 1) if c.picks[s] is not None]
                 now += f"\n{ready[0]} has chosen." if ready else "\nBoth players choose in secret."
@@ -132,6 +134,58 @@ class ContestView(View):
         if self.message:
             try:
                 await self.message.edit(embed=self.embed(), view=self)
+            except discord.HTTPException:
+                pass
+
+
+class ClimbView(ContestView):
+    """A contest on the trials. Winning brings a choice of gifts and the next step."""
+    def __init__(self, cog: "Dueling", climb: Climb, contest: Contest, user: discord.abc.User, foe: str, finish):
+        self.cog, self.climb, self.user = cog, climb, user
+        super().__init__(contest, (user.id, None), (user.display_name, foe), cog.rng, finish, f"Trial, step {climb.step}")
+
+    def embed(self) -> discord.Embed:
+        e = super().embed()
+        if self.climb.taken:
+            e.set_footer(text="Gifts: " + ", ".join(g.name for g in self.climb.taken[-12:]))
+        return e
+
+    async def end(self):
+        self.result = self.finish(self.contest.winner)
+        self.clear_items()
+        if self.contest.winner != 0:
+            self.stop()
+            return
+        gifts = self.climb.offers(self.rng)
+        self.result += "\n\n" + "\n".join(f"**{g.name}**: {g.text}" for g in gifts)
+        for g in gifts:
+            self.add_item(Button(g.name, self.taker(g), discord.ButtonStyle.success))
+        self.add_item(Button("Stop here", self.leave))
+
+    def taker(self, gift):
+        async def take(interaction: discord.Interaction):
+            if self.is_finished():
+                raise GameError("You have already chosen.")
+            self.stop()
+            self.climb.take(gift)
+            await interaction.response.defer()
+            view, file = await self.cog.trial_step(self.climb, self.user)
+            view.message = interaction.message
+            await interaction.edit_original_response(embed=view.embed(), attachments=[file], view=view)
+        return take
+
+    async def leave(self, interaction: discord.Interaction):
+        self.stop()
+        self.clear_items()
+        await interaction.response.edit_message(embed=self.embed(), view=self)
+
+    async def on_timeout(self):
+        if not self.result:
+            await super().on_timeout()
+        elif self.message:
+            self.clear_items()
+            try:
+                await self.message.edit(view=self)
             except discord.HTTPException:
                 pass
 
@@ -263,19 +317,22 @@ class Dueling(commands.Cog):
         if standing:
             view.message = message
 
-    @app_commands.command(description="Climb the trials against guardians for obols, five tries a day")
+    @app_commands.command(description="Climb the trials. A climb goes on until you lose or stop, three climbs a day")
     async def trial(self, interaction: discord.Interaction):
         uid = interaction.user.id
-        mine = self.fighters(uid)
-        step = self.game.begin_trial(uid)
+        climb = Climb(self.fighters(uid), self.game.begin_trial(uid))
         await interaction.response.defer()
-        name, foes = guardian(self.game.cards, step, self.rng)
+        view, file = await self.trial_step(climb, interaction.user)
+        view.message = await interaction.followup.send(embed=view.embed(), file=file, view=view, wait=True)
+
+    async def trial_step(self, climb: Climb, user: discord.abc.User) -> tuple[ContestView, discord.File]:
+        name, contest = climb.next_contest(self.game.cards, self.rng)
+        the = name if name.startswith("Champion") else f"The {name}"
 
         def finish(winner):
-            earned = self.game.end_trial(uid, step, winner == 0)
-            return (f"**You pass step {step}** and earn {earned} obols." if winner == 0
-                    else f"**The {name} holds the way.** You earn {earned} obols for trying.")
-        view = ContestView(Contest.start(mine, foes, self.rng), (uid, None), (interaction.user.display_name, f"The {name}"),
-                           self.rng, finish, f"Trial, step {step}")
-        file = await paint(lambda: team_picture(mine, foes), "teams.webp")
-        view.message = await interaction.followup.send(embed=view.embed(), file=file, view=view, wait=True)
+            earned = self.game.end_trial(user.id, climb.step, winner == 0)
+            if winner == 0:
+                return f"**You pass step {climb.step}** and earn {earned} obols. Take a gift and climb on, or stop here."
+            return f"**{the} holds the way.** The climb ends on step {climb.step}. You earn {earned} obols for trying."
+        view = ClimbView(self, climb, contest, user, the, finish)
+        return view, await paint(lambda: team_picture(*contest.teams), "teams.webp")

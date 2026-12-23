@@ -6,7 +6,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from . import render
-from .cards import PANTHEONS, RARITIES
+from .cards import FINISHES, PANTHEONS, RARITIES
 from .game import DAY, DRAW_OPEN, PACK_PRICE, PANTHEON_PACK_PRICE, SET_REWARD, STAR_COST, Copy, Draw, Game, GameError
 from .feats import FEATS
 from .quests import ALL_DONE_REWARD, QUEST_REWARD
@@ -111,6 +111,41 @@ class OfferView(View):
         await interaction.response.edit_message(embed=embed("Kept", "Nothing was offered."), view=None)
 
 
+class AlbumView(View):
+    """One picture page per mythology, chosen from a list."""
+    def __init__(self, game: Game, who: discord.abc.User, viewer: int, pantheon: str):
+        super().__init__(only={viewer})
+        self.game, self.who, self.at = game, who, pantheon
+        self.pick = discord.ui.Select(placeholder="Turn to another mythology")
+        self.pick.callback = self.turn
+        self.add_item(self.pick)
+
+    async def page(self) -> tuple[discord.Embed, discord.File]:
+        progress = self.game.progress(self.who.id)
+        self.pick.options = [discord.SelectOption(label=PANTHEONS.get(p, p.title()), value=p, description=f"{have} of {total} found", default=p == self.at)
+                             for p, (have, total, _) in progress.items()]
+        best: dict[str, Copy] = {}
+        for c in self.game.collection(self.who.id, self.at):
+            old = best.get(c.card.id)
+            if old is None or (c.stars, FINISHES.index(c.finish), -c.serial) > (old.stars, FINISHES.index(old.finish), -old.serial):
+                best[c.card.id] = c
+        cards = sorted(self.game.cards.pantheon(self.at), key=lambda c: (c.tier, c.name))
+        slots = [(c, (best[c.id].serial, best[c.id].finish, best[c.id].stars) if c.id in best else None) for c in cards]
+        file = await paint(lambda: render.album_page(slots), "album.webp")
+        have, total, done = progress[self.at]
+        e = embed(f"{self.who.display_name}'s album: {PANTHEONS.get(self.at, self.at.title())}")
+        e.set_image(url="attachment://album.webp")
+        gone = have - len(best)
+        e.set_footer(text=f"{have} of {total} found" + (f", {gone} no longer owned" if gone else "") + (". Set complete!" if done else ""))
+        return e, file
+
+    async def turn(self, interaction: discord.Interaction):
+        self.at = self.pick.values[0]
+        await interaction.response.defer()
+        e, file = await self.page()
+        await interaction.edit_original_response(embed=e, attachments=[file], view=self)
+
+
 class Collecting(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -176,6 +211,18 @@ class Collecting(commands.Cog):
         view = Pages(-(-len(copies) // PER_PAGE), page, interaction.user.id)
         await interaction.response.send_message(embed=page(0), view=view)
         view.message = await interaction.original_response()
+
+    @app_commands.command(description="See a mythology's cards as an album page, with gaps for the ones to find")
+    @app_commands.choices(mythology=PantheonChoice)
+    async def album(self, interaction: discord.Interaction, mythology: app_commands.Choice[str] | None = None, member: discord.User | None = None):
+        who = member or interaction.user
+        progress = self.game.progress(who.id)
+        # Without a choice, open at the fullest page that still has gaps.
+        at = mythology.value if mythology else max(progress, key=lambda p: (not progress[p][2], progress[p][0]))
+        view = AlbumView(self.game, who, interaction.user.id, at)
+        await interaction.response.defer()
+        e, file = await view.page()
+        view.message = await interaction.followup.send(embed=e, file=file, view=view, wait=True)
 
     @app_commands.command(description="See any card up close")
     @app_commands.autocomplete(name=any_card)

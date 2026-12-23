@@ -581,15 +581,15 @@ class Game:
                 self.db.execute("INSERT INTO team VALUES(?,?,?)", (uid, slot, copy.id))
         return copies
 
-    TRIALS_A_DAY = 5
+    TRIALS_A_DAY = 3
 
     def begin_trial(self, uid: int) -> int:
-        """Use one of today's tries. Returns the step being climbed, from 1."""
+        """Use one of today's climbs. Returns the step being climbed, from 1."""
         today = self.today
         user = self.user(uid)
         used = user["trial_used"] if user["trial_day"] == today else 0
         if used >= self.TRIALS_A_DAY:
-            raise Wait(f"You have used today's {self.TRIALS_A_DAY} trials. More come", (today + 1) * DAY)
+            raise Wait(f"You have used today's {self.TRIALS_A_DAY} climbs. More come", (today + 1) * DAY)
         self.db.execute("UPDATE users SET trial_day=?, trial_used=? WHERE id=?", (today, used + 1, uid))
         return user["trial"] + 1
 

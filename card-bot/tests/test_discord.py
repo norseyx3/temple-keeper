@@ -9,6 +9,7 @@ import pytest
 from votive import game as g
 from votive.boss import STRIKE_WAIT
 from votive.bot import Votive, invite_link
+from votive.contest import Climb
 from votive.dueling import ContestView
 from votive.game import Game, GameError, Pull
 
@@ -33,6 +34,9 @@ def check(content=None, embed=None, view=None, file=None, attachments=(), **kw):
         assert len(rows) <= 5
         for row in rows:
             for item in row["components"]:
+                if item["type"] == 3:
+                    assert 1 <= len(item["options"]) <= 25
+                    continue
                 assert item.get("label") and len(item["label"]) <= 80
     for f in [file, *attachments]:
         if f:
@@ -203,9 +207,36 @@ async def test_trial(bot):
     await run(bot, "team", a)
     before = bot.game.user(1)["obols"]
     view: ContestView = (await run(bot, "trial", a)).last["view"]
-    while not view.result:
-        await press(bot, view, 0, a)
+    for _ in range(80):
+        if not view.children:
+            break
+        ix = await press(bot, view, 0, a)  # plays a card, or takes the first gift
+        view = ix.last["view"]
+    assert not view.children and "holds the way" in view.result
     assert bot.game.user(1)["obols"] > before
+
+
+async def test_stopping_a_climb(bot):
+    bot.game.set_team(1, [c.id for c in own(bot, 1, "crocodile", "scarab", "zeus")])
+    dueling = bot.get_cog("Dueling")
+    view, _ = await dueling.trial_step(Climb(dueling.fighters(1), 1), Person(1))
+    view.contest.score = [2, 0]
+    view.contest.stats = view.contest.stats[:0]
+    await view.end()
+    assert len(view.children) == 4
+    await press(bot, view, 3, Person(1))
+    assert not view.children and bot.game.user(1)["trial"] == 1
+
+
+async def test_album(bot):
+    own(bot, 1, "zeus", "satyr", "satyr")
+    ix = await run(bot, "album", Person(1))
+    assert "2 of 12 found" in ix.last["embed"].footer.text
+    view = ix.last["view"]
+    view.pick._values = ["norse"]
+    ix = Interaction(bot, Person(1))
+    await view.turn(ix)
+    assert "Norse" in ix.last["embed"].title
 
 
 async def test_duel(bot):

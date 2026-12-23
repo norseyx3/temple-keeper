@@ -237,7 +237,7 @@ async def test_a_session(world):
     await fake.command(1, "daily")
     replies, _ = await fake.command(1, "pack")
     assert "image" in newest(fake)["embeds"][0]
-    for name in ("collection", "sets", "profile", "top", "wish", "quests", "remind", "boss", "feats"):
+    for name in ("collection", "sets", "profile", "top", "wish", "quests", "remind", "boss", "feats", "album"):
         await fake.command(1, name)
     replies, _ = await fake.command(1, "card", name="Baba Yaga")
 
@@ -314,7 +314,9 @@ async def test_trade_and_duel(world):
 
     await fake.command(1, "trial")
     trial = newest(fake)
-    while fake.messages[trial["id"]]["components"]:
+    for _ in range(80):
+        if not fake.messages[trial["id"]]["components"]:
+            break
         t = fake.messages[trial["id"]]
         await fake.press(1, t, t["components"][0]["components"][0]["label"])
-    assert "step 1" in fake.messages[trial["id"]]["embeds"][0]["description"] or "holds the way" in fake.messages[trial["id"]]["embeds"][0]["description"]
+    assert "holds the way" in fake.messages[trial["id"]]["embeds"][0]["description"]

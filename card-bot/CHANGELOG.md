@@ -2,6 +2,12 @@
 
 Newest first. Times are UTC.
 
+## 0.7.0 (2026-12-23)
+
+- `/album`: a picture page for each mythology, with your cards in colour and shadows for the ones you still need.
+- The trials are now climbs. Each win offers three gifts, such as +1 Might for the whole team or silence for the next guardian's boons. Take one and go on, or stop. A climb lasts until you lose, and you get three a day instead of five single fights.
+- Every tenth step is held by a champion: one mythology's great god with two of its people.
+
 ## 0.6.0 (2026-12-23)
 
 - 48 new cards from four more mythologies: Korean, Filipino, Basque and Arthurian. That makes 192 cards from sixteen.

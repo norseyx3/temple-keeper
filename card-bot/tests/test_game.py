@@ -146,14 +146,14 @@ def test_team_rules(game):
 
 
 def test_trials_a_day(game, clock):
-    for _ in range(5):
+    for _ in range(3):
         step = game.begin_trial(1)
         game.end_trial(1, step, True)
-    assert game.user(1)["trial"] == 5
-    with pytest.raises(GameError, match="today's 5"):
+    assert game.user(1)["trial"] == 3
+    with pytest.raises(GameError, match="today's 3"):
         game.begin_trial(1)
     clock.now += g.DAY
-    assert game.begin_trial(1) == 6
+    assert game.begin_trial(1) == 4
 
 
 def test_leaderboard_by_server(game):
