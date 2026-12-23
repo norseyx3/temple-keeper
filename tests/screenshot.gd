@@ -362,6 +362,15 @@ func _run() -> void:
 		main.rig.position = GameMap.cell_to_world(rc)
 		main.rig.zoom = 6.0
 		main.cycle_speed()
+	if args.size() > 1 and args[1] == "hover":
+		var a = main.acolytes[0]
+		main.rig.position = Vector3(a.position.x, 0, a.position.z)
+		a.process_mode = Node.PROCESS_MODE_DISABLED
+		for i in 5:
+			await process_frame
+		Input.warp_mouse(main.rig.camera.unproject_position(a.position + Vector3(0, 0.4, 0)))
+		for i in 10:
+			await process_frame
 	if args.size() > 1 and args[1] == "history":
 		for i in 30:
 			main.announce("Test message number %d, a little longer so it wraps now and then." % i, Color(0.9, 0.85, 0.6))

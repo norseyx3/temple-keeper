@@ -21,6 +21,12 @@ const PATH := "user://challenges.json"
 
 static var current := ""   # set by the title screen; "" in the campaign
 
+## "day" is Today's temple: no rule changes, but a win records under the day's seed.
+static func record_key(game) -> String:
+	if current == "day":
+		return "day_%d" % int(game.map_seed)
+	return current
+
 static func rule(key: String, fallback = null):
 	if current == "" or not LIST.has(current):
 		return fallback
@@ -66,4 +72,4 @@ static func status_text(game) -> String:
 	var limit = rule("time_limit")
 	if limit != null:
 		return "%s: %d:%02d left" % [LIST[current]["name"], int(maxf(0.0, float(limit) - t)) / 60, int(maxf(0.0, float(limit) - t)) % 60]
-	return "Challenge: " + LIST[current]["name"]
+	return "Challenge: " + (LIST[current]["name"] if LIST.has(current) else "Today's temple")

@@ -959,7 +959,7 @@ func check_end() -> void:
 
 func _apply_challenge() -> void:
 	## A one-off challenge's rules (v0.4.266).
-	if Challenges.current == "":
+	if Challenges.current == "" or not Challenges.LIST.has(Challenges.current):
 		return
 	throne_hp = throne_max()
 	offerings = int(Challenges.rule("offerings", offerings))
@@ -971,9 +971,10 @@ func _apply_challenge() -> void:
 func _finish(r: String) -> void:
 	result = r
 	if r == "won" and Challenges.current != "" and get_tree().current_scene == self:
-		Challenges.record_win(Challenges.current, stats["time"])
-		Achievements.unlock("challenger", self)
-		if Challenges.records().size() >= Challenges.LIST.size():
+		Challenges.record_win(Challenges.record_key(self), stats["time"])
+		if Challenges.LIST.has(Challenges.current):
+			Achievements.unlock("challenger", self)
+		if Challenges.LIST.keys().all(func(k): return Challenges.records().has(k)):
 			Achievements.unlock("all_challenges", self)
 	if r == "won" and get_tree().current_scene == self and custom_map.is_empty() and map_seed == 0:   # not in tests
 		load("res://scripts/ui/title.gd").record_level_reached(level + 1)

@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.268"
+const VERSION := "v0.4.269"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -359,7 +359,35 @@ func challenges_panel(on_close: Callable) -> PanelContainer:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 12)
 	scroll.add_child(list)
+	# Today's temple (v0.4.269): a random map that's the same for everyone today.
+	var day := Time.get_date_dict_from_system()
+	var day_seed: int = int(day["year"]) * 10000 + int(day["month"]) * 100 + int(day["day"])
+	var drow := HBoxContainer.new()
+	drow.add_theme_constant_override("separation", 12)
+	var dcol := VBoxContainer.new()
+	dcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var dn := Label.new()
 	var rec := Challenges.records()
+	var dkey := "day_%d" % day_seed
+	dn.text = "Today's temple" + ("   (won in %d:%02d)" % [int(rec[dkey]) / 60, int(rec[dkey]) % 60] if rec.has(dkey) else "")
+	dn.add_theme_font_size_override("font_size", 18)
+	dn.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45) if rec.has(dkey) else Color(0.9, 0.88, 0.8))
+	UiArt.titled(dn)
+	dcol.add_child(dn)
+	var dd := Label.new()
+	dd.text = "A random map that's the same all day (seed %d). Share the seed and compare times with friends." % day_seed
+	dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dcol.add_child(dd)
+	drow.add_child(dcol)
+	var dplay := Button.new()
+	dplay.text = "Play"
+	dplay.custom_minimum_size = Vector2(90, 40)
+	dplay.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dplay.pressed.connect(func():
+		start(1, day_seed)
+		Challenges.current = "day")
+	drow.add_child(dplay)
+	list.add_child(drow)
 	for id in Challenges.LIST:
 		var info: Dictionary = Challenges.LIST[id]
 		var row := HBoxContainer.new()

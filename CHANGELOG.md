@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.269: Today's temple (iteration)
+- **Today's temple:** the Challenges screen now starts with a random map that's the same all day (its seed is the date). Your win time for the day is kept, so you can compare with friends playing the same map.
+
 ## v0.4.268: Hover ring (iteration)
 - **Hover ring:** a thin ring now shows on the floor under whoever the mouse is over, gold for your own people and red for foes (orange with the colour-blind option), so you can see what a click will pick up or attack in a crowd.
 
