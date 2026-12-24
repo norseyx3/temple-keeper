@@ -1,5 +1,17 @@
 # Hubris changelog
 
+## v0.17.0 (2026-12-24 05:20 UTC): Fifty
+- Six new champions, 50 in all.
+- Asag (tank), the fever demon of Sumer: a walking heap of boulders. Three of his stone sons run at foes, and his ultimate brings ten of them marching round him.
+- Geb (tank), the Egyptian earth, with a goose on his head. He throws the goose. His ultimate heaves the ground in waves while Nut bends over the field and shields friends.
+- The Dullahan (fighter), Ireland's headless rider: on a black horse, his own head held out like a lantern, with a whip made of a spine. His ultimate brings a troop of dead riders.
+- Ishtar (ranged), Queen of Heaven: eight-pointed stars, a hunting lion, the doors of the underworld dropped on foes, and the Bull of Heaven charging across the whole arena.
+- Tiamat (ranged), the salt sea as a horned serpent: splashing water, vipers, a scorpion man who stands guard, and eleven different monsters one after another.
+- Morana (support), the straw woman the Slavs burn and drown every spring: a sickle that cuts foes and mends friends both ways, and an ultimate that makes fallen friends get straight up again. The kill messages show who brought them back, and with what.
+- Creatures that champions send out now run on their own legs.
+- The lobby and the practice champion picker are ordered by role and fit everyone on screen.
+- Balance: 216 matches with all 50. Asag, Geb, Eitri, Hecate, Uriel, Medusa, Pythia and Hyacinthus a little weaker; Thoth, Persephone, Heimdall and Horus a little stronger.
+
 ## v0.16.0 (2026-12-24 04:59 UTC): Snow, Straw and Chicken Legs
 - **Ability icons are easy to tell apart.** Every ability has a coloured tile: the colour says what it does (red and orange hurt, purple holds, green mends, blue protects, turquoise moves you, gold is the ultimate) and the shape says how you use it (an arrow is a shot, a disc is a place on the floor, a slash is a blow, a star goes off around you, chevrons are movement). No two abilities of a champion share a colour, and 22 icons that looked too much like another in their kit were drawn anew. The same tiles are used in the champion screen, the boons and the kill messages.
 - Four new champions, which makes 44:

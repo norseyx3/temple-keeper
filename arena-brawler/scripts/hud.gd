@@ -23,7 +23,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "reborn": "Will get up again", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
@@ -56,6 +56,7 @@ func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = sec
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
 func fell(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0})
+func rose(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0, "back": true})
 func round_start(n: int) -> void: marks.clear(); feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
 func called(by: Body, foe: int, at: Vector2) -> void:
 	marks = marks.filter(func(x): return x.by != by); marks.append({"by": by, "foe": foe, "pos": at, "t": 3.6}); Sfx.ui("chime", -9, 0.8 if foe >= 0 else 1.3)
@@ -109,7 +110,7 @@ func _over(f: Fighter) -> void:
 		var cw := w * 0.86; draw_rect(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); draw_rect(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
 	for n in NAMES:
 		if not b.has(n) or (n == "slow" and b.id != me): continue
-		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch"]
+		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch", "reborn"]
 		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
 		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); draw_rect(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break
 
@@ -170,7 +171,7 @@ func _feed() -> void:
 		var via: PackedStringArray = x.via.split("."); var ic := r.position + Vector2(80, 22); draw_rect(Rect2(ic - Vector2(18, 18), Vector2(36, 36)), Color(0.15, 0.16, 0.23, a))   # what did it
 		if via.size() == 2: Icons.tile(self, via[0], via[1], ic, 18, true, a)
 		else: Icons.glyph(self, "tide", ic, 14, Color(0.95, 0.55, 0.95, a))
-		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), true)
+		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), not x.has("back")); if x.has("back"): draw_rect(Rect2(r.position + Vector2(116, 2), Vector2(40, 40)), Color(0.45, 1, 0.5, a), false, 3)   # up again, not down
 		draw_rect(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
 	y = 96.0
 	for x in says: txt(Vector2(size.x * 0.5, y), x.text, 20, Color(x.col.lightened(0.35), clampf(x.t, 0, 1))); y += 26

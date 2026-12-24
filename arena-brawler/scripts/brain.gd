@@ -90,7 +90,7 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 	var out := Vector2.ZERO
 	if sim.rng.randf() > DODGE[skill]: return out
 	for z in sim.zones:
-		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") in ["nest", "turret", "blade"]: continue
+		if z.team == b.team or z.a.get("trap", false) or z.a.get("wall", false) or z.a.get("look", "") in ["nest", "turret", "blade", "scorpion"]: continue
 		var v: Vector2 = b.pos - z.pos
 		if Form.out(z.a, z.rad, z.side, v) < b.r + 0.3:
 			var way := Form.away(z.a, z.rad, z.side, v); out += (way if way else Vector2.RIGHT.rotated(b.id)) * 2.0

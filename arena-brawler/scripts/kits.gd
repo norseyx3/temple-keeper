@@ -152,6 +152,7 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 		"sweep":   # one blade, going round: it starts where you looked
 			s["turn"] = s.get("turn", b.face.angle() - deg_to_rad(a.turn)) + deg_to_rad(a.turn); swing(sim, b, s.slot, a, Vector2.from_angle(s.turn))
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
+		"shot" when a.has("looks"): var y := a.duplicate(); y.erase("looks"); y.look = a.looks[(s.left + 1) % a.looks.size()]; sim.shot(b, y, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))   # each one is somebody else
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":
 			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), b.face.angle()])

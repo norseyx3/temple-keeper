@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.16.0"
+const VERSION := "0.17.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -134,11 +134,9 @@ func lobby() -> void:   # who is on which side
 			n += 1; var ro := row(12); v.add_child(ro); var f := TextureRect.new(); f.texture = Look.faces.get(x.hero); f.custom_minimum_size = Vector2(42, 42); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ro.add_child(f); ro.add_child(Look.label(x.name + (" (you)" if q == mine else ""), 20, Look.CREAM, Look.bold)); ro.add_child(Look.label(Heroes.DATA[x.hero].name, 18, Look.DIM))
 		if n < u.size: v.add_child(Look.label("%d bot%s" % [u.size - n, "" if u.size - n == 1 else "s"], 18, Look.DIM))
 		if i.team != t: v.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 18, 180))
-	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := HFlowContainer.new(); pics.custom_minimum_size.x = 1024; pics.add_theme_constant_override("h_separation", 6); pics.add_theme_constant_override("v_separation", 6); all.add_child(pics)
-	for h in Heroes.ORDER:
-		var b := Look.button("", func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h), 16, 80); b.name = "pick_" + h; b.custom_minimum_size = Vector2(80, 84); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h)
-		var f := TextureRect.new(); f.texture = Look.faces.get(h); f.set_anchors_preset(Control.PRESET_FULL_RECT); f.offset_left = 6; f.offset_right = -6; f.offset_top = 4; f.offset_bottom = -21; f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; f.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.modulate = Color(1, 1, 1, 0.35) if b.disabled else Color.WHITE; b.add_child(f)
-		var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -21; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := HFlowContainer.new(); pics.custom_minimum_size.x = 20 * 68; pics.add_theme_constant_override("h_separation", 6); pics.add_theme_constant_override("v_separation", 6); all.add_child(pics)
+	for role in Heroes.ROLES: for h in Heroes.ORDER: if Heroes.DATA[h].role == role:
+		var b := _tile(h, 62); b.pressed.connect(func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h)); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h); if b.disabled: b.modulate = Color(1, 1, 1, 0.35)
 	var ru := row(12); all.add_child(ru)
 	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
 	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Friends share sight", true]]]]:
@@ -256,8 +254,8 @@ func pick_page() -> void:   # practice: another champion, without leaving the ra
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; var c := blank(0.0); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.set_meta("picker", true)
 	var p := Look.panel(16); p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.offset_top = -150; p.offset_bottom = -150; c.add_child(p); var v := column(8); p.add_child(v)
 	var top := row(12); v.add_child(top); top.add_child(Look.label("Switch champion", 24, Look.GOLD, Look.title_font)); var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp); top.add_child(Look.label("%s closes this" % Settings.key_name("score"), 16, Look.DIM))
-	var r := HFlowContainer.new(); r.custom_minimum_size.x = 12 * 84; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
-	for role in Heroes.ROLES: for h in Heroes.ORDER: if Heroes.DATA[h].role == role: var b := _tile(h, 78); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
+	var r := HFlowContainer.new(); r.custom_minimum_size.x = 20 * 68; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
+	for role in Heroes.ROLES: for h in Heroes.ORDER: if Heroes.DATA[h].role == role: var b := _tile(h, 62); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
 	show_page(c)
 func switch_to(h: String) -> void:
 	pick = h; Settings.hero = h; Settings.save(); show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; pressed = 0

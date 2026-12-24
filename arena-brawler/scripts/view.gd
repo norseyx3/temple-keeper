@@ -138,6 +138,13 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"slag": var q := Art.prop("slag"); o.add_child(q if q else Fx.slag())
 		"drift": o.add_child(Fx.drift(z.rad)); o.rotation.y = -z.side.angle()
 		"forest": o.add_child(Fx.forest(z.rad)); o.rotation.y = -z.side.angle()
+		"hill": o.add_child(Fx.hill(z.rad)); o.rotation.y = -z.side.angle()
+		"stones": o.add_child(Fx.stones(z.rad)); o.rotation.y = -z.side.angle()
+		"scorpion": var q := Beasts.make("scorp"); q.position.y = 0.95; q.scale = Vector3.ONE * 1.15; o.add_child(q); o.add_child(Fx.disc(0.8, Color(c, 0.6))); o.name = "Guard"
+		"doll":   # straw, ribbons, no face
+			var st := Color(0.92, 0.76, 0.4); for x in [[Vector3(0.5, 0.8, 0.4), 0.45], [Vector3(0.3, 0.4, 0.3), 1.05], [Vector3(1.2, 0.18, 0.18), 0.85]]: o.add_child(Fx.block(x[0], st, Vector3(0, x[1], 0)))
+			for y in [0.65, 0.95, 1.25]: o.add_child(Fx.block(Vector3(0.54, 0.1, 0.44), Color(0.95, 0.25, 0.3), Vector3(0, y, 0), true))
+			o.add_child(Fx.disc(0.5, Color(c, 0.6)))
 		"ice": o.add_child(Fx.ice(z.rad))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
 		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
@@ -172,7 +179,7 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "scorpion", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
@@ -271,6 +278,9 @@ func hear(events: Array) -> void:
 				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Fx.burst(self, v3(b.pos, 1.0), b.d.color, 36, 7.0, 0.18)
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
 				if e[2] == me: Sfx.ui("kill")
+			"reborn":
+				var b := sim.bodies[e[1]]; if sees(b): Fx.petals(self, v3(b.pos, 0.4), Color(1, 0.6, 0.7), 40, 5.0); Fx.ring(self, v3(b.pos, 0.1), 2.0, Color(0.6, 1, 0.5)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), Color(0.8, 1, 0.6), 0.4, 0.5)
+				if hud: hud.rose(b, sim.bodies[e[2]], e[3])
 			"orb":
 				if e[1] >= 0 and hud: hud.notice("%s took the ambrosia" % ("Your side" if kin(e[1]) else "The other side"), team_col(e[1]))
 			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
@@ -311,7 +321,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars": 
+		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs": 
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)

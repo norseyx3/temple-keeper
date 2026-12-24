@@ -68,6 +68,12 @@ def i_ski(r, f, d): t = T(d); return .8 * i_horn(r, f, d) + .5 * noise(r, d, 180
 def i_obsidian(r, f, d): t = T(d); return modes(t, f * 3, [(1, 1), (1.53, .8), (2.9, .5), (5.3, .4)], 14) + .7 * noise(r, d, 150, 900) * hump(t, d, .4)
 def i_crone(r, f, d): t = T(d); return formant(saw(t, f * (1 + .03 * np.sin(2 * np.pi * 11 * t)), 1.3), [(700, 140, 1), (1700, 220, .9), (2500, 300, .6)]) * hump(t, d, .15) + .35 * i_wood(r, f * 2, d)
 def i_reed(r, f, d): return .8 * i_flute(r, f, d) + .55 * i_bubble(r, f * .5, d)
+def i_boulder(r, f, d): t = T(d); return .9 * i_growl(r, f, d) + .8 * noise(r, d, 60, 700) * (np.sin(2 * np.pi * 17 * t) > .3) * hump(t, d, .35)   # rock on rock
+def i_barley(r, f, d): t = T(d); return .7 * i_flute(r, f, d) + .5 * i_wood(r, f * .5, d) + .35 * noise(r, d, 2500, 6500) * hump(t, d, .4)
+def i_pipes(r, f, d): t = T(d); return formant(saw(t, f, .9) + .7 * saw(t, f * 1.004, .9) + .8 * saw(t, f * .5, 1.), [(900, 200, 1), (1500, 260, .9), (3100, 500, .5)]) * np.minimum(1, t * 30) * np.minimum(1, (d - t) * 20)   # a drone that never lets go
+def i_lyre(r, f, d): return .8 * i_harp(r, f, d) + .5 * i_shine(r, f * 2, d)
+def i_deep(r, f, d): t = T(d); return .8 * i_growl(r, f, d) + .7 * i_bubble(r, f * 2, d) + .5 * chirp(t, f * 3, f * 1.5) * hump(t, d, .4)
+def i_straw(r, f, d): t = T(d); return .8 * i_voice(r, f, d) + .5 * noise(r, d, 3000, 9000) * hump(t, d, .3) * (r.random(len(t)) > .5)
 def i_forge(r, f, d): return .7 * i_anvil(r, f * 1.5, d) + .6 * i_bone(r, f, d) + .35 * i_fire(r, f, d)
 GR = [0, 1, 3, 5, 7, 8, 10, 12]; EG = [0, 1, 4, 5, 7, 8, 11, 12]; CN = [0, 2, 4, 7, 9, 12, 14, 16]; JP = [0, 1, 5, 7, 8, 12, 13, 17]; NO = [0, 2, 3, 7, 10, 12, 14, 15]; AM = [0, 3, 5, 7, 10, 12, 15, 17]
 WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the theme in seconds
@@ -77,6 +83,7 @@ WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the the
  "zeus": (i_spark, 220, GR, [7, 4, 0], .2), "atalanta": (i_pizz, 330, GR, [0, 4, 0, 4, 7], .12), "medusa": (i_hiss, 370, GR, [1, 0, 1], .3), "hun_batz": (i_flute, 330, AM, [0, 5, 2, 6, 3], .1), "pythia": (i_bowl, 349, GR, [0, 4, 2], .26),
  "siren": (i_voice, 659, GR, [4, 5, 3, 1], .26), "patroclus": (i_metal, 392, GR, [0, 2, 4, 5], .16), "hou_yi": (i_gong, 196, CN, [0, 3, 5], .24), "ne_zha": (i_fire, 740, CN, [0, 2, 3, 5, 7], .11), "set": (i_sand, 98, EG, [0, 1, 0, 2], .2),
  "horus": (i_brass, 262, EG, [0, 4, 7], .2), "loki": (i_music, 311, NO, [0, 3, 1, 5, 2], .11), "thor": (i_anvil, 110, NO, [0, 3, 0], .24), "eitri": (i_forge, 131, NO, [0, 0, 3, 0, 4, 0], .15), "uriel": (i_seraph, 220, GR, [0, 4, 3, 7], .22), "mephisto": (i_fiddle, 294, NO, [4, 5, 4, 3, 2, 1, 0], .09), "hecate": (i_whisper, 208, GR, [0, 3, 1, 3, 0], .2), "skadi": (i_ski, 247, NO, [0, 4, 3, 5], .17), "itztlacoliuhqui": (i_obsidian, 139, AM, [5, 3, 1, 0], .26), "baba_yaga": (i_crone, 175, NO, [0, 1, 0, 3, 1, 4], .12), "sequana": (i_reed, 440, CN, [0, 2, 4, 2, 5], .17), "khione": (i_frost, 523, GR, [7, 5, 6, 4, 2], .15), "heimdall": (i_horn, 175, NO, [0, 3, 5], .36), "quetzalcoatl": (i_flute, 740, AM, [5, 6, 4, 2, 0], .13),
+ "asag": (i_boulder, 65, AM, [0, 0, 1, 0], .3), "geb": (i_barley, 196, EG, [0, 1, 3, 1, 4], .19), "dullahan": (i_pipes, 233, NO, [4, 4, 3, 1, 0], .13), "ishtar": (i_lyre, 330, EG, [0, 3, 4, 7, 5], .13), "tiamat": (i_deep, 82, EG, [3, 1, 0, 1], .28), "morana": (i_straw, 415, NO, [0, 2, 4, 2, 1], .21),
  "chang_e": (i_glass, 392, CN, [7, 5, 4, 2, 0], .14), "hephaestus": (i_anvil, 165, GR, [0, 0, 4, 0, 0], .13), "ra": (i_shine, 311, EG, [0, 2, 4, 7], .2), "freya": (i_harp, 233, NO, [0, 3, 5, 7], .15), "khepri": (i_buzz, 185, EG, [0, 1, 2, 4], .16),
  "arachne": (i_pizz, 784, GR, [7, 6, 5, 4, 3, 2, 1], .08), "charon": (i_organ, 156, GR, [0, 2, 1], .3)}
 def note(r, h, step, d, up=1.0): f, base, sc, _, _ = WHO[h]; o, s = divmod(step, 7); x = f(r, base * up * 2 ** ((sc[s] + 12 * o) / 12), d); return x / (np.abs(x).max() + 1e-9)
@@ -115,7 +122,7 @@ def ability(kind, h, k, r):
     raise SystemExit("no recipe for " + kind)
 
 # ---- the weapon through the air: seconds, from, to, width, how much of the champion's instrument, what else
-SWING = {"raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
+SWING = {"asag": (.46, 120, 340, 180, .5), "geb": (.35, 300, 850, 300, .5), "dullahan": (.26, 1500, 4800, 260, .4), "raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
  "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "eitri": (.42, 210, 560, 260, .5), "uriel": (.3, 420, 1900, 800, .5), "itztlacoliuhqui": (.34, 1900, 5200, 420, .55), "heimdall": (.34, 800, 2400, 160, .5)}
 def swing(h, r, last):
     d, a, b, w, m = SWING[h]; g = 1.45 if last else 1.0; x = pad(whoosh(r, d * g, a / g, b / g, w), m * (.9 if last else .5) * note(r, h, 0, d * g * 1.1))

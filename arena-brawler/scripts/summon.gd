@@ -3,7 +3,8 @@ class_name Summon extends Node3D
 const KINDS := {
 	"king": {"high": 1.0},                         # Sun Wukong's little kings run on the floor, one after another
 	"troupe": {"high": 1.3},                       # Hun Batz's howlers bound through the air and leap from foe to foe
-	"spider": {}, "scarab": {}, "bat": {}, "eagle": {}, "butterfly": {}, "cat": {}, "rabbit": {}}
+	"spider": {}, "scarab": {}, "bat": {}, "eagle": {}, "butterfly": {}, "cat": {}, "rabbit": {},
+	"stoneling": {}, "goose": {}, "coach": {}, "lion": {}, "mushussu": {}, "scorp": {}, "bullman": {}, "fishman": {}, "bull": {}, "viper": {}, "stormcrow": {}}
 const FLOOR := -0.95                            # thrown things fly this high above the ground
 var kind := ""
 var t := 0.0
@@ -43,6 +44,7 @@ func _build() -> void:
 				ball.add_child(Fx.block(Vector3.ONE * 0.5, Color(1, 0.66, 0.28), Vector3.ZERO, true)); var o := Fx.block(Vector3.ONE * 0.44, Color(1, 0.86, 0.45), Vector3.ZERO, true); o.rotation = Vector3(0.78, 0.78, 0); ball.add_child(o)
 		_:
 			var b := Fx.shot(kind); add_child(b)
+			if kind in Beasts.RUNS: for l in b.find_children("leg*", "Node3D", true, false): legs.append(l)
 			if kind in ["bat", "eagle", "butterfly"]: b.scale = Vector3.ONE * (1.35 if kind == "bat" else 1.15); wings = _pairs(b)
 
 func _pairs(b: Node3D) -> Array[Node3D]:   # everything well off the middle is wing
@@ -84,6 +86,11 @@ func step(dt: float, id: int) -> void:
 		"eagle": position.y = 0.35 + sin(beat * 3.0) * 0.1
 		"butterfly": position.y = 0.2 + sin(beat * 12.0) * 0.25
 		"cat", "rabbit": var h := absf(sin(beat * (7.0 if kind == "rabbit" else 9.0))); position.y = (0.8 if kind == "rabbit" else 0.35) * h - (0.5 if kind == "rabbit" else 0.0)
+		"viper": rotation.y = 0.35 * sin(beat * 13.0); position.x = 0.12 * sin(beat * 13.0 + 1.0)
+		"stormcrow": position.y = 0.3 + 0.15 * sin(beat * 6.0); rotation.z = 0.2 * sin(beat * 5.0)
+	if kind != "spider" and legs:   # they run: opposite legs together, the body bounding over them
+		var pace := 9.0 if kind in ["bull", "coach"] else 14.0; position.y = absf(sin(beat * pace)) * (0.16 if kind != "coach" else 0.04); rotation.x = 0.06 * sin(beat * pace * 2.0)
+		for l in legs: l.rotation.x = sin(beat * pace + (PI if int(l.get_meta("leg", 0)) % 2 else 0.0)) * 0.75
 	for w in wings:
 		var a := sin(beat * (24.0 if kind != "eagle" else 9.0)) * 0.6; var at: Vector3 = w.get_meta("at"); var s := signf(at.x)
 		w.position.y = at.y + absf(at.x) * a; w.rotation.z = w.get_meta("tilt") + a * s
@@ -95,5 +102,10 @@ static func bite(m: Node3D, look: String, at: Vector3) -> bool:   # what is left
 		"troupe": Fx.blot(m, low, 0.9, Color(0.1, 0.5, 0.42), 1.4); Fx.burst(m, at, Color(0.3, 0.95, 0.7), 16, 5.0, 0.15)
 		"king": Fx.burst(m, at, Color(1, 0.85, 0.4), 18, 4.0, 0.12)   # a puff of fur
 		"scarab": Fx.burst(m, at, Color(1, 0.7, 0.3), 14, 4.5, 0.14)
+		"bull": Fx.quake(m, low, 1.4, Color(0.5, 0.5, 0.7)); Fx.burst(m, at, Color(1, 0.85, 0.5), 30, 8.0, 0.2)
+		"coach": Fx.burst(m, at, Color(0.4, 0.9, 0.4), 24, 5.0, 0.16)   # gone, as if it had never been
+		"stoneling": Fx.burst(m, at, Color(0.55, 0.53, 0.48), 14, 5.0, 0.2)
+		"goose": Fx.petals(m, at, Color(1, 1, 0.96), 16)
+		"lion", "mushussu", "scorp", "bullman", "fishman": Fx.burst(m, at, Fx.LOOK_COL.get(look), 16, 5.0, 0.15)
 		_: return false
 	return true

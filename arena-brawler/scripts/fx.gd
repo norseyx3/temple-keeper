@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"icearrow": Color(0.62, 0.9, 1), "harpoon": Color(0.8, 0.86, 1), "blindfold": Color(0.95, 0.94, 0.88), "sunarrow": Color(1, 0.72, 0.2), "skull": Color(0.7, 1, 0.4), "dumpling": Color(1, 0.88, 0.62), "rider_night": Color(0.45, 0.35, 0.8), "rider_sun": Color(1, 0.45, 0.25), "duck": Color(1, 0.86, 0.3), "plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "boar": Color(1, 0.78, 0.25), "palm": Color(1, 0.6, 0.25), "quill": Color(1, 0.25, 0.28), "deed": Color(0.98, 0.9, 0.68), "poodle": Color(1, 0.3, 0.25), "brand": Color(0.85, 0.45, 1), "ghosthound": Color(0.75, 0.7, 1), "snowball": Color(0.88, 0.97, 1), "avalanche": Color(0.85, 0.95, 1), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
+const LOOK_COL := {"stoneling": Color(0.75, 1, 0.3), "goose": Color(1, 0.97, 0.9), "egg": Color(1, 0.8, 0.3), "basin": Color(0.85, 0.1, 0.15), "name": Color(0.6, 1, 0.5), "coach": Color(0.6, 1, 0.5), "star8": Color(1, 0.68, 0.35), "lion": Color(1, 0.7, 0.3), "brine": Color(0.25, 0.55, 0.95), "viper": Color(0.6, 0.95, 0.4), "sting": Color(1, 0.75, 0.35), "mushussu": Color(0.4, 0.6, 1), "scorp": Color(1, 0.45, 0.25), "bullman": Color(0.9, 0.6, 0.3), "stormcrow": Color(1, 0.95, 0.5), "fishman": Color(0.4, 0.95, 0.9), "bull": Color(0.4, 0.55, 1), "sickle": Color(0.85, 0.92, 1), "ropes": Color(0.95, 0.82, 0.45), "icearrow": Color(0.62, 0.9, 1), "harpoon": Color(0.8, 0.86, 1), "blindfold": Color(0.95, 0.94, 0.88), "sunarrow": Color(1, 0.72, 0.2), "skull": Color(0.7, 1, 0.4), "dumpling": Color(1, 0.88, 0.62), "rider_night": Color(0.45, 0.35, 0.8), "rider_sun": Color(1, 0.45, 0.25), "duck": Color(1, 0.86, 0.3), "plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "boar": Color(1, 0.78, 0.25), "palm": Color(1, 0.6, 0.25), "quill": Color(1, 0.25, 0.28), "deed": Color(0.98, 0.9, 0.68), "poodle": Color(1, 0.3, 0.25), "brand": Color(0.85, 0.45, 1), "ghosthound": Color(0.75, 0.7, 1), "snowball": Color(0.88, 0.97, 1), "avalanche": Color(0.85, 0.95, 1), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
 	"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
@@ -54,6 +54,7 @@ static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by nam
 static func shot(look: String) -> Node3D:
 	var n := Node3D.new()
 	if off: return n
+	if look in Beasts.KNOWS: return Beasts.make(look)
 	var c: Color = LOOK_COL.get(look, Color.WHITE)
 	match look:
 		"bolt":
@@ -340,6 +341,14 @@ static func drift(half: float) -> Node3D:   # Khione's snow, piled up, with ice 
 		var x := -half + 0.2 + i * (half * 2.0 - 0.4) / (n - 1); var h := 1.25 + 0.35 * sin(i * 2.3); var b := block(Vector3(0.72, h, 0.62), Color(0.9, 0.96, 1), Vector3(x, h * 0.5, 0.1 * sin(i * 1.9)), true); b.rotation.y = 0.3 * sin(i * 3.1); o.add_child(b)
 		if i % 2: var ic := block(Vector3(0.24, h + 0.7, 0.24), Color(0.5, 0.82, 1), Vector3(x + 0.1, h * 0.5 + 0.2, -0.2), true); ic.rotation.z = 0.25 * sin(i); o.add_child(ic)
 	return o
+static func hill(half: float) -> Node3D:   # turf over rock, and barley along the top
+	var o := Node3D.new(); var n := maxi(5, int(half * 2.0))
+	for i in n: var x := -half + 0.35 + i * (half * 2.0 - 0.7) / (n - 1); var h := 1.1 + 0.6 * sin(PI * (i + 0.5) / n); o.add_child(block(Vector3(1.0, h, 1.0), Color(0.42, 0.33, 0.24), Vector3(x, h * 0.45, 0))); o.add_child(block(Vector3(1.08, 0.26, 1.1), Color(0.36, 0.66, 0.3), Vector3(x, h * 0.95, 0))); for k in 3: o.add_child(block(Vector3(0.07, 0.5, 0.07), Color(1, 0.85, 0.4), Vector3(x + (k - 1) * 0.28, h + 0.3, 0.2 * sin(i + k)), true))
+	return o
+static func stones(half: float) -> Node3D:   # his sons, shoulder to shoulder
+	var o := Node3D.new(); var n := maxi(4, int(half * 1.7))
+	for i in n: var b := Beasts.make("stoneling"); b.scale = Vector3.ONE * (1.35 + 0.12 * sin(i * 2.0)); b.position = Vector3(-half + 0.45 + i * (half * 2.0 - 0.9) / (n - 1), 1.3, 0); b.rotation.y = PI; o.add_child(b)
+	return o
 static func forest(half: float) -> Node3D:   # a comb's worth of trees, shoulder to shoulder
 	var o := Node3D.new(); var n := maxi(5, int(half * 2.2))
 	for i in n:
@@ -489,6 +498,18 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"wine": boom(m, at, r, Color(1, 0.35, 0.2)); burst(m, at + Vector3.UP * 0.4, Color(0.75, 0.1, 0.25), 26, 7.0, 0.18)
 		"slag": quake(m, at, r, Color(0.32, 0.26, 0.28)); burst(m, at + Vector3.UP * 0.4, Color(1, 0.55, 0.15), 30, 8.0, 0.2)
 		"dust": burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2); ring(m, at, r, Color(0.8, 0.75, 0.65))
+		"quake": quake(m, at, r, Color(0.5, 0.45, 0.4)); burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 26, 7.0, 0.22); ring(m, at, r, c)
+		"blood": blot(m, at + Vector3.UP * 0.05, r, Color(0.6, 0.04, 0.08), 2.0); burst(m, at + Vector3.UP * 0.4, Color(0.85, 0.1, 0.14), 26, 6.5, 0.18)
+		"splashdown": ring(m, at, r, Color(0.5, 0.85, 1)); ring(m, at, r * 0.55, Color(0.9, 1, 1)); burst(m, at + Vector3.UP * 0.3, Color(0.6, 0.9, 1), 34, 8.0, 0.18)
+		"gate":   # two leaves of a bronze door, straight down
+			quake(m, at, r * 0.8, Color(0.5, 0.4, 0.3)); var o := Node3D.new(); m.add_child(o); o.position = at; for s in [-1, 1]: o.add_child(block(Vector3(r * 1.7, 2.3, 0.3), Color(0.66, 0.44, 0.22), Vector3(0, 1.1, 0.3 * s))); for k in 3: o.add_child(block(Vector3(0.2, 0.2, 0.75), Color(1, 0.82, 0.4), Vector3((k - 1) * r * 0.55, 0.5 + 0.6 * k, 0), true))
+			var tw := o.create_tween(); tw.tween_interval(0.5); tw.tween_property(o, "position:y", -2.6, 0.3); tw.tween_callback(o.queue_free)
+		"starfall":
+			for k in 8: var a := TAU * k / 8.0; var p := at + Vector3(cos(a) * r * 0.72, 0, sin(a) * r * 0.72); beam(m, p + Vector3(1.0, 10.0, -2.0), p, Color(1, 0.85, 0.5), 0.2, 0.2); burst(m, p + Vector3.UP * 0.2, Color(1, 0.8, 0.45), 5, 4.0, 0.15)
+			ring(m, at, r, Color(1, 0.75, 0.4))
+		"ribs":
+			quake(m, at, r, Color(0.45, 0.6, 0.35)); var o := Node3D.new(); m.add_child(o); o.position = at; for s in [-1, 1]: for k in 4: var b := block(Vector3(0.24, 1.5, 0.26), Color(0.93, 0.9, 0.76), Vector3(r * 0.85 * s, 0.6, (k - 1.5) * r * 0.45)); b.rotation.z = 0.3 * s; o.add_child(b); var u := block(Vector3(r * 0.75, 0.24, 0.26), Color(0.96, 0.94, 0.82), Vector3(r * 0.42 * s, 1.55, (k - 1.5) * r * 0.45)); u.rotation.z = -0.35 * s; o.add_child(u)
+			var tw := o.create_tween(); tw.tween_interval(1.2); tw.tween_property(o, "position:y", -2.2, 0.3); tw.tween_callback(o.queue_free)
 		"peak": Spectacle.land(m, at, r, what); quake(m, at, r, Color(0.6, 0.72, 0.85)); burst(m, at + Vector3.UP * 0.4, Color(0.92, 0.97, 1), 36, 9.0, 0.2)
 		"stars":   # both of his eyes, one after the other
 			for s in [-1, 1]: var p := at + Vector3(s * r * 0.4, 0, 0.2 * s); beam(m, p + Vector3(3.0 * s, 14.0, -6.0), p, Color(1, 0.96, 0.7), 0.24, 0.22); burst(m, p + Vector3.UP * 0.3, Color(1, 0.95, 0.6), 14, 6.0, 0.16)

@@ -22,6 +22,7 @@ func _init() -> void:
 				if a.get("shape", "") == "ring": b.cmd.aim += Vector2(0, (a.rad + a.hole) * 0.5)   # its middle is empty
 				if a.get("shape", "") == "lane" and a.has("heal"): b.cmd.aim = Vector2(-5.1, 4)   # a narrow one: between friend and foe
 				if a.get("shape", "") == "roads" and a.has("heal"): b.cmd.aim = b.pos + (s.bodies[2].pos - b.pos).normalized() * 0.5   # you where they meet, the foe down one of them
+				if k == 60 and a.get("leave", {}).get("trap", false): s.bodies[2].pos = from   # somebody has to walk into it
 				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
@@ -77,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _chains(); _icons(); _rivers(); _ambrosia(); _blame()
+	_sight(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -113,6 +114,11 @@ func _icons() -> void:   # at a glance: no two abilities of a champion share a c
 				for k in mini(a.length(), b.length()): both += 1 if a[k] == "1" and b[k] == "1" else 0; any += 1 if a[k] == "1" or b[k] == "1" else 0
 				ok(both < any * 0.62, "%s: %s and %s look alike" % [h, p, q])
 
+func _again() -> void:   # who falls under Morana's care gets up once, and once only
+	var s := arena("morana"); var b := s.bodies[0]; var f := s.bodies[1]; var foe := s.bodies[2]; s.status(f, "reborn", 6.0, 70.0, b); s.hurt(f, 9999.0, foe)
+	ok(f.alive and f.hp > 30.0 and not f.has("reborn"), "reborn: did not get up"); ok(s.ev.any(func(e): return e[0] == "reborn"), "reborn: nobody was told")
+	for k in 90: s.step()
+	s.hurt(f, 9999.0, foe); ok(not f.alive, "reborn: got up twice")
 func _rivers() -> void:   # a river carries foes, a broom clears the floor, a blindfold shortens sight, skis keep you moving
 	var s := arena("sequana"); var b := s.bodies[0]; var x := s.bodies[2]; b.pos = Vector2(-2, 0) + s.map.orb + Vector2(0, 5); x.pos = b.pos + Vector2(2, 0); b.face = Vector2.RIGHT; b.cmd.aim = x.pos; x.cmd.move = Vector2.ZERO
 	var from := x.pos; var z := s.zone(b, b.abil.e, x.pos)
