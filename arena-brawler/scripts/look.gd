@@ -41,7 +41,11 @@ static func button(text: String, act: Callable, size := 22, wide := 0) -> Button
 	b.add_theme_font_override("font", bold); b.add_theme_font_size_override("font_size", size)
 	style(b)
 	b.pressed.connect(func(): Sfx.ui("click"); act.call())
+	b.mouse_entered.connect(_lift.bind(b, 1.04)); b.mouse_exited.connect(_lift.bind(b, 1.0)); b.button_down.connect(_lift.bind(b, 0.97)); b.button_up.connect(_lift.bind(b, 1.0))
 	return b
+static func _lift(b: Button, to: float) -> void:   # a button comes up to meet the cursor and gives when it is pressed
+	if not b.is_inside_tree() or b.disabled: return
+	b.pivot_offset = b.size * 0.5; b.create_tween().tween_property(b, "scale", Vector2.ONE * to, 0.07).set_ease(Tween.EASE_OUT)
 
 static func style(b: Button, on := false) -> void:
 	var up := box(Color(0.24, 0.27, 0.38, 0.96) if on else Color(0.14, 0.16, 0.24, 0.92), GOLD if on else Color(0.42, 0.4, 0.34), 2)

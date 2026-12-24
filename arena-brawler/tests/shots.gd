@@ -8,9 +8,9 @@ func _ready() -> void:
 		var a := job.split(":")
 		match a[0]:
 			"title": main.title(); await run(4.0)
-			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 4)
-			"how": main.how()
-			"options": main.options(main.title)
+			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 16)
+			"how": main.how(); await wait(16)
+			"options": main.options(main.title); await wait(16)
 			"art": main.your_art()
 			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained
 				Settings.map = "olympus"; main.begin(a[1], true); await run(0.5); main.set_physics_process(false); var s: Sim = main.sim
@@ -123,6 +123,7 @@ func _ready() -> void:
 			"online":   # online:friends or online:lobby : the pages for playing with friends (needs relay/server.py running here)
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)
+				await wait(30)
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
 				for k in Art.SHOTS.size(): var x := Fx.shot(Art.SHOTS[k]); v.add_child(x); x.position = Vector3((k % 12 - 5.5) * 2.0, 3.6 - (k / 12) * 2.1, 0); x.rotation = Vector3(0.75, 0.6, 0)

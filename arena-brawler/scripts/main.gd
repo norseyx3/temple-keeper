@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.30.0"
+const VERSION := "0.31.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -36,9 +36,19 @@ func _ready() -> void:
 # ------------------------------------------------------------------ pages
 func show_page(p: Control) -> void:
 	at_lobby = false; at_friends = false
-	if page: page.queue_free()
+	var was := _heading(page); if page: page.queue_free()
 	page = p
 	if p: ui.add_child(p)
+	if p == null or _heading(p) == was: return      # the same page, drawn again: nothing moves
+	for x in p.get_children(): if x is Control: x.modulate.a = 0.0; x.create_tween().tween_property(x, "modulate:a", 1.0, 0.16).set_ease(Tween.EASE_OUT)
+func _heading(p: Node) -> String:                   # which page is this? The first words on it say so
+	if p == null or not is_instance_valid(p): return ""
+	for l in p.find_children("*", "Label", true, false): return l.text
+	return "?"
+func curtain() -> void:                             # a match opens and closes out of the dark, never with a jump
+	var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); over_all.add_child(c)
+	var t := c.create_tween(); t.tween_interval(0.06); t.tween_property(c, "color:a", 0.0, 0.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE); t.tween_callback(over_all.queue_free)
+const DUSK := 0.8                                   # how dark the fight behind a page is: the same on all of them
 func blank(dark := 0.0) -> Control:
 	var c := ColorRect.new(); c.color = Color(0.05, 0.06, 0.1, dark); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_STOP if dark > 0.0 else Control.MOUSE_FILTER_IGNORE; return c
 func column(gap := 12) -> VBoxContainer: var v := VBoxContainer.new(); v.add_theme_constant_override("separation", gap); return v
@@ -49,7 +59,8 @@ func first_focus(b: Control) -> void: if Settings.pad: b.grab_focus.call_deferre
 
 func title() -> void:
 	net.stop(); net.listen(false); leave(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Music.play("title"); backdrop()
-	var c := blank(); var shade := ColorRect.new(); shade.color = Color(0.04, 0.05, 0.09, 0.72); shade.size = Vector2(560, 4000); c.add_child(shade)
+	var c := blank(); var shade := ColorRect.new(); shade.color = Color(0.04, 0.05, 0.09, 0.78); shade.size = Vector2(500, 4000); c.add_child(shade)
+	for k in 12: var s := ColorRect.new(); s.color = Color(0.04, 0.05, 0.09, 0.78 * (1.0 - (k + 1) / 13.0)); s.position.x = 500 + k * 24; s.size = Vector2(24, 4000); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(s)
 	var bg := Art.tex("ui", "title_bg")
 	if bg: var t := TextureRect.new(); t.texture = bg; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; c.add_child(t); c.move_child(t, 0)
 	var v := column(12); v.position = Vector2(80, 90); c.add_child(v)
@@ -63,6 +74,7 @@ func title() -> void:
 
 func backdrop() -> void:   # bots fight behind the menu
 	if ground: return
+	curtain()
 	var s := Sim.new(MapData.ALL.keys().pick_random()); s.use_boons = false; brains = []
 	var bag := Heroes.ORDER.duplicate(); bag.shuffle()
 	for i in 6: brains.append(Brain.new(s.add(bag[i], i % 2), s, 2))
@@ -80,7 +92,7 @@ func friends(why := "") -> void:   # host a game or join one
 	if net.ear == null: net.listen(true)
 	var typed := Settings.address
 	if at_friends and page and page.has_meta("box") and is_instance_valid(page.get_meta("box")): typed = page.get_meta("box").text
-	var c := blank(0.88); var p := Look.panel(28); var v := column(14); v.custom_minimum_size.x = 720; p.add_child(v); centre(c, p); v.add_child(Look.label("Play with friends", 38, Look.GOLD, Look.title_font))
+	var c := blank(DUSK); var p := Look.panel(28); var v := column(14); v.custom_minimum_size.x = 720; p.add_child(v); centre(c, p); v.add_child(Look.label("Play with friends", 38, Look.GOLD, Look.title_font))
 	if why: var w := Look.label(why, 18, Color(1, 0.65, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r1 := row(); v.add_child(r1); r1.add_child(Look.label("Your name", 19)); var who := _box(Settings.name, 220); who.max_length = 16; who.text_changed.connect(func(t): Settings.name = t); r1.add_child(who)
 	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var r3 := row(); v.add_child(r3); var h := Look.button("Host a game", _host, 24, 260); r3.add_child(h); first_focus(h)
@@ -113,7 +125,7 @@ func _box(t: String, wide: int) -> LineEdit:
 func _join(address: String) -> void:
 	Settings.address = address; Settings.save()
 	if not net.join(address): friends("That address can't be used."); return
-	var c := blank(0.88); var v := column(18); centre(c, v); v.add_child(Look.label("Calling the host...", 30, Look.GOLD, Look.title_font)); v.add_child(Look.button("Stop", func(): friends(), 20, 160)); show_page(c); at_lobby = true
+	var c := blank(DUSK); var v := column(18); centre(c, v); v.add_child(Look.label("Calling the host...", 30, Look.GOLD, Look.title_font)); v.add_child(Look.button("Stop", func(): friends(), 20, 160)); show_page(c); at_lobby = true
 
 func _told(t: String) -> void:
 	note = t
@@ -126,7 +138,7 @@ func lobby() -> void:   # who is on which side
 	var mine := 1 if Net.role == Net.HOST else multiplayer.get_unique_id()
 	if not net.people.has(mine): return
 	var i: Dictionary = net.people[mine]; var hosting := Net.role == Net.HOST; var u: Dictionary = net.rules
-	var c := blank(0.88); var all := column(16); centre(c, all); all.add_child(Look.label("%s's game" % net.people[1].name, 38, Look.GOLD, Look.title_font))
+	var c := blank(DUSK); var all := column(16); centre(c, all); all.add_child(Look.label("%s's game" % net.people[1].name, 38, Look.GOLD, Look.title_font))
 	if net.room or net.line or net.epic: _room_line(all)
 	var two := row(24); all.add_child(two)
 	for t in 2:
@@ -169,7 +181,7 @@ func _free(t: int, h: String) -> String:   # my champion, or another when someon
 	return h
 
 func select() -> void:
-	var c := blank(0.9); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
+	var c := blank(DUSK); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
 	var mid := row(30); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); left.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font)); var right := Look.panel(20); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
 	var tiles := {}
 	var refresh := func():
@@ -221,12 +233,12 @@ const HOW := [
 	["The closing ring", "After 75 seconds the arena closes in. Be near the middle."],
 	["Boons", "Before each round, choose one of three boons. It lasts the whole match."]]
 func how() -> void:
-	var c := blank(0.88); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
+	var c := blank(DUSK); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
 	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1].replace("{mark}", Settings.key_name("mark")), 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
 	var b := Look.button("Back", title, 22, 160); v.add_child(b); first_focus(b); show_page(c)
 
 func your_art() -> void:
-	var c := blank(0.88); var p := Look.panel(28); var v := column(10); p.add_child(v); centre(c, p); v.add_child(Look.label("Your art", 38, Look.GOLD, Look.title_font))
+	var c := blank(DUSK); var p := Look.panel(28); var v := column(10); p.add_child(v); centre(c, p); v.add_child(Look.label("Your art", 38, Look.GOLD, Look.title_font))
 	var t := "Put pictures, models and sounds in the art folder beside the game, and they replace the built-in ones. The art guide lists every name and size." if Art.root == "" or Art.yours.is_empty() else "%d of your files are in use." % Art.yours.size()
 	var l := Look.label(t, 19); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 820; v.add_child(l)
 	for x in Art.yours.slice(0, 14): v.add_child(Look.label("✓  " + x, 16, Color(0.6, 0.95, 0.65)))
@@ -234,7 +246,7 @@ func your_art() -> void:
 	var r := row(); v.add_child(r); r.add_child(Look.button("Load again", func(): Art.ready(); ArenaView.mats.clear(); Look.faces.clear(); Look.portraits(self); Sfx.lib.clear(); Sfx.ready(self); your_art(), 20, 170)); var b := Look.button("Back", title, 20, 150); r.add_child(b); first_focus(b); show_page(c)
 
 func options(back: Callable) -> void:
-	var c := blank(0.88); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
+	var c := blank(DUSK); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
 	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
@@ -250,7 +262,7 @@ var waiting := []
 
 # ------------------------------------------------------------------ a match
 func begin(hero: String, practice := false) -> void:
-	leave(); show_page(null); pick = hero
+	curtain(); leave(); show_page(null); pick = hero
 	var maps := MapData.ALL.keys(); var which: String = Settings.map if Settings.map in maps else maps[randi() % maps.size()]
 	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
 	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; me = 0; var n := Settings.size
@@ -288,7 +300,7 @@ func choose(i: int) -> void:
 	else: sim.choose(sim.bodies[me], i)
 
 func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, humans: Array, shared := false) -> void:   # the same match on every computer: roster is [champion, side, name]
-	leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; sim.shared = shared; me = mine
+	curtain(); leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; sim.shared = shared; me = mine
 	for x in roster: sim.add(x[0], x[1], x[2])
 	if Net.role == Net.HOST:
 		for b in sim.bodies:
@@ -374,7 +386,7 @@ func resume() -> void: paused = false; get_tree().paused = false; show_page(null
 func finish() -> void:
 	over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
 	var won: bool = sim.score[sim.bodies[me].team] > sim.score[1 - sim.bodies[me].team]; Sfx.ui("win" if won else "lose"); Music.play("title")
-	var c := blank(0.86); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
+	var c := blank(DUSK); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
 	var head := column(0); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 14; c.add_child(head)
 	var l := Look.label("Victory" if won else "Defeat", 72, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(l)
 	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(s)

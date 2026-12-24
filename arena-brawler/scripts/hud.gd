@@ -14,6 +14,7 @@ var hurt_t := 0.0
 var marks: Array = []            # {by, foe, pos, t}: what friends called out
 var lag := {}                    # id -> health a moment ago, for the bar that trails behind
 var shift := {}                  # id -> how far their name and health have moved up to stay readable in a crowd
+var boon_t := 0.0; var lift := [0.0, 0.0, 0.0]   # the three cards: since when they lie there, and how far each has come up to the cursor
 var show_score := false
 var range_: PracticeRange                # practice only
 var over_slot := -1; var over_t := 0.0   # the ability under the cursor, and for how long
@@ -35,6 +36,8 @@ func _process(dt: float) -> void:
 	for l in [feed, says, marks]:
 		for x in l: x.t -= dt
 	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0); marks = marks.filter(func(x): return x.t > 0.0)
+	boon_t = boon_t + dt if sim.state == Sim.BOON else 0.0
+	for i in 3: lift[i] = lerpf(lift[i], 1.0 if hover == i else 0.0, 1.0 - exp(-dt * 18.0))
 	_over_bar(dt); word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
 	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
 	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
@@ -257,11 +260,14 @@ func _boons() -> void:
 	var w := 320.0; var n := b.offer.size()
 	for i in n:
 		var r := Rect2(size.x * 0.5 - (n * w + (n - 1) * 24) * 0.5 + i * (w + 24), size.y * 0.32, w, 220); cards.append(r); var on := hover == i
+		var q := clampf((boon_t - i * 0.07) / 0.22, 0.0, 1.0); var big_: float = (1.0 - pow(1.0 - q, 3.0)) * (1.0 + 0.05 * sin(q * PI)) + 0.035 * lift[i]; if q <= 0.0: continue
+		draw_set_transform(r.get_center() * (1.0 - big_), 0.0, Vector2.ONE * big_)   # dealt one after the other
 		draw_rect(r.grow(3), Look.GOLD if on else Color(0.42, 0.4, 0.34)); draw_rect(r, Color(0.17, 0.19, 0.28) if on else Color(0.1, 0.12, 0.18))
 		var x: Dictionary = b.offer[i]; var slot: String = str(x.do[0]).get_slice(".", 0)
 		if b.abil.has(slot): Icons.tile(self, b.hero, slot, r.position + Vector2(w * 0.5, 50), 34)
 		else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Look.GOLD)
 		txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Look.CREAM, 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Look.DIM.lightened(0.2), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Look.GOLD, 0, Look.bold, false)
+	draw_set_transform(Vector2.ZERO)
 
 func _gui_input(_e: InputEvent) -> void: pass
 func point(p: Vector2) -> void:

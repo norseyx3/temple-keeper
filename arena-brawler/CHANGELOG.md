@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.31.0 (2026-12-24 08:41 UTC): Smoother screens
+- Pages fade into each other instead of jumping, and every page is equally dark behind.
+- A match opens and closes out of the dark.
+- Buttons rise a little under the cursor and give when pressed.
+- Boon cards are dealt one after the other, and the one under the cursor comes up.
+- The title's shade fades out at its edge, so the line under the name is always readable.
+
 ## v0.30.0 (2026-12-24 08:32 UTC): Made of what they are
 - The blasts that go off around a champion no longer share one plain ring. There are 77 of them, and each is made of its owner's own stuff: Geb's turf, Fafnir's gold, Lilith's feathers, Ah Puch's bones, Zeus's bolts, Hades' cold fire, Khione's snowflakes.
 - They move by what they do to you, whoever they come from. A shove races outwards, fear stands up at the edge and leans in, a stun runs through the floor in rings, silence closes in, charm winds round as hearts, a slow lies down everywhere, and a gift goes up like a fountain.
