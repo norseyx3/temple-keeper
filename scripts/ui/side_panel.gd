@@ -696,7 +696,7 @@ func refresh(delta: float) -> void:
 	var parts: Array[String] = []
 	for nm in order:
 		parts.append(nm if counts[nm] == 1 else "%d %s" % [counts[nm], "Cyclopes" if nm == "Cyclops" else nm + "s"])
-	_hand_label.text = "In hand: nothing" if names.is_empty() else "In hand (%d/%d): %s" % [names.size(), Config.HAND_MAX, ", ".join(parts)]
+	_hand_label.text = "" if names.is_empty() else "In hand (%d/%d): %s" % [names.size(), Config.HAND_MAX, ", ".join(parts)]   # empty hand: nothing to say (v0.4.362); the label keeps its height
 	if not game.hand.is_empty() and game.hand.back() is Follower:
 		_hand_label.text += "\n%s: sacrifice the last one (+%d Faith)" % [Keys.label("sell"), Config.SACRIFICE_FAITH * game.hand.back().level]
 	_map_timer -= delta

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.362: No empty-hand line (iteration)
+- The panel no longer says "In hand: nothing". The line only appears while you hold something, and it keeps its space, so nothing jumps.
+
 ## v0.4.361: Tutorial opens the right tab (iteration)
 - Tutorial: steps about rooms open the Rooms tab for you, and the Lightning Bolt step opens the Powers tab.
 
