@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.331: Smaller thought words (iteration)
+- **Smaller thought words:** "Angry", "Starving", "No bed" and the rest over followers' heads are about half their old size. They still stand out, but no longer cover the followers or the room next to them when you zoom in.
+
 ## v0.4.330: Proper plurals (iteration)
 - **Proper plurals:** messages say "1 follower has no bed" and "3 followers have no bed" instead of "follower(s)". This covers payday, Call to Arms, the advisor and the prisoner count.
 

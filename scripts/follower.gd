@@ -134,9 +134,9 @@ func _ready() -> void:
 	_need = Label3D.new()
 	_need.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_need.no_depth_test = true
-	_need.font_size = 40
-	_need.pixel_size = 0.0035
-	_need.outline_size = 10
+	_need.font_size = 32
+	_need.pixel_size = 0.0024   # smaller thought words, like Dungeon Keeper's little icons (v0.4.331; was 0.0035 at 40)
+	_need.outline_size = 8
 	_need.position.y = _body_y * 2.0 + 0.55
 	_need.visible = false
 	add_child(_need)
