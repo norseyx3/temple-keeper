@@ -145,37 +145,39 @@ Make these bright and simple. They cross the screen in under a second, and playe
 
 `art/icons/<name>.png`. **21x21** pixels (or 42x42), transparent background. They show at about 42 pixels wide in a match. White or very pale works best, because the game puts the fighter's colour behind and greys the icon while the ability recharges. Colour works too.
 
-| Fighter | Right mouse | Shift | E |
-|---|---|---|---|
-| Hades | `hades_alt` Chains of Tartarus | `hades_shift` Helm of Darkness | `hades_e` Wall of Shades |
-| Poseidon | `poseidon_alt` Undertow | `poseidon_shift` Breaker | `poseidon_e` Tidal Wall |
-| Achilles | `achilles_alt` Bronze Shield | `achilles_shift` Swift-Footed | `achilles_e` Pelian Spear |
-| Polyphemus | `polyphemus_alt` Boulder | `polyphemus_shift` Stomp | `polyphemus_e` Eat a Sheep |
-| Hyacinthus | `hyacinthus_alt` Apollo's Throw | `hyacinthus_shift` West Wind | `hyacinthus_e` Buried Bulb |
-| Hun Batz | `hun_batz_alt` Howl | `hun_batz_shift` Vine Swing | `hun_batz_e` Ink Pot |
-| Zeus | `zeus_alt` Chain Lightning | `zeus_shift` Storm Step | `zeus_e` Thundercloud |
-| Atalanta | `atalanta_alt` Split Arrow | `atalanta_shift` Fleet of Foot | `atalanta_e` Golden Apple |
-| Medusa | `medusa_alt` Stony Gaze | `medusa_shift` Slither | `medusa_e` Snake Nest |
-| Camazotz | `camazotz_alt` Blood Drink | `camazotz_shift` Take Wing | `camazotz_e` Echo Shriek |
-| Persephone | `persephone_alt` In Bloom | `persephone_shift` Pomegranate Seeds | `persephone_e` Grasping Roots |
-| Ah Puch | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest |
-| Pythia | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours |
-| Thelxi | `siren_alt` Soothing Verse | `siren_shift` Riptide | `siren_e` Lullaby |
-| Hou Yi | `hou_yi_alt` Shelter from the Sun | `hou_yi_shift` To Her Side | `hou_yi_e` Shoot Down a Sun |
-| Horus | `horus_alt` Winged Disc | `horus_shift` Falcon Dive | `horus_e` Eye of Horus |
-| Patroclus | `patroclus_alt` Shield Shove | `patroclus_shift` Chariot Charge | `patroclus_e` Healer's Hands |
-| Hephaestus | `hephaestus_alt` Hammer Blow | `hephaestus_shift` Golden Handmaids | `hephaestus_e` Bronze Sentry |
-| Chang'e | `chang_e_alt` Petals Return | `chang_e_shift` Weightless | `chang_e_e` Elixir |
-| Ne Zha | `ne_zha_alt` Universe Ring | `ne_zha_shift` Wind-Fire Wheels | `ne_zha_e` Red Sash |
-| Set | `set_alt` Red Step | `set_shift` Become the Storm | `set_e` Khamsin |
-| Ra | `ra_alt` Solar Flare | `ra_shift` Day Barque | `ra_e` Pillar of Noon |
-| Freya | `freya_alt` Brisingamen | `freya_shift` Falcon Cloak | `freya_e` Her Two Cats |
-| Loki | `loki_alt` Double | `loki_shift` Not Here | `loki_e` Trade Places |
-| Thor | `thor_alt` Hurl the Hammer | `thor_shift` Hammer Flight | `thor_e` Thunderclap |
-| Khepri | `khepri_alt` Scarab | `khepri_shift` Wing Cases | `khepri_e` Roll the Sun |
-| Arachne | `arachne_alt` Mending Thread | `arachne_shift` Silk Swing | `arachne_e` Web |
-| Xochipilli | `xochipilli_alt` Flower Song | `xochipilli_shift` Dance | `xochipilli_e` Sacred Mushroom |
-| Charon | `charon_alt` Ferry | `charon_shift` River Current | `charon_e` River Mist |
+| Fighter | Left mouse | Right mouse | Shift | E | Q |
+|---|---|---|---|---|---|
+| Hades | `hades_fire` Bident | `hades_alt` Chains of Tartarus | `hades_shift` Helm of Darkness | `hades_e` Wall of Shades | `hades_q` Loose Cerberus |
+| Poseidon | `poseidon_fire` Trident Spray | `poseidon_alt` Undertow | `poseidon_shift` Breaker | `poseidon_e` Tidal Wall | `poseidon_q` Earthshaker |
+| Achilles | `achilles_fire` Spear Thrust | `achilles_alt` Bronze Shield | `achilles_shift` Swift-Footed | `achilles_e` Pelian Spear | `achilles_q` Dipped in the Styx |
+| Polyphemus | `polyphemus_fire` Tree-Trunk Club | `polyphemus_alt` Boulder | `polyphemus_shift` Stomp | `polyphemus_e` Eat a Sheep | `polyphemus_q` Nobody's Fury |
+| Hou Yi | `hou_yi_fire` Red Bow | `hou_yi_alt` Shelter from the Sun | `hou_yi_shift` To Her Side | `hou_yi_e` Shoot Down a Sun | `hou_yi_q` Nine Suns Fall |
+| Horus | `horus_fire` Sun Feathers | `horus_alt` Winged Disc | `horus_shift` Falcon Dive | `horus_e` Eye of Horus | `horus_q` King of the Sky |
+| Hyacinthus | `hyacinthus_fire` Discus | `hyacinthus_alt` Apollo's Throw | `hyacinthus_shift` West Wind | `hyacinthus_e` Buried Bulb | `hyacinthus_q` Favour of the Sun |
+| Hun Batz | `hun_batz_fire` Obsidian Chisels | `hun_batz_alt` Howl | `hun_batz_shift` Vine Swing | `hun_batz_e` Ink Pot | `hun_batz_q` The Troupe |
+| Zeus | `zeus_fire` Thunderbolt | `zeus_alt` Chain Lightning | `zeus_shift` Storm Step | `zeus_e` Thundercloud | `zeus_q` Wrath of Olympus |
+| Atalanta | `atalanta_fire` Hunting Bow | `atalanta_alt` Split Arrow | `atalanta_shift` Fleet of Foot | `atalanta_e` Golden Apple | `atalanta_q` The Great Hunt |
+| Medusa | `medusa_fire` Venom Fangs | `medusa_alt` Stony Gaze | `medusa_shift` Slither | `medusa_e` Snake Nest | `medusa_q` Petrify |
+| Camazotz | `camazotz_fire` Sacrificial Flints | `camazotz_alt` Blood Drink | `camazotz_shift` Take Wing | `camazotz_e` Echo Shriek | `camazotz_q` House of Bats |
+| Patroclus | `patroclus_fire` Javelins | `patroclus_alt` Shield Shove | `patroclus_shift` Chariot Charge | `patroclus_e` Healer's Hands | `patroclus_q` In Achilles' Armour |
+| Hephaestus | `hephaestus_fire` Molten Slag | `hephaestus_alt` Hammer Blow | `hephaestus_shift` Golden Handmaids | `hephaestus_e` Bronze Sentry | `hephaestus_q` Forge of Lemnos |
+| Chang'e | `chang_e_fire` Moon Crescents | `chang_e_alt` Petals Return | `chang_e_shift` Weightless | `chang_e_e` Elixir | `chang_e_q` Alone on the Moon |
+| Ne Zha | `ne_zha_fire` Fire-Tipped Spear | `ne_zha_alt` Universe Ring | `ne_zha_shift` Wind-Fire Wheels | `ne_zha_e` Red Sash | `ne_zha_q` Three Heads, Six Arms |
+| Set | `set_fire` Sandblast | `set_alt` Red Step | `set_shift` Become the Storm | `set_e` Khamsin | `set_q` Chaos |
+| Ra | `ra_fire` Noon Ray | `ra_alt` Solar Flare | `ra_shift` Day Barque | `ra_e` Pillar of Noon | `ra_q` The Eye Opens |
+| Freya | `freya_fire` Seidr Darts | `freya_alt` Brisingamen | `freya_shift` Falcon Cloak | `freya_e` Her Two Cats | `freya_q` Chooser of the Slain |
+| Loki | `loki_fire` Twin Knives | `loki_alt` Double | `loki_shift` Not Here | `loki_e` Trade Places | `loki_q` Too Many Lokis |
+| Thor | `thor_fire` Mjolnir | `thor_alt` Hurl the Hammer | `thor_shift` Hammer Flight | `thor_e` Thunderclap | `thor_q` Storm Unbound |
+| Persephone | `persephone_fire` Thorns | `persephone_alt` In Bloom | `persephone_shift` Pomegranate Seeds | `persephone_e` Grasping Roots | `persephone_q` Return of Spring |
+| Ah Puch | `ah_puch_fire` Rot | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest | `ah_puch_q` House of Xibalba |
+| Pythia | `pythia_fire` Omen | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours | `pythia_q` Prophecy |
+| Thelxi | `siren_fire` Lyre | `siren_alt` Soothing Verse | `siren_shift` Riptide | `siren_e` Lullaby | `siren_q` Siren Song |
+| Khepri | `khepri_fire` Dawn Orbs | `khepri_alt` Scarab | `khepri_shift` Wing Cases | `khepri_e` Roll the Sun | `khepri_q` First Sunrise |
+| Arachne | `arachne_fire` Silk Needles | `arachne_alt` Mending Thread | `arachne_shift` Silk Swing | `arachne_e` Web | `arachne_q` The Tapestry |
+| Xochipilli | `xochipilli_fire` Blossoms | `xochipilli_alt` Flower Song | `xochipilli_shift` Dance | `xochipilli_e` Sacred Mushroom | `xochipilli_q` Festival |
+| Charon | `charon_fire` Obols | `charon_alt` Ferry | `charon_shift` River Current | `charon_e` River Mist | `charon_q` The Last Crossing |
+
+Two more, shared by everyone: `melee` and `fall` (down a pit). These pictures also tell who fell to what, in the corner and on the screen after a fall.
 
 ![The current icons](docs/art_icons.png)
 

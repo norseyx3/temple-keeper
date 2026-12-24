@@ -1,7 +1,7 @@
 # Agon changelog
 
 ## v0.15.0 (2026-12-24 01:07 UTC): Made of more
-- **Every fighter remade in far more detail.** All 29 have new shapes, five times finer paint and proper proportions: skin tones and faces of their own, folds in the cloth, scales, fur, feathers, chain mail, patterned hems. Everyone carries things from their own story. Hades has Cerberus on his shoulders, Polyphemus a lamb, Hephaestus a furnace on his back, Hun Batz his paint pots and a jaguar skin, Persephone is half spring and half underworld, Loki has his horns and a fox tail, Ra a blazing sun.
+- **Every fighter remade in far more detail.** All 29 have new shapes, much finer paint and proper proportions: skin tones and faces of their own, folds in the cloth, scales, fur, feathers, chain mail, patterned hems. Everyone carries things from their own story. Hades has Cerberus on his shoulders, Polyphemus a lamb, Hephaestus a furnace on his back, Hun Batz his paint pots and a jaguar skin, Persephone is half spring and half underworld, Loki has his horns and a fox tail, Ra a blazing sun.
 - **Still flat sides and hard corners**, and still told apart from afar by one big shape on the head.
 - **The corner messages show what did it:** the icon of the ability stands between the two names, instead of an arrow.
 - **Someone brought back to life gets a message too**, in green, with the icon of the ability that did it. If it was you, you see who and how in the middle of the screen.
