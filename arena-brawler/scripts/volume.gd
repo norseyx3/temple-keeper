@@ -73,7 +73,11 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color) -> Node3D
 	o.set_meta("what", what)
 	match what:
 		"throw": var s := Fx.shot(a.throw); s.scale *= a.get("big", 1.0); o.add_child(s); Fx.outline(s, c)
-		"sunfall": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c)
+		"sunrise":   # the light under the floor, growing
+			var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.4, 0.5, 1.6); o.add_child(s); Fx.outline(s, c)
+		"tapestry":
+			for k in 8: var w := TAU * k / 8; o.add_child(Fx.block(Vector3(0.3, 1.1, 0.3), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4], Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95), true))
+		"sunfall", "noon": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c)
 		"pillar":
 			var s := staff(rad) if a.get("shape", "") == "lane" else Fx.block(Vector3(1.3, 0.7, 0.8), Color(0.95, 0.72, 0.3)); o.add_child(s); Fx.outline(s, c)
 			if a.get("shape", "") == "lane": o.position.x = -rad; o.set_meta("what", "topple")
@@ -91,7 +95,9 @@ static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it i
 	match o.get_meta("what", ""):
 		"throw":
 			var f: Vector3 = o.get_meta("from"); var p := f.lerp(Vector3(0, 0.3, 0), prog); p.y = lerpf(1.4, 0.3, prog) + sin(prog * PI) * (1.6 + Vector2(f.x, f.z).length() * 0.18); o.position = p; o.rotation = Vector3(prog * 7.0, prog * 3.0, 0)
-		"sunfall": o.position.y = lerpf(7.5, 0.5, prog * prog); o.rotation.y = prog * 4.0
+		"sunrise": o.position.y = lerpf(-1.8, -0.3, prog); o.rotation.y = prog * 3.0
+		"tapestry": o.position.y = lerpf(5.0, 0.5, prog * prog)
+		"sunfall", "noon": o.position.y = lerpf(7.5, 0.5, prog * prog); o.rotation.y = prog * 4.0
 		"pillar": o.position.y = lerpf(9.0, 0.4, prog * prog); o.rotation = Vector3(prog * 3.0, prog * 2.0, 0)
 		"topple": o.rotation.z = -prog * prog * PI * 0.5
 		"roots", "frost": o.position.y = lerpf(-0.6, 0.05, prog)

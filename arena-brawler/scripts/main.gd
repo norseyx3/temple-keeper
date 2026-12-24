@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.13.0"
+const VERSION := "0.14.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -170,10 +170,10 @@ func select() -> void:
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 8 * 84; left.add_child(r)
+		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 10 * 74; left.add_child(r)
 		for h in Heroes.ORDER:
 			if Heroes.DATA[h].role != role: continue
-			var b := _tile(h, 78); tiles[h] = b; r.add_child(b)
+			var b := _tile(h, 68); tiles[h] = b; r.add_child(b)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130))
@@ -290,14 +290,14 @@ func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, hu
 func cast_list(hero: String, n: int) -> Array:   # sides with one of each role where they can
 	var out := [[], []]
 	for t in 2:
-		var need: Array = Heroes.ROLES.duplicate(); var used := []
-		if t == 0: need.erase(Heroes.DATA[hero].role); used = [hero]
-		if n == 2: need = ["Support"] if t == 0 and Heroes.DATA[hero].role != "Support" else (["Melee", "Ranged"] if t == 0 else ["Support", ["Melee", "Ranged"][randi() % 2]])
-		elif n == 1: need = [Heroes.ROLES[randi() % 3]]
+		var need: Array = Heroes.PLAN.duplicate(); var used := []
+		if t == 0: need.erase(Heroes.part(hero)); used = [hero]
+		if n == 2: need = ["Support"] if t == 0 and Heroes.part(hero) != "Support" else (["Melee", "Ranged"] if t == 0 else ["Support", ["Melee", "Ranged"][randi() % 2]])
+		elif n == 1: need = [Heroes.PLAN[randi() % 3]]
 		need.shuffle()
-		if n == 3 and t == 1: need = Heroes.ROLES.duplicate()
+		if n == 3 and t == 1: need = Heroes.PLAN.duplicate()
 		for i in n - (1 if t == 0 else 0):
-			var l := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == need[i % need.size()] and not h in used); if l.is_empty(): l = Heroes.ORDER.filter(func(h): return not h in used)
+			var l := Heroes.ORDER.filter(func(h): return Heroes.part(h) == need[i % need.size()] and not h in used); if l.is_empty(): l = Heroes.ORDER.filter(func(h): return not h in used)
 			var h: String = l[randi() % l.size()]; used.append(h); out[t].append(h)
 	return out
 

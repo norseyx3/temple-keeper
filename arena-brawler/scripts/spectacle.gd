@@ -1,0 +1,226 @@
+class_name Spectacle extends Node3D
+## The scene each ultimate makes, so that no two are taken for each other and what they do can be read from what stands there.
+## Three ways in: use() when it is let go, around whoever did it; ground() for what stays on the floor; land() where something comes down.
+const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
+	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0}   # as long as it lasts
+const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon"]
+const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm"]
+const LANDS := ["written", "tapestry", "noon", "sunrise"]
+var kind := ""
+var life := 1.0
+var t := 0.0
+var rad := 3.0
+var man: Fighter
+var parts: Array = []                           # [node, where it belongs in the pattern]
+var heads: Array = []                           # [node, the fighter it hangs over]
+var next := 0.0
+var count := 0
+
+static func use(v: Node3D, f: Fighter, men: Array) -> void:
+	if Fx.off or not LONG.has(f.b.hero): return
+	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["achilles", "hephaestus", "patroclus", "ra", "charon"] else 0.0; s._build(men)
+static func ground(look: String, r: float) -> Node3D:
+	var s := Spectacle.new(); s.kind = look; s.rad = r; s.life = INF
+	if not Fx.off: s._build([])
+	return s
+static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
+	if Fx.off: return
+	var s := Spectacle.new(); s.kind = what; s.rad = r; s.life = {"written": 1.6, "tapestry": 2.1, "noon": 1.3, "sunrise": 1.8}[what]; m.add_child(s); s.global_position = at; s._build([])
+
+# ---- small things to build with
+func bit(size: Vector3, c: Color, at := Vector3.ZERO, lit := true, to: Node3D = null) -> MeshInstance3D:
+	var b := Fx.block(size, c, at, lit); (to if to else self).add_child(b); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return b
+func put(n: Node3D, k: Variant = 0) -> Node3D:
+	if n.get_parent() == null: add_child(n)
+	parts.append([n, k]); return n
+func hub(at := Vector3.ZERO) -> Node3D: var n := Node3D.new(); add_child(n); n.position = at; return n
+func about(i: int, n: int, r: float, y := 0.0) -> Vector3: var a := TAU * i / n; return Vector3(cos(a) * r, y, sin(a) * r)
+func paint(r: float, code: String, a := Color.WHITE, b := Color.WHITE) -> MeshInstance3D:   # a picture on the floor, in pixels; code sets c (colour) and k (how solid) from q, d and w
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("floor_" + kind, "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 a : source_color; uniform vec4 b : source_color; uniform float t = 0.0; uniform float left = 1.0;
+void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); vec3 c = a.rgb; float k = 0.0; " + code + " ALBEDO = c; ALPHA = clamp(k * min(1.0, left * 4.0), 0.0, 1.0); }")
+	m.set_shader_parameter("a", a); m.set_shader_parameter("b", b); var n := Fx._flat(r, m); n.position.y = 0.09; add_child(n); set_meta("floor", m); return n
+func flower(c: Color, s := 1.0) -> Node3D:
+	var n := Node3D.new(); n.scale = Vector3.ONE * s
+	for i in 5: var p := bit(Vector3(0.34, 0.07, 0.24), c if i % 2 else c.lightened(0.2), about(i, 5, 0.24, 0.42), true, n); p.rotation.y = -TAU * i / 5
+	bit(Vector3(0.18, 0.14, 0.18), Color(1, 0.88, 0.4), Vector3(0, 0.46, 0), true, n); bit(Vector3(0.07, 0.42, 0.07), Color(0.35, 0.62, 0.3), Vector3(0, 0.2, 0), false, n); return n
+func sun(r: float, c := Color(1, 0.72, 0.25)) -> Node3D:
+	var n := Node3D.new()
+	for i in 3: var x := bit(Vector3.ONE * r * 1.35, c.lightened(0.14 * i), Vector3.ZERO, true, n); x.rotation = Vector3(0.6 * i, 0.8 * i, 0.5 * i)
+	for i in 8: var a := TAU * i / 8; var y := bit(Vector3(r * 0.2, r * 0.2, r * 0.75), c.lightened(0.4), Vector3(cos(a), 0, sin(a)) * r * 1.45, true, n); y.rotation.y = -a + PI / 2
+	return n
+func hang(men: Array, foes: bool, make: Callable) -> void:   # something over the head of everyone it reached
+	for f: Fighter in men:
+		if f.b.alive and f.visible and (f.b.team != man.b.team) == foes and f.b.pos.distance_to(man.b.pos) < rad + f.b.r and f != man: var n: Node3D = make.call(f); add_child(n); n.top_level = true; heads.append([n, f])
+func ghost(model: String, high: float, c: Color) -> Node3D:   # someone else's shape, see-through
+	var x := Art.model(model); if x == null: return Node3D.new()
+	x.scale = Vector3.ONE * high / (Heroes.DATA[model].top / 16.0); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = c; m.cull_mode = BaseMaterial3D.CULL_BACK
+	for i: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): i.material_override = m; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return x
+
+# ---- each scene
+func _build(men: Array) -> void:
+	match kind:
+		# --- around you, for a while
+		"flower_war":   # two rings of petals run against each other, and flowers stand where they pass
+			for i in 44: put(bit(Vector3(0.36, 0.06, 0.2), [Color(1, 0.45, 0.6), Color(1, 0.68, 0.35), Color(1, 0.85, 0.9)][i % 3]), i)
+			for i in 9: add_child(flower([Color(1, 0.4, 0.55), Color(1, 0.62, 0.3), Color(0.95, 0.5, 0.95)][i % 3], 1.5)); get_child(-1).position = about(i, 9, rad * 0.9)
+		"ten_suns":
+			for i in 10: put(sun(0.42, Color(1, 0.66 + 0.02 * i, 0.22)), i)
+			paint(rad, "k = step(0.86, d) * step(d, 0.98) * step(0.0, sin(w * 30.0 + t * 4.0)) * 0.8 + step(d, 0.86) * 0.16 * step(0.6, sin(d * 24.0 - t * 6.0)); c = mix(a.rgb, b.rgb, step(0.0, sin(w * 10.0)));", Color(1, 0.6, 0.2), Color(1, 0.9, 0.5))
+		"storm":
+			for i in 18: var p := hub(about(i, 18, rad * (0.92 + 0.1 * (i % 2)), 2.0)); p.rotation.y = i * 1.3; for z in [[1.25, 0.0, 0.0, 0.0], [0.8, 0.5, 0.18, 0.2], [0.7, -0.45, 0.22, -0.15]]: bit(Vector3(z[0], 0.45, z[0] * 0.75), Color(0.15, 0.17, 0.27).lightened(z[2] * 0.5), Vector3(z[1], z[2], z[3]), true, p)
+			for i in 18: put(get_child(i), i)
+			paint(rad, "k = step(0.8, sin(q.x * 9.0 + t) * sin(q.y * 9.0 - t * 1.4)) * 0.4 * step(d, 0.95);", Color(0.6, 0.8, 1))
+		"bats":
+			for i in 26: var b := Fx.shot("bat"); b.scale = Vector3.ONE * (1.1 + 0.5 * fmod(i * 0.37, 1.0)); put(b, i)
+			paint(rad, "k = step(0.62, fract(w / 6.2832 * 3.0 + d * 1.3 - t * 0.7)) * 0.4 * step(d, 0.95) * step(0.25, d);", Color(0.45, 0.06, 0.12))
+		# --- on the floor
+		"xibalba":   # ribs close over it, and the skull looks out of the middle
+			for i in 10:
+				var r := hub(about(i, 10, rad * 0.92)); r.rotation.y = -TAU * i / 10
+				bit(Vector3(0.34, 1.3, 0.34), Color(0.88, 0.84, 0.7), Vector3(0, 0.6, 0), false, r); var u := bit(Vector3(0.3, 1.1, 0.3), Color(0.95, 0.92, 0.8), Vector3(-0.36, 1.6, 0), false, r); u.rotation.z = 0.75; bit(Vector3(0.16, 0.3, 0.16), Color(0.6, 1, 0.4), Vector3(-0.9, 2.1, 0), true, r); put(r, i)
+			var h := hub(); put(h, -1); bit(Vector3(1.5, 1.0, 1.3), Color(0.9, 0.87, 0.74), Vector3(0, 0.75, 0), false, h); bit(Vector3(1.0, 0.4, 0.3), Color(0.8, 0.76, 0.62), Vector3(0, 0.2, 0.6), false, h); for s in [-1, 1]: bit(Vector3(0.4, 0.4, 0.12), Color(0.55, 1, 0.35), Vector3(0.36 * s, 0.8, 0.62), true, h)
+			paint(rad, "float j = step(0.55, sin(w * 5.0 + d * 6.0 - t * 1.5)); c = mix(a.rgb, b.rgb, j); k = step(d, 0.95) * (0.62 + 0.15 * j);", Color(0.07, 0.03, 0.1), Color(0.22, 0.3, 0.1))
+		"dragons":   # nine of them, heads to the middle, breathing in
+			for i in 9:
+				var dr := hub(about(i, 9, rad * 0.88)); dr.rotation.y = -TAU * i / 9 + PI / 2; put(dr, i)   # its nose points north, which is now the middle
+				for k in 5: bit(Vector3(0.44 - 0.05 * k, 0.4 - 0.04 * k, 0.46), Color(0.92, 0.25, 0.15) if k % 2 else Color(1, 0.7, 0.2), Vector3(0.22 * sin(k * 1.4), 0.75 + 0.3 * cos(k * 1.1), 0.42 * k), false, dr)
+				bit(Vector3(0.6, 0.45, 0.65), Color(1, 0.75, 0.25), Vector3(0, 1.1, -0.4), false, dr); bit(Vector3(0.44, 0.14, 0.5), Color(1, 0.4, 0.15), Vector3(0, 0.86, -0.6), true, dr); for s in [-1, 1]: bit(Vector3(0.08, 0.35, 0.08), Color(1, 0.95, 0.7), Vector3(0.2 * s, 1.45, -0.2), true, dr)
+			paint(rad, "float j = fract(d * 3.0 + t * 1.2 + 0.12 * sin(w * 9.0)); c = mix(a.rgb, b.rgb, step(0.6, j)); k = step(d, 0.8) * (0.3 + 0.4 * step(0.6, j));", Color(0.75, 0.16, 0.05), Color(1, 0.75, 0.2))
+		# --- let go at once
+		"persephone":   # flowers run outward over the floor and stay while the roots hold
+			for i in 48: var r := rad * sqrt((i + 0.5) / 48.0); var a := i * 2.4; var f := flower([Color(1, 0.55, 0.75), Color(1, 0.82, 0.9), Color(0.8, 0.55, 1)][i % 3], 1.3); add_child(f); f.position = Vector3(cos(a) * r, 0, sin(a) * r); put(f, r / rad)
+			paint(rad, "float e = min(1.0, t * 3.2); k = step(d, e) * (0.3 + 0.25 * step(0.4, sin(q.x * 17.0) * sin(q.y * 17.0)));", Color(0.3, 0.65, 0.28))
+			hang(men, true, func(_f): var n := Node3D.new(); for k in 6: var v := bit(Vector3(0.14, 1.3, 0.14), Color(0.3, 0.55, 0.25), about(k, 6, 0.6, -1.5), false, n); v.rotation = Vector3(0.35 * sin(k), 0, 0.35 * cos(k)); return n)
+		"tuer_shen":   # a red thread from the Rabbit God to every heart it pulls
+			hang(men, true, func(f): var n := Node3D.new(); for x in [[-0.17, 0.12], [0.17, 0.12], [0.0, -0.05], [0.0, -0.22]]: bit(Vector3(0.34 if x[1] > -0.2 else 0.18, 0.28, 0.2), Color(1, 0.25, 0.4), Vector3(x[0], x[1], 0), true, n); put(bit(Vector3(0.09, 0.09, 1.0), Color(1, 0.22, 0.3)), f); return n)
+			paint(rad, "vec2 h = vec2(abs(q.x), -q.y + 0.12) * (1.0 + 0.05 * sin(t * 9.0)); float e = min(length(h - vec2(0.36, 0.3)) - 0.42, max(h.x * 0.707 - h.y * 0.707 - 0.52, h.y - 0.3)); k = step(e, 0.0) * 0.32 + step(e, 0.0) * step(-0.05, e) * 0.5;", Color(1, 0.3, 0.42))
+		"medusa":   # an eye opens under her, and the floor turns to stone
+			paint(rad, "float o = min(1.0, t * 5.0); float lid = 0.62 * o * (1.0 - q.x * q.x); float e = step(abs(q.y), lid) * step(abs(q.x), 1.0); float iris = step(d, 0.5) * e; float slit = step(abs(q.x), 0.09 * (1.0 - q.y * q.y * 4.0)) * iris; c = mix(b.rgb, a.rgb, iris) * (0.8 + 0.2 * step(0.0, sin(w * 22.0))); c = mix(c, vec3(0.03), slit); k = max(e * 0.72, step(d, min(1.0, t * 3.0)) * 0.3);", Color(0.6, 1, 0.25), Color(0.62, 0.62, 0.58))
+			hang(men, true, func(_f): var n := Node3D.new(); for k in 7: bit(Vector3(0.45, 0.9 + 0.3 * (k % 2), 0.4), Color(0.6, 0.6, 0.57), about(k, 7, 0.62, -1.6), false, n).rotation.y = k; return n)
+			for i in 18: put(bit(Vector3(0.7, 0.5, 0.7), Color(0.55, 0.55, 0.52), about(i, 18, rad * 0.95), false), i)
+		"poseidon":   # the floor breaks along eight cracks and the sea comes up through them
+			for i in 6: for k in 4:
+				var a := TAU * i / 6 + 0.3 + 0.1 * sin(k * 2.1 + i); var r := rad * (k + 1.0) / 4.3
+				if k % 2 == 0: var s := bit(Vector3(0.55, 1.1, 0.5), Color(0.48, 0.44, 0.4), Vector3(cos(a) * r, 0, sin(a) * r), false); s.rotation = Vector3(0.4 * sin(i), a, 0.4); put(s, r / rad)
+				else: put(bit(Vector3(0.36, 2.4, 0.36), Color(0.4, 0.88, 0.95), Vector3(cos(a) * r, 0, sin(a) * r)), r / rad)
+			paint(rad, "float z = abs(sin((w - 0.3) * 3.0 + 0.4 * sin(d * 14.0))); k = step(z, 0.16 * (1.15 - d) + 0.03) * step(d, min(1.0, t * 5.0)); c = mix(a.rgb, b.rgb, step(z, 0.05));", Color(0.05, 0.14, 0.18), Color(0.4, 0.9, 1))
+		"horus":   # the sun rises on his right, the moon on his left
+			put(sun(0.95), 1); var m := hub(); for i in 9: var a := -1.5 + i * 0.375; bit(Vector3(0.42, 0.42, 0.3 + 0.35 * cos(a)), Color(0.8, 0.88, 1), Vector3(sin(a) * 1.0, 0, 0.6 - cos(a) * 1.0), true, m)
+			put(m, -1); paint(rad, "float ray = step(0.35, sin(w * 14.0)); c = mix(a.rgb, b.rgb, step(q.x, 0.0)); k = step(d, min(1.0, t * 5.0)) * (0.2 + 0.45 * ray);", Color(1, 0.78, 0.25), Color(0.72, 0.82, 1))
+		"heimdall":   # the sound goes out as rainbows
+			for i in 7: var c := Color.from_hsv(i * 0.13, 0.7, 1.0); var h := hub(); for k in 28: bit(Vector3(0.09, 0.5, 0.75), c, about(k, 28, 1.0, 0.3), true, h).rotation.y = -TAU * k / 28; put(h, i)
+		"siren":   # rings and notes close in on her: that is the way everyone is going
+			paint(rad, "float j = fract(d * 5.0 + t * 1.6); k = step(j, 0.24) * step(d, 0.98) * (0.35 + 0.4 * step(0.0, sin(w * 24.0))); c = mix(a.rgb, b.rgb, d);", Color(0.55, 1, 0.8), Color(0.35, 0.65, 1))
+			for i in 16: var n := Fx.shot("note"); n.scale = Vector3.ONE * 1.9; put(n, i)
+			hang(men, true, func(_f): var n := Fx.shot("lullaby"); n.scale = Vector3.ONE * 0.9; return n)
+		"pythia":   # a laurel of light over everyone who can't fall
+			for f: Fighter in men:
+				if f.b.alive and f.b.team == man.b.team and f.b.pos.distance_to(man.b.pos) < rad + f.b.r:
+					var n := Node3D.new(); add_child(n); n.top_level = true; heads.append([n, f])
+					for k in 12: var l := bit(Vector3(0.12, 0.09, 0.34), Color(1, 0.92, 0.5) if k % 2 else Color(0.6, 1, 0.7), about(k, 12, 0.72), true, n); l.rotation.y = -TAU * k / 12 + 0.5
+			paint(2.6, "float ring = step(0.88, d) * step(d, 0.98) + step(0.52, d) * step(d, 0.58); float key = step(0.0, sin(w * 12.0 + t)) * step(0.62, d) * step(d, 0.82); k = (ring + key * 0.7) * 0.6;", Color(0.65, 1, 0.75))
+		# --- on yourself: seen by everyone for as long as it holds
+		"achilles":   # black water all round, except behind the heel, where a red mark says so
+			paint(1.75, "float back = step(0.72, q.y / max(d, 0.01)); float r1 = step(0.55, d) * step(d, 0.95); float wave = step(0.1, sin(w * 7.0 + t * 5.0 + d * 8.0)); c = mix(a.rgb, b.rgb, wave); c = mix(c, vec3(1.0, 0.2, 0.15), back); k = r1 * mix(0.85, 0.9 * step(0.0, sin(t * 10.0)), back);", Color(0.07, 0.1, 0.24), Color(0.4, 0.5, 1))
+			for i in 12: if absf(i - 3.0) > 1.2: put(bit(Vector3(0.3, 0.6, 0.3), Color(0.3, 0.38, 0.9)), i)
+		"polyphemus":
+			var e := hub(); put(e, -1); bit(Vector3(1.1, 0.12, 0.62), Color(1, 0.95, 0.85), Vector3.ZERO, true, e); bit(Vector3(0.52, 0.16, 0.52), Color(1, 0.2, 0.1), Vector3.ZERO, true, e); bit(Vector3(0.22, 0.2, 0.22), Color(0.1, 0, 0), Vector3.ZERO, true, e)
+			for i in 9: put(bit(Vector3(0.45, 0.4, 0.45), Color(0.5, 0.42, 0.34), Vector3.ZERO, false), i)
+			paint(2.0, "float j = fract(d * 1.5 - t * 1.8); k = step(0.7, j) * step(d, 0.95) * 0.7 * step(-0.4, sin(w * 9.0));", Color(1, 0.22, 0.12))
+		"atalanta":   # a ring of arrows, already drawn
+			for i in 6: var n := Fx.shot("arrow"); n.scale = Vector3.ONE * 1.25; put(n, i)
+			paint(1.7, "float r1 = step(0.86, d) * step(d, 0.97); float tick = step(0.6, d) * step(d, 0.86) * step(0.985, abs(cos(w * 2.0))); k = (r1 * step(-0.2, sin(w * 4.0 - t * 5.0)) + tick) * 0.85;", Color(0.8, 1, 0.35))
+		"patroclus":   # Achilles stands round him, in gold light
+			var g := ghost("achilles", 3.0, Color(1, 0.8, 0.35, 0.34)); put(g, 0);
+			paint(1.7, "k = step(0.8, d) * step(d, 0.96) * (0.45 + 0.4 * step(0.0, sin(w * 16.0 + t * 3.0)));", Color(1, 0.82, 0.35))
+		"raijin":   # his eight drums, out in the open, beaten in turn
+			for i in 8: var n := Fx.shot("drum"); n.scale = Vector3.ONE * 0.62; put(n, i)
+		"zeus":   # the crown of the storm
+			for i in 9: var p := hub(); bit(Vector3(0.7, 0.3, 0.45), Color(0.3, 0.33, 0.45), Vector3.ZERO, true, p); bit(Vector3(0.18, 0.7, 0.18), Color(1, 0.88, 0.35), Vector3(0.05, 0.4, 0), true, p).rotation.z = 0.35; bit(Vector3(0.18, 0.55, 0.18), Color(1, 0.95, 0.6), Vector3(-0.06, 0.85, 0), true, p).rotation.z = -0.35; put(p, i)
+		"set":   # fourteen shards of red stone; one goes with every blow
+			for i in 14: var n := bit(Vector3(0.3, 0.95, 0.16), Color(1, 0.35, 0.2) if i % 2 else Color(1, 0.75, 0.4)); put(n, i)
+			paint(rad, "k = step(0.4, fract(w / 6.2832 * 2.0 + d * 0.8 + t * 1.5)) * 0.32 * step(d, 0.95) * step(0.2, d);", Color(0.85, 0.35, 0.15))
+		"chang_e": paint(2.7, "float x = step(d, 0.92); float spot = step(length(q - vec2(0.3, 0.2)), 0.2) + step(length(q + vec2(0.4, 0.1)), 0.14) + step(length(q - vec2(-0.1, 0.55)), 0.12); c = mix(a.rgb, b.rgb, min(1.0, spot)); k = x * 0.72;", Color(1, 0.98, 0.86), Color(0.82, 0.84, 0.92))
+		"hephaestus":   # the mountain stands behind him and throws
+			for i in 4: bit(Vector3(2.3 - 0.5 * i, 0.55, 2.3 - 0.5 * i), Color(0.3, 0.25, 0.27).lightened(0.05 * i), Vector3(0, 0.27 + 0.5 * i, 2.0), false)
+			bit(Vector3(0.62, 0.16, 0.62), Color(1, 0.55, 0.15), Vector3(0, 2.1, 2.0)); for s in [-1, 0, 1]: bit(Vector3(0.14, 1.5, 0.14), Color(1, 0.45, 0.1), Vector3(0.5 * s, 1.15, 1.42)).rotation.x = 0.5
+			for i in 5: put(bit(Vector3.ONE * 0.34, Color(1, 0.6, 0.2)), i)
+		"ra":   # twelve marks for twelve hours; they go out one by one
+			for i in 12: put(bit(Vector3(0.22, 0.14, 0.55), Color(1, 0.85, 0.35)), i)
+			put(sun(0.55), -1)
+		"charon":   # the big boat
+			bit(Vector3(2.8, 0.5, 5.2), Color(0.34, 0.24, 0.2), Vector3(0, 0.3, 0), false); for s in [-1, 1]: bit(Vector3(0.3, 0.8, 5.0), Color(0.5, 0.35, 0.25), Vector3(1.45 * s, 0.6, 0), false)
+			for z in [-1, 1]: bit(Vector3(1.6, 0.6, 1.0), Color(0.42, 0.3, 0.22), Vector3(0, 0.6, 2.9 * z), false); bit(Vector3(0.4, 1.5, 0.4), Color(0.6, 0.42, 0.28), Vector3(0, 1.3, 3.3 * z), false); bit(Vector3.ONE * 0.5, Color(0.5, 1, 0.9), Vector3(0, 2.2, 3.3 * z))
+		# --- coming down
+		"written":   # a page: rows of signs, and a gold frame
+			paint(rad * 1.0, "vec2 g = floor((q * 0.5 + 0.5) * vec2(9.0, 7.0)); vec2 f = fract((q * 0.5 + 0.5) * vec2(9.0, 7.0)); float h = fract(sin(dot(g, vec2(12.9, 78.2))) * 43758.5); float frame = step(0.9, max(abs(q.x), abs(q.y))); float ink = step(0.18, f.x) * step(f.x, 0.82) * step(0.2, f.y) * step(f.y, 0.8) * step(0.35, fract(h * 7.0 + floor(f.x * 4.0) * 0.37 + floor(f.y * 4.0) * 0.61)); ink *= step((g.y * 9.0 + g.x) / 63.0, t * 4.0); c = mix(vec3(0.93, 0.85, 0.64), a.rgb, ink); c = mix(c, vec3(1.0, 0.75, 0.25), frame); k = 0.88;", Color(0.12, 0.2, 0.5))
+			for i in 2: var r := hub(); bit(Vector3(rad * 2.1, 0.36, 0.36), Color(0.85, 0.72, 0.45), Vector3.ZERO, false, r); for s in [-1, 1]: bit(Vector3(0.3, 0.55, 0.55), Color(0.3, 0.5, 1), Vector3(rad * 1.08 * s, 0, 0), true, r); put(r, i * 2 - 1)
+		"tapestry":   # woven outward from the middle, on eight spokes
+			paint(rad, "float s = floor(mod(w / 0.7854 + 8.0, 8.0)); float seg = fract(w / 0.7854); float e = d * mix(1.0, 0.93, 1.0 - abs(seg * 2.0 - 1.0)); float row = floor(e * 9.0); vec3 z = mod(row + s, 4.0) < 1.0 ? vec3(0.85, 0.25, 0.45) : (mod(row + s, 4.0) < 2.0 ? vec3(0.98, 0.82, 0.5) : (mod(row + s, 4.0) < 3.0 ? vec3(0.45, 0.3, 0.75) : vec3(0.3, 0.7, 0.75))); float spoke = step(min(seg, 1.0 - seg) * d, 0.02); c = mix(z * (0.75 + 0.25 * step(0.5, fract((q.x + q.y) * 18.0))), vec3(1.0), spoke); k = step(e, min(0.97, t * 5.0)) * 0.88;")
+			for i in 8: var p := hub(about(i, 8, rad * 0.97)); bit(Vector3(0.26, 1.2, 0.26), Color(0.6, 0.45, 0.35), Vector3(0, 0.5, 0), false, p); bit(Vector3(0.5, 0.4, 0.5), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][i % 4], Vector3(0, 0.6, 0), true, p); put(p, i)
+			for i in 8: var a := about(i, 8, rad * 0.97, 1.05); var b := about(i + 1, 8, rad * 0.97, 1.05); var l := bit(Vector3(0.06, 0.06, a.distance_to(b)), Color(0.95, 0.9, 1), (a + b) * 0.5); l.rotation.y = -TAU * (i + 0.5) / 8
+		"noon":   # Apollo's light falls straight down, and hyacinths come up in it
+			put(bit(Vector3(rad * 0.45, 12, rad * 0.45), Color(1, 0.9, 0.5, 0.5)), -1); for i in 16: var f := flower(Color(0.62, 0.45, 1), 1.4); add_child(f); f.position = about(i, 16, rad * (0.55 + 0.35 * (i % 2))); put(f, 0.3 + 0.05 * i)
+			paint(rad, "float ray = step(0.2, sin(w * 12.0)); k = step(d, min(1.0, t * 6.0)) * (0.3 + 0.35 * ray * (1.0 - d));", Color(1, 0.8, 0.3))
+		"sunrise":   # it does not fall: it comes up, and the scarab pushes
+			var s := sun(rad * 0.36, Color(1, 0.5, 0.25)); put(s, 0); var b := Fx.shot("scarab"); b.scale = Vector3.ONE * 4.2; add_child(b); put(b, 1)
+			paint(rad, "float j = floor(d * 5.0) / 5.0; c = mix(b.rgb, a.rgb, j); k = step(d, min(1.0, t * 3.0)) * 0.6 * step(-0.6, sin(d * 30.0 - t * 5.0));", Color(0.9, 0.25, 0.4), Color(1, 0.85, 0.4))
+	_process(0.0)
+
+func _process(dt: float) -> void:
+	t += dt; var left := 1.0 - t / life if life < INF else 1.0
+	if left <= 0.0 or (man and (not is_instance_valid(man) or (not man.b.alive and kind in FOLLOW))): queue_free(); return
+	if man and kind in FOLLOW:
+		position = Vector3(man.position.x, 0, man.position.z); visible = man.visible
+		if kind in ["achilles", "hephaestus", "patroclus", "ra", "charon"]: rotation.y = lerp_angle(rotation.y, Fighter.yaw_of(man.b.face), 1.0 if kind == "patroclus" else minf(1.0, dt * 14.0))
+	if has_meta("floor"): var m: ShaderMaterial = get_meta("floor"); m.set_shader_parameter("t", t); m.set_shader_parameter("left", left)
+	for h in heads:
+		if is_instance_valid(h[1]): h[0].visible = h[1].b.alive and h[1].visible; h[0].global_position = h[1].head_pos() + Vector3.UP * ((0.5 + 0.1 * sin(t * 6.0)) if not kind in ["persephone", "medusa"] else 0.0); if kind in ["pythia", "tuer_shen"]: h[0].rotation.y = t * 2.5
+	var out := clampf(left * 5.0, 0.0, 1.0); var up := clampf(t * 5.0, 0.0, 1.0)
+	for p in parts:
+		var n: Node3D = p[0]; var k = p[1]
+		if not is_instance_valid(n): continue
+		match kind:
+			"flower_war": var w := 1 if k % 2 else -1; var a: float = k * 2.4 + t * 2.6 * w; var r: float = rad * (0.5 if w > 0 else 0.82) + 0.25 * sin(k + t * 3.0); n.position = Vector3(cos(a) * r, 0.5 + 0.9 * fmod(k * 0.31 + t * 0.4, 1.0), sin(a) * r); n.rotation = Vector3(t * 3.0 + k, a, 0.5)
+			"ten_suns": var a: float = TAU * k / 10 + t * 1.5; n.position = Vector3(cos(a), 0, sin(a)) * rad * 0.86 + Vector3.UP * (1.0 + 0.3 * sin(t * 3.0 + k)); n.rotation.y = t * 3.0
+			"storm": n.position.y = 1.9 + 0.3 * (k % 3) + 0.12 * sin(t * 3.0 + k)
+			"bats": var a: float = k * 2.4 + t * (3.2 + 0.6 * (k % 3)); var r: float = rad * (0.4 + 0.55 * fmod(k * 0.37, 1.0)); n.position = Vector3(cos(a) * r, 0.7 + 1.5 * fmod(k * 0.53, 1.0) + 0.2 * sin(t * 9.0 + k), sin(a) * r); n.rotation = Vector3(0, PI - a, 0.5 * sin(t * 22.0 + k))
+			"xibalba":
+				if k >= 0: n.position.y = lerpf(-2.0, 0.0, up)
+				else: n.position.y = lerpf(-1.6, 0.0, up) + 0.08 * sin(t * 4.0)
+			"dragons": n.position.y = lerpf(-1.8, 0.0, up) + 0.15 * sin(t * 5.0 + k * 2.0)
+			"persephone": n.scale = Vector3.ONE * 1.3 * clampf((t * 3.2 - k) * 5.0, 0.0, 1.0) * out
+			"tuer_shen":
+				if is_instance_valid(k) and is_instance_valid(man): var a: Vector3 = man.position + Vector3.UP * 1.1; var b: Vector3 = k.position + Vector3.UP * 1.1; n.top_level = true; n.visible = k.b.alive and k.visible and a.distance_to(b) > 0.6; if n.visible: n.global_transform = Transform3D(Basis.looking_at(b - a, Vector3.UP).scaled_local(Vector3(1, 1, a.distance_to(b))), (a + b) * 0.5)
+			"medusa": n.position.y = 0.25 * out - 0.3
+			"poseidon": var q := clampf((t * 5.0 - k * 1.0) * 3.0, 0.0, 1.0) * out; n.scale = Vector3(1, maxf(q, 0.01), 1); n.position.y = 0.5 * q
+			"horus": n.position = Vector3(2.2 * k * up, 1.2 + 1.6 * up, 0); n.rotation.y = t * 2.0; n.scale = Vector3.ONE * maxf(out, 0.01)
+			"heimdall": var r := rad * clampf(t * 1.7 - k * 0.09, 0.02, 1.0); n.scale = Vector3(r, maxf(out, 0.01), r)
+			"siren": var q := fmod(k * 0.0625 * 5.0 + t * 0.55, 1.0); var a: float = k * 2.4 - q * 2.5; n.position = Vector3(cos(a), 0, sin(a)) * rad * (1.0 - q) + Vector3.UP * (0.7 + 0.3 * sin(t * 6.0 + k))
+			"achilles": var a: float = TAU * k / 12; n.position = Vector3(cos(a) * 1.3, 0.1 + 0.35 * absf(sin(t * 5.0 + k * 1.3)), sin(a) * 1.3)
+			"polyphemus":
+				if k < 0: n.position = Vector3(0, 3.4 + 0.1 * sin(t * 12.0), 0.2); n.scale = Vector3.ONE * (1.0 + 0.12 * sin(t * 12.0))
+				else: var a: float = TAU * k / 9 + t * 2.2; n.position = Vector3(cos(a) * 1.7, 0.4 + 0.35 * sin(t * 4.0 + k), sin(a) * 1.7); n.rotation = Vector3(t, k, t)
+			"atalanta": var a: float = TAU * k / 6 + t * 2.4; n.position = Vector3(cos(a) * 1.4, 1.0, sin(a) * 1.4); n.rotation.y = -a + (rotation.y * 0.0) + PI / 2 * 0.0 - PI / 2
+			"patroclus": n.position.y = 0.0; n.scale = n.scale.normalized() * sqrt(3.0) * 3.0 / (Heroes.DATA.achilles.top / 16.0)
+			"raijin": var a: float = TAU * k / 8 + t * 0.7; var hit := maxf(0.0, 1.0 - absf(fmod(t / 0.42, 8.0) - k - 0.5) * 1.6); n.position = Vector3(cos(a) * 1.9, 1.3 + 0.35 * hit, sin(a) * 1.9); n.rotation.y = -a + PI / 2; n.scale = Vector3.ONE * (0.5 + 0.3 * hit)
+			"zeus": var a: float = TAU * k / 9 + t * 1.3; n.position = Vector3(cos(a) * 1.5, 2.9 + 0.12 * sin(t * 7.0 + k), sin(a) * 1.5)
+			"set": var gone: bool = t > (k + 1) * 0.25; n.visible = not gone or t < (k + 1) * 0.25 + 0.2; var a: float = TAU * k / 14; var r := 1.5 + (maxf(0.0, t - (k + 1) * 0.25) * 12.0 if gone else 0.0); n.position = Vector3(cos(a) * r, 0.9, sin(a) * r); n.rotation = Vector3(0, -a, 0.3)
+			"hephaestus": var q := fmod(t / 0.7 + k * 0.2, 1.0); n.position = Vector3(sin(k * 2.4) * q * 1.6, 2.1 + 5.0 * q, 2.0 - q * 2.5)
+			"ra":
+				if k < 0: n.position = Vector3(0, 3.0, 0.2); n.rotation.y = t * 2.0
+				else: var a: float = TAU * k / 12 - PI / 2; n.position = Vector3(cos(a) * 1.7, 0.2, sin(a) * 1.7); n.rotation.y = -a + PI / 2; n.scale = Vector3.ONE * (1.0 if t < (k + 1) * 0.27 else 0.45)
+			"written": n.position = Vector3(0, 0.3, k * rad * clampf(t * 5.0, 0.05, 1.0)); n.rotation.x = n.position.z * 2.0
+			"tapestry": n.scale = Vector3.ONE * maxf(out, 0.01)
+			"noon":
+				if k is int: n.position.y = 6.0; n.scale = Vector3(maxf(0.01, 1.0 - t * 2.6), 1, maxf(0.01, 1.0 - t * 2.6)); n.visible = t < 0.38
+				else: n.scale = Vector3.ONE * 1.4 * clampf((t - k * 0.3) * 6.0, 0.0, 1.0) * out
+			"sunrise":
+				var y := lerpf(-rad * 0.35, 1.5, clampf(t * 1.6, 0.0, 1.0))
+				if k == 0: n.position = Vector3(0, y, 0); n.rotation.y = t * 2.0; n.scale = Vector3.ONE * maxf(out, 0.01)
+				else: n.position = Vector3(0, maxf(y - 0.7, -1.0), rad * 0.55); n.rotation.x = -0.35; n.scale = Vector3.ONE * 4.2 * maxf(out, 0.01)
+	next -= dt
+	if next <= 0.0 and dt > 0.0:
+		next = 0.22; count += 1
+		if kind == "storm": var a := randf() * TAU; var r := rad * sqrt(randf()) * 0.9; Fx.zap(get_parent(), global_position + Vector3(cos(a) * r, 5.0, sin(a) * r), global_position + Vector3(cos(a) * r, 0.1, sin(a) * r))

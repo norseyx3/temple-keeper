@@ -26,7 +26,7 @@ func _ready() -> void:
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true
-				for b in s.bodies: b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(6.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 1.7, b.id * 0.6)); b.was = b.pos
+				for b in s.bodies: b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(5.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 1.7, b.id * 0.6)); b.was = b.pos
 				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true

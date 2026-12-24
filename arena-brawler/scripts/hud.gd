@@ -23,7 +23,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
@@ -45,7 +45,7 @@ func _process(dt: float) -> void:
 # ------------------------------------------------------------------ told by the view
 func number(id: int, amt: float, kind: String) -> void:
 	if not Settings.numbers: return
-	var words := {"block": "Blocked", "counter": "Countered"}
+	var words := {"block": "Blocked", "counter": "Countered", "cracked": "Cracked"}
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
 	for n in nums:   # blows close together add up into one number
 		if n.id == id and n.kind == kind and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < 0.9: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = clampi(18 + int(n.sum * 0.4), 18, 34 if id == me else 28); return
@@ -124,7 +124,7 @@ func _ambrosia() -> void:   # its health, and what the last blows took
 
 func _numbers() -> void:
 	for n in nums:
-		if n.sum < 0.5 and not n.kind in ["block", "counter"]: continue
+		if n.sum < 0.5 and not n.kind in ["block", "counter", "cracked"]: continue
 		if not view.sees(sim.bodies[n.id]): continue
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos
 		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0

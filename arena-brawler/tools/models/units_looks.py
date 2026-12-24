@@ -176,6 +176,20 @@ S.U["dummy"]=(B.person("dummy",hip=3.2,wst=4.8,sh=7.6,neck=8.0,ax=2.5,lx=.95,wy=
  +two("hand","arm_*",lambda s:slab([(s*4.3,6.7),(s*5.3,6.4),(s*5.3,8.2),(s*4.3,7.9)],"z",[(-.6,1),(.6,1)]),STRAW))
 COL["dummy"]={p[0]:p[3] for p in S.U["dummy"][1]};S.U["dummy"]=(S.U["dummy"][0],[p[:3] for p in S.U["dummy"][1]])
 H.ALIAS["dummy"]="hoplite";H.MORE_HABITS["dummy"]=H.MORE_HABITS["patroclus"];ALL.append("dummy")
+# EITRI: the dwarf who forged Mjolnir. Broad as a door and half as high; a copper beard to his knees, the bellows on his back, a hammer the size of his chest
+COPPER,HIDE,COAL,STEELY=(222,112,44),(136,88,56),(70,64,74),(150,160,178)
+def stout(c):return lathe([(3.0,1.1,1.25,0),(4.0,1.1,1.25,0),(4.0,1.35,1.5,0),(5.2,1.35,1.5,0),(5.2,1.1,1.25,0),(7.2,1.55,1.65,0),(8.0,1.0,1.1,0)],c,0,True)
+S.U["eitri"]=(B.person("eitri",hip=2.4,wst=3.8,sh=7.6,neck=8.0,ax=3.9,lx=1.5,wy=3.6,wz=-1.3),[
+ ("arm_right","arm_right",stout(3.9),[(4.0,(232,178,140)),(5.2,GOLD),(99,(232,178,140))]),("arm_left","arm_left",stout(-3.9),[(4.0,(232,178,140)),(5.2,GOLD),(99,(232,178,140))]),
+ ("leg_right","leg_right",lathe([(0,1.2,1.7,0,-.3),(1.0,1.2,1.5,0,-.2),(1.0,1.0,1.1,0),(2.7,1.2,1.3,0)],1.5,0,True),[(1.0,COAL),(99,HIDE)]),("leg_left","leg_left",lathe([(0,1.2,1.7,0,-.3),(1.0,1.2,1.5,0,-.2),(1.0,1.0,1.1,0),(2.7,1.2,1.3,0)],-1.5,0,True),[(1.0,COAL),(99,HIDE)]),
+ ("torso","body",lathe([(2.2,2.8,2.1,0),(4.4,3.0,2.3,0),(6.8,3.3,2.3,0),(7.9,2.7,1.8,0),(8.4,1.5,1.2,0)],0,0,True),[(4.0,HIDE),(99,(94,72,116))]),("belt","body",lathe([(3.5,3.15,2.45,0),(4.3,3.15,2.45,0)]),COAL),
+ ("bellows","body",slab([(-2.3,3.4),(2.3,3.4),(3.0,8.2),(0,10.6),(-3.0,8.2)],"z",[(2.0,1),(2.5,1)]),HIDE),("fold_1","body",slab([(-2.0,3.8),(2.0,3.8),(2.6,8.0),(0,10.0),(-2.6,8.0)],"z",[(2.5,1),(3.1,.9),(3.1,1),(3.7,.9)]),(236,190,120)),("bellows_back","body",slab([(-2.3,3.4),(2.3,3.4),(3.0,8.2),(0,10.6),(-3.0,8.2)],"z",[(3.7,1),(4.2,1)]),HIDE),("nozzle","body",lathe([(10.2,.55,.55,0),(11.8,.4,.4,0),(11.8,.6,.6,0),(12.4,.6,.6,0)],0,3.1,True),[(11.7,GOLD),(99,EMB)]),
+ ("head","head",head(8.0,2.8,1.7,1.6),(232,178,140)),("nose","head",lathe([(8.9,.3,.4,0),(9.4,.42,.55,0),(9.8,.3,.35,0)],0,-1.75,True),(214,140,108)),
+ ("beard","head",plate([(-1.9,9.3),(-.6,8.9),(.6,8.9),(1.9,9.3),(2.1,7.4),(1.5,4.4),(.5,2.6),(-.5,2.6),(-1.5,4.4),(-2.1,7.4)],-3.0,-1.7),COPPER),("ring_low","head",plate([(-1.1,4.0),(1.1,4.0),(1.0,3.3),(-1.0,3.3)],-3.2,-1.6),GOLD),("ring_mid","head",plate([(-1.95,6.2),(1.95,6.2),(1.8,5.5),(-1.8,5.5)],-3.2,-1.6),GOLD),
+ ("moustache","head",plate([(-.2,9.3),(.2,9.3),(2.5,8.5),(2.9,7.5),(1.2,8.2),(0,8.6),(-1.2,8.2),(-2.9,7.5),(-2.5,8.5)],-3.3,-2.9),(248,150,70)),("cap","head",lathe([(10.0,1.95,1.9,0,.05),(10.7,1.9,1.85,0,.05),(11.8,1.0,1.0,0,.2)],0,0,True),COAL),("cap_band","head",lathe([(10.0,2.05,2.0,0,.05),(10.5,2.05,2.0,0,.05)],0,0,True),GOLD),
+ ("handle","weapon",rod([(4.0,1.2,-1.3,.34),(4.0,10.6,-1.3,.34)]),HIDE),("maul","weapon",slab([(8.6,-4.2),(8.6,1.6),(12.2,1.6),(12.2,-4.2)],"x",[(2.3,1),(5.7,1)]),STEELY),("maul_band","weapon",slab([(8.35,-2.0),(8.35,-.6),(12.45,-.6),(12.45,-2.0)],"x",[(2.05,1),(5.95,1)]),GOLD),("hot","weapon",slab([(8.9,-4.9),(8.9,-4.2),(11.9,-4.2),(11.9,-4.9)],"x",[(2.6,1),(5.4,1)]),EMB)])
+COL["eitri"]={p[0]:p[3] for p in S.U["eitri"][1]};S.U["eitri"]=(S.U["eitri"][0],[p[:3] for p in S.U["eitri"][1]])
+H.ALIAS["eitri"]="supplicant";H.MORE_HABITS["eitri"]=H.MORE_HABITS["hephaestus"];ALL.append("eitri")
 if __name__=="__main__":
     here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
     P.COL.update(COL)

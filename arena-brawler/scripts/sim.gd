@@ -311,7 +311,7 @@ func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Ve
 	if not b.alive or secs <= 0.0: return
 	if n in Body.BAD:
 		if b.untouchable(): return
-		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither"]: return
+		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither", "brittle"]: return
 	if n in Body.HARD:
 		if b.hard_t < 2.0: secs *= 0.5
 		b.hard_t = -secs; b.move = {}; snd("stone" if n == "stun" else "gaze", b.pos)
@@ -385,14 +385,16 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src); return false
 	if t.has("block") and dir.dot(t.face) < -0.3:
 		snd("clang", t.pos); say("spark", t.pos + t.face * 0.7, Color(1, 0.85, 0.5)); ev.append(["num", t.id, 0.0, "block"]); gain(t, 6.0); return false
-	var dmg: float = a.get("dmg", 0.0) * mul
+	var dmg: float = a.get("dmg", 0.0) * mul; var crack := false
+	if t.has("brittle") and (a.has("crack") or a.get("push", 0.0) > 0.0 or a.get("fx", []).any(func(x): return x[0] == "stun")):   # heated, then struck: anyone's heavy blow will do
+		crack = true; t.st.erase("brittle"); dmg += 14.0; say("crack", t.pos, Color(1, 0.65, 0.3)); ev.append(["num", t.id, 0.0, "cracked"])
 	if melee and src.has("ambush"): dmg += src.amount("ambush"); src.st.erase("ambush"); say("burst", t.pos, Color(0.7, 0.4, 1))
 	if a.has("back") and dir.dot(t.face) > 0.35: dmg += a.back
 	if dmg > 0.0: t.last_via = a.get("via", "")
 	var did_dmg := hurt(t, dmg, src, "", dir, tall)
 	if dmg > 0.0 and did_dmg <= 0.0: return false
 	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd(Sfx.impact(src.hero, a), t.pos)
-	for x in a.get("fx", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src, t.pos); if t.st.has(x[0]): t.st[x[0]]["via"] = a.get("via", "")
+	for x in a.get("fx", []): status(t, x[0], x[1] * (1.5 if crack and x[0] == "stun" else 1.0), x[2] if x.size() > 2 else 0.0, src, t.pos); if t.st.has(x[0]): t.st[x[0]]["via"] = a.get("via", "")
 	if t.alive and not t.has("steady") and not tall:
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)
 		if a.get("pull", 0.0) > 0.0: var v := src.pos - t.pos; shove(t, v.normalized() * minf(a.pull, maxf(0.0, v.length() - 1.3)))
@@ -450,6 +452,10 @@ func _fly(s: Dictionary, dt: float) -> bool:
 		for z in zones:   # walls of water stop enemy shots
 			if z.a.get("wall", false) and z.team != s.team and z.delay <= 0.0 and MapData.near_seg(to, z.pos - z.side, z.pos + z.side) < 0.35 + s.rad * 0.5: say("spark", s.pos, Color(0.5, 0.9, 1)); return false
 	s.pos = to; s.left -= v
+	if a.has("strike") and (s.pos.distance_to(src.pos) < s.rad + 0.4 or s.left <= 0.0):   # the boar is here: hit him
+		if not src.alive or s.pos.distance_to(src.pos) > 3.0: return false
+		var st: Dictionary = a.strike; s.a = st; s.dir = src.aim_dir(); s.pos = src.pos + s.dir * 0.6; s.was = s.pos; s.left = st.range; s.rad = st.rad; s.hit.clear(); s.orb = false; src.face = s.dir; ev.append(["spar", src.id]); say("boom", src.pos, [2.0, Color(1, 0.8, 0.35), src.team]); snd("eitri_ex2", src.pos); return true
+	elif a.has("strike"): s.dir = (src.pos - s.pos).normalized()
 	if orb.hp > 0.0 and not s.orb and a.get("dmg", 0.0) > 0.0 and s.pos.distance_to(orb.pos) < 0.75 + s.rad:
 		s.orb = true; hit_orb(src, a.dmg * s.mul)
 		if not a.get("pierce", false): _burst(s, src); return false
@@ -500,7 +506,9 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		if a.has("snd"): snd(a.snd, z.pos)
 		if z.life <= 0.0:
 			say(a.get("boom", "boom"), z.pos, [z.rad, a.get("col", src.d.color), z.team, a.get("n", 0), z.side.angle()])
-			_ground(z, src, a); return false
+			_ground(z, src, a)
+			if a.has("after"): zone(src, a.after, z.pos)
+			return false
 	z.life -= dt
 	if a.has("blade"): return src.alive and z.life > 0.0
 	if a.get("seed", false):

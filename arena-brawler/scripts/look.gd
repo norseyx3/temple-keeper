@@ -5,7 +5,7 @@ const PANEL := Color(0.1, 0.12, 0.18, 0.88)
 const GOLD := Color(0.86, 0.73, 0.4)
 const CREAM := Color(0.95, 0.92, 0.82)
 const DIM := Color(0.68, 0.68, 0.66)
-const ROLE_COL := {"Melee": Color(1.0, 0.55, 0.42), "Ranged": Color(0.55, 0.75, 1.0), "Support": Color(0.5, 0.92, 0.6)}
+const ROLE_COL := {"Tank": Color(1.0, 0.76, 0.35), "Fighter": Color(1.0, 0.55, 0.42), "Ranged": Color(0.55, 0.75, 1.0), "Support": Color(0.5, 0.92, 0.6)}
 static var title_font: Font
 static var font: Font
 static var bold: Font

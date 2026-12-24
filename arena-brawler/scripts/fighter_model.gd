@@ -34,7 +34,7 @@ var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sidewa
 static func _ease() -> Curve:
 	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
 const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
-	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
+	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "brittle": Color(1, 0.55, 0.2), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);

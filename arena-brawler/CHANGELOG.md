@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.14.0 (2026-12-24 04:14 UTC): The Smith and the Boar
+- New champion: **Eitri**, the dwarf who forged Mjolnir. A tank in the spirit of Ornn: his bellows make foes brittle, so the next heavy blow, stun or shove cracks them; his Slag Pillar cools into cover he can charge into; his ultimate sends the golden boar Gullinbursti out and back.
+- Every ultimate has a look of its own. About 25 of them were a see-through dome or a flash; now Thoth unrolls a written page, Arachne weaves a round tapestry, Persephone covers the floor in flowers, Tu'er Shen draws a heart, Heimdall opens the rainbow.
+- Champions are picked in four groups now: Tank, Fighter, Ranged and Support. A side of bots still has one tank or fighter, one ranged and one support.
+- Supports hit about a quarter harder and mend about a quarter less. Pythia is the exception: she is still mostly a healer.
+- Small balance changes after 180 bot matches: Achilles, Eitri, Khepri, Ra, Sun Wukong, Camazotz and Thelxi are a little stronger; Horus, Hephaestus and Xochipilli a little weaker.
+- 22 new sounds for Eitri, and the art pack and art guide include him.
+
 ## v0.13.0 (2026-12-24 03:56 UTC): Every Blow Its Own
 - **Attack chains.** All 16 melee champions now strike in chains of 3 or 4 different blows, each with its own movement and sweep. The last one is the heaviest. Stop for a moment and the chain starts over.
 - **Every ranged and support champion attacks in their own way:** Thoth writes, Hephaestus hammers rivets, Thelxi strums up and down, Khepri pushes the sun, Arachne casts a line, and so on.

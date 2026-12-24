@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
+const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "boar": Color(1, 0.78, 0.25), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
 	"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
@@ -149,6 +149,13 @@ static func shot(look: String) -> Node3D:
 			for i in 3: n.add_child(block(Vector3(0.05, 0.05, 0.24), c, Vector3(0.08 * (i % 2) - 0.04, 0, 0.26 + i * 0.2), true))
 		"feather": n.add_child(block(Vector3(0.18, 0.04, 0.5), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.1, 0.05, 0.76), c.lightened(0.45), Vector3(0, 0, -0.06), true)); n.add_child(block(Vector3(0.24, 0.04, 0.16), c.darkened(0.3), Vector3(0, 0, 0.2), true))
 		"plume": n.add_child(block(Vector3(0.12, 0.04, 0.95), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.28, 0.05, 0.3), c.darkened(0.15), Vector3(0, 0, -0.3), true)); n.add_child(block(Vector3(0.14, 0.06, 0.16), Color(0.3, 0.45, 1), Vector3(0, 0.02, -0.32), true)); n.add_child(block(Vector3(0.05, 0.05, 1.1), c.lightened(0.6), Vector3(0, 0.01, 0.1), true))
+		"boar":   # Gullinbursti: gold all over, with bristles that light the dark
+			var o := Node3D.new(); var g := Color(1, 0.74, 0.2); n.add_child(o); o.position.y = -0.95
+			o.add_child(block(Vector3(1.3, 1.15, 2.0), g, Vector3(0, 1.15, 0.3), true)); o.add_child(block(Vector3(1.5, 1.35, 0.9), g.lightened(0.12), Vector3(0, 1.3, -0.45), true)); o.add_child(block(Vector3(0.95, 0.9, 0.9), g, Vector3(0, 1.15, -1.3), true)); o.add_child(block(Vector3(0.55, 0.5, 0.45), Color(0.8, 0.45, 0.2), Vector3(0, 0.98, -1.85)))
+			for k in 6: var b := block(Vector3(0.22, 0.75 - 0.05 * k, 0.3), Color(1, 0.95, 0.65), Vector3(0, 2.15 - 0.09 * k, -0.75 + k * 0.38), true); b.rotation.x = 0.45; o.add_child(b)
+			for s in [-1, 1]:
+				var t := block(Vector3(0.16, 0.65, 0.18), Color(1, 0.98, 0.9), Vector3(0.46 * s, 1.15, -1.85), true); t.rotation.z = -0.35 * s; o.add_child(t); o.add_child(block(Vector3(0.18, 0.14, 0.1), Color(1, 0.3, 0.15), Vector3(0.28 * s, 1.4, -1.74), true)); o.add_child(block(Vector3(0.2, 0.4, 0.14), g.darkened(0.2), Vector3(0.42 * s, 1.75, -1.1)))
+				for z in [-0.5, 1.0]: o.add_child(block(Vector3(0.34, 0.65, 0.36), Color(0.7, 0.42, 0.18), Vector3(0.45 * s, 0.33, z)))
 		"serpent":   # the feathered serpent, winding, ruffed with plumes
 			for k in 9:
 				var at := Vector3(sin(k * 0.95) * 0.42, 0.1 * cos(k * 1.3), 0.5 * k); var w := 0.62 - k * 0.05; n.add_child(block(Vector3(w, w * 0.8, 0.6), c.darkened(0.12 * (k % 2)), at, true))
@@ -302,6 +309,20 @@ static func web(r: float) -> Node3D:   # spokes and two rings, flat on the groun
 		var a := TAU * i / n; var s := block(Vector3(0.05, 0.04, r), c, Vector3(sin(a) * r * 0.5, 0.06, cos(a) * r * 0.5), true); s.rotation.y = a; o.add_child(s)
 		for k in ([0.45, 0.85] if r < 2.0 else [0.3, 0.6, 0.9]): var d: float = r * k * cos(PI / n); var b := a + PI / n; var t := block(Vector3(2.0 * r * k * sin(PI / n), 0.04, 0.05), c, Vector3(sin(b) * d, 0.06, cos(b) * d), true); t.rotation.y = b; o.add_child(t)
 	return o
+static func slag() -> Node3D:   # molten rock, cooling
+	var o := Node3D.new(); var k := Color(0.27, 0.22, 0.24)
+	for x in [[Vector3(1.3, 1.0, 1.2), Vector3(0, 0.5, 0), 0.2], [Vector3(1.0, 1.2, 0.95), Vector3(0.08, 1.4, 0), 0.6], [Vector3(0.65, 1.0, 0.7), Vector3(-0.05, 2.3, 0.05), 0.1]]:
+		var b := block(x[0], k.lightened(0.08 * x[2]), x[1]); b.rotation.y = x[2]; o.add_child(b)
+	for i in 7: var a := i * 2.4; o.add_child(block(Vector3(0.14, 0.5, 0.14), Color(1, 0.5 + 0.06 * (i % 3), 0.15), Vector3(cos(a) * (0.62 - i * 0.05), 0.35 + i * 0.3, sin(a) * (0.6 - i * 0.05)), true))
+	return o
+static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float) -> void:   # a breath of forge fire that fills its cone
+	if off: return
+	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.5; var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.vertex_color_use_as_albedo = true; b.material = t; p.mesh = b
+	p.emitting = false; p.local_coords = true; p.amount = 36; p.one_shot = true; p.explosiveness = 0.75; p.lifetime = 0.4; p.direction = Vector3.FORWARD; p.spread = cone * 0.5; p.flatness = 0.75; p.gravity = Vector3(0, 2.5, 0)
+	p.initial_velocity_min = reach / 0.4 * 0.6; p.initial_velocity_max = reach / 0.4 * 1.2; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
+	var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 0.97, 0.7), Color(1, 0.62, 0.15), Color(0.75, 0.2, 0.08)]); g.offsets = PackedFloat32Array([0.0, 0.4, 1.0]); p.color_ramp = g
+	var cu := Curve.new(); cu.add_point(Vector2(0, 0.5)); cu.add_point(Vector2(0.6, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
+	m.add_child(p); p.global_position = at; p.rotation.y = yaw; p.restart(); p.finished.connect(p.queue_free)
 static func bats(r: float) -> Node3D:   # they circle by themselves
 	var o := Node3D.new()
 	for i in 14: var p := Node3D.new(); var a := TAU * i / 14.0; var d := r * (0.45 + 0.5 * fmod(i * 0.37, 1.0)); p.position = Vector3(cos(a) * d, 0.6 + 0.8 * fmod(i * 0.53, 1.0), sin(a) * d); p.rotation.y = PI - a; p.add_child(shot("bat")); o.add_child(p)
@@ -399,5 +420,7 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"pillar":
 			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.1, 3.6, 1.1), Color(0.24, 0.22, 0.3), at + Vector3.UP * 1.8); m.add_child(o); o.add_child(block(Vector3(1.35, 0.7, 1.35), Color(1, 0.8, 0.35), Vector3(0, -1.4, 0), true))
 			var tw := o.create_tween(); tw.tween_interval(0.35); tw.tween_property(o, "position:y", 16.0, 0.25); tw.tween_callback(o.queue_free)
+		"slag": quake(m, at, r, Color(0.32, 0.26, 0.28)); burst(m, at + Vector3.UP * 0.4, Color(1, 0.55, 0.15), 30, 8.0, 0.2)
 		"dust": burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2); ring(m, at, r, Color(0.8, 0.75, 0.65))
+		"tapestry", "noon", "sunrise": Spectacle.land(m, at, r, what); boom(m, at, r * 0.7, Color(1, 0.8, 0.4) if what != "tapestry" else c)
 		_: boom(m, at, r, c); ring(m, at, r, c)

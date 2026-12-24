@@ -5,4 +5,4 @@ func _initialize() -> void:
 	quit()
 func _of(a: Dictionary, h: String, n: String, s: String) -> void:
 	if a.has("snd") and a.snd != "ult": print("SOUND %s %s %s %s" % [n, a.snd, h, s])
-	for k in ["land", "spit"]: if a.get(k) is Dictionary: _of(a[k], h, n + "_" + k, s)
+	for k in ["land", "spit", "crash"]: if a.get(k) is Dictionary: _of(a[k], h, n + "_" + k, s)

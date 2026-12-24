@@ -19,6 +19,7 @@ const OF := {
 	"loki": ["stab_right", "stab_left", "cross", "spin"],
 	"thor": ["cut", "back", "slam"],
 	"heimdall": ["back", "chop", "spin"],
+	"eitri": ["back", "cut", "slam"],
 	# those who throw or shoot take turns between two ways of doing it; only the look changes
 	"hyacinthus": ["hurl", "hurl_back"], "thoth": ["write_down", "write_across"], "zeus": ["bolt", "bolt_low"], "atalanta": ["draw"], "medusa": ["hiss_right", "hiss_left"], "hun_batz": ["toss_over", "toss_under"],
 	"chang_e": ["crescent", "crescent_back"], "hephaestus": ["rivet", "rivet_side"], "ra": ["noon", "dawn"], "freya": ["feather", "feather_back"],

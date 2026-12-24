@@ -60,6 +60,7 @@ def i_pizz(r, f, d): t = T(d); return string(r, f, d, 0.62) * np.exp(-t * 14)
 def i_organ(r, f, d): t = T(d); return sum(a * np.sin(2 * np.pi * f * k * t) for k, a in [(1, 1), (2, 0.6), (3, 0.35), (4, 0.4), (8, 0.15)]) * hump(t, d, 0.3)
 def i_sand(r, f, d): t = T(d); return noise(r, d, 1200, 5200) * (0.5 + 0.5 * noise(r, d, 1, 60)) * hump(t, d, 0.3) + 0.6 * i_growl(r, f, d)
 
+def i_forge(r, f, d): return .7 * i_anvil(r, f * 1.5, d) + .6 * i_bone(r, f, d) + .35 * i_fire(r, f, d)
 GR = [0, 1, 3, 5, 7, 8, 10, 12]; EG = [0, 1, 4, 5, 7, 8, 11, 12]; CN = [0, 2, 4, 7, 9, 12, 14, 16]; JP = [0, 1, 5, 7, 8, 12, 13, 17]; NO = [0, 2, 3, 7, 10, 12, 14, 15]; AM = [0, 3, 5, 7, 10, 12, 15, 17]
 WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the theme in seconds
  "raijin": (i_drum, 98, JP, [0, 0, 3, 0, 5], .13), "xochipilli": (i_flute, 523, AM, [0, 2, 4, 3, 5], .15), "wukong": (i_wood, 330, CN, [5, 4, 2, 4, 5, 7], .1), "hyacinthus": (i_harp, 392, GR, [0, 2, 4, 7], .17),
@@ -67,7 +68,7 @@ WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the the
  "hades": (i_choir, 110, GR, [0, 1, 0], .34), "poseidon": (i_bubble, 147, GR, [0, 3, 1, 4], .2), "achilles": (i_metal, 294, GR, [0, 4, 7], .18), "polyphemus": (i_growl, 73, GR, [0, 0], .42), "camazotz": (i_screech, 622, AM, [5, 3, 4, 1], .14),
  "zeus": (i_spark, 220, GR, [7, 4, 0], .2), "atalanta": (i_pizz, 330, GR, [0, 4, 0, 4, 7], .12), "medusa": (i_hiss, 370, GR, [1, 0, 1], .3), "hun_batz": (i_flute, 330, AM, [0, 5, 2, 6, 3], .1), "pythia": (i_bowl, 349, GR, [0, 4, 2], .26),
  "siren": (i_voice, 659, GR, [4, 5, 3, 1], .26), "patroclus": (i_metal, 392, GR, [0, 2, 4, 5], .16), "hou_yi": (i_gong, 196, CN, [0, 3, 5], .24), "ne_zha": (i_fire, 740, CN, [0, 2, 3, 5, 7], .11), "set": (i_sand, 98, EG, [0, 1, 0, 2], .2),
- "horus": (i_brass, 262, EG, [0, 4, 7], .2), "loki": (i_music, 311, NO, [0, 3, 1, 5, 2], .11), "thor": (i_anvil, 110, NO, [0, 3, 0], .24), "heimdall": (i_horn, 175, NO, [0, 3, 5], .36), "quetzalcoatl": (i_flute, 740, AM, [5, 6, 4, 2, 0], .13),
+ "horus": (i_brass, 262, EG, [0, 4, 7], .2), "loki": (i_music, 311, NO, [0, 3, 1, 5, 2], .11), "thor": (i_anvil, 110, NO, [0, 3, 0], .24), "eitri": (i_forge, 131, NO, [0, 0, 3, 0, 4, 0], .15), "heimdall": (i_horn, 175, NO, [0, 3, 5], .36), "quetzalcoatl": (i_flute, 740, AM, [5, 6, 4, 2, 0], .13),
  "chang_e": (i_glass, 392, CN, [7, 5, 4, 2, 0], .14), "hephaestus": (i_anvil, 165, GR, [0, 0, 4, 0, 0], .13), "ra": (i_shine, 311, EG, [0, 2, 4, 7], .2), "freya": (i_harp, 233, NO, [0, 3, 5, 7], .15), "khepri": (i_buzz, 185, EG, [0, 1, 2, 4], .16),
  "arachne": (i_pizz, 784, GR, [7, 6, 5, 4, 3, 2, 1], .08), "charon": (i_organ, 156, GR, [0, 2, 1], .3)}
 def note(r, h, step, d, up=1.0): f, base, sc, _, _ = WHO[h]; o, s = divmod(step, 7); x = f(r, base * up * 2 ** ((sc[s] + 12 * o) / 12), d); return x / (np.abs(x).max() + 1e-9)
@@ -107,7 +108,7 @@ def ability(kind, h, k, r):
 
 # ---- the weapon through the air: seconds, from, to, width, how much of the champion's instrument, what else
 SWING = {"raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
- "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "heimdall": (.34, 800, 2400, 160, .5)}
+ "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "eitri": (.42, 210, 560, 260, .5), "heimdall": (.34, 800, 2400, 160, .5)}
 def swing(h, r, last):
     d, a, b, w, m = SWING[h]; g = 1.45 if last else 1.0; x = pad(whoosh(r, d * g, a / g, b / g, w), m * (.9 if last else .5) * note(r, h, 0, d * g * 1.1))
     if h == "loki" and not last: x = pad(x, late(whoosh(r, d, b, a, w), .06))

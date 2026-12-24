@@ -3,17 +3,17 @@ class_name Sfx
 const RATE := 22050
 const names := ["beat", "beat_big", "bolt", "zap", "thunder", "splash", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
 ## The sounds that tell champions apart are files, made by tools/sounds.py: swing_<champion>, hit_<weapon>, ult_<champion> and <champion>_<ability>.
-const WEAPON := {"raijin": "zap", "xochipilli": "petal", "wukong": "staff", "hades": "spear", "poseidon": "water", "achilles": "spear", "polyphemus": "stone", "camazotz": "claw", "patroclus": "spear", "hou_yi": "staff", "ne_zha": "fire", "set": "blunt", "horus": "spear", "loki": "knife", "thor": "blunt", "heimdall": "blade",
+const WEAPON := {"raijin": "zap", "xochipilli": "petal", "wukong": "staff", "hades": "spear", "poseidon": "water", "achilles": "spear", "polyphemus": "stone", "camazotz": "claw", "patroclus": "spear", "hou_yi": "staff", "ne_zha": "fire", "set": "blunt", "horus": "spear", "loki": "knife", "thor": "blunt", "heimdall": "blade", "eitri": "stone",
 	"hyacinthus": "light", "thoth": "ink", "persephone": "petal", "ah_puch": "bone", "tuer_shen": "silk", "zeus": "zap", "atalanta": "arrow", "medusa": "bite", "hun_batz": "ink", "pythia": "note", "siren": "note", "quetzalcoatl": "petal", "chang_e": "glass", "hephaestus": "fire", "ra": "light", "freya": "arrow", "khepri": "light", "arachne": "silk", "charon": "water"}
 const THROWN := {"chisel": "glass", "moon": "glass", "thorn": "petal", "petal": "petal", "feather": "petal", "plume": "petal", "butterfly": "petal", "rot": "bone", "soul": "bone", "chain": "ring", "owl": "claw", "eagle": "claw", "bat": "claw", "cat": "claw", "hound": "claw", "wolf": "claw", "spider": "bite", "scarab": "bite", "venom": "bite", "needle": "knife", "knife": "knife", "thread": "silk", "web": "silk",
-	"arrow": "arrow", "spear": "spear", "rock": "stone", "coffin": "stone", "drum": "blunt", "hammer": "blunt", "cake": "blunt", "rabbit": "blunt", "king": "staff", "troupe": "ink", "ink": "ink", "glyph": "ink", "note": "note", "lullaby": "note", "orb": "note", "bolt": "zap", "discus": "ring", "ring": "ring", "coin": "ring", "ember": "fire", "ray": "light", "sun": "light", "sunball": "light", "water": "water", "wave": "water", "serpent": "water"}
+	"arrow": "arrow", "spear": "spear", "rock": "stone", "coffin": "stone", "drum": "blunt", "hammer": "blunt", "boar": "blunt", "cake": "blunt", "rabbit": "blunt", "king": "staff", "troupe": "ink", "ink": "ink", "glyph": "ink", "note": "note", "lullaby": "note", "orb": "note", "bolt": "zap", "discus": "ring", "ring": "ring", "coin": "ring", "ember": "fire", "ray": "light", "sun": "light", "sunball": "light", "water": "water", "wave": "water", "serpent": "water"}
 static func impact(hero: String, a: Dictionary) -> String:
 	return "hit_" + String(THROWN.get(a.get("look", ""), WEAPON.get(hero, "blunt"))) + ("+" if a.get("dmg", 0.0) >= 20.0 else "")   # a heavy one is the same, but deeper
 static func name_all(d: Dictionary, n: String) -> void:   # every ability asks for its own sound instead of the kind of sound it is
 	if d.has("snd"):
 		if d.snd == "ult": d.erase("snd")               # the theme of the ultimate says it already
 		else: kinds[n] = d.snd; d["snd"] = n
-	for k in ["land", "spit"]: if d.get(k) is Dictionary: name_all(d[k], n + "_" + k)
+	for k in ["land", "spit", "crash"]: if d.get(k) is Dictionary: name_all(d[k], n + "_" + k)
 static var kinds := {}           # own sound -> the common one, for when there is no file
 static var lib := {}
 static var off := false

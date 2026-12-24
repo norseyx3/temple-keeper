@@ -116,7 +116,7 @@ func _walk() -> void:
 		elif target:
 			var v := target.pos - b.pos; var d := v.length(); var seen := map.clear(b.pos, target.pos)
 			var near: float = b.d.near
-			if b.d.role == "Melee":
+			if b.d.role in ["Tank", "Fighter"]:
 				var spent: bool = hurt < 0.3 and target.hp > b.hp and skill > 0
 				go = map.toward(b.pos, target.pos) if d > near * 0.8 else v.orthogonal().normalized() * side * 0.8
 				if spent and d < 5.0: go = _away(v)
@@ -124,7 +124,7 @@ func _walk() -> void:
 			elif d > near + 1.5: go = map.toward(b.pos, target.pos) + v.orthogonal().normalized() * side * 0.4
 			elif d < near * 0.62: go = _away(v) + v.orthogonal().normalized() * side * 0.5
 			else: go = v.orthogonal().normalized() * side
-			if sim.orb.hp > 0.0 and d > 4.0 and b.pos.distance_to(sim.orb.pos) < 7.0 and b.d.role == "Melee" and hurt > 0.4: go = map.toward(b.pos, sim.orb.pos)
+			if sim.orb.hp > 0.0 and d > 4.0 and b.pos.distance_to(sim.orb.pos) < 7.0 and b.d.role in ["Tank", "Fighter"] and hurt > 0.4: go = map.toward(b.pos, sim.orb.pos)
 			if b.d.role == "Support":   # stay by friends
 				for f in sim.friends(b): if f != b and f.pos.distance_to(b.pos) > 8.0: go += (f.pos - b.pos).normalized() * 0.7
 		elif trail != Vector2.INF and hurt > 0.25: go = map.toward(b.pos, trail)
@@ -182,11 +182,11 @@ func _act() -> void:
 				if d > 2.6 and d < a.range + 1.5 and safe and (b.hp > b.max_hp * 0.3 or target.hp < 40): _press(s, _lead(target, {"kind": "", "cast": 0.3})); return
 				if hurt > b.max_hp * 0.7 and d < 3.0: _press(s, b.pos + _away(target.pos - b.pos) * 7.0); return
 			"escape":
-				if close > 0 and (hurt > 40.0 or b.d.role != "Melee") and sim.rng.randf() < 0.7:
+				if close > 0 and (hurt > 40.0 or not b.d.role in ["Tank", "Fighter"]) and sim.rng.randf() < 0.7:
 					var way := _away(target.pos - b.pos) if target else Vector2.UP
 					walk = way; b.cmd.move = way; _press(s, b.pos + way * 7.0); return
 			"peel":
-				if b.d.role == "Melee" and a.get("push", 0.0) >= 3.0 and b.hp > b.max_hp * 0.4: continue   # no sense throwing away what you came for
+				if b.d.role in ["Tank", "Fighter"] and a.get("push", 0.0) >= 3.0 and b.hp > b.max_hp * 0.4: continue   # no sense throwing away what you came for
 				if target and d < a.get("rad", a.get("reach", 3.0)) and safe: _press(s, target.pos); return
 			"guard", "counter":
 				if (close > 0 or _incoming()) and hurt > 8.0 and sim.rng.randf() < 0.6: _press(s); return

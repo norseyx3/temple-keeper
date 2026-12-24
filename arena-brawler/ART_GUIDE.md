@@ -28,22 +28,23 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 | File | Champion | Height (units) | Eyes at | Colour in menus | Holds |
 |---|---|---|---|---|---|
-| `raijin.glb` | Raijin, melee | 13.0 | 10.9 | Storm blue | Drumstick |
-| `xochipilli.glb` | Xochipilli, melee | 13.0 | 9.6 | Coral | Heart staff |
-| `wukong.glb` | Sun Wukong, melee | 13.0 | 9.7 | Gold | Banded staff |
-| `hades.glb` | Hades, melee | 18.6 | 15.3 | Violet | Bident |
-| `poseidon.glb` | Poseidon, melee | 17.2 | 15.3 | Sea blue | Trident |
-| `achilles.glb` | Achilles, melee | 11.7 | 9.6 | Red | Spear |
-| `patroclus.glb` | Patroclus, melee | 11.3 | 9.6 | Blue | Javelin |
-| `polyphemus.glb` | Polyphemus, melee | 16.9 | 14.8 | Sand | Club |
-| `camazotz.glb` | Camazotz, melee | 11.1 | 9.6 | Blood red | Obsidian blade |
-| `hou_yi.glb` | Hou Yi, melee | 11.8 | 9.6 | Orange red | Red bow, in the left hand |
-| `ne_zha.glb` | Ne Zha, melee | 11.5 | 9.7 | Rose | Fire-tipped spear |
-| `set.glb` | Set, melee | 12.2 | 10.5 | Desert red | Was-sceptre |
-| `horus.glb` | Horus, melee | 12.2 | 10.1 | Gold | Spear |
-| `loki.glb` | Loki, melee | 11.4 | 9.6 | Poison green | Two knives |
-| `thor.glb` | Thor, melee | 12.9 | 11.1 | Storm blue | Mjolnir |
-| `heimdall.glb` | Heimdall, melee | 12.0 | 9.8 | White gold | Long sword |
+| `raijin.glb` | Raijin, fighter | 13.0 | 10.9 | Storm blue | Drumstick |
+| `xochipilli.glb` | Xochipilli, fighter | 13.0 | 9.6 | Coral | Heart staff |
+| `wukong.glb` | Sun Wukong, fighter | 13.0 | 9.7 | Gold | Banded staff |
+| `hades.glb` | Hades, tank | 18.6 | 15.3 | Violet | Bident |
+| `poseidon.glb` | Poseidon, tank | 17.2 | 15.3 | Sea blue | Trident |
+| `achilles.glb` | Achilles, tank | 11.7 | 9.6 | Red | Spear |
+| `patroclus.glb` | Patroclus, fighter | 11.3 | 9.6 | Blue | Javelin |
+| `polyphemus.glb` | Polyphemus, tank | 16.9 | 14.8 | Sand | Club |
+| `camazotz.glb` | Camazotz, fighter | 11.1 | 9.6 | Blood red | Obsidian blade |
+| `hou_yi.glb` | Hou Yi, tank | 11.8 | 9.6 | Orange red | Red bow, in the left hand |
+| `ne_zha.glb` | Ne Zha, fighter | 11.5 | 9.7 | Rose | Fire-tipped spear |
+| `set.glb` | Set, fighter | 12.2 | 10.5 | Desert red | Was-sceptre |
+| `horus.glb` | Horus, tank | 12.2 | 10.1 | Gold | Spear |
+| `loki.glb` | Loki, fighter | 11.4 | 9.6 | Poison green | Two knives |
+| `thor.glb` | Thor, fighter | 12.9 | 11.1 | Storm blue | Mjolnir |
+| `heimdall.glb` | Heimdall, tank | 12.0 | 9.8 | White gold | Long sword |
+| `eitri.glb` | Eitri, tank | 11.8 | 9.7 | Forge orange | Maker's hammer |
 | `hyacinthus.glb` | Hyacinthus, ranged | 12.0 | 9.6 | Hyacinth blue | Discus |
 | `thoth.glb` | Thoth, ranged | 12.0 | 10.6 | Sky blue | Reed pen |
 | `zeus.glb` | Zeus, ranged | 18.1 | 15.3 | Pale blue | Thunderbolt |
@@ -110,6 +111,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 |---|---|---|
 | `shot_arrow.glb` | Hou Yi, Bow Limb; Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 19 |
 | `shot_bat.glb` | Camazotz, Little Cousins | 21 x 7 x 6 |
+| `shot_boar.glb` | Eitri, Gullinbursti | 24 x 41 x 56 |
 | `shot_bolt.glb` | Raijin, Thrown Thunder; Zeus, Thunderbolt and The Master Bolt | 3 x 3 x 18 |
 | `shot_butterfly.glb` | Xochipilli, Butterflies | 13 x 4 x 7 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 7 x 4 x 7 |
@@ -139,7 +141,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_plume.glb` | Quetzalcoatl, Green Plumes | 4 x 1 x 18 |
 | `shot_rabbit.glb` | Chang'e, Jade Rabbit | 6 x 14 x 13 |
 | `shot_ray.glb` | Ra, Sunray; Quetzalcoatl, Morning Star | 3 x 3 x 21 |
-| `shot_ring.glb` | Ne Zha, Universe Ring; Freya, Brisingamen | 15 x 2 x 16 |
+| `shot_ring.glb` | Ne Zha, Universe Ring; Eitri, Draupnir; Freya, Brisingamen | 15 x 2 x 16 |
 | `shot_rot.glb` | Ah Puch, Rot | 4 x 4 x 10 |
 | `shot_scarab.glb` | Khepri, Swarm | 17 x 10 x 21 |
 | `shot_serpent.glb` | Quetzalcoatl, The Serpent Flies | 37 x 15 x 90 |
@@ -178,6 +180,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Loki (`loki_`) | Two Knives | Thrown Knives | Not Here | Fair Copy | Cut Her Hair | Hidden in Plain Sight | Jormungand's Little Brother | Somewhere Else | The Wolf Gets Out |
 | Thor (`thor_`) | Mjolnir | Thrown Hammer | Goat Chariot | Belt of Strength | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
 | Heimdall (`heimdall_`) | Man-Head | Horn Blast | Gold-Top | Watchman's Ward | Hears the Grass Grow | Rainbow Bridge | Louder | Sealskin | Gjallarhorn |
+| Eitri (`eitri_`) | The Maker's Hammer | Brokkr's Bellows | Head First | Unfinished Armour | Slag Pillar | Draupnir | White Heat | Masterwork | Gullinbursti |
 | Hyacinthus (`hyacinthus_`) | Discus | Apollo's Throw | West Wind | Jealous Gust | Buried Bulb | Bed of Hyacinths | Sunlit Discus | Tailwind | Solar Noon |
 | Thoth (`thoth_`) | Ink Bolt | Hieroglyph | Turn the Page | Moon Disc | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
 | Zeus (`zeus_`) | Thunderbolt | Chain Lightning | Storm Step | Thunderclap | Eagle of Zeus | Thundercloud | The Master Bolt | Guise of the Swan | Wrath of Olympus |
@@ -265,6 +268,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Loki:** `loki_m2`, `loki_space`, `blink`, `loki_q`, `loki_e`, `loki_r`, `loki_ex1`, `loki_ex2`, `loki_f`, `swing_loki`, `swing_loki_end`, `ult_loki`
 - **Thor:** `thor_m2`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
 - **Heimdall:** `heimdall_m2`, `heimdall_space`, `heimdall_q`, `heimdall_e`, `heimdall_r`, `heimdall_ex1`, `heimdall_ex2`, `swing_heimdall`, `swing_heimdall_end`, `ult_heimdall`
+- **Eitri:** `eitri_m2`, `eitri_space`, `eitri_space_crash`, `eitri_q`, `eitri_e`, `eitri_r`, `eitri_ex1`, `eitri_ex2`, `swing_eitri`, `swing_eitri_end`, `ult_eitri`
 - **Hyacinthus:** `hyacinthus_m1`, `hyacinthus_m2`, `hyacinthus_space`, `hyacinthus_q`, `hyacinthus_r`, `hyacinthus_ex1`, `hyacinthus_ex2`, `ult_hyacinthus`
 - **Thoth:** `thoth_m1`, `thoth_m2`, `thoth_space`, `thoth_q`, `thoth_e`, `thoth_r`, `thoth_ex1`, `thoth_ex2`, `ult_thoth`
 - **Zeus:** `zeus_m1`, `zeus_m2`, `zeus_space`, `thunder`, `zeus_q`, `zeus_e`, `zeus_r`, `zeus_ex1`, `zeus_ex2`, `zeus_f`, `ult_zeus`

@@ -9,7 +9,7 @@ func _init() -> void:
 		var sim := Sim.new(MapData.ALL.keys()[k % MapData.ALL.size()], k + 1 + from); var brains := []
 		for team in 2:
 			var bag := []
-			for role in Heroes.ROLES: var l := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role); bag.append(l[rng.randi() % l.size()])
+			for role in Heroes.PLAN: var l := Heroes.ORDER.filter(func(h): return Heroes.part(h) == role); bag.append(l[rng.randi() % l.size()])
 			if size != 3: bag = Heroes.ORDER.duplicate(); for i in bag.size(): var j := rng.randi_range(i, bag.size() - 1); var x = bag[i]; bag[i] = bag[j]; bag[j] = x
 			for i in size: brains.append(Brain.new(sim.add(bag[i], team), sim, skill))
 		sim.begin(); var guard := 0

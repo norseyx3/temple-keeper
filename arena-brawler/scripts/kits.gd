@@ -29,6 +29,8 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 			for t in sim.bodies: if t.alive and Form.out(a, a.rad, way, t.pos - b.pos) < t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 			if Form.out(a, a.rad, way, sim.orb.pos - b.pos) < 0.0: sim.hit_orb(b, a.get("dmg", 0.0))
 		"shot": fan(sim, b, a, dir)
+		"call":   # something comes running from the far end of the lane, back to whoever called
+			var far := b.pos + dir * minf(a.range, maxf(5.0, Vector2(b.cmd.aim).distance_to(b.pos) + 3.0)); var s := sim.shot(b, a, -dir, far); s.left = far.distance_to(b.pos) + 12.0; sim.say("dust", far)
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"zone": sim.zone(b, a, b.pos if a.get("here", false) else (b.pos + dir * 1.6 if a.get("wall", false) else reach_point(sim, b, a.range)))
 		"friend":
@@ -86,13 +88,14 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 	if slot == "m1" and Chains.fights(b.hero):   # one blow of a chain; the last is the heavy one
 		step = b.combo; hit = Chains.shape(b.hero, step, a); b.combo = (step + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 	var last := step >= 0 and b.combo == 0
-	sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step])
+	if hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle()])
+	else: sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step])
 	if step >= 0: sim.snd("swing_" + b.hero + ("_end" if last else ""), b.pos)
 	for t in sim.bodies:
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
 		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
 	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
-	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color, b.team])
+	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color, b.team, hit.get("thick", 0.0)])
 	if hit.has("with"): fan(sim, b, hit.with, dir)
 
 static func in_cone(b: Body, dir: Vector2, p: Vector2, r: float, a: Dictionary) -> bool:
@@ -151,7 +154,8 @@ static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and d
 		b.vel = m.dir * a.get("speed", 16.0) * 0.5
 		if a.has("rider"):   # passengers crowd round the ferryman, and get off when the boat stops
 			b.pos = b.pos.lerp(sim.bodies[a.rider].pos + a.seat, 0.35); m.left = m.left - v if sim.bodies[a.rider].move.get("kind", "") == "dash" else 0.0
-		elif sim.map.solid(to, b.r * 0.8): m.left = 0.0
+		elif sim.map.solid(to, b.r * 0.8): m.left = 0.0; _crash(sim, b, m)
+		elif a.has("crash") and _own_pillar(sim, b, to): m.left = 0.0; _crash(sim, b, m)
 		else: b.pos = to; m.left -= v
 		if a.has("dmg") or a.has("fx"):
 			for t in sim.foes(b):
@@ -166,5 +170,9 @@ static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and d
 	b.pos = Vector2(m.from).lerp(m.to, minf(1.0, m.t / m.all)); b.vel = Vector2.ZERO
 	if m.t >= m.all: b.pos = m.to; b.move = {}; _land(sim, b, m)
 
+static func _crash(sim: Sim, b: Body, m: Dictionary) -> void: if m.a.has("crash"): go(sim, b, m.slot, m.a.crash)
+static func _own_pillar(sim: Sim, b: Body, at: Vector2) -> bool:   # charging into it breaks it
+	for z in sim.zones: if z.by == b.id and z.a.get("look", "") == "slag" and z.pos.distance_to(at) < z.rad + b.r: z.life = 0.0; sim.say("burst", z.pos, Color(1, 0.6, 0.25)); return true
+	return false
 static func _land(sim: Sim, b: Body, m: Dictionary) -> void:
 	if m.a.has("land"): go(sim, b, m.slot, m.a.land)
