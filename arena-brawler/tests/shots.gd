@@ -85,7 +85,10 @@ func _ready() -> void:
 				var wide := int(900.0 / hs.size() * 0.9); var strip := Image.create(wide * 10, 900, false, Image.FORMAT_RGB8)
 				for f in fs: f.cmd.yaw = PI * 0.92; f.velocity = Vector3(0, 0, 5.0) if a.size() > 2 else Vector3.ZERO
 				await wait(40)
-				for k in hs.size(): var s := hs[k].get_slice(".", 1); fs[k].model.act(s, fs[k].b.abil[s], fs[k].b.cast_time(s))
+				for k in hs.size():
+					var s := hs[k].get_slice(".", 1)
+					if s.begins_with("b"): fs[k].model.blow(int(s.substr(1)), 0.3)
+					else: fs[k].model.act(s, fs[k].b.abil[s], fs[k].b.cast_time(s))
 				for k in 10:
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(800 - wide / 2, 0, wide, 900), Vector2i(k * wide, 0)); await wait(5)
 				strip.save_png("%s/%02d_acts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
@@ -144,7 +147,7 @@ func _ready() -> void:
 				if up: c.rotation.x = -deg_to_rad(56); c.position = Vector3(0, 0.9, (n - 1) * 2.0) + c.basis.z * 30.0
 				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)
 				c.make_current(); await wait(6); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
-			"end": Settings.map = ""; Settings.size = int(a[2]) if a.size() > 2 else 3; fight("xochipilli"); await run(24.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish(); await wait(int(60 * float(a[1])) if a.size() > 1 else 4)
+			"end": Settings.map = ""; Settings.size = int(a[2]) if a.size() > 2 else 3; fight("xochipilli"); await run(float(a[3]) if a.size() > 3 else 24.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish(); RenderingServer.render_loop_enabled = false; await wait(int(60 * float(a[1])) if a.size() > 1 else 4); RenderingServer.render_loop_enabled = true; await wait(3)
 			"score": Settings.map = ""; fight("hecate"); await run(float(a[1])); main.hud.show_score = true; main.hud.queue_redraw()
 		await wait(2); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a)]); print("shot ", job); i += 1
 	get_tree().quit()

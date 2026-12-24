@@ -82,7 +82,7 @@ static func disc_of(r: float, thick: float, c: Color, at := Vector3.ZERO, lit :=
 	return _solid(pebbles[k], c, at, lit)
 static func hoop(r: float, thick: float, c: Color, at := Vector3.ZERO, lit := true) -> MeshInstance3D:
 	var k := "hoop%d_%d" % [roundi(r * 100.0), roundi(thick * 100.0)]
-	if not pebbles.has(k): var m := TorusMesh.new(); m.inner_radius = r - thick * 0.5; m.outer_radius = r + thick * 0.5; m.rings = 28; m.ring_segments = 10; pebbles[k] = m
+	if not pebbles.has(k): var m := TorusMesh.new(); m.inner_radius = r - thick * 0.5; m.outer_radius = r + thick * 0.5; m.rings = clampi(int(r * 20.0), 28, 96); m.ring_segments = 10; pebbles[k] = m
 	return _solid(pebbles[k], c, at, lit)
 static func drip(size: Vector3, c: Color, at := Vector3.ZERO, lit := true) -> MeshInstance3D:   # a drop with its tail behind: souls, embers, drops
 	if not pebbles.has("flame"):

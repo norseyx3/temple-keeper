@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.36.0"
+const VERSION := "0.37.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -59,8 +59,8 @@ func first_focus(b: Control) -> void: if Settings.pad: b.grab_focus.call_deferre
 
 func title() -> void:
 	net.stop(); net.listen(false); leave(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; Music.play("title"); backdrop()
-	var c := blank(); var shade := ColorRect.new(); shade.color = Color(0.04, 0.05, 0.09, 0.78); shade.size = Vector2(500, 4000); c.add_child(shade)
-	for k in 12: var s := ColorRect.new(); s.color = Color(0.04, 0.05, 0.09, 0.78 * (1.0 - (k + 1) / 13.0)); s.position.x = 500 + k * 24; s.size = Vector2(24, 4000); s.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(s)
+	var c := blank(); var shade := TextureRect.new(); var gr := GradientTexture2D.new(); gr.gradient = Gradient.new(); gr.gradient.offsets = PackedFloat32Array([0.0, 0.55, 1.0]); gr.gradient.colors = PackedColorArray([Color(0.04, 0.05, 0.09, 0.82), Color(0.04, 0.05, 0.09, 0.68), Color(0.04, 0.05, 0.09, 0.0)]); gr.width = 512; gr.height = 4
+	shade.texture = gr; shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; shade.set_anchors_preset(Control.PRESET_LEFT_WIDE); shade.offset_right = 820; shade.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.add_child(shade)
 	var bg := Art.tex("ui", "title_bg")
 	if bg: var t := TextureRect.new(); t.texture = bg; t.set_anchors_preset(Control.PRESET_FULL_RECT); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; c.add_child(t); c.move_child(t, 0)
 	var v := column(12); v.position = Vector2(80, 90); c.add_child(v)
@@ -68,7 +68,7 @@ func title() -> void:
 	if logo: var t := TextureRect.new(); t.texture = logo; t.custom_minimum_size = Vector2(420, 130); t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT; v.add_child(t)
 	else: v.add_child(Look.label("Hubris", 104, Look.GOLD, Look.title_font))
 	v.add_child(Look.label("Arena fights between gods who should know better", 21, Look.CREAM)); var gap := Control.new(); gap.custom_minimum_size.y = 26; v.add_child(gap)
-	var b := Look.button("Play", select, 30, 340); v.add_child(b); first_focus(b)
+	var b := Look.chief(Look.button("Play", select, 30, 340)); v.add_child(b); first_focus(b)
 	for x in [["Play with friends", func(): friends()], ["Practice", func(): begin(pick, true)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
 	var l := Look.label("v" + VERSION, 16, Look.DIM); l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); l.position = Vector2(80, -44); c.add_child(l); show_page(c)
 
@@ -200,7 +200,7 @@ func select() -> void:
 	var maps := [["Any arena", ""]]
 	for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
 	foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
-	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.button("Fight", func(): Settings.save(); begin(pick), 28, 220)); show_page(c)
+	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.chief(Look.button("Fight", func(): Settings.save(); begin(pick), 28, 220))); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
 	var r := row(4); var l := []; var me_ := Settings.new()
@@ -427,7 +427,7 @@ func finish() -> void:
 	var c := blank(DUSK); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
 	var head := column(0); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 14; c.add_child(head)
 	var l := Look.label("Victory" if won else "Defeat", 72, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(l)
-	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(s)
+	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; s.add_theme_font_override("font", Look.bold); s.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); s.offset_left = 200; s.offset_right = 330; s.offset_top = 44; c.add_child(s)   # beside the word: below it stand the tall ones
 	var hold := Look.panel(18); hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER); hold.grow_horizontal = Control.GROW_DIRECTION_BOTH; hold.grow_vertical = Control.GROW_DIRECTION_BOTH; hold.visible = false; hold.name = "scores"; c.add_child(hold)
 	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(980, 50 + sim.bodies.size() * 48); hold.add_child(board); board.add_child(t)
 	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); r.grow_horizontal = Control.GROW_DIRECTION_BOTH; r.grow_vertical = Control.GROW_DIRECTION_BEGIN; r.offset_bottom = -20; c.add_child(r)
@@ -437,7 +437,7 @@ func finish() -> void:
 		else: r.add_child(Look.label("Waiting for the host", 22)); r.add_child(Look.button("Leave", title, 22, 140))
 		r.add_child(scores)
 		show_page(c); return
-	var b := Look.button("Again", func(): begin(pick), 26, 200); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(scores); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
+	var b := Look.chief(Look.button("Again", func(): begin(pick), 26, 200)); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(scores); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
 
 func read_player() -> void:
 	var b := sim.bodies[me]; var mv := Input.get_vector("left", "right", "up", "down") if page == null else Vector2.ZERO

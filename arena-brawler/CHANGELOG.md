@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.37.0 (2026-12-24 10:28 UTC): Weight
+- Capes, cloaks, hair, beards, ears, plumes and skirts now move by themselves: they trail behind a run, swing round on a turn and settle a moment late.
+- The whole body goes into a blow. Fighters lean back before it and throw themselves into it as it lands, hardest on the last blow of a chain. Archers are pushed back by the shot.
+- The champions' new eyes are really in now. The files in v0.36.0 were still the old ones by mistake.
+- Smoother shading on every champion: no more blotches on arms and shoulders.
+- The end page has stone steps, columns and gold rings in the style of the arenas, warmer light on the three best, and the score beside the word instead of behind a tall champion.
+- "Play", "Fight" and "Again" are gold, so the main way on is easy to spot. Menu buttons and panels have rounder corners.
+- The title page fades softly into the arena instead of in stripes.
+
 ## v0.36.0 (2026-12-24 10:00 UTC): Face to face
 - The page for choosing a champion is new: they stand large on a plinth in their own light, their abilities are in a row, and pointing at one tells you about it and shows them doing it.
 - Champions have real eyes, in their own colour, instead of two dark dots.

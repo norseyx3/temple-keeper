@@ -35,6 +35,8 @@ var plight := {}; var plight_t := randf() * 9.0; var stars: Node3D   # how much 
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
 var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0; var act_on := false   # the gesture under way
+var drive := Spring.new(1, 260.0, 0.5); var drive_t := 9.0; var drive_hit := 0.0; var drive_big := 0.0; var strikes := true   # the whole body behind a blow: back before it, into it as it lands
+var loose: Loose               # capes, hair, ears: what comes a moment late
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
 static func _ease() -> Curve:
@@ -71,7 +73,7 @@ func setup(model: String, height: float, top: float) -> void:
 	_tints()
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
-	_build_tree()
+	_build_tree(); loose = Loose.new(root)
 
 func clip(part: String) -> String:
 	for a in ap.get_animation_list():
@@ -163,6 +165,8 @@ func blow(i: int, hit_in: float) -> void:   # it lands after hit_in seconds
 	for k in chain.size(): if k != i % chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	attack(maxf(0.36, hit_in / Chains.HIT), "blow%d" % (i % chain.size()))
+	drive_t = 0.0; drive_hit = hit_in; drive_big = 1.0 if i % chain.size() == chain.size() - 1 else 0.65; strikes = not chain[i % chain.size()].begins_with("draw") and not chain[i % chain.size()].begins_with("rivet")
+	if Heroes.DATA.has(hero) and Heroes.DATA[hero].m1.kind != "swing": drive_big = 0.6
 
 func set_rim(c: Color) -> void:
 	if not rim_shaders.has(ref): var s := Shader.new(); s.code = RIM.replace("shadows_disabled;", "shadows_disabled, blend_mix, depth_draw_never;\nstencil_mode read, compare_not_equal, %d;" % ref).replace("ALBEDO = col.rgb;", "ALBEDO = col.rgb; ALPHA = 1.0;"); rim_shaders[ref] = s
@@ -294,7 +298,9 @@ func _process(dt: float) -> void:
 	busy_blow = maxf(0.0, busy_blow - dt); gait.lay(self, dt, walk if not asleep else 0.0, aloft)
 	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
-	var crouch := 0.0
+	drive_t += dt; drive.goal[0] = 0.0 if drive_t > drive_hit + 0.14 else drive_big * ((-0.7 if drive_t < drive_hit - 0.03 else 1.5) if strikes else (0.35 if drive_t < drive_hit - 0.03 else -0.8)); drive.run(dt)   # archers and Hephaestus are pushed back by it instead
+	var dv := drive.x[0]; root.position.z -= dv * 0.13; root.basis = Basis(Vector3.RIGHT, -dv * 0.12) * root.basis
+	var crouch := -absf(dv) * 0.035
 	if act_t < act_cast + act_hold + 0.6:
 		if act_t < act_cast - 0.08 and who.b:   # called off before it was let go: the arms come down again
 			if who.b.cast: act_on = true
@@ -303,6 +309,7 @@ func _process(dt: float) -> void:
 		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
 	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
+	if not Fx.off: loose.run(dt, flow if not asleep else Vector3.ZERO, push if not asleep else Vector3.ZERO, f.velocity.y, rotation.y, walk)
 	if coming: _come(dt)
 	if flash_t > 0.0:
 		flash_t -= dt

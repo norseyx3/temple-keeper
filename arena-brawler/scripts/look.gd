@@ -55,11 +55,20 @@ static func style(b: Button, on := false) -> void:
 	b.add_theme_stylebox_override("hover", frame("button_hover", plain if own else box(Color(0.22, 0.25, 0.36, 0.96), GOLD, 2)))
 	b.add_theme_stylebox_override("pressed", frame("button_pressed", plain if own else box(Color(0.3, 0.28, 0.24), GOLD, 2)))
 	b.add_theme_stylebox_override("disabled", frame("button_disabled", plain if own else box(Color(0.1, 0.11, 0.15, 0.8), Color(0.25, 0.25, 0.25), 2)))
+	for n in ["normal", "hover"]: var x := b.get_theme_stylebox(n) as StyleBoxFlat; if x: x.set_corner_radius_all(10); x.shadow_color = Color(0, 0, 0, 0.45); x.shadow_size = 1; x.shadow_offset = Vector2(0, 3)   # a little thickness under the edge
+	var down := b.get_theme_stylebox("pressed") as StyleBoxFlat; if down: down.set_corner_radius_all(10)
 	b.add_theme_stylebox_override("focus", box(Color.TRANSPARENT, CREAM, 2))
 	b.add_theme_color_override("font_color", GOLD.lightened(0.3) if on else CREAM); b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_disabled_color", Color(0.45, 0.45, 0.45))
 
+static func chief(b: Button) -> Button:   # the one button on a page that most people came for: gold all over
+	if Art.tex("ui", "button"): return b
+	for x in [["normal", Color(0.93, 0.72, 0.3)], ["hover", Color(1, 0.82, 0.42)], ["pressed", Color(0.8, 0.58, 0.22)]]: var s := box(x[1], Color(1, 0.92, 0.66), 2); s.set_corner_radius_all(12); s.shadow_color = Color(0.36, 0.22, 0.05, 0.9); s.shadow_size = 1; s.shadow_offset = Vector2(0, 4 if x[0] != "pressed" else 1); b.add_theme_stylebox_override(x[0], s)
+	for n in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(n, Color(0.17, 0.1, 0.05))
+	return b
+
 static func panel(pad := 18) -> PanelContainer:
-	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(0.42, 0.4, 0.34), 2, pad), pad)); return p
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(0.42, 0.4, 0.34), 2, pad), pad)); var x := p.get_theme_stylebox("panel") as StyleBoxFlat; if x: x.set_corner_radius_all(14)
+	return p
 
 ## Photographs every fighter once, for buttons and the HUD.
 static func portraits(host: Node) -> void:

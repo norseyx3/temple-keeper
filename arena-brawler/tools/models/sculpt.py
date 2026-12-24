@@ -171,6 +171,10 @@ def go(src,dst):
         Q=np.array([f for f,_ in F]);n=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
         for c in range(4):np.add.at(N,Q[:,c],n)
         N/=np.linalg.norm(N,axis=1)[:,None]+1e-12;W=V+o;ao=shade(W,N,tris,far)
+        for _ in range(6):   # few rays leave blotches: each point takes on some of its neighbours' shade
+            m=np.zeros(len(V));z=np.zeros(len(V))
+            for c in range(4):np.add.at(m,Q[:,c],ao[Q[:,(c+1)%4]]+ao[Q[:,c-1]]);np.add.at(z,Q[:,c],2)
+            ao=ao*.4+m/np.maximum(z,1)*.6
         h=np.clip(W[:,1]/top,0,1);up=N[:,1]*.5+.5;g=(.8+.2*h**.7)*(.88+.16*up);d=(1-ao)
         col=np.stack([g*(1-d*.5),g*(1-d*.5),np.minimum(1.05*g,1)*(1-d*.34)],1)   # shade leans to violet, never to grey
         key={};idx=[];pi=[];uv=[]

@@ -29,12 +29,14 @@ func setup(s: Sim, who: int) -> void:
 	var sc := SubViewportContainer.new(); sc.set_anchors_preset(Control.PRESET_FULL_RECT); sc.stretch = true; sc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(sc)
 	sv = SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.msaa_3d = Viewport.MSAA_4X; sc.add_child(sv)
 	world = Node3D.new(); sv.add_child(world); Look.light(world)
+	var lamp := DirectionalLight3D.new(); lamp.light_color = Color(1, 0.93, 0.82); lamp.light_energy = 0.75; lamp.rotation = Vector3(-0.35, 0.3, 0); world.add_child(lamp)   # on their faces
 	cam = Camera3D.new(); world.add_child(cam); cam.fov = 34.0; cam.look_at_from_position(Vector3(0, 4.3, 13.9), Vector3(0, 1.8, 0)); cam.make_current()
-	_drum(Vector3(0, -0.2, 0), 6.6, 0.4, Color(0.3, 0.28, 0.27)); _drum(Vector3(0, 0.02, 0), 6.2, 0.06, Color(0.72, 0.56, 0.26))
+	_stone(ArenaView.drum(6.9, 0.5), Color(0.5, 0.46, 0.62), Vector3(0, -0.5, 0)); world.add_child(Fx.hoop(6.35, 0.1, Look.GOLD, Vector3(0, 0.0, 0), false)); world.add_child(Fx.hoop(5.95, 0.05, Look.GOLD, Vector3(0, 0.0, 0), false))
 	for i in 4: var x := -5.6 + i * 3.73; _pillar(Vector3(x, 0, -3.4))
 	for i in best.size():
 		var b: Body = best[i]; var st: Array = STEPS[i]; var c := colour(b)
-		_drum(Vector3(st[0], st[1] * 0.5, 0), st[2], st[1], Color(0.62, 0.59, 0.54) if i else Color(0.78, 0.72, 0.6)); _drum(Vector3(st[0], st[1] - 0.05, 0), st[2] + 0.1, 0.16, [Color(1, 0.8, 0.32), Color(0.8, 0.84, 0.9), Color(0.82, 0.52, 0.3)][i]); _drum(Vector3(st[0], 0.12, 0), st[2] + 0.12, 0.14, c.darkened(0.15))
+		_stone(ArenaView.drum(st[2], st[1]), Color(0.86, 0.8, 0.78) if i == 0 else Color(0.7, 0.68, 0.8), Vector3(st[0], 0, 0))
+		world.add_child(Fx.hoop(st[2] - 0.16, 0.09, [Color(1, 0.76, 0.26), Color(0.74, 0.8, 0.9), Color(0.84, 0.5, 0.27)][i], Vector3(st[0], st[1], 0), false)); world.add_child(Fx.hoop(st[2] + 0.2, 0.1, c, Vector3(st[0], 0.03, 0)))
 		var n := Label3D.new(); n.text = ["I", "II", "III"][i]; n.font = Look.title_font; n.font_size = 96; n.pixel_size = [0.0085, 0.0062, 0.0046][i]; n.modulate = Color(0.25, 0.2, 0.16); n.outline_size = 0; world.add_child(n); n.position = Vector3(st[0], st[1] * (0.66 if i == 0 else 0.5) + 0.02, st[2] * 0.97)
 		var twin := Sim.new("olympus", 1).add(b.hero, 0); var f := Fighter.new(); world.add_child(f); f.setup(twin, world, c, true, true); f.marks.visible = false; f.position = Vector3(st[0], st[1] + 0.03, 0); f.visible = false
 		f.cmd.yaw = PI + [0.0, -0.22, 0.22][i]; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; if i == 0: f.scale = Vector3.ONE * 1.12
@@ -42,14 +44,13 @@ func setup(s: Sim, who: int) -> void:
 	resized.connect(_seat)
 
 func colour(b: Body) -> Color: return View.MINE if b.id == me else (View.team_of(b.team == side))
-func _drum(at: Vector3, r: float, tall: float, c: Color) -> void:
-	var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = r; y.bottom_radius = r; y.height = tall; y.radial_segments = 48; y.rings = 1; m.mesh = y; var s := StandardMaterial3D.new(); s.albedo_color = c; s.roughness = 1.0; m.material_override = s
-	world.add_child(m); m.position = at; m.rotation.y = PI / 8.0
-func _pillar(at: Vector3) -> void:
-	_drum(at + Vector3.UP * 2.6, 0.42, 5.2, Color(0.44, 0.42, 0.42)); _drum(at + Vector3.UP * 0.2, 0.6, 0.4, Color(0.4, 0.38, 0.38)); _drum(at + Vector3.UP * 5.2, 0.62, 0.36, Color(0.5, 0.47, 0.42))
+func _stone(line: Array, tint: Color, at: Vector3, grooves := -1) -> void:
+	var m := ArenaView.turned(line, tint, "marble_plain", grooves); world.add_child(m); m.position = at
+func _pillar(at: Vector3) -> void:   # the arena's own columns, taller
+	_stone(ArenaView.COLUMN.map(func(x): return [x[0] * 0.72, x[1] if x[1] < 1.0 else x[1] + 1.9]), Color(0.42, 0.4, 0.56), at, 7)
 
 func _tag(b: Body, i: int) -> Control:   # who, and what for
-	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Look.box(Color(0.05, 0.06, 0.1, 0.86), colour(b).darkened(0.1), 2, 10)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.modulate.a = 0.0; add_child(p)
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", _card(colour(b))); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.modulate.a = 0.0; add_child(p)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); p.add_child(v)
 	if i == 0: _line(v, "MVP", 34, Look.GOLD, Look.title_font)
 	var top := HBoxContainer.new(); top.alignment = BoxContainer.ALIGNMENT_CENTER; top.add_theme_constant_override("separation", 8); v.add_child(top); top.add_child(Icons.role_badge(b.d.role, 26)); top.add_child(Look.label(b.name + ("  (you)" if b.id == me else ""), 24 if i == 0 else 20, Look.CREAM, Look.bold))
@@ -58,6 +59,8 @@ func _tag(b: Body, i: int) -> Control:   # who, and what for
 	_line(v, "  ·  ".join([[b.tally.kills, "takedown"], [b.tally.helps, "assist"], [b.tally.falls, "fall"]].map(func(x): return "%d %s%s" % [x[0], x[1], "" if x[0] == 1 else "s"])), 15, Look.CREAM)
 	_line(v, "%d damage  ·  %d mended" % [roundi(b.tally.dmg), roundi(b.tally.heal)], 15, Look.CREAM)
 	_line(v, "%d points" % roundi(worth(b, sim.score[b.team] > sim.score[1 - b.team])), 17, Look.GOLD, Look.bold); return p
+func _card(c: Color) -> StyleBoxFlat:
+	var b := Look.box(Color(0.05, 0.06, 0.1, 0.88), c.darkened(0.1), 2, 12); b.set_corner_radius_all(14); return b
 func _line(v: Control, s: String, size_: int, c: Color, f: Font = null) -> void:
 	var l := Look.label(s, size_, c, f); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 

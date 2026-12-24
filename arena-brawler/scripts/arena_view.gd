@@ -175,6 +175,16 @@ static func ring(n: int) -> Array:   # a round outline, for columns and steps
 	var pts := []
 	for i in n: pts.append([Vector2.ZERO, Vector2.from_angle(-TAU * i / n), 0.0])
 	return pts
+static func turned(line: Array, tint: Color, stone := "marble_plain", grooves := -1) -> MeshInstance3D:   # anything round made of stone: its outline from the floor up, [how far out, how high]
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var pts := ring(56)
+	if grooves < 0: _sweep(st, pts, line, 0, line.size() - 1)
+	else:
+		_sweep(st, pts, line, 0, grooves); _sweep(st, pts, line, grooves + 1, line.size() - 1); var fluted := []
+		for i in 72: fluted.append([Vector2.ZERO, Vector2.from_angle(-TAU * i / 72.0), -0.05 * (0.5 + 0.5 * cos(TAU * i / 6.0))])
+		_sweep(st, fluted, line, grooves, grooves + 1)
+	st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Surface.mat(stone, tint, {"own_space": true}); return mi
+static func drum(r: float, tall: float) -> Array:   # the outline of a step or a plinth: a foot, a straight side, a rounded lip
+	var e := minf(0.09, tall * 0.25); return [[r + e, 0.0], [r + e, e], [r + e * 0.6, e * 1.5], [r, e * 1.9], [r, tall - e * 1.6], [r + e * 0.7, tall - e * 1.2], [r + e, tall - e * 0.7], [r + e * 0.8, tall - e * 0.2], [r + e * 0.3, tall], [0.0, tall]]
 func _edges(c: int, r: int, p: Vector2) -> void:
 	for s in SIDES: if map.at(c + s[0].x, r + s[0].y) == " ": _wall(th.edge, p, s, GROUND, 0.0)
 func _column(p: Vector2) -> void:
