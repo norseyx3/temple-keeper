@@ -2,6 +2,7 @@ class_name Maps
 ## Arenas drawn as text, one letter per 2 m square. Easy to redraw.
 ##   # wall   . floor   , second floor   p altar floor   ~ water   b low cover   c column   T statue
 ##   1 low step (0.9 m)   2 gallery (3 m)   ^ v < > ramps, pointing uphill   S spawn   A altar   h H healing ambrosia
+##   B cover on the gallery (4.15 m)   J a spring that throws you up to the gallery beside it
 ## "turn" 2: the drawn half is spun half way round to make the other side.
 ## "turn" 1: used as drawn.
 ## "turn" 4: the drawn quarter is spun round four times.
@@ -217,6 +218,36 @@ const ALL := {
 			"#######################",
 		],
 	},
+	"yggdrasil": {   # five of the nine worlds in the branches of the ash: four altars up high, one among the roots
+		"name": "Yggdrasil", "turn": 4, "mode": "flash", "sky": "aurora", "theme": "norse",
+		"names": ["Asgard", "Alfheim", "Midgard", "Vanaheim", "Jotunheim"],
+		"lamps": [Color(1.0, 0.8, 0.4), Color(0.85, 0.9, 1.0), Color(0.55, 1.0, 0.7), Color(0.6, 1.0, 0.55), Color(0.92, 0.96, 1.0)],
+		"rows": [
+			"#######################",
+			"#################SSSSSS",
+			"####...........##SSSSSS",
+			"###............##SSSSSS",
+			"##...............,,,,,,",
+			"##...222222222....,,,,.",
+			"##..J222222222.........",
+			"##...22B222222....c....",
+			"##...222222222.........",
+			"##...2222A2222<<<....bb",
+			"##...222222222<<<......",
+			"##...222222B22.........",
+			"##.h.222222222...J222..",
+			"##...222222222....222..",
+			"##......^^.......##22..",
+			"##......^^.......##^^..",
+			"####....^^.........^^..",
+			"####.............b.^^..",
+			"#SSS...............c...",
+			"#SSS...c...b.......pppp",
+			"#SSS..............ppppp",
+			"#SSS..............ppppp",
+			"A",
+		],
+	},
 	"rivers": {   # the five rivers of the underworld, one round each altar
 		"name": "The Five Rivers", "turn": 4, "mode": "flash", "sky": "dead", "theme": "asphodel",
 		"names": ["The Styx", "The Acheron", "The Lethe", "The Cocytus", "The Phlegethon"],
@@ -249,7 +280,7 @@ const ALL := {
 		],
 	},
 }
-const FLASH := ["five_altars", "houses", "rivers"]            # one per match
+const FLASH := ["yggdrasil", "five_altars", "houses", "rivers"]            # one per match
 const KOTH := ["court", "ball_court", "asphodel", "two_truths", "moon"]   # one per round, in a random order
 
 ## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.
@@ -258,6 +289,7 @@ const THEMES := {
 	"xibalba": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["gate_marble", "gate_marble", "rock_top_3"], "ramp": ["room_prison_fill"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "rock_side_2", "rock_side"], "top": "rock_top_3", "low": "gate_marble", "water": Color(0.85, 0.2, 0.2), "statues": ["ah_puch", "hun_batz"]},
 	"asphodel": {".": ["room_statue_fill", "room_statue_fill", "gate_marble"], ",": ["room_statue_fill"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_treasury"], "wall": ["bedrock_side", "bedrock_side", "bedrock_side", "orichalcum_side"], "top": "bedrock_top", "low": "bedrock_side", "water": Color(0.45, 0.4, 0.75), "statues": ["hades", "persephone"]},
 	"egypt": {".": ["room_prison_fill", "room_prison_fill", "dirt"], ",": ["room_treasury"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_barracks_fill"], "wall": ["gate_marble", "gate_marble", "gate_marble", "gate_marble", "gate_marble"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.45, 0.85, 0.8), "statues": ["horus", "set"], "tint": Color(1.1, 1.05, 0.95), "ground_tint": Color(1.12, 1.08, 1.02)},
+	"norse": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_statue_fill"], "wall": ["rock_side", "rock_side_2", "rock_side_3"], "top": "room_statue_fill", "low": "rock_side", "water": Color(0.6, 0.85, 1), "statues": ["thor", "freya"], "tint": Color(0.94, 1.0, 1.08), "ground_tint": Color(0.98, 1.04, 1.12)},
 	"moon": {".": ["room_statue_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["poseidon_wall_side"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.7, 0.8, 1), "statues": ["chang_e", "hou_yi"], "tint": Color(0.85, 0.9, 1.12)},
 }
 const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, ambient strength
@@ -265,6 +297,7 @@ const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, amb
 	"dusk": [Color(0.25, 0.25, 0.48), Color(0.95, 0.62, 0.45), Color(1, 0.8, 0.62), 0.75, Color(0.62, 0.6, 0.74), 0.42],
 	"night": [Color(0.03, 0.06, 0.1), Color(0.1, 0.24, 0.24), Color(0.75, 0.92, 0.95), 0.95, Color(0.62, 0.8, 0.76), 0.85],
 	"gold": [Color(0.24, 0.42, 0.62), Color(0.98, 0.8, 0.55), Color(1, 0.86, 0.6), 0.95, Color(0.8, 0.72, 0.66), 0.45],
+	"aurora": [Color(0.05, 0.12, 0.26), Color(0.42, 0.6, 0.66), Color(0.92, 0.97, 1), 0.7, Color(0.72, 0.8, 0.88), 0.72],
 	"moon": [Color(0.03, 0.03, 0.12), Color(0.2, 0.2, 0.42), Color(0.95, 0.96, 1), 0.75, Color(0.6, 0.64, 0.95), 0.6],
 	"dead": [Color(0.16, 0.13, 0.24), Color(0.5, 0.45, 0.6), Color(0.85, 0.8, 1), 0.6, Color(0.62, 0.58, 0.78), 0.45],
 }

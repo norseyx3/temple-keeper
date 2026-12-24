@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.14.0 (2026-12-24 00:09 UTC): Yggdrasil
+- **New Flashpoint map: Yggdrasil.** Four altars stand on platforms three metres up, and one lies among the roots of the world ash, whose trunk and branches stand over the middle. Northern lights, standing stones with runes, and its own music.
+- **Springs.** Step on a bright basin and it throws you up to the ledge beside it. Bots use them too. Made for the new ability shapes: holding the high ground keeps you above roots, webs and mist down below.
+- Kept calm for clarity: quiet stone, few flames, and no blue or red fire that could be taken for a side.
+- The art guide and art pack have the new music file.
+
 ## v0.13.2 (2026-12-23 23:59 UTC): Small nudges
 - Balance after the new ability shapes, from 77 bot matches. Up: Medusa (fangs 9 to 10.5), Ne Zha (faster spear, 250 health), Arachne (thread mends 70 a second, needles pass on more, the web mends more).
 - Down a little: Ah Puch (his feast mends 11 a beat, was 14) and Set (sandblast slightly slower).

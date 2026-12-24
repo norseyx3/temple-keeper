@@ -149,6 +149,22 @@ def moon():        # a plucked five-note tune over still, wide chords
         if bar >= 12 and bar % 2 == 0: k.put(b + 1, flute(note(67, PENTA, line[(bar % 4) * 4]), 4 * k.beat, 0.18), 0.12, 0.1)
     k.room(0.6, 3.0); k.save("moon", 0.12)
 
+def norse():       # a war drum, a low drone and a horn that answers itself
+    k = Track(84, 24); AEOL = [0, 2, 3, 5, 7, 8, 10]; roots = [0, 0, 5, 6]
+    a, b2 = tune(8, 0, 7), tune(8, 2, 9)
+    for bar in range(24):
+        b = bar * 4; c = roots[bar // 2 % 4]
+        for x, f, v in [(0, 48, 1.0), (1.5, 62, .45), (2, 48, .8), (3, 62, .5), (3.5, 62, .35)]: k.put(b + x, drum(f, 0.9, 0.2), v * 0.85)
+        if bar % 2 == 0:
+            for j, m in enumerate((note(38, AEOL, c), note(38, AEOL, c + 4), note(50, AEOL, c + 2))): k.put(b, choir(m, 8 * k.beat - 0.4), 0.06, (j - 1) * 0.5)
+        for x in (0, 1.5, 3): k.put(b + x, bass(note(38, AEOL, c), 1.3), 0.36)
+        for j, d in enumerate([0, 4, 7, 4]): k.put(b + j + 0.5, lyre(note(50, AEOL, c + d), 1.8, 0.75), 0.13, 0.4)
+        if bar % 8 >= 4:
+            line = a if bar < 12 else b2
+            for j in range(2):
+                n = note(57, AEOL, line[(bar % 4) * 2 + j]); k.put(b + j * 2, flute(n, 1.7 * k.beat, 0.1) + 0.5 * flute(n - 12, 1.7 * k.beat, 0.1), 0.17, -0.3 + 0.6 * j)
+    k.room(0.5, 2.6); k.save("norse")
+
 def overtime():
     k = Track(148, 8)
     for bar in range(8):
@@ -158,6 +174,6 @@ def overtime():
         for j, d in enumerate([0, 1]): k.put(b, choir(50 + [0, 1, 3, 1][bar // 2] + d * 7, 3.4 * k.beat), 0.06, 0.6 - 1.2 * j)
     k.room(0.2, 1.0); k.save("overtime", 0.15)
 
-ALL = [title, olympus, xibalba, asphodel, egypt, moon, overtime]
+ALL = [title, olympus, xibalba, asphodel, egypt, moon, norse, overtime]
 for f in ALL:
     if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

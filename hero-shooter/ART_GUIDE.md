@@ -200,6 +200,7 @@ Changing a tile in Agon's folder doesn't touch Temple Keeper. If you want one ma
 | Asphodel, The Five Rivers | `room_statue_fill`, `gate_marble` | `room_treasury` | `bedrock_side`, `orichalcum_side` |
 | The Hall of Two Truths (tinted like sandstone) | `room_prison_fill`, `dirt` | `room_barracks_fill`, `room_treasury` | `gate_marble`, `gold_side` |
 | The Moon Palace (tinted blue) | `room_statue_fill` | `room_shrine` | `poseidon_wall_side` |
+| Yggdrasil (tinted cool) | `room_prison_fill`, `gate_marble` up high | `room_statue_fill` | `rock_side`, `rock_side_2`, `rock_side_3` |
 | The Five Altars | `dirt_2`, `rock_top`, `room_prison_fill`, `room_statue_fill` | `room_shrine`, `room_forge`, `room_barracks_fill`, `room_grove_fill` | all of the above |
 | Every map | `room_dormitory` (home bases), `room_door` | `gate_marble` (raised ground, ramps, stonework), `gate_column` (columns) | |
 
@@ -250,6 +251,7 @@ Some are shared between fighters.
 | `asphodel.ogg` | Asphodel, The Five Rivers |
 | `egypt.ogg` | The Hall of Two Truths |
 | `moon.ogg` | The Moon Palace |
+| `norse.ogg` | Yggdrasil |
 | `overtime.ogg` | The last seconds, when both teams are fighting for it. Fast. |
 
 ## Style

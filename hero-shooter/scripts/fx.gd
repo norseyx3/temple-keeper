@@ -178,6 +178,11 @@ static func _solid(f: Fighter, kind: String, r: float, h: float) -> MeshInstance
 		m.set_shader_parameter("open_top", kind == "column"); m.set_shader_parameter("lip", kind == "low")
 		mi.position.y = h * 0.5
 	return mi
+static func shaft(at: Vector3, r: float, h: float) -> MeshInstance3D:   # pale light that belongs to neither side: a spring
+	var mi := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 12; c.rings = 1; c.cap_top = false; c.cap_bottom = false; mi.mesh = c
+	var m := ShaderMaterial.new(); m.shader = _shader("volume_up", VOLUME.replace("p = VERTEX;", "p = VERTEX + vec3(0.0, tall * 0.5, 0.0);")); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.set_shader_parameter("tall", h); m.set_shader_parameter("foe", true); m.set_shader_parameter("open_top", true); m.set_shader_parameter("power", 1.6); m.set_shader_parameter("col", Color(0.8, 1, 0.95)); mi.position = at + Vector3.UP * h * 0.5
+	return mi
 static func volume(on: Node3D, f: Fighter, kind: String, r: float, h: float) -> void:   # the ground it covers, and the air above it
 	if off: return
 	sided(on, f, r)

@@ -118,3 +118,11 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	MoreKits._sun(b, sentry.global_position, 0.3, 3.5, 60.0, 0.0); await ticks(30); ok("and it hits a sentry", not is_instance_valid(sentry) or sentry.hp < full)
 	foe.global_position = spot; ok("a ground wave catches who stands", foe in m.low(spot, 5.0, 1.4, 0))
 	foe.global_position = spot + Vector3.UP * 2.0; ok("and passes under who is up", not foe in m.low(spot, 5.0, 1.4, 0)); m.queue_free(); await ticks(2)
+	OS.set_environment("ON_MAP", "yggdrasil"); m = await stage([["zeus", 0], ["zeus", 1]]); a = m.fighters[0]
+	for c in m.arena.h:
+		if m.arena.at(c.x, c.y) == "J" and m.arena.at(c.x + 1, c.y) == "2":
+			a.global_position = m.arena.pos(c.x, c.y, 0.3); a.cmd.yaw = -PI * 0.5; a.cmd.move = Vector2(0, 1); await ticks(75); a.cmd.move = Vector2.ZERO; await ticks(20)
+			ok("a spring throws you to the gallery: %.1f m" % a.global_position.y, absf(a.global_position.y - 3.0) < 0.2); break
+	for i in 5:
+		var way := m.arena.path(m.arena.spawn_point(0, 0, i), m.arena.points[i]); ok("%s can be reached: %.1f m short" % [m.arena.point_name(i), way[-1].distance_to(m.arena.points[i])], way[-1].distance_to(m.arena.points[i]) < 1.6)
+	m.queue_free(); await ticks(2)

@@ -5,7 +5,7 @@ const PROPS := ["altar", "column", "cup", "owl", "hound", "nest", "sentry", "sca
 const SHOTS := ["bolt", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "discus", "sun", "chisel", "chain", "monkey", "thorn", "venom", "soul", "rot", "orb", "ink", "flint",
 	"sunarrow", "quill", "moon", "javelin", "slag", "sand", "dart", "dawn", "silk", "blossom", "coin", "ember", "flame", "hoop", "sash", "spark", "cat", "knife", "hammer", "sunball", "spore"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
-const TRACKS := ["title", "olympus", "xibalba", "asphodel", "egypt", "moon", "overtime"]
+const TRACKS := ["title", "olympus", "xibalba", "asphodel", "egypt", "moon", "norse", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]
 static var root := ""             # the folder beside the game, or "" when there is none
 static var yours: Array[String] = []     # files in use

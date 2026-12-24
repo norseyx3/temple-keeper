@@ -302,7 +302,9 @@ func _move(dt: float) -> void:
 		if can_act() and not has("root"):
 			if grounded:
 				vars["air"] = 1
-				if cmd.jump:
+				if match_.arena.spring(global_position):   # up to the gallery
+					velocity.y = 14.0 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
+				elif cmd.jump:
 					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
 			elif has("float"): pass
 			elif d.has("climb") and is_on_wall() and cmd.jump and vars.get("climb", stamina()) > 0.0:

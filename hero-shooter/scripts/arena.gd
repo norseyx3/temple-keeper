@@ -4,7 +4,7 @@ extends Node3D
 const T := 2.0                    # metres per letter
 const WALL := 6.4
 const TEAM_COL := [Color(0.35, 0.62, 1.0), Color(1.0, 0.45, 0.35)]
-const LEVEL := {"1": 0.9, "2": 3.0, "b": 1.15, "~": -0.35, "#": WALL}
+const LEVEL := {"1": 0.9, "2": 3.0, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
 const POINT_R := 6.0
 
 var match_: Match
@@ -18,6 +18,7 @@ var spawns: Array = []            # rooms: arrays of Vector3
 var room_mid: Array[Vector3] = []
 var nav_map: RID
 var region: RID
+var links: Array[RID] = []         # the way up a spring, for the bots
 var packs: Array = []             # ambrosia: {at, big, cd, node}
 var flames: Array = []            # per point: {disc, fire, light}
 var night := false
@@ -54,6 +55,7 @@ func flat(c: int, r: int) -> float:
 	return LEVEL.get(ch, _dais(c, r))
 func _dais(c: int, r: int) -> float:   # an altar in the middle of a raised floor sits on it
 	if at(c, r) == "A" and at(c - 1, r) == "1": return LEVEL["1"]
+	if at(c, r) == "A" and at(c - 1, r) == "2": return LEVEL["2"]
 	return 0.0
 const DIR := {"^": Vector2i(0, -1), "v": Vector2i(0, 1), "<": Vector2i(-1, 0), ">": Vector2i(1, 0)}
 
@@ -165,6 +167,10 @@ func is_water(p: Vector3) -> bool:
 	if p.y > 0.05: return false
 	var c := cell(p)
 	return at(c.x, c.y) == "~"
+
+func spring(p: Vector3) -> bool:   # standing on one of the springs that throw you up
+	var c := cell(p)
+	return at(c.x, c.y) == "J" and p.y < 0.5
 
 func floor_at(p: Vector3) -> Vector3:
 	var w := match_.wall(p + Vector3.UP * 0.5, p + Vector3.DOWN * 12.0)
@@ -286,7 +292,7 @@ func _mesh() -> void:
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
 				add.call("water%d" % ward(c, r) if info.has("rivers") else "water", w, uv, n, 1.0, false, false)
-			else: add.call(top_tex(c, r) if ch == "#" else ("room_door" if ch == "b" else floor_tex(c, r)), q, uv, n, 1.0)
+			else: add.call(top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)), q, uv, n, 1.0)
 			# sides wherever a neighbour is lower
 			var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
 			for s in nb:
@@ -299,7 +305,7 @@ func _mesh() -> void:
 				var qa: Vector3 = q[s[1]]; var qb: Vector3 = q[s[2]]
 				la = minf(la, a); lb = minf(lb, b)
 				var tall := WALL if ch == "#" else 3.0
-				add.call(side_tex(c, r) if ch != "b" else "gate_marble", [qa, qb, Vector3(qb.x, lb, qb.z), Vector3(qa.x, la, qa.z)],
+				add.call(side_tex(c, r) if not ch in ["b", "B"] else "gate_marble", [qa, qb, Vector3(qb.x, lb, qb.z), Vector3(qa.x, la, qa.z)],
 					[Vector2(0, 1 - a / tall), Vector2(1, 1 - b / tall), Vector2(1, 1 - lb / tall), Vector2(0, 1 - la / tall)], s[5], 0.92)
 	var am := ArrayMesh.new()
 	for n in st:
@@ -344,8 +350,15 @@ func _nav(tris: PackedVector3Array) -> void:
 	region = NavigationServer3D.region_create()
 	NavigationServer3D.region_set_map(region, nav_map)
 	NavigationServer3D.region_set_navigation_mesh(region, nm)
+	for c in h:
+		if at(c.x, c.y) != "J": continue
+		for d: Vector2i in DIR.values():
+			if at(c.x + d.x, c.y + d.y) != "2": continue
+			var l := NavigationServer3D.link_create(); links.append(l); NavigationServer3D.link_set_map(l, nav_map); NavigationServer3D.link_set_bidirectional(l, false)
+			NavigationServer3D.link_set_start_position(l, pos(c.x, c.y, 0.1)); NavigationServer3D.link_set_end_position(l, pos(c.x + d.x * 1.6, c.y + d.y * 1.6, LEVEL["2"] + 0.1)); break
 
 func _exit_tree() -> void:
+	for l in links: NavigationServer3D.free_rid(l)
 	if region.is_valid(): NavigationServer3D.free_rid(region)
 	if nav_map.is_valid(): NavigationServer3D.free_rid(nav_map)
 
@@ -376,10 +389,20 @@ func _props() -> void:
 						add_child(Fx.block(Vector3(0.95, 4.6, 0.95), Color(0.62, 0.18, 0.2), p + Vector3.UP * 2.6))
 						for k in 3: add_child(Fx.block(Vector3(1.5 + k * 0.5, 0.28, 1.5 + k * 0.5), Color(0.2, 0.36, 0.5).lightened(0.08 * k), p + Vector3.UP * (5.6 - k * 0.28)))
 						continue
+					if info.get("theme") == "norse":   # a standing stone with a rune that glows
+						_box(Vector3(1.25, 3.4, 1.0), "rock_side", p + Vector3.UP * 1.7, theme.tint); _box(Vector3(1.0, 1.6, 0.85), "rock_side_2", p + Vector3.UP * 4.1, theme.tint)
+						for s in [-1, 1]:
+							for b in [[Vector3(0.1, 1.2, 0.05), Vector3(-0.1, 2.3, 0)], [Vector3(0.36, 0.1, 0.05), Vector3(0.1, 2.75, 0)], [Vector3(0.36, 0.1, 0.05), Vector3(0.1, 2.4, 0)]]:
+								add_child(Fx.block(b[0], Color(0.55, 0.95, 1), p + b[1] + Vector3(0, 0, s * 0.52), true))
+						continue
 					_box(Vector3(1.5, 0.35, 1.5), "gate_marble", p + Vector3.UP * 0.17)
 					var col := _box(Vector3(1.1, 4.8, 1.1), "gate_column", p + Vector3.UP * 2.7)
 					(col.material_override as StandardMaterial3D).uv1_scale = Vector3(0.9, 0.5, 0.9)
 					_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 5.3)
+				"J":   # a spring: a bright basin with water leaping out of it
+					add_child(Fx.block(Vector3(1.7, 0.1, 1.7), Color(0.2, 0.3, 0.36), p + Vector3.UP * 0.05)); add_child(Fx.block(Vector3(1.25, 0.12, 1.25), Color(0.75, 1, 0.95), p + Vector3.UP * 0.08, true))
+					if not Fx.off:
+						var up := Fx.vapour(0.8, Color(0.8, 1, 0.95), 3.4); up.position = p; add_child(up); add_child(Fx.shaft(p, 0.75, 3.6))
 				"T":   # a statue of the side's patron
 					_box(Vector3(1.9, 1.1, 1.9), "gate_marble", p + Vector3.UP * 0.55)
 					var s := Art.model(theme.statues[0 if p.z > 0 else 1])
@@ -420,9 +443,25 @@ func _props() -> void:
 		var out := (Vector3.ZERO - room_mid[k]) * Vector3(1, 0, 1)
 		var l := OmniLight3D.new(); l.position = room_mid[k] + Vector3.UP * 3.5; l.omni_range = 10.0; l.light_energy = 0.7; l.light_color = Color(1, 0.85, 0.6); add_child(l)
 
+func _tree() -> void:   # the world ash stands over the middle altar on four great roots
+	const BARK := Color(0.33, 0.27, 0.24)
+	for k in 4:
+		var out := Vector3(-9, 0, -15).normalized().rotated(Vector3.UP, k * PI * 0.5)   # the roots rest on the four inner walls
+		var was := out * 17.5 + Vector3.UP * WALL
+		for s in [[12.5, 9.5, 2.0], [8.5, 13.0, 2.6], [3.5, 17.5, 3.4]]:   # from the wall tops up into the trunk
+			var to: Vector3 = out * s[0] + Vector3.UP * s[1]
+			var b := Fx.block(Vector3(s[2], s[2], was.distance_to(to) + 1.2), BARK, Vector3.ZERO); add_child(b); b.look_at_from_position((was + to) * 0.5, to); was = to
+		for s in [[6.0, 36.0, 2.6], [16.0, 41.0, 2.0], [28.0, 43.0, 1.4]]:   # and the branches
+			var from := Vector3.UP * 31.0 if s[0] == 6.0 else was
+			var to: Vector3 = out.rotated(Vector3.UP, 0.5) * s[0] + Vector3.UP * s[1]
+			var b := Fx.block(Vector3(s[2], s[2], from.distance_to(to) + 1.0), BARK, Vector3.ZERO); add_child(b); b.look_at_from_position((from + to) * 0.5, to); was = to
+			for j in 2: add_child(Fx.block(Vector3(11 - j * 3, 3.2, 11 - j * 3), Color(0.2, 0.36, 0.3).lightened(0.06 * j), to + Vector3(0, 2.0 + j * 2.6, 0)))
+	add_child(Fx.block(Vector3(7, 22, 7), BARK, Vector3.UP * 26.0)); add_child(Fx.block(Vector3(5.6, 22, 8.4), BARK.darkened(0.12), Vector3.UP * 26.0)); add_child(Fx.block(Vector3(8.4, 22, 5.6), BARK.lightened(0.05), Vector3.UP * 26.0))
+
 func _dress() -> void:   # small things that make each place itself; none of them block anyone
 	if Fx.off: return
 	var r0 := RandomNumberGenerator.new(); r0.seed = 7
+	if info.get("theme") == "norse": _tree()
 	for r in rows:
 		for c in cols:
 			var ch := at(c, r); var p := pos(c, r, flat(c, r))
@@ -438,7 +477,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 				var f := Fx.flowers(0.8, 3, Color(0.55, 0.52, 0.5), false); f.position = p; add_child(f)
 			elif info.get("theme") == "asphodel" and ch == "." and r0.randf() < 0.14 or q == 0 and ch == "." and r0.randf() < 0.22:
 				var f := Fx.flowers(0.9, 3, Color(0.5, 0.48, 0.6) if q != 0 else [Color(0.62, 0.4, 0.48), Color(0.46, 0.42, 0.62), Color(0.62, 0.55, 0.36)][r0.randi() % 3], false); f.position = p; add_child(f)
-			elif info.has("lamps") and (ch == "c" or ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
+			elif info.has("lamps") and (ch == "c" or info.get("theme") != "norse" and ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
 				var col: Color = info.lamps[ward(c, r)]
 				var y := 5.6 if ch == "c" else 0.9
 				if ch == "2": _box(Vector3(0.6, 0.8, 0.6), "gate_marble", p + Vector3.UP * 0.4)
@@ -464,10 +503,12 @@ func side_col(team: int) -> Color:   # friends are always blue, foes always red
 	if match_.me == null: return TEAM_COL[team]
 	return Look.FRIEND if team == match_.me.team else Look.foe()
 
-const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0);
+const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0); uniform float aurora = 0.0;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 void sky(){ vec3 d = floor(EYEDIR * 90.0) / 90.0; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
  vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y); c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
+ if (aurora > 0.0) for (int i = 0; i < 2; i++) { float k = float(i); float w = d.x * (2.6 + k) + d.z * 1.4 + k * 2.0; float mid = 0.42 + k * 0.2 + 0.09 * sin(w * 2.0 + TIME * 0.08) + 0.04 * sin(w * 5.0 - TIME * 0.13);
+  float band = smoothstep(0.0, 0.03, d.y - mid) * smoothstep(0.26, 0.0, d.y - mid) * (0.6 + 0.4 * sin(w * 22.0 + TIME * 0.3)); c += mix(vec3(0.25, 0.95, 0.6), vec3(0.5, 0.45, 1.0), clamp((d.y - mid) * 5.0, 0.0, 1.0)) * band * aurora; }
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
  float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.07 * step(0.7, h(floor(EYEDIR * 22.0))) * step(disc, 0.99)), step(disc, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
 
@@ -481,10 +522,11 @@ func _light() -> void:
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
 	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky in ["day", "gold"] else (0.4 if info.sky == "dusk" else 1.0))
+	sm.set_shader_parameter("aurora", 0.4 if info.sky == "aurora" else 0.0)
 	if info.sky == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
-	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk", "gold"] else 0.006; env.fog_sky_affect = 0.0
+	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk", "gold", "aurora"] else 0.006; env.fog_sky_affect = 0.0
 	we.environment = env; add_child(we)
 
 func _physics_process(dt: float) -> void:
