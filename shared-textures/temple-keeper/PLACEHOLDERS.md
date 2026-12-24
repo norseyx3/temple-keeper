@@ -6,6 +6,9 @@ None of these replace anything Cinthia drew. Each one filled a gap where the gam
 |---|---|---|
 | `tiles/trap_spikes.png`, `trap_fire.png`, `trap_gaze.png`, `trap_boulder.png` | 32x32 | Floors under the four traps, on slabs in the colours of `zeus_floor.png` |
 | `effects/lightning.png`, `stone.png` | 32x256, 32x32 | Zeus's bolt, and the stone of petrified Tidecallers |
+| `ui/title_bg.png` | 480x270 | Title screen background: Zeus's torchlit hall, the sea breaking in |
+| `ui/icon.png` | 64x64 | Window icon: temple front with a bolt |
+| `ui/icons/achievement_*.png` | 32x32 | The 25 achievement medals (gold rim for the harder ones) |
 | `ui/panel.png`, `tooltip.png`, `frame.png` | 24x24 | Bronze frames for the side panel, tooltips and minimap |
 | `ui/button*.png`, `tab*.png` | 24x16 | Buttons and tabs in each state |
 | `ui/bar.png`, `bar_fill.png` | 16x8 | Progress bars |
