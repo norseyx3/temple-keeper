@@ -296,7 +296,7 @@ func hear(events: Array) -> void:
 					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
 					shake = maxf(shake, 0.6); arena.cheer = 1.2; if sees(b): Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
 					if hud: hud.call_out(b, a.name)
-				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team))
+				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)

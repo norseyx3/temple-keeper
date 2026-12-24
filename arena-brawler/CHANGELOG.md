@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.71.1 (2026-12-24 22:15 UTC): Tracks
+- Dashes and leaps leave something of the champion's own behind them: petals for Hyacinthus, lightning for Thor, snow for Skadi, water for Poseidon, rainbow stars for Heimdall. They all left the same green or red haze before.
+
 ## v0.71.0 (2026-12-24 22:07 UTC): No two sweeps alike
 - Nineteen sweeping abilities used to draw the same white arc. Now each looks like what it is: Poseidon's rolls out as a wave, Heimdall's horn, Hun Batz's howl and Camazotz's shriek send out rings of sound, Medusa and the Dullahan cast a beam of light from the eyes, Charon's oar throws water, Skadi throws snow, Hyacinthus a gust full of petals and Set a cloud of sand.
 - Fafnir breathes green venom instead of orange fire.

@@ -69,6 +69,21 @@ const SWEEPS := {"hyacinthus.q": "gust", "set.m2": "gust", "poseidon.e": "wave",
 const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.m2": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
 	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.m2": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.m2": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
 	"medusa.m2": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.m2": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.m2": ["cloud", Color("cfa050"), Color("e8c888")]}
+## What a dash or a leap kicks up behind it, where that isn't what the champion is usually made of.
+const RUNS := {"charon": ["drop", Color("4f9fb0"), Color("c8f0f0")], "siren": ["drop", Color("3ad0d8"), Color("d6ffff")], "sequana": ["drop", Color("5ac8e8"), Color("e6faff")], "skadi": ["flake", Color("ffffff"), Color("a8d8ff")], "khione": ["flake", Color("ffffff"), Color("a8d8ff")],
+	"achilles": ["cloud", Color("d8c49a"), Color("f0e2c0")], "patroclus": ["cloud", Color("cbb892"), Color("ece0c4")], "set": ["cloud", Color("d98a4a"), Color("f0c080")], "ra": ["flame", Color("ffb52d"), Color("fff2b0")], "heimdall": ["star", Color("ff5d5d"), Color("ffffff")],
+	"barbatos": ["leaf", Color("5a9a44"), Color("c8a050")], "eitri": ["flame", Color("ff8a3d"), Color("ffe08a")], "ek_chuah": ["cloud", Color("a87a50"), Color("d8b890")], "hephaestus": ["cloud", Color("e8e4e0"), Color("ffffff")], "caer_ibormeith": ["feather", Color("ffffff"), Color("cfe2f5")]}
+static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it falls behind them for as long as they fly along
+	if Fx.off: return
+	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
+	var big := 1.3 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone"] else 2.0; var n := maxi(3, int(secs / 0.035)); var t := f.create_tween(); var was := [f.position]
+	for i in n:
+		t.tween_callback(func():
+			if not f.visible or f.position.distance_to(was[0]) < 0.12: was[0] = f.position; return
+			var way: Vector3 = (f.position - was[0]).normalized(); was[0] = f.position; var c: Color = Color.from_hsv(fmod(i * 0.17, 1.0), 0.65, 1.0) if hero == "heimdall" else o[1]
+			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
+			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
+		t.tween_interval(0.035)
 static var bows := {}
 static func _bow(cone: float, thick: float, high: float) -> Mesh:   # a bent strip one step out from the middle, thin at both ends, looking north
 	var key := Vector3(cone, thick, high)
