@@ -62,6 +62,17 @@ func _ready() -> void:
 						RenderingServer.render_loop_enabled = step / 60.0 + 0.034 >= when[got]
 						if step / 60.0 >= when[got]: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 495, im.get_height() / 2 - 360, 990, 720)); im.resize(330, 240); strip.blit_rect(im, Rect2i(0, 0, 330, 240), Vector2i(got * 330, n * 240)); got += 1
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_film.png" % [out, i]); i += 1; continue
+			"woes":   # what is wrong with whom, a row of six at a time: hands of state[=who did it]
+				var l: Array = (a[1] if a.size() > 1 else "stun,sleep,charm,lure,fear,silence;root=persephone,root=arachne,root=hephaestus,root=khione,root=poseidon,root=hades").replace("/", ";").split(";"); var strip := Image.create(1500, l.size() * 420, false, Image.FORMAT_RGB8)
+				for n in l.size():
+					var row: PackedStringArray = l[n].split(","); Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin("persephone"); var s: Sim = main.sim; s.state = Sim.FIGHT; main.hud.visible = a.size() > 2; main.set_physics_process(false); main.view.still = true; main.view.fog.visible = false; main.view.me = -1
+					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
+					for k in 6:
+						var b: Body = s.bodies[k]; b.pos = s.map.orb + Vector2((k - 2.5) * 2.5, 4.0); b.was = b.pos; b.face = Vector2(0.3, 1).normalized(); b.st = {}
+						var by: String = row[k].get_slice("=", 1) if "=" in row[k] else ""; s.bodies[5 - k].hero = by if by else s.bodies[5 - k].hero; b.st[row[k].get_slice("=", 0)] = {"t": 9.0, "p": 1.0, "by": 5 - k, "all": 9.0, "at": Vector2.ZERO}
+					main.view.cam.position = View.v3(s.map.orb + Vector2(0, 4.0)) + Vector3(0, 12.6, 8.4); await wait(14)
+					var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(50, 130, 1500, 420)); strip.blit_rect(im, Rect2i(0, 0, 1500, 420), Vector2i(0, n * 420))
+				strip.save_png("%s/%02d_woes.png" % [out, i]); i += 1; continue
 			"beasts":   # everything that runs, as it runs
 				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); for q in v.get_children(): if q is WorldEnvironment: q.environment.background_mode = Environment.BG_COLOR; q.environment.background_color = Color(0.36, 0.43, 0.58)
 				var l := Beasts.RUNS.filter(func(z): return z != "")

@@ -27,6 +27,7 @@ var going := ""; var ghost_t := 0.0   # the leap, dash or blink under way
 var wake: CPUParticles3D        # what they leave behind them on the floor
 
 var crown := 0.0
+var woe: Woe                    # stunned, charmed, rooted: see woe.gd
 var ward: Ward                  # shields, fury, wind: see ward.gd
 
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
@@ -36,7 +37,7 @@ func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin; col_ = col
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
 	wake = Gait.wake(b.hero); if wake: add_child(wake)
-	ward = Ward.new(); add_child(ward)
+	ward = Ward.new(); add_child(ward); woe = Woe.new(); add_child(woe)
 	crown = clampf(_crown(), b.d.h * BIG, b.d.h * BIG * 1.4); model.animate(self, 0.0)
 
 func _crown() -> float:   # how high the hat, the hair or the horns go: names and bars stay above them
@@ -107,7 +108,7 @@ func follow(k: float, dt: float) -> void:
 	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
 		var on := b.has(n)
 		if shown.get(n, false) != on: shown[n] = on; model.status({"hide": "hidden"}.get(n, n), on)
-	ward.tick(self, dt)
+	ward.tick(self, dt); woe.tick(self, dt)
 	if b.alive != was_alive:
 		was_alive = b.alive; marks.visible = b.alive
 		if b.alive: model.revive()

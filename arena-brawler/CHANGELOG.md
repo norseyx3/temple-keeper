@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.73.0 (2026-12-24 22:56 UTC): Seeing stars
+- You can see what is wrong with a champion without reading it: stars circle a stunned head, hearts a charmed one, notes a lured one, a sleeper breathes Zs, somebody afraid has bolts over them, and a silenced champion a crossed-out speech sign. The name and health bar step up to leave room.
+- Whoever is held by the feet is held by something of the champion who did it: Arachne's silk, Hephaestus's bronze, Khione's ice, bones, water, stone, or vines.
+- The signs shake just before they wear off.
+- Itzpapalotl's wing spots are round.
+- The art pack has the newest models.
+
 ## v0.72.0 (2026-12-24 22:32 UTC): Held fast
 - Abilities that hold you in place used to go off in the same puff of dust. Now Hephaestus drops a bronze net, the hands of the dead reach up for Hades, the Python coils round your cursor for Pythia, vines shoot up and curl over for Persephone, and ice stands up in blades for her winter, Itztlacoliuhqui and Morana.
 - Whoever vanishes and comes out somewhere else does it in their own stuff: stars for Ishtar, bolts for Zeus, notes for Calliope, leaves for Pythia.

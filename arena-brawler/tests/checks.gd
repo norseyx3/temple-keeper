@@ -100,6 +100,10 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
 
+func _woes() -> void:   # whoever can hold somebody by the feet does it with something that exists, and every sign can be made
+	for h: String in Woe.HOLDS: ok(h in Heroes.ORDER and Woe.TONES.has(Woe.HOLDS[h]), "%s holds people with something" % h)
+	for w: String in Woe.TONES: var o := Woe._bond(w); ok(o.get_child_count() > 2, "%s has a shape" % w); o.free()
+	for n: String in Woe.HEAD: var o := Woe._sign(n); ok(o.get_child_count() > 0, "%s has a sign" % n); o.free()
 func _sweeps() -> void:   # every sweep that has a look of its own is a sweep somebody has, and none that isn't a plain cut is forgotten
 	for k: String in Bursts.SWEEPS: ok(Heroes.DATA.get(k.get_slice(".", 0), {}).get(k.get_slice(".", 1), {}).get("kind", "") == "swing", k + " is no sweep")
 	for h in Heroes.ORDER:

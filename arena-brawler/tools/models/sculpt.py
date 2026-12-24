@@ -319,7 +319,7 @@ def sides(F,size):   # where on the sheet each side of a box is painted
         if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
     return out
 BALL=re.compile(r"^(orb|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
-DISC=re.compile(r"^(sun|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|mark_\d+|spot_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
+DISC=re.compile(r"^(sun|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|mark_\d+|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
 def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls
     lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h
@@ -327,7 +327,7 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
     if name.startswith("coil_"):   # a snake's own body: round from above, and thickest half way up
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);most=np.maximum(np.maximum(np.abs(q[:,0]),np.abs(q[:,1]))/np.maximum(r,1e-6),1e-6);p=p.copy();p[:,[0,2]]=q*most[:,None]*np.where(r>.5,np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1))/np.maximum(np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1)).max(),1e-6),1)[:,None];return c+h*p
     if DISC.match(name):
-        t=int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);far=np.array([r[np.abs((a-b+np.pi)%(2*np.pi)-np.pi)<.12].max() for b in a]);p=p.copy();p[:,k]=q/np.maximum(far,1e-6)[:,None];return c+h*p
+        t=2 if name.startswith("spot") else int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);far=np.array([r[np.abs((a-b+np.pi)%(2*np.pi)-np.pi)<.12].max() for b in a]);p=p.copy();p[:,k]=q/np.maximum(far,1e-6)[:,None];return c+h*p
     if len(P0)<=8 and min(h[0],h[2])>.034 and max(h[0],h[2])<2.3*min(h[0],h[2]):   # bodies, limbs, heads and what goes round them: seen from above, half way from a box to a barrel
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
         t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
