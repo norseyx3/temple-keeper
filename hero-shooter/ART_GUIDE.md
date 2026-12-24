@@ -19,7 +19,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 1. **Your five:** `hades`, `hyacinthus`, `hun_batz`, `persephone`, `ah_puch`. Their shapes are Claude's. Opening them in Blender and sculpting over them is the quickest route, because the bones and animations are already there.
 2. **The right arm and weapon of each fighter.** In first person, that is the part of your own fighter you see all match.
-3. **The other eleven of the sixteen:** Achilles, Hou Yi, Horus, Atalanta, Zeus, Hephaestus, Loki, Chang'e, Charon, Xochipilli and Khepri. The other sixteen fighters are smoothed versions of their old block models, so they would gain the most from a new model, but they are not in the main cast.
+3. **The other eleven of the sixteen:** Achilles, Hou Yi, Horus, Atalanta, Zeus, Hephaestus, Loki, Chang'e, Charon, Xochipilli and Khepri. All 32 fighters now have a sculpted, painted model by Claude; the other sixteen only show when "show everyone" is on in Options, so they come last.
 4. **Altar and cup.** They are on every map. (The training range has no altar.)
 5. **Logo.** The name is plain letters today. Behind the menus there is now a 3D terrace, so a `title_bg.png` is only needed if you would rather have a painting.
 6. **Ability icons.** They also show who fell to what.
@@ -73,7 +73,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Three animations the game can't do without: `loop_idle`, `loop_walk`, `attack`. It makes the fall itself when a fighter goes down, from the groups above plus `head` and `body`; `die` is only checked for.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
-- Colours either as one texture (any size, shown smooth) or as vertex colours. Claude's sixteen and all the props carry one painted picture (`_paint`, colour) and one relief picture (`_relief`, a normal map) inside the .glb; open them in Blender to paint over them. Either way, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
+- Colours either as one texture (any size, shown smooth) or as vertex colours. All of Claude's fighters and props carry one painted picture (`_paint`, colour) and one relief picture (`_relief`, a normal map) inside the .glb; open them in Blender to paint over them. Either way, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
 - `shin_right` and `shin_left` inside the legs, if you want knees. The game bends them by itself.
 - Keep a fighter under about 90,000 triangles. The game makes simpler versions for far away.
 - The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.
@@ -105,6 +105,7 @@ All are optional, and go in `art/models/`. Each has a smooth model by Claude, ex
 | `statue_chang_e.glb`, `statue_hou_yi.glb` | The Moon Palace | About 63 and 55 tall | Same |
 | `hound_body.glb`, `hound_head.glb`, `hound_leg.glb` | Cerberus, Hades' ultimate: one body, the head used three times, the leg four times | 35 x 40 x 68, 20 x 27 x 40, 10 x 27 x 14 | Heads and legs turn round 0 |
 | `owl.glb`, `owl_wing.glb` | Ah Puch's owl. The wing is mirrored for the other side | 6 x 10 x 15, 11 x 1 x 6 | Centre at 0; the wing starts at 0 |
+| `fist_<fighter>.glb`, for example `fist_thor.glb` | The hand you see on your own screen, closed round the weapon | About 1 x 1 x 1.4 | Middle of the grip at 0, wrist towards +Z, thumb up |
 | `nest_body.glb`, `nest_snake.glb` | Medusa's snake nest, and the snakes that rear up in it | 16 x 6 x 16, 4 x 15 x 8 | Feet at 0 |
 | `sentry_legs.glb`, `sentry_head.glb` | Hephaestus' bronze sentry. The head turns to aim | 17 x 14 x 15, 12 x 11 x 18 | Feet at 0 |
 | `scarab.glb`, `scarab_wing.glb` | Khepri's scarab, wings as for the owl | 8 x 5 x 12, 7 x 1 x 4 | Centre at 0; the wing starts at 0 |

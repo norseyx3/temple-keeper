@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.49.0 (2026-12-24 19:53 UTC): Clean Hits
+- Every attack now flashes at the end of your staff, or in your hand when you throw, so you can see it leave.
+- Fixed: Ra's own beam could not be seen in first person. It now runs from the ankh to the target and glows evenly along its length.
+- Fixed: a white star filled the screen for a moment when a match began or you changed hero.
+- Hit marks have a dark edge, snap in, and grow with the damage. A kill has its own larger red mark.
+- A star shows where your attack landed. Blasts are drawn smaller close up, so they no longer hide who you are fighting.
+- Damage numbers jump out beside the head and no longer cover the health bar or the crosshair.
+- When you are hit, a pointed red mark shows from where, thicker for heavier blows, and the edges of the screen flush red. Low health is a soft glow instead of hard frames.
+- Fifteen thrown things that were still made of boxes are real models now: Mjolnir, Freya's cats and darts, Quetzalcoatl's serpent and plumes, Poseidon's water and wave, Ne Zha's ring and sash, Patroclus's javelin and more.
+- In the training range, the list of kills no longer covers the damage panel.
+
 ## v0.48.0 (2026-12-24 19:31 UTC): All Thirty-Two
 - Every fighter now has a sculpted and painted model. New in this version: Patroclus, Ne Zha, Arachne, Sun Wukong, Medusa, Poseidon, Thelxi, Pythia, Polyphemus, Camazotz, Heimdall and Quetzalcoatl. Turn on "show everyone" in Options to play them.
 - Each has one big idea you can read from far away: Medusa's coiled tail and snake hair, Arachne's eight legs, Ne Zha's burning wheels and floating sash, Heimdall's rainbow cloak and ram's horns, Polyphemus's sheep on the shoulder.

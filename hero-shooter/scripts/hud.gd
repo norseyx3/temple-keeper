@@ -10,8 +10,11 @@ var cries: Array = []            # ultimates just called: [fighter, time, abilit
 var ult_most := 0.0              # how long my own runs, while it runs
 var nums: Array = []             # floating text: [pos, text, colour, age, big, key]
 var hitm := 0.0
+var hit_len := 0.22              # how long this mark lasts
+var sting := 0.0                 # how red the edges are from the last blows I took
+var hit_hard := 0.0              # 0 a scratch, 1 a heavy blow
 var above := 0.0                # my last blow was stronger, coming from high ground
-var hit_kind := 0                # 0 hit, 1 crit, 2 blocked
+var hit_kind := 0                # 0 hit, 1 crit, 2 blocked, 3 felled
 var kill_t := 0.0
 var kill_name := ""
 var kill_how := ""
@@ -24,7 +27,7 @@ var run_t := 0.0
 var hint_on := 0.0; var rests := {}
 var hint := ""                   # the lesson on show
 var hint_t := 0.0
-var hurts: Array = []            # [from, age]
+var hurts: Array = []            # [from, age, how hard]
 var t := 0.0
 var show_score := false
 var gust := 0.0
@@ -45,7 +48,7 @@ func setup(match_: Match, player: Player) -> void:
 	m.unleashed.connect(func(who): cries.push_front([who, t, who.d.q.name, who.hero]); if cries.size() > 4: cries.pop_back())
 	f.dealt.connect(_dealt)
 	f.healed_other.connect(func(x): _num("heal", f.cmd.aim_at, x, Color(0.5, 1, 0.55)))
-	f.hurt_by.connect(func(_a, from, _c): hurts.append([from, 0.0]); if hurts.size() > 6: hurts.pop_front())
+	f.hurt_by.connect(_struck)
 	Fx.numbers = func(at, s, c): nums.append([at, s, c, 0.0, false, null])
 
 ## Hints: name -> [words, when to show it, when it has been learned]. One at a time, in this order, each only until done once.
@@ -82,9 +85,11 @@ func _teach(dt: float) -> void:
 	if hint == "" and hint_t <= 0.0:
 		for k in l: if l[k][1] and not k in Settings.learned and t > rests.get(k, -1.0): hint = k; hint_t = 2.0; hint_on = 0.0; break
 
-func _dealt(x: float, crit: bool, _kill: bool, who) -> void:
+func _dealt(x: float, crit: bool, kill: bool, who) -> void:
 	above = 0.4 if x > 0.0 and who is Fighter and is_instance_valid(who) and m.me and m.me.from_above(who) > 1.0 else 0.0
-	hitm = 0.22; hit_kind = 2 if x <= 0.0 else (1 if crit else 0)
+	var felled := kill and who is Fighter
+	if not (hit_kind == 3 and hitm > 0.1 and not felled):   # the mark of a kill is not wiped out by the next pellet
+		hit_kind = 3 if felled else 2 if x <= 0.0 else (1 if crit else 0); hit_len = 0.4 if felled else 0.22; hitm = hit_len; hit_hard = clampf(x / 70.0, 0.0, 1.0)
 	if x > 3.0 or x <= 0.0: Sfx.ui("crit" if crit else "tick", -10.0 if x > 0 else -16.0, 1.0 if x > 0 else 0.6)
 	if x > 0.0 and is_instance_valid(who): _num(who, who.head_pos() if who is Fighter else who.center(), x, Color(1, 0.82, 0.3) if crit else Color.WHITE, crit)
 
@@ -92,14 +97,14 @@ func _num(key, at: Vector3, x: float, c: Color, big := false) -> void:
 	if not Settings.numbers: return
 	for n in nums:   # add up quick hits on one target
 		if typeof(n[5]) == typeof(key) and n[5] == key and n[3] < 0.35 and n.size() > 6:
-			n[6] += x; n[1] = str(int(n[6])); n[3] = 0.1; n[0] = at; n[4] = n[4] or big
+			n[6] += x; n[1] = str(int(n[6])); n[3] = 0.05; n[0] = at; n[4] = n[4] or big
 			if big: n[2] = c
 			return
-	nums.append([at + Vector3(randf_range(-0.3, 0.3), 0.3, 0), str(maxi(1, int(x))), c, 0.0, big, key, x])
+	nums.append([at + Vector3(0, 0.1, 0), str(maxi(1, int(x))), c, 0.0, big, key, x])
 
 func _process(dt: float) -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f) or not f.is_inside_tree(): return
-	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); up_t = maxf(0, up_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
+	t += dt; sting = maxf(0, sting - dt * 2.2); hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); up_t = maxf(0, up_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
 	for n in nums: n[3] += dt
 	nums = nums.filter(func(n): return n[3] < 0.9)
 	for h in hurts: h[1] += dt
@@ -223,7 +228,8 @@ func _people(cam: Vector3) -> void:
 		var q := _spot(n[0] + Vector3.UP * n[3] * 0.9)
 		if q == Vector2.INF: continue
 		var col: Color = n[2]; col.a = clampf((0.9 - n[3]) * 3.0, 0, 1)
-		txt(q, n[1], 26 if n[4] else 19, col, 1)
+		q.x += 58.0   # beside the head: never over the health bar or the crosshair
+		txt(q, n[1], (26 if n[4] else 19) + int(roundf(9.0 * maxf(0.0, 1.0 - n[3] / 0.1))), col, 1)   # each new one jumps out, then settles
 
 const HOLD := {"stone": Color(0.72, 0.74, 0.78), "stun": Color(1, 0.86, 0.35), "sleep": Color(0.62, 0.6, 1), "charm": Color(1, 0.5, 0.75), "lure": Color(1, 0.8, 0.3), "root": Color(0.5, 0.85, 0.45)}   # what takes the controls out of your hands
 var held_most := {}
@@ -309,13 +315,14 @@ func _aim() -> void:
 				draw_line(c + v * (gap - 1), c + v * (gap + ln + 1), dk, 4); draw_line(c + v * gap, c + v * (gap + ln), col, 2)
 			draw_rect(Rect2(c - Vector2(1, 1), Vector2(2, 2)), col)
 	if hitm > 0.0:
-		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7)][hit_kind]; hc.a = hitm / 0.22
-		var g := 9.0 + (0.22 - hitm) * 30.0
-		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
+		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7), Color(1, 0.22, 0.2)][hit_kind]; var on := hitm / hit_len; hc.a = minf(1.0, on * 1.8)
+		var snap := pow(maxf(0.0, (on - 0.7) / 0.3), 2.0); var g := 8.0 + 9.0 * snap; var arm_: float = 7.0 + 5.0 * hit_hard + 3.0 * snap + [0, 2, 0, 5][hit_kind]; var thick := 4.0 if hit_kind == 3 else 3.0 if hit_kind == 1 else 2.5   # it starts wide and snaps in
+		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			var d := (v as Vector2).normalized(); draw_line(c + d * (g - 1.0), c + d * (g + arm_ + 1.0), Color(0.03, 0.04, 0.09, 0.6 * hc.a), thick + 2.5, true); draw_line(c + d * g, c + d * (g + arm_), hc, thick, true)
 	if above > 0.0:   # two chevrons pointing down
 		above -= get_process_delta_time()
 		for i in 2: draw_polyline([c + Vector2(-9, 22 + i * 7), c + Vector2(0, 28 + i * 7), c + Vector2(9, 22 + i * 7)], Color(1, 0.86, 0.4, clampf(above / 0.25, 0, 1)), 3)
-	if kill_t > 0.0: _with(c + Vector2(0, 96), kill_how, kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)))
+	if kill_t > 0.0: _with(c + Vector2(0, 96), kill_how, kill_name, 22 + int(roundf(14.0 * pow(maxf(0.0, (kill_t - 1.65) / 0.15), 2.0))), Color(1, 0.5, 0.4, minf(1, kill_t * 2)))
 	if up_t > 0.0 and is_instance_valid(up_by): _with(c + Vector2(0, -110), up_how, up_by.d.name, 26, Color(RISE, minf(1, up_t * 2)))
 	if kill_t > 0.0 and run > 1: txt(c + Vector2(0, 128), ["Two", "Three", "Four", "All five"][mini(run, 5) - 2] + " in a row!", 28, Color(1, 0.85, 0.4, minf(1, kill_t * 2)), 1)
 	if (f.d.has("fly") or f.has("float") and f.st.float[0] < 9.0) and not f.grounded:   # how much flight is left in the wings
@@ -462,7 +469,7 @@ func _blow(at: Vector2, r: float) -> void:   # the ability I fell to, in a frame
 	card(b, Color(c.darkened(0.65), 0.92), c, 3); Icons.how(self, fell_how, at, r, Color.WHITE)
 
 func _feed() -> void:   # who, with what, to whom
-	var y := 120.0 if m.mode != "range" else 278.0
+	var y := 120.0 if m.mode != "range" else 304.0
 	for e in feed:
 		var a := clampf(7.0 - (t - e.t), 0, 1)
 		if a <= 0.0 or not is_instance_valid(e.to): continue
@@ -526,17 +533,31 @@ func _wind() -> void:   # streaks at the edge of the view when I move faster tha
 		var from := size.x * (0.4 + 0.22 * u)
 		draw_line(c + d * from, c + d * (from + size.x * (0.05 + 0.07 * u) * gust), Color(1, 1, 1, 0.6 * gust * sin(u * PI)), 2.5 + 2.5 * u)
 
+func _struck(x: float, from: Vector3, _crit: bool) -> void:   # blows from one side are one mark that grows, not six on top of each other
+	sting = minf(1.0, sting + clampf(x / 90.0, 0.08, 0.7))
+	for h in hurts:
+		if h[1] < 0.8 and (h[0] - f.global_position).normalized().dot((from - f.global_position).normalized()) > 0.93: h[0] = from; h[1] = 0.0; h[2] = minf(1.0, h[2] + x / 120.0); return
+	hurts.append([from, 0.0, clampf(x / 120.0, 0.1, 1.0)]); if hurts.size() > 6: hurts.pop_front()
+
 func _hurt() -> void:
 	var c := size * 0.5
 	for h in hurts:
 		var v: Vector3 = (h[0] - f.global_position) * Vector3(1, 0, 1)
 		if v.length() < 0.2: continue
 		var a := atan2(v.x, -v.z) + p.yaw - PI * 0.5
-		draw_arc(c, 150, a - 0.22, a + 0.22, 12, Color(1, 0.25, 0.2, 0.8 * (1.0 - h[1] / 1.2)), 7)
+		var fade := clampf((1.2 - h[1]) * 1.6, 0.0, 1.0); var kick := 14.0 * pow(maxf(0.0, 1.0 - h[1] / 0.12), 2.0)
+		for layer in 2: _crescent(c, 150.0 + kick, a, 0.2 + 0.16 * h[2] + 0.012 * (1 - layer), 8.0 + 14.0 * h[2] + 4.0 * (1 - layer), Color(0.1, 0.0, 0.02, 0.45 * fade) if layer == 0 else Color(1, 0.24, 0.2, 0.92 * fade))
+	if sting > 0.0: _rim(Color(0.95, 0.1, 0.08, sting * 0.55))
 	var weak := 1.0 - f.hp / f.max_hp
 	if f.alive and weak > 0.6:
 		var k := (weak - 0.6) * 1.6 * (0.8 + 0.2 * sin(t * 6))
-		for i in 6: draw_rect(Rect2(Vector2(i * 14, i * 14), size - Vector2(i * 28, i * 28)), Color(0.85, 0.1, 0.08, k * (0.4 - i * 0.06)), false, 14)
+		_rim(Color(0.85, 0.08, 0.06, k * 0.8))
+
+func _crescent(c: Vector2, r: float, a: float, half: float, thick: float, col: Color) -> void:   # a sliver of a ring, thickest in the middle and pointed at both ends
+	var pts := PackedVector2Array(); const N := 14
+	for i in N + 1: var u := float(i) / N; pts.append(c + Vector2.from_angle(a + lerpf(-half, half, u)) * (r + thick * 0.5 * sin(u * PI)))
+	for i in range(N - 1, 0, -1): var u := float(i) / N; pts.append(c + Vector2.from_angle(a + lerpf(-half, half, u)) * (r - thick * 0.5 * sin(u * PI)))
+	draw_colored_polygon(pts, col)
 
 func _replay() -> void:   # over the pictures of how you fell
 	var k: Fighter = m.fighters[p.kill_cam.by]

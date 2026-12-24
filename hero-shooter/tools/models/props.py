@@ -368,14 +368,80 @@ def shot_spore(s):s.add("root","cap",both(ball((0,0,0),(4.,4.,3.6)),half((0,0,1)
 @thing
 def shot_sunball(s):   # rolled along by Khepri
     s.big=80;b=ball((0,0,0),14.);s.add("root","ball",rough(b,.5,.22,4),(255,190,80),"glow",cell=1.,to=(244,120,50),fade=.8);s.add("root","flares",union([curve([(math.cos(a)*13.,math.sin(a)*13.,math.sin(a*3)*3),(math.cos(a+.2)*16.6,math.sin(a+.2)*16.6,math.sin(a*3)*4),(math.cos(a+.5)*17.6,math.sin(a+.5)*17.6,math.sin(a*3)*3)],[2.6,1.7,.2]) for a in ang(9)],.8),(255,226,130),"glow",cell=.8)
+@thing
+def shot_water(s):   # a lance of water: a clear head, and streams that wind round behind it
+    c=(120,206,250);s.add("root","head",union([ball((0,0,-3.6),(1.7,1.7,3.2)),limb((0,0,-2),(0,0,5.5),1.4,.3)],.6),c,"glow",cell=.24,to=(62,130,226),fade=.8);s.add("root","streams",union([curve([(math.cos(a+i*.9)*(1.7-i*.22),math.sin(a+i*.9)*(1.7-i*.22),-3.+i*2.6) for i in range(5)],[.5,.62,.5,.36,.1]) for a in ang(3)],.1),(226,246,255),"glow",cell=.2);s.add("root","drops",union([ball((1.5,.9,5.6),.5),ball((-1.2,-1.1,7.),.4),ball((.3,1.3,8.2),.3)],0),c,"glow",cell=.2)
+@thing
+def shot_wave(s):   # a breaker that comes at you, its crest curling over
+    def crest(x,k):return curve([(x,-4.5*k,3.4),(x,0,2.6),(x,4.6*k,1.),(x,7.*k,-1.8),(x,5.6*k,-4.)],[2.6*k,2.2*k,1.7*k,1.2*k,.3])
+    X=[(-8,.55),(-4.6,.8),(0,1.),(4.6,.8),(8,.55)];s.add("root","water",union([crest(x,k) for x,k in X],2.6),(74,158,232),"glow",cell=.5,to=(40,92,190),fade=.7)
+    s.add("root","foam",union([ball((x+dx,7.2*k+dy,-2.+dz),r*k) for x,k in X for dx,dy,dz,r in((0,0,0,1.5),(1.9,-.3,.5,1.2),(-1.9,-.2,-.6,1.2),(.6,-1.5,-2.,1.))],.5),(240,252,255),"glow",cell=.4)
+@thing
+def shot_note(s):s.add("root","note",union([ball((-.5,0,0),(1.7,1.25,1.1),(0,0,24)),limb((.9,.4,0),(.9,6.,0),.36,.36),curve([(.9,6.,0),(2.2,5.1,0),(3.1,4.2,0),(2.9,3.1,0)],[.6,.62,.42,.12])],.25),(170,250,226),"glow",cell=.16,to=(70,190,190),fade=.8)
+@thing
+def shot_venom(s):   # a snake's spit: a sharp green drop
+    s.add("root","drop",union([ball((0,0,-.8),(1.15,1.15,1.6)),curve([(0,0,0),(.2,.3,2.4),(-.1,.1,5.)],[1.05,.55,.08])],.3),(196,240,96),"glow",cell=.17,to=(84,170,70),fade=.8);s.add("root","beads",union([ball((.9,.5,3.4),.36),ball((-.7,-.4,4.6),.28)],0),(224,255,150),"glow",cell=.14)
+@thing
+def shot_flint(s):   # a chipped stone point, bound to its stub
+    b=ball((0,0,-.8),(.62,1.9,4.2))
+    for x,y,z in((.5,1.5,-1.6),(-.5,1.4,.2),(.5,-1.4,-.4),(-.5,-1.5,-2.),(.55,.2,-2.8),(-.55,-.1,-.8)):b=cut(b,ball((x*1.9,y*1.15,z),(.75,.8,1.)),.12)
+    s.add("root","flint",b,(120,220,214),"gloss",cell=.15,to=(54,120,150),fade=.7);s.add("root","cord",union([ring((0,0,2.2+i*.55),.62,.24,(90,0,0)) for i in range(3)],.05),(206,66,62),"leather",cell=.14);s.add("root","stub",limb((0,0,1.8),(0,0,5.),.55,.42),(150,100,66),"wood",cell=.16)
+@thing
+def shot_javelin(s):
+    s.add("root","shaft",limb((0,0,-12),(0,0,14),.52,.4),(156,100,66),"wood",cell=.24);s.add("root","head",both(ball((0,0,-14.),(1.35,.42,4.4)),half((0,0,1),-11.4),.12),(244,236,214),"glow",cell=.2);s.add("root","collar",union([ring((0,0,-11.4),.7,.3,(90,0,0)),ring((0,0,-9.9),.66,.22,(90,0,0))],0),GOLD,"metal",cell=.18)
+    s.add("root","grip",limb((0,0,-2.4),(0,0,2.4),.68,.68),(178,58,52),"leather",cell=.22);s.add("root","ribbon",curve([(0,.4,3.),(.5,1.2,5.4),(-.2,1.,8.),(.4,1.8,11.)],[.34,.5,.42,.08]),(206,66,60),"cloth",cell=.2)
+@thing
+def shot_dart(s):   # Freya's: a needle of light between two falcon feathers
+    s.add("root","needle",limb((0,0,-5.6),(0,0,3.4),.1,.44),(196,228,255),"glow",cell=.15,to=(120,170,250),fade=.7);s.add("root","feathers",pair(ball((1.15,0,3.6),(.62,.2,2.6),(0,18,0))),(250,238,212),"hair",cell=.16,to=(206,150,92),fade=.8);s.add("root","ring",ring((0,0,1.6),.62,.24,(90,0,0)),GOLD,"metal",cell=.13)
+@thing
+def shot_sand(s):   # a gout of the red land's sand, streaming back
+    c=(240,180,104);s.add("root","sand",rough(union([ball((0,0,-1.2),(1.5,1.3,2.)),curve([(0,.2,0),(.6,.7,2.8),(.1,.4,6.4)],[1.2,.7,.08]),curve([(0,-.3,0),(-.7,-.5,2.4),(-.3,-.8,5.2)],[1.1,.6,.08])],.4),.28,1.6,7),c,"glow",cell=.18,to=(196,92,58),fade=.8);s.add("root","grains",union([ball((math.cos(a)*1.7,math.sin(a)*1.5,1.+i*1.1),.26) for i,a in enumerate(ang(5,.4))],0),(255,224,160),"glow",cell=.13)
+@thing
+def shot_silk(s):   # a dart of wound thread, sharp at the nose, three loose ends streaming
+    s.add("root","dart",union([limb((0,0,-4.6),(0,0,-1.),.08,.95),limb((0,0,-1.),(0,0,2.6),.95,.3)],.3),(240,232,255),"glow",cell=.15,to=(176,150,232),fade=.7);s.add("root","turns",union([ring((0,0,-2.4+i*.8),(.55,.82,.98,.9,.68,.5)[i],.17,(78,16*(i%2)-8,0)) for i in range(6)],0),(255,255,255),"glow",cell=.12)
+    s.add("root","threads",union([curve([(0,0,2.),(math.cos(a)*1.1,math.sin(a)*1.1,4.6),(math.cos(a+.9)*.7,math.sin(a+.9)*.7,7.6),(math.cos(a+1.8)*1.3,math.sin(a+1.8)*1.3,11.)],[.24,.2,.16,.05]) for a in ang(3)],0),(228,216,255),"glow",cell=.13)
+@thing
+def shot_hoop(s):   # Ne Zha's ring of heaven and earth
+    s.add("root","hoop",ring((0,0,0),8.8,.85),(255,206,96),"metal",cell=.34);s.add("root","fire",union([curve([(math.sin(a)*8.8,0,math.cos(a)*8.8),(math.sin(a+.16)*10.2,.3,math.cos(a+.16)*10.2),(math.sin(a+.4)*10.8,.1,math.cos(a+.4)*10.8)],[1.,.75,.08]) for a in ang(9)],.1),(255,150,64),"glow",cell=.3,to=(236,72,48),fade=.6)
+    s.add("root","bands",union([ball((math.sin(a)*8.8,0,math.cos(a)*8.8),(1.25,1.25,1.25)) for a in ang(4,.35)],0),(206,60,54),"gloss",cell=.26)
+@thing
+def shot_sash(s):   # red silk that runs out like a snake and flutters behind
+    P=[(math.sin(i*.95)*(.5+i*.16),math.cos(i*.95)*(.4+i*.1),-3.+i*3.) for i in range(11)]
+    s.add("root","silk",union([curve([(x+d,y,z) for x,y,z in P],[.3]+[.42]*8+[.34,.1]) for d in(-1.1,-.4,.4,1.1)],.6),(226,62,62),"cloth",cell=.3,to=(170,30,54),fade=.7);s.add("root","hem",pair(curve([(x+1.75,y,z) for x,y,z in P],[.2]+[.26]*8+[.2,.08])),(255,206,96),"metal",cell=.2)
+@thing
+def shot_cat(s):   # one of Freya's two: leaping, ears back
+    c=(150,150,176);s.add("root","body",union([ball((0,0,-2.4),(2.7,2.9,3.6)),ball((0,.2,3.2),(2.7,2.9,3.6)),ball((0,.2,.4),(2.3,2.4,4.)),ball((0,2.6,-7.),(2.8,2.6,2.7)),limb((0,1.2,-3.8),(0,2.2,-6.),2.2,2.),pair(limb((1.6,4.4,-6.8),(2.1,6.9,-5.8),1.1,.15)),ball((0,1.9,-9.),(1.4,1.05,1.2))],1.),c,"hair",cell=.3,to=(98,98,132),fade=.7)
+    s.add("root","legs",union([pair(path([(1.6,-1.2,-3.6),(2.,-3.,-6.6),(2.,-2.6,-9.6)],[1.2,.9,.95])),pair(path([(1.7,-1.,4.6),(2.1,-3.2,6.4),(2.1,-3.,10.)],[1.5,.95,.95]))],.3),c,"hair",cell=.28);s.add("root","tail",curve([(0,1.4,6.2),(0,3.2,9.4),(.8,4.8,12.4),(.2,7.,14.6)],[.9,1.25,1.5,.5]),(232,232,246),"hair",cell=.3)
+    s.add("root","chest",ball((0,-.6,-5.2),(2.1,2.2,1.8)),(236,236,248),"hair",cell=.26);s.add("root","eyes",pair(ball((1.15,3.1,-9.1),(.55,.6,.4))),(255,214,96),"glow",cell=.14);s.add("root","nose",ball((0,2.3,-10.1),(.4,.3,.3)),(226,120,130),"gloss",cell=.12);s.add("root","collar",ring((0,1.6,-4.8),2.35,.4,(66,0,0)),GOLD,"metal",cell=.2)
+@thing
+def shot_plume(s):   # a quetzal's long tail feather, tip of red
+    s.add("root","vane",cut(union([ball((0,0,.4),(1.5,.24,4.4)),curve([(0,0,3.),(.3,.2,6.),(-.2,.3,9.)],[.9,.6,.08])],.3),union([limb((.3,0,2.),(2.4,0,3.4),.05,.3),limb((-.3,0,.4),(-2.4,0,1.8),.05,.3)],0),.05),(70,214,140),"hair",cell=.18,to=(28,140,150),fade=.7)
+    s.add("root","tip",both(ball((0,0,-3.),(1.15,.32,2.4)),half((0,0,1),-2.),.2),(236,84,84),"hair",cell=.16);s.add("root","rib",limb((0,.18,-5.),(0,.18,5.4),.2,.12),(255,246,210),"glow",cell=.11)
+@thing
+def shot_hammer(s):   # Mjolnir, spinning end over end: a short grip, a squat head
+    def head(k,z):return box((0,0,z),(3.4*k,3.4*k,5.4),.7)
+    s.add("root","head",head(1.,0),(150,162,182),"metal",cell=.32,to=(104,114,140),fade=.6);s.add("root","bands",union([cut(box((0,0,z),(3.75,3.75,.75),.35),box((0,0,z),(2.6,2.6,2.),.1),.05) for z in(-3.7,3.7)],0),GOLD,"metal",cell=.24);s.add("root","rune",pair(union([limb((3.45,1.7,-1.2),(3.45,-.1,.6),.36,.36),limb((3.45,-.1,.6),(3.45,.5,-.9),.36,.36),limb((3.45,.5,-.9),(3.45,-1.7,1.),.36,.36)],.05)),(126,214,255),"glow",cell=.17)
+    s.add("root","grip",limb((0,-3.,0),(0,-10.,0),.95,.85),(120,74,54),"leather",cell=.24);s.add("root","pommel",union([ball((0,-10.6,0),(1.3,1.1,1.3)),ring((0,-3.9,0),1.25,.35)],0),GOLD,"metal",cell=.2)
+@thing
+def shot_serpent(s):   # Quetzalcoatl's own shape: open jaws, a ruff of plumes, a winding body
+    s.big=160;c=(48,176,130);P=[(math.sin(i*.8)*9.6,math.cos(i*.65)*6.4-3.2,8+i*11.5) for i in range(11)];P=[(0,1,-4)]+P;W=[7.]+[7.6-i*.55 for i in range(10)]+[.6]
+    s.add("root","body",curve(P,W),c,"cloth",cell=.9,to=(30,104,132),fade=.8)
+    s.add("root","skull",union([ball((0,5.,-10),(8.4,5.4,9.)),ball((0,4.4,-20),(6.2,3.4,8.)),pair(ball((5.4,8.4,-11),(2.8,2.4,4.)))],2.4),c,"cloth",cell=.7,to=(30,120,120),fade=.7);s.add("root","jaw",union([ball((0,-4.8,-9),(6.6,2.4,7.)),ball((0,-7.4,-18),(5.,1.8,7.4))],1.6),(36,140,112),"cloth",cell=.6)
+    s.add("root","tongue",curve([(0,-3.6,-10),(0,-4.8,-20),(0,-3.4,-29)],[1.9,1.7,.3]),(236,78,92),"gloss",cell=.45);s.add("root","fangs",pair(union([limb((4.2,2.4,-23.5),(4.,-2.8,-25),1.1,.12),limb((3.4,-6.,-22),(3.4,-2.6,-23),.8,.1),limb((5.,1.8,-17),(4.8,-1.2,-17.8),.8,.1)],0)),(255,248,226),"gloss",cell=.35)
+    s.add("root","eyes",pair(ball((7.1,8.2,-13.4),(1.3,1.6,2.1))),(255,214,92),"glow",cell=.35)
+    def ruff(k,r,l,w,z):return union([ball((math.sin(a)*(r+l*.5),4+math.cos(a)*(r+l*.5),z+abs(math.sin(a))*2),(w,l*.62,.9),(0,0,-math.degrees(a))) for a in [(i-3)*.46+(.23 if k else 0) for i in range(6 if k else 7)]],.2)
+    s.add("root","ruff",ruff(0,6,17,2.7,0),(236,84,82),"hair",cell=.6,to=(255,196,84),fade=.6);s.add("root","ruff_back",ruff(1,6,20,3.,3.),(64,210,150),"hair",cell=.6,to=(40,130,200),fade=.6)
+    s.add("root","crest",union([ball((P[i][0],P[i][1]+W[i]+1.6,P[i][2]+2),(.8,3.6-.16*i,3.4),(-34,0,0)) for i in range(2,11)],.2),(255,204,92),"hair",cell=.6,to=(236,100,72),fade=.6)
 
 THIN={"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
 DETAIL={**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows
-def finish(node,name,kind,p):return {"work":[],**({"coat":"leaf"} if kind=="cloth" and name not in CLOTH else {"lit":True} if kind=="glow" else {})}
+COAT={**{n:"fur" for n in("body","legs","tail","chest")},**{n:"feather" for n in("feathers","vane","tip","ruff","ruff_back","crest")}}
+NOW=[""]
+def finish(node,name,kind,p):return {"work":[],**({"coat":COAT[name]} if kind=="hair" and NOW[0] in("shot_cat","shot_dart","shot_plume","shot_serpent") else {"coat":"leaf"} if kind=="cloth" and name not in CLOTH else {"lit":True} if kind=="glow" else {})}
 def make(n):
     import paint as Paint
-    t=time.time();f=Fig();f.name=n;f.thin=.26;f.finish=finish;ALL[n](f)
+    t=time.time();f=Fig();f.name=n;f.thin=.26;f.finish=finish;NOW[0]=n;ALL[n](f)
     lo=np.min([q[2].lo for q in f.parts],0);hi=np.max([q[2].hi for q in f.parts],0);wide=(hi-lo).max()
     f.painted=True;f.pat=min(1.,(36/wide)**.62)*(.5 if n in("jungle","cypress","pine","ash") else 1.);f.top=max(hi[1],1.);f.thin=THIN.get(n,.13 if wide<24 else .26);Paint.SIZE=512 if wide<9 else 1024 if wide<90 else 2048
     k=f.save(os.path.join(OUT,n+".glb"),DETAIL.get(n,1. if wide<40 else .7));return "%-14s %7d triangles %5.1f s"%(n,k,time.time()-t)

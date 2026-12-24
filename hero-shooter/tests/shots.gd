@@ -126,6 +126,18 @@ func _ready() -> void:
 					if ii == 5: Input.action_release(a[2])
 					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9.resize(480, 270, Image.INTERPOLATE_BILINEAR); st9.blit_rect(i9, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
 				st9.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"hits":   # hits:hero:metres:step : the same, with a foe in front of you
+				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var sh := Image.create(1440, 810, false, Image.FORMAT_RGB8); var foe_: Fighter = main.m.foes(0)[0]
+				for b in foe_.get_children(): if b is Brain: b.free()
+				var fwd: Vector3 = -main.player.cam.global_basis.z; fwd.y = 0.0; foe_.global_position = main.m.me.global_position + fwd.normalized() * float(a[2]); foe_.reset_physics_interpolation(); await run(0.1, ""); Input.action_press("fire")
+				for ii in 9:
+					await run(float(a[3]), ""); await RenderingServer.frame_post_draw
+					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); var mid := Vector2i(i9.get_width() / 2, i9.get_height() / 2); sh.blit_rect(i9, Rect2i(mid - Vector2i(240, 135), Vector2i(480, 270)), Vector2i(ii % 3 * 480, ii / 3 * 270))
+				Input.action_release("fire"); sh.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"struck":   # struck:hero : being hit from three sides while low, and a kill
+				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var ms: Fighter = main.m.me; ms.hp = ms.max_hp * (0.95 if a.size() < 3 else 0.3)
+				ms.hurt(30.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(9, 0, 1)}); ms.hurt(8.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(-6, 0, 5)}); main.m.foes(0)[1].hurt(5000.0, ms, {})
+				await run(0.05, ""); await wait(2)
 			"stutter":   # the longest picture while everything is used for the first time
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await wait(30); var ms2: Match = main.m; ms2.state = Match.PLAY; ms2.open = true
 				var usual := 0; var worst := 0

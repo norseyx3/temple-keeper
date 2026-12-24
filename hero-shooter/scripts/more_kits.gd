@@ -152,7 +152,7 @@ static func _ray(f: Fighter, dt: float) -> void:   # hotter the longer it stays 
 		heat[1] = minf(1.0, heat[1] + 0.06); t.hurt(lerpf(w.dmg, w.most, heat[1]), f, {"from": from})
 		Fx.spark(m, to, Color(1, 0.8, 0.4))
 	v["heat"] = heat
-	Fx.beam(m, from, to, Color(1, 0.8, 0.4).lerp(Color(1, 1, 0.9), heat[1]), 0.06 + 0.1 * heat[1], 0.1)
+	Fx.beam(m, f.body.tip() if f != m.me and f.body.staff > 0.0 else from, to, Color(1, 0.8, 0.4).lerp(Color(1, 1, 0.9), heat[1]), 0.09 + 0.12 * heat[1], 0.1)
 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:

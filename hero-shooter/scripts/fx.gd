@@ -70,6 +70,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
+	for x: CPUParticles3D in n.find_children("*", "CPUParticles3D", true, false): x.local_coords = true   # or they ignore how small this is made, and a white star fills the screen for a moment
 	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
 
 # --- the look of thrown things ---
@@ -323,17 +324,24 @@ static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size
 static func _dust(m: Node3D, at: Vector3, r: float, n := 14) -> void:   # kicked up off the floor, outwards. Every screen makes its own
 	if off: return
 	var p := Effect.smoke(0.9, Color(0.84, 0.79, 0.69, 0.85), n); p.direction = Vector3.RIGHT; p.flatness = 1.0; p.spread = 180.0; p.initial_velocity_min = r * 1.2; p.initial_velocity_max = r * 2.4; p.damping_min = r * 2.0; p.damping_max = r * 2.5; put(m, p, at + Vector3.UP * 0.3); p.finished.connect(p.queue_free)
-static func _spark(m: Node3D, at: Vector3, c: Color) -> void: _burst(m, at, c, 7, 3.0, 0.08)
+static var struck_at := 0        # when the last star was shown: claws and quills land three at once, and one star is enough
+static func _spark(m: Node3D, at: Vector3, c: Color) -> void:   # something lands: a star where it touched, a little larger from far off so you can tell you hit, and chips of light
+	if off: return
+	var eye := m.get_viewport().get_camera_3d(); var far := eye.global_position.distance_to(at) if eye else 10.0
+	_burst(m, at, c, 8, 4.0, 0.09 * clampf(far / 7.0, 0.35, 1.0))
+	if far < 1.0 or Time.get_ticks_msec() - struck_at < 50: return
+	struck_at = Time.get_ticks_msec()
+	var hit := Effect.one("fx_hit", Vector2.ONE * clampf(0.2 + far * 0.055, 0.3, 1.3), c.lightened(0.3)); put(m, hit, at + (eye.global_position - at).normalized() * 0.25 if eye else at); hit.scale = Vector3.ONE * 0.5; _fade(hit, 0.13, Vector3.ONE)
 static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	_burst(m, at, c, n, speed, 0.16, "fx_petal"); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12, "fx_petal")
 static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
 static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	_burst(m, at, c, 14, r * 3.0, 0.16)
-	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
-	if eye and eye.global_position.distance_to(at) < r + 1.5: return
-	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.16, Vector3.ONE * minf(r, 1.4 + r * 0.25) * 0.68)   # a big blast shows its size on the floor; the flash itself stays small enough to see past
-	var puff := Effect.smoke(minf(r * 0.42, 1.3), Color(c.lerp(Color(0.8, 0.78, 0.76), 0.5), 0.6), 5); puff.lifetime = 0.5   # gone before it can hide anyone
+	var eye := m.get_viewport().get_camera_3d(); var far := eye.global_position.distance_to(at) if eye else 20.0; var near := clampf(far / 14.0, 0.4, 1.0)   # close by it is drawn smaller: you must still see who you are fighting
+	_burst(m, at, c, 14, r * 3.0, 0.16 * near)
+	if far < r + 1.5: return   # from inside, a blast would only cover your eyes
+	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.14, Vector3.ONE * minf(r, 1.4 + r * 0.25) * 0.68 * near)   # a big blast shows its size on the floor; the flash itself stays small enough to see past
+	var puff := Effect.smoke(minf(r * 0.42, 1.3) * near, Color(c.lerp(Color(0.8, 0.78, 0.76), 0.5), 0.6), 5); puff.lifetime = 0.5   # gone before it can hide anyone
 	put(m, puff, at); puff.finished.connect(puff.queue_free)
 static func fire() -> CPUParticles3D:
 	return Effect.fire(1.0)
@@ -384,7 +392,10 @@ static func thorns(r: float) -> Node3D:
 static func _beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
 	if off or a.distance_to(b) < 0.1: return
 	var eye := m.get_viewport().get_camera_3d()   # a line that starts at your own hand begins a little way out and thinner
-	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 1.6: a += (b - a).normalized() * 1.3; w *= 0.5
+	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 2.0:
+		var hands := Projectile.view; w *= 0.7
+		if w < 0.16 and is_instance_valid(hands) and hands.is_visible_in_tree(): a = hands.tip(); blink(hands.held if is_instance_valid(hands.held) else hands, a, c, 0.3)
+		else: a += (b - a).normalized() * 1.3
 	var n := _ray(c, w, a.distance_to(b)); m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
 	_fade(n, secs, Vector3(0.15, 0.15, 1))   # it thins out rather than blinking off
 static var _rays := {}
@@ -433,11 +444,13 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 		im.surface_end()
 	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
 const DUST := {"hyacinthus": "fx_petal", "persephone": "fx_petal", "xochipilli": "fx_petal", "hun_batz": "fx_leaf", "atalanta": "fx_leaf", "charon": "fx_drop", "poseidon": "fx_drop", "siren": "fx_drop"}
-const CAST := {"bolt": Color(1, 0.92, 0.6), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1)}
-static func blink(on: Node3D, at: Vector3, c: Color, size: float) -> void:   # gone in a tenth of a second
-	var n := Node3D.new(); n.add_child(Effect.one("fx_glow", Vector2.ONE * size, Color(c, 0.85))); var star := Effect.one("fx_hit", Vector2.ONE * size * 0.55, c.lightened(0.6)); n.add_child(star)
-	on.add_child(n); n.position = on.to_local(at); var whole := Vector3.ONE / maxf(on.global_basis.get_scale().x, 0.01); n.scale = whole * 0.45
-	var tw := n.create_tween(); tw.tween_property(n, "scale", whole, 0.045).set_ease(Tween.EASE_OUT); tw.tween_property(n, "scale", whole * 0.05, 0.08); tw.tween_callback(n.queue_free)
+const CAST := {"bolt": Color(1, 0.92, 0.6), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1),
+	"sun": Color(1, 0.85, 0.4), "sunarrow": Color(1, 0.8, 0.4), "dart": Color(0.7, 0.9, 1), "sand": Color(1, 0.8, 0.5), "silk": Color(0.93, 0.88, 1), "plume": Color(0.5, 1, 0.7), "water": Color(0.6, 0.9, 1), "wave": Color(0.6, 0.9, 1),
+	"venom": Color(0.7, 1, 0.4), "note": Color(1, 0.7, 0.95), "lullaby": Color(1, 0.7, 0.95), "spark": Color(0.6, 0.85, 1), "ink": Color(0.75, 0.6, 1), "chain": Color(0.78, 0.55, 1)}
+static func blink(on: Node3D, at: Vector3, c: Color, size: float) -> void:   # opens at once, hangs for a moment, gone in a sixth of a second
+	var n := Node3D.new(); n.add_child(Effect.one("fx_glow", Vector2.ONE * size, Color(c, 0.9))); var star := Effect.one("fx_hit", Vector2.ONE * size * 0.62, c.lightened(0.6)); n.add_child(star)
+	on.add_child(n); n.position = on.to_local(at); var whole := Vector3.ONE / maxf(on.global_basis.get_scale().x, 0.01); n.scale = whole * 0.6
+	var tw := n.create_tween(); tw.tween_property(n, "scale", whole, 0.04).set_ease(Tween.EASE_OUT); tw.tween_interval(0.03); tw.tween_property(n, "scale", whole * 0.05, 0.1); tw.tween_callback(n.queue_free)
 static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
 	if not f.body.own: Wake.after(f, secs, c)
@@ -478,9 +491,11 @@ uniform vec4 col : source_color;
 void fragment(){ float in_ = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0); float run = 0.75 + 0.25 * sin(UV.x * 44.0 + sin(UV.y * 9.0 - TIME * 14.0) * 1.5);
  ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * in_); ALPHA = in_ * run * 0.34 * smoothstep(0.0, 0.5, UV.y) * smoothstep(1.0, 0.93, UV.y); }"   # brightest through the middle, soft at the edges, gone towards the sky
 const RAY := "shader_type spatial; render_mode unshaded, cull_back, blend_mix, depth_draw_never, shadows_disabled;
-uniform vec4 col : source_color;
-void fragment(){ float in_ = abs(dot(normalize(NORMAL), normalize(VIEW))); float run = sin(UV.x * 50.3 + sin(UV.y * 13.0 - TIME * 30.0) * 2.0) * 0.5 + 0.5;
- float core = smoothstep(0.80, 1.05, in_ + run * 0.10); ALBEDO = mix(col.rgb, vec3(1.0), core * 0.7); ALPHA = max(core, smoothstep(0.05, 0.7, in_) * (0.45 + 0.25 * run)) * smoothstep(0.0, 0.05, UV.y) * smoothstep(1.0, 0.95, UV.y); }"
+uniform vec4 col : source_color; varying float far_; varying vec3 along;
+void vertex(){ far_ = length(MODEL_MATRIX[1].xyz); along = normalize((VIEW_MATRIX * vec4(MODEL_MATRIX[1].xyz, 0.0)).xyz); }   // how long it is: the ends are soft for a hand's breadth, whatever the length
+void fragment(){ vec3 look = normalize(VIEW); look = normalize(look - along * dot(look, along));   // across the ray, so it is as bright seen along its length, from your own hand
+ float in_ = abs(dot(normalize(NORMAL), look)); float run = sin(UV.x * 50.3 + sin(UV.y * 13.0 - TIME * 30.0) * 2.0) * 0.5 + 0.5;
+ float core = smoothstep(0.80, 1.05, in_ + run * 0.10); ALBEDO = mix(col.rgb, vec3(1.0), core * 0.7); ALPHA = max(core, smoothstep(0.05, 0.7, in_) * (0.45 + 0.25 * run)) * smoothstep(0.0, 0.25, UV.y * far_) * smoothstep(0.0, 0.25, (1.0 - UV.y) * far_); }"
 const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 1.0; uniform float back = 0.7; uniform float seed = 0.0;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
