@@ -2167,8 +2167,24 @@ func _pvp_maps() -> void:
 	check(gm.get_tile(Vector2i(32, 10)) == Tiles.DIRT and gm.get_tile(Vector2i(34, 56)) == Tiles.DIRT, "Extra starts are open temple sites solo")
 	gm.free()
 
+func _urgent_messages(main) -> void:
+	## v0.4.356: a warning outlasts ordinary chatter when too many messages come at once.
+	var lg: VBoxContainer = main.panel._log
+	for c in lg.get_children():
+		c.free()
+	main.panel.add_message("Test raid warning", Color(1.0, 0.35, 0.3))
+	for i in 5:
+		main.panel.add_message("Test chatter %d" % i, Color(0.9, 0.85, 0.5))
+	var texts := []
+	for c in lg.get_children():
+		texts.append(c.text)
+	check(texts.size() == 4 and texts.has("Test raid warning"), "Warnings stay on screen through chatter (%s)" % str(texts))
+	for c in lg.get_children():
+		c.free()
+
 func _commands(main, home: Vector2i) -> void:
 	## Command layer (v0.4.182): actions by dictionary, units by Net id.
+	_urgent_messages(main)
 	var n: int = main.command_log.size()
 	var rock := home + Vector2i(-5, 3)
 	check(main.command({"do": "mark", "cell": rock, "on": true}) and main.map.marked.has(rock), "Mark command marks rock")

@@ -421,9 +421,17 @@ func add_message(text: String, color: Color) -> void:
 			old.set_meta("age", 0.0)
 			l.free()
 			return
+	# Warnings (reds and oranges: raids, attacks, Zeus falling) outlast chatter when too many
+	# messages come at once: the oldest ordinary one goes first (v0.4.356).
+	l.set_meta("urgent", color.r > 0.9 and color.g < 0.75 and color.b < 0.6)
 	_log.add_child(l)
 	while _log.get_child_count() > 4:   # at most 4 at once (was 6)
-		_log.get_child(0).free()
+		var drop: Node = _log.get_child(0)
+		for c in _log.get_children():
+			if c != l and not c.get_meta("urgent", false):
+				drop = c
+				break
+		drop.free()
 
 func set_speed(sp: int) -> void:
 	_speed_label.text = "Speed x%d  (F)" % sp
