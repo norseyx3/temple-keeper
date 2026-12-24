@@ -1806,7 +1806,7 @@ func try_befriend() -> bool:
 			if a != b and a.position.distance_to(b.position) <= Config.FRIEND_RADIUS:
 				a.friend = b
 				b.friend = a
-				announce(Gods.line("friends"), Color(0.85, 0.95, 0.75), a.position)
+				note(Gods.line("friends"), Color(0.85, 0.95, 0.75))
 				Effects.ring(self, (a.position + b.position) * 0.5, 1.0, Color(1.0, 0.75, 0.85, 0.8))
 				return true
 	return false
@@ -2332,6 +2332,14 @@ static func fix_articles(text: String) -> String:
 		_an_re = RegEx.create_from_string("\\b([Aa]) ([AEIOU])")
 	return _an_re.sub(text, "$1n $2", true)
 
+## A minor event (v0.4.319): kept in Message history (pause menu) but not shown on screen,
+## so the screen stays calm, like Dungeon Keeper's one-thing-at-a-time advisor.
+func note(text: String, color := Color.WHITE) -> void:
+	text = fix_articles(text)
+	message_log.append([float(stats.get("time", 0.0)), text, color])
+	if message_log.size() > 300:
+		message_log.pop_front()
+
 func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
 	text = fix_articles(text)
 	if at != Vector3.INF:
@@ -2551,7 +2559,7 @@ func payday() -> void:
 	if unpaid > 0:
 		announce(Gods.line("unpaid", [unpaid]), Color(1.0, 0.5, 0.3))
 	elif not followers.is_empty():
-		announce(Gods.line("paid"), Color(1.0, 0.85, 0.4))
+		note(Gods.line("paid"), Color(1.0, 0.85, 0.4))
 
 func eligible_kinds() -> Array[int]:
 	var kinds: Array[int] = []

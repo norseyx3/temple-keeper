@@ -768,7 +768,7 @@ func gain_xp(n: float) -> void:
 		if level >= Config.LEVEL_XP.size() and hero_name == "":
 			become_hero()
 		elif game:
-			game.announce(Gods.line("level", [kind_name(), level]), Color(0.9, 0.85, 0.5), position)
+			game.note(Gods.line("level", [kind_name(), level]), Color(0.9, 0.85, 0.5))
 
 func become_hero(given := "") -> void:
 	## Top level: they earn a name, a halo and a little more might (v0.4.80).

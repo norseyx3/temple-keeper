@@ -370,8 +370,18 @@ func add_message(text: String, color: Color) -> void:
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 5)
 	l.set_meta("age", 0.0)
+	# The same message again soon after: count it instead of stacking it (v0.4.319).
+	for old in _log.get_children():
+		if old.get_meta("base", old.text) == text and float(old.get_meta("age", 0.0)) < MESSAGE_TIME:
+			var n := int(old.get_meta("count", 1)) + 1
+			old.set_meta("count", n)
+			old.set_meta("base", text)
+			old.text = "%s  (x%d)" % [text, n]
+			old.set_meta("age", 0.0)
+			l.free()
+			return
 	_log.add_child(l)
-	while _log.get_child_count() > 6:
+	while _log.get_child_count() > 4:   # at most 4 at once (was 6)
 		_log.get_child(0).free()
 
 func set_speed(sp: int) -> void:

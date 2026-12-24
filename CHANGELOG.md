@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.319: Quieter messages (iteration)
+- **Quieter messages, one thing at a time:** at most 4 messages show at once (was 6), and the same message again soon after is counted ("... (x3)") instead of stacking up. Minor news (level-ups, new friendships, wages paid on time) now goes only to Message history in the pause menu. Level-ups still show their sparks over the follower.
+
 ## v0.4.318: Framed interface and icons (iteration)
 - **Framed interface and icons (placeholders):** the side panel, buttons, tabs, bars, tooltips, minimap frame and tick boxes now have bronze pixel frames, and every room, trap, power, blessing and resource has a 16x16 icon. The four trap floors are replaced with better ones in the colours of your zeus_floor. All of it was drawn by the shared-textures thread, nothing of yours is replaced, and it's all listed in PLACEHOLDERS.md and AI_DISCLOSURE.md. Save your own picture under the same name to replace any of it.
 - Buttons have a little less padding above and below, so the framed side panel still fits on screen. The Sell button now reads "X Sell" (hover it for "half back").
