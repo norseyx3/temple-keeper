@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.70.1 (2026-12-24 21:38 UTC): Whose shield
+- Every champion's shield has its own look: small things circle inside it that show whose gift it is, such as stones for Asag, bolts for Thor, feathers for Freya, petals for Persephone and snow for Khione. They spin faster when the shield is struck.
+
 ## v0.70.0 (2026-12-24 21:26 UTC): Standing walls
 - Walls and columns never sink into the floor any more. They always stand at full height.
 - One turns half see-through only while it covers you, an enemy you can see, or ground in your sight. It never fades for an enemy you can't see, so a fading wall gives nobody away.

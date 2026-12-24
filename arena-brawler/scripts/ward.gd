@@ -18,9 +18,39 @@ void fragment(){ float y = 1.0 - UV.y * 2.0; float a = UV.x * 6.2832; float n = 
 const WIND := "shader_type spatial; render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled; uniform float k = 0.0; uniform float at = 0.0;
 void fragment(){ float x = UV.x; float run = fract(TIME * 1.9 + at); float w = 1.0 - abs(UV.y - 0.5) * 2.0; float a = smoothstep(run - 0.55, run, x) * (1.0 - smoothstep(run, run + 0.08, x)) * smoothstep(1.0, 0.7, x); ALBEDO = vec3(0.93, 0.98, 1.0); ALPHA = a * smoothstep(0.0, 0.5, w) * 0.7 * k; }"
 const LOOK := {"shield": [0, Color(0.36, 0.7, 1.0)], "aegis": [1, Color(1.0, 0.8, 0.35)], "counter": [2, Color(1.0, 0.5, 0.1)], "block": [3, Color(0.86, 0.6, 0.28)], "steady": [4, Color(0.86, 0.8, 0.68)], "styx": [0, Color(0.36, 0.5, 0.95)], "prophecy": [0, Color(1.0, 0.86, 0.45)]}   # the river that hardened Achilles is dark blue; whoever cannot fall is golden
+## What circles inside a shield, so one can tell whose gift it is: [shape, size, colour]. Whoever is missing gives a plain one.
+const SIGNS := {
+	"asag": ["rock", 0.34, Color(0.36, 0.36, 0.38)], "geb": ["leaf", 0.4, Color(0.45, 0.75, 0.3)], "fafnir": ["coin", 0.19, Color(1.0, 0.8, 0.25)], "xiuhtecuhtli": ["drop", 0.3, Color(0.1, 0.8, 0.78)],
+	"raijin": ["bolt", 0.46, Color(1.0, 0.92, 0.35)], "wukong": ["rock", 0.32, Color(0.55, 0.42, 0.25)], "eitri": ["plate", 0.36, Color(0.95, 0.62, 0.3)], "uriel": ["feather", 0.5, Color(1.0, 0.95, 0.8)],
+	"itztlacoliuhqui": ["rock", 0.32, Color(0.75, 0.88, 0.95)], "dullahan": ["drop", 0.3, Color(0.55, 1.0, 0.45)], "ek_chuah": ["bean", 0.27, Color(0.5, 0.28, 0.16)], "thoth": ["moon", 0.42, Color(0.95, 0.93, 0.75)],
+	"tiamat": ["plate", 0.38, Color(0.85, 0.68, 0.45)], "barbatos": ["leaf", 0.4, Color(0.4, 0.68, 0.32)], "persephone": ["petal", 0.38, Color(1.0, 0.55, 0.75)], "tuer_shen": ["petal", 0.38, Color(1.0, 0.35, 0.4)],
+	"hades": ["drop", 0.32, Color(0.5, 0.6, 1.0)], "poseidon": ["drop", 0.32, Color(0.25, 0.75, 1.0)], "polyphemus": ["ball", 0.3, Color(0.97, 0.95, 0.9)], "hun_batz": ["leaf", 0.4, Color(0.35, 0.7, 0.35)],
+	"pythia": ["leaf", 0.4, Color(0.6, 0.8, 0.35)], "siren": ["feather", 0.44, Color(0.45, 0.85, 0.9)], "patroclus": ["coin", 0.22, Color(0.85, 0.55, 0.28)], "hou_yi": ["ball", 0.27, Color(1.0, 0.62, 0.2)],
+	"set": ["rock", 0.28, Color(0.88, 0.62, 0.35)], "horus": ["feather", 0.5, Color(0.95, 0.75, 0.3)], "thor": ["bolt", 0.46, Color(0.55, 0.85, 1.0)], "heimdall": ["plate", 0.34, Color(1.0, 0.85, 0.4)],
+	"chang_e": ["moon", 0.42, Color(0.9, 0.93, 1.0)], "hephaestus": ["plate", 0.34, Color(1.0, 0.78, 0.3)], "freya": ["feather", 0.46, Color(0.75, 0.65, 0.5)], "khepri": ["ball", 0.27, Color(0.2, 0.6, 0.75)],
+	"arachne": ["ball", 0.22, Color(0.95, 0.95, 1.0)], "hecate": ["drop", 0.3, Color(0.75, 0.45, 1.0)], "khione": ["snow", 0.4, Color(0.95, 0.99, 1.0)], "baba_yaga": ["drop", 0.3, Color(1.0, 0.7, 0.3)],
+	"sequana": ["drop", 0.3, Color(0.4, 0.85, 0.9)], "morana": ["petal", 0.36, Color(0.95, 0.9, 0.95)], "caer_ibormeith": ["feather", 0.5, Color(1.0, 1.0, 1.0)], "geshtinanna": ["leaf", 0.42, Color(0.6, 0.4, 0.8)], "charon": ["drop", 0.32, Color(1.0, 0.82, 0.4)]}
+const SIGN_N := 5
+static func _sign(who: String) -> Node3D:
+	var o := Node3D.new()
+	for i in SIGN_N:
+		var l: Array = SIGNS[who]; var s: float = l[1] * 1.6; var c: Color = l[2]; var one: Node3D
+		match l[0]:
+			"rock": one = Fx.block(Vector3(s * 0.85, s * 0.7, s * 0.75), c); one.rotation = Vector3(i, i * 1.7, i * 0.6)
+			"ball", "bean": one = Fx.ball(Vector3(s, s * (1.0 if l[0] == "ball" else 0.6), s), c, Vector3.ZERO, l[0] == "ball")
+			"coin": one = Fx.disc_of(s * 0.8, 0.07, c)
+			"drop": one = Fx.drip(Vector3(s * 0.7, s * 0.7, s * 1.3), c)
+			"plate": one = Fx.cut("blade", Vector3(s, 0.09, s), c)
+			"snow": one = Fx.cut("star", Vector3(s, 0.06, s), c)
+			_: one = Fx.cut(l[0], Vector3(s * (0.45 if l[0] == "feather" else 0.7), 0.07, s), c)
+		if l[0] in ["coin", "plate", "snow"]: one.rotation.x = PI / 2   # their faces outward
+		var arm := Node3D.new(); arm.rotation.y = TAU * i / SIGN_N; o.add_child(arm); one.position = Vector3(0, 0.12 * (i % 2 * 2 - 1), 0); arm.add_child(one)
+	for mi in o.find_children("*", "GeometryInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return o
 static var ball: SphereMesh; static var tube: CylinderMesh; static var ribbon: QuadMesh
 var parts := {}          # what is shown -> [node, material, how much of it is there]
 var leaves: CPUParticles3D
+var sign_: Node3D; var sign_of := ""
 var had := 0.0; var left := 0.0; var hit := 0.0
 
 func _part(n: String) -> Array:
@@ -60,6 +90,16 @@ func tick(f: Fighter, dt: float) -> void:
 			(p[1] as ShaderMaterial).set_shader_parameter("hit", hit if n == "shield" else 0.0)
 		elif n == "fury": var wide := maxf(b.r + 0.42, tall * 0.36); o.scale = Vector3(wide, tall * 0.8, wide); o.position.y = tall * 0.4 - f.height
 		else: o.rotation.y = lerp_angle(o.rotation.y, atan2(-f.velocity.x, -f.velocity.z), 1.0 - exp(-dt * 14.0))
+	var shell: Array = parts.get("shield", []); var up: bool = not shell.is_empty() and shell[0].visible
+	if up and b.has("shield"):
+		var by: int = b.st.shield.by; var who: String = f.match_.sim.bodies[by].hero if by >= 0 and by < f.match_.sim.bodies.size() else ""
+		if who != sign_of:
+			if sign_: sign_.queue_free()
+			sign_of = who; sign_ = _sign(who) if SIGNS.has(who) else null
+			if sign_: add_child(sign_)
+	if sign_:
+		sign_.visible = up
+		if up: var wide: float = shell[0].scale.x * 0.98; sign_.position.y = tall * 0.42; sign_.rotation.y += dt * (1.5 + 5.0 * hit); for arm in sign_.get_children(): arm.position = Vector3.FORWARD.rotated(Vector3.UP, arm.rotation.y) * wide; arm.scale = Vector3.ONE * maxf(shell[2], 0.01)
 	var heals := b.has("regen") and not out
 	if heals and leaves == null:
 		leaves = Effect.burst("fx_leaf", Color(0.55, 0.95, 0.5), 6, 0.5, 0.3, 1.1); leaves.one_shot = false; leaves.explosiveness = 0.0; leaves.gravity = Vector3(0, 1.1, 0); leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; leaves.emission_box_extents = Vector3(0.55, 0.3, 0.55); leaves.position.y = 0.5; add_child(leaves)
