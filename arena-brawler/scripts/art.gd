@@ -1,7 +1,7 @@
 class_name Art
 ## Finds every replaceable picture, model and sound. A file in the "art" folder beside the game wins over the one built in,
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
-const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed", "nest", "turret", "web", "blade"]
+const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed", "nest", "turret", "web", "blade", "altar"]
 const SHOTS := ["bolt", "drum", "petal", "butterfly", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat", "moon", "rabbit", "ember", "ray", "sunball", "scarab", "hammer", "ring", "knife", "coffin", "wolf", "coin", "web", "spider", "feather", "cat", "plume", "serpent", "king", "troupe", "boar", "palm", "quill", "deed", "poodle", "brand", "ghosthound", "snowball", "avalanche", "icearrow", "harpoon", "blindfold", "sunarrow", "skull", "dumpling", "rider_night", "rider_sun", "duck", "stoneling", "goose", "egg", "basin", "name", "coach", "star8", "lion", "brine", "viper", "sting", "mushussu", "scorp", "bullman", "stormcrow", "fishman", "bull", "sickle", "ropes", "goldring", "xiuhcoatl", "glassknife", "doe", "nightowl", "nightwind", "imp", "cacao", "ball", "pointer", "stag", "trumpeter", "moment", "twins", "dust", "syllable", "scroll", "ships", "magpie", "silver", "swanpair", "dreamer", "wedge", "grapes", "tablet"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "overtime"]

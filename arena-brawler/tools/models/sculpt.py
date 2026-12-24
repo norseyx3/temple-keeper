@@ -209,6 +209,7 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
     V=[np.array(v,float)*16 for v in V]
     if me=="ne_zha" and name=="torso":   # hips, down to the legs
         lo=min(v[1] for v in V);V=[v-[0,2.1*(v[1]<lo+.3),0] for v in V]
+    if me=="sequana" and name=="veil":V=[v+[0,0,.5] for v in V]   # behind the hair, which bulges once it is round
     if me=="skadi" and name=="braid":V=[v+[1.0,0,.2] for v in V]   # beside the face, not over an eye
     if me=="raijin" and name.startswith("tusk"):   # two small fangs, at the corners of the mouth
         x0=.7 if "right" in name else -.7;V=[np.array([x0*.6+(v[0]-x0)*.62,.36+(v[1]-.6)*.5,v[2]+.32]) for v in V]

@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.69.0 (2026-12-24 21:06 UTC): Now you see me
+- Whoever hides (Loki, Hades and others) now turns pale and see-through for themselves and their friends, so you can tell that it worked. Foes still see nothing.
+- Hair no longer pokes through Sequana's veil.
+- Your own `altar.glb` in the art folder replaces the sign above the side altars.
+
 ## v0.68.1 (2026-12-24 21:00 UTC): Signposts
 - Small signs at the edge of the screen point to burning altars, and to the ambrosia, while they are out of view. The sign takes the colour of the side that is claiming the altar.
 

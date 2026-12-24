@@ -391,13 +391,14 @@ const GLOW := 0.2   # a little of their own light, so shadow never hides them
 
 func status(n: String, on: bool) -> void:
 	if n == "hidden":
-		for m in meshes: m.transparency = 0.0
-		root.visible = not on or friendly
+		root.visible = not on or friendly; veiled = on; _tints()   # you and your friends see a pale shape; foes see nothing
 	if not TINTS.has(n): return
 	if on: tint[n] = true
 	else: tint.erase(n)
 	_tints()
 
+var veiled := false
+const VEIL := Color(0.55, 0.72, 1.0)
 func _tints() -> void:
 	var c = null
 	for n in TINTS:
@@ -406,6 +407,8 @@ func _tints() -> void:
 		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, 0.65)
 		if dead: m.albedo_color = Color(0.3, 0.3, 0.34)
 		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
+		var thin := veiled and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		if thin: m.albedo_color = Color(m.albedo_color.lerp(VEIL, 0.6), 0.38)
 
 func die(push: Vector3) -> void:
 	dead = true
