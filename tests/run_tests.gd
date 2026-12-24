@@ -603,6 +603,11 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 		main.hand.erase(hol)
 		hol.queue_free()
 
+	# Trials, prayers and omens never come within EVENT_GAP of each other (v0.4.326).
+	main._mark_event()
+	check(not main._calm_ok(), "No second event right after one")
+	main._last_event_t = -1000.0
+
 	# Divine Prod: faster work for a little pain.
 	var pa: Acolyte = main.acolytes[0]
 	var hp_before: float = pa.hp

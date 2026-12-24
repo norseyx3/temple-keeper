@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.326: Events take turns (iteration)
+- **Events take turns:** Trials of Zeus, prayers and omens never start within 60 seconds of each other, and never while raiders are inside your temple. A delayed one tries again 20 seconds later. Before this, an omen, a trial and a friendship could all land in the same second (it happened at minute 4 in a bot game). Now they come about 80 seconds apart or more.
+
 ## v0.4.325: Quieter advisor (iteration)
 - **Quieter advisor:** at most one tip every 90 seconds, and the same tip at most once every 5 minutes. Before this, "3 follower(s) can't train" and "2 follower(s) can't train" counted as different tips, so the same advice came back every 15 seconds. Over 20 bot minutes, advisor messages dropped from about 20 to 9.
 - A captive dying on the way to the Penitentiary now goes to Message history only.

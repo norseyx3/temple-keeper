@@ -1510,7 +1510,11 @@ func _tick_trials(delta: float) -> void:
 	if trial.is_empty():
 		trial_in -= delta
 		if trial_in <= 0.0:
+			if not _calm_ok():
+				trial_in = 20.0
+				return
 			trial_in = Config.TRIAL_EVERY
+			_mark_event()
 			start_trial()
 		return
 	trial["left"] = float(trial["left"]) - delta
@@ -1695,7 +1699,11 @@ func _tick_wishes(delta: float) -> void:
 	if wish.is_empty():
 		_wish_t -= delta
 		if _wish_t <= 0.0:
+			if not _calm_ok():
+				_wish_t = 20.0
+				return
 			_wish_t = Config.WISH_EVERY
+			_mark_event()
 			if followers.size() >= 3:
 				make_wish()
 		return
@@ -1811,12 +1819,31 @@ func try_befriend() -> bool:
 				return true
 	return false
 
+var _last_event_t := -1000.0
+
+## Trials, prayers and omens wait their turn (v0.4.326): never two within EVENT_GAP seconds,
+## and not while raiders are inside your temple.
+func _calm_ok() -> bool:
+	if float(stats.get("time", 0.0)) - _last_event_t < Config.EVENT_GAP:
+		return false
+	for e in enemies:
+		if is_instance_valid(e) and not e.dead and not e.subdued and map.room_at(e.cell()) != Rooms.PRISON and map.get_tile(e.cell()) in [Tiles.CLAIMED, Tiles.THRONE]:
+			return false
+	return true
+
+func _mark_event() -> void:
+	_last_event_t = float(stats.get("time", 0.0))
+
 func _tick_omens(delta: float) -> void:
 	festival_left = maxf(0.0, festival_left - delta)
 	eclipse_left = maxf(0.0, eclipse_left - delta)
 	omen_in -= delta
 	if omen_in > 0.0:
 		return
+	if not _calm_ok():
+		omen_in = 20.0
+		return
+	_mark_event()
 	omen_in = _rng.randf_range(Config.OMEN_INTERVAL[0], Config.OMEN_INTERVAL[1])
 	var options: Array = OMENS.filter(func(o): return omen_possible(o))
 	if not options.is_empty():
