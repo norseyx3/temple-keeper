@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.38.0"
+const VERSION := "0.39.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -235,15 +235,15 @@ func sheet(h: String) -> Control:   # a champion's page: who they are, large, an
 	if d.has("passive"): v.add_child(says.call(d.passive, 16, Look.DIM))
 	tell.call("m1"); return v
 
-const HOW := [
-	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
-	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. You notice everyone within three steps, even behind you. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match. So call out: {mark} marks a spot, or a foe you point at, for your side."],
-	["Aim everything", "WASD to walk, the mouse to aim, the wheel to zoom. Nothing homes in for you unless it says so, so step aside and it misses you too. A leap clears everything except storms, which stand tall. Press C to take back a cast and fool someone."],
-	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. They are ready again after about a second, so energy is what limits them. You keep energy between rounds."],
-	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
-	["The ambrosia", "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Small cups at the edges mend a little."],
-	["The closing ring", "After 75 seconds the arena closes in. Be near the middle."],
-	["Boons", "Before each round, choose one of three boons. It lasts the whole match."]]
+const HOW := [   # what about, its sign, the sign's colour, the words
+	["The fight", "spears", Color("e8574a"), "Two sides, short rounds. A side that has wholly fallen loses the round, and three rounds win. You are green, friends are blue, foes are red with a toothed ring."],
+	["Aim everything", "bow", Color("f0a23c"), "WASD walks, the mouse aims, the wheel zooms. Nothing homes in unless it says so: step aside and it misses. {cancel} takes back a cast, to fool someone."],
+	["Sight", "open_eye", Color("6fb7ff"), "You see a wide cone toward your cursor, and everyone within three steps. Walls block it. Danger on the ground always shows. {mark} marks a spot or a foe for your side."],
+	["Energy", "bolt", Color("ffd84a"), "Hits and mending fill the gold bar. A quarter pays for {r}, {ex1} or {ex2}. All of it pays for your ultimate, {f}. You keep it between rounds."],
+	["Old wounds", "bandage", Color("6fd97a"), "Healing only reaches the grey part of your bar. Damage beyond that stays until the round ends."],
+	["The ambrosia", "orb", Color("ffc93c"), "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Cups at the edges mend a little."],
+	["The closing ring", "ring", Color("c98bff"), "After 75 seconds the arena closes in. Be near the middle."],
+	["Boons", "star", Color("ff9ed0"), "Before each round, choose one of three boons. It lasts the whole match."]]
 func _switched(on: bool, what: String) -> void:   # a switch in the options
 	Settings.new().set(what, on)
 	if what == "fullscreen": Settings.apply()
@@ -269,9 +269,15 @@ func rune_page(back: Callable) -> void:   # three rows, one rune from each
 	var done := Look.button("Done", func(): Settings.save(); net.wear(); back.call(), 24, 180); done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(done); first_focus(done); show_page(c)
 
 func how() -> void:
-	var c := blank(DUSK); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
-	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1].replace("{mark}", Settings.key_name("mark")), 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
-	var b := Look.button("Back", title, 22, 160); v.add_child(b); first_focus(b); show_page(c)
+	var c := blank(DUSK); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
+	var grid := GridContainer.new(); grid.columns = 2; grid.add_theme_constant_override("h_separation", 14); grid.add_theme_constant_override("v_separation", 12); v.add_child(grid)
+	var keys := {}
+	for k in ["cancel", "mark", "r", "ex1", "ex2", "f"]: keys[k] = Settings.key_name(k)
+	for x in HOW:
+		var card := PanelContainer.new(); var look := Look.box(Color(0.13, 0.15, 0.22), Color((x[2] as Color).darkened(0.35), 0.8), 2, 14); look.set_corner_radius_all(12); card.add_theme_stylebox_override("panel", look); grid.add_child(card)
+		var r := row(16); card.add_child(r); var sign_ := Icons.sign_of(x[1], 62, x[2]); sign_.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(sign_)
+		var t := column(2); r.add_child(t); t.add_child(Look.label(x[0], 22, Look.CREAM, Look.bold)); var l := Look.label(String(x[3]).format(keys), 17, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(500, 0); t.add_child(l)
+	var feet := row(12); v.add_child(feet); feet.add_child(Look.button("Back", title, 22, 160)); var b := Look.chief(Look.button("Try it in practice", func(): begin(pick, true), 22, 260)); feet.add_child(b); first_focus(b); show_page(c)
 
 func your_art() -> void:
 	var c := blank(DUSK); var p := Look.panel(28); var v := column(10); p.add_child(v); centre(c, p); v.add_child(Look.label("Your art", 38, Look.GOLD, Look.title_font))
@@ -284,9 +290,9 @@ func your_art() -> void:
 func options(back: Callable) -> void:
 	var c := blank(DUSK); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
-		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
+		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); Look.slider(s); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
 	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Fine picture (off is faster)", "fine"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
-		var b := CheckButton.new(); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(_switched.bind(x[1])); a.add_child(b)
+		var b := CheckButton.new(); Look.switch(b); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(_switched.bind(x[1])); a.add_child(b)
 	var fo := Look.button(View.FOES[Settings.foes][0], func(): pass, 18, 170); fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)); a.add_child(fo)
 	fo.pressed.connect(func(): Settings.foes = (Settings.foes + 1) % View.FOES.size(); fo.text = View.FOES[Settings.foes][0]; fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)))
 	a.add_child(Look.label("Arena and foe colours change with the next match.", 15, Look.DIM))

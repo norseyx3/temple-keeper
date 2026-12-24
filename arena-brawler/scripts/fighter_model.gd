@@ -144,7 +144,7 @@ func act(slot: String, a: Dictionary, cast: float) -> void:   # an ability, let 
 	if a.kind == "dash" and a.has("speed"): hold = float(a.range) / float(a.speed); beat = hold * 4.0      # stretched out for as long as they fly
 	elif a.kind == "leap": hold = maxf(0.0, float(a.get("time", 0.45)) - 0.12); beat = hold * 4.0
 	act_g = g; _play_act(_gesture(g, cast, hold, maxf(beat, 0.2)), 1.0)
-	act_on = false; act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast)
+	act_on = false; act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast); loose.burst(0.9)
 func _play_act(n: String, rate: float) -> void:
 	for k in chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT); act_i = 1 - act_i
@@ -165,7 +165,7 @@ func blow(i: int, hit_in: float) -> void:   # it lands after hit_in seconds
 	for k in chain.size(): if k != i % chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	attack(maxf(0.36, hit_in / Chains.HIT), "blow%d" % (i % chain.size()))
-	drive_t = 0.0; drive_hit = hit_in; drive_big = 1.0 if i % chain.size() == chain.size() - 1 else 0.65; strikes = not chain[i % chain.size()].begins_with("draw") and not chain[i % chain.size()].begins_with("rivet")
+	loose.burst(0.6); drive_t = 0.0; drive_hit = hit_in; drive_big = 1.0 if i % chain.size() == chain.size() - 1 else 0.65; strikes = not chain[i % chain.size()].begins_with("draw") and not chain[i % chain.size()].begins_with("rivet")
 	if Heroes.DATA.has(hero) and Heroes.DATA[hero].m1.kind != "swing": drive_big = 0.6
 
 func set_rim(c: Color) -> void:

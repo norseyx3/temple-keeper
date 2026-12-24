@@ -66,6 +66,21 @@ static func chief(b: Button) -> Button:   # the one button on a page that most p
 	for n in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(n, Color(0.17, 0.1, 0.05))
 	return b
 
+static func pill(wide: int, tall: int, back: Color, dot: float, front: Color) -> ImageTexture:   # a round-ended bar with a knob at `dot` (0 left, 1 right); less than nothing: the knob alone
+	var i := Image.create_empty(wide, tall, false, Image.FORMAT_RGBA8); var r := tall * 0.5
+	for y in tall: for x in wide:
+		var q := Vector2(x + 0.5, y + 0.5); var bar := r - 0.5 - q.distance_to(Vector2(clampf(q.x, r, wide - r), r)); var knob := r - 3.0 - q.distance_to(Vector2(lerpf(r, wide - r, maxf(dot, 0.0)), r)); var c := Color(back, clampf(bar, 0.0, 1.0) * back.a)
+		c = c.lerp(front, clampf(knob, 0.0, 1.0)); c.a = maxf(c.a, clampf(knob, 0.0, 1.0)); i.set_pixel(x, y, c)
+	return ImageTexture.create_from_image(i)
+static func slider(s: HSlider) -> void:
+	var back := box(Color(0.07, 0.08, 0.12), Color(0.3, 0.3, 0.34), 1, 0); back.content_margin_top = 5; back.content_margin_bottom = 5; s.add_theme_stylebox_override("slider", back)
+	for n in ["grabber_area", "grabber_area_highlight"]: var full := box(GOLD if n == "grabber_area" else GOLD.lightened(0.2), Color.TRANSPARENT, 0, 0); full.content_margin_top = 5; full.content_margin_bottom = 5; s.add_theme_stylebox_override(n, full)
+	var knob := pill(26, 26, Color(0.2, 0.13, 0.05), 0.0, CREAM); for n in ["grabber", "grabber_highlight", "grabber_disabled"]: s.add_theme_icon_override(n, knob)
+static func switch(b: CheckButton) -> void:
+	b.add_theme_icon_override("checked", pill(50, 26, GOLD, 1.0, Color(0.17, 0.1, 0.05))); b.add_theme_icon_override("unchecked", pill(50, 26, Color(0.26, 0.28, 0.36), 0.0, Color(0.72, 0.72, 0.74)))
+	for n in ["font_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(n, CREAM)
+	b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+
 static func panel(pad := 18) -> PanelContainer:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(0.42, 0.4, 0.34), 2, pad), pad)); var x := p.get_theme_stylebox("panel") as StyleBoxFlat; if x: x.set_corner_radius_all(14)
 	return p

@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.39.0 (2026-12-24 13:06 UTC): Wings and tails
+- Wings are alive: they fold back on a run, beat in the air and spring open behind a blow or an ability. Tails follow a turn, and Medusa's snakes never keep still.
+- "How to play" is eight short cards with a sign each instead of a wall of text, shows your own keys, and has a button straight to the practice range.
+- Sliders and switches in the options are in the game's own gold.
+- The line of help in the practice range has a plate behind it, so it reads on any wall.
+
 ## v0.38.0 (2026-12-24 12:58 UTC): Smooth ground
 - Every arena floor is now one slab with a soft, rounded outline and a low stone kerb, so you can always see where it ends. The square patches of different tiles are gone.
 - Each side starts on a curved path edged in stone.
