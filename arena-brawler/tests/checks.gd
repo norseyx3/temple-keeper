@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _blame()
+	_sight(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -164,6 +164,13 @@ func _calls() -> void:   # call-outs: who hears them, and what bots make of them
 	b.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 5); b.cmd.aim = foe.pos; b.face = Vector2.UP; s.mark(b, foe.pos); ok(s.marks[0].foe == -1, "a call-out gives away a foe out of sight")
 	var br := Brain.new(pal, s, 1); pal.pos = b.pos + Vector2(6, 0); pal.face = Vector2.UP; s.marks[0].pos = b.pos + Vector2(-5, 0); foe.pos = s.map.spawns[1][0]; pal.poke_t = 0.0; br._look(); ok(br.trail == s.marks[0].pos, "a bot ignores a person's call-out")
 	s.marks = [{}, {}]; pal.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 4); pal.pos = b.pos + Vector2(0, 7); pal.face = Vector2.UP; b.face = Vector2.UP; br._look(); ok(s.marks[0].get("foe", -1) == foe.id, "a bot does not warn of a foe behind you")
+
+func _runes() -> void:
+	ok(Runes.fair([9, -4, "x"]) == [2, 0, 0] and Runes.fair(null) == [0, 0, 0], "runes from outside are not checked")
+	for h in Heroes.ORDER: for i in 3: for k in 3:
+		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0]; l[i] = k; Runes.wear(b, l)
+		var same: bool = a.max_hp == b.max_hp and a.speed_mul == b.speed_mul and a.dmg_mul == b.dmg_mul and a.heal_mul == b.heal_mul and a.abil.space.cd == b.abil.space.cd and a.abil.m1.gain == b.abil.m1.gain
+		ok(same == (k == 0), "%s: rune %d.%d %s" % [h, i, k, "changes something" if k == 0 else "does nothing"]); ok(b.hp == b.max_hp, "a rune leaves %s hurt" % h)
 
 func _blame() -> void:   # every way to fall names the ability that did it
 	for h in Heroes.ORDER:

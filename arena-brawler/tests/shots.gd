@@ -11,6 +11,7 @@ func _ready() -> void:
 			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 16)
 			"how": main.how(); await wait(16)
 			"options": main.options(main.title); await wait(16)
+			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
 			"art": main.your_art()
 			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained
 				Settings.map = "olympus"; main.begin(a[1], true); await run(0.5); main.set_physics_process(false); var s: Sim = main.sim

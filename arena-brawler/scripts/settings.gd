@@ -5,6 +5,8 @@ static var music := 0.6
 static var shake := true
 static var numbers := true
 static var aim_line := true      # the faint line that shows your reach
+static var runes: Array = [0, 0, 0]
+static var eased := false       # the game has turned it off by itself once
 static var fine := true          # full sharpness and smooth edges; off for slower computers
 static var calm := true          # quieter floors and crowd, so champions stand out
 static var foes := 0             # which colour foes wear: see View.FOES
@@ -21,7 +23,7 @@ static var shared := false       # friends see for each other
 static var address := ""
 static var name := "You"
 static var relay := ""         # a relay of your own, for playing online with a room code
-const KEYS := ["zoom", "volume", "music", "shake", "numbers", "aim_line", "calm", "fine", "foes", "ahead", "difficulty", "fullscreen", "hero", "size", "map", "boons", "shared", "hints", "address", "name", "relay"]
+const KEYS := ["zoom", "volume", "music", "shake", "numbers", "aim_line", "calm", "fine", "eased", "foes", "ahead", "difficulty", "fullscreen", "hero", "size", "map", "boons", "runes", "shared", "hints", "address", "name", "relay"]
 static var binds := {}           # action -> [type, code]
 const ACTIONS := [["up", "Move up"], ["down", "Move down"], ["left", "Move left"], ["right", "Move right"], ["m1", "Main attack"], ["m2", "Second ability"], ["space", "Escape or leap"], ["q", "Defence"], ["e", "Trick"], ["r", "Energy ability"], ["ex1", "Stronger ability 1"], ["ex2", "Stronger ability 2"], ["f", "Ultimate"], ["mark", "Call out"], ["cancel", "Take back a cast"], ["score", "Scoreboard"], ["help", "Show abilities"]]
 const DEFAULTS := {"up": ["key", KEY_W], "down": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "m1": ["mouse", MOUSE_BUTTON_LEFT], "m2": ["mouse", MOUSE_BUTTON_RIGHT], "space": ["key", KEY_SPACE], "q": ["key", KEY_Q], "e": ["key", KEY_E], "r": ["key", KEY_R],
@@ -49,9 +51,11 @@ static func save() -> void:
 	for a in binds: c.set_value("keys", a, binds[a])
 	c.save(PATH)
 
-static func apply() -> void:
-	Sfx.vol = volume; var w := Engine.get_main_loop() as SceneTree
+static func picture() -> void:
+	var w := Engine.get_main_loop() as SceneTree
 	if w and w.root and not OS.has_environment("HUBRIS_TEST"): w.root.scaling_3d_scale = 1.0 if fine else 0.7; w.root.msaa_3d = Viewport.MSAA_4X if fine else Viewport.MSAA_DISABLED
+static func apply() -> void:
+	Sfx.vol = volume; picture()
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	for a in binds:

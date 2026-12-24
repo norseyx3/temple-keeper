@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.33.0"
+const VERSION := "0.34.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -163,7 +163,7 @@ func lobby() -> void:   # who is on which side
 		var ads := Net.addresses(); if ads: all.add_child(Look.label("Friends on your own network can type: " + ", ".join(ads.slice(0, 3)), 17, Look.DIM))
 	if note: all.add_child(Look.label(note, 18, Color(1, 0.75, 0.55)))
 	note = ""
-	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Leave", title, 22, 140))
+	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Leave", title, 22, 140)); foot.add_child(Look.button("Runes", func(): rune_page(lobby), 22, 140))
 	if hosting: var b := Look.button("Start the match", func(): net.start(), 26, 280); foot.add_child(b); first_focus(b)
 	elif net.running: foot.add_child(Look.button("Join the match under way", func(): net.enter(), 22, 320))
 	else: foot.add_child(Look.label("Waiting for the host to start", 20, Look.CREAM))
@@ -199,7 +199,7 @@ func select() -> void:
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
 	var maps := [["Any arena", ""]]
 	for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
-	foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared"))
+	foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.button("Fight", func(): Settings.save(); begin(pick), 28, 220)); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
@@ -232,6 +232,30 @@ const HOW := [
 	["The ambrosia", "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Small cups at the edges mend a little."],
 	["The closing ring", "After 75 seconds the arena closes in. Be near the middle."],
 	["Boons", "Before each round, choose one of three boons. It lasts the whole match."]]
+func _switched(on: bool, what: String) -> void:   # a switch in the options
+	Settings.new().set(what, on)
+	if what == "fullscreen": Settings.apply()
+	elif what == "fine": Settings.picture()
+func _process(dt: float) -> void: ease_off(dt)
+var slow_t := 0.0
+func ease_off(dt: float) -> void:   # a computer that can't keep up in a match gets the simpler picture by itself, once
+	if not Settings.fine or Settings.eased or sim == null or sim.state != Sim.FIGHT or OS.has_environment("HUBRIS_TEST"): slow_t = 0.0; return
+	slow_t = slow_t + dt if Engine.get_frames_per_second() < 40.0 else maxf(0.0, slow_t - dt)
+	if slow_t > 6.0: Settings.fine = false; Settings.eased = true; Settings.save(); Settings.picture(); hud.notice("Simpler picture now, for a smoother fight. Fine picture is in Options.", Look.CREAM)
+
+func rune_page(back: Callable) -> void:   # three rows, one rune from each
+	var c := blank(DUSK); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); v.add_child(Look.label("Runes", 38, Look.GOLD, Look.title_font))
+	v.add_child(Look.label("Pick one from each row. Every rune gives a little and takes a little. All of them are yours from the start, and they work for every champion.", 18, Color(0.82, 0.82, 0.78)))
+	Settings.runes = Runes.fair(Settings.runes)
+	for i in Runes.ROWS.size():
+		var line: Dictionary = Runes.ROWS[i]; var cap := row(10); v.add_child(cap); cap.add_child(Look.label(line.name, 21, Look.CREAM, Look.bold)); cap.add_child(Look.label(line.about, 18, Look.DIM)); var r := row(14); v.add_child(r); var l := []
+		for k in line.picks.size():
+			var x: Array = line.picks[k]; var b := Look.button("", func(): Settings.runes[i] = k, 19, 360); b.custom_minimum_size.y = 104; l.append(b); r.add_child(b)
+			var sign_ := Icons.sign_of(x[1], 52, Look.GOLD if k else Look.DIM); sign_.position = Vector2(16, 26); b.add_child(sign_)
+			var words := column(2); words.mouse_filter = Control.MOUSE_FILTER_IGNORE; words.position = Vector2(84, 12); b.add_child(words); words.add_child(Look.label(x[0], 20, Look.CREAM, Look.bold)); var t := Look.label(x[2], 16, Color(0.8, 0.8, 0.76)); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 262; words.add_child(t)
+			b.pressed.connect(func(): for q in l.size(): Look.style(l[q], q == k)); Look.style(b, Settings.runes[i] == k)
+	var done := Look.button("Done", func(): Settings.save(); net.wear(); back.call(), 24, 180); done.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(done); first_focus(done); show_page(c)
+
 func how() -> void:
 	var c := blank(DUSK); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
 	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1].replace("{mark}", Settings.key_name("mark")), 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
@@ -250,7 +274,7 @@ func options(back: Callable) -> void:
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
 	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Fine picture (off is faster)", "fine"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
-		var b := CheckButton.new(); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(func(on): Settings.new().set(x[1], on); if x[1] == "fullscreen": Settings.apply()); a.add_child(b)
+		var b := CheckButton.new(); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(_switched.bind(x[1])); a.add_child(b)
 	var fo := Look.button(View.FOES[Settings.foes][0], func(): pass, 18, 170); fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)); a.add_child(fo)
 	fo.pressed.connect(func(): Settings.foes = (Settings.foes + 1) % View.FOES.size(); fo.text = View.FOES[Settings.foes][0]; fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)))
 	a.add_child(Look.label("Arena and foe colours change with the next match.", 15, Look.DIM))
@@ -265,7 +289,7 @@ func begin(hero: String, practice := false) -> void:
 	curtain(); leave(); show_page(null); pick = hero
 	var maps := MapData.ALL.keys(); var which: String = Settings.map if Settings.map in maps else maps[randi() % maps.size()]
 	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
-	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; me = 0; var n := Settings.size
+	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; Runes.wear(mine, Settings.runes); me = 0; var n := Settings.size
 	if practice: range_ = PracticeRange.new(); range_.setup(sim); _open(); range_.place(mine); _show_match(); return
 	var teams := cast_list(hero, n)
 	for h in teams[0]: brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
@@ -301,7 +325,9 @@ func choose(i: int) -> void:
 
 func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, humans: Array, shared := false) -> void:   # the same match on every computer: roster is [champion, side, name]
 	curtain(); leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; sim.shared = shared; me = mine
-	for x in roster: sim.add(x[0], x[1], x[2])
+	for x in roster:
+		var b := sim.add(x[0], x[1], x[2])
+		if x.size() > 3: Runes.wear(b, x[3])
 	if Net.role == Net.HOST:
 		for b in sim.bodies:
 			b.human = b.id in humans

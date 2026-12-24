@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 FIRM=.62          # how much of a hard edge survives: 0 an egg, 1 a rounded box, 2 and more nearly a box
 LEVELS=3
+VIVID=1.28       # how much stronger the colours get
 def read(p):
     b=open(p,"rb").read();n=struct.unpack("<I",b[12:16])[0];return json.loads(b[20:20+n]),b[28+n:]
 def get(j,B,i):
@@ -80,6 +81,7 @@ def calm(im):   # flat colours again: neighbours that differ only by grit become
                 for s,t in((p+1,q),(p-1,q),(p,q+1),(p,q-1)):
                     if 0<=s<h and 0<=t<w and not done[s,t] and a[s,t,3]>=20 and abs(a[s,t,:3]-a[p,q,:3]).max()<26 and abs(a[s,t,:3]-seed).max()<34:done[s,t]=True;st.append((s,t))
             ys,xs=zip(*got);o[list(ys),list(xs),:3]=a[list(ys),list(xs),:3].mean(0)
+    c=o[...,:3]/255.;g=c@[.3,.59,.11];c=g[...,None]+(c-g[...,None])*VIVID;c=np.clip(c,0,1)**.88;o[...,:3]=(c*255).round()   # a little richer and lighter than the old pixel paint, to stand out from the ground
     return Image.fromarray(o.astype("uint8"),"RGBA").resize((w*4,h*4),0)
 RAYS=[]
 for i in range(20):   # even over the half sphere, more of them near the normal

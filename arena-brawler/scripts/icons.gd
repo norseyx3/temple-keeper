@@ -464,6 +464,9 @@ static var drawn := {}
 static func glyph(ci: CanvasItem, n: String, at: Vector2, r: float, c: Color) -> void:
 	if not drawn.has(n): drawn[n] = _melt(ART[n])
 	var k := r * 11.0 / 9.0; ci.draw_texture_rect(drawn[n], Rect2(at - Vector2(k, k), Vector2(k, k) * 2.0), false, c)
+static func sign_of(n: String, wide: int, c: Color) -> TextureRect:   # one sign on its own, for a menu
+	if not drawn.has(n): drawn[n] = _melt(ART[n])
+	var t := TextureRect.new(); t.texture = drawn[n]; t.modulate = c; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.custom_minimum_size = Vector2(wide, wide); t.size = Vector2(wide, wide); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; return t
 static func _melt(art: String) -> ImageTexture:   # nine by nine dots, melted into one smooth sign
 	var i := Image.create_empty(11, 11, false, Image.FORMAT_RGBA8); i.fill(Color(1, 1, 1, 0)); var y := 1
 	for row in art.split("|"):

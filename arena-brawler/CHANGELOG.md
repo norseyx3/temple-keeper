@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.34.0 (2026-12-24 09:23 UTC): Runes
+- Runes: a small page beside the champion choice and in the lobby. Three rows, one pick from each. Every rune gives a little and takes a little, all are open from the start, and plain ones change nothing.
+- Champions have richer, lighter colours, so they stand out more from the ground.
+- If a match runs below 40 frames a second for a while, the game switches to the simpler picture by itself, once. Fine picture in Options turns it back.
+- Runes work online and in the practice range.
+
 ## v0.33.0 (2026-12-24 09:13 UTC): Fire and sparks
 - Fire, smoke, dust, sparks, petals, drops and hit stars are drawn like a cartoon now, in the colours of whoever made them.
 - A champion who falls or vanishes leaves petals, drops, embers or stones of their own colour.

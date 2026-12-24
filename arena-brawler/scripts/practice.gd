@@ -63,4 +63,4 @@ func swap(me: Body, hero: String) -> void:   # somebody else steps in where you 
 	var at := me.pos; var way := me.face; var full := me.energy
 	for l in [sim.shots, sim.zones]: for x in l: if x.by == me.id: sim.ev.append(["quit" if l == sim.shots else "gone", x.id])
 	sim.shots = sim.shots.filter(func(x): return x.by != me.id); sim.zones = sim.zones.filter(func(x): return x.by != me.id)
-	me.setup(hero); me.name = me.d.name; me.pos = sim.map.spot(at, me.r); me.was = me.pos; me.face = way; me.energy = full
+	me.setup(hero); Runes.wear(me, Settings.runes); me.name = me.d.name; me.pos = sim.map.spot(at, me.r); me.was = me.pos; me.face = way; me.energy = full

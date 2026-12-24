@@ -11,6 +11,7 @@ var name := ""
 var d: Dictionary
 var abil := {}                  # this champion's own copy: boons change it
 var boons: Array = []
+var runes: Array = [0, 0, 0]   # chosen before the match (runes.gd)
 var offer: Array = []           # boons to choose from
 var human := false
 var pos := Vector2.ZERO

@@ -9,7 +9,7 @@ var worst := 0.0; var sum := 0.0; var n := 0; var big := 0
 var began := false; var ended := 0; var boons := 0; var pics := 0; var late := 0.0
 func _ready() -> void:
 	main = get_parent(); net = main.net; a = OS.get_environment("HUBRIS_NET").split(":"); Sfx.off = true; Settings.relay = OS.get_environment("HUBRIS_RELAY")
-	Settings.name = a[0] + (a[1] if a[0] == "guest" else ""); Settings.hero = "raijin" if a[0] == "host" else a[1]
+	Settings.name = a[0] + (a[1] if a[0] == "guest" else ""); Settings.hero = "raijin" if a[0] == "host" else a[1]; Settings.runes = [1, 1, 2] if a[0] == "guest" else [2, 0, 1]
 	net.said.connect(func(t): print(Settings.name, " told: ", t)); net.left.connect(func(t): print(Settings.name, " left: ", t))
 	if OS.has_environment("HUBRIS_EPIC"): load("res://tests/epic/stand_in.gd").install(get_tree().root, OS.get_environment("HUBRIS_EPIC"), Settings.name); await get_tree().process_frame; await get_tree().process_frame
 	if a[0] == "host": print("hosting ", net.host(Net.PORT, OS.has_environment("HUBRIS_ROOM"))); main.lobby(); _tell()
@@ -34,6 +34,6 @@ func _physics_process(dt: float) -> void:
 func _process(_d: float) -> void:
 	if secs < float(OS.get_environment("HUBRIS_SECS")) + (1.5 if a[0] == "host" else 0.0): return
 	if main.sim and main.hud:
-		var s: Sim = main.sim; print("%s: state %d round %d score %s clock %.1f  boons %s  hp %s" % [Settings.name, s.state, s.round_n, s.score, s.clock, s.bodies.map(func(b): return b.boons.size()), s.bodies.map(func(b): return roundi(b.hp))])
+		var s: Sim = main.sim; print("%s: state %d round %d score %s clock %.1f  boons %s  runes %s  most %s  hp %s" % [Settings.name, s.state, s.round_n, s.score, s.clock, s.bodies.map(func(b): return b.boons.size()), s.bodies.map(func(b): return b.runes), s.bodies.map(func(b): return roundi(b.max_hp)), s.bodies.map(func(b): return roundi(b.hp))])
 	if n: print("%s corrections: mean %.3f m, worst %.2f, over 0.3 m: %d of %d, %.1f KB/s in" % [Settings.name, sum / n, worst, big, n, net.got / 1024.0 / secs])
 	get_tree().quit()

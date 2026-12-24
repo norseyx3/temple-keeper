@@ -56,7 +56,7 @@ var found := {}                        # address -> [name, people, version, seco
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_gone)
-	multiplayer.connected_to_server.connect(func(): hello.rpc_id(1, main.VERSION, Settings.name, Settings.hero))
+	multiplayer.connected_to_server.connect(func(): hello.rpc_id(1, main.VERSION, Settings.name, Settings.hero); carry.rpc_id(1, Runes.fair(Settings.runes)))
 	multiplayer.connection_failed.connect(func(): stop(); left.emit("Nobody answered at that address."))
 	multiplayer.server_disconnected.connect(func(): stop(); left.emit("The host has left."))
 
@@ -70,7 +70,7 @@ func host(port := PORT, online := false) -> bool:
 	var p := ENetMultiplayerPeer.new()
 	if p.create_server(port, MOST - 1) != OK: return false
 	multiplayer.multiplayer_peer = p; role = HOST; listen(false)
-	people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero}}
+	people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero, "runes": Runes.fair(Settings.runes)}}
 	call_out = PacketPeerUDP.new(); call_out.set_broadcast_enabled(true); call_out.set_dest_address("255.255.255.255", FIND)
 	if online:
 		line = Relay.new(); add_child(line); line.opened.connect(func(c): room = c; changed.emit()); line.host(relay(), "hubris", port, MOST - 1)
@@ -104,7 +104,7 @@ func _by_epic(code: String) -> void:   # everything goes through Epic's relay: "
 	epic.joined.connect(func(): room = epic.code; multiplayer.multiplayer_peer = epic.peer)
 	epic.opened.connect(func(c): room = c; multiplayer.multiplayer_peer = epic.peer; changed.emit())
 	if code: epic.join("hubris", clean(Settings.name), code)
-	else: people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero}}; epic.host("hubris", clean(Settings.name), MOST); changed.emit()
+	else: people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero, "runes": Runes.fair(Settings.runes)}}; epic.host("hubris", clean(Settings.name), MOST); changed.emit()
 
 func stop() -> void:
 	if role != OFF and multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
@@ -159,6 +159,13 @@ func hello(version: String, who: String, hero: String) -> void:
 	for t in ([1, 0] if n[1] <= n[0] else [0, 1]):
 		for h in [hero] + Heroes.ORDER: if not people.has(id) and fits(id, t, h): people[id] = {"name": clean(who), "team": t, "hero": h}
 	_tell_lobby()
+@rpc("any_peer", "call_remote", "reliable")
+func carry(runes: Array) -> void:   # which runes they wear
+	var id := multiplayer.get_remote_sender_id()
+	if role == HOST and people.has(id): people[id].runes = Runes.fair(runes)
+func wear() -> void:                # from this player's own rune page
+	if role == HOST: people[1].runes = Runes.fair(Settings.runes)
+	elif role != OFF: carry.rpc_id(1, Runes.fair(Settings.runes))
 @rpc("authority", "call_remote", "reliable")
 func refuse(why: String) -> void: stop.call_deferred(); left.emit.call_deferred(why)
 
@@ -197,7 +204,7 @@ func start() -> void:   # host only
 	for t in 2:
 		var used := []; var roles: Array = Heroes.PLAN.duplicate(); roles.shuffle()
 		for p in people:
-			if people[p].team == t: seats[p] = roster.size(); roster.append([people[p].hero, t, people[p].name]); used.append(people[p].hero); roles.erase(Heroes.part(people[p].hero))
+			if people[p].team == t: seats[p] = roster.size(); roster.append([people[p].hero, t, people[p].name, people[p].get("runes", [])]); used.append(people[p].hero); roles.erase(Heroes.part(people[p].hero))
 		for i in size - used.size():
 			var pool := Heroes.ORDER.filter(func(h): return not h in used and (roles.is_empty() or Heroes.part(h) == roles[0])); roles.pop_front()
 			var h: String = pool.pick_random(); used.append(h); roster.append([h, t, Heroes.DATA[h].name])
@@ -217,7 +224,7 @@ func want_in() -> void:   # joining a match already under way: take over a bot
 	free.sort_custom(func(a, _b): return a.team == people[id].team)
 	var b: Body = free[0]; seats[id] = b.id; b.human = true; b.name = people[id].name; _fresh_seat(id)
 	main.brains = main.brains.filter(func(x): return x.b != b)
-	go.rpc_id(id, sim.bodies.map(func(o): return [o.hero, o.team, o.name]), b.id, sim.map.id, sim.bodies.map(func(o): return o.boons), sim.shared)
+	go.rpc_id(id, sim.bodies.map(func(o): return [o.hero, o.team, o.name, o.runes]), b.id, sim.map.id, sim.bodies.map(func(o): return o.boons), sim.shared)
 	for p in seats: if p != 1: happened.rpc_id(p, tick, var_to_bytes([["who", b.id, b.name]]))
 	_note("%s joins the fight as %s" % [b.name, b.d.name])
 
