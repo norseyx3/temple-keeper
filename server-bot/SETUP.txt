@@ -1,0 +1,93 @@
+DOORKEEPER: SETTING UP YOUR PLAYTEST SERVER
+===========================================
+This takes about fifteen minutes, once. You don't write any code.
+
+
+1. MAKE YOUR SERVER
+   In Discord, press the + at the bottom of your server list, then
+   "Create My Own". Skip this if you already have one.
+
+
+2. MAKE THE BOT
+   - Go to https://discord.com/developers/applications and sign in.
+   - Press "New Application" and name it Doorkeeper, or anything you like.
+   - Open "Bot" on the left.
+   - Under "Privileged Gateway Intents", turn on SERVER MEMBERS INTENT and
+     MESSAGE CONTENT INTENT, then press "Save Changes". The bot needs these
+     to see who joins and to recognise scam messages.
+   - Press "Reset Token", then "Copy".
+
+   The token is the bot's password. This bot can remove people from your
+   server, so never post the token or send it to anyone, Claude included.
+   If it ever gets out, press "Reset Token" again and the old one stops working.
+
+
+3. START IT
+   - Unzip this folder somewhere you will keep it, such as Documents.
+   - Double-click "Start Doorkeeper.bat".
+     If Windows shows a blue "protected your PC" box, press "More info",
+     then "Run anyway". It appears because the file is not from a big company.
+   - Paste the token into the black window (right-click pastes), press Enter.
+
+
+4. INVITE IT
+   - The black window shows a link. Open it, choose your server, and press
+     Authorise. Leave all the boxes ticked.
+   - In your server, type /setup, read what it will do, and press "Set it up".
+     If the command doesn't appear, press Ctrl+R in Discord.
+
+
+5. BEFORE YOU INVITE PEOPLE
+   - Read #welcome. Change the rules with /welcome.
+   - Give helpers the Moderator role: right-click their name, then Roles.
+   - Put a download link in each game's downloads channel. The games are too
+     big to upload to Discord directly, so an itch.io page works best.
+   - Turn on two-factor sign-in for your own Discord account. If someone gets
+     into your account, no bot can protect the server.
+   - Ask a friend to join and pick a game. You own the server, so you see every
+     channel and can't see what they see.
+
+
+WHAT IT DOES ABOUT SCAMMERS
+   Removed at once (they can rejoin, but then wait for a check):
+   - Anyone who posts in #do-not-post-here. It is a trap: spam bots and hacked
+     accounts post in every channel they find.
+   - Someone who posts the same link or picture in three channels within
+     45 seconds, less than an hour after joining.
+   Held until a moderator presses a button in #review:
+   - Accounts less than 7 days old, and people who were removed before.
+   - Fake Discord or Steam links, and links with common scam wording.
+   - Links or pictures in three channels within 45 seconds.
+   - Everyone new, for 30 minutes, if ten people join within a minute.
+   Deleted, with a note to the person:
+   - Programs and zip files. Only moderators can share those.
+   You and your moderators are never touched. Everything is in #mod-log.
+   To have nobody removed without you, use /settings remove_automatically: False.
+
+
+COMMANDS
+   /game add, /game rename, /game close   change which games people can test
+   /welcome     change the rules text
+   /settings    change how strict it is
+   /check       look at one person, and hold, remove or ban them
+   /sweep       find accounts that joined but never picked a game
+   /lockdown    make everyone new wait for a check
+   /setup       run it again to repair missing channels or roles
+   /help        this list
+
+
+KEEPING IT RUNNING
+   The bot works only while the black window is open and the computer is awake.
+   While it is off:
+   - Nobody new can get in, because the button in #welcome doesn't answer.
+   - Discord's own filters for spam, slurs, mass pings and invites still work.
+   - Other scam messages stay up until a person deletes them.
+   To start it with Windows: press the Windows key and R, type shell:startup
+   and press Enter. Hold Alt, drag "Start Doorkeeper.bat" into that folder.
+
+
+GOOD TO KNOW
+   - The token and save file are in the "my-files" folder. To update, close the
+     window, unzip the new version, and copy your old "my-files" into it.
+   - To undo the locked front door: Server Settings, Roles, "@everyone", and
+     turn "View Channels" back on.
