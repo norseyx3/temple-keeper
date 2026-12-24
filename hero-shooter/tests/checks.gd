@@ -160,14 +160,14 @@ func causes() -> void:   # every fall names the ability that did it, and every a
 	ok("whoever rises is told by what: %s" % [up], up == [["persephone", "zeus", "persephone_q"]]); m.queue_free(); await ticks(2)
 
 func heights() -> void:   # clouds, rainbows, the wind, and blows from above
-	OS.set_environment("ON_MAP", "")
+	OS.set_environment("ON_MAP", "court")
 	var m := await stage([["sun_wukong", 0], ["zeus", 0], ["zeus", 1]]); var a := m.fighters[0]; var b := m.fighters[1]; var foe := m.fighters[2]; var y0 := a.global_position.y
 	await tap(a, "shift"); await ticks(60); var s: Step = m.steps[0] if m.steps else null
 	ok("Sun Wukong stands on his cloud: %.1f m up" % (a.global_position.y - y0), s != null and a.grounded and a.global_position.y - y0 > 2.0)
 	if s:
 		b.global_position = s.global_position + Vector3(0.8, 1.0, 0); b.velocity = Vector3.ZERO; await ticks(40); ok("a friend can stand there too", b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
 		foe.global_position = s.global_position + Vector3(-0.8, 0.5, 0); foe.velocity = Vector3.ZERO; await ticks(60); ok("a foe falls through", foe.global_position.y < s.global_position.y - 1.0)
-		b.global_position = s.global_position + Vector3(0.5, -2.0, 0); b.velocity = Vector3.UP * 11.0; b.grounded = false; await ticks(60); ok("and you can jump up through it", b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
+		b.global_position = s.global_position + Vector3(0.5, -2.0, 0); b.velocity = Vector3.UP * 11.0; b.grounded = false; await ticks(60); ok("and you can jump up through it: %s" % [(b.global_position - s.global_position).snapped(Vector3.ONE * 0.01) if is_instance_valid(s) else "gone"], b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
 		var was := foe.hp; foe.global_position = a.global_position * Vector3(1, 0, 1) + Vector3(1, foe.global_position.y, 0); s.life = 0.0; await ticks(70)
 		ok("he lands on them hard: %.0f" % (was - foe.hp), was - foe.hp > 20.0 and m.steps.is_empty())
 	a.global_position = m.arena.points[0]; await ticks(20); y0 = a.global_position.y; var top := 0.0; await tap(a, "alt")
