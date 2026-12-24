@@ -9,7 +9,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 	match [f.hero, slot]:
 		["heimdall", "alt"]:
 			Zone.make(f, here, 5.5, 4.0, 0.2, func(z: Zone):
-				for t in m.friends(f.team): if z.inside(t): t.give("guard", 0.35, 0.5), [["dome", 5.5]])
+				for t in m.friends(f.team): if z.inside(t): t.give("guard", 0.35, 0.55), [["dome", 5.5]])
 			Sfx.at(m, "ward", here, 2, 0.8)
 		["heimdall", "shift"]:
 			var end = f.vars.get("bridge_to") if f.vars.has("bridge_to") else ledge(f)

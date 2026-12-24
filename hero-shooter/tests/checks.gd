@@ -121,11 +121,23 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	MoreKits._sun(b, sentry.global_position, 0.3, 3.5, 60.0, 0.0); await ticks(30); ok("and it hits a sentry", not is_instance_valid(sentry) or sentry.hp < full)
 	foe.global_position = spot; ok("a ground wave catches who stands", foe in m.low(spot, 5.0, 1.4, 0))
 	foe.global_position = spot + Vector3.UP * 2.0; ok("and passes under who is up", not foe in m.low(spot, 5.0, 1.4, 0)); m.queue_free(); await ticks(2)
-	OS.set_environment("ON_MAP", "yggdrasil"); m = await stage([["zeus", 0], ["zeus", 1]]); a = m.fighters[0]
-	for c in m.arena.h:
-		if m.arena.at(c.x, c.y) == "J" and m.arena.at(c.x + 1, c.y) == "2":
-			a.global_position = m.arena.pos(c.x, c.y, 0.3); a.cmd.yaw = -PI * 0.5; a.cmd.move = Vector2(0, 1); await ticks(75); a.cmd.move = Vector2.ZERO; await ticks(20)
-			ok("a spring throws you to the gallery: %.1f m" % a.global_position.y, absf(a.global_position.y - 3.0) < 0.2); break
+	for place in ["court", "ball_court", "asphodel", "two_truths", "moon", "five_altars", "houses", "rivers", "yggdrasil"]:   # every spring throws you up to the ledge beside it
+		OS.set_environment("ON_MAP", place); m = await stage([["zeus", 0], ["zeus", 1]]); a = m.fighters[0]; var springs := 0; var short := []
+		for c in m.arena.h:
+			if m.arena.at(c.x, c.y) != "J": continue
+			springs += 1
+			for d: Vector2i in Arena.DIR.values():
+				if m.arena.at(c.x + d.x, c.y + d.y) != "2": continue
+				a.global_position = m.arena.pos(c.x, c.y, 0.3); a.velocity = Vector3.ZERO; a.cmd.yaw = atan2(-d.x, -d.y); a.cmd.move = Vector2(0, 1); var p0 := a.global_position
+				for i in 190:
+					await ticks(1)
+					if Vector2(a.global_position.x - p0.x, a.global_position.z - p0.z).length() > 2.4: a.cmd.move = Vector2.ZERO
+					if i > 20 and a.grounded: break
+				a.cmd.move = Vector2.ZERO; await ticks(10)
+				if absf(a.global_position.y - 3.0) > 0.2: short.append([c, a.global_position])
+				break
+		ok("%s: %d springs reach their ledge %s" % [place, springs, short], springs > 0 and short.is_empty())
+		if place != "yggdrasil": m.queue_free(); await ticks(2)
 	for i in 5:
 		var way := m.arena.path(m.arena.spawn_point(0, 0, i), m.arena.points[i]); ok("%s can be reached: %.1f m short" % [m.arena.point_name(i), way[-1].distance_to(m.arena.points[i])], way[-1].distance_to(m.arena.points[i]) < 1.6)
 	m.queue_free(); await ticks(2)
@@ -191,7 +203,11 @@ func heights() -> void:   # clouds, rainbows, the wind, and blows from above
 		done = true; a.global_position = m.arena.pos(c.x - n + 1, c.y, 0.2); await ticks(20); aim(a, m.arena.pos(c.x, c.y, 2.5)); await tap(a, "shift"); await ticks(2)
 		ok("a bridge up to the ledge: %s" % [m.steps.map(func(x): return [x.global_position.snapped(Vector3.ONE * 0.1), x.to.snapped(Vector3.ONE * 0.1)])], m.steps.size() == 1 and m.steps[0].to.y > 2.5)
 		if m.steps.is_empty(): break
-		await ticks(10); var end := m.steps[0].to; var way := m.arena.path(a.global_position, end, 0); var theirs := m.arena.path(a.global_position, end, 1); var one := 0.0; var two := 0.0
+		await ticks(10); var end := m.steps[0].to
+		for i in 60:   # the walking map is rebuilt on another thread, in real time
+			if m.arena.path(a.global_position, end, 0) != m.arena.path(a.global_position, end, 1): break
+			OS.delay_msec(5); await ticks(1)
+		var way := m.arena.path(a.global_position, end, 0); var theirs := m.arena.path(a.global_position, end, 1); var one := 0.0; var two := 0.0
 		for i in way.size() - 1: one += way[i].distance_to(way[i + 1])
 		for i in theirs.size() - 1: two += theirs[i].distance_to(theirs[i + 1])
 		ok("bots know the way over it: %.0f m, foes go round: %.0f m" % [one, two], one < two)

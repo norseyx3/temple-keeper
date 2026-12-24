@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.16.2 (2026-12-24 03:14 UTC): A second way up
+- **Springs on every map.** The bright basins that throw you up to a ledge were only in Yggdrasil. Now all nine maps have them, on the far side of each ledge from its ramp, so there is always a second way up. Bots use them too.
+- Balance, from 77 bot matches. Up: Charon (250 health, stronger coins and mist), Chang'e (225 health, crescents 42 to 47), Ra (250 health, his ray starts hotter), Heimdall (his ward lingers a little longer). Down a little: Sun Wukong (staff 52 to 49).
+- After the changes, 24 more matches put all five between 40% and 60% wins. That is still a small sample for each of them.
+
 ## v0.16.1 (2026-12-24 01:55 UTC): One big idea each
 - **Persephone remade:** a slim bodice, a skirt of petals, long loose hair and a ring of small blossoms. The antlers, heavy cape, big sleeves and dark overskirt are gone.
 - **Hou Yi has one sun**, on his cape. The spiked sun on his back, the suns on his helmet and chest, the gold beasts and the gourds are gone, and his quiver hangs at his hip.

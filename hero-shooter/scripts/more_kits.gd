@@ -420,7 +420,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Zone.make(f, at, 4.8, 5.5, 0.25, func(z: Zone):
 				for t in m.fighters:
 					if not z.inside(t): continue
-					if t.team == f.team: t.heal(8.0, f)
+					if t.team == f.team: t.heal(11.0, f)
 					else: t.give("slow", 0.4, 0.3), [["low", 4.8, 2.4], ["vapour", 4.8, Color(0.6, 0.85, 0.85), 2.0]])
 		["charon", "q"]:
 			f.vars.ult_t = 3.0; f.vars["passed"] = []; f.give("haste", 3.0, 0.75); f.give("guard", 3.0, 0.5); f.drop("root"); f.drop("slow"); Fx.trail(f, 3.0, f.d.color); Sfx.at(m, "wave", here, 5, 0.6)
