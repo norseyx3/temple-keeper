@@ -251,6 +251,11 @@ Name them exactly like this in Blockbench's Animate tab so the game can find the
 | `work` | 0.5 to 1 s, loop | Digging for Acolytes, praying for Oracles, drilling for Hoplites. |
 | `attack` | 0.4 to 0.6 s | One swing or shot. |
 | `die` | about 1 s | Fall over. The game removes the body after. |
+| `claim` | 1 to 2 s, loop | Acolytes only (optional): kneeling and blessing a floor tile to claim it. |
+| `steal` | 0.6 to 1 s, loop | Acolytes only (optional): wresting a tile of Poseidon's floor back, more frantic than claiming. |
+| `fortify` | 0.8 to 1.2 s, loop | Acolytes only (optional): pressing and patting a rock wall to fortify it (also used for shoring up walls under attack). |
+
+Until the Acolyte has its own `claim`, `steal` and `fortify` clips, the game plays `idle` with a pose on top: a slow bow and sway for claiming, a faster, deeper one for stealing, and a rhythmic lean into the wall for fortifying (v0.4.345). Dropping a clip in replaces the pose.
 
 A model with no animations still works: the game falls back to its current waddle and lean. Missing clips fall back the same way, one by one.
 

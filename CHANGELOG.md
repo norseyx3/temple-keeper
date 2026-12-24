@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.345: Acolyte job animations (iteration)
+- **Each Acolyte job looks different now (Hya's ask):**
+  - **Digging** keeps the pickaxe swing.
+  - **Claiming** floor: a slow bow and sway over the tile, with gold glints at their feet.
+  - **Stealing** Poseidon's floor: a deeper, faster, more frantic bow, with sea-blue glints.
+  - **Fortifying** a wall, or shoring one up under attack: a rhythmic lean and push into the stone, with dust glints on the wall.
+- Your Acolyte model can have its own `claim`, `steal` and `fortify` clips. docs/ART_SPEC.md lists them, and any clip you add replaces the pose for that job.
+- Screenshot tool: a new `jobs` view shows all four side by side.
+
 ## v0.4.344: Tidier side panel (iteration)
 - **Tidier side panel (Hya's ask):** only the minimap, gold and Faith stay above the tabs. The tabs are now **Temple, Rooms, Traps, Powers, Followers**.
   - Rooms and traps have separate tabs, each with Sell and Dig.

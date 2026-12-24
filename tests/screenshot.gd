@@ -337,6 +337,37 @@ func _run() -> void:
 				var w: Vector2i = home + Vector2i(x, y)
 				if main.map.get_tile(w) == Tiles.ROCK:
 					main.map.set_tile(w, Tiles.FORTIFIED)
+	if args.size() > 1 and args[1] == "jobs":
+		# Acolytes digging, claiming, stealing Poseidon's floor and fortifying, side by side (v0.4.345).
+		var row3 := home + Vector2i(-4, 9)
+		main.map.reveal_all()
+		for yy in range(-1, 3):
+			for xx in range(-1, 9):
+				main.map.set_tile(row3 + Vector2i(xx, yy), Tiles.ROCK if yy == -1 else Tiles.CLAIMED)
+		var kinds := ["dig", "claim", "steal", "fortify"]
+		for i3 in 4:
+			var at3: Vector2i = row3 + Vector2i(i3 * 2, 0)
+			main.map.set_tile(at3, Tiles.DIRT if kinds[i3] == "claim" else (Tiles.RIVAL_FLOOR if kinds[i3] == "steal" else Tiles.CLAIMED))
+			var wall3: Vector2i = at3 + Vector2i(0, -1)
+			main.map.set_tile(wall3, Tiles.ROCK)
+			var a3: Acolyte = main.spawn_acolyte(at3)
+			a3.set_meta("shot", true)
+			if kinds[i3] == "dig":
+				main.map.marked[wall3] = true
+				a3.job = {"type": "dig", "target": wall3, "stand": at3}
+			elif kinds[i3] == "fortify":
+				a3.job = {"type": "fortify", "target": wall3, "stand": at3}
+				a3.work_left = 999.0
+			else:
+				a3.job = {"type": "claim", "target": at3, "stand": at3}
+				a3.work_left = 999.0
+			a3.look_at_cell(wall3) if kinds[i3] != "claim" and kinds[i3] != "steal" else a3.look_at_cell(at3 + Vector2i(0, 1))
+			a3.state = Acolyte.State.WORKING
+			a3._flee_check = 999.0
+			a3._bob = 0.3 + i3 * 0.2
+		main.map._dirty = true
+		main.rig.position = GameMap.cell_to_world(row3 + Vector2i(3, 0))
+		main.rig.zoom = 5.0
 	if args.size() > 1 and args[1] in ["temple", "traps"]:
 		var tc2: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
 		tc2.current_tab = 0 if args[1] == "temple" else 2

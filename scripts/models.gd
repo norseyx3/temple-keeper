@@ -7,7 +7,7 @@ extends RefCounted
 ## Blockbench faces models north (-Z); the game's units face +Z, so models are turned 180°.
 
 const DIR := "res://art/models/"
-const ANIMS := ["idle", "walk", "work", "attack", "die"]
+const ANIMS := ["idle", "walk", "work", "attack", "die", "claim", "steal", "fortify"]   # claim/steal/fortify: Acolytes (v0.4.345)
 
 static var _cache := {}   # name -> PackedScene, or null when there's no file
 static var dir_override := ""   # tests point this at a scratch folder

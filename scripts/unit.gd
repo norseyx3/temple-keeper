@@ -38,6 +38,7 @@ var _rest := {}   # model part -> its transform at load (Skeleton3D -> "skeleton
 var _clips := {}          # idle/walk/work/attack/die -> clip name in the file
 var _clip := ""
 var _shapes: Node3D = null   # the code-built shapes, hidden while a model shows
+var _model_base := Transform3D.IDENTITY   # the model's own transform, for work poses laid on top (v0.4.345)
 
 
 func _init() -> void:
@@ -67,6 +68,7 @@ func apply_model() -> void:
 		if c is MeshInstance3D and c != _hp_bar and not c.has_meta("keep"):
 			c.reparent(_shapes, false)
 	add_child(model)
+	_model_base = model.transform
 	_anim = Models.find_player(model)
 	_clips = Models.anim_names(_anim)
 	# glTF has no loop flag: idle, walk and work loop; attack and die play once (v0.4.220).
@@ -143,9 +145,18 @@ func _tick_model() -> void:
 	elif _walked:
 		_play("walk")
 	elif is_working():
-		_play("work")
+		var wc := work_clip()
+		_play(wc if _clips.has(wc) else fallback_clip(wc))
 	else:
 		_play("idle")
+
+## Which clip shows the current job: "work" by default. Acolytes ask for claim/steal/fortify (v0.4.345).
+func work_clip() -> String:
+	return "work"
+
+## The clip to play when the model has no clip of that name.
+func fallback_clip(_wanted: String) -> String:
+	return "work"
 
 func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
 	# Calmer fights (v0.4.316): everyone is a bit tougher and swings a bit slower, so fights

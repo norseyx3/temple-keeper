@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 				_arrived()
 		State.WORKING:
 			_bob += delta
-			_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
+			_work_pose(delta)
 			add_skill(delta)
 			if job["type"] == "dig":
 				_dig_tick(delta * strength() * work_mult())
@@ -316,7 +316,7 @@ func _drop_job() -> void:
 	job = {}
 	state = State.IDLE
 	_think = 0.0
-	_body.position.y = 0.35
+	_clear_pose()
 
 func activity() -> String:
 	var gold := " (carrying %d gold)" % carrying if carrying > 0 else ""
@@ -352,3 +352,78 @@ func model_name() -> String:
 
 func is_working() -> bool:
 	return state == State.WORKING
+
+## Each job looks different (v0.4.345, Hya): digging swings the pick; claiming kneels and
+## blesses the floor; stealing Poseidon's floor wrests it back, faster and in his sea colour;
+## fortifying and shoring up walls press and pat the stone. Hya's model can carry clips named
+## claim / steal / fortify; until then these are poses laid over the idle clip.
+func work_style() -> String:
+	match job.get("type", ""):
+		"claim":
+			return "steal" if map.get_tile(job.get("target", NONE_CELL)) == Tiles.RIVAL_FLOOR else "claim"
+		"fortify", "repair":
+			return "fortify"
+	return "dig"
+
+func work_clip() -> String:
+	var st := work_style()
+	return "work" if st == "dig" else st
+
+func fallback_clip(wanted: String) -> String:
+	return "idle" if wanted in ["claim", "steal", "fortify"] else "work"
+
+var _fx_t := 0.0
+const NONE_CELL := Vector2i(-1, -1)
+
+func _work_pose(delta: float) -> void:
+	var st := work_style()
+	var own_clip: bool = _anim != null and _clips.has(st)
+	var tilt := 0.0
+	var sway := 0.0
+	var drop := 0.0
+	var push := 0.0
+	match st:
+		"dig":
+			if model == null:
+				_body.position.y = 0.35 + absf(sin(_bob * 12.0)) * 0.08
+			return
+		"claim":
+			tilt = 0.35
+			sway = 0.14 * sin(_bob * 2.5)
+			drop = 0.12 + 0.03 * sin(_bob * 5.0)
+		"steal":
+			tilt = 0.45
+			sway = 0.2 * sin(_bob * 5.5)
+			drop = 0.1 + 0.05 * absf(sin(_bob * 5.5))
+		"fortify":
+			tilt = 0.2 + 0.18 * maxf(0.0, sin(_bob * 4.5))
+			push = 0.08 * maxf(0.0, sin(_bob * 4.5))
+	if not own_clip:
+		var pose := Transform3D(Basis.from_euler(Vector3(tilt, 0.0, sway)), Vector3(0.0, -drop, push))
+		if model:
+			model.transform = _model_base * pose
+		else:
+			_body.position = Vector3(0.0, 0.35 - drop, push)
+			_body.rotation = Vector3(tilt, 0.0, sway)
+	# Small effects so the job reads from afar.
+	_fx_t -= delta
+	if _fx_t <= 0.0 and visible and get_parent():
+		var t: Vector2i = job.get("target", NONE_CELL)
+		match st:
+			"claim":
+				_fx_t = 0.9
+				Effects.glint(get_parent(), position + Vector3(0, 0.1, 0), Color(1.0, 0.85, 0.4))
+			"steal":
+				_fx_t = 0.6
+				Effects.glint(get_parent(), position + Vector3(0, 0.1, 0), Color(0.45, 0.85, 1.0))
+			"fortify":
+				_fx_t = 1.1
+				if t != NONE_CELL:
+					Effects.glint(get_parent(), position.lerp(GameMap.cell_to_world(t), 0.45) + Vector3(0, 0.7, 0), Color(0.85, 0.8, 0.7))
+
+func _clear_pose() -> void:
+	if model:
+		model.transform = _model_base
+	if _body:
+		_body.position = Vector3(0.0, 0.35, 0.0)
+		_body.rotation = Vector3.ZERO
