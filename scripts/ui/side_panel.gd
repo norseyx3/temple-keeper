@@ -572,6 +572,11 @@ func set_tool(t: int) -> void:
 	for sb in _sell_buttons:
 		sb.button_pressed = (t == Rooms.SELL)
 
+## Times under a minute read "45s", longer ones "11:47" (v0.4.349).
+static func _secs(t: float) -> String:
+	var n := maxi(0, int(t))
+	return "%ds" % n if n < 60 else "%d:%02d" % [n / 60, n % 60]
+
 func refresh(delta: float) -> void:
 	_age_messages(delta)
 	var cap: int = game.storage_capacity()
@@ -582,19 +587,19 @@ func refresh(delta: float) -> void:
 	var zeus_text := "Zeus%s %d / %d hp" % ["" if game.zeus.level <= 1 else " (level %d)" % game.zeus.level, int(game.zeus.hp), int(game.zeus.max_hp)]
 	zeus_text += "   Leap %s" % ("ready" if game.leap_cd <= 0.0 else "%ds" % ceili(game.leap_cd))   # (v0.4.274)
 	if game.zeus.dead:
-		zeus_text = "Zeus returns in %ds" % int(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
-	var raid := "Next raid in %ds" % int(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
+		zeus_text = "Zeus returns in %s" % _secs(game.zeus_respawn_in) if game.throne_hp > 0 else "Zeus cannot return"
+	var raid := "Next raid in %s" % _secs(game.raid_in) if game.rival_throne_hp > 0 else "No more raids"
 	var seen: String = game.oracle_foresight() if game.rival_throne_hp > 0 else ""
 	if seen != "":
-		raid = "Raid in %ds: %s" % [int(game.raid_in), seen.get_slice(" ", 0) + " foes"]
+		raid = "Raid in %s: %s" % [_secs(game.raid_in), seen.get_slice(" ", 0) + " foes"]
 	_status.tooltip_text = ("Your Oracles foresee the next raid: " + seen) if seen != "" else ""
 	_status.mouse_filter = Control.MOUSE_FILTER_PASS
 	# Only things you can't already see on the map (ian, v0.4.45): no bed/olive counts or "gate claimed".
-	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %ds%s    Time %s") % [
+	_status.text = ("%s\nThrone %d / %d    " + raid + "\nPoseidon's Throne %d / %d\nPayday in %s%s    Time %s") % [
 		zeus_text, int(game.throne_hp), int(game.throne_max()), int(game.rival_throne_hp), int(game.rival_throne_max()),
-		int(game.payday_in), _wage_bill(), "%d:%02d" % [int(game.stats["time"]) / 60, int(game.stats["time"]) % 60]]
+		_secs(game.payday_in), _wage_bill(), "%d:%02d" % [int(game.stats["time"]) / 60, int(game.stats["time"]) % 60]]
 	if Biomes.weather != "":
-		_status.text += "\n%s: %ds left" % [Biomes.WEATHER[Biomes.weather]["name"], int(game.weather_left)]
+		_status.text += "\n%s: %s left" % [Biomes.WEATHER[Biomes.weather]["name"], _secs(game.weather_left)]
 	var gate: String = game.gate_status()
 	if gate.begins_with("needs"):
 		_status.text += "\nGate " + gate   # only when it's blocking new followers

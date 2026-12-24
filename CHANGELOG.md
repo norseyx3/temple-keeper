@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.349: Timers in minutes (iteration)
+- The Temple tab's timers (next raid, payday, Zeus's return, weather) read as minutes once they pass a minute: "Raid in 11:47" instead of "Raid in 707s". Short ones still read "45s".
+
 ## v0.4.348: One raid warning (iteration)
 - The "sea stirs" raid warning could show twice in the same second. Now it shows once per raid, however the timer steps.
 - J after the raid warning now jumps to Poseidon's temple, where the raid will come from.
