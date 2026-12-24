@@ -50,22 +50,31 @@ func build(m: Match, which: String) -> void:
 	if not Fx.off and info.get("smooth", false): _gather()
 	if OS.has_environment("AGON_SHOT"): print("built %s in %d ms" % [id, Time.get_ticks_msec() - t0])
 
-func _gather() -> void:   # hundreds of single stones and beams become a few pieces, each no larger than its lamps can light
-	var piles := {}; var keep := {}
+const MANY := 6000                 # corners. A finer piece stays by itself, for the engine draws it coarser from afar
+const STILL := ["skull", "stela", "spire", "crystal", "torch", "runestone", "obelisk", "moonroof", "lantern", "lotus_pad", "lotus_blue", "lotus_white", "basin", "maya_pyramid", "far_pyramid", "far_temple", "pavilion"]   # models that never move
+func _gather() -> void:   # hundreds of single stones, beams and models become a few pieces, each no larger than its lamps can light
+	var piles := {}; var keep := {}; var gone := []
 	for x in gates: for q in x.sheets: keep[q] = true
-	for mi in get_children():
-		if not mi is MeshInstance3D or keep.has(mi) or mi.get_child_count() or mi.material_override == null or mi.mesh.get_surface_count() != 1: continue
-		var m: Material = mi.material_override; var key: Variant = m
-		if m is StandardMaterial3D: key = [m.albedo_color, m.emission_enabled, m.emission, m.emission_energy_multiplier, m.shading_mode, m.transparency, m.albedo_texture]
-		var p: Vector3 = mi.position; var pile := [key, mi.cast_shadow, Vector2i(floori(p.x / 18.0), floori(p.z / 18.0))]
-		if not piles.has(pile): piles[pile] = []
-		piles[pile].append(mi)
+	var add := func(mesh: Mesh, i: int, m: Material, shadow: int, tr: Transform3D):
+		var key: Variant = m
+		if m is StandardMaterial3D and m.normal_texture == null: key = [m.albedo_color, m.emission_enabled, m.emission, m.emission_energy_multiplier, m.shading_mode, m.transparency, m.albedo_texture, m.vertex_color_use_as_albedo]
+		var pile := [key, shadow, Vector2i(floori(tr.origin.x / 18.0), floori(tr.origin.z / 18.0)), mesh.surface_get_format(i) if mesh is ArrayMesh else 0]
+		if not piles.has(pile): piles[pile] = [m]
+		piles[pile].append([mesh, i, tr])
+	for n in get_children():
+		if n is MeshInstance3D:
+			if keep.has(n) or n.get_child_count() or n.material_override == null or n.mesh.get_surface_count() != 1: continue
+			add.call(n.mesh, 0, n.material_override, n.cast_shadow, n.transform); gone.append(n)
+		elif n.is_in_group("still") or n.scene_file_path.get_file().get_basename() in STILL:
+			for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				if not x.mesh is ArrayMesh or not x.is_visible_in_tree() or range(x.mesh.get_surface_count()).any(func(i): return x.mesh.surface_get_array_index_len(i) > MANY or x.get_active_material(i) == null): continue
+				for i in x.mesh.get_surface_count(): add.call(x.mesh, i, x.get_active_material(i), x.cast_shadow, global_transform.affine_inverse() * x.global_transform)
+				x.mesh = null
 	for pile in piles:
-		if piles[pile].size() < 2: continue
-		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for mi: MeshInstance3D in piles[pile]: st.append_from(mi.mesh, 0, mi.transform)
-		var one := MeshInstance3D.new(); one.mesh = st.commit(); one.material_override = piles[pile][0].material_override; one.cast_shadow = pile[1]; add_child(one)
-		for mi in piles[pile]: mi.queue_free()
+		var st := SurfaceTool.new(); var list: Array = piles[pile]
+		for q in list.slice(1): st.append_from(q[0], q[1], q[2])
+		var one := MeshInstance3D.new(); one.mesh = st.commit(); one.material_override = list[0]; one.cast_shadow = pile[1]; add_child(one)
+	for n in gone: n.queue_free()
 
 func at(c: int, r: int) -> String:
 	if r < 0 or c < 0 or r >= rows or c >= cols: return "#"
@@ -103,6 +112,84 @@ func _isle(c: int, r: int) -> Rect2i:
 	return isles.get(from, Rect2i())
 
 const CROWNS := {"xibalba": ["maya_pyramid", 14.75, 14.75], "egypt": ["far_pyramid", 17.6, 17.6], "moon": ["pavilion", 12.0, 12.0], "norse": ["runestone", 3.4, 2.6]}   # what stands on the free blocks, and how wide and deep it is
+const CLOTH := "shader_type spatial; render_mode cull_disabled, diffuse_lambert, specular_disabled;
+uniform vec4 base : source_color; uniform vec4 mark : source_color; uniform int kind = 0;
+void vertex(){ float t = TIME * 1.1 + VERTEX.x * 0.7 + VERTEX.z * 0.7; VERTEX += NORMAL * (sin(t + UV.y * 4.0) * 0.5 + 0.5) * 0.16 * UV.y; }
+float ring(vec2 p, float r, float w){ return abs(length(p) - r) - w; }
+float bar(vec2 p, vec2 h){ vec2 d = abs(p) - h; return max(d.x, d.y); }
+float tri(vec2 p, float r){ return max(max(p.y, -p.y * 0.5 + p.x * 0.866), -p.y * 0.5 - p.x * 0.866) - r; }
+float seg(vec2 p, vec2 a, vec2 b){ vec2 u = p - a, v = b - a; return length(u - v * clamp(dot(u, v) / dot(v, v), 0.0, 1.0)) - 0.032; }
+float sign_(vec2 p){
+	float a = atan(p.x, p.y);
+	if (kind == 0) { float leaf = abs(length(p) - 0.36 - 0.03 * sin(a * 22.0)) - 0.035 - 0.022 * cos(a * 11.0); if (p.y > 0.3 && abs(p.x) < 0.09) leaf = 1.0;   // laurel round a thunderbolt
+		return min(leaf, min(seg(p, vec2(0.08, 0.25), vec2(-0.09, -0.01)), min(seg(p, vec2(-0.09, -0.01), vec2(0.09, 0.02)), seg(p, vec2(0.09, 0.02), vec2(-0.07, -0.25))))); }
+	if (kind == 1) { vec2 q = floor(abs(p) * 11.0 + 0.5) / 11.0; float d = q.x + q.y; return max(min(abs(d - 0.40) - 0.05, d - 0.20), -(d - 0.08)); }   // stepped diamonds
+	if (kind == 2) { float k = abs(cos(a * 3.0)); return max(length(p) - 0.14 - 0.26 * k, -(length(p) - 0.075)); }   // asphodel
+	if (kind == 3) { vec2 e = (p - vec2(0.0, 0.2)) * vec2(1.25, 1.0); return min(ring(e, 0.17, 0.045), min(bar(p + vec2(0.0, 0.19), vec2(0.05, 0.23)), bar(p + vec2(0.0, 0.045), vec2(0.25, 0.05)))); }   // ankh
+	if (kind == 4) return min(max(length(p) - 0.36, -(length(p - vec2(0.13, 0.06)) - 0.30)), length(p - vec2(0.15, 0.05)) - 0.07);   // the moon and its pearl
+	float d = 1.0; for (int i = 0; i < 3; i++) { vec2 q = p - 0.15 * vec2(sin(float(i) * 2.0944), cos(float(i) * 2.0944)); d = min(d, abs(tri(q, 0.12)) - 0.022); } return d; }   // three knotted triangles
+void fragment(){
+	vec2 u = UV; float cut = kind == 0 || kind == 5 ? 1.0 - abs(u.x - 0.5) * 0.22 : kind == 4 ? 1.0 : 0.985; if (kind == 0) cut = 0.89 + abs(u.x - 0.5) * 0.22; if (u.y > cut) discard;
+	float side = min(u.x, 1.0 - u.x); float a = smoothstep(0.045, 0.05, side) * (1.0 - smoothstep(0.075, 0.08, side));
+	a = max(a, smoothstep(0.03, 0.033, u.y) * (1.0 - smoothstep(0.048, 0.051, u.y)));
+	float low = cut - u.y; a = max(a, smoothstep(0.03, 0.033, low) * (1.0 - smoothstep(0.048, 0.051, low)));
+	float d = sign_(vec2(u.x - 0.5, (0.40 - u.y) * 2.3)); float e = fwidth(d) + 0.004; a = max(a, 1.0 - smoothstep(-e, e, d));
+	if (low < 0.16 && low > 0.07 && side > 0.1) a = max(a, step(0.5, fract(floor(u.x * 16.0) * 0.5)) * step(0.5, fract(low * 22.0)));
+	float weave = 0.94 + 0.06 * sin(u.x * 260.0) * sin(u.y * 600.0); float fold = 0.88 + 0.12 * sin(u.x * 13.0 + u.y * 2.0 + TIME * 0.5);
+	ALBEDO = mix(base.rgb, mark.rgb, a) * weave * fold; ROUGHNESS = 1.0; }"
+const HANGS := {   # each place's cloth, its figures, which sign it bears, and who is carved into its walls. Never plain blue or red: those are the two sides
+	"olympus": [Color(0.42, 0.24, 0.40), Color(0.86, 0.72, 0.42), 0, ["atalanta", "achilles", "hyacinthus", "persephone"]],
+	"xibalba": [Color(0.10, 0.36, 0.30), Color(0.88, 0.74, 0.44), 1, ["ah_puch", "hun_batz", "camazotz", "quetzalcoatl"]],
+	"underworld": [Color(0.12, 0.32, 0.29), Color(0.80, 0.70, 0.46), 1, ["ah_puch", "hun_batz", "camazotz", "quetzalcoatl"]],
+	"asphodel": [Color(0.34, 0.31, 0.42), Color(0.80, 0.80, 0.84), 2, ["hades", "persephone", "charon", "medusa"]],
+	"egypt": [Color(0.16, 0.42, 0.38), Color(0.92, 0.76, 0.40), 3, ["horus", "khepri", "set", "ra"]],
+	"moon": [Color(0.80, 0.78, 0.70), Color(0.34, 0.26, 0.46), 4, ["chang_e", "hou_yi", "ne_zha", "sun_wukong"]],
+	"norse": [Color(0.30, 0.36, 0.26), Color(0.86, 0.80, 0.62), 5, ["thor", "freya", "loki", "heimdall"]]}
+func _hangings() -> void:   # long bare walls carry cloth and carved gods, above the height of heads
+	var how: Array = HANGS[look]; var cloth := ShaderMaterial.new(); cloth.shader = Fx._shader("cloth", CLOTH)
+	cloth.set_shader_parameter("base", how[0]); cloth.set_shader_parameter("mark", how[1]); cloth.set_shader_parameter("kind", how[2])
+	var hung := []; var n := 0; var carved := 0
+	for d: Vector2i in DIR.values():
+		var along := Vector2i(absi(d.y), absi(d.x))
+		var open_ := func(x: Vector2i) -> bool:
+			return at(x.x, x.y) == "#" and not at(x.x + d.x, x.y + d.y) in ["#", "S", "s"] and flat(x.x + d.x, x.y + d.y) < 1.0 and not DIR.has(at(x.x + d.x, x.y + d.y)) and not range(4).any(func(i): return covered.has([x, i]))
+		for r in rows: for c in cols:
+			var x := Vector2i(c, r)
+			if not open_.call(x) or open_.call(x - along): continue
+			var long := 0
+			while open_.call(x + along * long): long += 1
+			if long < 3: continue
+			var many := maxi(1, long / 7)
+			for i in many:
+				var on := pos(c, r) + Vector3(along.x, 0, along.y) * T * ((i + 0.5) * long / many - 0.5) + Vector3(d.x, 0, d.y) * (T * 0.5 + 0.02)
+				if hung.any(func(q): return q.distance_to(on) < 7.0): continue
+				hung.append(on); n += 1
+				var high := minf(_top(c, r), 11.0); var turn := yaw_to(Vector3.ZERO, Vector3(d.x, 0, d.y))
+				if n % 3 == 0 and long >= 4 and carved < 10: _relief(on, high, turn, how[3][carved % how[3].size()]); carved += 1
+				else: _banner(on, high, turn, cloth)
+func _banner(on: Vector3, high: float, turn: float, cloth: Material) -> void:
+	var k := (high - 1.5) / 5.5; var size := Vector2(1.75, 4.1) * k; var out := Basis(Vector3.UP, turn) * Vector3.FORWARD; var top := high - 1.5
+	var q := PlaneMesh.new(); q.size = size; q.orientation = PlaneMesh.FACE_Z; q.subdivide_depth = 9; var mi := MeshInstance3D.new(); mi.mesh = q; mi.material_override = cloth
+	mi.basis = Basis(Vector3.UP, turn + PI); mi.position = on + out * 0.14 + Vector3.UP * (top - size.y * 0.5); add_child(mi)
+	var rod := _box(Vector3(size.x + 0.5, 0.13, 0.13), "gate_marble", on + out * 0.14 + Vector3.UP * top, Color(0.5, 0.34, 0.2)); rod.basis = Basis(Vector3.UP, turn)
+var carvings := {}
+func _relief(on: Vector3, high: float, turn: float, who: String) -> void:   # a god in low relief on a framed slab
+	var tint: Color = theme.get("tint", Color.WHITE) * 0.86; var b := Basis(Vector3.UP, turn); var out := b * Vector3.FORWARD; var tall_ := high - 2.2; var wide := tall_ * 0.62; var mid := on + Vector3.UP * (0.7 + tall_ * 0.5)
+	var slab := _box(Vector3(wide, tall_, 0.12), "gate_marble", mid + out * 0.02, tint * 0.6); slab.basis = b
+	for s in [-1, 1]:
+		var post := _box(Vector3(0.3, tall_ + 0.6, 0.34), "gate_marble", mid + out * 0.08 + b.x * s * (wide * 0.5 + 0.1), tint); post.basis = b
+		var beam := _box(Vector3(wide + 0.8, 0.34, 0.42), "gate_marble", mid + out * 0.08 + Vector3.UP * s * (tall_ * 0.5 + 0.15), tint); beam.basis = b
+	if not carvings.has(who):
+		var m := Art.model(who); add_child(m); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var box := AABB(); var first_ := true
+		for x: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+			if not x.visible or x.mesh == null: continue
+			var tr := m.global_transform.affine_inverse() * x.global_transform
+			for i in x.mesh.get_surface_count(): st.append_from(x.mesh, i, tr)
+			var bb := tr * x.mesh.get_aabb(); box = bb if first_ else box.merge(bb); first_ = false
+		m.queue_free(); carvings[who] = [st.commit(), box]
+	var bb_: AABB = carvings[who][1]; var k := minf((tall_ - 0.5) / bb_.size.y, (wide - 0.3) / bb_.size.x); var mi := MeshInstance3D.new(); mi.mesh = carvings[who][0]
+	var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.86, 0.84, 0.79) * tint; stone.roughness = 0.9; mi.material_override = stone
+	mi.basis = b * Basis.from_scale(Vector3(k, k, k * 0.55)); mi.position = mid + out * 0.1 - Vector3.UP * ((tall_ - 0.5) * 0.5 + bb_.position.y * k) - b.x * bb_.get_center().x * k; add_child(mi)
 func _crowns() -> void:
 	var done := {}; var what: Array = CROWNS.get(look, ["far_temple", 18.75, 11.5])
 	for r in rows: for c in cols:
@@ -469,7 +556,7 @@ static func _quad(st: Dictionary, n: String, q: Array, nrm: Array, shade: Array)
 
 # the outline of a trim, seen end on: [out from the edge, up from it, which way it faces out, and up]
 const KERB := [[-0.34, -0.12, -1.0, 0.0], [-0.34, 0.09, -1.0, 0.1], [-0.27, 0.16, -0.1, 1.0], [0.0, 0.16, 0.1, 1.0], [0.07, 0.09, 1.0, 0.1], [0.07, -0.24, 1.0, 0.0], [0.0, -0.32, 0.5, -0.8]]
-const LIP := [[-0.42, 0.0, 0.0, 1.0], [-0.42, 0.018, 0.0, 1.0], [0.02, 0.018, 0.1, 1.0], [0.07, -0.01, 0.6, 0.8], [0.1, -0.06, 1.0, 0.1], [0.1, -0.26, 1.0, 0.0], [0.0, -0.36, 0.6, -0.7]]
+const LIP := [[-0.24, 0.0, 0.0, 1.0], [-0.24, 0.018, 0.0, 1.0], [0.02, 0.018, 0.1, 1.0], [0.07, -0.01, 0.6, 0.8], [0.1, -0.06, 1.0, 0.1], [0.1, -0.26, 1.0, 0.0], [0.0, -0.36, 0.6, -0.7]]
 static func _trim(st: Dictionary, n: String, line: Array, a: Vector3, b: Vector3, out: Vector3, cut: Array, caps: Array, sunk := [0.0, 0.0]) -> void:   # that outline drawn along the edge from a to b. Only seen, never touched
 	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
 	var at_ := func(j: int, end: int) -> Vector3: return (b if end else a) + out * line[j][0] + Vector3.UP * (line[j][1] - (float(sunk[end]) if line[j][1] > 0.0 else 0.0)) + along * float(line[j][0]) * float(cut[end]) * (1.0 if end else -1.0)
@@ -506,7 +593,7 @@ float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); r
 void fragment(){ vec2 p = w.xz * 0.16; float a = n(p + vec2(TIME * 0.10, TIME * 0.05)); float b = n(p * 2.3 - vec2(TIME * 0.07, a)); float v = smoothstep(0.25, 0.95, a * 0.6 + b * 0.5); ALBEDO = mix(col.rgb * 0.10, col.rgb * 1.25, v * v); }"   # a slow glow under the dark
 func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if n.begins_with("deep"): var d := ShaderMaterial.new(); d.shader = Fx._shader("deep", DEEP); d.set_shader_parameter("col", info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]); return d
-	if n.begins_with("rim"): var e := StandardMaterial3D.new(); var rc: Color = info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]; e.albedo_color = rc.lightened(0.15); e.emission_enabled = true; e.emission = rc; e.emission_energy_multiplier = 0.55; e.roughness = 0.6; return e   # the lip of a chasm glows, so you know where not to step
+	if n.begins_with("rim"): var e := StandardMaterial3D.new(); var rc: Color = info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]; e.albedo_color = rc.lerp(Color(0.8, 0.78, 0.74), 0.2); e.emission_enabled = true; e.emission = rc; e.emission_energy_multiplier = 0.32; e.roughness = 0.6; return e   # the lip of a chasm glows, so you know where not to step
 	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", HALL), "hall_floor": mat("room_treasury", Color(0.52, 0.44, 0.42)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
 	var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 	if n.begins_with("water"):
@@ -733,6 +820,7 @@ static func put(on: Node, what: String, p: Vector3, turn := 0.0, size := 1.0) ->
 	return x
 
 func _props() -> void:
+	var cuts := {}
 	for r in rows:
 		for c in cols:
 			var p := pos(c, r)
@@ -766,9 +854,10 @@ func _props() -> void:
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 						var was := x.mesh.surface_get_material(0) as StandardMaterial3D if x.mesh.get_surface_count() == 1 else null
 						if was == null or was.albedo_texture == null: x.material_override = stone; continue
-						var cut: StandardMaterial3D = stone.duplicate()   # the folds and hems painted on the fighter show as carving
+						if cuts.has(was): x.material_override = cuts[was]; continue
+						var cut: StandardMaterial3D = stone.duplicate(); cuts[was] = cut   # the folds and hems painted on the fighter show as carving
 						cut.normal_enabled = true; cut.normal_texture = was.normal_texture; cut.normal_scale = 1.6; x.material_override = cut
-					add_child(s)
+					add_child(s); s.add_to_group("still")
 				"h", "H":
 					var n := Node3D.new(); n.position = p; add_child(n)
 					_box(Vector3(0.9, 0.3, 0.9), "gate_marble", Vector3.UP * 0.15, Color.WHITE, n)
@@ -991,6 +1080,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 	var r0 := RandomNumberGenerator.new(); r0.seed = 7
 	if info.get("theme") == "norse": _tree()
 	if info.get("smooth", false) and look != "underworld": _crowns()
+	if info.get("smooth", false): _hangings()
 	if info.get("theme") == "underworld": _under(r0)
 	for r in rows:
 		for c in cols:

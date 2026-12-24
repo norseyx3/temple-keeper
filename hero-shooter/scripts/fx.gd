@@ -553,7 +553,7 @@ void fragment(){
 	float d = max(tongue(p, 0.0, 0.40, 1.45, s), max(tongue(p, -0.27, 0.24, 0.92, s + 11.0), tongue(p, 0.26, 0.25, 1.02, s + 23.0)));
 	float e = max(fwidth(d), 0.01) * 1.2; float a = smoothstep(0.0, e, d);
 	vec3 deep = pow(col.rgb, vec3(1.9)) * 0.95; vec3 c = mix(deep, col.rgb, smoothstep(0.2, 0.2 + e, d)); c = mix(c, mix(col.rgb, vec3(1.0, 0.98, 0.9), 0.72), smoothstep(0.55, 0.55 + e, d));
-	ALBEDO = c; ALPHA = a * 0.95 * smoothstep(0.35, 1.1, -(VIEW_MATRIX * MODEL_MATRIX[3]).z);
+	ALBEDO = c; ALPHA = a * 0.95 * mix(0.12, 1.0, smoothstep(0.9, 3.4, length((VIEW_MATRIX * MODEL_MATRIX[3]).xyz) / max(length(MODEL_MATRIX[1].xyz), 0.2))) * smoothstep(0.35, 1.1, -(VIEW_MATRIX * MODEL_MATRIX[3]).z);
 }"
 const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 1.0; uniform float back = 0.7; uniform float seed = 0.0;
