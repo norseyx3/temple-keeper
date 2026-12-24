@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.333: Captives get carried (iteration)
+- **Fix: captives get carried again.** Knocked-out raiders almost never reached the Penitentiary. In a level 3 bot game, all 13 died where they fell, because busy Acolytes never looked for them. Now, once a captive has 45 seconds left, the nearest Acolyte drops what it's doing and fetches it, and only one Acolyte goes per captive. Captives also last 75 seconds instead of 40, to match the slower pace. In the same bot game, 14 of 15 were locked up.
+  - This bends your job order (dig > claim > fortify > carry) for captives about to die. Normal carrying still comes last.
+- "Locked in the Penitentiary" now goes to Message history only. The rest of the README matches the payday walk and rising wages.
+- The advisor no longer says "Build a Treasury" when you have one that's full.
+- Bot tool: `BOT_CAPTIVES=1` lists captives waiting to be carried.
+
 ## v0.4.332: Veterans cost more (iteration)
 - **Veterans cost more, like Dungeon Keeper:** a follower's wage rises 20% with every level above 1. A level 3 Oracle wants 56 instead of 40. A big, seasoned army now strains the Treasury, so a sacrifice or two can make good business sense. The wage shows when you hover a follower, and the Codex's Payday entry explains it.
 - Bot check on level 1: it won at minute 24, with 0 script errors.

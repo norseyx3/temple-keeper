@@ -2029,7 +2029,7 @@ func advice() -> Array[String]:
 	for a in acolytes:
 		carrying += a.carrying
 	if storage_space() <= 0 and carrying > 0:
-		tips.append("Your storage is full and Acolytes are holding gold. Build a Treasury (1).")
+		tips.append("Your Treasury is full and Acolytes are holding gold. Build more Treasury (1)." if map.room_count(Rooms.TREASURY) > 0 else "Acolytes are holding gold with nowhere to put it. Build a Treasury (1).")
 	var broke := 0
 	for bf in followers:
 		if is_instance_valid(bf) and bf.unpaid_training:
@@ -2230,11 +2230,14 @@ func release_spoils(c: Vector2i, a: Acolyte) -> void:
 	if spoils.has(c) and spoils[c][2] == a:
 		spoils[c][2] = null
 
-func find_carry_job(a: Acolyte) -> Dictionary:
+## urgent: only captives about to die (Config.CAPTIVE_URGENT seconds left), which come before
+## fortifying (v0.4.333). Otherwise Hya's order holds: dig > claim > fortify > carry.
+func find_carry_job(a: Acolyte, urgent := false) -> Dictionary:
 	var best: Enemy = null
 	var best_d := INF
 	for e in enemies:
-		if is_instance_valid(e) and e.subdued and e.cell_in_prison.x < 0 and e.carrier == null and map.is_walkable(e.cell()):
+		if is_instance_valid(e) and e.subdued and e.cell_in_prison.x < 0 and e.carrier == null and map.is_walkable(e.cell()) \
+				and (not urgent or e.captive_left <= Config.CAPTIVE_URGENT):
 			var d := e.position.distance_to(a.position)
 			if d < best_d:
 				best_d = d

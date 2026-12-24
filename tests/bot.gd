@@ -59,6 +59,10 @@ func _run() -> void:
 		if OS.get_environment("BOT_ENEMIES") != "":
 			for e in main.enemies:
 				print("    kind ", e.kind, " thief ", e.thief, " loot ", e.loot, " guard ", e.guard, " at ", e.cell(), " subdued ", e.subdued, " route ", e._route.size(), " dig ", e._dig_cell)
+		if OS.get_environment("BOT_CAPTIVES") != "":
+			for e in main.enemies:
+				if e.subdued and e.cell_in_prison.x < 0:
+					print("    captive ", e.kind_name(), " at ", e.cell(), " left ", int(e.captive_left), " carrier ", e.carrier, " walk ", map.is_walkable(e.cell()), " prison ", main.prison_space(), " cell ", map.nearest_room_cell(Rooms.PRISON, e.cell(), true), " tile ", map.get_tile(e.cell()))
 		if main.result != "":
 			break
 	if OS.get_environment("BOT_MESSAGES") != "":   # every on-screen message, to judge how busy it feels

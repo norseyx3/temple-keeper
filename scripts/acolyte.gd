@@ -136,6 +136,13 @@ func _choose_job() -> void:
 			if not job.is_empty():
 				map.release(job["target"], self)
 			_deliver_job()
+		if not job.is_empty():
+			# A captive about to die beats any other job (v0.4.333): one Acolyte runs for it,
+			# the rest keep digging. Without this, busy Acolytes let every captive die.
+			var urgent: Dictionary = game.find_carry_job(self, true)
+			if not urgent.is_empty():
+				map.release(job["target"], self)
+				job = urgent
 		if job.is_empty():
 			job = game.find_carry_job(self)   # carry captives
 		if (job.is_empty() or job["type"] == "fortify") and carrying < Config.ACOLYTE_GOLD_CAP:
@@ -232,7 +239,7 @@ func _arrived() -> void:
 			if is_instance_valid(captive) and captive.subdued:
 				captive.imprison(t)
 				Sfx.at("lock", position)
-				game.announce("A %s has been locked in the Penitentiary." % captive.kind_name(), Color(0.8, 0.8, 0.95))
+				game.note("A %s has been locked in the Penitentiary." % captive.kind_name(), Color(0.8, 0.8, 0.95))
 				job.erase("captive")
 			_drop_job()
 		_:

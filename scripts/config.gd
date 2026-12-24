@@ -383,7 +383,8 @@ const RALLY_TIME := 25.0         # seconds they keep following
 const DROP_NEAR_ZEUS := 2.5      # followers can be dropped on any open floor this close to Zeus
 
 # Penitentiary (v0.4.2): defeated Tidecallers can be captured and converted
-const CAPTIVE_TIME := 40.0       # seconds a knocked-out raider lies there before dying
+const CAPTIVE_URGENT := 45.0     # with this many seconds left, carrying a captive comes before fortifying (v0.4.333)
+const CAPTIVE_TIME := 75.0       # seconds a knocked-out raider lies there before dying (40 before the v0.4.316 slowdown; 75 since v0.4.333)
 const PREACH_CHANCE := 0.35        # an Oracle with captives to preach to goes to them this often (v0.4.112)
 const PREACH_MULT := 2.0           # conversion speed while an Oracle preaches beside the cell
 const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining your faith
