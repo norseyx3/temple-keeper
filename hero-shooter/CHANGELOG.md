@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.56.0 (2026-12-24 21:28 UTC): The Hall of the Lords
+- The second altar of the Black Road now stands fully indoors: a roofed hall 17 metres high, with a stepped vault, pillars from floor to roof, and the lord's skull watching from over the defenders' door.
+- The bridge in the hall runs behind a tall inner wall, so nobody at the altar sees who crosses it. The main road goes through a great door under it, and one window over the door looks down on the altar.
+- The bridge and the galleries are higher than before, up to 8 metres above the floor.
+- Walls and structures outside climb in steps like the sides of a pyramid, up to twice as tall as before.
+- Statues of the gods on this map are more than twice the size.
+- Slanted walls, ledges and cliff edges run straight and smooth instead of zigzagging square by square.
+- Each structure is built of one kind of stone, and the floor has lost its odd dark squares.
+- The edges of pits on this map glow orange, so they no longer look like an enemy's outline.
+
 ## v0.55.0 (2026-12-24 21:11 UTC): Hya's Road
 - The Black Road is a new map, built from Hya's own drawing.
 - Attackers leave a room in the bottom left corner and go round either side of a long house to reach the first altar, which stands in a round court with a drop along its far edge.

@@ -6,7 +6,7 @@ const WALL := 6.4                # how high walls stand, unless the map says oth
 static var tall := WALL
 const TEAM_COL := [Color(0.35, 0.62, 1.0), Color(1.0, 0.45, 0.35)]
 const PIT := -16.0                 # how deep a chasm is drawn. Nobody gets to the bottom
-const LEVEL := {"_": PIT, "1": 0.9, "2": 3.0, "3": 5.4, "4": 4.2, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
+const LEVEL := {"_": PIT, "1": 0.9, "2": 3.0, "3": 5.4, "4": 5.6, "5": 8.0, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
 const POINT_R := 6.0
 
 var match_: Match
@@ -46,7 +46,25 @@ func build(m: Match, which: String) -> void:
 	_props()
 	_light()
 	if not Fx.off and look != "underworld": _beyond()
+	if not Fx.off and info.get("smooth", false): _gather()
 	if OS.has_environment("AGON_SHOT"): print("built %s in %d ms" % [id, Time.get_ticks_msec() - t0])
+
+func _gather() -> void:   # hundreds of single stones and beams become a few pieces, each no larger than its lamps can light
+	var piles := {}; var keep := {}
+	for x in gates: for q in x.sheets: keep[q] = true
+	for mi in get_children():
+		if not mi is MeshInstance3D or keep.has(mi) or mi.get_child_count() or mi.material_override == null or mi.mesh.get_surface_count() != 1: continue
+		var m: Material = mi.material_override; var key: Variant = m
+		if m is StandardMaterial3D: key = [m.albedo_color, m.emission_enabled, m.emission, m.emission_energy_multiplier, m.shading_mode, m.transparency, m.albedo_texture]
+		var p: Vector3 = mi.position; var pile := [key, mi.cast_shadow, Vector2i(floori(p.x / 18.0), floori(p.z / 18.0))]
+		if not piles.has(pile): piles[pile] = []
+		piles[pile].append(mi)
+	for pile in piles:
+		if piles[pile].size() < 2: continue
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for mi: MeshInstance3D in piles[pile]: st.append_from(mi.mesh, 0, mi.transform)
+		var one := MeshInstance3D.new(); one.mesh = st.commit(); one.material_override = piles[pile][0].material_override; one.cast_shadow = pile[1]; add_child(one)
+		for mi in piles[pile]: mi.queue_free()
 
 func at(c: int, r: int) -> String:
 	if r < 0 or c < 0 or r >= rows or c >= cols: return "#"
@@ -58,8 +76,25 @@ func cell(p: Vector3) -> Vector2i:
 func flat(c: int, r: int) -> float:
 	var ch := at(c, r)
 	if ch == "b": return 0.0
-	if ch == "#": return tall
+	if ch == "#": return _top(c, r)
 	return LEVEL.get(ch, _dais(c, r))
+const TIER := 3.4                  # each step of a stepped wall
+const ROOF := 17.0                 # the walls of a roofed hall
+var deep := {}                    # cell -> how far inside a wall it lies
+func _top(c: int, r: int) -> float:   # on the grand maps walls climb in steps the thicker they are, like the sides of a pyramid
+	if not info.get("smooth", false): return tall
+	if _hall(c, r, 3): return ROOF
+	return tall + TIER * (_deep(c, r) - 1)
+func _deep(c: int, r: int) -> int:
+	var x := Vector2i(c, r)
+	if not deep.has(x):
+		var n := 4
+		for y in range(-3, 4): for z in range(-3, 4):
+			if at(c + z, r + y) != "#": n = mini(n, maxi(absi(y), absi(z)))
+		deep[x] = n
+	return deep[x]
+func _kin(c: int, r: int) -> String:   # the letter, and for a stepped wall which step
+	var ch := at(c, r); return ch if ch != "#" or _hall(c, r, 3) else ["#", "#", "II", "III", "IIII"][_deep(c, r)]
 func _dais(c: int, r: int) -> float:   # an altar in the middle of a raised floor sits on it
 	if at(c, r) == "A" and at(c - 1, r) == "1": return LEVEL["1"]
 	if at(c, r) == "A" and at(c - 1, r) == "2": return LEVEL["2"]
@@ -90,7 +125,7 @@ func perch(i: int, rng: RandomNumberGenerator) -> Vector3:   # INF when there is
 	if not perches.has(i):
 		perches[i] = []
 		for c in h:
-			if not at(c.x, c.y) in ["2", "3", "4"]: continue
+			if not at(c.x, c.y) in ["2", "3", "4", "5"]: continue
 			var p := pos(c.x, c.y, flat(c.x, c.y))
 			var r := Vector2(p.x - points[i].x, p.z - points[i].z).length()
 			if r > 5.0 and r < 24.0 and match_.sees(p + Vector3.UP * 1.7, points[i] + Vector3.UP * 1.6): perches[i].append(p)
@@ -262,7 +297,7 @@ func _block(c: int, r: int) -> int:   # everything built in one piece is of one 
 			if blocks.has(x) or x.x < 0 or x.y < 0 or x.x >= cols or x.y >= rows or at(x.x, x.y) != "#": continue
 			blocks[x] = k
 			for d: Vector2i in DIR.values(): todo.append(x + d)
-	return blocks[from]
+	return blocks.get(from, 0)   # past the edge of the map
 
 func _early(c: int) -> bool: return info.has("flows") and c < info.flows[0][0]   # on the side of the map where the first river runs
 
@@ -274,15 +309,64 @@ func _deck(d: Array, solid: PackedVector3Array, walk: PackedVector3Array) -> voi
 		for i in ([0, 2, 1, 0, 3, 2] if turned else [0, 1, 2, 0, 2, 3]): solid.append(f[i]); walk.append(f[i])
 	if Fx.off: return
 	var far := a.distance_to(b); var on := Node3D.new(); add_child(on); on.position = (a + b) * 0.5; on.rotation.y = atan2(along.x, along.z)
-	var red := Color(0.72, 0.3, 0.28); var wide: float = d[4]; var n := int(far / 1.6)
+	var red := Color(0.60, 0.27, 0.24); var wide: float = d[4]; var n := int(far / 1.6)
 	for i in n: _box(Vector3(wide - 0.5, 0.3, far / n - 0.05), "planks", Vector3(0, -0.15, (i + 0.5) * far / n - far * 0.5), Color(0.85, 0.72, 0.66) * (0.94 + 0.06 * (i % 3)), on)
 	for s in [-1, 1]:
 		_box(Vector3(0.42, 0.62, far), "gate_marble", Vector3(s * (wide * 0.5 - 0.2), -0.24, 0), red, on)   # a beam along each side, and jade under it so the edge reads from below
 		on.add_child(Fx.block(Vector3(0.1, 0.1, far), JADE, Vector3(s * (wide * 0.5 + 0.03), -0.5, 0), true))
 	for i in 5: _box(Vector3(wide + 0.5, 0.34, 0.5), "gate_marble", Vector3(0, -0.46, (i + 0.5) * far / 5.0 - far * 0.5), red.darkened(0.2), on)
 
+func _screen(d: Array, body: StaticBody3D, walk: PackedVector3Array) -> void:   # a wall from floor to roof with doors and windows in it, at any slant
+	var a := pos(d[0], d[1]); var b := pos(d[2], d[3]); var far := a.distance_to(b); var along := (b - a) / far; var turned := Basis(along, Vector3.UP, along.cross(Vector3.UP))
+	var cuts := [0.0, far]
+	for o in d[5]: cuts.append_array([clampf(o[0], 0, far), clampf(o[1], 0, far)])
+	cuts.sort()
+	for i in cuts.size() - 1:
+		var x0: float = cuts[i]; var x1: float = cuts[i + 1]
+		if x1 - x0 < 0.05: continue
+		var ys := [0.0, ROOF]
+		for o in d[5]: if o[0] <= x0 + 0.01 and o[1] >= x1 - 0.01: ys.append_array([o[2], o[3]])
+		ys.sort()
+		for j in range(0, ys.size() - 1, 2):   # what stands is below, between and above the openings
+			var y0: float = ys[j]; var y1: float = ys[j + 1]
+			if y1 - y0 < 0.05: continue
+			var size := Vector3(x1 - x0, y1 - y0, d[4]); var mid := a + along * (x0 + x1) * 0.5 + Vector3.UP * (y0 + y1) * 0.5
+			var bx := BoxShape3D.new(); bx.size = size; var cs := CollisionShape3D.new(); cs.shape = bx; cs.transform = Transform3D(turned, mid); body.add_child(cs)
+			if y0 < 0.1:
+				for s in [-0.5, 0.5]:
+					var p: Array = [Vector3(-0.5, -0.5, s), Vector3(0.5, -0.5, s), Vector3(0.5, 0.5, s), Vector3(-0.5, 0.5, s)].map(func(v): return mid + turned * (v * size))
+					for k in [0, 1, 2, 0, 2, 3]: walk.append(p[k])
+				for s in [-0.5, 0.5]:
+					var p: Array = [Vector3(s, -0.5, -0.5), Vector3(s, -0.5, 0.5), Vector3(s, 0.5, 0.5), Vector3(s, 0.5, -0.5)].map(func(v): return mid + turned * (v * size))
+					for k in [0, 1, 2, 0, 2, 3]: walk.append(p[k])
+			if Fx.off: continue
+			var mi := _box(size, "rock_side_4", mid, HALL); mi.basis = turned
+	if Fx.off: return
+	for o in d[5]:   # a heavy frame round each opening, lit from inside the stone
+		if o[0] < 0.0: continue
+		var w: float = o[1] - o[0]; var tall_: float = o[3] - o[2]; var c: Vector3 = a + along * (o[0] + o[1]) * 0.5; var red := Color(0.60, 0.27, 0.24)
+		for s in [-1, 1]:
+			var post := _box(Vector3(0.7, tall_ + 0.7, d[4] + 0.7), "gate_marble", c + along * s * (w * 0.5 + 0.3) + Vector3.UP * (o[2] + tall_ * 0.5 + 0.35), red); post.basis = turned
+			var strip := Fx.block(Vector3(w + 0.4, 0.12, 0.1), JADE, c + Vector3.UP * (o[3] + 0.3) + turned.z * s * (d[4] * 0.5 + 0.42), true); strip.basis = turned; add_child(strip)
+		var beam := _box(Vector3(w + 2.0, 0.8, d[4] + 0.8), "gate_marble", c + Vector3.UP * (o[3] + 0.75), red); beam.basis = turned
+		if o[2] > 0.1: var sill := _box(Vector3(w + 1.2, 0.35, d[4] + 0.6), "gate_marble", c + Vector3.UP * (o[2] - 0.1), red); sill.basis = turned
+
+func _roof(body: StaticBody3D) -> void:   # the great hall is closed: a vault in steps, each narrower and higher than the last
+	var k: Array = info.hall; var a := pos(k[0] - 2.5, k[1] - 1.5); var b := pos(k[2] + 1.5, k[3] + 1.5); var mid := (a + b) * 0.5
+	var bx := BoxShape3D.new(); bx.size = Vector3(b.x - a.x, 1.0, b.z - a.z); var cs := CollisionShape3D.new(); cs.shape = bx; cs.position = Vector3(mid.x, ROOF + 0.5, mid.z); body.add_child(cs)
+	if Fx.off: return
+	var red := HALL.darkened(0.2)
+	for i in 5:
+		var w := b.x - a.x - i * 9.0; var l := b.z - a.z - i * 9.0; var y := ROOF - 2.6 + i * 1.9; var deep_ := 5.2
+		for s in [-1, 1]:
+			for on: MeshInstance3D in [_box(Vector3(w, 1.9, deep_), "rock_side_4", Vector3(mid.x, y + 0.95, mid.z + s * (l - deep_) * 0.5), red.darkened(i * 0.05)), _box(Vector3(deep_, 1.9, l - 1.0), "rock_side_4", Vector3(mid.x + s * (w - deep_) * 0.5, y + 0.94, mid.z), red.darkened(i * 0.05))]: on.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for on: MeshInstance3D in [Fx.block(Vector3(w - deep_ * 2.0, 0.14, 0.1), JADE, Vector3(mid.x, y + 0.3, mid.z + s * (l * 0.5 - deep_ - 0.02)), true), Fx.block(Vector3(0.1, 0.14, l - deep_ * 2.0), JADE, Vector3(mid.x + s * (w * 0.5 - deep_ - 0.02), y + 0.3, mid.z), true)]: add_child(on)
+	var top := _box(Vector3(b.x - a.x - 44.0, 1.0, b.z - a.z - 44.0), "rock_side_4", Vector3(mid.x, ROOF + 7.2, mid.z), red.darkened(0.3)); top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var throne := room_mid[0]; _put("skull", throne + Vector3(1.0, 10.2, 0), yaw_to(throne, points[1]), 7.0)   # the lord of the house looks down on the altar from over the defenders' door
+	var glow := OmniLight3D.new(); glow.position = throne + Vector3(-4.0, 11.0, 0); glow.omni_range = 14.0; glow.light_energy = 1.6; glow.light_color = JADE; add_child(glow)
+
 func floor_tex(c: int, r: int) -> String:
-	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3", "4"] else "hall_floor"
+	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3", "4", "5"] else "hall_floor"
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
 	if info.has("marks") and ch in [".", ","]: return "room_prison_fill" if ch == "." else "room_treasury"
@@ -294,7 +378,7 @@ func floor_tex(c: int, r: int) -> String:
 			return "room_statue_fill"
 		if ch == "S": return "room_dormitory"
 		if ch in ["1", "A"]: ch = "p"
-		if ch in ["3", "4"]: ch = "2"
+		if ch in ["3", "4", "5"]: ch = "2"
 		if DIR.has(ch): ch = "ramp"
 		var l: Array = theme.get(ch, theme["."])
 		return l[-1] if ch == "." and _edging(c, r) else l[0]
@@ -315,13 +399,13 @@ func floor_tex(c: int, r: int) -> String:
 	return "gate_marble" if _edging(c, r) else "room_statue_fill"
 
 func side_tex(c: int, r: int) -> String:
-	if _hall(c, r, 1) and at(c, r) in ["#", "2", "3", "4"]: return "hall_side"
+	if _hall(c, r, 1) and (at(c, r) in ["#", "2", "3", "4", "5"] or DIR.has(at(c, r))): return "hall_side"
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
 	if ch != "#":
 		if theme.low != "gate_marble": return theme.low
 		var o := Vector2i(c, r)   # the high galleries and the stairs up to them are built in courses, like the walls. Bare marble that size looks unfinished
 		while DIR.has(ch) and at(o.x, o.y) == ch: o += DIR[ch]
-		return theme.wall[0] if at(o.x, o.y) in ["2", "3", "4", "_"] else theme.low
+		return theme.wall[0] if at(o.x, o.y) in ["2", "3", "4", "5", "_"] else theme.low
 	match quarter(c, r):
 		1: return ["rock_side", "rock_side_2", "gold_side", "rock_side_3"][v % 4] if v != 2 or v % 3 == 0 else "rock_side"
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
@@ -393,7 +477,7 @@ void fragment(){ vec2 p = w.xz * 0.16; float a = n(p + vec2(TIME * 0.10, TIME * 
 func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if n.begins_with("deep"): var d := ShaderMaterial.new(); d.shader = Fx._shader("deep", DEEP); d.set_shader_parameter("col", info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]); return d
 	if n.begins_with("rim"): var e := StandardMaterial3D.new(); var rc: Color = info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]; e.albedo_color = rc.lightened(0.15); e.emission_enabled = true; e.emission = rc; e.emission_energy_multiplier = 0.55; e.roughness = 0.6; return e   # the lip of a chasm glows, so you know where not to step
-	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", Color(1.12, 0.66, 0.58)), "hall_floor": mat("room_treasury", Color(0.50, 0.38, 0.36)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
+	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", HALL), "hall_floor": mat("room_treasury", Color(0.52, 0.44, 0.42)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
 	var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 	if n.begins_with("water"):
 		var wc := Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]))
@@ -405,15 +489,15 @@ var wedges: Array = []            # slanted pieces laid into the corners of a st
 var covered := {}                 # [cell, side] -> hidden behind one of them
 func _smooth() -> void:   # a wall, a ledge or a cliff drawn in steps becomes one straight slant from corner to corner
 	var used := {}
-	for kind in [["#", "."], ["#", "_"], ["2", "."], ["2", "p"], [".", "_"], ["p", "."]]:   # what stands, and what it stands in
+	for kind in [["#", "."], ["#", "_"], ["II", "#"], ["III", "II"], ["IIII", "III"], ["2", "."], ["2", "p"], [".", "_"], ["p", "."]]:   # what stands, and what it stands in
 		for r in rows: for c in cols:
-			if at(c, r) != kind[1]: continue
+			if _kin(c, r) != kind[1]: continue
 			for sx in [-1, 1]: for sz in [-1, 1]:
 				var o := Vector2i(c, r); var dx := Vector2i(sx, 0); var dz := Vector2i(0, sz)
-				if at(c + sx, r) != kind[0] or at(c, r + sz) != kind[0] or at(c + sx, r + sz) not in [kind[0], "#"]: continue
+				if _kin(c + sx, r) != kind[0] or _kin(c, r + sz) != kind[0] or _kin(c + sx, r + sz) not in [kind[0], "#", "II", "III", "IIII"]: continue
 				var a := _leg(o, -dx, dz, kind); var b := _leg(o, -dz, dx, kind)
 				if a == 0 or b == 0: continue
-				if not (mini(a, b) == 1 and maxi(a, b) <= 4 or a == 2 and b == 2 and at(c - sx, r - sz) == kind[1]): a = 1; b = 1
+				if not (mini(a, b) == 1 and maxi(a, b) <= 4 or a == 2 and b == 2 and _kin(c - sx, r - sz) == kind[1]): a = 1; b = 1
 				var mine := []
 				for i in a: mine.append(o - dx * i)
 				for i in b: mine.append(o - dz * i)
@@ -427,23 +511,23 @@ func _smooth() -> void:   # a wall, a ledge or a cliff drawn in steps becomes on
 func _leg(o: Vector2i, step: Vector2i, wall: Vector2i, kind: Array) -> int:   # how far the edge runs before it turns away. 0 when it runs into something else
 	for i in 9:
 		var x := o + step * i
-		if at(x.x + wall.x, x.y + wall.y) != kind[0]: return i
-		if at(x.x, x.y) != kind[1]: return 0 if i < 2 else 9
+		if _kin(x.x + wall.x, x.y + wall.y) != kind[0]: return i
+		if _kin(x.x, x.y) != kind[1]: return 0 if i < 2 else 9
 	return 9
 
 func _lay(w: Dictionary, st: Dictionary, solid: PackedVector3Array, walk: PackedVector3Array) -> void:
-	var o: Vector2i = w.of; var up: float = {"#": tall, "p": 0.012}.get(w.kind[0], LEVEL.get(w.kind[0], 0.0)); var lift := Vector3.UP * up
-	var p: Vector3 = w.p + lift; var a: Vector3 = w.a + lift; var b: Vector3 = w.b + lift; var top := top_tex(o.x, o.y) if w.kind[0] == "#" else floor_tex(o.x, o.y)
+	var o: Vector2i = w.of; var wall_: bool = w.kind[0] in ["#", "II", "III", "IIII"]; var up: float = _top(o.x, o.y) if wall_ else 0.012 if w.kind[0] == "p" else LEVEL.get(w.kind[0], 0.0); var lift := Vector3.UP * up
+	var p: Vector3 = w.p + lift; var a: Vector3 = w.a + lift; var b: Vector3 = w.b + lift; var top := top_tex(o.x, o.y) if wall_ else floor_tex(o.x, o.y)
 	_quad(st, top, [p, a, b, b], [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [1.0, 1.0, 1.0, 1.0])
 	if w.kind[0] == "p": return
-	var low := Vector3.DOWN * (up - (PIT if w.kind[1] == "_" else 0.0)); var d := _dark(low.y + up); var out: Vector3 = w.out
+	var low := Vector3.DOWN * (up - (PIT if w.kind[1] == "_" else _top(w.cell.x, w.cell.y) if w.kind[1] in ["#", "II", "III"] else 0.0)); var d := _dark(low.y + up); var out: Vector3 = w.out
 	var side := side_tex(o.x, o.y); var along := Vector3.UP.cross(out); var q := [a, b, b + low, a + low]; var shade := [1.0, 1.0, d, d]
 	if not st.has(side): st[side] = SurfaceTool.new(); st[side].begin(Mesh.PRIMITIVE_TRIANGLES)
 	var order := [0, 1, 2, 0, 2, 3]
 	if (b - a).cross(low).dot(out) > 0.0: order.reverse()
 	for i in order: st[side].set_normal(out); st[side].set_color(Color(shade[i], shade[i], shade[i])); st[side].set_uv(Vector2(along.dot(q[i]), 100.0)); st[side].add_vertex(q[i])
 	for t in [p, a, b, a, b, b + low, a, b + low, a + low]: solid.append(t); walk.append(t)
-	if w.kind[0] == "#": return
+	if wall_: return
 	var flip := (b - a).cross(Vector3.UP).dot(out) < 0.0
 	_trim(st, "rim%d" % (0 if _early(o.x) else 1) if w.kind[1] == "_" else "gate_marble", LIP, a if flip else b, b if flip else a, out, [0.0, 0.0], [false, false])
 
@@ -559,13 +643,15 @@ func _mesh() -> void:
 	for r in rows:
 		for c in cols:
 			if at(c, r) in ["c", "T"]:
-				var bx := BoxShape3D.new(); bx.size = Vector3(1.3, 6, 1.3) if at(c, r) == "c" else Vector3(1.8, 5, 1.8)
+				var bx := BoxShape3D.new(); bx.size = Vector3(1.5, ROOF, 1.5) if at(c, r) == "c" and info.get("smooth", false) and _hall(c, r) else Vector3(4.2, 12, 4.2) if at(c, r) == "T" and info.get("smooth", false) else Vector3(1.3, 6, 1.3) if at(c, r) == "c" else Vector3(1.8, 5, 1.8)
 				var c2 := CollisionShape3D.new(); c2.shape = bx; c2.position = pos(c, r, bx.size.y * 0.5); body.add_child(c2)
 				var k := bx.size.x * 0.5; var o := pos(c, r)
 				for f in [[Vector3(-k, 0, -k), Vector3(k, 0, -k)], [Vector3(k, 0, -k), Vector3(k, 0, k)], [Vector3(k, 0, k), Vector3(-k, 0, k)], [Vector3(-k, 0, k), Vector3(-k, 0, -k)]]:
 					var u := Vector3.UP * 5
 					walk.append_array([o + f[0] + u, o + f[1] + u, o + f[1], o + f[0] + u, o + f[1], o + f[0]])
 	for d in info.get("decks", []): _deck(d, solid, walk)
+	for d in info.get("screens", []): _screen(d, body, walk)
+	if info.get("smooth", false) and info.has("hall"): _roof(body)
 	_nav(walk)
 
 func _nav(tris: PackedVector3Array) -> void:
@@ -621,6 +707,7 @@ func _props() -> void:
 			var p := pos(c, r)
 			match at(c, r):
 				"c":
+					if info.get("smooth", false) and _hall(c, r): _giant(p); continue
 					var own := Art.prop("column")
 					if own: own.position = p; add_child(own); continue
 					match info.get("theme"):
@@ -638,11 +725,12 @@ func _props() -> void:
 					if not Fx.off:
 						var up := Fx.vapour(0.8, Color(0.8, 1, 0.95), 3.4); up.position = p; add_child(up); add_child(Fx.shaft(p, 0.75, 3.6))
 				"T":   # a statue of the side's patron
-					_box(Vector3(1.9, 1.1, 1.9), "gate_marble", p + Vector3.UP * 0.55)
+					var big := 2.3 if info.get("smooth", false) else 1.0   # on the grand maps they tower
+					_box(Vector3(1.9, 1.1, 1.9) * Vector3(big, big if big == 1.0 else 1.6, big), "gate_marble", p + Vector3.UP * 0.55 * (big if big == 1.0 else 1.6))
 					var s := Art.model(theme.statues[0 if p.z > 0 else 1])
 					var own := Art.prop("statue_" + String(theme.statues[0 if p.z > 0 else 1]))   # drawn as a statue: it keeps its own paint and size
 					if own: s.queue_free(); own.position = p + Vector3.UP * 1.1; own.rotation.y = yaw_to(p, Vector3.ZERO); add_child(own); continue
-					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4); s.rotation.y = yaw_to(p, Vector3.ZERO)
+					s.position = p + Vector3.UP * 1.1 * (1.0 if big == 1.0 else 1.6); s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4) * big; s.rotation.y = yaw_to(p, Vector3.ZERO)
 					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.6, 0.59, 0.57); stone.roughness = 0.9; stone.rim_enabled = true; stone.rim = 0.3
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 						var was := x.mesh.surface_get_material(0) as StandardMaterial3D if x.mesh.get_surface_count() == 1 else null
@@ -683,9 +771,17 @@ func _props() -> void:
 		var out := (Vector3.ZERO - room_mid[k]) * Vector3(1, 0, 1)
 		var l := OmniLight3D.new(); l.position = room_mid[k] + Vector3.UP * 3.5; l.omni_range = 10.0; l.light_energy = 0.7; l.light_color = Color(1, 0.85, 0.6); add_child(l)
 
+func _giant(p: Vector3) -> void:   # a pillar as thick as a hut, from the floor of the hall to its roof
+	var red := Color(0.60, 0.27, 0.24); var high := ROOF - 2.6
+	for x in [[2.1, 0.0, 0.7], [1.8, 0.7, 0.5], [1.8, high - 1.7, 0.5], [2.3, high - 1.2, 0.6], [2.9, high - 0.6, 0.7]]: _box(Vector3(x[0], x[2], x[0]), "gate_marble", p + Vector3.UP * (x[1] + x[2] * 0.5), red)
+	_box(Vector3(1.5, high - 2.8, 1.5), "rock_side_4", p + Vector3.UP * high * 0.5, HALL)
+	for y in [3.0, 6.4, 9.8]:
+		_box(Vector3(1.72, 0.5, 1.72), "gate_marble", p + Vector3.UP * y, red); add_child(Fx.block(Vector3(1.62, 0.1, 1.62), JADE, p + Vector3.UP * (y + 0.32), true))
+
 func _tree() -> void:   # the world ash stands over the middle altar on four great roots that rest on the inner walls
 	_put("ash", Vector3.ZERO)
 
+const HALL := Color(1.16, 0.90, 0.76)   # warm stone. Red is kept for the timber, so foes and their outlines stay the reddest thing in the room
 const JADE := Color(0.42, 1.0, 0.68)
 func _maw(p: Vector3, k: float, way: float) -> void:   # you walk into Xibalba between its teeth. The upper jaw stops shots and flyers, the way below is clear
 	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(6.4, 5.2, 4.2) * k; cs.shape = bx; cs.position = p + Vector3.UP * 6.9 * k; cs.rotation.y = way; body.add_child(cs)
@@ -707,9 +803,10 @@ func _houses() -> void:   # blocks that stand by themselves become houses of the
 		var w := hi.x - lo.x + 1; var l := hi.y - lo.y + 1
 		if n != w * l or w < 3 or l < 3 or w > 12 or l > 12: continue
 		var mid := pos((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, tall); var size := Vector3(w * T, 0, l * T); var red := Color(0.62, 0.3, 0.3)
-		for k in 3: _solid(Round.box(Vector3(size.x - 0.6 - k * 1.5, 0.9, size.z - 0.6 - k * 1.5), 0.25), "gate_marble", mid + Vector3.UP * (0.45 + k * 0.85), red.lerp(Color(0.5, 0.42, 0.5), k * 0.4))
+		var plain: bool = not info.get("smooth", false)
+		if plain: for k in 3: _solid(Round.box(Vector3(size.x - 0.6 - k * 1.5, 0.9, size.z - 0.6 - k * 1.5), 0.25), "gate_marble", mid + Vector3.UP * (0.45 + k * 0.85), red.lerp(Color(0.5, 0.42, 0.5), k * 0.4))
 		var long := size.x >= size.z; var comb := Vector3(size.x - 5.0, 2.4, 0.7) if long else Vector3(0.7, 2.4, size.z - 5.0)
-		_solid(Round.box(comb.max(Vector3(0.7, 2.4, 0.7)), 0.3), "rock_side_4", mid + Vector3.UP * 3.7, Color(0.7, 0.6, 0.75)); _put("skull", mid + Vector3.UP * 5.4, 0.0, 1.5)
+		if plain: _solid(Round.box(comb.max(Vector3(0.7, 2.4, 0.7)), 0.3), "rock_side_4", mid + Vector3.UP * 3.7, Color(0.7, 0.6, 0.75)); _put("skull", mid + Vector3.UP * 5.4, 0.0, 1.5 if plain else 0.01)
 		for s in [-1, 1]:
 			for on_x in [true, false]:
 				var out := Vector3(s, 0, 0) if on_x else Vector3(0, 0, s); var half: float = (size.x if on_x else size.z) * 0.5
@@ -720,7 +817,7 @@ func _houses() -> void:   # blocks that stand by themselves become houses of the
 				add_child(Fx.block(Vector3(2.4, 0.22, 2.4) * along, JADE, base + Vector3.UP * 3.7 + out * 0.02, true))
 
 func _great_house() -> void:   # open rafters over the lords' own hall, with green fire hanging from them
-	var k: Array = info.hall; var a := pos(k[0], k[1]); var b := pos(k[2], k[3]); var mid := (a + b) * 0.5; var red := Color(0.7, 0.26, 0.24)
+	var k: Array = info.hall; var a := pos(k[0], k[1]); var b := pos(k[2], k[3]); var mid := (a + b) * 0.5; var red := Color(0.56, 0.24, 0.21); var tall := ROOF - 5.4 if info.get("smooth", false) else Arena.tall
 	for i in 6:
 		var x := lerpf(a.x, b.x, (i + 0.5) / 6.0)
 		_solid(Round.box(Vector3(1.1, 1.3, b.z - a.z + 5.0), 0.2), "gate_marble", Vector3(x, tall + 2.4, mid.z), red)
@@ -768,7 +865,7 @@ func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' p
 			elif at(c, r) == "#" and r0.randf() < 0.13:   # skulls along the tops of the walls, looking down at the road
 				for d: Vector2i in DIR.values():
 					if at(c + d.x, r + d.y) in ["#", "S"]: continue
-					var big := r0.randf_range(0.8, 1.3); _put("skull", p + Vector3(d.x * 0.35, tall + 0.52 * big, d.y * 0.35), yaw_to(Vector3.ZERO, Vector3(d.x, 0, d.y)) + r0.randf_range(-0.4, 0.4), big); break
+					var big := r0.randf_range(0.8, 1.3); _put("skull", p + Vector3(d.x * 0.35, _top(c, r) + 0.52 * big, d.y * 0.35), yaw_to(Vector3.ZERO, Vector3(d.x, 0, d.y)) + r0.randf_range(-0.4, 0.4), big); break
 			elif at(c, r) == "c" or at(c, r) == "T":
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.2; l.omni_range = 9.0; l.light_energy = 1.2; l.light_color = JADE; add_child(l)
 	for i in 3: var b := Bats.new(); b.position = Vector3(r0.randf_range(-12, 12), 13.0 + i * 3.0, from * (0.7 - i * 0.65)); add_child(b)

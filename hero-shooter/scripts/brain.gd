@@ -160,10 +160,10 @@ func _pick_way() -> void:
 	if f.team == m.attack:
 		var all: Array = m.arena.info.ways[m.point]
 		var pick := 0 if f.d.role != "Damage" or rng.randf() < 0.4 else rng.randi_range(1, all.size() - 1)   # the tank and the healers take the gate, the others often go round
-		for c in all[pick]: way_in.append(m.arena.floor_at(m.arena.pos(c[0], c[1], 6.0)))
+		for c in all[pick]: way_in.append(m.arena.floor_at(m.arena.pos(c[0], c[1], 9.0)))
 	else:
 		var all: Array = m.arena.info.hold[m.point]; var i := m.slot_of(f) % all.size()
-		way_in = [m.arena.floor_at(m.arena.pos(all[i][0], all[i][1], 6.0))]
+		way_in = [m.arena.floor_at(m.arena.pos(all[i][0], all[i][1], 9.0))]
 
 func _steer(dt: float) -> void:
 	var c := f.cmd
