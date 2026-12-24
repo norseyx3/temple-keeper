@@ -84,27 +84,61 @@ func _home(side: String) -> void:   # the room a side starts in: its own floor, 
 		for q: Array in [[size, 0.34], [size * Vector3(1, 0.24, 1) + Vector3(0.16, 0, 0.16), 0.82]]: var mi := MeshInstance3D.new(); mi.mesh = Fx.pebble(q[0]); mi.material_override = stone; mi.position = Vector3(mid.x, q[1], mid.y); add_child(mi)
 	_lay_flat(poly, 0.008, Surface.mat(look.home, look.floor_tint, {"quiet": 0.65 if Settings.calm else 0.35, "depth": 0.6})); _trim(rims(poly), [[0.13, 0.008], [0.09, 0.02], [-0.09, 0.02], [-0.13, 0.008]])
 
-## The arena is flat. A wall or column sinks into the floor while it would hide someone you can see, so nobody ever seems to stand on it.
-const STUB := 0.14                 # what is left standing
-var blocks: Array = []            # {node, spots, wide, high, t}: walls that touch are one block
+## Walls and columns always stand. One turns a little see-through while it covers you, or ground that you can see, and for nothing else:
+## a wall that faded for a foe out of sight would give them away.
+const THIN := 0.5                 # how much of it is left then
+var blocks: Array = []            # {node, spots, wide, high, stay, a, skins, floor}: walls that touch are one block
 var of_cell := {}
-func _tall(mi: MeshInstance3D, to: Node3D, m: ShaderMaterial) -> void:   # the shadow stays where it was
+var turn_ := 0
+static var clear_: Shader
+static func _see_through(m: Material) -> Material:   # the same surface, but it can fade
+	if m is ShaderMaterial:
+		if clear_ == null: clear_ = Shader.new(); clear_.code = (m as ShaderMaterial).shader.code.replace("render_mode ", "render_mode depth_draw_never, ").replace("void vertex()", "uniform float thin = 1.0;\nvoid vertex()").replace("ALBEDO = c;", "ALBEDO = c; ALPHA = thin;")
+		var o := m.duplicate() as ShaderMaterial; o.shader = clear_; return o
+	var s := m.duplicate() as BaseMaterial3D; s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; return s
+func _tall(mi: MeshInstance3D, to: Node3D, m: ShaderMaterial) -> void:   # its shadow never fades
 	var sh := mi.duplicate() as MeshInstance3D; sh.material_override = null; sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; add_child(sh); sh.position += to.position
 	mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; to.add_child(mi)
 func _block(spots: Array, wide: float, high: float) -> Node3D:
-	var n := Node3D.new(); add_child(n); blocks.append({"node": n, "spots": spots, "wide": wide, "high": high, "t": 0.0}); return n
+	var n := Node3D.new(); add_child(n); var floor_ := []
+	for q: Vector2 in spots: for x: float in [-0.7, 0.0, 0.7]: for z: float in [0.5, 1.4]:
+		var p := q + Vector2(x * wide, -wide - z); if not map.blocked(p, 0.1): floor_.append(p)
+	blocks.append({"node": n, "spots": spots, "wide": wide, "high": high, "stay": 0.0, "a": 1.0, "skins": [], "floor": floor_}); return n
 func hides(x: Dictionary, at: Vector3, eye: Vector3) -> bool:   # does it stand between the camera and any part of a champion here?
 	for up: float in [0.05, 0.9, 1.9]:
 		var from := at + Vector3.UP * up; var way := (eye - from).normalized()
 		for k in 9:
 			var p := from + way * (0.2 + k * 0.4)
 			if p.y > x.high: break
-			for q: Vector2 in x.spots: if absf(p.x - q.x) < x.wide + 0.4 and absf(p.z - q.y) < x.wide + 0.1: return true
+			for q: Vector2 in x.spots: if absf(p.x - q.x) < x.wide + 0.1 and absf(p.z - q.y) < x.wide + 0.1: return true
 	return false
-func part(cam: Camera3D, men: Array, dt: float) -> void:
-	for x in blocks:
-		x.t = 0.25 if men.any(func(f): return hides(x, Vector3(f.global_position.x, 0, f.global_position.z), cam.global_position)) else x.t - dt
-		x.node.position.y = move_toward(x.node.position.y, STUB - x.high if x.t > 0.0 else 0.0, dt * x.high * 7.0)
+func _covers(x: Dictionary, lit: Callable) -> bool:   # is there ground behind it that the player can see?
+	var n := 0
+	for p: Vector2 in x.floor:
+		if lit.call(p): n += 1
+		if n >= 2: return true
+	return false
+func _skins(x: Dictionary) -> void:   # made when a block first fades: [mesh, surface or -1, as it is, see-through]
+	for mi: MeshInstance3D in x.node.find_children("*", "MeshInstance3D", true, false):
+		if mi.material_override: x.skins.append([mi, -1, mi.material_override, _see_through(mi.material_override)])
+		else: for k in mi.mesh.get_surface_count(): if mi.get_active_material(k): x.skins.append([mi, k, mi.get_surface_override_material(k), _see_through(mi.get_active_material(k))])
+## men: whom the picture must not hide (you, and foes you can see). lit: can the player see this spot?
+func part(cam: Camera3D, men: Array, lit: Callable, dt: float) -> void:
+	turn_ = (turn_ + 1) % 5   # each block is looked at every fifth picture, so the work is spread
+	for i in blocks.size():
+		var x: Dictionary = blocks[i]; x.stay -= dt
+		if i % 5 == turn_ and (men.any(func(f): return hides(x, Vector3(f.global_position.x, 0, f.global_position.z), cam.global_position)) or lit.is_valid() and _covers(x, lit)): x.stay = 0.3   # so it doesn't flicker while you look about
+		var to := THIN if x.stay > 0.0 else 1.0
+		if x.a == to: continue
+		if x.skins.is_empty(): _skins(x)
+		var was: float = x.a; x.a = move_toward(was, to, dt * 3.5)
+		for s in x.skins:
+			if s[3] is ShaderMaterial: s[3].set_shader_parameter("thin", x.a)
+			else: s[3].albedo_color.a = x.a
+			if (was == 1.0) != (x.a == 1.0):
+				var m: Material = s[2] if x.a == 1.0 else s[3]
+				if s[1] < 0: s[0].material_override = m
+				else: s[0].set_surface_override_material(s[1], m)
 
 const SIDES := [[Vector2i(0, 1), Vector2(-1, 1), Vector2(1, 1)], [Vector2i(0, -1), Vector2(1, -1), Vector2(-1, -1)], [Vector2i(1, 0), Vector2(1, 1), Vector2(1, -1)], [Vector2i(-1, 0), Vector2(-1, -1), Vector2(-1, 1)]]
 func _box(c: int, r: int, p: Vector2) -> void:

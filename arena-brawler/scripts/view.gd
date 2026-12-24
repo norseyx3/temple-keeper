@@ -91,7 +91,7 @@ func _look(dt: float) -> void:   # who is in sight
 		var on := sees(b); f.visible = on
 		if on or sim.state != Sim.FIGHT: life[b.id] = b.hp / b.max_hp
 	if fog: fog.look(sim, sim.eyes(sim.bodies[me]), men)
-	arena.part(cam, men.filter(func(f): return f.visible and f.b.alive), dt)
+	arena.part(cam, men.filter(func(f): return f.visible and f.b.alive and (me < 0 or f.b.id == me or f.foe)), lit if me >= 0 else Callable(), dt)
 func side() -> int: return sim.bodies[me].team if me >= 0 else 0
 func kin(team: int) -> bool: return team == side()
 func team_col(team: int) -> Color: return KIN if kin(team) else FOE

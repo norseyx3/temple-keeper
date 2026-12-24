@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -100,6 +100,15 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
 
+func _walls() -> void:   # they always stand, and fade only for what the player can see
+	var av := ArenaView.new(); root.add_child(av); av.build(MapData.new("olympus")); var cam := Camera3D.new(); root.add_child(cam)
+	var x: Dictionary = av.blocks.filter(func(b): return not b.floor.is_empty())[0]
+	var go := func(men: Array, lit: Callable): for i in 60: av.part(cam, men, lit, 1.0 / 60)
+	go.call([], func(_p): return false); ok(av.blocks.all(func(b): return b.a == 1.0), "a wall fades though nothing in sight is behind it")
+	go.call([], func(q): return q in x.floor); ok(is_equal_approx(x.a, ArenaView.THIN) and x.node.position.y == 0.0, "a wall doesn't fade for ground in sight")
+	go.call([], func(_p): return false); ok(x.a == 1.0 and x.skins.all(func(s): return s[1] >= 0 or s[0].material_override == s[2]), "a wall doesn't come back")
+	var q0: Vector2 = x.spots[0]; var eye := Vector3(q0.x, 15, q0.y + 9)
+	ok(av.hides(x, Vector3(q0.x, 0, q0.y - x.wide - 0.5), eye) and not av.hides(x, Vector3(q0.x, 0, q0.y + x.wide + 0.5), eye), "a wall doesn't know who is behind it"); cam.free(); av.free()
 func _ground() -> void:   # fair ground, rooms that hide each other, and what an altar gives
 	for id in MapData.ALL:
 		var m := MapData.new(id); ok(m.altars.size() == 2 and m.spawns[0].size() == 9 and m.spawns[1].size() == 9, id + ": altars or rooms are missing")
