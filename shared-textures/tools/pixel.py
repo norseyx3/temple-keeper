@@ -78,6 +78,35 @@ def boulder():
     return a
 for n, f in (("trap_spikes", spikes), ("trap_fire", fire), ("trap_gaze", gaze), ("trap_boulder", boulder)): f().save(f"{out}/tiles/{n}.png")
 
+# ---- effects: the bolt (32 x 256, see-through) and statue stone (32 x 32, repeats)
+os.makedirs(f"{out}/effects", exist_ok=True)
+def bolt():
+    a = Image.new("RGBA", (32, 256)); p = a.load(); g = np.random.default_rng(4); x = 16.0; cells = {}
+    def run(x, y, end, wide, slope):
+        while y < end:
+            n = int(g.integers(7, 17)); s = slope * g.uniform(0.35, 1.0); slope = -slope
+            if not 5 < x + s * n < 26: s = -s
+            for _ in range(n):
+                if y >= end: break
+                for k in range(-wide, wide + 1): cells[(int(round(x)) + k, y)] = max(cells.get((int(round(x)) + k, y), 0), 3 if k == 0 else 2)
+                x += s; y += 1
+            if wide and g.random() < 0.55 and y < end - 30: run(x, y, y + int(g.integers(12, 26)), 0, g.choice([-1, 1]) * 0.9)
+    run(x, 0, 256, 1, 0.7)
+    for (cx, cy), v in list(cells.items()):
+        for ox in (-1, 0, 1):
+            q = (cx + ox, cy)
+            if q not in cells: cells[q] = 1
+    for (cx, cy), v in cells.items():
+        if 0 <= cx < 32 and 0 <= cy < 256: p[cx, cy] = {1: C["c"] + (150,), 2: C["y"] + (255,), 3: (255, 252, 236, 255)}[v]
+    return a
+def stone_():
+    a = Image.new("RGB", (32, 32)); p = a.load(); g = np.random.default_rng(9); f = np.fft.rfft2(g.standard_normal((32, 32))); k = np.fft.fftfreq(32)[:, None] ** 2 + np.fft.rfftfreq(32)[None] ** 2
+    v = np.fft.irfft2(f * np.exp(-k * 90), s=(32, 32)); v = (v - v.mean()) / v.std()
+    for y in range(32):
+        for x in range(32): p[x, y] = rgb("918d71") if v[y, x] < -1.1 else rgb("a5a186") if v[y, x] < 0.1 else C["m"] if v[y, x] < 1.5 else rgb("c6c2a9")
+    return a
+bolt().save(f"{out}/effects/lightning.png"); stone_().save(f"{out}/effects/stone.png")
+
 # ---- icons: up to 14 x 14, the dark outline is added round them
 ICONS = {}
 for block in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons.txt")).read().split("\n\n"):

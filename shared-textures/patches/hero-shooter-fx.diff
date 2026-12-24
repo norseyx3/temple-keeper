@@ -1,0 +1,65 @@
+diff --git a/hero-shooter/scripts/fx.gd b/hero-shooter/scripts/fx.gd
+index 8dad85e..cfa47b4 100644
+--- a/hero-shooter/scripts/fx.gd
++++ b/hero-shooter/scripts/fx.gd
+@@ -281,43 +281,31 @@ static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+ # --- particles ---
+ static func put(m: Node3D, n: Node3D, at: Vector3) -> void:   # into the world, where it belongs from its very first frame. The engine's smoothing would drag it in from the middle of the map
+ 	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; m.add_child(n); n.global_position = at
+-static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
++static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13, pic := "fx_spark") -> void:
+ 	if off: return
+ 	var eye := m.get_viewport().get_camera_3d()
+ 	if eye and eye.global_position.distance_to(at) < 1.3: return   # never in my own face
+-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size * 0.8; b.material = glow(c, 0.8); p.mesh = b
+-	p.amount = maxi(4, int(n * 0.6)); p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
+-	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
+-	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
++	var p := Effect.burst(pic, c, maxi(4, int(n * 0.6)), speed, size * 2.6, 0.6)
+ 	put(m, p, at); p.emitting = true
+ 	p.finished.connect(p.queue_free)
+ static func _dust(m: Node3D, at: Vector3, r: float, n := 14) -> void:   # kicked up off the floor, outwards. Every screen makes its own
+ 	if off: return
+-	for i in n:
+-		var a := TAU * (i + randf() * 0.7) / n; var out := Vector3(cos(a), 0, sin(a)); var big := randf_range(0.14, 0.3)
+-		var b := block(Vector3.ONE * big, Color(0.84, 0.79, 0.69).darkened(randf() * 0.2), at); put(m, b, at + out * r * 0.3 + Vector3.UP * big * 0.5); b.rotation = Vector3(randf(), randf(), randf()) * TAU
+-		var t := b.create_tween().set_parallel(); var far := r * randf_range(0.7, 1.2); var secs := randf_range(0.35, 0.6)
+-		t.tween_property(b, "position", at + out * far + Vector3.UP * randf_range(0.15, 0.6), secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+-		t.tween_property(b, "scale", Vector3.ONE * 0.05, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.chain().tween_callback(b.queue_free)
++	var p := Effect.smoke(0.9, Color(0.84, 0.79, 0.69, 0.85), n); p.direction = Vector3.RIGHT; p.flatness = 1.0; p.spread = 180.0; p.initial_velocity_min = r * 1.2; p.initial_velocity_max = r * 2.4; p.damping_min = r * 2.0; p.damping_max = r * 2.5; put(m, p, at + Vector3.UP * 0.3); p.finished.connect(p.queue_free)
+ static func _spark(m: Node3D, at: Vector3, c: Color) -> void: _burst(m, at, c, 7, 3.0, 0.08)
+ static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
+-	_burst(m, at, c, n, speed, 0.16); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
++	_burst(m, at, c, n, speed, 0.16, "fx_petal"); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12, "fx_petal")
+ static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
+ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+ 	if off: return
+ 	_burst(m, at, c, 14, r * 3.0, 0.16)
+ 	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
+ 	if eye and eye.global_position.distance_to(at) < r + 1.5: return
+-	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
+-	mi.material_override = glow(c, 0.15); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+-	put(m, mi, at); mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
++	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
++	var puff := Effect.smoke(r * 0.8, c.lerp(Color(0.8, 0.78, 0.76), 0.5), 6); put(m, puff, at); puff.finished.connect(puff.queue_free)
+ static func fire() -> CPUParticles3D:
+-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
+-	p.amount = 28; p.lifetime = 0.9; p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 1.6; p.initial_velocity_max = 3.0; p.gravity = Vector3(0, 1.5, 0); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.05, 0.3)
+-	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
+-	return p
++	return Effect.fire(1.0)
+ static func fire_col(p: CPUParticles3D, c: Color) -> void:
+-	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
++	Effect.paint(p, c)
+ static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
+ 	if off: return Node3D.new()
+ 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.3; b.material = glow(c, 0.16); p.mesh = b
+@@ -327,7 +315,7 @@ static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
+ static func cloud(at: Vector3, c: Color) -> Node3D:
+ 	var n := Node3D.new(); n.position = at
+ 	if not off:
+-		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
++		for i in 3: var x := Effect.one("fx_cloud_%d" % (i + 1), Vector2(6.5, 3.2) * randf_range(0.7, 1.0), c.lightened(0.2)); x.position = Vector3(randf_range(-2, 2), randf_range(-0.4, 0.4), randf_range(-1, 1)); n.add_child(x)
+ 	return n
+ static func flowers(r: float, n: int, c: Color, lit := true) -> Node3D:   # the ones that only dress the map are not lit, so they never outshine a fighter
+ 	var o := Node3D.new()

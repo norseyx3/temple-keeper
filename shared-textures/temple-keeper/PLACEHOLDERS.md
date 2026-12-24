@@ -5,6 +5,7 @@ None of these replace anything Cinthia drew. Each one filled a gap where the gam
 | Files | Size | What it is |
 |---|---|---|
 | `tiles/trap_spikes.png`, `trap_fire.png`, `trap_gaze.png`, `trap_boulder.png` | 32x32 | Floors under the four traps, on slabs in the colours of `zeus_floor.png` |
+| `effects/lightning.png`, `stone.png` | 32x256, 32x32 | Zeus's bolt, and the stone of petrified Tidecallers |
 | `ui/panel.png`, `tooltip.png`, `frame.png` | 24x24 | Bronze frames for the side panel, tooltips and minimap |
 | `ui/button*.png`, `tab*.png` | 24x16 | Buttons and tabs in each state |
 | `ui/bar.png`, `bar_fill.png` | 16x8 | Progress bars |
