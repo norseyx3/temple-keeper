@@ -547,8 +547,14 @@ func _wind() -> void:   # streaks at the edge of the view when I move faster tha
 		var from := size.x * (0.4 + 0.22 * u)
 		draw_line(c + d * from, c + d * (from + size.x * (0.05 + 0.07 * u) * gust), Color(1, 1, 1, 0.6 * gust * sin(u * PI)), 2.5 + 2.5 * u)
 
+var ward_was := 0.0
+var glint := 0.0
 func _tint() -> void:   # the edges of the view: red for a blow, green for a friend's healing, a slow red beat when I am nearly gone. Under everything else on the screen
 	if soothe > 0.0 and sting < 0.3: _rim(Color(0.35, 1.0, 0.5, soothe * 0.24))
+	var over := f.ward   # a shield just gained glints once round the edge
+	if over > ward_was + 20.0: glint = 1.0
+	ward_was = over; glint = maxf(0.0, glint - get_process_delta_time() * 2.2)
+	if glint > 0.0 and f.alive: _rim(Color(0.72, 0.6, 1.0, glint * 0.55), true)
 	if sting > 0.0: _rim(Color(0.95, 0.1, 0.08, sting * 0.34))
 	var weak := 1.0 - f.hp / f.max_hp
 	if f.alive and weak > 0.6:

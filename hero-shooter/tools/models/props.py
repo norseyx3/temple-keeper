@@ -46,13 +46,13 @@ def skull(s):skull_(s)
 def spiral(c,r,turns=1.6,th=.32,flip=1,z=0):return curve([(c[0]+flip*math.cos(t)*r*(1-t/(turns*6.9)),c[1]+math.sin(t)*r*(1-t/(turns*6.9)),z) for t in np.linspace(0,turns*6.28,14)],[th]*14,3)
 @thing
 def stela(s):   # a carved stone with a skull on top
-    s.big=100;s.add("root","foot",rough(box((0,4,0),(13,4,13),1.6),.25,.3),(92,88,100),"stone",cell=.7)
-    slabs=[box((0,42,0),(9.6,34.5,7.6),2.)];s.add("root","stone",cut(rough(slabs[0],.3,.25,3),union([box((0,42,z*8.4),(7.6,31,1.3),1.) for z in(-1,1)],0),.5),(112,108,118),"stone",cell=.62,to=(74,68,86),fade=.5)
+    s.big=100;s.add("root","foot",rough(box((0,4,0),(13,4,13),1.6),.25,.3),(118,122,104),"stone",cell=.7)
+    slabs=[box((0,42,0),(9.6,34.5,7.6),2.)];s.add("root","stone",cut(rough(slabs[0],.3,.25,3),union([box((0,42,z*8.4),(7.6,31,1.3),1.) for z in(-1,1)],0),.5),(146,148,126),"stone",cell=.62,to=(92,104,84),fade=.5)
     G=[]
     for z in(-1,1):
         for i,y in enumerate((20,33,46,59)):G+= [moved(spiral((0,0),5.,1.4,.55,1 if i%2 else -1),(0,y,z*7.2))]
         G+=[box((x*6.4,42,z*7.),(.45,29,.5),.3) for x in(-1,1)]
-    s.add("root","marks",union(G,0),JADE,"glow",cell=.5);s.add("root","cap",rough(box((0,75.5,0),(12,2.4,10),1.2),.15,.3),(128,122,130),"stone",cell=.6);skull_(s,1.05,(0,87.4,0))
+    s.add("root","marks",union(G,0),JADE,"glow",cell=.5);s.add("root","cap",rough(box((0,75.5,0),(12,2.4,10),1.2),.15,.3),(150,150,130),"stone",cell=.6);skull_(s,1.05,(0,87.4,0))
 @thing
 def runestone(s):   # leaning a little, broken at the top
     s.big=120;b=box((0,38,0),(10.5,40,7.4),4.);b=both(b,half((.35,1,.1),74),1.);b=both(b,half((-1,.18,0),15.5),1.5);b=both(b,half((1,.12,.2),14),1.5)
@@ -135,11 +135,11 @@ def bloom_gold(s):bloom(s,(250,206,110),(224,140,70),7.)
 def bloom_white(s):bloom(s,(244,240,250),(186,180,214),9.)
 @thing
 def jaguar(s):   # the gate to Xibalba: an upper jaw with teeth over your head, thirteen metres wide
-    s.big=300;st=(96,92,104);R=lambda a,k=0:rough(a,.7,.07,k)
+    s.big=300;st=(132,128,102);R=lambda a,k=0:rough(a,.7,.07,k)
     head=union([box((0,118,0),(70,24,34),14),box((0,92,0),(48,10,33),7),ball((0,144,0),(56,22,34)),*[union([ball((x*54,122,z*22),(24,26,20)),box((0,106,z*34),(21,11,12),7),ball((x*18,100,z*36),(15,10,9))],6.) for x in(-1,1) for z in(-1,1)]],9.)
     eyes=union([ball((x*42,122,z*38),(17,11,10),(0,0,-x*z*0-x*12)) for x in(-1,1) for z in(-1,1)],0);nose=union([ball((x*8,106,z*47),(4.4,3.8,5)) for x in(-1,1) for z in(-1,1)],0)
-    s.add("root","head",R(cut(head,union([eyes,nose],0),2.)),st,"stone",cell=1.9,to=(66,56,78),fade=.4)
-    s.add("root","brows",R(union([curve([(x*20,128,z*42),(x*42,139,z*40),(x*64,130,z*32)],[5,6.5,4]) for x in(-1,1) for z in(-1,1)],0)),(120,114,122),"stone",cell=1.5)
+    s.add("root","head",R(cut(head,union([eyes,nose],0),2.)),st,"stone",cell=1.9,to=(82,90,68),fade=.4)
+    s.add("root","brows",R(union([curve([(x*20,128,z*42),(x*42,139,z*40),(x*64,130,z*32)],[5,6.5,4]) for x in(-1,1) for z in(-1,1)],0)),(160,152,120),"stone",cell=1.5)
     s.add("root","eyes",union([ball((x*41,121,z*33),(11,8,8)) for x in(-1,1) for z in(-1,1)],0),(255,190,84),"glow",cell=1.2);s.add("root","slits",union([ball((x*40,121,z*40.4),(2.2,7,2.)) for x in(-1,1) for z in(-1,1)],0),(50,16,28),"gloss",cell=.7)
     s.add("root","ears",R(union([union([ball((x*62,154,z*8),(15,17,8)) for x in(-1,1)],0) for z in(-1,1)],3.)),st,"stone",cell=1.8)
     s.add("root","spots",union([ring((x,y,z*k),r,1.4,(90,0,0)) for z in(-1,1) for x,y,k,r in((-66,112,37,5),(66,112,37,5),(-24,152,27,6),(24,152,27,6),(0,158,26,5),(-46,150,24,5),(46,150,24,5))],0),JADE,"glow",cell=.9)
@@ -180,6 +180,63 @@ def ash(s):   # the world tree: four roots that rest on the walls, a trunk, and 
         a=math.atan2(-15,-9)-k*math.pi/2
         for r,h in((29,38),(18,38.5),(22,41)):G.append(ball((math.cos(a+.6)*r*S,h*S,math.sin(a+.6)*r*S),(8,11,8)))
     s.add("root","fruit",union(G,0),(255,222,130),"glow",cell=3.)
+# ---------- the jungle of Xibalba ----------
+MOSS=(104,148,84);DEEPLEAF=(34,84,62);OLD=(150,150,132)
+@thing
+def bigleaf(s):   # broad leaves on stalks, up to the hip
+    s.big=100;L=[];V=[]
+    for i,a in enumerate(ang(7,.4)):
+        h=11+5*(i%3);r=7+3*((i*2)%3);x,z=math.sin(a),math.cos(a);V.append(curve([(0,0,0),(x*r*.4,h*.7,z*r*.4),(x*r,h,z*r)],[.7,.6,.5]))
+        leaf=union([ball((x*(r+4),h-1.2,z*(r+4)),(5.2,.7,7.4),(16,math.degrees(a),0)),ball((x*(r+9),h-3.6,z*(r+9)),(2.6,.55,4.4),(30,math.degrees(a),0))],1.6);L.append(leaf)
+    s.add("root","leaves",union(L,.1),(72,150,92),"cloth",cell=.6,to=(30,92,74),fade=.7);s.add("root","stalks",union(V,.4),(94,120,70),"wood",cell=.6)
+@thing
+def vine(s):   # hangs from the lip of a wall, four metres long, flat against -Z
+    s.big=160;R=np.random.RandomState(8);W=[];L=[]
+    for x,l in((-15,44),(-8,62),(0,36),(7,66),(14,50)):
+        P=[(x,1.,2.5),(x+R.randn()*.8,0.,-1.6)]+[(x+math.sin(j*1.3+x)*1.3,-l*j/4.,-1.4) for j in range(1,5)];W.append(curve(P,[.8]*5+[.4],4))
+        for j in range(int(l/4.6)):
+            y=-1.5-j*4.6;q=1 if j%2 else -1;L.append(ball((x+math.sin(-y/l*5.2+x)*1.3+q*2.1,y,-2.4),(2.7,2.1,.75),(0,0,q*34)))
+    for i in range(11):L.append(ball((-18+i*3.6,.6+R.rand(),-.8+R.randn()*.6),(3.4,2.2,2.8)))
+    s.add("root","stems",union(W,.3),(96,104,62),"wood",cell=.75);s.add("root","leaves",union(L,.3),(92,158,84),"cloth",cell=.75,to=(42,104,70),fade=.7)
+@thing
+def ceiba(s):   # the Maya world tree: a pale trunk on wall-like roots, a flat wide crown. Twenty metres tall
+    s.big=600;W=[tube((0,120,0),(-120,-90,-30,60,112),(30,21,15,13,16),(30,21,15,13,16),2.,wave=None)]
+    for i,a in enumerate(ang(6,.3)):
+        x,z=math.sin(a),math.cos(a);l=44+12*(i%2);W.append(curve([(x*8,62,z*8),(x*16,30,z*16),(x*30,9,z*30),(x*l,-2,z*l)],[7,7.5,6,3.4],5))
+        b=a+.5;x,z=math.sin(b),math.cos(b);W.append(curve([(x*4,205,z*4),(x*36,240,z*36),(x*82,256+6*(i%2),z*82)],[10,7,3.5],4))
+    s.add("root","bark",rough(union(W,9.),1.,.12),(150,146,124),"wood",cell=3.,to=(92,96,84),fade=.7)
+    R=np.random.RandomState(6);L=[ball((0,286,0),(64,24,64))]
+    for i,a in enumerate(ang(9)):k=84+10*(i%2);L.append(ball((math.sin(a)*k,258+10*(i%3),math.cos(a)*k),(40+6*(i%2),19,40+6*(i%2))))
+    s.add("root","leaves",rough(union(L,12.),3.4,.075,5),(86,150,86),"cloth",cell=3.6,to=(30,84,68),fade=.9)
+    s.add("root","creepers",union([curve([(math.sin(a)*k,246,math.cos(a)*k),(math.sin(a+.05)*k,246-l*.5,math.cos(a+.05)*k),(math.sin(a)*k,246-l,math.cos(a)*k)],[2.,1.6,1.],3) for a,k,l in((.2,70,70),(1.1,92,54),(1.9,60,90),(2.8,86,60),(3.7,74,84),(4.6,94,50),(5.5,66,76))],0),(84,132,74),"wood",cell=2.4)
+@thing
+def palm(s):   # the trunk, eight metres and leaning. Its leaves are drawn by scripts/jungle.gd
+    s.big=300;P=[(0,-4,0),(3,40,0),(9,84,2),(20,128,4)];s.add("root","trunk",rough(curve(P,[7,5,4.4,4.2],6),.5,.5),(150,126,96),"wood",cell=1.5,to=(98,88,72),fade=.6)
+    s.add("root","nuts",union([ball((20+math.sin(a)*6,122,4+math.cos(a)*6),(3.4,4.,3.4)) for a in ang(4)],0),(150,96,56),"wood",cell=1.)
+@thing
+def serpent_head(s):   # a feathered serpent of stone, as at the foot of the great stairs. Two metres long, looks along -Z
+    s.big=120;b=union([box((0,9,4),(9,8.4,12),3.),box((0,12.5,-12),(7.6,4.6,9),2.6),pair(ball((6.,17.6,-5),(3.4,3.2,4.6)))],2.4);jaw=box((0,3.2,-9),(7.,2.7,10.5),1.8)
+    s.add("root","stone",rough(cut(union([b,jaw],.6),box((0,7.2,-15),(9.4,1.9,10),1.),.5),.18,.35),OLD,"stone",cell=.62,to=(104,116,98),fade=.6)
+    s.add("root","ruff",rough(union([ball((math.sin(a)*13,11+math.cos(a)*12,12),(2.7,5.6,2.2),(0,0,-math.degrees(a))) for a in [(i-4)*.42 for i in range(9)]],.2),.12,.4),(96,150,122),"stone",cell=.6,to=(74,112,98),fade=.6)
+    s.add("root","fangs",pair(union([limb((5.6,9.,-19),(5.5,4.,-20),1.3,.3),limb((2.,9.,-20.4),(2.,5.2,-21),1.,.3),limb((5.9,8.8,-12),(5.9,5.6,-12.6),1.,.3)],0)),BONE,"gloss",cell=.45)
+    s.add("root","eyes",pair(ball((7.4,18.2,-7.4),(2.1,2.,2.6))),JADE,"glow",cell=.4);s.add("root","tongue",union([curve([(0,6.4,-12),(0,6.,-20),(1.8,2.,-25)],[1.3,1.2,.4]),curve([(0,6.4,-12),(0,6.,-20),(-1.8,2.,-25)],[1.3,1.2,.4])],.2),(176,84,64),"stone",cell=.5)
+@thing
+def sunstone(s):   # a carved wheel of the sun, four metres across, face along -Z
+    s.big=120;d=lambda r,h,z:disc((0,0,z),r,h,.4,(90,0,0));s.add("root","stone",rough(cut(d(32,2.4,0),union([ring((0,0,-2.8),R,.8,(90,0,0)) for R in(27.6,19.4,11.6)],0),.3),.14,.3),OLD,"stone",cell=.8,to=(112,118,100),fade=.5)
+    rays=union([both(moved(box((0,0,0),(3.2,5.4,1.),.4,(0,0,0)),(0,0,0)),half((1,.62,0),2.6),.2)],0)
+    G=[box((math.sin(a)*23.5,math.cos(a)*23.5,-2.6),(1.9,2.4,1.1),.5,(0,0,-math.degrees(a))) for a in ang(20)]+[limb((math.sin(a)*13.4,math.cos(a)*13.4,-2.6),(math.sin(a)*(19 if i%2 else 30),math.cos(a)*(19 if i%2 else 30),-2.4),2.5,.5) for i,a in enumerate(ang(8))]
+    s.add("root","signs",union(G,0),(196,170,104),"stone",cell=.62,to=(150,136,96),fade=.5)
+    s.add("root","face",cut(union([ball((0,0,-2.4),(9.4,9.6,3.4)),ball((0,-.6,-5.6),(1.6,2.6,1.6)),pair(ball((4.6,6.2,-4.8),(3.4,1.,1.2),(0,0,-10)))],.7),union([pair(ball((3.7,2.6,-6.),(2.,1.5,1.6))),ball((0,-5.,-5.6),(3.4,1.5,1.6))],0),.3),(184,164,112),"stone",cell=.5)
+    s.add("root","eyes",pair(ball((3.7,2.6,-4.5),(1.3,1.,.8))),JADE,"glow",cell=.4);s.add("root","tongue",ball((0,-7.4,-5.2),(1.5,3.2,.8)),(182,92,66),"stone",cell=.4)
+@thing
+def skullrack(s):   # a tzompantli: rows of skulls carved out of one wall. Four metres by two, face along -Z
+    s.big=200;s.add("root","stone",rough(union([box((0,16,2),(32,16,2.4),1.),box((0,1.6,0),(34,2.4,5),1.),box((0,32,0),(34,2.2,5),1.)]+[box((x,16,-.4),(1.4,15,1.6),.5) for x in(-31,-15.5,0,15.5,31)],.3),.16,.3),OLD,"stone",cell=.85,to=(100,112,96),fade=.6)
+    H=[];E=[]
+    for j,y in enumerate((9.4,23.4)):
+        for x in(-23.2,-7.8,7.8,23.2):
+            H.append(cut(union([ball((x,y+1.2,-1.),(5.2,4.8,4.4)),box((x,y-3.4,-2.2),(3.2,2.,2.6),1.)],1.2),union([ball((x-2.1,y+.8,-5.2),(1.6,1.5,2.)),ball((x+2.1,y+.8,-5.2),(1.6,1.5,2.)),ball((x,y-1.4,-5.2),(.7,.9,1.2))],0),.4))
+            E+=[ball((x+q*2.1,y+.8,-3.8),(.8,.8,.6)) for q in(-1,1)]
+    s.add("root","skulls",union(H,0),(206,196,166),"stone",cell=.6,to=(150,150,124),fade=.5);s.add("root","eyes",union(E,0),JADE,"glow",cell=.5)
 # ---------- seen from far off; drawn small and set down large ----------
 @thing
 def far_temple(s):   # 18 metres long when set down at size 1
@@ -433,8 +490,8 @@ def shot_serpent(s):   # Quetzalcoatl's own shape: open jaws, a ruff of plumes, 
     s.add("root","ruff",ruff(0,6,17,2.7,0),(236,84,82),"hair",cell=.6,to=(255,196,84),fade=.6);s.add("root","ruff_back",ruff(1,6,20,3.,3.),(64,210,150),"hair",cell=.6,to=(40,130,200),fade=.6)
     s.add("root","crest",union([ball((P[i][0],P[i][1]+W[i]+1.6,P[i][2]+2),(.8,3.6-.16*i,3.4),(-34,0,0)) for i in range(2,11)],.2),(255,204,92),"hair",cell=.6,to=(236,100,72),fade=.6)
 
-THIN={"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
-DETAIL={**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
+THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
+DETAIL={"ceiba":.3,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows
 COAT={**{n:"fur" for n in("body","legs","tail","chest")},**{n:"feather" for n in("feathers","vane","tip","ruff","ruff_back","crest")}}
 NOW=[""]
@@ -443,7 +500,7 @@ def make(n):
     import paint as Paint
     t=time.time();f=Fig();f.name=n;f.thin=.26;f.finish=finish;NOW[0]=n;ALL[n](f)
     lo=np.min([q[2].lo for q in f.parts],0);hi=np.max([q[2].hi for q in f.parts],0);wide=(hi-lo).max()
-    f.painted=True;f.pat=min(1.,(36/wide)**.62)*(.5 if n in("jungle","cypress","pine","ash") else 1.);f.top=max(hi[1],1.);f.thin=THIN.get(n,.13 if wide<24 else .26);Paint.SIZE=512 if wide<9 else 1024 if wide<90 else 2048
+    f.painted=True;f.pat=min(1.,(36/wide)**.62)*(.5 if n in("jungle","cypress","pine","ash","ceiba","palm") else 1.);f.top=max(hi[1],1.);f.thin=THIN.get(n,.13 if wide<24 else .26);Paint.SIZE=512 if wide<9 else 1024 if wide<90 else 2048
     k=f.save(os.path.join(OUT,n+".glb"),DETAIL.get(n,1. if wide<40 else .7));return "%-14s %7d triangles %5.1f s"%(n,k,time.time()-t)
 if __name__=="__main__":
     names=sys.argv[1:] or list(ALL)

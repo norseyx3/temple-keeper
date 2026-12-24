@@ -25,6 +25,9 @@ uniform sampler2D mark : source_color, filter_linear_mipmap_anisotropic;
 uniform vec3 mark_at = vec3(0.0);
 uniform float mark_radius = 4.0;
 uniform float mark_strength : hint_range(0.0, 1.0) = 0.6;
+uniform float moss = 0.0;               // 0 = none. It gathers along the foot and the top of walls and in the shaded corners of floors
+uniform float moss_top = 100.0;         // where the walls end
+uniform sampler2D moss_pic : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec3 at;
 varying vec3 facing;
 
@@ -74,7 +77,14 @@ void fragment() {
 		vec2 u = (at.xz - mark_at.xz) / (mark_radius * 2.0) + 0.5; vec2 gx = dFdx(at.xz) / (mark_radius * 2.0), gy = dFdy(at.xz) / (mark_radius * 2.0);
 		if (n.y > 0.5 && u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) { vec4 e = textureGrad(mark, u, gx, gy); c = mix(c, e.rgb, e.a * mark_strength); }
 	}
-	c *= tint.rgb * COLOR.rgb * (1.0 + patches(at) * drift);
+	c *= tint.rgb;
+	if (moss > 0.0) {
+		vec2 u = (w.y > 0.5 ? at.xz : (w.x > w.z ? at.zy : at.xy)) / 3.0; vec3 g = texture(moss_pic, u).rgb; float bit = dot(texture(moss_pic, u * 1.7 + 0.37).rgb, vec3(0.33)) / 0.38 - 1.0;
+		float p = patches(at * 1.6 + 7.0) * 0.6 + sin(at.x * 1.9 + at.y * 1.3 + sin(at.z * 1.7) * 1.4) * 0.22;
+		float on = n.y > 0.6 ? clamp((1.0 - COLOR.r) * 1.7, 0.0, 0.8) + p * 0.55 + (at.y > moss_top - 0.5 ? 0.45 : 0.0) : smoothstep(1.5, -0.1, at.y) * 0.6 + smoothstep(2.6, 0.0, abs(moss_top - at.y)) * 0.62 + p * 0.42;
+		float k = smoothstep(0.40, 0.56, on * moss + bit * 0.55); c = mix(c, g * vec3(0.72, 0.98, 0.66), k * 0.92); o = mix(o, vec3(o.r, 0.95, 0.0), k); nn = mix(nn, n, k * 0.5);
+	}
+	c *= COLOR.rgb * (1.0 + patches(at) * drift);
 	if (low_reach > 0.0) c *= mix(low_tint.rgb, vec3(1.0), smoothstep(0.0, 1.0, (at.y - low_y) / low_reach) + max(n.y, 0.0));
 	ALBEDO = c; AO = o.r; AO_LIGHT_AFFECT = 0.25; ROUGHNESS = o.g; METALLIC = o.b * 0.35; SPECULAR = 0.25;
 	vec3 out_n = normalize(nn);

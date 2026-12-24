@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.59.0 (2026-12-24 23:09 UTC): The Jungle over Xibalba
+- The Black Road, the map Hya drew, is now a jungle over Xibalba. The dark cave is gone: there is open sky, green hills with pyramids and the lords' own great pyramid at the end.
+- Every wall is old limestone with moss along its foot and top. Vines hang from the ledges, ferns and broad leaves grow in the corners, and palms and great ceibas, the Maya world tree, stand on the walls. Nothing grows where people fight, and no plant blocks anyone.
+- New carvings: feathered serpent heads over every spawn door and along the walls, sun stones, and skull racks. The jaguar gate and the carved pillars are cut from the same stone.
+- The House of the Lords is properly roofed now, dim and lit by its own fires after the bright road outside.
+- Zeus's lightning is jagged gold and white, and the bolt no longer covers your view when it leaves your hand.
+- Hun Batz's howl sends rings out in front of him, so you see how far and how wide it goes. Every other cone, such as Horus's cry, does the same. His ink now splashes on the floor.
+- Suns that fall past your eyes turn see-through, and gaining a shield glints at the edge of the screen.
+- Carved gods no longer stand in front of dark doorways that hid their legs.
+
 ## v0.58.0 (2026-12-24 22:29 UTC): Banners and Thunder
 - Long walls carry swaying banners and gods carved in stone. Each place has its own cloth and sign: a laurel and thunderbolt on Olympus, an ankh in Egypt, a crescent on the moon.
 - Hephaestus's volcano splits the ground open: glowing cracks, spouts of fire and flames for as long as it burns.

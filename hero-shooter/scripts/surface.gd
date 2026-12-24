@@ -43,5 +43,6 @@ static func mat(n: String, tint := Color.WHITE, more := {}) -> ShaderMaterial:
 		if k == "band": m.set_shader_parameter("has_band", true); m.set_shader_parameter("band", pic(more[k])); m.set_shader_parameter("band_bumps", pic(more[k] + "_n"))
 		elif k == "mark": m.set_shader_parameter("has_mark", true); m.set_shader_parameter("mark", pic(more[k]))
 		else: m.set_shader_parameter(k, more[k])
+	if more.has("moss"): m.set_shader_parameter("moss_pic", pic("grass"))
 	made[key] = m
 	return m

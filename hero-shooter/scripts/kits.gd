@@ -468,7 +468,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Fx.beam(m, f.muzzle(), end, Color(0.35, 0.6, 0.3), 0.06, secs); Sfx.at(m, "vine", f.global_position)
 		["hun_batz", "e"]:
 			var splat := func(at: Vector3):
-				Fx.boom(m, at, 3.6, Color(0.12, 0.12, 0.2)); Sfx.at(m, "splash", at, 0, 0.7)
+				Fx.splat(m, at, 3.6, Color(0.10, 0.09, 0.17)); Sfx.at(m, "splash", at, 0, 0.7)
 				for t in m.near(at + Vector3.UP * 0.2, 3.6, f.team):
 					t.hurt(25.0, f, {"from": at})
 					if t is Fighter: t.give("ink", 4.0)

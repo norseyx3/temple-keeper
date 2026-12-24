@@ -500,7 +500,7 @@ const ALL := {
 		],
 	},
 	"black_road": {   # the way down to Xibalba in the Popol Vuh: the crossroads, the rivers, the council of carved lords, then the houses
-		"name": "The Black Road", "turn": 1, "mode": "siege", "sky": "under", "theme": "underworld", "music": "xibalba",
+		"name": "The Black Road", "turn": 1, "mode": "siege", "beams": [[24, 30, 3.0], [46, 30, 3.4], [22, 12, 2.6], [58, 41, 2.6], [12, 34, 2.4]], "sky": "jungle", "theme": "jungle", "music": "xibalba",
 		"maw": [24.5, 28.5, 1.25, -90.0], "wall": 8.6, "smooth": true, "deep": [Color(0.95, 0.5, 0.12), Color(1.0, 0.36, 0.06)], "hall": [65, 8, 94, 45], "roads": [[7, 8, 10, 11], 42],   # you leave the first altar through a mouth
 		"decks": [[73.2, 39.4, 66.6, 22.0, 5.4]],   # bridges with a way beneath: from, to, how wide in metres. They join ground of height 4
 		"screens": [[75.1, 39.0, 68.3, 21.0, 1.4, [[13.2, 23.2, 0.0, 4.9], [16.2, 20.2, 6.7, 9.6]]],   # walls that stand between floor and roof: from, to, how thick, then doors and windows [from, to, foot, head] in metres
@@ -580,7 +580,7 @@ static func of(mode: String) -> Array: return {"koth": KOTH, "siege": SIEGE}.get
 const THEMES := {
 	"olympus": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["zeus_wall_side", "zeus_wall_side", "zeus_wall_side_2", "zeus_wall_side_3", "zeus_wall_side_4", "zeus_wall_side_5"], "top": "zeus_wall_top", "low": "gate_marble", "water": Color(1, 1, 1), "statues": ["zeus", "hades"]},
 	"xibalba": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["gate_marble", "gate_marble", "rock_top_3"], "ramp": ["room_prison_fill"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "rock_side_2", "rock_side"], "top": "rock_top_3", "low": "gate_marble", "water": Color(0.85, 0.2, 0.2), "statues": ["ah_puch", "hun_batz"]},
-	"underworld": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "bedrock_side", "rock_side_4"], "top": "rock_top_3", "low": "bedrock_side", "water": Color(0.5, 0.05, 0.07), "statues": ["ah_puch", "camazotz"], "tint": Color(0.95, 0.94, 0.9), "ground_tint": Color(0.95, 0.94, 0.9)},
+	"jungle": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "bedrock_side", "rock_side_4"], "top": "rock_top_3", "low": "bedrock_side", "water": Color(0.5, 0.05, 0.07), "statues": ["ah_puch", "camazotz"], "tint": Color(0.95, 0.94, 0.9), "ground_tint": Color(0.95, 0.94, 0.9)},
 	"asphodel": {".": ["room_statue_fill", "room_statue_fill", "gate_marble"], ",": ["room_statue_fill"], "2": ["bedrock_top"], "ramp": ["gate_marble"], "p": ["room_treasury"], "wall": ["bedrock_side", "bedrock_side", "bedrock_side", "orichalcum_side"], "top": "bedrock_top", "low": "bedrock_side", "water": Color(0.45, 0.4, 0.75), "statues": ["hades", "persephone"]},
 	"egypt": {".": ["room_prison_fill", "room_prison_fill", "dirt"], ",": ["room_treasury"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_barracks_fill"], "wall": ["gate_marble", "gate_marble", "gate_marble", "gate_marble", "gate_marble"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.45, 0.85, 0.8), "statues": ["horus", "set"], "tint": Color(1.1, 1.05, 0.95), "ground_tint": Color(1.12, 1.08, 1.02)},
 	"norse": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_statue_fill"], "wall": ["rock_side", "rock_side_2", "rock_side_3"], "top": "room_statue_fill", "low": "rock_side", "water": Color(0.6, 0.85, 1), "statues": ["thor", "freya"], "tint": Color(0.94, 1.0, 1.08), "ground_tint": Color(0.98, 1.04, 1.12)},
@@ -590,7 +590,7 @@ const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, amb
 	"day": [Color(0.28, 0.5, 0.78), Color(0.78, 0.86, 0.9), Color(1, 0.95, 0.85), 0.8, Color(0.72, 0.76, 0.85), 0.42],
 	"dusk": [Color(0.25, 0.25, 0.48), Color(0.95, 0.62, 0.45), Color(1, 0.8, 0.62), 0.75, Color(0.62, 0.6, 0.74), 0.42],
 	"night": [Color(0.03, 0.06, 0.1), Color(0.1, 0.24, 0.24), Color(0.75, 0.92, 0.95), 0.95, Color(0.62, 0.8, 0.76), 0.85],
-	"under": [Color(0.02, 0.02, 0.03), Color(0.15, 0.09, 0.1), Color(1, 0.93, 0.84), 0.62, Color(0.72, 0.74, 0.74), 0.8],
+	"jungle": [Color(0.16, 0.42, 0.56), Color(0.80, 0.86, 0.66), Color(1, 0.92, 0.70), 0.95, Color(0.66, 0.76, 0.68), 0.5],
 	"gold": [Color(0.24, 0.42, 0.62), Color(0.98, 0.8, 0.55), Color(1, 0.86, 0.6), 0.95, Color(0.8, 0.72, 0.66), 0.45],
 	"aurora": [Color(0.05, 0.12, 0.26), Color(0.42, 0.6, 0.66), Color(0.92, 0.97, 1), 0.7, Color(0.72, 0.8, 0.88), 0.72],
 	"moon": [Color(0.03, 0.03, 0.12), Color(0.2, 0.2, 0.42), Color(0.95, 0.96, 1), 0.75, Color(0.6, 0.64, 0.95), 0.6],

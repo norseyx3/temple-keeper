@@ -66,7 +66,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow", "fx_plus"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
 	n.add_child(fire()); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
 	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
-	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0)); n.add_child(lava(1.0, Color.WHITE))
+	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0)); n.add_child(lava(1.0, Color.WHITE)); var sw := MeshInstance3D.new(); sw.mesh = PlaneMesh.new(); var sx := ShaderMaterial.new(); sx.shader = _shader("splat", SPLAT); sw.material_override = sx; n.add_child(sw)
 	var gy := MeshInstance3D.new(); gy.mesh = CylinderMesh.new(); var gm := ShaderMaterial.new(); gm.shader = _shader("geyser", GEYSER); gy.material_override = gm; n.add_child(gy)
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
@@ -258,6 +258,12 @@ static func _wedge(f: Fighter, reach: float, half: float) -> void:   # the cone 
 	var mine := 0.5 if f == f.match_.me else 1.0
 	var tw := mi.create_tween(); tw.tween_property(mi, "scale", Vector3.ONE, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_method(func(x): m.set_shader_parameter("power", x * mine), 1.0, 0.0, 0.35); tw.tween_callback(mi.queue_free); m.set_shader_parameter("power", mine)
+	for i in 3:   # rings of it running outwards, so from your own eyes you see how far and how wide it goes
+		var ring := TorusMesh.new(); ring.inner_radius = 0.95; ring.outer_radius = 1.0; ring.rings = 40; ring.ring_segments = 4
+		var r := MeshInstance3D.new(); r.mesh = ring; var c: StandardMaterial3D = glow(Color(1.0, 0.97, 0.88), 0.75).duplicate(); r.material_override = c; r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; f.match_.add_child(r)
+		var b := Basis(Quaternion(Vector3.UP, d)) if d.y > -0.99 else Basis(); var wide := reach * tan(minf(w, 0.9)) * 0.8
+		var go := func(x: float): r.transform = Transform3D(b.scaled(Vector3.ONE * lerpf(0.5, wide, x)), from + d * lerpf(1.4, reach * 0.9, x)); c.albedo_color.a = 0.75 * (1.0 - x) * (0.7 if f == f.match_.me else 1.0)
+		go.call(0.0); r.visible = i == 0; var tr := r.create_tween(); tr.tween_interval(i * 0.07); tr.tween_callback(r.show); tr.tween_method(go, 0.0, 1.0, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tr.tween_callback(r.queue_free)
 static func thin(n: Node, from: float, to: float) -> void:   # see-through when it is close to whoever looks
 	for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		if x.mesh == null: continue
@@ -269,7 +275,7 @@ static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its wa
 	var n := Node3D.new()
 	if off: return n
 	var s := shot("sunball"); s.scale *= r / 1.5; n.add_child(s); n.position.y = 17.0
-	thin(s, 3.0, 9.0)   # it may pass right by your own eye
+	thin(s, 2.0, 6.0)   # it may pass right by your own eye
 	n.ready.connect(func(): var tw := n.create_tween(); tw.tween_property(n, "position:y", 0.4, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(n.hide))
 	return n
 static func _tail(c: Color) -> MeshInstance3D:   # thick behind the shot and thinning out to nothing
@@ -454,38 +460,54 @@ static func _ray(c: Color, w: float, long: float) -> Node3D:   # a round streak 
 	if not _rays.has("mesh"): var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 1.0; k.height = 1.0; k.radial_segments = 14; k.rings = 1; k.cap_top = false; k.cap_bottom = false; _rays.mesh = k
 	if not _rays.has(c): var q := ShaderMaterial.new(); q.shader = _shader("ray", RAY); q.set_shader_parameter("col", c); _rays[c] = q
 	mi.mesh = _rays.mesh; mi.material_override = _rays[c]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.rotation.x = PI * 0.5; mi.scale = Vector3(w * 0.8, long, w * 0.8); return n
-static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
-	if off: return
-	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
-	for i in range(1, n + 1):
-		var q := a.lerp(b, float(i) / n)
-		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
-		_beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
-	_spark(m, b, Color(0.75, 0.9, 1))
-static func _strike(m: Node3D, at: Vector3, r: float) -> void:   # a thunderbolt as it is drawn on vases: broad, jagged, gold round white, with two short branches
-	if off: return
-	var cam := m.get_viewport().get_camera_3d(); var n := Node3D.new(); n.position = at; m.add_child(n)
-	if cam: var v := cam.global_position - at; n.rotation.y = atan2(v.x, v.z)
-	var lines := [[]]; var high := 18.0; var x := randf_range(-1.6, 1.6); var y := high
-	while y > 0.0: lines[0].append(Vector2(x * y / high * 1.6, y)); x = -signf(x) * randf_range(0.5, 1.5) * (0.5 + y / high); y -= randf_range(0.9, 1.6)
-	lines[0].append(Vector2.ZERO)
-	for i in [3, 6]:
-		if i < lines[0].size() - 1: var o: Vector2 = lines[0][i]; var s := signf(o.x + 0.01); lines.append([o, o + Vector2(s * 1.3, -0.7), o + Vector2(s * 1.5, -1.9), o + Vector2(s * 2.7, -2.9)])
+static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: float, forks := 0) -> void:   # lightning as it is drawn on vases: jagged, gold round white, from a down to b
+	if off or a.distance_to(b) < 0.1: return
+	var cam := m.get_viewport().get_camera_3d(); var eye: Vector3 = cam.global_position if cam else a + Vector3.BACK; var along := (b - a).normalized(); var long := a.distance_to(b)
+	var side_ := along.cross(eye - (a + b) * 0.5).normalized(); var n := maxi(3, int(long / step)); var lines := [[]]; var turn := 1.0 if randf() < 0.5 else -1.0
+	for i in n + 1:
+		var u := float(i) / n; lines[0].append(a.lerp(b, clampf(u + (randf_range(-0.25, 0.25) / n if i > 0 and i < n else 0.0), 0, 1)) + side_ * turn * randf_range(0.35, 1.0) * step * 0.6 * sin(PI * clampf(u * 0.92 + 0.08, 0, 1))); turn = -turn
+	lines[0][n] = b; if w0 < 0.2: lines[0][0] = a
+	for k in forks:
+		var i := 2 + k * 2
+		if i < n: var o: Vector3 = lines[0][i]; var s := side_ * (1.0 if k % 2 else -1.0) * step; lines.append([o, o + s * 0.9 + along * step * 0.5, o + s * 1.0 + along * step * 1.4, o + s * 1.9 + along * step * 2.1])
+	var node := Node3D.new(); m.add_child(node)
 	for layer in 2:
-		var im := ImmediateMesh.new(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-		for l in lines:
+		var im := ImmediateMesh.new(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES); var near_ := (eye - (a + b) * 0.5).normalized() * 0.03 * layer
+		for l: Array in lines:
 			var rims := []
 			for i in l.size():
-				var on: Vector2 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized(); var w: float = (0.09 + 0.26 * l[i].y / high if l == lines[0] else 0.20 * (1.0 - float(i) / (l.size() - 1))) * (0.42 if layer else 1.0)
-				rims.append([l[i] - on.orthogonal() * w, l[i] + on.orthogonal() * w])
+				var u := float(i) / (l.size() - 1); var w: float = (lerpf(w0, w1, u) if l == lines[0] else w0 * 0.6 * (1.0 - u)) * (0.42 if layer else 1.0)
+				var on: Vector3 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized(); var o: Vector3 = on.cross(eye - l[i]).normalized() * w * clampf(eye.distance_to(l[i]) / 7.0, 0.08, 1.0); rims.append([l[i] - o + near_, l[i] + o + near_])
 			for i in l.size() - 1:
 				var q := [rims[i][0], rims[i][1], rims[i + 1][1], rims[i + 1][0]]
-				for k in [0, 1, 2, 0, 2, 3]: im.surface_add_vertex(Vector3(q[k].x, q[k].y, layer * 0.03))
-		im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = glow(Color(1, 0.98, 0.88) if layer else Color(1, 0.76, 0.16), 0.97); n.add_child(mi)
-	var tw := n.create_tween(); tw.tween_interval(0.07); tw.tween_callback(n.hide); tw.tween_interval(0.035); tw.tween_callback(n.show); tw.tween_interval(0.13); tw.tween_callback(n.queue_free)
+				for k in [0, 1, 2, 0, 2, 3]: im.surface_add_vertex(q[k])
+		im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = glow(Color(1, 0.98, 0.88) if layer else Color(1, 0.76, 0.16), 0.97); node.add_child(mi)
+	var tw := node.create_tween(); tw.tween_interval(0.07); tw.tween_callback(node.hide); tw.tween_interval(0.035); tw.tween_callback(node.show); tw.tween_interval(0.11); tw.tween_callback(node.queue_free)
+static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
+	if off: return
+	_jag(m, a, b, 0.10, 0.07, 0.8); _spark(m, b, Color(1, 0.9, 0.55))
+static func _strike(m: Node3D, at: Vector3, r: float) -> void:   # a thunderbolt out of the sky
+	if off: return
+	_jag(m, at + Vector3(randf_range(-2, 2), 18, randf_range(-2, 2)), at, 0.35, 0.09, 1.6, 3)
 	var burnt := lava(r * 0.75, Color(1, 0.78, 0.25)); for f in burnt.get_children().slice(1): f.free()
 	m.add_child(burnt); burnt.position = at; var s2: ShaderMaterial = burnt.get_child(0).material_override; var fade := burnt.create_tween(); fade.tween_interval(0.35); fade.tween_method(func(v): s2.set_shader_parameter("open", v), 1.0, 0.0, 0.4); fade.tween_callback(burnt.queue_free)
 	_ring(m, at, r, Color(1, 0.86, 0.45)); _burst(m, at, Color(1, 0.9, 0.6), 14, 6.0)
+const SPLAT := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float open = 0.0; uniform float seed = 0.0;
+void fragment(){ vec2 p = (UV - 0.5) * 2.0; float d = length(p), a = atan(p.x, p.y); float arms = 0.60 + 0.13 * sin(a * 5.0 + seed) + 0.11 * sin(a * 8.0 - seed * 2.0) + 0.08 * sin(a * 13.0 + seed * 3.0);
+ float body = arms * open - d; vec2 q = p * 3.4 + seed; vec2 i = floor(q), f = fract(q) - 0.5; vec2 h = fract(sin(vec2(dot(i, vec2(127.1, 311.7)), dot(i, vec2(269.5, 183.3)))) * 43758.5); float drop = (0.05 + 0.17 * h.x) * step(d, 0.95 * open) - length(f - (h - 0.5) * 0.5);
+ float on = max(body, drop * 0.5); float e = max(fwidth(on), 0.006); float shine = smoothstep(0.10, 0.11 + e, body) * smoothstep(0.55, 0.62, sin(a * 3.0 + d * 9.0 + seed)); ALBEDO = mix(col.rgb, col.rgb * 2.4 + 0.08, shine * 0.6); ALPHA = smoothstep(0.0, e, on) * col.a; }"   # something wet thrown on the ground
+static func splat(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("splat", [m, at, r, c]): _splat(m, at, r, c)
+static func _splat(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if off: return
+	if m is Match: var below: Dictionary = m.wall(at + Vector3.UP * 0.2, at + Vector3.DOWN * 6.0, 1); at = below.position if below else at   # off a body it drips down to the floor
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r, r) * 2.0; mi.mesh = q; var s := ShaderMaterial.new(); s.shader = _shader("splat", SPLAT); s.set_shader_parameter("col", Color(c, 0.92)); s.set_shader_parameter("seed", randf() * 6.0); mi.material_override = s; put(m, mi, at + Vector3.UP * 0.06)
+	var tw := mi.create_tween(); tw.tween_method(func(x): s.set_shader_parameter("open", x), 0.1, 1.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); tw.tween_interval(1.6)
+	tw.tween_method(func(x): s.set_shader_parameter("open", x), 1.0, 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(mi.queue_free)
+	for i in 9:   # and gouts of it that leap up and fall back
+		var b := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = randf_range(0.09, 0.22); sp.height = sp.radius * 2.6; sp.radial_segments = 10; sp.rings = 5; b.mesh = sp; b.material_override = glow(c); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, b, at)
+		var a := randf() * TAU; var out := Vector3(cos(a), 0, sin(a)) * randf_range(0.4, 0.9) * r; var up := randf_range(1.2, 2.6); var fly := b.create_tween(); fly.tween_method(func(u): b.position = at + out * u + Vector3.UP * up * 4.0 * u * (1.0 - u), 0.0, 1.0, randf_range(0.4, 0.6)); fly.tween_callback(b.queue_free)
 static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
 	# a crescent swept through the air: thin at both ends, brightest where the blade is
