@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.342: Hand count (iteration)
+- **Hand count:** the side panel groups what you're holding and counts it against the limit: "In hand (4/8): 3 Hoplites, Acolyte" instead of "Hoplite, Hoplite, Hoplite, Acolyte".
+
 ## v0.4.341: Readable help (iteration)
 - **Readable help screen:** the F1 help's single huge Followers paragraph is now four short sections: Followers, Kinds, Moods and pay, and Renown and Heroes. It's tighter and up to date with the payday walk, rising wages and the "Wages!" and "Begging" thoughts.
 

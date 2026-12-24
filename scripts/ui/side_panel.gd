@@ -620,7 +620,17 @@ func refresh(delta: float) -> void:
 	var names: Array[String] = []
 	for item in game.hand:
 		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))
-	_hand_label.text = "In hand: " + (", ".join(names) if not names.is_empty() else "nothing")
+	# Grouped and counted, like "3 Hoplites, Acolyte (4/8)" (v0.4.342).
+	var counts := {}
+	var order: Array = []
+	for nm in names:
+		if not counts.has(nm):
+			order.append(nm)
+		counts[nm] = int(counts.get(nm, 0)) + 1
+	var parts: Array[String] = []
+	for nm in order:
+		parts.append(nm if counts[nm] == 1 else "%d %s" % [counts[nm], "Cyclopes" if nm == "Cyclops" else nm + "s"])
+	_hand_label.text = "In hand: nothing" if names.is_empty() else "In hand (%d/%d): %s" % [names.size(), Config.HAND_MAX, ", ".join(parts)]
 	if not game.hand.is_empty() and game.hand.back() is Follower:
 		_hand_label.text += "\n%s: sacrifice the last one (+%d Faith)" % [Keys.label("sell"), Config.SACRIFICE_FAITH * game.hand.back().level]
 	_map_timer -= delta
