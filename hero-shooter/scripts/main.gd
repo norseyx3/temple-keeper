@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.35.0"
+const VERSION := "0.36.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -216,7 +216,7 @@ static func make_roster(hero: String) -> Array:
 	var out := []; var names := BOTS.duplicate(); names.shuffle()
 	var want: Dictionary = Heroes.DATA[hero]
 	out.append([hero, 0, Settings.name])
-	if Settings.mode == "range": return out + [["zeus", 1, "Dummy"], ["medusa", 1, "Dummy"], ["hyacinthus", 1, "Dummy"], ["polyphemus", 1, "Dummy"], ["atalanta", 1, "Dummy"], ["achilles", 0, "Dummy"], ["siren", 0, "Dummy"]]
+	if Settings.mode == "range": return out + [["zeus", 1, "Dummy"], ["loki", 1, "Dummy"], ["hyacinthus", 1, "Dummy"], ["hades", 1, "Dummy"], ["atalanta", 1, "Dummy"], ["achilles", 0, "Dummy"], ["persephone", 0, "Dummy"]]
 	for t in 2:
 		var taken := [hero] if t == 0 else []
 		for role in Heroes.ROLES:
@@ -312,8 +312,8 @@ func _podium(win: int, good: bool) -> void:   # the five who won, and the name o
 	for l in [Look.label("Best of the match", 19, Look.CREAM, Look.bold), Look.label(who.d.name, 54, who.d.color.lightened(0.35), Look.title_font), Look.label("%s.  %s, %s" % [who.label, did[0][0], did[1][0]], 21, Look.CREAM)]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	place(v, Control.PRESET_CENTER_BOTTOM, Vector2(0, -46))
 	var t := Look.label("Victory" if good else "Defeat", 84, Look.GOLD.lightened(0.2) if good else Color(1.0, 0.6, 0.52), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 24))
-	var till := Time.get_ticks_msec() + 5500; skip = false
-	while Time.get_ticks_msec() < till and not skip and m == mine: await get_tree().process_frame
+	var left := 5.5; skip = false
+	while left > 0.0 and not skip and m == mine: await get_tree().process_frame; left -= minf(get_process_delta_time(), 0.1)   # time that was seen: a stall while the scene loads doesn't eat it
 	if m != mine: return
 	v.queue_free(); t.queue_free()
 
@@ -377,6 +377,7 @@ func options(back: Callable) -> void:
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Shadows and glow (off runs faster)", "soft"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
+		for w in [["checked", true], ["unchecked", false]]: c.add_theme_icon_override(w[0], Look.switch_(w[1]))
 		c.toggled.connect(func(on):
 			Settings.new().set(o[1], on); Settings.apply()
 			if o[1] == "hints" and on: Settings.learned = [])   # teach it all again

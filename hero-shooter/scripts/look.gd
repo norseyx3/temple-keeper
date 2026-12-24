@@ -81,3 +81,8 @@ static func light(v: Node) -> void:
 	var back := DirectionalLight3D.new(); back.rotation = Vector3(-0.35, 0.7, 0); back.light_energy = 0.35; back.light_color = Color(0.7, 0.8, 1.0); v.add_child(back)   # a cool edge from behind
 	var w := WorldEnvironment.new(); var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.75, 0.88); e.ambient_light_energy = 0.5
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); w.environment = e; v.add_child(w)
+
+static func switch_(on: bool) -> ImageTexture:   # gold and to the right when on, an empty outline when off: clear at a glance either way
+	var i := Image.new()
+	i.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" width="46" height="24"><rect x="1.5" y="1.5" width="43" height="21" rx="10.5" fill="%s" stroke="%s" stroke-width="2"/><circle cx="%d" cy="12" r="7" fill="%s"/></svg>' % (["#c9a24a", "#ffe6a0", 33, "#fffaf0"] if on else ["#141830", "#7f86a8", 13, "#a9afcb"]))
+	return ImageTexture.create_from_image(i)

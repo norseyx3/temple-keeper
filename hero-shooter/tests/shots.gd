@@ -11,6 +11,10 @@ func _ready() -> void:
 		var a := job.split(":")
 		match a[0]:
 			"title": main.title(); await wait(4)
+			"stances":   # stances:hero:hero... : how they stand in the menus, up to four
+				main.title(); main.vista.empty(); var rest_ := a.slice(1)
+				for k_ in rest_.size(): main.vista.fighter(rest_[k_], Vector3(0.1 + k_ * 1.3, 0, 0.2))
+				await wait(20)
 			"friends": main.friends(); await wait(4)
 			"lobby":
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}

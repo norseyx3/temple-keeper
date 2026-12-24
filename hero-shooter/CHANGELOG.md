@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.36.0 (2026-12-24 14:32 UTC): Stances
+- Each of the sixteen has a stance of their own in the menus and on the winners' podium. They used to stand to attention.
+- The dummies in the training range come from the polished sixteen. Some were still from the older, blockier set. Any hero can still be put there from the training menu.
+- Switches in the options are gold when on and a clear outline when off.
+- The winners' podium always gets its full five and a half seconds. On a slow computer, loading the scene could use them up.
+
 ## v0.35.0 (2026-12-24 14:15 UTC): Whole Arms
 - Your arms are whole. When both hands go up for an ultimate, the arms used to end in mid-air on the screen (Loki and Hyacinthus showed it most). They now run on out of view.
 - Your arms have their true colours: they were drawn paler than the hands on every hero.

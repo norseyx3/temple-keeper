@@ -1,7 +1,7 @@
 class_name Vista
 extends SubViewportContainer
 ## The place behind the menus: a terrace in the evening, mountains beyond, and fighters standing about on it.
-const LINE := [["hades", 2.35, -1.3], ["persephone", 1.2, 0.3], ["hyacinthus", 3.35, 0.3], ["hun_batz", -0.05, -0.7], ["ah_puch", 4.75, -0.7]]
+const LINE := [["hades", 2.35, -1.3], ["persephone", 1.05, 0.3], ["hyacinthus", 3.3, 0.3], ["hun_batz", -0.25, -0.7], ["ah_puch", 4.6, -0.7]]
 var view := SubViewport.new()
 var world := Node3D.new()
 var cast := Node3D.new()          # who stands there now
@@ -42,7 +42,7 @@ func _column(p: Vector3, tall: float) -> void:
 func fighter(hero: String, at: Vector3, yaw := PI) -> Node3D:
 	var d: Dictionary = Heroes.DATA[hero]; var x := Art.prop(d.model)
 	if x == null: return null
-	x.scale = Vector3.ONE * d.h / (d.top / 16.0); x.position = at; x.rotation.y = yaw; cast.add_child(x)
+	x.scale = Vector3.ONE * d.h / (d.top / 16.0); x.position = at; x.rotation.y = yaw; cast.add_child(x); Stance.take(x, hero)
 	return x
 
 func empty() -> void: for c in cast.get_children(): c.queue_free()
