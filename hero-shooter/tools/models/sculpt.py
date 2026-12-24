@@ -82,11 +82,11 @@ def cut(a,b,k=.1):return Sh(lambda p:-smin(-a(p),b(p),k),a.lo,a.hi)
 def both(a,b,k=.08):return Sh(lambda p:-smin(-a(p),-b(p),k),np.maximum(a.lo,b.lo),np.minimum(a.hi,b.hi))
 def grow(a,x):return Sh(lambda p:a(p)-x,a.lo-x,a.hi+x)
 def shell(a,out,inn=.12):return Sh(lambda p:np.maximum(a(p)-out,-(a(p)+inn)),a.lo-out,a.hi+out)
-def slab(y0,y1,tilt=(0,0),big=60):   # everything between two heights, tilted by a slope along x and z
+def slab(y0,y1,tilt=(0,0),big=1e4):   # everything between two heights, tilted by a slope along x and z
     def f(p):
         y=p[...,1]-p[...,0]*tilt[0]-p[...,2]*tilt[1];return np.maximum(y-y1,y0-y)
     t=(abs(tilt[0])+abs(tilt[1]))*8;return Sh(f,(-big,y0-t,-big),(big,y1+t,big))
-def half(n,d,big=60):   # the side of a plane that n points away from
+def half(n,d,big=1e4):   # the side of a plane that n points away from
     n=A(*n);k=np.sqrt(n@n);return Sh(lambda p:(p@n-d)/k,(-big,)*3,(big,)*3)
 def band(a,y0,y1,out=.12,tilt=(0,0),k=.07):return both(grow(a,out),slab(y0,y1,tilt),k)   # a belt or a hem on any shape
 def mirror(a):
@@ -130,7 +130,11 @@ def shade(c,l):   # darker leans to violet, lighter to warm cream; l is one numb
 KIND={"skin":(0,.72),"cloth":(0,.92),"hair":(0,.6),"leather":(0,.7),"metal":(.45,.36),"stone":(0,.95),"wood":(0,.8),"gloss":(0,.18),"glow":(0,.6)}
 class Fig:
     """what a figure is made of: add(node, name, shape, colour, kind)"""
-    def __init__(s,src):
+    big=40;thin=.105   # the largest part allowed, and how fine thin parts are cut
+    def __init__(s,src=None):
+        s.at={};s.parts=[];s.new={}
+        if src is None:   # a thing with no bones: everything hangs on "root"
+            s.J={"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"name":"root"}],"accessors":[],"bufferViews":[],"animations":[]};s.B=b"";s.at["root"]=A(0,0,0);return
         d=open(src,"rb").read();l=struct.unpack("<I",d[12:16])[0];s.J=json.loads(d[20:20+l]);s.B=d[28+l:];s.at={};s.parts=[];s.new={}
         def w(i,o):
             n=s.J["nodes"][i];p=o+A(*n.get("translation",(0,0,0)))*16
@@ -168,8 +172,8 @@ class Fig:
         mats=[];mi={};meshes=[];tris=0
         for node,name,sh,col,kind,cell,to,fade,paint in s.parts:
             ext=(sh.hi-sh.lo).max();cell_=(cell or max(.085,min(.24,ext/34)))/detail
-            if (sh.hi-sh.lo).min()<1. and ext>1.5:cell_=min(cell_,.105)
-            assert ext<40,(s.name,name,sh.lo,sh.hi)
+            if (sh.hi-sh.lo).min()<1. and ext>1.5:cell_=min(cell_,s.thin)
+            assert ext<s.big,(s.name,name,sh.lo,sh.hi)
             r=mesh(sh,cell_)
             if r is None:print("  nothing left of",name);continue
             p,n,f=r;tris+=len(f)
@@ -192,6 +196,7 @@ class Fig:
             if n.get("children")==[]:n.pop("children")
         J.update(nodes=N,meshes=meshes,materials=mats,accessors=acc,bufferViews=views,buffers=[{"byteLength":len(B)}])
         for k in("images","textures","samplers"):J.pop(k,None)
+        if not J.get("animations"):J.pop("animations",None)
         while len(B)%4:B.append(0)
         J["buffers"][0]["byteLength"]=len(B);j=json.dumps(J).encode();j+=b" "*(-len(j)%4)
         open(out,"wb").write(struct.pack("<III",0x46546C67,2,28+len(j)+len(B))+struct.pack("<II",len(j),0x4E4F534A)+j+struct.pack("<II",len(B),0x004E4942)+bytes(B));return tris

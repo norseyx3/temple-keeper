@@ -9,7 +9,7 @@ def sheet(kind, cols, w, h, size):
     out = Image.new("RGB", (cols * w, -(-len(names) // cols) * h), (30, 32, 48)); d = ImageDraw.Draw(out)
     for i, n in enumerate(names):
         x, y = i % cols * w, i // cols * h
-        im = Image.open(f"{P}/{kind}/{n}.png").convert("RGBA").resize((size, size), Image.NEAREST)
+        im = Image.open(f"{P}/{kind}/{n}.png").convert("RGBA").resize((size, size), Image.LANCZOS)
         out.paste(im, (x + (w - size) // 2, y + 4), im)
         d.text((x + w / 2, y + h - 14), n, font=font, fill=(240, 230, 200), anchor="mm")
     out.save(f"docs/art_{kind}.png")

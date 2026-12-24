@@ -19,7 +19,7 @@ var was_alive := false
 var killer: Fighter
 func setup(match_: Match) -> void:
 	m = match_; f = m.me
-	cam = Camera3D.new(); cam.near = 0.04; cam.far = 260.0; cam.keep_aspect = Camera3D.KEEP_WIDTH
+	cam = Camera3D.new(); cam.near = 0.04; cam.far = 420.0; cam.keep_aspect = Camera3D.KEEP_WIDTH
 	add_child(cam); cam.make_current()
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	hands = Hands.new(); cam.add_child(hands); Projectile.view = hands

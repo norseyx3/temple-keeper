@@ -36,14 +36,9 @@ func setup(f: Fighter, what: String, at: Vector3, yaw: float) -> void:
 			b.set_rim(Look.foe() if foe else Look.FRIEND, 1.0 if foe else 0.5); b.thin_out(not foe)
 			b.tree.active = false; b.ap.play(b.clip("walk"))
 	else:
-		var bronze := Color(0.72, 0.5, 0.28); var dark := Color(0.35, 0.28, 0.26)
-		for i in 3:
-			var a := TAU * i / 3.0; var l := Fx.block(Vector3(0.12, 0.75, 0.12), dark, Vector3(cos(a) * 0.28, 0.32, sin(a) * 0.28)); l.rotation = Vector3(sin(a) * 0.45, 0, -cos(a) * 0.45); add_child(l)
 		turning = Node3D.new(); turning.position.y = 0.95; add_child(turning)
-		turning.add_child(Fx.block(Vector3(0.5, 0.42, 0.6), bronze)); turning.add_child(Fx.block(Vector3(0.56, 0.12, 0.66), Color(1, 0.8, 0.45), Vector3(0, 0.2, 0)))
-		for s in [-1, 1]:
-			turning.add_child(Fx.block(Vector3(0.12, 0.12, 0.62), dark, Vector3(0.14 * s, -0.04, -0.5))); turning.add_child(Fx.block(Vector3(0.1, 0.1, 0.05), Color(1, 0.6, 0.25), Vector3(0.12 * s, 0.09, -0.31), true))
-			turning.add_child(Fx.block(Vector3(0.08, 0.34, 0.24), bronze, Vector3(0.3 * s, 0.22, 0.12)))
+		var legs := Art.prop("sentry_legs"); var head := Art.prop("sentry_head")
+		if legs: add_child(legs); turning.add_child(head)
 		Art.swap(self, "sentry"); Fx.sided(self, f, 0.9, 0.12)
 	scale = Vector3.ONE * 0.1
 	create_tween().tween_property(self, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK)

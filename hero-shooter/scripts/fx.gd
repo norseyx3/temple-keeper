@@ -267,13 +267,15 @@ static func _ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	var mm: ShaderMaterial = n.material_override
 	n.create_tween().tween_method(func(a): mm.set_shader_parameter("col", Color(c, a)), 1.0, 0.0, 0.45).set_ease(Tween.EASE_IN)
 
+static func _shard(at: Vector3, size: float) -> Node3D:
+	var b := Art.prop("shard"); if b == null: b = Node3D.new()
+	b.position = at; b.scale = Vector3.ONE * size; return b
 static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	_ring(m, at, r, c)
 	for i in 14:
 		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
-		var b := block(Vector3(0.5, randf_range(0.5, 1.3), 0.5), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.7, sin(a) * d))
-		m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
+		var b := _shard(at + Vector3(cos(a) * d, -0.7, sin(a) * d), randf_range(0.8, 1.5)); m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
 		var tw := b.create_tween()
 		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
@@ -317,12 +319,17 @@ static func cloud(at: Vector3, c: Color) -> Node3D:
 	if not off:
 		for i in 3: var x := Effect.one("fx_cloud_%d" % (i + 1), Vector2(6.5, 3.2) * randf_range(0.7, 1.0), c.lightened(0.2)); x.position = Vector3(randf_range(-2, 2), randf_range(-0.4, 0.4), randf_range(-1, 1)); n.add_child(x)
 	return n
+static func _bloom(c: Color) -> String:   # the flower nearest to a colour
+	if c.s < 0.2: return "bloom_white"
+	return "bloom_gold" if c.h > 0.06 and c.h < 0.4 else ("bloom_violet" if c.h > 0.55 and c.h < 0.85 else "bloom_pink")
 static func flowers(r: float, n: int, c: Color, lit := true) -> Node3D:   # the ones that only dress the map are not lit, so they never outshine a fighter
 	var o := Node3D.new()
 	if off: return o
 	for i in n:
 		var a := randf() * TAU; var d := sqrt(randf()) * r; var h := randf_range(0.25, 0.6); var at := Vector3(cos(a) * d, 0, sin(a) * d)
-		o.add_child(block(Vector3(0.05, h, 0.05), Color(0.35, 0.55, 0.3), at + Vector3.UP * h * 0.5)); o.add_child(block(Vector3(0.2, 0.24, 0.2), c.lightened(randf() * 0.3), at + Vector3.UP * h, lit))
+		var x := Art.prop(_bloom(c) if lit else ["bloom_white", "bloom_violet", "bloom_pink", "bloom_gold"][randi() % 4]); if x == null: continue
+		x.position = at; x.rotation.y = a * 3.0; x.scale = Vector3.ONE * h * 2.0; o.add_child(x)
+		if not lit: for g_: GeometryInstance3D in x.find_children("*", "GeometryInstance3D", true, false): g_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g_.visibility_range_end = 40.0
 	return o
 static func web(r: float) -> Node3D:
 	var o := Node3D.new()
@@ -339,7 +346,8 @@ static func thorns(r: float) -> Node3D:
 	if off: return o
 	for i in 16:
 		var a := randf() * TAU; var d := sqrt(randf()) * r; var h := randf_range(0.5, 1.3)
-		var b := block(Vector3(0.16, h, 0.16), Color(0.36, 0.5, 0.26), Vector3(cos(a) * d, h * 0.4, sin(a) * d)); b.rotation = Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)); o.add_child(b)
+		var b := Art.prop("briar"); if b == null: return o
+		b.position = Vector3(cos(a) * d, 0, sin(a) * d); b.rotation = Vector3(randf_range(-0.25, 0.25), randf() * TAU, randf_range(-0.25, 0.25)); b.scale = Vector3(1.0, h, 1.0); o.add_child(b)
 	return o
 
 # --- lines ---
@@ -397,24 +405,19 @@ static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
 	numbers.call(at, t, c)
 
 # --- ultimates ---
-static func sigil(k: String, c: Color, px := 0.3) -> Node3D:   # an ability's icon as a solid thing of blocks
-	var n := Node3D.new(); var rows := String(Icons.ART.get(k, Icons.ART.fall)).split("|"); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = Round.box(Vector3(px, px, px * 1.4)); var at: Array[Vector3] = []
-	for y in rows.size():
-		for x in rows[y].length(): if rows[y][x] == "1": at.append(Vector3((x - 4) * px, (4 - y) * px, 0))
-	mm.instance_count = at.size()
-	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis(), at[i]))
-	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = glow(c); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(mi)
-	var rim := MultiMeshInstance3D.new(); var mr: MultiMesh = mm.duplicate(); mr.mesh = Round.box(Vector3(px * 1.45, px * 1.45, px))   # a dark edge, so it stands out against any sky
-	rim.multimesh = mr; rim.position.z = px * 0.3; rim.material_override = glow(Color(0.07, 0.05, 0.1)); rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(rim)
+static func sigil(k: String, c: Color, px := 0.3) -> Node3D:   # an ability's icon standing in the air, light at the front and dark behind it
+	var n := Node3D.new(); var pic := Art.tex("icons", k); if pic == null: pic = Art.tex("icons", "fall")
+	for i in 4:
+		var q := QuadMesh.new(); q.size = Vector2.ONE * px * 11.0; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_texture = pic; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = 0.5
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.albedo_color = c.lightened(0.25) if i == 0 else c.darkened(0.55); q.material = m
+		var mi := MeshInstance3D.new(); mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.position = Vector3(0.07, -0.07, 0.12) * px * i; n.add_child(mi)
 	return n
-
 static func _unleash(f: Fighter) -> void:   # the moment of an ultimate: a pillar of light, the ground gives way, and its sign stands over the caster
 	if off: return
 	var m := f.match_; var at := f.global_position; var foe := is_foe(f); var c: Color = f.d.color; var mine := f == m.me
 	_ring(m, at, 7.0, c); _burst(m, at + Vector3.UP, c.lightened(0.3), 60, 11.0, 0.2)
 	for i in 10:   # slabs thrown up in a ring, away from the caster's own eyes
-		var a := TAU * i / 10.0; var d := Vector3(cos(a), 0, sin(a)); var s := block(Vector3(0.7, 0.35, 0.5) * (0.6 if mine else 1.0), Color(0.42, 0.4, 0.42).lerp(c, 0.35), at + d * (3.6 if mine else 2.2))
+		var a := TAU * i / 10.0; var d := Vector3(cos(a), 0, sin(a)); var s := _shard(at + d * (3.6 if mine else 2.2), 0.6 if mine else 1.0)
 		m.add_child(s); s.rotation = Vector3(randf(), a, randf()); var up := randf_range(0.7, 1.6)
 		var ts := s.create_tween(); ts.tween_property(s, "position", at + d * (4.8 if mine else 3.4) + Vector3.UP * up, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		ts.tween_property(s, "position", at + d * (5.3 if mine else 3.9) + Vector3.DOWN * 0.6, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); ts.tween_callback(s.queue_free)
@@ -438,8 +441,8 @@ static func _geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # co
 	for k in 3:
 		var d := r * (0.32 + 0.3 * k)
 		for i in 5 + k * 3:
-			var a := TAU * i / (5.0 + k * 3) + k * 0.4; var tall := randf_range(2.2, 4.2) - k * 0.4; var b := block(Vector3(0.75, tall, 0.75), c.lerp(Color.WHITE, randf() * 0.35), at + Vector3(cos(a) * d, -tall * 0.5 - 0.2, sin(a) * d), true)
-			b.material_override = glow(c.lerp(Color.WHITE, 0.15 * (i % 3)), 0.7); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.rotation.y = a; m.add_child(b)
+			var a := TAU * i / (5.0 + k * 3) + k * 0.4; var tall := randf_range(2.2, 4.2) - k * 0.4; var b := MeshInstance3D.new(); b.mesh = Round.turned([[0.5, -0.5], [0.44, -0.2], [0.34, 0.1], [0.36, 0.3], [0.2, 0.42], [0.0, 0.5]], 14); b.scale = Vector3(randf_range(0.8, 1.3), tall, randf_range(0.8, 1.3)); b.position = at + Vector3(cos(a) * d, -tall * 0.5 - 0.2, sin(a) * d)
+			b.material_override = glow(c.lerp(Color.WHITE, 0.15 * (i % 3)), 0.5); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.rotation.y = a; m.add_child(b)
 			var tw := b.create_tween(); tw.tween_interval(k * 0.09); tw.tween_property(b, "position:y", at.y + tall * 0.5 - 0.1, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 			tw.tween_property(b, "position:y", at.y - tall * 0.5 - 0.3, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(b.queue_free)
 
@@ -451,9 +454,7 @@ static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flo
 		var hit := (m as Match).wall(at + fl.position + Vector3.UP * 1.5, at + fl.position + Vector3.DOWN * 4.0) if m is Match else {}
 		if hit: fl.position.y = hit.position.y - at.y
 		var s := randf_range(1.0, 1.8); var pc := c.lerp(Color.WHITE, 0.35 * (i % 2))
-		fl.add_child(block(Vector3(0.06, 0.34, 0.06), Color(0.4, 0.65, 0.35), Vector3(0, 0.17, 0)))
-		for q in 2: var pe := block(Vector3(0.46, 0.08, 0.17), pc, Vector3(0, 0.36, 0)); pe.rotation.y = q * PI * 0.5; fl.add_child(pe)
-		fl.add_child(block(Vector3(0.14, 0.12, 0.14), Color(1, 0.88, 0.5), Vector3(0, 0.41, 0)))
+		var bl := Art.prop(_bloom(pc) if i % 3 else "bloom_white"); if bl: bl.scale = Vector3.ONE * 1.1; fl.add_child(bl)
 		fl.scale = Vector3.ONE * 0.01; var tw := fl.create_tween(); tw.tween_interval(d * 0.035)
 		tw.tween_property(fl, "scale", Vector3.ONE * s, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_interval(2.6); tw.tween_property(fl, "scale", Vector3.ONE * 0.01, 0.5).set_ease(Tween.EASE_IN)
 	var te := n.create_tween(); te.tween_interval(4.6); te.tween_callback(n.queue_free)

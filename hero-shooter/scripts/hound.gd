@@ -15,25 +15,20 @@ func setup(who: Fighter) -> void:
 	dir = f.facing()
 	position = f.global_position + dir * 1.5
 	rotation.y = f.cmd.yaw
-	var c := Color(0.2, 0.17, 0.25)
-	add_child(Fx.block(Vector3(1.7, 1.5, 3.0), c, Vector3(0, 1.7, 0.4)))
-	add_child(Fx.block(Vector3(0.3, 0.3, 1.4), c.lightened(0.1), Vector3(0, 2.4, 2.4)))
+	_part("hound_body", self)
 	for i in 3:
 		var h := Node3D.new(); h.position = Vector3((i - 1) * 0.95, 2.3 + (0.45 if i == 1 else 0.0), -1.3); h.rotation.y = -(i - 1) * 0.35
-		h.add_child(Fx.block(Vector3(0.75, 0.75, 1.1), c.lightened(0.08), Vector3(0, 0, -0.5)))
-		h.add_child(Fx.block(Vector3(0.5, 0.35, 0.7), c.lightened(0.18), Vector3(0, -0.1, -1.3)))
-		h.add_child(Fx.block(Vector3(0.44, 0.12, 0.6), Color(0.75, 0.2, 0.15), Vector3(0, -0.36, -1.2)))
-		for s in [-1, 1]:
-			h.add_child(Fx.block(Vector3(0.14, 0.12, 0.06), Color(1, 0.5, 0.2), Vector3(0.2 * s, 0.15, -1.07), true))
-			h.add_child(Fx.block(Vector3(0.16, 0.4, 0.12), c, Vector3(0.26 * s, 0.5, -0.3)))
-		add_child(h); heads.append(h)
+		_part("hound_head", h); add_child(h); heads.append(h)
 	for x in [-0.6, 0.6]:
 		for z in [-0.7, 1.5]:
 			var l := Node3D.new(); l.position = Vector3(x, 1.2, z)
-			l.add_child(Fx.block(Vector3(0.45, 1.2, 0.5), c.darkened(0.15), Vector3(0, -0.6, 0)))
-			add_child(l); legs.append(l)
+			_part("hound_leg", l); add_child(l); legs.append(l)
 	Art.swap(self, "hound"); scale = Vector3.ONE * 1.3
 	Fx.quake(m, position, 3.0, Color(0.6, 0.4, 0.9))
+
+func _part(what: String, on: Node3D) -> void:
+	var x := Art.prop(what)
+	if x: on.add_child(x)
 
 func _physics_process(dt: float) -> void:
 	life -= dt; t += dt; Match.cause = f.hero + "_q" if is_instance_valid(f) else ""

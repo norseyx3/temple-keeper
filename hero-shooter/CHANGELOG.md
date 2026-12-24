@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.24.0 (2026-12-24 09:33 UTC): Beyond the Walls
+- **The world beyond the walls.** Nine maps now sit in a landscape: mountains and temples round The Broken Court, snowy peaks and pines at Yggdrasil, jungle and pyramids in Xibalba, dunes and a pyramid by the Hall of Two Truths, pale hills and bare trees in Asphodel, palaces on the moon
+- **Every prop is a proper model now:** altars, ambrosia cups, columns, lanterns, torches, skulls, springs, lotus, flowers, obelisks, rune stones and carved stones
+- Yggdrasil is a real tree with wound roots, a leafy crown and hanging lamps
+- The Black Road: a jaguar's jaws for a gate, a stepped pyramid with a long stair, dripping stone overhead, crystals, scorpions and bats
+- Cerberus and the bronze sentry are remade
+- **All ability icons are redrawn, smooth.** The sixteen core fighters' are drawn one by one. The sign over a fighter who uses their ultimate matches
+- Ultimates and ground blows throw up real rocks, roots and flowers instead of boxes
+- Art guide and art pack: new folder `art/surfaces`, icons at 128x128, every prop can be replaced. Your Temple Keeper tiles still work if you put them in `art/tiles`
+
 ## v0.23.0 (2026-12-24 09:13 UTC): Rounded
 - **A new look: rounded, smooth and painted instead of blocks and pixels.** All sixteen core fighters are sculpted again from scratch, with round faces, folded cloth and real armour. The other sixteen are smoothed versions of their old selves
 - Fighters have knees now, so running, sliding and landing bend the legs

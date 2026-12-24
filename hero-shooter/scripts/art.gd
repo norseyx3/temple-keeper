@@ -18,7 +18,7 @@ static func ready() -> void:
 	if at == "": at = OS.get_executable_path().get_base_dir().path_join("art")
 	if not DirAccess.dir_exists_absolute(at): return
 	root = at
-	for dir in ["tiles", "models", "icons", "portraits", "ui", "sounds", "music"]:
+	for dir in ["tiles", "surfaces", "models", "icons", "portraits", "ui", "sounds", "music"]:
 		var known := names(dir)
 		var path := root.path_join(dir)
 		if not DirAccess.dir_exists_absolute(path): continue
@@ -29,6 +29,7 @@ static func ready() -> void:
 			if not file.get_basename() in known: wrong.append("%s/%s: the game has nothing by this name" % [dir, file]); continue
 			var got = _open(dir, path.path_join(file), file)
 			if got: cache[key] = got; yours.append(dir + "/" + file)
+	Surface.made.clear(); Surface.means.clear(); Surface.finder = (func(n): return cache.get("surfaces/" + n)) if yours.any(func(f): return f.begins_with("surfaces/")) else Callable()
 	print("Your art, from %s: %d in use" % [root, yours.size()])
 	for x in wrong: print("  not usable: ", x)
 
@@ -37,17 +38,20 @@ static func exts(dir: String) -> Array:
 
 static func names(dir: String) -> Array:
 	match dir:
-		"tiles":
-			var out := []
-			for f in ResourceLoader.list_directory("res://art/tiles"): out.append(f.get_basename())
-			return out
-		"models": return Heroes.ORDER.map(func(h): return Heroes.DATA[h].model) + PROPS + SHOTS.map(func(s): return "shot_" + s)
+		"tiles", "surfaces": return _built_in(dir)
+		"models": return _built_in(dir) + PROPS + SHOTS.map(func(s): return "shot_" + s)
 		"icons": return Icons.ART.keys()
 		"portraits": return Heroes.ORDER
 		"ui": return UI
 		"sounds": return Sfx.names
 		"music": return TRACKS
 	return []
+
+static func _built_in(dir: String) -> Array:
+	return Array(ResourceLoader.list_directory("res://art/" + dir)).map(func(f): return f.get_basename())
+
+static func mine(dir: String, n: String) -> bool:   # did the player bring this one?
+	return exts(dir).any(func(e): return "%s/%s.%s" % [dir, n, e] in yours)
 
 static func _open(dir: String, path: String, file: String):
 	match dir:
@@ -68,7 +72,7 @@ static func _open(dir: String, path: String, file: String):
 			return p
 	var i := Image.load_from_file(path)
 	if i == null or i.is_empty(): wrong.append("%s/%s: could not be read as a picture" % [dir, file]); return null
-	if dir == "tiles": i.generate_mipmaps()
+	if dir in ["tiles", "surfaces"]: i.generate_mipmaps()
 	return ImageTexture.create_from_image(i)
 
 static func missing(n: Node, file_: String) -> String:   # what a fighter must have: the parts the hands use and the four clips
@@ -119,7 +123,7 @@ static func prop(n: String) -> Node3D:   # a model for something the game otherw
 	for m: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
 			var s := m.mesh.surface_get_material(i) as BaseMaterial3D
-			if s: s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			if s: dress(s)
 	var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
 	if ap and ap.get_animation_list().size() > 0:
 		var a: String = ap.get_animation_list()[0]

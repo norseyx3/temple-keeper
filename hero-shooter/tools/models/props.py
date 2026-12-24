@@ -1,0 +1,282 @@
+"""Smooth, rounded things: cups, altars, skulls, lanterns, the scenery. Same shapes and shading as the fighters.
+  python3 tools/models/props.py [NAMES]     then  godot --headless --import
+Units: 16 to the metre. Each is written to art/models/NAME.glb, where Art.prop finds it."""
+import sys,os,time
+from multiprocessing import Pool
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from sculpt import *
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../art/models")
+GOLD=(236,184,78);STONE=(196,190,178);DARK=(74,70,82);BONE=(222,210,184);JADE=(120,255,176);BRONZE=(196,132,74);WOOD=(116,78,52);LEAF=(96,146,84);NIGHT=(48,42,58)
+ALL={}
+def thing(f):ALL[f.__name__]=f;return f
+def rough(a,amp,freq=1.,seed=0):   # weathered: the surface wanders a little
+    rng=np.random.RandomState(seed);W=[(rng.randn(3)*freq,rng.rand()*6.28,1.) for _ in range(5)]+[(rng.randn(3)*freq*2.4,rng.rand()*6.28,.4) for _ in range(4)]
+    return Sh(lambda p:a(p)-amp*sum(np.sin(p@w+o)*k for w,o,k in W)/3.,a.lo-amp,a.hi+amp)
+def ang(n,start=0.):return [start+2*math.pi*i/n for i in range(n)]
+def spun(sh,a):   # turned round the upright axis
+    c,s=math.cos(a),math.sin(a);M=A([c,0,s],[0,1,0],[-s,0,c]);K=np.array([[x,y,z] for x in(sh.lo[0],sh.hi[0]) for y in(sh.lo[1],sh.hi[1]) for z in(sh.lo[2],sh.hi[2])])@M.T
+    return Sh(lambda p:sh(p@M),K.min(0),K.max(0))
+def profile(ys,rs,round=.3):return tube((0,0,0),ys,rs,rs,round)
+def stretched(a,k):k=A(*k);m=k.min();return Sh(lambda p:a(p/k)*m,a.lo*k,a.hi*k)
+
+@thing
+def cup(s):   # a two-handled cup, brim-full
+    bowl=cut(union([ball((0,1.5,0),(6.2,5.4,6.2)),profile((-8.6,-7.8,-6.5,-3.),(3.6,3.4,1.2,1.5),.25)],1.2),union([slab(2.8,40),ball((0,2.4,0),(5.4,4.6,5.4))],.1),.3)
+    s.add("root","bowl",bowl,GOLD,"metal",cell=.24,to=(190,120,56),fade=.6);s.add("root","rim",ring((0,2.8,0),5.8,.45),(255,226,140),"metal",cell=.2)
+    s.add("root","nectar",disc((0,2.0,0),5.4,.5),(255,214,96),"glow",cell=.3)
+    s.add("root","handles",pair(curve([(5.6,2.6,0),(8.6,3.4,0),(8.6,-.6,0),(5.0,-1.4,0)],[.6,.55,.55,.6])),GOLD,"metal",cell=.2)
+    s.add("root","band",union([ball((math.sin(a)*6.05,.6,math.cos(a)*6.05),.62) for a in ang(12)],0),(230,96,80),"gloss",cell=.2)
+@thing
+def altar(s):
+    s.add("root","step",rough(tube((0,2.4,0),(-2.4,2.4),(10.4,9.8),(10.4,9.8),.9),.08,.5),STONE,"stone",cell=.42)
+    drum=tube((0,10,0),(-6,-5,0,5,6),(8.2,7.2,6.2,7.2,8.4),(8.2,7.2,6.2,7.2,8.4),.4,wave=None);fl=union([limb((math.sin(a)*7.6,5.4,math.cos(a)*7.6),(math.sin(a)*7.6,14.6,math.cos(a)*7.6),.75,.75) for a in ang(16)],0)
+    s.add("root","drum",cut(drum,fl,.3),STONE,"stone",cell=.36)
+    s.add("root","bowl",cut(tube((0,17.2,0),(-1.6,0,1.6),(6.,9.2,10.2),(6.,9.2,10.2),.4),ball((0,20.4,0),(8.8,3.,8.8)),.3),GOLD,"metal",cell=.36,to=(180,116,60),fade=.7)
+    s.add("root","ring",ring((0,5.0,0),8.3,.6),GOLD,"metal",cell=.3);s.add("root","coals",rough(ball((0,17.8,0),(8.,1.2,8.)),.5,1.3),(255,170,90),"glow",cell=.45)
+def skull_(s,k=1.,at=(0,0,0),turn=0.):
+    f=lambda sh:moved(spun(stretched(sh,(k,k,k)),turn),at)
+    head=union([ball((0,2.4,.6),(7.2,6.4,7.6)),box((0,-2.6,-2.6),(4.6,3.2,4.2),1.6),pair(ball((5.,-1.2,-3.4),(2.2,1.6,2.6)))],1.8)
+    holes=union([pair(ball((3.,.9,-7.),(2.3,2.2,3.)),0),ball((0,-2.3,-7.2),(1.,1.5,1.6)),pair(ball((7.4,-1.6,.4),(1.6,3.,3.)))],0)
+    s.add("root","skull",f(cut(head,holes,.7)),BONE,"stone",cell=.36*k,to=(170,146,124),fade=.7)
+    s.add("root","jaw",f(cut(box((0,-7.,-2.),(4.2,1.7,4.4),1.),box((0,-6.2,0),(2.8,2.,5.2),.6),.4)),(204,188,160),"stone",cell=.36*k)
+    s.add("root","teeth",f(union([ball((x*1.45,-5.6,-6.3+abs(x)*.42),(.66,1.1,.6)) for x in(-2.4,-1.45,-.5,.5,1.45,2.4)],0)),(244,236,214),"gloss",cell=.24*k)
+    s.add("root","eyes",f(pair(ball((3.,.9,-5.),1.35))),JADE,"glow",cell=.3*k)
+@thing
+def skull(s):skull_(s)
+def spiral(c,r,turns=1.6,th=.32,flip=1,z=0):return curve([(c[0]+flip*math.cos(t)*r*(1-t/(turns*6.9)),c[1]+math.sin(t)*r*(1-t/(turns*6.9)),z) for t in np.linspace(0,turns*6.28,14)],[th]*14,3)
+@thing
+def stela(s):   # a carved stone with a skull on top
+    s.big=100;s.add("root","foot",rough(box((0,4,0),(13,4,13),1.6),.25,.3),(92,88,100),"stone",cell=.7)
+    slabs=[box((0,42,0),(9.6,34.5,7.6),2.)];s.add("root","stone",cut(rough(slabs[0],.3,.25,3),union([box((0,42,z*8.4),(7.6,31,1.3),1.) for z in(-1,1)],0),.5),(112,108,118),"stone",cell=.62,to=(74,68,86),fade=.5)
+    G=[]
+    for z in(-1,1):
+        for i,y in enumerate((20,33,46,59)):G+= [moved(spiral((0,0),5.,1.4,.55,1 if i%2 else -1),(0,y,z*7.2))]
+        G+=[box((x*6.4,42,z*7.),(.45,29,.5),.3) for x in(-1,1)]
+    s.add("root","marks",union(G,0),JADE,"glow",cell=.5);s.add("root","cap",rough(box((0,75.5,0),(12,2.4,10),1.2),.15,.3),(128,122,130),"stone",cell=.6);skull_(s,1.05,(0,87.4,0))
+@thing
+def runestone(s):   # leaning a little, broken at the top
+    s.big=120;b=box((0,38,0),(10.5,40,7.4),4.);b=both(b,half((.35,1,.1),74),1.);b=both(b,half((-1,.18,0),15.5),1.5);b=both(b,half((1,.12,.2),14),1.5)
+    s.add("root","stone",rough(b,.55,.22,5),(118,128,146),"stone",cell=.72,to=(78,84,108),fade=.6)
+    s.add("root","moss",both(grow(rough(b,.55,.22,5),.35),union([ball((-6,2,-6),(9,7,7)),ball((8,0,5),(8,9,7)),ball((-3,72,3),(9,4,8))],1.),.6),(112,150,96),"cloth",cell=.7)
+    L=[]
+    for z in(-1,1):
+        x=.75 if z<0 else -.75
+        for q in([(-2,18),(-2,56)],[(-2,55),(4.5,47)],[(-2,46),(4.5,38)],[(-2,30),(4,24)]):L.append(limb((q[0][0]*x*1.3,q[0][1],z*7.6),(q[1][0]*x*1.3,q[1][1],z*7.6),.75,.75))
+    s.add("root","rune",union(L,0),(150,240,255),"glow",cell=.5)
+@thing
+def obelisk(s):
+    s.big=130;s.add("root","foot",box((0,4,0),(13,4,13),1.2),(226,196,148),"stone",cell=.7);b=box((0,52,0),(10,45,10),.9)
+    for n in((1,.045,0),(-1,.045,0),(0,.045,1),(0,.045,-1)):b=both(b,half(n,10.2),.5)
+    s.add("root","shaft",b,(236,208,160),"stone",cell=.75,to=(196,152,112),fade=.4)
+    t=box((0,102,0),(7,9,7),.3)
+    for n in((1,.42,0),(-1,.42,0),(0,.42,1),(0,.42,-1)):t=both(t,half(n,47.),.4)
+    s.add("root","tip",t,(255,212,104),"metal",cell=.5);G=[]
+    for z in(-1,1):
+        G+=[ring((0,78,z*6.6),2.6,.5,(90,0,0)),limb((-4,70,z*7.),(4,70,z*7.),.5,.5),curve([(-4,60,z*7.4),(0,63,z*7.4),(4,60,z*7.4),(0,57.4,z*7.4),(-4,60,z*7.4)],[.45]*5),ball((0,60.2,z*7.4),1.2),limb((0,48,z*8.),(0,40,z*8.3),.5,.5),limb((-3,45,z*8.),(3,45,z*8.),.5,.5),ring((0,50.5,z*7.9),2.,.5,(90,0,0))]
+        G+=[curve([(x,28,z*8.9),(x+1.6,29.4,z*8.9),(x+3.2,28,z*8.9)],[.45]*3) for x in(-5,-1.6,1.8)]+[curve([(x,24.5,z*9.1),(x+1.6,25.9,z*9.1),(x+3.2,24.5,z*9.1)],[.45]*3) for x in(-5,-1.6,1.8)]
+    s.add("root","signs",union(G,0),(70,130,160),"stone",cell=.42);s.add("root","collar",box((0,93.6,0),(6.9,1.,6.9),.5),(70,130,160),"gloss",cell=.5)
+@thing
+def lantern(s):   # round, of red paper, with a tassel
+    s.add("root","paper",tube((0,0,0),(-5,-3.4,0,3.4,5),(2.6,4.9,5.9,4.9,2.6),(2.6,4.9,5.9,4.9,2.6),.5,wave=(12,.0)),(255,132,72),"glow",cell=.4,to=(255,190,110),fade=1.)
+    s.add("root","ribs",union([curve([(math.sin(a)*r,y,math.cos(a)*r) for r,y in((2.7,5),(5.,3.4),(6.,0),(5.,-3.4),(2.7,-5))],[.22]*5,4) for a in ang(8)],0),(196,70,44),"cloth",cell=.26)
+    s.add("root","caps",union([disc((0,5.4,0),2.9,.7,.3),disc((0,-5.4,0),2.9,.7,.3),limb((0,6,0),(0,9,0),.35,.35)],.1),GOLD,"metal",cell=.26);s.add("root","tassel",tube((0,-9.4,0),(-3,0,3),(1.5,1.1,.5),(1.5,1.1,.5),.2,wave=(7,.16)),(216,58,52),"cloth",cell=.24)
+@thing
+def moonroof(s):   # a small roof with rising corners
+    s.big=70
+    def f(p):
+        x,z=np.abs(p[...,0]),np.abs(p[...,2]);m=np.maximum(x,z);c=np.minimum(x,z)/np.maximum(m,1e-6);y=p[...,1]-.05*m*c**3*np.minimum(m,24)*.42
+        w=3.+21.*(1-np.clip((y-1.4)/11.6,0,1))**1.9;d=np.maximum((m-w)*.62,np.maximum(-y,y-13));t=np.sin(np.where(x>z,p[...,2],p[...,0])*1.5)*.32*(y>.4);return d-t*.6*np.clip(y/3-.5,0,1)
+    s.add("root","tiles",Sh(f,(-25,-.5,-25),(25,26,25)),(66,112,146),"gloss",cell=.55,to=(48,78,118),fade=.6);s.add("root","under",box((0,-1.2,0),(17,1.3,17),.6),(168,60,50),"wood",cell=.6)
+    s.add("root","knob",union([ball((0,14.6,0),2.4),ball((0,18,0),1.5),disc((0,12.8,0),3.4,.7)],.6),GOLD,"metal",cell=.35)
+@thing
+def torch(s):   # held off the wall by an iron ring
+    s.add("root","staff",rough(limb((0,-7,0),(0,5.4,0),1.,1.6),.12,.9),WOOD,"wood",cell=.28);s.add("root","basket",cut(tube((0,7.6,0),(-3,0,2.8),(1.8,3.9,4.4),(1.8,3.9,4.4),.4),ball((0,11.4,0),(3.7,3.4,3.7)),.3),(82,76,88),"metal",cell=.3)
+    s.add("root","rings",union([ring((0,4.4,0),1.9,.45),ring((0,-3.,0),1.6,.4),ring((0,10.2,0),4.3,.5)],0),GOLD,"metal",cell=.26)
+@thing
+def basin(s):   # a spring's round pool, level with the floor
+    s.add("root","rim",rough(ring((0,.6,0),13.4,(2.,1.5)),.12,.4),STONE,"stone",cell=.36);s.add("root","tile",ring((0,1.3,0),11.4,(.8,.7)),(70,176,190),"gloss",cell=.3);s.add("root","pool",disc((0,.8,0),11.6,.6),(190,255,244),"glow",cell=.6)
+@thing
+def spire(s):   # hangs from a cave's roof, ten metres long and two and a half wide
+    s.big=400;P=[limb((0,4,0),(1,-150,2),20,2.2),limb((13,4,5),(12,-88,7),13,1.8),limb((-12,4,-7),(-15,-64,-6),14,1.6),limb((3,4,-14),(5,-46,-15),12,1.5)]
+    r=rough(union(P,6.),1.2,.09,8);s.add("root","rock",Sh(lambda p:r(p)-.35*np.sin(p[...,1]*.16+np.sin(p[...,0]*.13+p[...,2]*.1)*2),r.lo-1,r.hi+1),(78,72,86),"stone",cell=2.,to=(120,96,120),fade=.4)
+@thing
+def crystal(s):
+    s.big=100
+    def c(h,r,a,tilt):
+        b=box((0,h*.5,0),(r,h*.5,r),.12)
+        for t in ang(6):b=both(b,half((math.cos(t),0,math.sin(t)),r*.86),.05);b=both(b,half((math.cos(t),.62,math.sin(t)),r*.3+h*.52),.05)
+        M=rot(tilt,0,0);q=Sh(lambda p:b(p@M),(-h*.6-r,-r,-h-r),(h*.6+r,h+r,h+r));return spun(q,a)
+    s.add("root","shards",union([c(30,4.4,0,4),c(20,3.2,2.,26),c(17,2.8,4.2,30),c(12,2.4,5.6,40),c(14,2.4,1.,44)],0),(130,244,190),"glow",cell=.55,to=(64,130,140),fade=.8)
+@thing
+def scorpion(s):
+    c=(96,58,52);s.add("root","body",union([ball((0,1.4,-1),(2.,1.1,2.8)),ball((0,1.5,2.),(1.7,1.,1.6)),curve([(0,1.6,3.2),(0,2.8,5.2),(0,5.4,5.2),(0,6.6,3.)],[1.,.8,.65,.5]),pair(curve([(1.4,1.2,-2.6),(3.6,1.4,-3.8),(3.2,1.4,-6.)],[.5,.45,.8])),pair(union([limb((3.4,1.4,-6),(2.6,1.4,-8.2),.75,.2),limb((3.5,1.4,-6),(4.3,1.4,-8.),.6,.2)],.2))],.5),c,"gloss",cell=.26)
+    s.add("root","legs",pair(union([path([(1.4,1.2,z),(3.6,2.2,z*1.4),(4.8,0,z*1.8)],[.35,.3,.18]) for z in(-1.6,-.4,.8,2.)],0)),(70,42,44),"gloss",cell=.24);s.add("root","sting",limb((0,6.6,3.),(0,5.8,1.2),.6,.1),(255,120,90),"glow",cell=.2)
+@thing
+def lotus_pad(s):
+    d=cut(tube((0,0,0),(-.35,.45),(7.4,8.2),(7.4,8.2),.3),union([limb((0,0,-1),(-2.4,0,-9.5),.1,1.),limb((0,0,-1),(2.4,0,-9.5),.1,1.),box((0,0,-8),(1.6,2,4))],.6),.3);s.add("root","pad",d,(86,140,92),"gloss",cell=.4)
+def petals(n,r,lean,w,h,start=0.):   # pointed, standing round the middle and leaning outwards
+    b=both(ball((w*.5,h*.5,0),(w,h*.56,w*.62)),ball((-w*.5,h*.5,0),(w,h*.56,w*.62)),.1);M=rot(-lean,0,0);one=Sh(lambda p:b((p-A(0,.2,-r))@M),(-w,-1,-r-h-w),(w,h+1,1));return [spun(one,a) for a in ang(n,start)]
+def lotus_(s,a,b):
+    s.add("root","outer",union(petals(9,1.5,62,1.7,5.),.15),a,"cloth",cell=.26,to=b,fade=.7);s.add("root","inner",union(petals(7,.9,30,1.5,4.6,.4),.15),tuple(min(255,int(v*1.08)) for v in a),"cloth",cell=.26,to=b,fade=.6);s.add("root","heart",ball((0,2.,0),(1.,1.2,1.)),(255,214,96),"glow",cell=.26)
+@thing
+def lotus_blue(s):lotus_(s,(176,200,255),(96,120,220))
+@thing
+def lotus_white(s):lotus_(s,(255,240,246),(244,168,196))
+def bloom(s,a,b,tall=8.):
+    s.add("root","stem",union([curve([(0,0,0),(.5,tall*.5,.2),(0,tall,0)],[.28,.24,.22]),ball((1.5,tall*.3,.2),(1.7,.3,.7),(0,0,35)),ball((-1.4,tall*.45,0),(1.6,.3,.7),(0,20,-35))],.3),LEAF,"cloth",cell=.3)
+    s.add("root","petals",union([ball((math.sin(t)*1.35,tall+.3,math.cos(t)*1.35),(1.15,.42,1.15)) for t in ang(5)],.25),a,"cloth",cell=.27,to=b,fade=.8);s.add("root","heart",ball((0,tall+.6,0),(.75,.5,.75)),(255,212,100),"glow",cell=.27)
+@thing
+def bloom_pink(s):bloom(s,(250,150,180),(214,90,140))
+@thing
+def bloom_violet(s):bloom(s,(178,150,240),(120,92,200),6.)
+@thing
+def bloom_gold(s):bloom(s,(250,206,110),(224,140,70),7.)
+@thing
+def bloom_white(s):bloom(s,(244,240,250),(186,180,214),9.)
+@thing
+def jaguar(s):   # the gate to Xibalba: an upper jaw with teeth over your head, thirteen metres wide
+    s.big=300;st=(96,92,104);R=lambda a,k=0:rough(a,.7,.07,k)
+    head=union([box((0,118,0),(70,24,34),14),box((0,92,0),(48,10,33),7),ball((0,144,0),(56,22,34)),*[union([ball((x*54,122,z*22),(24,26,20)),box((0,106,z*34),(21,11,12),7),ball((x*18,100,z*36),(15,10,9))],6.) for x in(-1,1) for z in(-1,1)]],9.)
+    eyes=union([ball((x*42,122,z*38),(17,11,10),(0,0,-x*z*0-x*12)) for x in(-1,1) for z in(-1,1)],0);nose=union([ball((x*8,106,z*47),(4.4,3.8,5)) for x in(-1,1) for z in(-1,1)],0)
+    s.add("root","head",R(cut(head,union([eyes,nose],0),2.)),st,"stone",cell=1.9,to=(66,56,78),fade=.4)
+    s.add("root","brows",R(union([curve([(x*20,128,z*42),(x*42,139,z*40),(x*64,130,z*32)],[5,6.5,4]) for x in(-1,1) for z in(-1,1)],0)),(120,114,122),"stone",cell=1.5)
+    s.add("root","eyes",union([ball((x*41,121,z*33),(11,8,8)) for x in(-1,1) for z in(-1,1)],0),(255,190,84),"glow",cell=1.2);s.add("root","slits",union([ball((x*40,121,z*40.4),(2.2,7,2.)) for x in(-1,1) for z in(-1,1)],0),(50,16,28),"gloss",cell=.7)
+    s.add("root","ears",R(union([union([ball((x*62,154,z*8),(15,17,8)) for x in(-1,1)],0) for z in(-1,1)],3.)),st,"stone",cell=1.8)
+    s.add("root","spots",union([ring((x,y,z*k),r,1.4,(90,0,0)) for z in(-1,1) for x,y,k,r in((-66,112,37,5),(66,112,37,5),(-24,152,27,6),(24,152,27,6),(0,158,26,5),(-46,150,24,5),(46,150,24,5))],0),JADE,"glow",cell=.9)
+    s.add("root","gums",union([box((0,83,z*32),(47,5,6),4) for z in(-1,1)],0),(150,52,60),"gloss",cell=1.5)
+    T=[]
+    for z in(-1,1):
+        for i in range(8):
+            x=(i-3.5)*12.2;fang=i in(1,6);T.append(limb((x,82,z*33),(x*(.97 if fang else 1.),50 if fang else 68,z*(35 if fang else 33)),5.2 if fang else 4.6,1. if fang else 2.4))
+    for x in(-1,1):
+        for z in(-1,1):T.append(curve([(x*45,0,z*39),(x*46,18,z*40),(x*43,38,z*38)],[6.5,5,1.2]))
+    s.add("root","teeth",union(T,0),(240,228,200),"gloss",cell=1.2,to=(206,178,140),fade=.5)
+    s.add("root","crest",union([ball((math.sin(a)*46,156+math.cos(a)*34,0),(6.5,20,5),(0,0,-math.degrees(a))) for a in np.linspace(-1.05,1.05,9)],2.),(70,168,130),"cloth",cell=1.5,to=(196,70,64),fade=.35)
+@thing
+def bat(s):
+    s.add("root","body",union([ball((0,0,0),(2.,1.9,3.4)),ball((0,.8,-3.6),(1.8,1.6,1.7)),pair(limb((1.,1.8,-3.4),(1.7,4.,-3.),.8,.15))],.8),(72,52,78),"hair",cell=.32);s.add("root","eyes",pair(ball((.7,1.1,-5.1),.38)),(255,120,90),"glow",cell=.18)
+@thing
+def bat_wing(s):   # the right one, held out along +X
+    w=both(tube((8,0,0),(-.3,.3),(9,9),(5.6,5.6),.2),union([box((8,0,0),(9,2,6))]),0);w=cut(w,union([ball((x,0,6.4),(3.,3,3.)) for x in(3.6,9.2,14.6)],0),.4)
+    s.add("root","skin",w,(110,66,96),"leather",cell=.4);s.add("root","bones",union([curve([(0,.2,-1),(6,.7,-4.4),(16.4,.2,-1)],[.6,.5,.25])]+[limb((6,.6,-4.2),(x,.2,3.6),.4,.2) for x in(6.4,12.)],0),(72,52,78),"leather",cell=.3)
+@thing
+def ash(s):   # the world tree: four roots that rest on the walls, a trunk, and a crown wider than the court. 85 metres across
+    s.big=2000;S=16.;W=[];L=[];rng=np.random.RandomState(4)
+    for k in range(4):
+        a=math.atan2(-15,-9)-k*math.pi/2;d=lambda r,h,t=0.:(math.cos(a+t)*r*S,h*S,math.sin(a+t)*r*S)
+        for o,u in((.11,0),(-.12,.9),(0,2.2)):W.append(curve([d(18.2,3.7,o*.5),d(15,7.4+u,o*1.7),d(10.6,11.2+u,-o*2.6),d(6.4,16.4+u,o*4.),d(2.6,25,o*3)],[x*S for x in(.5,.72,.95,1.25,1.9)],5))   # three roots wound round each other
+        W.append(curve([d(1.,30,.4),d(7,36,.5),d(17,40.5,.55),d(29,42.5,.42)],[x*S for x in(3.,2.,1.4,.7)],5));W.append(curve([d(9,37,.5),d(15,43,.95),d(22,46,1.15)],[x*S for x in(1.4,1.,.5)],4))
+        for r,h,t,b in((29,44.5,.42,8.5),(18,45.5,.6,8.),(22,48.5,1.15,8.5),(9,47,.9,8.)):
+            for j in range(4):q=rng.randn(3)*A(.42,.2,.42);c=A(*d(r,h,t))+q*b*S*.9;L.append(ball(c,A(1,.62,1)*b*S*rng.uniform(.5,.78)))
+    W.append(tube((0,27*S,0),(-13*S,-4*S,5*S,12*S),[x*S for x in(3.6,3.3,3.6,5.)],[x*S for x in(3.6,3.3,3.6,5.)],1.,wave=None));W+=[limb((0,15.5*S,0),(0,30*S,0),3.9*S,4.*S)];t=union(W,34.)
+    bark=Sh(lambda p:t(p)-2.2*np.sin(np.arctan2(p[...,0],p[...,2])*17+np.sin(p[...,1]*.02)*2)*np.clip(1-length(p[...,::2])/260,0,1)-1.6*np.sin(p@A(.05,.02,.04)),t.lo,t.hi)
+    s.add("root","bark",bark,(124,98,84),"wood",cell=7.5,to=(92,74,92),fade=.3);s.add("root","leaves",rough(union(L,30.),6.,.03,2),(96,156,120),"cloth",cell=15.,to=(52,92,106),fade=.8)
+    M=[ball((math.sin(a)*(5.1+.5*math.sin(a*3))*S,(18.6+.8*math.sin(a*5))*S,math.cos(a)*(5.1+.5*math.sin(a*3))*S),A(1.7,1.25,1.7)*S) for a in ang(20)]
+    V=[curve([(math.sin(a)*5.4*S,18.4*S,math.cos(a)*5.4*S),(math.sin(a+.08)*5.7*S,(16.5-h*.5)*S,math.cos(a+.08)*5.7*S),(math.sin(a)*5.5*S,(16.-h)*S,math.cos(a)*5.5*S)],[.34*S,.26*S,.2*S],4) for a,h in zip(ang(18,.1),(1.,3.4,2.,4.4,.6,2.8,4.,1.4,3.,.8,4.2,2.2,3.6,1.2,2.6,4.6,1.8,3.2))]
+    s.add("root","garland",rough(union(M+V,12.),4.,.035,4),(112,176,124),"cloth",cell=5.,to=(66,118,112),fade=.8)   # hangs all round, where the roots part
+    s.add("root","lamps",union([ball((math.sin(a)*5.5*S,(15.7-h)*S,math.cos(a)*5.5*S),(5,6.5,5)) for a,h in zip(ang(18,.1),(1.,3.4,2.,4.4,.6,2.8,4.,1.4,3.,.8,4.2,2.2,3.6,1.2,2.6,4.6,1.8,3.2))],0),(255,226,140),"glow",cell=2.4)
+    G=[]
+    for k in range(4):
+        a=math.atan2(-15,-9)-k*math.pi/2
+        for r,h in((29,38),(18,38.5),(22,41)):G.append(ball((math.cos(a+.6)*r*S,h*S,math.sin(a+.6)*r*S),(8,11,8)))
+    s.add("root","fruit",union(G,0),(255,222,130),"glow",cell=3.)
+# ---------- seen from far off; drawn small and set down large ----------
+@thing
+def far_temple(s):   # 18 metres long when set down at size 1
+    s.big=400;c=(236,226,206);s.add("root","steps",union([box((0,4+i*6,0),(150-i*8,4,92-i*8),1.5) for i in range(3)],0),c,"stone",cell=2.6,to=(190,176,176))
+    P=[limb((x,20,z),(x,88,z),7.,5.8) for x in np.linspace(-118,118,7) for z in(-60,60)]+[limb((x,20,z),(x,88,z),7.,5.8) for x in(-118,118) for z in(-20,20)]
+    s.add("root","columns",union(P,0),c,"stone",cell=2.4,to=(206,190,190),fade=.5);s.add("root","inside",box((0,54,0),(88,36,36),2),(176,150,150),"stone",cell=3.)
+    s.add("root","beam",box((0,96,0),(134,8,76),2),c,"stone",cell=2.4);r=both(both(box((0,124,0),(140,24,82),1),half((0,1,.52),141.),1.),half((0,1,-.52),141.),1.);s.add("root","roof",r,(196,104,78),"stone",cell=2.8,to=(164,80,72))
+@thing
+def cypress(s):s.big=300;s.add("root","tree",rough(tube((0,78,0),(-66,-40,0,72),(10,17,15,2),(10,17,15,2),2.),2.,.12),(74,118,84),"cloth",cell=2.6,to=(42,74,72),fade=.8);s.add("root","trunk",limb((0,0,0),(0,16,0),4,3.6),(110,80,66),"wood",cell=1.6)
+@thing
+def pine(s):
+    s.big=300;s.add("root","tree",union([tube((0,38+i*30,0),(-15,-11,22),(36-i*8,32-i*7.4,3),(36-i*8,32-i*7.4,3),2.,wave=(9,2.4)) for i in range(4)],3.),(84,128,118),"cloth",cell=2.4,to=(44,76,96),fade=.8);s.add("root","snow",union([tube((0,44+i*30,0),(-8,18),(24-i*5.4,3.4),(24-i*5.4,3.4),2.,wave=(9,2.4)) for i in range(4)],0),(236,244,255),"cloth",cell=2.4);s.add("root","trunk",limb((0,0,0),(0,26,0),6,5),(96,74,70),"wood",cell=2.)
+@thing
+def jungle(s):   # a clump of round trees
+    s.big=300;R=np.random.RandomState(3);s.add("root","crowns",rough(union([ball((x,y,z),(r,r*.72,r)) for x,y,z,r in((0,62,0,40),(-42,48,12,30),(40,46,-10,32),(10,42,38,30),(-12,44,-38,30),(18,82,-6,24))],10.),2.2,.09),(70,136,96),"cloth",cell=3.2,to=(30,66,72),fade=.8);s.add("root","trunks",union([limb((x,0,z),(x*.8,44,z*.8),5,4) for x,z in((0,0),(-40,12),(38,-10),(10,36),(-12,-36))],0),(92,72,66),"wood",cell=2.4)
+@thing
+def far_pyramid(s):
+    s.big=400;b=box((0,60,0),(140,100,140),1.)
+    for n in((1,1.1,0),(-1,1.1,0),(0,1.1,1),(0,1.1,-1)):b=both(b,half(n,132.),1.2)
+    s.add("root","stone",Sh(lambda p:b(p)-.8*np.sin(p[...,1]*.8),b.lo-1,b.hi+1),(196,154,104),"stone",cell=3.2,to=(168,120,88));t=box((0,111,0),(13,9,13),.5)
+    for n in((1,1.1,0),(-1,1.1,0),(0,1.1,1),(0,1.1,-1)):t=both(t,half(n,133.6),.6)
+    s.add("root","tip",t,(255,214,110),"metal",cell=1.2)
+@thing
+def maya_pyramid(s):
+    s.big=400;c=(150,160,150);s.add("root","steps",rough(union([box((0,9+i*17,0),(110-i*15,8.6,110-i*15),2.5) for i in range(6)],0),.8,.1),c,"stone",cell=2.8,to=(86,104,108));s.add("root","stairs",union([both(both(box((0,50,0),(18 if x else 118,60,118 if x else 18),1),half((0 if x else 1,1.15,1 if x else 0),119.),1.),half((0 if x else -1,1.15,-1 if x else 0),119.),1.) for x in(0,1)],0),(176,180,166),"stone",cell=2.6)
+    s.add("root","house",cut(union([box((0,118,0),(26,14,22),2),box((0,136,0),(30,5,26),2),box((0,148,0),(20,9,6),2)],0),box((0,114,0),(8,10,40),1),1.),c,"stone",cell=1.8);s.add("root","fire",ball((0,114,0),(8,9,14)),(255,170,90),"glow",cell=2.4)
+@thing
+def bare_tree(s):
+    s.big=300;s.add("root","wood",union([curve([(0,0,0),(3,30,2),(-2,60,0)],[8,5.4,4.4])]+[curve([(-1,52,0),(math.sin(a)*22,76+h,math.cos(a)*22),(math.sin(a+.4)*38,98+h*2,math.cos(a+.4)*38)],[4.4,3.,1.9]) for a,h in((0.,4),(1.6,-6),(3.,2),(4.5,8))]+[curve([(math.sin(a)*18,72,math.cos(a)*18),(math.sin(a-.5)*32,74,math.cos(a-.5)*32),(math.sin(a-.7)*44,86,math.cos(a-.7)*44)],[2.8,2.3,1.7]) for a in(.2,1.9,3.3,4.7)],3.),(196,186,206),"wood",cell=2.,to=(128,112,148))
+@thing
+def pavilion(s):   # on the moon: two roofs, one above the other
+    s.big=400
+    def roof(y0,w,h):
+        def f(p):
+            x,z=np.abs(p[...,0]),np.abs(p[...,2]);m=np.maximum(x,z);c=np.minimum(x,z)/np.maximum(m,1e-6);y=p[...,1]-y0-.3*c**3*np.minimum(m,w)*.5
+            r=w*(.12+.88*(1-np.clip((y-h*.1)/(h*.9),0,1))**1.8);return np.maximum((m-r)*.6,np.maximum(-y,y-h))
+        return Sh(f,(-w-1,y0-1,-w-1),(w+1,y0+h+w*.2,w+1))
+    s.add("root","roofs",union([roof(70,96,34),roof(126,68,40)],0),(74,116,160),"gloss",cell=2.6,to=(52,76,128));s.add("root","walls",union([box((0,46,0),(56,28,56),2),box((0,112,0),(40,18,40),2)],0),(255,214,150),"glow",cell=3.)
+    s.add("root","posts",union([limb((x,10,z),(x,74,z),5,5) for x in(-66,-24,24,66) for z in(-66,66)]+[limb((z,10,x),(z,74,x),5,5) for x in(-24,24) for z in(-66,66)],0),(188,66,54),"wood",cell=2.2);s.add("root","floor",box((0,6,0),(92,8,92),2),(210,214,236),"stone",cell=3.);s.add("root","knob",union([ball((0,168,0),8),ball((0,180,0),5)],3.),GOLD,"metal",cell=1.6)
+# ---------- things fighters make ----------
+@thing
+def sentry_legs(s):
+    s.add("root","legs",union([path([(math.cos(a)*2.,12.6,math.sin(a)*2.),(math.cos(a)*6.,8.4,math.sin(a)*6.),(math.cos(a)*7.6,.6,math.sin(a)*7.6)],[1.2,1.3,.8]) for a in ang(3,.5)]+[ball((0,12.6,0),(2.8,1.6,2.8))],.4),(104,82,82),"metal",cell=.36);s.add("root","feet",union([disc((math.cos(a)*7.6,.6,math.sin(a)*7.6),1.7,.6,.3) for a in ang(3,.5)]+[ball((math.cos(a)*6.,8.4,math.sin(a)*6.),1.7) for a in ang(3,.5)],0),GOLD,"metal",cell=.3)
+@thing
+def sentry_head(s):   # a little bronze owl of a machine
+    b=union([ball((0,.6,.4),(5.,4.2,5.4)),box((0,-1.4,0),(3.8,2.,4.4),1.2)],1.4);s.add("root","shell",cut(b,pair(ball((2.1,1.2,-5.4),(1.8,1.8,1.8))),.4),BRONZE,"metal",cell=.32,to=(140,84,60),fade=.6)
+    s.add("root","eyes",pair(ball((2.1,1.2,-4.5),1.25)),(255,190,96),"glow",cell=.28);s.add("root","rings",union([pair(ring((2.1,1.2,-4.6),1.75,.45,(90,0,0))),band(b,-.6,.6,.22),pair(ring((2.4,-1.4,-11.6),1.15,.4,(90,0,0)))],0),GOLD,"metal",cell=.24)
+    s.add("root","barrels",pair(cut(limb((2.4,-1.4,-3),(2.4,-1.4,-11.4),1.2,1.),limb((2.4,-1.4,-10),(2.4,-1.4,-13),.6,.6),.1)),(88,74,80),"metal",cell=.3);s.add("root","ears",pair(union([ball((4.2,4.8,1.6),(1.,3.,2.),(0,0,-24)),ball((4.7,3.,3.6),(.8,2.4,1.7),(20,0,-30))],.5)),(226,164,90),"metal",cell=.3)
+@thing
+def briar(s):   # a thorny root, one metre tall, bent over at the tip
+    s.add("root","root",union([curve([(0,-3,0),(-1.6,4,.4),(.4,9.6,0),(4.4,14.4,-.6),(6.8,13.4,-1.)],[2.2,1.9,1.4,.8,.15]),curve([(-1.,2,0),(-4.,5.,1.6),(-4.4,9.,2.6)],[1.4,.9,.15])],.8),(112,150,84),"wood",cell=.42,to=(98,74,66),fade=.7);s.add("root","thorns",union([limb((-1.4,5,0),(-4.,6.6,-1.4),.7,.1),limb((-.4,8,.4),(2.4,7.4,2.6),.7,.1),limb((1.4,11,0),(-.4,13.4,.6),.6,.1),limb((-1.6,3.4,0),(.8,3.,-3.),.7,.1)],0),(236,150,170),"gloss",cell=.34)
+@thing
+def shard(s):   # broken floor, thrown up
+    b=box((0,4,0),(4.4,9,4),.8)
+    for n,d in(((1,.35,.2),5.2),((-1,.5,.1),5.4),((.1,.5,1),5.6),((-.2,.3,-1),4.6),((.4,1,-.3),10.4)):b=both(b,half(n,d),.5)
+    s.add("root","rock",rough(b,.2,.5,2),(168,160,156),"stone",cell=.6,to=(116,104,116),fade=.7)
+HD=(74,62,92)
+@thing
+def hound_body(s):
+    s.big=80;b=union([ball((0,28,-6),(15,14,16)),ball((0,27,14),(12.5,12,15)),ball((0,34,-13),(17,9,9)),pair(ball((9,24,22),(6,9,8))),pair(ball((10,24,-9),(6,10,8)))],7.);s.add("root","body",b,HD,"hair",cell=.8,to=(46,36,62),fade=.7)
+    s.add("root","mane",union([limb((x,40-abs(x)*.3+z*-.1,z),(x*1.2,47-abs(x)*.5+rz,z+7),3.4,.4) for x in(-10,-5,0,5,10) for z,rz in((-14,0),(-6,-1.5),(2,-4))],.8),(120,84,160),"hair",cell=.7,to=HD,fade=.6)
+    s.add("root","tail",curve([(0,33,26),(0,38,36),(0,46,42),(0,53,39)],[3.4,3.,2.4,.5]),HD,"hair",cell=.6)
+@thing
+def hound_head(s):   # origin where the neck begins, looking along -Z
+    s.big=60;h=union([limb((0,-2,6),(0,0,-6),8,7.4),ball((0,1.5,-9),(7.4,6.8,7.4)),box((0,.4,-18),(4.2,3.,6.5),2.4),ball((0,2.4,-23.4),(2.4,1.8,1.8))],3.4);s.add("root","head",h,HD,"hair",cell=.55,to=(52,42,70),fade=.6)
+    s.add("root","jaw",box((0,-5.8,-16.4),(3.5,1.3,6.6),1.2,(14,0,0)),(60,48,78),"hair",cell=.5);s.add("root","tongue",box((0,-3.9,-17),(2.2,.5,5.4),.4,(12,0,0)),(226,84,96),"gloss",cell=.4)
+    s.add("root","teeth",union([limb((x*3.2,-2.2,z),(x*3.3,-5.2,z-.3),.8,.15) for x in(-1,1) for z in(-22,-18.6,-15.6)]+[limb((x*2.8,-6.2,-21.6),(x*2.9,-3.4,-22),.7,.15) for x in(-1,1)],0),(246,238,216),"gloss",cell=.3)
+    s.add("root","eyes",pair(ball((4.4,4.2,-14.2),(1.7,1.2,1.4),(0,0,20))),(255,150,70),"glow",cell=.3);s.add("root","ears",pair(limb((5.,6.5,-7),(8.,16,-3),3.2,.4)),(58,46,76),"hair",cell=.45);s.add("root","collar",ring((0,-1.4,2.4),8.8,1.3,(74,0,0)),GOLD,"metal",cell=.45)
+@thing
+def hound_leg(s):   # hangs from the hip
+    s.add("root","leg",union([limb((0,2,0),(0,-9,1.6),5.,3.4),limb((0,-9,1.6),(0,-17,-.4),3.3,2.8),ball((0,-17.4,-2.2),(3.8,2.,4.8))],1.6),(62,50,80),"hair",cell=.55,to=(40,32,54),fade=.5);s.add("root","claws",union([limb((x,-17.8,-6),(x*1.1,-18.8,-8.2),.9,.2) for x in(-2.2,0,2.2)],0),(236,226,206),"gloss",cell=.3)
+def pet(n,c,k):return union([ball((math.cos(t)*k*.55,math.sin(t)*k*.55,0),(k*.5,k*.5,k*.26)) for t in ang(n)],.25)
+@thing
+def shot_blossom(s):s.add("root","petals",pet(5,0,4.6),(255,130,190),"glow",cell=.36);s.add("root","heart",ball((0,0,0),(1.5,1.5,1.5)),(255,226,120),"glow",cell=.3)
+@thing
+def shot_monkey(s):   # a howler's head with a wisp for a tail
+    c=(120,240,190);s.add("root","head",union([ball((0,0,0),(3.4,3.2,3.2)),pair(ball((3.7,.7,.2),(1.1,1.4,.6))),curve([(0,1,2.6),(0,2.6,6),(0,1.4,9.4)],[1.5,1.,.2])],.6),c,"glow",cell=.36,to=(60,170,150),fade=.7);s.add("root","face",union([ball((0,-1.1,-2.6),(1.9,1.4,1.2)),pair(ball((1.2,.9,-2.7),(1.,1.,.7)))],.3),(226,255,236),"glow",cell=.3);s.add("root","eyes",union([pair(ball((1.2,.9,-3.3),.45)),ball((0,-1.5,-3.6),(.9,.6,.4))],0),(24,60,66),"gloss",cell=.2)
+@thing
+def shot_arrow(s):
+    s.add("root","shaft",limb((0,0,-7),(0,0,8),.34,.34),(170,124,80),"wood",cell=.2);s.add("root","head",both(ball((0,0,-8.6),(1.5,.5,3.2)),half((0,0,1),-6.6),.1),(240,244,250),"glow",cell=.22);s.add("root","feathers",union([ball((math.sin(t)*.9,math.cos(t)*.9,6.6),(.16+abs(math.sin(t))*.8,.16+abs(math.cos(t))*.8,2.2)) for t in ang(3)],0),(170,255,130),"glow",cell=.2)
+@thing
+def shot_sunarrow(s):
+    s.add("root","shaft",limb((0,0,-9),(0,0,11),.55,.55),(170,62,50),"wood",cell=.26);s.add("root","sun",union([ball((0,0,-11),(1.9,1.9,3.4)),ring((0,0,-8.4),2.2,.5,(90,0,0))],.2),(255,206,90),"glow",cell=.26);s.add("root","feathers",union([ball((math.sin(t)*1.5,math.cos(t)*1.5,9.4),(.25+abs(math.sin(t))*1.4,.25+abs(math.cos(t))*1.4,3.)) for t in ang(3)],0),(240,90,70),"cloth",cell=.26)
+@thing
+def shot_moon(s):
+    s.add("root","moon",cut(disc((0,0,0),5.6,.9,.6),tube((0,0,3.2),(-3,3),(5.,5.),(5.,5.),.1),.4),(206,224,255),"glow",cell=.32)
+@thing
+def shot_coin(s):s.add("root","coin",union([disc((0,0,0),2.5,.42,.2,(0,0,90)),ring((0,0,0),2.3,.4,(0,0,90))],.1),(255,214,104),"glow",cell=.22);s.add("root","face",pair(ball((.45,0,0),(.2,1.1,1.1))),(214,140,60),"metal",cell=.18)
+@thing
+def shot_slag(s):s.add("root","lump",rough(ball((0,0,0),(2.9,2.6,3.2)),.5,.9,3),(255,150,70),"glow",cell=.3);s.add("root","crust",both(rough(ball((0,0,.4),(3.1,2.8,3.3)),.7,1.1,4),half((0,-.5,-1),-.2),.5),(92,54,54),"stone",cell=.3)
+@thing
+def shot_discus(s):s.add("root","disc",tube((0,0,0),(-.7,0,.7),(3.4,5.2,3.4),(3.4,5.2,3.4),.3),(238,190,96),"metal",cell=.28);s.add("root","mark",union([ring((0,0,0),2.7,(.4,.95)),ball((0,0,0),(1.2,1.,1.2))],0),(190,120,240),"glow",cell=.24)
+
+DETAIL={**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
+def make(n):
+    t=time.time();f=Fig();f.name=n;f.thin=.26;ALL[n](f);k=f.save(os.path.join(OUT,n+".glb"),DETAIL.get(n,.7));return "%-14s %7d triangles %5.1f s"%(n,k,time.time()-t)
+if __name__=="__main__":
+    names=sys.argv[1:] or list(ALL)
+    with Pool(4) as p:
+        for l in p.imap_unordered(make,names):print(l,flush=True)

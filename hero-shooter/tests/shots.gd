@@ -16,6 +16,7 @@ func _ready() -> void:
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}
 				main.to_lobby(); await wait(6)
 			"models": await models(a.slice(1)); await wait(4)   # models:hero:hero  front, side and back of each
+			"things": things(a.slice(1)); await wait(4)   # things:cup:altar  props side by side, all made the same size
 			"grips": await grips(a.slice(1), out, i)   # grips:hero:hero  what each sees: at rest, and in the middle of an attack
 			"clips": await clips(a[1], a.slice(2)); await wait(4)
 			"film": await film(a[1], a[2], out, i, a[3] if a.size() > 3 else "")   # film:hero:what, a strip of what you see
@@ -82,7 +83,7 @@ func _ready() -> void:
 			"view":   # view:map:x_y_z:x_y_z : the place itself, from there towards there
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("pythia"); await run(0.4, "")
 				var c := Camera3D.new(); main.m.add_child(c); c.far = 400.0; c.fov = 75.0; var u := Array(a[2].split_floats("_")); var w := Array(a[3].split_floats("_"))
-				c.look_at_from_position(Vector3(u[0], u[1], u[2]), Vector3(w[0], w[1], w[2])); c.make_current(); main.player.visible = false; await wait(4); c.make_current(); await wait(2)
+				c.look_at_from_position(Vector3(u[0], u[1], u[2]), Vector3(w[0], w[1], w[2])); c.make_current(); main.player.visible = false; await wait(4); c.make_current(); await wait(2); print("%s: %d thousand triangles, %d draw calls" % [a[1], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			"fall":   # fall:hero : be felled by a dummy and watch it again
 				Settings.mode = "koth"; main.force_map = "asphodel" if a.size() < 3 else ""; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(6.0, a[1])
 				for r in 2:
@@ -174,6 +175,19 @@ func models(who: Array) -> void:
 			x.position = c.basis.x * (i * turns.size() + k - (n - 1) * 0.5) * (c.size * 1.72) / n + Vector3(0, -1.35, 0); x.rotation.y = turns[k]
 			var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
 			for a in ap.get_animation_list(): if "idle" in a: ap.play(a); ap.seek(0.4, true); ap.pause()
+
+func things(who: Array) -> void:
+	for c in main.ui.get_children(): c.queue_free()
+	if has_node("strip"): get_node("strip").free()
+	var w := Node3D.new(); w.name = "strip"; add_child(w); Look.light(w); var across := ceili(sqrt(who.size() * 1.8)); var down := ceili(float(who.size()) / across)
+	for z in w.get_children(): if z is WorldEnvironment: z.environment.background_color = Color(0.36, 0.4, 0.5)
+	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = down * 1.1; w.add_child(c); c.look_at_from_position(Vector3(-3, 4, -10), Vector3.ZERO); c.make_current()
+	for i in who.size():
+		var x := Art.prop(who[i]); w.add_child(x); var box := AABB(); var first := true
+		for q: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false):
+			var b := x.global_transform.affine_inverse() * q.global_transform * q.get_aabb(); box = b if first else box.merge(b); first = false
+		var k := 0.8 / maxf(box.size.y, maxf(box.size.x, box.size.z) * 0.8); x.scale = Vector3.ONE * k
+		x.position = c.basis.x * (i % across - (across - 1) * 0.5) * 1.78 * c.size / across + c.basis.y * ((down - 1) * 0.5 - i / across) * 1.1 - box.get_center() * k
 
 ## clips:melee:zeus:hades  one row for each hero, eight moments of the clip from left to right
 func clips(clip: String, who: Array) -> void:

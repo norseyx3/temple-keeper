@@ -1,8 +1,8 @@
 # Agon art guide
 
-Every piece you can replace in the hero shooter, with exact file names and sizes. It follows the Temple Keeper guide, so the same tools, palette and Blockbench settings work here.
+Every piece you can replace in the hero shooter, with exact file names and sizes. Since version 0.23 this game has its own look: rounded, smooth and hand-painted, no longer pixel art. Any 3D program that saves `.glb` works (Blender, Blockbench).
 
-**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the 29 fighters.
+**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. What needs you most is the sixteen core fighters.
 
 ## How to swap something
 
@@ -13,16 +13,16 @@ Every piece you can replace in the hero shooter, with exact file names and sizes
 
 If a file is missing or unusable, the game uses its own version, so nothing breaks. When you update to a new version, copy your `art` folder across. Only you see your art until you send Claude the files to build in.
 
-**Agon-art-pack.zip** has the current version of everything: the Blockbench file for each fighter, all icons, portraits, tiles, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
+**Agon-art-pack.zip** has the current version of everything: the 3D file for each fighter and prop, all icons, surfaces, portraits, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
 
 ## What to draw first
 
-1. **Your five:** `hades`, `hyacinthus`, `hun_batz`, `persephone`, `ah_puch`. Their shapes are Claude's. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
+1. **Your five:** `hades`, `hyacinthus`, `hun_batz`, `persephone`, `ah_puch`. Their shapes are Claude's. Opening them in Blender and sculpting over them is the quickest route, because the bones and animations are already there.
 2. **The right arm and weapon of each fighter.** In first person, that is the part of your own fighter you see all match.
-3. **The other fighters.** The fifteen from 23 December are your picks too: Chang'e, Hou Yi, Patroclus, Hephaestus, Ne Zha, Set, Ra, Freya, Loki, Thor, Horus, Khepri, Arachne, Xochipilli and Charon.
-4. **Altar, column and cup.** They are on every map and are plain blocks today. (The training range has no altar.)
-5. **Logo and title background.**
-6. **Ability icons.** The current ones are readable but very simple. They also show who fell to what.
+3. **The other eleven of the sixteen:** Achilles, Hou Yi, Horus, Atalanta, Zeus, Hephaestus, Loki, Chang'e, Charon, Xochipilli and Khepri. The other sixteen fighters are smoothed versions of their old block models, so they would gain the most from a new model, but they are not in the main cast.
+4. **Altar and cup.** They are on every map. (The training range has no altar.)
+5. **Logo and title background.** The background is still pixel art.
+6. **Ability icons.** They also show who fell to what.
 
 ## Fighters (3D models)
 
@@ -73,7 +73,9 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
-- One texture, with box or per-face UV. Mine are 192x192 or 256x256, painted at five pixels to the unit. Any size works, and they stay sharp: the game never blurs them.
+- Colours either as one texture (any size, shown smooth) or as vertex colours. Claude's sixteen use vertex colours and need no texture. If you use vertex colours, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
+- `shin_right` and `shin_left` inside the legs, if you want knees. The game bends them by itself.
+- Keep a fighter under about 90,000 triangles. The game makes simpler versions for far away.
 - The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.
 
 `body` and `head` groups are good to keep too, but the game doesn't check for them.
@@ -89,7 +91,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ## Props and thrown things (3D models)
 
-These are plain blocks made by code today. All are optional, and go in `art/models/`. **16 units = 1 metre.** Animations are optional: if there are any, the one with `idle` in its name plays over and over.
+All are optional, and go in `art/models/`. Each has a smooth model by Claude, except the thrown things of the other sixteen fighters, which are simple shapes made by code. Every `.glb` in the art pack's `models` folder can be replaced, also the ones not listed here, such as `skull`, `torch`, `lantern`, `ash` (the world tree), `jaguar` (the gate to Xibalba) and the far scenery (`far_temple`, `pine`, `pavilion`). **16 units = 1 metre.** Animations are optional: if there are any, the one with `idle` in its name plays over and over.
 
 | File | What it is | Fits in (wide x tall x long, units) | Stands on |
 |---|---|---|---|
@@ -147,7 +149,7 @@ Make these bright and simple. They cross the screen in under a second, and playe
 
 ## Ability icons
 
-`art/icons/<name>.png`. **21x21** pixels (or 42x42), transparent background. They show at about 42 pixels wide in a match. White or very pale works best, because the game puts the fighter's colour behind and greys the icon while the ability recharges. Colour works too.
+`art/icons/<name>.png`. **128x128** pixels, transparent background. They show at about 42 pixels wide in a match. White or very pale works best, because the game puts the fighter's colour behind and greys the icon while the ability recharges. Colour works too.
 
 | Fighter | Left mouse | Right mouse | Shift | E | Q |
 |---|---|---|---|---|---|
@@ -196,26 +198,27 @@ Two more, shared by everyone: `melee` and `fall` (down a pit). These pictures al
 
 ## Floors and walls
 
-`art/tiles/<name>.png`. These are your Temple Keeper tiles, and **nothing here is needed**. Floors and tops are 32x32, walls 32x48, no transparency, and they must repeat without a seam. Any larger size with the same shape works too (64x64, 64x96). One tile covers 2 metres here.
+`art/surfaces/<name>.png`. Painted by code Claude wrote, shared with your other games. They must repeat without a seam. Keep the size of the current one or go larger.
 
-**The game turns tiles down.** Floors and walls lose about half their contrast and some colour, so fighters are always the brightest thing on screen. It does the same to tiles you draw. To see them as painted, switch off **Quiet floors and walls** in Options.
+| File | Where |
+|---|---|
+| `marble_wall` | Greek walls |
+| `marble_plain` | Raised ground, ramps, stonework, columns |
+| `marble_floor` | Altar ground, middle floors |
+| `flagstone` | The main floor on most maps |
+| `sandstone_wall`, `sandstone_floor`, `sandstone_plain` | The Hall of Two Truths |
+| `dark_wall`, `dark_floor` | The Xibalba maps, Yggdrasil's walls |
+| `violet_wall`, `violet_floor` | Asphodel, The Five Rivers |
+| `frost_wall`, `frost_floor` | The Moon Palace, icy parts |
+| `earth`, `grass`, `rock`, `planks`, `gold`, `bronze` | Smaller areas |
+| `lacquer_red` | The Moon Palace's pillars |
+| `band_greek`, `band_maya`, `band_lotus`, `band_norse`, `band_cloud` | The strip along the top of the walls |
 
-Changing a tile in Agon's folder doesn't touch Temple Keeper. If you want one map to feel different, these cover the most ground:
+Each has two helpers, `<name>_n.png` (bumps) and `<name>_orm.png` (shade, roughness, metal). If you repaint only the colour picture, the old helpers still work as long as the stones stay in the same places.
 
-| Where | Main floor | Middle floor and altar | Walls |
-|---|---|---|---|
-| The Broken Court | `room_prison_fill` | `room_statue_fill`, `room_barracks_fill`, `room_shrine` | `zeus_wall_side` (and `_2` to `_5`), `poseidon_wall_side` |
-| Xibalba maps (Ball Court, Houses of Xibalba) | `room_prison_fill`, `rock_top_3` | `room_barracks_fill`, `dirt` | `rock_side` (and `_2` to `_4`) |
-| Asphodel, The Five Rivers | `room_statue_fill`, `gate_marble` | `room_treasury` | `bedrock_side`, `orichalcum_side` |
-| The Hall of Two Truths (tinted like sandstone) | `room_prison_fill`, `dirt` | `room_barracks_fill`, `room_treasury` | `gate_marble`, `gold_side` |
-| The Moon Palace (tinted blue) | `room_statue_fill` | `room_shrine` | `poseidon_wall_side` |
-| Yggdrasil (tinted cool) | `room_prison_fill`, `gate_marble` up high | `room_statue_fill` | `rock_side`, `rock_side_2`, `rock_side_3` |
-| The Five Altars | `dirt_2`, `rock_top`, `room_prison_fill`, `room_statue_fill` | `room_shrine`, `room_forge`, `room_barracks_fill`, `room_grove_fill` | all of the above |
-| Every map | `room_dormitory` (home bases), `room_door` | `gate_marble` (raised ground, ramps, stonework), `gate_column` (columns) | |
+**Rather have your Temple Keeper tiles back?** Put any of them in `art/tiles/` under its old name (`room_prison_fill.png`, `zeus_wall_side.png` and so on; they are 32x32, walls 32x48) and it is laid sharp and square as before, only on the parts that used it.
 
-`water` is every pool (each map tints it) and `prop_grit` is the stone of the statues.
-
-![The current tiles](docs/art_tiles.png)
+**The game keeps floors quiet** so fighters are always the brightest thing on screen. To see them as painted, switch off **Quiet floors and walls** in Options.
 
 ## Menus
 
@@ -265,7 +268,7 @@ Some are shared between fighters.
 
 ## Style
 
-- **Retro pixel art, sharp shapes:** flat sides, hard corners, single angled cuts. The same rule as your Temple Keeper models.
+- **Rounded and painted:** big calm shapes, soft edges, gentle hand-painted gradients. One big idea per fighter, few small separate pieces.
 - **Don't paint light or shadow from one side.** The game lights everything.
 - **Fighters should be brighter than the floor.** Floors here are muted on purpose so people stand out.
 - **Blue and red mean friend and foe** on health bars and outlines, so avoid a fighter that is all one of them.
