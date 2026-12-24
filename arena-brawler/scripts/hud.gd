@@ -14,6 +14,8 @@ var hurt_t := 0.0
 var marks: Array = []            # {by, foe, pos, t}: what friends called out
 var lag := {}                    # id -> health a moment ago, for the bar that trails behind
 var show_score := false
+var range_: PracticeRange                # practice only
+var over_slot := -1; var over_t := 0.0   # the ability under the cursor, and for how long
 var show_help := false
 var cards: Array[Rect2] = []
 var hover := -1
@@ -32,7 +34,7 @@ func _process(dt: float) -> void:
 	for l in [feed, says, marks]:
 		for x in l: x.t -= dt
 	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0); marks = marks.filter(func(x): return x.t > 0.0)
-	word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
+	_over_bar(dt); word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
 	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
 	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
 	for k in ready_t.keys(): ready_t[k] -= dt; if ready_t[k] <= 0.0: ready_t.erase(k)
@@ -80,6 +82,7 @@ func _draw() -> void:
 	if me >= 0 and sim.state == Sim.BOON: _boons()
 	if show_score: _score()
 	if show_help and me >= 0: _help()
+	elif over_slot >= 0 and over_t > 0.12: _card(over_slot)
 	if hint and sim.state == Sim.FIGHT: var w := Look.font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x; draw_rect(Rect2(size.x * 0.5 - w * 0.5 - 16, size.y - 252, w + 32, 36), Color(0.06, 0.07, 0.11, 0.85)); txt(Vector2(size.x * 0.5, size.y - 227), hint, 20, Look.CREAM, 0, Look.font, false)
 	if me >= 0 and not show_score and sim.state in [Sim.FIGHT, Sim.READY] and not Settings.pad: _cursor()
 
@@ -100,6 +103,7 @@ func _over(f: Fighter) -> void:
 	for k in range(1, int(full / 50.0) + 1): draw_rect(Rect2(r.position + Vector2(x.call(k * 50.0), 0), Vector2(1.5, h * 0.55)), Color(0, 0, 0, 0.55))
 	if view.kin(b.team): draw_rect(Rect2(r.position + Vector2(-2, h + 2), Vector2(w + 4, 5)), Color(0.04, 0.04, 0.07, 0.92)); draw_rect(Rect2(r.position + Vector2(0, h + 2), Vector2(w * b.energy / 100.0, 3)), Color(1, 0.82, 0.35))
 	if b.id != me: txt(at + Vector2(0, -h - 7), b.name, 15, c.lightened(0.55), 0, Look.font)
+	if range_ and b.id != me and range_.line(b.id): txt(at + Vector2(0, -h - 27), range_.line(b.id), 17, Look.GOLD if not view.kin(b.team) else Color(0.6, 1, 0.65), 0, Look.bold)
 	var y := at.y + 9.0 + (6.0 if view.kin(b.team) else 0.0)
 	if b.cast and b.cast.all > 0.15:
 		var cw := w * 0.86; draw_rect(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); draw_rect(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
@@ -141,7 +145,7 @@ func face(hero: String, r: Rect2, dim := false) -> void:
 
 func _top() -> void:
 	var cx := size.x * 0.5
-	if sim.practice: txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); return
+	if range_: txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); txt(Vector2(cx, 64), "%s switches champion   ·   T refills everything   ·   Y turns cooldowns %s" % [Settings.key_name("score"), "on" if range_.free else "off"], 17, Look.CREAM, 0, Look.font); return
 	draw_rect(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
 	var left := Sim.CLOSE_AT - sim.clock; var fight := sim.state == Sim.FIGHT
 	txt(Vector2(cx, 45), ("%d:%02d" % [int(ceilf(left)) / 60, int(ceilf(left)) % 60] if left > 0 else "Closing") if fight else "Round %d" % sim.round_n, 28 if fight and left > 0 else 20, Color(1, 0.55, 0.5) if fight and left < 10.0 else Look.CREAM)
@@ -265,6 +269,21 @@ func table(at: Vector2, w: float) -> void:
 			for i in cols.size(): txt(at + Vector2(w - 480 + i * 104, y + 28), str(roundi(b.tally[cols[i][1]])), 19, Look.CREAM, 0, Look.font, false)
 			y += 46
 		y += 8
+
+func swapped() -> void: lag.erase(me); deny.clear(); ready_t.clear(); nums = nums.filter(func(n): return n.id != me)
+
+func _over_bar(dt: float) -> void:
+	var now := -1
+	if me >= 0 and not Settings.pad and sim.state in [Sim.FIGHT, Sim.READY, Sim.OVER] and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): for i in SHOW.size(): if slot_rect(i).grow_individual(4, 4, 4, 26).has_point(get_local_mouse_position()): now = i
+	over_t = over_t + dt if now == over_slot else 0.0; over_slot = now
+
+func _card(i: int) -> void:      # what the ability under the cursor does
+	var b := sim.bodies[me]; var a: Dictionary = b.abil[SHOW[i]]; var w := 470.0; var tall := Look.font.get_multiline_string_size(a.text, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 17).y; var small := Heroes.facts(a); var tall2 := Look.font.get_multiline_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 15).y if small else 0.0
+	var h := 48.0 + tall + (tall2 + 8.0 if small else 0.0) + 12.0; var q := slot_rect(i); var at := Vector2(clampf(q.get_center().x - w * 0.5, 12, size.x - w - 12), slot_rect(0).position.y - 58.0 - h)
+	draw_rect(Rect2(at, Vector2(w, h)).grow(2), Look.GOLD.darkened(0.35)); draw_rect(Rect2(at, Vector2(w, h)), Color(0.06, 0.07, 0.11, 0.97))
+	txt(at + Vector2(16, 29), a.name, 21, Look.CREAM, -1, Look.bold, false); txt(at + Vector2(w - 16, 28), Settings.key_name(SHOW[i]), 17, Look.GOLD, 1, Look.bold, false)
+	para(at + Vector2(16, 54), a.text, 17, Color(0.86, 0.86, 0.82), w - 32)
+	if small: para(at + Vector2(16, 54 + tall + 8), small, 15, Look.GOLD, w - 32)
 
 func _help() -> void:
 	var b := sim.bodies[me]; var w := 760.0; var at := Vector2(24, 84); draw_rect(Rect2(at, Vector2(w, 44 + SHOW.size() * 70)), Color(0.06, 0.07, 0.11, 0.93)); txt(at + Vector2(18, 32), b.d.name, 26, Look.GOLD, -1, Look.title_font, false)

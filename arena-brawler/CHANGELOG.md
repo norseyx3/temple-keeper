@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.13.0 (2026-12-24 03:56 UTC): Every Blow Its Own
+- **Attack chains.** All 16 melee champions now strike in chains of 3 or 4 different blows, each with its own movement and sweep. The last one is the heaviest. Stop for a moment and the chain starts over.
+- **Every ranged and support champion attacks in their own way:** Thoth writes, Hephaestus hammers rivets, Thelxi strums up and down, Khepri pushes the sun, Arachne casts a line, and so on.
+- **384 new sounds.** Each champion has an instrument that all their abilities are played on, each ultimate has its own theme, each melee weapon its own swing, and what you hit with decides how it lands.
+- **Practice range.** It opens at once. Tab switches champion on the spot, with no menu and no reset. There is a dummy that stands, a walking foe, a walking friend to heal, and a pair that hit each other so there is always someone to mend. T refills cooldowns and energy, Y turns them off. Your damage and damage per second are shown.
+- **Point at an ability** to read what it does, with its numbers.
+- **Energy abilities** have a cooldown of one second. Only those that keep going for longer wait until they are done. They no longer give energy back.
+- **Zoom** with the mouse wheel, plus and minus, or a pinch. The arenas are about 17% bigger.
+- **Summons look like what they are.** Arachne's Daughters are four large spiders on silk threads that leave a web where they bite, poison and slow. Hun Batz's Troupe are six howlers that bound through the air, splash ink and leap on to a second foe. Sun Wukong's hairs are little kings running in a line. Khepri's scarabs roll small suns. Bats and birds beat their wings.
+- Fixed: sparks and splashes could appear in the middle of the arena instead of where the blow landed.
+
 ## v0.12.1 (2026-12-24 03:08 UTC): Fairer Fights
 - Balance after about 380 matches between bots: Poseidon and Atalanta have more health and hit a little harder, and Raijin has more health. Achilles has less health and hits a little softer, and Patroclus hits a little softer.
 

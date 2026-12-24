@@ -24,7 +24,8 @@ var hud: Hud
 var cursor := Vector2.ZERO       # on the ground
 var showing := ""                # the ability being aimed
 var streak := {"by": -1, "n": 0, "t": 0.0}
-var dist := 21.0
+const NEAR := 14.0; const FAR := 32.0
+var dist := 22.5
 var fog: Fog
 var seen := {}                   # id -> how long they stay drawn after slipping out of sight
 var life := {}                   # id -> health as last seen
@@ -56,6 +57,10 @@ func setup(s: Sim, who: int) -> void:
 	focus = v3(sim.bodies[me].pos if me >= 0 else sim.map.orb); _camera(0.0, true)
 
 static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
+func recast(id: int) -> void:   # practice: another champion in the same place
+	var b := sim.bodies[id]; men[id].queue_free(); var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if id != me else MINE, id == me, kin(b.team)); men[id] = f; showing = ""; spot_key = []
+	Fx.burst(self, v3(b.pos, 1.0), b.d.color, 24, 5.0, 0.15); Sfx.at(self, "blink", v3(b.pos, 1.0))
+func zoom(by: float) -> void: Settings.zoom = clampf(Settings.zoom * by, NEAR, FAR)
 func sees(b: Body) -> bool: return me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0
 func lit(p: Vector2, r := 0.0) -> bool: return me < 0 or sim.lit(sim.bodies[me], p, r)
 func _look(dt: float) -> void:   # who is in sight
@@ -78,6 +83,7 @@ func _camera(dt: float, snap := false) -> void:
 	if still: return
 	var to := v3(sim.map.orb)
 	if me >= 0:
+		dist = Settings.zoom if snap else lerpf(dist, Settings.zoom, 1.0 - exp(-dt * 10.0))
 		to = men[me].position; to.y = 0.0
 		if sim.bodies[me].alive: to += (v3(cursor) - to).limit_length(9.0) * Settings.ahead
 		elif sim.friends(sim.bodies[me]): to = men[sim.friends(sim.bodies[me])[0].id].position * Vector3(1, 0, 1)
@@ -106,7 +112,7 @@ func _shots(k: float, dt: float) -> void:
 	for s in sim.shots:
 		var n: Node3D = shots.get(s.id)
 		if n == null:
-			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Fx.shot(s.look))
+			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look))
 		if n.get_meta("team", -1) != s.team:   # new, or thrown back at them
 			for x in n.get_children(): if x != n.get_child(0): x.queue_free()
 			var c := team_col(s.team); n.set_meta("team", s.team); Fx.outline(n.get_child(0), c); n.add_child(Fx.streak(c, maxf(s.rad, 0.24), 1.7 if kin(s.team) else 2.4))
@@ -116,7 +122,7 @@ func _shots(k: float, dt: float) -> void:
 		var yaw := Fighter.yaw_of(s.dir)
 		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: (n.get_child(0) as Node3D).rotation.y += dt * 20.0
 		n.rotation.y = yaw
-		if s.look == "butterfly": n.position.y += sin(sim.time * 16.0 + s.id) * 0.18
+		if n.get_child(0) is Summon: n.get_child(0).step(dt, s.id)
 
 func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
@@ -225,11 +231,13 @@ func hear(events: Array) -> void:
 			"num": if hud: hud.number(e[1], e[2], e[3]); _hurt(e)
 			"cast":
 				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
-				if e[3] > 0.0: men[e[1]].model.attack(maxf(0.42, e[3] * 1.9), a.get("anim", "cast"))
+				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])
+				elif e[3] > 0.0: men[e[1]].model.attack(maxf(0.42, e[3] * 1.9), a.get("anim", "cast"))
 			"loose":
 				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
 				if b.cast_time(e[2]) <= 0.0 and a.has("anim"): men[e[1]].model.attack(0.45, a.anim)
 				if e[2] == "f":
+					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
 					shake = maxf(shake, 0.6); arena.cheer = 1.2; if sees(b): Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
 					if hud: hud.call_out(b, a.name)
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team))
@@ -237,9 +245,17 @@ func hear(events: Array) -> void:
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)
 				if e[3] < 20.0: Fx.thrust(self, at, y, e[2], team_col(f.b.team))
-				else: Fx.arc(self, at, y, e[2] + 0.2, e[3], (Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)), 0.3 if e[4] else 0.22)
+				else:
+					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)
+					Fx.arc(self, at, y, e[2] + 0.2, e[3], c, 0.3 if e[4] else 0.22, Chains.WAY.get(blow, 1))
+					if blow in ["slam", "chop", "beat_both"]: Fx.ring(self, v3(f.b.pos + f.b.face * e[2] * 0.75, 0.1), 0.8, c)   # it comes down on the floor
+					if e[4] and e[1] == me: shake = maxf(shake, 0.22)
+			"hop": if shots.has(e[1]) and shots[e[1]].visible: Summon.bite(self, "troupe", shots[e[1]].position)
+			"spar": men[e[1]].model.attack(0.5, "melee")
 			"pop":
-				if shots.has(e[1]) and shots[e[1]].visible: Fx.spark(self, shots[e[1]].position, Fx.LOOK_COL.get("arrow"))
+				if shots.has(e[1]) and shots[e[1]].visible:
+					var x: Node = shots[e[1]].get_child(0)
+					if not x is Summon or not Summon.bite(self, x.kind, shots[e[1]].position): Fx.spark(self, shots[e[1]].position, Fx.LOOK_COL.get("arrow"))
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])
 			"quit":
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])

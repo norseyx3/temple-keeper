@@ -12,7 +12,12 @@ func _ready() -> void:
 			"how": main.how()
 			"options": main.options(main.title)
 			"art": main.your_art()
-			"practice": main.begin(a[1], true); await run(0.5)
+			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained
+				Settings.map = "olympus"; main.begin(a[1], true); await run(0.5); main.set_physics_process(false); var s: Sim = main.sim
+				for k in 90: s.bodies[0].cmd.aim = s.bodies[1].pos; s.bodies[0].cmd.hold = 1; s.bodies[0].cmd.move = Vector2.UP if s.bodies[0].pos.distance_to(s.bodies[1].pos) > 1.8 else Vector2.ZERO; main.range_.before(Sim.DT, s.bodies[0]); s.step(); main.range_.after(Sim.DT); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+				if a.size() > 2 and a[2] == "pick": main.pick_page()
+				elif a.size() > 2 and a[2] == "card": main.hud.set_process(false); main.hud.over_slot = 3; main.hud.over_t = 1.0; main.hud.queue_redraw()
+				elif a.size() > 2: main.switch_to(a[2]); await wait(6)
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
 			"calls":   # what call-outs look like
@@ -21,8 +26,8 @@ func _ready() -> void:
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true
-				for b in s.bodies: b.pos = Vector2(-7, 2.4) + (Vector2(4.0, -1.6 + b.id * 1.5 - 3.6) if b.team == 1 else Vector2(0, b.id * 2.2)); b.was = b.pos
-				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = Vector3(-4, 0, 3); main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
+				for b in s.bodies: b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(6.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 1.7, b.id * 0.6)); b.was = b.pos
+				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"orb":   # orb:blows : the ambrosia after so many blows
@@ -31,6 +36,16 @@ func _ready() -> void:
 				s.bodies[0].pos = s.orb.pos + Vector2(-2.2, 0.8); s.bodies[0].face = Vector2(1, -0.3).normalized(); s.bodies[0].cmd.aim = s.orb.pos; s.bodies[0].was = s.bodies[0].pos; main.set_physics_process(false); main.view.focus = View.v3(s.orb.pos); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(8)
 				for k in int(a[1]): s.hit_orb(s.bodies[0], 14.0); await wait(4)
 				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
+			"chain":   # chain:hero : every blow of the chain, drawn back and landing, in one row
+				Settings.map = "olympus"; main.begin(a[1], true); await wait(4); main.set_physics_process(false); main.hud.visible = false; var s: Sim = main.sim; var b: Body = s.bodies[0]; b.pos = s.map.orb + Vector2(0.8, 5.0); b.was = b.pos; s.bodies[1].pos = b.pos + Vector2(-2.0, 1.2); s.bodies[1].was = s.bodies[1].pos
+				main.view.still = true; main.view.fog.visible = false; var cam: Camera3D = main.view.cam; cam.position = View.v3(b.pos) + Vector3(-1.0, 6.6, 7.4); cam.look_at(View.v3(b.pos) + Vector3(-0.5, 0.9, 0)); cam.fov = 42.0
+				var n := Chains.size(a[1]); var strip := Image.create(400 * n * 2, 400, false, Image.FORMAT_RGB8); var was_t := -1.0; var at_ := 0; b.energy = 0.0; RenderingServer.render_loop_enabled = false
+				for k in 400:
+					b.cmd.aim = s.bodies[1].pos; b.cmd.hold = 1; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					var t: float = b.cast.t / b.cast.all if b.cast else 0.0; var snap := (was_t > 0.45 and t <= 0.45 and b.cast) or (was_t > 0.0 and not b.cast); was_t = t if b.cast else -1.0
+					if snap: RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i((im.get_width() - 400) / 2, (im.get_height() - 400) / 2, 400, 400), Vector2i(at_ * 400, 0)); at_ += 1
+					if at_ >= n * 2: break
+				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_chain_%s.png" % [out, i, a[1]]); i += 1; continue
 			"faces": pass
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)

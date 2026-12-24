@@ -2,7 +2,7 @@ class_name Art
 ## Finds every replaceable picture, model and sound. A file in the "art" folder beside the game wins over the one built in,
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
 const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed", "nest", "turret", "web", "blade"]
-const SHOTS := ["bolt", "drum", "petal", "butterfly", "monkey", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat", "moon", "rabbit", "ember", "ray", "sunball", "scarab", "hammer", "ring", "knife", "coffin", "wolf", "coin", "web", "spider", "feather", "cat", "plume", "serpent"]
+const SHOTS := ["bolt", "drum", "petal", "butterfly", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat", "moon", "rabbit", "ember", "ray", "sunball", "scarab", "hammer", "ring", "knife", "coffin", "wolf", "coin", "web", "spider", "feather", "cat", "plume", "serpent", "king", "troupe"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]
@@ -40,7 +40,7 @@ static func names(dir: String) -> Array:
 			var out := []
 			for f in ResourceLoader.list_directory("res://art/tiles"): out.append(f.get_basename())
 			return out
-		"models": return Heroes.ORDER.map(func(h): return Heroes.DATA[h].model) + PROPS + SHOTS.map(func(s): return "shot_" + s)
+		"models": return Heroes.ORDER.map(func(h): return Heroes.DATA[h].model) + ["dummy"] + PROPS + SHOTS.map(func(s): return "shot_" + s)
 		"icons":
 			var out := []
 			for h in Heroes.ORDER: for s in Body.SLOTS: out.append(h + "_" + s)

@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Makes the sounds that tell champions apart, as sounds/*.ogg: a swing for each melee champion, an impact for each kind of
+weapon, every ability in its champion's own instrument, and a theme for each ultimate. Usage: python3 tools/sounds.py [part of a name]"""
+import os, re, subprocess, sys, zlib
+import numpy as np
+from concurrent.futures import ThreadPoolExecutor
+R = 32000
+OUT = "sounds"; only = sys.argv[1] if len(sys.argv) > 1 else ""
+
+def T(d): return np.arange(int(R * d)) / R
+def pad(*xs):
+    n = max(len(x) for x in xs); o = np.zeros(n)
+    for x in xs: o[:len(x)] += x
+    return o
+def late(x, s): return np.concatenate([np.zeros(int(R * s)), x])
+def env(t, a, d): return np.minimum(1, t / max(a, 1e-4)) * np.exp(-np.maximum(0, t - a) / d)
+def hump(t, d, p=0.4): return np.sin(np.pi * np.clip(t / d, 0, 1) ** (np.log(0.5) / np.log(p))) ** 1.5
+def noise(r, d, lo=20, hi=16000):
+    n = int(R * d); f = np.fft.rfftfreq(n, 1 / R); s = np.fft.rfft(r.standard_normal(n)); g = 1 / (1 + (lo / np.maximum(f, 1)) ** 4) / (1 + (f / hi) ** 4)
+    x = np.fft.irfft(s * g, n); return x / (np.abs(x).max() + 1e-9)
+def chirp(t, f0, f1, k=1.0): u = t / t[-1]; return np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * u ** k) / R)
+def whoosh(r, d, f0, f1, wide=500, peak=0.45):   # air pushed aside: a band of noise that travels
+    t = T(d); return noise(r, d, 5, wide) * chirp(t, f0, f1) * hump(t, d, peak)
+def boom(d, f0, f1, k=0.35): t = T(d); return chirp(t, f0, f1, k) * np.exp(-t * 4.5 / d)
+def modes(t, f, parts, dec): return sum(a * np.sin(2 * np.pi * f * m * t) * np.exp(-t * dec * (0.6 + 0.4 * m)) for m, a in parts if f * m < R * 0.45)
+def string(r, f, d, bright=0.5):
+    n = max(2, int(R / f)); buf = r.uniform(-1, 1, n); L = int(R * d); out = np.zeros(L); k = 0
+    while k < L: m = min(n, L - k); out[k:k + m] = buf[:m]; k += m; buf = 0.997 * (bright * buf + (1 - bright) * np.roll(buf, 1))
+    return out
+def formant(x, peaks):
+    f = np.fft.rfftfreq(len(x), 1 / R); g = sum(a * np.exp(-((f - c) / w) ** 2) for c, w, a in peaks); y = np.fft.irfft(np.fft.rfft(x) * g, len(x)); return y / (np.abs(y).max() + 1e-9)
+def saw(t, f, vib=0.0): p = f * t + vib * np.sin(2 * np.pi * 5.5 * t) * f / 200; return 2 * (p % 1) - 1
+
+# ---- instruments: (random, pitch, seconds) -> one note
+def i_drum(r, f, d): t = T(d); return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.8 * np.exp(-t * 30))) / R) * np.exp(-t * 5 / d) + 0.5 * noise(r, d, 200, 3000) * np.exp(-t * 60)
+def i_flute(r, f, d): t = T(d); return (np.sin(2 * np.pi * f * t + 0.3 * np.sin(2 * np.pi * 5 * t)) + 0.25 * np.sin(4 * np.pi * f * t) + 0.35 * noise(r, d, f * 0.9, f * 2.4)) * hump(t, d, 0.25)
+def i_wood(r, f, d): t = T(d); return modes(t, f, [(1, 1), (3.93, 0.4), (9.2, 0.18)], 13) + 0.2 * noise(r, d, 900, 5000) * np.exp(-t * 120)
+def i_harp(r, f, d): t = T(d); return string(r, f, d, 0.5) * np.exp(-t * 2.2 / d)
+def i_pipa(r, f, d): t = T(d); return string(r, f, d, 0.8) * np.exp(-t * 4.0 / d) + 0.3 * noise(r, d, 2000, 8000) * np.exp(-t * 200)
+def i_glass(r, f, d): t = T(d); return modes(t, f * 2, [(1, 1), (2.32, 0.6), (4.25, 0.35), (6.63, 0.2)], 5)
+def i_bone(r, f, d): t = T(d); return modes(t, f * 2, [(1, 1), (2.76, 0.7), (5.4, 0.5)], 26) + 0.3 * noise(r, d, 1500, 6000) * np.exp(-t * 150)
+def i_choir(r, f, d): t = T(d); x = sum(saw(t + k * 0.01, f * (1 + k * 0.004), 1.5) for k in (-1, 0, 1)); return formant(x, [(500, 120, 1), (900, 150, 0.7), (2500, 300, 0.2)]) * hump(t, d, 0.4)
+def i_voice(r, f, d): t = T(d); return formant(saw(t, f, 2.5), [(f, 160, 1), (800, 130, 0.8), (1200, 160, 0.7), (2900, 300, 0.35)]) * hump(t, d, 0.35)
+def i_bubble(r, f, d): t = T(d); return np.sin(2 * np.pi * np.cumsum(f * (1 + 0.9 * (t / d) ** 2)) / R) * env(t, 0.01, d * 0.3) + 0.4 * noise(r, d, 200, 1500) * env(t, 0.02, d * 0.3)
+def i_metal(r, f, d): t = T(d); return modes(t, f * 2, [(1, 0.8), (1.52, 0.7), (2.74, 0.6), (3.76, 0.5), (5.2, 0.3)], 7) + 0.25 * noise(r, d, 3000, 9000) * np.exp(-t * 90)
+def i_anvil(r, f, d): t = T(d); return modes(t, f * 4, [(1, 0.8), (1.41, 0.8), (1.93, 0.6), (2.67, 0.5)], 5) + 0.7 * np.sin(2 * np.pi * f * t) * np.exp(-t * 14)
+def i_growl(r, f, d): t = T(d); return formant(saw(t, f, 6) * (0.6 + 0.4 * np.sin(2 * np.pi * 27 * t)) + 0.5 * noise(r, d, 80, 1200), [(280, 130, 1), (750, 220, 0.6), (1700, 300, 0.2)]) * hump(t, d, 0.3)
+def i_screech(r, f, d): t = T(d); return np.sign(np.sin(2 * np.pi * np.cumsum(f * 2 * (1.25 - 0.5 * t / d) * (1 + 0.05 * np.sin(2 * np.pi * 70 * t))) / R)) * 0.5 * hump(t, d, 0.2)
+def i_spark(r, f, d): t = T(d); return np.sign(np.sin(2 * np.pi * f * t)) * 0.3 * env(t, 0.002, d * 0.3) + noise(r, d, 1500, 14000) * (r.random(len(t)) > 0.93) * 1.2 * env(t, 0.002, d * 0.4)
+def i_hiss(r, f, d): t = T(d); return noise(r, d, 3500, 9000) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * hump(t, d, 0.25) * 0.7 + 0.5 * np.sin(2 * np.pi * f * t + 3 * np.sin(2 * np.pi * 8 * t)) * hump(t, d)
+def i_bowl(r, f, d): t = T(d); return modes(t, f, [(1, 1), (1.006, 0.8), (2.71, 0.5), (2.73, 0.4), (5.1, 0.2)], 2.2) * np.minimum(1, t * 60)
+def i_gong(r, f, d): t = T(d); return modes(t, f, [(1, 1), (1.47, 0.8), (2.09, 0.7), (2.56, 0.6), (3.4, 0.5), (4.6, 0.4)], 3) * np.minimum(1, t * 90) + 0.2 * noise(r, d, 1500, 6000) * hump(t, d, 0.3)
+def i_fire(r, f, d): t = T(d); return 0.8 * noise(r, d, 300, 2500) * (0.6 + 0.4 * noise(r, d, 1, 30)) * hump(t, d, 0.3) + modes(t, f * 2, [(1, 0.6), (2.76, 0.4)], 8)
+def i_brass(r, f, d): t = T(d); e = hump(t, d, 0.3); return np.tanh(2.5 * e * sum(np.sin(2 * np.pi * f * k * t) / k ** (1.2 - 0.4 * 1) for k in range(1, 8))) * e
+def i_horn(r, f, d): t = T(d); e = hump(t, d, 0.4); return sum(np.sin(2 * np.pi * f * k * t) / k ** 1.8 for k in range(1, 6)) * e
+def i_music(r, f, d): t = T(d); return modes(t, f * 2, [(1, 1), (3.0, 0.3), (6.3, 0.15)], 9) + modes(t, f * 2.03, [(1, 0.5)], 9)
+def i_shine(r, f, d): t = T(d); return formant(saw(t, f) + saw(t, f * 1.5) * 0.7 + saw(t, f * 2.007) * 0.6, [(1200 + 8 * f, 900, 1), (f * 2, 200, 0.5)]) * hump(t, d, 0.3)
+def i_buzz(r, f, d): t = T(d); return formant(saw(t, f) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 38 * t))), [(900, 400, 1), (2600, 700, 0.8)]) * hump(t, d, 0.3)
+def i_pizz(r, f, d): t = T(d); return string(r, f, d, 0.62) * np.exp(-t * 14)
+def i_organ(r, f, d): t = T(d); return sum(a * np.sin(2 * np.pi * f * k * t) for k, a in [(1, 1), (2, 0.6), (3, 0.35), (4, 0.4), (8, 0.15)]) * hump(t, d, 0.3)
+def i_sand(r, f, d): t = T(d); return noise(r, d, 1200, 5200) * (0.5 + 0.5 * noise(r, d, 1, 60)) * hump(t, d, 0.3) + 0.6 * i_growl(r, f, d)
+
+GR = [0, 1, 3, 5, 7, 8, 10, 12]; EG = [0, 1, 4, 5, 7, 8, 11, 12]; CN = [0, 2, 4, 7, 9, 12, 14, 16]; JP = [0, 1, 5, 7, 8, 12, 13, 17]; NO = [0, 2, 3, 7, 10, 12, 14, 15]; AM = [0, 3, 5, 7, 10, 12, 15, 17]
+WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the theme in seconds
+ "raijin": (i_drum, 98, JP, [0, 0, 3, 0, 5], .13), "xochipilli": (i_flute, 523, AM, [0, 2, 4, 3, 5], .15), "wukong": (i_wood, 330, CN, [5, 4, 2, 4, 5, 7], .1), "hyacinthus": (i_harp, 392, GR, [0, 2, 4, 7], .17),
+ "thoth": (i_glass, 220, EG, [4, 2, 1, 0], .2), "persephone": (i_music, 494, GR, [0, 2, 4, 5, 7], .14), "ah_puch": (i_bone, 262, AM, [4, 3, 1, 0, 0], .16), "tuer_shen": (i_pipa, 587, CN, [2, 4, 5, 4, 7], .12),
+ "hades": (i_choir, 110, GR, [0, 1, 0], .34), "poseidon": (i_bubble, 147, GR, [0, 3, 1, 4], .2), "achilles": (i_metal, 294, GR, [0, 4, 7], .18), "polyphemus": (i_growl, 73, GR, [0, 0], .42), "camazotz": (i_screech, 622, AM, [5, 3, 4, 1], .14),
+ "zeus": (i_spark, 220, GR, [7, 4, 0], .2), "atalanta": (i_pizz, 330, GR, [0, 4, 0, 4, 7], .12), "medusa": (i_hiss, 370, GR, [1, 0, 1], .3), "hun_batz": (i_flute, 330, AM, [0, 5, 2, 6, 3], .1), "pythia": (i_bowl, 349, GR, [0, 4, 2], .26),
+ "siren": (i_voice, 659, GR, [4, 5, 3, 1], .26), "patroclus": (i_metal, 392, GR, [0, 2, 4, 5], .16), "hou_yi": (i_gong, 196, CN, [0, 3, 5], .24), "ne_zha": (i_fire, 740, CN, [0, 2, 3, 5, 7], .11), "set": (i_sand, 98, EG, [0, 1, 0, 2], .2),
+ "horus": (i_brass, 262, EG, [0, 4, 7], .2), "loki": (i_music, 311, NO, [0, 3, 1, 5, 2], .11), "thor": (i_anvil, 110, NO, [0, 3, 0], .24), "heimdall": (i_horn, 175, NO, [0, 3, 5], .36), "quetzalcoatl": (i_flute, 740, AM, [5, 6, 4, 2, 0], .13),
+ "chang_e": (i_glass, 392, CN, [7, 5, 4, 2, 0], .14), "hephaestus": (i_anvil, 165, GR, [0, 0, 4, 0, 0], .13), "ra": (i_shine, 311, EG, [0, 2, 4, 7], .2), "freya": (i_harp, 233, NO, [0, 3, 5, 7], .15), "khepri": (i_buzz, 185, EG, [0, 1, 2, 4], .16),
+ "arachne": (i_pizz, 784, GR, [7, 6, 5, 4, 3, 2, 1], .08), "charon": (i_organ, 156, GR, [0, 2, 1], .3)}
+def note(r, h, step, d, up=1.0): f, base, sc, _, _ = WHO[h]; o, s = divmod(step, 7); x = f(r, base * up * 2 ** ((sc[s] + 12 * o) / 12), d); return x / (np.abs(x).max() + 1e-9)
+
+# ---- what each kind of ability does with its champion's instrument; k shifts it from slot to slot
+def ability(kind, h, k, r):
+    n = lambda s, d, up=1.0: note(r, h, s + k * 3 % 7, d, up)
+    if kind in ("wind", "discus", "swing", "swing_big", "charge"):
+        long = {"wind": .5, "discus": .38, "swing": .3, "swing_big": .42, "charge": .5}[kind]; lo = {"wind": 700, "discus": 1100, "swing": 900, "swing_big": 380, "charge": 260}[kind] * (1 + 0.13 * (k % 5))
+        return pad(whoosh(r, long, lo * .6, lo * 1.7, 420), .55 * n(0, long * .8), .5 * boom(.3, 120, 60) if kind == "charge" else np.zeros(1))
+    if kind == "jump": return pad(.8 * whoosh(r, .25, 400, 1300, 500, .3), .5 * n(2, .22))
+    if kind in ("blink",): return pad(.7 * whoosh(r, .3, 3000 - 250 * k, 500, 700, .15), .8 * n(4, .16), late(.8 * n(1, .3), .07))
+    if kind in ("ward", "clang"): return pad(.8 * n(0, .5), late(.9 * n(2 if kind == "ward" else 4, .55), .09), .5 * noise(r, .1, 1500, 7000) * np.exp(-T(.1) * 50))
+    if kind in ("heal", "spring", "bloom"): return pad(*[late((.6 + .1 * i) * n(s, .45), i * .075) for i, s in enumerate({"heal": (0, 2, 4), "spring": (0, 2, 4, 6, 7), "bloom": (2, 4, 5)}[kind])], .25 * whoosh(r, .5, 1800, 3600, 900))
+    if kind in ("song", "chime", "bells"): return pad(*[late(.8 * n(s, dd), at) for s, dd, at in {"song": ((0, .5, 0), (3, .5, .22), (2, .6, .45)), "chime": ((4, .6, 0),), "bells": ((5, .5, 0), (5, .5, .17), (4, .6, .34))}[kind]])
+    if kind in ("quake", "land", "stone", "roots", "beat_big", "beat", "thunder"):
+        d = {"quake": .8, "land": .35, "stone": .4, "roots": .7, "beat_big": .5, "beat": .28, "thunder": .95}[kind]; t = T(d); hi = {"thunder": 2600, "roots": 900, "stone": 2400}.get(kind, 500); grit = noise(r, d, 40, hi) * np.exp(-t * (3 if kind in ("thunder", "quake", "roots") else 12))
+        if kind == "roots": grit *= (np.sin(2 * np.pi * 14 * t) > 0) * .7 + .3
+        return pad(boom(d, 130 - 6 * k, 38), .8 * grit, .55 * n(0, min(.5, d)))
+    if kind in ("arrow", "chisel", "thorn", "venom", "pluck", "bolt", "zap", "chain"):
+        t = T(.22); tip = {"arrow": (300, 2500), "chisel": (3500, 9000), "thorn": (1500, 5000), "venom": (2500, 7000), "pluck": (400, 1500), "bolt": (800, 9000), "zap": (1200, 14000), "chain": (2500, 7000)}[kind]
+        x = pad(.7 * noise(r, .22, *tip) * np.exp(-t * (18 if kind in ("bolt", "zap") else 40)), .9 * n(2, .3))
+        return pad(x, late(.7 * x, .07), late(.5 * x, .13)) if kind == "chain" else pad(x, late(.4 * whoosh(r, .2, 1500, 700), .02))
+    if kind in ("splash", "wave"): d = .55 if kind == "splash" else .85; t = T(d); return pad(noise(r, d, 150, 1500 if kind == "wave" else 3200) * hump(t, d, .25), .5 * boom(.3, 420, 140), .5 * n(0, .4), late(.35 * i_bubble(r, 500 + 60 * k, .15), .16))
+    if kind == "rot": return pad(.7 * i_bubble(r, 130, .3), .8 * n(0, .25))
+    if kind == "soul": return pad(.6 * whoosh(r, .6, 300, 900, 200), .8 * n(3, .55), late(.5 * n(2, .4), .15))
+    if kind == "gaze": t = T(.6); return pad(.5 * chirp(t, 170 + 20 * k, 620) * hump(t, .6, .7), .5 * chirp(t, 178, 640) * hump(t, .6, .7), .7 * n(1, .5))
+    if kind == "slither": t = T(.5); return pad(.7 * noise(r, .5, 2500, 9000) * (.5 + .5 * np.sin(2 * np.pi * (16 + k) * t)) * hump(t, .5), .6 * n(0, .35))
+    if kind == "vine": t = T(.4); return pad(.6 * noise(r, .4, 500, 3000) * (np.sin(2 * np.pi * 30 * t) > .2) * hump(t, .4), .7 * chirp(t, 260, 620) * env(t, .01, .1), .6 * n(2, .3))
+    if kind == "howl": t = T(.8); c = np.cumsum(230 + 260 * np.sin(np.pi * np.clip(t / .8 * 1.1, 0, 1)) + 12 * k) / R; return pad(formant(2 * (c % 1) - 1, [(480, 160, 1), (1000, 200, .6)]) * hump(t, .8, .35), .4 * n(0, .5))
+    if kind in ("grunt", "cerberus"): d = .3 if kind == "grunt" else .95; return pad(i_growl(r, 95 if kind == "grunt" else 62, d), .5 * n(0, d * .8), .5 * boom(d, 110, 45))
+    if kind == "sheep": t = T(.55); return pad(formant(saw(t * (1 + .015 * np.sin(2 * np.pi * 9 * t)), 330 + 18 * k), [(700, 200, 1), (1900, 300, .6)]) * (.75 + .25 * np.sin(2 * np.pi * 9 * t)) * hump(t, .55, .3), .3 * n(0, .3))
+    if kind == "owl": return pad(.9 * i_flute(r, 392 + 14 * k, .18), late(i_flute(r, 370 + 14 * k, .4), .24), .3 * n(0, .3))
+    if kind == "horn": return pad(i_horn(r, 196 + 12 * k, .85), .6 * n(0, .7))
+    if kind == "hit_big": return pad(boom(.35, 150, 50), .6 * noise(r, .2, 100, 1800) * np.exp(-T(.2) * 25), .6 * n(0, .3))
+    raise SystemExit("no recipe for " + kind)
+
+# ---- the weapon through the air: seconds, from, to, width, how much of the champion's instrument, what else
+SWING = {"raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
+ "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "heimdall": (.34, 800, 2400, 160, .5)}
+def swing(h, r, last):
+    d, a, b, w, m = SWING[h]; g = 1.45 if last else 1.0; x = pad(whoosh(r, d * g, a / g, b / g, w), m * (.9 if last else .5) * note(r, h, 0, d * g * 1.1))
+    if h == "loki" and not last: x = pad(x, late(whoosh(r, d, b, a, w), .06))
+    if h == "camazotz": x = pad(x, late(.8 * whoosh(r, d, a * 1.2, b, w), .035), late(.6 * whoosh(r, d, a * .9, b, w), .07))
+    return pad(x, .6 * boom(.35, 140, 50), late(.5 * note(r, h, 4, .3), .05)) if last else x
+
+# ---- what it lands with
+def hit(k, r):
+    t = T(.3); nz = lambda lo, hi, dec: noise(r, .3, lo, hi) * np.exp(-t * dec); thud = lambda f, dec=16: chirp(t, f, f * .45, .4) * np.exp(-t * dec)
+    return {"spear": lambda: pad(nz(1800, 6000, 60), .8 * thud(210), .35 * i_metal(r, 620, .25)), "blunt": lambda: pad(1.2 * thud(120, 11), .8 * nz(80, 900, 26)), "staff": lambda: pad(.9 * i_wood(r, 240, .3), .6 * thud(170)),
+     "blade": lambda: pad(nz(3000, 9000, 24), .5 * i_metal(r, 900, .3), .5 * thud(180)), "knife": lambda: pad(nz(4500, 12000, 45), late(.6 * nz(3500, 9000, 50), .03), .3 * thud(260)), "claw": lambda: pad(*[late((1 - .2 * i) * nz(1500, 5000, 55), i * .03) for i in range(3)], .4 * thud(230)),
+     "zap": lambda: pad(i_spark(r, 180, .28), .6 * thud(320, 22)), "fire": lambda: pad(1.1 * nz(300, 2200, 11), .6 * thud(150)), "water": lambda: pad(nz(200, 2600, 14), .7 * i_bubble(r, 340, .22)), "arrow": lambda: pad(.9 * thud(330, 30), .8 * nz(500, 2500, 50), .3 * np.sin(2 * np.pi * 62 * t) * np.exp(-t * 12)),
+     "bite": lambda: pad(i_bone(r, 210, .2), late(.9 * nz(300, 1200, 45), .06), .4 * thud(330)), "glass": lambda: pad(.8 * i_glass(r, 900, .3), .7 * nz(5000, 13000, 30)), "petal": lambda: pad(.8 * nz(1200, 3800, 35), .5 * np.sin(2 * np.pi * 780 * t) * np.exp(-t * 26)), "bone": lambda: pad(i_bone(r, 300, .3), .5 * i_bone(r, 410, .2), .5 * thud(150)),
+     "silk": lambda: pad(i_pizz(r, 196, .3), .5 * nz(600, 1800, 40)), "note": lambda: pad(.8 * i_harp(r, 523, .3), .5 * i_harp(r, 784, .3), .3 * thud(260)), "ring": lambda: pad(i_metal(r, 1250, .3), .5 * thud(220)), "light": lambda: pad(.7 * i_shine(r, 520, .28), .7 * thud(240), .4 * nz(2500, 8000, 40)),
+     "stone": lambda: pad(1.1 * thud(100, 10), nz(150, 1600, 18), late(.5 * nz(300, 2500, 40), .06)), "ink": lambda: pad(.9 * i_bubble(r, 190, .25), .7 * nz(300, 1100, 25))}[k]()
+HITS = "spear blunt staff blade knife claw zap fire water arrow bite glass petal bone silk note ring light stone ink".split()
+
+def ult(h, r):   # a deep breath, the champion's theme, and a last note that stays
+    _, _, _, theme, beat = WHO[h]; x = [.8 * boom(1.0, 105, 34), .35 * whoosh(r, .8, 300, 1600, 500, .7)]
+    for i, s in enumerate(theme):
+        end = i == len(theme) - 1; d = .95 if end else beat * 1.9; x.append(late(.85 * note(r, h, s, d), .08 + i * beat))
+        if end: x.append(late(.55 * note(r, h, s, d, .5), .08 + i * beat))
+    return pad(*x)
+
+def save(name, x, loud):
+    x = x - x.mean(); n = int(R * .02); x[-n:] *= np.linspace(1, 0, n); x[:32] *= np.linspace(0, 1, 32)
+    e = np.sqrt(np.convolve(x * x, np.ones(R // 20) / (R // 20), "same").max()); x = np.tanh(x * loud / (e + 1e-9) * .8) / .95   # as loud as each other, not just as high
+    x = np.clip(x, -.98, .98)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-map_metadata", "-1", f"{OUT}/{name}.ogg"], input=(x * 32000).astype("<i2").tobytes(), check=True)
+    return name, x
+
+jobs = {}
+for h in SWING: jobs[f"swing_{h}"] = (lambda r, h=h: swing(h, r, False), .26); jobs[f"swing_{h}_end"] = (lambda r, h=h: swing(h, r, True), .34)
+for k in HITS: jobs[f"hit_{k}"] = (lambda r, k=k: hit(k, r), .3)
+for h in WHO: jobs[f"ult_{h}"] = (lambda r, h=h: ult(h, r), .36)
+p = subprocess.run(["godot", "--headless", "--script", "res://tools/sound_list.gd"], capture_output=True, text=True, timeout=60)
+SL = ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
+for n, kind, h, s in re.findall(r"^SOUND (\S+) (\S+) (\S+) (\S+)$", p.stdout, re.M): jobs[n] = (lambda r, a=(kind, h, SL.index(s) + 3 * n.count("_land")): ability(*a, r), .2 if s == "m1" else .27)
+os.makedirs(OUT, exist_ok=True)
+def one(n): f, loud = jobs[n]; return save(n, f(np.random.default_rng(zlib.crc32(n.encode()))), loud)
+with ThreadPoolExecutor(4) as ex: made = dict(ex.map(one, [n for n in jobs if only in n]))
+if not only:
+    for f in os.listdir(OUT):
+        if f.split(".")[0] not in jobs: os.remove(f"{OUT}/{f}")   # sounds of abilities that are gone
+# nobody listens here, so compare how the energy sits over pitch and time
+def shape(x):
+    out = [np.log(len(x) / R) * 4]; x = x[:R]
+    for a in np.array_split(x, 10): f = np.abs(np.fft.rfft(a, 4096)) ** 2; out += [np.log10(f[int(lo):int(hi)].sum() + 1e-3) for lo, hi in zip(np.geomspace(6, 1500, 17)[:-1], np.geomspace(6, 1500, 17)[1:] + 1)]
+    v = np.array(out); v -= v.mean(); return v / (np.linalg.norm(v) + 1e-9)
+S = {n: shape(x) for n, x in made.items()}
+for group in ["ult_", "hit_", "swing_", "_m1", ""]:
+    ns = [n for n in S if group in n]
+    if len(ns) < 2: continue
+    M = np.array([S[n] for n in ns]); C = M @ M.T - 2 * np.eye(len(ns)); i, j = np.unravel_index(C.argmax(), C.shape); print(f"{group or 'all':7} {len(ns):4} sounds, closest pair {ns[i]} / {ns[j]} {C[i, j]:.3f}, pairs above 0.97: {(C > .97).sum() // 2}", "" if not group or len(ns) > 60 else [f"{ns[a]}/{ns[b]}" for a, b in np.argwhere(np.triu(C) > .97)])

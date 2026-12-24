@@ -113,9 +113,9 @@ func _box(c: int, r: int, p: Vector2) -> void:
 func _edges(c: int, r: int, p: Vector2) -> void:
 	for s in SIDES: if map.at(c + s[0].x, r + s[0].y) == " ": _wall(th.edge, p, s, GROUND, 0.0)
 func _column(p: Vector2) -> void:
-	var o := _block([p], 0.8, 3.3); o.position = Vector3(p.x, 0, p.y); var own := Art.prop("column")
+	var o := _block([p], 0.9, 3.3); o.position = Vector3(p.x, 0, p.y); var own := Art.prop("column")
 	if own: o.add_child(own); return
-	for l in [[0.0, 0.35, 0.86, 8], [0.35, 2.85, 0.6, 10], [2.85, 3.05, 0.72, 8], [3.05, 3.3, 0.84, 8]]:
+	for l in [[0.0, 0.35, 0.96, 8], [0.35, 2.85, 0.68, 10], [2.85, 3.05, 0.81, 8], [3.05, 3.3, 0.94, 8]]:
 		var mi := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.height = l[1] - l[0]; cy.top_radius = l[2]; cy.bottom_radius = l[2] * 1.04; cy.radial_segments = l[3]; mi.mesh = cy; mi.position.y = (l[0] + l[1]) * 0.5
 		var m := calm("gate_marble", 0.7, 0.8, (0.26 if th == THEMES.olympus else 0.14) * (1.0 if Settings.calm else 1.6)); m.set_shader_parameter("grid", Vector2(3, 1)); _tall(mi, o, m)
 

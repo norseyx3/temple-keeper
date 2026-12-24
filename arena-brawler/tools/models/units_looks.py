@@ -165,6 +165,17 @@ look("arachne",drop=("ring_1","eye_3","eye_4"))
 look("charon",drop=n_("soul",1,3))
 look("polyphemus",drop=n_("wool",1,4))
 look("medusa",drop=("spot_right","spot_left"))
+# THE DUMMY: straw and sackcloth on a post, for the practice range
+STRAW,SACK,ROPE,POST=(214,178,96),(196,166,122),(120,84,56),(112,80,55)
+S.U["dummy"]=(B.person("dummy",hip=3.2,wst=4.8,sh=7.6,neck=8.0,ax=2.5,lx=.95,wy=4.6,wz=-1.1),[
+ ("post","leg_right",lathe([(0,.55,.55,0),(5.2,.55,.55,0)]),POST),("foot","leg_left",lathe([(0,2.0,2.0,0),(.7,1.7,1.7,0)]),ROPE),
+ ("trunk","body",lathe([(3.4,1.6,1.3,0),(4.4,2.2,1.7,0),(7.4,2.3,1.8,0),(8.3,1.3,1.1,0)],0,0,True),[(4.0,STRAW),(99,SACK)]),("rope","body",lathe([(5.2,2.35,1.85,0),(5.8,2.35,1.85,0)]),ROPE),
+ ("ring_1","body",disc(zlathe,[(-2.0,6.6,1.5,1.5,.6),(-1.7,6.6,1.5,1.5,.6)]),(240,236,224)),("ring_2","body",disc(zlathe,[(-2.15,6.6,.95,.95,.4),(-1.9,6.6,.95,.95,.4)]),(206,60,52)),("ring_3","body",disc(zlathe,[(-2.3,6.6,.4,.4,.16),(-2.05,6.6,.4,.4,.16)]),(240,236,224)),
+ ("head","head",lathe([(8.2,1.2,1.2,0),(9.0,1.6,1.6,0),(10.6,1.6,1.6,0),(11.4,.9,.9,0)],0,0,True),SACK),("tie","head",lathe([(8.1,1.35,1.35,0),(8.6,1.35,1.35,0)]),ROPE),("tuft","head",lathe([(11.2,.7,.7,0),(12.6,1.0,1.0,0)],0,0,True),STRAW)]
+ +two("arm","arm_*",lambda s:slab([(s*1.8,6.8),(s*4.4,6.8),(s*4.4,7.8),(s*1.8,7.8)],"z",[(-.5,1),(.5,1)]),SACK)
+ +two("hand","arm_*",lambda s:slab([(s*4.3,6.7),(s*5.3,6.4),(s*5.3,8.2),(s*4.3,7.9)],"z",[(-.6,1),(.6,1)]),STRAW))
+COL["dummy"]={p[0]:p[3] for p in S.U["dummy"][1]};S.U["dummy"]=(S.U["dummy"][0],[p[:3] for p in S.U["dummy"][1]])
+H.ALIAS["dummy"]="hoplite";H.MORE_HABITS["dummy"]=H.MORE_HABITS["patroclus"];ALL.append("dummy")
 if __name__=="__main__":
     here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
     P.COL.update(COL)

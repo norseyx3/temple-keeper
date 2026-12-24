@@ -82,11 +82,12 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 			sim.touch(b, t, a, dir)
 
 static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) -> void:
-	var hit := a
-	if a.has("third"):   # every third blow is a heavier one
-		b.combo += 1
-		if b.combo % 3 == 0: hit = a.duplicate(); hit.merge(a.third, true)
-	sim.ev.append(["swing", b.id, hit.reach, hit.cone, hit.has("third") and b.combo % 3 == 0])
+	var hit := a; var step := -1
+	if slot == "m1" and Chains.fights(b.hero):   # one blow of a chain; the last is the heavy one
+		step = b.combo; hit = Chains.shape(b.hero, step, a); b.combo = (step + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
+	var last := step >= 0 and b.combo == 0
+	sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step])
+	if step >= 0: sim.snd("swing_" + b.hero + ("_end" if last else ""), b.pos)
 	for t in sim.bodies:
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
 		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)

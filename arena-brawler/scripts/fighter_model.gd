@@ -14,6 +14,7 @@ var flash_t := 0.0
 var tint := {}
 var dead := false
 var friendly := true
+var chain: Array = []            # the blows of the main attack, by name (chains.gd)
 signal acted(kind: String, secs: float, hit_at: float)
 static var EASE: Curve = _ease()
 var who: Fighter
@@ -85,9 +86,11 @@ func _build_tree() -> void:
 	bt.add_node("move", AnimationNodeBlend2.new()); bt.connect_node("move", 0, "idle"); bt.connect_node("move", 1, "pace")
 	bt.add_node("air", AnimationNodeBlend2.new()); bt.connect_node("air", 0, "move"); bt.connect_node("air", 1, "jump")
 	var last := "air"
-	for c: String in ["habit", "attack", "cast", "melee"]:
+	var acts := ["habit", "attack", "cast", "melee"]
+	for i in chain.size(): acts.append("blow%d" % i); var n := AnimationNodeAnimation.new(); n.animation = _blow(i); bt.add_node("blow%d" % i, n)
+	for c: String in acts:
 		var shot := AnimationNodeOneShot.new()
-		shot.fadein_time = 0.35 if c == "habit" else 0.07; shot.fadeout_time = 0.4 if c == "habit" else 0.2
+		shot.fadein_time = 0.35 if c == "habit" else 0.06; shot.fadeout_time = 0.4 if c == "habit" else 0.2
 		shot.fadein_curve = EASE; shot.fadeout_curve = EASE
 		if c != "habit":   # legs keep walking under a blow
 			shot.filter_enabled = true
@@ -95,7 +98,7 @@ func _build_tree() -> void:
 			for i in an.get_track_count():
 				var p := an.track_get_path(i)
 				var leaf := String(p.get_name(p.get_name_count() - 1))
-				if not leaf.begins_with("leg") and (p.get_name_count() > 1 or c == "melee"): shot.set_filter_path(p, true)
+				if (not leaf.begins_with("leg") or c.begins_with("blow")) and (p.get_name_count() > 1 or c == "melee" or c.begins_with("blow")): shot.set_filter_path(p, true)
 		bt.add_node("rate_" + c, AnimationNodeTimeScale.new()); bt.connect_node("rate_" + c, 0, c)
 		bt.add_node("do_" + c, shot); bt.connect_node("do_" + c, 0, last); bt.connect_node("do_" + c, 1, "rate_" + c)
 		last = "do_" + c
@@ -106,6 +109,22 @@ func _build_tree() -> void:
 	add_child(tree)
 	tree.anim_player = tree.get_path_to(ap)
 	tree.active = true
+
+func _blow(i: int) -> String:   # one blow of the chain: art of your own may bring clips called attack_1, attack_2 and so on; otherwise it is posed by chains.gd
+	for a in ap.get_animation_list(): if a.get_file() == "attack_%d" % (i + 1): return a
+	var where := {}
+	for a in ap.get_animation_list():
+		var an := ap.get_animation(a)
+		for k in an.get_track_count(): if an.track_get_type(k) == Animation.TYPE_ROTATION_3D: var p := an.track_get_path(k); where[String(p.get_name(p.get_name_count() - 1))] = p
+	if not ap.has_animation_library("chain"): ap.add_animation_library("chain", AnimationLibrary.new())
+	var lib := ap.get_animation_library("chain")
+	if not lib.has_animation(chain[i]): lib.add_animation(chain[i], Chains.clip(chain[i], where, held != null and held.get_parent() == arm_l))
+	return "chain/" + chain[i]
+
+func blow(i: int, hit_in: float) -> void:   # it lands after hit_in seconds
+	if chain.is_empty(): attack(maxf(0.42, hit_in * 1.9)); return
+	for k in chain.size(): if k != i % chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	attack(maxf(0.36, hit_in / Chains.HIT), "blow%d" % (i % chain.size()))
 
 func set_rim(c: Color) -> void:
 	if rim_shader == null:

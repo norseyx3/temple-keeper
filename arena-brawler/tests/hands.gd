@@ -45,9 +45,17 @@ func _ready() -> void:
 		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 1 and o.alive: s.hurt(o, 9999.0, s.bodies[0])
 	check("the end screen", button("Again") != null); await press("Again"); check("again", main.sim != s and main.hud != null)
 	await tap(KEY_ESCAPE); await press("Leave"); check("title", button("Practice") != null)
-	await press("Practice"); await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
+	await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
+	await range_tests()
 	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)
 	print("fails: ", bad); get_tree().quit()
+func range_tests() -> void:
+	var s: Sim = main.sim; check("five dummies", s.bodies.size() == 6); var b: Body = s.bodies[0]; var hp := s.bodies[4].hp + s.bodies[5].hp; await phys(150); check("two of them spar", s.bodies[4].hp + s.bodies[5].hp != hp); check("their blows are not yours", main.range_.counts.values().all(func(c): return absf(c.sum) < 0.01))
+	b.energy = 0.0; b.cd["q"] = 5.0; await tap(KEY_T); await phys(2); check("T refills", b.energy > 99.0 and b.cd["q"] <= 0.0)
+	await tap(KEY_Y); b.cd["q"] = 5.0; await phys(3); check("Y: no cooldowns", b.cd["q"] <= 0.0 and main.range_.free); await tap(KEY_Y); check("Y again: cooldowns", not main.range_.free)
+	var at := b.pos; var t := s.time; await tap(KEY_TAB); check("Tab opens the row of champions", main.picking()); await press_at(main.page.find_child("pick_thor", true, false)); await phys(3)
+	check("switched on the spot", main.sim == s and s.time >= t and s.bodies[0].hero == "thor" and s.bodies[0].pos.distance_to(at) < 0.5 and not main.picking() and not main.paused)
+	var d := Settings.zoom; var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_WHEEL_UP; e.pressed = true; e.position = Vector2(600, 300); Input.parse_input_event(e); await phys(3); check("the wheel zooms in", Settings.zoom < d); Settings.zoom = d
 func friends() -> void:
 	await press("Play with friends"); check("friends page", button("Host a game") != null); await shot("friends")
 	await press("Host a game"); check("lobby", button("Start the match") != null)

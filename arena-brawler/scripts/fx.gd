@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
+const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
 	"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
@@ -218,6 +218,11 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 	tw.tween_callback(n.queue_free)
 
 static var no_ring := false       # while something that is not round goes off
+static func blot(m: Node3D, at: Vector3, r: float, c: Color, secs: float) -> void:   # a splash of ink, drying
+	if off: return
+	var t := ShaderMaterial.new(); t.shader = _shader("blot", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float left = 1.0; uniform float turn = 0.0; void fragment(){ vec2 q = (floor(UV * 22.0) + 0.5) / 22.0 * 2.0 - 1.0; float a = atan(q.y, q.x) + turn; float e = 0.62 + 0.2 * sin(a * 5.0) + 0.16 * sin(a * 3.0 + turn * 7.0); float d = length(q); if (d > e) discard; ALBEDO = col.rgb * (d > e - 0.14 ? 1.7 : 1.0); ALPHA = 0.85 * min(1.0, left * 2.0); }")
+	t.set_shader_parameter("col", c); t.set_shader_parameter("turn", randf() * TAU); var n := _flat(r * 1.3, t); m.add_child(n); n.position = at
+	n.create_tween().tween_method(func(k): t.set_shader_parameter("left", k), 1.0, 0.0, secs); _fade(n, secs)
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off or no_ring: return
 	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
@@ -244,7 +249,7 @@ static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size 
 	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
 	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
-	m.add_child(p); p.global_position = at; p.emitting = true
+	p.emitting = false; p.local_coords = true; m.add_child(p); p.global_position = at; p.restart()   # or the first grains fly from the middle of the arena
 	p.finished.connect(p.queue_free)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
@@ -341,9 +346,9 @@ static func trail(f: Fighter, secs: float, c: Color) -> void:
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 # --- made for the arena ---
 const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0;
-void fragment(){ float cut = floor(UV.x * 14.0) / 14.0; float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
-static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24) -> void:   # the sweep of a blow, seen from above
+uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0; uniform int way = 1;
+void fragment(){ float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : way == 2 ? (UV.y - 0.2) * 1.1 : abs(UV.x - 0.5) * 2.0; float cut = floor(clamp(u, 0.0, 0.999) * 14.0) / 14.0; float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
+static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1) -> void:   # the sweep of a blow, seen from above
 	if off: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 14; var half := deg_to_rad(cone_) * 0.5
 	for i in n:
@@ -353,7 +358,7 @@ static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, 
 		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:   # and its outer edge is a low wall
 			var a: float = half - half * 2.0 * k[0] / n; q.append([Vector3(-sin(a) * reach, 0.1 + k[1] * 0.5, -cos(a) * reach), Vector2(float(k[0]) / n, 0.9 - k[1] * 0.55)])
 		for v in q: st.set_uv(v[1]); st.add_vertex(v[0])
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
 	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
 

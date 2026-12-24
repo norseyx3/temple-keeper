@@ -31,7 +31,8 @@ var move := {}                  # a leap or dash under way
 var stream := {}                # an ability that keeps going
 var st := {}                    # status -> {t, p, by, all}
 var seed_at := Vector2.INF
-var combo := 0
+var combo := 0                  # which blow of the chain comes next
+var combo_t := 0.0              # until the chain starts over
 var want := ""; var want_t := 0.0
 var cmd := {"move": Vector2.ZERO, "aim": Vector2.ZERO, "press": 0, "hold": 0, "cancel": false}
 var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0}
@@ -48,7 +49,7 @@ func setup(h: String) -> void:
 	abil = {}
 	for s in SLOTS: abil[s] = d[s].duplicate(true)
 	Form.stamp(abil, h)
-	for s in SLOTS: _via(abil[s], h + "." + s)
+	for s in SLOTS: _via(abil[s], h + "." + s); Sfx.name_all(abil[s], h + "_" + s)
 	max_hp = d.hp; dmg_mul = 1.0; heal_mul = 1.0; speed_mul = 1.0; drain = 0.0
 	boons = []; offer = []; energy = 0.0
 	fresh()
@@ -58,7 +59,7 @@ static func _via(a: Dictionary, n: String) -> void:   # every part of an ability
 	a["via"] = n
 
 func fresh() -> void:           # the start of a round
-	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0
+	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0; combo_t = 0.0
 	seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
 	for s in SLOTS: cd[s] = 0.0
 

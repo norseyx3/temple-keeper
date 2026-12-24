@@ -335,6 +335,9 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half()
 
 func guest_tick() -> void:   # in place of the rules
+	for o in sim.bodies:
+		o.combo_t -= Sim.DT
+		if o.combo_t <= 0.0: o.combo = 0
 	sim.time += Sim.DT; seq += 1
 	var b := sim.bodies[me]; var c: Dictionary = b.cmd
 	past.append([seq, c.move, c.aim, int(c.press) & 1023, int(c.hold) & 511, c.cancel]); c.press = 0; c.cancel = false
@@ -412,4 +415,7 @@ func _do(e: Array) -> void:
 		"who": sim.bodies[e[1]].name = e[2]
 		"tally":
 			for i in sim.bodies.size(): var j := 0; for q in sim.bodies[i].tally: sim.bodies[i].tally[q] = e[1][i][j]; j += 1
+		"swing":
+			if e[5] >= 0: sim.bodies[e[1]].combo = (e[5] + 1) % Chains.size(sim.bodies[e[1]].hero); sim.bodies[e[1]].combo_t = Chains.WAIT
+			sim.ev.append(e)
 		_: sim.ev.append(e)

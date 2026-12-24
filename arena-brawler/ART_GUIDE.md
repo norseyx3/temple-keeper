@@ -64,6 +64,8 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `charon.glb` | Charon, support | 12.0 | 9.9 | River green | Oar |
 | `quetzalcoatl.glb` | Quetzalcoatl, support | 11.6 | 9.6 | Quetzal green | Wind staff |
 
+`dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
+
 **Height** is from the floor to the top of the head in Blockbench units. Keep to it within about half a unit, because the game scales the model by it. Ears, feathers and weapons can go higher. The eye height decides where the portrait is taken.
 
 ### What must be in the file
@@ -107,9 +109,9 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | File | Thrown by | Size (wide x tall x long, units) |
 |---|---|---|
 | `shot_arrow.glb` | Hou Yi, Bow Limb; Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 19 |
-| `shot_bat.glb` | Camazotz, Little Cousins | 16 x 5 x 5 |
+| `shot_bat.glb` | Camazotz, Little Cousins | 21 x 7 x 6 |
 | `shot_bolt.glb` | Raijin, Thrown Thunder; Zeus, Thunderbolt and The Master Bolt | 3 x 3 x 18 |
-| `shot_butterfly.glb` | Xochipilli, Butterflies | 11 x 3 x 6 |
+| `shot_butterfly.glb` | Xochipilli, Butterflies | 13 x 4 x 7 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 7 x 4 x 7 |
 | `shot_cat.glb` | Freya, Cat Chariot | 7 x 19 x 21 |
 | `shot_chain.glb` | Hades, Chains of Tartarus | 4 x 4 x 20 |
@@ -118,16 +120,16 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 2 x 10 |
 | `shot_drum.glb` | Raijin, The Great Drum | 25 x 24 x 13 |
-| `shot_eagle.glb` | Horus, Hundred Falcons; Zeus, Eagle of Zeus | 38 x 7 x 18 |
+| `shot_eagle.glb` | Horus, Hundred Falcons; Zeus, Eagle of Zeus | 44 x 8 x 21 |
 | `shot_ember.glb` | Hephaestus, Hot Rivets and Bronze Automaton and Bigger Automaton; Khepri, Morning Light | 4 x 4 x 11 |
 | `shot_feather.glb` | Freya, Falcon Feather and Rain of Feathers | 4 x 1 x 12 |
 | `shot_glyph.glb` | Thoth, Binding Word | 14 x 2 x 14 |
 | `shot_hammer.glb` | Thor, Thrown Hammer | 14 x 7 x 17 |
 | `shot_hound.glb` | Hades, Loose Cerberus | 38 x 37 x 63 |
 | `shot_ink.glb` | Thoth, Ink Bolt | 4 x 4 x 10 |
+| `shot_king.glb` | Sun Wukong, A Handful of Hairs | 12 x 24 x 10 |
 | `shot_knife.glb` | Loki, Thrown Knives | 3 x 1 x 11 |
 | `shot_lullaby.glb` | Thelxi, Lullaby | 11 x 15 x 3 |
-| `shot_monkey.glb` | Sun Wukong, A Handful of Hairs; Hun Batz, The Troupe | 9 x 5 x 16 |
 | `shot_moon.glb` | Chang'e, Moon Blade and Two Crescents and Call Them Home and Osmanthus Storm and Thousand-Mile Moon | 16 x 1 x 8 |
 | `shot_needle.glb` | Tu'er Shen, Needle and Thread | 2 x 1 x 27 |
 | `shot_note.glb` | Thelxi, Lyre | 6 x 8 x 2 |
@@ -139,14 +141,15 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_ray.glb` | Ra, Sunray; Quetzalcoatl, Morning Star | 3 x 3 x 21 |
 | `shot_ring.glb` | Ne Zha, Universe Ring; Freya, Brisingamen | 15 x 2 x 16 |
 | `shot_rot.glb` | Ah Puch, Rot | 4 x 4 x 10 |
-| `shot_scarab.glb` | Khepri, Swarm | 13 x 5 x 9 |
+| `shot_scarab.glb` | Khepri, Swarm | 17 x 10 x 21 |
 | `shot_serpent.glb` | Quetzalcoatl, The Serpent Flies | 37 x 15 x 90 |
 | `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears; Patroclus, Javelin and Volley of Two; Atalanta, Boar-Piercer; Freya, Ride of the Valkyries | 3 x 1 x 45 |
-| `shot_spider.glb` | Arachne, Daughters | 13 x 5 x 9 |
+| `shot_spider.glb` | Arachne, Daughters | 21 x 12 x 19 |
 | `shot_sun.glb` | Hou Yi, Sunshot; Horus, Winged Sun; Hyacinthus, Apollo's Throw and Sunlit Discus | 15 x 3 x 15 |
 | `shot_sunball.glb` | Khepri, Roll the Sun | 21 x 21 x 21 |
 | `shot_thorn.glb` | Persephone, Thorns | 1 x 1 x 7 |
 | `shot_thread.glb` | Ne Zha, Red Sash; Tu'er Shen, Red Thread and Thousand Li Thread | 7 x 2 x 41 |
+| `shot_troupe.glb` | Hun Batz, The Troupe | 13 x 29 x 15 |
 | `shot_venom.glb` | Loki, Jormungand's Little Brother; Medusa, Venom Fangs and Snake Nest | 2 x 2 x 5 |
 | `shot_water.glb` | Poseidon, Undertow | 3 x 3 x 13 |
 | `shot_wave.glb` | Poseidon, The Great Wave; Thelxi, Shipwreck | 18 x 13 x 10 |
@@ -241,45 +244,46 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 ## Sounds
 
-`art/sounds/<name>.ogg` or `.wav`. Mono, short, and no silence at the start. All are made by code today, and the pack has each one so you can hear what you are replacing. Some are shared between champions.
+`art/sounds/<name>.ogg` or `.wav`. Mono, short, and no silence at the start. All are made by code today, and the pack has each one so you can hear what you are replacing. The names say whose they are: `swing_<champion>` and `swing_<champion>_end` (the last blow of a chain), `<champion>_<ability>` with the ability names from the icon table, `ult_<champion>` (the theme heard when an ultimate starts).
 
-- **Heard most, so best to replace first:** `tick` (you hit), `hit`, `heal`, `kill`, `death`, `swing`, `click`
+- **Heard most, so best to replace first:** `tick`, `heal`, `kill`, `death`, `click`, and the `m1` and `swing` sounds of your favourite champion
+- **Impacts, by weapon:** `hit_spear`, `hit_blunt`, `hit_staff`, `hit_blade`, `hit_knife`, `hit_claw`, `hit_zap`, `hit_fire`, `hit_water`, `hit_arrow`, `hit_bite`, `hit_glass`, `hit_petal`, `hit_bone`, `hit_silk`, `hit_note`, `hit_ring`, `hit_light`, `hit_stone`, `hit_ink`. Heavy blows play the same sound deeper
 - **The match:** `horn`, `altar_good` and `altar_bad` (who took the orb), `win`, `lose`
-- **Raijin:** `beat`, `zap`, `jump`, `thunder`, `ward`, `beat_big`
-- **Xochipilli:** `swing`, `thorn`, `wind`, `chime`, `bloom`, `song`, `ult`
-- **Sun Wukong:** `swing`, `swing_big`, `jump`, `land`, `stone`, `blink`, `quake`
-- **Hades:** `swing`, `chain`, `blink`, `soul`, `roots`, `cerberus`
-- **Poseidon:** `swing`, `splash`, `wave`, `quake`
-- **Achilles:** `swing`, `swing_big`, `charge`, `clang`, `horn`, `jump`, `land`, `ult`
-- **Patroclus:** `swing`, `arrow`, `charge`, `clang`, `hit_big`, `heal`, `jump`, `quake`, `ult`
-- **Polyphemus:** `swing_big`, `quake`, `jump`, `sheep`, `charge`, `cerberus`
-- **Camazotz:** `swing`, `chisel`, `wind`, `blink`, `howl`, `ult`
-- **Hou Yi:** `swing`, `arrow`, `jump`, `quake`, `ward`, `wind`, `ult`
-- **Ne Zha:** `swing`, `discus`, `wind`, `bloom`, `pluck`, `quake`, `ult`
-- **Set:** `swing`, `wind`, `grunt`, `stone`, `thunder`, `jump`, `quake`, `swing_big`
-- **Horus:** `swing`, `discus`, `wind`, `land`, `ward`, `hit_big`, `heal`, `owl`, `quake`, `ult`
-- **Loki:** `swing`, `chisel`, `blink`, `chime`, `slither`, `howl`
-- **Thor:** `swing_big`, `discus`, `charge`, `grunt`, `thunder`, `zap`, `jump`, `quake`, `ult`
-- **Heimdall:** `swing_big`, `horn`, `charge`, `ward`, `bells`, `splash`, `ult`
-- **Hyacinthus:** `discus`, `wind`, `bloom`, `ult`
-- **Thoth:** `chisel`, `gaze`, `blink`, `ward`, `splash`, `ult`
-- **Zeus:** `bolt`, `zap`, `thunder`, `owl`, `wind`
-- **Atalanta:** `arrow`, `jump`, `hit_big`, `chime`, `wind`, `horn`
-- **Medusa:** `venom`, `gaze`, `slither`, `ult`
-- **Hun Batz:** `chisel`, `howl`, `vine`, `chime`, `splash`
-- **Chang'e:** `chime`, `chisel`, `wind`, `ward`, `pluck`, `splash`, `thorn`, `bloom`, `ult`
-- **Hephaestus:** `chisel`, `splash`, `jump`, `wind`, `clang`, `thunder`, `chain`, `quake`
-- **Ra:** `bolt`, `gaze`, `wave`, `ward`, `zap`, `heal`
-- **Freya:** `thorn`, `chime`, `wind`, `ward`, `grunt`, `song`, `heal`, `horn`
-- **Persephone:** `thorn`, `bloom`, `blink`, `ward`, `roots`, `spring`, `stone`, `ult`
-- **Ah Puch:** `rot`, `owl`, `bells`, `soul`, `roots`, `ult`
-- **Tu'er Shen:** `chisel`, `pluck`, `jump`, `land`, `chime`, `vine`, `beat_big`, `blink`, `ult`
-- **Pythia:** `chime`, `heal`, `blink`, `ward`, `gaze`, `slither`, `ult`
-- **Thelxi:** `pluck`, `song`, `splash`, `chime`, `wave`, `wind`, `ult`
-- **Khepri:** `chime`, `heal`, `slither`, `clang`, `stone`, `bloom`, `ult`
-- **Arachne:** `pluck`, `heal`, `slither`, `vine`, `song`, `ult`
-- **Charon:** `chime`, `heal`, `wave`, `ward`, `swing_big`, `splash`, `bells`, `wind`, `horn`, `ult`
-- **Quetzalcoatl:** `thorn`, `heal`, `wind`, `chime`, `bloom`, `ult`
+- **Raijin:** `raijin_m2`, `raijin_space`, `raijin_space_land`, `raijin_q`, `raijin_e`, `raijin_r`, `raijin_ex1`, `raijin_ex2`, `raijin_ex2_land`, `raijin_f`, `swing_raijin`, `swing_raijin_end`, `ult_raijin`
+- **Xochipilli:** `xochipilli_m2`, `xochipilli_space`, `xochipilli_q`, `xochipilli_e`, `xochipilli_r`, `xochipilli_ex1`, `xochipilli_ex2`, `xochipilli_ex2_land`, `swing_xochipilli`, `swing_xochipilli_end`, `ult_xochipilli`
+- **Sun Wukong:** `wukong_m2`, `wukong_space`, `wukong_space_land`, `wukong_q`, `wukong_e`, `stone`, `wukong_r`, `wukong_ex1`, `wukong_ex2`, `wukong_ex2_land`, `wukong_f`, `swing_wukong`, `swing_wukong_end`, `ult_wukong`
+- **Hades:** `hades_m2`, `hades_space`, `hades_q`, `hades_e`, `hades_r`, `hades_ex1`, `hades_ex2`, `hades_f`, `swing_hades`, `swing_hades_end`, `ult_hades`
+- **Poseidon:** `poseidon_m2`, `poseidon_space`, `poseidon_q`, `poseidon_e`, `poseidon_r`, `poseidon_ex1`, `poseidon_ex2`, `poseidon_f`, `swing_poseidon`, `swing_poseidon_end`, `ult_poseidon`
+- **Achilles:** `achilles_m2`, `achilles_space`, `achilles_q`, `achilles_e`, `achilles_r`, `achilles_ex1`, `achilles_ex2`, `achilles_ex2_land`, `swing_achilles`, `swing_achilles_end`, `ult_achilles`
+- **Patroclus:** `patroclus_m2`, `patroclus_space`, `patroclus_q`, `patroclus_e`, `patroclus_r`, `patroclus_ex1`, `patroclus_ex2`, `patroclus_ex2_land`, `swing_patroclus`, `swing_patroclus_end`, `ult_patroclus`
+- **Polyphemus:** `polyphemus_m2`, `polyphemus_space`, `polyphemus_space_land`, `polyphemus_q`, `polyphemus_e`, `polyphemus_r`, `polyphemus_ex1`, `polyphemus_ex2`, `polyphemus_f`, `swing_polyphemus`, `swing_polyphemus_end`, `ult_polyphemus`
+- **Camazotz:** `camazotz_m2`, `camazotz_space`, `camazotz_q`, `camazotz_e`, `camazotz_r`, `camazotz_ex1`, `camazotz_ex2`, `camazotz_ex2_land`, `swing_camazotz`, `swing_camazotz_end`, `ult_camazotz`
+- **Hou Yi:** `hou_yi_m2`, `hou_yi_space`, `hou_yi_space_land`, `hou_yi_q`, `hou_yi_q_land`, `hou_yi_e`, `hou_yi_r`, `hou_yi_ex1`, `hou_yi_ex2`, `swing_hou_yi`, `swing_hou_yi_end`, `ult_hou_yi`
+- **Ne Zha:** `ne_zha_m2`, `ne_zha_space`, `ne_zha_q`, `ne_zha_e`, `ne_zha_r`, `ne_zha_ex1`, `ne_zha_ex2`, `swing_ne_zha`, `swing_ne_zha_end`, `ult_ne_zha`
+- **Set:** `set_m2`, `set_space`, `set_q`, `set_e`, `set_r`, `set_ex1`, `set_ex2`, `set_ex2_land`, `set_f`, `swing_set`, `swing_set_end`, `ult_set`
+- **Horus:** `horus_m2`, `horus_space`, `horus_space_land`, `horus_q`, `horus_e`, `horus_r`, `horus_ex1`, `horus_ex2`, `horus_ex2_land`, `swing_horus`, `swing_horus_end`, `ult_horus`
+- **Loki:** `loki_m2`, `loki_space`, `blink`, `loki_q`, `loki_e`, `loki_r`, `loki_ex1`, `loki_ex2`, `loki_f`, `swing_loki`, `swing_loki_end`, `ult_loki`
+- **Thor:** `thor_m2`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
+- **Heimdall:** `heimdall_m2`, `heimdall_space`, `heimdall_q`, `heimdall_e`, `heimdall_r`, `heimdall_ex1`, `heimdall_ex2`, `swing_heimdall`, `swing_heimdall_end`, `ult_heimdall`
+- **Hyacinthus:** `hyacinthus_m1`, `hyacinthus_m2`, `hyacinthus_space`, `hyacinthus_q`, `hyacinthus_r`, `hyacinthus_ex1`, `hyacinthus_ex2`, `ult_hyacinthus`
+- **Thoth:** `thoth_m1`, `thoth_m2`, `thoth_space`, `thoth_q`, `thoth_e`, `thoth_r`, `thoth_ex1`, `thoth_ex2`, `ult_thoth`
+- **Zeus:** `zeus_m1`, `zeus_m2`, `zeus_space`, `thunder`, `zeus_q`, `zeus_e`, `zeus_r`, `zeus_ex1`, `zeus_ex2`, `zeus_f`, `ult_zeus`
+- **Atalanta:** `atalanta_m1`, `atalanta_m2`, `atalanta_space`, `atalanta_q`, `atalanta_e`, `atalanta_r`, `atalanta_ex1`, `atalanta_ex2`, `atalanta_f`, `ult_atalanta`
+- **Medusa:** `medusa_m1`, `medusa_m2`, `medusa_space`, `medusa_q`, `medusa_e`, `medusa_r`, `medusa_ex1`, `medusa_ex2`, `venom`, `ult_medusa`
+- **Hun Batz:** `hun_batz_m1`, `hun_batz_m2`, `hun_batz_space`, `hun_batz_q`, `hun_batz_e`, `hun_batz_r`, `hun_batz_ex1`, `hun_batz_ex2`, `hun_batz_f`, `ult_hun_batz`
+- **Chang'e:** `chang_e_m1`, `chang_e_m2`, `chang_e_space`, `chang_e_q`, `chang_e_e`, `chang_e_r`, `chang_e_ex1`, `chang_e_ex2`, `chang_e_f`, `ult_chang_e`
+- **Hephaestus:** `hephaestus_m1`, `hephaestus_m2`, `hephaestus_space`, `wind`, `hephaestus_q`, `hephaestus_e`, `hephaestus_e_spit`, `hephaestus_r`, `hephaestus_ex1`, `hephaestus_ex1_spit`, `hephaestus_ex2`, `hephaestus_f`, `ult_hephaestus`
+- **Ra:** `ra_m1`, `ra_m2`, `ra_space`, `ra_q`, `ra_e`, `ra_r`, `ra_ex1`, `ra_ex2`, `ra_f`, `ult_ra`
+- **Freya:** `freya_m1`, `freya_m2`, `freya_space`, `freya_q`, `freya_e`, `freya_r`, `freya_ex1`, `freya_ex2`, `freya_f`, `ult_freya`
+- **Persephone:** `persephone_m1`, `persephone_m2`, `persephone_space`, `persephone_q`, `persephone_e`, `persephone_r`, `persephone_ex1`, `persephone_ex2`, `ult_persephone`
+- **Ah Puch:** `ah_puch_m1`, `ah_puch_m2`, `ah_puch_space`, `ah_puch_q`, `ah_puch_e`, `ah_puch_r`, `ah_puch_ex1`, `ah_puch_ex2`, `ult_ah_puch`
+- **Tu'er Shen:** `tuer_shen_m1`, `tuer_shen_m2`, `tuer_shen_space`, `tuer_shen_space_land`, `tuer_shen_q`, `tuer_shen_e`, `tuer_shen_r`, `tuer_shen_ex1`, `tuer_shen_ex2`, `ult_tuer_shen`
+- **Pythia:** `pythia_m1`, `pythia_m2`, `pythia_space`, `pythia_q`, `pythia_e`, `pythia_r`, `pythia_ex1`, `pythia_ex2`, `ult_pythia`
+- **Thelxi:** `siren_m1`, `siren_m2`, `siren_space`, `siren_q`, `siren_e`, `siren_r`, `siren_ex1`, `siren_ex2`, `ult_siren`
+- **Khepri:** `khepri_m1`, `khepri_m2`, `khepri_space`, `khepri_q`, `khepri_e`, `khepri_r`, `khepri_ex1`, `khepri_ex2`, `ult_khepri`
+- **Arachne:** `arachne_m1`, `arachne_m2`, `arachne_space`, `arachne_q`, `arachne_e`, `arachne_r`, `arachne_ex1`, `arachne_ex2`, `ult_arachne`
+- **Charon:** `charon_m1`, `charon_m2`, `charon_space`, `charon_q`, `charon_e`, `charon_r`, `charon_ex1`, `charon_ex2`, `charon_f`, `charon_f_land`, `ult_charon`
+- **Quetzalcoatl:** `quetzalcoatl_m1`, `quetzalcoatl_m2`, `quetzalcoatl_space`, `quetzalcoatl_q`, `quetzalcoatl_e`, `quetzalcoatl_r`, `quetzalcoatl_ex1`, `quetzalcoatl_ex2`, `ult_quetzalcoatl`
 
 ## Music
 

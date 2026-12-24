@@ -194,7 +194,8 @@ func hit_orb(by: Body, dmg: float) -> void:
 
 # ------------------------------------------------------------------ a champion's tick
 func _body(b: Body, dt: float) -> void:
-	b.hard_t += dt; b.poke_t -= dt
+	b.hard_t += dt; b.poke_t -= dt; b.combo_t -= dt
+	if b.combo_t <= 0.0 and b.combo > 0 and b.cast.get("slot", "") != "m1": b.combo = 0
 	for s in Body.SLOTS: b.cd[s] = maxf(0.0, b.cd[s] - dt)
 	for n in b.st.keys():
 		if not b.st.has(n): continue
@@ -278,7 +279,7 @@ func _start(b: Body) -> void:
 	var s := b.want; b.want = ""
 	var t := b.cast_time(s); var a: Dictionary = b.abil[s]
 	if s != "space" and s != "ex2" and b.has("hide") and a.kind != "self": b.st.erase("hide")
-	ev.append(["cast", b.id, s, t])
+	ev.append(["cast", b.id, s, t, b.combo])
 	if t <= 0.0: _loose(b, s); return
 	b.cast = {"slot": s, "t": t, "all": t}
 
@@ -290,6 +291,7 @@ func _loose(b: Body, s: String) -> void:
 		b.energy -= b.cost(s); b.cd[s] = b.abil[s].get("cd", 0.0)
 	ev.append(["loose", b.id, s])
 	Kits.go(self, b, s, b.abil[s])
+	if s == "m1" and Chains.OF.has(b.hero) and not Chains.fights(b.hero): b.combo = (b.combo + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 
 func _apart() -> void:
 	for i in bodies.size():
@@ -389,7 +391,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	if dmg > 0.0: t.last_via = a.get("via", "")
 	var did_dmg := hurt(t, dmg, src, "", dir, tall)
 	if dmg > 0.0 and did_dmg <= 0.0: return false
-	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd("hit_big" if dmg >= 20 else "hit", t.pos)
+	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd(Sfx.impact(src.hero, a), t.pos)
 	for x in a.get("fx", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src, t.pos); if t.st.has(x[0]): t.st[x[0]]["via"] = a.get("via", "")
 	if t.alive and not t.has("steady") and not tall:
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)
@@ -408,7 +410,7 @@ func shove(t: Body, by: Vector2) -> void:   # carry someone this far in a third 
 # ------------------------------------------------------------------ shots
 func shot(b: Body, a: Dictionary, dir: Vector2, from := Vector2.INF, target := -1) -> Dictionary:
 	var s := {"id": next_id, "team": b.team, "by": b.id, "pos": from if from != Vector2.INF else b.pos + dir * 0.5, "was": b.pos, "dir": dir, "a": a, "rad": a.get("rad", 0.3), "left": a.get("range", 9.0), "mul": 1.0,
-		"hit": [], "bounce": a.get("bounce", 0), "home": false, "target": target, "orb": false, "look": a.get("look", "orb")}
+		"hit": [], "bounce": a.get("bounce", 0), "home": false, "hops": a.get("hops", 0), "target": target, "orb": false, "look": a.get("look", "orb")}
 	s.was = s.pos; next_id += 1; shots.append(s); return s
 
 func _shots(dt: float) -> void:
@@ -460,6 +462,8 @@ func _fly(s: Dictionary, dt: float) -> bool:
 			s.team = t.team; s.by = t.id; s.dir = -s.dir; s.left = a.get("range", 9.0); s.hit.clear(); s.home = false; snd("clang", t.pos); gain(t, 6.0); say("spark", s.pos, Color(1, 0.9, 0.5)); return true
 		s.hit.append(t.id)
 		touch(src, t, a, s.dir, s.mul)
+		if not kin and s.hops > 0:   # on to the next one, if there is a next one
+			for o in bodies: if o.alive and o.team != s.team and not o.has("hide") and not o.id in s.hit and s.pos.distance_to(o.pos) < 6.0: s.hops -= 1; s.dir = (o.pos - s.pos).normalized(); s.left = maxf(s.left, 7.0); ev.append(["hop", s.id]); return true
 		if not kin and not a.get("pierce", false): _burst(s, src, t); return false
 	if s.left <= 0.0:
 		if a.get("back_again", false) and not s.home: s.home = true; s.hit.clear(); s.left = 99.0; return true

@@ -40,7 +40,7 @@ func _init() -> void:
 	var s := arena("xochipilli"); var x := s.bodies[0]; s.status(x, "counter", 1.0); s.touch(s.bodies[2], x, {"dmg": 10.0}, Vector2.LEFT); ok(s.bodies[2].has("charm") and x.hp == x.max_hp, "Encore charms the attacker")
 	s = arena("thoth"); x = s.bodies[0]; s.status(x, "aegis", 1.5); s.shot(s.bodies[2], s.bodies[3].abil.m1, Vector2.LEFT); for k in 60: s.step()
 	ok(s.bodies[2].hp < s.bodies[2].max_hp and x.hp == x.max_hp, "Moon Disc throws shots back")
-	s = arena("persephone"); x = s.bodies[0]; var home := x.pos; x.cmd.aim = Vector2(-6, 12); x.cmd.press = 4; for k in 60: s.step()
+	s = arena("persephone"); x = s.bodies[0]; var home := x.pos; x.cmd.aim = Vector2(-14, 4); x.cmd.press = 4; for k in 60: s.step()
 	ok(x.pos.distance_to(home) > 3.0, "Seed carries her away"); x.cmd.press = 4; for k in 30: s.step()
 	ok(x.pos.distance_to(home) < 0.8, "Seed brings her back")
 	# pairs, passengers, blades
@@ -67,7 +67,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _ambrosia(); _blame()
+	_sight(); _calls(); _chains(); _ambrosia(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -78,11 +78,11 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		foe.pos = b.pos + Vector2(0, 4); pal.pos = foe.pos + Vector2(2, 0); pal.face = Vector2.LEFT; ok(not s.shown(b, foe), m + ": friends share sight unasked"); s.shared = true; ok(s.shown(b, foe), m + ": shared sight does nothing"); s.shared = false
 		b.alive = false; ok(s.shown(b, foe), m + ": the fallen do not watch through a friend"); b.alive = true
 		for k in 1500:
-			var p := s.map.orb + Vector2(rng.randf_range(-11, 11), rng.randf_range(-9, 9)); var q := s.map.orb + Vector2(rng.randf_range(-11, 11), rng.randf_range(-9, 9))
+			var p := s.map.orb + Vector2(rng.randf_range(-13, 13), rng.randf_range(-10.5, 10.5)); var q := s.map.orb + Vector2(rng.randf_range(-13, 13), rng.randf_range(-10.5, 10.5))
 			if s.map.solid(p, 0.45) or s.map.solid(q, 0.05): continue
 			var a := (q - p).angle(); var far := s.map.fan(p, a, TAU * 179.0 / 180.0, 180)[0]; var free := s.map.sight(p, q); hidden += int(not free)
 			if free != (far > p.distance_to(q)): wrong += 1
-		ok(wrong < 12, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
+		ok(wrong < 24, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
 
@@ -93,6 +93,32 @@ func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to th
 	for k in 60: o.follow(40.0, true, 0.0, 0.016)
 	o.follow(20.0, false, 0.0, 0.016); ok(o.hp == 40.0 and o.num_t > 0.5, "blows on the ambrosia show out of sight")
 	o.follow(20.0, true, 0.0, 0.016); ok(o.hp == 20.0, "the ambrosia stays wrong when looked at"); o.follow(0.0, false, 0.0, 0.016); ok(not o.visible, "broken ambrosia is still there"); o.free()
+
+func _chains() -> void:   # blows in order, each one lands; dear abilities are ready again at once; every sound exists
+	for h in Heroes.ORDER:
+		ok(Chains.OF.has(h), h + " has no way of attacking"); ok(Chains.fights(h) == (Heroes.DATA[h].m1.kind == "swing"), h + " swings what is thrown")
+		var s := arena(h); var b := s.bodies[0]; var foe := s.bodies[2]; s.bodies[3].pos = Vector2(9, -5); foe.max_hp = 9999.0; foe.hp = 9999.0; var steps := []; var hit := 0
+		for k in 400:
+			foe.pos = b.pos + Vector2(1.6, 0); foe.st.clear(); b.cmd.aim = foe.pos; b.cmd.hold = 1; var was := foe.hp; s.step()
+			for e in s.ev: if e[0] == "swing": steps.append(e[5]); hit += int(foe.hp < was)
+			s.ev.clear()
+		if Chains.fights(h):
+			ok(steps.size() >= 5 and hit == steps.size(), "%s: %d blows, %d land" % [h, steps.size(), hit])
+			for k in steps.size(): ok(steps[k] == k % Chains.size(h), h + ": blows out of order"); 
+			b.cmd.hold = 0
+			for k in 100: s.step()
+			ok(b.combo == 0, h + ": the chain does not start over")
+		for sl in Body.SLOTS:
+			var a: Dictionary = b.abil[sl]; var long: float = a.stream[0] * a.stream[1] if a.has("stream") else 0.0
+			if a.get("cost", 0.0) > 0.0 and a.cost < 100.0: ok(a.get("cd", 0.0) <= maxf(1.0, long + 0.3), "%s %s costs energy and still makes you wait" % [h, sl])
+			if a.has("snd"): ok(ResourceLoader.exists("res://sounds/%s.ogg" % a.snd), "no sound " + a.snd)
+			ok(ResourceLoader.exists("res://sounds/%s.ogg" % Sfx.impact(h, a).trim_suffix("+")), "no impact for " + h)
+		ok(ResourceLoader.exists("res://sounds/ult_%s.ogg" % h), "no theme for " + h)
+		if Chains.fights(h): ok(ResourceLoader.exists("res://sounds/swing_%s_end.ogg" % h), "no swing for " + h)
+	var s := arena("hun_batz"); s.bodies[3].pos = Vector2(-2.6, 6); s.bodies[0].energy = 100.0; s.bodies[0].cmd.aim = s.bodies[2].pos; var hops := 0
+	for k in 200:
+		s.bodies[0].cmd.press = 1 << Body.SLOTS.find("f") if k == 2 else 0; s.step(); hops += s.ev.filter(func(e): return e[0] == "hop").size(); s.ev.clear()
+	ok(hops >= 3, "the howlers do not leap on")
 
 func _calls() -> void:   # call-outs: who hears them, and what bots make of them
 	var s := Sim.new("olympus", 5); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; b.human = true

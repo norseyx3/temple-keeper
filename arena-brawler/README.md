@@ -16,8 +16,10 @@ A top-down arena brawler in the spirit of Battlerite, with gods and heroes from 
 | F | Ultimate, all of your energy |
 | C | Take back a cast |
 | G | Call out: mark a spot, or the foe under your cursor, for your side |
-| Tab | Scoreboard |
-| F1 | Show your champion's abilities |
+| Mouse wheel | Zoom |
+| Tab | Scoreboard, or another champion in the practice range |
+| T, Y | In the practice range: refill everything, turn cooldowns off |
+| F1 | Show your champion's abilities. Pointing at one of them explains it too |
 | Esc / F11 | Pause / fullscreen |
 
 You are green, friends are blue, foes are red with a toothed ring. Options has yellow or magenta foes, and a switch for the calm arena colours.

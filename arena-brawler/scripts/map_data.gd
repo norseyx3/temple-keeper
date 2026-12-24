@@ -1,9 +1,9 @@
 class_name MapData
 extends RefCounted
-## Arenas drawn as text, one letter per 2 metres.
+## Arenas drawn as text, one letter per T metres.
 ##   . , floors   # wall   o column   ~ water (shots cross it, feet do not)   space = outside
 ##   1 2 where each side starts   O the orb   + a healing cup
-const T := 2.0
+const T := 2.35
 const ALL := {
 	"olympus": {"name": "Steps of Olympus", "theme": "olympus", "music": "olympus", "map": [
 		"     .......     ",
@@ -84,15 +84,15 @@ func _init(which: String) -> void:
 			"#": walls.append(Rect2(p - Vector2.ONE * T * 0.5, Vector2.ONE * T))
 	for s in spawns: s.sort_custom(func(a, b): return absf(a.y) + absf(a.x) * 0.1 < absf(b.y) + absf(b.x) * 0.1)
 	reach = Vector2(cols, rows).length() * T * 0.5
-	astar.region = Rect2i(-cols, -rows, cols * 2 + 1, rows * 2 + 1); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; astar.update()
-	for x in range(-cols, cols + 1): for y in range(-rows, rows + 1): if blocked(Vector2(x, y), 0.5): astar.set_point_solid(Vector2i(x, y))
+	var wide := Vector2i(ceili(cols * T * 0.5), ceili(rows * T * 0.5)); astar.region = Rect2i(-wide, wide * 2 + Vector2i.ONE); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; astar.update()
+	for x in range(-wide.x, wide.x + 1): for y in range(-wide.y, wide.y + 1): if blocked(Vector2(x, y), 0.5): astar.set_point_solid(Vector2i(x, y))
 
 func at(c: int, r: int) -> String:
 	if r < 0 or c < 0 or r >= rows or c >= cols: return " "
 	return g[r][c]
 func pos(c: float, r: float) -> Vector2: return Vector2(c - (cols - 1) * 0.5, r - (rows - 1) * 0.5) * T
 func cell(p: Vector2) -> Vector2i: return Vector2i(roundi(p.x / T + (cols - 1) * 0.5), roundi(p.y / T + (rows - 1) * 0.5))
-const COL_R := 0.75
+const COL_R := 0.85
 
 func _hits(p: Vector2, r: float, stop: String) -> bool:
 	var c := cell(p)

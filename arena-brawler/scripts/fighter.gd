@@ -27,7 +27,7 @@ var was_alive := true
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	b = body; view = v; match_ = v; d = {"fire": {"reload": 1.0}}
 	model = FighterModel.new(); add_child(model); model.friendly = kin
-	model.setup(b.d.model, b.d.h * BIG, b.d.top / 16.0); model.set_rim(col); model.rim.set_shader_parameter("w", 0.024 if kin else 0.034)
+	model.chain = Chains.OF.get(b.hero, []) if b.d.model == Heroes.DATA[b.hero].model else []; model.setup(b.d.model, b.d.h * BIG, b.d.top / 16.0); model.set_rim(col); model.rim.set_shader_parameter("w", 0.024 if kin else 0.034)
 	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin; col_ = col
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
 	model.animate(self, 0.0)
