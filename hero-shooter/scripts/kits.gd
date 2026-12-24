@@ -275,13 +275,13 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "wave", f.global_position, 0, 0.8)
 		["poseidon", "q"]:
 			f.give("guard", 0.8, 0.5)
-			Fx.quake(m, f.global_position, 12.0, Color(0.4, 0.75, 0.8)); Fx.wave(f, f.global_position, 12.0, "low", 1.4)
+			Fx.quake(m, f.global_position, 14.0, Color(0.4, 0.75, 0.8)); Fx.wave(f, f.global_position, 14.0, "low", 1.4); Fx.geysers(m, f.global_position, 14.0, Color(0.45, 0.85, 0.9))
 			m.shaken.emit(f.global_position, 1.0)
 			Sfx.at(m, "quake", f.global_position, 4)
-			for t in m.low(f.global_position, 12.0, 1.4, f.team):
-				t.hurt(110.0, f, {"from": f.global_position})
+			for t in m.low(f.global_position, 14.0, 1.4, f.team):
+				t.hurt(150.0, f, {"from": f.global_position})
 				if t is Fighter:
-					t.give("stun", 1.6); t.knock(Vector3.UP * 7.0)
+					t.give("stun", 1.9); t.knock(Vector3.UP * 8.5)
 		# ---- Achilles
 		["achilles", "shift"]:
 			f.dash(f.facing() * 27.0, 0.5); f.vars["ram"] = {"t": 0.52, "dmg": 50.0, "hit": [], "knock": 7.0, "stun": 0.9, "one": true}
@@ -290,7 +290,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Projectile.launch(f, f.muzzle(), dir, {"dmg": 85.0, "speed": 48.0, "rad": 0.2, "grav": 5.0, "crit": 1.5, "look": "spear", "life": 2.0, "info": {"push": dir * 8.0}})
 			Sfx.at(m, "swing_big", f.global_position)
 		["achilles", "q"]:
-			f.give("invuln", 7.0); f.give("haste", 7.0, 0.2); f.vars.ult_t = 7.0
+			f.give("invuln", 7.0); f.give("haste", 7.0, 0.3); f.give("fury", 7.0, 1.35); f.vars.ult_t = 7.0
 			for n in ["slow", "sleep", "stun"]: f.drop(n)
 		# ---- Atalanta
 		["atalanta", "alt"]:
@@ -311,7 +311,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				Sfx.at(m, "chime", at, 0, 1.5)
 			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.18).normalized(), {"dmg": 10.0, "speed": 22.0, "rad": 0.2, "grav": 18.0, "look": "apple", "on_land": fn})
 		["atalanta", "q"]:
-			f.give("hunt", 8.0); f.give("haste", 8.0, 0.15); f.vars.ult_t = 8.0
+			f.give("hunt", 8.0); f.give("haste", 8.0, 0.25); f.give("fury", 8.0, 1.2); f.vars.ult_t = 8.0
 		# ---- Pythia
 		["pythia", "alt"]:
 			var t := aimed(f, 26.0, 0.9, f.team)
@@ -341,9 +341,9 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "ward", at, 0, 0.7)
 		["pythia", "q"]:
 			f.vars.ult_t = 5.0
-			Fx.wave(f, f.global_position, 14.0)
+			Fx.wave(f, f.global_position, 16.0)
 			for t in m.friends(f.team):
-				if t.global_position.distance_to(f.global_position) < 14.0: t.give("immortal", 5.0); t.heal(60.0, f)
+				if t.global_position.distance_to(f.global_position) < 16.0: t.give("immortal", 5.0); t.heal(100.0, f)
 		# ---- Polyphemus
 		["polyphemus", "alt"]:
 			Projectile.launch(f, f.muzzle() + Vector3.UP * 0.8, (dir + Vector3.UP * 0.16).normalized(), {"dmg": 90.0, "speed": 27.0, "rad": 0.5, "grav": 16.0, "splash": 3.4, "splash_dmg": 65.0, "look": "rock", "spin": 5.0, "life": 4.0, "boom": "quake", "info": {"knock": 6.0, "up": 4.0}})
@@ -355,7 +355,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			f.vars["feast"] = 2.0; Sfx.at(m, "sheep", f.global_position, 3)
 		["polyphemus", "q"]:
 			f.vars.ult_t = 8.0
-			f.give("fury", 8.0, 1.5); f.give("haste", 8.0, 0.35); f.give("guard", 8.0, 0.4)
+			f.give("fury", 8.0, 1.6); f.give("haste", 8.0, 0.4); f.give("guard", 8.0, 0.4); f.heal(200.0, f); f.vars["tread"] = 0.6
 			Sfx.at(m, "grunt", f.global_position, 5, 0.7)
 		# ---- Medusa
 		["medusa", "alt"]:
@@ -374,12 +374,12 @@ static func cast(f: Fighter, slot: String) -> bool:
 			m.add_child(n); n.setup(f, ground(f, 9.0)); m.things.append(n); Net.track(n, "nest", [f, n.position])
 			Sfx.at(m, "slither", f.global_position, 0, 1.3)
 		["medusa", "q"]:
-			Fx.wedge(f, 16.0, 60.0); Sfx.at(m, "gaze", f.global_position, 5, 0.7)
+			Fx.wedge(f, 18.0, 60.0); Sfx.at(m, "gaze", f.global_position, 5, 0.7)
 			for t in m.foes(f.team):
 				var v: Vector3 = t.center() - f.head_pos()
-				if v.length() > 16.0 or (f.cmd.aim_at - f.head_pos()).normalized().dot(v.normalized()) < 0.5 or not m.sees(f.head_pos(), t.head_pos()): continue
-				if t.facing().dot((-v).normalized()) > 0.1: t.give("stone", 2.6); t.hurt(40.0, f)
-				else: t.give("slow", 2.0, 0.5)
+				if v.length() > 18.0 or (f.cmd.aim_at - f.head_pos()).normalized().dot(v.normalized()) < 0.5 or not m.sees(f.head_pos(), t.head_pos()): continue
+				if t.facing().dot((-v).normalized()) > 0.1: t.give("stone", 2.9); t.hurt(90.0, f)
+				else: t.give("slow", 3.0, 0.5); t.hurt(45.0, f)
 		# ---- Thelxi
 		["siren", "alt"]:
 			Fx.wave(f, f.global_position, 11.0); Sfx.at(m, "song", f.global_position, -2)
@@ -397,7 +397,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				Fx.text(m, t.head_pos(), "Asleep", Color(0.75, 0.65, 1))})
 			Sfx.at(m, "pluck", f.global_position, 0, 0.5)
 		["siren", "q"]:
-			f.give("guard", 3.0, 0.5); f.vars.ult_t = 3.0; f.vars["song"] = 0.0; Fx.bubble(f, 14.0, 3.0)
+			f.give("guard", 3.0, 0.5); f.vars.ult_t = 3.0; f.vars["song"] = 0.0; Fx.bubble(f, 16.0, 3.0)
 			Sfx.at(m, "song", f.global_position, 6, 0.8)
 		# ---- Hades
 		["hades", "alt"]:
@@ -444,7 +444,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if x is Zone and x != z and x.owner_ == f and x.has_meta("bulb"): x.queue_free()
 			z.set_meta("bulb", true); Sfx.at(m, "thorn", at)
 		["hyacinthus", "q"]:
-			f.give("sun", 7.0); f.vars.ult_t = 7.0; Fx.ring(m, f.global_position, 5.0, Color(1, 0.85, 0.4))
+			f.give("sun", 7.0); f.vars.ult_t = 7.0; f.give("fury", 7.0, 1.3); f.give("haste", 7.0, 0.2); Fx.ring(m, f.global_position, 5.0, Color(1, 0.85, 0.4))
 			Sfx.at(m, "chime", f.global_position, 4, 0.6)
 		# ---- Hun Batz
 		["hun_batz", "alt"]:
@@ -491,7 +491,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				t.hurt(35.0, f)
 				if t is Fighter: t.give("slow", 2.2, 0.35)
 		["camazotz", "q"]:
-			f.vars.ult_t = 6.0; f.vars["bats"] = 0.0; Fx.bubble(f, 7.5, 6.0); f.give("guard", 6.0, 0.25)
+			f.vars.ult_t = 6.0; f.vars["bats"] = 0.0; Fx.bubble(f, 8.5, 6.0); f.give("guard", 6.0, 0.25)
 			Sfx.at(m, "howl", f.global_position, 6, 1.7)
 		# ---- Persephone
 		["persephone", "shift"]:
@@ -518,13 +518,13 @@ static func cast(f: Fighter, slot: String) -> bool:
 				for t in m.foes(f.team):
 					if z.inside(t): t.hurt(60.0, f, {"from": at}); t.give("root", 1.7), [["low", 4.0, 1.1], ["thorns", 4.0]])
 		["persephone", "q"]:
-			Fx.petals(m, f.center(), f.d.color, 90, 9.0); Fx.wave(f, f.global_position, 18.0); Sfx.at(m, "spring", f.global_position, 5)
+			Fx.petals(m, f.center(), f.d.color, 90, 9.0); Fx.wave(f, f.global_position, 20.0); Fx.meadow(m, f.global_position, 20.0, f.d.color); Sfx.at(m, "spring", f.global_position, 5)
 			for t: Fighter in m.fighters:
 				if t.team != f.team: continue
 				if t.alive:
-					if t.global_position.distance_to(f.global_position) < 18.0: t.heal(120.0, f)
-				elif t.fell_at.distance_to(f.global_position) < 18.0 and t.time_dead < 10.0:
-					t.revive(t.fell_at + Vector3.UP * 0.1, t.cmd.yaw); t.hp = t.max_hp * 0.6; t.give("guard", 1.5, 0.7)
+					if t.global_position.distance_to(f.global_position) < 20.0: t.heal(200.0, f); t.give("guard", 3.0, 0.25)
+				elif t.fell_at.distance_to(f.global_position) < 20.0 and t.time_dead < 12.0:
+					t.revive(t.fell_at + Vector3.UP * 0.1, t.cmd.yaw); t.hp = t.max_hp * 0.8; t.give("guard", 1.5, 0.7)
 					f.stats.heal += t.hp; m.risen.emit(f, t, Match.cause); Fx.petals(m, t.center(), f.d.color, 40)
 		# ---- Ah Puch
 		["ah_puch", "alt"]:
@@ -548,12 +548,12 @@ static func cast(f: Fighter, slot: String) -> bool:
 			feast(f, 45.0 * n); Sfx.at(m, "rot", f.global_position, 3, 0.6)
 		["ah_puch", "q"]:
 			var at := ground(f, 20.0)
-			Fx.quake(m, at, 7.0, Color(0.45, 0.6, 0.3)); Sfx.at(m, "bells", at, 5, 0.5)
-			Zone.make(f, at, 7.0, 6.0, 0.25, func(z: Zone):
+			Fx.quake(m, at, 8.0, Color(0.45, 0.6, 0.3)); Sfx.at(m, "bells", at, 5, 0.5); m.shaken.emit(at, 0.6)
+			Zone.make(f, at, 8.0, 6.0, 0.25, func(z: Zone):
 				for t in m.fighters:
 					if not z.inside(t): continue
-					if t.team == f.team: t.heal(11.0, f)
-					else: t.give("wither", 0.5); t.hurt(8.0, f, {"from": z.global_position}), [["dome", 7.0], ["vapour", 7.0, Color(0.45, 0.6, 0.3), 4.0]])
+					if t.team == f.team: t.heal(17.0, f)
+					else: t.give("wither", 0.5); t.hurt(15.0, f, {"from": z.global_position}), [["dome", 8.0], ["vapour", 8.0, Color(0.45, 0.6, 0.3), 4.0]])
 	return true
 
 # ---------------------------------------------------------------- things that go on
@@ -601,7 +601,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				var t = v.chain.who; Match.cause = "hades_alt"
 				v.chain.t -= dt
 				if v.chain.t <= 0.0 or not is_instance_valid(t) or not t.alive or t.global_position.distance_to(f.global_position) > 20.0: v.erase("chain"); return
-				Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.07); f.heal(t.hurt(28.0 * dt, f, {"quiet": true}) * 1.5, f)
+				Fx.stream(f, t, "chain"); f.heal(t.hurt(28.0 * dt, f, {"quiet": true}) * 1.5, f)
 		"hun_batz":
 			if v.ult_t > 0.0 and f.alive:
 				v.troupe -= dt
@@ -616,7 +616,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				if v.bats <= 0.0:
 					v.bats = 0.25
 					Fx.burst(m, f.center(), Color(0.22, 0.13, 0.2), 16, 11.0, 0.2); Sfx.at(m, "swing", f.global_position, -8, 1.7)
-					for t in m.near(f.center(), 7.5, f.team): f.heal(t.hurt(26.0, f, {"from": f.global_position}) * 0.35, f)
+					for t in m.near(f.center(), 8.5, f.team): f.heal(t.hurt(32.0, f, {"from": f.global_position}) * 0.35, f)
 		"persephone":
 			if v.has("seed") and not is_instance_valid(v.seed):
 				v.erase("seed"); f.cds.shift = f.d.shift.cd
@@ -627,7 +627,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				else: t = aimed(f, 17.0, 0.9, f.team)
 			if t:
 				v["bloom"] = t; t.heal(90.0 * dt, f); t.give("guard", 0.25, 0.15); f.heal(30.0 * dt, f)
-				Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.06)
+				Fx.stream(f, t, "bloom")
 				if not was: Sfx.at(m, "bloom", f.global_position, -8)
 			elif was: v.erase("bloom")
 		"ah_puch":
@@ -639,11 +639,16 @@ static func tick(f: Fighter, dt: float) -> void:
 			if v.ult_t > 0.0 and f.can_act():
 				v.bolt -= dt
 				if v.bolt <= 0.0:
-					v.bolt = 0.38
+					v.bolt = 0.33
 					var at := ground(f, 40.0)
-					Fx.strike(m, at, 2.8); Sfx.at(m, "thunder", at, 0)
-					m.blast(at + Vector3.UP * 0.6, 2.8, 62.0, f, {}, 0.6)
+					Fx.strike(m, at, 3.6); Sfx.at(m, "thunder", at, 0); m.shaken.emit(at, 0.35)
+					m.blast(at + Vector3.UP * 0.6, 3.6, 74.0, f, {}, 0.6)
 		"polyphemus":
+			if v.ult_t > 0.0 and v.has("tread"):   # in his rage every other step shakes the ground
+				v.tread -= dt
+				if v.tread <= 0.0 and f.grounded:
+					v.tread = 0.8; Fx.quake(m, f.global_position, 5.0, Color(0.8, 0.5, 0.35)); Fx.wave(f, f.global_position, 5.0, "low", 1.4); m.shaken.emit(f.global_position, 0.45); Sfx.at(m, "quake", f.global_position, -4, 1.2)
+					for t in m.low(f.global_position, 5.0, 1.4, f.team): t.hurt(28.0, f, {"from": f.global_position})
 			if v.has("stomp"):
 				v.stomp -= dt
 				if v.stomp <= 0.0 and f.grounded:
@@ -663,7 +668,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				v.gaze.t += dt
 				var look := (f.cmd.aim_at - f.head_pos()).normalized().dot((t.center() - f.head_pos()).normalized())
 				if look < 0.94 or not m.sees(f.head_pos(), t.head_pos()): v.erase("gaze"); return
-				Fx.beam(m, f.head_pos(), t.head_pos(), Color(0.75, 1, 0.4), 0.05)
+				Fx.stream(f, t, "gaze")
 				if v.gaze.t >= 1.0:
 					t.give("stone", 1.1); v.erase("gaze"); Sfx.at(m, "stone", t.global_position)
 		"siren":
@@ -672,7 +677,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				if v.song <= 0.0:
 					v.song = 0.5
 					for t in m.foes(f.team):
-						if t.global_position.distance_to(f.global_position) < 14.0 and m.sees(f.head_pos(), t.head_pos()): t.give("charm", 0.9, 1.0, f); t.hurt(9.0, f)
+						if t.global_position.distance_to(f.global_position) < 16.0 and m.sees(f.head_pos(), t.head_pos()): t.give("charm", 0.9, 1.0, f); t.hurt(17.0, f)
 
 static func guarding(f: Fighter, dt: float) -> void:   # a shield held up with the second ability
 	var v := f.vars; var most: float = f.d.alt.block

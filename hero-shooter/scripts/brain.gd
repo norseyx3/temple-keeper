@@ -161,6 +161,7 @@ func _steer(dt: float) -> void:
 		if want < 5.0:   # brawlers close in when it is worth it
 			if r < 14.0 and (on_alt or r < 8.0 or m.arena.on_point(foe.global_position, m.point)):
 				dir = (v if r > want * 0.75 else Vector3.ZERO) + side * 0.45
+				if f.d.fire.has("back") and f.has("hidden") and lvl > 0: dir = _round(v, r)
 		elif r < want * 0.45: dir = -v * 0.8 + side
 		elif on_alt or r < want * 1.1:
 			dir = dir * (0.35 if on_alt or m.on[f.team] > 0 else 0.9) + side * 0.8
@@ -183,6 +184,13 @@ func _steer(dt: float) -> void:
 		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
 		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
 	last_at = f.global_position
+
+func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind: walk round the foe instead of into its face
+	var face := (foe.facing() * Vector3(1, 0, 1)).normalized()
+	var spot := foe.global_position - face * 1.8
+	if face.dot(v) > 0.6: return (spot - f.global_position) * Vector3(1, 0, 1) * (1.0 if r > 1.6 else 0.0)
+	var turn := v.cross(Vector3.UP); turn *= signf(turn.dot(-face)) if absf(turn.dot(face)) > 0.05 else 1.0   # the shorter way round
+	return v * clampf((r - 2.4) / 3.0, -0.3, 1.0) + turn * (0.9 if r < 7.0 else 0.35)
 
 func _aim(dt: float) -> void:
 	err_t -= dt
@@ -254,6 +262,7 @@ func _fight(dt: float) -> void:
 	# primary
 	var reach: float = w.get("reach", w.get("beam", 0.0) if w.has("beam") else w.get("speed", 40.0) * w.get("life", 1.0))
 	if up and ready and on_it and r < minf(reach + 0.6, 40.0): c.fire = true
+	if f.has("hidden") and w.has("back") and up and r < 9.0 and foe.facing().dot((foe.global_position - f.global_position).normalized()) < 0.45 and f.since_hurt > 0.5: c.fire = false   # unseen: get behind first
 	if f.hero == "atalanta": c.fire = up and ready and not (f.draw > (0.98 if r > 9.0 else 0.6) and on_it) or (f.draw > 0.0 and not on_it)
 	if w.has("heal") and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
 	if f.ammo < w.get("ammo", 0) * 0.4 and not up: c.reload = true

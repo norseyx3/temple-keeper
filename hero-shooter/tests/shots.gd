@@ -20,6 +20,16 @@ func _ready() -> void:
 			"film": await film(a[1], a[2], out, i)   # film:hero:what, a strip of what you see
 			"smooth": await smooth(float(a[1]))
 			"poses": await poses(a[1]); await wait(2)   # poses:hero  forward, back, left, right, in the air, looking up, looking down
+			"tie":   # tie:hero:secs[:foe[:out]] : a lasting thread to a friend (or foe), through your own eyes or from outside
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia" if a.size() > 4 else a[1]); await run(0.4, ""); var mq: Match = main.m; mq.state = Match.PLAY; mq.open = true
+				for o in mq.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var by2: Fighter = mq.me if a.size() <= 4 else mq.friends(0).filter(func(o): return o != mq.me and o.d.role == Heroes.DATA[a[1]].role)[0]
+				if by2.hero != a[1]: mq.swap(by2, a[1])
+				var who2: Fighter = mq.foes(0)[0] if a.size() > 3 and a[3] == "foe" else mq.friends(0).filter(func(o): return o != mq.me and o != by2)[0]
+				if a.size() > 4: mq.me.global_position = Vector3(-6, 0.1, 9); main.player.yaw = -0.6; main.player.pitch = 0.0; by2.global_position = Vector3(-4.5, 0.1, 3)
+				else: by2.global_position = Vector3(-2, 0.1, 9); main.player.yaw = 0.0; main.player.pitch = 0.0
+				who2.global_position = by2.global_position + (Vector3(1.2, 0, -7) if a.size() <= 4 else Vector3(6, 0, -1)); who2.hp = 40.0; await run(0.3, "")
+				for z in int(float(a[2]) * 60.0): by2.cmd.yaw = atan2(-(who2.global_position - by2.global_position).x, -(who2.global_position - by2.global_position).z) if by2 != mq.me else main.player.yaw; Fx.stream(by2, who2, {"hades": "chain", "arachne": "silk", "medusa": "gaze"}.get(a[1], "bloom")); await get_tree().process_frame
 			"near":   # near:hero:metres : a friend right in front of you
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await run(1.0, "")
 				var pal: Fighter = main.m.fighters.filter(func(o): return o.team == 0 and o != main.m.me)[0]
@@ -53,7 +63,8 @@ func _ready() -> void:
 				if by.hero != a[2]: ms.swap(by, a[2])
 				ms.me.global_position = Vector3(-3, 0.1, 13); main.player.yaw = -0.15; main.player.pitch = 0.0; by.global_position = Vector3(4, 0.2, 0); await run(0.3, "")
 				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
-				print("cast ", a[2], " ", Kits.cast(by, a[3])); await run(float(a[4]), ""); await wait(2)
+				print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
+				await run(float(a[4]), ""); await wait(2)
 			"high":   # high[:foe] : a rainbow up to a gallery, a cloud, a pillar of wind and the great serpent
 				Settings.mode = "flash"; main.force_map = "yggdrasil"; main.begin("pythia"); await run(0.3, "")
 				var mh: Match = main.m; mh.state = Match.PLAY; mh.open = true
@@ -109,6 +120,7 @@ func _ready() -> void:
 				if a.size() > 4 and a[4] == "drill": load("res://scripts/drill_menu.gd").open(main); await wait(3)
 				elif a.size() > 4 and a[4] == "help": main.hud.show_help = true; await wait(2)
 				elif a.size() > 4:
+					if a[4] == "q": mm.me.faith = 100.0; mm.state = Match.PLAY; mm.open = true
 					Input.action_press(a[4]); await run(float(a[5]) if a.size() > 5 else 0.15, "")
 				if mm.me and OS.has_environment("AGON_PING"): var fo: Array = mm.foes(0); mm.show_ping(mm.me, mm.altar_at(), null); mm.show_ping(mm.friends(0)[-1], Vector3.ZERO, fo[0] if fo else null); await run(0.5, "")
 				await wait(2)
@@ -182,6 +194,8 @@ func film(hero: String, what: String, out: String, n: int) -> void:
 		"attack": Input.action_press("fire")
 		"melee": Input.action_press("melee")
 		"cast": Input.action_press("e")
+		"alt": Input.action_press("alt")
+		"q": m.me.faith = 100.0; Input.action_press("q")
 		"reload": m.me.ammo = 1; Input.action_press("reload")
 		"jump": Input.action_press("jump")
 		"walk": Input.action_press("forward")
@@ -194,7 +208,7 @@ func film(hero: String, what: String, out: String, n: int) -> void:
 		if strip == null: strip = Image.create_empty(480 * 4, 270 * 3, false, Image.FORMAT_RGB8)
 		strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
 		await run(0.05 if what != "look" else 0.27, "")
-	for k in ["fire", "melee", "e", "reload", "jump", "forward"]: Input.action_release(k)
+	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward"]: Input.action_release(k)
 	strip.save_png("%s/film_%02d_%s_%s.png" % [out, n, hero, what])
 
 ## smooth:secs  how abruptly limbs change speed in a bot match, in degrees per frame per frame

@@ -6,6 +6,8 @@ var p: Player
 var f: Fighter
 var feed: Array = []             # {by, to, how, up, t}: falls, and those who rise again
 var notes: Array = []            # [text, team, time]
+var cries: Array = []            # ultimates just called: [fighter, time, ability name, hero]
+var ult_most := 0.0              # how long my own runs, while it runs
 var nums: Array = []             # floating text: [pos, text, colour, age, big, key]
 var hitm := 0.0
 var above := 0.0                # my last blow was stronger, coming from high ground
@@ -38,6 +40,7 @@ func setup(match_: Match, player: Player) -> void:
 		_tell(k, v, how, false); if v == f: fell_how = how
 		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; kill_how = how; run = run + 1 if run_t > 0.0 else 1; run_t = 5.0; Sfx.ui("kill", -4.0, 1.0 + 0.12 * (run - 1)))
 	m.notice.connect(func(s, team): notes.push_front([s, team, t]); if notes.size() > 3: notes.pop_back())
+	m.unleashed.connect(func(who): cries.push_front([who, t, who.d.q.name, who.hero]); if cries.size() > 4: cries.pop_back())
 	f.dealt.connect(_dealt)
 	f.healed_other.connect(func(x): _num("heal", f.cmd.aim_at, x, Color(0.5, 1, 0.55)))
 	f.hurt_by.connect(func(_a, from, _c): hurts.append([from, 0.0]); if hurts.size() > 6: hurts.pop_front())
@@ -114,7 +117,7 @@ func _draw() -> void:
 	_world()
 	if f.alive: _aim(); _me()
 	else: _dead()
-	_top(); _feed(); _notes(); _hurt()
+	_top(); _feed(); _notes(); _hurt(); _cries()
 	if hint and f.alive and not show_help and not show_score:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.7, w, 44)
@@ -413,8 +416,40 @@ func _feed() -> void:   # who, with what, to whom
 		if by: txt(Vector2(x - w - 52, y), by.d.name, 17, Color(side(by.team), a), 2)
 		y += 39
 
+func _cries() -> void:   # an ultimate is announced: your own large in the middle, everyone else's as a banner
+	var y := 176.0
+	for n in cries:
+		var who = n[0]; var age: float = t - n[1]
+		if not is_instance_valid(who): continue
+		if who == f:
+			if age > 1.7 or not f.alive: continue
+			var land := clampf(age / 0.16, 0, 1); var a := clampf((1.7 - age) / 0.4, 0, 1); var tint: Color = f.d.color.lightened(0.25)
+			var c := Vector2(size.x * 0.5, size.y * 0.25); var r := lerpf(120.0, 40.0, land * land); var w := Look.bold.get_string_size(n[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+			var half := (w * 0.5 + 60.0) * clampf(age / 0.22, 0, 1)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-half - 18, 92), c + Vector2(half, 92), c + Vector2(half + 18, 40), c + Vector2(-half, 40)]), Color(0.05, 0.05, 0.09, 0.62 * a))
+			draw_line(c + Vector2(-half - 18, 93), c + Vector2(half, 93), Color(tint, a), 3.0)
+			Icons.draw(self, n[3], "q", c + Vector2(2, 2), r, Color(0, 0, 0, 0.6 * a * land)); Icons.draw(self, n[3], "q", c, r, Color(tint, a * land))
+			if age > 0.1: txt(c + Vector2(0, 81), n[2], 44, Color(1, 0.96, 0.86, a), 1)
+			continue
+		if age > 2.8: continue
+		var foe: bool = who.team != f.team; var a := clampf((2.8 - age) / 0.4, 0, 1); var tint := side(who.team).lightened(0.1); var size_ := 27 if foe else 21
+		var words := "%s   %s" % [Heroes.DATA[n[3]].name, n[2]]; var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
+		var h := 46.0 if foe else 34.0; var x := size.x * 0.5 + lerpf(60.0, 0.0, clampf(age / 0.15, 0, 1))
+		draw_rect(Rect2(x - w * 0.5 - h - 12, y, w + h + 34, h), Color(0.06, 0.05, 0.08, 0.72 * a)); draw_rect(Rect2(x - w * 0.5 - h - 12, y, 5, h), Color(tint, a))
+		Icons.draw(self, n[3], "q", Vector2(x - w * 0.5 - h * 0.5, y + h * 0.5), h * 0.36, Color(tint, a)); txt(Vector2(x + 10, y + h * 0.5 + size_ * 0.36), words, size_, Color(tint.lightened(0.35), a), 1)
+		y += h + 6
+	var left: float = f.vars.get("ult_t", 0.0)
+	if left <= 0.05 or not f.alive: ult_most = 0.0; return
+	ult_most = maxf(ult_most, left)
+	var e: Color = f.d.color; var k := 0.30 + 0.08 * sin(t * 7.0)   # a glow at the edges of the view for as long as it runs
+	for i in 5:
+		var b := 11.0 * (i + 1); var cc := Color(e, k * (1.0 - i / 5.0) * 0.5)
+		draw_rect(Rect2(b * 0.5, b * 0.5, size.x - b, size.y - b), cc, false, 11.0)
+	if ult_most > 1.5:
+		var o := Vector2(size.x * 0.5, size.y - 74); draw_circle(o, 38, Color(0.08, 0.09, 0.14, 0.9)); draw_arc(o, 36, -PI * 0.5, -PI * 0.5 + TAU * left / ult_most, 48, e.lightened(0.3), 8); txt(o + Vector2(0, 9), str(ceili(left)), 28, Look.CREAM, 1)
+
 func _notes() -> void:
-	var y := 178.0
+	var y := 200.0 + 48.0 * cries.filter(func(n): return is_instance_valid(n[0]) and n[0] != f and t - n[1] < 2.8).size()
 	for n in notes:
 		var a := clampf(4.0 - (t - n[2]), 0, 1)
 		if a <= 0.0: continue

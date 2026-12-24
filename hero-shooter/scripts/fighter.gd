@@ -382,7 +382,7 @@ func _act(dt: float) -> void:
 	if pressed("q") and faith >= 100.0 and Kits.ready(self, "q"):
 		faith = 0.0
 		Kits.cast(self, "q")
-		body.attack(0.75, "cast")
+		body.attack(1.0, "ult", 0.3)
 		match_.on_ult(self)
 		return
 	for slot in Heroes.SLOTS:
@@ -390,7 +390,7 @@ func _act(dt: float) -> void:
 		if pressed(slot) and (cds[slot] <= 0.0 or Kits.again(self, slot)) and Kits.ready(self, slot):
 			if Kits.cast(self, slot):
 				cds[slot] = maxf(cds[slot], d[slot].cd)
-				if slot != "shift": body.attack(0.55, "cast"); fire_cd = maxf(fire_cd, 0.25)
+				if slot != "shift": body.gesture(hero, slot); fire_cd = maxf(fire_cd, 0.25)
 	if pressed("melee") and melee_cd <= 0.0 and not vars.get("blocking", false): Kits.melee(self)
 	if f.has("ammo") and reloading <= 0.0 and (ammo <= 0 or (cmd.reload and ammo < f.ammo)):
 		reloading = f.reload

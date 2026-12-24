@@ -25,7 +25,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["heimdall", "q"]:
 			f.vars.ult_t = 8.0; Fx.wave(f, here, 22.0); Sfx.at(m, "horn", here, 8, 0.55); m.shaken.emit(here, 0.8)
 			for t in MoreKits.around(f, 22.0):
-				t.ward = maxf(t.ward, 90.0); t.give("haste", 8.0, 0.25); t.give("fury", 8.0, 1.2); t.give("hunt", 8.0); Fx.ring(m, t.global_position, 1.4, f.d.color)
+				t.ward = maxf(t.ward, 130.0); t.give("haste", 8.0, 0.3); t.give("fury", 8.0, 1.3); t.give("hunt", 8.0); Fx.ring(m, t.global_position, 1.4, f.d.color)
 		# ---- Sun Wukong
 		["sun_wukong", "alt"]:
 			f.velocity = go * 7.5 + Vector3.UP * 14.5; f.grounded = false; f.drop("root")
@@ -35,7 +35,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["sun_wukong", "e"]:
 			f.vars["whirl"] = [1.5, 0.0]; f.give("guard", 1.5, 0.45); Fx.bubble(f, 4.2, 1.5); Sfx.at(m, "swing_big", here, 0, 1.2)
 		["sun_wukong", "q"]:
-			f.vars.ult_t = 7.0; f.give("haste", 7.0, 0.3); f.give("guard", 7.0, 0.3); f.give("fury", 7.0, 1.2); Fx.ring(m, here, 6.0, f.d.color); Sfx.at(m, "howl", here, 4, 0.9); Sfx.at(m, "horn", here, 0, 1.3)
+			f.vars.ult_t = 7.0; f.give("haste", 7.0, 0.3); f.give("guard", 7.0, 0.3); f.give("fury", 7.0, 1.4); Fx.ring(m, here, 6.0, f.d.color); Sfx.at(m, "howl", here, 4, 0.9); Sfx.at(m, "horn", here, 0, 1.3)
 		# ---- Quetzalcoatl
 		["quetzalcoatl", "alt"]:
 			var t := MoreKits._friend(f, 26.0, 0.88)
@@ -54,7 +54,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					elif not t in thrown: thrown.append(t); t.hurt(30.0, f, {"from": at}); t.knock(Vector3.UP * 11.0), [["column", 2.4, 8.0]])
 		["quetzalcoatl", "q"]:
 			Sfx.at(m, "howl", here, 5, 0.6); Sfx.at(m, "wind", here, 5, 0.5); f.vars.ult_t = 0.5
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 85.0, "heal": 160.0, "speed": 19.0, "rad": 1.9, "look": "serpent", "life": 2.6, "pierce": true, "free": true, "ghost": true, "on_pass": func(t):
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 130.0, "heal": 220.0, "speed": 19.0, "rad": 2.3, "look": "serpent", "life": 2.6, "pierce": true, "free": true, "ghost": true, "on_pass": func(t):
 				if t is Fighter and t.team != f.team: t.knock(Vector3.UP * 9.0); Fx.burst(m, t.center(), f.d.color, 18, 5.0)})
 	return true
 

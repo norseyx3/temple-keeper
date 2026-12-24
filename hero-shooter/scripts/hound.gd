@@ -4,7 +4,7 @@ extends Node3D
 var f: Fighter
 var m: Match
 var dir := Vector3.FORWARD
-var life := 1.5
+var life := 2.0
 var hit: Array = []
 var legs: Array[Node3D] = []
 var heads: Array[Node3D] = []
@@ -32,7 +32,7 @@ func setup(who: Fighter) -> void:
 			var l := Node3D.new(); l.position = Vector3(x, 1.2, z)
 			l.add_child(Fx.block(Vector3(0.45, 1.2, 0.5), c.darkened(0.15), Vector3(0, -0.6, 0)))
 			add_child(l); legs.append(l)
-	Art.swap(self, "hound")
+	Art.swap(self, "hound"); scale = Vector3.ONE * 1.3
 	Fx.quake(m, position, 3.0, Color(0.6, 0.4, 0.9))
 
 func _physics_process(dt: float) -> void:
@@ -46,12 +46,12 @@ func _physics_process(dt: float) -> void:
 	global_position = next
 	for i in 4: legs[i].rotation.x = sin(t * 18.0 + (PI if i in [1, 2] else 0.0)) * 0.8
 	for i in 3: heads[i].rotation.x = sin(t * 14.0 + i * 2.0) * 0.2
-	for x in m.near(global_position + Vector3.UP * 1.5, 2.2, f.team, false):
+	for x in m.near(global_position + Vector3.UP * 1.5, 2.8, f.team, false):
 		if x in hit: continue
 		hit.append(x)
-		x.hurt(140.0, f, {"from": global_position - dir})
+		x.hurt(200.0, f, {"from": global_position - dir})
 		if x is Fighter:
-			x.give("stun", 1.3)
+			x.give("stun", 1.7)
 			x.knock(dir * 10.0 + Vector3.UP * 6.0)
 
 func _end() -> void:

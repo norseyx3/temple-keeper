@@ -128,9 +128,49 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.no_depth_test = on
 		m.render_priority = 5 if on else 0
 
+## How an ability looks in the hands: offered to a friend, raised out of the ground, struck into it, or swept across. The rest are thrown.
+const GESTURE := {"offer": ["pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "xochipilli_alt", "charon_alt", "quetzalcoatl_alt", "hou_yi_alt", "chang_e_e", "horus_e", "polyphemus_e"],
+	"raise": ["zeus_e", "poseidon_e", "persephone_e", "hades_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "charon_e", "chang_e_alt", "ah_puch_e", "medusa_alt"],
+	"slam": ["thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
+# arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
+const POSES := {
+	"offer": [[0, 0, 0, 0, 0, 0, 0], [0.18, -14, 10, -14, 10, -6, 8], [0.45, 74, -10, 82, -14, 9, -4], [0.68, 66, -4, 74, -8, 7, -3], [1, 0, 0, 0, 0, 0, 0]],
+	"raise": [[0, 0, 0, 0, 0, 0, 0], [0.2, 22, 14, 22, 14, 18, 0], [0.48, 142, 22, 142, 22, -12, 0], [0.7, 128, 26, 128, 26, -9, 0], [1, 0, 0, 0, 0, 0, 0]],
+	"slam": [[0, 0, 0, 0, 0, 0, 0], [0.26, 152, 6, 140, 6, -14, 0], [0.44, 34, 0, 34, 0, 30, 0], [0.68, 30, 4, 30, 4, 25, 0], [1, 0, 0, 0, 0, 0, 0]],
+	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
+var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
+var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
+
+func gesture(hero: String, slot: String) -> void:
+	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack(0.8 if g != "sweep" else 0.62, "cast:" + g, 0.3); return
+	attack(0.55, "cast")
+
+func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
+	var goal := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	if gest:
+		gest_t += dt / gest_long
+		if gest_t >= 1.0: gest = ""
+		else:
+			var ks: Array = POSES[gest]; var i := 0
+			while i < ks.size() - 2 and gest_t > ks[i + 1][0]: i += 1
+			var u := smoothstep(float(ks[i][0]), float(ks[i + 1][0]), gest_t)
+			for j in 6: goal[j] = lerpf(ks[i][j + 1], ks[i + 1][j + 1], u)
+	pour = maxf(0.0, pour - dt); poured = lerpf(poured, 1.0 if pour > 0.0 else 0.0, 1.0 - exp(-dt * 8.0))
+	if poured > 0.01 and gest == "": var s := sin(Time.get_ticks_msec() * 0.0032); goal = [(78 + 5 * s) * poured, -8 * poured, (58 - 7 * s) * poured, 16 * poured, 5 * poured, -6 * poured]
+	var k := 1.0 - exp(-dt * 24.0); var any := 0.0
+	for j in 6: gest_now[j] = lerpf(gest_now[j], goal[j], k); any = maxf(any, absf(gest_now[j]))
+	if any < 0.3: return
+	var g := gest_now; var hold := clampf(maxf(absf(g[0]), absf(g[2])) / 40.0, 0.0, 1.0)
+	for a in [[arm_r, g[0], g[1]], [arm_l, g[2], -g[3]]]:
+		if a[0]: a[0].quaternion = a[0].quaternion.slerp(Quaternion.from_euler(Vector3(deg_to_rad(a[1]), 0, deg_to_rad(a[2]))), hold)
+	_turn(chest, Vector3(-deg_to_rad(g[4]), deg_to_rad(g[5]), 0))
+
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
 	Net.tell("attack", [get_parent(), secs, kind, hit_at])
 	acted.emit(kind, secs, hit_at)
+	if kind == "ult": gest = "raise"; gest_t = 0.0; gest_long = secs * 1.15; bump.v[2] += 2.4; _rest(); return
+	if kind.begins_with("cast:"): gest = kind.trim_prefix("cast:"); gest_t = 0.0; gest_long = secs; _rest(); return
+	gest = ""
 	if dead or Fx.off: return
 	var len := ap.get_animation((tree.tree_root.get_node(kind) as AnimationNodeAnimation).animation).length
 	tree.set("parameters/rate_%s/scale" % kind, len / maxf(secs, 0.05))
@@ -197,6 +237,7 @@ func _process(dt: float) -> void:
 	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
+	_gestures(dt)
 	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
 	if guard > 0.02: _hold(arm_l, 82, guard)
 	if busy > 0.02 and draw < 0.02: _turn(arm_r, Vector3(0.45 * busy, 0, -0.25 * busy)); _turn(arm_l, Vector3(0.7 * busy, 0, 0.3 * busy)); _turn(held, Vector3(-0.45 * busy, 0, 0)); _turn(head, Vector3(-0.2 * busy, 0, 0))

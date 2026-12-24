@@ -24,6 +24,7 @@ func setup(match_: Match) -> void:
 	yaw = f.cmd.yaw
 	f.hurt_by.connect(_hurt)
 	f.died.connect(func(k): killer = k if k is Fighter else null)
+	m.unleashed.connect(func(who): if who == f: shook = maxf(shook, 0.75); cam.fov += 14.0)
 	m.shaken.connect(func(at, p): shook = maxf(shook, p * clampf(1.4 - at.distance_to(cam.global_position) / 26.0, 0, 1)))
 	_hands()
 

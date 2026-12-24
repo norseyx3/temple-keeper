@@ -6,7 +6,7 @@ extends Node
 const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
 const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float", "watch"]
-const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "boom", "beam", "zap", "strike", "slash", "trail", "cone", "shield", "text"]
+const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "boom", "beam", "zap", "strike", "slash", "trail", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow"]
 const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
 enum {OFF, HOST, GUEST}
@@ -210,6 +210,7 @@ func attach(match_: Match) -> void:
 	m.feed.connect(_judge)
 	if role != HOST: return
 	m.notice.connect(func(t, team): sure("notice", [t, team]))
+	m.unleashed.connect(func(f): sure("unleashed", [f]))
 	m.feed.connect(func(k, v, how): sure("feed", [k, v, how]))
 	m.risen.connect(func(k, v, how): sure("risen", [k, v, how]))
 	m.ended.connect(func(t): sure("ended", [t]))
@@ -317,6 +318,7 @@ func _do(a: Array) -> void:
 		"attack": if a[0]: a[0].body.attack(a[1], a[2], a[3]); if a[0] == m.me and m.me.fire_cd <= 0.0: m.me.fire_cd = 0.05
 		"shaken": m.shaken.emit(a[0], a[1])
 		"notice": m.notice.emit(a[0], a[1])
+		"unleashed": if a[0]: m.unleashed.emit(a[0])
 		"risen": m.risen.emit(a[0], a[1], a[2])
 		"feed":
 			m.feed.emit(a[0], a[1], a[2])

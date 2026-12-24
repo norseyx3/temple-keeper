@@ -396,6 +396,71 @@ static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
 	if off or not numbers.is_valid(): return
 	numbers.call(at, t, c)
 
+# --- ultimates ---
+static func sigil(k: String, c: Color, px := 0.3) -> Node3D:   # an ability's icon as a solid thing of blocks
+	var n := Node3D.new(); var rows := String(Icons.ART.get(k, Icons.ART.fall)).split("|"); var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D
+	var b := BoxMesh.new(); b.size = Vector3(px, px, px * 1.4); mm.mesh = b; var at: Array[Vector3] = []
+	for y in rows.size():
+		for x in rows[y].length(): if rows[y][x] == "1": at.append(Vector3((x - 4) * px, (4 - y) * px, 0))
+	mm.instance_count = at.size()
+	for i in at.size(): mm.set_instance_transform(i, Transform3D(Basis(), at[i]))
+	var mi := MultiMeshInstance3D.new(); mi.multimesh = mm; mi.material_override = glow(c); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(mi)
+	var rim := MultiMeshInstance3D.new(); var mr: MultiMesh = mm.duplicate(); var rb := BoxMesh.new(); rb.size = Vector3(px * 1.45, px * 1.45, px); mr.mesh = rb   # a dark edge, so it stands out against any sky
+	rim.multimesh = mr; rim.position.z = px * 0.3; rim.material_override = glow(Color(0.07, 0.05, 0.1)); rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(rim)
+	return n
+
+static func _unleash(f: Fighter) -> void:   # the moment of an ultimate: a pillar of light, the ground gives way, and its sign stands over the caster
+	if off: return
+	var m := f.match_; var at := f.global_position; var foe := is_foe(f); var c: Color = f.d.color; var mine := f == m.me
+	_ring(m, at, 7.0, c); _burst(m, at + Vector3.UP, c.lightened(0.3), 60, 11.0, 0.2)
+	for i in 10:   # slabs thrown up in a ring, away from the caster's own eyes
+		var a := TAU * i / 10.0; var d := Vector3(cos(a), 0, sin(a)); var s := block(Vector3(0.7, 0.35, 0.5) * (0.6 if mine else 1.0), Color(0.42, 0.4, 0.42).lerp(c, 0.35), at + d * (3.6 if mine else 2.2))
+		m.add_child(s); s.rotation = Vector3(randf(), a, randf()); var up := randf_range(0.7, 1.6)
+		var ts := s.create_tween(); ts.tween_property(s, "position", at + d * (4.8 if mine else 3.4) + Vector3.UP * up, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		ts.tween_property(s, "position", at + d * (5.3 if mine else 3.9) + Vector3.DOWN * 0.6, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); ts.tween_callback(s.queue_free)
+	if mine: return   # your own sign is shown on the screen instead
+	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 8; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
+	var pm := StandardMaterial3D.new(); pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; pm.cull_mode = BaseMaterial3D.CULL_DISABLED; pm.albedo_color = Color(c.lerp(Look.foe(), 0.55) if foe else c, 0.42)
+	p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(p); p.global_position = at + Vector3.UP * 13.0; p.scale = Vector3(0.1, 1, 0.1)
+	var tp := p.create_tween(); tp.tween_property(p, "scale", Vector3.ONE, 0.14).set_ease(Tween.EASE_OUT); tp.tween_property(p, "scale", Vector3(0.02, 1, 0.02), 0.55).set_ease(Tween.EASE_IN); tp.tween_callback(p.queue_free)
+	var s := sigil(f.hero + "_q", c.lerp(Look.foe(), 0.6) if foe else c.lightened(0.15), 0.3 if foe else 0.2); f.add_child(s); s.position.y = f.d.h + 0.9
+	s.scale = Vector3.ONE * 0.05
+	var face := func(_x): var eye := m.get_viewport().get_camera_3d(); if eye and eye.global_position.distance_to(s.global_position) > 0.5: s.look_at(2.0 * s.global_position - eye.global_position, Vector3.UP); s.rotate_object_local(Vector3.UP, PI)
+	var ts := s.create_tween(); ts.set_parallel()
+	ts.tween_method(func(x): var k: float = s.scale.x; face.call(x); s.scale = Vector3.ONE * k, 0.0, 1.0, 1.7)
+	ts.tween_property(s, "position:y", f.d.h + 2.3, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	ts.tween_method(func(k): s.scale = Vector3.ONE * k, 0.05, 1.0, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	ts.tween_method(func(k): s.scale = Vector3.ONE * k, 1.0, 0.02, 0.25).set_delay(1.45).set_ease(Tween.EASE_IN)
+	ts.chain().tween_callback(s.queue_free)
+
+static func _geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # columns that shoot up one ring after another
+	if off: return
+	for k in 3:
+		var d := r * (0.32 + 0.3 * k)
+		for i in 5 + k * 3:
+			var a := TAU * i / (5.0 + k * 3) + k * 0.4; var tall := randf_range(2.2, 4.2) - k * 0.4; var b := block(Vector3(0.75, tall, 0.75), c.lerp(Color.WHITE, randf() * 0.35), at + Vector3(cos(a) * d, -tall * 0.5 - 0.2, sin(a) * d), true)
+			b.material_override = glow(c.lerp(Color.WHITE, 0.15 * (i % 3)), 0.7); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.rotation.y = a; m.add_child(b)
+			var tw := b.create_tween(); tw.tween_interval(k * 0.09); tw.tween_property(b, "position:y", at.y + tall * 0.5 - 0.1, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(b, "position:y", at.y - tall * 0.5 - 0.3, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(b.queue_free)
+
+static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flowers open outward over the ground, stand a while, and close
+	if off: return
+	var n := Node3D.new(); m.add_child(n); n.global_position = at
+	for i in 80:
+		var a := i * 2.4; var d := r * sqrt((i + 0.5) / 80.0) * 0.95; var fl := Node3D.new(); fl.position = Vector3(cos(a) * d, 0.03, sin(a) * d); fl.rotation.y = a; n.add_child(fl)
+		var hit := (m as Match).wall(at + fl.position + Vector3.UP * 1.5, at + fl.position + Vector3.DOWN * 4.0) if m is Match else {}
+		if hit: fl.position.y = hit.position.y - at.y
+		var s := randf_range(1.0, 1.8); var pc := c.lerp(Color.WHITE, 0.35 * (i % 2))
+		fl.add_child(block(Vector3(0.06, 0.34, 0.06), Color(0.4, 0.65, 0.35), Vector3(0, 0.17, 0)))
+		for q in 2: var pe := block(Vector3(0.46, 0.08, 0.17), pc, Vector3(0, 0.36, 0)); pe.rotation.y = q * PI * 0.5; fl.add_child(pe)
+		fl.add_child(block(Vector3(0.14, 0.12, 0.14), Color(1, 0.88, 0.5), Vector3(0, 0.41, 0)))
+		fl.scale = Vector3.ONE * 0.01; var tw := fl.create_tween(); tw.tween_interval(d * 0.035)
+		tw.tween_property(fl, "scale", Vector3.ONE * s, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_interval(2.6); tw.tween_property(fl, "scale", Vector3.ONE * 0.01, 0.5).set_ease(Tween.EASE_IN)
+	var te := n.create_tween(); te.tween_interval(4.6); te.tween_callback(n.queue_free)
+
+static func _stream(f: Fighter, t: Fighter, kind: String) -> void:
+	if not off and t: Stream.hold(f, t, kind)
+
 # --- what the rest of the game calls: each is also shown on every other player's screen ---
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("ring", [m, at, r, c]): _ring(m, at, r, c)
@@ -405,6 +470,14 @@ static func bubble(f: Fighter, r: float, secs: float) -> void:
 	if Net.tell("bubble", [f, r, secs]): _bubble(f, r, secs)
 static func wedge(f: Fighter, reach: float, half: float) -> void:
 	if Net.tell("wedge", [f, reach, half]): _wedge(f, reach, half)
+static func stream(f: Fighter, t: Fighter, kind: String) -> void:   # call it every tick for as long as it holds
+	if Net.tell("stream", [f, t, kind]): _stream(f, t, kind)
+static func unleash(f: Fighter) -> void:
+	if Net.tell("unleash", [f]): _unleash(f)
+static func geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("geysers", [m, at, r, c]): _geysers(m, at, r, c)
+static func meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("meadow", [m, at, r, c]): _meadow(m, at, r, c)
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("quake", [m, at, r, c]): _quake(m, at, r, c)
 static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:

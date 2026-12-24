@@ -11,6 +11,7 @@ static var cause := ""          # the ability at work right now, so that a blow 
 signal notice(text: String, team: int)
 signal ended(winner: int)
 signal round_won(team: int)
+signal unleashed(f: Fighter)                   # an ultimate
 signal shaken(at: Vector3, power: float)
 
 enum {READY, PLAY, OVER, BREAK}
@@ -349,8 +350,8 @@ func on_death(f: Fighter, killer, info: Dictionary) -> void:
 		Fx.petals(self, f.center(), f.d.color, 30)
 
 func on_ult(f: Fighter) -> void:
-	notice.emit("%s: %s!" % [f.d.name, f.d.q.name], f.team)
-	Sfx.at(self, "ult", f.global_position, 4)
+	unleashed.emit(f); Fx.unleash(f)
+	Sfx.at(self, "ult", f.global_position, 5); Sfx.at(self, "ult_boom", f.global_position, 5); shaken.emit(f.global_position, 0.55)
 
 func foes(team: int) -> Array:
 	return fighters.filter(func(f): return f.team != team and f.alive)

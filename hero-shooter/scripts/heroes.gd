@@ -41,7 +41,7 @@ const DATA := {
 		"alt": {"name": "Bronze Shield", "cd": 0.0, "hold": true, "block": 300.0, "text": "Hold to block attacks from the front. The shield mends when lowered."},
 		"shift": {"name": "Swift-Footed", "cd": 7.0, "text": "Charge forward and knock down the first foe in the way."},
 		"e": {"name": "Pelian Spear", "cd": 8.0, "text": "Throw the great ash spear for heavy damage."},
-		"q": {"name": "Dipped in the Styx", "text": "Seven seconds unhurt, except from behind: mind your heel."},
+		"q": {"name": "Dipped in the Styx", "text": "Seven seconds unhurt, faster and hitting harder. Only a blow from behind finds your heel."},
 	},
 	"atalanta": {
 		"name": "Atalanta", "kind": "Hero", "role": "Damage", "title": "The Huntress", "pantheon": "Greek", "model": "atalanta", "top": 13.0, "eye": 11.9,
@@ -51,7 +51,7 @@ const DATA := {
 		"alt": {"name": "Split Arrow", "cd": 7.0, "text": "Loose a fan of five arrows at once."},
 		"shift": {"name": "Fleet of Foot", "cd": 6.0, "text": "Leap high in the direction you are moving."},
 		"e": {"name": "Golden Apple", "cd": 12.0, "text": "Toss an apple no foe can resist chasing for a moment."},
-		"q": {"name": "The Great Hunt", "text": "Eight seconds of instant full draws, and you see foes through walls."},
+		"q": {"name": "The Great Hunt", "text": "Eight seconds of instant full draws that hit harder, and you see foes through walls."},
 		"passive": {"name": "Hunter's Perch", "text": "Your arrows hit 20% harder against foes who stand lower down."},
 	},
 	"pythia": {
@@ -72,7 +72,7 @@ const DATA := {
 		"alt": {"name": "Boulder", "cd": 6.0, "text": "Hurl a rock in an arc. Hurts everyone near where it lands."},
 		"shift": {"name": "Stomp", "cd": 9.0, "text": "Leap, then land hard: foes on the ground nearby are hurt and slowed."},
 		"e": {"name": "Eat a Sheep", "cd": 13.0, "text": "Restore 220 health over two seconds."},
-		"q": {"name": "Nobody's Fury", "text": "Eight seconds of rage: faster, tougher and hitting harder."},
+		"q": {"name": "Nobody's Fury", "text": "Mend 200, then eight seconds of rage: faster, tougher, hitting harder, and the ground shakes under your feet."},
 	},
 	"medusa": {
 		"name": "Medusa", "kind": "Monster", "role": "Damage", "title": "The Gorgon", "pantheon": "Greek", "model": "medusa", "top": 13.4, "eye": 12.3,
@@ -82,7 +82,7 @@ const DATA := {
 		"alt": {"name": "Stony Gaze", "cd": 8.0, "text": "Glare at a foe: slowed at once, then briefly stone if you hold your aim."},
 		"shift": {"name": "Slither", "cd": 7.0, "text": "Rush along the ground, faster and harder to hurt."},
 		"e": {"name": "Snake Nest", "cd": 14.0, "text": "Drop a nest of snakes that spit at foes."},
-		"q": {"name": "Petrify", "text": "Foes in front of you who are facing you turn to stone and take more damage."},
+		"q": {"name": "Petrify", "text": "Foes in front of you are hurt. Those facing you turn to stone and take more damage."},
 		"passive": {"name": "Coils", "text": "Hold jump against a wall to slither up it."},
 	},
 	"siren": {
@@ -113,14 +113,14 @@ const DATA := {
 		"alt": {"name": "Apollo's Throw", "cd": 7.0, "text": "A blazing discus that cuts through foes, then comes back through them."},
 		"shift": {"name": "West Wind", "cd": 6.0, "text": "Zephyrus carries you wherever you look, even upward."},
 		"e": {"name": "Buried Bulb", "cd": 10.0, "text": "Plant a bulb. It bursts into bloom under the first foe to step on it: hurt and rooted."},
-		"q": {"name": "Favour of the Sun", "text": "For seven seconds your discuses are small suns: thrown faster, and bursting on every hit."},
+		"q": {"name": "Favour of the Sun", "text": "For seven seconds your discuses are small suns: faster, stronger, and bursting on every hit."},
 		"passive": {"name": "From the Blood, a Flower", "text": "Where you fall, hyacinths bloom and mend your friends."},
 	},
 	"hun_batz": {
 		"name": "Hun Batz", "kind": "God", "role": "Damage", "title": "Howler Monkey Scribe", "pantheon": "Maya", "model": "hun_batz", "top": 11.6, "eye": 10.2,
 		"color": Color(0.35, 0.85, 0.6), "climb": 1.2, "leaps": 1, "hp": 225, "speed": 6.6, "h": 1.9, "r": 0.44, "head_r": 0.26,
 		"range": 9.0, "faith": 1500,
-		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 21, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
+		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 20, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
 		"alt": {"name": "Howl", "cd": 8.0, "text": "A howl heard for miles: hurts, shoves back and briefly stuns foes in front."},
 		"shift": {"name": "Vine Swing", "cd": 6.0, "text": "Swing to the spot you aim at."},
 		"e": {"name": "Ink Pot", "cd": 10.0, "text": "Splash foes with ink. Whoever is written in the codex takes 25% more damage for four seconds."},
@@ -146,7 +146,7 @@ const DATA := {
 		"alt": {"name": "In Bloom", "cd": 0.0, "hold": true, "text": "Hold to wrap the friend you aim at in flowers, mending 90 health a second. Blows against them do 15% less, and you mend 30 a second yourself."},
 		"shift": {"name": "Pomegranate Seeds", "cd": 10.0, "text": "Leave a seed. Within eight seconds, press again: like it or not, you return to it, and mend 60."},
 		"e": {"name": "Grasping Roots", "cd": 11.0, "text": "Roots burst from the ground and hold foes in place. They are knee-high: a jump clears them."},
-		"q": {"name": "Return of Spring", "text": "Friends who fell nearby in the last ten seconds rise again. The living mend 120."},
+		"q": {"name": "Return of Spring", "text": "Friends who fell nearby in the last twelve seconds rise again. The living mend 200 and are harder to hurt for a moment."},
 	},
 	"ah_puch": {
 		"name": "Ah Puch", "kind": "God", "role": "Support", "title": "Lord of Xibalba", "pantheon": "Maya", "model": "ah_puch", "top": 14.4, "eye": 12.9,
@@ -188,7 +188,7 @@ const DATA := {
 		"alt": {"name": "Shield Shove", "cd": 7.0, "text": "Slam your shield into foes in front: hurt, thrown back and stunned for a moment."},
 		"shift": {"name": "Chariot Charge", "cd": 8.0, "text": "Rush ahead, running down everyone in the way."},
 		"e": {"name": "Healer's Hands", "cd": 12.0, "text": "He learned from Chiron too: mend 90 for the friend you aim at, or for yourself."},
-		"q": {"name": "In Achilles' Armour", "text": "Eight seconds in his armour: tougher, faster, and throwing without pause."},
+		"q": {"name": "In Achilles' Armour", "text": "Eight seconds in his armour: a shield of 175, tougher, faster, stronger, and throwing without pause."},
 		"passive": {"name": "The Wrath", "text": "If you fall and Achilles is on your side, his blows are 40% harder for ten seconds."},
 	},
 	"hephaestus": {
@@ -209,7 +209,7 @@ const DATA := {
 		"alt": {"name": "Universe Ring", "cd": 7.0, "text": "Throw the ring through foes. It slows them, and cuts them again on its way back."},
 		"shift": {"name": "Wind-Fire Wheels", "cd": 8.0, "text": "The wheels blaze: much faster for two and a half seconds."},
 		"e": {"name": "Red Sash", "cd": 11.0, "text": "The sash flies out and binds the first foe it touches."},
-		"q": {"name": "Three Heads, Six Arms", "text": "For seven seconds you are faster and tougher, and every thrust looses three flames."},
+		"q": {"name": "Three Heads, Six Arms", "text": "For seven seconds you are faster, tougher and stronger, and every thrust looses three flames."},
 		"passive": {"name": "Skyborne", "text": "Jump again in the air."},
 	},
 	"set": {
@@ -230,7 +230,7 @@ const DATA := {
 		"alt": {"name": "Solar Flare", "cd": 8.0, "text": "A flash of light: foes in front are burned and slowed."},
 		"shift": {"name": "Day Barque", "cd": 9.0, "text": "Board the sun's boat: fly freely for three seconds."},
 		"e": {"name": "Pillar of Noon", "cd": 10.0, "text": "Noon falls on the place you aim, then the ground keeps burning."},
-		"q": {"name": "The Eye Opens", "text": "For four seconds your ray burns through everyone in its way."},
+		"q": {"name": "The Eye Opens", "text": "Mend 75, and for four seconds your ray burns through everyone in its way."},
 	},
 	"freya": {
 		"name": "Freya", "kind": "God", "role": "Damage", "title": "Chooser of the Slain", "pantheon": "Norse", "model": "freya", "top": 13.1, "eye": 12.1,
@@ -240,7 +240,7 @@ const DATA := {
 		"alt": {"name": "Brisingamen", "cd": 8.0, "text": "Five sparks from the necklace, each finding its own foe."},
 		"shift": {"name": "Falcon Cloak", "cd": 8.0, "text": "Leap into the air and fly for two seconds."},
 		"e": {"name": "Her Two Cats", "cd": 12.0, "text": "Send her cats after foes. Whoever they pounce on is held in place."},
-		"q": {"name": "Chooser of the Slain", "text": "Seven seconds of battle fury. Each foe who falls to you mends 75 and adds two seconds."},
+		"q": {"name": "Chooser of the Slain", "text": "Mend 100, then seven seconds of battle fury. Each foe who falls to you mends 75 and adds two seconds."},
 	},
 	"loki": {
 		"name": "Loki", "kind": "God", "role": "Damage", "title": "The Trickster", "pantheon": "Norse", "model": "loki", "top": 13.5, "eye": 12.5,
@@ -254,7 +254,7 @@ const DATA := {
 	},
 	"thor": {
 		"name": "Thor", "kind": "God", "role": "Damage", "title": "The Thunderer", "pantheon": "Norse", "model": "thor", "top": 13.4, "eye": 12.3,
-		"color": Color(0.6, 0.85, 1.0), "hp": 275, "speed": 6.1, "h": 2.2, "r": 0.52, "head_r": 0.27,
+		"color": Color(0.6, 0.85, 1.0), "hp": 300, "speed": 6.1, "h": 2.2, "r": 0.52, "head_r": 0.27,
 		"range": 2.9, "faith": 1550,
 		"fire": {"name": "Mjolnir", "rate": 0.6, "dmg": 58, "reach": 3.9, "cone": 80.0, "knock": 2.0, "text": "Broad swings that hit everyone in front."},
 		"alt": {"name": "Hurl the Hammer", "cd": 5.0, "text": "Throw it through foes. It always comes back, hitting them again."},
@@ -280,7 +280,7 @@ const DATA := {
 		"alt": {"name": "Scarab", "cd": 5.5, "text": "Send a scarab to the friend you aim at. It mends 100 over two seconds."},
 		"shift": {"name": "Wing Cases", "cd": 8.0, "text": "Burst into the air, harder to hurt for a second."},
 		"e": {"name": "Roll the Sun", "cd": 10.0, "text": "Roll a sun along the ground: it burns foes and mends friends 80 as it passes through."},
-		"q": {"name": "First Sunrise", "text": "Dawn breaks around you: friends mend 150 and strike harder, foes are burned and slowed."},
+		"q": {"name": "First Sunrise", "text": "Dawn breaks around you: friends mend 200 and strike harder, foes are burned and slowed."},
 	},
 	"arachne": {
 		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 11.6, "eye": 10.5,
@@ -311,7 +311,7 @@ const DATA := {
 		"alt": {"name": "Ferry", "cd": 3.0, "text": "Take the friend you aim at aboard, for up to eight seconds. They ride behind you, mending and harder to hurt, and can still fight. Press again to set them down; they can jump off."},
 		"shift": {"name": "River Current", "cd": 8.0, "text": "The current carries you, and your passenger, the way you are moving."},
 		"e": {"name": "River Mist", "cd": 11.0, "text": "Low mist from the Styx: friends in it mend, foes are slowed."},
-		"q": {"name": "The Last Crossing", "text": "For three seconds the river runs with you: foes in the way are swept along, friends you pass mend 120."},
+		"q": {"name": "The Last Crossing", "text": "For three seconds the river runs with you: foes in the way are swept along, friends you pass mend 180."},
 		"passive": {"name": "Skiff", "text": "Hold jump in the air to float the boat upward. It drifts down when tired."},
 	},
 	# ---- those who love high ground
@@ -345,7 +345,7 @@ const DATA := {
 		"alt": {"name": "Lifted by the Wind", "cd": 7.0, "text": "Mend a friend by 70 and let them fly for 2.5 seconds."},
 		"shift": {"name": "Coil of Air", "cd": 8.0, "text": "Shoot upward and hang on the wind for a moment."},
 		"e": {"name": "Breath of Ehecatl", "cd": 13.0, "text": "A pillar of wind that lifts and mends friends. Foes are tossed once."},
-		"q": {"name": "The Serpent Flies", "text": "A great feathered serpent flies where you aim, through walls: friends it passes mend 160, foes are hurt and thrown up."},
+		"q": {"name": "The Serpent Flies", "text": "A great feathered serpent flies where you aim, through walls: friends it passes mend 220, foes are hurt and thrown up."},
 		"passive": {"name": "Lord of the Wind", "text": "Hold jump in the air to fly. Your feathers are 25% stronger from above."},
 	},
 }

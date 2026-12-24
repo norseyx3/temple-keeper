@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.17.0 (2026-12-24 06:55 UTC): Worth the wait
+- **All 32 ultimates are stronger**, most of them clearly: more damage, more healing, wider, or longer stuns. They cost the same. For example, Earthshaker reaches 14 m and hits for 150 instead of 110, Return of Spring mends 200 instead of 120 and brings the fallen back at 80% health, and Cerberus is a third bigger and hits for 200.
+- **An ultimate is now a moment.** A pillar of light rises from the caster, slabs break out of the ground, and the ultimate's sign stands over their head as a great block shape (red for foes). You feel a deep boom through the floor.
+- **Your own ultimate** slams its name and sign onto the screen, lights the edges of your view while it runs, and counts down where the charge was.
+- Others' ultimates are called out in a banner, larger for foes. Poseidon and Hephaestus throw up columns, Persephone and Xochipilli make the ground bloom, Polyphemus shakes the floor as he walks.
+- **Persephone's heal is a flowing thread now**, not a flickering line: petals wind along it and round the friend you heal, it swells and lets go softly, and both hands lean into it. Hades' chain, Arachne's thread, Medusa's gaze and the bond of Chang'e and Hou Yi use the same.
+- **Abilities have four new gestures** in place of one shared throw: offered to a friend, raised out of the ground, struck into it, and swept across, in first and third person.
+- Loki's bots go round behind people while unseen. Thor has 300 health (275), and Hun Batz hits 6% less.
+
 ## v0.16.4 (2026-12-24 05:09 UTC): Bots look up
 - **Heimdall's bots build bridges far more often**, about twice as many in test matches, and stand on them longer. They now look for the furthest bend in the road they can reach in a straight line.
 - **Sun Wukong's bots fight from the cloud**: they call it in the middle of a fight and come down beside foes more often (45 times against 30 in test matches of about the same length).
