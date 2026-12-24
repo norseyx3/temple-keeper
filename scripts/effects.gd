@@ -317,6 +317,13 @@ static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 
 static var _pops: Array = []   # live floating numbers: {label, t (ms), n (value or 0), c}
 
+static func clear_pops() -> void:
+	for e in _pops:
+		var ref = e["label"]
+		if is_instance_valid(ref):
+			ref.queue_free()
+	_pops.clear()
+
 static func _pop_number(text: String) -> int:
 	var t := text.strip_edges()
 	var body := t.substr(1) if t.begins_with("+") or t.begins_with("-") else t

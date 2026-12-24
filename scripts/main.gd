@@ -4360,9 +4360,9 @@ func fallen_text() -> String:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %d time(s)    Relics %d/%d" % [
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %s    Relics %d/%d" % [
 		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled, trials_won,
-		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], zeus_deaths,
+		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], ("never" if zeus_deaths == 0 else ("once" if zeus_deaths == 1 else "%d times" % zeus_deaths)),
 		stats["relics"], Config.RELICS.size()]
 
 const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
@@ -4438,11 +4438,14 @@ func toggle_help() -> void:
 
 func _show_end_screen() -> void:
 	end_possession()
+	if _tooltip:
+		_tooltip.text = ""   # no map hover text over the end screen (v0.4.338)
+	Effects.clear_pops()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.6)
+	shade.color = Color(0, 0, 0, 0.72)
 	shade.anchor_right = 1.0
 	shade.anchor_bottom = 1.0
 	layer.add_child(shade)

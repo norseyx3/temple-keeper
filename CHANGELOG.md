@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.338: Clean end screen (iteration)
+- **A clean end screen:** hover text for rooms and floating lines like Zeus's last word no longer show through the Victory and Defeat screens, and the backdrop is a little darker. The stats say "Zeus fell never/once/3 times" instead of "0 time(s)".
+
 ## v0.4.337: No payday mid-raid (iteration)
 - **No queueing for pay mid-raid:** if raiders are inside your temple when payday comes, or break in while followers are queueing, everyone is paid where they stand. Nobody walks away from a fight to fetch their wages.
 - A soft coin clink plays as each follower collects their pay.
