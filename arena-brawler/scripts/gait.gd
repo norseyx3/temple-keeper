@@ -134,3 +134,18 @@ static func wake(hero: String) -> CPUParticles3D:
 		"fall": p.emission_box_extents = Vector3(0.45, 0.35, 0.45); p.initial_velocity_max = 0.5; p.gravity = Vector3(0, -0.9, 0)
 		"spread": p.spread = 90.0; p.flatness = 0.9; p.direction = Vector3.RIGHT; p.spread = 180.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 0.7
 	var c := Curve.new(); c.add_point(Vector2(0, 1)); c.add_point(Vector2(1, 0)); p.scale_amount_curve = c; return p
+
+static func farewell(m: Node3D, at: Vector3, b: Body) -> void:   # a champion falls: stone goes to rubble, petals blow away, water spreads, fire climbs
+	if Fx.off: return
+	var w: Array = WAKE.get(b.hero, [b.d.color, ""]); Fx.burst(m, at + Vector3.UP, b.d.color, 18, 6.0, 0.16)
+	if w[1] == "": Fx.burst(m, at + Vector3.UP, b.d.color.lightened(0.3), 18, 7.0, 0.14); return
+	var p := CPUParticles3D.new(); var box := BoxMesh.new(); box.size = {"lie": Vector3(0.3, 0.26, 0.3), "fall": Vector3(0.2, 0.04, 0.26), "spread": Vector3(0.3, 0.04, 0.3), "rise": Vector3(0.14, 0.24, 0.14)}[w[1]]; box.material = Fx.glow(w[0]); p.mesh = box
+	p.one_shot = true; p.explosiveness = 0.95; p.amount = 30; p.lifetime = 1.3; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.4, 0.7, 0.4); p.angle_max = 360.0; p.angular_velocity_max = 220.0; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
+	match w[1]:
+		"lie": p.direction = Vector3.UP; p.spread = 60.0; p.initial_velocity_min = 2.0; p.initial_velocity_max = 4.5; p.gravity = Vector3(0, -12, 0)
+		"fall": p.direction = Vector3(0.4, 1, 0); p.spread = 70.0; p.initial_velocity_min = 1.5; p.initial_velocity_max = 4.0; p.gravity = Vector3(1.2, -1.6, 0); p.damping_max = 2.0
+		"spread": p.direction = Vector3.RIGHT; p.spread = 180.0; p.flatness = 1.0; p.emission_box_extents = Vector3(0.3, 0.05, 0.3); p.initial_velocity_min = 2.0; p.initial_velocity_max = 5.0; p.gravity = Vector3.ZERO; p.damping_min = 3.0; p.damping_max = 5.0
+		"rise": p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 2.0; p.initial_velocity_max = 6.0; p.gravity = Vector3(0, 0.5, 0)
+	var c := Curve.new(); c.add_point(Vector2(0, 1)); c.add_point(Vector2(0.6, 0.9)); c.add_point(Vector2(1, 0)); p.scale_amount_curve = c
+	p.emitting = false; m.add_child(p); p.global_position = at + Vector3.UP * (0.8 if w[1] != "spread" else 0.1); p.restart(); p.finished.connect(p.queue_free)
+	if w[1] == "spread": Fx.ring(m, at + Vector3.UP * 0.1, 2.0, w[0])

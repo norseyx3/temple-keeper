@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.20.0 (2026-12-24 06:10 UTC): Blow by Blow
+- Online: a guest's own attacks, leaps and dashes start the moment the button is pressed, instead of waiting for the host's answer. On a test line with 60 ms each way and 3% loss, corrections of more than 30 cm went from about one in sixteen to about one in ninety.
+- Every kind of blow leaves its own mark for a fifth of a second: three lines for claws, one for a blade, a star for a hammer, petals, water, glass, ink and more.
+- Champions fall in their own way: Asag goes to rubble, Persephone to petals, Sequana to water, Uriel to embers.
+- Whoever is still standing on the winning side shows off their own little habit after the round.
+
 ## v0.19.0 (2026-12-24 06:00 UTC): Everyone Walks Differently
 - All 60 champions carry themselves in their own way. Tu'er Shen hops with both feet, Asag and Polyphemus stamp, Skadi skates on her skis, Xochipilli never stops dancing, Thoth wades and nods like an ibis, Charon and Sequana rock in their boats, Itzpapalotl flutters, Lilith and Uriel barely touch the floor.
 - Wings beat and tails swing all the time, each at its own speed.

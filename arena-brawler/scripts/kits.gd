@@ -13,6 +13,12 @@ static func pick_friend(sim: Sim, b: Body, far: float) -> Body:   # the friend n
 		if x < d and o.pos.distance_to(b.pos) <= far: best = o; d = x
 	return best
 
+static func set_off(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:   # leaps, blinks and dashes; a guest's own screen does this before the host has answered
+	if a.kind == "dash":
+		var way: Vector2 = b.cmd.move if Vector2(b.cmd.move).length() > 0.1 and not a.has("dmg") else b.aim_dir()
+		b.move = {"kind": "dash", "dir": way.normalized(), "left": a.range, "a": a, "hit": [], "safe": a.get("safe", false), "slot": slot}; b.face = way.normalized()
+	else: b.move = {"kind": a.kind, "from": b.pos, "to": sim.map.spot(reach_point(sim, b, a.range), b.r), "t": 0.0, "all": a.get("time", 0.45 if a.kind == "leap" else 0.08), "a": a, "slot": slot}
+
 static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	var dir := b.face
 	if a.has("snd") and a.get("delay", 0.0) <= 0.0: sim.snd(a.snd, b.pos)
@@ -43,13 +49,11 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 			if a.get("everyone", false): for o in sim.friends(b): if o != t and o.pos.distance_to(b.pos) < a.range: sim.shot(b, a, dir, Vector2.INF, o.id)
 		"self": sim.touch(b, b, a, dir)
 		"leap", "blink":
-			var to := sim.map.spot(reach_point(sim, b, a.range), b.r)
 			if a.has("leave"): go(sim, b, slot, a.leave)
-			b.move = {"kind": a.kind, "from": b.pos, "to": to, "t": 0.0, "all": a.get("time", 0.45 if a.kind == "leap" else 0.08), "a": a, "slot": slot}
+			set_off(sim, b, slot, a)
 			sim.say("dust", b.pos)
 		"dash":
-			var way: Vector2 = b.cmd.move if Vector2(b.cmd.move).length() > 0.1 and not a.has("dmg") else dir
-			b.move = {"kind": "dash", "dir": way.normalized(), "left": a.range, "a": a, "hit": [], "safe": a.get("safe", false), "slot": slot}; b.face = way.normalized()
+			set_off(sim, b, slot, a)
 			for o in sim.friends(b):   # whoever is close enough comes along
 				if o == b or not a.has("take") or o.pos.distance_to(b.pos) > a.take or not o.move.is_empty(): continue
 				o.cast = {}; o.move = {"kind": "dash", "dir": b.move.dir, "left": a.range, "a": {"speed": a.speed, "rider": b.id, "seat": (o.pos - b.pos).limit_length(1.1)}, "hit": [], "safe": true, "slot": ""}; sim.say("dust", o.pos)

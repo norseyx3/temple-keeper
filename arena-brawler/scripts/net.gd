@@ -41,6 +41,8 @@ var due: Array = []                    # [tick, event, ticks waited]
 var clock := 0.0
 var shown_at := -1
 var own := {}
+var shown_early := {}                 # what our own champion has already begun on this screen: "cast space" -> when
+var combo := 0; var combo_t := 0.0    # and which blow of the chain comes next
 var off_by := 0.0                      # how far the last correction moved us, for the tests
 var got := 0                           # bytes received
 var call_out: PacketPeerUDP
@@ -283,6 +285,7 @@ func _own(b: Body, last: int) -> PackedByteArray:
 	var s := StreamPeerBuffer.new(); s.put_u32(last)
 	for x in Body.SLOTS: s.put_half(b.cd[x])
 	s.put_u8(int(b.seed_at != Vector2.INF)); s.put_half((b.poke - b.pos).angle()); s.put_half(b.poke_t)
+	s.put_half(b.rest); s.put_8(Body.SLOTS.find(b.want)); s.put_half(maxf(b.want_t, 0.0))
 	return s.data_array
 
 @rpc("any_peer", "call_remote", "unreliable", 3)
@@ -332,7 +335,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	if snaps.size() > 20: snaps.pop_front()
 	s = StreamPeerBuffer.new(); s.data_array = mine; own = {"ack": s.get_u32(), "cd": {}, "body": o.bodies[me], "state": o.state}
 	for x in Body.SLOTS: own.cd[x] = s.get_half()
-	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half()
+	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half(); own["rest"] = s.get_half(); var w := s.get_8(); own["want"] = Body.SLOTS[w] if w >= 0 else ""; own["want_t"] = s.get_half()
 
 func guest_tick() -> void:   # in place of the rules
 	for o in sim.bodies:
@@ -340,14 +343,18 @@ func guest_tick() -> void:   # in place of the rules
 		if o.combo_t <= 0.0: o.combo = 0
 	sim.time += Sim.DT; seq += 1
 	var b := sim.bodies[me]; var c: Dictionary = b.cmd
-	past.append([seq, c.move, c.aim, int(c.press) & 1023, int(c.hold) & 511, c.cancel]); c.press = 0; c.cancel = false
+	past.append([seq, c.move, c.aim, int(c.press) & 1023, int(c.hold) & 511, c.cancel])
 	if past.size() > 120: past.pop_front()
 	var s := StreamPeerBuffer.new(); var few := past.slice(-4); s.put_u8(few.size())   # the last few go along in case one gets lost
 	for x in few: s.put_u32(x[0]); _put2(s, x[1]); _put2(s, x[2]); s.put_u16(x[3]); s.put_u16(x[4]); s.put_u8(int(x[5]))
 	press.rpc_id(1, s.data_array)
 	b.was = b.pos
+	combo_t -= Sim.DT
+	if combo_t <= 0.0: combo = 0
 	if own: _settle(b)
 	else: sim.guess(b, Sim.DT)
+	b.cmd.press = 0; b.cmd.cancel = false
+	for x in sim.guessed: _early(x[0], x[1], b)
 	if not b.helpless() and b.move.is_empty(): b.face = b.face.slerp(b.aim_dir(), 0.36).normalized()
 	_others()
 	var wait := []
@@ -357,15 +364,27 @@ func guest_tick() -> void:   # in place of the rules
 		else: wait.append(x)
 	due = wait
 
+func _early(what: String, s: String, b: Body) -> void:   # seen at once here; the host's own word on it, when it comes, is then old news
+	var key := what + " " + s
+	if what == "loose" and sim.time - shown_early.get(key, -9.0) < 0.2: return
+	shown_early[key] = sim.time
+	if what == "cast": sim.ev.append(["cast", me, s, b.cast_time(s), combo])
+	else:
+		sim.ev.append(["loose", me, s])
+		if s == "m1" and Chains.OF.has(b.hero): combo = (combo + 1) % Chains.size(b.hero); combo_t = Chains.WAIT
+func _old_news(e: Array) -> bool:
+	if role != GUEST or not e[0] in ["cast", "loose"] or e[1] != me: return false
+	var key: String = e[0] + " " + e[2]; var old: bool = sim.time - shown_early.get(key, -9.0) < 0.9; return old
+
 func _settle(b: Body) -> void:   # start from what the host says, and walk again what it has not seen yet
 	var o: Dictionary = own.body; var before := b.pos; var alive := b.alive
 	for k in ["pos", "vel", "hp", "cap", "max_hp", "energy", "alive", "cast", "move", "st"]: b.set(k, o[k])
 	if o.move or b.helpless(): b.face = o.face
 	for x in Body.SLOTS: b.cd[x] = own.cd[x]
-	b.seed_at = b.pos if own.seed else Vector2.INF; b.poke = b.pos + Vector2.from_angle(own.poke) * 6.0; b.poke_t = own.poke_t
+	b.rest = own.rest; b.want = own.want; b.want_t = own.want_t; b.seed_at = b.pos if own.seed else Vector2.INF; b.poke = b.pos + Vector2.from_angle(own.poke) * 6.0; b.poke_t = own.poke_t
 	while past and past[0][0] <= own.ack: past.pop_front()
 	var now: Dictionary = b.cmd.duplicate(); own = {}
-	for x in past.slice(0, -1): b.cmd.move = x[1]; b.cmd.aim = x[2]; sim.guess(b, Sim.DT)
+	for x in past.slice(0, -1): b.cmd.move = x[1]; b.cmd.aim = x[2]; b.cmd.press = x[3]; b.cmd.hold = x[4]; b.cmd.cancel = x[5]; sim.guess(b, Sim.DT)
 	var gap := before - b.pos          # where the same moment was drawn before
 	b.cmd = now; sim.guess(b, Sim.DT)
 	off_by = gap.length()
@@ -418,4 +437,4 @@ func _do(e: Array) -> void:
 		"swing":
 			if e[5] >= 0: sim.bodies[e[1]].combo = (e[5] + 1) % Chains.size(sim.bodies[e[1]].hero); sim.bodies[e[1]].combo_t = Chains.WAIT
 			sim.ev.append(e)
-		_: sim.ev.append(e)
+		_: if not _old_news(e): sim.ev.append(e)

@@ -25,7 +25,7 @@ func _physics_process(dt: float) -> void:
 	var b: Body = main.sim.bodies[main.me]
 	if b.offer and Engine.get_physics_frames() % 90 == 0: boons += 1; main.choose(1)
 	if main.over and ended == 0: ended = 1; print("%s saw the end: %s, %s, tally %s" % [Settings.name, main.sim.score, b.boons, b.tally])
-	if Net.role == Net.GUEST and net.off_by > 0.0: worst = maxf(worst, net.off_by); sum += net.off_by; n += 1; big += int(net.off_by > 0.3); net.off_by = 0.0
+	if Net.role == Net.GUEST and net.off_by > 0.0: worst = maxf(worst, net.off_by); sum += net.off_by; n += 1; big += int(net.off_by > 0.3); (print("%s off %.2f move %s st %s cast %s at %.1f" % [Settings.name, net.off_by, b.move.get("kind", ""), b.st.keys(), b.cast.get("slot", ""), main.sim.clock]) if net.off_by > 0.3 and OS.has_environment("WHY") else null); net.off_by = 0.0
 	if OS.has_environment("HUBRIS_OUT") and secs > 14.0 + pics * 6.0: get_viewport().get_texture().get_image().save_png("%s/%s_%d.png" % [OS.get_environment("HUBRIS_OUT"), Settings.name, pics]); pics += 1
 func _process(_d: float) -> void:
 	if secs < float(OS.get_environment("HUBRIS_SECS")) + (1.5 if a[0] == "host" else 0.0): return

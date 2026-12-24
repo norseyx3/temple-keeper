@@ -47,6 +47,14 @@ func _ready() -> void:
 					if at_ >= n * 2: break
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_chain_%s.png" % [out, i, a[1]]); i += 1; continue
 			"faces": pass
+			"falls":   # falls:a,b,c : how each one goes
+				Settings.map = "olympus"; Settings.boons = false; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var hs := a[1].split(",")
+				for k in hs.size(): var b := Sim.new("olympus", 1).add(hs[k], 0); Gait.farewell(main.view, View.v3(main.sim.map.orb) + Vector3((k - (hs.size() - 1) * 0.5) * 4.2, 0.0, 4.0), b)
+				main.view.focus = View.v3(main.sim.map.orb + Vector2(0, 4.0)); main.view._camera(0.0, true); await wait(22)
+			"marks":   # the mark every kind of blow leaves
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var l := HitMark.TINT.keys()
+				for k in l.size(): var x := MeshInstance3D.new(); x.mesh = HitMark.shape(l[k]); x.material_override = Fx.glow(HitMark.TINT[l[k]]); v.add_child(x); x.position = Vector3((k % 7 - 3) * 2.0, 2.0 - (k / 7) * 2.0, 0); var tx := Label3D.new(); tx.text = l[k]; tx.position = x.position + Vector3(0, -0.95, 0); tx.pixel_size = 0.008; v.add_child(tx)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 0, 9); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 6.6; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_marks.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"gait":   # gait:a,b,c : each champion on the move, seen from the side: six moments of a stride, then standing still
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var sim := Sim.new("olympus", 1); var fs := []
 				for k in hs.size():

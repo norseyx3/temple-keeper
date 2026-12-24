@@ -222,17 +222,8 @@ func _body(b: Body, dt: float) -> void:
 	var helpless := b.helpless()
 	if not helpless and not (b.move and not b.aloft()): b.face = b.face.slerp(b.aim_dir(), minf(1.0, dt * 22.0)).normalized()
 	# --- wishes: a press is remembered for a moment, so nothing is lost while another cast ends
-	for i in Body.SLOTS.size():
-		if int(b.cmd.press) & (1 << i): b.want = Body.SLOTS[i]; b.want_t = 0.3
-	b.mark_t -= dt
-	if int(b.cmd.press) & MARK and b.mark_t <= 0.0: mark(b, b.cmd.aim)
-	b.cmd.press = 0
-	b.want_t -= dt
-	if b.want_t <= 0.0: b.want = ""
-	if b.want == "":
-		for i in [1, 0]: if int(b.cmd.hold) & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
-	if b.cmd.cancel and b.cast: b.cast = {}; b.rest = 0.1; b.want = ""
-	b.cmd.cancel = false
+	if int(b.cmd.press) & MARK and b.mark_t <= dt: mark(b, b.cmd.aim)
+	b.mark_t -= dt; wish(b, dt)
 	if helpless: b.cast = {}; b.stream = {}; b.want = ""
 	elif b.cast:
 		if b.cast.slot == "m1" and b.want != "" and b.want != "m1" and can(b, b.want): b.cast = {}; _start(b)
@@ -245,6 +236,16 @@ func _body(b: Body, dt: float) -> void:
 	# --- moving
 	if b.move: Kits.carry(self, b, dt)
 	else: _walk(b, dt)
+
+func wish(b: Body, dt: float) -> void:
+	for i in Body.SLOTS.size():
+		if int(b.cmd.press) & (1 << i): b.want = Body.SLOTS[i]; b.want_t = 0.3
+	b.cmd.press = 0; b.want_t -= dt
+	if b.want_t <= 0.0: b.want = ""
+	if b.want == "":
+		for i in [1, 0]: if int(b.cmd.hold) & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
+	if b.cmd.cancel and b.cast: b.cast = {}; b.rest = 0.1; b.want = ""
+	b.cmd.cancel = false
 
 func _walk(b: Body, dt: float) -> void:
 	var v: Vector2 = Vector2(b.cmd.move).limit_length(1.0) * b.speed()
@@ -262,11 +263,22 @@ func _walk(b: Body, dt: float) -> void:
 	b.pos = map.slide(b.pos + b.vel * dt, b.r)
 
 ## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
+## So do its own casts, leaps and dashes, by the same wishes as on the host.
+var guessed := []                     # what began in the last guess: ["cast", slot] or ["loose", slot]
 func guess(b: Body, dt: float) -> void:
+	guessed.clear()
 	for x in Body.SLOTS: b.cd[x] = maxf(0.0, b.cd[x] - dt)
 	for n in b.st.keys(): b.st[n].t -= dt; if b.st[n].t <= 0.0: b.st.erase(n)
-	if b.cast: b.cast.t -= dt; if b.cast.t <= 0.0: b.cast = {}
-	if not b.alive or not state in [FIGHT, OVER]: return
+	if not b.alive or not state in [FIGHT, OVER]: b.cast = {}; b.cmd.press = 0; return
+	b.rest = maxf(0.0, b.rest - dt); wish(b, dt)
+	if b.helpless(): b.cast = {}; b.want = ""
+	elif b.cast and not (b.cast.slot == "m1" and b.want != "" and b.want != "m1" and can(b, b.want)):
+		b.cast.t -= dt
+		if b.cast.t <= 0.0: _guess_loose(b, b.cast.slot)
+	elif b.want != "" and (b.cast or b.rest <= 0.0 and b.move.is_empty()) and can(b, b.want):
+		var s := b.want; b.want = ""; var secs := b.cast_time(s); guessed.append(["cast", s])
+		if secs <= 0.0: _guess_loose(b, s)
+		else: b.cast = {"slot": s, "t": secs, "all": secs}
 	if b.move.is_empty(): _walk(b, dt); return
 	var m := b.move
 	if m.kind == "dash":
@@ -277,6 +289,11 @@ func guess(b: Body, dt: float) -> void:
 	else:
 		m.t += dt; b.pos = Vector2(m.from).lerp(m.to, minf(1.0, m.t / m.all)); b.vel = Vector2.ZERO
 		if m.t >= m.all: b.pos = m.to; b.move = {}
+
+func _guess_loose(b: Body, s: String) -> void:
+	var a: Dictionary = b.abil[s]; var again: bool = b.seed_at != Vector2.INF and a.kind == "seed"; b.cast = {}; b.rest = a.get("rest", 0.15); guessed.append(["loose", s])
+	if not again: b.energy = maxf(0.0, b.energy - b.cost(s)); b.cd[s] = a.get("cd", 0.0)
+	if a.kind in ["leap", "blink", "dash"]: Kits.set_off(self, b, s, a)
 
 func can(b: Body, s: String) -> bool:
 	if not b.ready(s): return false
@@ -410,7 +427,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	if dmg > 0.0: t.last_via = a.get("via", "")
 	var did_dmg := hurt(t, dmg, src, "", dir, tall)
 	if dmg > 0.0 and did_dmg <= 0.0: return false
-	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd(Sfx.impact(src.hero, a), t.pos)
+	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg, Sfx.impact(src.hero, a).trim_prefix("hit_").trim_suffix("+")]); snd(Sfx.impact(src.hero, a), t.pos)
 	for x in a.get("fx", []): status(t, x[0], x[1] * (1.5 if crack and x[0] == "stun" else 1.0), x[2] if x.size() > 2 else 0.0, src, t.pos); if t.st.has(x[0]): t.st[x[0]]["via"] = a.get("via", "")
 	if t.alive and not t.has("steady") and not tall:
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)

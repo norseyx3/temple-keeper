@@ -161,6 +161,10 @@ func _rest() -> void:   # too busy for habits
 	if habit_t < 0.0: tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	habit_t = randf_range(3.5, 8.0)
 
+func show_off() -> void:   # their own little habit, on purpose: after a round won
+	if dead or Fx.off or not clip("habit"): return
+	tree.set("parameters/rate_habit/scale", 1.15); tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); habit_t = -0.01; bump.v[2] += 2.0
+
 func animate(f: Fighter, _dt: float) -> void: who = f   # the posing itself happens once a frame, however fast the screen is
 
 func flinch(from: Vector3, hard: float) -> void:

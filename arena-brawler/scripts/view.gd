@@ -280,7 +280,7 @@ func hear(events: Array) -> void:
 			"gone":
 				if zones.has(e[1]): zones[e[1]].queue_free(); zones.erase(e[1])
 			"fall":
-				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Fx.burst(self, v3(b.pos, 1.0), b.d.color, 36, 7.0, 0.18)
+				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Gait.farewell(self, v3(b.pos, 0.0), b)
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
 				if e[2] == me: Sfx.ui("kill")
 			"reborn":
@@ -296,6 +296,7 @@ func hear(events: Array) -> void:
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":
 				arena.cheer = 3.0
+				for f in men: if f.b.alive and f.b.team == e[1]: f.model.show_off()
 				if hud: hud.won(e[1])
 				Sfx.ui("altar_good" if e[1] >= 0 and kin(e[1]) else "altar_bad"); Music.play(MapData.ALL[sim.map.id].music)
 
@@ -308,7 +309,8 @@ func _fx(n: String, at: Vector3, x) -> void:
 	match n:
 		"hit":
 			for f in men: if f.b.pos.distance_to(Vector2(at.x, at.z)) < 0.05: f.model.flinch(at - v3(x[0]), x[1] * 1.6)
-			Fx.burst(self, at + Vector3.UP, Color(1, 0.9, 0.7), 4 + int(x[1] * 0.25), 4.5, 0.1)
+			var stuff: String = x[2] if x.size() > 2 else "blunt"; var c: Color = HitMark.TINT.get(stuff, Color(1, 0.9, 0.7))
+			Fx.burst(self, at + Vector3.UP, c.lightened(0.2), 3 + int(x[1] * 0.2), 4.5, 0.1); HitMark.put(self, at + Vector3.UP * 1.1, Vector2(x[0]), stuff, x[1])
 		"spark": Fx.spark(self, at + Vector3.UP, x)
 		"burst": Fx.burst(self, at + Vector3.UP, x)
 		"petals":
