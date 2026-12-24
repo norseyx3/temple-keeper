@@ -67,7 +67,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _blame()
+	_sight(); _calls(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -85,6 +85,16 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		ok(wrong < 12, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
+
+func _calls() -> void:   # call-outs: who hears them, and what bots make of them
+	var s := Sim.new("olympus", 5); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; b.human = true
+	b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, -3); b.cmd.aim = foe.pos; b.cmd.press = Sim.MARK; s.ev.clear(); s.step()
+	var l := s.ev.filter(func(e): return e[0] == "mark"); ok(l.size() == 1 and l[0][2] == foe.id, "a call-out does not mark the foe pointed at"); ok(b.want == "", "a call-out presses an ability")
+	if l: ok(s.noticed(pal, l[0]) != null and s.noticed(foe, l[0]) == null, "call-outs reach the wrong side")
+	b.cmd.press = Sim.MARK; s.ev.clear(); s.step(); ok(not s.ev.any(func(e): return e[0] == "mark"), "call-outs can be spammed")
+	b.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 5); b.cmd.aim = foe.pos; b.face = Vector2.UP; s.mark(b, foe.pos); ok(s.marks[0].foe == -1, "a call-out gives away a foe out of sight")
+	var br := Brain.new(pal, s, 1); pal.pos = b.pos + Vector2(6, 0); pal.face = Vector2.UP; s.marks[0].pos = b.pos + Vector2(-5, 0); foe.pos = s.map.spawns[1][0]; pal.poke_t = 0.0; br._look(); ok(br.trail == s.marks[0].pos, "a bot ignores a person's call-out")
+	s.marks = [{}, {}]; pal.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 4); pal.pos = b.pos + Vector2(0, 7); pal.face = Vector2.UP; b.face = Vector2.UP; br._look(); ok(s.marks[0].get("foe", -1) == foe.id, "a bot does not warn of a foe behind you")
 
 func _blame() -> void:   # every way to fall names the ability that did it
 	for h in Heroes.ORDER:

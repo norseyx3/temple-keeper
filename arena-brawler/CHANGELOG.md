@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.10.0 (2026-12-24 01:19 UTC): Call it out
+- Call-outs, since friends don't share sight. Press G to mark a spot, or the foe under your cursor, for your side. Only your side sees it. On a controller it is Up on the d-pad, and the key can be changed in Options.
+- A mark is a pin with a face on it: the foe's face in red, or the caller's face where they want you to look. If the place is off your screen, the pin waits at the edge and points to it.
+- You can only mark a foe you can see, so a call-out never gives away somebody hidden.
+- Friendly bots call out foes near you that you can't see. They come to the spots you mark and go for the foes you mark.
+- Balance measured again over another 80 bot matches. The champions changed in v0.9.0 now win between 36% and 65%. Small new changes: Camazotz, Medusa and Hephaestus a little weaker; Ra and Hades a little stronger.
+
 ## v0.9.0 (2026-12-24 01:13 UTC): Told apart at a glance
 - Every champion now has one or two large shapes and stronger colours of their own, chosen to read from the camera above, as Hya asked. A little more detail, not a lot.
 - Greece: Zeus wears storm clouds and a crown of lightning. Poseidon has shells, coral and a wave at his back. Hades burns ghost green. Achilles has a horse-mane crest and a red cloak, Patroclus is sky blue under green laurel. Atalanta wears the boar. Medusa has a cobra's hood, Pythia her python, Thelxi great fins and coral hair, Hyacinthus his flower opening behind him, Persephone branches in blossom. Hephaestus carries a lit forge. A sheep rides on Polyphemus. Charon has a lantern and Arachne a web.

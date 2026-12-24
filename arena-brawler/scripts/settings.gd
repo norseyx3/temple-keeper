@@ -20,13 +20,13 @@ static var address := ""
 static var name := "You"
 const KEYS := ["volume", "music", "shake", "numbers", "aim_line", "calm", "foes", "ahead", "difficulty", "fullscreen", "hero", "size", "map", "boons", "shared", "hints", "address", "name"]
 static var binds := {}           # action -> [type, code]
-const ACTIONS := [["up", "Move up"], ["down", "Move down"], ["left", "Move left"], ["right", "Move right"], ["m1", "Main attack"], ["m2", "Second ability"], ["space", "Escape or leap"], ["q", "Defence"], ["e", "Trick"], ["r", "Energy ability"], ["ex1", "Stronger ability 1"], ["ex2", "Stronger ability 2"], ["f", "Ultimate"], ["cancel", "Take back a cast"], ["score", "Scoreboard"], ["help", "Show abilities"]]
+const ACTIONS := [["up", "Move up"], ["down", "Move down"], ["left", "Move left"], ["right", "Move right"], ["m1", "Main attack"], ["m2", "Second ability"], ["space", "Escape or leap"], ["q", "Defence"], ["e", "Trick"], ["r", "Energy ability"], ["ex1", "Stronger ability 1"], ["ex2", "Stronger ability 2"], ["f", "Ultimate"], ["mark", "Call out"], ["cancel", "Take back a cast"], ["score", "Scoreboard"], ["help", "Show abilities"]]
 const DEFAULTS := {"up": ["key", KEY_W], "down": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "m1": ["mouse", MOUSE_BUTTON_LEFT], "m2": ["mouse", MOUSE_BUTTON_RIGHT], "space": ["key", KEY_SPACE], "q": ["key", KEY_Q], "e": ["key", KEY_E], "r": ["key", KEY_R],
-	"ex1": ["key", KEY_1], "ex2": ["key", KEY_2], "f": ["key", KEY_F], "cancel": ["key", KEY_C], "score": ["key", KEY_TAB], "help": ["key", KEY_F1]}
+	"ex1": ["key", KEY_1], "ex2": ["key", KEY_2], "f": ["key", KEY_F], "mark": ["key", KEY_G], "cancel": ["key", KEY_C], "score": ["key", KEY_TAB], "help": ["key", KEY_F1]}
 # a controller works alongside: [button] or [axis, direction]
 const PAD := {"up": [JOY_AXIS_LEFT_Y, -1.0], "down": [JOY_AXIS_LEFT_Y, 1.0], "left": [JOY_AXIS_LEFT_X, -1.0], "right": [JOY_AXIS_LEFT_X, 1.0], "m1": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "m2": [JOY_AXIS_TRIGGER_LEFT, 1.0],
-	"space": [JOY_BUTTON_A], "q": [JOY_BUTTON_LEFT_SHOULDER], "e": [JOY_BUTTON_RIGHT_SHOULDER], "r": [JOY_BUTTON_X], "f": [JOY_BUTTON_Y], "ex1": [JOY_BUTTON_DPAD_LEFT], "ex2": [JOY_BUTTON_DPAD_RIGHT], "cancel": [JOY_BUTTON_B], "score": [JOY_BUTTON_BACK], "help": [JOY_BUTTON_DPAD_DOWN]}
-const PAD_NAMES := {"m1": "RT", "m2": "LT", "space": "A", "q": "LB", "e": "RB", "r": "X", "f": "Y", "ex1": "Left", "ex2": "Right", "cancel": "B", "score": "Back", "help": "Down"}
+	"space": [JOY_BUTTON_A], "q": [JOY_BUTTON_LEFT_SHOULDER], "e": [JOY_BUTTON_RIGHT_SHOULDER], "r": [JOY_BUTTON_X], "f": [JOY_BUTTON_Y], "ex1": [JOY_BUTTON_DPAD_LEFT], "ex2": [JOY_BUTTON_DPAD_RIGHT], "mark": [JOY_BUTTON_DPAD_UP], "cancel": [JOY_BUTTON_B], "score": [JOY_BUTTON_BACK], "help": [JOY_BUTTON_DPAD_DOWN]}
+const PAD_NAMES := {"m1": "RT", "m2": "LT", "space": "A", "q": "LB", "e": "RB", "r": "X", "f": "Y", "ex1": "Left", "ex2": "Right", "mark": "Up", "cancel": "B", "score": "Back", "help": "Down"}
 static var pad := false          # the last thing touched was a controller
 const PATH := "user://settings.cfg"
 

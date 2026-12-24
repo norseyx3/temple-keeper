@@ -252,6 +252,7 @@ func hear(events: Array) -> void:
 				if e[2] == me: Sfx.ui("kill")
 			"orb":
 				if e[1] >= 0 and hud: hud.notice("%s took the ambrosia" % ("Your side" if kin(e[1]) else "The other side"), team_col(e[1]))
+			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
 			"round": _clear(); if hud: hud.round_start(e[1])
 			"count":
 				Sfx.ui("tick" if e[1] else "horn"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)

@@ -15,6 +15,7 @@ A top-down arena brawler in the spirit of Battlerite, with gods and heroes from 
 | R, 1, 2 | Stronger abilities, a quarter of your energy each |
 | F | Ultimate, all of your energy |
 | C | Take back a cast |
+| G | Call out: mark a spot, or the foe under your cursor, for your side |
 | Tab | Scoreboard |
 | F1 | Show your champion's abilities |
 | Esc / F11 | Pause / fullscreen |

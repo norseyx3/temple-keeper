@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.9.0"
+const VERSION := "0.10.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -207,7 +207,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 
 const HOW := [
 	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
-	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match."],
+	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match. So call out: {mark} marks a spot, or a foe you point at, for your side."],
 	["Aim everything", "WASD to walk, the mouse to aim. Nothing homes in for you unless it says so, so step aside and it misses you too. A leap clears everything except storms, which stand tall. Press C to take back a cast and fool someone."],
 	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. You keep energy between rounds."],
 	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
@@ -216,7 +216,7 @@ const HOW := [
 	["Boons", "Before each round, choose one of three boons. It lasts the whole match."]]
 func how() -> void:
 	var c := blank(0.88); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
-	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1], 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
+	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1].replace("{mark}", Settings.key_name("mark")), 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
 	var b := Look.button("Back", title, 22, 160); v.add_child(b); first_focus(b); show_page(c)
 
 func your_art() -> void:
@@ -313,6 +313,7 @@ func _input(e: InputEvent) -> void:
 		if e.is_action_pressed(Body.SLOTS[i]):
 			pressed |= 1 << i; var b := sim.bodies[me]
 			if i > 0 and not b.ready(Body.SLOTS[i]) and b.alive and hud: hud.deny[Body.SLOTS[i]] = 0.3; if b.cd[Body.SLOTS[i]] > 0.35 or b.energy < b.cost(Body.SLOTS[i]): Sfx.ui("tick", -14, 0.5)
+	if e.is_action_pressed("mark"): pressed |= Sim.MARK
 	if e.is_action_pressed("cancel"): cancel = true
 	if e.is_action_pressed("help"): hud.show_help = not hud.show_help
 	if e.is_action_pressed("score"): get_viewport().set_input_as_handled()

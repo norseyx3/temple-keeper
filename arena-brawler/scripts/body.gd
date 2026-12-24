@@ -37,6 +37,7 @@ var cmd := {"move": Vector2.ZERO, "aim": Vector2.ZERO, "press": 0, "hold": 0, "c
 var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0}
 var hard_t := 0.0               # since the last loss of control: a second one soon after is shorter
 var poke := Vector2.ZERO; var poke_t := 0.0   # where the last blow came from, and how fresh that is
+var mark_t := 0.0               # until they may call out again
 var hid := false                # a guest only: the host does not say where they are
 var last_via := ""              # and with which ability, as champion.slot
 var last_hit := -1              # who hurt them last

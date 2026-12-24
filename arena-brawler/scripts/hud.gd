@@ -11,6 +11,7 @@ var says: Array = []
 var word := ""; var word_t := 0.0; var word_all := 1.0; var word_col := Look.GOLD
 var ult := {}                    # {name, by, t, col, hero}
 var hurt_t := 0.0
+var marks: Array = []            # {by, foe, pos, t}: what friends called out
 var lag := {}                    # id -> health a moment ago, for the bar that trails behind
 var show_score := false
 var show_help := false
@@ -28,9 +29,9 @@ func setup(s: Sim, v: View, who: int) -> void:
 func _process(dt: float) -> void:
 	for n in nums: n.t += dt; n.age += dt; n.pos.y -= dt * (46.0 if n.t < 0.25 else 20.0)
 	nums = nums.filter(func(n): return n.t < 0.9)
-	for l in [feed, says]:
+	for l in [feed, says, marks]:
 		for x in l: x.t -= dt
-	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0)
+	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0); marks = marks.filter(func(x): return x.t > 0.0)
 	word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
 	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
 	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
@@ -53,7 +54,9 @@ func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = sec
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
 func fell(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0})
-func round_start(n: int) -> void: feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
+func round_start(n: int) -> void: marks.clear(); feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
+func called(by: Body, foe: int, at: Vector2) -> void:
+	marks = marks.filter(func(x): return x.by != by); marks.append({"by": by, "foe": foe, "pos": at, "t": 3.6}); Sfx.ui("chime", -9, 0.8 if foe >= 0 else 1.3)
 func won(team: int) -> void:
 	if team < 0: big("Nobody left standing", 3.0, Look.CREAM)
 	else: big("Round won" if view.kin(team) else "Round lost", 3.0, View.KIN.lightened(0.3) if view.kin(team) else View.FOE.lightened(0.2))
@@ -70,7 +73,7 @@ func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -
 func _draw() -> void:
 	if sim == null or view == null or view.cam == null: return
 	for f in view.men: _over(f)
-	_numbers(); _top(); _feed()
+	_marks(); _numbers(); _top(); _feed()
 	if me >= 0: _bar(); _edges()
 	_words()
 	if me >= 0 and sim.state == Sim.BOON: _boons()
@@ -112,6 +115,15 @@ func _numbers() -> void:
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos
 		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
 		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1)))
+
+func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
+	for x in marks:
+		var foe: bool = x.foe >= 0; var c := View.FOE if foe else (Color(0.45, 0.88, 0.45) if x.by.id == me else view.team_col(x.by.team)); c.a = clampf(x.t * 2.0, 0, 1)
+		var tip := screen(View.v3(x.pos)); var at := tip - Vector2(0, 62 + 14.0 * maxf(0.0, x.t - 3.3) / 0.3); var room := Rect2(70, 130, size.x - 140, size.y - 330); var held := at.clamp(room.position, room.end)
+		var way := Vector2.DOWN if held.distance_to(at) < 1.0 else (tip - held).normalized(); var s := way.orthogonal()
+		draw_colored_polygon(PackedVector2Array([held + way * 44, held + way * 20 + s * 17, held + way * 20 - s * 17]), Color(0.05, 0.05, 0.08, c.a)); draw_colored_polygon(PackedVector2Array([held + way * 39, held + way * 20 + s * 12, held + way * 20 - s * 12]), c)
+		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); draw_rect(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); draw_rect(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)
+		txt(held - Vector2(0, 30), "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
 
 func face(hero: String, r: Rect2, dim := false) -> void:
 	draw_rect(r, Color(Heroes.DATA[hero].color.darkened(0.6), 1.0) if not dim else Color(0.12, 0.12, 0.14))

@@ -10,7 +10,7 @@ const DELAY := 5.0                     # ticks that everyone else is shown late,
 const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair"]
 const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand"]
 const KINDS := ["", "dash", "leap", "blink"]
-const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done"]   # these must arrive; sounds, sparks and numbers may get lost
+const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done", "mark"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
 
 signal changed                         # the lobby looks different
@@ -294,7 +294,7 @@ func press(b: PackedByteArray) -> void:
 	for i in n:
 		var q := s.get_u32(); var mv := _get2(s); var aim := _get2(s); var pr := s.get_u16(); var ho := s.get_u16(); var ca := s.get_u8() > 0
 		if not mv.is_finite() or not aim.is_finite(): return
-		if q > heard[id] and inbox[id].size() < 20: heard[id] = q; inbox[id].append([q, mv.limit_length(1.0), aim.limit_length(200.0), pr & 511, ho & 511, ca])
+		if q > heard[id] and inbox[id].size() < 20: heard[id] = q; inbox[id].append([q, mv.limit_length(1.0), aim.limit_length(200.0), pr & 1023, ho & 511, ca])
 @rpc("any_peer", "call_remote", "reliable")
 func took(i: int) -> void:
 	var id := multiplayer.get_remote_sender_id()
@@ -337,7 +337,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 func guest_tick() -> void:   # in place of the rules
 	sim.time += Sim.DT; seq += 1
 	var b := sim.bodies[me]; var c: Dictionary = b.cmd
-	past.append([seq, c.move, c.aim, int(c.press) & 511, int(c.hold) & 511, c.cancel]); c.press = 0; c.cancel = false
+	past.append([seq, c.move, c.aim, int(c.press) & 1023, int(c.hold) & 511, c.cancel]); c.press = 0; c.cancel = false
 	if past.size() > 120: past.pop_front()
 	var s := StreamPeerBuffer.new(); var few := past.slice(-4); s.put_u8(few.size())   # the last few go along in case one gets lost
 	for x in few: s.put_u32(x[0]); _put2(s, x[1]); _put2(s, x[2]); s.put_u16(x[3]); s.put_u16(x[4]); s.put_u8(int(x[5]))

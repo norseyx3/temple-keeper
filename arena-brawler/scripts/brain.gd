@@ -14,6 +14,7 @@ var walk := Vector2.ZERO
 var side := 1.0
 var side_t := 0.0
 var err := Vector2.ZERO
+var focus := -1                  # the foe a friend called out
 var stay := false                # practice: stand still
 var aim_at := Vector2.ZERO
 var saving := true               # spend on small things, or wait for the ultimate
@@ -43,17 +44,28 @@ func tick(dt: float) -> void:
 func _look() -> void:
 	spotted.assign(sim.foes(b).filter(func(o): return sim.shown(b, o) and not (o.has("hide") and o.pos.distance_to(b.pos) > 2.5)))
 	for o in spotted: mind[o.id] = [o.pos + o.vel * 0.5, sim.time]
-	trail = Vector2.INF; var best := 1e9
+	var word: Dictionary = sim.marks[b.team]; var fresh: bool = not word.is_empty() and word.by != b.id and sim.time - word.t < 5.0   # a friend called something out
+	if fresh and word.foe >= 0 and not sim.bodies[word.foe] in spotted: mind[word.foe] = [word.pos, word.t]
+	focus = word.foe if fresh else -1; trail = Vector2.INF; var best := 1e9
 	for id in mind.keys():
 		var o := sim.bodies[id]; var m: Array = mind[id]
 		if not o.alive or sim.time - m[1] > 6.0 or m[1] > sim.time or (not o in spotted and sim.lit(b, m[0])): mind.erase(id); continue
 		if m[0].distance_to(b.pos) < best: best = m[0].distance_to(b.pos); trail = m[0]
+	if fresh and sim.bodies[word.by].human and word.pos.distance_to(b.pos) > 2.0: trail = word.pos
 	if trail == Vector2.INF and b.poke_t > 0.0: trail = b.poke
 	if trail == Vector2.INF:   # go and help a friend who is in it
 		for f in sim.friends(b): if f != b and (f.cast or f.poke_t > 0.0) and f.pos.distance_to(b.pos) > 5.0: trail = f.pos + f.face * 2.5
 	if trail != Vector2.INF: roam = Vector2.INF
+	_warn()
 	if roam == Vector2.INF or b.pos.distance_to(roam) < 2.0:
 		var l: Array = sim.map.cups + ([sim.map.orb] as Array[Vector2]); l.append(sim.map.spawns[1 - b.team][0]); l.append(sim.map.spawns[1 - b.team][-1]); roam = l[sim.rng.randi() % l.size()]
+
+func _warn() -> void:   # tell a person about a foe near them whom they can't see
+	if sim.shared or sim.state != Sim.FIGHT or b.mark_t > 0.0: return
+	var last: Dictionary = sim.marks[b.team]
+	for o in spotted:
+		if last and sim.time - last.t < (9.0 if last.foe == o.id else 4.0): continue
+		if sim.friends(b).any(func(f): return f.human and f != b and f.pos.distance_to(o.pos) < 9.0 and not sim.shown(f, o)): sim.mark(b, o.pos); return
 
 func _point(slot: String) -> void:
 	if aim_at != Vector2.ZERO and slot != "m1": b.cmd.aim = aim_at; return
@@ -69,7 +81,7 @@ func _lead(t: Body, a: Dictionary) -> Vector2:
 func _pick() -> void:
 	var best: Body = null; var score := 1e9
 	for o in spotted:
-		var s := o.pos.distance_to(b.pos) + o.hp * 0.025 + (0.0 if sim.map.clear(b.pos, o.pos) else 4.0) + (6.0 if o.untouchable() else 0.0) + (3.0 if o.has("counter") else 0.0) - (1.5 if o == target else 0.0)
+		var s := o.pos.distance_to(b.pos) + o.hp * 0.025 + (0.0 if sim.map.clear(b.pos, o.pos) else 4.0) + (6.0 if o.untouchable() else 0.0) + (3.0 if o.has("counter") else 0.0) - (1.5 if o == target else 0.0) - (3.0 if o.id == focus else 0.0)
 		if o.d.role == "Support": s -= 1.0
 		if s < score: score = s; best = o
 	target = best

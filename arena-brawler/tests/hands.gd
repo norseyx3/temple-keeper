@@ -32,6 +32,7 @@ func _ready() -> void:
 		if x[0].begins_with("m"): button_down(x[1], true); await phys(8); button_down(x[1], false)
 		else: hold(x[1], true); await phys(8); hold(x[1], false)
 		await phys(50); check("%s works" % x[0], b.cd[x[0]] > 0.0 or b.energy < 90.0 or b.tally.dmg > 0.0)
+	b.mark_t = 0.0; await tap(KEY_G); await phys(3); check("G calls out", main.hud.marks.size() == 1)
 	hold(KEY_TAB, true); await phys(5); check("Tab shows the score", main.hud.show_score); hold(KEY_TAB, false)
 	await tap(KEY_F1); check("F1 opens", main.hud.show_help); await tap(KEY_F1); check("F1 closes", not main.hud.show_help)
 	await tap(KEY_ESCAPE); check("Esc pauses", main.paused); var c := s.clock; await phys(20); check("clock stands still", s.clock == c)

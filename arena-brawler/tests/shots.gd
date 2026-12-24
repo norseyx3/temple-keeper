@@ -15,6 +15,9 @@ func _ready() -> void:
 			"practice": main.begin(a[1], true); await run(0.5)
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
+			"calls":   # what call-outs look like
+				Settings.map = "olympus"; Settings.size = 3; fight("thoth"); await run(6.0); var q: Sim = main.sim; var o: Body = q.bodies.filter(func(x): return x.team == 1)[0]
+				q.ev.append(["mark", 1, o.id, q.bodies[0].pos + Vector2(-4, -3)]); q.ev.append(["mark", 2, -1, q.bodies[0].pos + Vector2(30, 2)]); q.ev.append(["mark", 0, -1, q.bodies[0].pos + Vector2(4, -4)]); await run(0.4)
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true

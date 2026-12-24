@@ -7,6 +7,7 @@ const TO_WIN := 3
 const RECOVER := 48.0           # how much of a wound can still be healed
 const CLOSE_AT := 75.0          # seconds until the ring closes
 const ORB_HP := 60.0
+const MARK := 1 << 9            # the bit in `press` for a call-out, after the nine abilities
 enum {BOON, READY, FIGHT, OVER, DONE}
 var map: MapData
 var bodies: Array[Body] = []
@@ -27,6 +28,7 @@ var practice := false
 var use_boons := true
 var shared := false             # friends see for each other
 var time := 0.0
+var marks := [{}, {}]           # each side's newest call-out: {by, foe, pos, t}
 var time_round := 0.0           # how long the last round lasted
 
 func _init(map_id := "", seed_ := -1) -> void:
@@ -54,7 +56,7 @@ func _to_boons() -> void:
 	ev.append(["round", round_n])
 
 func _place() -> void:
-	shots.clear(); zones.clear(); ring = map.reach; orb.hp = 0.0; orb.t = 10.0
+	marks = [{}, {}]; shots.clear(); zones.clear(); ring = map.reach; orb.hp = 0.0; orb.t = 10.0
 	for c in cups: c.t = 0.0
 	var n := [0, 0]
 	for b in bodies:
@@ -93,8 +95,15 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or lit(b, o.pos, o.r * 0.8, more)
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
 const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova"]
+func mark(b: Body, at: Vector2) -> void:
+	var foe: Body = null
+	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o
+	b.mark_t = 1.2; marks[b.team] = {"by": b.id, "foe": foe.id if foe else -1, "pos": foe.pos if foe else at, "t": time}
+	ev.append(["mark", b.id, marks[b.team].foe, marks[b.team].pos])
+
 func noticed(b: Body, e: Array, more := 0.0):
 	match e[0]:
+		"mark": return e if bodies[e[1]].team == b.team else null
 		"cast", "swing", "num": return e if shown(b, bodies[e[1]], more) else null
 		"loose": return e if e[2] == "f" or shown(b, bodies[e[1]], more) else null
 		"snd": return e if lit(b, e[2], 1.0, more) else ["snd", e[1], (Vector2(e[2]) / 3.0).round() * 3.0]
@@ -205,6 +214,8 @@ func _body(b: Body, dt: float) -> void:
 	# --- wishes: a press is remembered for a moment, so nothing is lost while another cast ends
 	for i in Body.SLOTS.size():
 		if int(b.cmd.press) & (1 << i): b.want = Body.SLOTS[i]; b.want_t = 0.3
+	b.mark_t -= dt
+	if int(b.cmd.press) & MARK and b.mark_t <= 0.0: mark(b, b.cmd.aim)
 	b.cmd.press = 0
 	b.want_t -= dt
 	if b.want_t <= 0.0: b.want = ""
