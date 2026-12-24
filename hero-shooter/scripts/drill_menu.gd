@@ -28,7 +28,7 @@ func fill() -> void:
 		_pick(r, "%s, %s" % [f.d.name, "friend" if f.team == 0 else "%d m" % int(f.global_position.distance_to(m.me.global_position))], who == f, func(): who = f; fill(), 15)
 	# as which hero
 	r = _row(v, "Hero")
-	for id in Heroes.ORDER:
+	for id in Heroes.pool():
 		var b := Look.button("", func(): _all(func(f): m.set_dummy(f, id)); fill()); b.custom_minimum_size = Vector2(56, 56); b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.tooltip_text = Heroes.DATA[id].name; b.name = "as_" + id
 		Look.style(b, them().all(func(f): return f.hero == id)); r.add_child(b)
 	r = _row(v, "It should")

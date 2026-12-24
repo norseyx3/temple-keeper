@@ -67,7 +67,7 @@ static func ground(f: Fighter, reach: float) -> Vector3:   # where the aim meets
 	return dn.position if dn else p
 
 # ---------------------------------------------------------------- quick melee, the same for everyone
-const JAB := {"dmg": 40.0 / Match.PACE, "reach": 2.6, "cone": 100.0, "wait": 0.14, "secs": 0.55, "cd": 0.9}
+const JAB := {"dmg": 40.0 / Match.PACE, "reach": 2.5, "cone": 100.0, "wait": 0.14, "secs": 0.55, "cd": 1.0}
 static func melee(f: Fighter) -> void:
 	f.melee_cd = JAB.cd; f.fire_cd = maxf(f.fire_cd, JAB.secs); f.draw = 0.0; f.vars.erase("swing")
 	f.vars["jab"] = JAB.wait

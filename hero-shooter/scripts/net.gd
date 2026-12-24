@@ -115,7 +115,7 @@ func hello(version: String, who: String, hero: String) -> void:
 	for p in people.values(): n[p.team] += 1
 	for t in ([0, 1] if n[0] <= n[1] else [1, 0]):
 		var kind: String = Heroes.DATA[hero].role if Heroes.DATA.has(hero) else "Damage"
-		for h in [hero] + Heroes.ORDER.filter(func(x): return Heroes.DATA[x].role == kind) + Heroes.ORDER:
+		for h in [hero] + Heroes.pool().filter(func(x): return Heroes.DATA[x].role == kind) + Heroes.ORDER:
 			if not people.has(id) and Heroes.DATA.has(h) and fits(id, t, h): people[id] = {"name": who, "team": t, "hero": h}
 	_tell_lobby()
 
@@ -329,7 +329,7 @@ func _do(a: Array) -> void:
 		"map": nodes.clear(); past.clear(); m._enter(a[0])
 		"light": m.point = a[0]; m.arena.light(a[1], a[2], a[3])
 		"ping": if a[0]: m.show_ping(a[0], a[1], a[2])
-		"pack": if a[0] < m.arena.packs.size(): m.arena.packs[a[0]].cd = 12.0; m.arena.packs[a[0]].cup.visible = false
+		"pack": if a[0] < m.arena.packs.size(): m.arena.packs[a[0]].cd = 10.0; m.arena.packs[a[0]].cup.visible = false
 		"who": m.fighters[a[0]].label = a[1]
 		"flinch": if a[0]: a[0].body.flinch(a[1], a[2])
 		"hurt": m.me.hurt_by.emit(a[0], a[1], a[2])

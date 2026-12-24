@@ -7,8 +7,8 @@ signal dealt(amount: float, crit: bool, kill: bool, target)
 signal healed_other(amount: float)
 signal died(killer)
 
-const GRAVITY := 22.0
-const JUMP := 8.2
+const GRAVITY := 17.5
+const JUMP := 6.5
 const HOP_MAX := 1.9                 # times my speed: as fast as turning in the air can make me
 const FLING_MAX := 16.0              # metres a second out of a dash or a swing
 const FLING_LATE := 0.25             # how long after a dash or a swing Space still flings me
@@ -59,8 +59,9 @@ var kicks := 0
 var hops := 0                        # landings jumped out of at speed
 var in_water := false
 var since_hurt := 99.0
+var cut_until := -1.0                # until then healing does less
 var assists := {}                # fighter -> time of last damage to me
-var stats := {"kills": 0, "deaths": 0, "assists": 0, "dmg": 0.0, "heal": 0.0, "blocked": 0.0, "point": 0.0}
+var stats := {"kills": 0, "deaths": 0, "assists": 0, "dmg": 0.0, "heal": 0.0, "blocked": 0.0, "point": 0.0, "ults": 0}
 var streak := 0
 var last_kill := -99.0
 
@@ -169,7 +170,8 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	if src is Fighter and src != self:
 		assists[src] = time
 		src.stats.dmg += done
-		src.gain_faith(done)
+		src.gain_faith(done * (0.6 if d.role == "Tank" else 1.0))   # tanks are big and easy to hit: less towards an ultimate
+		if src.d.role == "Damage": cut_until = time + 3.0
 		src.dealt.emit(done, info.get("crit", false), hp <= 0.0, self)
 	if hp <= 0.0:
 		if src is Fighter: info = info.merged({"cause": Match.cause})
@@ -183,13 +185,14 @@ func from_above(who: Node3D) -> float:   # those who love high ground hit harder
 func heal(amount: float, src = null) -> float:
 	if src is Fighter and src != self and src.hero == "quetzalcoatl": amount *= src.from_above(self)
 	if match_.remote or not alive or has("wither"): return 0.0
+	if time < cut_until: amount *= 0.85 if d.role == "Tank" else 0.7   # Damage fighters' blows make wounds slow to close
 	var real := minf(max_hp - hp, amount)
 	if real <= 0.0: return 0.0
 	hp += real
 	if src is Fighter:
 		src.stats.heal += real
 		if src != self:
-			src.gain_faith(real)
+			src.gain_faith(real * (0.6 if d.role == "Tank" else 1.0))
 			src.healed_other.emit(real)
 	return real
 
@@ -237,7 +240,7 @@ func _physics_process(dt: float) -> void:
 	fire_cd = maxf(0.0, fire_cd - dt); melee_cd = maxf(0.0, melee_cd - dt)
 	if ward > 0.0: ward = maxf(0.0, ward - dt * 6.0)
 	if match_.state == Match.PLAY and match_.open: faith = minf(100.0, faith + dt * 100.0 / 150.0)
-	if since_hurt > 6.0 and hp < max_hp: heal(dt * 12.0)
+	if since_hurt > (2.5 if d.role == "Support" else 5.0) and hp < max_hp: heal(dt * 20.0)
 	if pilot == null: _move(dt)
 	else: _piloted(dt)
 	_act(dt)
@@ -333,7 +336,7 @@ func _move(dt: float) -> void:
 			if grounded:
 				vars["air"] = 3
 				if match_.arena.spring(global_position):   # up to the gallery
-					velocity.y = 14.0 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
+					velocity.y = 12.5 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
 				elif cmd.jump:
 					if fast() > 0.1: hops += 1
 					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12, 1.0 + 0.35 * fast())
@@ -460,7 +463,7 @@ func _act(dt: float) -> void:
 	if not can_act() or match_.state != Match.PLAY: return
 	if has("hidden") and (cmd.fire or pressed("alt") or pressed("e") or pressed("q") or pressed("melee")): drop("hidden")
 	if pressed("q") and faith >= 100.0 and Kits.ready(self, "q"):
-		faith = 0.0
+		faith = 0.0; stats.ults += 1
 		Kits.cast(self, "q")
 		body.attack(1.0, "ult", 0.3)
 		match_.on_ult(self)

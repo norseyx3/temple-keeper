@@ -126,7 +126,7 @@ func _physics_process(dt: float) -> void:
 			var crit: bool = hit.crit and o.has("crit")
 			var i: Dictionary = o.get("info", {}).duplicate()
 			i["crit"] = crit; i["from"] = f.global_position
-			var real: float = t.hurt(o.get("dmg", 0.0) * (o.crit if crit else 1.0), f, i)
+			var real: float = t.hurt(o.get("dmg", 0.0) * (Heroes.crit(o.crit, t) if crit else 1.0), f, i)
 			if o.has("on_hurt") and real > 0.0: o.on_hurt.call(real)
 			if o.has("on_hit") and t is Fighter: o.on_hit.call(t, self)
 		elif hit.wall is Barrier:

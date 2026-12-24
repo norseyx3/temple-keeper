@@ -6,6 +6,16 @@ class_name Heroes
 const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus", "heimdall",
 	"hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "patroclus", "hephaestus", "chang_e", "ne_zha", "set", "ra", "freya", "loki", "thor", "sun_wukong",
 	"persephone", "ah_puch", "pythia", "siren", "khepri", "arachne", "xochipilli", "charon", "quetzalcoatl"]
+## The sixteen that get all the polish. The others still work: "All 32" on the pick screen brings them back.
+const CAST := ["hades", "achilles", "hou_yi", "horus",
+	"hyacinthus", "hun_batz", "atalanta", "zeus", "hephaestus", "loki", "chang_e",
+	"persephone", "ah_puch", "charon", "xochipilli", "khepri"]
+static func pool() -> Array: return ORDER if Settings.everyone else CAST
+## What everyone in a role gets, as in Overwatch.
+const ROLE_GIFT := {"Tank": "Tank: shoves move you less, blows to the head hurt you less, and hitting you fills ultimates more slowly.",
+	"Damage": "Damage: whoever you wound heals 30% less for three seconds (tanks 15%).",
+	"Support": "Support: you start to recover 2.5 seconds after being hurt. Others wait 5."}
+static func crit(k: float, t) -> float: return 1.0 + (k - 1.0) * 0.75 if t is Fighter and t.d.role == "Tank" else k   # tanks feel it less
 const ROLES := ["Tank", "Damage", "Support"]
 const NEED := {"Tank": 1, "Damage": 2, "Support": 2}   # one, two, two: the shape of every team
 # high = blows struck from above are this much stronger, fly = seconds of flight, climb = seconds up a wall, leaps = extra jumps, alt.block = how much a held shield can take
@@ -14,9 +24,9 @@ const NEED := {"Tank": 1, "Damage": 2, "Support": 2}   # one, two, two: the shap
 const DATA := {
 	"zeus": {
 		"name": "Zeus", "kind": "God", "role": "Damage", "title": "King of Olympus", "pantheon": "Greek", "model": "zeus", "top": 18.1, "eye": 16.5,
-		"color": Color(0.55, 0.78, 1.0), "high": 1.15, "hp": 225, "speed": 6.0, "h": 2.35, "r": 0.5, "head_r": 0.27,
-		"range": 16.0, "faith": 1500,
-		"fire": {"name": "Thunderbolt", "rate": 0.5, "dmg": 42, "speed": 55.0, "rad": 0.18, "splash": 1.4, "ammo": 10, "reload": 1.3, "text": "Hurl a fast bolt that bursts on impact."},
+		"color": Color(0.55, 0.78, 1.0), "high": 1.15, "hp": 225, "speed": 5.5, "h": 2.35, "r": 0.5, "head_r": 0.27,
+		"range": 16.0, "faith": 2100,
+		"fire": {"name": "Thunderbolt", "rate": 0.55, "dmg": 81.5, "speed": 55.0, "rad": 0.18, "splash": 1.4, "ammo": 10, "reload": 1.3, "text": "Hurl a fast bolt that bursts on impact."},
 		"alt": {"name": "Chain Lightning", "cd": 6.0, "text": "Lightning leaps between up to three foes near your aim."},
 		"shift": {"name": "Storm Step", "cd": 7.0, "text": "Flash forward on a crack of thunder."},
 		"e": {"name": "Thundercloud", "cd": 12.0, "text": "Leave a cloud that strikes everyone between it and the ground."},
@@ -25,9 +35,9 @@ const DATA := {
 	},
 	"poseidon": {
 		"name": "Poseidon", "kind": "God", "role": "Tank", "title": "Lord of the Deep", "pantheon": "Greek", "model": "poseidon", "top": 18.1, "eye": 16.6,
-		"color": Color(0.3, 0.8, 0.8), "hp": 450, "speed": 5.7, "h": 2.6, "r": 0.6, "head_r": 0.28,
-		"range": 9.0, "faith": 1700,
-		"fire": {"name": "Trident Spray", "rate": 0.75, "dmg": 16, "speed": 40.0, "rad": 0.2, "count": 5, "spread": 5.0, "life": 0.5, "ammo": 7, "reload": 1.5, "text": "Five jets of water. Best up close."},
+		"color": Color(0.3, 0.8, 0.8), "hp": 500, "speed": 5.5, "h": 2.6, "r": 0.6, "head_r": 0.28,
+		"range": 9.0, "faith": 2300,
+		"fire": {"name": "Trident Spray", "rate": 0.75, "dmg": 18.7, "speed": 40.0, "rad": 0.2, "count": 5, "spread": 5.0, "life": 0.5, "ammo": 7, "reload": 1.5, "text": "Five jets of water. Best up close."},
 		"alt": {"name": "Undertow", "cd": 8.0, "text": "Throw a riptide that drags the first foe it hits to you."},
 		"shift": {"name": "Breaker", "cd": 8.0, "text": "Ride a wave forward and shove foes aside."},
 		"e": {"name": "Tidal Wall", "cd": 15.0, "text": "Raise a wall of water that stops enemy shots."},
@@ -35,9 +45,9 @@ const DATA := {
 	},
 	"achilles": {
 		"name": "Achilles", "kind": "Hero", "role": "Tank", "title": "Best of the Greeks", "pantheon": "Greek", "model": "achilles", "top": 12.8, "eye": 11.7,
-		"color": Color(0.95, 0.45, 0.35), "hp": 460, "speed": 6.3, "h": 2.1, "r": 0.5, "head_r": 0.25,
-		"range": 3.0, "faith": 1600,
-		"fire": {"name": "Spear Thrust", "rate": 0.55, "dmg": 48, "reach": 4.4, "cone": 28.0, "text": "A long thrust that hits everyone in line."},
+		"color": Color(0.95, 0.45, 0.35), "hp": 525, "speed": 5.5, "h": 2.1, "r": 0.5, "head_r": 0.25,
+		"range": 3.0, "faith": 2300,
+		"fire": {"name": "Spear Thrust", "rate": 0.6, "dmg": 67.1, "reach": 4.4, "cone": 28.0, "text": "A long thrust that hits everyone in line."},
 		"alt": {"name": "Bronze Shield", "cd": 0.0, "hold": true, "block": 300.0, "text": "Hold to block attacks from the front. The shield mends when lowered."},
 		"shift": {"name": "Swift-Footed", "cd": 7.0, "text": "Charge forward and knock down the first foe in the way."},
 		"e": {"name": "Pelian Spear", "cd": 8.0, "text": "Throw the great ash spear for heavy damage."},
@@ -45,9 +55,9 @@ const DATA := {
 	},
 	"atalanta": {
 		"name": "Atalanta", "kind": "Hero", "role": "Damage", "title": "The Huntress", "pantheon": "Greek", "model": "atalanta", "top": 13.0, "eye": 11.9,
-		"color": Color(0.75, 0.85, 0.4), "high": 1.2, "hp": 200, "speed": 6.6, "h": 1.95, "r": 0.42, "head_r": 0.24,
-		"range": 24.0, "faith": 1500,
-		"fire": {"name": "Hunting Bow", "rate": 0.35, "dmg": 110, "min": 28, "draw": 0.7, "speed": 75.0, "rad": 0.1, "crit": 2.0, "text": "Hold to draw. A full draw to the head is deadly."},
+		"color": Color(0.75, 0.85, 0.4), "high": 1.2, "hp": 225, "speed": 6.0, "h": 1.95, "r": 0.42, "head_r": 0.24,
+		"range": 24.0, "faith": 2100,
+		"fire": {"name": "Hunting Bow", "rate": 0.4, "dmg": 164.5, "min": 41.4, "draw": 0.7, "speed": 100.0, "rad": 0.1, "crit": 2.0, "text": "Hold to draw. A full draw to the head is deadly."},
 		"alt": {"name": "Split Arrow", "cd": 7.0, "text": "Loose a fan of five arrows at once."},
 		"shift": {"name": "Fleet of Foot", "cd": 6.0, "text": "Leap high in the direction you are moving."},
 		"e": {"name": "Golden Apple", "cd": 12.0, "text": "Toss an apple no foe can resist chasing for a moment."},
@@ -56,9 +66,9 @@ const DATA := {
 	},
 	"pythia": {
 		"name": "Pythia", "kind": "Hero", "role": "Support", "title": "Oracle of Delphi", "pantheon": "Greek", "model": "pythia", "top": 12.5, "eye": 11.5,
-		"color": Color(0.55, 0.92, 0.75), "hp": 225, "speed": 6.0, "h": 2.0, "r": 0.45, "head_r": 0.25,
-		"range": 14.0, "faith": 1500,
-		"fire": {"name": "Omen", "rate": 0.42, "dmg": 26, "heal": 28, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Orbs that curve to their mark: heal friends, hurt foes."},
+		"color": Color(0.55, 0.92, 0.75), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.45, "head_r": 0.25,
+		"range": 14.0, "faith": 1700,
+		"fire": {"name": "Omen", "rate": 0.42, "dmg": 38, "heal": 28, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Orbs that curve to their mark: heal friends, hurt foes."},
 		"alt": {"name": "Ward", "cd": 7.0, "text": "Shield the friend you aim at (or yourself) for 90."},
 		"shift": {"name": "Foresight", "cd": 7.0, "text": "Blink a short way in the direction you are moving."},
 		"e": {"name": "Delphic Vapours", "cd": 13.0, "text": "A cloud of vapour that heals friends and slows foes."},
@@ -66,9 +76,9 @@ const DATA := {
 	},
 	"polyphemus": {
 		"name": "Polyphemus", "kind": "Monster", "role": "Tank", "title": "Shepherd of Etna", "pantheon": "Greek", "model": "polyphemus", "top": 17.1, "eye": 15.2,
-		"color": Color(0.9, 0.75, 0.45), "hp": 600, "speed": 5.5, "h": 2.9, "r": 0.75, "head_r": 0.34,
-		"range": 3.2, "faith": 1800,
-		"fire": {"name": "Tree-Trunk Club", "rate": 0.95, "dmg": 75, "reach": 4.6, "cone": 55.0, "knock": 5.0, "text": "A slow swing that sends foes flying."},
+		"color": Color(0.9, 0.75, 0.45), "hp": 675, "speed": 5.5, "h": 2.9, "r": 0.75, "head_r": 0.34,
+		"range": 3.2, "faith": 2300,
+		"fire": {"name": "Tree-Trunk Club", "rate": 0.95, "dmg": 87.6, "reach": 4.6, "cone": 55.0, "knock": 5.0, "text": "A slow swing that sends foes flying."},
 		"alt": {"name": "Boulder", "cd": 6.0, "text": "Hurl a rock in an arc. Hurts everyone near where it lands."},
 		"shift": {"name": "Stomp", "cd": 9.0, "text": "Leap, then land hard: foes on the ground nearby are hurt and slowed."},
 		"e": {"name": "Eat a Sheep", "cd": 13.0, "text": "Restore 220 health over two seconds."},
@@ -76,9 +86,9 @@ const DATA := {
 	},
 	"medusa": {
 		"name": "Medusa", "kind": "Monster", "role": "Damage", "title": "The Gorgon", "pantheon": "Greek", "model": "medusa", "top": 13.4, "eye": 12.3,
-		"color": Color(0.6, 0.85, 0.35), "climb": 1.6, "hp": 225, "speed": 6.1, "h": 2.05, "r": 0.48, "head_r": 0.27,
-		"range": 13.0, "faith": 1550,
-		"fire": {"name": "Venom Fangs", "rate": 0.11, "dmg": 10.5, "speed": 60.0, "rad": 0.12, "spread": 1.6, "ammo": 40, "reload": 1.6, "text": "The snakes spit a stream of venom."},
+		"color": Color(0.6, 0.85, 0.35), "climb": 1.6, "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.48, "head_r": 0.27,
+		"range": 13.0, "faith": 2100,
+		"fire": {"name": "Venom Fangs", "rate": 0.11, "dmg": 15.3, "speed": 60.0, "rad": 0.12, "spread": 1.6, "ammo": 40, "reload": 1.6, "text": "The snakes spit a stream of venom."},
 		"alt": {"name": "Stony Gaze", "cd": 8.0, "text": "Glare at a foe: slowed at once, then briefly stone if you hold your aim."},
 		"shift": {"name": "Slither", "cd": 7.0, "text": "Rush along the ground, faster and harder to hurt."},
 		"e": {"name": "Snake Nest", "cd": 14.0, "text": "Drop a nest of snakes that spit at foes."},
@@ -87,9 +97,9 @@ const DATA := {
 	},
 	"siren": {
 		"name": "Thelxi", "kind": "Monster", "role": "Support", "title": "The Siren", "pantheon": "Greek", "model": "siren", "top": 12.3, "eye": 11.3,
-		"color": Color(0.45, 0.9, 0.7), "hp": 225, "speed": 6.0, "h": 1.95, "r": 0.45, "head_r": 0.25,
-		"range": 13.0, "faith": 1500,
-		"fire": {"name": "Lyre", "rate": 0.3, "dmg": 19, "speed": 38.0, "rad": 0.22, "ammo": 20, "reload": 1.2, "text": "Pluck sharp notes. Friends close to you mend while you sing."},
+		"color": Color(0.45, 0.9, 0.7), "hp": 225, "speed": 5.5, "h": 1.95, "r": 0.45, "head_r": 0.25,
+		"range": 13.0, "faith": 1700,
+		"fire": {"name": "Lyre", "rate": 0.3, "dmg": 27.7, "speed": 38.0, "rad": 0.22, "ammo": 20, "reload": 1.2, "text": "Pluck sharp notes. Friends close to you mend while you sing."},
 		"alt": {"name": "Soothing Verse", "cd": 5.0, "text": "A burst of song heals friends around you for 90."},
 		"shift": {"name": "Riptide", "cd": 7.0, "text": "Glide away on a current. You and friends nearby speed up."},
 		"e": {"name": "Lullaby", "cd": 12.0, "text": "A slow note that puts a foe to sleep until hurt."},
@@ -97,9 +107,9 @@ const DATA := {
 	},
 	"hades": {
 		"name": "Hades", "kind": "God", "role": "Tank", "title": "Lord of the Dead", "pantheon": "Greek", "model": "hades", "top": 18.2, "eye": 16.7,
-		"color": Color(0.72, 0.5, 1.0), "hp": 550, "speed": 5.6, "h": 2.6, "r": 0.6, "head_r": 0.28,
-		"range": 11.0, "faith": 1750,
-		"fire": {"name": "Bident", "rate": 0.62, "dmg": 27, "speed": 38.0, "rad": 0.2, "splash": 1.5, "ammo": 12, "reload": 1.4, "text": "Twin bolts of soulfire that burst on impact."},
+		"color": Color(0.72, 0.5, 1.0), "hp": 650, "speed": 5.5, "h": 2.6, "r": 0.6, "head_r": 0.28,
+		"range": 11.0, "faith": 2300,
+		"fire": {"name": "Bident", "rate": 0.62, "dmg": 39.2, "speed": 38.0, "rad": 0.2, "splash": 1.5, "ammo": 12, "reload": 1.4, "text": "Twin bolts of soulfire that burst on impact."},
 		"alt": {"name": "Chains of Tartarus", "cd": 8.0, "text": "Chain the first foe you hit in place and drain them to mend yourself."},
 		"shift": {"name": "Helm of Darkness", "cd": 11.0, "text": "Vanish for three seconds and move faster. Attacking reveals you."},
 		"e": {"name": "Wall of Shades", "cd": 12.0, "text": "The dead gather around you: a ward of 75, plus 60 for each foe nearby."},
@@ -107,9 +117,9 @@ const DATA := {
 	},
 	"hyacinthus": {
 		"name": "Hyacinthus", "kind": "Hero", "role": "Damage", "title": "Prince of Sparta", "pantheon": "Greek", "model": "hyacinthus", "top": 13.0, "eye": 12.0,
-		"color": Color(0.66, 0.58, 1.0), "hp": 200, "speed": 6.3, "h": 1.95, "r": 0.42, "head_r": 0.25,
-		"range": 15.0, "faith": 1500,
-		"fire": {"name": "Discus", "rate": 0.62, "dmg": 55, "speed": 42.0, "rad": 0.24, "bounce": 2, "crit": 1.5, "text": "A bronze discus that bounces off walls twice, and hits 40% harder for each bounce."},
+		"color": Color(0.66, 0.58, 1.0), "hp": 225, "speed": 5.5, "h": 1.95, "r": 0.42, "head_r": 0.25,
+		"range": 15.0, "faith": 2100,
+		"fire": {"name": "Discus", "rate": 0.62, "dmg": 94.7, "speed": 42.0, "rad": 0.24, "bounce": 2, "crit": 2.0, "text": "A bronze discus that bounces off walls twice, and hits 40% harder for each bounce."},
 		"alt": {"name": "Apollo's Throw", "cd": 7.0, "text": "A blazing discus that cuts through foes, then comes back through them."},
 		"shift": {"name": "West Wind", "cd": 6.0, "text": "Zephyrus carries you wherever you look, even upward."},
 		"e": {"name": "Buried Bulb", "cd": 10.0, "text": "Plant a bulb. It bursts into bloom under the first foe to step on it: hurt and rooted."},
@@ -118,9 +128,9 @@ const DATA := {
 	},
 	"hun_batz": {
 		"name": "Hun Batz", "kind": "God", "role": "Damage", "title": "Howler Monkey Scribe", "pantheon": "Maya", "model": "hun_batz", "top": 11.6, "eye": 10.2,
-		"color": Color(0.35, 0.85, 0.6), "climb": 1.2, "leaps": 1, "hp": 225, "speed": 6.6, "h": 1.9, "r": 0.44, "head_r": 0.26,
-		"range": 9.0, "faith": 1500,
-		"fire": {"name": "Obsidian Chisels", "rate": 0.5, "dmg": 20, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
+		"color": Color(0.35, 0.85, 0.6), "climb": 1.2, "leaps": 1, "hp": 225, "speed": 6.0, "h": 1.9, "r": 0.44, "head_r": 0.26,
+		"range": 9.0, "faith": 2100,
+		"fire": {"name": "Obsidian Chisels", "rate": 0.6, "dmg": 32.9, "speed": 52.0, "rad": 0.14, "count": 3, "spread": 2.4, "life": 0.7, "crit": 2.0, "ammo": 12, "reload": 1.2, "text": "Three volcanic glass chisels in a tight fan."},
 		"alt": {"name": "Howl", "cd": 8.0, "text": "A howl heard for miles: hurts, shoves back and briefly stuns foes in front."},
 		"shift": {"name": "Vine Swing", "cd": 6.0, "text": "Swing to the spot you aim at."},
 		"e": {"name": "Ink Pot", "cd": 10.0, "text": "Splash foes with ink. Whoever is written in the codex takes 25% more damage for four seconds."},
@@ -129,9 +139,9 @@ const DATA := {
 	},
 	"camazotz": {
 		"name": "Camazotz", "kind": "Monster", "role": "Damage", "title": "Death Bat of Xibalba", "pantheon": "Maya", "model": "camazotz", "top": 12.5, "eye": 11.3,
-		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 6.2, "h": 1.95, "r": 0.44, "head_r": 0.26, "fly": 1.5,
-		"range": 12.0, "faith": 1550,
-		"fire": {"name": "Sacrificial Flints", "rate": 0.27, "dmg": 25, "speed": 54.0, "rad": 0.14, "crit": 1.5, "ammo": 18, "reload": 1.2, "text": "Fling stone knives, quick and straight."},
+		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 5.5, "h": 1.95, "r": 0.44, "head_r": 0.26, "fly": 1.5,
+		"range": 12.0, "faith": 2100,
+		"fire": {"name": "Sacrificial Flints", "rate": 0.27, "dmg": 36.5, "speed": 54.0, "rad": 0.14, "crit": 1.5, "ammo": 18, "reload": 1.2, "text": "Fling stone knives, quick and straight."},
 		"alt": {"name": "Blood Drink", "cd": 8.0, "text": "Swoop where you aim and bite the first foe you meet. You mend as much as you bite."},
 		"shift": {"name": "Take Wing", "cd": 7.0, "text": "Burst up into the air, with your wings rested."},
 		"e": {"name": "Echo Shriek", "cd": 12.0, "text": "A shriek that hurts and slows foes in front. For four seconds its echoes show you every foe through walls."},
@@ -140,9 +150,9 @@ const DATA := {
 	},
 	"persephone": {
 		"name": "Persephone", "kind": "God", "role": "Support", "title": "Queen of Two Worlds", "pantheon": "Greek", "model": "persephone", "top": 12.8, "eye": 11.7,
-		"color": Color(1.0, 0.62, 0.78), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.45, "head_r": 0.25,
-		"range": 14.0, "faith": 1550,
-		"fire": {"name": "Thorns", "rate": 0.24, "dmg": 15, "speed": 46.0, "rad": 0.14, "crit": 1.5, "ammo": 24, "reload": 1.3, "text": "A quick stream of thorns."},
+		"color": Color(1.0, 0.62, 0.78), "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.45, "head_r": 0.25,
+		"range": 14.0, "faith": 1700,
+		"fire": {"name": "Thorns", "rate": 0.24, "dmg": 26.3, "speed": 46.0, "rad": 0.14, "crit": 2.0, "ammo": 24, "reload": 1.3, "text": "A quick stream of thorns."},
 		"alt": {"name": "In Bloom", "cd": 0.0, "hold": true, "text": "Hold to wrap the friend you aim at in flowers, mending 90 health a second. Blows against them do 15% less, and you mend 30 a second yourself."},
 		"shift": {"name": "Pomegranate Seeds", "cd": 10.0, "text": "Leave a seed. Within eight seconds, press again: like it or not, you return to it, and mend 60."},
 		"e": {"name": "Grasping Roots", "cd": 11.0, "text": "Roots burst from the ground and hold foes in place. They are knee-high: a jump clears them."},
@@ -150,9 +160,9 @@ const DATA := {
 	},
 	"ah_puch": {
 		"name": "Ah Puch", "kind": "God", "role": "Support", "title": "Lord of Xibalba", "pantheon": "Maya", "model": "ah_puch", "top": 14.4, "eye": 12.9,
-		"color": Color(0.7, 0.88, 0.45), "hp": 225, "speed": 6.0, "h": 2.0, "r": 0.42, "head_r": 0.25,
-		"range": 13.0, "faith": 1500,
-		"fire": {"name": "Rot", "rate": 0.5, "dmg": 20, "speed": 34.0, "rad": 0.25, "ammo": 14, "reload": 1.3, "text": "Curses that keep rotting for four seconds. All the life your rot takes mends friends near you."},
+		"color": Color(0.7, 0.88, 0.45), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.42, "head_r": 0.25,
+		"range": 13.0, "faith": 1700,
+		"fire": {"name": "Rot", "rate": 0.5, "dmg": 60.5, "speed": 34.0, "rad": 0.25, "ammo": 14, "reload": 1.3, "text": "Curses that keep rotting for four seconds. All the life your rot takes mends friends near you."},
 		"alt": {"name": "Owl Messenger", "cd": 4.5, "text": "Send an owl of Xibalba to the friend you aim at. It mends 100 over two seconds."},
 		"shift": {"name": "Dance of Bones", "cd": 9.0, "text": "Whirl for just over a second: faster, and almost nothing can hurt you."},
 		"e": {"name": "Harvest", "cd": 10.0, "text": "Burst the rot on every foe in sight. Each burst hurts one foe and mends all friends near you."},
@@ -160,9 +170,9 @@ const DATA := {
 	},
 	"chang_e": {
 		"name": "Chang'e", "kind": "God", "role": "Damage", "title": "Lady of the Moon", "pantheon": "Chinese", "model": "chang_e", "top": 13.0, "eye": 12.0,
-		"color": Color(0.78, 0.84, 1.0), "hp": 225, "speed": 6.2, "h": 2.0, "r": 0.43, "head_r": 0.25,
-		"range": 15.0, "faith": 1500,
-		"fire": {"name": "Moon Crescents", "rate": 0.45, "dmg": 47, "speed": 46.0, "rad": 0.24, "life": 0.62, "crit": 1.5, "ammo": 12, "reload": 1.2, "text": "Slivers of moon. Each one leaves a petal of light where it comes down."},
+		"color": Color(0.78, 0.84, 1.0), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.43, "head_r": 0.25,
+		"range": 15.0, "faith": 2100,
+		"fire": {"name": "Moon Crescents", "rate": 0.5, "dmg": 79, "speed": 46.0, "rad": 0.24, "life": 0.62, "crit": 2.0, "ammo": 12, "reload": 1.2, "text": "Slivers of moon. Each one leaves a petal of light where it comes down."},
 		"alt": {"name": "Petals Return", "cd": 6.0, "text": "Every petal flies back to you, cutting through foes on the way. Three or more through one foe root them."},
 		"shift": {"name": "Weightless", "cd": 7.0, "text": "Leap high and drift for two seconds. Hold jump to rise."},
 		"e": {"name": "Elixir", "cd": 13.0, "text": "Drink: for four seconds you move and hit harder, and mend 40. If Hou Yi is near, he shares the cup."},
@@ -171,9 +181,9 @@ const DATA := {
 	},
 	"hou_yi": {
 		"name": "Hou Yi", "kind": "Hero", "role": "Tank", "title": "Who Shot Down Nine Suns", "pantheon": "Chinese", "model": "hou_yi", "top": 12.3, "eye": 11.2,
-		"color": Color(1.0, 0.6, 0.35), "hp": 500, "speed": 5.8, "h": 2.3, "r": 0.55, "head_r": 0.26,
-		"range": 12.0, "faith": 1700,
-		"fire": {"name": "Red Bow", "rate": 0.8, "dmg": 57, "speed": 60.0, "rad": 0.16, "grav": 4.0, "life": 2.0, "crit": 1.4, "text": "Heavy arrows, one after another."},
+		"color": Color(1.0, 0.6, 0.35), "hp": 575, "speed": 5.5, "h": 2.3, "r": 0.55, "head_r": 0.26,
+		"range": 12.0, "faith": 2300,
+		"fire": {"name": "Red Bow", "rate": 0.8, "dmg": 83.9, "speed": 60.0, "rad": 0.16, "grav": 4.0, "life": 2.0, "crit": 1.5, "text": "Heavy arrows, one after another."},
 		"alt": {"name": "Shelter from the Sun", "cd": 9.0, "text": "Ward yourself for 90 and friends around you for 45. Chang'e gets 100."},
 		"shift": {"name": "To Her Side", "cd": 8.0, "text": "Charge and toss foes into the air. Aim at Chang'e and you leap to her instead, from up to 35 m, warding you both."},
 		"e": {"name": "Shoot Down a Sun", "cd": 11.0, "text": "A sun drops where you aim. It hurts and stuns all the way down, so flying won't save them."},
@@ -182,9 +192,9 @@ const DATA := {
 	},
 	"patroclus": {
 		"name": "Patroclus", "kind": "Hero", "role": "Damage", "title": "Beloved of Achilles", "pantheon": "Greek", "model": "patroclus", "top": 12.7, "eye": 11.6,
-		"color": Color(0.5, 0.75, 1.0), "hp": 225, "speed": 6.3, "h": 2.0, "r": 0.45, "head_r": 0.25,
-		"range": 15.0, "faith": 1500,
-		"fire": {"name": "Javelins", "rate": 0.55, "dmg": 51, "speed": 58.0, "rad": 0.14, "grav": 4.0, "life": 2.0, "crit": 1.6, "ammo": 8, "reload": 1.2, "text": "Thrown hard and straight, with a slight drop."},
+		"color": Color(0.5, 0.75, 1.0), "hp": 225, "speed": 6.0, "h": 2.0, "r": 0.45, "head_r": 0.25,
+		"range": 15.0, "faith": 2100,
+		"fire": {"name": "Javelins", "rate": 0.55, "dmg": 74.5, "speed": 58.0, "rad": 0.14, "grav": 4.0, "life": 2.0, "crit": 1.6, "ammo": 8, "reload": 1.2, "text": "Thrown hard and straight, with a slight drop."},
 		"alt": {"name": "Shield Shove", "cd": 7.0, "text": "Slam your shield into foes in front: hurt, thrown back and stunned for a moment."},
 		"shift": {"name": "Chariot Charge", "cd": 8.0, "text": "Rush ahead, running down everyone in the way."},
 		"e": {"name": "Healer's Hands", "cd": 12.0, "text": "He learned from Chiron too: mend 90 for the friend you aim at, or for yourself."},
@@ -193,9 +203,9 @@ const DATA := {
 	},
 	"hephaestus": {
 		"name": "Hephaestus", "kind": "God", "role": "Damage", "title": "Smith of the Gods", "pantheon": "Greek", "model": "hephaestus", "top": 12.8, "eye": 11.6,
-		"color": Color(1.0, 0.55, 0.25), "hp": 250, "speed": 5.7, "h": 2.15, "r": 0.52, "head_r": 0.27,
-		"range": 13.0, "faith": 1550,
-		"fire": {"name": "Molten Slag", "rate": 0.54, "dmg": 41, "speed": 40.0, "rad": 0.22, "grav": 11.0, "life": 3.0, "splash": 2.6, "splash_dmg": 31.0, "ammo": 9, "reload": 1.4, "text": "Lob gobs of hot metal that burst where they land."},
+		"color": Color(1.0, 0.55, 0.25), "hp": 250, "speed": 5.5, "h": 2.15, "r": 0.52, "head_r": 0.27,
+		"range": 13.0, "faith": 2100,
+		"fire": {"name": "Molten Slag", "rate": 0.6, "dmg": 75.8, "speed": 40.0, "rad": 0.22, "grav": 11.0, "life": 3.0, "splash": 2.6, "splash_dmg": 31.0, "ammo": 9, "reload": 1.4, "text": "Lob gobs of hot metal that burst where they land."},
 		"alt": {"name": "Hammer Blow", "cd": 5.0, "text": "A wide swing that sends foes flying. Hit your sentry and it mends 90."},
 		"shift": {"name": "Golden Handmaids", "cd": 10.0, "text": "Your handmaids hold you up: a ward of 75, and faster for two seconds."},
 		"e": {"name": "Bronze Sentry", "cd": 12.0, "text": "Set down a bronze sentry that shoots at foes. It stands until it is broken."},
@@ -203,9 +213,9 @@ const DATA := {
 	},
 	"ne_zha": {
 		"name": "Ne Zha", "kind": "God", "role": "Damage", "title": "The Lotus Prince", "pantheon": "Chinese", "model": "ne_zha", "top": 11.9, "eye": 10.5,
-		"color": Color(1.0, 0.45, 0.4), "hp": 250, "speed": 6.6, "h": 1.8, "r": 0.42, "head_r": 0.25, "leaps": 1,
-		"range": 3.2, "faith": 1500,
-		"fire": {"name": "Fire-Tipped Spear", "rate": 0.38, "dmg": 42, "reach": 4.6, "cone": 34.0, "text": "Quick thrusts. Every third one looses a tongue of fire."},
+		"color": Color(1.0, 0.45, 0.4), "hp": 250, "speed": 6.0, "h": 1.8, "r": 0.42, "head_r": 0.25, "leaps": 1,
+		"range": 3.2, "faith": 2100,
+		"fire": {"name": "Fire-Tipped Spear", "rate": 0.38, "dmg": 61.3, "reach": 4.6, "cone": 34.0, "text": "Quick thrusts. Every third one looses a tongue of fire."},
 		"alt": {"name": "Universe Ring", "cd": 7.0, "text": "Throw the ring through foes. It slows them, and cuts them again on its way back."},
 		"shift": {"name": "Wind-Fire Wheels", "cd": 8.0, "text": "The wheels blaze: much faster for two and a half seconds."},
 		"e": {"name": "Red Sash", "cd": 11.0, "text": "The sash flies out and binds the first foe it touches."},
@@ -214,9 +224,9 @@ const DATA := {
 	},
 	"set": {
 		"name": "Set", "kind": "God", "role": "Damage", "title": "Lord of the Red Land", "pantheon": "Egyptian", "model": "set", "top": 13.8, "eye": 13.0,
-		"color": Color(0.95, 0.4, 0.25), "hp": 250, "speed": 6.2, "h": 2.15, "r": 0.47, "head_r": 0.26,
-		"range": 6.0, "faith": 1550,
-		"fire": {"name": "Sandblast", "rate": 0.83, "dmg": 12, "speed": 48.0, "rad": 0.16, "count": 7, "spread": 2.3, "life": 0.38, "crit": 1.4, "ammo": 6, "reload": 1.3, "text": "A blast of glassy sand. Deadly up close."},
+		"color": Color(0.95, 0.4, 0.25), "hp": 250, "speed": 5.5, "h": 2.15, "r": 0.47, "head_r": 0.26,
+		"range": 6.0, "faith": 2100,
+		"fire": {"name": "Sandblast", "rate": 0.83, "dmg": 17.6, "speed": 48.0, "rad": 0.16, "count": 7, "spread": 2.3, "life": 0.38, "crit": 1.4, "ammo": 6, "reload": 1.3, "text": "A blast of glassy sand. Deadly up close."},
 		"alt": {"name": "Red Step", "cd": 8.0, "text": "Step out of the sand behind the foe you aim at."},
 		"shift": {"name": "Become the Storm", "cd": 10.0, "text": "For a second you are only sand: fast, and nothing can touch you."},
 		"e": {"name": "Khamsin", "cd": 12.0, "text": "A pillar of sand, eight metres tall: foes in it are slowed and scoured, even in the air."},
@@ -224,9 +234,9 @@ const DATA := {
 	},
 	"ra": {
 		"name": "Ra", "kind": "God", "role": "Damage", "title": "The Sun at Noon", "pantheon": "Egyptian", "model": "ra", "top": 13.4, "eye": 12.5,
-		"color": Color(1.0, 0.82, 0.35), "hp": 250, "speed": 5.9, "h": 2.3, "r": 0.45, "head_r": 0.25,
-		"range": 15.0, "faith": 1600,
-		"fire": {"name": "Noon Ray", "rate": 0.1, "dmg": 8.0, "most": 13.5, "beam": 23.0, "ammo": 80, "reload": 1.6, "text": "A ray that burns hotter the longer you hold it on one foe."},
+		"color": Color(1.0, 0.82, 0.35), "hp": 250, "speed": 5.5, "h": 2.3, "r": 0.45, "head_r": 0.25,
+		"range": 15.0, "faith": 2100,
+		"fire": {"name": "Noon Ray", "rate": 0.1, "dmg": 11.6, "most": 23.2, "beam": 23.0, "ammo": 80, "reload": 1.6, "text": "A ray that burns hotter the longer you hold it on one foe."},
 		"alt": {"name": "Solar Flare", "cd": 8.0, "text": "A flash of light: foes in front are burned and slowed."},
 		"shift": {"name": "Day Barque", "cd": 9.0, "text": "Board the sun's boat: fly freely for three seconds."},
 		"e": {"name": "Pillar of Noon", "cd": 10.0, "text": "Noon falls on the place you aim, then the ground keeps burning."},
@@ -234,9 +244,9 @@ const DATA := {
 	},
 	"freya": {
 		"name": "Freya", "kind": "God", "role": "Damage", "title": "Chooser of the Slain", "pantheon": "Norse", "model": "freya", "top": 13.1, "eye": 12.1,
-		"color": Color(1.0, 0.75, 0.4), "hp": 200, "speed": 6.2, "h": 2.05, "r": 0.44, "head_r": 0.25,
-		"range": 16.0, "faith": 1500,
-		"fire": {"name": "Seidr Darts", "rate": 0.62, "dmg": 18, "speed": 64.0, "rad": 0.14, "crit": 1.6, "burst": 3, "ammo": 24, "reload": 1.3, "text": "Three darts in quick succession."},
+		"color": Color(1.0, 0.75, 0.4), "hp": 200, "speed": 5.5, "h": 2.05, "r": 0.44, "head_r": 0.25,
+		"range": 16.0, "faith": 2100,
+		"fire": {"name": "Seidr Darts", "rate": 0.62, "dmg": 26.3, "speed": 64.0, "rad": 0.14, "crit": 1.6, "burst": 3, "ammo": 24, "reload": 1.3, "text": "Three darts in quick succession."},
 		"alt": {"name": "Brisingamen", "cd": 8.0, "text": "Five sparks from the necklace, each finding its own foe."},
 		"shift": {"name": "Falcon Cloak", "cd": 8.0, "text": "Leap into the air and fly for two seconds."},
 		"e": {"name": "Her Two Cats", "cd": 12.0, "text": "Send her cats after foes. Whoever they pounce on is held in place."},
@@ -244,9 +254,9 @@ const DATA := {
 	},
 	"loki": {
 		"name": "Loki", "kind": "God", "role": "Damage", "title": "The Trickster", "pantheon": "Norse", "model": "loki", "top": 13.5, "eye": 12.5,
-		"color": Color(0.6, 0.95, 0.5), "hp": 225, "speed": 6.6, "h": 1.95, "r": 0.42, "head_r": 0.25,
-		"range": 2.6, "faith": 1500,
-		"fire": {"name": "Twin Knives", "rate": 0.38, "dmg": 41, "reach": 3.8, "cone": 60.0, "back": 1.7, "text": "Quick cuts, 70% deeper from behind."},
+		"color": Color(0.6, 0.95, 0.5), "hp": 225, "speed": 6.0, "h": 1.95, "r": 0.42, "head_r": 0.25,
+		"range": 2.6, "faith": 2100,
+		"fire": {"name": "Twin Knives", "rate": 0.4, "dmg": 74, "reach": 3.8, "cone": 60.0, "back": 1.7, "text": "Quick cuts, 70% deeper from behind."},
 		"alt": {"name": "Double", "cd": 9.0, "text": "A second you walks off where you aim. Break it and it bursts."},
 		"shift": {"name": "Not Here", "cd": 10.0, "text": "Vanish for two and a half seconds and move faster. Attacking reveals you."},
 		"e": {"name": "Trade Places", "cd": 6.0, "text": "Swap places with your double. With no double about, throw a fan of knives."},
@@ -254,9 +264,9 @@ const DATA := {
 	},
 	"thor": {
 		"name": "Thor", "kind": "God", "role": "Damage", "title": "The Thunderer", "pantheon": "Norse", "model": "thor", "top": 13.4, "eye": 12.3,
-		"color": Color(0.6, 0.85, 1.0), "hp": 300, "speed": 6.1, "h": 2.2, "r": 0.52, "head_r": 0.27,
-		"range": 2.9, "faith": 1550,
-		"fire": {"name": "Mjolnir", "rate": 0.6, "dmg": 58, "reach": 3.9, "cone": 80.0, "knock": 2.0, "text": "Broad swings that hit everyone in front."},
+		"color": Color(0.6, 0.85, 1.0), "hp": 300, "speed": 5.5, "h": 2.2, "r": 0.52, "head_r": 0.27,
+		"range": 2.9, "faith": 2100,
+		"fire": {"name": "Mjolnir", "rate": 0.6, "dmg": 84.7, "reach": 3.9, "cone": 80.0, "knock": 2.0, "text": "Broad swings that hit everyone in front."},
 		"alt": {"name": "Hurl the Hammer", "cd": 5.0, "text": "Throw it through foes. It always comes back, hitting them again."},
 		"shift": {"name": "Hammer Flight", "cd": 8.0, "text": "Let the hammer pull you wherever you aim."},
 		"e": {"name": "Thunderclap", "cd": 11.0, "text": "Strike the ground: foes around you are hurt and stunned."},
@@ -264,9 +274,9 @@ const DATA := {
 	},
 	"horus": {
 		"name": "Horus", "kind": "God", "role": "Tank", "title": "The Falcon King", "pantheon": "Egyptian", "model": "horus", "top": 13.3, "eye": 12.4,
-		"color": Color(1.0, 0.8, 0.35), "hp": 500, "speed": 6.0, "h": 2.4, "r": 0.58, "head_r": 0.27,
-		"range": 8.0, "faith": 1700,
-		"fire": {"name": "Sun Feathers", "rate": 0.6, "dmg": 17, "speed": 48.0, "rad": 0.16, "count": 3, "spread": 2.6, "life": 0.6, "crit": 1.4, "ammo": 12, "reload": 1.3, "text": "Three gold feathers at a time."},
+		"color": Color(1.0, 0.8, 0.35), "hp": 575, "speed": 5.5, "h": 2.4, "r": 0.58, "head_r": 0.27,
+		"range": 8.0, "faith": 2300,
+		"fire": {"name": "Sun Feathers", "rate": 0.6, "dmg": 26.1, "speed": 48.0, "rad": 0.16, "count": 3, "spread": 2.6, "life": 0.6, "crit": 1.5, "ammo": 12, "reload": 1.3, "text": "Three gold feathers at a time."},
 		"alt": {"name": "Winged Disc", "cd": 0.0, "hold": true, "block": 280.0, "text": "Hold to block attacks from the front. The disc mends when lowered."},
 		"shift": {"name": "Falcon Dive", "cd": 8.0, "text": "Leap up, then come down hard: foes on the ground nearby are hurt and thrown."},
 		"e": {"name": "Eye of Horus", "cd": 12.0, "text": "Ward friends around you for 60 and yourself for 90. For four seconds you see foes through walls."},
@@ -274,9 +284,9 @@ const DATA := {
 	},
 	"khepri": {
 		"name": "Khepri", "kind": "God", "role": "Support", "title": "The Sun Reborn", "pantheon": "Egyptian", "model": "khepri", "top": 14.1, "eye": 12.7,
-		"color": Color(0.45, 0.9, 0.8), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.45, "head_r": 0.27,
-		"range": 14.0, "faith": 1500,
-		"fire": {"name": "Dawn Orbs", "rate": 0.34, "dmg": 25, "speed": 42.0, "rad": 0.24, "life": 1.2, "ammo": 18, "reload": 1.3, "text": "Small suns. All the harm they do mends the friend near you who needs it most."},
+		"color": Color(0.45, 0.9, 0.8), "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.45, "head_r": 0.27,
+		"range": 14.0, "faith": 1700,
+		"fire": {"name": "Dawn Orbs", "rate": 0.36, "dmg": 42.1, "speed": 42.0, "rad": 0.24, "life": 1.2, "ammo": 18, "reload": 1.3, "text": "Small suns. All the harm they do mends the friend near you who needs it most."},
 		"alt": {"name": "Scarab", "cd": 5.5, "text": "Send a scarab to the friend you aim at. It mends 100 over two seconds."},
 		"shift": {"name": "Wing Cases", "cd": 8.0, "text": "Burst into the air, harder to hurt for a second."},
 		"e": {"name": "Roll the Sun", "cd": 10.0, "text": "Roll a sun along the ground: it burns foes and mends friends 80 as it passes through."},
@@ -284,9 +294,9 @@ const DATA := {
 	},
 	"arachne": {
 		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 11.6, "eye": 10.5,
-		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 2.4, "cling": 4.0,
-		"range": 13.0, "faith": 1500,
-		"fire": {"name": "Silk Needles", "rate": 0.2, "dmg": 13, "speed": 52.0, "rad": 0.13, "spread": 0.8, "crit": 1.5, "ammo": 28, "reload": 1.3, "text": "A quick stream of needles. Their harm mends whoever you hold on a thread."},
+		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 2.4, "cling": 4.0,
+		"range": 13.0, "faith": 1700,
+		"fire": {"name": "Silk Needles", "rate": 0.2, "dmg": 19, "speed": 52.0, "rad": 0.13, "spread": 0.8, "crit": 1.5, "ammo": 28, "reload": 1.3, "text": "A quick stream of needles. Their harm mends whoever you hold on a thread."},
 		"alt": {"name": "Mending Thread", "cd": 5.0, "text": "Tie a thread to the friend you aim at: 55 health a second for four seconds, while you stay within 20 m."},
 		"shift": {"name": "Silk Swing", "cd": 7.0, "text": "Swing to the spot you aim at."},
 		"e": {"name": "Web", "cd": 12.0, "text": "Spin a web on the ground: foes are slowed, friends mend. Foes can jump over it."},
@@ -295,9 +305,9 @@ const DATA := {
 	},
 	"xochipilli": {
 		"name": "Xochipilli", "kind": "God", "role": "Support", "title": "Prince of Flowers", "pantheon": "Mexica", "model": "xochipilli", "top": 12.7, "eye": 11.7,
-		"color": Color(1.0, 0.5, 0.7), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.45, "head_r": 0.25,
-		"range": 14.0, "faith": 1500,
-		"fire": {"name": "Blossoms", "rate": 0.4, "dmg": 25, "heal": 27, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Flowers that curve to their mark: mend friends, hurt foes."},
+		"color": Color(1.0, 0.5, 0.7), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.45, "head_r": 0.25,
+		"range": 14.0, "faith": 1700,
+		"fire": {"name": "Blossoms", "rate": 0.4, "dmg": 39.5, "heal": 27, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Flowers that curve to their mark: mend friends, hurt foes."},
 		"alt": {"name": "Flower Song", "cd": 6.0, "text": "Sing: friends around you mend 60 and move faster."},
 		"shift": {"name": "Dance", "cd": 8.0, "text": "Whirl away: faster, and much harder to hurt."},
 		"e": {"name": "Sacred Mushroom", "cd": 12.0, "text": "Toss spores. Foes in the burst see visions: slowed, and taking 25% more damage."},
@@ -305,9 +315,9 @@ const DATA := {
 	},
 	"charon": {
 		"name": "Charon", "kind": "God", "role": "Support", "title": "Ferryman of the Dead", "pantheon": "Greek", "model": "charon", "top": 12.1, "eye": 11.1,
-		"color": Color(0.5, 0.9, 0.8), "hp": 250, "speed": 5.8, "h": 2.05, "r": 0.5, "head_r": 0.25, "fly": 2.2,
-		"range": 13.0, "faith": 1500,
-		"fire": {"name": "Obols", "rate": 0.36, "dmg": 30, "heal": 36, "speed": 44.0, "rad": 0.3, "ammo": 18, "reload": 1.3, "text": "Flung coins: a toll for foes, change for friends."},
+		"color": Color(0.5, 0.9, 0.8), "hp": 250, "speed": 5.5, "h": 2.05, "r": 0.5, "head_r": 0.25, "fly": 2.2,
+		"range": 13.0, "faith": 1700,
+		"fire": {"name": "Obols", "rate": 0.36, "dmg": 39.5, "heal": 36, "speed": 44.0, "rad": 0.3, "ammo": 18, "reload": 1.3, "text": "Flung coins: a toll for foes, change for friends."},
 		"alt": {"name": "Ferry", "cd": 3.0, "text": "Take the friend you aim at aboard, for up to eight seconds. They ride behind you, mending and harder to hurt, and can still fight. Press again to set them down; they can jump off."},
 		"shift": {"name": "River Current", "cd": 8.0, "text": "The current carries you, and your passenger, the way you are moving."},
 		"e": {"name": "River Mist", "cd": 11.0, "text": "Low mist from the Styx: friends in it mend, foes are slowed."},
@@ -317,9 +327,9 @@ const DATA := {
 	# ---- those who love high ground
 	"heimdall": {
 		"name": "Heimdall", "kind": "God", "role": "Tank", "title": "Watchman of the Gods", "pantheon": "Norse", "model": "heimdall", "top": 12.7, "eye": 11.6,
-		"color": Color(1.0, 0.9, 0.6), "hp": 550, "speed": 5.8, "h": 2.25, "r": 0.6, "head_r": 0.27,
-		"range": 3.2, "faith": 1500,
-		"fire": {"name": "Man-Head", "rate": 0.72, "dmg": 70, "reach": 4.2, "cone": 95.0, "text": "Broad sweeps of a sword as long as he is."},
+		"color": Color(1.0, 0.9, 0.6), "hp": 625, "speed": 5.5, "h": 2.25, "r": 0.6, "head_r": 0.27,
+		"range": 3.2, "faith": 2300,
+		"fire": {"name": "Man-Head", "rate": 0.72, "dmg": 81.8, "reach": 4.2, "cone": 95.0, "text": "Broad sweeps of a sword as long as he is."},
 		"alt": {"name": "Watchman's Ward", "cd": 10.0, "text": "A dome of light for four seconds: friends inside are much harder to hurt."},
 		"shift": {"name": "Bifrost", "cd": 11.0, "text": "Lay a rainbow bridge to the ledge or floor you aim at, up to 20 m. It stands for eight seconds, and friends on it run faster. Foes can't walk on it."},
 		"e": {"name": "Horn Blast", "cd": 9.0, "text": "A blast of sound that hurls foes away. Best used near a ledge."},
@@ -328,9 +338,9 @@ const DATA := {
 	},
 	"sun_wukong": {
 		"name": "Sun Wukong", "kind": "God", "role": "Damage", "title": "Great Sage Equal to Heaven", "pantheon": "Chinese", "model": "sun_wukong", "top": 12.7, "eye": 11.4,
-		"color": Color(1.0, 0.7, 0.3), "hp": 250, "speed": 6.5, "h": 1.9, "r": 0.45, "head_r": 0.26,
-		"range": 4.6, "faith": 1450,
-		"fire": {"name": "As-You-Will Staff", "rate": 0.45, "dmg": 49, "reach": 6.0, "cone": 38.0, "text": "The staff shoots out to twice its length and hits everyone in line."},
+		"color": Color(1.0, 0.7, 0.3), "hp": 250, "speed": 6.0, "h": 1.9, "r": 0.45, "head_r": 0.26,
+		"range": 4.6, "faith": 2100,
+		"fire": {"name": "As-You-Will Staff", "rate": 0.45, "dmg": 71.6, "reach": 6.0, "cone": 38.0, "text": "The staff shoots out to twice its length and hits everyone in line."},
 		"alt": {"name": "Pillar of the Sea", "cd": 7.0, "text": "The staff grows under you and flings you up and forward. See where you land."},
 		"shift": {"name": "Somersault Cloud", "cd": 9.0, "text": "Somersault up and call a cloud under your feet. It holds you and your friends in the air for seven seconds. Foes fall through."},
 		"e": {"name": "Whirling Staff", "cd": 9.0, "text": "Spin the staff for a second and a half: hits everyone around you, and you are harder to hurt."},
@@ -339,9 +349,9 @@ const DATA := {
 	},
 	"quetzalcoatl": {
 		"name": "Quetzalcoatl", "kind": "God", "role": "Support", "title": "The Feathered Serpent", "pantheon": "Mexica", "model": "quetzalcoatl", "top": 13.0, "eye": 11.9,
-		"color": Color(0.35, 0.95, 0.75), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.46, "head_r": 0.25, "fly": 1.4, "high": 1.25,
-		"range": 14.0, "faith": 1500,
-		"fire": {"name": "Green Plumes", "rate": 0.4, "dmg": 25, "heal": 27, "speed": 36.0, "rad": 0.3, "homing": 3.0, "ammo": 16, "reload": 1.3, "text": "Feathers that mend friends and cut foes."},
+		"color": Color(0.35, 0.95, 0.75), "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.46, "head_r": 0.25, "fly": 1.4, "high": 1.25,
+		"range": 14.0, "faith": 1700,
+		"fire": {"name": "Green Plumes", "rate": 0.4, "dmg": 36.5, "heal": 27, "speed": 36.0, "rad": 0.3, "homing": 3.0, "ammo": 16, "reload": 1.3, "text": "Feathers that mend friends and cut foes."},
 		"alt": {"name": "Lifted by the Wind", "cd": 7.0, "text": "Mend a friend by 70 and let them fly for 2.5 seconds."},
 		"shift": {"name": "Coil of Air", "cd": 8.0, "text": "Shoot upward and hang on the wind for a moment."},
 		"e": {"name": "Breath of Ehecatl", "cd": 13.0, "text": "A pillar of wind that lifts and mends friends. Foes are tossed once."},
@@ -357,10 +367,10 @@ const SLOTS := ["alt", "shift", "e"]
 
 const PAIRS := {"chang_e": "hou_yi", "hou_yi": "chang_e", "patroclus": "achilles", "achilles": "patroclus"}
 static func draw(role: String, n: int, taken: Array) -> Array:   # bots for one side; those who love someone there often come too
-	var pool := ORDER.filter(func(h): return DATA[h].role == role and not h in taken); pool.shuffle()
+	var from := pool(); var pool_ := from.filter(func(h): return DATA[h].role == role and not h in taken); pool_.shuffle()
 	for h in taken:
-		if PAIRS.has(h) and PAIRS[h] in pool and randf() < 0.6: pool.erase(PAIRS[h]); pool.push_front(PAIRS[h])
-	return pool.slice(0, n)
+		if PAIRS.has(h) and PAIRS[h] in pool_ and randf() < 0.6: pool_.erase(PAIRS[h]); pool_.push_front(PAIRS[h])
+	return pool_.slice(0, n)
 
 static func get_data(id: String) -> Dictionary:
 	return DATA[id]

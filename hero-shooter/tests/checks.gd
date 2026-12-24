@@ -232,7 +232,7 @@ func heights() -> void:   # clouds, rainbows, the wind, and blows from above
 	if s:
 		b.global_position = s.global_position + Vector3(0.8, 1.0, 0); b.velocity = Vector3.ZERO; await ticks(40); ok("a friend can stand there too", b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
 		foe.global_position = s.global_position + Vector3(-0.8, 0.5, 0); foe.velocity = Vector3.ZERO; await ticks(60); ok("a foe falls through", foe.global_position.y < s.global_position.y - 1.0)
-		b.global_position = s.global_position + Vector3(0.5, -2.0, 0); b.velocity = Vector3.UP * 11.0; b.grounded = false; await ticks(60); ok("and you can jump up through it: %s" % [(b.global_position - s.global_position).snapped(Vector3.ONE * 0.01) if is_instance_valid(s) else "gone"], b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
+		b.global_position = s.global_position + Vector3(0.5, -2.0, 0); b.velocity = Vector3.UP * 9.6; b.grounded = false; await ticks(75); ok("and you can jump up through it: %s" % [(b.global_position - s.global_position).snapped(Vector3.ONE * 0.01) if is_instance_valid(s) else "gone"], b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
 		var was := foe.hp; foe.global_position = a.global_position * Vector3(1, 0, 1) + Vector3(1, foe.global_position.y, 0); s.life = 0.0; await ticks(70)
 		ok("he lands on them hard: %.0f" % (was - foe.hp), was - foe.hp > 20.0 and m.steps.is_empty())
 	a.global_position = m.arena.points[0]; await ticks(20); y0 = a.global_position.y; var top := 0.0; await tap(a, "alt")

@@ -17,8 +17,8 @@ signal shaken(at: Vector3, power: float)
 
 enum {READY, PLAY, OVER, BREAK}
 const TEAM_NAMES := ["Storm", "Shade"]
-const RESPAWN := 8.0
-const PACE := 0.74               # all damage is multiplied by this: lower = longer fights
+const RESPAWN := 10.0
+const PACE := 0.76               # all damage is multiplied by this: lower = longer fights
 const TAKE := [8.0, 5.0, 4.0]    # seconds to take an altar with 1, 2, 3+ fighters
 const RULES := {
 	"koth": {"name": "King of the Hill", "goal": 2, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 1.2, "quick": 1.0, "text": "One altar. Hold it to 100%. Win two rounds."},

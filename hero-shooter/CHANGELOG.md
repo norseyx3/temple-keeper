@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.22.0 (2026-12-24 08:39 UTC): Sixteen
+A cast of sixteen gets all the polish from here on. Tanks: Hades, Achilles, Hou Yi, Horus. Damage: Hyacinthus, Hun Batz, Atalanta, Zeus, Hephaestus, Loki, Chang'e. Support: Persephone, Ah Puch, Charon, Xochipilli, Khepri. The other sixteen are kept: "Fighters: All 32" on the pick screen brings them back.
+The pace now follows Overwatch. Everyone runs at 5.5 metres a second (Hun Batz, Atalanta and Loki at 6), and jumps are lower and quicker. Slides, flings, hops and wall kicks stay.
+Main attacks hit harder and abilities matter a little less, so aim decides more fights.
+You start to recover five seconds after being hurt (support after two and a half), at 20 health a second.
+Every role has a gift: whoever a damage fighter wounds heals 30% less for three seconds, tanks are shoved less and take less from blows to the head, and hitting tanks fills ultimates more slowly. F1 and the pick screen say so.
+Coming back takes ten seconds. The quick melee reaches 2.5 metres, once a second. Ambrosia returns after ten seconds.
+Bots gather before they go in, and walk away from a fight that is already lost.
+
 ## v0.21.0 (2026-12-24 08:30 UTC): In your hands
 - **Bows work like bows in your own hands:** Atalanta and Hou Yi raise the bow, put an arrow on the string, and the string bends back with your hand as you draw. Letting go snaps the string straight and leaves it humming. The bow leans clear of the crosshair
 - **Your shots leave the weapon.** Before, every shot appeared beside you as a block that covered a quarter of the screen for a moment. Now it starts at the tip of the staff, trident or harp and flies to where you aim. Aim and damage are the same

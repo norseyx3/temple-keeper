@@ -45,6 +45,7 @@ func eyes() -> Vector3: return f.head_pos()
 
 func _physics_process(dt: float) -> void:
 	if not f.alive: foe = null; way = PackedVector3Array(); way_for = -1; return
+	if not f.alive: gather = 0.0
 	think -= dt
 	if think <= 0.0:
 		think = 0.18 + rng.randf() * 0.08
@@ -116,9 +117,14 @@ func _choose() -> void:
 	# wait for friends rather than trickle in one by one
 	var up := m.friends(f.team).size(); var them := m.foes(f.team).size()
 	var far := f.global_position.distance_to(at)
-	if up <= 2 and them >= 4 and far > 18.0 and not m.overtime and m.score[1 - f.team] < 85.0 and gather < 9.0:
+	var near_me := 0   # friends who are with me, or further ahead
+	for o in m.friends(f.team):
+		if o != f and (o.global_position.distance_to(f.global_position) < 12.0 or o.global_position.distance_to(at) < far): near_me += 1
+	if far > 18.0 and gather < 10.0 and not m.overtime and m.open and m.score[1 - f.team] < 90.0 and them > 1 and (near_me < 2 or up <= 2 and them >= 4):
 		gather += think; goal = f.global_position; return
-	if far < 12.0 or up >= 4: gather = 0.0
+	# a lost fight: two or fewer against four. Walk away together instead of dying one by one
+	if up <= 2 and them >= 4 and far < 18.0 and lvl > 0 and not m.overtime and m.score[1 - f.team] < 90.0 and f.cmd.fire == false: goal = m.post(f); return
+	if far < 12.0: gather = 0.0
 	goal = post
 	if m.mode == "siege" and _siege(at, far): return
 	match f.d.role:

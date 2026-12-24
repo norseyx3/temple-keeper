@@ -10,7 +10,7 @@ func _physics_process(dt: float) -> bool:
 		m = Match.new(); root.add_child(m); var who := []; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else Time.get_ticks_usec())
 		for team in 2:
 			for role in Heroes.NEED:
-				var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role); pool.shuffle()
+				var pool := Heroes.pool().filter(func(h): return Heroes.DATA[h].role == role); pool.shuffle()
 				for i in Heroes.NEED[role]: who.append([pool[i], team, "x"])
 		m.start(who, -1, 1, "siege"); m.notice.connect(func(s, _t): print("      ", s)); return false
 	for f in m.fighters:   # an attacker who stands still for 15 seconds is stuck

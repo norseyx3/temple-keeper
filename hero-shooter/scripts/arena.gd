@@ -632,6 +632,6 @@ func _physics_process(dt: float) -> void:
 		if match_.remote: continue
 		for f in match_.fighters:
 			if f.alive and f.hp < f.max_hp - 1.0 and f.global_position.distance_to(k.at) < 1.4:
-				f.set_meta("cup", true); f.heal(k.amount); k.cd = 12.0; k.cup.visible = false; Net.sure("pack", [packs.find(k)])
+				f.set_meta("cup", true); f.heal(k.amount); k.cd = 10.0; k.cup.visible = false; Net.sure("pack", [packs.find(k)])
 				Fx.heal(match_, f.center()); Sfx.at(match_, "heal", f.global_position)
 				break

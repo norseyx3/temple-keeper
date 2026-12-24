@@ -26,7 +26,7 @@ func roster() -> Array:
 	var out := []
 	for t in 2:
 		for role in Heroes.NEED:
-			var pool := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role)
+			var pool := Heroes.pool().filter(func(h): return Heroes.DATA[h].role == role)
 			pool.shuffle()
 			for h in OS.get_environment("SIM_WITH").split(",", false):   # these play in every match, on both sides
 				if h in pool: pool.erase(h); pool.push_front(h)

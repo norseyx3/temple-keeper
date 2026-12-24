@@ -128,6 +128,6 @@ func _room() -> void:
 func _switch(mine: Dictionary) -> void:   # keep the hero if it is free over there, else the nearest thing
 	var id := multiplayer.get_unique_id(); var t: int = 1 - mine.team
 	var role: String = Heroes.DATA[mine.hero].role
-	var order := [mine.hero] + Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == role) + Heroes.ORDER
+	var order := [mine.hero] + Heroes.pool().filter(func(h): return Heroes.DATA[h].role == role) + Heroes.ORDER
 	for h in order: if net.fits(id, t, h): net.ask(t, h); return
 	note.text = "That side is full."
