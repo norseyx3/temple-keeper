@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.359: Help matches the tabs (iteration)
+- F1 help now matches the tabbed panel: research, the next raid's foresight, the wage bill and prayer answers are all in the Temple tab (it said "the Rooms tab" or "the side panel"). The leftover "Forge (K)" key is gone too.
+
 ## v0.4.358: Advisor tips without old keys (iteration)
 - Advisor tips no longer mention keys that rooms, traps and powers don't have any more. One tip still read "Gorgon's Gaze (Y, ...)" and "Rolling Boulder ([)", which the clean-up missed. The trap tip now points to the Traps tab, and the Summon tip to the Powers tab.
 
