@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.46.0 (2026-12-24 18:38 UTC): High Country
+- The mountains behind the maps are real ranges now: ridges, layered cliffs, gullies in shadow and clean snow lines, each in its map's own colours. Meadow, sand and snow lie on the low ground.
+- Beams of light, such as Hou Yi's falling suns and the threads of healing, are round and glowing instead of plain blocks.
+
 ## v0.45.0 (2026-12-24 18:25 UTC): In Good Hands
 - The hands you see on your own screen are new: four fingers closed round the weapon, a thumb, knuckles and creases. Hun Batz's are furry, Ah Puch's are bone and Hephaestus wears his gloves.
 - They turn to fit what they hold: upright for staffs, along the shaft for spears, round the grip for bows and knives.

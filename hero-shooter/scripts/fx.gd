@@ -68,7 +68,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
 	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0))
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
-	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh)
+	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
 	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
 
@@ -385,9 +385,14 @@ static func _beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs :
 	if off or a.distance_to(b) < 0.1: return
 	var eye := m.get_viewport().get_camera_3d()   # a line that starts at your own hand begins a little way out and thinner
 	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 1.6: a += (b - a).normalized() * 1.3; w *= 0.5
-	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
+	var n := _ray(c, w, a.distance_to(b)); m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
 	_fade(n, secs, Vector3(0.15, 0.15, 1))   # it thins out rather than blinking off
+static var _rays := {}
+static func _ray(c: Color, w: float, long: float) -> Node3D:   # a round streak of light along Z: white-hot in the middle, soft at its edges and ends
+	var n := Node3D.new(); var mi := MeshInstance3D.new(); n.add_child(mi)
+	if not _rays.has("mesh"): var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 1.0; k.height = 1.0; k.radial_segments = 14; k.rings = 1; k.cap_top = false; k.cap_bottom = false; _rays.mesh = k
+	if not _rays.has(c): var q := ShaderMaterial.new(); q.shader = _shader("ray", RAY); q.set_shader_parameter("col", c); _rays[c] = q
+	mi.mesh = _rays.mesh; mi.material_override = _rays[c]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.rotation.x = PI * 0.5; mi.scale = Vector3(w * 0.8, long, w * 0.8); return n
 static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
 	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
@@ -472,6 +477,10 @@ const SHAFT := "shader_type spatial; render_mode unshaded, cull_disabled, blend_
 uniform vec4 col : source_color;
 void fragment(){ float in_ = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0); float run = 0.75 + 0.25 * sin(UV.x * 44.0 + sin(UV.y * 9.0 - TIME * 14.0) * 1.5);
  ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * in_); ALPHA = in_ * run * 0.34 * smoothstep(0.0, 0.5, UV.y) * smoothstep(1.0, 0.93, UV.y); }"   # brightest through the middle, soft at the edges, gone towards the sky
+const RAY := "shader_type spatial; render_mode unshaded, cull_back, blend_mix, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color;
+void fragment(){ float in_ = abs(dot(normalize(NORMAL), normalize(VIEW))); float run = sin(UV.x * 50.3 + sin(UV.y * 13.0 - TIME * 30.0) * 2.0) * 0.5 + 0.5;
+ float core = smoothstep(0.80, 1.05, in_ + run * 0.10); ALBEDO = mix(col.rgb, vec3(1.0), core * 0.7); ALPHA = max(core, smoothstep(0.05, 0.7, in_) * (0.45 + 0.25 * run)) * smoothstep(0.0, 0.05, UV.y) * smoothstep(1.0, 0.95, UV.y); }"
 const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 1.0; uniform float back = 0.7; uniform float seed = 0.0;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }

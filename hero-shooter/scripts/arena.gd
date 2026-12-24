@@ -611,33 +611,63 @@ func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' p
 
 ## The land beyond the walls: low ground, the hills behind it, colour by height, and a few landmarks. Nobody can walk there.
 const LANDS := {   # low ground, slopes, tops, how high, how rugged, then what stands on it: [model, how many, size, nearest, furthest]
-	"olympus": [Color(0.42, 0.6, 0.4), Color(0.52, 0.6, 0.66), Color(0.95, 0.95, 1.0), 62.0, 0.9, [["cypress", 46, 1.5, 0.06, 0.4], ["far_temple", 4, 1.7, 0.22, 0.4]]],
+	"olympus": [Color(0.36, 0.5, 0.33), Color(0.33, 0.41, 0.50), Color(0.95, 0.95, 1.0), 62.0, 0.9, [["cypress", 46, 1.5, 0.06, 0.4], ["far_temple", 4, 1.7, 0.22, 0.4]]],
 	"xibalba": [Color(0.12, 0.27, 0.22), Color(0.14, 0.32, 0.27), Color(0.24, 0.42, 0.36), 40.0, 0.5, [["jungle", 60, 2.0, 0.03, 0.5], ["maya_pyramid", 4, 2.6, 0.2, 0.36]]],
 	"asphodel": [Color(0.42, 0.4, 0.5), Color(0.4, 0.36, 0.5), Color(0.66, 0.62, 0.76), 34.0, 0.6, [["bare_tree", 34, 1.7, 0.05, 0.4]]],
 	"egypt": [Color(0.86, 0.68, 0.45), Color(0.9, 0.71, 0.46), Color(0.98, 0.82, 0.56), 15.0, 0.25, [["far_pyramid", 3, 3.4, 0.5, 0.62]]],
 	"norse": [Color(0.7, 0.8, 0.88), Color(0.36, 0.46, 0.58), Color(0.95, 0.98, 1.0), 85.0, 1.0, [["pine", 70, 1.6, 0.05, 0.42]]],
 	"moon": [Color(0.6, 0.62, 0.8), Color(0.52, 0.54, 0.76), Color(0.84, 0.86, 1.0), 30.0, 0.7, [["pavilion", 5, 1.7, 0.16, 0.36]]]}
+const LAND := """shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+uniform vec3 low : source_color; uniform vec3 slope : source_color; uniform vec3 top : source_color; uniform float craggy = 1.0;
+uniform sampler2D rock : source_color, repeat_enable, filter_linear_mipmap; uniform sampler2D ground : source_color, repeat_enable, filter_linear_mipmap;
+varying vec3 w; varying vec3 up;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; up = NORMAL; }
+float grey(vec3 c) { return dot(c, vec3(0.33)); }
+float side(vec2 s) { vec3 k = abs(up); return grey(texture(rock, w.zy * s).rgb) * k.x + grey(texture(rock, w.xy * s).rgb) * k.z + grey(texture(rock, w.xz * s.xx).rgb) * k.y; }   // rock seen from three sides, no stretching on cliffs
+void fragment() {
+	float dip = COLOR.r * 2.0 - 1.0; float high = COLOR.g; float mean = grey(textureLod(rock, vec2(0.5), 12.0).rgb);
+	float far = side(vec2(0.022, 0.011)) / mean / 1.35; float near = side(vec2(0.07)) / mean / 1.35; float cut = far * 0.65 + near * 0.35;
+	float g = grey(texture(ground, w.xz * 0.11).rgb) / max(grey(textureLod(ground, vec2(0.5), 12.0).rgb), 0.01);
+	float steep = smoothstep(0.86, 0.62, up.y + (cut - 0.74) * 0.5);
+	vec3 c = low * mix(1.0, g, 0.5) * (0.92 + 0.16 * far);
+	float bands = 0.5 + 0.5 * sin(w.y * 0.55 + far * 5.0);   // layers in the cliffs
+	vec3 stone = slope * (0.10 + 0.78 * cut) * mix(1.0, 0.86 + 0.24 * bands, craggy);
+	c = mix(c, stone, max(steep, smoothstep(0.10, 0.30, high + (cut - 0.74) * 0.25)));
+	float cap = smoothstep(0.0, 0.07, high - 0.58 + (up.y - 0.72) * 1.1 - (cut - 0.74) * 0.7 + dip * 0.16);   // snow lies in the gullies and on the ledges, with a clean edge
+	c = mix(c, top * (0.74 + 0.10 * near), cap);
+	c *= 1.0 - 0.38 * smoothstep(0.0, 0.8, dip); c = mix(c, c * 1.18 + 0.03, smoothstep(0.05, 0.8, -dip) * 0.6);
+	NORMAL = normalize((VIEW_MATRIX * vec4(up, 0.0)).xyz);   // the same on both sides, or crests glitter
+	ALBEDO = c * 0.86; ROUGHNESS = 1.0;
+}"""
 func _beyond() -> void: beyond(self, look, absf(pos(0, 0).x) + 3.0, absf(pos(0, 0).z) + 3.0, id.length())
 static func beyond(on: Node3D, place: String, hx: float, hz: float, kind := 0, tall := 1.0) -> void:   # all round a court of this half width and length
 	var l: Array = LANDS.get(place, LANDS.olympus); var fn := FastNoiseLite.new(); fn.seed = 11 + kind; fn.frequency = 0.012; fn.fractal_octaves = 4; fn.fractal_gain = 0.35 + 0.2 * float(l[4])
-	const AROUND := 144; const OUT := 26; const FAR := 300.0
+	const AROUND := 320; const OUT := 60; const FAR := 300.0
+	var crest := FastNoiseLite.new(); crest.seed = 23 + kind; crest.frequency = 0.0085; crest.fractal_type = FastNoiseLite.FRACTAL_RIDGED; crest.fractal_octaves = 4; crest.fractal_gain = 0.42; var sharp := float(l[4])
 	var spot := func(a: float, t: float) -> Vector3:   # t: 0 at the wall, 1 at the horizon
 		var d := Vector2(cos(a), sin(a)); var edge := 1.0 / maxf(absf(d.x) / hx, absf(d.y) / hz); var r := edge + FAR * t * t + 30.0 * t
 		var p := Vector3(d.x * r, 0, d.y * r); var n := fn.get_noise_2d(p.x, p.z); var rise := smoothstep(0.08, 0.75, t)
-		p.y = -3.5 + n * 5.0 * smoothstep(0.0, 0.2, t) + rise * tall * float(l[3]) * (0.28 + maxf(0.0, n + 0.28) * 1.5)
+		var ridge := maxf(0.0, crest.get_noise_2d(p.x, p.z) * 0.5 + 0.5); ridge *= ridge
+		p.y = -3.5 + n * 5.0 * smoothstep(0.0, 0.2, t) + rise * tall * float(l[3]) * (0.28 + maxf(0.0, n + 0.28) * 1.5 * (1.0 - 0.45 * sharp) + ridge * 0.75 * sharp * smoothstep(0.2, 0.6, t))
 		return p
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var at_: Array[PackedVector3Array] = []
+	for j in OUT + 1:
+		var line := PackedVector3Array(); line.resize(AROUND); at_.append(line)
+		for i in AROUND: at_[j][i] = spot.call(TAU * i / AROUND, float(j) / OUT)
 	for j in OUT + 1:
 		for i in AROUND:
-			var a := TAU * i / AROUND; var t := float(j) / OUT; var p: Vector3 = spot.call(a, t); var q: Vector3 = spot.call(a + 0.02, t); var o: Vector3 = spot.call(a, t + 0.02)
-			var nrm := (q - p).cross(o - p).normalized(); if nrm.y < 0.0: nrm = -nrm
-			var high := clampf((p.y + 3.0) / (float(l[3]) * tall), 0.0, 1.0); var c: Color = l[0].lerp(l[1], smoothstep(0.06, 0.34, high)).lerp(l[2], smoothstep(0.42, 0.62, high + (nrm.y - 0.75) * 0.3))
-			st.set_color(c.darkened(clampf(0.95 - nrm.y, 0.0, 0.5) * 0.5)); st.set_normal(nrm); st.add_vertex(p)
+			var p := at_[j][i]; var l0 := at_[j][(i + AROUND - 1) % AROUND]; var l1 := at_[j][(i + 1) % AROUND]; var o0 := at_[maxi(j - 1, 0)][i]; var o1 := at_[mini(j + 1, OUT)][i]
+			var nrm := (l1 - l0).cross(o1 - o0).normalized(); if nrm.y < 0.0: nrm = -nrm
+			var dip := clampf(((l0.y + l1.y + o0.y + o1.y) * 0.25 - p.y) / maxf(1.0, (l1 - l0).length()) * 2.2, -1.0, 1.0)   # above 0 in a gully, below on a crest
+			st.set_color(Color(dip * 0.5 + 0.5, clampf((p.y + 3.0) / (float(l[3]) * tall), 0.0, 1.0), 0)); st.set_normal(nrm); st.add_vertex(p)
 	for j in OUT:
 		for i in AROUND:
 			var a := j * AROUND + i; var b := j * AROUND + (i + 1) % AROUND
 			for k in [a, b, b + AROUND, a, b + AROUND, a + AROUND]: st.add_index(k)
-	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = 1.0; m.metallic_specular = 0.05; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("land", LAND)
+	for k in 3: m.set_shader_parameter(["low", "slope", "top"][k], l[k])
+	m.set_shader_parameter("rock", load("res://art/surfaces/rock.png")); m.set_shader_parameter("ground", load("res://art/surfaces/%s.png" % ("sandstone_plain" if place == "egypt" else "snow" if place == "norse" else "grass"))); m.set_shader_parameter("craggy", float(l[4]))
 	var land := MeshInstance3D.new(); land.mesh = st.commit(); land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; on.add_child(land)
 	var rng := RandomNumberGenerator.new(); rng.seed = 5
 	for w in l[5]:
