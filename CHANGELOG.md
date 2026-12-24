@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.335: Wage bill (iteration)
+- **Wage bill in the side panel:** "Payday in 187s (305 gold)" shows what the next payday will cost, now that wages rise with level. It adds "short!" when the Treasury can't cover it, so you can dig more gold, or sacrifice a veteran, before payday comes.
+- Bot check on level 1, Gentle: it won at minute 12, with no one unpaid and no one leaving.
+
 ## v0.4.334: Relic and Hero icons (iteration)
 - **Placeholder icons for the last empty slots:** the four relic cards (Golden Fleece, Laurel of Victory, Amphora of Plenty, Winged Sandals) and the Hero icon now have 16x16 pictures. They use the same palette and dark outline as the shared-textures icons. Every icon the game looks for now has art. They're drawn letter by letter in tools/make_icons.py (which never overwrites a file that's already there) and listed in art/PLACEHOLDERS.md and docs/AI_DISCLOSURE.md.
 
