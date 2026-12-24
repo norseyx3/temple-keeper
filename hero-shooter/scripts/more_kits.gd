@@ -236,7 +236,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			if any: Sfx.at(m, "clang", here, 0, 0.8)
 		["hephaestus", "shift"]:
 			f.ward = maxf(f.ward, 75.0); f.give("haste", 2.0, 0.35); f.drop("slow")
-			for s in [-1, 1]: Fx.beam(m, here + f.right() * s * 0.9, here + f.right() * s * 0.9 + Vector3.UP * 2.0, Color(1, 0.82, 0.4), 0.3, 0.5)
+			Fx.escort(f, "handmaid", 2, 2.0)
 			Sfx.at(m, "ward", here, 0, 0.8)
 		["hephaestus", "e"]:
 			for g in m.things.duplicate(): if g is Gadget and g.owner_ == f: g.gone()

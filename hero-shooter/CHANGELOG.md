@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.30.0 (2026-12-24 13:16 UTC): Ribbons and Shades
+- Dashes and leaps leave ribbons of moving air behind them, with petals, leaves, drops or sparks to suit the fighter. They left flat round dots before.
+- Hades' Wall of Shades brings the dead: three to six shades circle him for as long as his ward stands.
+- Hephaestus' golden handmaids appear at his shoulders.
+- Anyone with a ward has a faint violet shimmer round them, which flashes when it takes a blow.
+- Stunned, asleep, rooted, charmed and turned to stone: a large sign with a ring that runs out, and colour at the edges of the view.
+- Hun Batz' ink lands on your screen as real splashes that run down.
+- Mist is soft cloud instead of bubbles, and Zeus' thunderbolt has a white-hot core.
+
 ## v0.29.0 (2026-12-24 13:01 UTC): On the String
 - Bows: the drawing hand now really holds the string (it floated beside it), the arm reaches the hand without a gap, and the arrow on the string is the same one that flies.
 - Blasts throw up less smoke, smaller and gone sooner, so fighters are not hidden in a crowd.

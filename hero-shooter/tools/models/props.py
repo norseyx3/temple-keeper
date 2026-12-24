@@ -302,6 +302,16 @@ def left_petal(s):   # moonlight Chang'e leaves standing: three petals round a p
 def left_seed(s):   # the pomegranate Persephone can come back to
     s.add("root","fruit",cut(ball((0,4.2,0),(4.2,4.,4.2)),ball((0,4.4,-4.4),(2.4,2.7,2.2)),.3),(206,58,84),"gloss",cell=.34,to=(150,30,64),fade=.7);s.add("root","crown",union([limb((math.sin(a)*.7,7.6,math.cos(a)*.7),(math.sin(a)*1.8,9.8,math.cos(a)*1.8),.7,.15) for a in ang(5)],.2),(222,116,84),"gloss",cell=.22);s.add("root","seeds",union([ball((x,y,-2.7+abs(x)*.25),.85) for x,y in((0,4.4),(1.35,5.1),(-1.35,5.1),(.75,3.1),(-.75,3.1),(0,6.))],0),(255,92,130),"glow",cell=.2)
 @thing
+def shade(s):   # one of the dead: a hood with nothing in it but eyes, thinning to a wisp
+    s.add("root","shroud",cut(union([ball((0,20,0),(4.2,4.8,4.4)),curve([(0,18,0),(0,12,.6),(.4,6,2.4),(-.6,1.4,5.4),(.4,-1,9)],[3.6,4.4,3.,1.5,.2])],1.4),ball((0,19.6,-4.),(2.7,3.4,2.6)),.5),(150,120,226),"glow",cell=.5,to=(92,70,176),fade=.9)
+    s.add("root","sleeves",pair(curve([(3.2,15,0),(5.4,12.4,-3),(5.,11.6,-6.6)],[1.7,1.6,1.9])),(170,142,240),"glow",cell=.4);s.add("root","dark",ball((0,19.6,-2.2),(2.5,3.1,1.9)),(44,32,84),"glow",cell=.36);s.add("root","eyes",pair(ball((1.05,20,-4.),(.55,.75,.4))),(226,206,255),"glow",cell=.18)
+@thing
+def handmaid(s):   # one of the golden women Hephaestus made to walk beside him
+    g=(226,160,62)
+    s.add("root","gown",union([tube((0,0,0),(0,12),(4.2,1.9),(4.2,1.7),.5),tube((0,0,0),(11.6,17.4),(1.9,2.6),(1.6,1.9),.7)],.7),g,"metal",cell=.36,to=(170,96,44),fade=.8);s.add("root","folds",union([limb((math.sin(a)*4.1,.4,math.cos(a)*4.1),(math.sin(a)*1.7,11.6,math.cos(a)*1.5),.55,.2) for a in ang(9)],0),(240,184,88),"metal",cell=.26)
+    s.add("root","head",union([limb((0,17,0),(0,19,0),.8,.8),ball((0,21,0),(1.9,2.3,2.)),ball((0,22.4,1.6),(1.7,1.5,1.5))],.4),(238,178,84),"metal",cell=.26);s.add("root","eyes",pair(ball((.75,21.2,-1.75),(.34,.42,.3))),(255,250,220),"glow",cell=.14)
+    s.add("root","arms",pair(union([curve([(2.5,16.6,0),(4.2,14.2,-.6),(5.2,16.2,-3.4)],[.95,.8,.6]),ball((5.3,16.8,-4.),.8)],.3)),(238,176,82),"metal",cell=.26);s.add("root","belt",ring((0,11.8,0),1.85,.42,(0,0,0),(1,.92)),(190,96,60),"metal",cell=.2)
+@thing
 def shot_spear(s):s.add("root","shaft",limb((0,0,-18),(0,0,19),.62,.55),(146,92,62),"wood",cell=.28);s.add("root","head",both(ball((0,0,-20.5),(1.9,.55,5.6)),half((0,0,1),-17.),.2),(250,244,226),"glow",cell=.26);s.add("root","bands",union([limb((0,0,-17.4),(0,0,-15.6),1.1,.9),limb((0,0,17),(0,0,20),.8,1.),limb((0,0,-3),(0,0,3),.8,.8)],0),GOLD,"metal",cell=.24)
 @thing
 def shot_rock(s):

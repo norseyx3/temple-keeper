@@ -61,7 +61,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	if off: return
 	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008
 	for look in Art.SHOTS: n.add_child(shot(look))
-	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "sentry", "shard", "briar", "bubble"]:
+	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "shard", "briar", "shade", "handmaid"]:
 		var x := Art.prop(k); if x: n.add_child(x)
 	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
 	n.add_child(Effect.fire(1.0)); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
@@ -338,8 +338,7 @@ static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	Effect.paint(p, c)
 static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
 	if off: return Node3D.new()
-	var p := CPUParticles3D.new(); var b := SphereMesh.new(); b.radius = 0.3 * 0.58; b.height = 0.3 * 1.16; b.radial_segments = 10; b.rings = 5; b.material = glow(c, 0.16); p.mesh = b
-	p.amount = int(r * 5); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
+	var p := Effect.smoke(1.5, Color(c, 0.3), int(r * 4), false); p.lifetime = 1.9; p.explosiveness = 0.0; p.spread = 25.0; p.initial_velocity_min = 0.2; p.initial_velocity_max = 0.7; p.gravity = Vector3.ZERO
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.65, tall * 0.4, r * 0.65); p.position.y = tall * 0.4
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
@@ -425,12 +424,16 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 			im.surface_set_color(Color(c, 0.0)); im.surface_add_vertex(at + off_ * w * 1.3)
 		im.surface_end()
 	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
+const DUST := {"hyacinthus": "fx_petal", "persephone": "fx_petal", "xochipilli": "fx_petal", "hun_batz": "fx_leaf", "atalanta": "fx_leaf", "charon": "fx_drop", "poseidon": "fx_drop", "siren": "fx_drop"}
 static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := SphereMesh.new(); b.radius = 0.18 * 0.58; b.height = 0.18 * 1.16; b.radial_segments = 10; b.rings = 5; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
-	p.amount = 22; p.lifetime = 0.4; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
+	if not f.body.own: Wake.after(f, secs, c)
+	var p := Effect.burst(DUST.get(f.hero, "fx_spark"), c.lightened(0.2), 14, 1.2, 0.22, 0.45); p.one_shot = false; p.explosiveness = 0.0; p.local_coords = false; p.gravity = Vector3(0, -1.0, 0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.7, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
+static func _escort(f: Fighter, what: String, n: int, secs: float, ward: bool, circling: float) -> void:
+	if not off: Escort.gather(f, what, n, secs, ward, circling)
 static func _cone(f: Fighter, reach: float, c: Color) -> void:
 	if off: return
 	for k in 4:
@@ -564,6 +567,8 @@ static func slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if Net.tell("slash", [f, reach, cone, dir]): _slash(f, reach, cone, dir)
 static func trail(f: Fighter, secs: float, c: Color) -> void:
 	if Net.tell("trail", [f, secs, c]): _trail(f, secs, c)
+static func escort(f: Fighter, what: String, n: int, secs: float, ward := false, circling := 0.0) -> void:
+	if Net.tell("escort", [f, what, n, secs, ward, circling]): _escort(f, what, n, secs, ward, circling)
 static func cone(f: Fighter, reach: float, c: Color) -> void:
 	if Net.tell("cone", [f, reach, c]): _cone(f, reach, c)
 static func shield(f: Fighter, on: bool) -> void:

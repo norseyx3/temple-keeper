@@ -110,6 +110,8 @@ All are optional, and go in `art/models/`. Each has a smooth model by Claude, ex
 | `scarab.glb`, `scarab_wing.glb` | Khepri's scarab, wings as for the owl | 8 x 5 x 12, 7 x 1 x 4 | Centre at 0; the wing starts at 0 |
 | `left_petal.glb` | What Chang'e's crescents leave behind | 8 x 7 x 7 | Feet at 0 |
 | `left_seed.glb` | The pomegranate Persephone can return to | 8 x 10 x 8 | Feet at 0 |
+| `shade.glb` | The dead who circle Hades while his ward stands | 14 x 27 x 18 | Feet at 0 |
+| `handmaid.glb` | Hephaestus' golden handmaids | 13 x 24 x 9 | Feet at 0 |
 | `briar.glb`, `shard.glb` | Persephone's roots, and the stones that burst from the ground | 11 x 20 x 6, 9 x 15 x 8 | Centre at 0 |
 
 Without its own file, a statue is the fighter's model in grey stone, so a new `hades.glb` changes his statue too.

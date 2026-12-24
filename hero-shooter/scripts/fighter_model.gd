@@ -31,6 +31,8 @@ var full := Vector3.ONE
 var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
 var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 0.0; var draw := 0.0; var guard := 0.0; var busy := 0.0
 var spin := 0.0; var dance := 0.0; var fall := 0.0
+var own := false      # these are the eyes you look through
+var shell: MeshInstance3D; var warded := 0.0; var struck := 0.0   # the shimmer round a fighter with a ward
 var backwards := false; var stepping := false; var was_air := false
 var habit_t := randf_range(2.0, 6.0)
 var bump := Hands.Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
@@ -166,6 +168,7 @@ func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades,
 		m.distance_fade_min_distance = 2.2; m.distance_fade_max_distance = 2.5
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
+	own = on
 	for m in meshes: m.visible = not on
 	for x in edges: x.visible = not on and rim != null
 
@@ -312,6 +315,7 @@ func _process(dt: float) -> void:
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
 	_knees(dt)
+	if who: _ward(dt)
 	_gestures(dt)
 	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
 	if guard > 0.02: _hold(arm_l, 82, guard)
@@ -366,6 +370,21 @@ func _process(dt: float) -> void:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
 	else: flash_t = maxf(flash_t - dt, -1.0)
+
+const WARD := "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+uniform float power = 0.0; uniform float hit = 0.0; varying vec3 p; void vertex(){ p = VERTEX; }
+void fragment(){ float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
+ float sheen = smoothstep(0.75, 1.0, sin(p.y * 2.2 + p.x * 1.4 - TIME * 2.4)); ALBEDO = mix(vec3(0.62, 0.5, 1.0), vec3(1.0), hit * 0.6); ALPHA = clamp(edge * 0.55 + sheen * 0.05 + hit * 0.25, 0.0, 1.0) * power; }"
+func _ward(dt: float) -> void:   # so everyone sees who has a ward, and when it takes a blow
+	var w: float = who.ward if who.alive else 0.0
+	if w < warded - 1.0: struck = 1.0
+	warded = w; struck = maxf(0.0, struck - dt * 5.0)
+	if shell == null:
+		if w <= 0.0 or Fx.off: return
+		shell = MeshInstance3D.new(); var c := CapsuleMesh.new(); c.radius = 0.72; c.height = who.d.h + 0.45; c.radial_segments = 24; c.rings = 6; shell.mesh = c
+		var m := ShaderMaterial.new(); m.shader = Fx._shader("ward", WARD); shell.material_override = m; shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; shell.position.y = who.d.h * 0.5; who.add_child(shell)
+	var mat := shell.material_override as ShaderMaterial; var power: float = move_toward(float(mat.get_shader_parameter("power") if mat.get_shader_parameter("power") != null else 0.0), 0.35 + 0.65 * clampf(w / 150.0, 0, 1) if w > 0.0 else 0.0, dt * 4.0)
+	mat.set_shader_parameter("power", power); mat.set_shader_parameter("hit", struck); shell.visible = power > 0.01 and not own
 
 func _knees(dt: float) -> void:   # a leg swinging forward folds, so the foot clears the ground; in the air both tuck up; a landing sinks into them
 	var sink := clampf(-bump.x[2], 0.0, 0.28)

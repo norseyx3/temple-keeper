@@ -219,6 +219,39 @@ func _people(cam: Vector3) -> void:
 		var col: Color = n[2]; col.a = clampf((0.9 - n[3]) * 3.0, 0, 1)
 		txt(q, n[1], 26 if n[4] else 19, col, 1)
 
+const HOLD := {"stone": Color(0.72, 0.74, 0.78), "stun": Color(1, 0.86, 0.35), "sleep": Color(0.62, 0.6, 1), "charm": Color(1, 0.5, 0.75), "lure": Color(1, 0.8, 0.3), "root": Color(0.5, 0.85, 0.45)}   # what takes the controls out of your hands
+var held_most := {}
+static var rim_: GradientTexture2D
+func _rim(c: Color) -> void:   # colour creeping in from the edges of the view
+	if rim_ == null:
+		rim_ = GradientTexture2D.new(); rim_.width = 160; rim_.height = 90; rim_.fill = GradientTexture2D.FILL_RADIAL; rim_.fill_from = Vector2(0.5, 0.5); rim_.fill_to = Vector2(1.12, 0.5)
+		var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color.WHITE); g.set_offset(0, 0.55); g.set_offset(1, 1.0); g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC; rim_.gradient = g
+	draw_texture_rect(rim_, Rect2(Vector2.ZERO, size), false, c)
+func _held(c: Vector2, y: float) -> float:   # stunned, asleep and so on: large, with a ring that runs out, so you know at once why nothing answers
+	var shown := false
+	for n: String in HOLD:
+		if not f.has(n): held_most.erase(n); continue
+		var left: float = f.st[n][0]; held_most[n] = maxf(held_most.get(n, 0.0), left)
+		if shown: continue
+		shown = true; var tone: Color = HOLD[n]; _rim(Color(tone, (0.25 if n == "root" else 0.42) * clampf(left * 4.0, 0.0, 1.0)))
+		var say: String = ST[n]; var wide: float = Look.bold.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x; var o := c + Vector2(-wide * 0.5 - 14, y + 62)
+		card(Rect2(o + Vector2(-32, -30), Vector2(wide + 96, 60)), Color(0.06, 0.06, 0.12, 0.8), Color.TRANSPARENT, 0, 30)
+		draw_arc(o, 24, 0, TAU, 40, Color(tone, 0.22), 5, true); draw_arc(o, 24, -PI * 0.5, -PI * 0.5 + TAU * left / maxf(held_most[n], 0.05), 40, tone, 5, true)
+		Icons.one(self, "st_" + n, o, 13.0, tone); txt(o + Vector2(38, 10), say, 28, tone.lerp(Color.WHITE, 0.55))
+	return y + 66.0 if shown else y
+
+func _blot(at: Vector2, r: float, n: int, left: float) -> void:   # thrown ink: a ragged splash with a few loose drops, running down as it dries
+	var c := Color(0.06, 0.05, 0.13, 0.86 * minf(1.0, left * 1.4)); var edge := PackedVector2Array(); var many := 72; var run := clampf(3.0 - left, 0.0, 3.0) * 16.0
+	for i in many:
+		var a := i * TAU / many; var spike := pow(absf(sin(a * 3.5 + n * 1.7)), 5.0) * 0.55 + pow(absf(sin(a * 5.0 + n * 2.9)), 9.0) * 0.4
+		var p := Vector2(cos(a), sin(a)) * r * (0.72 + spike + 0.06 * sin(a * 9.0 + n))
+		if sin(a) > 0.0: p.y += run * pow(sin(a), 3.0) * (0.5 + absf(sin(a * 7.0 + n)))
+		edge.append(at + p)
+	draw_colored_polygon(edge, c)
+	for i in 5:
+		var a := i * 1.31 + n * 2.1; draw_circle(at + Vector2(cos(a), sin(a)) * r * (1.35 + 0.35 * sin(i * 5.0 + n)), r * (0.07 + 0.05 * absf(sin(i * 3.0 + n))), c, true, -1.0, true)
+	draw_circle(at + Vector2(-0.28, -0.3) * r, r * 0.13, Color(0.45, 0.42, 0.7, c.a * 0.35), true, -1.0, true)
+
 const HURTS := ["stone", "stun", "sleep", "charm", "lure", "root", "wither", "rot", "ink", "slow"]
 const HELPS := ["invuln", "immortal", "fury", "guard"]
 func _signs(at: Vector2, o: Fighter, r: float) -> void:   # what someone is under, as at most three icons: violet hurts them, gold helps them
@@ -286,18 +319,21 @@ func _aim() -> void:
 		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / f.d.alt.block
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
 	var y := 70.0
+	y = _held(c, y)
 	for n in ST:
-		if not f.has(n) or (f.st[n][0] <= 0.7 and not n in Fighter.HARM): continue
+		if n in HOLD or not f.has(n) or (f.st[n][0] <= 0.7 and not n in Fighter.HARM): continue
 		var say: String = ST[n]
 		if n == "hunt": say = {"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, say)
 		elif n == "invuln" and f.hero != "achilles": say = "Untouched"
 		if f.st[n][0] > 0.7: say += "  %.1f" % f.st[n][0]
 		var tone := Color(0.85, 0.66, 1) if n in Fighter.HARM else Color(1, 0.86, 0.4)
-		var wide: float = Look.bold.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x; var known := Icons.ART.has("st_" + n)
+		var wide: float = Look.bold.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x; card(Rect2(c + Vector2(-wide * 0.5 - 18, y + 42), Vector2(wide + 32, 23)), Color(0.06, 0.06, 0.12, 0.6), Color.TRANSPARENT, 0, 11); var known := Icons.ART.has("st_" + n)
 		if known: Icons.one(self, "st_" + n, c + Vector2(-wide * 0.5 - 1, y + 54), 9.0, tone)   # the same icons as over everyone's head
-		txt(c + Vector2(12 if known else 0, y + 60), say, 17, tone.lerp(Color.WHITE, 0.35), 1); y += 24
+		txt(c + Vector2(12 if known else 0, y + 60), say, 17, tone.lerp(Color.WHITE, 0.35), 1); y += 27
 	if f.has("ink"):
-		for i in 7: var a := i * TAU / 7.0 + 0.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
+		var left: float = f.st.ink[0]
+		for i in 7:
+			var a := i * TAU / 7.0 + 0.4; _blot(size * Vector2(0.5 + cos(a) * 0.43, 0.5 + sin(a) * 0.42), 50.0 + 26.0 * sin(i * 7.0), i, left)
 
 func _me() -> void:
 	var o := Vector2(44, size.y - 50)
@@ -461,9 +497,7 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 	if left <= 0.05 or not f.alive: ult_most = 0.0; return
 	ult_most = maxf(ult_most, left)
 	var e: Color = f.d.color; var k := 0.30 + 0.08 * sin(t * 7.0)   # a glow at the edges of the view for as long as it runs
-	for i in 5:
-		var b := 11.0 * (i + 1); var cc := Color(e, k * (1.0 - i / 5.0) * 0.5)
-		draw_rect(Rect2(b * 0.5, b * 0.5, size.x - b, size.y - b), cc, false, 11.0)
+	_rim(Color(e, k * 1.5))
 	if ult_most > 1.5:
 		var o := Vector2(size.x * 0.5, size.y - 74); draw_circle(o, 38, Color(0.08, 0.09, 0.14, 0.9)); draw_arc(o, 36, -PI * 0.5, -PI * 0.5 + TAU * left / ult_most, 48, e.lightened(0.3), 8); txt(o + Vector2(0, 9), str(ceili(left)), 28, Look.CREAM, 1)
 

@@ -156,4 +156,4 @@ def zeus():
     s.add("head","laurel",union(lv+[ring((0,n+2.05,.12),1.34,(.05,.08),(-5,0,0),(1,1.03))],.02),GOLD,"metal",cell=.065)
     s.grip();x,y,z=s.at["weapon"];Y=(255,226,96)
     zz=[(x-.35,y-4.6,z),(x+.55,y-1.7,z),(x-.5,y-1.2,z),(x+.5,y+1.4,z),(x-.55,y+1.9,z),(x+.55,y+5.6,z)];bolt=union([limb(zz[0],zz[1],.03,.42),limb(zz[1],zz[2],.42,.42),limb(zz[2],zz[3],.40,.42),limb(zz[3],zz[4],.42,.42),limb(zz[4],zz[5],.42,.03)],.06)
-    s.add("weapon","bolt_mid",Sh(lambda p:bolt((p-A(0,0,z))*A(1,1,1.7)+A(0,0,z))/1.35,bolt.lo,bolt.hi),Y,"glow",cell=.09);return s
+    s.add("weapon","bolt_mid",Sh(lambda p:bolt((p-A(0,0,z))*A(1,1,1.7)+A(0,0,z))/1.35,bolt.lo,bolt.hi),Y,"glow",cell=.09,to=(255,176,60),fade=.75);s.add("weapon","bolt_core",Sh(lambda p:(bolt((p-A(0,0,z))*A(1,1,.72)+A(0,0,z))+.17)/1.3,bolt.lo-1,bolt.hi+1),(255,252,222),"glow",cell=.08);return s
