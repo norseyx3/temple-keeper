@@ -145,11 +145,12 @@ const POSES := {
 	"slam": [[0, 0, 0, 0, 0, 0, 0], [0.26, 152, 6, 140, 6, -14, 0], [0.44, 34, 0, 34, 0, 30, 0], [0.68, 30, 4, 30, 4, 25, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
-var flip := 0.0; var flipped := false
+var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
 var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
 
 func gesture(hero: String, slot: String) -> void:
 	if slot == "fling": attack(0.75, "cast:leap", 0.3); return   # and a somersault, see attack
+	if slot == "kick": attack(0.55, "cast:leap", 0.3); return
 	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
@@ -265,6 +266,12 @@ func _process(dt: float) -> void:
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin)
+	low = lerpf(low, 1.0 if f.sliding() else 0.0, soft.call(16.0))
+	if low > 0.01:   # leaning back into a slide, feet first
+		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, 0.35 * f.d.h * low)
+		if f.sliding() and randf() < dt * 22.0: Fx.burst(who.match_, who.global_position + Vector3.UP * 0.1, Color(0.72, 0.67, 0.58), 2, 2.0, 0.12)
+	elif lowered: root.position = Vector3.ZERO
+	lowered = low > 0.01
 	if flip > 0.0:   # head over heels, round the middle of the body
 		flip = maxf(0.0, flip - dt / 0.6); var turn := Basis(Vector3.RIGHT, -TAU * smoothstep(0.0, 1.0, 1.0 - flip)); var mid: Vector3 = Vector3.UP * f.d.h * 0.5
 		root.basis = turn * root.basis; root.position = mid - turn * mid

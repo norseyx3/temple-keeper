@@ -7,7 +7,7 @@ const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
 const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float", "watch"]
 const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "boom", "beam", "zap", "strike", "slash", "trail", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow"]
-const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]
+const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
 enum {OFF, HOST, GUEST}
 
@@ -390,7 +390,7 @@ func _snap() -> PackedByteArray:
 	for f in m.fighters:
 		var mask := 0
 		for i in STATUS.size(): if f.has(STATUS[i]): mask |= 1 << i
-		s.put_u8(Heroes.ORDER.find(f.hero)); s.put_u8(int(f.alive) | int(f.grounded) << 1 | int(f.vars.get("blocking", false)) << 2)
+		s.put_u8(Heroes.ORDER.find(f.hero)); s.put_u8(int(f.alive) | int(f.grounded) << 1 | int(f.vars.get("blocking", false)) << 2 | int(f.sliding()) << 3)
 		_v3(s, f.global_position); s.put_half(f.cmd.yaw); s.put_half(f.cmd.pitch); _h3(s, f.velocity)
 		s.put_u16(int(ceilf(f.hp * 10.0))); s.put_u16(int(f.ward * 10.0)); s.put_u32(mask); s.put_half(f.respawn_in); s.put_u8(int(f.faith))
 	return s.data_array
@@ -398,8 +398,8 @@ func _snap() -> PackedByteArray:
 func _own(f: Fighter) -> PackedByteArray:
 	var s := StreamPeerBuffer.new()
 	s.put_u32(f.ack)
-	_v3(s, f.global_position); _v3(s, f.velocity); _h3(s, f.impulse); _h3(s, f.dash_v); s.put_half(f.dash_t)
-	s.put_u8(int(f.vars.get("air", 1))); s.put_half(f.vars.get("climb", f.stamina()))
+	_v3(s, f.global_position); _v3(s, f.velocity); _h3(s, f.impulse); _h3(s, f.dash_v); s.put_half(f.dash_t); s.put_half(f.slide_t)
+	s.put_u8(int(f.vars.get("air", 3))); s.put_half(f.vars.get("climb", f.stamina()))
 	s.put_u8(f.ammo); s.put_half(f.reloading); s.put_half(f.draw); s.put_half(f.fire_cd); s.put_half(f.faith)
 	for k in ["alt", "shift", "e"]: s.put_half(f.cds[k])
 	s.put_half(f.vars.get("ult_t", 0.0)); s.put_half(f.vars.get("shield", 300.0)); s.put_half(f.vars.get("broken", 0.0))
@@ -422,7 +422,7 @@ func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 	_keep(_read(b), b)
 	# my own
 	s.data_array = own; var f := m.me
-	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
+	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "sl": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
 	f.ammo = s.get_u8(); f.reloading = s.get_half(); f.draw = s.get_half(); f.fire_cd = s.get_half(); f.faith = s.get_half()
 	for k in ["alt", "shift", "e"]: f.cds[k] = s.get_half()
 	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.d.alt.has("block") and f.cmd.alt and f.vars.broken <= 0.0
@@ -446,7 +446,7 @@ func _read(b: PackedByteArray) -> int:   # where everybody is and how the match 
 		f.respawn_in = s.get_half(); var faith := s.get_u8()
 		if hp < f.hp - 1.0 and f.alive: f.body.flash()
 		f.hp = hp; f.ward = ward
-		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0
+		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0; f.slide_t = 0.3 if bits & 8 else -1.0
 		var alive := bits & 1 != 0
 		if alive and not f.alive:
 			f.revive(pos, m.arena.yaw_to(pos, m.altar_at())); f.hp = hp
@@ -476,7 +476,7 @@ func _guest_tick(_dt: float) -> void:
 	for e in few:
 		var x: Cmd = e[1]; var b := 0
 		for i in BUTTONS.size(): if x.get(BUTTONS[i]): b |= 1 << i
-		s.put_u32(e[0]); s.put_u8(b); s.put_half(x.move.x); s.put_half(x.move.y); s.put_float(x.yaw); s.put_float(x.pitch); _v3(s, x.aim_at)
+		s.put_u32(e[0]); s.put_u16(b); s.put_half(x.move.x); s.put_half(x.move.y); s.put_float(x.yaw); s.put_float(x.pitch); _v3(s, x.aim_at)
 	press.rpc_id(1, s.data_array)
 	_settle(f)
 	_others(f)
@@ -513,10 +513,10 @@ func _settle(f: Fighter) -> void:   # compare where I thought I was with where t
 	if off_by < 0.03 and e[3].distance_to(h.vel) < 0.4 and e[4].distance_to(h.imp) < 0.4 and absf(e[5] - h.dt) < 0.05: return
 	fixes += 1
 	var was := f.global_position
-	f.global_position = h.pos; f.velocity = h.vel; f.impulse = h.imp; f.dash_v = h.dv; f.dash_t = h.dt; f.vars["air"] = h.air; f.vars["climb"] = h.climb
-	var now := f.cmd; past.pop_front(); f.last["jump"] = e[1].jump; m.replaying = true
+	f.global_position = h.pos; f.velocity = h.vel; f.impulse = h.imp; f.dash_v = h.dv; f.dash_t = h.dt; f.slide_t = h.sl; f.vars["air"] = h.air; f.vars["climb"] = h.climb
+	var now := f.cmd; past.pop_front(); f.last["jump"] = e[1].jump; f.last["slide"] = e[1].slide; m.replaying = true
 	for x in past:   # and walk the ticks it has not seen yet again
-		f.cmd = x[1]; f._move(1.0 / 60.0); f.last["jump"] = f.cmd.jump
+		f.cmd = x[1]; f._move(1.0 / 60.0); f.last["jump"] = f.cmd.jump; f.last["slide"] = f.cmd.slide
 		x[2] = f.global_position; x[3] = f.velocity; x[4] = f.impulse; x[5] = f.dash_t
 	f.cmd = now; m.replaying = false
 	f.slip += was - f.global_position
@@ -525,14 +525,14 @@ func _settle(f: Fighter) -> void:   # compare where I thought I was with where t
 @rpc("any_peer", "call_remote", "unreliable", 3)
 func press(b: PackedByteArray) -> void:
 	var id := multiplayer.get_remote_sender_id()
-	if role != HOST or m == null or not seats.has(id) or b.size() < 1 or b.size() > 200: return
+	if role != HOST or m == null or not seats.has(id) or b.size() < 1 or b.size() > 220: return
 	var f: Fighter = m.fighters[seats[id]]
 	if f.pilot == null: return
 	var s := StreamPeerBuffer.new(); s.data_array = b
 	var n := s.get_u8()
-	if b.size() != 1 + n * 29: return
+	if b.size() != 1 + n * 30: return
 	for i in n:
-		var q := s.get_u32(); var bits := s.get_u8(); var c := Cmd.new()
+		var q := s.get_u32(); var bits := s.get_u16(); var c := Cmd.new()
 		for j in BUTTONS.size(): c.set(BUTTONS[j], bits & (1 << j) != 0)
 		c.move = Vector2(s.get_half(), s.get_half()).limit_length(1.0); c.yaw = s.get_float(); c.pitch = clampf(s.get_float(), -1.55, 1.55); c.aim_at = _gv(s)
 		if not c.move.is_finite() or not is_finite(c.yaw) or not is_finite(c.pitch) or not c.aim_at.is_finite(): return

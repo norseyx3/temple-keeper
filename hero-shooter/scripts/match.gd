@@ -442,7 +442,7 @@ func trace(from: Vector3, to: Vector3, rad: float, team: int, hits := "foe", ski
 		if hits == "friend" and f.team != team: continue
 		var r: float = f.d.r
 		var a := f.global_position + Vector3.UP * r
-		var b: Vector3 = f.global_position + Vector3.UP * (f.d.h - r * 0.7)
+		var b: Vector3 = f.global_position + Vector3.UP * maxf(f.tall() - r * 0.7, r + 0.05)
 		var p := Geometry3D.get_closest_points_between_segments(from, end, a, b)
 		if p[0].distance_to(p[1]) > r + rad: continue
 		var dist := maxf(0.0, from.distance_to(p[0]) - r * 0.6)

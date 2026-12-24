@@ -463,7 +463,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			var v := end - f.center()
 			if v.length() < 3.0: return false
 			var secs := clampf(v.length() / 30.0, 0.12, 0.7)
-			f.dash(v / secs, secs); f.vars["air"] = 1
+			f.dash(v / secs, secs); f.vars["air"] = 3
 			Fx.beam(m, f.muzzle(), end, Color(0.35, 0.6, 0.3), 0.06, secs); Sfx.at(m, "vine", f.global_position)
 		["hun_batz", "e"]:
 			var splat := func(at: Vector3):

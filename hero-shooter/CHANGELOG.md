@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.20.0 (2026-12-24 08:06 UTC): Slide and kick
+- **Slide (Ctrl, or press the left stick):** at a run it gives a burst of speed and makes you a much smaller target, so shots at chest height pass over you. Hold it in the air and you slide on landing. Jump out of a slide and you keep the speed, so slide, jump, land, slide chains together
+- **Wall kick:** jump at a wall and press Space again to kick off it, once in every leap. Heroes who climb walls still climb instead
+- Everyone leans back into a slide, feet first, with dust behind them, and your own view dips and tilts
+- Bots slide under fire
+- Hints teach both moves, F1 lists all the movement tricks, and the slide key can be changed in Options
+
 ## v0.19.0 (2026-12-24 08:00 UTC): Fling yourself
 - **Fling:** press Space during a dash, a swing or a charge, or up to a quarter second after it, and you're flung out the way you're running or looking. Grapples that go up throw you higher. Works for every ability that dashes, such as Hun Batz's vine, Arachne's silk, Zeus's Storm Step and Achilles' run. You can't fling out of being thrown by a foe
 - **Bunny hopping:** hold Space as you land and you keep almost all your speed. Sidestep and turn smoothly the same way in the air to gain more, up to nearly twice your running speed. Turning too sharply loses it, and pulling back brakes

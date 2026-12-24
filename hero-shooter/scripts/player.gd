@@ -9,6 +9,8 @@ var kill_cam: KillCam
 var yaw := 0.0
 var pitch := 0.0
 var up_again := false
+var tilt := 0.0
+var low := 0.0                       # how high the eyes are, easing down into a slide
 var shook := 0.0
 var locked := true               # false while a menu is open
 var shown := ""                  # hero whose hands are up
@@ -66,7 +68,7 @@ func _physics_process(_dt: float) -> void:
 	if f.alive and not was_alive: yaw = f.cmd.yaw; pitch = 0.0
 	was_alive = f.alive
 	var ok := locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or OS.has_environment("AGON_SHOT")
-	for k in ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]: c.set(k, ok and Input.is_action_pressed(k))
+	for k in ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]: c.set(k, ok and Input.is_action_pressed(k))
 	c.move = Vector2(Input.get_axis("left", "right"), Input.get_axis("back", "forward")).limit_length(1.0) if ok else Vector2.ZERO
 	if f.has("charm") or f.has("lure"):   # someone else is steering
 		pass
@@ -87,10 +89,12 @@ func _process(dt: float) -> void:
 	var sh := shook * shook * 0.09 if Settings.shake else 0.0
 	if f.alive:
 		if up_again: hands.raise(); up_again = false
+		tilt = lerpf(tilt, 0.045 if f.sliding() else 0.0, 1.0 - exp(-dt * 10.0))
 		hands.run(dt, Vector2(yaw, pitch))
 		var soft := 1.0 if Settings.shake else 0.0   # steps, landings and leaning, felt in the view
-		cam.position = at + Vector3.UP * (f.head_h() + (sin(hands.step * 2.0) * 0.016 * hands.going + hands.body.x[0] * 0.3 * float(hands.t > 1.0)) * soft)
-		cam.rotation = Vector3(pitch + randf_range(-sh, sh), yaw + randf_range(-sh, sh), hands.sway.x[2] * 0.16 * soft)
+		low = lerpf(low, f.head_h(), 1.0 - exp(-dt * 16.0)) if absf(low - f.head_h()) < 1.5 else f.head_h()
+		cam.position = at + Vector3.UP * (low + (sin(hands.step * 2.0) * 0.016 * hands.going + hands.body.x[0] * 0.3 * float(hands.t > 1.0)) * soft)
+		cam.rotation = Vector3(pitch + randf_range(-sh, sh), yaw + randf_range(-sh, sh), hands.sway.x[2] * 0.16 * soft + tilt * soft)
 		hands.visible = true
 	else:   # watch the place you fell, then your killer
 		hands.visible = false; up_again = true

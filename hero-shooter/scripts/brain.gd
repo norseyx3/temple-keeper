@@ -28,6 +28,7 @@ var aim := Vector3.ZERO
 var tap := {}
 var stuck := 0.0
 var last_at := Vector3.ZERO
+var slide_for := 0.0
 var post := Vector3.ZERO              # its own spot on the altar
 var gather := 0.0
 var perch := Vector3.INF             # a high place to shoot from, for those who fight at range
@@ -208,6 +209,9 @@ func _steer(dt: float) -> void:
 		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
 		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
 	if lvl > 0 and f.dash_t < 0.04 and f.dash_t > -0.1 and f.can_fling() and f.hp > f.max_hp * 0.4 and f.global_position.distance_to(goal) > 12.0: c.jump = true   # out of a dash with a long way to go: fling
+	slide_for -= dt
+	if slide_for <= 0.0 and lvl > 0 and f.grounded and f.since_hurt < 0.5 and c.move.y > 0.7 and rng.randf() < dt * 0.9: slide_for = 0.7   # under fire on the run: go low
+	c.slide = slide_for > 0.0
 	last_at = f.global_position
 
 func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind: walk round the foe instead of into its face

@@ -61,6 +61,8 @@ func _lessons() -> Dictionary:
 		"ult": ["Your ultimate is ready: press %s" % key.call("q"), f.faith >= 100.0, f.vars.get("ult_t", 0.0) > 0.0 or f.has_meta("ulted")],
 		"fling": ["Press %s in a dash or a swing, or just after it, to fling yourself" % key.call("jump"), f.dash_v.length() > 12.0 and f.dash_t > -0.9, f.flings > 0],
 		"hop": ["Hold %s as you land to keep your speed. Sidestep and turn in the air to gain more" % key.call("jump"), f.fast() > 0.1, f.hops > 3],
+		"slide": ["Press %s while you run to slide under shots. Jump out of it to keep the speed" % key.call("slide"), m.open and f.grounded and f.fast() <= 0.0 and Vector2(f.velocity.x, f.velocity.z).length() > 4.0 and (near > 25.0 or m.mode == "range"), f.slides > 0],
+		"kick": ["Jump at a wall, then press %s again to kick off it" % key.call("jump"), m.mode == "range" and f.flings + f.slides > 0 and not f.d.has("climb"), f.kicks > 0],
 		"ping": ["%s points things out to your side" % key.call("ping"), m.open and f.stats.deaths > 0, m.pings.any(func(p): return p.f == f)],
 	}
 
@@ -512,7 +514,7 @@ func _help() -> void:
 	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
-	txt(o + Vector2(28, tall - 46), "%s in a dash or a swing flings you. Hold it as you land to keep your speed" % Settings.key_name("jump"), 17, Look.CREAM, 0, Look.font)
+	txt(o + Vector2(28, tall - 46), "%s: slide.  %s: fling out of a dash, kick off a wall, or hold to land without slowing" % [Settings.key_name("slide"), Settings.key_name("jump")], 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 20), "%s  Quick melee: %s, %d damage" % [Settings.key_name("melee"), Heroes.MELEE[f.hero], roundi(Kits.JAB.dmg * Match.PACE)], 17, Look.GOLD)
 	var y := o.y + 100
 	for s in slots:

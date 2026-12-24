@@ -52,7 +52,10 @@ var st := {}                     # status name -> [seconds left, strength, extra
 var impulse := Vector3.ZERO      # knockback, dies away
 var dash_v := Vector3.ZERO
 var dash_t := -1.0                   # below nought: how long ago it ended
+var slide_t := -1.0                  # seconds of slide left; below nought: how long ago it ended
 var flings := 0
+var slides := 0
+var kicks := 0
 var hops := 0                        # landings jumped out of at speed
 var in_water := false
 var since_hurt := 99.0
@@ -91,10 +94,12 @@ func become(id: String) -> void:   # also used to change hero mid-match
 	Kits.reset(self)
 
 # --- where things are ---
-func chest() -> Vector3: return global_position + Vector3.UP * d.h * 0.58
-func center() -> Vector3: return global_position + Vector3.UP * d.h * 0.5
+func chest() -> Vector3: return global_position + Vector3.UP * tall() * 0.58
+func center() -> Vector3: return global_position + Vector3.UP * tall() * 0.5
 func head_pos() -> Vector3: return global_position + Vector3.UP * head_h()
-func head_h() -> float: return d.h * d.eye / d.top
+func tall() -> float: return d.h * (0.58 if sliding() else 1.0)
+func sliding() -> bool: return slide_t > 0.0
+func head_h() -> float: return tall() * d.eye / d.top
 func facing() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
 func right() -> Vector3: return Vector3(cos(cmd.yaw), 0, -sin(cmd.yaw))
 func muzzle() -> Vector3: return head_pos() + Vector3.DOWN * 0.22 + right() * 0.28 + facing() * 0.45
@@ -194,7 +199,7 @@ func die(killer, info := {}) -> void:
 	stats.deaths += 1; streak = 0
 	Kits.interrupt(self); Kits.reset(self)
 	for n in st.keys(): drop(n)
-	dash_t = -1.0
+	dash_t = -1.0; slide_t = -1.0
 	collision_layer = 0
 	body.die(impulse + info.get("push", Vector3.ZERO))
 	Sfx.at(match_, "death", global_position)
@@ -235,7 +240,7 @@ func _physics_process(dt: float) -> void:
 	_act(dt)
 	Kits.tick(self, dt)
 	body.animate(self, dt)
-	for k in ["fire", "alt", "shift", "e", "q", "jump", "melee"]: last[k] = cmd.held(k)
+	for k in ["fire", "alt", "shift", "e", "q", "jump", "melee", "slide"]: last[k] = cmd.held(k)
 
 func _piloted(dt: float) -> void:   # use up what the guest has sent: one tick for one tick, two when they pile up
 	if pilot.is_empty():
@@ -245,7 +250,7 @@ func _piloted(dt: float) -> void:   # use up what the guest has sent: one tick f
 	starved = 0.0
 	var any := {}
 	for i in (2 if pilot.size() > 3 else 1):
-		if i: last["jump"] = cmd.jump
+		if i: last["jump"] = cmd.jump; last["slide"] = cmd.slide
 		cmd = pilot.pop_front(); ack = cmd.seq
 		_move(dt)
 		for k in Heroes.SLOTS + ["q", "fire", "melee"]: any[k] = any.get(k, false) or cmd.get(k)
@@ -259,7 +264,7 @@ func _shown(dt: float) -> void:   # on a guest's screen
 	fire_cd = maxf(0.0, fire_cd - dt); melee_cd = maxf(0.0, melee_cd - dt)
 	if is_player and not Net.led(self): _move(dt)
 	body.animate(self, dt)
-	last["jump"] = cmd.jump
+	last["jump"] = cmd.jump; last["slide"] = cmd.slide
 
 func stamina() -> float: return d.get("fly", d.get("climb", 1.2))   # seconds of climbing or flying
 
@@ -311,16 +316,19 @@ func _move(dt: float) -> void:
 	elif can_fling() and pressed("jump"): _fling()
 	else:
 		dash_t = maxf(dash_t - dt, -1.0)
+		if slide_t <= 0.0: slide_t = maxf(slide_t - dt, -1.0)
 		var flat := Vector3(velocity.x, 0, velocity.z)
 		var hop: bool = grounded and cmd.jump and can_act() and not has("root")   # jumping the moment I land loses nothing
+		if slide_t > 0.0 and (hop or not grounded): slide_t = 0.0
 		if (hop or not grounded) and not has("float") and flat.length() > speed() * 0.97: flat = _air(flat, want, dt)
+		elif _slide(flat, dt): flat = Vector3(velocity.x, 0, velocity.z)
 		else: flat = flat.move_toward(want, dt * ((70.0 if flat.length() < speed() * 1.1 else 34.0) if grounded else (45.0 if has("float") else 22.0)))
 		velocity.x = flat.x; velocity.z = flat.z
 		if has("float") and not grounded: velocity.y = move_toward(velocity.y, 5.5 if cmd.jump else -0.6, dt * (24.0 if velocity.y > 0.0 else 45.0))
 		else: velocity.y -= GRAVITY * match_.arena.pull * dt
 		if can_act() and not has("root"):
 			if grounded:
-				vars["air"] = 1
+				vars["air"] = 3
 				if match_.arena.spring(global_position):   # up to the gallery
 					velocity.y = 14.0 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
 				elif cmd.jump:
@@ -331,8 +339,9 @@ func _move(dt: float) -> void:
 				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt; vars["cling"] = d.get("cling", 0.0)
 			elif vars.get("cling", 0.0) > 0.0 and is_on_wall() and cmd.move.y > 0.1:
 				velocity.y = 0.0; vars["cling"] -= dt
-			elif d.has("leaps") and pressed("jump") and vars.get("air", 1) > 0:
-				vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
+			elif human and pressed("jump") and not d.has("climb") and int(vars.get("air", 3)) & 2 and _kick(): pass
+			elif d.has("leaps") and pressed("jump") and int(vars.get("air", 3)) & 1:
+				vars["air"] = int(vars.get("air", 3)) & 2; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
 			elif d.has("fly") and cmd.jump:   # wings: up while they last, then a glide
 				if vars.get("climb", stamina()) > 0.0:
 					if velocity.y < 4.6: velocity.y = move_toward(velocity.y, 4.6, dt * 60.0)
@@ -388,13 +397,41 @@ func _air(flat: Vector3, want: Vector3, dt: float) -> Vector3:
 func fast() -> float:   # 0 at a run, 1 at a full fling
 	return clampf((Vector2(velocity.x, velocity.z).length() / maxf(d.speed, 1.0) - 1.15) / 1.2, 0.0, 1.0)
 
+## Down on one side and along the ground: a burst from a run, less to hit, and a jump out of it keeps the speed.
+func _slide(flat: Vector3, dt: float) -> bool:
+	if not grounded or has("float") or has("root") or not can_act() or not cmd.slide: slide_t = minf(slide_t, 0.0); return false
+	var v := flat.length()
+	if slide_t <= 0.0:
+		var again: bool = pressed("slide") or v > d.speed * 1.1   # held in the air, it starts on landing
+		if slide_t > -0.6 or not again or v < d.speed * 0.6 or cmd.move.y < -0.1: return false
+		slide_t = 0.75; v = maxf(v, speed() * 1.55); slides += 1
+		if not match_.replaying: Sfx.at(match_, "slither", global_position, -8, 1.3)
+	slide_t -= dt; v -= dt * 7.0
+	var way := flat.normalized(); var to := want_dir()
+	if way.dot(to) > 0.2: way = way.slerp(to, 1.0 - exp(-dt * 2.2)).normalized()
+	velocity.x = way.x * v; velocity.z = way.z * v
+	return true
+
+func _kick() -> bool:   # off a wall within reach, once in every leap
+	for i in 8:
+		var to := Vector3(sin(i * PI / 4), 0, cos(i * PI / 4)); var w := match_.wall(center(), center() + to * (d.r + 0.4))
+		if w.is_empty() or absf(w.normal.y) > 0.3: continue
+		var n: Vector3 = (w.normal * Vector3(1, 0, 1)).normalized(); var flat := velocity * Vector3(1, 0, 1); flat -= n * flat.dot(n)
+		velocity = (flat + n * 6.5 + want_dir() * 1.5).limit_length(maxf(speed() * 1.35, flat.length())) + Vector3.UP * JUMP * 0.88
+		vars["air"] = int(vars.get("air", 3)) & 1; kicks += 1
+		if match_.replaying: return true
+		Sfx.at(match_, "jump", global_position, -6, 1.45); body.gesture(hero, "kick")
+		if not Fx.off: Fx.burst(match_, w.position, Color(0.8, 0.76, 0.66), 8, 3.0, 0.1)
+		return true
+	return false
+
 func can_fling() -> bool: return dash_t > -FLING_LATE and dash_v.length() > 12.0 and can_act() and not has("root")
 
 func _fling() -> void:   # Space in a dash, or just after it: out I go, the way I am looking or running
 	var way := dash_v * Vector3(1, 0, 1); var to := want_dir()
 	way = (way.normalized() * 0.5 + to).normalized() if way.length() > 1.0 else to
 	velocity = way * clampf(dash_v.length() * 0.55, speed() * 1.3, FLING_MAX) + Vector3.UP * (JUMP + clampf(dash_v.y * 0.25, 0.0, 3.5))
-	dash_t = -1.0; vars.erase("to_her"); vars["air"] = 1; grounded = false; flings += 1
+	dash_t = -1.0; vars.erase("to_her"); vars["air"] = 3; slide_t = -1.0; grounded = false; flings += 1
 	if match_.replaying: return
 	Sfx.at(match_, "swing_big", global_position, -5, 1.5); body.gesture(hero, "fling")
 	if not Fx.off: Fx.trail(self, 0.5, d.color); Fx.ring(match_, global_position, 1.6, d.color)

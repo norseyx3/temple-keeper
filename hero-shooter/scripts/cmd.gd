@@ -13,12 +13,13 @@ var e := false
 var q := false
 var reload := false
 var melee := false
+var slide := false
 
 var seq := 0                    # which tick of a guest this was
 
 func copy() -> Cmd:
 	var c := Cmd.new()
-	for k in ["move", "yaw", "pitch", "aim_at", "jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]: c.set(k, get(k))
+	for k in ["move", "yaw", "pitch", "aim_at", "jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]: c.set(k, get(k))
 	return c
 
 func held(slot: String) -> bool:

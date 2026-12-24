@@ -198,6 +198,7 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 		"q": m.me.faith = 100.0; Input.action_press("q")
 		"reload": m.me.ammo = 1; Input.action_press("reload")
 		"shift": Input.action_press("shift")
+		"slide": Input.action_press("forward"); await run(0.4, ""); Input.action_press("slide")
 		"wind": Input.action_press("forward"); Input.action_press("jump"); m.me.velocity = Vector3(0, 5, -14)
 		"dash":   # film:hero:dash, the Shift ability seen from the side, on somebody else
 			main.begin("persephone" if hero != "persephone" else "pythia"); await run(0.6, ""); m = main.m; p = main.player
@@ -205,6 +206,7 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 			if o.hero != hero: m.swap(o, hero)
 			o.global_position = m.me.global_position + Vector3(-3.5, 0, -6); o.cmd.yaw = -PI / 2; p.yaw = 0.0; p.pitch = 0.0; await run(0.7, "")
 			o.body.gesture(hero, "shift"); o.velocity.y = 6.0; o.dash(Vector3(16, 1, 0), 0.25)
+			if a4 == "slide": o.dash_t = -1.0; o.velocity = Vector3(9, 0, 0); o.slide_t = 0.75; o.cmd.slide = true; o.cmd.move = Vector2(0, 1)
 			if a4 == "fling": await run(0.2, ""); o._fling()
 		"jump": Input.action_press("jump")
 		"walk": Input.action_press("forward")
@@ -217,7 +219,7 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 		if strip == null: strip = Image.create_empty(480 * 4, 270 * 3, false, Image.FORMAT_RGB8)
 		strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
 		await run(0.05 if what != "look" else 0.27, "")
-	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward", "shift"]: Input.action_release(k)
+	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward", "shift", "slide"]: Input.action_release(k)
 	strip.save_png("%s/film_%02d_%s_%s.png" % [out, n, hero, what])
 
 ## smooth:secs  how abruptly limbs change speed in a bot match, in degrees per frame per frame
