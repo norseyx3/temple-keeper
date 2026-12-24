@@ -673,7 +673,10 @@ static func beyond(on: Node3D, place: String, hx: float, hz: float, kind := 0, t
 	for w in l[5]:
 		var start := rng.randf() * TAU
 		for i in int(w[1]):
-			var p: Vector3 = spot.call(start + TAU * (i + rng.randf_range(-0.3, 0.3)) / w[1], rng.randf_range(w[3], w[4]))
+			var p := Vector3.ZERO
+			for go in 12:   # a few tries for a gentle slope: nothing grows out of a cliff
+				var a := start + TAU * (i + rng.randf_range(-0.3, 0.3)) / float(w[1]); var t := rng.randf_range(w[3], w[4]); p = spot.call(a, t); var q: Vector3 = spot.call(a + 0.03, t); var o: Vector3 = spot.call(a, t + 0.02)
+				if absf(q.y - p.y) < 0.45 * Vector2(q.x - p.x, q.z - p.z).length() and absf(o.y - p.y) < 0.45 * Vector2(o.x - p.x, o.z - p.z).length(): break
 			var far := put(on, w[0], p + Vector3.DOWN * 1.2, yaw_to(p, Vector3.ZERO) + (rng.randf() * TAU if int(w[1]) > 9 else 0.0), float(w[2]) * rng.randf_range(0.8, 1.25))
 			if far:
 				for x: GeometryInstance3D in far.find_children("*", "GeometryInstance3D", true, false): x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

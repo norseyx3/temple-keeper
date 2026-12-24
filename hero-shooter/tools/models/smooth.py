@@ -7,9 +7,9 @@ GOLD=(232,178,72);BRONZE=(196,128,70);STEEL=(168,178,196);IRON=(92,94,112);LEATH
 SWAY=("chiton","strip","skirt","petals","robe","tabard","kilt","tunic","loincloth","gown","flap","apron","tasset")   # what hangs from the belt and has to give way to the legs
 class Person(Fig):
     """A body with good proportions, five and a half heads tall. bulk: how broad, soft: rounder hips and slimmer arms"""
-    def __init__(s,name,skin,bulk=1.,soft=0.,tall=1.,hips=.85,shoulder=None,fist=1.):
+    def __init__(s,name,skin,bulk=1.,soft=0.,tall=1.,hips=.85,shoulder=None,fist=1.,slim=0.):   # slim: narrow shoulders, thin arms and neck, small hands, no muscles showing
         super().__init__(HERE+"/rigs/%s.glb"%name);s.name=name;s.skin=skin;s.k=bulk;s.soft=soft;b=bulk;L=tall
-        s.hipy=7.0*L;s.pel=7.3*L;s.sho=11.05*L;s.neck=11.75*L;s.sx=shoulder or 1.55+.45*b;s.hx=hips*(.75+.25*b);s.fist=fist
+        s.hipy=7.0*L;s.pel=7.3*L;s.sho=11.05*L;s.neck=11.75*L;s.slim=slim;s.sx=(shoulder or 1.55+.45*b)-.30*slim;s.hx=hips*(.75+.25*b);s.fist=fist*(1-.17*slim)
         s.elb=s.sho-2.05*L;s.wri=s.sho-3.95*L;s.knee=3.75*L;s.top=s.neck+2.65;s.eye=s.neck+1.28
         a=s.at;a["body"]=A(0,s.pel,0);a["head"]=A(0,s.neck,0)
         for k,g in((1,"right"),(-1,"left")):
@@ -37,7 +37,7 @@ class Person(Fig):
     def save(s,out,detail=.6):s.fix();return super().save(out,detail)
     # ----- limbs -----
     def arms(s,skin=None,fore=None,upper=None):   # muscles meet in creases (small joins), so light has something to catch
-        k=s.k;so=s.soft;f=1-.18*so;x=s.sx;S,E,W=s.sho,s.elb,s.wri;sk=skin or s.skin;m=.10+.22*so;F=k*f
+        k=s.k;so=s.soft;f=1-.18*so;x=s.sx;S,E,W=s.sho,s.elb,s.wri;sk=skin or s.skin;m=.10+.22*so+.16*s.slim;F=k*f*(1-.27*s.slim)
         up=union([ball((x-.02,S-.24,0),(.68*F,.82*F,.70*F),(0,0,14)),ball((x-.34*F,S-.06,.04),(.55*F,.46*F,.50*F),(0,0,-14)),limb((x+.10,S-.4,0),(x+.2,E,.12),.42*F,.33*F),ball((x+.14,S-1.18,-.20*F),(.42*F,.74,.40*F)),ball((x+.18,S-1.05,.24*F),(.42*F,.82,.38*F)),ball((x+.2,E,.16),(.36*F,.34,.36*F))],m)
         lo=union([limb((x+.2,E,.12),(x+.28,W,-.42),.34*F,.25*F),ball((x+.34,E-.62,-.02),(.36*F,.84,.40*F),(8,0,0)),ball((x+.10,E-.70,-.10),(.32*F,.74,.36*F),(10,0,0))],m)
         s.upper=up;s.lower=lo;s.both("arm_%s","arm",union([up,lo],.12),sk,"skin",cell=.1)
@@ -51,7 +51,7 @@ class Person(Fig):
         t=curve([(c[0]-.14*q,c[1]+.30*q,c[2]+.16*q),(c[0]-.32*q,c[1]+.26*q,c[2]-.12*q),(c[0]-.20*q,c[1]+.18*q,c[2]-.42*q)],[.15*q,.14*q,.10*q],4)
         s.both("arm_%s","hand",union([union(p,.06),union(fi,.012),t],.045),col,kind,cell=.07)
     def legs(s,skin=None,hide=None,boot=None,kind="leather",shin=True,high=1.6,sole=None):
-        k=s.k;so=s.soft;f=1+.06*so;x=s.hx;H,K=s.hipy,s.knee;sk=skin or s.skin;m=.12+.2*so
+        k=s.k*(1-.12*s.slim);so=s.soft;f=1+.06*so;x=s.hx;H,K=s.hipy,s.knee;sk=skin or s.skin;m=.12+.2*so+.12*s.slim
         s.thigh=union([limb((x,H-.1,0),(x*1.02,K,-.05),.64*k*f,.38*k),ball((x+.12,H-1.45,-.16),(.52*k*f,1.45,.52*k*f)),ball((x-.10,H-1.5,.14),(.50*k*f,1.4,.50*k*f))],m)
         s.calf=union([limb((x*1.02,K,-.05),(x*1.05,.55,.08),.38*k,.23*k),ball((x*1.03,K-1.0,.22),(.42*k,.92,.42*k)),ball((x*1.02,K-.02,-.22),(.29*k,.34,.24*k)),limb((x*1.03,K-.4,-.24),(x*1.05,.9,-.10),.17*k,.13*k)],m)
         s.both("leg_%s","thigh",s.thigh if hide is None else both(s.thigh,slab(-9,hide),.1),sk,"skin")   # nothing under a skirt that could poke through it
@@ -75,17 +75,17 @@ class Person(Fig):
         else:s.both("shin_%s","foot",foot,c,kd,cell=.08)
     def chest(s,col,kind="cloth",bust=None,waist=1.):
         k=s.k;so=s.soft;S,P=s.sho,s.pel;x=s.sx;lean=1-.13*(1-so)   # broad above, narrow at the waist
-        p=[ball((0,S-.95,.04),((x-.22),1.2,.86*k)),ball((0,P+.30,0),((1.02+.10*so)*(.72+.28*k),.90,.78*k)),limb((0,P+.4,0),(0,S-.6,0),.88*k*waist*(1-.12*so)*lean,1.0*k),limb((-x+.22,S-.24,.10),(x-.22,S-.24,.10),.50*k,.50*k)]
+        p=[ball((0,S-.95,.04),((x-.22),1.2,.86*k)),ball((0,P+.30,0),((1.02+.10*so)*(.72+.28*k),.90,.78*k)),limb((0,P+.4,0),(0,S-.6,0),.88*k*waist*(1-.12*so)*lean,1.0*k),limb((-x+.22,S-.24,.10),(x-.22,S-.24,.10),.50*k*(1-.22*s.slim),.50*k*(1-.22*s.slim))]
         s.trunk=union(p,.55)
         if so>.3:s.trunk=union([s.trunk,pair(ball((.46,S-1.12,-.62),(.50,.48,.46)),.25)],.3)
         else:
-            s.trunk=union([s.trunk,pair(ball((.60*k,S-.90,-.50*k),(.70*k,.50,.42*k),(0,0,-10)),.04),pair(ball((.95*k,S-1.3,.20),(.52*k,1.0,.62*k),(0,0,-8)),0)],.10)   # chest and back muscles
-            if kind=="skin":
+            e=1-.35*s.slim;s.trunk=union([s.trunk,pair(ball((.60*k,S-.90,-.50*k),(.70*k*e,.50*e,.42*k*e),(0,0,-10)),.04+.3*s.slim),pair(ball((.95*k,S-1.3,.20),(.52*k*e,1.0,.62*k*e),(0,0,-8)),0)],.10+.3*s.slim)   # chest and back muscles
+            if kind=="skin" and s.slim<.4:
                 g=[limb((0,S-.55,-1.3*k),(0,P+.75,-1.15*k),.09,.07)]+[limb((-.42*k,y,-1.22*k),(.42*k,y,-1.22*k),.06,.06) for y in(S-1.95,S-2.5)]
                 fr=union([s.trunk,pair(ball((.23*k,(S+P)/2-.25,-.62*k),(.27*k,1.15,.40*k)),.02)],.08);s.trunk=cut(fr,union([moved(q,(0,0,.0)) for q in g],.03),.10)
-        s.add("body","torso",s.trunk,col,kind,cell=.1 if kind=="skin" else None);s.throat=limb((0,S-.1,.08),(0,s.neck+.5,.0),.46*(.8+.2*k)*(1-.16*so),.40*(.8+.2*k)*(1-.14*so))
-        nk=[s.throat,ball((0,S+.02,.06),(.95*k,.34,.52*k))]
-        s.add("body","neck_skin",union([union(nk,.4),pair(limb((.12,S-.02,-.42*k),(.95*k,S+.16,-.34*k),.10,.08),0),pair(limb((.12,S,-.36*k),(.34,s.neck+.55,.05),.10,.10),0)],.10),s.skin,"skin",cell=.09)
+        s.add("body","torso",s.trunk,col,kind,cell=.1 if kind=="skin" else None);s.throat=limb((0,S-.1,.08),(0,s.neck+.5,.0),.46*(.8+.2*k)*(1-.16*so)*(1-.17*s.slim),.40*(.8+.2*k)*(1-.14*so)*(1-.17*s.slim))
+        nk=[s.throat,ball((0,S+.02,.06),(.95*k,.34*(1-.3*s.slim),.52*k))]
+        s.add("body","neck_skin",union([union(nk,.4),pair(limb((.12,S-.02-.05*s.slim,-(.42-.06*s.slim)*k),((.95-.2*s.slim)*k,S+.16-.17*s.slim,-(.34-.08*s.slim)*k),.10,.08),0),pair(limb((.12,S,-.36*k),(.34,s.neck+.55,.05),.10,.10),0)],.10),s.skin,"skin",cell=.09)
     # ----- the head -----
     def front(s,x,y,sh=None,z0=-3.5):   # where the face is, straight ahead of (x,y)
         sh=sh or s.face;z=z0
@@ -95,6 +95,15 @@ class Person(Fig):
             z+=d*.8
             if z>.4:return .4   # beside it
         return z
+    def look(s,iris,ex,eye=1.,white=(250,248,244)):
+        def look(p,nn,c):   # the whole eye is painted on one smooth ball: no ring stands out of it
+            st=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1));mix=lambda c,t,k:c+(np.asarray(t,float)-c)*np.clip(k,0,1)[:,None]
+            g=sum(iris)/3;col=A(*[g+(v-g)*.78 for v in iris]);X=(np.abs(p[:,0])-ex+.025);Y=p[:,1]-s.eye+.012;sx=np.sign(p[:,0]);r=np.hypot(X/(.178*eye),Y/(.200*eye));top=st(-.02,.17,Y/eye)
+            c=np.tile(np.asarray(white,float)*A(.93,.91,.91),(len(p),1));c=mix(c,A(150,122,132),top*.55+st(.17,.27,np.abs(X)/eye)*.35)      # the white, in the lid's shade
+            low=st(.10,-.16,Y/eye)[:,None];ir=col*A(.50,.46,.52)*(1-low)+np.minimum(col*1.12+26,255)*low;ir=ir*(1-.42*st(.72,1.,r))[:,None]
+            c=mix(c,ir,st(1.06,.94,r));c=mix(c,A(34,26,36),st(.60,.46,r))
+            c=mix(c,A(255,252,246),st(.052,.036,np.hypot(X*sx-.055*eye,Y-.070*eye)/eye));return mix(c,np.minimum(col*1.3+70,255),st(.034,.014,np.hypot(X*sx+.055*eye,Y+.075*eye)/eye)*.55)
+        return look
     def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False,young=0.,brows=(1.2,.09,.04,1.)):
         n=s.neck;w=wide;sk=skin or s.skin;so=s.soft;hard=1-so;E=s.eye;J=jaw;hard=hard*(1-young)
         # one simple, soft face for everyone (Hya: like Kiriko and Juno, alike until the hair and brows are on). What a fighter asks for only nudges it
@@ -127,18 +136,13 @@ class Person(Fig):
             return c
         s.add("head","head",f,sk,"skin",cell=.062,paint=paint);s.skull=f
         # calm eyes: lids rest on the iris, the colour is soft and little white shows
-        ex=.45*w;ez=s.front(ex,s.eye);h=.27*eye*(1+.08*so);R=A(.28*eye,h,.21);ball_=pair(ball((ex,s.eye,ez+.13),R,(0,-14,0)))
-        s.add("head","eyes",ball_,white if glow else tuple(int(v*.93) for v in white),"glow" if glow else "gloss",cell=.05)
-        if iris:
-            g=sum(iris)/3;soft=tuple(int((g+(v-g)*.62)*.80) for v in iris);iz=s.front(ex-.02,s.eye-.02,ball_)
-            s.add("head","iris",pair(ball((ex-.02,s.eye-.02,iz+.045),(.175*eye,.20*eye,.075),(0,-12,0))),soft,"gloss",cell=.035,to=tuple(min(255,int(v*1.22+16)) for v in soft),fade=.7)
-            s.add("head","pupil",pair(ball((ex-.02,s.eye-.02,iz+.0),(.092*eye,.112*eye,.06),(0,-12,0))),(38,30,40),"gloss",cell=.03)
-            s.add("head","glint",union([ball((k*ex+.045,s.eye+.045*eye,iz-.045),(.032*eye,.036*eye,.03)) for k in(1,-1)],0),(244,240,236),"glow",cell=.02)
-        edge=s.eye+.135*eye;up=pair(both(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)),half((.10,-1,0),-(edge)+.10*ex),.02))
+        ex=.45*w;ez=s.front(ex,s.eye);h=.245*eye*(1+.08*so);R=A(.28*eye,h,.21);ball_=pair(ball((ex,s.eye,ez+.13),R,(0,-14,0)))
+        s.add("head","eyes",ball_,white if glow else tuple(int(v*.93) for v in white),"glow" if glow else "gloss",cell=.045,paint=None if glow or not iris else s.look(iris,ex,eye,white))
+        edge=s.eye+.150*eye;up=pair(both(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)),half((.10,-1,0),-(edge)+.10*ex),.02))
         if not glow:s.add("head","eyelid",up,tuple(int(v*.94) for v in sk),"skin",cell=.045)
         # the line of the lashes, along the lid's edge
         lid=[(ex-.29*eye,s.eye+.0*eye),(ex-.13*eye,edge),(ex+.12*eye,edge+.02),(ex+.30*eye,s.eye+.045*eye)]
-        big=union([s.face,pair(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)))],.02);P=[(x,y,s.front(x,y,big)-.012) for x,y in lid];r=.036 if lash is None else .055
+        big=union([s.face,pair(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)))],.02);P=[(x,y,s.front(x,y,big)-.012) for x,y in lid];r=.030 if lash is None else .042
         if lash:P[-1]=(P[-1][0]+.10,P[-1][1]+.05,P[-1][2]+.06)
         s.add("head","lids",pair(curve(P,[.02,r,r*1.1,.02])),lash or (58,38,40),"skin",cell=.032)
         if brow:
@@ -163,6 +167,11 @@ def strand(pts,w,tip=.03,flat=1.7,mid=(0,0,0),n=5,root=.8):
         return best[0],best[1],best[1]/L[-1],best[2]
     s=Sh(lambda p:run(p)[0],line.lo-.05,line.hi+.05);s.run=run;return s
 def strands(pts,w,**k):return [strand([(q*x,y,z) for x,y,z in pts],w,**k) for q in(1,-1)]
+def plait(pts,w,m=8,side=(1,0,0),end=.7):   # a braid: locks that cross over each other in turn. end: how much thinner it gets
+    Q=curve(pts,[w]*len(pts),10).line[0];X=A(*side);at=lambda t:A(*[np.interp(t/m*(len(Q)-1),np.arange(len(Q)),Q[:,i]) for i in range(3)]);P=[]
+    for i in range(m):
+        k=w*(1-(1-end)*i/m);q=(-1)**i;c=at(i+.8);P.append(strand([at(i-.15)+X*q*k*.62,at(i+.55)+X*q*k*.52,at(i+1.25)+X*q*k*.02,at(min(i+1.8,m))-X*q*k*.34],k*.72,tip=k*.34,flat=1.3,mid=tuple(c+A(0,0,-3*np.sign(c[2]) if abs(c[2])>.1 else 1)),root=.7))
+    return P
 def scalp(sh,top):   # hair close to the head, combed away from the crown
     def run(p):v=p-A(*top);r=np.hypot(v[...,0],v[...,2]);u=np.arctan2(r,-v[...,1]+2.2)*1.6;return sh(p),u,np.full(r.shape,.15),np.arctan2(v[...,0],v[...,2])*1.3
     sh.run=run;return sh
@@ -215,7 +224,7 @@ def cape(s,col,to,low=1.2,wide=1.,top=None,y=None):
 def collar(s,cols,R=1.62,step=.25,neck=.72,down=.92):   # broad collar: rings of colour round an open neck
     hole=ball((0,s.sho+.42,-.4),(neck,neck*1.05,9))
     for i,c in enumerate(cols):
-        r=R-step*i;s.add("body","collar_%d"%i,cut(both(both(grow(s.trunk,.12+.045*i),ball((0,s.sho+.12,-.05),(r*1.12,r*down,9)),.05),slab(s.sho-3,s.sho+.9),.05),hole,.05),c,"metal" if tuple(c)==GOLD else "gloss",cell=.1)
+        r=R-step*i;s.add("body","collar_%d"%i,cut(both(both(grow(s.trunk,.12+.045*i),ball((0,s.sho+.12,-.05),(r*1.12,r*down,9)),.05),slab(s.sho-3,s.sho+.9),.05),hole,.05),c,"metal" if tuple(c)==GOLD else "gloss",cell=.07)
 def belt(s,col=GOLD,kind="metal",y0=.12,y1=.62,out=.2):s.add("body","belt",band(s.trunk,s.pel+y0,s.pel+y1,out),col,kind)
 def on_belt(s,ang,y=.1,out=.0):   # a spot on the hips: ang 0 is the front, positive to the fighter's right
     a=math.radians(ang);d=A(math.sin(a),0,-math.cos(a));o=A(0,s.pel+y,0);t=3.2
@@ -273,7 +282,7 @@ def one(n):
     if hasattr(F,"own_hand"):fist(n,F)
     return n,F.top,F.eye,tr
 def main():
-    import smooth_first,smooth_second,smooth_third
+    import smooth_first,smooth_second,smooth_third,smooth_fourth
     here=HERE;out=here+"/../../art/models";f=here+"/../../scripts/heroes.gd"
     from multiprocessing import Pool
     with Pool(4) as po:done=po.map(one,sys.argv[1:] or list(FIGS),1)

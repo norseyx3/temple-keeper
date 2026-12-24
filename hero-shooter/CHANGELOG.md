@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.47.0 (2026-12-24 19:04 UTC): Slim Fits
+- Not everyone is muscular any more. Persephone and Chang'e are slender, with narrow shoulders, thin arms and small hands. Hyacinthus, Loki, Xochipilli, Atalanta, Khepri and Charon are slimmer too, each by their own amount. Hades, Zeus, Achilles, Horus, Hou Yi and Hephaestus stay big.
+- New eyes for every fighter with a human face: painted on one smooth eye, softer and brighter below, with a thinner lash line. They no longer stare.
+- Freya, Thor, Ra and Set are remade in the same sculpted and painted look as the main sixteen (Options: show everyone). Freya has plaits, a falcon-feather cloak and an amber necklace; Thor has mail, iron gloves and a braided beard; Ra has a striped headcloth and the sun on his head; Set has a long muzzle, square ears and a torn cloak.
+- Cloaks no longer have a dark line across the middle, and Egyptian and Maya collars have cleaner edges.
+- Trees behind the maps no longer grow out of cliffs.
+
 ## v0.46.0 (2026-12-24 18:38 UTC): High Country
 - The mountains behind the maps are real ranges now: ridges, layered cliffs, gullies in shadow and clean snow lines, each in its map's own colours. Meadow, sand and snow lie on the low ground.
 - Beams of light, such as Hou Yi's falling suns and the threads of healing, are round and glowing instead of plain blocks.

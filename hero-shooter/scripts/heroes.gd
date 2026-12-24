@@ -223,7 +223,7 @@ const DATA := {
 		"passive": {"name": "Skyborne", "text": "Jump again in the air."},
 	},
 	"set": {
-		"name": "Set", "kind": "God", "role": "Damage", "title": "Lord of the Red Land", "pantheon": "Egyptian", "model": "set", "top": 13.8, "eye": 13.0,
+		"name": "Set", "kind": "God", "role": "Damage", "title": "Lord of the Red Land", "pantheon": "Egyptian", "model": "set", "top": 14.5, "eye": 13.25,
 		"color": Color(0.95, 0.4, 0.25), "hp": 250, "speed": 5.5, "h": 2.15, "r": 0.47, "head_r": 0.26,
 		"range": 6.0, "faith": 2100,
 		"fire": {"name": "Sandblast", "rate": 0.83, "dmg": 17.6, "speed": 48.0, "rad": 0.16, "count": 7, "spread": 2.3, "life": 0.38, "crit": 1.4, "ammo": 6, "reload": 1.3, "text": "A blast of glassy sand. Deadly up close."},
@@ -233,7 +233,7 @@ const DATA := {
 		"q": {"name": "Chaos", "text": "Tear a hole in the air over your aim. For three and a half seconds foes are dragged into it, flying or not."},
 	},
 	"ra": {
-		"name": "Ra", "kind": "God", "role": "Damage", "title": "The Sun at Noon", "pantheon": "Egyptian", "model": "ra", "top": 13.4, "eye": 12.5,
+		"name": "Ra", "kind": "God", "role": "Damage", "title": "The Sun at Noon", "pantheon": "Egyptian", "model": "ra", "top": 14.65, "eye": 13.15,
 		"color": Color(1.0, 0.82, 0.35), "hp": 250, "speed": 5.5, "h": 2.3, "r": 0.45, "head_r": 0.25,
 		"range": 15.0, "faith": 2100,
 		"fire": {"name": "Noon Ray", "rate": 0.1, "dmg": 11.6, "most": 23.2, "beam": 23.0, "ammo": 80, "reload": 1.6, "text": "A ray that burns hotter the longer you hold it on one foe."},
@@ -243,7 +243,7 @@ const DATA := {
 		"q": {"name": "The Eye Opens", "text": "Mend 75, and for four seconds your ray burns through everyone in its way."},
 	},
 	"freya": {
-		"name": "Freya", "kind": "God", "role": "Damage", "title": "Chooser of the Slain", "pantheon": "Norse", "model": "freya", "top": 13.1, "eye": 12.1,
+		"name": "Freya", "kind": "God", "role": "Damage", "title": "Chooser of the Slain", "pantheon": "Norse", "model": "freya", "top": 14.4, "eye": 13.03,
 		"color": Color(1.0, 0.75, 0.4), "hp": 200, "speed": 5.5, "h": 2.05, "r": 0.44, "head_r": 0.25,
 		"range": 16.0, "faith": 2100,
 		"fire": {"name": "Seidr Darts", "rate": 0.62, "dmg": 26.3, "speed": 64.0, "rad": 0.14, "crit": 1.6, "burst": 3, "ammo": 24, "reload": 1.3, "text": "Three darts in quick succession."},
@@ -263,7 +263,7 @@ const DATA := {
 		"q": {"name": "Too Many Lokis", "text": "Vanish while four doubles rush out. For six seconds your knives cut deeper."},
 	},
 	"thor": {
-		"name": "Thor", "kind": "God", "role": "Damage", "title": "The Thunderer", "pantheon": "Norse", "model": "thor", "top": 13.4, "eye": 12.3,
+		"name": "Thor", "kind": "God", "role": "Damage", "title": "The Thunderer", "pantheon": "Norse", "model": "thor", "top": 14.17, "eye": 12.79,
 		"color": Color(0.6, 0.85, 1.0), "hp": 300, "speed": 5.5, "h": 2.2, "r": 0.52, "head_r": 0.27,
 		"range": 2.9, "faith": 2100,
 		"fire": {"name": "Mjolnir", "rate": 0.6, "dmg": 84.7, "reach": 3.9, "cone": 80.0, "knock": 2.0, "text": "Broad swings that hit everyone in front."},

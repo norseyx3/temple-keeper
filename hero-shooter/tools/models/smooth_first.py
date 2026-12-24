@@ -2,7 +2,7 @@
 from smooth import *
 @fig
 def hyacinthus():
-    s=Person("hyacinthus",(222,158,118),bulk=.98);V=(112,92,214);VD=(74,58,160);VL=(160,146,240);n,S,P=s.neck,s.sho,s.pel
+    s=Person("hyacinthus",(222,158,118),bulk=.98,slim=0.6);V=(112,92,214);VD=(74,58,160);VL=(160,146,240);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=(150,104,62),high=1.0,hide=4.75);s.chest(s.skin,"skin")   # his right shoulder and half his chest are bare
     # sandals laced up the calf
     for i,y in enumerate((1.5,2.1,2.7)):s.both("shin_%s","lace%d"%i,band(s.calf,y,y+.2,.09,(.25*(-1)**i,0)),GOLD,"leather",cell=.08)
@@ -34,7 +34,7 @@ def hyacinthus():
     return s
 @fig
 def persephone():
-    s=Person("persephone",(232,172,140),bulk=.84,soft=1.,hips=.8,fist=.92);PK=(246,150,190);PD=(206,92,146);CR=(255,240,236);LF=(96,172,96);n,S,P=s.neck,s.sho,s.pel
+    s=Person("persephone",(232,172,140),bulk=.84,slim=1,soft=1.,hips=.8,fist=.92);PK=(246,150,190);PD=(206,92,146);CR=(255,240,236);LF=(96,172,96);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=LF,high=.75,hide=4.6);s.chest((250,168,204),"cloth",waist=.86)
     s.add("body","collar_skin",both(grow(s.trunk,.03),half((0,-1,.32),-(S-.42)),.1),s.skin,"skin")
     s.add("body","neckline",both(both(grow(s.trunk,.09),half((0,-1,.32),-(S-.60)),.05),half((0,1,-.32),S-.40),.05),CR,"cloth",cell=.09)
@@ -48,7 +48,7 @@ def persephone():
     s.add("body","petals",union([both(p,shell(big,.20,.02),.08) for p,i in pet],.0),PK,"cloth",to=PD,fade=.6,cell=.1)
     s.add("body","sash",band(s.trunk,P+.12,P+.55,.16),(112,58,120),"cloth");s.add("body","sash_bloom",flower((.72,P+.35,-1.0),.34,(0,-30,0)),(255,206,226),"cloth",cell=.055)
     s.add("body","ribbon_back",pair(curve([(.12,P+.3,1.0),(.45,P-.7,1.75),(.35,P-1.9,2.15)],[.16,.26,.10])),(112,58,120),"cloth")
-    s.both("arm_%s","sleeve",union([ball((s.sx+.06,S-.18,0),(.74,.60,.74)),band(s.upper,S-.85,S-.62,.10)],.12),CR,"cloth",to=(250,196,216))
+    s.both("arm_%s","sleeve",union([ball((s.sx+.04,S-.20,0),(.58,.50,.58)),band(s.upper,S-.85,S-.62,.10)],.12),CR,"cloth",to=(250,196,216))
     s.both("arm_%s","bracelet",band(s.lower,s.wri+.08,s.wri+.26,.09),LF,"cloth",cell=.07)
     s.head(brows=(1.0,.08,-.12,.95),iris=(78,160,90),brow=(150,72,44),lip=(222,92,112),lash=(70,34,40),jaw=.88,eye=1.16,smile=.08,nose=.82)
     H=(186,84,48);HD=(140,54,40);n=s.neck
@@ -65,7 +65,7 @@ def persephone():
     s.grip();g=s.at["weapon"];x,y,z=g
     s.add("weapon","branch",curve([(x,y-4.6,z+.12),(x+.10,y-2.2,z-.05),(x,y,z),(x-.06,y+2.6,z),(x+.12,y+4.9,z-.02),(x-.05,y+6.5,z-.1)],[.10,.15,.16,.16,.14,.12]),WOOD,"wood",cell=.08)
     s.add("weapon","vine",curve([(x+.17*math.cos(t*1.3),y+.8+t*.62,z+.17*math.sin(t*1.3)) for t in range(0,9)],[.05]*9,5),LF,"cloth",cell=.055)
-    for i,(a,h) in enumerate(((60,3.0),(-70,4.1),(150,1.9))):t=math.radians(a);s.add("weapon","leaf_%d"%i,ball((x+math.sin(t)*.55,y+h+.2,z-math.cos(t)*.55),(.22,.55,.06),(25,-a,-20)),LF,"cloth",cell=.065)
+    for i,(a,h) in enumerate(((60,3.0),(-70,4.1),(150,1.9))):t=math.radians(a);s.add("weapon","leaf_%d"%i,ball((x+math.sin(t)*.40,y+h+.2,z-math.cos(t)*.40),(.17,.40,.06),(25,-a,-20)),LF,"cloth",cell=.065)
     T=A(x-.05,y+6.9,z-.1);out=[];inn=[]
     for i in range(6):
         a=math.radians(60*i);d=A(math.sin(a),0,math.cos(a));out.append(curve([T,T+d*.62+A(0,.28,0),T+d*1.05+A(0,.95,0)],[.22,.40,.10]))

@@ -216,7 +216,7 @@ class Fig:
                 if kind!="glow":
                     for o in s.parts:
                         x=o[2]
-                        if x is sh or o[1]==name or o[4]=="glow" or (kind!="skin" and o[4]=="skin") or (name=="head" and (o[4] in("gloss","skin") or o[1]=="brow")) or not((x.lo-.5/s.pat<p.max(0)).all() and (x.hi+.5/s.pat>p.min(0)).all()):continue
+                        if x is sh or o[1]==name or {node,o[0]}=={"cape","cape_tip"} or o[4]=="glow" or (kind!="skin" and o[4]=="skin") or (name=="head" and (o[4] in("gloss","skin") or o[1]=="brow")) or not((x.lo-.5/s.pat<p.max(0)).all() and (x.hi+.5/s.pat>p.min(0)).all()):continue
                         near_=((p>x.lo-.5/s.pat)&(p<x.hi+.5/s.pat)).all(1)
                         if near_.any():d=x(p[near_])*s.pat;touch[near_]=np.maximum(touch[near_],np.where(d>-.25,np.exp(-np.maximum(d,0)/(.10 if kind=="skin" else .09)),.6))
                     for _ in range(1):touch=.6*touch+.4*(M@touch)/g
@@ -252,7 +252,7 @@ class Fig:
                     if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
                     return paint(p,n,c) if paint else c
                 f.pale=min(col)>200;return f
-            P_=[dict(flow=getattr(o[2],"flow",None),node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],pat=s.pat,fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
+            P_=[dict(flow=getattr(o[2],"flow",None),node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],pat=s.pat,fine=3. if o[1]=="head" else 3.5 if o[1]=="eyes" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
             un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16),Paint.SIZE);imgs=[]
             for d in(pic,relief):
                 while len(B)%4:B.append(0)
