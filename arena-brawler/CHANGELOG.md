@@ -1,7 +1,11 @@
 # Hubris changelog
 
+## v0.28.0 (2026-12-24 08:09 UTC): You can see it on them
+- Whoever is not master of themselves now looks it. Stunned champions reel with stars round their heads instead of freezing in place, the frightened hunch and shake behind their hands, the charmed lean in with their arms out, the blinded feel their way, the rooted pull at their feet and the slowed trudge.
+- Each of these fades in and out, so nobody snaps back into shape when it wears off.
+
 ## v0.27.0 (2026-12-24 08:06 UTC): To you, from me
-- Every healer now sends something of their own across, and it travels in its own way: Persephone's petals tumble, Quetzalcoatl's plumes fly side by side, Khepri rolls the sun, Arachne sews a thread through the air, Hecate's torches circle each other, Khione's snow falls on the friend, Sequana pours, Morana's shoots come up along the ground, Charon tosses a coin, the Siren sings a line of notes. Twenty-seven champions in all.
+- Every healer now sends something of their own across, and it travels in its own way: Persephone's petals tumble, Quetzalcoatl's plumes fly side by side, Khepri rolls the sun, Arachne sews a thread through the air, Hecate's torches circle each other, Khione's snow falls on the friend, Sequana pours, Morana's shoots come up along the ground, Charon tosses a coin, the Siren sings a line of notes. Twenty-nine champions in all.
 - Where it lands it always opens in the same green for a mend, and in pale blue for a shield or another favour, so the meaning stays the same whoever sent it.
 
 ## v0.26.0 (2026-12-24 07:57 UTC): Ready for Epic's relay

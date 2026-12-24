@@ -88,6 +88,13 @@ func _ready() -> void:
 					for j in 5: b.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 0 and j == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(400, 300, 800, 400), Vector2i((k % 2) * 800, k / 2 * 400))
 				strip.save_png("%s/%02d_move_%s.png" % [out, i, a[1]]); i += 1; continue
+			"plight":   # plight:hero : everything that can take someone's body from them, from left to right, six moments of it downwards
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var sim := Sim.new("olympus", 1); var all := ["", "stun", "fear", "charm", "blind", "root", "slow"]; var fs := []
+				for k in all.size(): var f := Fighter.new(); v.add_child(f); f.setup(sim.add(a[1], 0), v, Color(0.4, 1, 0.5), true, true); f.position = Vector3((k - 3) * 2.5, 0, 0); f.cmd.yaw = PI * 0.92; fs.append(f); if all[k]: f.b.st[all[k]] = {"t": 99.0, "p": 1.0, "all": 99.0}
+				for k in fs.size(): fs[k].velocity = Vector3(0, 0, 3.0) if all[k] in ["", "fear", "charm", "blind", "slow"] else Vector3.ZERO
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 7.0, 11); c.look_at(Vector3(0, 1.1, 0)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 9.9; c.make_current(); var strip := Image.create(1600, 1800, false, Image.FORMAT_RGB8); await wait(40)
+				for k in 6: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(0, 280, 1600, 300), Vector2i(0, k * 300)); await wait(14)
+				strip.save_png("%s/%02d_plight.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"gifts":   # gifts:hero,hero,... : what each healer sends across, eight moments of it from left to right, from above as in a match
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var floor_ := Fx.block(Vector3(60, 0.1, 80), Color("8d8371"), Vector3(0, -0.05, 0)); v.add_child(floor_)
 				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = hs.size() * 2.7; c.position = Vector3(0, 20, 13); c.look_at(Vector3.ZERO); c.make_current(); var wide := 200; var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8); await wait(3)

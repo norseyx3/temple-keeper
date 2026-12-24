@@ -22,6 +22,7 @@ var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []; var rest: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
+var tall_ := 1.8
 var fresh := true                # take the first pose as it is
 var full := Vector3.ONE
 var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
@@ -29,6 +30,7 @@ var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 
 var spin := 0.0; var dance := 0.0; var fall := 0.0
 var backwards := false; var stepping := false; var was_air := false
 var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
+var plight := {}; var plight_t := randf() * 9.0; var stars: Node3D   # how much each trouble shows on them (_plight)
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
 var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0; var act_on := false   # the gesture under way
@@ -50,7 +52,7 @@ static var next_ref := 0
 var ref := 1
 
 func setup(model: String, height: float, top: float) -> void:
-	root = Art.model(model); next_ref = next_ref % 24 + 1; ref = next_ref
+	tall_ = height; root = Art.model(model); next_ref = next_ref % 24 + 1; ref = next_ref
 	add_child(root)
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(m)
@@ -220,7 +222,7 @@ func flinch(from: Vector3, hard: float) -> void:
 
 func _process(dt: float) -> void:
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
-	if who.has("stone") or who.has("stun"): return   # held exactly as they were
+	if who.has("stone"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
 	# --- how fast, and which way against where they face
@@ -271,6 +273,7 @@ func _process(dt: float) -> void:
 	if guard > 0.02: _hold(arm_l, 82, guard)
 	if busy > 0.02 and draw < 0.02: _turn(arm_r, Vector3(0.45 * busy, 0, -0.25 * busy)); _turn(arm_l, Vector3(0.7 * busy, 0, 0.3 * busy)); _turn(held, Vector3(-0.45 * busy, 0, 0)); _turn(head, Vector3(-0.2 * busy, 0, 0))
 	aim = lerpf(aim, clampf(f.cmd.pitch, -1.1, 1.1) if not asleep else -0.5, soft.call(16.0))
+	_plight(dt, f)
 	for i in 2: bump.goal[i] = 0.0
 	bump.run(dt)
 	if f.grounded and was_air: bump.v[2] -= clampf(-fall * 0.22, 0.4, 3.0)
@@ -300,6 +303,38 @@ func _process(dt: float) -> void:
 	if flash_t > 0.0:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
+
+## Whoever is not master of themselves looks it: each kind of trouble has a bearing of its own, laid over whatever the clips do.
+func _plight(dt: float, f: Fighter) -> void:
+	plight_t += dt; var t := plight_t
+	for n in ["stun", "fear", "charm", "lure", "blind", "root", "slow"]:
+		var on := f.has(n); if not on and not plight.has(n): continue
+		var k := lerpf(plight.get(n, 0.0), 1.0 if on else 0.0, 1.0 - exp(-dt * (16.0 if on else 9.0)))
+		if k < 0.02 and not on: plight.erase(n); continue
+		plight[n] = k
+		match n:
+			"stun":    # knees gone, arms hanging, the head goes round
+				_turn(chest, Vector3(-0.28 + 0.12 * sin(t * 4.2), 0, 0.2 * cos(t * 4.2)) * k); _turn(head, Vector3(-0.32 + 0.25 * sin(t * 4.2 - 0.7), 0, 0.42 * cos(t * 4.2 - 0.7)) * k)
+				_hold(arm_l, 14 + 14 * sin(t * 4.2 - 1.2), k * 0.6); _hold(arm_r, 14 + 14 * cos(t * 4.2 - 1.2), k * 0.6)
+			"fear":    # shoulders up, hands before the face, shaking, a look over the shoulder
+				var shake := sin(t * 47.0) * 0.07; _turn(chest, Vector3(-0.3, shake, shake) * k); _turn(head, Vector3(0.15, 0.7 * sin(t * 5.0), 0) * k)
+				_hold(arm_l, 128 + 14 * sin(t * 39.0), k); _hold(arm_r, 128 + 14 * cos(t * 41.0), k)
+			"charm", "lure":   # drawn along by the chest, head on one side, arms out to whoever it is
+				_turn(chest, Vector3(0.16, 0.12 * sin(t * 2.6), 0.14 * sin(t * 2.6)) * k); _turn(head, Vector3(0.22, 0, 0.36 * sin(t * 2.6 + 0.5)) * k)
+				_hold(arm_l, 74 + 10 * sin(t * 2.6), k); _hold(arm_r, 74 - 10 * sin(t * 2.6), k)
+			"blind":   # feeling the way, first one hand and then the other
+				_turn(chest, Vector3(-0.12, 0.2 * sin(t * 3.4), 0) * k); _turn(head, Vector3(0.12, -0.55 * sin(t * 3.4), 0) * k)
+				_hold(arm_l, 82 + 24 * sin(t * 3.4), k); _hold(arm_r, 82 - 24 * sin(t * 3.4), k)
+			"root":    # the feet are held and the rest pulls
+				var pull := sin(t * 8.0); _turn(chest, Vector3(-0.16 + 0.14 * absf(pull), 0.34 * pull, 0.12 * pull) * k); _turn(head, Vector3(-0.35, 0.2 * pull, 0) * k)
+			"slow": _turn(chest, Vector3(-0.17, 0, 0.07 * sin(t * 3.0)) * k); _turn(head, Vector3(0.1, 0, 0) * k)
+	var dizzy: float = plight.get("stun", 0.0)
+	if dizzy > 0.02 and stars == null:
+		stars = Node3D.new(); add_child(stars)
+		for i in 3: var s := Fx.block(Vector3(0.16, 0.16, 0.16), Color("ffe14d"), Vector3(cos(i * TAU / 3), 0.08 * i, sin(i * TAU / 3)) * 0.5, true); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stars.add_child(s)
+	if stars:
+		stars.visible = dizzy > 0.02; stars.position = Vector3(0, tall_ + 0.15, 0); stars.rotation.y = t * 5.5; stars.scale = Vector3.ONE * maxf(dizzy, 0.01)
+		for s in stars.get_children(): s.rotation = Vector3(0.6, t * 7.0, 0.6)
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
@@ -344,6 +379,7 @@ func die(push: Vector3) -> void:
 	dead = true
 	tint.clear(); _tints()
 	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
+	plight = {}; if stars: stars.visible = false
 	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
 	ap.play(clip("die"), 0.12, 1.3)
 	var tw := create_tween()
