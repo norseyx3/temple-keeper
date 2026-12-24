@@ -715,6 +715,8 @@ func need_text() -> String:
 		return "No Offerings"
 	if game and "wish" in game and not game.wish.is_empty() and game.wish.get("who") == self:
 		return "Begging"   # a prayer for you to answer (v0.4.305)
+	if wage_due > 0.0:
+		return "Wages!"   # off to the Treasury (v0.4.336)
 	return ""
 
 func _show_need() -> void:
@@ -725,7 +727,7 @@ func _show_need() -> void:
 	if t != "":
 		_need.text = t
 		_need.modulate = {"Leaving!": Color(1.0, 0.3, 0.25), "Angry": Color(1.0, 0.35, 0.25), "Starving": Color(1.0, 0.6, 0.2),
-			"No bed": Color(0.6, 0.8, 1.0), "No Offerings": Color(1.0, 0.85, 0.3), "Begging": Color(1.0, 0.8, 1.0)}.get(t, Color.WHITE)
+			"No bed": Color(0.6, 0.8, 1.0), "No Offerings": Color(1.0, 0.85, 0.3), "Begging": Color(1.0, 0.8, 1.0), "Wages!": Color(1.0, 0.85, 0.35)}.get(t, Color.WHITE)
 
 func phalanx_allies() -> int:
 	## Hoplites shoulder to shoulder lock shields (v0.4.73).

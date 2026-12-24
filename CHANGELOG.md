@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.336: Wages! over heads (iteration)
+- **"Wages!" over their heads:** on payday, followers walking to the Treasury show a little gold "Wages!" thought, so you can see why the Barracks just emptied.
+
 ## v0.4.335: Wage bill (iteration)
 - **Wage bill in the side panel:** "Payday in 187s (305 gold)" shows what the next payday will cost, now that wages rise with level. It adds "short!" when the Treasury can't cover it, so you can dig more gold, or sacrifice a veteran, before payday comes.
 - Bot check on level 1, Gentle: it won at minute 12, with no one unpaid and no one leaving.
