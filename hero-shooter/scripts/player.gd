@@ -16,6 +16,7 @@ var shook := 0.0
 var locked := true               # false while a menu is open
 var shown := ""                  # hero whose hands are up
 var was_alive := false
+var stand := Vector3.ZERO   # where your eyes go when you fall
 var killer: Fighter
 func setup(match_: Match) -> void:
 	m = match_; f = m.me
@@ -101,13 +102,22 @@ func _process(dt: float) -> void:
 		cam.rotation = Vector3(pitch + randf_range(-sh, sh) + knock.x[1] * soft, yaw + randf_range(-sh, sh), hands.sway.x[2] * 0.16 * soft + (tilt + knock.x[0]) * soft)
 		hands.visible = true
 	else:   # watch the place you fell, then your killer
-		hands.visible = false; up_again = true
-		var back := Vector3(sin(yaw), 0, cos(yaw))
-		var look_at_: Vector3 = f.fell_at + Vector3.UP * 0.8
-		if is_instance_valid(killer) and killer.alive and f.time_dead > 1.2: look_at_ = killer.chest()
-		var want: Vector3 = f.fell_at + back * 4.0 + Vector3.UP * 3.2
-		var w := m.wall(f.fell_at + Vector3.UP, want)
-		if w: want = w.position + w.normal * 0.3
-		cam.position = cam.position.lerp(want, 1.0 - exp(-dt * 4.0))
+		hands.visible = false
+		if not up_again: up_again = true; stand = _stand()
+		var lies := f.fell_at + (f.body.falling.com if f.body.falling else Vector3.UP * 0.5)
+		var look_at_ := lies + Vector3.UP * 0.25
+		if is_instance_valid(killer) and killer != f and killer.alive and f.time_dead > 1.1: look_at_ = look_at_.lerp(killer.chest(), 0.4 if f.time_dead < 2.4 or f.time_dead > 6.0 else 0.75)
+		cam.position = cam.position.lerp(stand, 1.0 - exp(-dt * 6.5))
 		var t := cam.global_transform.looking_at(look_at_, Vector3.UP) if cam.global_position.distance_to(look_at_) > 0.5 else cam.global_transform
 		cam.global_transform.basis = cam.global_transform.basis.slerp(t.basis, 1.0 - exp(-dt * 5.0)).orthonormalized()
+
+func _stand() -> Vector3:   # behind and above the body, whoever did it in the picture beyond, and nothing in between
+	var from := f.fell_at + Vector3.UP * 0.9; var back := Vector3(sin(yaw), 0, cos(yaw)); var best := from + Vector3.UP * 2.0; var most := -1.0
+	if is_instance_valid(killer) and killer != f:
+		var v := f.fell_at - killer.global_position; v.y = 0.0
+		if v.length() > 1.0: back = v.normalized()
+	for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.4, -2.4, PI]:
+		var want := from + back.rotated(Vector3.UP, a) * 4.2 + Vector3.UP * 1.9; var w := m.wall(from, want); var at: Vector3 = w.position + w.normal * 0.35 if w else want; var room := from.distance_to(at)
+		if room > most + 0.4: most = room; best = at
+		if not w: break
+	return best

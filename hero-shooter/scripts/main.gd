@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.32.0"
+const VERSION := "0.33.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -171,7 +171,7 @@ func _show_off(ap: AnimationPlayer) -> void:   # each fighter does the thing the
 	if habit == "": return
 	ap.animation_finished.connect(func(_n): ap.play(idle, 0.45))
 	var tm := Timer.new(); tm.wait_time = 6.5; ap.add_child(tm); tm.timeout.connect(func(): ap.play(habit, 0.45)); tm.start()
-	get_tree().create_timer(1.6).timeout.connect(func(): if is_instance_valid(ap): ap.play(habit, 0.45))
+	var still: WeakRef = weakref(ap); get_tree().create_timer(1.6).timeout.connect(func(): if still.get_ref(): still.get_ref().play(habit, 0.45))
 
 func show_hero() -> void:
 	var d: Dictionary = Heroes.DATA[pick]

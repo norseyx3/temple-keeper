@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.33.0 (2026-12-24 13:54 UTC): Last Sight
+- When you fall you now see your own body go down, from behind, with whoever did it in the picture beyond. Before, only your shadow was there.
+- The replay starts a moment later, so the fall has time to finish.
+- The sign that names what felled you no longer covers the state of the altar.
+- Petals and sparks that drift right up to your eyes thin out.
+- Cleared an error that repeated in the log after leaving a match.
+
 ## v0.32.0 (2026-12-24 13:34 UTC): How They Fall
 - Fighters fall the way the blow sends them, with loose arms and legs, and let go of their weapon. They used to topple backwards like a plank, whoever hit them.
 - The fallen lose their red or blue outline at once, so nobody shoots at a body.

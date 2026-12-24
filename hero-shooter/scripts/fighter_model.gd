@@ -438,6 +438,7 @@ func die(push: Vector3) -> void:
 	tree.active = false; ap.stop(true); root.scale = full; root.position = Vector3.ZERO; flip = 0.0; position = Vector3.ZERO
 	if shell: shell.visible = false
 	if Fx.off or who == null: visible = false; return
+	for m in meshes: m.visible = true   # you watch your own fall from outside
 	falling = Topple.new(self, push + struck_from * 2.0)
 
 func revive() -> void:

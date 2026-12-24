@@ -3,7 +3,7 @@ extends CanvasLayer
 ## How you fell, seen by whoever did it: the last seconds played again in a small world of their own while the fight goes on.
 const BEFORE := 200              # ticks shown before the blow, and after it
 const AFTER := 28
-const WAIT := 1.1                # first the place you fell, then this
+const WAIT := 1.45                # first the place you fell, then this
 var main: Node
 var reel: Reel                   # kept between falls: building an arena takes a moment
 var pane: SubViewportContainer

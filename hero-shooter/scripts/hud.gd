@@ -94,7 +94,7 @@ func _num(key, at: Vector3, x: float, c: Color, big := false) -> void:
 	nums.append([at + Vector3(randf_range(-0.3, 0.3), 0.3, 0), str(maxi(1, int(x))), c, 0.0, big, key, x])
 
 func _process(dt: float) -> void:
-	if not is_instance_valid(m) or not is_instance_valid(f): return
+	if not is_instance_valid(m) or not is_instance_valid(f) or not f.is_inside_tree(): return
 	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); up_t = maxf(0, up_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
 	for n in nums: n[3] += dt
 	nums = nums.filter(func(n): return n[3] < 0.9)
@@ -543,11 +543,11 @@ func _replay() -> void:   # over the pictures of how you fell
 func _dead() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))
 	var k = p.killer
-	_blow(Vector2(size.x * 0.5, size.y * 0.34 - 78), 34)
-	txt(Vector2(size.x * 0.5, size.y * 0.34 + 12), Heroes.deed(fell_how), 40, Look.CREAM, 1, Look.title_font)
-	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), ("%s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "%s, who went down too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
-	txt(Vector2(size.x * 0.5, size.y * 0.72), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
-	txt(Vector2(size.x * 0.5, size.y * 0.72 + 32), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
+	_blow(Vector2(size.x * 0.5, size.y * 0.30 - 78), 34)
+	txt(Vector2(size.x * 0.5, size.y * 0.30 + 12), Heroes.deed(fell_how), 40, Look.CREAM, 1, Look.title_font)
+	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.30 + 40), ("%s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "%s, who went down too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
+	txt(Vector2(size.x * 0.5, size.y * 0.86), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
+	txt(Vector2(size.x * 0.5, size.y * 0.86 + 30), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
 
 func _help() -> void:
 	var slots := ["fire", "alt", "shift", "e", "q", "passive"].filter(func(s): return f.d.has(s))

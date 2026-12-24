@@ -80,6 +80,14 @@ func _ready() -> void:
 					await run([0.06, 0.12, 0.12, 0.14, 0.16, 0.25, 0.9, 0.55, 0.3][ii], ""); c9.make_current(); await wait(2)
 					var i8 := get_viewport().get_texture().get_image(); i8.convert(Image.FORMAT_RGB8); i8.resize(480, 270, Image.INTERPOLATE_BILINEAR); st8.blit_rect(i8, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
 				st8.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"mydeath":   # mydeath:hero : nine moments of falling yourself, and coming back
+				Settings.mode = "koth"; main.force_map = "court"; main.begin(a[1]); await run(0.3, "")
+				var md: Match = main.m; md.state = Match.PLAY; md.open = true; await run(14.0, "zeus"); for bb in md.me.get_children(): if bb is Brain: bb.free()
+				var kil: Fighter = md.foes(0)[0]; md.me.hp = 5.0; md.me.hurt(9999.0, kil, {"from": kil.global_position}); var st7 := Image.create(1440, 810, false, Image.FORMAT_RGB8)
+				for ii in 9:
+					await run([0.12, 0.2, 0.25, 0.35, 0.4, 0.4, 1.0, 3.0, 2.0][ii], ""); await wait(3)
+					var i7 := get_viewport().get_texture().get_image(); i7.convert(Image.FORMAT_RGB8); i7.resize(480, 270, Image.INTERPOLATE_BILINEAR); st7.blit_rect(i7, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
+				st7.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"moves":   # moves:hero:run|back|side|jump|slide : eight moments side by side, seen from the side
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
 				var mv: Match = main.m; mv.state = Match.PLAY; mv.open = true
