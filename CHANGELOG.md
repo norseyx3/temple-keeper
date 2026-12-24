@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.329: Codex: payday and the hand (iteration)
+- **Codex:** new entries for Payday (the walk to the Treasury) and The Hand (holds up to 8 things; dropping a follower into a fight stuns foes nearby).
+- Bot check on level 3 with 8 Hoplites: it won at minute 26, with 0 script errors.
+
 ## v0.4.328: Models for Poseidon's side (iteration)
 - **Stand-in models for four of Poseidon's units**, borrowed from the arena brawler: the Tide Priest uses Sequana (a river goddess), the Harpooner uses Charon (the ferryman), the Wall Breaker uses Geb (an earth god), and the Tidewyrm uses Fafnir (a dragon). They're listed in art/PLACEHOLDERS.md and docs/AI_DISCLOSURE.md as stand-ins to replace. Tide Raiders, Diggers, Hippocamp Riders, Minotaurs, Supplicants and Centaurs still use the simple built-in shapes, because nothing in the brawler fits them.
 - Screenshot tool: a new `models2` view shows the four.
