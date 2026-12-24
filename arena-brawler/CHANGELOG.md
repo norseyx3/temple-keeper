@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.56.0 (2026-12-24 17:19 UTC): Coats of fur
+- Hounds, horses, wolves, lions, the Bull of Heaven and everything else that is summoned are painted by hand like the champions, with brushed coats and shaded bellies.
+- What champions throw and build has the same brushwork.
+
 ## v0.55.0 (2026-12-24 17:14 UTC): Woven borders
 - Hems, collars and belts carry a woven pattern, a different one for each part of the world: Greek keys, Mexican and Maya steps, clouds from China and Japan, northern knots and more.
 - Halos, rings and Ra's ankh are unbroken circles.

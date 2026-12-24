@@ -21,10 +21,15 @@ static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
 		mats[k] = m
 	return mats[k]
 
+static var brush: Texture2D
+static func _brush(m: StandardMaterial3D) -> void:   # painted by hand like the champions, not one flat colour; tools/brush.py makes the picture
+	if brush == null: brush = load("res://art/effects/brush.png")
+	m.albedo_texture = brush; m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 0.9; m.albedo_color = Color(m.albedo_color * 1.12, m.albedo_color.a).clamp(); m.vertex_color_use_as_albedo = true
+	if m.emission_enabled: m.emission_texture = brush; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 static func plain(c: Color) -> StandardMaterial3D:
 	var k := ["p", c]
 	if not mats.has(k):
-		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.24 * smoothstep(0.55, 1.0, c.get_luminance())); m.roughness = 1.0; m.metallic_specular = 0.1   # near white is held back, or the light burns its shape away
+		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.24 * smoothstep(0.55, 1.0, c.get_luminance())); m.roughness = 1.0; m.metallic_specular = 0.1; _brush(m)   # near white is held back, or the light burns its shape away
 		mats[k] = m
 	return mats[k]
 
@@ -32,7 +37,7 @@ static func gleam(c: Color) -> StandardMaterial3D:   # bright in any light, and 
 	if c.a < 0.99: return glow(c)
 	var k := ["g", c]
 	if not mats.has(k):
-		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.2); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = lerpf(0.66, 0.16, clampf(c.get_luminance(), 0.0, 1.0)); m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.4; m.rim_tint = 0.5; mats[k] = m
+		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.2); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = lerpf(0.66, 0.16, clampf(c.get_luminance(), 0.0, 1.0)); m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.4; m.rim_tint = 0.5; _brush(m); mats[k] = m
 	return mats[k]
 static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = pebble(size); mi.material_override = gleam(c) if lit else plain(c); mi.position = at
@@ -117,9 +122,11 @@ static func limb(line: Array, c: Color, lit := false) -> MeshInstance3D:   # fle
 			for e in ends: rings.append([at + d * r * e[1], side * a * e[0], up * b * e[0]])
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0)
 		for i in rings.size() - 1: for j in 14:
-			var v := []
-			for q in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]: var a: float = TAU * (q[1] % 14) / 14.0; v.append(rings[q[0]][0] + rings[q[0]][1] * cos(a) + rings[q[0]][2] * sin(a))
-			for z in [0, 2, 1, 0, 3, 2]: st.add_vertex(v[z])
+			var v := []; var dim: Array[Color] = []
+			for q in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+				var a: float = TAU * (q[1] % 14) / 14.0; var out_: Vector3 = rings[q[0]][1] * cos(a) + rings[q[0]][2] * sin(a); v.append(rings[q[0]][0] + out_)
+				dim.append(Color(0.56, 0.48, 0.66).lerp(Color.WHITE, smoothstep(-0.9, 0.5, out_.normalized().y)))   # the belly lies in shade
+			for z in [0, 2, 1, 0, 3, 2]: st.set_color(dim[z]); st.add_vertex(v[z])
 		st.generate_normals(); pebbles[k] = st.commit()
 	return _solid(pebbles[k], c, Vector3.ZERO, lit)
 static func cone(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:   # stands on its wide end
