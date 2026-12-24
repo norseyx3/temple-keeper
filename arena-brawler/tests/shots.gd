@@ -41,9 +41,10 @@ func _ready() -> void:
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"beasts":   # everything that runs, as it runs
-				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); var l := Beasts.RUNS
-				for k in l.size(): var x := Summon.make(l[k]); v.add_child(x); x.step(0.3, k); x.position += Vector3((k % 7 - 3) * 3.6, 5.4 - (k / 7) * 3.6, 0); x.rotation = Vector3(0.35, 2.2, 0)
-				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 0, 30); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 15.0; c.make_current(); await wait(4)
+				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); for q in v.get_children(): if q is WorldEnvironment: q.environment.background_mode = Environment.BG_COLOR; q.environment.background_color = Color(0.36, 0.43, 0.58)
+				var l := Beasts.RUNS.filter(func(z): return z != "")
+				for k in l.size(): var x := Summon.make(l[k]); v.add_child(x); x.step(0.3, k); x.position += Vector3((k % 7 - 3) * 3.7 + 0.8, 3.6 - (k / 7) * 4.0, 0); x.rotation = Vector3(0.35, 2.2, 0)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 0, 30); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 18.0; c.make_current(); await wait(4)
 			"eyes":  # eyes:a,b,c : open, half shut, shut, wide, close up
 				var row := Node3D.new(); main.leave(); main.ui.visible = false; main.add_child(row); Look.light(row); var ln := 0
 				for h in a[1].split(","):
@@ -144,7 +145,7 @@ func _ready() -> void:
 				await wait(30)
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
-				for k in Art.SHOTS.size(): var x := Fx.shot(Art.SHOTS[k]); v.add_child(x); x.position = Vector3((k % 12 - 5.5) * 2.0, 3.6 - (k / 12) * 2.1, 0); x.rotation = Vector3(0.75, 0.6, 0)
+				var small := Art.SHOTS.filter(func(z): return z not in Beasts.RUNS); for k in small.size(): var x := Fx.shot(small[k]); v.add_child(x); x.position = Vector3((k % 16 - 7.5) * 1.5, 5.0 - (k / 16) * 1.6, 0); x.rotation = Vector3(0.75, 0.6, 0)
 				var ex := [Fx.turret(), Fx.web(0.9), Fx.nest()]
 				for k in ex.size(): v.add_child(ex[k]); ex[k].position = Vector3(-9 + k * 2.6, -5.6, 0); ex[k].rotation = Vector3(0.75, 0.6, 0)
 				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, -0.6, 20); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 13.5; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_thrown.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue

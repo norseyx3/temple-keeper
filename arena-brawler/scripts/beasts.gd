@@ -60,9 +60,9 @@ static func make(look: String) -> Node3D:
 				flesh(o, [[0.24 * s, 0.85, -1.7, 0.15, 0.15], [0.42 * s, 0.95, -1.88, 0.14, 0.14], [0.46 * s, 1.3, -1.95, 0.04, 0.04]], Color(1, 0.98, 0.9), true); orb(o, 0.14, Color(1, 0.3, 0.15), Vector3(0.28 * s, 1.36, -1.52)); var e := Fx.cone(Vector3(0.26, 0.42, 0.16), g.darkened(0.2), Vector3(0.38 * s, 1.72, -1.05)); e.rotation.z = -0.5 * s; o.add_child(e)
 				for z in [-0.55, 0.85]: leg(o, Vector3(0.34, 0.8, 0.36), Color(0.7, 0.42, 0.18), Vector3(0.42 * s, 0.8, z), (0 if s < 0 else 1) if z < 0.0 else (3 if s < 0 else 2))
 		"stoneling":   # small, square, in a hurry
-			var k := Color(0.5, 0.48, 0.44); bit(o, Vector3(0.7, 0.62, 0.55), k, Vector3(0, 0.75, 0)); bit(o, Vector3(0.42, 0.34, 0.4), k.lightened(0.14), Vector3(0, 1.2, -0.06))
-			for s in [-1, 1]: bit(o, Vector3(0.26, 0.6, 0.28), k.darkened(0.12), Vector3(0.5 * s, 0.72, -0.12), false, Vector3(0.6, 0, 0)); bit(o, Vector3(0.1, 0.1, 0.06), c, Vector3(0.1 * s, 1.22, -0.27), true); leg(o, Vector3(0.24, 0.42, 0.26), k.darkened(0.2), Vector3(0.2 * s, 0.44, 0), 0 if s < 0 else 1)
-			bit(o, Vector3(0.5, 0.08, 0.57), c, Vector3(0, 0.7, 0), true)
+			var k := Color(0.5, 0.48, 0.44); o.add_child(Fx.ball(Vector3(0.82, 0.76, 0.66), k, Vector3(0, 0.78, 0), false)); bit(o, Vector3(0.46, 0.38, 0.42), k.lightened(0.14), Vector3(0, 1.22, -0.06))
+			for s in [-1, 1]: flesh(o, [[0.34 * s, 0.98, 0, 0.3, 0.3], [0.52 * s, 0.76, -0.1, 0.24, 0.24], [0.5 * s, 0.5, -0.26, 0.32, 0.3]], k.darkened(0.12)); orb(o, 0.12, c, Vector3(0.1 * s, 1.24, -0.27)); leg(o, Vector3(0.24, 0.46, 0.26), k.darkened(0.2), Vector3(0.2 * s, 0.46, 0), 0 if s < 0 else 1)
+			var band := Fx.hoop(0.38, 0.09, c, Vector3(0, 0.74, 0)); band.scale.z = 0.82; o.add_child(band)
 		"goose":
 			var w := Color(0.97, 0.96, 0.92); flesh(o, [[0, 1.0, 0.95, 0.12, 0.1], [0, 0.86, 0.6, 0.4, 0.34], [0, 0.78, 0.1, 0.62, 0.56], [0, 0.86, -0.35, 0.44, 0.46], [0, 1.2, -0.6, 0.2, 0.22], [0, 1.52, -0.66, 0.18, 0.19]], w); o.add_child(Fx.ball(Vector3(0.28, 0.28, 0.36), w, Vector3(0, 1.64, -0.74), false)); flesh(o, [[0, 1.62, -0.86, 0.17, 0.14], [0, 1.58, -1.18, 0.12, 0.06]], Color(1, 0.55, 0.12), true)
 			for s in [-1, 1]:
@@ -70,7 +70,7 @@ static func make(look: String) -> Node3D:
 				orb(o, 0.07, Color(0.1, 0.08, 0.06), Vector3(0.12 * s, 1.7, -0.84), false); leg(o, Vector3(0.12, 0.55, 0.16), Color(1, 0.55, 0.12), Vector3(0.16 * s, 0.55, 0.1), 0 if s < 0 else 1)
 		"egg": bit(n, Vector3(0.4, 0.4, 0.54), c, Vector3.ZERO, true); bit(n, Vector3(0.5, 0.3, 0.38), c.lightened(0.2), Vector3.ZERO, true); bit(n, Vector3(0.28, 0.5, 0.36), c.lightened(0.35), Vector3.ZERO, true)
 		"basin":
-			bit(n, Vector3(0.9, 0.2, 0.9), Color(0.5, 0.46, 0.44), Vector3(0, -0.1, 0)); bit(n, Vector3(0.76, 0.14, 0.76), c, Vector3(0, 0.08, 0), true); for i in 4: bit(n, Vector3(0.14, 0.36, 0.14), c, Vector3(0.4 * sin(i * 1.9), 0.2, 0.4 * cos(i * 1.9)), true)
+			n.add_child(Fx.disc_of(0.5, 0.26, Color(0.5, 0.46, 0.44), Vector3(0, -0.08, 0), false)); n.add_child(Fx.hoop(0.44, 0.14, Color(0.6, 0.56, 0.53), Vector3(0, 0.06, 0), false)); n.add_child(Fx.disc_of(0.4, 0.1, c, Vector3(0, 0.06, 0))); for i in 5: var d := Fx.drip(Vector3(0.17, 0.17, 0.4), c, Vector3(0.38 * sin(i * 1.3), 0.26 + 0.06 * (i % 2), 0.38 * cos(i * 1.3))); d.rotation.x = -PI / 2; n.add_child(d)
 		"name":   # a word, in letters nobody else can read (ogham: strokes along an edge)
 			bit(n, Vector3(0.09, 0.09, 1.7), c, Vector3.ZERO, true); for i in 9: bit(n, Vector3(0.42 if i % 3 else 0.62, 0.08, 0.08), c.lightened(0.4), Vector3([0.2, -0.2, 0.0][i / 3 % 3], 0.02, -0.7 + i * 0.17), true, Vector3(0, 0.0 if i < 6 else 0.6, 0))
 		"coach":   # black, tall, silent, with a skull lamp on each side and two horses without heads
@@ -80,9 +80,7 @@ static func make(look: String) -> Node3D:
 				for z in [0.35, 1.5]:
 					var wh := Node3D.new(); wh.position = Vector3(0.84 * s, 0.44, z); wh.rotation.z = PI / 2; o.add_child(wh); var bone := Color(0.85, 0.82, 0.7); wh.add_child(Fx.hoop(0.4, 0.1, bone, Vector3.ZERO, false)); wh.add_child(Fx.ball(Vector3(0.2, 0.2, 0.2), bone, Vector3.ZERO, false)); for i in 4: bit(wh, Vector3(0.07, 0.07, 0.76), bone, Vector3.ZERO, false, Vector3(0, PI * i / 4.0, 0))
 				var h := Node3D.new(); h.position = Vector3(0.42 * s, 0, -1.0); o.add_child(h); horse(h, k.lightened(0.07), c, c, false)
-		"star8":
-			for i in 4: bit(n, Vector3(0.14, 0.12, 1.0 if i % 2 == 0 else 0.76), c if i % 2 == 0 else c.lightened(0.35), Vector3.ZERO, true, Vector3(0, PI * i / 4.0, 0))
-			bit(n, Vector3(0.32, 0.2, 0.32), Color(1, 1, 0.85), Vector3.ZERO, true)
+		"star8": for i in 2: var q := Fx.cut("star", Vector3(1.15, 0.2, 1.15) * (1.0 - 0.25 * i), c.lightened(0.3 * i), Vector3(0, 0.05 * i, 0)); q.rotation.y = PI * 0.2 * i; n.add_child(q); if i == 1: orb(n, 0.3, Color(1, 1, 0.85), Vector3.ZERO)
 		"lion", "mushussu":
 			var snake := look == "mushussu"; var k := Color(0.95, 0.68, 0.3) if not snake else Color(0.25, 0.42, 0.85); four(o, k, k.darkened(0.15) if not snake else Color(0.95, 0.75, 0.3), 1.6, 1.15, 0.6)
 			if snake:   # scales, a long neck, a horn, and a sting in the tail
@@ -99,7 +97,7 @@ static func make(look: String) -> Node3D:
 			var l := []; for i in 9: l.append([0.2 * sin(i * 1.1), 0.62, -0.4 + i * 0.24, 0.27 - 0.026 * i, 0.22 - 0.022 * i])
 			flesh(o, l, c); for i in range(1, 8): o.add_child(Fx.ball(Vector3(0.22 - 0.02 * i, 0.08, 0.13), c.darkened(0.4), Vector3(l[i][0], 0.62 + l[i][4] * 0.45, l[i][2]), false))
 			flesh(o, [[l[0][0], 0.66, -0.4, 0.24, 0.2], [0.05, 0.78, -0.62, 0.4, 0.2], [0.0, 0.76, -0.88, 0.2, 0.13]], c.lightened(0.12), true); flesh(o, [[0, 0.74, -0.92, 0.05, 0.03], [0, 0.72, -1.2, 0.04, 0.02]], Color(1, 0.25, 0.3), true); for s in [-1, 1]: orb(o, 0.08, Color(1, 1, 0.5), Vector3(0.14 * s, 0.86, -0.7))
-		"sting": bit(n, Vector3(0.08, 0.08, 0.7), c, Vector3.ZERO, true); bit(n, Vector3(0.2, 0.14, 0.22), Color(1, 0.4, 0.2), Vector3(0, 0, -0.38), true)
+		"sting": flesh(n, [[0, 0, -0.55, 0.02, 0.02], [0, 0, -0.32, 0.17, 0.15], [0, 0, 0.0, 0.1, 0.1], [0, 0, 0.45, 0.03, 0.03]], c, true); orb(n, 0.12, Color(1, 0.4, 0.2), Vector3(0, 0, -0.52))
 		"scorp":   # a man to the waist, a scorpion below
 			var k := Color(0.62, 0.28, 0.2); var skin := Color(0.75, 0.5, 0.34); flesh(o, [[0, 0.62, 0.95, 0.4, 0.3], [0, 0.58, 0.55, 0.8, 0.42], [0, 0.56, 0.1, 0.9, 0.44], [0, 0.6, -0.35, 0.6, 0.4]], k); flesh(o, [[0, 0.7, -0.28, 0.44, 0.4], [0, 1.05, -0.3, 0.46, 0.34], [0, 1.4, -0.3, 0.62, 0.38], [0, 1.6, -0.32, 0.24, 0.22]], skin); o.add_child(Fx.ball(Vector3(0.38, 0.42, 0.4), skin, Vector3(0, 1.8, -0.34), false)); o.add_child(Fx.disc_of(0.24, 0.24, Color(0.2, 0.25, 0.5), Vector3(0, 2.02, -0.33), false)); o.add_child(Fx.ball(Vector3(0.3, 0.4, 0.2), Color(0.15, 0.1, 0.1), Vector3(0, 1.62, -0.5), false))
 			for i in 6: var a := i * 0.52; o.add_child(Fx.ball(Vector3.ONE * (0.4 - 0.03 * i), k.lightened(0.05 * i), Vector3(0, 1.55 - 0.85 * cos(a), 1.0 + 0.55 * sin(a)), false))
@@ -129,13 +127,13 @@ static func make(look: String) -> Node3D:
 				flesh(o, [[0.2 * s, 1.55, -1.3, 0.22, 0.22], [0.62 * s, 1.6, -1.32, 0.19, 0.19], [0.92 * s, 1.85, -1.42, 0.12, 0.12], [0.94 * s, 2.15, -1.52, 0.03, 0.03]], Color(1, 0.85, 0.4), true); bit(o, Vector3(0.12, 0.12, 0.08), Color(1, 0.4, 0.2), Vector3(0.24 * s, 1.4, -1.62), true)
 				for i in 4: bit(o, Vector3(0.05, 0.16, 0.16), Color(1, 0.95, 0.7), Vector3(0.5 * s, 0.95 + 0.25 * (i % 2), -0.5 + i * 0.36), true)
 			bit(o, Vector3(0.36, 0.1, 0.36), Color(1, 0.95, 0.7), Vector3(0, 1.82, -0.5), true)
-		"sickle": for i in 7: var a := -0.4 + i * 0.42; bit(n, Vector3(0.3, 0.08, 0.2 - 0.018 * i), c if i % 2 else c.lightened(0.2), Vector3(cos(a) * 0.46, 0, sin(a) * 0.46), true, Vector3(0, -a + PI / 2, 0)); if i == 0: bit(n, Vector3(0.14, 0.12, 0.5), Color(0.5, 0.34, 0.24), Vector3(0.5, 0, -0.5))
-		"goldring": for i in 10: var a := TAU * i / 10.0; bit(n, Vector3(0.24, 0.2, 0.2), c if i % 2 else c.lightened(0.4), Vector3(cos(a), 0, sin(a)) * 0.42, true, Vector3(0, -a, 0))
+		"sickle": var q := Fx.cut("moon", Vector3(1.05, 0.12, 1.05), c.lightened(0.15), Vector3(-0.05, 0, 0)); n.add_child(q); flesh(n, [[0.32, 0, 0.1, 0.12, 0.12], [0.4, 0, 0.42, 0.14, 0.14], [0.38, 0, 0.75, 0.12, 0.12]], Color(0.5, 0.34, 0.24))
+		"goldring": n.add_child(Fx.hoop(0.42, 0.2, c)); for i in 8: var a := TAU * i / 8.0; orb(n, 0.17, c.lightened(0.45), Vector3(cos(a) * 0.42, 0.07, sin(a) * 0.42))
 		"xiuhcoatl":   # a serpent of turquoise tiles, its nose curled back, flame down its spine
 			var l := []; for i in 10: l.append([0.24 * sin(i * 1.0), 0.8, -0.5 + i * 0.27, 0.5 - 0.043 * i, 0.44 - 0.036 * i])
 			flesh(o, l, Color(0.15, 0.72, 0.7)); for i in range(1, 9): var r := Fx.hoop(l[i][3] * 0.5, 0.07, Color(0.95, 0.9, 0.7), Vector3(l[i][0], 0.8, l[i][2]), false); r.rotation.x = PI / 2; r.scale.z = l[i][4] / l[i][3]; o.add_child(r); var fl := Fx.drip(Vector3(0.2, 0.2, 0.46), Color(1, 0.45, 0.12), Vector3(l[i][0], 1.1 - 0.012 * i, l[i][2] + 0.14)); fl.rotation.x = -0.9; o.add_child(fl)
 			flesh(o, [[0.0, 0.84, -0.45, 0.46, 0.42], [0, 0.98, -0.78, 0.62, 0.52], [0, 0.94, -1.15, 0.42, 0.34]], Color(0.12, 0.78, 0.74)); flesh(o, [[0, 1.0, -1.2, 0.24, 0.2], [0, 1.25, -1.36, 0.17, 0.17], [0, 1.5, -1.22, 0.12, 0.12], [0, 1.48, -1.04, 0.07, 0.07]], Color(1, 0.85, 0.35), true); for s in [-1, 1]: orb(o, 0.15, Color(1, 0.3, 0.1), Vector3(0.26 * s, 1.12, -0.92))
-		"glassknife": bit(n, Vector3(0.2, 0.06, 0.7), Color(0.12, 0.1, 0.18)); bit(n, Vector3(0.24, 0.03, 0.74), c, Vector3(0, 0.02, 0), true); bit(n, Vector3(0.12, 0.05, 0.3), Color(0.9, 0.85, 1), Vector3(0, 0.03, -0.46), true)
+		"glassknife": n.add_child(Fx.cut("blade", Vector3(0.28, 0.1, 0.85), Color(0.12, 0.1, 0.18), Vector3(0, 0, -0.16), false)); n.add_child(Fx.cut("blade", Vector3(0.17, 0.13, 0.66), c, Vector3(0, 0, -0.16))); flesh(n, [[0, 0, 0.26, 0.1, 0.1], [0, 0, 0.56, 0.12, 0.12]], Color(0.7, 0.3, 0.25))
 		"doe", "stag":
 			var k := Color(0.68, 0.44, 0.24); var st := look == "stag"; if st: o.scale = Vector3.ONE * 1.45; o.position.y = -0.92
 			four(o, k, k.darkened(0.3), 1.35, 1.35, 0.46); var hs := [0.0] if st else [-0.24, 0.24]
@@ -148,13 +146,18 @@ static func make(look: String) -> Node3D:
 			bit(o, Vector3(0.2, 0.26, 0.12), Color(0.98, 0.95, 0.88), Vector3(0, 1.2, 0.72), true)
 			for i in 6: bit(o, Vector3(0.1, 0.03, 0.1), Color(1, 0.92, 0.75), Vector3(0.13 * (1 if i % 2 else -1), 1.41, -0.4 + i * 0.16), true)
 		"nightowl", "magpie":
-			var owl := look == "nightowl"; var k := Color(0.3, 0.18, 0.26) if owl else Color(0.1, 0.1, 0.16); bit(o, Vector3(0.44, 0.44, 0.66), k, Vector3(0, 0.95, 0)); bit(o, Vector3(0.3, 0.2, 0.44), c if owl else Color(0.96, 0.97, 1), Vector3(0, 0.76, 0.02), not owl); bit(o, Vector3(0.52 if owl else 0.32, 0.44 if owl else 0.3, 0.36), k.lightened(0.1), Vector3(0, 1.2, -0.4)); bit(o, Vector3(0.12, 0.12, 0.26), Color(1, 0.75, 0.3) if owl else Color(0.2, 0.2, 0.22), Vector3(0, 1.14, -0.66), owl)
-			bit(o, Vector3(0.24, 0.06, 0.4 if owl else 0.95), k if owl else Color(0.15, 0.4, 0.55), Vector3(0, 0.95, 0.5 if owl else 0.75))
+			var owl := look == "nightowl"; var k := Color(0.3, 0.18, 0.26) if owl else Color(0.1, 0.1, 0.16); var pale := c if owl else Color(0.96, 0.97, 1)
+			flesh(o, [[0, 0.98, 0.42, 0.22, 0.2], [0, 0.94, 0.1, 0.44, 0.42], [0, 0.98, -0.2, 0.46, 0.46], [0, 1.12, -0.4, 0.32, 0.32]], k); o.add_child(Fx.ball(Vector3(0.36, 0.3, 0.52), pale, Vector3(0, 0.84, -0.06), not owl)); o.add_child(Fx.ball(Vector3(0.54, 0.46, 0.42) if owl else Vector3(0.34, 0.32, 0.36), k.lightened(0.1), Vector3(0, 1.22, -0.42), false))
+			flesh(o, [[0, 1.18, -0.58, 0.14, 0.12], [0, 1.12, -0.82, 0.03, 0.03]], Color(1, 0.75, 0.3) if owl else Color(0.22, 0.22, 0.25), owl); o.add_child(Fx.cut("feather", Vector3(0.4, 0.1, 0.6 if owl else 1.1), k if owl else Color(0.15, 0.4, 0.55), Vector3(0, 0.96, 0.7 if owl else 0.9), false))
 			for s in [-1, 1]:
-				bit(o, Vector3(0.16, 0.16, 0.05), Color(1, 0.85, 0.3) if owl else Color(1, 1, 1), Vector3(0.13 * s, 1.26, -0.59), true); if owl: bit(o, Vector3(0.1, 0.24, 0.1), k, Vector3(0.2 * s, 1.5, -0.4), false, Vector3(0, 0, -0.4 * s))
-				var w := Node3D.new(); w.position = Vector3(0.2 * s, 1.05, 0); w.set_meta("side", s); w.name = "wing%d" % s; o.add_child(w); w.add_child(Fx.cut("birdwing", Vector3(1.0, 0.1, 0.66), k.lightened(0.06), Vector3(0.48 * s, 0, 0.03), false, s)); w.add_child(Fx.cut("birdwing", Vector3(0.6, 0.14, 0.36), c if owl else Color(0.96, 0.97, 1), Vector3(0.44 * s, 0, -0.01), not owl, s))
+				if owl: var face := Fx.disc_of(0.13, 0.05, pale, Vector3(0.13 * s, 1.26, -0.58)); face.rotation.x = -PI / 2; o.add_child(face); o.add_child(Fx.cone(Vector3(0.14, 0.26, 0.1), k, Vector3(0.18 * s, 1.5, -0.4)))
+				orb(o, 0.13 if owl else 0.08, Color(1, 0.85, 0.3) if owl else Color(1, 1, 1), Vector3(0.13 * s, 1.27, -0.6 if owl else -0.55)); var w := Node3D.new(); w.position = Vector3(0.2 * s, 1.05, 0); w.set_meta("side", s); w.name = "wing%d" % s; o.add_child(w); w.add_child(Fx.cut("birdwing", Vector3(1.0, 0.1, 0.66), k.lightened(0.06), Vector3(0.48 * s, 0, 0.03), false, s)); w.add_child(Fx.cut("birdwing", Vector3(0.6, 0.14, 0.36), pale, Vector3(0.44 * s, 0, -0.01), not owl, s))
 		"nightwind": for i in 9: var a := TAU * i / 9.0; var r := 0.75 - 0.04 * i; bit(n, Vector3(0.5, 0.12, 0.14), Color(0.22, 0.14, 0.32) if i % 2 else c, Vector3(cos(a) * r, 0.3 * sin(i * 2.0), sin(a) * r * 0.7), i % 2 == 0, Vector3(0, -a + PI / 2, 0.3)); if i == 0: for s in [-1, 1]: bit(n, Vector3(0.14, 0.1, 0.08), Color(1, 0.4, 0.5), Vector3(0.2 * s, 0.1, -0.5), true)
-		"imp": bit(o, Vector3(0.3, 0.34, 0.26), Color(0.3, 0.1, 0.2), Vector3(0, 0.8, 0)); bit(o, Vector3(0.34, 0.28, 0.3), Color(0.5, 0.16, 0.28), Vector3(0, 1.1, -0.06)); for s in [-1, 1]: bit(o, Vector3(0.1, 0.1, 0.05), Color(1, 0.85, 0.4), Vector3(0.09 * s, 1.12, -0.23), true); bit(o, Vector3(0.07, 0.18, 0.07), c, Vector3(0.12 * s, 1.32, 0), true); var w := Node3D.new(); w.position = Vector3(0.14 * s, 0.95, 0.06); w.set_meta("side", s); w.name = "wing%d" % s; o.add_child(w); w.add_child(Fx.cut("batwing", Vector3(0.52, 0.06, 0.44), c, Vector3(0.26 * s, 0, 0), true, s))
+		"imp":
+			var k := Color(0.5, 0.16, 0.28); flesh(o, [[0, 0.62, 0.02, 0.2, 0.18], [0, 0.78, 0, 0.32, 0.28], [0, 0.94, 0, 0.22, 0.2]], k.darkened(0.3)); o.add_child(Fx.ball(Vector3(0.38, 0.34, 0.34), k, Vector3(0, 1.12, -0.05), false)); flesh(o, [[0, 0.7, 0.12, 0.06, 0.06], [0, 0.6, 0.34, 0.05, 0.05], [0, 0.78, 0.5, 0.05, 0.05], [0, 0.88, 0.44, 0.1, 0.1]], c, true)
+			for s in [-1, 1]:
+				orb(o, 0.1, Color(1, 0.85, 0.4), Vector3(0.09 * s, 1.14, -0.21)); flesh(o, [[0.1 * s, 1.26, -0.02, 0.09, 0.09], [0.17 * s, 1.4, 0.0, 0.06, 0.06], [0.14 * s, 1.52, -0.05, 0.02, 0.02]], c, true); flesh(o, [[0.13 * s, 0.88, -0.02, 0.08, 0.08], [0.22 * s, 0.76, -0.14, 0.07, 0.07], [0.16 * s, 0.8, -0.28, 0.08, 0.08]], k)
+				var w := Node3D.new(); w.position = Vector3(0.1 * s, 0.95, 0.08); w.set_meta("side", s); w.name = "wing%d" % s; o.add_child(w); w.add_child(Fx.cut("batwing", Vector3(0.62, 0.06, 0.52), c, Vector3(0.3 * s, 0, 0), true, s))
 		"cacao": bit(n, Vector3(0.24, 0.2, 0.36), c); bit(n, Vector3(0.14, 0.22, 0.28), c.lightened(0.35), Vector3.ZERO, true)
 		"ball": bit(n, Vector3(0.18, 0.18, 0.18), Color(0.25, 0.25, 0.28)); bit(n, Vector3(0.12, 0.12, 1.1), c, Vector3(0, 0, 0.6), true)
 		"pointer":   # a white hunting dog with brown ears, nose down
@@ -162,12 +165,14 @@ static func make(look: String) -> Node3D:
 			flesh(o, [[0, 0.86, 0.55, 0.09, 0.09], [0, 0.95, 0.85, 0.07, 0.07], [0, 1.05, 1.1, 0.03, 0.03]], w)
 			for s in [-1, 1]: flesh(o, [[0.13 * s, 1.1, -0.72, 0.08, 0.14], [0.2 * s, 0.98, -0.7, 0.07, 0.2], [0.2 * s, 0.8, -0.72, 0.05, 0.14]], br.darkened(0.25)); orb(o, 0.07, Color(0.1, 0.07, 0.05), Vector3(0.12 * s, 1.08, -0.92), false)
 		"trumpeter":   # a king on foot, crowned, blowing a horn as long as he is
-			o.scale = Vector3.ONE * 1.25; bit(o, Vector3(0.8, 0.9, 0.5), Color(0.45, 0.16, 0.2), Vector3(0, 1.0, 0)); bit(o, Vector3(1.0, 1.1, 0.14), Color(0.3, 0.42, 0.2), Vector3(0, 0.95, 0.32)); bit(o, Vector3(0.42, 0.42, 0.42), Color(0.72, 0.5, 0.4), Vector3(0, 1.68, 0)); bit(o, Vector3(0.52, 0.16, 0.52), c, Vector3(0, 1.94, 0), true)
-			for i in 4: bit(o, Vector3(0.12, 0.24, 0.12), c, Vector3(0.2 * (1 if i % 2 else -1), 2.1, 0.2 * (1 if i > 1 else -1)), true)
-			bit(o, Vector3(0.13, 0.13, 1.0), c.lightened(0.2), Vector3(0, 1.62, -0.7), true); bit(o, Vector3(0.44, 0.44, 0.2), c, Vector3(0, 1.62, -1.25), true); for s in [-1, 1]: leg(o, Vector3(0.24, 0.55, 0.28), Color(0.25, 0.2, 0.2), Vector3(0.2 * s, 0.56, 0), 0 if s < 0 else 1); bit(o, Vector3(0.18, 0.18, 0.7), Color(0.45, 0.16, 0.2), Vector3(0.36 * s, 1.36, -0.34), false, Vector3(0.3, 0.4 * s, 0))
-		"moment": for i in 8: var a := TAU * i / 8.0; bit(n, Vector3(0.2, 0.12, 0.12), c if i % 2 else c.lightened(0.5), Vector3(cos(a), 0, sin(a)) * 0.36, true, Vector3(0, -a + PI / 2, 0)); if i == 0: bit(n, Vector3(0.08, 0.14, 0.4), Color(1, 0.6, 0.25), Vector3(0, 0, -0.16), true)
+			o.scale = Vector3.ONE * 1.25; var robe := Color(0.45, 0.16, 0.2); var skin := Color(0.72, 0.5, 0.4); flesh(o, [[0, 0.5, 0.02, 0.85, 0.66], [0, 0.85, 0.0, 0.66, 0.5], [0, 1.25, -0.02, 0.78, 0.5], [0, 1.48, -0.02, 0.36, 0.32]], robe); o.add_child(Fx.ball(Vector3(0.44, 0.48, 0.46), skin, Vector3(0, 1.72, -0.02), false)); o.add_child(Fx.ball(Vector3(0.36, 0.42, 0.26), Color(0.85, 0.82, 0.76), Vector3(0, 1.52, -0.17), false))
+			var cape := Fx.cut("leaf", Vector3(1.1, 0.14, 1.5), Color(0.3, 0.42, 0.2), Vector3(0, 0.88, 0.36), false); cape.rotation.x = -PI / 2 + 0.2; o.add_child(cape); o.add_child(Fx.hoop(0.22, 0.09, c, Vector3(0, 1.92, 0)))
+			for i in 5: var a := TAU * i / 5.0 - PI / 2; o.add_child(Fx.cone(Vector3(0.13, 0.28, 0.1), c, Vector3(cos(a) * 0.22, 2.06, sin(a) * 0.22), true))
+			flesh(o, [[0, 1.66, -0.26, 0.09, 0.09], [0, 1.62, -0.8, 0.12, 0.12], [0, 1.68, -1.2, 0.22, 0.22], [0, 1.78, -1.4, 0.46, 0.46]], c.lightened(0.2), true); o.add_child(Fx.ball(Vector3(0.34, 0.34, 0.12), c.darkened(0.45), Vector3(0, 1.82, -1.58), false))
+			for s in [-1, 1]: leg(o, Vector3(0.24, 0.55, 0.28), Color(0.25, 0.2, 0.2), Vector3(0.2 * s, 0.56, 0), 0 if s < 0 else 1); flesh(o, [[0.34 * s, 1.36, 0, 0.24, 0.24], [0.44 * s, 1.18, -0.28, 0.2, 0.2], [0.1 * s, 1.52, -0.62, 0.15, 0.15]], robe.lightened(0.06)); orb(o, 0.06, Color(0.12, 0.08, 0.08), Vector3(0.09 * s, 1.76, -0.23), false)
+		"moment": n.add_child(Fx.hoop(0.38, 0.1, c)); for i in 12: var a := TAU * i / 12.0; orb(n, 0.12 if i % 3 == 0 else 0.07, c.lightened(0.5), Vector3(cos(a), 0, sin(a)) * 0.38); if i == 0: flesh(n, [[0, 0.04, 0.06, 0.1, 0.1], [0, 0.04, -0.32, 0.03, 0.05]], Color(1, 0.6, 0.25), true); flesh(n, [[-0.02, 0.04, 0.03, 0.09, 0.09], [0.22, 0.04, 0.1, 0.03, 0.05]], Color(1, 0.6, 0.25), true)
 		"twins":   # one bright, one dark, round the same middle
-			for s in [-1, 1]: var k := Color(1, 0.97, 0.85) if s > 0 else Color(0.18, 0.12, 0.28); bit(n, Vector3(0.44, 0.44, 0.44), k, Vector3(0.38 * s, 0, 0), s > 0); for i in 4: bit(n, Vector3(0.32 - 0.06 * i, 0.16, 0.26), k if s > 0 else Color(0.5, 0.3, 0.75), Vector3(0.4 * s * cos(i * 0.5), 0, 0.3 * s + 0.18 * i * s), true)
+			for s in [-1, 1]: var k := Color(1, 0.97, 0.85) if s > 0 else Color(0.18, 0.12, 0.28); n.add_child(Fx.ball(Vector3.ONE * 0.46, k, Vector3(0.36 * s, 0, 0), s > 0)); flesh(n, [[0.44 * s, 0, 0.02 * s, 0.34, 0.34], [0.36 * s, 0, 0.34 * s, 0.24, 0.24], [0.08 * s, 0, 0.5 * s, 0.13, 0.13], [-0.2 * s, 0, 0.46 * s, 0.03, 0.03]], k if s > 0 else Color(0.5, 0.3, 0.75), true)
 		"dust": for i in 12: var a := i * 2.4; bit(n, Vector3.ONE * (0.26 - 0.014 * i), c.darkened(0.06 * (i % 4)), Vector3(cos(a) * 0.36, 0.2 * sin(i), sin(a) * 0.36 + i * 0.07), i % 3 == 0)
 		"syllable": bit(n, Vector3(0.3, 0.1, 0.3), c, Vector3.ZERO, true, Vector3(0, PI / 4, 0)); bit(n, Vector3(0.1, 0.12, 0.5), c.lightened(0.4), Vector3(0, 0, 0.3), true)
 		"scroll": bit(n, Vector3(0.7, 0.05, 0.8), c, Vector3.ZERO, true); for s in [-1, 1]: bit(n, Vector3(0.9, 0.18, 0.18), Color(0.72, 0.5, 0.25), Vector3(0, 0.04, 0.42 * s)); for i in 3: bit(n, Vector3(0.5 - 0.1 * i, 0.07, 0.06), Color(0.35, 0.22, 0.15), Vector3(-0.04 * i, 0.02, -0.2 + 0.2 * i))
@@ -181,5 +186,6 @@ static func make(look: String) -> Node3D:
 		"wedge": bit(n, Vector3(0.44, 0.2, 0.2), c, Vector3(0, 0, -0.28), true); bit(n, Vector3(0.26, 0.18, 0.2), c.lightened(0.15), Vector3(0, 0, -0.1), true); bit(n, Vector3(0.12, 0.16, 0.6), c.lightened(0.3), Vector3(0, 0, 0.26), true)
 		"grapes": for i in 9: bit(n, Vector3.ONE * 0.26, c if i % 2 else c.lightened(0.2), Vector3([-0.2, 0.0, 0.2][i % 3] * (1.0 if i < 6 else 0.5), 0.14 * (1 if i % 2 else -1), -0.2 + 0.2 * (i / 3)), i % 2 == 0); if i == 8: bit(n, Vector3(0.36, 0.06, 0.3), Color(0.4, 0.75, 0.3), Vector3(0, 0.12, -0.4), true)
 		"tablet": bit(n, Vector3(0.9, 0.26, 1.1), c.darkened(0.15)); bit(n, Vector3(0.8, 0.3, 1.0), c, Vector3.ZERO); for i in 5: for j in 3: bit(n, Vector3(0.14, 0.05, 0.08), Color(1, 0.75, 0.5), Vector3(-0.24 + 0.24 * j + 0.05 * (i % 2), 0.15, -0.36 + 0.18 * i), true, Vector3(0, 0.6 * ((i + j) % 2), 0))
-		"ropes": for i in 6: bit(n, Vector3(0.16, 0.14, 0.34), c if i % 2 else c.darkened(0.25), Vector3(0.12 * (1 if i % 2 else -1), 0, -0.5 + i * 0.22), true, Vector3(0, 0.5 if i % 2 else -0.5, 0)); if i == 0: bit(n, Vector3(0.5, 0.12, 0.12), Color(0.9, 0.25, 0.3), Vector3(0, 0.02, -0.55), true); bit(n, Vector3(0.12, 0.12, 0.5), Color(0.9, 0.25, 0.3), Vector3(0, 0.02, 0.75), true)
+		"ropes":
+			for s in [-1, 1]: flesh(n, [[0.14 * s, 0, -0.55, 0.13, 0.13], [-0.13 * s, 0.04 * s, -0.2, 0.13, 0.13], [0.13 * s, 0, 0.15, 0.13, 0.13], [-0.13 * s, 0.04 * s, 0.5, 0.13, 0.13], [0.12 * s, 0, 0.85, 0.1, 0.1]], c if s > 0 else c.darkened(0.25), true); n.add_child(Fx.ball(Vector3(0.16, 0.16, 0.3), Color(0.9, 0.25, 0.3), Vector3(0.14 * s, 0, -0.66)))
 	return n

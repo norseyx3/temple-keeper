@@ -162,7 +162,7 @@ func _numbers() -> void:
 func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
 	for x in marks:
 		var foe: bool = x.foe >= 0; var c := View.FOE if foe else (Color(0.45, 0.88, 0.45) if x.by.id == me else view.team_col(x.by.team)); c.a = clampf(x.t * 2.0, 0, 1)
-		var tip := screen(View.v3(x.pos)); var at := tip - Vector2(0, 62 + 14.0 * maxf(0.0, x.t - 3.3) / 0.3); var room := Rect2(70, 130, size.x - 140, size.y - 330); var held := at.clamp(room.position, room.end)
+		var tip := screen(View.v3(x.pos)); var at := tip - Vector2(0, (118 if foe else 62) + 14.0 * maxf(0.0, x.t - 3.3) / 0.3); var room := Rect2(70, 130, size.x - 140, size.y - 330); var held := at.clamp(room.position, room.end)
 		var way := Vector2.DOWN if held.distance_to(at) < 1.0 else (tip - held).normalized(); var s := way.orthogonal()
 		draw_colored_polygon(PackedVector2Array([held + way * 44, held + way * 20 + s * 17, held + way * 20 - s * 17]), Color(0.05, 0.05, 0.08, c.a)); draw_colored_polygon(PackedVector2Array([held + way * 39, held + way * 20 + s * 12, held + way * 20 - s * 12]), c)
 		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); soft(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); soft(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)

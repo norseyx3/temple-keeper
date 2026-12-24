@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.44.0 (2026-12-24 13:45 UTC): Bark and bone
+- About 25 thrown things have proper shapes: chains with links, musical notes, a wave that curls, lightning, harpoons with a rope, sun and frost arrows, a moon cake, a dumpling, a skull with a flame behind it, the rabbit, the sickle and more.
+- The owls, magpies, imps, the king with the horn and Hou Yi's stone sons are rounded like the other creatures.
+- Walls set down in the arena are no longer rows of blocks: Khione's snow is snow, Poseidon's water curls over, Geb's hill has turf and barley, Hephaestus's lava runs in streams.
+- When somebody points out a foe, the sign stands above the foe's name instead of on it.
+
 ## v0.43.0 (2026-12-24 13:37 UTC): Creatures
 - Champions blink. They wince when something hits them, screw up their eyes when stunned, blinded or afraid, open them wide for an ultimate, and close them when they fall.
 - Every creature that runs at people has a real body now, with shoulders, a waist and legs that gallop: Fenrir, Cerberus, Gullinbursti, the Bull of Heaven, the lion, the stag, the doe, Baba Yaga's riders, the hounds, the poodle, the goose, the scorpion man, the serpents and more.
