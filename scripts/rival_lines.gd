@@ -62,6 +62,9 @@ const ZEUS := {
 }
 
 static var _last := {}
+static var _spoke_at := {}   # who -> game time of their last line (v0.4.327)
+const GAP := 30.0   # each god taunts at most every 30 s, so fights don't fill up with chatter
+const ALWAYS := ["last_stand", "poseidon_down", "victory", "defeat"]
 
 static func say(game: Node, event: String) -> void:
 	_speak(game, "poseidon", LINES, event, Color(0.45, 0.75, 1.0))
@@ -72,6 +75,11 @@ static func zeus_says(game: Node, event: String) -> void:
 static func _speak(game: Node, who: String, table: Dictionary, event: String, color: Color) -> void:
 	if not table.has(event) or game == null or Settings.rival_lines == false:
 		return
+	var now: float = float(game.stats.get("time", 0.0)) if "stats" in game else 0.0
+	var last: float = float(_spoke_at.get(who, -1000.0))
+	if not event in ALWAYS and now - last < GAP and now >= last:
+		return
+	_spoke_at[who] = now
 	var list: Array = table[event]
 	var i := randi() % list.size()
 	var key := who + "_" + event

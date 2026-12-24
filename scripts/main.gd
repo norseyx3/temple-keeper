@@ -1820,6 +1820,7 @@ func try_befriend() -> bool:
 	return false
 
 var _last_event_t := -1000.0
+var _death_lines := {}   # kind name -> [last death line, time], so a bloodbath reads "(x3)"
 
 ## Trials, prayers and omens wait their turn (v0.4.326): never two within EVENT_GAP seconds,
 ## and not while raiders are inside your temple.
@@ -2467,7 +2468,12 @@ func follower_left(f: Follower) -> void:
 	if not f.dead:
 		announce(Gods.line("left", [f.kind_name()]), Color(1.0, 0.6, 0.4))
 	elif f.hero_name == "":   # heroes get their own message
-		announce(Gods.line("died", [f.kind_name()]), Color(1.0, 0.4, 0.4))
+		# Several deaths in one fight read as one line, "(x3)", instead of a list (v0.4.327).
+		var now: float = stats["time"]
+		var prev: Array = _death_lines.get(f.kind_name(), ["", -100.0])
+		var text: String = prev[0] if now - float(prev[1]) < 8.0 else Gods.line("died", [f.kind_name()])
+		_death_lines[f.kind_name()] = [text, now]
+		announce(text, Color(1.0, 0.4, 0.4))
 		if _rng.randf() < 0.2:
 			RivalLines.zeus_says(self, "fodder")
 	hand.erase(f)

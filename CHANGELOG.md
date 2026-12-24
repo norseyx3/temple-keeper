@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.327: Less chatter in fights (iteration)
+- **Less chatter in fights:** Zeus and Poseidon each taunt at most once every 30 seconds. Lines for big moments (Poseidon's last stand, his fall) always play. Before this, a single skirmish could bring "Zeus is under attack", two taunts and "Zeus has fallen" within ten seconds.
+- **Deaths in one fight read as one line:** followers of the same kind who die within 8 seconds of each other share a message, which counts up ("A Hoplite has died. There are more where that came from. (x3)") instead of filling the message list.
+
 ## v0.4.326: Events take turns (iteration)
 - **Events take turns:** Trials of Zeus, prayers and omens never start within 60 seconds of each other, and never while raiders are inside your temple. A delayed one tries again 20 seconds later. Before this, an omen, a trial and a friendship could all land in the same second (it happened at minute 4 in a bot game). Now they come about 80 seconds apart or more.
 
