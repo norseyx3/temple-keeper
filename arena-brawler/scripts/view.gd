@@ -361,6 +361,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			_burst(at, x); shake = maxf(shake, 0.25 + x[0] * 0.09)
 
 func _burst(at: Vector3, x: Array) -> void:
+	if x.size() > 6: Bursts.go(self, at, sim.bodies[x[5]].hero, x[6] % 100, x[0], x[6] >= 100)
 	var a := Form.of(x[3]) if x.size() > 3 else {}; var foe: bool = x.size() > 2 and not kin(x[2])
 	if a.get("shape", "") == "": Fx.ring(self, at, x[0], owned(x))
 	Volume.burst(self, at, a, x[0], x[4] if x.size() > 4 else 0.0, owned(x), foe)

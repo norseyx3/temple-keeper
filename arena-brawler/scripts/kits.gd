@@ -32,7 +32,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	match a.kind:
 		"swing": swing(sim, b, slot, a, dir)
 		"nova":
-			var way := Form.turned(a, dir); sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), way.angle()])
+			var way := Form.turned(a, dir); sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), way.angle(), b.id, Bursts.way(a)])
 			for t in sim.bodies: if t.alive and Form.out(a, a.rad, way, t.pos - b.pos) < t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 			if a.get("clears", false): sim.sweep(b, func(p, r): return p.distance_to(b.pos) < a.rad + r)
 			if Form.out(a, a.rad, way, sim.orb.pos - b.pos) < 0.0: sim.hit_orb(b, a.get("dmg", 0.0))
@@ -174,7 +174,7 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 		"shot" when a.has("looks"): var y := a.duplicate(); y.erase("looks"); y.look = a.looks[(s.left + 1) % a.looks.size()]; sim.shot(b, y, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))   # each one is somebody else
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":
-			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), b.face.angle()])
+			sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), b.face.angle(), b.id, Bursts.way(a) + 100])
 			for t in sim.bodies: if t != b and t.alive and t.pos.distance_to(b.pos) < a.rad: sim.touch(b, t, a, (t.pos - b.pos).normalized())
 		"self": sim.touch(b, b, a, b.face)
 	if s.left <= 0: b.stream = {}

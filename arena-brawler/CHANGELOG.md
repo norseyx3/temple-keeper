@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.30.0 (2026-12-24 08:32 UTC): Made of what they are
+- The blasts that go off around a champion no longer share one plain ring. There are 77 of them, and each is made of its owner's own stuff: Geb's turf, Fafnir's gold, Lilith's feathers, Ah Puch's bones, Zeus's bolts, Hades' cold fire, Khione's snowflakes.
+- They move by what they do to you, whoever they come from. A shove races outwards, fear stands up at the edge and leans in, a stun runs through the floor in rings, silence closes in, charm winds round as hearts, a slow lies down everywhere, and a gift goes up like a fountain.
+
 ## v0.29.0 (2026-12-24 08:24 UTC): Weight
 - Heavy blows land: both champions hold still for the blink in which it happens, and the camera is knocked the way the blow goes and swings back.
 - The last fall of a round gets its moment. The camera leans in on it and, when you play against bots, time slows down. The winners celebrate after that, not during.

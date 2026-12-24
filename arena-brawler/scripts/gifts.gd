@@ -35,6 +35,13 @@ static func piece(what: String, c: Color, d: Color) -> Node3D:
 		"ribbon": l = [[Vector3(0.36, 0.3, 0.36), c, Vector3.ZERO], [Vector3(0.38, 0.08, 0.38), Color("d6574a"), Vector3.ZERO]]
 		"sprout": l = [[Vector3(0.09, 0.6, 0.09), c.darkened(0.25), Vector3(0, 0.3, 0)], [Vector3(0.36, 0.07, 0.16), c, Vector3(0.18, 0.42, 0)], [Vector3(0.36, 0.07, 0.16), c, Vector3(-0.18, 0.3, 0)], [Vector3(0.2, 0.2, 0.2), d, Vector3(0, 0.66, 0)]]
 		"note": l = [[Vector3(0.26, 0.09, 0.2), c, Vector3.ZERO], [Vector3(0.07, 0.09, 0.56), c, Vector3(0.11, 0, -0.26)], [Vector3(0.24, 0.09, 0.09), d, Vector3(0.2, 0, -0.5)]]
+		"rock": l = [[Vector3(0.5, 0.44, 0.46), c, Vector3.ZERO], [Vector3(0.3, 0.12, 0.3), d, Vector3(0.04, 0.24, 0)]]
+		"bolt": l = [[Vector3(0.1, 0.1, 0.42), c, Vector3(-0.08, 0, 0.3)], [Vector3(0.34, 0.1, 0.1), d, Vector3(0, 0, 0.08)], [Vector3(0.1, 0.1, 0.42), c, Vector3(0.1, 0, -0.14)]]
+		"bone": l = [[Vector3(0.12, 0.12, 0.6), c, Vector3.ZERO], [Vector3(0.3, 0.14, 0.14), c, Vector3(0, 0, 0.3)], [Vector3(0.3, 0.14, 0.14), d, Vector3(0, 0, -0.3)]]
+		"shard": l = [[Vector3(0.2, 0.12, 0.44), c, Vector3(0, 0, -0.12)], [Vector3(0.1, 0.1, 0.4), d, Vector3(0, 0, 0.26)]]
+		"cloud": l = [[Vector3(0.6, 0.34, 0.44), c, Vector3.ZERO], [Vector3(0.36, 0.34, 0.36), d, Vector3(0.16, 0.2, 0)]]
+		"star": l = [[Vector3(0.52, 0.09, 0.12), c, Vector3.ZERO], [Vector3(0.12, 0.09, 0.52), c, Vector3.ZERO], [Vector3(0.22, 0.12, 0.22), d, Vector3.ZERO]]
+		"heart": l = [[Vector3(0.2, 0.12, 0.2), c, Vector3(-0.12, 0, -0.1)], [Vector3(0.2, 0.12, 0.2), c, Vector3(0.12, 0, -0.1)], [Vector3(0.42, 0.12, 0.14), c, Vector3(0, 0, 0.04)], [Vector3(0.2, 0.12, 0.14), d, Vector3(0, 0, 0.17)]]
 		"sun":
 			l = [[Vector3(0.56, 0.56, 0.2), c, Vector3.ZERO], [Vector3(0.36, 0.36, 0.24), d, Vector3.ZERO]]
 			for i in 8: l.append([Vector3(0.12, 0.12, 0.12), d, Vector3(cos(i * PI / 4), sin(i * PI / 4), 0) * 0.5])

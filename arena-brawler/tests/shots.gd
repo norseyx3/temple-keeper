@@ -104,6 +104,15 @@ func _ready() -> void:
 				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 7.0, 11); c.look_at(Vector3(0, 1.1, 0)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 9.9; c.make_current(); var strip := Image.create(1600, 1800, false, Image.FORMAT_RGB8); await wait(40)
 				for k in 6: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(0, 280, 1600, 300), Vector2i(0, k * 300)); await wait(14)
 				strip.save_png("%s/%02d_plight.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"bursts":   # bursts:hero.slot,... : what goes off around each of them, six moments from left to right
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); v.add_child(Fx.block(Vector3(90, 0.1, 90), Color("5d574b"), Vector3(0, -0.05, 0)))
+				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 13.0; c.make_current(); var strip := Image.create(1800, 300 * hs.size(), false, Image.FORMAT_RGB8); await wait(3)
+				for k in hs.size():
+					var q := hs[k].split("."); var ab: Dictionary = Sim.new("olympus", 1).add(q[0], 0).abil[q[1]]; if ab.get("kind", "") != "nova": ab = ab.get("land", ab.get("crash", ab))
+					var spot := Vector3(0, 0, k * 40.0); c.position = spot + Vector3(0, 20, 13.5); c.look_at(spot); v.add_child(Fx.block(Vector3(0.8, 2, 0.8), Color.WHITE, spot + Vector3.UP)); await wait(2)
+					Bursts.go(v, spot, q[0], Bursts.way(ab), ab.get("rad", 3.0)); Volume.burst(v, spot, {}, ab.get("rad", 3.0), 0.0, View.KIN, false)
+					for j in 6: await wait(4); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var cut := im.get_region(Rect2i(350, 0, 900, 900)); cut.resize(300, 300); strip.blit_rect(cut, Rect2i(0, 0, 300, 300), Vector2i(j * 300, k * 300))
+				strip.save_png("%s/%02d_bursts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"gifts":   # gifts:hero,hero,... : what each healer sends across, eight moments of it from left to right, from above as in a match
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var floor_ := Fx.block(Vector3(60, 0.1, 80), Color("8d8371"), Vector3(0, -0.05, 0)); v.add_child(floor_)
 				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = hs.size() * 2.7; c.position = Vector3(0, 20, 13); c.look_at(Vector3.ZERO); c.make_current(); var wide := 200; var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8); await wait(3)
