@@ -78,6 +78,9 @@ func siege() -> void:   # two altars in order, thirds that stay, sides that chan
 	seed(5); var m := Match.new(); root.add_child(m); m.start([["zeus", 0, "a"], ["hades", 0, "b"], ["zeus", 1, "c"], ["hades", 1, "d"]], 0, 1, "siege"); m.me.is_player = false
 	for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
 	await ticks(30); var a := m.arena; var put := func(f: Fighter, at: Vector3): f.global_position = at + Vector3(2, 0.2, 0); f.velocity = Vector3.ZERO; f.hp = f.max_hp
+	for i in 300:   # the ways are worked out in the background; a busy machine needs longer
+		if a.path(a.room_mid[2], a.points[0]).size() > 1: break
+		await ticks(1)
 	ok("siege: attackers start at the near end, defenders at the far one", m.attack == 0 and m.fighters[0].global_position.z > 40.0 and m.fighters[2].global_position.z < -40.0)
 	ok("siege: the first altar is the nearer one", a.points[0].z > a.points[1].z)
 	for i in 5: var way := a.path(a.room_mid[[2, 0, 1, 0, 2][i]], a.points[[0, 0, 1, 1, 1][i]]); ok("siege: way %d arrives" % i, way.size() > 1 and way[-1].distance_to(a.points[[0, 0, 1, 1, 1][i]]) < 1.5)

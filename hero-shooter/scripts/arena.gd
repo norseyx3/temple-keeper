@@ -139,7 +139,7 @@ func spawn_point(team: int, i: int, point: int) -> Vector3:
 	else: side = Vector3(0, 0, signf(side.z))
 	return mid + side * [0, -1, 1, -2, 2][i % 5] * 1.7 + Vector3.UP * 0.05
 
-func yaw_to(a: Vector3, b: Vector3) -> float:
+static func yaw_to(a: Vector3, b: Vector3) -> float:
 	var v := b - a
 	return atan2(-v.x, -v.z)
 
@@ -432,10 +432,12 @@ func _solid(mesh: Mesh, n: String, p: Vector3, tint := Color.WHITE, parent: Node
 	return mi
 
 func _put(what: String, p: Vector3, turn := 0.0, size := 1.0, parent: Node = self) -> bool:   # a model from art/models. False when there is none, or nothing is drawn at all
+	return put(parent, what, p, turn, size) != null
+
+static func put(on: Node, what: String, p: Vector3, turn := 0.0, size := 1.0) -> Node3D:
 	var x := Art.prop(what)
-	if x == null: return false
-	x.position = p; x.rotation.y = turn; x.scale = Vector3.ONE * size; parent.add_child(x)
-	return true
+	if x: x.position = p; x.rotation.y = turn; x.scale = Vector3.ONE * size; on.add_child(x)
+	return x
 
 func _props() -> void:
 	for r in rows:
@@ -559,34 +561,36 @@ const LANDS := {   # low ground, slopes, tops, how high, how rugged, then what s
 	"egypt": [Color(0.86, 0.68, 0.45), Color(0.9, 0.71, 0.46), Color(0.98, 0.82, 0.56), 15.0, 0.25, [["far_pyramid", 3, 3.4, 0.5, 0.62]]],
 	"norse": [Color(0.7, 0.8, 0.88), Color(0.36, 0.46, 0.58), Color(0.95, 0.98, 1.0), 85.0, 1.0, [["pine", 70, 1.6, 0.05, 0.42]]],
 	"moon": [Color(0.6, 0.62, 0.8), Color(0.52, 0.54, 0.76), Color(0.84, 0.86, 1.0), 30.0, 0.7, [["pavilion", 5, 1.7, 0.16, 0.36]]]}
-func _beyond() -> void:
-	var l: Array = LANDS.get(look, LANDS.olympus); var fn := FastNoiseLite.new(); fn.seed = 11 + id.length(); fn.frequency = 0.012; fn.fractal_octaves = 4; fn.fractal_gain = 0.35 + 0.2 * float(l[4])
-	var hx := absf(pos(0, 0).x) + 3.0; var hz := absf(pos(0, 0).z) + 3.0; const AROUND := 144; const OUT := 26; const FAR := 300.0
+func _beyond() -> void: beyond(self, look, absf(pos(0, 0).x) + 3.0, absf(pos(0, 0).z) + 3.0, id.length())
+static func beyond(on: Node3D, place: String, hx: float, hz: float, kind := 0, tall := 1.0) -> void:   # all round a court of this half width and length
+	var l: Array = LANDS.get(place, LANDS.olympus); var fn := FastNoiseLite.new(); fn.seed = 11 + kind; fn.frequency = 0.012; fn.fractal_octaves = 4; fn.fractal_gain = 0.35 + 0.2 * float(l[4])
+	const AROUND := 144; const OUT := 26; const FAR := 300.0
 	var spot := func(a: float, t: float) -> Vector3:   # t: 0 at the wall, 1 at the horizon
 		var d := Vector2(cos(a), sin(a)); var edge := 1.0 / maxf(absf(d.x) / hx, absf(d.y) / hz); var r := edge + FAR * t * t + 30.0 * t
 		var p := Vector3(d.x * r, 0, d.y * r); var n := fn.get_noise_2d(p.x, p.z); var rise := smoothstep(0.08, 0.75, t)
-		p.y = -3.5 + n * 5.0 * smoothstep(0.0, 0.2, t) + rise * float(l[3]) * (0.28 + maxf(0.0, n + 0.28) * 1.5)
+		p.y = -3.5 + n * 5.0 * smoothstep(0.0, 0.2, t) + rise * tall * float(l[3]) * (0.28 + maxf(0.0, n + 0.28) * 1.5)
 		return p
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for j in OUT + 1:
 		for i in AROUND:
 			var a := TAU * i / AROUND; var t := float(j) / OUT; var p: Vector3 = spot.call(a, t); var q: Vector3 = spot.call(a + 0.02, t); var o: Vector3 = spot.call(a, t + 0.02)
 			var nrm := (q - p).cross(o - p).normalized(); if nrm.y < 0.0: nrm = -nrm
-			var high := clampf((p.y + 3.0) / float(l[3]), 0.0, 1.0); var c: Color = l[0].lerp(l[1], smoothstep(0.06, 0.34, high)).lerp(l[2], smoothstep(0.42, 0.62, high + (nrm.y - 0.75) * 0.3))
+			var high := clampf((p.y + 3.0) / (float(l[3]) * tall), 0.0, 1.0); var c: Color = l[0].lerp(l[1], smoothstep(0.06, 0.34, high)).lerp(l[2], smoothstep(0.42, 0.62, high + (nrm.y - 0.75) * 0.3))
 			st.set_color(c.darkened(clampf(0.95 - nrm.y, 0.0, 0.5) * 0.5)); st.set_normal(nrm); st.add_vertex(p)
 	for j in OUT:
 		for i in AROUND:
 			var a := j * AROUND + i; var b := j * AROUND + (i + 1) % AROUND
 			for k in [a, b, b + AROUND, a, b + AROUND, a + AROUND]: st.add_index(k)
 	var m := StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = 1.0; m.metallic_specular = 0.05; m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var land := MeshInstance3D.new(); land.mesh = st.commit(); land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(land)
+	var land := MeshInstance3D.new(); land.mesh = st.commit(); land.material_override = m; land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; on.add_child(land)
 	var rng := RandomNumberGenerator.new(); rng.seed = 5
 	for w in l[5]:
 		var start := rng.randf() * TAU
 		for i in int(w[1]):
 			var p: Vector3 = spot.call(start + TAU * (i + rng.randf_range(-0.3, 0.3)) / w[1], rng.randf_range(w[3], w[4]))
-			if _put(w[0], p + Vector3.DOWN * 1.2, yaw_to(p, Vector3.ZERO) + (rng.randf() * TAU if int(w[1]) > 9 else 0.0), float(w[2]) * rng.randf_range(0.8, 1.25)):
-				for x: GeometryInstance3D in get_child(-1).find_children("*", "GeometryInstance3D", true, false): x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var far := put(on, w[0], p + Vector3.DOWN * 1.2, yaw_to(p, Vector3.ZERO) + (rng.randf() * TAU if int(w[1]) > 9 else 0.0), float(w[2]) * rng.randf_range(0.8, 1.25))
+			if far:
+				for x: GeometryInstance3D in far.find_children("*", "GeometryInstance3D", true, false): x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 class Bats extends Node3D:   # a few bats that never come down
 	var t := randf() * 9.0; var all: Array[Node3D] = []
@@ -658,28 +662,29 @@ void sky(){ vec3 d = EYEDIR; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, t
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
  float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.10 * smoothstep(0.35, 0.65, fbm(EYEDIR.xy * 14.0)) * step(disc, 0.99)), smoothstep(disc - 0.0006, disc + 0.0004, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
 
-func _light() -> void:
-	var k: Array = Maps.SKIES[info.sky]
+func _light() -> void: heavens(self, info.sky)
+static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky and the air
+	var k: Array = Maps.SKIES[heaven]
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
-	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if info.sky in ["day", "dusk", "gold"] else 0.0); sun.light_energy = k[3] * 1.45
+	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if heaven in ["day", "dusk", "gold"] else 0.0); sun.light_energy = k[3] * 1.45
 	sun.shadow_enabled = Settings.soft; sun.shadow_opacity = 0.82; sun.light_angular_distance = 0.7; sun.directional_shadow_blend_splits = true; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 1.2
-	add_child(sun)
+	on.add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
-	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky in ["day", "gold", "under"] else (0.4 if info.sky == "dusk" else 1.0))
-	sm.set_shader_parameter("clouds", 0.0 if info.sky == "under" else 1.0)
-	sm.set_shader_parameter("aurora", 0.4 if info.sky == "aurora" else 0.0)
-	if info.sky == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
+	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if heaven in ["day", "gold", "under"] else (0.4 if heaven == "dusk" else 1.0))
+	sm.set_shader_parameter("clouds", 0.0 if heaven == "under" else 1.0)
+	sm.set_shader_parameter("aurora", 0.4 if heaven == "aurora" else 0.0)
+	if heaven == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
-	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk", "gold", "aurora"] else 0.006; env.fog_sky_affect = 0.0
+	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if heaven in ["day", "dusk", "gold", "aurora"] else 0.006; env.fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 5.0; env.tonemap_exposure = 1.08
 	env.glow_enabled = Settings.soft; env.glow_intensity = 0.55; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true; env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.04
 	if Settings.soft:   # deeper shade in the corners, where the graphics card can do it
 		env.ssao_enabled = true; env.ssao_radius = 1.4; env.ssao_intensity = 2.2; env.ssao_power = 1.4; env.ssao_light_affect = 0.15
-	we.environment = env; add_child(we)
+	we.environment = env; on.add_child(we)
 
 func _physics_process(dt: float) -> void:
 	for k in packs:

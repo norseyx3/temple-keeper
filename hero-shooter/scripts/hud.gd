@@ -113,6 +113,17 @@ func txt(at: Vector2, s: String, size: int, c: Color, align := 0, fnt: Font = nu
 	if shadow: draw_string(ff, at + Vector2(1.5, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.7 * c.a))
 	draw_string(ff, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
 
+static var cards := {}
+func card(r: Rect2, bg: Color, edge := Color.TRANSPARENT, w := 2, round_ := 8) -> void: Hud.plate(self, r, bg, edge, w, round_)
+static func plate(ci: CanvasItem, r: Rect2, bg: Color, edge := Color.TRANSPARENT, w := 2, round_ := 8) -> void:   # a rounded plate
+	var k := [bg.to_rgba32(), edge.to_rgba32(), w, round_]
+	if not cards.has(k):
+		if cards.size() > 300: cards.clear()   # fading ones make many
+		var b := StyleBoxFlat.new(); b.bg_color = bg; b.border_color = edge; b.set_border_width_all(w if edge.a > 0.0 else 0); b.set_corner_radius_all(round_); b.corner_detail = 5; cards[k] = b
+	ci.draw_style_box(cards[k], r)
+func slant(r: Rect2, c: Color, lean := 5.0) -> void:   # a leaning block, for health
+	draw_colored_polygon([r.position + Vector2(lean, 0), r.position + Vector2(r.size.x + lean, 0), r.end, r.position + Vector2(0, r.size.y)], c)
+
 func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team else Look.foe().lightened(0.12)
 
 func _draw() -> void:
@@ -127,7 +138,7 @@ func _draw() -> void:
 	if hint and f.alive and not show_help and not show_score:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.7, w, 44)
-		draw_rect(r, Color(0.06, 0.07, 0.11, 0.85)); draw_rect(r, Look.GOLD, false, 2); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
+		card(r, Color(0.06, 0.07, 0.11, 0.85), Look.GOLD, 2); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
 	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
 
@@ -213,7 +224,7 @@ func _signs(at: Vector2, o: Fighter, r: float) -> void:   # what someone is unde
 	var s := clampf(170.0 / maxf(r, 8.0), 8.0, 13.0)
 	for i in on.size():
 		var c := at + Vector2((i - (on.size() - 1) * 0.5) * (s * 2.0 + 5.0), 0)
-		draw_rect(Rect2(c - Vector2(s, s), Vector2(s, s) * 2.0), Color(0.06, 0.07, 0.11, 0.8)); Icons.one(self, "st_" + on[i], c, s - 2.5, Color(0.85, 0.66, 1) if on[i] in HURTS else Color(1, 0.86, 0.4))
+		card(Rect2(c - Vector2(s, s), Vector2(s, s) * 2.0), Color(0.06, 0.07, 0.13, 0.8), Color.TRANSPARENT, 0, 6); Icons.one(self, "st_" + on[i], c, s - 2.5, Color(0.85, 0.66, 1) if on[i] in HURTS else Color(1, 0.86, 0.4))
 
 func _bar(at: Vector2, sz: Vector2, o: Fighter, c: Color) -> void:
 	draw_rect(Rect2(at - Vector2(1, 1), sz + Vector2(2, 2)), Color(0, 0, 0, 0.6))
@@ -289,18 +300,17 @@ func _aim() -> void:
 func _me() -> void:
 	var o := Vector2(44, size.y - 50)
 	# face and health
-	draw_rect(Rect2(o + Vector2(0, -74), Vector2(74, 74)), Color(0.1, 0.12, 0.18, 0.8))
-	if Look.faces.has(f.hero): draw_texture_rect(Look.faces[f.hero], Rect2(o + Vector2(1, -73), Vector2(72, 72)), false)
-	draw_rect(Rect2(o + Vector2(0, -74), Vector2(74, 74)), f.d.color, false, 2)
+	card(Rect2(o + Vector2(-4, -82), Vector2(84, 84)), Color(f.d.color.darkened(0.5), 0.92), f.d.color.lightened(0.2), 3, 16)
+	if Look.faces.has(f.hero): draw_texture_rect(Look.faces[f.hero], Rect2(o + Vector2(0, -78), Vector2(76, 76)), false)
 	var full := maxf(f.max_hp, f.hp + f.ward); var w := 300.0; var n := ceili(full / 25.0); var bw := w / n
 	var weak := f.hp / f.max_hp < 0.35
 	for i in n:
 		var r := Rect2(o + Vector2(88 + i * bw, -26), Vector2(bw - 2, 22))
-		draw_rect(r, Color(0, 0, 0, 0.55))
+		slant(r, Color(0.04, 0.05, 0.1, 0.6))
 		var k := clampf((f.hp - i * 25.0) / 25.0, 0, 1)
-		if k > 0: draw_rect(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 0.4, 0.32) if weak else Color(0.95, 0.96, 0.98))
+		if k > 0: slant(Rect2(r.position, Vector2(r.size.x * k, r.size.y)), Color(1, 0.4, 0.32) if weak else Color(0.95, 0.96, 0.98))
 		var u := clampf((f.hp + f.ward - i * 25.0) / 25.0, 0, 1)
-		if u > k: draw_rect(Rect2(r.position + Vector2(r.size.x * k, 0), Vector2(r.size.x * (u - k), r.size.y)), Color(0.78, 0.65, 1))
+		if u > k: slant(Rect2(r.position + Vector2(r.size.x * k, 0), Vector2(r.size.x * (u - k), r.size.y)), Color(0.78, 0.65, 1))
 	txt(o + Vector2(88, -36), str(ceili(f.hp + f.ward)), 34, Color(1, 0.55, 0.45) if weak else Color.WHITE)
 	txt(o + Vector2(88 + Look.bold.get_string_size(str(ceili(f.hp + f.ward)), 0, -1, 34).x + 6, -36), "/ %d" % f.max_hp, 18, Look.DIM)
 	# ultimate
@@ -323,9 +333,8 @@ func _me() -> void:
 		var cd: float = f.cds[slot]; var on := cd <= 0.0
 		if a.has("block"): on = f.vars.get("broken", 0.0) <= 0.0; cd = f.vars.get("broken", 0.0)
 		var again := Kits.again(f, slot)
-		draw_rect(r, Color(0.1, 0.12, 0.18, 0.85) if not on else Color(f.d.color.darkened(0.55), 0.9))
-		if not on and not again: var k := clampf(cd / maxf(a.cd, 0.5), 0, 1); draw_rect(Rect2(r.position, Vector2(58, 58 * k)), Color(0, 0, 0, 0.45))
-		draw_rect(r, Color(1, 0.6, 0.7) if again else (f.d.color if on else Color(0.35, 0.36, 0.4)), false, 2)
+		card(r, Color(0.1, 0.12, 0.2, 0.85) if not on else Color(f.d.color.darkened(0.45), 0.92), Color(1, 0.6, 0.7) if again else (f.d.color.lightened(0.2) if on else Color(0.4, 0.42, 0.5, 0.6)), 3 if on or again else 2, 14)
+		if not on and not again: var k := clampf(1.0 - cd / maxf(a.cd, 0.5), 0, 1); draw_arc(r.get_center(), 24, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(f.d.color.lightened(0.3), 0.85), 4, true)
 		Icons.draw(self, f.hero, slot, r.get_center(), 21, Color.WHITE if on or again else Color(0.55, 0.55, 0.6))
 		if not on and not again: txt(r.get_center() + Vector2(0, 9), "%d" % ceili(cd), 26, Color.WHITE, 1)
 		txt(r.get_center() + Vector2(0, 50), Settings.key_name(slot), 14, Look.CREAM, 1)
@@ -343,7 +352,7 @@ func _meter() -> void:   # the training ground: keys, and how hard I am hitting
 	var heal := 0.0
 	for h in m.mended: heal += h[1]
 	var o := Vector2(size.x - 262, 96)
-	draw_rect(Rect2(o, Vector2(232, 177)), Color(0.06, 0.07, 0.11, 0.8)); draw_rect(Rect2(o, Vector2(232, 177)), Color(0.42, 0.4, 0.34), false, 2)
+	card(Rect2(o, Vector2(232, 177)), Color(0.06, 0.07, 0.11, 0.8), Color(0.42, 0.4, 0.34), 2)
 	var hit := m.last_hit
 	var rows := [["Damage a second", "%d" % (sum / 5.0)], ["Healing a second", "%d" % (heal / 5.0)], ["Critical hits", "%d%%" % (100.0 * crits / m.struck.size()) if m.struck else "-"], ["Last hit", ("%d at %d m" % [hit.x, hit.m]) if hit else "-"], ["Aiming at", _aimed_m()], ["Your speed", "%.1f m/s" % Vector2(f.velocity.x, f.velocity.z).length()]]
 	for i in rows.size():
@@ -359,9 +368,9 @@ func _top() -> void:
 		var team: int = f.team if s < 0 else 1 - f.team
 		var col := side(team); var w := 200.0
 		var r := Rect2(Vector2(c.x + (42 if s > 0 else -42 - w), 42), Vector2(w, 20))
-		draw_rect(r.grow(2), Color(0.05, 0.06, 0.1, 0.75))
+		card(r.grow(3), Color(0.05, 0.06, 0.12, 0.75), Color.TRANSPARENT, 0, 12)
 		var k: float = m.score[team] / 100.0
-		draw_rect(Rect2(r.position + Vector2(0 if s > 0 else w * (1 - k), 0), Vector2(w * k, 20)), col)
+		if k > 0.02: card(Rect2(r.position + Vector2(0 if s > 0 else w * (1 - k), 0), Vector2(w * k, 20)), col, Color.TRANSPARENT, 0, 9)
 		txt(Vector2(c.x + s * (54 + w), 60), "%d%%" % int(m.score[team]), 22, col, 0 if s > 0 else 2)
 		for i in m.rules.goal:
 			var q := Vector2(c.x + s * (52 + i * 22), 76); var on: bool = i < m.wins[team]
@@ -371,9 +380,8 @@ func _top() -> void:
 		for o in m.fighters:
 			if o.team != team: continue
 			var b := Rect2(Vector2(c.x + s * (330 + i * 46) - 20, 34), Vector2(40, 40))
-			draw_rect(b, Color(0.08, 0.09, 0.14, 0.8))
+			card(b.grow(1), Color(o.d.color.darkened(0.55) if o.alive else Color(0.08, 0.09, 0.14), 0.85), col if o.alive else Color(0.3, 0.3, 0.3), 2, 9)
 			if Look.faces.has(o.hero): draw_texture_rect(Look.faces[o.hero], b, false, Color.WHITE if o.alive else Color(0.3, 0.3, 0.3, 0.8))
-			draw_rect(b, col if o.alive else Color(0.3, 0.3, 0.3), false, 2)
 			if not o.alive: txt(b.get_center() + Vector2(0, 7), "%d" % ceili(o.respawn_in), 20, Color.WHITE, 1)
 			elif team == f.team and o.faith >= 100.0: draw_circle(b.position + Vector2(20, 44), 4, Color(1, 0.88, 0.45))
 			i += 1
@@ -406,7 +414,7 @@ func _blow(at: Vector2, r: float) -> void:   # the ability I fell to, in a frame
 	var k = p.killer
 	var c: Color = k.d.color if is_instance_valid(k) else Look.DIM
 	var b := Rect2(at - Vector2(r, r) * 1.4, Vector2(r, r) * 2.8)
-	draw_rect(b, Color(c.darkened(0.65), 0.92)); draw_rect(b, c, false, 3); Icons.how(self, fell_how, at, r, Color.WHITE)
+	card(b, Color(c.darkened(0.65), 0.92), c, 3); Icons.how(self, fell_how, at, r, Color.WHITE)
 
 func _feed() -> void:   # who, with what, to whom
 	var y := 120.0 if m.mode != "range" else 278.0
@@ -419,9 +427,7 @@ func _feed() -> void:   # who, with what, to whom
 		var kw := Look.bold.get_string_size(by.d.name, 0, -1, 17).x if by else -10.0
 		var r := Rect2(x - w - kw - 72, y - 24, w + kw + 82, 34); var mine: bool = by == f or e.to == f
 		var tint: Color = RISE if e.up else Color(1, 0.93, 0.8)
-		draw_rect(r, Color(0.06, 0.07, 0.11, (0.85 if mine else 0.55) * a))
-		if e.up: draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(tint, a))
-		if by == f or (e.up and e.to == f): draw_rect(r, Color(tint if e.up else Color(1, 0.9, 0.6), a), false, 1.5)
+		card(r, Color(0.06, 0.07, 0.13, snappedf((0.85 if mine else 0.55) * a, 0.05)), Color(tint if e.up else Color(1, 0.9, 0.6), snappedf(a, 0.1)) if by == f or (e.up and e.to == f) else Color.TRANSPARENT, 2, 8)
 		txt(Vector2(x, y), e.to.d.name, 17, Color(side(e.to.team), a), 2)
 		Icons.how(self, e.how, Vector2(x - w - 26, y - 7), 13, Color(tint, a))
 		if by: txt(Vector2(x - w - 52, y), by.d.name, 17, Color(side(by.team), a), 2)
@@ -446,7 +452,7 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 		var foe: bool = who.team != f.team; var a := clampf((2.8 - age) / 0.4, 0, 1); var tint := side(who.team).lightened(0.1); var size_ := 27 if foe else 21
 		var words := "%s   %s" % [Heroes.DATA[n[3]].name, n[2]]; var w := Look.bold.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
 		var h := 46.0 if foe else 34.0; var x := size.x * 0.5 + lerpf(60.0, 0.0, clampf(age / 0.15, 0, 1))
-		draw_rect(Rect2(x - w * 0.5 - h - 12, y, w + h + 34, h), Color(0.06, 0.05, 0.08, 0.72 * a)); draw_rect(Rect2(x - w * 0.5 - h - 12, y, 5, h), Color(tint, a))
+		card(Rect2(x - w * 0.5 - h - 12, y, w + h + 34, h), Color(0.06, 0.05, 0.12, snappedf(0.8 * a, 0.05)), Color(tint, snappedf(a, 0.1)), 2, 12)
 		Icons.draw(self, n[3], "q", Vector2(x - w * 0.5 - h * 0.5, y + h * 0.5), h * 0.36, Color(tint, a)); txt(Vector2(x + 10, y + h * 0.5 + size_ * 0.36), words, size_, Color(tint.lightened(0.35), a), 1)
 		y += h + 6
 	var left: float = f.vars.get("ult_t", 0.0)
@@ -510,7 +516,7 @@ func _help() -> void:
 	var slots := ["fire", "alt", "shift", "e", "q", "passive"].filter(func(s): return f.d.has(s))
 	var w := 760.0; var row := 74.0; var tall := 196.0 + row * slots.size()
 	var o := (size - Vector2(w, tall)) * 0.5 - Vector2(0, 10)
-	draw_rect(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9)); draw_rect(Rect2(o, Vector2(w, tall)), f.d.color, false, 2)
+	card(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9), f.d.color, 2)
 	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
@@ -521,7 +527,7 @@ func _help() -> void:
 	for s in slots:
 		var a: Dictionary = f.d[s]
 		var r := Rect2(Vector2(o.x + 28, y), Vector2(56, 56))
-		draw_rect(r, Color(f.d.color.darkened(0.6), 0.9)); draw_rect(r, f.d.color, false, 2)
+		card(r, Color(f.d.color.darkened(0.6), 0.9), f.d.color, 2)
 		if s != "passive": Icons.draw(self, f.hero, s, r.get_center() - Vector2(0, 6), 17, Color.WHITE); txt(r.get_center() + Vector2(0, 24), Settings.key_name(s), 13, Look.GOLD, 1)
 		else: txt(r.get_center() + Vector2(0, 7), "Always", 14, Look.GOLD, 1)
 		txt(Vector2(o.x + 102, y + 17), a.name, 20, f.d.color.lightened(0.4))
@@ -534,7 +540,7 @@ func _scores(o: Vector2) -> void:
 	board(self, o, m, f)
 
 static func board(ci: Hud, o: Vector2, m: Match, f: Fighter) -> void:
-	ci.draw_rect(Rect2(o, Vector2(1040, 500)), Color(0.06, 0.07, 0.11, 0.92)); ci.draw_rect(Rect2(o, Vector2(1040, 500)), Color(0.42, 0.4, 0.34), false, 2)
+	plate(ci, Rect2(o, Vector2(1040, 500)), Color(0.06, 0.07, 0.11, 0.92), Color(0.42, 0.4, 0.34), 2)
 	var heads := ["Kills", "Assists", "Deaths", "Damage", "Healing", "Blocked", "On altar"]
 	var y := o.y + 34
 	for team in [f.team, 1 - f.team]:

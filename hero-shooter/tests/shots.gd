@@ -126,6 +126,11 @@ func _ready() -> void:
 					Input.action_press(a[4]); await run(float(a[5]) if a.size() > 5 else 0.15, "")
 				if mm.me and OS.has_environment("AGON_PING"): var fo: Array = mm.foes(0); mm.show_ping(mm.me, mm.altar_at(), null); mm.show_ping(mm.friends(0)[-1], Vector3.ZERO, fo[0] if fo else null); await run(0.5, "")
 				await wait(2)
+			"podium":   # podium:secs : the winners, a moment after the end
+				Settings.mode = "koth"; main.force_map = ""; main.begin("hyacinthus"); await run(0.3, ""); for o_ in main.m.fighters: o_.stats.kills = randi() % 20; o_.stats.dmg = randi() % 6000
+				main.m.finish(0); RenderingServer.render_loop_enabled = false
+				while not is_instance_valid(main.vista): await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true; await wait(int(a[1]))
 			"reel":   # reel:mode:seconds : play a while, end the match, show the highlight
 				Settings.mode = a[1]; main.force_map = ""; main.begin("hyacinthus"); main.m.clock = 9.9; main.m.unlock = 0.1
 				await run(float(a[2]), "x"); print("best ", main.net.best.get("n"), " by ", main.net.best.get("who"), " tape ", main.net.tape.size())

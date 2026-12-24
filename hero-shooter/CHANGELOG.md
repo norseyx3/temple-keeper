@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.25.0 (2026-12-24 09:50 UTC): The Terrace
+- **New menus.** The title and the pick screen now show a real place: a terrace at dusk with mountains behind it and fighters standing on it, moving. The fighter you pick stands there at full size
+- **A proper ending.** After a match the five winners stand together, with the best of the match on a pedestal in front and what they did. Any key goes on to the score
+- **Match display in the new style:** leaning health blocks, rounded frames, portraits with each fighter's colour, ability recharge shown as a ring, softer panels everywhere
+- Portraits are closer, so faces can be told apart
+- Slower computers: with "Shadows and glow" off, menus are drawn at half size too
+
 ## v0.24.0 (2026-12-24 09:33 UTC): Beyond the Walls
 - **The world beyond the walls.** Nine maps now sit in a landscape: mountains and temples round The Broken Court, snowy peaks and pines at Yggdrasil, jungle and pyramids in Xibalba, dunes and a pyramid by the Hall of Two Truths, pale hills and bare trees in Asphodel, palaces on the moon
 - **Every prop is a proper model now:** altars, ambrosia cups, columns, lanterns, torches, skulls, springs, lotus, flowers, obelisks, rune stones and carved stones

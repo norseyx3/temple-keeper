@@ -3,7 +3,7 @@ extends Node
 var main: Node
 var bad := 0
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply()
+	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply(); get_tree().root.mesh_lod_threshold = 60.0
 	await wait(8)
 	await press("King of the Hill"); check("hero screen", main.page.find_child("Row", true, false) != null)
 	await press("Fight"); await wait(10); check("match began", main.m != null and main.player != null)
@@ -75,4 +75,6 @@ func mid() -> void: for on in [true, false]: var e := InputEventMouseButton.new(
 func hold(k: int, on: bool) -> void: var e := InputEventKey.new(); e.keycode = k; e.physical_keycode = k; e.pressed = on; Input.parse_input_event(e)
 func tap(k: int) -> void: hold(k, true); await wait(2); hold(k, false); await wait(4)
 func wait(n: int) -> void: for i in n: await get_tree().process_frame
-func phys(n: int) -> void: for i in n: await get_tree().physics_frame
+func phys(n: int) -> void:   # and at least two pictures, or a slow machine has not read the keys yet
+	await wait(2)
+	for i in n: await get_tree().physics_frame

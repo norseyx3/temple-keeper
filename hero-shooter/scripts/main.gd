@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.24.0"
+const VERSION := "0.25.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -8,9 +8,10 @@ var m: Match
 var player: Player
 var hud: Hud
 var over := false
+var skip := false                # a key was pressed while the winners stand there
 var pick := "hyacinthus"
 var stage: Node3D                # the hero on show
-var stage_view: SubViewport
+var vista: Vista                 # the scene behind the menus
 var turn := 0.0
 var in_menu := true
 var swapping := false
@@ -50,14 +51,17 @@ func backdrop(dark := 1.0) -> void:
 	if Art.tex("ui", "title_bg"):
 		var pic := TextureRect.new(); pic.texture = Art.tex("ui", "title_bg"); pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; pic.modulate = Color(dark, dark, dark); pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pic.set_anchors_preset(Control.PRESET_FULL_RECT); page.add_child(pic); return
-	var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.color = Color.WHITE; page.add_child(r)
-	var s := ShaderMaterial.new(); s.shader = Fx._shader("sky", "shader_type canvas_item; uniform float dark = 1.0;
-float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
-void fragment(){ vec2 g = floor(UV * vec2(240.0, 135.0)); vec2 u = g / vec2(240.0, 135.0); vec3 c = mix(vec3(0.10, 0.11, 0.24), vec3(0.62, 0.34, 0.36), pow(u.y, 1.8)); c = mix(c, vec3(0.95, 0.66, 0.42), smoothstep(0.62, 0.95, u.y) * 0.7);
- float st = step(0.9965, h(g)) * (1.0 - u.y * 1.5) * (0.6 + 0.4 * sin(TIME * 2.0 + h(g + 3.0) * 20.0)); c += max(st, 0.0);
- float x = u.x * 14.0; float col = step(0.30, fract(x)) * step(fract(x), 0.72); float hh = 0.70 + 0.04 * sin(floor(x) * 2.4) + step(0.75, h(vec2(floor(x), 2.0))) * 0.14; float cap = step(0.24, fract(x)) * step(fract(x), 0.78) * step(hh - 0.022, u.y) * step(u.y, hh);
- float temple = max(col * step(hh, u.y), cap); temple = max(temple, step(0.93, u.y)); c = mix(c, vec3(0.09, 0.08, 0.15) + 0.03 * h(g), temple); COLOR = vec4(c * dark, 1.0); }")
-	s.set_shader_parameter("dark", dark); r.material = s
+	if not is_instance_valid(vista): vista = Vista.new(); ui.add_child(vista); ui.move_child(vista, 0)
+	if dark < 1.0:
+		var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.color = Color(0.05, 0.05, 0.12, 1.0 - dark); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; page.add_child(r)
+
+func shade(from: Vector2, to: Vector2, dark := 0.62) -> void:   # darker towards one edge, so words can be read over the scene
+	var g := Gradient.new(); g.set_color(0, Color(0.06, 0.05, 0.14, dark)); g.set_color(1, Color(0.06, 0.05, 0.14, 0.0)); var x := GradientTexture2D.new(); x.gradient = g; x.fill_from = from; x.fill_to = to; x.width = 128; x.height = 128
+	var r := TextureRect.new(); r.texture = x; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE; page.add_child(r)
+
+func _drop_vista() -> void:
+	if is_instance_valid(vista): vista.queue_free()
+	vista = null
 
 func friends(why := "") -> void:
 	picking = Callable()
@@ -73,20 +77,22 @@ func title() -> void:
 	picking = Callable()
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	clear(); backdrop()
+	if vista: vista.line_up()
+	shade(Vector2(0, 0.5), Vector2(0.55, 0.5), 0.8)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); v.alignment = BoxContainer.ALIGNMENT_CENTER
 	if Art.tex("ui", "logo"):
 		var pic := TextureRect.new(); pic.texture = Art.tex("ui", "logo"); pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; pic.custom_minimum_size = Vector2(700, 190); v.add_child(pic)
 	else:
-		var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
-	var s := Look.label("Gods, heroes and monsters. Five against five.", 24, Look.CREAM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
-	var gap := Control.new(); gap.custom_minimum_size.y = 34; v.add_child(gap)
+		var t := Look.label("Agon", 150, Color(1.0, 0.9, 0.62), Look.title_font); t.add_theme_constant_override("outline_size", 14); t.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.2, 0.55)); v.add_child(t)
+	v.add_child(Look.label("Gods, heroes and monsters. Five against five.", 23, Look.CREAM, Look.bold))
+	var gap := Control.new(); gap.custom_minimum_size.y = 22; v.add_child(gap)
 	for k in ["koth", "flash", "siege", "range"]:
-		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28 if k != "range" else 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
-		var l := Look.label(Match.RULES[k].text, 16, Color(0.9, 0.86, 0.8)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	for x in [["Play with friends", friends], ["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
-		var b := Look.button(x[0], x[1], 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
-	place(v, Control.PRESET_CENTER)
+		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 27 if k != "range" else 22, 440); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.tooltip_text = Match.RULES[k].text; b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(b)
+		var l := Look.label("  " + Match.RULES[k].text, 16, Color(0.96, 0.93, 0.88)); v.add_child(l)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h)
+	for x in [["Play with friends", friends], ["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]: h.add_child(Look.button(x[0], x[1], 20))
+	place(v, Control.PRESET_CENTER_LEFT, Vector2(84, 0))
 	if Art.root and (Art.yours or Art.wrong):
 		place(Look.button("Your art: %d in use%s" % [Art.yours.size(), ", %d not usable" % Art.wrong.size() if Art.wrong else ""], your_art, 16), Control.PRESET_BOTTOM_RIGHT, Vector2(-20, -14))
 	place(Look.label("v" + VERSION + "  prototype", 15, Look.DIM), Control.PRESET_BOTTOM_LEFT, Vector2(20, -14))
@@ -113,15 +119,11 @@ func select(change := false) -> void:
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if player: player.locked = false
 	if not pick in Heroes.pool() and not change: pick = "hyacinthus"
-	clear(); backdrop(0.45)
+	clear(); backdrop(); shade(Vector2(0.5, 1), Vector2(0.5, 0.68), 0.92); shade(Vector2(0.5, 0), Vector2(0.5, 0.2), 0.7)
 	place(Look.label("Pick your fighter", 44, Look.GOLD, Look.title_font), Control.PRESET_TOP_LEFT, Vector2(50, 34))
-	# the fighter on show
-	var holder := SubViewportContainer.new(); holder.stretch = true; holder.custom_minimum_size = Vector2(620, 640)
-	stage_view = SubViewport.new(); stage_view.own_world_3d = true; stage_view.transparent_bg = true; stage_view.msaa_3d = Viewport.MSAA_4X; holder.add_child(stage_view); Look.light(stage_view)
-	var c := Camera3D.new(); stage_view.add_child(c); c.fov = 34; c.look_at_from_position(Vector3(0, 1.6, 6.0), Vector3(0, 1.38, 0))
-	place(holder, Control.PRESET_CENTER_LEFT, Vector2(20, -20))
-	var words := VBoxContainer.new(); words.name = "Words"; words.custom_minimum_size.x = 760; words.add_theme_constant_override("separation", 7)
-	place(words, Control.PRESET_TOP_LEFT, Vector2(650, 96))
+	if vista: vista.empty()
+	var words := VBoxContainer.new(); words.name = "Words"; words.custom_minimum_size.x = 690; words.add_theme_constant_override("separation", 7)
+	var card := Look.panel(22); card.add_child(words); place(card, Control.PRESET_TOP_LEFT, Vector2(545, 84))
 	# the roster, by role
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 34); row.name = "Row"
 	for role in Heroes.ROLES:
@@ -175,13 +177,9 @@ func show_hero() -> void:
 	var d: Dictionary = Heroes.DATA[pick]
 	for b in page.find_child("Row", true, false).find_children("*", "Button", true, false): Look.style(b, b.name == pick)
 	if stage: stage.queue_free()
-	stage = Art.model(d.model); stage_view.add_child(stage)
-	stage.scale = Vector3.ONE * d.h / (d.top / 16.0) * 1.05
+	stage = vista.fighter(pick, Vector3(-2.75, 0, 1.6)) if is_instance_valid(vista) else null
 	turn = PI + 0.35
-	var ap: AnimationPlayer = stage.find_child("AnimationPlayer", true, false)
-	for a in ap.get_animation_list():
-		if "idle" in a: ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR; ap.play(a, 0.3)
-	_show_off(ap)
+	if stage: _show_off(stage.find_child("AnimationPlayer", true, false))
 	var w := page.find_child("Words", true, false)
 	for c in w.get_children(): c.queue_free()
 	w.add_child(Look.label(d.name, 58, d.color.lightened(0.25), Look.title_font))
@@ -193,8 +191,8 @@ func show_hero() -> void:
 		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); h.add_child(v)
 		var cd := "" if not d[s].has("cd") or d[s].cd <= 0 else "   %d s" % d[s].cd
 		v.add_child(Look.label(d[s].name + cd, 20, d.color.lightened(0.4), Look.bold))
-		var t := Look.label(d[s].text, 17, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 650; v.add_child(t)
-	var gift := Look.label(Heroes.ROLE_GIFT[d.role], 16, Look.ROLE_COL[d.role].lightened(0.3)); gift.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; gift.custom_minimum_size.x = 730; w.add_child(gift)
+		var t := Look.label(d[s].text, 17, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 600; v.add_child(t)
+	var gift := Look.label(Heroes.ROLE_GIFT[d.role], 16, Look.ROLE_COL[d.role].lightened(0.3)); gift.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; gift.custom_minimum_size.x = 690; w.add_child(gift)
 
 func _process(dt: float) -> void:
 	if m == null: Music.play("title")
@@ -228,7 +226,7 @@ static func make_roster(hero: String) -> Array:
 func begin(hero: String, spectate := false) -> void:
 	if Net.role != Net.OFF: net.stop()
 	leave()
-	clear(); in_menu = false; over = false
+	clear(); _drop_vista(); in_menu = false; over = false
 	m = Match.new(); add_child(m)
 	m.start(make_roster(hero), -1 if spectate else 0, Settings.difficulty, Settings.mode, force_map if force_map != "" else (Settings.map if Settings.mode != "range" else ""))
 	net.attach(m)
@@ -237,7 +235,7 @@ func begin(hero: String, spectate := false) -> void:
 
 func begin_net(roster: Array, mine: int, mode: String, map: String, diff: int, seats: Dictionary) -> void:
 	leave(false)
-	clear(); in_menu = false; over = false
+	clear(); _drop_vista(); in_menu = false; over = false
 	m = Match.new(); add_child(m); m.remote = Net.role == Net.GUEST
 	for p in seats: if seats[p] != mine: m.guests[seats[p]] = true
 	m.start(roster, mine, diff, mode, map)
@@ -292,6 +290,8 @@ func _ended(win: int) -> void:
 	if h_:
 		await _show_again(h_, m.fighters.map(func(f): return [f.hero, f.team, f.label]))
 		if m == null: return
+	await _podium(win, good)
+	if m == null: return
 	var b: Control = load("res://scripts/end_board.gd").new(); b.set("mm", m); page.add_child(b)
 	var t := Look.label("Victory" if good else "Defeat", 76, Look.GOLD if good else Color(0.9, 0.5, 0.45), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 36))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
@@ -299,6 +299,23 @@ func _ended(win: int) -> void:
 	elif Net.role == Net.GUEST: h.add_child(Look.label("Waiting for the host", 24, Look.CREAM)); h.add_child(Look.button("Leave", func(): leave(true); title(), 22, 160))
 	else: h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
 	place(h, Control.PRESET_CENTER_BOTTOM, Vector2(0, -50))
+
+func _podium(win: int, good: bool) -> void:   # the five who won, and the name of whoever did most. A few seconds, or any key
+	var five: Array = m.fighters.filter(func(f): return f.team == win); var worth := func(f): return f.stats.kills + f.stats.assists * 0.5 + (f.stats.dmg + f.stats.heal * 1.2) / 450.0 + f.stats.blocked / 900.0 + f.stats.point / 30.0
+	var best := 0
+	for i in five.size(): if worth.call(five[i]) > worth.call(five[best]): best = i
+	var mine := m; var who: Fighter = five[best]; var s: Dictionary = who.stats
+	for c in page.get_children(): if c != hud: c.queue_free()
+	m.visible = false; backdrop(); vista.winners(five.map(func(f): return f.hero), best); shade(Vector2(0.5, 1), Vector2(0.5, 0.6), 0.9); shade(Vector2(0.5, 0), Vector2(0.5, 0.25), 0.6)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 2)
+	var did: Array = [["%d kills" % s.kills, s.kills], ["%d healed" % s.heal, s.heal / 300.0], ["%d damage" % s.dmg, s.dmg / 400.0], ["%d blocked" % s.blocked, s.blocked / 500.0]]; did.sort_custom(func(p, q): return p[1] > q[1])
+	for l in [Look.label("Best of the match", 19, Look.CREAM, Look.bold), Look.label(who.d.name, 54, who.d.color.lightened(0.35), Look.title_font), Look.label("%s.  %s, %s" % [who.label, did[0][0], did[1][0]], 21, Look.CREAM)]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+	place(v, Control.PRESET_CENTER_BOTTOM, Vector2(0, -46))
+	var t := Look.label("Victory" if good else "Defeat", 84, Look.GOLD.lightened(0.2) if good else Color(1.0, 0.6, 0.52), Look.title_font); place(t, Control.PRESET_CENTER_TOP, Vector2(0, 24))
+	var till := Time.get_ticks_msec() + 5500; skip = false
+	while Time.get_ticks_msec() < till and not skip and m == mine: await get_tree().process_frame
+	if m != mine: return
+	v.queue_free(); t.queue_free()
 
 func _show_again(h: Dictionary, roster: Array) -> void:   # the highlight, then back to the board
 	var who: Fighter = m.fighters[h.who]; var mine := m
@@ -387,6 +404,7 @@ func _rebind(a: String, b: Button) -> void:
 	await get_tree().process_frame
 	binding = a; bind_button = b
 func _input(e: InputEvent) -> void:
+	if over and (e is InputEventKey or e is InputEventMouseButton or e is InputEventJoypadButton) and e.is_pressed(): skip = true
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.4): Settings.pad = true
 	elif e is InputEventMouseMotion or e is InputEventKey or e is InputEventMouseButton: Settings.pad = false
 	if Settings.pad and in_menu and page and get_viewport().gui_get_focus_owner() == null:   # give the controller somewhere to start

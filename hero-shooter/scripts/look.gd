@@ -29,7 +29,7 @@ static func label(text: String, size := 20, col := CREAM, f: Font = null) -> Lab
 	return l
 
 static func box(bg: Color, border := Color.TRANSPARENT, w := 2, pad := 12) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = border; s.set_border_width_all(w if border.a > 0 else 0); s.set_content_margin_all(pad); s.anti_aliasing = false
+	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = border; s.set_border_width_all(w if border.a > 0 else 0); s.set_content_margin_all(pad); s.set_corner_radius_all(10); s.corner_detail = 6
 	return s
 
 ## A drawn frame from art/ui: the outer 6 pixels stay as they are, the middle stretches. Each pixel shows as 2.
@@ -47,18 +47,18 @@ static func button(text: String, act: Callable, size := 22, wide := 0) -> Button
 	return b
 
 static func style(b: Button, on := false) -> void:
-	var up := box(Color(0.24, 0.27, 0.38, 0.96) if on else Color(0.14, 0.16, 0.24, 0.92), GOLD if on else Color(0.42, 0.4, 0.34), 2)
+	var up := box(Color(0.32, 0.36, 0.52, 0.97) if on else Color(0.13, 0.15, 0.25, 0.9), GOLD if on else Color(1, 1, 1, 0.16), 3 if on else 2)
 	var plain := frame("button", up)   # one drawing is enough: the other states fall back to it
 	var own := plain != up
 	b.add_theme_stylebox_override("normal", frame("button_pressed", plain) if on and own else plain)
-	b.add_theme_stylebox_override("hover", frame("button_hover", plain if own else box(Color(0.22, 0.25, 0.36, 0.96), GOLD, 2)))
+	b.add_theme_stylebox_override("hover", frame("button_hover", plain if own else box(Color(0.3, 0.34, 0.52, 0.98), GOLD, 2)))
 	b.add_theme_stylebox_override("pressed", frame("button_pressed", plain if own else box(Color(0.3, 0.28, 0.24), GOLD, 2)))
 	b.add_theme_stylebox_override("disabled", frame("button_disabled", plain if own else box(Color(0.1, 0.11, 0.15, 0.8), Color(0.25, 0.25, 0.25), 2)))
 	b.add_theme_stylebox_override("focus", box(Color.TRANSPARENT, CREAM, 2))
 	b.add_theme_color_override("font_color", GOLD.lightened(0.3) if on else CREAM); b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_disabled_color", Color(0.45, 0.45, 0.45))
 
 static func panel(pad := 18) -> PanelContainer:
-	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(0.42, 0.4, 0.34), 2, pad), pad)); return p
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(1, 1, 1, 0.12), 2, pad), pad)); return p
 
 ## Photographs every fighter once, for buttons and the HUD.
 static func portraits(host: Node) -> void:
@@ -68,11 +68,11 @@ static func portraits(host: Node) -> void:
 		var d: Dictionary = Heroes.DATA[h]
 		var v := SubViewport.new(); v.size = Vector2i(160, 160); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X
 		host.add_child(v)
-		var x := Art.model(d.model); v.add_child(x)
+		var x := Art.prop(d.model); v.add_child(x)
 		light(v)
 		var c := Camera3D.new(); v.add_child(c)
 		var y: float = d.eye / 16.0; var s: float = 0.2 * d.top / 11.5
-		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.35
+		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 1.45
 		c.look_at_from_position(Vector3(-1.2, y + 0.25, -2.6), Vector3(0, y + s * 0.12, 0))
 		faces[h] = v.get_texture()
 
