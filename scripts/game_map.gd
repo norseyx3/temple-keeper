@@ -1014,7 +1014,7 @@ func set_preview(cells: Array[Vector2i]) -> void:
 	mm.instance_count = cells.size()
 	for i in cells.size():
 		var c := cells[i]
-		var y := Config.WALL_HEIGHT if Tiles.is_block(get_tile(c)) else 0.0
+		var y := Config.WALL_HEIGHT if _drawn_block(c) else 0.0   # hidden spaces look like rock here too (v0.4.315)
 		mm.set_instance_transform(i, Transform3D(Basis(), cell_to_world(c) + Vector3(0, y, 0)))
 
 var puppet := false   # LAN watch: the host's map is copied in, nothing grows here (v0.4.205)

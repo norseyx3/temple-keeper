@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.315: No peeking, part 2 (iteration)
+- **No peeking, part 2 (bug fix, reported by Hya):** the Shift-drag rectangle preview (and the single-tile hover highlight) drew hidden open spaces at floor level instead of on top of the rock, which gave them away. They now highlight exactly like rock.
+
 ## v0.4.314: No peeking (iteration)
 - **No peeking (bug fix, reported by Hya):** you could find hidden caves, lairs and pockets by marking the whole map to dig and seeing which tiles refused the mark. Now an unexplored open space takes a dig mark exactly like rock, and the cursor treats it as rock too, so marking gives nothing away. When your tunnels reach the space and it's revealed, the leftover marks just disappear.
 
