@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.40.0 (2026-12-24 13:12 UTC): Pennants
+- Long pennants stand beside the arena stairs and move in the wind, each arena in its own colour.
+- Quetzalcoatl's serpent is a real feathered serpent now: a round winding body, a ruff and wings of coloured feathers.
+- The Seine's boat is a proper duck, with a hull, a neck and wings, and the ducklings are round.
+
 ## v0.39.0 (2026-12-24 13:06 UTC): Wings and tails
 - Wings are alive: they fold back on a run, beat in the air and spring open behind a blow or an ability. Tails follow a turn, and Medusa's snakes never keep still.
 - "How to play" is eight short cards with a sign each instead of a wall of text, shows your own keys, and has a button straight to the practice range.

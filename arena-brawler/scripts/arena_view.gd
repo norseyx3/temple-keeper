@@ -5,13 +5,13 @@ const T := MapData.T
 const GROUND := -0.08             # the land around lies level with the arena
 const WALL := 3.0                 # a little taller than the tallest champion
 const THEMES := {
-	"olympus": {"tint": Color(0.74, 0.72, 0.7), "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
+	"olympus": {"flag": Color(0.26, 0.34, 0.62), "tint": Color(0.74, 0.72, 0.7), "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
 		"crowd": [Color(0.86, 0.82, 0.72), Color(0.45, 0.55, 0.8), Color(0.8, 0.68, 0.38)]},
-	"xibalba": {"sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
+	"xibalba": {"flag": Color(0.5, 0.14, 0.13), "sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
 		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
-	"asphodel": {"sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
+	"asphodel": {"flag": Color(0.36, 0.28, 0.52), "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
 		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
-	"kunlun": {"sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
+	"kunlun": {"flag": Color(0.62, 0.2, 0.17), "sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
 		"crowd": [Color(0.8, 0.4, 0.34), Color(0.4, 0.62, 0.52), Color(0.85, 0.75, 0.5)]},
 }
 const PAINT := {   # the painted surfaces each arena is made of; ground covers 8 x 8 metres
@@ -243,6 +243,7 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 			was = y; run.append(i)
 			var p := Vector3(cos(t0) * a, y, sin(t0) * b); var p2 := Vector3(cos(t0 + TAU / n) * a, y, sin(t0 + TAU / n) * b)
 			for k in 3: if rng.randf() < 0.75: at.append(p.lerp(p2, (k + 0.5) / 3.0 + rng.randf_range(-0.06, 0.06)) + Vector3(0, 0, rng.randf_range(-0.3, 0.3)))
+	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.055, 0.055]: _flag(Vector3(cos(t0 + by) * (rx - 0.6), GROUND, sin(t0 + by) * (ry - 0.6)))   # beside the stairs, never on the near side
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size() * 2
 	var box := CapsuleMesh.new(); box.radius = 0.25; box.height = 0.86; box.radial_segments = 10; box.rings = 3; mm.mesh = box
 	for i in at.size():
@@ -252,6 +253,15 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 	crowd = MultiMeshInstance3D.new(); crowd.multimesh = mm; var sm := ShaderMaterial.new(); sm.shader = Shader.new(); crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sm.shader.code = "shader_type spatial; render_mode specular_disabled; uniform float cheer = 0.0; varying vec4 c; void vertex(){ c = COLOR; float h = abs(sin(TIME * (5.0 + INSTANCE_CUSTOM.y * 4.0) + INSTANCE_CUSTOM.x * 6.28)); VERTEX.y += h * (0.03 + cheer * (0.35 + INSTANCE_CUSTOM.y * 0.4)); } void fragment(){ ALBEDO = c.rgb; ROUGHNESS = 1.0; }"
 	crowd.material_override = sm; add_child(crowd)
+
+const CLOTH := "shader_type spatial; render_mode cull_disabled, specular_disabled; uniform vec4 col : source_color; uniform vec4 trim : source_color;
+void vertex(){ float k = UV.y; VERTEX.z += sin(UV.y * 5.0 - TIME * 2.6 + MODEL_MATRIX[3].x) * 0.16 * k + sin(TIME * 0.9 + MODEL_MATRIX[3].z) * 0.2 * k * k; VERTEX.x += sin(UV.y * 3.0 - TIME * 1.7) * 0.05 * k; }
+void fragment(){ vec2 q = vec2(abs(UV.x - 0.5) * 2.0, UV.y); float tip = q.y - 0.86 - 0.12 * q.x; if (tip > 0.0) discard; float e = max(step(0.8, q.x), step(-0.055, tip)); float d = length(vec2(q.x * 0.52, (q.y - 0.42) * 1.4)); e = max(e, step(abs(d - 0.24), 0.035)); e = max(e, step(d, 0.11)); ALBEDO = mix(col.rgb, trim.rgb, e); ROUGHNESS = 1.0; }"
+func _flag(at: Vector3) -> void:   # a long pennant on a pole, moving in a little wind
+	var o := Node3D.new(); o.position = at; add_child(o); var pole := Fx.rod(Vector3(0.16, 4.8, 0.16), Color(0.36, 0.25, 0.18), Vector3(0, 2.3, 0)); o.add_child(pole); o.add_child(Fx.ball(Vector3.ONE * 0.34, Color(0.95, 0.74, 0.3), Vector3(0, 4.75, 0), false))
+	var bar := Fx.rod(Vector3(0.1, 1.3, 0.1), Color(0.36, 0.25, 0.18), Vector3(0, 4.35, 0.1)); bar.rotation.z = PI / 2; o.add_child(bar)
+	var cloth := MeshInstance3D.new(); var q := PlaneMesh.new(); q.orientation = PlaneMesh.FACE_Z; q.size = Vector2(1.1, 3.0); q.subdivide_depth = 14; cloth.mesh = q; cloth.position = Vector3(0, 2.8, 0.16); o.add_child(cloth)
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("cloth", CLOTH); m.set_shader_parameter("col", th.flag); m.set_shader_parameter("trim", Color(0.95, 0.84, 0.6)); cloth.material_override = m
 
 const STEP := [[-0.92, -1.2], [-0.92, -0.1], [-0.88, -0.03], [-0.8, 0.0], [0.8, 0.0], [0.88, -0.03], [0.92, -0.1], [0.92, -1.2]]   # a tier seen from its end: how far out from its middle, how high
 func _step(run: Array, y: float, a: float, b: float, stone: Material) -> void:   # one curved tier between two stairs
