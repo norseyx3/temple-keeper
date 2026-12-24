@@ -22,30 +22,35 @@ const OF := {
 }
 
 static func piece(what: String, c: Color, d: Color) -> Node3D:
-	var n := Node3D.new(); var l := []   # size, colour, place, turn
+	var n := Node3D.new(); var l := []   # shapes, or [size, colour, place] for a plain block
 	match what:
-		"petal": l = [[Vector3(0.34, 0.05, 0.24), c, Vector3.ZERO], [Vector3(0.16, 0.06, 0.16), d, Vector3(-0.12, 0, 0)]]
-		"leaf": l = [[Vector3(0.44, 0.05, 0.16), c, Vector3.ZERO], [Vector3(0.44, 0.06, 0.04), d, Vector3.ZERO]]
-		"feather": l = [[Vector3(0.18, 0.05, 0.72), c, Vector3.ZERO], [Vector3(0.05, 0.07, 0.92), d, Vector3(0, 0, -0.08)]]
-		"drop": l = [[Vector3(0.2, 0.2, 0.34), c, Vector3.ZERO], [Vector3(0.1, 0.1, 0.12), d, Vector3(0, 0.08, 0.14)]]
-		"flake": l = [[Vector3(0.46, 0.06, 0.08), c, Vector3.ZERO], [Vector3(0.08, 0.06, 0.46), c, Vector3.ZERO], [Vector3(0.18, 0.09, 0.18), d, Vector3.ZERO]]
-		"flame": l = [[Vector3(0.3, 0.3, 0.3), c, Vector3.ZERO], [Vector3(0.16, 0.34, 0.16), d, Vector3(0, 0.12, 0)]]
-		"coin": l = [[Vector3(0.62, 0.12, 0.38), c, Vector3.ZERO], [Vector3(0.38, 0.12, 0.62), c, Vector3.ZERO], [Vector3(0.24, 0.16, 0.24), d, Vector3.ZERO]]
-		"needle": l = [[Vector3(0.09, 0.09, 1.0), c, Vector3.ZERO], [Vector3(0.18, 0.1, 0.18), d, Vector3(0, 0, -0.5)]]
+		"petal": l = [Fx.cut("petal", Vector3(0.32, 0.13, 0.44), c), Fx.cut("leaf", Vector3(0.12, 0.18, 0.3), d, Vector3(0, 0, 0.06))]
+		"leaf": l = [Fx.cut("leaf", Vector3(0.24, 0.1, 0.52), c), Fx.block(Vector3(0.035, 0.13, 0.5), d, Vector3(0, 0, 0.05), true)]
+		"feather": l = [Fx.cut("feather", Vector3(0.26, 0.09, 0.84), c), Fx.block(Vector3(0.045, 0.12, 0.8), d, Vector3(0, 0, 0.1), true)]
+		"drop": l = [Fx.drip(Vector3(0.24, 0.24, 0.44), c), Fx.ball(Vector3.ONE * 0.1, d, Vector3(0.03, 0.08, -0.1))]
+		"flake": l = [Fx.ball(Vector3(0.17, 0.12, 0.17), d)]; for i in 3: var a := Fx.cut("leaf", Vector3(0.11, 0.08, 0.56), c); a.rotation.y = i * PI / 3; l.append(a)
+		"flame": l = [Fx.drip(Vector3(0.36, 0.36, 0.62), c), Fx.drip(Vector3(0.2, 0.36, 0.36), d, Vector3(0, 0.03, -0.05))]
+		"coin": l = [Fx.disc_of(0.32, 0.12, c), Fx.disc_of(0.2, 0.17, d)]
+		"needle": l = [Fx.drip(Vector3(0.12, 0.12, -1.1), c), Fx.hoop(0.09, 0.05, d, Vector3(0, 0, 0.5))]
 		"ribbon": l = [[Vector3(0.36, 0.3, 0.36), c, Vector3.ZERO], [Vector3(0.38, 0.08, 0.38), Color("d6574a"), Vector3.ZERO]]
-		"sprout": l = [[Vector3(0.09, 0.6, 0.09), c.darkened(0.25), Vector3(0, 0.3, 0)], [Vector3(0.36, 0.07, 0.16), c, Vector3(0.18, 0.42, 0)], [Vector3(0.36, 0.07, 0.16), c, Vector3(-0.18, 0.3, 0)], [Vector3(0.2, 0.2, 0.2), d, Vector3(0, 0.66, 0)]]
-		"note": l = [[Vector3(0.26, 0.09, 0.2), c, Vector3.ZERO], [Vector3(0.07, 0.09, 0.56), c, Vector3(0.11, 0, -0.26)], [Vector3(0.24, 0.09, 0.09), d, Vector3(0.2, 0, -0.5)]]
+		"sprout": l = [Fx.block(Vector3(0.08, 0.6, 0.08), c.darkened(0.25), Vector3(0, 0.3, 0), true), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(0.2, 0.42, 0)), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(-0.2, 0.3, 0)), Fx.ball(Vector3.ONE * 0.24, d, Vector3(0, 0.66, 0))]; l[1].rotation = Vector3(0, -PI / 2, 0.4); l[2].rotation = Vector3(0, PI / 2, -0.4)
+		"note": l = [Fx.ball(Vector3(0.3, 0.12, 0.23), c), Fx.block(Vector3(0.06, 0.08, 0.56), c, Vector3(0.12, 0, -0.26), true), Fx.cut("petal", Vector3(0.14, 0.1, 0.3), d, Vector3(0.2, 0, -0.44))]; l[2].rotation.y = 0.7
 		"rock": l = [[Vector3(0.5, 0.44, 0.46), c, Vector3.ZERO], [Vector3(0.3, 0.12, 0.3), d, Vector3(0.04, 0.24, 0)]]
 		"bolt": l = [[Vector3(0.1, 0.1, 0.42), c, Vector3(-0.08, 0, 0.3)], [Vector3(0.34, 0.1, 0.1), d, Vector3(0, 0, 0.08)], [Vector3(0.1, 0.1, 0.42), c, Vector3(0.1, 0, -0.14)]]
-		"bone": l = [[Vector3(0.12, 0.12, 0.6), c, Vector3.ZERO], [Vector3(0.3, 0.14, 0.14), c, Vector3(0, 0, 0.3)], [Vector3(0.3, 0.14, 0.14), d, Vector3(0, 0, -0.3)]]
-		"shard": l = [[Vector3(0.2, 0.12, 0.44), c, Vector3(0, 0, -0.12)], [Vector3(0.1, 0.1, 0.4), d, Vector3(0, 0, 0.26)]]
-		"cloud": l = [[Vector3(0.6, 0.34, 0.44), c, Vector3.ZERO], [Vector3(0.36, 0.34, 0.36), d, Vector3(0.16, 0.2, 0)]]
-		"star": l = [[Vector3(0.52, 0.09, 0.12), c, Vector3.ZERO], [Vector3(0.12, 0.09, 0.52), c, Vector3.ZERO], [Vector3(0.22, 0.12, 0.22), d, Vector3.ZERO]]
-		"heart": l = [[Vector3(0.2, 0.12, 0.2), c, Vector3(-0.12, 0, -0.1)], [Vector3(0.2, 0.12, 0.2), c, Vector3(0.12, 0, -0.1)], [Vector3(0.42, 0.12, 0.14), c, Vector3(0, 0, 0.04)], [Vector3(0.2, 0.12, 0.14), d, Vector3(0, 0, 0.17)]]
+		"bone": l = [Fx.block(Vector3(0.12, 0.12, 0.6), c, Vector3.ZERO, true)]; for i in 4: l.append(Fx.ball(Vector3.ONE * 0.19, c if i < 2 else d, Vector3(0.08 * (i % 2 * 2 - 1), 0, 0.3 if i < 2 else -0.3)))
+		"shard": l = [Fx.cut("blade", Vector3(0.24, 0.16, 0.7), c), Fx.cut("blade", Vector3(0.12, 0.2, 0.5), d, Vector3(0.03, 0, -0.02))]
+		"cloud": l = [Fx.ball(Vector3(0.62, 0.36, 0.42), c), Fx.ball(Vector3(0.4, 0.38, 0.38), d, Vector3(0.14, 0.13, 0)), Fx.ball(Vector3(0.3, 0.28, 0.3), c, Vector3(-0.18, 0.1, 0.04))]
+		"star":
+			for i in 5: var a := TAU * i / 5.0; var y := Fx.cut("leaf", Vector3(0.24, 0.12, 0.42), c, Vector3(sin(a), 0, -cos(a)) * 0.14); y.rotation.y = -a; l.append(y)
+			l.append(Fx.ball(Vector3(0.2, 0.15, 0.2), d))
+		"heart":
+			for i in [-1, 1]: var h := Fx.ball(Vector3(0.24, 0.16, 0.42), c, Vector3(0.08 * i, 0, 0)); h.rotation.y = 0.65 * i; l.append(h)
+			l.append(Fx.ball(Vector3(0.09, 0.08, 0.12), d, Vector3(-0.11, 0.06, -0.09)))
 		"sun":
-			l = [[Vector3(0.56, 0.56, 0.2), c, Vector3.ZERO], [Vector3(0.36, 0.36, 0.24), d, Vector3.ZERO]]
-			for i in 8: l.append([Vector3(0.12, 0.12, 0.12), d, Vector3(cos(i * PI / 4), sin(i * PI / 4), 0) * 0.5])
-	for x in l: var b := Fx.block(x[0], x[1], x[2], true); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(b)
+			l = [Fx.disc_of(0.3, 0.2, c), Fx.disc_of(0.19, 0.26, d)]; for i in 8: var a := TAU * i / 8.0; l.append(Fx.cut("leaf", Vector3(0.16, 0.1, 0.26), d, Vector3(sin(a), 0, -cos(a)) * 0.45)); l[-1].rotation.y = -a
+			n = Node3D.new(); var up := Node3D.new(); up.rotation.x = PI / 2; n.add_child(up); for b: MeshInstance3D in l: b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; up.add_child(b)
+			return n
+	for x in l: var b: MeshInstance3D = x if x is MeshInstance3D else Fx.block(x[0], x[1], x[2], true); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(b)
 	return n
 
 static func send(m: Node3D, hero: String, from: Vector3, to: Vector3, mends := true) -> void:

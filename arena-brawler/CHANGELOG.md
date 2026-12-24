@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.35.0 (2026-12-24 09:38 UTC): Wings, petals and suns
+- Thrown things, summoned birds and bats, heals and bursts have real shapes instead of small blocks: wings with feathers or skin, petals, leaves, flames, blades, coins, stars, hearts, suns and moons.
+- Many ultimates rebuilt from them: Persephone's meadow, Khione's pines, Caer's swans, Itzpapalotl's knife wings, Horus's sun and moon, Lilith's moon, Poseidon's jets, Xochipilli's flower war and others.
+- Tu'er Shen's heart on the ground is a proper heart.
+- White things keep their shading instead of burning out.
+- Thorns are thorns, and flowers that grow on the ground have petals.
+
 ## v0.34.0 (2026-12-24 09:23 UTC): Runes
 - Runes: a small page beside the champion choice and in the lobby. Three rows, one pick from each. Every rune gives a little and takes a little, all are open from the start, and plain ones change nothing.
 - Champions have richer, lighter colours, so they stand out more from the ground.
