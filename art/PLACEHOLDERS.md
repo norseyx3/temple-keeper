@@ -11,6 +11,10 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 | `effects/stone.png` | Statue stone for petrified Tidecallers | v0.4.317 |
 | `models/zeus.glb`, `models/poseidon.glb`, `models/siren.glb` | From the arena brawler | v0.4.316 |
 | `models/cyclops.glb` | The arena brawler's Polyphemus | v0.4.316 |
+| `models/tide_priest.glb` | The arena brawler's Sequana (river goddess) | v0.4.328 |
+| `models/harpooner.glb` | The arena brawler's Charon (ferryman) | v0.4.328 |
+| `models/wall_breaker.glb` | The arena brawler's Geb (earth god) | v0.4.328 |
+| `models/tidewyrm.glb` | The arena brawler's Fafnir (dragon) | v0.4.328 |
 | `models/oracle.glb` | The arena brawler's Pythia | v0.4.317 |
 | `models/archer.glb` | The arena brawler's Atalanta | v0.4.317 |
 | `models/hoplite.glb` | The arena brawler's Patroclus | v0.4.317 |

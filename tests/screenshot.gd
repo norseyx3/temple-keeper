@@ -316,6 +316,21 @@ func _run() -> void:
 			u.rotation.y = 0.0
 		main.rig.position = GameMap.cell_to_world(row + Vector2i(2, 0))
 		main.rig.zoom = 4.0
+	if args.size() > 1 and args[1] == "models2":
+		# Poseidon's stand-in models: Tide Priest, Harpooner, Wall Breaker, Tidewyrm (v0.4.328).
+		var row2 := home + Vector2i(-2, -3)
+		for x in 6:
+			main.map.set_tile(row2 + Vector2i(x, 0), Tiles.CLAIMED)
+		main.map.reveal_all()
+		main.map._dirty = true
+		var i2 := 0
+		for k in [Enemy.Kind.PRIEST, Enemy.Kind.HARPOONER, Enemy.Kind.BREAKER, Enemy.Kind.WYRM]:
+			var u2: Node3D = main.spawn_enemy(k, row2 + Vector2i(i2, 0), true)
+			u2.set_process(false)
+			u2.rotation.y = 0.0
+			i2 += 1
+		main.rig.position = GameMap.cell_to_world(row2 + Vector2i(2, 0))
+		main.rig.zoom = 4.0
 	if args.size() > 1 and args[1] == "torches":
 		for y in range(-4, 5):
 			for x in range(-4, 5):
