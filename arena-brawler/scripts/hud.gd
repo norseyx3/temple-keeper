@@ -282,7 +282,17 @@ func _boons() -> void:
 		if b.abil.has(slot): Icons.tile(self, b.hero, slot, r.position + Vector2(w * 0.5, 50), 34)
 		else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Look.GOLD)
 		txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Look.CREAM, 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Look.DIM.lightened(0.2), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Look.GOLD, 0, Look.bold, false)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO); _sides()
+func _sides() -> void:   # who stands with you and who against you, while there is time to look
+	var mid := Vector2(size.x * 0.5, size.y * 0.655); var q := clampf((boon_t - 0.25) / 0.35, 0.0, 1.0); var off := pow(1.0 - q, 3.0) * 160.0
+	if q <= 0.0: return
+	txt(mid + Vector2(0, 12), "against", 24, Color(Look.GOLD, q), 0, Look.title_font)
+	for side in [-1, 1]:
+		var them := sim.bodies.filter(func(o): return (o.team == sim.bodies[me].team) == (side < 0)); var i := 0
+		for o in them:
+			var c: Color = View.MINE if o.id == me else view.team_col(o.team); c.a = q; var at := mid + Vector2(side * (122.0 + i * 112.0 + off), -14); var r := Rect2(at - Vector2(38, 38), Vector2(76, 76)); i += 1
+			soft(r.grow(4), c); face(o.hero, r); Icons.role(self, Heroes.DATA[o.hero].role, r.position + Vector2(2, 2), 13, q)
+			txt(at + Vector2(0, 62), Heroes.DATA[o.hero].name, 17, Color(Look.CREAM, q), 0, Look.bold); if o.id == me: txt(at + Vector2(0, 80), "you", 15, c, 0, Look.font)
 
 func _gui_input(_e: InputEvent) -> void: pass
 func point(p: Vector2) -> void:

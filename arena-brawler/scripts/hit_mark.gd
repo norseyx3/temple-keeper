@@ -9,7 +9,7 @@ static var made := {}
 
 static func put(m: Node3D, at: Vector3, dir: Vector2, stuff: String, dmg: float) -> void:
 	if Fx.off or dmg < 3.0: return
-	var n := MeshInstance3D.new(); n.mesh = shape(stuff); n.material_override = Fx.glow(TINT.get(stuff, Color.WHITE)); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
+	var n := MeshInstance3D.new(); n.mesh = shape(stuff); n.material_override = _paint(); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
 	n.position = at + Vector3(0, 0.25, 0.55); var big := clampf(0.55 + dmg * 0.022, 0.6, 1.25)
 	n.basis = Basis(Vector3.RIGHT, -0.95) * Basis(Vector3.BACK, -Vector2(dir.x, dir.y).angle() + (randf_range(-0.5, 0.5) if stuff in ["claw", "blade", "knife", "bite"] else randf_range(-0.15, 0.15)))   # flat toward the camera, along the blow
 	var b := n.basis; var tw := n.create_tween()
@@ -19,7 +19,16 @@ static func put(m: Node3D, at: Vector3, dir: Vector2, stuff: String, dmg: float)
 
 static func shape(stuff: String) -> ArrayMesh:   # made once for each kind; x is the way of the blow
 	if made.has(stuff): return made[stuff]
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var c: Color = TINT.get(stuff, Color.WHITE)
+	for l in [[Color(c.darkened(0.72), 1.0), 1.0, 1.0, 0.035, -0.01], [c, 1.0, 1.0, 0.0, 0.0], [c.lightened(0.75), 0.42, 0.72, 0.0, 0.01]]:   # a dark edge, the colour, and a hot middle
+		st.set_color(l[0]); thin = l[1]; short = l[2]; more = l[3]; up = l[4]; _draw(st, stuff)
+	made[stuff] = st.commit(); return made[stuff]
+static var thin := 1.0; static var short := 1.0; static var more := 0.0; static var up := 0.0
+static func _paint() -> StandardMaterial3D:
+	if ink == null: ink = StandardMaterial3D.new(); ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; ink.vertex_color_use_as_albedo = true; ink.vertex_color_is_srgb = true; ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ink.cull_mode = BaseMaterial3D.CULL_DISABLED; ink.render_priority = 2
+	return ink
+static var ink: StandardMaterial3D
+static func _draw(st: SurfaceTool, stuff: String) -> void:
 	match stuff:
 		"claw": for k in [-1, 0, 1]: _cut(st, Vector2(k * 0.27, k * -0.1), PI * 0.5 - 0.3, 0.8 - absf(k) * 0.2, 0.07, 0.14)
 		"blade": _cut(st, Vector2.ZERO, PI * 0.5 - 0.3, 1.15, 0.12, 0.3)
@@ -38,21 +47,27 @@ static func shape(stuff: String) -> ArrayMesh:   # made once for each kind; x is
 		"ring": _ring(st, 0.6, 0.12)
 		"ink": _star(st, 7, 0.55, 0.38); for k in 3: _drop(st, k * 2.1 + 0.3, 0.58, 0.85, 0.1)
 		_: _star(st, 7, 0.6, 0.28)
-	made[stuff] = st.commit(); return made[stuff]
 
 static func _tri(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2) -> void:
-	for p in ([a, b, c] if (b - a).cross(c - a) < 0.0 else [a, c, b]): st.add_vertex(Vector3(p.x, p.y, 0))
+	for p in ([a, b, c] if (b - a).cross(c - a) < 0.0 else [a, c, b]): st.add_vertex(Vector3(p.x, p.y, up))
+static func _strip(st: SurfaceTool, l: Array, r: Array) -> void: for k in l.size() - 1: _tri(st, l[k], r[k], l[k + 1]); _tri(st, r[k], r[k + 1], l[k + 1])
 static func _cut(st: SurfaceTool, mid: Vector2, turn: float, half: float, fat: float, bow: float) -> void:   # thin at both ends, a little curved
-	var pts := []
-	for k in 7: var u := k / 3.0 - 1.0; var w := fat * (1.0 - u * u); var y := bow * (1.0 - u * u) - bow * 0.5; pts.append([Vector2(u * half, y + w).rotated(turn) + mid, Vector2(u * half, y - w).rotated(turn) + mid])
-	for k in 6: _tri(st, pts[k][0], pts[k][1], pts[k + 1][0]); _tri(st, pts[k][1], pts[k + 1][1], pts[k + 1][0])
-static func _star(st: SurfaceTool, points: int, far: float, near: float) -> void:
+	var l := []; var r := []; half = half * short + more * 2.0
+	for k in 19: var u := k / 9.0 - 1.0; var w := (fat * thin + more) * (1.0 - u * u); var y := bow * (1.0 - u * u * short * short) - bow * 0.5; l.append(Vector2(u * half, y + w).rotated(turn) + mid); r.append(Vector2(u * half, y - w).rotated(turn) + mid)
+	_strip(st, l, r)
+static func _star(st: SurfaceTool, points: int, far: float, near: float) -> void:   # its sides are drawn in, as a splash's are
+	far = far * short + more * 2.0; near = near * (0.5 + 0.5 * thin) + more
 	for k in points:
-		var a := k * TAU / points; var h := PI / points; var tip := Vector2.from_angle(a) * far * (1.0 if k % 2 == 0 else 0.78); var l := Vector2.from_angle(a - h) * near; var r := Vector2.from_angle(a + h) * near
-		_tri(st, l, tip, r); _tri(st, Vector2.ZERO, l, r)
-static func _drop(st: SurfaceTool, a: float, near: float, far: float, fat: float) -> void:
-	var d := Vector2.from_angle(a); var s := d.orthogonal() * fat; var m := d * lerpf(near, far, 0.4); _tri(st, d * near, m + s, m - s); _tri(st, d * far, m + s, m - s)
+		var a := k * TAU / points; var h := PI / points; var tip := far * (1.0 if k % 2 == 0 else 0.78); var l := []; var r := []
+		for q in 8: var u := q / 7.0; var d := lerpf(near, tip, u); var w := h * pow(1.0 - u, 1.7) * near / d; l.append(Vector2.from_angle(a - w) * d); r.append(Vector2.from_angle(a + w) * d)
+		_strip(st, l, r); _tri(st, Vector2.ZERO, l[0], r[0])
+static func _drop(st: SurfaceTool, a: float, near: float, far: float, fat: float) -> void:   # round behind, pointed in front
+	var d := Vector2.from_angle(a); var s := d.orthogonal() * (fat * lerpf(thin, 1.0, 0.25) + more); var l := []; var r := []; var mid := (near + far) * 0.5; near = mid + (near - mid) * short - more; far = mid + (far - mid) * short + more * 1.6
+	for k in 13: var u := k / 12.0; var w := sin(PI * pow(u, 0.72)); l.append(d * lerpf(near, far, u) + s * w); r.append(d * lerpf(near, far, u) - s * w)
+	_strip(st, l, r)
 static func _shard(st: SurfaceTool, a: float, near: float, far: float, fat: float) -> void:
-	var d := Vector2.from_angle(a); var s := d.orthogonal() * fat; _tri(st, d * near + s, d * near - s, d * far)
+	var d := Vector2.from_angle(a); var w := signf(far - near); var s := d.orthogonal() * (fat * lerpf(thin, 1.0, 0.2) + more); near -= more * w; far = near + (far - near) * short + more * 2.0 * w; _tri(st, d * near + s, d * near - s, d * far)
 static func _ring(st: SurfaceTool, r: float, fat: float) -> void:
-	for k in 14: var p := Vector2.from_angle(k * TAU / 14.0); var q := Vector2.from_angle((k + 1) * TAU / 14.0); _tri(st, p * (r - fat), p * (r + fat), q * (r - fat)); _tri(st, p * (r + fat), q * (r + fat), q * (r - fat))
+	var l := []; var o := []; fat = fat * thin + more
+	for k in 41: var p := Vector2.from_angle(k * TAU / 40.0); l.append(p * (r - fat)); o.append(p * (r + fat))
+	_strip(st, l, o)

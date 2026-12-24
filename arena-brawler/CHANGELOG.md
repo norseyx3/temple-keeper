@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.45.0 (2026-12-24 14:00 UTC): Clouds and stars
+- Ultimates: the last blocky pieces are gone. Thor's and Zeus's clouds are round and their bolts are bolts, Ah Puch's ribs and skull, Zurvan's lamps, Fafnir's venom and the witches are smooth, and Nut now arches over the arena as one body full of stars.
+- The mark a blow leaves (star, cut, claws, teeth, petals, splash and so on) has smooth sides, a hot middle and a dark edge, so it stands out on every floor.
+- While you choose a boon, both sides are shown below the cards, with their roles, so you can choose against who you face.
+
 ## v0.44.0 (2026-12-24 13:45 UTC): Bark and bone
 - About 25 thrown things have proper shapes: chains with links, musical notes, a wave that curls, lightning, harpoons with a rope, sun and frost arrows, a moon cake, a dumpling, a skull with a flame behind it, the rabbit, the sickle and more.
 - The owls, magpies, imps, the king with the horn and Hou Yi's stone sons are rounded like the other creatures.

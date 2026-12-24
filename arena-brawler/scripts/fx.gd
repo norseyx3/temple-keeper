@@ -107,10 +107,12 @@ static func limb(line: Array, c: Color, lit := false) -> MeshInstance3D:   # fle
 		for i in n - 1: for q in 4:
 			var e := []; for a in 5: e.append(cubic_interpolate(line[i][a], line[i + 1][a], line[maxi(i - 1, 0)][a], line[mini(i + 2, n - 1)][a], q / 4.0))
 			on.append(e)
-		on.append(line[n - 1]); var rings := []; var last := on.size() - 1
+		on.append(line[n - 1]); var rings := []; var last := on.size() - 1; var lo := [INF, INF]; var hi := [-INF, -INF]
+		for e in on: for a in 2: lo[a] = minf(lo[a], e[a * 2]); hi[a] = maxf(hi[a], e[a * 2])
+		var flat := Vector3.RIGHT if hi[0] - lo[0] <= hi[1] - lo[1] else Vector3.BACK   # it bends in the plane across this
 		for i in on.size():
 			var at := Vector3(on[i][0], on[i][1], on[i][2]); var u: Array = on[maxi(i - 1, 0)]; var w: Array = on[mini(i + 1, last)]; var d := Vector3(w[0] - u[0], w[1] - u[1], w[2] - u[2]).normalized()
-			var side := Vector3.RIGHT if absf(d.x) < 0.8 else Vector3.BACK; side = (side - d * side.dot(d)).normalized(); var up := side.cross(d); var a: float = on[i][3] * 0.5; var b: float = on[i][4] * 0.5; var r := minf(a, b)
+			var side := flat if absf(d.dot(flat)) < 0.95 else Vector3.UP; side = (side - d * side.dot(d)).normalized(); var up := side.cross(d); var a: float = on[i][3] * 0.5; var b: float = on[i][4] * 0.5; var r := minf(a, b)
 			var ends := [[1.0, 0.0]] if i > 0 and i < last else ([[0.01, -1.0], [0.5, -0.87], [0.87, -0.5], [1.0, 0.0]] if i == 0 else [[1.0, 0.0], [0.87, 0.5], [0.5, 0.87], [0.01, 1.0]])
 			for e in ends: rings.append([at + d * r * e[1], side * a * e[0], up * b * e[0]])
 		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); st.set_smooth_group(0)

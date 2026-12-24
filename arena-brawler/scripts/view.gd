@@ -45,6 +45,7 @@ func _rehearse() -> void:   # shape everything these champions throw or call bef
 			elif d[k] is Dictionary: again.call(d[k], again)
 	for b in sim.bodies: for n in Body.SLOTS: if b.d.get(n) is Dictionary: seek.call(b.d[n], seek)
 	for l in all: Fx.shot(l).free()
+	for k in HitMark.TINT: HitMark.shape(k)
 func setup(s: Sim, who: int) -> void:
 	sim = s; me = who
 	arena = ArenaView.new(); add_child(arena); arena.build(sim.map)

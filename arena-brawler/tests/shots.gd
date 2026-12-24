@@ -19,7 +19,7 @@ func _ready() -> void:
 				if a.size() > 2 and a[2] == "pick": main.pick_page()
 				elif a.size() > 2 and a[2] == "card": main.hud.set_process(false); main.hud.over_slot = 3; main.hud.over_t = 1.0; main.hud.queue_redraw()
 				elif a.size() > 2: main.switch_to(a[2]); await wait(6)
-			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
+			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(1.2)
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
 			"last":   # last:hero : the last fall of a round, eight moments of it
 				Settings.map = "olympus"; fight(a[1]); await run(3.0); var s: Sim = main.sim; var b: Body = s.bodies[0]; var strip := Image.create(1600, 1800, false, Image.FORMAT_RGB8); var v: Body
@@ -80,7 +80,7 @@ func _ready() -> void:
 				main.view.focus = View.v3(main.sim.map.orb + Vector2(0, 4.0)); main.view._camera(0.0, true); await wait(22)
 			"marks":   # the mark every kind of blow leaves
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var l := HitMark.TINT.keys()
-				for k in l.size(): var x := MeshInstance3D.new(); x.mesh = HitMark.shape(l[k]); x.material_override = Fx.glow(HitMark.TINT[l[k]]); v.add_child(x); x.position = Vector3((k % 7 - 3) * 2.0, 2.0 - (k / 7) * 2.0, 0); var tx := Label3D.new(); tx.text = l[k]; tx.position = x.position + Vector3(0, -0.95, 0); tx.pixel_size = 0.008; v.add_child(tx)
+				for k in l.size(): var x := MeshInstance3D.new(); x.mesh = HitMark.shape(l[k]); x.material_override = HitMark._paint(); v.add_child(x); x.position = Vector3((k % 7 - 3) * 2.0, 2.0 - (k / 7) * 2.0, 0); var tx := Label3D.new(); tx.text = l[k]; tx.position = x.position + Vector3(0, -0.95, 0); tx.pixel_size = 0.008; v.add_child(tx)
 				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 0, 9); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 6.6; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_marks.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"gait":   # gait:a,b,c : each champion on the move, seen from the side: six moments of a stride, then standing still
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var sim := Sim.new("olympus", 1); var fs := []

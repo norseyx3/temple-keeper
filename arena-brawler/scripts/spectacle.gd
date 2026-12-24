@@ -41,6 +41,7 @@ func fire(size: Vector3, c: Color, to: Node3D = null) -> Node3D:   # a tongue of
 func put(n: Node3D, k: Variant = 0) -> Node3D:
 	if n.get_parent() == null: add_child(n)
 	parts.append([n, k]); return n
+func lump(d: float, c: Color, at := Vector3.ZERO, lit := true) -> Node3D: var n := hub(at); own(Fx.ball(Vector3.ONE * d, c, Vector3.ZERO, lit), n); return n   # a ball whose holder may be stretched
 func hub(at := Vector3.ZERO) -> Node3D: var n := Node3D.new(); add_child(n); n.position = at; return n
 func about(i: int, n: int, r: float, y := 0.0) -> Vector3: var a := TAU * i / n; return Vector3(cos(a) * r, y, sin(a) * r)
 func paint(r: float, code: String, a := Color.WHITE, b := Color.WHITE) -> MeshInstance3D:   # a picture on the floor, in pixels; code sets c (colour) and k (how solid) from q, d and w
@@ -79,7 +80,7 @@ func _build(men: Array) -> void:
 			for i in 10: put(sun(0.42, Color(1, 0.66 + 0.02 * i, 0.22)), i)
 			paint(rad, "k = step(0.86, d) * step(d, 0.98) * step(0.0, sin(w * 30.0 + t * 4.0)) * 0.8 + step(d, 0.86) * 0.16 * step(0.6, sin(d * 24.0 - t * 6.0)); c = mix(a.rgb, b.rgb, step(0.0, sin(w * 10.0)));", Color(1, 0.6, 0.2), Color(1, 0.9, 0.5))
 		"storm":
-			for i in 18: var p := hub(about(i, 18, rad * (0.92 + 0.1 * (i % 2)), 2.0)); p.rotation.y = i * 1.3; for z in [[1.25, 0.0, 0.0, 0.0], [0.8, 0.5, 0.18, 0.2], [0.7, -0.45, 0.22, -0.15]]: bit(Vector3(z[0], 0.45, z[0] * 0.75), Color(0.15, 0.17, 0.27).lightened(z[2] * 0.5), Vector3(z[1], z[2], z[3]), true, p)
+			for i in 18: var p := hub(about(i, 18, rad * (0.92 + 0.1 * (i % 2)), 2.0)); p.rotation.y = i * 1.3; for z in [[1.25, 0.0, 0.0, 0.0], [0.8, 0.5, 0.18, 0.2], [0.7, -0.45, 0.22, -0.15]]: own(Fx.ball(Vector3(z[0] * 1.1, 0.68, z[0] * 0.9), Color(0.15, 0.17, 0.27).lightened(z[2] * 0.6), Vector3(z[1], z[2], z[3])), p)
 			for i in 18: put(get_child(i), i)
 			paint(rad, "k = step(0.8, sin(q.x * 9.0 + t) * sin(q.y * 9.0 - t * 1.4)) * 0.4 * step(d, 0.95);", Color(0.6, 0.8, 1))
 		"bats":
@@ -89,8 +90,8 @@ func _build(men: Array) -> void:
 		"xibalba":   # ribs close over it, and the skull looks out of the middle
 			for i in 10:
 				var r := hub(about(i, 10, rad * 0.92)); r.rotation.y = -TAU * i / 10
-				bit(Vector3(0.34, 1.3, 0.34), Color(0.88, 0.84, 0.7), Vector3(0, 0.6, 0), false, r); var u := bit(Vector3(0.3, 1.1, 0.3), Color(0.95, 0.92, 0.8), Vector3(-0.36, 1.6, 0), false, r); u.rotation.z = 0.75; bit(Vector3(0.16, 0.3, 0.16), Color(0.6, 1, 0.4), Vector3(-0.9, 2.1, 0), true, r); put(r, i)
-			var h := hub(); put(h, -1); bit(Vector3(1.5, 1.0, 1.3), Color(0.9, 0.87, 0.74), Vector3(0, 0.75, 0), false, h); bit(Vector3(1.0, 0.4, 0.3), Color(0.8, 0.76, 0.62), Vector3(0, 0.2, 0.6), false, h); for s in [-1, 1]: bit(Vector3(0.4, 0.4, 0.12), Color(0.55, 1, 0.35), Vector3(0.36 * s, 0.8, 0.62), true, h)
+				own(Fx.limb([[0, -0.1, 0, 0.42, 0.42], [0.12, 0.8, 0, 0.34, 0.3], [-0.12, 1.6, 0, 0.3, 0.26], [-0.7, 2.15, 0, 0.2, 0.18], [-1.15, 2.2, 0, 0.05, 0.05]], Color(0.92, 0.88, 0.75)), r); put(r, i)
+			var h := hub(); put(h, -1); own(Fx.ball(Vector3(1.6, 1.3, 1.5), Color(0.9, 0.87, 0.74), Vector3(0, 0.8, 0), false), h); own(Fx.ball(Vector3(1.0, 0.62, 0.9), Color(0.82, 0.78, 0.64), Vector3(0, 0.25, 0.4), false), h); for s in [-1, 1]: own(Fx.ball(Vector3(0.44, 0.46, 0.3), Color(0.12, 0.08, 0.1), Vector3(0.33 * s, 0.82, 0.62), false), h); own(Fx.ball(Vector3(0.24, 0.24, 0.2), Color(0.55, 1, 0.35), Vector3(0.33 * s, 0.82, 0.74)), h)
 			paint(rad, "float j = step(0.55, sin(w * 5.0 + d * 6.0 - t * 1.5)); c = mix(a.rgb, b.rgb, j); k = step(d, 0.95) * (0.62 + 0.15 * j);", Color(0.07, 0.03, 0.1), Color(0.22, 0.3, 0.1))
 		"dragons":   # nine of them, heads to the middle, breathing in
 			for i in 9:
@@ -140,7 +141,7 @@ func _build(men: Array) -> void:
 			for i in 12: put(bit(Vector3(0.16, 0.3, 0.16), Color(0.7, 1, 1)), i)
 		"boil":
 			paint(rad, "float n = sin(q.x * 9.0 + t * 3.0) * sin(q.y * 8.0 - t * 2.3); float edge = 0.93 + 0.04 * sin(w * 7.0 + t * 4.0); k = step(d, edge) * (0.6 + 0.35 * step(0.45, n)) + step(edge - 0.07, d) * step(d, edge) * 0.4; c = mix(a.rgb, b.rgb, step(0.45, n) + step(edge - 0.07, d));", Color(0.55, 0.62, 0.12), Color(0.95, 1, 0.55))
-			for i in 16: put(bit(Vector3.ONE * (0.16 + 0.07 * (i % 3)), Color(0.9, 1, 0.5)), i)
+			for i in 16: put(lump(0.18 + 0.07 * (i % 3), Color(0.9, 1, 0.5)), i)
 			for i in 3: var f := hub(); put(f, -1 - i); bit(Vector3(0.24, 0.2, 0.56), Color(0.8, 0.85, 0.8), Vector3.ZERO, false, f); bit(Vector3(0.08, 0.3, 0.2), Color(0.7, 0.75, 0.7), Vector3(0, 0, 0.36), false, f)   # the fish
 		"stonearmy":   # ten of his sons, in step
 			for i in 10: var b := Beasts.make("stoneling"); b.scale = Vector3.ONE * (1.25 + 0.2 * (i % 2)); put(b, i)
@@ -150,9 +151,12 @@ func _build(men: Array) -> void:
 			for i in 46: var a := i * 2.4; var r := rad * 0.93 * sqrt((i + 0.5) / 46.0); var h := hub(Vector3(cos(a) * r, 0, sin(a) * r)); put(h, i); bit(Vector3(0.05, 0.75, 0.05), Color(0.75, 0.7, 0.3), Vector3(0, 0.37, 0), false, h); bit(Vector3(0.14, 0.34, 0.14), Color(1, 0.85, 0.4), Vector3(0, 0.85, 0), true, h)
 		"hills":   # he heaves in green rings, and Nut bends over him from one side to the other, full of stars
 			paint(rad, "float beat = fract(t); float r1 = step(abs(d - beat), 0.05); float band = step(0.5, fract(d * 4.0 - t * 0.5)); k = step(d, 0.985) * (0.34 + 0.12 * band + 0.5 * r1); c = mix(a.rgb, b.rgb, r1 + step(0.95, d));", Color(0.2, 0.46, 0.2), Color(0.8, 1, 0.45))
-			for i in 24: var a := TAU * i / 24.0; var h := hub(Vector3(cos(a), 0, sin(a))); put(h, i); bit(Vector3(0.62, 0.9, 0.55), Color(0.3, 0.21, 0.13), Vector3.ZERO, false, h); bit(Vector3(0.68, 0.2, 0.62), Color(0.2, 0.37, 0.16), Vector3(0, 0.46, 0), false, h); h.rotation.y = -a
-			for i in 19:   # feet on one side, hands on the other; high and thin, at the back, out of the way of the fight
-				var q := i / 18.0; var a := PI * q; var y := sin(a) * 4.4; var x := -cos(a) * rad * 0.98; var limb := i < 4 or i > 14; bit(Vector3(0.36 if limb else 0.62, 0.62, 0.36 if limb else 0.55), Color(0.09, 0.1, 0.27), Vector3(x, y + 0.2, -rad * 0.55), false).rotation.z = atan2(cos(a) * 4.4, sin(a) * rad); put(bit(Vector3.ONE * 0.17, Color(1, 0.95, 0.65), Vector3(x, y + 0.25, -rad * 0.55 + 0.32)), -1 - i)
+			for i in 24: var a := TAU * i / 24.0; var h := hub(Vector3(cos(a), 0, sin(a))); put(h, i); bit(Vector3(0.62, 0.9, 0.55), Color(0.3, 0.21, 0.13), Vector3.ZERO, false, h); own(Fx.ball(Vector3(0.84, 0.5, 0.8), Color(0.22, 0.4, 0.18), Vector3(0, 0.44, 0), false), h); h.rotation.y = -a
+			var nut := []; var wide := [0.16, 0.26, 0.34, 0.42, 0.62, 0.66, 0.56, 0.5, 0.66, 0.4, 0.28, 0.24, 0.16]   # feet on one side, hands on the other; high and thin, at the back, out of the way of the fight
+			for i in 13: var a := PI * i / 12.0; nut.append([-cos(a) * rad * 0.98, sin(a) * 4.4 + 0.1, -rad * 0.55, wide[i], wide[i]])
+			own(Fx.limb(nut, Color(0.09, 0.1, 0.27)))
+			var at := Vector3(nut[9][0] + 0.25, nut[9][1] - 0.1, -rad * 0.55 + 0.15); own(Fx.ball(Vector3(0.62, 0.66, 0.6), Color(0.14, 0.15, 0.36), at, false)); own(Fx.ball(Vector3(0.5, 0.9, 0.5), Color(0.05, 0.05, 0.14), at + Vector3(0.1, 0.12, -0.2), false))
+			for i in 19: var a := PI * (i + 0.5) / 19.0; put(lump(0.13 + 0.06 * (i % 3), Color(1, 0.95, 0.65), Vector3(-cos(a) * rad * 0.98, sin(a) * 4.4 + 0.1 + 0.12 * sin(i * 2.0), -rad * 0.55 + 0.24)), -1 - i)
 		"ride":   # five dead riders, going round and round him
 			for i in 5: put(ghost("dullahan", 2.35, Color(0.55, 1, 0.5, 0.42)), i)
 			for i in 5: put(bit(Vector3(0.2, 0.3, 0.2), Color(1, 0.9, 0.45)), 10 + i)
@@ -179,7 +183,7 @@ func _build(men: Array) -> void:
 			for i in 12: var h := bit(Vector3(0.14, 0.7 if i % 3 == 0 else 0.4, 0.14), Color(1, 0.88, 0.55), about(i, 12, rad * 0.95, 0.25)); h.rotation.y = -TAU * i / 12
 		"ages":   # twelve marks for twelve thousand years, half of them bright and half dark, and a ring within a ring going the other way
 			paint(rad, "float hf = step(0.0, sin(w - t * 0.4)); float rim = step(0.955, d) * step(d, 0.99); float band = step(0.7, d) * step(d, 0.9) * step(0.12, fract(w * 1.90986 + t * 0.35)); float inn = step(0.42, d) * step(d, 0.56) * step(0.3, fract(w * 3.8197 - t * 0.8)); k = step(d, 0.985) * 0.34 + rim * 0.6 + band * 0.3 + inn * 0.4; c = mix(a.rgb, b.rgb, hf) ;", Color(0.24, 0.16, 0.42), Color(1, 0.88, 0.58))
-			for i in 12: var h := hub(); put(h, i); var br := i < 6; bit(Vector3(0.44, 1.5, 0.3), Color(0.96, 0.9, 0.72) if br else Color(0.2, 0.15, 0.32), Vector3(0, 0.75, 0), false, h); bit(Vector3(0.3, 0.3, 0.36), Color(1, 0.8, 0.35) if br else Color(0.65, 0.4, 1), Vector3(0, 1.15, 0), true, h)
+			for i in 12: var h := hub(); put(h, i); var br := i < 6; var st := Color(0.96, 0.9, 0.72) if br else Color(0.2, 0.15, 0.32); own(Fx.disc_of(0.32, 0.2, st, Vector3(0, 0.1, 0), false), h); own(Fx.limb([[0, 0.1, 0, 0.4, 0.4], [0, 0.6, 0, 0.3, 0.3], [0, 1.25, 0, 0.34, 0.34]], st), h); own(Fx.ball(Vector3.ONE * 0.46, Color(1, 0.8, 0.35) if br else Color(0.65, 0.4, 1), Vector3(0, 1.6, 0)), h)
 			for i in 24: put(bit(Vector3(0.62, 0.14, 0.16), Color(1, 0.9, 0.6) if i % 4 else Color(0.75, 0.55, 1)), 100 + i)
 		"epic":   # one long scroll unrolled into a ring, with the people in it walking on it
 			paint(rad, "float roll = step(0.62, d) * step(d, 0.96); float line = step(0.68, d) * step(d, 0.9) * step(0.55, fract(d * 18.0)) * step(0.25, fract(w * 5.0 + floor(d * 18.0) * 0.37)); float rim = step(abs(d - 0.96), 0.02) + step(abs(d - 0.62), 0.02); k = roll * 0.6 + rim * 0.6; c = mix(mix(a.rgb, vec3(0.42, 0.24, 0.14), line), b.rgb, min(1.0, rim));", Color(0.97, 0.88, 0.66), Color(1, 0.7, 0.3))
@@ -195,7 +199,7 @@ func _build(men: Array) -> void:
 			for i in 2: var h := hub(); put(h, i); bit(Vector3(0.46, 0.4, 0.62), Color(0.97, 0.94, 0.86), Vector3(0, 0.5, 0), false, h); bit(Vector3(0.24, 0.24, 0.26), Color(0.25, 0.2, 0.2), Vector3(0, 0.62, -0.4), false, h); for x in [-0.14, 0.14]: for z in [-0.2, 0.2]: bit(Vector3(0.09, 0.3, 0.09), Color(0.25, 0.2, 0.2), Vector3(x, 0.15, z), false, h)
 		"fafnir":   # it pours out in front of him, and gold goes with it
 			paint(7.2, "float an = abs(atan(q.x, -q.y)); float n = sin(d * 26.0 - t * 16.0 + 3.0 * sin(w * 9.0)); k = step(an, 0.36 + 0.03 * n) * step(d, 0.97) * (0.55 + 0.25 * step(0.2, n)); c = mix(a.rgb, b.rgb, step(0.2, n));", Color(0.3, 0.45, 0.08), Color(0.8, 1, 0.35))
-			for i in 34: put(bit(Vector3.ONE * (0.34 + 0.12 * (i % 3)), [Color(0.62, 0.9, 0.2, 0.9), Color(0.85, 1, 0.45), Color(0.4, 0.62, 0.12)][i % 3], Vector3.ZERO, i % 3 != 2), i)
+			for i in 34: put(lump(0.4 + 0.14 * (i % 3), [Color(0.62, 0.9, 0.2, 0.9), Color(0.85, 1, 0.45), Color(0.4, 0.62, 0.12)][i % 3], Vector3.ZERO, i % 3 != 2), i)
 		"xiuhtecuhtli":   # every light goes out; one small one is being made
 			paint(rad, "float g = min(1.0, t * 5.0); k = step(d, g) * (0.78 - 0.12 * step(0.5, fract(d * 6.0 + t))); float spark = step(d, 0.1 + 0.05 * sin(t * 30.0)); c = mix(a.rgb, b.rgb, spark); k += spark;", Color(0.03, 0.03, 0.08), Color(1, 0.6, 0.2))
 			for i in 4: put(bit(Vector3(0.2, 1.5, 0.2), Color(0.3, 0.22, 0.2), Vector3.ZERO, false), i)
@@ -246,7 +250,7 @@ func _build(men: Array) -> void:
 			for i in 5: var l := bit(Vector3(0.24, 1.7, 0.24), Color(0.32, 0.2, 0.15), about(i, 5, 0.45, 0.65), false); l.rotation = Vector3(0.45 * sin(TAU * i / 5), 0, -0.45 * cos(TAU * i / 5)) * -1.0
 			for i in 4: put(bit(Vector3(0.95 - 0.2 * i, 0.8, 0.95 - 0.2 * i), Color(1, 0.35 + 0.17 * i, 0.12 + 0.1 * i), Vector3(0, 0.8 + 0.6 * i, 0)), -1 - i)
 			for i in 8:
-				var h := hub(); bit(Vector3(0.62, 0.95, 0.5), Color(0.2, 0.1, 0.24), Vector3(0, 0.6, 0), false, h); bit(Vector3(0.36, 0.34, 0.36), Color(0.55, 0.8, 0.45), Vector3(0, 1.25, 0), false, h); bit(Vector3(0.8, 0.09, 0.8), Color(0.14, 0.07, 0.18), Vector3(0, 1.45, 0), false, h); bit(Vector3(0.34, 0.5, 0.34), Color(0.14, 0.07, 0.18), Vector3(0, 1.72, 0), false, h)
+				var h := hub(); own(Fx.limb([[0, 0.2, 0.1, 0.62, 0.62], [0, 0.65, 0, 0.5, 0.46], [0, 1.05, 0, 0.4, 0.34]], Color(0.2, 0.1, 0.24)), h); own(Fx.ball(Vector3(0.4, 0.42, 0.4), Color(0.55, 0.8, 0.45), Vector3(0, 1.26, 0), false), h); own(Fx.disc_of(0.42, 0.08, Color(0.14, 0.07, 0.18), Vector3(0, 1.45, 0), false), h); own(Fx.limb([[0, 1.45, 0, 0.44, 0.44], [0, 1.8, 0, 0.24, 0.24], [0.06, 2.05, 0.14, 0.05, 0.05]], Color(0.14, 0.07, 0.18)), h)
 				bit(Vector3(0.1, 0.1, 2.0), Color(0.6, 0.42, 0.25), Vector3(0, 0.45, 0), false, h); bit(Vector3(0.34, 0.3, 0.55), Color(0.95, 0.7, 0.3), Vector3(0, 0.45, 1.15), false, h); put(h, i)
 			paint(rad, "float a5 = mod(w + t * 0.4, 1.25664) - 0.62832; float star = step(abs(d * cos(a5) - 0.36 + 0.0), 0.02) * step(d, 0.95); float r1 = step(0.9, d) * step(d, 0.96); c = mix(a.rgb, b.rgb, star + r1); k = max(step(d, 0.96) * 0.45, (star + r1) * 0.85);", Color(0.2, 0.05, 0.12), Color(1, 0.35, 0.2))
 		"uriel":   # the sword of Eden, as long as it reaches; it lies along the blow that is being struck
@@ -309,7 +313,10 @@ func _build(men: Array) -> void:
 		"raijin":   # his eight drums, out in the open, beaten in turn
 			for i in 8: var n := Fx.shot("drum"); n.scale = Vector3.ONE * 0.62; put(n, i)
 		"zeus":   # the crown of the storm
-			for i in 9: var p := hub(); bit(Vector3(0.7, 0.3, 0.45), Color(0.3, 0.33, 0.45), Vector3.ZERO, true, p); bit(Vector3(0.18, 0.7, 0.18), Color(1, 0.88, 0.35), Vector3(0.05, 0.4, 0), true, p).rotation.z = 0.35; bit(Vector3(0.18, 0.55, 0.18), Color(1, 0.95, 0.6), Vector3(-0.06, 0.85, 0), true, p).rotation.z = -0.35; put(p, i)
+			for i in 9:
+				var p := hub()
+				for z in [[0.0, 0.0, 0.62], [0.3, -0.04, 0.44], [-0.3, -0.05, 0.42]]: own(Fx.ball(Vector3(z[2], z[2] * 0.75, z[2] * 0.85), Color(0.3, 0.33, 0.45).lightened(0.1 * absf(z[0])), Vector3(z[0], z[1], 0)), p); if z[0] == 0.0: var q := own(Fx.cut("bolt", Vector3(0.5, 0.16, 1.15), Color(1, 0.9, 0.4), Vector3(0, 0.75, 0)), p); q.rotation.x = PI / 2
+				put(p, i)
 		"set":   # fourteen shards of red stone; one goes with every blow
 			for i in 14: var n := hub(); own(Fx.cut("leaf", Vector3(0.4, 0.2, 1.1), Color(1, 0.35, 0.2) if i % 2 else Color(1, 0.7, 0.35)), n).rotation.x = PI / 2; put(n, i)
 			paint(rad, "k = step(0.4, fract(w / 6.2832 * 2.0 + d * 0.8 + t * 1.5)) * 0.32 * step(d, 0.95) * step(0.2, d);", Color(0.85, 0.35, 0.15))
