@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.68.1 (2026-12-24 21:00 UTC): Signposts
+- Small signs at the edge of the screen point to burning altars, and to the ambrosia, while they are out of view. The sign takes the colour of the side that is claiming the altar.
+
 ## v0.68.0 (2026-12-24 20:48 UTC): Rooms and altars
 - Every arena is about 40% bigger and drawn anew. All of them are the same after half a turn, so neither side has better ground.
 - Each side starts in its own room, bottom left and top right, with two doors. A wall stands before each door, so the rooms never see each other.

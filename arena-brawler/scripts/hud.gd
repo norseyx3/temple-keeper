@@ -99,7 +99,7 @@ func _draw() -> void:
 	if me >= 0:
 		if sim.bodies[me].alive or sim.state not in [Sim.FIGHT, Sim.OVER]: _bar(); down_t = 0.0
 		else: _down()
-		_edges()
+		_edges(); _ways()
 	_words()
 	if me >= 0 and sim.state == Sim.BOON: _boons()
 	if show_score: _score()
@@ -169,6 +169,18 @@ func _numbers() -> void:
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos + Vector2(0, shift.get(n.id, 0.0) * 0.5)
 		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
 		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1) * (1.0 if n.own else 0.6)))
+
+func _ways() -> void:   # small signs at the edge of the screen: where the ambrosia and the burning altars are, while they are out of view
+	if sim.state != Sim.FIGHT or not sim.bodies[me].alive: return
+	var all := sim.altars.filter(func(a): return a.t <= 0.0).map(func(a): return [a.pos, "bolt", view.team_col(a.by) if a.k > 0.0 else Color(1, 0.82, 0.35)])
+	if sim.orb.hp > 0.0: all.append([sim.orb.pos, "orb", Color(1, 0.82, 0.35)])
+	var room := Rect2(40, 120, size.x - 80, size.y - 330)
+	for x in all:
+		var at := screen(View.v3(x[0], 0.8))
+		if Rect2(Vector2.ZERO, size).grow(10).has_point(at) or sim.map.orb.distance_to(x[0]) > sim.ring: continue
+		var held := at.clamp(room.position, room.end); var way := (at - held).normalized(); var s := way.orthogonal()
+		draw_colored_polygon(PackedVector2Array([held + way * 31, held + way * 15 + s * 12, held + way * 15 - s * 12]), Color(x[2], 0.85))
+		draw_circle(held, 19, Color(0.05, 0.05, 0.08, 0.85), true, -1.0, true); draw_arc(held, 18, 0, TAU, 32, Color(x[2], 0.85), 2.5, true); Icons.glyph(self, x[1], held, 11, x[2])
 
 func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
 	for x in marks:
