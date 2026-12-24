@@ -164,9 +164,10 @@ static func clip(name_: String, where: Dictionary, left := false) -> Animation:
 		if where.has(limb): tr[limb] = an.add_track(Animation.TYPE_ROTATION_3D); an.track_set_path(tr[limb], where[limb]); an.track_set_interpolation_type(tr[limb], Animation.INTERPOLATION_CUBIC)
 	var put := func(limb: String, t: float, q: Quaternion): if tr.has(limb): an.rotation_track_insert_key(tr[limb], t, q)
 	var mine := "arm_left" if left else "arm_right"; var other := "arm_right" if left else "arm_left"
+	var bow := 0.45 if where.has("robe") else 1.0   # bend far in a long robe and the shins come through the front of it
 	for p in poses(name_):
 		var t: float = p[0]; var b: Array = p[1][0]; var arm: Array = p[1][1]; var tip: float = p[1][2]; var off: Array = p[1][3]
-		put.call("body", t, Quaternion.from_euler(Vector3(deg_to_rad(b[0]), deg_to_rad(b[1] * hand), deg_to_rad(b[2] * hand)))); put.call("head", t, Quaternion.from_euler(Vector3(deg_to_rad(-b[0] * 0.6), deg_to_rad(clampf(-b[1] * hand * 0.7, -40, 40) if name_ != "spin" else 0.0), 0)))
+		put.call("body", t, Quaternion.from_euler(Vector3(deg_to_rad(b[0] * bow), deg_to_rad(b[1] * hand), deg_to_rad(b[2] * hand)))); put.call("head", t, Quaternion.from_euler(Vector3(deg_to_rad(b[0] * (0.4 - bow)), deg_to_rad(clampf(-b[1] * hand * 0.7, -40, 40) if name_ != "spin" else 0.0), 0)))
 		put.call(mine, t, _q(arm[0], arm[1], arm[2], hand)); put.call(other, t, _q(off[0], off[1], off[2], -hand)); put.call("weapon", t, Quaternion(Vector3.RIGHT, deg_to_rad(tip - arm[0])))
-	for p in LEGS.get(name_, []): put.call("leg_right", p[0], Quaternion(Vector3.RIGHT, deg_to_rad(p[1]))); put.call("leg_left", p[0], Quaternion(Vector3.RIGHT, deg_to_rad(p[2])))
+	for p in (LEGS.get(name_, []) if bow == 1.0 else []): put.call("leg_right", p[0], Quaternion(Vector3.RIGHT, deg_to_rad(p[1]))); put.call("leg_left", p[0], Quaternion(Vector3.RIGHT, deg_to_rad(p[2])))
 	return an

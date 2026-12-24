@@ -277,7 +277,7 @@ func hear(events: Array) -> void:
 		match e[0]:
 			"snd": Sfx.at(self, e[1], v3(e[2], 1.0))
 			"fx": _fx(e[1], v3(e[2], 0.1), e[3])
-			"num": if hud: hud.number(e[1], e[2], e[3], e[4] if e.size() > 4 else -1); _hurt(e)
+			"num": if hud: hud.number(e[1], e[2], e[3], e[4] if e.size() > 4 else -1); _hurt(e); if Net.role == Net.GUEST and e.size() > 4 and e[4] >= 0 and e[3] != "heal": sim.bodies[e[1]].last_hit = e[4]   # so that a guest sees which way they fall
 			"cast":
 				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
 				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])

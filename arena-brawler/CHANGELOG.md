@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.49.0 (2026-12-24 15:06 UTC): The way of the blow
+- Champions fall the way the blow sent them: on their back when struck from in front, on their face when struck from behind.
+- Lightning is one unbroken bolt with small forks, and it closes to a thread instead of vanishing. Every beam of light does the same.
+- Zeus, Poseidon and Hades keep their legs under their robes when they throw and strike.
+- Long names on the selection tiles are easier to read.
+- The plate for a foe's ultimate waits below the list of falls instead of covering it.
+- The stands are lighter to draw when the simpler picture is on.
+
 ## v0.48.0 (2026-12-24 14:56 UTC): Rounder
 - All 60 champions are rounder: heads, bodies, arms, legs and robes are closer to barrels than to boxes, which shows most from the game's own camera.
 - What is round in life is round now: suns, moons, Raijin's drums, lanterns, goggles, Zurvan's beads, the cyclops's eye.

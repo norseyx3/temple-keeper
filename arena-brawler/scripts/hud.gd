@@ -14,6 +14,7 @@ var hurt_t := 0.0
 var marks: Array = []            # {by, foe, pos, t}: what friends called out
 var lag := {}                    # id -> health a moment ago, for the bar that trails behind
 var shift := {}                  # id -> how far their name and health have moved up to stay readable in a crowd
+var ult_y := 0.0
 var boon_t := 0.0; var lift := [0.0, 0.0, 0.0]   # the three cards: since when they lie there, and how far each has come up to the cursor
 var show_score := false
 var range_: PracticeRange                # practice only
@@ -46,6 +47,7 @@ func _process(dt: float) -> void:
 	for i in 3: lift[i] = lerpf(lift[i], 1.0 if hover == i else 0.0, 1.0 - exp(-dt * 18.0))
 	_over_bar(dt); word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
 	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
+	var under := maxf(size.y * 0.2, 98.0 + feed.size() * 50.0); ult_y = lerpf(ult_y, under, 1.0 - exp(-dt * 12.0)) if ult else under   # a foe's plate waits below the list of falls
 	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
 	for k in ready_t.keys(): ready_t[k] -= dt; if ready_t[k] <= 0.0: ready_t.erase(k)
 	for b in sim.bodies:
@@ -231,7 +233,7 @@ func _words() -> void:
 			var side := sim.bodies[me].team; var won: int = sim.score[side]; var lost: int = sim.score[1 - side]
 			txt(mid + Vector2(0, 52), "%d  to  %d" % [won, lost], 30, Color(Look.CREAM, a))
 	if ult:
-		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var x := 30.0 - slide if mine else size.x - 390.0 + slide; var y := size.y * 0.2
+		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var x := 30.0 - slide if mine else size.x - 390.0 + slide; var y := size.y * 0.2 if mine else ult_y
 		soft(Rect2(x, y, 360, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); soft(Rect2(x, y, 360, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60))
 		txt(Vector2(x + 80, y + 32), Heroes.DATA[ult.hero].name, 17, Color(Look.DIM, a), -1, Look.font); txt(Vector2(x + 80, y + 58), ult.name, 25, Color(ult.col.lightened(0.3), a), -1)
 

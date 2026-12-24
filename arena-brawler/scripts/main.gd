@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.48.0"
+const VERSION := "0.49.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -335,8 +335,10 @@ func picking() -> bool: return page != null and page.has_meta("picker")
 func _tile(h: String, wide: int) -> Button:   # a champion's face and name
 	var b := Look.button("", func(): pass, 16, wide); b.custom_minimum_size = Vector2(wide, wide + 4); b.name = "pick_" + h
 	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.clip_text = true; var fit := Look.bold.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; if fit > wide - 2: l.add_theme_font_size_override("font_size", maxi(8, int(12.0 * (wide - 2) / fit)))
-	l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.clip_text = true; var fit := Look.bold.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	if fit > wide - 6:   # long names stand closer before they get smaller
+		var k := maxf(0.72, (wide - 6) / fit); var px := mini(12, int(12.0 * (wide - 6) / (fit * k))); var over := (fit + 6.0 - wide) * 0.5
+		l.add_theme_font_size_override("font_size", px); l.offset_left = -over; l.offset_right = over; l.pivot_offset = Vector2((fit + 6.0) * 0.5, 8); l.scale.x = k
 	var ro := Icons.role_badge(Heroes.DATA[h].role, 20); ro.position = Vector2(-3, -3); b.add_child(ro)
 	return b
 

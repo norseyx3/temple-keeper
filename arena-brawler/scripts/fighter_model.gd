@@ -34,6 +34,7 @@ var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselv
 var plight := {}; var plight_t := randf() * 9.0; var stars: Node3D   # how much each trouble shows on them (_plight)
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
+var shins := {}   # under a long robe: each leg and where it hangs
 var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0; var act_on := false   # the gesture under way
 var drive := Spring.new(1, 260.0, 0.5); var drive_t := 9.0; var drive_hit := 0.0; var drive_big := 0.0; var strikes := true   # the whole body behind a blow: back before it, into it as it lands
 var loose: Loose               # capes, hair, ears: what comes a moment late
@@ -130,6 +131,9 @@ func _where() -> Dictionary:   # the path of each limb
 		for a in ap.get_animation_list():
 			var an := ap.get_animation(a)
 			for k in an.get_track_count(): if an.track_get_type(k) == Animation.TYPE_ROTATION_3D: var p := an.track_get_path(k); limbs[String(p.get_name(p.get_name_count() - 1))] = p
+		if chest and limbs.has("leg_right"):
+			for m in chest.get_children(): if m is MeshInstance3D and (m.position.y + m.get_aabb().position.y) < -0.3: limbs["robe"] = NodePath()   # cloth down to the ankles: Zeus, Poseidon, Hades
+			if limbs.has("robe"): for l: String in ["leg_right", "leg_left"]: var n := root.find_child(l, true, false) as Node3D; shins[n] = n.position
 	return limbs
 
 func _gesture(g: String, cast: float, hold: float, beat: float) -> String:
@@ -294,6 +298,8 @@ func _process(dt: float) -> void:
 	was_air = not f.grounded
 	if was_air: fall = f.velocity.y
 	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
+	if limbs.has("robe"):   # shins go where the cloth goes, or they would come through the front of it
+		for n: Node3D in shins: n.position = chest.position + chest.quaternion * (shins[n] - chest.position); n.quaternion = chest.quaternion * Quaternion.IDENTITY.slerp(n.quaternion, 0.7)
 	# --- lean into speed and into the change of speed
 	var push := (flow - was_flow) / maxf(dt, 0.001); was_flow = flow
 	var to := Vector3(clampf(flow.z, -9, 9) * 0.013 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)
@@ -399,19 +405,24 @@ func die(push: Vector3) -> void:
 	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
 	plight = {}; if stars: stars.visible = false
 	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
-	ap.play(clip("die"), 0.12, 1.3)
-	var tw := create_tween()
-	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.3, 0.5).set_ease(Tween.EASE_OUT)
+	var way := atan2(push.x, push.z); var ahead := absf(wrapf(way - rotation.y, -PI, PI)) > 1.9 and hero != "medusa"   # struck from behind they go down on their face; a serpent has no feet to go over
+	var tw := create_tween(); set_meta("tw", tw)
+	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.4, 0.5).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "rotation:y", rotation.y + wrapf(way + (PI if ahead else 0.0) - rotation.y, -PI, PI), 0.22).set_ease(Tween.EASE_OUT)
+	if ahead:
+		tw.parallel().tween_property(root, "rotation:x", -PI / 2, 0.55).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(root, "position", Vector3(0, tall_ * 0.13, 0), 0.4).set_ease(Tween.EASE_IN)
+		for arm in [arm_r, arm_l]: if arm: tw.parallel().tween_property(arm, "quaternion", Quaternion.from_euler(Vector3(2.5, 0, 0.35 if arm == arm_r else -0.35)), 0.3)
+	else: root.position = Vector3.ZERO; ap.play(clip("die"), 0.12, 1.3)
 	tw.tween_interval(0.8)
 	tw.tween_property(self, "scale", Vector3(1, 0.02, 1), 0.4)
 	tw.tween_callback(func(): visible = false)
-	set_meta("tw", tw)
 
 func revive() -> void:
 	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
 	if dead and rim: rim.set_shader_parameter("col", rim_col)
 	if eyes: eyes.shut = false; eyes.narrow = 0.0
-	dead = false; _tints(); visible = true; scale = Vector3.ONE; position = Vector3.ZERO
+	dead = false; _tints(); visible = true; scale = Vector3.ONE; position = Vector3.ZERO; root.rotation = Vector3.ZERO; root.position = Vector3.ZERO
 	ap.stop(); coming = ""; flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw
 	feet = rotation.y; fresh = true; _rest()

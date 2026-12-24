@@ -506,16 +506,23 @@ static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs :=
 	if off or a.distance_to(b) < 0.1: return
 	# what comes down from the sky starts below the camera: nearer than that it would cover half the screen
 	if a.y > TOP and b.y < TOP: a = a.lerp(b, (a.y - TOP) / (a.y - b.y))
-	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
-	_fade(n, secs)
-static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:
+	if not pebbles.has("beam"): var y := CylinderMesh.new(); y.top_radius = 0.5; y.bottom_radius = 0.5; y.height = 1.0; y.radial_segments = 12; y.rings = 1; pebbles["beam"] = y
+	var n := _solid(pebbles["beam"], c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
+	var up := (b - a).normalized(); var x := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
+	n.global_transform = Transform3D(Basis(x * w, up * a.distance_to(b), x.cross(up) * w), (a + b) * 0.5); n.reset_physics_interpolation(); _thin(n, secs)
+static func _thin(n: Node3D, secs: float) -> void:   # it stays, and then closes to a thread
+	var tw := n.create_tween(); tw.tween_interval(secs * 0.5); tw.tween_property(n, "scale", n.scale * (Vector3(0.02, 1, 0.02) if n.scale.y > n.scale.x * 1.01 else Vector3.ONE * 0.02), secs * 0.7).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
+static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:   # a bolt: joints close up, a thinner fork or two leave it on the way
 	if off: return
-	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
+	if a.y > TOP and b.y < TOP: a = a.lerp(b, (a.y - TOP) / (a.y - b.y))
+	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2)); var fork := randi_range(1, n - 1)
 	for i in range(1, n + 1):
 		var q := a.lerp(b, float(i) / n)
 		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
-		beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
+		var w := lerpf(0.17, 0.09, float(i) / n); beam(m, p, q, Color(0.8, 0.93, 1), w, 0.2)
+		if i < n: var k := ball(Vector3.ONE * w, Color(0.8, 0.93, 1), Vector3.ZERO, true); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(k); k.global_position = q; k.reset_physics_interpolation(); _thin(k, 0.2)
+		if i == fork or i == fork + 2: var way := (q - p).normalized().rotated(Vector3.UP, 1.1 if i == fork else -1.0) + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5)); beam(m, p, p + way * 0.7, Color(0.7, 0.86, 1), 0.06, 0.16); beam(m, p + way * 0.7, p + way * 1.0 + Vector3(randf_range(-0.4, 0.4), -0.4, randf_range(-0.4, 0.4)), Color(0.7, 0.86, 1), 0.04, 0.16)
+		p = q
 	spark(m, b, Color(0.75, 0.9, 1))
 static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	if off: return

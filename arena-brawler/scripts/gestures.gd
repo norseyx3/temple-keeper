@@ -92,9 +92,9 @@ static func weight(g: String) -> Dictionary: return ALL[g][2] if ALL.has(g) else
 
 ## One second is one second here: `cast` until it is let go, `hold` for as long as it goes on (with a beat every `beat`), and then the way back.
 static func clip(g: String, cast: float, hold: float, beat: float, where: Dictionary, left: bool) -> Animation:
-	var bow := 1.0 if where.has("leg_right") else 0.5   # a gown is all one piece: bend it far and its hem goes through the floor
+	var robe := where.has("robe"); var bow := 0.45 if robe else (1.0 if where.has("leg_right") else 0.5)   # a gown is all one piece: bend it far and its hem goes through the floor
 	var an := Animation.new(); an.length = cast + hold + BACK; var hand := -1.0 if left else 1.0; var tr := {}
-	var back: Array; var go: Array; var legs: Array = weight(g).get("legs", [[0, 0], [0, 0]])
+	var back: Array; var go: Array; var legs: Array = weight(g).get("legs", [[0, 0], [0, 0]]) if not robe else [[4, -4], [-6, 6]]   # small steps under a long robe
 	if ALL.has(g): back = ALL[g][0]; go = ALL[g][1]
 	elif Chains.THROWS.has(g): back = Chains.THROWS[g][0]; go = Chains.THROWS[g][1]
 	else: back = Chains.POSES[g][1][1]; go = Chains.POSES[g][3][1]

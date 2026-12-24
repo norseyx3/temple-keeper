@@ -30,6 +30,13 @@ func _ready() -> void:
 					while Time.get_ticks_msec() < till: await get_tree().process_frame
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
 				strip.save_png("%s/%02d_last.png" % [out, i]); i += 1; continue
+			"topple":   # topple:hero : struck from in front, the side and behind, six moments
+				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.visible = false; main.brains.clear(); main.view.fog.visible = false; var b: Body = s.bodies[0]; var q := s.bodies.filter(func(x): return x.team == 1); var strip := Image.create(1600, 1350, false, Image.FORMAT_RGB8)
+				for k in 3: q[k].pos = b.pos + Vector2(3.0, (k - 1) * 3.4); q[k].was = q[k].pos; q[k].face = [Vector2.LEFT, Vector2.UP, Vector2.RIGHT][k]
+				await run(0.4); for o in q: s.hurt(o, 9999.0, b)
+				for k in 6:
+					await run(0.12); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
+				strip.save_png("%s/%02d_topple.png" % [out, i]); i += 1; continue
 			"calls":   # what call-outs look like
 				Settings.map = "olympus"; Settings.size = 3; fight("thoth"); await run(6.0); var q: Sim = main.sim; var o: Body = q.bodies.filter(func(x): return x.team == 1)[0]
 				q.ev.append(["mark", 1, o.id, q.bodies[0].pos + Vector2(-4, -3)]); q.ev.append(["mark", 2, -1, q.bodies[0].pos + Vector2(30, 2)]); q.ev.append(["mark", 0, -1, q.bodies[0].pos + Vector2(4, -4)]); await run(0.4)

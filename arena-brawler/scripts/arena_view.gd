@@ -156,7 +156,7 @@ static func _person() -> ArrayMesh:
 	for s: float in [-1.0, 1.0]: var d := Vector3(s * 0.38, -1, -0.12).normalized(); var o := Vector3(s * 0.18, 0.65, 0); _turn(st, o, d, [[-0.05, 0.0], [0.0, 0.075], [0.18, 0.07]], 1.0, 0, 1); _turn(st, o, d, [[0.17, 0.045], [0.34, 0.045], [0.38, 0.062], [0.44, 0.055], [0.47, 0.0]], 1.0, 1, 1)
 	st.index(); st.generate_normals(); return st.commit()
 static func _turn(st: SurfaceTool, at_: Vector3, way: Vector3, line: Array, flat: float, what: int, arm: int) -> void:   # a round thing along `way`: [how far, how wide]
-	var x := way.cross(Vector3.BACK).normalized(); var z := way.cross(x).normalized() * flat; const N := 9; st.set_smooth_group(what + arm * 4)
+	var x := way.cross(Vector3.BACK).normalized(); var z := way.cross(x).normalized() * flat; var N := 9 if Settings.fine else 5; st.set_smooth_group(what + arm * 4)
 	for k in line.size() - 1: for i in N: for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
 		var a: float = TAU * (i + q[1]) / N; var j: Array = line[k + q[0]]; st.set_uv(Vector2(what, arm)); st.add_vertex(at_ + way * j[0] + (x * cos(a) + z * sin(a)) * j[1])
 

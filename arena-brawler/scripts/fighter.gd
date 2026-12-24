@@ -95,4 +95,4 @@ func follow(k: float, dt: float) -> void:
 	if b.alive != was_alive:
 		was_alive = b.alive; marks.visible = b.alive
 		if b.alive: model.revive()
-		else: model.die(Vector3(-b.face.x, 0, -b.face.y) * 2.0)
+		else: var from: Body = view.sim.bodies[b.last_hit] if b.last_hit >= 0 and b.last_hit != b.id else null; var way := (b.pos - from.pos).normalized() if from and from.pos.distance_to(b.pos) > 0.1 else -b.face; model.die(Vector3(way.x, 0, way.y) * 2.6)
