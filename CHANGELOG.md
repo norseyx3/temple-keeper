@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.351: Powers tab in order (iteration)
+- Powers tab: locked powers are listed in the order they unlock (Divine Favor 150, Eagle's Sight 200, Possess 250, Thunderclap 400, Call to Arms 700) instead of a jumbled order.
+- Blessings sit one per row, cheapest first, and read like powers: "Bountiful Groves (250 faith)", or "(owned)". Two columns had cut some prices off ("Bountiful Groves 25" was really 250, and Hearth of Olympus showed no price at all).
+
 ## v0.4.350: Tidier Followers tab (iteration)
 - Followers tab: Acolytes carrying gold no longer split the list ("digging 3, digging (carrying 70 gold) 1" is now "digging 4").
 - Kinds you don't have yet are faded, so the ones you do have stand out.

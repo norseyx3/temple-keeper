@@ -322,7 +322,9 @@ func _powers_tab() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "Powers"
 	box.add_theme_constant_override("separation", 1)
-	for p in Powers.INFO:
+	var order: Array = Powers.INFO.keys()
+	order.sort_custom(func(x, y): return Config.POWER_UNLOCK.get(x, 0) * 10 + x < Config.POWER_UNLOCK.get(y, 0) * 10 + y)   # in the order they unlock (v0.4.351)
+	for p in order:
 		if not Gods.has_power(p):
 			continue   # each god has their own powers (Gods)
 		var b := _button("", true)
@@ -340,18 +342,20 @@ func _powers_tab() -> Control:
 	hint.modulate = Color(1, 1, 1, 0.7)
 	box.add_child(hint)
 	var head := Label.new()
-	head.text = "Blessings (one-time, paid in Faith)"
+	head.text = "Blessings (one-time)"
 	head.add_theme_font_size_override("font_size", 13)
 	head.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 	box.add_child(head)
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1   # one per row, so no price gets cut off (v0.4.351)
 	box.add_child(grid)
-	for id in Blessings.INFO:
+	var b_order: Array = Blessings.INFO.keys()
+	b_order.sort_custom(func(x, y): return Blessings.INFO[x]["cost"] < Blessings.INFO[y]["cost"] or (Blessings.INFO[x]["cost"] == Blessings.INFO[y]["cost"] and str(x) < str(y)))
+	for id in b_order:
 		if not Gods.has_blessing(id):
 			continue
-		var b := _button("", false)
-		b.add_theme_font_size_override("font_size", 11)
+		var b := _button("", true)
+		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = Blessings.INFO[id]["help"]
 		b.pressed.connect(func(): game.buy_blessing(id))
 		UiArt.put_icon(b, "blessing_" + str(id))
@@ -633,7 +637,7 @@ func refresh(delta: float) -> void:
 	for id in _blessing_buttons:
 		var bb: Button = _blessing_buttons[id]
 		var owned := Blessings.has(id)
-		bb.text = "%s %s" % [Blessings.INFO[id]["label"], "✓" if owned else str(Blessings.INFO[id]["cost"])]
+		bb.text = "%s  (%s)" % [Blessings.INFO[id]["label"], "owned" if owned else "%d faith" % Blessings.INFO[id]["cost"]]
 		bb.disabled = owned or game.faith < Blessings.INFO[id]["cost"]
 	for r in _room_counts:
 		var open: bool = game.room_unlocked(r)
