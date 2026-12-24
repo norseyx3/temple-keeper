@@ -325,7 +325,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			if two:
 				var at := two.global_position + Vector3.UP * 0.1
 				Fx.burst(m, f.center(), f.d.color, 20, 4.0); Fx.burst(m, two.center(), f.d.color, 20, 4.0); Fx.beam(m, f.center(), two.center(), f.d.color, 0.06, 0.2)
-				two.global_position = here; f.global_position = at; f.velocity = Vector3.ZERO; f.dash_t = 0.0; f.reset_physics_interpolation(); Sfx.at(m, "blink", at, 0, 1.3)
+				two.global_position = here; f.global_position = at; f.velocity = Vector3.ZERO; f.dash_t = -1.0; f.reset_physics_interpolation(); Sfx.at(m, "blink", at, 0, 1.3)
 			else:
 				for i in 3: Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(4.0 * (i - 1))), {"dmg": 26.0, "speed": 50.0, "rad": 0.16, "look": "knife", "life": 0.6, "crit": 1.5})
 				Sfx.at(m, "chisel", here, -2)
@@ -410,7 +410,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			if passenger(f): set_down(f); return true
 			var t = f.vars.get("fetch") if f.vars.has("fetch") else Kits.aimed(f, 14.0, 0.88, f.team)
 			if t == null or not is_instance_valid(t) or not t.alive or t.has("aboard") or t.global_position.distance_to(here) > 15.0: return false
-			t.give("aboard", 8.0, 1.0, f); t.dash_t = 0.0; t.impulse = Vector3.ZERO
+			t.give("aboard", 8.0, 1.0, f); t.dash_t = -1.0; t.impulse = Vector3.ZERO
 			Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.08, 0.3); Sfx.at(m, "wave", here, -4, 1.2); f.cds.alt = 0.4
 			return false   # the wait starts when they are set down
 		["charon", "shift"]:

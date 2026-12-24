@@ -9,6 +9,9 @@ signal died(killer)
 
 const GRAVITY := 22.0
 const JUMP := 8.2
+const HOP_MAX := 1.9                 # times my speed: as fast as turning in the air can make me
+const FLING_MAX := 16.0              # metres a second out of a dash or a swing
+const FLING_LATE := 0.25             # how long after a dash or a swing Space still flings me
 const HARM := ["stun", "sleep", "stone", "charm", "slow", "lure", "root", "ink", "wither", "rot"]
 
 var hero := "zeus"
@@ -48,7 +51,9 @@ var st := {}                     # status name -> [seconds left, strength, extra
 
 var impulse := Vector3.ZERO      # knockback, dies away
 var dash_v := Vector3.ZERO
-var dash_t := 0.0
+var dash_t := -1.0                   # below nought: how long ago it ended
+var flings := 0
+var hops := 0                        # landings jumped out of at speed
 var in_water := false
 var since_hurt := 99.0
 var assists := {}                # fighter -> time of last damage to me
@@ -107,7 +112,7 @@ func give(n: String, secs: float, power := 1.0, extra = null) -> void:
 	if n in HARM:
 		if has("invuln") or not alive: return
 		if n in ["stun", "sleep", "stone", "charm", "lure"]:
-			dash_t = 0.0; draw = 0.0
+			dash_t = -1.0; draw = 0.0
 			Kits.interrupt(self)
 	if st.has(n) and st[n][0] > secs and st[n][1] >= power: return
 	st[n] = [secs, power, extra]
@@ -189,7 +194,7 @@ func die(killer, info := {}) -> void:
 	stats.deaths += 1; streak = 0
 	Kits.interrupt(self); Kits.reset(self)
 	for n in st.keys(): drop(n)
-	dash_t = 0.0
+	dash_t = -1.0
 	collision_layer = 0
 	body.die(impulse + info.get("push", Vector3.ZERO))
 	Sfx.at(match_, "death", global_position)
@@ -299,11 +304,17 @@ func _move(dt: float) -> void:
 	if dash_t > 0.0:
 		dash_t -= dt
 		velocity = dash_v
-		if dash_t <= 0.0: velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else dash_v * 0.6
+		if can_fling() and pressed("jump"): _fling()
+		elif dash_t <= 0.0:
+			dash_t = 0.0; velocity = dash_v.limit_length(speed()) if dash_v.y <= 0.5 else (dash_v * 0.6 * Vector3(1, 0, 1)).limit_length(12.0) + Vector3.UP * dash_v.y * 0.6
 		if dash_t <= 0.0 and vars.erase("to_her"): velocity = dash_v.limit_length(1.5)   # he lands beside her, not past her
+	elif can_fling() and pressed("jump"): _fling()
 	else:
+		dash_t = maxf(dash_t - dt, -1.0)
 		var flat := Vector3(velocity.x, 0, velocity.z)
-		flat = flat.move_toward(want, dt * (70.0 if grounded else (45.0 if has("float") else 22.0)))
+		var hop: bool = grounded and cmd.jump and can_act() and not has("root")   # jumping the moment I land loses nothing
+		if (hop or not grounded) and not has("float") and flat.length() > speed() * 0.97: flat = _air(flat, want, dt)
+		else: flat = flat.move_toward(want, dt * ((70.0 if flat.length() < speed() * 1.1 else 34.0) if grounded else (45.0 if has("float") else 22.0)))
 		velocity.x = flat.x; velocity.z = flat.z
 		if has("float") and not grounded: velocity.y = move_toward(velocity.y, 5.5 if cmd.jump else -0.6, dt * (24.0 if velocity.y > 0.0 else 45.0))
 		else: velocity.y -= GRAVITY * match_.arena.pull * dt
@@ -313,7 +324,8 @@ func _move(dt: float) -> void:
 				if match_.arena.spring(global_position):   # up to the gallery
 					velocity.y = 14.0 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
 				elif cmd.jump:
-					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
+					if fast() > 0.1: hops += 1
+					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12, 1.0 + 0.35 * fast())
 			elif has("float"): pass
 			elif d.has("climb") and is_on_wall() and cmd.jump and vars.get("climb", stamina()) > 0.0:
 				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt; vars["cling"] = d.get("cling", 0.0)
@@ -362,6 +374,34 @@ func _stand(dt: float, air: bool, fall: float) -> void:   # on a cloud or a rain
 			global_position.y = y; velocity.y = 0.0; grounded = true; aloft = true
 			if s.kind == "bridge" and not match_.remote: give("haste", 0.3, 0.3)
 
+## At a run or faster, and off the ground: speed is kept, not braked, and I can still bend the flight.
+## Keep turning into a sidestep and it even grows, up to HOP_MAX.
+func _air(flat: Vector3, want: Vector3, dt: float) -> Vector3:
+	var was := flat.length()
+	if want.length() < 0.1: return flat.move_toward(Vector3.ZERO, dt * 5.0)
+	var off := flat.angle_to(want)
+	if off > 2.3: return flat.move_toward(want, dt * 24.0)   # pulling back stops me
+	if was < speed() * HOP_MAX and off > 0.5 and off < 1.75: was = minf(was + dt * 3.2, speed() * HOP_MAX)
+	elif was > speed(): was = maxf(was - dt * 0.7, speed())
+	return flat.move_toward(want.normalized() * was, dt * 24.0).normalized() * was
+
+func fast() -> float:   # 0 at a run, 1 at a full fling
+	return clampf((Vector2(velocity.x, velocity.z).length() / maxf(d.speed, 1.0) - 1.15) / 1.2, 0.0, 1.0)
+
+func can_fling() -> bool: return dash_t > -FLING_LATE and dash_v.length() > 12.0 and can_act() and not has("root")
+
+func _fling() -> void:   # Space in a dash, or just after it: out I go, the way I am looking or running
+	var way := dash_v * Vector3(1, 0, 1); var to := want_dir()
+	way = (way.normalized() * 0.5 + to).normalized() if way.length() > 1.0 else to
+	velocity = way * clampf(dash_v.length() * 0.55, speed() * 1.3, FLING_MAX) + Vector3.UP * (JUMP + clampf(dash_v.y * 0.25, 0.0, 3.5))
+	dash_t = -1.0; vars.erase("to_her"); vars["air"] = 1; grounded = false; flings += 1
+	if match_.replaying: return
+	Sfx.at(match_, "swing_big", global_position, -5, 1.5); body.gesture(hero, "fling")
+	if not Fx.off: Fx.trail(self, 0.5, d.color); Fx.ring(match_, global_position, 1.6, d.color)
+
+func want_dir() -> Vector3:
+	var v := move_dir() * Vector3(1, 0, 1); return v.normalized() if v.length() > 0.1 else (facing() * Vector3(1, 0, 1)).normalized()
+
 func dash(v: Vector3, secs: float) -> void:
 	dash_v = v; dash_t = secs
 
@@ -390,7 +430,8 @@ func _act(dt: float) -> void:
 		if pressed(slot) and (cds[slot] <= 0.0 or Kits.again(self, slot)) and Kits.ready(self, slot):
 			if Kits.cast(self, slot):
 				cds[slot] = maxf(cds[slot], d[slot].cd)
-				if slot != "shift": body.gesture(hero, slot); fire_cd = maxf(fire_cd, 0.25)
+				body.gesture(hero, slot)
+				if slot != "shift": fire_cd = maxf(fire_cd, 0.25)
 	if pressed("melee") and melee_cd <= 0.0 and not vars.get("blocking", false): Kits.melee(self)
 	if f.has("ammo") and reloading <= 0.0 and (ammo <= 0 or (cmd.reload and ammo < f.ammo)):
 		reloading = f.reload

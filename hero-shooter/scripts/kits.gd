@@ -500,7 +500,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				f.vars.erase("seed")
 				if not is_instance_valid(z): return false
 				Fx.petals(m, f.center(), f.d.color, 20)
-				f.global_position = z.global_position + Vector3.UP * 0.05; f.velocity = Vector3.ZERO; f.dash_t = 0.0
+				f.global_position = z.global_position + Vector3.UP * 0.05; f.velocity = Vector3.ZERO; f.dash_t = -1.0
 				f.reset_physics_interpolation(); f.heal(60.0, f); f.drop("root"); f.drop("slow")
 				Fx.petals(m, f.center(), Color(0.7, 0.15, 0.3), 20); Sfx.at(m, "blink", f.global_position)
 				z.queue_free()

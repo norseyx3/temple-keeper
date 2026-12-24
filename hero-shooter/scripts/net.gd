@@ -452,7 +452,7 @@ func _read(b: PackedByteArray) -> int:   # where everybody is and how the match 
 			f.revive(pos, m.arena.yaw_to(pos, m.altar_at())); f.hp = hp
 			if f == m.me: past.clear()
 		elif not alive and f.alive:
-			f.alive = false; f.time_dead = 0.0; f.fell_at = pos; f.collision_layer = 0; f.dash_t = 0.0
+			f.alive = false; f.time_dead = 0.0; f.fell_at = pos; f.collision_layer = 0; f.dash_t = -1.0
 			for n in f.st.keys(): f.drop(n)
 			f.body.die(vel)
 		for i in STATUS.size():
@@ -514,11 +514,11 @@ func _settle(f: Fighter) -> void:   # compare where I thought I was with where t
 	fixes += 1
 	var was := f.global_position
 	f.global_position = h.pos; f.velocity = h.vel; f.impulse = h.imp; f.dash_v = h.dv; f.dash_t = h.dt; f.vars["air"] = h.air; f.vars["climb"] = h.climb
-	var now := f.cmd; past.pop_front()
+	var now := f.cmd; past.pop_front(); f.last["jump"] = e[1].jump; m.replaying = true
 	for x in past:   # and walk the ticks it has not seen yet again
 		f.cmd = x[1]; f._move(1.0 / 60.0); f.last["jump"] = f.cmd.jump
 		x[2] = f.global_position; x[3] = f.velocity; x[4] = f.impulse; x[5] = f.dash_t
-	f.cmd = now
+	f.cmd = now; m.replaying = false
 	f.slip += was - f.global_position
 	if f.slip.length() > 2.5: f.slip = Vector3.ZERO; f.reset_physics_interpolation()
 

@@ -129,20 +129,28 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.render_priority = 5 if on else 0
 
 ## How an ability looks in the hands: offered to a friend, raised out of the ground, struck into it, or swept across. The rest are thrown.
-const GESTURE := {"offer": ["pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "xochipilli_alt", "charon_alt", "quetzalcoatl_alt", "hou_yi_alt", "chang_e_e", "horus_e", "polyphemus_e"],
-	"raise": ["zeus_e", "poseidon_e", "persephone_e", "hades_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "charon_e", "chang_e_alt", "ah_puch_e", "medusa_alt"],
-	"slam": ["thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
+const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "atalanta_shift", "medusa_shift", "siren_shift", "hyacinthus_shift", "patroclus_shift", "ne_zha_shift", "loki_shift", "horus_shift"],
+	"leap": ["hun_batz_shift", "camazotz_shift", "chang_e_shift", "hou_yi_shift", "freya_shift", "arachne_shift", "sun_wukong_shift", "thor_shift"],
+	"swirl": ["hades_shift", "ah_puch_shift", "xochipilli_shift", "set_shift"],
+	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "xochipilli_alt", "charon_alt", "quetzalcoatl_alt", "hou_yi_alt", "chang_e_e", "horus_e", "polyphemus_e"],
+	"raise": ["pythia_shift", "hephaestus_shift", "khepri_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "zeus_e", "poseidon_e", "persephone_e", "hades_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "charon_e", "chang_e_alt", "ah_puch_e", "medusa_alt"],
+	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
 const POSES := {
+	"dash": [[0, 0, 0, 0, 0, 0, 0], [0.16, -46, 16, -52, 16, 30, 6], [0.5, -56, 20, -60, 20, 26, 3], [0.72, -26, 12, -28, 12, 10, 0], [1, 0, 0, 0, 0, 0, 0]],
+	"leap": [[0, 0, 0, 0, 0, 0, 0], [0.16, -38, 18, -38, 18, 22, 0], [0.4, 158, 18, 146, 24, -12, 0], [0.7, 60, 46, 56, 46, -4, 0], [1, 0, 0, 0, 0, 0, 0]],
+	"swirl": [[0, 0, 0, 0, 0, 0, 0], [0.22, 48, -30, 40, -28, 14, -40], [0.5, 66, 74, 58, 74, -6, 42], [0.72, 46, 58, 40, 58, -3, 20], [1, 0, 0, 0, 0, 0, 0]],
 	"offer": [[0, 0, 0, 0, 0, 0, 0], [0.18, -14, 10, -14, 10, -6, 8], [0.45, 74, -10, 82, -14, 9, -4], [0.68, 66, -4, 74, -8, 7, -3], [1, 0, 0, 0, 0, 0, 0]],
 	"raise": [[0, 0, 0, 0, 0, 0, 0], [0.2, 22, 14, 22, 14, 18, 0], [0.48, 142, 22, 142, 22, -12, 0], [0.7, 128, 26, 128, 26, -9, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"slam": [[0, 0, 0, 0, 0, 0, 0], [0.26, 152, 6, 140, 6, -14, 0], [0.44, 34, 0, 34, 0, 30, 0], [0.68, 30, 4, 30, 4, 25, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
+var flip := 0.0; var flipped := false
 var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
 
 func gesture(hero: String, slot: String) -> void:
-	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack(0.8 if g != "sweep" else 0.62, "cast:" + g, 0.3); return
+	if slot == "fling": attack(0.75, "cast:leap", 0.3); return   # and a somersault, see attack
+	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
 func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
@@ -169,6 +177,7 @@ func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: at
 	Net.tell("attack", [get_parent(), secs, kind, hit_at])
 	acted.emit(kind, secs, hit_at)
 	if kind == "ult": gest = "raise"; gest_t = 0.0; gest_long = secs * 1.15; bump.v[2] += 2.4; _rest(); return
+	if kind == "cast:leap" and secs == 0.75: flip = 1.0
 	if kind.begins_with("cast:"): gest = kind.trim_prefix("cast:"); gest_t = 0.0; gest_long = secs; _rest(); return
 	gest = ""
 	if dead or Fx.off: return
@@ -256,6 +265,11 @@ func _process(dt: float) -> void:
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin)
+	if flip > 0.0:   # head over heels, round the middle of the body
+		flip = maxf(0.0, flip - dt / 0.6); var turn := Basis(Vector3.RIGHT, -TAU * smoothstep(0.0, 1.0, 1.0 - flip)); var mid: Vector3 = Vector3.UP * f.d.h * 0.5
+		root.basis = turn * root.basis; root.position = mid - turn * mid
+	elif flipped: root.position = Vector3.ZERO
+	flipped = flip > 0.0
 	var sq := clampf(bump.x[2], -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if flash_t > 0.0:
@@ -297,7 +311,7 @@ func _tints() -> void:
 func die(push: Vector3) -> void:
 	dead = true
 	tint.clear(); _tints()
-	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
+	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO; root.position = Vector3.ZERO; flip = 0.0
 	ap.play(clip("die"), 0.12, 1.3)
 	var tw := create_tween()
 	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.3, 0.5).set_ease(Tween.EASE_OUT)

@@ -13,6 +13,7 @@ func run() -> void:
 	Settings.binds = Settings.DEFAULTS.duplicate(true)
 	for a in Settings.binds: InputMap.add_action(a) if not InputMap.has_action(a) else null
 	OS.set_environment("AGON_SHOT", "1")
+	if OS.has_environment("ONLY_TECH"): await tech(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_SIEGE"): await siege(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_PAIRS"): await pairs(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_HIGH"): await heights(); print("fails: ", fails); quit(); return
@@ -57,7 +58,7 @@ func run() -> void:
 			ok("camazotz flies %.1f m up and glides down at %.1f m/s" % [top, -low], top > 5.0 and top < 11.0 and low > -2.6 and low < -1.0)
 			Input.action_release("jump"); await ticks(150); ok("his wings rest on the ground", me.grounded and me.vars.climb == me.stamina())
 		m.queue_free(); await ticks(2)
-	if part == "": await pairs(); await siege()
+	if part == "": await pairs(); await siege(); await tech()
 	print("fails: ", fails); quit(1 if fails else 0)
 
 ## a small stage: [[hero, team], ...] standing still at the altar, in full view of each other
@@ -98,6 +99,23 @@ func siege() -> void:   # two altars in order, thirds that stay, sides that chan
 	ok("siege: level, and it goes on", m.state == Match.PLAY and m.wins == [1, 1])
 	while m.state == Match.PLAY and m.unlock > 1.0: put.call(z, a.points[1]); await ticks(1)
 	ok("siege: a third further is enough to win", m.state == Match.OVER and m.winner == 1); m.queue_free(); await ticks(2)
+
+func tech() -> void:   # keeping speed, and flinging out of dashes and swings
+	OS.set_environment("ON_MAP", "court"); var m := await stage([["hun_batz", 0], ["zeus", 1]]); var f := m.fighters[0]; m.fighters[1].global_position = Vector3(60, 0, 60)
+	var flat := func() -> float: return Vector2(f.velocity.x, f.velocity.z).length()
+	var ready_ := func(): f.global_position = m.arena.points[0] + Vector3(0, 0.3, 0); f.velocity = Vector3.ZERO; f.dash_t = -1.0; f.dash_v = Vector3.ZERO; f.cmd = Cmd.new(); await ticks(20)
+	await ready_.call(); f.velocity = Vector3(0, 0, -11); f.cmd.move = Vector2(0, 1); f.cmd.jump = true; await ticks(70)
+	ok("holding jump keeps speed: %.1f of 11" % flat.call(), flat.call() > 9.5)
+	f.cmd.jump = false; await ticks(75); ok("and the ground takes it: %.1f" % flat.call(), flat.call() < f.speed() + 0.2)
+	await ready_.call(); f.velocity = Vector3(0, 6, -11); f.cmd.move = Vector2(0, -1); await ticks(30); ok("pulling back brakes in the air: %.1f" % flat.call(), f.velocity.z > -1.0)
+	await ready_.call(); f.cmd.move = Vector2(0, 1); await ticks(15); f.cmd.jump = true; var top := 0.0
+	for i in 160: f.cmd.move = Vector2(1, 0); f.cmd.yaw -= 0.028; await ticks(1); top = maxf(top, flat.call())
+	ok("a sidestep and a turn gain speed: %.1f of %.1f" % [top, f.speed()], top > f.speed() * 1.2 and top <= f.speed() * Fighter.HOP_MAX + 0.1)
+	for late in [4, 16, 40]:   # in the dash, just after it, and too late
+		await ready_.call(); var n := f.flings; f.dash(Vector3(0, 6, -28), 0.2); await ticks(late); f.cmd.jump = true; await ticks(2)
+		ok("space %d ticks into a swing: %.1f m/s" % [late, flat.call()], (f.flings > n) == (late < 27) and (late > 27 or flat.call() > 12.0))
+	await ready_.call(); f.dash(Vector3(0, 0, -28), 0.3); f.give("stun", 1.0); f.cmd.jump = true; var n0 := f.flings; await ticks(5); ok("nobody flings out of being thrown", f.flings == n0)
+	m.queue_free(); await ticks(2)
 
 func pairs() -> void:   # what the newer fighters do to and with others
 	var m := await stage([["chang_e", 0], ["hou_yi", 0], ["zeus", 1]])

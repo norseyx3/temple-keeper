@@ -207,6 +207,7 @@ func _steer(dt: float) -> void:
 	if (f.d.has("fly") or f.has("float")) and is_instance_valid(foe) and foe.alive and not (on_alt and m.on[f.team] <= 1):   # fight from the air, unless the altar needs him
 		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
 		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
+	if lvl > 0 and f.dash_t < 0.04 and f.dash_t > -0.1 and f.can_fling() and f.hp > f.max_hp * 0.4 and f.global_position.distance_to(goal) > 12.0: c.jump = true   # out of a dash with a long way to go: fling
 	last_at = f.global_position
 
 func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind: walk round the foe instead of into its face

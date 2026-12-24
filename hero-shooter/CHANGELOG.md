@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.19.0 (2026-12-24 08:00 UTC): Fling yourself
+- **Fling:** press Space during a dash, a swing or a charge, or up to a quarter second after it, and you're flung out the way you're running or looking. Grapples that go up throw you higher. Works for every ability that dashes, such as Hun Batz's vine, Arachne's silk, Zeus's Storm Step and Achilles' run. You can't fling out of being thrown by a foe
+- **Bunny hopping:** hold Space as you land and you keep almost all your speed. Sidestep and turn smoothly the same way in the air to gain more, up to nearly twice your running speed. Turning too sharply loses it, and pulling back brakes
+- Hitting someone with a charge that stops on them leaves a moment to fling yourself off them
+- Speed you can feel: streaks at the edges of the view, a wider view, a brighter jump sound, and a somersault others can see. The Screen shake option turns the streaks off
+- Dashes, leaps, dances and cloaks (Shift abilities) now have their own body and hand movements, instead of none
+- The practice range shows your speed, hints teach both moves, and F1 mentions them
+- Bots fling themselves out of dashes when they have a long way to go
+
 ## v0.18.0 (2026-12-24 07:12 UTC): The Black Road
 - New mode, Siege: your side attacks two altars, one after the other, while the other side defends. Then you change places. Whoever gets further wins
 - New map for it, The Black Road: the way down into Xibalba. A stone monster's open mouth is the gate, with a tunnel route and a high route around it, a river of scorpions, a river of blood, and the lords' pyramid at the end

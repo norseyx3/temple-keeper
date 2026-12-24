@@ -17,7 +17,7 @@ func _ready() -> void:
 				main.to_lobby(); await wait(6)
 			"models": await models(a.slice(1)); await wait(4)   # models:hero:hero  front, side and back of each
 			"clips": await clips(a[1], a.slice(2)); await wait(4)
-			"film": await film(a[1], a[2], out, i)   # film:hero:what, a strip of what you see
+			"film": await film(a[1], a[2], out, i, a[3] if a.size() > 3 else "")   # film:hero:what, a strip of what you see
 			"smooth": await smooth(float(a[1]))
 			"poses": await poses(a[1]); await wait(2)   # poses:hero  forward, back, left, right, in the air, looking up, looking down
 			"tie":   # tie:hero:secs[:foe[:out]] : a lasting thread to a friend (or foe), through your own eyes or from outside
@@ -186,7 +186,7 @@ func clips(clip: String, who: Array) -> void:
 			for n in ap.get_animation_list(): if clip in n: ap.play(n); ap.seek(ap.get_animation(n).length * i / 7.99, true); ap.pause()
 
 ## film:zeus:attack|melee|cast|reload|jump|turn|look : twelve frames of the first-person hands, 1/20 s apart, saved small
-func film(hero: String, what: String, out: String, n: int) -> void:
+func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 	Settings.mode = "range"; main.begin(hero); await run(1.6, "")
 	var m: Match = main.m; var p: Player = main.player; m.me.global_position.z += 2
 	await run(0.3, "")
@@ -197,6 +197,15 @@ func film(hero: String, what: String, out: String, n: int) -> void:
 		"alt": Input.action_press("alt")
 		"q": m.me.faith = 100.0; Input.action_press("q")
 		"reload": m.me.ammo = 1; Input.action_press("reload")
+		"shift": Input.action_press("shift")
+		"wind": Input.action_press("forward"); Input.action_press("jump"); m.me.velocity = Vector3(0, 5, -14)
+		"dash":   # film:hero:dash, the Shift ability seen from the side, on somebody else
+			main.begin("persephone" if hero != "persephone" else "pythia"); await run(0.6, ""); m = main.m; p = main.player
+			var o: Fighter = m.foes(0)[0]; for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
+			if o.hero != hero: m.swap(o, hero)
+			o.global_position = m.me.global_position + Vector3(-3.5, 0, -6); o.cmd.yaw = -PI / 2; p.yaw = 0.0; p.pitch = 0.0; await run(0.7, "")
+			o.body.gesture(hero, "shift"); o.velocity.y = 6.0; o.dash(Vector3(16, 1, 0), 0.25)
+			if a4 == "fling": await run(0.2, ""); o._fling()
 		"jump": Input.action_press("jump")
 		"walk": Input.action_press("forward")
 		"look": p.hands.still = 7.2
@@ -208,7 +217,7 @@ func film(hero: String, what: String, out: String, n: int) -> void:
 		if strip == null: strip = Image.create_empty(480 * 4, 270 * 3, false, Image.FORMAT_RGB8)
 		strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
 		await run(0.05 if what != "look" else 0.27, "")
-	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward"]: Input.action_release(k)
+	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward", "shift"]: Input.action_release(k)
 	strip.save_png("%s/film_%02d_%s_%s.png" % [out, n, hero, what])
 
 ## smooth:secs  how abruptly limbs change speed in a bot match, in degrees per frame per frame

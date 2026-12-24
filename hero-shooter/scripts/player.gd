@@ -82,7 +82,7 @@ func _process(dt: float) -> void:
 	_stick(dt)
 	f.slip *= exp(-dt * 14.0)
 	var at := f.get_global_transform_interpolated().origin + f.slip
-	cam.fov = lerpf(cam.fov, Settings.fov + (6.0 if f.dash_t > 0.0 or f.has("haste") else 0.0) - f.draw * 8.0, 1.0 - exp(-dt * 12.0))
+	cam.fov = lerpf(cam.fov, Settings.fov + (6.0 if f.dash_t > 0.0 or f.has("haste") else 0.0) + 9.0 * f.fast() * float(f.dash_t <= 0.0) - f.draw * 8.0, 1.0 - exp(-dt * 12.0))
 	shook = maxf(0.0, shook - dt * 1.8)
 	var sh := shook * shook * 0.09 if Settings.shake else 0.0
 	if f.alive:

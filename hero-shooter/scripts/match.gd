@@ -5,6 +5,7 @@ extends Node3D
 
 signal feed(killer, victim, how: String)   # how: the ability, as hero_slot, or "fall"
 signal risen(friend, who, how: String)
+var replaying := false              # a guest walking its last ticks again: no sounds or sparks
 var steps: Array[Step] = []      # clouds, bridges and winds that hold one team up
 const ABOVE := 1.8               # metres that count as high ground
 static var cause := ""          # the ability at work right now, so that a blow knows what dealt it

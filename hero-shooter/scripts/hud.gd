@@ -26,6 +26,7 @@ var hint_t := 0.0
 var hurts: Array = []            # [from, age]
 var t := 0.0
 var show_score := false
+var gust := 0.0
 var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
 const RISE := Color(0.5, 0.95, 0.6)
@@ -58,6 +59,8 @@ func _lessons() -> Dictionary:
 		"heal": [ability % key.call("alt") if ability else "", ability != "" and m.friends(f.team).any(func(o): return o != f and o.hp < o.max_hp * 0.7), f.stats.heal > 80.0],
 		"cup": ["Golden cups heal you. So does your home", f.hp < f.max_hp * 0.5 and f.since_hurt > 1.0, f.has_meta("cup")],
 		"ult": ["Your ultimate is ready: press %s" % key.call("q"), f.faith >= 100.0, f.vars.get("ult_t", 0.0) > 0.0 or f.has_meta("ulted")],
+		"fling": ["Press %s in a dash or a swing, or just after it, to fling yourself" % key.call("jump"), f.dash_v.length() > 12.0 and f.dash_t > -0.9, f.flings > 0],
+		"hop": ["Hold %s as you land to keep your speed. Sidestep and turn in the air to gain more" % key.call("jump"), f.fast() > 0.1, f.hops > 3],
 		"ping": ["%s points things out to your side" % key.call("ping"), m.open and f.stats.deaths > 0, m.pings.any(func(p): return p.f == f)],
 	}
 
@@ -117,6 +120,7 @@ func _draw() -> void:
 	_world()
 	if f.alive: _aim(); _me()
 	else: _dead()
+	if f.alive: _wind()
 	_top(); _feed(); _notes(); _hurt(); _cries()
 	if hint and f.alive and not show_help and not show_score:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
@@ -337,9 +341,9 @@ func _meter() -> void:   # the training ground: keys, and how hard I am hitting
 	var heal := 0.0
 	for h in m.mended: heal += h[1]
 	var o := Vector2(size.x - 262, 96)
-	draw_rect(Rect2(o, Vector2(232, 150)), Color(0.06, 0.07, 0.11, 0.8)); draw_rect(Rect2(o, Vector2(232, 150)), Color(0.42, 0.4, 0.34), false, 2)
+	draw_rect(Rect2(o, Vector2(232, 177)), Color(0.06, 0.07, 0.11, 0.8)); draw_rect(Rect2(o, Vector2(232, 177)), Color(0.42, 0.4, 0.34), false, 2)
 	var hit := m.last_hit
-	var rows := [["Damage a second", "%d" % (sum / 5.0)], ["Healing a second", "%d" % (heal / 5.0)], ["Critical hits", "%d%%" % (100.0 * crits / m.struck.size()) if m.struck else "-"], ["Last hit", ("%d at %d m" % [hit.x, hit.m]) if hit else "-"], ["Aiming at", _aimed_m()]]
+	var rows := [["Damage a second", "%d" % (sum / 5.0)], ["Healing a second", "%d" % (heal / 5.0)], ["Critical hits", "%d%%" % (100.0 * crits / m.struck.size()) if m.struck else "-"], ["Last hit", ("%d at %d m" % [hit.x, hit.m]) if hit else "-"], ["Aiming at", _aimed_m()], ["Your speed", "%.1f m/s" % Vector2(f.velocity.x, f.velocity.z).length()]]
 	for i in rows.size():
 		txt(o + Vector2(14, 28 + i * 27), rows[i][0], 15, Look.CREAM, 0, Look.font); txt(o + Vector2(218, 28 + i * 27), rows[i][1], 17, Color.WHITE, 2)
 
@@ -460,6 +464,16 @@ func _notes() -> void:
 		if a <= 0.0: continue
 		txt(Vector2(size.x * 0.5, y), n[0], 24, Color(side(n[1]).lightened(0.25) if n[1] >= 0 else Look.CREAM, a), 1); y += 32
 
+func _wind() -> void:   # streaks at the edge of the view when I move faster than I can run. The middle stays clear
+	gust = lerpf(gust, f.fast(), 0.12)
+	if gust < 0.06 or not Settings.shake: return
+	var c := size * 0.5; var v := f.velocity; var ahead := _spot(p.cam.global_position + v.normalized() * 20.0) if v.length() > 1.0 else c
+	if ahead != Vector2.INF: c = c.lerp(ahead.clamp(size * 0.25, size * 0.75), 0.6)
+	for i in 26:
+		var a := i * 2.399; var u := fposmod(i * 0.37 + t * (1.3 + 0.5 * (i % 3)), 1.0); var d := Vector2(cos(a), sin(a) * 0.72)
+		var from := size.x * (0.4 + 0.22 * u)
+		draw_line(c + d * from, c + d * (from + size.x * (0.05 + 0.07 * u) * gust), Color(1, 1, 1, 0.6 * gust * sin(u * PI)), 2.5 + 2.5 * u)
+
 func _hurt() -> void:
 	var c := size * 0.5
 	for h in hurts:
@@ -492,12 +506,13 @@ func _dead() -> void:
 
 func _help() -> void:
 	var slots := ["fire", "alt", "shift", "e", "q", "passive"].filter(func(s): return f.d.has(s))
-	var w := 760.0; var row := 74.0; var tall := 146.0 + row * slots.size()
+	var w := 760.0; var row := 74.0; var tall := 172.0 + row * slots.size()
 	var o := (size - Vector2(w, tall)) * 0.5 - Vector2(0, 10)
 	draw_rect(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9)); draw_rect(Rect2(o, Vector2(w, tall)), f.d.color, false, 2)
 	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
+	txt(o + Vector2(28, tall - 46), "%s in a dash or a swing flings you. Hold it as you land to keep your speed" % Settings.key_name("jump"), 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 20), "%s  Quick melee: %s, %d damage" % [Settings.key_name("melee"), Heroes.MELEE[f.hero], roundi(Kits.JAB.dmg * Match.PACE)], 17, Look.GOLD)
 	var y := o.y + 100
 	for s in slots:
