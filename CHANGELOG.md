@@ -3,6 +3,15 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.316: Dungeon Keeper pace (iteration)
+Hya: "the game should be closer in pace to Dungeon Keeper. Right now it's really fast", and "hectic sometimes".
+- **Slower build-up:** Acolytes dig rock in 3.5s (was 2), gold in 6s (was 3.5), claim in 2.5s (was 1.5), fortify in 5s (was 3), and walk a little slower. Followers come half as often. Shrine research is 40% slower, and every follower level needs twice the training.
+- **Later, rarer raids:** the first raid comes at 12 minutes (was 5), then every 5.5 minutes (was 3), never closer than 3m20s (was 1m40s). Poseidon's garrison grows more slowly, and his Throne has 10,000 health (was 4,000).
+- **Calmer fights:** every unit has 30% more health and swings 20% slower, and units walk 15% slower, so fights last longer and are easier to follow.
+- **Fewer interruptions:** omens, weather, the gods' trials, prayers, paydays, Gate gifts and new friendships all come much less often.
+- **New models:** Zeus, Poseidon, the Sirens and the Cyclopes now use the models made for the arena brawler (Polyphemus stands in for the Cyclopes). They're stand-ins you can replace, noted in ART_SPEC.md.
+- Bot check: level 1 now takes the scripted bot about 16 minutes (was 7). A person will take longer. Level 3 ran 25 minutes.
+
 ## v0.4.315: No peeking, part 2 (iteration)
 - **No peeking, part 2 (bug fix, reported by Hya):** the Shift-drag rectangle preview (and the single-tile hover highlight) drew hidden open spaces at floor level instead of on top of the rock, which gave them away. They now highlight exactly like rock.
 

@@ -296,6 +296,26 @@ func _run() -> void:
 		main.zeus.set_process(false)
 		main.rig.position = GameMap.cell_to_world(row + Vector2i(1, 0))
 		main.rig.zoom = 5.0
+	if args.size() > 1 and args[1] == "models":
+		# Zeus, Poseidon, a Siren and a Cyclops side by side (v0.4.316).
+		var row := home + Vector2i(-2, -3)
+		for x in 6:
+			main.map.set_tile(row + Vector2i(x, 0), Tiles.CLAIMED)
+		main.map.reveal_all()
+		main.map._dirty = true
+		main.zeus.position = GameMap.cell_to_world(row)
+		main.zeus.set_process(false)
+		main.zeus.rotation.y = 0.0
+		var ln := [main.spawn_enemy(Enemy.Kind.SIREN, row + Vector2i(2, 0), true), main.spawn_follower(Follower.Kind.CYCLOPS, row + Vector2i(3, 0)), main.spawn_acolyte(row + Vector2i(4, 0))]
+		if main.poseidon:
+			main.poseidon.position = GameMap.cell_to_world(row + Vector2i(1, 0))
+			main.poseidon.set_process(false)
+			main.poseidon.rotation.y = 0.0
+		for u in ln:
+			u.set_process(false)
+			u.rotation.y = 0.0
+		main.rig.position = GameMap.cell_to_world(row + Vector2i(2, 0))
+		main.rig.zoom = 4.0
 	if args.size() > 1 and args[1] == "torches":
 		for y in range(-4, 5):
 			for x in range(-4, 5):

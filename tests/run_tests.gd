@@ -673,7 +673,7 @@ func _dummy_enemy(main, at: Vector2i) -> Unit:
 
 func _zeus_and_powers(main, map: GameMap, home: Vector2i) -> void:
 	var zeus: Zeus = main.zeus
-	check(zeus.max_hp == Config.ZEUS_STATS[0], "Zeus has %d hp" % int(zeus.max_hp))
+	check(is_equal_approx(zeus.max_hp, Config.ZEUS_STATS[0] * Config.HP_PACE), "Zeus has %d hp" % int(zeus.max_hp))
 	main.faith = 1000.0
 	# Lightning hurts enemies on the tile; cheaper next to Zeus.
 	var spot := home + Vector2i(0, 3)

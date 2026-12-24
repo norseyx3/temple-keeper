@@ -148,11 +148,13 @@ func _tick_model() -> void:
 		_play("idle")
 
 func set_stats(hp_: float, damage_: float, range_: float, cooldown_: float) -> void:
-	max_hp = hp_
-	hp = hp_
+	# Calmer fights (v0.4.316): everyone is a bit tougher and swings a bit slower, so fights
+	# last longer and are easier to follow, like Dungeon Keeper.
+	max_hp = hp_ * Config.HP_PACE
+	hp = max_hp
 	damage = damage_
 	attack_range = range_
-	attack_cooldown = cooldown_
+	attack_cooldown = cooldown_ * Config.SWING_PACE
 
 func take_damage(n: float, _from: Unit = null) -> void:
 	if dead:
@@ -344,7 +346,7 @@ func step_along_path(delta: float) -> void:
 	var target: Vector3 = path[0]
 	var to := Vector3(target.x - position.x, 0, target.z - position.z)
 	var dist := to.length()
-	var travel := speed * delta * Biomes.mod("move") * _ice_boost() * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
+	var travel := speed * Config.MOVE_PACE * delta * Biomes.mod("move") * _ice_boost() * (Config.FAVOR_SPEED if favor > 0.0 else 1.0) * (Config.PROD_SPEED if prodded > 0.0 else 1.0)
 	if dist > 0.001:
 		rotation.y = atan2(to.x, to.z)
 	walk_anim(delta)

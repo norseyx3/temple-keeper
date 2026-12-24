@@ -16,15 +16,15 @@ const GOLD_VEINS := 22           # random gold seams on the map
 
 # Acolytes
 const START_ACOLYTES := 4
-const ACOLYTE_SPEED := 3.0      # tiles per second
-const DIG_TIME := 2.0           # seconds for one Acolyte to dig one rock tile
+const ACOLYTE_SPEED := 2.6      # tiles per second
+const DIG_TIME := 3.5           # seconds for one Acolyte to dig one rock tile
 const MAX_DIGGERS := 3          # Acolytes that can dig the same tile together
-const GOLD_DIG_TIME := 3.5      # seconds to dig one gold tile
+const GOLD_DIG_TIME := 6.0      # seconds to dig one gold tile
 const ORICHALCUM_GOLD := 40      # Offerings per chunk from an orichalcum seam, which never runs out
-const ORICHALCUM_DIG_TIME := 4.0 # seconds to mine one chunk
-const CLAIM_TIME := 1.5         # seconds to claim one dirt tile
-const FORTIFY_TIME := 3.0       # seconds for an idle Acolyte to fortify one wall
-const FORTIFIED_DIG_TIME := 5.0 # seconds to dig through a fortified wall
+const ORICHALCUM_DIG_TIME := 6.5 # seconds to mine one chunk
+const CLAIM_TIME := 2.5         # seconds to claim one dirt tile
+const FORTIFY_TIME := 5.0       # seconds for an idle Acolyte to fortify one wall
+const FORTIFIED_DIG_TIME := 8.0 # seconds to dig through a fortified wall
 
 # Zeus
 const ZEUS_SPEED := 2.5
@@ -47,7 +47,7 @@ const THRONE_FAITH_RATE := 0.3   # Faith per second from the Throne
 const ORACLE_FAITH_RATE := 0.75  # Faith per second per praying Oracle
 
 # Followers arriving
-const ARRIVAL_INTERVAL := 20.0   # seconds between arrival checks
+const ARRIVAL_INTERVAL := 45.0   # seconds between arrival checks
 const HOPLITE_BARRACKS_MIN := 1  # Barracks tiles needed to attract Hoplites
 const ARCHER_RANGE_MIN := 6      # Archery Range tiles needed to attract Archers
 const STATUE_RADIUS := 4.0       # followers this close to a Statue of Zeus...
@@ -67,7 +67,7 @@ const OFF_ROOM_EFF := 0.5        # followers working a room that isn't their own
 const WORK_ROOMS := [3, 4, 7, 11, 2]   # rooms anyone can work in: Shrine, Barracks, Range, Forge, Grove
 const ROOM_XP := {4: 1.0, 7: 0.7}     # XP per second of work: Barracks fastest, Range next...
 const ROOM_XP_OTHER := 0.4            # ...any other room
-const RESEARCH_RATE := 1.0       # Shrine research points per second of full-pace work
+const RESEARCH_RATE := 0.6       # Shrine research points per second of full-pace work
 const MASONRY_CHANCE := 0.5      # an idle Cyclops with everyone armed rebuilds a wall... (v0.4.140)
 const MASONRY_TIME := 20.0       # ...in this many seconds of work
 const CYCLOPEAN_MULT := 2.0      # Cyclopean walls take this many times longer to break
@@ -94,13 +94,13 @@ const MEAT_SHIELD_RADIUS := 1.2   # a follower this close to Zeus...
 const MEAT_SHIELD_SHARE := 0.3    # ...takes this share of each blow meant for him (v0.4.313)
 const SACRIFICE_FAITH := 40   # Faith per level when you sacrifice your own follower (X while holding one, v0.4.306)
 const SACRIFICE_MOOD := 3.0   # everyone else's mood dips a little
-const WISH_EVERY := 200.0   # seconds between wishes
+const WISH_EVERY := 420.0   # seconds between wishes
 const WISH_TIME := 180.0    # seconds to grant one
 const WISH_SNUB := 10.0     # mood the one who prayed loses if ignored
 const WISH_MOOD_ALL := 10.0
 const WISH_MOOD_SELF := 25.0
 ## Friendships (v0.4.299): followers who spend time together may become friends.
-const FRIEND_EVERY := 25.0      # seconds between tries
+const FRIEND_EVERY := 60.0      # seconds between tries
 const FRIEND_CHANCE := 0.35     # chance a try makes friends, if a pair is close enough
 const FRIEND_RADIUS := 3.0      # tiles: close enough to befriend, and to cheer each other up
 const FRIEND_MOOD := 0.15       # mood per second while near their friend
@@ -170,7 +170,7 @@ const SLEEP_RATE := 8.0          # energy regained per second asleep
 const WORK_SESSION := 12.0       # seconds of training or praying before rethinking
 
 # Wages and mood
-const PAYDAY_INTERVAL := 120.0
+const PAYDAY_INTERVAL := 200.0
 const PAID_MOOD_BOOST := 10.0
 const UNPAID_MOOD_HIT := 35.0
 const CONTENT_MOOD_RATE := 0.3   # mood per second when needs are met
@@ -196,7 +196,7 @@ const FEED_HEAL := 40.0          # hp an olive restores
 const SLEEP_HEAL_RATE := 3.0     # hp per second asleep
 # Omens: a random event every few minutes, mostly good, sometimes not.
 const OMEN_FIRST := 240.0
-const OMEN_INTERVAL := [240.0, 360.0]
+const OMEN_INTERVAL := [480.0, 720.0]
 const FESTIVAL_TIME := 60.0      # Festival of Zeus: Oracles pray twice as hard...
 const FESTIVAL_MOOD := 20.0      # ...and every follower cheers up this much
 const HARVEST_OLIVES := 8
@@ -232,7 +232,7 @@ const THUNDERCLAP_RADIUS := 2.5
 const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
-const RIVAL_THRONE_HP := 4000.0
+const RIVAL_THRONE_HP := 10000.0
 # Later temples (after a victory, "Next temple"): each level makes the Tidecallers tougher.
 const LEVEL_ENEMY_GAIN := 0.15     # +15% enemy hp and damage per level
 const LEVEL_THRONE_GAIN := 0.25    # +25% Poseidon's Throne hp per level
@@ -277,7 +277,7 @@ const HERO_INSPIRE := 0.1       # followers near a Hero fight and work 10% harde
 const HERO_INSPIRE_RADIUS := 3.5
 const VENGEANCE_RADIUS := 8.0   # followers this close to a fallen Hero... (v0.4.132)
 const VENGEANCE_TIME := 20.0    # ...fight with Divine Favor this long
-const GIFT_EVERY := 180.0       # pilgrims leave gifts at an owned Gate this often (v0.4.134)
+const GIFT_EVERY := 300.0       # pilgrims leave gifts at an owned Gate this often (v0.4.134)
 const GIFT_PER_RENOWN := 0.5
 const GIFT_MAX := 250
 const DEFECT_RENOWN := 150      # from this Renown, a raider in each raid may defect on arrival... (v0.4.138)
@@ -314,7 +314,7 @@ const BREAKER_FORTIFIED_TIME := 20.0   # seconds for a Wall Breaker to smash a f
 const RAID_BREAKERS_FROM := 5          # Wall Breakers join raids from this raid on...
 const RAID_MAX_BREAKERS := 2           # ...one more every third raid, up to this
 const TRIAL_FIRST := 240.0          # first Trial of Zeus (a timed side goal), seconds into a level (v0.4.109)
-const TRIAL_EVERY := 210.0          # gap between trials
+const TRIAL_EVERY := 420.0          # gap between trials
 const TRIAL_TIME := {"slay": 240.0, "gold": 180.0, "convert": 300.0, "build": 180.0, "repel": 300.0}
 const TRIAL_GOLD := 400
 const TRIAL_FAITH := 150
@@ -343,15 +343,15 @@ const MAX_REPAIRERS := 2        # Acolytes that can shore up one wall
 const NON_HOPLITE_THRONE_FACTOR := 0.4   # Oracles, Archers and Supplicants chip at Poseidon's Throne for less (v0.4.62)
 const ENEMY_FORTIFIED_DIG_TIME := 90.0   # one raider needs 1.5 minutes per fortified wall (ian, v0.4.54)
 const ENEMY_DOOR_BREAK_TIME := 25.0  # seconds for a raider to smash a Bronze Door
-const RAID_FIRST := 300.0        # seconds until the first raid
-const RAID_INTERVAL := 180.0     # gap between raids at the start...
+const RAID_FIRST := 720.0        # seconds until the first raid
+const RAID_INTERVAL := 330.0     # gap between raids at the start...
 const RAID_INTERVAL_STEP := 10.0 # ...shrinking by this much each raid...
-const RAID_INTERVAL_MIN := 100.0 # ...down to this
+const RAID_INTERVAL_MIN := 200.0 # ...down to this
 const RAID_MAX_RAIDERS := 6      # raids stop growing here...
 const RAID_MAX_PRIESTS := 2      # ...and here
 const RIVAL_GUARDS := 4          # raiders guarding Poseidon's temple from the start
 const RIVAL_GUARDS_MAX := 9      # the garrison grows by one every GARRISON_INTERVAL, up to this
-const GARRISON_INTERVAL := 90.0  # how often Poseidon replaces or adds a guard
+const GARRISON_INTERVAL := 150.0  # how often Poseidon replaces or adds a guard
 const KILL_FAITH := 10.0         # Faith for each enemy killed
 
 # Fighting
@@ -367,7 +367,7 @@ const GUARD_AGGRO_RANGE := 7.0
 const HOME_DEFENSE := 0.8        # your units take this much damage on your own floor
 
 # Levels (v0.4.1): training or praying earns xp, kills earn more
-const LEVEL_XP := [0.0, 30.0, 80.0, 150.0, 250.0, 400.0]   # xp needed for levels 1 to 6
+const LEVEL_XP := [0.0, 60.0, 160.0, 300.0, 500.0, 800.0]   # xp needed for levels 1 to 6
 const LEVEL_HP_GAIN := 0.12      # +12% max hp per level
 const LEVEL_DAMAGE_GAIN := 0.15  # +15% damage per level
 const LEVEL_FAITH_GAIN := 0.15   # Oracles pray 15% better per level
@@ -386,6 +386,11 @@ const CONVERT_TIME := 90.0       # seconds in a Penitentiary cell before joining
 const ENSLAVE_TIME := 45.0       # seconds to break a captive into a Bound Acolyte instead (v0.4.161)
 const BOUND_WORK := 0.85         # Bound Acolytes work a little slower than willing ones
 
+# Pace (v0.4.316, Hya: closer to Dungeon Keeper): dig, claim, arrivals, raids, research, levels
+# and Poseidon's Throne were all slowed, aiming at 20-30 minutes for level 1.
+const HP_PACE := 1.3      # every unit's health x this
+const SWING_PACE := 1.2   # every unit's time between blows x this
+const MOVE_PACE := 0.85   # every unit walks at this share of its speed
 # Exploration (v0.4.3)
 const FOG_OF_WAR := true          # rock you have not dug near stays dark and hides what is inside
 
@@ -395,7 +400,7 @@ const MUSIC_VOLUME_DB := -8.0    # overall loudness of the music (v0.4.178)
 const TUTORIAL_RAID_HOLD := 600.0  # raids wait while the tutorial runs (v0.4.184)
 const DAY_LENGTH := 480.0        # Outdoors: seconds for a full day and night (v0.4.187)
 const SURFACE_DECOR := true      # groves, peaks and dunes on the uncut rock (v0.4.189)
-const WEATHER_INTERVAL := [180.0, 360.0]   # seconds between weather events (v0.4.190)
+const WEATHER_INTERVAL := [420.0, 720.0]   # seconds between weather events (v0.4.190)
 const WEATHER_TIME := [60.0, 100.0]        # how long one lasts
 const AUTOSAVE_EVERY := 300.0   # seconds of play between autosaves (v0.4.197)
 const LAVA_BURN := 0.01   # share of max health lost each second beside lava (v0.4.199)
