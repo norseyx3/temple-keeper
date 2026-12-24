@@ -85,6 +85,8 @@ func follow(k: float, dt: float) -> void:
 	_go(dt)
 	cmd.yaw = yaw_of(b.face)
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO
+	if b.move.get("kind", "") == "leap":   # so that the body leans into the jump and gives at the knees when it lands
+		var way: Vector2 = (Vector2(b.move.to) - Vector2(b.move.from)) / maxf(b.move.all, 0.1); velocity = Vector3(way.x, cos(clampf(b.move.t / b.move.all, 0, 1) * PI) * 9.0, way.y)
 	if wake: wake.emitting = grounded and b.alive and velocity.length() > 1.5 and not (foe and b.has("hide")); wake.position.y = 0.08 - height
 	fire_cd = 1.0 if b.cast else 0.0
 	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:

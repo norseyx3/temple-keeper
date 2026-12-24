@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.25.0 (2026-12-24 07:07 UTC): Lands on its feet
+- A dash or a leap is one movement from start to end: the body stretches out for as long as it flies, leans into a jump, and gives at the knees when it lands. Before, it was back in its resting pose halfway there.
+- A cast that is called off or interrupted lowers the arms at once, instead of finishing the gesture for nothing.
+- Geshtinanna's Trellis is fewer, darker vines, so the people standing in it can be seen.
+- `tools/relay_setup.sh` makes one script that turns a fresh server into the relay for online play.
+
 ## v0.24.0 (2026-12-24 07:00 UTC): Room codes
 - Host online: you get a code of five letters, friends type it in, and you play. Nobody opens a port on a router, nobody needs an account, and no player sees another player's address.
 - It works through a relay, a small program on a server. The game does not have a server of its own yet, so for now its address is typed on the Play with friends page. `relay/README.md` says how to run one.

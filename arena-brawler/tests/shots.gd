@@ -79,6 +79,14 @@ func _ready() -> void:
 				for k in 10:
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(800 - wide / 2, 0, wide, 900), Vector2i(k * wide, 0)); await wait(5)
 				strip.save_png("%s/%02d_acts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"move":   # move:hero:slot : ten moments of a dash or a leap, seen by the game's own camera
+				Settings.map = "olympus"; main.begin(a[1], true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; var s: Sim = main.sim; var b: Body = s.bodies[0]; b.pos = s.map.orb + Vector2(-3.6, 4.0); b.was = b.pos; b.energy = 100.0; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.0))
+				for o in s.bodies: if o != b: o.pos = s.map.orb + Vector2(4.0, 1.5 + o.id * 0.4); o.was = o.pos
+				var strip := Image.create(1600, 2000, false, Image.FORMAT_RGB8); b.cmd.aim = b.pos + Vector2(7, 0); b.cmd.move = Vector2.RIGHT
+				for k in 10:
+					for j in 5: b.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 0 and j == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(400, 300, 800, 400), Vector2i((k % 2) * 800, k / 2 * 400))
+				strip.save_png("%s/%02d_move_%s.png" % [out, i, a[1]]); i += 1; continue
 			"online":   # online:friends or online:lobby : the pages for playing with friends (needs relay/server.py running here)
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)

@@ -10,6 +10,10 @@ opens a port on a router and no player sees another player's address. Players ne
 
 ## Putting the relay on a server
 Any small Linux machine with a public address will do; the smallest size on offer is plenty.
+
+**The short way:** when you make the server, choose Ubuntu and paste the whole of `setup.sh` (made by `tools/relay_setup.sh`) into the box for user data or an initialization script. A few minutes later it is running; then go to step 4.
+
+**By hand:**
 1. Copy the two files: `scp server.py hubris-relay.service root@SERVER:`
 2. On the server: `mkdir -p /opt/relay && mv server.py /opt/relay/ && mv hubris-relay.service /etc/systemd/system/ && systemctl enable --now hubris-relay`
 3. Let UDP port 24650 through the server's firewall, and the provider's if it has one of its own.

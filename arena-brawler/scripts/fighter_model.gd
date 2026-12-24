@@ -31,7 +31,7 @@ var backwards := false; var stepping := false; var was_air := false
 var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
-var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0   # the gesture under way
+var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0; var act_on := false   # the gesture under way
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
 static func _ease() -> Curve:
@@ -134,8 +134,10 @@ func act(slot: String, a: Dictionary, cast: float) -> void:   # an ability, let 
 	if dead or Fx.off: return
 	for n in ap.get_animation_list(): if n.get_file() == "skill_" + slot: act_g = ""; _play_act(n, 1.0 if cast <= 0.0 else ap.get_animation(n).length * Chains.HIT / cast); return
 	var g := Gestures.of(hero, slot); var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
+	if a.kind == "dash" and a.has("speed"): hold = float(a.range) / float(a.speed); beat = hold * 4.0      # stretched out for as long as they fly
+	elif a.kind == "leap": hold = maxf(0.0, float(a.get("time", 0.45)) - 0.12); beat = hold * 4.0
 	act_g = g; _play_act(_gesture(g, cast, hold, maxf(beat, 0.2)), 1.0)
-	act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast)
+	act_on = false; act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast)
 func _play_act(n: String, rate: float) -> void:
 	for k in chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT); act_i = 1 - act_i
@@ -287,6 +289,9 @@ func _process(dt: float) -> void:
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
 	var crouch := 0.0
 	if act_t < act_cast + act_hold + 0.6:
+		if act_t < act_cast - 0.08 and who.b:   # called off before it was let go: the arms come down again
+			if who.b.cast: act_on = true
+			elif act_on: act_on = false; act_t = 99.0; busy_blow = 0.0; tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 		act_t += dt; var w := Gestures.sway(act_g, act_t, act_cast, act_hold); var kneel := walk < 0.4 and limbs.has("leg_right") and Gestures.weight(act_g).has("legs")
 		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
 	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)
