@@ -3,6 +3,7 @@ class_name Effect
 static var dir := "res://art/effects/"
 static var shader: Shader
 static var mats := {}
+static var fading: Gradient
 
 static func mat(n: String, heat := 0.5, glow := 1.0, flat := false) -> ShaderMaterial:
 	var key := [n, heat, glow, flat]
@@ -20,16 +21,11 @@ static func _curve(l: Array) -> Curve:
 	var c := Curve.new(); for v in l: c.add_point(v)
 	return c
 
-static func fire(size := 0.9) -> CPUParticles3D:   # colour it with paint()
-	var p := _many("fx_flame", size * 1.15, 4, 0.9, 1.0, 1.05); p.direction = Vector3.UP; p.spread = 8.0; p.initial_velocity_min = 0.2 * size; p.initial_velocity_max = 0.7 * size; p.gravity = Vector3(0, 0.6, 0)
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.1, 0.05, 0.1) * size; p.anim_speed_min = 1.0; p.anim_speed_max = 1.4; p.anim_offset_max = 1.0
-	p.scale_amount_min = 0.7; p.scale_amount_max = 1.15; p.scale_amount_curve = _curve([Vector2(0, 0.55), Vector2(0.25, 1), Vector2(1, 0.0)]); return p
-static func paint(p: CPUParticles3D, c: Color) -> void:
-	var g := Gradient.new(); g.set_color(0, c.lightened(0.08)); g.set_color(1, c.darkened(0.15)); p.color_ramp = g
-
 static func smoke(size: float, c: Color, amount := 8, once := true) -> CPUParticles3D:   # puffs that swell and are eaten away
 	var p := _many("fx_smoke", size, amount, 0.9, 0.5); p.one_shot = once; p.explosiveness = 0.9 if once else 0.0; p.emitting = true; p.color = c; p.direction = Vector3.UP; p.spread = 80.0; p.initial_velocity_min = 0.6 * size; p.initial_velocity_max = 1.8 * size
-	p.gravity = Vector3(0, 0.5, 0); p.damping_min = 1.0; p.damping_max = 2.0; p.anim_speed_min = 1.0; p.anim_speed_max = 1.0; p.angle_min = -40; p.angle_max = 40; p.scale_amount_min = 0.6; p.scale_amount_max = 1.1; return p
+	p.gravity = Vector3(0, 0.5, 0); p.damping_min = 1.0; p.damping_max = 2.0; p.anim_speed_min = 1.0; p.anim_speed_max = 1.0; p.angle_min = -40; p.angle_max = 40; p.scale_amount_min = 0.6; p.scale_amount_max = 1.1
+	if fading == null: fading = Gradient.new(); fading.set_color(0, Color.WHITE); fading.set_color(1, Color(1, 1, 1, 0)); fading.set_offset(0, 0.35); fading.set_offset(1, 0.8)   # gone before only odd scraps of it are left
+	p.color_ramp = fading; return p
 
 static func burst(n: String, c: Color, amount := 10, speed := 4.0, size := 0.3, life := 0.5) -> CPUParticles3D:   # fx_spark, fx_petal, fx_leaf, fx_drop, fx_glow
 	var p := _many(n, size, amount, life, 0.7, 1.1); p.one_shot = true; p.explosiveness = 0.95; p.emitting = true; p.color = c; p.direction = Vector3.UP; p.spread = 180.0; p.initial_velocity_min = speed * 0.5; p.initial_velocity_max = speed; p.gravity = Vector3(0, -5, 0)

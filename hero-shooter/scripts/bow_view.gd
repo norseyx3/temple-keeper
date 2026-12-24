@@ -4,7 +4,7 @@ extends Node3D
 ## Works on any model whose left arm holds a "weapon" with the meshes "bow_m" and "bowstring_m".
 const GRIP_UP := Vector3(0.06, -0.2, -0.9)      # where the bow is held to shoot, seen from the eye
 const GRIP_REST := Vector3(-0.2, -0.36, -0.8)
-const NOCK_FULL := Vector3(0.15, -0.17, -0.46)  # the string hand at full draw
+const NOCK_FULL := Vector3(0.16, -0.19, -0.54)  # the string hand at full draw
 var h: Hands
 var weapon: Node3D
 var bow: MeshInstance3D

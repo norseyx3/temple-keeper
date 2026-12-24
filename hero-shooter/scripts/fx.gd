@@ -63,8 +63,8 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for look in Art.SHOTS: n.add_child(shot(look))
 	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "shard", "briar", "shade", "handmaid"]:
 		var x := Art.prop(k); if x: n.add_child(x)
-	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
-	n.add_child(Effect.fire(1.0)); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
+	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow", "fx_plus"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
+	n.add_child(fire()); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
 	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
 	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0))
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
@@ -335,6 +335,13 @@ static func _spark(m: Node3D, at: Vector3, c: Color) -> void:   # something land
 static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	_burst(m, at, c, n, speed, 0.16, "fx_petal"); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12, "fx_petal")
 static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
+static func _mend(f: Fighter, by: Fighter, x: float) -> void:   # green crosses that rise off whoever is being healed, more for more
+	if not is_instance_valid(f): return
+	f.match_.mended_by.emit(f, by, x)
+	if off or f.body == null or f.body.own or f.has("hidden"): return
+	var n := clampi(int(x / 14.0) + 1, 1, 7); var p := Effect.burst("fx_plus", Color(0.45, 1, 0.55), n, 0.5, 0.26, 0.75); p.explosiveness = 0.55; p.direction = Vector3.UP; p.spread = 12.0; p.initial_velocity_min = 0.9; p.initial_velocity_max = 1.7; p.gravity = Vector3(0, 0.3, 0); p.angle_max = 0.0; p.angular_velocity_min = 0.0; p.angular_velocity_max = 0.0; p.local_coords = true
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; p.emission_ring_axis = Vector3.UP; p.emission_ring_radius = f.d.r + 0.25; p.emission_ring_inner_radius = f.d.r + 0.1; p.emission_ring_height = f.d.h * 0.5
+	f.add_child(p); p.position.y = f.d.h * 0.55; p.emitting = true; p.finished.connect(p.queue_free)
 static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	var eye := m.get_viewport().get_camera_3d(); var far := eye.global_position.distance_to(at) if eye else 20.0; var near := clampf(far / 14.0, 0.4, 1.0)   # close by it is drawn smaller: you must still see who you are fighting
@@ -343,10 +350,14 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.14, Vector3.ONE * minf(r, 1.4 + r * 0.25) * 0.68 * near)   # a big blast shows its size on the floor; the flash itself stays small enough to see past
 	var puff := Effect.smoke(minf(r * 0.42, 1.3) * near, Color(c.lerp(Color(0.8, 0.78, 0.76), 0.5), 0.6), 5); puff.lifetime = 0.5   # gone before it can hide anyone
 	put(m, puff, at); puff.finished.connect(puff.queue_free)
-static func fire() -> CPUParticles3D:
-	return Effect.fire(1.0)
-static func fire_col(p: CPUParticles3D, c: Color) -> void:
-	Effect.paint(p, c)
+static func fire() -> Node3D:   # tongues of flame in three flat tones that lick upwards, and a few sparks. Half a metre wide, a little over one tall
+	var n := Node3D.new(); if off: return n
+	var x := MeshInstance3D.new(); x.name = "Blaze"; var q := QuadMesh.new(); q.size = Vector2(1.5, 1.7); q.center_offset = Vector3(0, 0.62, 0); x.mesh = q; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var k := ShaderMaterial.new(); k.shader = _shader("blaze", BLAZE); k.set_shader_parameter("seed", randf() * 40.0); x.material_override = k; n.add_child(x)
+	var up := Effect.burst("fx_glow", Color.WHITE, 5, 0.9, 0.09, 1.1); up.name = "Sparks"; up.one_shot = false; up.explosiveness = 0.0; up.spread = 14.0; up.gravity = Vector3(0, 0.9, 0); up.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; up.emission_box_extents = Vector3(0.25, 0.1, 0.25); up.position.y = 0.3; n.add_child(up)
+	fire_col(n, Color(1, 0.6, 0.25)); return n
+static func fire_col(p: Node3D, c: Color) -> void:
+	if p.has_node("Blaze"): p.get_node("Blaze").material_override.set_shader_parameter("col", c); p.get_node("Sparks").color = c.lightened(0.35)
 static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
 	if off: return Node3D.new()
 	var p := Effect.smoke(1.5, Color(c, 0.3), int(r * 4), false); p.lifetime = 1.9; p.explosiveness = 0.0; p.spread = 25.0; p.initial_velocity_min = 0.2; p.initial_velocity_max = 0.7; p.gravity = Vector3.ZERO
@@ -495,7 +506,25 @@ uniform vec4 col : source_color; varying float far_; varying vec3 along;
 void vertex(){ far_ = length(MODEL_MATRIX[1].xyz); along = normalize((VIEW_MATRIX * vec4(MODEL_MATRIX[1].xyz, 0.0)).xyz); }   // how long it is: the ends are soft for a hand's breadth, whatever the length
 void fragment(){ vec3 look = normalize(VIEW); look = normalize(look - along * dot(look, along));   // across the ray, so it is as bright seen along its length, from your own hand
  float in_ = abs(dot(normalize(NORMAL), look)); float run = sin(UV.x * 50.3 + sin(UV.y * 13.0 - TIME * 30.0) * 2.0) * 0.5 + 0.5;
- float core = smoothstep(0.80, 1.05, in_ + run * 0.10); ALBEDO = mix(col.rgb, vec3(1.0), core * 0.7); ALPHA = max(core, smoothstep(0.05, 0.7, in_) * (0.45 + 0.25 * run)) * smoothstep(0.0, 0.25, UV.y * far_) * smoothstep(0.0, 0.25, (1.0 - UV.y) * far_); }"
+ float core = smoothstep(0.80, 1.05, in_ + run * 0.10); ALBEDO = mix(col.rgb, vec3(1.0), core * 0.7); ALPHA = max(core, smoothstep(0.05, 0.7, in_) * (0.45 + 0.25 * run)) * smoothstep(0.0, 0.25, UV.y * far_) * smoothstep(0.0, 0.25, (1.0 - UV.y) * far_);
+ float fat = length(MODEL_MATRIX[0].xyz) / max(-VERTEX.z, 0.01); ALPHA *= max(1.0 - smoothstep(0.06, 0.13, fat), smoothstep(1.5, 4.0, -VERTEX.z)); }   // one that passes right by your eye thins out instead of hiding the fight"
+const BLAZE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color = vec4(1.0, 0.6, 0.25, 1.0); uniform float seed = 0.0;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+void vertex(){ vec3 at = MODEL_MATRIX[3].xyz; vec3 to = CAMERA_POSITION_WORLD - at; to.y = 0.0; to = normalize(to + vec3(0.0001)); vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to)); float s = length(MODEL_MATRIX[1].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + right * VERTEX.x * s + vec3(0.0, VERTEX.y * s, 0.0), 1.0); }
+float tongue(vec2 p, float at, float wide, float tall, float sd){   // 1 in the heart, 0 at the edge: round below, drawn out to a point that sways
+	float h = p.y / tall; float t = TIME * 1.0 + sd; float sway = (soft(vec2(h * 1.8 - t * 2.4, sd)) - 0.5) * 0.55 * h; float beat = 0.86 + 0.28 * soft(vec2(t * 2.7, sd + 7.0));
+	h /= beat; if (h < 0.0 || h > 1.0) return -1.0;
+	float w = wide * pow(max(h, 0.0001), 0.42) * pow(1.0 - h, 0.85) * 1.75; return (1.0 - abs(p.x - at - sway) / max(w, 0.001)) * min(1.0, (1.0 - h) * 2.2); }
+void fragment(){
+	vec2 p = vec2((UV.x - 0.5) * 1.5, (1.0 - UV.y) * 1.7); float s = seed;
+	float d = max(tongue(p, 0.0, 0.40, 1.45, s), max(tongue(p, -0.27, 0.24, 0.92, s + 11.0), tongue(p, 0.26, 0.25, 1.02, s + 23.0)));
+	float e = max(fwidth(d), 0.01) * 1.2; float a = smoothstep(0.0, e, d);
+	vec3 deep = pow(col.rgb, vec3(1.9)) * 0.95; vec3 c = mix(deep, col.rgb, smoothstep(0.2, 0.2 + e, d)); c = mix(c, mix(col.rgb, vec3(1.0, 0.98, 0.9), 0.72), smoothstep(0.55, 0.55 + e, d));
+	ALBEDO = c; ALPHA = a * 0.95 * smoothstep(0.35, 1.1, -(VIEW_MATRIX * MODEL_MATRIX[3]).z);
+}"
 const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 1.0; uniform float back = 0.7; uniform float seed = 0.0;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
@@ -605,6 +634,8 @@ static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> v
 	if Net.tell("petals", [m, at, c, n, speed]): _petals(m, at, c, n, speed)
 static func heal(m: Node3D, at: Vector3) -> void:
 	if Net.tell("heal", [m, at]): _heal(m, at)
+static func mend(f: Fighter, by: Fighter, x: float) -> void:
+	if Net.tell("mend", [f, by, x]): _mend(f, by, x)
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("boom", [m, at, r, c]): _boom(m, at, r, c)
 static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:

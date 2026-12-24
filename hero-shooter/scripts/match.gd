@@ -3,6 +3,7 @@ extends Node3D
 ## One 5v5 bout. Owns the rules of both modes and every hit test.
 ## King of the Hill: one altar, best of three rounds. Flashpoint: five altars in turn, first to three.
 
+signal mended_by(who: Fighter, by: Fighter, x: float)
 signal feed(killer, victim, how: String)   # how: the ability, as hero_slot, or "fall"
 signal risen(friend, who, how: String)
 var replaying := false              # a guest walking its last ticks again: no sounds or sparks

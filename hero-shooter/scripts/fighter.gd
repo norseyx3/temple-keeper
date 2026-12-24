@@ -194,7 +194,15 @@ func heal(amount: float, src = null) -> float:
 		if src != self:
 			src.gain_faith(real * (0.6 if d.role == "Tank" else 1.0))
 			src.healed_other.emit(real)
+		_mending(src, real)
 	return real
+
+var mend_sum := 0.0
+var mend_at := -1.0
+func _mending(by: Fighter, x: float) -> void:   # healing trickles in every tick: it is shown in handfuls, five times a second at most
+	mend_sum = (mend_sum if time - mend_at < 1.0 else 0.0) + x
+	if mend_sum < 5.0 or time - mend_at < 0.2: return
+	Fx.mend(self, by, mend_sum); mend_sum = 0.0; mend_at = time
 
 func gain_faith(x: float) -> void:
 	if vars.get("ult_t", 0.0) > 0.0: return

@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.50.0 (2026-12-24 20:07 UTC): Kindled
+- Healing is easy to see: green crosses rise off whoever is being healed, by any ability. When a friend heals you, the edges of the screen glow softly green.
+- The green healing numbers stay beside the friend you heal, even when you look elsewhere. Damage numbers stay with their target too.
+- New flames on the altars, columns and braziers: tongues of fire that lick and sway. The old ones looked like ice crystals.
+- Beams that pass right by your eyes thin out instead of hiding the fight.
+- Dust and smoke fade away softly. Before, they left odd scraps lying about.
+- The name of whoever you felled no longer sits on top of your own effects (rooted, slowed and so on), and lessons wait while something more pressing is shown there.
+- The red and green at the edges now lie under the health, abilities and scores, so those keep their colours.
+- Xibalba's ink on your screen has rounder splashes.
+- Drawing a bow: the hand on the string is a little further from your eyes.
+
 ## v0.49.0 (2026-12-24 19:53 UTC): Clean Hits
 - Every attack now flashes at the end of your staff, or in your hand when you throw, so you can see it leave.
 - Fixed: Ra's own beam could not be seen in first person. It now runs from the ankh to the target and glows evenly along its length.

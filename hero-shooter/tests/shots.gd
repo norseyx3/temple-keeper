@@ -137,7 +137,13 @@ func _ready() -> void:
 			"struck":   # struck:hero : being hit from three sides while low, and a kill
 				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var ms: Fighter = main.m.me; ms.hp = ms.max_hp * (0.95 if a.size() < 3 else 0.3)
 				ms.hurt(30.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(9, 0, 1)}); ms.hurt(8.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(-6, 0, 5)}); main.m.foes(0)[1].hurt(5000.0, ms, {})
+				if a.size() > 3: ms.give("ink", 3.0); ms.give("slow", 3.0, 0.7); ms.give("root", 2.0); main.m.foes(0)[2].hurt(5000.0, ms, {})
 				await run(0.05, ""); await wait(2)
+			"mended":   # mended:hero : healing the friend in front of you, and being healed
+				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var mt: Match = main.m; var fr2: Fighter = mt.friends(0).filter(func(o): return o != mt.me)[0]
+				var fw: Vector3 = -main.player.cam.global_basis.z; fw.y = 0.0; fr2.global_position = mt.me.global_position + fw.normalized() * 5.0; fr2.reset_physics_interpolation(); fr2.hp = fr2.max_hp * 0.3; mt.me.hp = mt.me.max_hp * 0.4
+				for ii in 5: fr2.heal(30.0, mt.me); mt.me.hp = 80.0; mt.me.heal(40.0, fr2); await run(0.21, "")
+				await wait(2)
 			"stutter":   # the longest picture while everything is used for the first time
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await wait(30); var ms2: Match = main.m; ms2.state = Match.PLAY; ms2.open = true
 				var usual := 0; var worst := 0

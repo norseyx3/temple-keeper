@@ -731,7 +731,7 @@ func light(i: int, team: int, lit: bool) -> void:
 	var c := Color(1, 0.92, 0.7)
 	if team >= 0: c = side_col(team)
 	f.ring.material_override.set_shader_parameter("col", c); f.ring.visible = i == match_.point
-	Fx.fire_col(f.fire, c); f.fire.emitting = lit or team >= 0
+	Fx.fire_col(f.fire, c); f.fire.visible = lit or team >= 0
 	f.lamp.light_color = c; f.lamp.visible = lit
 	f.beam.visible = i == match_.point; f.beam.material_override.set_shader_parameter("col", c)
 	f.beam.material_override.set_shader_parameter("power", 0.5 if lit else 0.2)
