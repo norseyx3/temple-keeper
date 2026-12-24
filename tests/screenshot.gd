@@ -390,9 +390,9 @@ func _run() -> void:
 		main.map._dirty = true
 		main.rig.position = GameMap.cell_to_world(row3 + Vector2i(3, 0))
 		main.rig.zoom = 5.0
-	if args.size() > 1 and args[1] in ["temple", "traps"]:
+	if args.size() > 1 and args[1] in ["temple", "traps", "followers"]:
 		var tc2: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]
-		tc2.current_tab = 0 if args[1] == "temple" else 2
+		tc2.current_tab = {"temple": 0, "traps": 2, "followers": 4}[args[1]]
 	if args.size() > 1 and args[1] == "powers":
 		main.faith = 450.0
 		var tc: TabContainer = main.panel.find_children("*", "TabContainer", true, false)[0]

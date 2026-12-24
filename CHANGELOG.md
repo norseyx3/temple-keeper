@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.350: Tidier Followers tab (iteration)
+- Followers tab: Acolytes carrying gold no longer split the list ("digging 3, digging (carrying 70 gold) 1" is now "digging 4").
+- Kinds you don't have yet are faded, so the ones you do have stand out.
+
 ## v0.4.349: Timers in minutes (iteration)
 - The Temple tab's timers (next raid, payday, Zeus's return, weather) read as minutes once they pass a minute: "Raid in 11:47" instead of "Raid in 707s". Short ones still read "45s".
 

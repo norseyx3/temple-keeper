@@ -680,7 +680,7 @@ func _refresh_followers() -> void:
 		var armed := 0
 		var heroes: Array[String] = []
 		for u in list:
-			var a: String = u.activity()
+			var a: String = u.activity().get_slice(" (", 0)   # "digging (carrying 70 gold)" counts as digging (v0.4.350)
 			acts[a] = acts.get(a, 0) + 1
 			if u is Follower:
 				mood += u.mood
@@ -702,6 +702,7 @@ func _refresh_followers() -> void:
 		if key == "Cyclops" and list.size() > 0:
 			head += "\n  next Bronze Arms %d%%" % int(100.0 * game.forge_progress / Config.FORGE_ARMS_TIME)
 		_follower_rows[key].text = head + ("\n  " + ", ".join(parts) if parts.size() > 0 else "")
+		_follower_rows[key].modulate.a = 1.0 if list.size() > 0 else 0.45   # kinds you don't have yet fade back
 	if _renown_label:
 		_renown_label.text = "Renown %d: newcomers arrive at level %d\nClick a row to pick one up. Right-click to find one." % [game.renown(), game.arrival_level()]
 
