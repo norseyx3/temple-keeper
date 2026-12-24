@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.324: Calmer numbers (iteration)
+- **Calmer floating numbers:** quick hits on the same spot within half a second now add up into one number (two 60s and a 60 make one "180") instead of piling on top of each other. Other numbers nearby (heals, gold) stack neatly above instead of overlapping.
+
 ## v0.4.323: Hand holds eight (iteration)
 - **The hand holds at most 8 things**, like Dungeon Keeper. Grabbing a ninth shows "Your hand is full (8). Even a god has only so many fingers." Before this you could scoop up the whole army and drop it in one spot, which made fights frantic. Now big moves take a few trips.
 

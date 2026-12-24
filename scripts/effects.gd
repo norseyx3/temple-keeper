@@ -315,10 +315,43 @@ static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	mi.add_child(light)
 	_fade_out(parent, mi, mat, light, 0.6)
 
+static var _pops: Array = []   # live floating numbers: {label, t (ms), n (value or 0), c}
+
+static func _pop_number(text: String) -> int:
+	var t := text.strip_edges()
+	var body := t.substr(1) if t.begins_with("+") or t.begins_with("-") else t
+	if body.is_empty() or not body.is_valid_int():
+		return 0
+	return -int(body) if t.begins_with("-") else int(body)
+
 static func pop(parent: Node, at: Vector3, text: String, color: Color, big := false) -> void:
 	## A number or word that floats up and fades: damage, healing, gold, level-ups.
 	if not Config.SHOW_POPS or not Settings.show_pops or parent == null or not parent.is_inside_tree():
 		return
+	# Calmer numbers (v0.4.324): hits on the same spot within half a second add up into one
+	# number instead of piling on top of each other; anything else nearby stacks above.
+	var now := Time.get_ticks_msec()
+	var num := _pop_number(text)
+	var stack := 0
+	var top := -1.0
+	for i in range(_pops.size() - 1, -1, -1):
+		var e: Dictionary = _pops[i]
+		var ref = e["label"]
+		if not is_instance_valid(ref) or now - int(e["t"]) > 1000:
+			_pops.remove_at(i)
+			continue
+		var old: Label3D = ref
+		if Vector2(old.position.x - at.x, old.position.z - at.z).length() > 0.8:
+			continue
+		if num != 0 and int(e["n"]) != 0 and signi(num) == signi(int(e["n"])) and e["c"] == color and now - int(e["t"]) < 500:
+			var total: int = int(e["n"]) + num
+			e["n"] = total
+			e["t"] = now
+			old.text = ("+%d" % total) if text.begins_with("+") else ("-%d" % absi(total) if text.begins_with("-") else str(total))
+			old.scale = Vector3.ONE * 1.15
+			return
+		stack += 1
+		top = maxf(top, old.position.y - at.y)
 	var l := Label3D.new()
 	l.text = text
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -328,11 +361,13 @@ static func pop(parent: Node, at: Vector3, text: String, color: Color, big := fa
 	l.modulate = color
 	l.outline_modulate = Color(0, 0, 0, 0.8)
 	l.pixel_size = 0.006
-	l.position = at + Vector3(randf_range(-0.15, 0.15), 0, randf_range(-0.15, 0.15))
+	var lift := 0.0 if stack == 0 else minf(top + 0.3, 1.4)
+	l.position = at + Vector3(randf_range(-0.15, 0.15), lift, randf_range(-0.15, 0.15))
 	parent.add_child(l)
+	_pops.append({"label": l, "t": now, "n": num, "c": color})
 	var tw := parent.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(l, "position:y", at.y + 0.9, 1.0)
+	tw.tween_property(l, "position:y", at.y + lift + 0.9, 1.0)
 	tw.tween_property(l, "modulate:a", 0.0, 1.0).set_delay(0.4)
 	tw.chain().tween_callback(l.queue_free)
 
