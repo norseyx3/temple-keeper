@@ -1,0 +1,142 @@
+# What sets each champion of Hubris apart from above: one or two large shapes and colours of their own, on top of the shared bodies.
+# This builds every model in the game. Run: python3 units_looks.py [name ...]  -> ../../art/models/<name>.glb (Blockbench files land in bbmodel/)
+import sys,os,math
+import units_brawl as B,units_more
+from units_heroes import *
+H=B.H;TURQ=B.TURQ;S.U.update(H.U);S.U.update(B.NEW)
+ALL="raijin xochipilli wukong hades poseidon achilles patroclus polyphemus camazotz hou_yi ne_zha set horus loki thor hyacinthus thoth zeus atalanta medusa hun_batz chang_e hephaestus ra freya persephone ah_puch tuer_shen pythia siren khepri arachne charon".split()
+def look(n,parts=(),drop=(),**paint):   # parts: (name, group, shape, colour); paint: new colours for what was there
+    G,A=S.U[n];C=dict(COL[n] if n in COL else P.COL[n]);A=[p for p in A if p[0] not in drop]
+    for d in drop:C.pop(d)
+    C.update(paint)
+    for nm,g,m,c in parts:A.append((nm,g,m));C[nm]=c
+    S.U[n]=(G,A);COL[n]=C
+def two(nm,g,f,c):return[(nm+"_right",g.replace("*","right"),f(1),c),(nm+"_left",g.replace("*","left"),f(-1),c)]
+def puff(x,y,z,r,h=None):h=h or r*.8;return lathe([(y-h,r*.6,r*.6,0),(y-h*.3,r,r,0),(y+h*.4,r,r,0),(y+h,r*.55,r*.55,0)],x,z,True)
+def flat(pts,s,z0,z1):return plate([(x*s,y) for x,y in pts],z0,z1)
+def spike(x0,y0,z0,x1,y1,z1,r):return rod([(x0,y0,z0,r),((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,r*.75),(x1,y1,z1,.06)])
+def edge(pts,x0,x1):return fin([(y,z) for z,y in pts],x0,x1)   # a flat shape seen from the side, outline in (z, y)
+def turn(pts,a,cx=0,cy=0):   # a flat outline turned about a point
+    c,s=math.cos(a),math.sin(a);return[(cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c) for x,y in pts]
+def fan(nm,g,n,wide,cx,cy,shape,z,c,step=.12):   # n outlines spread like a hand of cards
+    return[(f"{nm}_{i+1}",g,plate(turn(shape,math.radians(wide*(i/(n-1)-.5)),cx,cy),z+step*(i%2),z+step*(i%2)+.4),c[i%len(c)] if isinstance(c,tuple) and isinstance(c[0],(tuple,list)) else c) for i in range(n)]
+
+CLOUD,CLOUD2,BOLT,ICEB=(196,206,226),(120,136,176),(255,226,92),(150,214,255)
+# ZEUS wears the storm: clouds on his shoulders, a crown of lightning, spare bolts on his back
+look("zeus",[(f"cloud_{i+1}","body",puff(x,y,z,r),CLOUD if i%2 else CLOUD2) for i,(x,y,z,r) in enumerate(((3.6,13.0,-.9,1.35),(-3.6,13.0,-.9,1.35),(4.3,13.3,1.0,1.5),(-4.3,13.3,1.0,1.5),(2.5,13.2,2.7,1.6),(-2.5,13.2,2.7,1.6),(0,12.8,3.3,1.7)))]
+ +[(f"flash_{i+1}","head",plate([(x-.75,16.6),(x+.55,16.6),(x+.2,18.2),(x+.95,18.2),(x+dx,18.2+h),(x-.05,18.9),(x-.65,18.9)],z,z+.4),BOLT) for i,(x,z,dx,h) in enumerate(((0,-2.2,0,3.2),(1.9,-1.4,.6,2.3),(-1.9,-1.4,-.6,2.3),(1.8,1.9,.7,2.3),(-1.8,1.9,-.7,2.3)))]
+ +[(f"spare_{i+1}","body",plate(turn([(-.5,5),(.3,5),(1.0,10),(.3,10),(.9,16.5),(0,20),(-.2,14.5),(-.9,14.5),(-1.0,9.3),(-.2,9.3)],a,0,8),4.3+.3*i,4.7+.3*i),BOLT) for i,a in enumerate((-.62,.62))],
+ cape=[(2.4,GOLD),(99,(52,84,168))],sash=(52,84,168),crown=BOLT,hair=(240,240,236),beard=(240,240,236))
+# POSEIDON: shell pauldrons, branching coral, a wave breaking behind him
+COR,FOAMY,DEEPB=(240,112,96),(206,240,236),(28,92,132)
+look("poseidon",two("shell","body",lambda s:lathe([(11.8,1.75,2.0,0),(12.6,1.8,2.05,0),(13.6,1.2,1.4,0),(14.2,.4,.5,0)],s*3.9,0,True),[(12.3,GOLD),(13.2,(250,214,190)),(99,FOAMY)])
+ +two("coral","body",lambda s:rod([(s*4.2,13.8,.5,.42),(s*4.9,15.8,.7,.36),(s*4.5,17.6,.8,.14)]),COR)+two("twig","body",lambda s:rod([(s*4.8,15.4,.7,.32),(s*6.3,16.4,.9,.28),(s*6.7,17.9,1.0,.1)]),COR)
+ +two("wave","body",lambda s:flat([(.4,8),(3.4,9),(5.6,11.6),(6.4,14.2),(5.9,16.6),(4.2,17.4),(3.4,16.3),(4.6,16.0),(4.9,14.8),(3.8,13.0),(2.0,12.0),(.4,11.6)],s,4.0,4.6),[(11.4,DEEPB),(14.6,(56,150,176)),(99,FOAMY)]),
+ cape=[(2.4,FOAMY),(3.4,(88,190,196)),(99,DEEPB)])
+# HADES: ghost fire where a plume should be, and burning at the hem
+GF,GF2=(90,236,190),(196,255,226)
+look("hades",[(f"fire_{i+1}","head",plate(turn([(-.8,18),(.8,18),(1.1,19.6),(.4,h-1),(0,h),(-.6,h-1.6),(-1.1,19.4)],a,0,18),z,z+.45),[(19.8,GF2),(99,GF)]) for i,(a,z,h) in enumerate(((0,-.9,22.6),(.45,-.2,21.8),(-.45,-.2,21.8),(.2,.7,22.4),(-.3,1.4,21.6)))]
+ +two("lamp","body",lambda s:plate([(s*4.3,14.0),(s*3.0,14.0),(s*3.0,15.0),(s*3.6,16.4),(s*4.4,15.2)],-.4,.4),GF)
+ +[(f"lick_{i+1}","body",plate([(x-.9,1.0),(x+.9,1.0),(x+.7,2.6),(x,4.6),(x-.6,2.8)],4.0,4.4),GF) for i,x in enumerate((-2.7,-.9,.9,2.7))],
+ robe=[(2.0,GF),(2.6,(40,96,96)),(99,INKB)],cape=[(2.2,GF),(3.4,(48,82,104)),(99,(58,42,86))],sash_skull=BONE)
+# ACHILLES: a crest like a horse's mane, a red cloak, the sun on his shield
+SUNB=(244,196,88)
+look("achilles",[("mane","head",edge([(-2.4,10.6),(-2.9,12.6),(-1.4,14.8),(1.0,15.6),(3.2,14.6),(4.4,12.2),(4.6,8.6),(3.6,6.0),(2.9,8.6),(2.5,10.8),(1.2,11.8),(-.8,11.6)],-.6,.6),[(8,(120,24,30)),(99,(230,50,46))]),
+ ("cloak","body",plate([(-2.4,8.3),(2.4,8.3),(3.3,4.0),(2.9,.9),(1.4,1.5),(0,.8),(-1.4,1.5),(-2.9,.9),(-3.3,4.0)],1.8,2.3),[(1.9,SUNB),(99,(196,36,40))]),
+ ("star","arm_left",disc(xlathe,[(-5.35,.6),(-4.95,1.4)],5.9,-.2),SUNB)]+two("brow","head",lambda s:edge([(-1.6,10.2),(.4,9.8),(2.6,11.6),(2.9,13.0),(.6,11.8)],s*2.05-.12,s*2.05+.12),(255,238,176))
+ +two("spaulder","body",lambda s:lathe([(6.9,1.15,1.3,0),(7.7,1.2,1.35,0),(8.4,.6,.7,0)],s*2.8,0,True),[(7.3,(196,36,40)),(99,SUNB)]),
+ drop=("crest",),cuirass=SUNB,helmet=SUNB,nose_guard=SUNB,shield=(196,36,40))
+# PATROCLUS: sky blue from hood to hem, a wreath of green laurel, honey-coloured curls
+SKYC=(74,146,222);HONEY,LAUR=(206,146,74),(110,190,92)
+look("patroclus",[("cowl","body",lathe([(6.8,2.7,2.1,0,.1),(7.6,2.8,2.2,0,.2),(8.5,1.7,1.6,0,.3)],0,0,True),SKYC)]
+ +[(f"leaf_{i+1}","head",plate([(x+px,y+py) for x,y in turn([(-.4,0),(.4,0),(.6,.9),(0,2.0),(-.6,.9)],a)],z,z+.35),LAUR) for i,(px,py,z,a) in enumerate(((1.5,10.8,-1.9,-.7),(-1.5,10.8,-1.9,.7),(2.0,10.8,-.4,-.9),(-2.0,10.8,-.4,.9),(2.0,10.6,1.2,-1.0),(-2.0,10.6,1.2,1.0),(.6,11.4,-2.0,-.35),(-.6,11.4,-2.0,.35)))],
+ cloak=[(1.8,GOLD),(99,SKYC)],shield=[(99,SKYC)],kilt=[(3.1,(240,240,230)),(9,SKYC)],hair=HONEY,**{f"curl_{i}":HONEY for i in range(1,9)})
+# POLYPHEMUS: one of his flock rides on his shoulder
+look("polyphemus",[("lamb","body",puff(-4.0,14.2,.6,1.5,1.2),(250,246,232)),("lamb_head","body",lathe([(14.6,.55,.6,0),(15.6,.75,.75,0),(16.2,.45,.5,0)],-4.0,-1.2,True),(54,46,50)),("lamb_tuft","body",puff(-4.0,16.3,-.9,.55,.4),(250,246,232)),
+ ("lamb_ear_1","body",rod([(-3.4,15.7,-1.2,.25),(-2.6,15.4,-1.2,.12)]),(54,46,50)),("lamb_ear_2","body",rod([(-4.6,15.7,-1.2,.25),(-5.4,15.4,-1.2,.12)]),(54,46,50))]
+ +[(f"wool_{i+1}","body",puff(x,12.6,z,1.25,.9),(240,234,214)) for i,(x,z) in enumerate(((3.9,-1.2),(3.9,1.4),(1.6,2.9),(-1.4,2.9)))],fleece=(240,234,214),eye=(255,214,110))
+# HOU YI: every sun he shot down, burning in a ring at his back
+SUNO=(255,170,60)
+look("hou_yi",[(f"sun_{i+1}","body",disc(zlathe,[(2.1,7.4+3.9*math.sin(a),.85,.85,.35),(2.8,7.4+3.9*math.sin(a),.85,.85,.35)],3.9*math.cos(a)),(255,212,96)) for i,a in enumerate(math.radians(-30+30*k) for k in range(9))]
+ +[("sun_hoop","body",rod([(3.9*math.cos(math.radians(-30+20*k)),7.4+3.9*math.sin(math.radians(-30+20*k)),2.45,.2) for k in range(13)]),(196,70,44))],drop=tuple(f"ray_{i}" for i in range(1,9)),sun=SUNO,tunic=[(3.2,GOLD),(9,(28,60,72))])
+# NE ZHA: born again from a lotus, still wearing it
+LOT,LOT2=(255,170,196),(255,214,224)
+look("ne_zha",[(f"lotus_{i+1}","body",rod([(math.sin(a)*1.5,7.6,math.cos(a)*1.2,.6),(math.sin(a)*2.9,7.9,math.cos(a)*2.4,.75),(math.sin(a)*3.7,9.2,math.cos(a)*3.1,.12)]),(LOT,LOT2)[i%2]) for i,a in enumerate(math.tau*k/8 for k in range(8))])
+# SET: a mane of red desert, a storm of sand about his shoulders
+look("set",[(f"ridge_{i+1}","head" if y>8.5 else "body",edge([(z-.4,y-1.2),(z+.5,y-1.4),(z+2.4,y+.9),(z+.2,y+.5)],-.45,.45),(226,72,48)) for i,(y,z) in enumerate(((11.6,.5),(10.2,1.1),(8.7,1.3),(7.0,1.2),(5.4,1.2)))]
+ +two("sand","body",lambda s:lathe([(6.8,1.2,1.5,0),(7.5,1.7,1.9,0),(8.5,.8,1.0,0)],s*2.7,.1,True),[(7.3,(196,60,42)),(99,(232,184,112))]),collar=[(7.3,GOLD),(7.7,(196,60,42)),(99,GOLD)],mane=(226,72,48),kilt=[(2.7,GOLD),(99,(196,60,42))])
+# LOKI: the horns, and a green cloak that is never quite still
+look("loki",two("horn","head",lambda s:rod([(s*1.2,10.6,-1.2,.42),(s*2.3,12.0,-1.9,.38),(s*2.6,14.0,-1.4,.32),(s*2.0,15.8,.2,.24),(s*1.3,16.9,1.9,.07)]),(248,204,92))
+ +[("circlet","head",lathe([(10.0,1.75,1.75,0,.05),(10.7,1.75,1.75,0,.05)]),(248,204,92)),("cloak","body",plate([(-2.2,8.2),(2.2,8.2),(3.4,4.6),(3.0,1.6),(1.7,2.6),(.6,1.0),(-.8,2.4),(-2.2,.9),(-3.3,4.0)],1.9,2.3),[(2.2,(120,230,120)),(99,(28,128,84))])],tunic=[(2.7,GOLD),(99,(24,92,66))],snake=(150,236,110))
+# THOR: a steel helm under white wings, a great pale fur, sparks round the hammer
+look("thor",[("helm","head",lathe([(11.5,2.0,2.0,0,.05),(12.6,1.95,1.95,0,.05),(13.7,1.2,1.3,0,.1),(14.3,.4,.4,0,.1)],0,0,True),(178,190,210)),("helm_ridge","head",edge([(-2.1,11.4),(-1.7,13.0),(0,14.7),(1.8,13.2),(2.1,11.4)],-.22,.22),GOLD)]
+ +two("pinion","head",lambda s:edge([(-.9,11.6),(1.0,11.4),(3.2,14.0),(3.8,16.4),(2.0,15.2),(1.6,16.2),(.2,14.2)],s*2.15-.15,s*2.15+.15),(248,248,250))
+ +[(f"ruff_{i+1}","body",puff(x,9.1,z,1.25,.9),(222,214,200)) for i,(x,z) in enumerate(((3.1,-.8),(-3.1,-.8),(3.0,1.2),(-3.0,1.2),(1.2,2.2),(-1.2,2.2)))]
+ +[(f"spark_{i+1}","weapon",plate([(x,y),(x+.5,y+.9),(x+.2,y+1.0),(x+.8,y+2.1),(x-.2,y+1.2),(x+.1,y+1.1),(x-.3,y+.3)],z,z+.25),ICEB) for i,(x,y,z) in enumerate(((1.4,10.3,-2.6),(4.4,10.4,-.4),(4.3,8.0,-3.4)))],drop=("band","fur"),mjolnir=(150,166,196))
+# HYACINTHUS: the flower itself, opening behind him
+look("hyacinthus",fan("bloom","body",7,210,0,7.2,[(-.5,8.6),(.5,8.6),(1.25,11.2),(.9,12.8),(0,14.0),(-.9,12.8),(-1.25,11.2)],1.75,((126,96,232),(178,150,255)))
+ +[(f"skirt_{i+1}","body",rod([(math.sin(a)*1.6,4.7,math.cos(a)*1.2,.4),(math.sin(a)*2.4,3.4,math.cos(a)*1.9,.75),(math.sin(a)*3.0,2.2,math.cos(a)*2.5,.12)]),((126,96,232),(178,150,255))[i%2]) for i,a in enumerate(math.tau*k/8 for k in range(8))],chiton=[(3.0,GOLD),(99,(244,240,250))],torso=[(7.0,(244,240,250)),(99,SKIN)],strap=(126,96,232),scarf=(126,96,232),
+ discus=[(99,(255,206,96))],discus_hub=(230,120,60))
+# THOTH: a scribe's scrolls across his back
+PAPY=(240,222,170)
+look("thoth",[(f"scroll_{i+1}","body",rod([(x0,4.2,2.3,.55),(x1,10.6,2.4+.2*i,.55)]),[(5.0,(190,60,52)),(5.5,GOLD),(9.3,PAPY),(9.8,GOLD),(99,(190,60,52))]) for i,(x0,x1) in enumerate(((-1.4,-2.9),(1.4,2.9),(-.1,.1)))]
+ +[(f"glyph_{i+1}","body",plate([(x-.4,y-.4),(x+.4,y-.4),(x+.4,y+.4),(x-.4,y+.4)],-1.95,-1.6),TURQ) for i,(x,y) in enumerate(((.9,6.2),(-.9,6.2)))],cloak=[(2.0,GOLD),(99,(44,96,196))],moon=(255,248,214))
+# ATALANTA: the Calydonian boar, worn as a hood
+BOAR,BOAR2=(108,72,56),(74,48,44)
+look("atalanta",[("boar","head",lathe([(9.6,1.75,1.0,0,1.0),(10.8,2.0,2.0,0,.1),(12.4,1.7,1.9,0,-.1),(13.2,.9,1.2,0,0)],0,0,True),BOAR),("boar_snout","head",zlathe([(-4.2,11.5,.75,.6,0),(-3.6,11.5,.8,.7,0),(-1.6,11.8,1.3,1.0,0)]),BOAR),("boar_nose","head",zlathe([(-4.5,11.5,.6,.5,0),(-4.15,11.5,.6,.5,0)]),(226,150,140))]
+ +two("tusk","head",lambda s:rod([(s*.7,11.0,-3.6,.24),(s*1.35,11.5,-4.1,.2),(s*1.3,12.7,-4.2,.05)]),(250,244,224))+two("boar_ear","head",lambda s:plate([(s*.9,12.4),(s*1.7,12.0),(s*2.3,14.2),(s*1.4,13.6)],-.3,.2),BOAR2)+two("boar_eye","head",lambda s:plate([(s*.5,12.3),(s*1.0,12.3),(s*1.0,12.7),(s*.5,12.7)],-2.15,-1.7),(255,210,90))
+ +[(f"bristle_{i+1}","head" if y>8.4 else "body",edge([(z-.5,y-.8),(z+.6,y-.9),(z+1.7,y+1.0),(z,y+.6)],-.35,.35),BOAR2) for i,(y,z) in enumerate(((13.3,-.6),(12.6,.9),(11.2,1.8)))]+[("skin","body",plate([(-2.3,8.2),(2.3,8.2),(2.8,4.6),(1.9,3.0),(1.0,4.0),(0,2.4),(-1.0,4.0),(-1.9,3.0),(-2.8,4.6)],3.2,3.6),BOAR)],
+ drop=("circlet","tusk","quiver","arrows"),tunic=[(3.2,GOLD),(9,(120,176,72))],torso=(120,176,72),boar_pelt=BOAR,hair=(214,96,44),braid=(214,96,44))
+# MEDUSA: a cobra's hood behind the snakes, gold at her brow
+look("medusa",[("cobra","head",plate([(-.9,8.8),(.9,8.8),(2.8,10.0),(3.7,12.2),(3.2,14.4),(1.5,15.8),(-1.5,15.8),(-3.2,14.4),(-3.7,12.2),(-2.8,10.0)],2.4,2.9),[(9.6,(70,120,60)),(99,(110,184,84))]),("cobra_rim","head",plate([(-.7,9.4),(.7,9.4),(2.2,10.4),(2.9,12.2),(2.5,13.9),(1.2,15.0),(-1.2,15.0),(-2.5,13.9),(-2.9,12.2),(-2.2,10.4)],2.15,2.5),(236,208,110)),
+ ("diadem","head",plate([(-1.5,11.0),(1.5,11.0),(1.1,11.8),(.4,11.7),(0,12.7),(-.4,11.7),(-1.1,11.8)],-1.9,-1.5),GOLD)]+two("spot","head",lambda s:plate([(s*.9,12.6),(s*1.7,11.9),(s*2.3,12.8),(s*1.6,13.6)],2.8,3.05),(236,70,80)),hips=(76,150,78),wrap=(150,60,150))
+# HUN BATZ: great ear spools and his book folded on his back
+look("hun_batz",two("spool","head",lambda s:disc(xlathe,[(min(s*1.9,s*2.5),1.05),(max(s*1.9,s*2.5),1.05)],9.4,-.2),(84,214,168))+two("spool_gem","head",lambda s:disc(xlathe,[(min(s*2.4,s*2.75),.5),(max(s*2.4,s*2.75),.5)],9.4,-.2),(236,72,66))
+ +[(f"page_{i+1}","body",slab([(-1.7,4.9),(1.7,4.9),(1.7,8.4),(-1.7,8.4)],"z",[(1.65+.42*i,1),(1.95+.42*i,1)]),c) for i,c in enumerate((PAPY,(206,70,60),PAPY))]
+ +[(f"pot_{i+1}","body",lathe([(3.5,.5,.5,0),(4.3,.6,.6,0),(4.7,.4,.4,0)],x,-1.6,True),c) for i,(x,c) in enumerate(((1.7,(70,120,220)),(-1.7,(236,72,66))))]+two("quill","head",lambda s:plate([(s*1.6,10.9),(s*2.3,10.6),(s*4.6,12.2),(s*4.6,13.4),(s*3.2,12.9)],.1,.45),(236,72,66)),plume_1=(70,214,150),plume_2=(56,170,200),plume_3=(56,170,200))
+# CHANG'E: the full moon follows her
+look("chang_e",[("halo","body",disc(zlathe,[(2.9,10.6,3.7,3.7,1.5),(3.3,10.6,3.7,3.7,1.5)]),(255,250,222)),("halo_rim","body",units_more.ringed(0,10.6,3.1,3.8,.22),(150,176,240))]+[(f"crater_{i+1}","body",disc(zlathe,[(2.75,y,r,r,r*.4),(3.0,y,r,r,r*.4)],x),(226,222,200)) for i,(x,y,r) in enumerate(((2.2,12.2,.6),(-2.4,10.2,.5),(-1.4,13.0,.45)))])
+# HEPHAESTUS: his forge goes with him, lit
+SOOT2,EMB=(66,64,76),(255,150,50)
+look("hephaestus",[("forge","body",slab([(-2.4,4.6),(2.4,4.6),(2.6,9.0),(-2.6,9.0)],"z",[(1.7,1),(4.4,.92)]),SOOT2),("forge_lid","body",lathe([(9.0,2.7,1.5,0),(9.7,2.2,1.1,0)],0,3.0,True),(196,140,70)),("grate","body",plate([(-1.6,5.4),(1.6,5.4),(1.6,7.8),(-1.6,7.8)],4.2,4.55),EMB)]
+ +[(f"bar_{i+1}","body",plate([(x-.14,5.4),(x+.14,5.4),(x+.14,7.8),(x-.14,7.8)],4.5,4.7),SOOT2) for i,x in enumerate((-.8,0,.8))]
+ +two("stack","body",lambda s:lathe([(9.0,.7,.7,0),(13.4,.55,.55,0),(13.4,.85,.85,0),(14.2,.85,.85,0)],s*1.6,3.2,True),[(13.3,SOOT2),(99,(196,140,70))])+two("glow","body",lambda s:lathe([(14.1,.6,.6,0),(15.0,.75,.75,0),(16.2,.1,.1,0)],s*1.6,3.2,True),[(15.0,(255,220,110)),(99,EMB)])
+ +two("goggle","head",lambda s:disc(zlathe,[(-2.3,12.5,.7,.7,.28),(-1.8,12.5,.7,.7,.28)],s*.85),(196,140,70))+two("lens","head",lambda s:disc(zlathe,[(-2.45,12.5,.45,.45,.18),(-2.2,12.5,.45,.45,.18)],s*.85),(120,226,255)),beard=(196,84,40),hair=(196,84,40),moustache=(196,84,40),cap=(92,62,48))
+# FREYA: a collar of falcon feathers
+look("freya",fan("feather","body",7,170,0,7.0,[(-.5,8.2),(.5,8.2),(.85,11.4),(.35,13.2),(0,13.6),(-.35,13.2),(-.85,11.4)],2.0,((250,244,230),(186,140,92))),cage=(255,170,50),skirt=[(2.0,GOLD),(99,(60,110,196))],mantle=(250,244,230))
+# PERSEPHONE: branches in blossom grow from her crown; petals at her shoulders
+look("persephone",two("bough","head",lambda s:rod([(s*1.2,10.9,.4,.3),(s*2.2,12.8,.6,.26),(s*2.0,14.6,.6,.22),(s*2.9,16.4,.7,.08)]),WOOD)+two("bough_2","head",lambda s:rod([(s*2.15,13.0,.6,.22),(s*3.5,13.8,.6,.2),(s*4.3,15.2,.6,.07)]),WOOD)
+ +two("bud","head",lambda s:puff(s*2.0,14.7,.6,.75,.6),(255,150,190))+two("bud_2","head",lambda s:puff(s*3.6,14.0,.6,.7,.55),(255,196,216))+two("bud_3","head",lambda s:puff(s*2.9,16.3,.7,.6,.5),(255,120,170))
+ +[(f"petal_{i+1}","body",rod([(math.sin(a)*1.3,7.7,math.cos(a)*1.0,.5),(math.sin(a)*2.6,7.6,math.cos(a)*2.0,.8),(math.sin(a)*3.5,6.8,math.cos(a)*2.8,.12)]),((255,150,190),(255,196,216))[i%2]) for i,a in enumerate(math.tau*(k+.5)/8 for k in range(8))],gown=[(1.3,AUB),(2.2,(140,50,110)),(3.0,(150,170,110)),(99,(150,214,120))],torso=[(7.4,(150,214,120)),(99,SKIN)])
+# AH PUCH: the owl opens its wings over him
+look("ah_puch",two("owl_wing","head",lambda s:flat([(1.2,12.2),(3.0,14.4),(5.4,15.0),(5.8,13.4),(4.9,13.6),(5.0,12.2),(4.0,12.6),(3.8,11.2),(2.9,11.8),(2.4,10.9),(1.4,11.4)],s,.2,.65),[(12.4,(84,64,52)),(13.8,(150,112,82)),(99,(206,168,120))])
+ +[(f"wisp_{i+1}","body",rod([(x,1.0,z,.4),(x*1.25,2.6,z*1.2,.32),(x*1.1,4.2,z*1.4,.06)]),(150,230,90)) for i,(x,z) in enumerate(((2.0,-1.2),(-2.0,-1.2),(2.1,1.4),(-2.1,1.4)))],owl_eye_right=(255,196,40),owl_eye_left=(255,196,40),skirt=[(2.5,(150,230,90)),(99,(44,70,60))],flap=[(1.6,GOLD),(99,(110,170,70))])
+# TU'ER SHEN: the red thread, looped about him and never knotted
+look("tuer_shen",[("loop","body",rod([(3.5*math.sin(a),5.6+1.1*math.sin(a*2),3.2*math.cos(a),.2) for a in (math.tau*k/16 for k in range(17))]),(255,60,80)),("loop_2","body",rod([(3.9*math.sin(a+.6),4.6-1.0*math.sin(a*2),3.5*math.cos(a+.6),.17) for a in (math.tau*k/16 for k in range(17))]),(255,130,140)),
+ ("moon","body",disc(zlathe,[(2.6,9.6,2.6,2.6,1.05),(3.0,9.6,2.6,2.6,1.05)]),(255,232,170))])
+# PYTHIA: the python over her shoulders, laurel on her hood
+PYT,PYT2=(120,200,90),(236,226,120)
+look("pythia",[("python","body",rod([(-2.6,3.0,-1.9,.3),(-2.9,5.2,-1.6,.55),(-3.0,7.6,.2,.7),(-1.6,8.4,2.0,.75),(1.4,8.4,2.2,.75),(3.0,8.0,.6,.72),(3.1,8.4,-1.4,.66),(3.4,10.2,-2.0,.6),(3.5,11.8,-1.8,.55)]),[(5.0,PYT2),(7.7,PYT),(8.4,PYT2),(99,PYT)]),("python_head","body",zlathe([(-3.6,12.2,.45,.3,0),(-2.9,12.3,.85,.5,0),(-1.5,12.1,.7,.55,0)],3.5),PYT),
+ ("tongue","body",rod([(3.5,12.0,-3.5,.12),(3.5,11.7,-4.6,.05)]),(236,60,70))]+[(f"bay_{i+1}","head",rod([(math.sin(a)*2.0,11.0,math.cos(a)*2.1+.3,.42),(math.sin(a)*2.7,11.9,math.cos(a)*2.8+.3,.5),(math.sin(a+.25)*3.1,12.9,math.cos(a+.25)*3.2+.3,.07)]),(250,210,90)) for i,a in enumerate(math.tau*(k+.5)/10 for k in range(10))]
+ +[("sight","head",plate([(-.9,11.3),(0,10.8),(.9,11.3),(0,11.9)],-2.15,-1.8),(255,250,230)),("sight_iris","head",plate([(-.3,11.05),(.3,11.05),(.3,11.65),(-.3,11.65)],-2.3,-2.1),(60,196,160))],hood=(132,70,190),torso=(132,70,190),orb=(150,255,214))
+# THELXI THE SIREN: coral hair, great fins for ears, a fin down her back
+FINA,FINB=(90,230,214),(255,206,120)
+look("siren",two("earfin","head",lambda s:flat([(1.3,9.0),(2.6,8.6),(4.4,9.6),(3.5,10.2),(4.9,11.4),(3.5,11.5),(4.2,13.4),(2.6,12.4),(1.4,11.0)],s,.1,.4),[(10.0,FINB),(99,FINA)])+[("dorsal","body",edge([(1.6,8.0),(3.6,8.6),(3.1,7.0),(4.4,6.2),(3.3,5.2),(4.2,3.8),(2.4,3.4),(1.6,4.0)],-.18,.18),[(4.6,FINB),(99,FINA)]),
+ ("crest","head",edge([(-1.7,11.0),(-1.2,13.2),(0,12.4),(.8,14.0),(1.6,12.4),(2.8,13.2),(2.4,11.0)],-.2,.2),FINA)]+two("fluke","body",lambda s:flat([(1.4,1.6),(3.6,2.4),(5.0,1.6),(4.0,.4),(1.6,.5)],s,.8,1.3),[(1.0,FINB),(99,FINA)])+[(f"pearl_{i+1}","body",puff(x,7.5,-1.5,.38,.38),(252,246,240)) for i,x in enumerate((-1.1,-.4,.4,1.1))],hair=(255,112,96),hair_long=(255,112,96))
+# KHEPRI: the wing cases stand open
+IRI,IRI2=(40,190,170),(90,120,230)
+look("khepri",two("open_case","wing_*",lambda s:flat([(.4,8.2),(2.4,9.6),(4.6,9.4),(5.4,7.6),(4.6,5.4),(2.8,4.0),(1.0,4.6)],s,1.95,2.45),[(5.6,IRI2),(7.4,IRI),(8.8,(120,236,190)),(99,GOLD)])+two("gauze","wing_*",lambda s:flat([(.5,6.6),(3.2,5.6),(4.6,3.6),(4.2,1.8),(2.6,1.0),(.9,2.2)],s,1.5,1.7),(236,224,170)),case_right=[(3.0,GOLD),(99,IRI)],case_left=[(3.0,GOLD),(99,IRI)],sun=(255,170,50),dawn=(255,170,50))
+# ARACHNE: a web spun between her shoulders
+SILK=(240,236,250)
+look("arachne",[(f"strand_{i+1}","body",rod([(0,7.2,1.9,.14),(4.4*math.cos(a),7.6+4.4*math.sin(a),2.6,.12)]),SILK) for i,a in enumerate(math.radians(15+37.5*k) for k in range(5))]
+ +[(f"ring_{j+1}","body",rod([(r*math.cos(a),7.5+r*math.sin(a),2.2+.1*r,.13) for a in (math.radians(15+37.5*k) for k in range(5))]),SILK) for j,r in enumerate((1.8,3.0,4.1))],mark=(255,70,130),torso=(190,80,190),**{f"eye_{i}":(255,70,110) for i in range(1,5)})
+# CHARON: the ferry's lamp held high on its pole, coins on his eyes
+look("charon",[("pole","boat",rod([(1.6,1.6,4.6,.26),(1.8,9.0,4.8,.22),(1.2,13.2,4.4,.2),(-.6,13.8,3.6,.14)]),(150,102,66)),("lamp","boat",lathe([(10.8,.5,.5,0),(11.2,.95,.95,0),(12.7,.95,.95,0),(13.3,.3,.3,0)],-.6,3.6,True),[(11.2,GOLD),(12.7,(120,255,226)),(99,GOLD)])]
+ +[(f"soul_{i+1}","boat",rod([(x,2.0,z,.5),(x*1.1,3.2,z+.2,.4),(x*.8,4.6,z+.5,.06)]),(150,240,226)) for i,(x,z) in enumerate(((1.5,-3.2),(-1.5,-2.6),(-1.4,3.4)))],hood=(58,62,88),robe=[(1.8,(40,44,64)),(99,(74,82,112))])
+# RAIJIN: storm marks on every drum
+look("raijin",[(f"mark_{i+1}","drums",disc(zlathe,[(1.45,CY+R*math.sin(a),.45,.45,.18),(1.65,CY+R*math.sin(a),.45,.45,.18)],R*math.cos(a)),(40,60,150)) for i,a in enumerate(math.radians(-42+264*k/5) for k in range(6)) for CY,R in((9.4,5.6),)],scarf_right=(90,210,255),scarf_left=(90,210,255),belt=(90,210,255))
+if __name__=="__main__":
+    here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
+    P.COL.update(COL)
+    for n in sys.argv[1:] or ALL:
+        H.now[0]=n;p=f"{bb}/{n}.bbmodel";S.build(n,p);P.colour(p,n);grit(p);conv.conv(p,f"{out}/{n}.glb")

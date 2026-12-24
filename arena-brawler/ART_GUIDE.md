@@ -17,7 +17,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ## What to draw first
 
-1. **The champions.** Their shapes are Claude's, and many are the same models as in the hero shooter, so painting one does both games. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
+1. **The champions.** Their shapes are Claude's, and since v0.9.0 each has its own look here, drawn to be told apart from above, so they are no longer the same files as in the hero shooter. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
 2. **The ambrosia orb, columns and cups.** They are on every arena and are plain blocks today.
 3. **Logo and title background.**
 4. **Ability icons.** Readable but very simple now.

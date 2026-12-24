@@ -34,6 +34,14 @@ func _ready() -> void:
 				for k in hs.size():
 					for side in 2: var x := Art.model(Heroes.DATA[hs[k]].model); v.add_child(x); x.position = Vector3((k - (hs.size() - 1) * 0.5) * 1.35, 1.3 - side * 1.9, 0); x.scale = Vector3.ONE * 1.5 / 1.0; x.rotation.y = PI - 0.5 if side == 0 else 0.6; var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false); ap.play(ap.get_animation_list()[0]); for n in ap.get_animation_list(): if "idle" in n: ap.play(n)
 				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 1.4, 9); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.6; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_close.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"line":   # line:front or line:above[:a,b,c] : everybody on a dark floor, as large as each other's true size
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Heroes.ORDER if a.size() < 3 else Array(a[2].split(",")); var across := mini(11 if hs.size() > 12 else 6, hs.size()); var up := a[1] == "above"
+				for k in hs.size():
+					var d: Dictionary = Heroes.DATA[hs[k]]; var x := FighterModel.new(); v.add_child(x); x.friendly = true; x.setup(d.model, d.h * Fighter.BIG, d.top / 16.0); x.position = Vector3((k % across - (across - 1) * 0.5) * 2.6, 0.0 if up else -(k / across) * 3.4, (k / across) * 4.0 if up else 0.0); x.rotation.y = PI + (0.45 if k % 2 else -0.45)
+				var c := Camera3D.new(); v.add_child(c); var n := ceili(hs.size() / float(across)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = maxf(across * 2.6 * 0.5625, n * 3.5) + 0.4
+				if up: c.rotation.x = -deg_to_rad(56); c.position = Vector3(0, 0.9, (n - 1) * 2.0) + c.basis.z * 30.0
+				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)
+				c.make_current(); await wait(6); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
 			"end": Settings.map = ""; fight("xochipilli"); await run(4.0); main.sim.score = [3, 1]; main.finish()
 		await wait(2); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a)]); print("shot ", job); i += 1
 	get_tree().quit()

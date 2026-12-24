@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.9.0 (2026-12-24 01:13 UTC): Told apart at a glance
+- Every champion now has one or two large shapes and stronger colours of their own, chosen to read from the camera above, as Hya asked. A little more detail, not a lot.
+- Greece: Zeus wears storm clouds and a crown of lightning. Poseidon has shells, coral and a wave at his back. Hades burns ghost green. Achilles has a horse-mane crest and a red cloak, Patroclus is sky blue under green laurel. Atalanta wears the boar. Medusa has a cobra's hood, Pythia her python, Thelxi great fins and coral hair, Hyacinthus his flower opening behind him, Persephone branches in blossom. Hephaestus carries a lit forge. A sheep rides on Polyphemus. Charon has a lantern and Arachne a web.
+- Everyone else: Thor has a winged steel helm and a pale fur, Loki long gold horns, Freya a collar of falcon feathers, Chang'e the full moon behind her, Hou Yi all nine suns, Ne Zha a lotus, Tu'er Shen a loop of red thread, Set a red mane, Khepri open wing cases, Thoth his scrolls, Hun Batz jade ear spools and his book, Ah Puch an owl with open wings, Raijin storm marks on his drums.
+- Camazotz, Horus, Ra, Sun Wukong and Xochipilli already stood out and keep their looks.
+- Portraits, the art pack and the art guide show the new looks. Names of files, parts and animations are the same as before.
+- Small balance changes after 160 bot matches: Ah Puch, Freya and Hephaestus a little weaker; Ne Zha, Thoth, Khepri and Zeus a little stronger. These have not been measured again yet.
+
 ## v0.8.0 (2026-12-24 01:03 UTC): Eyes in front
 - Sight, as Hya asked. You see a 150 degree cone toward your cursor, and walls and columns block it. The part of the arena you can't see is dark, and foes in it are hidden: no body, no name, no health, no numbers.
 - You still notice a foe who is right beside you, the ground still shows where something is about to land, and you still hear fights you can't see. If something hits you from out of sight, a red arrow shows which way it came from.
