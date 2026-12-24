@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.325: Quieter advisor (iteration)
+- **Quieter advisor:** at most one tip every 90 seconds, and the same tip at most once every 5 minutes. Before this, "3 follower(s) can't train" and "2 follower(s) can't train" counted as different tips, so the same advice came back every 15 seconds. Over 20 bot minutes, advisor messages dropped from about 20 to 9.
+- A captive dying on the way to the Penitentiary now goes to Message history only.
+- Bot tool: `BOT_MESSAGES=1` prints every message from the run, so we can judge how busy a game feels.
+
 ## v0.4.324: Calmer numbers (iteration)
 - **Calmer floating numbers:** quick hits on the same spot within half a second now add up into one number (two 60s and a 60 make one "180") instead of piling on top of each other. Other numbers nearby (heals, gold) stack neatly above instead of overlapping.
 

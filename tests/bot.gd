@@ -61,6 +61,9 @@ func _run() -> void:
 				print("    kind ", e.kind, " thief ", e.thief, " loot ", e.loot, " guard ", e.guard, " at ", e.cell(), " subdued ", e.subdued, " route ", e._route.size(), " dig ", e._dig_cell)
 		if main.result != "":
 			break
+	if OS.get_environment("BOT_MESSAGES") != "":   # every on-screen message, to judge how busy it feels
+		for e in main.message_log:
+			print("  msg %5.0fs  %s" % [e[0], e[1]])
 	print("real time %.1fs" % ((Time.get_ticks_msec() - t0) / 1000.0))
 	quit()
 

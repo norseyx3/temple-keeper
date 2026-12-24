@@ -2080,13 +2080,23 @@ func _tick_advice(delta: float) -> void:
 	_advice_in -= delta
 	if _advice_in > 0.0:
 		return
-	_advice_in = 15.0
+	_advice_in = 30.0
 	var now: float = stats["time"]
+	var gap := 0.0
+	for t in _advice_given.values():
+		gap = maxf(gap, float(t))
+	if now - gap < 90.0:   # calmer (v0.4.325): one tip every 90 seconds at most
+		return
 	for tip in advice():
-		if now - float(_advice_given.get(tip, -1000.0)) >= 120.0:   # each tip at most every 2 minutes
-			_advice_given[tip] = now
+		var key := _advice_key(tip)   # "3 follower(s) can't train" and "2 follower(s)..." are the same tip
+		if now - float(_advice_given.get(key, -1000.0)) >= 300.0:   # each tip at most every 5 minutes
+			_advice_given[key] = now
 			announce("Advisor: " + tip, Color(0.85, 0.8, 1.0))
 			return   # one tip at a time
+
+func _advice_key(tip: String) -> String:
+	var r := RegEx.create_from_string("[0-9]+")
+	return r.sub(tip, "#", true)
 
 func current_objective() -> String:
 	for i in OBJECTIVES.size():
@@ -2127,7 +2137,7 @@ func on_subdued(e: Enemy) -> void:
 	announce("A %s is down. Acolytes will carry it to the Penitentiary." % e.kind_name(), Color(0.8, 0.8, 0.95))
 
 func captive_lost(e: Enemy) -> void:
-	announce("A captive %s died before reaching a cell." % e.kind_name(), Color(0.8, 0.6, 0.6))
+	note("A captive %s died before reaching a cell." % e.kind_name(), Color(0.8, 0.6, 0.6))
 
 # ---------- spoils of war (v0.4.118) ----------
 
