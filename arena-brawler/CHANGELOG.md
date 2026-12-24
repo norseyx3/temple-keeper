@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.46.0 (2026-12-24 14:14 UTC): Something to cheer about
+- Every swing now leaves a drawn sweep behind the weapon: thick where it is, thin where it came from, running the way that blow runs. Stabs and hammer blows drive a wave outward.
+- Shots flash in their own colour as they leave the hand. When they miss they drop and fade; when they strike stone they glance off it.
+- Sparks are real little stars now instead of thin crosses.
+- The people in the stands are people: heads, hair, clothes and arms, which they throw up when somebody falls or an ultimate goes off.
+
 ## v0.45.0 (2026-12-24 14:00 UTC): Clouds and stars
 - Ultimates: the last blocky pieces are gone. Thor's and Zeus's clouds are round and their bolts are bolts, Ah Puch's ribs and skull, Zurvan's lamps, Fafnir's venom and the witches are smooth, and Nut now arches over the arena as one body full of stars.
 - The mark a blow leaves (star, cut, claws, teeth, petals, splash and so on) has smooth sides, a hot middle and a dark edge, so it stands out on every floor.

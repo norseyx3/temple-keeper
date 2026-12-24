@@ -137,7 +137,9 @@ func _shots(k: float, dt: float) -> void:
 	for s in sim.shots:
 		var n: Node3D = shots.get(s.id)
 		if n == null:
-			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look))
+			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look)); n.set_meta("look", s.look); n.set_meta("born", Time.get_ticks_msec()); n.set_meta("way", s.dir)
+			if sim.bodies.any(func(o): return o.alive and o.team == s.team and o.pos.distance_to(s.pos) < 1.8) and (me < 0 or kin(s.team) or lit(s.pos, 0.4)): Fx.pop(self, v3(s.pos, 0.95), Fx.tint(s.look), 0.9)   # it leaves the hand with a flash
+		var age := (Time.get_ticks_msec() - int(n.get_meta("born"))) / 1000.0; n.scale = Vector3.ONE * minf(1.0, 0.35 + age * 8.0); n.set_meta("way", s.dir)   # and grows out of it
 		if n.get_meta("team", -1) != s.team:   # new, or thrown back at them
 			for x in n.get_children(): if x != n.get_child(0): x.queue_free()
 			var c := team_col(s.team); n.set_meta("team", s.team); Fx.outline(n.get_child(0), c); n.add_child(Fx.streak(c, maxf(s.rad, 0.24), 1.7 if kin(s.team) else 2.4))
@@ -148,6 +150,11 @@ func _shots(k: float, dt: float) -> void:
 		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: (n.get_child(0) as Node3D).rotation.y += dt * 20.0
 		n.rotation.y = yaw
 		if n.get_child(0) is Summon: n.get_child(0).step(dt, s.id)
+
+func _spent(n: Node3D, go: Vector2) -> void:   # it falls and is gone, without a sound
+	var x := n.get_child(0) as Node3D; if x == null: return
+	x.reparent(self); if x is Summon: x.set_process(false)
+	var t := x.create_tween().set_parallel(); t.tween_property(x, "position", Vector3(x.position.x + go.x, 0.1, x.position.z + go.y), 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_property(x, "scale", x.scale * 0.15, 0.22).set_ease(Tween.EASE_IN); t.chain().tween_callback(x.queue_free)
 
 func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
@@ -297,8 +304,11 @@ func hear(events: Array) -> void:
 			"spar": men[e[1]].model.attack(0.5, "melee")
 			"pop":
 				if shots.has(e[1]) and shots[e[1]].visible:
-					var x: Node = shots[e[1]].get_child(0)
-					if not x is Summon or not Summon.bite(self, x.kind, shots[e[1]].position): Fx.spark(self, shots[e[1]].position, Fx.LOOK_COL.get("arrow"))
+					var n: Node3D = shots[e[1]]; var x: Node = n.get_child(0); var way: Vector2 = n.get_meta("way"); var look: String = n.get_meta("look")
+					if not x is Summon or not Summon.bite(self, x.kind, n.position):
+						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): Fx.spark(self, n.position, Fx.tint(look))
+						elif sim.map.solid(e[2] + way * 0.5, 0.1): Fx.pop(self, n.position + v3(way, 0.0) * 0.2, Fx.tint(look), 1.3); Fx.spark(self, n.position, Fx.tint(look)); _spent(n, -way * 0.9)   # it glances off the stone
+						else: _spent(n, way * 0.8)   # its strength is gone
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])
 			"quit":
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])

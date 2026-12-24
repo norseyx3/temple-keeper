@@ -36,9 +36,9 @@ func _ready() -> void:
 			"use":   # use:hero:slot:seconds after : one ability against three foes close by
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true
-				for b in s.bodies: b.hp = b.max_hp * 0.7 if b.team == 0 and b.id else b.hp; b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(5.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 2.4, b.id * 0.6)); b.was = b.pos
+				for b in s.bodies: b.hp = b.max_hp * 0.7 if b.team == 0 and b.id else b.hp; b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(2.0 if a[2] == "m1" and Chains.fights(a[1]) else 5.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 2.4, b.id * 0.6)); b.was = b.pos
 				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
-				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
+				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; me.cmd.hold = 1 if a[2] == "m1" else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"beasts":   # everything that runs, as it runs
 				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); for q in v.get_children(): if q is WorldEnvironment: q.environment.background_mode = Environment.BG_COLOR; q.environment.background_color = Color(0.36, 0.43, 0.58)
@@ -61,6 +61,18 @@ func _ready() -> void:
 				s.bodies[0].pos = s.orb.pos + Vector2(-2.2, 0.8); s.bodies[0].face = Vector2(1, -0.3).normalized(); s.bodies[0].cmd.aim = s.orb.pos; s.bodies[0].was = s.bodies[0].pos; main.set_physics_process(false); main.view.focus = View.v3(s.orb.pos); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(8)
 				for k in int(a[1]): s.hit_orb(s.bodies[0], 14.0); await wait(4)
 				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
+			"stands":   # stands:map:cheer : the people who watch
+				Settings.map = a[1]; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var ar: ArenaView = main.view.arena; var m := ar.crowd.multimesh; var far := Vector3.ZERO
+				for k in m.instance_count: if m.get_instance_transform(k).origin.z < far.z and absf(m.get_instance_transform(k).origin.x) < 9.0: far = m.get_instance_transform(k).origin
+				var cam: Camera3D = main.view.cam; cam.position = far + Vector3(1.5, 2.5, 13.0); cam.look_at(far + Vector3(1.5, -0.6, 0)); cam.fov = 34.0
+				for k in 20: ar.cheer = float(a[2]); await wait(1)
+			"arcs":   # the sweep a swing leaves: each way it can run, at five moments
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); v.add_child(Fx.block(Vector3(40, 0.1, 40), Color(0.55, 0.53, 0.5), Vector3(0, -0.6, 0)))
+				var ts := [0.15, 0.35, 0.55, 0.75, 0.95]
+				for r in 4: for k in 5:
+					var was := v.get_child_count(); Fx.arc(v, Vector3((k - 2) * 5.4, 0, r * 3.4 - 3.6), 0.0, 2.8, 100.0 if r != 2 else 45.0, [Color(1, 0.97, 0.88), Color(0.45, 0.75, 1), Color(1, 0.5, 0.4), Color(0.5, 1, 0.6)][r], 90.0, [1, -1, 2, 3][r]); (v.get_child(was) as MeshInstance3D).material_override.set_meta("t", ts[k])
+				await wait(2); for x in v.get_children(): if x is MeshInstance3D and x.material_override is ShaderMaterial and x.material_override.has_meta("t"): var y := x.duplicate() as MeshInstance3D; y.material_override = x.material_override.duplicate(); y.material_override.set_shader_parameter("t", x.material_override.get_meta("t")); x.visible = false; v.add_child(y)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 16, 9.5); c.look_at(Vector3(0, 0, 0.6)); c.fov = 46.0; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_arcs.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"chain":   # chain:hero : every blow of the chain, drawn back and landing, in one row
 				Settings.map = "olympus"; main.begin(a[1], true); await wait(4); main.set_physics_process(false); main.hud.visible = false; var s: Sim = main.sim; var b: Body = s.bodies[0]; b.pos = s.map.orb + Vector2(0.8, 5.0); b.was = b.pos; s.bodies[1].pos = b.pos + Vector2(-2.0, 1.2); s.bodies[1].was = s.bodies[1].pos
 				main.view.still = true; main.view.fog.visible = false; var cam: Camera3D = main.view.cam; cam.position = View.v3(b.pos) + Vector3(-1.0, 6.6, 7.4); cam.look_at(View.v3(b.pos) + Vector3(-0.5, 0.9, 0)); cam.fov = 42.0
@@ -68,6 +80,7 @@ func _ready() -> void:
 				for k in 400:
 					b.cmd.aim = s.bodies[1].pos; b.cmd.hold = 1; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
 					var t: float = b.cast.t / b.cast.all if b.cast else 0.0; var snap := (was_t > 0.45 and t <= 0.45 and b.cast) or (was_t > 0.0 and not b.cast); was_t = t if b.cast else -1.0
+					if snap: for _q in 3: await get_tree().process_frame
 					if snap: RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; RenderingServer.render_loop_enabled = false; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i((im.get_width() - 400) / 2, (im.get_height() - 400) / 2, 400, 400), Vector2i(at_ * 400, 0)); at_ += 1
 					if at_ >= n * 2: break
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_chain_%s.png" % [out, i, a[1]]); i += 1; continue

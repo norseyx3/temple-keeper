@@ -376,15 +376,19 @@ static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
 
 # --- particles ---
-static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13, pic := "fx_spark") -> void:
+static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13, pic := "fx_star") -> void:
 	if off: return
-	var p := Effect.burst(pic, c, maxi(4, int(n * 0.6)), speed, size * 2.7, 0.55)
+	var p := Effect.burst(pic, c, maxi(4, int(n * 0.6)), speed, size * 3.6, 0.55)
 	p.emitting = false; p.local_coords = true; m.add_child(p); p.global_position = at; p.restart()   # or the first grains fly from the middle of the arena
 	p.finished.connect(p.queue_free)
 static func puff(m: Node3D, at: Vector3, r: float, c: Color, n := 6) -> void:   # dust thrown up, that swells and is gone
 	if off: return
 	var p := Effect.smoke(clampf(r * 0.75, 0.5, 1.5), Color(c, 0.75), n); p.emitting = false; p.local_coords = true; p.direction = Vector3.RIGHT; p.flatness = 0.8; p.spread = 180.0; p.lifetime = 0.6
 	p.initial_velocity_min = r * 0.8; p.initial_velocity_max = r * 2.0; p.damping_min = r * 1.5; p.damping_max = r * 2.5; m.add_child(p); p.global_position = at; p.restart(); p.finished.connect(p.queue_free)
+static func tint(look: String) -> Color: return LOOK_COL.get(look, Color(1, 0.92, 0.7))
+static func pop(m: Node3D, at: Vector3, c: Color, r: float) -> void:   # a small bright flash
+	if off: return
+	var hit := Effect.one("fx_flash", Vector2.ONE * 1.6, c.lightened(0.3)); m.add_child(hit); hit.global_position = at; hit.scale = Vector3.ONE * r * 0.35; _fade(hit, 0.13, Vector3.ONE * r)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	burst(m, at, c, n, speed, 0.13, "fx_petal"); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.1, "fx_petal")
@@ -392,7 +396,7 @@ static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	burst(m, at, c, 12, r * 3.0, 0.14); puff(m, at, r * 0.8, c.lerp(Color(0.85, 0.82, 0.8), 0.55), 5)
-	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); m.add_child(hit); hit.global_position = at + Vector3.UP * 0.3; hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
+	var hit := Effect.one("fx_flash", Vector2.ONE * 2.0, c); m.add_child(hit); hit.global_position = at + Vector3.UP * 0.3; hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
 static func fire() -> CPUParticles3D: return Effect.fire(1.0)
 static func fire_col(p: CPUParticles3D, c: Color) -> void: Effect.paint(p, c)
 static func vapour(r: float, c: Color, thin := 0.0) -> Node3D:
@@ -525,17 +529,21 @@ static func trail(f: Fighter, secs: float, c: Color) -> void:
 # --- made for the arena ---
 const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0; uniform int way = 1;
-void fragment(){ float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : way == 2 ? (UV.y - 0.2) * 1.1 : abs(UV.x - 0.5) * 2.0; float cut = clamp(u, 0.0, 0.999); float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
+float soft(float x){ return clamp(x / max(fwidth(x), 0.0001) + 0.5, 0.0, 1.0); }
+void fragment(){ float side = abs(UV.x - 0.5) * 2.0; float head = t * 1.75; float far; float wide; float dim = 1.0;
+ if (way == 2) { float v = UV.y * 0.8 + 0.2 * side * side; float back = min(head, 0.97) - v; float w = 0.42 * (1.0 - side * side); far = back; wide = w; }   // a wave driven outward
+ else { float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side; float back = head - u; float k = clamp(back / 0.95, 0.0, 1.0); wide = 0.62 * pow(1.0 - k, 0.75) * smoothstep(0.0, 0.16, back) * smoothstep(0.0, 0.12, way == 3 ? 1.0 : u + 0.03) * step(0.0, back); far = 0.97 - UV.y; }   // a crescent, thick behind the weapon, thin where it began
+ float go = 1.0 - smoothstep(0.62, 1.1, t); wide *= mix(0.35, 1.0, go);
+ float in_ = soft(far) * soft(wide - far) * step(0.012, wide); float hot = soft(far - wide * 0.1) * soft(wide * 0.42 - far) * in_; float rim = in_ * (1.0 - soft(far - 0.028) * soft(wide - 0.028 - far));
+ float lines = in_ * step(0.6, fract(far * 11.0)) * step(wide * 0.5, far);
+ float floor_ = way == 2 ? step(UV.y, head) : step(way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side, head);
+ ALBEDO = mix(mix(mix(col.rgb, col.rgb * 0.78, lines), vec3(1.0), hot * 0.85), col.rgb * 0.3, rim * 0.7); ALPHA = max(in_ * mix(0.86, 1.0, hot) * mix(0.0, 1.0, min(go * 1.6, 1.0)), floor_ * go * 0.13 * smoothstep(0.0, 0.5, UV.y)) * col.a; }"
 static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1) -> void:   # the sweep of a blow, seen from above
 	if off: return
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 14; var half := deg_to_rad(cone_) * 0.5
-	for i in n:
-		var q := []
-		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:
-			var a: float = half - half * 2.0 * k[0] / n; var r := lerpf(reach * 0.3, reach, k[1]); q.append([Vector3(-sin(a) * r, k[1] * 0.3 - 0.2, -cos(a) * r), Vector2(float(k[0]) / n, k[1])])
-		for k in [[i, 0], [i + 1, 0], [i + 1, 1], [i, 0], [i + 1, 1], [i, 1]]:   # and its outer edge is a low wall
-			var a: float = half - half * 2.0 * k[0] / n; q.append([Vector3(-sin(a) * reach, 0.1 + k[1] * 0.5, -cos(a) * reach), Vector2(float(k[0]) / n, 0.9 - k[1] * 0.55)])
-		for v in q: st.set_uv(v[1]); st.add_vertex(v[0])
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 24; var half := deg_to_rad(cone_) * 0.5
+	for i in n: for j in 5: for k in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
+		var a: float = half - half * 2.0 * k[0] / n; var o: float = k[1] / 5.0; var r := lerpf(reach * 0.3, reach, o)
+		st.set_uv(Vector2(float(k[0]) / n, o)); st.add_vertex(Vector3(-sin(a) * r, o * 0.3 - 0.2, -cos(a) * r))
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
 	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
@@ -543,7 +551,7 @@ static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, 
 static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -> void:   # a staff that is suddenly much longer
 	if off: return
 	var o := Node3D.new(); m.add_child(o); o.position = at; o.rotation.y = yaw
-	o.add_child(block(Vector3(0.2, 0.2, 1.0), Color(0.24, 0.22, 0.3), Vector3(0, 0, -0.5))); o.add_child(block(Vector3(0.3, 0.3, 0.12), c, Vector3(0, 0, -0.94), true)); o.scale = Vector3(1, 1, 0.5)
+	o.add_child(limb([[0, 0, 0, 0.1, 0.1], [0, 0, -0.5, 0.1, 0.1], [0, 0, -0.94, 0.1, 0.1]], Color(0.24, 0.22, 0.3))); o.add_child(limb([[0, 0, -0.9, 0.15, 0.15], [0, 0, -0.95, 0.17, 0.17], [0, 0, -1.0, 0.14, 0.14]], c, true)); o.scale = Vector3(1, 1, 0.5)
 	var tw := o.create_tween(); tw.tween_property(o, "scale:z", reach, 0.07).set_ease(Tween.EASE_OUT); tw.tween_interval(0.06); tw.tween_property(o, "scale:z", 0.3, 0.12); tw.tween_callback(o.queue_free)
 
 const SHAPE := "uniform int shape = 0; uniform float hole = 0.0; uniform float thin = 1.0;

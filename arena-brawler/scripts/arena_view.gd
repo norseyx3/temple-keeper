@@ -24,6 +24,14 @@ var map: MapData
 var th: Dictionary
 var look: Dictionary
 var crowd: MultiMeshInstance3D
+## Somebody in the stands: UV.x says what a point is (0 cloth, 1 skin, 2 hair, 3 hem), UV.y how much it goes with the arms.
+const CROWD := "shader_type spatial; render_mode specular_disabled; uniform float cheer = 0.0; uniform float dim = 1.0; varying vec3 c;
+void vertex(){ vec4 k = INSTANCE_CUSTOM; float beat = TIME * (5.0 + k.y * 4.0) + k.x * 6.28; float h = abs(sin(beat)); float up = clamp(cheer * 1.6 - k.y * 0.5, 0.0, 1.0);
+ if (UV.y > 0.5) { float s = sign(VERTEX.x); vec2 o = vec2(s * 0.19, 0.66); float a = s * (up * (2.35 + 0.3 * sin(beat * 1.7)) + 0.12 * sin(beat * 0.3)); VERTEX.xy = o + mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * (VERTEX.xy - o); }
+ VERTEX.x += 0.05 * VERTEX.y * sin(beat * 0.31); VERTEX.y += h * (0.015 + up * (0.16 + k.y * 0.2));
+ vec3 skin = mix(vec3(0.26, 0.14, 0.09), vec3(0.9, 0.64, 0.46), k.z); vec3 hair = k.w < 0.6 ? vec3(0.035, 0.025, 0.03) : k.w < 0.8 ? vec3(0.16, 0.07, 0.03) : k.w < 0.9 ? vec3(0.5, 0.48, 0.46) : vec3(0.5, 0.28, 0.08);
+ c = UV.x < 0.5 ? COLOR.rgb : UV.x < 1.5 ? skin * dim : UV.x < 2.5 ? hair * dim : COLOR.rgb * 0.45; }
+void fragment(){ ALBEDO = c; ROUGHNESS = 1.0; }"
 var cheer := 0.0
 
 func build(m: MapData) -> void:
@@ -140,6 +148,18 @@ func outline(cells: Array) -> Array:   # each point: where it turns about, which
 			for i in 6: pts.append([c, n1.slerp(n2, i / 5.0), -ROUND if inner else ROUND])
 		loops.append(pts)
 	return loops
+static func _person() -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var up := Vector3.UP
+	_turn(st, Vector3.ZERO, up, [[0.0, 0.0], [0.0, 0.24], [0.1, 0.23]], 0.8, 3, 0); _turn(st, Vector3.ZERO, up, [[0.1, 0.23], [0.4, 0.17], [0.6, 0.2], [0.69, 0.15], [0.74, 0.06]], 0.8, 0, 0)
+	_turn(st, Vector3(0, 0.74, -0.01), up, [[-0.04, 0.07], [0.03, 0.13], [0.14, 0.165], [0.25, 0.14], [0.32, 0.0]], 1.0, 1, 0)
+	_turn(st, Vector3(0, 0.88, 0.03), Vector3(0, 1, 0.45).normalized(), [[-0.05, 0.17], [0.06, 0.182], [0.16, 0.13], [0.21, 0.0]], 1.0, 2, 0)
+	for s: float in [-1.0, 1.0]: var d := Vector3(s * 0.38, -1, -0.12).normalized(); var o := Vector3(s * 0.18, 0.65, 0); _turn(st, o, d, [[-0.05, 0.0], [0.0, 0.075], [0.18, 0.07]], 1.0, 0, 1); _turn(st, o, d, [[0.17, 0.045], [0.34, 0.045], [0.38, 0.062], [0.44, 0.055], [0.47, 0.0]], 1.0, 1, 1)
+	st.index(); st.generate_normals(); return st.commit()
+static func _turn(st: SurfaceTool, at_: Vector3, way: Vector3, line: Array, flat: float, what: int, arm: int) -> void:   # a round thing along `way`: [how far, how wide]
+	var x := way.cross(Vector3.BACK).normalized(); var z := way.cross(x).normalized() * flat; const N := 9; st.set_smooth_group(what + arm * 4)
+	for k in line.size() - 1: for i in N: for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+		var a: float = TAU * (i + q[1]) / N; var j: Array = line[k + q[0]]; st.set_uv(Vector2(what, arm)); st.add_vertex(at_ + way * j[0] + (x * cos(a) + z * sin(a)) * j[1])
+
 static func _sweep(st: SurfaceTool, pts: Array, face: Array, from: int, to: int) -> void:   # the outline drawn from one height of the profile to another
 	var run := 0.0; var n := pts.size()
 	for i in n:
@@ -244,14 +264,12 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 			var p := Vector3(cos(t0) * a, y, sin(t0) * b); var p2 := Vector3(cos(t0 + TAU / n) * a, y, sin(t0 + TAU / n) * b)
 			for k in 3: if rng.randf() < 0.75: at.append(p.lerp(p2, (k + 0.5) / 3.0 + rng.randf_range(-0.06, 0.06)) + Vector3(0, 0, rng.randf_range(-0.3, 0.3)))
 	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.055, 0.055]: _flag(Vector3(cos(t0 + by) * (rx - 0.6), GROUND, sin(t0 + by) * (ry - 0.6)))   # beside the stairs, never on the near side
-	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size() * 2
-	var box := CapsuleMesh.new(); box.radius = 0.25; box.height = 0.86; box.radial_segments = 10; box.rings = 3; mm.mesh = box
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size(); mm.mesh = _person()
 	for i in at.size():
-		var face := Basis(Vector3.UP, atan2(at[i].x, at[i].z)); var c: Color = th.crowd[rng.randi() % 3].darkened(rng.randf() * 0.25 + (0.5 if Settings.calm else 0.0)); var ph := Color(rng.randf(), rng.randf(), 0, 0)
-		mm.set_instance_transform(i * 2, Transform3D(face, at[i] + Vector3.UP * 0.38)); mm.set_instance_color(i * 2, c); mm.set_instance_custom_data(i * 2, ph)
-		mm.set_instance_transform(i * 2 + 1, Transform3D(face.scaled(Vector3(0.74, 0.46, 0.74)), at[i] + Vector3.UP * 0.94)); mm.set_instance_color(i * 2 + 1, [Color(0.82, 0.66, 0.5), Color(0.6, 0.42, 0.3), Color(0.4, 0.28, 0.22)][rng.randi() % 3].darkened(0.5 if Settings.calm else 0.0)); mm.set_instance_custom_data(i * 2 + 1, ph)
+		var c: Color = th.crowd[rng.randi() % 3].lightened(0.12).darkened(rng.randf() * 0.2 + (0.5 if Settings.calm else 0.0)); var tall := rng.randf_range(0.9, 1.12)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, atan2(at[i].x, at[i].z) + rng.randf_range(-0.25, 0.25)).scaled_local(Vector3(1.0, tall, 1.0)), at[i])); mm.set_instance_color(i, c); mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	crowd = MultiMeshInstance3D.new(); crowd.multimesh = mm; var sm := ShaderMaterial.new(); sm.shader = Shader.new(); crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sm.shader.code = "shader_type spatial; render_mode specular_disabled; uniform float cheer = 0.0; varying vec4 c; void vertex(){ c = COLOR; float h = abs(sin(TIME * (5.0 + INSTANCE_CUSTOM.y * 4.0) + INSTANCE_CUSTOM.x * 6.28)); VERTEX.y += h * (0.03 + cheer * (0.35 + INSTANCE_CUSTOM.y * 0.4)); } void fragment(){ ALBEDO = c.rgb; ROUGHNESS = 1.0; }"
+	sm.shader.code = CROWD; sm.set_shader_parameter("dim", 0.5 if Settings.calm else 1.0)
 	crowd.material_override = sm; add_child(crowd)
 
 const CLOTH := "shader_type spatial; render_mode cull_disabled, specular_disabled; uniform vec4 col : source_color; uniform vec4 trim : source_color;
