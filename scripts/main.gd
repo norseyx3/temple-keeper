@@ -1827,10 +1827,14 @@ var _death_lines := {}   # kind name -> [last death line, time], so a bloodbath 
 func _calm_ok() -> bool:
 	if float(stats.get("time", 0.0)) - _last_event_t < Config.EVENT_GAP:
 		return false
+	return not raiders_inside()
+
+## True while live raiders stand on your claimed floor (prisoners don't count).
+func raiders_inside() -> bool:
 	for e in enemies:
 		if is_instance_valid(e) and not e.dead and not e.subdued and map.room_at(e.cell()) != Rooms.PRISON and map.get_tile(e.cell()) in [Tiles.CLAIMED, Tiles.THRONE]:
-			return false
-	return true
+			return true
+	return false
 
 func _mark_event() -> void:
 	_last_event_t = float(stats.get("time", 0.0))
@@ -2606,7 +2610,7 @@ var _payday_report := 0.0
 ## Treasury to collect their wages, paid on arrival (or after WAGE_WALK_TIME wherever they are).
 ## walk = false pays everyone on the spot (no Treasury, or tests).
 func payday(walk := true) -> void:
-	if walk and map.room_count(Rooms.TREASURY) > 0 and not followers.is_empty():
+	if walk and map.room_count(Rooms.TREASURY) > 0 and not followers.is_empty() and not raiders_inside():   # mid-raid: paid on the spot, so nobody leaves the fight (v0.4.337)
 		_payday_unpaid = 0
 		_payday_report = Config.WAGE_WALK_TIME + 1.0
 		for f in followers:
@@ -2638,12 +2642,17 @@ func collect_wage(f: Follower) -> void:
 		_payday_unpaid += 1
 	elif not f.dead:
 		Effects.pop(self, f.position + Vector3(0, 1.5, 0), "-%d" % f.wage(), Color(1.0, 0.82, 0.3))
+		Sfx.at("gold", f.position, -10.0)   # the clink of a coin handed over (v0.4.337)
 	f.pay(ok)
 
 func _tick_payday_report(delta: float) -> void:
 	if _payday_report <= 0.0:
 		return
 	_payday_report -= delta
+	if raiders_inside():   # raiders broke in mid-queue: pay everyone where they stand and let them fight
+		for f in followers.duplicate():
+			if is_instance_valid(f) and f.wage_due > 0.0:
+				collect_wage(f)
 	if _payday_report <= 0.0:
 		if _payday_unpaid > 0:
 			announce(Gods.line("unpaid", [count_of(_payday_unpaid, "follower")]), Color(1.0, 0.5, 0.3))
