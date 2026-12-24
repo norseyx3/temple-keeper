@@ -108,9 +108,9 @@ func _room() -> void:
 	else: side.add_child(Look.label("The host starts the match.", 20, Look.CREAM))
 	side.add_child(Look.button("Change hero", func(): main.pick = mine.hero; main.picking = main.lobby_pick; main.select(), 20, 380))
 	side.add_child(Look.button("Switch sides", _switch.bind(mine), 20, 380))
-	var ids: Array = [""] + (Maps.KOTH if net.rules.mode == "koth" else Maps.FLASH)
+	var ids: Array = [""] + Maps.of(net.rules.mode)
 	var opts := [
-		["Mode: " + Match.RULES[net.rules.mode].name, func(): net.rules.mode = "flash" if net.rules.mode == "koth" else "koth"; net.rules.map = ""],
+		["Mode: " + Match.RULES[net.rules.mode].name, func(): net.rules.mode = {"koth": "flash", "flash": "siege"}.get(net.rules.mode, "koth"); net.rules.map = ""],
 		["Map: " + ("Any" if net.rules.map == "" else String(Maps.ALL[net.rules.map].name).trim_prefix("The ")), func(): net.rules.map = ids[(ids.find(net.rules.map) + 1) % ids.size()]],
 		["Bots: " + ["Easy", "Normal", "Hard"][net.rules.diff], func(): net.rules.diff = (net.rules.diff + 1) % 3]]
 	for o in opts:

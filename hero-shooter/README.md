@@ -21,7 +21,7 @@ A first-person hero shooter in the Temple Keeper world: gods, heroes and monster
 
 Every key can be changed in Options. A controller works too: sticks to move and aim, RT and LT to attack, LB, RB and Y for abilities, A to jump, X to reload, pressing the right stick for melee, B to ping, up on the pad to change hero, Start to pause.
 
-**King of the Hill:** one altar, hold it to 100%, best of three rounds. **Flashpoint:** five altars, one lit at a time, first side to win three.
+**King of the Hill:** one altar, hold it to 100%, best of three rounds. **Flashpoint:** five altars, one lit at a time, first side to win three. **Siege:** one side attacks two altars in order while the other defends, then they change places; whoever gets further wins. It has its own map, The Black Road into Xibalba.
 
 **Play with friends:** one person picks Host a match. Friends on the same network see it in their list; others type the host's address, which works if the host's router sends UDP port 24545 to their computer, or if you share a private network such as Tailscale. Everyone needs the same version. Windows may ask the host to allow Agon through the firewall.
 

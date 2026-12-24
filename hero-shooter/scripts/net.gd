@@ -385,7 +385,7 @@ func _show(few: Array) -> void:
 func _snap() -> PackedByteArray:
 	var s := StreamPeerBuffer.new()
 	s.put_u32(tick)
-	s.put_u8(m.state); s.put_u8(int(m.open) | int(m.overtime) << 1); s.put_float(m.clock); s.put_float(m.total); s.put_half(m.unlock); s.put_u8(m.point)
+	s.put_u8(m.state); s.put_u8(int(m.open) | int(m.overtime) << 1 | m.attack << 2); s.put_float(m.clock); s.put_float(m.total); s.put_half(m.unlock); s.put_u8(m.point)
 	s.put_8(m.owner_team); s.put_8(m.taking); s.put_8(m.busy); s.put_half(m.take); s.put_half(m.score[0]); s.put_half(m.score[1]); s.put_half(m.fuse); s.put_u8(m.wins[0]); s.put_u8(m.wins[1]); s.put_u8(m.round_no)
 	for f in m.fighters:
 		var mask := 0
@@ -434,7 +434,7 @@ func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 func _read(b: PackedByteArray) -> int:   # where everybody is and how the match stands
 	var s := StreamPeerBuffer.new(); s.data_array = b
 	var t := s.get_u32()
-	m.state = s.get_u8(); var fl := s.get_u8(); m.open = fl & 1; m.overtime = fl & 2 != 0; m.clock = s.get_float(); m.total = s.get_float(); m.unlock = s.get_half(); m.point = mini(s.get_u8(), m.arena.points.size() - 1)
+	m.state = s.get_u8(); var fl := s.get_u8(); m.open = fl & 1; m.overtime = fl & 2 != 0; m.attack = int(fl & 4 != 0); m.clock = s.get_float(); m.total = s.get_float(); m.unlock = s.get_half(); m.point = mini(s.get_u8(), m.arena.points.size() - 1)
 	m.owner_team = s.get_8(); m.taking = s.get_8(); m.busy = s.get_8(); m.take = s.get_half(); m.score = [s.get_half(), s.get_half()]; m.fuse = s.get_half(); m.wins = [s.get_u8(), s.get_u8()]; m.round_no = s.get_u8()
 	var where := []
 	m.on = [0, 0]

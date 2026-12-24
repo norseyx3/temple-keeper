@@ -43,7 +43,7 @@ func setup(who: Fighter, diff: int) -> void:
 func eyes() -> Vector3: return f.head_pos()
 
 func _physics_process(dt: float) -> void:
-	if not f.alive: foe = null; way = PackedVector3Array(); return
+	if not f.alive: foe = null; way = PackedVector3Array(); way_for = -1; return
 	think -= dt
 	if think <= 0.0:
 		think = 0.18 + rng.randf() * 0.08
@@ -119,6 +119,7 @@ func _choose() -> void:
 		gather += think; goal = f.global_position; return
 	if far < 12.0 or up >= 4: gather = 0.0
 	goal = post
+	if m.mode == "siege" and _siege(at, far): return
 	match f.d.role:
 		"Support":   # stay behind whoever leads
 			var lead: Fighter = null; var close := 999.0
@@ -136,6 +137,27 @@ func _choose() -> void:
 				if perch != Vector3.INF: goal = perch
 				elif m.on[f.team] >= 2 and foe == null: goal = at + (post - at).normalized() * 9.0
 
+var way_in: Array = []           # siege: the corners of the way this attacker has picked, or the place this defender holds
+var way_for := -1
+func _siege(at: Vector3, far: float) -> bool:
+	var key := m.point * 4 + m.attack * 2 + int(f.team == m.attack) + m.round_no * 16
+	if way_for != key or not f.alive: way_for = key; _pick_way()
+	if f.team == m.attack:   # go round by the way chosen, then on to the altar
+		while way_in and (((way_in[0] - f.global_position) * Vector3(1, 0, 1)).length() < 3.5 or way_in[0].distance_to(at) > far + 14.0): way_in.pop_front()
+		if way_in and far > 9.0: goal = way_in[0]; return true
+		return false
+	if way_in and m.on[m.attack] == 0 and (foe == null or far < 24.0) and not (f.d.role == "Support" and hurt_friend): goal = way_in[0]; return true   # hold the way in until somebody gets past
+	return false
+func _pick_way() -> void:
+	way_in = []
+	if f.team == m.attack:
+		var all: Array = m.arena.info.ways[m.point]
+		var pick := 0 if f.d.role != "Damage" or rng.randf() < 0.4 else rng.randi_range(1, all.size() - 1)   # the tank and the healers take the gate, the others often go round
+		for c in all[pick]: way_in.append(m.arena.floor_at(m.arena.pos(c[0], c[1], 4.5)))
+	else:
+		var all: Array = m.arena.info.hold[m.point]; var i := m.slot_of(f) % all.size()
+		way_in = [m.arena.floor_at(m.arena.pos(all[i][0], all[i][1], 4.5))]
+
 func _steer(dt: float) -> void:
 	var c := f.cmd
 	c.move = Vector2.ZERO; c.jump = false
@@ -148,6 +170,8 @@ func _steer(dt: float) -> void:
 	while wi < way.size() and (way[wi] - f.global_position).slide(Vector3.UP).length() < 0.8: wi += 1
 	if wi < way.size() and f.global_position.distance_to(goal) > 1.2:
 		dir = ((way[wi] - f.global_position) * Vector3(1, 0, 1)).normalized()
+	if f.global_position.y > goal.y + 4.0 and (wi >= way.size() or f.global_position.distance_to(way[0]) > 3.0):   # up on a gate or a wall, where no path goes: step off towards the altar
+		dir = ((m.arena.points[m.point] - f.global_position) * Vector3(1, 0, 1)).normalized()
 	# in a fight: keep the right distance and weave
 	strafe_t -= dt
 	if strafe_t <= 0.0: strafe_t = rng.randf_range(0.5, 1.4); strafe = -strafe if rng.randf() < 0.75 else 0.0

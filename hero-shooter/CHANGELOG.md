@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.18.0 (2026-12-24 07:12 UTC): The Black Road
+- New mode, Siege: your side attacks two altars, one after the other, while the other side defends. Then you change places. Whoever gets further wins
+- New map for it, The Black Road: the way down into Xibalba. A stone monster's open mouth is the gate, with a tunnel route and a high route around it, a river of scorpions, a river of blood, and the lords' pyramid at the end
+- Attackers have 3 minutes for the first altar and get 2 more when it falls. Every third of an altar you take stays taken
+- After the first altar falls, attackers start from a room further in.
+- Siege is on the main menu, and in the modes you can pick when playing with friends
+- Bots attack by the gate and by both side routes, and defenders guard each way in
+- Bots that end up on top of a gate or a wall now find their way down
+
 ## v0.17.0 (2026-12-24 06:55 UTC): Worth the wait
 - **All 32 ultimates are stronger**, most of them clearly: more damage, more healing, wider, or longer stuns. They cost the same. For example, Earthshaker reaches 14 m and hits for 150 instead of 110, Return of Spring mends 200 instead of 120 and brings the fallen back at 80% health, and Cerberus is a third bigger and hits for 200.
 - **An ultimate is now a moment.** A pillar of light rises from the caster, slabs break out of the ground, and the ultimate's sign stands over their head as a great block shape (red for foes). You feel a deep boom through the floor.

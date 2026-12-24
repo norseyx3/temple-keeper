@@ -22,8 +22,10 @@ const TAKE := [8.0, 5.0, 4.0]    # seconds to take an altar with 1, 2, 3+ fighte
 const RULES := {
 	"koth": {"name": "King of the Hill", "goal": 2, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 1.2, "quick": 1.0, "text": "One altar. Hold it to 100%. Win two rounds."},
 	"flash": {"name": "Flashpoint", "goal": 3, "ready": 10.0, "unlock": 15.0, "rate": 1.0 / 0.7, "quick": 1.5, "text": "Five altars, one lit at a time. Win three of them."},
+	"siege": {"name": "Siege", "goal": 2, "ready": 20.0, "unlock": 180.0, "rate": 0.0, "quick": 0.3, "text": "Attack two altars in turn while the others defend. Then change sides."},
 	"range": {"name": "Practice range", "goal": 1, "ready": 0.5, "unlock": 1e9, "rate": 0.0, "quick": 1.0, "text": "Try any hero on any dummy. Instant ultimates, no cooldowns, your rules."},
 }
+const MORE := 120.0               # seconds won by taking the first altar of a siege
 const FUSE := 3.0                # how long an empty altar survives in overtime
 
 var mode := "koth"
@@ -49,6 +51,8 @@ var take := 0.0                  # 0..1
 var busy := -1                   # 0/1 = being taken by, 2 = contested, -1 = quiet
 var score := [0.0, 0.0]          # percent held
 var overtime := false
+var attack := 0                  # siege: whose turn it is to attack
+var spare := [0.0, 0.0]          # siege: seconds left when a side took everything
 var fuse := FUSE
 var on := [0, 0]
 var difficulty := 1
@@ -63,6 +67,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 	difficulty = diff; mode = which; rules = RULES[mode]
 	rng.randomize()
 	if map != "": maps = [map]
+	elif mode == "siege": maps = [Maps.SIEGE[rng.randi() % Maps.SIEGE.size()]]
 	elif mode == "koth": maps = Maps.KOTH.duplicate(); maps.shuffle()
 	elif mode == "range": maps = ["training"]
 	else: maps = [Maps.FLASH[rng.randi() % Maps.FLASH.size()]]
@@ -83,6 +88,7 @@ func start(roster: Array, my_index := -1, diff := 1, which := "koth", map := "")
 	if mode == "range" and me: _open_range()
 	_place_all()
 	arena.light(point, -1, false)
+	if mode == "siege" and not remote: _turn_round(attack)
 
 func _enter(id: String) -> void:   # build an arena, clearing the last one away
 	if arena: arena.queue_free()
@@ -166,10 +172,13 @@ func _physics_process(dt: float) -> void:
 			if clock >= rules.ready:
 				state = PLAY; clock = 0.0; unlock = rules.unlock
 				if mode == "range": return
+				if mode == "siege":
+					open = true; arena.light(point, 1 - attack, true); notice.emit("The gates are open. %s attacks %s" % [TEAM_NAMES[attack], arena.point_name(point).replace("The ", "the ")], attack); cue("horn"); return
 				notice.emit("The gates are open. The altar lights in %d." % int(rules.unlock), -1)
 				cue("horn")
 		PLAY:
-			if not open:
+			if mode == "siege": _siege(dt)
+			elif not open:
 				unlock -= dt
 				if unlock <= 0.0:
 					open = true
@@ -182,6 +191,10 @@ func _physics_process(dt: float) -> void:
 			if clock >= 5.0:
 				state = READY; clock = 0.0
 				round_no += 1
+				if mode == "siege":
+					for f in fighters: f.faith = 0.0
+					point = arena.first; _turn_round(1 - attack); _place_all()
+					notice.emit("%s attacks now" % TEAM_NAMES[attack], attack); return
 				if maps.size() > 1: _enter(maps[round_no % maps.size()])
 				_reset_altar()
 				_place_all()
@@ -191,11 +204,56 @@ func _reset_altar() -> void:
 	open = false; owner_team = -1; taking = -1; take = 0.0; busy = -1; score = [0.0, 0.0]; overtime = false; fuse = FUSE; unlock = rules.unlock
 	arena.light(point, -1, false)
 
-func _altar(dt: float) -> void:
+func _count_on(dt: float) -> void:
 	on = [0, 0]
 	for f in fighters:
 		if f.alive and arena.on_point(f.global_position, point) and not f.has("stone") and not f.has("hidden"):
 			on[f.team] += 1; f.stats.point += dt
+
+# --- siege: two altars taken in order. A taken third is kept. Both sides attack once; whoever gets further wins
+func _turn_round(team: int) -> void:
+	attack = team; open = false; owner_team = 1 - team; taking = team; take = 0.0; busy = -1; overtime = false; fuse = FUSE; unlock = rules.unlock
+	for i in arena.points.size(): arena.light(i, -1, false)
+
+func _siege(dt: float) -> void:
+	_count_on(dt)
+	var a: int = on[attack]; var d: int = on[1 - attack]; busy = -1; unlock = maxf(0.0, unlock - dt)
+	if a > 0 and d > 0: busy = 2
+	elif a > 0: busy = attack; take += dt * rules.quick / TAKE[mini(a, 3) - 1]
+	else: take = maxf(floorf(take * 3.0 + 0.001) / 3.0, take - dt * 0.06)
+	score[attack] = minf(take, 1.0) * 100.0
+	if take >= 1.0: _gate_falls(); return
+	if round_no > 0 and _ahead(): finish(attack); return
+	if unlock > 0.0: overtime = false; fuse = FUSE; return
+	if a > 0:
+		if not overtime: overtime = true; notice.emit("Overtime!", -1); cue("horn")
+		fuse = FUSE
+	else: fuse = fuse - dt if overtime else 0.0
+	if fuse <= 0.0: _siege_over()
+
+func _ahead() -> bool:   # the second side to attack has already got further than the first did
+	var o := 1 - attack
+	return wins[attack] > wins[o] or wins[attack] == wins[o] and wins[o] < 2 and score[attack] > maxf(33.0, score[o] + 0.5)   # never on a mere touch
+
+func _gate_falls() -> void:
+	wins[attack] += 1; cue("taken", attack); round_won.emit(attack)
+	for f in fighters: if f.team == attack and f.alive and arena.on_point(f.global_position, point): f.gain_faith(120)
+	if wins[attack] >= 2: spare[attack] = unlock; score[attack] = 100.0; notice.emit("%s has taken everything" % TEAM_NAMES[attack], attack); _siege_over(); return
+	arena.light(point, attack, false); point = 1; take = 0.0; score[attack] = 0.0; overtime = false; fuse = FUSE; unlock += MORE
+	arena.light(point, 1 - attack, true)
+	notice.emit("The first altar has fallen. Next: %s" % arena.point_name(point).replace("The ", "the "), attack)
+	if round_no > 0 and _ahead(): finish(attack)
+
+func _siege_over() -> void:
+	if round_no == 0: notice.emit("The sides change places", -1); state = BREAK; clock = 0.0; cue("horn"); return
+	var o := 1 - attack
+	var a := [wins[attack], score[attack] if wins[attack] < 2 else 0.0, spare[attack], _falls(attack)]; var b := [wins[o], score[o] if wins[o] < 2 else 0.0, spare[o], _falls(o)]   # altars, then ground gained, then time to spare, then foes felled
+	for i in 4: if absf(a[i] - b[i]) > 0.5: finish(attack if a[i] > b[i] else o); return
+	finish(o)
+func _falls(team: int) -> int: return fighters.reduce(func(s, f): return s + (f.stats.kills if f.team == team else 0), 0)
+
+func _altar(dt: float) -> void:
+	_count_on(dt)
 	busy = -1
 	if on[0] > 0 and on[1] > 0: busy = 2
 	elif on[0] + on[1] > 0:
@@ -331,7 +389,7 @@ func finish(t: int) -> void:
 	ended.emit(t)
 
 func on_death(f: Fighter, killer, info: Dictionary) -> void:
-	f.respawn_in = RESPAWN
+	f.respawn_in = RESPAWN if mode != "siege" else (9.0 if f.team == attack else [5.0, 7.0][point])   # defenders of the first altar have the longest walk
 	var best = killer if killer is Fighter and killer != f else null
 	if best == null:   # fell: credit whoever hurt them last
 		for a in f.assists:

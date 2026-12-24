@@ -38,6 +38,7 @@ func build(m: Match, which: String) -> void:
 	for r in rows:
 		for c in cols: h[Vector2i(c, r)] = _corners(c, r)
 	_scan()
+	if info.mode == "siege": points.reverse(); first = 0   # drawn from the defenders' end, taken from the other
 	_mesh()
 	_props()
 	_light()
@@ -110,6 +111,7 @@ func _scan() -> void:
 
 # --- where teams come from: each side takes one of the two rooms nearest the lit altar
 func room_for(team: int, point: int) -> int:
+	if match_.mode == "siege": return 0 if team != match_.attack else (2 if point == 0 else 1)   # defenders at the far end; attackers move up once the first altar falls
 	if room_mid.size() == 2: return 0 if (room_mid[0].z > 0) == (team == 0) else 1
 	var order := range(room_mid.size())
 	order.sort_custom(func(a, b): return room_mid[a].distance_to(points[point]) + a * 0.01 < room_mid[b].distance_to(points[point]) + b * 0.01)
@@ -147,6 +149,7 @@ func in_room(p: Vector3, k: int) -> bool:
 func in_spawn(p: Vector3, team: int) -> bool: return in_room(p, room_for(team, match_.point))
 
 func guard_spawns(f: Fighter, dt: float) -> void:
+	if match_.state == Match.READY and match_.mode == "siege" and f.team != match_.attack: return   # defenders may take up their places
 	if match_.state == Match.READY:   # the gates are shut: stay in the room
 		var c := cell(f.global_position)
 		if at(c.x, c.y) != "S":
@@ -291,7 +294,7 @@ func _mesh() -> void:
 			if ch == "~":
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
-				add.call("water%d" % ward(c, r) if info.has("rivers") else "water", w, uv, n, 1.0, false, false)
+				add.call("water%d" % (ward(c, r) if info.has("rivers") else (0 if r >= info.flows[0][0] else 1)) if info.has("rivers") or info.has("flows") else "water", w, uv, n, 1.0, false, false)
 			else: add.call(top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)), q, uv, n, 1.0)
 			# sides wherever a neighbour is lower
 			var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
@@ -312,7 +315,7 @@ func _mesh() -> void:
 		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 		if theme.has("tint"): m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
 		if n.begins_with("water"):
-			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else info.rivers[int(n.trim_prefix("water"))], 0.82)
+			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]), 0.82)
 			if n != "water": m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = 0.25
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 0.3
 		m.vertex_color_use_as_albedo = true
@@ -389,6 +392,12 @@ func _props() -> void:
 						add_child(Fx.block(Vector3(0.95, 4.6, 0.95), Color(0.62, 0.18, 0.2), p + Vector3.UP * 2.6))
 						for k in 3: add_child(Fx.block(Vector3(1.5 + k * 0.5, 0.28, 1.5 + k * 0.5), Color(0.2, 0.36, 0.5).lightened(0.08 * k), p + Vector3.UP * (5.6 - k * 0.28)))
 						continue
+					if info.get("theme") == "underworld":   # a carved stela with a skull on top, whose eyes are lit
+						_box(Vector3(1.6, 0.5, 1.6), "bedrock_side", p + Vector3.UP * 0.25); _box(Vector3(1.2, 4.2, 0.95), "rock_side_4", p + Vector3.UP * 2.6, theme.tint)
+						for s in [-1, 1]:
+							for k in 4: add_child(Fx.block(Vector3([0.6, 0.3, 0.7, 0.4][k], 0.14, 0.05), JADE, p + Vector3([0.0, -0.15, 0.0, 0.15][k], 1.5 + k * 0.75, s * 0.49), true))
+						add_child(_skull(1.15)); get_child(-1).position = p + Vector3.UP * 5.25; get_child(-1).rotation.y = yaw_to(p, Vector3(0, 0, p.z + 40.0))
+						continue
 					if info.get("theme") == "norse":   # a standing stone with a rune that glows
 						_box(Vector3(1.25, 3.4, 1.0), "rock_side", p + Vector3.UP * 1.7, theme.tint); _box(Vector3(1.0, 1.6, 0.85), "rock_side_2", p + Vector3.UP * 4.1, theme.tint)
 						for s in [-1, 1]:
@@ -428,6 +437,7 @@ func _props() -> void:
 		var beam := Fx.pillar(); n.add_child(beam)
 		flames.append({"ring": ring, "fire": fire, "lamp": lamp, "beam": beam})
 		light(i, -1, false)
+	if info.has("maw"): _maw(pos(info.maw[0], info.maw[1]))
 	_dress()
 	if info.has("marks"):   # the training ground: no altar, but distances
 		for f in flames: for k in ["ring", "fire", "lamp", "beam"]: f[k].queue_free()
@@ -458,10 +468,92 @@ func _tree() -> void:   # the world ash stands over the middle altar on four gre
 			for j in 2: add_child(Fx.block(Vector3(11 - j * 3, 3.2, 11 - j * 3), Color(0.2, 0.36, 0.3).lightened(0.06 * j), to + Vector3(0, 2.0 + j * 2.6, 0)))
 	add_child(Fx.block(Vector3(7, 22, 7), BARK, Vector3.UP * 26.0)); add_child(Fx.block(Vector3(5.6, 22, 8.4), BARK.darkened(0.12), Vector3.UP * 26.0)); add_child(Fx.block(Vector3(8.4, 22, 5.6), BARK.lightened(0.05), Vector3.UP * 26.0))
 
+const JADE := Color(0.42, 1.0, 0.68)
+const BONE := Color(0.78, 0.74, 0.66)
+func _skull(s: float) -> Node3D:   # looks along -z
+	var n := Node3D.new()
+	n.add_child(Fx.block(Vector3(s, s * 0.8, s), BONE, Vector3(0, s * 0.1, 0))); n.add_child(Fx.block(Vector3(s * 0.66, s * 0.34, s * 0.8), BONE.darkened(0.12), Vector3(0, s * -0.42, -s * 0.06)))
+	for k in [-1, 1]: n.add_child(Fx.block(Vector3(s * 0.28, s * 0.26, s * 0.06), JADE, Vector3(k * s * 0.24, s * 0.08, -s * 0.5), true))
+	n.add_child(Fx.block(Vector3(s * 0.12, s * 0.16, s * 0.06), Color(0.12, 0.1, 0.14), Vector3(0, -s * 0.14, -s * 0.5)))
+	for k in 4: n.add_child(Fx.block(Vector3(s * 0.1, s * 0.14, s * 0.05), Color(0.9, 0.87, 0.78), Vector3((k - 1.5) * s * 0.15, -s * 0.36, -s * 0.47)))
+	return n
+
+func _maw(p: Vector3) -> void:   # you walk into Xibalba between its teeth. The upper jaw stops shots and flyers, the way below is clear
+	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(6.4, 5.2, 4.2); cs.shape = bx; cs.position = p + Vector3.UP * 6.9; body.add_child(cs)
+	if Fx.off: return
+	var stone := Color(0.3, 0.29, 0.28); var gum := Color(0.36, 0.12, 0.13)
+	add_child(Fx.block(Vector3(6.4, 1.6, 4.4), stone, p + Vector3.UP * 5.2)); add_child(Fx.block(Vector3(6.2, 0.4, 4.7), gum, p + Vector3.UP * 4.5))
+	add_child(Fx.block(Vector3(13.0, 2.6, 4.8), stone.lightened(0.05), p + Vector3.UP * 7.4)); add_child(Fx.block(Vector3(10.0, 1.6, 4.2), stone.darkened(0.1), p + Vector3.UP * 9.3)); add_child(Fx.block(Vector3(5.0, 1.4, 3.4), JADE.darkened(0.55), p + Vector3.UP * 10.6))
+	for s in [-1, 1]:   # both faces
+		var z: float = s * 2.45
+		for k in 6: add_child(Fx.block(Vector3(0.55, 0.75 if k % 5 else 1.7, 0.4), Color(0.88, 0.85, 0.76), p + Vector3((k - 2.5) * 1.06, 4.0 if k % 5 else 3.5, z * 0.92)))
+		add_child(Fx.block(Vector3(2.2, 1.0, 0.9), stone.lightened(0.1), p + Vector3(0, 6.5, z + s * 0.3)))
+		for x in [-1, 1]:
+			add_child(Fx.block(Vector3(0.45, 0.4, 0.2), Color(0.1, 0.06, 0.1), p + Vector3(x * 0.55, 6.5, z + s * 0.78)))
+			add_child(Fx.block(Vector3(2.3, 1.5, 0.4), Color(0.1, 0.07, 0.12), p + Vector3(x * 3.3, 7.6, z + s * 0.05))); add_child(Fx.block(Vector3(1.2, 0.9, 0.3), Color(1, 0.72, 0.3), p + Vector3(x * 3.1, 7.55, z + s * 0.2), true)); add_child(Fx.block(Vector3(0.4, 0.9, 0.2), Color(0.12, 0.05, 0.08), p + Vector3(x * 3.0, 7.55, z + s * 0.34)))
+			add_child(Fx.block(Vector3(2.9, 0.5, 0.9), stone.darkened(0.2), p + Vector3(x * 3.3, 8.6, z + s * 0.2)))
+			add_child(Fx.block(Vector3(0.5, 2.2, 0.5), Color(0.88, 0.85, 0.76), p + Vector3(x * 2.85, 1.1, z + s * 0.1)))   # the lower fangs stand in the corners of the gate
+			for k in 3: add_child(Fx.block(Vector3(1.2 - k * 0.3, 1.2 - k * 0.3, 0.3 + k * 0.2), [stone.lightened(0.12), gum, JADE.darkened(0.3)][k], p + Vector3(x * 7.6, 5.0, z + s * 0.1)))
+	add_child(Fx.block(Vector3(3.4, 0.06, 13.0), Color(0.24, 0.12, 0.12), p + Vector3(0, 0.03, 0)))   # the tongue
+	var l := OmniLight3D.new(); l.position = p + Vector3(0, 3.4, 0); l.omni_range = 11.0; l.light_energy = 1.5; l.light_color = Color(1, 0.45, 0.35); add_child(l)
+
+func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' pyramid at the far end, the four coloured roads, and what lives in the rivers
+	var rock := Color(0.16, 0.155, 0.165); var from := pos(0, 0).z
+	for k in 8:   # the pyramid
+		var w := 64.0 - k * 7.4; add_child(Fx.block(Vector3(w, 4.6, w * 0.6), rock.lightened(0.03 + 0.02 * (k % 2)), Vector3(0, 1.5 + k * 4.4, from - 26.0)))
+		add_child(Fx.block(Vector3(w * 0.9, 0.3, 0.3), Color(0.85, 0.42, 0.18), Vector3(0, 3.4 + k * 4.4, from - 26.0 + w * 0.3), true))
+	add_child(Fx.block(Vector3(7, 32, 22), rock.lightened(0.1), Vector3(0, 17, from - 18.0))); add_child(Fx.block(Vector3(13, 9, 9), rock.lightened(0.07), Vector3(0, 40, from - 26.0))); add_child(Fx.block(Vector3(4.4, 5.6, 0.5), JADE, Vector3(0, 39, from - 21.4), true))
+	var sk := _skull(5.0); sk.position = Vector3(0, 47.5, from - 25.0); sk.rotation.y = PI; add_child(sk)
+	for i in 46:   # stone hanging out of the dark, none of it low enough to matter
+		var side := i % 2 * 2 - 1; var x := side * r0.randf_range(14, 62) if i < 34 else r0.randf_range(-24, 24); var z := r0.randf_range(from - 6.0, -from + 20.0); var long := r0.randf_range(6, 17) if absf(x) > 30.0 else r0.randf_range(4, 8); var w := r0.randf_range(2.4, 5.0)
+		for k in 3: add_child(Fx.block(Vector3(w * (1.0 - k * 0.3), long * 0.42, w * (1.0 - k * 0.3)), rock.darkened(0.12 * k), Vector3(x, 44.0 - long * (0.2 + k * 0.38), z)))
+		if i % 5 == 0: add_child(Fx.block(Vector3(0.8, 2.0, 0.8), JADE.lerp(Color(0.7, 0.5, 1), float(i % 2)), Vector3(x, 44.0 - long * 1.2, z), true))
+	var road := [Color(0.9, 0.88, 0.82), Color(0.75, 0.62, 0.2), Color(0.09, 0.08, 0.1), Color(0.6, 0.12, 0.12)]   # white, yellow, black, red: the black one is the way
+	for k in 4:
+		var x: float = pos([6, 10, 14, 20][k], 0).x; var long := 10.0 if k != 2 else 17.0
+		var strip := Fx.block(Vector3(1.7, 0.05, long), road[k].lerp(Color(0.4, 0.38, 0.42), 0.35), Vector3(x, 0.03, pos(0, 54).z - long * 0.5)); add_child(strip)
+	var torches := 0; var last := Vector2i(-9, -9)
+	for r in rows:
+		for c in cols:
+			var p := pos(c, r)
+			if at(c, r) == "~" and r >= info.flows[0][0] and r0.randf() < 0.4:
+				var s := Node3D.new(); s.position = p + Vector3(r0.randf_range(-0.7, 0.7), -0.04, r0.randf_range(-0.7, 0.7)); s.rotation.y = r0.randf() * TAU; add_child(s); var d := Color(0.16, 0.1, 0.08)
+				s.add_child(Fx.block(Vector3(0.2, 0.12, 0.4), d)); for q in 3: s.add_child(Fx.block(Vector3(0.09, 0.09, 0.12), d.lightened(0.08 * q), Vector3(0, 0.08 + q * 0.11, 0.24 - q * 0.02)))
+				for q in [-1, 1]: s.add_child(Fx.block(Vector3(0.1, 0.07, 0.22), d.lightened(0.1), Vector3(q * 0.17, 0, -0.28)))
+			elif at(c, r) == "~" and r0.randf() < 0.12: var v := Fx.vapour(1.0, Color(0.7, 0.15, 0.2), 1.0); v.position = p; add_child(v)
+			elif at(c, r) == "#" and torches < 16 and Vector2(c - last.x, r - last.y).length() > 7.0 and r0.randf() < 0.3 and DIR.values().any(func(d): return at(c + d.x, r + d.y) == "."):
+				for d: Vector2i in DIR.values():   # a torch on the wall
+					if at(c + d.x, r + d.y) != ".": continue
+					torches += 1; last = Vector2i(c, r); var o := p + Vector3(d.x * 1.25, 3.1, d.y * 1.25)
+					add_child(Fx.block(Vector3(0.22, 0.9, 0.22), Color(0.3, 0.2, 0.13), o)); add_child(Fx.block(Vector3(0.5, 0.25, 0.5), Color(0.25, 0.23, 0.22), o + Vector3.UP * 0.5))
+					var f := Fx.fire(); Fx.fire_col(f, Color(1, 0.6, 0.25)); f.position = o + Vector3.UP * 0.7; add_child(f)
+					var l := OmniLight3D.new(); l.position = o + Vector3(d.x * 0.6, 0.9, d.y * 0.6); l.omni_range = 11.0; l.light_energy = 1.7; l.light_color = Color(1, 0.62, 0.32); add_child(l); break
+			elif at(c, r) == "#" and r0.randf() < 0.13:   # skulls along the tops of the walls, looking down at the road
+				for d: Vector2i in DIR.values():
+					if at(c + d.x, r + d.y) in ["#", "S"]: continue
+					var s := _skull(r0.randf_range(0.8, 1.3)); s.position = p + Vector3(d.x * 0.35, WALL + 0.5, d.y * 0.35); s.rotation.y = yaw_to(Vector3.ZERO, Vector3(d.x, 0, d.y)); add_child(s); break
+			elif at(c, r) == "c" or at(c, r) == "T":
+				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.2; l.omni_range = 9.0; l.light_energy = 1.2; l.light_color = JADE; add_child(l)
+	for i in 3: var b := Bats.new(); b.position = Vector3(r0.randf_range(-12, 12), 13.0 + i * 3.0, from * (0.7 - i * 0.65)); add_child(b)
+
+class Bats extends Node3D:   # a few bats that never come down
+	var t := randf() * 9.0; var all: Array[Node3D] = []
+	func _ready() -> void:
+		for i in 7:
+			var n := Node3D.new(); add_child(n); all.append(n); n.add_child(Fx.block(Vector3(0.3, 0.25, 0.5), Color(0.1, 0.07, 0.12)))
+			for s in [-1, 1]: var w := Node3D.new(); n.add_child(w); w.add_child(Fx.block(Vector3(0.9, 0.05, 0.45), Color(0.16, 0.1, 0.16), Vector3(s * 0.5, 0, 0)))
+	func _process(dt: float) -> void:
+		t += dt
+		for i in all.size():
+			var a := t * (0.5 + 0.05 * i) + i * 0.9; var r := 8.0 + 2.0 * sin(i * 2.1 + t * 0.3); var n := all[i]
+			n.position = Vector3(cos(a) * r, sin(t * 1.3 + i) * 1.6, sin(a) * r); n.rotation.y = -a + PI; var f := sin(t * 14.0 + i) * 0.7
+			n.get_child(1).rotation.z = -f; n.get_child(2).rotation.z = f
+
 func _dress() -> void:   # small things that make each place itself; none of them block anyone
 	if Fx.off: return
 	var r0 := RandomNumberGenerator.new(); r0.seed = 7
 	if info.get("theme") == "norse": _tree()
+	if info.get("theme") == "underworld": _under(r0)
 	for r in rows:
 		for c in cols:
 			var ch := at(c, r); var p := pos(c, r, flat(c, r))
@@ -503,10 +595,10 @@ func side_col(team: int) -> Color:   # friends are always blue, foes always red
 	if match_.me == null: return TEAM_COL[team]
 	return Look.FRIEND if team == match_.me.team else Look.foe()
 
-const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0); uniform float aurora = 0.0;
+const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0); uniform float aurora = 0.0; uniform float clouds = 1.0;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 void sky(){ vec3 d = floor(EYEDIR * 90.0) / 90.0; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
- vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y); c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
+ vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y) * clouds; c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
  if (aurora > 0.0) for (int i = 0; i < 2; i++) { float k = float(i); float w = d.x * (2.6 + k) + d.z * 1.4 + k * 2.0; float mid = 0.42 + k * 0.2 + 0.09 * sin(w * 2.0 + TIME * 0.08) + 0.04 * sin(w * 5.0 - TIME * 0.13);
   float band = smoothstep(0.0, 0.03, d.y - mid) * smoothstep(0.26, 0.0, d.y - mid) * (0.6 + 0.4 * sin(w * 22.0 + TIME * 0.3)); c += mix(vec3(0.25, 0.95, 0.6), vec3(0.5, 0.45, 1.0), clamp((d.y - mid) * 5.0, 0.0, 1.0)) * band * aurora; }
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
@@ -521,7 +613,8 @@ func _light() -> void:
 	add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
-	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky in ["day", "gold"] else (0.4 if info.sky == "dusk" else 1.0))
+	sm.set_shader_parameter("top", k[0]); sm.set_shader_parameter("low", k[1]); sm.set_shader_parameter("sun", k[2]); sm.set_shader_parameter("stars", 0.0 if info.sky in ["day", "gold", "under"] else (0.4 if info.sky == "dusk" else 1.0))
+	sm.set_shader_parameter("clouds", 0.0 if info.sky == "under" else 1.0)
 	sm.set_shader_parameter("aurora", 0.4 if info.sky == "aurora" else 0.0)
 	if info.sky == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky

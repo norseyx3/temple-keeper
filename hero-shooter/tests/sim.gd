@@ -55,7 +55,7 @@ func _physics_process(_dt: float) -> bool:
 		for k in f.stats: s[k] = s.get(k, 0.0) + f.stats[k]
 		s["mins"] = s.get("mins", 0.0) + m.total / 60.0
 		stats[f.hero] = s
-	print("match %d  %s  winner %s  %s  %.0f s" % [n, mode, m.winner, m.wins, m.total])
+	print("match %d  %s  winner %s  %s  %.0f s" % [n, mode, m.winner, m.wins, m.total] + ("  round %d reached %s  time %.0f  left over %s" % [m.round_no + 1, m.score.map(func(x): return int(x)), m.unlock, m.spare] if mode == "siege" else ""))
 	if n >= total or late:
 		if OS.has_environment("SIM_OUT"): FileAccess.open(OS.get_environment("SIM_OUT"), FileAccess.WRITE).store_string(JSON.stringify({"wins": wins, "stats": stats, "sides": sides, "times": times, "mode": mode}))
 		print("sides ", sides, "  mean %.0f s" % (times.reduce(func(a, b): return a + b, 0.0) / maxi(n, 1)))

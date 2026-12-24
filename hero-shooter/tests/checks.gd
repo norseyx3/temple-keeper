@@ -13,9 +13,12 @@ func run() -> void:
 	Settings.binds = Settings.DEFAULTS.duplicate(true)
 	for a in Settings.binds: InputMap.add_action(a) if not InputMap.has_action(a) else null
 	OS.set_environment("AGON_SHOT", "1")
+	if OS.has_environment("ONLY_SIEGE"): await siege(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_PAIRS"): await pairs(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_HIGH"): await heights(); print("fails: ", fails); quit(); return
+	var part := OS.get_environment("PART")   # "1/3": the first third of the heroes and nothing else; tools/checks.sh runs all parts at once
 	for id in Heroes.ORDER:   # the player presses every button of every hero against a still foe
+		if part and Heroes.ORDER.find(id) % int(part.get_slice("/", 1)) != int(part.get_slice("/", 0)) - 1: continue
 		var m := Match.new(); root.add_child(m)
 		m.start([[id, 0, "me"], ["polyphemus", 1, "foe"], ["zeus", 0, "pal"]], 0, 1, "koth")
 		for f in m.fighters:
@@ -54,7 +57,7 @@ func run() -> void:
 			ok("camazotz flies %.1f m up and glides down at %.1f m/s" % [top, -low], top > 5.0 and top < 11.0 and low > -2.6 and low < -1.0)
 			Input.action_release("jump"); await ticks(150); ok("his wings rest on the ground", me.grounded and me.vars.climb == me.stamina())
 		m.queue_free(); await ticks(2)
-	await pairs()
+	if part == "": await pairs(); await siege()
 	print("fails: ", fails); quit(1 if fails else 0)
 
 ## a small stage: [[hero, team], ...] standing still at the altar, in full view of each other
@@ -69,6 +72,32 @@ func aim(f: Fighter, at: Vector3) -> void:
 	var v := at - f.head_pos(); f.cmd.yaw = atan2(-v.x, -v.z); f.cmd.pitch = atan2(v.y, Vector2(v.x, v.z).length()); f.cmd.aim_at = at
 func tap(f: Fighter, k: String, hold := 2) -> void:
 	f.cmd.set(k, true); await ticks(hold); f.cmd.set(k, false); await ticks(1)
+
+func siege() -> void:   # two altars in order, thirds that stay, sides that change, and who wins
+	seed(5); var m := Match.new(); root.add_child(m); m.start([["zeus", 0, "a"], ["hades", 0, "b"], ["zeus", 1, "c"], ["hades", 1, "d"]], 0, 1, "siege"); m.me.is_player = false
+	for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
+	await ticks(30); var a := m.arena; var put := func(f: Fighter, at: Vector3): f.global_position = at + Vector3(2, 0.2, 0); f.velocity = Vector3.ZERO; f.hp = f.max_hp
+	ok("siege: attackers start at the near end, defenders at the far one", m.attack == 0 and m.fighters[0].global_position.z > 40.0 and m.fighters[2].global_position.z < -40.0)
+	ok("siege: the first altar is the nearer one", a.points[0].z > a.points[1].z)
+	for i in 5: var way := a.path(a.room_mid[[2, 0, 1, 0, 2][i]], a.points[[0, 0, 1, 1, 1][i]]); ok("siege: way %d arrives" % i, way.size() > 1 and way[-1].distance_to(a.points[[0, 0, 1, 1, 1][i]]) < 1.5)
+	for k in 2: for w in a.info.ways[k]: for c in w: ok("siege: %s is open ground" % [c], a.at(c[0], c[1]) not in ["#", "c", "T"])
+	m.clock = 99.0; await ticks(3); ok("siege: it opens", m.state == Match.PLAY and m.open)
+	var z: Fighter = m.fighters[0]
+	while m.take < 0.4 and m.unlock > 60.0: put.call(z, a.points[0]); await ticks(1)
+	put.call(m.fighters[2], a.points[0]); await ticks(2); var held := m.take; for i in 60: put.call(z, a.points[0]); put.call(m.fighters[2], a.points[0]); await ticks(1)
+	ok("siege: a defender on the altar stops it", absf(m.take - held) < 0.03)
+	for f in [z, m.fighters[2]]: f.global_position = a.room_mid[2 if f.team == 0 else 0]
+	for i in 420: await ticks(1)
+	ok("siege: a taken third stays: %.2f" % m.take, absf(m.take - 1.0 / 3.0) < 0.01)
+	while m.point == 0 and m.unlock > 1.0: put.call(z, a.points[0]); await ticks(1)
+	ok("siege: the first altar falls, and the attackers move up", m.point == 1 and m.wins[0] == 1 and a.spawn_point(0, 0, 1).distance_to(a.room_mid[1]) < 8.0)
+	z.global_position = a.room_mid[1]; m.unlock = 0.1; await ticks(20); ok("siege: out of time, the sides change", m.state == Match.BREAK)
+	m.clock = 99.0; await ticks(3); ok("siege: now the others attack", m.attack == 1 and m.point == 0 and m.fighters[2].global_position.z > 40.0)
+	m.clock = 99.0; await ticks(3); z = m.fighters[2]; m.fighters[0].global_position = a.room_mid[0]; m.fighters[1].global_position = a.room_mid[0]
+	while m.point == 0 and m.unlock > 1.0: put.call(z, a.points[0]); await ticks(1)
+	ok("siege: level, and it goes on", m.state == Match.PLAY and m.wins == [1, 1])
+	while m.state == Match.PLAY and m.unlock > 1.0: put.call(z, a.points[1]); await ticks(1)
+	ok("siege: a third further is enough to win", m.state == Match.OVER and m.winner == 1); m.queue_free(); await ticks(2)
 
 func pairs() -> void:   # what the newer fighters do to and with others
 	var m := await stage([["chang_e", 0], ["hou_yi", 0], ["zeus", 1]])
@@ -121,7 +150,7 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	MoreKits._sun(b, sentry.global_position, 0.3, 3.5, 60.0, 0.0); await ticks(30); ok("and it hits a sentry", not is_instance_valid(sentry) or sentry.hp < full)
 	foe.global_position = spot; ok("a ground wave catches who stands", foe in m.low(spot, 5.0, 1.4, 0))
 	foe.global_position = spot + Vector3.UP * 2.0; ok("and passes under who is up", not foe in m.low(spot, 5.0, 1.4, 0)); m.queue_free(); await ticks(2)
-	for place in ["court", "ball_court", "asphodel", "two_truths", "moon", "five_altars", "houses", "rivers", "yggdrasil"]:   # every spring throws you up to the ledge beside it
+	for place in ["court", "ball_court", "asphodel", "two_truths", "moon", "five_altars", "houses", "rivers", "black_road", "yggdrasil"]:   # every spring throws you up to the ledge beside it
 		OS.set_environment("ON_MAP", place); m = await stage([["zeus", 0], ["zeus", 1]]); a = m.fighters[0]; var springs := 0; var short := []
 		for c in m.arena.h:
 			if m.arena.at(c.x, c.y) != "J": continue

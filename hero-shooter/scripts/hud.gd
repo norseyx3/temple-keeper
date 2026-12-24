@@ -372,11 +372,16 @@ func _top() -> void:
 			elif team == f.team and o.faith >= 100.0: draw_circle(b.position + Vector2(20, 44), 4, Color(1, 0.88, 0.45))
 			i += 1
 	var s := ""
-	if m.state == Match.READY: s = "Gates open in %d" % ceili(m.rules.ready - m.clock)
+	var siege := m.mode == "siege"; var ours := siege and m.attack == f.team
+	if siege and m.state == Match.READY: s = ("Attack %s in %d" if ours else "Defend %s in %d") % [m.arena.point_name(m.point).replace("The ", "the "), ceili(m.rules.ready - m.clock)]
+	elif siege and m.state == Match.BREAK: s = "The sides change places"
+	elif m.state == Match.READY: s = "Gates open in %d" % ceili(m.rules.ready - m.clock)
 	elif not m.open and m.state == Match.PLAY: s = "%s lights in %d" % [m.arena.point_name(m.point), ceili(m.unlock)]
 	elif m.overtime: s = "Overtime"
 	elif m.busy == 2: s = "Contested"
 	elif m.busy >= 0: s = "Taking the altar" if m.busy == f.team else "They are taking the altar"
+	elif siege and m.open: s = ("Attack %s" if ours else "Defend %s") % m.arena.point_name(m.point).replace("The ", "the ")
+	if siege and m.open and not m.overtime: var left := ceili(m.unlock); txt(Vector2(c.x, 146), "%d:%02d" % [left / 60, left % 60], 24, Color(1, 0.6, 0.4) if left <= 30 else Look.CREAM, 1)
 	if s: txt(Vector2(c.x, 118), s, 22, Color(1, 0.8, 0.35) if m.overtime or m.busy == 2 else Look.CREAM, 1)
 	if m.overtime:
 		draw_rect(Rect2(c.x - 100, 126, 200, 5), Color(0, 0, 0, 0.6)); draw_rect(Rect2(c.x - 100, 126, 200 * m.fuse / Match.FUSE, 5), Color(1, 0.7, 0.25))

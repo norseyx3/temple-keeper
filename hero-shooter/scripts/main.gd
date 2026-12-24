@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.17.0"
+const VERSION := "0.18.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -81,7 +81,7 @@ func title() -> void:
 		var t := Look.label("Agon", 150, Color(0.96, 0.86, 0.58), Look.title_font); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(t)
 	var s := Look.label("Gods, heroes and monsters. Five against five.", 24, Look.CREAM); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
 	var gap := Control.new(); gap.custom_minimum_size.y = 34; v.add_child(gap)
-	for k in ["koth", "flash", "range"]:
+	for k in ["koth", "flash", "siege", "range"]:
 		var b := Look.button(Match.RULES[k].name, func(): Settings.mode = k; select(), 28 if k != "range" else 22, 420); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(b)
 		var l := Look.label(Match.RULES[k].text, 16, Color(0.9, 0.86, 0.8)); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
 	for x in [["Play with friends", friends], ["Options", func(): options(title)], ["Quit", func(): get_tree().quit()]]:
@@ -146,7 +146,7 @@ func select(change := false) -> void:
 		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
 		d.pressed.connect(func(): Settings.difficulty = (Settings.difficulty + 1) % 3; name_it.call()); name_it.call(); side.add_child(d)
 		if Settings.mode != "range":
-			var ids: Array = [""] + (Maps.KOTH if Settings.mode == "koth" else Maps.FLASH)
+			var ids: Array = [""] + Maps.of(Settings.mode)
 			if not Settings.map in ids: Settings.map = ""
 			var mb := Look.button("", func(): pass, 18, 250)
 			var name_map := func(): mb.text = "Map: " + ("Any" if Settings.map == "" else String(Maps.ALL[Settings.map].name).trim_prefix("The "))
@@ -192,8 +192,8 @@ func show_hero() -> void:
 
 func _process(dt: float) -> void:
 	if m == null: Music.play("title")
-	elif m.state == Match.OVER: Music.play("title" if reel == null else m.arena.info.get("theme", "olympus"))
-	else: Music.play("overtime" if m.overtime else m.arena.info.get("theme", "olympus"))
+	elif m.state == Match.OVER: Music.play("title" if reel == null else m.arena.info.get("music", m.arena.info.get("theme", "olympus")))
+	else: Music.play("overtime" if m.overtime else m.arena.info.get("music", m.arena.info.get("theme", "olympus")))
 	if is_instance_valid(stage): turn += dt * 0.35; stage.rotation.y = turn
 
 func _go() -> void:
