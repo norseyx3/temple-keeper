@@ -15,6 +15,14 @@ func _ready() -> void:
 				main.title(); main.vista.empty(); var rest_ := a.slice(1)
 				for k_ in rest_.size(): main.vista.fighter(rest_[k_], Vector3(0.1 + k_ * 1.3, 0, 0.2))
 				await wait(20)
+			"faces":   # faces:hero:hero:hero : heads up close, from the front and from the side a little
+				main.title(); main.vista.empty(); var v_: Vista = main.vista; v_.set_process(false); v_.cam.fov = 8.5 + 3.0 * maxf(0.0, a.size() - 3); v_.cam.position = Vector3(0, 1.6, 9.0); v_.cam.look_at(Vector3(0, 1.6, 0))
+				for c_ in main.ui.get_children(): if c_ != v_: c_.visible = false
+				for k_ in (a.size() - 1) * 2:
+					var x_: Node3D = v_.fighter(a[1 + k_ / 2], Vector3((k_ - a.size() + 1.5) * 0.68, 0, 2.0), PI + (0.75 if k_ % 2 else 0.0))
+					for y_ in x_.get_children(): if y_ is Stance: y_.queue_free()
+					var h_: Node3D = x_.find_child("head", true, false); x_.position.y += 1.42 - h_.global_position.y
+				await wait(20)
 			"friends": main.friends(); await wait(4)
 			"lobby":
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}

@@ -244,7 +244,7 @@ class Fig:
                     if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
                     return paint(p,n,c) if paint else c
                 f.pale=min(col)>200;return f
-            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],fine=1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
+            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
             un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16));imgs=[]
             for d in(pic,relief):
                 while len(B)%4:B.append(0)

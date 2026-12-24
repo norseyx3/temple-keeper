@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.40.0 (2026-12-24 16:48 UTC): Faces
+- New faces for everyone with a human face: brows, cheekbones, noses, jaws and real lips instead of a smooth egg with a line for a mouth. Zeus and Hades look weathered, Hyacinthus and Loki young, Hou Yi stern.
+- Faces are painted with three times the detail: colour in the cheeks, shade round the eyes, a trace of beard, lines of age.
+- Lids and lashes sit properly on the eyes, and brows follow the bone.
+- Small gear on the belt, one idea each: keys for Hades, a sheathed sword for Achilles, a gourd for Hou Yi, a hunting knife for Atalanta, tool bags for Hephaestus, and pouches for others.
+
 ## v0.39.0 (2026-12-24 16:20 UTC): Painted
 - The sixteen are repainted. Plain, plastic-looking colours are now painted textures with cloth folds, strands of hair, fur, feathers, grain and worn metal, and a relief that catches the light.
 - Sharper shapes: muscles, larger hands with separate fingers, hair cut into locks, sandals and boots with soles and straps.

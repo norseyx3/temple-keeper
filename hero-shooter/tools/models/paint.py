@@ -99,7 +99,7 @@ def drawing(polys,cuts=(),n=512):   # polygons and circles between -1 and 1
 # ---------- unwrapping and filling ----------
 def unwrap(parts,size=SIZE):
     at=xatlas.Atlas()
-    for q in parts:at.add_mesh(q["p"].astype(np.float32),q["f"].astype(np.uint32),q["n"].astype(np.float32))
+    for q in parts:at.add_mesh((q["p"]*q.get("fine",1.)).astype(np.float32),q["f"].astype(np.uint32),q["n"].astype(np.float32))
     co=xatlas.ChartOptions();co.max_iterations=2;co.normal_deviation_weight=1.6;co.max_cost=6.
     area=sum(q["area"]*q.get("fine",1.)**2 for q in parts);po=xatlas.PackOptions();po.padding=4;po.resolution=size;po.bilinear=True
     lo=None;d=math.sqrt(size*size*.62/area)
@@ -122,25 +122,26 @@ def paint(parts,tops,size=SIZE):
     """parts: dicts with p,n,f,ao,edge (one per corner), node, name, col(p,n,t)->colour, kind, at. Returns meshes with uv, and two pictures"""
     for q in parts:
         a,b,c=(q["p"][q["f"][:,i]] for i in range(3));q["area"]=float(np.linalg.norm(np.cross(b-a,c-a),axis=1).sum()/2)
-    un,dens=unwrap(parts,size);img=np.zeros((size,size,3),np.float32);hgt=np.zeros((size,size),np.float32);who=np.full((size,size),-1,np.int32);out=[]
+    un,dens=unwrap(parts,size);img=np.zeros((size,size,3),np.float32);hgt=np.zeros((size,size),np.float32);who=np.full((size,size),-1,np.int32);out=[];grain=np.array([q.get("fine",1.) for q in parts]+[1.],np.float32)*dens
     for i,(q,(vm,f,uv)) in enumerate(zip(parts,un)):
         t,x,y,b=fill(uv,f.astype(int),size);ids=vm[f.astype(int)[t]];mix=lambda v:(v[ids]*(b[...,None] if v.ndim>1 else b)).sum(1)
         p,n,ao,edge=mix(q["p"]),mix(q["n"]),mix(q["ao"]),mix(q["edge"]);n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None];Y=q["p"][:,1];lo,hi=q.get("span") or (Y.min(),Y.max());tt=(p[:,1]-lo)/max(hi-lo,1e-6)
         c=q["col"](p,n,tt)
         if q["kind"]=="glow":h=np.zeros(len(p))
         else:
-            c=calmer(c,{"skin":.80,"hair":.82,"metal":.80,"gloss":.82}.get(q["kind"],.72))*(A(.97,.90,.82) if q["kind"]=="metal" else 1);c,h=coat(q.get("coat") or q["kind"],q["name"],p,n,c,tt,ao,edge,q)
+            c=calmer(c,{"skin":.80,"hair":.82,"metal":.80,"gloss":.82}.get(q["kind"],.72))*(A(.97,.90,.82) if q["kind"]=="metal" else 1);c,h=coat(q.get("coat") or q["kind"],q["name"],p,n,c,tt,ao,edge*(.35 if q["name"]=="head" else 1.),q)
+            if q["name"]=="head":h=h*.4
             tch,rim=mix(q["touch"]),mix(q["rim"])
             if q["kind"] in("cloth","leather") and q["name"] not in("head","fur") and not q.get("coat"):   # a folded edge: raised, lighter, with a seam behind it
                 on=1-step(.17,.21,rim);seam=np.exp(-((rim-.225)/.028)**2);st_=np.exp(-((rim-.125)/.016)**2)*(np.sin((p[:,0]+p[:,1]+p[:,2])*30)>-.2)
                 c=light(c,on*.22);c=dark(c,seam*.60+st_*.34);h=h+on*.035-seam*.02
-            c=(flush if q["kind"]=="skin" else dark)(c,step(.12,1.,tch)*((.40 if q["name"]=="head" else .62) if q["kind"]=="skin" else .6))
+            c=(flush if q["kind"]=="skin" else dark)(c,step(.12,1.,tch)*((.40 if q["name"]=="head" else .15 if q["name"]=="eyelid" else .62) if q["kind"]=="skin" else .6))
             for w in q["work"]:c,h=w(p,n,c,h)
-            c=(flush if q["kind"]=="skin" else dark)(c,np.clip(ao*.95,0,.9)*(.42 if q["name"]=="head" else .72 if q["col"].pale else 1.));c=light(c,np.clip(n[:,1],0,1)*.16);c=c*(.84+.16*np.clip(p[:,1]/max(tops,1)*1.3,0,1))[:,None]
+            c=(flush if q["kind"]=="skin" else dark)(c,np.clip(ao*.95,0,.9)*(.42 if q["name"] in("head","eyelid") else .72 if q["col"].pale else 1.));c=light(c,np.clip(n[:,1],0,1)*.16);c=c*(.84+.16*np.clip(p[:,1]/max(tops,1)*1.3,0,1))[:,None]
         img[y,x]=np.clip(c,0,255);hgt[y,x]=h;who[y,x]=i;out.append((vm,f,uv))
     # relief: slopes in the picture's own directions; none across the edge of a piece
     def slope(ax):
-        a,b=np.roll(hgt,-1,ax),np.roll(hgt,1,ax);ok=(np.roll(who,-1,ax)==who)&(np.roll(who,1,ax)==who)&(who>=0);return np.where(ok,(a-b)*.5*dens,0)
+        a,b=np.roll(hgt,-1,ax),np.roll(hgt,1,ax);ok=(np.roll(who,-1,ax)==who)&(np.roll(who,1,ax)==who)&(who>=0);return np.where(ok,(a-b)*.5*grain[who],0)
     sx,sy=np.clip(slope(1),-1.2,1.2),np.clip(slope(0),-1.2,1.2);k=1/np.sqrt(sx*sx+sy*sy+1);N=np.stack([-sx*k,sy*k,k],-1)*.5+.5
     empty=who<0;j=nd.distance_transform_edt(empty,return_distances=False,return_indices=True);img=img[j[0],j[1]];N=N[j[0],j[1]]   # colour runs on past the edges, so no seams show from afar
     def pack(a,s,q):

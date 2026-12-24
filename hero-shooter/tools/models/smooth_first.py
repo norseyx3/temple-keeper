@@ -16,7 +16,8 @@ def hyacinthus():
     hang(s,cl,VL,VD);s.add("body","drape",curve([(-1.75,S+.2,.4),(-1.45,S+.38,-.25),(-.7,S-.35,-.92),(.35,S-1.35,-1.02)],[.3,.34,.27,.1]),VL,"cloth")
     s.add("body","pin",disc((-1.35,S+.16,-.62),.3,.1,.08,(70,-20,0)),GOLD,"metal")
     s.both("arm_%s","wrist",band(s.lower,s.wri+.1,s.wri+.75,.09),(150,104,62),"leather")
-    s.head(iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
+    pouch(s,70,(140,96,66),.85)
+    s.head(young=.6,iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
     H=(84,50,38);curls=[s.cap(.16,.55)]
     import random;r=random.Random(4)
     for a in range(0,360,30):
@@ -101,6 +102,7 @@ def hades():
         dog=union([ball(c+A(0,.45,-.25),(.62,.56,.66)),box(c+A(0,.24,-1.05),(.30,.24,.48),.18),limb(c+A(.34,.85,0),c+A(.46,1.45,.1),.22,.05),limb(c+A(-.34,.85,0),c+A(-.46,1.45,.1),.22,.05)],.28)
         s.add("arm_"+g,"hound_"+g,dog,(70,62,92),"cloth",cell=.1);s.add("arm_"+g,"hound_eyes_"+g,union([ball(c+A(q*.27,.55,-.82),(.12,.09,.10)) for q in(1,-1)],0),OR,"glow",cell=.045);s.add("arm_"+g,"hound_nose_"+g,ball(c+A(0,.36,-1.52),(.14,.10,.10)),(24,20,30),"gloss",cell=.05)
     s.both("arm_%s","bracer",both(grow(s.lower,.13),slab(s.wri+.05,s.elb-.35),.1),IRON,"metal");s.both("arm_%s","bracer_rim",band(s.lower,s.wri+.05,s.wri+.25,.22),GOLD,"metal",cell=.09)
+    keys(s,62)
     s.head(iris=(255,150,60),brow=(38,32,46),jaw=1.16,wide=1.08,eye=.95,smile=-.05,nose=1.3,brow_tilt=.13,white=(255,214,150),age=1)
     B=(44,38,54);beard=[union([ball((0,n+.35,-.75),(.72,.55,.5)),pair(ball((.72,n+.62,-.45),(.36,.62,.45)),.1)],.3)]
     beard+=[lock([(x,n+.35,-.95),(x*1.15,n-.55,-1.32),(x*.8,n-1.5,-1.38)],.34) for x in(-.62,-.22,.22,.62)];bb=cut(union(beard,.22),ball((0,n+.60,-1.35),(.36,.12,.45)),.1)

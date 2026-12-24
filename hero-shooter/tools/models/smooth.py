@@ -94,19 +94,39 @@ class Person(Fig):
             z+=d*.8
             if z>.4:return .4   # beside it
         return z
-    def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False):
-        n=s.neck;w=wide;sk=skin or s.skin;so=s.soft
-        skull=ball((0,n+1.48,.10),(1.06*w,1.18,1.14));j=union([ball((0,n+.72,-.20),(.80*w*jaw,.66,.80)),ball((0,n+.38,-.62),(.34*jaw,.26,.30))],.45)
-        cheek=pair(ball((.56*w,n+.92,-.62),(.36,.32,.32)),.1);brw=pair(ball((.42*w,n+1.60,-.90),(.36,.16,.20)),.15)
-        s.face=union([skull,j,cheek,brw],.42);s.face=cut(s.face,pair(ball((.45*w,s.eye,-1.32),(.30*eye,.27*eye,.30))),.22)
-        nz=s.front(0,n+1.02);f=union([s.face,limb((0,n+1.32,nz+.06),(0,n+.98,nz-.19*nose),.085,.125*nose),pair(ball((.10*nose,n+.93,nz-.05*nose),.085*nose),.05)],.14)
+    def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False,young=0.):
+        n=s.neck;w=wide;sk=skin or s.skin;so=s.soft;hard=1-so;E=s.eye;J=jaw;hard=hard*(1-young)
+        # the head in planes: brow, cheekbones, hollows, jaw and chin
+        skull=ball((0,n+1.50,.12),(1.05*w,1.17,1.13));mid=ball((0,n+.98,-.30),(.80*w*(.5+.5*J),.80,.80))
+        cor=A(.72*w*J*(.89+.11*hard),n+.60+.14*(1-hard),-.04);chin=A(.17*J,n+.25+.03*so,-.84)
+        jawl=pair(limb(cor,chin,.22+.03*hard,.17+.03*hard),0);ch=ball((0,n+.25+.02*so,-.86),(.25*J,.19,.21))
+        f0=union([skull,mid,jawl,ch,pair(ball((.50*w,n+.70,-.56),A(.36,.34,.38)*(1.06-.20*hard)),0)],.42);f0=union([f0,pair(ball((.60*w,n+1.02+.03*so,-.70),A(.25,.17,.22)*(.72+.28*hard),(0,-25,14)),0)],.40)
+        if hard>.5:f0=cut(f0,pair(ball((.86*w,n+.66,-1.04),A(.26,.22,.28)),0),.42)
+        f0=union([f0,pair(limb((.14,E+.33,-1.00),(.74*w,E+.36,-.74),.13+.045*hard,.10),0)],.20)
+        s.face=cut(f0,pair(ball((.45*w,E,-1.32),(.32*eye,.27*eye,.32))),.16)
+        zr=s.front(0,E+.12);zt=s.front(0,n+.98)-.23*nose
+        nose_=union([curve([(0,E+.20,zr+.05),(0,E-.02,zr-.03-.05*hard*nose),(0,n+.99,zt)],[.085,.085+.02*hard,.105*nose],5),pair(ball((.115*nose,n+.935,zt+.12),(.085*nose,.075*nose,.11*nose)),.03),ball((0,n+.965,zt+.01),(.10*nose,.085*nose,.10*nose))],.06)
+        f=union([s.face,nose_],.13)
+        # lips: an upper one with a dip, a fuller lower one, and the line between them
+        m=n+.60;W=(.29-.02*so)*(.9+.1*J);full=.62+.45*so if lip else .55;ly=lambda x:m+smile*(x/W)**2;zz=lambda x,y:s.front(x,y,s.face)
+        up=curve([(x,ly(x)+.042*full,zz(x,ly(x)+.04)+.012+.03*(abs(x)/W)**2) for x in(-W,-W*.5,-W*.2,0,W*.2,W*.5,W)],[.02,.058*full,.07*full,.055*full,.07*full,.058*full,.02],3)
+        lo=curve([(x,ly(x)-.062*full,zz(x,ly(x)-.06)+.012+.03*(abs(x)/W)**2) for x in(-W*.8,-W*.4,0,W*.4,W*.8)],[.02,.072*full,.082*full,.072*full,.02],3)
+        f=union([f,union([up,lo],.01)],.035);f=cut(f,curve([(x,ly(x)-.004,zz(x,ly(x))-.075*full+.05*(abs(x)/W)**2) for x in(-W*1.02,-W*.5,0,W*.5,W*1.02)],[.018,.026,.026,.026,.018],3),.025)
         if ears:f=union([f,pair(cut(ball((1.05*w,n+1.12,.12),(.15,.33,.24),(0,-18,8)),ball((1.24*w,n+1.14,-.02),(.10,.19,.12)),.08),0)],.1)
-        col=np.array(sk,float)
+        col=np.array(sk,float);lc=np.array(lip,float)*A(.92,.86,.86) if lip else col*A(.86,.66,.62)
         def paint(p,nn,c):
-            for x in(-.6,.6):
-                d=length((p-A(x*w,n+.86,-.95))/A(.42,.30,.5));c=c+(col*A(1.04,.80,.76)-c)*(np.clip(1-d,0,1)*(.55+.3*so))[:,None]
+            x,y,z=p.T;ax=np.abs(x);fr=np.clip((-z-.35)/.3,0,1);st=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1));mixin=lambda c,t,k:c+(np.asarray(t,float)-c)*np.clip(k,0,1)[:,None]
+            bl=np.exp(-(((ax-.62*w)/.24)**2+((y-n-1.0)/.17)**2))*fr;c=mixin(c,col*A(1.03,.80,.77),bl*(.28+.30*so))                                   # cheeks
+            c=mixin(c,col*A(1.0,.78,.74),np.exp(-((x/.16)**2+((y-n-.96)/.13)**2))*st(-.95,-1.15,z)*.45)                                              # tip of the nose
+            c=mixin(c,col*A(.70,.52,.52),np.exp(-(((ax-.45*w)/.34)**2+((y-E-.12)/.20)**2))*fr*(.42+.2*so))                                        # the hollow over the eye
+            c=mixin(c,col*A(.80,.64,.64),np.exp(-(((ax-.44*w)/.25)**2+((y-E+.29)/.055)**2))*fr*(.22+.22*min(age,1.5)))                            # under it
+            if hard>.7 and age<1.6:c=mixin(c,col*A(.80,.76,.80),st(n+.62,n+.34,y)*fr*.30)                                                          # a trace of beard
+            for q,k in((.30,age*.30),(.42,age*.24)):c=mixin(c,col*A(.62,.46,.44),np.exp(-((ax-q*(1+.6*(n+.95-y)))/.022)**2)*st(n+.5,n+.65,y)*st(n+1.0,n+.85,y)*fr*k)   # lines beside the mouth
+            u=np.clip(x/W,-1.2,1.2);l=m+smile*u*u;arch=np.maximum(1-u*u,0)**.55;top=.115*full*arch*(1-.24*np.exp(-(u/.13)**2));bot=.150*full*arch;d=y-l
+            k=(st(top+.012,top-.012,d)*(d>=0)+st(-bot-.012,-bot+.012,d)*(d<0))*(np.abs(u)<1)*fr;tone=lc*(np.where(d>0,.84,1.06)+.10*np.exp(-((d+.075*full)/.03)**2))[:,None];c=c+(tone-c)*(k*(.92 if lip else .62))[:,None]
+            c=mixin(c,lc*A(.40,.30,.32),np.exp(-(d/.013)**2)*st(1.06,.98,np.abs(u))*fr*.9);c=mixin(c,col*A(.45,.32,.32),np.exp(-(((ax-.075*nose)/.035)**2+((y-n-.895)/.022)**2))*(nn[:,1]<.1)*fr*.8)   # the mouth's line, nostrils
             return c
-        s.add("head","head",f,sk,"skin",cell=.085,paint=paint);s.skull=f
+        s.add("head","head",f,sk,"skin",cell=.062,paint=paint);s.skull=f
         # calm eyes: lids rest on the iris, the colour is soft and little white shows
         ex=.45*w;ez=s.front(ex,s.eye);h=.27*eye*(1+.08*so);R=A(.28*eye,h,.21);ball_=pair(ball((ex,s.eye,ez+.13),R,(0,-14,0)))
         s.add("head","eyes",ball_,white if glow else tuple(int(v*.93) for v in white),"glow" if glow else "gloss",cell=.05)
@@ -119,16 +139,13 @@ class Person(Fig):
         if not glow:s.add("head","eyelid",up,tuple(int(v*.94) for v in sk),"skin",cell=.045)
         # the line of the lashes, along the lid's edge
         lid=[(ex-.29*eye,s.eye+.0*eye),(ex-.13*eye,edge),(ex+.12*eye,edge+.02),(ex+.30*eye,s.eye+.045*eye)]
-        big=union([s.face,pair(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)))],.02);P=[(x,y,s.front(x,y,big)+.01) for x,y in lid];r=.036 if lash is None else .055
+        big=union([s.face,pair(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)))],.02);P=[(x,y,s.front(x,y,big)-.012) for x,y in lid];r=.036 if lash is None else .055
         if lash:P[-1]=(P[-1][0]+.10,P[-1][1]+.05,P[-1][2]+.06)
-        s.add("head","lids",pair(curve(P,[.02,r,r*1.1,.02])),lash or tuple(int(v*.46) for v in sk),"skin",cell=.032)
+        s.add("head","lids",pair(curve(P,[.02,r,r*1.1,.02])),lash or (58,38,40),"skin",cell=.032)
         if brow:
-            tl=brow_tilt*.35;B=[(ex-.28,s.eye+.45-tl),(ex+.02,s.eye+.545),(ex+.36,s.eye+.45+tl*.4)];t=.062*(1-.35*so)+.018*age
-            s.add("head","brow",pair(curve([(x,y,s.front(x,y)-.02) for x,y in B],[t,t*1.1,t*.5])),brow,"hair",cell=.045)
-        m=n+.60;W=.27*(1-.1*so);L=[(-W,m+smile),(-W*.45,m),(W*.45,m),(W,m+smile)];Q=[(x,y,s.front(x,y,f)+.012) for x,y in L]
-        if lip:
-            s.add("head","lips",union([curve([(x,y+.035,z) for x,y,z in Q],[.02,.065,.065,.02]),curve([(x*.8,y-.055,z-.0) for x,y,z in Q],[.02,.08,.08,.02])],.03),lip,"skin",cell=.035)
-        s.add("head","mouth",curve([(x,y,z-(.045 if lip else 0)) for x,y,z in Q],[.018,.032,.032,.018]),tuple(int(v*.4) for v in (lip or sk)),"skin",cell=.025)
+            tl=brow_tilt*.35;t=.062*(1-.35*so)+.018*age;B=[(ex-.29+.65*u,s.eye+.45-tl+(.10*math.sin(min(u*1.25,1.)*math.pi/2)*(1+tl)+tl*1.2*u-.13*max(u-.62,0)/.38)) for u in np.linspace(0,1,8)]
+            s.add("head","brow",pair(curve([(x,y,s.front(x,y)-t*.45) for x,y in B],[t*.8,t,t*1.1,t*1.1,t,t*.85,t*.6,t*.25],3)),brow,"hair",cell=.036)
+
     def cap(s,out=.22,line=.35,back=-.2,side=.1):   # hair close to the skull: how far out, the hair line, how low at the back
         n=s.neck;sk=ball((0,n+1.52,.12),(1.10+out,1.20+out,1.18+out));front=half((0,-.42,-1),.62 -.42*(n+1.5)+line*0);
         return cut(sk,both(box((0,n+.35+line,-1.3),(1.0,1.15,1.35),.45),slab(-9,n+1.98),.2),.22)
@@ -165,6 +182,28 @@ def collar(s,cols,R=1.62,step=.25,neck=.72,down=.92):   # broad collar: rings of
     for i,c in enumerate(cols):
         r=R-step*i;s.add("body","collar_%d"%i,cut(both(both(grow(s.trunk,.12+.045*i),ball((0,s.sho+.12,-.05),(r*1.12,r*down,9)),.05),slab(s.sho-3,s.sho+.9),.05),hole,.05),c,"metal" if tuple(c)==GOLD else "gloss",cell=.1)
 def belt(s,col=GOLD,kind="metal",y0=.12,y1=.62,out=.2):s.add("body","belt",band(s.trunk,s.pel+y0,s.pel+y1,out),col,kind)
+def on_belt(s,ang,y=.1,out=.0):   # a spot on the hips: ang 0 is the front, positive to the fighter's right
+    a=math.radians(ang);d=A(math.sin(a),0,-math.cos(a));o=A(0,s.pel+y,0);t=3.2
+    for _ in range(50):
+        k=float(s.trunk((o+d*t)[None])[0])
+        if k<.01:break
+        t-=k*.8
+    return o+d*(t+.14+out),(0,-ang,0)
+def pouch(s,ang,col=LEATHER,r=1.,name="pouch",clasp=GOLD):   # a small bag with a flap and a clasp
+    c,t=on_belt(s,ang,-.12,.16);M=rot(*t);dk=tuple(int(v*.72) for v in col)
+    s.add("body",name,box(c,(.36*r,.36*r,.20*r),.12*r,t),col,"leather",cell=.06);s.add("body",name+"_flap",box(c+M@A(0,.15*r,-.05*r),(.40*r,.24*r,.21*r),.10*r,t),dk,"leather",cell=.06)
+    s.add("body",name+"_clasp",ball(c+M@A(0,-.05*r,-.27*r),(.09*r,.11*r,.06*r),t),clasp,"metal",cell=.035)
+def gourd(s,ang,col,cord,name="gourd"):
+    c,t=on_belt(s,ang,-.1,.22);s.add("body",name,union([ball(c+A(0,-.48,0),(.33,.36,.33)),ball(c+A(0,.02,0),(.21,.24,.21)),limb(c+A(0,.2,0),c+A(0,.36,0),.08,.07)],.12),col,"gloss",cell=.055)
+    s.add("body",name+"_cord",union([ring(c+A(0,-.16,0),.19,.05),limb(c+A(0,.0,.1),c+A(0,.42,.12),.035,.035)],.03),cord,"cloth",cell=.04)
+def scabbard(s,ang,long,col,metal=GOLD,r=.17,name="scabbard",tilt=22):   # a sheathed blade, hilt forward
+    c,t=on_belt(s,ang,.15,.22);d=A(0,-math.cos(math.radians(tilt)),math.sin(math.radians(tilt)));e=c+d*long;h=c-d*.55
+    s.add("body",name,limb(c,e,r,r*.72),col,"leather",cell=.06);s.add("body",name+"_fit",union([ball(e,r*1.0),limb(c-d*.02,c+d*.16,r*1.25,r*1.25)],0),metal,"metal",cell=.05)
+    s.add("body",name+"_hilt",limb(c-d*.12,h,r*.55,r*.5),(70,48,40),"leather",cell=.045);s.add("body",name+"_guard",union([box(c-d*.10,(r*.6,.07,r*1.9),.05,(-tilt,0,0)),ball(h-d*.06,r*.85)],0),metal,"metal",cell=.045)
+def keys(s,ang,name="keys"):
+    c,t=on_belt(s,ang,-.18,.16);R=rot(*t);s.add("body",name+"_ring",ring(c,.24,.045,(90,-ang,0)),GOLD,"metal",cell=.035);P=[]
+    for i,x in enumerate((-.17,0,.17)):b=c+R@A(x,-.24,-.03*i);e=b+R@A(x*.5,-.62-.08*(i%2),0);P+=[limb(b,e,.042,.042),limb(e+A(0,.05,0),e+A(0,.05,0)+R@A(.14,0,0),.04,.04),limb(e+A(0,.17,0),e+A(0,.17,0)+R@A(.11,0,0),.04,.04),ball(b,.075)]
+    s.add("body",name,union(P,.02),IRON,"metal",cell=.035)
 def pauldrons(s,col=GOLD,kind="metal",r=1.,rim=None,drop=.3):
     x,S=s.sx+.08,s.sho;s.both("arm_%s","pauldron",both(ball((x,S-.12,0),(.92*r,.86*r,.92*r)),slab(S-drop-.12,S+3),.12),col,kind)
     s.both("arm_%s","pauldron_rim",ring((x,S-drop-.05,0),.88*r,.10*r),rim or col,kind,cell=.09)
