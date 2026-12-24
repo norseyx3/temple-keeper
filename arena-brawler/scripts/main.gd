@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.50.0"
+const VERSION := "0.51.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -224,8 +224,8 @@ func sheet(h: String) -> Control:   # a champion's page: who they are, large, an
 	var says := func(t: String, size: int, col: Color) -> Label: var l := Look.label(t, size, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return l
 	v.add_child(says.call("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD)); v.add_child(says.call(d.about, 17, Look.CREAM))
 	var show_ := Control.new(); show_.size_flags_vertical = Control.SIZE_EXPAND_FILL; show_.custom_minimum_size.y = 260; v.add_child(show_)
-	var halo := TextureRect.new(); var gr := GradientTexture2D.new(); gr.gradient = Gradient.new(); gr.gradient.set_color(0, Color(d.color.lightened(0.1), 0.5)); gr.gradient.set_color(1, Color(d.color, 0.0)); gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(0.5, 0.5); gr.fill_to = Vector2(1.0, 0.5); gr.width = 256; gr.height = 256
-	halo.texture = gr; halo.set_anchors_preset(Control.PRESET_FULL_RECT); halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; halo.mouse_filter = Control.MOUSE_FILTER_IGNORE; show_.add_child(halo)
+	var halo := ColorRect.new(); var hm := ShaderMaterial.new(); hm.shader = Shader.new(); hm.shader.code = HALO; hm.set_shader_parameter("col", d.color); halo.material = hm   # light going round behind them, in their own colour, as on the victory screen
+	halo.set_anchors_preset(Control.PRESET_FULL_RECT); halo.mouse_filter = Control.MOUSE_FILTER_IGNORE; show_.add_child(halo)
 	var st := Stage.new(h, 600, 390); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
 	var bar := row(9); bar.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(bar); var box := Look.panel(16); box.custom_minimum_size.y = 128; v.add_child(box); var words := column(3); box.add_child(words); var on := [""]; var tiles := []
 	var tell := func(s: String):   # the ability under the mouse, in full
@@ -335,6 +335,10 @@ func switch_to(h: String) -> void:
 	pick = h; Settings.hero = h; Settings.save(); show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; pressed = 0
 	range_.swap(sim.bodies[me], h); view.hear(sim.ev); sim.ev.clear(); view.recast(me); hud.swapped()
 func picking() -> bool: return page != null and page.has_meta("picker")
+const HALO := "shader_type canvas_item; uniform vec4 col : source_color;
+void fragment(){ vec2 p = (UV - vec2(0.5, 0.5)) * 2.0; float d = length(p * vec2(1.0, 1.05)); vec2 q = p * vec2(1.5, 1.0); float a = atan(q.y, q.x);
+ float r = smoothstep(-0.15, 0.5, sin(a * 9.0 + TIME * 0.16)) * 0.6 + smoothstep(0.0, 0.6, sin(a * 14.0 - TIME * 0.11)) * 0.4;
+ float s = smoothstep(1.0, 0.1, d); COLOR = vec4(mix(col.rgb, vec3(1.0), 0.12), s * s * (0.26 + 0.24 * r) + 0.25 * exp(-d * d * 9.0)); }"
 func _tile(h: String, wide: int) -> Button:   # a champion's face and name
 	var b := Look.button("", func(): pass, 16, wide); b.custom_minimum_size = Vector2(wide, wide + 4); b.name = "pick_" + h
 	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)

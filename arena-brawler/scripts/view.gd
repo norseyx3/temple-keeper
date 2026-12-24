@@ -20,6 +20,7 @@ var flood: MeshInstance3D
 var aim: MeshInstance3D; var spot := Node3D.new(); var spot_key := []; var far: MeshInstance3D
 var focus := Vector3.ZERO
 var kick := Vector3.ZERO; var kick_v := Vector3.ZERO   # the camera is knocked the way a heavy blow goes, and swings back
+var sweep := 0.0
 var last_at := Vector3.ZERO; var last_ms := -9999      # where the last fall of the round was, and when: the camera lingers there
 var near_ := 1.0; var slowed := false
 const LINGER := 900.0                                  # milliseconds
@@ -111,6 +112,8 @@ func _camera(dt: float, snap := false) -> void:
 		var n := 0; var c := Vector3.ZERO
 		for f in men: if f.b.alive: c += f.position; n += 1
 		if n: to = c / n
+	if me >= 0 and sweep > 0.0 and not snap:   # a round begins with a look at the whole arena, and then at you
+		sweep = maxf(0.0, sweep - dt / 1.9); var k := smoothstep(0.0, 0.75, sweep); to = to.lerp(v3(sim.map.orb), 0.85 * k); dist = Settings.zoom * (1.0 + 0.3 * k)
 	var close := clampf(1.0 - (Time.get_ticks_msec() - last_ms) / LINGER, 0.0, 1.0); close = smoothstep(0.0, 0.35, close)
 	if close > 0.0: to = to.lerp(last_at, 0.75 * close)
 	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * (7.0 if close <= 0.0 else 14.0)))
@@ -328,7 +331,7 @@ func hear(events: Array) -> void:
 			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
 			"round": _clear(); arrivals = true; if hud: hud.round_start(e[1])
 			"count":
-				if arrivals: arrivals = false; for f in men: _arrive(f)
+				if arrivals: arrivals = false; sweep = 1.0 if e[1] >= 3 and sim.round_n <= 1 and not sim.practice else 0.0; for f in men: _arrive(f, 0.85 if sweep > 0.0 and me >= 0 else 0.0)   # you come in when the look at the arena has found you
 				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
@@ -394,10 +397,10 @@ func _burst(at: Vector3, x: Array) -> void:
 func owned(x: Array) -> Color:   # whose doing it was matters more than whose colour it is
 	return team_col(x[2]) if x.size() > 2 else x[1]
 
-func _arrive(f: Fighter) -> void:
-	f.model.arrive(); if not sees(f.b): return
-	var how := f.model.coming; var at := v3(f.b.pos); var tw := f.create_tween()
-	if how == "flash": Fx.beam(self, at + Vector3.UP * 7.0, at + Vector3.UP * 0.2, f.b.d.color.lightened(0.4), 0.3, 0.35)
+func _arrive(f: Fighter, late := 0.0) -> void:
+	f.model.arrive(late); if not sees(f.b): return
+	var how := f.model.coming; var at := v3(f.b.pos); var tw := f.create_tween(); tw.tween_interval(late + 0.01)
+	if how == "flash": tw.tween_callback(func(): Fx.beam(self, at + Vector3.UP * 7.0, at + Vector3.UP * 0.2, f.b.d.color.lightened(0.4), 0.3, 0.35))
 	tw.tween_interval(0.05 if how == "rise" else FighterModel.COME * 0.95); tw.tween_callback(func(): Gait.scatter(self, at, f.b, 14, 0.7); if how == "drop": Fx.ring(self, at + Vector3.UP * 0.1, 1.3, team_col(f.b.team)))
 
 func _clear() -> void:

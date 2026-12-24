@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.51.0 (2026-12-24 15:36 UTC): Bowls of fire
+- A match opens with a look over the whole arena. Then the camera finds you, and the champions come in.
+- Bowls of fire burn beside the stairs of every arena, pale blue at the Asphodel Ford.
+- Something hangs in the air of each arena: golden dust on Olympus, embers in Xibalba, pale wisps at the ford, peach petals in Kunlun. It is sparse and faint, so that it is never taken for an ability.
+- On the selection page light turns behind the champion, in their own colour.
+
 ## v0.50.0 (2026-12-24 15:20 UTC): An evening in the arena
 - The victory screen has a place to happen in: an evening sky with light turning behind the best one, and the stands full of people cheering. A lost match has a duller evening.
 - The paper that rains on the winner turns as it falls.

@@ -269,6 +269,8 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 			var p := Vector3(cos(t0) * a, y, sin(t0) * b); var p2 := Vector3(cos(t0 + TAU / n) * a, y, sin(t0 + TAU / n) * b)
 			for k in 3: if rng.randf() < 0.75: at.append(p.lerp(p2, (k + 0.5) / 3.0 + rng.randf_range(-0.06, 0.06)) + Vector3(0, 0, rng.randf_range(-0.3, 0.3)))
 	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.055, 0.055]: _flag(Vector3(cos(t0 + by) * (rx - 0.6), GROUND, sin(t0 + by) * (ry - 0.6)))   # beside the stairs, never on the near side
+	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.13, 0.13]: _brazier(Vector3(cos(t0 + by) * (rx - 1.25), GROUND, sin(t0 + by) * (ry - 1.25)), stone)
+	_air(rx, ry)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size(); mm.mesh = _person()
 	for i in at.size():
 		var c: Color = th.crowd[rng.randi() % 3].lightened(0.12).darkened(rng.randf() * 0.2 + (0.5 if Settings.calm else 0.0)); var tall := rng.randf_range(0.9, 1.12)
@@ -276,6 +278,23 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 	crowd = MultiMeshInstance3D.new(); crowd.multimesh = mm; var sm := ShaderMaterial.new(); sm.shader = Shader.new(); crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sm.shader.code = CROWD; sm.set_shader_parameter("dim", 0.5 if Settings.calm else 1.0)
 	crowd.material_override = sm; add_child(crowd)
+
+const FIRE := {"olympus": Color(1.0, 0.62, 0.22), "xibalba": Color(1.0, 0.42, 0.16), "asphodel": Color(0.55, 0.85, 0.95), "kunlun": Color(1.0, 0.7, 0.35)}
+const BOWL := [[0.34, 0.0], [0.34, 0.06], [0.2, 0.12], [0.13, 0.22], [0.13, 0.62], [0.2, 0.74], [0.46, 0.9], [0.56, 1.02], [0.56, 1.1], [0.48, 1.12], [0.4, 1.04], [0.0, 1.0]]
+func _brazier(at: Vector3, stone: Material) -> void:   # a bowl of fire where the stairs come down
+	var b := turned(BOWL, Color.WHITE); b.material_override = stone; b.position = at; b.scale = Vector3.ONE * 0.85; add_child(b); var c: Color = FIRE[MapData.ALL[map.id].theme]
+	var f := Effect.fire(0.8); Effect.paint(f, c.darkened(0.2 if Settings.calm else 0.0)); f.position = at + Vector3(0, 1.1, 0); f.preprocess = 1.0; add_child(f)
+## What hangs in the air of each arena: [picture, colour, size, how many, how long, which way, how it drifts]. Faint, sparse and high up, so that it is never taken for an ability.
+const AIR := {
+	"olympus": ["fx_glow", Color(1.0, 0.9, 0.6, 0.8), 0.42, 55, 9.0, Vector3(0.35, 0.12, 0.1), 0.0],
+	"xibalba": ["fx_glow", Color(1.0, 0.48, 0.2, 1.0), 0.38, 70, 6.0, Vector3(0.15, 0.75, 0.0), 0.05],
+	"asphodel": ["fx_glow", Color(0.72, 0.9, 1.0, 0.75), 0.55, 45, 10.0, Vector3(-0.3, 0.16, 0.1), 0.0],
+	"kunlun": ["fx_petal", Color(0.95, 0.62, 0.68, 1.0), 0.5, 60, 11.0, Vector3(0.7, -0.42, 0.25), 0.0]}
+func _air(rx: float, ry: float) -> void:
+	var a: Array = AIR[MapData.ALL[map.id].theme]; var p := Effect._many(a[0], a[2], a[3], a[4], 0.6, 1.0); var c: Color = a[1]
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(rx, 1.4, ry); p.position = Vector3(0, 3.4 if a[5].y <= 0.3 else 1.2, 0); p.direction = a[5].normalized(); p.spread = 24.0
+	p.initial_velocity_min = a[5].length() * 0.6; p.initial_velocity_max = a[5].length() * 1.3; p.gravity = Vector3(0, a[6], 0); p.preprocess = a[4]; p.angle_max = 360.0; p.angular_velocity_min = -50.0; p.angular_velocity_max = 50.0; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
+	var g := Gradient.new(); g.set_color(0, Color(c, 0.0)); g.set_color(1, Color(c, 0.0)); g.add_point(0.2, c); g.add_point(0.75, c); p.color_ramp = g; add_child(p)
 
 const CLOTH := "shader_type spatial; render_mode cull_disabled, specular_disabled; uniform vec4 col : source_color; uniform vec4 trim : source_color;
 void vertex(){ float k = UV.y; VERTEX.z += sin(UV.y * 5.0 - TIME * 2.6 + MODEL_MATRIX[3].x) * 0.16 * k + sin(TIME * 0.9 + MODEL_MATRIX[3].z) * 0.2 * k * k; VERTEX.x += sin(UV.y * 3.0 - TIME * 1.7) * 0.05 * k; }

@@ -64,6 +64,12 @@ func _ready() -> void:
 					var m := Art.model(Heroes.DATA[l[k]].model); row.add_child(m); m.rotation.y = by; var ey := Eyes.open(m); if ey: ey.still = true
 					var h := m.find_child("head", true, false) as Node3D; var g := h.global_transform; h.reparent(row); h.global_transform = Transform3D(g.basis, Vector3((k % 10) * 0.55, -(k / 10) * 0.52, 0)); m.visible = false
 				var c := Camera3D.new(); row.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 3.2; c.look_at_from_position(Vector3(2.5, -1.15, -6), Vector3(2.5, -1.15, 0)); c.make_current(); await wait(5)
+			"sweep":   # sweep:map : the first seconds of a round, eight moments
+				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin("thor"); main.set_physics_process(false); await wait(30); var strip := Image.create(1600, 1800, false, Image.FORMAT_RGB8); var s: Sim = main.sim
+				for k in 8:
+					for n in 12: s.step(); s.step(); main.view.hear(s.ev); s.ev.clear(); Engine.time_scale = (1.0 / 30.0) / maxf(get_process_delta_time() / Engine.time_scale, 0.001); await get_tree().process_frame
+					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
+				Engine.time_scale = 1.0; strip.save_png("%s/%02d_sweep.png" % [out, i]); i += 1; continue
 			"won":   # won:hero : a round just taken
 				Settings.map = "olympus"; Settings.size = 3; fight(a[1]); await run(1.5); var s: Sim = main.sim; var foes := s.bodies.filter(func(o): return o.team == 1); s.score = [1, 1]
 				for o in foes: s.hurt(o, 999.0, s.bodies[0])
@@ -76,6 +82,8 @@ func _ready() -> void:
 				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
 			"down":   # down:hero : fallen, watching a friend
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); main.hud.notice("Your side took the ambrosia", View.KIN); main.hud.notice("Cooldowns and energy are off", Look.CREAM); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
+			"air":   # air:map : an arena without anybody in it
+				Settings.map = a[1]; main.begin("thor", true); await wait(30); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var cam: Camera3D = main.view.cam; cam.position = Vector3(-8, 13, 9); cam.rotation = Vector3(-0.98, 0, 0); await wait(10)
 			"stands":   # stands:map:cheer : the people who watch
 				Settings.map = a[1]; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var ar: ArenaView = main.view.arena; var m := ar.crowd.multimesh; var far := Vector3.ZERO
 				for k in m.instance_count: if m.get_instance_transform(k).origin.z < far.z and absf(m.get_instance_transform(k).origin.x) < 9.0: far = m.get_instance_transform(k).origin

@@ -206,11 +206,11 @@ func _rest() -> void:   # too busy for habits
 	if habit_t < 0.0: tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	habit_t = randf_range(3.5, 8.0)
 
-func arrive() -> void:
+func arrive(late := 0.0) -> void:
 	if dead or Fx.off: return
-	coming = Gait.entrance(hero); come_t = COME
+	coming = Gait.entrance(hero); come_t = COME + late; if late > 0.0: visible = false
 func _come(dt: float) -> void:   # laid over the pose while they arrive
-	come_t -= dt; var k := clampf(1.0 - come_t / COME, 0, 1); var back := Vector3(0, 0, 1); var tall := 2.6
+	come_t -= dt; visible = come_t <= COME; var k := clampf(1.0 - come_t / COME, 0, 1); var back := Vector3(0, 0, 1); var tall := 2.6
 	match coming:
 		"rise": root.position.y -= tall * (1.0 - k) * (1.0 - k)
 		"drop": root.position.y += 7.0 * (1.0 - k * k)
