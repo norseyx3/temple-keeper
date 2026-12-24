@@ -7,8 +7,8 @@ const PORT := 24547
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
-const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair"]
-const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand"]
+const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch"]
+const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow"]
 const KINDS := ["", "dash", "leap", "blink"]
 const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done", "mark"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}

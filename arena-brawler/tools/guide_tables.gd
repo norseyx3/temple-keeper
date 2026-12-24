@@ -6,6 +6,7 @@ func looks(a: Variant, name: String, out: Dictionary, snds: Dictionary) -> void:
 	if a.has("snd"): snds[a.snd] = true
 	for k in a: looks(a[k], name, out, snds)
 func _initialize() -> void:
+	await process_frame   # before this, nothing knows where it stands
 	var all := {"heroes": [], "shots": {}, "sizes": {}}
 	for h in Heroes.ORDER:
 		var d: Dictionary = Heroes.DATA[h]; var snds := {}; var names := {}

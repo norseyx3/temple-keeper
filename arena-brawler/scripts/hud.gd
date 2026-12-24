@@ -21,7 +21,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
@@ -104,7 +104,7 @@ func _over(f: Fighter) -> void:
 		var cw := w * 0.86; draw_rect(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); draw_rect(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
 	for n in NAMES:
 		if not b.has(n) or (n == "slow" and b.id != me): continue
-		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy"]
+		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch"]
 		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
 		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); draw_rect(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break
 

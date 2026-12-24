@@ -92,6 +92,7 @@ func _calls() -> void:   # call-outs: who hears them, and what bots make of them
 	var l := s.ev.filter(func(e): return e[0] == "mark"); ok(l.size() == 1 and l[0][2] == foe.id, "a call-out does not mark the foe pointed at"); ok(b.want == "", "a call-out presses an ability")
 	if l: ok(s.noticed(pal, l[0]) != null and s.noticed(foe, l[0]) == null, "call-outs reach the wrong side")
 	b.cmd.press = Sim.MARK; s.ev.clear(); s.step(); ok(not s.ev.any(func(e): return e[0] == "mark"), "call-outs can be spammed")
+	foe.pos = b.pos + Vector2(0, 5); ok(not s.shown(b, foe), "seen from behind"); s.status(b, "watch", 1.0, 0.0, b); ok(s.shown(b, foe), "the watchman's friends do not see behind them"); b.st.erase("watch")
 	b.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 5); b.cmd.aim = foe.pos; b.face = Vector2.UP; s.mark(b, foe.pos); ok(s.marks[0].foe == -1, "a call-out gives away a foe out of sight")
 	var br := Brain.new(pal, s, 1); pal.pos = b.pos + Vector2(6, 0); pal.face = Vector2.UP; s.marks[0].pos = b.pos + Vector2(-5, 0); foe.pos = s.map.spawns[1][0]; pal.poke_t = 0.0; br._look(); ok(br.trail == s.marks[0].pos, "a bot ignores a person's call-out")
 	s.marks = [{}, {}]; pal.mark_t = 0.0; foe.pos = b.pos + Vector2(0, 4); pal.pos = b.pos + Vector2(0, 7); pal.face = Vector2.UP; b.face = Vector2.UP; br._look(); ok(s.marks[0].get("foe", -1) == foe.id, "a bot does not warn of a foe behind you")

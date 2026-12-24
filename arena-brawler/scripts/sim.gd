@@ -92,7 +92,7 @@ func _sees(e: Body, p: Vector2, r: float, more: float) -> bool:   # more: a wide
 func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	for e in eyes(b): if _sees(e, p, r, more): return true
 	return false
-func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or lit(b, o.pos, o.r * 0.8, more)
+func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
 const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova"]
 func mark(b: Body, at: Vector2) -> void:

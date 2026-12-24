@@ -201,6 +201,8 @@ func _act() -> void:
 					var need: float = f.cap - f.hp if a.use == "mend" else (f.max_hp - f.hp) * (1.0 if f.st.keys().any(func(k): return k in Body.HARD or k in ["root", "burn"]) or f.hp < f.max_hp * 0.6 else 0.0)
 					if need > (a.heal * 0.7 if a.use == "mend" else 20.0) and (best == null or need > best.cap - best.hp): best = f
 				if best: _press(s, best.pos); return
+			"watch":   # worth knowing where they are when some are out of sight and the fight is near
+				if spotted.size() < sim.foes(b).size() and (target or trail != Vector2.INF) and sim.rng.randf() < 0.4: _press(s); return
 			"recall":   # worth it when the blades would fly through somebody
 				var n := 0
 				for z in sim.zones: if z.by == b.id and z.a.has("blade"): for o in spotted: if MapData.near_seg(o.pos, z.pos, b.pos) < 0.7: n += 1

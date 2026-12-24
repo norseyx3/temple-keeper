@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
+const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
 	"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
@@ -148,6 +148,15 @@ static func shot(look: String) -> Node3D:
 			n.add_child(block(Vector3(0.28, 0.28, 0.28), c, Vector3.ZERO, true))
 			for i in 3: n.add_child(block(Vector3(0.05, 0.05, 0.24), c, Vector3(0.08 * (i % 2) - 0.04, 0, 0.26 + i * 0.2), true))
 		"feather": n.add_child(block(Vector3(0.18, 0.04, 0.5), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.1, 0.05, 0.76), c.lightened(0.45), Vector3(0, 0, -0.06), true)); n.add_child(block(Vector3(0.24, 0.04, 0.16), c.darkened(0.3), Vector3(0, 0, 0.2), true))
+		"plume": n.add_child(block(Vector3(0.12, 0.04, 0.95), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.28, 0.05, 0.3), c.darkened(0.15), Vector3(0, 0, -0.3), true)); n.add_child(block(Vector3(0.14, 0.06, 0.16), Color(0.3, 0.45, 1), Vector3(0, 0.02, -0.32), true)); n.add_child(block(Vector3(0.05, 0.05, 1.1), c.lightened(0.6), Vector3(0, 0.01, 0.1), true))
+		"serpent":   # the feathered serpent, winding, ruffed with plumes
+			for k in 9:
+				var at := Vector3(sin(k * 0.95) * 0.42, 0.1 * cos(k * 1.3), 0.5 * k); var w := 0.62 - k * 0.05; n.add_child(block(Vector3(w, w * 0.8, 0.6), c.darkened(0.12 * (k % 2)), at, true))
+				if k < 8: n.add_child(block(Vector3(0.1, 0.5 - k * 0.03, 0.34), [Color(1, 0.35, 0.4), Color(1, 0.8, 0.35), Color(0.35, 0.55, 1)][k % 3], at + Vector3(0, w * 0.5, 0.1), true))
+			n.add_child(block(Vector3(0.8, 0.5, 0.9), c.lightened(0.15), Vector3(0, 0.05, -0.65), true)); n.add_child(block(Vector3(0.6, 0.16, 0.5), Color(1, 0.8, 0.4), Vector3(0, -0.18, -1.1), true))
+			for s in [-1, 1]:
+				n.add_child(block(Vector3(0.14, 0.14, 0.16), Color(1, 0.95, 0.6), Vector3(0.3 * s, 0.3, -0.85), true))
+				for k in 4: var f := block(Vector3(0.95 - k * 0.12, 0.07, 0.22), [Color(0.2, 0.75, 0.5), Color(0.35, 0.95, 0.7), Color(1, 0.4, 0.45), Color(0.3, 0.5, 1)][k], Vector3((0.7 - k * 0.05) * s, 0.12 + k * 0.1, -0.35 + k * 0.2), true); f.rotation.z = s * (0.25 + k * 0.2); f.rotation.y = -s * 0.5; n.add_child(f)
 		"cat":
 			var k := Color(0.66, 0.6, 0.58); n.add_child(block(Vector3(0.44, 0.4, 0.8), k, Vector3(0, -0.35, 0.1))); n.add_child(block(Vector3(0.46, 0.4, 0.38), k.lightened(0.2), Vector3(0, -0.08, -0.46))); n.add_child(block(Vector3(0.12, 0.6, 0.12), k.lightened(0.1), Vector3(0, 0.0, 0.55)))
 			for t in [-1, 1]:

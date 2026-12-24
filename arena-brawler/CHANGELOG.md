@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.11.0 (2026-12-24 01:46 UTC): Watchman and Serpent
+- Two new champions, from the hero shooter: Heimdall and Quetzalcoatl. That makes 35.
+- Heimdall, melee: broad sweeps of a long sword and a horn that throws foes back. Hears the Grass Grow shows him and friends near him where every foe is for four seconds, behind them, in the dark and through walls. Rainbow Bridge is a long lane that hurries and mends friends and slows foes. A rainbow stands behind him.
+- Quetzalcoatl, support: feathers that cut foes and mend friends, and a wind that lifts a friend out of trouble. His ultimate is the great feathered serpent. It flies through walls, stuns foes, and mends friends past their limit.
+- Both have plainer paint here than in the hero shooter, to match the others.
+- Balance after another 192 bot matches: Sun Wukong and Medusa a little weaker; Hades, Ra and Hyacinthus a little stronger.
+- The art guide lists the right sizes for thrown things. Some lengths were too short.
+
 ## v0.10.0 (2026-12-24 01:19 UTC): Call it out
 - Call-outs, since friends don't share sight. Press G to mark a spot, or the foe under your cursor, for your side. Only your side sees it. On a controller it is Up on the d-pad, and the key can be changed in Options.
 - A mark is a pin with a face on it: the foe's face in red, or the caller's face where they want you to look. If the place is off your screen, the pin waits at the edge and points to it.

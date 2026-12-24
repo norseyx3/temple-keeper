@@ -1,5 +1,5 @@
 # What sets each champion of Hubris apart from above: one or two large shapes and colours of their own, on top of the shared bodies.
-# This builds every model in the game. Run: python3 units_looks.py [name ...]  -> ../../art/models/<name>.glb (Blockbench files land in bbmodel/)
+# This builds every model in the game except Heimdall and Quetzalcoatl (agon/two.py). Run: python3 units_looks.py [name ...]  -> ../../art/models/<name>.glb (Blockbench files land in bbmodel/)
 import sys,os,math
 import units_brawl as B,units_more
 from units_heroes import *
