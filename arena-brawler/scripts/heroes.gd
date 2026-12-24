@@ -872,3 +872,6 @@ static func facts(a: Dictionary) -> String:   # the small print under an ability
 	if a.get("cd", 0.0): l.append(("%.1f s cooldown" % a.cd).replace(".0 s", " s"))
 	if a.get("cost", 0.0): l.append("%d energy" % roundi(a.cost))
 	return "  ·  ".join(l)
+
+static func by_name() -> Array:   # everybody, from A to Z as the names read on screen
+	var l := ORDER.duplicate(); l.sort_custom(func(a, b): return DATA[a].name.naturalnocasecmp_to(DATA[b].name) < 0); return l

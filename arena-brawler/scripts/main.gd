@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.18.0"
+const VERSION := "0.18.1"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -135,7 +135,7 @@ func lobby() -> void:   # who is on which side
 		if n < u.size: v.add_child(Look.label("%d bot%s" % [u.size - n, "" if u.size - n == 1 else "s"], 18, Look.DIM))
 		if i.team != t: v.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 18, 180))
 	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := HFlowContainer.new(); pics.custom_minimum_size.x = 20 * 68; pics.add_theme_constant_override("h_separation", 6); pics.add_theme_constant_override("v_separation", 6); all.add_child(pics)
-	for role in Heroes.ROLES: for h in Heroes.ORDER: if Heroes.DATA[h].role == role:
+	for role in Heroes.ROLES: for h in Heroes.by_name(): if Heroes.DATA[h].role == role:
 		var b := _tile(h, 62); b.pressed.connect(func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h)); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h); if b.disabled: b.modulate = Color(1, 1, 1, 0.35)
 	var ru := row(12); all.add_child(ru)
 	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
@@ -169,7 +169,7 @@ func select() -> void:
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
 		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 12 * 68; left.add_child(r)
-		for h in Heroes.ORDER:
+		for h in Heroes.by_name():
 			if Heroes.DATA[h].role != role: continue
 			var b := _tile(h, 62); tiles[h] = b; r.add_child(b)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
@@ -255,7 +255,7 @@ func pick_page() -> void:   # practice: another champion, without leaving the ra
 	var p := Look.panel(16); p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.offset_top = -150; p.offset_bottom = -150; c.add_child(p); var v := column(8); p.add_child(v)
 	var top := row(12); v.add_child(top); top.add_child(Look.label("Switch champion", 24, Look.GOLD, Look.title_font)); var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp); top.add_child(Look.label("%s closes this" % Settings.key_name("score"), 16, Look.DIM))
 	var r := HFlowContainer.new(); r.custom_minimum_size.x = 20 * 68; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
-	for role in Heroes.ROLES: for h in Heroes.ORDER: if Heroes.DATA[h].role == role: var b := _tile(h, 62); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
+	for h in Heroes.by_name(): var b := _tile(h, 62); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
 	show_page(c)
 func switch_to(h: String) -> void:
 	pick = h; Settings.hero = h; Settings.save(); show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; pressed = 0

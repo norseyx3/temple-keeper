@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.18.1 (2026-12-24 05:44 UTC): A to Z
+- The practice range lists all champions from A to Z. The champion page and the lobby are A to Z within each role.
+
 ## v0.18.0 (2026-12-24 05:42 UTC): Sixty
 - Sixty champions. New: Fafnir and Xiuhtecuhtli (tanks), Itzpapalotl, Lilith and Ek Chuah (fighters), Barbatos and Zurvan (ranged), Calliope, Caer Ibormeith and Geshtinanna (support).
 - New tricks: Zurvan steps back to where he was three seconds ago, and inside his ultimate the cooldowns of foes stop while those of friends run three times as fast. Barbatos calls four kings with their trumpets. Geshtinanna trades places with a friend.
