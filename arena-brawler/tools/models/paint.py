@@ -95,7 +95,7 @@ class Part:
             soft=body.get("slim");k=1-.2*step(.74,1.,t)**1.5-(.15 if soft else .07)*np.exp(-((t-.26)/.2)**2)+(0 if soft else .035)*np.exp(-((t-.68)/.14)**2);k=k*(.8+.2*body.get('build',1.));P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
         if s.name=="head" and body.get("face"):
             chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
-            y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.42)**2-((P[:,1]-y+.3*(y-s.lo[1]))/.6)**2)*(q[:,2]<-.4);P[:,2]-=g*.62
+            y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.3)**2-((P[:,1]-y+.2*(y-s.lo[1]))/.34)**2)*(q[:,2]<-.4);P[:,2]-=g*.3   # a button of a nose
         if s.name in("torso","cuirass") and s.h[0]>1.7 and s.h[1]>1.4 and body.get("bare",0)>.3 or s.name=="cuirass":   # a chest, and what is under it
             front=(q[:,2]<-.3);x=(P[:,0]-s.c[0])/s.h[0];pec=np.exp(-((np.abs(x)-.42)/.34)**2-((t-.68)/.17)**2);P[:,2]-=front*.55*pec*min(1,s.h[2]/2);P[:,2]+=front*.22*np.exp(-(x/.09)**2)*step(.1,.3,t)
         return P/16
@@ -145,9 +145,9 @@ class Part:
             low=.56-.1*np.cos(np.clip(np.abs(x)-.42,-.42,.5)*3.3)+.08;pec=np.exp(-((t-low)/.028)**2)*step(.86,.74,np.abs(x))
             v+=m*(-.55*pec-.4*np.exp(-(x/.035)**2)*step(.08,.2,t)*step(.95,.8,t)+.3*np.exp(-((np.abs(x)-.42)/.24)**2-((t-.72)/.09)**2))
             if body.get("build",1.)>.7:v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
-        if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow, and a mouth
+        if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow; sculpt.features draws the mouth
             y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
-            m=np.exp(-((y+.6*Y+(.1*X*X if body.get("soft") else -.05*X*X)*-1)/.13)**2)*step(.95,.6,np.abs(X))*skin;v-=.62*m;v-=skin*.2*step(.7,1.3,y);v+=skin*.3*np.exp(-(X/.3)**2-((y+.25*Y)/.55)**2)
+            v-=skin*.2*step(.7,1.3,y);v+=skin*.16*np.exp(-(X/.22)**2-((y+.22*Y)/.3)**2)
         y0=P[...,1]-s.lo[1]
         if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big:   # the border is woven, not only coloured
             band=(np.abs(C0-s.main).max(-1)>.13)&(gold|(y0<1)) if k=="cloth" and nm!="collar" else np.ones(C.shape[:2],bool);M=body["hem"];a=s.round_(P)*s.turns(1.)/(2*np.pi) if not s.flat else P[...,s.wide];y=P[...,1]-s.lo[1]

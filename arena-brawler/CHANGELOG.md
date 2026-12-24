@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.64.0 (2026-12-24 19:40 UTC): Small smiles
+- Champions have one small, simple mouth. Before, a wide blurry mouth was painted almost ear to ear with a second one drawn on top.
+- Noses are small buttons, and no longer push the lower face out like a muzzle.
+
 ## v0.63.0 (2026-12-24 19:08 UTC): Every body different
 - Champions have different builds. Persephone, Chang'e, Freya, Loki, Thoth and 22 others are slender, sixteen are fit, and only the heavy ones such as Zeus, Thor and Hades are muscular.
 - Eyes are calmer, with less white and a bigger, deeper iris.

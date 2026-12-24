@@ -261,7 +261,7 @@ def features(at,px,tall,front,H,who,soft):   # eyebrows and a small mouth, drawn
         b=len(P);n=len(pts);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP))
         for k,(x,y) in enumerate(pts):
             a=np.array(pts[max(k-1,0)]);c=np.array(pts[min(k+1,n-1)]);g=c-a;g=g/(np.linalg.norm(g)+1e-9);m=np.array([-g[1],g[0]])*wide(k/(n-1))
-            for q,up in((1,.05),(0,.14),(-1,.05)):P.append((x+m[0]*q,y+m[1]*q,z(x+m[0]*q,y+m[1]*q)-up*px));N.append((m[0]*q*.5/(abs(wide(.5))+1e-9),m[1]*q*.5/(abs(wide(.5))+1e-9),-1));T.append(u)
+            for q,up in((1,.05),(0,.14),(-1,.05)):P.append((x+m[0]*q,y+m[1]*q,min(z(x+m[0]*q,y+m[1]*q),z(x,y))-(up+(.3 if slot==6 else 0))*px));N.append((m[0]*q*.5/(abs(wide(.5))+1e-9),m[1]*q*.5/(abs(wide(.5))+1e-9),-1));T.append(u)
         for k in range(n-1):
             for q in(0,1):
                 i=b+k*3+q;I.extend([i+3,i+1,i,i+3,i+4,i+1])
@@ -269,8 +269,8 @@ def features(at,px,tall,front,H,who,soft):   # eyebrows and a small mouth, drawn
         for x,y,*_ in at:
             s=1 if x>mid else -1;stroke([(x+s*(t-.42)*1.5*px,y+tall*(.58+tilt*(t-.4)+arch*math.sin(math.pi*t))) for t in np.linspace(0,1,9)],lambda t:tall*thick*.5*(.35+.65*math.sin(math.pi*min(1,.25+t*.75))),5)
     if who not in NOMOUTH:
-        y=ey-(ey-low)*.5;w=.62*px*(1 if soft else 1.15);bend=.16 if soft else .03+.05*(v//100%3)
-        stroke([(mid+t*w,y+tall*bend*t*t) for t in np.linspace(-1,1,9)],lambda t:tall*.055*(.3+.7*math.sin(math.pi*t)),6)
+        y=ey-(ey-low)*.52;w=.34*px*(1 if soft else 1.15);bend=.1 if soft else .03+.03*(v//100%3)   # one small mouth; a wide one makes a muzzle of the face
+        stroke([(mid+t*w,y+tall*bend*t*t) for t in np.linspace(-1,1,9)],lambda t:tall*.058*(.45+.55*math.sin(math.pi*t)),6)
     if not P:return None
     N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
 def sides(F,size):   # where on the sheet each side of a box is painted
