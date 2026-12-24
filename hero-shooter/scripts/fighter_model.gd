@@ -20,6 +20,7 @@ var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
+var knees: Array = []           # rounded fighters bend them: [thigh, shin, last swing, bend now]
 var fresh := true                # take the first pose as it is
 var full := Vector3.ONE
 var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
@@ -51,8 +52,7 @@ func setup(model: String, height: float, top: float) -> void:
 		for i in m.mesh.get_surface_count():
 			var src := m.mesh.surface_get_material(i) as StandardMaterial3D
 			var mat := src.duplicate() as StandardMaterial3D
-			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			mat.roughness = 1.0; mat.metallic_specular = 0.1
+			Art.dress(mat)
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
 			_own_light(mat)
@@ -69,10 +69,14 @@ func _build_tree() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # posed every frame here, so nothing may smooth it a second time
 	joints = []; seen = []
 	for n: Node3D in root.find_children("*", "Node3D", true, false):
-		if not n is MeshInstance3D: joints.append(n); seen.append(n.quaternion)
+		if not n is MeshInstance3D and not n.name.begins_with("shin"): joints.append(n); seen.append(n.quaternion)
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
 	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false)
 	legs = root.find_child("leg_right", true, false) != null
+	knees = []
+	for g in ["right", "left"]:
+		var sh := root.find_child("shin_" + g, true, false) as Node3D
+		if sh: knees.append([sh.get_parent(), sh, 0.0, 0.0])
 	full = root.scale
 	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
 	var bt := AnimationNodeBlendTree.new()
@@ -256,6 +260,7 @@ func _process(dt: float) -> void:
 	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
+	_knees(dt)
 	_gestures(dt)
 	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
 	if guard > 0.02: _hold(arm_l, 82, guard)
@@ -299,12 +304,21 @@ func _process(dt: float) -> void:
 		if flash_t <= 0.0: _tints()
 	else: flash_t = maxf(flash_t - dt, -1.0)
 
+func _knees(dt: float) -> void:   # a leg swinging forward folds, so the foot clears the ground; in the air both tuck up; a landing sinks into them
+	var sink := clampf(-bump.x[2], 0.0, 0.28)
+	for k in knees:
+		var at: float = (k[0] as Node3D).quaternion.get_euler().x; var speed := (at - float(k[2])) / maxf(dt, 0.001); k[2] = at
+		var want := clampf(speed * 0.2, 0.0, 1.15) * walk + 0.08 + aloft * (0.85 if k == knees[0] else 0.5) + sink * 3.0
+		k[3] = lerpf(k[3], want, 1.0 - exp(-dt * 20.0))
+		(k[1] as Node3D).rotation.x = -k[3]; (k[0] as Node3D).quaternion = Quaternion(Vector3.RIGHT, k[3] * 0.42) * (k[0] as Node3D).quaternion
+
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
 static func _hold(n: Node3D, tilt: float, much: float) -> void:
 	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
 
 func _own_light(m: StandardMaterial3D) -> void:   # a little light of their own, so nobody is lost in the shade
+	if m.albedo_texture == null: m.emission_enabled = false; return
 	m.emission_enabled = true; m.emission = Color.WHITE; m.emission_texture = m.albedo_texture; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 0.28
 
 func flash() -> void:   # a blink, never a steady glow: under a stream of hits the fighter must still be readable

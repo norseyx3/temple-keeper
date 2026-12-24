@@ -2,7 +2,7 @@ extends Node
 ## Does a real mouse move turn the view, and do the keys work? Sends events the way the system would. AGON_MOUSE=1
 var main: Node
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true
+	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply()
 	await get_tree().process_frame
 	Settings.mode = "range"; main.begin("zeus")
 	for i in 20: await get_tree().process_frame

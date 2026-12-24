@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.22.0"
+const VERSION := "0.23.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -358,7 +358,7 @@ func options(back: Callable) -> void:
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
+	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Shadows and glow (off runs faster)", "soft"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
 		c.toggled.connect(func(on):
 			Settings.new().set(o[1], on); Settings.apply()

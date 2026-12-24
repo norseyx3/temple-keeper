@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.23.0 (2026-12-24 09:13 UTC): Rounded
+- **A new look: rounded, smooth and painted instead of blocks and pixels.** All sixteen core fighters are sculpted again from scratch, with round faces, folded cloth and real armour. The other sixteen are smoothed versions of their old selves
+- Fighters have knees now, so running, sliding and landing bend the legs
+- Floors, walls, columns, roofs and water are painted, and every wall and step has a rounded edge
+- A soft cloudy sky, warm sunlight, softer shadows and a little glow on bright things
+- Fire, smoke, sparks, dust and petals are drawn like a cartoon instead of made of little boxes
+- First person: arms come from your shoulders on every hero, and no longer show a cut end in the middle of an attack
+- Options: "Shadows and glow" can be switched off for slower computers
+- Still in the old style, next in line: ability icons, small props, the pyramids and the scenery beyond the walls
+
 ## v0.22.0 (2026-12-24 08:39 UTC): Sixteen
 A cast of sixteen gets all the polish from here on. Tanks: Hades, Achilles, Hou Yi, Horus. Damage: Hyacinthus, Hun Batz, Atalanta, Zeus, Hephaestus, Loki, Chang'e. Support: Persephone, Ah Puch, Charon, Xochipilli, Khepri. The other sixteen are kept: "Fighters: All 32" on the pick screen brings them back.
 The pace now follows Overwatch. Everyone runs at 5.5 metres a second (Hun Batz, Atalanta and Loki at 6), and jumps are lower and quicker. Slides, flings, hops and wall kicks stay.

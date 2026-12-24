@@ -12,6 +12,7 @@ static var shake := true
 static var numbers := true
 static var calm := true          # floors and walls keep quiet so fighters stand out
 static var foe_col := 0          # which colour marks a foe: see Look.FOES
+static var soft := true          # shadows, glow and smooth edges; off for slower computers
 static var everyone := false     # all 32 fighters, not just the sixteen
 static var replays := true       # show how you fell
 static var difficulty := 1
@@ -21,7 +22,7 @@ static var mode := "koth"
 static var map := ""
 static var address := ""
 static var name := "You"
-const KEYS := ["sens", "stick", "music", "hints", "learned", "fov", "volume", "invert", "shake", "numbers", "calm", "foe_col", "replays", "everyone", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
+const KEYS := ["sens", "stick", "music", "hints", "learned", "fov", "volume", "invert", "shake", "numbers", "calm", "foe_col", "replays", "everyone", "soft", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
 static var binds := {}           # action -> [type, code]
 const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["melee", "Quick melee"], ["reload", "Reload"], ["slide", "Slide"], ["score", "Scoreboard"], ["swap", "Change hero"], ["ping", "Ping"], ["help", "Show abilities"], ["drill", "Training menu"], ["fill", "Training: fill ultimate"]]
 const DEFAULTS := {"forward": ["key", KEY_W], "back": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "jump": ["key", KEY_SPACE], "fire": ["mouse", MOUSE_BUTTON_LEFT], "alt": ["mouse", MOUSE_BUTTON_RIGHT],
@@ -51,6 +52,8 @@ static func save() -> void:
 
 static func apply() -> void:
 	Sfx.vol = volume
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree and tree.root: tree.root.msaa_3d = Viewport.MSAA_4X if soft else Viewport.MSAA_DISABLED; tree.root.mesh_lod_threshold = 1.0 if soft else 5.0
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	for a in binds:

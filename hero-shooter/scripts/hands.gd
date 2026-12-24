@@ -58,6 +58,7 @@ class Spring:
 var f: Fighter
 var arm := {}                    # "r", "l" -> the node that holds that arm
 var rest := {}
+var reach := {}                  # "r", "l" -> [the arm behind the hand, the node with the hand, where the hand is in it, its size]
 var pose := {"r": Spring.new(6, 1500.0, 0.85), "l": Spring.new(6, 1500.0, 0.85)}
 var sway := Spring.new(3, 130.0, 0.62)     # behind the mouse: turn, pitch, roll
 var body := Spring.new(3, 150.0, 0.5)      # up and down (jumps, landings), forward, side
@@ -101,7 +102,7 @@ func build(who: Fighter) -> void:
 	if f and f.body.acted.is_connected(act): f.body.acted.disconnect(act)
 	f = who
 	for c in get_children(): c.queue_free()
-	arm.clear(); move = ""; reloading = false
+	arm.clear(); reach.clear(); move = ""; reloading = false
 	var h: Array = HOLD[f.d.model]
 	var src := Art.model(f.d.model)
 	var k: float = minf(f.d.h, 2.2) / (float(f.d.top) / 16.0)
@@ -115,12 +116,21 @@ func build(who: Fighter) -> void:
 		rest[side] = (o if side == "r" else Vector3(-o.x if o.x > 0.2 else -0.3, o.y, o.z)) + Vector3(0.12 if side == "r" else -0.08, -0.05, 0.04)
 		var weapon := a.find_child("weapon", true, false) as Node3D
 		if weapon: weapon.rotation.x = deg_to_rad(-h[0] + h[1])
+		var fist := a.find_child("hand_right_m" if side == "r" else "hand_left_m", true, false) as MeshInstance3D
+		if fist:   # the rounded fighters have longer arms: the hand stays where it is seen well, and the arm runs on out of view
+			var mid := fist.get_aabb().get_center(); a.position = a.transform.basis * (Vector3(0, -0.2, -0.04) - mid) + Vector3(-0.05 if side == "r" else 0.05, 0.09, 0.0)
+			var to := Node3D.new(); add_child(to); var scale_ := a.transform.basis.get_scale(); to.scale = scale_
+			for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", false, false):
+				if x == fist or ["knife", "shield", "disc"].any(func(w): return String(x.name).begins_with(w)): continue
+				a.remove_child(x); to.add_child(x); x.position = -mid * Vector3(1, 1.7, 1); x.scale.y = 1.7
+			reach[side] = [to, a, mid, scale_]
 		for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
 			x.owner = null; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			x.set_meta("fp", true)
+			if ["pauldron", "cloud", "hound"].any(func(w): return String(x.name).begins_with(w)): x.visible = false   # nothing from the shoulder up
 			for i in x.mesh.get_surface_count():
 				var mt := (x.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
-				mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; mt.roughness = 1.0
+				Art.dress(mt)
 				x.set_surface_override_material(i, mt)
 	bow = null
 	if BowView.fits(arm.get("l")): bow = BowView.new(); add_child(bow); bow.setup(self)
@@ -220,9 +230,17 @@ func run(dt: float, look: Vector2) -> void:
 		n.visible = hide < 0.98
 		if side == "l": drift = breath + walk
 	if bow: bow.run(dt)
-	elif held:
+	_reach()
+	if held and not bow:
 		if is_instance_valid(away): thrown = 0.0
 		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5): thrown = minf(1.0, thrown + dt * 7.0)
 		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
 	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)
+
+func _reach() -> void:   # an arm always runs from the hand to its shoulder, out of view, whatever the hand is doing
+	for side in reach:
+		var k: Array = reach[side]; var n: Node3D = k[0]; var w: Transform3D = (arm[side] as Node3D).transform * (k[1] as Node3D).transform; var m := 1.0 if side == "r" else -1.0
+		var hand := w * (k[2] as Vector3); var turn := w.basis.orthonormalized(); var now := turn * Vector3(-0.03 * m, 0.95, 0.3).normalized(); var want := (Vector3(0.62 * m, -0.62, 0.3) - hand).normalized()
+		n.visible = (arm[side] as Node3D).visible
+		n.transform = Transform3D(Basis(Quaternion(now, want)) * turn * Basis.from_scale(k[3]), hand)

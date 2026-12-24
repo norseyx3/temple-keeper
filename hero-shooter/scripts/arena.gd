@@ -32,7 +32,7 @@ func build(m: Match, which: String) -> void:
 	id = which
 	match_ = m
 	info = Maps.ALL[id]
-	theme = Maps.THEMES.get(info.get("theme", "olympus"))
+	look = info.get("theme", "olympus"); theme = Maps.THEMES.get(info.get("theme", "olympus"))
 	g = Maps.grid(id); pull = info.get("pull", 1.0)
 	rows = g.size(); cols = g[0].size()
 	for r in rows:
@@ -203,12 +203,16 @@ static func calm(n: String) -> Texture2D:   # the same tile with its contrast an
 	i.generate_mipmaps(); quiet[n] = ImageTexture.create_from_image(i)
 	return quiet[n]
 
-static func mat(n: String, tint := Color.WHITE) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = calm(n) if Settings.calm and not Fx.off else tex(n); m.albedo_color = tint
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	m.roughness = 1.0; m.metallic_specular = 0.05
-	return m
+const PAINT := {"gate_marble": "marble_plain", "gate_column": "marble_plain", "room_shrine": "marble_floor", "room_prison_fill": "flagstone", "room_statue_fill": "marble_floor", "room_barracks_fill": "dark_floor", "room_treasury": "sandstone_floor", "room_dormitory": "planks", "room_door": "planks",
+	"dirt": "earth", "dirt_2": "earth", "room_grove_fill": "grass", "room_forge": "dark_floor", "room_range_fill": "earth", "zeus_floor": "marble_floor", "poseidon_floor": "frost_floor", "zeus_wall_top": "marble_plain", "poseidon_wall_side": "frost_wall", "poseidon_wall_top": "frost_floor",
+	"rock_side": "dark_wall", "rock_side_2": "dark_wall", "rock_side_3": "dark_wall", "rock_side_4": "dark_wall", "rock_top": "rock", "rock_top_2": "rock", "rock_top_3": "dark_floor", "bedrock_side": "violet_wall", "bedrock_top": "violet_floor", "orichalcum_side": "violet_wall", "gold_side": "dark_wall", "prop_grit": "marble_plain", "bridge": "planks"}
+static var look := ""
+static func mat(n: String, tint := Color.WHITE) -> Material:
+	var to: String = PAINT.get(n, "marble_wall" if n.begins_with("zeus_wall_side") else n); var more := {}
+	if look == "egypt": to = {"gate_marble": "sandstone_wall", "room_prison_fill": "sandstone_floor", "gate_column": "sandstone_plain"}.get(n, to)
+	if to.ends_with("_wall"): more = {"low_reach": 3.5, "band": {"egypt": "band_lotus", "xibalba": "band_maya", "underworld": "band_maya", "norse": "band_norse", "moon": "band_cloud"}.get(look, "band_greek"), "band_top": 5.9, "band_tall": 0.9, "band_tint": Surface.mean(to).lightened(0.15)}
+	elif to.ends_with("_floor") or to in ["flagstone", "earth", "grass", "planks"]: more = {"quiet": 0.35, "depth": 0.8}; tint = Color(tint.r * 0.84, tint.g * 0.84, tint.b * 0.86, tint.a)   # floors stay behind the fighters
+	return Surface.mat(to, tint, more)
 
 func quarter(c: int, r: int) -> int:   # which corner of the map, for its look: 0 grove, 1 forge, 2 ball court, 3 sea shrine, -1 middle
 	var p := pos(c, r)
@@ -273,11 +277,28 @@ func top_tex(c: int, r: int) -> String:
 	if info.get("theme") == "xibalba" and at(c, r) == "#": return "rock_top_3"
 	return theme.top
 
+func _nook(c: int, r: int, i: int, y: float) -> float:   # corners of the ground beside something taller lie in soft shade
+	var dx := -1 if i in [0, 3] else 1; var dz := -1 if i < 2 else 1
+	for o in [Vector2i(dx, 0), Vector2i(0, dz), Vector2i(dx, dz)]:
+		var k: Vector2i = Vector2i(c, r) + o
+		if h.has(k) and (h[k] as Array).max() > y + 0.8: return 0.66
+	return 1.0
+
+static func _quad(st: Dictionary, n: String, q: Array, nrm: Array, shade: Array) -> void:
+	if not st.has(n): st[n] = SurfaceTool.new(); st[n].begin(Mesh.PRIMITIVE_TRIANGLES)
+	var flip: Array = [0, 1, 2, 0, 2, 3] if absf(float(shade[0]) + float(shade[2]) - float(shade[1]) - float(shade[3])) < 0.01 or shade[0] + shade[2] > shade[1] + shade[3] else [1, 2, 3, 1, 3, 0]
+	if (q[1] - q[0]).cross(q[2] - q[0]).dot(nrm[0] + nrm[2]) > 0.0: flip.reverse()   # every face looks outwards
+	for i in flip:
+		st[n].set_normal(nrm[i]); st[n].set_color(Color(shade[i], shade[i], shade[i])); st[n].set_uv(Vector2.ZERO); st[n].add_vertex(q[i])
+
 func _mesh() -> void:
 	var st := {}
 	var solid := PackedVector3Array()
 	var walk := PackedVector3Array()
 	var add := func(n: String, q: Array, uv: Array, nrm: Vector3, shade: float, is_solid := true, walkable := true):
+		if n == "":
+			for i in [0, 1, 2, 0, 2, 3]: solid.append(q[i]); walk.append(q[i])
+			return
 		if not st.has(n):
 			st[n] = SurfaceTool.new(); st[n].begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in [0, 1, 2, 0, 2, 3]:
@@ -295,30 +316,59 @@ func _mesh() -> void:
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
 				add.call("water%d" % (ward(c, r) if info.has("rivers") else (0 if r >= info.flows[0][0] else 1)) if info.has("rivers") or info.has("flows") else "water", w, uv, n, 1.0, false, false)
-			else: add.call(top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)), q, uv, n, 1.0)
-			# sides wherever a neighbour is lower
-			var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
-			for s in nb:
-				var o := Vector2i(c, r) + (s[0] as Vector2i)
-				if not h.has(o): continue
-				var oy: Array = h[o]
-				var a: float = y[s[1]]; var b: float = y[s[2]]          # my two corners on this edge
-				var la: float = oy[s[3]]; var lb: float = oy[s[4]]      # the neighbour's matching corners
-				if a <= la + 0.01 and b <= lb + 0.01: continue
-				var qa: Vector3 = q[s[1]]; var qb: Vector3 = q[s[2]]
-				la = minf(la, a); lb = minf(lb, b)
-				var tall := WALL if ch == "#" else 3.0
-				add.call(side_tex(c, r) if not ch in ["b", "B"] else "gate_marble", [qa, qb, Vector3(qb.x, lb, qb.z), Vector3(qa.x, la, qa.z)],
-					[Vector2(0, 1 - a / tall), Vector2(1, 1 - b / tall), Vector2(1, 1 - lb / tall), Vector2(0, 1 - la / tall)], s[5], 0.92)
+			else:
+				var top := top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)); var side := side_tex(c, r) if not ch in ["b", "B"] else "gate_marble"
+				add.call("", q, uv, n, 1.0)   # what you stand on and run into stays a plain box
+				# sides wherever a neighbour is lower
+				var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
+				var level: bool = y.max() - y.min() < 0.01; var edge := [0.0, 0.0, 0.0, 0.0]; var lows := [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
+				for k in 4:
+					var o := Vector2i(c, r) + (nb[k][0] as Vector2i)
+					if not h.has(o): continue
+					var a: float = y[nb[k][1]]; var b: float = y[nb[k][2]]; var la: float = minf(h[o][nb[k][3]], a); var lb: float = minf(h[o][nb[k][4]], b)   # my two corners on this edge, and the neighbour's
+					if a <= la + 0.01 and b <= lb + 0.01: continue
+					lows[k] = [la, lb]; edge[k] = 1.0 if level and minf(a - la, b - lb) > 0.3 else -1.0
+					add.call("", [q[nb[k][1]], q[nb[k][2]], Vector3(q[nb[k][2]].x, lb, q[nb[k][2]].z), Vector3(q[nb[k][1]].x, la, q[nb[k][1]].z)], uv, nb[k][5], 1.0)
+				# what you see has round edges
+				var turn := [[3, 0], [0, 1], [1, 2], [2, 3]]   # the edges that meet at each corner
+				var big := 0.16 if ch == "#" else 0.09; var inn := []
+				for i in 4:
+					var v: Vector3 = q[i]
+					for k in turn[i]: if edge[k] > 0.0: v -= (nb[k][5] as Vector3) * big
+					inn.append(v)
+				var dim := []
+				for i in 4: dim.append(_nook(c, r, i, y[i]))
+				_quad(st, top, inn, [n, n, n, n], dim)
+				for k in 4:
+					if edge[k] == 0.0: continue
+					var ia: int = nb[k][1]; var ib: int = nb[k][2]; var out: Vector3 = nb[k][5]
+					if edge[k] < 0.0: _quad(st, side, [q[ia], q[ib], Vector3(q[ib].x, lows[k][1], q[ib].z), Vector3(q[ia].x, lows[k][0], q[ia].z)], [out, out, out, out], [0.92, 0.92, 0.92, 0.92]); continue
+					var ca: Vector3 = inn[ia] - Vector3.UP * big; var cb: Vector3 = inn[ib] - Vector3.UP * big
+					for s in 3:
+						var u0 := s * PI / 6.0; var u1 := (s + 1) * PI / 6.0; var n0 := Vector3.UP * cos(u0) + out * sin(u0); var n1 := Vector3.UP * cos(u1) + out * sin(u1)
+						_quad(st, side, [ca + n0 * big, cb + n0 * big, cb + n1 * big, ca + n1 * big], [n0, n0, n1, n1], [1.1, 1.1, 1.04, 1.04])
+					var fa := ca + out * big; var fb := cb + out * big
+					_quad(st, side, [fa, fb, Vector3(fb.x, lows[k][1], fb.z), Vector3(fa.x, lows[k][0], fa.z)], [out, out, out, out], [0.96, 0.96, 0.9, 0.9])
+				for i in 4:   # and round corners
+					var k0: int = turn[i][0]; var k1: int = turn[i][1]
+					if edge[k0] <= 0.0 or edge[k1] <= 0.0: continue
+					var mid: Vector3 = inn[i] - Vector3.UP * big; var o0: Vector3 = nb[k0][5]; var o1: Vector3 = nb[k1][5]
+					var low: float = minf(lows[k0][0 if nb[k0][1] == i else 1], lows[k1][0 if nb[k1][1] == i else 1])
+					for s in 3:
+						var a0 := s * PI / 6.0; var a1 := (s + 1) * PI / 6.0; var e0 := o0 * cos(a0) + o1 * sin(a0); var e1 := o0 * cos(a1) + o1 * sin(a1)
+						_quad(st, side, [mid + e1 * big, mid + e0 * big, Vector3(mid.x, low, mid.z) + e0 * big, Vector3(mid.x, low, mid.z) + e1 * big], [e1, e0, e0, e1], [1.0, 1.0, 0.92, 0.92])
+						for z in 3:
+							var b0 := z * PI / 6.0; var b1 := (z + 1) * PI / 6.0
+							var c0 := Vector3.UP * cos(b0) + e1 * sin(b0); var c1 := Vector3.UP * cos(b0) + e0 * sin(b0); var c2 := Vector3.UP * cos(b1) + e0 * sin(b1); var c3 := Vector3.UP * cos(b1) + e1 * sin(b1)
+							_quad(st, side, [mid + c0 * big, mid + c1 * big, mid + c2 * big, mid + c3 * big], [c0, c1, c2, c3], [1.1, 1.1, 1.04, 1.04])
 	var am := ArrayMesh.new()
 	for n in st:
-		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
-		if theme.has("tint"): m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
+		var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
+		if false: m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
 		if n.begins_with("water"):
-			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]), 0.82)
-			if n != "water": m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = 0.25
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 0.3
-		m.vertex_color_use_as_albedo = true
+			var wc := Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]))
+			m = Surface.water(Color(wc * Color(0.22, 0.42, 0.50), 0.9), Color(wc.lerp(Color(0.85, 1, 1), 0.35), 0.95), Vector2(0.05, 0.02), 0.0 if n == "water" else 0.25)
+		if m is StandardMaterial3D: m.vertex_color_use_as_albedo = true
 		st[n].commit(am); am.surface_set_material(am.get_surface_count() - 1, m)
 	var mi := MeshInstance3D.new(); mi.mesh = am; add_child(mi)
 	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body)
@@ -369,9 +419,13 @@ func path(a: Vector3, b: Vector3, team := -1) -> PackedVector3Array:   # each te
 	return NavigationServer3D.map_get_path(nav_map, a, b, true, 1 if team < 0 else 1 | 2 << team)
 
 func _box(size: Vector3, n: String, p: Vector3, tint := Color.WHITE, parent: Node = self) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size; mi.mesh = b
-	var m := mat(n, tint); m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 0.5; m.uv1_world_triplanar = false
+	var mi := MeshInstance3D.new(); mi.mesh = Round.box(size)
+	var m := mat(n, tint)
 	mi.material_override = m; mi.position = p; parent.add_child(mi)
+	return mi
+
+func _solid(mesh: Mesh, n: String, p: Vector3, tint := Color.WHITE, parent: Node = self) -> MeshInstance3D:
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = mat(n, tint); mi.position = p; parent.add_child(mi)
 	return mi
 
 func _props() -> void:
@@ -389,7 +443,7 @@ func _props() -> void:
 						continue
 					if info.get("theme") == "moon":   # a red pillar with a round lantern
 						_box(Vector3(1.5, 0.4, 1.5), "gate_marble", p + Vector3.UP * 0.2, theme.tint)
-						add_child(Fx.block(Vector3(0.95, 4.6, 0.95), Color(0.62, 0.18, 0.2), p + Vector3.UP * 2.6))
+						_solid(Round.pillar(4.7, 0.5, 0.46), "lacquer_red", p + Vector3.UP * 0.3)
 						for k in 3: add_child(Fx.block(Vector3(1.5 + k * 0.5, 0.28, 1.5 + k * 0.5), Color(0.2, 0.36, 0.5).lightened(0.08 * k), p + Vector3.UP * (5.6 - k * 0.28)))
 						continue
 					if info.get("theme") == "underworld":   # a carved stela with a skull on top, whose eyes are lit
@@ -404,10 +458,9 @@ func _props() -> void:
 							for b in [[Vector3(0.1, 1.2, 0.05), Vector3(-0.1, 2.3, 0)], [Vector3(0.36, 0.1, 0.05), Vector3(0.1, 2.75, 0)], [Vector3(0.36, 0.1, 0.05), Vector3(0.1, 2.4, 0)]]:
 								add_child(Fx.block(b[0], Color(0.55, 0.95, 1), p + b[1] + Vector3(0, 0, s * 0.52), true))
 						continue
-					_box(Vector3(1.5, 0.35, 1.5), "gate_marble", p + Vector3.UP * 0.17)
-					var col := _box(Vector3(1.1, 4.8, 1.1), "gate_column", p + Vector3.UP * 2.7)
-					(col.material_override as StandardMaterial3D).uv1_scale = Vector3(0.9, 0.5, 0.9)
-					_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 5.3)
+					_box(Vector3(1.6, 0.3, 1.6), "gate_marble", p + Vector3.UP * 0.15)   # a fluted column
+					_solid(Round.turned([[0.74, 0.28], [0.80, 0.38], [0.74, 0.5], [0.60, 0.56], [0.62, 0.66]]), "gate_marble", p); _solid(Round.pillar(4.3, 0.6, 0.5, 14), "gate_column", p + Vector3.UP * 0.6)
+					_solid(Round.turned([[0.5, 4.85], [0.56, 4.92], [0.52, 5.0], [0.66, 5.14], [0.82, 5.22]]), "gate_marble", p); _box(Vector3(1.75, 0.34, 1.75), "gate_marble", p + Vector3.UP * 5.38)
 				"J":   # a spring: a bright basin with water leaping out of it
 					add_child(Fx.block(Vector3(1.7, 0.1, 1.7), Color(0.2, 0.3, 0.36), p + Vector3.UP * 0.05)); add_child(Fx.block(Vector3(1.25, 0.12, 1.25), Color(0.75, 1, 0.95), p + Vector3.UP * 0.08, true))
 					if not Fx.off:
@@ -418,7 +471,7 @@ func _props() -> void:
 					var own := Art.prop("statue_" + String(theme.statues[0 if p.z > 0 else 1]))   # drawn as a statue: it keeps its own paint and size
 					if own: s.queue_free(); own.position = p + Vector3.UP * 1.1; own.rotation.y = yaw_to(p, Vector3.ZERO); add_child(own); continue
 					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4); s.rotation.y = yaw_to(p, Vector3.ZERO)
-					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.72, 0.71, 0.66); stone.albedo_texture = tex("prop_grit"); stone.roughness = 1.0
+					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.72, 0.71, 0.68); stone.roughness = 0.9; stone.rim_enabled = true; stone.rim = 0.3
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): x.material_override = stone
 					add_child(s)
 				"h", "H":
@@ -597,19 +650,21 @@ func side_col(team: int) -> Color:   # friends are always blue, foes always red
 
 const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low : source_color; uniform vec3 sun : source_color; uniform float stars = 0.0; uniform float disc = 0.9975; uniform vec3 orb = vec3(0.0); uniform float aurora = 0.0; uniform float clouds = 1.0;
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-void sky(){ vec3 d = floor(EYEDIR * 90.0) / 90.0; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
- vec2 u = d.xz / max(d.y, 0.06); float n = sin(u.x * 1.3 + TIME * 0.02) * sin(u.y * 1.7 - 1.0) + 0.6 * sin(u.x * 3.1 - u.y * 2.3 + TIME * 0.03); float cl = smoothstep(0.55, 0.75, n) * smoothstep(0.05, 0.25, d.y) * clouds; c = mix(c, mix(low, vec3(1.0), 0.45 * (1.0 - stars)), cl * 0.5);
+float vn(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(vec3(i, 1.0)), h(vec3(i + vec2(1.0, 0.0), 1.0)), f.x), mix(h(vec3(i + vec2(0.0, 1.0), 1.0)), h(vec3(i + vec2(1.0), 1.0)), f.x), f.y); }
+float fbm(vec2 p){ return vn(p) * 0.52 + vn(p * 2.1 + 3.7) * 0.27 + vn(p * 4.3 + 9.1) * 0.14 + vn(p * 8.9 + 1.3) * 0.07; }
+void sky(){ vec3 d = EYEDIR; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
+ vec2 u = d.xz / max(d.y, 0.06); vec2 m = u * 0.55 + vec2(TIME * 0.006, 0.0); float n = fbm(m); float cl = smoothstep(0.50, 0.68, n) * smoothstep(0.04, 0.22, d.y) * clouds; float lit = smoothstep(-0.10, 0.16, n - fbm(m + vec2(0.16, -0.12))); vec3 puff = mix(mix(low, top, 0.35), mix(low, vec3(1.0), 0.75 * (1.0 - stars)), 0.35 + 0.65 * lit); c = mix(c, puff, cl * 0.88);
  if (aurora > 0.0) for (int i = 0; i < 2; i++) { float k = float(i); float w = d.x * (2.6 + k) + d.z * 1.4 + k * 2.0; float mid = 0.42 + k * 0.2 + 0.09 * sin(w * 2.0 + TIME * 0.08) + 0.04 * sin(w * 5.0 - TIME * 0.13);
   float band = smoothstep(0.0, 0.03, d.y - mid) * smoothstep(0.26, 0.0, d.y - mid) * (0.6 + 0.4 * sin(w * 22.0 + TIME * 0.3)); c += mix(vec3(0.25, 0.95, 0.6), vec3(0.5, 0.45, 1.0), clamp((d.y - mid) * 5.0, 0.0, 1.0)) * band * aurora; }
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
- float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.07 * step(0.7, h(floor(EYEDIR * 22.0))) * step(disc, 0.99)), step(disc, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
+ float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.10 * smoothstep(0.35, 0.65, fbm(EYEDIR.xy * 14.0)) * step(disc, 0.99)), smoothstep(disc - 0.0006, disc + 0.0004, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
 
 func _light() -> void:
 	var k: Array = Maps.SKIES[info.sky]
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
-	sun.light_color = k[2]; sun.light_energy = k[3]
-	sun.shadow_enabled = true; sun.shadow_opacity = 0.7; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 0.6
+	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if info.sky in ["day", "dusk", "gold"] else 0.0); sun.light_energy = k[3] * 1.45
+	sun.shadow_enabled = Settings.soft; sun.shadow_opacity = 0.82; sun.light_angular_distance = 0.7; sun.directional_shadow_blend_splits = true; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 1.2
 	add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
@@ -620,6 +675,11 @@ func _light() -> void:
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
 	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0022 if info.sky in ["day", "dusk", "gold", "aurora"] else 0.006; env.fog_sky_affect = 0.0
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 5.0; env.tonemap_exposure = 1.08
+	env.glow_enabled = Settings.soft; env.glow_intensity = 0.55; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	env.adjustment_enabled = true; env.adjustment_saturation = 1.12; env.adjustment_contrast = 1.04
+	if Settings.soft:   # deeper shade in the corners, where the graphics card can do it
+		env.ssao_enabled = true; env.ssao_radius = 1.4; env.ssao_intensity = 2.2; env.ssao_power = 1.4; env.ssao_light_affect = 0.15
 	we.environment = env; add_child(we)
 
 func _physics_process(dt: float) -> void:

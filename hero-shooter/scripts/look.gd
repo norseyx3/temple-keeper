@@ -77,6 +77,7 @@ static func portraits(host: Node) -> void:
 		faces[h] = v.get_texture()
 
 static func light(v: Node) -> void:
-	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.7, PI - 0.6, 0); l.light_energy = 1.25; v.add_child(l)
-	var w := WorldEnvironment.new(); var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.75, 0.88); e.ambient_light_energy = 0.7
+	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.7, PI - 0.6, 0); l.light_energy = 0.8; l.light_color = Color(1, 0.95, 0.87); l.shadow_enabled = true; l.shadow_opacity = 0.6; v.add_child(l)
+	var back := DirectionalLight3D.new(); back.rotation = Vector3(-0.35, 0.7, 0); back.light_energy = 0.35; back.light_color = Color(0.7, 0.8, 1.0); v.add_child(back)   # a cool edge from behind
+	var w := WorldEnvironment.new(); var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.75, 0.88); e.ambient_light_energy = 0.5
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); w.environment = e; v.add_child(w)

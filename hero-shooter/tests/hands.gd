@@ -3,7 +3,7 @@ extends Node
 var main: Node
 var bad := 0
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true
+	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply()
 	await wait(8)
 	await press("King of the Hill"); check("hero screen", main.page.find_child("Row", true, false) != null)
 	await press("Fight"); await wait(10); check("match began", main.m != null and main.player != null)

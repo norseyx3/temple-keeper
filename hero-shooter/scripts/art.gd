@@ -100,6 +100,18 @@ static func model(n: String) -> Node3D:
 	var p: PackedScene = find("models", n)
 	return p.instantiate() as Node3D if p else null
 
+## A fighter's surface. The rounded ones carry their colours in the shape itself and get soft light round the edges; drawn (pixel) ones stay flat.
+static func dress(m: StandardMaterial3D) -> bool:
+	if m.albedo_texture != null and m.vertex_color_use_as_albedo:   # smoothed from a drawn model
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; m.roughness = 0.8; m.metallic_specular = 0.22; m.rim_enabled = true; m.rim = 0.35; m.rim_tint = 0.6; return true
+	if not m.vertex_color_use_as_albedo:
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 1.0; m.metallic_specular = 0.1; return false
+	m.vertex_color_is_srgb = true
+	if "glow" in m.resource_name: m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; return true
+	m.rim_enabled = true; m.rim = 0.35; m.rim_tint = 0.6
+	m.metallic_specular = 0.6 if "gloss" in m.resource_name else (0.5 if "metal" in m.resource_name else 0.22)
+	return true
+
 static func prop(n: String) -> Node3D:   # a model for something the game otherwise builds from blocks, or null
 	if Fx.off: return null
 	var x := model(n)

@@ -16,11 +16,14 @@ var hold := 0.0                   # how surely the right hand has the string
 var pull := 0.0
 var since := 9.0                  # the last shot
 var hum := 0.0
+var knuckles := Vector3(-0.005, -0.185, -0.015)   # the string hand, seen from its shoulder
 
 static func fits(arm: Node3D) -> bool: return arm != null and arm.find_child("bowstring_m", true, false) != null and arm.find_child("bow_m", true, false) != null
 
 func setup(hands: Hands) -> void:
 	h = hands; var l: Node3D = h.arm.l
+	var hand := (h.arm.r as Node3D).find_child("hand_right_m", true, false) as MeshInstance3D
+	if hand: knuckles = hand.get_aabb().get_center()
 	weapon = l.find_child("weapon", true, false); bow = l.find_child("bow_m", true, false)
 	var s := l.find_child("bowstring_m", true, false) as MeshInstance3D; var box := s.get_aabb(); s.visible = false
 	for y in [box.end.y, box.position.y]: ends.append(Vector3(box.get_center().x, y, box.get_center().z))
@@ -65,7 +68,7 @@ func run(dt: float) -> void:   # after the hands have been placed
 	var r: Node3D = h.arm.r; var ra := r.get_child(0) as Node3D
 	var at := Quaternion.from_euler(r.rotation).slerp(Quaternion.from_euler(Vector3(deg_to_rad(6.0), deg_to_rad(38.0), deg_to_rad(-14.0))), hold)
 	r.quaternion = at
-	var fist := Basis(at) * ra.transform.basis * Vector3(-0.005, -0.185, -0.015)
+	var fist := Basis(at) * ra.transform.basis * knuckles
 	r.position = r.position.lerp(nock - fist + Vector3(0.012, -0.012, 0.03), hold)
 	# --- the arrow, from the string past the bow towards the crosshair
 	arrow.visible = hold > 0.35 and drawing

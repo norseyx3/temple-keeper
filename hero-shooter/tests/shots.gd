@@ -16,6 +16,7 @@ func _ready() -> void:
 				main.net.host(); main.net.people[2] = {"name": "Damon", "team": 1, "hero": "medusa"}; main.net.people[3] = {"name": "Itzel", "team": 0, "hero": "ah_puch"}
 				main.to_lobby(); await wait(6)
 			"models": await models(a.slice(1)); await wait(4)   # models:hero:hero  front, side and back of each
+			"grips": await grips(a.slice(1), out, i)   # grips:hero:hero  what each sees: at rest, and in the middle of an attack
 			"clips": await clips(a[1], a.slice(2)); await wait(4)
 			"film": await film(a[1], a[2], out, i, a[3] if a.size() > 3 else "")   # film:hero:what, a strip of what you see
 			"smooth": await smooth(float(a[1]))
@@ -162,12 +163,14 @@ func models(who: Array) -> void:
 	for c in main.ui.get_children(): c.queue_free()
 	if has_node("strip"): get_node("strip").free()
 	var w := Node3D.new(); w.name = "strip"; add_child(w); Look.light(w)
+	for z in w.get_children(): if z is WorldEnvironment: z.environment.background_color = Color(0.36, 0.4, 0.5)
 	var turns := [0.45, 3.7]; var n := who.size() * turns.size()
 	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.3 if n < 8 else 3.6; w.add_child(c); c.look_at_from_position(Vector3(0, 2.2, -10), Vector3(0, 0.25, 0)); c.make_current()
 	for i in who.size():
 		var d: Dictionary = Heroes.DATA[who[i]]
 		for k in turns.size():
 			var x := (load("res://art/models/%s.glb" % who[i]) as PackedScene).instantiate() as Node3D; w.add_child(x); x.scale = Vector3.ONE * d.h / (d.top / 16.0) * (1.2 if n < 8 else 0.95)
+			for q: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): for u in q.mesh.get_surface_count(): Art.dress(q.mesh.surface_get_material(u))
 			x.position = c.basis.x * (i * turns.size() + k - (n - 1) * 0.5) * (c.size * 1.72) / n + Vector3(0, -1.35, 0); x.rotation.y = turns[k]
 			var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
 			for a in ap.get_animation_list(): if "idle" in a: ap.play(a); ap.seek(0.4, true); ap.pause()
@@ -186,6 +189,19 @@ func clips(clip: String, who: Array) -> void:
 			for n in ap.get_animation_list(): if clip in n: ap.play(n); ap.seek(ap.get_animation(n).length * i / 7.99, true); ap.pause()
 
 ## film:zeus:attack|melee|cast|reload|jump|turn|look : twelve frames of the first-person hands, 1/20 s apart, saved small
+func grips(who: Array, out: String, n: int) -> void:
+	Settings.mode = "range"; main.begin(who[0]); await run(1.0, ""); var strip := Image.create(1440, 270 * ceili(who.size() / 1.5), false, Image.FORMAT_RGB8); var k := 0
+	for h in who:
+		if main.m.me.hero != h: main.m.swap(main.m.me, h)
+		await run(0.55, "")
+		for part in 2:
+			if part == 1: Input.action_press("fire"); await run(0.16, "")
+			await RenderingServer.frame_post_draw
+			var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+			strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(k % 3 * 480, k / 3 * 270)); k += 1
+		Input.action_release("fire")
+	strip.save_png("%s/grips_%d.png" % [out, n])
+
 func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 	Settings.mode = "range"; main.begin(hero); await run(1.6, "")
 	var m: Match = main.m; var p: Player = main.player; m.me.global_position.z += 2
