@@ -23,7 +23,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_NEAREST
@@ -168,7 +168,7 @@ func _feed() -> void:
 		var a := clampf(x.t, 0, 1); var r := Rect2(size.x - 176, y, 160, 44); draw_rect(r, Color(0.06, 0.07, 0.11, 0.8 * a))
 		if x.by: face(x.by.hero, Rect2(r.position + Vector2(6, 4), Vector2(36, 36)))
 		var via: PackedStringArray = x.via.split("."); var ic := r.position + Vector2(80, 22); draw_rect(Rect2(ic - Vector2(18, 18), Vector2(36, 36)), Color(0.15, 0.16, 0.23, a))   # what did it
-		if via.size() == 2: Icons.draw(self, via[0], via[1], ic, 14, Color(Heroes.DATA[via[0]].color.lightened(0.35), a))
+		if via.size() == 2: Icons.tile(self, via[0], via[1], ic, 18, true, a)
 		else: Icons.glyph(self, "tide", ic, 14, Color(0.95, 0.55, 0.95, a))
 		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), true)
 		draw_rect(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
@@ -199,13 +199,12 @@ func _bar() -> void:
 	var ey := hy + 26.0; draw_rect(Rect2(first.position.x - 3, ey - 1, w + 6, 12), Color(0.05, 0.05, 0.08, 0.9))
 	for k in 4: var seg := (w - 9.0) / 4.0; var x := first.position.x + k * (seg + 3.0); draw_rect(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); draw_rect(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < 100.0 else Color(1, 0.93, 0.6))
 	for i in SHOW.size():
-		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence")); var c: Color = b.d.color
+		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence"))
 		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s
-		draw_rect(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); draw_rect(q, Color(0.13, 0.14, 0.2) if ok else Color(0.08, 0.08, 0.1))
-		Icons.draw(self, b.hero, s, q.get_center(), 23, c.lightened(0.25) if ok else Color(0.42, 0.42, 0.46))
+		draw_rect(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); Icons.tile(self, b.hero, s, q.get_center(), q.size.x * 0.5, ok)
 		var cd: float = b.cd[s]
 		if cd > 0.0 and s != "m1" and not (a.kind == "seed" and b.seed_at != Vector2.INF):
-			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); draw_rect(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.62)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % cd, 26, Color.WHITE)
+			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); draw_rect(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.5)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % cd, 26, Color.WHITE)
 		if ready_t.has(s): draw_rect(q, Color(1, 1, 0.9, ready_t[s] * 1.6))
 		if deny.has(s): draw_rect(q, Color(1, 0.25, 0.2, deny[s] * 1.6))
 		if b.cost(s) > 0.0 and s != "f": txt(q.position + Vector2(q.size.x - 5, 16), str(int(b.cost(s))), 14, Color(1, 0.8, 0.35) if not poor else Color(0.95, 0.45, 0.4), 1)
@@ -240,7 +239,7 @@ func _boons() -> void:
 		var r := Rect2(size.x * 0.5 - (n * w + (n - 1) * 24) * 0.5 + i * (w + 24), size.y * 0.32, w, 220); cards.append(r); var on := hover == i
 		draw_rect(r.grow(3), Look.GOLD if on else Color(0.42, 0.4, 0.34)); draw_rect(r, Color(0.17, 0.19, 0.28) if on else Color(0.1, 0.12, 0.18))
 		var x: Dictionary = b.offer[i]; var slot: String = str(x.do[0]).get_slice(".", 0)
-		if b.abil.has(slot): Icons.draw(self, b.hero, slot, r.position + Vector2(w * 0.5, 52), 27, b.d.color.lightened(0.25))
+		if b.abil.has(slot): Icons.tile(self, b.hero, slot, r.position + Vector2(w * 0.5, 50), 34)
 		else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Look.GOLD)
 		txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Look.CREAM, 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Look.DIM.lightened(0.2), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Look.GOLD, 0, Look.bold, false)
 
@@ -288,5 +287,5 @@ func _card(i: int) -> void:      # what the ability under the cursor does
 func _help() -> void:
 	var b := sim.bodies[me]; var w := 760.0; var at := Vector2(24, 84); draw_rect(Rect2(at, Vector2(w, 44 + SHOW.size() * 70)), Color(0.06, 0.07, 0.11, 0.93)); txt(at + Vector2(18, 32), b.d.name, 26, Look.GOLD, -1, Look.title_font, false)
 	for i in SHOW.size():
-		var a: Dictionary = b.abil[SHOW[i]]; var y := 46.0 + i * 70; Icons.draw(self, b.hero, SHOW[i], at + Vector2(40, y + 28), 20, b.d.color.lightened(0.25))
+		var a: Dictionary = b.abil[SHOW[i]]; var y := 46.0 + i * 70; Icons.tile(self, b.hero, SHOW[i], at + Vector2(40, y + 28), 26)
 		txt(at + Vector2(76, y + 18), "%s  [%s]" % [a.name, Settings.key_name(SHOW[i])], 18, Look.CREAM, -1, Look.bold, false); txt(at + Vector2(w - 16, y + 18), Heroes.facts(a), 14, Look.GOLD, 1, Look.font, false); para(at + Vector2(76, y + 40), a.text, 16, Look.DIM.lightened(0.2), w - 96)

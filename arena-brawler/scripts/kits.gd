@@ -27,6 +27,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 		"nova":
 			var way := Form.turned(a, dir); sim.say("nova", b.pos, [a.rad, a.get("col", b.d.color), b.team, a.get("n", 0), way.angle()])
 			for t in sim.bodies: if t.alive and Form.out(a, a.rad, way, t.pos - b.pos) < t.r * 0.5: sim.touch(b, t, a, (t.pos - b.pos).normalized())
+			if a.get("clears", false): sim.sweep(b, func(p, r): return p.distance_to(b.pos) < a.rad + r)
 			if Form.out(a, a.rad, way, sim.orb.pos - b.pos) < 0.0: sim.hit_orb(b, a.get("dmg", 0.0))
 		"shot": fan(sim, b, a, dir)
 		"call":   # something comes running from the far end of the lane, back to whoever called
@@ -103,6 +104,7 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 	for t in sim.bodies:
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
 		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
+	if hit.get("clears", false): sim.sweep(b, func(p, r): return in_cone(b, dir, p, r, hit))
 	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
 	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color, b.team, hit.get("thick", 0.0)])
 	if hit.has("with"): fan(sim, b, hit.with, dir)

@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.16.0 (2026-12-24 04:59 UTC): Snow, Straw and Chicken Legs
+- **Ability icons are easy to tell apart.** Every ability has a coloured tile: the colour says what it does (red and orange hurt, purple holds, green mends, blue protects, turquoise moves you, gold is the ultimate) and the shape says how you use it (an arrow is a shot, a disc is a place on the floor, a slash is a blow, a star goes off around you, chevrons are movement). No two abilities of a champion share a colour, and 22 icons that looked too much like another in their kit were drawn anew. The same tiles are used in the champion screen, the boons and the kill messages.
+- Four new champions, which makes 44:
+- **Skadi**, ranged: a hunter on skis. After pushing off she can shoot on the run, she hangs Loki's snake over a spot, and her father's mountain hall comes up under foes as her ultimate.
+- **Itztlacoliuhqui**, fighter: the blindfolded frost lord with the sun's arrow through his cap. His broom sweeps foes back and wipes enemy fires, webs, walls and traps off the floor, and he can blindfold someone so that they only see what is right beside them.
+- **Baba Yaga**, support: rides a mortar, throws skulls and dumplings, turns a comb into a forest and a towel into a river. Her ultimate is the hut on chicken legs, which stamps.
+- **Sequana**, support: the Seine, in a duck boat. Ducklings swim after foes, and her currents carry people along with them. Her ultimate is the whole river in flood.
+- The champion screen has room for more.
+- 41 new sounds. The art pack and guide include all four.
+- Balance after about 216 bot matches: Sequana, Baba Yaga, Camazotz, Hou Yi, Hyacinthus and Thoth a little stronger; Hun Batz, Hades, Chang'e, Pythia and Itztlacoliuhqui a little weaker.
+
 ## v0.15.0 (2026-12-24 04:34 UTC): Forty
 - Four new champions, which makes 40: 8 tanks, 10 fighters, 11 ranged and 11 supports.
 - **Uriel**, fighter: wings of fire and the sword that turned every way. A hand of flame drags foes in, a crack to the abyss holds them, and for his ultimate the sword of Eden, as long as a gate is wide, goes round him three times.

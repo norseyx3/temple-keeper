@@ -72,7 +72,7 @@ func follow(k: float, dt: float) -> void:
 	cmd.yaw = yaw_of(b.face)
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO
 	fire_cd = 1.0 if b.cast else 0.0
-	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
+	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
 		var on := b.has(n)
 		if shown.get(n, false) != on: shown[n] = on; model.status({"hide": "hidden"}.get(n, n), on)
 	if b.alive != was_alive:

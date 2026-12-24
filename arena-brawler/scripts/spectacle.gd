@@ -2,10 +2,10 @@ class_name Spectacle extends Node3D
 ## The scene each ultimate makes, so that no two are taken for each other and what they do can be read from what stands there.
 ## Three ways in: use() when it is let go, around whoever did it; ground() for what stays on the floor; land() where something comes down.
 const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
-	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65}   # as long as it lasts
-const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel"]
-const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall"]
-const LANDS := ["written", "tapestry", "noon", "sunrise"]
+	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2}   # as long as it lasts
+const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui"]
+const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut"]
+const LANDS := ["written", "tapestry", "noon", "sunrise", "peak"]
 var kind := ""
 var life := 1.0
 var t := 0.0
@@ -18,14 +18,14 @@ var count := 0
 
 static func use(v: Node3D, f: Fighter, men: Array) -> void:
 	if Fx.off or not LONG.has(f.b.hero): return
-	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["achilles", "hephaestus", "patroclus", "ra", "charon", "uriel"] else 0.0; s._build(men)
+	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel"] else 0.0; s._build(men)
 static func ground(look: String, r: float) -> Node3D:
 	var s := Spectacle.new(); s.kind = look; s.rad = r; s.life = INF
 	if not Fx.off: s._build([])
 	return s
 static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 	if Fx.off: return
-	var s := Spectacle.new(); s.kind = what; s.rad = r; s.life = {"written": 1.6, "tapestry": 2.1, "noon": 1.3, "sunrise": 1.8}[what]; m.add_child(s); s.global_position = at; s._build([])
+	var s := Spectacle.new(); s.kind = what; s.rad = r; s.life = {"written": 1.6, "tapestry": 2.1, "noon": 1.3, "sunrise": 1.8, "peak": 1.35}[what]; m.add_child(s); s.global_position = at; s._build([])
 
 static func bill(m: Node3D, at: Vector3) -> void:   # a contract falls due: the sheet over their head burns up
 	if Fx.off: return
@@ -108,6 +108,46 @@ func _build(men: Array) -> void:
 				var p := hub(about(i, 9, rad * 0.96)); p.scale = Vector3.ONE * (0.85 + 0.2 * (i % 3)); bit(Vector3(0.2, 0.5, 0.2), Color(0.4, 0.3, 0.25), Vector3(0, 0.25, 0), false, p)
 				for z in 3: bit(Vector3(1.0 - 0.28 * z, 0.4, 1.0 - 0.28 * z), Color(0.3, 0.52, 0.5), Vector3(0, 0.6 + 0.42 * z, 0), false, p); bit(Vector3(0.92 - 0.28 * z, 0.12, 0.92 - 0.28 * z), Color(0.95, 0.99, 1), Vector3(0, 0.84 + 0.42 * z, 0), true, p)
 			paint(rad, "float n = sin(q.x * 9.0 + 2.0 * sin(q.y * 7.0)) * sin(q.y * 11.0); float g = min(1.0, t * 1.5); k = step(d, g * 0.97) * (0.42 + 0.14 * step(0.3, n)); vec2 h = abs(q); float w6 = abs(mod(w, 1.0472) - 0.5236); float flake = step(d * sin(w6), 0.012) + step(abs(d * cos(w6) - 0.45), 0.012); k += flake * 0.3 * step(d, 0.8); c = mix(a.rgb, b.rgb, step(0.3, n) + flake);", Color(0.72, 0.87, 0.98), Color(1, 1, 1))
+		"drip":   # the snake, slung between two posts, and what falls from it
+			for s in [-1, 1]: bit(Vector3(0.2, 2.6, 0.2), Color(0.42, 0.34, 0.3), Vector3(rad * 0.8 * s, 1.3, 0), false); bit(Vector3(0.36, 0.24, 0.36), Color(0.9, 0.95, 1), Vector3(rad * 0.8 * s, 2.65, 0))
+			for i in 11: var x := -1.0 + i * 0.2; bit(Vector3(rad * 0.18, 0.3, 0.34), Color(0.3, 0.75, 0.35) if i % 2 else Color(0.85, 0.95, 0.35), Vector3(x * rad * 0.8, 2.5 - 0.75 * (1.0 - x * x) + 0.12 * sin(i * 2.0), 0.14 * sin(i * 1.6)), i % 2 == 0)
+			var h := hub(Vector3(0.1, 1.55, 0)); put(h, -1); bit(Vector3(0.56, 0.36, 0.72), Color(0.35, 0.85, 0.4), Vector3.ZERO, false, h); for s in [-1, 1]: bit(Vector3(0.12, 0.12, 0.1), Color(1, 0.85, 0.2), Vector3(0.18 * s, 0.12, 0.36), true, h); bit(Vector3(0.07, 0.26, 0.07), Color(1, 1, 0.95), Vector3(0.14 * s, -0.26, 0.28), true, h)
+			for i in 9: put(bit(Vector3(0.12, 0.26, 0.12), Color(0.75, 1, 0.25)), i)
+			paint(rad, "float r1 = fract(d * 2.0 - t * 0.9); k = step(d, 0.95) * (0.32 + 0.4 * step(0.8, r1)) ; c = mix(a.rgb, b.rgb, step(0.8, r1));", Color(0.2, 0.4, 0.12), Color(0.75, 1, 0.3))
+		"river":   # the whole Seine, and her boat on it; downstream is +x
+			paint(rad, "float y = abs(q.y) / 0.267; float bend = 0.07 * sin(q.x * 9.0 - t * 3.0); float in_ = step(y + bend, 1.0) * step(abs(q.x), 0.99); float s = fract(q.x * 3.0 - t * 1.3 + 0.35 * sin(y * 5.0)); float foam = step(0.84, y + bend) + step(0.88, s) * step(0.3, fract(q.y * 23.0)); k = in_ * (0.72 + 0.2 * foam); c = mix(mix(a.rgb, a.rgb * 0.75, step(y, 0.5)), b.rgb, min(1.0, foam));", Color(0.14, 0.5, 0.66), Color(0.86, 1, 1))
+			for i in 26: put(bit(Vector3(0.55, 0.28, 0.2), Color(0.88, 1, 1)), i)
+			var d := hub(); put(d, -1); bit(Vector3(2.5, 0.5, 1.2), Color(0.62, 0.42, 0.24), Vector3(0, 0.35, 0), false, d); bit(Vector3(2.7, 0.16, 1.35), Color(1, 0.82, 0.35), Vector3(0, 0.62, 0), true, d); bit(Vector3(0.4, 1.3, 0.4), Color(0.72, 0.5, 0.28), Vector3(1.4, 1.0, 0), false, d); bit(Vector3(0.75, 0.55, 0.6), Color(0.2, 0.62, 0.42), Vector3(1.55, 1.75, 0), false, d); bit(Vector3(0.55, 0.16, 0.42), Color(1, 0.72, 0.2), Vector3(2.1, 1.66, 0), true, d); bit(Vector3(0.3, 0.3, 0.3), Color(1, 0.95, 0.7), Vector3(2.35, 1.62, 0), true, d); bit(Vector3(0.6, 0.6, 0.3), Color(0.72, 0.5, 0.28), Vector3(-1.35, 0.85, 0), false, d)
+			for i in 5: var u := Fx.shot("duck"); u.scale = Vector3.ONE * 1.3; u.rotation.y = -PI / 2; put(u, -2 - i)
+		"current":
+			paint(rad, "float y = abs(q.y) / 0.3125; float s = fract(q.x * 2.2 - t * 1.4 + y * 0.35); float ar = step(0.72, s); k = step(y, 1.0) * step(abs(q.x), 0.98) * (0.45 + 0.4 * ar + 0.3 * step(0.88, y)); c = mix(a.rgb, b.rgb, max(ar, step(0.88, y)));", Color(0.16, 0.5, 0.62), Color(0.75, 0.98, 1))
+			for i in 9: put(bit(Vector3(0.42, 0.2, 0.14), Color(0.85, 1, 1)), i)
+		"spring":   # a stone basin with water rising in it, and what people left there
+			paint(rad, "float r1 = fract(d * 3.0 - t * 0.7); k = step(d, 0.93) * (0.5 + 0.35 * step(0.82, r1)); c = mix(a.rgb, b.rgb, step(0.82, r1));", Color(0.2, 0.62, 0.68), Color(0.85, 1, 0.98))
+			for i in 14: var a := TAU * i / 14; var s := bit(Vector3(0.5, 0.36 + 0.1 * (i % 3), rad * 0.4), Color(0.72, 0.7, 0.62).darkened(0.07 * (i % 2)), Vector3(cos(a) * rad, 0.15, sin(a) * rad), false); s.rotation.y = -a
+			for i in 5: var a := TAU * (i + 0.5) / 5; var v := hub(Vector3(cos(a) * rad, 0.55, sin(a) * rad)); v.rotation.y = -a; bit(Vector3(0.2, 0.4, 0.2), Color(0.85, 0.55, 0.25), Vector3.ZERO, false, v); bit(Vector3(0.2, 0.2, 0.2), Color(0.95, 0.68, 0.35), Vector3(0, 0.3, 0), true, v)
+			for i in 12: put(bit(Vector3(0.16, 0.3, 0.16), Color(0.7, 1, 1)), i)
+		"hut":   # it turns to look at you, and it stamps
+			paint(rad, "float r1 = step(0.93, d) * step(d, 0.99); float wave = fract(t); float ring = step(abs(d - wave), 0.035); float path = step(abs(q.x), 0.06 + 0.03 * sin(q.y * 14.0)) * step(0.0, q.y); k = step(d, 0.99) * (0.38 + 0.4 * r1 + 0.45 * ring + 0.2 * path); c = mix(mix(a.rgb, vec3(0.5, 0.4, 0.25), path), b.rgb, min(1.0, ring + r1));", Color(0.14, 0.24, 0.12), Color(0.85, 1, 0.4))
+			var h := hub(); put(h, 0); h.scale = Vector3.ONE * 0.72; bit(Vector3(2.3, 1.5, 2.0), Color(0.45, 0.31, 0.2), Vector3(0, 2.35, 0), false, h); for i in 4: bit(Vector3(2.42, 0.1, 2.12), Color(0.32, 0.21, 0.14), Vector3(0, 1.8 + 0.38 * i, 0), false, h)
+			for s in [-1, 1]: var r := bit(Vector3(1.75, 0.26, 2.7), Color(0.75, 0.6, 0.3), Vector3(0.68 * s, 3.55, 0), false, h); r.rotation.z = -0.75 * s; bit(Vector3(0.42, 0.44, 0.1), Color(1, 0.85, 0.3), Vector3(0.68 * s, 2.55, 1.02), true, h); bit(Vector3(0.2, 0.5, 0.2), Color(0.3, 0.2, 0.14), Vector3(0.3 * s, 4.5, 1.2), false, h).rotation.z = -0.5 * s
+			bit(Vector3(0.52, 0.85, 0.1), Color(0.95, 0.45, 0.15), Vector3(0, 2.05, 1.02), true, h); bit(Vector3(0.4, 0.8, 0.4), Color(0.4, 0.36, 0.36), Vector3(-0.7, 4.0, -0.5), false, h)
+			for s in [-1, 1]:
+				var l := hub(); put(l, s); l.scale = Vector3.ONE * 0.72; bit(Vector3(0.34, 1.0, 0.34), Color(0.95, 0.7, 0.2), Vector3(0, 1.25, 0.15), false, l).rotation.x = 0.4; bit(Vector3(0.26, 0.95, 0.26), Color(0.95, 0.7, 0.2), Vector3(0, 0.5, 0.12), false, l).rotation.x = -0.35
+				for z in [-0.5, 0.0, 0.5]: bit(Vector3(0.17, 0.15, 0.85), Color(1, 0.78, 0.25), Vector3(0.6 * sin(z) , 0.1, 0.55), false, l).rotation.y = z
+				bit(Vector3(0.17, 0.15, 0.45), Color(1, 0.78, 0.25), Vector3(0, 0.1, -0.2), false, l)
+			for i in 14: var p := hub(about(i, 14, rad * 0.97)); bit(Vector3(0.14, 1.0, 0.14), Color(0.88, 0.84, 0.72), Vector3(0, 0.5, 0), false, p); if i % 2: bit(Vector3(0.34, 0.32, 0.34), Color(0.95, 0.92, 0.8), Vector3(0, 1.15, 0), false, p); bit(Vector3(0.36, 0.1, 0.36), Color(0.7, 1, 0.3), Vector3(0, 1.17, 0), true, p)
+		"itztlacoliuhqui":   # one hooked blade of black glass on a long arm, reaching out of him, back and forth; the field freezes under it
+			var s := hub(Vector3(0, 1.0, 0)); put(s, 0); bit(Vector3(0.24, 0.24, rad - 1.3), Color(0.42, 0.3, 0.24), Vector3(0, 0, -(rad - 1.3) * 0.5 - 0.9), false, s); bit(Vector3(0.5, 0.4, 0.4), Color(0.95, 0.93, 0.85), Vector3(0, 0, -rad + 0.7), true, s)
+			for i in 10: var a := i * 0.17; var w := 1.15 * (1.0 - i * 0.085); var at := Vector3(2.9 * sin(a), 0, -rad + 0.35 + 2.4 * (1.0 - cos(a))); var g := bit(Vector3(0.62, 0.3, w), Color(0.1, 0.13, 0.19), at, false, s); g.rotation.y = -a; var e := bit(Vector3(0.64, 0.36, 0.2), Color(0.6, 0.98, 1), at + Vector3(-sin(a), 0, cos(a)) * w * 0.5, true, s); e.rotation.y = -a
+			for i in 20: var a := PI + PI * (i + 0.5) / 20.0; var r := rad * (0.55 + 0.4 * fmod(i * 0.618, 1.0)); var st := bit(Vector3(0.12, 0.7, 0.12), Color(0.8, 0.95, 1), Vector3(cos(a) * r, 0.3, sin(a) * r)); st.rotation.z = 0.35 * sin(i * 2.0)
+			paint(rad, "float n = step(0.2, sin(q.x * 26.0)) * step(-0.5, sin(q.y * 17.0 + 3.0 * sin(q.x * 5.0))); k = step(d, 0.98) * step(q.y, 0.1) * (0.3 + 0.3 * n + 0.3 * step(0.94, d)); c = mix(a.rgb, b.rgb, n);", Color(0.3, 0.5, 0.58), Color(0.85, 0.98, 1))
+		"peak":   # Thrymheim: grey rock, white shoulders, and a hall with its lights on
+			var h := hub(); put(h, 0)
+			for i in 5: var w := 1.0 - 0.19 * i; var b := bit(Vector3(rad * 1.35 * w, 1.0, rad * 1.25 * w), Color(0.42, 0.47, 0.56).lightened(0.05 * i), Vector3(0.12 * sin(i * 2.0), 0.4 + 0.72 * i, 0), false, h); b.rotation.y = 0.5 * i; if i > 1: bit(Vector3(rad * 1.2 * w, 0.2, rad * 1.1 * w), Color(0.95, 0.98, 1), Vector3(0.12 * sin(i * 2.0), 0.95 + 0.72 * i, 0), true, h).rotation.y = 0.5 * i
+			for i in 7: var a := TAU * i / 7; var c := bit(Vector3(0.6, 1.9 + 0.5 * (i % 3), 0.55), Color(0.62, 0.75, 0.9), Vector3(cos(a) * rad * 0.78, 0.5, sin(a) * rad * 0.78), false, h); c.rotation = Vector3(0.45 * sin(a), a, -0.45 * cos(a))
+			bit(Vector3(1.4, 0.7, 0.9), Color(0.46, 0.3, 0.2), Vector3(0, 4.35, 0), false, h); for s in [-1, 1]: bit(Vector3(1.0, 0.16, 1.15), Color(0.95, 0.98, 1), Vector3(0.38 * s, 4.95, 0), true, h).rotation.z = -0.7 * s; bit(Vector3(0.22, 0.3, 0.06), Color(1, 0.8, 0.35), Vector3(0.38 * s, 4.35, 0.47), true, h)
+			paint(rad, "k = step(d, min(1.0, t * 7.0)) * 0.6; c = mix(a.rgb, b.rgb, step(0.3, sin(w * 9.0 + d * 8.0)));", Color(0.6, 0.72, 0.85), Color(0.95, 0.98, 1))
 		"walpurgis":   # a bonfire, and the witches going round it
 			for i in 5: var l := bit(Vector3(0.24, 1.7, 0.24), Color(0.32, 0.2, 0.15), about(i, 5, 0.45, 0.65), false); l.rotation = Vector3(0.45 * sin(TAU * i / 5), 0, -0.45 * cos(TAU * i / 5)) * -1.0
 			for i in 4: put(bit(Vector3(0.95 - 0.2 * i, 0.8, 0.95 - 0.2 * i), Color(1, 0.35 + 0.17 * i, 0.12 + 0.1 * i), Vector3(0, 0.8 + 0.6 * i, 0)), -1 - i)
@@ -205,7 +245,7 @@ func _process(dt: float) -> void:
 	if left <= 0.0 or (man and (not is_instance_valid(man) or (not man.b.alive and kind in FOLLOW))): queue_free(); return
 	if man and kind in FOLLOW:
 		position = Vector3(man.position.x, 0, man.position.z); visible = man.visible
-		if kind in ["achilles", "hephaestus", "patroclus", "ra", "charon"]: rotation.y = lerp_angle(rotation.y, Fighter.yaw_of(man.b.face), 1.0 if kind == "patroclus" else minf(1.0, dt * 14.0))
+		if kind in ["achilles", "hephaestus", "patroclus", "ra", "charon", "itztlacoliuhqui"]: rotation.y = lerp_angle(rotation.y, Fighter.yaw_of(man.b.face), 1.0 if kind == "patroclus" else minf(1.0, dt * 14.0))
 	if has_meta("floor"): var m: ShaderMaterial = get_meta("floor"); m.set_shader_parameter("t", t); m.set_shader_parameter("left", left)
 	for h in heads:
 		if is_instance_valid(h[1]): h[0].visible = h[1].b.alive and h[1].visible; h[0].global_position = h[1].head_pos() + Vector3.UP * ((0.5 + 0.1 * sin(t * 6.0)) if not kind in ["persephone", "medusa"] else 0.0); if kind in ["pythia", "tuer_shen"]: h[0].rotation.y = t * 2.5
@@ -224,6 +264,22 @@ func _process(dt: float) -> void:
 			"roads": n.position = Vector3(0, 1.0 + 0.12 * sin(t * 8.0), 0); n.rotation.x = PI / 2; n.scale = Vector3.ONE * (2.0 + 0.2 * sin(t * 13.0))
 			"triple": var a: float = TAU * k / 2 + t * 0.9; n.position = Vector3(cos(a), 0, sin(a)) * 1.7 * minf(1.0, t * 3.0); n.rotation.y = -a - PI / 2
 			"snowfall": var q := fmod(k * 0.137 + t * 0.28, 1.0); var a: float = k * 2.4; var r := rad * sqrt((k + 0.5) / 60.0) * 0.98; n.position = Vector3(cos(a) * r + 0.35 * sin(t * 2.0 + k), 4.5 * (1.0 - q), sin(a) * r)
+			"drip":
+				if k < 0: n.rotation.x = 0.25 + 0.15 * sin(t * 2.0); n.position.y = 1.6 + 0.08 * sin(t * 3.0)
+				else: var q := fmod(k * 0.37 + t * 1.3, 1.0); n.position = Vector3(sin(k * 2.4) * rad * 0.55, 1.5 * (1.0 - q * q), 0.3 + cos(k * 1.7) * rad * 0.35)
+			"river":
+				if k == -1: var q := fmod(t * 0.42 + 0.1, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.1 + 0.08 * sin(t * 5.0), 0); n.scale = Vector3.ONE * clampf(minf(q, 1.0 - q) * 9.0, 0.01, 1.0); n.rotation.z = 0.06 * sin(t * 4.0)
+				elif k < 0: var q := fmod(t * 0.5 + k * 0.23 + 3.0, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.35 + 0.1 * sin(t * 8.0 + k), 1.3 * sin(k * 2.3)); n.scale = Vector3.ONE * 1.3 * clampf(minf(q, 1.0 - q) * 9.0, 0.01, 1.0)
+				else: var q := fmod(t * 0.62 + k * 0.137, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.2 + 0.18 * absf(sin(q * 14.0 + k)), rad * 0.267 * (0.95 if k % 2 else -0.95) * (1.0 if k < 14 else 0.45)); n.rotation.y = 0.2 * sin(k + t * 3.0)
+			"current": var q := fmod(t * 0.8 + k * 0.137, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.15 + 0.1 * absf(sin(q * 12.0)), rad * 0.29 * sin(k * 2.4))
+			"spring": var q := fmod(t * 0.7 + k * 0.29, 1.0); var a: float = k * 2.4; n.position = Vector3(cos(a) * rad * 0.35 * (0.3 + q), 0.2 + 5.2 * q * (1.0 - q), sin(a) * rad * 0.35 * (0.3 + q))
+			"hut":
+				var q := fmod(t, 1.0); var up2 := absf(sin(PI * q)) * 0.55 
+				if k == 0: n.position = Vector3(0, up2 * 0.8 - 0.1 * maxf(0.0, 1.0 - q * 8.0), -rad * 0.62); n.rotation.y = 0.35 * sin(t * 1.3); n.rotation.z = 0.05 * sin(t * PI)
+				else: n.position = Vector3(0.44 * k, up2 * (1.6 if (int(t) % 2 == 0) == (k > 0) else 0.7), -rad * 0.62);   # at the back, so that whoever stands inside can be seen
+				if k != 0: n.rotation.x = -0.4 * up2; n.rotation.y = 0.35 * sin(t * 1.3)
+			"itztlacoliuhqui": n.rotation.y = 1.65 * cos(t / 0.6 * PI); n.scale = Vector3(-1.0 if sin(t / 0.6 * PI) < 0.0 else 1.0, 1, 1) * maxf(0.01, minf(up, out))   # the hook leads
+			"peak": n.position.y = lerpf(-5.0, 0.0, clampf(t * 6.0, 0.0, 1.0)) - 5.0 * (1.0 - clampf(left * 5.0, 0.0, 1.0))
 			"walpurgis":
 				if k < 0: n.rotation.y = t * (2.0 + k); n.scale = Vector3(1.0 + 0.15 * sin(t * 11.0 + k * 2.0), 1.0 + 0.3 * sin(t * 9.0 + k), 1.0)
 				else: var a: float = TAU * k / 8 - t * 1.9; n.position = Vector3(cos(a) * rad * 0.76, 0.35 + 0.35 * absf(sin(t * 6.0 + k * 1.7)), sin(a) * rad * 0.76); n.rotation = Vector3(0.12, -a, 0.15)

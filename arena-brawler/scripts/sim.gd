@@ -78,12 +78,14 @@ func friends(b: Body) -> Array[Body]:
 
 # ------------------------------------------------------------------ who sees whom
 const CONE := deg_to_rad(150.0)  # eyes face the way you aim
+const BLIND := 2.4              # as far as someone blindfolded can see
 const NEAR := 1.8                # and you notice whoever is right beside you
 func eyes(b: Body) -> Array[Body]:   # whose eyes b looks through: the fallen watch through a friend
 	var l := friends(b)
 	return l if shared or l.is_empty() else ([b] as Array[Body] if b.alive else [l[0]] as Array[Body])
 func _sees(e: Body, p: Vector2, r: float, more: float) -> bool:   # more: a wider look for guests, whose own screen decides in the end
 	var v := p - e.pos; var d := v.length()
+	if e.has("blind") and d > BLIND + r: return false
 	if d > NEAR + r + more * 5.0 and absf(e.face.angle_to(v)) > CONE * 0.5 + more + asin(minf(1.0, r / d)): return false
 	if map.sight(e.pos, p): return true
 	var o := v.orthogonal().normalized() * r
@@ -94,7 +96,7 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	return false
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
-const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine"]
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars"]
 func mark(b: Body, at: Vector2) -> void:
 	var foe: Body = null
 	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o
@@ -527,6 +529,11 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		return true
 	if a.has("suck"):
 		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r)
+	if a.has("flow"):   # a river: foes are carried along it, friends run with it
+		for t in bodies:
+			if not t.alive or t.aloft() or t.untouchable() or Form.out(a, z.rad, z.side, t.pos - z.pos) > 0.0: continue
+			if t.team == z.team: status(t, "haste", 0.3, 0.25, src)
+			elif not t.has("steady"): t.pos = map.slide(t.pos + z.side * a.flow * dt, t.r)
 	z.tick -= dt
 	if z.tick > 0.0: return true
 	z.tick += a.get("every", 0.5)
@@ -536,6 +543,13 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		if best: shot(src, a.spit, (best.pos - z.pos).normalized(), z.pos); snd(a.spit.get("snd", "venom"), z.pos)
 	if (not a.has("spit") or a.get("both", false)) and not a.get("wall", false): _ground(z, src, a)
 	return true
+
+func sweep(b: Body, near: Callable) -> void:   # a broom: what the other side left on the floor goes, except what they carry with them
+	for i in range(zones.size() - 1, -1, -1):
+		var z: Dictionary = zones[i]
+		if z.team == b.team or z.a.get("follow", false) or not near.call(z.pos, Form.thick(z.a, z.rad) if not z.a.get("wall", false) else z.rad): continue
+		if z.a.get("seed", false): bodies[z.by].seed_at = Vector2.INF
+		say("dust", z.pos); ev.append(["gone", z.id]); zones.remove_at(i)
 
 func _ground(z: Dictionary, src: Body, a: Dictionary) -> void:
 	for t in bodies:

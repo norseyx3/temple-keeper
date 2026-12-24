@@ -156,7 +156,7 @@ def pick(n,G):
     return tailed(A) if "tail" in G and n=="hun_batz" else A
 
 # ---------- the clips only this game has: a livelier stance, a habit, a jump, a cast and a melee for each fighter ----------
-LEFTY=("atalanta","siren","hou_yi")          # these hold their weapon in the left hand
+LEFTY=("atalanta","siren","hou_yi","skadi")          # these hold their weapon in the left hand
 def blend(T,**tr):return{g.rstrip("_"):{a:(L(*v) if isinstance(v,list) else v) for a,v in t.items()} for g,t in tr.items()}
 def steady(n,G,T,tr,want=None):    # keep the weapon upright (or at `want`) however the arm and chest turn
     if "weapon" in G:

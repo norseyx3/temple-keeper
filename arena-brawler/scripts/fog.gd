@@ -19,6 +19,8 @@ func look(sim: Sim, who: Array, men: Array) -> void:
 	for i in EYES:
 		if i >= who.size() or not sim.state in [Sim.FIGHT, Sim.READY, Sim.OVER]: e.append(Vector4.ZERO); var no := PackedFloat32Array(); no.resize(RAYS); far.append_array(no); continue
 		var f: Fighter = men[who[i].id]; var at := Vector2(f.position.x, f.position.z); var a: float = who[i].face.angle()
-		e.append(Vector4(at.x, at.y, a, 1.0)); far.append_array(sim.map.fan(at, a, TAU * (RAYS - 1) / RAYS, RAYS))
+		var l: PackedFloat32Array = sim.map.fan(at, a, TAU * (RAYS - 1) / RAYS, RAYS)
+		if who[i].has("blind"): for k in l.size(): l[k] = minf(l[k], Sim.BLIND)   # a cloth over the eyes
+		e.append(Vector4(at.x, at.y, a, 1.0)); far.append_array(l)
 	var pack := PackedVector4Array(); for k in range(0, far.size(), 4): pack.append(Vector4(far[k], far[k + 1], far[k + 2], far[k + 3]))
 	m.set_shader_parameter("eye", e); m.set_shader_parameter("far", pack); visible = sim.state != Sim.BOON

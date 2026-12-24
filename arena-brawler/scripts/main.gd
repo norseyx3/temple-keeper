@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.15.0"
+const VERSION := "0.16.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -170,10 +170,10 @@ func select() -> void:
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 11 * 74; left.add_child(r)
+		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 12 * 68; left.add_child(r)
 		for h in Heroes.ORDER:
 			if Heroes.DATA[h].role != role: continue
-			var b := _tile(h, 68); tiles[h] = b; r.add_child(b)
+			var b := _tile(h, 62); tiles[h] = b; r.add_child(b)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130))
@@ -198,7 +198,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 	var ab := Look.label(d.about, 18, Look.CREAM); ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(ab)
 	if d.has("passive"): var p := Look.label(d.passive, 17, Look.DIM); p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(p)
 	for s in Body.SLOTS:
-		var a: Dictionary = d[s]; var r := row(14); v.add_child(r); var ic := Control.new(); ic.custom_minimum_size = Vector2(44, 44); ic.draw.connect(func(): ic.draw_rect(Rect2(0, 2, 42, 42), Color(0.13, 0.14, 0.2)); Icons.draw(ic, h, s, Vector2(21, 23), 16, d.color.lightened(0.25))); r.add_child(ic)
+		var a: Dictionary = d[s]; var r := row(14); v.add_child(r); var ic := Control.new(); ic.custom_minimum_size = Vector2(44, 44); ic.draw.connect(func(): Icons.tile(ic, h, s, Vector2(22, 24), 22)); r.add_child(ic)
 		var t := column(0); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(t); var hd := row(10); t.add_child(hd); hd.add_child(Look.label(a.name, 18, Look.CREAM, Look.bold)); hd.add_child(Look.label("[%s]" % Settings.key_name(s), 16, Look.GOLD, Look.bold)); hd.add_child(Look.label(Heroes.facts(a), 14, Look.DIM))
 		var tx := Look.label(a.text, 16, Color(0.82, 0.82, 0.78)); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.add_child(tx)
 	return sc
@@ -266,7 +266,8 @@ func picking() -> bool: return page != null and page.has_meta("picker")
 func _tile(h: String, wide: int) -> Button:   # a champion's face and name
 	var b := Look.button("", func(): pass, 16, wide); b.custom_minimum_size = Vector2(wide, wide + 4); b.name = "pick_" + h
 	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
-	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.clip_text = true; var fit := Look.bold.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; if fit > wide - 2: l.add_theme_font_size_override("font_size", maxi(8, int(12.0 * (wide - 2) / fit)))
+	l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 	return b
 
 func _open() -> void: sim.begin()

@@ -77,7 +77,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _chains(); _ambrosia(); _blame()
+	_sight(); _calls(); _chains(); _icons(); _rivers(); _ambrosia(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -103,6 +103,24 @@ func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to th
 	for k in 60: o.follow(40.0, true, 0.0, 0.016)
 	o.follow(20.0, false, 0.0, 0.016); ok(o.hp == 40.0 and o.num_t > 0.5, "blows on the ambrosia show out of sight")
 	o.follow(20.0, true, 0.0, 0.016); ok(o.hp == 20.0, "the ambrosia stays wrong when looked at"); o.follow(0.0, false, 0.0, 0.016); ok(not o.visible, "broken ambrosia is still there"); o.free()
+
+func _icons() -> void:   # at a glance: no two abilities of a champion share a colour, or a drawing
+	for h in Heroes.ORDER:
+		for i in Body.SLOTS.size():
+			for j in i:
+				var p: String = Body.SLOTS[i]; var q: String = Body.SLOTS[j]; ok(Icons.hue(h, p) != Icons.hue(h, q), "%s: %s and %s have one colour" % [h, p, q])
+				var a: String = Icons.ART[Heroes.DATA[h][p].icon]; var b: String = Icons.ART[Heroes.DATA[h][q].icon]; var both := 0; var any := 0
+				for k in mini(a.length(), b.length()): both += 1 if a[k] == "1" and b[k] == "1" else 0; any += 1 if a[k] == "1" or b[k] == "1" else 0
+				ok(both < any * 0.62, "%s: %s and %s look alike" % [h, p, q])
+
+func _rivers() -> void:   # a river carries foes, a broom clears the floor, a blindfold shortens sight, skis keep you moving
+	var s := arena("sequana"); var b := s.bodies[0]; var x := s.bodies[2]; b.pos = Vector2(-2, 0) + s.map.orb + Vector2(0, 5); x.pos = b.pos + Vector2(2, 0); b.face = Vector2.RIGHT; b.cmd.aim = x.pos; x.cmd.move = Vector2.ZERO
+	var from := x.pos; var z := s.zone(b, b.abil.e, x.pos)
+	for k in 60: s.step()
+	ok(x.pos.x > from.x + 0.8 or s.map.solid(from + Vector2(1.0, 0), 0.5), "the current carried a foe %.1f m" % (x.pos.x - from.x))
+	s = arena("itztlacoliuhqui"); b = s.bodies[0]; x = s.bodies[2]; s.zone(x, x.abil.m1.merged({"kind": "zone", "rad": 1.0, "life": 9.0, "look": "fire"}, true), b.pos + b.face * 1.5); var n := s.zones.size(); Kits.go(s, b, "m2", b.abil.m2); ok(n == 1 and s.zones.is_empty(), "the broom left something on the floor")
+	x.pos = b.pos + b.face * 5.0; var saw := s.shown(b, x); s.status(b, "blind", 1.0, 0.0, x); ok(not s.shown(b, x) and (saw or not s.map.sight(b.pos, x.pos)), "a blindfold hides nothing")
+	b = Body.new(); b.setup("skadi"); b.alive = true; b.cast = {"slot": "m1", "t": 1.0, "all": 1.0}; var slow := b.speed(); b.st["glide"] = {"t": 1.0, "p": 0.0, "by": 0, "all": 1.0}; ok(b.speed() > slow * 1.5, "skis do not help")
 
 func _chains() -> void:   # blows in order, each one lands; dear abilities are ready again at once; every sound exists
 	for h in Heroes.ORDER:

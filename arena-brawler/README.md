@@ -26,7 +26,7 @@ You are green, friends are blue, foes are red with a toothed ring. Options has y
 
 Every key can be changed in Options. A controller works too: sticks to walk and aim, triggers to attack, A, LB, RB, X, Y and the pad for abilities.
 
-**Champions, 40 of them:** Hades, Poseidon, Achilles, Polyphemus, Hou Yi, Horus, Heimdall and Eitri (tanks), Raijin, Xochipilli, Sun Wukong, Patroclus, Camazotz, Ne Zha, Set, Loki, Thor and Uriel (fighters), Hyacinthus, Thoth, Zeus, Atalanta, Medusa, Hun Batz, Chang'e, Hephaestus, Ra, Freya and Mephisto (ranged), Persephone, Ah Puch, Tu'er Shen, Pythia, Thelxi, Khepri, Arachne, Charon, Quetzalcoatl, Hecate and Khione (support).
+**Champions, 44 of them:** Hades, Poseidon, Achilles, Polyphemus, Hou Yi, Horus, Heimdall and Eitri (tanks), Raijin, Xochipilli, Sun Wukong, Patroclus, Camazotz, Ne Zha, Set, Loki, Thor, Uriel and Itztlacoliuhqui (fighters), Hyacinthus, Thoth, Zeus, Atalanta, Medusa, Hun Batz, Chang'e, Hephaestus, Ra, Freya, Mephisto and Skadi (ranged), Persephone, Ah Puch, Tu'er Shen, Pythia, Thelxi, Khepri, Arachne, Charon, Quetzalcoatl, Hecate, Khione, Baba Yaga and Sequana (support).
 
 **Rules worth knowing:** Healing only reaches the grey part of a health bar, so damage adds up over a round. The golden orb in the middle mends and gives energy to the side that strikes it last. After 75 seconds the arena closes in. Before each round you pick one of three boons for the rest of the match (this can be switched off).
 

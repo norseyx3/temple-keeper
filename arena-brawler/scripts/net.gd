@@ -7,8 +7,8 @@ const PORT := 24547
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
-const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact"]
-const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall"]
+const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide"]
+const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut"]
 const KINDS := ["", "dash", "leap", "blink"]
 const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done", "mark"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
@@ -325,7 +325,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
 	for i in s.get_u8():
 		var id := s.get_u32(); var z := {"id": id, "by": s.get_u8(), "team": s.get_u8(), "pos": _get2(s), "rad": s.get_half(), "delay": s.get_half(), "wait": s.get_half(), "side": Vector2.from_angle(s.get_half())}
-		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag", "drift"]}
+		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag", "drift", "forest"]}
 		var full := Form.of(s.get_u16()); for k in ["shape", "hole", "thin", "tall", "throw", "big", "boom"]: if full.has(k): z.a[k] = full[k]
 		o.zones[id] = z
 	snaps.append(o)

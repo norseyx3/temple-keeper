@@ -170,6 +170,8 @@ func _act() -> void:
 				if d > far or (a.kind == "shot" and not seen): continue
 				if s == "f" and target.hp < 25.0: continue
 				_press(s, _lead(target, a)); return
+			"hit_close":   # a sweep: a foe in reach, or something of theirs on the floor
+				if (target and safe and d < a.reach) or (a.get("clears", false) and sim.zones.any(func(z): return z.team != b.team and z.delay <= 0.0 and not z.a.get("follow", false) and z.pos.distance_to(b.pos) < a.reach)): _press(s, target.pos if target and d < a.reach else b.cmd.aim); return
 			"line":
 				if d < a.reach and seen and safe and d > 1.0: _press(s, _lead(target, a)); return
 			"engage_self":
