@@ -3159,6 +3159,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					elif not hand.is_empty():
 						var target := _unit_under(event.position)
 						command({"do": "drop", "cell": c, "onto": Net.id_of(target)})
+					elif not zeus.selected and (_unit_under(event.position) is Acolyte or _unit_under(event.position) is Follower):
+						# Empty hand, right-click one of yours: Divine Prod, Dungeon Keeper's slap (v0.4.366).
+						command({"do": "prod", "unit": Net.id_of(_unit_under(event.position))})
 					elif zeus.selected:
 						var foe := _unit_under(event.position, true)
 						if foe:
@@ -4246,7 +4249,7 @@ func _build_hud() -> void:
 	_raid_arrow.visible = false
 	layer.add_child(_raid_arrow)
 	var help := Label.new()
-	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  F: speed  |  F1: help"
+	help.text = "Drag: dig or build (Shift: box)  |  Click: pick up  Right-click: drop, slap, or move/attack with Zeus  |  Right-drag/WASD: pan  Q/E: rotate  Wheel: zoom  |  P: pause  F: speed  |  F1: help"
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(1, 1, 1, 0.6)
 	help.anchor_top = 1.0
@@ -4505,7 +4508,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Trials of Zeus[/b]  Every few minutes Zeus sets a timed trial (mine gold, slay Tidecallers, convert a captive, build rooms, repel a raid). It shows in gold under the status lines; pass it for Faith or Offerings. Failing costs nothing.
 
-[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. A follower standing right beside Zeus takes 30% of every blow meant for him (meat shield). Holding one of your followers, press X to sacrifice them for Faith (40 per level; the others pretend not to notice). Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
+[b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. A follower standing right beside Zeus takes 30% of every blow meant for him (meat shield). Holding one of your followers, press X to sacrifice them for Faith (40 per level; the others pretend not to notice). With an empty hand, right-click one of your units to slap it (Divine Prod; middle-click or Ctrl+click work too): it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
 [b]Powers (Faith)[/b]  (Powers tab) Lightning, Summon Acolyte, Divine Favor, Thunderclap, Call to Arms, Possess, Eagle's Sight (reveal rock anywhere). Keys for rooms, traps and powers can be set in Options if you want them. Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.

@@ -40,7 +40,7 @@ Developer check: run `tests/net_host.gd`, then `tests/net_client.gd`, as two hea
 | Shift (any time during a drag) | Switch to marking a rectangle |
 | Left-click an Acolyte, follower or olive | Pick it up (click more to hold several) |
 | Right-click while holding | Drop the last thing picked up. A follower dropped among Tidecallers stuns those around it for a moment (once every 4s). Acolytes and olives can go on any open floor; other followers only on your floor. An olive dropped on a follower feeds them. |
-| Middle-click or Ctrl+click a unit | Divine Prod: it works and fights 40% harder and moves faster for 12s, but takes 4 damage (followers also lose a little mood) |
+| Right-click your unit with an empty hand (or middle-click, Ctrl+click) | Divine Prod: it works and fights 40% harder and moves faster for 12s, but takes 4 damage (followers also lose a little mood) |
 | Left-click Zeus | Select him (he can't be picked up) |
 | Right-click floor | Move Zeus there |
 | Shift+right-click floor (Zeus selected) | Lightning Leap: Zeus strikes down there at once, stunning foes nearby (50 Faith, every 45s, any floor you can see) |
