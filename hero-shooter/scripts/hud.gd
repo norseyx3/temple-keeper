@@ -70,6 +70,7 @@ func _lessons() -> Dictionary:
 		"hop": ["Hold %s as you land to keep your speed. Sidestep and turn in the air to gain more" % key.call("jump"), f.fast() > 0.1, f.hops > 3],
 		"slide": ["Press %s while you run to slide under shots. Jump out of it to keep the speed" % key.call("slide"), m.open and f.grounded and f.fast() <= 0.0 and Vector2(f.velocity.x, f.velocity.z).length() > 4.0 and (near > 25.0 or m.mode == "range"), f.slides > 0],
 		"kick": ["Jump at a wall, then press %s again to kick off it" % key.call("jump"), m.mode == "range" and f.flings + f.slides > 0 and not f.d.has("climb"), f.kicks > 0],
+		"gap": ["Too wide to jump. Run, press %s at the very edge, then jump" % key.call("slide"), f.grounded and m.arena.has_pits and m.arena.pit(f.global_position + f.facing() * 3.0) and f.fast() <= 0.0, not f.grounded and m.arena.pit(f.global_position) and f.fast() > 0.05],
 		"ping": ["%s points things out to your side" % key.call("ping"), m.open and f.stats.deaths > 0, m.pings.any(func(p): return p.f == f)],
 	}
 

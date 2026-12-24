@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.52.0 (2026-12-24 20:41 UTC): The Long Black Road
+- The Black Road is rebuilt about three times as large: 80 by 200 metres instead of 50 by 114.
+- Two chasms cross it, one glowing with embers and one with blood, and there are two pits beside the last altar. Fall in or be knocked in and you are out. Whoever hurt you last gets the credit. Their edges glow so you can see where not to step.
+- A side way into the first altar runs over islands in the dark. Its three gaps are too wide for a plain jump. A slide hop at the edge or a bunny hop carries any hero across.
+- Two shorter hops skip the bridges, one low by the start and one high by the river of blood.
+- Much more high ground: an upper route over the first bridge and past the gate, balconies above the council place for its defenders, a roof that looks into the gate, and two perches on a new third level by the last altar.
+- More cover everywhere, and the free-standing blocks are now houses with stepped roofs and dark doors.
+- When the first altar falls the attackers start from a room beside the gate, close to the second half.
+- A hint explains the wide gaps the first time you stand at one.
+- Maps are drawn in squares of ground, so lamps light every part properly and what is behind you costs nothing.
+
 ## v0.51.0 (2026-12-24 20:31 UTC): Quick Hands
 - You can attack and use every ability in spawn while you wait. Nobody can be hurt or pushed before the horn.
 - The way out of spawn is closed by a gate of light you can see through. It sinks away when the horn sounds.

@@ -128,6 +128,25 @@ func tech() -> void:   # keeping speed, and flinging out of dashes and swings
 	f.become("achilles"); f.human = true; await ready_.call(); var wall := m.wall(f.center() + Vector3(0, 3, 0), f.center() + Vector3(60, 3, 0)); f.global_position = Vector3(wall.position.x - f.d.r - 0.15, 2.0, f.global_position.z); await ticks(50); f.cmd.jump = true; await ticks(12); f.cmd.jump = false; await ticks(2); f.cmd.jump = true; await ticks(2)
 	ok("a kick off the wall: %.1f, up %.1f" % [f.velocity.x, f.velocity.y], f.velocity.x < -3.0 and f.velocity.y > 5.0); f.cmd.jump = false; await ticks(2); f.cmd.jump = true; await ticks(2); ok("only once", f.kicks == 1)
 	f.human = false; await ready_.call(); f.dash(Vector3(0, 0, -28), 0.3); f.give("stun", 1.0); f.cmd.jump = true; var n0 := f.flings; await ticks(5); ok("nobody flings out of being thrown", f.flings == n0)
+	m.queue_free(); await ticks(2); await gaps()
+
+func gaps() -> void:   # the side way into the Black Road: three gaps a plain jump falls short of and a hop with speed clears
+	OS.set_environment("ON_MAP", "black_road"); var m := await stage([["atalanta", 0], ["zeus", 1]]); m.state = Match.PLAY; m.open = true; var f := m.fighters[0]; m.fighters[1].global_position = m.arena.pos(23, 3, 0.2)
+	for who in ["atalanta", "zeus", "hades"]:
+		f.become(who); f.human = true
+		for way in ["walk", "bhop"]:
+			if not f.alive: f.revive(m.arena.pos(40, 78, 0.1), 0.0)
+			f.cmd = Cmd.new(); f.cmd.yaw = 0.0; f.velocity = Vector3.ZERO; f.global_position = m.arena.pos(40, 77.4, 0.1); await ticks(20); f.cmd.move = Vector2(0, 1); var over := 0
+			for i in 420:
+				var z := f.global_position.z; var edge := false
+				f.cmd.slide = false
+				for r in [74, 67, 60]:
+					edge = edge or (z < m.arena.pos(0, r).z - 0.95 and z > m.arena.pos(0, r).z - 1.4)
+					if way == "bhop" and z < m.arena.pos(0, r).z - 0.3 and z > m.arena.pos(0, r).z - 1.4: f.cmd.slide = true
+				f.cmd.jump = edge and f.grounded; await ticks(1)
+				if not f.alive: break
+				if z < m.arena.pos(0, 56.3).z: over = 1; break
+			ok("%s over the gaps, %s: %s" % [who, way, "across" if over else "fell"], (over == 1) == (way == "bhop"))
 	m.queue_free(); await ticks(2)
 
 func pairs() -> void:   # what the newer fighters do to and with others

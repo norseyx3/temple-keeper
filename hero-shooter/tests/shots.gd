@@ -126,6 +126,11 @@ func _ready() -> void:
 					if ii == 5: Input.action_release(a[2])
 					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9.resize(480, 270, Image.INTERPOLATE_BILINEAR); st9.blit_rect(i9, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
 				st9.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"look":   # look:map:column:row:up:column:row:up ... : a map from one place to another, by its squares. More sixes make more pictures
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var ml: Match = main.m; main.player.visible = false; main.hud.visible = false; var cl := Camera3D.new(); ml.add_child(cl); cl.fov = 72.0; cl.make_current()
+				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()
+				for k in range(2, a.size() - 5, 6):
+					cl.look_at_from_position(ml.arena.pos(float(a[k]), float(a[k + 1]), float(a[k + 2])), ml.arena.pos(float(a[k + 3]), float(a[k + 4]), float(a[k + 5]))); await wait(3); get_viewport().get_texture().get_image().save_png("%s/look_%d.png" % [out, k / 6])
 			"flight":   # flight:hero:hero : each hero's shot in the air, a row each: three moments of your own, then three of a foe's that flies past you
 				var sf := Image.create(1920, 180 * (a.size() - 1), false, Image.FORMAT_RGB8); Settings.mode = "koth"; main.force_map = "court"
 				for r in range(1, a.size()):

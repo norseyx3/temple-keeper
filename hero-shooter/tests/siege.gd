@@ -12,7 +12,7 @@ func _physics_process(dt: float) -> bool:
 			for role in Heroes.NEED:
 				var pool := Heroes.pool().filter(func(h): return Heroes.DATA[h].role == role); pool.shuffle()
 				for i in Heroes.NEED[role]: who.append([pool[i], team, "x"])
-		m.start(who, -1, 1, "siege"); m.notice.connect(func(s, _t): print("      ", s)); return false
+		m.start(who, -1, 1, "siege"); m.feed.connect(func(by, who_, how): if who_.global_position.y < -5.0: print("FELL %s at %s, by %s with %s, state %s, dash %.2f, imp %s" % [who_.hero, who_.footing, by.hero if by else "nobody", how, who_.st.keys(), who_.dash_t, who_.impulse])); m.notice.connect(func(s, _t): print("      ", s)); return false
 	for f in m.fighters:   # an attacker who stands still for 15 seconds is stuck
 		if f.team != m.attack or not f.alive or m.state != Match.PLAY or m.on[f.team] > 0 or not still.has(f) or still[f][0].distance_to(f.global_position) > 1.5: still[f] = [f.global_position, m.total]; continue
 		if m.total - still[f][1] > 15.0: print("STUCK %s at %s, going to %s, state %s" % [f.hero, f.global_position, f.get_children().filter(func(c): return c is Brain).map(func(c): return c.goal), f.st.keys()]); still[f][1] = m.total
