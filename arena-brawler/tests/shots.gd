@@ -79,6 +79,9 @@ func _ready() -> void:
 				for k in 10:
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(800 - wide / 2, 0, wide, 900), Vector2i(k * wide, 0)); await wait(5)
 				strip.save_png("%s/%02d_acts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"online":   # online:friends or online:lobby : the pages for playing with friends (needs relay/server.py running here)
+				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
+				if a[1] == "lobby": main._host(true); await wait(90)
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
 				for k in Art.SHOTS.size(): var x := Fx.shot(Art.SHOTS[k]); v.add_child(x); x.position = Vector3((k % 12 - 5.5) * 2.0, 3.6 - (k / 12) * 2.1, 0); x.rotation = Vector3(0.75, 0.6, 0)

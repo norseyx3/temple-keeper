@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.24.0 (2026-12-24 07:00 UTC): Room codes
+- Host online: you get a code of five letters, friends type it in, and you play. Nobody opens a port on a router, nobody needs an account, and no player sees another player's address.
+- It works through a relay, a small program on a server. The game does not have a server of its own yet, so for now its address is typed on the Play with friends page. `relay/README.md` says how to run one.
+- The lobby shows the code in large letters, with a button that copies it. Guests see it too, so they can invite others.
+- When something goes wrong it says what: a wrong code, a full room, a relay that does not answer, a host who left.
+
 ## v0.23.0 (2026-12-24 06:51 UTC): A gesture for everything
 - Every ability has a whole-body movement of its own kind: a healer gathers a heal at the chest and holds it out, seeds are planted on one knee, stones are thrown from behind the shoulder, shields are pushed out with both hands. There are 31, and before there were two.
 - Movements wind up slowly, let go quickly, go a little too far and take their time coming back, instead of being squeezed or stretched to fit. The body leads, the arms follow, the weapon comes last.

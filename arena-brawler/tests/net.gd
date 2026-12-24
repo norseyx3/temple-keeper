@@ -8,12 +8,15 @@ var secs := 0.0
 var worst := 0.0; var sum := 0.0; var n := 0; var big := 0
 var began := false; var ended := 0; var boons := 0; var pics := 0; var late := 0.0
 func _ready() -> void:
-	main = get_parent(); net = main.net; a = OS.get_environment("HUBRIS_NET").split(":"); Sfx.off = true
+	main = get_parent(); net = main.net; a = OS.get_environment("HUBRIS_NET").split(":"); Sfx.off = true; Settings.relay = OS.get_environment("HUBRIS_RELAY")
 	Settings.name = a[0] + (a[1] if a[0] == "guest" else ""); Settings.hero = "raijin" if a[0] == "host" else a[1]
 	net.said.connect(func(t): print(Settings.name, " told: ", t)); net.left.connect(func(t): print(Settings.name, " left: ", t))
-	if a[0] == "host": print("hosting ", net.host()); main.lobby()
+	if a[0] == "host": print("hosting ", net.host(Net.PORT, OS.has_environment("HUBRIS_ROOM"))); main.lobby(); _tell()
 	else:
-		late = float(a[2]) if a.size() > 2 else 0.0; await get_tree().create_timer(1.0 + late).timeout; main._join(OS.get_environment("HUBRIS_AT") if OS.has_environment("HUBRIS_AT") else "127.0.0.1")
+		late = float(a[2]) if a.size() > 2 else 0.0; await get_tree().create_timer(1.0 + late).timeout; main._join(FileAccess.get_file_as_string(OS.get_environment("HUBRIS_ROOM")).strip_edges() if OS.has_environment("HUBRIS_ROOM") else OS.get_environment("HUBRIS_AT") if OS.has_environment("HUBRIS_AT") else "127.0.0.1")
+func _tell() -> void:   # the room code, for the guests
+	while OS.has_environment("HUBRIS_ROOM") and net.room == "": await get_tree().process_frame
+	if net.room: print("room ", net.room); var f := FileAccess.open(OS.get_environment("HUBRIS_ROOM"), FileAccess.WRITE); f.store_string(net.room); f.close()
 func _physics_process(dt: float) -> void:
 	secs += dt
 	if a[0] == "host" and not began and net.people.size() > int(a[1]): net.start()

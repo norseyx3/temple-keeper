@@ -4,6 +4,7 @@ extends Node
 ## press and is shown the result: where everybody is (snapshots, 30 a second) and what happened (events).
 ## A guest's own walking runs at once on their own screen and is put right if the host disagrees.
 const PORT := 24547
+const RELAY := ""                      # the address of the game's own relay (relay/server.py), once there is one: then everybody can host online with a room code
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
@@ -45,6 +46,8 @@ var shown_early := {}                 # what our own champion has already begun 
 var combo := 0; var combo_t := 0.0    # and which blow of the chain comes next
 var off_by := 0.0                      # how far the last correction moved us, for the tests
 var got := 0                           # bytes received
+var line: Relay                        # the way through the relay, when playing online
+var room := ""                         # its code
 var call_out: PacketPeerUDP
 var call_t := 0.0
 var ear: PacketPeerUDP
@@ -57,13 +60,18 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(func(): stop(); left.emit("The host has left."))
 
 # ---------------------------------------------------------------- coming and going
-func host(port := PORT) -> bool:
+static func relay() -> String: return Settings.relay.strip_edges() if Settings.relay.strip_edges() else RELAY
+
+func host(port := PORT, online := false) -> bool:
 	stop()
 	var p := ENetMultiplayerPeer.new()
 	if p.create_server(port, MOST - 1) != OK: return false
 	multiplayer.multiplayer_peer = p; role = HOST; listen(false)
 	people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero}}
 	call_out = PacketPeerUDP.new(); call_out.set_broadcast_enabled(true); call_out.set_dest_address("255.255.255.255", FIND)
+	if online:
+		line = Relay.new(); add_child(line); line.opened.connect(func(c): room = c; changed.emit()); line.host(relay(), "hubris", port, MOST - 1)
+		line.failed.connect(func(why): room = "-"; line = null; said.emit(why + " Friends on your own network can still join.")); line.closed.connect(func(why): room = "-"; line = null; said.emit(why))
 	changed.emit(); return true
 
 func join(address: String) -> bool:
@@ -71,14 +79,26 @@ func join(address: String) -> bool:
 	var port := PORT; address = address.strip_edges()
 	if address.count(":") == 1: port = int(address.get_slice(":", 1)); address = address.get_slice(":", 0)
 	if address == "": return false
+	if Relay.is_code(address):
+		if relay() == "": return false
+		line = Relay.new(); add_child(line); role = GUEST; listen(false)
+		line.failed.connect(func(why): stop(); left.emit(why)); line.closed.connect(func(why): stop(); left.emit(why))
+		line.joined.connect(_through)
+		line.join(relay(), "hubris", address); return true
 	var p := ENetMultiplayerPeer.new()
 	if p.create_client(address, port) != OK: return false
 	multiplayer.multiplayer_peer = p; role = GUEST; listen(false); return true
 
+func _through(port: int) -> void:      # we are in the room: the host is now reached at a door on this computer
+	room = line.code; var p := ENetMultiplayerPeer.new()
+	if p.create_client("127.0.0.1", port) == OK: multiplayer.multiplayer_peer = p
+	else: stop(); left.emit("The connection could not be opened.")
+
 func stop() -> void:
 	if role != OFF and multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
-	role = OFF; people = {}; running = false; call_out = null; detach()
+	if line: line.leave(); line = null
+	room = ""; role = OFF; people = {}; running = false; call_out = null; detach()
 
 static func clean(who: String) -> String: who = who.strip_edges().left(16); return who if who and who != "You" else "Player"
 static func addresses() -> Array:

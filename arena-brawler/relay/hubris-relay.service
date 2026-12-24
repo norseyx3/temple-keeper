@@ -1,0 +1,14 @@
+[Unit]
+Description=Relay for online play
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/relay/server.py --port 24650
+DynamicUser=yes
+Restart=always
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

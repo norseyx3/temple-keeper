@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.23.0"
+const VERSION := "0.24.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -83,13 +83,16 @@ func friends(why := "") -> void:   # host a game or join one
 	var c := blank(0.88); var p := Look.panel(28); var v := column(14); v.custom_minimum_size.x = 720; p.add_child(v); centre(c, p); v.add_child(Look.label("Play with friends", 38, Look.GOLD, Look.title_font))
 	if why: var w := Look.label(why, 18, Color(1, 0.65, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r1 := row(); v.add_child(r1); r1.add_child(Look.label("Your name", 19)); var who := _box(Settings.name, 220); who.max_length = 16; who.text_changed.connect(func(t): Settings.name = t); r1.add_child(who)
-	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var h := Look.button("Host a game", _host, 24, 300); v.add_child(h); first_focus(h)
+	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var r3 := row(); v.add_child(r3); var h := Look.button("Host a game", _host, 24, 260); r3.add_child(h); first_focus(h)
+	if Net.relay(): h.text = "Host on this network"; var o := Look.button("Host online", _host.bind(true), 24, 260); r3.add_child(o); r3.move_child(o, 0); first_focus(o)
 	v.add_child(Look.label("Join a game", 22, Look.CREAM, Look.bold))
 	for a in net.found:
 		var f: Array = net.found[a]; v.add_child(Look.button("%s's game  ·  %d playing%s" % [f[0], f[1], "" if f[2] == VERSION else "  ·  version " + f[2]], func(): _join(a), 20, 460))
 	if net.found.is_empty(): v.add_child(Look.label("Looking for games on this network...", 17, Look.DIM))
-	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
-	var l := Look.label("Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Type a room code" if Net.relay() else "Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "BCDFG" if Net.relay() else "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
+	var l := Look.label("Friends on the same network appear in the list by themselves. A game hosted online gets a code of five letters. Send it to your friends, wherever they are: nobody has to change a router, and nobody sees anybody's address." if Net.relay() else "Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	if Net.RELAY == "":
+		var r4 := row(); v.add_child(r4); r4.add_child(Look.label("Relay, if you run one", 17, Look.DIM)); var re := _box(Settings.relay, 230); re.placeholder_text = "relay.example.org"; r4.add_child(re); r4.add_child(Look.button("Use it", func(): Settings.relay = re.text; Settings.save(); at_friends = false; friends(), 18, 110))
 	v.add_child(Look.button("Back", title, 20, 150)); show_page(c); at_friends = true
 
 func _net_changed() -> void:
@@ -98,9 +101,9 @@ func _net_changed() -> void:
 		var f := get_viewport().gui_get_focus_owner(); var which := "who" if f == page.get_meta("who") else ("box" if f == page.get_meta("box") else "")
 		friends(note)
 		if which: var e: LineEdit = page.get_meta(which); e.grab_focus(); e.caret_column = e.text.length()
-func _host() -> void:
+func _host(online := false) -> void:
 	Settings.save(); at_friends = false
-	if net.host(): lobby()
+	if net.host(Net.PORT, online): lobby()
 	else: friends("Could not open the port. Is another copy of Hubris already hosting?")
 
 func _box(t: String, wide: int) -> LineEdit:
@@ -124,6 +127,7 @@ func lobby() -> void:   # who is on which side
 	if not net.people.has(mine): return
 	var i: Dictionary = net.people[mine]; var hosting := Net.role == Net.HOST; var u: Dictionary = net.rules
 	var c := blank(0.88); var all := column(16); centre(c, all); all.add_child(Look.label("%s's game" % net.people[1].name, 38, Look.GOLD, Look.title_font))
+	if net.room or net.line: _room_line(all)
 	var two := row(24); all.add_child(two)
 	for t in 2:
 		var p := Look.panel(18); p.custom_minimum_size = Vector2(500, 236); two.add_child(p); var v := column(8); p.add_child(v); v.add_child(Look.label(["First side", "Second side"][t], 22, [View.KIN, View.FOE][t].lightened(0.3), Look.bold))
@@ -144,7 +148,7 @@ func lobby() -> void:   # who is on which side
 		if hosting: ru.add_child(Look.button(x[1][at][0], func(): net.set_rule(x[0], x[1][(at + 1) % x[1].size()][1]), 19, 130))
 		else: ru.add_child(Look.label(x[1][at][0], 19, Look.DIM))
 	if hosting:
-		var ads := Net.addresses(); all.add_child(Look.label("Friends elsewhere on your network can type: " + (", ".join(ads.slice(0, 3)) if ads else "no network found"), 17, Look.DIM))
+		var ads := Net.addresses(); if ads: all.add_child(Look.label("Friends on your own network can type: " + ", ".join(ads.slice(0, 3)), 17, Look.DIM))
 	if note: all.add_child(Look.label(note, 18, Color(1, 0.75, 0.55)))
 	note = ""
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Leave", title, 22, 140))
@@ -152,6 +156,12 @@ func lobby() -> void:   # who is on which side
 	elif net.running: foot.add_child(Look.button("Join the match under way", func(): net.enter(), 22, 320))
 	else: foot.add_child(Look.label("Waiting for the host to start", 20, Look.CREAM))
 	show_page(c); at_lobby = true
+
+func _room_line(all: Container) -> void:   # the code, large, and a button that copies it
+	var r := row(); r.alignment = BoxContainer.ALIGNMENT_CENTER; all.add_child(r)
+	if net.room == "": r.add_child(Look.label("Asking for a room code...", 20, Look.DIM)); return
+	if net.room == "-": r.add_child(Look.label("Not online: only friends on your own network can join.", 19, Color(1, 0.65, 0.55))); return
+	r.add_child(Look.label("Room code", 22, Look.CREAM)); r.add_child(Look.label(net.room, 40, Look.GOLD, Look.bold)); r.add_child(Look.button("Copy", func(): DisplayServer.clipboard_set(net.room); note = "Copied. Paste it to your friends."; lobby(), 19, 110))
 
 func _free(t: int, h: String) -> String:   # my champion, or another when someone on that side has them
 	var mine := multiplayer.get_unique_id()
