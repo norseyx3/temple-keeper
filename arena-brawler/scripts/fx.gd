@@ -10,6 +10,7 @@ static var mats := {}
 static var numbers: Callable     # the HUD takes over floating text
 
 static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
+	alpha *= c.a
 	var k := [c, alpha]
 	if not mats.has(k):
 		var m := StandardMaterial3D.new()
@@ -425,8 +426,11 @@ static func thorns(r: float) -> Node3D:
 	return o
 
 # --- lines ---
+const TOP := 6.0
 static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
 	if off or a.distance_to(b) < 0.1: return
+	# what comes down from the sky starts below the camera: nearer than that it would cover half the screen
+	if a.y > TOP and b.y < TOP: a = a.lerp(b, (a.y - TOP) / (a.y - b.y))
 	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
 	_fade(n, secs)

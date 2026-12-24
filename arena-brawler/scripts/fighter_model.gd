@@ -44,10 +44,12 @@ uniform float w = 0.028;
 void vertex(){ vec4 c = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.35, 2.4) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 uniform bool thin = false;
 void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERTEX.z < 1.3 + 1.9 * (float(q.x ^ q.y) * 0.5 + float(q.y) * 0.25 + 0.12)) discard; } ALBEDO = col.rgb; }"
-static var rim_shader: Shader
+static var rim_shaders := {}       # one for each number: a body marks its own pixels with it, and the outline stays off them
+static var next_ref := 0
+var ref := 1
 
 func setup(model: String, height: float, top: float) -> void:
-	root = Art.model(model)
+	root = Art.model(model); next_ref = next_ref % 24 + 1; ref = next_ref
 	add_child(root)
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(m)
@@ -56,6 +58,7 @@ func setup(model: String, height: float, top: float) -> void:
 			var mat := src.duplicate() as StandardMaterial3D
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			mat.roughness = 1.0; mat.metallic_specular = 0.1
+			mat.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM; mat.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE; mat.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS; mat.stencil_reference = ref
 			mat.emission_texture = mat.albedo_texture; mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
@@ -129,10 +132,8 @@ func blow(i: int, hit_in: float) -> void:   # it lands after hit_in seconds
 	attack(maxf(0.36, hit_in / Chains.HIT), "blow%d" % (i % chain.size()))
 
 func set_rim(c: Color) -> void:
-	if rim_shader == null:
-		rim_shader = Shader.new(); rim_shader.code = RIM
-	rim = ShaderMaterial.new()
-	rim.shader = rim_shader
+	if not rim_shaders.has(ref): var s := Shader.new(); s.code = RIM.replace("shadows_disabled;", "shadows_disabled, blend_mix, depth_draw_never;\nstencil_mode read, compare_not_equal, %d;" % ref).replace("ALBEDO = col.rgb;", "ALBEDO = col.rgb; ALPHA = 1.0;"); rim_shaders[ref] = s
+	rim = ShaderMaterial.new(); rim.shader = rim_shaders[ref]; rim.render_priority = 1
 	rim.set_shader_parameter("col", c)
 	for m in mats: m.next_pass = rim
 
@@ -283,7 +284,8 @@ func flash() -> void:
 			m.emission_enabled = true; m.emission = Color(1, 0.35, 0.25); m.emission_energy_multiplier = 0.55
 	flash_t = 0.09
 
-const GLOW := 0.22   # a little of their own light, so shadow never hides them
+const PLAIN := Color(0.84, 0.84, 0.86)   # so that white cloth keeps its folds in the light of the arena
+const GLOW := 0.2   # a little of their own light, so shadow never hides them
 
 func status(n: String, on: bool) -> void:
 	if n == "hidden":
@@ -299,7 +301,7 @@ func _tints() -> void:
 	for n in TINTS:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
-		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c, 0.65)
+		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, 0.65)
 		if dead: m.albedo_color = Color(0.3, 0.3, 0.34)
 		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
 

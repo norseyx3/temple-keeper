@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.22.0 (2026-12-24 06:42 UTC): Clearer in a crowd
+- The green, blue or red outline now runs only round the outer edge of a champion. Before, it was drawn round every small part as well, which hid their own colours.
+- White clothes and pale champions are a little less bright, so you can see their folds.
+- Heimdall's Gjallarhorn is seven thin see-through rings instead of thick solid ones.
+- The pillar of light in Hyacinthus' Solar Noon is see-through. It was meant to be, and was solid.
+- Whatever falls from the sky no longer passes in front of the camera.
+- Balance after about 90 bot matches with the bigger circle of vision. Up: Calliope, Geshtinanna, Itztlacoliuhqui, Lilith, Khione. Down: Barbatos, Zurvan, Thelxiepeia, Medusa, Thor.
+
 ## v0.21.0 (2026-12-24 06:22 UTC): The Podium
 - A victory screen: the best three of the match stand on a podium, third first and the MVP last and highest, showing off their attacks. Each has a card with takedowns, assists, falls, damage, mending and what they were best at. The full table is behind "Scores".
 - MVP points: takedown 60, assist 40, fall -35, 100 damage 12, 100 mended 17, 100 taken 5, ambrosia 30, winning 60. Over 36 bot matches ranged champions were MVP 14 times, supports 10, tanks 8 and fighters 4.
