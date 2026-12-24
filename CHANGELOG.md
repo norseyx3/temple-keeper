@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.323: Hand holds eight (iteration)
+- **The hand holds at most 8 things**, like Dungeon Keeper. Grabbing a ninth shows "Your hand is full (8). Even a god has only so many fingers." Before this you could scoop up the whole army and drop it in one spot, which made fights frantic. Now big moves take a few trips.
+
 ## v0.4.322: Payday walk (iteration)
 - **Payday walk, like Dungeon Keeper:** on payday your followers down tools and walk to the nearest Treasury tile to collect their wages ("Payday! Your followers down tools and queue at the Treasury. Of course they do."). Each is paid on arrival, with a little "-30" over their head. Anyone who can't get there within 40 seconds (asleep, far away) is paid where they stand. If gold runs out partway, the ones still queuing go unpaid, and one message afterwards says how many. With no Treasury, everyone is paid on the spot as before.
 - Bot check on level 1: the win came at minute 29, after a failed first assault.

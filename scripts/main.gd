@@ -2865,6 +2865,7 @@ func _process(delta: float) -> void:
 	_tick_friends(delta)
 	_tick_wishes(delta)
 	_tick_payday_report(delta)
+	_hand_full_note = maxf(0.0, _hand_full_note - delta)
 	_tick_trials(delta)
 	_tick_gifts(delta)
 	_tick_objectives(delta)
@@ -3285,7 +3286,7 @@ func command(cmd: Dictionary) -> bool:
 		"pick":
 			if u is Node3D:
 				pick_up(u)
-				return true
+				return hand.has(u)
 		"drop":
 			return drop_at(c, Net.find(int(cmd.get("onto", 0))) as Unit)
 		"zeus_attack":
@@ -3320,8 +3321,16 @@ func _rect(a: Vector2i, b: Vector2i) -> Rect2i:
 	var hi := Vector2i(maxi(a.x, b.x), maxi(a.y, b.y))
 	return Rect2i(lo, hi - lo + Vector2i.ONE)
 
+var _hand_full_note := 0.0
+
 func pick_up(a: Node3D) -> void:
 	if hand.has(a):
+		return
+	if hand.size() >= Config.HAND_MAX:   # Dungeon Keeper's hand holds eight (v0.4.323)
+		if _hand_full_note <= 0.0:
+			announce("Your hand is full (%d). Even a god has only so many fingers." % Config.HAND_MAX, Color(1.0, 0.8, 0.5))
+			_hand_full_note = 4.0
+		Sfx.ui("click", -8.0)
 		return
 	if a is Olive:
 		map.ground_olives.erase(a)

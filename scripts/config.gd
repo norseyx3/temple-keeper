@@ -171,6 +171,7 @@ const WORK_SESSION := 12.0       # seconds of training or praying before rethink
 
 # Wages and mood
 const PAYDAY_INTERVAL := 200.0
+const HAND_MAX := 8   # most things the hand can hold at once, like Dungeon Keeper (v0.4.323)
 const WAGE_WALK_TIME := 40.0   # seconds followers have to fetch their wage from the Treasury (v0.4.322)
 const PAID_MOOD_BOOST := 10.0
 const UNPAID_MOOD_HIT := 35.0

@@ -591,6 +591,18 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	check(not is_instance_valid(h), "Hoplite has gone")
 	check(map.free_beds() == 1, "His bed is free again")
 
+	# The hand holds at most HAND_MAX things, like Dungeon Keeper (v0.4.323).
+	var olives_held: Array = []
+	for i in Config.HAND_MAX + 1:
+		var hol := Olive.new()
+		main.add_child(hol)
+		olives_held.append(hol)
+		main.pick_up(hol)
+	check(main.hand.size() == Config.HAND_MAX and not main.hand.has(olives_held[-1]), "The hand holds at most %d things" % Config.HAND_MAX)
+	for hol in olives_held:
+		main.hand.erase(hol)
+		hol.queue_free()
+
 	# Divine Prod: faster work for a little pain.
 	var pa: Acolyte = main.acolytes[0]
 	var hp_before: float = pa.hp
