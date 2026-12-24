@@ -59,3 +59,54 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 				secs = 0.4; e = Tween.EASE_IN; go_ = func(k: float): var b := a + k * 1.4; p.position = at + Vector3(cos(b), 0, sin(b)) * rad * (1.0 - 0.85 * k) + Vector3.UP * 0.6; p.rotation = Vector3(0, -b, 0); p.scale = Vector3.ONE * minf(1.0, (1.0 - k) * 5.0) * size * 1.1
 		var t := p.create_tween(); if wait > 0.0: t.tween_interval(wait)
 		t.tween_callback(p.show); t.tween_method(go_, 0.0, 1.0, secs).set_trans(Tween.TRANS_QUAD if how in ["cut", "shove", "hush", "pull", "wind"] else Tween.TRANS_LINEAR).set_ease(e); t.tween_callback(p.queue_free)
+
+## What a sweep looks like when it is more than a blow: a wall of water, a voice, a stare, a gust, or something flung off an oar.
+## champion.slot -> how; an ability that isn't here is a plain cut through the air.
+const SWEEPS := {"hyacinthus.q": "gust", "set.m2": "gust", "poseidon.e": "wave", "heimdall.m2": "voice", "heimdall.ex1": "voice", "hun_batz.m2": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
+	"medusa.m2": "stare", "medusa.ex1": "stare", "dullahan.m2": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.m2": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
+	"achilles.e": "bash", "atalanta.q": "bash"}
+## Their own stuff, where what a champion is usually made of doesn't fit.
+const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.m2": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
+	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.m2": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.m2": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
+	"medusa.m2": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.m2": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.m2": ["cloud", Color("cfa050"), Color("e8c888")]}
+static var bows := {}
+static func _bow(cone: float, thick: float, high: float) -> Mesh:   # a bent strip one step out from the middle, thin at both ends, looking north
+	var key := Vector3(cone, thick, high)
+	if not bows.has(key):
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 20; var half := deg_to_rad(cone) * 0.5
+		var at := func(i: int, k: int) -> Vector3:
+			var a := lerpf(-half, half, float(i) / n); var fat := sqrt(maxf(0.0, 1.0 - pow(absf(2.0 * i / n - 1.0), 7.0))); var r: float = 1.0 + float([-thick, 0.0, -thick * 0.25][k]) * fat; return Vector3(sin(a) * r, float([0.0, 0.0, high * fat][k]), -cos(a) * r)
+		for i in n: for q in [[0, 1], [1, 2]]: for c in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+			if high == 0.0 and q[0] == 1: continue
+			st.add_vertex(at.call(i + c[0], q[c[1]]))
+		bows[key] = st.commit()
+	return bows[key]
+static func _run(m: Node3D, at: Vector3, yaw: float, mesh: Mesh, c: Color, alpha: float, wait: float, secs: float, move: Callable) -> void:   # move(node, k), and it fades towards the end
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; var mm := Fx.glow(c, 0.99).duplicate() as StandardMaterial3D; mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.add_child(mi); mi.position = at; mi.rotation.y = yaw; mi.visible = false
+	var t := mi.create_tween(); if wait > 0.0: t.tween_interval(wait)
+	t.tween_callback(mi.show); t.tween_method(func(k: float): move.call(mi, k); mm.albedo_color.a = alpha * minf(1.0, (1.0 - k) * 6.0), 0.0, 1.0, secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t.tween_callback(mi.queue_free)
+static func sweep(m: Node3D, at: Vector3, what: String, yaw: float, reach: float, cone: float) -> void:
+	if Fx.off: return
+	var hero := what.get_slice(".", 0); var o: Array = STUFF.get(what, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["star", "", 0, Color.WHITE, Color.WHITE]); o = [g[0], g[3], g[4]]
+	var half := deg_to_rad(cone) * 0.5; var ahead := func(a: float) -> Vector3: return Vector3(-sin(yaw - a), 0, -cos(yaw - a))   # a: to the right of where it looks
+	var out := func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * (0.22 + 0.78 * k)
+	match SWEEPS[what]:
+		"voice":    # rings of sound, cut to the width of the mouth
+			for i in 4: _run(m, at + Vector3.UP * 0.25, yaw, _bow(cone, 0.13, 0.0), o[1 + i % 2], 0.85, i * 0.06, 0.34, out)
+		"stare":    # light from the eyes, that stands for a moment
+			_run(m, at, yaw, _bow(cone, 0.96, 0.0), o[1], 0.4, 0.0, 0.5, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * minf(1.0, 0.5 + k * 3.0))
+			for a: float in [-0.5, 0.5]: _run(m, at + Vector3.UP * 0.3, yaw - half * a, _bow(cone * 0.16, 0.97, 0.0), o[2], 0.8, 0.0, 0.4, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * minf(1.0, 0.4 + k * 4.0))
+		"wave":     # a crest that rolls to the end of its reach and drops
+			for i in 2: _run(m, at + Vector3.DOWN * 0.8, yaw, _bow(cone, 0.4, 0.42), o[1 + i], 0.72 - 0.1 * i, i * 0.09, 0.42, func(mi: Node3D, k: float): mi.scale = Vector3(1, 0.35 + 1.0 * sin(minf(k * 1.1, 1.0) * PI), 1) * reach * (0.25 + 0.75 * k) * (1.0 - 0.12 * i))
+		"bash":     # one hard edge, straight ahead
+			_run(m, at, yaw, _bow(cone, 0.34, 0.3), o[1], 0.8, 0.0, 0.2, out); _run(m, at + Vector3.UP * 0.1, yaw, _bow(cone * 0.7, 0.16, 0.0), o[2], 0.9, 0.05, 0.22, out)
+		"gust":     # streaks of air under what it carries
+			_run(m, at + Vector3.DOWN * 0.3, yaw, _bow(cone, 0.3, 0.0), o[2], 0.4, 0.0, 0.36, out)
+			for i in 5: var a := lerpf(-half, half, (i + 0.5) / 5.0) * 0.9; _run(m, at + Vector3.UP * (0.2 * (i % 3)), yaw - a, _bow(9.0, 0.35, 0.0), o[2], 0.6, 0.04 * (i * 2 % 5), 0.32, out)
+	if o[0] == "" or SWEEPS[what] == "stare": return
+	var flung: bool = SWEEPS[what] == "fling"; var n := clampi(int(cone * reach / 24.0), 8, 18) if SWEEPS[what] != "bash" else 6; var size := clampf(reach / 3.4, 0.9, 1.3) * 0.95
+	for i in n:
+		var p := Gifts.piece(o[0], o[1], o[2]); m.add_child(p); p.visible = false; var u := (i + 0.5) / n; var a := lerpf(half, -half, u) if flung else lerpf(-half, half, fmod(i * 0.618 + 0.3, 1.0)) * 0.92; var far := reach * (0.72 + 0.3 * fmod(i * 0.37, 1.0)); var d: Vector3 = ahead.call(a); var side := i % 2 * 2 - 1
+		var wait := u * 0.13 if flung else 0.09 * fmod(i * 0.77, 1.0); var t := p.create_tween(); t.tween_interval(wait + 0.001); t.tween_callback(p.show)
+		t.tween_method(func(k: float): p.position = at + d * lerpf(reach * 0.3, far, k) + Vector3.UP * (0.1 + (0.9 if flung else 0.4) * sin(k * PI) - 0.4 * k); p.rotation = Vector3(-0.4 + k * 2.0 * side if flung else 0.0, atan2(-d.x, -d.z), k * 3.0 * side); p.scale = Vector3.ONE * size * minf(1.0, (1.0 - k) * 11.0 + 0.01), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT); t.tween_callback(p.queue_free)

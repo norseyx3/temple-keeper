@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -100,6 +100,12 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
 
+func _sweeps() -> void:   # every sweep that has a look of its own is a sweep somebody has, and none that isn't a plain cut is forgotten
+	for k: String in Bursts.SWEEPS: ok(Heroes.DATA.get(k.get_slice(".", 0), {}).get(k.get_slice(".", 1), {}).get("kind", "") == "swing", k + " is no sweep")
+	for h in Heroes.ORDER:
+		for s in Heroes.DATA[h]:
+			var a: Variant = Heroes.DATA[h][s]
+			if a is Dictionary and a.get("kind", "") == "swing" and s != "m1" and a.cone > 20.0 and not (a.has("puff") or a.has("silent") or a.has("beam")): ok(Bursts.SWEEPS.has("%s.%s" % [h, s]), "%s.%s looks like any other sweep" % [h, s])
 func _walls() -> void:   # they always stand, and fade only for what the player can see
 	var av := ArenaView.new(); root.add_child(av); av.build(MapData.new("olympus")); var cam := Camera3D.new(); root.add_child(cam)
 	var x: Dictionary = av.blocks.filter(func(b): return not b.floor.is_empty())[0]

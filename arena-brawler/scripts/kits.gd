@@ -117,8 +117,8 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 		step = b.combo; hit = Chains.shape(b.hero, step, a); b.combo = (step + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 	var last := step >= 0 and b.combo == 0
 	if hit.get("silent", false): pass
-	elif hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle()])
-	else: sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step])
+	elif hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle(), b.id])
+	else: sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step, slot])
 	if step >= 0: sim.snd("swing_" + b.hero + ("_end" if last else ""), b.pos)
 	for t in sim.bodies:
 		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue

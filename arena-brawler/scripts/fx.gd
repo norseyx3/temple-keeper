@@ -480,12 +480,13 @@ static func slag() -> Node3D:   # molten rock, cooling
 	for x in [[Vector3(1.5, 1.2, 1.4), Vector3(0, 0.45, 0), 0.2], [Vector3(1.15, 1.35, 1.1), Vector3(0.08, 1.35, 0), 0.6], [Vector3(0.75, 1.1, 0.8), Vector3(-0.05, 2.25, 0.05), 0.1], [Vector3(0.7, 0.7, 0.7), Vector3(0.6, 0.3, 0.3), 0.8], [Vector3(0.6, 0.6, 0.6), Vector3(-0.55, 0.9, -0.2), 0.9]]: o.add_child(ball(x[0], k.lightened(0.08 * x[2]), x[1], false))
 	for i in 4: var a := i * 1.7; o.add_child(limb([[cos(a) * 0.3, 2.5 - 0.3 * i, sin(a) * 0.32, 0.1, 0.1], [cos(a + 0.3) * 0.56, 1.7 - 0.2 * i, sin(a + 0.3) * 0.56, 0.17, 0.17], [cos(a + 0.1) * 0.7, 1.0 - 0.15 * i, sin(a + 0.1) * 0.68, 0.14, 0.14], [cos(a + 0.4) * 0.78, 0.35 - 0.05 * i, sin(a + 0.4) * 0.74, 0.22, 0.22]], Color(1, 0.5 + 0.06 * (i % 3), 0.15), true))
 	return o
-static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float) -> void:   # a breath of forge fire that fills its cone
+static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float, venom := false) -> void:   # a breath of forge fire that fills its cone
 	if off: return
 	var p := Effect.fire(1.0); p.mesh = (p.mesh as QuadMesh).duplicate(); (p.mesh as QuadMesh).size = Vector2.ONE * 1.1; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINT
 	p.emitting = false; p.local_coords = true; p.amount = 26; p.one_shot = true; p.explosiveness = 0.75; p.lifetime = 0.4; p.direction = Vector3.FORWARD; p.spread = cone * 0.5; p.flatness = 0.75; p.gravity = Vector3(0, 2.5, 0)
 	p.initial_velocity_min = reach / 0.4 * 0.6; p.initial_velocity_max = reach / 0.4 * 1.2; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 	var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 0.97, 0.7), Color(1, 0.62, 0.15), Color(0.75, 0.2, 0.08)]); g.offsets = PackedFloat32Array([0.0, 0.4, 1.0]); p.color_ramp = g
+	if venom: g.colors = PackedColorArray([Color(0.95, 1, 0.6), Color(0.6, 0.85, 0.2), Color(0.2, 0.42, 0.16)])
 	var cu := Curve.new(); cu.add_point(Vector2(0, 0.5)); cu.add_point(Vector2(0.6, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
 	m.add_child(p); p.global_position = at; p.rotation.y = yaw; p.restart(); p.finished.connect(p.queue_free)
 static func bats(r: float) -> Node3D:   # they circle by themselves

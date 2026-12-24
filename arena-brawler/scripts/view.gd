@@ -300,7 +300,9 @@ func hear(events: Array) -> void:
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)
-				if e[3] < 20.0: Fx.thrust(self, at, y, e[2], team_col(f.b.team))
+				var own: String = "%s.%s" % [f.b.hero, e[6]] if e[5] < 0 and e.size() > 6 else ""
+				if Bursts.SWEEPS.has(own): Bursts.sweep(self, at, own, y, e[2], e[3])
+				elif e[3] < 20.0: Fx.thrust(self, at, y, e[2], team_col(f.b.team))
 				else:
 					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)
 					Fx.arc(self, at, y, e[2] + 0.2, e[3], c, 0.3 if e[4] else 0.22, Chains.WAY.get(blow, 1))
@@ -379,7 +381,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
 		"nova": _burst(at, x)
 		"paid": Spectacle.bill(self, at)
-		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1])
+		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1], x.size() > 3 and sim.bodies[x[3]].hero == "fafnir")
 		"crack": Fx.burst(self, at + Vector3.UP, x, 30, 8.0, 0.2); Fx.ring(self, at, 1.3, x)
 		"beam" when x.size() > 3 and x[3] > 0.0:   # the whole sun in one line: gold, edged in its side's colour
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
