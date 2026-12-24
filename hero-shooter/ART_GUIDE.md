@@ -21,7 +21,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 2. **The right arm and weapon of each fighter.** In first person, that is the part of your own fighter you see all match.
 3. **The other eleven of the sixteen:** Achilles, Hou Yi, Horus, Atalanta, Zeus, Hephaestus, Loki, Chang'e, Charon, Xochipilli and Khepri. The other sixteen fighters are smoothed versions of their old block models, so they would gain the most from a new model, but they are not in the main cast.
 4. **Altar and cup.** They are on every map. (The training range has no altar.)
-5. **Logo and title background.** The background is still pixel art.
+5. **Logo.** The name is plain letters today. Behind the menus there is now a 3D terrace, so a `title_bg.png` is only needed if you would rather have a painting.
 6. **Ability icons.** They also show who fell to what.
 
 ## Fighters (3D models)
@@ -95,19 +95,22 @@ All are optional, and go in `art/models/`. Each has a smooth model by Claude, ex
 
 | File | What it is | Fits in (wide x tall x long, units) | Stands on |
 |---|---|---|---|
-| `altar.glb` | The altar teams fight over. The game adds the fire on top, at height 20 | 19 x 19 x 19 | Feet at 0 |
+| `altar.glb` | The altar teams fight over. The game adds the fire on top, at height 20 | 21 x 20 x 21 | Feet at 0 |
 | `column.glb` | Columns on every map (also replaces the obelisks and the red moon pillars) | 26 x 89 x 26, shaft about 18 wide | Feet at 0 |
-| `cup.glb` | The healing cup that floats over its stand | 7 x 9 x 7 | Centre at 0 |
+| `cup.glb` | The healing cup that floats over its stand | 19 x 13 x 13 | Centre at 0 |
 | `statue_zeus.glb`, `statue_hades.glb` | Statues on The Broken Court. Asphodel also uses Hades | About 55 tall for Zeus, 80 for Hades | Feet at 0, on the plinth |
 | `statue_persephone.glb` | Asphodel | About 50 tall | Same |
 | `statue_ah_puch.glb`, `statue_hun_batz.glb` | The Xibalba maps | About 50 tall | Same |
 | `statue_horus.glb`, `statue_set.glb` | The Hall of Two Truths | About 73 and 68 tall | Same |
 | `statue_chang_e.glb`, `statue_hou_yi.glb` | The Moon Palace | About 63 and 55 tall | Same |
-| `hound.glb` | Cerberus, Hades' ultimate | 46 x 56 x 60 | Feet at 0 |
-| `owl.glb` | Ah Puch's owl | 17 x 9 x 5 | Centre at 0 |
-| `nest.glb` | Medusa's snake nest | 16 x 18 x 16 | Feet at 0 |
-| `sentry.glb` | Hephaestus' bronze sentry | 14 x 21 x 14 | Feet at 0 |
-| `scarab.glb` | Khepri's scarab | 17 x 9 x 5 | Centre at 0 |
+| `hound_body.glb`, `hound_head.glb`, `hound_leg.glb` | Cerberus, Hades' ultimate: one body, the head used three times, the leg four times | 35 x 40 x 68, 20 x 27 x 40, 10 x 27 x 14 | Heads and legs turn round 0 |
+| `owl.glb`, `owl_wing.glb` | Ah Puch's owl. The wing is mirrored for the other side | 6 x 10 x 15, 11 x 1 x 6 | Centre at 0; the wing starts at 0 |
+| `nest_body.glb`, `nest_snake.glb` | Medusa's snake nest, and the snakes that rear up in it | 16 x 6 x 16, 4 x 15 x 8 | Feet at 0 |
+| `sentry_legs.glb`, `sentry_head.glb` | Hephaestus' bronze sentry. The head turns to aim | 17 x 14 x 15, 12 x 11 x 18 | Feet at 0 |
+| `scarab.glb`, `scarab_wing.glb` | Khepri's scarab, wings as for the owl | 8 x 5 x 12, 7 x 1 x 4 | Centre at 0; the wing starts at 0 |
+| `left_petal.glb` | What Chang'e's crescents leave behind | 8 x 7 x 7 | Feet at 0 |
+| `left_seed.glb` | The pomegranate Persephone can return to | 8 x 10 x 8 | Feet at 0 |
+| `briar.glb`, `shard.glb` | Persephone's roots, and the stones that burst from the ground | 11 x 20 x 6, 9 x 15 x 8 | Centre at 0 |
 
 Without its own file, a statue is the fighter's model in grey stone, so a new `hades.glb` changes his statue too.
 
@@ -116,34 +119,34 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | File | Thrown by | Size (wide x tall x long, units) |
 |---|---|---|
 | `shot_bolt.glb` | Zeus | 3 x 3 x 18 |
-| `shot_soul.glb`, `shot_chain.glb` | Hades: his main attack, Chains of Tartarus | 4 x 4 x 12, 4 x 4 x 20 |
+| `shot_soul.glb`, `shot_chain.glb` | Hades: his main attack, Chains of Tartarus | 5 x 5 x 10, 5 x 8 x 24 |
 | `shot_water.glb`, `shot_wave.glb` | Poseidon: his main attack, Undertow | 3 x 3 x 13, 18 x 13 x 9 |
-| `shot_spear.glb` | Achilles' spear | 3 x 1 x 42 |
-| `shot_rock.glb` | Polyphemus | 14 x 16 x 14 |
-| `shot_arrow.glb`, `shot_apple.glb` | Atalanta | 3 x 1 x 20, 6 x 8 x 6 |
+| `shot_spear.glb` | Achilles' spear | 4 x 2 x 47 |
+| `shot_rock.glb` | Polyphemus | 15 x 15 x 15 |
+| `shot_arrow.glb`, `shot_apple.glb` | Atalanta | 3 x 3 x 21, 7 x 7 x 6 |
 | `shot_venom.glb` | Medusa | 2 x 2 x 6 |
 | `shot_flint.glb` | Camazotz | 1 x 3 x 8 |
 | `shot_discus.glb`, `shot_sun.glb` | Hyacinthus: normal, and during his ultimate (it spins) | 10 x 2 x 10, 15 x 3 x 15 |
-| `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 1 x 9, 4 x 4 x 10, 9 x 6 x 16 |
+| `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 1 x 9, 4 x 4 x 10, 10 x 7 x 13 |
 | `shot_thorn.glb` | Persephone | 1 x 1 x 7 |
 | `shot_rot.glb` | Ah Puch | 4 x 4 x 10 |
-| `shot_orb.glb` | Pythia | 4 x 4 x 10 |
-| `shot_note.glb`, `shot_lullaby.glb` | Thelxi | 5 x 8 x 2, 9 x 15 x 3 |
-| `shot_moon.glb` | Chang'e | 10 x 1 x 4 |
-| `shot_sunarrow.glb` | Hou Yi | 5 x 3 x 26 |
+| `shot_orb.glb` | Pythia | 5 x 5 x 10 |
+| `shot_note.glb`, `shot_lullaby.glb` | Thelxi | 5 x 8 x 2, 11 x 16 x 4 |
+| `shot_moon.glb` | Chang'e | 11 x 2 x 8 |
+| `shot_sunarrow.glb` | Hou Yi | 5 x 6 x 27 |
 | `shot_javelin.glb` | Patroclus | 2 x 1 x 32 |
-| `shot_slag.glb`, `shot_ember.glb` | Hephaestus, and his sentry | 6 x 5 x 8, 2 x 2 x 6 |
-| `shot_flame.glb`, `shot_hoop.glb`, `shot_sash.glb` | Ne Zha: flames, Universe Ring, Red Sash | 4 x 4 x 13, 20 x 2 x 20, 8 x 3 x 30 |
+| `shot_slag.glb`, `shot_ember.glb` | Hephaestus, and his sentry | 7 x 7 x 8, 2 x 2 x 6 |
+| `shot_flame.glb`, `shot_hoop.glb`, `shot_sash.glb` | Ne Zha: flames, Universe Ring, Red Sash | 7 x 7 x 10, 20 x 2 x 20, 8 x 3 x 30 |
 | `shot_sand.glb` | Set | 2 x 2 x 6 |
 | `shot_dart.glb`, `shot_spark.glb`, `shot_cat.glb` | Freya: darts, Brisingamen, her cats | 3 x 1 x 10, 4 x 4 x 10, 6 x 12 x 26 |
-| `shot_knife.glb` | Loki | 1 x 2 x 10 |
+| `shot_knife.glb` | Loki | 2 x 4 x 16 |
 | `shot_hammer.glb` | Thor | 6 x 15 x 11 |
 | `shot_quill.glb` | Horus | 3 x 1 x 13 |
-| `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 5, 31 x 31 x 22 |
+| `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 5, 36 x 36 x 28 |
 | `shot_silk.glb` | Arachne | 1 x 1 x 28 |
-| `shot_blossom.glb`, `shot_spore.glb` | Xochipilli: blossoms, Sacred Mushroom | 7 x 7 x 2, 7 x 7 x 8 |
+| `shot_blossom.glb`, `shot_spore.glb` | Xochipilli: blossoms, Sacred Mushroom | 9 x 9 x 3, 8 x 8 x 11 |
 | `shot_plume.glb`, `shot_serpent.glb` | Quetzalcoatl: feathers, The Serpent Flies | 3 x 1 x 13, 30 x 26 x 160 |
-| `shot_coin.glb` | Charon | 1 x 4 x 4 |
+| `shot_coin.glb` | Charon | 1 x 5 x 5 |
 
 Make these bright and simple. They cross the screen in under a second, and players dodge by their colour.
 
@@ -227,7 +230,7 @@ Each has two helpers, `<name>_n.png` (bumps) and `<name>_orm.png` (shade, roughn
 | File | What it is | Size |
 |---|---|---|
 | `logo.png` | Shown in place of the word "Agon". That name is only Claude's working title. | 175x47 fills the space exactly at 4 times its size. Any shape fits. |
-| `title_bg.png` | Behind every menu. Keep the middle calm, because buttons sit there. | 480x270 |
+| `title_bg.png` | Behind every menu, in place of the 3D terrace. Keep the middle calm, because buttons sit there. | 480x270 |
 | `panel.png` | Panels and popups | 24x24 |
 | `button.png` | Every button. If you draw only this one, it is used for all states. | 24x16 |
 | `button_hover.png`, `button_pressed.png`, `button_disabled.png` | Mouse over; held down or chosen; not available | 24x16 |
