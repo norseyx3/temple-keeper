@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.367: View outline on the minimap (iteration)
+- The minimap now outlines exactly what the camera sees (a wedge that turns and grows with the view, like Dungeon Keeper's map) instead of four dots around the centre.
+
 ## v0.4.366: Right-click slap (iteration)
 - With an empty hand (and Zeus not selected), right-clicking one of your Acolytes or followers slaps it, like Dungeon Keeper's slap. This is the existing Divine Prod: it works and fights 40% harder for 12 s, but stings a little and costs followers some mood. Middle-click and Ctrl+click still work. The F1 help, the hint bar and the README say so.
 

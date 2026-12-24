@@ -790,11 +790,23 @@ func _draw_minimap() -> void:
 		for i in range(-3, 4):
 			for d in [Vector2i(i, -3), Vector2i(i, 3), Vector2i(-3, i), Vector2i(3, i)]:
 				_dot(ev + d, Color(1.0, 0.95, 0.4))
-	# Camera position.
-	var cam := GameMap.world_to_cell(game.rig.position)
-	for d in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
-		_dot(cam + d, Color(0.4, 1.0, 1.0))
+	# What the camera sees (v0.4.367): the view's outline on the ground, like Dungeon Keeper's
+	# map, instead of four dots. It turns with the camera.
+	var vs: Vector2 = get_viewport().get_visible_rect().size
+	var corners := [Vector2(WIDTH, 0), Vector2(vs.x, 0), Vector2(vs.x, vs.y), Vector2(WIDTH, vs.y)]
+	var pts: Array[Vector2] = []
+	for sc in corners:
+		var g: Vector3 = game._ground_point(sc)
+		pts.append(Vector2(g.x, g.z))   # world x/z is the cell grid (GameMap.world_to_cell)
+	for i in 4:
+		_line(pts[i], pts[(i + 1) % 4], Color(0.4, 1.0, 1.0))
 	_tex.update(_img)
+
+func _line(a: Vector2, b: Vector2, col: Color) -> void:
+	var n := int(clampf(a.distance_to(b), 1.0, 400.0))
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		_dot(Vector2i(floori(p.x), floori(p.y)), col)
 
 func _dot(c: Vector2i, col: Color) -> void:
 	if c.x >= 0 and c.y >= 0 and c.x < _img.get_width() and c.y < _img.get_height():
