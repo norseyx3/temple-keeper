@@ -329,7 +329,7 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	_burst(m, at, c, 14, r * 3.0, 0.16)
 	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
 	if eye and eye.global_position.distance_to(at) < r + 1.5: return
-	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.16, Vector3.ONE * minf(r, 1.4 + r * 0.25))   # a big blast shows its size on the floor; the flash itself stays small enough to see past
+	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.16, Vector3.ONE * minf(r, 1.4 + r * 0.25) * 0.68)   # a big blast shows its size on the floor; the flash itself stays small enough to see past
 	var puff := Effect.smoke(minf(r * 0.42, 1.3), Color(c.lerp(Color(0.8, 0.78, 0.76), 0.5), 0.6), 5); puff.lifetime = 0.5   # gone before it can hide anyone
 	put(m, puff, at); puff.finished.connect(puff.queue_free)
 static func fire() -> CPUParticles3D:
@@ -425,6 +425,11 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 		im.surface_end()
 	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
 const DUST := {"hyacinthus": "fx_petal", "persephone": "fx_petal", "xochipilli": "fx_petal", "hun_batz": "fx_leaf", "atalanta": "fx_leaf", "charon": "fx_drop", "poseidon": "fx_drop", "siren": "fx_drop"}
+const CAST := {"bolt": Color(0.7, 0.9, 1), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1)}
+static func blink(on: Node3D, at: Vector3, c: Color, size: float) -> void:   # gone in a tenth of a second
+	var n := Node3D.new(); n.add_child(Effect.one("fx_glow", Vector2.ONE * size, Color(c, 0.85))); var star := Effect.one("fx_hit", Vector2.ONE * size * 0.55, c.lightened(0.6)); n.add_child(star)
+	on.add_child(n); n.position = on.to_local(at); var whole := Vector3.ONE / maxf(on.global_basis.get_scale().x, 0.01); n.scale = whole * 0.45
+	var tw := n.create_tween(); tw.tween_property(n, "scale", whole, 0.045).set_ease(Tween.EASE_OUT); tw.tween_property(n, "scale", whole * 0.05, 0.08); tw.tween_callback(n.queue_free)
 static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
 	if not f.body.own: Wake.after(f, secs, c)

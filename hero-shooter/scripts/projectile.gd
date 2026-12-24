@@ -23,6 +23,10 @@ func _emerge(dt: float) -> void:   # drawn from the weapon's tip and small, then
 	if k <= 0.0 and flown > 8.0: off = Vector3.ZERO; spin.position = Vector3.ZERO; spin.scale = full
 
 func _mine() -> void:
+	if not Fx.off and Fx.CAST.has(o.get("look", "bolt")):   # a blink of light where it leaves the staff
+		var own := is_instance_valid(view) and view.f == f and view.is_visible_in_tree()
+		if own: Fx.blink(view.held if is_instance_valid(view.held) and not f.d.model in Hands.THROWN else view, view.tip(), Fx.CAST[o.get("look", "bolt")], 0.34)
+		elif not f.body.own: Fx.blink(f.match_, f.body.tip() if f.body.staff > 0.0 else global_position, Fx.CAST[o.get("look", "bolt")], 0.95)
 	if Fx.off or not is_instance_valid(view) or view.f != f or not view.is_visible_in_tree(): return
 	full = spin.scale; off = view.tip() - global_position; _emerge(0.0)
 	if o.has("back"): view.away = self

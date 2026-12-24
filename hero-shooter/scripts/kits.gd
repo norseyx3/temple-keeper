@@ -415,7 +415,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if t.global_position.distance_to(f.global_position) < 10.0:
 					n += 1; Fx.beam(m, t.center(), f.center(), f.d.color, 0.1)
 			f.ward = minf(400.0, f.ward + 75.0 + 60.0 * n)
-			Fx.wave(f, f.global_position, 10.0); Fx.escort(f, "shade", mini(3 + n, 6), 12.0, true, 1.7); Sfx.at(m, "soul", f.global_position, 2, 0.6)
+			Fx.wave(f, f.global_position, 10.0); Fx.escort(f, "shade", mini(3 + n, 4), 12.0, true, 1.7); Sfx.at(m, "soul", f.global_position, 2, 0.6)
 		["hades", "q"]:
 			var h := Hound.new()
 			m.add_child(h); h.setup(f); Net.track(h, "hound", [f, h.position, h.dir])

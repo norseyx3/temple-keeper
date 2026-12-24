@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.31.0 (2026-12-24 13:24 UTC): Light in the Hand
+- Shots leave the hand or staff with a small blink of light, for you and for everyone you watch.
+- Nine more thrown things have proper shapes: Zeus' bolts, Persephone's thorns, Horus' feathers, Hun Batz' chisels and ink, Ah Puch's rot, Khepri's little suns, Hyacinthus' sun disc and the bronze sentry's embers.
+- Charon's oar ends in a crook with a lantern, so there is something to see in first person.
+- The flash of a hit is a third smaller and hides less of whoever was hit.
+- At most four shades circle Hades.
+
 ## v0.30.0 (2026-12-24 13:16 UTC): Ribbons and Shades
 - Dashes and leaps leave ribbons of moving air behind them, with petals, leaves, drops or sparks to suit the fighter. They left flat round dots before.
 - Hades' Wall of Shades brings the dead: three to six shades circle him for as long as his ward stands.

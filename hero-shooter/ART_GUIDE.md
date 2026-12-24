@@ -91,7 +91,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 ## Props and thrown things (3D models)
 
-All are optional, and go in `art/models/`. Each has a smooth model by Claude, except the thrown things of the other sixteen fighters, which are simple shapes made by code. Every `.glb` in the art pack's `models` folder can be replaced, also the ones not listed here, such as `skull`, `torch`, `lantern`, `ash` (the world tree), `jaguar` (the gate to Xibalba) and the far scenery (`far_temple`, `pine`, `pavilion`). **16 units = 1 metre.** Animations are optional: if there are any, the one with `idle` in its name plays over and over.
+All are optional, and go in `art/models/`. Each has a smooth model by Claude, except most thrown things of the other sixteen fighters, which are simple shapes made by code. Every `.glb` in the art pack's `models` folder can be replaced, also the ones not listed here, such as `skull`, `torch`, `lantern`, `ash` (the world tree), `jaguar` (the gate to Xibalba) and the far scenery (`far_temple`, `pine`, `pavilion`). **16 units = 1 metre.** Animations are optional: if there are any, the one with `idle` in its name plays over and over.
 
 | File | What it is | Fits in (wide x tall x long, units) | Stands on |
 |---|---|---|---|
@@ -110,8 +110,8 @@ All are optional, and go in `art/models/`. Each has a smooth model by Claude, ex
 | `scarab.glb`, `scarab_wing.glb` | Khepri's scarab, wings as for the owl | 8 x 5 x 12, 7 x 1 x 4 | Centre at 0; the wing starts at 0 |
 | `left_petal.glb` | What Chang'e's crescents leave behind | 8 x 7 x 7 | Feet at 0 |
 | `left_seed.glb` | The pomegranate Persephone can return to | 8 x 10 x 8 | Feet at 0 |
-| `shade.glb` | The dead who circle Hades while his ward stands | 14 x 27 x 18 | Feet at 0 |
-| `handmaid.glb` | Hephaestus' golden handmaids | 13 x 24 x 9 | Feet at 0 |
+| `shade.glb` | The dead who circle Hades while his ward stands | 14 x 26 x 17 | Feet at 0 |
+| `handmaid.glb` | Hephaestus' golden handmaids | 12 x 24 x 9 | Feet at 0 |
 | `briar.glb`, `shard.glb` | Persephone's roots, and the stones that burst from the ground | 11 x 20 x 6, 9 x 15 x 8 | Centre at 0 |
 
 Without its own file, a statue is the fighter's model in grey stone, so a new `hades.glb` changes his statue too.
@@ -120,7 +120,7 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 
 | File | Thrown by | Size (wide x tall x long, units) |
 |---|---|---|
-| `shot_bolt.glb` | Zeus | 3 x 3 x 18 |
+| `shot_bolt.glb` | Zeus | 2 x 5 x 21 |
 | `shot_soul.glb`, `shot_chain.glb` | Hades: his main attack, Chains of Tartarus | 5 x 5 x 10, 5 x 8 x 24 |
 | `shot_water.glb`, `shot_wave.glb` | Poseidon: his main attack, Undertow | 3 x 3 x 13, 18 x 13 x 9 |
 | `shot_spear.glb` | Achilles' spear | 4 x 2 x 47 |
@@ -128,10 +128,10 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | `shot_arrow.glb`, `shot_apple.glb` | Atalanta | 3 x 3 x 21, 7 x 7 x 6 |
 | `shot_venom.glb` | Medusa | 2 x 2 x 6 |
 | `shot_flint.glb` | Camazotz | 1 x 3 x 8 |
-| `shot_discus.glb`, `shot_sun.glb` | Hyacinthus: normal, and during his ultimate (it spins) | 10 x 2 x 10, 15 x 3 x 15 |
-| `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 1 x 9, 4 x 4 x 10, 10 x 7 x 13 |
-| `shot_thorn.glb` | Persephone | 1 x 1 x 7 |
-| `shot_rot.glb` | Ah Puch | 4 x 4 x 10 |
+| `shot_discus.glb`, `shot_sun.glb` | Hyacinthus: normal, and during his ultimate (it spins) | 10 x 2 x 10, 15 x 2 x 15 |
+| `shot_chisel.glb`, `shot_ink.glb`, `shot_monkey.glb` | Hun Batz: chisel, Ink Pot, his monkeys | 2 x 2 x 10, 5 x 5 x 10, 10 x 7 x 13 |
+| `shot_thorn.glb` | Persephone | 2 x 2 x 9 |
+| `shot_rot.glb` | Ah Puch | 5 x 5 x 13 |
 | `shot_orb.glb` | Pythia | 5 x 5 x 10 |
 | `shot_note.glb`, `shot_lullaby.glb` | Thelxi | 5 x 8 x 2, 11 x 16 x 4 |
 | `shot_moon.glb` | Chang'e | 11 x 2 x 8 |
@@ -143,8 +143,8 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | `shot_dart.glb`, `shot_spark.glb`, `shot_cat.glb` | Freya: darts, Brisingamen, her cats | 3 x 1 x 10, 4 x 4 x 10, 6 x 12 x 26 |
 | `shot_knife.glb` | Loki | 2 x 4 x 16 |
 | `shot_hammer.glb` | Thor | 6 x 15 x 11 |
-| `shot_quill.glb` | Horus | 3 x 1 x 13 |
-| `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 5, 36 x 36 x 28 |
+| `shot_quill.glb` | Horus | 3 x 1 x 14 |
+| `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 8, 36 x 36 x 28 |
 | `shot_silk.glb` | Arachne | 1 x 1 x 28 |
 | `shot_blossom.glb`, `shot_spore.glb` | Xochipilli: blossoms, Sacred Mushroom | 9 x 9 x 3, 8 x 8 x 11 |
 | `shot_plume.glb`, `shot_serpent.glb` | Quetzalcoatl: feathers, The Serpent Flies | 3 x 1 x 13, 30 x 26 x 160 |

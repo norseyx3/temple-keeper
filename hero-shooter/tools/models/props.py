@@ -326,6 +326,29 @@ def shot_chain(s):s.add("root","links",union([ring((0,0,i*3.5),(1.9),.52,(0,0,90
 def shot_knife(s):s.add("root","blade",both(ball((0,0,-3.4),(.42,1.5,6.)),half((0,0,1),.4),.15),(206,255,196),"glow",cell=.22);s.add("root","guard",box((0,0,.8),(.7,2.,.5),.3),GOLD,"metal",cell=.2);s.add("root","grip",union([limb((0,0,1.),(0,0,4.8),.65,.6),ball((0,0,5.3),.9)],.1),(66,96,74),"cloth",cell=.22)
 def orb_(s,c,c2):s.add("root","orb",ball((0,0,0),(2.4,2.4,2.4)),c,"glow",cell=.3);s.add("root","wisps",union([curve([(math.cos(a)*1.4,math.sin(a)*1.4,.6),(math.cos(a+.7)*1.9,math.sin(a+.7)*1.9,4.),(math.cos(a+1.6)*.9,math.sin(a+1.6)*.9,8.)],[1.1,.8,.1]) for a in ang(3)],.4),c2,"glow",cell=.28)
 @thing
+def shot_rot(s):   # a bad green lump with bubbles, dripping behind
+    s.add("root","lump",rough(union([ball((0,0,0),(2.3,2.2,2.4)),ball((1.3,1.1,.8),1.1),ball((-1.3,-.6,1.),1.2)],.5),.25,1.1,5),(186,232,96),"glow",cell=.3,to=(96,150,60),fade=.8);s.add("root","drips",union([curve([(.8,-.6,1.4),(1.1,-1.1,4.),(.6,-1.4,7.)],[1.,.7,.1]),curve([(-.9,.6,1.4),(-1.3,.7,4.4),(-.7,.3,8.4)],[1.1,.7,.1]),ball((.3,.2,9.6),.55)],.3),(128,186,74),"glow",cell=.26);s.add("root","eyes",union([ball((-.8,.7,-1.9),.6),ball((.9,.2,-2.),.45)],0),(56,74,40),"glow",cell=.18)
+@thing
+def shot_ink(s):s.add("root","blob",union([ball((0,0,0),(2.5,2.4,2.7)),curve([(.3,.6,1.),(.9,1.1,4.),(.2,.6,8.)],[1.5,.9,.1]),curve([(-.5,-.6,1.),(-1.2,-.9,3.6),(-.6,-.4,6.4)],[1.4,.8,.1]),ball((1.6,-1.2,5.2),.6),ball((-.4,1.8,6.6),.45)],.5),(52,44,92),"gloss",cell=.3);s.add("root","shine",ball((-.9,1.5,-1.3),(.75,.45,.6)),(170,160,240),"glow",cell=.18)
+@thing
+def shot_bolt(s):
+    Z=[(0,1.8,-11.),(0,-1.7,-2.9),(0,1.9,-4.6),(0,-1.9,4.),(0,1.8,2.4),(0,-1.4,11.)];W=[.1,.72,.72,.66,.62,.08]
+    b=union([limb(Z[i],Z[i+1],W[i],W[i+1]) for i in range(5)],.15);s.add("root","edge",b,(120,196,255),"glow",cell=.24);s.add("root","core",Sh(lambda p:(b(p*A(.55,1,1))+.28)/1.3,b.lo-1,b.hi+1),(250,254,255),"glow",cell=.2)
+@thing
+def shot_thorn(s):s.add("root","thorn",union([limb((0,0,-4.4),(0,0,1.6),.06,.72),curve([(0,0,1.),(.1,.3,3.),(0,.9,4.6)],[.72,.5,.1])],.2),(255,150,206),"glow",cell=.16,to=(150,214,110),fade=.8);s.add("root","leaf",ball((.8,.3,1.8),(.95,.16,.5),(0,0,18)),(130,206,96),"glow",cell=.12)
+@thing
+def shot_quill(s):   # a feather of light, point first
+    s.add("root","vane",both(cut(ball((0,0,.6),(1.75,.26,5.6)),union([limb((.4,0,3.4),(2.4,0,4.6),.05,.35),limb((-.4,0,1.6),(-2.4,0,2.8),.05,.3)],0),.05),half((0,0,1),4.9),.1),(255,214,100),"glow",cell=.2,to=(64,150,236),fade=.8);s.add("root","shaft",limb((0,0,-6.6),(0,0,7.4),.16,.42),(255,250,226),"glow",cell=.14)
+@thing
+def shot_chisel(s):s.add("root","blade",both(box((0,0,-2.),(.85,.32,3.4),.12),half((0,.9,-.55),1.75),.1),(84,74,128),"gloss",cell=.18);s.add("root","edge",box((0,-.12,-5.),(.88,.14,.5),.1),(196,184,255),"glow",cell=.12);s.add("root","grip",union([limb((0,0,1.),(0,0,4.4),.55,.5),ring((0,0,1.),.62,.2,(90,0,0))],.05),(58,190,166),"wood",cell=.16)
+@thing
+def shot_ember(s):s.add("root","ember",union([ball((0,0,-.6),(1.1,1.1,1.5)),limb((0,0,0),(0,.2,4.2),.9,.08)],.3),(255,210,110),"glow",cell=.18,to=(255,110,50),fade=.7)
+@thing
+def shot_dawn(s):   # a small rising sun: a ball with soft rays all round
+    s.add("root","sun",ball((0,0,0),(2.1,2.1,2.1)),(255,246,196),"glow",cell=.26);s.add("root","rays",union([limb((math.sin(a)*1.9,math.cos(a)*1.9,.2),(math.sin(a)*(3.7 if i%2 else 3.),math.cos(a)*(3.7 if i%2 else 3.),1.3),.75,.12) for i,a in enumerate(ang(10))],.15),(255,184,88),"glow",cell=.24);s.add("root","tail",curve([(0,0,1.2),(.3,.3,4.),(0,0,6.6)],[1.3,.8,.1]),(255,206,120),"glow",cell=.24)
+@thing
+def shot_sun(s):s.add("root","disc",tube((0,0,0),(-.8,0,.8),(4.6,5.6,4.6),(4.6,5.6,4.6),.3),(255,226,120),"glow",cell=.34);s.add("root","rays",union([limb((math.sin(a)*5.,0,math.cos(a)*5.),(math.sin(a+.28)*7.7,0,math.cos(a+.28)*7.7),1.1,.12) for a in ang(10)],.1),(255,160,66),"glow",cell=.32);s.add("root","mark",ball((0,0,0),(2.4,1.25,2.4)),(255,252,226),"glow",cell=.3)
+@thing
 def shot_soul(s):orb_(s,(226,190,255),(164,104,240))
 @thing
 def shot_orb(s):orb_(s,(206,255,232),(96,214,170))
