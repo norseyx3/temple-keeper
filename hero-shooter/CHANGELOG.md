@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.55.0 (2026-12-24 21:11 UTC): Hya's Road
+- The Black Road is a new map, built from Hya's own drawing.
+- Attackers leave a room in the bottom left corner and go round either side of a long house to reach the first altar, which stands in a round court with a drop along its far edge.
+- After the first altar falls, attackers start from a room just past the jaguar gate.
+- From there the main road runs under a bridge to the second altar. The lower road climbs a long stair instead and gives you a choice: over the bridge to the high gallery, or up again and down behind the altar, past the defenders' door.
+- A back way leads from the first altar straight to the gallery side of the second, over two gaps that need a bunny hop or a movement ability.
+- Bridges you can walk both over and under are new to the game.
+- Extra high ground, springs, cover and pits fill the spaces the drawing left open.
+
 ## v0.54.0 (2026-12-24 21:02 UTC): Five Altars, Five Grounds
 - All four Flashpoint maps are drawn again at nearly twice the area: The Five Altars, The Houses of Xibalba, Yggdrasil and The Rivers of the Dead.
 - The five altars of a map no longer look or play alike. One stands up on a platform with drops beside its stairs, one on an island in a moat, one inside broken walls with a balcony, one on an open cliff under a high ledge, and the middle has its own shape on every map.

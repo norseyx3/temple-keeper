@@ -81,8 +81,8 @@ func siege() -> void:   # two altars in order, thirds that stay, sides that chan
 	for i in 300:   # the ways are worked out in the background; a busy machine needs longer
 		if a.path(a.room_mid[2], a.points[0]).size() > 1: break
 		await ticks(1)
-	ok("siege: attackers start at the near end, defenders at the far one", m.attack == 0 and m.fighters[0].global_position.z > 40.0 and m.fighters[2].global_position.z < -40.0)
-	ok("siege: the first altar is the nearer one", a.points[0].z > a.points[1].z)
+	ok("siege: attackers start at the near end, defenders at the far one", m.attack == 0 and m.fighters[0].global_position.distance_to(a.points[1]) > m.fighters[0].global_position.distance_to(a.points[0]) + 40.0 and m.fighters[2].global_position.distance_to(a.points[1]) < 30.0)
+	ok("siege: the first altar is the nearer one", a.room_mid[2].distance_to(a.points[0]) < a.room_mid[2].distance_to(a.points[1]))
 	for i in 5: var way := a.path(a.room_mid[[2, 0, 1, 0, 2][i]], a.points[[0, 0, 1, 1, 1][i]]); ok("siege: way %d arrives" % i, way.size() > 1 and way[-1].distance_to(a.points[[0, 0, 1, 1, 1][i]]) < 1.5)
 	for k in 2: for w in a.info.ways[k]: for c in w: ok("siege: %s is open ground" % [c], a.at(c[0], c[1]) not in ["#", "c", "T"])
 	m.clock = 99.0; await ticks(3); ok("siege: it opens", m.state == Match.PLAY and m.open)
@@ -130,23 +130,23 @@ func tech() -> void:   # keeping speed, and flinging out of dashes and swings
 	f.human = false; await ready_.call(); f.dash(Vector3(0, 0, -28), 0.3); f.give("stun", 1.0); f.cmd.jump = true; var n0 := f.flings; await ticks(5); ok("nobody flings out of being thrown", f.flings == n0)
 	m.queue_free(); await ticks(2); await gaps()
 
-func gaps() -> void:   # the side way into the Black Road: three gaps a plain jump falls short of and a hop with speed clears
-	OS.set_environment("ON_MAP", "black_road"); var m := await stage([["atalanta", 0], ["zeus", 1]]); m.state = Match.PLAY; m.open = true; var f := m.fighters[0]; m.fighters[1].global_position = m.arena.pos(18, 12, 0.2)
+func gaps() -> void:   # the side way into the Black Road: two gaps a plain jump falls short of and a hop with speed clears
+	OS.set_environment("ON_MAP", "black_road"); var m := await stage([["atalanta", 0], ["zeus", 1]]); m.state = Match.PLAY; m.open = true; var f := m.fighters[0]; m.fighters[1].global_position = m.arena.pos(80, 30, 0.2)
 	for who in ["atalanta", "zeus", "hades"]:
 		f.become(who); f.human = true
 		for way in ["walk", "bhop"]:
-			if not f.alive: f.revive(m.arena.pos(19, 70, 0.1), 0.0)
-			f.cmd = Cmd.new(); f.cmd.yaw = -PI * 0.5; f.velocity = Vector3.ZERO; f.global_position = m.arena.pos(19, 70, 0.1); await ticks(20); f.cmd.move = Vector2(0, 1); var over := 0
+			if not f.alive: f.revive(m.arena.pos(36, 12, 0.1), 0.0)
+			f.cmd = Cmd.new(); f.cmd.yaw = -PI * 0.5; f.velocity = Vector3.ZERO; f.global_position = m.arena.pos(36, 12, 0.1); await ticks(20); f.cmd.move = Vector2(0, 1); var over := 0
 			for i in 560:
 				var x := f.global_position.x; var edge := false; f.cmd.slide = false
-				for c in [22, 29, 36]:
+				for c in [42, 49]:
 					var on := x - m.arena.pos(c, 0).x
 					edge = edge or on > 0.95 and on < 1.4
 					if way == "bhop" and on > 0.3 and on < 1.4: f.cmd.slide = true
 				f.cmd.jump = edge and f.grounded; await ticks(1)
 				if not f.alive: break
-				if x > m.arena.pos(41, 0).x: over = 1; break
-			ok("%s over the gaps, %s: %s %.1f" % [who, way, "across" if over else "fell at", f.footing.x - m.arena.pos(22, 0).x], (over == 1) == (way == "bhop"))
+				if x > m.arena.pos(53, 0).x: over = 1; break
+			ok("%s over the gaps, %s: %s %.1f" % [who, way, "across" if over else "fell at", f.footing.x - m.arena.pos(42, 0).x], (over == 1) == (way == "bhop"))
 	m.queue_free(); await ticks(2)
 
 func pairs() -> void:   # what the newer fighters do to and with others

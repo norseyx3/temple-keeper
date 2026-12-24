@@ -6,7 +6,7 @@ const WALL := 6.4                # how high walls stand, unless the map says oth
 static var tall := WALL
 const TEAM_COL := [Color(0.35, 0.62, 1.0), Color(1.0, 0.45, 0.35)]
 const PIT := -16.0                 # how deep a chasm is drawn. Nobody gets to the bottom
-const LEVEL := {"_": PIT, "1": 0.9, "2": 3.0, "3": 5.4, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
+const LEVEL := {"_": PIT, "1": 0.9, "2": 3.0, "3": 5.4, "4": 4.2, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
 const POINT_R := 6.0
 
 var match_: Match
@@ -41,7 +41,7 @@ func build(m: Match, which: String) -> void:
 	for r in rows:
 		for c in cols: h[Vector2i(c, r)] = _corners(c, r)
 	_scan()
-	if info.mode == "siege": points.reverse(); first = 0   # drawn from the defenders' end, taken from the other
+	if info.mode == "siege": points.sort_custom(func(a, b): return a.distance_to(room_mid[2]) < b.distance_to(room_mid[2])); first = 0   # the altar nearest the attackers' first room falls first
 	_mesh()
 	_props()
 	_light()
@@ -90,7 +90,7 @@ func perch(i: int, rng: RandomNumberGenerator) -> Vector3:   # INF when there is
 	if not perches.has(i):
 		perches[i] = []
 		for c in h:
-			if not at(c.x, c.y) in ["2", "3"]: continue
+			if not at(c.x, c.y) in ["2", "3", "4"]: continue
 			var p := pos(c.x, c.y, flat(c.x, c.y))
 			var r := Vector2(p.x - points[i].x, p.z - points[i].z).length()
 			if r > 5.0 and r < 24.0 and match_.sees(p + Vector3.UP * 1.7, points[i] + Vector3.UP * 1.6): perches[i].append(p)
@@ -251,8 +251,25 @@ func _hall(c: int, r: int, out := 0) -> bool:   # inside the great house, if thi
 	if not info.has("hall"): return false
 	var k: Array = info.hall; return c >= k[0] - out and c <= k[2] + out and r >= k[1] - out and r <= k[3] + out
 
+func _early(c: int) -> bool: return info.has("flows") and c < info.flows[0][0]   # on the side of the map where the first river runs
+
+func _deck(d: Array, solid: PackedVector3Array, walk: PackedVector3Array) -> void:   # a bridge with a way beneath it
+	var up: float = LEVEL["4"]; var a := pos(d[0], d[1], up); var b := pos(d[2], d[3], up); var along := (b - a).normalized(); var side := along.cross(Vector3.UP) * float(d[4]) * 0.5; var down := Vector3.DOWN * 0.5
+	var q := [a - side, a + side, b + side, b - side]
+	for f in [[q[0], q[1], q[2], q[3]], [q[3] + down, q[2] + down, q[1] + down, q[0] + down], [q[1], q[1] + down, q[2] + down, q[2]], [q[3], q[3] + down, q[0] + down, q[0]]]:
+		var turned: bool = (f[2] - f[0]).cross(f[1] - f[0]).y < -0.01 and f[0].y == up
+		for i in ([0, 2, 1, 0, 3, 2] if turned else [0, 1, 2, 0, 2, 3]): solid.append(f[i]); walk.append(f[i])
+	if Fx.off: return
+	var far := a.distance_to(b); var on := Node3D.new(); add_child(on); on.position = (a + b) * 0.5; on.rotation.y = atan2(along.x, along.z)
+	var red := Color(0.72, 0.3, 0.28); var wide: float = d[4]; var n := int(far / 1.6)
+	for i in n: _box(Vector3(wide - 0.5, 0.3, far / n - 0.05), "planks", Vector3(0, -0.15, (i + 0.5) * far / n - far * 0.5), Color(0.85, 0.72, 0.66) * (0.94 + 0.06 * (i % 3)), on)
+	for s in [-1, 1]:
+		_box(Vector3(0.42, 0.62, far), "gate_marble", Vector3(s * (wide * 0.5 - 0.2), -0.24, 0), red, on)   # a beam along each side, and jade under it so the edge reads from below
+		on.add_child(Fx.block(Vector3(0.1, 0.1, far), JADE, Vector3(s * (wide * 0.5 + 0.03), -0.5, 0), true))
+	for i in 5: _box(Vector3(wide + 0.5, 0.34, 0.5), "gate_marble", Vector3(0, -0.46, (i + 0.5) * far / 5.0 - far * 0.5), red.darkened(0.2), on)
+
 func floor_tex(c: int, r: int) -> String:
-	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3"] else "hall_floor"
+	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3", "4"] else "hall_floor"
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
 	if info.has("marks") and ch in [".", ","]: return "room_prison_fill" if ch == "." else "room_treasury"
@@ -264,7 +281,7 @@ func floor_tex(c: int, r: int) -> String:
 			return "room_statue_fill"
 		if ch == "S": return "room_dormitory"
 		if ch in ["1", "A"]: ch = "p"
-		if ch == "3": ch = "2"
+		if ch in ["3", "4"]: ch = "2"
 		if DIR.has(ch): ch = "ramp"
 		var l: Array = theme.get(ch, theme["."])
 		return l[-1] if ch == "." and _edging(c, r) else l[0]
@@ -285,13 +302,13 @@ func floor_tex(c: int, r: int) -> String:
 	return "gate_marble" if _edging(c, r) else "room_statue_fill"
 
 func side_tex(c: int, r: int) -> String:
-	if _hall(c, r, 1) and at(c, r) in ["#", "2", "3"]: return "hall_side"
+	if _hall(c, r, 1) and at(c, r) in ["#", "2", "3", "4"]: return "hall_side"
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
 	if ch != "#":
 		if theme.low != "gate_marble": return theme.low
 		var o := Vector2i(c, r)   # the high galleries and the stairs up to them are built in courses, like the walls. Bare marble that size looks unfinished
 		while DIR.has(ch) and at(o.x, o.y) == ch: o += DIR[ch]
-		return theme.wall[0] if at(o.x, o.y) in ["2", "3", "_"] else theme.low
+		return theme.wall[0] if at(o.x, o.y) in ["2", "3", "4", "_"] else theme.low
 	match quarter(c, r):
 		1: return ["rock_side", "rock_side_2", "gold_side", "rock_side_3"][v % 4] if v != 2 or v % 3 == 0 else "rock_side"
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
@@ -396,12 +413,12 @@ func _mesh() -> void:
 			if not parts.has(part): parts[part] = {}
 			var st: Dictionary = parts[part]; now[0] = st
 			if ch == "_":   # nothing there at all but a glow far down
-				if not Fx.off: _quad(st, "deep%d" % (0 if info.has("flows") and r >= info.flows[0][0] else 1), q.map(func(x): return Vector3(x.x, -8.0, x.z)), [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [1.0, 1.0, 1.0, 1.0])
+				if not Fx.off: _quad(st, "deep%d" % (0 if _early(c) else 1), q.map(func(x): return Vector3(x.x, -8.0, x.z)), [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [1.0, 1.0, 1.0, 1.0])
 				continue
 			if ch == "~":
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
-				add.call("water%d" % (ward(c, r) if info.has("rivers") else (0 if r >= info.flows[0][0] else 1)) if info.has("rivers") or info.has("flows") else "water", w, uv, n, 1.0, false, false)
+				add.call("water%d" % (ward(c, r) if info.has("rivers") else (0 if _early(c) else 1)) if info.has("rivers") or info.has("flows") else "water", w, uv, n, 1.0, false, false)
 			else:
 				var top := top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)); var side := side_tex(c, r) if not ch in ["b", "B"] else "gate_marble"
 				add.call("", q, uv, n, 1.0)   # what you stand on and run into stays a plain box
@@ -440,7 +457,7 @@ func _mesh() -> void:
 						var turns := func(i: int) -> float:
 							var other: int = turn[i][0] if turn[i][1] == k else turn[i][1]
 							return 1.0 if edge[other] > 0.0 and y[0] - maxf(lows[other][0], lows[other][1]) >= 0.55 else 0.0
-						_trim(st, "rim%d" % (0 if info.has("flows") and r >= info.flows[0][0] else 1) if maxf(lows[k][0], lows[k][1]) < -5.0 else "gate_marble", LIP, q[i0], q[i1], nb[k][5], [turns.call(i0), turns.call(i1)], [false, false])
+						_trim(st, "rim%d" % (0 if _early(c) else 1) if maxf(lows[k][0], lows[k][1]) < -5.0 else "gate_marble", LIP, q[i0], q[i1], nb[k][5], [turns.call(i0), turns.call(i1)], [false, false])
 				for k in 4:
 					if edge[k] == 0.0: continue
 					var ia: int = nb[k][1]; var ib: int = nb[k][2]; var out: Vector3 = nb[k][5]
@@ -486,6 +503,7 @@ func _mesh() -> void:
 				for f in [[Vector3(-k, 0, -k), Vector3(k, 0, -k)], [Vector3(k, 0, -k), Vector3(k, 0, k)], [Vector3(k, 0, k), Vector3(-k, 0, k)], [Vector3(-k, 0, k), Vector3(-k, 0, -k)]]:
 					var u := Vector3.UP * 5
 					walk.append_array([o + f[0] + u, o + f[1] + u, o + f[1], o + f[0] + u, o + f[1], o + f[0]])
+	for d in info.get("decks", []): _deck(d, solid, walk)
 	_nav(walk)
 
 func _nav(tris: PackedVector3Array) -> void:
@@ -675,7 +693,7 @@ func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' p
 	for r in rows:
 		for c in cols:
 			var p := pos(c, r)
-			if at(c, r) == "~" and r >= info.flows[0][0] and r0.randf() < 0.4:
+			if at(c, r) == "~" and _early(c) and r0.randf() < 0.4:
 				_put("scorpion", p + Vector3(r0.randf_range(-0.7, 0.7), -0.06, r0.randf_range(-0.7, 0.7)), r0.randf() * TAU, 0.9)
 			elif at(c, r) == "~" and r0.randf() < 0.12: var v := Fx.vapour(1.0, Color(0.7, 0.15, 0.2), 1.0); v.position = p; add_child(v)
 			elif at(c, r) == "#" and torches < rows / 3 and Vector2(c - last.x, r - last.y).length() > 7.0 and r0.randf() < 0.3 and DIR.values().any(func(d): return at(c + d.x, r + d.y) == "."):
