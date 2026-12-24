@@ -1,0 +1,73 @@
+diff --git a/hero-shooter/scripts/arena.gd b/hero-shooter/scripts/arena.gd
+index cf8f411..e93b812 100644
+--- a/hero-shooter/scripts/arena.gd
++++ b/hero-shooter/scripts/arena.gd
+@@ -32,7 +32,7 @@ func build(m: Match, which: String) -> void:
+ 	id = which
+ 	match_ = m
+ 	info = Maps.ALL[id]
+-	theme = Maps.THEMES.get(info.get("theme", "olympus"))
++	look = info.get("theme", "olympus"); theme = Maps.THEMES.get(info.get("theme", "olympus"))
+ 	g = Maps.grid(id); pull = info.get("pull", 1.0)
+ 	rows = g.size(); cols = g[0].size()
+ 	for r in rows:
+@@ -203,12 +203,16 @@ static func calm(n: String) -> Texture2D:   # the same tile with its contrast an
+ 	i.generate_mipmaps(); quiet[n] = ImageTexture.create_from_image(i)
+ 	return quiet[n]
+ 
+-static func mat(n: String, tint := Color.WHITE) -> StandardMaterial3D:
+-	var m := StandardMaterial3D.new()
+-	m.albedo_texture = calm(n) if Settings.calm and not Fx.off else tex(n); m.albedo_color = tint
+-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+-	m.roughness = 1.0; m.metallic_specular = 0.05
+-	return m
++const PAINT := {"gate_marble": "marble_plain", "gate_column": "marble_plain", "room_shrine": "marble_floor", "room_prison_fill": "flagstone", "room_statue_fill": "marble_floor", "room_barracks_fill": "dark_floor", "room_treasury": "sandstone_floor", "room_dormitory": "planks", "room_door": "planks",
++	"dirt": "earth", "dirt_2": "earth", "room_grove_fill": "grass", "room_forge": "dark_floor", "room_range_fill": "earth", "zeus_floor": "marble_floor", "poseidon_floor": "frost_floor", "zeus_wall_top": "marble_plain", "poseidon_wall_side": "frost_wall", "poseidon_wall_top": "frost_floor",
++	"rock_side": "dark_wall", "rock_side_2": "dark_wall", "rock_side_3": "dark_wall", "rock_side_4": "dark_wall", "rock_top": "rock", "rock_top_2": "rock", "rock_top_3": "dark_floor", "bedrock_side": "violet_wall", "bedrock_top": "violet_floor", "orichalcum_side": "violet_wall", "gold_side": "dark_wall", "prop_grit": "marble_plain", "bridge": "planks"}
++static var look := ""
++static func mat(n: String, tint := Color.WHITE) -> Material:
++	var to: String = PAINT.get(n, "marble_wall" if n.begins_with("zeus_wall_side") else n); var more := {}
++	if look == "egypt": to = {"gate_marble": "sandstone_wall", "room_prison_fill": "sandstone_floor", "gate_column": "sandstone_plain"}.get(n, to)
++	if to.ends_with("_wall"): more = {"low_reach": 3.5, "band": {"egypt": "band_lotus", "xibalba": "band_maya", "underworld": "band_maya", "norse": "band_norse", "moon": "band_cloud"}.get(look, "band_greek"), "band_top": 5.9, "band_tall": 0.9, "band_tint": Surface.mean(to).lightened(0.15)}
++	elif to.ends_with("_floor") or to in ["flagstone", "earth", "grass", "planks"]: more = {"quiet": 0.3, "depth": 0.8}
++	return Surface.mat(to, tint, more)
+ 
+ func quarter(c: int, r: int) -> int:   # which corner of the map, for its look: 0 grove, 1 forge, 2 ball court, 3 sea shrine, -1 middle
+ 	var p := pos(c, r)
+@@ -312,13 +316,12 @@ func _mesh() -> void:
+ 					[Vector2(0, 1 - a / tall), Vector2(1, 1 - b / tall), Vector2(1, 1 - lb / tall), Vector2(0, 1 - la / tall)], s[5], 0.92)
+ 	var am := ArrayMesh.new()
+ 	for n in st:
+-		var m := mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
+-		if theme.has("tint"): m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
++		var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
++		if false: m.albedo_color = m.albedo_color * (theme.get("ground_tint", theme.tint) if n in ["room_prison_fill", "dirt"] else theme.tint as Color)
+ 		if n.begins_with("water"):
+-			m = StandardMaterial3D.new(); m.albedo_texture = tex("water"); m.albedo_color = Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]), 0.82)
+-			if n != "water": m.emission_enabled = true; m.emission = m.albedo_color; m.emission_energy_multiplier = 0.25
+-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 0.3
+-		m.vertex_color_use_as_albedo = true
++			var wc := Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]))
++			m = Surface.water(Color(wc * Color(0.22, 0.42, 0.50), 0.9), Color(wc.lerp(Color(0.85, 1, 1), 0.35), 0.95), Vector2(0.05, 0.02), 0.0 if n == "water" else 0.25)
++		if m is StandardMaterial3D: m.vertex_color_use_as_albedo = true
+ 		st[n].commit(am); am.surface_set_material(am.get_surface_count() - 1, m)
+ 	var mi := MeshInstance3D.new(); mi.mesh = am; add_child(mi)
+ 	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body)
+@@ -370,7 +373,7 @@ func path(a: Vector3, b: Vector3, team := -1) -> PackedVector3Array:   # each te
+ 
+ func _box(size: Vector3, n: String, p: Vector3, tint := Color.WHITE, parent: Node = self) -> MeshInstance3D:
+ 	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size; mi.mesh = b
+-	var m := mat(n, tint); m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 0.5; m.uv1_world_triplanar = false
++	var m := mat(n, tint)
+ 	mi.material_override = m; mi.position = p; parent.add_child(mi)
+ 	return mi
+ 
+@@ -406,7 +409,7 @@ func _props() -> void:
+ 						continue
+ 					_box(Vector3(1.5, 0.35, 1.5), "gate_marble", p + Vector3.UP * 0.17)
+ 					var col := _box(Vector3(1.1, 4.8, 1.1), "gate_column", p + Vector3.UP * 2.7)
+-					(col.material_override as StandardMaterial3D).uv1_scale = Vector3(0.9, 0.5, 0.9)
++					pass
+ 					_box(Vector3(1.6, 0.5, 1.6), "gate_marble", p + Vector3.UP * 5.3)
+ 				"J":   # a spring: a bright basin with water leaping out of it
+ 					add_child(Fx.block(Vector3(1.7, 0.1, 1.7), Color(0.2, 0.3, 0.36), p + Vector3.UP * 0.05)); add_child(Fx.block(Vector3(1.25, 0.12, 1.25), Color(0.75, 1, 0.95), p + Vector3.UP * 0.08, true))
