@@ -25,6 +25,12 @@ func _ready() -> void:
 				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = Vector3(-4, 0, 3); main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
+			"orb":   # orb:blows : the ambrosia after so many blows
+				Settings.map = "olympus"; Settings.size = 1; Settings.boons = false; main.begin("thor"); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; s.orb.hp = Sim.ORB_HP
+				for b in main.brains: b.stay = true
+				s.bodies[0].pos = s.orb.pos + Vector2(-2.2, 0.8); s.bodies[0].face = Vector2(1, -0.3).normalized(); s.bodies[0].cmd.aim = s.orb.pos; s.bodies[0].was = s.bodies[0].pos; main.set_physics_process(false); main.view.focus = View.v3(s.orb.pos); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(8)
+				for k in int(a[1]): s.hit_orb(s.bodies[0], 14.0); await wait(4)
+				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
 			"faces": pass
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)

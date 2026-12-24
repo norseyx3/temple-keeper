@@ -67,7 +67,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _blame()
+	_sight(); _calls(); _ambrosia(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -85,6 +85,14 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		ok(wrong < 12, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
+
+func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to those who look
+	var o := OrbView.new(); o.follow(60.0, true, 0.0, 0.016); ok(o.visible and o.num_t > 1.0, "fresh ambrosia looks struck")
+	o.follow(46.0, true, 0.0, 0.016); ok(o.hp == 46.0 and o.num_t < 0.1 and o.flash.albedo_color.a > 0.5 and o.lag > 46.0, "a blow on the ambrosia does not show")
+	o.follow(40.0, true, 0.0, 0.016); ok(is_equal_approx(o.sum, 20.0), "blows on the ambrosia do not add up")
+	for k in 60: o.follow(40.0, true, 0.0, 0.016)
+	o.follow(20.0, false, 0.0, 0.016); ok(o.hp == 40.0 and o.num_t > 0.5, "blows on the ambrosia show out of sight")
+	o.follow(20.0, true, 0.0, 0.016); ok(o.hp == 20.0, "the ambrosia stays wrong when looked at"); o.follow(0.0, false, 0.0, 0.016); ok(not o.visible, "broken ambrosia is still there"); o.free()
 
 func _calls() -> void:   # call-outs: who hears them, and what bots make of them
 	var s := Sim.new("olympus", 5); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; b.human = true

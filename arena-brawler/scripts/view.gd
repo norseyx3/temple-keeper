@@ -14,7 +14,7 @@ var men: Array[Fighter] = []
 var shots := {}                  # id -> node
 var zones := {}
 var cups: Array[Node3D] = []
-var orb: Node3D
+var orb: OrbView
 var orb_mark: MeshInstance3D
 var flood: MeshInstance3D
 var aim: MeshInstance3D; var spot := Node3D.new(); var spot_key := []; var far: MeshInstance3D
@@ -42,10 +42,7 @@ func setup(s: Sim, who: int) -> void:
 		if n == null:
 			n = Node3D.new(); n.add_child(Fx.block(Vector3(0.34, 0.12, 0.34), Color(0.86, 0.68, 0.32), Vector3(0, 0.1, 0))); n.add_child(Fx.block(Vector3(0.12, 0.25, 0.12), Color(0.86, 0.68, 0.32), Vector3(0, 0.28, 0))); n.add_child(Fx.block(Vector3(0.5, 0.3, 0.5), Color(0.92, 0.75, 0.38), Vector3(0, 0.52, 0))); n.add_child(Fx.block(Vector3(0.4, 0.06, 0.4), Color(0.5, 1.0, 0.6), Vector3(0, 0.68, 0), true))
 		n.position = Vector3(c.pos.x, 0, c.pos.y); add_child(n); cups.append(n)
-	orb = Art.prop("orb")
-	if orb == null:
-		orb = Node3D.new(); var core := Node3D.new(); orb.add_child(core)
-		for k in 3: var x := Fx.block(Vector3.ONE * 0.85, Color(1, 0.84, 0.4) if k else Color(1, 0.95, 0.75), Vector3(0, 1.0, 0), true); x.rotation = Vector3(k * 0.8, k * 1.1, k * 0.5); x.scale = Vector3.ONE * (1.0 - k * 0.12); orb.add_child(x)
+	orb = OrbView.new()
 	orb.position = v3(sim.orb.pos); add_child(orb)
 	orb_mark = Fx.mark(1.15, Color(1, 0.84, 0.4)); add_child(orb_mark); orb_mark.position = v3(sim.orb.pos, 0.05)
 	flood = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(120, 120); flood.mesh = q; flood.position = v3(sim.map.orb, 0.16); var m := ShaderMaterial.new(); m.shader = Shader.new(); flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -67,7 +64,7 @@ func _look(dt: float) -> void:   # who is in sight
 		var on := sees(b); f.visible = on
 		if on or sim.state != Sim.FIGHT: life[b.id] = b.hp / b.max_hp
 	if fog: fog.look(sim, sim.eyes(sim.bodies[me]), men)
-	arena.part(cam, men.filter(func(f): return f.visible and f.b.alive))
+	arena.part(cam, men.filter(func(f): return f.visible and f.b.alive), dt)
 func side() -> int: return sim.bodies[me].team if me >= 0 else 0
 func kin(team: int) -> bool: return team == side()
 func team_col(team: int) -> Color: return KIN if kin(team) else FOE
@@ -101,7 +98,7 @@ func _process(dt: float) -> void:
 	_camera(dt); _look(dt)
 	_shots(k, dt); _marks(dt); _aim()
 	for i in cups.size(): cups[i].visible = sim.cups[i].t <= 0.0; cups[i].rotation.y += dt
-	orb.visible = sim.orb.hp > 0.0; orb.rotation.y += dt * 1.2; orb.position.y = sin(sim.time * 2.0) * 0.12
+	orb.follow(sim.orb.hp, lit(sim.orb.pos, 0.6), sim.time, dt)
 	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
 	flood.visible = sim.clock > Sim.CLOSE_AT - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
 

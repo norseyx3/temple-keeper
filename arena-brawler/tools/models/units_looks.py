@@ -55,10 +55,10 @@ look("patroclus",[("cowl","body",lathe([(6.8,2.7,2.1,0,.1),(7.6,2.8,2.2,0,.2),(8
 look("polyphemus",[("lamb","body",puff(-4.0,14.2,.6,1.5,1.2),(250,246,232)),("lamb_head","body",lathe([(14.6,.55,.6,0),(15.6,.75,.75,0),(16.2,.45,.5,0)],-4.0,-1.2,True),(54,46,50)),("lamb_tuft","body",puff(-4.0,16.3,-.9,.55,.4),(250,246,232)),
  ("lamb_ear_1","body",rod([(-3.4,15.7,-1.2,.25),(-2.6,15.4,-1.2,.12)]),(54,46,50)),("lamb_ear_2","body",rod([(-4.6,15.7,-1.2,.25),(-5.4,15.4,-1.2,.12)]),(54,46,50))]
  +[(f"wool_{i+1}","body",puff(x,12.6,z,1.25,.9),(240,234,214)) for i,(x,z) in enumerate(((3.9,-1.2),(3.9,1.4),(1.6,2.9),(-1.4,2.9)))],fleece=(240,234,214),eye=(255,214,110))
-# HOU YI: every sun he shot down, burning in a ring at his back
+# HOU YI: the one sun he left in the sky, plain and round behind his shoulders
 SUNO=(255,170,60)
-look("hou_yi",[(f"sun_{i+1}","body",disc(zlathe,[(2.1,7.4+3.9*math.sin(a),.85,.85,.35),(2.8,7.4+3.9*math.sin(a),.85,.85,.35)],3.9*math.cos(a)),(255,212,96)) for i,a in enumerate(math.radians(-30+30*k) for k in range(9))]
- +[("sun_hoop","body",rod([(3.9*math.cos(math.radians(-30+20*k)),7.4+3.9*math.sin(math.radians(-30+20*k)),2.45,.2) for k in range(13)]),(196,70,44))],drop=tuple(f"ray_{i}" for i in range(1,9)),sun=SUNO,tunic=[(3.2,GOLD),(9,(28,60,72))])
+look("hou_yi",[("last_sun","body",disc(zlathe,[(2.3,8.0,3.3,3.3,1.35),(2.8,8.0,3.3,3.3,1.35)]),(255,190,70))],
+ drop=tuple(f"ray_{i}" for i in range(1,9))+("sun","mirror","tasset_right","tasset_left","bow_tip_1","bow_tip_2"),tunic=[(3.2,GOLD),(9,(28,60,72))])
 # NE ZHA: born again from a lotus, still wearing it
 LOT,LOT2=(255,170,196),(255,214,224)
 look("ne_zha",[(f"lotus_{i+1}","body",rod([(math.sin(a)*1.5,7.6,math.cos(a)*1.2,.6),(math.sin(a)*2.9,7.9,math.cos(a)*2.4,.75),(math.sin(a)*3.7,9.2,math.cos(a)*3.1,.12)]),(LOT,LOT2)[i%2]) for i,a in enumerate(math.tau*k/8 for k in range(8))])
@@ -104,10 +104,16 @@ look("hephaestus",[("forge","body",slab([(-2.4,4.6),(2.4,4.6),(2.6,9.0),(-2.6,9.
  +two("goggle","head",lambda s:disc(zlathe,[(-2.3,12.5,.7,.7,.28),(-1.8,12.5,.7,.7,.28)],s*.85),(196,140,70))+two("lens","head",lambda s:disc(zlathe,[(-2.45,12.5,.45,.45,.18),(-2.2,12.5,.45,.45,.18)],s*.85),(120,226,255)),beard=(196,84,40),hair=(196,84,40),moustache=(196,84,40),cap=(92,62,48))
 # FREYA: a collar of falcon feathers
 look("freya",fan("feather","body",7,170,0,7.0,[(-.5,8.2),(.5,8.2),(.85,11.4),(.35,13.2),(0,13.6),(-.35,13.2),(-.85,11.4)],2.0,((250,244,230),(186,140,92))),cage=(255,170,50),skirt=[(2.0,GOLD),(99,(60,110,196))],mantle=(250,244,230))
-# PERSEPHONE: branches in blossom grow from her crown; petals at her shoulders
-look("persephone",two("bough","head",lambda s:rod([(s*1.2,10.9,.4,.3),(s*2.2,12.8,.6,.26),(s*2.0,14.6,.6,.22),(s*2.9,16.4,.7,.08)]),WOOD)+two("bough_2","head",lambda s:rod([(s*2.15,13.0,.6,.22),(s*3.5,13.8,.6,.2),(s*4.3,15.2,.6,.07)]),WOOD)
- +two("bud","head",lambda s:puff(s*2.0,14.7,.6,.75,.6),(255,150,190))+two("bud_2","head",lambda s:puff(s*3.6,14.0,.6,.7,.55),(255,196,216))+two("bud_3","head",lambda s:puff(s*2.9,16.3,.7,.6,.5),(255,120,170))
- +[(f"petal_{i+1}","body",rod([(math.sin(a)*1.3,7.7,math.cos(a)*1.0,.5),(math.sin(a)*2.6,7.6,math.cos(a)*2.0,.8),(math.sin(a)*3.5,6.8,math.cos(a)*2.8,.12)]),((255,150,190),(255,196,216))[i%2]) for i,a in enumerate(math.tau*(k+.5)/8 for k in range(8))],gown=[(1.3,AUB),(2.2,(140,50,110)),(3.0,(150,170,110)),(99,(150,214,120))],torso=[(7.4,(150,214,120)),(99,SKIN)])
+# PERSEPHONE: a girl gathering flowers: long loose hair, one blossom tucked in it, a soft dress like an upturned flower
+ROSEP,BLUSH,HAIRP=(244,132,172),(255,206,222),(150,74,48)
+look("persephone",[("gown","body",lathe([(.4,3.1,2.6,0),(1.4,2.7,2.2,0),(3.2,1.8,1.45,0),(5.2,1.1,.9,0)],0,0,True),[(1.2,BLUSH),(99,ROSEP)]),
+ ("torso","body",lathe([(5.1,1.1,.9,0),(6.6,1.5,1.2,0),(7.3,1.45,1.1,0),(8.1,.9,.8,0)],0,0,True),[(7.3,ROSEP),(99,SKIN)]),("belt","body",lathe([(4.9,1.25,1.05,0),(5.4,1.25,1.05,0)]),(104,160,84)),
+ ("hair_long","head",lathe([(2.8,.7,.3,0,2.1),(4.6,1.7,.6,0,1.9),(8.0,2.0,.7,0,1.5),(10.6,1.6,.6,0,1.2)],0,0,True),HAIRP)]
+ +two("lock","head",lambda s:rod([(s*1.55,10.0,-.9,.4),(s*1.75,8.0,-1.1,.42),(s*1.5,6.0,-1.3,.12)]),HAIRP)
+ +[("wreath","head",lathe([(10.1,1.95,1.95,0,.1),(10.6,1.95,1.95,0,.1)]),(104,160,84))]
+ +[(f"blossom_{i+1}","head",rod([(1.3,11.1,-1.0,.35),(1.3+.8*math.cos(a),11.2+.5*math.sin(a),-1.1-.6*math.sin(a),.5),(1.3+1.6*math.cos(a),11.5+.9*math.sin(a),-1.2-1.2*math.sin(a),.12)]),BLUSH) for i,a in enumerate(math.tau*k/5+.3 for k in range(5))]
+ +[("blossom_heart","head",puff(1.3,11.7,-1.3,.5,.4),GOLD),("stem","weapon",rod([(2.8,2.4,-1.1,.2),(2.8,9.4,-1.1,.2)]),(104,160,84)),("tulip","weapon",lathe([(9.2,.4,.4,0),(10.2,1.05,1.05,0),(11.6,.85,.85,0),(12.2,.3,.3,0)],2.8,-1.1,True),ROSEP)],
+ drop=("gown","gown_front","torso","belt","hair_long","crown","branch","bloom","bloom_heart","leaf_1","leaf_2")+tuple(f"flower_{i}" for i in range(1,7)),hair=HAIRP)
 # AH PUCH: the owl opens its wings over him
 look("ah_puch",two("owl_wing","head",lambda s:flat([(1.2,12.2),(3.0,14.4),(5.4,15.0),(5.8,13.4),(4.9,13.6),(5.0,12.2),(4.0,12.6),(3.8,11.2),(2.9,11.8),(2.4,10.9),(1.4,11.4)],s,.2,.65),[(12.4,(84,64,52)),(13.8,(150,112,82)),(99,(206,168,120))])
  +[(f"wisp_{i+1}","body",rod([(x,1.0,z,.4),(x*1.25,2.6,z*1.2,.32),(x*1.1,4.2,z*1.4,.06)]),(150,230,90)) for i,(x,z) in enumerate(((2.0,-1.2),(-2.0,-1.2),(2.1,1.4),(-2.1,1.4)))],owl_eye_right=(255,196,40),owl_eye_left=(255,196,40),skirt=[(2.5,(150,230,90)),(99,(44,70,60))],flap=[(1.6,GOLD),(99,(110,170,70))])
@@ -135,6 +141,30 @@ look("charon",[("pole","boat",rod([(1.6,1.6,4.6,.26),(1.8,9.0,4.8,.22),(1.2,13.2
  +[(f"soul_{i+1}","boat",rod([(x,2.0,z,.5),(x*1.1,3.2,z+.2,.4),(x*.8,4.6,z+.5,.06)]),(150,240,226)) for i,(x,z) in enumerate(((1.5,-3.2),(-1.5,-2.6),(-1.4,3.4)))],hood=(58,62,88),robe=[(1.8,(40,44,64)),(99,(74,82,112))])
 # RAIJIN: storm marks on every drum
 look("raijin",[(f"mark_{i+1}","drums",disc(zlathe,[(1.45,CY+R*math.sin(a),.45,.45,.18),(1.65,CY+R*math.sin(a),.45,.45,.18)],R*math.cos(a)),(40,60,150)) for i,a in enumerate(math.radians(-42+264*k/5) for k in range(6)) for CY,R in((9.4,5.6),)],scarf_right=(90,210,255),scarf_left=(90,210,255),belt=(90,210,255))
+# LESS: from above, small pieces turn into noise. Each champion keeps one or two large shapes; whatever only filled the gaps between them goes
+def n_(s,a,b):return tuple(f"{s}_{i}" for i in range(a,b+1))
+LEAFG=(110,190,92)
+def band(y,r,z=0):return lathe([(y,r,r,0,z),(y+.55,r,r,0,z)])
+look("zeus",drop=("cloud_1","cloud_2","cloud_5","cloud_6","cloud_7","flash_4","flash_5","sash"))
+look("poseidon",drop=("coral_right","coral_left","twig_right","twig_left","scale_sash","shell_clasp"))
+look("hades",drop=("fire_4","fire_5","lamp_right","lamp_left")+n_("lick",1,4))
+look("raijin",drop=n_("mark",1,6)+("spike_5","spike_6","spike_7"))
+look("ne_zha",drop=n_("petal",1,8)+("flame_1","flame_2","spoke_right","spoke_left","lotus"))
+look("thor",[("fur","body",lathe([(8.0,3.6,2.4,0,.5),(8.9,3.9,2.7,0,.5),(9.9,2.2,1.7,0,.5)],0,0,True),(222,214,200))],drop=n_("ruff",1,6)+n_("spark",1,3)+("rune","strap"))
+look("patroclus",[("wreath","head",band(10.1,2.05,.1),LEAFG)],drop=tuple(p[0] for p in S.U["patroclus"][1] if p[0].startswith("leaf_")))
+look("pythia",[("wreath","head",band(10.5,2.3,.35),(250,214,96))],drop=n_("bay",1,10)+("sight","sight_iris"))
+look("hyacinthus",drop=n_("skirt",1,8)+n_("petal",3,7))
+look("xochipilli",drop=n_("petal",1,8)+n_("flower",1,4)+("ribbon",))
+look("chang_e",drop=n_("crater",1,3)+("halo_rim","ribbon_end_right","ribbon_end_left"))
+look("tuer_shen",drop=("loop_2","moon","wrap"))
+look("ah_puch",drop=n_("wisp",1,4)+("bell_1","bell_2","eye_4","eye_5"))
+look("hun_batz",drop=("page_2","page_3","pot_1","pot_2","quill_right","quill_left"))
+look("thoth",drop=("glyph_1","glyph_2","scroll_3"))
+look("siren",drop=n_("pearl",1,4)+("fluke_right","fluke_left"))
+look("arachne",drop=("ring_1","eye_3","eye_4"))
+look("charon",drop=n_("soul",1,3))
+look("polyphemus",drop=n_("wool",1,4))
+look("medusa",drop=("spot_right","spot_left"))
 if __name__=="__main__":
     here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
     P.COL.update(COL)

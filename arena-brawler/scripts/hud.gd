@@ -72,6 +72,7 @@ func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -
 
 func _draw() -> void:
 	if sim == null or view == null or view.cam == null: return
+	_ambrosia()
 	for f in view.men: _over(f)
 	_marks(); _numbers(); _top(); _feed()
 	if me >= 0: _bar(); _edges()
@@ -107,6 +108,15 @@ func _over(f: Fighter) -> void:
 		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch"]
 		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
 		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); draw_rect(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break
+
+func _ambrosia() -> void:   # its health, and what the last blows took
+	var o := view.orb
+	if not o.visible or not view.lit(sim.orb.pos, 0.6): return
+	var at := screen(o.position + Vector3.UP * 2.1); var gold := Color(1, 0.82, 0.35); var r := Rect2(at - Vector2(44, 10), Vector2(88, 10)); var full := Sim.ORB_HP
+	draw_rect(r.grow(2), Color(0.04, 0.04, 0.07, 0.92)); draw_rect(Rect2(r.position, Vector2(88.0 * o.lag / full, 10)), Color(1, 0.97, 0.9))
+	draw_rect(Rect2(r.position, Vector2(88.0 * o.hp / full, 10)), gold if o.hp > full * 0.34 else Color(1, 0.45, 0.3))
+	for k in range(1, int(full / 20.0)): draw_rect(Rect2(r.position + Vector2(88.0 * k * 20.0 / full, 0), Vector2(1.5, 6)), Color(0, 0, 0, 0.55))
+	if Settings.numbers and o.num_t < 0.9 and o.sum >= 0.5: txt(at + Vector2(62, 2 - o.num_t * 26.0), "%d" % roundi(o.sum), int(24 * (1.0 + maxf(0.0, 0.12 - o.num_t) * 4.0)), Color(gold.lightened(0.35), clampf((0.9 - o.num_t) * 3.0, 0, 1)), -1)
 
 func _numbers() -> void:
 	for n in nums:

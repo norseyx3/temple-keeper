@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.12.0 (2026-12-24 02:56 UTC): Level Ground
+- **The arenas read as flat.** Anyone behind a pillar used to be drawn through a dotted hole in it, which made them look as if they stood on top. Now a wall or pillar sinks into the floor while it would hide somebody you can see, and rises again afterwards. It still blocks movement, shots and sight.
+- The land around each arena and the ponds are level with the arena floor.
+- **The ambrosia shows that it is being hurt.** It flashes red, shakes, throws off chips and shrinks. It has a health bar and damage numbers, and it throbs red when it is nearly broken. You only see this while you are looking at it.
+- **Persephone is remade:** long loose hair, one blossom tucked in it, and a soft pink dress. The branches, the collar of petals and the tall staff are gone.
+- **Hou Yi has one plain sun** behind his shoulders instead of a ring of nine.
+- Small pieces are gone from Zeus, Poseidon, Hades, Raijin, Ne Zha, Thor, Patroclus, Pythia, Hyacinthus, Xochipilli, Chang'e, Tu'er Shen, Ah Puch, Hun Batz, Thoth, Thelxi, Arachne, Charon, Polyphemus and Medusa. Each keeps one or two large shapes.
+- The art pack has the new models.
+
 ## v0.11.0 (2026-12-24 01:46 UTC): Watchman and Serpent
 - Two new champions, from the hero shooter: Heimdall and Quetzalcoatl. That makes 35.
 - Heimdall, melee: broad sweeps of a long sword and a horn that throws foes back. Hears the Grass Grow shows him and friends near him where every foe is for four seconds, behind them, in the dark and through walls. Rainbow Bridge is a long lane that hurries and mends friends and slows foes. A rainbow stands behind him.
