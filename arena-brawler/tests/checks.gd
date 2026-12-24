@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -104,6 +104,13 @@ func _woes() -> void:   # whoever can hold somebody by the feet does it with som
 	for h: String in Woe.HOLDS: ok(h in Heroes.ORDER and Woe.TONES.has(Woe.HOLDS[h]), "%s holds people with something" % h)
 	for w: String in Woe.TONES: var o := Woe._bond(w); ok(o.get_child_count() > 2, "%s has a shape" % w); o.free()
 	for n: String in Woe.HEAD: var o := Woe._sign(n); ok(o.get_child_count() > 0, "%s has a sign" % n); o.free()
+func _grounds() -> void:   # a look that nobody can send to the other players would show as nothing there; and no two champions leave the same patch, bar those who belong together
+	var by := {}
+	for h: String in Heroes.ORDER: for s: String in Body.SLOTS:
+		var a: Dictionary = Heroes.DATA[h][s]; if a.get("kind", "") != "zone": continue
+		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
+		by[l][h] = true
+	for l: String in ["pool", "vapour", "cloud"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
 func _gifts() -> void:   # a gift of its own belongs to an ability that sends one across, and there is a shape for it
 	var s := Sim.new("olympus", 1)
 	for k: String in Gifts.OWN:

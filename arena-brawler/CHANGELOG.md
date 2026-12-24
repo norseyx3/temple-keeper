@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.75.0 (2026-12-24 23:35 UTC): Nine grounds
+- Nine abilities that leave something on the ground used to draw the same blue disc. Now Poseidon's whirlpool turns, Chang'e's pool has the moon in it, the dead bob in Charon's Styx, Baba Yaga's towel is a stitched towel with a river in the middle, Medusa's venom creeps and has snakes in it, Ah Puch's grave is a hole with hands reaching out, Quetzalcoatl's wind is a pillar with feathers going up it, Zeus hangs a ring of clouds that strikes, and Freya's seidr is a wheel of staves. The outline still shows whose side it is on.
+- Four waves used to be the same wave. Uriel's flood carries the ark, Tiamat's is a dark wall of sea, the siren's has notes running along the top; Poseidon keeps the old one.
+- Camazotz throws flint knives, and Quetzalcoatl's Morning Star is a star.
+
 ## v0.74.0 (2026-12-24 23:20 UTC): Gifts
 - Gifts to a friend look like what the ability is called. Hecate throws keys, Baba Yaga rolls a ball of thread, Ra gives an ankh, Morana a wreath, Tu'er Shen sends hearts, Horus the eye, Charon his lamp, Khepri a scarab, Hephaestus cogs, Zurvan an hourglass, Geshtinanna the good jar. Before, each champion threw the same thing for every one of their gifts.
 - A single gift hangs over whoever got it for a moment, facing you, so you can see what you were given.

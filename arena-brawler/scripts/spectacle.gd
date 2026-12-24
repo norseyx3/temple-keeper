@@ -4,7 +4,7 @@ class_name Spectacle extends Node3D
 const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
 	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2}   # as long as it lasts
 const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith"]
-const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold"]
+const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr"]
 const LANDS := ["written", "tapestry", "noon", "sunrise", "peak", "newfire"]
 var kind := ""
 var life := 1.0
@@ -139,6 +139,54 @@ func _build(men: Array) -> void:
 			for i in 14: var a := TAU * i / 14; var s := bit(Vector3(0.5, 0.36 + 0.1 * (i % 3), rad * 0.4), Color(0.72, 0.7, 0.62).darkened(0.07 * (i % 2)), Vector3(cos(a) * rad, 0.15, sin(a) * rad), false); s.rotation.y = -a
 			for i in 5: var a := TAU * (i + 0.5) / 5; var v := hub(Vector3(cos(a) * rad, 0.55, sin(a) * rad)); v.rotation.y = -a; bit(Vector3(0.2, 0.4, 0.2), Color(0.85, 0.55, 0.25), Vector3.ZERO, false, v); bit(Vector3(0.2, 0.2, 0.2), Color(0.95, 0.68, 0.35), Vector3(0, 0.3, 0), true, v)
 			for i in 12: put(bit(Vector3(0.16, 0.3, 0.16), Color(0.7, 1, 1)), i)
+		"maelstrom":   # it turns, and everything in it goes round and down
+			paint(rad, "float s = sin(w * 3.0 + log(d + 0.06) * 6.0 + t * 5.0); float foam = step(0.7, s) * step(0.14, d) + step(0.9, d + 0.03 * sin(w * 9.0 - t * 6.0)); k = step(d, 0.97) * (0.78 + 0.18 * min(1.0, foam)); c = mix(a.rgb * mix(0.25, 1.0, smoothstep(0.0, 0.75, d)), b.rgb, min(1.0, foam));", Color(0.1, 0.48, 0.72), Color(0.88, 0.99, 1))
+			for i in 16: var h := hub(); own(Fx.drip(Vector3(0.2, 0.2, 0.5), Color(0.85, 0.98, 1)), h); put(h, i)
+			for i in 2: put(own(Fx.limb([[-0.5, 0, 0, 0.1, 0.1], [0.5, 0, 0, 0.14, 0.14]], Color(0.55, 0.38, 0.24), false)), -1 - i)   # planks of somebody's ship
+		"moonpool":   # still water with the moon in it
+			paint(rad, "vec2 m = q - vec2(0.08, -0.06); m.x += 0.035 * sin(q.y * 22.0 + t * 3.0); float r = length(m); float moon = step(r, 0.42); float dark = step(length(m - vec2(0.12, 0.05)), 0.09) + step(length(m + vec2(0.15, -0.12)), 0.06) + step(length(m + vec2(0.05, 0.17)), 0.05); float ring = step(0.93, fract(d * 2.6 - t * 0.35)) * step(0.45, d); k = step(d, 0.96) * (0.74 + 0.2 * moon); c = mix(a.rgb, b.rgb, max(moon * (1.0 - 0.28 * min(dark, 1.0)), 0.55 * ring)); c += 0.12 * step(r, 0.52) * (1.0 - moon);", Color(0.12, 0.14, 0.4), Color(1, 0.97, 0.82))
+			for i in 4: var f := hub(about(i, 4, rad * 0.8, 0.04)); own(Fx.disc_of(0.34, 0.08, Color(0.3, 0.55, 0.42)), f); var fl := flower(Color(0.88, 0.84, 1), 0.8); fl.position.y = -0.22; f.add_child(fl); put(f, -1 - i)
+			for i in 9: put(lump(0.13, Color(1, 0.98, 0.85)), i)
+		"styx":   # those who could not pay are still in it
+			paint(rad, "float y = abs(q.y) / 0.3125; float bend = 0.06 * sin(q.x * 8.0 - t * 2.0); float in_ = step(y + bend, 1.0) * step(abs(q.x), 0.985); float s = step(0.86, sin(q.x * 14.0 - t * 3.0 + 3.0 * sin(q.y * 16.0 + q.x * 3.0))); float bank = step(0.86, y + bend); k = in_ * (0.84 + 0.12 * bank); c = mix(a.rgb * (0.7 + 0.3 * step(0.5, y)), b.rgb, max(0.55 * s, bank));", Color(0.07, 0.24, 0.25), Color(0.45, 0.95, 0.8))
+			for i in 7:
+				var g := hub(); var c0 := Color(0.62, 0.95, 0.86); own(Fx.ball(Vector3(0.5, 0.56, 0.5), c0, Vector3(0, 0.3, 0)), g); for s in [-1, 1]: own(Fx.ball(Vector3(0.12, 0.17, 0.1), Color(0.04, 0.14, 0.16), Vector3(0.11 * s, 0.36, 0.21), false), g)
+				own(Fx.ball(Vector3(0.13, 0.18, 0.1), Color(0.04, 0.14, 0.16), Vector3(0, 0.15, 0.22), false), g); own(Fx.limb([[0.3, -0.1, 0.1, 0.15, 0.15], [0.5, 0.35, 0.16, 0.12, 0.12], [0.44, 0.72, 0.2, 0.14, 0.1]], c0, true), g); put(g, i)
+		"towel":   # linen at both ends, with her red stitching; a river in between
+			paint(rad, "float y = abs(q.y) / 0.278; float x = abs(q.x); float in_ = step(y, 1.0) * step(x, 0.98); float cloth = step(0.7 + 0.03 * sin(q.y * 30.0 + t * 4.0), x); float zig = step(abs(fract(q.y * 11.0) - 0.5) * 0.12, abs(x - 0.86) - 0.02) ; float red = cloth * (1.0 - zig) + cloth * step(0.94, x) * step(x, 0.965) + cloth * step(0.755, x) * step(x, 0.775); float foam = step(0.82, sin(q.x * 16.0 - t * 5.0 + 2.0 * sin(q.y * 20.0))) + step(0.88, y); k = in_ * 0.92; c = mix(mix(a.rgb, vec3(0.85, 0.97, 1.0), min(1.0, foam) * 0.8), mix(vec3(0.96, 0.92, 0.82), b.rgb, min(1.0, red)), cloth);", Color(0.2, 0.5, 0.75), Color(0.85, 0.16, 0.16))
+			for s in [-1, 1]: for i in 9: own(Fx.limb([[rad * 0.97 * s, 0.1, (i - 4) * rad * 0.066, 0.09, 0.09], [(rad * 0.97 + 0.42) * s, 0.05, (i - 4) * rad * 0.07, 0.11, 0.09]], Color(0.95, 0.9, 0.78)))
+			for i in 9: var h := hub(); own(Fx.ball(Vector3(0.7, 0.3, 0.24), Color(0.85, 0.97, 1)), h); put(h, i)
+		"venom":   # it creeps, it spits, and it has friends in it
+			paint(rad, "float n = sin(q.x * 7.0 + t * 1.3 + 2.0 * sin(q.y * 5.0)) * sin(q.y * 8.0 - t); float e = 0.9 + 0.055 * sin(w * 6.0 + t * 1.5) + 0.03 * sin(w * 11.0 - t * 2.0); float rim = step(e - 0.09, d); float hot = step(0.42, n); k = step(d, e) * 0.88; c = mix(mix(a.rgb, b.rgb, hot * 0.75), a.rgb * 0.45, rim);", Color(0.25, 0.62, 0.16), Color(0.82, 1, 0.3))
+			for i in 9: put(lump(0.2 + 0.09 * (i % 3), Color(0.72, 1, 0.3)), i)
+			for i in 3:
+				var h := hub(); put(h, -1 - i); var line := []; for j in 9: line.append([0.2 * sin(j * 1.1), 0.12 + (0.3 if j == 0 else 0.0), j * 0.24 - 0.9, 0.2 - 0.015 * j, 0.18 - 0.014 * j])
+				own(Fx.limb(line, Color(0.36, 0.42, 0.2), false), h); own(Fx.ball(Vector3(0.32, 0.22, 0.42), Color(0.5, 0.58, 0.24), Vector3(0, 0.44, -1.0), false), h); for s in [-1, 1]: own(Fx.ball(Vector3.ONE * 0.09, Color(1, 0.9, 0.2), Vector3(0.12 * s, 0.52, -1.08)), h)
+		"grave":   # the floor has gone, and they reach for whoever stands on it
+			paint(rad, "float e = 0.8 + 0.05 * sin(w * 7.0) + 0.035 * sin(w * 13.0 + 1.0); float earth = step(e, d); float deep = step(d, e - 0.2 + 0.03 * sin(w * 9.0)); k = step(d, 0.97) * 0.95; c = mix(mix(a.rgb * 1.9, a.rgb * 0.5, deep), b.rgb * (0.8 + 0.2 * step(0.0, sin(w * 17.0 + d * 30.0))), earth); c += vec3(0.25, 0.12, 0.4) * smoothstep(0.55, 0.0, d) * (0.6 + 0.4 * sin(t * 3.0));", Color(0.1, 0.06, 0.13), Color(0.36, 0.26, 0.2))
+			for i in 15: var s := own(Fx.ball(Vector3(0.5 + 0.2 * (i % 3), 0.34 + 0.12 * (i % 2), 0.42), Color(0.44, 0.34, 0.27).darkened(0.09 * (i % 3)), about(i, 15, rad * 0.94, 0.08), false)); s.rotation.y = i * 1.9
+			for i in 6:
+				var h := hub(about(i, 6, rad * 0.52)); h.rotation.y = -TAU * i / 6.0 + 0.5; put(h, i); var c0 := Color(0.93, 0.89, 0.76)
+				own(Fx.limb([[0, -0.6, 0, 0.17, 0.17], [0.03, 0.3, 0, 0.12, 0.12], [0, 0.75, 0, 0.17, 0.15]], c0, false), h); for j in 4: own(Fx.limb([[0, 0.76, 0, 0.09, 0.09], [-0.1, 1.04, (j - 1.5) * 0.17, 0.08, 0.08], [-0.34, 1.14, (j - 1.5) * 0.2, 0.06, 0.06]], c0, false), h)
+		"wind":   # a pillar of it, and his feathers going up inside
+			paint(rad, "float s = sin(w * 4.0 - d * 9.0 + t * 6.0); k = step(d, 0.96) * (0.2 + 0.5 * step(0.66, s) + 0.3 * step(0.9, d)); c = mix(a.rgb, b.rgb, step(0.66, s));", Color(0.3, 0.8, 0.62), Color(0.92, 1, 0.96))
+			for i in 5:
+				var r := rad * (0.46 + 0.12 * i); var h := hub(); put(h, -1 - i)
+				for j in 2:
+					var line := []; for q in 8: var a := PI * j + q * 0.33; line.append([cos(a) * r, 0.04 * q, sin(a) * r, 0.06 + 0.12 * sin(PI * q / 7.0), 0.06 + 0.16 * sin(PI * q / 7.0)])
+					own(Fx.limb(line, Color(0.9, 1, 0.96), true, true), h)
+			for i in 12: put(own(Fx.cut("feather", Vector3(0.26, 0.08, 0.8), [Color("2fd08a"), Color("f04a4a"), Color("38b8d8")][i % 3])), i)
+		"thunderhead":   # one cloud, broken open in the middle so that you see who is under it
+			paint(rad, "float z = abs(q.y * 0.9 + 0.12 * sin(floor(q.x * 7.0) * 2.4) + (fract(q.x * 3.5) - 0.5) * 0.35); float on = step(0.6, sin(t * 7.8)); k = step(d, 0.96) * (0.45 + 0.5 * step(z, 0.035) * on + 0.25 * step(0.9, d)); c = mix(a.rgb, b.rgb, max(step(z, 0.035) * on, step(0.9, d)));", Color(0.16, 0.18, 0.34), Color(1, 0.88, 0.4))
+			for i in 9:
+				var p := hub(about(i, 9, rad * 0.95, 1.7)); put(p, i); var c0 := Color(0.86, 0.87, 0.95).darkened(0.13 * (i % 3))
+				for z in [[1.15, 0.0, 0.0, 0.0], [0.75, 0.45, 0.16, 0.2], [0.7, -0.42, 0.2, -0.1]]: own(Fx.ball(Vector3(z[0], 0.6, z[0] * 0.85), c0, Vector3(z[1], z[2], z[3])), p)
+				own(Fx.ball(Vector3(1.2, 0.3, 0.9), Color(0.36, 0.38, 0.56), Vector3(0, -0.17, 0)), p)
+		"seidr":   # staves cut into the air, and the thread she spins between them
+			paint(rad, "float n = 9.0; float seg = floor(mod((w + t * 0.25) / 6.2832 * n + n, n)); float f = fract((w + t * 0.25) / 6.2832 * n + n) - 0.5; float ringed = step(abs(d - 0.93), 0.025) + step(abs(d - 0.62), 0.015); float r0 = (d - 0.775) / 0.13; float stave = step(abs(f), 0.05) * step(abs(r0), 0.75); float arm = step(abs(f - 0.16 - 0.16 * r0 * (mod(seg, 2.0) * 2.0 - 1.0)), 0.05) * step(abs(r0), 0.6) * step(0.0, f); float star = step(abs(sin(w * 4.0 - t * 0.8)) * d, 0.03) * step(d, 0.6); k = step(d, 0.96) * (0.62 + 0.35 * min(1.0, ringed + stave + arm + star)); c = mix(a.rgb, b.rgb, min(1.0, ringed + stave + arm + star));", Color(0.3, 0.12, 0.45), Color(1, 0.84, 0.4))
+			for i in 9:
+				var h := hub(); put(h, i); own(Fx.limb([[0, -0.42, 0, 0.12, 0.12], [0, 0.42, 0, 0.12, 0.12]], Color(1, 0.86, 0.42)), h); var up_ := 0.3 if i % 2 else -0.1
+				own(Fx.limb([[0, up_, 0, 0.1, 0.1], [0.28, up_ + (0.2 if i % 3 else -0.2), 0, 0.1, 0.1]], Color(1, 0.86, 0.42)), h); if i % 3 != 1: own(Fx.limb([[0, up_ - 0.22, 0, 0.1, 0.1], [0.28 if i % 3 else -0.28, up_ - 0.04, 0, 0.1, 0.1]], Color(1, 0.86, 0.42)), h)
 		"boil":
 			paint(rad, "float n = sin(q.x * 9.0 + t * 3.0) * sin(q.y * 8.0 - t * 2.3); float edge = 0.93 + 0.04 * sin(w * 7.0 + t * 4.0); k = step(d, edge) * (0.6 + 0.35 * step(0.45, n)) + step(edge - 0.07, d) * step(d, edge) * 0.4; c = mix(a.rgb, b.rgb, step(0.45, n) + step(edge - 0.07, d));", Color(0.55, 0.62, 0.12), Color(0.95, 1, 0.55))
 			for i in 16: put(lump(0.18 + 0.07 * (i % 3), Color(0.9, 1, 0.5)), i)
@@ -383,6 +431,23 @@ func _process(dt: float) -> void:
 				else: var q := fmod(t * 0.62 + k * 0.137, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.2 + 0.18 * absf(sin(q * 14.0 + k)), rad * 0.267 * (0.95 if k % 2 else -0.95) * (1.0 if k < 14 else 0.45)); n.rotation.y = 0.2 * sin(k + t * 3.0)
 			"current": var q := fmod(t * 0.8 + k * 0.137, 1.0); n.position = Vector3(lerpf(-rad, rad, q), 0.15 + 0.1 * absf(sin(q * 12.0)), rad * 0.29 * sin(k * 2.4))
 			"spring": var q := fmod(t * 0.7 + k * 0.29, 1.0); var a: float = k * 2.4; n.position = Vector3(cos(a) * rad * 0.35 * (0.3 + q), 0.2 + 5.2 * q * (1.0 - q), sin(a) * rad * 0.35 * (0.3 + q))
+			"maelstrom":
+				var q := fmod(t * 0.5 + (k * 0.137 if k >= 0 else k * 0.41 + 2.0), 1.0); var r := rad * 0.92 * (1.0 - q * 0.88); var a: float = k * 2.4 + 9.0 * q + t * 1.6
+				n.position = Vector3(cos(a) * r, 0.24 - 0.14 * q, sin(a) * r); n.rotation = Vector3(0, -a + (PI if k >= 0 else PI / 2), 0); n.scale = Vector3.ONE * maxf(0.01, minf(q * 6.0, 1.0) * (1.0 - q * 0.6))
+			"moonpool":
+				if k < 0: n.position.y = 0.05 + 0.03 * sin(t * 2.0 + k); n.rotation.y = t * 0.3 + k
+				else: var q := fmod(t * 0.45 + k * 0.31, 1.0); var a: float = k * 2.4; var r := rad * 0.8 * sqrt(fmod(k * 0.377 + 0.1, 1.0)); n.position = Vector3(cos(a) * r, 0.1 + 1.5 * q, sin(a) * r); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI))
+			"styx": var q := fmod(t * 0.16 + k * 0.143, 1.0); n.position = Vector3(lerpf(-rad, rad, q) * 0.94, -0.62 + 0.62 * clampf(sin(q * PI) * 3.0, 0.0, 1.0) * (0.75 + 0.25 * sin(t * 2.4 + k * 1.7)), rad * 0.2 * sin(k * 2.6)); n.rotation = Vector3(-0.35, 0.3 * sin(t + k), 0.16 * sin(t * 2.0 + k))
+			"towel": var q := fmod(t * 0.55 + k * 0.137, 1.0); n.position = Vector3(lerpf(-0.66, 0.66, q) * rad, 0.1 + 0.14 * absf(sin(q * 12.0 + k)), rad * 0.22 * sin(k * 2.4)); n.scale = Vector3.ONE * maxf(0.01, minf(1.0, minf(q, 1.0 - q) * 8.0))
+			"venom":
+				if k >= 0: var q := fmod(t * 1.1 + k * 0.31, 1.0); var a: float = k * 2.4 + floorf(t * 1.1 + k * 0.31) * 1.3; var r := rad * 0.75 * sqrt(fmod(k * 0.377 + 0.05, 1.0)); n.position = Vector3(cos(a) * r, 0.05 + 0.3 * q, sin(a) * r); n.scale = Vector3.ONE * (0.3 + 1.1 * q if q < 0.88 else 1.7 * (1.0 - q) * 5.0)
+				else: var a: float = TAU * k / 3.0 + t * 0.9; n.position = Vector3(cos(a), 0, sin(a)) * rad * (0.62 + 0.06 * sin(t * 5.0 + k)); n.rotation.y = -a + PI + 0.25 * sin(t * 6.0 + k)
+			"grave": n.position.y = -1.3 + 1.4 * clampf(t * 3.0 - k * 0.15, 0.0, 1.0) + 0.16 * sin(t * 4.0 + k * 1.9); n.rotation.z = 0.3 * sin(t * 3.2 + k * 2.1); n.rotation.x = 0.2 * sin(t * 2.6 + k)
+			"wind":
+				if k < 0: var j: int = -1 - k; n.position = Vector3(0.16 * sin(t * 4.0 + j), 0.25 + 0.75 * j, 0.16 * cos(t * 4.0 + j)); n.rotation.y = -t * (7.5 - 0.8 * j)
+				else: var q := fmod(t * 0.55 + k * 0.137, 1.0); var a: float = k * 2.4 - t * 5.0; var r := rad * (0.42 + 0.45 * q); n.position = Vector3(cos(a) * r, 0.2 + 3.2 * q, sin(a) * r); n.rotation = Vector3(0.3, -a + PI, 0.5); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI))
+			"thunderhead": var a: float = TAU * k / 9.0 + t * 0.35; n.position = Vector3(cos(a) * rad * 0.95, 1.7 + 0.1 * sin(t * 2.0 + k), sin(a) * rad * 0.95); n.scale = Vector3.ONE * (0.92 + 0.07 * sin(t * 3.0 + k * 1.3)) * up
+			"seidr": var a: float = TAU * k / 9.0 - t * 0.6; n.position = Vector3(cos(a) * rad * 0.9, 1.0 + 0.16 * sin(t * 2.2 + k * 1.4), sin(a) * rad * 0.9); n.rotation = Vector3(-0.6, 0.2 * sin(t + k), 0); n.scale = Vector3.ONE * up
 			"boil":
 				if k >= 0: var q := fmod(t * 1.5 + k * 0.31, 1.0); var a: float = k * 2.4; var r := rad * 0.88 * sqrt(fmod(k * 0.377, 1.0)); n.position = Vector3(cos(a) * r, 0.1 + 0.75 * q, sin(a) * r); n.scale = Vector3.ONE * (0.4 + q if q < 0.92 else 0.01)
 				else: var q := fmod(t * 0.7 - k * 0.33, 1.0); var a: float = k * 2.1; n.position = Vector3(cos(a) * rad * 0.5 + (q - 0.5) * 1.1, 4.2 * q * (1.0 - q), sin(a) * rad * 0.5); n.rotation = Vector3(0, -PI / 2, 0) + Vector3(2.4 * (q - 0.5), 0, 0)
@@ -472,4 +537,5 @@ func _process(dt: float) -> void:
 	next -= dt
 	if next <= 0.0 and dt > 0.0:
 		next = 0.22; count += 1
+		if kind == "thunderhead" and count % 3 == 1: var a := randf() * TAU; var r := rad * sqrt(randf()) * 0.75; Fx.zap(get_parent(), global_position + Vector3(cos(a) * rad * 0.9, 1.8, sin(a) * rad * 0.9), global_position + Vector3(cos(a) * r * 0.5, 0.1, sin(a) * r * 0.5))
 		if kind == "storm": var a := randf() * TAU; var r := rad * sqrt(randf()) * 0.9; Fx.zap(get_parent(), global_position + Vector3(cos(a) * r, 5.0, sin(a) * r), global_position + Vector3(cos(a) * r, 0.1, sin(a) * r))
