@@ -4,13 +4,18 @@ extends Control
 var m: Match
 var p: Player
 var f: Fighter
-var feed: Array = []             # [killer, victim, time]
+var feed: Array = []             # {by, to, how, up, t}: falls, and those who rise again
 var notes: Array = []            # [text, team, time]
 var nums: Array = []             # floating text: [pos, text, colour, age, big, key]
 var hitm := 0.0
 var hit_kind := 0                # 0 hit, 1 crit, 2 blocked
 var kill_t := 0.0
 var kill_name := ""
+var kill_how := ""
+var fell_how := ""               # the ability I fell to
+var up_t := 0.0                  # someone has just brought me back
+var up_by: Fighter
+var up_how := ""
 var run := 0                     # falls in quick succession
 var run_t := 0.0
 var hint := ""                   # the lesson on show
@@ -20,15 +25,17 @@ var t := 0.0
 var show_score := false
 var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
+const RISE := Color(0.5, 0.95, 0.6)
 const ROMAN := ["I", "II", "III"]
 const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying"}
 
 func setup(match_: Match, player: Player) -> void:
 	m = match_; p = player; f = m.me
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
-	m.feed.connect(func(k, v, _h):
-		feed.push_front([k, v, t]); if feed.size() > 5: feed.pop_back()
-		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; run = run + 1 if run_t > 0.0 else 1; run_t = 5.0; Sfx.ui("kill", -4.0, 1.0 + 0.12 * (run - 1)))
+	m.risen.connect(func(k, v, how): _tell(k, v, how, true); if v == f: up_t = 2.6; up_by = k; up_how = how)
+	m.feed.connect(func(k, v, how):
+		_tell(k, v, how, false); if v == f: fell_how = how
+		if k == f and v != f: kill_t = 1.8; kill_name = v.d.name; kill_how = how; run = run + 1 if run_t > 0.0 else 1; run_t = 5.0; Sfx.ui("kill", -4.0, 1.0 + 0.12 * (run - 1)))
 	m.notice.connect(func(s, team): notes.push_front([s, team, t]); if notes.size() > 3: notes.pop_back())
 	f.dealt.connect(_dealt)
 	f.healed_other.connect(func(x): _num("heal", f.cmd.aim_at, x, Color(0.5, 1, 0.55)))
@@ -78,7 +85,7 @@ func _num(key, at: Vector3, x: float, c: Color, big := false) -> void:
 
 func _process(dt: float) -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f): return
-	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
+	t += dt; hitm = maxf(0, hitm - dt); kill_t = maxf(0, kill_t - dt); up_t = maxf(0, up_t - dt); run_t = maxf(0, run_t - dt); _teach(dt)
 	for n in nums: n[3] += dt
 	nums = nums.filter(func(n): return n[3] < 0.9)
 	for h in hurts: h[1] += dt
@@ -231,7 +238,8 @@ func _aim() -> void:
 		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7)][hit_kind]; hc.a = hitm / 0.22
 		var g := 9.0 + (0.22 - hitm) * 30.0
 		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
-	if kill_t > 0.0: txt(c + Vector2(0, 96), "%s falls" % kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)), 1)
+	if kill_t > 0.0: _with(c + Vector2(0, 96), kill_how, kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)))
+	if up_t > 0.0 and is_instance_valid(up_by): _with(c + Vector2(0, -110), up_how, up_by.d.name, 26, Color(RISE, minf(1, up_t * 2)))
 	if kill_t > 0.0 and run > 1: txt(c + Vector2(0, 128), ["Two", "Three", "Four", "All five"][mini(run, 5) - 2] + " in a row!", 28, Color(1, 0.85, 0.4, minf(1, kill_t * 2)), 1)
 	if (f.d.has("fly") or f.has("float") and f.st.float[0] < 9.0) and not f.grounded:   # how much flight is left in the wings
 		var k: float = clampf(f.vars.get("climb", 0.0) / f.stamina() if not f.has("float") else f.st.float[0] / 3.0, 0.0, 1.0)
@@ -346,23 +354,40 @@ func _top() -> void:
 	if m.overtime:
 		draw_rect(Rect2(c.x - 100, 126, 200, 5), Color(0, 0, 0, 0.6)); draw_rect(Rect2(c.x - 100, 126, 200 * m.fuse / Match.FUSE, 5), Color(1, 0.7, 0.25))
 
-func _feed() -> void:
+func _tell(by, to, how: String, up: bool) -> void:
+	feed.push_front({"by": by, "to": to, "how": how, "up": up, "t": t}); if feed.size() > 5: feed.pop_back()
+
+func _with(at: Vector2, how: String, s: String, big: int, c: Color) -> void:   # an ability's icon and a name, centred
+	var w := Look.bold.get_string_size(s, 0, -1, big).x; var r := big * 0.7
+	var x := at.x - (w + r * 2.0 + 10.0) * 0.5
+	Icons.how(self, how, Vector2(x + r + 1.5, at.y - big * 0.35 + 2), r, Color(0, 0, 0, 0.7 * c.a))
+	Icons.how(self, how, Vector2(x + r, at.y - big * 0.35), r, c)
+	txt(Vector2(x + r * 2.0 + 10.0, at.y), s, big, c)
+
+func _blow(at: Vector2, r: float) -> void:   # the ability I fell to, in a frame
+	var k = p.killer
+	var c: Color = k.d.color if is_instance_valid(k) else Look.DIM
+	var b := Rect2(at - Vector2(r, r) * 1.4, Vector2(r, r) * 2.8)
+	draw_rect(b, Color(c.darkened(0.65), 0.92)); draw_rect(b, c, false, 3); Icons.how(self, fell_how, at, r, Color.WHITE)
+
+func _feed() -> void:   # who, with what, to whom
 	var y := 120.0 if m.mode != "range" else 278.0
 	for e in feed:
-		var a := clampf(7.0 - (t - e[2]), 0, 1)
-		if a <= 0.0 or not is_instance_valid(e[1]): continue
+		var a := clampf(7.0 - (t - e.t), 0, 1)
+		if a <= 0.0 or not is_instance_valid(e.to): continue
+		var by: Fighter = e.by if is_instance_valid(e.by) else null
 		var x := size.x - 30.0
-		var v: Fighter = e[1]
-		var w := Look.bold.get_string_size(v.d.name, 0, -1, 17).x
-		var kn: String = e[0].d.name if e[0] and is_instance_valid(e[0]) else "The arena"
-		var kw := Look.bold.get_string_size(kn, 0, -1, 17).x
-		draw_rect(Rect2(x - w - kw - 62, y - 20, w + kw + 72, 28), Color(0.06, 0.07, 0.11, (0.85 if e[0] == f or v == f else 0.55) * a))
-		if e[0] == f: draw_rect(Rect2(x - w - kw - 62, y - 20, w + kw + 72, 28), Color(1, 0.9, 0.6, a), false, 1.5)
-		txt(Vector2(x, y), v.d.name, 17, Color(side(v.team), a), 2); 
-		var q := Vector2(x - w - 26, y - 6)
-		draw_line(q + Vector2(-8, 0), q + Vector2(6, 0), Color(1, 1, 1, a), 2); draw_colored_polygon(PackedVector2Array([q + Vector2(5, -5), q + Vector2(12, 0), q + Vector2(5, 5)]), Color(1, 1, 1, a))
-		txt(Vector2(x - w - 46, y), kn, 17, Color(side(e[0].team) if e[0] and is_instance_valid(e[0]) else Look.DIM, a), 2)
-		y += 33
+		var w := Look.bold.get_string_size(e.to.d.name, 0, -1, 17).x
+		var kw := Look.bold.get_string_size(by.d.name, 0, -1, 17).x if by else -10.0
+		var r := Rect2(x - w - kw - 72, y - 24, w + kw + 82, 34); var mine: bool = by == f or e.to == f
+		var tint: Color = RISE if e.up else Color(1, 0.93, 0.8)
+		draw_rect(r, Color(0.06, 0.07, 0.11, (0.85 if mine else 0.55) * a))
+		if e.up: draw_rect(Rect2(r.position, Vector2(4, r.size.y)), Color(tint, a))
+		if by == f or (e.up and e.to == f): draw_rect(r, Color(tint if e.up else Color(1, 0.9, 0.6), a), false, 1.5)
+		txt(Vector2(x, y), e.to.d.name, 17, Color(side(e.to.team), a), 2)
+		Icons.how(self, e.how, Vector2(x - w - 26, y - 7), 13, Color(tint, a))
+		if by: txt(Vector2(x - w - 52, y), by.d.name, 17, Color(side(by.team), a), 2)
+		y += 39
 
 func _notes() -> void:
 	var y := 178.0
@@ -386,16 +411,18 @@ func _hurt() -> void:
 func _replay() -> void:   # over the pictures of how you fell
 	var k: Fighter = m.fighters[p.kill_cam.by]
 	for i in 2: draw_rect(Rect2(0, 0 if i == 0 else size.y - 92, size.x, 92), Color(0.05, 0.03, 0.06, 0.55))
-	txt(Vector2(50, size.y - 48), "How you fell", 36, Look.GOLD, 0, Look.title_font)
-	txt(Vector2(50, size.y - 20), "Through the eyes of %s%s" % [k.d.name, ", with %d health left" % ceili(k.hp) if k.alive else ""], 18, Look.CREAM)
+	_blow(Vector2(84, size.y - 46), 25)
+	txt(Vector2(136, size.y - 48), Heroes.deed(fell_how), 36, Look.GOLD, 0, Look.title_font)
+	txt(Vector2(136, size.y - 20), "Through the eyes of %s%s" % [k.d.name, ", with %d health left" % ceili(k.hp) if k.alive else ""], 18, Look.CREAM)
 	txt(Vector2(size.x - 50, size.y - 48), "Back in %d" % ceili(f.respawn_in), 28, Color.WHITE, 2)
 	txt(Vector2(size.x - 50, size.y - 20), "%s  Skip     %s  Change hero" % [Settings.key_name("jump"), Settings.key_name("swap")], 17, Look.CREAM, 2)
 
 func _dead() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))
 	var k = p.killer
-	txt(Vector2(size.x * 0.5, size.y * 0.34), "You have fallen", 44, Look.CREAM, 1, Look.title_font)
-	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), ("to %s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "to %s, who fell too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
+	_blow(Vector2(size.x * 0.5, size.y * 0.34 - 78), 34)
+	txt(Vector2(size.x * 0.5, size.y * 0.34 + 12), Heroes.deed(fell_how), 40, Look.CREAM, 1, Look.title_font)
+	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.34 + 40), ("%s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "%s, who went down too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72), "Back in %d" % ceili(f.respawn_in), 32, Color.WHITE, 1)
 	txt(Vector2(size.x * 0.5, size.y * 0.72 + 32), "%s  Change hero" % Settings.key_name("swap"), 17, Look.DIM, 1)
 
@@ -413,8 +440,8 @@ func _help() -> void:
 		var a: Dictionary = f.d[s]
 		var r := Rect2(Vector2(o.x + 28, y), Vector2(56, 56))
 		draw_rect(r, Color(f.d.color.darkened(0.6), 0.9)); draw_rect(r, f.d.color, false, 2)
-		if s in Heroes.SLOTS: Icons.draw(self, f.hero, s, r.get_center() - Vector2(0, 6), 17, Color.WHITE); txt(r.get_center() + Vector2(0, 24), Settings.key_name(s), 13, Look.GOLD, 1)
-		else: txt(r.get_center() + Vector2(0, 7), "Always" if s == "passive" else Settings.key_name(s), 14 if s == "passive" else 20, Look.GOLD, 1)
+		if s != "passive": Icons.draw(self, f.hero, s, r.get_center() - Vector2(0, 6), 17, Color.WHITE); txt(r.get_center() + Vector2(0, 24), Settings.key_name(s), 13, Look.GOLD, 1)
+		else: txt(r.get_center() + Vector2(0, 7), "Always", 14, Look.GOLD, 1)
 		txt(Vector2(o.x + 102, y + 17), a.name, 20, f.d.color.lightened(0.4))
 		var note := "ultimate" if s == "q" else ("%s s" % String.num(a.cd, 1).trim_suffix(".0") if a.get("cd", 0.0) > 0.0 else "")
 		if note: txt(Vector2(o.x + w - 28, y + 17), note, 15, Look.CREAM, 2)

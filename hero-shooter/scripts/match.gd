@@ -3,7 +3,9 @@ extends Node3D
 ## One 5v5 bout. Owns the rules of both modes and every hit test.
 ## King of the Hill: one altar, best of three rounds. Flashpoint: five altars in turn, first to three.
 
-signal feed(killer, victim, how)
+signal feed(killer, victim, how: String)   # how: the ability, as hero_slot, or "fall"
+signal risen(friend, who, how: String)
+static var cause := ""          # the ability at work right now, so that a blow knows what dealt it
 signal notice(text: String, team: int)
 signal ended(winner: int)
 signal round_won(team: int)
@@ -335,11 +337,11 @@ func on_death(f: Fighter, killer, info: Dictionary) -> void:
 		best.stats.kills += 1; best.streak += 1; best.last_kill = best.time
 	for a in f.assists:
 		if a != best and is_instance_valid(a) and f.time - f.assists[a] < 8.0: a.stats.assists += 1
-	feed.emit(best, f, info)
+	feed.emit(best, f, info.get("cause", "fall"))
 	MoreKits.fell(f, best)
 	Fx.burst(self, f.center(), f.d.color, 26, 5.0)
 	if f.hero == "hyacinthus":   # from the blood, a flower
-		Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):
+		cause = "hyacinthus_e"; Zone.make(f, arena.floor_at(f.global_position), 3.5, 6.0, 0.25, func(z: Zone):
 			for t in friends(f.team):
 				if z.inside(t): t.heal(6.0, f), [["low", 3.5, 1.5], ["flowers", 3.2, 22, f.d.color]])
 		Fx.petals(self, f.center(), f.d.color, 30)

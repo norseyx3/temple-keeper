@@ -13,10 +13,11 @@ var r := 3.0
 var shape := "dome"
 var h := 3.5
 var act: Callable
+var cause := ""
 
 static func make(f: Fighter, at: Vector3, radius: float, secs: float, tick: float, fn: Callable, looks: Array = []) -> Zone:
 	var z := Zone.new()
-	z.match_ = f.match_; z.owner_ = f; z.r = radius; z.life = secs; z.every = tick; z.act = fn; z.left = tick
+	z.match_ = f.match_; z.owner_ = f; z.r = radius; z.life = secs; z.every = tick; z.act = fn; z.left = tick; z.cause = Match.cause
 	f.match_.add_child(z)
 	z.global_position = at
 	for l in looks:   # each look is [what, how big, ...]: see Fx.build
@@ -32,7 +33,7 @@ func _physics_process(dt: float) -> void:
 	if life <= 0.0 or not is_instance_valid(owner_): queue_free(); return
 	if left <= 0.0:
 		left += every
-		act.call(self)
+		Match.cause = cause; act.call(self)
 
 func inside(f: Fighter) -> bool: return f.alive and holds(f.global_position, f.d.h, f.d.r * 0.5)
 

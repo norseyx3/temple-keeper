@@ -104,6 +104,7 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	b.hp = 60.0; aim(a, foe.chest()); a.cmd.fire = true; await ticks(60); a.cmd.fire = false; ok("Khepri's harm heals: %.0f" % b.hp, b.hp > 75.0)
 	a.hp = 60.0; aim(b, a.center()); await tap(b, "alt"); await ticks(120); ok("Arachne's thread heals: %.0f" % a.hp, a.hp > 120.0); m.queue_free(); await ticks(2)
 	m = await stage([["patroclus", 0], ["achilles", 0], ["zeus", 1]]); m.fighters[0].hurt(9999.0, m.fighters[2]); await ticks(2); ok("the wrath of Achilles", m.fighters[1].has("fury")); m.queue_free(); await ticks(2)
+	await causes()
 	# what you see is what hits: every shape against a body on the ground and one in the air
 	m = await stage([["persephone", 0], ["ra", 0], ["zeus", 1], ["hephaestus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
 	var spot := foe.global_position
@@ -126,3 +127,32 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	for i in 5:
 		var way := m.arena.path(m.arena.spawn_point(0, 0, i), m.arena.points[i]); ok("%s can be reached: %.1f m short" % [m.arena.point_name(i), way[-1].distance_to(m.arena.points[i])], way[-1].distance_to(m.arena.points[i]) < 1.6)
 	m.queue_free(); await ticks(2)
+
+func causes() -> void:   # every fall names the ability that did it, and every ability has a picture
+	var bare: Array = []; var wrong: Array = []; var seen := 0
+	for hero in Heroes.ORDER:
+		var m: Match = await stage([[hero, 0], ["zeus", 1]]); var a := m.fighters[0]; var foe := m.fighters[1]; var got: Array = []
+		var home := foe.global_position
+		m.feed.connect(func(k, v, how): if k == a and v == foe: got.append(how))
+		for slot in ["fire", "alt", "shift", "e", "q", "melee"]:
+			if slot != "melee" and not Icons.ART.has("%s_%s" % [hero, slot]): bare.append("%s_%s" % [hero, slot])
+			Heroes.deed("%s_%s" % [hero, slot])
+			for x in m.get_children(): if x is Projectile or x is Zone or x is Hound: x.free()
+			Kits.reset(a)
+			foe.revive(home, foe.cmd.yaw); foe.hp = 1.0; got.clear(); a.faith = 100.0; a.vars.ult_t = 0.0; a.fire_cd = 0.0; a.melee_cd = 0.0
+			for k in a.cds: a.cds[k] = 0.0
+			a.global_position = home + (a.global_position - home).normalized() * Vector3(2.2, 0, 2.2); a.velocity = Vector3.ZERO; aim(a, foe.center())
+			if slot == "fire": a.cmd.fire = true; await ticks(50); a.cmd.fire = false
+			else: await tap(a, slot)
+			for i in 14:
+				if got: break
+				await ticks(5)
+			if got: seen += 1
+			if got and got[0] != "%s_%s" % [hero, slot]: wrong.append("%s_%s said %s" % [hero, slot, got[0]])
+		m.queue_free(); await ticks(2)
+	ok("every ability has an icon %s" % [bare], bare.is_empty())
+	ok("%d falls named the right ability %s" % [seen, wrong], wrong.is_empty() and seen > 70)
+	var m: Match = await stage([["persephone", 0], ["zeus", 0], ["hades", 1]]); var up: Array = []
+	m.risen.connect(func(k, v, how): up.append([k.hero, v.hero, how]))
+	m.fighters[1].hurt(9999.0, m.fighters[2]); await ticks(5); m.fighters[0].faith = 100.0; await tap(m.fighters[0], "q"); await ticks(3)
+	ok("whoever rises is told by what: %s" % [up], up == [["persephone", "zeus", "persephone_q"]]); m.queue_free(); await ticks(2)

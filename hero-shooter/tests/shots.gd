@@ -65,6 +65,21 @@ func _ready() -> void:
 						main.m.me.hurt(9999.0, main.m.foes(0)[1]); await run(1.6, ""); var was: String = main.m.arena.id
 						main.m.score[1] = 99.99; main.m.owner_team = 1; main.m._point_won(1); await run(14.0, ""); print("map ", was, " > ", main.m.arena.id, " showing ", main.kill_cam.showing)
 						print("changed ", main.m.swap(main.m.me, "achilles")); await run(14.0, "")
+			"feed":   # feed[:down] : falls, a kill of mine and someone back on their feet; or lying there myself
+				seed(4); Settings.mode = "koth"; main.force_map = "court"; main.begin("persephone"); await run(0.5, "")
+				var ff: Match = main.m; ff.state = Match.PLAY; ff.open = true; var fo := ff.foes(0); var fr := ff.friends(0).filter(func(o): return o != ff.me)
+				for o in ff.fighters: for b in o.get_children(): if b is Brain: b.free()
+				for x in [[fo[0], fr[0], "q"], [fr[1], fo[1], "alt"], [fo[2], fr[2], "e"]]: ff.feed.emit(x[0], x[1], x[0].hero + "_" + x[2])
+				ff.risen.emit(ff.me, fr[0], "persephone_q"); ff.feed.emit(ff.me, fo[3], "persephone_fire"); await run(0.3, "")
+				if a.size() > 1: Match.cause = fo[1].hero + "_e"; ff.me.hurt(9999.0, fo[1]); await run(0.7, "")
+				await wait(2)
+			"icons":   # last in the list, it stays on top: every ability's picture, one hero to a row of six
+				var board := Control.new(); var layer := CanvasLayer.new(); layer.layer = 50; layer.add_child(board); add_child(layer); board.set_anchors_preset(Control.PRESET_FULL_RECT)
+				board.draw.connect(func():
+					board.draw_rect(Rect2(0, 0, 1600, 900), Color(0.07, 0.08, 0.12))
+					for n in Heroes.ORDER.size():
+						var at := Vector2(30 + (n % 4) * 395, 60 + (n / 4) * 105); board.draw_string(ThemeDB.fallback_font, at + Vector2(0, -28), Heroes.ORDER[n])
+						for k in 5: Icons.draw(board, Heroes.ORDER[n], ["fire", "alt", "shift", "e", "q"][k], at + Vector2(24 + k * 68, 10), 27, Color.WHITE)); await wait(4)
 			"art": main.your_art(); await wait(4)
 			"options": main.options(main.title); await wait(4)
 			"select": main.pick = a[1]; main.select(); await wait(8)
@@ -117,13 +132,15 @@ func models(who: Array) -> void:
 	for c in main.ui.get_children(): c.queue_free()
 	if has_node("strip"): get_node("strip").free()
 	var w := Node3D.new(); w.name = "strip"; add_child(w); Look.light(w)
-	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.6; w.add_child(c); c.look_at_from_position(Vector3(0, 2.6, -10), Vector3.ZERO); c.make_current()
+	var turns := [0.45, 3.7]; var n := who.size() * turns.size()
+	var c := Camera3D.new(); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.3 if n < 8 else 3.6; w.add_child(c); c.look_at_from_position(Vector3(0, 2.2, -10), Vector3(0, 0.25, 0)); c.make_current()
 	for i in who.size():
-		for k in 3:
-			var x := (load("res://art/models/%s.glb" % who[i]) as PackedScene).instantiate() as Node3D; w.add_child(x); x.scale = Vector3.ONE * 1.35
-			x.position = c.basis.x * (i * 3 + k - (who.size() * 3 - 1) * 0.5) * 7.6 / (who.size() * 3) + Vector3(0, -1.0, 0); x.rotation.y = [0.35, 1.9, 3.6][k]
+		var d: Dictionary = Heroes.DATA[who[i]]
+		for k in turns.size():
+			var x := (load("res://art/models/%s.glb" % who[i]) as PackedScene).instantiate() as Node3D; w.add_child(x); x.scale = Vector3.ONE * d.h / (d.top / 16.0) * (1.2 if n < 8 else 0.95)
+			x.position = c.basis.x * (i * turns.size() + k - (n - 1) * 0.5) * (c.size * 1.72) / n + Vector3(0, -1.35, 0); x.rotation.y = turns[k]
 			var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
-			for n in ap.get_animation_list(): if "idle" in n: ap.play(n); ap.seek(0.4, true); ap.pause()
+			for a in ap.get_animation_list(): if "idle" in a: ap.play(a); ap.seek(0.4, true); ap.pause()
 
 ## clips:melee:zeus:hades  one row for each hero, eight moments of the clip from left to right
 func clips(clip: String, who: Array) -> void:

@@ -1,5 +1,14 @@
 # Agon changelog
 
+## v0.15.0 (2026-12-24 01:07 UTC): Made of more
+- **Every fighter remade in far more detail.** All 29 have new shapes, five times finer paint and proper proportions: skin tones and faces of their own, folds in the cloth, scales, fur, feathers, chain mail, patterned hems. Everyone carries things from their own story. Hades has Cerberus on his shoulders, Polyphemus a lamb, Hephaestus a furnace on his back, Hun Batz his paint pots and a jaguar skin, Persephone is half spring and half underworld, Loki has his horns and a fox tail, Ra a blazing sun.
+- **Still flat sides and hard corners**, and still told apart from afar by one big shape on the head.
+- **The corner messages show what did it:** the icon of the ability stands between the two names, instead of an arrow.
+- **Someone brought back to life gets a message too**, in green, with the icon of the ability that did it. If it was you, you see who and how in the middle of the screen.
+- **The screen after you fall** shows the ability's icon and name large, with who used it. So does the replay, and the note when you fell someone.
+- **58 new icons:** every main attack and every ultimate now has one, as well as the quick melee and a fall down a pit. They are also on the F1 screen.
+- The art guide and art pack have all the new models and icons.
+
 ## v0.14.0 (2026-12-24 00:09 UTC): Yggdrasil
 - **New Flashpoint map: Yggdrasil.** Four altars stand on platforms three metres up, and one lies among the roots of the world ash, whose trunk and branches stand over the middle. Northern lights, standing stones with runes, and its own music.
 - **Springs.** Step on a bright basin and it throws you up to the ledge beside it. Bots use them too. Made for the new ability shapes: holding the high ground keeps you above roots, webs and mist down below.

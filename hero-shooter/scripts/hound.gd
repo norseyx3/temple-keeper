@@ -36,7 +36,7 @@ func setup(who: Fighter) -> void:
 	Fx.quake(m, position, 3.0, Color(0.6, 0.4, 0.9))
 
 func _physics_process(dt: float) -> void:
-	life -= dt; t += dt
+	life -= dt; t += dt; Match.cause = f.hero + "_q" if is_instance_valid(f) else ""
 	if life <= 0.0 or not is_instance_valid(f): _end(); return
 	var next := global_position + dir * 24.0 * dt
 	var w := m.wall(global_position + Vector3.UP * 1.4, next + Vector3.UP * 1.4 + dir * 1.8)

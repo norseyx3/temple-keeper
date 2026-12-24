@@ -457,7 +457,7 @@ static func tick(f: Fighter, dt: float) -> void:
 	if v.has("burst"):
 		v.burst[1] -= dt
 		if v.burst[1] <= 0.0:
-			v.burst = [v.burst[0] - 1, 0.07]; _throw(f)
+			v.burst = [v.burst[0] - 1, 0.07]; Match.cause = f.hero + "_fire"; _throw(f); Match.cause = f.hero + "_q"
 			if v.burst[0] <= 0: v.erase("burst")
 	match f.hero:
 		"chang_e", "hou_yi":
@@ -496,7 +496,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				v.sun_dive -= dt
 				if v.sun_dive <= 0.0 and not f.grounded and f.velocity.y < 1.0 and not f.has("float"): f.velocity.y = maxf(f.velocity.y - dt * 70.0, -26.0)
 				if v.sun_dive <= 0.0 and f.grounded:
-					v.erase("sun_dive"); Fx.quake(m, f.global_position, 5.0, f.d.color); Fx.wave(f, f.global_position, 5.0, "low", 1.4); m.shaken.emit(f.global_position, 0.5); Sfx.at(m, "quake", f.global_position)
+					v.erase("sun_dive"); Match.cause = "horus_shift"; Fx.quake(m, f.global_position, 5.0, f.d.color); Fx.wave(f, f.global_position, 5.0, "low", 1.4); m.shaken.emit(f.global_position, 0.5); Sfx.at(m, "quake", f.global_position)
 					for t in m.low(f.global_position, 5.0, 1.4, f.team):
 						t.hurt(45.0, f, {"from": f.global_position}); if t is Fighter: t.knock(((t.global_position - f.global_position) * Vector3(1, 0, 1)).normalized() * 5.0 + Vector3.UP * 6.0)
 		"arachne":

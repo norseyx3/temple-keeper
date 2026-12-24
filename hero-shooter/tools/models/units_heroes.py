@@ -260,9 +260,14 @@ def grit(path):   # clumps one shade up or down, so flat colours read as pixel a
             px[x,y]=tuple(min(255,round(a*k)) for a in c[:3])+(255,)
     q=io.BytesIO();im.save(q,"PNG");t["source"]="data:image/png;base64,"+base64.b64encode(q.getvalue()).decode();json.dump(b,open(path,"w"),separators=(",",":"))
 import units_more   # fills the tables above
+import rich,gear    # their builds, bespoke gear and painted pixels
 if __name__=="__main__":
     here=os.path.dirname(os.path.abspath(__file__));out=here+"/../../art/models";bb=here+"/bbmodel";os.makedirs(bb,exist_ok=True);conv.RATE=60.
     P.COL.update(COL);S.U.update(U)
+    tops={}
     for n in sys.argv[1:] or U:
-        now[0]=n
-        p=f"{bb}/{n}.bbmodel";S.build(n,p);P.colour(p,n);grit(p);conv.conv(p,f"{out}/{n}.glb")
+        now[0]=n;p=f"{bb}/{n}.bbmodel";tops[n]=rich.make(n,U,COL,p);conv.conv(p,f"{out}/{n}.glb")
+    f=here+"/../../scripts/heroes.gd";t=open(f).read()   # the game scales a fighter by the top of the skull, so crests and crowns stand clear of it
+    for n,(top,eye) in tops.items():
+        i=t.index('\t"%s": {'%n);j=t.index('"top": ',i);k=t.index(",\n",j);t=t[:j]+'"top": %s, "eye": %s'%(top,eye)+t[k:]
+    open(f,"w").write(t)

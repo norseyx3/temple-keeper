@@ -210,7 +210,8 @@ func attach(match_: Match) -> void:
 	m.feed.connect(_judge)
 	if role != HOST: return
 	m.notice.connect(func(t, team): sure("notice", [t, team]))
-	m.feed.connect(func(k, v, _i): sure("feed", [k, v]))
+	m.feed.connect(func(k, v, how): sure("feed", [k, v, how]))
+	m.risen.connect(func(k, v, how): sure("risen", [k, v, how]))
 	m.ended.connect(func(t): sure("ended", [t]))
 	m.round_won.connect(func(t): sure("round_won", [t]))
 	m.shaken.connect(func(at, p): tell("shaken", [at, p]))
@@ -316,8 +317,9 @@ func _do(a: Array) -> void:
 		"attack": if a[0]: a[0].body.attack(a[1], a[2], a[3]); if a[0] == m.me and m.me.fire_cd <= 0.0: m.me.fire_cd = 0.05
 		"shaken": m.shaken.emit(a[0], a[1])
 		"notice": m.notice.emit(a[0], a[1])
+		"risen": m.risen.emit(a[0], a[1], a[2])
 		"feed":
-			m.feed.emit(a[0], a[1], {})
+			m.feed.emit(a[0], a[1], a[2])
 			if a[1] == m.me: m.me.died.emit(a[0])
 		"ended": m.state = Match.OVER; m.winner = a[0]; m.ended.emit(a[0])
 		"round_won": m.round_won.emit(a[0])

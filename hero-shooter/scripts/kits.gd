@@ -75,11 +75,13 @@ static func melee(f: Fighter) -> void:
 	Sfx.at(f.match_, "swing", f.global_position, -4, 1.15)
 
 static func _jab(f: Fighter) -> void:
+	Match.cause = f.hero + "_melee"
 	_strike(f, JAB)
 	if f.grounded and f.cmd.move.y > 0.5: f.impulse += f.facing() * 3.0   # a step into it
 
 # ---------------------------------------------------------------- primary
 static func fire(f: Fighter, dt: float) -> void:
+	Match.cause = f.hero + "_fire"
 	var w: Dictionary = f.d.fire
 	var m := f.match_
 	if f.hero == "atalanta": _bow(f, dt); return
@@ -205,6 +207,7 @@ static func _strike(f: Fighter, blow = null) -> void:
 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:
+	Match.cause = f.hero + "_" + slot; f.vars["cast"] = slot
 	if f.hero in MoreKits.WHO: return MoreKits.cast(f, slot)
 	var m := f.match_
 	var dir := f.aim_dir()
@@ -520,7 +523,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					if t.global_position.distance_to(f.global_position) < 18.0: t.heal(120.0, f)
 				elif t.fell_at.distance_to(f.global_position) < 18.0 and t.time_dead < 10.0:
 					t.revive(t.fell_at + Vector3.UP * 0.1, t.cmd.yaw); t.hp = t.max_hp * 0.6; t.give("guard", 1.5, 0.7)
-					f.stats.heal += t.hp; m.notice.emit("%s rises again" % t.d.name, t.team); Fx.petals(m, t.center(), f.d.color, 40)
+					f.stats.heal += t.hp; m.risen.emit(f, t, Match.cause); Fx.petals(m, t.center(), f.d.color, 40)
 		# ---- Ah Puch
 		["ah_puch", "alt"]:
 			var t := aimed(f, 30.0, 0.88, f.team)
@@ -564,11 +567,13 @@ static func tick(f: Fighter, dt: float) -> void:
 	if v.has("swing"):
 		v.swing -= dt
 		if v.swing <= 0.0:
-			v.erase("swing")
+			v.erase("swing"); Match.cause = f.hero + "_fire"
 			if f.can_act(): _strike(f)
 	if v.has("ram"):
 		var r: Dictionary = v.ram
 		r.t -= dt
+		if not r.has("by"): r["by"] = f.hero + "_" + v.get("cast", "shift")
+		Match.cause = r.by
 		for t in m.near(f.center() + f.dash_v.normalized() * 0.6, 1.3, f.team, false):
 			if t in r.hit: continue
 			r.hit.append(t)
@@ -585,12 +590,13 @@ static func tick(f: Fighter, dt: float) -> void:
 		var by = f.st.rot[2]
 		v["rot"] = v.get("rot", 0.0) + dt
 		if v.rot >= 0.5 and is_instance_valid(by):
-			v.rot = 0.0; feast(by, f.hurt(7.0, by, {"from": f.global_position, "quiet": true}) * 0.8)
+			v.rot = 0.0; Match.cause = "ah_puch_fire"; feast(by, f.hurt(7.0, by, {"from": f.global_position, "quiet": true}) * 0.8)
+	Match.cause = f.hero + "_q"
 	if f.hero in MoreKits.WHO: MoreKits.tick(f, dt); return
 	match f.hero:
 		"hades":
 			if v.has("chain"):
-				var t = v.chain.who
+				var t = v.chain.who; Match.cause = "hades_alt"
 				v.chain.t -= dt
 				if v.chain.t <= 0.0 or not is_instance_valid(t) or not t.alive or t.global_position.distance_to(f.global_position) > 20.0: v.erase("chain"); return
 				Fx.beam(m, f.muzzle(), t.center(), f.d.color, 0.07); f.heal(t.hurt(28.0 * dt, f, {"quiet": true}) * 1.5, f)
@@ -639,7 +645,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			if v.has("stomp"):
 				v.stomp -= dt
 				if v.stomp <= 0.0 and f.grounded:
-					v.erase("stomp")
+					v.erase("stomp"); Match.cause = "polyphemus_shift"
 					Fx.quake(m, f.global_position, 5.5, Color(0.8, 0.7, 0.5)); Fx.wave(f, f.global_position, 5.5, "low", 1.4); m.shaken.emit(f.global_position, 0.5)
 					Sfx.at(m, "quake", f.global_position)
 					for t in m.low(f.global_position, 5.5, 1.4, f.team):

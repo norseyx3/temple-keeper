@@ -22,7 +22,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 3. **The other fighters.** The fifteen from 23 December are your picks too: Chang'e, Hou Yi, Patroclus, Hephaestus, Ne Zha, Set, Ra, Freya, Loki, Thor, Horus, Khepri, Arachne, Xochipilli and Charon.
 4. **Altar, column and cup.** They are on every map and are plain blocks today. (The training range has no altar.)
 5. **Logo and title background.**
-6. **Ability icons.** The current ones are readable but very simple.
+6. **Ability icons.** The current ones are readable but very simple. They also show who fell to what.
 
 ## Fighters (3D models)
 
@@ -70,7 +70,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
-- One texture, with box or per-face UV. 64x64 pixels for the small fighters and 128x128 for the big four (Zeus, Hades, Poseidon, Polyphemus).
+- One texture, with box or per-face UV. Mine are 192x192 or 256x256, painted at five pixels to the unit. Any size works, and they stay sharp: the game never blurs them.
 - The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.
 
 `body` and `head` groups are good to keep too, but the game doesn't check for them.

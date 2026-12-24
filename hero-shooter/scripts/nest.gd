@@ -57,5 +57,5 @@ func _physics_process(dt: float) -> void:
 	if t and cd <= 0.0 and not match_.remote:
 		cd = 0.42
 		var from := center() + Vector3.UP * 0.4
-		Projectile.launch(owner_, from, (t.chest() - from).normalized(), {"dmg": 12.0, "speed": 34.0, "rad": 0.15, "look": "venom", "life": 0.6})
+		Match.cause = "medusa_e"; Projectile.launch(owner_, from, (t.chest() - from).normalized(), {"dmg": 12.0, "speed": 34.0, "rad": 0.15, "look": "venom", "life": 0.6})
 		Sfx.at(match_, "venom", global_position, -8)

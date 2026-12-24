@@ -12,10 +12,11 @@ var struck: Array = []
 var back := false
 var seen_only := false
 var told := 0
+var cause := ""
 
 static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:
 	var p := Projectile.new()
-	p.o = opts; p.f = who; p.team = who.team
+	p.o = opts; p.f = who; p.team = who.team; p.cause = Match.cause
 	p.vel = dir * opts.speed
 	p.life = opts.get("life", 2.0)
 	# do not let the muzzle poke through a wall
@@ -43,7 +44,7 @@ static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dicti
 static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
 
 func _physics_process(dt: float) -> void:
-	life -= dt
+	life -= dt; Match.cause = cause
 	if seen_only:
 		if life <= 0.0 or not is_instance_valid(f): queue_free(); return
 		vel.y -= o.get("grav", 0.0) * dt

@@ -18,13 +18,15 @@ var turning: Node3D
 var fall := 0.0
 var dir := Vector3.ZERO
 
+var cause := ""
+
 static func make(f: Fighter, what: String, at: Vector3, yaw: float) -> Gadget:
 	var g := Gadget.new(); f.match_.add_child(g); g.setup(f, what, at, yaw)
 	f.match_.things.append(g); Net.track(g, "gadget", [f, what, at, yaw])
 	return g
 
 func setup(f: Fighter, what: String, at: Vector3, yaw: float) -> void:
-	match_ = f.match_; owner_ = f; team = f.team; kind = what
+	cause = Match.cause; match_ = f.match_; owner_ = f; team = f.team; kind = what
 	position = at; rotation.y = yaw
 	if kind == "double":
 		hp = 70.0; life = 6.0; tall = f.d.h; wide = f.d.r; dir = Vector3(-sin(yaw), 0, -cos(yaw))
@@ -63,13 +65,13 @@ func gone() -> void:
 	match_.things.erase(self)
 	if kind == "double":
 		if is_instance_valid(owner_) and not match_.remote:
-			match_.blast(center(), 3.0, 50.0, owner_, {}, 0.6)
+			Match.cause = cause; match_.blast(center(), 3.0, 50.0, owner_, {}, 0.6)
 			Fx.boom(match_, center(), 3.0, Color(0.6, 0.95, 0.5)); Sfx.at(match_, "blink", global_position, 0, 0.8)
 	else: Fx.burst(match_, center(), Color(1, 0.7, 0.35), 20, 4.5); Sfx.at(match_, "clang", global_position)
 	queue_free()
 
 func _physics_process(dt: float) -> void:
-	life -= dt; cd -= dt; over -= dt
+	life -= dt; cd -= dt; over -= dt; Match.cause = cause
 	if life <= 0.0 or not is_instance_valid(owner_) or owner_.hero != ("loki" if kind == "double" else "hephaestus"): gone(); return
 	if kind == "double": _walk(dt); return
 	var t: Fighter = null

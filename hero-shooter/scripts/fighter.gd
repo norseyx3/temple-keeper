@@ -157,7 +157,9 @@ func hurt(amount: float, src = null, info := {}) -> float:
 		src.stats.dmg += done
 		src.gain_faith(done)
 		src.dealt.emit(done, info.get("crit", false), hp <= 0.0, self)
-	if hp <= 0.0: die(src, info)
+	if hp <= 0.0:
+		if src is Fighter: info = info.merged({"cause": Match.cause})
+		die(src, info)
 	return done
 
 func heal(amount: float, src = null) -> float:
