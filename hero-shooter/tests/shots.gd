@@ -143,11 +143,12 @@ func _ready() -> void:
 				mc.me.global_position = Vector3(0, 0.2, 14); var cc := Camera3D.new(); mc.add_child(cc); cc.fov = 55.0; cc.look_at_from_position(Vector3(0.2, 2.1, 7.6), Vector3(0.2, 1.75, 3)); cc.make_current(); main.player.visible = false; main.hud.visible = false
 				await run(0.4, ""); one.cmd.aim_at = two.chest(); one.cmd.pitch = 0.0
 				if a[2] in ["fire", "melee"]: one.cmd.set(a[2], true)
-				elif a[2] == "alt" and one.hero in ["persephone", "charon"]: one.cmd.alt = true
+				elif a[2] == "alt" and one.hero in ["persephone", "charon", "achilles", "horus"]: one.cmd.alt = true
 				else:
 					Kits.cast(one, a[2])
 					if a[2] == "q": one.body.attack(1.0, "ult", 0.3); mc.on_ult(one)
 					else: one.body.gesture(one.hero, a[2])
+				if OS.has_environment("AGON_HIT") and one.vars.has("shield"): await run(0.3, ""); Kits.block(one, 160.0, two.global_position)
 				await run(float(a[3]), ""); cc.make_current(); await wait(2)
 			"high":   # high[:foe] : a rainbow up to a gallery, a cloud, a pillar of wind and the great serpent
 				Settings.mode = "flash"; main.force_map = "yggdrasil"; main.begin("pythia"); await run(0.3, "")

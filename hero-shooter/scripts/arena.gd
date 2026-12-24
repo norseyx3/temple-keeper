@@ -264,7 +264,11 @@ func floor_tex(c: int, r: int) -> String:
 
 func side_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
-	if ch != "#": return theme.low
+	if ch != "#":
+		if theme.low != "gate_marble": return theme.low
+		var o := Vector2i(c, r)   # the high galleries and the stairs up to them are built in courses, like the walls. Bare marble that size looks unfinished
+		while DIR.has(ch) and at(o.x, o.y) == ch: o += DIR[ch]
+		return theme.wall[0] if at(o.x, o.y) == "2" else theme.low
 	match quarter(c, r):
 		1: return ["rock_side", "rock_side_2", "gold_side", "rock_side_3"][v % 4] if v != 2 or v % 3 == 0 else "rock_side"
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
@@ -293,6 +297,38 @@ static func _quad(st: Dictionary, n: String, q: Array, nrm: Array, shade: Array)
 	if (q[1] - q[0]).cross(q[2] - q[0]).dot(nrm[0] + nrm[2]) > 0.0: flip.reverse()   # every face looks outwards
 	for i in flip:
 		st[n].set_normal(nrm[i]); st[n].set_color(Color(shade[i], shade[i], shade[i])); st[n].set_uv(Vector2.ZERO); st[n].add_vertex(q[i])
+
+# the outline of a trim, seen end on: [out from the edge, up from it, which way it faces out, and up]
+const KERB := [[-0.34, -0.12, -1.0, 0.0], [-0.34, 0.09, -1.0, 0.1], [-0.27, 0.16, -0.1, 1.0], [0.0, 0.16, 0.1, 1.0], [0.07, 0.09, 1.0, 0.1], [0.07, -0.24, 1.0, 0.0], [0.0, -0.32, 0.5, -0.8]]
+const LIP := [[-0.42, 0.0, 0.0, 1.0], [-0.42, 0.018, 0.0, 1.0], [0.02, 0.018, 0.1, 1.0], [0.07, -0.01, 0.6, 0.8], [0.1, -0.06, 1.0, 0.1], [0.1, -0.26, 1.0, 0.0], [0.0, -0.36, 0.6, -0.7]]
+static func _trim(st: Dictionary, n: String, line: Array, a: Vector3, b: Vector3, out: Vector3, cut: Array, caps: Array) -> void:   # that outline drawn along the edge from a to b. Only seen, never touched
+	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
+	var at_ := func(j: int, end: int) -> Vector3: return (b if end else a) + out * line[j][0] + Vector3.UP * line[j][1] + along * float(line[j][0]) * float(cut[end]) * (1.0 if end else -1.0)
+	var way := func(j: int) -> Vector3: return (out * line[j][2] + Vector3.UP * line[j][3]).normalized()
+	for j in line.size() - 1:
+		var n0: Vector3 = way.call(j); var n1: Vector3 = way.call(j + 1); var s0 := 1.0 + 0.1 * n0.y; var s1 := 1.0 + 0.1 * n1.y
+		_quad(st, n, [at_.call(j, 0), at_.call(j, 1), at_.call(j + 1, 1), at_.call(j + 1, 0)], [n0, n0, n1, n1], [s0, s0, s1, s1])
+	for end in 2:
+		if not caps[end]: continue
+		var f := along * (1.0 if end else -1.0)
+		for j in range(1, line.size() - 1): _quad(st, n, [at_.call(0, end), at_.call(j, end), at_.call(j + 1, end), at_.call(j + 1, end)], [f, f, f, f], [0.95, 0.95, 0.95, 0.95])
+
+static func _steps(st: Dictionary, n: String, q: Array, up_: Vector2i, dim: Array) -> void:   # a ramp is drawn as a stair. What you walk on is still the slope between its treads, so nobody stumbles
+	var lo := []; var order: Array = {Vector2i(0, -1): [3, 2, 1, 0], Vector2i(0, 1): [0, 1, 2, 3], Vector2i(-1, 0): [1, 2, 3, 0], Vector2i(1, 0): [0, 3, 2, 1]}[up_]   # low left, low right, high right, high left
+	for i in order: lo.append(q[i])
+	var rise: float = lo[3].y - lo[0].y; var many := maxi(1, roundi(rise / 0.2)); var h_ := rise / many; var back := Vector3(-up_.x, 0, -up_.y); var soft := 0.035
+	var dl := [dim[order[0]], dim[order[1]], dim[order[2]], dim[order[3]]]
+	for i in many:
+		var u := float(i) / many; var v := float(i + 1) / many; var l0: Vector3 = lo[0].lerp(lo[3], u); var r0: Vector3 = lo[1].lerp(lo[2], u); var l1: Vector3 = lo[0].lerp(lo[3], v); var r1: Vector3 = lo[1].lerp(lo[2], v)
+		var y_: float = l0.y + h_ * 0.5; var under := y_ - h_ if i else l0.y
+		l0.y = y_; r0.y = y_; l1.y = y_; r1.y = y_
+		var d0 := lerpf(dl[0], dl[3], u); var d1 := lerpf(dl[1], dl[2], u); var lip := Vector3.UP * -soft + back * soft
+		_quad(st, n, [l0, r0, r1, l1], [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [1.06 * d0, 1.06 * d1, 0.88 * d1, 0.88 * d0])
+		var ne := (Vector3.UP + back).normalized(); _quad(st, n, [l0, r0, r0 + lip, l0 + lip], [Vector3.UP, Vector3.UP, ne, ne], [1.15 * d0, 1.15 * d1, 1.1 * d1, 1.1 * d0])
+		var lb := l0 + back * soft; var rb := r0 + back * soft; lb.y = under; rb.y = under
+		_quad(st, n, [l0 + lip, r0 + lip, rb, lb], [back, back, back, back], [1.2 * d0, 1.2 * d1, 1.0 * d1, 1.0 * d0])
+	var tl: Vector3 = lo[3] - Vector3.UP * h_ * 0.5; var tr: Vector3 = lo[2] - Vector3.UP * h_ * 0.5
+	_quad(st, n, [lo[3], lo[2], tr, tl], [back, back, back, back], [0.95, 0.95, 0.75, 0.75])
 
 func _mesh() -> void:
 	var st := {}
@@ -341,7 +377,23 @@ func _mesh() -> void:
 					inn.append(v)
 				var dim := []
 				for i in 4: dim.append(_nook(c, r, i, y[i]))
-				_quad(st, top, inn, [n, n, n, n], dim)
+				var up_: Vector2i = DIR.get(ch, Vector2i.ZERO); var stairs: bool = up_ != Vector2i.ZERO and y.max() - y.min() > 0.15
+				if stairs: _steps(st, top, q, up_, dim)
+				else: _quad(st, top, inn, [n, n, n, n], dim)
+				for k in 4:   # a kerb up the open sides of a stair, and a lip along the edge of anything raised
+					if edge[k] == 0.0 or ch == "#": continue
+					var dv: Vector2i = nb[k][0]
+					if stairs and dv.x * up_.x + dv.y * up_.y != 0: continue
+					if not stairs and (edge[k] < 0.0 or y[0] - maxf(lows[k][0], lows[k][1]) < 0.55): continue
+					var i0: int = nb[k][1]; var i1: int = nb[k][2]
+					if stairs:
+						var foot: bool = y[i0] < y[i1]; var on := at(c + up_.x, r + up_.y) != ch; var under := at(c - up_.x, r - up_.y) != ch
+						_trim(st, "gate_marble", KERB, q[i0], q[i1], nb[k][5], [0.0, 0.0], [under if foot else on, on if foot else under])
+					else:   # two lips that meet at a corner are cut to fit
+						var turns := func(i: int) -> float:
+							var other: int = turn[i][0] if turn[i][1] == k else turn[i][1]
+							return 1.0 if edge[other] > 0.0 and y[0] - maxf(lows[other][0], lows[other][1]) >= 0.55 else 0.0
+						_trim(st, "gate_marble", LIP, q[i0], q[i1], nb[k][5], [turns.call(i0), turns.call(i1)], [false, false])
 				for k in 4:
 					if edge[k] == 0.0: continue
 					var ia: int = nb[k][1]; var ib: int = nb[k][2]; var out: Vector3 = nb[k][5]

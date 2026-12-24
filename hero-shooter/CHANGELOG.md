@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.37.0 (2026-12-24 14:50 UTC): Set in Stone
+- Ramps are drawn as stone stairs with kerbs along their open sides. You still walk on the same smooth slope, so movement is unchanged.
+- High galleries are built in courses of stone like the walls, with a pale lip along the edge that shows where the ledge is. Raised floors and crates have a rim too. All eleven maps get this.
+- Achilles' and Horus' raised shield is a curved shield of light. It was a flat rectangle that did not turn with them. It flares when struck and frays as it runs out.
+
 ## v0.36.0 (2026-12-24 14:32 UTC): Stances
 - Each of the sixteen has a stance of their own in the menus and on the winners' podium. They used to stand to attention.
 - The dummies in the training range come from the polished sixteen. Some were still from the older, blockier set. Any hero can still be put there from the training menu.

@@ -452,11 +452,9 @@ static func _cone(f: Fighter, reach: float, c: Color) -> void:
 
 static func _shield(f: Fighter, on: bool) -> void:   # Achilles' raised shield
 	if off: return
-	var s = f.get_node_or_null("Shield")
-	if on and s == null:
-		s = Node3D.new(); s.name = "Shield"; f.add_child(s)
-		var x := block(Vector3(1.5, 1.7, 0.08), Color(1, 0.8, 0.45)); x.material_override = glow(Look.foe() if f.match_.me and f.team != f.match_.me.team else Color(1, 0.8, 0.45), 0.28); x.position = Vector3(0, 1.15, -0.95); s.add_child(x)
-	if s: s.visible = on and not f.is_player; s.rotation.y = f.cmd.yaw
+	var s: Aegis = f.get_node_or_null("Shield")
+	if s == null: s = Aegis.new(f); f.add_child(s)
+	s.on = on
 
 static func _text(m: Node3D, at: Vector3, t: String, c: Color) -> void:
 	if off or not numbers.is_valid(): return
