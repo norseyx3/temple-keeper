@@ -3010,8 +3010,16 @@ func _process(delta: float) -> void:
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
 	var c := _mouse_cell(mp)
+	# Held units dangle from the hand: they swing behind fast moves and wriggle (v0.4.365).
+	var move := (hit - _hand_last) / maxf(delta, 0.001) if _hand_last != Vector3.INF and hit != Vector3.INF else Vector3.ZERO
+	_hand_last = hit
+	_hand_swing = _hand_swing.lerp(Vector3(clampf(move.z * 0.04, -0.6, 0.6), 0, clampf(-move.x * 0.04, -0.6, 0.6)), minf(1.0, delta * 8.0))
+	var wt := Time.get_ticks_msec() / 1000.0
 	for i in hand.size():
 		hand[i].position = hit + Vector3(0.15 * i, 1.2 + 0.25 * i, 0)
+		if hand[i] is Unit:
+			hand[i].rotation.x = _hand_swing.x + 0.12 * sin(wt * 5.0 + i)
+			hand[i].rotation.z = _hand_swing.z + 0.15 * sin(wt * 6.3 + i * 2.0)
 	if _drag == Drag.PAINT and Input.is_key_pressed(KEY_SHIFT):
 		_drag = Drag.RECT   # Shift at any point turns the drag into a rectangle.
 	if _drag == Drag.PAINT and c != _last_paint:
@@ -4307,6 +4315,8 @@ func _update_torch_lights(delta: float) -> void:
 ## The cursor is the hand of god (v0.4.363): open while empty, a fist while holding something.
 ## art/ui/cursor_hand.png and cursor_grab.png (32x32); Hya's own files replace them.
 var _cursor_grabbing := -1
+var _hand_last := Vector3.INF
+var _hand_swing := Vector3.ZERO
 
 func _update_hand_cursor() -> void:
 	var want := 0 if hand.is_empty() else 1

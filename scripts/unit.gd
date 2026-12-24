@@ -379,6 +379,8 @@ func picked_up() -> void:
 
 func dropped(at: Vector3) -> void:
 	position = at
+	rotation.x = 0.0   # stop dangling (v0.4.365)
+	rotation.z = 0.0
 	set_process(true)
 
 func add_body(color: Color, radius: float, body_height: float) -> MeshInstance3D:
