@@ -435,6 +435,10 @@ func _fall(t: Body) -> void:
 	for o in bodies: if o.alive and o.team == t.team and o.d.get("pair", "") == t.hero: for x in o.d.get("pair_fall", []): status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, o); say("burst", o.pos, o.d.color)
 	if t.d.has("on_fall"): Kits.go(self, t, "", t.d.on_fall)
 
+static func _which(b: Body, a: Dictionary) -> String:   # the key it sits on, so that what flies across is the thing it is named after
+	for s in b.abil: if b.abil[s].get("name", "") == a.get("name", "?"): return s
+	return ""
+
 ## Everything one champion does to another passes through here. Returns false when it was avoided.
 func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee := false) -> bool:
 	if not t.alive: return false
@@ -448,7 +452,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 		for x in a.get("gift", []):
 			status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src); did = true
 			if x[0] == "reborn" and t.has("reborn"): t.st.reborn["via"] = a.get("via", "")
-		if did: say("mend", t.pos, [src.pos, src.id, a.get("heal", 0.0) > 0.0] if src != t and a.get("kind", "") in ["friend", "nova"] and not a.has("speed") else null); snd("heal", t.pos); gain(src, a.get("gain", 4.0))
+		if did: say("mend", t.pos, [src.pos, src.id, a.get("heal", 0.0) > 0.0, _which(src, a)] if src != t and a.get("kind", "") in ["friend", "nova"] and not a.has("speed") else null); snd("heal", t.pos); gain(src, a.get("gain", 4.0))
 		return did
 	var tall: bool = a.get("tall", false) and t.leaping()   # storms reach up to whoever jumps over them
 	if t.untouchable() and not tall: return false

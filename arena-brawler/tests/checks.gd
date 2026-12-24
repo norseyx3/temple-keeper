@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -104,6 +104,12 @@ func _woes() -> void:   # whoever can hold somebody by the feet does it with som
 	for h: String in Woe.HOLDS: ok(h in Heroes.ORDER and Woe.TONES.has(Woe.HOLDS[h]), "%s holds people with something" % h)
 	for w: String in Woe.TONES: var o := Woe._bond(w); ok(o.get_child_count() > 2, "%s has a shape" % w); o.free()
 	for n: String in Woe.HEAD: var o := Woe._sign(n); ok(o.get_child_count() > 0, "%s has a sign" % n); o.free()
+func _gifts() -> void:   # a gift of its own belongs to an ability that sends one across, and there is a shape for it
+	var s := Sim.new("olympus", 1)
+	for k: String in Gifts.OWN:
+		var h := k.get_slice(".", 0); ok(h in Heroes.ORDER, "%s is somebody's" % k); var b: Body = s.add(h, 0); var a: Dictionary = b.abil.get(k.get_slice(".", 1), {})
+		ok(a.get("kind", "") == "friend" and not a.has("speed") and Sim._which(b, a) == k.get_slice(".", 1), "%s goes across to a friend" % k)
+		var o := Gifts.piece(Gifts.OWN[k][0], Color.RED, Color.BLUE); ok(o.get_child_count() > 0, "%s has a shape" % k); o.free()
 func _sweeps() -> void:   # every sweep that has a look of its own is a sweep somebody has, and none that isn't a plain cut is forgotten
 	for k: String in Bursts.SWEEPS: ok(Heroes.DATA.get(k.get_slice(".", 0), {}).get(k.get_slice(".", 1), {}).get("kind", "") == "swing", k + " is no sweep")
 	for h in Heroes.ORDER:

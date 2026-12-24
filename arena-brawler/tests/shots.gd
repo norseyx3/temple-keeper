@@ -53,7 +53,7 @@ func _ready() -> void:
 					var h := rows[n].get_slice(".", 0); var sl := rows[n].get_slice(".", 1); RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; main.set_physics_process(false); seed(4); for b in main.brains: b.stay = true
 					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
 					var me: Body = s.bodies[0]; me.energy = 100; var near := 2.0 if Chains.fights(h) else 4.4; var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
-					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + Vector2(1.2, -2.0); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
+					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + (Vector2(3.0, 0.6) if me.abil[sl].kind == "friend" else Vector2(1.2, -2.0)); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
 					for b in s.bodies: b.was = b.pos
 					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.6, 0)) + Vector3(0, 9.2, 6.2); main.hud.visible = false; main.set_physics_process(false); var c := me.cast_time(sl); var when := [c * 0.6, c + 0.05, c + 0.15, c + 0.3, c + 0.55, c + 0.95]; var got := 0; var step := 0
 					while got < 6 and step < 400:
@@ -206,7 +206,7 @@ func _ready() -> void:
 			"gifts":   # gifts:hero,hero,... : what each healer sends across, eight moments of it from left to right, from above as in a match
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var floor_ := Fx.block(Vector3(60, 0.1, 80), Color("8d8371"), Vector3(0, -0.05, 0)); v.add_child(floor_)
 				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = hs.size() * 2.7; c.position = Vector3(0, 20, 13); c.look_at(Vector3.ZERO); c.make_current(); var wide := 200; var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8); await wait(3)
-				for k in hs.size(): var z := (k - (hs.size() - 1) * 0.5) * 3.22; Gifts.send(v, hs[k], Vector3(-6.0 / 5.0 * hs.size() * 0.45, 1.3, z), Vector3(6.0 / 5.0 * hs.size() * 0.45, 1.1, z))
+				for k in hs.size(): var z := (k - (hs.size() - 1) * 0.5) * 3.22; Gifts.send(v, hs[k].get_slice(".", 0), Vector3(-6.0 / 5.0 * hs.size() * 0.45, 1.3, z), Vector3(6.0 / 5.0 * hs.size() * 0.45, 1.1, z), true, hs[k].get_slice(".", 1) if "." in hs[k] else "")
 				for k in 8:
 					await wait(4); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(200, 0, 400, 450), Vector2i((k % 4) * 400, k / 4 * 450))
 				strip.save_png("%s/%02d_gifts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue

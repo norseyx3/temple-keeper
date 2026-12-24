@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.74.0 (2026-12-24 23:20 UTC): Gifts
+- Gifts to a friend look like what the ability is called. Hecate throws keys, Baba Yaga rolls a ball of thread, Ra gives an ankh, Morana a wreath, Tu'er Shen sends hearts, Horus the eye, Charon his lamp, Khepri a scarab, Hephaestus cogs, Zurvan an hourglass, Geshtinanna the good jar. Before, each champion threw the same thing for every one of their gifts.
+- A single gift hangs over whoever got it for a moment, facing you, so you can see what you were given.
+
 ## v0.73.1 (2026-12-24 23:06 UTC): Nothing there to hit
 - Whoever can't be touched for a moment now looks it: they turn see-through and their own stuff whirls where they stood. Ne Zha is petals, Zeus swan's feathers, Ah Puch bones and Mephisto flames. Before, Camazotz's Hang in the Dark, Ne Zha's Lotus Body and Mephisto's Borrowed Cloak showed almost nothing.
 - When Quetzalcoatl, Khione or Charon makes a friend untouchable, it is their feathers, snow or mist that whirls.
