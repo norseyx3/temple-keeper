@@ -15,6 +15,8 @@ var walk := 0.0
 var flash_t := -1.0
 var tint := {}
 var dead := false
+var falling: Topple
+var struck_from := Vector3.ZERO   # which way the last blow drove them
 var friendly := true
 signal acted(kind: String, secs: float, hit_at: float)
 static var EASE: Curve = _ease()
@@ -159,7 +161,7 @@ func set_rim(c: Color, thick := 1.0) -> void:
 	rim = ShaderMaterial.new()
 	rim.shader = rim_shader
 	rim.set_shader_parameter("col", c); rim.set_shader_parameter("w", 0.04 * thick)
-	for x in edges: x.material_override = rim; x.visible = true
+	for x in edges: x.material_override = rim; x.visible = not dead
 
 func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
 	rim.set_shader_parameter("thin", on)
@@ -170,7 +172,7 @@ func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades,
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	own = on
 	for m in meshes: m.visible = not on
-	for x in edges: x.visible = not on and rim != null
+	for x in edges: x.visible = not on and rim != null and not dead
 
 func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through walls
 	for m in mats:
@@ -257,6 +259,7 @@ func flinch(from: Vector3, hard: float) -> void:
 	if dead or Fx.off or who == null: return
 	var d := (global_position - from).rotated(Vector3.UP, -rotation.y); d.y = 0.0
 	if d.length() < 0.1: return
+	struck_from = d.normalized().rotated(Vector3.UP, rotation.y) * clampf(hard / 40.0, 0.5, 1.6)
 	d = d.normalized() * clampf(hard / 40.0, 0.3, 1.6)
 	bump.v[0] = clampf(bump.v[0] + d.z * 6.5, -11.0, 11.0); bump.v[1] = clampf(bump.v[1] - d.x * 6.5, -11.0, 11.0)
 	if hard > 45.0: bump.v[2] -= 1.6; twist = clampf(twist + d.x * 0.5, -0.6, 0.6)   # a heavy blow turns the shoulders and buckles the knees
@@ -268,6 +271,7 @@ func arrive() -> void:   # a fighter steps in: turning into place out of a flash
 	Sfx.at(who.match_, "chime", who.global_position, -14, 1.3)
 
 func _process(dt: float) -> void:
+	if dead and falling and visible and is_instance_valid(who): falling.run(dt); return
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
 	if who.has("stone") or who.has("stun"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
@@ -431,18 +435,14 @@ func _tints() -> void:
 func die(push: Vector3) -> void:
 	dead = true
 	tint.clear(); _tints()
-	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO; root.position = Vector3.ZERO; flip = 0.0
-	ap.play(clip("die"), 0.12, 1.3)
-	var tw := create_tween()
-	tw.tween_property(self, "position", Vector3(push.x, 0, push.z).limit_length(3.0) * 0.3, 0.5).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(1.6)
-	tw.tween_property(self, "scale", Vector3(1, 0.02, 1), 0.4)
-	tw.tween_callback(func(): visible = false)
-	set_meta("tw", tw)
+	tree.active = false; ap.stop(true); root.scale = full; root.position = Vector3.ZERO; flip = 0.0; position = Vector3.ZERO
+	if shell: shell.visible = false
+	if Fx.off or who == null: visible = false; return
+	falling = Topple.new(self, push + struck_from * 2.0)
 
 func revive() -> void:
-	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
-	dead = false; visible = true; scale = Vector3.ONE; position = Vector3.ZERO
+	if falling: falling.undo(); falling = null
+	root.transform = Transform3D(Basis.from_scale(full), Vector3.ZERO); dead = false; first_person(own); visible = true; scale = Vector3.ONE; position = Vector3.ZERO
 	ap.stop(); flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Hands.Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw
 	feet = rotation.y; fresh = true; _rest(); arrive()

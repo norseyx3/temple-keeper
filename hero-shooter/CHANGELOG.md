@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.32.0 (2026-12-24 13:34 UTC): How They Fall
+- Fighters fall the way the blow sends them, with loose arms and legs, and let go of their weapon. They used to topple backwards like a plank, whoever hit them.
+- The fallen lose their red or blue outline at once, so nobody shoots at a body.
+- Nobody falls into a wall any more: they go down where there is room.
+- After two seconds they sink away in a few motes of their own colour, instead of being pressed flat.
+
 ## v0.31.0 (2026-12-24 13:24 UTC): Light in the Hand
 - Shots leave the hand or staff with a small blink of light, for you and for everyone you watch.
 - Nine more thrown things have proper shapes: Zeus' bolts, Persephone's thorns, Horus' feathers, Hun Batz' chisels and ink, Ah Puch's rot, Khepri's little suns, Hyacinthus' sun disc and the bronze sentry's embers.

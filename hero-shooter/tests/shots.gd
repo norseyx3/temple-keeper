@@ -67,6 +67,19 @@ func _ready() -> void:
 				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
 				print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
 				await run(float(a[4]), ""); await wait(2)
+			"falls":   # falls:hero:front|back|side : nine moments of someone being struck down
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
+				var mf: Match = main.m; mf.state = Match.PLAY; mf.open = true
+				for o in mf.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var foe9: Fighter = mf.foes(0)[0]; if foe9.hero != a[1]: mf.swap(foe9, a[1])
+				for o in mf.fighters: if o != foe9 and o != mf.me: o.global_position = Vector3(0, 0.3, 26)
+				mf.me.global_position = Vector3(0, 0.2, 14); main.player.visible = false; main.hud.visible = false; foe9.global_position = Vector3(0, 0.4, 3); foe9.cmd.yaw = PI * 0.5
+				var c9 := Camera3D.new(); mf.add_child(c9); c9.fov = 42.0; c9.look_at_from_position(Vector3(0, 3.2, 8.6), Vector3(0, 1.0, 3)); c9.make_current(); await run(0.5, "")
+				foe9.hurt(9999.0, mf.me, {"from": foe9.global_position + {"front": Vector3(-3, 1, 0), "back": Vector3(3, 1, 0), "side": Vector3(0, 1, 3)}[a[2]]}); var st8 := Image.create(1440, 810, false, Image.FORMAT_RGB8)
+				for ii in 9:
+					await run([0.06, 0.12, 0.12, 0.14, 0.16, 0.25, 0.9, 0.55, 0.3][ii], ""); c9.make_current(); await wait(2)
+					var i8 := get_viewport().get_texture().get_image(); i8.convert(Image.FORMAT_RGB8); i8.resize(480, 270, Image.INTERPOLATE_BILINEAR); st8.blit_rect(i8, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
+				st8.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"moves":   # moves:hero:run|back|side|jump|slide : eight moments side by side, seen from the side
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
 				var mv: Match = main.m; mv.state = Match.PLAY; mv.open = true

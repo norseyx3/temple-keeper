@@ -71,7 +71,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - A group called `weapon` inside the arm that holds it: the left arm for Atalanta, Thelxi and Hou Yi, the right arm for everyone else. Medusa has none.
 - For Camazotz and Horus, groups `wing_right` and `wing_left` inside `body`: their animations fold, spread and beat them. Khepri's wing cases and Freya's cloak use the same names. Chang'e and Ne Zha have a `ribbon` group, Arachne an `abdomen`, Charon a `boat`, Set a `tail`.
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
-- Four animations the game can't do without: `loop_idle`, `loop_walk`, `attack`, `die`.
+- Three animations the game can't do without: `loop_idle`, `loop_walk`, `attack`. It makes the fall itself when a fighter goes down, from the groups above plus `head` and `body`; `die` is only checked for.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
 - Colours either as one texture (any size, shown smooth) or as vertex colours. Claude's sixteen use vertex colours and need no texture. If you use vertex colours, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
 - `shin_right` and `shin_left` inside the legs, if you want knees. The game bends them by itself.
