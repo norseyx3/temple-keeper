@@ -96,7 +96,7 @@ func siege() -> void:   # two altars in order, thirds that stay, sides that chan
 	while m.point == 0 and m.unlock > 1.0: put.call(z, a.points[0]); await ticks(1)
 	ok("siege: the first altar falls, and the attackers move up", m.point == 1 and m.wins[0] == 1 and a.spawn_point(0, 0, 1).distance_to(a.room_mid[1]) < 8.0)
 	z.global_position = a.room_mid[1]; m.unlock = 0.1; await ticks(20); ok("siege: out of time, the sides change", m.state == Match.BREAK)
-	m.clock = 99.0; await ticks(3); ok("siege: now the others attack", m.attack == 1 and m.point == 0 and m.fighters[2].global_position.z > 40.0)
+	m.clock = 99.0; await ticks(3); ok("siege: now the others attack", m.attack == 1 and m.point == 0 and m.fighters[2].global_position.distance_to(a.room_mid[2]) < 8.0)
 	m.clock = 99.0; await ticks(3); z = m.fighters[2]; m.fighters[0].global_position = a.room_mid[0]; m.fighters[1].global_position = a.room_mid[0]
 	while m.point == 0 and m.unlock > 1.0: put.call(z, a.points[0]); await ticks(1)
 	ok("siege: level, and it goes on", m.state == Match.PLAY and m.wins == [1, 1])
@@ -131,22 +131,22 @@ func tech() -> void:   # keeping speed, and flinging out of dashes and swings
 	m.queue_free(); await ticks(2); await gaps()
 
 func gaps() -> void:   # the side way into the Black Road: three gaps a plain jump falls short of and a hop with speed clears
-	OS.set_environment("ON_MAP", "black_road"); var m := await stage([["atalanta", 0], ["zeus", 1]]); m.state = Match.PLAY; m.open = true; var f := m.fighters[0]; m.fighters[1].global_position = m.arena.pos(23, 3, 0.2)
+	OS.set_environment("ON_MAP", "black_road"); var m := await stage([["atalanta", 0], ["zeus", 1]]); m.state = Match.PLAY; m.open = true; var f := m.fighters[0]; m.fighters[1].global_position = m.arena.pos(18, 12, 0.2)
 	for who in ["atalanta", "zeus", "hades"]:
 		f.become(who); f.human = true
 		for way in ["walk", "bhop"]:
-			if not f.alive: f.revive(m.arena.pos(40, 78, 0.1), 0.0)
-			f.cmd = Cmd.new(); f.cmd.yaw = 0.0; f.velocity = Vector3.ZERO; f.global_position = m.arena.pos(40, 77.4, 0.1); await ticks(20); f.cmd.move = Vector2(0, 1); var over := 0
-			for i in 420:
-				var z := f.global_position.z; var edge := false
-				f.cmd.slide = false
-				for r in [74, 67, 60]:
-					edge = edge or (z < m.arena.pos(0, r).z - 0.95 and z > m.arena.pos(0, r).z - 1.4)
-					if way == "bhop" and z < m.arena.pos(0, r).z - 0.3 and z > m.arena.pos(0, r).z - 1.4: f.cmd.slide = true
+			if not f.alive: f.revive(m.arena.pos(19, 70, 0.1), 0.0)
+			f.cmd = Cmd.new(); f.cmd.yaw = -PI * 0.5; f.velocity = Vector3.ZERO; f.global_position = m.arena.pos(19, 70, 0.1); await ticks(20); f.cmd.move = Vector2(0, 1); var over := 0
+			for i in 560:
+				var x := f.global_position.x; var edge := false; f.cmd.slide = false
+				for c in [22, 29, 36]:
+					var on := x - m.arena.pos(c, 0).x
+					edge = edge or on > 0.95 and on < 1.4
+					if way == "bhop" and on > 0.3 and on < 1.4: f.cmd.slide = true
 				f.cmd.jump = edge and f.grounded; await ticks(1)
 				if not f.alive: break
-				if z < m.arena.pos(0, 56.3).z: over = 1; break
-			ok("%s over the gaps, %s: %s" % [who, way, "across" if over else "fell"], (over == 1) == (way == "bhop"))
+				if x > m.arena.pos(41, 0).x: over = 1; break
+			ok("%s over the gaps, %s: %s %.1f" % [who, way, "across" if over else "fell at", f.footing.x - m.arena.pos(22, 0).x], (over == 1) == (way == "bhop"))
 	m.queue_free(); await ticks(2)
 
 func pairs() -> void:   # what the newer fighters do to and with others

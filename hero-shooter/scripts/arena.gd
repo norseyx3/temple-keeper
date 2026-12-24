@@ -245,7 +245,12 @@ func _edging(c: int, r: int) -> bool:   # a border of the second stone runs alon
 	for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]: if at(c + o[0], r + o[1]) in ["#", "p", "1", "A"]: return true
 	return false
 
+func _hall(c: int, r: int, out := 0) -> bool:   # inside the great house, if this map has one
+	if not info.has("hall"): return false
+	var k: Array = info.hall; return c >= k[0] - out and c <= k[2] + out and r >= k[1] - out and r <= k[3] + out
+
 func floor_tex(c: int, r: int) -> String:
+	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3"] else "hall_floor"
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
 	if info.has("marks") and ch in [".", ","]: return "room_prison_fill" if ch == "." else "room_treasury"
@@ -278,6 +283,7 @@ func floor_tex(c: int, r: int) -> String:
 	return "gate_marble" if _edging(c, r) else "room_statue_fill"
 
 func side_tex(c: int, r: int) -> String:
+	if _hall(c, r, 1) and at(c, r) in ["#", "2", "3"]: return "hall_side"
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
 	if ch != "#":
 		if theme.low != "gate_marble": return theme.low
@@ -354,6 +360,7 @@ void fragment(){ vec2 p = w.xz * 0.16; float a = n(p + vec2(TIME * 0.10, TIME * 
 func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if n.begins_with("deep"): var d := ShaderMaterial.new(); d.shader = Fx._shader("deep", DEEP); d.set_shader_parameter("col", info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]); return d
 	if n.begins_with("rim"): var e := StandardMaterial3D.new(); var rc: Color = info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]; e.albedo_color = rc.lightened(0.15); e.emission_enabled = true; e.emission = rc; e.emission_energy_multiplier = 0.55; e.roughness = 0.6; return e   # the lip of a chasm glows, so you know where not to step
+	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", Color(1.12, 0.66, 0.58)), "hall_floor": mat("room_treasury", Color(0.50, 0.38, 0.36)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
 	var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 	if n.begins_with("water"):
 		var wc := Color(theme.water if n == "water" else (info.rivers[int(n.trim_prefix("water"))] if info.has("rivers") else info.flows[int(n.trim_prefix("water"))][1]))
@@ -577,7 +584,7 @@ func _props() -> void:
 		var beam := Fx.pillar(); n.add_child(beam)
 		flames.append({"ring": ring, "fire": fire, "lamp": lamp, "beam": beam})
 		light(i, -1, false)
-	if info.has("maw"): _maw(pos(info.maw[0], info.maw[1]), info.maw[2])
+	if info.has("maw"): _maw(pos(info.maw[0], info.maw[1]), info.maw[2], deg_to_rad(info.maw[3]))
 	if not info.has("marks"): _make_gates()
 	_dress()
 	if info.has("marks"):   # the training ground: no altar, but distances
@@ -598,11 +605,11 @@ func _tree() -> void:   # the world ash stands over the middle altar on four gre
 	_put("ash", Vector3.ZERO)
 
 const JADE := Color(0.42, 1.0, 0.68)
-func _maw(p: Vector3, k: float) -> void:   # you walk into Xibalba between its teeth. The upper jaw stops shots and flyers, the way below is clear
-	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(6.4, 5.2, 4.2) * k; cs.shape = bx; cs.position = p + Vector3.UP * 6.9 * k; body.add_child(cs)
+func _maw(p: Vector3, k: float, way: float) -> void:   # you walk into Xibalba between its teeth. The upper jaw stops shots and flyers, the way below is clear
+	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(6.4, 5.2, 4.2) * k; cs.shape = bx; cs.position = p + Vector3.UP * 6.9 * k; cs.rotation.y = way; body.add_child(cs)
 	if Fx.off: return
-	_put("jaguar", p, 0.0, k)
-	add_child(Fx.block(Vector3(3.4 * k, 0.06, 7.5 * k), Color(0.24, 0.12, 0.12), p + Vector3(0, 0.03, 0)))   # the tongue
+	_put("jaguar", p, way, k)
+	add_child(Fx.block(Vector3(3.4 * k, 0.06, 7.5 * k), Color(0.24, 0.12, 0.12), p + Vector3(0, 0.03, 0))); get_child(-1).rotation.y = way   # the tongue
 	var l := OmniLight3D.new(); l.position = p + Vector3(0, 3.4 * k, 0); l.omni_range = 11.0 * k; l.light_energy = 1.7; l.light_color = Color(1, 0.45, 0.35); add_child(l)
 
 func _houses() -> void:   # blocks that stand by themselves become houses of the lords: a stepped roof with a comb, and a dark door on each long side
@@ -630,6 +637,18 @@ func _houses() -> void:   # blocks that stand by themselves become houses of the
 				add_child(Fx.block(Vector3(2.0, 3.3, 2.0) * along, Color(0.05, 0.035, 0.06), base + Vector3.UP * 1.65 - out * 0.05))
 				add_child(Fx.block(Vector3(2.4, 0.22, 2.4) * along, JADE, base + Vector3.UP * 3.7 + out * 0.02, true))
 
+func _great_house() -> void:   # open rafters over the lords' own hall, with green fire hanging from them
+	var k: Array = info.hall; var a := pos(k[0], k[1]); var b := pos(k[2], k[3]); var mid := (a + b) * 0.5; var red := Color(0.7, 0.26, 0.24)
+	for i in 6:
+		var x := lerpf(a.x, b.x, (i + 0.5) / 6.0)
+		_solid(Round.box(Vector3(1.1, 1.3, b.z - a.z + 5.0), 0.2), "gate_marble", Vector3(x, tall + 2.4, mid.z), red)
+		if i in [1, 4]:
+			for z in [a.z + 9.0, b.z - 9.0]:
+				add_child(Fx.block(Vector3(0.09, 3.2, 0.09), Color(0.3, 0.24, 0.2), Vector3(x, tall + 0.3, z))); _solid(Round.turned([[0.12, -0.5], [0.8, -0.1], [0.95, 0.2], [0.8, 0.22]]), "gate_marble", Vector3(x, tall - 1.5, z), Color(0.75, 0.6, 0.3))
+				var f := Fx.fire(); Fx.fire_col(f, JADE); f.position = Vector3(x, tall - 1.35, z); f.scale = Vector3.ONE * 1.6; add_child(f)
+				var l := OmniLight3D.new(); l.position = Vector3(x, tall - 1.6, z); l.omni_range = 17.0; l.light_energy = 1.8; l.light_color = Color(1.0, 0.72, 0.5); add_child(l)
+	for z in [a.z + 5.0, mid.z, b.z - 5.0]: _solid(Round.box(Vector3(b.x - a.x + 5.0, 0.8, 0.8), 0.2), "gate_marble", Vector3(mid.x, tall + 3.4, z), red.lightened(0.1))
+
 func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' pyramid at the far end, the four coloured roads, and what lives in the rivers
 	var rock := Color(0.16, 0.155, 0.165); var from := pos(0, 0).z
 	for k in 8:   # the pyramid
@@ -646,9 +665,10 @@ func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' p
 		if i % 5 == 0 and _put("crystal", Vector3(x + w * 0.5, 44.0 - long * 0.5, z), r0.randf() * TAU, 1.5): get_child(-1).rotation.x = PI * 0.8
 	var road := [Color(0.9, 0.88, 0.82), Color(0.75, 0.62, 0.2), Color(0.09, 0.08, 0.1), Color(0.6, 0.12, 0.12)]   # white, yellow, black, red: the black one is the way
 	for k in 4:
-		var x: float = pos(info.roads[0][k], 0).x; var long := 10.0 if k != 2 else 17.0
+		var x: float = pos(info.roads[0][k], 0).x; var long := 6.0 if k != 2 else 9.0
 		var strip := Fx.block(Vector3(1.7, 0.05, long), road[k].lerp(Color(0.4, 0.38, 0.42), 0.35), Vector3(x, 0.03, pos(0, info.roads[1]).z - long * 0.5)); add_child(strip)
 	_houses()
+	if info.has("hall"): _great_house()
 	var torches := 0; var last := Vector2i(-9, -9)
 	for r in rows:
 		for c in cols:

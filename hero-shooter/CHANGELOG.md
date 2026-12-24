@@ -1,5 +1,17 @@
 # Agon changelog
 
+## v0.53.0 (2026-12-24 20:51 UTC): Round the Corner
+- The Black Road turns corners now. From the crossroads you go north over the first chasm, east through the jaguar's mouth, across the council place, north up a long street over the river of blood, and west into the last house.
+- The two points are different fights. The council place is an open plaza with its altar off to one side behind a house. The House of the Lords is a red hall under open rafters, with the altar on the bare floor between balconies, and it can be entered from the street in the east or up the short road from the south.
+- The bunny hop flank now runs along the south from the crossroads into the council place.
+- All five King of the Hill maps are about two and a half times as large, with a third level of high ground, more cover and their own chasms.
+- The Broken Court: a stair to a high ledge on one side, broken ground over the drop on the other, two pits near the altar.
+- The Ball Court: stands down both sides with perches, and a sunken way beside them that takes bunny hops.
+- Asphodel: the altar is an island in a dark moat with four bridges. A hop with speed clears the moat anywhere.
+- The Hall of Two Truths: the outer lanes run along open cliffs.
+- The Moon Palace: islands over nothing. Everyone falls slowly here, so a plain jump goes twice as far.
+- The edges of every chasm glow in the colour of their map.
+
 ## v0.52.0 (2026-12-24 20:41 UTC): The Long Black Road
 - The Black Road is rebuilt about three times as large: 80 by 200 metres instead of 50 by 114.
 - Two chasms cross it, one glowing with embers and one with blood, and there are two pits beside the last altar. Fall in or be knocked in and you are out. Whoever hurt you last gets the credit. Their edges glow so you can see where not to step.
