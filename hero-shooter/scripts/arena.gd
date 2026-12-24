@@ -4,7 +4,8 @@ extends Node3D
 const T := 2.0                    # metres per letter
 const WALL := 6.4
 const TEAM_COL := [Color(0.35, 0.62, 1.0), Color(1.0, 0.45, 0.35)]
-const LEVEL := {"1": 0.9, "2": 3.0, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
+const PIT := -16.0                 # how deep a chasm is drawn. Nobody gets to the bottom
+const LEVEL := {"_": PIT, "1": 0.9, "2": 3.0, "b": 1.15, "B": 4.15, "~": -0.35, "#": WALL}
 const POINT_R := 6.0
 
 var match_: Match
@@ -24,6 +25,7 @@ var flames: Array = []            # per point: {disc, fire, light}
 var night := false
 var info: Dictionary
 var theme: Dictionary
+var has_pits := false
 var pull := 1.0                   # how hard the ground draws you
 var h := {}                       # cell -> corner heights [nw, ne, se, sw]
 static var tex_cache := {}
@@ -34,7 +36,7 @@ func build(m: Match, which: String) -> void:
 	info = Maps.ALL[id]
 	look = info.get("theme", "olympus"); theme = Maps.THEMES.get(info.get("theme", "olympus"))
 	g = Maps.grid(id); pull = info.get("pull", 1.0)
-	rows = g.size(); cols = g[0].size()
+	rows = g.size(); cols = g[0].size(); has_pits = g.any(func(l): return "_" in l)
 	for r in rows:
 		for c in cols: h[Vector2i(c, r)] = _corners(c, r)
 	_scan()
@@ -172,6 +174,10 @@ func is_water(p: Vector3) -> bool:
 	var c := cell(p)
 	return at(c.x, c.y) == "~"
 
+func pit(p: Vector3) -> bool:   # nothing underfoot here
+	var c := cell(p)
+	return at(c.x, c.y) == "_"
+
 func spring(p: Vector3) -> bool:   # standing on one of the springs that throw you up
 	var c := cell(p)
 	return at(c.x, c.y) == "J" and p.y < 0.5
@@ -231,12 +237,16 @@ func ward(c: int, r: int) -> int:   # which altar's ground this is, in the order
 
 func point_name(i: int) -> String: return info.names[i] if info.has("names") else "The altar"
 
+func _edging(c: int, r: int) -> bool:   # a border of the second stone runs along the walls and round the altars, as a mason would lay it
+	for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]: if at(c + o[0], r + o[1]) in ["#", "p", "1", "A"]: return true
+	return false
+
 func floor_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9
 	if info.has("marks") and ch in [".", ","]: return "room_prison_fill" if ch == "." else "room_treasury"
 	if info.has("theme"):
-		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("room_barracks_fill" if v > 1 else "gate_marble")
+		if info.theme == "olympus" and ch == ".": return "room_prison_fill" if (r > 12 and r < rows - 13) else ("gate_marble" if _edging(c, r) else "room_barracks_fill")
 		if info.theme == "olympus" and ch == "," and (c + r) % 4 == 0 and c % 2 == 0: return "zeus_floor" if r > rows / 2 else "poseidon_floor"
 		if info.has("rivers") and ch in [".", ","]:   # dark stone along the banks, pale marble between the rivers
 			for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]: if at(c + o[0], r + o[1]) == "~": return "gate_marble"
@@ -245,7 +255,7 @@ func floor_tex(c: int, r: int) -> String:
 		if ch in ["1", "A"]: ch = "p"
 		if DIR.has(ch): ch = "ramp"
 		var l: Array = theme.get(ch, theme["."])
-		return l[(v * 5 + c) % l.size()]
+		return l[-1] if ch == "." and _edging(c, r) else l[0]
 	match ch:
 		"p", "A":
 			if ch == "A" and q == -1: return "room_shrine"
@@ -256,11 +266,11 @@ func floor_tex(c: int, r: int) -> String:
 		",": return "room_treasury"
 	if DIR.has(ch): return "gate_marble"
 	match q:
-		0: return "room_range_fill" if v == 40 else ("dirt" if v < 3 else "room_grove_fill" if v == 3 else "dirt_2")
-		1: return "rock_top" if v < 5 else "rock_top_2"
-		2: return "room_prison_fill" if v < 7 else "rock_top_3"
-		3: return "poseidon_floor" if v == 0 else "room_statue_fill"
-	return "room_statue_fill" if v < 6 else "gate_marble"
+		0: return "room_grove_fill" if _edging(c, r) else "dirt"   # grass grows where nobody treads
+		1: return "rock_top_2" if _edging(c, r) else "rock_top"
+		2: return "rock_top_3" if _edging(c, r) else "room_prison_fill"
+		3: return "poseidon_floor" if _edging(c, r) else "room_statue_fill"
+	return "gate_marble" if _edging(c, r) else "room_statue_fill"
 
 func side_tex(c: int, r: int) -> String:
 	var ch := at(c, r); var v := absi(c * 5 + r * 11 + c * r) % 11
@@ -351,6 +361,7 @@ func _mesh() -> void:
 			var q := [p + Vector3(-e, y[0], -e), p + Vector3(e, y[1], -e), p + Vector3(e, y[2], e), p + Vector3(-e, y[3], e)]
 			var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 			var n: Vector3 = (q[3] - q[0]).cross(q[1] - q[0]).normalized()
+			if ch == "_": continue   # nothing there at all
 			if ch == "~":
 				add.call("dirt", q, uv, n, 0.55)
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
@@ -543,6 +554,7 @@ func _props() -> void:
 		flames.append({"ring": ring, "fire": fire, "lamp": lamp, "beam": beam})
 		light(i, -1, false)
 	if info.has("maw"): _maw(pos(info.maw[0], info.maw[1]))
+	if not info.has("marks"): _make_gates()
 	_dress()
 	if info.has("marks"):   # the training ground: no altar, but distances
 		for f in flames: for k in ["ring", "fire", "lamp", "beam"]: f[k].queue_free()
@@ -724,6 +736,32 @@ func _dress() -> void:   # small things that make each place itself; none of the
 				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.6; add_child(f)
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.0; l.omni_range = 9.0; l.light_energy = 1.3; l.light_color = Color(0.5, 1, 0.65) if q != 1 else Color(1, 0.6, 0.35); add_child(l)
 
+var gates: Array = []             # per room: {body, sheets, shut}
+const GATE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform float up = 1.0;
+void fragment(){ vec2 p = vec2(UV.x * 3.0, UV.y * 4.0); float bars = smoothstep(0.86, 0.97, abs(fract(p.x) * 2.0 - 1.0)) + smoothstep(0.92, 0.99, abs(fract(p.y) * 2.0 - 1.0)) * 0.7;
+ float run = 0.5 + 0.5 * sin(p.y * 5.0 + TIME * 2.0 + sin(p.x * 3.0) * 1.2); float edge = smoothstep(0.25, 0.0, UV.y) + smoothstep(0.8, 1.0, UV.y);
+ ALBEDO = mix(col.rgb, vec3(1.0), clamp(bars * 0.5, 0.0, 1.0)); ALPHA = clamp(0.10 + 0.08 * run + bars * 0.42 + edge * 0.3, 0.0, 0.8) * step(UV.y, up); }"   # a grille of light: you see the field through it, and it sinks away when the horn sounds
+func _make_gates() -> void:
+	for k in spawns.size():
+		var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var sheets := []
+		for p: Vector3 in spawns[k]:
+			for d: Vector2i in DIR.values():
+				var c := cell(p) + d
+				if at(c.x, c.y) in ["S", "#"]: continue
+				var bx := BoxShape3D.new(); bx.size = Vector3(T, 9, 0.3) if d.x == 0 else Vector3(0.3, 9, T); var cs := CollisionShape3D.new(); cs.shape = bx; cs.position = p + Vector3(d.x, 0, d.y) * T * 0.5 + Vector3.UP * 4.5; body.add_child(cs)
+				if Fx.off: continue
+				var q := QuadMesh.new(); q.size = Vector2(T, 4.4); var mi := MeshInstance3D.new(); mi.mesh = q; var m := ShaderMaterial.new(); m.shader = Fx._shader("gate", GATE); m.set_shader_parameter("col", Color(1, 0.82, 0.45)); mi.material_override = m
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.position = p + Vector3(d.x, 0, d.y) * T * 0.5 + Vector3.UP * 2.2; mi.rotation.y = 0.0 if d.x == 0 else PI * 0.5; add_child(mi); sheets.append(mi)
+		gates.append({"body": body, "sheets": sheets, "shut": true, "up": 1.0})
+func _gates(dt: float) -> void:
+	for k in gates.size():
+		var gate: Dictionary = gates[k]
+		var shut := match_.state == Match.READY and match_.mode != "range" and (match_.mode != "siege" or k == room_for(match_.attack, match_.point))
+		if shut != gate.shut: gate.shut = shut; gate.body.collision_layer = 1 if shut else 0
+		var up := move_toward(gate.up, float(shut), dt * 1.6)
+		if up != gate.up: gate.up = up; for s in gate.sheets: s.visible = up > 0.0; s.material_override.set_shader_parameter("up", up)
+
 func light(i: int, team: int, lit: bool) -> void:
 	Net.sure("light", [match_.point, i, team, lit])
 	if flames.is_empty(): return
@@ -776,6 +814,7 @@ static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky an
 	we.environment = env; on.add_child(we)
 
 func _physics_process(dt: float) -> void:
+	_gates(dt)
 	for k in packs:
 		if k.cd > 0.0:
 			k.cd -= dt

@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.51.0 (2026-12-24 20:31 UTC): Quick Hands
+- You can attack and use every ability in spawn while you wait. Nobody can be hurt or pushed before the horn.
+- The way out of spawn is closed by a gate of light you can see through. It sinks away when the horn sounds.
+- Crouch: hold Ctrl while standing or walking. You are lower, slower and harder to hit. Ctrl at a run still slides, and a slide that runs out ends in a crouch if you keep holding.
+- Every thrown attack flies about one and a half to two times faster, abilities too. Lobs keep their arc and get there sooner.
+- Shots have a bright core and a streak of light behind them in their own colour, tinted red when a foe threw them, so you can follow yours and see theirs coming.
+- Hits on walls and fighters flash larger and throw more sparks, and a miss can be heard striking the wall.
+- Friends who stand right in front of you fade out whole, so they no longer block your aim.
+- Floors have a clean border of a second stone along walls and around altars instead of scattered odd tiles.
+- Ground that is not there at all now exists for maps to use: fall in and you are out, and whoever hurt you last gets the credit. Bots keep away from edges. The first map with chasms comes next.
+
 ## v0.50.0 (2026-12-24 20:07 UTC): Kindled
 - Healing is easy to see: green crosses rise off whoever is being healed, by any ability. When a friend heals you, the edges of the screen glow softly green.
 - The green healing numbers stay beside the friend you heal, even when you look elsewhere. Damage numbers stay with their target too.

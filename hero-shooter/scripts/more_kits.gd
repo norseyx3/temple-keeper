@@ -92,7 +92,7 @@ static func fire(f: Fighter, dt: float) -> void:
 		if f.hero == "ne_zha":
 			f.vars["thrusts"] = f.vars.get("thrusts", 0) + 1
 			var n := 3 if f.vars.ult_t > 0.0 else (1 if f.vars.thrusts % 3 == 0 else 0)
-			for i in n: Projectile.launch(f, f.muzzle(), f.aim_dir().rotated(Vector3.UP, deg_to_rad(5.0 * (i - (n - 1) * 0.5))), {"dmg": 24.0 if n == 1 else 16.0, "speed": 34.0, "rad": 0.3, "look": "flame", "life": 0.5})
+			for i in n: Projectile.launch(f, f.muzzle(), f.aim_dir().rotated(Vector3.UP, deg_to_rad(5.0 * (i - (n - 1) * 0.5))), {"dmg": 24.0 if n == 1 else 16.0, "speed": 52.7, "rad": 0.3, "look": "flame", "life": 0.32})
 		return
 	if not f.use_ammo(): return
 	var quick: float = {"patroclus": 0.62, "horus": 0.7}.get(f.hero, 1.0) if f.vars.ult_t > 0.0 else 1.0
@@ -171,7 +171,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			var cuts := {}
 			for z in mine:
 				var at: Vector3 = z.global_position + Vector3.UP * 0.9
-				var p := Projectile.launch(f, at, (f.chest() - at).normalized(), {"dmg": 24.0, "speed": 34.0, "rad": 0.42, "look": "moon", "spin": 18.0, "life": 3.0, "pierce": true, "back": 0.0, "free": true, "on_pass": func(t):
+				var p := Projectile.launch(f, at, (f.chest() - at).normalized(), {"dmg": 24.0, "speed": 52.7, "rad": 0.42, "look": "moon", "spin": 18.0, "life": 1.94, "pierce": true, "back": 0.0, "free": true, "on_pass": func(t):
 					cuts[t] = cuts.get(t, 0) + 1
 					if cuts[t] == 3 and t is Fighter: t.give("root", 1.3); Fx.ring(m, t.global_position, 1.6, f.d.color)})
 				p.turn(); z.queue_free()
@@ -249,12 +249,12 @@ static func cast(f: Fighter, slot: String) -> bool:
 			_burn(f, at, 7.0, 6.0, 32.0, 0.4, "column", 5.0)
 		# ---- Ne Zha
 		["ne_zha", "alt"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 42.0, "speed": 36.0, "rad": 0.5, "look": "hoop", "spin": 14.0, "life": 3.0, "pierce": true, "back": 0.5, "on_pass": func(t): if t is Fighter: t.give("slow", 1.2, 0.35)})
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 42.0, "speed": 55.8, "rad": 0.5, "look": "hoop", "spin": 14.0, "life": 1.94, "pierce": true, "back": 0.32, "on_pass": func(t): if t is Fighter: t.give("slow", 1.2, 0.35)})
 			Sfx.at(m, "discus", here, 0, 0.8)
 		["ne_zha", "shift"]:
 			f.give("haste", 2.5, 0.7); f.drop("slow"); f.drop("root"); Fx.trail(f, 2.4, Color(1, 0.6, 0.25)); Sfx.at(m, "charge", here, 0, 1.4)
 		["ne_zha", "e"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 38.0, "speed": 42.0, "rad": 0.4, "look": "sash", "life": 0.45, "on_hit": func(t: Fighter, _p): t.give("root", 1.4); Fx.beam(m, f.muzzle(), t.center(), Color(0.95, 0.25, 0.3), 0.12, 0.5)})
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 38.0, "speed": 65.1, "rad": 0.4, "look": "sash", "life": 0.29, "on_hit": func(t: Fighter, _p): t.give("root", 1.4); Fx.beam(m, f.muzzle(), t.center(), Color(0.95, 0.25, 0.3), 0.12, 0.5)})
 			Sfx.at(m, "swing", here, 2, 0.8)
 		["ne_zha", "q"]:
 			f.vars.ult_t = 7.0; f.give("haste", 7.0, 0.35); f.give("guard", 7.0, 0.3); f.give("fury", 7.0, 1.35)
@@ -304,7 +304,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["freya", "alt"]:
 			for i in 5:
 				var a := TAU * i / 5.0
-				Projectile.launch(f, f.muzzle(), (dir + f.right() * cos(a) * 0.35 + Vector3.UP * (sin(a) * 0.3 + 0.12)).normalized(), {"dmg": 17.0, "speed": 24.0, "rad": 0.25, "look": "spark", "homing": 7.0, "seek": 0.4, "life": 1.8})
+				Projectile.launch(f, f.muzzle(), (dir + f.right() * cos(a) * 0.35 + Vector3.UP * (sin(a) * 0.3 + 0.12)).normalized(), {"dmg": 17.0, "speed": 37.2, "rad": 0.25, "look": "spark", "homing": 10.8, "seek": 0.4, "life": 1.16})
 			Sfx.at(m, "chime", here, 0, 1.5)
 		["freya", "shift"]:
 			f.velocity = go * 8.0 + Vector3.UP * 10.0; f.grounded = false; f.give("float", 2.2); f.give("haste", 2.2, 0.4); Fx.trail(f, 1.8, Color(0.85, 0.78, 0.65)); Sfx.at(m, "wind", here)
@@ -327,14 +327,14 @@ static func cast(f: Fighter, slot: String) -> bool:
 				Fx.burst(m, f.center(), f.d.color, 20, 4.0); Fx.burst(m, two.center(), f.d.color, 20, 4.0); Fx.beam(m, f.center(), two.center(), f.d.color, 0.06, 0.2)
 				two.global_position = here; f.global_position = at; f.velocity = Vector3.ZERO; f.dash_t = -1.0; f.reset_physics_interpolation(); Sfx.at(m, "blink", at, 0, 1.3)
 			else:
-				for i in 3: Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(4.0 * (i - 1))), {"dmg": 26.0, "speed": 50.0, "rad": 0.16, "look": "knife", "life": 0.6, "crit": 1.5})
+				for i in 3: Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(4.0 * (i - 1))), {"dmg": 26.0, "speed": 77.5, "rad": 0.16, "look": "knife", "life": 0.39, "crit": 1.5})
 				Sfx.at(m, "chisel", here, -2)
 		["loki", "q"]:
 			for a in [-1.0, -0.35, 0.35, 1.0]: _double(f, f.cmd.yaw + a)
 			f.vars.ult_t = 6.0; f.give("hidden", 2.5); f.give("haste", 6.0, 0.3); f.give("fury", 6.0, 1.6); Fx.burst(m, f.center(), f.d.color, 50, 5.0); Sfx.at(m, "blink", here, 4, 0.8)
 		# ---- Thor
 		["thor", "alt"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 52.0, "speed": 38.0, "rad": 0.45, "look": "hammer", "spin": 16.0, "life": 3.0, "pierce": true, "back": 0.5, "on_pass": func(t): Fx.spark(m, t.center(), Color(0.7, 0.9, 1)); if t is Fighter: t.give("slow", 0.8, 0.25)})
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 52.0, "speed": 58.9, "rad": 0.45, "look": "hammer", "spin": 16.0, "life": 1.94, "pierce": true, "back": 0.32, "on_pass": func(t): Fx.spark(m, t.center(), Color(0.7, 0.9, 1)); if t is Fighter: t.give("slow", 0.8, 0.25)})
 			Sfx.at(m, "swing_big", here, 0, 0.8)
 		["thor", "shift"]:
 			var d := look; d.y = clampf(d.y, -0.3, 0.7)
@@ -400,7 +400,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["xochipilli", "shift"]:
 			f.give("guard", 1.3, 0.75); f.give("haste", 1.3, 0.5); f.drop("root"); f.drop("slow"); f.body.dance = 1.2; Fx.petals(m, f.center(), f.d.color, 24); Sfx.at(m, "bells", here, 0, 1.3)
 		["xochipilli", "e"]:
-			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 25.0, "rad": 0.3, "grav": 14.0, "look": "spore", "spin": 5.0, "on_land": func(at: Vector3):
+			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 32.5, "rad": 0.3, "grav": 23.7, "look": "spore", "spin": 5.0, "on_land": func(at: Vector3):
 				Fx.boom(m, at, 3.8, Color(0.85, 0.55, 0.95)); Fx.petals(m, at, Color(0.85, 0.55, 0.95), 30); Sfx.at(m, "bloom", at, 0, 0.7)
 				for t in m.near(at + Vector3.UP * 0.2, 3.8, f.team): t.hurt(32.0, f, {"from": at}); if t is Fighter: t.give("ink", 3.5); t.give("slow", 1.6, 0.35)})
 		["xochipilli", "q"]:
@@ -479,7 +479,7 @@ static func tick(f: Fighter, dt: float) -> void:
 						for k in 3 if i % 3 == 0 else 0:
 							for j in 3:
 								var d := f.aim_dir().rotated(Vector3.UP, deg_to_rad((j - 1) * 7.0 + (i / 3.0 - 1.0) * 3.0)).rotated(f.right(), deg_to_rad((k - 1) * 4.0))
-								if k == 0: Projectile.launch(f, f.muzzle(), d, {"dmg": 62.0, "speed": 44.0, "rad": 0.4, "look": "moon", "spin": 14.0, "life": 0.9, "pierce": false, "on_land": func(at): petal(f, at), "on_end": func(at): petal(f, at)})
+								if k == 0: Projectile.launch(f, f.muzzle(), d, {"dmg": 62.0, "speed": 68.2, "rad": 0.4, "look": "moon", "spin": 14.0, "life": 0.58, "pierce": false, "on_land": func(at): petal(f, at), "on_end": func(at): petal(f, at)})
 						if i % 3 == 0: Sfx.at(m, "discus", f.global_position, 0, 1.4)
 						if i >= 6: v.erase("rain")
 					else:

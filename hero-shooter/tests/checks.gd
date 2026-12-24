@@ -121,6 +121,10 @@ func tech() -> void:   # keeping speed, and flinging out of dashes and swings
 	ok("a slide: %.1f m/s, %.1f m tall of %.1f" % [flat.call(), f.tall(), h0], flat.call() > f.speed() * 1.35 and f.tall() < h0 * 0.7)
 	f.cmd.jump = true; await ticks(20); ok("a jump out of it keeps the speed: %.1f" % flat.call(), flat.call() > f.speed() * 1.3 and not f.sliding())
 	await ready_.call(); f.cmd.move = Vector2(0, 1); await ticks(15); f.cmd.slide = true; await ticks(80); ok("a slide ends by itself: %.1f" % flat.call(), not f.sliding() and flat.call() < f.speed() + 0.3)
+	await ready_.call(); f.cmd.slide = true; await ticks(30); f.cmd.move = Vector2(0, 1); await ticks(40); ok("a crouch: %.1f m/s, %.2f m tall of %.1f" % [flat.call(), f.tall(), h0], f.crouch and not f.sliding() and flat.call() < f.d.speed * 0.6 and flat.call() > 2.0 and f.tall() < h0 * 0.8)
+	f.cmd.slide = false; await ticks(20); ok("and up again", not f.crouch and flat.call() > f.d.speed * 0.9)
+	m.state = Match.READY; m.clock = 0.0; f.global_position = m.arena.spawn_point(0, 0, 0); await ticks(10); f.ammo = 9; f.fire_cd = 0.0; f.cmd.fire = true; await ticks(3); f.cmd.fire = false
+	ok("shots fly before the gates open", f.ammo < 9); f.cmd = Cmd.new(); f.cmd.move = Vector2(0, 1); m.clock = -5.0; await ticks(200); ok("but nobody gets out", m.arena.in_spawn(f.global_position, 0)); m.state = Match.PLAY
 	f.become("achilles"); f.human = true; await ready_.call(); var wall := m.wall(f.center() + Vector3(0, 3, 0), f.center() + Vector3(60, 3, 0)); f.global_position = Vector3(wall.position.x - f.d.r - 0.15, 2.0, f.global_position.z); await ticks(50); f.cmd.jump = true; await ticks(12); f.cmd.jump = false; await ticks(2); f.cmd.jump = true; await ticks(2)
 	ok("a kick off the wall: %.1f, up %.1f" % [f.velocity.x, f.velocity.y], f.velocity.x < -3.0 and f.velocity.y > 5.0); f.cmd.jump = false; await ticks(2); f.cmd.jump = true; await ticks(2); ok("only once", f.kicks == 1)
 	f.human = false; await ready_.call(); f.dash(Vector3(0, 0, -28), 0.3); f.give("stun", 1.0); f.cmd.jump = true; var n0 := f.flings; await ticks(5); ok("nobody flings out of being thrown", f.flings == n0)

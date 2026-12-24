@@ -50,7 +50,7 @@ uniform float w = 0.04;
 void vertex(){ vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec4 c = PROJECTION_MATRIX * v; vec4 far = PROJECTION_MATRIX * (v - vec4(0.0, 0.0, 0.45, 0.0)); c.z = far.z / far.w * c.w;   // pushed back, so only the outer edge shows and not every joint
  vec3 n = normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); vec2 o = normalize(n.xy + vec2(0.0001)); c.xy += o * w * clamp(c.w * 0.11, 0.3, 4.5) * vec2(PROJECTION_MATRIX[0][0], PROJECTION_MATRIX[1][1]) ; POSITION = c; VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 uniform bool thin = false;
-void fragment(){ if (thin && -VERTEX.z < 2.9) discard; ALBEDO = col.rgb; }"
+void fragment(){ if (thin) discard; ALBEDO = col.rgb; }"
 static var rim_shader: Shader
 
 func setup(model: String, height: float, top: float) -> void:
@@ -170,11 +170,24 @@ func set_rim(c: Color, thick := 1.0) -> void:
 	rim.set_shader_parameter("col", c); rim.set_shader_parameter("w", 0.04 * thick)
 	for x in edges: x.material_override = rim; x.visible = not dead
 
-func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
-	rim.set_shader_parameter("thin", on)
+var thins := false                # a friend: gives way when they stand right before your eyes
+var clear := 1.0                  # 1 solid, 0 gone
+func thin_out(on: bool) -> void:
+	thins = on
+	if not on: _clear(1.0)
+
+func _clear(k: float) -> void:   # the whole body alike. Fading by the distance of each spot left hands and eyebrows hanging in the air
+	if k == clear: return
+	clear = k; if rim: rim.set_shader_parameter("thin", k < 0.7)
 	for m in mats:
-		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER if on else BaseMaterial3D.DISTANCE_FADE_DISABLED
-		m.distance_fade_min_distance = 2.2; m.distance_fade_max_distance = 2.5
+		m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER if k < 1.0 else BaseMaterial3D.DISTANCE_FADE_DISABLED
+		m.distance_fade_min_distance = -500.0 * k if k > 0.0 else 900.0; m.distance_fade_max_distance = 500.0 * (1.0 - k) + 1.0 if k > 0.0 else 901.0
+
+func _give_way(dt: float) -> void:
+	var eye := get_viewport().get_camera_3d(); if eye == null or own: return
+	var at := eye.global_position; var on := who.get_global_transform_interpolated().origin
+	var far: float = Vector3(at.x - on.x, maxf(0.0, maxf(on.y - at.y, at.y - on.y - who.d.h)), at.z - on.z).length() - who.d.r
+	_clear(move_toward(clear, 0.0 if far < (0.95 if clear > 0.5 else 1.3) else 1.0, dt * 7.0))
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	own = on
@@ -280,6 +293,7 @@ func arrive() -> void:   # a fighter steps in: turning into place out of a flash
 func _process(dt: float) -> void:
 	if dead and falling and visible and is_instance_valid(who): falling.run(dt); return
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
+	if thins: _give_way(dt)
 	if who.has("stone") or who.has("stun"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
@@ -325,6 +339,7 @@ func _process(dt: float) -> void:
 	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
+	crouched = move_toward(lerpf(crouched, float(f.crouch), soft.call(15.0)), float(f.crouch), dt * 0.3)
 	_knees(dt)
 	if who: _ward(dt)
 	_gestures(dt)
@@ -363,11 +378,12 @@ func _process(dt: float) -> void:
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	root.basis = Basis.from_euler(Vector3(lean.x + bump.x[0] * 0.35, 0, lean.z + bump.x[1] * 0.35)) * Basis(Vector3.UP, hips + spin - (1.0 - come) * (1.0 - come) * 4.0)
+	if crouched > 0.01 and flip <= 0.0: root.basis = Basis(Vector3.RIGHT, -0.16 * crouched) * root.basis
 	low = lerpf(low, 1.0 if f.sliding() else 0.0, soft.call(16.0))
 	if low > 0.01:   # leaning back into a slide, feet first
 		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, -0.4 * f.d.h * low)
 		if f.sliding() and randf() < dt * 18.0: Fx._dust(who.match_, who.global_position, 0.7, 2)
-	elif lowered: root.position = Vector3.ZERO
+	elif lowered or crouched > 0.0: root.position = Vector3(0, -f.d.h * CROUCH * crouched, 0)
 	lowered = low > 0.01
 	if flip > 0.0:   # head over heels, round the middle of the body
 		flip = maxf(0.0, flip - dt / 0.6); var turn := Basis(Vector3.RIGHT, -TAU * smoothstep(0.0, 1.0, 1.0 - flip)); var mid: Vector3 = Vector3.UP * f.d.h * 0.5
@@ -397,15 +413,17 @@ func _ward(dt: float) -> void:   # so everyone sees who has a ward, and when it 
 	var mat := shell.material_override as ShaderMaterial; var power: float = move_toward(float(mat.get_shader_parameter("power") if mat.get_shader_parameter("power") != null else 0.0), 0.35 + 0.65 * clampf(w / 150.0, 0, 1) if w > 0.0 else 0.0, dt * 4.0)
 	mat.set_shader_parameter("power", power); mat.set_shader_parameter("hit", struck); shell.visible = power > 0.01 and not own
 
+const CROUCH := 0.2                  # how far the hips sink, in body heights
+var crouched := 0.0
 func _knees(dt: float) -> void:   # a leg swinging forward folds, so the foot clears the ground; in the air both tuck up; a landing sinks into them
-	var sink := clampf(-bump.x[2], 0.0, 0.28)
+	var sink := clampf(-bump.x[2], 0.0, 0.28); var bend := crouched * (0.5 if who.hero in ROBED else 1.02)
 	for k in knees:
 		if who.hero in ROBED: (k[0] as Node3D).quaternion = Quaternion.IDENTITY.slerp((k[0] as Node3D).quaternion, 0.42)   # short steps under a long robe
 		var at: float = (k[0] as Node3D).quaternion.get_euler().x; var speed := (at - float(k[2])) / maxf(dt, 0.001); k[2] = at
 		var want := clampf(speed * 0.2, 0.0, 1.15) * walk + 0.08 + aloft * (0.85 if k == knees[0] else 0.5) + sink * 3.0
 		if who.hero in ROBED: want *= 0.3
 		k[3] = lerpf(k[3], want, 1.0 - exp(-dt * 20.0))
-		(k[1] as Node3D).rotation.x = -k[3]; (k[0] as Node3D).quaternion = Quaternion(Vector3.RIGHT, k[3] * 0.42) * (k[0] as Node3D).quaternion
+		var fold: float = k[3] * 0.42 + bend; (k[1] as Node3D).rotation.x = -k[3] - bend * 1.85; (k[0] as Node3D).quaternion = Quaternion(Vector3.RIGHT, fold) * (k[0] as Node3D).quaternion
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion

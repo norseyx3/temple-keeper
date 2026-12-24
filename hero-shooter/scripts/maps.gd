@@ -355,7 +355,7 @@ const KOTH := ["court", "ball_court", "asphodel", "two_truths", "moon"]   # one 
 const SIEGE := ["black_road"]
 static func of(mode: String) -> Array: return {"koth": KOTH, "siege": SIEGE}.get(mode, FLASH)
 
-## How each letter looks. Lists are picked from at random, so repeat a name to see it more often.
+## How each letter looks. For floors the first name is the ground and the last its border along walls and altars; for walls one is picked at random, so repeat a name to see it more often.
 const THEMES := {
 	"olympus": {".": ["room_prison_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["zeus_wall_side", "zeus_wall_side", "zeus_wall_side_2", "zeus_wall_side_3", "zeus_wall_side_4", "zeus_wall_side_5"], "top": "zeus_wall_top", "low": "gate_marble", "water": Color(1, 1, 1), "statues": ["zeus", "hades"]},
 	"xibalba": {".": ["room_prison_fill", "room_prison_fill", "room_prison_fill", "rock_top_3"], ",": ["dirt"], "2": ["gate_marble", "gate_marble", "rock_top_3"], "ramp": ["room_prison_fill"], "p": ["room_barracks_fill"], "wall": ["rock_side_4", "rock_side_3", "rock_side_2", "rock_side"], "top": "rock_top_3", "low": "gate_marble", "water": Color(0.85, 0.2, 0.2), "statues": ["ah_puch", "hun_batz"]},

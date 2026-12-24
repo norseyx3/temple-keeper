@@ -391,7 +391,7 @@ func _snap() -> PackedByteArray:
 	for f in m.fighters:
 		var mask := 0
 		for i in STATUS.size(): if f.has(STATUS[i]): mask |= 1 << i
-		s.put_u8(Heroes.ORDER.find(f.hero)); s.put_u8(int(f.alive) | int(f.grounded) << 1 | int(f.vars.get("blocking", false)) << 2 | int(f.sliding()) << 3)
+		s.put_u8(Heroes.ORDER.find(f.hero)); s.put_u8(int(f.alive) | int(f.grounded) << 1 | int(f.vars.get("blocking", false)) << 2 | int(f.sliding()) << 3 | int(f.crouch) << 4)
 		_v3(s, f.global_position); s.put_half(f.cmd.yaw); s.put_half(f.cmd.pitch); _h3(s, f.velocity)
 		s.put_u16(int(ceilf(f.hp * 10.0))); s.put_u16(int(f.ward * 10.0)); s.put_u32(mask); s.put_half(f.respawn_in); s.put_u8(int(f.faith))
 	return s.data_array
@@ -447,7 +447,7 @@ func _read(b: PackedByteArray) -> int:   # where everybody is and how the match 
 		f.respawn_in = s.get_half(); var faith := s.get_u8()
 		if hp < f.hp - 1.0 and f.alive: f.body.flash()
 		f.hp = hp; f.ward = ward
-		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0; f.slide_t = 0.3 if bits & 8 else -1.0
+		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0; f.slide_t = 0.3 if bits & 8 else -1.0; f.crouch = bits & 16 != 0
 		var alive := bits & 1 != 0
 		if alive and not f.alive:
 			f.revive(pos, m.arena.yaw_to(pos, m.altar_at())); f.hp = hp

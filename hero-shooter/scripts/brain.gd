@@ -206,11 +206,13 @@ func _steer(dt: float) -> void:
 		dir = dir.normalized()
 		# do not strafe off the path into a wall
 		if m.wall(f.global_position + Vector3.UP * 0.7, f.global_position + Vector3.UP * 0.7 + dir * 1.1): strafe = -strafe if strafe != 0.0 else 1.0
+		dir = _edge(dir)
 		c.move = Vector2(dir.dot(f.right()), dir.dot(f.facing()))
 		if f.global_position.distance_to(last_at) < dt * 1.0: stuck += dt
 		else: stuck = maxf(0.0, stuck - dt * 2.0)
 		if stuck > 0.5: c.jump = true; repath = 0.0
 		if stuck > 1.6: stuck = 0.0; post = Vector3.ZERO; strafe = -strafe
+	_over(c)
 	if (f.d.has("fly") or f.has("float")) and is_instance_valid(foe) and foe.alive and not (on_alt and m.on[f.team] <= 1):   # fight from the air, unless the altar needs him
 		var low := m.wall(f.global_position + Vector3.UP * 0.3, f.global_position + Vector3.DOWN * 4.0) != {}
 		if low or not f.grounded and f.velocity.y < -1.0: c.jump = true
@@ -219,6 +221,37 @@ func _steer(dt: float) -> void:
 	if slide_for <= 0.0 and lvl > 0 and f.grounded and f.since_hurt < 0.5 and c.move.y > 0.7 and rng.randf() < dt * 0.9: slide_for = 0.7   # under fire on the run: go low
 	c.slide = slide_for > 0.0
 	last_at = f.global_position
+
+func _edge(dir: Vector3) -> Vector3:   # nobody walks off a cliff in the middle of a fight
+	if not m.arena.has_pits: return dir
+	var at := f.global_position; var far := 0.9 + Vector2(f.velocity.x, f.velocity.z).length() * 0.1
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4, 2.3, -2.3, PI]:
+		var way_ := dir.rotated(Vector3.UP, turn)
+		if not m.arena.pit(at + way_ * 0.7) and not m.arena.pit(at + way_ * far): 
+			if turn != 0.0: strafe = -strafe; f.cmd.jump = false
+			return way_
+	return Vector3.ZERO
+
+func _over(c: Cmd) -> void:   # thrown out over the dark: back to the nearest ground, with whatever helps
+	if not m.arena.has_pits: return
+	if f.grounded:
+		if c.jump and m.arena.pit(f.global_position + Vector3(f.velocity.x, 0, f.velocity.z) * 0.6): c.jump = false
+		return
+	if not m.arena.pit(f.global_position + Vector3(f.velocity.x, 0, f.velocity.z) * 0.15): return
+	var best := Vector3.INF; var here := m.arena.cell(f.global_position)
+	for y in range(-4, 5): for x in range(-4, 5):
+		if m.arena.at(here.x + x, here.y + y) in ["_", "#"]: continue
+		var p := m.arena.pos(here.x + x, here.y + y)
+		if best == Vector3.INF or p.distance_to(f.global_position * Vector3(1, 0, 1)) < best.distance_to(f.global_position * Vector3(1, 0, 1)): best = p
+	if best == Vector3.INF: best = f.footing
+	var to := ((best - f.global_position) * Vector3(1, 0, 1)).normalized()
+	c.move = Vector2(to.dot(f.right()), to.dot(f.facing())); c.jump = f.d.has("fly") or f.has("float") or f.d.has("climb") or not c.jump
+	if lvl > 0 and f.velocity.y < -1.0 and f.facing().dot(to) > 0.5: c.shift = true
+
+func _gap_ahead() -> bool:   # would a dash end in the dark?
+	if not m.arena.has_pits: return false
+	for r: float in [4.0, 7.0, 10.0]: if m.arena.pit(f.global_position + f.facing() * r): return true
+	return false
 
 func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind: walk round the foe instead of into its face
 	var face := (foe.facing() * Vector3(1, 0, 1)).normalized()
@@ -265,6 +298,7 @@ func _mends() -> bool:   # does this healer need to look at friends to heal them
 	return f.hero in ["ah_puch", "khepri", "arachne"] and f.cds.alt <= 0.0
 
 func _press(k: String) -> void:
+	if k == "shift" and _gap_ahead(): return
 	if tap.get(k, 0.0) <= 0.0 and rng.randf() < SKILL[lvl]: f.cmd.set(k, true)
 	if tap.get(k, 0.0) <= 0.0: tap[k] = 0.35 + rng.randf() * 0.4
 
@@ -366,7 +400,7 @@ func _fight(dt: float) -> void:
 			if full:
 				var fallen := 0
 				for o in m.fighters:
-					if o.team == f.team and not o.alive and o.time_dead < 8.0 and o.fell_at.distance_to(f.global_position) < 17.0: fallen += 1
+					if o.team == f.team and not o.alive and o.time_dead < 8.0 and o.footing.distance_to(f.global_position) < 17.0: fallen += 1
 				if fallen >= 2 or (fallen >= 1 and (m.friends(f.team).size() <= 3 or m.overtime)): _press("q")
 		"ah_puch":
 			if hurt_friend: _press("alt")

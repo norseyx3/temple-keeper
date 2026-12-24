@@ -110,10 +110,10 @@ func _ready() -> void:
 				for o in mv.fighters: if o != one2 and o != mv.me: o.global_position = Vector3(0, 0.3, 26)
 				mv.me.global_position = Vector3(0, 0.2, 14); main.player.visible = false; main.hud.visible = false; one2.global_position = Vector3(-4, 0.4, 3); one2.cmd.yaw = -PI * 0.5
 				var cm := Camera3D.new(); mv.add_child(cm); cm.fov = 40.0; cm.make_current(); await run(0.4, "")
-				one2.cmd.move = {"back": Vector2(0, -1), "side": Vector2(1, 0)}.get(a[2], Vector2(0, 1)); var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8)
+				one2.cmd.slide = a[2] == "crouch"; await run(0.4, ""); one2.cmd.move = {"back": Vector2(0, -1), "side": Vector2(1, 0)}.get(a[2], Vector2(0, 1)); var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8)
 				await run(0.35 if a[2] in ["jump", "slide"] else 0.5, "")
 				if a[2] == "jump": one2.cmd.jump = true
-				if a[2] == "slide": one2.cmd.slide = true
+				if a[2] in ["slide", "crouch"]: one2.cmd.slide = true
 				for ii in 8:
 					await run(0.1 if a[2] in ["jump", "slide"] else 0.067, ""); var foot: Vector3 = one2.get_global_transform_interpolated().origin; if a[2] == "jump": foot.y = 0.4
 					cm.look_at_from_position(foot + Vector3(0, 1.5, 7.0), foot + Vector3(0, 1.15 + 0.5 * float(a[2] == "jump"), 0)); cm.make_current(); await wait(2)
@@ -126,6 +126,20 @@ func _ready() -> void:
 					if ii == 5: Input.action_release(a[2])
 					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9.resize(480, 270, Image.INTERPOLATE_BILINEAR); st9.blit_rect(i9, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
 				st9.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"flight":   # flight:hero:hero : each hero's shot in the air, a row each: three moments of your own, then three of a foe's that flies past you
+				var sf := Image.create(1920, 180 * (a.size() - 1), false, Image.FORMAT_RGB8); Settings.mode = "koth"; main.force_map = "court"
+				for r in range(1, a.size()):
+					main.begin(a[r]); await run(1.0, ""); var mf: Match = main.m; mf.state = Match.PLAY; mf.open = true; var by: Fighter = mf.foes(0)[0]; by.become(a[r]); mf.paint(by); mf.me.global_position = mf.arena.points[0] + Vector3(4, 0.2, 14)
+					main.player.yaw = 0.0; mf.me.cmd.yaw = 0.0; await run(0.2, "")
+					for o in mf.fighters: for b in o.get_children(): if b is Brain: b.free()
+					var fw3: Vector3 = -main.player.cam.global_basis.z; fw3.y = 0.0; fw3 = fw3.normalized(); by.global_position = mf.me.global_position + fw3 * 15.0 + fw3.cross(Vector3.UP) * -3.0; by.reset_physics_interpolation()
+					for side3 in 2:
+						if side3 == 0: Input.action_press("fire"); await run(0.72 if a[r] == "atalanta" else 0.02, ""); Input.action_release("fire")
+						else: await run(1.0, ""); by.cmd.aim_at = mf.me.head_pos() + fw3.cross(Vector3.UP) * -1.0; var v3: Vector3 = by.cmd.aim_at - by.muzzle(); by.cmd.yaw = atan2(-v3.x, -v3.z); by.cmd.fire = true; await run(0.72 if a[r] == "atalanta" else 0.03, ""); by.cmd.fire = false
+						for ii in 3:
+							for z in 3: await get_tree().physics_frame
+							await RenderingServer.frame_post_draw; var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9 = i9.get_region(Rect2i(400, 225, 800, 450)); i9.resize(320, 180); sf.blit_rect(i9, Rect2i(0, 0, 320, 180), Vector2i((side3 * 3 + ii) * 320, (r - 1) * 180))
+				sf.save_png("%s/%02d_flight_strip.png" % [out, i])
 			"hits":   # hits:hero:metres:step : the same, with a foe in front of you
 				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var sh := Image.create(1440, 810, false, Image.FORMAT_RGB8); var foe_: Fighter = main.m.foes(0)[0]
 				for b in foe_.get_children(): if b is Brain: b.free()
@@ -144,6 +158,12 @@ func _ready() -> void:
 				var fw: Vector3 = -main.player.cam.global_basis.z; fw.y = 0.0; fr2.global_position = mt.me.global_position + fw.normalized() * 5.0; fr2.reset_physics_interpolation(); fr2.hp = fr2.max_hp * 0.3; mt.me.hp = mt.me.max_hp * 0.4
 				for ii in 5: fr2.heal(30.0, mt.me); mt.me.hp = 80.0; mt.me.heal(40.0, fr2); await run(0.21, "")
 				await wait(2)
+			"crowd":   # crowd:hero:metres... : friends side by side, each a little closer
+				Settings.mode = "koth"; main.force_map = "court"; main.begin(a[1]); await run(0.5, ""); var mw: Match = main.m; var fw2: Vector3 = -main.player.cam.global_basis.z; fw2.y = 0.0; fw2 = fw2.normalized(); var side2 := fw2.cross(Vector3.UP); var ii2 := 0
+				for o in mw.fighters: for b in o.get_children(): if b is Brain: b.free()
+				for o in mw.friends(0).filter(func(o): return o != mw.me).slice(0, a.size() - 2):
+					o.global_position = mw.me.global_position + (fw2 + side2 * (ii2 - 1) * 0.55).normalized() * float(a[2 + ii2]); o.cmd.yaw = PI; o.reset_physics_interpolation(); ii2 += 1
+				await run(0.4, ""); await wait(2)
 			"stutter":   # the longest picture while everything is used for the first time
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await wait(30); var ms2: Match = main.m; ms2.state = Match.PLAY; ms2.open = true
 				var usual := 0; var worst := 0

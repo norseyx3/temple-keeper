@@ -55,6 +55,9 @@ var dash_t := -1.0                   # below nought: how long ago it ended
 var slide_t := -1.0                  # seconds of slide left; below nought: how long ago it ended
 var flings := 0
 var slides := 0
+var footing := Vector3.ZERO           # the last solid ground I stood on
+var last_how := ""                   # what a foe last hurt me with
+var crouch := false                 # down on my haunches: slower, quieter, and less of me to hit
 var kicks := 0
 var hops := 0                        # landings jumped out of at speed
 var in_water := false
@@ -99,7 +102,7 @@ func become(id: String) -> void:   # also used to change hero mid-match
 func chest() -> Vector3: return global_position + Vector3.UP * tall() * 0.58
 func center() -> Vector3: return global_position + Vector3.UP * tall() * 0.5
 func head_pos() -> Vector3: return global_position + Vector3.UP * head_h()
-func tall() -> float: return d.h * (0.58 if sliding() else 1.0)
+func tall() -> float: return d.h * (0.58 if sliding() else 0.72 if crouch else 1.0)
 func sliding() -> bool: return slide_t > 0.0
 func head_h() -> float: return tall() * d.eye / d.top
 func facing() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
@@ -119,6 +122,7 @@ func move_dir() -> Vector3:
 func give(n: String, secs: float, power := 1.0, extra = null) -> void:
 	if match_.remote: return
 	if n in HARM:
+		if match_.state == Match.READY: return   # nobody is harmed before the gates open
 		if has("invuln") or not alive: return
 		if n in ["stun", "sleep", "stone", "charm", "lure"]:
 			dash_t = -1.0; draw = 0.0
@@ -168,7 +172,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	body.flash()
 	if done >= 8.0 and Net.tell("flinch", [self, from, done]): body.flinch(from, done)
 	if src is Fighter and src != self:
-		assists[src] = time
+		assists[src] = time; last_how = Match.cause
 		src.stats.dmg += done
 		src.gain_faith(done * (0.6 if d.role == "Tank" else 1.0))   # tanks are big and easy to hit: less towards an ultimate
 		if src.d.role == "Damage": cut_until = time + 3.0
@@ -213,7 +217,7 @@ func die(killer, info := {}) -> void:
 	stats.deaths += 1; streak = 0
 	Kits.interrupt(self); Kits.reset(self)
 	for n in st.keys(): drop(n)
-	dash_t = -1.0; slide_t = -1.0
+	dash_t = -1.0; slide_t = -1.0; crouch = false
 	collision_layer = 0
 	body.die(impulse + info.get("push", Vector3.ZERO))
 	Sfx.at(match_, "death", global_position)
@@ -290,6 +294,7 @@ func speed() -> float:
 	if has("slow"): s *= 1.0 - power("slow")
 	if has("haste"): s *= 1.0 + power("haste")
 	if has("bond"): s *= 1.08
+	if crouch: s *= 0.55
 	if in_water: s *= 1.15 if hero in ["poseidon", "siren"] else 0.78
 	s *= Kits.speed_mult(self)
 	if cmd.move.y < -0.1: s *= 0.9
@@ -320,6 +325,7 @@ func _move(dt: float) -> void:
 			cmd.yaw = lerp_angle(cmd.yaw, atan2(-to.x, -to.z), 0.2) if not human else cmd.yaw
 		elif not helpless() and not has("root"): want = move_dir() * speed()
 	in_water = match_.arena.is_water(global_position)
+	if grounded: footing = global_position
 	if dash_t > 0.0:
 		dash_t -= dt
 		velocity = dash_v
@@ -334,9 +340,11 @@ func _move(dt: float) -> void:
 		var flat := Vector3(velocity.x, 0, velocity.z)
 		var hop: bool = grounded and cmd.jump and can_act() and not has("root")   # jumping the moment I land loses nothing
 		if slide_t > 0.0 and (hop or not grounded): slide_t = 0.0
+		var low_: bool = cmd.slide and grounded and not hop and can_act() and not has("float")   # held at a stand or a walk, or when a slide runs out
 		if (hop or not grounded) and not has("float") and flat.length() > speed() * 0.97: flat = _air(flat, want, dt)
-		elif _slide(flat, dt): flat = Vector3(velocity.x, 0, velocity.z)
+		elif _slide(flat, dt): flat = Vector3(velocity.x, 0, velocity.z); low_ = false
 		else: flat = flat.move_toward(want, dt * ((70.0 if flat.length() < speed() * 1.1 else 34.0) if grounded else (45.0 if has("float") else 22.0)))
+		crouch = low_
 		velocity.x = flat.x; velocity.z = flat.z
 		if has("float") and not grounded: velocity.y = move_toward(velocity.y, 5.5 if cmd.jump else -0.6, dt * (24.0 if velocity.y > 0.0 else 45.0))
 		else: velocity.y -= GRAVITY * match_.arena.pull * dt
@@ -375,7 +383,7 @@ func _move(dt: float) -> void:
 	if air and grounded and keep.y < -7.0: Sfx.at(match_, "land", global_position, -10)
 	impulse = impulse.move_toward(Vector3.ZERO, dt * (30.0 if grounded else 14.0))
 	match_.arena.guard_spawns(self, dt)
-	if global_position.y < -12.0: hurt(9999.0, null)
+	if global_position.y < -7.0 and alive: _lost()
 	# fighters nudge each other apart instead of blocking doorways
 	for o: Fighter in match_.fighters:
 		if o == self or not o.alive or o.has("aboard"): continue
@@ -426,6 +434,13 @@ func _slide(flat: Vector3, dt: float) -> bool:
 	velocity.x = way.x * v; velocity.z = way.z * v
 	return true
 
+func _lost() -> void:   # into the dark. Whoever hurt or threw me last gets the credit
+	if match_.remote: return
+	if match_.state != Match.PLAY: global_position = match_.post(self); velocity = Vector3.ZERO; impulse = Vector3.ZERO; reset_physics_interpolation(); return
+	var how := "fall"
+	for a in assists: if time - assists[a] < 6.0: how = last_how   # thrown in counts as beaten
+	die(null, {"cause": how})
+
 func _kick() -> bool:   # off a wall within reach, once in every leap
 	for i in 8:
 		var to := Vector3(sin(i * PI / 4), 0, cos(i * PI / 4)); var w := match_.wall(center(), center() + to * (d.r + 0.4))
@@ -457,7 +472,7 @@ func dash(v: Vector3, secs: float) -> void:
 	dash_v = v; dash_t = secs
 
 func knock(v: Vector3) -> void:
-	if match_.remote: return
+	if match_.remote or match_.state == Match.READY: return
 	if has("invuln"): return
 	impulse += v * (0.6 if max_hp >= 450.0 else 1.0)
 	if v.y > 0.0:
@@ -468,7 +483,7 @@ func _act(dt: float) -> void:
 	if reloading > 0.0:
 		reloading -= dt
 		if reloading <= 0.0: ammo = f.ammo
-	if not can_act() or match_.state != Match.PLAY: return
+	if not can_act() or match_.state not in [Match.PLAY, Match.READY]: return   # try your hand while the gates are shut
 	if has("hidden") and (cmd.fire or pressed("alt") or pressed("e") or pressed("q") or pressed("melee")): drop("hidden")
 	if pressed("q") and faith >= 100.0 and Kits.ready(self, "q"):
 		faith = 0.0; stats.ults += 1

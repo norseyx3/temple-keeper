@@ -266,10 +266,40 @@ static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its wa
 static func _tail(c: Color) -> MeshInstance3D:   # thick behind the shot and thinning out to nothing
 	var mi := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 0.0; k.bottom_radius = 0.075; k.height = 1.3; k.radial_segments = 10; k.rings = 1; k.cap_bottom = false
 	mi.mesh = k; mi.material_override = glow(c, 0.85); mi.rotation.x = PI * 0.5; mi.position.z = 0.8; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return mi
-static func side_shot(spin: Node3D, who: Fighter) -> void:   # a foe's shot drags a streak in their colour; a friend's is smaller and quieter than your own
+const COMET := "shader_type spatial; render_mode unshaded, cull_back, blend_mix, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform float power = 1.0; varying vec3 along;
+void vertex(){ along = normalize((VIEW_MATRIX * vec4(MODEL_MATRIX[1].xyz, 0.0)).xyz); }
+void fragment(){ vec3 look = normalize(VIEW); look = normalize(look - along * dot(look, along)); float in_ = abs(dot(normalize(NORMAL), look));
+ float on = 1.0 - UV.y * 2.0; on = clamp(on, 0.0, 1.0); float run = 0.8 + 0.2 * sin(UV.y * 60.0 + TIME * 40.0 + UV.x * 12.6);
+ float core = smoothstep(0.62, 1.0, in_) * (1.0 - UV.y * 2.0 * 0.8); ALBEDO = mix(col.rgb, vec3(1.0), clamp(core, 0.0, 1.0) * 0.75);
+ ALPHA = clamp(smoothstep(0.0, 0.75, in_) * pow(on, 1.3) * run * power, 0.0, 1.0) * smoothstep(0.7, 2.6, -VERTEX.z); }"   # white-hot at the shot, then its colour, then nothing. Thin beside your own eye
+const HALO := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float power = 1.0; uniform float size = 0.6;
+void vertex(){ vec4 mid = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float far_ = -mid.z; float s = size * (0.55 + far_ * 0.035) * smoothstep(0.6, 5.0, far_); mid.xy += VERTEX.xy * s; mid.z += 0.1; POSITION = PROJECTION_MATRIX * mid; }
+void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float ray = max(0.0, 1.0 - abs(p.x * p.y) * 26.0) * max(0.0, 1.0 - d); float soft = pow(max(0.0, 1.0 - d), 2.0); float hot = smoothstep(0.34, 0.12, d);
+ ALBEDO = mix(col.rgb, vec3(1.0), hot * 0.85); ALPHA = clamp(soft * 1.1 + hot * 0.8 + ray * 0.35, 0.0, 1.0) * power; }"   # the light round a shot. It never shrinks to nothing far away, so you can follow your own and see a foe's coming
+const NO_TAIL := ["cat", "sunball", "serpent", "rock", "monkey"]
+static var comets := {}
+static func comet(spin: Node3D, o: Dictionary, who: Fighter) -> Node3D:   # the streak of light behind anything thrown: the faster, the longer. Its own colour, and a foe's is edged in theirs
+	var look: String = o.get("look", "bolt")
+	if off or look in NO_TAIL: return null
+	var foe := who.match_.me != null and who.team != who.match_.me.team; var own := who == who.match_.me
+	var c: Color = LOOK_COL.get(look, Color.WHITE)
+	if foe: c = c.lerp(Look.foe(), 0.6)
+	var n := Node3D.new(); var w := clampf(float(o.get("rad", 0.15)) * 1.0, 0.13, 0.3) * (1.0 if own or foe else 0.7)
+	var key := [c, own or foe]
+	if not comets.has("mesh"): var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 0.12; k.height = 1.0; k.radial_segments = 12; k.rings = 5; k.cap_top = false; k.cap_bottom = false; comets.mesh = k
+	if not comets.has(key): var q := ShaderMaterial.new(); q.shader = _shader("comet", COMET); q.set_shader_parameter("col", c); q.set_shader_parameter("power", 0.95 if key[1] else 0.55); comets[key] = q
+	var mi := MeshInstance3D.new(); mi.mesh = comets.mesh; mi.material_override = comets[key]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not comets.has("quad"): var qm := QuadMesh.new(); qm.size = Vector2.ONE; comets.quad = qm
+	var hk := [c, w, "halo"]
+	if not comets.has(hk): var q := ShaderMaterial.new(); q.shader = _shader("halo", HALO); q.set_shader_parameter("col", c); q.set_shader_parameter("power", 1.0 if own or foe else 0.55); q.set_shader_parameter("size", w * (6.4 if own or foe else 4.6)); comets[hk] = q
+	var h := MeshInstance3D.new(); h.mesh = comets.quad; h.material_override = comets[hk]; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; h.extra_cull_margin = 3.0; spin.add_child(h)
+	mi.rotation.x = -PI * 0.5; mi.position.z = 0.5; mi.scale = Vector3(w, 1, w); n.add_child(mi); n.scale.z = 0.01; n.set_meta("long", clampf(float(o.get("speed", 40.0)) * 0.085, 1.6, 8.0)); spin.add_child(n)
+	return n
+static func side_shot(spin: Node3D, who: Fighter) -> void:   # a friend's shot is smaller and quieter than your own
 	if off or who.match_.me == null or who == who.match_.me: return
-	if who.team != who.match_.me.team: spin.add_child(_tail(Look.foe()))
-	else: spin.scale *= 0.75
+	if who.team == who.match_.me.team: spin.scale *= 0.8
 static func point_ring(r: float) -> MeshInstance3D:
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("fill", 0.1); m.set_shader_parameter("px", 96.0)
 	return _flat(r, m)
@@ -328,10 +358,10 @@ static var struck_at := 0        # when the last star was shown: claws and quill
 static func _spark(m: Node3D, at: Vector3, c: Color) -> void:   # something lands: a star where it touched, a little larger from far off so you can tell you hit, and chips of light
 	if off: return
 	var eye := m.get_viewport().get_camera_3d(); var far := eye.global_position.distance_to(at) if eye else 10.0
-	_burst(m, at, c, 8, 4.0, 0.09 * clampf(far / 7.0, 0.35, 1.0))
+	_burst(m, at, c, 13, 6.5, 0.1 * clampf(far / 7.0, 0.35, 1.2))
 	if far < 1.0 or Time.get_ticks_msec() - struck_at < 50: return
 	struck_at = Time.get_ticks_msec()
-	var hit := Effect.one("fx_hit", Vector2.ONE * clampf(0.2 + far * 0.055, 0.3, 1.3), c.lightened(0.3)); put(m, hit, at + (eye.global_position - at).normalized() * 0.25 if eye else at); hit.scale = Vector3.ONE * 0.5; _fade(hit, 0.13, Vector3.ONE)
+	var hit := Effect.one("fx_hit", Vector2.ONE * clampf(0.3 + far * 0.07, 0.4, 1.9), c.lightened(0.3)); put(m, hit, at + (eye.global_position - at).normalized() * 0.25 if eye else at); hit.scale = Vector3.ONE * 0.5; _fade(hit, 0.15, Vector3.ONE)
 static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	_burst(m, at, c, n, speed, 0.16, "fx_petal"); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12, "fx_petal")
 static func _heal(m: Node3D, at: Vector3) -> void: _burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)

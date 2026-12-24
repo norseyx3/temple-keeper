@@ -8,6 +8,7 @@ var vel := Vector3.ZERO
 var life := 2.0
 var home: Fighter = null
 var spin: Node3D
+var tail: Node3D; var gone_by := 0.0   # the light behind it, never longer than the way it has come
 var struck: Array = []
 var back := false
 var seen_only := false
@@ -44,7 +45,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	if w: from = w.position + w.normal * 0.05
 	p.position = from
 	p.spin = Fx.shot(opts.get("look", "bolt"))
-	p.add_child(p.spin); Fx.side_shot(p.spin, who)
+	p.add_child(p.spin); Fx.side_shot(p.spin, who); p.tail = Fx.comet(p.spin, opts, who)
 	who.match_.add_child(p)
 	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
 	p._mine(); p.reset_physics_interpolation()
@@ -56,7 +57,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dictionary) -> Projectile:   # on a guest's screen: flies, but hurts nobody
 	var p := Projectile.new()
 	p.o = opts; p.f = who; p.team = who.team; p.vel = v; p.life = opts.get("life", 2.0) + 0.5; p.seen_only = true
-	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); Fx.side_shot(p.spin, who); m.add_child(p)
+	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); Fx.side_shot(p.spin, who); p.tail = Fx.comet(p.spin, opts, who); m.add_child(p)
 	if vel_ok(v): p.look_at(from + v, Vector3.UP if absf(v.normalized().y) < 0.98 else Vector3.RIGHT)
 	p._mine(); p.reset_physics_interpolation()
 	return p
@@ -65,6 +66,7 @@ static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
 
 func _physics_process(dt: float) -> void:
 	_emerge(dt)
+	if tail: gone_by += vel.length() * dt; tail.scale.z = minf(gone_by, tail.get_meta("long"))
 	life -= dt; Match.cause = cause
 	if seen_only:
 		if life <= 0.0 or not is_instance_valid(f): queue_free(); return
@@ -140,7 +142,9 @@ func _physics_process(dt: float) -> void:
 			if o.has("on_block"): o.on_block.call(hit.pos)
 		if o.has("on_land"): o.on_land.call(hit.pos)
 		if o.has("splash"): _burst(hit.pos + hit.normal * 0.15, t)
-		else: Fx.spark(f.match_, hit.pos, Fx.LOOK_COL.get(o.get("look", ""), Color.WHITE))
+		else:
+			Fx.spark(f.match_, hit.pos, Fx.LOOK_COL.get(o.get("look", ""), Color.WHITE))
+			if t == null: Sfx.at(f.match_, "land", hit.pos, -9, 1.5)   # you hear a miss strike the wall
 		queue_free(); return
 	global_position = _rolled(to)
 	if vel_ok(vel): look_at(to + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)

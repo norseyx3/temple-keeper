@@ -595,7 +595,7 @@ func _help() -> void:
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 72), Heroes.ROLE_GIFT[f.d.role], 17, Look.ROLE_COL[f.d.role].lightened(0.3), 0, Look.font)
-	txt(o + Vector2(28, tall - 46), "%s: slide.  %s: fling out of a dash, kick off a wall, or hold to land without slowing" % [Settings.key_name("slide"), Settings.key_name("jump")], 17, Look.CREAM, 0, Look.font)
+	txt(o + Vector2(28, tall - 46), "%s: crouch, or slide at a run.  %s: fling out of a dash, kick off a wall, or hold to land without slowing" % [Settings.key_name("slide"), Settings.key_name("jump")], 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 20), "%s  Quick melee: %s, %d damage" % [Settings.key_name("melee"), Heroes.MELEE[f.hero], roundi(Kits.JAB.dmg * Match.PACE)], 17, Look.GOLD)
 	var y := o.y + 100
 	for s in slots:

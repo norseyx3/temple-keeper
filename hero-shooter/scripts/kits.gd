@@ -177,7 +177,7 @@ static func _bow(f: Fighter, dt: float) -> void:
 		f.draw = 0.0; f.fire_cd = 0.22 if f.has("hunt") else w.rate
 		f.body.attack(0.35)
 		Sfx.at(f.match_, "arrow", f.global_position, -3)
-		Projectile.launch(f, f.muzzle(), f.aim_dir(), {"dmg": lerpf(w.min, w.dmg, k * k) * (0.7 if f.has("hunt") else 1.0), "speed": lerpf(35.0, w.speed, k), "rad": w.rad, "grav": 5.0, "crit": w.crit, "look": "arrow", "life": 2.5})
+		Projectile.launch(f, f.muzzle(), f.aim_dir(), {"dmg": lerpf(w.min, w.dmg, k * k) * (0.7 if f.has("hunt") else 1.0), "speed": lerpf(50.0, w.speed, k), "rad": w.rad, "grav": 5.0, "crit": w.crit, "look": "arrow", "life": 2.5})
 
 static func _strike(f: Fighter, blow = null) -> void:
 	var w: Dictionary = blow if blow else f.d.fire
@@ -254,7 +254,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			f.give("haste", 6.0, 0.15); f.give("guard", 6.0, 0.25)
 		# ---- Poseidon
 		["poseidon", "alt"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 45.0, "speed": 34.0, "rad": 0.45, "look": "wave", "life": 0.65, "on_hit": func(t: Fighter, _p):
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 45.0, "speed": 52.7, "rad": 0.45, "look": "wave", "life": 0.42, "on_hit": func(t: Fighter, _p):
 				var v := f.global_position + f.facing() * 1.6 - t.global_position
 				var secs := clampf(v.length() / 30.0, 0.15, 0.5)
 				t.give("stun", secs + 0.15); t.velocity = Vector3.ZERO
@@ -287,7 +287,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			f.dash(f.facing() * 27.0, 0.5); f.vars["ram"] = {"t": 0.52, "dmg": 50.0, "hit": [], "knock": 7.0, "stun": 0.9, "one": true}
 			Fx.trail(f, 0.5, Color(1, 0.75, 0.4)); Sfx.at(m, "charge", f.global_position)
 		["achilles", "e"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 85.0, "speed": 48.0, "rad": 0.2, "grav": 5.0, "crit": 1.5, "look": "spear", "life": 2.0, "info": {"push": dir * 8.0}})
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 85.0, "speed": 62.4, "rad": 0.2, "grav": 8.5, "crit": 1.5, "look": "spear", "life": 2.0, "info": {"push": dir * 8.0}})
 			Sfx.at(m, "swing_big", f.global_position)
 		["achilles", "q"]:
 			f.give("invuln", 7.0); f.give("haste", 7.0, 0.3); f.give("fury", 7.0, 1.35); f.vars.ult_t = 7.0
@@ -295,7 +295,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 		# ---- Atalanta
 		["atalanta", "alt"]:
 			for i in 5:
-				Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(3.6 * (i - 2))), {"dmg": 30.0, "speed": 60.0, "rad": 0.12, "grav": 5.0, "crit": 1.5, "look": "arrow", "life": 1.2})
+				Projectile.launch(f, f.muzzle(), dir.rotated(Vector3.UP, deg_to_rad(3.6 * (i - 2))), {"dmg": 30.0, "speed": 78.0, "rad": 0.12, "grav": 8.5, "crit": 1.5, "look": "arrow", "life": 1.2})
 			Sfx.at(m, "arrow", f.global_position)
 		["atalanta", "shift"]:
 			f.velocity = go * 13.0 + Vector3.UP * 9.5
@@ -309,7 +309,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 						if z.inside(t) and not t in z.get_meta("had", []) and m.sees(z.global_position + Vector3.UP * 0.5, t.center()):
 							t.give("lure", 1.2, 1.0, z); z.set_meta("had", z.get_meta("had", []) + [t]), [["dome", 6.0], ["thing", "shot_apple", 0.3, 1.5]])
 				Sfx.at(m, "chime", at, 0, 1.5)
-			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.18).normalized(), {"dmg": 10.0, "speed": 22.0, "rad": 0.2, "grav": 18.0, "look": "apple", "on_land": fn})
+			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.18).normalized(), {"dmg": 10.0, "speed": 28.6, "rad": 0.2, "grav": 30.4, "look": "apple", "on_land": fn})
 		["atalanta", "q"]:
 			f.give("hunt", 8.0); f.give("haste", 8.0, 0.25); f.give("fury", 8.0, 1.2); f.vars.ult_t = 8.0
 		# ---- Pythia
@@ -346,7 +346,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if t.global_position.distance_to(f.global_position) < 16.0: t.give("immortal", 5.0); t.heal(100.0, f)
 		# ---- Polyphemus
 		["polyphemus", "alt"]:
-			Projectile.launch(f, f.muzzle() + Vector3.UP * 0.8, (dir + Vector3.UP * 0.16).normalized(), {"dmg": 90.0, "speed": 27.0, "rad": 0.5, "grav": 16.0, "splash": 3.4, "splash_dmg": 65.0, "look": "rock", "spin": 5.0, "life": 4.0, "boom": "quake", "info": {"knock": 6.0, "up": 4.0}})
+			Projectile.launch(f, f.muzzle() + Vector3.UP * 0.8, (dir + Vector3.UP * 0.16).normalized(), {"dmg": 90.0, "speed": 35.1, "rad": 0.5, "grav": 27.0, "splash": 3.4, "splash_dmg": 65.0, "look": "rock", "spin": 5.0, "life": 4.0, "boom": "quake", "info": {"knock": 6.0, "up": 4.0}})
 			Sfx.at(m, "swing_big", f.global_position, 0, 0.8)
 		["polyphemus", "shift"]:
 			f.velocity = go * 11.0 + Vector3.UP * 8.5; f.vars["stomp"] = 0.15
@@ -392,7 +392,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if t.global_position.distance_to(f.global_position) < 8.0: t.give("haste", 2.0, 0.3)
 			Fx.trail(f, 0.5, f.d.color); Sfx.at(m, "wave", f.global_position, -4, 1.4)
 		["siren", "e"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 5.0, "speed": 22.0, "rad": 0.4, "look": "lullaby", "spin": 2.0, "life": 1.4, "on_hit": func(t: Fighter, _p):
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 5.0, "speed": 34.1, "rad": 0.4, "look": "lullaby", "spin": 2.0, "life": 0.90, "on_hit": func(t: Fighter, _p):
 				t.give("sleep", 3.5, 3.5)
 				Fx.text(m, t.head_pos(), "Asleep", Color(0.75, 0.65, 1))})
 			Sfx.at(m, "pluck", f.global_position, 0, 0.5)
@@ -401,7 +401,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "song", f.global_position, 6, 0.8)
 		# ---- Hades
 		["hades", "alt"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 30.0, "speed": 42.0, "rad": 0.35, "look": "chain", "life": 0.42, "on_hit": func(t: Fighter, _p):
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 30.0, "speed": 65.1, "rad": 0.35, "look": "chain", "life": 0.27, "on_hit": func(t: Fighter, _p):
 				t.give("root", 1.6); f.vars["chain"] = {"who": t, "t": 1.6}
 				Sfx.at(m, "chain", t.global_position)})
 			Sfx.at(m, "chain", f.global_position, -4)
@@ -422,7 +422,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "cerberus", f.global_position, 6); m.shaken.emit(f.global_position, 0.6)
 		# ---- Hyacinthus
 		["hyacinthus", "alt"]:
-			Projectile.launch(f, f.muzzle(), dir, {"dmg": 60.0, "speed": 40.0, "rad": 0.45, "look": "sun", "spin": 18.0, "life": 3.0, "pierce": true, "back": 0.55})
+			Projectile.launch(f, f.muzzle(), dir, {"dmg": 60.0, "speed": 62.0, "rad": 0.45, "look": "sun", "spin": 18.0, "life": 1.94, "pierce": true, "back": 0.35})
 			Sfx.at(m, "discus", f.global_position, 0, 0.7)
 		["hyacinthus", "shift"]:
 			var d := (f.cmd.aim_at - f.head_pos()).normalized()
@@ -471,7 +471,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				for t in m.near(at + Vector3.UP * 0.2, 3.6, f.team):
 					t.hurt(25.0, f, {"from": at})
 					if t is Fighter: t.give("ink", 4.0)
-			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 26.0, "rad": 0.3, "grav": 14.0, "look": "ink", "on_land": splat, "spin": 6.0})
+			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 33.8, "rad": 0.3, "grav": 23.7, "look": "ink", "on_land": splat, "spin": 6.0})
 		["hun_batz", "q"]:
 			f.vars.ult_t = 1.7; f.vars["troupe"] = 0.0; f.give("guard", 1.7, 0.3)
 			Sfx.at(m, "howl", f.global_position, 6, 1.3)
@@ -523,8 +523,8 @@ static func cast(f: Fighter, slot: String) -> bool:
 				if t.team != f.team: continue
 				if t.alive:
 					if t.global_position.distance_to(f.global_position) < 20.0: t.heal(200.0, f); t.give("guard", 3.0, 0.25)
-				elif t.fell_at.distance_to(f.global_position) < 20.0 and t.time_dead < 12.0:
-					t.revive(t.fell_at + Vector3.UP * 0.1, t.cmd.yaw); t.hp = t.max_hp * 0.8; t.give("guard", 1.5, 0.7)
+				elif t.footing.distance_to(f.global_position) < 20.0 and t.time_dead < 12.0:
+					t.revive(t.footing + Vector3.UP * 0.1, t.cmd.yaw); t.hp = t.max_hp * 0.8; t.give("guard", 1.5, 0.7)
 					f.stats.heal += t.hp; m.risen.emit(f, t, Match.cause); Fx.petals(m, t.center(), f.d.color, 40)
 		# ---- Ah Puch
 		["ah_puch", "alt"]:
@@ -622,7 +622,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				v.erase("seed"); f.cds.shift = f.d.shift.cd
 			var was: bool = v.has("bloom")
 			var t: Fighter = null
-			if f.cmd.alt and f.can_act() and m.state == Match.PLAY:
+			if f.cmd.alt and f.can_act() and m.state in [Match.PLAY, Match.READY]:
 				if was and is_instance_valid(v.bloom) and v.bloom.alive and v.bloom.center().distance_to(f.center()) < 19.0 and m.sees(f.head_pos(), v.bloom.center()): t = v.bloom
 				else: t = aimed(f, 17.0, 0.9, f.team)
 			if t:
