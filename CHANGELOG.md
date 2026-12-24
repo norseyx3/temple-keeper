@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.317: Placeholders and more models (iteration)
+- **Placeholder art, with a list:** the four trap floors (Spikes, Greek Fire, Rolling Boulder, Gorgon's Gaze) had only flat colours. Now they have simple pixel floors made by Claude. Zeus's lightning bolt and the stone of petrified Tidecallers got placeholder pictures too. Every placeholder and stand-in is listed in `art/PLACEHOLDERS.md` (also in the project files), so you know what to replace. Drop your own file with the same name over it. AI_DISCLOSURE.md lists them as Claude-made.
+- **More stand-in models from the arena brawler:** Oracles use Pythia, Archers use Atalanta, and Hoplites use Patroclus.
+
 ## v0.4.316: Dungeon Keeper pace (iteration)
 Hya: "the game should be closer in pace to Dungeon Keeper. Right now it's really fast", and "hectic sometimes".
 - **Slower build-up:** Acolytes dig rock in 3.5s (was 2), gold in 6s (was 3.5), claim in 2.5s (was 1.5), fortify in 5s (was 3), and walk a little slower. Followers come half as often. Shrine research is 40% slower, and every follower level needs twice the training.
