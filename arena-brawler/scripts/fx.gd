@@ -28,15 +28,21 @@ static func plain(c: Color) -> StandardMaterial3D:
 		mats[k] = m
 	return mats[k]
 
+static func gleam(c: Color) -> StandardMaterial3D:   # bright in any light, and still round: what is thrown, conjured or alive
+	if c.a < 0.99: return glow(c)
+	var k := ["g", c]
+	if not mats.has(k):
+		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.2); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.62; m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.4; m.rim_tint = 0.5; mats[k] = m
+	return mats[k]
 static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); mi.mesh = pebble(size); mi.material_override = glow(c) if lit else plain(c); mi.position = at
+	var mi := MeshInstance3D.new(); mi.mesh = pebble(size); mi.material_override = gleam(c) if lit else plain(c); mi.position = at
 	return mi
 
 static var pebbles := {}
 static func pebble(size: Vector3) -> Mesh:   # a block with every edge and corner rounded off
 	var k := (size * 200.0).round()
 	if not pebbles.has(k):
-		var h := size * 0.5; var r := minf(h.x, minf(h.y, h.z)) * 0.62; var inner := h - Vector3.ONE * r; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var h := size * 0.5; var r := minf(h.x, minf(h.y, h.z)) * 0.8; var inner := h - Vector3.ONE * r; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for f in 6:
 			var ax := f % 3; var u := (ax + 1) % 3; var w := (ax + 2) % 3; var way := 1.0 if f < 3 else -1.0
 			for i in 3: for j in 3:
@@ -47,9 +53,6 @@ static func pebble(size: Vector3) -> Mesh:   # a block with every edge and corne
 				for z in ([0, 2, 1, 0, 3, 2] if way > 0.0 else [0, 1, 2, 0, 2, 3]): st.set_normal(v[z][1]); st.add_vertex(v[z][0])
 		pebbles[k] = st.commit()
 	return pebbles[k]
-static func crumb(size: float) -> Mesh:   # one speck of dust, spark or petal
-	var m := SphereMesh.new(); m.radius = size * 0.55; m.height = size * 1.1; m.radial_segments = 8; m.rings = 4; return m
-
 static func water(c: Color, a: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = _shader("water", "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix;
 uniform vec4 col : source_color; uniform float a;
@@ -307,7 +310,7 @@ static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	ring(m, at, r, c)
+	ring(m, at, r, c); puff(m, at + Vector3.UP * 0.25, r, Color(0.8, 0.76, 0.7), 8)
 	var n := 4 if no_ring else 9
 	for i in n:
 		var a := TAU * i / n + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
@@ -318,41 +321,34 @@ static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
 
 # --- particles ---
-static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
+static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13, pic := "fx_spark") -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := crumb(size); b.material = glow(c); p.mesh = b
-	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
-	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
-	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
+	var p := Effect.burst(pic, c, maxi(4, int(n * 0.6)), speed, size * 2.7, 0.55)
 	p.emitting = false; p.local_coords = true; m.add_child(p); p.global_position = at; p.restart()   # or the first grains fly from the middle of the arena
 	p.finished.connect(p.queue_free)
+static func puff(m: Node3D, at: Vector3, r: float, c: Color, n := 6) -> void:   # dust thrown up, that swells and is gone
+	if off: return
+	var p := Effect.smoke(clampf(r * 0.75, 0.5, 1.5), Color(c, 0.75), n); p.emitting = false; p.local_coords = true; p.direction = Vector3.RIGHT; p.flatness = 0.8; p.spread = 180.0; p.lifetime = 0.6
+	p.initial_velocity_min = r * 0.8; p.initial_velocity_max = r * 2.0; p.damping_min = r * 1.5; p.damping_max = r * 2.5; m.add_child(p); p.global_position = at; p.restart(); p.finished.connect(p.queue_free)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
-	burst(m, at, c, n, speed, 0.16); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
+	burst(m, at, c, n, speed, 0.13, "fx_petal"); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.1, "fx_petal")
 static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	burst(m, at, c, 14, r * 3.0, 0.16)
-	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 24; s.rings = 12; mi.mesh = s
-	mi.material_override = glow(c, 0.18); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
-static func fire() -> CPUParticles3D:
-	var p := CPUParticles3D.new(); var b := crumb(0.22); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
-	p.amount = 28; p.lifetime = 0.9; p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 1.6; p.initial_velocity_max = 3.0; p.gravity = Vector3(0, 1.5, 0); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.05, 0.3)
-	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
-	return p
-static func fire_col(p: CPUParticles3D, c: Color) -> void:
-	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
+	burst(m, at, c, 12, r * 3.0, 0.14); puff(m, at, r * 0.8, c.lerp(Color(0.85, 0.82, 0.8), 0.55), 5)
+	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); m.add_child(hit); hit.global_position = at + Vector3.UP * 0.3; hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
+static func fire() -> CPUParticles3D: return Effect.fire(1.0)
+static func fire_col(p: CPUParticles3D, c: Color) -> void: Effect.paint(p, c)
 static func vapour(r: float, c: Color, thin := 0.0) -> Node3D:
 	if off: return Node3D.new()
-	var p := CPUParticles3D.new(); var b := crumb(0.28); b.material = glow(c, 0.2); p.mesh = b
-	p.amount = int(r * 6); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
+	var p := Effect.smoke(0.95, Color(c, 0.32), maxi(5, int(r * 4)), false); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, (thin if thin > 0.0 else r) * 0.7)
 	return p
 static func cloud(at: Vector3, c: Color) -> Node3D:
 	var n := Node3D.new(); n.position = at
 	if not off:
-		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
+		for i in 3: var x := Effect.one("fx_cloud_%d" % (i + 1), Vector2(4.6, 2.4) * randf_range(0.8, 1.05), c.lightened(0.15)); x.position = Vector3((i - 1) * 1.3, randf_range(-0.2, 0.3), (i % 2) * 0.9 - 0.4); n.add_child(x)
 	return n
 static func drift(half: float) -> Node3D:   # Khione's snow, piled up, with ice showing through
 	var o := Node3D.new(); var n := int(half * 3.0) + 1
@@ -418,8 +414,8 @@ static func slag() -> Node3D:   # molten rock, cooling
 	return o
 static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float) -> void:   # a breath of forge fire that fills its cone
 	if off: return
-	var p := CPUParticles3D.new(); var b := crumb(0.5); var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.vertex_color_use_as_albedo = true; b.material = t; p.mesh = b
-	p.emitting = false; p.local_coords = true; p.amount = 36; p.one_shot = true; p.explosiveness = 0.75; p.lifetime = 0.4; p.direction = Vector3.FORWARD; p.spread = cone * 0.5; p.flatness = 0.75; p.gravity = Vector3(0, 2.5, 0)
+	var p := Effect.fire(1.0); p.mesh = (p.mesh as QuadMesh).duplicate(); (p.mesh as QuadMesh).size = Vector2.ONE * 1.1; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINT
+	p.emitting = false; p.local_coords = true; p.amount = 26; p.one_shot = true; p.explosiveness = 0.75; p.lifetime = 0.4; p.direction = Vector3.FORWARD; p.spread = cone * 0.5; p.flatness = 0.75; p.gravity = Vector3(0, 2.5, 0)
 	p.initial_velocity_min = reach / 0.4 * 0.6; p.initial_velocity_max = reach / 0.4 * 1.2; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 	var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 0.97, 0.7), Color(1, 0.62, 0.15), Color(0.75, 0.2, 0.08)]); g.offsets = PackedFloat32Array([0.0, 0.4, 1.0]); p.color_ramp = g
 	var cu := Curve.new(); cu.add_point(Vector2(0, 0.5)); cu.add_point(Vector2(0.6, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
@@ -465,7 +461,7 @@ static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
 static func trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := crumb(0.13); b.material = glow(c, 0.6); p.mesh = b; p.local_coords = false
+	var p := Effect.burst("fx_glow", Color(c, 0.6), 22, 1.0, 0.42, 0.4); p.one_shot = false; p.explosiveness = 0.0; p.local_coords = false
 	p.amount = 22; p.lifetime = 0.4; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)

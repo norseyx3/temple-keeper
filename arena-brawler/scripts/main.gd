@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.32.0"
+const VERSION := "0.33.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim

@@ -124,9 +124,10 @@ func lay(m: FighterModel, dt: float, go: float, air: float) -> void:   # go: 0 s
 	for i in wings.size(): FighterModel._turn(wings[i], Vector3(0, (beat * wide + deg_to_rad(12.0) * go) * (1.0 if i == 0 else -1.0), 0))
 	for i in tails.size(): FighterModel._turn(tails[i], Vector3(0, deg_to_rad(float(g.wag)) * sin(clock * 3.0 + step * 0.0 - i * 0.9) * (0.5 + 0.5 * go), 0))
 
+const PIECE := {"lie": "fx_smoke", "fall": "fx_petal", "spread": "fx_drop", "rise": "fx_glow"}   # the shared picture for each way of moving
 static func wake(hero: String) -> CPUParticles3D:
 	if Fx.off or not WAKE.has(hero): return null
-	var w: Array = WAKE[hero]; var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3(0.13, 0.03, 0.13) if w[1] in ["lie", "spread"] else Vector3(0.09, 0.03, 0.12); b.material = Fx.glow(w[0], 0.7); p.mesh = b
+	var w: Array = WAKE[hero]; var p := Effect._many(PIECE.get(w[1], "fx_glow"), 0.3, 7, 0.8, 0.5); p.color = Color(w[0], 0.8)
 	p.local_coords = false; p.emitting = false; p.amount = 7; p.lifetime = 0.8; p.gravity = Vector3.ZERO; p.direction = Vector3.UP; p.spread = 25.0
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.0, 0.3); p.angle_max = 180.0; p.scale_amount_min = 0.7; p.scale_amount_max = 1.3
 	match w[1]:
@@ -143,7 +144,8 @@ static func scatter(m: Node3D, at: Vector3, b: Body, n: int, secs: float) -> voi
 	if Fx.off: return
 	var w: Array = WAKE.get(b.hero, [b.d.color, ""])
 	if w[1] == "": Fx.burst(m, at + Vector3.UP, b.d.color.lightened(0.3), int(n * 0.6), 6.0, 0.14); return
-	var p := CPUParticles3D.new(); var box := BoxMesh.new(); box.size = {"lie": Vector3(0.3, 0.26, 0.3), "fall": Vector3(0.2, 0.04, 0.26), "spread": Vector3(0.3, 0.04, 0.3), "rise": Vector3(0.14, 0.24, 0.14)}[w[1]]; box.material = Fx.glow(w[0]); p.mesh = box
+	var p := Effect._many(PIECE[w[1]], 0.62 if w[1] == "lie" else 0.5, n, secs, 0.5); p.color = w[0]
+	if w[1] == "lie": var chunk := Fx.pebble(Vector3(0.3, 0.26, 0.3)).duplicate() as Mesh; chunk.surface_set_material(0, Fx.plain(w[0])); p.mesh = chunk   # what is heavy falls in lumps
 	p.one_shot = true; p.explosiveness = 0.95; p.amount = n; p.lifetime = secs; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.4, 0.7, 0.4); p.angle_max = 360.0; p.angular_velocity_max = 220.0; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 	match w[1]:
 		"lie": p.direction = Vector3.UP; p.spread = 60.0; p.initial_velocity_min = 2.0; p.initial_velocity_max = 4.5; p.gravity = Vector3(0, -12, 0)

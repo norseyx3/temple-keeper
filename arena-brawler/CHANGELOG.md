@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.33.0 (2026-12-24 09:13 UTC): Fire and sparks
+- Fire, smoke, dust, sparks, petals, drops and hit stars are drawn like a cartoon now, in the colours of whoever made them.
+- A champion who falls or vanishes leaves petals, drops, embers or stones of their own colour.
+- Thrown things and summoned creatures have soft light and shade instead of one flat colour.
+- The ambrosia is a golden ball with two turning bands, and the small cups are real goblets.
+
 ## v0.32.0 (2026-12-24 09:06 UTC): Round and painted
 - A new look, aimed at SUPERVIVE's kind of picture: no more pixels or hard boxes.
 - All 60 champions are rounded and softly painted, with shade in the folds. Joints and animations are the same.

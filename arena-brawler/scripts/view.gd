@@ -36,6 +36,7 @@ var seen := {}                   # id -> how long they stay drawn after slipping
 var life := {}                   # id -> health as last seen
 var still := false               # tests hold the camera
 
+const GOBLET := [[0.24, 0.0], [0.24, 0.05], [0.1, 0.11], [0.065, 0.2], [0.065, 0.32], [0.2, 0.42], [0.31, 0.58], [0.34, 0.78], [0.29, 0.78], [0.28, 0.6]]   # a cup of ambrosia, seen from the side
 func setup(s: Sim, who: int) -> void:
 	sim = s; me = who
 	arena = ArenaView.new(); add_child(arena); arena.build(sim.map)
@@ -46,7 +47,8 @@ func setup(s: Sim, who: int) -> void:
 	for c in sim.cups:
 		var n := Art.prop("cup")
 		if n == null:
-			n = Node3D.new(); n.add_child(Fx.block(Vector3(0.34, 0.12, 0.34), Color(0.86, 0.68, 0.32), Vector3(0, 0.1, 0))); n.add_child(Fx.block(Vector3(0.12, 0.25, 0.12), Color(0.86, 0.68, 0.32), Vector3(0, 0.28, 0))); n.add_child(Fx.block(Vector3(0.5, 0.3, 0.5), Color(0.92, 0.75, 0.38), Vector3(0, 0.52, 0))); n.add_child(Fx.block(Vector3(0.4, 0.06, 0.4), Color(0.5, 1.0, 0.6), Vector3(0, 0.68, 0), true))
+			n = Node3D.new(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); ArenaView._sweep(st, ArenaView.ring(24), GOBLET, 0, GOBLET.size() - 1); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Fx.gleam(Color(0.9, 0.7, 0.3)); n.add_child(mi)
+			var drink := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 0.29; cy.bottom_radius = 0.29; cy.height = 0.04; cy.radial_segments = 24; drink.mesh = cy; drink.position.y = 0.7; drink.material_override = Fx.glow(Color(0.5, 1.0, 0.6)); n.add_child(drink)
 		n.position = Vector3(c.pos.x, 0, c.pos.y); add_child(n); cups.append(n)
 	orb = OrbView.new()
 	orb.position = v3(sim.orb.pos); add_child(orb)

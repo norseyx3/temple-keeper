@@ -12,10 +12,13 @@ func _init() -> void:
 	body = Art.prop("orb")
 	if body == null:
 		body = Node3D.new()
-		for k in 3: var x := Fx.block(Vector3.ONE * 0.85, Color(1, 0.84, 0.4) if k else Color(1, 0.95, 0.75), Vector3(0, 1.0, 0), true); x.rotation = Vector3(k * 0.8, k * 1.1, k * 0.5); x.scale = Vector3.ONE * (1.0 - k * 0.12); body.add_child(x)
+		var ball := MeshInstance3D.new(); var sm := SphereMesh.new(); sm.radius = 0.52; sm.height = 1.04; ball.mesh = sm; ball.material_override = Fx.gleam(Color(1, 0.8, 0.32)); ball.position.y = 1.0; body.add_child(ball)
+		for k in 2:   # two golden bands that turn about it
+			var band := MeshInstance3D.new(); var t := TorusMesh.new(); t.inner_radius = 0.62 + k * 0.1; t.outer_radius = 0.72 + k * 0.1; t.rings = 40; t.ring_segments = 10; band.mesh = t; band.material_override = Fx.gleam(Color(1, 0.95, 0.72)); band.position.y = 1.0; band.rotation = Vector3(0.5 + k * 1.3, 0, 0.35 - k * 0.9); body.add_child(band)
 	add_child(body)
 	flash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; flash.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; flash.albedo_color = Color(1, 1, 1, 0)
 	for m in body.find_children("*", "GeometryInstance3D", true, false): (m as GeometryInstance3D).material_overlay = flash
+	if not Fx.off and Art.prop("orb") == null: var halo := Effect.one("fx_glow", Vector2.ONE * 3.2, Color(1, 0.8, 0.35, 0.5)); halo.position.y = 1.0; body.add_child(halo)
 
 func follow(now: float, seen: bool, time: float, dt: float) -> void:
 	visible = now > 0.0
