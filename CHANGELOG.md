@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.330: Proper plurals (iteration)
+- **Proper plurals:** messages say "1 follower has no bed" and "3 followers have no bed" instead of "follower(s)". This covers payday, Call to Arms, the advisor and the prisoner count.
+
 ## v0.4.329: Codex: payday and the hand (iteration)
 - **Codex:** new entries for Payday (the walk to the Treasury) and The Hand (holds up to 8 things; dropping a follower into a fight stuns foes nearby).
 - Bot check on level 3 with 8 Hoplites: it won at minute 26, with 0 script errors.

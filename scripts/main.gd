@@ -605,7 +605,7 @@ func room_use_text(rr: int) -> String:
 		for e in enemies:
 			if is_instance_valid(e) and e.cell_in_prison.x >= 0:
 				held += 1
-		return "%d prisoner(s)" % held
+		return count_of(held, "prisoner")
 	var n := 0
 	for f in followers:
 		if is_instance_valid(f) and f.state == Follower.State.WORKING and map.room_at(f.cell()) == rr:
@@ -1089,7 +1089,7 @@ func cast_power(p: int, c: Vector2i, target: Unit = null) -> bool:
 					n += 1
 			Effects.banner(self, at, Config.CALL_TIME)
 			Sfx.ui("alarm", -8.0)
-			announce("Call to Arms! %d follower(s) are on their way." % n, Color(1.0, 0.8, 0.4))
+			announce("Call to Arms! %s on the way." % count_of(n, "follower", " is", " are"), Color(1.0, 0.8, 0.4))
 		Powers.SIGHT:
 			map.reveal_circle(c, Config.SIGHT_RADIUS)
 			Effects.ring(self, at, Config.SIGHT_RADIUS, Color(0.9, 0.85, 0.5, 0.8))
@@ -2035,7 +2035,7 @@ func advice() -> Array[String]:
 		if is_instance_valid(bf) and bf.unpaid_training:
 			broke += 1
 	if broke > 0:
-		tips.append("%d follower(s) can't train: training costs Offerings and you have none. Dig more gold." % broke)
+		tips.append("%s can't train: training costs Offerings and you have none. Dig more gold." % count_of(broke, "follower"))
 	var hungry := 0
 	for f in followers:
 		if f.hunger >= Config.STARVING_AT:
@@ -2050,7 +2050,7 @@ func advice() -> Array[String]:
 		if f.bed == Vector2i(-1, -1):
 			tired += 1
 	if tired > 0 and map.free_beds() == 0:
-		tips.append("%d follower(s) have no bed and sleep on the floor. Build more Dormitory (2)." % tired)
+		tips.append("%s no bed and sleep on the floor. Build more Dormitory (2)." % count_of(tired, "follower", " has", " have"))
 	if map.gate_owned and eligible_kinds().is_empty():
 		tips.append("Only Supplicants come for now. Build a Barracks (5), a 9-tile Shrine (4) or a 6-tile Archery Range (=) for stronger followers.")
 	var unhappy := 0
@@ -2058,7 +2058,7 @@ func advice() -> Array[String]:
 		if f.mood < 30.0:
 			unhappy += 1
 	if unhappy > 0:
-		tips.append("%d follower(s) are unhappy and may leave. Pay wages, feed them, or bring Zeus close." % unhappy)
+		tips.append("%s unhappy and may leave. Pay wages, feed them, or bring Zeus close." % count_of(unhappy, "follower", " is", " are"))
 	if acolytes.size() <= 1 and faith >= power_base_cost(Powers.SUMMON):
 		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
 	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
@@ -2116,14 +2116,18 @@ func _tick_advice(delta: float) -> void:
 	if now - gap < 90.0:   # calmer (v0.4.325): one tip every 90 seconds at most
 		return
 	for tip in advice():
-		var key := _advice_key(tip)   # "3 follower(s) can't train" and "2 follower(s)..." are the same tip
+		var key := _advice_key(tip)   # "3 followers can't train" and "2 followers..." are the same tip
 		if now - float(_advice_given.get(key, -1000.0)) >= 300.0:   # each tip at most every 5 minutes
 			_advice_given[key] = now
 			announce("Advisor: " + tip, Color(0.85, 0.8, 1.0))
 			return   # one tip at a time
 
+## "1 follower", "3 followers"; with verbs: count_of(n, "follower", " is", " are") (v0.4.330).
+static func count_of(n: int, word: String, one := "", many := "") -> String:
+	return "%d %s%s" % [n, word, one] if n == 1 else "%d %ss%s" % [n, word, many]
+
 func _advice_key(tip: String) -> String:
-	var r := RegEx.create_from_string("[0-9]+")
+	var r := RegEx.create_from_string("[0-9]+ [a-z]+")   # "1 follower has" and "3 followers have" are one tip
 	return r.sub(tip, "#", true)
 
 func current_objective() -> String:
@@ -2617,7 +2621,7 @@ func payday(walk := true) -> void:
 			unpaid += 1
 		f.pay(ok)
 	if unpaid > 0:
-		announce(Gods.line("unpaid", [unpaid]), Color(1.0, 0.5, 0.3))
+		announce(Gods.line("unpaid", [count_of(unpaid, "follower")]), Color(1.0, 0.5, 0.3))
 	elif not followers.is_empty():
 		note(Gods.line("paid"), Color(1.0, 0.85, 0.4))
 
@@ -2639,7 +2643,7 @@ func _tick_payday_report(delta: float) -> void:
 	_payday_report -= delta
 	if _payday_report <= 0.0:
 		if _payday_unpaid > 0:
-			announce(Gods.line("unpaid", [_payday_unpaid]), Color(1.0, 0.5, 0.3))
+			announce(Gods.line("unpaid", [count_of(_payday_unpaid, "follower")]), Color(1.0, 0.5, 0.3))
 		else:
 			note(Gods.line("paid"), Color(1.0, 0.85, 0.4))
 
