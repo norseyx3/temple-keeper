@@ -67,6 +67,22 @@ func _ready() -> void:
 				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
 				print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
 				await run(float(a[4]), ""); await wait(2)
+			"close":   # close:hero:slot:secs[:friend] : one attack or ability from the side, with someone three metres in front
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
+				var mc: Match = main.m; mc.state = Match.PLAY; mc.open = true
+				for o in mc.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var fr := mc.friends(0).filter(func(o): return o != mc.me); var one: Fighter = fr[0]; var two: Fighter = fr[1] if a.size() > 4 else mc.foes(0)[0]
+				for o in fr: if o.hero == a[1]: one = o
+				if one == two: two = fr[0]
+				if one.hero != a[1]: mc.swap(one, a[1])
+				for o in mc.fighters: if o != one and o != two and o != mc.me: o.global_position = Vector3(0, 0.3, 26)
+				one.global_position = Vector3(-1.6, 0.4, 3); two.global_position = Vector3(1.8, 0.4, 3); one.cmd.yaw = -PI * 0.5; two.cmd.yaw = PI * 0.5; two.hp = two.max_hp * 0.5
+				mc.me.global_position = Vector3(0, 0.2, 14); var cc := Camera3D.new(); mc.add_child(cc); cc.fov = 55.0; cc.look_at_from_position(Vector3(0.2, 2.1, 7.6), Vector3(0.2, 1.75, 3)); cc.make_current(); main.player.visible = false; main.hud.visible = false
+				await run(0.4, ""); one.cmd.aim_at = two.chest(); one.cmd.pitch = 0.0
+				if a[2] in ["fire", "melee"]: one.cmd.set(a[2], true)
+				elif a[2] == "alt" and one.hero in ["persephone", "charon"]: one.cmd.alt = true
+				else: Kits.cast(one, a[2])
+				await run(float(a[3]), ""); cc.make_current(); await wait(2)
 			"high":   # high[:foe] : a rainbow up to a gallery, a cloud, a pillar of wind and the great serpent
 				Settings.mode = "flash"; main.force_map = "yggdrasil"; main.begin("pythia"); await run(0.3, "")
 				var mh: Match = main.m; mh.state = Match.PLAY; mh.open = true
@@ -148,6 +164,7 @@ func _ready() -> void:
 				if a.size() > 3 and a[3] == "corner": c.look_at_from_position(Vector3(-10, 14, -8), Vector3(-28, 0, -28))
 				c.make_current()
 				await run(float(a[2]), ""); await wait(2)
+		print("%s: %d thousand triangles, %d draw calls" % [job, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, job.replace(":", "_")]); i += 1
 		for k in Settings.DEFAULTS: Input.action_release(k)
 		if main.m: main.leave()

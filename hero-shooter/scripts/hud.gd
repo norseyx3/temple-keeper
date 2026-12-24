@@ -122,6 +122,7 @@ static func plate(ci: CanvasItem, r: Rect2, bg: Color, edge := Color.TRANSPARENT
 		var b := StyleBoxFlat.new(); b.bg_color = bg; b.border_color = edge; b.set_border_width_all(w if edge.a > 0.0 else 0); b.set_corner_radius_all(round_); b.corner_detail = 5; cards[k] = b
 	ci.draw_style_box(cards[k], r)
 func slant(r: Rect2, c: Color, lean := 5.0) -> void:   # a leaning block, for health
+	if r.size.x < 1.0 or r.size.y < 1.0: return
 	draw_colored_polygon([r.position + Vector2(lean, 0), r.position + Vector2(r.size.x + lean, 0), r.end, r.position + Vector2(0, r.size.y)], c)
 
 func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team else Look.foe().lightened(0.12)
@@ -134,7 +135,8 @@ func _draw() -> void:
 	if f.alive: _aim(); _me()
 	else: _dead()
 	if f.alive: _wind()
-	_top(); _feed(); _notes(); _hurt(); _cries()
+	_top(); _feed(); _cries()
+	if f.alive: _notes(); _hurt()
 	if hint and f.alive and not show_help and not show_score:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.7, w, 44)

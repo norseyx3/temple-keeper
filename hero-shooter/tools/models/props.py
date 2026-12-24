@@ -235,7 +235,7 @@ def briar(s):   # a thorny root, one metre tall, bent over at the tip
 def shard(s):   # broken floor, thrown up
     b=box((0,4,0),(4.4,9,4),.8)
     for n,d in(((1,.35,.2),5.2),((-1,.5,.1),5.4),((.1,.5,1),5.6),((-.2,.3,-1),4.6),((.4,1,-.3),10.4)):b=both(b,half(n,d),.5)
-    s.add("root","rock",rough(b,.2,.5,2),(168,160,156),"stone",cell=.6,to=(116,104,116),fade=.7)
+    s.add("root","rock",rough(b,.2,.5,2),(134,124,122),"stone",cell=.6,to=(92,80,92),fade=.7)
 HD=(74,62,92)
 @thing
 def hound_body(s):
@@ -272,6 +272,54 @@ def shot_coin(s):s.add("root","coin",union([disc((0,0,0),2.5,.42,.2,(0,0,90)),ri
 def shot_slag(s):s.add("root","lump",rough(ball((0,0,0),(2.9,2.6,3.2)),.5,.9,3),(255,150,70),"glow",cell=.3);s.add("root","crust",both(rough(ball((0,0,.4),(3.1,2.8,3.3)),.7,1.1,4),half((0,-.5,-1),-.2),.5),(92,54,54),"stone",cell=.3)
 @thing
 def shot_discus(s):s.add("root","disc",tube((0,0,0),(-.7,0,.7),(3.4,5.2,3.4),(3.4,5.2,3.4),.3),(238,190,96),"metal",cell=.28);s.add("root","mark",union([ring((0,0,0),2.7,(.4,.95)),ball((0,0,0),(1.2,1.,1.2))],0),(190,120,240),"glow",cell=.24)
+
+@thing
+def owl(s):   # Xibalba's messenger: flies along -Z, wings are owl_wing
+    c=(150,112,82);s.add("root","body",union([ball((0,0,1.2),(2.8,2.9,4.4),(24,0,0)),ball((0,2.8,-2.4),(3.1,2.7,2.7)),pair(limb((1.7,4.4,-2.6),(2.7,6.4,-2.),.9,.15)),ball((0,-.6,6.2),(1.9,.5,2.6),(14,0,0))],1.),c,"hair",cell=.32,to=(104,74,62),fade=.7)
+    s.add("root","face",union([pair(ball((1.25,2.9,-4.5),(1.35,1.45,.7))),ball((0,-.9,-1.9),(1.9,2.1,1.4))],.3),(236,212,170),"hair",cell=.26);s.add("root","eyes",pair(ball((1.25,3.,-5.),(.8,.85,.5))),(255,206,84),"glow",cell=.2)
+    s.add("root","marks",union([pair(ball((1.25,3.,-5.4),(.38,.42,.25))),limb((0,2.4,-5.1),(0,1.5,-5.7),.55,.15)],0),(52,36,44),"gloss",cell=.15)
+@thing
+def owl_wing(s):   # from the shoulder outwards, along +X
+    s.add("root","wing",union([ball((3.2,0,-.4),(3.6,.5,1.9))]+[ball((4.6+i*1.1,-.05,.9+(3-i)*.35),(2.7,.32,.85),(0,-52+i*13,0)) for i in range(4)],.45),(132,96,74),"hair",cell=.26,to=(92,64,58),fade=.6);s.add("root","tips",union([ball((5.6+i*1.15,.05,3.-i*.35),(1.,.36,.55),(0,-52+i*13,0)) for i in range(4)],.1),(236,212,170),"hair",cell=.22)
+@thing
+def scarab(s):
+    s.add("root","shell",cut(ball((0,.4,1.4),(3.3,2.1,4.2)),box((0,2.6,2.6),(.16,1.6,4.4),.1),.15),(52,186,172),"gloss",cell=.26,to=(30,96,130),fade=.7);s.add("root","head",union([ball((0,.3,-3.4),(2.2,1.4,1.5)),pair(limb((1.,.4,-4.4),(1.7,.8,-6.1),.45,.2))],.3),(40,140,146),"gloss",cell=.22)
+    s.add("root","gold",union([band(ball((0,.4,1.4),(3.3,2.1,4.2)),.0,.55,.14),ring((0,2.3,-1.),1.1,.28)],0),GOLD,"metal",cell=.2);s.add("root","legs",union([pair(path([(2.2,-.6,z),(3.7,-1.2,z+.4),(3.9,-2.6,z+1.)],[.42,.36,.15])) for z in(-1.8,.6,3.)],0),(38,78,96),"gloss",cell=.2);s.add("root","eyes",pair(ball((1.4,.8,-4.2),.42)),(255,214,110),"glow",cell=.16)
+@thing
+def scarab_wing(s):s.add("root","wing",ball((3.9,.2,1.),(4.1,.28,1.8),(0,-16,0)),(170,246,232),"glow",cell=.26);s.add("root","veins",union([limb((.4,.45,.6),(7.,.45,1.+z),.2,.08) for z in(.2,1.5,2.5)],0),(70,190,176),"gloss",cell=.18)
+@thing
+def nest_body(s):
+    s.add("root","nest",union([ring((0,2.,0),6.,1.9),ring((.4,4.2,0),4.6,1.6),ball((0,1.6,0),(6,1.8,6))],.5),(104,134,78),"gloss",cell=.4,to=(70,92,66),fade=.7);s.add("root","spots",union([ball((math.sin(a)*7.2,2.6,math.cos(a)*7.2),(.9,.6,.9)) for a in ang(9)],0),(196,206,110),"gloss",cell=.3)
+@thing
+def nest_snake(s):   # rears up, looking along -Z
+    s.add("root","snake",union([curve([(0,-1,0),(1.2,3,.8),(-.6,7,1.),(0,10.6,0)],[1.5,1.4,1.2,1.1]),ball((0,11.2,-1.3),(1.8,1.3,2.8))],.5),(110,164,88),"gloss",cell=.28,to=(78,118,80),fade=.6);s.add("root","eyes",pair(ball((1.2,11.8,-2.4),.5)),(255,226,90),"glow",cell=.18);s.add("root","tongue",limb((0,10.7,-3.6),(0,10.5,-6.),.25,.1),(236,80,96),"gloss",cell=.15)
+@thing
+def shot_apple(s):s.add("root","apple",cut(union([pair(ball((.7,0,0),(2.7,2.9,3.2)))],.6),ball((0,3.5,0),(1.2,1.1,1.2)),.6),(255,206,84),"glow",cell=.3,to=(240,140,60),fade=.7);s.add("root","stem",limb((0,2.2,0),(.5,4.2,0),.35,.3),(110,72,50),"wood",cell=.18);s.add("root","leaf",ball((1.7,3.9,0),(1.5,.3,.8),(0,0,22)),(130,206,96),"glow",cell=.2)
+@thing
+def shot_spear(s):s.add("root","shaft",limb((0,0,-18),(0,0,19),.62,.55),(146,92,62),"wood",cell=.28);s.add("root","head",both(ball((0,0,-20.5),(1.9,.55,5.6)),half((0,0,1),-17.),.2),(250,244,226),"glow",cell=.26);s.add("root","bands",union([limb((0,0,-17.4),(0,0,-15.6),1.1,.9),limb((0,0,17),(0,0,20),.8,1.),limb((0,0,-3),(0,0,3),.8,.8)],0),GOLD,"metal",cell=.24)
+@thing
+def shot_rock(s):
+    b=ball((0,0,0),(8.4,8.,8.4))
+    for n,d in(((1,.3,.2),6.6),((-1,.4,.3),6.8),((.1,.2,1),6.6),((-.2,.3,-1),6.8),((.3,1,-.2),6.4),((-.4,-1,.2),6.6)):b=both(b,half(n,d),1.2)
+    s.add("root","rock",rough(b,.4,.4,5),(150,136,118),"stone",cell=.55,to=(104,92,96),fade=.7)
+@thing
+def shot_lullaby(s):s.add("root","note",union([ball((-1.,0,0),(3.4,2.5,1.8),(0,0,24)),limb((1.9,.8,0),(1.9,12.4,0),.6,.6),curve([(1.9,12.4,0),(4.4,10.4,0),(6.2,8.8,0),(5.8,6.4,0)],[1.1,1.2,.8,.2])],.5),(196,170,255),"glow",cell=.3)
+@thing
+def shot_chain(s):s.add("root","links",union([ring((0,0,i*3.5),(1.9),.52,(0,0,90*(i%2)),(1,1.35)) for i in range(5)],0),(188,170,226),"metal",cell=.24);s.add("root","hook",union([curve([(0,0,-1.6),(0,0,-5.),(0,-2.6,-6.6),(0,-4.2,-4.6)],[.8,.8,.6,.1]),curve([(0,0,-4.6),(0,2.6,-6.2),(0,4.2,-4.6)],[.7,.6,.1])],.3),(206,156,255),"glow",cell=.24)
+@thing
+def shot_knife(s):s.add("root","blade",both(ball((0,0,-3.4),(.42,1.5,6.)),half((0,0,1),.4),.15),(206,255,196),"glow",cell=.22);s.add("root","guard",box((0,0,.8),(.7,2.,.5),.3),GOLD,"metal",cell=.2);s.add("root","grip",union([limb((0,0,1.),(0,0,4.8),.65,.6),ball((0,0,5.3),.9)],.1),(66,96,74),"cloth",cell=.22)
+def orb_(s,c,c2):s.add("root","orb",ball((0,0,0),(2.4,2.4,2.4)),c,"glow",cell=.3);s.add("root","wisps",union([curve([(math.cos(a)*1.4,math.sin(a)*1.4,.6),(math.cos(a+.7)*1.9,math.sin(a+.7)*1.9,4.),(math.cos(a+1.6)*.9,math.sin(a+1.6)*.9,8.)],[1.1,.8,.1]) for a in ang(3)],.4),c2,"glow",cell=.28)
+@thing
+def shot_soul(s):orb_(s,(226,190,255),(164,104,240))
+@thing
+def shot_orb(s):orb_(s,(206,255,232),(96,214,170))
+@thing
+def shot_flame(s):s.add("root","heart",union([ball((0,0,-.6),(2.1,2.1,2.6)),limb((0,0,0),(0,.4,6),1.6,.2)],.4),(255,226,130),"glow",cell=.3);s.add("root","fire",union([curve([(math.cos(a)*1.7,math.sin(a)*1.7,-.2),(math.cos(a+.4)*2.5,math.sin(a+.4)*2.5,3.),(math.cos(a+.9)*1.4,math.sin(a+.9)*1.4,7.)],[1.3,1.,.1]) for a in ang(4)],.3),(255,130,50),"glow",cell=.3)
+@thing
+def shot_spore(s):s.add("root","cap",both(ball((0,0,0),(4.,4.,3.6)),half((0,0,1),.8),.5),(222,130,240),"glow",cell=.3);s.add("root","spots",union([ball((math.cos(a)*2.5,math.sin(a)*2.5,-2.5),.75) for a in ang(5)]+[ball((0,0,-3.6),.8)],0),(255,240,214),"glow",cell=.22);s.add("root","stalk",limb((0,0,.4),(0,0,5.4),1.3,1.6),(246,232,210),"glow",cell=.26)
+@thing
+def shot_sunball(s):   # rolled along by Khepri
+    s.big=80;b=ball((0,0,0),14.);s.add("root","ball",rough(b,.5,.22,4),(255,190,80),"glow",cell=1.,to=(244,120,50),fade=.8);s.add("root","flares",union([curve([(math.cos(a)*13.,math.sin(a)*13.,math.sin(a*3)*3),(math.cos(a+.2)*16.6,math.sin(a+.2)*16.6,math.sin(a*3)*4),(math.cos(a+.5)*17.6,math.sin(a+.5)*17.6,math.sin(a*3)*3)],[2.6,1.7,.2]) for a in ang(9)],.8),(255,226,130),"glow",cell=.8)
 
 DETAIL={**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 def make(n):

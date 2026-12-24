@@ -7,6 +7,9 @@ var ap: AnimationPlayer
 var root: Node3D
 var meshes: Array[MeshInstance3D] = []
 var mats: Array[StandardMaterial3D] = []
+var edges: Array[MeshInstance3D] = []    # each part again in one piece, for the coloured outline
+var shades: Array[MeshInstance3D] = []   # and for the shadow it throws
+static var hulls := {}                   # those pieces, by model
 var rim: ShaderMaterial
 var walk := 0.0
 var flash_t := -1.0
@@ -56,9 +59,40 @@ func setup(model: String, height: float, top: float) -> void:
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
 			_own_light(mat)
+	_hulls(model)
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
+
+## A fighter is about fifty pieces of many materials. Shadow and outline need no materials, so they use one piece for each part that moves: far fewer to draw.
+func _hulls(model: String) -> void:
+	if Fx.off: return
+	var parts := {}; var held_box: MeshInstance3D = null
+	for m in meshes:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not parts.has(m.get_parent()): parts[m.get_parent()] = []
+		parts[m.get_parent()].append(m)
+	for on: Node3D in parts:
+		var key := "%s:%s" % [model, root.get_path_to(on)]
+		if not hulls.has(key): hulls[key] = _hull(parts[on])
+		for l: Array[MeshInstance3D] in [edges, shades]:
+			var x := MeshInstance3D.new(); x.mesh = hulls[key]; on.add_child(x); l.append(x)
+			if on.name == "weapon": held_box = x
+	if held_box: var b := held_box.mesh.get_aabb(); staff = b.end.y if b.size.y > 1.3 * maxf(b.size.x, b.size.z) and b.end.y > b.size.y * 0.35 else 0.0
+	for x in edges: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; x.visible = false
+	for x in shades: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
+static func _hull(of: Array) -> Mesh:
+	var at := PackedVector3Array(); var out := PackedVector3Array(); var order := PackedInt32Array()
+	for m: MeshInstance3D in of:
+		for i in m.mesh.get_surface_count():
+			var a := m.mesh.surface_get_arrays(i); var n := at.size()
+			at.append_array(m.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)); out.append_array(a[Mesh.ARRAY_NORMAL])   # parts are not turned against the joint they hang on
+			if a[Mesh.ARRAY_INDEX] == null: for k in at.size() - n: order.append(n + k)
+			else: for k: int in a[Mesh.ARRAY_INDEX]: order.append(n + k)
+	var all := []; all.resize(Mesh.ARRAY_MAX); all[Mesh.ARRAY_VERTEX] = at; all[Mesh.ARRAY_NORMAL] = out; all[Mesh.ARRAY_INDEX] = order
+	var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, all); im.generate_lods(25.0, 60.0, [])
+	return im.get_mesh()
 
 func clip(part: String) -> String:
 	for a in ap.get_animation_list():
@@ -116,7 +150,7 @@ func set_rim(c: Color, thick := 1.0) -> void:
 	rim = ShaderMaterial.new()
 	rim.shader = rim_shader
 	rim.set_shader_parameter("col", c); rim.set_shader_parameter("w", 0.04 * thick)
-	for m in mats: m.next_pass = rim
+	for x in edges: x.material_override = rim; x.visible = true
 
 func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
 	rim.set_shader_parameter("thin", on)
@@ -125,7 +159,8 @@ func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades,
 		m.distance_fade_min_distance = 2.2; m.distance_fade_max_distance = 2.5
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
-	for m in meshes: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if on else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for m in meshes: m.visible = not on
+	for x in edges: x.visible = not on and rim != null
 
 func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through walls
 	for m in mats:
@@ -151,6 +186,8 @@ const POSES := {
 	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
 var come := 1.0; var twist := 0.0; var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
+var staff := 0.0                       # how far a staff reaches above the hand; 0 for anything else
+func tip() -> Vector3: return held.global_transform * Vector3(0, staff * 0.94, 0) if staff > 0.0 and held else Vector3.INF
 var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
 
 func gesture(hero: String, slot: String) -> void:
@@ -179,6 +216,7 @@ func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and
 	for a in [[arm_r, g[0], g[1]], [arm_l, g[2], -g[3]]]:
 		if a[0]: a[0].quaternion = a[0].quaternion.slerp(Quaternion.from_euler(Vector3(deg_to_rad(a[1]), 0, deg_to_rad(a[2]))), hold)
 	_turn(chest, Vector3(-deg_to_rad(g[4]), deg_to_rad(g[5]), 0))
+	if staff > 0.0 and g[0] > 0.0: _turn(held, Vector3(-deg_to_rad(minf(g[0], 90.0) * 1.7), 0, 0))   # the head of a staff leads, it never points backwards
 
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
 	Net.tell("attack", [get_parent(), secs, kind, hit_at])

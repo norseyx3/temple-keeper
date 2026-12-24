@@ -10,15 +10,12 @@ var wings: Array[Node3D] = []
 func setup(from: Fighter, to: Fighter, much := 100.0, kind := "owl") -> void:
 	f = from; who = to; left = much
 	position = f.muzzle()
-	var c := Color(0.5, 0.38, 0.28) if kind == "owl" else Color(0.15, 0.5, 0.48)
-	add_child(Fx.block(Vector3(0.26, 0.34, 0.26), c, Vector3.ZERO))
-	add_child(Fx.block(Vector3(0.3, 0.22, 0.24), c.lightened(0.15), Vector3(0, 0.25, -0.04)))
-	for s in [-1, 1]:
-		add_child(Fx.block(Vector3(0.09, 0.09, 0.04), Color(1, 0.85, 0.35), Vector3(0.07 * s, 0.27, -0.17), true))
-		var w := Node3D.new(); w.position = Vector3(0.12 * s, 0.08, 0)
-		w.add_child(Fx.block(Vector3(0.45, 0.05, 0.22), c.darkened(0.2), Vector3(0.22 * s, 0, 0)))
-		add_child(w); wings.append(w)
-	Art.swap(self, kind)
+	var body := Art.prop(kind)
+	if body: body.scale = Vector3.ONE * 0.95; add_child(body)
+	for s in [1, -1]:
+		var w := Node3D.new(); w.position = Vector3(0.12 * s, 0.1, -0.02); add_child(w); wings.append(w)
+		var x := Art.prop(kind + "_wing")
+		if x: x.scale = Vector3(0.95 * s, 0.95, 0.95); w.add_child(x)
 
 func _physics_process(dt: float) -> void:
 	t += dt

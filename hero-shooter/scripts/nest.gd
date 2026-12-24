@@ -16,12 +16,13 @@ var snakes: Array[Node3D] = []
 func setup(f: Fighter, at: Vector3) -> void:
 	match_ = f.match_; owner_ = f; team = f.team
 	position = at
-	add_child(Fx.block(Vector3(1.0, 0.35, 1.0), Color(0.36, 0.46, 0.27), Vector3(0, 0.17, 0)))
+	var body := Art.prop("nest_body")
+	if body: add_child(body)
 	for i in 3:
 		var a := TAU * i / 3.0
 		var s := Node3D.new(); s.position = Vector3(cos(a) * 0.25, 0.3, sin(a) * 0.25)
-		s.add_child(Fx.block(Vector3(0.14, 0.7, 0.14), Color(0.36, 0.55, 0.32), Vector3(0, 0.3, 0)))
-		s.add_child(Fx.block(Vector3(0.2, 0.18, 0.34), Color(0.5, 0.7, 0.35), Vector3(0, 0.7, -0.08)))
+		var x := Art.prop("nest_snake")
+		if x: s.add_child(x)
 		add_child(s); snakes.append(s)
 	Art.swap(self, "nest")
 	scale = Vector3.ONE * 0.1

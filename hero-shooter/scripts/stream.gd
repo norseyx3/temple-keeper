@@ -32,8 +32,9 @@ func _ready() -> void:
 	top_level = true; global_transform = Transform3D.IDENTITY; physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var s: Array = STYLE[style]
 	var r := MeshInstance3D.new(); r.mesh = ribbon; r.material_override = Fx.glow(s[0], 0.85); r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; r.extra_cull_margin = 100.0; add_child(r)
-	beads.transform_format = MultiMesh.TRANSFORM_3D; var b := BoxMesh.new(); var k: float = s[5]
-	b.size = Vector3(k, k * 0.35, k * 0.8) if style == "bloom" else (Vector3(k * 0.55, k, k * 1.3) if style == "chain" else Vector3.ONE * k)
+	beads.transform_format = MultiMesh.TRANSFORM_3D; var b: PrimitiveMesh; var k: float = s[5]
+	if style == "chain": var link := TorusMesh.new(); link.inner_radius = k * 0.42; link.outer_radius = k * 0.78; link.rings = 14; link.ring_segments = 6; b = link
+	else: var bead := SphereMesh.new(); bead.radius = k * 0.5; bead.height = k * (0.3 if style == "bloom" else 1.0); bead.radial_segments = 12; bead.rings = 6; b = bead   # petals are flat
 	beads.mesh = b; beads.instance_count = s[4]
 	halo.transform_format = MultiMesh.TRANSFORM_3D; halo.mesh = b; halo.instance_count = ROUND if style != "gaze" and style != "bond" else 0
 	var hm := MultiMeshInstance3D.new(); hm.multimesh = halo; hm.material_override = Fx.glow(s[0]); hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; hm.extra_cull_margin = 100.0; add_child(hm)
@@ -48,6 +49,7 @@ func _process(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d()
 	var a := f.get_global_transform_interpolated().origin + (f.muzzle() - f.global_position)
 	if eye and f == f.match_.me and eye.global_position.distance_to(f.head_pos()) < 1.5: a = eye.global_transform * Vector3(0.27, 0.08, -1.35)   # out of the hand you see
+	elif f.body and f.body.staff > 0.0: a = f.body.tip()
 	if is_instance_valid(to): last_b = to.get_global_transform_interpolated().origin + (to.center() - to.global_position)
 	var b := last_b; var long := a.distance_to(b)
 	if long < 0.2: return
@@ -75,9 +77,11 @@ func _process(dt: float) -> void:
 		elif style == "chain" and i % 2: basis = basis * Basis(Vector3.FORWARD, PI * 0.5)
 		beads.set_instance_transform(i, Transform3D(basis.scaled(Vector3.ONE * maxf(size, 0.001)), p + around))
 	if halo.instance_count == 0 or not is_instance_valid(to): return
+	var mine := eye != null and eye.global_position.distance_to(to.head_pos()) < 1.0   # round my own head they would only be in the way
 	var foot := to.get_global_transform_interpolated().origin; var tall: float = to.d.h; var wide: float = to.d.r + 0.35
 	for i in ROUND:   # up from the feet to the crown, round and round
 		var u := fposmod(float(i) / ROUND + t * 0.32, 1.0); var ang := u * TAU * 1.6 + i * TAU / 2.0 + t * 1.2; var r := wide * (1.0 - 0.45 * u * u)
 		if style == "chain": u = 0.35 + 0.3 * float(i % 2); ang = TAU * i / ROUND + t * 2.0 * (1.0 if i % 2 else -1.0); r = wide
 		var size: float = grow * (1.7 * sqrt(sin(u * PI)) if style != "chain" else 1.1)
+		if mine: size = 0.0
 		halo.set_instance_transform(i, Transform3D((Basis(Vector3.UP, -ang) * Basis.from_euler(Vector3(0.5, 0, sin(t * 3.0 + i) * 0.6))).scaled(Vector3.ONE * maxf(size, 0.001)), foot + Vector3(cos(ang) * r, tall * u, sin(ang) * r)))

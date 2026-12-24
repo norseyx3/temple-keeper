@@ -124,6 +124,7 @@ static func prop(n: String) -> Node3D:   # a model for something the game otherw
 		for i in m.mesh.get_surface_count():
 			var s := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if s: dress(s)
+			if s and "glow" in s.resource_name: m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # light throws no shadow, and it is one thing less to draw
 	var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false)
 	if ap and ap.get_animation_list().size() > 0:
 		var a: String = ap.get_animation_list()[0]

@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.26.0 (2026-12-24 10:04 UTC): From the Tip
+- **Smoother on slower computers.** A busy fight now asks for about a third to a half as many separate things to be drawn, with no change to how it looks
+- **New shapes** for thrown things: apples, spears, boulders, notes, soul and rot orbs, flames, spores, knives and Khepri's rolling sun. The owl and the scarab have real wings
+- **Staffs point at their target.** While Persephone heals or Hades drags someone, the staff aims forward, and the thread or chain leaves from its tip
+- Healing threads carry round petals, and chains are made of links
+- Sword and spear swings leave a curved streak in the fighter's colour
+- Big blasts no longer cover the fight, and petals no longer float in front of your eyes while you are healed
+- Foes' shots drag a thin red tail instead of a bar
+- When you are down, messages no longer cover what felled you
+
 ## v0.25.0 (2026-12-24 09:50 UTC): The Terrace
 - **New menus.** The title and the pick screen now show a real place: a terrace at dusk with mountains behind it and fighters standing on it, moving. The fighter you pick stands there at full size
 - **A proper ending.** After a match the five winners stand together, with the best of the match on a pedestal in front and what they did. Any key goes on to the score

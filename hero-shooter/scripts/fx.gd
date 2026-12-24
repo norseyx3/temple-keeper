@@ -30,7 +30,7 @@ static func plain(c: Color) -> StandardMaterial3D:
 
 static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = Round.box(size); mi.material_override = glow(c) if lit else plain(c); mi.position = at
+	mi.mesh = Round.box(size, minf(minf(size.x, minf(size.y, size.z)) * 0.46, 0.2)); mi.material_override = glow(c) if lit else plain(c); mi.position = at
 	return mi
 
 static func water(c: Color, a: float) -> ShaderMaterial:
@@ -238,9 +238,12 @@ static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its wa
 	var s := shot("sunball"); s.scale *= r / 1.5; n.add_child(s); n.position.y = 17.0
 	n.ready.connect(func(): var tw := n.create_tween(); tw.tween_property(n, "position:y", 0.4, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(n.hide))
 	return n
+static func _tail(c: Color) -> MeshInstance3D:   # thick behind the shot and thinning out to nothing
+	var mi := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 0.0; k.bottom_radius = 0.075; k.height = 1.3; k.radial_segments = 10; k.rings = 1; k.cap_bottom = false
+	mi.mesh = k; mi.material_override = glow(c, 0.85); mi.rotation.x = PI * 0.5; mi.position.z = 0.8; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; return mi
 static func side_shot(spin: Node3D, who: Fighter) -> void:   # a foe's shot drags a streak in their colour; a friend's is smaller and quieter than your own
 	if off or who.match_.me == null or who == who.match_.me: return
-	if who.team != who.match_.me.team: spin.add_child(block(Vector3(0.1, 0.1, 1.1), Look.foe(), Vector3(0, 0, 0.75), true))
+	if who.team != who.match_.me.team: spin.add_child(_tail(Look.foe()))
 	else: spin.scale *= 0.75
 static func point_ring(r: float) -> MeshInstance3D:
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("fill", 0.1); m.set_shader_parameter("px", 96.0)
@@ -275,7 +278,7 @@ static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	_ring(m, at, r, c)
 	for i in 14:
 		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
-		var b := _shard(at + Vector3(cos(a) * d, -0.7, sin(a) * d), randf_range(0.8, 1.5)); m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
+		var b := _shard(at + Vector3(cos(a) * d, -0.7, sin(a) * d), randf_range(0.6, 1.1)); m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
 		var tw := b.create_tween()
 		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
@@ -302,7 +305,7 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	_burst(m, at, c, 14, r * 3.0, 0.16)
 	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
 	if eye and eye.global_position.distance_to(at) < r + 1.5: return
-	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
+	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.16, Vector3.ONE * minf(r, 1.4 + r * 0.25))   # a big blast shows its size on the floor; the flash itself stays small enough to see past
 	var puff := Effect.smoke(r * 0.8, c.lerp(Color(0.8, 0.78, 0.76), 0.5), 6); put(m, puff, at); puff.finished.connect(puff.queue_free)
 static func fire() -> CPUParticles3D:
 	return Effect.fire(1.0)
@@ -357,7 +360,7 @@ static func _beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs :
 	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 1.6: a += (b - a).normalized() * 1.3; w *= 0.5
 	var n := block(Vector3(w, w, a.distance_to(b)), c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(n); n.look_at_from_position((a + b) * 0.5, b, Vector3.UP if absf((b - a).normalized().y) < 0.98 else Vector3.RIGHT); n.reset_physics_interpolation()
-	_fade(n, secs)
+	_fade(n, secs, Vector3(0.15, 0.15, 1))   # it thins out rather than blinking off
 static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
 	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2))
@@ -371,13 +374,32 @@ static func _strike(m: Node3D, at: Vector3, r: float) -> void:
 	_zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); _ring(m, at, r, Color(0.75, 0.9, 1)); _burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
 static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
-	var from := f.chest() + dir * 0.8
-	if cone < 35.0: _beam(f.match_, from, f.chest() + dir * reach, Color(1, 0.9, 0.7), 0.05, 0.08); return
-	var last := Vector3.ZERO
-	for i in 7:
-		var p := f.chest() + dir.rotated(Vector3.UP, deg_to_rad(cone * 0.5 - cone * i / 6.0)) * reach * 0.85 + Vector3.UP * (0.6 - i * 0.18)
-		if i: _beam(f.match_, last, p, Color(1, 0.88, 0.65), 0.12, 0.1)
-		last = p
+	# a crescent swept through the air: thin at both ends, brightest where the blade is
+	var im := ImmediateMesh.new(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not mats.has("slash"):
+		var g := StandardMaterial3D.new(); g.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; g.vertex_color_use_as_albedo = true; g.cull_mode = BaseMaterial3D.CULL_DISABLED; mats["slash"] = g
+	mi.material_override = mats["slash"]; put(f.match_, mi, f.chest())
+	if cone < 35.0:   # a thrust: a sliver of light that runs out along the blade
+		var side := dir.cross(Vector3.UP).normalized() * 0.09
+		var thrust := func(t: float) -> void:
+			im.clear_surfaces(); var a := lerpf(0.5, reach * 0.75, t); var b := lerpf(reach * 0.6, reach, minf(t * 2.0, 1.0))
+			for across: Vector3 in [side, side.cross(dir)]:
+				im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+				for i in 13:
+					var u := i / 12.0; var w := sin(u ** 1.6 * PI) * (1.0 - t * 0.7); var at := dir * lerpf(a, b, u) + Vector3.DOWN * 0.1
+					im.surface_set_color(Color(f.d.color.lerp(Color.WHITE, 0.5), 0.9 * u * (1.0 - t))); im.surface_add_vertex(at + across * w); im.surface_add_vertex(at - across * w)
+				im.surface_end()
+		thrust.call(0.0); var go := mi.create_tween(); go.tween_method(thrust, 0.0, 1.0, 0.16); go.tween_callback(mi.queue_free); return
+	var sweep := func(t: float) -> void:
+		im.clear_surfaces(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		var tip := minf(t * 1.6, 1.0); var tail := clampf(t * 1.6 - 0.75, 0.0, 0.95) * 1.05
+		for i in 25:
+			var u := lerpf(tail, tip, i / 24.0); var d := dir.rotated(Vector3.UP, deg_to_rad(cone * (0.5 - u))); var w := sin(i / 24.0 * PI) ** 0.7 * 0.5
+			var at := d * reach * 0.75 + Vector3.UP * (0.5 - u * 1.0); var c: Color = f.d.color.lerp(Color.WHITE, i / 24.0 * 0.35); var off_ := -d * 0.4 + Vector3.DOWN * 0.9
+			im.surface_set_color(Color(c, 0.9 * sqrt(i / 24.0) * (1.0 - t * 0.5))); im.surface_add_vertex(at - off_ * w * 0.5)
+			im.surface_set_color(Color(c, 0.0)); im.surface_add_vertex(at + off_ * w * 1.3)
+		im.surface_end()
+	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
 static func _trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
 	var p := CPUParticles3D.new(); var b := SphereMesh.new(); b.radius = 0.18 * 0.58; b.height = 0.18 * 1.16; b.radial_segments = 10; b.rings = 5; b.material = glow(c, 0.7); p.mesh = b; p.local_coords = false
