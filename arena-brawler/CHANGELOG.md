@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.12.1 (2026-12-24 03:08 UTC): Fairer Fights
+- Balance after about 380 matches between bots: Poseidon and Atalanta have more health and hit a little harder, and Raijin has more health. Achilles has less health and hits a little softer, and Patroclus hits a little softer.
+
 ## v0.12.0 (2026-12-24 02:56 UTC): Level Ground
 - **The arenas read as flat.** Anyone behind a pillar used to be drawn through a dotted hole in it, which made them look as if they stood on top. Now a wall or pillar sinks into the floor while it would hide somebody you can see, and rises again afterwards. It still blocks movement, shots and sight.
 - The land around each arena and the ponds are level with the arena floor.
