@@ -136,7 +136,7 @@ static func _ray(f: Fighter, dt: float) -> void:   # hotter the longer it stays 
 	if not v.has("att") or f.time - v.att > 0.7: f.body.attack(0.8); v["att"] = f.time; Sfx.at(m, "gaze", f.global_position, -12, 1.8)
 	var from := f.muzzle(); var dir := f.aim_dir(); var to: Vector3 = from + dir * (w.beam * (1.4 if open else 1.0))
 	if open:
-		var hit := m.wall(from, to, 1 | Match.barrier_bit(1 - f.team))
+		var hit := m.wall(from, to, 1 | Arena.DOOR | Match.barrier_bit(1 - f.team))
 		if hit: to = hit.position; if hit.collider is Barrier: hit.collider.hurt(23.0, f)
 		for t in m.near(from.lerp(to, 0.5), from.distance_to(to) * 0.5 + 1.0, f.team, false):
 			var c: Vector3 = t.center(); var p := Geometry3D.get_closest_point_to_segment(c, from, to)

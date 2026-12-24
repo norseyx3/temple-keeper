@@ -14,6 +14,7 @@ func run() -> void:
 	for a in Settings.binds: InputMap.add_action(a) if not InputMap.has_action(a) else null
 	OS.set_environment("AGON_SHOT", "1")
 	if OS.has_environment("ONLY_TECH"): await tech(); print("fails: ", fails); quit(); return
+	if OS.has_environment("ONLY_DOORS"): await doors(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_SIEGE"): await siege(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_PAIRS"): await pairs(); print("fails: ", fails); quit(); return
 	if OS.has_environment("ONLY_HIGH"): await heights(); print("fails: ", fails); quit(); return
@@ -148,6 +149,30 @@ func gaps() -> void:   # the side way into the Black Road: two gaps a plain jump
 				if x > m.arena.pos(53, 0).x: over = 1; break
 			ok("%s over the gaps, %s: %s %.1f" % [who, way, "across" if over else "fell at", f.footing.x - m.arena.pos(42, 0).x], (over == 1) == (way == "bhop"))
 	m.queue_free(); await ticks(2)
+
+func doors() -> void:   # every starting room has two ways out, neither in view of the other, and no foe, shot or blow comes through
+	var part := OS.get_environment("ONLY_DOORS"); var n := -1   # "1/3": a third of the maps
+	for id: String in Maps.ALL:
+		if Maps.ALL[id].has("marks"): continue
+		n += 1
+		if part and n % int(part.get_slice("/", 1)) != int(part.get_slice("/", 0)) - 1: continue
+		OS.set_environment("ON_MAP", id); var m := await stage([["achilles", 0], ["atalanta", 1]]); var ar := m.arena; var a := m.fighters[0]; var b := m.fighters[1]
+		for k in ar.spawns.size():
+			var runs: Array = ar._front(k); ok("%s room %d has two exits" % [id, k], runs.size() == 2)
+			if runs.size() != 2: continue
+			var seen := 0
+			for x in runs[0]: for y in runs[1]: for up in [1.0, 1.8, 3.0]:
+				if m.sees(x[0] + Vector3(x[1].x, 0, x[1].y) * 1.0 + Vector3.UP * up, y[0] + Vector3(y[1].x, 0, y[1].y) * 1.0 + Vector3.UP * up): seen += 1
+			ok("%s room %d: one exit can't be seen from the other (%d)" % [id, k, seen], seen == 0)
+		var home := ar.room_for(0, m.point)
+		for run in ar._front(home):
+			var f: Array = run[run.size() / 2] if run[run.size() / 2][2] else run[1]; var d := Vector3(f[1].x, 0, f[1].y); var yaw := atan2(d.x, d.z)
+			for who in [a, b]:   # the owner walks in, a foe is held at the door
+				who.human = true; who.cmd = Cmd.new(); who.cmd.yaw = yaw; who.velocity = Vector3.ZERO; who.global_position = f[0] + d * 2.0 + Vector3.UP * 0.1; await ticks(4); who.cmd.move = Vector2(0, 1); await ticks(40); who.cmd.move = Vector2.ZERO
+				ok("%s, %s at the door" % [id, "friend walks in" if who == a else "foe is stopped"], ar.room_at.has(ar.cell(who.global_position)) == (who == a)); who.global_position = ar.points[0] + Vector3.UP * 0.1; await ticks(2)
+			for team in 2: ok("%s, team %d shoots neither in nor out" % [id, team], not m.trace(f[0] + d * 2.0 + Vector3.UP, f[0] - d * 2.0 + Vector3.UP, 0.1, team).is_empty() and not m.trace(f[0] - d * 2.0 + Vector3.UP, f[0] + d * 2.0 + Vector3.UP, 0.1, team).is_empty())
+		m.queue_free(); await ticks(2)
+	OS.set_environment("ON_MAP", "")
 
 func pairs() -> void:   # what the newer fighters do to and with others
 	var m := await stage([["chang_e", 0], ["hou_yi", 0], ["zeus", 1]])

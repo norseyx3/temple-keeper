@@ -41,7 +41,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	p.vel = dir * opts.speed
 	p.life = opts.get("life", 2.0)
 	# do not let the muzzle poke through a wall
-	var w := {} if opts.get("free", false) else who.match_.wall(who.chest(), from, 1 | Match.barrier_bit(1 - who.team))
+	var w := {} if opts.get("free", false) else who.match_.wall(who.chest(), from, 1 | Arena.DOOR | Match.barrier_bit(1 - who.team))
 	if w: from = w.position + w.normal * 0.05
 	p.position = from
 	p.spin = Fx.shot(opts.get("look", "bolt"))

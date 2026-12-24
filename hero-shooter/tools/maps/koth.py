@@ -1,4 +1,6 @@
-import re,sys
+import re,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from land import land
 F={'<':'>','>':'<'}
 T={'^':'v','v':'^','<':'>','>':'<'}
 W=37;MID=28
@@ -22,7 +24,7 @@ def court():
     R(15,7,21,8,'#'); P('h',(27,7),(9,7)); P('T',(6,5),(30,5))
     R(2,8,4,11,'v'); R(2,12,6,24,'2'); R(2,14,3,16,'v'); R(2,17,3,20,'3'); R(7,21,9,22,'<'); P('J',(7,15)); P('B',(6,18),(5,24))
     R(28,12,34,21,'_'); R(29,15,33,18,'.'); P('b',(31,16))
-    R(10,13,12,16,'#'); R(22,13,25,16,'#'); R(15,14,18,16,'2'); R(19,15,21,16,'<'); P('J',(14,15))
+    R(10,13,12,16,'#'); R(23,13,26,16,'#'); R(15,14,18,16,'2'); R(19,15,21,16,'<'); P('J',(14,15))
     P('c',(9,12),(20,12),(26,19),(13,20)); P('b',(16,11),(17,11),(8,18),(8,17),(20,19),(21,19),(11,24),(24,24),(24,23),(32,24),(33,24),(27,10))
     R(16,21,19,22,'~'); R(27,23,30,25,'~')
     R(16,26,20,28,'1'); R(17,25,19,25,'v'); R(15,27,15,28,'>'); R(21,27,21,28,'<'); P('A',(18,28))
@@ -71,7 +73,14 @@ def moon():
     R(3,25,9,28,'_'); R(5,25,7,28,'.'); R(29,28,31,28,'.'); R(8,28,11,28,'.'); R(25,28,28,28,'.'); P('h',(6,27))
     return g
 for n,f in (('court',court),('ball_court',ball),('asphodel',asph),('two_truths',truths),('moon',moon)):
-    g=f(); m=g[MID]
+    g=land(f())
+    for r in (1,2): g[r][5:13]=['s']*8          # the way round: out of the side of the starting room, behind a wall
+    g[3][5:8]=['s']*3; g[4][5:8]=[g[4][9]]*3
+    for r in (4,5,6):                           # and nothing stands before that door
+        for c in (5,6,7):
+            if g[r][c] not in '.,': g[4 if g[r][c]=='T' else r][9]=g[r][c]; g[r][c]=g[r][8]
+    for r in range(4,9): g[r][10:13]=['#']*3
+    m=g[MID]
     for c in range(18): m[W-1-c]=T.get(m[c],m[c]) if m[W-1-c] in T or m[c] in T else m[c]
     maps[n]=[''.join(x) for x in g]
 p=__import__('os').path.dirname(__import__('os').path.abspath(__file__)) + '/../../scripts/maps.gd'; s=open(p).read()

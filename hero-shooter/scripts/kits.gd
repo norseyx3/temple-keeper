@@ -197,7 +197,8 @@ static func _strike(f: Fighter, blow = null) -> void:
 		if absf(v.y - dir.y * v.length()) > 2.0 or not m.sees(eye, c): continue
 		var hit := m.wall(eye, c, Match.barrier_bit(1 - f.team))
 		if hit:
-			hit.collider.hurt(w.dmg, f); continue
+			if hit.collider is Barrier: hit.collider.hurt(w.dmg, f)
+			continue
 		var deep: bool = w.has("back") and t is Fighter and t.facing().dot(fd) > 0.45
 		t.hurt(w.dmg * (w.back if deep else 1.0), f, {"from": f.global_position, "push": dir * 5.0, "crit": deep})
 		if w.has("knock") and t is Fighter: t.knock(fd * w.knock + Vector3.UP * 3.0)

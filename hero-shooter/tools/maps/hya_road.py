@@ -78,6 +78,10 @@ for row in g:
     for c,ch in enumerate(row):
         if ch=='3': row[c]='5'
 R(83,17,89,18,'<'); R(84,40,90,42,'<'); R(91,17,94,18,'.'); R(24,8,24,8,'.'); P('T',(24,9))
+# every room has a second door, out of sight of the first
+R(13,44,20,45,'s'); R(19,43,20,43,'s'); P('.',(19,42),(20,42))
+R(37,36,42,40,'#'); R(38,35,42,35,'#'); R(37,38,42,39,'s'); R(43,36,45,40,'.')
+R(91,36,91,38,'#'); R(92,37,94,38,'#'); R(92,37,93,38,'s'); P('.',(92,39),(93,39))
 rows=[''.join(x) for x in g]
 if __name__=='__main__':
     p=os.path.dirname(os.path.abspath(__file__))+'/../../scripts/maps.gd'; s=open(p).read()

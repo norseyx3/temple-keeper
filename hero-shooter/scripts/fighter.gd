@@ -55,6 +55,7 @@ var dash_t := -1.0                   # below nought: how long ago it ended
 var slide_t := -1.0                  # seconds of slide left; below nought: how long ago it ended
 var flings := 0
 var slides := 0
+var indoors := false               # in a room where a team starts, and not yet clear of its door
 var footing := Vector3.ZERO           # the last solid ground I stood on
 var last_how := ""                   # what a foe last hurt me with
 var crouch := false                 # down on my haunches: slower, quieter, and less of me to hit
@@ -143,6 +144,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	if not alive or amount <= 0.0: return 0.0
 	if match_.state != Match.PLAY: return 0.0
 	var from: Vector3 = info.get("from", src.global_position if src is Node3D else global_position)
+	if src is Fighter and src.team != team and not src.indoors and match_.mode != "range" and match_.arena.in_spawn(global_position, team) and not match_.sees(src.center(), center()): return 0.0   # nothing gets through the door, but standing on the threshold is no shelter
 	if src is Fighter: amount *= src.power("fury", 1.0) * src.from_above(self)
 	if has("ink"): amount *= 1.25
 	amount *= Match.PACE

@@ -419,7 +419,7 @@ func friends(team: int) -> Array:
 	return fighters.filter(func(f): return f.team == team and f.alive)
 
 # --- hit tests ---
-func wall(from: Vector3, to: Vector3, mask := 1) -> Dictionary:
+func wall(from: Vector3, to: Vector3, mask := 1 | Arena.DOOR) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(from, to, mask)
 	return get_world_3d().direct_space_state.intersect_ray(q)
 
@@ -431,7 +431,7 @@ func sees(from: Vector3, to: Vector3) -> bool:
 func trace(from: Vector3, to: Vector3, rad: float, team: int, hits := "foe", skip = null) -> Dictionary:
 	var res := {}
 	var end := to
-	var w := wall(from, to, 1 | barrier_bit(1 - team))
+	var w := wall(from, to, 1 | Arena.DOOR | barrier_bit(1 - team))   # nobody shoots through a door, from either side
 	if w:
 		end = w.position
 		res = {"pos": w.position, "normal": w.normal, "target": null, "crit": false, "wall": w.collider}

@@ -19,7 +19,7 @@ func _ready() -> void:
 	await tap(KEY_ESCAPE); check("Esc pauses", main.in_menu)
 	await press("Options"); check("options", button("Done") != null); await press("Done"); check("back to pause", button("Back to the fight") != null)
 	await press("Back to the fight"); check("resumed", not main.in_menu and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
-	f.hurt(99999.0, main.m.foes(f.team)[0]); f.respawn_in = 9.0; await phys(100); check("how you fell is shown", main.kill_cam.showing)
+	f.global_position = main.m.arena.points[0] + Vector3.UP * 0.2; await phys(4); f.hurt(99999.0, main.m.foes(f.team)[0]); f.respawn_in = 9.0; await phys(100); check("how you fell is shown", main.kill_cam.showing)
 	await tap(KEY_SPACE); check("Space skips it", not main.kill_cam.showing); await phys(20); check("and it stays away", not main.kill_cam.showing)
 	f.revive(main.m.post(f), 0.0); await phys(10)
 	f.respawn_in = 9.0; f.hurt(99999.0, null); await wait(4); await tap(KEY_H); check("H opens hero screen when fallen", main.in_menu)

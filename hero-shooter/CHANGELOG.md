@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.57.0 (2026-12-24 21:58 UTC): Two Ways Out
+- Starting rooms are closed: a roof, stone walls and see-through doors. Only the team whose room it is can walk through, and no shot passes a door from either side.
+- Every starting room on all ten maps has a second exit, out of sight of the first, so you can come up behind someone who waits at your door.
+- The doors show whose room it is: blue for your team, red for the other, gold while everyone waits for the gates, grey when nobody uses the room.
+- Nobody can be hurt behind their own door by someone outside it.
+- Computer players leave by either exit.
+- The other nine maps got the size and shape of the Black Road: walls and structures climb in steps, corners are slanted, and the statues are more than twice as tall.
+- Temples, pyramids and rune stones now stand on top of the free-standing buildings.
+- Fixed: stairs on five maps ran down into a wall.
+
 ## v0.56.0 (2026-12-24 21:28 UTC): The Hall of the Lords
 - The second altar of the Black Road now stands fully indoors: a roofed hall 17 metres high, with a stepped vault, pillars from floor to roof, and the lord's skull watching from over the defenders' door.
 - The bridge in the hall runs behind a tall inner wall, so nobody at the altar sees who crosses it. The main road goes through a great door under it, and one window over the door looks down on the altar.

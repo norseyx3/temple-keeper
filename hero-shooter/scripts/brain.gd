@@ -97,8 +97,15 @@ func _look() -> void:
 			if o.d.role == "Tank": k += 0.05
 			if k < low and o.global_position.distance_to(f.global_position) < 26.0 and m.sees(eyes(), o.center()): low = k; hurt_friend = o
 
+var slip := -1                   # leaving the starting room: 1 by the way round, 0 by the great door
 func _choose() -> void:
 	if m.mode == "range": goal = m.me.global_position; return   # a duel on the training ground
+	if f.indoors and m.open:   # some of them leave by the other door
+		if slip < 0: slip = int(rng.randf() < 0.35)
+		if slip == 1:
+			var out := m.arena.way_round(f.global_position)
+			if out != Vector3.INF: goal = out; return
+	else: slip = -1
 	var at := m.altar_at()
 	if post == Vector3.ZERO or rng.randf() < 0.04 or post.distance_to(at) > 7.0:
 		var a := rng.randf() * TAU; var r := rng.randf_range(1.8, 4.8)
@@ -250,7 +257,9 @@ func _over(c: Cmd) -> void:   # thrown out over the dark: back to the nearest gr
 
 func _gap_ahead() -> bool:   # would a dash end in the dark?
 	if not m.arena.has_pits: return false
-	for r: float in [4.0, 7.0, 10.0]: if m.arena.pit(f.global_position + f.facing() * r): return true
+	var ways := [f.facing()]; var go := f.right() * f.cmd.move.x + f.facing() * f.cmd.move.y
+	if go.length() > 0.3: ways.append(go.normalized())
+	for w: Vector3 in ways: for r in 7: if m.arena.pit(f.global_position + w * (2.0 + r * 1.6)): return true
 	return false
 
 func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind: walk round the foe instead of into its face

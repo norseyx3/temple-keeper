@@ -1,5 +1,7 @@
 # The four Flashpoint maps: 61 by 61 squares, a different ground round each of the five altars. Run it, and scripts/maps.gd is rewritten.
 import os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from land import land
 CW={'^':'>','>':'v','v':'<','<':'^'}
 N=61
 def canvas(w,h,ch='.'): return [[ch]*w for _ in range(h)]
@@ -76,10 +78,17 @@ def build(corners,streets,mid):
             for x in range(N):
                 if t[y][x]: G[y][x]=t[y][x]
     put(middle(mid),24,24)
+    for k in range(4):   # each room has a second way out, round the back of the house beside it
+        t=turn(G,(4-k)%4); free=lambda cs: sum(t[r][c] in '.bch' for c in cs for r in (2,3,4))
+        right=free((38,39,40))>=free((20,21,22)); near=(38,39,40) if right else (20,21,22)
+        for r in (2,3):
+            for c in (range(34,38) if right else range(23,27)): t[r][c]='s'
+            for c in near: t[r][c]='.'
+        for y,l in enumerate(turn(t,k)): G[y][:]=l
     if mid=='roots':   # each root of the world ash comes down into a wall
         for c,r in ((25,22),(22,35),(38,25),(35,38)): R(c-1,r-1,c+1,r+1,'#')
-        R(35,40,36,40,'.')
-    return [''.join(l) for l in G]
+        R(35,40,36,40,'.'); R(37,38,37,39,'2')
+    return [''.join(l) for l in land(G)]
 MAPS={
  'five_altars':build([(cliff,0),(temple,0),(court,0),(well,0)],['ridge','river','pit','bridge'],'dais'),
  'houses':build([(well,1),(cliff,1),(court,1),(temple,0)],['pit','ridge','ridge','pit'],'houses'),
