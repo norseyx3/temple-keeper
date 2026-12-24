@@ -294,8 +294,9 @@ func _rooms_tab(traps: bool) -> Control:
 		UiArt.put_icon(b, str(Rooms.INFO[r]["art"]))
 		row.add_child(b)
 		var n := Label.new()
-		n.custom_minimum_size = Vector2(20, 0)
+		n.custom_minimum_size = Vector2(28, 0)
 		n.add_theme_font_size_override("font_size", 12)
+		n.mouse_filter = Control.MOUSE_FILTER_PASS
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(n)
 		grid.add_child(row)
@@ -641,10 +642,16 @@ func refresh(delta: float) -> void:
 		bb.disabled = owned or game.faith < Blessings.INFO[id]["cost"]
 	for r in _room_counts:
 		var open: bool = game.room_unlocked(r)
-		_room_counts[r].text = str(game.map.room_count(r)) if open else "?"
+		# The number is the price per tile, like Dungeon Keeper's panel; red when you can't afford one (v0.4.352)
+		var cost: int = Rooms.INFO[r]["cost"]
+		_room_counts[r].text = str(cost) if open else "?"
+		_room_counts[r].modulate = (Color(1.0, 0.85, 0.4) if game.offerings >= cost else Color(1.0, 0.45, 0.4)) if open else Color(1, 1, 1, 0.5)
 		_room_buttons[r].disabled = not open
-		_room_buttons[r].tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]] if open \
+		var tiles: int = game.map.room_count(r)
+		_room_buttons[r].tooltip_text = "%s: %d gold a tile. You have %s." % [Rooms.INFO[r]["label"], cost, "none" if tiles == 0 else "%d tile%s" % [tiles, "" if tiles == 1 else "s"]] if open \
 			else "%s: not discovered yet (research at the %s)" % [Rooms.INFO[r]["label"], "Forge" if Rooms.FORGE_RESEARCH.any(func(it): return it[0] == r) else "Shrine"]
+	for r in _room_counts:
+		_room_counts[r].tooltip_text = _room_buttons[r].tooltip_text
 	if _research_label:
 		_research_label.text = game.research_text()
 		_enslave_button.text = "Captives: %s" % ("Enslave (Acolytes)" if game.enslave else "Convert")

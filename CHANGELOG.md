@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.352: Prices on the room buttons (iteration)
+- Rooms and Traps tabs: the number beside each button is now its price per tile (as in Dungeon Keeper's panel), gold when you can afford a tile and red when you can't. It used to be a bare tile count with no label.
+- How many tiles you have of each moved to the button's tooltip ("Treasury: 50 gold a tile. You have 3 tiles.").
+
 ## v0.4.351: Powers tab in order (iteration)
 - Powers tab: locked powers are listed in the order they unlock (Divine Favor 150, Eagle's Sight 200, Possess 250, Thunderclap 400, Call to Arms 700) instead of a jumbled order.
 - Blessings sit one per row, cheapest first, and read like powers: "Bountiful Groves (250 faith)", or "(owned)". Two columns had cut some prices off ("Bountiful Groves 25" was really 250, and Hearth of Olympus showed no price at all).
