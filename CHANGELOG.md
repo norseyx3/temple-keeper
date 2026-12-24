@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.321: Gold is precious, Poseidon is stronger (iteration)
+- **Gold is precious:** each gold tile gives 70 offerings (was 100), so rooms and wages are a real choice, like Dungeon Keeper.
+- **Poseidon is stronger:** his temple starts with 6 guards (was 4), the garrison grows to 12 (was 9), and his Throne has 16,000 health (was 10,000). A quick early rush no longer wins. Bot check on level 1: the first assault at 6 minutes broke on his defences, and the bot won on a second push at about minute 22.
+
 ## v0.4.320: Title picture and medals (iteration)
 - **Title picture, window icon and medals (placeholders):** the title screen now has a pixel-art background (temple columns, braziers and a waterfall), the game window has an icon, and all 25 achievements have medals. These were drawn by the shared-textures thread, are listed in PLACEHOLDERS.md, and your own files with the same names replace them.
 - The hint and fastest-win lines on the title screen have a dark outline so they stay readable over the picture.

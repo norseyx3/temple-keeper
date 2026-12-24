@@ -11,7 +11,7 @@ const WALL_INSET := 0.094       # fortified walls: columns sit 3 px back between
 
 # Economy
 const START_OFFERINGS := 500
-const GOLD_PER_VEIN := 100      # Offerings from digging out one gold tile
+const GOLD_PER_VEIN := 70       # Offerings from digging out one gold tile
 const GOLD_VEINS := 22           # random gold seams on the map
 
 # Acolytes
@@ -232,7 +232,7 @@ const THUNDERCLAP_RADIUS := 2.5
 const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
-const RIVAL_THRONE_HP := 10000.0
+const RIVAL_THRONE_HP := 16000.0
 # Later temples (after a victory, "Next temple"): each level makes the Tidecallers tougher.
 const LEVEL_ENEMY_GAIN := 0.15     # +15% enemy hp and damage per level
 const LEVEL_THRONE_GAIN := 0.25    # +25% Poseidon's Throne hp per level
@@ -349,8 +349,8 @@ const RAID_INTERVAL_STEP := 10.0 # ...shrinking by this much each raid...
 const RAID_INTERVAL_MIN := 200.0 # ...down to this
 const RAID_MAX_RAIDERS := 6      # raids stop growing here...
 const RAID_MAX_PRIESTS := 2      # ...and here
-const RIVAL_GUARDS := 4          # raiders guarding Poseidon's temple from the start
-const RIVAL_GUARDS_MAX := 9      # the garrison grows by one every GARRISON_INTERVAL, up to this
+const RIVAL_GUARDS := 6          # raiders guarding Poseidon's temple from the start
+const RIVAL_GUARDS_MAX := 12     # the garrison grows by one every GARRISON_INTERVAL, up to this
 const GARRISON_INTERVAL := 150.0  # how often Poseidon replaces or adds a guard
 const KILL_FAITH := 10.0         # Faith for each enemy killed
 
