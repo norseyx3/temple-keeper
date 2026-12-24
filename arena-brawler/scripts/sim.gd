@@ -365,7 +365,7 @@ func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall
 	if t.has("shield"):
 		var eat := minf(dmg, t.st.shield.p); t.st.shield.p -= eat; dmg -= eat
 		if t.st.shield.p <= 0.01: t.st.erase("shield")
-		if eat >= 1.0: ev.append(["num", t.id, eat, "ward"])
+		if eat >= 1.0: ev.append(["num", t.id, eat, "ward", src.id if src else -1])
 		if dmg <= 0.0: return eat
 	if t.has("pact") and kind != "pact": t.st.pact["owed"] = t.st.pact.get("owed", 0.0) + dmg * t.st.pact.p
 	t.hp -= dmg
@@ -375,7 +375,7 @@ func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall
 	if src and src != t: src.tally.dmg += dmg; t.last_hit = src.id; t.sore[src.id] = time + 6.0
 	if src and src.team != t.team and kind == "": t.poke = t.pos - from.normalized() * 6.0 if from else src.pos; t.poke_t = 1.2
 	if src and kind == "" and src.drain > 0.0: heal(src, dmg * src.drain, src)
-	ev.append(["num", t.id, dmg, kind if kind else "hit"])
+	ev.append(["num", t.id, dmg, kind if kind else "hit", src.id if src else -1])
 	if t.hp <= 0.0: _fall(t)
 	return dmg
 
@@ -387,7 +387,7 @@ func heal(t: Body, amt: float, by: Body) -> float:
 	t.hp += got
 	if by: by.tally.heal += got
 	if by and by != t: t.kept[by.id] = time + 5.0
-	ev.append(["num", t.id, got, "heal"]); return got
+	ev.append(["num", t.id, got, "heal", by.id if by else -1]); return got
 
 func _fall(t: Body) -> void:
 	if t.has("reborn"):   # down, and up again

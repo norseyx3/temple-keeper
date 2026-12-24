@@ -13,6 +13,7 @@ var ult := {}                    # {name, by, t, col, hero}
 var hurt_t := 0.0
 var marks: Array = []            # {by, foe, pos, t}: what friends called out
 var lag := {}                    # id -> health a moment ago, for the bar that trails behind
+var shift := {}                  # id -> how far their name and health have moved up to stay readable in a crowd
 var show_score := false
 var range_: PracticeRange                # practice only
 var over_slot := -1; var over_t := 0.0   # the ability under the cursor, and for how long
@@ -43,15 +44,17 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 # ------------------------------------------------------------------ told by the view
-func number(id: int, amt: float, kind: String) -> void:
+func number(id: int, amt: float, kind: String, by := -1) -> void:
 	if not Settings.numbers: return
+	var own := me < 0 or id == me or by == me   # what others do to each other is written small
 	var words := {"block": "Blocked", "counter": "Countered", "cracked": "Cracked"}
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
 	for n in nums:   # blows close together add up into one number
-		if n.id == id and n.kind == kind and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < 0.9: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = clampi(18 + int(n.sum * 0.4), 18, 34 if id == me else 28); return
+		if n.id == id and n.kind == kind and n.own == own and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < 0.9: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = _size(id, n.sum, own); return
 	if amt < 0.5 and not words.has(kind) and not dot: return
 	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(kind, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
-	nums.append({"age": 0.0, "pos": Vector2(58 if kind != "heal" else -58, randf_range(-6, 14)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": clampi(18 + int(amt * 0.4), 18, 34 if id == me else 28) if not words.has(kind) else 22, "id": id, "kind": kind, "sum": amt})
+	nums.append({"age": 0.0, "pos": Vector2(58 if kind != "heal" else -58, randf_range(-6, 14)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": _size(id, amt, own) if not words.has(kind) else 22, "own": own, "id": id, "kind": kind, "sum": amt})
+func _size(id: int, amt: float, own: bool) -> int: return clampi(18 + int(amt * 0.4), 18, 34 if id == me else 28) if own else 15
 func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
@@ -76,6 +79,7 @@ func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -
 func _draw() -> void:
 	if sim == null or view == null or view.cam == null: return
 	_ambrosia()
+	_spread()
 	for f in view.men: _over(f)
 	_marks(); _numbers(); _top(); _feed()
 	if me >= 0: _bar(); _edges()
@@ -89,10 +93,25 @@ func _draw() -> void:
 
 func screen(p: Vector3) -> Vector2: return view.cam.unproject_position(p)
 
+func _labelled(b: Body) -> bool: return b.alive and view.sees(b) and not (b.has("hide") and not view.kin(b.team))
+func _head(f: Fighter) -> Vector2: return screen(f.position + Vector3.UP * (f.b.d.h * Fighter.BIG + 0.4))
+func _spread() -> void:                # names and health never lie on top of one another: mine stays, then whoever is nearest to the camera, and the rest make room upwards
+	var all := view.men.filter(func(f): return _labelled(f.b)); var at := {}
+	for f in all: at[f] = _head(f)
+	all.sort_custom(func(a, c): return a.b.id == me or (c.b.id != me and at[a].y > at[c].y))
+	var taken: Array[Rect2] = []; var dt := get_process_delta_time()
+	for f in all:
+		var kin := view.kin(f.b.team); var r := Rect2(at[f] + Vector2(-50, -30), Vector2(100, 40 if kin else 34)); var from := r.position.y
+		for turn in 6:
+			var hit := taken.filter(func(t): return t.intersects(r)); if hit.is_empty(): break
+			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
+		var want := maxf(r.position.y - from, -130.0); taken.append(r)
+		shift[f.b.id] = lerpf(shift.get(f.b.id, want), want, 1.0 - exp(-dt * 14.0))
+
 func _over(f: Fighter) -> void:
 	var b := f.b
-	if not b.alive or not view.sees(b) or (b.has("hide") and not view.kin(b.team)): return
-	var at := screen(f.position + Vector3.UP * (b.d.h * Fighter.BIG + 0.4)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
+	if not _labelled(b): return
+	var at := _head(f) + Vector2(0, shift.get(b.id, 0.0)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
 	if at.x < -80 or at.x > size.x + 80 or at.y < -20 or at.y > size.y + 40: return
 	var r := Rect2(at - Vector2(w * 0.5, h), Vector2(w, h)); var c := Color(0.45, 0.88, 0.45) if b.id == me else view.team_col(b.team)
 	draw_rect(r.grow(2), Color(0.04, 0.04, 0.07, 0.92)); var full: float = maxf(b.max_hp, b.hp + b.amount("shield"))
@@ -127,9 +146,9 @@ func _numbers() -> void:
 	for n in nums:
 		if n.sum < 0.5 and not n.kind in ["block", "counter", "cracked"]: continue
 		if not view.sees(sim.bodies[n.id]): continue
-		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos
+		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos + Vector2(0, shift.get(n.id, 0.0) * 0.5)
 		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
-		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1)))
+		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1) * (1.0 if n.own else 0.6)))
 
 func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
 	for x in marks:

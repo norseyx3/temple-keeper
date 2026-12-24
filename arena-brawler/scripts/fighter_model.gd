@@ -22,6 +22,7 @@ var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []; var rest: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
+var hold_t := 0.0
 var tall_ := 1.8
 var fresh := true                # take the first pose as it is
 var full := Vector3.ONE
@@ -222,6 +223,7 @@ func flinch(from: Vector3, hard: float) -> void:
 
 func _process(dt: float) -> void:
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
+	if hold_t > 0.0: hold_t -= dt; return
 	if who.has("stone"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
@@ -347,6 +349,7 @@ func ghost(into: Node3D, c: Color, secs: float) -> void:   # where they were a m
 	for m in meshes: var x := MeshInstance3D.new(); x.mesh = m.mesh; x.material_override = mat; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(x); x.global_transform = m.global_transform
 	var tw := o.create_tween(); tw.tween_property(mat, "albedo_color:a", 0.0, secs); tw.tween_callback(o.queue_free)
 
+func hold(secs: float) -> void: hold_t = maxf(hold_t, secs)   # not a limb moves while a heavy blow lands
 func flash() -> void:
 	if Fx.off: return
 	if flash_t <= 0.0:

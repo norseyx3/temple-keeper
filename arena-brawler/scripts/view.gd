@@ -19,6 +19,10 @@ var orb_mark: MeshInstance3D
 var flood: MeshInstance3D
 var aim: MeshInstance3D; var spot := Node3D.new(); var spot_key := []; var far: MeshInstance3D
 var focus := Vector3.ZERO
+var kick := Vector3.ZERO; var kick_v := Vector3.ZERO   # the camera is knocked the way a heavy blow goes, and swings back
+var last_at := Vector3.ZERO; var last_ms := -9999      # where the last fall of the round was, and when: the camera lingers there
+var near_ := 1.0; var slowed := false
+const LINGER := 900.0                                  # milliseconds
 var shake := 0.0
 var hud: Hud
 var cursor := Vector2.ZERO       # on the ground
@@ -81,6 +85,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	var t := -o.y / d.y if absf(d.y) > 0.001 else 0.0
 	return Vector2(o.x + d.x * t, o.z + d.z * t)
 
+func _exit_tree() -> void: Engine.time_scale = 1.0
 func _camera(dt: float, snap := false) -> void:
 	if still: return
 	var to := v3(sim.map.orb)
@@ -93,10 +98,14 @@ func _camera(dt: float, snap := false) -> void:
 		var n := 0; var c := Vector3.ZERO
 		for f in men: if f.b.alive: c += f.position; n += 1
 		if n: to = c / n
-	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * 7.0))
+	var close := clampf(1.0 - (Time.get_ticks_msec() - last_ms) / LINGER, 0.0, 1.0); close = smoothstep(0.0, 0.35, close)
+	if close > 0.0: to = to.lerp(last_at, 0.75 * close)
+	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * (7.0 if close <= 0.0 else 14.0)))
+	kick_v += (-kick * 260.0 - kick_v * 20.0) * minf(dt, 0.033); kick += kick_v * minf(dt, 0.033)
+	near_ = lerpf(near_, 1.0 - 0.2 * close, 1.0 - exp(-dt * 9.0)); if Net.role == Net.OFF and slowed: Engine.time_scale = lerpf(1.0, 0.3, close); slowed = close > 0.0
 	shake = maxf(0.0, shake - dt * 2.6)
-	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * shake * 0.3 if Settings.shake else Vector3.ZERO
-	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
+	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * shake * 0.3 + kick if Settings.shake else Vector3.ZERO
+	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist * near_ + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
 	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
 
 func _process(dt: float) -> void:
@@ -247,7 +256,7 @@ func hear(events: Array) -> void:
 		match e[0]:
 			"snd": Sfx.at(self, e[1], v3(e[2], 1.0))
 			"fx": _fx(e[1], v3(e[2], 0.1), e[3])
-			"num": if hud: hud.number(e[1], e[2], e[3]); _hurt(e)
+			"num": if hud: hud.number(e[1], e[2], e[3], e[4] if e.size() > 4 else -1); _hurt(e)
 			"cast":
 				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
 				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])
@@ -283,6 +292,7 @@ func hear(events: Array) -> void:
 				if zones.has(e[1]): zones[e[1]].queue_free(); zones.erase(e[1])
 			"fall":
 				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Gait.farewell(self, v3(b.pos, 0.0), b)
+				last_at = v3(b.pos) if sees(b) else Vector3.INF
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
 				if e[2] == me: Sfx.ui("kill")
 			"reborn":
@@ -299,13 +309,19 @@ func hear(events: Array) -> void:
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":
 				arena.cheer = 3.0
-				for f in men: if f.b.alive and f.b.team == e[1]: f.model.show_off()
+				if me >= 0 and last_at.is_finite(): last_ms = Time.get_ticks_msec(); slowed = Net.role == Net.OFF   # alone, time itself slows for a moment
+				var glad := create_tween(); glad.tween_interval(0.55); glad.tween_callback(func(): for f in men: if f.b.alive and f.b.team == e[1]: f.model.show_off())
 				if hud: hud.won(e[1])
 				Sfx.ui("altar_good" if e[1] >= 0 and kin(e[1]) else "altar_bad"); Music.play(MapData.ALL[sim.map.id].music)
 
 func _hurt(e: Array) -> void:
 	if e[3] != "hit" or e[2] < 1.0: return
-	men[e[1]].model.flash()
+	men[e[1]].model.flash(); var by: int = e[4] if e.size() > 4 else -1
+	if e[2] >= 15.0 and by >= 0 and by != e[1]:   # a heavy one: both stand still for the blink in which it lands
+		var secs := clampf(e[2] / 400.0, 0.04, 0.1); men[e[1]].model.hold(secs)
+		var a := v3(sim.bodies[by].pos); var b := v3(sim.bodies[e[1]].pos)
+		if a.distance_to(b) < 4.5: men[by].model.hold(secs)
+		if me in [by, e[1]]: kick_v += (b - a).normalized() * clampf(e[2] * 0.11, 1.8, 5.0)
 	if e[1] == me: shake = maxf(shake, clampf(e[2] / 40.0, 0.2, 0.8)); if hud: hud.hurt_t = 0.3
 
 func _fx(n: String, at: Vector3, x) -> void:

@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.29.0 (2026-12-24 08:24 UTC): Weight
+- Heavy blows land: both champions hold still for the blink in which it happens, and the camera is knocked the way the blow goes and swings back.
+- The last fall of a round gets its moment. The camera leans in on it and, when you play against bots, time slows down. The winners celebrate after that, not during.
+- Names and health bars no longer lie on top of each other in a crowd: yours stays put, and the others make room.
+- Damage and healing that you neither dealt nor took is written small and faint, so your own numbers stand out.
+- Geb's ultimate heaves broken turf instead of a thick bright green ring, and the sky over it is darker.
+
 ## v0.28.0 (2026-12-24 08:09 UTC): You can see it on them
 - Whoever is not master of themselves now looks it. Stunned champions reel with stars round their heads instead of freezing in place, the frightened hunch and shake behind their hands, the charmed lean in with their arms out, the blinded feel their way, the rooted pull at their feet and the slowed trudge.
 - Each of these fades in and out, so nobody snaps back into shape when it wears off.

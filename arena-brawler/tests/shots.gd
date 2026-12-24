@@ -20,6 +20,15 @@ func _ready() -> void:
 				elif a.size() > 2: main.switch_to(a[2]); await wait(6)
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(0.5)
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
+			"last":   # last:hero : the last fall of a round, eight moments of it
+				Settings.map = "olympus"; fight(a[1]); await run(3.0); var s: Sim = main.sim; var b: Body = s.bodies[0]; var strip := Image.create(1600, 1800, false, Image.FORMAT_RGB8); var v: Body
+				for o in s.bodies: if o.team != b.team: o.alive = false; v = o
+				v.alive = true; v.pos = b.pos + Vector2(4, 0); v.was = v.pos; await wait(3); s.hurt(v, 999.0, b)
+				for k in 8:
+					var till := Time.get_ticks_msec() + 170
+					while Time.get_ticks_msec() < till: await get_tree().process_frame
+					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
+				strip.save_png("%s/%02d_last.png" % [out, i]); i += 1; continue
 			"calls":   # what call-outs look like
 				Settings.map = "olympus"; Settings.size = 3; fight("thoth"); await run(6.0); var q: Sim = main.sim; var o: Body = q.bodies.filter(func(x): return x.team == 1)[0]
 				q.ev.append(["mark", 1, o.id, q.bodies[0].pos + Vector2(-4, -3)]); q.ev.append(["mark", 2, -1, q.bodies[0].pos + Vector2(30, 2)]); q.ev.append(["mark", 0, -1, q.bodies[0].pos + Vector2(4, -4)]); await run(0.4)
