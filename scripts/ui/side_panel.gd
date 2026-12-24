@@ -21,7 +21,6 @@ var _status: Label
 var _goal: Label
 var _blessing_buttons := {}
 var _hand_label: Label
-var _tool_label: Label
 var _room_buttons := {}
 var _room_counts := {}
 var _power_buttons := {}
@@ -29,6 +28,8 @@ var _follower_rows := {}
 var _renown_label: Label
 var _enslave_button: Button
 var _research_label: Label
+var _sell_buttons: Array[Button] = []
+var _tabs: TabContainer
 var _map_timer := 0.0
 var _log: VBoxContainer
 var _pause_label: Label
@@ -105,7 +106,34 @@ func setup(g: Node) -> void:
 		_offer_bar.add_theme_stylebox_override("fill", fill)
 	col.add_child(_offer_bar)
 	_faith_label = _label(_icon_row(col, "faith"), "", 16, FAITH)
-	_status = _label(col, "", 13, Color(0.85, 0.85, 0.85))
+
+	# Tabs (v0.4.344, Hya): only the map, gold and Faith stay above them; everything else
+	# that used to sit here lives in the Temple tab. Rooms and traps have their own tabs.
+	var tabs := TabContainer.new()
+	tabs.name = "Tabs"
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_font_size_override("font_size", 12)
+	col.add_child(tabs)
+	# Five tabs in a narrow panel: slimmer tab padding so they all fit without scroll arrows.
+	for st in ["tab_selected", "tab_unselected", "tab_hovered", "tab_disabled", "tab_focus"]:
+		var box: StyleBox = tabs.get_theme_stylebox(st)
+		if box:
+			box = box.duplicate()
+			box.content_margin_left = 4
+			box.content_margin_right = 4
+			tabs.add_theme_stylebox_override(st, box)
+	tabs.add_theme_constant_override("side_margin", 0)
+	_tabs = tabs
+	var temple_tab := VBoxContainer.new()
+	temple_tab.name = "Temple"
+	temple_tab.add_theme_constant_override("separation", 6)
+	tabs.add_child(temple_tab)
+	tabs.add_child(_rooms_tab(false))
+	tabs.add_child(_rooms_tab(true))
+	tabs.add_child(_powers_tab())
+	tabs.add_child(_followers_tab())
+	tabs.current_tab = 1   # Rooms first
+	_status = _label(temple_tab, "", 13, Color(0.85, 0.85, 0.85))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # a wish can be long (v0.4.300)
 	_status.custom_minimum_size.x = 10
 	_status.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -117,7 +145,7 @@ func setup(g: Node) -> void:
 	var prow := HBoxContainer.new()
 	_prayer_row = prow
 	prow.visible = false
-	col.add_child(prow)
+	temple_tab.add_child(prow)
 	_prayer_btn = _button("Answer")
 	_prayer_btn.add_theme_font_size_override("font_size", 13)
 	_prayer_btn.pressed.connect(func(): game.answer_prayer())
@@ -127,16 +155,17 @@ func setup(g: Node) -> void:
 	ig.tooltip_text = "Let it fade now. The one who prayed sulks."
 	ig.pressed.connect(func(): game.ignore_prayer())
 	prow.add_child(ig)
-	_goal = _label(col, "", 13, Color(0.75, 0.95, 0.75))
+	_goal = _label(temple_tab, "", 13, Color(0.75, 0.95, 0.75))
 	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-	# Tabs.
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(tabs)
-	tabs.add_child(_rooms_tab())
-	tabs.add_child(_powers_tab())
-	tabs.add_child(_followers_tab())
+	_goal.custom_minimum_size.x = 10
+	_research_label = _label(temple_tab, "", 12, Color(0.95, 0.85, 0.55))
+	_research_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_research_label.custom_minimum_size.x = 10
+	_enslave_button = _button("", false)
+	_enslave_button.add_theme_font_size_override("font_size", 12)
+	_enslave_button.tooltip_text = "Penitentiary order. Convert: captives join you as followers in 90s.\nEnslave: any captive is broken in 45s into a Bound Acolyte (digs and claims 15% slower)."
+	_enslave_button.pressed.connect(func(): game.toggle_enslave())
+	temple_tab.add_child(_enslave_button)
 
 	# Announcements, top centre of the screen, newest at the bottom.
 	_log = VBoxContainer.new()
@@ -199,9 +228,9 @@ func setup(g: Node) -> void:
 	_speed_label.visible = false
 	_speed_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_parent().add_child.call_deferred(_speed_label)
-	_tool_label = _label(col, "", 13, Color(0.9, 0.9, 0.7))
 	_hand_label = _label(col, "", 13, Color(0.9, 0.8, 0.6))
 	_hand_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hand_label.custom_minimum_size = Vector2(10, 40)   # room for two lines, so nothing above jumps (v0.4.344)
 
 func _label(parent: Control, text: String, size: int, color: Color) -> Label:
 	var l := Label.new()
@@ -243,9 +272,9 @@ func _button(text: String, toggle := false) -> Button:
 	b.clip_text = true   # long labels never widen the panel
 	return b
 
-func _rooms_tab() -> Control:
+func _rooms_tab(traps: bool) -> Control:
 	var box := VBoxContainer.new()
-	box.name = "Rooms"
+	box.name = "Traps" if traps else "Rooms"
 	box.add_theme_constant_override("separation", 4)
 	var grid := GridContainer.new()   # two columns so every room and trap fits
 	grid.columns = 2
@@ -253,10 +282,12 @@ func _rooms_tab() -> Control:
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	for r in Rooms.INFO:
+		if Rooms.is_trap(r) != traps:
+			continue
 		var row := HBoxContainer.new()
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_theme_constant_override("separation", 0)
-		var b := _button("%s %s" % [Keys.room_key(r), Rooms.INFO[r].get("short", Rooms.INFO[r]["label"])], true)
+		var b := _button(Rooms.INFO[r].get("short", Rooms.INFO[r]["label"]), true)
 		b.add_theme_font_size_override("font_size", 12)
 		b.tooltip_text = "%s: %d gold a tile" % [Rooms.INFO[r]["label"], Rooms.INFO[r]["cost"]]
 		b.pressed.connect(func(): game.set_room_tool(r))
@@ -270,23 +301,17 @@ func _rooms_tab() -> Control:
 		grid.add_child(row)
 		_room_buttons[r] = b
 		_room_counts[r] = n
-	_research_label = Label.new()
-	_research_label.add_theme_font_size_override("font_size", 12)
-	_research_label.add_theme_color_override("font_color", Color(0.95, 0.85, 0.55))
-	box.add_child(_research_label)
-	_enslave_button = _button("", false)
-	_enslave_button.add_theme_font_size_override("font_size", 12)
-	_enslave_button.tooltip_text = "Penitentiary order. Convert: captives join you as followers in 90s.\nEnslave: any captive is broken in 45s into a Bound Acolyte (digs and claims 15% slower)."
-	_enslave_button.pressed.connect(func(): game.toggle_enslave())
-	box.add_child(_enslave_button)
 	var tools := HBoxContainer.new()
-	var sell := _button("X  Sell", true)
-	sell.tooltip_text = "Sell a room or trap: you get half its cost back"
+	var sell := _button("Sell", true)
+	sell.tooltip_text = "Sell a room or trap: you get half its cost back (%s)" % Keys.label("sell")
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
+	sell.add_theme_font_size_override("font_size", 12)
 	tools.add_child(sell)
-	_room_buttons[Rooms.SELL] = sell
+	_sell_buttons.append(sell)
 	UiArt.put_icon(sell, "sell")
-	var dig := _button("Esc  Dig", false)
+	var dig := _button("Dig", false)
+	dig.tooltip_text = "Back to marking rock to dig (Esc)"
+	dig.add_theme_font_size_override("font_size", 12)
 	dig.pressed.connect(func(): game.set_room_tool(-1))
 	UiArt.put_icon(dig, "dig")
 	tools.add_child(dig)
@@ -544,6 +569,8 @@ func _age_messages(delta: float) -> void:
 func set_tool(t: int) -> void:
 	for k in _room_buttons:
 		_room_buttons[k].button_pressed = (k == t)
+	for sb in _sell_buttons:
+		sb.button_pressed = (t == Rooms.SELL)
 
 func refresh(delta: float) -> void:
 	_age_messages(delta)
@@ -594,9 +621,9 @@ func refresh(delta: float) -> void:
 		var b: Button = _power_buttons[p]
 		if game.power_unlocked(p):
 			var cost_txt := "free" if game.power_base_cost(p) == 0 else "%d faith" % game.power_base_cost(p)
-			b.text = "%s  %s  (%s)" % [Keys.power_key(p), Powers.INFO[p]["label"], cost_txt]
+			b.text = "%s  (%s)" % [Powers.INFO[p]["label"], cost_txt]
 		else:
-			b.text = "%s  %s  (locked: %d / %d earned)" % [Keys.power_key(p), Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
+			b.text = "%s  (locked: %d / %d earned)" % [Powers.INFO[p]["label"], int(game.faith_earned), Config.POWER_UNLOCK[p]]
 		b.disabled = not game.power_available(p)
 	for id in _blessing_buttons:
 		var bb: Button = _blessing_buttons[id]
@@ -613,10 +640,8 @@ func refresh(delta: float) -> void:
 		_research_label.text = game.research_text()
 		_enslave_button.text = "Captives: %s" % ("Enslave (Acolytes)" if game.enslave else "Convert")
 	_refresh_followers()
-	var t: int = game.room_tool
-	_tool_label.text = "Tool: " + ("Dig" if t == -1 else ("Sell" if t == Rooms.SELL else "Build %s (%d a tile)" % [Rooms.INFO[t]["label"], Rooms.INFO[t]["cost"]]))
-	if game.selected_power >= 0:
-		_tool_label.text = "Power: %s (left-click to cast, Esc to stop)" % Powers.INFO[game.selected_power]["label"]
+	if _tabs:   # a prayer waiting shows on the Temple tab's name (v0.4.344)
+		_tabs.set_tab_title(0, "Temple !" if not game.wish.is_empty() else "Temple")
 	var names: Array[String] = []
 	for item in game.hand:
 		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))

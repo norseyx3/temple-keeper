@@ -2304,15 +2304,16 @@ func _ui_scale(main) -> void:
 func _keys(main) -> void:
 	## Rebindable keys (v0.4.194).
 	Keys.reset(false)
-	check(Keys.action_for(KEY_1) == "room_treasury" and Keys.action_for(KEY_V) == "power_possess", "Default keys")
+	check(Keys.action_for(KEY_1) == "" and Keys.label("room_treasury") == "" and Keys.action_for(KEY_X) == "sell", "Rooms, traps and powers have no keys by default (v0.4.344)")
 	var tool_was: int = main.room_tool
+	check(Keys.bind("room_dormitory", KEY_2), "A room can still get a key in Options")
 	var e := InputEventKey.new()
 	e.physical_keycode = KEY_2
 	e.pressed = true
 	main._unhandled_input(e)
-	check(main.room_tool == Rooms.DORMITORY, "Number keys still pick rooms")
+	check(main.room_tool == Rooms.DORMITORY, "A bound key picks its room")
 	main.set_room_tool(-1)
-	check(Keys.bind("room_dormitory", KEY_1) and Keys.action_for(KEY_1) == "room_dormitory" and Keys.label("room_treasury") == "2", "A taken key swaps over")
+	check(Keys.bind("room_treasury", KEY_1) and Keys.bind("room_dormitory", KEY_1) and Keys.action_for(KEY_1) == "room_dormitory" and Keys.label("room_treasury") == "2", "A taken key swaps over")
 	check(not Keys.bind("pause", KEY_ESCAPE), "Esc can't be rebound")
 	var cp := ControlsPanel.new()
 	main.add_child(cp)

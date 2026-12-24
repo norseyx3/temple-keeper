@@ -3,6 +3,13 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.344: Tidier side panel (iteration)
+- **Tidier side panel (Hya's ask):** only the minimap, gold and Faith stay above the tabs. The tabs are now **Temple, Rooms, Traps, Powers, Followers**.
+  - Rooms and traps have separate tabs, each with Sell and Dig.
+  - The status lines (Zeus and Throne health, Poseidon's Throne, payday, time, raid, gate, idle Acolytes, weather), prayers, the current goal, research and the Captives order all moved to the Temple tab. The tab reads "Temple !" while a prayer is waiting.
+  - The "Tool:" line is gone. The "In hand" line keeps a fixed height, so the panel no longer jumps up and down as lines come and go.
+- **No keys for rooms, traps and powers:** they have no hotkeys by default, and the buttons, tutorial, help and messages no longer show them. Anyone who wants them can still set them in Options, Controls. Sell (X), Esc and the camera keys are unchanged. An old keys file's room, trap and power keys are dropped once.
+
 ## v0.4.343: Powers announced together (iteration)
 - **Powers announced together:** when growing Faith unlocks several powers at once (it happened at minute 7 in a bot game), one message lists them all: "unlocks new powers: Divine Favor (8), Possess (V) and Eagle's Sight (B)". Before, they came as three separate messages.
 - Bot check on level 1 with research on: the Shrine discovered rooms between minutes 11 and 19, and the bot won at minute 23.

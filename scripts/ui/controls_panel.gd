@@ -82,7 +82,7 @@ func _wait_for(a: String) -> void:
 
 func _refresh() -> void:
 	for a in _buttons:
-		_buttons[a].text = "press a key" if a == _waiting else Keys.label(a)
+		_buttons[a].text = "press a key" if a == _waiting else (Keys.label(a) if Keys.label(a) != "" else "none")
 
 func _input(event: InputEvent) -> void:
 	if _waiting == "" or not (event is InputEventKey) or not event.pressed or event.echo:

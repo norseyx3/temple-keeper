@@ -16,19 +16,22 @@ const ACTIONS := [
 	["event", "Jump to the last event", KEY_J], ["guard", "Zeus stands guard", KEY_G],
 	["needy", "Next follower in need", KEY_N], ["repeat", "Repeat last room", KEY_R],
 	["overlay", "Room overlay", KEY_O], ["sell", "Sell tool", KEY_X],
-	["power_lightning", "Lightning Bolt", KEY_6], ["power_summon", "Summon Acolyte", KEY_7],
-	["power_favor", "Divine Favor", KEY_8], ["power_thunderclap", "Thunderclap", KEY_9],
-	["power_call", "Call to Arms", KEY_C], ["power_possess", "Possess", KEY_V],
-	["power_sight", "Eagle's Sight", KEY_B],
-	["room_treasury", "Treasury", KEY_1], ["room_dormitory", "Dormitory", KEY_2],
-	["room_grove", "Olive Grove", KEY_3], ["room_shrine", "Shrine", KEY_4],
-	["room_barracks", "Barracks", KEY_5], ["room_prison", "Penitentiary", KEY_0],
-	["room_door", "Bronze Door", KEY_MINUS], ["room_range", "Archery Range", KEY_EQUAL],
-	["room_forge", "Forge", KEY_K], ["room_sentry", "Sentry Post", KEY_L],
-	["room_bridge", "Bridge", KEY_BRACKETRIGHT], ["room_statue", "Statue of Zeus", KEY_U],
-	["trap_spikes", "Spike Trap", KEY_T], ["trap_fire", "Greek Fire", KEY_I],
-	["trap_boulder", "Rolling Boulder", KEY_BRACKETLEFT], ["trap_gaze", "Gorgon's Gaze", KEY_Y],
+	["power_lightning", "Lightning Bolt", KEY_NONE], ["power_summon", "Summon Acolyte", KEY_NONE],
+	["power_favor", "Divine Favor", KEY_NONE], ["power_thunderclap", "Thunderclap", KEY_NONE],
+	["power_call", "Call to Arms", KEY_NONE], ["power_possess", "Possess", KEY_NONE],
+	["power_sight", "Eagle's Sight", KEY_NONE],
+	["room_treasury", "Treasury", KEY_NONE], ["room_dormitory", "Dormitory", KEY_NONE],
+	["room_grove", "Olive Grove", KEY_NONE], ["room_shrine", "Shrine", KEY_NONE],
+	["room_barracks", "Barracks", KEY_NONE], ["room_prison", "Penitentiary", KEY_NONE],
+	["room_door", "Bronze Door", KEY_NONE], ["room_range", "Archery Range", KEY_NONE],
+	["room_forge", "Forge", KEY_NONE], ["room_sentry", "Sentry Post", KEY_NONE],
+	["room_bridge", "Bridge", KEY_NONE], ["room_statue", "Statue of Zeus", KEY_NONE],
+	["trap_spikes", "Spike Trap", KEY_NONE], ["trap_fire", "Greek Fire", KEY_NONE],
+	["trap_boulder", "Rolling Boulder", KEY_NONE], ["trap_gaze", "Gorgon's Gaze", KEY_NONE],
 ]
+## Rooms, traps and powers have no key by default since v0.4.344 (Hya: the side panel is enough,
+## the keys only add clutter); they can still be bound in Options.
+const UNBOUND_SINCE := 2
 ## Keys that can't be bound: they keep their fixed jobs.
 const FIXED := [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_F12, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE,
 	KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
@@ -45,7 +48,10 @@ static func ensure_loaded() -> void:
 	if FileAccess.file_exists(PATH):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		if d is Dictionary:
+			var old: bool = int(d.get("_v", 1)) < UNBOUND_SINCE
 			for a in d:
+				if old and (str(a).begins_with("room_") or str(a).begins_with("trap_") or str(a).begins_with("power_")):
+					continue   # an older keys file: drop its room/trap/power keys
 				if binds.has(a) and int(d[a]) > 0 and not FIXED.has(int(d[a])):
 					binds[a] = int(d[a])
 	_reindex()
@@ -61,12 +67,15 @@ static func reset(save_now := true) -> void:
 static func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(binds))
+		var d := binds.duplicate()
+		d["_v"] = UNBOUND_SINCE
+		f.store_string(JSON.stringify(d))
 
 static func _reindex() -> void:
 	_by_key.clear()
 	for a in binds:
-		_by_key[binds[a]] = a
+		if int(binds[a]) != KEY_NONE:
+			_by_key[binds[a]] = a
 
 ## The action a key press means, or "".
 static func action_for(physical_keycode: int) -> String:
@@ -87,7 +96,7 @@ static func bind(action: String, key: int) -> bool:
 		return false
 	var other: String = _by_key.get(key, "")
 	if other != "" and other != action:
-		binds[other] = binds[action]
+		binds[other] = binds[action]   # swaps (an unbound action leaves the other one unbound)
 	binds[action] = key
 	_reindex()
 	save()
@@ -99,7 +108,13 @@ const SHORT := {KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BRACKETLEFT: "[", KEY_BRACKE
 
 static func label(action: String) -> String:
 	ensure_loaded()
-	return key_name(binds.get(action, KEY_NONE))
+	var k: int = binds.get(action, KEY_NONE)
+	return "" if k == KEY_NONE else key_name(k)
+
+## " (K)" after a name, or "" when the action has no key.
+static func paren(action: String) -> String:
+	var l := label(action)
+	return "" if l == "" else " (%s)" % l
 
 static func key_name(key: int) -> String:
 	return SHORT.get(key, OS.get_keycode_string(key))

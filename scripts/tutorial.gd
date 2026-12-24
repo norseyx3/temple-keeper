@@ -12,14 +12,14 @@ const STEPS := [
 	["camera", "Move your view with W A S D, or hold the right mouse button and drag. Q and E turn the view, the wheel zooms.", "camera"],
 	["dig", "Your Acolytes dig for you. Hold the left mouse button and drag over rock to mark it, and they will tunnel through.", "marked"],
 	["gold", "Gold seams glitter in the rock. Mark one to dig: Acolytes carry the gold home as Offerings, which pay for rooms.", "gold"],
-	["treasury", "Gold needs somewhere to go. Press 1 for a Treasury, then paint it on your claimed floor.", "treasury"],
+	["treasury", "Gold needs somewhere to go. Pick Treasury in the Rooms tab, then paint it on your claimed floor.", "treasury"],
 	["gate", "Followers come through the Pilgrim Gate. Dig a tunnel to it, and your Acolytes will claim it.", "gate"],
-	["rooms", "Pilgrims want a bed and food. Press 2 to paint a Dormitory and 3 for an Olive Grove.", "rooms"],
-	["barracks", "Press 5 for a Barracks. It draws Hoplites, your soldiers, and trains anyone who works there.", "barracks"],
+	["rooms", "Pilgrims want a bed and food. Paint a Dormitory and an Olive Grove from the Rooms tab.", "rooms"],
+	["barracks", "Build a Barracks. It draws Hoplites, your soldiers, and trains anyone who works there.", "barracks"],
 	["followers", "Followers arrive on their own once they like your temple. Keep building while they come.", "followers"],
 	["hand", "You are the hand of god. Click a follower to pick them up, and right-click to drop them where you need them.", "drop"],
 	["zeus", "Zeus walks the temple himself. Click him, then right-click the floor to send him there, or right-click a foe to attack.", "zeus"],
-	["powers", "Prayers become Faith, and Faith pays for powers. Press 6 for Lightning, then click a spot to strike it.", "cast"],
+	["powers", "Prayers become Faith, and Faith pays for powers. Pick Lightning Bolt in the Powers tab, then click a spot to strike it.", "cast"],
 	["end", "Poseidon's raiders will come soon. Build defences, slay Poseidon and break his Throne to win. Press F1 any time for the full guide.", ""],
 ]
 

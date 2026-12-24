@@ -1564,7 +1564,7 @@ func add_research(points: float) -> void:
 func _discover(r: int, who: String) -> void:
 	researched[r] = true
 	Sfx.ui("favor")
-	announce("%s have discovered the %s! (key %s)" % [who, Rooms.INFO[r]["label"], Keys.room_key(r)], Color(1.0, 0.9, 0.5))
+	announce("%s have discovered the %s!" % [who, Rooms.INFO[r]["label"]], Color(1.0, 0.9, 0.5))
 
 func research_text() -> String:
 	var lines: Array[String] = []
@@ -2131,6 +2131,12 @@ func _tick_advice(delta: float) -> void:
 			announce("Advisor: " + tip, Color(0.85, 0.8, 1.0))
 			return   # one tip at a time
 
+## Rooms, traps and powers have no keys by default (v0.4.344): drop old hints like "Dormitory (2)",
+## "Spike Trap (T)" or "Forge (K)" from messages and tips.
+static func strip_key_hints(text: String) -> String:
+	var r := RegEx.create_from_string(" \\((?:[0-9A-Z]|[-=\\[\\]])\\)")
+	return r.sub(text, "", true)
+
 ## "1 follower", "3 followers"; with verbs: count_of(n, "follower", " is", " are") (v0.4.330).
 static func count_of(n: int, word: String, one := "", many := "") -> String:
 	return "%d %s%s" % [n, word, one] if n == 1 else "%d %ss%s" % [n, word, many]
@@ -2389,13 +2395,13 @@ static func fix_articles(text: String) -> String:
 ## A minor event (v0.4.319): kept in Message history (pause menu) but not shown on screen,
 ## so the screen stays calm, like Dungeon Keeper's one-thing-at-a-time advisor.
 func note(text: String, color := Color.WHITE) -> void:
-	text = fix_articles(text)
+	text = strip_key_hints(fix_articles(text))
 	message_log.append([float(stats.get("time", 0.0)), text, color])
 	if message_log.size() > 300:
 		message_log.pop_front()
 
 func announce(text: String, color := Color.WHITE, at := Vector3.INF) -> void:
-	text = fix_articles(text)
+	text = strip_key_hints(fix_articles(text))
 	if at != Vector3.INF:
 		last_event_at = at
 		event_ping = 6.0
@@ -2957,7 +2963,7 @@ func _process(delta: float) -> void:
 	for p in Config.POWER_UNLOCK:
 		if not _unlocked.has(p) and power_unlocked(p):
 			_unlocked[p] = true
-			fresh.append("%s (%s)" % [Powers.INFO[p]["label"], Keys.power_key(p)])
+			fresh.append(Powers.INFO[p]["label"] + Keys.paren(Keys.power_action(p)))
 	if not fresh.is_empty():
 		Sfx.ui("chime", -4.0)
 		if fresh.size() == 1:
@@ -4392,7 +4398,9 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 
 [b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.
 
-[b]Rooms[/b]  1 Treasury  2 Dormitory  3 Olive Grove  4 Shrine  5 Barracks  0 Penitentiary  - Bronze Door  = Archery Range  K Forge  L Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there)  U Statue of Zeus (cheers up followers nearby, a little Faith)  T Spike Trap  Y Gorgon's Gaze  I Greek Fire (burns a spot for 6s)  [ Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way)  ] Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too)  X Sell  Esc Dig. Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see.
+[b]Rooms[/b]  (Rooms tab) Treasury, Dormitory, Olive Grove, Shrine, Barracks, Penitentiary, Bronze Door, Archery Range, Forge, Sentry Post (idle followers stand guard, Archers on it shoot further; drop one on it to post them there), Statue of Zeus (cheers up followers nearby, a little Faith), Bridge (paint over water next to your floor to cross the lake; Tidecallers can use it too). Neat rectangles with walls (or Bronze Doors) all round work up to 25% better; hover a room to see. Sell (X) gives half the cost back.
+
+[b]Traps[/b]  (Traps tab) Spike Trap, Gorgon's Gaze, Greek Fire (burns a spot for 6s), Rolling Boulder (rolls down the longest open tunnel, crushing every Tidecaller in its way).
 [b]Zeus[/b]  Click to select, right-click to move or attack, right-click Poseidon's Throne to smash it. G = guard this spot. Shift+right-click = Lightning Leap: he strikes down on any floor you can see, stunning foes there (50 Faith, every 45s). Units near him work and fight harder, and followers near him march with him. He levels up from his own kills; from level 3 every third blow arcs to two foes nearby, and from level 5 followers near him take 15% less damage.
 [b]The Minotaur[/b]  A Minotaur sleeps in a buried lair somewhere in the rock (two of them from temple level 3; level 2 onward also has a second, smaller lake). It wakes and fights anything that comes close, but never leaves its lair for long. Slay it (Zeus and a few Hoplites) for its hoard of gold and Faith. It can't be captured.
 
@@ -4411,7 +4419,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Hand[/b]  Left-click a unit or olive to pick it up, right-click to drop it (dropping a follower among Tidecallers stuns them for a moment) (right-click also cancels a picked room or power). Drop an olive on a follower to feed and heal them. A follower standing right beside Zeus takes 30% of every blow meant for him (meat shield). Holding one of your followers, press X to sacrifice them for Faith (40 per level; the others pretend not to notice). Middle-click (or Ctrl+click) a unit to prod it: it works 40% harder for 12s but loses a little health and mood.
 [b]Relics[/b]  Four glowing relics lie in forgotten chambers in the rock. Dig to one and let an Acolyte claim its tile to take it. Two bands of lost pilgrims shelter in other chambers: reach them with a tunnel and they join you. Broken columns mark the ruins of an ancient Shrine and Barracks: claim their floor and the rooms are yours for free.
 [b]World[/b]  Orange orichalcum never runs out: mark it and Acolytes keep mining. Traps spring on Tidecallers who step on them. Poseidon's Tide Diggers slowly grow his floor; from the 4th raid Sirens sing followers into a short trance and fast Hippocamp Riders hunt your Acolytes. Omens (good and bad) come every few minutes.
-[b]Powers (Faith)[/b]  6 Lightning  7 Summon Acolyte  8 Divine Favor  9 Thunderclap  C Call to Arms  V Possess  B Eagle's Sight (reveal rock anywhere). Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
+[b]Powers (Faith)[/b]  (Powers tab) Lightning, Summon Acolyte, Divine Favor, Thunderclap, Call to Arms, Possess, Eagle's Sight (reveal rock anywhere). Keys for rooms, traps and powers can be set in Options if you want them. Favor, Sight, Possess, Thunderclap and Call to Arms unlock as you earn Faith (150 / 200 / 250 / 400 / 700 in total). Possess puts you behind a follower's eyes: WASD walk, mouse or Q/E turn, click to strike, Esc to leave; it is free. Right-click cancels a picked power. Half price near Zeus. Only Summon works while Zeus is dead.
 [b]Prisoners[/b]  With a Penitentiary, beaten raiders are knocked out. Acolytes carry them to a cell, and after 90s they join you. Or set the Penitentiary to Enslave (button in the Rooms tab): every captive is broken in 45s into a Bound Acolyte, who digs and claims like any Acolyte but 15% slower, and wears iron shackles. Or pick a captive up and drop it on your Throne to ransom it to Poseidon for gold, or on a Shrine to offer it up to Zeus for Faith.
 [b]Camera[/b]  WASD / arrows / right-drag pan, hold Q/E rotate, wheel zoom, click the minimap (right-click it to send Zeus there). Hold Alt to see every health bar. Press Z twice to make the camera follow Zeus. Ctrl+Z takes back the last dig marking. Ctrl+F6/F7/F8 remembers a view, F6/F7/F8 jumps back to it.
 [b]Blessings[/b]  Spare Faith buys permanent upgrades in the Powers tab: Blessed Walls, Bountiful Groves, Sharper Bronze, Swift Pilgrims, Hearth of Olympus, Tireless Anvil, Aegis, Thunder Lord.
