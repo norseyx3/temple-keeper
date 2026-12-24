@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.48.0 (2026-12-24 19:31 UTC): All Thirty-Two
+- Every fighter now has a sculpted and painted model. New in this version: Patroclus, Ne Zha, Arachne, Sun Wukong, Medusa, Poseidon, Thelxi, Pythia, Polyphemus, Camazotz, Heimdall and Quetzalcoatl. Turn on "show everyone" in Options to play them.
+- Each has one big idea you can read from far away: Medusa's coiled tail and snake hair, Arachne's eight legs, Ne Zha's burning wheels and floating sash, Heimdall's rainbow cloak and ram's horns, Polyphemus's sheep on the shoulder.
+- Staffs and tridents of Freya, Ra, Set, Poseidon, Pythia and Quetzalcoatl are held so that you see your own hand on them.
+- Thor's leggings no longer show through the back of his tunic.
+
 ## v0.47.0 (2026-12-24 19:04 UTC): Slim Fits
 - Not everyone is muscular any more. Persephone and Chang'e are slender, with narrow shoulders, thin arms and small hands. Hyacinthus, Loki, Xochipilli, Atalanta, Khepri and Charon are slimmer too, each by their own amount. Hades, Zeus, Achilles, Horus, Hou Yi and Hephaestus stay big.
 - New eyes for every fighter with a human face: painted on one smooth eye, softer and brighter below, with a thinner lash line. They no longer stare.

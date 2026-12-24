@@ -34,7 +34,7 @@ const DATA := {
 		"passive": {"name": "From on High", "text": "You hit 15% harder against foes who stand lower down."},
 	},
 	"poseidon": {
-		"name": "Poseidon", "kind": "God", "role": "Tank", "title": "Lord of the Deep", "pantheon": "Greek", "model": "poseidon", "top": 18.1, "eye": 16.6,
+		"name": "Poseidon", "kind": "God", "role": "Tank", "title": "Lord of the Deep", "pantheon": "Greek", "model": "poseidon", "top": 14.63, "eye": 13.26,
 		"color": Color(0.3, 0.8, 0.8), "hp": 500, "speed": 5.5, "h": 2.6, "r": 0.6, "head_r": 0.28,
 		"range": 9.0, "faith": 2300,
 		"fire": {"name": "Trident Spray", "rate": 0.75, "dmg": 18.7, "speed": 40.0, "rad": 0.2, "count": 5, "spread": 5.0, "life": 0.5, "ammo": 7, "reload": 1.5, "text": "Five jets of water. Best up close."},
@@ -65,7 +65,7 @@ const DATA := {
 		"passive": {"name": "Hunter's Perch", "text": "Your arrows hit 20% harder against foes who stand lower down."},
 	},
 	"pythia": {
-		"name": "Pythia", "kind": "Hero", "role": "Support", "title": "Oracle of Delphi", "pantheon": "Greek", "model": "pythia", "top": 12.5, "eye": 11.5,
+		"name": "Pythia", "kind": "Hero", "role": "Support", "title": "Oracle of Delphi", "pantheon": "Greek", "model": "pythia", "top": 14.17, "eye": 12.79,
 		"color": Color(0.55, 0.92, 0.75), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.45, "head_r": 0.25,
 		"range": 14.0, "faith": 1700,
 		"fire": {"name": "Omen", "rate": 0.42, "dmg": 38, "heal": 28, "speed": 30.0, "rad": 0.3, "homing": 5.0, "ammo": 16, "reload": 1.3, "text": "Orbs that curve to their mark: heal friends, hurt foes."},
@@ -85,7 +85,7 @@ const DATA := {
 		"q": {"name": "Nobody's Fury", "text": "Mend 200, then eight seconds of rage: faster, tougher, hitting harder, and the ground shakes under your feet."},
 	},
 	"medusa": {
-		"name": "Medusa", "kind": "Monster", "role": "Damage", "title": "The Gorgon", "pantheon": "Greek", "model": "medusa", "top": 13.4, "eye": 12.3,
+		"name": "Medusa", "kind": "Monster", "role": "Damage", "title": "The Gorgon", "pantheon": "Greek", "model": "medusa", "top": 14.05, "eye": 12.68,
 		"color": Color(0.6, 0.85, 0.35), "climb": 1.6, "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.48, "head_r": 0.27,
 		"range": 13.0, "faith": 2100,
 		"fire": {"name": "Venom Fangs", "rate": 0.11, "dmg": 15.3, "speed": 60.0, "rad": 0.12, "spread": 1.6, "ammo": 40, "reload": 1.6, "text": "The snakes spit a stream of venom."},
@@ -96,7 +96,7 @@ const DATA := {
 		"passive": {"name": "Coils", "text": "Hold jump against a wall to slither up it."},
 	},
 	"siren": {
-		"name": "Thelxi", "kind": "Monster", "role": "Support", "title": "The Siren", "pantheon": "Greek", "model": "siren", "top": 12.3, "eye": 11.3,
+		"name": "Thelxi", "kind": "Monster", "role": "Support", "title": "The Siren", "pantheon": "Greek", "model": "siren", "top": 14.4, "eye": 13.03,
 		"color": Color(0.45, 0.9, 0.7), "hp": 225, "speed": 5.5, "h": 1.95, "r": 0.45, "head_r": 0.25,
 		"range": 13.0, "faith": 1700,
 		"fire": {"name": "Lyre", "rate": 0.3, "dmg": 27.7, "speed": 38.0, "rad": 0.22, "ammo": 20, "reload": 1.2, "text": "Pluck sharp notes. Friends close to you mend while you sing."},
@@ -138,7 +138,7 @@ const DATA := {
 		"passive": {"name": "Canopy", "text": "Jump again in the air, and hold jump against a wall to climb."},
 	},
 	"camazotz": {
-		"name": "Camazotz", "kind": "Monster", "role": "Damage", "title": "Death Bat of Xibalba", "pantheon": "Maya", "model": "camazotz", "top": 12.5, "eye": 11.3,
+		"name": "Camazotz", "kind": "Monster", "role": "Damage", "title": "Death Bat of Xibalba", "pantheon": "Maya", "model": "camazotz", "top": 13.93, "eye": 12.8,
 		"color": Color(0.95, 0.35, 0.4), "hp": 200, "speed": 5.5, "h": 1.95, "r": 0.44, "head_r": 0.26, "fly": 1.5,
 		"range": 12.0, "faith": 2100,
 		"fire": {"name": "Sacrificial Flints", "rate": 0.27, "dmg": 36.5, "speed": 54.0, "rad": 0.14, "crit": 1.5, "ammo": 18, "reload": 1.2, "text": "Fling stone knives, quick and straight."},
@@ -191,7 +191,7 @@ const DATA := {
 		"passive": {"name": "Parted Lovers", "text": "Close to Chang'e, both of you are faster and harder to hurt. If she falls, you strike harder for six seconds."},
 	},
 	"patroclus": {
-		"name": "Patroclus", "kind": "Hero", "role": "Damage", "title": "Beloved of Achilles", "pantheon": "Greek", "model": "patroclus", "top": 12.7, "eye": 11.6,
+		"name": "Patroclus", "kind": "Hero", "role": "Damage", "title": "Beloved of Achilles", "pantheon": "Greek", "model": "patroclus", "top": 14.4, "eye": 13.03,
 		"color": Color(0.5, 0.75, 1.0), "hp": 225, "speed": 6.0, "h": 2.0, "r": 0.45, "head_r": 0.25,
 		"range": 15.0, "faith": 2100,
 		"fire": {"name": "Javelins", "rate": 0.55, "dmg": 74.5, "speed": 58.0, "rad": 0.14, "grav": 4.0, "life": 2.0, "crit": 1.6, "ammo": 8, "reload": 1.2, "text": "Thrown hard and straight, with a slight drop."},
@@ -212,7 +212,7 @@ const DATA := {
 		"q": {"name": "Forge of Lemnos", "text": "Open the volcano under your aim for six seconds, and your sentry shoots twice as fast."},
 	},
 	"ne_zha": {
-		"name": "Ne Zha", "kind": "God", "role": "Damage", "title": "The Lotus Prince", "pantheon": "Chinese", "model": "ne_zha", "top": 11.9, "eye": 10.5,
+		"name": "Ne Zha", "kind": "God", "role": "Damage", "title": "The Lotus Prince", "pantheon": "Chinese", "model": "ne_zha", "top": 12.52, "eye": 11.15,
 		"color": Color(1.0, 0.45, 0.4), "hp": 250, "speed": 6.0, "h": 1.8, "r": 0.42, "head_r": 0.25, "leaps": 1,
 		"range": 3.2, "faith": 2100,
 		"fire": {"name": "Fire-Tipped Spear", "rate": 0.38, "dmg": 61.3, "reach": 4.6, "cone": 34.0, "text": "Quick thrusts. Every third one looses a tongue of fire."},
@@ -293,7 +293,7 @@ const DATA := {
 		"q": {"name": "First Sunrise", "text": "Dawn breaks around you: friends mend 200 and strike harder, foes are burned and slowed."},
 	},
 	"arachne": {
-		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 11.6, "eye": 10.5,
+		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 12.76, "eye": 11.38,
 		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 5.5, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 2.4, "cling": 4.0,
 		"range": 13.0, "faith": 1700,
 		"fire": {"name": "Silk Needles", "rate": 0.2, "dmg": 19, "speed": 52.0, "rad": 0.13, "spread": 0.8, "crit": 1.5, "ammo": 28, "reload": 1.3, "text": "A quick stream of needles. Their harm mends whoever you hold on a thread."},
@@ -326,7 +326,7 @@ const DATA := {
 	},
 	# ---- those who love high ground
 	"heimdall": {
-		"name": "Heimdall", "kind": "God", "role": "Tank", "title": "Watchman of the Gods", "pantheon": "Norse", "model": "heimdall", "top": 12.7, "eye": 11.6,
+		"name": "Heimdall", "kind": "God", "role": "Tank", "title": "Watchman of the Gods", "pantheon": "Norse", "model": "heimdall", "top": 14.4, "eye": 13.03,
 		"color": Color(1.0, 0.9, 0.6), "hp": 625, "speed": 5.5, "h": 2.25, "r": 0.6, "head_r": 0.27,
 		"range": 3.2, "faith": 2300,
 		"fire": {"name": "Man-Head", "rate": 0.72, "dmg": 81.8, "reach": 4.2, "cone": 95.0, "text": "Broad sweeps of a sword as long as he is."},
@@ -337,7 +337,7 @@ const DATA := {
 		"passive": {"name": "High Watch", "text": "You and friends near you hit 15% harder against foes who stand lower down."},
 	},
 	"sun_wukong": {
-		"name": "Sun Wukong", "kind": "God", "role": "Damage", "title": "Great Sage Equal to Heaven", "pantheon": "Chinese", "model": "sun_wukong", "top": 12.7, "eye": 11.4,
+		"name": "Sun Wukong", "kind": "God", "role": "Damage", "title": "Great Sage Equal to Heaven", "pantheon": "Chinese", "model": "sun_wukong", "top": 12.99, "eye": 11.94,
 		"color": Color(1.0, 0.7, 0.3), "hp": 250, "speed": 6.0, "h": 1.9, "r": 0.45, "head_r": 0.26,
 		"range": 4.6, "faith": 2100,
 		"fire": {"name": "As-You-Will Staff", "rate": 0.45, "dmg": 71.6, "reach": 6.0, "cone": 38.0, "text": "The staff shoots out to twice its length and hits everyone in line."},
@@ -348,7 +348,7 @@ const DATA := {
 		"passive": {"name": "Down from Heaven", "text": "Land from more than 2 m up and you hurt everyone around you. The further you fall, the harder you land."},
 	},
 	"quetzalcoatl": {
-		"name": "Quetzalcoatl", "kind": "God", "role": "Support", "title": "The Feathered Serpent", "pantheon": "Mexica", "model": "quetzalcoatl", "top": 13.0, "eye": 11.9,
+		"name": "Quetzalcoatl", "kind": "God", "role": "Support", "title": "The Feathered Serpent", "pantheon": "Mexica", "model": "quetzalcoatl", "top": 14.45, "eye": 13.3,
 		"color": Color(0.35, 0.95, 0.75), "hp": 225, "speed": 5.5, "h": 2.05, "r": 0.46, "head_r": 0.25, "fly": 1.4, "high": 1.25,
 		"range": 14.0, "faith": 1700,
 		"fire": {"name": "Green Plumes", "rate": 0.4, "dmg": 36.5, "heal": 27, "speed": 36.0, "rad": 0.3, "homing": 3.0, "ammo": 16, "reload": 1.3, "text": "Feathers that mend friends and cut foes."},

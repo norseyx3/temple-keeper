@@ -55,7 +55,7 @@ def mirror_flow(h):
 @fig
 def thor():
     s=Person("thor",(232,170,138),bulk=1.46,hips=.98,shoulder=2.4,fist=1.22,tall=.98);s.trim="braid";ST=(120,136,164);B=(58,84,142);BD=(38,52,102);BR=(112,72,50);H=(214,88,38);HD=(164,54,30);SK=(110,200,255);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(skin=(92,72,66),boot=BR,high=2.7);s.both("shin_%s","boot_fur",union([ball((s.hx*1.05+math.sin(a)*.58,2.75,math.cos(a)*.58+.02),(.27,.26,.27)) for a in np.arange(9)*math.pi/4.5],.10),(206,184,158),"hair",cell=.08);s.chest(B,"cloth")
+    s.arms();s.legs(skin=(92,72,66),boot=BR,high=2.7,hide=4.9);s.both("shin_%s","boot_fur",union([ball((s.hx*1.05+math.sin(a)*.58,2.75,math.cos(a)*.58+.02),(.27,.26,.27)) for a in np.arange(9)*math.pi/4.5],.10),(206,184,158),"hair",cell=.08);s.chest(B,"cloth")
     # mail: rows of small rings, and a leather harness over it
     s.add("body","mail",both(grow(s.trunk,.10),slab(P+.2,S-.05),.08),ST,"metal",to=(84,98,130),cell=.10)
     rg=[]

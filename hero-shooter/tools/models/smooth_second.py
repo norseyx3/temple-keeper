@@ -101,6 +101,20 @@ def horus():
         s.add("wing_"+g,"feathers_long_"+g,fl(big,.4),BL,"cloth",to=(28,50,130),cell=.12);s.add("wing_"+g,"feathers_mid_"+g,fl(mid,.12),TQ,"cloth",to=(30,130,160),cell=.12);s.add("wing_"+g,"feathers_small_"+g,union([fl(small,-.1),curve([o,o+A(k*.6,1.5,.1),o+A(k*2.2,.6,.15),o+A(k*2.9,-.6,.1)],[.3,.34,.30,.15])],.1),GOLD,"metal",cell=.11)
     s.grip();x,y,z=shaft(s,4.8,7.4,.15,(120,72,50));s.add("weapon","tip",union([both(ball((x,y+8.9,z),(.62,1.9,.16)),slab(y+7.4,y+12),.08),curve([(x-.75,y+8.0,z),(x-.4,y+7.45,z),(x+.4,y+7.45,z),(x+.75,y+8.0,z)],[.06,.18,.18,.06])],.12),GOLD,"metal",cell=.08);s.add("weapon","tip_gem",ball((x,y+7.7,z-.15),(.20,.26,.16)),TQ,"gloss",cell=.05)
     c=A(-s.hand[0]-.4,s.wri+.5,-.75);s.add("arm_left","disc",union([both(ball(c+A(.3,0,0),(.75,1.75,1.75)),half((1,0,0),c[0]+.25),.1),ring(c+A(.1,0,0),1.62,.16,(0,0,90))],.08),GOLD,"metal",cell=.12);s.add("arm_left","disc_eye",ball(c+A(-.42,0,0),(.12,.55,.75)),(255,214,110),"glow",cell=.08);return s
+def monkey(s,F,FD,T):   # a monkey's head. T: muzzle, face, round the eyes, lids, eyes, how strong the colour round the eyes is
+    n=s.neck
+    hd=union([ball((0,n+1.42,.05),(1.18,1.16,1.12)),pair(ball((1.18,n+1.35,.05),(.30,.42,.22)),.1)],.2);s.face=union([ball((0,n+1.52,-.62),(.86,.62,.55)),ball((0,n+.82,-.88),(.70,.52,.62))],.28)
+    s.add("head","fur",union([hd,ball((0,n+.75,.15),(1.32,.85,1.05)),lock([(0,n+2.3,-.5),(0,n+2.85,-.35),(.1,n+3.0,.3)],.35,.1)],.35),F,"hair",to=FD,fade=.5);s.add("head","ears",pair(ball((1.24,n+1.35,-.10),(.16,.27,.12))),T[1],"skin",cell=.06)
+    s.eye=n+1.60;s.skull=s.face;m=n+.66;Z=lambda x,y:s.front(x,y)
+    def muz(p,nn,c):k=np.clip((1.18-(p[:,1]-n))*3,0,1)[:,None];return c+(A(*T[0])-c)*k
+    my=lambda x:m+.10*np.abs(x)**1.6+.02
+    def face_(p,nn,c):   # pale muzzle, warm skin round the eyes, a quiet mouth with one corner up
+        c=muz(p,nn,c);x,y,z=p.T;c=c+(A(*T[2])-c)*(np.exp(-(((np.abs(x)-.36)/.34)**2+((y-s.eye)/.36)**2))*(z<-.5)*T[5])[:,None]
+        d=y-my(x)-.05*x;k=np.exp(-(d/.020)**2)*np.clip((.56-np.abs(x))/.06,0,1)*(z<-.7);c=c+(A(84,46,44)-c)*(k*.95)[:,None];lo=np.exp(-((d+.07)/.045)**2)*np.clip((.42-np.abs(x))/.1,0,1)*(z<-.7);return c+(A(206,140,116)-c)*(lo*.5)[:,None]
+    s.add("head","head",s.face,T[1],"skin",cell=.06,paint=face_);s.add("head","nostrils",pair(ball((.13,n+1.12,Z(.13,n+1.12)+.02),(.075,.055,.06))),(60,34,34),"skin",cell=.03)
+    ex=.36;ez=Z(ex,s.eye);R=A(.27,.265,.20);an=(0,-10,0);s.add("head","eyes",pair(ball((ex,s.eye,ez+.11),R,an)),(236,228,214),"gloss",cell=.045,paint=s.look(T[4],ex,1.,(246,238,224)));iz=s.front(ex,s.eye-.02,pair(ball((ex,s.eye,ez+.11),R,an)))
+    s.add("head","eyelid",pair(both(ball((ex,s.eye,ez+.11),R+.045,an),half((.08,-1,0),-(s.eye+.085)+.08*ex),.02)),T[3],"skin",cell=.04)
+    s.add("head","brow",pair(curve([(.06,n+1.92,Z(.06,n+1.92)-.02),(.38,n+2.03,Z(.38,n+2.0)-.03),(.74,n+1.86,Z(.74,n+1.86))],[.08,.11,.06])),FD,"hair",cell=.05)
 @fig
 def hun_batz():
     F=(122,74,46);FD=(84,48,36);FL=(222,170,120);JA=(44,170,132);s=Person("hun_batz",F,bulk=1.06,hips=1.0,shoulder=2.05,fist=1.18,tall=.80);s.trim="fret";n,S,P=s.neck,s.sho,s.pel
@@ -111,18 +125,7 @@ def hun_batz():
     belt(s,GOLD);skirt(s,"loincloth",(206,56,50),(150,34,46),P-1.75,(2.05,1.55),(1.62,1.18),(8,.08),hem_tall=.26);s.add("body","flap",curve([(0,P+.1,-1.25),(0,P-1.2,-1.62),(0,P-2.6,-1.72)],[.45,.52,.40]),JA,"cloth",to=(24,110,100),cell=.11);s.add("body","flap_hem",ball((0,P-2.75,-1.74),(.42,.18,.34)),GOLD,"cloth",cell=.08)
     bracers(s,JA,"gloss",y1=.55);s.both("shin_%s","anklet",band(s.calf,.85,1.3,.12),GOLD,"metal",cell=.08)
     # a howler monkey's head: big ruff, pale face, quick eyes
-    hd=union([ball((0,n+1.42,.05),(1.18,1.16,1.12)),pair(ball((1.18,n+1.35,.05),(.30,.42,.22)),.1)],.2);s.face=union([ball((0,n+1.52,-.62),(.86,.62,.55)),ball((0,n+.82,-.88),(.70,.52,.62))],.28)
-    s.add("head","fur",union([hd,ball((0,n+.75,.15),(1.32,.85,1.05)),lock([(0,n+2.3,-.5),(0,n+2.85,-.35),(.1,n+3.0,.3)],.35,.1)],.35),F,"hair",to=FD,fade=.5);s.add("head","ears",pair(ball((1.24,n+1.35,-.10),(.16,.27,.12))),FL,"skin",cell=.06)
-    s.eye=n+1.60;s.skull=s.face;m=n+.66;Z=lambda x,y:s.front(x,y)
-    def muz(p,nn,c):k=np.clip((1.18-(p[:,1]-n))*3,0,1)[:,None];return c+(A(236,190,146)-c)*k
-    my=lambda x:m+.10*np.abs(x)**1.6+.02
-    def face_(p,nn,c):   # pale muzzle, warm skin round the eyes, a quiet mouth with one corner up
-        c=muz(p,nn,c);x,y,z=p.T;c=c+(A(150,96,66)-c)*(np.exp(-(((np.abs(x)-.36)/.34)**2+((y-s.eye)/.36)**2))*(z<-.5)*.55)[:,None]
-        d=y-my(x)-.05*x;k=np.exp(-(d/.020)**2)*np.clip((.56-np.abs(x))/.06,0,1)*(z<-.7);c=c+(A(84,46,44)-c)*(k*.95)[:,None];lo=np.exp(-((d+.07)/.045)**2)*np.clip((.42-np.abs(x))/.1,0,1)*(z<-.7);return c+(A(206,140,116)-c)*(lo*.5)[:,None]
-    s.add("head","head",s.face,(204,146,100),"skin",cell=.06,paint=face_);s.add("head","nostrils",pair(ball((.13,n+1.12,Z(.13,n+1.12)+.02),(.075,.055,.06))),(60,34,34),"skin",cell=.03)
-    ex=.36;ez=Z(ex,s.eye);R=A(.27,.265,.20);an=(0,-10,0);s.add("head","eyes",pair(ball((ex,s.eye,ez+.11),R,an)),(236,228,214),"gloss",cell=.045,paint=s.look((150,92,44),ex,1.,(246,238,224)));iz=s.front(ex,s.eye-.02,pair(ball((ex,s.eye,ez+.11),R,an)))
-    s.add("head","eyelid",pair(both(ball((ex,s.eye,ez+.11),R+.045,an),half((.08,-1,0),-(s.eye+.085)+.08*ex),.02)),(172,116,80),"skin",cell=.04)
-    s.add("head","brow",pair(curve([(.06,n+1.92,Z(.06,n+1.92)-.02),(.38,n+2.03,Z(.38,n+2.0)-.03),(.74,n+1.86,Z(.74,n+1.86))],[.08,.11,.06])),FD,"hair",cell=.05)
+    monkey(s,F,FD,((236,190,146),(204,146,100),(150,96,66),(172,116,80),(150,92,44),.55))
     s.add("head","crown",ring((0,n+2.12,.05),1.16,(.14,.22),(-6,0,0)),GOLD,"metal",cell=.09);s.add("head","crown_jade",ball((0,n+2.2,-1.22),(.28,.28,.14)),JA,"gloss",cell=.06)
     for i in range(7):
         a=(i-3)*.42;d=A(math.sin(a),math.cos(a),0);b=A(0,n+2.2,.45+.05*(i%2));l=2.6-.18*abs(i-3)*1.2;c=[JA,(36,130,170)][i%2];s.add("head","plume_%d"%i,Sh((lambda u:lambda p:u((p-b)*A(1,1,2.4)+b)/1.7)(curve([b+d*.6,b+d*l*.6+A(0,.1,.2),b+d*l+A(0,-.1,.75)],[.16,.38,.07])),b-3.4,b+3.4),c,"cloth",to=GOLD,fade=.35,cell=.09)

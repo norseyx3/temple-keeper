@@ -23,7 +23,7 @@ class Person(Fig):
             m=p[:,1]<y0+1.6;lowx=p[m];xs=np.linspace(p[:,0].min(),p[:,0].max(),25);ed=[lowx[np.abs(lowx[:,0]-x)<.25][:,1].min() if (np.abs(lowx[:,0]-x)<.25).any() else y0 for x in xs];ed=np.convolve(np.pad(ed,2,"edge"),np.ones(5)/5,"valid")
             W.append(lambda p,n,c,h:Paint.curved_border(p,c,h,np.interp(p[:,0],xs,ed)+.22,.62 if s.k>1.2 else .5,s.trim,s.cape_trim,np.asarray(s.cape_trim)*A(.40,.32,.42),1))
         if node in("cape","cape_tip") and s.emblem:pic,at_,size,ink=s.emblem;W.append(lambda p,n,c,h:Paint.stamp(p,n,c,h,at_,size,pic,ink))
-        co="hair" if s.name=="achilles" and name=="plume" else "fur" if s.name=="hun_batz" and kind in("skin","hair") and node!="head" or name=="fur" else "feather" if kind in("cloth","hair") and name.split("_")[0] in("plume","feather","feathers") and s.name!="achilles" or (s.name in("ah_puch","xochipilli") and node in("cape","cape_tip")) else None
+        co="hair" if s.name=="achilles" and name=="plume" else "fur" if s.name in("hun_batz","sun_wukong") and kind in("skin","hair") and node!="head" or name=="fur" else "feather" if kind in("cloth","hair") and name.split("_")[0] in("plume","feather","feathers") and s.name!="achilles" or (s.name in("ah_puch","xochipilli") and node in("cape","cape_tip")) else None
         return {"lit":kind=="glow" and node!="head","work":W,"sway":s if node=="body" and name.split("_")[0] in SWAY else None,"coat":co,"span":(s.cape_lo,s.cape_hi) if node in("cape","cape_tip") else None,"falls":node in("cape","cape_tip") or name in("robe","skirt","chiton","petals","tabard")}
     def grip(s,side=1,at=None):s.at["weapon"]=at if at is not None else s.hand*A(side,1,1)
     def fix(s):   # joints were moved: write them back
@@ -258,7 +258,7 @@ def shaft(s,lo,hi,r=.15,col=WOOD,kind="wood",name="shaft",grips=GOLD):
     return x,y,z
 def fist(n,s):   # the hand you see on your own screen: closed round something upright, back of the hand to +X, wrist to +Z, thumb on top
     import paint as Paint
-    col,kind,q=s.own_hand;f=Fig();f.name="fist_"+n;f.painted=True;f.thin=.05;f.top=.1;f.finish=lambda node,name,kind_,p:{"work":[],"coat":"fur" if n=="hun_batz" and name=="fist" else None};bone=n=="ah_puch"
+    col,kind,q=s.own_hand;f=Fig();f.name="fist_"+n;f.painted=True;f.thin=.05;f.top=.1;f.finish=lambda node,name,kind_,p:{"work":[],"coat":"fur" if n in("hun_batz","sun_wukong") and name=="fist" else None};bone=n=="ah_puch"
     w=.80 if bone else 1.-.10*s.soft;Q=lambda *v:tuple(x*q for x in v);P=lambda pts,r:curve([Q(*p) for p in pts],[x*q for x in r],5)
     fi=[]
     for i in range(4):
@@ -275,14 +275,14 @@ def fist(n,s):   # the hand you see on your own screen: closed round something u
             for a in((.36,.315-.205*i,-.20),(-.33,.30-.205*i,-.20)):k=np.maximum(k,np.exp(-((p/q-A(*a))**2).sum(1)/.012))
         k=np.maximum(k,np.exp(-((p/q-A(-.40,.34,-.22))**2).sum(1)/.02));return c+(np.asarray(col,float)*A(1.02,.76,.70)-c)*(k*.42)[:,None]
     f.add("root","fist",h,col,kind,cell=.045*q,paint=tone if kind=="skin" else None)
-    if kind=="skin" and n!="hun_batz":f.add("root","nail",both(ball(Q(-.462,.36,-.235),Q(.05,.062,.09),(0,-14,0)),half((0,0,1),9),.01),tuple(min(255,int(v*1.02+14)) for v in col),"gloss",cell=.02*q)
+    if kind=="skin" and n not in("hun_batz","sun_wukong"):f.add("root","nail",both(ball(Q(-.462,.36,-.235),Q(.05,.062,.09),(0,-14,0)),half((0,0,1),9),.01),tuple(min(255,int(v*1.02+14)) for v in col),"gloss",cell=.02*q)
     keep=Paint.SIZE;Paint.SIZE=1024;f.save(HERE+"/../../art/models/fist_%s.glb"%n);Paint.SIZE=keep
 def one(n):
     F=FIGS[n]();tr=F.save(HERE+"/../../art/models/%s.glb"%n)
     if hasattr(F,"own_hand"):fist(n,F)
     return n,F.top,F.eye,tr
 def main():
-    import smooth_first,smooth_second,smooth_third,smooth_fourth
+    import smooth_first,smooth_second,smooth_third,smooth_fourth,smooth_fifth,smooth_sixth,smooth_seventh
     here=HERE;out=here+"/../../art/models";f=here+"/../../scripts/heroes.gd"
     from multiprocessing import Pool
     with Pool(4) as po:done=po.map(one,sys.argv[1:] or list(FIGS),1)

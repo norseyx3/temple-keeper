@@ -3,16 +3,16 @@ extends Node3D
 ## Your own arms in first person. Every movement is a target that springs chase, so nothing starts or stops dead.
 # where the hands sit for each model: [arm tilt, weapon tilt, offset, left arm always in view, how far down the shaft slides through the hand]
 const HOLD := {
-	"zeus": [78, -28, Vector3(0.48, -0.52, -0.78), false, 0.06], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.48, -0.47, -0.66), false, 0.17],
-	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.42, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
+	"zeus": [78, -28, Vector3(0.48, -0.52, -0.78), false, 0.06], "poseidon": [60, -52, Vector3(0.48, -0.47, -0.66), false, 0.3], "hades": [60, -52, Vector3(0.48, -0.47, -0.66), false, 0.17],
+	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.42, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.22],
 	"polyphemus": [66, -38, Vector3(0.72, -0.8, -0.95), false], "medusa": [84, 0, Vector3(0.36, -0.42, -0.62), true], "siren": [78, 0, Vector3(0.3, -0.46, -0.75), true],
 	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "ah_puch": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "camazotz": [70, -36, Vector3(0.42, -0.46, -0.7), true],
 	"chang_e": [68, 0, Vector3(0.44, -0.44, -0.78), false], "hou_yi": [80, 0, Vector3(0.56, -0.46, -0.8), true], "patroclus": [72, -80, Vector3(0.4, -0.44, -0.6), true],
-	"hephaestus": [70, -36, Vector3(0.56, -0.62, -0.85), false], "ne_zha": [70, -78, Vector3(0.4, -0.44, -0.62), false], "set": [62, -40, Vector3(0.48, -0.66, -0.75), false],
-	"ra": [62, -36, Vector3(0.48, -0.62, -0.78), false], "freya": [64, -40, Vector3(0.46, -0.56, -0.72), false], "loki": [74, 0, Vector3(0.34, -0.4, -0.62), true],
+	"hephaestus": [70, -36, Vector3(0.56, -0.62, -0.85), false], "ne_zha": [70, -78, Vector3(0.4, -0.44, -0.62), false], "set": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.24],
+	"ra": [62, -36, Vector3(0.46, -0.49, -0.78), false, 0.2], "freya": [64, -40, Vector3(0.46, -0.48, -0.74), false, 0.2], "loki": [74, 0, Vector3(0.34, -0.4, -0.62), true],
 	"thor": [70, -34, Vector3(0.56, -0.62, -0.85), false], "horus": [64, -62, Vector3(0.45, -0.46, -0.68), true, 0.1], "khepri": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2],
 	"arachne": [64, -40, Vector3(0.46, -0.54, -0.72), true], "xochipilli": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "charon": [60, -44, Vector3(0.46, -0.46, -0.70), false, 0.2],
-	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.48, -0.66, -0.75), false]}
+	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.2]}
 # moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
 const MOVES := {
 	"dash": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, 0.08, -0.08, 0.2, -10, -12, -8], [0.5, 0.1, -0.1, 0.24, -14, -14, -10], [0.75, 0.02, 0.02, -0.03, 4, 2, 2], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.08, -0.1, 0.2, -10, 12, 8], [0.5, -0.1, -0.12, 0.24, -14, 14, 10], [0.75, -0.02, 0, -0.03, 4, -2, -2], [1, 0, 0, 0, 0, 0, 0]]},
