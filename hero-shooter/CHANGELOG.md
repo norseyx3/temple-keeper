@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.44.0 (2026-12-24 18:11 UTC): Good Hair Day
+- Hair is made of separate locks now, with the strands painted along each one: loose curls for Hyacinthus, long waves for Persephone, a swept-back mane for Zeus, sleek straight lengths for Chang'e, a side sweep and braid for Atalanta, flame spikes for Loki.
+- Zeus, Hades, Hephaestus and Charon have full beards built the same way.
+- Zeus's laurel sits on top of his hair instead of disappearing into it.
+
 ## v0.43.0 (2026-12-24 17:36 UTC): Eyebrows
 - Every fighter with a human face has eyebrows of their own: Zeus's are bushy, Hou Yi's are swept like blades, Chang'e's are two short brush strokes, Charon's droop. Wreaths, headbands and helmets sit a little higher so they show.
 - The painted pictures on fighters and props take about an eighth of the graphics memory they did, which should help on older graphics cards.

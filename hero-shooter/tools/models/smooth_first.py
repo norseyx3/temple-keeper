@@ -18,16 +18,9 @@ def hyacinthus():
     s.both("arm_%s","wrist",band(s.lower,s.wri+.1,s.wri+.75,.09),(150,104,62),"leather")
     pouch(s,70,(140,96,66),.85)
     s.head(brows=(1.35,.06,-.09,1.),young=.6,iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
-    H=(84,50,38);curls=[s.cap(.16,.55)]
-    import random;r=random.Random(4)
-    for a in range(0,360,30):
-        for up,rad,z in((n+2.35,.92,.36),(n+1.75,1.22,.34)):
-            t=math.radians(a+(15 if up>n+2 else 0));x,zz=math.sin(t)*rad,-math.cos(t)*rad*1.05+.12
-            if up<n+2 and zz<-.35:continue
-            curls.append(ball((x,up+r.uniform(-.1,.1),zz),z*r.uniform(.9,1.15)))
-    for x in(-.7,-.25,.2,.62):curls.append(ball((x,n+2.28+.06*math.cos(x*9),-.93),(.30,.24,.24)))
-    for x in(-.75,0,.75):curls.append(ball((x,n+.95,1.02),.36))
-    s.add("head","hair",union(curls,.16),H,"hair",to=(58,32,28),fade=.5)
+    H=(98,58,42)   # tousled: rows of short locks that curl out at their ends
+    hr=[scalp(s.cap(.13,.55),(0,n+2.7,.4))]+combed(n,[((98,128,158,190,220,246,264),66,124,.28,.24),((78,108,140,172,202,232,258,284),42,98,.31,.26),((70,-70),50,84,.17,.20),((-44,-16,12,38),30,65,.27,.30),((20,62,104,148,192,236,280,322),16,62,.32,.34),((0,90,180,270),2,36,.32,.26)],swirl=36,flat=1.12,r=1.29)
+    s.add("head","hair",hairdo(hr),H,"hair",to=(66,36,32),fade=.5)
     # hyacinths in his hair
     for i,a in enumerate((-78,-44,42,76,128,180,-128)):
         t=math.radians(a);c=(math.sin(t)*1.30,n+2.12-.06*abs(i-3),-math.cos(t)*1.30+.1);an=(0,-a,0);col=((140,112,240),(180,160,255))[i%2]
@@ -59,9 +52,11 @@ def persephone():
     s.both("arm_%s","bracelet",band(s.lower,s.wri+.08,s.wri+.26,.09),LF,"cloth",cell=.07)
     s.head(brows=(1.0,.08,-.12,.95),iris=(78,160,90),brow=(150,72,44),lip=(222,92,112),lash=(70,34,40),jaw=.88,eye=1.16,smile=.08,nose=.82)
     H=(186,84,48);HD=(140,54,40);n=s.neck
-    parts=[s.cap(.15,.62),pair(lock([(.12,n+2.62,-.55),(.72,n+2.28,-1.02),(1.10,n+1.55,-.86),(1.14,n+.75,-.62),(1.0,n-.2,-.72)],.27),.05)]
-    parts+=[curve([(x,n+1.9,1.0),(x*1.25,n+.7,1.35),(x*1.45,n-.9,1.38),(x*1.25+.12*math.copysign(1,x),n-2.3,1.42),(x*.9,n-3.2,1.62)],[.45,.52,.50,.42,.06]) for x in(-.85,-.3,.3,.85)]
-    s.add("head","hair",union(parts,.22),H,"hair",to=HD,fade=.7)
+    M=dict(mid=(0,n+1.4,.1));parts=[scalp(s.cap(.12,.62),(0,n+2.7,-.5))]   # parted in the middle, in long waves
+    parts+=strands([(.10,n+2.66,-.62),(.70,n+2.30,-1.06),(1.10,n+1.60,-.90),(1.17,n+.85,-.62),(1.02,n+.1,-.70),(1.16,n-.55,-.62)],.27,**M)+strands([(.10,n+2.76,-.25),(.92,n+2.34,-.55),(1.28,n+1.40,-.36),(1.22,n+.5,-.10),(1.36,n-.5,-.02),(1.12,n-1.5,.2)],.34,**M)
+    parts+=strands([(.08,n+2.80,.15),(1.0,n+2.25,.20),(1.30,n+1.1,.45),(1.18,n-.2,.75),(1.34,n-1.5,.95),(1.02,n-2.7,1.25)],.42,**M)+strands([(.06,n+2.72,.55),(.72,n+2.2,.98),(.92,n+.9,1.30),(.74,n-.7,1.38),(.94,n-2.1,1.45),(.60,n-3.2,1.62)],.46,**M)
+    parts.append(strand([(0,n+2.6,.75),(.05,n+1.9,1.25),(-.08,n+.5,1.44),(.10,n-1.1,1.50),(-.10,n-2.5,1.58),(.05,n-3.5,1.75)],.44,**M))
+    s.add("head","hair",hairdo(parts),H,"hair",to=HD,fade=.7)
     cr=ring((0,n+2.05,.08),1.30,(.10,.09),(3,0,0),(1,1.04));s.add("head","wreath",cr,LF,"cloth",cell=.07)
     for i,a in enumerate((-100,-62,-24,24,62,100,150,-150)):
         t=math.radians(a);y=n+2.05+.22*math.cos(t);c=(math.sin(t)*1.36,y,-math.cos(t)*1.40+.08);col=[(255,170,204),(255,244,238),(246,120,170)][i%3]
@@ -105,7 +100,7 @@ def hades():
     keys(s,62)
     s.head(brows=(2.1,.02,.17,1.05),iris=(255,150,60),brow=(38,32,46),jaw=1.16,wide=1.08,eye=.95,smile=-.05,nose=1.3,white=(255,214,150),age=1)
     B=(44,38,54);beard=[union([ball((0,n+.35,-.75),(.72,.55,.5)),pair(ball((.72,n+.62,-.45),(.36,.62,.45)),.1)],.3)]
-    beard+=[lock([(x,n+.35,-.95),(x*1.15,n-.55,-1.32),(x*.8,n-1.5,-1.38)],.34) for x in(-.62,-.22,.22,.62)];bb=cut(union(beard,.22),ball((0,n+.60,-1.35),(.36,.12,.45)),.1)
+    beard+=[lock([(x,n+.35,-.95),(x*1.15,n-.55,-1.32),(x*.8,n-1.5,-1.38)],.34) for x in(-.62,-.22,.22,.62)];bb=whiskers(n,union(beard[:2],.2),2.2,-.03,.42,.34,(.36,.12,.45))
     s.add("head","beard",bb,B,"hair",cell=.08);s.add("head","moustache",pair(lock([(.03,n+.80,-1.30),(.42,n+.70,-1.25),(.78,n+.40,-1.0)],.13)),B,"hair",cell=.06)
     s.add("head","hair",union([s.cap(.12,.4)]+[lock([(x,n+1.4,1.0),(x*1.2,n+.2,1.3),(x*1.3,n-.8,1.2)],.45,.1) for x in(-.8,0,.8)],.3),B,"hair")
     # helm with ram's horns and a skull at the brow

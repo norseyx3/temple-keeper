@@ -47,6 +47,10 @@ def coat(kind,name,p,n,c,t,ao,edge,part):
         c=dark(c,(np.exp(-(x/.10)**2)*.62+step(.40,.0,x)*.22+step(.35,.0,r2)*.16)*d);c=light(c,(np.exp(-((x-.30)/.12)**2)*.34+step(.82,1.,r2)*.16)*d)
         h+=(np.minimum(x,.4)*.22+r2*.03)*d;c=c*(1+blot*.12+fine*.05)[:,None]
         c=light(dark(c,step(-.15,-1.6,edge)*.35),step(.5,2.6,edge)*.4)
+    elif kind=="hair" and part.get("flow"):   # made of locks: strands run along each, dark where one goes under the next, a band of light across
+        u,w,v,i,gap=part["flow"](p);x=np.clip(gap/.34,0,1);i=i*7.3;s=noise(np.stack([v*7+i,u*.8,i],-1),1.,5);s2=noise(np.stack([v*16+i,u*1.2,i],-1),1.,6);g=noise(np.stack([i,i*0,i*0],-1),1.,9)
+        c=c*(1+(g-.5)*.22)[:,None];c=dark(c,np.exp(-(x/.22)**2)*.58+step(.45,.1,s)*.36+step(.16,.0,w)*.10);c=light(c,step(.58,.9,s)*.26+step(.62,.9,s2)*.18+np.exp(-((w-.40-(s-.5)*.12)/.11)**2)*(.18+.40*step(.35,.8,s)))
+        h+=np.minimum(x,.6)*.16+s*.07+s2*.02
     elif kind=="hair":
         x=crease(p,kind);q=p+(noise(p,.9,8)[:,None]-.5)*.7;s=noise(q,(6.5,.6,6.5),5);s2=noise(q,(15,.9,15),6)
         c=dark(c,np.exp(-(x/.12)**2)*.75+step(.45,.0,x)*.25+step(.42,.1,s)*.45);c=light(c,np.exp(-((x-.42)/.2)**2)*.28+step(.6,.9,s)*.35+step(.66,.9,s2)*.25)

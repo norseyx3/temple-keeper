@@ -148,6 +148,41 @@ class Person(Fig):
     def cap(s,out=.22,line=.35,back=-.2,side=.1):   # hair close to the skull: how far out, the hair line, how low at the back
         n=s.neck;sk=ball((0,n+1.52,.12),(1.10+out,1.20+out,1.18+out));front=half((0,-.42,-1),.62 -.42*(n+1.5)+line*0);
         return cut(sk,both(box((0,n+.35+line,-1.3),(1.0,1.15,1.35),.45),slab(-9,n+1.98),.2),.22)
+# ---------- hair made of locks: broad flat ribbons that lie over each other. Each knows which way it runs, so the strands are painted along it
+def strand(pts,w,tip=.03,flat=1.7,mid=(0,0,0),n=5,root=.8):
+    k=len(pts);line=curve(pts,[w*(root if i==0 else 1.) if i<k-1 else tip for i in range(k)],n);Q,R=line.line;c=A(*mid);L=np.r_[0,np.cumsum(length(Q[1:]-Q[:-1]))]
+    T=np.gradient(Q,axis=0);T/=length(T)[:,None];O=Q-np.stack([np.full(len(Q),c[0]),np.minimum(Q[:,1],c[1]),np.full(len(Q),c[2])],1);O-=T*(O*T).sum(1)[:,None];O/=np.maximum(length(O),1e-6)[:,None];S=np.cross(T,O)
+    def run(p):   # distance, how far along (and as a part of the whole), how far round. Directions turn smoothly from joint to joint, so no steps show
+        best=None
+        for i in range(len(Q)-1):
+            ba=Q[i+1]-Q[i];t=np.clip((p-Q[i])@ba/max(ba@ba,1e-9),0,1);v=p-Q[i]-t[...,None]*ba;mix=lambda X:(v@X[i])*(1-t)+(v@X[i+1])*t
+            a,b,e=mix(S),mix(O),mix(T);d=(np.sqrt(a*a+(b*flat)**2+e*e)-(R[i]+(R[i+1]-R[i])*t))/(.5+.5*flat);new=(d,L[i]+t*(L[i+1]-L[i]),a+np.where(b<0,np.sign(a)*np.abs(b),0))
+            if best is None:best=new
+            else:q=d<best[0];best=[np.where(q,x,y) for x,y in zip(new,best)]
+        return best[0],best[1],best[1]/L[-1],best[2]
+    s=Sh(lambda p:run(p)[0],line.lo-.05,line.hi+.05);s.run=run;return s
+def strands(pts,w,**k):return [strand([(q*x,y,z) for x,y,z in pts],w,**k) for q in(1,-1)]
+def scalp(sh,top):   # hair close to the head, combed away from the crown
+    def run(p):v=p-A(*top);r=np.hypot(v[...,0],v[...,2]);u=np.arctan2(r,-v[...,1]+2.2)*1.6;return sh(p),u,np.full(r.shape,.15),np.arctan2(v[...,0],v[...,2])*1.3
+    sh.run=run;return sh
+def combed(n,rows,r=1.25,swirl=0.,seed=3,flat=1.7):   # short hair, in rows of locks that fan out from the crown. A row: (azimuths, root and tip in degrees from the crown, width, flick outwards)
+    out=[];rng=np.random.RandomState(seed)
+    def at(a,f,k):a,f=math.radians(a),math.radians(f);return (math.sin(a)*math.sin(f)*k*.98,n+1.5+math.cos(f)*k*1.04,-math.cos(a)*math.sin(f)*k*1.04+.12)
+    for az,f0,f1,w,fl in rows:
+        for a in az:
+            j=rng.uniform(-1,1);e=f1+j*5;t=swirl*(1 if j>-.3 else -1);out.append(strand([at(a-t*.7,f0,r-.10),at(a-t*.25,f0+(e-f0)*.38,r+.07),at(a+t*.25,f0+(e-f0)*.74,r+.07),at(a+t*1.1,e,r+fl)],w*(1+.12*j),mid=(0,n+1.4,.1),flat=flat))
+    return out
+def hairdo(parts,k=.05):
+    s=union(parts,k)
+    def flow(p):   # along, part of the whole, round, which lock, and how near the next lock is
+        D=[x.run(p) for x in parts];d=np.stack([x[0] for x in D]);i=d.argmin(0);o=np.sort(d,0);g=np.take_along_axis;return tuple(g(np.stack([x[j] for x in D]),i[None],0)[0] for j in(1,2,3))+(i,o[1]-o[0])
+    s.flow=flow;return s
+def whiskers(n,base,long,wave=0.,close=.6,w=.30,mouth=(.34,.11,.45),at=.60):   # locks from the cheeks and the chin. long: how far down, close: how much they draw together, wave: how much they wind
+    M=dict(mid=(0,n+.6,.3),root=.4);P=[scalp(base,(0,n+.9,-.4))]
+    for x,y,z,l in((.20,.40,-1.08,1.),(.56,.46,-.98,.86),(.86,.66,-.66,.62),(1.02,1.02,-.34,.34)):
+        e=n+y-long*l;m=(n+y+e)/2;c=1-(1-close)*l;P+=strands([(x,n+y,z),(x*1.04+wave,m+(n+y-m)*.4,z-.30*l),(x*(1+c)/2-wave,m-(m-e)*.35,z-.40*l),(x*c+wave*.8,e,z*.96-.12*l)],w*(1-.12*(x>.9)),**M)
+    P.append(strand([(0,n+.35,-1.12),(wave*.6,n-.1-long*.25,-1.46),(-wave,n-.1-long*.66,-1.50),(wave*.5,n+.1-long*1.08,-1.30)],w*1.05,**M))
+    h=hairdo(P,.06);c=cut(h,ball((0,n+at,-1.35),mouth),.1);c.flow=h.flow;return c
 def lock(pts,r,tip=.03,flat=None):   # a lock of hair, thick in the middle
     n=len(pts);return curve(pts,[r*(.75 if i==0 else 1.) if i<n-1 else tip for i in range(n)])
 def leaf(c,l,w,ang,thick=.06):return both(ball(c,(w,l,thick*2),ang),ball(c,(w,l,thick*2),ang),0)

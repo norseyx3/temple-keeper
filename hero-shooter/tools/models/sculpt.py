@@ -48,7 +48,7 @@ def curve(pts,rs,n=6): # a smooth line through the points
         for i in range(len(Q)-1):
             ba=Q[i+1]-Q[i];t=np.clip((p-Q[i])@ba/max(ba@ba,1e-9),0,1);d=length(p-Q[i]-t[...,None]*ba)-(R[i]+(R[i+1]-R[i])*t);best=d if best is None else np.minimum(best,d)
         return best
-    return Sh(f,Q.min(0)-R.max(),Q.max(0)+R.max())
+    s=Sh(f,Q.min(0)-R.max(),Q.max(0)+R.max());s.line=(Q,R);return s
 def ring(c,R,r,ang=None,sq=(1,1)):   # lies flat; sq stretches it to an oval, r may be (across, up)
     ru,rv=(r,r) if not hasattr(r,"__len__") else r
     def f(q):
@@ -197,7 +197,7 @@ class Fig:
             if s.painted and node=="head":cell_=min(cell_,.085 if kind=="hair" else max(cell or .08,.03))   # heads are looked at from close by
             elif s.painted and kind in("metal","gloss") and ext<4.6:cell_=min(cell_,(cell or .09)*1.05)
             assert ext<s.big,(s.name,name,sh.lo,sh.hi)
-            if s.painted and kind=="hair" and name not in("brow","lids","moustache") or kind=="cloth" and node in("cape","cape_tip"):
+            if s.painted and kind=="hair" and name not in("brow","lids","moustache") and not hasattr(sh,"flow") or kind=="cloth" and node in("cape","cape_tip"):
                 import paint as Paint
                 deep=.17 if kind=="hair" else .15;whole_=sh;sh=Sh(lambda p,a=whole_,d=deep,k=kind:a(p)+d*np.exp(-(Paint.crease(p.reshape(-1,3),k).reshape(p.shape[:-1])/.2)**2)*.8,sh.lo,sh.hi)
             r=mesh(sh,cell_)
@@ -252,7 +252,7 @@ class Fig:
                     if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
                     return paint(p,n,c) if paint else c
                 f.pale=min(col)>200;return f
-            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],pat=s.pat,fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
+            P_=[dict(flow=getattr(o[2],"flow",None),node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],pat=s.pat,fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
             un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16),Paint.SIZE);imgs=[]
             for d in(pic,relief):
                 while len(B)%4:B.append(0)
