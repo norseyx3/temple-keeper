@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.28.0 (2026-12-24 10:29 UTC): Cloaks in the Wind
+- **Cloaks move.** Achilles, Hou Yi, Zeus, Loki, Hades, Hyacinthus, Ah Puch and Xochipilli have cloaks that stream behind them when they run, lift when they fall and settle when they stop
+- **Running looks like running:** fighters lean into it, their arms swing against their legs, and their shoulders follow
+- Legs no longer poke through skirts and robes, and long robes take shorter steps
+- A sliding fighter is drawn where they really are. They used to look almost a metre behind the spot you had to hit
+- **Quicker to appear:** switching to a fighter for the first time takes about a fifth as long
+- Effects are prepared while the match opens, which should stop the picture catching when something is used for the first time
+
 ## v0.27.0 (2026-12-24 10:12 UTC): Wrath, Seen
 - **Ultimates look the part from outside.** Each fighter has a pose for theirs: Achilles and Atalanta lift their weapon, Hades and Charon drive it down, Loki and Hyacinthus throw their arms wide, the rest call it from the sky
 - **You can see who is still in their ultimate:** flames in their colour burn round their feet for as long as it lasts, with a red tint on foes

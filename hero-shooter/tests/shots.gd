@@ -67,6 +67,37 @@ func _ready() -> void:
 				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
 				print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
 				await run(float(a[4]), ""); await wait(2)
+			"moves":   # moves:hero:run|back|side|jump|slide : eight moments side by side, seen from the side
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
+				var mv: Match = main.m; mv.state = Match.PLAY; mv.open = true
+				for o in mv.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var one2: Fighter = mv.friends(0).filter(func(o): return o != mv.me)[0]
+				for o in mv.friends(0): if o.hero == a[1]: one2 = o
+				if one2.hero != a[1]: mv.swap(one2, a[1])
+				for o in mv.fighters: if o != one2 and o != mv.me: o.global_position = Vector3(0, 0.3, 26)
+				mv.me.global_position = Vector3(0, 0.2, 14); main.player.visible = false; main.hud.visible = false; one2.global_position = Vector3(-4, 0.4, 3); one2.cmd.yaw = -PI * 0.5
+				var cm := Camera3D.new(); mv.add_child(cm); cm.fov = 40.0; cm.make_current(); await run(0.4, "")
+				one2.cmd.move = {"back": Vector2(0, -1), "side": Vector2(1, 0)}.get(a[2], Vector2(0, 1)); var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8)
+				await run(0.35 if a[2] in ["jump", "slide"] else 0.5, "")
+				if a[2] == "jump": one2.cmd.jump = true
+				if a[2] == "slide": one2.cmd.slide = true
+				for ii in 8:
+					await run(0.1 if a[2] in ["jump", "slide"] else 0.067, ""); var foot: Vector3 = one2.get_global_transform_interpolated().origin; if a[2] == "jump": foot.y = 0.4
+					cm.look_at_from_position(foot + Vector3(0, 1.5, 7.0), foot + Vector3(0, 1.15 + 0.5 * float(a[2] == "jump"), 0)); cm.make_current(); await wait(2)
+					var im2 := get_viewport().get_texture().get_image(); im2.convert(Image.FORMAT_RGB8); strip.blit_rect(im2, Rect2i(600, 225, 400, 450) if im2.get_width() == 1600 else Rect2i(0, 0, 1, 1), Vector2i(ii % 4 * 400, ii / 4 * 450))
+				strip.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"stutter":   # the longest picture while everything is used for the first time
+				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await wait(30); var ms2: Match = main.m; ms2.state = Match.PLAY; ms2.open = true
+				var usual := 0; var worst := 0
+				for ii in 40:
+					var t0 := Time.get_ticks_msec(); var e2: Fighter = ms2.foes(0)[ii % 5]; var at2: Vector3 = main.player.cam.global_transform * Vector3(0, 0, -8)
+					if ii == 10: Fx.unleash(e2); Fx.boom(ms2, at2, 3.0, Color.RED)
+					if ii == 15: Projectile.launch(e2, at2, Vector3.UP, {"dmg": 1.0, "speed": 5.0, "rad": 0.2, "look": "soul", "life": 1.0}); Projectile.launch(e2, at2, Vector3.UP, {"dmg": 1.0, "speed": 5.0, "rad": 0.2, "look": "chain", "life": 1.0})
+					if ii == 20: Fx.strike(ms2, at2, 3.0); Fx.wave(e2, at2, 4.0)
+					await wait(1); var took := Time.get_ticks_msec() - t0
+					if ii < 10: usual = maxi(usual, took)
+					else: worst = maxi(worst, took)
+				print("usual ", usual, " ms, worst ", worst, " ms")
 			"close":   # close:hero:slot:secs[:friend] : one attack or ability from the side, with someone three metres in front
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
 				var mc: Match = main.m; mc.state = Match.PLAY; mc.open = true

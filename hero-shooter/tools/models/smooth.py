@@ -116,9 +116,14 @@ def skirt(s,name,col,to,low,rx=(1.9,1.35),rz=(1.6,1.02),wave=(13,.12),hem=None,h
     s.add("body",name,t,col,"cloth",to=to,fade=.8,cell=cell)
     if hem_col:s.add("body",name+"_hem",both(grow(t,.05),slab(low+.03,low+.03+hem_tall),.05),hem_col,"cloth",cell=.1)
     return t
+def hang(s,f,col,to,part=.5,name="cape",**k):   # a cloak in two halves: one swings from the shoulders, the other from the first. fighter_model.gd moves them
+    if "cape" not in s.at:
+        s.fold=s.sho-(s.sho-max(f.lo[1],0.))*part;s.joint("cape","body",(0,s.sho+.15,.95));s.joint("cape_tip","cape",(0,s.fold,1.5))
+    s.add("cape",name,both(f,slab(s.fold-.3,99),.03),col,"cloth",to=tuple((a+b)//2 for a,b in zip(col,to)) if to else None,fade=.7,**k)
+    s.add("cape_tip",name+"_tip",both(f,slab(-99,s.fold+.3),.03),tuple((a+b)//2 for a,b in zip(col,to)) if to else col,"cloth",to=to,fade=.8,**k)
 def cape(s,col,to,low=1.2,wide=1.,top=None,y=None):
-    y=y or s.sho+.2;w=wide;P=[curve([(x*.8*w,y,.8),(x*1.0*w,y-2.2,1.45),(x*1.15*w,(y+low)/2-1.,1.85),(x*1.3*w,low,2.35)],[.36,.55,.65,.55]) for x in(-1.35,-.45,.45,1.35)]
-    s.add("body","cape",union(P,1.2),col,"cloth",to=to,fade=.8,cell=.17)
+    y=y or s.sho+.2;w=wide;P=[curve([(x*.8*w,y,.8),(x*1.0*w,y-2.2,1.45),(x*1.15*w,(y+low)/2-1.,1.85),(x*1.3*w,low,2.35)],[.32,.42,.46,.40]) for x in(-1.35,-.45,.45,1.35)]
+    hang(s,union(P,1.2),col,to,cell=.17)
 def collar(s,cols,R=1.62,step=.25,neck=.72,down=.92):   # broad collar: rings of colour round an open neck
     hole=ball((0,s.sho+.42,-.4),(neck,neck*1.05,9))
     for i,c in enumerate(cols):

@@ -21,8 +21,10 @@ static var EASE: Curve = _ease()
 var who: Fighter
 var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []
-var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
+var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D; var cape: Node3D; var cape_tip: Node3D
+var blow := Hands.Spring.new(3, 60.0, 0.38)   # a cloak: thrown back, and swung sideways
 var legs := true
+const ROBED := ["hades", "zeus", "chang_e", "persephone"]
 var knees: Array = []           # rounded fighters bend them: [thigh, shin, last swing, bend now]
 var fresh := true                # take the first pose as it is
 var full := Vector3.ONE
@@ -67,6 +69,11 @@ func setup(model: String, height: float, top: float) -> void:
 ## A fighter is about fifty pieces of many materials. Shadow and outline need no materials, so they use one piece for each part that moves: far fewer to draw.
 func _hulls(model: String) -> void:
 	if Fx.off: return
+	var baked := "res://art/hulls/%s.res" % model   # made by tools/hulls.gd; worked out here for a model the player brought
+	if not hulls.has(model) and not Art.mine("models", model) and ResourceLoader.exists(baked):
+		var lib: MeshLibrary = load(baked)
+		for i in lib.get_item_list(): hulls["%s:%s" % [model, lib.get_item_name(i)]] = lib.get_item_mesh(i)
+	hulls[model] = true
 	var parts := {}; var held_box: MeshInstance3D = null
 	for m in meshes:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -105,7 +112,7 @@ func _build_tree() -> void:
 	for n: Node3D in root.find_children("*", "Node3D", true, false):
 		if not n is MeshInstance3D and not n.name.begins_with("shin"): joints.append(n); seen.append(n.quaternion)
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
-	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false)
+	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false); cape = root.find_child("cape", true, false); cape_tip = root.find_child("cape_tip", true, false)
 	legs = root.find_child("leg_right", true, false) != null
 	knees = []
 	for g in ["right", "left"]:
@@ -322,16 +329,28 @@ func _process(dt: float) -> void:
 	if was_air: fall = f.velocity.y
 	twist = lerpf(twist, 0.0, soft.call(7.0)); come = minf(1.0, come + dt / 0.45)
 	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85 + twist, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
+	# --- running: arms swing against the legs, the shoulders follow, and a cloak streams behind
+	var stride: float = knees[0][2] * walk * (1.0 - aloft) if knees else 0.0
+	if gest == "" and draw < 0.02 and guard < 0.02 and poured < 0.02:
+		var free := 1.0 - busy - (0.6 if f.fire_cd > 0.0 else 0.0)
+		_turn(arm_r, Vector3(-stride * 0.55 * maxf(free, 0.0), 0, 0)); _turn(arm_l, Vector3(stride * 1.0 * maxf(free, 0.0), 0, 0))
+		if held: _turn(held, Vector3(stride * 0.4 * maxf(free, 0.0), 0, 0))
+	_turn(chest, Vector3(0, stride * 0.3, 0)); _turn(head, Vector3(0, -stride * 0.3, 0))
+	if cape:
+		blow.goal[0] = clampf(-flow.z * 0.085, -0.12, 0.85) + clampf(-flow.y * 0.09, -0.15, 0.9) + sin(Time.get_ticks_msec() * 0.011) * 0.05 * walk; blow.goal[1] = clampf(-flow.x * 0.05, -0.4, 0.4) + stride * 0.12
+		blow.run(dt); cape.quaternion = Quaternion.from_euler(Vector3(-clampf(blow.x[0], -0.1, 1.25), 0, blow.x[1]))
+		if cape_tip:   # the lower half follows late, and weight draws it down again
+			blow.goal[2] = clampf(blow.x[0], 0.0, 1.1) * -0.45 + blow.v[0] * -0.07 + sin(Time.get_ticks_msec() * 0.009 - 1.2) * (0.03 + 0.12 * clampf(blow.x[0], 0.0, 1.0)); cape_tip.quaternion = Quaternion.from_euler(Vector3(-clampf(blow.x[2], -0.7, 0.7), 0, blow.x[1] * 0.6))
 	# --- lean into speed and into the change of speed
 	var push := (flow - was_flow) / maxf(dt, 0.001); was_flow = flow
-	var to := Vector3(clampf(flow.z, -9, 9) * 0.013 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)
+	var to := Vector3(clampf(flow.z, -9, 9) * 0.034 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)
 	lean = lean.lerp(to, soft.call(9.0))
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	root.basis = Basis.from_euler(Vector3(lean.x + bump.x[0] * 0.35, 0, lean.z + bump.x[1] * 0.35)) * Basis(Vector3.UP, hips + spin - (1.0 - come) * (1.0 - come) * 4.0)
 	low = lerpf(low, 1.0 if f.sliding() else 0.0, soft.call(16.0))
 	if low > 0.01:   # leaning back into a slide, feet first
-		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, 0.35 * f.d.h * low)
+		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, -0.4 * f.d.h * low)
 		if f.sliding() and randf() < dt * 18.0: Fx._dust(who.match_, who.global_position, 0.7, 2)
 	elif lowered: root.position = Vector3.ZERO
 	lowered = low > 0.01
@@ -351,8 +370,10 @@ func _process(dt: float) -> void:
 func _knees(dt: float) -> void:   # a leg swinging forward folds, so the foot clears the ground; in the air both tuck up; a landing sinks into them
 	var sink := clampf(-bump.x[2], 0.0, 0.28)
 	for k in knees:
+		if who.hero in ROBED: (k[0] as Node3D).quaternion = Quaternion.IDENTITY.slerp((k[0] as Node3D).quaternion, 0.42)   # short steps under a long robe
 		var at: float = (k[0] as Node3D).quaternion.get_euler().x; var speed := (at - float(k[2])) / maxf(dt, 0.001); k[2] = at
 		var want := clampf(speed * 0.2, 0.0, 1.15) * walk + 0.08 + aloft * (0.85 if k == knees[0] else 0.5) + sink * 3.0
+		if who.hero in ROBED: want *= 0.3
 		k[3] = lerpf(k[3], want, 1.0 - exp(-dt * 20.0))
 		(k[1] as Node3D).rotation.x = -k[3]; (k[0] as Node3D).quaternion = Quaternion(Vector3.RIGHT, k[3] * 0.42) * (k[0] as Node3D).quaternion
 

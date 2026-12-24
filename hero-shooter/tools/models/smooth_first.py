@@ -3,7 +3,7 @@ from smooth import *
 @fig
 def hyacinthus():
     s=Person("hyacinthus",(222,158,118),bulk=.98);V=(112,92,214);VD=(74,58,160);VL=(160,146,240);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(boot=(150,104,62),high=1.0,hide=5.4);s.chest(s.skin,"skin")   # his right shoulder and half his chest are bare
+    s.arms();s.legs(boot=(150,104,62),high=1.0,hide=4.75);s.chest(s.skin,"skin")   # his right shoulder and half his chest are bare
     # sandals laced up the calf
     for i,y in enumerate((1.5,2.1,2.7)):s.both("shin_%s","lace%d"%i,band(s.calf,y,y+.2,.09,(.25*(-1)**i,0)),GOLD,"leather",cell=.08)
     # chiton: over one shoulder, folds below the belt
@@ -13,7 +13,7 @@ def hyacinthus():
     s.add("body","belt",band(s.trunk,P+.15,P+.62,.2),GOLD,"metal");s.add("body","buckle",disc((0,P+.38,-1.18),.34,.09,.08,(90,0,0)),(150,120,240),"gloss")
     # the short cloak, pinned at the left shoulder
     cl=union([curve([(-1.5,S+.1,.35),(-1.0,S-1.4,1.25),(-.75,P-.2,1.5),(-.65,P-2.0,1.75)],[.25,.5,.62,.72]),curve([(-.9,S+.22,.6),(.1,S-1.2,1.25),(.35,P-.2,1.45),(.35,P-1.7,1.7)],[.2,.45,.6,.7])],.9)
-    s.add("body","cloak",cl,VL,"cloth",to=VD);s.add("body","drape",curve([(-1.75,S+.2,.4),(-1.45,S+.38,-.25),(-.7,S-.35,-.92),(.35,S-1.35,-1.02)],[.3,.34,.27,.1]),VL,"cloth")
+    hang(s,cl,VL,VD);s.add("body","drape",curve([(-1.75,S+.2,.4),(-1.45,S+.38,-.25),(-.7,S-.35,-.92),(.35,S-1.35,-1.02)],[.3,.34,.27,.1]),VL,"cloth")
     s.add("body","pin",disc((-1.35,S+.16,-.62),.3,.1,.08,(70,-20,0)),GOLD,"metal")
     s.both("arm_%s","wrist",band(s.lower,s.wri+.1,s.wri+.75,.09),(150,104,62),"leather")
     s.head(iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
@@ -79,7 +79,7 @@ def persephone():
 @fig
 def hades():
     s=Person("hades",(156,152,178),bulk=1.52,tall=1.04,hips=.95,shoulder=2.55,fist=1.28);K=(58,54,78);VI=(108,66,168);VD=(66,38,112);OR=(246,128,52);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(boot=IRON,kind="metal",high=3.2,hide=4.2);s.chest(K,"cloth")
+    s.arms();s.legs(boot=IRON,kind="metal",high=3.2,hide=2.6);s.chest(K,"cloth")
     # breastplate and belt of skulls
     s.add("body","plate",both(both(grow(s.trunk,.16),slab(S-2.0,S-.25),.1),half((0,0,-1),-.05+.0),.1),IRON,"metal")
     s.add("body","plate_rim",both(both(grow(s.trunk,.24),slab(S-2.12,S-1.86),.06),half((0,0,-1),0),.05),GOLD,"metal",cell=.1)
@@ -91,8 +91,8 @@ def hades():
     robe=tube((0,P-2.7,0),(-2.9,-.6,2.9),(2.75,2.2,1.62),(2.35,1.9,1.35),.12,wave=(12,.16));robe=cut(robe,box((0,P-4.2,-2.4),(.75,3.2,1.4),.5),.2)
     s.add("body","robe",robe,K,"cloth",to=(40,34,56),cell=.16);s.add("body","robe_hem",both(grow(robe,.06),slab(P-5.55,P-5.1),.06),OR,"cloth",cell=.14)
     s.add("body","tabard",curve([(0,P,-1.6),(0,P-1.5,-2.0),(0,P-3.3,-2.2),(0,P-4.7,-2.25)],[.55,.62,.62,.1]),VI,"cloth",to=VD)
-    cape=[curve([(x*.9,S+.35,.9),(x*1.2,S-2.2,1.75),(x*1.35,P-1.2,2.15),(x*1.5,.9,2.7)],[.5,.75,.85,.7]) for x in(-1.7,-.6,.6,1.7)]
-    s.add("body","cape",union(cape,1.6),VI,"cloth",to=VD,fade=.8,cell=.2);s.add("body","collar",curve([(-1.7,S+.25,-.85),(-1.95,S+.75,.3),(-1.0,S+1.1,1.25),(0,S+1.2,1.45),(1.0,S+1.1,1.25),(1.95,S+.75,.3),(1.7,S+.25,-.85)],[.25,.42,.5,.5,.5,.42,.25]),K,"cloth")
+    cape=[curve([(x*.9,S+.35,.9),(x*1.2,S-2.2,1.75),(x*1.35,P-1.2,2.15),(x*1.5,.9,2.7)],[.42,.55,.6,.5]) for x in(-1.7,-.6,.6,1.7)]
+    hang(s,union(cape,1.6),VI,VD,cell=.2);s.add("body","collar",curve([(-1.7,S+.25,-.85),(-1.95,S+.75,.3),(-1.0,S+1.1,1.25),(0,S+1.2,1.45),(1.0,S+1.1,1.25),(1.95,S+.75,.3),(1.7,S+.25,-.85)],[.25,.42,.5,.5,.5,.42,.25]),K,"cloth")
     # Cerberus on both shoulders
     for k,g in((1,"right"),(-1,"left")):
         x=k*(s.sx+.15);c=A(x,S+.42,-.05)

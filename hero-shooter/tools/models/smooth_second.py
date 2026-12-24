@@ -4,7 +4,7 @@ RED=(206,48,46);REDD=(132,28,42)
 @fig
 def achilles():
     s=Person("achilles",(224,164,124),bulk=1.2,hips=.92,fist=1.06);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(boot=(142,92,58),high=.9,hide=5.6);s.chest((150,96,60),"leather")
+    s.arms();s.legs(boot=(142,92,58),high=.9,hide=4.95);s.chest((150,96,60),"leather")
     s.both("shin_%s","greave",both(grow(s.calf,.10),both(slab(1.1,3.7),half((0,0,1),.45),.1),.08),GOLD,"metal");s.both("shin_%s","kneecap",ball((s.hx*1.02,3.75,-.42),(.40,.44,.24)),GOLD,"metal")
     cu=both(grow(s.trunk,.15),slab(P+.55,S-.12),.12);cu=cut(cu,union([limb((0,S-1.65,-1.9),(0,P+.9,-1.9),.10,.08)]+[limb((-.55,y,-1.9),(.55,y,-1.9),.07,.07) for y in(S-2.0,S-2.6)],.05),.12)
     s.add("body","cuirass",cu,GOLD,"metal");s.add("body","cuirass_neck",ring((0,S-.02,.02),.80,.12,None,(1.1,.9)),(196,140,54),"metal",cell=.09)
@@ -61,7 +61,7 @@ def hou_yi():
 @fig
 def horus():
     s=Person("horus",(186,118,78),bulk=1.25,hips=.92,shoulder=2.2,fist=1.06);BL=(44,84,190);TQ=(48,190,200);WH=(248,242,230);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(boot=GOLD,kind="metal",high=2.4,hide=5.0);s.chest(s.skin,"skin")
+    s.arms();s.legs(boot=GOLD,kind="metal",high=2.4,hide=4.3);s.chest(s.skin,"skin")
     s.add("body","corselet",both(grow(s.trunk,.14),slab(P+.4,S-1.35),.1),GOLD,"metal")
     s.add("body","corselet_wings",both(both(grow(s.trunk,.20),union([limb((0,S-2.3,-1),(1.6,S-1.55,-1),.32,.18),limb((0,S-2.3,-1),(-1.6,S-1.55,-1),.32,.18)],.1),.05),half((0,0,1),0),.05),BL,"gloss",cell=.09)
     collar(s,(GOLD,BL,TQ,GOLD))
@@ -139,7 +139,7 @@ def atalanta():
 @fig
 def zeus():
     s=Person("zeus",(226,166,128),bulk=1.32,hips=.95,shoulder=2.25,fist=1.12);W=(246,242,236);WD=(196,196,222);B=(66,112,204);BD=(40,66,150);n,S,P=s.neck,s.sho,s.pel;H=(244,244,250)
-    s.arms();s.legs(boot=(150,104,62),high=1.0,hide=4.2);s.chest(s.skin,"skin")
+    s.arms();s.legs(boot=(150,104,62),high=1.0,hide=2.6,shin=False);s.chest(s.skin,"skin")
     skirt(s,"robe",W,WD,1.7,(2.2,1.5),(1.85,1.16),(13,.15),hem_tall=.42,cell=.14);belt(s,GOLD,out=.22);s.add("body","buckle",disc((0,P+.38,-1.48),.42,.11,.09,(90,0,0)),(120,190,255),"gloss")
     top=both(grow(s.trunk,.13),half((.85,1,0),S-1.05),.1);s.add("body","toga",top,W,"cloth",to=WD);s.add("body","sash",both(both(grow(s.trunk,.22),half((.85,1,0),S-1.0),.06),half((-.85,-1,0),-(S-1.75)),.06),B,"cloth",cell=.1)
     cape(s,B,BD,1.5,1.05)

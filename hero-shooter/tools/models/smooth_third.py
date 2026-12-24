@@ -6,7 +6,7 @@ def spin(sh,c,k):   # flatten a shape along z round c
 @fig
 def hephaestus():
     s=Person("hephaestus",(196,122,84),bulk=1.5,hips=.98,shoulder=2.45,fist=1.3,tall=.90);AP=(120,74,48);n,S,P=s.neck,s.sho,s.pel;H=(62,42,40);HOT=(255,150,50)
-    s.arms();s.legs(boot=(92,60,46),high=2.2,hide=4.6);s.chest(s.skin,"skin")
+    s.arms();s.legs(boot=(92,60,46),high=2.2,hide=4.35);s.chest(s.skin,"skin")
     # one leg of bronze: he made it himself
     s.add("shin_left","brace",mirror(both(grow(s.calf,.13),slab(1.7,3.6),.1)),BRONZE,"metal");s.add("shin_left","brace_rings",mirror(union([band(s.calf,y,y+.2,.24) for y in(1.8,2.6,3.4)],0)),GOLD,"metal",cell=.09);s.add("shin_left","brace_knee",ball((-s.hx*1.02,s.knee,-.45),(.42,.42,.26)),GOLD,"metal",cell=.08)
     skirt(s,"tunic",(184,64,46),(120,40,42),4.0,(2.35,1.75),(1.95,1.38),(11,.10),hem_tall=.28)
@@ -84,7 +84,7 @@ def ah_puch():
     s.add("body","ribs",union(rb+[limb((0,S-.6,-.80),(0,S-2.2,-.78),.15,.11)],.05),B,"stone",to=BD,cell=.085);s.add("body","clavicle",pair(curve([(.05,S-.15,-.55),(.9,S+.12,-.35),(1.6,S+.02,0)],[.14,.14,.20])),B,"stone",cell=.08);s.add("body","pelvis",union([ball((0,P+.15,0),(1.0,.48,.66)),pair(ball((.66,P+.40,.05),(.42,.42,.32)))],.25),B,"stone",cell=.1)
     s.add("body","neck",union([ball((0,S+.05+.32*i,.1),(.24,.20,.24)) for i in range(4)],.1),B,"stone",cell=.075)
     belt(s,GOLD,out=.12);skirt(s,"skirt",TE,(24,86,80),4.2,(1.85,1.22),(1.5,.92),(9,.12),hem_tall=.3);s.add("body","flap",curve([(0,P+.1,-1.12),(0,P-1.7,-1.55),(0,P-3.7,-1.75)],[.42,.50,.12]),(150,190,80),"cloth",to=(88,130,60),cell=.1)
-    fc=[curve([(xx*.8,S+.2,.55),(xx*1.1,S-1.8,1.25),(xx*1.25,P-.6,1.5)],[.35,.52,.12]) for xx in(-1.5,-.9,-.3,.3,.9,1.5)];s.add("body","cloak",union(fc,.14),(104,78,70),"cloth",to=(62,46,52),cell=.13);s.add("body","cloak_collar",union([ball((math.sin(a)*1.45,S+.18,-math.cos(a)*.95+.15),(.40,.28,.40)) for a in np.linspace(1.0,2*math.pi-1.0,10)],.12),(130,98,82),"cloth",cell=.1)
+    fc=[curve([(xx*.8,S+.2,.55),(xx*1.1,S-1.8,1.25),(xx*1.25,P-.6,1.5)],[.35,.52,.12]) for xx in(-1.5,-.9,-.3,.3,.9,1.5)];hang(s,union(fc,.14),(104,78,70),(62,46,52),cell=.13);s.add("body","cloak_collar",union([ball((math.sin(a)*1.45,S+.18,-math.cos(a)*.95+.15),(.40,.28,.40)) for a in np.linspace(1.0,2*math.pi-1.0,10)],.12),(130,98,82),"cloth",cell=.1)
     # the skull
     sk=union([ball((0,n+1.55,.12),(1.24,1.20,1.24)),ball((0,n+.88,-.55),(.72,.52,.62)),pair(ball((.78,n+1.02,-.62),(.30,.22,.34)))],.32);sock=pair(ball((.46,n+1.34,-1.12),(.36,.36,.42)),0);sk=cut(cut(sk,sock,.12),pair(ball((.09,n+.98,-1.22),(.09,.16,.24),(0,0,14))),.06)
     s.add("head","head",sk,B,"stone",to=BD,cell=.085);s.face=s.skull=sk;s.eye=n+1.34;s.add("head","sockets",pair(ball((.46,n+1.34,-.78),(.33,.33,.22))),(40,34,48),"stone",cell=.07);s.add("head","eyes",pair(ball((.45,n+1.36,-.98),(.17,.17,.12))),GR,"glow",cell=.045)
@@ -115,7 +115,7 @@ def charon():
 @fig
 def xochipilli():
     s=Person("xochipilli",(190,112,78),bulk=1.0,soft=.2,hips=.88,fist=1.);MG=(226,62,142);OR=(252,164,52);T2=(40,186,170);n,S,P=s.neck,s.sho,s.pel
-    s.arms();s.legs(boot=(236,120,84),high=1.1,hide=5.2);s.chest(s.skin,"skin");collar(s,(OR,MG,T2,OR),1.66,.24,.66,.84)
+    s.arms();s.legs(boot=(236,120,84),high=1.1,hide=5.0);s.chest(s.skin,"skin");collar(s,(OR,MG,T2,OR),1.66,.24,.66,.84)
     s.add("body","flower_heart",flower((0,S-1.55,-1.12),.42,None,6),MG,"cloth",cell=.055);s.add("body","flower_core",ball((0,S-1.55,-1.2),.13),OR,"gloss",cell=.045)
     skirt(s,"skirt",T2,(24,120,130),4.7,(2.0,1.4),(1.7,1.08),(8,.10),hem_col=None);pet=[]
     base=grow(tube((0,P-1.0,0),(-1.55,0,1.4),(1.95,1.68,1.38),(1.66,1.36,1.06),.1),.12)
@@ -123,7 +123,7 @@ def xochipilli():
     s.add("body","petals_a",union(pet[::2],0),MG,"cloth",to=OR,fade=.45,cell=.09);s.add("body","petals_b",union(pet[1::2],0),OR,"cloth",to=(240,96,70),fade=.45,cell=.09);belt(s,GOLD,out=.24)
     s.add("body","flap",curve([(0,P+.1,-1.45),(0,P-1.7,-1.85),(0,P-3.9,-1.95)],[.36,.44,.10]),(250,206,90),"cloth",to=OR,cell=.1)
     fc=[curve([(xx*.8,S+.15,.7),(xx*1.05,S-1.8,1.35),(xx*1.2,P-1.4+.25*abs(xx),1.75)],[.35,.52,.12]) for xx in(-1.45,-.87,-.29,.29,.87,1.45)]
-    for i,f in enumerate(fc):s.add("body","cloak_%d"%i,f,[MG,OR,T2][min(i,5-i)],"cloth",to=(190,40,120) if min(i,5-i)==0 else None,cell=.12)
+    for i,f in enumerate(fc):hang(s,f,[MG,OR,T2][min(i,5-i)],(190,40,120) if min(i,5-i)==0 else None,name="cloak_%d"%i,cell=.12)
     s.both("arm_%s","cuff",both(grow(s.lower,.14),slab(s.wri+.05,s.wri+.95),.08),OR,"cloth");s.both("arm_%s","cuff_rim",band(s.lower,s.wri+.9,s.wri+1.1,.20),T2,"gloss",cell=.08);s.both("arm_%s","armlet",band(s.upper,S-1.55,S-1.2,.09),GOLD,"metal",cell=.085);s.both("shin_%s","anklet",union([ball((s.hx*1.04+math.sin(a)*.44,1.35,math.cos(a)*.44+.08),.15) for a in np.arange(8)*math.pi/4],.03),OR,"cloth",cell=.07)
     s.head(iris=(52,176,160),brow=(48,30,34),lip=(196,72,76),jaw=.98,eye=1.12,smile=.13,nose=1.05,brow_tilt=0)
     s.add("head","cheek_paint",pair(union([ball((.74,n+1.0-.16*i,s.front(.70,n+1.0-.16*i)+.03),(.17,.045,.06),(0,-30,0)) for i in range(2)],0)),OR,"cloth",cell=.035)

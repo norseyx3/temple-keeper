@@ -29,7 +29,7 @@ func setup(match_: Match) -> void:
 	f.died.connect(func(k): killer = k if k is Fighter else null)
 	m.unleashed.connect(func(who): if who == f: shook = maxf(shook, 0.75); cam.fov += 14.0)
 	m.shaken.connect(func(at, p): shook = maxf(shook, p * clampf(1.4 - at.distance_to(cam.global_position) / 26.0, 0, 1)))
-	_hands()
+	_hands(); Fx.warm(f, cam)
 
 func _hurt(amount: float, from: Vector3, _crit: bool) -> void:
 	var v := ((from - f.global_position) * Vector3(1, 0, 1)).rotated(Vector3.UP, -yaw)   # the view is knocked away from the blow, and springs back

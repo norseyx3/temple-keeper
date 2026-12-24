@@ -51,6 +51,22 @@ static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by nam
 	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
+## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
+static func warm(f: Fighter, cam: Camera3D) -> void:
+	if off: return
+	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008
+	for look in Art.SHOTS: n.add_child(shot(look))
+	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "sentry", "shard", "briar", "bubble"]:
+		var x := Art.prop(k); if x: n.add_child(x)
+	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
+	n.add_child(Effect.fire(1.0)); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
+	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
+	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0))
+	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
+	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh)
+	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
+	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
+
 # --- the look of thrown things ---
 static func shot(look: String) -> Node3D:
 	var n := Node3D.new()
