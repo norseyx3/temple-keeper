@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.76.0 (2026-12-24 23:49 UTC): Twelve more grounds
+- Twelve more abilities that leave something on the ground drew the same faint disc. Now Thoth's ink is a black spill with signs rising out of it, Tu'er Shen pounds on a full moon, Set's sandstorm is sand going round, Mephisto's wine burns, Hephaestus's floor cracks open over the fire, Ra has the noon sun and Khepri the dawn, Hyacinthus a thick bed of hyacinths, Persephone a ring of flowers with a clear middle, Morana's snow melts back to snowdrops, Pythia has the tripod over the crack at Delphi, and Tartarus has no floor, only chains.
+- Thrown things look like their names: Hou Yi's burning arrow, Horus's winged sun and falcons, Freya's amber necklace, Ne Zha's ring with its ribbon and his red sash, Atalanta's heavy arrow, Khepri's ball of dawn.
+
 ## v0.75.0 (2026-12-24 23:35 UTC): Nine grounds
 - Nine abilities that leave something on the ground used to draw the same blue disc. Now Poseidon's whirlpool turns, Chang'e's pool has the moon in it, the dead bob in Charon's Styx, Baba Yaga's towel is a stitched towel with a river in the middle, Medusa's venom creeps and has snakes in it, Ah Puch's grave is a hole with hands reaching out, Quetzalcoatl's wind is a pillar with feathers going up it, Zeus hangs a ring of clouds that strikes, and Freya's seidr is a wheel of staves. The outline still shows whose side it is on.
 - Four waves used to be the same wave. Uriel's flood carries the ark, Tiamat's is a dark wall of sea, the siren's has notes running along the top; Poseidon keeps the old one.

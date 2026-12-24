@@ -4,7 +4,7 @@ class_name Spectacle extends Node3D
 const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
 	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2}   # as long as it lasts
 const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith"]
-const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr"]
+const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus"]
 const LANDS := ["written", "tapestry", "noon", "sunrise", "peak", "newfire"]
 var kind := ""
 var life := 1.0
@@ -187,6 +187,60 @@ func _build(men: Array) -> void:
 			for i in 9:
 				var h := hub(); put(h, i); own(Fx.limb([[0, -0.42, 0, 0.12, 0.12], [0, 0.42, 0, 0.12, 0.12]], Color(1, 0.86, 0.42)), h); var up_ := 0.3 if i % 2 else -0.1
 				own(Fx.limb([[0, up_, 0, 0.1, 0.1], [0.28, up_ + (0.2 if i % 3 else -0.2), 0, 0.1, 0.1]], Color(1, 0.86, 0.42)), h); if i % 3 != 1: own(Fx.limb([[0, up_ - 0.22, 0, 0.1, 0.1], [0.28 if i % 3 else -0.28, up_ - 0.04, 0, 0.1, 0.1]], Color(1, 0.86, 0.42)), h)
+		"inkwell":   # it runs, and what was going to be written floats up out of it
+			paint(rad, "float e = 0.82 + 0.07 * sin(w * 5.0 + 1.0) + 0.05 * sin(w * 9.0) + 0.02 * sin(w * 4.0 + t * 2.0); vec2 z = q * mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)); float drops = step(length(q - vec2(0.86, 0.3)), 0.07) + step(length(q - vec2(-0.7, 0.62)), 0.08) + step(length(q - vec2(-0.3, -0.92)), 0.05); float sheen = step(0.8, sin(z.x * 6.0 + 2.0 * sin(z.y * 4.0 + t))) * step(d, e - 0.12); k = min(1.0, step(d, e) + drops) * 0.92; c = mix(a.rgb, b.rgb, sheen * 0.7);", Color(0.05, 0.06, 0.2), Color(0.25, 0.42, 0.85))
+			for i in 8:   # reed, eye, water, bread, sun
+				var h := hub(); put(h, i); var g := Color(1, 0.84, 0.4)
+				match i % 4:
+					0: own(Fx.limb([[0, -0.3, 0, 0.09, 0.09], [0, 0.34, 0, 0.09, 0.09]], g), h); own(Fx.cut("leaf", Vector3(0.2, 0.08, 0.4), g, Vector3(0.12, 0.2, 0)), h).rotation.x = PI / 2
+					1: own(Fx.hoop(0.2, 0.08, g), h).rotation.x = PI / 2; own(Fx.ball(Vector3.ONE * 0.14, g), h)
+					2: for y in 2: own(Fx.limb([[-0.3, 0.12 * (y * 2 - 1), 0, 0.08, 0.08], [-0.15, 0.12 * (y * 2 - 1) + 0.1, 0, 0.08, 0.08], [0, 0.12 * (y * 2 - 1), 0, 0.08, 0.08], [0.15, 0.12 * (y * 2 - 1) + 0.1, 0, 0.08, 0.08], [0.3, 0.12 * (y * 2 - 1), 0, 0.08, 0.08]], g), h)
+					3: own(Fx.limb([[-0.22, -0.1, 0, 0.09, 0.09], [-0.12, 0.14, 0, 0.09, 0.09], [0.12, 0.14, 0, 0.09, 0.09], [0.22, -0.1, 0, 0.09, 0.09], [-0.22, -0.1, 0, 0.09, 0.09]], g), h)
+		"mortar":   # the full moon laid on the floor, and what the rabbit pounds comes off it
+			paint(rad, "float beat = fract(t * 2.0); float ring = step(abs(d - beat * 0.95), 0.03) * (1.0 - beat); float sea = step(length(q - vec2(0.3, -0.25)), 0.2) + step(length(q - vec2(-0.4, -0.3)), 0.13) + step(length(q - vec2(0.35, 0.42)), 0.11) + step(length(q - vec2(-0.35, 0.4)), 0.16); float edge = step(0.9, d); k = step(d, 0.96) * (0.5 + 0.1 * min(sea, 1.0) + 0.3 * edge + 0.5 * ring); c = mix(a.rgb * (1.0 - 0.2 * min(sea, 1.0)), b.rgb, max(ring, 0.0));", Color(1, 0.94, 0.7), Color(1, 1, 1))
+			for i in 7: var h := hub(); put(h, i); own(Fx.cut("leaf", Vector3(0.26, 0.08, 0.5), Color(0.5, 0.8, 0.45)), h); own(Fx.ball(Vector3.ONE * 0.18, Color(1, 0.8, 0.35), Vector3(0, 0.06, 0)), h)
+		"sandstorm":   # it turns about you: a wall of it, low, with an open middle
+			paint(rad, "float s = sin(w * 5.0 - d * 7.0 + t * 7.0); k = step(d, 0.97) * step(0.2, d) * (0.24 + 0.4 * step(0.4, s) * step(0.4, d) + 0.3 * step(0.9, d)); c = mix(a.rgb, b.rgb, step(0.4, s));", Color(0.72, 0.5, 0.24), Color(0.96, 0.8, 0.5))
+			for i in 13:
+				var h := hub(); put(h, -1 - i); var line := []; for j in 8: var a := j * (0.13 + 0.03 * (i % 3)); var fat := 0.03 + 0.15 * sin(PI * j / 7.0); line.append([cos(a), 0.05 * j, sin(a), fat * 0.4, fat])
+				own(Fx.limb(line, Color(0.88, 0.68, 0.38).lightened(0.1 * (i % 3)), true, true), h)
+			for i in 14: put(lump(0.12 + 0.07 * (i % 3), Color(0.62, 0.42, 0.22), Vector3.ZERO, false), i)
+		"cellar":   # red wine, and it burns
+			paint(rad, "float e = 0.84 + 0.06 * sin(w * 6.0 + 2.0) + 0.04 * sin(w * 11.0); float lick = step(e - 0.16 - 0.08 * sin(w * 13.0 + t * 9.0), d); k = step(d, e) * 0.9; c = mix(a.rgb * (1.0 + 0.5 * step(0.7, sin(q.x * 8.0 + 2.0 * sin(q.y * 6.0 + t * 2.0)))), b.rgb, lick);", Color(0.45, 0.03, 0.12), Color(1, 0.5, 0.12))
+			for i in 8: put(fire(Vector3(0.34, 0.8, 0.34), Color(1, 0.42, 0.1)), i)
+			var bt := hub(Vector3(0.1, 0.16, 0)); own(Fx.limb([[-0.5, 0, 0, 0.3, 0.3], [0.1, 0, 0, 0.32, 0.32], [0.3, 0, 0, 0.13, 0.13], [0.6, 0, 0, 0.12, 0.12]], Color(0.16, 0.36, 0.2), false), bt); bt.rotation.y = 0.7
+		"forge":   # cracks, and what is under them
+			paint(rad, "float y = abs(q.y) / 0.289; float in_ = step(y, 0.98) * step(abs(q.x), 0.985); vec2 g = vec2(q.x * 5.0, q.y * 9.0); float v = abs(sin(g.x + 1.7 * sin(g.y * 1.3) + 0.6 * sin(g.y * 3.1)) * cos(g.y + 1.2 * sin(g.x * 1.1))); float crack = step(v, 0.2); float hot = step(v, 0.09); k = in_ * 0.93; c = mix(vec3(0.2, 0.13, 0.12) * (0.85 + 0.3 * step(0.55, v)), mix(a.rgb, b.rgb, hot), crack * (0.8 + 0.2 * sin(t * 4.0 + q.x * 6.0))); c = mix(c, a.rgb, step(0.92, y) * 0.8);", Color(1, 0.36, 0.06), Color(1, 0.88, 0.4))
+			for i in 12: put(fire(Vector3(0.36, 0.95, 0.36), Color(1, 0.45, 0.1) if i % 3 else Color(1, 0.7, 0.2)), i)
+		"noonday":   # the sun stands straight overhead: no shadow anywhere, and gold rays on the floor
+			paint(rad, "float ray = step(0.0, sin(w * 12.0 + t * 0.6)) * step(0.36, d) * step(d, 0.88); float disc = step(d, 0.32); float rim = step(0.9, d) + step(abs(d - 0.36), 0.018); k = step(d, 0.96) * (0.45 + 0.35 * ray + 0.4 * disc + 0.4 * min(rim, 1.0)); c = mix(a.rgb, b.rgb, clamp(ray * 0.75 + disc + rim, 0.0, 1.0));", Color(0.95, 0.52, 0.12), Color(1, 0.9, 0.42))
+			for i in 12: var h := hub(); put(h, i); own(Fx.cone(Vector3(0.34, 1.1, 0.34), Color(1, 0.8, 0.3), Vector3(0, 0.5, 0)), h)
+		"firstlight":   # half a sun coming over the edge, sky colours going out from it
+			paint(rad, "vec2 z = q - vec2(0.0, -0.62); float r = length(z); float band = floor(r * 5.0) / 5.0; float sunny = step(r, 0.34); float ray = step(0.55, sin(atan(z.y, z.x) * 14.0 + t * 0.8)) * step(0.38, r); k = step(d, 0.96) * (0.72 + 0.2 * sunny); c = mix(mix(vec3(1.0, 0.72, 0.4), vec3(0.45, 0.34, 0.7), clamp(band, 0.0, 1.0)), a.rgb, 0.12) + 0.13 * ray; c = mix(c, b.rgb, sunny); c = mix(c, vec3(1.0, 0.9, 0.7), step(0.92, d));", Color(1, 0.5, 0.4), Color(1, 0.93, 0.55))
+			var b := Fx.shot("scarab"); b.scale = Vector3.ONE * 2.2; put(b, -1); for i in 9: put(lump(0.16, Color(1, 0.85, 0.5)), i)
+		"bed":   # hyacinths, thick, in spikes, in all the blues there are
+			paint(rad, "float n = sin(q.x * 17.0 + 3.0 * sin(q.y * 6.0)) * sin(q.y * 15.0); float e = 0.92 + 0.03 * sin(w * 14.0); k = step(d, e) * (0.72 + 0.2 * step(0.3, n)); c = mix(a.rgb, b.rgb, step(0.3, n));", Color(0.2, 0.42, 0.24), Color(0.36, 0.62, 0.32))
+			for i in int(rad * rad * 4.5):
+				var r := rad * 0.9 * sqrt((i + 0.5) / (rad * rad * 4.5)); var h := hub(Vector3(cos(i * 2.4) * r, 0, sin(i * 2.4) * r)); put(h, i); var c0: Color = [Color(0.5, 0.36, 1), Color(0.72, 0.56, 1), Color(0.4, 0.5, 1), Color(0.86, 0.6, 1)][i % 4]
+				own(Fx.limb([[0, 0.12, 0, 0.12, 0.12], [0, 0.3, 0, 0.3, 0.3], [0, 0.5, 0, 0.27, 0.27], [0, 0.7, 0, 0.1, 0.1]], c0), h); for s in [-1, 1]: var l := own(Fx.cut("leaf", Vector3(0.13, 0.05, 0.42), Color(0.36, 0.66, 0.34), Vector3(0.14 * s, 0.12, 0), false), h); l.rotation = Vector3(0, PI / 2 * s, 0)
+		"garland":   # a ring of them, the middle left clear to stand in
+			paint(rad, "float vine = step(abs(d - 0.86 - 0.04 * sin(w * 8.0)), 0.035) + step(abs(d - 0.86 + 0.04 * sin(w * 8.0)), 0.03); float spiral = step(0.82, sin(w * 3.0 + d * 8.0 - t * 1.4)); k = step(d, 0.97) * (0.3 + 0.35 * spiral + 0.7 * min(vine, 1.0)); c = mix(mix(a.rgb, b.rgb, spiral), vec3(0.3, 0.6, 0.3), min(vine, 1.0));", Color(0.45, 0.8, 0.5), Color(1, 0.76, 0.88))
+			for i in 14: var f := flower([Color(1, 0.5, 0.72), Color(1, 0.8, 0.9), Color(1, 0.42, 0.45)][i % 3], 1.25 if i % 2 else 0.95); add_child(f); f.position = about(i, 14, rad * 0.87); put(f, i)
+			for i in 8: put(own(Fx.cut("petal", Vector3(0.24, 0.08, 0.32), Color(1, 0.72, 0.85))), 100 + i)
+		"thaw":   # snow going back to the edge, green under it, snowdrops
+			paint(rad, "float melt = max(0.35, 0.95 - t * 0.5) ; float e = 0.55 + 0.35 * (1.0 - melt) + 0.06 * sin(w * 7.0) + 0.04 * sin(w * 12.0 + 1.0); float snow = step(e, d); k = step(d, 0.95 + 0.02 * sin(w * 16.0)) * 0.85; c = mix(mix(a.rgb, a.rgb * 1.35, step(0.4, sin(q.x * 14.0) * sin(q.y * 16.0))), b.rgb, snow);", Color(0.3, 0.56, 0.28), Color(0.92, 0.97, 1))
+			for i in 16:
+				var h := hub(about(i, 16, rad * (0.28 + 0.2 * (i % 3)))); put(h, i); own(Fx.limb([[0, 0, 0, 0.07, 0.07], [0.02, 0.4, 0, 0.06, 0.06], [0.14, 0.5, 0, 0.05, 0.05]], Color(0.4, 0.72, 0.34)), h); own(Fx.drip(Vector3(0.22, 0.22, 0.32), Color(1, 1, 1), Vector3(0.18, 0.38, 0)), h).rotation.x = PI / 2; own(Fx.cut("leaf", Vector3(0.12, 0.05, 0.4), Color(0.45, 0.78, 0.38), Vector3(-0.1, 0.12, 0.08)), h)
+		"vapours":   # the crack in the floor at Delphi, the tripod over it, and what comes up
+			paint(rad, "float z = abs(q.y - 0.12 * sin(q.x * 6.0) - 0.05 * sin(q.x * 15.0)); float crack = step(z, 0.075 * (1.0 - abs(q.x) * 1.15)); float curl = step(0.5, sin(w * 2.0 + d * 8.0 + 1.5 * sin(w * 3.0) - t * 1.2)); k = step(d, 0.96) * (0.36 + 0.26 * curl) + crack; c = mix(mix(a.rgb, b.rgb, curl), vec3(0.08, 0.16, 0.14), crack);", Color(0.36, 0.7, 0.6), Color(0.76, 0.96, 0.84))
+			for s in 3: own(Fx.limb([[0.42 * cos(s * TAU / 3), 0, 0.42 * sin(s * TAU / 3), 0.09, 0.09], [0.26 * cos(s * TAU / 3), 0.95, 0.26 * sin(s * TAU / 3), 0.09, 0.09]], Color(0.86, 0.66, 0.3), false))
+			own(Fx.hoop(0.3, 0.12, Color(1, 0.82, 0.4), Vector3(0, 0.95, 0), false)); own(Fx.ball(Vector3(0.52, 0.22, 0.52), Color(0.66, 0.46, 0.2), Vector3(0, 0.88, 0), false))
+			for i in 9: var h := hub(); put(h, i); own(Fx.limb([[0, 0, 0, 0.1, 0.1], [0.2, 0.06, 0.12, 0.24, 0.2], [0.44, 0.1, 0.05, 0.28, 0.24], [0.58, 0.16, -0.18, 0.2, 0.18], [0.42, 0.22, -0.32, 0.1, 0.1]], Color(0.74, 0.96, 0.84)), h)
+		"tartarus":   # no floor. Chains go down into it
+			paint(rad, "float e = 0.9 + 0.03 * sin(w * 12.0) + 0.02 * sin(w * 23.0); float step_ = floor((1.0 - d) * 6.0) / 6.0; float fire_ = step(0.75, sin(w * 3.0 - log(d + 0.05) * 5.0 - t * 4.0)); k = step(d, e) * 0.96; c = a.rgb * (1.0 - step_ * 1.1); c = mix(c, b.rgb, fire_ * step(d, 0.8) * (0.25 + 0.6 * step_)); c = mix(c, b.rgb * 0.8, step(e - 0.05, d));", Color(0.17, 0.16, 0.26), Color(0.2, 0.85, 0.75))
+			for i in 6:
+				var h := hub(about(i, 6, rad * 0.95)); h.rotation.y = -TAU * i / 6.0; put(h, i); own(Fx.cone(Vector3(0.36, 0.6, 0.36), Color(0.3, 0.28, 0.36), Vector3(0, 0.2, 0), false), h)
+				for j in 6: var l := own(Fx.hoop(0.13, 0.07, Color(0.62, 0.62, 0.72), Vector3(-0.24 - rad * 0.105 * j, 0.42 - 0.02 * j * j, 0), false), h); l.rotation = Vector3(PI / 2 * (j % 2), 0, -0.12 * j); l.scale.x = 1.5
 		"boil":
 			paint(rad, "float n = sin(q.x * 9.0 + t * 3.0) * sin(q.y * 8.0 - t * 2.3); float edge = 0.93 + 0.04 * sin(w * 7.0 + t * 4.0); k = step(d, edge) * (0.6 + 0.35 * step(0.45, n)) + step(edge - 0.07, d) * step(d, edge) * 0.4; c = mix(a.rgb, b.rgb, step(0.45, n) + step(edge - 0.07, d));", Color(0.55, 0.62, 0.12), Color(0.95, 1, 0.55))
 			for i in 16: put(lump(0.18 + 0.07 * (i % 3), Color(0.9, 1, 0.5)), i)
@@ -448,6 +502,24 @@ func _process(dt: float) -> void:
 				else: var q := fmod(t * 0.55 + k * 0.137, 1.0); var a: float = k * 2.4 - t * 5.0; var r := rad * (0.42 + 0.45 * q); n.position = Vector3(cos(a) * r, 0.2 + 3.2 * q, sin(a) * r); n.rotation = Vector3(0.3, -a + PI, 0.5); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI))
 			"thunderhead": var a: float = TAU * k / 9.0 + t * 0.35; n.position = Vector3(cos(a) * rad * 0.95, 1.7 + 0.1 * sin(t * 2.0 + k), sin(a) * rad * 0.95); n.scale = Vector3.ONE * (0.92 + 0.07 * sin(t * 3.0 + k * 1.3)) * up
 			"seidr": var a: float = TAU * k / 9.0 - t * 0.6; n.position = Vector3(cos(a) * rad * 0.9, 1.0 + 0.16 * sin(t * 2.2 + k * 1.4), sin(a) * rad * 0.9); n.rotation = Vector3(-0.6, 0.2 * sin(t + k), 0); n.scale = Vector3.ONE * up
+			"inkwell": var q := fmod(t * 0.32 + k * 0.137, 1.0); var a: float = k * 2.4; var r := rad * 0.72 * sqrt(fmod(k * 0.377 + 0.1, 1.0)); n.position = Vector3(cos(a) * r, 0.1 + 1.5 * q, sin(a) * r); n.rotation = Vector3(-0.7, 0.4 * sin(t + k), 0); n.scale = Vector3.ONE * maxf(0.01, 1.2 * sin(minf(q * 1.3, 1.0) * PI))
+			"mortar": var q := fmod(t * 1.0 + k * 0.143, 1.0); var a: float = k * 2.4 + 0.5 * t; var r := rad * (0.2 + 0.68 * q); n.position = Vector3(cos(a) * r, 0.15 + 3.4 * q * (1.0 - q), sin(a) * r); n.rotation = Vector3(t * 4.0 + k, a, 0); n.scale = Vector3.ONE * maxf(0.01, sin(minf(q * 1.4, 1.0) * PI) * 1.1)
+			"sandstorm":
+				if k < 0: var j: int = -1 - k; var r := rad * (0.62 + 0.08 * (j % 5)); n.position.y = 0.2 + 0.27 * (j % 6); n.rotation.y = -t * (4.6 + 0.5 * (j % 3)) + j * 0.95; n.scale = Vector3(r, 1.0, r)
+				else: var a: float = k * 2.4 + t * (5.0 + 0.4 * (k % 4)); var r := rad * (0.55 + 0.4 * fmod(k * 0.37, 1.0)); n.position = Vector3(cos(a) * r, 0.25 + 1.3 * fmod(k * 0.53, 1.0) + 0.12 * sin(t * 7.0 + k), sin(a) * r)
+			"cellar": n.position = about(k, 8, rad * (0.74 if k % 2 else 0.5)); n.scale = Vector3(1, 0.75 + 0.35 * sin(t * 9.0 + k * 1.9), 1) * up; n.rotation.z = 0.16 * sin(t * 7.0 + k)
+			"forge": n.position = Vector3(rad * 0.94 * (fmod(k * 0.382 + 0.09, 1.0) * 2.0 - 1.0), 0, rad * 0.24 * (1.0 if k % 2 else -1.0) * (0.5 + 0.5 * fmod(k * 0.7, 1.0))); n.scale = Vector3(1, 0.7 + 0.4 * sin(t * 8.0 + k * 2.3), 1) * up; n.rotation.z = 0.15 * sin(t * 6.0 + k)
+			"noonday": var a: float = TAU * k / 12.0 + t * 0.05; n.position = Vector3(cos(a), 0, sin(a)) * rad * 0.94; n.scale = Vector3(1, 0.55 + 0.35 * sin(t * 4.0 + k * 2.0), 1) * up
+			"firstlight":
+				if k < 0: n.position = Vector3(0, 0.12, -rad * 0.14 - 0.06 * sin(t * 6.0)); n.rotation.y = 0.1 * sin(t * 9.0)
+				else: var q := fmod(t * 0.5 + k * 0.111, 1.0); var a: float = PI * (0.06 + 0.88 * fmod(k * 0.382, 1.0)); n.position = Vector3(cos(a) * rad * 0.9 * q, 0.2 + 0.7 * q, -rad * 0.6 + sin(a) * rad * 1.3 * q); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI))
+			"bed": n.scale = Vector3.ONE * clampf(t * 5.0 - n.position.length() * 0.5, 0.01, 1.0) * (1.0 + 0.16 * (k % 3)); n.rotation = Vector3(0.1 * sin(t * 2.2 + n.position.x), 0, 0.14 * sin(t * 2.0 + n.position.z * 1.4))
+			"garland":
+				if k < 100: n.scale = Vector3.ONE * (1.25 if k % 2 else 0.95) * clampf(t * 5.0 - k * 0.12, 0.01, 1.0); n.rotation = Vector3(0.12 * sin(t * 2.0 + k), 0, 0.12 * cos(t * 1.8 + k))
+				else: var q := fmod(t * 0.4 + k * 0.137, 1.0); var a: float = k * 2.4 + t * 1.2; var r := rad * (0.85 - 0.5 * q); n.position = Vector3(cos(a) * r, 0.2 + 1.5 * q, sin(a) * r); n.rotation = Vector3(t * 2.0 + k, a, 0.4); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI))
+			"thaw": n.scale = Vector3.ONE * clampf(t * 2.2 - k * 0.09, 0.01, 1.15); n.rotation = Vector3(0.08 * sin(t * 2.0 + k), k * 1.7, 0.1 * sin(t * 1.7 + k))
+			"vapours": var q := fmod(t * 0.34 + k * 0.111, 1.0); var a: float = k * 2.4 + 1.4 * q; var r := rad * (0.12 + 0.72 * q) * (0.6 + 0.4 * fmod(k * 0.37, 1.0)); n.position = Vector3(cos(a) * r, 0.1 + 1.1 * q, sin(a) * r); n.rotation = Vector3(0, -a + t * 0.8, 0); n.scale = Vector3.ONE * maxf(0.01, sin(q * PI) * 1.35)
+			"tartarus": n.scale = Vector3.ONE * up; n.rotation.x = 0.05 * sin(t * 9.0 + k * 2.0)
 			"boil":
 				if k >= 0: var q := fmod(t * 1.5 + k * 0.31, 1.0); var a: float = k * 2.4; var r := rad * 0.88 * sqrt(fmod(k * 0.377, 1.0)); n.position = Vector3(cos(a) * r, 0.1 + 0.75 * q, sin(a) * r); n.scale = Vector3.ONE * (0.4 + q if q < 0.92 else 0.01)
 				else: var q := fmod(t * 0.7 - k * 0.33, 1.0); var a: float = k * 2.1; n.position = Vector3(cos(a) * rad * 0.5 + (q - 0.5) * 1.1, 4.2 * q * (1.0 - q), sin(a) * rad * 0.5); n.rotation = Vector3(0, -PI / 2, 0) + Vector3(2.4 * (q - 0.5), 0, 0)

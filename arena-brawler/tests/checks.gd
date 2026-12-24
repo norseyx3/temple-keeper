@@ -110,7 +110,7 @@ func _grounds() -> void:   # a look that nobody can send to the other players wo
 		var a: Dictionary = Heroes.DATA[h][s]; if a.get("kind", "") != "zone": continue
 		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
-	for l: String in ["pool", "vapour", "cloud"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
+	for l: String in ["pool", "vapour", "cloud", "fire", "flowers", "ink", "sand", "mist", "moon", "xibalba"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
 func _gifts() -> void:   # a gift of its own belongs to an ability that sends one across, and there is a shape for it
 	var s := Sim.new("olympus", 1)
 	for k: String in Gifts.OWN:
