@@ -4360,9 +4360,9 @@ func fallen_text() -> String:
 
 func stats_text() -> String:
 	var t := int(stats["time"])
-	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    Zeus fell %s    Relics %d/%d" % [
+	return Settings.DIFFICULTY_NAMES[Settings.difficulty] + "    Time %d:%02d    Gold mined %d    Tidecallers slain %d    Converted %d    Raids repelled %d    Trials passed %d\nMost followers %d    Followers lost %d    Acolytes lost %d    %s    Relics %d/%d" % [
 		t / 60, t % 60, stats["gold"], stats["slain"], stats["converted"], raids_repelled, trials_won,
-		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], ("never" if zeus_deaths == 0 else ("once" if zeus_deaths == 1 else "%d times" % zeus_deaths)),
+		stats["most_followers"], stats["followers_lost"], stats["acolytes_lost"], ("Zeus never fell" if zeus_deaths == 0 else ("Zeus fell once" if zeus_deaths == 1 else "Zeus fell %d times" % zeus_deaths)),
 		stats["relics"], Config.RELICS.size()]
 
 const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
