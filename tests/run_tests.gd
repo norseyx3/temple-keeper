@@ -573,11 +573,19 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 	# Payday: paid followers cheer up, unpaid ones sulk and eventually leave.
 	main.offerings = 1000
 	var mood_before: float = o.mood
-	main.payday()
+	main.payday(false)
 	check(main.offerings == 1000 - h.wage() - o.wage(), "Payday costs wages (%d left)" % main.offerings)
+	if map.room_count(Rooms.TREASURY) > 0:
+		main.offerings = 1000
+		main.payday()
+		check(main.offerings == 1000 and o.wage_due > 0.0, "On payday followers go to the Treasury for their wage")
+		main.collect_wage(o)
+		check(main.offerings == 1000 - o.wage() and o.wage_due == 0.0, "...and are paid when they collect it")
+		h.wage_due = 0.0
+		main._payday_report = 0.0
 	main.offerings = 0
 	h.mood = 20.0
-	main.payday()
+	main.payday(false)
 	check(h.state == Follower.State.LEAVING, "Unpaid, unhappy Hoplite leaves")
 	await frames(60 * 20)
 	check(not is_instance_valid(h), "Hoplite has gone")

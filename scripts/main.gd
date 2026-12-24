@@ -2549,7 +2549,24 @@ func sell_room(c: Vector2i) -> bool:
 	Sfx.at("sell", GameMap.cell_to_world(c), -6.0)
 	return true
 
-func payday() -> void:
+var _payday_unpaid := 0
+var _payday_report := 0.0
+
+## Payday (v0.4.322, like Dungeon Keeper): followers stop what they're doing and walk to the
+## Treasury to collect their wages, paid on arrival (or after WAGE_WALK_TIME wherever they are).
+## walk = false pays everyone on the spot (no Treasury, or tests).
+func payday(walk := true) -> void:
+	if walk and map.room_count(Rooms.TREASURY) > 0 and not followers.is_empty():
+		_payday_unpaid = 0
+		_payday_report = Config.WAGE_WALK_TIME + 1.0
+		for f in followers:
+			if not is_instance_valid(f) or f.dead or hand.has(f):
+				continue
+			f.wage_due = Config.WAGE_WALK_TIME
+			if f.state == Follower.State.IDLE or f.state == Follower.State.WORKING:
+				f._end_activity()
+		announce(Gods.line("payday"), Color(1.0, 0.85, 0.4))
+		return
 	var unpaid := 0
 	for f in followers.duplicate():
 		var ok := spend(f.wage())
@@ -2560,6 +2577,28 @@ func payday() -> void:
 		announce(Gods.line("unpaid", [unpaid]), Color(1.0, 0.5, 0.3))
 	elif not followers.is_empty():
 		note(Gods.line("paid"), Color(1.0, 0.85, 0.4))
+
+## A follower collects their wage at the Treasury (or wherever they are when time runs out).
+func collect_wage(f: Follower) -> void:
+	if not is_instance_valid(f) or f.wage_due <= 0.0:
+		return
+	f.wage_due = 0.0
+	var ok := spend(f.wage())
+	if not ok:
+		_payday_unpaid += 1
+	elif not f.dead:
+		Effects.pop(self, f.position + Vector3(0, 1.5, 0), "-%d" % f.wage(), Color(1.0, 0.82, 0.3))
+	f.pay(ok)
+
+func _tick_payday_report(delta: float) -> void:
+	if _payday_report <= 0.0:
+		return
+	_payday_report -= delta
+	if _payday_report <= 0.0:
+		if _payday_unpaid > 0:
+			announce(Gods.line("unpaid", [_payday_unpaid]), Color(1.0, 0.5, 0.3))
+		else:
+			note(Gods.line("paid"), Color(1.0, 0.85, 0.4))
 
 func eligible_kinds() -> Array[int]:
 	var kinds: Array[int] = []
@@ -2825,6 +2864,7 @@ func _process(delta: float) -> void:
 	_tick_omens(delta)
 	_tick_friends(delta)
 	_tick_wishes(delta)
+	_tick_payday_report(delta)
 	_tick_trials(delta)
 	_tick_gifts(delta)
 	_tick_objectives(delta)
@@ -4262,7 +4302,7 @@ const HELP_TEXT := """[b]TEMPLE KEEPER: HOW TO PLAY[/b]   (F1 closes this)
 [b]Goal[/b]  Slay Poseidon and break his Throne in the east. Once his Throne is half broken, the Tidewyrm rises to guard it. You lose only if Zeus is dead AND your Throne is broken.
 
 [b]Digging[/b]  Left-drag over rock to mark it (Shift = rectangle). Acolytes dig, claim the floor, carry gold to the Throne or a Treasury, and fortify walls (raiders need 90s to break one; Acolytes shore up walls under attack). Drop an Acolyte on a job and it sticks to that kind of job. Acolytes rank up with practice and work faster (belt bronze, silver, gold).
-[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Every few minutes a follower prays for something (a feast, healing, courage or a pay rise). Pay for it with the Answer button in the panel and every follower cheers up and gets the gift; ignore it and the one who prayed sulks. Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every 2 minutes.
+[b]Followers[/b]  Dig to the Pilgrim Gate and claim it. Tide Priests may defile it; reclaim it with an Acolyte. With free beds (Dormitory), a Barracks brings Hoplites, a 9-tile Shrine brings Oracles, a 6-tile Archery Range brings Archers and a 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms (+25% damage, +20% health) for your other followers (once everyone is armed, they rebuild your fortified walls in Cyclopean masonry, twice as hard to break, with a bronze band), and a 12-tile Olive Grove brings Centaurs: fast lancers whose first blow in a fight hits twice as hard, and who tend the trees so they drop olives faster. Hoplites standing together lock shields: each Hoplite beside them cuts the damage they take by 15% (up to 30%). Oracles mend the most wounded friend within 3 tiles, Zeus too, shield everyone within 3 tiles from Siren song, and sometimes preach beside your captives, converting them twice as fast. While an Oracle prays, the panel shows how many foes the next raid brings (hover it for which kinds). Archers and Oracles step back from foes that get too close. Archers pick their shots: Priests and Sirens first, then the most wounded foe in reach. A word over a follower's head (Angry, Starving, No bed, No Offerings, Leaving!) shows what they lack; very unhappy followers start brawling with each other. Training goes 50% faster with a veteran of the same kind (2+ levels higher) drilling nearby. Your temple's Renown (rooms, Statues, Heroes and relics; shown in the Followers tab) draws seasoned pilgrims and gifts, and from 150 Renown a raider may defect to you on reaching your temple, (every 3 minutes, passing pilgrims leave gold at the Gate: half your Renown, up to 250): every 120 Renown, newcomers arrive a level higher (up to level 3). Every few minutes a follower prays for something (a feast, healing, courage or a pay rise). Pay for it with the Answer button in the panel and every follower cheers up and gets the gift; ignore it and the one who prayed sulks. Followers who spend time together may become friends: near each other they cheer up, and if one dies the other mourns but fights with Divine Favor for 12s. Followers who reach level 6 become named Heroes (+10% might, steadier mood), and followers within 3 tiles of a Hero fight and work 10% harder; if a Hero falls, followers within 8 tiles swear vengeance and fight with Divine Favor for 20s. Followers eat olives from the Grove (a rare golden ambrosia olive heals fully), rest beside the Throne to heal (and rush to defend it when it is attacked), come running when one of yours within 10 tiles is struck, sleep, train or pray, and want wages every few minutes: on payday they stop work and walk to the Treasury to collect them, like Dungeon Keeper.
 [b]Research[/b]  You start with the Treasury, Dormitory, Olive Grove, Shrine and Barracks. Followers working in a Shrine discover the rest in turn (Penitentiary, Archery Range, Bronze Door, Sentry Post, Forge, Bridge, Statue), and Cyclopes at the Forge put half their work into the traps (Spikes, Greek Fire, Gorgon's Gaze, Rolling Boulder). The Rooms tab shows what is being researched. Options can unlock everything at once.
 
 [b]Working[/b]  Any follower can work any room, at full pace in their own (Hoplites: Barracks, Oracles: Shrine, Archers: Range, Cyclopes: Forge, Centaurs: Grove) and half pace elsewhere. Barracks training gives the most XP, the Range a little less, other rooms less still.

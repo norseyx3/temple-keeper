@@ -42,6 +42,7 @@ const VOICES := {
 		"yelp_pick": ["Wheee!", "Not again!", "Put me down!", "My lord?!", "I can see my bed from here!", "Mind the ceiling!"],
 		"yelp_prod": ["Hurry!", "Ow!", "Faster!", "Chop chop!", "Yes, lord!", "I'm going, I'm going!"],
 		"yelp_drop": ["Incoming!", "Fodder away!", "Catch!", "Special delivery!", "AAAAAA!"],
+		"payday": ["Payday! Your followers down tools and queue at the Treasury. Of course they do.", "Payday. Watch them run for the gold faster than they ever ran into battle."],
 		"paid": ["Payday: wages paid. They'll only spend it on olives.", "Payday: wages paid, grudgingly.", "Payday: wages paid. Zeus wonders why gods pay at all."],
 		"unpaid": ["Payday: %d follower(s) went unpaid. They're sulking. Dig more gold.", "Payday: %d follower(s) got nothing. Faith should be its own reward, but apparently not."],
 		"brawl": ["Unhappy followers are brawling! Entertaining, but feed, house and pay them, or bring Zeus near.", "A brawl! Zeus would watch, but fix their food, beds or pay before they leave."],

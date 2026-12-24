@@ -39,6 +39,7 @@ var guarding := false
 var hero_name := ""
 var friend: Follower = null   # best friend in the temple, if any (v0.4.299)
 var _near_friend := false
+var wage_due := 0.0   # seconds left to collect this payday's wage at the Treasury (v0.4.322)
 var kills := 0   # foes this follower finished off (v0.4.263)
 ## A little personality (v0.4.281): about half of followers get one quirk.
 const QUIRKS := {
@@ -179,6 +180,11 @@ func _process(delta: float) -> void:
 		_repath -= delta
 		if _follow(delta):
 			return
+	if wage_due > 0.0:
+		wage_due -= delta
+		if wage_due <= 0.0:
+			wage_due = 0.001
+			game.collect_wage(self)   # couldn't get there in time: paid where they stand
 	match state:
 		State.IDLE:
 			_think -= delta
@@ -378,6 +384,13 @@ func _decide() -> void:
 	if hp < max_hp * Config.WOUNDED_REST_HP and bed != NONE and hunger < Config.HUNGRY_AT:
 		_go("sleep", bed)   # lick their wounds in bed
 		return
+	if wage_due > 0.0 and game and "followers" in game:
+		var tc: Vector2i = map.nearest_room_cell(Rooms.TREASURY, cell())
+		if tc != NONE and tc != cell():
+			_go("wage", tc)
+			if state == State.MOVING:
+				return
+		game.collect_wage(self)
 	if hunger >= Config.HUNGRY_AT:
 		_olive = map.reserve_nearest_olive(cell(), self)
 		if _olive:
@@ -478,6 +491,9 @@ func _arrived() -> void:
 			_timer = Config.WORK_SESSION
 			guarding = true
 			state = State.WORKING
+		"wage":
+			game.collect_wage(self)
+			state = State.IDLE
 		_:
 			state = State.IDLE
 

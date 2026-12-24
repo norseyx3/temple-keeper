@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.322: Payday walk (iteration)
+- **Payday walk, like Dungeon Keeper:** on payday your followers down tools and walk to the nearest Treasury tile to collect their wages ("Payday! Your followers down tools and queue at the Treasury. Of course they do."). Each is paid on arrival, with a little "-30" over their head. Anyone who can't get there within 40 seconds (asleep, far away) is paid where they stand. If gold runs out partway, the ones still queuing go unpaid, and one message afterwards says how many. With no Treasury, everyone is paid on the spot as before.
+- Bot check on level 1: the win came at minute 29, after a failed first assault.
+
 ## v0.4.321: Gold is precious, Poseidon is stronger (iteration)
 - **Gold is precious:** each gold tile gives 70 offerings (was 100), so rooms and wages are a real choice, like Dungeon Keeper.
 - **Poseidon is stronger:** his temple starts with 6 guards (was 4), the garrison grows to 12 (was 9), and his Throne has 16,000 health (was 10,000). A quick early rush no longer wins. Bot check on level 1: the first assault at 6 minutes broke on his defences, and the bot won on a second push at about minute 22.
