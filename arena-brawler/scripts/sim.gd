@@ -109,7 +109,7 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	return false
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
-const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines"]
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net"]
 func mark(b: Body, at: Vector2) -> void:
 	var foe: Body = null
 	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o

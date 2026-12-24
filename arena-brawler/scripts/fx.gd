@@ -105,8 +105,8 @@ static func rod(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> Me
 	var w := maxf(size.x, size.z); var k := "rod%d" % roundi(size.y / w * 20.0)
 	if not pebbles.has(k): var m := CapsuleMesh.new(); m.radius = 0.5; m.height = maxf(size.y / w, 1.0); m.radial_segments = 16; m.rings = 4; pebbles[k] = m
 	var b := _solid(pebbles[k], c, at, lit); b.scale = Vector3(size.x, w, size.z); return b
-static func limb(line: Array, c: Color, lit := false) -> MeshInstance3D:   # flesh over a bone: [x, y, z, across, tall] at each joint, bent smoothly, with round ends
-	var k := "limb%d" % hash(line)
+static func limb(line: Array, c: Color, lit := false, level := false) -> MeshInstance3D:   # flesh over a bone: [x, y, z, across, tall] at each joint, bent smoothly, with round ends
+	var k := "limb%d%s" % [hash(line), level]
 	if not pebbles.has(k):
 		var on := []; var n := line.size()   # the joints, with three more between each two
 		for i in n - 1: for q in 4:
@@ -115,6 +115,7 @@ static func limb(line: Array, c: Color, lit := false) -> MeshInstance3D:   # fle
 		on.append(line[n - 1]); var rings := []; var last := on.size() - 1; var lo := [INF, INF]; var hi := [-INF, -INF]
 		for e in on: for a in 2: lo[a] = minf(lo[a], e[a * 2]); hi[a] = maxf(hi[a], e[a * 2])
 		var flat := Vector3.RIGHT if hi[0] - lo[0] <= hi[1] - lo[1] else Vector3.BACK   # it bends in the plane across this
+		if level: flat = Vector3.UP   # it lies along the ground
 		for i in on.size():
 			var at := Vector3(on[i][0], on[i][1], on[i][2]); var u: Array = on[maxi(i - 1, 0)]; var w: Array = on[mini(i + 1, last)]; var d := Vector3(w[0] - u[0], w[1] - u[1], w[2] - u[2]).normalized()
 			var side := flat if absf(d.dot(flat)) < 0.95 else Vector3.UP; side = (side - d * side.dot(d)).normalized(); var up := side.cross(d); var a: float = on[i][3] * 0.5; var b: float = on[i][4] * 0.5; var r := minf(a, b)
@@ -590,8 +591,7 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 	match what:
 		"strike": strike(m, at, r); boom(m, at + Vector3.UP * 0.4, r * 0.7, Color(0.75, 0.9, 1))
 		"petals": ring(m, at, r, c); petals(m, at + Vector3.UP * 0.3, Color(1, 0.55, 0.7), 30, r * 4.0)
-		"roots", "frost":
-			quake(m, at, r, Color(0.45, 0.7, 0.35) if what == "roots" else Color(0.7, 0.9, 1)); petals(m, at, Color(0.5, 0.75, 0.4) if what == "roots" else Color(0.8, 0.95, 1), 16)
+		"roots", "hands", "coils", "net", "frost": Holds.land(m, at, r, what)
 		"glyph", "written":
 			ring(m, at, r, c); burst(m, at, c.lightened(0.3), 20, 6.0)
 			for k in 8: var a := TAU * k / 8.0; beam(m, at + Vector3(cos(a) * r * 0.8, 0, sin(a) * r * 0.8), at + Vector3(cos(a) * r * 0.8, 2.2 if what == "glyph" else 5.0, sin(a) * r * 0.8), c, 0.16, 0.22)

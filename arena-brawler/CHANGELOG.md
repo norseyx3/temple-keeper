@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.72.0 (2026-12-24 22:32 UTC): Held fast
+- Abilities that hold you in place used to go off in the same puff of dust. Now Hephaestus drops a bronze net, the hands of the dead reach up for Hades, the Python coils round your cursor for Pythia, vines shoot up and curl over for Persephone, and ice stands up in blades for her winter, Itztlacoliuhqui and Morana.
+- Whoever vanishes and comes out somewhere else does it in their own stuff: stars for Ishtar, bolts for Zeus, notes for Calliope, leaves for Pythia.
+
 ## v0.71.1 (2026-12-24 22:15 UTC): Tracks
 - Dashes and leaps leave something of the champion's own behind them: petals for Hyacinthus, lightning for Thor, snow for Skadi, water for Poseidon, rainbow stars for Heimdall. They all left the same green or red haze before.
 

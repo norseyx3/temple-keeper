@@ -75,7 +75,8 @@ func _go(dt: float) -> void:   # afterimages on the way; a little of themselves 
 	var k: String = b.move.get("kind", "") if b.alive else ""; ghost_t -= dt; var seen_ := visible and not (foe and b.has("hide"))
 	if k != going:
 		if seen_ and (k == "blink" or going in ["blink", "leap"]): Gait.scatter(view, position, b, 10, 0.55)
-		if seen_ and k == "blink": model.ghost(view, col_, 0.4)
+		if seen_ and k == "blink": model.ghost(view, col_, 0.4); Bursts.vanish(view, Vector3(position.x, 0, position.z), b.hero, false)
+		if seen_ and going == "blink": Bursts.vanish(view, Vector3(position.x, 0, position.z), b.hero, true)
 		if going == "blink": model.bump.v[2] += 2.5
 		going = k; ghost_t = 0.0
 	if k in ["dash", "leap"] and ghost_t <= 0.0 and seen_: ghost_t = 0.055 if k == "dash" else 0.09; model.ghost(view, col_, 0.22)

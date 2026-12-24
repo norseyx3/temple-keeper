@@ -75,7 +75,7 @@ const RUNS := {"charon": ["drop", Color("4f9fb0"), Color("c8f0f0")], "siren": ["
 	"barbatos": ["leaf", Color("5a9a44"), Color("c8a050")], "eitri": ["flame", Color("ff8a3d"), Color("ffe08a")], "ek_chuah": ["cloud", Color("a87a50"), Color("d8b890")], "hephaestus": ["cloud", Color("e8e4e0"), Color("ffffff")], "caer_ibormeith": ["feather", Color("ffffff"), Color("cfe2f5")]}
 static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it falls behind them for as long as they fly along
 	if Fx.off: return
-	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
+	var o := _own(hero)
 	var big := 1.3 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone"] else 2.0; var n := maxi(3, int(secs / 0.035)); var t := f.create_tween(); var was := [f.position]
 	for i in n:
 		t.tween_callback(func():
@@ -84,6 +84,17 @@ static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it
 			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
 			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
 		t.tween_interval(0.035)
+static func _own(hero: String) -> Array:
+	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
+	return o
+static func vanish(m: Node3D, at: Vector3, hero: String, back: bool) -> void:   # gone from here in a twist of their own stuff, and it opens again where they come out
+	if Fx.off: return
+	var o := _own(hero); var n := 11; var big := 1.05 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone"] else 1.5
+	for i in n:
+		var p := Gifts.piece(o[0], o[1], o[2]); m.add_child(p); var a := TAU * i / n; var up := 0.3 + 1.5 * fmod(i * 0.618, 1.0); var t := p.create_tween()
+		t.tween_method(func(k: float):
+			var b := a + k * (2.2 if back else 4.5); var r := (0.35 + 1.25 * k) if back else 1.15 * (1.0 - k); p.position = at + Vector3(cos(b) * r, up + (0.0 if back else 0.9 * k), sin(b) * r); p.rotation = Vector3(0, -b, k * 5.0); p.scale = Vector3.ONE * big * maxf(0.02, 1.0 - k * k * k if back else minf(1.0, 0.4 + k * 3.0) * (1.0 - 0.7 * k)), 0.0, 1.0, 0.42 if back else 0.34).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT if back else Tween.EASE_IN)
+		t.tween_callback(p.queue_free)
 static var bows := {}
 static func _bow(cone: float, thick: float, high: float) -> Mesh:   # a bent strip one step out from the middle, thin at both ends, looking north
 	var key := Vector3(cone, thick, high)

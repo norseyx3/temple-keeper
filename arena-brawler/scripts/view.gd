@@ -387,9 +387,9 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines": 
+		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net": 
 			var a := Form.of(x[3]) if x.size() > 3 else {}
-			if a.get("shape", "") == "": Fx.drop(self, at, x[0], n, x[1])
+			if a.get("shape", "") == "" or n == "coils": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)
 			elif n == "written": Spectacle.land(self, at, x[0], n)
 			else:

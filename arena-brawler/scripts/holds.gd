@@ -1,0 +1,64 @@
+class_name Holds
+## What comes out of the ground, or down on it, to keep somebody where they are: vines, the hands of the dead, a serpent, a net of bronze wire.
+const SECS := {"roots": 1.1, "hands": 0.55, "coils": 1.3, "net": 1.3, "frost": 0.9}   # how long it stands there
+static var made := {}     # built once for every size, then copied
+static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
+	if Fx.off: return
+	var key := "%s%.1f" % [what, r]
+	if not made.has(key) or not is_instance_valid(made[key]): made[key] = _build(what, r)
+	var o: Node3D = made[key].duplicate(); m.add_child(o); o.position = at; var t := o.create_tween()
+	match what:
+		"net":      # it drops, flat and wide, and settles over whoever is there
+			o.position.y = 3.6; o.scale = Vector3(1.15, 0.3, 1.15); t.tween_property(o, "position:y", at.y, 0.13).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_property(o, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			Fx.ring(m, at, r, Color(1, 0.8, 0.4))
+		"coils":    # round it goes, and tighter
+			o.scale = Vector3(1.25, 0.1, 1.25); o.rotation.y = -1.6; t.tween_property(o, "scale", Vector3.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.parallel().tween_property(o, "rotation:y", 0.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			Fx.ring(m, at, r, Color(0.55, 0.85, 0.4))
+		"hands":    # up at the edge, and in towards the middle
+			for h: Node3D in o.get_children():
+				var far := h.position; h.position = far * 1.05 + Vector3.DOWN * 1.8; var u := h.create_tween(); u.tween_property(h, "position", far, 0.12).set_ease(Tween.EASE_OUT); u.tween_property(h, "position", far * 0.5, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+			t.tween_interval(0.15); Fx.ring(m, at, r, Color(0.25, 0.75, 0.72)); Fx.quake(m, at, r * 0.8, Color(0.2, 0.24, 0.3))
+		_:          # they shoot up one after the other, and curl over
+			for i in o.get_child_count():
+				var h: Node3D = o.get_child(i); h.scale = Vector3(1.6, 0.02, 1.6); var u := h.create_tween(); u.tween_interval(0.02 * (i % 4)); u.tween_property(h, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			if what == "frost": Fx.ring(m, at, r, Color(0.75, 0.92, 1)); Fx.burst(m, at + Vector3.UP * 0.4, Color(0.9, 0.98, 1), 14, 6.0, 0.14)
+			else: Fx.petals(m, at, Color(0.5, 0.75, 0.4), 12)
+	t.tween_interval(SECS[what]); t.tween_property(o, "position:y", at.y - 2.2, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_callback(o.queue_free)
+static func _build(what: String, r: float) -> Node3D:
+	var o := Node3D.new()
+	match what:
+		"net":
+			var gold := Color(0.95, 0.72, 0.32)
+			for way in 2: for i in 7:
+				var x := (i - 3) / 3.5; var half := sqrt(1.0 - x * x); var line := []
+				for k in 7: var z := (k - 3) / 3.0 * half; var y := 0.12 + 0.95 * pow(1.0 - minf(1.0, x * x + z * z), 0.8); line.append([x * r, y, z * r, 0.1, 0.1] if way == 0 else [z * r, y, x * r, 0.1, 0.1])
+				o.add_child(Fx.limb(line, gold, true))
+			for i in 12: var a := TAU * i / 12.0; o.add_child(Fx.ball(Vector3.ONE * 0.3, Color(0.62, 0.44, 0.24), Vector3(cos(a) * r * 0.97, 0.14, sin(a) * r * 0.97), false))
+		"coils":
+			var line := []; var n := 30
+			for k in n + 1:
+				var q := float(k) / n; var a := q * TAU * 1.45; var fat := 0.22 + 0.6 * minf(1.0, q * 2.6) - 0.2 * smoothstep(0.85, 1.0, q); line.append([cos(a) * r * (0.78 - 0.1 * q), 0.3 + 0.75 * smoothstep(0.62, 1.0, q), sin(a) * r * (0.78 - 0.1 * q), fat, fat])
+			o.add_child(Fx.limb(line, Color(0.2, 0.42, 0.2), false, true))
+			for k in range(3, n - 1, 2): var p: Array = line[k]; o.add_child(Fx.ball(Vector3(p[3] * 0.5, 0.14, p[3] * 0.5), Color(0.62, 0.6, 0.2), Vector3(p[0], p[1] + p[4] * 0.47, p[2]), false))
+			var e: Array = line[n]; var head := Node3D.new(); o.add_child(head); head.position = Vector3(e[0], e[1] + 0.1, e[2]); head.rotation.y = -1.45 * TAU + PI   # nose along its own body
+			head.add_child(Fx.ball(Vector3(0.8, 0.55, 1.05), Color(0.24, 0.48, 0.22), Vector3(0, 0, -0.25), false)); for s in [-1, 1]: head.add_child(Fx.ball(Vector3.ONE * 0.19, Color(1, 0.85, 0.2), Vector3(0.25 * s, 0.2, -0.42)))
+			head.add_child(Fx.rod(Vector3(0.07, 0.06, 0.6), Color(0.9, 0.2, 0.25), Vector3(0, -0.05, -0.9), true))
+		"frost":    # blades of ice, leaning outwards, the tallest in the middle
+			var n := clampi(int(r * 5.0), 4, 11)
+			for i in n:
+				var q := sqrt((i + 0.3) / n); var a := i * 2.4; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.85 * q; h.rotation = Vector3(sin(a) * 0.5 * q, 0, -cos(a) * 0.5 * q); var tall := lerpf(1.7, 0.8, q) * clampf(r / 1.6, 0.55, 1.15)
+				h.add_child(Fx.cone(Vector3(0.46, tall, 0.46), Color(0.55, 0.8, 0.98), Vector3(0, tall * 0.5 - 0.1, 0))); h.add_child(Fx.cone(Vector3(0.2, tall * 0.8, 0.2), Color(0.92, 0.98, 1), Vector3(-0.1, tall * 0.42, -0.14), true))
+		"hands":
+			for i in 8:
+				var a := TAU * i / 8.0; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.82; h.rotation.y = -a; var c := Color(0.42, 0.62, 0.62).darkened(0.12 * (i % 3)); var tall := 0.75 + 0.3 * (i % 2)   # its palm looks inwards, along -x
+				h.add_child(Fx.limb([[0.12, -0.4, 0, 0.24, 0.24], [0.06, tall * 0.5, 0, 0.18, 0.18], [0, tall, 0, 0.2, 0.2]], c)); h.add_child(Fx.ball(Vector3(0.24, 0.42, 0.46), c, Vector3(-0.02, tall + 0.18, 0), false))
+				for k in 4: var z := (k - 1.5) * 0.14; h.add_child(Fx.limb([[0, tall + 0.3, z, 0.12, 0.12], [-0.08, tall + 0.62, z * 1.35, 0.11, 0.11], [-0.36, tall + 0.66, z * 1.35, 0.08, 0.08]], c.lightened(0.12)))
+				h.add_child(Fx.limb([[-0.02, tall + 0.1, 0.2, 0.13, 0.13], [-0.2, tall + 0.25, 0.4, 0.09, 0.09]], c.lightened(0.12)))
+		_:
+			for i in 9:
+				var a := TAU * i / 9.0 + 0.2; var h := Node3D.new(); o.add_child(h); var out := 0.86 if i % 3 else 0.5; h.position = Vector3(cos(a), 0, sin(a)) * r * out; h.rotation.y = -a + 0.35 * (i % 2 * 2 - 1); var s := 0.85 + 0.25 * (i % 3)
+				var c := Color(0.36, 0.5, 0.24) if i % 2 else Color(0.45, 0.36, 0.22)
+				h.add_child(Fx.limb([[0.25, -0.2, 0, 0.34, 0.34], [0.2, 0.55 * s, 0.05, 0.27, 0.27], [-0.12, 1.15 * s, 0, 0.2, 0.2], [-0.6, 1.25 * s, -0.06, 0.13, 0.13], [-0.78, 0.92 * s, 0, 0.05, 0.05]], c))
+				for k in 2: var l := Fx.cut("leaf", Vector3(0.26, 0.07, 0.5), Color(0.45, 0.72, 0.32), Vector3(0.12 - 0.35 * k, (0.8 + 0.42 * k) * s, 0.22 * (k * 2 - 1)), false); l.rotation.y = 0.9 * (1 - k * 2); h.add_child(l)
+	for g in o.find_children("*", "GeometryInstance3D", true, false): g.owner = null
+	return o
