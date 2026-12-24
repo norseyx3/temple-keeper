@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.58.0 (2026-12-24 17:54 UTC): Kinder eyes
+- Every champion's eyes are clean and calm, with an iris in their own colour. Before, the layers of the eyes cut through each other, which made almost everyone look angry.
+- The eyes are a little rounder and brighter, so faces read better on the selection page.
+
 ## v0.57.0 (2026-12-24 17:30 UTC): Seen from behind
 - Hair follows the shape of the head, falls in locks and ends in points. It used to be a box behind the face.
 - Flames glow from within, ice glints, and boar hide, rabbits and geese have fur and down.
