@@ -2029,12 +2029,24 @@ func _tick_objectives(delta: float) -> void:
 	if _objective_check > 0.0:
 		return
 	_objective_check = 1.0
+	var done_now: Array[int] = []
 	for i in OBJECTIVES.size():
 		if not objectives_done.has(i) and _objective_met(i):
 			objectives_done[i] = true
 			if i < OBJECTIVES.size() - 1:   # the last one is announced as victory
-				Sfx.ui("chime", -6.0)
-				announce("Goal complete: %s." % OBJECTIVES[i], Color(0.75, 0.95, 0.75))
+				done_now.append(i)
+	for j in done_now.size():
+		var text := "Goal complete: %s." % OBJECTIVES[done_now[j]]
+		if j == done_now.size() - 1:
+			# The goal line lives in the Temple tab, so say what's next here too (v0.4.360).
+			for k in OBJECTIVES.size():
+				if not objectives_done.has(k):
+					text += " Next: %s" % OBJECTIVES[k]
+					if not text.ends_with("."):
+						text += "."
+					break
+		Sfx.ui("chime", -6.0)
+		announce(text, Color(0.75, 0.95, 0.75))
 
 func advice() -> Array[String]:
 	## Plain-language tips about problems the player may not have noticed.

@@ -81,7 +81,7 @@ Developer check: run `tests/net_host.gd`, then `tests/net_client.gd`, as two hea
 3. **Fight and win** (done, v0.3.1, **the end of the original plan**): Zeus's health, respawn and powers; Poseidon's raids; combat; victory and defeat
 4. **Iteration** (v0.4.0 onward): prisons and conversion, darkness, sounds, goals, saves, doors, room efficiency, the Forge and Cyclopes, Sentry Posts, Heroes, new Tidecallers (Thieves, Breakers, Sirens, Riders, the Tidewyrm), difficulty, best times, Trials of Zeus, ancient ruins, the Minotaur, Centaurs, bridges, spoils of war, captives offered at the Shrine, Poseidon's last stand and much more. See [CHANGELOG.md](CHANGELOG.md)
 
-New to the game? Press **F1** in-game for a one-page guide; the green goal line in the panel tells you what to do next.
+New to the game? Press **F1** in-game for a one-page guide; the green goal line in the Temple tab tells you what to do next.
 
 ## Tests
 
