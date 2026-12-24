@@ -1,5 +1,16 @@
 # Agon changelog
 
+## v0.58.0 (2026-12-24 22:29 UTC): Banners and Thunder
+- Long walls carry swaying banners and gods carved in stone. Each place has its own cloth and sign: a laurel and thunderbolt on Olympus, an ankh in Egypt, a crescent on the moon.
+- Hephaestus's volcano splits the ground open: glowing cracks, spouts of fire and flames for as long as it burns.
+- Ah Puch's House of Xibalba lies on cracked ground with green fire, so you can see where it ends.
+- Zeus's thunderbolts from the sky are broad, jagged and gold, and scorch the ground they strike.
+- Poseidon's spouts are torn columns of water.
+- Your own ultimate no longer clouds your view: the colour keeps to the edges, its name stands up under the score, and Hou Yi's suns turn see-through close to your eye.
+- Flames close to your eye fade, so a brazier can't hide a fight.
+- The glowing rims of pits are slimmer and calmer.
+- The Black Road draws in about a sixth fewer steps, so it should run more smoothly.
+
 ## v0.57.0 (2026-12-24 21:58 UTC): Two Ways Out
 - Starting rooms are closed: a roof, stone walls and see-through doors. Only the team whose room it is can walk through, and no shot passes a door from either side.
 - Every starting room on all ten maps has a second exit, out of sight of the first, so you can come up behind someone who waits at your door.

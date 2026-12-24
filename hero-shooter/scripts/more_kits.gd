@@ -244,9 +244,9 @@ static func cast(f: Fighter, slot: String) -> bool:
 		["hephaestus", "q"]:
 			var at := Kits.ground(f, 22.0); f.vars.ult_t = 6.0
 			for g in m.things: if g is Gadget and g.owner_ == f: g.over = 8.0; g.mend(150.0)
-			Fx.quake(m, at, 7.0, Color(1, 0.5, 0.2)); Fx.wave(f, at, 7.0); Fx.geysers(m, at, 7.0, Color(1, 0.55, 0.2)); m.shaken.emit(at, 0.8); Sfx.at(m, "quake", at, 4)
+			Fx.quake(m, at, 7.0, Color(1, 0.5, 0.2)); Fx.wave(f, at, 7.0); Fx.geysers(m, at, 7.0, Color(1, 0.48, 0.14)); m.shaken.emit(at, 0.8); Sfx.at(m, "quake", at, 4)
 			for t in m.near(at + Vector3.UP, 7.0, f.team): t.hurt(110.0, f, {"from": at}); if t is Fighter: t.knock(Vector3.UP * 7.0)
-			_burn(f, at, 7.0, 6.0, 32.0, 0.4, "column", 5.0)
+			_burn(f, at, 7.0, 6.0, 32.0, 0.4, "column", 5.0, [["lava", 7.0, Color(1, 0.5, 0.16)]])
 		# ---- Ne Zha
 		["ne_zha", "alt"]:
 			Projectile.launch(f, f.muzzle(), dir, {"dmg": 42.0, "speed": 55.8, "rad": 0.5, "look": "hoop", "spin": 14.0, "life": 1.94, "pierce": true, "back": 0.32, "on_pass": func(t): if t is Fighter: t.give("slow", 1.2, 0.35)})
@@ -448,10 +448,10 @@ static func _sun(f: Fighter, at: Vector3, wait: float, r: float, dmg: float, stu
 			if t is Fighter and stun > 0.0: t.give("stun", stun)
 		if burns: _burn(f, at, r, 3.0, 14.0, 0.4), [["column", r, 9.0], ["drop", wait, r, Color(1, 0.75, 0.35)]])
 
-static func _burn(f: Fighter, at: Vector3, r: float, secs: float, dmg: float, every: float, kind := "low", h := 1.2) -> void:
+static func _burn(f: Fighter, at: Vector3, r: float, secs: float, dmg: float, every: float, kind := "low", h := 1.2, more := []) -> void:
 	var m := f.match_
 	Zone.make(f, at, r, secs, every, func(z: Zone):
-		for t in z.caught(f.team): t.hurt(dmg, f, {"from": z.global_position}), [[kind, r, h], ["vapour", r, Color(1, 0.55, 0.2), h]])
+		for t in z.caught(f.team): t.hurt(dmg, f, {"from": z.global_position}), [[kind, r, h]] + (more if more else [["vapour", r, Color(1, 0.55, 0.2), h]]))
 
 # ---------------------------------------------------------------- things that go on
 static func tick(f: Fighter, dt: float) -> void:

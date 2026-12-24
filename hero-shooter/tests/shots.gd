@@ -126,6 +126,19 @@ func _ready() -> void:
 					if ii == 5: Input.action_release(a[2])
 					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9.resize(480, 270, Image.INTERPOLATE_BILINEAR); st9.blit_rect(i9, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
 				st9.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"cast":   # cast:hero:key:step : six moments of an ability from inside, with three foes and a friend standing close
+				Settings.mode = "koth"; main.force_map = "court"; main.begin(a[1]); await run(1.0, ""); var mc: Match = main.m; mc.state = Match.PLAY; mc.open = true; var s6 := Image.create(1920, 720, false, Image.FORMAT_RGB8)
+				for o in mc.fighters: for b in o.get_children(): if b is Brain: b.free()
+				mc.me.global_position = mc.arena.points[0] + Vector3(0, 0.1, 9.0); main.player.yaw = 0.0; mc.me.faith = 100.0; mc.me.reset_physics_interpolation(); var fo6: Array = mc.foes(0)
+				for ii in mc.fighters.size(): if mc.fighters[ii] != mc.me: mc.fighters[ii].global_position = Vector3(40, 0, 40 + ii * 2)
+				for ii in 3: fo6[ii].global_position = mc.me.global_position + Vector3([-3.0, 0.3, 3.4][ii], 0, [-8.0, -6.5, -10.0][ii]); fo6[ii].cmd.yaw = PI; fo6[ii].reset_physics_interpolation()
+				mc.friends(0).filter(func(o): return o != mc.me)[0].global_position = mc.me.global_position + Vector3(-2.2, 0, -4.0)
+				await run(0.3, ""); Input.action_press(a[2])
+				for ii in 6:
+					await run(float(a[3]), ""); await RenderingServer.frame_post_draw
+					if ii == 0: Input.action_release(a[2])
+					var i6 := get_viewport().get_texture().get_image(); i6.convert(Image.FORMAT_RGB8); i6.resize(640, 360, Image.INTERPOLATE_BILINEAR); s6.blit_rect(i6, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
+				s6.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"look":   # look:map:column:row:up:column:row:up ... : a map from one place to another, by its squares. More sixes make more pictures
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var ml: Match = main.m; main.player.visible = false; main.hud.visible = false; var cl := Camera3D.new(); ml.add_child(cl); cl.fov = 72.0; cl.make_current()
 				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()

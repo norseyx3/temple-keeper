@@ -53,7 +53,7 @@ static func thing(what: String, high: float, size := 1.0) -> Node3D:   # a drawn
 	return n
 
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
-	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing"]: return Node3D.new()
+	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing", "lava"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
 ## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
@@ -66,7 +66,8 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow", "fx_plus"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
 	n.add_child(fire()); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
 	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
-	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0))
+	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0)); n.add_child(lava(1.0, Color.WHITE))
+	var gy := MeshInstance3D.new(); gy.mesh = CylinderMesh.new(); var gm := ShaderMaterial.new(); gm.shader = _shader("geyser", GEYSER); gy.material_override = gm; n.add_child(gy)
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
@@ -257,10 +258,18 @@ static func _wedge(f: Fighter, reach: float, half: float) -> void:   # the cone 
 	var mine := 0.5 if f == f.match_.me else 1.0
 	var tw := mi.create_tween(); tw.tween_property(mi, "scale", Vector3.ONE, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_method(func(x): m.set_shader_parameter("power", x * mine), 1.0, 0.0, 0.35); tw.tween_callback(mi.queue_free); m.set_shader_parameter("power", mine)
+static func thin(n: Node, from: float, to: float) -> void:   # see-through when it is close to whoever looks
+	for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if x.mesh == null: continue
+		for i in x.mesh.get_surface_count():
+			var m := x.get_active_material(i) as BaseMaterial3D
+			if m: m = m.duplicate(); m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER; m.distance_fade_min_distance = from; m.distance_fade_max_distance = to; x.set_surface_override_material(i, m)
+			if m and x.material_override: x.material_override = m
 static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its way down, so you can see how long is left
 	var n := Node3D.new()
 	if off: return n
 	var s := shot("sunball"); s.scale *= r / 1.5; n.add_child(s); n.position.y = 17.0
+	thin(s, 3.0, 9.0)   # it may pass right by your own eye
 	n.ready.connect(func(): var tw := n.create_tween(); tw.tween_property(n, "position:y", 0.4, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(n.hide))
 	return n
 static func _tail(c: Color) -> MeshInstance3D:   # thick behind the shot and thinning out to nothing
@@ -453,9 +462,30 @@ static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
 		_beam(m, p, q, Color(0.75, 0.9, 1), 0.09, 0.14); p = q
 	_spark(m, b, Color(0.75, 0.9, 1))
-static func _strike(m: Node3D, at: Vector3, r: float) -> void:
+static func _strike(m: Node3D, at: Vector3, r: float) -> void:   # a thunderbolt as it is drawn on vases: broad, jagged, gold round white, with two short branches
 	if off: return
-	_zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); _ring(m, at, r, Color(0.75, 0.9, 1)); _burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
+	var cam := m.get_viewport().get_camera_3d(); var n := Node3D.new(); n.position = at; m.add_child(n)
+	if cam: var v := cam.global_position - at; n.rotation.y = atan2(v.x, v.z)
+	var lines := [[]]; var high := 18.0; var x := randf_range(-1.6, 1.6); var y := high
+	while y > 0.0: lines[0].append(Vector2(x * y / high * 1.6, y)); x = -signf(x) * randf_range(0.5, 1.5) * (0.5 + y / high); y -= randf_range(0.9, 1.6)
+	lines[0].append(Vector2.ZERO)
+	for i in [3, 6]:
+		if i < lines[0].size() - 1: var o: Vector2 = lines[0][i]; var s := signf(o.x + 0.01); lines.append([o, o + Vector2(s * 1.3, -0.7), o + Vector2(s * 1.5, -1.9), o + Vector2(s * 2.7, -2.9)])
+	for layer in 2:
+		var im := ImmediateMesh.new(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for l in lines:
+			var rims := []
+			for i in l.size():
+				var on: Vector2 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized(); var w: float = (0.09 + 0.26 * l[i].y / high if l == lines[0] else 0.20 * (1.0 - float(i) / (l.size() - 1))) * (0.42 if layer else 1.0)
+				rims.append([l[i] - on.orthogonal() * w, l[i] + on.orthogonal() * w])
+			for i in l.size() - 1:
+				var q := [rims[i][0], rims[i][1], rims[i + 1][1], rims[i + 1][0]]
+				for k in [0, 1, 2, 0, 2, 3]: im.surface_add_vertex(Vector3(q[k].x, q[k].y, layer * 0.03))
+		im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = glow(Color(1, 0.98, 0.88) if layer else Color(1, 0.76, 0.16), 0.97); n.add_child(mi)
+	var tw := n.create_tween(); tw.tween_interval(0.07); tw.tween_callback(n.hide); tw.tween_interval(0.035); tw.tween_callback(n.show); tw.tween_interval(0.13); tw.tween_callback(n.queue_free)
+	var burnt := lava(r * 0.75, Color(1, 0.78, 0.25)); for f in burnt.get_children().slice(1): f.free()
+	m.add_child(burnt); burnt.position = at; var s2: ShaderMaterial = burnt.get_child(0).material_override; var fade := burnt.create_tween(); fade.tween_interval(0.35); fade.tween_method(func(v): s2.set_shader_parameter("open", v), 1.0, 0.0, 0.4); fade.tween_callback(burnt.queue_free)
+	_ring(m, at, r, Color(1, 0.86, 0.45)); _burst(m, at, Color(1, 0.9, 0.6), 14, 6.0)
 static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
 	# a crescent swept through the air: thin at both ends, brightest where the blade is
@@ -610,15 +640,39 @@ static func _unleash(f: Fighter, secs := 0.0) -> void:   # the moment of an ulti
 	ts.tween_method(func(k): s.scale = Vector3.ONE * k, 1.0, 0.02, 0.25).set_delay(1.45).set_ease(Tween.EASE_IN)
 	ts.chain().tween_callback(s.queue_free)
 
+const GEYSER := "shader_type spatial; render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform float up = 0.0; uniform float seed = 0.0; varying vec3 at_;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+void vertex(){ float h = 1.0 - UV.y * 2.0; h = clamp(h, 0.0, 1.0); VERTEX.xz *= 0.62 + 0.5 * pow(1.0 - h, 6.0) + 0.75 * h * h + 0.12 * sin(h * 9.0 - TIME * 14.0 + seed); }
+void fragment(){ float h = clamp(1.0 - UV.y * 2.0, 0.0, 1.0); float a = UV.x * 6.2832; vec2 p = vec2(cos(a), sin(a)) * 1.6;
+ float n = soft(vec2(p.x * 1.7 + seed, h * 2.6 - TIME * 5.0 + p.y)) * 0.65 + soft(vec2(p.x * 4.0 - seed, h * 6.0 - TIME * 8.0 + p.y * 3.0)) * 0.35;
+ float on = up * 1.25 - h - (1.0 - n) * 0.55; float e = max(fwidth(on), 0.012); float body = smoothstep(0.0, e, on);
+ vec3 c = mix(pow(col.rgb, vec3(1.8)), col.rgb, smoothstep(0.10, 0.10 + e, on)); c = mix(c, mix(col.rgb, vec3(1.0, 0.98, 0.9), 0.75), smoothstep(0.60, 0.60 + max(fwidth(n), 0.02), n + (1.0 - h) * 0.12) * step(0.2, on));
+ ALBEDO = c; ALPHA = body * 0.92 * mix(0.08, 1.0, smoothstep(1.5, 5.0, -VERTEX.z)); }"   # a spout of water or fire in flat bands of light, torn at the top. Nearly gone when it stands right before your eye
 static func _geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # columns that shoot up one ring after another
 	if off: return
 	for k in 3:
 		var d := r * (0.32 + 0.3 * k)
-		for i in 5 + k * 3:
-			var a := TAU * i / (5.0 + k * 3) + k * 0.4; var tall := randf_range(2.2, 4.2) - k * 0.4; var b := MeshInstance3D.new(); b.mesh = Round.turned([[0.5, -0.5], [0.44, -0.2], [0.34, 0.1], [0.36, 0.3], [0.2, 0.42], [0.0, 0.5]], 14); b.scale = Vector3(randf_range(0.8, 1.3), tall, randf_range(0.8, 1.3)); b.position = at + Vector3(cos(a) * d, -tall * 0.5 - 0.2, sin(a) * d)
-			b.material_override = glow(c.lerp(Color.WHITE, 0.15 * (i % 3)), 0.5); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; b.rotation.y = a; m.add_child(b)
-			var tw := b.create_tween(); tw.tween_interval(k * 0.09); tw.tween_property(b, "position:y", at.y + tall * 0.5 - 0.1, 0.13).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(b, "position:y", at.y - tall * 0.5 - 0.3, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(b.queue_free)
+		for i in 4 + k * 2:
+			var a := TAU * i / (4.0 + k * 2) + k * 0.4; var tall_ := randf_range(3.2, 5.2) - k * 0.5; var b := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 0.75; cy.bottom_radius = 0.75; cy.height = tall_; cy.radial_segments = 18; cy.rings = 10; cy.cap_top = false; cy.cap_bottom = false; b.mesh = cy
+			var s := ShaderMaterial.new(); s.shader = _shader("geyser", GEYSER); s.set_shader_parameter("col", c); s.set_shader_parameter("seed", randf() * 30.0); b.material_override = s; b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			b.position = at + Vector3(cos(a) * d, tall_ * 0.5 - 0.1, sin(a) * d); b.rotation.y = a; m.add_child(b)
+			var tw := b.create_tween(); tw.tween_interval(k * 0.10 + randf() * 0.05); tw.tween_method(func(x): s.set_shader_parameter("up", x), 0.0, 1.3, 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_method(func(x): s.set_shader_parameter("up", x), 1.3, 0.0, 0.62).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(b.queue_free)
+const LAVA := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float open = 0.0;
+vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5); }
+void fragment(){ vec2 p = (UV - 0.5) * 2.0; float d = length(p); vec2 q = p * 4.2; vec2 i = floor(q), f = fract(q); float a = 9.0, b = 9.0;
+ for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); float l = length(g + 0.15 + 0.7 * h2(i + g) - f); if (l < a) { b = a; a = l; } else if (l < b) b = l; }
+ float beat = 0.8 + 0.2 * sin(TIME * 3.0 + d * 7.0); float wide = 0.17 * beat * (1.15 - d); float crack = 1.0 - smoothstep(wide, wide + 0.02, b - a); float hot = 1.0 - smoothstep(wide * 0.45, wide * 0.45 + 0.02, b - a);
+ float in_ = 1.0 - smoothstep(open - 0.10, open, d); ALBEDO = mix(vec3(0.13, 0.07, 0.07), mix(col.rgb, vec3(1.0, 0.93, 0.6), hot), crack); ALPHA = in_ * mix(0.42, 1.0, crack); }"   # the ground split open: dark crust, glowing cracks. Low and flat, so who stands on it stays plain to see
+static func lava(r: float, c: Color) -> Node3D:
+	if off: return Node3D.new()
+	var n := Node3D.new(); var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r, r) * 2.0; mi.mesh = q; var s := ShaderMaterial.new(); s.shader = _shader("lava", LAVA); s.set_shader_parameter("col", c); mi.material_override = s
+	mi.position.y = 0.05; n.add_child(mi); mi.ready.connect(func(): mi.create_tween().tween_method(func(x): s.set_shader_parameter("open", x), 0.0, 1.0, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC))
+	for i in 5: var f := fire(); fire_col(f, c); f.scale = Vector3.ONE * randf_range(0.8, 1.2); f.position = Vector3(cos(i * 2.4 + 0.6), 0, sin(i * 2.4 + 0.6)) * r * [0.35, 0.8, 0.55, 0.88, 0.7][i]; n.add_child(f)
+	return n
 
 static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flowers open outward over the ground, stand a while, and close
 	if off: return

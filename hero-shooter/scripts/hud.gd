@@ -241,7 +241,13 @@ func _people(cam: Vector3) -> void:
 const HOLD := {"stone": Color(0.72, 0.74, 0.78), "stun": Color(1, 0.86, 0.35), "sleep": Color(0.62, 0.6, 1), "charm": Color(1, 0.5, 0.75), "lure": Color(1, 0.8, 0.3), "root": Color(0.5, 0.85, 0.45)}   # what takes the controls out of your hands
 var held_most := {}
 static var rim_: GradientTexture2D
-func _rim(c: Color) -> void:   # colour creeping in from the edges of the view
+var thin_: GradientTexture2D       # the same, only at the very edge: for what lasts long
+func _rim(c: Color, thin := false) -> void:   # colour creeping in from the edges of the view
+	if thin:
+		if thin_ == null:
+			thin_ = GradientTexture2D.new(); thin_.width = 160; thin_.height = 90; thin_.fill = GradientTexture2D.FILL_RADIAL; thin_.fill_from = Vector2(0.5, 0.5); thin_.fill_to = Vector2(1.16, 0.5)
+			var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color.WHITE); g.set_offset(0, 0.74); g.set_offset(1, 1.0); g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC; thin_.gradient = g
+		draw_texture_rect(thin_, Rect2(Vector2.ZERO, size), false, c); return
 	if rim_ == null:
 		rim_ = GradientTexture2D.new(); rim_.width = 160; rim_.height = 90; rim_.fill = GradientTexture2D.FILL_RADIAL; rim_.fill_from = Vector2(0.5, 0.5); rim_.fill_to = Vector2(1.12, 0.5)
 		var g := Gradient.new(); g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color.WHITE); g.set_offset(0, 0.55); g.set_offset(1, 1.0); g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC; rim_.gradient = g
@@ -455,6 +461,7 @@ func _top() -> void:
 	elif m.busy >= 0: s = "Taking the altar" if m.busy == f.team else "They are taking the altar"
 	elif siege and m.open: s = ("Attack %s" if ours else "Defend %s") % m.arena.point_name(m.point).replace("The ", "the ")
 	if siege and m.open and not m.overtime: var left := ceili(m.unlock); txt(Vector2(c.x, 146), "%d:%02d" % [left / 60, left % 60], 24, Color(1, 0.6, 0.4) if left <= 30 else Look.CREAM, 1)
+	if s and cries.any(func(n): return is_instance_valid(n[0]) and n[0] == f and t - n[1] < 1.7): s = ""   # the name of my ultimate stands here for a moment
 	if s: txt(Vector2(c.x, 118), s, 22, Color(1, 0.8, 0.35) if m.overtime or m.busy == 2 else Look.CREAM, 1)
 	if m.overtime:
 		draw_rect(Rect2(c.x - 100, 126, 200, 5), Color(0, 0, 0, 0.6)); draw_rect(Rect2(c.x - 100, 126, 200 * m.fuse / Match.FUSE, 5), Color(1, 0.7, 0.25))
@@ -500,12 +507,12 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 		if who == f:
 			if age > 1.7 or not f.alive: continue
 			var land := clampf(age / 0.16, 0, 1); var a := clampf((1.7 - age) / 0.4, 0, 1); var tint: Color = f.d.color.lightened(0.25)
-			var c := Vector2(size.x * 0.5, size.y * 0.25); var r := lerpf(120.0, 40.0, land * land); var w := Look.bold.get_string_size(n[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
-			var half := (w * 0.5 + 60.0) * clampf(age / 0.22, 0, 1)
-			draw_colored_polygon(PackedVector2Array([c + Vector2(-half - 18, 92), c + Vector2(half, 92), c + Vector2(half + 18, 40), c + Vector2(-half, 40)]), Color(0.05, 0.05, 0.09, 0.62 * a))
-			draw_line(c + Vector2(-half - 18, 93), c + Vector2(half, 93), Color(tint, a), 3.0)
-			Icons.draw(self, n[3], "q", c + Vector2(2, 2), r, Color(0, 0, 0, 0.6 * a * land)); Icons.draw(self, n[3], "q", c, r, Color(tint, a * land))
-			if age > 0.1: txt(c + Vector2(0, 81), n[2], 44, Color(1, 0.96, 0.86, a), 1)
+			var w := Look.bold.get_string_size(n[2], HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x; var c := Vector2(size.x * 0.5, 128); var r := lerpf(90.0, 27.0, land * land)   # up under the score, so it never hides what I aim at
+			var half := (w * 0.5 + 58.0) * clampf(age / 0.22, 0, 1)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-half - 14, 22), c + Vector2(half, 22), c + Vector2(half + 14, -22), c + Vector2(-half, -22)]), Color(0.05, 0.05, 0.09, 0.7 * a))
+			draw_line(c + Vector2(-half - 14, 23), c + Vector2(half, 23), Color(tint, a), 3.0)
+			var ic := c + Vector2(-w * 0.5 - 14, 0); Icons.draw(self, n[3], "q", ic + Vector2(2, 2), r, Color(0, 0, 0, 0.6 * a * land)); Icons.draw(self, n[3], "q", ic, r, Color(tint, a * land))
+			if age > 0.1: txt(c + Vector2(22, 11), n[2], 32, Color(1, 0.96, 0.86, a), 1)
 			continue
 		if age > 2.8: continue
 		var foe: bool = who.team != f.team; var a := clampf((2.8 - age) / 0.4, 0, 1); var tint := side(who.team).lightened(0.1); var size_ := 27 if foe else 21
@@ -517,14 +524,14 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 	var left: float = f.vars.get("ult_t", 0.0)
 	if left <= 0.05 or not f.alive: ult_most = 0.0; return
 	ult_most = maxf(ult_most, left)
-	var e: Color = f.d.color; var k := 0.30 + 0.08 * sin(t * 7.0)   # a glow at the edges of the view for as long as it runs
-	_rim(Color(e, k * 1.5))
+	var e: Color = f.d.color; var k := 0.42 + 0.06 * sin(t * 5.0)   # a glow at the edges of the view for as long as it runs
+	_rim(Color(e, k), true)
 	if ult_most > 1.5:
 		var o := Vector2(size.x * 0.5, size.y - 74); draw_circle(o, 38, Color(0.08, 0.09, 0.14, 0.9)); draw_arc(o, 36, -PI * 0.5, -PI * 0.5 + TAU * left / ult_most, 48, e.lightened(0.3), 8); txt(o + Vector2(0, 9), str(ceili(left)), 28, Look.CREAM, 1)
 
 func _notes() -> void:
 	var y := 200.0 + 48.0 * cries.filter(func(n): return is_instance_valid(n[0]) and n[0] != f and t - n[1] < 2.8).size()
-	if cries.any(func(n): return is_instance_valid(n[0]) and n[0] == f and t - n[1] < 1.7): y = maxf(y, size.y * 0.25 + 132.0)   # below the name of my own ultimate
+	if cries.any(func(n): return is_instance_valid(n[0]) and n[0] == f and t - n[1] < 1.7): y = maxf(y, 206.0)   # below the name of my own ultimate
 	for n in notes:
 		var a := clampf(4.0 - (t - n[2]), 0, 1)
 		if a <= 0.0: continue

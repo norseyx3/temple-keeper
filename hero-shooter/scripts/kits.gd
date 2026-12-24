@@ -554,7 +554,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				for t in m.fighters:
 					if not z.inside(t): continue
 					if t.team == f.team: t.heal(17.0, f)
-					else: t.give("wither", 0.5); t.hurt(15.0, f, {"from": z.global_position}), [["dome", 8.0], ["vapour", 8.0, Color(0.45, 0.6, 0.3), 4.0]])
+					else: t.give("wither", 0.5); t.hurt(15.0, f, {"from": z.global_position}), [["dome", 8.0], ["lava", 8.0, Color(0.5, 0.9, 0.4)], ["vapour", 8.0, Color(0.45, 0.6, 0.3), 4.0]])
 	return true
 
 # ---------------------------------------------------------------- things that go on
