@@ -18,7 +18,7 @@ KIND=[   # the first that fits a name wins
     ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
 ]
 HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}
-AS={"medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
+AS={"medusa.hips":"scale","medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
 FIRMS={"flame":.6,"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
 HEM={   # woven borders, one for each part of the world: a small stitch pattern that repeats along the band
     "key":["111111.","1.....1","1.111.1","1.1.1.1","1.1...1","1.11111","1......"],"steps":["...1...","..111..",".11.11.","11...11","1..1..1","..111..",".11111."],"bars":["11.11.1","11.11.1","11.11.1",".......","1111111",".......","11.11.1"],

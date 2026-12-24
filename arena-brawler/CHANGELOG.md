@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.67.0 (2026-12-24 20:28 UTC): Small faults mended
+- Loki, Xochipilli, Lilith and Itzpapalotl lose their big painted mouths and get the small one everybody has. Itzpapalotl's eyes sit inside their dark rings.
+- Raijin's face is no longer hidden behind tusks and a jaw, and the plate over the bare chest is gone.
+- Medusa's lower body is scaled and rests on round coils instead of a box. Tiamat's coils are round too.
+- Layered wings (Itzpapalotl, Ishtar, Uriel, Lilith, Caer Ibormeith) show their pattern from behind, which is the side you mostly see.
+- Ishtar's horn no longer has a thin spike in it. Uriel's belt fits too.
+
 ## v0.66.0 (2026-12-24 20:11 UTC): Belts that fit
 - Belts and sashes hug the waist, and skirts start underneath them. They used to stick out like swim rings, most of all on slender champions.
 

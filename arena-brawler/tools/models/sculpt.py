@@ -203,12 +203,37 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
+DROP={"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
+LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
 def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
     V=[np.array(v,float)*16 for v in V]
     if me=="ne_zha" and name=="torso":   # hips, down to the legs
         lo=min(v[1] for v in V);V=[v-[0,2.1*(v[1]<lo+.3),0] for v in V]
     if me=="skadi" and name=="braid":V=[v+[1.0,0,.2] for v in V]   # beside the face, not over an eye
+    if me=="raijin" and name.startswith("tusk"):   # two small fangs, at the corners of the mouth
+        x0=.7 if "right" in name else -.7;V=[np.array([x0*.6+(v[0]-x0)*.62,.36+(v[1]-.6)*.5,v[2]+.32]) for v in V]
+    if me=="itzpapalotl" and name.startswith("socket"):   # a dark ring on the bone, with the eye inside it
+        c=sum(V)/len(V);V=[np.array([c[0]+(v[0]-c[0])*1.12,c[1]+(v[1]-c[1])*1.12,max(v[2],-1.47)]) for v in V]
+    if me=="medusa" and name=="hips":   # widens from the waist down to the coils
+        V=[v*[1,1,.92] if v[1]>0 else np.array([v[0]*1.12,v[1]-.4,v[2]*1.12]) for v in V]
+    if me=="medusa" and name.startswith("coil"):   # wide enough to rest on
+        k={"coil_1":1.42,"coil_2":1.25}.get(name,1.1);V=[v*[k,1,k] for v in V]
+    if me=="loki" and name=="fur":V=[v*[1,1,1.12]-[0,.3,.1] for v in V]   # off the mouth
+    if me=="raijin" and name=="brow":V=[np.array([v[0],1.9+(v[1]-1.9)*.6-.25,v[2]]) for v in V]   # over the eyes, not up in the hair
+    if me in LAYERED:   # players see champions from behind: the inner layers of a wing come out on both faces of it
+        k=re.match(r"(?:wing_(?:right|left)_|)(back|mid|near|heart|mark|spot2?)(?:_right|_left|)$",name)
+        if k and not (k[1]=="back" and me!="itzpapalotl"):
+            out={"back":1.05,"mid":1.1,"near":1.4,"heart":1.4,"mark":1.35}.get(k[1],1.5);z1=max(v[2] for v in V);V=[np.array([v[0],v[1],out if v[2]>z1-.1 else v[2]]) for v in V]
     return [v/16 for v in V]
+def twins(boxes):   # a horn whose sides were read wrongly is given the sides of the one across from it
+    by={n.get("name"):k for k,(n,*_) in enumerate(boxes)}
+    for a,k in by.items():
+        if "right" not in a or a.replace("right","left") not in by:continue
+        q=by[a.replace("right","left")];A,B=boxes[k],boxes[q]
+        if len(A[2])!=len(B[2]) or len(A[3])==len(B[3]):continue
+        bad,good=(A,B) if len(A[3])>len(B[3]) else (B,A);P=np.array(bad[2]);to=[int(np.argmin(((P-np.array(v)*[-1,1,1])**2).sum(1))) for v in good[2]]
+        if len(set(to))<len(to):continue
+        bad[3][:]=[([to[i] for i in reversed(f)],list(reversed(u))) for f,u in good[3]];print("  sides of",a,"taken from its twin")
 INWARD={"eitri":.84}   # arms that hang too far from a round body
 STRIP=8           # rows added under the paint for the eyes: dark, white, spark, iris, pupil
 def irises():     # each champion's own colour, for their eyes
@@ -241,7 +266,7 @@ def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and gi
         for k in r:im.putpixel((int(lo[0]+c),int(lo[1]+k)),im.getpixel((int(lo[0]+side),int(lo[1]+k))))
         x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
-PLACE={"tuer_shen":(.05,.134),"xochipilli":(.043,.1),"loki":(.041,.104),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
+PLACE={"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
 MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115)}   # a face laid over the head hides the painted dots: where the eyes go on it
 def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangles of both eyes, layer over layer
     P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2
@@ -258,7 +283,7 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
                 I+=[b,b+1+(k+1)%16,b+1+k]
                 if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
     N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
-NOMOUTH="ah_puch asag baba_yaga camazotz charon hecate horus hun_batz itzpapalotl khepri lilith polyphemus quetzalcoatl ra raijin set thoth tiamat tuer_shen wukong xiuhtecuhtli xochipilli fafnir dummy".split()   # a beak, a mask, a snout or a mouth of their own
+NOMOUTH="ah_puch asag baba_yaga camazotz charon hecate horus hun_batz khepri polyphemus quetzalcoatl ra set thoth tiamat tuer_shen wukong xiuhtecuhtli fafnir dummy".split()   # a beak, a mask, a snout or a mouth of their own
 NOBROW="achilles mephisto raijin polyphemus asag ah_puch camazotz charon horus hun_batz khepri quetzalcoatl ra set thoth tiamat tuer_shen wukong fafnir dummy itzpapalotl".split()
 def features(at,px,tall,front,H,who,soft):   # eyebrows and a small mouth, drawn on the one simple face that everybody shares; the brows are each champion's own
     P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2;ey=sum(e[1] for e in at)/len(at);low=front[:,1].min();v=zlib.crc32(who.encode());thick=(.13 if soft else .19)+.05*(v%5)/4;tilt=(-.1-.12*(v//5%4)/3) if soft else .06+.18*(v//5%5)/4;arch=.12+.16*(v//25%4)/3
@@ -292,6 +317,8 @@ SOFTEN=.6
 def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls
     lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h
     if BALL.match(name):return c+h*p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None]
+    if name.startswith("coil_"):   # a snake's own body: round from above, and thickest half way up
+        q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);most=np.maximum(np.maximum(np.abs(q[:,0]),np.abs(q[:,1]))/np.maximum(r,1e-6),1e-6);p=p.copy();p[:,[0,2]]=q*most[:,None]*np.where(r>.5,np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1))/np.maximum(np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1)).max(),1e-6),1)[:,None];return c+h*p
     if DISC.match(name):
         t=int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);far=np.array([r[np.abs((a-b+np.pi)%(2*np.pi)-np.pi)<.12].max() for b in a]);p=p.copy();p[:,k]=q/np.maximum(far,1e-6)[:,None];return c+h*p
     if len(P0)<=8 and min(h[0],h[2])>.034 and max(h[0],h[2])<2.3*min(h[0],h[2]):   # bodies, limbs, heads and what goes round them: seen from above, half way from a box to a barrel
@@ -317,9 +344,11 @@ def go(src,dst):
         if n.get("name")=="weapon" and me in BARE:
             for c in n.get("children",[]):j["nodes"][c].pop("mesh",None)
     for i,n in enumerate(j["nodes"]):
+        if n.get("name","")[:-2] in DROP.get(me,()):n.pop("mesh",None)
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);V=mend(me,n.get("name","")[:-2],V)
         faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7,me)))
+    twins(boxes)
     def dye(names,front=False):   # the colour most of the named part has
         for n,o,V,F,pt in boxes:
             if not re.match(names,n.get("name","")):continue
