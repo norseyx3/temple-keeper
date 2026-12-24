@@ -62,7 +62,7 @@ func _ready() -> void:
 				for k in int(a[1]): s.hit_orb(s.bodies[0], 14.0); await wait(4)
 				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
 			"down":   # down:hero : fallen, watching a friend
-				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
+				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); main.hud.notice("Your side took the ambrosia", View.KIN); main.hud.notice("Cooldowns and energy are off", Look.CREAM); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
 			"stands":   # stands:map:cheer : the people who watch
 				Settings.map = a[1]; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var ar: ArenaView = main.view.arena; var m := ar.crowd.multimesh; var far := Vector3.ZERO
 				for k in m.instance_count: if m.get_instance_transform(k).origin.z < far.z and absf(m.get_instance_transform(k).origin.x) < 9.0: far = m.get_instance_transform(k).origin

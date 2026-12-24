@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.48.0 (2026-12-24 14:56 UTC): Rounder
+- All 60 champions are rounder: heads, bodies, arms, legs and robes are closer to barrels than to boxes, which shows most from the game's own camera.
+- What is round in life is round now: suns, moons, Raijin's drums, lanterns, goggles, Zurvan's beads, the cyclops's eye.
+- The last pixel specks are gone from their paint, so robes, wings and stone skin have clean colours. Bands and stripes stay.
+- News such as "Your side took the ambrosia" comes on a small plate instead of loose letters.
+
 ## v0.47.0 (2026-12-24 14:30 UTC): Through a friend's eyes
 - When you fall, the ability bar makes way for a plate that says who felled you and with what, and which friend you are watching. Click (or press any ability) to watch the next one, online too.
 - Names, health bars and the words over heads make room for one another in a crowd, words included.

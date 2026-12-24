@@ -213,7 +213,9 @@ func _feed() -> void:
 		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), not x.has("back")); if x.has("back"): soft(Rect2(r.position + Vector2(116, 2), Vector2(40, 40)), Color(0.45, 1, 0.5, a), false, 3)   # up again, not down
 		soft(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
 	y = 96.0
-	for x in says: txt(Vector2(size.x * 0.5, y), x.text, 20, Color(x.col.lightened(0.35), clampf(x.t, 0, 1))); y += 26
+	for x in says:
+		var a := clampf(x.t, 0, 1) * clampf((2.6 - x.t) * 8.0, 0, 1); var w := Look.bold.get_string_size(x.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 40.0; var r := Rect2(size.x * 0.5 - w * 0.5, y - 14 + 8.0 * (1.0 - a), w, 32)
+		soft(r, Color(0.06, 0.07, 0.11, 0.8 * a)); soft(Rect2(r.position, Vector2(4, 32)), Color(x.col, a)); txt(r.get_center() + Vector2(2, 7), x.text, 19, Color(x.col.lightened(0.45), a), 0, Look.bold, false); y += 38
 
 func _words() -> void:
 	if word_t > 0.0 and sim.state != Sim.BOON:

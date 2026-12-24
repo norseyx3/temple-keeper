@@ -70,9 +70,35 @@ def smooth(V,F,S):   # one round
             a,b,z=f[k],f[(k+1)%n],f[k-1]
             out.append(([a,ei[(min(a,b),max(a,b))],c,ei[(min(z,a),max(z,a))]],[u[k],(u[k]+u[(k+1)%n])/2,uc,(u[k-1]+u[k])/2]))
     return W,out,T
-def calm(im):   # flat colours again: neighbours that differ only by grit become one patch
-    a=np.array(im.convert("RGBA")).astype(int);h,w=a.shape[:2];done=np.zeros((h,w),bool);o=a.copy()
+def grit(a,face):   # one side of a box at a time: patches with ragged edges are grit and go into the paint around them; bands, blocks and dark dots stay
+    y0,y1,x0,x1=face;c=a[y0:y1,x0:x1,:3].astype(float);h,w=c.shape[:2];mark=-np.ones((h,w),int);S=[];M=[]
     for y in range(h):
+        for x in range(w):
+            if mark[y,x]>=0:continue
+            n=len(S);st=[(y,x)];mark[y,x]=n;got=[]
+            while st:
+                p,q=st.pop();got.append((p,q))
+                for s,t in((p+1,q),(p-1,q),(p,q+1),(p,q-1)):
+                    if 0<=s<h and 0<=t<w and mark[s,t]<0 and np.abs(c[s,t]-c[y,x]).max()<14:mark[s,t]=n;st.append((s,t))
+            S.append(len(got));M.append(np.mean([c[g] for g in got],0))
+    while len(set(mark.ravel()))>1:
+        edge={}
+        for A,B in((mark[1:],mark[:-1]),(mark[:,1:],mark[:,:-1])):
+            for p,q in zip(A[A!=B],B[A!=B]):e=(min(p,q),max(p,q));edge[e]=edge.get(e,0)+1
+        best=None
+        for (p,q),n in edge.items():
+            if S[p]>S[q]:p,q=q,p
+            d=np.abs(M[p]-M[q]).max();ys,xs=np.nonzero(mark==p);tall,wide=np.ptp(ys)+1,np.ptp(xs)+1
+            neat=S[p]==tall*wide and(tall==h or wide==w or min(tall,wide)>2);dot=M[p].max()<60 and S[p]<=6
+            if d<(18 if neat or dot else 60)and(best is None or(S[p],d)<best[:2]):best=(S[p],d,p,q)
+        if best is None:break
+        _,_,p,q=best;M[q]=(M[q]*S[q]+M[p]*S[p])/(S[p]+S[q]);S[q]+=S[p];mark[mark==p]=q
+    a[y0:y1,x0:x1,:3]=np.array(M)[mark]
+def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
+    o=np.array(im.convert("RGBA")).astype(int);h,w=o.shape[:2]
+    for f in sorted(faces):grit(o,f)
+    a=o.copy();done=np.zeros((h,w),bool)
+    for y in range(h):   # then sides that differ by a breath become one
         for x in range(w):
             if done[y,x] or a[y,x,3]<20:continue
             seed=a[y,x,:3];st=[(y,x)];done[y,x]=True;got=[]
@@ -81,7 +107,7 @@ def calm(im):   # flat colours again: neighbours that differ only by grit become
                 for s,t in((p+1,q),(p-1,q),(p,q+1),(p,q-1)):
                     if 0<=s<h and 0<=t<w and not done[s,t] and a[s,t,3]>=20 and abs(a[s,t,:3]-a[p,q,:3]).max()<26 and abs(a[s,t,:3]-seed).max()<34:done[s,t]=True;st.append((s,t))
             ys,xs=zip(*got);o[list(ys),list(xs),:3]=a[list(ys),list(xs),:3].mean(0)
-    c=o[...,:3]/255.;g=c@[.3,.59,.11];c=g[...,None]+(c-g[...,None])*VIVID;c=np.clip(c,0,1)**.88;o[...,:3]=(c*255).round()   # a little richer and lighter than the old pixel paint, to stand out from the ground
+    c=o[...,:3]/255.;g=c@[.3,.59,.11];c=g[...,None]+(c-g[...,None])*VIVID;c=np.clip(c,0,1)**.88;o[...,:3]=(c*255).round()
     return Image.fromarray(o.astype("uint8"),"RGBA").resize((w*4,h*4),0)
 RAYS=[]
 for i in range(20):   # even over the half sphere, more of them near the normal
@@ -138,6 +164,24 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
                 I+=[b,b+1+(k+1)%16,b+1+k]
                 if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
     N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
+def sides(F,size):   # where on the sheet each side of a box is painted
+    out=set()
+    for _,u in F:
+        u=np.array(u)*size;x0,y0=np.floor(u.min(0)+.02).astype(int);x1,y1=np.ceil(u.max(0)-.02).astype(int)
+        if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
+    return out
+BALL=re.compile(r"^(orb|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+)$")
+DISC=re.compile(r"^(sun|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|mark_\d+|spot_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
+SOFTEN=.6
+def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls
+    lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h
+    if BALL.match(name):return c+h*p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None]
+    if DISC.match(name):
+        t=int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);far=np.array([r[np.abs((a-b+np.pi)%(2*np.pi)-np.pi)<.12].max() for b in a]);p=p.copy();p[:,k]=q/np.maximum(far,1e-6)[:,None];return c+h*p
+    if len(P0)<=8 and min(h[0],h[2])>.034 and max(h[0],h[2])<2.3*min(h[0],h[2]):   # bodies, limbs, heads and what goes round them: seen from above, half way from a box to a barrel
+        q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
+        t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
+    return V
 def go(src,dst):
     j,B=read(src);par={}
     for i,n in enumerate(j["nodes"]):
@@ -146,19 +190,19 @@ def go(src,dst):
         o=np.zeros(3)
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
-    parts=[];tris=[];look={};raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=raw.size[1]*4
+    parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=raw.size[1]*4
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int)
-        tris.append((P[I.reshape(-1,3)]+o));V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);S=firm(V,F);lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max();box=(V,F)
+        tris.append((P[I.reshape(-1,3)]+o));V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);S=firm(V,F);faces.update(sides(F,raw.size));lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max();box=(V,F)
         for _ in range(LEVELS if big>.3 else 2):V,F,S=smooth(V,F,S)
-        V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2
+        V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(j['meshes'][n['mesh']]['name'],V,box[0])
         parts.append((n["mesh"],o,V,F))
         me=os.path.basename(src)[:-4]
         if n.get("name")=="head_m":look[n["mesh"]]=eyes(box[0],None,box[1],V,raw)
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
-    im=calm(raw);full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.62
+    im=calm(raw,faces);full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.62
     for k,q in enumerate([(.07,.05,.09),(.97,.96,.94),(1,1,1),c,(.05,.04,.07)]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
     im=full
     def add(a,ty,ct,mm=False):
