@@ -346,8 +346,8 @@ func _run() -> void:
 		for yy2 in range(0, 2):
 			for xx2 in range(-1, 6):
 				main.map.set_tile(row2 + Vector2i(xx2, yy2), Tiles.CLAIMED)
-		for k in [Enemy.Kind.RAIDER, Enemy.Kind.PRIEST, Enemy.Kind.HARPOONER, Enemy.Kind.DIGGER, Enemy.Kind.BREAKER, Enemy.Kind.RIDER, Enemy.Kind.WYRM, Enemy.Kind.SIREN]:
-			var u2: Node3D = main.spawn_enemy(k, row2 + Vector2i(i2 % 4, i2 / 4), true)
+		for k in [Enemy.Kind.RAIDER, Enemy.Kind.PRIEST, Enemy.Kind.HARPOONER, Enemy.Kind.DIGGER, Enemy.Kind.BREAKER, Enemy.Kind.RIDER, Enemy.Kind.WYRM, Enemy.Kind.SIREN, Enemy.Kind.MINOTAUR]:
+			var u2: Node3D = main.spawn_enemy(k, row2 + Vector2i(i2 % 5, i2 / 5), true)
 			u2.set_process(false)
 			u2.rotation.y = 0.0
 			i2 += 1

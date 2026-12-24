@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.357: A Minotaur model (iteration)
+- The Minotaur in its buried lair has a model now instead of code-built shapes: the Cyclops's heavy body with a bull's head, horns and a double axe, using the Cyclops's animations. It's a placeholder listed in PLACEHOLDERS.md, and the source is in zeus_base_models/painted/minotaur.bbmodel. Every unit in the game now has a model.
+
 ## v0.4.356: Warnings stay on screen (iteration)
 - When lots happens at once, warnings (raids, attacks, Zeus falling) stay on screen and the oldest ordinary message goes first. Before, a burst of "A Tide Raider is down" or level-ups could push "Your Throne is under attack!" off within a second. Everything is still in the message history.
 
