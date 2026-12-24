@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.18.1"
+const VERSION := "0.19.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -160,8 +160,7 @@ func _free(t: int, h: String) -> String:   # my champion, or another when someon
 
 func select() -> void:
 	var c := blank(0.9); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
-	all.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font))
-	var mid := row(30); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); var right := Look.panel(20); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
+	var mid := row(30); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); left.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font)); var right := Look.panel(20); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
 	var tiles := {}
 	var refresh := func():
 		for h in tiles: Look.style(tiles[h], h == pick)
@@ -191,14 +190,15 @@ func turner(items: Array, key: String) -> Button:   # one button that steps thro
 	var b := Look.button(items[at[0]][0], func(): pass, 19, 130); b.pressed.connect(func(): at[0] = (at[0] + 1) % items.size(); b.text = items[at[0]][0]; Settings.new().set(key, items[at[0]][1])); return b
 
 func sheet(h: String) -> Control:   # a champion's page: who they are and what they do
-	var d: Dictionary = Heroes.DATA[h]; var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; var v := column(7); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(v)
-	v.add_child(Look.label(d.name, 36, d.color.lightened(0.2), Look.title_font)); v.add_child(Look.label("%s  ·  %s  ·  %s  ·  %d health" % [d.title, d.from, d.role, d.hp], 18, Look.GOLD))
-	var ab := Look.label(d.about, 18, Look.CREAM); ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(ab)
+	var d: Dictionary = Heroes.DATA[h]; var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; var v := column(4); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(v)
+	var top := row(10); v.add_child(top); var says := column(7); says.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(says); top.add_child(Stage.new(h, 210, 190))
+	says.add_child(Look.label(d.name, 36, d.color.lightened(0.2), Look.title_font)); var line := Look.label("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD); line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(line)
+	var ab := Look.label(d.about, 17, Look.CREAM); ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(ab)
 	if d.has("passive"): var p := Look.label(d.passive, 17, Look.DIM); p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(p)
 	for s in Body.SLOTS:
 		var a: Dictionary = d[s]; var r := row(14); v.add_child(r); var ic := Control.new(); ic.custom_minimum_size = Vector2(44, 44); ic.draw.connect(func(): Icons.tile(ic, h, s, Vector2(22, 24), 22)); r.add_child(ic)
-		var t := column(0); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(t); var hd := row(10); t.add_child(hd); hd.add_child(Look.label(a.name, 18, Look.CREAM, Look.bold)); hd.add_child(Look.label("[%s]" % Settings.key_name(s), 16, Look.GOLD, Look.bold)); hd.add_child(Look.label(Heroes.facts(a), 14, Look.DIM))
-		var tx := Look.label(a.text, 16, Color(0.82, 0.82, 0.78)); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.add_child(tx)
+		var t := column(0); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(t); var hd := row(10); t.add_child(hd); hd.add_child(Look.label(a.name, 18, Look.CREAM, Look.bold)); hd.add_child(Look.label("[%s]" % Settings.key_name(s), 16, Look.GOLD, Look.bold)); var fa := Look.label(Heroes.facts(a), 14, Look.DIM); fa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; fa.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hd.add_child(fa)
+		var tx := Look.label(a.text, 15, Color(0.82, 0.82, 0.78)); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.add_child(tx)
 	return sc
 
 const HOW := [

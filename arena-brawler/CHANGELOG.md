@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.19.0 (2026-12-24 06:00 UTC): Everyone Walks Differently
+- All 60 champions carry themselves in their own way. Tu'er Shen hops with both feet, Asag and Polyphemus stamp, Skadi skates on her skis, Xochipilli never stops dancing, Thoth wades and nods like an ibis, Charon and Sequana rock in their boats, Itzpapalotl flutters, Lilith and Uriel barely touch the floor.
+- Wings beat and tails swing all the time, each at its own speed.
+- Small, short-lived traces on the floor behind many champions: snow, petals, embers, ripples, coins. A hidden foe leaves none.
+- The champion page shows the champion in 3D: standing, walking and showing their main attack. The page no longer runs off the right side of the screen, and the whole kit fits for nearly everyone.
+- A one-second cooldown is no longer listed on abilities that cost energy.
+- Balance over some 180 bot matches: Calliope, Geshtinanna, Arachne, Thelxi, Baba Yaga, Patroclus and Asag up. Barbatos, Camazotz, Ah Puch, Persephone, Khepri, Tiamat, Pythia and Poseidon down.
+
 ## v0.18.1 (2026-12-24 05:44 UTC): A to Z
 - The practice range lists all champions from A to Z. The champion page and the lobby are A to Z within each role.
 

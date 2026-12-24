@@ -19,7 +19,7 @@ signal acted(kind: String, secs: float, hit_at: float)
 static var EASE: Curve = _ease()
 var who: Fighter
 var joints: Array[Node3D] = []
-var seen: Array[Quaternion] = []
+var seen: Array[Quaternion] = []; var rest: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
 var fresh := true                # take the first pose as it is
@@ -28,6 +28,7 @@ var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
 var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 0.0; var draw := 0.0; var guard := 0.0; var busy := 0.0
 var spin := 0.0; var dance := 0.0; var fall := 0.0
 var backwards := false; var stepping := false; var was_air := false
+var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
 var habit_t := randf_range(2.0, 6.0)
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
@@ -71,11 +72,11 @@ func _build_tree() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # posed every frame here, so nothing may smooth it a second time
 	joints = []; seen = []
 	for n: Node3D in root.find_children("*", "Node3D", true, false):
-		if not n is MeshInstance3D: joints.append(n); seen.append(n.quaternion)
+		if not n is MeshInstance3D: joints.append(n); seen.append(n.quaternion); rest.append(n.quaternion)
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
 	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false)
 	legs = root.find_child("leg_right", true, false) != null
-	full = root.scale
+	full = root.scale; gait = Gait.new(hero, root)
 	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
 	var bt := AnimationNodeBlendTree.new()
 	for c in ["idle", "walk", "jump", "habit", "attack", "cast", "melee"]:   # art without the newer clips borrows the nearest one
@@ -149,7 +150,7 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.render_priority = 5 if on else 0
 
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
-	acted.emit(kind, secs, hit_at)
+	acted.emit(kind, secs, hit_at); busy_blow = secs
 	if dead or Fx.off: return
 	var len := ap.get_animation((tree.tree_root.get_node(kind) as AnimationNodeAnimation).animation).length
 	tree.set("parameters/rate_%s/scale" % kind, len / maxf(secs, 0.05))
@@ -195,7 +196,7 @@ func _process(dt: float) -> void:
 			if absf(off) < 0.08: stepping = false
 		feet = rotation.y - clampf(wrapf(rotation.y - feet, -PI, PI), -1.1, 1.1)
 	hips = lerpf(hips, (heading if legs else heading * 0.35) + wrapf(feet - rotation.y, -PI, PI), soft.call(11.0))
-	walk = lerpf(walk, go, soft.call(11.0)); pace = lerpf(pace, clampf(v / 4.2, 0.75, 2.2) * (-1.0 if backwards else 1.0), soft.call(10.0))
+	walk = lerpf(walk, go, soft.call(11.0)); pace = lerpf(pace, clampf(v / 4.2, 0.75, 2.2) * float(gait.g.pace) * (-1.0 if backwards else 1.0), soft.call(10.0))
 	tree.set("parameters/move/blend_amount", walk); tree.set("parameters/pace/scale", pace); tree.set("parameters/air/blend_amount", aloft)
 	# --- a habit, now and then, when nothing is happening
 	if v > 0.3 or not f.grounded or asleep or f.fire_cd > 0.0 or f.reloading > 0.0:
@@ -204,6 +205,7 @@ func _process(dt: float) -> void:
 		habit_t -= dt
 		if habit_t <= 0.0 and habit_t + dt > 0.0 and clip("habit"): tree.set("parameters/rate_habit/scale", 1.0); tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		if habit_t < -4.0: habit_t = randf_range(4.0, 9.0)
+	for i in joints.size(): joints[i].quaternion = rest[i]   # a joint no clip moves must not gather yesterday's turns
 	tree.advance(dt)
 	# --- the last pose chases the new one, so no change of clip can ever snap
 	var q := soft.call(34.0) as float
@@ -233,7 +235,9 @@ func _process(dt: float) -> void:
 	lean = lean.lerp(to, soft.call(9.0))
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
-	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin)
+	busy_blow = maxf(0.0, busy_blow - dt); gait.lay(self, dt, walk if not asleep else 0.0, aloft)
+	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
+	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
 	var sq := clampf(bump.x[2], -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if flash_t > 0.0:

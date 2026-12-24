@@ -23,13 +23,15 @@ var ground: MeshInstance3D
 var told := ""; var col_ := Color.WHITE
 var foe := false
 var was_alive := true
+var wake: CPUParticles3D        # what they leave behind them on the floor
 
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	b = body; view = v; match_ = v; d = {"fire": {"reload": 1.0}}
 	model = FighterModel.new(); add_child(model); model.friendly = kin
-	model.chain = Chains.OF.get(b.hero, []) if b.d.model == Heroes.DATA[b.hero].model else []; model.setup(b.d.model, b.d.h * BIG, b.d.top / 16.0); model.set_rim(col); model.rim.set_shader_parameter("w", 0.024 if kin else 0.034)
+	model.hero = b.hero; model.chain = Chains.OF.get(b.hero, []) if b.d.model == Heroes.DATA[b.hero].model else []; model.setup(b.d.model, b.d.h * BIG, b.d.top / 16.0); model.set_rim(col); model.rim.set_shader_parameter("w", 0.024 if kin else 0.034)
 	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin; col_ = col
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
+	wake = Gait.wake(b.hero); if wake: add_child(wake)
 	model.animate(self, 0.0)
 
 func _tell() -> void:
@@ -57,6 +59,7 @@ func _tell() -> void:
 static func yaw_of(v: Vector2) -> float: return atan2(-v.x, -v.y)
 func has(n: String) -> bool: return b.has(n)
 func facing() -> Vector3: return Vector3(b.face.x, 0, b.face.y)
+func facing_yaw() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
 func chest() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.55
 func head_pos() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.9
 
@@ -71,6 +74,7 @@ func follow(k: float, dt: float) -> void:
 	marks.position.y = 0.06 - height; _tell()
 	cmd.yaw = yaw_of(b.face)
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO
+	if wake: wake.emitting = grounded and b.alive and velocity.length() > 1.5 and not (foe and b.has("hide")); wake.position.y = 0.08 - height
 	fire_cd = 1.0 if b.cast else 0.0
 	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
 		var on := b.has(n)

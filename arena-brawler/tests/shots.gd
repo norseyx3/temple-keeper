@@ -8,7 +8,7 @@ func _ready() -> void:
 		var a := job.split(":")
 		match a[0]:
 			"title": main.title(); await run(4.0)
-			"select": main.leave(); main.pick = a[1]; main.select()
+			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 4)
 			"how": main.how()
 			"options": main.options(main.title)
 			"art": main.your_art()
@@ -47,6 +47,16 @@ func _ready() -> void:
 					if at_ >= n * 2: break
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_chain_%s.png" % [out, i, a[1]]); i += 1; continue
 			"faces": pass
+			"gait":   # gait:a,b,c : each champion on the move, seen from the side: six moments of a stride, then standing still
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var sim := Sim.new("olympus", 1); var fs := []
+				for k in hs.size():
+					var f := Fighter.new(); v.add_child(f); f.setup(sim.add(hs[k], 0), v, Color(0.4, 1, 0.5), true, true); fs.append(f); f.position = Vector3(0, -k * 3.4, 0)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(6, 1.2 - (hs.size() - 1) * 1.7 + 3.0, 12); c.look_at(Vector3(0, 1.2 - (hs.size() - 1) * 1.7, 0)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = hs.size() * 3.4; c.make_current()
+				var strip := Image.create(300 * 8, 900, false, Image.FORMAT_RGB8)
+				for k in 8:
+					for f in fs: f.cmd.yaw = -PI / 2; f.velocity = Vector3(5.2, 0, 0) if k < 6 else Vector3.ZERO
+					await wait(40 if k in [0, 6] else 25 if k == 7 else 7); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(650, 0, 300, 900), Vector2i(k * 300, 0))
+				strip.save_png("%s/%02d_gait.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"thrown":   # everything that is thrown or set down, side by side
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
 				for k in Art.SHOTS.size(): var x := Fx.shot(Art.SHOTS[k]); v.add_child(x); x.position = Vector3((k % 12 - 5.5) * 2.0, 3.6 - (k / 12) * 2.1, 0); x.rotation = Vector3(0.75, 0.6, 0)
