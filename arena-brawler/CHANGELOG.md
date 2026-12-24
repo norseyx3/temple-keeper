@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.41.0 (2026-12-24 13:23 UTC): Seats
+- "Round 1", the countdown, "Fight" and "Round won" stand on a dark ribbon near the top, clear of the champions. The end of a round also shows the score of the match.
+- The page for a game with friends has a seat for each player, with their champion's picture, and an outline of a helmet where a bot will play.
+- Champions' portraits and the four role signs are smooth at every size, with no pixel edges.
+
 ## v0.40.0 (2026-12-24 13:12 UTC): Pennants
 - Long pennants stand beside the arena stairs and move in the wind, each arena in its own colour.
 - Quetzalcoatl's serpent is a real feathered serpent now: a round winding body, a ruff and wings of coloured feathers.

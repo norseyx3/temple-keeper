@@ -207,7 +207,16 @@ func _feed() -> void:
 func _words() -> void:
 	if word_t > 0.0 and sim.state != Sim.BOON:
 		var a := clampf(word_t * 3.0, 0, 1); var k := 1.0 + maxf(0.0, word_t - word_all + 0.12) * 3.0
-		txt(Vector2(size.x * 0.5, size.y * 0.3), word, int(64 * k), Color(word_col, a), 0, Look.title_font)
+		var mid := Vector2(size.x * 0.5, size.y * 0.21); var open := clampf((word_all - word_t) * 7.0, 0.0, 1.0); open = 1.0 - (1.0 - open) * (1.0 - open); var small := word.length() < 6
+		var over := sim.state == Sim.OVER and not sim.practice; var wide := (210.0 if small else 520.0) * open; var tall := 52.0 if not over else 76.0; var at := mid + Vector2(0, -20.0 if not over else 4.0)
+		for s in [-1.0, 1.0]:   # a dark ribbon that fades out at both ends, so the word reads on any floor
+			var dark := Color(0.04, 0.05, 0.09, 0.74 * a); var none := Color(dark, 0.0); var line := Color(word_col, 0.7 * a)
+			draw_polygon([at + Vector2(0, -tall), at + Vector2(wide * s, -tall), at + Vector2(wide * s, tall), at + Vector2(0, tall)], [dark, none, none, dark])
+			for y: float in [-tall, tall]: draw_polygon([at + Vector2(0, y - 1.5), at + Vector2(wide * 0.8 * s, y - 0.5), at + Vector2(wide * 0.8 * s, y + 0.5), at + Vector2(0, y + 1.5)], [line, Color(line, 0.0), Color(line, 0.0), line])
+		txt(mid, word, int(64 * k), Color(word_col, a), 0, Look.title_font)
+		if over and me >= 0:   # how the match stands
+			var side := sim.bodies[me].team; var won: int = sim.score[side]; var lost: int = sim.score[1 - side]
+			txt(mid + Vector2(0, 52), "%d  to  %d" % [won, lost], 30, Color(Look.CREAM, a))
 	if ult:
 		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var x := 30.0 - slide if mine else size.x - 390.0 + slide; var y := size.y * 0.2
 		soft(Rect2(x, y, 360, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); soft(Rect2(x, y, 360, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60))

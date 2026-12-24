@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.40.0"
+const VERSION := "0.41.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -96,7 +96,7 @@ func friends(why := "") -> void:   # host a game or join one
 	if why: var w := Look.label(why, 18, Color(1, 0.65, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r1 := row(); v.add_child(r1); r1.add_child(Look.label("Your name", 19)); var who := _box(Settings.name, 220); who.max_length = 16; who.text_changed.connect(func(t): Settings.name = t); r1.add_child(who)
 	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var r3 := row(); v.add_child(r3); var h := Look.button("Host a game", _host, 24, 260); r3.add_child(h); first_focus(h)
-	if Net.online(): h.text = "Host on this network"; var o := Look.button("Host online", _host.bind(true), 24, 260); r3.add_child(o); r3.move_child(o, 0); first_focus(o)
+	if Net.online(): h.text = "Host on this network"; var o := Look.chief(Look.button("Host online", _host.bind(true), 24, 260)); r3.add_child(o); r3.move_child(o, 0); first_focus(o)
 	v.add_child(Look.label("Join a game", 22, Look.CREAM, Look.bold))
 	for a in net.found:
 		var f: Array = net.found[a]; v.add_child(Look.button("%s's game  ·  %d playing%s" % [f[0], f[1], "" if f[2] == VERSION else "  ·  version " + f[2]], func(): _join(a), 20, 460))
@@ -132,6 +132,13 @@ func _told(t: String) -> void:
 	if hud: hud.notice(t, Look.CREAM)
 	elif at_lobby: lobby()
 
+func _seat(hero: String, who: String, what: String, tint: Color, own: bool) -> Control:   # one place on a side: whose it is, and as whom
+	var p := PanelContainer.new(); var look := Look.box(Color(0.14, 0.17, 0.26) if hero else Color(0.09, 0.11, 0.16), Look.GOLD if own else tint.darkened(0.45), 2, 8); look.set_corner_radius_all(12); p.add_theme_stylebox_override("panel", look); p.custom_minimum_size = Vector2(190, 132)
+	var v := column(1); v.alignment = BoxContainer.ALIGNMENT_CENTER; p.add_child(v)
+	if hero: var f := TextureRect.new(); f.texture = Look.faces.get(hero); f.custom_minimum_size = Vector2(84, 84); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; f.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(f)
+	else: var g := Icons.sign_of("helm", 60, Color(0.38, 0.42, 0.54)); g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(g)
+	for x in [[who, 18, Look.CREAM, Look.bold], [what, 15, Look.DIM, null]]: var l := Look.label(x[0], x[1], x[2], x[3]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.clip_text = true; l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; l.custom_minimum_size.x = 144; v.add_child(l)
+	return p
 func lobby() -> void:   # who is on which side
 	if hud: leave()
 	backdrop(); Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -142,14 +149,14 @@ func lobby() -> void:   # who is on which side
 	if net.room or net.line or net.epic: _room_line(all)
 	var two := row(24); all.add_child(two)
 	for t in 2:
-		var p := Look.panel(18); p.custom_minimum_size = Vector2(500, 236); two.add_child(p); var v := column(8); p.add_child(v); v.add_child(Look.label(["First side", "Second side"][t], 22, [View.KIN, View.FOE][t].lightened(0.3), Look.bold))
-		var n := 0
+		var tint: Color = [View.KIN, View.FOE][t]; var p := PanelContainer.new(); var look := Look.box(Color(0.08, 0.1, 0.16, 0.94), tint.darkened(0.25), 2, 16); look.set_corner_radius_all(14); p.add_theme_stylebox_override("panel", look); p.custom_minimum_size = Vector2(560, 214); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL; two.add_child(p)
+		var v := column(10); p.add_child(v); var head := row(12); head.custom_minimum_size.y = 46; v.add_child(head); head.add_child(Look.label(["First side", "Second side"][t], 22, tint.lightened(0.3), Look.bold))
+		if i.team != t: var gap := Control.new(); gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(gap); head.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 17, 150))
+		var seats := row(12); v.add_child(seats); var n := 0
 		for q in net.people:
 			var x: Dictionary = net.people[q]
-			if x.team != t: continue
-			n += 1; var ro := row(12); v.add_child(ro); var f := TextureRect.new(); f.texture = Look.faces.get(x.hero); f.custom_minimum_size = Vector2(42, 42); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; ro.add_child(f); ro.add_child(Look.label(x.name + (" (you)" if q == mine else ""), 20, Look.CREAM, Look.bold)); ro.add_child(Look.label(Heroes.DATA[x.hero].name, 18, Look.DIM))
-		if n < u.size: v.add_child(Look.label("%d bot%s" % [u.size - n, "" if u.size - n == 1 else "s"], 18, Look.DIM))
-		if i.team != t: v.add_child(Look.button("Join this side", func(): net.ask(t, _free(t, i.hero)), 18, 180))
+			if x.team == t: n += 1; seats.add_child(_seat(x.hero, x.name, Heroes.DATA[x.hero].name, tint, q == mine))
+		for k in maxi(0, u.size - n): seats.add_child(_seat("", "Bot", ["Gentle", "Fair", "Fierce"][u.diff], tint, false))
 	all.add_child(Look.label("Your champion", 20, Look.CREAM, Look.bold)); var pics := HFlowContainer.new(); pics.custom_minimum_size.x = 20 * 68; pics.add_theme_constant_override("h_separation", 6); pics.add_theme_constant_override("v_separation", 6); all.add_child(pics)
 	for role in Heroes.ROLES: for h in Heroes.by_name(): if Heroes.DATA[h].role == role:
 		var b := _tile(h, 62); b.pressed.connect(func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h)); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h); if b.disabled: b.modulate = Color(1, 1, 1, 0.35)
@@ -164,7 +171,7 @@ func lobby() -> void:   # who is on which side
 	if note: all.add_child(Look.label(note, 18, Color(1, 0.75, 0.55)))
 	note = ""
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Leave", title, 22, 140)); foot.add_child(Look.button("Runes", func(): rune_page(lobby), 22, 140))
-	if hosting: var b := Look.button("Start the match", func(): net.start(), 26, 280); foot.add_child(b); first_focus(b)
+	if hosting: var b := Look.chief(Look.button("Start the match", func(): net.start(), 26, 280)); foot.add_child(b); first_focus(b)
 	elif net.running: foot.add_child(Look.button("Join the match under way", func(): net.enter(), 22, 320))
 	else: foot.add_child(Look.label("Waiting for the host to start", 20, Look.CREAM))
 	show_page(c); at_lobby = true

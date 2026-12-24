@@ -451,10 +451,9 @@ const ROLES := {"Tank": "1111.1111|1111.1111|1111.1111|.........|1111.1111|.111.
 static func role(ci: CanvasItem, what: String, at: Vector2, r: float, a := 1.0) -> void:   # a dark coin with the role's sign in its colour
 	var t := Art.tex("icons", "role_" + what.to_lower())
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a)); return
-	ci.draw_circle(at, r, Color(Look.ROLE_COL[what], a)); ci.draw_circle(at, r * 0.86, Color(0.07, 0.08, 0.13, a)); var k := r * 0.6; var s := k * 2.0 / 9.0; var y := 0
-	for row in String(ROLES[what]).split("|"):
-		for x in row.length(): if row[x] == "1": ci.draw_rect(Rect2(at + Vector2(x * s - k, y * s - k), Vector2(s + 0.4, s + 0.4)), Color(Look.ROLE_COL[what], a))
-		y += 1
+	ci.draw_circle(at, r, Color(Look.ROLE_COL[what], a), true, -1.0, true); ci.draw_circle(at, r * 0.86, Color(0.07, 0.08, 0.13, a), true, -1.0, true)
+	if not drawn.has(what): drawn[what] = _melt(ROLES[what])
+	var k := r * 0.76; ci.draw_texture_rect(drawn[what], Rect2(at - Vector2(k, k), Vector2(k, k) * 2.0), false, Color(Look.ROLE_COL[what], a))
 static func role_badge(what: String, wide: int) -> Control:
 	var c := Control.new(); c.custom_minimum_size = Vector2(wide, wide); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; c.draw.connect(func(): role(c, what, Vector2(wide, wide) * 0.5, wide * 0.5)); return c
 static func draw(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: float, c: Color) -> void:

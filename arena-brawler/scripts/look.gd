@@ -88,6 +88,7 @@ static func panel(pad := 18) -> PanelContainer:
 ## Photographs every fighter once, for buttons and the HUD.
 static func portraits(host: Node) -> void:
 	if faces or DisplayServer.get_name() == "headless": return
+	var shots := {}; var soft := Shader.new(); soft.code = "shader_type canvas_item; render_mode blend_mul; void fragment() { vec2 e = min(UV, 1.0 - UV); COLOR = vec4(1.0, 1.0, 1.0, smoothstep(0.0, 0.09, e.x) * smoothstep(0.0, 0.05, e.y)); }"
 	for h in Heroes.ORDER:
 		if Art.tex("portraits", h): faces[h] = Art.tex("portraits", h); continue
 		var d: Dictionary = Heroes.DATA[h]
@@ -99,7 +100,12 @@ static func portraits(host: Node) -> void:
 		var y: float = d.eye / 16.0; var s: float = 0.2 * d.top / 11.5
 		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.35
 		c.look_at_from_position(Vector3(-1.2, y + 0.25, -2.6), Vector3(0, y + s * 0.12, 0))
-		faces[h] = v.get_texture()
+		var edge := ColorRect.new(); edge.size = Vector2(v.size); edge.material = ShaderMaterial.new(); edge.material.shader = soft; v.add_child(edge)   # what the picture cuts off fades out
+		var blank := Image.create_empty(160, 160, true, Image.FORMAT_RGBA8); faces[h] = ImageTexture.create_from_image(blank); shots[h] = v
+	if shots.is_empty(): return
+	await RenderingServer.frame_post_draw   # then keep only the pictures, with smaller copies so that they stay smooth in small places
+	for h in shots:
+		var i: Image = shots[h].get_texture().get_image(); i.convert(Image.FORMAT_RGBA8); i.generate_mipmaps(); faces[h].update(i); shots[h].queue_free()
 
 static func light(v: Node) -> void:
 	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.7, PI - 0.6, 0); l.light_energy = 1.5; v.add_child(l)
