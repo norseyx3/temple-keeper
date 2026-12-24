@@ -38,10 +38,18 @@ var still := false               # tests hold the camera
 
 const GOBLET := [[0.24, 0.0], [0.24, 0.05], [0.1, 0.11], [0.065, 0.2], [0.065, 0.32], [0.2, 0.42], [0.31, 0.58], [0.34, 0.78], [0.29, 0.78], [0.28, 0.6]]   # a cup of ambrosia, seen from the side
 var murmur: AudioStreamPlayer   # the stands, louder while they cheer
+func _rehearse() -> void:   # shape everything these champions throw or call before the round, so that nothing stutters the first time
+	var all := []; var seek := func(d: Dictionary, again: Callable) -> void:
+		for k in d:
+			if k in ["look", "throw"] and d[k] is String and not d[k] in all: all.append(d[k])
+			elif d[k] is Dictionary: again.call(d[k], again)
+	for b in sim.bodies: for n in Body.SLOTS: if b.d.get(n) is Dictionary: seek.call(b.d[n], seek)
+	for l in all: Fx.shot(l).free()
 func setup(s: Sim, who: int) -> void:
 	sim = s; me = who
 	arena = ArenaView.new(); add_child(arena); arena.build(sim.map)
 	if me >= 0 or who >= 0: murmur = Sfx.crowd(self, "bed", -40.0)
+	if me >= 0: _rehearse()
 	cam = Camera3D.new(); cam.fov = 38.0; cam.far = 120.0; add_child(cam); cam.make_current()
 	var ear := AudioListener3D.new(); add_child(ear); ear.make_current(); ear.name = "Ear"
 	for b in sim.bodies:

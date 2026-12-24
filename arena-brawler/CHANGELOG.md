@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.43.0 (2026-12-24 13:37 UTC): Creatures
+- Champions blink. They wince when something hits them, screw up their eyes when stunned, blinded or afraid, open them wide for an ultimate, and close them when they fall.
+- Every creature that runs at people has a real body now, with shoulders, a waist and legs that gallop: Fenrir, Cerberus, Gullinbursti, the Bull of Heaven, the lion, the stag, the doe, Baba Yaga's riders, the hounds, the poodle, the goose, the scorpion man, the serpents and more.
+- The headless coach has wheels with spokes.
+- What a champion throws or calls is prepared before the round, so the first use no longer catches.
+
 ## v0.42.0 (2026-12-24 13:27 UTC): The stands
 - The crowd can be heard: a low murmur during the match, a cheer when a foe falls, a gasp when one of yours does, and a roar when you take a round. It gets louder as the stands jump. Options has a switch for it.
 - 3, 2, 1 is counted on a drum and "Fight" is a gong with horns. The horn, victory, defeat, takedown, fall, heal and shield sounds are now real drums, bells, harps and horns in place of the last computer beeps.

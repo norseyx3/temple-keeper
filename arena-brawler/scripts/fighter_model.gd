@@ -53,10 +53,11 @@ void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERT
 static var rim_shaders := {}       # one for each number: a body marks its own pixels with it, and the outline stays off them
 static var next_ref := 0
 var ref := 1
+var eyes: Eyes   # null for art without them
 
 func setup(model: String, height: float, top: float) -> void:
 	tall_ = height; root = Art.model(model); next_ref = next_ref % 24 + 1; ref = next_ref
-	add_child(root)
+	add_child(root); eyes = Eyes.open(root)
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(m)
 		for i in m.mesh.get_surface_count():
@@ -143,6 +144,7 @@ func act(slot: String, a: Dictionary, cast: float) -> void:   # an ability, let 
 	var g := Gestures.of(hero, slot); var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
 	if a.kind == "dash" and a.has("speed"): hold = float(a.range) / float(a.speed); beat = hold * 4.0      # stretched out for as long as they fly
 	elif a.kind == "leap": hold = maxf(0.0, float(a.get("time", 0.45)) - 0.12); beat = hold * 4.0
+	if eyes and slot == "f": eyes.wide = cast + 0.5
 	act_g = g; _play_act(_gesture(g, cast, hold, maxf(beat, 0.2)), 1.0)
 	act_on = false; act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast); loose.burst(0.9)
 func _play_act(n: String, rate: float) -> void:
@@ -225,11 +227,13 @@ func flinch(from: Vector3, hard: float) -> void:
 	var d := (global_position - from).rotated(Vector3.UP, -rotation.y); d.y = 0.0
 	if d.length() < 0.1: return
 	d = d.normalized() * clampf(hard / 40.0, 0.3, 1.6)
+	if eyes: eyes.wince = 0.2
 	bump.v[0] -= d.z * -2.2; bump.v[1] -= d.x * 2.2
 
 func _process(dt: float) -> void:
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
 	if hold_t > 0.0: hold_t -= dt; return
+	if eyes: eyes.still = who.has("stone")
 	if who.has("stone"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
@@ -282,6 +286,7 @@ func _process(dt: float) -> void:
 	if busy > 0.02 and draw < 0.02: _turn(arm_r, Vector3(0.45 * busy, 0, -0.25 * busy)); _turn(arm_l, Vector3(0.7 * busy, 0, 0.3 * busy)); _turn(held, Vector3(-0.45 * busy, 0, 0)); _turn(head, Vector3(-0.2 * busy, 0, 0))
 	aim = lerpf(aim, clampf(f.cmd.pitch, -1.1, 1.1) if not asleep else -0.5, soft.call(16.0))
 	_plight(dt, f)
+	if eyes: eyes.shut = asleep; eyes.narrow = maxf(plight.get("fear", 0.0), maxf(plight.get("blind", 0.0), plight.get("stun", 0.0) * 0.8))
 	for i in 2: bump.goal[i] = 0.0
 	bump.run(dt)
 	if f.grounded and was_air: bump.v[2] -= clampf(-fall * 0.22, 0.4, 3.0)
@@ -389,6 +394,7 @@ func _tints() -> void:
 
 func die(push: Vector3) -> void:
 	dead = true
+	if eyes: eyes.shut = true; eyes.still = false
 	tint.clear(); _tints()
 	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
 	plight = {}; if stars: stars.visible = false
@@ -404,6 +410,7 @@ func die(push: Vector3) -> void:
 func revive() -> void:
 	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
 	if dead and rim: rim.set_shader_parameter("col", rim_col)
+	if eyes: eyes.shut = false; eyes.narrow = 0.0
 	dead = false; _tints(); visible = true; scale = Vector3.ONE; position = Vector3.ZERO
 	ap.stop(); coming = ""; flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw

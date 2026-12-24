@@ -1,6 +1,7 @@
 class_name Summon extends Node3D
 ## Creatures that run at people: each kind has its own body, its own way of moving and its own mark where it bites.
 const KINDS := {
+	"hound": {}, "wolf": {}, "ghosthound": {}, "rider_night": {}, "rider_sun": {}, "poodle": {}, "boar": {},
 	"king": {"high": 1.0},                         # Sun Wukong's little kings run on the floor, one after another
 	"troupe": {"high": 1.3},                       # Hun Batz's howlers bound through the air and leap from foe to foe
 	"spider": {}, "scarab": {}, "bat": {}, "eagle": {}, "butterfly": {}, "cat": {}, "rabbit": {},
@@ -92,7 +93,7 @@ func step(dt: float, id: int) -> void:
 		"viper": rotation.y = 0.35 * sin(beat * 13.0); position.x = 0.12 * sin(beat * 13.0 + 1.0)
 		"stormcrow": position.y = 0.3 + 0.15 * sin(beat * 6.0); rotation.z = 0.2 * sin(beat * 5.0)
 	if kind != "spider" and legs:   # they run: opposite legs together, the body bounding over them
-		var pace := 9.0 if kind in ["bull", "coach", "stag", "trumpeter"] else 14.0; position.y = absf(sin(beat * pace)) * (0.16 if kind != "coach" else 0.04); rotation.x = 0.06 * sin(beat * pace * 2.0)
+		var pace := 9.0 if kind in ["bull", "coach", "stag", "trumpeter", "boar", "hound", "wolf", "rider_night", "rider_sun"] else 14.0; position.y = absf(sin(beat * pace)) * (0.16 if kind != "coach" else 0.04); rotation.x = 0.06 * sin(beat * pace * 2.0)
 		for l in legs: l.rotation.x = sin(beat * pace + (PI if int(l.get_meta("leg", 0)) % 2 else 0.0)) * 0.75
 	for w in flaps: w.rotation.z = sin(beat * {"imp": 34.0, "magpie": 24.0, "swanpair": 9.0}.get(kind, 13.0)) * 0.7 * float(w.get_meta("side"))
 	for w in wings:

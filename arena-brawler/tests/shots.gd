@@ -40,6 +40,16 @@ func _ready() -> void:
 				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
+			"beasts":   # everything that runs, as it runs
+				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); var l := Beasts.RUNS
+				for k in l.size(): var x := Summon.make(l[k]); v.add_child(x); x.step(0.3, k); x.position += Vector3((k % 7 - 3) * 3.6, 5.4 - (k / 7) * 3.6, 0); x.rotation = Vector3(0.35, 2.2, 0)
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 0, 30); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 15.0; c.make_current(); await wait(4)
+			"eyes":  # eyes:a,b,c : open, half shut, shut, wide, close up
+				var row := Node3D.new(); main.leave(); main.ui.visible = false; main.add_child(row); Look.light(row); var ln := 0
+				for h in a[1].split(","):
+					for k in 4: var m := Art.model(Heroes.DATA[h].model); row.add_child(m); m.position = Vector3(k * 0.75, -ln * 0.8, 0); m.scale = Vector3.ONE * 1.0; var e := Eyes.open(m); e.still = true; e.scale.y = [1.0, 0.55, 0.1, 1.16][k]
+					ln += 1
+				var c := Camera3D.new(); row.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = ln * 0.8 + 0.1; c.look_at_from_position(Vector3(1.12, 0.45 - (ln - 1) * 0.4 , -4), Vector3(1.12, 0.45 - (ln - 1) * 0.4, 0)); c.make_current(); await wait(5)
 			"won":   # won:hero : a round just taken
 				Settings.map = "olympus"; Settings.size = 3; fight(a[1]); await run(1.5); var s: Sim = main.sim; var foes := s.bodies.filter(func(o): return o.team == 1); s.score = [1, 1]
 				for o in foes: s.hurt(o, 999.0, s.bodies[0])
