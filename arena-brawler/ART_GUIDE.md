@@ -13,7 +13,9 @@ Every piece you can replace in the arena brawler, with exact file names and size
 
 If a file is missing or unusable, the game uses its own version, so nothing breaks. When you update to a new version, copy your `art` folder across. Only you see your art until you send Claude the files to build in.
 
-**Hubris-art-pack.zip** has the current version of everything except the props and thrown things, which are made by code: a Blockbench file for each champion, all icons, portraits, surfaces, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
+**Hubris-art-pack.zip** has the current version of everything except the props and thrown things, which are made by code: a Blockbench file and the finished model for each champion, all icons, portraits, surfaces, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
+
+The Blockbench files are the simple box figures. The rounded ones in the game (`.glb`) are grown from them by a script, which also adds the eyes. If you repaint or reshape a box figure, send it to Claude to be rounded the same way, or export it as it is and the game shows it with its boxes.
 
 ## What to draw first
 
@@ -237,7 +239,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 
 ## Ability icons
 
-`art/icons/<champion>_<ability>.png`, for example `wukong_m2.png`. **21x21** pixels (or 42x42), transparent background. White or very pale works best, because the game greys the icon while the ability recharges. Colour works too.
+`art/icons/<champion>_<ability>.png`, for example `wukong_m2.png`. **132x132** pixels, square, transparent background (smaller works too, but gets soft). White or very pale works best, because the game greys the icon while the ability recharges. Colour works too.
 
 | Champion | `m1` | `m2` | `space` | `q` | `e` | `r` | `ex1` | `ex2` | `f` |
 |---|---|---|---|---|---|---|---|---|---|
@@ -306,7 +308,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 
 ## Portraits
 
-`art/portraits/<champion>.png`, with the same names as the models. Square, **40x40** (or 80x80 or 160x160), transparent background.
+`art/portraits/<champion>.png`, with the same names as the models. Square, **160x160**, transparent background.
 
 **You may not need these.** The game photographs each model by itself, so a new model gets a new portrait.
 

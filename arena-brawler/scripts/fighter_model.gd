@@ -342,7 +342,7 @@ func _plight(dt: float, f: Fighter) -> void:
 	var dizzy: float = plight.get("stun", 0.0)
 	if dizzy > 0.02 and stars == null:
 		stars = Node3D.new(); add_child(stars)
-		for i in 3: var s := Fx.block(Vector3(0.16, 0.16, 0.16), Color("ffe14d"), Vector3(cos(i * TAU / 3), 0.08 * i, sin(i * TAU / 3)) * 0.5, true); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stars.add_child(s)
+		for i in 3: var s := Fx.cut("star", Vector3(0.36, 0.13, 0.36), Color("ffd23d"), Vector3(cos(i * TAU / 3), 0.08 * i, sin(i * TAU / 3)) * 0.55); s.rotation = Vector3(PI * 0.5, PI * 0.5 - i * TAU / 3, 0); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stars.add_child(s)
 	if stars:
 		stars.visible = dizzy > 0.02; stars.position = Vector3(0, tall_ + 0.15, 0); stars.rotation.y = t * 5.5; stars.scale = Vector3.ONE * maxf(dizzy, 0.01)
 		for s in stars.get_children(): s.rotation = Vector3(0.6, t * 7.0, 0.6)

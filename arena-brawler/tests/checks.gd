@@ -83,6 +83,9 @@ func _init() -> void:
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
 	for m in MapData.ALL:
+		var av := ArenaView.new(); root.add_child(av); av.build(MapData.new(m)); var mp := av.map
+		for r in mp.rows: for c in mp.cols: if mp.at(c, r) != " ": ok(Geometry2D.is_point_in_polygon(mp.pos(c, r), av.slab), "%s: no floor under %d %d" % [m, c, r])
+		av.queue_free()
 		var s := Sim.new(m, 3); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; var rng := RandomNumberGenerator.new(); rng.seed = 7; var wrong := 0; var hidden := 0
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, -3); ok(s.shown(b, foe), m + ": a foe right ahead is hidden")
 		foe.pos = b.pos + Vector2(0, 4); ok(not s.shown(b, foe), m + ": a foe behind is seen"); foe.pos = b.pos + Vector2(0, 1.5); ok(s.shown(b, foe), m + ": a foe at your back is not felt")

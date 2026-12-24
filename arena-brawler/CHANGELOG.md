@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.38.0 (2026-12-24 12:58 UTC): Smooth ground
+- Every arena floor is now one slab with a soft, rounded outline and a low stone kerb, so you can always see where it ends. The square patches of different tiles are gone.
+- Each side starts on a curved path edged in stone.
+- The crowd's stands no longer cover the corners of the floor.
+- The last blocky things have real shapes: stars over the stunned, Arachne's spider, Khepri's rolled sun, iron teeth and leaves of the snare, the straw doll, seeds, bulbs, thorns, icicles and the falling staff.
+- Those who throw put their body into it; archers and Hephaestus are pushed back by the shot.
+- The art pack has the new rounded models, smooth icons, painted surfaces and portraits, and the art guide says the right sizes for them.
+
 ## v0.37.0 (2026-12-24 10:28 UTC): Weight
 - Capes, cloaks, hair, beards, ears, plumes and skirts now move by themselves: they trail behind a run, swing round on a turn and settle a moment late.
 - The whole body goes into a blow. Fighters lean back before it and throw themselves into it as it lands, hardest on the last blow of a chain. Archers are pushed back by the shot.

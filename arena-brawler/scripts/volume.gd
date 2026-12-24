@@ -76,20 +76,20 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color) -> Node3D
 		"sunrise":   # the light under the floor, growing
 			var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.4, 0.5, 1.6); o.add_child(s); Fx.outline(s, c)
 		"tapestry":
-			for k in 8: var w := TAU * k / 8; o.add_child(Fx.block(Vector3(0.3, 1.1, 0.3), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4], Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95), true))
+			for k in 8: var w := TAU * k / 8; o.add_child(Fx.rod(Vector3(0.3, 1.1, 0.3), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4], Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95), true))
 		"sunfall", "noon": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c)
 		"pillar":
-			var s := staff(rad) if a.get("shape", "") == "lane" else Fx.block(Vector3(1.3, 0.7, 0.8), Color(0.95, 0.72, 0.3)); o.add_child(s); Fx.outline(s, c)
+			var s := staff(rad) if a.get("shape", "") == "lane" else Fx.rod(Vector3(0.8, 1.5, 0.8), Color(0.95, 0.72, 0.3)); o.add_child(s); Fx.outline(s, c)
 			if a.get("shape", "") == "lane": o.position.x = -rad; o.set_meta("what", "topple")
 		"roots", "frost":
 			var k := 0
 			for p in Form.along(a, rad):
 				for j in (3 if a.get("shape", "") != "" else 9):
 					var q: Vector2 = p + Vector2.from_angle(k * 2.4) * Form.thick(a, rad) * (0.35 + 0.5 * fmod(k * 0.37, 1.0)); k += 1
-					var b := Fx.block(Vector3(0.2, 1.1, 0.2), Color(0.42, 0.55, 0.3) if what == "roots" else Color(0.75, 0.92, 1), Vector3(q.x, 0, q.y), what == "frost"); b.rotation = Vector3(0.3 * sin(k), k, 0.3 * cos(k * 1.7)); o.add_child(b)
+					var b := Fx.cone(Vector3(0.28, 1.1, 0.28), Color(0.42, 0.55, 0.3) if what == "roots" else Color(0.75, 0.92, 1), Vector3(q.x, 0, q.y), what == "frost"); b.rotation = Vector3(0.3 * sin(k), k, 0.3 * cos(k * 1.7)); o.add_child(b)
 		"glyph", "written":
 			var loop: PackedVector2Array = Form.loops(a, rad * 0.82)[0]; var n := 8
-			for k in n: var p := loop[k * loop.size() / n] if loop.size() >= n else loop[k / 2].lerp(loop[(k / 2 + 1) % 4], 0.5 * (k % 2)); o.add_child(Fx.block(Vector3(0.22, 0.34, 0.22), c.lightened(0.35), Vector3(p.x, 0, p.y), true))
+			for k in n: var p := loop[k * loop.size() / n] if loop.size() >= n else loop[k / 2].lerp(loop[(k / 2 + 1) % 4], 0.5 * (k % 2)); o.add_child(Fx.ball(Vector3(0.22, 0.38, 0.22), c.lightened(0.35), Vector3(p.x, 0, p.y)))
 	return o
 static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it is
 	match o.get_meta("what", ""):
@@ -103,8 +103,8 @@ static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it i
 		"roots", "frost": o.position.y = lerpf(-0.6, 0.05, prog)
 		"glyph", "written": o.position.y = 0.3 + prog * 1.1; for x: Node3D in o.get_children(): x.rotation.y = prog * 5.0
 static func staff(half: float) -> Node3D:   # it stands on its end, and falls along +x
-	var o := Node3D.new(); o.add_child(Fx.block(Vector3(0.75, half * 2.0, 0.75), Color(0.24, 0.22, 0.3), Vector3(0, half, 0)))
-	for y in [0.35, half * 2.0 - 0.35]: o.add_child(Fx.block(Vector3(0.95, 0.6, 0.95), Color(1, 0.8, 0.35), Vector3(0, y, 0), true))
+	var o := Node3D.new(); o.add_child(Fx.rod(Vector3(0.75, half * 2.0, 0.75), Color(0.24, 0.22, 0.3), Vector3(0, half, 0)))
+	for y in [0.35, half * 2.0 - 0.35]: o.add_child(Fx.disc_of(0.5, 0.6, Color(1, 0.8, 0.35), Vector3(0, y, 0)))
 	return o
 static func lay(m: Node3D, at: Vector3, half: float, turn: float) -> void:   # the staff, just fallen
 	if Fx.off: return

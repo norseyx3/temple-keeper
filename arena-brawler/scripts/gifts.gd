@@ -33,7 +33,7 @@ static func piece(what: String, c: Color, d: Color) -> Node3D:
 		"coin": l = [Fx.disc_of(0.32, 0.12, c), Fx.disc_of(0.2, 0.17, d)]
 		"needle": l = [Fx.drip(Vector3(0.12, 0.12, -1.1), c), Fx.hoop(0.09, 0.05, d, Vector3(0, 0, 0.5))]
 		"ribbon": l = [[Vector3(0.36, 0.3, 0.36), c, Vector3.ZERO], [Vector3(0.38, 0.08, 0.38), Color("d6574a"), Vector3.ZERO]]
-		"sprout": l = [Fx.block(Vector3(0.08, 0.6, 0.08), c.darkened(0.25), Vector3(0, 0.3, 0), true), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(0.2, 0.42, 0)), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(-0.2, 0.3, 0)), Fx.ball(Vector3.ONE * 0.24, d, Vector3(0, 0.66, 0))]; l[1].rotation = Vector3(0, -PI / 2, 0.4); l[2].rotation = Vector3(0, PI / 2, -0.4)
+		"sprout": l = [Fx.rod(Vector3(0.08, 0.6, 0.08), c.darkened(0.25), Vector3(0, 0.3, 0), true), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(0.2, 0.42, 0)), Fx.cut("leaf", Vector3(0.2, 0.09, 0.44), c, Vector3(-0.2, 0.3, 0)), Fx.ball(Vector3.ONE * 0.24, d, Vector3(0, 0.66, 0))]; l[1].rotation = Vector3(0, -PI / 2, 0.4); l[2].rotation = Vector3(0, PI / 2, -0.4)
 		"note": l = [Fx.ball(Vector3(0.3, 0.12, 0.23), c), Fx.block(Vector3(0.06, 0.08, 0.56), c, Vector3(0.12, 0, -0.26), true), Fx.cut("petal", Vector3(0.14, 0.1, 0.3), d, Vector3(0.2, 0, -0.44))]; l[2].rotation.y = 0.7
 		"rock": l = [[Vector3(0.5, 0.44, 0.46), c, Vector3.ZERO], [Vector3(0.3, 0.12, 0.3), d, Vector3(0.04, 0.24, 0)]]
 		"bolt": l = [[Vector3(0.1, 0.1, 0.42), c, Vector3(-0.08, 0, 0.3)], [Vector3(0.34, 0.1, 0.1), d, Vector3(0, 0, 0.08)], [Vector3(0.1, 0.1, 0.42), c, Vector3(0.1, 0, -0.14)]]

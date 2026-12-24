@@ -6,16 +6,10 @@ func _initialize() -> void:
 	Look.ready(); Sfx.off = false; Sfx.ready(root); Look.portraits(root)
 	var icons := 0
 	for h in Heroes.ORDER: for s in Body.SLOTS:
-		var i := Image.create_empty(21, 21, false, Image.FORMAT_RGBA8); var y := 0
-		for row in String(Icons.ART[Heroes.DATA[h][s].icon]).split("|"):
-			for x in row.length(): if row[x] == "1": i.fill_rect(Rect2i(1 + x * 2, 1 + y * 2, 2, 2), Color.WHITE)
-			y += 1
-		i.save_png(out.path_join("icons/%s_%s.png" % [h, s])); icons += 1
+		Icons._melt(Icons.ART[Heroes.DATA[h][s].icon]).get_image().save_png(out.path_join("icons/%s_%s.png" % [h, s])); icons += 1
 	for role in Icons.ROLES:
-		var i := Image.create_empty(21, 21, false, Image.FORMAT_RGBA8); var y := 0
-		for row in String(Icons.ROLES[role]).split("|"):
-			for x in row.length(): if row[x] == "1": i.fill_rect(Rect2i(1 + x * 2, 1 + y * 2, 2, 2), Look.ROLE_COL[role])
-			y += 1
+		var i := Icons._melt(Icons.ROLES[role]).get_image(); i.clear_mipmaps(); var c: Color = Look.ROLE_COL[role]
+		for y in i.get_height(): for x in i.get_width(): i.set_pixel(x, y, Color(c, i.get_pixel(x, y).a))
 		i.save_png(out.path_join("icons/role_%s.png" % role.to_lower())); icons += 1
 	for k in Sfx.lib: if Sfx.lib[k] is AudioStreamWAV: Sfx.lib[k].save_to_wav(out.path_join("sounds/%s.wav" % k))
 	for f in DirAccess.get_files_at("res://sounds"): if f.ends_with(".ogg"): DirAccess.copy_absolute(ProjectSettings.globalize_path("res://sounds/" + f), out.path_join("sounds/" + f))

@@ -42,7 +42,7 @@ func _build() -> void:
 			else:
 				var b := Fx.shot("scarab"); b.scale = Vector3.ONE * 1.25; b.position = Vector3(0, -0.62, 0.3); add_child(b)
 				ball = Node3D.new(); ball.position = Vector3(0, -0.55, -0.38); add_child(ball)
-				ball.add_child(Fx.block(Vector3.ONE * 0.5, Color(1, 0.66, 0.28), Vector3.ZERO, true)); var o := Fx.block(Vector3.ONE * 0.44, Color(1, 0.86, 0.45), Vector3.ZERO, true); o.rotation = Vector3(0.78, 0.78, 0); ball.add_child(o)
+				ball.add_child(Fx.ball(Vector3.ONE * 0.58, Color(1, 0.66, 0.28))); for q in [[0.2, 0.9], [1.9, -0.5], [3.4, 0.6], [4.8, -0.9]]: ball.add_child(Fx.ball(Vector3.ONE * 0.2, Color(1, 0.86, 0.45), Vector3(cos(q[0]) * cos(q[1]), sin(q[1]), sin(q[0]) * cos(q[1])) * 0.23))   # rolled sun, lumpy
 		_:
 			var b := Fx.shot(kind); add_child(b)
 			for w in b.find_children("wing*", "Node3D", true, false): flaps.append(w)
@@ -56,16 +56,15 @@ func _pairs(b: Node3D) -> Array[Node3D]:   # everything well off the middle is w
 
 func _spider() -> void:   # as wide as a shield, low, violet, with the red hourglass on her back
 	var dark := Color(0.2, 0.12, 0.27); var y := -0.58
-	add_child(Fx.block(Vector3(0.3, 0.22, 0.3), dark.lightened(0.12), Vector3(0, y, -0.18)))
-	add_child(Fx.block(Vector3(0.52, 0.42, 0.56), dark, Vector3(0, y + 0.1, 0.26)))
-	for z in [0.13, 0.39]: add_child(Fx.block(Vector3(0.24, 0.05, 0.14), Color(1, 0.25, 0.35), Vector3(0, y + 0.33, z), true))
-	add_child(Fx.block(Vector3(0.1, 0.05, 0.16), Color(1, 0.25, 0.35), Vector3(0, y + 0.33, 0.26), true))
+	add_child(Fx.ball(Vector3(0.34, 0.27, 0.34), dark.lightened(0.12), Vector3(0, y, -0.18), false))
+	add_child(Fx.ball(Vector3(0.6, 0.52, 0.66), dark, Vector3(0, y + 0.1, 0.26), false))
+	for s in [0, 1]: var g := Fx.cut("petal", Vector3(0.24, 0.06, 0.2), Color(1, 0.25, 0.35), Vector3(0, y + 0.345, 0.18 + 0.16 * s)); g.rotation = Vector3(0.12 - 0.24 * s, PI * (1 - s), 0); add_child(g)
 	for s in [-1, 1]:
-		add_child(Fx.block(Vector3(0.07, 0.07, 0.05), Color(0.95, 0.75, 1), Vector3(0.08 * s, y + 0.05, -0.34), true))
+		add_child(Fx.ball(Vector3(0.09, 0.09, 0.07), Color(0.95, 0.75, 1), Vector3(0.08 * s, y + 0.05, -0.34), true))
 		for i in 4:
 			var leg := Node3D.new(); leg.position = Vector3(0.12 * s, y + 0.04, -0.2 + i * 0.13); leg.rotation.y = s * (0.75 - i * 0.5); leg.set_meta("turn", leg.rotation.y); leg.set_meta("way", s); add_child(leg); legs.append(leg)
-			var up := Fx.block(Vector3(0.44, 0.08, 0.08), Color(0.72, 0.42, 0.95), Vector3(0.2 * s, 0.13, 0), true); up.rotation.z = 0.62 * s; leg.add_child(up)
-			var down := Fx.block(Vector3(0.07, 0.5, 0.07), dark.lightened(0.25), Vector3(0.44 * s, 0.03, 0)); down.rotation.z = 0.3 * s; leg.add_child(down)
+			var up := Fx.rod(Vector3(0.08, 0.46, 0.08), Color(0.72, 0.42, 0.95), Vector3(0.2 * s, 0.13, 0), true); up.rotation.z = (0.62 - PI * 0.5) * s; leg.add_child(up)
+			var down := Fx.rod(Vector3(0.07, 0.5, 0.07), dark.lightened(0.25), Vector3(0.44 * s, 0.03, 0)); down.rotation.z = 0.3 * s; leg.add_child(down)
 
 func step(dt: float, id: int) -> void:
 	t += dt; var beat := t + id * 0.37

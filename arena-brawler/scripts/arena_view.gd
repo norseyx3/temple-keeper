@@ -5,13 +5,13 @@ const T := MapData.T
 const GROUND := -0.08             # the land around lies level with the arena
 const WALL := 3.0                 # a little taller than the tallest champion
 const THEMES := {
-	"olympus": {"floor": ["gate_marble"], "ring": "room_statue_fill", "tint": Color(0.74, 0.72, 0.7), "mark": ["zeus_floor"], "home": "room_dormitory", "side": "zeus_wall_side", "top": "zeus_wall_top", "edge": "rock_side", "ground": "dirt", "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
+	"olympus": {"tint": Color(0.74, 0.72, 0.7), "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
 		"crowd": [Color(0.86, 0.82, 0.72), Color(0.45, 0.55, 0.8), Color(0.8, 0.68, 0.38)]},
-	"xibalba": {"floor": ["room_prison_fill", "room_prison_fill", "rock_top_3"], "mark": ["room_treasury"], "home": "room_barracks_fill", "side": "orichalcum_side", "top": "orichalcum_top", "edge": "bedrock_side", "ground": "bedrock_top", "sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
+	"xibalba": {"sky": Color(0.13, 0.12, 0.2), "sun": Color(1, 0.76, 0.55), "amb": Color(0.6, 0.52, 0.72), "power": 1.3,
 		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
-	"asphodel": {"floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
+	"asphodel": {"sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
 		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
-	"kunlun": {"floor": ["rock_top_3", "dirt_2", "rock_top_3"], "mark": ["room_shrine"], "home": "room_dormitory", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_2", "sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
+	"kunlun": {"sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
 		"crowd": [Color(0.8, 0.4, 0.34), Color(0.4, 0.62, 0.52), Color(0.85, 0.75, 0.5)]},
 }
 const PAINT := {   # the painted surfaces each arena is made of; ground covers 8 x 8 metres
@@ -25,36 +25,55 @@ var th: Dictionary
 var look: Dictionary
 var crowd: MultiMeshInstance3D
 var cheer := 0.0
-var tools := {}
 
 func build(m: MapData) -> void:
 	map = m; th = THEMES[MapData.ALL[m.id].theme]; look = PAINT[MapData.ALL[m.id].theme]
 	for r in map.rows: for c in map.cols:
-		var ch := map.at(c, r)
-		if ch == " ": continue
-		var p := map.pos(c, r)
-		if ch == "#": _box(c, r, p)
-		elif ch == "~": _quad(th.floor[0], p, 0.0)
-		else: _quad(_floor(c, r, ch), p, 0.0)
-		if ch == "o": _column(p)
-		_edges(c, r, p)
+		if map.at(c, r) == "#": _box(c, r, map.pos(c, r))
+		elif map.at(c, r) == "o": _column(map.pos(c, r))
 	if not Art.prop("wall"): for i in blocks.size(): if blocks[i].has("cells"): _raise(blocks[i])
-	for n in tools:
-		var st: SurfaceTool = tools[n]; st.generate_normals(); st.generate_tangents()
-		var mi := MeshInstance3D.new(); mi.mesh = st.commit()
-		add_child(mi); var hush := 0.3 if Settings.calm else 0.0
-		if n == th.edge: mi.material_override = Surface.mat(look.wall, look.land_tint)
-		elif n == th.home: mi.material_override = Surface.mat(look.home, look.floor_tint, {"quiet": 0.35 + hush, "depth": 0.6})
-		else: mi.material_override = Surface.mat(look.floor, look.floor_tint, {"metres": 8.0, "quiet": 0.25 + hush, "depth": 0.7, "mark": "emblem_" + String(MapData.ALL[map.id].theme), "mark_at": Vector3(map.orb.x, 0, map.orb.y), "mark_radius": 5.0, "mark_strength": 0.55 if not Settings.calm else 0.42})
-	tools.clear()
-	_water(); _ground(); _stands(); _light()
+	_plate(); _home("1"); _home("2"); _water(); _ground(); _stands(); _light()
 
-func _floor(c: int, r: int, ch: String) -> String:
-	if ch in ["1", "2"]: return th.home
-	if ch == "O": return th.mark[0]
-	if ch == ",": return th.mark[0] if (c + r) % 2 == 0 else "gate_marble" if th == THEMES.olympus else th.mark[0]
-	if th.has("ring") and (map.at(c - 1, r) == " " or map.at(c + 1, r) == " "): return th.ring
-	return th.floor[absi(c * 7 + r * 13 + c * r * 3) % th.floor.size()]
+## The floor is one slab with a soft outline and a low kerb, so nobody is ever in doubt where it ends.
+const KERB := [[0.42, GROUND], [0.42, 0.04], [0.38, 0.12], [0.28, 0.16], [0.06, 0.16], [-0.04, 0.12], [-0.08, 0.04], [-0.08, 0.0]]
+static func rims(poly: PackedVector2Array) -> Array:   # a drawn outline as _sweep wants it: each point and which way is out
+	var l := PackedVector2Array()
+	for q in poly: if l.is_empty() or q.distance_to(l[-1]) > 0.04: l.append(q)
+	if l[0].distance_to(l[-1]) < 0.04: l.remove_at(l.size() - 1)
+	if Geometry2D.is_polygon_clockwise(l): l.reverse()
+	var pts := []; var n := l.size()
+	for i in n: var d := (l[(i + 1) % n] - l[i]).normalized() + (l[i] - l[i - 1]).normalized(); pts.append([l[i], Vector2(-d.y, d.x).normalized(), 0.0])
+	return pts
+const FINE := Transform2D(Vector2(100, 0), Vector2(0, 100), Vector2.ZERO)   # Godot draws round corners for pixels, too coarse for metres
+static func ease_out(poly: PackedVector2Array, hollow: float, corner: float) -> PackedVector2Array:   # hollow corners filled, outer corners rounded
+	poly = FINE * poly
+	for by: float in [hollow, -hollow - corner, corner]: poly = Geometry2D.offset_polygon(poly, by * 100.0, Geometry2D.JOIN_ROUND)[0]
+	return FINE.affine_inverse() * poly
+func _lay_flat(poly: PackedVector2Array, y: float, m: Material) -> void:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in Geometry2D.triangulate_polygon(poly): st.set_normal(Vector3.UP); st.set_uv(poly[i] / T); st.add_vertex(Vector3(poly[i].x, y, poly[i].y))
+	st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = m; add_child(mi)
+func _trim(pts: Array, line: Array) -> void:   # a strip of stone along an outline
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); _sweep(st, pts, line, 0, line.size() - 1); st.generate_tangents()
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Surface.mat("marble_plain", (look.wall_tint as Color) * 0.6); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(mi)
+var slab: PackedVector2Array   # the outline of the floor
+func _plate() -> void:
+	var cells := []; var hush := 0.3 if Settings.calm else 0.0
+	for r in map.rows: for c in map.cols: if map.at(c, r) != " ": cells.append(Vector2i(c, r))
+	var raw := PackedVector2Array()
+	for q in outline(cells)[0]: raw.append(q[0] + q[1] * q[2])
+	var poly := ease_out(raw, 1.6, 0.9); var pts := rims(poly); slab = poly
+	_lay_flat(poly, 0.0, Surface.mat(look.floor, look.floor_tint, {"metres": 8.0, "quiet": 0.25 + hush, "depth": 0.7, "mark": "emblem_" + String(MapData.ALL[map.id].theme), "mark_at": Vector3(map.orb.x, 0, map.orb.y), "mark_radius": 5.0, "mark_strength": 0.55 if not Settings.calm else 0.42}))
+	_trim(pts, KERB); var foot := SurfaceTool.new(); foot.begin(Mesh.PRIMITIVE_TRIANGLES); _shade_foot(foot, pts, 0.4, 1.2); _lay(foot)
+func _home(side: String) -> void:   # where a side starts: one smooth path through its places, edged in stone
+	var way := PackedVector2Array()
+	for r in map.rows: for c in map.cols: if map.at(c, r) == side: way.append(map.pos(c, r))
+	for k in 3:   # corners cut until it is a curve
+		var l := PackedVector2Array([way[0]])
+		for i in way.size() - 1: l.append(way[i].lerp(way[i + 1], 0.25)); l.append(way[i].lerp(way[i + 1], 0.75))
+		l.append(way[-1]); way = l
+	var poly := FINE.affine_inverse() * Geometry2D.offset_polyline(FINE * way, T * 52.0, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND)[0]
+	_lay_flat(poly, 0.008, Surface.mat(look.home, look.floor_tint, {"quiet": 0.65 if Settings.calm else 0.35, "depth": 0.6})); _trim(rims(poly), [[0.13, 0.008], [0.09, 0.02], [-0.09, 0.02], [-0.13, 0.008]])
 
 ## The arena is flat. A wall or column sinks into the floor while it would hide someone you can see, so nobody ever seems to stand on it.
 const STUB := 0.14                 # what is left standing
@@ -78,18 +97,7 @@ func part(cam: Camera3D, men: Array, dt: float) -> void:
 		x.t = 0.25 if men.any(func(f): return hides(x, Vector3(f.global_position.x, 0, f.global_position.z), cam.global_position)) else x.t - dt
 		x.node.position.y = move_toward(x.node.position.y, STUB - x.high if x.t > 0.0 else 0.0, dt * x.high * 7.0)
 
-func _st(n: String) -> SurfaceTool:
-	if not tools.has(n): var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); tools[n] = st
-	return tools[n]
-func _face(n: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, v := 1.0) -> void:   # clockwise from the top left, seen from outside
-	var st := _st(n); var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, v), Vector2(0, v)]; var p := [a, b, c, d]
-	for i in [0, 1, 2, 0, 2, 3]: st.set_uv(uv[i]); st.add_vertex(p[i])
-func _quad(n: String, p: Vector2, y: float) -> void:
-	var h := T * 0.5; _face(n, Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y + h))
 const SIDES := [[Vector2i(0, 1), Vector2(-1, 1), Vector2(1, 1)], [Vector2i(0, -1), Vector2(1, -1), Vector2(-1, -1)], [Vector2i(1, 0), Vector2(1, 1), Vector2(1, -1)], [Vector2i(-1, 0), Vector2(-1, -1), Vector2(-1, 1)]]
-func _wall(n: String, p: Vector2, s: Array, y0: float, y1: float, v := 1.0) -> void:
-	var a: Vector2 = p + s[1] * T * 0.5; var b: Vector2 = p + s[2] * T * 0.5
-	_face(n, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(b.x, y0, b.y), Vector3(a.x, y0, a.y), v)
 func _box(c: int, r: int, p: Vector2) -> void:
 	if not of_cell.has(Vector2i(c, r)):   # find every wall that touches this one
 		var l := [Vector2i(c, r)]; var spots := []; var l_all := []; of_cell[l[0]] = blocks.size()
@@ -185,8 +193,6 @@ static func turned(line: Array, tint: Color, stone := "marble_plain", grooves :=
 	st.generate_tangents(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Surface.mat(stone, tint, {"own_space": true}); return mi
 static func drum(r: float, tall: float) -> Array:   # the outline of a step or a plinth: a foot, a straight side, a rounded lip
 	var e := minf(0.09, tall * 0.25); return [[r + e, 0.0], [r + e, e], [r + e * 0.6, e * 1.5], [r, e * 1.9], [r, tall - e * 1.6], [r + e * 0.7, tall - e * 1.2], [r + e, tall - e * 0.7], [r + e * 0.8, tall - e * 0.2], [r + e * 0.3, tall], [0.0, tall]]
-func _edges(c: int, r: int, p: Vector2) -> void:
-	for s in SIDES: if map.at(c + s[0].x, r + s[0].y) == " ": _wall(th.edge, p, s, GROUND, 0.0)
 func _column(p: Vector2) -> void:
 	var o := _block([p], 0.9, 3.3); o.position = Vector3(p.x, 0, p.y); var own := Art.prop("column")
 	if own: o.add_child(own); return
@@ -223,7 +229,9 @@ func _ground() -> void:
 
 func _stands() -> void:   # steps of stone round the arena, and those who came to watch
 	var at: Array[Vector3] = []; var rng := RandomNumberGenerator.new(); rng.seed = 5
-	var rx := map.cols * T * 0.5 + 2.2; var ry := map.rows * T * 0.5 + 2.2; var n := 40
+	var rx := map.cols * T * 0.5 + 2.2; var ry := map.rows * T * 0.5 + 2.2; var n := 40; var wide := 1.0
+	for q in slab: wide = maxf(wide, Vector2(q.x / (rx - 1.5), q.y / (ry - 1.5)).length())   # the front row never sits on the floor itself
+	rx *= wide; ry *= wide
 	var stone := Surface.mat("marble_plain", look.land_tint)
 	for tier in 4:
 		var a := rx + tier * 1.7; var b := ry + tier * 1.7; var run := []; var was := 0.0

@@ -155,13 +155,13 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"stones": o.add_child(Fx.stones(z.rad)); o.rotation.y = -z.side.angle()
 		"packs": o.add_child(Fx.packs(z.rad)); o.rotation.y = -z.side.angle()
 		"snare":   # two rows of iron teeth, half under leaves
-			for i in 12: var w := TAU * i / 12.0; var q := Fx.block(Vector3(0.1, 0.36, 0.1), Color(0.72, 0.74, 0.8), Vector3(cos(w), 0, sin(w)) * z.rad * 0.62 + Vector3.UP * 0.16); q.rotation = Vector3(0.5 * sin(w), 0, -0.5 * cos(w)); o.add_child(q)
-			for i in 9: var w := i * 2.4; o.add_child(Fx.block(Vector3(0.3, 0.05, 0.2), Color(0.45, 0.5, 0.2).lightened(0.08 * (i % 3)), Vector3(cos(w), 0.06, sin(w)) * z.rad * 0.4))
-			o.add_child(Fx.block(Vector3(0.3, 0.08, 0.3), Color(c, 1), Vector3(0, 0.08, 0), true)); o.add_child(Fx.disc(z.rad * 0.8, Color(c, 0.5)))
+			for i in 12: var w := TAU * i / 12.0; var q := Fx.cone(Vector3(0.14, 0.4, 0.14), Color(0.72, 0.74, 0.8), Vector3(cos(w), 0, sin(w)) * z.rad * 0.62 + Vector3.UP * 0.16); q.rotation = Vector3(0.5 * sin(w), 0, -0.5 * cos(w)); o.add_child(q)
+			for i in 9: var w := i * 2.4; var q := Fx.cut("leaf", Vector3(0.26, 0.06, 0.42), Color(0.45, 0.5, 0.2).lightened(0.08 * (i % 3)), Vector3(cos(w), 0.06, sin(w)) * z.rad * 0.4, false); q.rotation.y = i * 1.7; o.add_child(q)
+			o.add_child(Fx.disc_of(0.18, 0.09, Color(c, 1), Vector3(0, 0.08, 0))); o.add_child(Fx.disc(z.rad * 0.8, Color(c, 0.5)))
 		"scorpion": var q := Beasts.make("scorp"); q.position.y = 0.95; q.scale = Vector3.ONE * 1.15; o.add_child(q); o.add_child(Fx.disc(0.8, Color(c, 0.6))); o.name = "Guard"
 		"doll":   # straw, ribbons, no face
-			var st := Color(0.92, 0.76, 0.4); for x in [[Vector3(0.5, 0.8, 0.4), 0.45], [Vector3(0.3, 0.4, 0.3), 1.05], [Vector3(1.2, 0.18, 0.18), 0.85]]: o.add_child(Fx.block(x[0], st, Vector3(0, x[1], 0)))
-			for y in [0.65, 0.95, 1.25]: o.add_child(Fx.block(Vector3(0.54, 0.1, 0.44), Color(0.95, 0.25, 0.3), Vector3(0, y, 0), true))
+			var st := Color(0.92, 0.76, 0.4); o.add_child(Fx.cone(Vector3(0.7, 0.95, 0.6), st, Vector3(0, 0.45, 0))); o.add_child(Fx.ball(Vector3(0.44, 0.46, 0.42), st.lightened(0.1), Vector3(0, 1.16, 0), false)); var arms := Fx.rod(Vector3(0.18, 1.2, 0.18), st, Vector3(0, 0.82, 0)); arms.rotation.z = PI * 0.5; o.add_child(arms)
+			for x in [[0.42, 0.29], [0.68, 0.22], [0.96, 0.14]]: o.add_child(Fx.hoop(x[1], 0.09, Color(0.95, 0.25, 0.3), Vector3(0, x[0], 0)))
 			o.add_child(Fx.disc(0.5, Color(c, 0.6)))
 		"ice": o.add_child(Fx.ice(z.rad))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
@@ -177,7 +177,7 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"nest": var q := Art.prop("nest"); o.add_child(q if q else Fx.nest())
 		"bulb":
 			var p := Art.prop("bulb")
-			if p == null: p = Node3D.new(); p.add_child(Fx.block(Vector3(0.4, 0.3, 0.4), Color(0.5, 0.36, 0.5), Vector3(0, 0.15, 0))); p.add_child(Fx.block(Vector3(0.14, 0.4, 0.14), Color(0.4, 0.65, 0.35), Vector3(0, 0.45, 0)))
+			if p == null: p = Node3D.new(); p.add_child(Fx.ball(Vector3(0.46, 0.4, 0.46), Color(0.56, 0.38, 0.6), Vector3(0, 0.17, 0), false)); p.add_child(Fx.cone(Vector3(0.16, 0.42, 0.16), Color(0.4, 0.65, 0.35), Vector3(0, 0.5, 0)))
 			o.add_child(p)
 		"decoy":
 			var p := Art.prop("decoy")
@@ -185,7 +185,7 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 				var fm := FighterModel.new(); o.add_child(fm); var d: Dictionary = sim.bodies[z.by].d; fm.setup(d.model, d.h, d.top / 16.0); fm.set_rim(c); fm.rotation.y = Fighter.yaw_of(sim.bodies[z.by].face); fm.status("ink", true)
 			else: o.add_child(p)
 	if a.get("seed", false):
-		var p := Art.prop("seed"); o.add_child(p if p else Fx.block(Vector3(0.3, 0.36, 0.3), Color(0.85, 0.15, 0.25), Vector3(0, 0.3, 0), true))
+		var p := Art.prop("seed"); o.add_child(p if p else Fx.drip(Vector3(0.3, 0.3, 0.44), Color(0.85, 0.15, 0.25), Vector3(0, 0.3, 0)))
 	return o
 
 func _stand(n: Node3D, z: Dictionary) -> void:   # the see-through part of a lasting mark

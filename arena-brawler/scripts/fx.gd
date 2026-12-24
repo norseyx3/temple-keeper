@@ -47,6 +47,7 @@ const CUTS := {
 	"leaf": [[0.0, 0.5], [0.24, 0.28], [0.46, 0.0], [0.36, -0.3], [0.0, -0.5], [-0.36, -0.3], [-0.46, 0.0], [-0.24, 0.28]],
 	"feather": [[0.0, 0.5], [0.28, 0.36], [0.46, 0.1], [0.5, -0.14], [0.3, -0.2], [0.38, -0.36], [0.1, -0.5], [-0.1, -0.5], [-0.38, -0.32], [-0.5, -0.08], [-0.4, 0.2], [-0.22, 0.4]],
 	"blade": [[0.0, 0.5], [0.34, 0.2], [0.5, -0.2], [0.42, -0.5], [-0.42, -0.5], [-0.5, -0.2], [-0.34, 0.2]],
+	"star": [[0.0, 0.5], [0.13, 0.17], [0.48, 0.15], [0.21, -0.07], [0.3, -0.42], [0.0, -0.22], [-0.3, -0.42], [-0.21, -0.07], [-0.48, 0.15], [-0.13, 0.17]],
 	"moon": []}
 static func cut(kind: String, size: Vector3, c: Color, at := Vector3.ZERO, lit := true, side := 1) -> MeshInstance3D:   # size: across, thick, long; its front looks north
 	var k := "%s%s%d" % [kind, (size * 100.0).round(), side]
@@ -94,6 +95,10 @@ static func drip(size: Vector3, c: Color, at := Vector3.ZERO, lit := true) -> Me
 		st.generate_normals(); pebbles["flame"] = st.commit()
 	var b := _solid(pebbles["flame"], c, at, lit); b.scale = size; return b
 
+static func rod(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:   # a round post with round ends, standing; size: across, tall, deep
+	var w := maxf(size.x, size.z); var k := "rod%d" % roundi(size.y / w * 20.0)
+	if not pebbles.has(k): var m := CapsuleMesh.new(); m.radius = 0.5; m.height = maxf(size.y / w, 1.0); m.radial_segments = 16; m.rings = 4; pebbles[k] = m
+	var b := _solid(pebbles[k], c, at, lit); b.scale = Vector3(size.x, w, size.z); return b
 static func cone(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:   # stands on its wide end
 	if not pebbles.has("cone"): var m := CylinderMesh.new(); m.top_radius = 0.06; m.bottom_radius = 0.5; m.height = 1.0; m.radial_segments = 16; m.rings = 1; pebbles["cone"] = m
 	var b := _solid(pebbles["cone"], c, at, lit); b.scale = size; return b
