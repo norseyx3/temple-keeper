@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.18.0 (2026-12-24 05:42 UTC): Sixty
+- Sixty champions. New: Fafnir and Xiuhtecuhtli (tanks), Itzpapalotl, Lilith and Ek Chuah (fighters), Barbatos and Zurvan (ranged), Calliope, Caer Ibormeith and Geshtinanna (support).
+- New tricks: Zurvan steps back to where he was three seconds ago, and inside his ultimate the cooldowns of foes stop while those of friends run three times as fast. Barbatos calls four kings with their trumpets. Geshtinanna trades places with a friend.
+- Pythia now sits in her bronze tripod, in ivory and laurel, so that nobody takes her for Hecate. Hun Batz is a ginger howler with a ruff, so that nobody takes him for Xochipilli.
+- Tiamat's base is round.
+- First balance pass for the ten; Calliope, Lilith, Geshtinanna and Baba Yaga up, Barbatos, Fafnir, Xiuhtecuhtli, Khione and Pythia down.
+
 ## v0.17.0 (2026-12-24 05:20 UTC): Fifty
 - Six new champions, 50 in all.
 - Asag (tank), the fever demon of Sumer: a walking heap of boulders. Three of his stone sons run at foes, and his ultimate brings ten of them marching round him.

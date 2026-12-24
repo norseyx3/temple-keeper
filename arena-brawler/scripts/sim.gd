@@ -96,7 +96,7 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	return false
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
-const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs"]
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines"]
 func mark(b: Body, at: Vector2) -> void:
 	var foe: Body = null
 	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o
@@ -196,6 +196,9 @@ func hit_orb(by: Body, dmg: float) -> void:
 
 # ------------------------------------------------------------------ a champion's tick
 func _body(b: Body, dt: float) -> void:
+	if b.abil.space.has("undo") and (b.trace.is_empty() or time - b.trace[-1][3] >= 0.1):
+		b.trace.append([b.pos, b.hp, b.cap, time])
+		while time - b.trace[0][3] > b.abil.space.undo: b.trace.pop_front()
 	b.hard_t += dt; b.poke_t -= dt; b.combo_t -= dt
 	if b.combo_t <= 0.0 and b.combo > 0 and b.cast.get("slot", "") != "m1": b.combo = 0
 	for s in Body.SLOTS: b.cd[s] = maxf(0.0, b.cd[s] - dt)
@@ -386,6 +389,8 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 		if a.get("full", false): t.cap = minf(t.max_hp, t.cap + a.heal)
 		if a.get("heal", 0.0) > 0.0: heal(t, a.heal, src); did = true
 		if a.get("cleanse", false): cleanse(t); did = true
+		if a.has("hurry"): did = true; for s in Body.SLOTS: t.cd[s] = maxf(0.0, t.cd[s] - a.hurry)
+		if a.get("refresh", false): did = true; for s in Body.SLOTS: if s != "f": t.cd[s] = 0.0
 		for x in a.get("gift", []):
 			status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src); did = true
 			if x[0] == "reborn" and t.has("reborn"): t.st.reborn["via"] = a.get("via", "")
@@ -534,6 +539,8 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		return true
 	if a.has("suck"):
 		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r)
+	if a.get("hours", false):   # time itself: foes' cooldowns stand still, friends' run
+		for t in bodies: if t.alive and t.pos.distance_to(z.pos) < z.rad: for s in Body.SLOTS: if t.cd[s] > 0.0: t.cd[s] = maxf(0.0, t.cd[s] + (dt if t.team != z.team else -2.0 * dt))
 	if a.has("flow"):   # a river: foes are carried along it, friends run with it
 		for t in bodies:
 			if not t.alive or t.aloft() or t.untouchable() or Form.out(a, z.rad, z.side, t.pos - z.pos) > 0.0: continue

@@ -140,6 +140,11 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"forest": o.add_child(Fx.forest(z.rad)); o.rotation.y = -z.side.angle()
 		"hill": o.add_child(Fx.hill(z.rad)); o.rotation.y = -z.side.angle()
 		"stones": o.add_child(Fx.stones(z.rad)); o.rotation.y = -z.side.angle()
+		"packs": o.add_child(Fx.packs(z.rad)); o.rotation.y = -z.side.angle()
+		"snare":   # two rows of iron teeth, half under leaves
+			for i in 12: var w := TAU * i / 12.0; var q := Fx.block(Vector3(0.1, 0.36, 0.1), Color(0.72, 0.74, 0.8), Vector3(cos(w), 0, sin(w)) * z.rad * 0.62 + Vector3.UP * 0.16); q.rotation = Vector3(0.5 * sin(w), 0, -0.5 * cos(w)); o.add_child(q)
+			for i in 9: var w := i * 2.4; o.add_child(Fx.block(Vector3(0.3, 0.05, 0.2), Color(0.45, 0.5, 0.2).lightened(0.08 * (i % 3)), Vector3(cos(w), 0.06, sin(w)) * z.rad * 0.4))
+			o.add_child(Fx.block(Vector3(0.3, 0.08, 0.3), Color(c, 1), Vector3(0, 0.08, 0), true)); o.add_child(Fx.disc(z.rad * 0.8, Color(c, 0.5)))
 		"scorpion": var q := Beasts.make("scorp"); q.position.y = 0.95; q.scale = Vector3.ONE * 1.15; o.add_child(q); o.add_child(Fx.disc(0.8, Color(c, 0.6))); o.name = "Guard"
 		"doll":   # straw, ribbons, no face
 			var st := Color(0.92, 0.76, 0.4); for x in [[Vector3(0.5, 0.8, 0.4), 0.45], [Vector3(0.3, 0.4, 0.3), 1.05], [Vector3(1.2, 0.18, 0.18), 0.85]]: o.add_child(Fx.block(x[0], st, Vector3(0, x[1], 0)))
@@ -179,7 +184,7 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "scorpion", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "scorpion", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
@@ -321,7 +326,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs": 
+		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines": 
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)

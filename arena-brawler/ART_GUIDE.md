@@ -49,13 +49,18 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `itztlacoliuhqui.glb` | Itztlacoliuhqui, fighter | 12.6 | 10.0 | Black and frost | Hooked black blade and a straw broom |
 | `asag.glb` | Asag, tank | 13.2 | 9.6 | Grey rock, fever green | Boulder fists |
 | `geb.glb` | Geb, tank | 15.8 | 9.8 | Field green and barley | Mattock, and a goose on his head |
+| `fafnir.glb` | Fafnir, tank | 14.4 | 10.0 | Forest green and gold | Claws, and a helm |
+| `xiuhtecuhtli.glb` | Xiuhtecuhtli, tank | 15.2 | 9.8 | Turquoise and fire red | Burning drill |
 | `dullahan.glb` | Dullahan, fighter | 13.8 | 10.6 | Black, plum and grave green | Spine whip and his own head |
+| `itzpapalotl.glb` | Itzpapalotl, fighter | 14.1 | 10.0 | Obsidian, bone and jaguar gold | Claws and knife-edged wings |
+| `lilith.glb` | Lilith, fighter | 13.6 | 10.0 | Blood red, black hair, owl brown | Talons |
+| `ek_chuah.glb` | Ek Chuah, fighter | 14.9 | 10.0 | Soot black, cacao and jade | Spear and a scorpion's tail |
 | `hyacinthus.glb` | Hyacinthus, ranged | 12.0 | 9.6 | Hyacinth blue | Discus |
 | `thoth.glb` | Thoth, ranged | 12.0 | 10.6 | Sky blue | Reed pen |
 | `zeus.glb` | Zeus, ranged | 18.1 | 15.3 | Pale blue | Thunderbolt |
 | `atalanta.glb` | Atalanta, ranged | 11.4 | 9.5 | Lime | Bow |
 | `medusa.glb` | Medusa, ranged | 12.1 | 10.4 | Snake green | Snake wand |
-| `hun_batz.glb` | Hun Batz, ranged | 11.2 | 9.4 | Jade | Chisel |
+| `hun_batz.glb` | Hun Batz, ranged | 11.2 | 9.4 | Ginger and soot | Chisel |
 | `chang_e.glb` | Chang'e, ranged | 11.4 | 9.6 | Moon white | Crescent |
 | `hephaestus.glb` | Hephaestus, ranged | 12.8 | 11.1 | Forge orange | Hammer |
 | `ra.glb` | Ra, ranged | 12.2 | 10.1 | Sun gold | Ankh staff |
@@ -64,10 +69,12 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `skadi.glb` | Skadi, ranged | 12.6 | 9.8 | Mountain blue | Bow and skis |
 | `ishtar.glb` | Ishtar, ranged | 14.2 | 9.9 | Lapis, red and gold | Eight-pointed star on a staff |
 | `tiamat.glb` | Tiamat, ranged | 16.8 | 11.4 | Deep sea blue | Claws and salt water |
+| `barbatos.glb` | Barbatos, ranged | 16.8 | 10.0 | Hunting green and brass | Long gun |
+| `zurvan.glb` | Zurvan, ranged | 17.4 | 10.0 | Half ivory, half night violet, gold | A small ring of time |
 | `persephone.glb` | Persephone, support | 11.7 | 9.5 | Pink | Flower staff |
 | `ah_puch.glb` | Ah Puch, support | 13.6 | 10.0 | Bone green | Bell staff |
 | `tuer_shen.glb` | Tu'er Shen, support | 13.0 | 9.6 | Red | Needle |
-| `pythia.glb` | Pythia, support | 12.5 | 9.6 | Laurel violet | Staff |
+| `pythia.glb` | Pythia, support | 12.5 | 9.6 | Ivory, laurel green and bronze | Staff |
 | `siren.glb` | Thelxi, support | 11.3 | 9.4 | Sea green | Lyre |
 | `khepri.glb` | Khepri, support | 12.6 | 9.6 | Dawn orange | Sun staff |
 | `arachne.glb` | Arachne, support | 12.0 | 9.7 | Violet | Spindle |
@@ -78,6 +85,9 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `baba_yaga.glb` | Baba Yaga, support | 12.8 | 10.2 | Red and moss | Pestle and a skull lantern |
 | `sequana.glb` | Sequana, support | 12.0 | 9.8 | River teal | Paddle and a pouring jug |
 | `morana.glb` | Morana, support | 14.2 | 9.8 | Straw, white linen, red ribbon | Sickle |
+| `calliope.glb` | Calliope, support | 13.4 | 10.0 | Saffron, blue and gold | Stylus and wax tablet |
+| `caer_ibormeith.glb` | Caer, support | 15.4 | 10.0 | Swan white and lake blue | Silver chain |
+| `geshtinanna.glb` | Geshtinanna, support | 13.6 | 10.0 | Wine, clay and vine green | Reed and a clay tablet |
 
 `dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
 
@@ -125,6 +135,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 |---|---|---|
 | `shot_arrow.glb` | Hou Yi, Bow Limb; Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 19 |
 | `shot_avalanche.glb` | Khione, Avalanche | 37 x 34 x 47 |
+| `shot_ball.glb` | Barbatos, Hunting Gun and Both Barrels | 3 x 3 x 20 |
 | `shot_bat.glb` | Camazotz, Little Cousins | 21 x 7 x 6 |
 | `shot_blindfold.glb` | Itztlacoliuhqui, See As I See | 23 x 2 x 13 |
 | `shot_boar.glb` | Eitri, Gullinbursti | 24 x 41 x 56 |
@@ -133,6 +144,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_brine.glb` | Tiamat, Salt Water | 11 x 12 x 22 |
 | `shot_bull.glb` | Ishtar, The Bull of Heaven | 57 x 57 x 90 |
 | `shot_butterfly.glb` | Xochipilli, Butterflies | 13 x 4 x 7 |
+| `shot_cacao.glb` | Ek Chuah, Beans, Counted | 4 x 4 x 6 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 7 x 4 x 7 |
 | `shot_cat.glb` | Freya, Cat Chariot | 7 x 19 x 21 |
 | `shot_chain.glb` | Hades, Chains of Tartarus | 4 x 4 x 20 |
@@ -141,35 +153,46 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
 | `shot_deed.glb` | Mephisto, Sign Here and Small Print | 13 x 2 x 18 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 2 x 10 |
+| `shot_doe.glb` | Itzpapalotl, Follow the Deer | 19 x 33 x 34 |
+| `shot_dreamer.glb` | Caer, Seen in a Dream | 11 x 10 x 23 |
 | `shot_drum.glb` | Raijin, The Great Drum | 25 x 24 x 13 |
 | `shot_duck.glb` | Sequana, Ducklings and Flotilla | 15 x 9 x 20 |
 | `shot_dumpling.glb` | Baba Yaga, Eat Something | 10 x 6 x 5 |
+| `shot_dust.glb` | Zurvan, Old Age | 15 x 9 x 24 |
 | `shot_eagle.glb` | Horus, Hundred Falcons; Zeus, Eagle of Zeus | 44 x 8 x 21 |
 | `shot_egg.glb` | Geb, The Egg the Sun Came From | 8 x 8 x 9 |
 | `shot_ember.glb` | Hephaestus, Hot Rivets and Bronze Automaton and Bigger Automaton; Khepri, Morning Light | 4 x 4 x 11 |
 | `shot_feather.glb` | Freya, Falcon Feather and Rain of Feathers | 4 x 1 x 12 |
 | `shot_ghosthound.glb` | Hecate, Hounds at Heel and The Whole Pack | 6 x 30 x 42 |
+| `shot_glassknife.glb` | Itzpapalotl, Loose Knives | 4 x 1 x 16 |
 | `shot_glyph.glb` | Thoth, Binding Word | 14 x 2 x 14 |
+| `shot_goldring.glb` | Fafnir, Give It Back | 17 x 3 x 17 |
 | `shot_goose.glb` | Geb, The Great Cackler | 35 x 28 x 33 |
 | `shot_hammer.glb` | Thor, Thrown Hammer | 14 x 7 x 17 |
 | `shot_harpoon.glb` | Skadi, Harpoon Arrow | 9 x 2 x 42 |
 | `shot_hound.glb` | Hades, Loose Cerberus | 38 x 37 x 63 |
 | `shot_icearrow.glb` | Skadi, Mountain Bow and Winter Quarry | 5 x 3 x 24 |
+| `shot_imp.glb` | Lilith, A Hundred Children a Day | 18 x 12 x 7 |
 | `shot_ink.glb` | Thoth, Ink Bolt | 4 x 4 x 10 |
 | `shot_king.glb` | Sun Wukong, A Handful of Hairs | 12 x 24 x 10 |
 | `shot_knife.glb` | Loki, Thrown Knives | 3 x 1 x 11 |
 | `shot_lion.glb` | Ishtar, Her Lion | 16 x 29 x 54 |
 | `shot_lullaby.glb` | Thelxi, Lullaby | 11 x 15 x 3 |
+| `shot_magpie.glb` | Calliope, Magpies | 35 x 11 x 32 |
+| `shot_moment.glb` | Zurvan, Moment | 13 x 2 x 13 |
 | `shot_moon.glb` | Chang'e, Moon Blade and Two Crescents and Call Them Home and Osmanthus Storm and Thousand-Mile Moon | 16 x 1 x 8 |
 | `shot_mushussu.glb` | Tiamat, Eleven Monsters | 10 x 40 x 56 |
 | `shot_name.glb` | Dullahan, He Says Your Name | 16 x 2 x 27 |
 | `shot_needle.glb` | Tu'er Shen, Needle and Thread | 2 x 1 x 27 |
+| `shot_nightowl.glb` | Lilith, Screech Owl | 35 x 16 x 24 |
+| `shot_nightwind.glb` | Lilith, Night Wind | 24 x 13 x 18 |
 | `shot_note.glb` | Thelxi, Lyre | 6 x 8 x 2 |
 | `shot_orb.glb` | Pythia, Omen | 4 x 4 x 10 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 15 x 7 x 12 |
 | `shot_palm.glb` | Uriel, Open Hand | 20 x 4 x 29 |
 | `shot_petal.glb` | Xochipilli, Petal Fan | 4 x 1 x 11 |
 | `shot_plume.glb` | Quetzalcoatl, Green Plumes | 4 x 1 x 18 |
+| `shot_pointer.glb` | Barbatos, Loose the Dogs | 7 x 18 x 32 |
 | `shot_poodle.glb` | Mephisto, The Heart of the Poodle | 16 x 30 x 40 |
 | `shot_quill.glb` | Mephisto, Sharp Quill | 6 x 1 x 21 |
 | `shot_rabbit.glb` | Chang'e, Jade Rabbit | 6 x 14 x 13 |
@@ -180,8 +203,11 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_ropes.glb` | Morana, Straw Rope | 9 x 2 x 27 |
 | `shot_rot.glb` | Ah Puch, Rot | 4 x 4 x 10 |
 | `shot_scarab.glb` | Khepri, Swarm | 17 x 10 x 21 |
+| `shot_scroll.glb` | Calliope, Sing, Goddess | 14 x 3 x 16 |
 | `shot_serpent.glb` | Quetzalcoatl, The Serpent Flies | 37 x 15 x 90 |
+| `shot_ships.glb` | Calliope, Catalogue of Ships | 46 x 20 x 31 |
 | `shot_sickle.glb` | Morana, Sickle | 15 x 2 x 21 |
+| `shot_silver.glb` | Caer, Silver Chain | 6 x 2 x 14 |
 | `shot_skull.glb` | Baba Yaga, Skull Lantern | 7 x 9 x 19 |
 | `shot_snowball.glb` | Khione, Snowball | 12 x 11 x 12 |
 | `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears; Patroclus, Javelin and Volley of Two; Atalanta, Boar-Piercer; Freya, Ride of the Valkyries | 3 x 1 x 45 |
@@ -192,15 +218,21 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_sun.glb` | Hou Yi, Sunshot; Horus, Winged Sun; Hyacinthus, Apollo's Throw and Sunlit Discus | 15 x 3 x 15 |
 | `shot_sunarrow.glb` | Itztlacoliuhqui, The Arrow, Returned | 7 x 3 x 33 |
 | `shot_sunball.glb` | Khepri, Roll the Sun | 21 x 21 x 21 |
+| `shot_swanpair.glb` | Caer, Linked Two by Two | 73 x 8 x 34 |
+| `shot_syllable.glb` | Calliope, Dactyl | 7 x 2 x 12 |
+| `shot_tablet.glb` | Geshtinanna, Your Name Is on the List | 14 x 5 x 18 |
 | `shot_thorn.glb` | Persephone, Thorns | 1 x 1 x 7 |
 | `shot_thread.glb` | Ne Zha, Red Sash; Tu'er Shen, Red Thread and Thousand Li Thread | 7 x 2 x 41 |
-| `shot_troupe.glb` | Hun Batz, The Troupe | 13 x 29 x 15 |
+| `shot_troupe.glb` | Hun Batz, The Troupe | 14 x 25 x 15 |
+| `shot_twins.glb` | Zurvan, The Twins | 19 x 7 x 31 |
 | `shot_venom.glb` | Loki, Jormungand's Little Brother; Medusa, Venom Fangs and Snake Nest | 2 x 2 x 5 |
 | `shot_viper.glb` | Tiamat, Venom for Blood | 9 x 6 x 38 |
 | `shot_water.glb` | Poseidon, Undertow | 3 x 3 x 13 |
 | `shot_wave.glb` | Poseidon, The Great Wave; Uriel, A Word to Noah; Tiamat, Before the Sky Had a Name; Thelxi, Shipwreck | 18 x 13 x 10 |
 | `shot_web.glb` | Arachne, Spun Bolt | 4 x 4 x 15 |
+| `shot_wedge.glb` | Geshtinanna, Wedge | 7 x 3 x 15 |
 | `shot_wolf.glb` | Loki, The Wolf Gets Out | 18 x 39 x 70 |
+| `shot_xiuhcoatl.glb` | Xiuhtecuhtli, Turquoise Serpent | 13 x 17 x 52 |
 
 ## Ability icons
 
@@ -229,7 +261,12 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Itztlacoliuhqui (`itztlacoliuhqui_`) | Curved Obsidian | Straw Broom | Cold Snap | Turned to Stone | See As I See | Plant-Killer | The Arrow, Returned | Clean Sweep | Everything Lies Fallow |
 | Asag (`asag_`) | Boulder Fists | Head Fever | Landslide | Hide of Stone | Sons of the Mountain | The Rivers Boil | Close Ranks | Rockfall | The Army of Stones |
 | Geb (`geb_`) | Field Mattock | The Great Cackler | Go to Ground | Barley on His Back | He Laughs | In the Ribs | The Egg the Sun Came From | High Country | Nut Above, Geb Below |
+| Fafnir (`fafnir_`) | Claw, Claw, Bite | Venom | Uncoil | Helm of Terror | Mine | Give It Back | Tail | Only the Belly | A River of Venom |
+| Xiuhtecuhtli (`xiuhtecuhtli_`) | Fire Drill | Turquoise Serpent | Walk on Coals | Turquoise Mask | Three Hearthstones | First Into the Fire | Four Roads and the Middle | Share the Fire | The Binding of the Years |
 | Dullahan (`dullahan_`) | Spine Whip | Hold Up the Head | Black Horse | No Gate Holds | Basin of Blood | He Says Your Name | The Silent Coach | Does Not Stop | The Dead Ride With Him |
+| Itzpapalotl (`itzpapalotl_`) | Jaguar Claws | Loose Knives | Flutter | The Cloak Nobody Sees | Follow the Deer | Rain of Glass | Moth, Flame | Tamoanchan | Wings Open, Wings Close |
+| Lilith (`lilith_`) | Talons | Screech Owl | Said the Name and Flew | I Will Not | Night Wind | Three Angels | A Hundred Children a Day | The Same Clay | Night Has No Door |
+| Ek Chuah (`ek_chuah_`) | Road Spear | Final Offer | Knows a Short Cut | Drinking Chocolate | Beans, Counted | Set Down the Pack | Three Stones and Copal | Market Day | The Price Goes Up |
 | Hyacinthus (`hyacinthus_`) | Discus | Apollo's Throw | West Wind | Jealous Gust | Buried Bulb | Bed of Hyacinths | Sunlit Discus | Tailwind | Solar Noon |
 | Thoth (`thoth_`) | Ink Bolt | Hieroglyph | Turn the Page | Moon Disc | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
 | Zeus (`zeus_`) | Thunderbolt | Chain Lightning | Storm Step | Thunderclap | Eagle of Zeus | Thundercloud | The Master Bolt | Guise of the Swan | Wrath of Olympus |
@@ -244,6 +281,8 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Skadi (`skadi_`) | Mountain Bow | Harpoon Arrow | Telemark | Judged by the Feet | The Snake She Hung | My Father's Eyes | Winter Quarry | Downhill | Thrymheim |
 | Ishtar (`ishtar_`) | Morning Star | Her Lion | Through the Gate | Come, Be My Lover | I Will Smash the Door | Dress of Stars | Eight Points | Leave a Jewel at the Gate | The Bull of Heaven |
 | Tiamat (`tiamat_`) | Salt Water | Venom for Blood | Dive | The Noise You Make | Scorpion Man | Furious Serpent | Before the Sky Had a Name | Tablet of Destinies | Eleven Monsters |
+| Barbatos (`barbatos_`) | Hunting Gun | Loose the Dogs | Into Cover | What the Birds Say | Spring Trap | Start the Stag | Both Barrels | Friends Again | Four Kings, Four Trumpets |
+| Zurvan (`zurvan_`) | Moment | The Twins | That Did Not Happen | Stop | A Long Afternoon | Old Age | It Already Happened | Take Your Time | Twelve Thousand Years |
 | Persephone (`persephone_`) | Thorns | In Bloom | Pomegranate Seed | Veil of Petals | Grasping Roots | Ring of Flowers | Full Bloom | Winter's Grip | Return of Spring |
 | Ah Puch (`ah_puch_`) | Rot | Owl Messenger | Dance of Bones | Bell Toll | Harvest | Grave Pit | Parliament of Owls | Death Knell | House of Xibalba |
 | Tu'er Shen (`tuer_shen_`) | Needle and Thread | Mooncake | Moon Hop | Two Hearts | Red Thread | Pound the Elixir | Thousand Li Thread | Meet Me Halfway | Fated |
@@ -258,6 +297,9 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Baba Yaga (`baba_yaga_`) | Skull Lantern | Eat Something | Mortar and Pestle | The Comb | The Black Rider | The Towel | Day, Sun and Night | Ball of Thread | Turn Your Back to the Forest |
 | Sequana (`sequana_`) | Ducklings | Spring Water | The Duck Boat | Ex-Voto | Undertow | Head of the River | Flotilla | Take the Waters | The Seine in Flood |
 | Morana (`morana_`) | Sickle | Green Shoot | Burn the Doll | Wreath | Straw Rope | After Winter, Spring | Into the River | Old Wood, New Leaf | She Comes Back |
+| Calliope (`calliope_`) | Dactyl | Sing, Goddess | Meanwhile, on Ithaca | Catalogue of Ships | Magpies | A Hero's Epithet | Rosy-Fingered Dawn | Half Each | The Epic |
+| Caer (`caer_ibormeith_`) | Silver Chain | Swan Song | The Other Year | Down | The Lake at Samhain | Linked Two by Two | A Swan Can Break Your Arm | Seen in a Dream | Three Days and Three Nights |
+| Geshtinanna (`geshtinanna_`) | Wedge | Young Wine | In His Place | Read the Dream | Trellis | Your Name Is on the List | The Fold | The Good Jar | Struck From the Tablet |
 
 ![The current icons](docs/art_icons.png)
 
@@ -331,7 +373,12 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Itztlacoliuhqui:** `itztlacoliuhqui_m2`, `itztlacoliuhqui_space`, `itztlacoliuhqui_q`, `itztlacoliuhqui_e`, `itztlacoliuhqui_r`, `itztlacoliuhqui_ex1`, `itztlacoliuhqui_ex2`, `swing_itztlacoliuhqui`, `swing_itztlacoliuhqui_end`, `ult_itztlacoliuhqui`
 - **Asag:** `asag_m2`, `asag_space`, `asag_q`, `asag_e`, `asag_r`, `asag_ex1`, `asag_ex2`, `swing_asag`, `swing_asag_end`, `ult_asag`
 - **Geb:** `geb_m2`, `geb_space`, `geb_space_land`, `geb_q`, `geb_e`, `geb_r`, `geb_ex1`, `geb_ex2`, `swing_geb`, `swing_geb_end`, `ult_geb`
+- **Fafnir:** `fafnir_m2`, `fafnir_space`, `fafnir_q`, `fafnir_e`, `fafnir_r`, `fafnir_ex1`, `fafnir_ex2`, `swing_fafnir`, `swing_fafnir_end`, `ult_fafnir`
+- **Xiuhtecuhtli:** `xiuhtecuhtli_m2`, `xiuhtecuhtli_space`, `xiuhtecuhtli_q`, `xiuhtecuhtli_e`, `xiuhtecuhtli_r`, `xiuhtecuhtli_ex1`, `xiuhtecuhtli_ex2`, `swing_xiuhtecuhtli`, `swing_xiuhtecuhtli_end`, `ult_xiuhtecuhtli`
 - **Dullahan:** `dullahan_m2`, `dullahan_space`, `dullahan_q`, `dullahan_e`, `dullahan_r`, `dullahan_ex1`, `dullahan_ex2`, `swing_dullahan`, `swing_dullahan_end`, `ult_dullahan`
+- **Itzpapalotl:** `itzpapalotl_m2`, `itzpapalotl_space`, `itzpapalotl_space_land`, `itzpapalotl_q`, `itzpapalotl_e`, `itzpapalotl_r`, `itzpapalotl_ex1`, `itzpapalotl_ex2`, `swing_itzpapalotl`, `swing_itzpapalotl_end`, `ult_itzpapalotl`
+- **Lilith:** `lilith_m2`, `lilith_space`, `lilith_space_land`, `lilith_q`, `lilith_e`, `lilith_r`, `lilith_ex1`, `lilith_ex2`, `swing_lilith`, `swing_lilith_end`, `ult_lilith`
+- **Ek Chuah:** `ek_chuah_m2`, `ek_chuah_space`, `ek_chuah_q`, `ek_chuah_e`, `ek_chuah_r`, `ek_chuah_ex1`, `ek_chuah_ex2`, `swing_ek_chuah`, `swing_ek_chuah_end`, `ult_ek_chuah`
 - **Hyacinthus:** `hyacinthus_m1`, `hyacinthus_m2`, `hyacinthus_space`, `hyacinthus_q`, `hyacinthus_r`, `hyacinthus_ex1`, `hyacinthus_ex2`, `ult_hyacinthus`
 - **Thoth:** `thoth_m1`, `thoth_m2`, `thoth_space`, `thoth_q`, `thoth_e`, `thoth_r`, `thoth_ex1`, `thoth_ex2`, `ult_thoth`
 - **Zeus:** `zeus_m1`, `zeus_m2`, `zeus_space`, `thunder`, `zeus_q`, `zeus_e`, `zeus_r`, `zeus_ex1`, `zeus_ex2`, `zeus_f`, `ult_zeus`
@@ -346,6 +393,8 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Skadi:** `skadi_m1`, `skadi_m2`, `skadi_space`, `skadi_q`, `skadi_e`, `skadi_r`, `skadi_ex1`, `skadi_ex2`, `ult_skadi`
 - **Ishtar:** `ishtar_m1`, `ishtar_m2`, `ishtar_space`, `ishtar_q`, `ishtar_e`, `ishtar_r`, `ishtar_ex1`, `ishtar_ex2`, `ult_ishtar`
 - **Tiamat:** `tiamat_m1`, `tiamat_m2`, `tiamat_space`, `tiamat_space_land`, `tiamat_q`, `tiamat_e`, `tiamat_e_spit`, `tiamat_r`, `tiamat_ex1`, `tiamat_ex2`, `tiamat_f`, `ult_tiamat`
+- **Barbatos:** `barbatos_m1`, `barbatos_m2`, `barbatos_space`, `barbatos_q`, `barbatos_e`, `barbatos_r`, `barbatos_ex1`, `barbatos_ex2`, `ult_barbatos`
+- **Zurvan:** `zurvan_m1`, `zurvan_m2`, `zurvan_space`, `zurvan_q`, `zurvan_e`, `zurvan_r`, `zurvan_ex1`, `zurvan_ex2`, `ult_zurvan`
 - **Persephone:** `persephone_m1`, `persephone_m2`, `persephone_space`, `persephone_q`, `persephone_e`, `persephone_r`, `persephone_ex1`, `persephone_ex2`, `ult_persephone`
 - **Ah Puch:** `ah_puch_m1`, `ah_puch_m2`, `ah_puch_space`, `ah_puch_q`, `ah_puch_e`, `ah_puch_r`, `ah_puch_ex1`, `ah_puch_ex2`, `ult_ah_puch`
 - **Tu'er Shen:** `tuer_shen_m1`, `tuer_shen_m2`, `tuer_shen_space`, `tuer_shen_space_land`, `tuer_shen_q`, `tuer_shen_e`, `tuer_shen_r`, `tuer_shen_ex1`, `tuer_shen_ex2`, `ult_tuer_shen`
@@ -360,6 +409,9 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Baba Yaga:** `baba_yaga_m1`, `baba_yaga_m2`, `baba_yaga_space`, `baba_yaga_space_land`, `baba_yaga_q`, `baba_yaga_e`, `baba_yaga_r`, `baba_yaga_ex1`, `baba_yaga_ex2`, `ult_baba_yaga`
 - **Sequana:** `sequana_m1`, `sequana_m2`, `sequana_space`, `sequana_q`, `sequana_e`, `sequana_r`, `sequana_ex1`, `sequana_ex2`, `ult_sequana`
 - **Morana:** `morana_m1`, `morana_m2`, `morana_space`, `roots`, `morana_q`, `morana_e`, `morana_r`, `morana_ex1`, `morana_ex2`, `ult_morana`
+- **Calliope:** `calliope_m1`, `calliope_m2`, `calliope_space`, `calliope_q`, `calliope_e`, `calliope_r`, `calliope_ex1`, `calliope_ex2`, `ult_calliope`
+- **Caer:** `caer_ibormeith_m1`, `caer_ibormeith_m2`, `caer_ibormeith_space`, `caer_ibormeith_q`, `caer_ibormeith_e`, `caer_ibormeith_r`, `caer_ibormeith_ex1`, `caer_ibormeith_ex2`, `ult_caer_ibormeith`
+- **Geshtinanna:** `geshtinanna_m1`, `geshtinanna_m2`, `geshtinanna_space`, `geshtinanna_q`, `geshtinanna_e`, `geshtinanna_r`, `geshtinanna_ex1`, `geshtinanna_ex2`, `ult_geshtinanna`
 
 ## Music
 

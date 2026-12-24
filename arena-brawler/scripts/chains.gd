@@ -23,17 +23,19 @@ const OF := {
 	"uriel": ["chop", "rise", "back", "spin"],
 	"itztlacoliuhqui": ["back", "cut", "reap"],
 	"asag": ["beat_right", "beat_left", "slam"], "geb": ["low", "rise", "chop"], "dullahan": ["lash", "lash_back", "crack"],
+	"fafnir": ["claw_right", "claw_left", "slam"], "xiuhtecuhtli": ["thrust", "low", "spin"], "itzpapalotl": ["claw_left", "claw_right", "claw_both"], "lilith": ["claw_right", "claw_left", "kick"], "ek_chuah": ["thrust", "low", "sting"],
 	# those who throw or shoot take turns between two ways of doing it; only the look changes
 	"hyacinthus": ["hurl", "hurl_back"], "thoth": ["write_down", "write_across"], "zeus": ["bolt", "bolt_low"], "atalanta": ["draw"], "medusa": ["hiss_right", "hiss_left"], "hun_batz": ["toss_over", "toss_under"],
 	"chang_e": ["crescent", "crescent_back"], "hephaestus": ["rivet", "rivet_side"], "ra": ["noon", "dawn"], "freya": ["feather", "feather_back"], "mephisto": ["flourish", "flourish_low"],
 	"persephone": ["scatter", "flick"], "ah_puch": ["curse", "rattle"], "tuer_shen": ["needle", "stitch"], "pythia": ["omen", "omen_up"], "siren": ["strum_down", "strum_up"],
 	"quetzalcoatl": ["wingbeat", "wingbeat_high"], "khepri": ["push_sun", "lift_sun"], "arachne": ["cast_line", "draw_line"], "charon": ["coin", "coin_high"], "hecate": ["torch_right", "torch_left"], "khione": ["snow_over", "snow_side"],
 	"skadi": ["draw_high", "draw_low"], "baba_yaga": ["lob_skull", "swat"], "sequana": ["pour", "ripple"],
-	"ishtar": ["star_up", "star_side"], "tiamat": ["surge", "coil"], "morana": ["reap_out", "reap_back"]}
+	"ishtar": ["star_up", "star_side"], "tiamat": ["surge", "coil"], "morana": ["reap_out", "reap_back"],
+	"barbatos": ["shoulder"], "zurvan": ["turn_ring", "turn_back"], "calliope": ["scan"], "caer_ibormeith": ["link", "link_back"], "geshtinanna": ["press", "press_low"]}
 ## Blows with a shape of their own: a stab is narrower and longer, a hammer falls in one place.
 const SHAPE := {"thrust": [0.75, 0.15], "low": [0.75, 0.15], "chop": [0.75, 0.1], "bash": [1.0, -0.2], "kick": [1.4, -0.3], "stab_right": [0.8, 0.1], "stab_left": [0.8, 0.1]}   # how wide, and how much further
 ## Which way the sweep on the floor runs: 1 right to left, -1 left to right, 2 outward, 3 both ways from the middle
-const WAY := {"cut": 1, "back": -1, "thrust": 2, "low": 2, "lunge": 2, "chop": 2, "slam": 2, "rise": 2, "bash": 2, "kick": 1, "spin": 1, "claw_right": 1, "claw_left": -1, "claw_both": 3, "stab_right": 2, "stab_left": 2, "cross": 3, "beat_right": 1, "beat_left": -1, "beat_both": 3, "reap": -1, "lash": 1, "lash_back": -1, "crack": 2}
+const WAY := {"cut": 1, "back": -1, "thrust": 2, "low": 2, "lunge": 2, "chop": 2, "slam": 2, "rise": 2, "bash": 2, "kick": 1, "spin": 1, "claw_right": 1, "claw_left": -1, "claw_both": 3, "stab_right": 2, "stab_left": 2, "cross": 3, "beat_right": 1, "beat_left": -1, "beat_both": 3, "reap": -1, "lash": 1, "lash_back": -1, "crack": 2, "sting": 2}
 const HIT := 0.45                # the part of a clip at which the blow lands
 
 static func fights(hero: String) -> bool: return OF.has(hero) and POSES.has(OF[hero][0])   # a chain of blows, not of throws
@@ -59,6 +61,7 @@ const POSES := {
 	"lash": [[0.0, REST], [0.26, [[10, -48, 0], [150, -70, 20], 30, [30, 0, 10]]], [0.42, [[-14, 18, 0], [92, 20, 0], -120, [-20, 0, 16]]], [0.55, [[-16, 42, 0], [70, 62, 0], -130, [-30, 0, 20]]], [0.76, [[-8, 24, 0], [40, 40, 0], -80, [-10, 0, 10]]], [1.0, REST]],
 	"lash_back": [[0.0, REST], [0.26, [[8, 50, 0], [120, 84, 0], 10, [-20, 0, 20]]], [0.42, [[-12, -8, 0], [90, -20, 0], -118, [20, 0, 16]]], [0.55, [[-14, -38, 0], [66, -62, 10], -128, [30, 0, 20]]], [0.76, [[-6, -18, 0], [40, -40, 6], -76, [10, 0, 10]]], [1.0, REST]],
 	"crack": [[0.0, REST], [0.3, [[24, -20, 0], [186, -20, 10], 70, [70, 0, 10]]], [0.43, [[-30, 12, 0], [84, 4, 0], -100, [-30, 0, 20]]], [0.5, [[-34, 14, 0], [70, 4, 0], -84, [-34, 0, 22]]], [0.7, [[6, 6, 0], [110, 0, 10], -60, [-10, 0, 10]]], [1.0, REST]],
+	"sting": [[0.0, REST], [0.28, [[16, 0, 0], [40, -20, 20], -70, [60, 0, 30]]], [0.43, [[-46, 0, 0], [20, -10, 24], -60, [30, 0, 40]]], [0.58, [[-48, 0, 0], [16, -10, 24], -60, [30, 0, 40]]], [0.78, [[-18, 0, 0], [20, 0, 12], -60, [12, 0, 16]]], [1.0, REST]],
 	"reap": [[0.0, REST], [0.28, [[-10, 66, 0], [96, 84, 10], -96, [70, 60, 0]]], [0.42, [[-24, 6, -8], [74, 8, 0], -106, [66, 12, 0]]], [0.55, [[-20, -62, -10], [80, -74, 0], -98, [70, -30, 0]]], [0.76, [[-8, -40, -4], [50, -44, 6], -70, [30, -10, 6]]], [1.0, REST]],
 	"chop": [[0.0, REST], [0.28, [[14, -10, 0], [168, 0, 0], 40, [60, 0, 10]]], [0.43, [[-24, 6, 0], [70, 4, 0], -104, [-24, 0, 14]]], [0.58, [[-28, 8, 0], [58, 4, 0], -112, [-30, 0, 16]]], [0.76, [[-10, 4, 0], [40, 0, 4], -62, [-10, 0, 8]]], [1.0, REST]],
 	"slam": [[0.0, REST], [0.30, [[22, 0, 0], [176, 12, 0], 62, [172, -12, 0]]], [0.44, [[-40, 0, 0], [70, 16, 0], -116, [70, -16, 0]]], [0.64, [[-44, 0, 0], [62, 16, 0], -122, [62, -16, 0]]], [0.82, [[-16, 0, 0], [40, 6, 0], -66, [30, 0, 6]]], [1.0, REST]],
@@ -108,6 +111,14 @@ const THROWS := {
 	"swat": [[[4, -56, 0], [70, -80, 0], -80, [30, 0, 20]], [[-10, 42, 6], [82, 58, 0], -94, [-20, 0, 40]]],
 	"pour": [[[10, 14, 0], [40, 0, 12], 0, [120, 0, 10]], [[-20, -16, 0], [30, 0, 16], 0, [58, 0, 0]]],
 	"ripple": [[[-8, -34, 0], [30, 0, 12], 0, [40, -60, 10]], [[-4, 34, 0], [24, 0, 20], 0, [70, 66, 0]]],
+	"shoulder": [[[2, -22, 0], [86, 14, 0], -88, [70, 40, 0]], [[14, -26, 0], [98, 14, 0], -80, [78, 40, 0]]],
+	"turn_ring": [[[4, -40, 0], [90, -40, 30], 0, [60, 0, 60]], [[-10, 30, 0], [94, 40, 0], 60, [-20, 0, 70]]],
+	"turn_back": [[[4, 40, 0], [90, 50, 0], 60, [-20, 0, 70]], [[-10, -30, 0], [94, -30, 30], 0, [60, 0, 60]]],
+	"scan": [[[4, 14, 0], [66, 30, 0], -30, [62, 20, 0]], [[-10, -8, 0], [104, -16, 10], -84, [58, 14, 0]]],
+	"link": [[[6, -44, 0], [120, -50, 20], 0, [20, 0, 30]], [[-12, 30, 0], [84, 30, 0], -90, [-30, 0, 50]]],
+	"link_back": [[[4, 44, 0], [70, 70, 0], -40, [-20, 0, 40]], [[-10, -30, 0], [88, -40, 0], -90, [40, 0, 40]]],
+	"press": [[[8, -16, 0], [140, 0, 0], 40, [70, 30, 0]], [[-24, 10, 0], [72, 14, 0], -104, [76, 26, 0]]],
+	"press_low": [[[-10, -30, 0], [10, -20, 16], -110, [70, 30, 0]], [[6, 22, 0], [96, 6, 0], -80, [76, 26, 0]]],
 	"star_up": [[[-12, 10, 0], [30, 0, 12], -20, [20, 0, 20]], [[14, -10, 0], [168, -10, 10], -40, [-30, 0, 50]]],
 	"star_side": [[[6, -50, 0], [80, -80, 0], -30, [20, 0, 40]], [[-10, 36, 0], [90, 50, 0], -80, [-20, 0, 60]]],
 	"surge": [[[26, 0, 0], [40, 0, 50], 0, [40, 0, 50]], [[-34, 0, 0], [96, 10, 0], -40, [96, 10, 0]]],

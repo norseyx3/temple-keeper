@@ -22,6 +22,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	if a.has("gust"):   # friends close by share it
 		for o in sim.friends(b): if o != b and o.pos.distance_to(b.pos) < 5.0: for x in a.gust: sim.status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, b)
 	if a.has("stream"): b.stream = {"a": a, "left": a.stream[0], "gap": a.stream[1], "t": 0.0, "slot": slot}; return
+	if a.has("undo"): _undo(sim, b, slot)
 	match a.kind:
 		"swing": swing(sim, b, slot, a, dir)
 		"nova":
@@ -87,10 +88,24 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 			if sim.touch(b, t, a, dir) and t.alive and not t.has("steady"):
 				var mine := b.pos; var theirs := t.pos; t.cast = {}
 				t.move = {"kind": "blink", "from": theirs, "to": sim.map.spot(mine, t.r), "t": 0.0, "all": 0.1, "a": {}, "slot": ""}; b.move = {"kind": "blink", "from": mine, "to": sim.map.spot(theirs, b.r), "t": 0.0, "all": 0.1, "a": {}, "slot": slot}
+		"stead":   # trade places with a friend; with nobody near the cursor, a step that way
+			var t := pick_friend(sim, b, a.range); sim.status(b, "shield", 3.0, a.give, b)
+			if t == b: b.move = {"kind": "blink", "from": b.pos, "to": sim.map.spot(reach_point(sim, b, 5.0), b.r), "t": 0.0, "all": 0.08, "a": {}, "slot": slot}; sim.say("dust", b.pos); return
+			var mine := b.pos; var theirs := t.pos; sim.status(t, "shield", 3.0, a.give, b); sim.say("beam", theirs, [mine, b.d.color, b.team]); sim.cleanse(t)
+			t.move = {"kind": "blink", "from": theirs, "to": mine, "t": 0.0, "all": 0.12, "a": {}, "slot": ""}; b.move = {"kind": "blink", "from": mine, "to": theirs, "t": 0.0, "all": 0.12, "a": {}, "slot": slot}
+		"muster":   # from every side at once, to where you pointed
+			var at := reach_point(sim, b, a.range)
+			for k in int(a.calls): var way := Vector2.from_angle(TAU * k / a.calls + PI / 4); var s := sim.shot(b, a, -way, at + way * 7.0); s.left = 10.5; sim.say("dust", at + way * 7.0)
 		"fetch":   # bring a friend to your side
 			var t := pick_friend(sim, b, a.range)
 			if t != b: t.move = {"kind": "blink", "from": t.pos, "to": sim.map.spot(b.pos - dir * 1.2, t.r), "t": 0.0, "all": 0.15, "a": {}, "slot": ""}
 			sim.touch(b, t, a, dir)
+
+static func _undo(sim: Sim, b: Body, slot: String) -> void:   # where you were, and how well, a few seconds ago
+	if b.trace.is_empty(): return
+	var then: Array = b.trace[0]; b.cap = maxf(b.cap, then[2]); sim.heal(b, maxf(0.0, then[1] - b.hp) / b.heal_mul, b); sim.cleanse(b)
+	for k in range(b.trace.size() - 1, -1, -3): sim.say("dust", b.trace[k][0])
+	b.move = {"kind": "blink", "from": b.pos, "to": sim.map.spot(then[0], b.r), "t": 0.0, "all": 0.25, "a": {}, "slot": slot}; b.trace = []
 
 static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) -> void:
 	var hit := a; var step := -1

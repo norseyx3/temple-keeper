@@ -4,12 +4,13 @@ const KINDS := {
 	"king": {"high": 1.0},                         # Sun Wukong's little kings run on the floor, one after another
 	"troupe": {"high": 1.3},                       # Hun Batz's howlers bound through the air and leap from foe to foe
 	"spider": {}, "scarab": {}, "bat": {}, "eagle": {}, "butterfly": {}, "cat": {}, "rabbit": {},
-	"stoneling": {}, "goose": {}, "coach": {}, "lion": {}, "mushussu": {}, "scorp": {}, "bullman": {}, "fishman": {}, "bull": {}, "viper": {}, "stormcrow": {}}
+	"stoneling": {}, "goose": {}, "coach": {}, "lion": {}, "mushussu": {}, "scorp": {}, "bullman": {}, "fishman": {}, "bull": {}, "viper": {}, "stormcrow": {}, "xiuhcoatl": {}, "doe": {}, "nightowl": {}, "imp": {}, "pointer": {}, "stag": {}, "trumpeter": {}, "magpie": {}, "swanpair": {}}
 const FLOOR := -0.95                            # thrown things fly this high above the ground
 var kind := ""
 var t := 0.0
 var legs: Array[Node3D] = []
 var wings: Array[Node3D] = []
+var flaps: Array = []                           # wings that hang from a shoulder
 var ball: Node3D
 var silk: MeshInstance3D
 var from := Vector3.INF                         # where it set out
@@ -44,6 +45,7 @@ func _build() -> void:
 				ball.add_child(Fx.block(Vector3.ONE * 0.5, Color(1, 0.66, 0.28), Vector3.ZERO, true)); var o := Fx.block(Vector3.ONE * 0.44, Color(1, 0.86, 0.45), Vector3.ZERO, true); o.rotation = Vector3(0.78, 0.78, 0); ball.add_child(o)
 		_:
 			var b := Fx.shot(kind); add_child(b)
+			for w in b.find_children("wing*", "Node3D", true, false): flaps.append(w)
 			if kind in Beasts.RUNS: for l in b.find_children("leg*", "Node3D", true, false): legs.append(l)
 			if kind in ["bat", "eagle", "butterfly"]: b.scale = Vector3.ONE * (1.35 if kind == "bat" else 1.15); wings = _pairs(b)
 
@@ -86,11 +88,14 @@ func step(dt: float, id: int) -> void:
 		"eagle": position.y = 0.35 + sin(beat * 3.0) * 0.1
 		"butterfly": position.y = 0.2 + sin(beat * 12.0) * 0.25
 		"cat", "rabbit": var h := absf(sin(beat * (7.0 if kind == "rabbit" else 9.0))); position.y = (0.8 if kind == "rabbit" else 0.35) * h - (0.5 if kind == "rabbit" else 0.0)
+		"xiuhcoatl": rotation.y = 0.3 * sin(beat * 11.0); position = Vector3(0.14 * sin(beat * 11.0 + 1.0), 0.12 * sin(beat * 7.0), 0)
+		"nightowl", "imp", "magpie", "swanpair": position.y = (0.25 if kind != "imp" else 0.1) + 0.12 * sin(beat * 8.0); rotation.z = 0.1 * sin(beat * 5.0)
 		"viper": rotation.y = 0.35 * sin(beat * 13.0); position.x = 0.12 * sin(beat * 13.0 + 1.0)
 		"stormcrow": position.y = 0.3 + 0.15 * sin(beat * 6.0); rotation.z = 0.2 * sin(beat * 5.0)
 	if kind != "spider" and legs:   # they run: opposite legs together, the body bounding over them
-		var pace := 9.0 if kind in ["bull", "coach"] else 14.0; position.y = absf(sin(beat * pace)) * (0.16 if kind != "coach" else 0.04); rotation.x = 0.06 * sin(beat * pace * 2.0)
+		var pace := 9.0 if kind in ["bull", "coach", "stag", "trumpeter"] else 14.0; position.y = absf(sin(beat * pace)) * (0.16 if kind != "coach" else 0.04); rotation.x = 0.06 * sin(beat * pace * 2.0)
 		for l in legs: l.rotation.x = sin(beat * pace + (PI if int(l.get_meta("leg", 0)) % 2 else 0.0)) * 0.75
+	for w in flaps: w.rotation.z = sin(beat * {"imp": 34.0, "magpie": 24.0, "swanpair": 9.0}.get(kind, 13.0)) * 0.7 * float(w.get_meta("side"))
 	for w in wings:
 		var a := sin(beat * (24.0 if kind != "eagle" else 9.0)) * 0.6; var at: Vector3 = w.get_meta("at"); var s := signf(at.x)
 		w.position.y = at.y + absf(at.x) * a; w.rotation.z = w.get_meta("tilt") + a * s
@@ -106,6 +111,8 @@ static func bite(m: Node3D, look: String, at: Vector3) -> bool:   # what is left
 		"coach": Fx.burst(m, at, Color(0.4, 0.9, 0.4), 24, 5.0, 0.16)   # gone, as if it had never been
 		"stoneling": Fx.burst(m, at, Color(0.55, 0.53, 0.48), 14, 5.0, 0.2)
 		"goose": Fx.petals(m, at, Color(1, 1, 0.96), 16)
-		"lion", "mushussu", "scorp", "bullman", "fishman": Fx.burst(m, at, Fx.LOOK_COL.get(look), 16, 5.0, 0.15)
+		"swanpair", "magpie", "nightowl": Fx.petals(m, at, Color(1, 1, 1) if look != "nightowl" else Color(0.45, 0.25, 0.35), 18)
+		"trumpeter": Fx.burst(m, at, Color(1, 0.82, 0.35), 22, 6.0, 0.16)
+		"lion", "doe", "stag", "pointer", "imp", "xiuhcoatl", "mushussu", "scorp", "bullman", "fishman": Fx.burst(m, at, Fx.LOOK_COL.get(look), 16, 5.0, 0.15)
 		_: return false
 	return true

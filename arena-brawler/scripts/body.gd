@@ -30,6 +30,7 @@ var rest := 0.0
 var move := {}                  # a leap or dash under way
 var stream := {}                # an ability that keeps going
 var st := {}                    # status -> {t, p, by, all}
+var trace := []                  # [place, health, how much can be mended], ten a second, for whoever can go back
 var seed_at := Vector2.INF
 var combo := 0                  # which blow of the chain comes next
 var combo_t := 0.0              # until the chain starts over
@@ -60,7 +61,7 @@ static func _via(a: Dictionary, n: String) -> void:   # every part of an ability
 
 func fresh() -> void:           # the start of a round
 	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0; combo_t = 0.0
-	seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
+	trace = []; seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
 	for s in SLOTS: cd[s] = 0.0
 
 func has(n: String) -> bool: return st.has(n)

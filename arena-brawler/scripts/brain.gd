@@ -177,7 +177,7 @@ func _act() -> void:
 			"engage_self":
 				if target and d > 3.0 and d < 8.0: _press(s); return
 			"near":
-				if d < a.rad * 0.8 and safe: _press(s); return
+				if d < a.get("rad", a.get("reach", 3.0)) * 0.8 and safe: _press(s); return
 			"close":
 				if d < a.range + 0.8 and seen and safe: _press(s, target.pos); return
 			"engage":
@@ -217,6 +217,8 @@ func _act() -> void:
 					if f == b or gap > (a.far if f.hero == b.d.get("pair", "") else a.range) or gap < 3.0: continue
 					var fight := spotted.any(func(o): return o.pos.distance_to(f.pos) < 3.5)
 					if fight and (f.hp < f.max_hp * 0.7 or close == 0): _press(s, f.pos); return
+			"undo":   # when the last three seconds went badly
+				if not b.trace.is_empty() and b.trace[0][1] > b.hp + 35.0 and (close > 0 or hurt > 90.0 or skill == 0): _press(s); return
 			"rescue":
 				for f in sim.friends(b): if f != b and f.hp < f.max_hp * 0.45 and f.pos.distance_to(b.pos) < a.range and f.pos.distance_to(b.pos) > 4.0 and close == 0: _press(s, f.pos); return
 			"mend_all":

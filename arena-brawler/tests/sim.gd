@@ -2,6 +2,7 @@ extends SceneTree
 ## Bot matches without pictures: godot --headless --script res://tests/sim.gd -- [matches] [size] [skill]
 func _init() -> void:
 	var a := OS.get_cmdline_user_args(); var n := int(a[0]) if a.size() > 0 else 10; var size := int(a[1]) if a.size() > 1 else 3; var skill := int(a[2]) if a.size() > 2 else 2
+	var only := OS.get_environment("ONLY").split(",", false)   # these champions fill the first team wherever they fit
 	var t := {}; var secs := 0.0; var rounds := 0; var late := 0; var used := {}
 	for h in Heroes.ORDER: t[h] = {"n": 0, "won": 0, "dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0}
 	var rng := RandomNumberGenerator.new(); var from := int(a[3]) * 1000 if a.size() > 3 else 0; rng.seed = 11 + from; var start := Time.get_ticks_msec()
@@ -9,7 +10,7 @@ func _init() -> void:
 		var sim := Sim.new(MapData.ALL.keys()[k % MapData.ALL.size()], k + 1 + from); var brains := []
 		for team in 2:
 			var bag := []
-			for role in Heroes.PLAN: var l := Heroes.ORDER.filter(func(h): return Heroes.part(h) == role); bag.append(l[rng.randi() % l.size()])
+			for role in Heroes.PLAN: var l := Heroes.ORDER.filter(func(h): return Heroes.part(h) == role); var few := l.filter(func(h): return h in only); l = few if team == 0 and few.size() > 0 else l; bag.append(l[rng.randi() % l.size()])
 			if size != 3: bag = Heroes.ORDER.duplicate(); for i in bag.size(): var j := rng.randi_range(i, bag.size() - 1); var x = bag[i]; bag[i] = bag[j]; bag[j] = x
 			for i in size: brains.append(Brain.new(sim.add(bag[i], team), sim, skill))
 		sim.begin(); var guard := 0
