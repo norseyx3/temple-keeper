@@ -26,7 +26,7 @@ static func label(text: String, size := 20, col := CREAM, f: Font = null) -> Lab
 	return l
 
 static func box(bg: Color, border := Color.TRANSPARENT, w := 2, pad := 12) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = border; s.set_border_width_all(w if border.a > 0 else 0); s.set_content_margin_all(pad); s.anti_aliasing = false
+	var s := StyleBoxFlat.new(); s.bg_color = bg; s.border_color = border; s.set_border_width_all(w if border.a > 0 else 0); s.set_content_margin_all(pad); s.set_corner_radius_all(7); s.anti_aliasing = true
 	return s
 
 ## A drawn frame from art/ui: the outer 6 pixels stay as they are, the middle stretches. Each pixel shows as 2.
@@ -78,6 +78,6 @@ static func portraits(host: Node) -> void:
 		faces[h] = v.get_texture()
 
 static func light(v: Node) -> void:
-	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.7, PI - 0.6, 0); l.light_energy = 1.25; v.add_child(l)
-	var w := WorldEnvironment.new(); var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.75, 0.88); e.ambient_light_energy = 0.7
+	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.7, PI - 0.6, 0); l.light_energy = 1.5; v.add_child(l)
+	var w := WorldEnvironment.new(); var e := Environment.new(); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.75, 0.88); e.ambient_light_energy = 0.9
 	e.background_mode = Environment.BG_COLOR; e.background_color = Color(0, 0, 0, 0); w.environment = e; v.add_child(w)

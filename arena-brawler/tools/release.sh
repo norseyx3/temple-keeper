@@ -16,7 +16,7 @@ godot --headless --export-release Windows build/windows/Hubris.exe > /tmp/hub_ex
 grep -E "^ERROR|SCRIPT ERROR" /tmp/hub_exp.log | sort | uniq -c | head -5 || true
 for D in windows linux; do   # the art folder beside the game: empty, ready for drawings (see ART_GUIDE.md)
 	cp README.md build/$D/README.txt; cp ART_GUIDE.md build/$D/
-	for a in tiles models icons portraits ui sounds music; do mkdir -p build/$D/art/$a; echo "Put your $a here. Names and sizes: ART_GUIDE.md" > build/$D/art/$a/README.txt; done
+	for a in surfaces models icons portraits ui sounds music; do mkdir -p build/$D/art/$a; echo "Put your $a here. Names and sizes: ART_GUIDE.md" > build/$D/art/$a/README.txt; done
 done
 (cd build/windows && zip -qr ../Hubris-windows.zip *); (cd build/linux && zip -qr ../Hubris-linux.zip *)
 timeout 30 ./build/linux/Hubris.x86_64 --headless --quit-after 200 2>&1 | grep -E "ERROR" | head -5 || true

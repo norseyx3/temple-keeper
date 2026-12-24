@@ -2,7 +2,7 @@
 
 Every piece you can replace in the arena brawler, with exact file names and sizes. It works the same way as the hero shooter's guide, and uses the same Blockbench settings.
 
-**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. The floors and walls are your Temple Keeper tiles and can stay. What needs you most is the champions.
+**Short version:** put a file with the right name in the `art` folder beside the game, then start the game. You don't need Godot. Floors and walls are painted surfaces and can stay. What needs you most is the champions.
 
 ## How to swap something
 
@@ -13,7 +13,7 @@ Every piece you can replace in the arena brawler, with exact file names and size
 
 If a file is missing or unusable, the game uses its own version, so nothing breaks. When you update to a new version, copy your `art` folder across. Only you see your art until you send Claude the files to build in.
 
-**Hubris-art-pack.zip** has the current version of everything except the props and thrown things, which are made by code: a Blockbench file for each champion, all icons, portraits, tiles, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
+**Hubris-art-pack.zip** has the current version of everything except the props and thrown things, which are made by code: a Blockbench file for each champion, all icons, portraits, surfaces, frames, sounds and music. Open one, paint over it, save it into your `art` folder.
 
 ## What to draw first
 
@@ -314,21 +314,18 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 
 ## Floors and walls
 
-`art/tiles/<name>.png`. These are your Temple Keeper tiles, and **nothing here is needed**. Floors and tops are 32x32, walls 32x48, no transparency, and they must repeat without a seam. Larger sizes with the same shape work too. One tile covers 2 metres. Changing one here doesn't touch Temple Keeper.
+`art/surfaces/<name>.png`. Painted, 1024x1024, no transparency, and they must repeat without a seam. The game lays them out by position, so nothing needs unwrapping. A ground covers 8 x 8 metres, a wall surface 4 x 4. The Temple Keeper tiles were replaced in v0.32.0 by this set, made by Claude to be shared by your games.
 
-| Arena | Main floor | Special floor | Walls (side, top) |
-|---|---|---|---|
-| Steps of Olympus | `gate_marble`, `room_statue_fill` at the rim | `zeus_floor` in the middle, `room_dormitory` where you start | `zeus_wall_side`, `zeus_wall_top` |
-| Ball Court of Xibalba | `room_prison_fill`, `rock_top_3` | `room_treasury`, `room_barracks_fill` | `orichalcum_side`, `orichalcum_top` |
-| Asphodel Ford | `room_grove_fill`, `dirt`, `dirt_2` | `room_shrine`, `room_grove` | `rock_side`, `rock_top` |
-| Gardens of Kunlun | `rock_top_3`, `dirt_2` | `room_shrine`, `room_dormitory` | `rock_side`, `rock_top` |
-| Around them | `dirt`, `bedrock_top`, `dirt_3` | `poseidon_floor` under water | `rock_side`, `bedrock_side`, `rock_side_2` |
+| Arena | Ground | Middle | Start | Walls | Band on the walls | Around it |
+|---|---|---|---|---|---|---|
+| Steps of Olympus | `ground_marble` | `emblem_olympus` | `marble_floor` | `marble_wall` | `band_greek` | `rock` |
+| Ball Court of Xibalba | `ground_temple` | `emblem_xibalba` | `dark_floor` | `dark_wall` | `band_maya` | `earth` |
+| Asphodel Ford | `ground_meadow` | `emblem_asphodel` | `flagstone` | `violet_wall` | `band_wave` | `rock` |
+| Gardens of Kunlun | `ground_gravel` | `emblem_kunlun` | `planks` | `frost_wall` | `band_cloud` | `rock` |
 
-**The game quiets these tiles during a match:** less contrast, less colour and darker, so champions stand out. Your files are not changed. To see a tile exactly as drawn, turn off **Calm arena colours** in Options.
+Wall tops, trim, columns and stands are `marble_plain`, tinted for each arena, and water is `water_lines`. Each surface may bring two more pictures: `<name>_n.png` (bumps, a normal map) and `<name>_orm.png` (shade in red, roughness in green, metal in blue). If you replace only the colour, the old bumps stay.
 
-Columns are made from `gate_marble`, and the stands from `room_statue_fill` or `rock_top_3`.
-
-![The current tiles](docs/art_tiles.png)
+**Calm arena colours** in Options makes the ground quieter still, so champions stand out.
 
 ## Menus
 
@@ -420,7 +417,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 ## Style
 
-- **Retro pixel art, sharp shapes:** flat sides, hard corners, single angled cuts. The same rule as your Temple Keeper models.
+- **Rounded and painted, not pixels (since v0.32.0):** soft corners, big shapes, calm paint, few small marks. A box model in the old style still works, and keeps its pixels.
 - **Don't paint light or shadow from one side.** The game lights everything.
 - **Champions should be brighter than the floor.**
 - **The see-through bubbles, walls and columns around abilities are drawn by the game** in the side's colour, so there is nothing to paint for them. Things lobbed through the air (boulder, apple, ink pot, slag, net) use the same thrown models as shots.

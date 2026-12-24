@@ -43,7 +43,7 @@ func setup(s: Sim, who: int) -> void:
 
 func colour(b: Body) -> Color: return View.MINE if b.id == me else (View.team_of(b.team == side))
 func _drum(at: Vector3, r: float, tall: float, c: Color) -> void:
-	var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = r; y.bottom_radius = r; y.height = tall; y.radial_segments = 8; y.rings = 1; m.mesh = y; var s := StandardMaterial3D.new(); s.albedo_color = c; s.roughness = 1.0; m.material_override = s
+	var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = r; y.bottom_radius = r; y.height = tall; y.radial_segments = 48; y.rings = 1; m.mesh = y; var s := StandardMaterial3D.new(); s.albedo_color = c; s.roughness = 1.0; m.material_override = s
 	world.add_child(m); m.position = at; m.rotation.y = PI / 8.0
 func _pillar(at: Vector3) -> void:
 	_drum(at + Vector3.UP * 2.6, 0.42, 5.2, Color(0.44, 0.42, 0.42)); _drum(at + Vector3.UP * 0.2, 0.6, 0.4, Color(0.4, 0.38, 0.38)); _drum(at + Vector3.UP * 5.2, 0.62, 0.36, Color(0.5, 0.47, 0.42))
@@ -55,7 +55,7 @@ func _tag(b: Body, i: int) -> Control:   # who, and what for
 	var top := HBoxContainer.new(); top.alignment = BoxContainer.ALIGNMENT_CENTER; top.add_theme_constant_override("separation", 8); v.add_child(top); top.add_child(Icons.role_badge(b.d.role, 26)); top.add_child(Look.label(b.name + ("  (you)" if b.id == me else ""), 24 if i == 0 else 20, Look.CREAM, Look.bold))
 	if b.name != b.d.name: _line(v, b.d.name, 15, Look.DIM)
 	_line(v, praise(sim, b), 17, colour(b).lightened(0.3), Look.bold)
-	_line(v, "%d takedowns  ·  %d assists  ·  %d falls" % [b.tally.kills, b.tally.helps, b.tally.falls], 15, Look.CREAM)
+	_line(v, "  ·  ".join([[b.tally.kills, "takedown"], [b.tally.helps, "assist"], [b.tally.falls, "fall"]].map(func(x): return "%d %s%s" % [x[0], x[1], "" if x[0] == 1 else "s"])), 15, Look.CREAM)
 	_line(v, "%d damage  ·  %d mended" % [roundi(b.tally.dmg), roundi(b.tally.heal)], 15, Look.CREAM)
 	_line(v, "%d points" % roundi(worth(b, sim.score[b.team] > sim.score[1 - b.team])), 17, Look.GOLD, Look.bold); return p
 func _line(v: Control, s: String, size_: int, c: Color, f: Font = null) -> void:

@@ -8,10 +8,11 @@ func _init() -> void:
 	var m := ShaderMaterial.new(); m.render_priority = -8; m.shader = Shader.new()
 	m.shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 eye[3]; uniform vec4 far[135]; uniform float cone; uniform float near; varying vec3 w;
 void vertex(){ w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment(){ vec2 p = (floor(w.xz * 8.0) + 0.5) / 8.0; float dark = 1.0;
+void fragment(){ vec2 p = w.xz; float dark = 1.0;
 	for (int i = 0; i < 3; i++) { if (eye[i].w < 0.5) continue; vec2 v = p - eye[i].xy; float d = length(v); float a = atan(v.y, v.x) - eye[i].z; a -= 6.2831853 * floor(a / 6.2831853); float t = a / 6.2831853 * 180.0;
-		int k = int(t) % 180; float f = far[i * 45 + k / 4][k % 4]; float off = min(a, 6.2831853 - a); if (d < f + 0.05 && (off < cone * 0.5 || d < near)) dark = 0.0; }
-	ALBEDO = vec3(0.012, 0.014, 0.03); ALPHA = dark * 0.66; }"
+		int k = int(t) % 180; int n = (k + 1) % 180; float f = far[i * 45 + k / 4][k % 4]; float g = far[i * 45 + n / 4][n % 4]; f = abs(f - g) > 1.2 ? (fract(t) < 0.5 ? f : g) : mix(f, g, fract(t)); float off = min(a, 6.2831853 - a);
+		float seen = max(1.0 - smoothstep(cone * 0.5 - 0.02, cone * 0.5 + 0.07, off), 1.0 - smoothstep(near - 0.1, near + 0.5, d)) * (1.0 - smoothstep(f, f + 0.3, d)); dark = min(dark, 1.0 - seen); }
+	ALBEDO = vec3(0.02, 0.018, 0.06); ALPHA = dark * 0.5; }"
 	m.set_shader_parameter("cone", Sim.CONE); m.set_shader_parameter("near", Sim.NEAR); material_override = m
 
 func look(sim: Sim, who: Array, men: Array) -> void:

@@ -4,13 +4,13 @@ const PX := 7.0   # pixels to a metre
 
 const CURTAIN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color; uniform float strong = 1.0; uniform float high = 1.0; uniform bool foe = false; uniform float px = 7.0;
-void fragment(){ float rows = max(2.0, floor(high * px)); float y = floor(UV.y * rows) / rows; float x = floor(UV.x * px);
+void fragment(){ float rows = max(2.0, floor(high * px)); float y = UV.y; float x = UV.x * px;
  float tooth = foe ? step(2.0, mod(x, 4.0)) * step(1.0 - 1.6 / rows, y) : 0.0; if (tooth > 0.5) discard;
- float mote = step(0.965, fract(sin(x * 12.9898) * 43758.5453 + y * 0.9 * high - TIME * 0.45)) * (1.0 - y);
+ float mote = step(0.965, fract(sin(floor(x) * 12.9898) * 43758.5453 + y * 0.9 * high - TIME * 0.45)) * (1.0 - y);
  float lip = step(1.0 - 1.1 / rows, y); ALBEDO = mix(col.rgb, vec3(1.0), mote * 0.5); ALPHA = clamp((0.5 * pow(1.0 - y, 1.7) + 0.08 + lip * 0.34 + mote * 0.4) * strong * col.a, 0.0, 1.0); }"
 const DOME := "shader_type spatial; render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color; uniform float strong = 1.0; uniform bool foe = false; varying vec3 p; void vertex(){ p = VERTEX; }
-void fragment(){ float rim = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); rim = floor(rim * rim * 7.0) / 7.0; float band = foe ? step(0.72, fract(p.y * 5.0 - TIME * 0.35)) * 0.1 : 0.0; float rib = max(step(0.992, abs(cos(atan(p.z, p.x) * 3.0))), step(abs(p.y - 0.55), 0.018)) * 0.26 * (1.0 - step(0.97, p.y)); float shine = step(0.985, dot(normalize(p), normalize(vec3(-0.5, 0.75, 0.15)))) * 0.35;
+void fragment(){ float rim = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); rim = rim * rim; float band = foe ? step(0.72, fract(p.y * 5.0 - TIME * 0.35)) * 0.1 : 0.0; float rib = max(step(0.992, abs(cos(atan(p.z, p.x) * 3.0))), step(abs(p.y - 0.55), 0.018)) * 0.26 * (1.0 - step(0.97, p.y)); float shine = step(0.985, dot(normalize(p), normalize(vec3(-0.5, 0.75, 0.15)))) * 0.35;
  ALBEDO = mix(col.rgb, vec3(1.0), clamp(shine + rib * 2.2 + rim * 0.25, 0.0, 0.75)); ALPHA = clamp((0.09 + rim * 0.85 + band + rib + shine) * strong * col.a, 0.0, 1.0); }"
 static var meshes := {}
 
@@ -37,7 +37,7 @@ static func wall(a: Dictionary, rad: float, high: float, c: Color, foe: bool) ->
 	return curtain(Form.loops(a, rad), high, c, foe, [a.get("shape", ""), snappedf(rad, 0.01), a.get("hole", 0.0), a.get("thin", 0.0)])
 static func dome(rad: float, high: float, c: Color, foe: bool) -> MeshInstance3D:
 	if Fx.off: return MeshInstance3D.new()
-	if not meshes.has("dome"): var s := SphereMesh.new(); s.is_hemisphere = true; s.radius = 1.0; s.height = 1.0; s.radial_segments = 24; s.rings = 8; meshes["dome"] = s
+	if not meshes.has("dome"): var s := SphereMesh.new(); s.is_hemisphere = true; s.radius = 1.0; s.height = 1.0; s.radial_segments = 48; s.rings = 14; meshes["dome"] = s
 	var n := _node(meshes.dome, DOME, c, foe, high); n.scale = Vector3(rad, high, rad); return n
 static func wedge(reach: float, cone: float) -> Array:   # in front of someone who looks north
 	var l := PackedVector2Array([Vector2.ZERO]); var half := deg_to_rad(maxf(cone, 8.0)) * 0.5

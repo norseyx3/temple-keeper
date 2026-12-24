@@ -460,12 +460,18 @@ static func draw(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: flo
 	var t := Art.tex("icons", hero + "_" + slot)
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, c.a) if c.get_luminance() > 0.5 else c); return
 	glyph(ci, Heroes.DATA[hero][slot].icon, at, r, c)
+static var drawn := {}
 static func glyph(ci: CanvasItem, n: String, at: Vector2, r: float, c: Color) -> void:
-	var s := r * 2.0 / 9.0; var y := 0
-	for row in String(ART[n]).split("|"):
-		for x in row.length():
-			if row[x] == "1": ci.draw_rect(Rect2(at + Vector2(x * s - r, y * s - r), Vector2(s + 0.5, s + 0.5)), c)
+	if not drawn.has(n): drawn[n] = _melt(ART[n])
+	var k := r * 11.0 / 9.0; ci.draw_texture_rect(drawn[n], Rect2(at - Vector2(k, k), Vector2(k, k) * 2.0), false, c)
+static func _melt(art: String) -> ImageTexture:   # nine by nine dots, melted into one smooth sign
+	var i := Image.create_empty(11, 11, false, Image.FORMAT_RGBA8); i.fill(Color(1, 1, 1, 0)); var y := 1
+	for row in art.split("|"):
+		for x in row.length(): if row[x] == "1": i.set_pixel(x + 1, y, Color.WHITE)
 		y += 1
+	i.resize(77, 77, Image.INTERPOLATE_CUBIC)
+	for v in 77: for u in 77: i.set_pixel(u, v, Color(1, 1, 1, smoothstep(0.36, 0.52, i.get_pixel(u, v).a)))
+	i.generate_mipmaps(); return ImageTexture.create_from_image(i)
 
 # ---- the tile behind an icon says two things at a glance: its colour what the ability does, its shape how you use it. No two in a kit share a colour.
 const HUES := {"plain": [Color(0.62, 0.64, 0.72)], "hurt": [Color(0.9, 0.2, 0.17), Color(0.98, 0.5, 0.1), Color(0.93, 0.25, 0.5), Color(0.62, 0.32, 0.16), Color(0.72, 0.66, 0.12)], "hold": [Color(0.56, 0.28, 0.92), Color(0.85, 0.3, 0.9), Color(0.36, 0.3, 0.75)],

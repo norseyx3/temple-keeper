@@ -1,5 +1,15 @@
 # Hubris changelog
 
+## v0.32.0 (2026-12-24 09:06 UTC): Round and painted
+- A new look, aimed at SUPERVIVE's kind of picture: no more pixels or hard boxes.
+- All 60 champions are rounded and softly painted, with shade in the folds. Joints and animations are the same.
+- Four newly painted arenas: ground with a large emblem in the middle, stone walls with carved bands, round columns, basins with a stone rim, curved stands and rounder worshippers.
+- Rings under champions, danger areas, domes and the edge of your sight are clean lines now.
+- Ability icons are smooth, panels and buttons have round corners, portraits are brighter.
+- Walls and columns cast a soft shade on the ground around them.
+- New option: Fine picture. Turn it off if the game runs slowly.
+- Your own floors and walls now go in art/surfaces. The art guide says how.
+
 ## v0.31.0 (2026-12-24 08:41 UTC): Smoother screens
 - Pages fade into each other instead of jumping, and every page is equally dark behind.
 - A match opens and closes out of the dark.

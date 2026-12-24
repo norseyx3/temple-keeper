@@ -3,7 +3,7 @@ extends Node
 var main: Node
 var bad := 0
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true; get_tree().create_timer(200.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
+	main = get_parent(); get_viewport().scaling_3d_scale = 0.25; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; Sfx.off = true; get_tree().create_timer(200.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
 	main.title(); await wait(8)
 	if OS.get_environment("HUBRIS_PART") == "friends": await friends(); print("fails: ", bad); get_tree().quit(); return
 	await press("How to play"); check("how page", button("Back") != null); await press("Back")

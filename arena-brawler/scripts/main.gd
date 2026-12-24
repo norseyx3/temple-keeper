@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.31.0"
+const VERSION := "0.32.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -243,13 +243,13 @@ func your_art() -> void:
 	var l := Look.label(t, 19); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 820; v.add_child(l)
 	for x in Art.yours.slice(0, 14): v.add_child(Look.label("✓  " + x, 16, Color(0.6, 0.95, 0.65)))
 	for x in Art.wrong.slice(0, 10): v.add_child(Look.label("Not used: " + x, 16, Color(1, 0.6, 0.5)))
-	var r := row(); v.add_child(r); r.add_child(Look.button("Load again", func(): Art.ready(); ArenaView.mats.clear(); Look.faces.clear(); Look.portraits(self); Sfx.lib.clear(); Sfx.ready(self); your_art(), 20, 170)); var b := Look.button("Back", title, 20, 150); r.add_child(b); first_focus(b); show_page(c)
+	var r := row(); v.add_child(r); r.add_child(Look.button("Load again", func(): Art.ready(); Look.faces.clear(); Look.portraits(self); Sfx.lib.clear(); Sfx.ready(self); your_art(), 20, 170)); var b := Look.button("Back", title, 20, 150); r.add_child(b); first_focus(b); show_page(c)
 
 func options(back: Callable) -> void:
 	var c := blank(DUSK); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
-	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
+	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Fine picture (off is faster)", "fine"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
 		var b := CheckButton.new(); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(func(on): Settings.new().set(x[1], on); if x[1] == "fullscreen": Settings.apply()); a.add_child(b)
 	var fo := Look.button(View.FOES[Settings.foes][0], func(): pass, 18, 170); fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)); a.add_child(fo)
 	fo.pressed.connect(func(): Settings.foes = (Settings.foes + 1) % View.FOES.size(); fo.text = View.FOES[Settings.foes][0]; fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)))

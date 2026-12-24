@@ -17,7 +17,7 @@ static func ready() -> void:
 	if at == "": at = OS.get_executable_path().get_base_dir().path_join("art")
 	if not DirAccess.dir_exists_absolute(at): return
 	root = at
-	for dir in ["tiles", "models", "icons", "portraits", "ui", "sounds", "music"]:
+	for dir in ["surfaces", "models", "icons", "portraits", "ui", "sounds", "music"]:
 		var known := names(dir)
 		var path := root.path_join(dir)
 		if not DirAccess.dir_exists_absolute(path): continue
@@ -28,6 +28,8 @@ static func ready() -> void:
 			if not file.get_basename() in known: wrong.append("%s/%s: the game has nothing by this name" % [dir, file]); continue
 			var got = _open(dir, path.path_join(file), file)
 			if got: cache[key] = got; yours.append(dir + "/" + file)
+	Surface.made.clear(); Surface.means.clear(); Surface.finder = func(n): return cache.get("surfaces/" + n)
+	if not yours.any(func(f): return f.begins_with("surfaces/")): Surface.finder = Callable()
 	print("Your art, from %s: %d in use" % [root, yours.size()])
 	for x in wrong: print("  not usable: ", x)
 
@@ -36,9 +38,9 @@ static func exts(dir: String) -> Array:
 
 static func names(dir: String) -> Array:
 	match dir:
-		"tiles":
+		"surfaces":
 			var out := []
-			for f in ResourceLoader.list_directory("res://art/tiles"): out.append(f.get_basename())
+			for f in ResourceLoader.list_directory("res://art/surfaces"): if f.ends_with(".png"): out.append(f.get_basename())
 			return out
 		"models": return Heroes.ORDER.map(func(h): return Heroes.DATA[h].model) + ["dummy"] + PROPS + SHOTS.map(func(s): return "shot_" + s)
 		"icons":
@@ -70,7 +72,7 @@ static func _open(dir: String, path: String, file: String):
 			return p
 	var i := Image.load_from_file(path)
 	if i == null or i.is_empty(): wrong.append("%s/%s: could not be read as a picture" % [dir, file]); return null
-	if dir == "tiles": i.generate_mipmaps()
+	if dir == "surfaces": i.generate_mipmaps()
 	return ImageTexture.create_from_image(i)
 
 static func missing(n: Node, file_: String) -> String:   # what a fighter must have: the parts the hands use and the four clips

@@ -41,7 +41,7 @@ func hub(at := Vector3.ZERO) -> Node3D: var n := Node3D.new(); add_child(n); n.p
 func about(i: int, n: int, r: float, y := 0.0) -> Vector3: var a := TAU * i / n; return Vector3(cos(a) * r, y, sin(a) * r)
 func paint(r: float, code: String, a := Color.WHITE, b := Color.WHITE) -> MeshInstance3D:   # a picture on the floor, in pixels; code sets c (colour) and k (how solid) from q, d and w
 	var m := ShaderMaterial.new(); m.shader = Fx._shader("floor_" + kind, "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 a : source_color; uniform vec4 b : source_color; uniform float t = 0.0; uniform float left = 1.0;
-void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); vec3 c = a.rgb; float k = 0.0; " + code + " ALBEDO = c; ALPHA = clamp(k * min(1.0, left * 4.0), 0.0, 1.0); }")
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); vec3 c = a.rgb; float k = 0.0; " + code + " ALBEDO = c; ALPHA = clamp(k * min(1.0, left * 4.0), 0.0, 1.0); }")
 	m.set_shader_parameter("a", a); m.set_shader_parameter("b", b); var n := Fx._flat(r, m); n.position.y = 0.09; add_child(n); set_meta("floor", m); return n
 func rad_of() -> float: return man.b.abil.f.get("reach", 5.0) if is_instance_valid(man) else 5.0
 func swim() -> Node3D:   # a swan on the water, wings shut

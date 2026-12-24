@@ -29,22 +29,40 @@ static func plain(c: Color) -> StandardMaterial3D:
 	return mats[k]
 
 static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
-	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size
-	mi.mesh = b; mi.material_override = glow(c) if lit else plain(c); mi.position = at
+	var mi := MeshInstance3D.new(); mi.mesh = pebble(size); mi.material_override = glow(c) if lit else plain(c); mi.position = at
 	return mi
+
+static var pebbles := {}
+static func pebble(size: Vector3) -> Mesh:   # a block with every edge and corner rounded off
+	var k := (size * 200.0).round()
+	if not pebbles.has(k):
+		var h := size * 0.5; var r := minf(h.x, minf(h.y, h.z)) * 0.62; var inner := h - Vector3.ONE * r; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for f in 6:
+			var ax := f % 3; var u := (ax + 1) % 3; var w := (ax + 2) % 3; var way := 1.0 if f < 3 else -1.0
+			for i in 3: for j in 3:
+				var v := []
+				for q in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]:
+					var p := Vector3.ZERO; p[ax] = h[ax] * way; p[u] = [-h[u], -inner[u], inner[u], h[u]][q[0]]; p[w] = [-h[w], -inner[w], inner[w], h[w]][q[1]]
+					var c := p.clamp(-inner, inner); var n := (p - c).normalized(); v.append([c + n * r, n])
+				for z in ([0, 2, 1, 0, 3, 2] if way > 0.0 else [0, 1, 2, 0, 2, 3]): st.set_normal(v[z][1]); st.add_vertex(v[z][0])
+		pebbles[k] = st.commit()
+	return pebbles[k]
+static func crumb(size: float) -> Mesh:   # one speck of dust, spark or petal
+	var m := SphereMesh.new(); m.radius = size * 0.55; m.height = size * 1.1; m.radial_segments = 8; m.rings = 4; return m
 
 static func water(c: Color, a: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = _shader("water", "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix;
 uniform vec4 col : source_color; uniform float a;
 varying vec3 p; void vertex(){ p = VERTEX; }
-void fragment(){ vec2 q = floor(vec2(p.x + p.z, p.y) * 5.0) / 5.0; float w = sin(q.x * 3.0 + TIME * 2.0) + sin(q.y * 4.0 - TIME * 4.0 + q.x); ALBEDO = col.rgb * (0.85 + 0.2 * step(0.9, w)); ALPHA = a + 0.25 * step(0.9, w); }")
+void fragment(){ vec2 q = vec2(p.x + p.z, p.y); float w = sin(q.x * 3.0 + TIME * 2.0) + sin(q.y * 4.0 - TIME * 4.0 + q.x); ALBEDO = col.rgb * (0.85 + 0.2 * step(0.9, w)); ALPHA = a + 0.25 * step(0.9, w); }")
 	m.set_shader_parameter("col", c); m.set_shader_parameter("a", a)
 	return m
 
 static var shaders := {}
 static func _shader(n: String, code: String) -> Shader:
 	if not shaders.has(n):
-		var s := Shader.new(); s.code = code; shaders[n] = s
+		var s := Shader.new(); var cut := code.find("void vertex"); var hard := cut >= 0 and "step(" in code.substr(cut, maxi(0, code.find("void fragment") - cut))   # every hard edge is drawn soft by one pixel, so shapes on the ground are clean lines
+		s.code = code if hard else code.insert(code.find(";") + 1, "\n#define step(a, b) clamp(((b) - (a)) / max(fwidth((b) - (a)), 0.00001) + 0.5, 0.0, 1.0)\n"); shaders[n] = s
 	return shaders[n]
 
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
@@ -232,15 +250,15 @@ static func _flat(r: float, m: Material) -> MeshInstance3D:
 	return mi
 const DISC := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float fill = 0.22; uniform float px = 24.0;
-void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
  float a = atan(q.y, q.x); float dash = step(0.0, sin(a * 10.0 + TIME * 0.8)); ALBEDO = col.rgb; ALPHA = max(ring * (0.55 + 0.4 * dash), step(d, 1.0) * fill) * col.a; }"
 static func feet(r: float, c: Color, foe: bool) -> MeshInstance3D:   # friends stand in a smooth ring, foes in a toothed one: shape as well as colour
 	var m := ShaderMaterial.new(); m.shader = _shader("feet", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform bool foe;
-void fragment(){ vec2 q = (floor(UV * 30.0) + 0.5) / 30.0 * 2.0 - 1.0; float d = length(q); float a = atan(q.y, q.x); float out_ = foe ? 0.78 + 0.22 * step(0.0, sin(a * 8.0)) : 0.92; float ring = step(foe ? 0.6 : 0.7, d) * step(d, out_); ALBEDO = mix(col.rgb, vec3(0.03), step(out_, d) * step(d, out_ + 0.1)); ALPHA = max(max(ring, step(d, out_) * 0.4), step(d, out_ + 0.1) * 0.55 * step(out_, d)); }")
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float a = atan(q.y, q.x); float out_ = foe ? 0.78 + 0.22 * step(0.0, sin(a * 8.0)) : 0.92; float ring = step(foe ? 0.6 : 0.7, d) * step(d, out_); ALBEDO = mix(col.rgb, vec3(0.03), step(out_, d) * step(d, out_ + 0.1)); ALPHA = max(max(ring, step(d, out_) * 0.4), step(d, out_ + 0.1) * 0.55 * step(out_, d)); }")
 	m.set_shader_parameter("col", c); m.set_shader_parameter("foe", foe); return _flat(r, m)
 static func tell(c: Color) -> MeshInstance3D:   # a wedge, a circle or a lane that fills up as the blow comes
 	var m := ShaderMaterial.new(); m.shader = _shader("tell", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float half = 0.5; uniform float lane = 0.0; uniform float prog = 0.0;
-void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float a = abs(atan(q.x, -q.y)); bool in_ = lane > 0.0 ? (abs(q.x) < lane && q.y < 0.0 && q.y > -1.0) : (d < 1.0 && a < half); float k = lane > 0.0 ? -q.y : d; if (!in_) discard;
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float a = abs(atan(q.x, -q.y)); bool in_ = lane > 0.0 ? (abs(q.x) < lane && q.y < 0.0 && q.y > -1.0) : (d < 1.0 && a < half); float k = lane > 0.0 ? -q.y : d; if (!in_) discard;
  float edge = max(step(0.955, k), lane > 0.0 ? step(lane * 0.8, abs(q.x)) : (half < 3.0 ? step(half - 0.05 / max(d, 0.1), a) : 0.0)); ALBEDO = col.rgb; ALPHA = max(edge * 0.95, 0.2 + 0.28 * step(k, prog)); }")
 	m.set_shader_parameter("col", c); var n := _flat(1.0, m); n.visible = false; return n
 static var rims := {}
@@ -251,7 +269,7 @@ static func outline(n: Node, c: Color) -> void:   # a thrown thing wears its sid
 	for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): x.material_overlay = rims[c]
 static func streak(c: Color, r: float, long: float) -> MeshInstance3D:   # the ground it has just crossed
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r * 2.0, long); mi.mesh = q; mi.position = Vector3(0, -0.9, long * 0.5); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := ShaderMaterial.new(); m.shader = _shader("streak", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = floor(UV * vec2(6.0, 14.0)) / vec2(6.0, 14.0); ALBEDO = col.rgb; ALPHA = (1.0 - q.y) * 0.7 * step(abs(q.x + 0.08 - 0.5), 0.5 - q.y * 0.4); }"); m.set_shader_parameter("col", c); mi.material_override = m; return mi
+	var m := ShaderMaterial.new(); m.shader = _shader("streak", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = UV; ALBEDO = col.rgb; ALPHA = (1.0 - q.y) * 0.7 * step(abs(q.x - 0.5), 0.5 - q.y * 0.4); }"); m.set_shader_parameter("col", c); mi.material_override = m; return mi
 static func disc(r: float, c: Color, _team := 0) -> Node3D:
 	if off: return Node3D.new()
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 12.0, 16.0, 96.0))
@@ -260,7 +278,7 @@ static func point_ring(r: float) -> MeshInstance3D:
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("fill", 0.1); m.set_shader_parameter("px", 96.0)
 	return _flat(r, m)
 static func pillar() -> MeshInstance3D:   # a shaft of light over the lit altar, seen across the map
-	var mi := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.7; c.bottom_radius = 0.7; c.height = 40.0; c.radial_segments = 8; c.cap_top = false; c.cap_bottom = false
+	var mi := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.7; c.bottom_radius = 0.7; c.height = 40.0; c.radial_segments = 24; c.cap_top = false; c.cap_bottom = false
 	mi.mesh = c; mi.position.y = 21.5; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new(); m.shader = _shader("pillar", "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 0.4;
@@ -277,7 +295,7 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 static var no_ring := false       # while something that is not round goes off
 static func blot(m: Node3D, at: Vector3, r: float, c: Color, secs: float) -> void:   # a splash of ink, drying
 	if off: return
-	var t := ShaderMaterial.new(); t.shader = _shader("blot", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float left = 1.0; uniform float turn = 0.0; void fragment(){ vec2 q = (floor(UV * 22.0) + 0.5) / 22.0 * 2.0 - 1.0; float a = atan(q.y, q.x) + turn; float e = 0.62 + 0.2 * sin(a * 5.0) + 0.16 * sin(a * 3.0 + turn * 7.0); float d = length(q); if (d > e) discard; ALBEDO = col.rgb * (d > e - 0.14 ? 1.7 : 1.0); ALPHA = 0.85 * min(1.0, left * 2.0); }")
+	var t := ShaderMaterial.new(); t.shader = _shader("blot", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float left = 1.0; uniform float turn = 0.0; void fragment(){ vec2 q = UV * 2.0 - 1.0; float a = atan(q.y, q.x) + turn; float e = 0.62 + 0.2 * sin(a * 5.0) + 0.16 * sin(a * 3.0 + turn * 7.0); float d = length(q); if (d > e) discard; ALBEDO = col.rgb * (d > e - 0.14 ? 1.7 : 1.0); ALPHA = 0.85 * min(1.0, left * 2.0); }")
 	t.set_shader_parameter("col", c); t.set_shader_parameter("turn", randf() * TAU); var n := _flat(r * 1.3, t); m.add_child(n); n.position = at
 	n.create_tween().tween_method(func(k): t.set_shader_parameter("left", k), 1.0, 0.0, secs); _fade(n, secs)
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
@@ -302,7 +320,7 @@ static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 # --- particles ---
 static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size; b.material = glow(c); p.mesh = b
+	var p := CPUParticles3D.new(); var b := crumb(size); b.material = glow(c); p.mesh = b
 	p.amount = n; p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
 	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
@@ -315,11 +333,11 @@ static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	burst(m, at, c, 14, r * 3.0, 0.16)
-	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
+	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 24; s.rings = 12; mi.mesh = s
 	mi.material_override = glow(c, 0.18); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
 static func fire() -> CPUParticles3D:
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
+	var p := CPUParticles3D.new(); var b := crumb(0.22); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
 	p.amount = 28; p.lifetime = 0.9; p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 1.6; p.initial_velocity_max = 3.0; p.gravity = Vector3(0, 1.5, 0); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.05, 0.3)
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
 	return p
@@ -327,7 +345,7 @@ static func fire_col(p: CPUParticles3D, c: Color) -> void:
 	var g := Gradient.new(); g.set_color(0, c.lightened(0.5)); g.set_color(1, c); p.color_ramp = g
 static func vapour(r: float, c: Color, thin := 0.0) -> Node3D:
 	if off: return Node3D.new()
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.28; b.material = glow(c, 0.2); p.mesh = b
+	var p := CPUParticles3D.new(); var b := crumb(0.28); b.material = glow(c, 0.2); p.mesh = b
 	p.amount = int(r * 6); p.lifetime = 1.8; p.direction = Vector3.UP; p.spread = 25.0; p.initial_velocity_min = 0.4; p.initial_velocity_max = 1.1; p.gravity = Vector3.ZERO
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(r * 0.7, 0.1, (thin if thin > 0.0 else r) * 0.7)
 	return p
@@ -366,7 +384,7 @@ static func forest(half: float) -> Node3D:   # a comb's worth of trees, shoulder
 		if i % 2 == 0: for s in [-1, 1]: o.add_child(block(Vector3(0.07, 0.09, 0.07), Color(0.85, 1, 0.35), Vector3(x + 0.1 * s, h * 0.62, z + 0.45), true))
 	return o
 static func ice(r: float) -> Node3D:   # a frozen floor: cracks, and a rim of small points
-	var o := Node3D.new(); var m := ShaderMaterial.new(); m.shader = _shader("ice", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ vec2 q = (floor(UV * 56.0) + 0.5) / 56.0 * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); float crack = step(abs(sin(w * 3.5 + 1.6 * sin(d * 9.0))), 0.09) + step(abs(sin(q.x * 6.0 + 2.0 * sin(q.y * 5.0))), 0.07); float shine = step(0.93, sin((q.x + q.y) * 6.0 + TIME * 0.6)); ALBEDO = mix(vec3(0.55, 0.83, 0.97), vec3(0.95, 1.0, 1.0), clamp(crack + shine, 0.0, 1.0)); ALPHA = step(d, 0.96) * (0.45 + 0.4 * clamp(crack, 0.0, 1.0) + 0.2 * shine); }"); o.add_child(_flat(r, m))
+	var o := Node3D.new(); var m := ShaderMaterial.new(); m.shader = _shader("ice", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); float crack = step(abs(sin(w * 3.5 + 1.6 * sin(d * 9.0))), 0.09) + step(abs(sin(q.x * 6.0 + 2.0 * sin(q.y * 5.0))), 0.07); float shine = step(0.93, sin((q.x + q.y) * 6.0 + TIME * 0.6)); ALBEDO = mix(vec3(0.55, 0.83, 0.97), vec3(0.95, 1.0, 1.0), clamp(crack + shine, 0.0, 1.0)); ALPHA = step(d, 0.96) * (0.45 + 0.4 * clamp(crack, 0.0, 1.0) + 0.2 * shine); }"); o.add_child(_flat(r, m))
 	for i in 14: var a := TAU * i / 14.0; var h := 0.35 + 0.25 * (i % 3); var b := block(Vector3(0.16, h, 0.16), Color(0.75, 0.94, 1), Vector3(cos(a) * r * 0.95, h * 0.4, sin(a) * r * 0.95), true); b.rotation = Vector3(0.3 * sin(a), a, -0.3 * cos(a)); o.add_child(b)
 	return o
 static func wall(half: float) -> Node3D:   # Poseidon's water, standing up
@@ -400,7 +418,7 @@ static func slag() -> Node3D:   # molten rock, cooling
 	return o
 static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float) -> void:   # a breath of forge fire that fills its cone
 	if off: return
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.5; var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.vertex_color_use_as_albedo = true; b.material = t; p.mesh = b
+	var p := CPUParticles3D.new(); var b := crumb(0.5); var t := StandardMaterial3D.new(); t.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; t.vertex_color_use_as_albedo = true; b.material = t; p.mesh = b
 	p.emitting = false; p.local_coords = true; p.amount = 36; p.one_shot = true; p.explosiveness = 0.75; p.lifetime = 0.4; p.direction = Vector3.FORWARD; p.spread = cone * 0.5; p.flatness = 0.75; p.gravity = Vector3(0, 2.5, 0)
 	p.initial_velocity_min = reach / 0.4 * 0.6; p.initial_velocity_max = reach / 0.4 * 1.2; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 	var g := Gradient.new(); g.colors = PackedColorArray([Color(1, 0.97, 0.7), Color(1, 0.62, 0.15), Color(0.75, 0.2, 0.08)]); g.offsets = PackedFloat32Array([0.0, 0.4, 1.0]); p.color_ramp = g
@@ -447,14 +465,14 @@ static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
 static func trail(f: Fighter, secs: float, c: Color) -> void:
 	if off: return
-	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.13; b.material = glow(c, 0.6); p.mesh = b; p.local_coords = false
+	var p := CPUParticles3D.new(); var b := crumb(0.13); b.material = glow(c, 0.6); p.mesh = b; p.local_coords = false
 	p.amount = 22; p.lifetime = 0.4; p.gravity = Vector3.ZERO; p.spread = 180.0; p.initial_velocity_max = 0.8; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.35, 0.8, 0.35); p.position.y = 0.9
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 # --- made for the arena ---
 const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0; uniform int way = 1;
-void fragment(){ float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : way == 2 ? (UV.y - 0.2) * 1.1 : abs(UV.x - 0.5) * 2.0; float cut = floor(clamp(u, 0.0, 0.999) * 14.0) / 14.0; float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
+void fragment(){ float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : way == 2 ? (UV.y - 0.2) * 1.1 : abs(UV.x - 0.5) * 2.0; float cut = clamp(u, 0.0, 0.999); float edge = smoothstep(0.25, 1.0, UV.y); float sweep = step(cut, t * 1.8); float tail = clamp(1.0 - (t * 1.8 - cut) * 1.1, 0.0, 1.0); ALBEDO = mix(col.rgb, vec3(1.0), step(0.86, UV.y) * 0.6); ALPHA = edge * sweep * tail * 0.85 * col.a; }"
 static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1) -> void:   # the sweep of a blow, seen from above
 	if off: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 14; var half := deg_to_rad(cone_) * 0.5
@@ -482,7 +500,7 @@ float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3
 "   # the same outlines as form.gd, one metre being `rad`
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
-" + SHAPE + "void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
+" + SHAPE + "void fragment(){ vec2 q = UV * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
  float teeth = shape < 2 ? step(0.55, sin(a * 24.0)) * step(-e * 4.0, s) * in_ : 0.0; float grow = step(d, prog); float lip = step(prog - e * 1.6 / deep(), d) * grow * step(prog, 0.999);
  ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.2 + lip * 0.6 + in_ * 0.1 + (foe ? 0.2 * in_ * step(0.5, fract((q.x + q.y) * px * 0.045)) : 0.0), 0.0, 1.0) * col.a * strong; }"
 static func shaped(m: ShaderMaterial, a: Dictionary, rad: float) -> void:
