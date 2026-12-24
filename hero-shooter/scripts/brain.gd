@@ -169,6 +169,7 @@ func _steer(dt: float) -> void:
 		if danger is Zone and danger.shape == "low" and danger.h < 1.5 and f.grounded: f.cmd.jump = true
 		var away := (f.global_position - danger.global_position) * Vector3(1, 0, 1)
 		dir = (away.normalized() if away.length() > 0.3 else f.right()) + dir * 0.3
+	if SkyKits.waits(f): dir = Vector3.ZERO
 	if dir.length() > 0.05:
 		dir = dir.normalized()
 		# do not strafe off the path into a wall

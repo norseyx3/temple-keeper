@@ -107,6 +107,17 @@ static func think(b: Brain, x: Dictionary) -> void:
 			if x.up:
 				v = b.foe.global_position - f.global_position
 				if v.y > 2.0 and v.y < 7.0 and x.r < REACH and x.r > 5.0 and b.foe.grounded: f.vars["bridge_to"] = m.arena.floor_at(b.foe.global_position); b._press("shift")
-			elif x.far and b.wi < b.way.size() and f.grounded:
-				v = (b.way[b.wi] - f.global_position)
-				if v.length() > 10.0 and v.length() < REACH and m.wall(f.global_position + Vector3.UP, b.way[b.wi] + Vector3.UP).is_empty(): f.vars["bridge_to"] = b.way[b.wi]; b._press("shift")
+			elif x.far and f.grounded and f.cds.shift <= 0.0:   # the furthest bend in the road he can reach in a straight line
+				for i in range(b.way.size() - 1, b.wi - 1, -1):
+					v = b.way[i] - f.global_position
+					if v.length() > REACH - 1.0 and i == b.wi: v = v.limit_length(REACH - 2.0)
+					if v.length() < 8.0 or v.length() > REACH - 1.0: continue
+					var end := m.arena.floor_at(f.global_position + v + Vector3.UP * 0.6)
+					if absf(end.y - f.global_position.y) > 5.0 or m.wall(f.global_position + Vector3.UP * 1.2, end + Vector3.UP * 1.2): continue
+					f.vars["bridge_to"] = end; b._press("shift"); break
+		"sun_wukong":   # from the cloud he drops on whoever is below, once he has caught his breath
+			if x.up and x.on_it and x.r > 3.5 and x.r < 10.0 and f.hp > f.max_hp * 0.6 and f.grounded and f.cds.shift <= 0.0 and b.rng.randf() < 0.35: b._press("shift")
+
+static func waits(f: Fighter) -> bool:   # a bot on its own cloud stays up there while it is weak and nobody shoots at it
+	if f.hero != "sun_wukong" or not f.aloft: return false
+	return f.hp < f.max_hp * 0.55 and f.since_hurt > 0.6

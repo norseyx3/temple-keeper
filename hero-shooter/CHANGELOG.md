@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.16.4 (2026-12-24 05:09 UTC): Bots look up
+- **Heimdall's bots build bridges far more often**, about twice as many in test matches, and stand on them longer. They now look for the furthest bend in the road they can reach in a straight line.
+- **Sun Wukong's bots fight from the cloud**: they call it in the middle of a fight and come down beside foes more often (45 times against 30 in test matches of about the same length).
+- Hurt and not under fire, Sun Wukong's bots stay up on their cloud to catch their breath.
+- New test, `tests/high.gd`, counts who uses the high ground in bot matches.
+
 ## v0.16.3 (2026-12-24 04:11 UTC): Who is under what
 - **Friends keep their own colours.** Anyone strengthened used to turn orange all over, which made friends look like foes. Now only sleep, stone, ink and rot show on the body.
 - **Small icons over the head** show what someone is under, three at most: violet hurts them, gold helps them. You can see who is slowed, rooted, stunned or can't be healed, and which foe is protected or in a fury.
