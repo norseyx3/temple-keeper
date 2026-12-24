@@ -316,16 +316,38 @@ func _run() -> void:
 			u.rotation.y = 0.0
 		main.rig.position = GameMap.cell_to_world(row + Vector2i(2, 0))
 		main.rig.zoom = 4.0
+	if args.size() > 1 and args[1] == "models3":
+		# Zeus's side: every follower kind (v0.4.346).
+		var row4 := home + Vector2i(-2, 9)
+		main.map.reveal_all()
+		for yy4 in range(-1, 2):
+			for xx4 in range(-1, 8):
+				main.map.set_tile(row4 + Vector2i(xx4, yy4), Tiles.ROCK if yy4 == -1 else Tiles.CLAIMED)
+		main.map._dirty = true
+		var i4 := 0
+		for k4 in [Follower.Kind.HOPLITE, Follower.Kind.ORACLE, Follower.Kind.ARCHER, Follower.Kind.SUPPLICANT, Follower.Kind.CYCLOPS, Follower.Kind.CENTAUR]:
+			var u4: Node3D = main.spawn_follower(k4, row4 + Vector2i(i4, 0))
+			u4.set_process(false)
+			u4.rotation.y = 0.0
+			i4 += 1
+		main.zeus.position = GameMap.cell_to_world(row4 + Vector2i(6, 0))
+		main.zeus.set_process(false)
+		main.zeus.rotation.y = 0.0
+		main.rig.position = GameMap.cell_to_world(row4 + Vector2i(3, 0))
+		main.rig.zoom = 4.5
 	if args.size() > 1 and args[1] == "models2":
 		# Poseidon's stand-in models: Tide Priest, Harpooner, Wall Breaker, Tidewyrm (v0.4.328).
-		var row2 := home + Vector2i(-2, -3)
+		var row2 := home + Vector2i(-2, 9)
 		for x in 6:
 			main.map.set_tile(row2 + Vector2i(x, 0), Tiles.CLAIMED)
 		main.map.reveal_all()
 		main.map._dirty = true
 		var i2 := 0
-		for k in [Enemy.Kind.PRIEST, Enemy.Kind.HARPOONER, Enemy.Kind.BREAKER, Enemy.Kind.WYRM]:
-			var u2: Node3D = main.spawn_enemy(k, row2 + Vector2i(i2, 0), true)
+		for yy2 in range(0, 2):
+			for xx2 in range(-1, 6):
+				main.map.set_tile(row2 + Vector2i(xx2, yy2), Tiles.CLAIMED)
+		for k in [Enemy.Kind.RAIDER, Enemy.Kind.PRIEST, Enemy.Kind.HARPOONER, Enemy.Kind.DIGGER, Enemy.Kind.BREAKER, Enemy.Kind.RIDER, Enemy.Kind.WYRM, Enemy.Kind.SIREN]:
+			var u2: Node3D = main.spawn_enemy(k, row2 + Vector2i(i2 % 4, i2 / 4), true)
 			u2.set_process(false)
 			u2.rotation.y = 0.0
 			i2 += 1

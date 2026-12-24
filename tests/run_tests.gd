@@ -2469,7 +2469,8 @@ func _ragdoll(main) -> void:
 	r4.queue_free()
 	Settings.ragdolls = false
 	var e3: Enemy = main.spawn_enemy(Enemy.Kind.RAIDER, o)
-	check(Ragdoll.spawn(e3, main) == null, "Ragdolls can be switched off in Options")
+	var r3 := Ragdoll.spawn(e3, main)
+	check(r3 == null or r3.still, "Ragdolls can be switched off in Options (a model just plays its die clip)")
 	Settings.ragdolls = true
 	main.enemies.erase(e3)
 	e3.queue_free()
