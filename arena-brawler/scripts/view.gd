@@ -106,7 +106,7 @@ func _camera(dt: float, snap := false) -> void:
 		dist = Settings.zoom if snap else lerpf(dist, Settings.zoom, 1.0 - exp(-dt * 10.0))
 		to = men[me].position; to.y = 0.0
 		if sim.bodies[me].alive: to += (v3(cursor) - to).limit_length(9.0) * Settings.ahead
-		elif sim.friends(sim.bodies[me]): to = men[sim.friends(sim.bodies[me])[0].id].position * Vector3(1, 0, 1)
+		elif sim.watched(sim.bodies[me]): to = men[sim.watched(sim.bodies[me]).id].position * Vector3(1, 0, 1)
 	else:
 		var n := 0; var c := Vector3.ZERO
 		for f in men: if f.b.alive: c += f.position; n += 1

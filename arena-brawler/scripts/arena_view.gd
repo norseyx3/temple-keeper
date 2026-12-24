@@ -191,9 +191,14 @@ func _raise(x: Dictionary) -> void:
 		var mi := MeshInstance3D.new(); q[0].generate_tangents(); mi.mesh = q[0].commit(); _tall(mi, x.node, q[1])
 	_lay(foot)
 static func _shade_foot(st: SurfaceTool, pts: Array, near: float, far: float) -> void:   # the floor is darker close to a wall
-	for i in pts.size():
-		var a: Array = pts[i]; var b: Array = pts[(i + 1) % pts.size()]; var v := []
-		for q in [[a, near, 0.5], [b, near, 0.5], [b, far, 0.0], [a, far, 0.0]]:
+	var n := pts.size(); var most := PackedFloat32Array(); most.resize(n); most.fill(far)
+	for i in n:   # in a hollow corner it goes no further than the corner is round, or it would fold over itself
+		var a: Array = pts[i]; var b: Array = pts[(i + 1) % n]; var e: Vector2 = b[0] - a[0]; var shut: float = -(b[1] - a[1]).dot(e)
+		if shut > 0.0001: var r: float = maxf(near + 0.02, e.length_squared() / shut * 0.92 - maxf(a[2], b[2])); most[i] = minf(most[i], r); most[(i + 1) % n] = minf(most[(i + 1) % n], r)
+	for turn in 2: for q in n * 2: var i := q % n if turn == 0 else n - 1 - q % n; var j := posmod(i - 1, n) if turn == 0 else (i + 1) % n; most[i] = minf(most[i], most[j] + (pts[i][0] as Vector2).distance_to(pts[j][0]) * 0.8)   # and it narrows gently toward it
+	for i in n:
+		var a: Array = pts[i]; var b: Array = pts[(i + 1) % n]; var v := []
+		for q in [[a, near, 0.5], [b, near, 0.5], [b, most[(i + 1) % n], 0.0], [a, most[i], 0.0]]:
 			var reach: float = q[0][2] + q[1]; var x: Vector2 = q[0][0] + q[0][1] * (minf(reach, 0.0) if q[0][2] < 0.0 else reach); v.append([Vector3(x.x, 0.012, x.y), q[2]])
 		for k in [0, 1, 2, 0, 2, 3]: st.set_color(Color(1, 1, 1, v[k][1])); st.add_vertex(v[k][0])
 const FOOT := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled; void fragment(){ ALBEDO = vec3(0.035, 0.03, 0.09); ALPHA = COLOR.a * COLOR.a * 1.9; }"
@@ -299,6 +304,6 @@ func _process(dt: float) -> void:
 	if crowd: (crowd.material_override as ShaderMaterial).set_shader_parameter("cheer", minf(1.0, cheer))
 
 func _light() -> void:
-	var l := DirectionalLight3D.new(); l.rotation = Vector3(-1.0, -0.55, 0); l.light_color = th.sun; l.light_energy = th.power; l.shadow_enabled = true; l.shadow_blur = 1.6; l.shadow_opacity = 0.8; l.directional_shadow_max_distance = 60.0; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; add_child(l)
+	var l := DirectionalLight3D.new(); l.rotation = Vector3(-1.0, -0.55, 0); l.light_color = th.sun; l.light_energy = th.power; l.shadow_enabled = true; l.shadow_blur = 1.6; l.shadow_opacity = 0.8; l.directional_shadow_max_distance = 44.0; l.shadow_normal_bias = 4.0; l.shadow_bias = 0.06; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; add_child(l)
 	var w := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = th.sky; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = th.amb; e.ambient_light_energy = 0.62
 	w.environment = e; add_child(w)

@@ -82,7 +82,13 @@ const BLIND := 2.4              # as far as someone blindfolded can see
 const NEAR := 3.0                # and you notice whoever is right beside you
 func eyes(b: Body) -> Array[Body]:   # whose eyes b looks through: the fallen watch through a friend
 	var l := friends(b)
-	return l if shared or l.is_empty() else ([b] as Array[Body] if b.alive else [l[0]] as Array[Body])
+	return l if shared or l.is_empty() else ([b] as Array[Body] if b.alive else [watched(b)] as Array[Body])
+func watched(b: Body) -> Body:   # the friend whose eyes a fallen champion borrows; null when nobody is left
+	var l := friends(b); if l.is_empty(): return null
+	for o in l: if o.id == b.watch: return o
+	return l[0]
+func _next(b: Body) -> void:   # on to the next friend
+	var l := friends(b); if l: b.watch = l[(l.find(watched(b)) + 1) % l.size()].id
 func _sees(e: Body, p: Vector2, r: float, more: float) -> bool:   # more: a wider look for guests, whose own screen decides in the end
 	var v := p - e.pos; var d := v.length()
 	if e.has("blind") and d > BLIND + r: return false
@@ -145,7 +151,9 @@ func step() -> void:
 		DONE: pass
 
 func _live(dt: float) -> void:
-	for b in bodies: if b.alive: _body(b, dt)
+	for b in bodies:
+		if b.alive: _body(b, dt)
+		elif int(b.cmd.press) & 511: b.cmd.press = 0; _next(b)
 	for b in bodies:   # two who belong together
 		if b.alive and b.d.has("pair"):
 			for o in bodies: if o.alive and o.team == b.team and o.hero == b.d.pair and o.pos.distance_to(b.pos) < 6.5: status(b, "pair", 0.25, 0.0, o)

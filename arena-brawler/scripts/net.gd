@@ -324,7 +324,7 @@ func _snap(who: Body) -> PackedByteArray:   # what this one may know: foes out o
 func _own(b: Body, last: int) -> PackedByteArray:
 	var s := StreamPeerBuffer.new(); s.put_u32(last)
 	for x in Body.SLOTS: s.put_half(b.cd[x])
-	s.put_u8(int(b.seed_at != Vector2.INF)); s.put_half((b.poke - b.pos).angle()); s.put_half(b.poke_t)
+	s.put_u8(int(b.seed_at != Vector2.INF)); s.put_half((b.poke - b.pos).angle()); s.put_half(b.poke_t); s.put_8(b.watch)
 	s.put_half(b.rest); s.put_8(Body.SLOTS.find(b.want)); s.put_half(maxf(b.want_t, 0.0))
 	return s.data_array
 
@@ -379,7 +379,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	if snaps.size() > 20: snaps.pop_front()
 	s = StreamPeerBuffer.new(); s.data_array = mine; own = {"ack": s.get_u32(), "cd": {}, "body": o.bodies[me], "state": o.state}
 	for x in Body.SLOTS: own.cd[x] = s.get_half()
-	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half(); own["rest"] = s.get_half(); var w := s.get_8(); own["want"] = Body.SLOTS[w] if w >= 0 else ""; own["want_t"] = s.get_half()
+	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half(); own["watch"] = s.get_8(); own["rest"] = s.get_half(); var w := s.get_8(); own["want"] = Body.SLOTS[w] if w >= 0 else ""; own["want_t"] = s.get_half()
 
 func guest_tick() -> void:   # in place of the rules
 	for o in sim.bodies:
@@ -425,7 +425,7 @@ func _settle(b: Body) -> void:   # start from what the host says, and walk again
 	for k in ["pos", "vel", "hp", "cap", "max_hp", "energy", "alive", "cast", "move", "st"]: b.set(k, o[k])
 	if o.move or b.helpless(): b.face = o.face
 	for x in Body.SLOTS: b.cd[x] = own.cd[x]
-	b.rest = own.rest; b.want = own.want; b.want_t = own.want_t; b.seed_at = b.pos if own.seed else Vector2.INF; b.poke = b.pos + Vector2.from_angle(own.poke) * 6.0; b.poke_t = own.poke_t
+	b.rest = own.rest; b.want = own.want; b.want_t = own.want_t; b.seed_at = b.pos if own.seed else Vector2.INF; b.poke = b.pos + Vector2.from_angle(own.poke) * 6.0; b.poke_t = own.poke_t; b.watch = own.watch
 	while past and past[0][0] <= own.ack: past.pop_front()
 	var now: Dictionary = b.cmd.duplicate(); own = {}
 	for x in past.slice(0, -1): b.cmd.move = x[1]; b.cmd.aim = x[2]; b.cmd.press = x[3]; b.cmd.hold = x[4]; b.cmd.cancel = x[5]; sim.guess(b, Sim.DT)

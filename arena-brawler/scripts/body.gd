@@ -25,6 +25,7 @@ var cap := 200.0                # healing stops here
 var max_hp := 200.0
 var energy := 0.0
 var alive := true
+var watch := -1                 # once fallen: whose eyes to look through (a friend's id)
 var cd := {}
 var cast := {}                  # {slot, t, all}
 var rest := 0.0

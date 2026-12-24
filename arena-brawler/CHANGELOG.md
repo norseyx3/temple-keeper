@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.47.0 (2026-12-24 14:30 UTC): Through a friend's eyes
+- When you fall, the ability bar makes way for a plate that says who felled you and with what, and which friend you are watching. Click (or press any ability) to watch the next one, online too.
+- Names, health bars and the words over heads make room for one another in a crowd, words included.
+- A friend's "foe" sign follows that foe while you can see them, and stays where they were last seen when you can't.
+- The arenas' rounded corners have lost their stray dark lines, and shadows on the champions' backs are smooth instead of blocky.
+
 ## v0.46.0 (2026-12-24 14:14 UTC): Something to cheer about
 - Every swing now leaves a drawn sweep behind the weapon: thick where it is, thin where it came from, running the way that blow runs. Stabs and hammer blows drive a wave outward.
 - Shots flash in their own colour as they leave the hand. When they miss they drop and fade; when they strike stone they glance off it.

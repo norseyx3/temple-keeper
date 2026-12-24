@@ -67,7 +67,10 @@ func _size(id: int, amt: float, own: bool) -> int: return clampi(18 + int(amt * 
 func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
-func fell(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0})
+var mine_by := []   # who felled me, and with what
+func fell(b: Body, by: Body, via: String) -> void:
+	if b.id == me: mine_by = [by, via]
+	feed.append({"who": b, "by": by, "via": via, "t": 6.0})
 func rose(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0, "back": true})
 func round_start(n: int) -> void: marks.clear(); feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
 func called(by: Body, foe: int, at: Vector2) -> void:
@@ -91,7 +94,10 @@ func _draw() -> void:
 	_spread()
 	for f in view.men: _over(f)
 	_marks(); _numbers(); _top(); _feed()
-	if me >= 0: _bar(); _edges()
+	if me >= 0:
+		if sim.bodies[me].alive or sim.state not in [Sim.FIGHT, Sim.OVER]: _bar(); down_t = 0.0
+		else: _down()
+		_edges()
 	_words()
 	if me >= 0 and sim.state == Sim.BOON: _boons()
 	if show_score: _score()
@@ -110,13 +116,16 @@ func _spread() -> void:                # names and health never lie on top of on
 	all.sort_custom(func(a, c): return a.b.id == me or (c.b.id != me and at[a].y > at[c].y))
 	var taken: Array[Rect2] = []; var dt := get_process_delta_time()
 	for f in all:
-		var kin := view.kin(f.b.team); var r := Rect2(at[f] + Vector2(-50, -30), Vector2(100, 40 if kin else 34)); var from := r.position.y
+		var kin := view.kin(f.b.team); var mine: bool = f.b.id == me; var up := (18.0 if mine else 32.0) + (24.0 if _state(f.b) != "" else 0.0); var r := Rect2(at[f] + Vector2(-56, -up), Vector2(112, up + (9.0 if kin else 4.0) + (10.0 if f.b.cast and f.b.cast.all > 0.15 else 0.0))); var from := r.position.y
 		for turn in 6:
 			var hit := taken.filter(func(t): return t.intersects(r)); if hit.is_empty(): break
 			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
 		var want := maxf(r.position.y - from, -130.0); taken.append(r)
 		shift[f.b.id] = lerpf(shift.get(f.b.id, want), want, 1.0 - exp(-dt * 14.0))
 
+func _state(b: Body) -> String:   # the one word over a head
+	for n in NAMES: if b.has(n) and (n != "slow" or b.id == me): return n
+	return ""
 func _over(f: Fighter) -> void:
 	var b := f.b
 	if not _labelled(b): return
@@ -136,11 +145,11 @@ func _over(f: Fighter) -> void:
 	var y := at.y + 9.0 + (6.0 if view.kin(b.team) else 0.0)
 	if b.cast and b.cast.all > 0.15:
 		var cw := w * 0.86; soft(Rect2(at.x - cw * 0.5 - 1, y - 1, cw + 2, 7), Color(0.04, 0.04, 0.07, 0.9)); soft(Rect2(at.x - cw * 0.5, y, cw * (1.0 - b.cast.t / b.cast.all), 5), Color(1, 0.95, 0.75) if b.cast.slot != "f" else Color(1, 0.7, 0.3)); y += 12.0
-	for n in NAMES:
-		if not b.has(n) or (n == "slow" and b.id != me): continue
+	var n := _state(b)
+	if n != "":
 		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch", "reborn"]
 		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
-		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); soft(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col); break
+		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); soft(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col)
 
 func _ambrosia() -> void:   # its health, and what the last blows took
 	var o := view.orb
@@ -162,11 +171,13 @@ func _numbers() -> void:
 func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
 	for x in marks:
 		var foe: bool = x.foe >= 0; var c := View.FOE if foe else (Color(0.45, 0.88, 0.45) if x.by.id == me else view.team_col(x.by.team)); c.a = clampf(x.t * 2.0, 0, 1)
-		var tip := screen(View.v3(x.pos)); var at := tip - Vector2(0, (118 if foe else 62) + 14.0 * maxf(0.0, x.t - 3.3) / 0.3); var room := Rect2(70, 130, size.x - 140, size.y - 330); var held := at.clamp(room.position, room.end)
+		var seen: bool = foe and _labelled(sim.bodies[x.foe]) and view.sees(sim.bodies[x.foe])   # it goes with a foe in sight, above the name; or stays where they were last
+		if seen: x.pos = sim.bodies[x.foe].pos
+		var tip := screen(View.v3(x.pos)) if not seen else _head(view.men[x.foe]) + Vector2(0, shift.get(x.foe, 0.0) - (52.0 if _state(sim.bodies[x.foe]) != "" else 30.0)); var at := tip - Vector2(0, (118 if foe and not seen else 48 if seen else 62) + 14.0 * maxf(0.0, x.t - 3.3) / 0.3); var room := Rect2(70, 130, size.x - 140, size.y - 330); var held := at.clamp(room.position, room.end)
 		var way := Vector2.DOWN if held.distance_to(at) < 1.0 else (tip - held).normalized(); var s := way.orthogonal()
 		draw_colored_polygon(PackedVector2Array([held + way * 44, held + way * 20 + s * 17, held + way * 20 - s * 17]), Color(0.05, 0.05, 0.08, c.a)); draw_colored_polygon(PackedVector2Array([held + way * 39, held + way * 20 + s * 12, held + way * 20 - s * 12]), c)
 		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); soft(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); soft(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)
-		txt(held - Vector2(0, 30), "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
+		txt(held + (Vector2(0, -30) if way.y > -0.3 else Vector2(0, 42)), "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
 
 func face(hero: String, r: Rect2, dim := false) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), 1.0) if not dim else Color(0.12, 0.12, 0.14))
@@ -249,7 +260,21 @@ func _bar() -> void:
 		var key := Settings.key_name(s); soft(Rect2(q.position.x, q.end.y + 6, q.size.x, 20), Color(0.05, 0.05, 0.08, 0.85)); txt(Vector2(q.get_center().x, q.end.y + 21), key, 15, Look.CREAM, 0, Look.bold, false)
 	var bx := first.position.x - 86.0; face(b.hero, Rect2(bx, hy - 2, 74, 74), not b.alive); soft(Rect2(bx, hy - 2, 74, 74), b.d.color, false, 2)
 	if b.boons: txt(Vector2(last.end.x + 16, first.position.y - 20), "Boons", 15, Look.GOLD, -1, Look.bold); for k in b.boons.size(): txt(Vector2(last.end.x + 16, first.position.y + 2 + k * 20), b.boons[k], 15, Look.CREAM, -1, Look.font)
-	if not b.alive and sim.state == Sim.FIGHT: txt(Vector2(size.x * 0.5, first.position.y - 66), "You have fallen. The round goes on.", 22, Look.CREAM)
+
+var down_t := 0.0
+func _down() -> void:   # fallen: who did it, and whose eyes I am looking through
+	down_t += get_process_delta_time(); var b := sim.bodies[me]; var o := sim.watched(b); var w := 620.0; var rise := smoothstep(0.0, 0.35, down_t); var r := Rect2(size.x * 0.5 - w * 0.5, size.y - 142 + 60 * (1.0 - rise), w, 104); var c := Color(1, 1, 1, rise)
+	soft(r, Color(0.06, 0.07, 0.11, 0.9 * rise)); soft(Rect2(r.position, Vector2(w, 3)), Color(View.FOE, rise)); face(b.hero, Rect2(r.position + Vector2(14, 15), Vector2(74, 74)), true)
+	txt(r.position + Vector2(104, 40), "You fell", 26, Look.CREAM * c, -1, Look.title_font, false)
+	var by: Body = mine_by[0] if mine_by else null; var via: PackedStringArray = mine_by[1].split(".") if mine_by else PackedStringArray()
+	if by and by.id != me: face(by.hero, Rect2(r.position + Vector2(104, 54), Vector2(34, 34))); txt(r.position + Vector2(186 if via.size() == 2 else 148, 77), by.name, 18, View.FOE.lightened(0.35) * c, -1, Look.bold, false)
+	else: txt(r.position + Vector2(104, 76), "The closing ring" if via and via[0] == "ring" else "By your own hand" if by else "", 18, Color(0.8, 0.78, 0.74) * c, -1, Look.font, false)
+	if by and via.size() == 2: Icons.tile(self, via[0], via[1], r.position + Vector2(161, 71), 17, true, rise)
+	if o == null: return
+	var x := r.position.x + 334; draw_rect(Rect2(x - 16, r.position.y + 18, 1.5, 68), Color(1, 1, 1, 0.12 * rise)); face(o.hero, Rect2(x, r.position.y + 15, 74, 74)); var col := view.team_col(o.team); soft(Rect2(x, r.position.y + 15, 74, 74), Color(col, rise), false, 2)
+	txt(Vector2(x + 88, r.position.y + 32), "Watching", 15, Color(0.75, 0.74, 0.7) * c, -1, Look.font, false); txt(Vector2(x + 88, r.position.y + 54), o.name, 20, Look.CREAM * c, -1, Look.bold, false)
+	var h := Rect2(x + 88, r.position.y + 63, 172, 9); soft(h.grow(2), Color(0.03, 0.03, 0.05, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.cap / o.max_hp, 9)), Color(0.33, 0.33, 0.38, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.hp / o.max_hp, 9)), Color(col, rise))
+	if sim.friends(b).size() > 1: txt(Vector2(x + 88, r.position.y + 91), "%s: next friend" % Settings.key_name("m1"), 14, Look.GOLD * c, -1, Look.font, false)
 
 func _edges() -> void:   # struck, or badly hurt
 	var b := sim.bodies[me]
