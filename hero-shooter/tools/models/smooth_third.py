@@ -28,12 +28,12 @@ def hephaestus():
     s.grip();x,y,z=shaft(s,1.9,3.6,.19);s.add("weapon","hammer",union([box((x,y+4.2,z+.1),(.72,.80,1.45),.22),box((x,y+4.2,z+1.35),(.84,.92,.28),.16),box((x,y+4.2,z-1.15),(.84,.92,.28),.16)],.08),IRON,"metal",cell=.11);s.add("weapon","hammer_bands",box((x,y+4.2,z+.1),(.80,.88,.22),.12),GOLD,"metal",cell=.09);s.add("weapon","hot",box((x,y+4.2,z-1.48),(.66,.74,.14),.12),HOT,"glow",cell=.08);return s
 @fig
 def loki():
-    s=Person("loki",(238,192,164),bulk=.88,soft=.35,hips=.8,fist=.94);G=(44,122,82);GD=(22,66,60);K=(52,46,66);OR=(240,112,40);n,S,P=s.neck,s.sho,s.pel
+    s=Person("loki",(238,192,164),bulk=.88,soft=.35,hips=.8,fist=.94);s.trim="braid";G=(44,122,82);GD=(22,66,60);K=(52,46,66);OR=(240,112,40);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(skin=K,boot=(70,52,60),high=3.0);s.chest(G,"cloth",waist=.92)
     skirt(s,"tunic",G,GD,4.6,(1.75,1.22),(1.42,.94),(9,.10),hem_tall=.26);belt(s,(60,46,56),"leather",out=.17);s.add("body","buckle",ball((0,P+.38,-1.08),(.30,.24,.12)),GOLD,"metal",cell=.06)
     s.both("arm_%s","sleeve",band(s.upper,S-2.3,S+.9,.07),G,"cloth",to=GD);bracers(s,(120,74,50),"leather",y1=1.6);s.both("arm_%s","bracer_rim",band(s.lower,s.wri+1.45,s.wri+1.62,.16),GOLD,"metal",cell=.08)
     s.add("body","vest",both(both(grow(s.trunk,.12),slab(P+.5,S-.3),.08),Sh(lambda p:np.abs(p[:,0]+(p[:,1]-S+1.6)*.42)-.42,(-9,)*3,(20,)*3),.06),(84,168,96),"cloth",cell=.1)
-    cape(s,G,GD,2.0,.85)
+    s.cape_trim=GOLD;emblem(s,*SNAKE,y=6.8,size=1.2);cape(s,G,GD,2.0,.85)
     r=[ball((math.sin(a)*1.42,S+.18+.12*math.sin(a*3),-math.cos(a)*1.02+.1),(.50,.42,.48)) for a in np.arange(12)*math.pi/6];s.add("body","fur",union(r,.12),OR,"hair",to=(180,70,34),cell=.1)
     # a small green serpent round his neck
     P_=[(-1.5,S+.35,-.9),(-.6,S+.55,-1.25),(.5,S+.55,-1.22),(1.45,S+.55,-.55),(1.3,S+.75,.65),(0,S+.85,1.05),(-1.35,S+.8,.6),(-1.75,S+.95,-.35),(-1.45,S+1.15,-1.0)];s.add("body","snake",curve(P_,[.06,.16,.19,.20,.20,.20,.20,.18,.15]),(124,204,84),"gloss",to=(70,150,70),cell=.075);s.add("body","snake_head",ball((-1.38,S+1.18,-1.15),(.24,.17,.32),(0,-25,0)),(124,204,84),"gloss",cell=.055);s.add("body","snake_eyes",union([ball((-1.38+q*.15,S+1.28,-1.28),.055) for q in(1,-1)],0),(255,220,90),"glow",cell=.025)
@@ -48,7 +48,7 @@ def loki():
     return s
 @fig
 def chang_e():
-    s=Person("chang_e",(246,208,186),bulk=.80,soft=1.,hips=.78,fist=.88);W=(246,246,255);B=(110,138,226);BL=(176,200,250);LI=(214,176,240);n,S,P=s.neck,s.sho,s.pel;H=(36,30,50)
+    s=Person("chang_e",(246,208,186),bulk=.80,soft=1.,hips=.78,fist=.88);s.trim="wave";W=(246,246,255);B=(110,138,226);BL=(176,200,250);LI=(214,176,240);n,S,P=s.neck,s.sho,s.pel;H=(36,30,50)
     s.arms();s.legs(boot=W,high=.7,hide=3.0);s.chest(W,"cloth",waist=.86)
     skirt(s,"gown",BL,(92,112,214),.75,(2.35,1.22),(2.05,.96),(12,.16),hem_col=W,hem_tall=.3,cell=.14);s.add("body","bodice",both(grow(s.trunk,.09),slab(P,S-1.0),.1),B,"cloth",to=BL)
     s.add("body","lapels",both(both(grow(s.trunk,.12),Sh(lambda p:np.abs(np.abs(p[:,0])-(p[:,1]-(S-1.9))*.52)-.17,(-3,S-2.1,-3),(3,S+.8,3)),.05),slab(S-1.75,S+.7),.05),B,"cloth",cell=.085);s.add("body","sash",band(s.trunk,P+.25,P+1.05,.14),LI,"cloth");s.add("body","sash_knot",union([ball((0,P+.65,-1.0),(.28,.24,.16)),curve([(-.05,P+.6,-1.02),(-.25,P-.8,-1.5),(-.2,P-2.4,-1.85)],[.13,.19,.12]),curve([(.05,P+.6,-1.02),(.22,P-.6,-1.48),(.35,P-1.8,-1.75)],[.13,.18,.10])],.06),(236,92,120),"cloth",cell=.075)
@@ -70,7 +70,7 @@ def chang_e():
     s.add("weapon","grip",limb((x,y,z+.5),(x,y,z-2.0),.14,.16),(120,140,226),"leather",cell=.075);s.add("weapon","moon_gem",ball((x,y,z-2.65),(.30,.36,.36)),(140,196,255),"glow",cell=.07);return s
 @fig
 def ah_puch():
-    B=(238,230,208);BD=(186,172,160);s=Person("ah_puch",B,bulk=.80,hips=.86,shoulder=1.85,fist=.95);GR=(120,220,80);TE=(44,150,120);n,S,P=s.neck,s.sho,s.pel
+    B=(238,230,208);BD=(186,172,160);s=Person("ah_puch",B,bulk=.80,hips=.86,shoulder=1.85,fist=.95);s.trim="fret";GR=(120,220,80);TE=(44,150,120);n,S,P=s.neck,s.sho,s.pel
     # bones for limbs: slim shafts, big knuckled ends
     k=s.k;x=s.sx;s.upper=union([limb((x+.05,S-.1,0),(x+.2,s.elb,.12),.24,.22),ball((x+.04,S-.05,0),.42),ball((x+.2,s.elb,.12),.33)],.22);s.lower=union([limb((x+.2,s.elb,.12),(x+.28,s.wri,-.42),.21,.18),ball((x+.28,s.wri,-.42),.27)],.2)
     s.both("arm_%s","arm",union([s.upper,s.lower],.1),B,"stone",to=BD,cell=.09);s.hands(B,"stone",1.05)
@@ -95,7 +95,7 @@ def ah_puch():
     s.add("weapon","staff_bar",curve([(x-1.35,y+6.9,z),(x-.7,y+7.35,z),(x,y+7.4,z),(x+.7,y+7.35,z),(x+1.35,y+6.9,z)],[.09,.12,.14,.12,.09]),(96,68,58),"wood",cell=.07);s.add("weapon","bells",union([union([tube((x+q*1.35,y+6.25,z),(-.38,0,.36),(.42,.30,.10),(.42,.30,.10),.05),ball((x+q*1.35,y+5.85,z),.11)],0) for q in(1,-1)],0),GOLD,"metal",cell=.06);return s
 @fig
 def charon():
-    s=Person("charon",(158,178,186),bulk=.92,hips=.8,shoulder=1.9,fist=1.05,tall=.95);K=(62,68,104);KD=(34,36,62);GL=(120,240,230);n,S,P=s.neck,s.sho,s.pel
+    s=Person("charon",(158,178,186),bulk=.92,hips=.8,shoulder=1.9,fist=1.05,tall=.95);s.trim="wave";K=(62,68,104);KD=(34,36,62);GL=(120,240,230);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.chest(K,"cloth");skirt(s,"robe",K,KD,1.4,(2.3,1.35),(1.95,1.08),(11,.17),hem_col=None,cell=.14)
     X=s.sx;s.both("arm_%s","sleeve",cut(union([band(s.upper,S-2.2,S+.9,.12),curve([(X+.18,s.elb+.3,.1),(X+.25,s.wri+1.1,-.02),(X+.30,s.wri+.1,-.05)],[.50,.68,.88])],.25),union([ball((X+.30,s.wri-.35,-.2),(.72,1.0,.72)),slab(-9,s.wri-.1)],.1),.1),K,"cloth",to=KD,cell=.1)
     s.add("body","belt",band(s.trunk,P+.15,P+.5,.16),(130,92,58),"leather");s.add("body","coins",union([disc((dx,S-1.35-dy,s.front(dx,S-1.35-dy,s.trunk)-.12),.30,.07,.05,(80,0,0)) for dx,dy in((-.85,.0),(-.45,.42),(0,.58),(.45,.42),(.85,.0))],0),GOLD,"metal",cell=.06)
@@ -114,7 +114,7 @@ def charon():
     s.J["nodes"]=s.J["nodes"];return s
 @fig
 def xochipilli():
-    s=Person("xochipilli",(190,112,78),bulk=1.0,soft=.2,hips=.88,fist=1.);MG=(226,62,142);OR=(252,164,52);T2=(40,186,170);n,S,P=s.neck,s.sho,s.pel
+    s=Person("xochipilli",(190,112,78),bulk=1.0,soft=.2,hips=.88,fist=1.);s.trim="fret";MG=(226,62,142);OR=(252,164,52);T2=(40,186,170);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=(236,120,84),high=1.1,hide=5.0);s.chest(s.skin,"skin");collar(s,(OR,MG,T2,OR),1.66,.24,.66,.84)
     s.add("body","flower_heart",flower((0,S-1.55,-1.12),.42,None,6),MG,"cloth",cell=.055);s.add("body","flower_core",ball((0,S-1.55,-1.2),.13),OR,"gloss",cell=.045)
     skirt(s,"skirt",T2,(24,120,130),4.7,(2.0,1.4),(1.7,1.08),(8,.10),hem_col=None);pet=[]
@@ -134,7 +134,7 @@ def xochipilli():
     s.add("weapon","heart_plume",union([curve([c+A(0,.6,.1),c+A(d*.6,1.8,.15),c+A(d*1.5,2.7,.3)],[.14,.28,.05]) for d in(-.6,0,.6)],.04),T2,"cloth",to=OR,cell=.08);s.add("weapon","ribbon",curve([(x,y+5.1,z),(x+.55,y+4.2,z+.25),(x+.3,y+3.1,z+.35),(x+.8,y+2.2,z+.3)],[.10,.18,.17,.05]),MG,"cloth",cell=.08);return s
 @fig
 def khepri():
-    s=Person("khepri",(178,112,74),bulk=1.02,hips=.86,fist=1.);T=(30,122,140);TD=(18,70,96);BL=(44,84,190);W=(248,242,230);n,S,P=s.neck,s.sho,s.pel
+    s=Person("khepri",(178,112,74),bulk=1.02,hips=.86,fist=1.);s.trim="lotus";T=(30,122,140);TD=(18,70,96);BL=(44,84,190);W=(248,242,230);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=GOLD,kind="metal",high=1.0,hide=5.0);s.chest(s.skin,"skin");collar(s,(GOLD,BL,TQ,GOLD),1.64,.24,.66,.84)
     s.add("body","corselet",both(grow(s.trunk,.10),slab(P+.4,S-1.7),.1),GOLD,"metal");belt(s,GOLD,out=.22);skirt(s,"kilt",W,(214,204,206),4.0,(2.0,1.34),(1.65,1.04),(14,.08),hem_tall=.28);s.add("body","flap",curve([(0,P+.1,-1.25),(0,P-1.4,-1.62),(0,P-3.2,-1.8)],[.36,.42,.36]),BL,"cloth",cell=.1);s.add("body","flap_hem",ball((0,P-3.4,-1.82),(.34,.22,.28)),TQ,"gloss",cell=.07)
     bracers(s,GOLD,y1=1.1);s.both("arm_%s","armlet",band(s.upper,S-1.55,S-1.2,.09),TQ,"gloss",cell=.085)

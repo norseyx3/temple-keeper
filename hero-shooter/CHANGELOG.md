@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.39.0 (2026-12-24 16:20 UTC): Painted
+- The sixteen are repainted. Plain, plastic-looking colours are now painted textures with cloth folds, strands of hair, fur, feathers, grain and worn metal, and a relief that catches the light.
+- Sharper shapes: muscles, larger hands with separate fingers, hair cut into locks, sandals and boots with soles and straps.
+- Patterned hems in each fighter's own tradition, and borders and emblems on the cloaks: Zeus's bolt, Hades's skull, Achilles's sun, Loki's ring of a snake.
+- Calmer eyes: softer colours, resting lids and relaxed brows.
+- Clothes sit on the body: soft shadows where cloth meets skin, folded edges with a seam, and quieter, matte colours.
+- Skirts, kilts and robes move with the legs, so thighs no longer poke through.
+
 ## v0.38.0 (2026-12-24 15:49 UTC): Moonlit Halls
 - Ultimates: the ring of teardrop blobs round a fighter is gone. A flame-shaped glow in the fighter's own colour now stands behind them, so the fighter stays clear, with petals, leaves, drops or sparks rising from it.
 - The Moon Palace's pavilions have lattice windows, railings and thicker eaves.

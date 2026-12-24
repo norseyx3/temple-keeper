@@ -128,8 +128,28 @@ def shade(c,l):   # darker leans to violet, lighter to warm cream; l is one numb
     c=np.asarray(c,float);l=np.asarray(l)[...,None];dark=c*A(.52,.44,.62);light=np.minimum(c*1.12+A(26,20,8),255)
     return np.where(l<0,c+(dark-c)*np.minimum(-l,1),c+(light-c)*np.minimum(l,1))
 KIND={"skin":(0,.72),"cloth":(0,.92),"hair":(0,.6),"leather":(0,.7),"metal":(.45,.36),"stone":(0,.95),"wood":(0,.8),"gloss":(0,.18),"glow":(0,.6)}
+def sways(s,p,n,f):
+    """how cloth hanging from the belt gives way when a leg swings 45 degrees: forward, back, out, and the shin kicked back. sway.gd mixes them"""
+    st=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));out=[]
+    def normals(v):
+        g=np.zeros_like(v);c=np.cross(v[f[:,1]]-v[f[:,0]],v[f[:,2]]-v[f[:,0]])
+        for i in range(3):np.add.at(g,f[:,i],c)
+        return g/np.maximum(length(g),1e-9)[:,None]
+    base=normals(p)
+    for k,g in((1,"right"),(-1,"left")):
+        side=st(-1.1*s.hx,.9*s.hx,k*p[:,0]);d=np.maximum(s.hipy+.25-p[:,1],0);low=np.maximum(s.knee+.2-p[:,1],0);z=p[:,2]
+        for what in("fore","back","out","kick"):
+            v=np.zeros_like(p)
+            if what=="fore":w=side*(.30+.85*(1-st(-.1,1.4,z)));v[:,2]=-.82*d*w;v[:,1]=.16*d*w
+            if what=="back":w=side*(.22+.78*st(-.9,.5,z));v[:,2]=.74*d*w;v[:,1]=.16*d*w
+            if what=="out":w=side*(.25+.90*st(-.2,.9,k*p[:,0]));v[:,0]=k*.84*d*w;v[:,1]=.12*d*w
+            if what=="kick":w=side*(.10+.90*st(-.4,.7,z));v[:,2]=.74*low*w;v[:,1]=.16*low*w
+            out.append((what+"_"+g,v,normals(p+v)-base))
+    return out
 class Fig:
     """what a figure is made of: add(node, name, shape, colour, kind)"""
+    painted=False   # a painted picture (paint.py) instead of one colour for each corner
+    def finish(s,node,name,kind,p):return {"work":[]}   # what else is painted on a piece: borders, emblems
     big=40;thin=.105   # the largest part allowed, and how fine thin parts are cut
     def __init__(s,src=None):
         s.at={};s.parts=[];s.new={}
@@ -169,11 +189,14 @@ class Fig:
             if "children" in n:n["children"]=[c for c in n["children"] if "mesh" not in J["nodes"][c]]
         for name,parent in s.new.items():
             N.append({"name":name,"translation":((s.at[name]-s.at[parent])/16).tolist()});where[name]=len(N)-1;N[where[parent]].setdefault("children",[]).append(len(N)-1)
-        mats=[];mi={};meshes=[];tris=0
+        mats=[];mi={};meshes=[];tris=0;todo=[];extra={}
         for node,name,sh,col,kind,cell,to,fade,paint in s.parts:
             ext=(sh.hi-sh.lo).max();cell_=(cell or max(.085,min(.24,ext/34)))/detail
             if (sh.hi-sh.lo).min()<1. and ext>1.5:cell_=min(cell_,s.thin)
             assert ext<s.big,(s.name,name,sh.lo,sh.hi)
+            if s.painted and kind=="hair" and name not in("brow","lids","moustache") or kind=="cloth" and node in("cape","cape_tip"):
+                import paint as Paint
+                deep=.15 if kind=="hair" else .15;whole_=sh;sh=Sh(lambda p,a=whole_,d=deep,k=kind:a(p)+d*np.exp(-(Paint.crease(p.reshape(-1,3),k).reshape(p.shape[:-1])/.2)**2)*.8,sh.lo,sh.hi)
             r=mesh(sh,cell_)
             if r is None:print("  nothing left of",name);continue
             p,n,f=r;tris+=len(f)
@@ -181,6 +204,27 @@ class Fig:
             near=[x for x in whole[node] if (x.lo-1.2<sh.hi).all() and (x.hi+1.2>sh.lo).all()];ao=np.zeros(len(p))
             for h in(.22,.5,.95):
                 d=np.min([x(p+n*h) for x in near],0);ao+=np.clip(1-d/h,0,1)*{.22:.42,.5:.33,.95:.25}[h]
+            if s.painted:   # the colours are painted dot by dot afterwards
+                e=.16;lap=sum(sh(p+A(*(e*k if i==j else 0 for j in range(3)))) for i in range(3) for k in(1,-1))-6*sh(p);lap=np.clip(lap/(e*e),-4,4)
+                import scipy.sparse as sp;a=np.concatenate([f[:,0],f[:,1],f[:,2]]);b=np.concatenate([f[:,1],f[:,2],f[:,0]]);M=sp.coo_matrix((np.ones(2*len(a)),(np.r_[a,b],np.r_[b,a])),(len(p),)*2).tocsr();M.data[:]=1;g=np.maximum(np.asarray(M.sum(1)).ravel(),1)
+                for _ in range(3):ao=.4*ao+.6*(M@ao)/g   # no lone dark specks
+                for _ in range(2):lap=.4*lap+.6*(M@lap)/g
+                touch=np.zeros(len(p))   # a dark line where another piece lies on this one, whatever joint that hangs on
+                if kind!="glow":
+                    for o in s.parts:
+                        x=o[2]
+                        if x is sh or o[1]==name or o[4]=="glow" or (kind!="skin" and o[4]=="skin") or (name=="head" and (o[4] in("gloss","skin") or o[1]=="brow")) or not((x.lo-.5<p.max(0)).all() and (x.hi+.5>p.min(0)).all()):continue
+                        near_=((p>x.lo-.5)&(p<x.hi+.5)).all(1)
+                        if near_.any():d=x(p[near_]);touch[near_]=np.maximum(touch[near_],np.where(d>-.25,np.exp(-np.maximum(d,0)/(.10 if kind=="skin" else .09)),.6))
+                    for _ in range(1):touch=.6*touch+.4*(M@touch)/g
+                rim=np.full(len(p),9.)
+                if kind in("cloth","leather") and name!="torso" and len(p)>400 and not s.finish(node,name,kind,p).get("falls") and not s.finish(node,name,kind,p).get("sway"):   # how far the nearest edge of the cloth is, along the cloth
+                    from scipy.sparse.csgraph import dijkstra
+                    src=np.flatnonzero((lap>1.9)&(touch<.75))
+                    if 0<len(src)<len(p)*.4:
+                        W=sp.coo_matrix((length(p[a]-p[b]),(a,b)),(len(p),)*2).tocsr();W=W.maximum(W.T);rim=np.minimum(dijkstra(W,indices=src,min_only=True,limit=1.2),1.2)
+                        for _ in range(3):rim=.4*rim+.6*(M@rim)/g
+                todo.append((node,name,sh,col,kind,to,fade,paint,p,n,f,ao,lap,touch,rim));continue
             y=p[:,1];t=(y-y.min())/max(np.ptp(y),1e-6);c=np.repeat(np.asarray(col,float)[None],len(p),0)
             if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
             if paint:c=paint(p,n,c)
@@ -192,10 +236,35 @@ class Fig:
             P=((p-s.at[node])/16).astype("<f4");ty,ct=("<u2",5123) if len(p)<65535 else ("<u4",5125)
             meshes.append({"name":name,"primitives":[{"attributes":{"POSITION":add(P,"VEC3",5126,True),"NORMAL":add(n.astype("<f4"),"VEC3",5126),"COLOR_0":add(C,"VEC4",5126)},"indices":add(f.reshape(-1).astype(ty),"SCALAR",ct),"material":mi[kind]}]})
             N.append({"name":name+"_m","mesh":len(meshes)-1});N[where[node]].setdefault("children",[]).append(len(N)-1)
+        if todo:
+            import paint as Paint
+            def colour(col,to,fade,paint):
+                def f(p,n,t):
+                    c=np.repeat(np.asarray(col,float)[None],len(p),0)
+                    if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
+                    return paint(p,n,c) if paint else c
+                f.pale=min(col)>200;return f
+            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],fine=1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
+            un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16));imgs=[]
+            for d in(pic,relief):
+                while len(B)%4:B.append(0)
+                views.append({"buffer":0,"byteOffset":len(B),"byteLength":len(d)});B.extend(d);imgs.append({"bufferView":len(views)-1,"mimeType":"image/jpeg","name":("paint","relief")[len(imgs)]})
+            extra=dict(images=imgs,samplers=[{"magFilter":9729,"minFilter":9987,"wrapS":33071,"wrapT":33071}],textures=[{"sampler":0,"source":0},{"sampler":0,"source":1}]);print("   picture %d%% full"%(full*100))
+            for o,(vm,f,uv) in zip(P_,un):
+                kind=o["kind"]
+                if kind not in mi:
+                    me,ro=KIND[kind];mi[kind]=len(mats);mats.append({"name":"smooth_"+kind,"pbrMetallicRoughness":{"metallicFactor":me,"roughnessFactor":ro,"baseColorFactor":[1,1,1,1],"baseColorTexture":{"index":0}},"normalTexture":{"index":1}})
+                P=((o["p"][vm]-s.at[o["node"]])/16).astype("<f4");ty,ct=("<u2",5123) if len(P)<65535 else ("<u4",5125)
+                meshes.append({"name":o["name"],"primitives":[{"attributes":{"POSITION":add(P,"VEC3",5126,True),"NORMAL":add(o["n"][vm].astype("<f4"),"VEC3",5126),"TEXCOORD_0":add(uv.astype("<f4"),"VEC2",5126)},"indices":add(f.reshape(-1).astype(ty),"SCALAR",ct),"material":mi[kind]}]})
+                if o.get("sway"):
+                    T=sways(o["sway"],o["p"],o["n"],o["f"]);meshes[-1]["primitives"][0]["targets"]=[{"POSITION":add((d[vm]/16).astype("<f4"),"VEC3",5126,True),"NORMAL":add(q[vm].astype("<f4"),"VEC3",5126)} for _,d,q in T]
+                    meshes[-1]["weights"]=[0]*len(T);meshes[-1]["extras"]={"targetNames":[t[0] for t in T]}
+                N.append({"name":o["name"]+"_m","mesh":len(meshes)-1});N[where[o["node"]]].setdefault("children",[]).append(len(N)-1)
         for n in N:
             if n.get("children")==[]:n.pop("children")
         J.update(nodes=N,meshes=meshes,materials=mats,accessors=acc,bufferViews=views,buffers=[{"byteLength":len(B)}])
         for k in("images","textures","samplers"):J.pop(k,None)
+        J.update(extra)
         if not J.get("animations"):J.pop("animations",None)
         while len(B)%4:B.append(0)
         J["buffers"][0]["byteLength"]=len(B);j=json.dumps(J).encode();j+=b" "*(-len(j)%4)

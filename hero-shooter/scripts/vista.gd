@@ -42,7 +42,7 @@ func _column(p: Vector3, tall: float) -> void:
 func fighter(hero: String, at: Vector3, yaw := PI) -> Node3D:
 	var d: Dictionary = Heroes.DATA[hero]; var x := Art.prop(d.model)
 	if x == null: return null
-	x.scale = Vector3.ONE * d.h / (d.top / 16.0); x.position = at; x.rotation.y = yaw; cast.add_child(x); Stance.take(x, hero)
+	x.scale = Vector3.ONE * d.h / (d.top / 16.0); x.position = at; x.rotation.y = yaw; cast.add_child(x); Sway.wear(x); Stance.take(x, hero)
 	return x
 
 func empty() -> void: for c in cast.get_children(): c.queue_free()

@@ -108,6 +108,12 @@ static func model(n: String) -> Node3D:
 static func dress(m: StandardMaterial3D) -> bool:
 	if m.albedo_texture != null and m.vertex_color_use_as_albedo:   # smoothed from a drawn model
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; m.roughness = 0.8; m.metallic_specular = 0.22; m.rim_enabled = true; m.rim = 0.35; m.rim_tint = 0.6; return true
+	if m.resource_name.begins_with("smooth_") and m.albedo_texture != null:   # painted (tools/models/paint.py): the picture carries the light and shade of each material
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; m.vertex_color_use_as_albedo = false
+		if "glow" in m.resource_name: m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.normal_enabled = false; return true
+		m.rim_enabled = true; m.rim = 0.22; m.rim_tint = 0.75; m.normal_scale = 1.0
+		m.metallic_specular = 0.6 if "gloss" in m.resource_name else (0.5 if "metal" in m.resource_name else (0.3 if "hair" in m.resource_name else 0.15))
+		return true
 	if not m.vertex_color_use_as_albedo:
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; m.roughness = 1.0; m.metallic_specular = 0.1; return false
 	m.vertex_color_is_srgb = true

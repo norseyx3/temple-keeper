@@ -14,7 +14,7 @@ def achilles():
     for i in range(12):
         a=math.radians(30*i);d=A(math.sin(a),0,-math.cos(a));st.append(box(A(0,P-.75,0)+d*A(1.78,0,1.46),(.30,.98,.08),.07,(-9*math.cos(a)*-1 if 0 else 0,-30*i,0)))
     s.add("body","pteruges",union(st,.02),(150,90,54),"leather",cell=.09);s.add("body","studs",union([ball(A(0,P-1.55,0)+A(math.sin(math.radians(30*i)),0,-math.cos(math.radians(30*i)))*A(1.86,0,1.54),.13) for i in range(12)],0),GOLD,"metal",cell=.06)
-    pauldrons(s,rim=(196,140,54));bracers(s);cape(s,RED,REDD,1.5);s.add("body","cape_pins",pair(ball((1.15,S+.18,-.62),(.24,.24,.14))),GOLD,"metal",cell=.07)
+    pauldrons(s,rim=(196,140,54));bracers(s);s.cape_trim=GOLD;emblem(s,*SUN,y=6.6,size=1.15);cape(s,RED,REDD,1.5);s.add("body","cape_pins",pair(ball((1.15,S+.18,-.62),(.24,.24,.14))),GOLD,"metal",cell=.07)
     s.head(iris=(70,140,190),brow=(150,98,44),smile=.03,jaw=1.08,brow_tilt=.1,ears=False)
     s.add("head","hair",union([lock([(x,n+1.0,.9),(x*1.15,n+.2,1.12),(x*1.2,n-.45,1.05)],.36,.12) for x in(-.75,-.25,.25,.75)],.2),(206,150,70),"hair")
     sh=union([ball((0,n+1.50,.10),(1.38,1.42,1.50)),limb((-0,n+.9,.35),(0,n+.35,.5),1.22,1.18)],.4)
@@ -29,7 +29,7 @@ def achilles():
     s.add("arm_left","shield_star",union([limb(c+A(-.55,0,0),c+A(-.40,1.5*math.cos(a),1.5*math.sin(a)),.15,.05) for a in np.arange(8)*math.pi/4],.05),GOLD,"metal",cell=.08);return s
 @fig
 def hou_yi():
-    s=Person("hou_yi",(226,172,128),bulk=1.32,hips=.95,shoulder=2.25,fist=1.1);K=(52,46,66);TE=(58,134,140);n,S,P=s.neck,s.sho,s.pel
+    s=Person("hou_yi",(226,172,128),bulk=1.32,hips=.95,shoulder=2.25,fist=1.1);s.trim="square";K=(52,46,66);TE=(58,134,140);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(skin=K,boot=(74,58,66),high=2.6);s.chest(RED,"cloth")
     # lamellar: rows of small rounded plates
     rows=[]
@@ -45,7 +45,7 @@ def hou_yi():
     skirt(s,"tunic",TE,(34,84,100),5.0,(2.05,1.5),(1.75,1.18),(10,.08),hem_col=None)
     s.add("body","tassets",pair(union([box((1.05,P-1.0,-1.42),(.72,1.25,.12),.11,(-10,-22,3)),box((1.95,P-1.0,-.1),(.14,1.25,.80),.11,(0,0,8))],.05)),RED,"metal",to=REDD,cell=.11)
     s.add("body","tasset_rims",pair(union([box((1.08,P-2.18,-1.64),(.74,.10,.14),.08,(-10,-22,3)),box((2.12,P-2.18,-.1),(.16,.10,.82),.08,(0,0,8))],.05)),GOLD,"metal",cell=.085)
-    pauldrons(s,RED,r=1.16,rim=GOLD,drop=.45);bracers(s,GOLD,y1=1.5);cape(s,RED,REDD,1.6,1.1)
+    pauldrons(s,RED,r=1.16,rim=GOLD,drop=.45);bracers(s,GOLD,y1=1.5);s.cape_trim=GOLD;cape(s,RED,REDD,1.6,1.1)
     s.add("body","sun_mark",both(curve([(0,S-3.2,2.2),(0,S-3.2,2.2)],[1.0,1.0]),shell(union([curve([(x*.88,S+.2,.8),(x*1.1,S-2.0,1.45),(x*1.26,(S+1.8)/2-1.,1.85),(x*1.43,1.6,2.35)],[.36,.55,.65,.55]) for x in(-1.35,-.45,.45,1.35)],1.2),.06,.1),.05),GOLD,"cloth",cell=.09)
     s.head(iris=(96,62,40),brow=(36,28,34),jaw=1.12,smile=0,brow_tilt=.12,nose=1.1);H=(40,32,42)
     s.add("head","hair",union([s.cap(.14,.55),ball((0,n+1.0,.95),(.8,.6,.4))],.3),H,"hair");s.add("head","beard",union([lock([(0,n+.42,-1.02),(0,n+.02,-1.16),(0,n-.45,-1.05)],.22),pair(lock([(.08,n+.78,-1.20),(.36,n+.68,-1.12),(.50,n+.32,-1.0)],.075))],.04),H,"hair",cell=.055)
@@ -60,7 +60,7 @@ def hou_yi():
     s.add("weapon","bowstring",limb((x,y-7.3,z+2.75),(x,y+7.3,z+2.75),.04,.04),(250,240,214),"cloth",cell=.06);return s
 @fig
 def horus():
-    s=Person("horus",(186,118,78),bulk=1.25,hips=.92,shoulder=2.2,fist=1.06);BL=(44,84,190);TQ=(48,190,200);WH=(248,242,230);n,S,P=s.neck,s.sho,s.pel
+    s=Person("horus",(186,118,78),bulk=1.25,hips=.92,shoulder=2.2,fist=1.06);s.trim="lotus";BL=(44,84,190);TQ=(48,190,200);WH=(248,242,230);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=GOLD,kind="metal",high=2.4,hide=4.3);s.chest(s.skin,"skin")
     s.add("body","corselet",both(grow(s.trunk,.14),slab(P+.4,S-1.35),.1),GOLD,"metal")
     s.add("body","corselet_wings",both(both(grow(s.trunk,.20),union([limb((0,S-2.3,-1),(1.6,S-1.55,-1),.32,.18),limb((0,S-2.3,-1),(-1.6,S-1.55,-1),.32,.18)],.1),.05),half((0,0,1),0),.05),BL,"gloss",cell=.09)
@@ -96,7 +96,7 @@ def horus():
     c=A(-s.hand[0]-.4,s.wri+.5,-.75);s.add("arm_left","disc",union([both(ball(c+A(.3,0,0),(.75,1.75,1.75)),half((1,0,0),c[0]+.25),.1),ring(c+A(.1,0,0),1.62,.16,(0,0,90))],.08),GOLD,"metal",cell=.12);s.add("arm_left","disc_eye",ball(c+A(-.42,0,0),(.12,.55,.75)),(255,214,110),"glow",cell=.08);return s
 @fig
 def hun_batz():
-    F=(122,74,46);FD=(84,48,36);FL=(222,170,120);JA=(44,170,132);s=Person("hun_batz",F,bulk=1.06,hips=1.0,shoulder=2.05,fist=1.18,tall=.80);n,S,P=s.neck,s.sho,s.pel
+    F=(122,74,46);FD=(84,48,36);FL=(222,170,120);JA=(44,170,132);s=Person("hun_batz",F,bulk=1.06,hips=1.0,shoulder=2.05,fist=1.18,tall=.80);s.trim="fret";n,S,P=s.neck,s.sho,s.pel
     s.elb=S-1.9;s.wri=S-3.75;s.hand=A(s.sx+.28,s.wri-.55,-.62);s.arms();s.hands((196,142,100))if 0 else None;s.legs(skin=F,high=1.);s.chest(F,"hair")
     s.add("body","belly",both(grow(s.trunk,.05),ball((0,P+1.5,-1.3),(.95,1.5,1.0)),.25),FL,"hair",cell=.1)
     collar(s,(GOLD,JA,(214,60,52)),1.55,.27,.62,.80)
@@ -142,6 +142,7 @@ def zeus():
     s.arms();s.legs(boot=(150,104,62),high=1.0,hide=2.6,shin=False);s.chest(s.skin,"skin")
     skirt(s,"robe",W,WD,1.7,(2.2,1.5),(1.85,1.16),(13,.15),hem_tall=.42,cell=.14);belt(s,GOLD,out=.22);s.add("body","buckle",disc((0,P+.38,-1.48),.42,.11,.09,(90,0,0)),(120,190,255),"gloss")
     top=both(grow(s.trunk,.13),half((.85,1,0),S-1.05),.1);s.add("body","toga",top,W,"cloth",to=WD);s.add("body","sash",both(both(grow(s.trunk,.22),half((.85,1,0),S-1.0),.06),half((-.85,-1,0),-(S-1.75)),.06),B,"cloth",cell=.1)
+    s.cape_trim=GOLD;emblem(s,[[(.18,.95),(-.42,-.02),(-.02,.06),(-.25,-.95),(.45,.18),(.04,.12),(.42,.95)]],y=6.6,size=1.5)
     cape(s,B,BD,1.5,1.05)
     s.add("body","pin",disc((-1.5,S+.05,-.95),.32,.1,.08,(75,-15,0)),GOLD,"metal",cell=.07)
     # clouds rest on his shoulders

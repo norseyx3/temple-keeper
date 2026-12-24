@@ -51,7 +51,7 @@ def persephone():
         a=math.radians(60*i+30);d=A(math.sin(a),0,-math.cos(a));b=[A(0,P+.35,0)+d*.62,A(0,P-.9,0)+d*1.42,A(0,P-2.4,0)+d*1.95,A(0,P-3.55,0)+d*2.0]
         pet.append((curve(b,[.32,.62,.66,.08]),i))
     big=grow(tube((0,P-2.0,0),(-2.2,-.6,2.3),(1.95,1.65,.86),(1.85,1.55,.78),.1),.10)
-    s.add("body","petals",union([both(p,shell(big,.10,.10),.08) for p,i in pet],.0),PK,"cloth",to=PD,fade=.6,cell=.1)
+    s.add("body","petals",union([both(p,shell(big,.20,.02),.08) for p,i in pet],.0),PK,"cloth",to=PD,fade=.6,cell=.1)
     s.add("body","sash",band(s.trunk,P+.12,P+.55,.16),(112,58,120),"cloth");s.add("body","sash_bloom",flower((.72,P+.35,-1.0),.34,(0,-30,0)),(255,206,226),"cloth",cell=.055)
     s.add("body","ribbon_back",pair(curve([(.12,P+.3,1.0),(.45,P-.7,1.75),(.35,P-1.9,2.15)],[.16,.26,.10])),(112,58,120),"cloth")
     s.both("arm_%s","sleeve",union([ball((s.sx+.06,S-.18,0),(.74,.60,.74)),band(s.upper,S-.85,S-.62,.10)],.12),CR,"cloth",to=(250,196,216))
@@ -78,7 +78,7 @@ def persephone():
     return s
 @fig
 def hades():
-    s=Person("hades",(156,152,178),bulk=1.52,tall=1.04,hips=.95,shoulder=2.55,fist=1.28);K=(58,54,78);VI=(108,66,168);VD=(66,38,112);OR=(246,128,52);n,S,P=s.neck,s.sho,s.pel
+    s=Person("hades",(156,152,178),bulk=1.52,tall=1.04,hips=.95,shoulder=2.55,fist=1.28);s.trim="zig";K=(58,54,78);VI=(108,66,168);VD=(66,38,112);OR=(246,128,52);n,S,P=s.neck,s.sho,s.pel
     s.arms();s.legs(boot=IRON,kind="metal",high=3.2,hide=2.6);s.chest(K,"cloth")
     # breastplate and belt of skulls
     s.add("body","plate",both(both(grow(s.trunk,.16),slab(S-2.0,S-.25),.1),half((0,0,-1),-.05+.0),.1),IRON,"metal")
@@ -92,6 +92,7 @@ def hades():
     s.add("body","robe",robe,K,"cloth",to=(40,34,56),cell=.16);s.add("body","robe_hem",both(grow(robe,.06),slab(P-5.55,P-5.1),.06),OR,"cloth",cell=.14)
     s.add("body","tabard",curve([(0,P,-1.6),(0,P-1.5,-2.0),(0,P-3.3,-2.2),(0,P-4.7,-2.25)],[.55,.62,.62,.1]),VI,"cloth",to=VD)
     cape=[curve([(x*.9,S+.35,.9),(x*1.2,S-2.2,1.75),(x*1.35,P-1.2,2.15),(x*1.5,.9,2.7)],[.42,.55,.6,.5]) for x in(-1.7,-.6,.6,1.7)]
+    emblem(s,*SKULL,y=6.9,size=1.35,ink=(226,214,196));s.cape_trim=OR
     hang(s,union(cape,1.6),VI,VD,cell=.2);s.add("body","collar",curve([(-1.7,S+.25,-.85),(-1.95,S+.75,.3),(-1.0,S+1.1,1.25),(0,S+1.2,1.45),(1.0,S+1.1,1.25),(1.95,S+.75,.3),(1.7,S+.25,-.85)],[.25,.42,.5,.5,.5,.42,.25]),K,"cloth")
     # Cerberus on both shoulders
     for k,g in((1,"right"),(-1,"left")):

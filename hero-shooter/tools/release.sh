@@ -26,6 +26,7 @@ cd ..; git add hero-shooter; git commit -qm "Agon v$V: $T
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01YGQGGJVfvQHtFZwmEuwo3W"; git push -q -u origin claude/project-thread-94ci03 2>&1 | grep -v "^remote" || true
 git archive --format=zip -o /tmp/agon-src.zip HEAD:hero-shooter
-cp /tmp/agon-src.zip $O/versions/agon-v$V.zip; cp hero-shooter/build/Agon-*.zip $O/play/; cp hero-shooter/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; mkdir -p $O/docs; cp hero-shooter/docs/art_*.png $O/docs/
+# every version is in git; only the hourly copies are kept as zips too
+cp hero-shooter/build/Agon-*.zip $O/play/; cp hero-shooter/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; mkdir -p $O/docs; cp hero-shooter/docs/art_*.png $O/docs/
 H=$(date -u +%Y-%m-%d_%H00); ls $O/hourly | grep -q "$H" || cp /tmp/agon-src.zip $O/hourly/agon-${H}-v$V.zip
 sleep 8; ls -la $O/play $O/hourly $O/versions | tail -20

@@ -79,8 +79,13 @@ func _hulls(model: String) -> void:
 		for i in lib.get_item_list(): hulls["%s:%s" % [model, lib.get_item_name(i)]] = lib.get_item_mesh(i)
 	hulls[model] = true
 	var parts := {}; var held_box: MeshInstance3D = null
+	var cloth: Array[MeshInstance3D] = []
 	for m in meshes:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() > 0:   # cloth that gives way to the legs: its shadow and outline have to move with it
+			cloth.append(m)
+			for l: Array[MeshInstance3D] in [edges, shades]:
+				var x := MeshInstance3D.new(); x.mesh = m.mesh; x.transform = m.transform; m.get_parent().add_child(x); l.append(x); cloth.append(x)
 		if not parts.has(m.get_parent()): parts[m.get_parent()] = []
 		parts[m.get_parent()].append(m)
 	for on: Node3D in parts:
@@ -89,6 +94,7 @@ func _hulls(model: String) -> void:
 		for l: Array[MeshInstance3D] in [edges, shades]:
 			var x := MeshInstance3D.new(); x.mesh = hulls[key]; on.add_child(x); l.append(x)
 			if on.name == "weapon": held_box = x
+	if not cloth.is_empty(): var sway := Sway.new(); sway.setup(root, cloth); add_child(sway)
 	if held_box: var b := held_box.mesh.get_aabb(); staff = b.end.y if b.size.y > 1.3 * maxf(b.size.x, b.size.z) and b.end.y > b.size.y * 0.35 else 0.0
 	for x in edges: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; x.visible = false
 	for x in shades: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -96,6 +102,7 @@ func _hulls(model: String) -> void:
 static func _hull(of: Array) -> Mesh:
 	var at := PackedVector3Array(); var out := PackedVector3Array(); var order := PackedInt32Array()
 	for m: MeshInstance3D in of:
+		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() > 0: continue   # moves by itself
 		for i in m.mesh.get_surface_count():
 			var a := m.mesh.surface_get_arrays(i); var n := at.size()
 			at.append_array(m.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)); out.append_array(a[Mesh.ARRAY_NORMAL])   # parts are not turned against the joint they hang on
