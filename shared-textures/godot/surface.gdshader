@@ -20,6 +20,11 @@ uniform sampler2D band_bumps : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform vec4 band_tint : source_color = vec4(1.0);
 uniform float band_top = 6.0;          // metres above the ground
 uniform float band_tall = 0.8;
+uniform bool has_mark = false;         // one round emblem laid into the floor
+uniform sampler2D mark : source_color, filter_linear_mipmap_anisotropic;
+uniform vec3 mark_at = vec3(0.0);
+uniform float mark_radius = 4.0;
+uniform float mark_strength : hint_range(0.0, 1.0) = 0.6;
 varying vec3 at;
 varying vec3 facing;
 
@@ -63,6 +68,10 @@ void fragment() {
 		vec2 gx = (w.x > w.z ? xx : zx) * metres / vec2(band_tall * 4.0, band_tall), gy = (w.x > w.z ? xy : zy) * metres / vec2(band_tall * 4.0, band_tall);
 		vec3 bc = textureGrad(band, u, gx, gy).rgb * band_tint.rgb * 1.9; vec3 b = bump(textureGrad(band_bumps, u, gx, gy), depth);
 		c = mix(c, bc, on); nn = mix(nn, w.x > w.z ? vec3(n.x, n.y + b.y, n.z - b.x * s.x) : vec3(n.x + b.x * s.z, n.y + b.y, n.z), on); o = mix(o, vec3(1.0, 0.7, 0.0), on);
+	}
+	if (has_mark) {
+		vec2 u = (at.xz - mark_at.xz) / (mark_radius * 2.0) + 0.5; vec2 gx = dFdx(at.xz) / (mark_radius * 2.0), gy = dFdy(at.xz) / (mark_radius * 2.0);
+		if (n.y > 0.5 && u.x > 0.0 && u.y > 0.0 && u.x < 1.0 && u.y < 1.0) { vec4 e = textureGrad(mark, u, gx, gy); c = mix(c, e.rgb, e.a * mark_strength); }
 	}
 	c *= tint.rgb * COLOR.rgb * (1.0 + patches(at) * drift);
 	if (low_reach > 0.0) c *= mix(low_tint.rgb, vec3(1.0), smoothstep(0.0, 1.0, (at.y - low_y) / low_reach) + max(n.y, 0.0));

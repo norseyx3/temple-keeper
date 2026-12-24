@@ -31,7 +31,7 @@ static func water(deep: Color, light: Color, flow := Vector2(0.05, 0.02), glow :
 	m.set_shader_parameter("deep", deep); m.set_shader_parameter("light_col", light); m.set_shader_parameter("flow", flow); m.set_shader_parameter("glow", glow); made[key] = m
 	return m
 
-## `more` sets anything in surface.gdshader, for example {"quiet": 0.3, "low_reach": 3.0}. A "band" is given by name.
+## `more` sets anything in surface.gdshader, for example {"quiet": 0.3, "low_reach": 3.0}. A "band" and a "mark" (an emblem) are given by name.
 static func mat(n: String, tint := Color.WHITE, more := {}) -> ShaderMaterial:
 	var key := [n, tint, more]
 	if made.has(key): return made[key]
@@ -41,6 +41,7 @@ static func mat(n: String, tint := Color.WHITE, more := {}) -> ShaderMaterial:
 	m.set_shader_parameter("tint", tint); m.set_shader_parameter("flat_colour", mean(n))
 	for k in more:
 		if k == "band": m.set_shader_parameter("has_band", true); m.set_shader_parameter("band", pic(more[k])); m.set_shader_parameter("band_bumps", pic(more[k] + "_n"))
+		elif k == "mark": m.set_shader_parameter("has_mark", true); m.set_shader_parameter("mark", pic(more[k]))
 		else: m.set_shader_parameter(k, more[k])
 	made[key] = m
 	return m
