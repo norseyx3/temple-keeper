@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.54.0 (2026-12-24 21:02 UTC): Five Altars, Five Grounds
+- All four Flashpoint maps are drawn again at nearly twice the area: The Five Altars, The Houses of Xibalba, Yggdrasil and The Rivers of the Dead.
+- The five altars of a map no longer look or play alike. One stands up on a platform with drops beside its stairs, one on an island in a moat, one inside broken walls with a balcony, one on an open cliff under a high ledge, and the middle has its own shape on every map.
+- Every way in from a gate is different too: a river, a pit, a ridge to climb or a bridge.
+- Far more high ground, springs, cover and houses to break up long lines of sight, and pits and cliff edges to knock foes into.
+- The roots of the world ash in Yggdrasil come down into walls that shield the middle altar.
+- Teams line up along the length of their room at the start.
+
 ## v0.53.0 (2026-12-24 20:51 UTC): Round the Corner
 - The Black Road turns corners now. From the crossroads you go north over the first chasm, east through the jaguar's mouth, across the council place, north up a long street over the river of blood, and west into the last house.
 - The two points are different fights. The council place is an open plaza with its altar off to one side behind a house. The House of the Lords is a red hall under open rafters, with the altar on the bare floor between balconies, and it can be entered from the street in the east or up the short road from the south.

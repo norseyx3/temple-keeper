@@ -140,7 +140,9 @@ func spawn_point(team: int, i: int, point: int) -> Vector3:
 	var k := room_for(team, point)
 	var mid := room_mid[k]
 	var out := (points[point] - mid) * Vector3(1, 0, 1)
-	var side := out.normalized().cross(Vector3.UP)
+	var side := out.normalized().cross(Vector3.UP); var wide := Vector3.ZERO
+	for p: Vector3 in spawns[k]: wide = wide.max((p - mid).abs())
+	if absf(wide.x - wide.z) > 1.0: side = Vector3.RIGHT if wide.x > wide.z else Vector3.BACK   # they line up along the longer side of the room
 	if absf(side.x) > absf(side.z): side = Vector3(signf(side.x), 0, 0)
 	else: side = Vector3(0, 0, signf(side.z))
 	return mid + side * [0, -1, 1, -2, 2][i % 5] * 1.7 + Vector3.UP * 0.05
@@ -229,14 +231,14 @@ static func mat(n: String, tint := Color.WHITE) -> Material:
 
 func quarter(c: int, r: int) -> int:   # which corner of the map, for its look: 0 grove, 1 forge, 2 ball court, 3 sea shrine, -1 middle
 	var p := pos(c, r)
-	if info.has("theme") or maxf(absf(p.x), absf(p.z)) < 18.0: return -1
+	if info.has("theme") or maxf(absf(p.x), absf(p.z)) < 20.0: return -1
 	if p.x < 0 and p.z < 0: return 0
 	if p.z < 0: return 1
 	return 2 if p.x > 0 else 3
 
 func ward(c: int, r: int) -> int:   # which altar's ground this is, in the order altars are read
 	var p := pos(c, r)
-	if maxf(absf(p.x), absf(p.z)) < 13.0: return 2
+	if maxf(absf(p.x), absf(p.z)) < 16.0: return 2
 	return (0 if p.x < 0 else 1) + (0 if p.z < 0 else 3)
 
 func point_name(i: int) -> String: return info.names[i] if info.has("names") else "The altar"
