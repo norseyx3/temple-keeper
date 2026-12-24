@@ -181,6 +181,9 @@ func _build(men: Array) -> void:
 		"hours":   # a sundial nobody can hurry
 			paint(rad, "float tick = step(0.8, d) * step(d, 0.94) * step(abs(fract(w * 1.90986 + 0.5) - 0.5), 0.1); float h1 = step(d, 0.75) * step(abs(sin(w - t * 0.5)) * d, 0.045) * step(0.0, cos(w - t * 0.5)); float rim = step(0.94, d) * step(d, 0.99); float slow = step(0.5, fract(d * 4.0 - t * 0.15)); k = step(d, 0.98) * (0.3 + 0.1 * slow) + tick * 0.7 + h1 * 0.8 + rim * 0.7; c = mix(a.rgb, b.rgb, min(1.0, tick + h1 + rim));", Color(0.4, 0.34, 0.55), Color(1, 0.9, 0.6))
 			for i in 12: var h := bit(Vector3(0.14, 0.7 if i % 3 == 0 else 0.4, 0.14), Color(1, 0.88, 0.55), about(i, 12, rad * 0.95, 0.25)); h.rotation.y = -TAU * i / 12
+			own(Fx.disc_of(0.42, 0.16, Color(0.86, 0.74, 0.5), Vector3(0, 0.08, 0), false)); own(Fx.ball(Vector3.ONE * 0.3, Color(1, 0.85, 0.45), Vector3(0, 0.36, 0)))
+			var hand := put(hub(), 0); own(Fx.limb([[0, 0, 0, 0.2, 0.14], [rad * 0.55, 0, 0, 0.14, 0.12]], Color(1, 0.86, 0.5), true), hand); var tip := own(Fx.cut("blade", Vector3(0.5, 0.14, 0.6), Color(1, 0.86, 0.5)), hand); tip.position = Vector3(rad * 0.66, 0, 0); tip.rotation.y = -PI / 2   # its tip outward
+			for i in 14: put(lump(0.15 + 0.05 * (i % 3), Color(1, 0.88, 0.55) if i % 3 else Color(0.78, 0.65, 1)), 1 + i)   # sand that hardly falls
 		"ages":   # twelve marks for twelve thousand years, half of them bright and half dark, and a ring within a ring going the other way
 			paint(rad, "float hf = step(0.0, sin(w - t * 0.4)); float rim = step(0.955, d) * step(d, 0.99); float band = step(0.7, d) * step(d, 0.9) * step(0.12, fract(w * 1.90986 + t * 0.35)); float inn = step(0.42, d) * step(d, 0.56) * step(0.3, fract(w * 3.8197 - t * 0.8)); k = step(d, 0.985) * 0.34 + rim * 0.6 + band * 0.3 + inn * 0.4; c = mix(a.rgb, b.rgb, hf) ;", Color(0.24, 0.16, 0.42), Color(1, 0.88, 0.58))
 			for i in 12: var h := hub(); put(h, i); var br := i < 6; var st := Color(0.96, 0.9, 0.72) if br else Color(0.2, 0.15, 0.32); own(Fx.disc_of(0.32, 0.2, st, Vector3(0, 0.1, 0), false), h); own(Fx.limb([[0, 0.1, 0, 0.4, 0.4], [0, 0.6, 0, 0.3, 0.3], [0, 1.25, 0, 0.34, 0.34]], st), h); own(Fx.ball(Vector3.ONE * 0.46, Color(1, 0.8, 0.35) if br else Color(0.65, 0.4, 1), Vector3(0, 1.6, 0)), h)
@@ -392,6 +395,9 @@ func _process(dt: float) -> void:
 			"ride":
 				var i := int(k) % 10; var a := -(TAU * i / 5.0 + t * 2.6); var y := 0.18 * absf(sin(t * 9.0 + i)); n.position = Vector3(cos(a) * rad * 0.82, y if k < 10 else 2.1 + y, sin(a) * rad * 0.82) * Vector3(up, 1, up); n.rotation = Vector3(0.12 * sin(t * 9.0 + i), -a, 0)
 			"embers", "hearth": var w: float = 0.62 if kind == "embers" else 0.2; var a: float = k * 2.4; n.position = Vector3(cos(a) * rad * w * fmod(k * 0.37 + 0.3, 1.0), 0.35 + 0.1 * sin(t * 9.0 + k), sin(a) * rad * w * fmod(k * 0.37 + 0.3, 1.0)); n.scale = Vector3(1, 0.8 + 0.5 * sin(t * 12.0 + k * 2.0), 1)
+			"hours":
+				if k < 1: var beat := floorf(t) + smoothstep(0.55, 1.0, fmod(t, 1.0)); n.position.y = 0.32; n.rotation.y = -beat * TAU / 12.0; n.scale = Vector3.ONE * maxf(up, 0.01)   # it drags itself from mark to mark
+				else: var q := fmod(k * 0.37 + t * 0.09, 1.0); var a: float = k * 2.4 - t * 0.12; var far: float = rad * (0.25 + 0.65 * fmod(k * 0.29, 1.0)); n.position = Vector3(cos(a) * far, lerpf(2.3, 0.15, q), sin(a) * far); n.scale = Vector3(1, 1.5, 1) * maxf(up * minf(1.0, 5.0 * q) * minf(1.0, 6.0 * (1.0 - q)), 0.01)
 			"ages":
 				if k < 100: var a: float = TAU * k / 12.0 + t * 0.4; n.position = Vector3(cos(a), 0, sin(a)) * rad * 0.97 + Vector3.UP * lerpf(-1.6, 0.0, up); n.rotation.y = -a
 				else: var a: float = TAU * (k - 100) / 24.0 - t * 1.1; n.position = Vector3(cos(a) * rad * 0.5, 2.6 + 0.3 * sin(a * 2.0), sin(a) * rad * 0.5) + Vector3(0, 0, 0); n.rotation.y = -a + PI / 2

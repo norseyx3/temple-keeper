@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.70.2 (2026-12-24 21:48 UTC): Clear faces
+- Clearer faces: Barbatos and Thor's beards no longer climb over their eyes, Morana's eyes are open and calm, and Camazotz, Charon and Quetzalcoatl have round eyes instead of square ones.
+- Zurvan's A Long Afternoon is a sundial now, with a hand that drags itself from mark to mark and sand that hardly falls.
+
 ## v0.70.1 (2026-12-24 21:38 UTC): Whose shield
 - Every champion's shield has its own look: small things circle inside it that show whose gift it is, such as stones for Asag, bolts for Thor, feathers for Freya, petals for Persephone and snow for Khione. They spin faster when the shield is struck.
 

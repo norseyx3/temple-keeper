@@ -203,7 +203,7 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
-DROP={"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
+DROP={"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
 LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
 def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
     V=[np.array(v,float)*16 for v in V]
@@ -219,6 +219,11 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[v*[1,1,.92] if v[1]>0 else np.array([v[0]*1.12,v[1]-.4,v[2]*1.12]) for v in V]
     if me=="medusa" and name.startswith("coil"):   # wide enough to rest on
         k={"coil_1":1.42,"coil_2":1.25}.get(name,1.1);V=[v*[k,1,k] for v in V]
+    if me=="barbatos" and name=="beard":   # below the nose, and fuller towards the chin
+        V=[np.array([v[0]*(1.02 if v[1]<0 else .92),min(v[1],.36),v[2]]) for v in V]
+    if me=="morana" and name.startswith("cheek"):   # small, and below the eyes
+        c=sum(V)/len(V);s=np.sign(c[0]);V=[c+(v-c)*[.62,.5,.7]+[.12*s,-.42,.1] for v in V]
+    if me=="thor" and name=="beard":V=[np.array([v[0],min(v[1],.42),v[2]]) for v in V]   # below the eyes
     if me=="loki" and name=="fur":V=[v*[1,1,1.12]-[0,.3,.1] for v in V]   # off the mouth
     if me=="raijin" and name=="brow":V=[np.array([v[0],1.9+(v[1]-1.9)*.6-.25,v[2]]) for v in V]   # over the eyes, not up in the hair
     if me in LAYERED:   # players see champions from behind: the inner layers of a wing come out on both faces of it
@@ -312,7 +317,7 @@ def sides(F,size):   # where on the sheet each side of a box is painted
         u=np.array(u)*size;x0,y0=np.floor(u.min(0)+.02).astype(int);x1,y1=np.ceil(u.max(0)-.02).astype(int)
         if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
     return out
-BALL=re.compile(r"^(orb|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+)$")
+BALL=re.compile(r"^(orb|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
 DISC=re.compile(r"^(sun|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|mark_\d+|spot_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
 def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls

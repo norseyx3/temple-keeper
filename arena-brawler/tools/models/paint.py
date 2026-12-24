@@ -36,7 +36,7 @@ def noise(x,s=0.):
     i=np.floor(x);f=x-i;f=f*f*(3-2*f);return hsh(i,s)*(1-f)+hsh(i+1,s)*f
 def step(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
-DYE={("patroclus","hair"):np.array([.5,.4,.36]),("patroclus","curl"):np.array([.5,.4,.36])}   # colours that were too close to the skin
+DYE={("barbatos","beard"):np.array([.52,.46,.44]),("barbatos","hair"):np.array([.52,.46,.44]),("patroclus","hair"):np.array([.5,.4,.36]),("patroclus","curl"):np.array([.5,.4,.36])}   # colours that were too close to the skin
 def tone(c,s):   # darker leans to violet, lighter to warm
     s=s[...,None];d=np.clip(-s,0,1);l=np.clip(s,0,1);g=c@np.array([.3,.59,.11]);rich=np.clip(g[...,None]+(c-g[...,None])*1.18,0,1)
     lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None])+np.clip(1-g*3.4,0,1)[...,None]*(np.array([.09,.1,.16])+c*.8);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))
