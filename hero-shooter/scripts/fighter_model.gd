@@ -175,7 +175,11 @@ const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "at
 	"raise": ["pythia_shift", "hephaestus_shift", "khepri_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "zeus_e", "poseidon_e", "persephone_e", "hades_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "charon_e", "chang_e_alt", "ah_puch_e", "medusa_alt"],
 	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
+const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
 const POSES := {
+	"triumph": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 10, -10, 14, 18, 10], [0.4, 168, 6, -14, 30, -15, -8], [0.78, 162, 8, -14, 30, -13, -6], [1, 0, 0, 0, 0, 0, 0]],
+	"roar": [[0, 0, 0, 0, 0, 0, 0], [0.2, 52, -22, 52, -22, 32, 0], [0.4, 28, 94, 28, 94, -24, 0], [0.78, 22, 86, 22, 86, -21, 0], [1, 0, 0, 0, 0, 0, 0]],
+	"quake": [[0, 0, 0, 0, 0, 0, 0], [0.26, 162, 6, 150, 8, -18, 0], [0.38, 34, 0, 34, 0, 40, 0], [0.8, 30, 4, 30, 4, 35, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"land": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 68, -24, 68, 38, 0], [0.5, 6, 44, 6, 44, 24, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"dash": [[0, 0, 0, 0, 0, 0, 0], [0.16, -46, 16, -52, 16, 30, 6], [0.5, -56, 20, -60, 20, 26, 3], [0.72, -26, 12, -28, 12, 10, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"leap": [[0, 0, 0, 0, 0, 0, 0], [0.16, -38, 18, -38, 18, 22, 0], [0.4, 158, 18, 146, 24, -12, 0], [0.7, 60, 46, 56, 46, -4, 0], [1, 0, 0, 0, 0, 0, 0]],
@@ -221,7 +225,9 @@ func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
 	Net.tell("attack", [get_parent(), secs, kind, hit_at])
 	acted.emit(kind, secs, hit_at)
-	if kind == "ult": gest = "raise"; gest_t = 0.0; gest_long = secs * 1.15; bump.v[2] += 2.4; _rest(); return
+	if kind == "ult":
+		gest = "raise"; for k in ULTS: if who and who.hero in ULTS[k]: gest = k
+		gest_t = 0.0; gest_long = secs * 1.15; bump.v[2] += 2.4; _rest(); return
 	if kind == "cast:leap" and secs == 0.75: flip = 1.0
 	if kind.begins_with("cast:"): gest = kind.trim_prefix("cast:"); gest_t = 0.0; gest_long = secs; _rest(); return
 	gest = ""

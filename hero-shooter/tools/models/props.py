@@ -294,7 +294,7 @@ def nest_body(s):
 def nest_snake(s):   # rears up, looking along -Z
     s.add("root","snake",union([curve([(0,-1,0),(1.2,3,.8),(-.6,7,1.),(0,10.6,0)],[1.5,1.4,1.2,1.1]),ball((0,11.2,-1.3),(1.8,1.3,2.8))],.5),(110,164,88),"gloss",cell=.28,to=(78,118,80),fade=.6);s.add("root","eyes",pair(ball((1.2,11.8,-2.4),.5)),(255,226,90),"glow",cell=.18);s.add("root","tongue",limb((0,10.7,-3.6),(0,10.5,-6.),.25,.1),(236,80,96),"gloss",cell=.15)
 @thing
-def shot_apple(s):s.add("root","apple",cut(union([pair(ball((.7,0,0),(2.7,2.9,3.2)))],.6),ball((0,3.5,0),(1.2,1.1,1.2)),.6),(255,206,84),"glow",cell=.3,to=(240,140,60),fade=.7);s.add("root","stem",limb((0,2.2,0),(.5,4.2,0),.35,.3),(110,72,50),"wood",cell=.18);s.add("root","leaf",ball((1.7,3.9,0),(1.5,.3,.8),(0,0,22)),(130,206,96),"glow",cell=.2)
+def shot_apple(s):s.add("root","apple",cut(union([pair(ball((.7,0,0),(2.7,2.9,3.2)))],.6),ball((0,3.5,0),(1.2,1.1,1.2)),.6),(255,200,70),"gloss",cell=.3,to=(232,130,50),fade=.7);s.add("root","stem",limb((0,2.2,0),(.5,4.2,0),.35,.3),(110,72,50),"wood",cell=.18);s.add("root","leaf",ball((1.7,3.9,0),(1.5,.3,.8),(0,0,22)),(130,206,96),"glow",cell=.2)
 @thing
 def shot_spear(s):s.add("root","shaft",limb((0,0,-18),(0,0,19),.62,.55),(146,92,62),"wood",cell=.28);s.add("root","head",both(ball((0,0,-20.5),(1.9,.55,5.6)),half((0,0,1),-17.),.2),(250,244,226),"glow",cell=.26);s.add("root","bands",union([limb((0,0,-17.4),(0,0,-15.6),1.1,.9),limb((0,0,17),(0,0,20),.8,1.),limb((0,0,-3),(0,0,3),.8,.8)],0),GOLD,"metal",cell=.24)
 @thing

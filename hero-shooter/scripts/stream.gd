@@ -59,12 +59,13 @@ func _process(dt: float) -> void:
 	if mid.distance_to(want) > 4.0: mid = want; mid_v = Vector3.ZERO
 	var grow := life * life * (3.0 - 2.0 * life)
 	var at := func(u: float) -> Vector3: return a.lerp(mid, u).lerp(mid.lerp(b, u), u)
+	var near := func(p: Vector3) -> float: return clampf((eye.global_position.distance_to(p) - 0.7) / 3.5, 0.0, 1.0) if eye and is_instance_valid(to) and to == f.match_.me else 1.0   # what reaches me thins out before my eyes
 	ribbon.clear_surfaces(); ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var reach := grow if on else 1.0
 	for i in 21:
 		var u := i / 20.0 * reach; var p: Vector3 = at.call(u); var d: Vector3 = (at.call(minf(u + 0.03, 1.03)) - p).normalized()
 		var side := d.cross(eye.global_position - p).normalized() if eye else Vector3.RIGHT
-		var w: float = s[2] * grow * (0.75 + 0.45 * sin(u * 16.0 - t * 9.0 * signf(s[6]))) * lerpf(0.35, 1.0, smoothstep(0.0, 0.25, u))
+		var w: float = s[2] * grow * (0.75 + 0.45 * sin(u * 16.0 - t * 9.0 * signf(s[6]))) * lerpf(0.35, 1.0, smoothstep(0.0, 0.25, u)) * near.call(p)
 		ribbon.surface_add_vertex(p + side * w); ribbon.surface_add_vertex(p - side * w)
 	ribbon.surface_end()
 	for i in beads.instance_count:
@@ -75,7 +76,7 @@ func _process(dt: float) -> void:
 		var basis := Basis.looking_at(d if d.length() > 0.001 else Vector3.FORWARD, Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.RIGHT)
 		if style == "bloom": basis = basis * Basis.from_euler(Vector3(t * 3.0 + i, t * 2.0 + i * 1.7, i))
 		elif style == "chain" and i % 2: basis = basis * Basis(Vector3.FORWARD, PI * 0.5)
-		beads.set_instance_transform(i, Transform3D(basis.scaled(Vector3.ONE * maxf(size, 0.001)), p + around))
+		beads.set_instance_transform(i, Transform3D(basis.scaled(Vector3.ONE * maxf(size * near.call(p), 0.001)), p + around))
 	if halo.instance_count == 0 or not is_instance_valid(to): return
 	var mine := eye != null and eye.global_position.distance_to(to.head_pos()) < 1.0   # round my own head they would only be in the way
 	var foot := to.get_global_transform_interpolated().origin; var tall: float = to.d.h; var wide: float = to.d.r + 0.35

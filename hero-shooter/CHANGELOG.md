@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.27.0 (2026-12-24 10:12 UTC): Wrath, Seen
+- **Ultimates look the part from outside.** Each fighter has a pose for theirs: Achilles and Atalanta lift their weapon, Hades and Charon drive it down, Loki and Hyacinthus throw their arms wide, the rest call it from the sky
+- **You can see who is still in their ultimate:** flames in their colour burn round their feet for as long as it lasts, with a red tint on foes
+- The shaft of light is soft now and no longer hides the fighter, and the rocks thrown up are small enough to see past
+- A healing thread that reaches you thins out before your eyes
+- Messages sit below the name of your own ultimate instead of on it
+- Atalanta's golden apple looks like an apple
+
 ## v0.26.0 (2026-12-24 10:04 UTC): From the Tip
 - **Smoother on slower computers.** A busy fight now asks for about a third to a half as many separate things to be drawn, with no change to how it looks
 - **New shapes** for thrown things: apples, spears, boulders, notes, soul and rot orbs, flames, spores, knives and Khepri's rolling sun. The owl and the scarab have real wings

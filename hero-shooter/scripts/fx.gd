@@ -434,18 +434,33 @@ static func sigil(k: String, c: Color, px := 0.3) -> Node3D:   # an ability's ic
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.albedo_color = c.lightened(0.25) if i == 0 else c.darkened(0.55); q.material = m
 		var mi := MeshInstance3D.new(); mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.position = Vector3(0.07, -0.07, 0.12) * px * i; n.add_child(mi)
 	return n
-static func _unleash(f: Fighter) -> void:   # the moment of an ultimate: a pillar of light, the ground gives way, and its sign stands over the caster
+const SHAFT := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color;
+void fragment(){ float in_ = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0); float run = 0.75 + 0.25 * sin(UV.x * 44.0 + sin(UV.y * 9.0 - TIME * 14.0) * 1.5);
+ ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * in_); ALPHA = in_ * run * 0.34 * smoothstep(0.0, 0.5, UV.y) * smoothstep(1.0, 0.93, UV.y); }"   # brightest through the middle, soft at the edges, gone towards the sky
+static func _might(f: Fighter, secs: float, c: Color) -> void:   # for as long as an ultimate lasts its fighter burns with it: flames at the feet and sparks rising, never over the body
+	var old := f.get_node_or_null("Might"); if old: old.name = "Old"; old.queue_free()
+	var n := Node3D.new(); n.name = "Might"; f.add_child(n)
+	var tone := c.lerp(Look.foe(), 0.45) if is_foe(f) else c
+	for i in 5:
+		var a := TAU * i / 5.0; var p := Effect.fire(0.6); p.amount = 3; (p.mesh as QuadMesh).material = Effect.mat("fx_flame", 0.25, 1.25); Effect.paint(p, tone); p.position = Vector3(cos(a), 0.34, sin(a)) * Vector3(f.d.r + 0.3, 1, f.d.r + 0.3); n.add_child(p)
+	var up := Effect.burst("fx_glow", tone.lightened(0.35), 14, 1.6, 0.16, 1.0); up.one_shot = false; up.explosiveness = 0.0; up.gravity = Vector3(0, 2.4, 0); up.spread = 25.0; up.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; up.emission_ring_axis = Vector3.UP; up.emission_ring_radius = f.d.r + 0.45; up.emission_ring_inner_radius = f.d.r + 0.25; up.emission_ring_height = 0.2; n.add_child(up)
+	f.died.connect(func(_k): if is_instance_valid(n): n.queue_free(), CONNECT_ONE_SHOT)
+	var spin := n.create_tween().set_loops(); spin.tween_property(n, "rotation:y", TAU, 3.0).from(0.0)
+	var tw := f.create_tween(); tw.tween_interval(secs); tw.tween_callback(func(): if is_instance_valid(n): n.queue_free())
+static func _unleash(f: Fighter, secs := 0.0) -> void:   # the moment of an ultimate: a pillar of light, the ground gives way, and its sign stands over the caster
 	if off: return
 	var m := f.match_; var at := f.global_position; var foe := is_foe(f); var c: Color = f.d.color; var mine := f == m.me
 	_ring(m, at, 7.0, c); _burst(m, at + Vector3.UP, c.lightened(0.3), 60, 11.0, 0.2)
 	for i in 10:   # slabs thrown up in a ring, away from the caster's own eyes
-		var a := TAU * i / 10.0; var d := Vector3(cos(a), 0, sin(a)); var s := _shard(at + d * (3.6 if mine else 2.2), 0.6 if mine else 1.0)
+		var a := TAU * i / 10.0; var d := Vector3(cos(a), 0, sin(a)); var s := _shard(at + d * (3.6 if mine else 2.2), randf_range(0.25, 0.5))
 		m.add_child(s); s.rotation = Vector3(randf(), a, randf()); var up := randf_range(0.7, 1.6)
 		var ts := s.create_tween(); ts.tween_property(s, "position", at + d * (4.8 if mine else 3.4) + Vector3.UP * up, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		ts.tween_property(s, "position", at + d * (5.3 if mine else 3.9) + Vector3.DOWN * 0.6, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); ts.tween_callback(s.queue_free)
+	if secs > 0.0 and not mine: _might(f, secs, c)
 	if mine: return   # your own sign is shown on the screen instead
-	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 8; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
-	var pm := StandardMaterial3D.new(); pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; pm.cull_mode = BaseMaterial3D.CULL_DISABLED; pm.albedo_color = Color(c.lerp(Look.foe(), 0.55) if foe else c, 0.42)
+	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 28; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
+	var pm := ShaderMaterial.new(); pm.shader = _shader("shaft", SHAFT); pm.set_shader_parameter("col", c.lerp(Look.foe(), 0.55) if foe else c)
 	p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, p, at + Vector3.UP * 13.0); p.scale = Vector3(0.1, 1, 0.1)
 	var tp := p.create_tween(); tp.tween_property(p, "scale", Vector3.ONE, 0.14).set_ease(Tween.EASE_OUT); tp.tween_property(p, "scale", Vector3(0.02, 1, 0.02), 0.55).set_ease(Tween.EASE_IN); tp.tween_callback(p.queue_free)
 	var s := sigil(f.hero + "_q", c.lerp(Look.foe(), 0.6) if foe else c.lightened(0.15), 0.3 if foe else 0.2); f.add_child(s); s.position.y = f.d.h + 0.9
@@ -496,7 +511,8 @@ static func wedge(f: Fighter, reach: float, half: float) -> void:
 static func stream(f: Fighter, t: Fighter, kind: String) -> void:   # call it every tick for as long as it holds
 	if Net.tell("stream", [f, t, kind]): _stream(f, t, kind)
 static func unleash(f: Fighter) -> void:
-	if Net.tell("unleash", [f]): _unleash(f)
+	var secs: float = f.vars.get("ult_t", 0.0)
+	if Net.tell("unleash", [f, secs]): _unleash(f, secs)
 static func geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("geysers", [m, at, r, c]): _geysers(m, at, r, c)
 static func meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:

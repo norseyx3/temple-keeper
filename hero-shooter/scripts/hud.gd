@@ -469,6 +469,7 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 
 func _notes() -> void:
 	var y := 200.0 + 48.0 * cries.filter(func(n): return is_instance_valid(n[0]) and n[0] != f and t - n[1] < 2.8).size()
+	if cries.any(func(n): return is_instance_valid(n[0]) and n[0] == f and t - n[1] < 1.7): y = maxf(y, size.y * 0.25 + 132.0)   # below the name of my own ultimate
 	for n in notes:
 		var a := clampf(4.0 - (t - n[2]), 0, 1)
 		if a <= 0.0: continue
