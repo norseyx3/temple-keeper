@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.332: Veterans cost more (iteration)
+- **Veterans cost more, like Dungeon Keeper:** a follower's wage rises 20% with every level above 1. A level 3 Oracle wants 56 instead of 40. A big, seasoned army now strains the Treasury, so a sacrifice or two can make good business sense. The wage shows when you hover a follower, and the Codex's Payday entry explains it.
+- Bot check on level 1: it won at minute 24, with 0 script errors.
+
 ## v0.4.331: Smaller thought words (iteration)
 - **Smaller thought words:** "Angry", "Starving", "No bed" and the rest over followers' heads are about half their old size. They still stand out, but no longer cover the followers or the room next to them when you zoom in.
 

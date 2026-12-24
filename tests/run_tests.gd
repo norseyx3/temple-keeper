@@ -607,6 +607,13 @@ func _milestone2(main, map: GameMap, home: Vector2i) -> void:
 		main.hand.erase(hol)
 		hol.queue_free()
 
+	# Veterans want more pay, like Dungeon Keeper (v0.4.332).
+	var lv0: int = o.level
+	var w1: int = o.wage()
+	o.level = lv0 + 2
+	check(o.wage() > w1, "A higher-level follower wants a higher wage (%d -> %d)" % [w1, o.wage()])
+	o.level = lv0
+
 	# Trials, prayers and omens never come within EVENT_GAP of each other (v0.4.326).
 	main._mark_event()
 	check(not main._calm_ok(), "No second event right after one")

@@ -173,6 +173,7 @@ const WORK_SESSION := 12.0       # seconds of training or praying before rethink
 const PAYDAY_INTERVAL := 200.0
 const EVENT_GAP := 60.0   # seconds between trials, prayers and omens (v0.4.326)
 const HAND_MAX := 8   # most things the hand can hold at once, like Dungeon Keeper (v0.4.323)
+const WAGE_PER_LEVEL := 0.2   # each level above 1 adds 20% to a follower's wage (v0.4.332)
 const WAGE_WALK_TIME := 40.0   # seconds followers have to fetch their wage from the Treasury (v0.4.322)
 const PAID_MOOD_BOOST := 10.0
 const UNPAID_MOOD_HIT := 35.0

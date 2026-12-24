@@ -145,7 +145,9 @@ func kind_name() -> String:
 	return KINDS[kind]["name"]
 
 func wage() -> int:
-	return KINDS[kind]["wage"]
+	## Veterans want more, like Dungeon Keeper: +WAGE_PER_LEVEL of the base wage per level above 1 (v0.4.332).
+	var base: int = KINDS[kind]["wage"]
+	return int(round(base * (1.0 + Config.WAGE_PER_LEVEL * (level - 1))))
 
 func _process(delta: float) -> void:
 	tick_status(delta)
