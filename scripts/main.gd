@@ -1912,10 +1912,15 @@ func _tick_alerts(delta: float) -> void:
 	leap_cd = maxf(0.0, leap_cd - delta)
 	_throne_alarm -= delta
 	_intruder_alarm -= delta
-	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 15.0 - delta - 0.001:
+	if raid_in > 16.0:
+		_raid_warned = false
+	if rival_throne_hp > 0.0 and raid_in <= 15.0 and raid_in > 10.0 and not _raid_warned:
+		_raid_warned = true   # once per raid, however the timer steps (v0.4.348)
 		Sfx.ui("alarm", -6.0)
 		var guards := home_defenders()
-		announce("The sea stirs: a raid comes in 15 seconds.%s" % ("" if guards > 0 or followers.is_empty() else " Your temple is unguarded: every fighter is far from the Throne! (Followers posted on a Sentry Post stay home.)"), Color(1.0, 0.7, 0.4))
+		announce("The sea stirs: a raid comes in 15 seconds.%s" % ("" if guards > 0 or followers.is_empty() else " Your temple is unguarded: every fighter is far from the Throne! (Followers posted on a Sentry Post stay home.)"), Color(1.0, 0.7, 0.4), GameMap.cell_to_world(map.rival_center()))
+
+var _raid_warned := false
 
 var _help_called := {}   # attacker -> time, so one foe raises one alarm at a time
 

@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.348: One raid warning (iteration)
+- The "sea stirs" raid warning could show twice in the same second. Now it shows once per raid, however the timer steps.
+- J after the raid warning now jumps to Poseidon's temple, where the raid will come from.
+
 ## v0.4.347: Zeus's own models (iteration)
 - Zeus, Hoplites, Oracles, Archers and Cyclopes now use Temple Keeper's own sharp-style base models instead of the arena brawler's stand-ins. Supplicants and Centaurs get a model for the first time.
 - Claude painted them in flat Zeus colours (cream, bronze, storm blue, with a red crest for Hoplites, purple for Oracles and green for Archers). These are placeholders listed in PLACEHOLDERS.md. The unpainted originals for Hya are still in zeus_base_models/, and the painted .bbmodel files are in zeus_base_models/painted/.
