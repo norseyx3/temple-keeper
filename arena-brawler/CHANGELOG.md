@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.54.0 (2026-12-24 17:00 UTC): Shoulders and fists
+- Champions have sloping shoulders, a waist, elbows, wrists and fists. The slim ones no longer have blocks for arms.
+- Asag is made of cracked stone, Fafnir and Tiamat have scales, and Hun Batz, Wukong and Tu'er Shen have fur.
+
 ## v0.53.0 (2026-12-24 16:41 UTC): Hand-painted
 - All sixty champions are shaped and painted again, so that they stop looking like modelling clay.
 - Cloth falls in folds and ends in a clean hem. Hair, beards and plumes have strands. Gold and steel are worn bright along their edges.

@@ -13,7 +13,8 @@ KIND=[   # the first that fits a name wins
     ("leather",r"^(belt|strap|baldric|quiver|boot|book|cover|bellows|tumpline|saddle|bag|scroll|case|pouch|bind|cord|rope|lash|skin_)"),
     ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
 ]
-FIRMS={"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
+HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}   # who has no bare skin: what their body is instead
+FIRMS={"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
 def kind(name):
     for k,p in KIND:
         if re.match(p,name):return k
@@ -31,8 +32,8 @@ def tone(c,s):   # darker leans to violet, lighter to warm
     warm=np.clip((c[...,0]-c[...,2])*2-.5,0,1)[...,None]*np.clip((c[...,1]-.45*c[...,0])*4,0,1)[...,None];dark=np.array([.5,.42,.6])*(1-warm)+np.array([.68,.44,.32])*warm   # gold and tan go brown in the shade, not green
     return c*(1-d-l)+d*rich*dark+l*lit
 class Part:
-    def __init__(s,name,V,seed=0):
-        V=np.asarray(V);s.name=name;s.kind=kind(name);s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
+    def __init__(s,name,V,seed=0,who=""):
+        V=np.asarray(V);s.name=name;s.kind=kind(name);s.kind=HIDE.get(who,s.kind) if s.kind=="skin" or who=="asag" and s.kind=="plain" else s.kind;s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
         z=s.h;s.ax=1 if s.kind in("cloth","skin") or z[1]>=.6*max(z) else int(np.argmax(z));o=[i for i in range(3) if i!=s.ax];s.o=o
         s.flat=min(z[o[0]],z[o[1]])<.3*max(z[o[0]],z[o[1]]);s.wide=o[0] if z[o[0]]>=z[o[1]] else o[1];s.r=(z[o[0]]+z[o[1]])/2;s.long=2*z[s.ax]
     def along(s,P):return np.clip((P[...,s.ax]-s.lo[s.ax])/(2*s.h[s.ax]),0,1)       # 0 at the foot of the part, 1 at its top
@@ -62,14 +63,16 @@ class Part:
             x,i,_=s.strands(P);P[:,1]-=(1-np.abs(2*x-1))*.55*step(.5,.0,t)*(q[:,1]<0)
         if re.match(r"^leg(_|$)",s.name) and s.h[1]>1.6 and s.h[0]<3.2:   # a foot that points forward, an ankle, a calf
             foot=step(.3,.12,t);P[:,2]-=foot*1.15*(q[:,2]<0.2)*np.clip(-q[:,2]+.2,0,1);k=1-.13*np.exp(-((t-.36)/.1)**2)+.04*np.exp(-((t-.65)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=np.where(t>.25,s.c[2]+(P[:,2]-s.c[2])*k,P[:,2])
-        if re.match(r"^arm_",s.name) and s.h[1]>2 and s.h[1]>1.4*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
+        if re.match(r"^arm_",s.name) and s.h[1]>1.4 and s.h[1]>1.1*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
             k=1+.07*np.exp(-((t-.82)/.13)**2)-.09*np.exp(-((t-.54)/.09)**2)+.05*np.exp(-((t-.42)/.08)**2)-.13*np.exp(-((t-.215)/.055)**2)+.08*np.exp(-((t-.08)/.09)**2)
             k=k*np.sqrt(np.clip(1-(np.clip(t-.8,0,.2)/.27)**2,.05,1))
             for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
+        if s.name=="torso" and s.h[1]>1.4 and s.h[0]<4.5:   # shoulders that slope and a waist, instead of a barrel
+            soft=body.get("slim");k=1-.2*step(.74,1.,t)**1.5-(.15 if soft else .07)*np.exp(-((t-.26)/.2)**2)+(0 if soft else .035)*np.exp(-((t-.68)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
         if s.name=="head" and body.get("face"):
             chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
             y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.42)**2-((P[:,1]-y+.3*(y-s.lo[1]))/.6)**2)*(q[:,2]<-.4);P[:,2]-=g*.62
-        if s.name in("torso","cuirass") and s.h[0]>1.8 and s.h[1]>1.6 and body.get("bare",0)>.3 or s.name=="cuirass":   # a chest, and what is under it
+        if s.name in("torso","cuirass") and s.h[0]>1.7 and s.h[1]>1.4 and body.get("bare",0)>.3 or s.name=="cuirass":   # a chest, and what is under it
             front=(q[:,2]<-.3);x=(P[:,0]-s.c[0])/s.h[0];pec=np.exp(-((np.abs(x)-.42)/.34)**2-((t-.68)/.17)**2);P[:,2]-=front*.55*pec*min(1,s.h[2]/2);P[:,2]+=front*.22*np.exp(-(x/.09)**2)*step(.1,.3,t)
         return P/16
     def paint(s,C,P,n,edge,ink,body,wide=False):   # C the old colours, P where on the part (old pixels), n which way the side looks, edge how far to the box's own edge, ink how near another colour is
@@ -89,6 +92,10 @@ class Part:
             a=s.round_(P);x=a*2.3+1.1*noise(t*s.long*.5,s.seed+2);v+=-.42*step(.62,.9,noise(x,s.seed+5))+.2*step(.7,.95,noise(x+7,s.seed+6))-.12*(1-t)
         elif k=="scale" and big:
             a=s.round_(P)*.85;y=t*s.long*.9;r=np.floor(y);x=a+.5*np.mod(r,2);x=x-np.floor(x)-.5;f=y-r;d=np.sqrt((x*1.7)**2+(f-.0)**2);v+=-.45*step(.78,.95,d)+.28*step(.45,.7,d)*step(.8,.72,d)
+        elif k=="fur" and big:   # short dabs that lie downward, each row over the next
+            a=s.round_(P)*1.1;y=t*s.long*.8;r=np.floor(y);x=a+.5*np.mod(r,2)+.3*hsh(r,5.);i=np.floor(x);x=np.abs(x-i-.5)*2;f=y-r;v+=-.4*step(.12,.0,f-.5*x)*step(.0,.3,f+.6)+.2*(hsh(i+r*7,6.)-.5)-.1*(1-t)
+        elif k=="stone":   # broad chipped faces and a few cracks
+            g=[noise(P[...,a]*.5+3.1*noise(P[...,(a+1)%3]*.33,s.seed+a),s.seed+a*3) for a in range(3)];w=np.round((g[0]+g[1]+g[2])/3*7)/7;v+=(w-.5)*1.5-.55*step(.05,.0,np.abs(g[0]-g[1]))+.2*(t-.5)+np.where(edge<.4,.4,0)
         hide=k in("skin","plain")
         metal=(gold&(k!="hair")&(k!="feather")&~skin)|((k=="metal")&~skin)
         if metal.any():   # light above, a dark line where the ground begins, the ground's own light below, and worn edges
@@ -101,16 +108,16 @@ class Part:
         if hide:   # light from above on every limb, and soft shade where parts turn away
             v+=.16*(t-.45)-.16*step(.55,1.,np.abs(q[...,0]))*(abs(n[2])>.5)
         nm=s.name
-        if nm.startswith("arm") and s.h[1]>2:
+        if nm.startswith("arm") and s.h[1]>1.4 and k not in("stone",):
             fing=(t<.13)&(abs(n[1])<.5);x=(P[...,2] if abs(n[0])>.5 else P[...,0])-s.c[2 if abs(n[0])>.5 else 0];h=s.h[2 if abs(n[0])>.5 else 0];g=np.mod(x/(h*.5)+.0,1.);v=np.where(fing,v-.6*step(.36,.48,np.abs(g-.5)),v);v+=np.where(skin,-.2*np.exp(-((t-.56)/.035)**2)-.25*np.exp(-((t-.2)/.03)**2)+.16*np.exp(-((t-.8)/.09)**2),0)
-        if nm.startswith("leg") and s.h[1]>2:v+=np.where(skin,-.16*np.exp(-((t-.55)/.03)**2)+.14*np.exp(-((t-.62)/.06)**2),0);v-=.5*(t<.045)
+        if nm.startswith("leg") and s.h[1]>1.4:v+=np.where(skin,-.16*np.exp(-((t-.55)/.03)**2)+.14*np.exp(-((t-.62)/.06)**2),0);v-=.5*(t<.045)
         x=q[...,0];front=n[2]<-.5
-        if nm in("torso","chest","cuirass") and s.h[0]>1.8 and front and s.h[1]>1.6:   # a chest painted on
+        if nm in("torso","chest","cuirass") and s.h[0]>1.7 and front and s.h[1]>1.4:   # a chest painted on
             m=np.where((np.abs(C-body["skin"]).max(-1)<.13)if body.get("skin") is not None else False,1.,0.)
             if nm=="cuirass" or metal.mean()>.5:m=np.ones_like(m)
             low=.56-.1*np.cos(np.clip(np.abs(x)-.42,-.42,.5)*3.3)+.08;pec=np.exp(-((t-low)/.028)**2)*step(.86,.74,np.abs(x))
             v+=m*(-.55*pec-.4*np.exp(-(x/.035)**2)*step(.08,.2,t)*step(.95,.8,t)+.3*np.exp(-((np.abs(x)-.42)/.24)**2-((t-.72)/.09)**2))
-            if not body.get("soft"):v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
+            if not body.get("slim"):v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
         if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow, and a mouth
             y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
             m=np.exp(-((y+.6*Y+(.1*X*X if body.get("soft") else -.05*X*X)*-1)/.13)**2)*step(.95,.6,np.abs(X))*skin;v-=.62*m;v-=skin*.2*step(.7,1.3,y);v+=skin*.3*np.exp(-(X/.3)**2-((y+.25*Y)/.55)**2)

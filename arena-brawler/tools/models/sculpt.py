@@ -186,6 +186,7 @@ def shade(P,N,tri,far):   # how much of the sky each point sees past the model's
         z=np.where(ok&(u>=0)&(v>=0)&(u+v<=1)&(z>0)&(z<far),z,far).min(1);dark+=1-z/far
     return 1-dark/len(RAYS)
 SOFT="persephone hyacinthus xochipilli tuer_shen caer_ibormeith khione sequana calliope pythia chang_e siren geshtinanna morana patroclus freya ishtar khepri quetzalcoatl".split()   # who looks at you kindly; everybody else has a stern lid
+SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia sequana khione caer_ibormeith medusa arachne hecate skadi lilith atalanta itzpapalotl hyacinthus".split()   # a waist, and no hard belly
 STRIP=8           # rows added under the paint for the eyes: dark, white, spark, iris, pupil
 def irises():     # each champion's own colour, for their eyes
     t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();o={}
@@ -263,11 +264,11 @@ def go(src,dst):
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
     parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=SHEET
-    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT}
+    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM}
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
-        faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7)))
+        faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7,me)))
     for n,o,V,F,pt in boxes:   # eyes first: they are read from the old paint, and painted out of it
         if n.get("name")=="head_m":
             look[n["mesh"]]=eyes(F,np.array(V),raw)
