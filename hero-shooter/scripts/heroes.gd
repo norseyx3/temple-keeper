@@ -139,7 +139,7 @@ const DATA := {
 		"passive": {"name": "Night Flight", "text": "Hold jump in the air to fly up. When your wings tire you glide, and they rest when you land."},
 	},
 	"persephone": {
-		"name": "Persephone", "kind": "God", "role": "Support", "title": "Queen of Two Worlds", "pantheon": "Greek", "model": "persephone", "top": 12.7, "eye": 11.7,
+		"name": "Persephone", "kind": "God", "role": "Support", "title": "Queen of Two Worlds", "pantheon": "Greek", "model": "persephone", "top": 12.8, "eye": 11.7,
 		"color": Color(1.0, 0.62, 0.78), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.45, "head_r": 0.25,
 		"range": 14.0, "faith": 1550,
 		"fire": {"name": "Thorns", "rate": 0.24, "dmg": 15, "speed": 46.0, "rad": 0.14, "crit": 1.5, "ammo": 24, "reload": 1.3, "text": "A quick stream of thorns."},

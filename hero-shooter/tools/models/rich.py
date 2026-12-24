@@ -84,6 +84,7 @@ def rnd(*a):   # steady noise
     h^=h>>13;h=(h*0x5bd1e995)&0xffffffff;h^=h>>15
     return h/4294967296.
 def bands(spec):return spec if isinstance(spec,list) else[(1e9,spec)]
+CALM=.62           # how strongly folds, scales and fur stand out: 1 is loud. Quiet paint keeps the big shapes readable
 def paint(n,part,grp,k,i,j,w,h,pos,lo,hi,spec,seed):
     """one pixel. pos: across, up (both in units); spec: bands already in warped height"""
     a,y=pos;b0=-1e9
@@ -192,6 +193,7 @@ def paint(n,part,grp,k,i,j,w,h,pos,lo,hi,spec,seed):
         l+=.8 if N>.8 else -.8 if N<.2 else 0
         if line:l-=1.2
     if not flat and w>7 and st in("cloth","skin","plain","fur","scale","plate","mail") and edge==0:l-=.7
+    if st not in("glow","lava"):l*=CALM
     l=max(-4,min(4,round(l*1.5)/1.5))
     return sh(c,l)
 def face(n,put,w,h,skin):

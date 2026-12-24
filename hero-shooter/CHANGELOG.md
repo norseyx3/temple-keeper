@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.16.1 (2026-12-24 01:55 UTC): One big idea each
+- **Persephone remade:** a slim bodice, a skirt of petals, long loose hair and a ring of small blossoms. The antlers, heavy cape, big sleeves and dark overskirt are gone.
+- **Hou Yi has one sun**, on his cape. The spiked sun on his back, the suns on his helmet and chest, the gold beasts and the gourds are gone, and his quiver hangs at his hip.
+- **Every fighter has less on them.** Small charms, extra blades, pouches, straps and spare feathers came off, and nobody carries more than one emblem. What makes each one who they are stays: Cerberus on Hades' shoulders, Ra's sun, Heimdall's rainbow.
+- **Quieter surfaces.** Folds, scales, fur and woven hems are as fine as before but stand out about a third less, so the big shapes read first.
+- The art guide and art pack have the new models.
+
 ## v0.16.0 (2026-12-24 01:32 UTC): High ground
 - **Three new fighters made for high ground.** 32 in all.
 - **Heimdall** (Tank, Norse). Lays a rainbow bridge up to 20 m long, to a ledge or straight ahead. His side can walk on it and runs faster; foes fall through. A dome of light, a horn blast that hurls foes off ledges, and the great horn that shields and wakes everyone near him. He and friends near him hit 15% harder against foes below them.

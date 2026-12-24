@@ -30,35 +30,35 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 
 | File | Fighter | Height (units) | Eyes at | Colour in menus | Holds |
 |---|---|---|---|---|---|
-| `hades.glb` | Hades, tank | 18.6 | 15.3 | Violet | Bident |
-| `poseidon.glb` | Poseidon, tank | 17.2 | 15.3 | Sea teal | Trident |
-| `achilles.glb` | Achilles, tank | 11.7 | 9.6 | Red | Spear, and a shield on the left arm |
-| `polyphemus.glb` | Polyphemus, tank | 16.9 | 14.8 | Sand | Club |
-| `hyacinthus.glb` | Hyacinthus, damage | 12.0 | 9.6 | Hyacinth blue | Discus |
-| `hun_batz.glb` | Hun Batz, damage | 11.2 | 9.4 | Jade | Chisel |
-| `zeus.glb` | Zeus, damage | 18.1 | 15.3 | Sky blue | Thunderbolt |
-| `atalanta.glb` | Atalanta, damage | 11.4 | 9.5 | Olive green | Bow |
-| `medusa.glb` | Medusa, damage | 12.1 | 10.4 | Snake green | Nothing: her snakes spit |
-| `camazotz.glb` | Camazotz, damage | 11.1 | 9.6 | Blood red | Flint knife |
-| `persephone.glb` | Persephone, healer | 11.7 | 9.5 | Pink | Flower staff |
-| `ah_puch.glb` | Ah Puch, healer | 12.0 | 9.9 | Bone green | Bell staff |
-| `pythia.glb` | Pythia, healer | 12.5 | 9.6 | Mint | Staff |
-| `siren.glb` | Thelxi, healer | 11.3 | 9.4 | Sea green | Lyre |
-| `hou_yi.glb` | Hou Yi, tank | 12.6 | 9.5 | Vermilion | Great bow |
-| `horus.glb` | Horus, tank | 16.7 | 9.8 | Gold | Spear, and a winged disc on the left arm |
-| `patroclus.glb` | Patroclus, damage | 11.8 | 9.6 | Light blue | Javelin, and a shield on the left arm |
-| `hephaestus.glb` | Hephaestus, damage | 13.7 | 10.9 | Forge orange | Hammer |
-| `chang_e.glb` | Chang'e, damage | 14.4 | 9.6 | Moon blue | Crescent blade |
-| `ne_zha.glb` | Ne Zha, damage | 12.6 | 9.6 | Coral red | Fire-tipped spear |
-| `set.glb` | Set, damage | 15.4 | 10.1 | Desert red | Was-sceptre |
-| `ra.glb` | Ra, damage | 17.3 | 9.8 | Sun yellow | Ankh staff |
-| `freya.glb` | Freya, damage | 13.0 | 9.6 | Amber | Wand |
-| `loki.glb` | Loki, damage | 13.4 | 9.6 | Sly green | A knife in each hand |
-| `thor.glb` | Thor, damage | 13.0 | 10.8 | Lightning blue | Mjolnir |
-| `khepri.glb` | Khepri, healer | 15.5 | 10.0 | Scarab green | Dawn staff |
-| `arachne.glb` | Arachne, healer | 12.6 | 9.6 | Violet | Spindle |
-| `xochipilli.glb` | Xochipilli, healer | 15.6 | 9.4 | Flower pink | Heart staff |
-| `charon.glb` | Charon, healer | 12.4 | 9.7 | Ghost teal | Oar |
+| `hades.glb` | Hades, tank | 21.5 | 16.7 | Violet | Bident |
+| `poseidon.glb` | Poseidon, tank | 20.3 | 16.6 | Sea teal | Trident |
+| `achilles.glb` | Achilles, tank | 16.3 | 11.7 | Red | Spear, and a shield on the left arm |
+| `polyphemus.glb` | Polyphemus, tank | 19.0 | 15.2 | Sand | Club |
+| `hyacinthus.glb` | Hyacinthus, damage | 14.3 | 12.0 | Hyacinth blue | Discus |
+| `hun_batz.glb` | Hun Batz, damage | 16.8 | 10.2 | Jade | Chisel |
+| `zeus.glb` | Zeus, damage | 18.6 | 16.5 | Sky blue | Thunderbolt |
+| `atalanta.glb` | Atalanta, damage | 15.1 | 11.9 | Olive green | Bow |
+| `medusa.glb` | Medusa, damage | 16.0 | 12.3 | Snake green | Nothing: her snakes spit |
+| `camazotz.glb` | Camazotz, damage | 16.6 | 11.3 | Blood red | Flint knife |
+| `persephone.glb` | Persephone, healer | 13.3 | 11.7 | Pink | Flower staff |
+| `ah_puch.glb` | Ah Puch, healer | 19.2 | 12.9 | Bone green | Bell staff |
+| `pythia.glb` | Pythia, healer | 13.9 | 11.5 | Mint | Staff |
+| `siren.glb` | Thelxi, healer | 14.7 | 11.3 | Sea green | Lyre |
+| `hou_yi.glb` | Hou Yi, tank | 16.0 | 11.2 | Vermilion | Great bow |
+| `horus.glb` | Horus, tank | 18.1 | 12.4 | Gold | Spear, and a winged disc on the left arm |
+| `patroclus.glb` | Patroclus, damage | 14.2 | 11.6 | Light blue | Javelin, and a shield on the left arm |
+| `hephaestus.glb` | Hephaestus, damage | 13.8 | 11.6 | Forge orange | Hammer |
+| `chang_e.glb` | Chang'e, damage | 16.1 | 12.0 | Moon blue | Crescent blade |
+| `ne_zha.glb` | Ne Zha, damage | 13.7 | 10.5 | Coral red | Fire-tipped spear |
+| `set.glb` | Set, damage | 17.2 | 13.0 | Desert red | Was-sceptre |
+| `ra.glb` | Ra, damage | 19.9 | 12.5 | Sun yellow | Ankh staff |
+| `freya.glb` | Freya, damage | 15.7 | 12.1 | Amber | Wand |
+| `loki.glb` | Loki, damage | 17.6 | 12.5 | Sly green | A knife in each hand |
+| `thor.glb` | Thor, damage | 16.0 | 12.3 | Lightning blue | Mjolnir |
+| `khepri.glb` | Khepri, healer | 17.4 | 12.7 | Scarab green | Dawn staff |
+| `arachne.glb` | Arachne, healer | 13.1 | 10.5 | Violet | Spindle |
+| `xochipilli.glb` | Xochipilli, healer | 18.1 | 11.7 | Flower pink | Heart staff |
+| `charon.glb` | Charon, healer | 13.6 | 11.1 | Ghost teal | Oar |
 | `heimdall.glb` | Heimdall, tank | 13.9 | 11.6 | Pale gold | Greatsword |
 | `sun_wukong.glb` | Sun Wukong, damage | 18.0 | 11.4 | Orange | Gold-tipped staff |
 | `quetzalcoatl.glb` | Quetzalcoatl, healer | 18.1 | 11.9 | Jade | Wind staff |
