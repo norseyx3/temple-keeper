@@ -32,7 +32,7 @@ var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 
 var spin := 0.0; var dance := 0.0; var fall := 0.0
 var backwards := false; var stepping := false; var was_air := false
 var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
-var plight := {}; var plight_t := randf() * 9.0; var stars: Node3D   # how much each trouble shows on them (_plight)
+var plight := {}; var plight_t := randf() * 9.0  # how much each trouble shows on them (_plight)
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
 var shins := {}   # under a long robe: each leg and where it hangs
@@ -43,7 +43,7 @@ var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sidewa
 
 static func _ease() -> Curve:
 	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
-const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
+const TINTS := {"ghost": Color(0.8, 0.9, 1.0), "stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
 	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "brittle": Color(1, 0.55, 0.2), "pact": Color(0.95, 0.25, 0.3), "blind": Color(0.3, 0.32, 0.42), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
@@ -360,12 +360,6 @@ func _plight(dt: float, f: Fighter) -> void:
 				var pull := sin(t * 8.0); _turn(chest, Vector3(-0.16 + 0.14 * absf(pull), 0.34 * pull, 0.12 * pull) * k); _turn(head, Vector3(-0.35, 0.2 * pull, 0) * k)
 			"slow": _turn(chest, Vector3(-0.17, 0, 0.07 * sin(t * 3.0)) * k); _turn(head, Vector3(0.1, 0, 0) * k)
 	var dizzy: float = plight.get("stun", 0.0)
-	if dizzy > 0.02 and stars == null:
-		stars = Node3D.new(); add_child(stars)
-		for i in 3: var s := Fx.cut("star", Vector3(0.36, 0.13, 0.36), Color("ffd23d"), Vector3(cos(i * TAU / 3), 0.08 * i, sin(i * TAU / 3)) * 0.55); s.rotation = Vector3(PI * 0.5, PI * 0.5 - i * TAU / 3, 0); s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; stars.add_child(s)
-	if stars:
-		stars.visible = dizzy > 0.02; stars.position = Vector3(0, tall_ + 0.15, 0); stars.rotation.y = t * 5.5; stars.scale = Vector3.ONE * maxf(dizzy, 0.01)
-		for s in stars.get_children(): s.rotation = Vector3(0.6, t * 7.0, 0.6)
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
@@ -407,15 +401,15 @@ func _tints() -> void:
 		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, 0.65)
 		if dead: m.albedo_color = Color(0.3, 0.3, 0.34)
 		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
-		var thin := veiled and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
-		if thin: m.albedo_color = Color(m.albedo_color.lerp(VEIL, 0.6), 0.38)
+		var ghost: bool = tint.has("ghost"); var thin := (veiled or ghost) and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		if thin: m.albedo_color = Color(m.albedo_color.lerp(VEIL, 0.6), 0.38) if veiled else Color(m.albedo_color, 0.34)   # nothing there to hit
 
 func die(push: Vector3) -> void:
 	dead = true
 	if eyes: eyes.shut = true; eyes.still = false
 	tint.clear(); _tints()
 	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
-	plight = {}; if stars: stars.visible = false
+	plight = {}
 	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
 	var way := atan2(push.x, push.z); var ahead := absf(wrapf(way - rotation.y, -PI, PI)) > 1.9 and hero != "medusa"   # struck from behind they go down on their face; a serpent has no feet to go over
 	var tw := create_tween(); set_meta("tw", tw)

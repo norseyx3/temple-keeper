@@ -6,6 +6,7 @@ const HEAD := ["stun", "sleep", "charm", "lure", "fear", "silence"]   # one at a
 const GOLD := Color(1.0, 0.85, 0.25)
 ## who holds them by the feet -> with what; anybody else does it with vines
 const HOLDS := {"arachne": "silk", "hephaestus": "bronze", "khione": "ice", "morana": "ice", "skadi": "ice", "itztlacoliuhqui": "ice", "geb": "bone", "asag": "stone", "poseidon": "water", "siren": "water", "tiamat": "water", "sequana": "water", "pythia": "scale", "medusa": "stone", "ah_puch": "bone", "hades": "bone"}
+const HUSKS := {"ne_zha": ["petal", Color("ff8fb8"), Color("ffe3ee")], "zeus": ["feather", Color("ffffff"), Color("ffd257")]}   # said so in the text: petals, and a swan
 const TONES := {"silk": Color(0.96, 0.96, 1.0), "bronze": Color(0.95, 0.72, 0.32), "ice": Color(0.62, 0.86, 1.0), "bone": Color(0.92, 0.88, 0.76), "stone": Color(0.55, 0.52, 0.5), "water": Color(0.3, 0.75, 0.95), "scale": Color(0.3, 0.6, 0.3), "vine": Color(0.4, 0.58, 0.28)}
 var made := {}                     # sign -> node
 var k := {}                        # sign -> how much of it is there
@@ -46,6 +47,9 @@ static func _bond(what: String) -> Node3D:   # made for a champion one step acro
 				h.add_child(Fx.limb([[0.12, -0.1, 0, 0.24, 0.24], [0.1, 0.4 * s, 0.05, 0.19, 0.19], [-0.14, 0.78 * s, 0.14, 0.13, 0.13], [-0.3, 0.62 * s, 0.24, 0.06, 0.06]], c.darkened(0.12 * (i % 2))))
 				if what == "vine": var l := Fx.cut("leaf", Vector3(0.24, 0.06, 0.4), Color(0.5, 0.78, 0.35), Vector3(0.1, 0.5 * s, 0.2), false); l.rotation.y = i; h.add_child(l)
 	return _quiet(o)
+static func _husk(hero: String) -> Node3D:   # nobody there to hit, only what they are made of, whirling where they stood
+	var o := Node3D.new(); var w: Array = HUSKS[hero] if HUSKS.has(hero) else Bursts._own(hero); for i in 12: o.add_child(Gifts.piece(w[0], w[1], w[2]))
+	return _quiet(o)
 func _get_sign(n: String, make: Callable) -> Node3D:
 	if not made.has(n): made[n] = make.call(); add_child(made[n]); k[n] = 0.0
 	return made[n]
@@ -55,16 +59,25 @@ func tick(f: Fighter, dt: float) -> void:
 		for n in HEAD: if b.has(n): top = n; break
 		if b.has("root"):
 			var by: int = b.st.root.by; bond = "bond_" + str(HOLDS.get(f.view.sim.bodies[by].hero, "vine") if by >= 0 and by < f.view.sim.bodies.size() else "vine")
+	var husk := ""
+	if ok and b.has("ghost"):
+		var by: int = b.st.ghost.by; husk = "husk_" + (f.view.sim.bodies[by].hero if by >= 0 and by < f.view.sim.bodies.size() else b.hero); _get_sign(husk, _husk.bind(husk.trim_prefix("husk_")))
 	if top: _get_sign(top, _sign.bind(top))
 	if bond: _get_sign(bond, _bond.bind(bond.trim_prefix("bond_")))
 	lift = lerpf(lift, 0.0 if top == "" else 0.95 if top in ["fear", "silence", "sleep"] else 0.75, minf(1.0, dt * 10.0))
 	for n: String in made:
-		var on := n == top or n == bond; var o: Node3D = made[n]; k[n] = move_toward(k[n], 1.0 if on else 0.0, dt * (8.0 if on else 6.0)); o.visible = k[n] > 0.01
+		var on := n == top or n == bond or n == husk; var o: Node3D = made[n]; k[n] = move_toward(k[n], 1.0 if on else 0.0, dt * (8.0 if on else 6.0)); o.visible = k[n] > 0.01
 		if not o.visible: continue
-		var much: float = k[n] * (1.0 + 0.25 * sin(minf(k[n], 1.0) * PI)); var st: Dictionary = b.st.get("root" if n == bond else n, {})
+		var much: float = k[n] * (1.0 + 0.25 * sin(minf(k[n], 1.0) * PI)); var st: Dictionary = b.st.get("root" if n == bond else "ghost" if n == husk else n, {})
 		if st and st.t < 0.35: much *= 0.8 + 0.2 * sin(st.t * 45.0)   # about to let go
 		if n.begins_with("bond_"):
 			var wide := b.r + 0.16; o.scale = Vector3(wide, 0.9, wide) * maxf(much, 0.01); o.position.y = -f.height; continue
+		if n.begins_with("husk_"):
+			o.position.y = -f.height; o.scale = Vector3.ONE; var tall: float = b.d.h * Fighter.BIG
+			for i in o.get_child_count():
+				var h: Node3D = o.get_child(i); var a := t * (5.0 + 0.5 * (i % 3)) + TAU * i * 0.382; var up := fmod(i * 0.29 + t * 0.35, 1.0); var r := (b.r + 0.5) * (0.75 + 0.35 * sin(up * PI)) * (2.0 - minf(k[n], 1.0))
+				h.position = Vector3(cos(a) * r, 0.15 + up * tall * 1.05, sin(a) * r); h.rotation = Vector3(0.6, -a, t * 3.0 + i); h.scale = Vector3.ONE * maxf(0.01, k[n]) * (0.55 + 0.55 * sin(up * PI))
+			continue
 		o.position.y = _crown(f) + (0.28 if n in ["fear", "silence"] else 0.0); o.scale = Vector3.ONE * maxf(much, 0.01) * 0.85
 		for i in o.get_child_count():
 			var h: Node3D = o.get_child(i); var a := t * 3.2 + TAU * i / o.get_child_count()

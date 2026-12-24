@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.73.1 (2026-12-24 23:06 UTC): Nothing there to hit
+- Whoever can't be touched for a moment now looks it: they turn see-through and their own stuff whirls where they stood. Ne Zha is petals, Zeus swan's feathers, Ah Puch bones and Mephisto flames. Before, Camazotz's Hang in the Dark, Ne Zha's Lotus Body and Mephisto's Borrowed Cloak showed almost nothing.
+- When Quetzalcoatl, Khione or Charon makes a friend untouchable, it is their feathers, snow or mist that whirls.
+- The stun stars are drawn once, not twice.
+
 ## v0.73.0 (2026-12-24 22:56 UTC): Seeing stars
 - You can see what is wrong with a champion without reading it: stars circle a stunned head, hearts a charmed one, notes a lured one, a sleeper breathes Zs, somebody afraid has bolts over them, and a silenced champion a crossed-out speech sign. The name and health bar step up to leave room.
 - Whoever is held by the feet is held by something of the champion who did it: Arachne's silk, Hephaestus's bronze, Khione's ice, bones, water, stone, or vines.
