@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.35.0 (2026-12-24 14:15 UTC): Whole Arms
+- Your arms are whole. When both hands go up for an ultimate, the arms used to end in mid-air on the screen (Loki and Hyacinthus showed it most). They now run on out of view.
+- Your arms have their true colours: they were drawn paler than the hands on every hero.
+- Zeus: the bolt no longer fills your view as it leaves your hand, and it stays gold in flight instead of turning blue.
+- Chang'e: her white sleeves no longer burn out in the sun, and the hem is smooth.
+- Numbers, names and your health have a soft dark edge, so they read over white cloth as well as over the night sky.
+
 ## v0.34.0 (2026-12-24 14:02 UTC): Clear Ground
 - Hints on the screen leave after nine seconds, sit lower and rest a while before they come back. They used to stay in the middle of the fight until you did what they said.
 - Slabs thrown up by a slam are smaller, tip outwards and drop away sooner, so you can see everybody's feet. None come up right in front of your own eyes.

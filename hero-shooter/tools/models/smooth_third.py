@@ -54,7 +54,7 @@ def chang_e():
     s.add("body","lapels",both(both(grow(s.trunk,.12),Sh(lambda p:np.abs(np.abs(p[:,0])-(p[:,1]-(S-1.9))*.52)-.17,(-3,S-2.1,-3),(3,S+.8,3)),.05),slab(S-1.75,S+.7),.05),B,"cloth",cell=.085);s.add("body","sash",band(s.trunk,P+.25,P+1.05,.14),LI,"cloth");s.add("body","sash_knot",union([ball((0,P+.65,-1.0),(.28,.24,.16)),curve([(-.05,P+.6,-1.02),(-.25,P-.8,-1.5),(-.2,P-2.4,-1.85)],[.13,.19,.12]),curve([(.05,P+.6,-1.02),(.22,P-.6,-1.48),(.35,P-1.8,-1.75)],[.13,.18,.10])],.06),(236,92,120),"cloth",cell=.075)
     # wide moon sleeves
     X=s.sx;s.both("arm_%s","sleeve",cut(union([band(s.upper,S-1.9,S+.9,.10),curve([(X+.18,s.elb+.3,.1),(X+.25,s.wri+1.0,-.02),(X+.30,s.wri-.15,.05)],[.50,.78,1.02])],.25),union([ball((X+.30,s.wri-.55,-.15),(.85,1.1,.85)),slab(-9,s.wri-.35)],.1),.1),W,"cloth",to=BL,fade=.6,cell=.1)
-    s.both("arm_%s","sleeve_rim",ring((X+.30,s.wri-.25,.05),1.0,(.08,.14)),B,"cloth",cell=.08)
+    s.both("arm_%s","sleeve_rim",ring((X+.30,s.wri-.27,.05),1.0,(.15,.2)),B,"cloth",cell=.07)
     s.head(iris=(96,120,214),brow=(50,42,66),lip=(222,64,84),lash=(34,28,48),jaw=.84,eye=1.18,smile=.05,nose=.72,brow_tilt=.02)
     s.add("head","mark",union([ball((0,n+1.92,s.front(0,n+1.92)-.0),(.06,.14,.04)),pair(ball((.09,n+1.86,s.front(.09,n+1.86)),(.05,.09,.04),(0,0,-35)))],.02),(230,70,96),"gloss",cell=.025)
     hr=[s.cap(.14,.62),pair(lock([(.03,n+2.62,-.72),(.62,n+2.18,-1.10),(1.10,n+1.42,-.78),(1.06,n+.35,-.62),(.98,n-.55,-.62)],.23),.04)]+[curve([(x,n+1.9,.95),(x*1.15,n+.4,1.35),(x*1.1,n-1.6,1.42),(x*.8,n-3.8,1.62)],[.42,.46,.40,.06]) for x in(-.7,0,.7)]

@@ -77,6 +77,7 @@ var bow: BowView
 var held: Node3D                 # what the shots come from, and its far end in its own space
 var end := Vector3.ZERO
 var away: Projectile             # a weapon that was thrown and is on its way back
+const PALE := ["chang_e"]
 const THROWN := ["zeus", "hyacinthus", "patroclus"]   # these throw what they hold, and a new one forms in the hand
 var thrown := 1.0
 
@@ -124,14 +125,20 @@ func build(who: Fighter) -> void:
 			for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", false, false):
 				if x == fist or ["knife", "shield", "disc"].any(func(w): return String(x.name).begins_with(w)): continue
 				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y, -mid.z); x.scale.y = 1.7
-			reach[side] = [to, a, mid, scale_]
-		for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
+			var parts := to.find_children("*", "MeshInstance3D", false, false); var low := INF; var high := -INF; var long := 0.1
+			for x: MeshInstance3D in parts: low = minf(low, x.get_aabb().position.y); high = maxf(high, x.get_aabb().end.y)
+			for x: MeshInstance3D in parts: x.mesh = _drawn_out(x.mesh, lerpf(low, high, 0.72)); long = maxf(long, x.position.y + x.get_aabb().end.y * 1.7)
+			reach[side] = [to, a, mid, scale_, long * scale_.y]
+		var all: Array = a.find_children("*", "MeshInstance3D", true, false)
+		if reach.has(side): all += reach[side][0].find_children("*", "MeshInstance3D", true, false)   # the arm itself, which hangs apart from the hand
+		for x: MeshInstance3D in all:
 			x.owner = null; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			x.set_meta("fp", true)
 			if ["pauldron", "cloud", "hound"].any(func(w): return String(x.name).begins_with(w)): x.visible = false   # nothing from the shoulder up
 			for i in x.mesh.get_surface_count():
 				var mt := (x.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
 				Art.dress(mt)
+				if f.d.model in PALE and String(x.name).begins_with("sleeve"): mt.albedo_color = mt.albedo_color * Color(0.82, 0.84, 0.92)   # white cloth this near the eye burns out in the sun and swallows its own folds
 				x.set_surface_override_material(i, mt)
 	bow = null
 	if BowView.fits(arm.get("l")): bow = BowView.new(); add_child(bow); bow.setup(self)
@@ -239,9 +246,22 @@ func run(dt: float, look: Vector2) -> void:
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
 	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)
 
+static var _long := {}
+static func _drawn_out(mesh: Mesh, from: float) -> Mesh:   # the same arm with its plain upper part four times as long. Bracers and hems keep their shape
+	if mesh.get_aabb().end.y <= from + 0.001: return mesh
+	if _long.has(mesh): return _long[mesh]
+	var out := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(i); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for j in v.size():
+			if v[j].y > from: v[j].y = from + (v[j].y - from) * 4.0
+		a[Mesh.ARRAY_VERTEX] = v; out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); out.surface_set_material(i, mesh.surface_get_material(i))
+	_long[mesh] = out; return out
+
 func _reach() -> void:   # an arm always runs from the hand to its shoulder, out of view, whatever the hand is doing
 	for side in reach:
 		var k: Array = reach[side]; var n: Node3D = k[0]; var w: Transform3D = (arm[side] as Node3D).transform * (k[1] as Node3D).transform; var m := 1.0 if side == "r" else -1.0
 		var hand := w * (k[2] as Vector3); var turn := w.basis.orthonormalized(); var now := turn * Vector3(-0.03 * m, 0.95, 0.3).normalized(); var want := (Vector3(0.62 * m, -0.62, 0.3) - hand).normalized()
 		n.visible = (arm[side] as Node3D).visible
-		n.transform = Transform3D(Basis(Quaternion(now, want)) * turn * Basis.from_scale(k[3]), hand)
+		var far := clampf((Vector3(0.62 * m, -0.62, 0.3) - hand).length() / float(k[4]), 1.0, 1.3)   # a hand thrown far forward draws the arm out with it: its end is never seen
+		n.transform = Transform3D(Basis(Quaternion(now, want)) * turn * Basis.from_scale((k[3] as Vector3) * Vector3(1, far, 1)), hand)

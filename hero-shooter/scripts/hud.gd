@@ -114,7 +114,9 @@ func txt(at: Vector2, s: String, size: int, c: Color, align := 0, fnt: Font = nu
 	var ff := fnt if fnt else Look.bold
 	var w := ff.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	at.x -= w * 0.5 * align
-	if shadow: draw_string(ff, at + Vector2(1.5, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.7 * c.a))
+	if shadow:   # a soft dark edge all round: it reads on a white sleeve as well as on a night sky
+		draw_string_outline(ff, at + Vector2(0, 1), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, clampi(size / 5, 3, 7), Color(0.03, 0.04, 0.09, 0.5 * c.a))
+		draw_string(ff, at + Vector2(1.5, 2), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0, 0, 0, 0.6 * c.a))
 	draw_string(ff, at, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, c)
 
 static var cards := {}
@@ -346,6 +348,7 @@ func _me() -> void:
 	if Look.faces.has(f.hero): draw_texture_rect(Look.faces[f.hero], Rect2(o + Vector2(0, -78), Vector2(76, 76)), false)
 	var full := maxf(f.max_hp, f.hp + f.ward); var w := 300.0; var n := ceili(full / 25.0); var bw := w / n
 	var weak := f.hp / f.max_hp < 0.35
+	slant(Rect2(o + Vector2(84, -29), Vector2(w + 6, 28)), Color(0.04, 0.05, 0.1, 0.5))
 	for i in n:
 		var r := Rect2(o + Vector2(88 + i * bw, -26), Vector2(bw - 2, 22))
 		slant(r, Color(0.04, 0.05, 0.1, 0.6))

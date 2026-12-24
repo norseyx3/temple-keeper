@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
+const LOOK_COL := {"bolt": Color(1, 0.88, 0.45), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
 	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.2, 0.2, 0.35), "monkey": Color(0.4, 0.95, 0.65), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38), "flint": Color(1, 0.72, 0.5),
 	"sunarrow": Color(1, 0.65, 0.35), "quill": Color(1, 0.85, 0.4), "moon": Color(0.85, 0.9, 1), "javelin": Color(0.6, 0.8, 1), "slag": Color(1, 0.5, 0.2), "sand": Color(0.95, 0.75, 0.45), "dart": Color(1, 0.8, 0.5), "dawn": Color(1, 0.8, 0.5),
@@ -428,7 +428,7 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 		im.surface_end()
 	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
 const DUST := {"hyacinthus": "fx_petal", "persephone": "fx_petal", "xochipilli": "fx_petal", "hun_batz": "fx_leaf", "atalanta": "fx_leaf", "charon": "fx_drop", "poseidon": "fx_drop", "siren": "fx_drop"}
-const CAST := {"bolt": Color(0.7, 0.9, 1), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1)}
+const CAST := {"bolt": Color(1, 0.92, 0.6), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1)}
 static func blink(on: Node3D, at: Vector3, c: Color, size: float) -> void:   # gone in a tenth of a second
 	var n := Node3D.new(); n.add_child(Effect.one("fx_glow", Vector2.ONE * size, Color(c, 0.85))); var star := Effect.one("fx_hit", Vector2.ONE * size * 0.55, c.lightened(0.6)); n.add_child(star)
 	on.add_child(n); n.position = on.to_local(at); var whole := Vector3.ONE / maxf(on.global_basis.get_scale().x, 0.01); n.scale = whole * 0.45

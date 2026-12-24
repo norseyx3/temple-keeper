@@ -333,7 +333,7 @@ def shot_ink(s):s.add("root","blob",union([ball((0,0,0),(2.5,2.4,2.7)),curve([(.
 @thing
 def shot_bolt(s):
     Z=[(0,1.8,-11.),(0,-1.7,-2.9),(0,1.9,-4.6),(0,-1.9,4.),(0,1.8,2.4),(0,-1.4,11.)];W=[.1,.72,.72,.66,.62,.08]
-    b=union([limb(Z[i],Z[i+1],W[i],W[i+1]) for i in range(5)],.15);s.add("root","edge",b,(120,196,255),"glow",cell=.24);s.add("root","core",Sh(lambda p:(b(p*A(.55,1,1))+.28)/1.3,b.lo-1,b.hi+1),(250,254,255),"glow",cell=.2)
+    b=union([limb(Z[i],Z[i+1],W[i],W[i+1]) for i in range(5)],.15);s.add("root","edge",b,(255,222,92),"glow",cell=.24,to=(255,172,60),fade=.75);s.add("root","core",Sh(lambda p:(b(p*A(.55,1,1))+.28)/1.3,b.lo-1,b.hi+1),(255,252,226),"glow",cell=.2)
 @thing
 def shot_thorn(s):s.add("root","thorn",union([limb((0,0,-4.4),(0,0,1.6),.06,.72),curve([(0,0,1.),(.1,.3,3.),(0,.9,4.6)],[.72,.5,.1])],.2),(255,150,206),"glow",cell=.16,to=(150,214,110),fade=.8);s.add("root","leaf",ball((.8,.3,1.8),(.95,.16,.5),(0,0,18)),(130,206,96),"glow",cell=.12)
 @thing

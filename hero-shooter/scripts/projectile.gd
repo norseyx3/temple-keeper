@@ -30,7 +30,7 @@ func _mine() -> void:
 	if Fx.off or not is_instance_valid(view) or view.f != f or not view.is_visible_in_tree(): return
 	full = spin.scale; off = view.tip() - global_position; _emerge(0.0)
 	if o.has("back"): view.away = self
-	if o.has("back") or f.d.model in Hands.THROWN: small = 0.55; _emerge(0.0)
+	if o.has("back") or f.d.model in Hands.THROWN: small = 0.55 if o.get("look", "bolt") != "bolt" else 0.2; _emerge(0.0)   # a thunderbolt is as long as you are: full size at arm's length it would hide everything
 
 static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:
 	var p := Projectile.new()
