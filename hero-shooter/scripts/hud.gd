@@ -21,6 +21,7 @@ var up_by: Fighter
 var up_how := ""
 var run := 0                     # falls in quick succession
 var run_t := 0.0
+var hint_on := 0.0; var rests := {}
 var hint := ""                   # the lesson on show
 var hint_t := 0.0
 var hurts: Array = []            # [from, age]
@@ -75,8 +76,11 @@ func _teach(dt: float) -> void:
 	for k in l:
 		if l[k][2] and not k in Settings.learned: Settings.learned.append(k); Settings.save()
 	if hint and (hint in Settings.learned or not l[hint][1]): hint = ""
+	if hint:   # said for nine seconds, then left alone for a while: nobody wants the same line in their eyes all match
+		hint_on += dt
+		if hint_on > 9.0: rests[hint] = t + 45.0; hint = ""; hint_t = 6.0
 	if hint == "" and hint_t <= 0.0:
-		for k in l: if l[k][1] and not k in Settings.learned: hint = k; hint_t = 2.0; break
+		for k in l: if l[k][1] and not k in Settings.learned and t > rests.get(k, -1.0): hint = k; hint_t = 2.0; hint_on = 0.0; break
 
 func _dealt(x: float, crit: bool, _kill: bool, who) -> void:
 	above = 0.4 if x > 0.0 and who is Fighter and is_instance_valid(who) and m.me and m.me.from_above(who) > 1.0 else 0.0
@@ -139,8 +143,8 @@ func _draw() -> void:
 	if f.alive: _notes(); _hurt()
 	if hint and f.alive and not show_help and not show_score:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
-		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.7, w, 44)
-		card(r, Color(0.06, 0.07, 0.11, 0.85), Look.GOLD, 2); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
+		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.76, w, 44)
+		card(r, Color(0.06, 0.07, 0.11, 0.7), Color(Look.GOLD, 0.6), 2, 14); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
 	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
 

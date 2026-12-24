@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.34.0 (2026-12-24 14:02 UTC): Clear Ground
+- Hints on the screen leave after nine seconds, sit lower and rest a while before they come back. They used to stay in the middle of the fight until you did what they said.
+- Slabs thrown up by a slam are smaller, tip outwards and drop away sooner, so you can see everybody's feet. None come up right in front of your own eyes.
+
 ## v0.33.0 (2026-12-24 13:54 UTC): Last Sight
 - When you fall you now see your own body go down, from behind, with whoever did it in the picture beyond. Before, only your shadow was there.
 - The replay starts a moment later, so the fall has time to finish.

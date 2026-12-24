@@ -300,12 +300,15 @@ static func _shard(at: Vector3, size: float) -> Node3D:
 static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	_ring(m, at, r, c)
-	for i in 14:
-		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
-		var b := _shard(at + Vector3(cos(a) * d, -0.7, sin(a) * d), randf_range(0.6, 1.1)); m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
+	var eye := m.get_viewport().get_camera_3d()
+	for i in 14:   # slabs tip outwards along the edge, low enough to see everybody's feet, and none in front of your own nose
+		var a := TAU * i / 14.0 + randf() * 0.3; var d := randf_range(0.5, 0.95) * r
+		var p := at + Vector3(cos(a) * d, -0.7, sin(a) * d)
+		if eye and Vector2(p.x - eye.global_position.x, p.z - eye.global_position.z).length() < 2.6: continue
+		var b := _shard(p, randf_range(0.35, 0.72)); m.add_child(b); b.rotation = Vector3(sin(a) * 0.5, randf() * TAU, -cos(a) * 0.5)
 		var tw := b.create_tween()
-		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
-		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
+		tw.tween_property(b, "position:y", at.y + 0.04, 0.1).set_delay(d / r * 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		tw.tween_interval(0.22 + randf() * 0.12); tw.tween_property(b, "position:y", at.y - 1.0, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(b.queue_free)
 
 # --- particles ---
 static func put(m: Node3D, n: Node3D, at: Vector3) -> void:   # into the world, where it belongs from its very first frame. The engine's smoothing would drag it in from the middle of the map
