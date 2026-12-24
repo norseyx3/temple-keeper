@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.361: Tutorial opens the right tab (iteration)
+- Tutorial: steps about rooms open the Rooms tab for you, and the Lightning Bolt step opens the Powers tab.
+
 ## v0.4.360: Next goal in the message (iteration)
 - "Goal complete" messages now name the next goal too ("Goal complete: Tunnel to the Pilgrim Gate and claim it. Next: Build a Dormitory and a Barracks to attract Hoplites."). The goal line sits in the Temple tab, so you no longer have to switch tabs to see what's next.
 - README points to the Temple tab for the goal line.

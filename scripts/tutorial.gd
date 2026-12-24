@@ -86,6 +86,10 @@ func _show() -> void:
 	_text.text = s[1]
 	_next.visible = s[2] == ""
 	_next.text = "Start" if step == STEPS.size() - 1 else "Next"
+	# Open the tab the step talks about (v0.4.361).
+	var tab: int = {"treasury": 1, "rooms": 1, "barracks": 1, "powers": 3}.get(str(s[0]), -1)
+	if tab >= 0 and main and main.panel and main.panel._tabs:
+		main.panel._tabs.current_tab = tab
 	_cam_start = main.rig.position if main and main.rig else Vector3.ZERO
 	_log_start = main.command_count if main else 0
 	_voice.stop()
