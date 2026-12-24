@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.23.0 (2026-12-24 06:51 UTC): A gesture for everything
+- Every ability has a whole-body movement of its own kind: a healer gathers a heal at the chest and holds it out, seeds are planted on one knee, stones are thrown from behind the shoulder, shields are pushed out with both hands. There are 31, and before there were two.
+- Movements wind up slowly, let go quickly, go a little too far and take their time coming back, instead of being squeezed or stretched to fit. The body leads, the arms follow, the weapon comes last.
+- Feet that are walking go on walking while you cast.
+- Persephone has hers picked by hand, and so have twenty others where the movement is the character.
+- A heal that has no missile of its own is seen crossing from the healer to the friend, in the healer's own petals, water, snow or light, and opens where it lands.
+- Your own art can bring clips for single abilities: `skill_q`, `skill_f` and so on. See the art guide.
+
 ## v0.22.0 (2026-12-24 06:42 UTC): Clearer in a crowd
 - The green, blue or red outline now runs only round the outer edge of a champion. Before, it was drawn round every small part as well, which hid their own colours.
 - White clothes and pale champions are a little less bright, so you can see their folds.

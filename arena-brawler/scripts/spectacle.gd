@@ -325,7 +325,7 @@ func _build(men: Array) -> void:
 			for i in 8: var p := hub(about(i, 8, rad * 0.97)); bit(Vector3(0.26, 1.2, 0.26), Color(0.6, 0.45, 0.35), Vector3(0, 0.5, 0), false, p); bit(Vector3(0.5, 0.4, 0.5), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][i % 4], Vector3(0, 0.6, 0), true, p); put(p, i)
 			for i in 8: var a := about(i, 8, rad * 0.97, 1.05); var b := about(i + 1, 8, rad * 0.97, 1.05); var l := bit(Vector3(0.06, 0.06, a.distance_to(b)), Color(0.95, 0.9, 1), (a + b) * 0.5); l.rotation.y = -TAU * (i + 0.5) / 8
 		"noon":   # Apollo's light falls straight down, and hyacinths come up in it
-			put(bit(Vector3(rad * 0.45, 12, rad * 0.45), Color(1, 0.9, 0.5, 0.35)), -1); for i in 16: var f := flower(Color(0.62, 0.45, 1), 1.4); add_child(f); f.position = about(i, 16, rad * (0.55 + 0.35 * (i % 2))); put(f, 0.3 + 0.05 * i)
+			put(bit(Vector3(rad * 0.45, 6, rad * 0.45), Color(1, 0.9, 0.5, 0.25)), -1); for i in 16: var f := flower(Color(0.62, 0.45, 1), 1.4); add_child(f); f.position = about(i, 16, rad * (0.55 + 0.35 * (i % 2))); put(f, 0.3 + 0.05 * i)
 			paint(rad, "float ray = step(0.2, sin(w * 12.0)); k = step(d, min(1.0, t * 6.0)) * (0.3 + 0.35 * ray * (1.0 - d));", Color(1, 0.8, 0.3))
 		"sunrise":   # it does not fall: it comes up, and the scarab pushes
 			var s := sun(rad * 0.36, Color(1, 0.5, 0.25)); put(s, 0); var b := Fx.shot("scarab"); b.scale = Vector3.ONE * 4.2; add_child(b); put(b, 1)
@@ -442,7 +442,7 @@ func _process(dt: float) -> void:
 			"written": n.position = Vector3(0, 0.3, k * rad * clampf(t * 5.0, 0.05, 1.0)); n.rotation.x = n.position.z * 2.0
 			"tapestry": n.scale = Vector3.ONE * maxf(out, 0.01)
 			"noon":
-				if k is int: n.position.y = 6.0; n.scale = Vector3(maxf(0.01, 1.0 - t * 2.6), 1, maxf(0.01, 1.0 - t * 2.6)); n.visible = t < 0.38
+				if k is int: n.position.y = 3.0; n.scale = Vector3(maxf(0.01, 1.0 - t * 2.6), 1, maxf(0.01, 1.0 - t * 2.6)); n.visible = t < 0.38
 				else: n.scale = Vector3.ONE * 1.4 * clampf((t - k * 0.3) * 6.0, 0.0, 1.0) * out
 			"sunrise":
 				var y := lerpf(-rad * 0.35, 1.5, clampf(t * 1.6, 0.0, 1.0))

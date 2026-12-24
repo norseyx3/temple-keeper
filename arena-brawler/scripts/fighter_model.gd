@@ -31,6 +31,7 @@ var backwards := false; var stepping := false; var was_air := false
 var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
+var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0   # the gesture under way
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
 static func _ease() -> Curve:
@@ -92,6 +93,7 @@ func _build_tree() -> void:
 	bt.add_node("air", AnimationNodeBlend2.new()); bt.connect_node("air", 0, "move"); bt.connect_node("air", 1, "jump")
 	var last := "air"
 	var acts := ["habit", "attack", "cast", "melee"]
+	for i in 2: acts.append("act%d" % i); var rest_clip := AnimationNodeAnimation.new(); rest_clip.animation = _gesture("gather", 0.3, 0.0, 0.0); bt.add_node("act%d" % i, rest_clip)   # two, so that one can fade into the other
 	for i in chain.size(): acts.append("blow%d" % i); var n := AnimationNodeAnimation.new(); n.animation = _blow(i); bt.add_node("blow%d" % i, n)
 	for c: String in acts:
 		var shot := AnimationNodeOneShot.new()
@@ -103,7 +105,7 @@ func _build_tree() -> void:
 			for i in an.get_track_count():
 				var p := an.track_get_path(i)
 				var leaf := String(p.get_name(p.get_name_count() - 1))
-				if (not leaf.begins_with("leg") or c.begins_with("blow")) and (p.get_name_count() > 1 or c == "melee" or c.begins_with("blow")): shot.set_filter_path(p, true)
+				if (not leaf.begins_with("leg") or c.begins_with("blow") or c.begins_with("act")) and (p.get_name_count() > 1 or c == "melee" or c.begins_with("blow") or c.begins_with("act")): shot.set_filter_path(p, true)
 		bt.add_node("rate_" + c, AnimationNodeTimeScale.new()); bt.connect_node("rate_" + c, 0, c)
 		bt.add_node("do_" + c, shot); bt.connect_node("do_" + c, 0, last); bt.connect_node("do_" + c, 1, "rate_" + c)
 		last = "do_" + c
@@ -115,20 +117,44 @@ func _build_tree() -> void:
 	tree.anim_player = tree.get_path_to(ap)
 	tree.active = true
 
+func _where() -> Dictionary:   # the path of each limb
+	if limbs.is_empty():
+		for a in ap.get_animation_list():
+			var an := ap.get_animation(a)
+			for k in an.get_track_count(): if an.track_get_type(k) == Animation.TYPE_ROTATION_3D: var p := an.track_get_path(k); limbs[String(p.get_name(p.get_name_count() - 1))] = p
+	return limbs
+
+func _gesture(g: String, cast: float, hold: float, beat: float) -> String:
+	if not ap.has_animation_library("gesture"): ap.add_animation_library("gesture", AnimationLibrary.new())
+	var lib := ap.get_animation_library("gesture"); var n := "%s_%d_%d_%d" % [g, roundi(cast * 100), roundi(hold * 100), roundi(beat * 100)]
+	if not lib.has_animation(n): lib.add_animation(n, Gestures.clip(g, cast, hold, beat, _where(), held != null and held.get_parent() == arm_l))
+	return "gesture/" + n
+
+func act(slot: String, a: Dictionary, cast: float) -> void:   # an ability, let go after `cast` seconds; art of your own may bring clips called skill_q, skill_f and so on
+	if dead or Fx.off: return
+	for n in ap.get_animation_list(): if n.get_file() == "skill_" + slot: act_g = ""; _play_act(n, 1.0 if cast <= 0.0 else ap.get_animation(n).length * Chains.HIT / cast); return
+	var g := Gestures.of(hero, slot); var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
+	act_g = g; _play_act(_gesture(g, cast, hold, maxf(beat, 0.2)), 1.0)
+	act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast)
+func _play_act(n: String, rate: float) -> void:
+	for k in chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT); act_i = 1 - act_i
+	(tree.tree_root.get_node("act%d" % act_i) as AnimationNodeAnimation).animation = n
+	var shot: AnimationNodeOneShot = tree.tree_root.get_node("do_act%d" % act_i); var step := walk < 0.4 and Gestures.weight(act_g).has("legs")
+	for l in ["leg_right", "leg_left"]: if limbs.has(l): shot.set_filter_path(limbs[l], step)   # feet that are walking go on walking
+	tree.set("parameters/rate_act%d/scale" % act_i, rate); tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); _rest()
+
 func _blow(i: int) -> String:   # one blow of the chain: art of your own may bring clips called attack_1, attack_2 and so on; otherwise it is posed by chains.gd
 	for a in ap.get_animation_list(): if a.get_file() == "attack_%d" % (i + 1): return a
-	var where := {}
-	for a in ap.get_animation_list():
-		var an := ap.get_animation(a)
-		for k in an.get_track_count(): if an.track_get_type(k) == Animation.TYPE_ROTATION_3D: var p := an.track_get_path(k); where[String(p.get_name(p.get_name_count() - 1))] = p
 	if not ap.has_animation_library("chain"): ap.add_animation_library("chain", AnimationLibrary.new())
 	var lib := ap.get_animation_library("chain")
-	if not lib.has_animation(chain[i]): lib.add_animation(chain[i], Chains.clip(chain[i], where, held != null and held.get_parent() == arm_l))
+	if not lib.has_animation(chain[i]): lib.add_animation(chain[i], Chains.clip(chain[i], _where(), held != null and held.get_parent() == arm_l))
 	return "chain/" + chain[i]
 
 func blow(i: int, hit_in: float) -> void:   # it lands after hit_in seconds
 	if chain.is_empty(): attack(maxf(0.42, hit_in * 1.9)); return
 	for k in chain.size(): if k != i % chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	attack(maxf(0.36, hit_in / Chains.HIT), "blow%d" % (i % chain.size()))
 
 func set_rim(c: Color) -> void:
@@ -259,7 +285,11 @@ func _process(dt: float) -> void:
 	busy_blow = maxf(0.0, busy_blow - dt); gait.lay(self, dt, walk if not asleep else 0.0, aloft)
 	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
-	var sq := clampf(bump.x[2], -0.28, 0.2)
+	var crouch := 0.0
+	if act_t < act_cast + act_hold + 0.6:
+		act_t += dt; var w := Gestures.sway(act_g, act_t, act_cast, act_hold); var kneel := walk < 0.4 and limbs.has("leg_right") and Gestures.weight(act_g).has("legs")
+		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
+	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if coming: _come(dt)
 	if flash_t > 0.0:

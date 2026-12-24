@@ -90,6 +90,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `geshtinanna.glb` | Geshtinanna, support | 13.6 | 10.0 | Wine, clay and vine green | Reed and a clay tablet |
 
 `dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
+Clips called `skill_m2`, `skill_space`, `skill_q`, `skill_e`, `skill_r`, `skill_ex1`, `skill_ex2` and `skill_f` replace the built-in gesture of that ability. Let the blow or the throw happen 45% of the way through.
 
 **Height** is from the floor to the top of the head in Blockbench units. Keep to it within about half a unit, because the game scales the model by it. Ears, feathers and weapons can go higher. The eye height decides where the portrait is taken.
 

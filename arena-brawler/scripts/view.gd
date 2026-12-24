@@ -251,10 +251,10 @@ func hear(events: Array) -> void:
 			"cast":
 				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
 				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])
-				elif e[3] > 0.0: men[e[1]].model.attack(maxf(0.42, e[3] * 1.9), a.get("anim", "cast"))
+				elif e[3] > 0.0: men[e[1]].model.act(e[2], a, e[3])
 			"loose":
 				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
-				if b.cast_time(e[2]) <= 0.0 and a.has("anim"): men[e[1]].model.attack(0.45, a.anim)
+				if b.cast_time(e[2]) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0)
 				if e[2] == "f":
 					Spectacle.use(self, men[e[1]], men)
 					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
@@ -319,7 +319,9 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"petals":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.petals(self, at + Vector3.UP * 0.4, x)
-		"mend": Fx.heal(self, at + Vector3.UP)
+		"mend":
+			if x is Array and sees(men[x[1]].b): Fx.gift(self, v3(x[0], 1.3), at + Vector3.UP * 1.1, Gait.WAKE.get(men[x[1]].b.hero, [Color(0.55, 1, 0.6)])[0])
+			else: Fx.heal(self, at + Vector3.UP)
 		"dust":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
