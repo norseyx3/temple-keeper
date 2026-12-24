@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.347: Zeus's own models (iteration)
+- Zeus, Hoplites, Oracles, Archers and Cyclopes now use Temple Keeper's own sharp-style base models instead of the arena brawler's stand-ins. Supplicants and Centaurs get a model for the first time.
+- Claude painted them in flat Zeus colours (cream, bronze, storm blue, with a red crest for Hoplites, purple for Oracles and green for Archers). These are placeholders listed in PLACEHOLDERS.md. The unpainted originals for Hya are still in zeus_base_models/, and the painted .bbmodel files are in zeus_base_models/painted/.
+
 ## v0.4.346: Poseidon's own models (iteration)
 - **Poseidon's side has its own models:** all nine kinds now use the Temple Keeper-style base models made on 23 December, in the sharp style with sea colours and their own walk, work, attack and die animations, instead of the arena brawler stand-ins. That covers Poseidon, Siren, Tide Raider, Tide Priest, Harpooner, Tide Digger (your Acolyte, recoloured), Wall Breaker, Hippocamp Rider and Tidewyrm. The Raider, Digger and Rider had no model at all before.
 - Zeus's side keeps the brawler stand-ins for now, because the Temple Keeper base models for it are still unpainted white. art/PLACEHOLDERS.md and docs/AI_DISCLOSURE.md are updated.
