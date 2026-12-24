@@ -6,7 +6,7 @@
 - New carvings: feathered serpent heads over every spawn door and along the walls, sun stones, and skull racks. The jaguar gate and the carved pillars are cut from the same stone.
 - The House of the Lords is properly roofed now, dim and lit by its own fires after the bright road outside.
 - Zeus's lightning is jagged gold and white, and the bolt no longer covers your view when it leaves your hand.
-- Hun Batz's howl sends rings out in front of him, so you see how far and how wide it goes. Every other cone, such as Horus's cry, does the same. His ink now splashes on the floor.
+- Hun Batz's howl sends rings out in front of him, so you see how far and how wide it goes. Every other cone, such as Heimdall's horn, does the same. His ink now splashes on the floor.
 - Suns that fall past your eyes turn see-through, and gaining a shield glints at the edge of the screen.
 - Carved gods no longer stand in front of dark doorways that hid their legs.
 
