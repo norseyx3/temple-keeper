@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.353: Prayers point to the Temple tab (iteration)
+- A follower's prayer now says "Answer it in the Temple tab" (and the Codex says the same) instead of "in the panel", since the panel has tabs now.
+
 ## v0.4.352: Prices on the room buttons (iteration)
 - Rooms and Traps tabs: the number beside each button is now its price per tile (as in Dungeon Keeper's panel), gold when you can afford a tile and red when you can't. It used to be a bare tile count with no label.
 - How many tiles you have of each moved to the button's tooltip ("Treasury: 50 gold a tile. You have 3 tiles.").

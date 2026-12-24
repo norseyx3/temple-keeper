@@ -1638,7 +1638,7 @@ func make_wish(who: Follower = null) -> bool:
 	var k: String = PRAYERS.keys()[_rng.randi() % PRAYERS.size()]
 	wish = {"who": who, "kind": k, "left": Config.WISH_TIME}
 	who._show_need()
-	announce("A %s %s. Answer it in the panel (%s), or don't." % [who.kind_name(), PRAYERS[k]["ask"], prayer_cost_text()], Color(0.95, 0.85, 1.0), who.position)
+	announce("A %s %s. Answer it in the Temple tab (%s), or don't." % [who.kind_name(), PRAYERS[k]["ask"], prayer_cost_text()], Color(0.95, 0.85, 1.0), who.position)
 	return true
 
 func prayer_cost_text() -> String:
