@@ -47,6 +47,21 @@ func _ready() -> void:
 				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; me.cmd.hold = 1 if a[2] == "m1" else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
+			"film":   # film:hero.slot,hero.slot.. : each ability in six moments, a row each
+				var rows := a[1].split(","); var strip := Image.create(6 * 330, rows.size() * 240, false, Image.FORMAT_RGB8)
+				for n in rows.size():
+					var h := rows[n].get_slice(".", 0); var sl := rows[n].get_slice(".", 1); RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; main.set_physics_process(false); seed(4); for b in main.brains: b.stay = true
+					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
+					var me: Body = s.bodies[0]; me.energy = 100; var near := 2.0 if Chains.fights(h) else 4.4; var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
+					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + Vector2(1.2, -2.0); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
+					for b in s.bodies: b.was = b.pos
+					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.6, 0)) + Vector3(0, 9.2, 6.2); main.hud.visible = false; main.set_physics_process(false); var c := me.cast_time(sl); var when := [c * 0.6, c + 0.05, c + 0.15, c + 0.3, c + 0.55, c + 0.95]; var got := 0; var step := 0
+					while got < 6 and step < 400:
+						me.cmd.aim = kin.pos if me.abil[sl].kind == "friend" else foe[0].pos; me.cmd.press = (1 << Body.SLOTS.find(sl)) if step == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); step += 1
+						await get_tree().process_frame
+						RenderingServer.render_loop_enabled = step / 60.0 + 0.034 >= when[got]
+						if step / 60.0 >= when[got]: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 495, im.get_height() / 2 - 360, 990, 720)); im.resize(330, 240); strip.blit_rect(im, Rect2i(0, 0, 330, 240), Vector2i(got * 330, n * 240)); got += 1
+				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_film.png" % [out, i]); i += 1; continue
 			"beasts":   # everything that runs, as it runs
 				main.leave(); main.show_page(null); main.ui.visible = false; var v := Node3D.new(); main.add_child(v); Look.light(v); for q in v.get_children(): if q is WorldEnvironment: q.environment.background_mode = Environment.BG_COLOR; q.environment.background_color = Color(0.36, 0.43, 0.58)
 				var l := Beasts.RUNS.filter(func(z): return z != "")

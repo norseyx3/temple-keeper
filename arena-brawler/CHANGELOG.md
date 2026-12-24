@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.52.0 (2026-12-24 15:57 UTC): What guards them
+- Shields are now a pale bubble around the champion that flashes when struck and shatters when it is broken.
+- A guard that throws shots back is a shell of golden scales, and Achilles' raised shield is a bronze wall on the side it covers.
+- Whoever is waiting to answer your blow stands inside amber bands. Don't hit them.
+- Fury burns around the feet, haste leaves streaks of wind, and slow mending lets leaves rise.
+- All of these flicker just before they run out.
+
 ## v0.51.0 (2026-12-24 15:36 UTC): Bowls of fire
 - A match opens with a look over the whole arena. Then the camera finds you, and the champions come in.
 - Bowls of fire burn beside the stairs of every arena, pale blue at the Asphodel Ford.
