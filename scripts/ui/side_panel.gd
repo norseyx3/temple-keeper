@@ -123,6 +123,7 @@ func setup(g: Node) -> void:
 			box.content_margin_right = 4
 			tabs.add_theme_stylebox_override(st, box)
 	tabs.add_theme_constant_override("side_margin", 0)
+	tabs.add_theme_constant_override("icon_max_width", 10)
 	_tabs = tabs
 	var temple_tab := VBoxContainer.new()
 	temple_tab.name = "Temple"
@@ -582,6 +583,13 @@ static func _secs(t: float) -> String:
 	var n := maxi(0, int(t))
 	return "%ds" % n if n < 60 else "%d:%02d" % [n / 60, n % 60]
 
+var _blank: ImageTexture
+
+func _blank_icon() -> ImageTexture:
+	if _blank == null:
+		_blank = ImageTexture.create_from_image(Image.create(10, 10, false, Image.FORMAT_RGBA8))
+	return _blank
+
 func refresh(delta: float) -> void:
 	_age_messages(delta)
 	var cap: int = game.storage_capacity()
@@ -657,7 +665,16 @@ func refresh(delta: float) -> void:
 		_enslave_button.text = "Captives: %s" % ("Enslave (Acolytes)" if game.enslave else "Convert")
 	_refresh_followers()
 	if _tabs:   # a prayer waiting shows on the Temple tab's name (v0.4.344)
-		_tabs.set_tab_title(0, "Temple !" if not game.wish.is_empty() else "Temple")
+		# v0.4.355: a blinking Faith icon too, like Dungeon Keeper's flashing panel buttons, unless you're on that tab
+		var praying: bool = not game.wish.is_empty()
+		var faith_icon: Texture2D = UiArt.icon("faith")
+		_tabs.set_tab_title(0, "Temple" if praying and faith_icon else ("Temple !" if praying else "Temple"))
+		var lit: bool = _tabs.current_tab == 0 or fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.7
+		var want: Texture2D = null
+		if praying and faith_icon:
+			want = faith_icon if lit else _blank_icon()   # same width either way, so the tabs don't jump
+		if _tabs.get_tab_icon(0) != want:
+			_tabs.set_tab_icon(0, want)
 	var names: Array[String] = []
 	for item in game.hand:
 		names.append("Acolyte" if item is Acolyte else ("Olive" if item is Olive else ("Captive " + item.kind_name() if item is Enemy else item.kind_name())))

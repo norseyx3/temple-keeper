@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.355: Prayer icon on the Temple tab (iteration)
+- While a follower's prayer waits, the Temple tab shows a blinking Faith icon (like Dungeon Keeper's flashing panel buttons). It stops blinking while you're on that tab. The tabs keep their width while it blinks, so nothing jumps.
+
 ## v0.4.354: Calmer rock (iteration)
 - Uncut rock has about a third as many crystals, spikes and boulders on top, in smaller patches. The map reads calmer and closer to Dungeon Keeper's plain rock, and your temple stands out more.
 
