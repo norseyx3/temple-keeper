@@ -2043,7 +2043,7 @@ func advice() -> Array[String]:
 	for a in acolytes:
 		carrying += a.carrying
 	if storage_space() <= 0 and carrying > 0:
-		tips.append("Your Treasury is full and Acolytes are holding gold. Build more Treasury (1)." if map.room_count(Rooms.TREASURY) > 0 else "Acolytes are holding gold with nowhere to put it. Build a Treasury (1).")
+		tips.append("Your Treasury is full and Acolytes are holding gold. Build more Treasury." if map.room_count(Rooms.TREASURY) > 0 else "Acolytes are holding gold with nowhere to put it. Build a Treasury.")
 	var broke := 0
 	for bf in followers:
 		if is_instance_valid(bf) and bf.unpaid_training:
@@ -2056,7 +2056,7 @@ func advice() -> Array[String]:
 			hungry += 1
 	if hungry > 0:
 		if map.room_count(Rooms.GROVE) == 0:
-			tips.append("Your followers are starving. Build an Olive Grove (3).")
+			tips.append("Your followers are starving. Build an Olive Grove.")
 		elif map.ground_olives.size() == 0:
 			tips.append("Your followers are starving. A bigger Olive Grove grows more olives.")
 	var tired := 0
@@ -2064,9 +2064,9 @@ func advice() -> Array[String]:
 		if f.bed == Vector2i(-1, -1):
 			tired += 1
 	if tired > 0 and map.free_beds() == 0:
-		tips.append("%s no bed and sleep on the floor. Build more Dormitory (2)." % count_of(tired, "follower", " has", " have"))
+		tips.append("%s no bed and sleep on the floor. Build more Dormitory." % count_of(tired, "follower", " has", " have"))
 	if map.gate_owned and eligible_kinds().is_empty():
-		tips.append("Only Supplicants come for now. Build a Barracks (5), a 9-tile Shrine (4) or a 6-tile Archery Range (=) for stronger followers.")
+		tips.append("Only Supplicants come for now. Build a Barracks, a 9-tile Shrine or a 6-tile Archery Range for stronger followers.")
 	var unhappy := 0
 	for f in followers:
 		if f.mood < 30.0:
@@ -2074,11 +2074,11 @@ func advice() -> Array[String]:
 	if unhappy > 0:
 		tips.append("%s unhappy and may leave. Pay wages, feed them, or bring Zeus close." % count_of(unhappy, "follower", " is", " are"))
 	if acolytes.size() <= 1 and faith >= power_base_cost(Powers.SUMMON):
-		tips.append("You're short of Acolytes. Summon one (7) on your floor.")
+		tips.append("You're short of Acolytes. Summon one on your floor (Powers tab).")
 	if stats["followers_lost"] >= 2 and map.room_count(Rooms.RANGE) == 0:
 		tips.append("Raids are costing you followers. A 6-tile Archery Range (=) brings Archers, who shoot from behind your Hoplites.")
 	if raids_sent >= 2 and offerings >= 500 and map.room_count(Rooms.SPIKES) + map.room_count(Rooms.GAZE) == 0:
-		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap (T), Gorgon's Gaze (Y, turns badly wounded Tidecallers to stone) or Rolling Boulder ([) where they enter.")
+		tips.append("Raids keep coming through your tunnels. Paint a Spike Trap, a Gorgon's Gaze (turns badly wounded Tidecallers to stone) or a Rolling Boulder where they enter, from the Traps tab.")
 	if rival_throne_hp > 0.0 and rival_diggers() > 0 and stats["time"] > 900.0:
 		var rival_floor := 0
 		for t in map.tiles:
@@ -2107,13 +2107,13 @@ func advice() -> Array[String]:
 		if is_instance_valid(f) and f.kind == Follower.Kind.HOPLITE:
 			hop_n += 1
 	if hop_n >= 4 and map.room_count(Rooms.FORGE) == 0 and offerings >= 1200:
-		tips.append("You have Hoplites and gold to spare. A 9-tile Forge (K) brings Cyclopes, who forge Bronze Arms for them.")
+		tips.append("You have Hoplites and gold to spare. A 9-tile Forge brings Cyclopes, who forge Bronze Arms for them.")
 	if map.room_count(Rooms.GROVE) >= 6 and map.room_count(Rooms.GROVE) < Config.CENTAUR_GROVE_MIN and offerings >= 600 and stats["time"] >= 480.0:
 		tips.append("Grow your Olive Grove to %d tiles and Centaurs will come: fast lancers who charge into battle and tend the trees." % Config.CENTAUR_GROVE_MIN)
 	if stats["acolytes_lost"] >= 2 and map.room_count(Rooms.SENTRY) == 0:
-		tips.append("Raiders are picking off your Acolytes. A Sentry Post (L) near your digging keeps followers on watch there.")
+		tips.append("Raiders are picking off your Acolytes. A Sentry Post near your digging keeps followers on watch there.")
 	if raids_sent >= Config.RAID_SIRENS_FROM and map.room_count(Rooms.RANGE) == 0:
-		tips.append("Sirens freeze your followers from afar. Archers (6-tile Range, =) or a Lightning Bolt (6) deal with them.")
+		tips.append("Sirens freeze your followers from afar. Archers (from a 6-tile Range) or a Lightning Bolt deal with them.")
 	if stats["time"] >= 600.0 and stats["time"] < 1200.0 and stats["relics"] == 0 and not map.relics.is_empty():
 		tips.append("Legends tell of relics in forgotten chambers deep in the rock. Dig outwards to find them.")
 	return tips

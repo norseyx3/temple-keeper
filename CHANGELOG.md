@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.358: Advisor tips without old keys (iteration)
+- Advisor tips no longer mention keys that rooms, traps and powers don't have any more. One tip still read "Gorgon's Gaze (Y, ...)" and "Rolling Boulder ([)", which the clean-up missed. The trap tip now points to the Traps tab, and the Summon tip to the Powers tab.
+
 ## v0.4.357: A Minotaur model (iteration)
 - The Minotaur in its buried lair has a model now instead of code-built shapes: the Cyclops's heavy body with a bull's head, horns and a double axe, using the Cyclops's animations. It's a placeholder listed in PLACEHOLDERS.md, and the source is in zeus_base_models/painted/minotaur.bbmodel. Every unit in the game now has a model.
 
