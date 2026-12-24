@@ -58,14 +58,16 @@ class Part:
         f=np.sin(a*k+.55*np.sin(t*2.6+s.seed)+n+s.seed);deep=.25+.75*(1-t)**.8
         return f,deep
     def strands(s,P):
-        a=s.round_(P);t=s.along(P);w=1.25 if s.r>1.6 else .8;k=s.turns(w)/(2*np.pi);x=a*k+.28*np.sin(t*s.long*.55+s.seed);i=np.floor(x);n=np.round(2*np.pi*s.r*k);i=i if s.flat else np.mod(i,max(n,1));return x-np.floor(x),i,t
+        a=s.round_(P);t=s.along(P);w=1.25 if s.r>1.6 else .8;k=s.turns(w)/(2*np.pi);x=(a+(0 if s.flat or s.r<1.7 else .3*np.sin(2*a+s.seed)+.16*np.sin(3*a+s.seed*2)))*k+(.34 if s.r>1.7 else .24)*np.sin(t*s.long*.5+s.seed);i=np.floor(x);n=np.round(2*np.pi*s.r*k);i=i if s.flat else np.mod(i,max(n,1));return x-np.floor(x),i,t
     def shape(s,V,N,body):   # V in metres; moves the skin of a finished part
         P=V*16;q=(P-s.c)/s.h;t=s.along(P);d=np.zeros(len(P));small=min(s.h)<.45
         if s.kind=="cloth" and max(s.h)>1.6 and not small or s.name in("cape","cloak"):
             f,deep=s.folds(P);side=1-np.abs(N[:,1])**2;amp=.42 if not s.flat else .3
             if s.h[1]>1.4:d+=amp*f*deep*side*min(1,s.h[1]/3)*(len(P)<9000)
-        if s.kind=="hair" and not small and max(s.h)>.9:
-            x,i,_=s.strands(P);d+=(.24*(1-np.abs(2*x-1)**2)-.1)*min(1,s.r/1.8)+.16*(hsh(i,3.)-.5)
+        if s.name.startswith("braid") and s.kind=="hair":
+            y=t*s.long*.8;d+=.26*np.abs(np.sin(np.pi*y))*(t>.06)-.1
+        elif s.kind=="hair" and not small and max(s.h)>.9:
+            x,i,_=s.strands(P);calm=1-.85*step(.7,.97,t)*(s.name in('hair','own_hair','wig'));d+=calm*((.34*(1-np.abs(2*x-1)**2)-.14)*min(1,s.r/1.8)+.3*(hsh(i,3.)-.5))
         if s.flat and d.any():   # a thin sheet waves as one: both its sides go the same way
             i=[a for a in s.o if a!=s.wide][0];P=P.copy();P[:,i]+=d/np.maximum(1-np.abs(N[:,1])**2,.2) if s.kind=="cloth" else 0
         elif d.any():P=P+N*d[:,None]
@@ -103,8 +105,10 @@ class Part:
         big=max(s.h)>.8
         if k=="cloth" and big:
             f,deep=s.folds(P);side=1-abs(n[1]);v+=side*deep*(-.62*step(.25,.85,-f)+.34*step(.55,.95,f))+side*.1*(t-.4)
+        elif k=="hair" and big and s.name.startswith("braid"):   # a plait: two rows of tufts that cross
+            a=np.arctan2(P[...,0]-s.c[0],-(P[...,2]-s.c[2]));w=np.abs(np.mod(a/np.pi*2+.5,1)-.5)*2;y=t*s.long*.8+w*.6;f=y-np.floor(y);v+=-.6*step(.2,.0,f)+.3*step(.2,.5,f)*step(.95,.6,f)-.35*step(.12,.0,w)-.12*(1-t)
         elif k=="hair" and big:
-            x,i,_=s.strands(P);m=np.abs(2*x-1);v+=-.62*step(.62,.98,m)+(hsh(i,1.)-.5)*.3+.4*step(.55,.12,np.abs(x-.38)*2)*step(.35,.8,np.sin(t*5+hsh(i,2.)*2.4)*.5+.5)-.2*(1-t)
+            x,i,_=s.strands(P);m=np.abs(2*x-1);calm=1-.9*step(.68,.93,t)*(s.name in('hair','own_hair','wig'));v+=-.55*step(.7,.99,m)*calm+(hsh(i,1.)-.5)*.34*calm+.16*step(.66,.76,t)*step(.92,.82,t)*(s.name in('hair','own_hair','wig'))+.4*step(.55,.12,np.abs(x-.38)*2)*step(.35,.8,np.sin(t*5+hsh(i,2.)*2.4)*.5+.5)-.2*(1-t)
         elif k=="feather":
             a=s.round_(P);u=t*s.long;rib=np.abs(a)<.13;bar=np.sin((u+np.abs(a)*.9)*2.6);v+=-.34*step(.45,.95,bar)+.24*step(.6,1,-bar)-.3*(1-t)+.12
             if s.flat or s.r<2:v=np.where(rib,.42,v)

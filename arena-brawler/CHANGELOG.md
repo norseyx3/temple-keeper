@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.61.0 (2026-12-24 18:38 UTC): Plaits and locks
+- Hair has a smooth crown and falls in uneven locks. It used to have even grooves that met on top like a pumpkin.
+- Freya, Khione and Morana wear real plaits.
+
 ## v0.60.0 (2026-12-24 18:25 UTC): Broad shoulders
 - Arms grow out of the shoulder, taper to the wrist and hang a little away from the body. They used to hang beside the chest like separate pieces.
 - Shoulder armour, shells and sleeves, and Zeus's storm clouds, sit closer to match.
