@@ -36,6 +36,9 @@ var want := ""; var want_t := 0.0
 var cmd := {"move": Vector2.ZERO, "aim": Vector2.ZERO, "press": 0, "hold": 0, "cancel": false}
 var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0}
 var hard_t := 0.0               # since the last loss of control: a second one soon after is shorter
+var poke := Vector2.ZERO; var poke_t := 0.0   # where the last blow came from, and how fresh that is
+var hid := false                # a guest only: the host does not say where they are
+var last_via := ""              # and with which ability, as champion.slot
 var last_hit := -1              # who hurt them last
 var dmg_mul := 1.0; var heal_mul := 1.0; var speed_mul := 1.0; var drain := 0.0
 
@@ -44,13 +47,18 @@ func setup(h: String) -> void:
 	abil = {}
 	for s in SLOTS: abil[s] = d[s].duplicate(true)
 	Form.stamp(abil, h)
+	for s in SLOTS: _via(abil[s], h + "." + s)
 	max_hp = d.hp; dmg_mul = 1.0; heal_mul = 1.0; speed_mul = 1.0; drain = 0.0
 	boons = []; offer = []; energy = 0.0
 	fresh()
 
+static func _via(a: Dictionary, n: String) -> void:   # every part of an ability knows which ability it is
+	for k in a: if a[k] is Dictionary: _via(a[k], n)
+	a["via"] = n
+
 func fresh() -> void:           # the start of a round
 	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0
-	seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; hard_t = 9.0
+	seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
 	for s in SLOTS: cd[s] = 0.0
 
 func has(n: String) -> bool: return st.has(n)

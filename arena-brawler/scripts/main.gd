@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.7.0"
+const VERSION := "0.8.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -140,7 +140,7 @@ func lobby() -> void:   # who is on which side
 		var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.offset_top = -21; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 	var ru := row(12); all.add_child(ru)
 	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
-	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]]]:
+	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Friends share sight", true]]]]:
 		var at := 0; for k in x[1].size(): if x[1][k][1] == u[x[0]]: at = k
 		if hosting: ru.add_child(Look.button(x[1][at][0], func(): net.set_rule(x[0], x[1][(at + 1) % x[1].size()][1]), 19, 130))
 		else: ru.add_child(Look.label(x[1][at][0], 19, Look.DIM))
@@ -182,7 +182,7 @@ func select(practice := false) -> void:
 		foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
 		var maps := [["Any arena", ""]]
 		for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
-		foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons"))
+		foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared"))
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.button("Practice" if practice else "Fight", func(): Settings.save(); begin(pick, practice), 28, 220)); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
@@ -207,6 +207,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 
 const HOW := [
 	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
+	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match."],
 	["Aim everything", "WASD to walk, the mouse to aim. Nothing homes in for you unless it says so, so step aside and it misses you too. A leap clears everything except storms, which stand tall. Press C to take back a cast and fool someone."],
 	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. You keep energy between rounds."],
 	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
@@ -214,8 +215,8 @@ const HOW := [
 	["The closing ring", "After 75 seconds the arena closes in. Be near the middle."],
 	["Boons", "Before each round, choose one of three boons. It lasts the whole match."]]
 func how() -> void:
-	var c := blank(0.88); var p := Look.panel(28); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
-	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1], 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 860; v.add_child(l)
+	var c := blank(0.88); var p := Look.panel(28); var v := column(6); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
+	for x in HOW: v.add_child(Look.label(x[0], 21, Look.CREAM, Look.bold)); var l := Look.label(x[1], 18, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 980; v.add_child(l)
 	var b := Look.button("Back", title, 22, 160); v.add_child(b); first_focus(b); show_page(c)
 
 func your_art() -> void:
@@ -245,7 +246,7 @@ var waiting := []
 func begin(hero: String, practice := false) -> void:
 	leave(); show_page(null); pick = hero
 	var maps := MapData.ALL.keys(); var which: String = Settings.map if Settings.map in maps else maps[randi() % maps.size()]
-	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice
+	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
 	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; me = 0; var n := 1 if practice else Settings.size
 	var teams := cast_list(hero, n)
 	for h in teams[0]: brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
@@ -265,8 +266,8 @@ func choose(i: int) -> void:
 	if Net.role != Net.OFF: net.choose(i)
 	else: sim.choose(sim.bodies[me], i)
 
-func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, humans: Array) -> void:   # the same match on every computer: roster is [champion, side, name]
-	leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; me = mine
+func begin_net(roster: Array, mine: int, map: String, boons: bool, diff: int, humans: Array, shared := false) -> void:   # the same match on every computer: roster is [champion, side, name]
+	leave(); show_page(null); sim = Sim.new(map); sim.use_boons = boons; sim.shared = shared; me = mine
 	for x in roster: sim.add(x[0], x[1], x[2])
 	if Net.role == Net.HOST:
 		for b in sim.bodies:
@@ -380,6 +381,5 @@ func _hints() -> void:
 	var b := sim.bodies[me]
 	if not b.alive: return
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
-	elif sim.map.steep and sim.round_n == 1 and sim.clock < 16.0: hud.hint = "High ground: climb the steps, leap up, or drop off the edge. Shots from up there fly over the low walls."
 	elif b.energy >= 100.0: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
 	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Strike the golden orb in the middle. Whoever hits it last mends their side."

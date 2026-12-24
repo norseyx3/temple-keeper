@@ -87,9 +87,9 @@ All optional, in `art/models/`. **16 units = 1 metre.** If a prop has animations
 | File | What it is | Fits in (wide x tall x long, units) | Stands on |
 |---|---|---|---|
 | `orb.glb` | The ambrosia orb both sides fight over | 22 x 24 x 22, centre at height 16 | Feet at 0 |
-| `column.glb` | Columns in the arenas | 28 x 35 x 28 | Feet at 0 |
+| `column.glb` | Columns in the arenas. A little taller than any champion. | 28 x 53 x 28 | Feet at 0 |
 | `cup.glb` | The small healing cups | 8 x 12 x 8 | Feet at 0 |
-| `wall.glb` | One square of wall, in place of the tiles. Every arena uses it. | 32 x 20 x 32. Taller hides the champions behind it. | Feet at 0 |
+| `wall.glb` | One square of wall, in place of the tiles. Every arena uses it. | 32 x 48 x 32. One texture, so it can open up where it would hide someone you can see. | Feet at 0 |
 | `decoy.glb` | The stone likeness Wukong leaves. Without a file it is his own model in grey. | 16 x 33 x 16 | Feet at 0 |
 | `bulb.glb` | Hyacinthus' Buried Bulb | 6 x 10 x 6 | Feet at 0 |
 | `seed.glb` | Persephone's Pomegranate Seed | 5 x 8 x 5 | Feet at 0 |
@@ -208,7 +208,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Steps of Olympus | `gate_marble`, `room_statue_fill` at the rim | `zeus_floor` in the middle, `room_dormitory` where you start | `zeus_wall_side`, `zeus_wall_top` |
 | Ball Court of Xibalba | `room_prison_fill`, `rock_top_3` | `room_treasury`, `room_barracks_fill` | `orichalcum_side`, `orichalcum_top` |
 | Asphodel Ford | `room_grove_fill`, `dirt`, `dirt_2` | `room_shrine`, `room_grove` | `rock_side`, `rock_top` |
-| Terraces of Kunlun | `rock_top_3`, `dirt_2`, high ground `room_statue_fill`, steps `gate_marble` | `room_shrine`, `room_dormitory` | `rock_side`, `rock_top` |
+| Gardens of Kunlun | `rock_top_3`, `dirt_2` | `room_shrine`, `room_dormitory` | `rock_side`, `rock_top` |
 | Around them | `dirt`, `bedrock_top`, `dirt_3` | `poseidon_floor` under water | `rock_side`, `bedrock_side`, `rock_side_2` |
 
 **The game quiets these tiles during a match:** less contrast, less colour and darker, so champions stand out. Your files are not changed. To see a tile exactly as drawn, turn off **Calm arena colours** in Options.

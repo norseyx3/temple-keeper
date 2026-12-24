@@ -150,7 +150,7 @@ static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and d
 		b.vel = m.dir * a.get("speed", 16.0) * 0.5
 		if a.has("rider"):   # passengers crowd round the ferryman, and get off when the boat stops
 			b.pos = b.pos.lerp(sim.bodies[a.rider].pos + a.seat, 0.35); m.left = m.left - v if sim.bodies[a.rider].move.get("kind", "") == "dash" else 0.0
-		elif sim.map.bars(to, b.r * 0.8, sim.map.height(b.pos)): m.left = 0.0
+		elif sim.map.solid(to, b.r * 0.8): m.left = 0.0
 		else: b.pos = to; m.left -= v
 		if a.has("dmg") or a.has("fx"):
 			for t in sim.foes(b):

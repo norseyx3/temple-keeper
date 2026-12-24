@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.8.0 (2026-12-24 01:03 UTC): Eyes in front
+- Sight, as Hya asked. You see a 150 degree cone toward your cursor, and walls and columns block it. The part of the arena you can't see is dark, and foes in it are hidden: no body, no name, no health, no numbers.
+- You still notice a foe who is right beside you, the ground still shows where something is about to land, and you still hear fights you can't see. If something hits you from out of sight, a red arrow shows which way it came from.
+- Friends see for themselves. To try it the other way, "Own eyes only" on the champion page turns into "Friends share sight". A host can switch it for an online game too. When you have fallen you watch through a friend's eyes.
+- Bots play by the same rule. They only know about foes they can see, go looking where they last saw one, turn when they are struck from behind, and come to help a friend in a fight.
+- Online, the host no longer tells players where hidden foes are.
+- Walls and columns are now a little taller than the gods. They open up in a grid of holes where they would cover someone you can see.
+- Kill messages show the icon of the ability that did it, instead of "felled". The closing ring has its own icon.
+- High ground is gone, as Hya asked. Gardens of Kunlun is now a flat arena with columns, walls and ponds.
+- The top bar shows a foe's health as you last saw it.
+
 ## v0.7.0 (2026-12-24 00:07 UTC): High ground
 - A fourth arena, the Terraces of Kunlun: two raised terraces above a low middle, with a healing cup on each.
 - High ground: feet climb by the steps, leaps and blinks land up there directly, and anyone can drop off the edge. A ledge stops a dash.

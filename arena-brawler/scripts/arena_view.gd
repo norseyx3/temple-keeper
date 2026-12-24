@@ -2,7 +2,7 @@ class_name ArenaView
 extends Node3D
 ## Builds what you see of an arena from its MapData: floor, walls, water, stands full of worshippers, light.
 const T := MapData.T
-const WALL := 1.25
+const WALL := 3.0                 # a little taller than the tallest champion
 const THEMES := {
 	"olympus": {"goal": 0.15, "floor": ["gate_marble"], "ring": "room_statue_fill", "tint": Color(0.74, 0.72, 0.7), "mark": ["zeus_floor"], "home": "room_dormitory", "side": "zeus_wall_side", "top": "zeus_wall_top", "edge": "rock_side", "ground": "dirt", "sky": Color(0.42, 0.55, 0.75), "sun": Color(1, 0.95, 0.84), "amb": Color(0.7, 0.75, 0.9), "power": 1.02,
 		"crowd": [Color(0.86, 0.82, 0.72), Color(0.45, 0.55, 0.8), Color(0.8, 0.68, 0.38)]},
@@ -10,7 +10,7 @@ const THEMES := {
 		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
 	"asphodel": {"goal": 0.1, "floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
 		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
-	"kunlun": {"goal": 0.105, "floor": ["rock_top_3", "dirt_2", "rock_top_3"], "mark": ["room_shrine"], "high": ["room_statue_fill"], "steps": "gate_marble", "home": "room_dormitory", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_2", "sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
+	"kunlun": {"goal": 0.105, "floor": ["rock_top_3", "dirt_2", "rock_top_3"], "mark": ["room_shrine"], "home": "room_dormitory", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_2", "sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
 		"crowd": [Color(0.8, 0.4, 0.34), Color(0.4, 0.62, 0.52), Color(0.85, 0.75, 0.5)]},
 }
 var map: MapData
@@ -26,17 +26,16 @@ func build(m: MapData) -> void:
 		var ch := map.at(c, r)
 		if ch == " ": continue
 		var p := map.pos(c, r)
-		if ch == "#": _box(p, 0.0, WALL, th.side, th.top)
-		elif ch in MapData.UP: _quad(th.high[0], p, MapData.HIGH); _ledge(c, r, p)
-		elif MapData.STEPS.has(ch): _steps(p, MapData.STEPS[ch])
+		if ch == "#": _box(p, 0.0, WALL, th.side + ":tall", th.top + ":tall")
 		elif ch == "~": _quad("poseidon_floor", p, -0.45); _banks(c, r, p)
 		else: _quad(_floor(c, r, ch), p, 0.0)
 		if ch == "o": _column(p)
 		_edges(c, r, p)
 	for n in tools:
-		var st: SurfaceTool = tools[n]; st.generate_normals(); st.generate_tangents()
+		var st: SurfaceTool = tools[n]; var high: bool = n.ends_with(":tall"); n = n.trim_suffix(":tall"); st.generate_normals(); st.generate_tangents()
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat(n); add_child(mi)
-		if Settings.calm: mi.material_override = calm(n, 0.38, 0.6, th.goal * (0.7 if n == th.edge else 2.0)) if n in [th.side, th.top, th.edge] else calm(n, 0.3, 0.55, th.goal * (2.1 if n in th.get("high", []) else (1.6 if n == th.get("steps", "") else 1.0)))   # what is higher is lighter
+		if high: _tall(mi, calm(n, 0.38, 0.6, th.goal * 2.0) if Settings.calm else calm(n, 1.0, 1.0, 0.0))
+		elif Settings.calm: mi.material_override = calm(n, 0.38, 0.6, th.goal * (0.7 if n == th.edge else 2.0)) if n in [th.side, th.top, th.edge] else calm(n, 0.3, 0.55, th.goal)
 		elif th.has("tint") and not n in [th.side, th.top, th.edge]: mi.material_override = mat(n).duplicate(); mi.material_override.albedo_color = th.tint
 	tools.clear()
 	_water(); _ground(); _stands(); _light()
@@ -48,14 +47,25 @@ func _floor(c: int, r: int, ch: String) -> String:
 	if th.has("ring") and (map.at(c - 1, r) == " " or map.at(c + 1, r) == " "): return th.ring
 	return th.floor[absi(c * 7 + r * 13 + c * r * 3) % th.floor.size()]
 
-const CALM := "shader_type spatial; render_mode specular_disabled; uniform sampler2D tex : source_color, filter_nearest_mipmap, repeat_enable; uniform vec3 avg; uniform float keep; uniform float sat; uniform float goal;
-void fragment(){ vec3 c = mix(avg, texture(tex, UV).rgb, keep); float l = dot(c, vec3(0.21, 0.72, 0.07)); c = mix(vec3(l), c, sat); c /= max(dot(avg, vec3(0.21, 0.72, 0.07)), 0.01); ALBEDO = c * min(1.0, 1.7 / max(dot(c, vec3(0.21, 0.72, 0.07)), 0.01)) * goal; ROUGHNESS = 1.0; }"
+const CALM := "shader_type spatial; render_mode specular_disabled; uniform sampler2D tex : source_color, filter_nearest_mipmap, repeat_enable; uniform vec3 avg; uniform float keep; uniform float sat; uniform float goal; uniform vec2 grid = vec2(1.0);
+void fragment(){ CUT vec3 c = mix(avg, texture(tex, UV * grid).rgb, keep); float l = dot(c, vec3(0.21, 0.72, 0.07)); c = mix(vec3(l), c, sat); c /= max(dot(avg, vec3(0.21, 0.72, 0.07)), 0.01); ALBEDO = c * min(1.0, 1.7 / max(dot(c, vec3(0.21, 0.72, 0.07)), 0.01)) * (goal > 0.0 ? goal : dot(avg, vec3(0.21, 0.72, 0.07))); ROUGHNESS = 1.0; }"
 ## The same tile, quieter: less contrast, less colour, and every tile equally dark, so nothing on the floor competes with a champion.
-static func calm(n: String, keep: float, sat: float, goal: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new(); m.shader = Fx._shader("calm", CALM); var t: Texture2D = mat(n).albedo_texture; var im := t.get_image(); var sum := Vector3.ZERO
+static func calm(n: String, keep: float, sat: float, goal: float, own: Texture2D = null) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("calm", CALM.replace("CUT", "")); var t: Texture2D = own if own else mat(n).albedo_texture; var im := t.get_image(); var sum := Vector3.ZERO
 	if im.is_compressed(): im.decompress()
 	for y in range(0, im.get_height(), 2): for x in range(0, im.get_width(), 2): var c := im.get_pixel(x, y).srgb_to_linear(); sum += Vector3(c.r, c.g, c.b)
 	m.set_shader_parameter("tex", t); m.set_shader_parameter("avg", sum / (ceilf(im.get_height() / 2.0) * ceilf(im.get_width() / 2.0))); m.set_shader_parameter("keep", keep); m.set_shader_parameter("sat", sat); m.set_shader_parameter("goal", goal); return m
+
+## Tall things open up, in a grid of holes, where they would hide someone you can see.
+const CUT := "for (int i = 0; i < 6; i++) if (men[i].w > 0.0) { vec3 m = (VIEW_MATRIX * vec4(men[i].xyz, 1.0)).xyz; float d = length((VERTEX.xy / VERTEX.z * m.z - m.xy) * vec2(1.0, 0.8)); vec2 q = mod(floor(FRAGCOORD.xy / 2.0), 2.0); if (VERTEX.z > m.z + 0.45 && (d < 1.25 && q.x + q.y > 0.0 || d < 1.6 && q.x + q.y > 1.0)) discard; }"
+var talls: Array[ShaderMaterial] = []
+func _tall(mi: MeshInstance3D, m: ShaderMaterial) -> void:
+	var sh := mi.duplicate() as MeshInstance3D; sh.material_override = null; sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; mi.add_sibling(sh)
+	m.shader = Fx._shader("tall", CALM.replace("void", "uniform vec4 men[6];\nvoid").replace("CUT", CUT)); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; talls.append(m)
+func part(_cam: Camera3D, men: Array) -> void:
+	var l := PackedVector4Array(); for f in men.slice(0, 6): var p: Vector3 = f.global_position; l.append(Vector4(p.x, p.y + 1.1, p.z, 1.0))
+	while l.size() < 6: l.append(Vector4.ZERO)
+	for m in talls: m.set_shader_parameter("men", l)
 
 static func mat(n: String) -> StandardMaterial3D:
 	if not mats.has(n):
@@ -71,14 +81,14 @@ func _face(n: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, v := 1.0) 
 func _quad(n: String, p: Vector2, y: float) -> void:
 	var h := T * 0.5; _face(n, Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y + h))
 const SIDES := [[Vector2i(0, 1), Vector2(-1, 1), Vector2(1, 1)], [Vector2i(0, -1), Vector2(1, -1), Vector2(-1, -1)], [Vector2i(1, 0), Vector2(1, 1), Vector2(1, -1)], [Vector2i(-1, 0), Vector2(-1, -1), Vector2(-1, 1)]]
-func _wall(n: String, p: Vector2, s: Array, y0: float, y1: float) -> void:
+func _wall(n: String, p: Vector2, s: Array, y0: float, y1: float, v := 1.0) -> void:
 	var a: Vector2 = p + s[1] * T * 0.5; var b: Vector2 = p + s[2] * T * 0.5
-	_face(n, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(b.x, y0, b.y), Vector3(a.x, y0, a.y))
+	_face(n, Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(b.x, y0, b.y), Vector3(a.x, y0, a.y), v)
 func _box(p: Vector2, y0: float, y1: float, side: String, top: String) -> void:
 	var own := Art.prop("wall")
-	if own: own.position = Vector3(p.x, 0, p.y); add_child(own); return
-	_quad(top, p, y1); var c := map.cell(p)
-	for s in SIDES: if map.at(c.x + s[0].x, c.y + s[0].y) != "#": _wall(side, p, s, y0, y1)
+	if own: own.position = Vector3(p.x, 0, p.y); add_child(own); _open_up(own); return
+	_quad(top, p, y1); var c := map.cell(p); var tiles := ceilf(y1 - y0) / 2.0
+	for s in SIDES: if map.at(c.x + s[0].x, c.y + s[0].y) != "#": _wall(side, p, s, y0, y1, tiles)
 func _edges(c: int, r: int, p: Vector2) -> void:
 	for s in SIDES: if map.at(c + s[0].x, r + s[0].y) == " ": _wall(th.edge, p, s, -1.6, 0.0)
 func _banks(c: int, r: int, p: Vector2) -> void:   # the sides of a channel face inward
@@ -87,32 +97,20 @@ func _banks(c: int, r: int, p: Vector2) -> void:   # the sides of a channel face
 			var a: Vector2 = p + s[2] * T * 0.5; var b: Vector2 = p + s[1] * T * 0.5
 			_face(th.edge, Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(b.x, -0.5, b.y), Vector3(a.x, -0.5, a.y), 0.3)
 
-func _ledge(c: int, r: int, p: Vector2) -> void:   # the drop, with a pale lip so nobody misses it
-	for s in SIDES:
-		var o := map.at(c + s[0].x, r + s[0].y)
-		if o in MapData.UP: continue
-		_wall(th.side, p, s, 0.0, MapData.HIGH)
-		if MapData.STEPS.has(o) and MapData.STEPS[o] == -Vector2(s[0]): continue   # the steps arrive here
-		var along: Vector2 = (s[2] - s[1]) * 0.5; var lip := Fx.block(Vector3(absf(along.x) * T + 0.16, 0.1, absf(along.y) * T + 0.16), Color(0.4, 0.39, 0.34), Vector3(p.x + s[0].x * T * 0.5, MapData.HIGH + 0.01, p.y + s[0].y * T * 0.5)); add_child(lip)
-func _steps(p: Vector2, way: Vector2) -> void:
-	var n := 5; var h := T * 0.5; var side := way.orthogonal().abs() * h
-	for i in n:
-		var y := MapData.HIGH * (i + 0.5) / n; var a := p + way * (-h + T * i / n); var b := p + way * (-h + T * (i + 1) / n); var lo := (a - side).min(b - side); var hi := (a + side).max(b + side)
-		_face(th.steps, Vector3(lo.x, y, lo.y), Vector3(hi.x, y, lo.y), Vector3(hi.x, y, hi.y), Vector3(lo.x, y, hi.y), 0.4)
-		for s in SIDES: if Vector2(s[0]) == -way: var m := (a - way * -h); _wall(th.steps, m, s, y - MapData.HIGH / n, y)
-static func levels(m: MapData) -> Texture2D:   # the height of the ground as a picture, for marks that must lie on it
-	var k := 16; var im := Image.create(m.cols * k, m.rows * k, false, Image.FORMAT_RF)
-	for y in im.get_height(): for x in im.get_width(): im.set_pixel(x, y, Color(m.height((Vector2(x + 0.5, y + 0.5) / k - Vector2(m.cols, m.rows) * 0.5) * T) / MapData.HIGH, 0, 0))
-	return ImageTexture.create_from_image(im)
-
 func _column(p: Vector2) -> void:
 	var o := Art.prop("column")
 	if o == null:
 		o = Node3D.new()
-		for l in [[0.0, 0.3, 0.86, 8], [0.3, 1.9, 0.6, 10], [1.9, 2.2, 0.78, 8]]:
+		for l in [[0.0, 0.35, 0.86, 8], [0.35, 2.85, 0.6, 10], [2.85, 3.05, 0.72, 8], [3.05, 3.3, 0.84, 8]]:
 			var mi := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.height = l[1] - l[0]; cy.top_radius = l[2]; cy.bottom_radius = l[2] * 1.04; cy.radial_segments = l[3]; mi.mesh = cy; mi.position.y = (l[0] + l[1]) * 0.5
-			var m := mat("gate_marble").duplicate() as StandardMaterial3D; m.uv1_scale = Vector3(3, 1, 1); m.albedo_color = (Color(0.92, 0.9, 0.86) if th == THEMES.olympus else Color(0.6, 0.58, 0.66)).darkened(0.3 if Settings.calm else 0.0); mi.material_override = m; o.add_child(mi)
+			var m := calm("gate_marble", 0.7, 0.8, (0.26 if th == THEMES.olympus else 0.14) * (1.0 if Settings.calm else 1.6)); m.set_shader_parameter("grid", Vector2(3, 1)); o.add_child(mi); _tall(mi, m)
+	else: _open_up(o)
 	o.position = Vector3(p.x, 0, p.y); add_child(o)
+
+func _open_up(o: Node3D) -> void:   # drawn walls and columns part like the built-in ones
+	for mi: MeshInstance3D in o.find_children("*", "MeshInstance3D", true, false):
+		var was := mi.get_active_material(0) as BaseMaterial3D
+		if mi.mesh.get_surface_count() == 1 and was and was.albedo_texture: _tall(mi, calm("", 1.0, 1.0, 0.0, was.albedo_texture))
 
 func _water() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var any := false
@@ -121,7 +119,7 @@ func _water() -> void:
 		any = true; var p := map.pos(c, r); var h := T * 0.5; var y := -0.14
 		for v in [Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y - h), Vector3(p.x + h, y, p.y + h), Vector3(p.x - h, y, p.y + h)]: st.add_vertex(v)
 	if not any: return
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = Fx.water(Color(0.35, 0.6, 0.75), 0.55); add_child(mi)
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var m := Fx.water(Color(0.35, 0.6, 0.75), 0.55).duplicate() as Material; m.render_priority = -9; mi.material_override = m; add_child(mi)   # under the darkness of Fog
 
 func _ground() -> void:
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(160, 160); mi.mesh = q; mi.position.y = -1.6

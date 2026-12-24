@@ -160,29 +160,21 @@ static func shot(look: String) -> Node3D:
 	return Art.swap(n, "shot_" + look)
 
 # --- marks on the ground ---
-static var levels: Texture2D      # how high the ground is, for arenas with high ground; else nothing
-static var span := Vector2.ONE
-const DRAPE := "uniform sampler2D levels : filter_linear, repeat_disable; uniform vec2 span = vec2(1.0); uniform float steep = 0.0;
-void vertex(){ if (steep > 0.0) { vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; VERTEX.y += textureLod(levels, w.xz / span + 0.5, 0.0).r * steep / length(MODEL_MATRIX[1].xyz); } }
-"
-static func drape(m: ShaderMaterial) -> void:
-	if levels: m.set_shader_parameter("levels", levels); m.set_shader_parameter("span", span); m.set_shader_parameter("steep", MapData.HIGH)
-static func _flat(r: float, m: ShaderMaterial) -> MeshInstance3D:   # lies on the ground, wherever that is: keep it near y = 0
+static func _flat(r: float, m: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2.ONE * r * 2.0
-	if levels: drape(m); q.subdivide_width = clampi(int(maxf(r, 4.0) * 8.0), 4, 60); q.subdivide_depth = q.subdivide_width; mi.extra_cull_margin = 2.0
 	mi.mesh = q; mi.material_override = m; mi.position.y = 0.07; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 const DISC := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float fill = 0.22; uniform float px = 24.0;
-" + DRAPE + "void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
+void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float d = length(q); float e = 2.6 / px; float ring = step(1.0 - e * 1.6, d) * step(d, 1.0);
  float a = atan(q.y, q.x); float dash = step(0.0, sin(a * 10.0 + TIME * 0.8)); ALBEDO = col.rgb; ALPHA = max(ring * (0.55 + 0.4 * dash), step(d, 1.0) * fill) * col.a; }"
 static func feet(r: float, c: Color, foe: bool) -> MeshInstance3D:   # friends stand in a smooth ring, foes in a toothed one: shape as well as colour
 	var m := ShaderMaterial.new(); m.shader = _shader("feet", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform bool foe;
-" + DRAPE + "void fragment(){ vec2 q = (floor(UV * 30.0) + 0.5) / 30.0 * 2.0 - 1.0; float d = length(q); float a = atan(q.y, q.x); float out_ = foe ? 0.78 + 0.22 * step(0.0, sin(a * 8.0)) : 0.92; float ring = step(foe ? 0.6 : 0.7, d) * step(d, out_); ALBEDO = mix(col.rgb, vec3(0.03), step(out_, d) * step(d, out_ + 0.1)); ALPHA = max(max(ring, step(d, out_) * 0.4), step(d, out_ + 0.1) * 0.55 * step(out_, d)); }")
+void fragment(){ vec2 q = (floor(UV * 30.0) + 0.5) / 30.0 * 2.0 - 1.0; float d = length(q); float a = atan(q.y, q.x); float out_ = foe ? 0.78 + 0.22 * step(0.0, sin(a * 8.0)) : 0.92; float ring = step(foe ? 0.6 : 0.7, d) * step(d, out_); ALBEDO = mix(col.rgb, vec3(0.03), step(out_, d) * step(d, out_ + 0.1)); ALPHA = max(max(ring, step(d, out_) * 0.4), step(d, out_ + 0.1) * 0.55 * step(out_, d)); }")
 	m.set_shader_parameter("col", c); m.set_shader_parameter("foe", foe); return _flat(r, m)
 static func tell(c: Color) -> MeshInstance3D:   # a wedge, a circle or a lane that fills up as the blow comes
 	var m := ShaderMaterial.new(); m.shader = _shader("tell", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float half = 0.5; uniform float lane = 0.0; uniform float prog = 0.0;
-" + DRAPE + "void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float a = abs(atan(q.x, -q.y)); bool in_ = lane > 0.0 ? (abs(q.x) < lane && q.y < 0.0 && q.y > -1.0) : (d < 1.0 && a < half); float k = lane > 0.0 ? -q.y : d; if (!in_) discard;
+void fragment(){ vec2 q = (floor(UV * 72.0) + 0.5) / 72.0 * 2.0 - 1.0; float d = length(q); float a = abs(atan(q.x, -q.y)); bool in_ = lane > 0.0 ? (abs(q.x) < lane && q.y < 0.0 && q.y > -1.0) : (d < 1.0 && a < half); float k = lane > 0.0 ? -q.y : d; if (!in_) discard;
  float edge = max(step(0.955, k), lane > 0.0 ? step(lane * 0.8, abs(q.x)) : (half < 3.0 ? step(half - 0.05 / max(d, 0.1), a) : 0.0)); ALBEDO = col.rgb; ALPHA = max(edge * 0.95, 0.2 + 0.28 * step(k, prog)); }")
 	m.set_shader_parameter("col", c); var n := _flat(1.0, m); n.visible = false; return n
 static var rims := {}
@@ -219,7 +211,7 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 static var no_ring := false       # while something that is not round goes off
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off or no_ring: return
-	var n := disc(r, c); m.add_child(n); n.global_position = Vector3(at.x, 0.2, at.z); n.scale = Vector3.ONE * 0.15
+	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
 	_fade(n, 0.45, Vector3.ONE)
 	var mm: ShaderMaterial = n.material_override
 	n.create_tween().tween_method(func(a): mm.set_shader_parameter("col", Color(c, a)), 1.0, 0.0, 0.45).set_ease(Tween.EASE_IN)
@@ -369,7 +361,7 @@ float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3
 "   # the same outlines as form.gd, one metre being `rad`
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
-" + DRAPE + SHAPE + "void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
+" + SHAPE + "void fragment(){ vec2 q = (floor(UV * px) + 0.5) / px * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
  float teeth = shape < 2 ? step(0.55, sin(a * 24.0)) * step(-e * 4.0, s) * in_ : 0.0; float grow = step(d, prog); float lip = step(prog - e * 1.6 / deep(), d) * grow * step(prog, 0.999);
  ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.2 + lip * 0.6 + in_ * 0.1 + (foe ? 0.2 * in_ * step(0.5, fract((q.x + q.y) * px * 0.045)) : 0.0), 0.0, 1.0) * col.a * strong; }"
 static func shaped(m: ShaderMaterial, a: Dictionary, rad: float) -> void:

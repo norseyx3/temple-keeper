@@ -21,7 +21,7 @@ static var role := OFF
 var main: Node
 var sim: Sim
 var people := {}                       # peer id -> {name, team, hero}
-var rules := {"size": 3, "diff": 1, "map": "", "boons": true}
+var rules := {"size": 3, "diff": 1, "map": "", "boons": true, "shared": false}
 var running := false                   # is the host in a match?
 var tick := 0
 # host side
@@ -168,8 +168,8 @@ func start() -> void:   # host only
 			var h: String = pool.pick_random(); used.append(h); roster.append([h, t, Heroes.DATA[h].name])
 	var maps := MapData.ALL.keys(); var map: String = rules.map if rules.map in maps else maps.pick_random()
 	running = true
-	main.begin_net(roster, seats[1], map, rules.boons, rules.diff, seats.values())
-	for p in seats: if p != 1: go.rpc_id(p, roster, seats[p], map, [])
+	main.begin_net(roster, seats[1], map, rules.boons, rules.diff, seats.values(), rules.shared)
+	for p in seats: if p != 1: go.rpc_id(p, roster, seats[p], map, [], rules.shared)
 	_tell_lobby()
 
 func enter() -> void: want_in.rpc_id(1)
@@ -182,13 +182,13 @@ func want_in() -> void:   # joining a match already under way: take over a bot
 	free.sort_custom(func(a, _b): return a.team == people[id].team)
 	var b: Body = free[0]; seats[id] = b.id; b.human = true; b.name = people[id].name; _fresh_seat(id)
 	main.brains = main.brains.filter(func(x): return x.b != b)
-	go.rpc_id(id, sim.bodies.map(func(o): return [o.hero, o.team, o.name]), b.id, sim.map.id, sim.bodies.map(func(o): return o.boons))
+	go.rpc_id(id, sim.bodies.map(func(o): return [o.hero, o.team, o.name]), b.id, sim.map.id, sim.bodies.map(func(o): return o.boons), sim.shared)
 	for p in seats: if p != 1: happened.rpc_id(p, tick, var_to_bytes([["who", b.id, b.name]]))
 	_note("%s joins the fight as %s" % [b.name, b.d.name])
 
 @rpc("authority", "call_remote", "reliable")
-func go(roster: Array, mine: int, map: String, boons: Array) -> void:
-	main.begin_net(roster, mine, map, true, 1, [])
+func go(roster: Array, mine: int, map: String, boons: Array, shared: bool) -> void:
+	main.begin_net(roster, mine, map, true, 1, [], shared)
 	for i in boons.size(): for n in boons[i]: _boon(sim.bodies[i], n)
 
 func attach(s: Sim, mine: int) -> void:
@@ -221,7 +221,7 @@ func host_after() -> void:
 		elif e[0] in ["snd", "fx", "num", "swing"] and loose.size() < 160: loose.append(e)
 	for b in sim.bodies: while had[b.id] < b.boons.size(): sure.append(["boon", b.id, b.boons[had[b.id]]]); had[b.id] += 1
 	if seats.size() < 2: loose.clear(); return
-	if sure: var pack := var_to_bytes(sure); for p in seats: if p != 1: happened.rpc_id(p, tick, pack)
+	if sure: for p in seats: if p != 1: var l := _for(p, sure); if l: happened.rpc_id(p, tick, var_to_bytes(l))
 	if sim.state == Sim.BOON:
 		for p in seats:
 			var b := sim.bodies[seats[p]]
@@ -234,10 +234,11 @@ func host_after() -> void:
 		few.append(e); size += n
 	if few: _show(few)
 	loose.clear()
-	var all := _snap()
-	for p in seats: if p != 1: snap.rpc_id(p, all, _own(sim.bodies[seats[p]], ack[p]))
+	for p in seats: if p != 1: snap.rpc_id(p, _snap(sim.bodies[seats[p]]), _own(sim.bodies[seats[p]], ack[p]))
 	if tick % 40 == 0: _show([["tally", _tallies()]])
-func _show(few: Array) -> void: var b := var_to_bytes(few); for p in seats: if p != 1: shown.rpc_id(p, tick, b)
+const WIDE := 0.45                     # guests are told a little more than they see, or foes would pop up late when they turn
+func _for(p: int, l: Array) -> Array: return l.map(func(e): return sim.noticed(sim.bodies[seats[p]], e, WIDE)).filter(func(e): return e != null)
+func _show(few: Array) -> void: for p in seats: if p != 1: var l := _for(p, few); if l: shown.rpc_id(p, tick, var_to_bytes(l))
 func _tallies() -> Array: return sim.bodies.map(func(b): return b.tally.values())
 
 static func _put2(s: StreamPeerBuffer, v: Vector2) -> void: s.put_half(v.x); s.put_half(v.y)
@@ -265,20 +266,23 @@ func _get_body(s: StreamPeerBuffer) -> Dictionary:
 	for i in STATUS.size(): if mask & (1 << i): o.st[STATUS[i]] = {"t": s.get_half(), "p": s.get_half(), "all": s.get_half(), "by": s.get_u8(), "at": _get2(s)}
 	return o
 
-func _snap() -> PackedByteArray:
+func _snap(who: Body) -> PackedByteArray:   # what this one may know: foes out of sight are left out
 	var s := StreamPeerBuffer.new()
 	s.put_u32(tick); s.put_u8(sim.state); s.put_float(sim.clock); s.put_u8(sim.round_n); s.put_u8(sim.score[0]); s.put_u8(sim.score[1]); s.put_half(sim.ring); s.put_half(sim.orb.hp); s.put_half(sim.orb.t)
 	for c in sim.cups: s.put_half(c.t)
-	for b in sim.bodies: _put_body(s, b)
-	var l := sim.shots.slice(0, 60); s.put_u8(l.size())
+	for b in sim.bodies:
+		var on := sim.shown(who, b, WIDE); s.put_u8(int(on))
+		if on: _put_body(s, b)
+		else: s.put_u8(int(b.alive))
+	var l := sim.shots.filter(func(x): return x.team == who.team or sim.lit(who, x.pos, 0.6, WIDE)).slice(0, 60); s.put_u8(l.size())
 	for x in l: s.put_u32(x.id); s.put_u8(maxi(0, Art.SHOTS.find(x.look))); _put2(s, x.pos); s.put_half(x.dir.angle()); s.put_u8(x.team); s.put_half(x.rad)
-	var g := sim.zones.slice(0, 40); s.put_u8(g.size())
+	var g := sim.zones.filter(func(z): return not sim.secret(who, z) or sim.lit(who, z.pos, 0.6, WIDE)).slice(0, 40); s.put_u8(g.size())
 	for z in g: s.put_u32(z.id); s.put_u8(z.by); s.put_u8(z.team); _put2(s, z.pos); s.put_half(z.rad); s.put_half(z.delay); s.put_half(z.wait); s.put_half(z.side.angle()); s.put_u8(maxi(0, INK.find(z.a.get("look", "")))); s.put_u8(int(z.a.get("trap", false)) | int(z.a.get("seed", false)) << 1); s.put_u16(z.a.get("n", 0))
 	return s.data_array
 func _own(b: Body, last: int) -> PackedByteArray:
 	var s := StreamPeerBuffer.new(); s.put_u32(last)
 	for x in Body.SLOTS: s.put_half(b.cd[x])
-	s.put_u8(int(b.seed_at != Vector2.INF))
+	s.put_u8(int(b.seed_at != Vector2.INF)); s.put_half((b.poke - b.pos).angle()); s.put_half(b.poke_t)
 	return s.data_array
 
 @rpc("any_peer", "call_remote", "unreliable", 3)
@@ -315,7 +319,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	if sim == null: return
 	var s := StreamPeerBuffer.new(); s.data_array = b; var o := {"tick": s.get_u32(), "state": s.get_u8(), "clock": s.get_float(), "round": s.get_u8(), "score": [s.get_u8(), s.get_u8()], "ring": s.get_half(), "orb": s.get_half(), "orb_t": s.get_half(), "cups": [], "bodies": [], "shots": {}, "zones": {}}
 	for c in sim.cups: o.cups.append(s.get_half())
-	for x in sim.bodies: o.bodies.append(_get_body(s))
+	for x in sim.bodies: o.bodies.append(_get_body(s) if s.get_u8() else {"hid": true, "alive": s.get_u8() > 0})
 	for i in s.get_u8():
 		var id := s.get_u32(); var look: String = Art.SHOTS[s.get_u8()]; var pos := _get2(s)
 		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
@@ -328,7 +332,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	if snaps.size() > 20: snaps.pop_front()
 	s = StreamPeerBuffer.new(); s.data_array = mine; own = {"ack": s.get_u32(), "cd": {}, "body": o.bodies[me], "state": o.state}
 	for x in Body.SLOTS: own.cd[x] = s.get_half()
-	own["seed"] = s.get_u8() > 0
+	own["seed"] = s.get_u8() > 0; own["poke"] = s.get_half(); own["poke_t"] = s.get_half()
 
 func guest_tick() -> void:   # in place of the rules
 	sim.time += Sim.DT; seq += 1
@@ -355,7 +359,7 @@ func _settle(b: Body) -> void:   # start from what the host says, and walk again
 	for k in ["pos", "vel", "hp", "cap", "max_hp", "energy", "alive", "cast", "move", "st"]: b.set(k, o[k])
 	if o.move or b.helpless(): b.face = o.face
 	for x in Body.SLOTS: b.cd[x] = own.cd[x]
-	b.seed_at = b.pos if own.seed else Vector2.INF
+	b.seed_at = b.pos if own.seed else Vector2.INF; b.poke = b.pos + Vector2.from_angle(own.poke) * 6.0; b.poke_t = own.poke_t
 	while past and past[0][0] <= own.ack: past.pop_front()
 	var now: Dictionary = b.cmd.duplicate(); own = {}
 	for x in past.slice(0, -1): b.cmd.move = x[1]; b.cmd.aim = x[2]; sim.guess(b, Sim.DT)
@@ -376,15 +380,22 @@ func _others() -> void:   # everyone else, a moment late
 	if a.tick != shown_at:
 		shown_at = a.tick; sim.state = a.state; sim.clock = a.clock; sim.round_n = a.round; sim.score = a.score; sim.ring = a.ring; sim.orb.hp = a.orb; sim.orb.t = a.orb_t
 		for i in sim.cups.size(): sim.cups[i].t = a.cups[i]
-		for o in sim.bodies: if o.id != me: for f in ["face", "vel", "hp", "cap", "max_hp", "energy", "alive", "cast", "move", "st"]: o.set(f, a.bodies[o.id][f])
-		for x in sim.shots: if not a.shots.has(x.id): sim.ev.append(["pop", x.id, x.pos])
+		for o in sim.bodies:
+			if o.id == me: continue
+			var x: Dictionary = a.bodies[o.id]
+			if x.has("hid"): o.alive = x.alive; o.cast = {}; continue
+			for f in ["face", "vel", "hp", "cap", "max_hp", "energy", "alive", "cast", "move", "st"]: o.set(f, x[f])
+		for x in sim.shots: if not a.shots.has(x.id): sim.ev.append(["pop" if x.team == sim.bodies[me].team or sim.lit(sim.bodies[me], x.pos) else "quit", x.id, x.pos])
 		var were := {}; for x in sim.shots: were[x.id] = x.pos
 		sim.shots = a.shots.values(); for x in sim.shots: x["at"] = x.pos; x.pos = were.get(x.id, x.pos)
 		for x in sim.zones: if not a.zones.has(x.id): sim.ev.append(["gone", x.id])
 		sim.zones = a.zones.values()
 	for o in sim.bodies:
 		if o.id == me: continue
-		var p: Vector2 = a.bodies[o.id].pos; var q: Vector2 = z.bodies[o.id].pos; o.was = o.pos; o.pos = q if p.distance_to(q) > 2.5 else p.lerp(q, k)
+		var pa = a.bodies[o.id].get("pos"); var pz = z.bodies[o.id].get("pos"); var first := o.hid; o.hid = pa == null
+		if pa == null and pz == null: continue
+		var p: Vector2 = pa if pa != null else pz; var q: Vector2 = pz if pz != null else pa; o.was = o.pos; o.pos = q if p.distance_to(q) > 2.5 else p.lerp(q, k)
+		if first: o.was = o.pos
 		if o.was.distance_to(o.pos) > 2.5: o.was = o.pos
 	for x in sim.shots: x.was = x.pos; x.pos = x.at.lerp(z.shots[x.id].pos, k) if z.shots.has(x.id) else x.at
 

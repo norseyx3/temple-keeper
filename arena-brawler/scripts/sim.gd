@@ -25,6 +25,7 @@ var next_id := 1
 var rng := RandomNumberGenerator.new()
 var practice := false
 var use_boons := true
+var shared := false             # friends see for each other
 var time := 0.0
 var time_round := 0.0           # how long the last round lasted
 
@@ -72,6 +73,38 @@ func foes(b: Body) -> Array[Body]:
 	return bodies.filter(func(o): return o.team != b.team and o.alive)
 func friends(b: Body) -> Array[Body]:
 	return bodies.filter(func(o): return o.team == b.team and o.alive)
+
+# ------------------------------------------------------------------ who sees whom
+const CONE := deg_to_rad(150.0)  # eyes face the way you aim
+const NEAR := 1.8                # and you notice whoever is right beside you
+func eyes(b: Body) -> Array[Body]:   # whose eyes b looks through: the fallen watch through a friend
+	var l := friends(b)
+	return l if shared or l.is_empty() else ([b] as Array[Body] if b.alive else [l[0]] as Array[Body])
+func _sees(e: Body, p: Vector2, r: float, more: float) -> bool:   # more: a wider look for guests, whose own screen decides in the end
+	var v := p - e.pos; var d := v.length()
+	if d > NEAR + r + more * 5.0 and absf(e.face.angle_to(v)) > CONE * 0.5 + more + asin(minf(1.0, r / d)): return false
+	if map.sight(e.pos, p): return true
+	var o := v.orthogonal().normalized() * r
+	if r > 0.0 and (map.sight(e.pos, p + o) or map.sight(e.pos, p - o)): return true
+	return more > 0.0 and (map.sight(e.pos + e.vel * 0.25, p + o) or map.sight(e.pos + e.vel * 0.25, p - o))
+func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
+	for e in eyes(b): if _sees(e, p, r, more): return true
+	return false
+func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or lit(b, o.pos, o.r * 0.8, more)
+## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova"]
+func noticed(b: Body, e: Array, more := 0.0):
+	match e[0]:
+		"cast", "swing", "num": return e if shown(b, bodies[e[1]], more) else null
+		"loose": return e if e[2] == "f" or shown(b, bodies[e[1]], more) else null
+		"snd": return e if lit(b, e[2], 1.0, more) else ["snd", e[1], (Vector2(e[2]) / 3.0).round() * 3.0]
+		"fx":
+			if e[1] in LANDS or lit(b, e[2], 0.3, more) or friends(b).any(func(f): return f.pos.distance_to(e[2]) < 1.2): return e
+			if e[1] in ["beam", "zap"] and lit(b, e[3][0] if e[3] is Array else e[3], 0.3, more): return e
+			return null
+	return e
+## Foes' things that stand there, rather than ground that hurts: only seen by looking.
+func secret(b: Body, z: Dictionary) -> bool: return z.team != b.team and z.a.get("look", "") in ["decoy", "turret", "nest", "blade"]
 
 # ------------------------------------------------------------------ one tick
 func step() -> void:
@@ -128,7 +161,7 @@ func _ring(dt: float) -> void:   # late in a round the waters rise and leave eve
 	if clock - dt < CLOSE_AT: ev.append(["closing"])
 	ring = maxf(2.5, lerpf(map.reach, 2.5, (clock - CLOSE_AT) / 25.0))
 	for b in bodies:
-		if b.alive and b.pos.distance_to(map.orb) > ring: hurt(b, dt * (12.0 + (clock - CLOSE_AT) * 0.6), null, "ring")
+		if b.alive and b.pos.distance_to(map.orb) > ring: b.last_via = "ring"; hurt(b, dt * (12.0 + (clock - CLOSE_AT) * 0.6), null, "ring")
 
 func _orb(dt: float) -> void:
 	if orb.hp <= 0.0:
@@ -152,7 +185,7 @@ func hit_orb(by: Body, dmg: float) -> void:
 
 # ------------------------------------------------------------------ a champion's tick
 func _body(b: Body, dt: float) -> void:
-	b.hard_t += dt
+	b.hard_t += dt; b.poke_t -= dt
 	for s in Body.SLOTS: b.cd[s] = maxf(0.0, b.cd[s] - dt)
 	for n in b.st.keys():
 		if not b.st.has(n): continue
@@ -160,7 +193,7 @@ func _body(b: Body, dt: float) -> void:
 		x.t -= dt
 		if n in ["burn", "rot", "venom", "bleed"]:
 			var by: Body = bodies[x.by]
-			hurt(b, x.p * dt, by, n)
+			b.last_via = x.get("via", ""); hurt(b, x.p * dt, by, n)
 			if n == "rot":
 				for o in friends(by): if o.pos.distance_to(by.pos) < 7.0: heal(o, x.p * dt * 0.5, by)
 		elif n == "regen": heal(b, x.p * dt, bodies[x.by])
@@ -205,7 +238,7 @@ func _walk(b: Body, dt: float) -> void:
 		if v: b.face = v.normalized()
 	if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
 	b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
-	b.pos = map.slide(b.pos + b.vel * dt, b.r, map.height(b.pos))
+	b.pos = map.slide(b.pos + b.vel * dt, b.r)
 
 ## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
 func guess(b: Body, dt: float) -> void:
@@ -217,7 +250,7 @@ func guess(b: Body, dt: float) -> void:
 	var m := b.move
 	if m.kind == "dash":
 		var to: Vector2 = b.pos + m.dir * m.a.speed * dt; b.vel = m.dir * m.a.speed * 0.5; m.left -= m.a.speed * dt
-		if map.bars(to, b.r * 0.8, map.height(b.pos)): m.left = 0.0
+		if map.solid(to, b.r * 0.8): m.left = 0.0
 		else: b.pos = to
 		if m.left <= 0.0: b.move = {}; b.pos = map.spot(b.pos, b.r)
 	else:
@@ -257,8 +290,8 @@ func _apart() -> void:
 			var v := b.pos - a.pos; var gap := a.r + b.r - v.length()
 			if gap <= 0.0: continue
 			var n := v.normalized() if v.length() > 0.01 else Vector2.RIGHT
-			a.pos = map.slide(a.pos - n * gap * 0.5, a.r, map.height(a.pos)); b.pos = map.slide(b.pos + n * gap * 0.5, b.r, map.height(b.pos))
-		if orb.hp > 0.0 and a.pos.distance_to(orb.pos) < a.r + 0.7 and not a.move: a.pos = map.slide(orb.pos + (a.pos - orb.pos).normalized() * (a.r + 0.7), a.r, map.height(a.pos))
+			a.pos = map.slide(a.pos - n * gap * 0.5, a.r); b.pos = map.slide(b.pos + n * gap * 0.5, b.r)
+		if orb.hp > 0.0 and a.pos.distance_to(orb.pos) < a.r + 0.7 and not a.move: a.pos = map.slide(orb.pos + (a.pos - orb.pos).normalized() * (a.r + 0.7), a.r)
 
 # ------------------------------------------------------------------ hurting and healing
 func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Vector2.ZERO) -> void:
@@ -299,6 +332,7 @@ func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall
 	t.cap = clampf(minf(t.cap, t.hp + RECOVER), 0.0, t.max_hp); t.tally.taken += dmg
 	if kind == "": t.st.erase("sleep")
 	if src and src != t: src.tally.dmg += dmg; t.last_hit = src.id
+	if src and src.team != t.team and kind == "": t.poke = t.pos - from.normalized() * 6.0 if from else src.pos; t.poke_t = 1.2
 	if src and kind == "" and src.drain > 0.0: heal(src, dmg * src.drain, src)
 	ev.append(["num", t.id, dmg, kind if kind else "hit"])
 	if t.hp <= 0.0: _fall(t)
@@ -317,7 +351,7 @@ func _fall(t: Body) -> void:
 	t.alive = false; t.hp = 0.0; t.cast = {}; t.move = {}; t.stream = {}; t.st = {}; t.tally.falls += 1; t.vel = Vector2.ZERO
 	if practice: t.rest = 2.0
 	if t.last_hit >= 0: bodies[t.last_hit].tally.kills += 1
-	ev.append(["fall", t.id, t.last_hit]); snd("death", t.pos)
+	ev.append(["fall", t.id, t.last_hit, t.last_via]); snd("death", t.pos)
 	for o in bodies: if o.alive and o.team == t.team and o.d.get("pair", "") == t.hero: for x in o.d.get("pair_fall", []): status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, o); say("burst", o.pos, o.d.color)
 	if t.d.has("on_fall"): Kits.go(self, t, "", t.d.on_fall)
 
@@ -341,10 +375,11 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	var dmg: float = a.get("dmg", 0.0) * mul
 	if melee and src.has("ambush"): dmg += src.amount("ambush"); src.st.erase("ambush"); say("burst", t.pos, Color(0.7, 0.4, 1))
 	if a.has("back") and dir.dot(t.face) > 0.35: dmg += a.back
+	if dmg > 0.0: t.last_via = a.get("via", "")
 	var did_dmg := hurt(t, dmg, src, "", dir, tall)
 	if dmg > 0.0 and did_dmg <= 0.0: return false
 	if not a.get("quiet", false): say("hit", t.pos, [dir, dmg]); snd("hit_big" if dmg >= 20 else "hit", t.pos)
-	for x in a.get("fx", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src, t.pos)
+	for x in a.get("fx", []): status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src, t.pos); if t.st.has(x[0]): t.st[x[0]]["via"] = a.get("via", "")
 	if t.alive and not t.has("steady") and not tall:
 		if a.get("push", 0.0) > 0.0: shove(t, dir * a.push)
 		if a.get("pull", 0.0) > 0.0: var v := src.pos - t.pos; shove(t, v.normalized() * minf(a.pull, maxf(0.0, v.length() - 1.3)))
@@ -363,7 +398,7 @@ func shove(t: Body, by: Vector2) -> void:   # carry someone this far in a third 
 func shot(b: Body, a: Dictionary, dir: Vector2, from := Vector2.INF, target := -1) -> Dictionary:
 	var s := {"id": next_id, "team": b.team, "by": b.id, "pos": from if from != Vector2.INF else b.pos + dir * 0.5, "was": b.pos, "dir": dir, "a": a, "rad": a.get("rad", 0.3), "left": a.get("range", 9.0), "mul": 1.0,
 		"hit": [], "bounce": a.get("bounce", 0), "home": false, "target": target, "orb": false, "look": a.get("look", "orb")}
-	s.was = s.pos; s["high"] = map.height(b.pos) > 0.5; next_id += 1; shots.append(s); return s
+	s.was = s.pos; next_id += 1; shots.append(s); return s
 
 func _shots(dt: float) -> void:
 	var i := 0
@@ -390,10 +425,10 @@ func _fly(s: Dictionary, dt: float) -> bool:
 		if best: s.dir = s.dir.slerp((best.pos - s.pos).normalized(), minf(1.0, dt * a.homing)).normalized()
 	var to: Vector2 = s.pos + s.dir * v
 	if not a.get("ghostly", false) and not s.home and s.target < 0:
-		if map.solid(to, minf(s.rad, 0.25), s.high):
+		if map.solid(to, minf(s.rad, 0.25)):
 			if s.bounce > 0:
 				s.bounce -= 1; s.mul *= 1.4; s.hit.clear(); snd("discus", s.pos)
-				var nx := map.solid(Vector2(to.x, s.pos.y), 0.2, s.high); var ny := map.solid(Vector2(s.pos.x, to.y), 0.2, s.high)
+				var nx := map.solid(Vector2(to.x, s.pos.y), 0.2); var ny := map.solid(Vector2(s.pos.x, to.y), 0.2)
 				if nx or not ny: s.dir.x = -s.dir.x
 				if ny or not nx: s.dir.y = -s.dir.y
 				to = s.pos + s.dir * v
@@ -463,7 +498,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 				say("petals", z.pos, src.d.color); snd("bloom", z.pos); touch(src, t, a, (t.pos - z.pos).normalized()); return false
 		return true
 	if a.has("suck"):
-		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r, map.height(t.pos))
+		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r)
 	z.tick -= dt
 	if z.tick > 0.0: return true
 	z.tick += a.get("every", 0.5)

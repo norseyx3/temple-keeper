@@ -93,6 +93,7 @@ const ART := {
 	"hound": "1.1...1.1|111...111|1111.1111|.1111111.|.1.111.1.|.1111111.|..11111..|..1.1.1..|...111...",
 	"hun_batz_alt": ".111.....|1...1..1.|1.1..1..1|1..1..1.1|1...1.1.1|1..1..1.1|1.1..1..1|1...1..1.|.111.....",
 	"hun_batz_shift": "1........|.1.......|..1......|...1..1..|....11...|....111..|...1.111.|..1...11.|.......1.",
+	"tide": "111...111|1.......1|1..111..1|...1.1...|..11111..|...1.1...|1..111..1|1.......1|111...111",
 	"hunt": "...111...|..1.1.1..|.1..1..1.|1.......1|111...111|1.......1|.1..1..1.|..1.1.1..|...111...",
 	"lyre": "11.....11|1.1.1.1.1|..1.1.1..|.11.1.11.|.1..1..1.|.11.1.11.|..11111..|...111...|.........",
 	"medusa_alt": ".........|..11111..|.1.....1.|1..111..1|1..1.1..1|1..111..1|.1.....1.|..11111..|.........",
@@ -186,8 +187,10 @@ const ART := {
 static func draw(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: float, c: Color) -> void:
 	var t := Art.tex("icons", hero + "_" + slot)
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, c.a) if c.get_luminance() > 0.5 else c); return
+	glyph(ci, Heroes.DATA[hero][slot].icon, at, r, c)
+static func glyph(ci: CanvasItem, n: String, at: Vector2, r: float, c: Color) -> void:
 	var s := r * 2.0 / 9.0; var y := 0
-	for row in String(ART[Heroes.DATA[hero][slot].icon]).split("|"):
+	for row in String(ART[n]).split("|"):
 		for x in row.length():
 			if row[x] == "1": ci.draw_rect(Rect2(at + Vector2(x * s - r, y * s - r), Vector2(s + 0.5, s + 0.5)), c)
 		y += 1

@@ -6,6 +6,10 @@ var sim: Sim
 var skill := 1                   # 0 gentle, 1 fair, 2 fierce
 var think := 0.0
 var target: Body
+var spotted: Array[Body] = []       # the foes in sight: it knows no more than a person would
+var mind := {}                   # id -> [where they were last seen, when]
+var trail := Vector2.INF         # where to go looking
+var roam := Vector2.INF
 var walk := Vector2.ZERO
 var side := 1.0
 var side_t := 0.0
@@ -25,12 +29,31 @@ func tick(dt: float) -> void:
 	if side_t <= 0.0: side = -side if sim.rng.randf() < 0.7 else side; side_t = sim.rng.randf_range(0.5, 1.4)
 	if think <= 0.0:
 		think = REACT[skill] * sim.rng.randf_range(0.7, 1.3)
-		_pick(); _walk()
+		_look(); _pick(); _walk()
 		err = Vector2.from_angle(sim.rng.randf() * TAU) * sim.rng.randf() * MISS[skill]
 		if sim.state == Sim.FIGHT: _act()
 	b.cmd.move = walk
 	if target and target.alive: _point(b.cast.get("slot", "m1"))
-	elif sim.orb.hp > 0.0: b.cmd.aim = sim.orb.pos
+	elif sim.state == Sim.READY: b.cmd.aim = sim.map.orb
+	elif b.poke_t > 0.0: b.cmd.aim = b.poke                                  # struck from out of sight: turn to it
+	elif b.cast or int(b.cmd.press): pass
+	elif trail != Vector2.INF and b.pos.distance_to(trail) > 1.0: b.cmd.aim = trail
+	else: b.cmd.aim = b.pos + (walk if walk else b.face).rotated(sin(sim.time * 2.3 + b.id * 1.7) * 1.1) * 6.0   # look about while walking
+
+func _look() -> void:
+	spotted.assign(sim.foes(b).filter(func(o): return sim.shown(b, o) and not (o.has("hide") and o.pos.distance_to(b.pos) > 2.5)))
+	for o in spotted: mind[o.id] = [o.pos + o.vel * 0.5, sim.time]
+	trail = Vector2.INF; var best := 1e9
+	for id in mind.keys():
+		var o := sim.bodies[id]; var m: Array = mind[id]
+		if not o.alive or sim.time - m[1] > 6.0 or m[1] > sim.time or (not o in spotted and sim.lit(b, m[0])): mind.erase(id); continue
+		if m[0].distance_to(b.pos) < best: best = m[0].distance_to(b.pos); trail = m[0]
+	if trail == Vector2.INF and b.poke_t > 0.0: trail = b.poke
+	if trail == Vector2.INF:   # go and help a friend who is in it
+		for f in sim.friends(b): if f != b and (f.cast or f.poke_t > 0.0) and f.pos.distance_to(b.pos) > 5.0: trail = f.pos + f.face * 2.5
+	if trail != Vector2.INF: roam = Vector2.INF
+	if roam == Vector2.INF or b.pos.distance_to(roam) < 2.0:
+		var l: Array = sim.map.cups + ([sim.map.orb] as Array[Vector2]); l.append(sim.map.spawns[1 - b.team][0]); l.append(sim.map.spawns[1 - b.team][-1]); roam = l[sim.rng.randi() % l.size()]
 
 func _point(slot: String) -> void:
 	if aim_at != Vector2.ZERO and slot != "m1": b.cmd.aim = aim_at; return
@@ -45,8 +68,7 @@ func _lead(t: Body, a: Dictionary) -> Vector2:
 
 func _pick() -> void:
 	var best: Body = null; var score := 1e9
-	for o in sim.foes(b):
-		if o.has("hide") and o.pos.distance_to(b.pos) > 2.5: continue
+	for o in spotted:
 		var s := o.pos.distance_to(b.pos) + o.hp * 0.025 + (0.0 if sim.map.clear(b.pos, o.pos) else 4.0) + (6.0 if o.untouchable() else 0.0) + (3.0 if o.has("counter") else 0.0) - (1.5 if o == target else 0.0)
 		if o.d.role == "Support": s -= 1.0
 		if s < score: score = s; best = o
@@ -61,7 +83,7 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 		if Form.out(z.a, z.rad, z.side, v) < b.r + 0.3:
 			var way := Form.away(z.a, z.rad, z.side, v); out += (way if way else Vector2.RIGHT.rotated(b.id)) * 2.0
 	for s in sim.shots:
-		if s.team == b.team or s.a.get("dmg", 0.0) <= 0.0: continue
+		if s.team == b.team or s.a.get("dmg", 0.0) <= 0.0 or not sim.lit(b, s.pos, 0.4): continue
 		var v: Vector2 = b.pos - s.pos; var ahead: float = v.dot(s.dir)
 		if ahead < 0.0 or ahead > s.a.speed * 0.55: continue
 		var off: Vector2 = v - s.dir * ahead
@@ -93,11 +115,14 @@ func _walk() -> void:
 			if sim.orb.hp > 0.0 and d > 4.0 and b.pos.distance_to(sim.orb.pos) < 7.0 and b.d.role == "Melee" and hurt > 0.4: go = map.toward(b.pos, sim.orb.pos)
 			if b.d.role == "Support":   # stay by friends
 				for f in sim.friends(b): if f != b and f.pos.distance_to(b.pos) > 8.0: go += (f.pos - b.pos).normalized() * 0.7
+		elif trail != Vector2.INF and hurt > 0.25: go = map.toward(b.pos, trail)
 		elif sim.orb.hp > 0.0: go = map.toward(b.pos, sim.orb.pos)
+		elif hurt < 0.4 and b.d.role != "Support": go = Vector2.ZERO
+		else: go = map.toward(b.pos, roam)
 	walk = (go + out).limit_length(1.0)
-	if walk and map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8, map.height(b.pos)):   # slide along what is in the way
+	if walk and map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8):   # slide along what is in the way
 		for a in [0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
-			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8, map.height(b.pos)): walk = walk.rotated(a); break
+			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8): walk = walk.rotated(a); break
 
 func _away(v: Vector2) -> Vector2:   # backwards, but toward the middle rather than into a corner
 	var back := -v.normalized()
@@ -117,7 +142,7 @@ func _act() -> void:
 	var seen := target != null and sim.map.clear(b.pos, target.pos)
 	var safe := target != null and not target.untouchable() and not target.has("aegis") and not target.has("block")
 	var close := 0
-	for o in sim.foes(b): if o.pos.distance_to(b.pos) < 3.0: close += 1
+	for o in spotted: if o.pos.distance_to(b.pos) < 3.0: close += 1
 	var order := ["f", "ex1", "ex2", "r", "e", "m2", "q", "space"]
 	if skill == 0: order.shuffle()
 	for s: String in order:
@@ -155,7 +180,7 @@ func _act() -> void:
 				if (close > 0 or _incoming()) and hurt > 8.0 and sim.rng.randf() < 0.6: _press(s); return
 			"harvest":
 				var n := 0
-				for o in sim.foes(b): if o.has("rot") and o.st.rot.t < 2.2 and o.pos.distance_to(b.pos) < a.range: n += 1
+				for o in spotted: if o.has("rot") and o.st.rot.t < 2.2 and o.pos.distance_to(b.pos) < a.range: n += 1
 				if n: _press(s); return
 			"mend", "guard_friend":
 				var best: Body = null
@@ -166,13 +191,13 @@ func _act() -> void:
 				if best: _press(s, best.pos); return
 			"recall":   # worth it when the blades would fly through somebody
 				var n := 0
-				for z in sim.zones: if z.by == b.id and z.a.has("blade"): for o in sim.foes(b): if MapData.near_seg(o.pos, z.pos, b.pos) < 0.7: n += 1
+				for z in sim.zones: if z.by == b.id and z.a.has("blade"): for o in spotted: if MapData.near_seg(o.pos, z.pos, b.pos) < 0.7: n += 1
 				if n >= 2 + skill: _press(s); return
 			"join":
 				for f in sim.friends(b):
 					var gap := f.pos.distance_to(b.pos)
 					if f == b or gap > (a.far if f.hero == b.d.get("pair", "") else a.range) or gap < 3.0: continue
-					var fight := sim.foes(b).any(func(o): return o.pos.distance_to(f.pos) < 3.5)
+					var fight := spotted.any(func(o): return o.pos.distance_to(f.pos) < 3.5)
 					if fight and (f.hp < f.max_hp * 0.7 or close == 0): _press(s, f.pos); return
 			"rescue":
 				for f in sim.friends(b): if f != b and f.hp < f.max_hp * 0.45 and f.pos.distance_to(b.pos) < a.range and f.pos.distance_to(b.pos) > 4.0 and close == 0: _press(s, f.pos); return
@@ -187,5 +212,5 @@ func _act() -> void:
 	elif target and seen and safe and d < reach + (0.7 if m.kind == "swing" else 0.0): _press("m1")
 
 func _incoming() -> bool:
-	for s in sim.shots: if s.team != b.team and s.pos.distance_to(b.pos) < 4.0 and (b.pos - s.pos).normalized().dot(s.dir) > 0.9: return true
+	for s in sim.shots: if s.team != b.team and sim.lit(b, s.pos, 0.4) and s.pos.distance_to(b.pos) < 4.0 and (b.pos - s.pos).normalized().dot(s.dir) > 0.9: return true
 	return false

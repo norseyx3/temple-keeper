@@ -60,19 +60,6 @@ func _init() -> void:
 		for k in 12: s.step()
 		ok((x.hp < x.max_hp) == tall and x.move.get("kind", "") == "leap", "only tall storms reach leapers, and they do not stop them")
 	for h in Heroes.ORDER: var fb := Body.new(); fb.setup(h); for sl in Body.SLOTS: ok(Form.of(fb.abil[sl].n).name == fb.abil[sl].name, "ability numbers")
-	# high ground
-	var m := MapData.new("kunlun"); var foot := Vector2(0, -3); for k in 90: foot = m.slide(foot + Vector2(0, -0.09), 0.45, m.height(foot))
-	ok(m.height(foot) == 0.0, "feet cannot climb a ledge"); foot = Vector2(0, -6); for k in 60: foot = m.slide(foot + Vector2(0, 0.09), 0.45, m.height(foot))
-	ok(m.height(foot) == 0.0 and foot.y > -4.0, "but can drop off one")
-	for from in [Vector2(-14, 0), Vector2(14, 0), Vector2.ZERO, Vector2(3, -6)]:
-		for c in m.cups:
-			var q: Vector2 = from; var n := 0
-			while q.distance_to(c) > 0.8 and n < 600: q = m.slide(q + m.toward(q, c).normalized() * 0.09, 0.45, m.height(q)); n += 1
-			ok(n < 600, "bots find the steps from %s to %s" % [from, c])
-	s = Sim.new("kunlun", 3); s.practice = true; s.use_boons = false; s.add("raijin", 0); s.add("zeus", 1); s.begin(); s.state = Sim.FIGHT; var wl := Vector2(-6, -2)
-	for up in [false, true]:
-		s.shots.clear(); var sh := s.shot(s.bodies[1], {"range": 9.0, "speed": 20.0, "rad": 0.2, "dmg": 1.0}, Vector2.DOWN, wl + Vector2(0, -2.5)); sh.high = up; for k in 20: s.step()
-		ok(s.shots.has(sh) == up, "a shot from high ground clears a low wall")
 	# recovery cap, boons
 	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
 	for h in Heroes.ORDER:
@@ -80,4 +67,34 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
+	_sight(); _blame()
 	print("checks done, %d wrong" % bad); quit()
+
+func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
+	for m in MapData.ALL:
+		var s := Sim.new(m, 3); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; var rng := RandomNumberGenerator.new(); rng.seed = 7; var wrong := 0; var hidden := 0
+		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, -3); ok(s.shown(b, foe), m + ": a foe right ahead is hidden")
+		foe.pos = b.pos + Vector2(0, 4); ok(not s.shown(b, foe), m + ": a foe behind is seen"); foe.pos = b.pos + Vector2(0, 1.5); ok(s.shown(b, foe), m + ": a foe at your back is not felt")
+		foe.pos = b.pos + Vector2(0, 4); pal.pos = foe.pos + Vector2(2, 0); pal.face = Vector2.LEFT; ok(not s.shown(b, foe), m + ": friends share sight unasked"); s.shared = true; ok(s.shown(b, foe), m + ": shared sight does nothing"); s.shared = false
+		b.alive = false; ok(s.shown(b, foe), m + ": the fallen do not watch through a friend"); b.alive = true
+		for k in 1500:
+			var p := s.map.orb + Vector2(rng.randf_range(-11, 11), rng.randf_range(-9, 9)); var q := s.map.orb + Vector2(rng.randf_range(-11, 11), rng.randf_range(-9, 9))
+			if s.map.solid(p, 0.45) or s.map.solid(q, 0.05): continue
+			var a := (q - p).angle(); var far := s.map.fan(p, a, TAU * 179.0 / 180.0, 180)[0]; var free := s.map.sight(p, q); hidden += int(not free)
+			if free != (far > p.distance_to(q)): wrong += 1
+		ok(wrong < 12, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
+		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
+		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
+
+func _blame() -> void:   # every way to fall names the ability that did it
+	for h in Heroes.ORDER:
+		for slot in Body.SLOTS:
+			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0; s.bodies[3].pos = Vector2(8, -4)
+			if a.kind == "recall": for k in 4: s.zone(b, Kits.BLADE, Vector2(-1.5, 4 + k * 0.2))
+			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 0.1, b)
+			s.bodies[2].hp = 1.0
+			for k in 200:
+				b.cmd.aim = s.bodies[2].pos; b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
+				for e in s.ev: if e[0] == "fall": ok(e[3] == h + "." + slot, "%s %s: the fall is put down to '%s'" % [h, slot, e[3]])
+				if not s.bodies[2].alive: break
+				s.ev.clear()

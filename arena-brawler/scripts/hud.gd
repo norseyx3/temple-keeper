@@ -52,7 +52,7 @@ func number(id: int, amt: float, kind: String) -> void:
 func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
 func notice(t: String, c: Color) -> void: says.append({"text": t, "col": c, "t": 2.6})
 func call_out(b: Body, t: String) -> void: ult = {"name": t, "t": 1.7, "col": b.d.color, "hero": b.hero, "team": b.team}
-func fell(b: Body, by: Body) -> void: feed.append({"who": b, "by": by, "t": 5.0})
+func fell(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0})
 func round_start(n: int) -> void: feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
 func won(team: int) -> void:
 	if team < 0: big("Nobody left standing", 3.0, Look.CREAM)
@@ -83,7 +83,7 @@ func screen(p: Vector3) -> Vector2: return view.cam.unproject_position(p)
 
 func _over(f: Fighter) -> void:
 	var b := f.b
-	if not b.alive or (b.has("hide") and not view.kin(b.team)): return
+	if not b.alive or not view.sees(b) or (b.has("hide") and not view.kin(b.team)): return
 	var at := screen(f.position + Vector3.UP * (b.d.h * Fighter.BIG + 0.4)); var w := 108.0 if b.id == me else 92.0; var h := 13.0 if b.id == me else 11.0
 	if at.x < -80 or at.x > size.x + 80 or at.y < -20 or at.y > size.y + 40: return
 	var r := Rect2(at - Vector2(w * 0.5, h), Vector2(w, h)); var c := Color(0.45, 0.88, 0.45) if b.id == me else view.team_col(b.team)
@@ -108,6 +108,7 @@ func _over(f: Fighter) -> void:
 func _numbers() -> void:
 	for n in nums:
 		if n.sum < 0.5 and not n.kind in ["block", "counter"]: continue
+		if not view.sees(sim.bodies[n.id]): continue
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos
 		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
 		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1)))
@@ -131,8 +132,8 @@ func _top() -> void:
 		for b in sim.bodies:
 			if b.team != team: continue
 			var r := Rect2(cx + s * (168 + i * 58) - (50 if side == 0 else 0), 10, 50, 50); draw_rect(r.grow(2), view.team_col(team) if b.alive else Color(0.15, 0.15, 0.18)); face(b.hero, r, not b.alive)
-			if b.alive: draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * b.hp / b.max_hp, 5)), Color(0.5, 0.95, 0.5))
-			if b.alive and b.energy >= 100.0: draw_rect(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
+			if b.alive: draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); draw_rect(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * view.life.get(b.id, 1.0), 5)), Color(0.5, 0.95, 0.5))
+			if b.alive and b.energy >= 100.0 and view.kin(b.team): draw_rect(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
 			i += 1
 
 func _feed() -> void:
@@ -140,7 +141,10 @@ func _feed() -> void:
 	for x in feed:
 		var a := clampf(x.t, 0, 1); var r := Rect2(size.x - 176, y, 160, 44); draw_rect(r, Color(0.06, 0.07, 0.11, 0.8 * a))
 		if x.by: face(x.by.hero, Rect2(r.position + Vector2(6, 4), Vector2(36, 36)))
-		txt(r.position + Vector2(80, 29), "felled" if x.by else "fell", 16, Look.CREAM, 0, Look.font); face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), true)
+		var via: PackedStringArray = x.via.split("."); var ic := r.position + Vector2(80, 22); draw_rect(Rect2(ic - Vector2(18, 18), Vector2(36, 36)), Color(0.15, 0.16, 0.23, a))   # what did it
+		if via.size() == 2: Icons.draw(self, via[0], via[1], ic, 14, Color(Heroes.DATA[via[0]].color.lightened(0.35), a))
+		else: Icons.glyph(self, "tide", ic, 14, Color(0.95, 0.55, 0.95, a))
+		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), true)
 		draw_rect(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
 	y = 96.0
 	for x in says: txt(Vector2(size.x * 0.5, y), x.text, 20, Color(x.col.lightened(0.35), clampf(x.t, 0, 1))); y += 26
@@ -185,7 +189,11 @@ func _bar() -> void:
 	if not b.alive and sim.state == Sim.FIGHT: txt(Vector2(size.x * 0.5, first.position.y - 66), "You have fallen. The round goes on.", 22, Look.CREAM)
 
 func _edges() -> void:   # struck, or badly hurt
-	var b := sim.bodies[me]; var a := hurt_t * 0.9 + (0.16 + 0.08 * sin(sim.time * 5.0) if b.alive and b.hp < b.max_hp * 0.25 else 0.0)
+	var b := sim.bodies[me]
+	if b.alive and b.poke_t > 0.0 and not sim.lit(b, b.poke):   # a blow from out of sight: which way it came from
+		var way := screen(view.men[me].position + View.v3(b.poke - b.pos).normalized() * 2.0) - screen(view.men[me].position); var mid := screen(view.men[me].position + Vector3.UP * 0.8); var c := Color(1, 0.35, 0.25, clampf(b.poke_t * 1.5, 0, 1)); var n := way.normalized()
+		draw_colored_polygon(PackedVector2Array([mid + n * 128, mid + n * 96 + n.orthogonal() * 24, mid + n * 104, mid + n * 96 - n.orthogonal() * 24]), c)
+	var a := hurt_t * 0.9 + (0.16 + 0.08 * sin(sim.time * 5.0) if b.alive and b.hp < b.max_hp * 0.25 else 0.0)
 	if sim.state == Sim.FIGHT and b.pos.distance_to(sim.map.orb) > sim.ring: a = 0.45
 	if a <= 0.0: return
 	for k in 5: draw_rect(Rect2(Vector2.ONE * k * 9, size - Vector2.ONE * k * 18), Color(0.85, 0.15, 0.12, a * (1.0 - k * 0.2)), false, 9)
