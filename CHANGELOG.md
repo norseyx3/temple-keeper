@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.364: No label on bare floor (iteration)
+- Hovering your own bare floor no longer shows a "Claimed" label under the hand. Rooms, rock, the Gate, thrones, relics and units still get their labels.
+- Checked the new close camera at its furthest zoom: no gaps at the edges of the view.
+
 ## v0.4.363: Feel like you're there (iteration)
 Hya asked how Dungeon Keeper makes you feel like you're actually there. This release tries all five things that make up that feel:
 - **Camera:** the default view is closer and lower (tilted 42° instead of 55°, starting at distance 9 instead of 14), so walls stand up in front of you. The old view is in Options > "Classic camera (higher and further out)".

@@ -4391,6 +4391,8 @@ func _describe_under(mp: Vector2) -> String:
 		text = "Tidecaller temple floor (Acolytes can claim it)"
 	elif t == Tiles.THRONE:
 		text = "Throne of Olympus   %d / %d" % [int(throne_hp), int(throne_max())]
+	elif t == Tiles.CLAIMED:
+		text = ""   # your own bare floor needs no label under the hand (v0.4.364)
 	if map.marked.has(c):
 		text += " (marked for digging)"
 	return text

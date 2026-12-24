@@ -354,6 +354,8 @@ func _run() -> void:
 			i2 += 1
 		main.rig.position = GameMap.cell_to_world(row2 + Vector2i(2, 0))
 		main.rig.zoom = 4.0
+	if args.size() > 1 and args[1] == "farzoom":   # the camera at its furthest (v0.4.364)
+		main.rig.zoom = Config.CAMERA_ZOOM_MAX
 	if args.size() > 1 and args[1] == "torches":
 		for y in range(-4, 5):
 			for x in range(-4, 5):
