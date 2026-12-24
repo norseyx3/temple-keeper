@@ -74,7 +74,11 @@ def coat(kind,name,p,n,c,t,ao,edge,part):
     elif kind=="wood":
         g=noise(p+(noise(p,.8,16)[:,None]-.5)*.3,(9,.6,9),17);c=light(dark(c,step(.45,.15,g)*.5),step(.6,.9,g)*.4);h+=g*.03
     elif kind=="stone":
-        b=noise(p,3.2,18);c=c*(1+(b-.5)*.16+fine*.08)[:,None];c=light(dark(c,step(-.1,-1.,edge)*.5+step(.35,.15,b)*.2),step(.5,2.,edge)*.4);h+=b*.03
+        # broad brushed patches, a few cracks, light on worn edges
+        q=p+(noise(p,1.,8)[:,None]-.5)*.8;b=noise(q,(.8,1.5,.8),18);g=noise(p,2.6,20);k=np.abs(noise(q,(.55,.4,.55),22)*2-1);k=np.exp(-(k/.035)**2)*step(.56,.72,noise(p,.45,23))
+        c=c*(1+(b-.5)*.24+(g-.5)*.05)[:,None];c=light(dark(c,step(-.05,-.9,edge)*.6+step(.36,.2,b)*.16+k*.55),step(.25,1.3,edge+(g-.5)*.5)*.6);h+=b*.03+g*.01-k*.05
+    elif kind=="leaf":   # petals, leaves, moss: broad soft strokes, sunlit towards the edges, no seams
+        s=noise(p+(noise(p,.9,8)[:,None]-.5)*.6,(3.2,1.1,3.2),19);c=c*(1+blot*.22)[:,None];c=light(dark(c,step(.45,.12,s)*.42+step(-.1,-1.1,edge)*.45),step(.58,.9,s)*.34+step(.3,1.5,edge)*.38);h+=s*.05
     elif kind=="gloss":c=light(dark(c,step(.1,-.9,n[:,1])*.35),np.exp(-((n[:,1]-.6)/.2)**2)*.3)
     return c,h
 def border(p,c,h,at,y0,y1,name,gold,ink=None,cell=None):   # a woven border between two heights, all the way round
@@ -127,9 +131,13 @@ def paint(parts,tops,size=SIZE):
         t,x,y,b=fill(uv,f.astype(int),size);ids=vm[f.astype(int)[t]];mix=lambda v:(v[ids]*(b[...,None] if v.ndim>1 else b)).sum(1)
         p,n,ao,edge=mix(q["p"]),mix(q["n"]),mix(q["ao"]),mix(q["edge"]);n/=np.maximum(np.linalg.norm(n,axis=1),1e-6)[:,None];Y=q["p"][:,1];lo,hi=q.get("span") or (Y.min(),Y.max());tt=(p[:,1]-lo)/max(hi-lo,1e-6)
         c=q["col"](p,n,tt)
-        if q["kind"]=="glow":h=np.zeros(len(p))
+        if q["kind"]=="glow":
+            h=np.zeros(len(p))
+            if q.get("lit"):   # things of light have a shape too: deeper underneath and in the folds, paler on top
+                k=q.get("pat",1.);s_=noise(p*k+(noise(p*k,.9,8)[:,None]-.5)*.8,(1.6,.8,1.6),24);deep=np.clip(step(.35,-1.,n[:,1])*.34+np.clip(ao,0,.8)*.42+step(-.1,-1.1,edge)*.35+step(.45,.15,s_)*.16,0,.75)[:,None]
+                c=c+(c*A(.55,.42,.66)-c)*deep;c=c+(np.minimum(c*1.1+42,255)-c)*np.clip(step(.35,1.,n[:,1])*.45+step(.35,1.6,edge)*.35+step(.62,.9,s_)*.18,0,.8)[:,None]
         else:
-            c=calmer(c,{"skin":.80,"hair":.82,"metal":.80,"gloss":.82}.get(q["kind"],.72))*(A(.97,.90,.82) if q["kind"]=="metal" else 1);c,h=coat(q.get("coat") or q["kind"],q["name"],p,n,c,tt,ao,edge*(.35 if q["name"]=="head" else 1.),q)
+            c=calmer(c,{"skin":.80,"hair":.82,"metal":.80,"gloss":.82}.get(q["kind"],.72))*(A(.97,.90,.82) if q["kind"]=="metal" else 1);c,h=coat(q.get("coat") or q["kind"],q["name"],p*q.get("pat",1.),n,c,tt,ao,edge*(.35 if q["name"]=="head" else 1.),q)
             if q["name"]=="head":h=h*.4
             tch,rim=mix(q["touch"]),mix(q["rim"])
             if q["kind"] in("cloth","leather") and q["name"] not in("head","fur") and not q.get("coat"):   # a folded edge: raised, lighter, with a seam behind it

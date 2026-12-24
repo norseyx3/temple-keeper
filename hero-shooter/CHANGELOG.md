@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.42.0 (2026-12-24 17:22 UTC): Painted World
+- Scenery and props are painted like the fighters: weathered stone with chips and cracks, wood grain, brushed leaves and petals, worn gold.
+- Thrown weapons and things left on the ground too. The ones made of light have shape now instead of being one flat colour.
+- Statues show the folds, hair and hems of the god they are of.
+
 ## v0.41.0 (2026-12-24 17:06 UTC): Soft Faces
 - One simple, soft face for every fighter with a human face, instead of heavy jaws and cheekbones: smooth cheeks, a small nose and mouth, clear eyes. Hair, eyebrows, beards and headwear tell them apart.
 - Horus and Hun Batz have calmer eyes, softer markings and a quieter mouth.

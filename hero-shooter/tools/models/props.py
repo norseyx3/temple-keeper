@@ -369,9 +369,16 @@ def shot_spore(s):s.add("root","cap",both(ball((0,0,0),(4.,4.,3.6)),half((0,0,1)
 def shot_sunball(s):   # rolled along by Khepri
     s.big=80;b=ball((0,0,0),14.);s.add("root","ball",rough(b,.5,.22,4),(255,190,80),"glow",cell=1.,to=(244,120,50),fade=.8);s.add("root","flares",union([curve([(math.cos(a)*13.,math.sin(a)*13.,math.sin(a*3)*3),(math.cos(a+.2)*16.6,math.sin(a+.2)*16.6,math.sin(a*3)*4),(math.cos(a+.5)*17.6,math.sin(a+.5)*17.6,math.sin(a*3)*3)],[2.6,1.7,.2]) for a in ang(9)],.8),(255,226,130),"glow",cell=.8)
 
+THIN={"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
 DETAIL={**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
+CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows
+def finish(node,name,kind,p):return {"work":[],**({"coat":"leaf"} if kind=="cloth" and name not in CLOTH else {"lit":True} if kind=="glow" else {})}
 def make(n):
-    t=time.time();f=Fig();f.name=n;f.thin=.26;ALL[n](f);k=f.save(os.path.join(OUT,n+".glb"),DETAIL.get(n,.7));return "%-14s %7d triangles %5.1f s"%(n,k,time.time()-t)
+    import paint as Paint
+    t=time.time();f=Fig();f.name=n;f.thin=.26;f.finish=finish;ALL[n](f)
+    lo=np.min([q[2].lo for q in f.parts],0);hi=np.max([q[2].hi for q in f.parts],0);wide=(hi-lo).max()
+    f.painted=True;f.pat=min(1.,(36/wide)**.62)*(.5 if n in("jungle","cypress","pine","ash") else 1.);f.top=max(hi[1],1.);f.thin=THIN.get(n,.13 if wide<24 else .26);Paint.SIZE=512 if wide<9 else 1024 if wide<90 else 2048
+    k=f.save(os.path.join(OUT,n+".glb"),DETAIL.get(n,1. if wide<40 else .7));return "%-14s %7d triangles %5.1f s"%(n,k,time.time()-t)
 if __name__=="__main__":
     names=sys.argv[1:] or list(ALL)
     with Pool(4) as p:

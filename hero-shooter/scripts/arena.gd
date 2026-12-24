@@ -520,7 +520,11 @@ func _props() -> void:
 					if own: s.queue_free(); own.position = p + Vector3.UP * 1.1; own.rotation.y = yaw_to(p, Vector3.ZERO); add_child(own); continue
 					s.position = p + Vector3.UP * 1.1; s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4); s.rotation.y = yaw_to(p, Vector3.ZERO)
 					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.6, 0.59, 0.57); stone.roughness = 0.9; stone.rim_enabled = true; stone.rim = 0.3
-					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): x.material_override = stone
+					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+						var was := x.mesh.surface_get_material(0) as StandardMaterial3D if x.mesh.get_surface_count() == 1 else null
+						if was == null or was.albedo_texture == null: x.material_override = stone; continue
+						var cut: StandardMaterial3D = stone.duplicate()   # the folds and hems painted on the fighter show as carving
+						cut.normal_enabled = true; cut.normal_texture = was.normal_texture; cut.normal_scale = 1.6; x.material_override = cut
 					add_child(s)
 				"h", "H":
 					var n := Node3D.new(); n.position = p; add_child(n)

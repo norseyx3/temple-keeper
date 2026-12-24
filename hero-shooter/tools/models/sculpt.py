@@ -148,6 +148,7 @@ def sways(s,p,n,f):
     return out
 class Fig:
     """what a figure is made of: add(node, name, shape, colour, kind)"""
+    pat=1.          # how fine the painted strokes are: below 1 for things much larger than a fighter
     painted=False   # a painted picture (paint.py) instead of one colour for each corner
     def finish(s,node,name,kind,p):return {"work":[]}   # what else is painted on a piece: borders, emblems
     big=40;thin=.105   # the largest part allowed, and how fine thin parts are cut
@@ -203,11 +204,11 @@ class Fig:
             if r is None:print("  nothing left of",name);continue
             p,n,f=r;tris+=len(f)
             # soft shadow in the creases: how much room there is above each point
-            near=[x for x in whole[node] if (x.lo-1.2<sh.hi).all() and (x.hi+1.2>sh.lo).all()];ao=np.zeros(len(p))
+            near=[x for x in whole[node] if (x.lo-1.2/s.pat<sh.hi).all() and (x.hi+1.2/s.pat>sh.lo).all()];ao=np.zeros(len(p))
             for h in(.22,.5,.95):
-                d=np.min([x(p+n*h) for x in near],0);ao+=np.clip(1-d/h,0,1)*{.22:.42,.5:.33,.95:.25}[h]
+                d=np.min([x(p+n*h/s.pat) for x in near],0)*s.pat;ao+=np.clip(1-d/h,0,1)*{.22:.42,.5:.33,.95:.25}[h]
             if s.painted:   # the colours are painted dot by dot afterwards
-                e=.16;lap=sum(sh(p+A(*(e*k if i==j else 0 for j in range(3)))) for i in range(3) for k in(1,-1))-6*sh(p);lap=np.clip(lap/(e*e),-4,4)
+                e=.16/s.pat;lap=sum(sh(p+A(*(e*k if i==j else 0 for j in range(3)))) for i in range(3) for k in(1,-1))-6*sh(p);lap=np.clip(lap/(e*e*s.pat),-4,4)
                 import scipy.sparse as sp;a=np.concatenate([f[:,0],f[:,1],f[:,2]]);b=np.concatenate([f[:,1],f[:,2],f[:,0]]);M=sp.coo_matrix((np.ones(2*len(a)),(np.r_[a,b],np.r_[b,a])),(len(p),)*2).tocsr();M.data[:]=1;g=np.maximum(np.asarray(M.sum(1)).ravel(),1)
                 for _ in range(3):ao=.4*ao+.6*(M@ao)/g   # no lone dark specks
                 for _ in range(2):lap=.4*lap+.6*(M@lap)/g
@@ -215,9 +216,9 @@ class Fig:
                 if kind!="glow":
                     for o in s.parts:
                         x=o[2]
-                        if x is sh or o[1]==name or o[4]=="glow" or (kind!="skin" and o[4]=="skin") or (name=="head" and (o[4] in("gloss","skin") or o[1]=="brow")) or not((x.lo-.5<p.max(0)).all() and (x.hi+.5>p.min(0)).all()):continue
-                        near_=((p>x.lo-.5)&(p<x.hi+.5)).all(1)
-                        if near_.any():d=x(p[near_]);touch[near_]=np.maximum(touch[near_],np.where(d>-.25,np.exp(-np.maximum(d,0)/(.10 if kind=="skin" else .09)),.6))
+                        if x is sh or o[1]==name or o[4]=="glow" or (kind!="skin" and o[4]=="skin") or (name=="head" and (o[4] in("gloss","skin") or o[1]=="brow")) or not((x.lo-.5/s.pat<p.max(0)).all() and (x.hi+.5/s.pat>p.min(0)).all()):continue
+                        near_=((p>x.lo-.5/s.pat)&(p<x.hi+.5/s.pat)).all(1)
+                        if near_.any():d=x(p[near_])*s.pat;touch[near_]=np.maximum(touch[near_],np.where(d>-.25,np.exp(-np.maximum(d,0)/(.10 if kind=="skin" else .09)),.6))
                     for _ in range(1):touch=.6*touch+.4*(M@touch)/g
                 rim=np.full(len(p),9.)
                 if kind in("cloth","leather") and name!="torso" and len(p)>400 and not s.finish(node,name,kind,p).get("falls") and not s.finish(node,name,kind,p).get("sway"):   # how far the nearest edge of the cloth is, along the cloth
@@ -251,8 +252,8 @@ class Fig:
                     if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
                     return paint(p,n,c) if paint else c
                 f.pale=min(col)>200;return f
-            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
-            un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16));imgs=[]
+            P_=[dict(node=o[0],name=o[1],kind=o[4],col=colour(o[3],*o[5:8]),p=o[8],n=o[9],f=o[10],ao=o[11],edge=o[12],touch=o[13],rim=o[14],pat=s.pat,fine=3. if o[1]=="head" else 1.7 if o[0]=="head" else 1.,**s.finish(o[0],o[1],o[4],o[8])) for o in todo]
+            un,pic,relief,full=Paint.paint(P_,getattr(s,"top",16),Paint.SIZE);imgs=[]
             for d in(pic,relief):
                 while len(B)%4:B.append(0)
                 views.append({"buffer":0,"byteOffset":len(B),"byteLength":len(d)});B.extend(d);imgs.append({"bufferView":len(views)-1,"mimeType":"image/jpeg","name":("paint","relief")[len(imgs)]})
