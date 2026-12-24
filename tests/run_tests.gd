@@ -305,6 +305,17 @@ func _run() -> void:
 		check(int(Sfx.current.custom.get("drip", 0)) == 1, "A recorded sound replaces the stand-in without a restart")
 		check(Recorder.clear("drip"), "A recording can be deleted from the Sound Test")
 		check(int(Sfx.current.custom.get("drip", 0)) == 0, "Deleting a recording brings the stand-in back")
+	# v0.4.314: unexplored open space takes a dig mark like rock, so marks can't find caves.
+	var hid := Vector2i(-1, -1)
+	for hy in map.height:
+		for hx in map.width:
+			var hc := Vector2i(hx, hy)
+			if hid.x < 0 and not Tiles.is_block(map.get_tile(hc)) and not map.is_revealed(hc):
+				hid = hc
+	if hid.x >= 0:
+		map.set_mark(hid, true)
+		check(map.marked.has(hid) and map.drawn_block(hid), "Hidden caves take a dig mark like rock, so marking gives nothing away")
+		map.set_mark(hid, false)
 	# v0.4.305: Zeus doesn't learn names; only Heroes are remembered, in a callous voice.
 	check(main.followers[0].display_name() == main.followers[0].kind_name(), "Ordinary followers have no names: %s" % main.followers[0].display_name())
 	var dl := Gods.line("died", ["Hoplite"])

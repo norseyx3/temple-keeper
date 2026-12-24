@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.314: No peeking (iteration)
+- **No peeking (bug fix, reported by Hya):** you could find hidden caves, lairs and pockets by marking the whole map to dig and seeing which tiles refused the mark. Now an unexplored open space takes a dig mark exactly like rock, and the cursor treats it as rock too, so marking gives nothing away. When your tunnels reach the space and it's revealed, the leftover marks just disappear.
+
 ## v0.4.313: Meat shield (iteration)
 - **Meat shield:** a follower standing right beside Zeus now takes 30% of every blow meant for him, sometimes with a complaint ("Why always me?!", "Honoured... ow..."). Walking Zeus into a fight with an escort keeps him alive longer, at their expense. F1 help explains it. (L3 bot test still wins at minute 9.)
 - Note: there is no v0.4.311. I skipped the number by mistake.

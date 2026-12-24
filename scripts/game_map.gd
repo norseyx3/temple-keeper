@@ -577,7 +577,7 @@ func toggle_marks(rect: Rect2i, mark: bool) -> int:
 	for y in range(rect.position.y, rect.end.y):
 		for x in range(rect.position.x, rect.end.x):
 			var c := Vector2i(x, y)
-			if not Tiles.is_diggable(get_tile(c)):
+			if not can_mark(c):
 				continue
 			if mark and not marked.has(c):
 				marked[c] = true
@@ -588,6 +588,23 @@ func toggle_marks(rect: Rect2i, mark: bool) -> int:
 				changed += 1
 	_dirty = true
 	return changed
+
+## Rock you can dig, or an unexplored open space, which looks like rock and must take a mark
+## just the same, so marking can't be used to find hidden caves (Hya, v0.4.314).
+func can_mark(c: Vector2i) -> bool:
+	if not in_bounds(c):
+		return false
+	var t := get_tile(c)
+	return Tiles.is_diggable(t) or (Config.FOG_OF_WAR and not Tiles.is_block(t) and not is_revealed(c))
+
+## Whether a marked tile is real rock to dig. A mark on a hidden open space is dropped once it's seen.
+func _dig_ok(n: Vector2i) -> bool:
+	if Tiles.is_diggable(get_tile(n)):
+		return true
+	if is_revealed(n):
+		marked.erase(n)
+		_dirty = true
+	return false
 
 func set_mark(c: Vector2i, mark: bool) -> void:
 	toggle_marks(Rect2i(c, Vector2i.ONE), mark)
@@ -644,7 +661,7 @@ func find_job(from: Vector2i, worker: Object, only := "") -> Dictionary:
 					return {"type": "repair", "target": w, "stand": c}
 		for d in DIRS:
 			var n: Vector2i = c + d
-			if marked.has(n) and (only == "" or only == "dig"):
+			if marked.has(n) and (only == "" or only == "dig") and _dig_ok(n):
 				var crew: Array = diggers.get(n, [])
 				if crew.size() < Config.MAX_DIGGERS and not crew.has(worker):
 					crew.append(worker)
@@ -699,7 +716,7 @@ func find_job_near(center: Vector2i, worker: Object) -> Dictionary:
 		for x in range(-1, 2):
 			area.append(center + Vector2i(x, y))
 	for n in area:
-		if marked.has(n):
+		if marked.has(n) and _dig_ok(n):
 			var crew: Array = diggers.get(n, [])
 			if crew.size() < Config.MAX_DIGGERS and not crew.has(worker):
 				for d in DIRS:
@@ -1235,6 +1252,9 @@ func _bridge_runs_east_west(c: Vector2i) -> bool:
 	var ew: int = link.call(c + Vector2i(1, 0)) + link.call(c + Vector2i(-1, 0))
 	var ns: int = link.call(c + Vector2i(0, 1)) + link.call(c + Vector2i(0, -1))
 	return ew > ns
+
+func drawn_block(c: Vector2i) -> bool:
+	return _drawn_block(c)
 
 func _drawn_block(c: Vector2i) -> bool:
 	## Whether a block is drawn on this tile (unexplored floor is drawn as rock too).

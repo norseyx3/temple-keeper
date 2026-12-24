@@ -3390,14 +3390,15 @@ func _mouse_world(screen_pos: Vector2) -> Vector3:
 		return Vector3.ZERO
 	# Try the tops of blocks first, then the floor.
 	var top := o + d * ((Config.WALL_HEIGHT - o.y) / d.y)
-	if Tiles.is_block(map.get_tile(GameMap.world_to_cell(top))) and map.in_bounds(GameMap.world_to_cell(top)):
+	# Unexplored open spaces are drawn as rock, so the cursor treats them as rock too (v0.4.314).
+	if map.in_bounds(GameMap.world_to_cell(top)) and map.drawn_block(GameMap.world_to_cell(top)):
 		return top
 	# Then the side faces between the top and the floor, stepping down the ray.
 	var steps := 6
 	for i in range(1, steps + 1):
 		var y := Config.WALL_HEIGHT * (1.0 - float(i) / steps)
 		var p := o + d * ((y - o.y) / d.y)
-		if Tiles.is_block(map.get_tile(GameMap.world_to_cell(p))) and map.in_bounds(GameMap.world_to_cell(p)):
+		if map.in_bounds(GameMap.world_to_cell(p)) and map.drawn_block(GameMap.world_to_cell(p)):
 			return p
 	return o + d * ((0.0 - o.y) / d.y)
 
