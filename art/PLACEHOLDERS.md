@@ -4,10 +4,9 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 
 | File | What it is | Made |
 |---|---|---|
-| `tiles/trap_spikes.png` | Spike Trap floor: flagstones with a bronze grate | v0.4.317, tools/make_placeholders.py |
-| `tiles/trap_fire.png` | Greek Fire floor: round nozzle grate, scorch marks | v0.4.317 |
-| `tiles/trap_boulder.png` | Rolling Boulder floor: a worn groove | v0.4.317 |
-| `tiles/trap_gaze.png` | Gorgon's Gaze floor: carved snake ring | v0.4.317 |
+| `tiles/trap_spikes.png`, `trap_fire.png`, `trap_boulder.png`, `trap_gaze.png` | The four trap floors | v0.4.318, from the shared-textures thread |
+| `ui/panel.png`, `tooltip.png`, `frame.png`, `button*.png`, `tab*.png`, `bar*.png`, `check_on/off.png` | Bronze interface frames, buttons, tabs, bars, tick boxes | v0.4.318, shared-textures thread |
+| `ui/icons/` (gold, faith, dig, sell, every room, trap, power and blessing) | 16x16 icons | v0.4.318, shared-textures thread |
 | `effects/lightning.png` | Zeus's bolt, 32x256 | v0.4.317 |
 | `effects/stone.png` | Statue stone for petrified Tidecallers | v0.4.317 |
 | `models/zeus.glb`, `models/poseidon.glb`, `models/siren.glb` | From the arena brawler | v0.4.316 |
@@ -15,5 +14,7 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 | `models/oracle.glb` | The arena brawler's Pythia | v0.4.317 |
 | `models/archer.glb` | The arena brawler's Atalanta | v0.4.317 |
 | `models/hoplite.glb` | The arena brawler's Patroclus | v0.4.317 |
+
+Still without art: the title background, the window icon, hero and relic cards, achievement icons.
 
 Still shown as code-built shapes (no model yet): supplicant, centaur, every Tidecaller except the Siren, the Minotaur, the Tidewyrm, all furniture and the pickups. See docs/ART_SPEC.md.

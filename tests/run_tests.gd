@@ -2202,6 +2202,7 @@ func _decor(main) -> void:
 
 func _ui_art(main) -> void:
 	## UI art slots (v0.4.191): no files means no theme; files are picked up.
+	UiArt.dir = "user://test_ui_empty/"   # art/ui/ has placeholder art now (v0.4.318)
 	UiArt.clear_cache()
 	var bare := UiArt.theme()
 	check(bare != null and bare.default_font is FontVariation and bare.default_font.base_font == load(UiArt.BODY_FONT) and not bare.has_stylebox("normal", "Button"), "No UI art: only the default fonts change the look")

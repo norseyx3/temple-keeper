@@ -280,7 +280,8 @@ func _rooms_tab() -> Control:
 	_enslave_button.pressed.connect(func(): game.toggle_enslave())
 	box.add_child(_enslave_button)
 	var tools := HBoxContainer.new()
-	var sell := _button("X  Sell (half back)", true)
+	var sell := _button("X  Sell", true)
+	sell.tooltip_text = "Sell a room or trap: you get half its cost back"
 	sell.pressed.connect(func(): game.set_room_tool(Rooms.SELL))
 	tools.add_child(sell)
 	_room_buttons[Rooms.SELL] = sell

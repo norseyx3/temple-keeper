@@ -24,7 +24,7 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 
 ## Files
 
-**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 15 are done and 20 still need drawing.
+**Done** means ian has drawn it (variants count as extras). **Needed** means the game still shows a flat placeholder colour. 15 are done and 20 still need drawing. **Placeholder** means Claude drew a stand-in (listed in art/PLACEHOLDERS.md); replace it whenever you like.
 
 | Status | File | Size | What it is | Notes |
 | --- | --- | --- | --- | --- |
@@ -54,16 +54,16 @@ Anything that belongs to one god starts with that god's name, so more gods can b
 | Done | `room_barracks.png` | 32x32 | Barracks floor | Hya's packed sand with a 3 px bronze frame. The frame only runs round the room's outline (`room_barracks_fill.png` is used inside). |
 | Needed | `room_range.png` | 32x32 | Archery Range floor | Trampled grass or sand with white lane lines. |
 | Needed | `room_statue.png` | 32x32 | Statue of Zeus floor | Polished marble around the statue's plinth (the statue is drawn by the game). |
-| Needed | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
-| Needed | `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
+| Placeholder | `trap_spikes.png` | 32x32 | Spike Trap floor | Floor flagstone with a bronze grate (spikes are drawn by the game). |
+| Placeholder | `trap_gaze.png` | 32x32 | Gorgon's Gaze floor | Floor flagstone with a carved snake ring (the stone head is drawn by the game). |
 | Optional | `unknown_top.png` + `unknown_side.png` | 32x32 / 32x48 | Unexplored rock | Not needed: the game darkens unexplored rock itself. Only draw these for a different look. |
 | Needed | `room_door.png` | 32x32 | Floor under a Bronze Door | Bronze threshold plate. The door frame is drawn on top. |
 | Needed | `room_prison.png` | 32x32 | Penitentiary floor | Dark worn stone with a drain grate; bars are drawn on top. |
 | Needed | `room_forge.png` | 32x32 | Forge floor | Scorched flagstones, soot, a few ember cracks. The anvil and hearth are drawn on top. |
 | Needed | `room_sentry.png` | 32x32 | Sentry Post floor | Plain stone with a bronze ring where the sentry stands. |
 | Done | `bridge.png` | 32x32 | Bridge planks over water | Wooden planks running left-right with dark gaps; the game adds the seams between tiles. |
-| Needed | `trap_fire.png` | 32x32 | Greek Fire trap floor | Flagstone with a bronze nozzle grate and scorch marks. |
-| Needed | `trap_boulder.png` | 32x32 | Rolling Boulder trap floor | Flagstone with a groove or ramp lip; the boulder is drawn by the game. |
+| Placeholder | `trap_fire.png` | 32x32 | Greek Fire trap floor | Flagstone with a bronze nozzle grate and scorch marks. |
+| Placeholder | `trap_boulder.png` | 32x32 | Rolling Boulder trap floor | Flagstone with a groove or ramp lip; the boulder is drawn by the game. |
 
 ## What to draw next
 

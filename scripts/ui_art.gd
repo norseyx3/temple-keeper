@@ -55,7 +55,8 @@ static func box(name: String) -> StyleBoxTexture:
 	var m := mini(SLICE, int(mini(t.get_width(), t.get_height()) / 3.0))
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		sb.set_texture_margin(side, m)
-		sb.set_content_margin(side, m + 2)
+		# Less padding above and below, so a framed side panel still fits on screen (v0.4.318).
+		sb.set_content_margin(side, m + 2 if side == SIDE_LEFT or side == SIDE_RIGHT else maxi(2, m - 2))
 	return sb
 
 ## Game fonts chosen by Hya (v0.4.218, both SIL Open Font Licence, in fonts/): Inter Tight for
