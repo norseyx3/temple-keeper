@@ -14,7 +14,7 @@ func _init(hero: String, wide: int, tall: int) -> void:
 		while n != f: x = n.transform * x; n = n.get_parent()
 		big = maxf(big, (x * m.get_aabb()).end.y * 0.92)
 	var c := Camera3D.new(); v.add_child(c)
-	c.look_at_from_position(Vector3(0, big * 0.5 + 2.6, 7.0), Vector3(0, big * 0.53, 0)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = big * 1.5
+	c.look_at_from_position(Vector3(0, big * 0.5 + 1.3, 7.0), Vector3(0, big * 0.53, 0)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = big * 1.5
 	var fill := DirectionalLight3D.new(); fill.rotation = Vector3(-0.35, -0.5, 0); fill.light_energy = 0.75; fill.light_color = Color(1, 0.95, 0.88); v.add_child(fill)   # light on the face
 	if wide > 300: var base := ArenaView.turned(ArenaView.drum(big * 0.62, 0.34), Color(0.5, 0.48, 0.6)); base.position.y = -0.39; v.add_child(base); v.add_child(Fx.hoop(big * 0.55, 0.07, b.d.color.lightened(0.15), Vector3(0, -0.05, 0)))   # a plinth, ringed in their colour
 	f.cmd.yaw = PI - 0.45; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; blows = maxi(1, f.model.chain.size())

@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.59.0 (2026-12-24 18:12 UTC): Brows and smiles
+- Champions have eyebrows in the colour of their hair, and a small mouth. Everybody shares one simple, soft face, and the brows, hair and headwear tell them apart: Ishtar frowns, Persephone doesn't.
+- Brows and mouths stay put when a champion blinks.
+- The selection page looks champions in the face. It used to look down on their heads.
+
 ## v0.58.0 (2026-12-24 17:54 UTC): Kinder eyes
 - Every champion's eyes are clean and calm, with an iris in their own colour. Before, the layers of the eyes cut through each other, which made almost everyone look angry.
 - The eyes are a little rounder and brighter, so faces read better on the selection page.

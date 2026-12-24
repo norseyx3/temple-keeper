@@ -2,7 +2,7 @@
 # the grit is taken out of the paint, and soft shade and light are baked into the vertex colours.
 # Nodes, joints and clips stay exactly as they were, so nothing that poses a model has to know.
 # Run: python3 sculpt.py OUT_DIR model.glb [...]      (reads box models, never writes over its input)
-import json,struct,sys,os,io,math,re
+import zlib,json,struct,sys,os,io,math,re
 from collections import defaultdict
 import numpy as np
 from PIL import Image
@@ -248,6 +248,28 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
                 I+=[b,b+1+(k+1)%16,b+1+k]
                 if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
     N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
+NOMOUTH="ah_puch asag baba_yaga camazotz charon hecate horus hun_batz itzpapalotl khepri lilith polyphemus quetzalcoatl ra raijin set thoth tiamat tuer_shen wukong xiuhtecuhtli xochipilli fafnir dummy".split()   # a beak, a mask, a snout or a mouth of their own
+NOBROW="achilles mephisto raijin polyphemus asag ah_puch camazotz charon horus hun_batz khepri quetzalcoatl ra set thoth tiamat tuer_shen wukong fafnir dummy itzpapalotl".split()
+def features(at,px,tall,front,H,who,soft):   # eyebrows and a small mouth, drawn on the one simple face that everybody shares; the brows are each champion's own
+    P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2;ey=sum(e[1] for e in at)/len(at);low=front[:,1].min();v=zlib.crc32(who.encode());thick=(.13 if soft else .19)+.05*(v%5)/4;tilt=(-.1-.12*(v//5%4)/3) if soft else .06+.18*(v//5%5)/4;arch=.12+.16*(v//25%4)/3
+    def z(x,y):
+        d=((front[:,:2]-[x,y])**2).sum(1);k=np.argsort(d)[:5];w=1/(d[k]+1e-8);return (front[k,2]*w).sum()/w.sum()
+    def stroke(pts,wide,slot):   # a ribbon with round ends that lies on the face
+        b=len(P);n=len(pts);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP))
+        for k,(x,y) in enumerate(pts):
+            a=np.array(pts[max(k-1,0)]);c=np.array(pts[min(k+1,n-1)]);g=c-a;g=g/(np.linalg.norm(g)+1e-9);m=np.array([-g[1],g[0]])*wide(k/(n-1))
+            for q,up in((1,.05),(0,.14),(-1,.05)):P.append((x+m[0]*q,y+m[1]*q,z(x+m[0]*q,y+m[1]*q)-up*px));N.append((m[0]*q*.5/(abs(wide(.5))+1e-9),m[1]*q*.5/(abs(wide(.5))+1e-9),-1));T.append(u)
+        for k in range(n-1):
+            for q in(0,1):
+                i=b+k*3+q;I.extend([i+3,i+1,i,i+3,i+4,i+1])
+    if who not in NOBROW:
+        for x,y,*_ in at:
+            s=1 if x>mid else -1;stroke([(x+s*(t-.42)*1.5*px,y+tall*(.58+tilt*(t-.4)+arch*math.sin(math.pi*t))) for t in np.linspace(0,1,9)],lambda t:tall*thick*.5*(.35+.65*math.sin(math.pi*min(1,.25+t*.75))),5)
+    if who not in NOMOUTH:
+        y=ey-(ey-low)*.5;w=.62*px*(1 if soft else 1.15);bend=.16 if soft else .03+.05*(v//100%3)
+        stroke([(mid+t*w,y+tall*bend*t*t) for t in np.linspace(-1,1,9)],lambda t:tall*.055*(.3+.7*math.sin(math.pi*t)),6)
+    if not P:return None
+    N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
 def sides(F,size):   # where on the sheet each side of a box is painted
     out=set()
     for _,u in F:
@@ -284,6 +306,14 @@ def go(src,dst):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
         faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7,me)))
+    def dye(names,front=False):   # the colour most of the named part has
+        for n,o,V,F,pt in boxes:
+            if not re.match(names,n.get("name","")):continue
+            c=[raw.getpixel((int(min(max(u[:,0].mean(),0),.999)*raw.size[0]),int(min(max(u[:,1].mean(),0),.999)*raw.size[1])))[:3] for f,u in((f,np.array(u)) for f,u in F) if not front or np.cross(np.subtract(V[f[1]],V[f[0]]),np.subtract(V[f[2]],V[f[1]]))[2]<0]
+            if c:return np.median(np.array(c),0)/255
+        return None
+    skin=dye("head_m",True);locks=dye("(own_)?hair_m|fringe_m|beard_m")
+    skin=np.array([.6,.42,.32]) if skin is None else skin;brow=skin*.42 if locks is None else locks*.62;lip=skin*np.array([.5,.36,.36])
     for n,o,V,F,pt in boxes:   # eyes first: they are read from the old paint, and painted out of it
         if n.get("name")=="head_m":
             look[n["mesh"]]=eyes(F,np.array(V),raw)
@@ -314,7 +344,7 @@ def go(src,dst):
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
     full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.9
-    for k,q in enumerate([(.27,.16,.16),(.9,.88,.86),(1,1,1),c,(.13,.09,.11)]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
+    for k,q in enumerate([(.27,.16,.16),(.9,.88,.86),(1,1,1),c,(.13,.09,.11),brow,lip]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
     im=full
     def add(a,ty,ct,mm=False):
         while len(new)%4:new.append(0)
@@ -341,6 +371,8 @@ def go(src,dst):
         PP=V[pi];NN=N[pi];CC=np.concatenate([np.clip(col,0,1),np.ones((len(V),1))],1)[pi];uv=[(a,b*H/(H+STRIP)) for a,b in uv]
         if look.get(k):
             p2,n2,t2,i2=lids(*look[k],H,os.path.basename(src)[:-4] in SOFT);idx+=[x+len(PP) for x in i2];PP=np.concatenate([PP,p2]);NN=np.concatenate([NN,n2]);uv+=t2;CC=np.concatenate([CC,np.ones((len(p2),4))])
+            more=features(*look[k],H,me,me in SOFT)
+            if more:p2,n2,t2,i2=more;idx+=[x+len(PP) for x in i2];PP=np.concatenate([PP,p2]);NN=np.concatenate([NN,n2]);uv+=t2;CC=np.concatenate([CC,np.ones((len(p2),4))])
         big=len(PP)>65535
         j["meshes"][k]["primitives"][0].update(attributes={"POSITION":add(PP.astype("<f4"),"VEC3",5126,True),"NORMAL":add(NN.astype("<f4"),"VEC3",5126),"TEXCOORD_0":add(np.array(uv,"<f4"),"VEC2",5126),"COLOR_0":add((CC*255).round().astype("u1"),"VEC4",5121)},indices=add(np.array(idx,"<u4" if big else "<u2")[:,None],"SCALAR",5125 if big else 5123))
     seen={}

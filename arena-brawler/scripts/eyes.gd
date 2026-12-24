@@ -23,7 +23,8 @@ static func _part(src: Mesh) -> Array:
 	var from := 1.0 - (STRIP - 1.0) / mat.albedo_texture.get_height(); var a := src.surface_get_arrays(0); var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]; var at: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 	var skin := PackedInt32Array(); var eye := PackedInt32Array(); var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]; var box := AABB(); var first := true
 	for i in range(0, ix.size(), 3):
-		if uv[ix[i]].y < from or uv[ix[i + 1]].y < from or uv[ix[i + 2]].y < from: skin.append_array([ix[i], ix[i + 1], ix[i + 2]]); continue
+		if uv[ix[i]].y < from or uv[ix[i + 1]].y < from or uv[ix[i + 2]].y < from or uv[ix[i]].x > 0.625:   # brows and mouth stay on the face
+			skin.append_array([ix[i], ix[i + 1], ix[i + 2]]); continue
 		for k in 3:
 			eye.append(ix[i + k])
 			if first: box = AABB(at[ix[i]], Vector3.ZERO); first = false
