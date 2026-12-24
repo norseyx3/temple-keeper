@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.25.0"
+const VERSION := "0.26.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -84,14 +84,14 @@ func friends(why := "") -> void:   # host a game or join one
 	if why: var w := Look.label(why, 18, Color(1, 0.65, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r1 := row(); v.add_child(r1); r1.add_child(Look.label("Your name", 19)); var who := _box(Settings.name, 220); who.max_length = 16; who.text_changed.connect(func(t): Settings.name = t); r1.add_child(who)
 	v.add_child(Look.label("Start a game", 22, Look.CREAM, Look.bold)); var r3 := row(); v.add_child(r3); var h := Look.button("Host a game", _host, 24, 260); r3.add_child(h); first_focus(h)
-	if Net.relay(): h.text = "Host on this network"; var o := Look.button("Host online", _host.bind(true), 24, 260); r3.add_child(o); r3.move_child(o, 0); first_focus(o)
+	if Net.online(): h.text = "Host on this network"; var o := Look.button("Host online", _host.bind(true), 24, 260); r3.add_child(o); r3.move_child(o, 0); first_focus(o)
 	v.add_child(Look.label("Join a game", 22, Look.CREAM, Look.bold))
 	for a in net.found:
 		var f: Array = net.found[a]; v.add_child(Look.button("%s's game  ·  %d playing%s" % [f[0], f[1], "" if f[2] == VERSION else "  ·  version " + f[2]], func(): _join(a), 20, 460))
 	if net.found.is_empty(): v.add_child(Look.label("Looking for games on this network...", 17, Look.DIM))
-	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Type a room code" if Net.relay() else "Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "BCDFG" if Net.relay() else "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
-	var l := Look.label("Friends on the same network appear in the list by themselves. A game hosted online gets a code of five letters. Send it to your friends, wherever they are: nobody has to change a router, and nobody sees anybody's address." if Net.relay() else "Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
-	if Net.RELAY == "":
+	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Type a room code" if Net.online() else "Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "BCDFG" if Net.online() else "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
+	var l := Look.label("Friends on the same network appear in the list by themselves. A game hosted online gets a code of five letters. Send it to your friends, wherever they are: nobody has to change a router, and nobody sees anybody's address." if Net.online() else "Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
+	if Net.RELAY == "" and not Epic.here():
 		var r4 := row(); v.add_child(r4); r4.add_child(Look.label("Relay, if you run one", 17, Look.DIM)); var re := _box(Settings.relay, 230); re.placeholder_text = "relay.example.org"; r4.add_child(re); r4.add_child(Look.button("Use it", func(): Settings.relay = re.text; Settings.save(); at_friends = false; friends(), 18, 110))
 	v.add_child(Look.button("Back", title, 20, 150)); show_page(c); at_friends = true
 
@@ -127,7 +127,7 @@ func lobby() -> void:   # who is on which side
 	if not net.people.has(mine): return
 	var i: Dictionary = net.people[mine]; var hosting := Net.role == Net.HOST; var u: Dictionary = net.rules
 	var c := blank(0.88); var all := column(16); centre(c, all); all.add_child(Look.label("%s's game" % net.people[1].name, 38, Look.GOLD, Look.title_font))
-	if net.room or net.line: _room_line(all)
+	if net.room or net.line or net.epic: _room_line(all)
 	var two := row(24); all.add_child(two)
 	for t in 2:
 		var p := Look.panel(18); p.custom_minimum_size = Vector2(500, 236); two.add_child(p); var v := column(8); p.add_child(v); v.add_child(Look.label(["First side", "Second side"][t], 22, [View.KIN, View.FOE][t].lightened(0.3), Look.bold))

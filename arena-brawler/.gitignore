@@ -1,3 +1,5 @@
 .godot/
 build/
 /android/
+epic.cfg
+addons/epic-online-services-godot/

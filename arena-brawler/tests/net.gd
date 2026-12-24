@@ -11,6 +11,7 @@ func _ready() -> void:
 	main = get_parent(); net = main.net; a = OS.get_environment("HUBRIS_NET").split(":"); Sfx.off = true; Settings.relay = OS.get_environment("HUBRIS_RELAY")
 	Settings.name = a[0] + (a[1] if a[0] == "guest" else ""); Settings.hero = "raijin" if a[0] == "host" else a[1]
 	net.said.connect(func(t): print(Settings.name, " told: ", t)); net.left.connect(func(t): print(Settings.name, " left: ", t))
+	if OS.has_environment("HUBRIS_EPIC"): load("res://tests/epic/stand_in.gd").install(get_tree().root, OS.get_environment("HUBRIS_EPIC"), Settings.name); await get_tree().process_frame; await get_tree().process_frame
 	if a[0] == "host": print("hosting ", net.host(Net.PORT, OS.has_environment("HUBRIS_ROOM"))); main.lobby(); _tell()
 	else:
 		late = float(a[2]) if a.size() > 2 else 0.0; await get_tree().create_timer(1.0 + late).timeout; main._join(FileAccess.get_file_as_string(OS.get_environment("HUBRIS_ROOM")).strip_edges() if OS.has_environment("HUBRIS_ROOM") else OS.get_environment("HUBRIS_AT") if OS.has_environment("HUBRIS_AT") else "127.0.0.1")

@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.26.0 (2026-12-24 07:57 UTC): Ready for Epic's relay
+- Room codes can now go through Epic's free relay: host online, send the five letters, and nobody needs an account, an open port or anybody's address. It switches on once the game is registered with Epic (EPIC.md); until then the menu offers what it did before.
+- Clear words for what can go wrong on the way: a wrong code, a full room, a host who does not answer, Epic out of reach.
+- Pictures of the match that arrive late are thrown away instead of holding up the newer ones, on every kind of connection.
+
 ## v0.25.0 (2026-12-24 07:07 UTC): Lands on its feet
 - A dash or a leap is one movement from start to end: the body stretches out for as long as it flies, leans into a jump, and gives at the knees when it lands. Before, it was back in its resting pose halfway there.
 - A cast that is called off or interrupted lowers the arms at once, instead of finishing the gesture for nothing.

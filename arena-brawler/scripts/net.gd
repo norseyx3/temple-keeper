@@ -46,7 +46,8 @@ var shown_early := {}                 # what our own champion has already begun 
 var combo := 0; var combo_t := 0.0    # and which blow of the chain comes next
 var off_by := 0.0                      # how far the last correction moved us, for the tests
 var got := 0                           # bytes received
-var line: Relay                        # the way through the relay, when playing online
+var line: Relay                        # the way through our own relay, when playing online
+var epic: Epic                         # or the way through Epic's
 var room := ""                         # its code
 var call_out: PacketPeerUDP
 var call_t := 0.0
@@ -60,10 +61,12 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(func(): stop(); left.emit("The host has left."))
 
 # ---------------------------------------------------------------- coming and going
+static func online() -> bool: return Epic.here() or relay() != ""   # can this copy play over the internet with a room code?
 static func relay() -> String: return Settings.relay.strip_edges() if Settings.relay.strip_edges() else RELAY
 
 func host(port := PORT, online := false) -> bool:
 	stop()
+	if online and Epic.here(): _by_epic(""); return true
 	var p := ENetMultiplayerPeer.new()
 	if p.create_server(port, MOST - 1) != OK: return false
 	multiplayer.multiplayer_peer = p; role = HOST; listen(false)
@@ -80,6 +83,7 @@ func join(address: String) -> bool:
 	if address.count(":") == 1: port = int(address.get_slice(":", 1)); address = address.get_slice(":", 0)
 	if address == "": return false
 	if Relay.is_code(address):
+		if Epic.here(): _by_epic(address); return true
 		if relay() == "": return false
 		line = Relay.new(); add_child(line); role = GUEST; listen(false)
 		line.failed.connect(func(why): stop(); left.emit(why)); line.closed.connect(func(why): stop(); left.emit(why))
@@ -94,10 +98,19 @@ func _through(port: int) -> void:      # we are in the room: the host is now rea
 	if p.create_client("127.0.0.1", port) == OK: multiplayer.multiplayer_peer = p
 	else: stop(); left.emit("The connection could not be opened.")
 
+func _by_epic(code: String) -> void:   # everything goes through Epic's relay: "" opens a room, a code enters one
+	epic = Epic.new(); add_child(epic); listen(false); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); role = GUEST if code else HOST
+	epic.failed.connect(func(why): stop(); left.emit(why))
+	epic.joined.connect(func(): room = epic.code; multiplayer.multiplayer_peer = epic.peer)
+	epic.opened.connect(func(c): room = c; multiplayer.multiplayer_peer = epic.peer; changed.emit())
+	if code: epic.join("hubris", clean(Settings.name), code)
+	else: people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero}}; epic.host("hubris", clean(Settings.name), MOST); changed.emit()
+
 func stop() -> void:
 	if role != OFF and multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
 	if line: line.leave(); line = null
+	if epic: epic.leave(); epic = null
 	room = ""; role = OFF; people = {}; running = false; call_out = null; detach()
 
 static func clean(who: String) -> String: who = who.strip_edges().left(16); return who if who and who != "You" else "Player"
@@ -336,10 +349,14 @@ func happened(t: int, b: PackedByteArray) -> void:
 func shown(t: int, b: PackedByteArray) -> void:
 	got += b.size()
 	for e in bytes_to_var(b): due.append([t, e, 0])
-@rpc("authority", "call_remote", "unreliable_ordered", 1)
+@rpc("authority", "call_remote", "unreliable", 1)
 func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	got += b.size() + mine.size()
 	if sim == null: return
+	if snaps:                          # one that was overtaken on the way is no use, but one from far back means that the host has begun again
+		var late: int = snaps[-1].tick - b.decode_u32(0)
+		if late >= 0 and late < 120: return
+		if late > 0: snaps = []
 	var s := StreamPeerBuffer.new(); s.data_array = b; var o := {"tick": s.get_u32(), "state": s.get_u8(), "clock": s.get_float(), "round": s.get_u8(), "score": [s.get_u8(), s.get_u8()], "ring": s.get_half(), "orb": s.get_half(), "orb_t": s.get_half(), "cups": [], "bodies": [], "shots": {}, "zones": {}}
 	for c in sim.cups: o.cups.append(s.get_half())
 	for x in sim.bodies: o.bodies.append(_get_body(s) if s.get_u8() else {"hid": true, "alive": s.get_u8() > 0})
