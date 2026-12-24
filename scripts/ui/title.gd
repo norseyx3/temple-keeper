@@ -1,7 +1,7 @@
 extends Control
 ## Title screen: new game, continue the quicksave, pick a temple level you have reached, quit.
 
-const VERSION := "v0.4.319"
+const VERSION := "v0.4.320"
 const PROGRESS_PATH := "user://progress.json"
 const MAIN_SCRIPT := preload("res://scripts/main.gd")
 
@@ -277,7 +277,9 @@ func _ready() -> void:
 	var hint := Label.new()
 	hint.text = "F1 in game shows the controls."
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+	hint.add_theme_color_override("font_color", Color(0.85, 0.82, 0.74))
+	hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))   # readable over a title picture (v0.4.320)
+	hint.add_theme_constant_override("outline_size", 5)
 	box.add_child(hint)
 	var recs := Settings.load_records()
 	var parts: Array[String] = []
@@ -291,7 +293,9 @@ func _ready() -> void:
 		var rl := Label.new()
 		rl.text = "Fastest wins (%s): %s" % [Settings.DIFFICULTY_NAMES[Settings.difficulty], "    ".join(parts)]
 		rl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rl.add_theme_color_override("font_color", Color(0.85, 0.72, 0.4))
+		rl.add_theme_color_override("font_color", Color(0.95, 0.8, 0.45))
+		rl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		rl.add_theme_constant_override("outline_size", 5)
 		box.add_child(rl)
 	var ver := Label.new()
 	ver.text = VERSION

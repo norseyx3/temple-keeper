@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.320: Title picture and medals (iteration)
+- **Title picture, window icon and medals (placeholders):** the title screen now has a pixel-art background (temple columns, braziers and a waterfall), the game window has an icon, and all 25 achievements have medals. These were drawn by the shared-textures thread, are listed in PLACEHOLDERS.md, and your own files with the same names replace them.
+- The hint and fastest-win lines on the title screen have a dark outline so they stay readable over the picture.
+
 ## v0.4.319: Quieter messages (iteration)
 - **Quieter messages, one thing at a time:** at most 4 messages show at once (was 6), and the same message again soon after is counted ("... (x3)") instead of stacking up. Minor news (level-ups, new friendships, wages paid on time) now goes only to Message history in the pause menu. Level-ups still show their sparks over the follower.
 

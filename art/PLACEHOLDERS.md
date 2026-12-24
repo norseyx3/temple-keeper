@@ -15,6 +15,8 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 | `models/archer.glb` | The arena brawler's Atalanta | v0.4.317 |
 | `models/hoplite.glb` | The arena brawler's Patroclus | v0.4.317 |
 
-Still without art: the title background, the window icon, hero and relic cards, achievement icons.
+| `ui/title_bg.png`, `ui/icon.png`, `ui/icons/achievement_*.png` (25) | Title background, window icon, achievement medals | v0.4.320, shared-textures thread |
+
+Still without art: hero and relic cards.
 
 Still shown as code-built shapes (no model yet): supplicant, centaur, every Tidecaller except the Siren, the Minotaur, the Tidewyrm, all furniture and the pickups. See docs/ART_SPEC.md.
