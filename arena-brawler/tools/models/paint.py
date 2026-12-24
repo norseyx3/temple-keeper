@@ -1,0 +1,118 @@
+# What each part of a champion is made of, and how that is painted and shaped. sculpt.py calls it for every part of a box model.
+# A part's name says what it is (robe: cloth, beard: hair, helm: metal ...). Each side of a box gets a patch of its own on a new, larger
+# sheet and is painted there from where it is on the part, so that folds, strands and seams run on round the corners.
+import re
+import numpy as np
+KIND=[   # the first that fits a name wins
+    ("skin",r"^(head|arm|leg|torso|neck|hand|foot|thigh|ear|nose|belly|chest|cheek|chin|jaw|thumb|toe|shin|hips|shoulders|lip|face|horse_head|horse_neck|muzzle|snout|barrel|shank|fist)"),
+    ("feather",r"^(wing|feather|petal|leaf|tail_plume|leaves|plume_f|swan_(?!bill|eye)|goose_(?!neck|head)|owl_wing|earfin|fin|disc_wing|bloom|flower|lotus|tulip|fluke|staff_feather|butterfly|dorsal|gill|laurel|vine|blossom|cane)"),
+    ("hair",r"^(hair|beard|mane|tail_a|tail_b|horse_tail|crest|helm_crest|braid|plait|curl|bun$|topknot|ruff|fur|pelt|moustache|brow$|wig|own_hair|tuft|lock|fleece|bristle|fringe|collar_fur|lamb|boar_pelt|whorl|wool|heart_plume|plume|straw|tassel|mantle_fur|mink)"),
+    ("cloth",r"^(robe|skirt|kilt|gown|cape|cloak|tunic|chiton|dress|apron|sash|sleeve|hood|coat|tabard|shawl|scarf|cloth|loin|veil|mantle|hem|train|drape|underskirt|overskirt|flounce|tie|kerchief|cowl|ribbon|fold|wrap|flap|lapel|vest|waistcoat|straw_skirt|breeches|gauze|bale|pack|down|cap$|hat$|headdress|lappet|collar|neck_skin|tail_skirt|panel|buttons|stole|blindfold)"),
+    ("metal",r"^(crown|helm|cuirass|pauldron|blade|bident|trident|shield|hammer|ring|buckle|spear_tip|tip|diadem|circlet|tiara|halo|hoop|greave|spaulder|armour|mail|guard|sickle|sword|rapier|mjolnir|maul|forge|grate|brace|bell|coin|gem|sun|moon|star|disc|discus|cobra|ankh|necklace|brooch|bolt|flash|chisel|point|spike|horn_band|band|cuff|anklet|gaunt|glove|key|chain|link|goggle|lyre|crescent|wand_ring|staff_head|boss|pommel|hilt|knife(?!_grip)|stinger|cup|l_cup|l_rod|t_rod|t_cup|loop|fork|prow|bar|tongs|nib|pen_nib|collar_metal|chest_plate|plate|vane|spool_rim|eye_ring|oar_blade|rim)"),
+    ("wood",r"^(staff|shaft|bow|haft|handle|club|pole|stick|grip|post|trunk|stump|pestle|mortar|boat|oar|stern|hull|gunwale|spindle|reed|root|branch|broom|rod|lantern_rod|drum|spool|palm_knife|was_fork|javelins|tripod|plank|lute|antler|horn|tusk|fang|claw|tooth|teeth|beak|bill|spine|rib|bones|skull|stock|conch|shell|shuttle|tine|hoof)"),
+    ("leather",r"^(belt|strap|baldric|quiver|boot|book|cover|bellows|tumpline|saddle|bag|scroll|case|pouch|bind|cord|rope|lash|skin_)"),
+    ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
+]
+FIRMS={"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
+def kind(name):
+    for k,p in KIND:
+        if re.match(p,name):return k
+    return "plain"
+def wave(x):return np.sin(x)
+def hsh(i,s=0.):
+    v=np.sin(np.asarray(i,float)*127.1+s*311.7)*43758.5453;return v-np.floor(v)
+def noise(x,s=0.):
+    i=np.floor(x);f=x-i;f=f*f*(3-2*f);return hsh(i,s)*(1-f)+hsh(i+1,s)*f
+def step(a,b,x):
+    t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+def tone(c,s):   # darker leans to violet, lighter to warm
+    s=s[...,None];d=np.clip(-s,0,1);l=np.clip(s,0,1);g=c@np.array([.3,.59,.11]);rich=np.clip(g[...,None]+(c-g[...,None])*1.18,0,1)
+    lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None]);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))
+    warm=np.clip((c[...,0]-c[...,2])*2-.5,0,1)[...,None]*np.clip((c[...,1]-.45*c[...,0])*4,0,1)[...,None];dark=np.array([.5,.42,.6])*(1-warm)+np.array([.68,.44,.32])*warm   # gold and tan go brown in the shade, not green
+    return c*(1-d-l)+d*rich*dark+l*lit
+class Part:
+    def __init__(s,name,V,seed=0):
+        V=np.asarray(V);s.name=name;s.kind=kind(name);s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
+        z=s.h;s.ax=1 if s.kind in("cloth","skin") or z[1]>=.6*max(z) else int(np.argmax(z));o=[i for i in range(3) if i!=s.ax];s.o=o
+        s.flat=min(z[o[0]],z[o[1]])<.3*max(z[o[0]],z[o[1]]);s.wide=o[0] if z[o[0]]>=z[o[1]] else o[1];s.r=(z[o[0]]+z[o[1]])/2;s.long=2*z[s.ax]
+    def along(s,P):return np.clip((P[...,s.ax]-s.lo[s.ax])/(2*s.h[s.ax]),0,1)       # 0 at the foot of the part, 1 at its top
+    def round_(s,P):   # how far round the part, in steps of the old art's pixels
+        if s.flat:return P[...,s.wide]-s.c[s.wide]
+        q=(P-s.c)/s.h;return np.arctan2(q[...,s.o[0]],-q[...,s.o[1]])*s.r
+    def turns(s,every):   # a number of folds or strands that meets itself behind
+        if s.flat:return 2*np.pi/every
+        n=max(3,round(2*np.pi*s.r/every));return n/s.r
+    def folds(s,P):
+        a=s.round_(P);t=s.along(P);k=s.turns(3.1 if s.r>3 else 2.4);n=.9*np.sin(a*k/2*2+s.seed) if False else 0
+        f=np.sin(a*k+.55*np.sin(t*2.6+s.seed)+n+s.seed);deep=.25+.75*(1-t)**.8
+        return f,deep
+    def strands(s,P):
+        a=s.round_(P);t=s.along(P);w=1.25 if s.r>1.6 else .8;k=s.turns(w)/(2*np.pi);x=a*k+.28*np.sin(t*s.long*.55+s.seed);i=np.floor(x);n=np.round(2*np.pi*s.r*k);i=i if s.flat else np.mod(i,max(n,1));return x-np.floor(x),i,t
+    def shape(s,V,N,body):   # V in metres; moves the skin of a finished part
+        P=V*16;q=(P-s.c)/s.h;t=s.along(P);d=np.zeros(len(P));small=min(s.h)<.45
+        if s.kind=="cloth" and max(s.h)>1.6 and not small or s.name in("cape","cloak"):
+            f,deep=s.folds(P);side=1-np.abs(N[:,1])**2;amp=.42 if not s.flat else .3
+            if s.h[1]>1.4:d+=amp*f*deep*side*min(1,s.h[1]/3)*(len(P)<9000)
+        if s.kind=="hair" and not small and max(s.h)>.9:
+            x,i,_=s.strands(P);d+=(.24*(1-np.abs(2*x-1)**2)-.1)*min(1,s.r/1.8)+.16*(hsh(i,3.)-.5)
+        if s.flat and d.any():   # a thin sheet waves as one: both its sides go the same way
+            i=[a for a in s.o if a!=s.wide][0];P=P.copy();P[:,i]+=d/np.maximum(1-np.abs(N[:,1])**2,.2) if s.kind=="cloth" else 0
+        elif d.any():P=P+N*d[:,None]
+        if s.kind=="hair" and s.name.startswith("beard") and s.h[1]>1:   # a beard ends in points
+            x,i,_=s.strands(P);P[:,1]-=(1-np.abs(2*x-1))*.55*step(.5,.0,t)*(q[:,1]<0)
+        if re.match(r"^leg(_|$)",s.name) and s.h[1]>1.6 and s.h[0]<3.2:   # a foot that points forward, an ankle, a calf
+            foot=step(.3,.12,t);P[:,2]-=foot*1.15*(q[:,2]<0.2)*np.clip(-q[:,2]+.2,0,1);k=1-.13*np.exp(-((t-.36)/.1)**2)+.04*np.exp(-((t-.65)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=np.where(t>.25,s.c[2]+(P[:,2]-s.c[2])*k,P[:,2])
+        if re.match(r"^arm_",s.name) and s.h[1]>2 and s.h[1]>1.4*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
+            k=1+.07*np.exp(-((t-.82)/.13)**2)-.09*np.exp(-((t-.54)/.09)**2)+.05*np.exp(-((t-.42)/.08)**2)-.13*np.exp(-((t-.215)/.055)**2)+.08*np.exp(-((t-.08)/.09)**2)
+            k=k*np.sqrt(np.clip(1-(np.clip(t-.8,0,.2)/.27)**2,.05,1))
+            for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
+        if s.name=="head" and body.get("face"):
+            chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
+            y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.42)**2-((P[:,1]-y+.3*(y-s.lo[1]))/.6)**2)*(q[:,2]<-.4);P[:,2]-=g*.62
+        if s.name in("torso","cuirass") and s.h[0]>1.8 and s.h[1]>1.6 and body.get("bare",0)>.3 or s.name=="cuirass":   # a chest, and what is under it
+            front=(q[:,2]<-.3);x=(P[:,0]-s.c[0])/s.h[0];pec=np.exp(-((np.abs(x)-.42)/.34)**2-((t-.68)/.17)**2);P[:,2]-=front*.55*pec*min(1,s.h[2]/2);P[:,2]+=front*.22*np.exp(-(x/.09)**2)*step(.1,.3,t)
+        return P/16
+    def paint(s,C,P,n,edge,ink,body,wide=False):   # C the old colours, P where on the part (old pixels), n which way the side looks, edge how far to the box's own edge, ink how near another colour is
+        t=s.along(P);q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
+        gold=(C[...,0]>.52)&(C[...,0]>=C[...,1])&(C[...,1]>.7*C[...,0])&(C[...,2]<.62*C[...,0])
+        skin=np.abs(C-body["skin"]).max(-1)<.13 if body.get("skin") is not None else np.zeros(C.shape[:2],bool)
+        blot=noise(P[...,0]*.35+P[...,1]*.22,s.seed)*.5+noise(P[...,1]*.4-P[...,2]*.3,s.seed+4)*.5-.5;v+=blot*.16      # a brush, not a spray can
+        big=max(s.h)>.8
+        if k=="cloth" and big:
+            f,deep=s.folds(P);side=1-abs(n[1]);v+=side*deep*(-.62*step(.25,.85,-f)+.34*step(.55,.95,f))+side*.1*(t-.4)
+        elif k=="hair" and big:
+            x,i,_=s.strands(P);m=np.abs(2*x-1);v+=-.62*step(.62,.98,m)+(hsh(i,1.)-.5)*.3+.4*step(.55,.12,np.abs(x-.38)*2)*step(.35,.8,np.sin(t*5+hsh(i,2.)*2.4)*.5+.5)-.2*(1-t)
+        elif k=="feather":
+            a=s.round_(P);u=t*s.long;rib=np.abs(a)<.13;bar=np.sin((u+np.abs(a)*.9)*2.6);v+=-.34*step(.45,.95,bar)+.24*step(.6,1,-bar)-.3*(1-t)+.12
+            if s.flat or s.r<2:v=np.where(rib,.42,v)
+        elif k=="wood":
+            a=s.round_(P);x=a*2.3+1.1*noise(t*s.long*.5,s.seed+2);v+=-.42*step(.62,.9,noise(x,s.seed+5))+.2*step(.7,.95,noise(x+7,s.seed+6))-.12*(1-t)
+        elif k=="scale" and big:
+            a=s.round_(P)*.85;y=t*s.long*.9;r=np.floor(y);x=a+.5*np.mod(r,2);x=x-np.floor(x)-.5;f=y-r;d=np.sqrt((x*1.7)**2+(f-.0)**2);v+=-.45*step(.78,.95,d)+.28*step(.45,.7,d)*step(.8,.72,d)
+        hide=k in("skin","plain")
+        metal=(gold&(k!="hair")&(k!="feather")&~skin)|((k=="metal")&~skin)
+        if metal.any():   # light above, a dark line where the ground begins, the ground's own light below, and worn edges
+            nb=np.sign(q)*np.abs(q)**3;nb=nb/np.maximum(np.linalg.norm(nb,axis=-1),1e-3)[...,None]*.8+np.array(n)*.2;y=nb[...,1]+.18*np.sin(P[...,0]*.5+P[...,2]*.4+s.seed)+.12*(t-.5)
+            g=P[...,1]*.8+(P[...,0]+P[...,2])*.55+s.seed;m=.42*step(-.1,.6,y)-.42*step(.15,-.7,y)+.4*step(.86,.97,np.sin(g*.62))*step(-.6,.1,y)
+            C=np.where((gold&~skin)[...,None],C*.45+.55*np.clip(C.max(-1)[...,None]*np.array([1.08,.72,.2]),0,1),C)
+            if min(s.h[0]+s.h[2],s.h[1])>1.1:m=np.where(edge<.34,.75,m-(.3*step(.8,.4,edge) if wide else 0))
+            v=np.where(metal,m+blot*.12,v)
+        elif k in("leather","plain") and big:v+=np.where(edge<.3,.34,0)
+        if hide:   # light from above on every limb, and soft shade where parts turn away
+            v+=.16*(t-.45)-.16*step(.55,1.,np.abs(q[...,0]))*(abs(n[2])>.5)
+        nm=s.name
+        if nm.startswith("arm") and s.h[1]>2:
+            fing=(t<.13)&(abs(n[1])<.5);x=(P[...,2] if abs(n[0])>.5 else P[...,0])-s.c[2 if abs(n[0])>.5 else 0];h=s.h[2 if abs(n[0])>.5 else 0];g=np.mod(x/(h*.5)+.0,1.);v=np.where(fing,v-.6*step(.36,.48,np.abs(g-.5)),v);v+=np.where(skin,-.2*np.exp(-((t-.56)/.035)**2)-.25*np.exp(-((t-.2)/.03)**2)+.16*np.exp(-((t-.8)/.09)**2),0)
+        if nm.startswith("leg") and s.h[1]>2:v+=np.where(skin,-.16*np.exp(-((t-.55)/.03)**2)+.14*np.exp(-((t-.62)/.06)**2),0);v-=.5*(t<.045)
+        x=q[...,0];front=n[2]<-.5
+        if nm in("torso","chest","cuirass") and s.h[0]>1.8 and front and s.h[1]>1.6:   # a chest painted on
+            m=np.where((np.abs(C-body["skin"]).max(-1)<.13)if body.get("skin") is not None else False,1.,0.)
+            if nm=="cuirass" or metal.mean()>.5:m=np.ones_like(m)
+            low=.56-.1*np.cos(np.clip(np.abs(x)-.42,-.42,.5)*3.3)+.08;pec=np.exp(-((t-low)/.028)**2)*step(.86,.74,np.abs(x))
+            v+=m*(-.55*pec-.4*np.exp(-(x/.035)**2)*step(.08,.2,t)*step(.95,.8,t)+.3*np.exp(-((np.abs(x)-.42)/.24)**2-((t-.72)/.09)**2))
+            if not body.get("soft"):v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
+        if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow, and a mouth
+            y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
+            m=np.exp(-((y+.6*Y+(.1*X*X if body.get("soft") else -.05*X*X)*-1)/.13)**2)*step(.95,.6,np.abs(X))*skin;v-=.62*m;v-=skin*.2*step(.7,1.3,y);v+=skin*.3*np.exp(-(X/.3)**2-((y+.25*Y)/.55)**2)
+        if not metal.all():v-=np.where(metal,0,.5*step(.34,.1,ink))   # a fine dark seam wherever one thing ends and another starts
+        return np.clip(tone(C,np.clip(v,-.85,.8)),0,1)

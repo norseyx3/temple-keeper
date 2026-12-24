@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.53.0 (2026-12-24 16:41 UTC): Hand-painted
+- All sixty champions are shaped and painted again, so that they stop looking like modelling clay.
+- Cloth falls in folds and ends in a clean hem. Hair, beards and plumes have strands. Gold and steel are worn bright along their edges.
+- Champions have feet, fists with fingers, elbows, jaws, noses and mouths. Bare chests and breastplates have muscles.
+- Calmer, slightly smaller eyes.
+- Halos, rings and Chang'e's hair loops are whole again.
+
 ## v0.52.0 (2026-12-24 15:57 UTC): What guards them
 - Shields are now a pale bubble around the champion that flashes when struck and shatters when it is broken.
 - A guard that throws shots back is a shell of golden scales, and Achilles' raised shield is a bronze wall on the side it covers.

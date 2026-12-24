@@ -421,7 +421,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 ## Style
 
-- **Rounded and painted, not pixels (since v0.32.0):** soft corners, big shapes, calm paint, few small marks. A box model in the old style still works, and keeps its pixels.
+- **Rounded and painted, not pixels (since v0.32.0):** soft corners and big shapes. Since v0.53.0 every material has its own paint: folds in cloth, strands in hair, a bright worn edge on metal, muscles and fingers on skin. Never one flat colour with an even shine, which looks like modelling clay. A box model in the old style still works, and keeps its pixels.
 - **Don't paint light or shadow from one side.** The game lights everything.
 - **Champions should be brighter than the floor.**
 - **The see-through bubbles, walls and columns around abilities are drawn by the game** in the side's colour, so there is nothing to paint for them. Things lobbed through the air (boulder, apple, ink pot, slag, net) use the same thrown models as shots.

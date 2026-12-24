@@ -65,8 +65,8 @@ func setup(model: String, height: float, top: float) -> void:
 			var src := m.mesh.surface_get_material(i) as StandardMaterial3D
 			var mat := src.duplicate() as StandardMaterial3D
 			var painted: bool = m.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR != 0   # smooth and shaded by tools/models/sculpt.py; box art of your own keeps its pixels
-			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR if painted else BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			mat.roughness = 0.62 if painted else 1.0; mat.metallic_specular = 0.35 if painted else 0.1
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painted else BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			mat.roughness = 0.74 if painted else 1.0; mat.metallic_specular = 0.35 if painted else 0.1
 			if painted: mat.vertex_color_use_as_albedo = true; mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP; mat.rim_enabled = true; mat.rim = 0.35; mat.rim_tint = 0.6
 			mat.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM; mat.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE; mat.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS; mat.stencil_reference = ref
 			mat.emission_texture = mat.albedo_texture; mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY

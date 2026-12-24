@@ -6,20 +6,21 @@ import json,struct,sys,os,io,math,re
 from collections import defaultdict
 import numpy as np
 from PIL import Image
+import paint
 FIRM=.62          # how much of a hard edge survives: 0 an egg, 1 a rounded box, 2 and more nearly a box
 LEVELS=3
-VIVID=1.28       # how much stronger the colours get
+VIVID=1.36       # how much stronger the colours get
 def read(p):
     b=open(p,"rb").read();n=struct.unpack("<I",b[12:16])[0];return json.loads(b[20:20+n]),b[28+n:]
 def get(j,B,i):
     a=j["accessors"][i];v=j["bufferViews"][a["bufferView"]];o=v.get("byteOffset",0)+a.get("byteOffset",0);c={"SCALAR":1,"VEC2":2,"VEC3":3,"VEC4":4}[a["type"]];t={5126:"<f4",5123:"<u2",5125:"<u4"}[a["componentType"]]
     return np.frombuffer(B,t,a["count"]*c,o).reshape(-1,c)
 def polys(P,T,I):   # welded points, and faces with a paint coordinate for each corner; pairs of triangles become the quad they came from
-    key={};V=[];at=[]
-    for p in P:
-        k=tuple(np.round(p,5));
-        if k not in key:key[k]=len(V);V.append(np.array(p,float))
-        at.append(key[k])
+    V=[];at=[]
+    for p in P:   # points closer than a hair are one, or rings tear where they close
+        k=next((i for i,v in enumerate(V) if abs(v[0]-p[0])<4e-4 and abs(v[1]-p[1])<4e-4 and abs(v[2]-p[2])<4e-4),None)
+        if k is None:k=len(V);V.append(np.array(p,float))
+        at.append(k)
     I=I.reshape(-1,3).tolist();F=[];i=0
     while i<len(I):
         a=I[i];q=a
@@ -28,8 +29,37 @@ def polys(P,T,I):   # welded points, and faces with a paint coordinate for each 
         for x in q:
             if at[x] not in f:f.append(at[x]);u.append(np.array(T[x],float))
         if len(f)>2:F.append((f,u))
-    return V,F
-def firm(V,F):
+    return V,untwist(V,F)
+def untwist(V,F):   # some rings were closed with one piece turned over, which tears once it is smoothed: take it out and bridge the gap straight
+    def ends(F):
+        c={}
+        for f,_ in F:
+            for a,b in zip(f,f[1:]+f[:1]):c.setdefault((min(a,b),max(a,b)),[]).append((a,b))
+        return {v[0][1]:v[0][0] for v in c.values() if len(v)==1},c   # against the way the neighbour runs
+    _,c=ends(F);net=defaultdict(set)
+    for (a,b),v in c.items():
+        if len(v)==1:net[a].add(b);net[b].add(a)
+    for f,_ in F:
+        if set(f)<=set(net):
+            for a in f:net[a]|=set(f)-{a}
+    left=set(net)
+    while left:
+        st=[left.pop()];got=set(st)
+        while st:
+            for b in net[st.pop()]:
+                if b not in got:got.add(b);left.discard(b);st.append(b)
+        gone=[k for k,(f,_) in enumerate(F) if set(f)<=got];G=[x for k,x in enumerate(F) if k not in gone]
+        if len(got)!=8 or not gone:continue
+        go_,_=ends(G);loops=[];rest=set(go_)&got
+        while rest:
+            a=min(rest);l=[]
+            while a in rest:rest.discard(a);l.append(a);a=go_[a]
+            loops.append(l)
+        if [len(l) for l in loops]!=[4,4]:continue
+        A,Z=loops;Z=min(([Z[(k-i)%4] for i in range(4)] for k in range(4)),key=lambda z:sum(np.linalg.norm(V[a]-V[b]) for a,b in zip(A,z)));near=next(u for f,u in G if len(f)==4 and set(A)&set(f))
+        F[:]=G+[([A[i],A[(i+1)%4],Z[(i+1)%4],Z[i]],near) for i in range(4)]
+    return F
+def firm(V,F,FIRM=FIRM,hem=False):
     E=defaultdict(list)
     for i,(f,_) in enumerate(F):
         for a,b in zip(f,f[1:]+f[:1]):E[(min(a,b),max(a,b))].append(i)
@@ -38,10 +68,11 @@ def firm(V,F):
         n=np.zeros(3)
         for a,b in zip(f,f[1:]+f[:1]):n+=np.cross(V[a],V[b])
         N.append(n/(np.linalg.norm(n) or 1))
-    S={}
+    S={};low=min(v[1] for v in V)+.02
     for e,fs in E.items():
         if len(fs)!=2:S[e]=9.;continue
-        d=float(N[fs[0]]@N[fs[1]]);S[e]=FIRM*min(1,max(0,(.94-d)/.5))
+        d=float(N[fs[0]]@N[fs[1]]);S[e]=FIRM*min(1,max(0,(.94-d)/.5 if FIRM<1 else (.78-d)/.45))   # what is hard keeps its corners, not the bends of a round rim
+        if hem and V[e[0]][1]<low and V[e[1]][1]<low:S[e]=max(S[e],2.6)   # cloth ends in an edge, not in a cushion
     return S
 def smooth(V,F,S):   # one round
     E=defaultdict(list);VF=defaultdict(list);VE=defaultdict(list)
@@ -94,6 +125,42 @@ def grit(a,face):   # one side of a box at a time: patches with ragged edges are
         if best is None:break
         _,_,p,q=best;M[q]=(M[q]*S[q]+M[p]*S[p])/(S[p]+S[q]);S[q]+=S[p];mark[mark==p]=q
     a[y0:y1,x0:x1,:3]=np.array(M)[mark]
+def sheet(todo,im,body):   # every side of every box gets its own patch, large enough to paint on; returns the sheet and moves the paint coordinates there
+    src=np.array(im.convert("RGB")).astype(float)/255;sh,sw=src.shape[:2]
+    def size(q,k):
+        a=(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3 if len(q)>3 else 0]))/2*16;b=(np.linalg.norm(q[-1]-q[0])+np.linalg.norm(q[2]-q[1]))/2*16;return max(4,min(250,int(round(a*k))+2)),max(4,min(250,int(round(b*k))+2))
+    dens=14.
+    while True:   # rows of patches, tallest first
+        L=sorted(((size(np.array([V[a] for a in f]),dens),i,k) for i,(pt,V,F) in enumerate(todo) for k,(f,u) in enumerate(F)),key=lambda e:(-e[0][1],-e[0][0]));x=y=row=0;at={}
+        for (w,h),i,k in L:
+            w+=2*PAD;h+=2*PAD
+            if x+w>SHEET:x=0;y+=row;row=0
+            at[i,k]=(x,y,w,h);x+=w;row=max(row,h)
+        if y+row<=SHEET:break
+        dens*=.94
+    out=np.zeros((SHEET,SHEET,3))
+    for i,(pt,V,F) in enumerate(todo):
+        near={};nn=[]
+        for k,(f,u) in enumerate(F):
+            q=np.array([V[a] for a in f]);n=np.cross(q[2]-q[0],q[-1]-q[1]);nn.append(n/(np.linalg.norm(n) or 1))
+            for a,b in zip(f,f[1:]+f[:1]):near.setdefault((min(a,b),max(a,b)),[]).append(k)
+        for k,(f,u) in enumerate(F):
+            hard=[float(np.min([nn[g]@nn[k] for g in near[min(a,b),max(a,b)]]))<.72 or len(near[min(a,b),max(a,b)])<2 for a,b in zip(f,f[1:]+f[:1])]
+            x,y,w,h=at[i,k];x+=PAD;y+=PAD;w-=2*PAD;h-=2*PAD;q=np.array([V[a] for a in f])*16;t=np.array(u);four=len(q)>3
+            if not four:q=np.concatenate([q,[q[0]+q[2]-q[1]]]);t=np.concatenate([t,[t[0]+t[2]-t[1]]])   # a triangle is half a patch
+            a=np.clip((np.arange(w)-.5)/(w-2),0,1)[None,:,None];b=np.clip((np.arange(h)-.5)/(h-2),0,1)[:,None,None];mix=lambda c:(c[0]*(1-a)+c[1]*a)*(1-b)+(c[3]*(1-a)+c[2]*a)*b
+            P=mix(q);n=np.cross(q[2]-q[0],q[3]-q[1]);n=n/(np.linalg.norm(n) or 1)
+            lo,hi=t.min(0)*[sw,sh],t.max(0)*[sw,sh];T=mix(t)*[sw,sh];ix=np.clip(np.floor(T).astype(int),np.floor(lo+.02).astype(int),np.maximum(np.ceil(hi-.02).astype(int)-1,np.floor(lo+.02).astype(int)))
+            get_=lambda d:src[np.minimum(np.clip(ix[...,1]+d[1],int(lo[1]+.02),max(int(np.ceil(hi[1]-.02))-1,int(lo[1]+.02))),sh-1),np.minimum(np.clip(ix[...,0]+d[0],int(lo[0]+.02),max(int(np.ceil(hi[0]-.02))-1,int(lo[0]+.02))),sw-1)]
+            C=get_((0,0));fr=T-np.floor(T);ink=np.full((h,w),9.)
+            for d,dist in(((-1,0),fr[...,0]),((1,0),1-fr[...,0]),((0,-1),fr[...,1]),((0,1),1-fr[...,1])):ink=np.minimum(ink,np.where(np.abs(get_(d)-C).max(-1)>.13,dist,9))
+            wd,hg=(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3]))/2,(np.linalg.norm(q[3]-q[0])+np.linalg.norm(q[2]-q[1]))/2
+            A=a[...,0]*wd;Bb=b[...,0]*hg;edge=np.full((h,w),9.)
+            for z,e in zip((Bb,wd-A,hg-Bb,A) if four else (Bb,wd-A),hard):edge=np.minimum(edge,z) if z.size and e else edge   # only where the box really turns
+            out[y-PAD:y+h+PAD,x-PAD:x+w+PAD]=np.pad(pt.paint(C.copy(),P,n,edge,ink,body,min(wd,hg)>3.5),((PAD,PAD),(PAD,PAD),(0,0)),'edge')
+            c=[(x+1,y+1),(x+w-1,y+1),(x+w-1,y+h-1),(x+1,y+h-1)][:len(f)];F[k]=(f,[np.array([p/SHEET,r/SHEET]) for p,r in c])
+    return Image.fromarray((out*255).round().astype("uint8"),"RGB").convert("RGBA")
+SHEET=1024;PAD=3   # paint past the edge of every patch, so that no neighbour shows through from afar
 def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
     o=np.array(im.convert("RGBA")).astype(int);h,w=o.shape[:2]
     for f in sorted(faces):grit(o,f)
@@ -108,7 +175,7 @@ def calm(im,faces):   # flat colours, a little richer and lighter than the old p
                     if 0<=s<h and 0<=t<w and not done[s,t] and a[s,t,3]>=20 and abs(a[s,t,:3]-a[p,q,:3]).max()<26 and abs(a[s,t,:3]-seed).max()<34:done[s,t]=True;st.append((s,t))
             ys,xs=zip(*got);o[list(ys),list(xs),:3]=a[list(ys),list(xs),:3].mean(0)
     c=o[...,:3]/255.;g=c@[.3,.59,.11];c=g[...,None]+(c-g[...,None])*VIVID;c=np.clip(c,0,1)**.88;o[...,:3]=(c*255).round()
-    return Image.fromarray(o.astype("uint8"),"RGBA").resize((w*4,h*4),0)
+    return Image.fromarray(o.astype("uint8"),"RGBA")
 RAYS=[]
 for i in range(20):   # even over the half sphere, more of them near the normal
     r=math.sqrt((i+.5)/20);t=i*2.399963;RAYS.append((r*math.cos(t),r*math.sin(t),math.sqrt(1-r*r)))
@@ -128,10 +195,10 @@ def irises():     # each champion's own colour, for their eyes
         c=[int(q.strip('"#')[k:k+2],16)/255 for k in(0,2,4)] if '"' in q else [float(x) for x in q.split(",")[:3]]
         o[m[1]]=np.array(c)
     return o
-def eyes(P,uvs,F0,V,im):   # the two dark dots painted on a head: painted over, and given back as round eyes that follow the face
+def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and given back as round eyes that follow the face
     w,h=im.size;a=np.array(im.convert("RGB")).astype(int);best=None
     for f,u in F0:
-        q=np.array([P[k] for k in f]);n=np.cross(q[1]-q[0],q[2]-q[1])
+        q=np.array([V[k] for k in f]);n=np.cross(q[1]-q[0],q[2]-q[1])
         if n[2]>-.9*np.linalg.norm(n) or len(f)!=4:continue
         t=np.array(u)*[w,h];lo=t.min(0).round().astype(int);hi=t.max(0).round().astype(int);g=a[lo[1]:hi[1],lo[0]:hi[0]].mean(-1)
         if g.size<6:continue
@@ -156,7 +223,7 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
         d=((front[:,:2]-[x,y])**2).sum(1);k=np.argsort(d)[:5];w=1/(d[k]+1e-8);return (front[k,2]*w).sum()/w.sum()
     for x,y,*turn in at:
         s=1 if x>mid else -1;tn=math.radians(turn[0]) if turn else 0;z0=z(x,y) if turn else 0
-        for slot,wide,high,dx,dy,out in[((0,1.42,.98,0,.15,.0) if soft else (0,1.62,1.2,.05,.07,.0)),(1,1.36,1.0,0,-.03,.05),(3,1.1 if soft else .98,.92 if soft else .88,-.1,-.02,.1),(4,.62 if soft else .56,.6,-.1,-.02,.15),(2,.34,.24,.1,.2,.2)]:
+        for slot,wide,high,dx,dy,out in[((0,1.3,.86,0,.13,.0) if soft else (0,1.44,1.04,.05,.08,.0)),(1,1.22,.88,0,-.03,.05),(3,1.02 if soft else .9,.84 if soft else .78,-.1,-.02,.1),(4,.54 if soft else .48,.5,-.1,-.02,.15),(2,.34,.24,.1,.2,.2)]:
             cx=x+(dx if slot==2 else dx*s)*px;cy=y+dy*tall;b=len(P);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP));rings=[(0,1),(1,16)] if slot>1 else [(0,1),(.6,16),(1,16)]
             for rr,n in rings:
                 for k in range(n):
@@ -183,6 +250,10 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
         t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
     return V
+def normals(V,F):
+    Q=np.array([f for f,_ in F]);n=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
+    for c in range(4):np.add.at(N,Q[:,c],n)
+    return N/(np.linalg.norm(N,axis=1)[:,None]+1e-12)
 def go(src,dst):
     j,B=read(src);par={}
     for i,n in enumerate(j["nodes"]):
@@ -191,21 +262,42 @@ def go(src,dst):
         o=np.zeros(3)
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
-    parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=raw.size[1]*4
+    parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=SHEET
+    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT}
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
-        o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int)
-        tris.append((P[I.reshape(-1,3)]+o));V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);S=firm(V,F);faces.update(sides(F,raw.size));lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max();box=(V,F)
-        for _ in range(LEVELS if big>.3 else 2):V,F,S=smooth(V,F,S)
-        V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(j['meshes'][n['mesh']]['name'],V,box[0])
-        parts.append((n["mesh"],o,V,F))
-        me=os.path.basename(src)[:-4]
-        if n.get("name")=="head_m":look[n["mesh"]]=eyes(box[0],None,box[1],V,raw)
+        o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
+        faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7)))
+    for n,o,V,F,pt in boxes:   # eyes first: they are read from the old paint, and painted out of it
+        if n.get("name")=="head_m":
+            look[n["mesh"]]=eyes(F,np.array(V),raw)
+            if look[n["mesh"]]:body["face"]=look[n["mesh"]][0][0][1]*16
+    im=calm(raw,faces);flat=np.array(im.convert("RGB")).astype(float)/255
+    def mean(F,V,face):   # the colour most of a side has
+        got=[]
+        for f,u in F:
+            q=np.array([V[a] for a in f]);m=np.cross(q[1]-q[0],q[2]-q[1])
+            if face and m[2]>-.9*np.linalg.norm(m):continue
+            for y0,y1,x0,x1 in sides([(f,u)],raw.size):got.append(flat[y0:y1,x0:x1].reshape(-1,3))
+        if not got:return None
+        got=np.concatenate(got);k,c=np.unique((got*16).astype(int),axis=0,return_counts=True);return got[((got*16).astype(int)==k[c.argmax()]).all(1)].mean(0)
+    for n,o,V,F,pt in boxes:
+        if pt.name=="head":body["skin"]=mean(F,V,True)
+    for n,o,V,F,pt in boxes:
+        if pt.name in("torso","chest") and body.get("skin") is not None:c=mean(F,V,True);body["bare"]=1. if c is not None and np.abs(c-body["skin"]).max()<.13 else 0.
+    old=[(V,[(list(f),u) for f,u in F]) for _,_,V,F,_ in boxes];im=sheet([(pt,V,F) for _,_,V,F,pt in boxes],im,body)
+    for (n,o,V,F,pt),was in zip(boxes,old):
+        box=was;tris.append(np.array([[V[f[0]],V[f[m]],V[f[m+1]]] for f,_ in F for m in range(1,len(f)-1)])+o);S=firm(V,F,paint.FIRMS[pt.kind],pt.kind=="cloth");lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max()
+        many=LEVELS+1 if pt.kind in("cloth","hair") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
+        for _ in range(many):V,F,S=smooth(V,F,S)
+        V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
+        V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
+        if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
-    im=calm(raw,faces);full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.62
-    for k,q in enumerate([(.07,.05,.09),(.97,.96,.94),(1,1,1),c,(.05,.04,.07)]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
+    full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.7
+    for k,q in enumerate([(.19,.12,.13),(.9,.88,.86),(1,1,1),c,(.13,.09,.11)]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
     im=full
     def add(a,ty,ct,mm=False):
         while len(new)%4:new.append(0)
@@ -214,9 +306,7 @@ def go(src,dst):
         if ct==5121:x["normalized"]=True
         acc.append(x);return len(acc)-1
     for k,o,V,F in parts:
-        Q=np.array([f for f,_ in F]);n=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
-        for c in range(4):np.add.at(N,Q[:,c],n)
-        N/=np.linalg.norm(N,axis=1)[:,None]+1e-12;W=V+o;ao=shade(W,N,tris,far)
+        Q=np.array([f for f,_ in F]);N=normals(V,F);W=V+o;ao=shade(W,N,tris,far)
         for _ in range(6):   # few rays leave blotches: each point takes on some of its neighbours' shade
             m=np.zeros(len(V));z=np.zeros(len(V))
             for c in range(4):np.add.at(m,Q[:,c],ao[Q[:,(c+1)%4]]+ao[Q[:,c-1]]);np.add.at(z,Q[:,c],2)

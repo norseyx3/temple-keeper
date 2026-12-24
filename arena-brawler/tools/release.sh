@@ -25,7 +25,8 @@ cd ..; git add arena-brawler; git commit -qm "Hubris v$V: $T
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01YGQGGM6isu6pqwSDpvq8zS"; git push -q -u origin claude/project-thread-fc2eds 2>&1 | grep -v "^remote" || true
 git archive --format=zip -o /tmp/hubris-src.zip HEAD:arena-brawler
-cp /tmp/hubris-src.zip $O/versions/hubris-v$V.zip; cp arena-brawler/build/Hubris-*.zip $O/play/; cp arena-brawler/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; cp arena-brawler/docs/art_*.png $O/docs/
+# every version is in git; only the hourly copies are kept as files, to spare the project's storage
+cp arena-brawler/build/Hubris-*.zip $O/play/; cp arena-brawler/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; cp arena-brawler/docs/art_*.png $O/docs/
 H=$(date -u +%Y-%m-%d_%H00); ls $O/hourly | grep -q "$H" || cp /tmp/hubris-src.zip $O/hourly/hubris-${H}-v$V.zip
 git fetch -q origin claude/project-thread-fc2eds; [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] && echo "pushed"
-sleep 8; ls -la $O/play $O/hourly $O/versions
+sleep 8; ls -la $O/play; ls $O/hourly | tail -2
