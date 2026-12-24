@@ -190,6 +190,8 @@ func _act() -> void:
 				if target and d < a.get("rad", a.get("reach", 3.0)) and safe: _press(s, target.pos); return
 			"guard", "counter":
 				if (close > 0 or _incoming()) and hurt > 8.0 and sim.rng.randf() < 0.6: _press(s); return
+			"trade":   # someone hurt, and friends of mine to receive them
+				if target and safe and seen and d > 3.5 and d < a.range and sim.friends(b).any(func(f): return f != b and f.pos.distance_to(b.pos) < 4.0) and close == 0: _press(s, target.pos); return
 			"harvest":
 				var n := 0
 				for o in spotted: if o.has("rot") and o.st.rot.t < 2.2 and o.pos.distance_to(b.pos) < a.range: n += 1

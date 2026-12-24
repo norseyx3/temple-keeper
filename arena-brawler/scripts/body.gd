@@ -3,7 +3,7 @@ extends RefCounted
 ## One champion in the arena: numbers only. Fighter (fighter.gd) is what you see.
 const SLOTS := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
 const HARD := ["stun", "sleep", "charm", "lure", "fear"]        # you lose control
-const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "bleed", "brittle"]
+const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "bleed", "brittle", "pact"]
 var id := 0
 var team := 0
 var hero := ""

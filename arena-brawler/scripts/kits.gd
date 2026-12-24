@@ -78,6 +78,14 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 				if not t.has("rot") or t.pos.distance_to(b.pos) > a.range: continue
 				sim.say("beam", t.pos, [b.pos, b.d.color, b.team]); sim.say("burst", t.pos, b.d.color); t.st.erase("rot"); sim.touch(b, t, a, (t.pos - b.pos).normalized())
 				for o in sim.friends(b): if o.pos.distance_to(b.pos) < a.range: sim.heal(o, a.each, b)
+		"swap":   # trade places with the foe nearest the cursor
+			var t: Body = null
+			for o in sim.foes(b): if o.pos.distance_to(b.pos) < a.range and not o.untouchable() and not o.has("hide") and sim.map.clear(b.pos, o.pos) and (t == null or o.pos.distance_to(b.cmd.aim) < t.pos.distance_to(b.cmd.aim)): t = o
+			if t == null: b.energy = minf(100.0, b.energy + a.get("cost", 0.0)); return   # nobody to deal with: nothing is owed
+			sim.say("beam", t.pos, [b.pos, b.d.color, b.team])
+			if sim.touch(b, t, a, dir) and t.alive and not t.has("steady"):
+				var mine := b.pos; var theirs := t.pos; t.cast = {}
+				t.move = {"kind": "blink", "from": theirs, "to": sim.map.spot(mine, t.r), "t": 0.0, "all": 0.1, "a": {}, "slot": ""}; b.move = {"kind": "blink", "from": mine, "to": sim.map.spot(theirs, b.r), "t": 0.0, "all": 0.1, "a": {}, "slot": slot}
 		"fetch":   # bring a friend to your side
 			var t := pick_friend(sim, b, a.range)
 			if t != b: t.move = {"kind": "blink", "from": t.pos, "to": sim.map.spot(b.pos - dir * 1.2, t.r), "t": 0.0, "all": 0.15, "a": {}, "slot": ""}
@@ -88,7 +96,8 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 	if slot == "m1" and Chains.fights(b.hero):   # one blow of a chain; the last is the heavy one
 		step = b.combo; hit = Chains.shape(b.hero, step, a); b.combo = (step + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 	var last := step >= 0 and b.combo == 0
-	if hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle()])
+	if hit.get("silent", false): pass
+	elif hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle()])
 	else: sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step])
 	if step >= 0: sim.snd("swing_" + b.hero + ("_end" if last else ""), b.pos)
 	for t in sim.bodies:
@@ -138,6 +147,8 @@ static func stream(sim: Sim, b: Body, dt: float) -> void:
 	if a.has("snd"): sim.snd(a.snd, b.pos)
 	match a.kind:
 		"swing": swing(sim, b, s.slot, a, b.aim_dir())
+		"sweep":   # one blade, going round: it starts where you looked
+			s["turn"] = s.get("turn", b.face.angle() - deg_to_rad(a.turn)) + deg_to_rad(a.turn); swing(sim, b, s.slot, a, Vector2.from_angle(s.turn))
 		"lob": sim.zone(b, a, reach_point(sim, b, a.range))
 		"shot": sim.shot(b, a, b.aim_dir().rotated(sim.rng.randf_range(-1, 1) * deg_to_rad(a.get("spread", 0.0))))
 		"nova":

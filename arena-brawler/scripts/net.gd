@@ -7,8 +7,8 @@ const PORT := 24547
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
-const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle"]
-const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm"]
+const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact"]
+const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall"]
 const KINDS := ["", "dash", "leap", "blink"]
 const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done", "mark"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
@@ -244,7 +244,7 @@ func _tallies() -> Array: return sim.bodies.map(func(b): return b.tally.values()
 static func _put2(s: StreamPeerBuffer, v: Vector2) -> void: s.put_half(v.x); s.put_half(v.y)
 static func _get2(s: StreamPeerBuffer) -> Vector2: var x := s.get_half(); return Vector2(x, s.get_half())
 
-func _put_body(s: StreamPeerBuffer, b: Body) -> void:
+static func _put_body(s: StreamPeerBuffer, b: Body) -> void:
 	s.put_float(b.pos.x); s.put_float(b.pos.y); s.put_half(b.face.angle()); _put2(s, b.vel); s.put_half(b.hp); s.put_half(b.cap); s.put_half(b.max_hp); s.put_half(b.energy); s.put_u8(int(b.alive))
 	s.put_8(Body.SLOTS.find(b.cast.get("slot", "")))
 	if b.cast: s.put_half(b.cast.t); s.put_half(b.cast.all)
@@ -253,16 +253,16 @@ func _put_body(s: StreamPeerBuffer, b: Body) -> void:
 	elif k > 1: _put2(s, b.move.from); _put2(s, b.move.to); s.put_half(b.move.t); s.put_half(b.move.all)
 	var mask := 0
 	for i in STATUS.size(): if b.st.has(STATUS[i]): mask |= 1 << i
-	s.put_u32(mask)
+	s.put_u64(mask)
 	for n in STATUS: if b.st.has(n): var x: Dictionary = b.st[n]; s.put_half(x.t); s.put_half(x.p); s.put_half(x.all); s.put_u8(x.by); _put2(s, x.at)
-func _get_body(s: StreamPeerBuffer) -> Dictionary:
+static func _get_body(s: StreamPeerBuffer) -> Dictionary:
 	var x := s.get_float(); var o := {"pos": Vector2(x, s.get_float()), "face": Vector2.from_angle(s.get_half()), "vel": _get2(s), "hp": s.get_half(), "cap": s.get_half(), "max_hp": s.get_half(), "energy": s.get_half(), "alive": s.get_u8() > 0, "cast": {}, "move": {}, "st": {}}
 	var c := s.get_8()
 	if c >= 0: o.cast = {"slot": Body.SLOTS[c], "t": s.get_half(), "all": s.get_half()}
 	var k := s.get_u8()
 	if k == 1: o.move = {"kind": "dash", "dir": Vector2.from_angle(s.get_half()), "left": s.get_half(), "a": {"speed": s.get_half()}, "safe": s.get_u8() > 0}
 	elif k > 1: o.move = {"kind": KINDS[k], "from": _get2(s), "to": _get2(s), "t": s.get_half(), "all": s.get_half(), "a": {}}
-	var mask := s.get_u32()
+	var mask := s.get_u64()
 	for i in STATUS.size(): if mask & (1 << i): o.st[STATUS[i]] = {"t": s.get_half(), "p": s.get_half(), "all": s.get_half(), "by": s.get_u8(), "at": _get2(s)}
 	return o
 
@@ -325,7 +325,7 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
 	for i in s.get_u8():
 		var id := s.get_u32(); var z := {"id": id, "by": s.get_u8(), "team": s.get_u8(), "pos": _get2(s), "rad": s.get_half(), "delay": s.get_half(), "wait": s.get_half(), "side": Vector2.from_angle(s.get_half())}
-		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag"]}
+		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag", "drift"]}
 		var full := Form.of(s.get_u16()); for k in ["shape", "hole", "thin", "tall", "throw", "big", "boom"]: if full.has(k): z.a[k] = full[k]
 		o.zones[id] = z
 	snaps.append(o)

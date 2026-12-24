@@ -1,7 +1,7 @@
 class_name Form
 ## The shape an ability takes on the ground. Numbers only: the rules, the bots and the pictures all ask here, so they always agree.
-## "" is a circle of `rad`. "ring" is safe inside `hole`. "lane", "cross" and "square" reach `rad` each way from the middle; lanes and crosses are `thin` to each side.
-const NAMES := ["", "ring", "lane", "cross", "square"]
+## "" is a circle of `rad`. "ring" is safe inside `hole`. "lane", "cross" and "square" reach `rad` each way from the middle; lanes and crosses are `thin` to each side. "roads" is three lanes that meet in the middle.
+const NAMES := ["", "ring", "lane", "cross", "square", "roads"]
 const SUBS := ["", "land", "leave"]
 
 static func turned(a: Dictionary, face: Vector2) -> Vector2:   # which way its long side points
@@ -16,6 +16,9 @@ static func out(a: Dictionary, rad: float, side: Vector2, v: Vector2) -> float: 
 		"cross":
 			var x := absf(v.dot(side)); var y := absf(v.cross(side))
 			return minf(_box(x - rad, y - a.thin), _box(y - rad, x - a.thin))
+		"roads":
+			var o := 99.0; for k in 3: var u := side.rotated(TAU * k / 3.0); o = minf(o, _box(absf(v.dot(u) - rad * 0.5) - rad * 0.5, absf(v.cross(u)) - a.thin))
+			return o
 	return v.length() - rad
 
 static func away(a: Dictionary, rad: float, side: Vector2, v: Vector2) -> Vector2:   # the quickest way out
@@ -29,7 +32,7 @@ static func away(a: Dictionary, rad: float, side: Vector2, v: Vector2) -> Vector
 static func thick(a: Dictionary, rad: float) -> float:   # how far the deepest point is from an edge
 	match a.get("shape", ""):
 		"ring": return (rad - a.hole) * 0.5
-		"lane", "cross": return a.thin
+		"lane", "cross", "roads": return a.thin
 	return rad
 
 static func loops(a: Dictionary, rad: float) -> Array:   # its outline, with the long side along x
@@ -39,6 +42,10 @@ static func loops(a: Dictionary, rad: float) -> Array:   # its outline, with the
 		"lane": return [PackedVector2Array([Vector2(-rad, -t), Vector2(rad, -t), Vector2(rad, t), Vector2(-rad, t)])]
 		"square": return [PackedVector2Array([Vector2(-rad, -rad), Vector2(rad, -rad), Vector2(rad, rad), Vector2(-rad, rad)])]
 		"cross": return [PackedVector2Array([Vector2(-rad, -t), Vector2(-t, -t), Vector2(-t, -rad), Vector2(t, -rad), Vector2(t, -t), Vector2(rad, -t), Vector2(rad, t), Vector2(t, t), Vector2(t, rad), Vector2(-t, rad), Vector2(-t, t), Vector2(-rad, t)])]
+		"roads":
+			var l := PackedVector2Array()
+			for k in 3: var w := TAU * k / 3.0; var u := Vector2.from_angle(w); l.append_array([u * rad - u.orthogonal() * -t, u * rad - u.orthogonal() * t, Vector2.from_angle(w + TAU / 6.0) * t / sin(TAU / 6.0)])
+			return [l]
 	return [_circle(rad)]
 static func _circle(r: float) -> PackedVector2Array:
 	var l := PackedVector2Array(); for k in 40: l.append(Vector2.from_angle(TAU * k / 40.0) * r)
@@ -50,6 +57,7 @@ static func along(a: Dictionary, rad: float) -> Array:   # a few spots spread ov
 		"ring": for k in 7: l.append(Vector2.from_angle(TAU * k / 7.0) * (rad - t))
 		"lane": for k in 4: l.append(Vector2(lerpf(-rad + t, rad - t, k / 3.0), 0))
 		"cross": l = [Vector2.ZERO]; for k in 4: for m in [0.5, 1.0]: l.append(Vector2.from_angle(TAU * k / 4.0) * (rad - t) * m)
+		"roads": l = [Vector2.ZERO]; for k in 3: for m in [0.5, 1.0]: l.append(Vector2.from_angle(TAU * k / 3.0) * (rad - t) * m)
 		_: l = [Vector2.ZERO]
 	return l
 

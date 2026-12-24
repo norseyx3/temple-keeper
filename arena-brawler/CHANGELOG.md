@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.15.0 (2026-12-24 04:34 UTC): Forty
+- Four new champions, which makes 40: 8 tanks, 10 fighters, 11 ranged and 11 supports.
+- **Uriel**, fighter: wings of fire and the sword that turned every way. A hand of flame drags foes in, a crack to the abyss holds them, and for his ultimate the sword of Eden, as long as a gate is wide, goes round him three times.
+- **Mephisto**, ranged: his contracts write down all the harm done to a foe, and then the foe pays part of it again. He can trade places with a foe, he leaves by the way he came in, and his poodle is not a poodle.
+- **Hecate**, support: a torch in each hand, pale hounds that hold foes by the ankle, and three roads that mend and hurry friends and slow foes. For her ultimate there are three of her.
+- **Khione**, support: she shields more than she mends. Snowballs that dust everyone near, thin ice, a snowdrift that stops shots, and a snowfall that settles on friends as a growing shield.
+- A new shape for abilities: three roads that meet.
+- 40 new sounds, 36 new icons, and the art pack and guide include all four.
+- Small balance changes after 144 bot matches: Uriel, Polyphemus, Heimdall and Hun Batz a little stronger; Pythia, Chang'e, Camazotz and Loki a little weaker.
+- Fixed before release: playing with friends could not have carried one more kind of status than it had; now it can.
+
 ## v0.14.0 (2026-12-24 04:14 UTC): The Smith and the Boar
 - New champion: **Eitri**, the dwarf who forged Mjolnir. A tank in the spirit of Ornn: his bellows make foes brittle, so the next heavy blow, stun or shove cracks them; his Slag Pillar cools into cover he can charge into; his ultimate sends the golden boar Gullinbursti out and back.
 - Every ultimate has a look of its own. About 25 of them were a see-through dome or a flash; now Thoth unrolls a written page, Arachne weaves a round tapestry, Persephone covers the floor in flowers, Tu'er Shen draws a heart, Heimdall opens the rainbow.

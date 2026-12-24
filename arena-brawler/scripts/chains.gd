@@ -20,11 +20,12 @@ const OF := {
 	"thor": ["cut", "back", "slam"],
 	"heimdall": ["back", "chop", "spin"],
 	"eitri": ["back", "cut", "slam"],
+	"uriel": ["chop", "rise", "back", "spin"],
 	# those who throw or shoot take turns between two ways of doing it; only the look changes
 	"hyacinthus": ["hurl", "hurl_back"], "thoth": ["write_down", "write_across"], "zeus": ["bolt", "bolt_low"], "atalanta": ["draw"], "medusa": ["hiss_right", "hiss_left"], "hun_batz": ["toss_over", "toss_under"],
-	"chang_e": ["crescent", "crescent_back"], "hephaestus": ["rivet", "rivet_side"], "ra": ["noon", "dawn"], "freya": ["feather", "feather_back"],
+	"chang_e": ["crescent", "crescent_back"], "hephaestus": ["rivet", "rivet_side"], "ra": ["noon", "dawn"], "freya": ["feather", "feather_back"], "mephisto": ["flourish", "flourish_low"],
 	"persephone": ["scatter", "flick"], "ah_puch": ["curse", "rattle"], "tuer_shen": ["needle", "stitch"], "pythia": ["omen", "omen_up"], "siren": ["strum_down", "strum_up"],
-	"quetzalcoatl": ["wingbeat", "wingbeat_high"], "khepri": ["push_sun", "lift_sun"], "arachne": ["cast_line", "draw_line"], "charon": ["coin", "coin_high"]}
+	"quetzalcoatl": ["wingbeat", "wingbeat_high"], "khepri": ["push_sun", "lift_sun"], "arachne": ["cast_line", "draw_line"], "charon": ["coin", "coin_high"], "hecate": ["torch_right", "torch_left"], "khione": ["snow_over", "snow_side"]}
 ## Blows with a shape of their own: a stab is narrower and longer, a hammer falls in one place.
 const SHAPE := {"thrust": [0.75, 0.15], "low": [0.75, 0.15], "chop": [0.75, 0.1], "bash": [1.0, -0.2], "kick": [1.4, -0.3], "stab_right": [0.8, 0.1], "stab_left": [0.8, 0.1]}   # how wide, and how much further
 ## Which way the sweep on the floor runs: 1 right to left, -1 left to right, 2 outward, 3 both ways from the middle
@@ -87,6 +88,12 @@ const THROWS := {
 	"dawn": [[[-8, -24, 0], [40, -10, 20], -10, [70, 0, 30]], [[2, 14, 0], [104, 6, 0], -72, [120, 0, 30]]],
 	"feather": [[[6, 40, 0], [30, 0, 10], 0, [118, 84, 0]], [[-10, -26, 0], [10, 0, 24], 0, [92, -40, 0]]],
 	"feather_back": [[[10, -20, 0], [30, 0, 10], 0, [176, 10, 0]], [[-16, 16, 0], [6, 0, 24], 0, [74, 6, 0]]],
+	"flourish": [[[10, -34, -6], [148, -40, 20], 30, [-10, 0, 40]], [[-16, 30, 8], [86, 30, 0], -86, [-40, 0, 56]]],
+	"flourish_low": [[[-14, 38, 6], [30, 60, 0], -90, [20, 0, 50]], [[8, -28, -8], [104, -40, 0], -70, [-30, 0, 64]]],
+	"torch_right": [[[8, -40, 0], [120, -60, 20], -10, [60, 20, 10]], [[-14, 34, 0], [80, 36, 0], -84, [20, 0, 40]]],
+	"torch_left": [[[8, 40, 0], [60, 20, 10], -20, [120, -60, 20]], [[-14, -34, 0], [20, 0, 40], -10, [80, 36, 0]]],
+	"snow_over": [[[16, 30, 0], [20, 0, 14], 0, [184, 0, 10]], [[-22, -24, 0], [10, 0, 26], 0, [66, 10, 0]]],
+	"snow_side": [[[2, 58, 0], [30, 0, 14], -10, [66, -84, 0]], [[-8, -30, 0], [16, 0, 26], 0, [84, 40, 0]]],
 	"scatter": [[[-6, -40, 0], [16, -40, 10], -10, [40, 0, 16]], [[-2, 30, 0], [84, 34, 0], -70, [10, 0, 44]]],
 	"flick": [[[-10, 16, 0], [36, 40, 0], -100, [20, 0, 30]], [[6, -14, 0], [112, -12, 0], -44, [6, 0, 50]]],
 	"curse": [[[14, 0, 0], [60, 0, 10], 14, [150, 0, 24]], [[-26, 0, 0], [66, 0, 10], -34, [84, 14, 0]]],

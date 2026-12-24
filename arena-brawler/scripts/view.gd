@@ -136,6 +136,8 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"rainbow":   # seven stripes along the bridge, glinting
 			var m := ShaderMaterial.new(); m.shader = Fx._shader("rainbow", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float across = 0.2; void fragment(){ vec2 q = (floor(UV * 80.0) + 0.5) / 80.0 * 2.0 - 1.0; float k = (q.y / across + 1.0) * 0.5; if (k < 0.0 || k > 1.0) discard; float s = floor(k * 7.0) / 7.0; vec3 c = clamp(abs(mod(s * 5.2 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); float w = step(0.86, sin(q.x * 14.0 - TIME * 5.0 + s * 9.0)); ALBEDO = mix(c, vec3(1.0), 0.18 + 0.4 * w); ALPHA = 0.34 + 0.22 * w; }"); m.set_shader_parameter("across", a.get("thin", 1.0) / z.rad); o.add_child(Fx._flat(z.rad, m))
 		"slag": var q := Art.prop("slag"); o.add_child(q if q else Fx.slag())
+		"drift": o.add_child(Fx.drift(z.rad)); o.rotation.y = -z.side.angle()
+		"ice": o.add_child(Fx.ice(z.rad))
 		"wall": o.add_child(Fx.wall(z.rad)); o.rotation.y = -z.side.angle()
 		"bats": o.add_child(Fx.bats(z.rad)); o.name = "Bats"
 		"turret": var q := Art.prop("turret"); o.add_child(q if q else Fx.turret()); o.name = "Turret"
@@ -169,7 +171,7 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
@@ -301,13 +303,14 @@ func _fx(n: String, at: Vector3, x) -> void:
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
 		"nova": _burst(at, x)
+		"paid": Spectacle.bill(self, at)
 		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1])
 		"crack": Fx.burst(self, at + Vector3.UP, x, 30, 8.0, 0.2); Fx.ring(self, at, 1.3, x)
 		"beam" when x.size() > 3 and x[3] > 0.0:   # the whole sun in one line: gold, edged in its side's colour
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise": 
+		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise": 
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)

@@ -1,6 +1,6 @@
 class_name Fx
 ## Every visual effect, built from blocks, rings and particles. Skipped when nobody is watching (tests).
-const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "boar": Color(1, 0.78, 0.25), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
+const LOOK_COL := {"plume": Color(0.3, 0.9, 0.6), "serpent": Color(0.3, 0.9, 0.7), "moon": Color(0.82, 0.88, 1), "rabbit": Color(0.6, 0.95, 0.78), "ember": Color(1, 0.6, 0.25), "ray": Color(1, 0.88, 0.45), "sunball": Color(1, 0.62, 0.25), "scarab": Color(0.35, 0.85, 0.75), "hammer": Color(0.65, 0.8, 1), "ring": Color(1, 0.82, 0.35), "knife": Color(0.7, 1, 0.55), "coffin": Color(1, 0.6, 0.35), "wolf": Color(0.7, 0.85, 1), "coin": Color(1, 0.85, 0.4), "web": Color(0.92, 0.88, 1), "spider": Color(0.8, 0.5, 1), "boar": Color(1, 0.78, 0.25), "palm": Color(1, 0.6, 0.25), "quill": Color(1, 0.25, 0.28), "deed": Color(0.98, 0.9, 0.68), "poodle": Color(1, 0.3, 0.25), "brand": Color(0.85, 0.45, 1), "ghosthound": Color(0.75, 0.7, 1), "snowball": Color(0.88, 0.97, 1), "avalanche": Color(0.85, 0.95, 1), "king": Color(1, 0.8, 0.35), "troupe": Color(0.3, 0.95, 0.7), "feather": Color(1, 0.86, 0.65), "cat": Color(0.95, 0.85, 0.7),
 	"hound": Color(0.6, 0.4, 0.9), "eagle": Color(1, 0.85, 0.5), "bat": Color(0.9, 0.35, 0.4), "drum": Color(0.95, 0.45, 0.35), "petal": Color(1, 0.55, 0.7), "butterfly": Color(1, 0.65, 0.3), "glyph": Color(0.5, 0.75, 1), "needle": Color(1, 0.4, 0.45), "cake": Color(0.98, 0.8, 0.45), "thread": Color(1, 0.3, 0.38), "owl": Color(0.8, 0.65, 0.45),
 	"bolt": Color(0.65, 0.85, 1), "water": Color(0.45, 0.85, 0.9), "wave": Color(0.45, 0.85, 0.9), "arrow": Color(1, 0.9, 0.7), "spear": Color(1, 0.8, 0.5), "orb": Color(0.55, 0.95, 0.78),
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
@@ -149,6 +149,32 @@ static func shot(look: String) -> Node3D:
 			for i in 3: n.add_child(block(Vector3(0.05, 0.05, 0.24), c, Vector3(0.08 * (i % 2) - 0.04, 0, 0.26 + i * 0.2), true))
 		"feather": n.add_child(block(Vector3(0.18, 0.04, 0.5), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.1, 0.05, 0.76), c.lightened(0.45), Vector3(0, 0, -0.06), true)); n.add_child(block(Vector3(0.24, 0.04, 0.16), c.darkened(0.3), Vector3(0, 0, 0.2), true))
 		"plume": n.add_child(block(Vector3(0.12, 0.04, 0.95), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.28, 0.05, 0.3), c.darkened(0.15), Vector3(0, 0, -0.3), true)); n.add_child(block(Vector3(0.14, 0.06, 0.16), Color(0.3, 0.45, 1), Vector3(0, 0.02, -0.32), true)); n.add_child(block(Vector3(0.05, 0.05, 1.1), c.lightened(0.6), Vector3(0, 0.01, 0.1), true))
+		"palm":   # an open hand of flame, held up
+			for i in 4: n.add_child(block(Vector3(0.17, 0.17, 0.55 + 0.12 * (1 if i in [1, 2] else 0)), c.lightened(0.35), Vector3(-0.33 + 0.22 * i, 0, -0.55), true))
+			n.add_child(block(Vector3(0.86, 0.2, 0.62), c, Vector3(0, 0, 0), true)); var th := block(Vector3(0.18, 0.18, 0.5), c.lightened(0.2), Vector3(0.58, 0, -0.1), true); th.rotation.y = -0.6; n.add_child(th); n.add_child(block(Vector3(0.6, 0.16, 0.7), Color(0.95, 0.3, 0.12), Vector3(0, 0, 0.55), true)); n.add_child(block(Vector3(0.24, 0.26, 0.24), Color(1, 1, 0.8), Vector3(0, 0.03, 0), true))
+		"quill":
+			n.add_child(block(Vector3(0.05, 0.05, 1.2), Color(1, 0.92, 0.8), Vector3.ZERO, true)); n.add_child(block(Vector3(0.24, 0.05, 0.6), c, Vector3(0, 0, 0.3), true)); n.add_child(block(Vector3(0.36, 0.05, 0.28), c.darkened(0.15), Vector3(0.03, 0, 0.42), true)); n.add_child(block(Vector3(0.08, 0.08, 0.16), Color(0.1, 0.05, 0.1), Vector3(0, 0, -0.62)))
+		"deed":   # a sheet with writing on it, and a red seal
+			n.add_child(block(Vector3(0.72, 0.05, 0.95), c, Vector3.ZERO, true)); for i in 4: n.add_child(block(Vector3(0.5 - 0.1 * (i % 2), 0.03, 0.06), Color(0.25, 0.12, 0.15), Vector3(-0.03, 0.035, -0.3 + i * 0.15)))
+			n.add_child(block(Vector3(0.2, 0.08, 0.2), Color(1, 0.12, 0.15), Vector3(0.18, 0.04, 0.34), true)); for s in [-1, 1]: n.add_child(block(Vector3(0.8, 0.13, 0.12), c.darkened(0.12), Vector3(0, 0, 0.5 * s)))
+		"brand":   # a torch flame, purple outside and gold within
+			n.add_child(block(Vector3(0.34, 0.34, 0.5), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.2, 0.38, 0.4), Color(1, 0.85, 0.4), Vector3(0, 0, -0.12), true)); n.add_child(block(Vector3(0.22, 0.22, 0.4), c.darkened(0.2), Vector3(0.06, 0.05, 0.4), true)); n.add_child(block(Vector3(0.12, 0.12, 0.3), c.darkened(0.35), Vector3(-0.05, 0, 0.68), true))
+		"ghosthound":   # lean, pale, all legs
+			var o := Node3D.new(); n.add_child(o); o.position.y = -0.8; var k := c.lightened(0.25)
+			o.add_child(block(Vector3(0.36, 0.42, 1.15), k, Vector3(0, 0.85, 0.1), true)); o.add_child(block(Vector3(0.3, 0.6, 0.3), k, Vector3(0, 1.15, -0.5), true)); o.add_child(block(Vector3(0.32, 0.32, 0.4), k.lightened(0.2), Vector3(0, 1.42, -0.68), true)); o.add_child(block(Vector3(0.18, 0.18, 0.45), k.lightened(0.2), Vector3(0, 1.36, -1.02), true)); var tl := block(Vector3(0.1, 0.1, 0.8), k, Vector3(0, 1.05, 1.0), true); tl.rotation.x = 0.5; o.add_child(tl)
+			for s in [-1, 1]:
+				o.add_child(block(Vector3(0.1, 0.36, 0.12), k, Vector3(0.12 * s, 1.72, -0.55), true)); o.add_child(block(Vector3(0.08, 0.08, 0.08), Color(0.7, 0.1, 0.9), Vector3(0.12 * s, 1.47, -0.9), true)); var fl := block(Vector3(0.12, 0.8, 0.14), k.darkened(0.15), Vector3(0.14 * s, 0.4, -0.55), true); fl.rotation.x = 0.7; o.add_child(fl); var bl := block(Vector3(0.12, 0.8, 0.14), k.darkened(0.15), Vector3(0.14 * s, 0.4, 0.7), true); bl.rotation.x = -0.7; o.add_child(bl)
+		"snowball", "avalanche":
+			var o := Node3D.new(); n.add_child(o); if look == "avalanche": o.scale = Vector3.ONE * 3.0; o.position.y = 0.1
+			for i in 3: var b := block(Vector3(0.44, 0.44, 0.44), c.lightened(0.12 * i), Vector3.ZERO, true); b.rotation = Vector3(0.5 * i, 0.7 * i, 0.3 * i); o.add_child(b)
+			if look == "avalanche": for i in 5: o.add_child(block(Vector3(0.15, 0.12, 0.15), Color(0.6, 0.82, 0.98), Vector3(sin(i * 2.4) * 0.26, 0.2 * cos(i * 1.7), 0.32 + 0.05 * i), true))
+		"poodle":   # black, clipped, and burning behind the eyes
+			var o := Node3D.new(); var k := Color(0.13, 0.11, 0.16); n.add_child(o); o.position.y = -0.8
+			o.add_child(block(Vector3(0.95, 0.9, 0.95), k.lightened(0.09), Vector3(0, 0.95, -0.25))); o.add_child(block(Vector3(0.45, 0.45, 0.8), k, Vector3(0, 0.88, 0.5))); o.add_child(block(Vector3(0.6, 0.6, 0.55), k.lightened(0.09), Vector3(0, 1.6, -0.75))); o.add_child(block(Vector3(0.3, 0.26, 0.5), k.lightened(0.18), Vector3(0, 1.42, -1.15))); o.add_child(block(Vector3(0.1, 0.45, 0.1), k, Vector3(0, 1.3, 0.95))); o.add_child(block(Vector3(0.34, 0.34, 0.34), k.lightened(0.09), Vector3(0, 1.62, 0.95)))
+			o.add_child(block(Vector3(0.7, 0.16, 0.7), Color(1, 0.2, 0.2), Vector3(0, 1.33, -0.55), true))
+			for s in [-1, 1]:
+				o.add_child(block(Vector3(0.2, 0.62, 0.36), k.lightened(0.14), Vector3(0.4 * s, 1.45, -0.62))); o.add_child(block(Vector3(0.14, 0.13, 0.1), Color(1, 0.45, 0.15), Vector3(0.17 * s, 1.66, -1.04), true))
+				for z in [-0.45, 0.7]: o.add_child(block(Vector3(0.16, 0.6, 0.16), k, Vector3(0.28 * s, 0.35, z))); o.add_child(block(Vector3(0.3, 0.24, 0.3), k.lightened(0.09), Vector3(0.28 * s, 0.16, z)))
 		"boar":   # Gullinbursti: gold all over, with bristles that light the dark
 			var o := Node3D.new(); var g := Color(1, 0.74, 0.2); n.add_child(o); o.position.y = -0.95
 			o.add_child(block(Vector3(1.3, 1.15, 2.0), g, Vector3(0, 1.15, 0.3), true)); o.add_child(block(Vector3(1.5, 1.35, 0.9), g.lightened(0.12), Vector3(0, 1.3, -0.45), true)); o.add_child(block(Vector3(0.95, 0.9, 0.9), g, Vector3(0, 1.15, -1.3), true)); o.add_child(block(Vector3(0.55, 0.5, 0.45), Color(0.8, 0.45, 0.2), Vector3(0, 0.98, -1.85)))
@@ -286,6 +312,16 @@ static func cloud(at: Vector3, c: Color) -> Node3D:
 	if not off:
 		for i in 7: n.add_child(block(Vector3(randf_range(1.2, 2.2), randf_range(0.5, 0.8), randf_range(1.2, 2.0)), c.lightened(randf() * 0.15), Vector3(randf_range(-1.6, 1.6), randf_range(-0.2, 0.3), randf_range(-1.6, 1.6))))
 	return n
+static func drift(half: float) -> Node3D:   # Khione's snow, piled up, with ice showing through
+	var o := Node3D.new(); var n := int(half * 3.0) + 1
+	for i in n:
+		var x := -half + 0.2 + i * (half * 2.0 - 0.4) / (n - 1); var h := 1.25 + 0.35 * sin(i * 2.3); var b := block(Vector3(0.72, h, 0.62), Color(0.9, 0.96, 1), Vector3(x, h * 0.5, 0.1 * sin(i * 1.9)), true); b.rotation.y = 0.3 * sin(i * 3.1); o.add_child(b)
+		if i % 2: var ic := block(Vector3(0.24, h + 0.7, 0.24), Color(0.5, 0.82, 1), Vector3(x + 0.1, h * 0.5 + 0.2, -0.2), true); ic.rotation.z = 0.25 * sin(i); o.add_child(ic)
+	return o
+static func ice(r: float) -> Node3D:   # a frozen floor: cracks, and a rim of small points
+	var o := Node3D.new(); var m := ShaderMaterial.new(); m.shader = _shader("ice", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ vec2 q = (floor(UV * 56.0) + 0.5) / 56.0 * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); float crack = step(abs(sin(w * 3.5 + 1.6 * sin(d * 9.0))), 0.09) + step(abs(sin(q.x * 6.0 + 2.0 * sin(q.y * 5.0))), 0.07); float shine = step(0.93, sin((q.x + q.y) * 6.0 + TIME * 0.6)); ALBEDO = mix(vec3(0.55, 0.83, 0.97), vec3(0.95, 1.0, 1.0), clamp(crack + shine, 0.0, 1.0)); ALPHA = step(d, 0.96) * (0.45 + 0.4 * clamp(crack, 0.0, 1.0) + 0.2 * shine); }"); o.add_child(_flat(r, m))
+	for i in 14: var a := TAU * i / 14.0; var h := 0.35 + 0.25 * (i % 3); var b := block(Vector3(0.16, h, 0.16), Color(0.75, 0.94, 1), Vector3(cos(a) * r * 0.95, h * 0.4, sin(a) * r * 0.95), true); b.rotation = Vector3(0.3 * sin(a), a, -0.3 * cos(a)); o.add_child(b)
+	return o
 static func wall(half: float) -> Node3D:   # Poseidon's water, standing up
 	var o := Node3D.new()
 	for i in int(half * 5.0) + 1:
@@ -391,8 +427,8 @@ static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -
 
 const SHAPE := "uniform int shape = 0; uniform float hole = 0.0; uniform float thin = 1.0;
 float box(vec2 v){ return length(max(v, 0.0)) + min(max(v.x, v.y), 0.0); }
-float edge(vec2 q){ vec2 p = abs(q); if (shape == 1) return max(length(q) - 1.0, hole - length(q)); if (shape == 2) return box(p - vec2(1.0, thin)); if (shape == 3) return min(box(p - vec2(1.0, thin)), box(p.yx - vec2(1.0, thin))); if (shape == 4) return box(p - vec2(1.0)); return length(q) - 1.0; }
-float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3 ? thin : 1.0); }
+float edge(vec2 q){ vec2 p = abs(q); if (shape == 1) return max(length(q) - 1.0, hole - length(q)); if (shape == 2) return box(p - vec2(1.0, thin)); if (shape == 3) return min(box(p - vec2(1.0, thin)), box(p.yx - vec2(1.0, thin))); if (shape == 4) return box(p - vec2(1.0)); if (shape == 5) { float o = 9.0; for (int i = 0; i < 3; i++) { float w = 2.0944 * float(i); vec2 u = vec2(cos(w), sin(w)); o = min(o, box(vec2(abs(dot(q, u) - 0.5) - 0.5, abs(q.x * u.y - q.y * u.x) - thin))); } return o; } return length(q) - 1.0; }
+float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3 || shape == 5 ? thin : 1.0); }
 "   # the same outlines as form.gd, one metre being `rad`
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
 uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
@@ -420,6 +456,8 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"pillar":
 			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.1, 3.6, 1.1), Color(0.24, 0.22, 0.3), at + Vector3.UP * 1.8); m.add_child(o); o.add_child(block(Vector3(1.35, 0.7, 1.35), Color(1, 0.8, 0.35), Vector3(0, -1.4, 0), true))
 			var tw := o.create_tween(); tw.tween_interval(0.35); tw.tween_property(o, "position:y", 16.0, 0.25); tw.tween_callback(o.queue_free)
+		"abyss": quake(m, at, r * 0.6, Color(0.2, 0.12, 0.16)); burst(m, at + Vector3.UP * 0.3, Color(1, 0.35, 0.12), 34, 9.0, 0.2)
+		"wine": boom(m, at, r, Color(1, 0.35, 0.2)); burst(m, at + Vector3.UP * 0.4, Color(0.75, 0.1, 0.25), 26, 7.0, 0.18)
 		"slag": quake(m, at, r, Color(0.32, 0.26, 0.28)); burst(m, at + Vector3.UP * 0.4, Color(1, 0.55, 0.15), 30, 8.0, 0.2)
 		"dust": burst(m, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2); ring(m, at, r, Color(0.8, 0.75, 0.65))
 		"tapestry", "noon", "sunrise": Spectacle.land(m, at, r, what); boom(m, at, r * 0.7, Color(1, 0.8, 0.4) if what != "tapestry" else c)

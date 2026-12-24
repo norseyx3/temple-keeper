@@ -94,7 +94,7 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	return false
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
-const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova"]
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine"]
 func mark(b: Body, at: Vector2) -> void:
 	var foe: Body = null
 	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o
@@ -208,7 +208,11 @@ func _body(b: Body, dt: float) -> void:
 				for o in friends(by): if o.pos.distance_to(by.pos) < 7.0: heal(o, x.p * dt * 0.5, by)
 		elif n == "regen": heal(b, x.p * dt, bodies[x.by])
 		if not b.alive: return
-		if x.t <= 0.0: b.st.erase(n)
+		if x.t <= 0.0:
+			b.st.erase(n)
+			if n == "pact" and x.get("owed", 0.0) >= 1.0:   # the bill
+				b.last_via = x.get("via", ""); say("paid", b.pos, Color(1, 0.3, 0.3)); snd("mephisto_paid", b.pos); hurt(b, minf(x.owed, 45.0), bodies[x.by], "pact")
+				if not b.alive: return
 	b.rest = maxf(0.0, b.rest - dt)
 	var helpless := b.helpless()
 	if not helpless and not (b.move and not b.aloft()): b.face = b.face.slerp(b.aim_dir(), minf(1.0, dt * 22.0)).normalized()
@@ -311,7 +315,7 @@ func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Ve
 	if not b.alive or secs <= 0.0: return
 	if n in Body.BAD:
 		if b.untouchable(): return
-		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither", "brittle"]: return
+		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither", "brittle", "pact"]: return
 	if n in Body.HARD:
 		if b.hard_t < 2.0: secs *= 0.5
 		b.hard_t = -secs; b.move = {}; snd("stone" if n == "stun" else "gaze", b.pos)
@@ -340,6 +344,7 @@ func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall
 		if t.st.shield.p <= 0.01: t.st.erase("shield")
 		if eat >= 1.0: ev.append(["num", t.id, eat, "ward"])
 		if dmg <= 0.0: return eat
+	if t.has("pact") and kind != "pact": t.st.pact["owed"] = t.st.pact.get("owed", 0.0) + dmg * t.st.pact.p
 	t.hp -= dmg
 	if t.has("prophecy") and t.hp < 1.0: t.hp = 1.0
 	t.cap = clampf(minf(t.cap, t.hp + RECOVER), 0.0, t.max_hp); t.tally.taken += dmg
@@ -529,7 +534,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 		var best: Body = null
 		for t in bodies: if t.alive and t.team != z.team and not t.has("hide") and t.pos.distance_to(z.pos) < z.rad and map.clear(z.pos, t.pos) and (best == null or t.pos.distance_to(z.pos) < best.pos.distance_to(z.pos)): best = t
 		if best: shot(src, a.spit, (best.pos - z.pos).normalized(), z.pos); snd(a.spit.get("snd", "venom"), z.pos)
-	elif not a.get("wall", false): _ground(z, src, a)
+	if (not a.has("spit") or a.get("both", false)) and not a.get("wall", false): _ground(z, src, a)
 	return true
 
 func _ground(z: Dictionary, src: Body, a: Dictionary) -> void:

@@ -244,7 +244,7 @@ def full(n,G):
     A=pick(n,G);me=now[0]
     if me!="medusa":A["idle"]=stance(me,G)
     A.update(habit=habit(me,G),jump=leap(me,G),cast=cast(me,G),melee=jab(me,G))
-    if me in("camazotz","horus"):winged(A)
+    if me in("camazotz","horus","uriel"):winged(A)
     if me in LOOSE:trailing(A,G)
     return A
 now=[""]

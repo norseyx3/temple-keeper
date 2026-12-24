@@ -21,6 +21,7 @@ func _init() -> void:
 				if a.kind in ["blink", "leap"] and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
 				if a.get("shape", "") == "ring": b.cmd.aim += Vector2(0, (a.rad + a.hole) * 0.5)   # its middle is empty
 				if a.get("shape", "") == "lane" and a.has("heal"): b.cmd.aim = Vector2(-5.1, 4)   # a narrow one: between friend and foe
+				if a.get("shape", "") == "roads" and a.has("heal"): b.cmd.aim = b.pos + (s.bodies[2].pos - b.pos).normalized() * 0.5   # you where they meet, the foe down one of them
 				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
@@ -54,6 +55,15 @@ func _init() -> void:
 	s.bodies[4].hp = 1.0; s.hurt(s.bodies[4], 5.0, s.bodies[5]); ok(rider.has("fury"), "Achilles rages")
 	# shapes and height
 	var ring := {"shape": "ring", "rad": 3.0, "hole": 1.0}; ok(Form.out(ring, 3.0, Vector2.RIGHT, Vector2.ZERO) > 0.0 and Form.out(ring, 3.0, Vector2.RIGHT, Vector2(2, 0)) < 0.0, "a ring is empty in the middle")
+	var every := arena("thor").bodies[0]; for n in Net.STATUS: every.st[n] = {"t": 1.0, "p": 1.0, "by": 0, "all": 1.0, "at": Vector2.ONE}
+	var wire := StreamPeerBuffer.new(); Net._put_body(wire, every); wire.seek(0); var there := Net._get_body(wire); ok(there.st.size() == Net.STATUS.size() and wire.get_position() == wire.get_size(), "a friend's computer misreads statuses")
+	var ways := {"shape": "roads", "rad": 4.0, "thin": 0.8}; ok(Form.out(ways, 4.0, Vector2.RIGHT, Vector2(3, 0)) < 0.0 and Form.out(ways, 4.0, Vector2.RIGHT, Vector2(-3, 0)) > 0.0 and Form.out(ways, 4.0, Vector2.RIGHT, Vector2.from_angle(TAU / 3.0) * 3.0) < 0.0, "three roads, with nothing between them")
+	var sg := arena("mephisto"); var me_ := sg.bodies[0]; var him := sg.bodies[2]; sg.status(him, "pact", 0.5, 0.4, me_); sg.hurt(him, 50.0, me_); var owes := him.hp
+	for k in 40: sg.step()
+	ok(absf(owes - him.hp - 20.0) < 0.5, "a contract asks for %.1f instead of 20" % (owes - him.hp)); ok(not him.has("pact"), "a contract never ends")
+	var w0 := me_.pos; var w1 := him.pos; me_.cmd.aim = w1; Kits.go(sg, me_, "ex2", me_.abil.ex2)
+	for k in 20: sg.step()
+	ok(me_.pos.distance_to(w1) < 1.2 and him.pos.distance_to(w0) < 1.2, "no trade was made")
 	var bar := {"shape": "lane", "rad": 3.0, "thin": 0.5}; ok(Form.out(bar, 3.0, Vector2.DOWN, Vector2(0, 2.5)) < 0.0 and Form.out(bar, 3.0, Vector2.DOWN, Vector2(2.5, 0)) > 0.0, "a lane lies the way it is turned")
 	for tall in [false, true]:
 		s = arena("zeus"); x = s.bodies[2]; x.move = {"kind": "leap", "from": x.pos, "to": x.pos, "t": 0.0, "all": 9.0, "a": {}, "slot": ""}; s.zone(s.bodies[0], {"kind": "zone", "rad": 2.0, "delay": 0.1, "dmg": 10.0, "push": 3.0, "tall": tall}, x.pos)

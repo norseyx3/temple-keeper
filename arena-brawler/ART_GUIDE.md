@@ -45,6 +45,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `thor.glb` | Thor, fighter | 12.9 | 11.1 | Storm blue | Mjolnir |
 | `heimdall.glb` | Heimdall, tank | 12.0 | 9.8 | White gold | Long sword |
 | `eitri.glb` | Eitri, tank | 11.8 | 9.7 | Forge orange | Maker's hammer |
+| `uriel.glb` | Uriel, fighter | 12.4 | 9.9 | Pale flame | Flaming sword |
 | `hyacinthus.glb` | Hyacinthus, ranged | 12.0 | 9.6 | Hyacinth blue | Discus |
 | `thoth.glb` | Thoth, ranged | 12.0 | 10.6 | Sky blue | Reed pen |
 | `zeus.glb` | Zeus, ranged | 18.1 | 15.3 | Pale blue | Thunderbolt |
@@ -55,6 +56,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `hephaestus.glb` | Hephaestus, ranged | 12.8 | 11.1 | Forge orange | Hammer |
 | `ra.glb` | Ra, ranged | 12.2 | 10.1 | Sun gold | Ankh staff |
 | `freya.glb` | Freya, ranged | 11.4 | 9.6 | Peach | Seidr wand |
+| `mephisto.glb` | Mephisto, ranged | 12.6 | 9.8 | Devil red | Walking sword |
 | `persephone.glb` | Persephone, support | 11.7 | 9.5 | Pink | Flower staff |
 | `ah_puch.glb` | Ah Puch, support | 13.6 | 10.0 | Bone green | Bell staff |
 | `tuer_shen.glb` | Tu'er Shen, support | 13.0 | 9.6 | Red | Needle |
@@ -64,6 +66,8 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `arachne.glb` | Arachne, support | 12.0 | 9.7 | Violet | Spindle |
 | `charon.glb` | Charon, support | 12.0 | 9.9 | River green | Oar |
 | `quetzalcoatl.glb` | Quetzalcoatl, support | 11.6 | 9.6 | Quetzal green | Wind staff |
+| `hecate.glb` | Hecate, support | 12.2 | 9.8 | Witch purple | Two torches |
+| `khione.glb` | Khione, support | 12.0 | 9.7 | Ice blue | Snowflake staff |
 
 `dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
 
@@ -110,9 +114,11 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | File | Thrown by | Size (wide x tall x long, units) |
 |---|---|---|
 | `shot_arrow.glb` | Hou Yi, Bow Limb; Atalanta, Hunting Bow and Split Arrow | 3 x 2 x 19 |
+| `shot_avalanche.glb` | Khione, Avalanche | 37 x 34 x 47 |
 | `shot_bat.glb` | Camazotz, Little Cousins | 21 x 7 x 6 |
 | `shot_boar.glb` | Eitri, Gullinbursti | 24 x 41 x 56 |
 | `shot_bolt.glb` | Raijin, Thrown Thunder; Zeus, Thunderbolt and The Master Bolt | 3 x 3 x 18 |
+| `shot_brand.glb` | Hecate, Twin Torches and Three-Formed | 5 x 6 x 18 |
 | `shot_butterfly.glb` | Xochipilli, Butterflies | 13 x 4 x 7 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 7 x 4 x 7 |
 | `shot_cat.glb` | Freya, Cat Chariot | 7 x 19 x 21 |
@@ -120,11 +126,13 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_chisel.glb` | Camazotz, Sacrificial Flints; Hun Batz, Obsidian Chisels and Fast Handwriting | 1 x 1 x 10 |
 | `shot_coffin.glb` | Set, Coffin, Made to Measure | 10 x 7 x 21 |
 | `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
+| `shot_deed.glb` | Mephisto, Sign Here and Small Print | 13 x 2 x 18 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 2 x 10 |
 | `shot_drum.glb` | Raijin, The Great Drum | 25 x 24 x 13 |
 | `shot_eagle.glb` | Horus, Hundred Falcons; Zeus, Eagle of Zeus | 44 x 8 x 21 |
 | `shot_ember.glb` | Hephaestus, Hot Rivets and Bronze Automaton and Bigger Automaton; Khepri, Morning Light | 4 x 4 x 11 |
 | `shot_feather.glb` | Freya, Falcon Feather and Rain of Feathers | 4 x 1 x 12 |
+| `shot_ghosthound.glb` | Hecate, Hounds at Heel and The Whole Pack | 6 x 30 x 42 |
 | `shot_glyph.glb` | Thoth, Binding Word | 14 x 2 x 14 |
 | `shot_hammer.glb` | Thor, Thrown Hammer | 14 x 7 x 17 |
 | `shot_hound.glb` | Hades, Loose Cerberus | 38 x 37 x 63 |
@@ -137,14 +145,18 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_note.glb` | Thelxi, Lyre | 6 x 8 x 2 |
 | `shot_orb.glb` | Pythia, Omen | 4 x 4 x 10 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 15 x 7 x 12 |
+| `shot_palm.glb` | Uriel, Open Hand | 20 x 4 x 29 |
 | `shot_petal.glb` | Xochipilli, Petal Fan | 4 x 1 x 11 |
 | `shot_plume.glb` | Quetzalcoatl, Green Plumes | 4 x 1 x 18 |
+| `shot_poodle.glb` | Mephisto, The Heart of the Poodle | 16 x 30 x 40 |
+| `shot_quill.glb` | Mephisto, Sharp Quill | 6 x 1 x 21 |
 | `shot_rabbit.glb` | Chang'e, Jade Rabbit | 6 x 14 x 13 |
 | `shot_ray.glb` | Ra, Sunray; Quetzalcoatl, Morning Star | 3 x 3 x 21 |
 | `shot_ring.glb` | Ne Zha, Universe Ring; Eitri, Draupnir; Freya, Brisingamen | 15 x 2 x 16 |
 | `shot_rot.glb` | Ah Puch, Rot | 4 x 4 x 10 |
 | `shot_scarab.glb` | Khepri, Swarm | 17 x 10 x 21 |
 | `shot_serpent.glb` | Quetzalcoatl, The Serpent Flies | 37 x 15 x 90 |
+| `shot_snowball.glb` | Khione, Snowball | 12 x 11 x 12 |
 | `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears; Patroclus, Javelin and Volley of Two; Atalanta, Boar-Piercer; Freya, Ride of the Valkyries | 3 x 1 x 45 |
 | `shot_spider.glb` | Arachne, Daughters | 21 x 12 x 19 |
 | `shot_sun.glb` | Hou Yi, Sunshot; Horus, Winged Sun; Hyacinthus, Apollo's Throw and Sunlit Discus | 15 x 3 x 15 |
@@ -154,7 +166,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_troupe.glb` | Hun Batz, The Troupe | 13 x 29 x 15 |
 | `shot_venom.glb` | Loki, Jormungand's Little Brother; Medusa, Venom Fangs and Snake Nest | 2 x 2 x 5 |
 | `shot_water.glb` | Poseidon, Undertow | 3 x 3 x 13 |
-| `shot_wave.glb` | Poseidon, The Great Wave; Thelxi, Shipwreck | 18 x 13 x 10 |
+| `shot_wave.glb` | Poseidon, The Great Wave; Uriel, A Word to Noah; Thelxi, Shipwreck | 18 x 13 x 10 |
 | `shot_web.glb` | Arachne, Spun Bolt | 4 x 4 x 15 |
 | `shot_wolf.glb` | Loki, The Wolf Gets Out | 18 x 39 x 70 |
 
@@ -181,6 +193,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Thor (`thor_`) | Mjolnir | Thrown Hammer | Goat Chariot | Belt of Strength | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
 | Heimdall (`heimdall_`) | Man-Head | Horn Blast | Gold-Top | Watchman's Ward | Hears the Grass Grow | Rainbow Bridge | Louder | Sealskin | Gjallarhorn |
 | Eitri (`eitri_`) | The Maker's Hammer | Brokkr's Bellows | Head First | Unfinished Armour | Slag Pillar | Draupnir | White Heat | Masterwork | Gullinbursti |
+| Uriel (`uriel_`) | Flaming Sword | Open Hand | Down from Heaven | Cherub's Guard | Key to the Abyss | The Courses of the Lights | A Word to Noah | Prince of Thunder | It Turned Every Way |
 | Hyacinthus (`hyacinthus_`) | Discus | Apollo's Throw | West Wind | Jealous Gust | Buried Bulb | Bed of Hyacinths | Sunlit Discus | Tailwind | Solar Noon |
 | Thoth (`thoth_`) | Ink Bolt | Hieroglyph | Turn the Page | Moon Disc | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
 | Zeus (`zeus_`) | Thunderbolt | Chain Lightning | Storm Step | Thunderclap | Eagle of Zeus | Thundercloud | The Master Bolt | Guise of the Swan | Wrath of Olympus |
@@ -191,6 +204,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Hephaestus (`hephaestus_`) | Hot Rivets | Slag | Steam Vent | Golden Handmaid | Bronze Automaton | Forge Floor | Bigger Automaton | The Net | Etna |
 | Ra (`ra_`) | Sunray | Eye of Ra | Solar Barque | Too Bright | Heatstroke | Hour of Noon | Second Look | Ankh | The Twelve Hours |
 | Freya (`freya_`) | Falcon Feather | Brisingamen | Falcon Cloak | She Said No | Cat Chariot | Seidr | Rain of Feathers | Tears of Gold | Ride of the Valkyries |
+| Mephisto (`mephisto_`) | Sharp Quill | Sign Here | The Way He Came In | The Borrowed Cloak | Auerbach's Cellar | The Heart of the Poodle | Small Print | A Fair Exchange | Walpurgis Night |
 | Persephone (`persephone_`) | Thorns | In Bloom | Pomegranate Seed | Veil of Petals | Grasping Roots | Ring of Flowers | Full Bloom | Winter's Grip | Return of Spring |
 | Ah Puch (`ah_puch_`) | Rot | Owl Messenger | Dance of Bones | Bell Toll | Harvest | Grave Pit | Parliament of Owls | Death Knell | House of Xibalba |
 | Tu'er Shen (`tuer_shen_`) | Needle and Thread | Mooncake | Moon Hop | Two Hearts | Red Thread | Pound the Elixir | Thousand Li Thread | Meet Me Halfway | Fated |
@@ -200,6 +214,8 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Arachne (`arachne_`) | Spun Bolt | Mend and Make Do | Silk Line | Cocoon | Web | The Loom | Daughters | Pull the Thread | The Tapestry |
 | Charon (`charon_`) | Obol | Paid in Full | All Aboard | Lantern Light | Oar | The Styx Rises | Next Stop | Grey Fog | Last Crossing |
 | Quetzalcoatl (`quetzalcoatl_`) | Green Plumes | Blood on Old Bones | Coil of Air | Lifted by the Wind | Breath of Ehecatl | Pillar of Wind | Morning Star | The First Maize | The Serpent Flies |
+| Hecate (`hecate_`) | Twin Torches | Light the Way | Another Road | Keeper of Keys | Hounds at Heel | Where Three Roads Meet | Supper at the Crossroads | The Whole Pack | Three-Formed |
+| Khione (`khione_`) | Snowball | Soft Snow | Father's Breath | Blanket | Thin Ice | Snowdrift | Avalanche | On Ice | First Snow |
 
 ![The current icons](docs/art_icons.png)
 
@@ -269,6 +285,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Thor:** `thor_m2`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
 - **Heimdall:** `heimdall_m2`, `heimdall_space`, `heimdall_q`, `heimdall_e`, `heimdall_r`, `heimdall_ex1`, `heimdall_ex2`, `swing_heimdall`, `swing_heimdall_end`, `ult_heimdall`
 - **Eitri:** `eitri_m2`, `eitri_space`, `eitri_space_crash`, `eitri_q`, `eitri_e`, `eitri_r`, `eitri_ex1`, `eitri_ex2`, `swing_eitri`, `swing_eitri_end`, `ult_eitri`
+- **Uriel:** `uriel_m2`, `uriel_space`, `uriel_space_land`, `uriel_q`, `uriel_e`, `uriel_r`, `uriel_ex1`, `uriel_ex2`, `uriel_ex2_land`, `swing_uriel`, `swing_uriel_end`, `ult_uriel`
 - **Hyacinthus:** `hyacinthus_m1`, `hyacinthus_m2`, `hyacinthus_space`, `hyacinthus_q`, `hyacinthus_r`, `hyacinthus_ex1`, `hyacinthus_ex2`, `ult_hyacinthus`
 - **Thoth:** `thoth_m1`, `thoth_m2`, `thoth_space`, `thoth_q`, `thoth_e`, `thoth_r`, `thoth_ex1`, `thoth_ex2`, `ult_thoth`
 - **Zeus:** `zeus_m1`, `zeus_m2`, `zeus_space`, `thunder`, `zeus_q`, `zeus_e`, `zeus_r`, `zeus_ex1`, `zeus_ex2`, `zeus_f`, `ult_zeus`
@@ -279,6 +296,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Hephaestus:** `hephaestus_m1`, `hephaestus_m2`, `hephaestus_space`, `wind`, `hephaestus_q`, `hephaestus_e`, `hephaestus_e_spit`, `hephaestus_r`, `hephaestus_ex1`, `hephaestus_ex1_spit`, `hephaestus_ex2`, `hephaestus_f`, `ult_hephaestus`
 - **Ra:** `ra_m1`, `ra_m2`, `ra_space`, `ra_q`, `ra_e`, `ra_r`, `ra_ex1`, `ra_ex2`, `ra_f`, `ult_ra`
 - **Freya:** `freya_m1`, `freya_m2`, `freya_space`, `freya_q`, `freya_e`, `freya_r`, `freya_ex1`, `freya_ex2`, `freya_f`, `ult_freya`
+- **Mephisto:** `mephisto_m1`, `mephisto_m2`, `mephisto_space`, `mephisto_q`, `mephisto_e`, `mephisto_r`, `mephisto_ex1`, `mephisto_ex2`, `ult_mephisto`
 - **Persephone:** `persephone_m1`, `persephone_m2`, `persephone_space`, `persephone_q`, `persephone_e`, `persephone_r`, `persephone_ex1`, `persephone_ex2`, `ult_persephone`
 - **Ah Puch:** `ah_puch_m1`, `ah_puch_m2`, `ah_puch_space`, `ah_puch_q`, `ah_puch_e`, `ah_puch_r`, `ah_puch_ex1`, `ah_puch_ex2`, `ult_ah_puch`
 - **Tu'er Shen:** `tuer_shen_m1`, `tuer_shen_m2`, `tuer_shen_space`, `tuer_shen_space_land`, `tuer_shen_q`, `tuer_shen_e`, `tuer_shen_r`, `tuer_shen_ex1`, `tuer_shen_ex2`, `ult_tuer_shen`
@@ -288,6 +306,8 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Arachne:** `arachne_m1`, `arachne_m2`, `arachne_space`, `arachne_q`, `arachne_e`, `arachne_r`, `arachne_ex1`, `arachne_ex2`, `ult_arachne`
 - **Charon:** `charon_m1`, `charon_m2`, `charon_space`, `charon_q`, `charon_e`, `charon_r`, `charon_ex1`, `charon_ex2`, `charon_f`, `charon_f_land`, `ult_charon`
 - **Quetzalcoatl:** `quetzalcoatl_m1`, `quetzalcoatl_m2`, `quetzalcoatl_space`, `quetzalcoatl_q`, `quetzalcoatl_e`, `quetzalcoatl_r`, `quetzalcoatl_ex1`, `quetzalcoatl_ex2`, `ult_quetzalcoatl`
+- **Hecate:** `hecate_m1`, `hecate_m2`, `hecate_space`, `hecate_q`, `hecate_e`, `hecate_r`, `hecate_ex1`, `hecate_ex2`, `hecate_f_spit`, `ult_hecate`
+- **Khione:** `khione_m1`, `khione_m2`, `khione_space`, `khione_q`, `khione_e`, `khione_r`, `khione_ex1`, `khione_ex2`, `ult_khione`
 
 ## Music
 

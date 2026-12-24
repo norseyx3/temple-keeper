@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.14.0"
+const VERSION := "0.15.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -170,7 +170,7 @@ func select() -> void:
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 10 * 74; left.add_child(r)
+		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 11 * 74; left.add_child(r)
 		for h in Heroes.ORDER:
 			if Heroes.DATA[h].role != role: continue
 			var b := _tile(h, 68); tiles[h] = b; r.add_child(b)
