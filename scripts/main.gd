@@ -79,6 +79,11 @@ var _right_press_pos := Vector2.ZERO
 var _right_dragging := false
 var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
+const TORCH_LIGHTS := 12
+const DARK_AMBIENT := 0.45
+const DARK_SUN := 0.55
+var _torch_lights: Array[OmniLight3D] = []
+var _torch_pick_at := 0
 var _sun: DirectionalLight3D
 var _env: Environment
 var _gate_light: OmniLight3D
@@ -98,6 +103,8 @@ func _ready() -> void:
 	Net.reset()
 	Matte.watch(get_tree())
 	_build_environment()
+	if Sfx.current:   # the earth hums around an underground temple (v0.4.363)
+		Sfx.current.start_ambience(not Biomes.info().get("daylight", false))
 	sfx = Sfx.new()
 	add_child(sfx)
 	Music.ensure(get_tree())
@@ -235,6 +242,10 @@ func _notification(what: int) -> void:
 		toggle_pause()   # alt-tabbed away: the temple waits for you (not in LAN games)
 
 func _exit_tree() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null)   # the title screen gets the normal arrow back
+	if Sfx.current:
+		Sfx.current.start_ambience(false)
 	if NetSession.current and NetSession.current.chat_received.is_connected(_on_net_chat):
 		NetSession.current.chat_received.disconnect(_on_net_chat)
 		NetSession.current.ping_received.disconnect(_on_net_ping)
@@ -2886,7 +2897,7 @@ func _tick_ambience(delta: float) -> void:
 	_drip_in -= delta
 	if _drip_in > 0.0 or not Biomes.current in ["temple", "underwater", "snow"]:
 		return
-	_drip_in = _rng.randf_range(5.0, 14.0)
+	_drip_in = _rng.randf_range(3.0, 9.0)   # a little more often (v0.4.363)
 	var c := GameMap.world_to_cell(rig.position) + Vector2i(_rng.randi_range(-7, 7), _rng.randi_range(-5, 5))
 	if map.in_bounds(c) and map.is_revealed(c) and not Tiles.is_block(map.get_tile(c)):
 		Sfx.at("drip", GameMap.cell_to_world(c), -16.0)
@@ -3571,6 +3582,8 @@ func _build_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = bi.get("ambient", Color(0.45, 0.45, 0.6))
 	env.ambient_light_energy = bi.get("ambient_energy", 0.35)
+	if not Settings.classic_view:
+		env.ambient_light_energy *= DARK_AMBIENT   # darker, so the torches make pools of light (v0.4.363)
 	if bi.has("fog"):
 		env.fog_enabled = true
 		env.fog_light_color = bi["fog"]
@@ -3589,10 +3602,21 @@ func _build_environment() -> void:
 	_sun = sun
 	_env = env
 	sun.rotation_degrees = Vector3(-60, 30, 0)
-	sun.light_energy = bi.get("sun_energy", 0.45)
+	sun.light_energy = bi.get("sun_energy", 0.45) * (1.0 if Settings.classic_view else DARK_SUN)
 	sun.light_color = bi.get("sun", Color.WHITE)
 	sun.shadow_enabled = true
 	add_child(sun)
+	# Real light from the wall torches nearest the camera (v0.4.363): warm pools in the dark,
+	# like Dungeon Keeper. A small pool of lights moves to whichever torches are in view.
+	for i in TORCH_LIGHTS:
+		var tl := OmniLight3D.new()
+		tl.light_color = Color(1.0, 0.62, 0.3)
+		tl.omni_range = 4.2
+		tl.omni_attenuation = 1.4
+		tl.light_energy = 0.0
+		tl.visible = false
+		add_child(tl)
+		_torch_lights.append(tl)
 	# The "hand of god" light that follows the mouse.
 	_cursor_light = OmniLight3D.new()
 	_cursor_light.light_color = Color(1.0, 0.85, 0.6)
@@ -4261,8 +4285,44 @@ func _update_raid_arrow() -> void:
 	_raid_arrow.position = centre + dir * k - Vector2(40, 12)
 	_raid_arrow.visible = true
 
+func _update_torch_lights(delta: float) -> void:
+	## Every half second, move the torch lights to the torches nearest the middle of the view;
+	## in between they flicker a little.
+	if _torch_lights.is_empty() or map == null:
+		return
+	if Time.get_ticks_msec() >= _torch_pick_at:   # real time, so it works while paused too
+		_torch_pick_at = Time.get_ticks_msec() + 500
+		var focus: Vector3 = rig.position
+		var spots: Array = map.torch_spots.duplicate()
+		spots.sort_custom(func(a, b): return a.distance_squared_to(focus) < b.distance_squared_to(focus))
+		for i in _torch_lights.size():
+			var tl := _torch_lights[i]
+			tl.visible = i < spots.size() and spots[i].distance_to(focus) < 16.0
+			if tl.visible:
+				tl.position = spots[i]
+	var t := Time.get_ticks_msec() / 1000.0
+	for i in _torch_lights.size():
+		_torch_lights[i].light_energy = 1.5 + 0.12 * sin(t * 7.3 + i * 1.7) + 0.07 * sin(t * 13.1 + i * 2.9)
+
+## The cursor is the hand of god (v0.4.363): open while empty, a fist while holding something.
+## art/ui/cursor_hand.png and cursor_grab.png (32x32); Hya's own files replace them.
+var _cursor_grabbing := -1
+
+func _update_hand_cursor() -> void:
+	var want := 0 if hand.is_empty() else 1
+	if want == _cursor_grabbing or DisplayServer.get_name() == "headless":
+		return
+	_cursor_grabbing = want
+	var t: Texture2D = UiArt.tex("cursor_grab" if want == 1 else "cursor_hand")
+	if t == null:
+		Input.set_custom_mouse_cursor(null)
+		return
+	Input.set_custom_mouse_cursor(t, Input.CURSOR_ARROW, Vector2(12, 3) if want == 0 else Vector2(14, 10))
+
 func _update_hud(delta: float) -> void:
 	panel.refresh(delta)
+	_update_hand_cursor()
+	_update_torch_lights(delta)
 	_update_raid_arrow()
 	var mp := get_viewport().get_mouse_position()
 	_tooltip.position = mp + Vector2(18, 14)

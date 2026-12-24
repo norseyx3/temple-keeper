@@ -13,7 +13,7 @@ uniform bool use_tex = true;
 uniform float edge_dark = 0.5;
 uniform float corner_dark = 0.38;
 uniform float top_band = 0.34;
-uniform float unexplored_dark = 0.55;
+uniform float unexplored_dark = 0.7;   // 0.55 until v0.4.363: the unknown reads darker and more solid
 uniform float unexplored_note = 0.0;   // INSTANCE_CUSTOM.b = 1: the player hasn't seen this block yet
 uniform float specular = 0.5;   // 0 with the "less shiny" option (v0.4.189)
 uniform float macro = 0.18;     // large soft patches of lighter and darker rock (v0.4.189)

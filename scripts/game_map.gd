@@ -6,6 +6,7 @@ signal tile_changed(cell: Vector2i)
 
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
+var torch_spots: Array[Vector3] = []   # where wall torches burn, for the real lights near the camera (v0.4.363)
 var width := Config.MAP_W
 var height := Config.MAP_H
 var tiles := PackedInt32Array()
@@ -1204,6 +1205,7 @@ func _redraw() -> void:
 			per_key["relic_base"].append(cell_to_world(c))
 			per_key["relic_glow"].append(cell_to_world(c) + Vector3(0, 0.85, 0))
 	# Torches on fortified walls, every few tiles, facing your floor.
+	torch_spots.clear()
 	for y in height:
 		for x in width:
 			if tiles[y * width + x] != Tiles.FORTIFIED or (x + y * 2) % 3 != 0:
@@ -1214,6 +1216,7 @@ func _redraw() -> void:
 					var at := cell_to_world(Vector2i(x, y)) + Vector3(d.x, 0, d.y) * 0.53 + Vector3(0, Config.WALL_HEIGHT * 0.62, 0)
 					per_key["torch"].append(at)
 					per_key["torch_flame"].append(at + Vector3(0, 0.2, 0))
+					torch_spots.append(at + Vector3(d.x, 0, d.y) * 0.45)
 					break
 	for key in _layers:
 		var mm: MultiMesh = _layers[key].multimesh

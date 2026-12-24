@@ -4,7 +4,7 @@ extends Node3D
 ## mouse wheel to zoom.
 
 var camera: Camera3D
-var zoom := Config.CAMERA_ZOOM_DEFAULT
+var zoom := Config.CAMERA_ZOOM_DEFAULT if Settings.classic_view else Config.CAMERA_ZOOM_CLOSE
 var _yaw := 0.0
 var bounds := Rect2(0, 0, Config.MAP_W, Config.MAP_H)
 var trauma := 0.0      # screen shake, 0..1, fades out (v0.4.227)
@@ -126,7 +126,7 @@ func pan_by(offset: Vector3) -> void:
 	position.z = clampf(position.z, bounds.position.y, bounds.end.y)
 
 func _place_camera() -> void:
-	var pitch := deg_to_rad(Config.CAMERA_PITCH_DEG)
+	var pitch := deg_to_rad(Config.CAMERA_PITCH_DEG if Settings.classic_view else Config.CAMERA_PITCH_CLOSE)
 	camera.position = Vector3(0, sin(pitch) * zoom, cos(pitch) * zoom)
 	camera.rotation = Vector3(-pitch, 0, 0)
 	if trauma > 0.0:

@@ -30,7 +30,9 @@ const FORTIFIED_DIG_TIME := 8.0 # seconds to dig through a fortified wall
 const ZEUS_SPEED := 2.5
 
 # Camera
-const CAMERA_PITCH_DEG := 55.0
+const CAMERA_PITCH_DEG := 55.0          # classic view (Options)
+const CAMERA_PITCH_CLOSE := 42.0        # close view, the default since v0.4.363: lower, so walls stand up like Dungeon Keeper's
+const CAMERA_ZOOM_CLOSE := 9.0          # close view's starting distance (classic: CAMERA_ZOOM_DEFAULT)
 const CAMERA_ZOOM_MIN := 6.0
 const CAMERA_ZOOM_MAX := 30.0
 const CAMERA_ZOOM_DEFAULT := 14.0

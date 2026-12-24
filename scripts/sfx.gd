@@ -88,17 +88,81 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for n in NAMES:
 		_streams[n] = _load_all(n)
+	_make_cave_bus()
 	for i in 10:
 		var p := AudioStreamPlayer3D.new()
 		p.unit_size = 18.0
 		p.max_distance = 90.0
-		p.bus = "Master"
+		p.bus = CAVE_BUS   # sounds in the world echo a little, like a cave (v0.4.363)
 		add_child(p)
 		_pool3d.append(p)
 	for i in 4:
 		var p2 := AudioStreamPlayer.new()
 		add_child(p2)
 		_pool2d.append(p2)
+
+const CAVE_BUS := "Cave"
+var _ambience: AudioStreamPlayer
+
+## A bus with a soft reverb for every sound in the world (v0.4.363). UI sounds stay dry.
+func _make_cave_bus() -> void:
+	if AudioServer.get_bus_index(CAVE_BUS) >= 0:
+		return
+	AudioServer.add_bus()
+	var i := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, CAVE_BUS)
+	AudioServer.set_bus_send(i, "Master")
+	var rv := AudioEffectReverb.new()
+	rv.room_size = 0.65
+	rv.damping = 0.6
+	rv.wet = 0.22
+	rv.dry = 0.95
+	rv.predelay_msec = 40.0
+	AudioServer.add_bus_effect(i, rv)
+
+## The low hum of the earth around the temple: a quiet looping rumble under everything
+## (v0.4.363), unless Hya has an art/sounds/ambient file.
+func start_ambience(on: bool) -> void:
+	if _ambience == null:
+		_ambience = AudioStreamPlayer.new()
+		_ambience.bus = CAVE_BUS
+		var w := _to_wav(_rumble(8.0))
+		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		w.loop_end = w.data.size() / 2
+		_ambience.stream = w
+		add_child(_ambience)
+	# Hya's own ambient.ogg (or ambient_<biome>.ogg) plays from main instead, so stay quiet then.
+	if on and (Sfx.load_file("res://art/sounds/ambient_" + Biomes.current) or Sfx.load_file("res://art/sounds/ambient")):
+		on = false
+	if on and not _ambience.playing:
+		_ambience.volume_db = Settings.volume_db() - 24.0
+		_ambience.play()
+	elif not on:
+		_ambience.stop()
+
+## Steady low noise that loops without a seam (the end fades into the start).
+func _rumble(length: float) -> PackedFloat32Array:
+	var n := int(length * RATE)
+	var fade := int(0.5 * RATE)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var raw := PackedFloat32Array()
+	raw.resize(n + fade)
+	var lo := 0.0
+	var mid := 0.0
+	for i in raw.size():
+		var x := rng.randf_range(-1.0, 1.0)
+		lo += 0.012 * (x - lo)
+		mid += 0.08 * (x - mid)
+		raw[i] = lo * 3.2 + mid * 0.25
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		out[i] = raw[i]
+		if i < fade:
+			var k := float(i) / fade
+			out[i] = raw[i] * k + raw[n + i] * (1.0 - k)
+	return out
 
 func play(n: String, at: Vector3, volume_db := 0.0) -> void:
 	if not _ready_to_play(n):

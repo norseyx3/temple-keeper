@@ -16,6 +16,7 @@ func _run() -> void:
 	main_script.biome_override = args[2] if args.size() > 2 and args[1] == "biome" else ""
 	main_script.tutorial = args.size() > 1 and args[1] == "tutorial"
 	Settings.matte = args.size() > 1 and args[1] == "matte"
+	Settings.classic_view = OS.get_environment("CLASSIC") == "1"   # before/after pictures of the camera (v0.4.363)
 	if args.size() > 1 and args[1] == "uiscale":
 		Settings.ui_scale = 1.25
 		Settings.apply_ui_scale()

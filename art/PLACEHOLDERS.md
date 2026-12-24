@@ -12,6 +12,7 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 | `models/poseidon, siren, tide_raider, tide_priest, harpooner, tide_digger, wall_breaker, hippocamp_rider, tidewyrm .glb` | Claude's Temple Keeper base models for Poseidon's side (made 23 December, sharp style, starting sea colours, animated; the Digger is Hya's Acolyte recoloured). Source: temple-keeper/poseidon_base_models/ | v0.4.346 |
 | `models/zeus, hoplite, oracle, archer, cyclops, supplicant, centaur .glb` | Claude's Temple Keeper base models for Zeus's side (made 22 December, sharp style, animated), painted by Claude in flat Zeus colours: cream, bronze, storm blue. Unpainted originals for you: temple-keeper/zeus_base_models/ | v0.4.347 |
 | `models/minotaur.glb` | Claude's Minotaur: the Cyclops body with a bull's head, horns and a double axe, flat colours, Cyclops animations. Source: zeus_base_models/painted/minotaur.bbmodel | v0.4.357 |
+| `ui/cursor_hand.png`, `ui/cursor_grab.png` | The hand-of-god mouse cursor, open and holding (32x32) | v0.4.363 |
 | `ui/icons/hero.png`, `relic_fleece`, `relic_laurel`, `relic_amphora`, `relic_sandals` | Claude's 16x16 icons in the shared-textures palette (tools/make_icons.py, letter by letter) | v0.4.334 |
 
 | `ui/title_bg.png`, `ui/icon.png`, `ui/icons/achievement_*.png` (25) | Title background, window icon, achievement medals | v0.4.320, shared-textures thread |

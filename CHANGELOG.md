@@ -3,6 +3,14 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.363: Feel like you're there (iteration)
+Hya asked how Dungeon Keeper makes you feel like you're actually there. This release tries all five things that make up that feel:
+- **Camera:** the default view is closer and lower (tilted 42° instead of 55°, starting at distance 9 instead of 14), so walls stand up in front of you. The old view is in Options > "Classic camera (higher and further out)".
+- **Light:** wall torches now give real, flickering warm light. Twelve lights follow whichever torches are near the middle of your view. Underground temples are darker overall (ambient light 45%, sun 55%), so the torches make pools of light.
+- **Sound:** sounds in the world get a soft cave echo, a quiet earth hum plays underneath in underground biomes (your own art/sounds/ambient.ogg replaces it), and water drips come a bit more often.
+- **The hand:** the mouse cursor is a pixel hand of god, open while empty and a fist while holding something. It's placeholder art (art/ui/cursor_hand.png and cursor_grab.png).
+- **Fog:** unexplored rock is darker (70% instead of 55%), so the unknown reads as solid and dark.
+
 ## v0.4.362: No empty-hand line (iteration)
 - The panel no longer says "In hand: nothing". The line only appears while you hold something, and it keeps its space, so nothing jumps.
 
