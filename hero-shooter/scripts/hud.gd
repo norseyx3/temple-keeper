@@ -538,19 +538,30 @@ func _notes() -> void:
 		txt(Vector2(size.x * 0.5, y), n[0], 24, Color(side(n[1]).lightened(0.25) if n[1] >= 0 else Look.CREAM, a), 1); y += 32
 
 func _wind() -> void:   # streaks at the edge of the view when I move faster than I can run. The middle stays clear
-	gust = lerpf(gust, f.fast(), 0.12)
+	var now := f.fast(); gust = lerpf(gust, now, 1.0 - exp(-get_process_delta_time() * (24.0 if now > gust else 7.0)))
 	if gust < 0.06 or not Settings.shake: return
 	var c := size * 0.5; var v := f.velocity; var ahead := _spot(p.cam.global_position + v.normalized() * 20.0) if v.length() > 1.0 else c
 	if ahead != Vector2.INF: c = c.lerp(ahead.clamp(size * 0.25, size * 0.75), 0.6)
-	for i in 26:
-		var a := i * 2.399; var u := fposmod(i * 0.37 + t * (1.3 + 0.5 * (i % 3)), 1.0); var d := Vector2(cos(a), sin(a) * 0.72)
-		var from := size.x * (0.4 + 0.22 * u)
-		draw_line(c + d * from, c + d * (from + size.x * (0.05 + 0.07 * u) * gust), Color(1, 1, 1, 0.6 * gust * sin(u * PI)), 2.5 + 2.5 * u)
+	var dye: Color = f.d.color.lerp(Color.WHITE, 0.45); var dashing := clampf((gust - 0.35) * 2.0, 0.0, 1.0)   # in the fighter's own colour, wedges that widen towards you
+	for i in 30:
+		var a := i * 2.399; var u := fposmod(i * 0.37 + t * (1.6 + 0.6 * (i % 3)), 1.0); var d := Vector2(cos(a), sin(a)); var side_ := d.orthogonal().normalized()
+		var edge := 1.0 / maxf(absf(d.x) / (size.x * 0.5), absf(d.y) / (size.y * 0.5)); var from := c + d * edge * (1.0 - (0.14 + 0.16 * gust) * (1.35 - u) - 0.04 * (i % 4)); var to := from + d * edge * (0.12 + 0.22 * u) * (0.6 + gust); var w := (2.0 + 4.0 * u) * (0.7 + 0.9 * dashing); var see := clampf(gust * 1.3, 0.0, 1.0) * sin(u * PI)
+		var col := Color(Color.WHITE.lerp(dye, 0.35 + 0.65 * dashing) if i % 3 else Color.WHITE, 0.75 * see)
+		draw_polygon(PackedVector2Array([from, to + side_ * w, to - side_ * w]), PackedColorArray([Color(col, 0.0), col, col]))
 
+const MOOD := {"hidden": Color(0.10, 0.08, 0.24, 0.85), "invuln": Color(0.45, 0.95, 0.85, 0.5), "immortal": Color(1.0, 0.86, 0.45, 0.5), "hunt": Color(1.0, 0.62, 0.25, 0.4), "sun": Color(1.0, 0.8, 0.35, 0.4), "fury": Color(1.0, 0.72, 0.38, 0.4)}   # what I have on me, told by the edge of the view for as long as it lasts
+var mood := Color(0, 0, 0, 0)
 var ward_was := 0.0
 var glint := 0.0
 func _tint() -> void:   # the edges of the view: red for a blow, green for a friend's healing, a slow red beat when I am nearly gone. Under everything else on the screen
 	if soothe > 0.0 and sting < 0.3: _rim(Color(0.35, 1.0, 0.5, soothe * 0.24))
+	var to := Color(mood, 0.0)
+	if f.alive and f.vars.get("ult_t", 0.0) <= 0.05:   # an ultimate has its own glow
+		for n: String in MOOD:
+			if f.has(n): to = MOOD[n]; to.a *= clampf(f.st[n][0] * 2.5, 0.0, 1.0); break
+	if mood.a < 0.02: mood = Color(to, mood.a)
+	mood = mood.lerp(to, 1.0 - exp(-get_process_delta_time() * 9.0))
+	if mood.a > 0.02: _rim(Color(mood, mood.a * (0.94 + 0.06 * sin(t * 3.0))), true)
 	var over := f.ward   # a shield just gained glints once round the edge
 	if over > ward_was + 20.0: glint = 1.0
 	ward_was = over; glint = maxf(0.0, glint - get_process_delta_time() * 2.2)

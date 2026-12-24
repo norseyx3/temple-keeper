@@ -24,7 +24,7 @@ var who: Fighter
 var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D; var cape: Node3D; var cape_tip: Node3D
-var blow := Hands.Spring.new(3, 60.0, 0.38)   # a cloak: thrown back, and swung sideways
+var cloak: Cloak
 var legs := true
 const ROBED := ["hades", "zeus", "chang_e", "persephone"]
 var knees: Array = []           # rounded fighters bend them: [thigh, shin, last swing, bend now]
@@ -125,6 +125,7 @@ func _build_tree() -> void:
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
 	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false); cape = root.find_child("cape", true, false); cape_tip = root.find_child("cape_tip", true, false)
 	legs = root.find_child("leg_right", true, false) != null
+	cloak = Cloak.on(cape) if cape and not Fx.off else null
 	knees = []
 	for g in ["right", "left"]:
 		var sh := root.find_child("shin_" + g, true, false) as Node3D
@@ -367,10 +368,8 @@ func _process(dt: float) -> void:
 		if held: _turn(held, Vector3(stride * 0.4 * maxf(free, 0.0), 0, 0))
 	_turn(chest, Vector3(0, stride * 0.3, 0)); _turn(head, Vector3(0, -stride * 0.3, 0))
 	if cape:
-		blow.goal[0] = clampf(-flow.z * 0.085, -0.12, 0.85) + clampf(-flow.y * 0.09, -0.15, 0.9) + sin(Time.get_ticks_msec() * 0.011) * 0.05 * walk; blow.goal[1] = clampf(-flow.x * 0.05, -0.4, 0.4) + stride * 0.12
-		blow.run(dt); cape.quaternion = Quaternion.from_euler(Vector3(-clampf(blow.x[0], -0.1, 1.25), 0, blow.x[1]))
-		if cape_tip:   # the lower half follows late, and weight draws it down again
-			blow.goal[2] = clampf(blow.x[0], 0.0, 1.1) * -0.45 + blow.v[0] * -0.07 + sin(Time.get_ticks_msec() * 0.009 - 1.2) * (0.03 + 0.12 * clampf(blow.x[0], 0.0, 1.0)); cape_tip.quaternion = Quaternion.from_euler(Vector3(-clampf(blow.x[2], -0.7, 0.7), 0, blow.x[1] * 0.6))
+		cape.quaternion = Quaternion.IDENTITY; if cape_tip: cape_tip.quaternion = Quaternion.IDENTITY
+		if cloak: cloak.run(dt, flow, stride, walk, Time.get_ticks_msec() * 0.001)
 	# --- lean into speed and into the change of speed
 	var push := (flow - was_flow) / maxf(dt, 0.001); was_flow = flow
 	var to := Vector3(clampf(flow.z, -9, 9) * 0.034 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)

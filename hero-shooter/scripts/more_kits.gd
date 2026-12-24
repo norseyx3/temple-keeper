@@ -401,7 +401,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			f.give("guard", 1.3, 0.75); f.give("haste", 1.3, 0.5); f.drop("root"); f.drop("slow"); f.body.dance = 1.2; Fx.petals(m, f.center(), f.d.color, 24); Sfx.at(m, "bells", here, 0, 1.3)
 		["xochipilli", "e"]:
 			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 32.5, "rad": 0.3, "grav": 23.7, "look": "spore", "spin": 5.0, "on_land": func(at: Vector3):
-				Fx.boom(m, at, 3.8, Color(0.85, 0.55, 0.95)); Fx.petals(m, at, Color(0.85, 0.55, 0.95), 30); Sfx.at(m, "bloom", at, 0, 0.7)
+				Fx.boom(m, at, 3.8, Color(0.85, 0.55, 0.95)); Fx.petals(m, at, Color(0.85, 0.55, 0.95), 30); Fx.splat(m, at, 3.0, Color(0.55, 0.22, 0.62, 0.8)); Sfx.at(m, "bloom", at, 0, 0.7)
 				for t in m.near(at + Vector3.UP * 0.2, 3.8, f.team): t.hurt(32.0, f, {"from": at}); if t is Fighter: t.give("ink", 3.5); t.give("slow", 1.6, 0.35)})
 		["xochipilli", "q"]:
 			f.vars.ult_t = 6.0; f.vars["weave"] = 0.0; Fx.bubble(f, 14.0, 6.0); Fx.meadow(m, here, 14.0, f.d.color); Fx.petals(m, f.center(), f.d.color, 90, 9.0); Sfx.at(m, "spring", here, 5, 1.2)
@@ -421,7 +421,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				for t in m.fighters:
 					if not z.inside(t): continue
 					if t.team == f.team: t.heal(11.0, f)
-					else: t.give("slow", 0.4, 0.3), [["low", 4.8, 2.4], ["vapour", 4.8, Color(0.6, 0.85, 0.85), 2.0]])
+					else: t.give("slow", 0.4, 0.3), [["low", 4.8, 2.4], ["vapour", 4.8, Color(0.6, 0.85, 0.85), 2.0], ["vapour", 3.2, Color(0.82, 0.97, 0.95), 0.1]])
 		["charon", "q"]:
 			f.vars.ult_t = 3.0; f.vars["passed"] = []; f.give("haste", 3.0, 0.75); f.give("guard", 3.0, 0.5); f.drop("root"); f.drop("slow"); Fx.trail(f, 3.0, f.d.color); Sfx.at(m, "wave", here, 5, 0.6)
 	return true

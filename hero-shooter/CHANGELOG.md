@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.60.0 (2026-12-24 23:28 UTC): Cloth and Speed
+- Cloaks are cloth now. They bend along their whole length, the hem follows late and ripples run down them, where before they folded once in the middle and stuck out like a tube.
+- Dashes and flings show streaks of speed at the edges of your view, in your fighter's own colour. They were there before but were drawn outside the screen.
+- The edge of your view tells you what you have on you for as long as it lasts: dusk while you are hidden, gold while you hit harder, jade while nothing can hurt you.
+- Xochipilli's spores burst into a violet splash on the floor, so you see where they landed.
+- Charon's mist lies thicker along the ground, and stays thin at eye height so foes in it are still easy to see.
+
 ## v0.59.0 (2026-12-24 23:09 UTC): The Jungle over Xibalba
 - The Black Road, the map Hya drew, is now a jungle over Xibalba. The dark cave is gone: there is open sky, green hills with pyramids and the lords' own great pyramid at the end.
 - Every wall is old limestone with moss along its foot and top. Vines hang from the ledges, ferns and broad leaves grow in the corners, and palms and great ceibas, the Maya world tree, stand on the walls. Nothing grows where people fight, and no plant blocks anyone.
