@@ -15,6 +15,11 @@ KIND=[   # the first that fits a name wins
 ]
 HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}   # who has no bare skin: what their body is instead
 FIRMS={"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
+HEM={   # woven borders, one for each part of the world: a small stitch pattern that repeats along the band
+    "key":["111111.","1.....1","1.111.1","1.1.1.1","1.1...1","1.11111","1......"],"steps":["...1...","..111..",".11.11.","11...11","1..1..1","..111..",".11111."],"bars":["11.11.1","11.11.1","11.11.1",".......","1111111",".......","11.11.1"],
+    "cloud":["..111..",".1...1.","1..1..1","1.1.1.1","1...1..",".1.1..1","..1..1."],"knot":["11...11",".11.11.","..111..","...1...","..111..",".11.11.","11...11"],"diamond":["...1...","..1.1..",".1.1.1.","1.111.1",".1.1.1.","..1.1..","...1..."]}
+LAND=[("key","Greece Gaul"),("steps","Maya Mexica"),("bars","Egypt Babylon Sumer Persia Genesis Jewish"),("cloud","China Japan"),("knot","Norse North Ireland"),("diamond","Slavs Faust Lesser")]
+def hem(land):return next((np.array([[c=="1" for c in r] for r in HEM[k]],float) for k,w in LAND if any(x in land for x in w.split())),None)
 def kind(name):
     for k,p in KIND:
         if re.match(p,name):return k
@@ -28,14 +33,14 @@ def step(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def tone(c,s):   # darker leans to violet, lighter to warm
     s=s[...,None];d=np.clip(-s,0,1);l=np.clip(s,0,1);g=c@np.array([.3,.59,.11]);rich=np.clip(g[...,None]+(c-g[...,None])*1.18,0,1)
-    lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None]);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))
+    lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None])+np.clip(1-g*3.4,0,1)[...,None]*(np.array([.09,.1,.16])+c*.8);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))
     warm=np.clip((c[...,0]-c[...,2])*2-.5,0,1)[...,None]*np.clip((c[...,1]-.45*c[...,0])*4,0,1)[...,None];dark=np.array([.5,.42,.6])*(1-warm)+np.array([.68,.44,.32])*warm   # gold and tan go brown in the shade, not green
     return c*(1-d-l)+d*rich*dark+l*lit
 class Part:
     def __init__(s,name,V,seed=0,who=""):
         V=np.asarray(V);s.name=name;s.kind=kind(name);s.kind=HIDE.get(who,s.kind) if s.kind=="skin" or who=="asag" and s.kind=="plain" else s.kind;s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
         z=s.h;s.ax=1 if s.kind in("cloth","skin") or z[1]>=.6*max(z) else int(np.argmax(z));o=[i for i in range(3) if i!=s.ax];s.o=o
-        s.flat=min(z[o[0]],z[o[1]])<.3*max(z[o[0]],z[o[1]]);s.wide=o[0] if z[o[0]]>=z[o[1]] else o[1];s.r=(z[o[0]]+z[o[1]])/2;s.long=2*z[s.ax]
+        s.flat=min(z[o[0]],z[o[1]])<.3*max(z[o[0]],z[o[1]]);s.wide=o[0] if z[o[0]]>=z[o[1]] else o[1];s.r=(z[o[0]]+z[o[1]])/2;s.long=2*z[s.ax];s.main=None
     def along(s,P):return np.clip((P[...,s.ax]-s.lo[s.ax])/(2*s.h[s.ax]),0,1)       # 0 at the foot of the part, 1 at its top
     def round_(s,P):   # how far round the part, in steps of the old art's pixels
         if s.flat:return P[...,s.wide]-s.c[s.wide]
@@ -76,7 +81,7 @@ class Part:
             front=(q[:,2]<-.3);x=(P[:,0]-s.c[0])/s.h[0];pec=np.exp(-((np.abs(x)-.42)/.34)**2-((t-.68)/.17)**2);P[:,2]-=front*.55*pec*min(1,s.h[2]/2);P[:,2]+=front*.22*np.exp(-(x/.09)**2)*step(.1,.3,t)
         return P/16
     def paint(s,C,P,n,edge,ink,body,wide=False):   # C the old colours, P where on the part (old pixels), n which way the side looks, edge how far to the box's own edge, ink how near another colour is
-        t=s.along(P);q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
+        C0=C.copy();t=s.along(P);q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
         gold=(C[...,0]>.52)&(C[...,0]>=C[...,1])&(C[...,1]>.7*C[...,0])&(C[...,2]<.62*C[...,0])
         skin=np.abs(C-body["skin"]).max(-1)<.13 if body.get("skin") is not None else np.zeros(C.shape[:2],bool)
         blot=noise(P[...,0]*.35+P[...,1]*.22,s.seed)*.5+noise(P[...,1]*.4-P[...,2]*.3,s.seed+4)*.5-.5;v+=blot*.16      # a brush, not a spray can
@@ -121,5 +126,9 @@ class Part:
         if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow, and a mouth
             y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
             m=np.exp(-((y+.6*Y+(.1*X*X if body.get("soft") else -.05*X*X)*-1)/.13)**2)*step(.95,.6,np.abs(X))*skin;v-=.62*m;v-=skin*.2*step(.7,1.3,y);v+=skin*.3*np.exp(-(X/.3)**2-((y+.25*Y)/.55)**2)
+        y0=P[...,1]-s.lo[1]
+        if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big:   # the border is woven, not only coloured
+            band=(np.abs(C0-s.main).max(-1)>.13)&(gold|(y0<1)) if k=="cloth" and nm!="collar" else np.ones(C.shape[:2],bool);M=body["hem"];a=s.round_(P)*s.turns(1.)/(2*np.pi) if not s.flat else P[...,s.wide];y=P[...,1]-s.lo[1]
+            cy=np.clip(((1-(y-np.floor(y+1e-4)))*9-1),-1,7.99);cx=(a-np.floor(a))*7;on=M[np.clip(cy.astype(int),0,6),np.clip(cx.astype(int),0,6)]*(cy>=0)*(cy<7);v=v+np.where(band,(-.42 if s.main.max()>.2 or k!="cloth" else .3)*on+.08,0)
         if not metal.all():v-=np.where(metal,0,.5*step(.34,.1,ink))   # a fine dark seam wherever one thing ends and another starts
         return np.clip(tone(C,np.clip(v,-.85,.8)),0,1)

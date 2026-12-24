@@ -29,7 +29,20 @@ def polys(P,T,I):   # welded points, and faces with a paint coordinate for each 
         for x in q:
             if at[x] not in f:f.append(at[x]);u.append(np.array(T[x],float))
         if len(f)>2:F.append((f,u))
-    return V,untwist(V,F)
+    return V,untwist(V,close(V,F))
+def close(V,F):   # a ring that starts and ends at the same place, with a lid on each end: lift both lids and sew the ends together
+    C=[(k,np.mean([V[a] for a in f],0),max(np.linalg.norm(V[f[0]]-V[f[2]]),1e-6)) for k,(f,_) in enumerate(F) if len(f)==4];n=0
+    if len(F)<30:return F
+    for i,(a,ca,wa) in enumerate(C):
+        for b,cb,wb in C[i+1:]:
+            if F[a] is None or F[b] is None or np.linalg.norm(ca-cb)>.3*wa or set(F[a][0])&set(F[b][0]):continue
+            fa,fb=F[a][0],F[b][0];na,nb=(np.cross(V[f[2]]-V[f[0]],V[f[3]]-V[f[1]]) for f in(fa,fb))
+            if na@nb>-.8*np.linalg.norm(na)*np.linalg.norm(nb) or (cb-ca)@na/np.linalg.norm(na)<-.004:continue   # (the two sides of a thin sheet look away from each other)
+            to={x:min(fa,key=lambda y:np.linalg.norm(V[x]-V[y])) for x in fb}
+            if len(set(to.values()))<4 or max(np.linalg.norm(V[x]-V[y]) for x,y in to.items())>.5*wa:continue
+            for x,y in to.items():V[y]=(V[x]+V[y])/2;V[x]=V[y]
+            F[a]=F[b]=None;F=[None if e is None else ([to.get(q,q) for q in e[0]],e[1]) for e in F];n+=1
+    return [e for e in F if e]
 def untwist(V,F):   # some rings were closed with one piece turned over, which tears once it is smoothed: take it out and bridge the gap straight
     def ends(F):
         c={}
@@ -196,6 +209,8 @@ def irises():     # each champion's own colour, for their eyes
         c=[int(q.strip('"#')[k:k+2],16)/255 for k in(0,2,4)] if '"' in q else [float(x) for x in q.split(",")[:3]]
         o[m[1]]=np.array(c)
     return o
+def lands():
+    t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();return {m[2]:m[1] for m in re.finditer(r'"from": "([^"]*)".*?"model": "(\w+)"',t)}
 def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and given back as round eyes that follow the face
     w,h=im.size;a=np.array(im.convert("RGB")).astype(int);best=None
     for f,u in F0:
@@ -264,7 +279,7 @@ def go(src,dst):
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
     parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=SHEET
-    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM}
+    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM,"hem":paint.hem(lands().get(me,""))}
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
@@ -286,6 +301,7 @@ def go(src,dst):
         if pt.name=="head":body["skin"]=mean(F,V,True)
     for n,o,V,F,pt in boxes:
         if pt.name in("torso","chest") and body.get("skin") is not None:c=mean(F,V,True);body["bare"]=1. if c is not None and np.abs(c-body["skin"]).max()<.13 else 0.
+    for n,o,V,F,pt in boxes:pt.main=mean(F,V,False)
     old=[(V,[(list(f),u) for f,u in F]) for _,_,V,F,_ in boxes];im=sheet([(pt,V,F) for _,_,V,F,pt in boxes],im,body)
     for (n,o,V,F,pt),was in zip(boxes,old):
         box=was;tris.append(np.array([[V[f[0]],V[f[m]],V[f[m+1]]] for f,_ in F for m in range(1,len(f)-1)])+o);S=firm(V,F,paint.FIRMS[pt.kind],pt.kind=="cloth");lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max()

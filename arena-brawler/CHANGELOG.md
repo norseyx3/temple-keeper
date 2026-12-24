@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.55.0 (2026-12-24 17:14 UTC): Woven borders
+- Hems, collars and belts carry a woven pattern, a different one for each part of the world: Greek keys, Mexican and Maya steps, clouds from China and Japan, northern knots and more.
+- Halos, rings and Ra's ankh are unbroken circles.
+- Dark champions such as Charon and Dullahan show their folds and shapes instead of one dark patch.
+
 ## v0.54.0 (2026-12-24 17:00 UTC): Shoulders and fists
 - Champions have sloping shoulders, a waist, elbows, wrists and fists. The slim ones no longer have blocks for arms.
 - Asag is made of cracked stone, Fafnir and Tiamat have scales, and Hun Batz, Wukong and Tu'er Shen have fur.
