@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.66.0 (2026-12-24 20:11 UTC): Belts that fit
+- Belts and sashes hug the waist, and skirts start underneath them. They used to stick out like swim rings, most of all on slender champions.
+
 ## v0.65.0 (2026-12-24 19:59 UTC): One by one
 - Ne Zha has hips and red trousers. There used to be a gap between his belt and his legs.
 - Eitri's arms sit on his shoulders, Medusa's snakes are smooth and banded, and Skadi's braid hangs beside her face instead of over an eye.
