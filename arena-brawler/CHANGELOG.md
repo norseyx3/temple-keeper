@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.70.3 (2026-12-24 21:56 UTC): Beards in their place
+- Zeus, Poseidon, Hades, Heimdall, Hephaestus, Hou Yi, Thor and Zurvan: their beards start below the eyes, so you can see their faces.
+
 ## v0.70.2 (2026-12-24 21:48 UTC): Clear faces
 - Clearer faces: Barbatos and Thor's beards no longer climb over their eyes, Morana's eyes are open and calm, and Camazotz, Charon and Quetzalcoatl have round eyes instead of square ones.
 - Zurvan's A Long Afternoon is a sundial now, with a hand that drags itself from mark to mark and sand that hardly falls.

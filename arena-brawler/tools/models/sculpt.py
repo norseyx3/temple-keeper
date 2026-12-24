@@ -223,7 +223,8 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[np.array([v[0]*(1.02 if v[1]<0 else .92),min(v[1],.36),v[2]]) for v in V]
     if me=="morana" and name.startswith("cheek"):   # small, and below the eyes
         c=sum(V)/len(V);s=np.sign(c[0]);V=[c+(v-c)*[.62,.5,.7]+[.12*s,-.42,.1] for v in V]
-    if me=="thor" and name=="beard":V=[np.array([v[0],min(v[1],.42),v[2]]) for v in V]   # below the eyes
+    if name in ("beard","moustache") and me in "hades heimdall hephaestus hou_yi poseidon thor zeus zurvan".split():   # below the eyes
+        V=[np.array([v[0],min(v[1],.45 if name=="beard" else .6),v[2]]) for v in V]
     if me=="loki" and name=="fur":V=[v*[1,1,1.12]-[0,.3,.1] for v in V]   # off the mouth
     if me=="raijin" and name=="brow":V=[np.array([v[0],1.9+(v[1]-1.9)*.6-.25,v[2]]) for v in V]   # over the eyes, not up in the hair
     if me in LAYERED:   # players see champions from behind: the inner layers of a wing come out on both faces of it
