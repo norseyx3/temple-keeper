@@ -2953,11 +2953,17 @@ func _process(delta: float) -> void:
 		if _overlay_t <= 0.0:
 			_overlay_t = 1.0
 			_refresh_overlay()
+	var fresh: Array[String] = []   # several at once read as one message (v0.4.343)
 	for p in Config.POWER_UNLOCK:
 		if not _unlocked.has(p) and power_unlocked(p):
 			_unlocked[p] = true
-			Sfx.ui("chime", -4.0)
-			announce("Your growing faith unlocks a new power: %s (%s)." % [Powers.INFO[p]["label"], Keys.power_key(p)], Color(0.6, 0.85, 1.0))
+			fresh.append("%s (%s)" % [Powers.INFO[p]["label"], Keys.power_key(p)])
+	if not fresh.is_empty():
+		Sfx.ui("chime", -4.0)
+		if fresh.size() == 1:
+			announce("Your growing faith unlocks a new power: %s." % fresh[0], Color(0.6, 0.85, 1.0))
+		else:
+			announce("Your growing faith unlocks new powers: %s and %s." % [", ".join(fresh.slice(0, -1)), fresh[-1]], Color(0.6, 0.85, 1.0))
 	event_ping = maxf(0.0, event_ping - delta)
 	stats["time"] += delta
 	_history_in -= delta

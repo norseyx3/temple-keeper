@@ -1095,7 +1095,7 @@ func _rival_faith() -> void:
 	main.faith = 700.0
 	check(main.power_unlocked(Powers.CALL), "Earning Faith unlocks Call to Arms (%d earned)" % int(main.faith_earned))
 	await frames(2)
-	check(main.messages.any(func(t): return "unlocks a new power: Call to Arms" in t), "Unlock is announced")
+	check(main.messages.any(func(t): return "unlocks new power" in t and "Call to Arms" in t or "unlocks a new power: Call to Arms" in t), "Unlock is announced")
 	var spot2: Vector2i = map.throne_cells[4] + Vector2i(-2, -2)
 	check(main.cast_power(Powers.CALL, spot2), "Call to Arms cast")
 	var mustered := 0

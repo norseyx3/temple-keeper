@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.343: Powers announced together (iteration)
+- **Powers announced together:** when growing Faith unlocks several powers at once (it happened at minute 7 in a bot game), one message lists them all: "unlocks new powers: Divine Favor (8), Possess (V) and Eagle's Sight (B)". Before, they came as three separate messages.
+- Bot check on level 1 with research on: the Shrine discovered rooms between minutes 11 and 19, and the bot won at minute 23.
+
 ## v0.4.342: Hand count (iteration)
 - **Hand count:** the side panel groups what you're holding and counts it against the limit: "In hand (4/8): 3 Hoplites, Acolyte" instead of "Hoplite, Hoplite, Hoplite, Acolyte".
 
