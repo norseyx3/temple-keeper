@@ -244,12 +244,25 @@ func ward(c: int, r: int) -> int:   # which altar's ground this is, in the order
 func point_name(i: int) -> String: return info.names[i] if info.has("names") else "The altar"
 
 func _edging(c: int, r: int) -> bool:   # a border of the second stone runs along the walls and round the altars, as a mason would lay it
+	if info.get("smooth", false): return false
 	for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]: if at(c + o[0], r + o[1]) in ["#", "p", "1", "A"]: return true
 	return false
 
 func _hall(c: int, r: int, out := 0) -> bool:   # inside the great house, if this map has one
 	if not info.has("hall"): return false
 	var k: Array = info.hall; return c >= k[0] - out and c <= k[2] + out and r >= k[1] - out and r <= k[3] + out
+
+var blocks := {}
+func _block(c: int, r: int) -> int:   # everything built in one piece is of one stone
+	var from := Vector2i(c, r)
+	if not blocks.has(from):
+		var n := blocks.size() + 1 if blocks else 0; var todo := [from]; var k := 0 if n == 0 else (c * 7 + r * 3) % 7
+		while todo:
+			var x: Vector2i = todo.pop_back()
+			if blocks.has(x) or x.x < 0 or x.y < 0 or x.x >= cols or x.y >= rows or at(x.x, x.y) != "#": continue
+			blocks[x] = k
+			for d: Vector2i in DIR.values(): todo.append(x + d)
+	return blocks[from]
 
 func _early(c: int) -> bool: return info.has("flows") and c < info.flows[0][0]   # on the side of the map where the first river runs
 
@@ -314,6 +327,7 @@ func side_tex(c: int, r: int) -> String:
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
 		3: return "poseidon_wall_side"
 	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_side"
+	if info.get("smooth", false): return theme.wall[_block(c, r) % theme.wall.size()]
 	return theme.wall[v % theme.wall.size()]
 
 func top_tex(c: int, r: int) -> String:
@@ -387,7 +401,54 @@ func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if m is StandardMaterial3D: m.vertex_color_use_as_albedo = true
 	return m
 
+var wedges: Array = []            # slanted pieces laid into the corners of a stepped edge
+var covered := {}                 # [cell, side] -> hidden behind one of them
+func _smooth() -> void:   # a wall, a ledge or a cliff drawn in steps becomes one straight slant from corner to corner
+	var used := {}
+	for kind in [["#", "."], ["#", "_"], ["2", "."], ["2", "p"], [".", "_"], ["p", "."]]:   # what stands, and what it stands in
+		for r in rows: for c in cols:
+			if at(c, r) != kind[1]: continue
+			for sx in [-1, 1]: for sz in [-1, 1]:
+				var o := Vector2i(c, r); var dx := Vector2i(sx, 0); var dz := Vector2i(0, sz)
+				if at(c + sx, r) != kind[0] or at(c, r + sz) != kind[0] or at(c + sx, r + sz) not in [kind[0], "#"]: continue
+				var a := _leg(o, -dx, dz, kind); var b := _leg(o, -dz, dx, kind)
+				if a == 0 or b == 0: continue
+				if not (mini(a, b) == 1 and maxi(a, b) <= 4 or a == 2 and b == 2 and at(c - sx, r - sz) == kind[1]): a = 1; b = 1
+				var mine := []
+				for i in a: mine.append(o - dx * i)
+				for i in b: mine.append(o - dz * i)
+				if mine.any(func(x): return used.has(x)): continue
+				for x in mine: used[x] = true
+				if kind[0] != "p":
+					for i in a: covered[[o - dx * i + dz, 0 if sz > 0 else 2]] = true
+					for i in b: covered[[o - dz * i + dx, 3 if sx > 0 else 1]] = true
+				var p := pos(c, r) + Vector3(sx, 0, sz) * T * 0.5
+				wedges.append({"cell": o, "of": o + dz, "kind": kind, "p": p, "a": p - Vector3(sx * a * T, 0, 0), "b": p - Vector3(0, 0, sz * b * T), "out": Vector3(-sx * b, 0, -sz * a).normalized()})
+func _leg(o: Vector2i, step: Vector2i, wall: Vector2i, kind: Array) -> int:   # how far the edge runs before it turns away. 0 when it runs into something else
+	for i in 9:
+		var x := o + step * i
+		if at(x.x + wall.x, x.y + wall.y) != kind[0]: return i
+		if at(x.x, x.y) != kind[1]: return 0 if i < 2 else 9
+	return 9
+
+func _lay(w: Dictionary, st: Dictionary, solid: PackedVector3Array, walk: PackedVector3Array) -> void:
+	var o: Vector2i = w.of; var up: float = {"#": tall, "p": 0.012}.get(w.kind[0], LEVEL.get(w.kind[0], 0.0)); var lift := Vector3.UP * up
+	var p: Vector3 = w.p + lift; var a: Vector3 = w.a + lift; var b: Vector3 = w.b + lift; var top := top_tex(o.x, o.y) if w.kind[0] == "#" else floor_tex(o.x, o.y)
+	_quad(st, top, [p, a, b, b], [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP], [1.0, 1.0, 1.0, 1.0])
+	if w.kind[0] == "p": return
+	var low := Vector3.DOWN * (up - (PIT if w.kind[1] == "_" else 0.0)); var d := _dark(low.y + up); var out: Vector3 = w.out
+	var side := side_tex(o.x, o.y); var along := Vector3.UP.cross(out); var q := [a, b, b + low, a + low]; var shade := [1.0, 1.0, d, d]
+	if not st.has(side): st[side] = SurfaceTool.new(); st[side].begin(Mesh.PRIMITIVE_TRIANGLES)
+	var order := [0, 1, 2, 0, 2, 3]
+	if (b - a).cross(low).dot(out) > 0.0: order.reverse()
+	for i in order: st[side].set_normal(out); st[side].set_color(Color(shade[i], shade[i], shade[i])); st[side].set_uv(Vector2(along.dot(q[i]), 100.0)); st[side].add_vertex(q[i])
+	for t in [p, a, b, a, b, b + low, a, b + low, a + low]: solid.append(t); walk.append(t)
+	if w.kind[0] == "#": return
+	var flip := (b - a).cross(Vector3.UP).dot(out) < 0.0
+	_trim(st, "rim%d" % (0 if _early(o.x) else 1) if w.kind[1] == "_" else "gate_marble", LIP, a if flip else b, b if flip else a, out, [0.0, 0.0], [false, false])
+
 func _mesh() -> void:
+	if info.get("smooth", false): _smooth()
 	var parts := {}; var now := [{}]   # drawn in squares of ground, so what is behind you costs nothing and each square has its own lamps
 	var solid := PackedVector3Array()
 	var walk := PackedVector3Array()
@@ -427,7 +488,7 @@ func _mesh() -> void:
 				var level: bool = y.max() - y.min() < 0.01; var edge := [0.0, 0.0, 0.0, 0.0]; var lows := [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]
 				for k in 4:
 					var o := Vector2i(c, r) + (nb[k][0] as Vector2i)
-					if not h.has(o): continue
+					if not h.has(o) or covered.has([Vector2i(c, r), k]): continue
 					var a: float = y[nb[k][1]]; var b: float = y[nb[k][2]]; var la: float = minf(h[o][nb[k][3]], a); var lb: float = minf(h[o][nb[k][4]], b)   # my two corners on this edge, and the neighbour's
 					if a <= la + 0.01 and b <= lb + 0.01: continue
 					lows[k] = [la, lb]; edge[k] = 1.0 if level and minf(a - la, b - lb) > 0.3 else -1.0
@@ -480,6 +541,7 @@ func _mesh() -> void:
 							var b0 := z * PI / 6.0; var b1 := (z + 1) * PI / 6.0
 							var c0 := Vector3.UP * cos(b0) + e1 * sin(b0); var c1 := Vector3.UP * cos(b0) + e0 * sin(b0); var c2 := Vector3.UP * cos(b1) + e0 * sin(b1); var c3 := Vector3.UP * cos(b1) + e1 * sin(b1)
 							_quad(st, side, [mid + c0 * big, mid + c1 * big, mid + c2 * big, mid + c3 * big], [c0, c1, c2, c3], [1.1, 1.1, 1.04, 1.04])
+	for w in wedges: _lay(w, parts[Vector2i(w.cell.x / 12, w.cell.y / 12)], solid, walk)
 	var made := {}
 	for part in parts:
 		var st: Dictionary = parts[part]; var am := ArrayMesh.new()
@@ -698,7 +760,7 @@ func _under(r0: RandomNumberGenerator) -> void:   # the cave above, the lords' p
 			elif at(c, r) == "~" and r0.randf() < 0.12: var v := Fx.vapour(1.0, Color(0.7, 0.15, 0.2), 1.0); v.position = p; add_child(v)
 			elif at(c, r) == "#" and torches < rows / 3 and Vector2(c - last.x, r - last.y).length() > 7.0 and r0.randf() < 0.3 and DIR.values().any(func(d): return at(c + d.x, r + d.y) == "."):
 				for d: Vector2i in DIR.values():   # a torch on the wall
-					if at(c + d.x, r + d.y) != ".": continue
+					if at(c + d.x, r + d.y) != "." or covered.has([Vector2i(c, r), [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)].find(d)]): continue
 					torches += 1; last = Vector2i(c, r); var o := p + Vector3(d.x * 1.25, 3.1, d.y * 1.25)
 					_put("torch", o)
 					var f := Fx.fire(); Fx.fire_col(f, Color(1, 0.6, 0.25)); f.position = o + Vector3.UP * 0.7; add_child(f)

@@ -501,7 +501,7 @@ const ALL := {
 	},
 	"black_road": {   # the way down to Xibalba in the Popol Vuh: the crossroads, the rivers, the council of carved lords, then the houses
 		"name": "The Black Road", "turn": 1, "mode": "siege", "sky": "under", "theme": "underworld", "music": "xibalba",
-		"maw": [24.5, 28.5, 1.25, -90.0], "wall": 8.6, "hall": [68, 16, 92, 42], "roads": [[7, 8, 10, 11], 42],   # you leave the first altar through a mouth
+		"maw": [24.5, 28.5, 1.25, -90.0], "wall": 8.6, "smooth": true, "hall": [68, 16, 92, 42], "roads": [[7, 8, 10, 11], 42],   # you leave the first altar through a mouth
 		"decks": [[73.2, 39.4, 66.6, 22.0, 5.4]],   # bridges with a way beneath: from, to, how wide in metres. They join ground of height 4
 		"names": ["The Council Place", "The House of the Lords"],
 		"flows": [[50, Color(0.32, 0.2, 0.1)], [0, Color(0.5, 0.05, 0.07)]],   # up to which column: embers first, then blood

@@ -45,7 +45,8 @@ void fragment() {
 	vec3 n = normalize(facing);
 	vec3 w = pow(abs(n), vec3(8.0)); w /= w.x + w.y + w.z;
 	vec3 s = vec3(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
-	vec2 ux = vec2(-at.z * s.x, -at.y) / metres, uy = vec2(at.x, at.z * s.y) / metres, uz = vec2(at.x * s.z, -at.y) / metres;
+	vec3 on_ = at; if (UV.y > 50.0) { w = vec3(0.0, 0.0, 1.0); s.z = 1.0; on_.x = UV.x; }   // a wall that runs at a slant says itself how far along it we are
+	vec2 ux = vec2(-at.z * s.x, -at.y) / metres, uy = vec2(at.x, at.z * s.y) / metres, uz = vec2(on_.x * s.z, -at.y) / metres;
 	vec2 xx = dFdx(ux), xy = dFdy(ux), yx = dFdx(uy), yy = dFdy(uy), zx = dFdx(uz), zy = dFdy(uz);
 	vec3 c = vec3(0.0), o = vec3(0.0), nn = vec3(0.0);
 	if (w.x > 0.004) {
@@ -64,7 +65,7 @@ void fragment() {
 	if (has_band) {
 		float v = (band_top - at.y) / band_tall;
 		float on = step(0.0, v) * step(v, 1.0) * step(abs(n.y), 0.5);
-		vec2 u = w.x > w.z ? vec2(-at.z * s.x, 0.0) : vec2(at.x * s.z, 0.0); u = vec2(u.x / (band_tall * 4.0), v);
+		vec2 u = w.x > w.z ? vec2(-at.z * s.x, 0.0) : vec2(on_.x * s.z, 0.0); u = vec2(u.x / (band_tall * 4.0), v);
 		vec2 gx = (w.x > w.z ? xx : zx) * metres / vec2(band_tall * 4.0, band_tall), gy = (w.x > w.z ? xy : zy) * metres / vec2(band_tall * 4.0, band_tall);
 		vec3 bc = textureGrad(band, u, gx, gy).rgb * band_tint.rgb * 1.9; vec3 b = bump(textureGrad(band_bumps, u, gx, gy), depth);
 		c = mix(c, bc, on); nn = mix(nn, w.x > w.z ? vec3(n.x, n.y + b.y, n.z - b.x * s.x) : vec3(n.x + b.x * s.z, n.y + b.y, n.z), on); o = mix(o, vec3(1.0, 0.7, 0.0), on);
