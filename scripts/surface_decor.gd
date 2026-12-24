@@ -25,8 +25,8 @@ const SETS := {
 	"forest": [["tree", "pine", "pine", "bush", "fern"], ["mountain"]],
 	"plains": [["grass", "grass", "bush", "tree", "boulder"], ["mountain"]],
 }
-const DENSITY := 0.8      # share of tiles inside a cluster that get a feature
-const CLUSTER := 0.02      # noise threshold: higher = smaller, rarer clusters
+const DENSITY := 0.55     # share of tiles inside a cluster that get a feature (0.8 until v0.4.354: calmer rock)
+const CLUSTER := 0.12      # noise threshold: higher = smaller, rarer clusters (0.02 until v0.4.354)
 
 static var _meshes := {}   # kind|biome -> Mesh
 

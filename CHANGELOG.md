@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.354: Calmer rock (iteration)
+- Uncut rock has about a third as many crystals, spikes and boulders on top, in smaller patches. The map reads calmer and closer to Dungeon Keeper's plain rock, and your temple stands out more.
+
 ## v0.4.353: Prayers point to the Temple tab (iteration)
 - A follower's prayer now says "Answer it in the Temple tab" (and the Codex says the same) instead of "in the panel", since the panel has tabs now.
 
