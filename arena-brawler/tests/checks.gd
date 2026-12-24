@@ -107,7 +107,7 @@ func _walls() -> void:   # they always stand, and fade only for what the player 
 	go.call([], func(_p): return false); ok(av.blocks.all(func(b): return b.a == 1.0), "a wall fades though nothing in sight is behind it")
 	go.call([], func(q): return q in x.floor); ok(is_equal_approx(x.a, ArenaView.THIN) and x.node.position.y == 0.0, "a wall doesn't fade for ground in sight")
 	go.call([], func(_p): return false); ok(x.a == 1.0 and x.skins.all(func(s): return s[1] >= 0 or s[0].material_override == s[2]), "a wall doesn't come back")
-	var q0: Vector2 = x.spots[0]; var eye := Vector3(q0.x, 15, q0.y + 9)
+	x = av.blocks.filter(func(b): return b.spots.size() == 1)[0]; var q0: Vector2 = x.spots[0]; var eye := Vector3(q0.x, 15, q0.y + 9)
 	ok(av.hides(x, Vector3(q0.x, 0, q0.y - x.wide - 0.5), eye) and not av.hides(x, Vector3(q0.x, 0, q0.y + x.wide + 0.5), eye), "a wall doesn't know who is behind it"); cam.free(); av.free()
 func _ground() -> void:   # fair ground, rooms that hide each other, and what an altar gives
 	for id in MapData.ALL:
