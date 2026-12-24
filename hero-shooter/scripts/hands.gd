@@ -1,17 +1,17 @@
 class_name Hands
 extends Node3D
 ## Your own arms in first person. Every movement is a target that springs chase, so nothing starts or stops dead.
-# where the hands sit for each model: [arm tilt, weapon tilt, offset, left arm always in view]
+# where the hands sit for each model: [arm tilt, weapon tilt, offset, left arm always in view, how far down the shaft slides through the hand]
 const HOLD := {
-	"zeus": [78, -28, Vector3(0.5, -0.62, -0.75), false], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.5, -0.62, -0.62), false],
+	"zeus": [78, -28, Vector3(0.48, -0.52, -0.78), false, 0.06], "poseidon": [60, -52, Vector3(0.5, -0.62, -0.62), false], "hades": [60, -52, Vector3(0.48, -0.47, -0.66), false, 0.17],
 	"achilles": [72, -80, Vector3(0.4, -0.44, -0.6), true], "atalanta": [80, 0, Vector3(0.42, -0.46, -0.8), true], "pythia": [62, -40, Vector3(0.48, -0.66, -0.75), false],
 	"polyphemus": [66, -38, Vector3(0.72, -0.8, -0.95), false], "medusa": [84, 0, Vector3(0.36, -0.42, -0.62), true], "siren": [78, 0, Vector3(0.3, -0.46, -0.75), true],
-	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.48, -0.66, -0.75), false], "ah_puch": [62, -40, Vector3(0.48, -0.66, -0.75), false], "camazotz": [70, -36, Vector3(0.42, -0.46, -0.7), true],
+	"hyacinthus": [68, 0, Vector3(0.46, -0.44, -0.8), false], "hun_batz": [68, -42, Vector3(0.44, -0.46, -0.72), false], "persephone": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "ah_puch": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "camazotz": [70, -36, Vector3(0.42, -0.46, -0.7), true],
 	"chang_e": [68, 0, Vector3(0.44, -0.44, -0.78), false], "hou_yi": [80, 0, Vector3(0.56, -0.46, -0.8), true], "patroclus": [72, -80, Vector3(0.4, -0.44, -0.6), true],
 	"hephaestus": [70, -36, Vector3(0.56, -0.62, -0.85), false], "ne_zha": [70, -78, Vector3(0.4, -0.44, -0.62), false], "set": [62, -40, Vector3(0.48, -0.66, -0.75), false],
 	"ra": [62, -36, Vector3(0.48, -0.62, -0.78), false], "freya": [64, -40, Vector3(0.46, -0.56, -0.72), false], "loki": [74, 0, Vector3(0.34, -0.4, -0.62), true],
-	"thor": [70, -34, Vector3(0.56, -0.62, -0.85), false], "horus": [64, -62, Vector3(0.46, -0.56, -0.65), true], "khepri": [62, -40, Vector3(0.48, -0.66, -0.75), false],
-	"arachne": [64, -40, Vector3(0.46, -0.54, -0.72), true], "xochipilli": [62, -40, Vector3(0.48, -0.66, -0.75), false], "charon": [60, -44, Vector3(0.48, -0.64, -0.68), false],
+	"thor": [70, -34, Vector3(0.56, -0.62, -0.85), false], "horus": [64, -62, Vector3(0.45, -0.46, -0.68), true, 0.1], "khepri": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2],
+	"arachne": [64, -40, Vector3(0.46, -0.54, -0.72), true], "xochipilli": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "charon": [60, -44, Vector3(0.46, -0.46, -0.70), false, 0.2],
 	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.48, -0.66, -0.75), false]}
 # moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
 const MOVES := {
@@ -117,6 +117,7 @@ func build(who: Fighter) -> void:
 		rest[side] = (o if side == "r" else Vector3(-o.x if o.x > 0.2 else -0.3, o.y, o.z)) + Vector3(0.12 if side == "r" else -0.08, -0.05, 0.04)
 		var weapon := a.find_child("weapon", true, false) as Node3D
 		if weapon: weapon.rotation.x = deg_to_rad(-h[0] + h[1])
+		if weapon and h.size() > 4: weapon.position -= weapon.transform.basis.y.normalized() * float(h[4]) / (k * 0.74)
 		var fist := a.find_child("hand_right_m" if side == "r" else "hand_left_m", true, false) as MeshInstance3D
 		if fist:   # the rounded fighters have longer arms: the hand stays where it is seen well, and the arm runs on out of view
 			var mid := fist.get_aabb().get_center(); var wrist := lerpf(mid.y, fist.get_aabb().end.y, 0.55)   # the arm is drawn out from here
@@ -129,6 +130,7 @@ func build(who: Fighter) -> void:
 			for x: MeshInstance3D in parts: low = minf(low, x.get_aabb().position.y); high = maxf(high, x.get_aabb().end.y)
 			for x: MeshInstance3D in parts: x.mesh = _drawn_out(x.mesh, lerpf(low, high, 0.72)); long = maxf(long, x.position.y + x.get_aabb().end.y * 1.7)
 			reach[side] = [to, a, mid, scale_, long * scale_.y]
+			_own_fist(side, a, fist, mid, weapon)
 		var all: Array = a.find_children("*", "MeshInstance3D", true, false)
 		if reach.has(side): all += reach[side][0].find_children("*", "MeshInstance3D", true, false)   # the arm itself, which hangs apart from the hand
 		for x: MeshInstance3D in all:
@@ -146,6 +148,17 @@ func build(who: Fighter) -> void:
 	src.queue_free()
 	f.body.acted.connect(act)
 	raise()
+
+func _own_fist(side: String, a: Node3D, was: MeshInstance3D, mid: Vector3, weapon: Node3D) -> void:   # a closer hand than the one others see, closed round the shaft, with the wrist towards the arm
+	var own := Art.model("fist_" + String(f.d.model))
+	if own == null: return
+	var m := 1.0 if side == "r" else -1.0; var turn := a.transform.basis.orthonormalized(); var knife := a.get_children().any(func(x): return String(x.name).begins_with("knife"))
+	var y := turn * weapon.transform.basis.orthonormalized().y if weapon else (turn * Vector3.FORWARD if knife else Vector3(0.12 * m, 0.95, -0.28).normalized())
+	var back: Vector3 = (Vector3(0.62 * m, -0.62, 0.3) - rest[side]).normalized(); var along := smoothstep(0.55, 0.95, absf(y.dot(back)))   # 1: the shaft lies along the arm, as a spear does
+	var side_way := Vector3(m * lerpf(1.0, 0.75, along), lerpf(0.1, -0.65, along), 0.0).cross(y) * m
+	var z := back - y * back.dot(y) + side_way * 0.3; z = (z - y * z.dot(y)).normalized()
+	var lean := 0.75 * along * signf(y.dot(-back)); var y2 := (y + z * lean).normalized(); z = (z - y * lean).normalized(); y = y2   # then it crosses the palm at a slant
+	was.visible = false; a.add_child(own); own.transform = Transform3D(turn.inverse() * Basis(y.cross(z) * m, y, z), mid)
 
 func raise() -> void:   # come up from below: after choosing a hero, and after coming back
 	body.x[0] = -0.7; body.v[0] = 0.0; still = 0.0; move = ""; left_shown = 0.0

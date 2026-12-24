@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.45.0 (2026-12-24 18:25 UTC): In Good Hands
+- The hands you see on your own screen are new: four fingers closed round the weapon, a thumb, knuckles and creases. Hun Batz's are furry, Ah Puch's are bone and Hephaestus wears his gloves.
+- They turn to fit what they hold: upright for staffs, along the shaft for spears, round the grip for bows and knives.
+- Fighters with a staff hold it higher, so you see the hand and not only the stick.
+
 ## v0.44.0 (2026-12-24 18:11 UTC): Good Hair Day
 - Hair is made of separate locks now, with the strands painted along each one: loose curls for Hyacinthus, long waves for Persephone, a swept-back mane for Zeus, sleek straight lengths for Chang'e, a side sweep and braid for Atalanta, flame spikes for Loki.
 - Zeus, Hades, Hephaestus and Charon have full beards built the same way.

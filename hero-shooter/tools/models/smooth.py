@@ -43,7 +43,8 @@ class Person(Fig):
         s.upper=up;s.lower=lo;s.both("arm_%s","arm",union([up,lo],.12),sk,"skin",cell=.1)
         s.hands(sk)
     def hands(s,col,kind="skin",big=1.):   # broad, with flat knuckles and separate fingers
-        q=s.fist*big*(1.02+.18*s.k)*(1-.14*s.soft);c=s.hand;p=[box(c+A(.03,.06,.14)*q,A(.25,.37,.30)*q,.13*q,(0,0,-4)),box(c+A(.20,.10,-.04)*q,A(.11,.36,.24)*q,.09*q)]
+        q=s.fist*big*(1.02+.18*s.k)*(1-.14*s.soft);c=s.hand;s.own_hand=(col,kind,q)
+        p=[box(c+A(.03,.06,.14)*q,A(.25,.37,.30)*q,.13*q,(0,0,-4)),box(c+A(.20,.10,-.04)*q,A(.11,.36,.24)*q,.09*q)]
         fi=[]
         for i in range(4):
             y=c[1]+(.29-.195*i)*q;x=c[0];r=(1.,1.05,1.,.86)[i];fi.append(curve([(x+.27*q,y+.05*q,c[2]+.02*q),(x+.27*q,y,c[2]-.30*q),(x+.02*q,y-.02*q,c[2]-.43*q),(x-.20*q,y-.02*q,c[2]-.24*q)],[.112*q*r,.118*q*r,.108*q*r,.09*q*r],4))
@@ -246,7 +247,31 @@ def shaft(s,lo,hi,r=.15,col=WOOD,kind="wood",name="shaft",grips=GOLD):
     x,y,z=s.at["weapon"];l=limb((x,y-lo,z),(x,y+hi,z),r,r);s.add("weapon",name,l,col,kind,cell=.1)
     if grips:s.add("weapon",name+"_rings",union([band(l,y+h,y+h+.2,.08) for h in(-lo+.1,-1.0,.9,hi-.35)],0),grips,"metal",cell=.07)
     return x,y,z
-def one(n):F=FIGS[n]();tr=F.save(HERE+"/../../art/models/%s.glb"%n);return n,F.top,F.eye,tr
+def fist(n,s):   # the hand you see on your own screen: closed round something upright, back of the hand to +X, wrist to +Z, thumb on top
+    import paint as Paint
+    col,kind,q=s.own_hand;f=Fig();f.name="fist_"+n;f.painted=True;f.thin=.05;f.top=.1;f.finish=lambda node,name,kind_,p:{"work":[],"coat":"fur" if n=="hun_batz" and name=="fist" else None};bone=n=="ah_puch"
+    w=.80 if bone else 1.-.10*s.soft;Q=lambda *v:tuple(x*q for x in v);P=lambda pts,r:curve([Q(*p) for p in pts],[x*q for x in r],5)
+    fi=[]
+    for i in range(4):
+        y=.315-.205*i;r=(1.,1.06,1.,.86)[i]*w;k=(0,.03,.01,-.05)[i];fi.append(P([(.31,y*.94,.02),(.33,y,-.20-k),(.20,y,-.40-k),(-.08,y-.01,-.44-k),(-.31,y-.02,-.27),(-.30,y-.02,-.04)],[.13*r,.128*r,.124*r,.116*r,.112*r,.09*r]))
+    kn=union([ball(Q(.355,(.315-.205*i),-.17),q*.112*w) for i in range(4)],0)
+    if bone:palm=union([P([(.30,.295-.19*i,-.10),(.25,.22-.14*i,.30),(.12,.12-.08*i,.66)],[.075,.06,.07]) for i in range(4)]+[ball(Q(.10,0,.72),Q(.20,.24,.18))],.05)
+    else:palm=union([box(Q(.25,.0,.20),Q(.135*w,.385*w,.32),.13*q,(0,8,0)),ball(Q(.06,.14,.36),Q(.20*w,.26*w,.28)),ball(Q(.08,-.18,.32),Q(.17*w,.22*w,.28)),limb(Q(.13,-.01,.42),Q(.12,-.02,.86),.255*q*w,.225*q*w)],.16*q)
+    th=P([(.08,.26,.42),(-.18,.42,.24),(-.37,.40,-.02),(-.37,.33,-.26)],[.16*w,.15*w,.135*w,.10*w])
+    h=union([union([palm,kn],.10*q),union(fi,.012*q),th],.045*q)
+    if not bone:h=cut(h,union([curve([Q(.10,.315-.205*i,-.565),Q(.02,.315-.205*i,-.575),Q(-.06,.315-.205*i,-.565)],[.012*q]*3) for i in range(4)],0),.03)
+    def tone(p,nn,c):   # knuckles and fingertips warmer
+        k=np.zeros(len(p))
+        for i in range(4):
+            for a in((.36,.315-.205*i,-.20),(-.33,.30-.205*i,-.20)):k=np.maximum(k,np.exp(-((p/q-A(*a))**2).sum(1)/.012))
+        k=np.maximum(k,np.exp(-((p/q-A(-.40,.34,-.22))**2).sum(1)/.02));return c+(np.asarray(col,float)*A(1.02,.76,.70)-c)*(k*.42)[:,None]
+    f.add("root","fist",h,col,kind,cell=.045*q,paint=tone if kind=="skin" else None)
+    if kind=="skin" and n!="hun_batz":f.add("root","nail",both(ball(Q(-.462,.36,-.235),Q(.05,.062,.09),(0,-14,0)),half((0,0,1),9),.01),tuple(min(255,int(v*1.02+14)) for v in col),"gloss",cell=.02*q)
+    keep=Paint.SIZE;Paint.SIZE=1024;f.save(HERE+"/../../art/models/fist_%s.glb"%n);Paint.SIZE=keep
+def one(n):
+    F=FIGS[n]();tr=F.save(HERE+"/../../art/models/%s.glb"%n)
+    if hasattr(F,"own_hand"):fist(n,F)
+    return n,F.top,F.eye,tr
 def main():
     import smooth_first,smooth_second,smooth_third
     here=HERE;out=here+"/../../art/models";f=here+"/../../scripts/heroes.gd"
