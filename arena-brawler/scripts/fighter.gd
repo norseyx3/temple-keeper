@@ -26,6 +26,7 @@ var was_alive := true
 var going := ""; var ghost_t := 0.0   # the leap, dash or blink under way
 var wake: CPUParticles3D        # what they leave behind them on the floor
 
+var crown := 0.0
 var ward: Ward                  # shields, fury, wind: see ward.gd
 
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
@@ -36,7 +37,17 @@ func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
 	wake = Gait.wake(b.hero); if wake: add_child(wake)
 	ward = Ward.new(); add_child(ward)
-	model.animate(self, 0.0)
+	crown = clampf(_crown(), b.d.h * BIG, b.d.h * BIG * 1.4); model.animate(self, 0.0)
+
+func _crown() -> float:   # how high the hat, the hair or the horns go: names and bars stay above them
+	var head := model.find_child("head", true, false) as Node3D; var top := 0.0
+	if head == null: return top
+	for m: MeshInstance3D in head.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null: continue
+		var x := Transform3D(); var n: Node3D = m
+		while n != self: x = n.transform * x; n = n.get_parent()
+		top = maxf(top, (x * m.get_aabb()).end.y)
+	return top
 
 func _tell() -> void:
 	var a: Dictionary = b.abil[b.cast.slot] if foe and b.cast and b.alive and b.cast.slot != "m1" else {}
