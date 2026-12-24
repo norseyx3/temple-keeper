@@ -216,7 +216,7 @@ func _ready() -> void:
 			"line":   # line:front or line:above[:a,b,c] : everybody on a dark floor, as large as each other's true size
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Heroes.ORDER if a.size() < 3 else Array(a[2].split(",")); var across := mini(11 if hs.size() > 12 else 6, hs.size()); var up := a[1] == "above"
 				for k in hs.size():
-					var d: Dictionary = Heroes.DATA[hs[k]]; var x := FighterModel.new(); v.add_child(x); x.friendly = true; x.setup(d.model, d.h * Fighter.BIG, d.top / 16.0); x.position = Vector3((k % across - (across - 1) * 0.5) * 2.6, 0.0 if up else -(k / across) * 3.4, (k / across) * 4.0 if up else 0.0); x.rotation.y = PI + (0.45 if k % 2 else -0.45)
+					var d: Dictionary = Heroes.DATA[hs[k]]; var x := FighterModel.new(); v.add_child(x); x.friendly = true; x.setup(d.model, d.h * Fighter.BIG, d.top / 16.0); x.position = Vector3((k % across - (across - 1) * 0.5) * 2.6, 0.0 if up else -(k / across) * 3.4, (k / across) * 4.0 if up else 0.0); x.rotation.y = (0.0 if a[1] == "back" else PI) + (0.45 if k % 2 else -0.45)
 				var c := Camera3D.new(); v.add_child(c); var n := ceili(hs.size() / float(across)); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = maxf(across * 2.6 * 0.5625, n * 3.5) + 0.4
 				if up: c.rotation.x = -deg_to_rad(56); c.position = Vector3(0, 0.9, (n - 1) * 2.0) + c.basis.z * 30.0
 				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)

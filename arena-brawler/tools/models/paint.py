@@ -4,6 +4,10 @@
 import re
 import numpy as np
 KIND=[   # the first that fits a name wins
+    ("flame",r"^(fire|flame|lick|burn|[tl]_fire|glow_|hot$|core$)"),
+    ("fur",r"^(boar(?!_(eye|nose|pelt|bristle|snout))|rabbit|ram_|owl$|skin$|goose|duck_(neck|head)|lamb(?!_tuft))"),
+    ("metal",r"^(ice_|flake_|lens_|glass_|orb$|wheel_|cap_gem|jewel|bead$|wind_gem|goggle|sun_boss)"),
+    ("hair",r"^(bun_(right|left)$|own_hair)"),
     ("skin",r"^(head|arm|leg|torso|neck|hand|foot|thigh|ear|nose|belly|chest|cheek|chin|jaw|thumb|toe|shin|hips|shoulders|lip|face|horse_head|horse_neck|muzzle|snout|barrel|shank|fist)"),
     ("feather",r"^(wing|feather|petal|leaf|tail_plume|leaves|plume_f|swan_(?!bill|eye)|goose_(?!neck|head)|owl_wing|earfin|fin|disc_wing|bloom|flower|lotus|tulip|fluke|staff_feather|butterfly|dorsal|gill|laurel|vine|blossom|cane)"),
     ("hair",r"^(hair|beard|mane|tail_a|tail_b|horse_tail|crest|helm_crest|braid|plait|curl|bun$|topknot|ruff|fur|pelt|moustache|brow$|wig|own_hair|tuft|lock|fleece|bristle|fringe|collar_fur|lamb|boar_pelt|whorl|wool|heart_plume|plume|straw|tassel|mantle_fur|mink)"),
@@ -13,8 +17,9 @@ KIND=[   # the first that fits a name wins
     ("leather",r"^(belt|strap|baldric|quiver|boot|book|cover|bellows|tumpline|saddle|bag|scroll|case|pouch|bind|cord|rope|lash|skin_)"),
     ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
 ]
-HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}   # who has no bare skin: what their body is instead
-FIRMS={"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
+HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}
+AS={"medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
+FIRMS={"flame":.6,"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
 HEM={   # woven borders, one for each part of the world: a small stitch pattern that repeats along the band
     "key":["111111.","1.....1","1.111.1","1.1.1.1","1.1...1","1.11111","1......"],"steps":["...1...","..111..",".11.11.","11...11","1..1..1","..111..",".11111."],"bars":["11.11.1","11.11.1","11.11.1",".......","1111111",".......","11.11.1"],
     "cloud":["..111..",".1...1.","1..1..1","1.1.1.1","1...1..",".1.1..1","..1..1."],"knot":["11...11",".11.11.","..111..","...1...","..111..",".11.11.","11...11"],"diamond":["...1...","..1.1..",".1.1.1.","1.111.1",".1.1.1.","..1.1..","...1..."]}
@@ -38,7 +43,7 @@ def tone(c,s):   # darker leans to violet, lighter to warm
     return c*(1-d-l)+d*rich*dark+l*lit
 class Part:
     def __init__(s,name,V,seed=0,who=""):
-        V=np.asarray(V);s.name=name;s.kind=kind(name);s.kind=HIDE.get(who,s.kind) if s.kind=="skin" or who=="asag" and s.kind=="plain" else s.kind;s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
+        V=np.asarray(V);s.name=name;s.kind=kind(name);s.kind=HIDE.get(who,s.kind) if s.kind=="skin" or who=="asag" and s.kind=="plain" else s.kind;s.kind=AS.get(who+"."+name,s.kind);s.lo,s.hi=V.min(0)*16,V.max(0)*16;s.c=(s.lo+s.hi)/2;s.h=np.maximum((s.hi-s.lo)/2,1e-3);s.seed=seed
         z=s.h;s.ax=1 if s.kind in("cloth","skin") or z[1]>=.6*max(z) else int(np.argmax(z));o=[i for i in range(3) if i!=s.ax];s.o=o
         s.flat=min(z[o[0]],z[o[1]])<.3*max(z[o[0]],z[o[1]]);s.wide=o[0] if z[o[0]]>=z[o[1]] else o[1];s.r=(z[o[0]]+z[o[1]])/2;s.long=2*z[s.ax];s.main=None
     def along(s,P):return np.clip((P[...,s.ax]-s.lo[s.ax])/(2*s.h[s.ax]),0,1)       # 0 at the foot of the part, 1 at its top
@@ -64,8 +69,12 @@ class Part:
         if s.flat and d.any():   # a thin sheet waves as one: both its sides go the same way
             i=[a for a in s.o if a!=s.wide][0];P=P.copy();P[:,i]+=d/np.maximum(1-np.abs(N[:,1])**2,.2) if s.kind=="cloth" else 0
         elif d.any():P=P+N*d[:,None]
-        if s.kind=="hair" and s.name.startswith("beard") and s.h[1]>1:   # a beard ends in points
-            x,i,_=s.strands(P);P[:,1]-=(1-np.abs(2*x-1))*.55*step(.5,.0,t)*(q[:,1]<0)
+        if s.kind=="hair" and s.h[1]>.9 and not s.name.startswith(("crest","helm","plume","mane","topknot","tuft","bun")):   # it ends in points
+            x,i,_=s.strands(P);P[:,1]-=((1-np.abs(2*x-1))*(.55 if s.name.startswith("beard") else .7)+.25*hsh(i,8.))*step(.45,.0,t)*(q[:,1]<0)
+        if s.name in("hair","own_hair","wig") and min(s.h[0],s.h[2])>1.2:   # follows the skull instead of the box: a crown to the head, narrow in the neck
+            k=np.sqrt(np.clip(1-.62*np.clip((t-.5)/.5,0,1)**2.4,.1,1))*(1-.1*step(.35,.0,t))
+            for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
+            P[:,1]+=.45*step(.8,1.,t)*np.clip(1-(q[:,0]**2+q[:,2]**2)*.6,0,1)
         if re.match(r"^leg(_|$)",s.name) and s.h[1]>1.6 and s.h[0]<3.2:   # a foot that points forward, an ankle, a calf
             foot=step(.3,.12,t);P[:,2]-=foot*1.15*(q[:,2]<0.2)*np.clip(-q[:,2]+.2,0,1);k=1-.13*np.exp(-((t-.36)/.1)**2)+.04*np.exp(-((t-.65)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=np.where(t>.25,s.c[2]+(P[:,2]-s.c[2])*k,P[:,2])
         if re.match(r"^arm_",s.name) and s.h[1]>1.4 and s.h[1]>1.1*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
@@ -97,6 +106,7 @@ class Part:
             a=s.round_(P);x=a*2.3+1.1*noise(t*s.long*.5,s.seed+2);v+=-.42*step(.62,.9,noise(x,s.seed+5))+.2*step(.7,.95,noise(x+7,s.seed+6))-.12*(1-t)
         elif k=="scale" and big:
             a=s.round_(P)*.85;y=t*s.long*.9;r=np.floor(y);x=a+.5*np.mod(r,2);x=x-np.floor(x)-.5;f=y-r;d=np.sqrt((x*1.7)**2+(f-.0)**2);v+=-.45*step(.78,.95,d)+.28*step(.45,.7,d)*step(.8,.72,d)
+        elif k=="flame":v+=.55*step(.75,.1,t)*step(.95,.3,np.abs(q[...,0]))-.3*step(.5,1.,t)+.15*np.sin(s.round_(P)*2.+t*5)
         elif k=="fur" and big:   # short dabs that lie downward, each row over the next
             a=s.round_(P)*1.1;y=t*s.long*.8;r=np.floor(y);x=a+.5*np.mod(r,2)+.3*hsh(r,5.);i=np.floor(x);x=np.abs(x-i-.5)*2;f=y-r;v+=-.4*step(.12,.0,f-.5*x)*step(.0,.3,f+.6)+.2*(hsh(i+r*7,6.)-.5)-.1*(1-t)
         elif k=="stone":   # broad chipped faces and a few cracks

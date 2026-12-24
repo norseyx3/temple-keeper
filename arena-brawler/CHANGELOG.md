@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.57.0 (2026-12-24 17:30 UTC): Seen from behind
+- Hair follows the shape of the head, falls in locks and ends in points. It used to be a box behind the face.
+- Flames glow from within, ice glints, and boar hide, rabbits and geese have fur and down.
+- Capes and wings, which is what you see most of the time, are folded, veined and hemmed on the back too.
+
 ## v0.56.0 (2026-12-24 17:19 UTC): Coats of fur
 - Hounds, horses, wolves, lions, the Bull of Heaven and everything else that is summoned are painted by hand like the champions, with brushed coats and shaded bellies.
 - What champions throw and build has the same brushwork.
