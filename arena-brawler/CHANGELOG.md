@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.69.1 (2026-12-24 21:14 UTC): Clear shields
+- Shields, counters and guards are much easier to see, on pale floors above all: a shield is blue glass with a clear edge, a counter is orange bands, and scales that throw shots back are gold.
+
 ## v0.69.0 (2026-12-24 21:06 UTC): Now you see me
 - Whoever hides (Loki, Hades and others) now turns pale and see-through for themselves and their friends, so you can tell that it worked. Foes still see nothing.
 - Hair no longer pokes through Sequana's veil.

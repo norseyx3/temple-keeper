@@ -5,11 +5,11 @@ extends Node3D
 const SHELL := "shader_type spatial; render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform int kind = 0; uniform float k = 0.0; uniform float hit = 0.0;
 varying vec3 v; void vertex(){ v = VERTEX; }
 float comb(vec2 p){ p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5; p = abs(mod(p, 1.0) - 0.5); return abs(max(p.x * 1.5 + p.y, p.y * 2.0) - 1.0); }
-void fragment(){ float f = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.4); vec3 c = col.rgb; float a = f * 0.95 + 0.06;
- if (kind == 0) { float s = sin(UV.y * 7.0 + UV.x * 6.2832 - TIME * 1.3); a += smoothstep(0.75, 1.0, s) * 0.16; }
- else if (kind == 1) { float e = 1.0 - smoothstep(0.04, 0.16, comb(UV * vec2(15.0, 7.0) + vec2(TIME * 0.35, 0.0))); a += e * 0.5 * (0.35 + f) + 0.05; c = mix(c, vec3(1.0, 0.97, 0.82), e * 0.6); }
- else if (kind == 2) { float y = UV.y - 0.5; float b = fract(abs(y) * 5.0 + TIME * 1.7); float e = smoothstep(0.0, 0.08, b) * (1.0 - smoothstep(0.3, 0.42, b)); a = f * 0.75 + e * 0.75 * (0.5 + 0.5 * f) + 0.06; c = mix(c, vec3(1.0, 0.93, 0.7), e * 0.35); }
- if (kind == 3) { float front = smoothstep(-0.16, -0.26, v.z); float rim = smoothstep(-0.44, -0.24, v.z); float e = 1.0 - smoothstep(0.04, 0.14, comb(UV * vec2(12.0, 5.0))); a = front * (0.26 + rim * 0.65 + e * 0.4); c = mix(col.rgb, vec3(1.0, 0.93, 0.75), max(rim, e) * 0.6); }
+void fragment(){ float f = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.4); vec3 c = col.rgb; float edge = smoothstep(0.3, 0.5, f); float a = f * 0.75 + edge * 0.35 + 0.12; c = mix(c, vec3(1.0), edge * 0.3);
+ if (kind == 0) { float s = sin(UV.y * 7.0 + UV.x * 6.2832 - TIME * 1.3); a += smoothstep(0.7, 0.95, s) * 0.24; }
+ else if (kind == 1) { float e = 1.0 - smoothstep(0.04, 0.16, comb(UV * vec2(15.0, 7.0) + vec2(TIME * 0.35, 0.0))); a += e * 0.7 * (0.5 + f) + 0.05; c = mix(c, vec3(1.0, 0.97, 0.82), e * 0.6); }
+ else if (kind == 2) { float y = UV.y - 0.5; float b = fract(abs(y) * 5.0 + TIME * 1.7); float e = smoothstep(0.0, 0.08, b) * (1.0 - smoothstep(0.3, 0.42, b)); a = f * 0.75 + edge * 0.25 + e * 0.85 * (0.65 + 0.35 * f) + 0.08; c = mix(c, vec3(1.0, 0.93, 0.7), e * 0.35); }
+ if (kind == 3) { float front = smoothstep(-0.16, -0.26, v.z); float rim = smoothstep(-0.44, -0.24, v.z); float e = 1.0 - smoothstep(0.04, 0.14, comb(UV * vec2(12.0, 5.0))); a = front * (0.42 + rim * 0.6 + e * 0.45); c = mix(col.rgb, vec3(1.0, 0.93, 0.75), max(rim, e) * 0.6); }
  else if (kind == 4) { float low = smoothstep(-0.2, -0.26, v.y); float bar = smoothstep(0.25, 0.4, abs(fract(UV.x * 9.0) - 0.5)); a = low * (0.12 + 0.7 * bar); }
  a += hit * (0.25 + 0.4 * f); ALBEDO = mix(c, vec3(1.0), hit * 0.5); ALPHA = clamp(a * k, 0.0, 0.92); }"
 const FLAME := "shader_type spatial; render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled; uniform float k = 0.0;
@@ -17,7 +17,7 @@ void fragment(){ float y = 1.0 - UV.y * 2.0; float a = UV.x * 6.2832; float n = 
  float body = 1.0 - smoothstep(top - 0.05, top, y); float core = 1.0 - smoothstep(top * 0.55 - 0.08, top * 0.55, y); ALBEDO = mix(vec3(0.95, 0.2, 0.12), vec3(1.0, 0.66, 0.22), core); ALPHA = body * k * mix(0.8, 0.4, y) * (FRONT_FACING ? 0.6 : 1.0); }"
 const WIND := "shader_type spatial; render_mode unshaded, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled; uniform float k = 0.0; uniform float at = 0.0;
 void fragment(){ float x = UV.x; float run = fract(TIME * 1.9 + at); float w = 1.0 - abs(UV.y - 0.5) * 2.0; float a = smoothstep(run - 0.55, run, x) * (1.0 - smoothstep(run, run + 0.08, x)) * smoothstep(1.0, 0.7, x); ALBEDO = vec3(0.93, 0.98, 1.0); ALPHA = a * smoothstep(0.0, 0.5, w) * 0.7 * k; }"
-const LOOK := {"shield": [0, Color(0.72, 0.88, 1.0)], "aegis": [1, Color(1.0, 0.8, 0.35)], "counter": [2, Color(1.0, 0.5, 0.1)], "block": [3, Color(0.86, 0.6, 0.28)], "steady": [4, Color(0.86, 0.8, 0.68)], "styx": [0, Color(0.36, 0.5, 0.95)], "prophecy": [0, Color(1.0, 0.86, 0.45)]}   # the river that hardened Achilles is dark blue; whoever cannot fall is golden
+const LOOK := {"shield": [0, Color(0.36, 0.7, 1.0)], "aegis": [1, Color(1.0, 0.8, 0.35)], "counter": [2, Color(1.0, 0.5, 0.1)], "block": [3, Color(0.86, 0.6, 0.28)], "steady": [4, Color(0.86, 0.8, 0.68)], "styx": [0, Color(0.36, 0.5, 0.95)], "prophecy": [0, Color(1.0, 0.86, 0.45)]}   # the river that hardened Achilles is dark blue; whoever cannot fall is golden
 static var ball: SphereMesh; static var tube: CylinderMesh; static var ribbon: QuadMesh
 var parts := {}          # what is shown -> [node, material, how much of it is there]
 var leaves: CPUParticles3D
