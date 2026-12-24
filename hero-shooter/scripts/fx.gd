@@ -47,8 +47,13 @@ static func _shader(n: String, code: String) -> Shader:
 		var s := Shader.new(); s.code = code; shaders[n] = s
 	return shaders[n]
 
+static func thing(what: String, high: float, size := 1.0) -> Node3D:   # a drawn thing standing where an ability left it
+	var n := Node3D.new(); var x := Art.prop(what)
+	if x: x.position.y = high; x.scale = Vector3.ONE * size; n.add_child(x)
+	return n
+
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
-	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web"]: return Node3D.new()
+	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
 ## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
@@ -151,7 +156,10 @@ static func shot(look: String) -> Node3D:
 			var s := Node3D.new(); s.add_child(n); n = s
 		_: # orbs of soul, rot, omen, ink
 			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))
-	return Art.swap(n, "shot_" + look)
+	var done := Art.swap(n, "shot_" + look)
+	if look == "moon":   # turned aslant: edge on, as whoever it flies at would see it, a crescent looks like nothing
+		var k := Node3D.new(); k.add_child(done); done.rotation = Vector3(0.0, 0.95, 0.35); return k
+	return done
 
 # --- marks on the ground ---
 static func _flat(r: float, m: Material) -> MeshInstance3D:
@@ -322,7 +330,8 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	var eye := m.get_viewport().get_camera_3d()   # from inside, a blast would only cover your eyes
 	if eye and eye.global_position.distance_to(at) < r + 1.5: return
 	var hit := Effect.one("fx_hit", Vector2.ONE * 2.0, c); put(m, hit, at); hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.16, Vector3.ONE * minf(r, 1.4 + r * 0.25))   # a big blast shows its size on the floor; the flash itself stays small enough to see past
-	var puff := Effect.smoke(r * 0.8, c.lerp(Color(0.8, 0.78, 0.76), 0.5), 6); put(m, puff, at); puff.finished.connect(puff.queue_free)
+	var puff := Effect.smoke(minf(r * 0.42, 1.3), Color(c.lerp(Color(0.8, 0.78, 0.76), 0.5), 0.6), 5); puff.lifetime = 0.5   # gone before it can hide anyone
+	put(m, puff, at); puff.finished.connect(puff.queue_free)
 static func fire() -> CPUParticles3D:
 	return Effect.fire(1.0)
 static func fire_col(p: CPUParticles3D, c: Color) -> void:

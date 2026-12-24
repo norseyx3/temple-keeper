@@ -307,7 +307,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				Zone.make(f, at, 6.0, 1.9, 0.15, func(z: Zone):
 					for t in m.foes(f.team):
 						if z.inside(t) and not t in z.get_meta("had", []) and m.sees(z.global_position + Vector3.UP * 0.5, t.center()):
-							t.give("lure", 1.2, 1.0, z); z.set_meta("had", z.get_meta("had", []) + [t]), [["dome", 6.0], ["block", Vector3(0.4, 0.4, 0.4), Color(1, 0.82, 0.25), Vector3(0, 0.3, 0), true]])
+							t.give("lure", 1.2, 1.0, z); z.set_meta("had", z.get_meta("had", []) + [t]), [["dome", 6.0], ["thing", "shot_apple", 0.3, 1.5]])
 				Sfx.at(m, "chime", at, 0, 1.5)
 			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.18).normalized(), {"dmg": 10.0, "speed": 22.0, "rad": 0.2, "grav": 18.0, "look": "apple", "on_land": fn})
 		["atalanta", "q"]:
@@ -505,7 +505,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				Fx.petals(m, f.center(), Color(0.7, 0.15, 0.3), 20); Sfx.at(m, "blink", f.global_position)
 				z.queue_free()
 				return true
-			f.vars["seed"] = Zone.make(f, f.global_position, 0.6, 8.0, 8.0, func(_z: Zone): pass, [["flat", 0.7], ["block", Vector3(0.35, 0.35, 0.35), Color(0.75, 0.15, 0.25), Vector3(0, 0.4, 0), true]])
+			f.vars["seed"] = Zone.make(f, f.global_position, 0.6, 8.0, 8.0, func(_z: Zone): pass, [["flat", 0.7], ["thing", "left_seed", 0.05, 0.7]])
 			Sfx.at(m, "chime", f.global_position, -6, 0.7)
 			f.cds.shift = 0.6   # a short pause before she may return; the full wait starts then
 			return false

@@ -4,7 +4,7 @@ extends Node3D
 ## Works on any model whose left arm holds a "weapon" with the meshes "bow_m" and "bowstring_m".
 const GRIP_UP := Vector3(0.06, -0.2, -0.9)      # where the bow is held to shoot, seen from the eye
 const GRIP_REST := Vector3(-0.2, -0.36, -0.8)
-const NOCK_FULL := Vector3(0.13, -0.19, -0.52)  # the string hand at full draw
+const NOCK_FULL := Vector3(0.15, -0.17, -0.46)  # the string hand at full draw
 var h: Hands
 var weapon: Node3D
 var bow: MeshInstance3D
@@ -29,10 +29,15 @@ func setup(hands: Hands) -> void:
 	for y in [box.end.y, box.position.y]: ends.append(Vector3(box.get_center().x, y, box.get_center().z))
 	for i in 2:
 		var b := Fx.block(Vector3(0.007, 0.007, 1.0), Color(0.93, 0.9, 0.82)); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(b); strings.append(b)
-	arrow = Node3D.new(); add_child(arrow); var hot: bool = h.f.hero == "hou_yi"
-	for p in [[Vector3(0.018, 0.018, 0.74), Vector3(0, 0, -0.37), Color(0.86, 0.68, 0.42) if not hot else Color(0.95, 0.72, 0.4), false], [Vector3(0.042, 0.02, 0.07), Vector3(0, 0, -0.77), Color(0.85, 0.86, 0.88) if not hot else Color(1, 0.62, 0.25), hot], [Vector3(0.02, 0.018, 0.04), Vector3(0, 0, -0.82), Color(0.95, 0.96, 0.98) if not hot else Color(1, 0.8, 0.4), hot],
-		[Vector3(0.006, 0.07, 0.11), Vector3(0, 0, -0.08), Color(0.92, 0.9, 0.84) if not hot else Color(1, 0.75, 0.3), false], [Vector3(0.07, 0.006, 0.11), Vector3(0, 0, -0.08), Color(0.75, 0.3, 0.2), false]]:
-		var b := Fx.block(p[0], p[2], p[1], p[3]); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; arrow.add_child(b)
+	arrow = Node3D.new(); add_child(arrow)
+	var a := Art.prop("shot_sunarrow" if h.f.hero == "hou_yi" else "shot_arrow")
+	if a:   # the same arrow that flies, its end on the string
+		var long := AABB(); var first := true
+		for m: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; long = m.get_aabb() if first else long.merge(m.get_aabb()); first = false
+			if m.name.begins_with("feathers"):   # this close, light has to fall on them
+				var lit := StandardMaterial3D.new(); lit.albedo_color = Color(0.95, 0.42, 0.32) if h.f.hero == "hou_yi" else Color(0.62, 0.86, 0.45); lit.roughness = 0.8; m.set_surface_override_material(0, lit)
+		var k := 0.86 / long.size.z; a.scale = Vector3(k * 0.5, k * 0.5, k); a.position.z = -long.end.z * k; arrow.add_child(a)
 
 func loosed() -> void: since = 0.0; hum = 1.0
 
@@ -68,7 +73,7 @@ func run(dt: float) -> void:   # after the hands have been placed
 	var r: Node3D = h.arm.r; var ra := r.get_child(0) as Node3D
 	var at := Quaternion.from_euler(r.rotation).slerp(Quaternion.from_euler(Vector3(deg_to_rad(6.0), deg_to_rad(38.0), deg_to_rad(-14.0))), hold)
 	r.quaternion = at
-	var fist := Basis(at) * ra.transform.basis * knuckles
+	var fist := Basis(at) * (ra.transform * knuckles)
 	r.position = r.position.lerp(nock - fist + Vector3(0.012, -0.012, 0.03), hold)
 	# --- the arrow, from the string past the bow towards the crosshair
 	arrow.visible = hold > 0.35 and drawing

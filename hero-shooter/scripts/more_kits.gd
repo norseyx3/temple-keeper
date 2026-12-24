@@ -76,7 +76,7 @@ static func petal(f: Fighter, at: Vector3) -> void:
 	if not is_instance_valid(f) or not f.alive: return
 	var mine: Array = f.vars.get("petals", []).filter(func(z): return is_instance_valid(z))
 	if mine.size() >= 9: mine.pop_front().queue_free()
-	var z := Zone.make(f, floor_(f.match_, at), 0.4, 9.0, 99.0, func(_z): pass, [["block", Vector3(0.16, 0.5, 0.3), Color(0.92, 0.92, 1.0), Vector3(0, 0.35, 0), true], ["flat", 0.45]])
+	var z := Zone.make(f, floor_(f.match_, at), 0.4, 9.0, 99.0, func(_z): pass, [["thing", "left_petal", 0.02], ["flat", 0.45]])
 	z.set_meta("bulb", true); mine.append(z); f.vars["petals"] = mine
 
 # ---------------------------------------------------------------- primary

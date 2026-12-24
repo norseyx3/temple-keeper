@@ -59,7 +59,7 @@ func _process(dt: float) -> void:
 	if mid.distance_to(want) > 4.0: mid = want; mid_v = Vector3.ZERO
 	var grow := life * life * (3.0 - 2.0 * life)
 	var at := func(u: float) -> Vector3: return a.lerp(mid, u).lerp(mid.lerp(b, u), u)
-	var near := func(p: Vector3) -> float: return clampf((eye.global_position.distance_to(p) - 0.7) / 3.5, 0.0, 1.0) if eye and is_instance_valid(to) and to == f.match_.me else 1.0   # what reaches me thins out before my eyes
+	var near := func(p: Vector3) -> float: return clampf((eye.global_position.distance_to(p) - 0.7) / 3.0, 0.0, 1.0) if eye else 1.0   # what comes close to the eye thins out, mine or in the replay
 	ribbon.clear_surfaces(); ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var reach := grow if on else 1.0
 	for i in 21:
@@ -78,7 +78,7 @@ func _process(dt: float) -> void:
 		elif style == "chain" and i % 2: basis = basis * Basis(Vector3.FORWARD, PI * 0.5)
 		beads.set_instance_transform(i, Transform3D(basis.scaled(Vector3.ONE * maxf(size * near.call(p), 0.001)), p + around))
 	if halo.instance_count == 0 or not is_instance_valid(to): return
-	var mine := eye != null and eye.global_position.distance_to(to.head_pos()) < 1.0   # round my own head they would only be in the way
+	var mine := eye != null and eye.global_position.distance_to(to.center()) < 1.7   # round my own head they would only be in the way
 	var foot := to.get_global_transform_interpolated().origin; var tall: float = to.d.h; var wide: float = to.d.r + 0.35
 	for i in ROUND:   # up from the feet to the crown, round and round
 		var u := fposmod(float(i) / ROUND + t * 0.32, 1.0); var ang := u * TAU * 1.6 + i * TAU / 2.0 + t * 1.2; var r := wide * (1.0 - 0.45 * u * u)

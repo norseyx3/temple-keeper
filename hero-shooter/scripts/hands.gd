@@ -118,11 +118,12 @@ func build(who: Fighter) -> void:
 		if weapon: weapon.rotation.x = deg_to_rad(-h[0] + h[1])
 		var fist := a.find_child("hand_right_m" if side == "r" else "hand_left_m", true, false) as MeshInstance3D
 		if fist:   # the rounded fighters have longer arms: the hand stays where it is seen well, and the arm runs on out of view
-			var mid := fist.get_aabb().get_center(); a.position = a.transform.basis * (Vector3(0, -0.2, -0.04) - mid) + Vector3(-0.05 if side == "r" else 0.05, 0.09, 0.0)
+			var mid := fist.get_aabb().get_center(); var wrist := lerpf(mid.y, fist.get_aabb().end.y, 0.55)   # the arm is drawn out from here
+			a.position = a.transform.basis * (Vector3(0, -0.2, -0.04) - mid) + Vector3(-0.05 if side == "r" else 0.05, 0.09, 0.0)
 			var to := Node3D.new(); add_child(to); var scale_ := a.transform.basis.get_scale(); to.scale = scale_
 			for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", false, false):
 				if x == fist or ["knife", "shield", "disc"].any(func(w): return String(x.name).begins_with(w)): continue
-				a.remove_child(x); to.add_child(x); x.position = -mid * Vector3(1, 1.7, 1); x.scale.y = 1.7
+				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y, -mid.z); x.scale.y = 1.7
 			reach[side] = [to, a, mid, scale_]
 		for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
 			x.owner = null; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

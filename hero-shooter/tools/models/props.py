@@ -296,6 +296,12 @@ def nest_snake(s):   # rears up, looking along -Z
 @thing
 def shot_apple(s):s.add("root","apple",cut(union([pair(ball((.7,0,0),(2.7,2.9,3.2)))],.6),ball((0,3.5,0),(1.2,1.1,1.2)),.6),(255,200,70),"gloss",cell=.3,to=(232,130,50),fade=.7);s.add("root","stem",limb((0,2.2,0),(.5,4.2,0),.35,.3),(110,72,50),"wood",cell=.18);s.add("root","leaf",ball((1.7,3.9,0),(1.5,.3,.8),(0,0,22)),(130,206,96),"glow",cell=.2)
 @thing
+def left_petal(s):   # moonlight Chang'e leaves standing: three petals round a pearl
+    s.add("root","petals",union(petals(3,.9,24,1.9,8.2),.2),(226,234,255),"glow",cell=.3,to=(150,170,250),fade=.7);s.add("root","pearl",ball((0,2.4,0),1.5),(255,248,222),"glow",cell=.24)
+@thing
+def left_seed(s):   # the pomegranate Persephone can come back to
+    s.add("root","fruit",cut(ball((0,4.2,0),(4.2,4.,4.2)),ball((0,4.4,-4.4),(2.4,2.7,2.2)),.3),(206,58,84),"gloss",cell=.34,to=(150,30,64),fade=.7);s.add("root","crown",union([limb((math.sin(a)*.7,7.6,math.cos(a)*.7),(math.sin(a)*1.8,9.8,math.cos(a)*1.8),.7,.15) for a in ang(5)],.2),(222,116,84),"gloss",cell=.22);s.add("root","seeds",union([ball((x,y,-2.7+abs(x)*.25),.85) for x,y in((0,4.4),(1.35,5.1),(-1.35,5.1),(.75,3.1),(-.75,3.1),(0,6.))],0),(255,92,130),"glow",cell=.2)
+@thing
 def shot_spear(s):s.add("root","shaft",limb((0,0,-18),(0,0,19),.62,.55),(146,92,62),"wood",cell=.28);s.add("root","head",both(ball((0,0,-20.5),(1.9,.55,5.6)),half((0,0,1),-17.),.2),(250,244,226),"glow",cell=.26);s.add("root","bands",union([limb((0,0,-17.4),(0,0,-15.6),1.1,.9),limb((0,0,17),(0,0,20),.8,1.),limb((0,0,-3),(0,0,3),.8,.8)],0),GOLD,"metal",cell=.24)
 @thing
 def shot_rock(s):

@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.29.0 (2026-12-24 13:01 UTC): On the String
+- Bows: the drawing hand now really holds the string (it floated beside it), the arm reaches the hand without a gap, and the arrow on the string is the same one that flies.
+- Blasts throw up less smoke, smaller and gone sooner, so fighters are not hidden in a crowd.
+- The kill replay no longer has large healing petals in front of its eyes.
+- Chang'e leaves moonlight petals round a pearl, Persephone a pomegranate, and Atalanta's thrown apple is a proper apple. They were plain blocks before.
+- Chang'e's crescents fly aslant, so whoever they are flying at can see what is coming.
+
 ## v0.28.0 (2026-12-24 10:29 UTC): Cloaks in the Wind
 - **Cloaks move.** Achilles, Hou Yi, Zeus, Loki, Hades, Hyacinthus, Ah Puch and Xochipilli have cloaks that stream behind them when they run, lift when they fall and settle when they stop
 - **Running looks like running:** fighters lean into it, their arms swing against their legs, and their shoulders follow

@@ -86,6 +86,13 @@ func _ready() -> void:
 					cm.look_at_from_position(foot + Vector3(0, 1.5, 7.0), foot + Vector3(0, 1.15 + 0.5 * float(a[2] == "jump"), 0)); cm.make_current(); await wait(2)
 					var im2 := get_viewport().get_texture().get_image(); im2.convert(Image.FORMAT_RGB8); strip.blit_rect(im2, Rect2i(600, 225, 400, 450) if im2.get_width() == 1600 else Rect2i(0, 0, 1, 1), Vector2i(ii % 4 * 400, ii / 4 * 450))
 				strip.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"draws":   # draws:hero:key:step : nine moments of one held attack or ability, from inside
+				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var st9 := Image.create(1440, 810, false, Image.FORMAT_RGB8); Input.action_press(a[2])
+				for ii in 9:
+					await run(float(a[3]), ""); await RenderingServer.frame_post_draw
+					if ii == 5: Input.action_release(a[2])
+					var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9.resize(480, 270, Image.INTERPOLATE_BILINEAR); st9.blit_rect(i9, Rect2i(0, 0, 480, 270), Vector2i(ii % 3 * 480, ii / 3 * 270))
+				st9.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"stutter":   # the longest picture while everything is used for the first time
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("zeus"); await wait(30); var ms2: Match = main.m; ms2.state = Match.PLAY; ms2.open = true
 				var usual := 0; var worst := 0
