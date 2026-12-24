@@ -214,6 +214,16 @@ def palm(s):   # the trunk, eight metres and leaning. Its leaves are drawn by sc
     s.big=300;P=[(0,-4,0),(3,40,0),(9,84,2),(20,128,4)];s.add("root","trunk",rough(curve(P,[7,5,4.4,4.2],6),.5,.5),(150,126,96),"wood",cell=1.5,to=(98,88,72),fade=.6)
     s.add("root","nuts",union([ball((20+math.sin(a)*6,122,4+math.cos(a)*6),(3.4,4.,3.4)) for a in ang(4)],0),(150,96,56),"wood",cell=1.)
 @thing
+def roots(s):   # a strangler fig that has come down over a wall: nine metres high, flat against -Z, spread at the foot
+    s.big=300;R=np.random.RandomState(5);W=[]
+    for i,(x0,x1,r) in enumerate(((-4,-34,4.2),(3,-14,5.),(-2,5,5.6),(6,22,4.8),(1,40,3.8),(-7,-24,3.),(8,12,3.2),(-9,-6,2.8))):
+        P=[(x0*1.5,152,14),(x0*1.3,146,-1)]
+        for t in np.linspace(.12,.86,6):P.append((x0*1.2+(x1-x0)*t**2.2+math.sin(t*7+i*1.7)*3.2,146*(1-t),-2.6+math.sin(t*9+i)*1.0))
+        W.append(curve(P+[(x1*1.05,4,-5),(x1*1.3,-3,-11)],[r*1.25,r*1.2]+[r*(1-.09*j) for j in range(6)]+[r*.62,r*.3],5))
+    W+=[limb((-9,104,-2.6),(6,86,-2.6),1.8,1.6),limb((9,66,-3),(-12,52,-2.8),1.8,1.4),limb((4,128,-2),(-8,116,-2.4),2.,1.6)]
+    s.add("root","bark",rough(union(W,2.6),.5,.2),(150,138,112),"wood",cell=1.5,to=(96,98,76),fade=.6)
+    s.add("root","moss",union([ball((-7,148,2),(12,4.4,9)),ball((8,149,3),(11,4.2,9)),ball((-30,2,-6),(6,2.4,4)),ball((20,2,-6),(6,2.2,4)),ball((0,150,6),(18,4,9))],3.),(92,146,78),"cloth",cell=1.4,to=(50,104,62),fade=.7)
+@thing
 def serpent_head(s):   # a feathered serpent of stone, as at the foot of the great stairs. Two metres long, looks along -Z
     s.big=120;b=union([box((0,9,4),(9,8.4,12),3.),box((0,12.5,-12),(7.6,4.6,9),2.6),pair(ball((6.,17.6,-5),(3.4,3.2,4.6)))],2.4);jaw=box((0,3.2,-9),(7.,2.7,10.5),1.8)
     s.add("root","stone",rough(cut(union([b,jaw],.6),box((0,7.2,-15),(9.4,1.9,10),1.),.5),.18,.35),OLD,"stone",cell=.62,to=(104,116,98),fade=.6)
@@ -490,8 +500,8 @@ def shot_serpent(s):   # Quetzalcoatl's own shape: open jaws, a ruff of plumes, 
     s.add("root","ruff",ruff(0,6,17,2.7,0),(236,84,82),"hair",cell=.6,to=(255,196,84),fade=.6);s.add("root","ruff_back",ruff(1,6,20,3.,3.),(64,210,150),"hair",cell=.6,to=(40,130,200),fade=.6)
     s.add("root","crest",union([ball((P[i][0],P[i][1]+W[i]+1.6,P[i][2]+2),(.8,3.6-.16*i,3.4),(-34,0,0)) for i in range(2,11)],.2),(255,204,92),"hair",cell=.6,to=(236,100,72),fade=.6)
 
-THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
-DETAIL={"ceiba":.3,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
+THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"roots":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
+DETAIL={"ceiba":.3,"roots":.35,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows
 COAT={**{n:"fur" for n in("body","legs","tail","chest")},**{n:"feather" for n in("feathers","vane","tip","ruff","ruff_back","crest")}}
 NOW=[""]

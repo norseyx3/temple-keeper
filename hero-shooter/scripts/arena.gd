@@ -51,7 +51,7 @@ func build(m: Match, which: String) -> void:
 	if OS.has_environment("AGON_SHOT"): print("built %s in %d ms" % [id, Time.get_ticks_msec() - t0])
 
 const MANY := 6000                 # corners. A finer piece stays by itself, for the engine draws it coarser from afar
-const STILL := ["vine", "bigleaf", "serpent_head", "sunstone", "skullrack", "skull", "stela", "spire", "crystal", "torch", "runestone", "obelisk", "moonroof", "lantern", "lotus_pad", "lotus_blue", "lotus_white", "basin", "maya_pyramid", "far_pyramid", "far_temple", "pavilion"]   # models that never move
+const STILL := ["roots", "vine", "bigleaf", "serpent_head", "sunstone", "skullrack", "skull", "stela", "spire", "crystal", "torch", "runestone", "obelisk", "moonroof", "lantern", "lotus_pad", "lotus_blue", "lotus_white", "basin", "maya_pyramid", "far_pyramid", "far_temple", "pavilion"]   # models that never move
 func _gather() -> void:   # hundreds of single stones, beams and models become a few pieces, each no larger than its lamps can light
 	var piles := {}; var keep := {}; var gone := []
 	for x in gates: for q in x.sheets: keep[q] = true
@@ -488,16 +488,22 @@ func _roof(body: StaticBody3D) -> void:   # the great hall is closed: a vault in
 	var bx := BoxShape3D.new(); bx.size = Vector3(b.x - a.x, 1.0, b.z - a.z); var cs := CollisionShape3D.new(); cs.shape = bx; cs.position = Vector3(mid.x, ROOF + 0.5, mid.z); body.add_child(cs)
 	if Fx.off: return
 	var red := HALL.darkened(0.2)
-	for i in 5:
+	for i in 6:
 		var w := b.x - a.x - i * 9.0; var l := b.z - a.z - i * 9.0; var y := ROOF - 2.6 + i * 1.9; var deep_ := 5.2
 		for s in [-1, 1]:
 			for on: MeshInstance3D in [_box(Vector3(w, 1.9, deep_), "rock_side_4", Vector3(mid.x, y + 0.95, mid.z + s * (l - deep_) * 0.5), red.darkened(i * 0.05)), _box(Vector3(deep_, 1.9, l - 1.0), "rock_side_4", Vector3(mid.x + s * (w - deep_) * 0.5, y + 0.94, mid.z), red.darkened(i * 0.05))]: on.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 			for on: MeshInstance3D in [Fx.block(Vector3(w - deep_ * 2.0, 0.14, 0.1), JADE, Vector3(mid.x, y + 0.3, mid.z + s * (l * 0.5 - deep_ - 0.02)), true), Fx.block(Vector3(0.1, 0.14, l - deep_ * 2.0), JADE, Vector3(mid.x + s * (w * 0.5 - deep_ - 0.02), y + 0.3, mid.z), true)]: add_child(on)
-	var top := _box(Vector3(b.x - a.x - 44.0, 1.0, b.z - a.z - 44.0), "rock_side_4", Vector3(mid.x, ROOF + 7.2, mid.z), red.darkened(0.3)); top.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-	var throne := room_mid[0]; _put("skull", throne + Vector3(1.0, 10.2, 0), yaw_to(throne, points[1]), 7.0)   # the lord of the house looks down on the altar from over the defenders' door
+	var edge := Vector2(b.x - a.x - 45.0 - 10.4, b.z - a.z - 45.0 - 10.4) * 0.5; var rim_y := ROOF - 2.6 + 5 * 1.9   # the middle has fallen in: daylight comes down on the altar and the forest hangs in after it
+	for s in [-1, 1]:
+		for k_ in 5: _put("vine", Vector3(mid.x + s * edge.x, rim_y, mid.z + (k_ - 2) * edge.y * 0.42), yaw_to(Vector3.ZERO, Vector3(-s, 0, 0)), 2.2)
+		for k_ in 2: _put("vine", Vector3(mid.x + (k_ - 0.5) * edge.x * 0.9, rim_y, mid.z + s * edge.y), yaw_to(Vector3.ZERO, Vector3(0, 0, -s)), 2.2)
+	var throne := room_mid[0]; var face := pos(k[2] + 0.5, 0).x - 0.1   # the lord of the house looks down on the altar from over the defenders' door, with the sun behind it
+	_put("sunstone", Vector3(face, 10.6, throne.z), PI * 0.5, 3.0); _put("skull", Vector3(face - 1.2, 10.4, throne.z), PI * 0.5, 5.0)
+	var day := OmniLight3D.new(); day.position = points[-1] + Vector3.UP * 9.0; day.omni_range = 17.0; day.light_energy = 1.3; day.light_color = Color(1.0, 0.95, 0.76); add_child(day)
 	var glow := OmniLight3D.new(); glow.position = throne + Vector3(-4.0, 11.0, 0); glow.omni_range = 14.0; glow.light_energy = 1.6; glow.light_color = JADE; add_child(glow)
 
 func floor_tex(c: int, r: int) -> String:
+	if look == "jungle" and _hall(c, r) and at(c, r) in ["p", "A"]: return "room_prison_fill"   # the court of the altar: moss has taken the floor under the broken roof, and shows where the point is
 	if _hall(c, r) and not DIR.has(at(c, r)): return "hall_edge" if _edging(c, r) or at(c, r) in ["2", "3", "4", "5"] else "hall_floor"
 	var ch := at(c, r); var q := quarter(c, r)
 	var v := absi(c * 7 + r * 13 + c * r * 3) % 9

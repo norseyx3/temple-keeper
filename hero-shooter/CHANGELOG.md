@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.61.0 (2026-12-24 23:41 UTC): The Broken Roof
+- The House of the Lords on the Black Road has gone back to the jungle. The middle of its roof has fallen in, and daylight and vines come down through the hole.
+- The point inside is a court of mossy stone now, so its edge shows on the floor.
+- A great skull before a sun stone looks down from over the defenders' door.
+- Strangler figs have grown down the walls, inside and out, and skull racks hang on the high ground.
+
 ## v0.60.0 (2026-12-24 23:28 UTC): Cloth and Speed
 - Cloaks are cloth now. They bend along their whole length, the hem follows late and ripples run down them, where before they folded once in the middle and stuck out like a tube.
 - Dashes and flings show streaks of speed at the edges of your view, in your fighter's own colour. They were there before but were drawn outside the screen.

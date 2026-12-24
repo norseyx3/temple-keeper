@@ -500,7 +500,7 @@ const ALL := {
 		],
 	},
 	"black_road": {   # the way down to Xibalba in the Popol Vuh: the crossroads, the rivers, the council of carved lords, then the houses
-		"name": "The Black Road", "turn": 1, "mode": "siege", "beams": [[24, 30, 3.0], [46, 30, 3.4], [22, 12, 2.6], [58, 41, 2.6], [12, 34, 2.4]], "sky": "jungle", "theme": "jungle", "music": "xibalba",
+		"name": "The Black Road", "turn": 1, "mode": "siege", "beams": [[24, 30, 3.0], [46, 30, 3.4], [22, 12, 2.6], [58, 41, 2.6], [12, 34, 2.4], [84, 29, 4.0], [80, 26, 2.6], [87, 33, 3.0]], "sky": "jungle", "theme": "jungle", "music": "xibalba",
 		"maw": [24.5, 28.5, 1.25, -90.0], "wall": 8.6, "smooth": true, "deep": [Color(0.95, 0.5, 0.12), Color(1.0, 0.36, 0.06)], "hall": [65, 8, 94, 45], "roads": [[7, 8, 10, 11], 42],   # you leave the first altar through a mouth
 		"decks": [[73.2, 39.4, 66.6, 22.0, 5.4]],   # bridges with a way beneath: from, to, how wide in metres. They join ground of height 4
 		"screens": [[75.1, 39.0, 68.3, 21.0, 1.4, [[13.2, 23.2, 0.0, 4.9], [16.2, 20.2, 6.7, 9.6]]],   # walls that stand between floor and roof: from, to, how thick, then doors and windows [from, to, foot, head] in metres

@@ -70,6 +70,19 @@ static func plant(a: Arena) -> void:
 				var corner: bool = a.at(c + d.y, r + d.x) == "#" or a.at(c - d.y, r - d.x) == "#"
 				if corner and rng.randf() < 0.7: Arena.put(a, "bigleaf", foot, rng.randf() * TAU, rng.randf_range(0.7, 0.95))
 				else: ferns.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.0)), foot))
+	var fallen: Array[Vector3] = []; var racks: Array[Vector3] = []
+	for r in a.rows: for c in a.cols:
+		var ch := a.at(c, r); var inside: bool = a._hall(c, r, 1)
+		if not ch in ["#", "4", "5"]: continue
+		for i in 4:
+			var d: Vector2i = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][i]; var next := a.at(c + d.x, r + d.y); var along := Vector2i(absi(d.y), absi(d.x))
+			if not next in [".", ",", "p"] or a.covered.has([Vector2i(c, r), i]) or not [1, -1].all(func(q): return a.at(c + along.x * q, r + along.y * q) == ch and a.at(c + along.x * q + d.x, r + along.y * q + d.y) in [".", ",", "p"]): continue   # a stretch of plain wall three squares long
+			var face := a.pos(c, r) + Vector3(d.x, 0, d.y) * (Arena.T * 0.5); var turn := Arena.yaw_to(Vector3.ZERO, Vector3(d.x, 0, d.y))
+			if a._front_near(face) or a.hung.any(func(q): return Vector2(q.x - face.x, q.z - face.z).length() < 4.6): continue
+			if ch != "#":
+				if inside and not racks.any(func(q): return q.distance_to(face) < 9.0): racks.append(face); Arena.put(a, "skullrack", face + Vector3(d.x, 0, d.y) * 0.1 + Vector3.UP * 1.5, turn, 1.15)
+			elif rng.randf() < 0.5 and not fallen.any(func(q): return q.distance_to(face) < 15.0):
+				var high := (Arena.ROOF - 3.0) if inside else a._top(c, r); fallen.append(face); Arena.put(a, "roots", face + Vector3(d.x, 0, d.y) * 0.12, turn, high / 9.2)
 	_many(a, crown([[8, 0.95, 0.55, 0.62, 0.17, 0.0], [5, 0.6, 0.72, 0.3, 0.13, 0.4]], _leaf(Color(0.40, 0.58, 0.27), Color(0.10, 0.27, 0.17), 13.0, 1.6, 0.05)), ferns)
 	_many(a, crown([[9, 4.4, 1.5, 3.4, 0.62, 0.0], [6, 3.4, 2.2, 1.7, 0.52, 0.3]], _leaf(Color(0.42, 0.56, 0.24), Color(0.13, 0.30, 0.16), 24.0, 2.2, 0.35)), fronds, true)
 	for s in a.info.get("beams", []):   # [column, row, how wide]
