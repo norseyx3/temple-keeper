@@ -73,14 +73,15 @@ func _plate() -> void:
 	var poly := ease_out(raw, 1.6, 0.9); var pts := rims(poly); slab = poly
 	_lay_flat(poly, 0.0, Surface.mat(look.floor, look.floor_tint, {"metres": 8.0, "quiet": 0.25 + hush, "depth": 0.7, "mark": "emblem_" + String(MapData.ALL[map.id].theme), "mark_at": Vector3(map.orb.x, 0, map.orb.y), "mark_radius": 5.0, "mark_strength": 0.55 if not Settings.calm else 0.42}))
 	_trim(pts, KERB); var foot := SurfaceTool.new(); foot.begin(Mesh.PRIMITIVE_TRIANGLES); _shade_foot(foot, pts, 0.4, 1.2); _lay(foot)
-func _home(side: String) -> void:   # where a side starts: one smooth path through its places, edged in stone
-	var way := PackedVector2Array()
-	for r in map.rows: for c in map.cols: if map.at(c, r) == side: way.append(map.pos(c, r))
-	for k in 3:   # corners cut until it is a curve
-		var l := PackedVector2Array([way[0]])
-		for i in way.size() - 1: l.append(way[i].lerp(way[i + 1], 0.25)); l.append(way[i].lerp(way[i + 1], 0.75))
-		l.append(way[-1]); way = l
-	var poly := FINE.affine_inverse() * Geometry2D.offset_polyline(FINE * way, T * 52.0, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND)[0]
+func _home(side: String) -> void:   # the room a side starts in: its own floor, and a low parapet along the edge of the arena
+	var room := Rect2()
+	for r in map.rows: for c in map.cols: if map.at(c, r) == side: var one := Rect2(map.pos(c, r), Vector2.ZERO); room = one if room == Rect2() else room.merge(one)
+	var in_ := room.grow(T * 0.5 - 1.0); var corners := PackedVector2Array([in_.position, Vector2(in_.end.x, in_.position.y), in_.end, Vector2(in_.position.x, in_.end.y)])
+	var poly := FINE.affine_inverse() * Geometry2D.offset_polygon(FINE * corners, 82.0, Geometry2D.JOIN_ROUND)[0]
+	var out_ := room.get_center().sign(); var far := room.get_center() + out_ * (room.size * 0.5 + Vector2.ONE * (T * 0.5 + 0.2)); var stone := Surface.mat("marble_plain", (look.wall_tint as Color) * 0.62, {"own_space": true})
+	for k in 2:   # two sides of the room look out over the edge
+		var size := Vector3(room.size.x + T + 0.7, 0.85, 0.55) if k == 0 else Vector3(0.55, 0.85, room.size.y + T + 0.7); var mid := Vector2(room.get_center().x, far.y) if k == 0 else Vector2(far.x, room.get_center().y)
+		for q: Array in [[size, 0.34], [size * Vector3(1, 0.24, 1) + Vector3(0.16, 0, 0.16), 0.82]]: var mi := MeshInstance3D.new(); mi.mesh = Fx.pebble(q[0]); mi.material_override = stone; mi.position = Vector3(mid.x, q[1], mid.y); add_child(mi)
 	_lay_flat(poly, 0.008, Surface.mat(look.home, look.floor_tint, {"quiet": 0.65 if Settings.calm else 0.35, "depth": 0.6})); _trim(rims(poly), [[0.13, 0.008], [0.09, 0.02], [-0.09, 0.02], [-0.13, 0.008]])
 
 ## The arena is flat. A wall or column sinks into the floor while it would hide someone you can see, so nobody ever seems to stand on it.

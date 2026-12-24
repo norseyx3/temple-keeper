@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.67.0"
+const VERSION := "0.68.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -249,6 +249,7 @@ const HOW := [   # what about, its sign, the sign's colour, the words
 	["Energy", "bolt", Color("ffd84a"), "Hits and mending fill the gold bar. A quarter pays for {r}, {ex1} or {ex2}. All of it pays for your ultimate, {f}. You keep it between rounds."],
 	["Old wounds", "bandage", Color("6fd97a"), "Healing only reaches the grey part of your bar. Damage beyond that stays until the round ends."],
 	["The ambrosia", "orb", Color("ffc93c"), "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Cups at the edges mend a little."],
+	["Side altars", "bolt", Color("ffb84a"), "Two altars burn at the sides. Stand on one for two seconds with no foe beside you and you gain a quarter of your energy. It burns again 25 seconds later."],
 	["The closing ring", "ring", Color("c98bff"), "After 75 seconds the arena closes in. Be near the middle."],
 	["Boons", "star", Color("ff9ed0"), "Before each round, choose one of three boons. It lasts the whole match."]]
 func _switched(on: bool, what: String) -> void:   # a switch in the options
@@ -498,4 +499,5 @@ func _hints() -> void:
 	if not b.alive: return
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
 	elif b.energy >= 100.0: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
+	elif sim.round_n <= 2 and b.energy <= 75.0 and sim.altars.any(func(a): return a.t <= 0.0 and a.pos.distance_to(b.pos) < 9.0): hud.hint = "Stand on the side altar for two seconds: a quarter of your energy."
 	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Strike the golden orb in the middle. Whoever hits it last mends their side."

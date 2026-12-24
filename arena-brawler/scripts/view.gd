@@ -15,6 +15,7 @@ var shots := {}                  # id -> node
 var zones := {}
 var cups: Array[Node3D] = []
 var orb: OrbView
+var altars: Array[AltarView] = []
 var orb_mark: MeshInstance3D
 var flood: MeshInstance3D
 var aim: MeshInstance3D; var spot := Node3D.new(); var spot_key := []; var far: MeshInstance3D
@@ -65,6 +66,7 @@ func setup(s: Sim, who: int) -> void:
 	orb = OrbView.new()
 	orb.position = v3(sim.orb.pos); add_child(orb)
 	orb_mark = Fx.mark(1.15, Color(1, 0.84, 0.4)); add_child(orb_mark); orb_mark.position = v3(sim.orb.pos, 0.05)
+	for a in sim.altars: var n := AltarView.new(); n.position = v3(a.pos); n.build(ArenaView.FIRE[MapData.ALL[sim.map.id].theme], arena.look); add_child(n); altars.append(n)
 	flood = MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(120, 120); flood.mesh = q; flood.position = v3(sim.map.orb, 0.16); var m := ShaderMaterial.new(); m.shader = Shader.new(); flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.shader.code = "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float r = 50.0; varying vec2 p; void vertex(){ p = VERTEX.xz; } void fragment(){ vec2 q = p; float a = atan(q.y, q.x); float d = length(q) + 0.18 * sin(a * 14.0 + TIME * 2.0); float w = step(0.8, sin(q.x * 2.0 + TIME * 1.6) + sin(q.y * 2.6 - TIME * 2.2)); ALBEDO = mix(vec3(0.38, 0.12, 0.42), vec3(0.75, 0.3, 0.6), w) + vec3(0.5, 0.35, 0.4) * step(d, r + 0.35); ALPHA = step(r, d) * (0.62 + 0.15 * w); }"
 	flood.material_override = m; add_child(flood)
@@ -132,6 +134,7 @@ func _process(dt: float) -> void:
 	_camera(dt); _look(dt)
 	_shots(k, dt); _marks(dt); _aim()
 	for i in cups.size(): cups[i].visible = sim.cups[i].t <= 0.0; cups[i].rotation.y += dt
+	for i in altars.size(): var a: Dictionary = sim.altars[i]; altars[i].follow(a, team_col(a.by) if a.by >= 0 else Color.WHITE, sim.state == Sim.FIGHT, dt)
 	orb.follow(sim.orb.hp, lit(sim.orb.pos, 0.6), sim.time, dt)
 	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
 	flood.visible = sim.clock > Sim.CLOSE_AT - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
@@ -328,6 +331,11 @@ func hear(events: Array) -> void:
 				if hud: hud.rose(b, sim.bodies[e[2]], e[3])
 			"orb":
 				if e[1] >= 0 and hud: hud.notice("%s took the ambrosia" % ("Your side" if kin(e[1]) else "The other side"), team_col(e[1]))
+			"altar":
+				if e[2] >= 0:
+					var b := sim.bodies[e[2]]; altars[e[1]].taken()
+					if sees(b): Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1, 0.82, 0.35)); Fx.beam(self, v3(b.pos, 3.0), v3(b.pos, 0.6), Color(1, 0.82, 0.35), 0.3, 0.35); Fx.burst(self, v3(b.pos, 1.0), Color(1, 0.86, 0.45), 14, 4.0, 0.12)
+					if hud: hud.notice("%s claimed a side altar" % ("You" if e[2] == me else b.name), team_col(b.team))
 			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
 			"round": _clear(); arrivals = true; if hud: hud.round_start(e[1])
 			"count":

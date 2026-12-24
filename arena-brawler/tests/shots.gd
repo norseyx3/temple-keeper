@@ -99,6 +99,15 @@ func _ready() -> void:
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); main.hud.notice("Your side took the ambrosia", View.KIN); main.hud.notice("Cooldowns and energy are off", Look.CREAM); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
 			"air":   # air:map : an arena without anybody in it
 				Settings.map = a[1]; main.begin("thor", true); await wait(30); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var cam: Camera3D = main.view.cam; cam.position = Vector3(-8, 13, 9); cam.rotation = Vector3(-0.98, 0, 0); await wait(10)
+			"whole":   # whole:map : all of an arena from above, altars burning
+				Settings.map = a[1]; Settings.boons = false; main.begin("thor", true); await wait(2); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; main.set_physics_process(false); main.sim.state = Sim.FIGHT; main.sim.orb.hp = 60.0
+				for x in main.sim.altars: x.t = 0.0
+				main.sim.altars[0].by = 0; main.sim.altars[0].k = 0.6; var cam: Camera3D = main.view.cam; cam.position = Vector3(0, 55, 26); cam.look_at(Vector3(0, 0, 1.5)); cam.fov = 45.0; await skip(60)
+			"start":   # start:map:hero : what a player sees as the count runs
+				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); main.sim.state = Sim.READY; main.view.sweep = 0.0; main.view._camera(0.0, true); await skip(75)
+			"altar":   # altar:map:hero : somebody claiming a side altar
+				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 9.0; s.altars[0].t = 0.0; s.altars[0].by = 0; s.altars[0].k = 0.6; s.bodies[0].pos = s.altars[0].pos + Vector2(0.2, 0.3); s.bodies[0].was = s.bodies[0].pos; main.view.sweep = 0.0; main.view._camera(0.0, true); s.altars[1].t = 0.0; await skip(70); main.view.fog.visible = a.size() < 4; if a.size() > 3: main.view.still = true; main.view.cam.position += View.v3(s.altars[1].pos - s.altars[0].pos)
+				await wait(3)
 			"stands":   # stands:map:cheer : the people who watch
 				Settings.map = a[1]; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var ar: ArenaView = main.view.arena; var m := ar.crowd.multimesh; var far := Vector3.ZERO
 				for k in m.instance_count: if m.get_instance_transform(k).origin.z < far.z and absf(m.get_instance_transform(k).origin.x) < 9.0: far = m.get_instance_transform(k).origin
@@ -230,6 +239,7 @@ func fight(h: String) -> void:
 	Settings.size = 3; Settings.boons = false; main.begin(h); main.sim.clock = 0.1
 	main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true)
 func wait(n: int) -> void: for k in n: await get_tree().process_frame
+func skip(n: int) -> void: RenderingServer.render_loop_enabled = false; await wait(n); RenderingServer.render_loop_enabled = true; await wait(3)   # time goes by without a picture of it
 func run(secs: float) -> void:   # play on without drawing each frame
 	main.set_physics_process(false); RenderingServer.render_loop_enabled = false
 	for k in int(secs * 60):

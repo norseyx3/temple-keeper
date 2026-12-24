@@ -58,7 +58,7 @@ func _look() -> void:
 	if trail != Vector2.INF: roam = Vector2.INF
 	_warn()
 	if roam == Vector2.INF or b.pos.distance_to(roam) < 2.0:
-		var l: Array = sim.map.cups + ([sim.map.orb] as Array[Vector2]); l.append(sim.map.spawns[1 - b.team][0]); l.append(sim.map.spawns[1 - b.team][-1]); roam = l[sim.rng.randi() % l.size()]
+		var l: Array = sim.map.cups + sim.map.altars + ([sim.map.orb] as Array[Vector2]); l.append(sim.map.spawns[1 - b.team][0]); l.append(sim.map.spawns[1 - b.team][-1]); roam = l[sim.rng.randi() % l.size()]
 
 func _warn() -> void:   # tell a person about a foe near them whom they can't see
 	if sim.shared or sim.state != Sim.FIGHT or b.mark_t > 0.0: return
@@ -112,7 +112,14 @@ func _walk() -> void:
 		var cup := Vector2.INF
 		if b.hp < b.cap - 10.0:
 			for c in sim.cups: if c.t <= 0.0 and c.pos.distance_to(b.pos) < (9.0 if hurt < 0.5 else 4.0) and (cup == Vector2.INF or c.pos.distance_to(b.pos) < cup.distance_to(b.pos)): cup = c.pos
+		var altar := Vector2.INF   # a side altar is worth a walk when nobody is near, and worth staying at once it is nearly won
+		if b.energy <= 85.0 and skill > 0:
+			for a in sim.altars:
+				var d := b.pos.distance_to(a.pos); var foe := target.pos.distance_to(a.pos) if target else 99.0
+				var rival := sim.friends(b).any(func(f): return f != b and f.pos.distance_to(a.pos) < d)   # a friend is nearer
+				if a.t < 1.5 and not rival and d < (7.0 if target else 13.0) and foe > (3.0 if a.by == b.team and a.k > 0.5 else 8.0) and (sim.orb.hp <= 0.0 or b.pos.distance_to(sim.orb.pos) > d) and (altar == Vector2.INF or d < b.pos.distance_to(altar)): altar = a.pos
 		if cup != Vector2.INF: go = map.toward(b.pos, cup)
+		elif altar != Vector2.INF: go = map.toward(b.pos, altar) if b.pos.distance_to(altar) > Sim.ALTAR_R * 0.45 else Vector2.ZERO
 		elif target:
 			var v := target.pos - b.pos; var d := v.length(); var seen := map.clear(b.pos, target.pos)
 			var near: float = b.d.near

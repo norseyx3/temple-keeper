@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -99,6 +99,21 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		ok(wrong < 24, "%s: the darkness and the rules disagree %d times" % [m, wrong]); ok(hidden > 60, m + ": nothing hides anyone")
 		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, 7)   # what a guest is told
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
+
+func _ground() -> void:   # fair ground, rooms that hide each other, and what an altar gives
+	for id in MapData.ALL:
+		var m := MapData.new(id); ok(m.altars.size() == 2 and m.spawns[0].size() == 9 and m.spawns[1].size() == 9, id + ": altars or rooms are missing")
+		for r in m.rows: for c in m.cols:
+			var here := m.at(c, r); var there := m.at(m.cols - 1 - c, m.rows - 1 - r); ok(there == {"1": "2", "2": "1", ",": there, ".": there}.get(here, here) and (here in ",.") == (there in ",."), "%s: %d %d gives one side better ground" % [id, c, r])
+		for i in 3: for j in 3: ok(not m.sight(m.spawns[0][i], m.spawns[1][j]), id + ": the rooms see each other")
+		for a in m.altars: ok(not m.blocked(a, 0.6) and m.astar.get_id_path(Vector2i(m.spawns[0][0].round()), Vector2i(a.round())).size() > 1, id + ": an altar out of reach")
+	var s := arena("thor"); var b := s.bodies[0]; var foe := s.bodies[2]; var pal := s.bodies[1]; var a: Dictionary = s.altars[0]
+	for x in s.bodies: x.pos = s.map.orb + Vector2(x.id, 6); x.energy = 0.0
+	a.t = 0.0; b.pos = a.pos; foe.pos = a.pos + Vector2(1.2, 0)
+	for k in 200: s._altars(Sim.DT)
+	ok(a.k == 0.0 and b.energy == 0.0, "an altar is claimed with a foe on it"); foe.pos = s.map.orb
+	for k in 130: s._altars(Sim.DT)
+	ok(is_equal_approx(b.energy, 25.0) and pal.energy == 0.0 and a.t > 20.0, "an altar gave %.0f energy" % b.energy)
 
 func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to those who look
 	var o := OrbView.new(); o.follow(60.0, true, 0.0, 0.016); ok(o.visible and o.num_t > 1.0, "fresh ambrosia looks struck")

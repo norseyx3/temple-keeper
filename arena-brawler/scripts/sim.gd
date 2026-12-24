@@ -7,6 +7,10 @@ const TO_WIN := 3
 const RECOVER := 48.0           # how much of a wound can still be healed
 const CLOSE_AT := 75.0          # seconds until the ring closes
 const ORB_HP := 60.0
+const ALTAR_R := 1.7           # stand this near a side altar to claim it
+const ALTAR_TAKES := 2.0        # for this many seconds, with no foe beside it
+const ALTAR_GIVES := 25.0       # energy, to the one who stood there: a quarter of the bar
+const ALTAR_FIRST := 4.0; const ALTAR_BACK := 25.0
 const MARK := 1 << 9            # the bit in `press` for a call-out, after the nine abilities
 enum {BOON, READY, FIGHT, OVER, DONE}
 var map: MapData
@@ -14,6 +18,7 @@ var bodies: Array[Body] = []
 var shots: Array = []
 var zones: Array = []
 var cups: Array = []            # {pos, t}: small healing cups
+var altars: Array = []          # {pos, t, by, k}: seconds until it burns, whose side is claiming it, how far they are
 var orb := {"pos": Vector2.ZERO, "hp": 0.0, "t": 10.0}
 var ring := 99.0
 var state := READY
@@ -36,6 +41,7 @@ func _init(map_id := "", seed_ := -1) -> void:
 	else: rng.randomize()
 	map = MapData.new(map_id if map_id else MapData.ALL.keys()[0])
 	for p in map.cups: cups.append({"pos": p, "t": 0.0})
+	for p in map.altars: altars.append({"pos": p, "t": ALTAR_FIRST, "by": -1, "k": 0.0})
 	orb.pos = map.orb; ring = map.reach
 
 func add(hero: String, team: int, name := "") -> Body:
@@ -58,6 +64,7 @@ func _to_boons() -> void:
 func _place() -> void:
 	marks = [{}, {}]; shots.clear(); zones.clear(); ring = map.reach; orb.hp = 0.0; orb.t = 10.0
 	for c in cups: c.t = 0.0
+	for a in altars: a.t = ALTAR_FIRST; a.by = -1; a.k = 0.0
 	var n := [0, 0]
 	for b in bodies:
 		b.fresh(); var l: Array = map.spawns[b.team]
@@ -140,9 +147,9 @@ func step() -> void:
 			if ceili(clock) != c0 and clock > 0: ev.append(["count", ceili(clock)])
 			if clock <= 0.0:
 				state = FIGHT; clock = 0.0; ev.append(["count", 0])
-				for b in bodies: status(b, "haste", 3.0, 0.5, b)
+				for b in bodies: status(b, "haste", 2.0, 0.25, b)
 		FIGHT:
-			clock += dt; _live(dt); _ring(dt); _orb(dt); _judge()
+			clock += dt; _live(dt); _ring(dt); _orb(dt); _altars(dt); _judge()
 		OVER:
 			clock -= dt; _live(dt)
 			if clock <= 0.0:
@@ -193,6 +200,24 @@ func _orb(dt: float) -> void:
 		for b in bodies:
 			if b.alive and b.hp < b.cap - 0.5 and not b.aloft() and b.pos.distance_to(c.pos) < 0.9:
 				c.t = 18.0; heal(b, 12.0, b); b.energy = minf(100, b.energy + 5); snd("heal", c.pos); break
+
+func _altars(dt: float) -> void:   # the side objectives: worth less than the ambrosia, and only to whoever claims one
+	for i in altars.size():
+		var a: Dictionary = altars[i]
+		if a.t > 0.0:
+			a.t -= dt
+			if a.t <= 0.0: a.t = 0.0; ev.append(["altar", i, -1]); snd("chime", a.pos)
+			continue
+		var near := [null, null]
+		for b in bodies: if b.alive and not b.aloft() and b.pos.distance_to(a.pos) < ALTAR_R and (near[b.team] == null or b.pos.distance_to(a.pos) < near[b.team].pos.distance_to(a.pos)): near[b.team] = b
+		if near[0] and near[1]: continue   # both sides want it: nobody gets any further
+		var b: Body = near[0] if near[0] else near[1]
+		if b == null or b.team != a.by:
+			a.k = maxf(0.0, a.k - dt / ALTAR_TAKES * (1.0 if b == null else 2.0))
+			if a.k <= 0.0: a.by = b.team if b else -1
+			continue
+		a.k += dt / ALTAR_TAKES
+		if a.k >= 1.0: a.k = 0.0; a.by = -1; a.t = ALTAR_BACK; b.energy = minf(100.0, b.energy + ALTAR_GIVES); ev.append(["altar", i, b.id]); snd("altar_good", a.pos)
 
 func hit_orb(by: Body, dmg: float) -> void:
 	if orb.hp <= 0.0 or dmg <= 0.0: return

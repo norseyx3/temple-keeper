@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.68.0 (2026-12-24 20:48 UTC): Rooms and altars
+- Every arena is about 40% bigger and drawn anew. All of them are the same after half a turn, so neither side has better ground.
+- Each side starts in its own room, bottom left and top right, with two doors. A wall stands before each door, so the rooms never see each other.
+- Two side altars, one at the top and one at the bottom. Stand on one for two seconds with no foe beside you and you alone gain a quarter of your energy. First after 4 seconds, then again 25 seconds after each claim.
+- The sprint at the start of a round is shorter and slower, so the walk out of the room is a choice of where to go.
+- Bots go for altars when nobody is near. New line in How to play, and a hint the first time you are close to one.
+
 ## v0.67.0 (2026-12-24 20:28 UTC): Small faults mended
 - Loki, Xochipilli, Lilith and Itzpapalotl lose their big painted mouths and get the small one everybody has. Itzpapalotl's eyes sit inside their dark rings.
 - Raijin's face is no longer hidden behind tusks and a jaw, and the plate over the bare chest is gone.

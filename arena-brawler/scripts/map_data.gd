@@ -2,63 +2,75 @@ class_name MapData
 extends RefCounted
 ## Arenas drawn as text, one letter per T metres.
 ##   . , floors   # wall   o column   ~ water (shots cross it, feet do not)   space = outside
-##   1 2 where each side starts   O the orb   + a healing cup
+##   1 2 where each side starts   O the orb   + a healing cup   * a side altar
+## Every arena is the same after half a turn, so neither side has the better ground. Each side starts in a room in its corner
+## (bottom left, top right) with two doors, and a wall stands before each door so nobody sees out of one room to the other.
 const T := 2.35
 const ALL := {
 	"olympus": {"name": "Steps of Olympus", "theme": "olympus", "music": "olympus", "map": [
-		"     .......     ",
-		"   ....,,,....   ",
-		"  ...+..,..+...  ",
-		" .....#...#..... ",
-		"..1...........2..",
-		".1..,.o...o.,..2.",
-		".1.,,...O...,,.2.",
-		".1..,.o...o.,..2.",
-		"..1...........2..",
-		" .....#...#..... ",
-		"  ...+..,..+...  ",
-		"   ....,,,....   ",
-		"     .......     "]},
+		"        .......#..222",
+		"    ...........#..222",
+		"  ....*..........#222",
+		"  ......#.+.....##..#",
+		".........,,,.........",
+		"......#..,.,..+..###.",
+		".....,.o..,..o.,.....",
+		".....,....O....,.....",
+		".....,.o..,..o.,.....",
+		".###..+..,.,..#......",
+		".........,,,.........",
+		"#..##.....+.#......  ",
+		"111#..........*....  ",
+		"111..#...........    ",
+		"111..#.......        "]},
 	"xibalba": {"name": "Ball Court of Xibalba", "theme": "xibalba", "music": "xibalba", "map": [
-		"  #####...#####  ",
-		" ......+........ ",
-		".......,,,.......",
-		".1....#.,.#....2.",
-		".1..,...,...,..2.",
-		".1.,,...O...,,.2.",
-		".1..,...,...,..2.",
-		".1....#.,.#....2.",
-		".......,,,.......",
-		" ........+...... ",
-		"  #####...#####  "]},
+		"    ....#####..#..222",
+		" ..............#..222",
+		"......*...+......#222",
+		"..##............##..#",
+		".........,,,.........",
+		"..+.....#,.,#....###.",
+		".....,...,.,...,.....",
+		".....,....O....,.....",
+		".....,...,.,...,.....",
+		".###....#,.,#.....+..",
+		".........,,,.........",
+		"#..##............##..",
+		"111#......+...*......",
+		"111..#.............. ",
+		"111..#..#####....    "]},
 	"asphodel": {"name": "Asphodel Ford", "theme": "asphodel", "music": "asphodel", "map": [
-		"    .........    ",
-		"  ......+......  ",
-		" .1....~~~....2. ",
-		".1..o..~~~..o..2.",
-		".1.............2.",
-		".....,.....,.....",
-		"..#..,..O..,..#..",
-		".....,.....,.....",
-		".1.............2.",
-		".1..o..~~~..o..2.",
-		" .1....~~~....2. ",
-		"  ......+......  ",
-		"    .........    "]},
+		"        .......#..222",
+		"    ...........#..222",
+		"  ....*......+...#222",
+		"  ..#....~~~....##..#",
+		".........~~~..o......",
+		"....o....~~~.....###.",
+		".......,.....,.......",
+		"....#,...,O,...,#....",
+		".......,.....,.......",
+		".###.....~~~....o....",
+		"......o..~~~.........",
+		"#..##....~~~....#..  ",
+		"111#...+......*....  ",
+		"111..#...........    ",
+		"111..#.......        "]},
 	"kunlun": {"name": "Gardens of Kunlun", "theme": "kunlun", "music": "asphodel", "map": [
-		"    .........    ",
-		"  .....,+,.....  ",
-		" .1..o.....o..2. ",
-		".1.....#.#.....2.",
-		".1..~~.....~~..2.",
-		".1..~.,.,.,.~..2.",
-		".1....,.O.,....2.",
-		".1..~.,.,.,.~..2.",
-		".1..~~.....~~..2.",
-		".1.....#.#.....2.",
-		" .1..o.....o..2. ",
-		"  .....,+,.....  ",
-		"    .........    "]},
+		"        .......#..222",
+		"    ....,+,....#..222",
+		"  ....*.....o....#222",
+		"  .o....#.......##..#",
+		"..+......#.#.........",
+		".....~~.......~~.###.",
+		".....~.,.,.,.,.~.....",
+		".....,..,.O.,..,.....",
+		".....~.,.,.,.,.~.....",
+		".###.~~.......~~.....",
+		".........#.#......+..",
+		"#..##.......#....o.  ",
+		"111#....o.....*....  ",
+		"111..#....,+,....    ",
+		"111..#.......        "]},
 }
 var id := ""
 var g: Array
@@ -66,6 +78,7 @@ var rows := 0; var cols := 0
 var orb := Vector2.ZERO
 var spawns := [[], []]
 var cups: Array[Vector2] = []
+var altars: Array[Vector2] = []
 var cols_at: Array[Vector2] = []
 var walls: Array[Rect2] = []
 var reach := 20.0
@@ -80,9 +93,13 @@ func _init(which: String) -> void:
 			"1": spawns[0].append(p)
 			"2": spawns[1].append(p)
 			"+": cups.append(p)
+			"*": altars.append(p)
 			"o": cols_at.append(p)
 			"#": walls.append(Rect2(p - Vector2.ONE * T * 0.5, Vector2.ONE * T))
-	for s in spawns: s.sort_custom(func(a, b): return absf(a.y) + absf(a.x) * 0.1 < absf(b.y) + absf(b.x) * 0.1)
+	for s in spawns:   # the middle of the room first, then two corners of it
+		var l := []
+		for i in [4, 2, 6, 0, 8, 1, 3, 5, 7]: l.append(s[i])
+		s.assign(l)
 	reach = Vector2(cols, rows).length() * T * 0.5
 	var wide := Vector2i(ceili(cols * T * 0.5), ceili(rows * T * 0.5)); astar.region = Rect2i(-wide, wide * 2 + Vector2i.ONE); astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; astar.update()
 	for x in range(-wide.x, wide.x + 1): for y in range(-wide.y, wide.y + 1): if blocked(Vector2(x, y), 0.5): astar.set_point_solid(Vector2i(x, y))

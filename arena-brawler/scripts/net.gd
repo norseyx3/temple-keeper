@@ -11,7 +11,7 @@ const DELAY := 5.0                     # ticks that everyone else is shown late,
 const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide", "reborn"]
 const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut", "boil", "stones", "stonearmy", "barley", "hill", "hills", "ride", "scorpion", "doll", "hoard", "embers", "hearth", "packs", "market", "snare", "hours", "ages", "epic", "lake", "fold"]
 const KINDS := ["", "dash", "leap", "blink"]
-const SURE := ["cast", "loose", "fall", "rise", "orb", "round", "count", "closing", "won", "done", "mark", "reborn"]   # these must arrive; sounds, sparks and numbers may get lost
+const SURE := ["cast", "loose", "fall", "rise", "orb", "altar", "round", "count", "closing", "won", "done", "mark", "reborn"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
 
 signal changed                         # the lobby looks different
@@ -312,6 +312,7 @@ func _snap(who: Body) -> PackedByteArray:   # what this one may know: foes out o
 	var s := StreamPeerBuffer.new()
 	s.put_u32(tick); s.put_u8(sim.state); s.put_float(sim.clock); s.put_u8(sim.round_n); s.put_u8(sim.score[0]); s.put_u8(sim.score[1]); s.put_half(sim.ring); s.put_half(sim.orb.hp); s.put_half(sim.orb.t)
 	for c in sim.cups: s.put_half(c.t)
+	for a in sim.altars: s.put_half(a.t); s.put_half(a.k); s.put_8(a.by)
 	for b in sim.bodies:
 		var on := sim.shown(who, b, WIDE); s.put_u8(int(on))
 		if on: _put_body(s, b)
@@ -364,8 +365,9 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 		var late: int = snaps[-1].tick - b.decode_u32(0)
 		if late >= 0 and late < 120: return
 		if late > 0: snaps = []
-	var s := StreamPeerBuffer.new(); s.data_array = b; var o := {"tick": s.get_u32(), "state": s.get_u8(), "clock": s.get_float(), "round": s.get_u8(), "score": [s.get_u8(), s.get_u8()], "ring": s.get_half(), "orb": s.get_half(), "orb_t": s.get_half(), "cups": [], "bodies": [], "shots": {}, "zones": {}}
+	var s := StreamPeerBuffer.new(); s.data_array = b; var o := {"tick": s.get_u32(), "state": s.get_u8(), "clock": s.get_float(), "round": s.get_u8(), "score": [s.get_u8(), s.get_u8()], "ring": s.get_half(), "orb": s.get_half(), "orb_t": s.get_half(), "cups": [], "altars": [], "bodies": [], "shots": {}, "zones": {}}
 	for c in sim.cups: o.cups.append(s.get_half())
+	for a in sim.altars: o.altars.append([s.get_half(), s.get_half(), s.get_8()])
 	for x in sim.bodies: o.bodies.append(_get_body(s) if s.get_u8() else {"hid": true, "alive": s.get_u8() > 0})
 	for i in s.get_u8():
 		var id := s.get_u32(); var look: String = Art.SHOTS[s.get_u8()]; var pos := _get2(s)
@@ -446,6 +448,7 @@ func _others() -> void:   # everyone else, a moment late
 	if a.tick != shown_at:
 		shown_at = a.tick; sim.state = a.state; sim.clock = a.clock; sim.round_n = a.round; sim.score = a.score; sim.ring = a.ring; sim.orb.hp = a.orb; sim.orb.t = a.orb_t
 		for i in sim.cups.size(): sim.cups[i].t = a.cups[i]
+		for i in sim.altars.size(): sim.altars[i].t = a.altars[i][0]; sim.altars[i].k = a.altars[i][1]; sim.altars[i].by = a.altars[i][2]
 		for o in sim.bodies:
 			if o.id == me: continue
 			var x: Dictionary = a.bodies[o.id]
