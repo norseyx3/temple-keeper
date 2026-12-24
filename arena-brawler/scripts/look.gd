@@ -15,7 +15,7 @@ static func ready() -> void:
 	if font: return
 	var tf := FontVariation.new(); tf.base_font = load("res://fonts/CinzelDecorative-Bold.ttf")
 	var ts := TextServerManager.get_primary_interface()
-	tf.opentype_features = {ts.name_to_tag("liga"): 0, ts.name_to_tag("dlig"): 0, ts.name_to_tag("clig"): 0, ts.name_to_tag("calt"): 0, ts.name_to_tag("kern"): 1}; title_font = tf
+	tf.opentype_features = {ts.name_to_tag("liga"): 0, ts.name_to_tag("dlig"): 0, ts.name_to_tag("clig"): 0, ts.name_to_tag("calt"): 0, ts.name_to_tag("kern"): 0}; title_font = tf
 	var base := load("res://fonts/InterTight.ttf")
 	var a := FontVariation.new(); a.base_font = base; a.variation_opentype = {ts.name_to_tag("wght"): 500}; font = a
 	var b := FontVariation.new(); b.base_font = base; b.variation_opentype = {ts.name_to_tag("wght"): 720}; bold = b
@@ -70,7 +70,7 @@ static func portraits(host: Node) -> void:
 		var v := SubViewport.new(); v.size = Vector2i(160, 160); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X
 		host.add_child(v)
 		var x := Art.model(d.model); v.add_child(x)
-		light(v)
+		light(v); var fill := DirectionalLight3D.new(); fill.rotation = Vector3(-0.3, PI + 0.35, 0); fill.light_energy = 0.7; fill.light_color = Color(1, 0.95, 0.88); v.add_child(fill)
 		var c := Camera3D.new(); v.add_child(c)
 		var y: float = d.eye / 16.0; var s: float = 0.2 * d.top / 11.5
 		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.35

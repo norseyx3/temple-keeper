@@ -467,13 +467,20 @@ static func glyph(ci: CanvasItem, n: String, at: Vector2, r: float, c: Color) ->
 static func sign_of(n: String, wide: int, c: Color) -> TextureRect:   # one sign on its own, for a menu
 	if not drawn.has(n): drawn[n] = _melt(ART[n])
 	var t := TextureRect.new(); t.texture = drawn[n]; t.modulate = c; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.custom_minimum_size = Vector2(wide, wide); t.size = Vector2(wide, wide); t.mouse_filter = Control.MOUSE_FILTER_IGNORE; return t
+static func _slope(i: Image) -> Image:   # twice the size, corners cut where two sides agree (the old Scale2x rule)
+	var n := i.get_width(); var o := Image.create_empty(n * 2, n * 2, false, Image.FORMAT_RGBA8); var on := func(x: int, y: int) -> bool: return x >= 0 and y >= 0 and x < n and y < n and i.get_pixel(x, y).a > 0.5
+	for y in n: for x in n:
+		var e: bool = on.call(x, y); var u: bool = on.call(x, y - 1); var d: bool = on.call(x, y + 1); var l: bool = on.call(x - 1, y); var r: bool = on.call(x + 1, y); var free := u != d and l != r
+		for q in [[0, 0, l if free and l == u else e], [1, 0, r if free and u == r else e], [0, 1, l if free and l == d else e], [1, 1, r if free and d == r else e]]: o.set_pixel(x * 2 + q[0], y * 2 + q[1], Color(1, 1, 1, 1.0 if q[2] else 0.0))
+	return o
 static func _melt(art: String) -> ImageTexture:   # nine by nine dots, melted into one smooth sign
 	var i := Image.create_empty(11, 11, false, Image.FORMAT_RGBA8); i.fill(Color(1, 1, 1, 0)); var y := 1
 	for row in art.split("|"):
 		for x in row.length(): if row[x] == "1": i.set_pixel(x + 1, y, Color.WHITE)
 		y += 1
-	i.resize(77, 77, Image.INTERPOLATE_CUBIC)
-	for v in 77: for u in 77: i.set_pixel(u, v, Color(1, 1, 1, smoothstep(0.36, 0.52, i.get_pixel(u, v).a)))
+	for k in 2: i = _slope(i)   # the staircases turn into slopes first
+	i.resize(132, 132, Image.INTERPOLATE_CUBIC); i.resize(33, 33, Image.INTERPOLATE_LANCZOS); i.resize(132, 132, Image.INTERPOLATE_CUBIC)
+	for v in 132: for u in 132: i.set_pixel(u, v, Color(1, 1, 1, smoothstep(0.38, 0.54, i.get_pixel(u, v).a)))
 	i.generate_mipmaps(); return ImageTexture.create_from_image(i)
 
 # ---- the tile behind an icon says two things at a glance: its colour what the ability does, its shape how you use it. No two in a kit share a colour.
@@ -522,28 +529,35 @@ static func hue(hero: String, slot: String) -> Color:
 		_hues[hero] = out
 	return _hues[hero][slot]
 
-static func _at(l: Array, at: Vector2, r: float) -> PackedVector2Array:
+static func _at(l: PackedVector2Array, at: Vector2, r: float) -> PackedVector2Array:
 	var o := PackedVector2Array()
 	for v: Vector2 in l: o.append(at + v * r)
 	return o
+static var cuts := {}
+static func _cuts(kind: String) -> Array:   # the shape behind a sign, kept inside the tile's round corners
+	if cuts.has(kind): return cuts[kind]
+	var tile_ := PackedVector2Array(); for q in 4: for k in 6: tile_.append(Vector2(0.68, 0.68) * [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)][q] + Vector2.from_angle(PI * 0.5 * (q + k / 5.0)) * 0.32)
+	var l := []
+	match kind:
+		"tile": l = [tile_]
+		"rays": for k in 8: l.append([Vector2.ZERO, Vector2.from_angle(TAU * k / 8.0) * 1.6, Vector2.from_angle(TAU * k / 8.0 + 0.4) * 1.6])
+		"slash": l = [[Vector2(-1, 0.25), Vector2(0.25, -1), Vector2(1, -1), Vector2(1, -0.25), Vector2(-0.25, 1), Vector2(-1, 1)]]
+		"point": l = [[Vector2(0, -1), Vector2(0.94, -0.05), Vector2(0.5, -0.05), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(-0.5, -0.05), Vector2(-0.94, -0.05)]]
+		"chevrons": for x in [-1.0, -0.12]: l.append([Vector2(x, -0.95), Vector2(x + 0.5, -0.95), Vector2(x + 1.1, 0), Vector2(x + 0.5, 0.95), Vector2(x, 0.95), Vector2(x + 0.6, 0)])
+		"burst": var o := []; for k in 16: o.append(Vector2.from_angle(TAU * k / 16.0) * (0.98 if k % 2 == 0 else 0.68)); l = [o]
+		"cross": l = [[Vector2(-0.45, -0.95), Vector2(0.45, -0.95), Vector2(0.45, -0.45), Vector2(0.95, -0.45), Vector2(0.95, 0.45), Vector2(0.45, 0.45), Vector2(0.45, 0.95), Vector2(-0.45, 0.95), Vector2(-0.45, 0.45), Vector2(-0.95, 0.45), Vector2(-0.95, -0.45), Vector2(-0.45, -0.45)]]
+		"wall": for y in 3: for x in 2: var z := Vector2(-0.94 + 0.98 * x, -0.9 + 0.62 * y); l.append([z, z + Vector2(0.9, 0), z + Vector2(0.9, 0.55), z + Vector2(0, 0.55)])
+		_: l = [[Vector2(-0.9, -0.9), Vector2(0, -0.98), Vector2(0.9, -0.9), Vector2(0.86, 0.2), Vector2(0.5, 0.68), Vector2(0, 0.98), Vector2(-0.5, 0.68), Vector2(-0.86, 0.2)]]
+	var out := []; for x in l: for y in Geometry2D.intersect_polygons(PackedVector2Array(x), tile_): out.append(y)
+	cuts[kind] = out; return out
+static func _fill(ci: CanvasItem, kind: String, at: Vector2, r: float, c: Color) -> void:
+	for x: PackedVector2Array in _cuts(kind): var y := _at(x, at, r); ci.draw_colored_polygon(y, c); y.append(y[0]); ci.draw_polyline(y, c, 1.0, true)
 static func tile(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: float, on := true, a := 1.0) -> void:
-	var ab: Dictionary = Heroes.DATA[hero][slot]; var c := hue(hero, slot); var box := Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0)
+	var ab: Dictionary = Heroes.DATA[hero][slot]; var c := hue(hero, slot); var shape := how(slot, ab)
 	if not on: var g := c.get_luminance(); c = Color(g, g, g).lerp(c, 0.68).darkened(0.4)
-	ci.draw_rect(box, Color(c.darkened(0.58), a)); var f := Color(c, a)
-	match how(slot, ab):
-		"rays":
-			ci.draw_rect(box, Color(c.darkened(0.32), a))
-			for k in 8: var w := TAU * k / 8.0; var x := Vector2.from_angle(w); var y := Vector2.from_angle(w + 0.4); x /= maxf(absf(x.x), absf(x.y)); y /= maxf(absf(y.x), absf(y.y)); ci.draw_colored_polygon(_at([Vector2.ZERO, x, y] if x.x == y.x or x.y == y.y else [Vector2.ZERO, x, Vector2(x.x if absf(x.x) >= 0.999 else y.x, x.y if absf(x.y) >= 0.999 else y.y), y], at, r), f)
-		"slash": ci.draw_colored_polygon(_at([Vector2(-1, 0.25), Vector2(0.25, -1), Vector2(1, -1), Vector2(1, -0.25), Vector2(-0.25, 1), Vector2(-1, 1)], at, r), f)
-		"point": ci.draw_colored_polygon(_at([Vector2(0, -1), Vector2(0.94, -0.05), Vector2(0.5, -0.05), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(-0.5, -0.05), Vector2(-0.94, -0.05)], at, r), f)
-		"chevrons": for x in [-1.0, -0.12]: ci.draw_colored_polygon(_at([Vector2(x, -0.95), Vector2(x + 0.5, -0.95), Vector2(x + 1.1, 0), Vector2(x + 0.5, 0.95), Vector2(x, 0.95), Vector2(x + 0.6, 0)], at, r), f)
-		"ground": ci.draw_circle(at, r * 0.94, f); ci.draw_circle(at, r * 0.74, Color(c.darkened(0.3), a))
-		"burst":
-			var l := []; for k in 16: l.append(Vector2.from_angle(TAU * k / 16.0) * (0.98 if k % 2 == 0 else 0.68))
-			ci.draw_colored_polygon(_at(l, at, r), f)
-		"cross": ci.draw_colored_polygon(_at([Vector2(-0.45, -0.95), Vector2(0.45, -0.95), Vector2(0.45, -0.45), Vector2(0.95, -0.45), Vector2(0.95, 0.45), Vector2(0.45, 0.45), Vector2(0.45, 0.95), Vector2(-0.45, 0.95), Vector2(-0.45, 0.45), Vector2(-0.95, 0.45), Vector2(-0.95, -0.45), Vector2(-0.45, -0.45)], at, r), f)
-		"wall": for y in 3: for x in 2: ci.draw_rect(Rect2(at + Vector2(-0.94 + 0.96 * x - (0.0 if y % 2 == 0 else 0.0), -0.9 + 0.62 * y) * r, Vector2(0.88, 0.54) * r), f)
-		_: ci.draw_colored_polygon(_at([Vector2(-0.9, -0.9), Vector2(0, -0.98), Vector2(0.9, -0.9), Vector2(0.86, 0.2), Vector2(0.5, 0.68), Vector2(0, 0.98), Vector2(-0.5, 0.68), Vector2(-0.86, 0.2)], at, r), f)
+	_fill(ci, "tile", at, r, Color(c.darkened(0.32 if shape == "rays" else 0.55), a))
+	if shape == "ground": ci.draw_circle(at, r * 0.94, Color(c, a), true, -1.0, true); ci.draw_circle(at, r * 0.74, Color(c.darkened(0.3), a), true, -1.0, true)
+	else: _fill(ci, shape, at, r, Color(c, a))
 	var t := Art.tex("icons", hero + "_" + slot); var k := r * 0.63
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(k, k), Vector2(k, k) * 2), false, Color(1, 1, 1, a) if on else Color(0.6, 0.6, 0.6, a)); return
 	var e := maxf(1.0, r * 0.075)

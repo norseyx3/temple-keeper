@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.35.0"
+const VERSION := "0.36.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -182,7 +182,7 @@ func _free(t: int, h: String) -> String:   # my champion, or another when someon
 
 func select() -> void:
 	var c := blank(DUSK); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
-	var mid := row(30); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); left.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font)); var right := Look.panel(20); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
+	var mid := row(26); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); left.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font)); var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
 	var tiles := {}
 	var refresh := func():
 		for h in tiles: Look.style(tiles[h], h == pick)
@@ -211,17 +211,29 @@ func turner(items: Array, key: String) -> Button:   # one button that steps thro
 	var at := [0]; for i in items.size(): if items[i][1] == Settings.new().get(key): at[0] = i
 	var b := Look.button(items[at[0]][0], func(): pass, 19, 130); b.pressed.connect(func(): at[0] = (at[0] + 1) % items.size(); b.text = items[at[0]][0]; Settings.new().set(key, items[at[0]][1])); return b
 
-func sheet(h: String) -> Control:   # a champion's page: who they are and what they do
-	var d: Dictionary = Heroes.DATA[h]; var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; var v := column(4); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(v)
-	var top := row(10); v.add_child(top); var says := column(7); says.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(says); top.add_child(Stage.new(h, 210, 190))
-	var nm := row(10); says.add_child(nm); nm.add_child(Icons.role_badge(d.role, 32)); nm.add_child(Look.label(d.name, 36, d.color.lightened(0.2), Look.title_font)); var line := Look.label("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD); line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(line)
-	var ab := Look.label(d.about, 17, Look.CREAM); ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(ab)
-	if d.has("passive"): var p := Look.label(d.passive, 17, Look.DIM); p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(p)
+func sheet(h: String) -> Control:   # a champion's page: who they are, large, and what they do
+	var d: Dictionary = Heroes.DATA[h]; var v := column(6)
+	var nm := row(12); nm.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(nm); nm.add_child(Icons.role_badge(d.role, 38)); nm.add_child(Look.label(d.name, 44, d.color.lightened(0.25), Look.title_font))
+	var says := func(t: String, size: int, col: Color) -> Label: var l := Look.label(t, size, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return l
+	v.add_child(says.call("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD)); v.add_child(says.call(d.about, 17, Look.CREAM))
+	var show_ := Control.new(); show_.size_flags_vertical = Control.SIZE_EXPAND_FILL; show_.custom_minimum_size.y = 260; v.add_child(show_)
+	var halo := TextureRect.new(); var gr := GradientTexture2D.new(); gr.gradient = Gradient.new(); gr.gradient.set_color(0, Color(d.color.lightened(0.1), 0.5)); gr.gradient.set_color(1, Color(d.color, 0.0)); gr.fill = GradientTexture2D.FILL_RADIAL; gr.fill_from = Vector2(0.5, 0.5); gr.fill_to = Vector2(1.0, 0.5); gr.width = 256; gr.height = 256
+	halo.texture = gr; halo.set_anchors_preset(Control.PRESET_FULL_RECT); halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; halo.mouse_filter = Control.MOUSE_FILTER_IGNORE; show_.add_child(halo)
+	var st := Stage.new(h, 600, 390); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
+	var bar := row(9); bar.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(bar); var box := Look.panel(16); box.custom_minimum_size.y = 128; v.add_child(box); var words := column(3); box.add_child(words); var on := [""]; var tiles := []
+	var tell := func(s: String):   # the ability under the mouse, in full
+		on[0] = s; for x in tiles: x.queue_redraw()
+		for x in words.get_children(): x.queue_free()
+		var a: Dictionary = d[s]; var hd := row(10); words.add_child(hd); hd.add_child(Look.label(a.name, 22, Look.CREAM, Look.bold)); hd.add_child(Look.label("[%s]" % Settings.key_name(s), 18, Look.GOLD, Look.bold))
+		var fa := Look.label(Heroes.facts(a), 16, Look.DIM); fa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; words.add_child(fa); var tx := Look.label(a.text, 17, Color(0.86, 0.86, 0.82)); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; words.add_child(tx)
 	for s in Body.SLOTS:
-		var a: Dictionary = d[s]; var r := row(14); v.add_child(r); var ic := Control.new(); ic.custom_minimum_size = Vector2(44, 44); ic.draw.connect(func(): Icons.tile(ic, h, s, Vector2(22, 24), 22)); r.add_child(ic)
-		var t := column(0); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(t); var hd := row(10); t.add_child(hd); hd.add_child(Look.label(a.name, 18, Look.CREAM, Look.bold)); hd.add_child(Look.label("[%s]" % Settings.key_name(s), 16, Look.GOLD, Look.bold)); var fa := Look.label(Heroes.facts(a), 14, Look.DIM); fa.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; fa.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hd.add_child(fa)
-		var tx := Look.label(a.text, 15, Color(0.82, 0.82, 0.78)); tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.add_child(tx)
-	return sc
+		var col := column(1); bar.add_child(col); var ic := Control.new(); ic.custom_minimum_size = Vector2(58, 60); ic.focus_mode = Control.FOCUS_ALL; tiles.append(ic); col.add_child(ic)
+		ic.draw.connect(func(): Icons.tile(ic, h, s, Vector2(29, 30), 27))
+		ic.draw.connect(func(): if on[0] == s: ic.draw_style_box(Look.box(Color(0, 0, 0, 0), Look.GOLD, 3), Rect2(-1, 0, 60, 60)))
+		ic.mouse_entered.connect(func(): tell.call(s); st.play(s)); ic.focus_entered.connect(func(): tell.call(s); st.play(s))
+		var ke := Look.label(Settings.key_name(s), 14, Look.DIM, Look.bold); ke.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; ke.mouse_filter = Control.MOUSE_FILTER_IGNORE; col.add_child(ke)
+	if d.has("passive"): v.add_child(says.call(d.passive, 16, Look.DIM))
+	tell.call("m1"); return v
 
 const HOW := [
 	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],

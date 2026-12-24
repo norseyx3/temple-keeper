@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.36.0 (2026-12-24 10:00 UTC): Face to face
+- The page for choosing a champion is new: they stand large on a plinth in their own light, their abilities are in a row, and pointing at one tells you about it and shows them doing it.
+- Champions have real eyes, in their own colour, instead of two dark dots.
+- Ability icons are smooth, on tiles with round corners.
+- Bars, portraits, plates and the score table in a match have round corners to match.
+- Letters in titles no longer run into each other.
+- Faces are better lit in portraits.
+
 ## v0.35.0 (2026-12-24 09:38 UTC): Wings, petals and suns
 - Thrown things, summoned birds and bats, heals and bursts have real shapes instead of small blocks: wings with feathers or skin, petals, leaves, flames, blades, coins, stars, hearts, suns and moons.
 - Many ultimates rebuilt from them: Persephone's meadow, Khione's pines, Caer's swans, Itzpapalotl's knife wings, Horus's sun and moon, Lilith's moon, Poseidon's jets, Xochipilli's flower war and others.

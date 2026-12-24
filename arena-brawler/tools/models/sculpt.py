@@ -2,7 +2,7 @@
 # the grit is taken out of the paint, and soft shade and light are baked into the vertex colours.
 # Nodes, joints and clips stay exactly as they were, so nothing that poses a model has to know.
 # Run: python3 sculpt.py OUT_DIR model.glb [...]      (reads box models, never writes over its input)
-import json,struct,sys,os,io,math
+import json,struct,sys,os,io,math,re
 from collections import defaultdict
 import numpy as np
 from PIL import Image
@@ -92,6 +92,52 @@ def shade(P,N,tri,far):   # how much of the sky each point sees past the model's
         d=x*a+y*b+N*c;h=np.cross(d[:,None],e2[None]);k=(h*e1).sum(-1);ok=abs(k)>1e-9;k=np.where(ok,k,1);s=O[:,None]-A[None];u=(s*h).sum(-1)/k;q=np.cross(s,e1[None]);v=(q*d[:,None]).sum(-1)/k;z=(q*e2).sum(-1)/k
         z=np.where(ok&(u>=0)&(v>=0)&(u+v<=1)&(z>0)&(z<far),z,far).min(1);dark+=1-z/far
     return 1-dark/len(RAYS)
+SOFT="persephone hyacinthus xochipilli tuer_shen caer_ibormeith khione sequana calliope pythia chang_e siren geshtinanna morana patroclus freya ishtar khepri quetzalcoatl".split()   # who looks at you kindly; everybody else has a stern lid
+STRIP=8           # rows added under the paint for the eyes: dark, white, spark, iris, pupil
+def irises():     # each champion's own colour, for their eyes
+    t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();o={}
+    for m in re.finditer(r'^\t"(\w+)": \{.*?"color": Color\(([^)]*)\)',t,re.M|re.S):
+        q=m[2]
+        if m[1] in o:continue
+        c=[int(q.strip('"#')[k:k+2],16)/255 for k in(0,2,4)] if '"' in q else [float(x) for x in q.split(",")[:3]]
+        o[m[1]]=np.array(c)
+    return o
+def eyes(P,uvs,F0,V,im):   # the two dark dots painted on a head: painted over, and given back as round eyes that follow the face
+    w,h=im.size;a=np.array(im.convert("RGB")).astype(int);best=None
+    for f,u in F0:
+        q=np.array([P[k] for k in f]);n=np.cross(q[1]-q[0],q[2]-q[1])
+        if n[2]>-.9*np.linalg.norm(n) or len(f)!=4:continue
+        t=np.array(u)*[w,h];lo=t.min(0).round().astype(int);hi=t.max(0).round().astype(int);g=a[lo[1]:hi[1],lo[0]:hi[0]].mean(-1)
+        if g.size<6:continue
+        d=g<np.median(g)-45;d[d.all(1)]=False;cols=np.where(d.any(0))[0]
+        if len(cols)!=2 or cols[1]-cols[0]<2 or (d[:,cols[0]]!=d[:,cols[1]]).any():continue
+        r=np.where(d[:,cols[0]])[0]
+        if len(r)<=2:best=(q,t,lo,g.shape,cols,r)
+    if best is None:return None
+    q,t,lo,(gh,gw),cols,r=best;x0=q[:,0].min();x1=q[:,0].max();y0=q[:,1].min();y1=q[:,1].max()
+    flip=(t[np.argmin(q[:,0]),0]>t[np.argmax(q[:,0]),0]);px=(x1-x0)/gw;py=(y1-y0)/gh;at=[]
+    for c in cols:
+        side=c-1 if c==cols[0] else c+1
+        if not 0<=side<gw:side=c+1 if c==cols[0] else c-1
+        for k in r:im.putpixel((int(lo[0]+c),int(lo[1]+k)),im.getpixel((int(lo[0]+side),int(lo[1]+k))))
+        x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
+    return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
+MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115)}   # a face laid over the head hides the painted dots: where the eyes go on it
+def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangles of both eyes, layer over layer
+    P=[];N=[];T=[];I=[];mid=sum(x for x,_ in at)/2
+    def z(x,y):
+        d=((front[:,:2]-[x,y])**2).sum(1);k=np.argsort(d)[:5];w=1/(d[k]+1e-8);return (front[k,2]*w).sum()/w.sum()
+    for x,y in at:
+        s=1 if x>mid else -1
+        for slot,wide,high,dx,dy,out in[((0,1.42,.98,0,.15,.0) if soft else (0,1.62,1.2,.05,.07,.0)),(1,1.36,1.0,0,-.03,.05),(3,1.1 if soft else .98,.92 if soft else .88,-.1,-.02,.1),(4,.62 if soft else .56,.6,-.1,-.02,.15),(2,.34,.24,.1,.2,.2)]:
+            cx=x+(dx if slot==2 else dx*s)*px;cy=y+dy*tall;b=len(P);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP));rings=[(0,1),(1,16)] if slot>1 else [(0,1),(.6,16),(1,16)]
+            for rr,n in rings:
+                for k in range(n):
+                    t=2*math.pi*k/16;vx=cx+math.cos(t)*rr*wide*px/2;vy=cy+math.sin(t)*rr*high*tall/2;P.append((vx,vy,z(vx,vy)-px*(.05+out+.1*(1-rr*rr))));N.append((math.cos(t)*rr*.45,math.sin(t)*rr*.45,-1));T.append(u)
+            for k in range(16):
+                I+=[b,b+1+(k+1)%16,b+1+k]
+                if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
+    N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
 def go(src,dst):
     j,B=read(src);par={}
     for i,n in enumerate(j["nodes"]):
@@ -100,16 +146,21 @@ def go(src,dst):
         o=np.zeros(3)
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
-    parts=[];tris=[];soup=[]
+    parts=[];tris=[];look={};raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=raw.size[1]*4
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int)
-        tris.append((P[I.reshape(-1,3)]+o));V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);S=firm(V,F);lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max()
+        tris.append((P[I.reshape(-1,3)]+o));V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);S=firm(V,F);lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max();box=(V,F)
         for _ in range(LEVELS if big>.3 else 2):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2
         parts.append((n["mesh"],o,V,F))
+        me=os.path.basename(src)[:-4]
+        if n.get("name")=="head_m":look[n["mesh"]]=eyes(box[0],None,box[1],V,raw)
+        if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
-    im=calm(Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])))
+    im=calm(raw);full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.62
+    for k,q in enumerate([(.07,.05,.09),(.97,.96,.94),(1,1,1),c,(.05,.04,.07)]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
+    im=full
     def add(a,ty,ct,mm=False):
         while len(new)%4:new.append(0)
         d=a.tobytes();views.append({"buffer":0,"byteOffset":len(new),"byteLength":len(d)});new.extend(d);x={"bufferView":len(views)-1,"componentType":ct,"count":len(a),"type":ty}
@@ -130,8 +181,11 @@ def go(src,dst):
                 if q not in key:key[q]=len(pi);pi.append(a);uv.append(t)
                 r.append(key[q])
             idx+=[r[0],r[1],r[2],r[0],r[2],r[3]]
-        big=len(pi)>65535;c=np.concatenate([np.clip(col,0,1),np.ones((len(V),1))],1)
-        j["meshes"][k]["primitives"][0].update(attributes={"POSITION":add(V[pi].astype("<f4"),"VEC3",5126,True),"NORMAL":add(N[pi].astype("<f4"),"VEC3",5126),"TEXCOORD_0":add(np.array(uv,"<f4"),"VEC2",5126),"COLOR_0":add((c[pi]*255).round().astype("u1"),"VEC4",5121)},indices=add(np.array(idx,"<u4" if big else "<u2")[:,None],"SCALAR",5125 if big else 5123))
+        PP=V[pi];NN=N[pi];CC=np.concatenate([np.clip(col,0,1),np.ones((len(V),1))],1)[pi];uv=[(a,b*H/(H+STRIP)) for a,b in uv]
+        if look.get(k):
+            p2,n2,t2,i2=lids(*look[k],H,os.path.basename(src)[:-4] in SOFT);idx+=[x+len(PP) for x in i2];PP=np.concatenate([PP,p2]);NN=np.concatenate([NN,n2]);uv+=t2;CC=np.concatenate([CC,np.ones((len(p2),4))])
+        big=len(PP)>65535
+        j["meshes"][k]["primitives"][0].update(attributes={"POSITION":add(PP.astype("<f4"),"VEC3",5126,True),"NORMAL":add(NN.astype("<f4"),"VEC3",5126),"TEXCOORD_0":add(np.array(uv,"<f4"),"VEC2",5126),"COLOR_0":add((CC*255).round().astype("u1"),"VEC4",5121)},indices=add(np.array(idx,"<u4" if big else "<u2")[:,None],"SCALAR",5125 if big else 5123))
     seen={}
     def keep(i):
         if i not in seen:
