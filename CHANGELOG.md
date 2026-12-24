@@ -3,6 +3,10 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.340: Roster wages (iteration)
+- **Roster wages:** the Roster has a Wage column, and its title shows the total ("7 followers, for now. Wages 245 a payday"), so it's easy to see who's eating your gold.
+- The Roster sits lower, so on-screen messages no longer cover its title. A low mood shows red again even when it matches the kill count (a small display bug).
+
 ## v0.4.339: End stats wording (iteration)
 - End screen wording: "Zeus never fell", "Zeus fell once" or "Zeus fell 3 times". v0.4.338 had read "Zeus fell never".
 

@@ -1732,13 +1732,17 @@ func toggle_roster() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "Roster"
 	var vs := get_viewport().get_visible_rect().size
-	panel.position = Vector2(SidePanel.WIDTH + 20, 60)
-	panel.custom_minimum_size = Vector2(minf(620, vs.x - SidePanel.WIDTH - 40), minf(560, vs.y - 120))
+	panel.position = Vector2(SidePanel.WIDTH + 20, 130)   # below the on-screen messages (v0.4.340)
+	panel.custom_minimum_size = Vector2(minf(620, vs.x - SidePanel.WIDTH - 40), minf(560, vs.y - 190))
 	_roster.add_child(panel)
 	var v := VBoxContainer.new()
 	panel.add_child(v)
 	var title := Label.new()
-	title.text = "Roster  (%d followers, for now)" % followers.filter(func(f): return is_instance_valid(f)).size()
+	var alive: Array = followers.filter(func(f): return is_instance_valid(f) and not f.dead)
+	var bill := 0
+	for f in alive:
+		bill += f.wage()
+	title.text = "Roster  (%d followers, for now. Wages %d a payday)" % [alive.size(), bill]
 	title.add_theme_font_size_override("font_size", 20)
 	UiArt.titled(title)
 	v.add_child(title)
@@ -1747,11 +1751,11 @@ func toggle_roster() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(scroll)
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 16)
 	scroll.add_child(grid)
-	for h in ["Follower", "Level", "Kills", "Mood"]:
+	for h in ["Follower", "Level", "Kills", "Mood", "Wage"]:
 		var hl := Label.new()
 		hl.text = h
 		hl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
@@ -1769,10 +1773,11 @@ func toggle_roster() -> void:
 			if is_instance_valid(f):
 				rig.position = Vector3(f.position.x, 0, f.position.z))
 		grid.add_child(nb)
-		for t in [str(f.level) + (" (Hero)" if f.hero_name != "" else ""), str(f.kills), str(int(f.mood))]:
+		var cols := [str(f.level) + (" (Hero)" if f.hero_name != "" else ""), str(f.kills), str(int(f.mood)), str(f.wage())]
+		for ci in cols.size():
 			var l := Label.new()
-			l.text = t
-			if t == str(int(f.mood)) and f.mood < Config.NEED_ANGRY_MOOD:
+			l.text = cols[ci]
+			if ci == 2 and f.mood < Config.NEED_ANGRY_MOOD:
 				l.add_theme_color_override("font_color", Color(1.0, 0.45, 0.35))
 			grid.add_child(l)
 	var close := Button.new()
