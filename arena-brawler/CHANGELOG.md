@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.65.0 (2026-12-24 19:59 UTC): One by one
+- Ne Zha has hips and red trousers. There used to be a gap between his belt and his legs.
+- Eitri's arms sit on his shoulders, Medusa's snakes are smooth and banded, and Skadi's braid hangs beside her face instead of over an eye.
+- Patroclus has brown hair, so it no longer blends into his skin.
+
 ## v0.64.0 (2026-12-24 19:40 UTC): Small smiles
 - Champions have one small, simple mouth. Before, a wide blurry mouth was painted almost ear to ear with a second one drawn on top.
 - Noses are small buttons, and no longer push the lower face out like a muzzle.

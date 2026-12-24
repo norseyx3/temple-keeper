@@ -36,6 +36,7 @@ def noise(x,s=0.):
     i=np.floor(x);f=x-i;f=f*f*(3-2*f);return hsh(i,s)*(1-f)+hsh(i+1,s)*f
 def step(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+DYE={("patroclus","hair"):np.array([.5,.4,.36]),("patroclus","curl"):np.array([.5,.4,.36])}   # colours that were too close to the skin
 def tone(c,s):   # darker leans to violet, lighter to warm
     s=s[...,None];d=np.clip(-s,0,1);l=np.clip(s,0,1);g=c@np.array([.3,.59,.11]);rich=np.clip(g[...,None]+(c-g[...,None])*1.18,0,1)
     lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None])+np.clip(1-g*3.4,0,1)[...,None]*(np.array([.09,.1,.16])+c*.8);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))
@@ -100,7 +101,11 @@ class Part:
             front=(q[:,2]<-.3);x=(P[:,0]-s.c[0])/s.h[0];pec=np.exp(-((np.abs(x)-.42)/.34)**2-((t-.68)/.17)**2);P[:,2]-=front*.55*pec*min(1,s.h[2]/2);P[:,2]+=front*.22*np.exp(-(x/.09)**2)*step(.1,.3,t)
         return P/16
     def paint(s,C,P,n,edge,ink,body,wide=False):   # C the old colours, P where on the part (old pixels), n which way the side looks, edge how far to the box's own edge, ink how near another colour is
-        C0=C.copy();t=s.along(P);q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
+        C=C*DYE.get((body.get('me'),s.name.split('_')[0]),1.);t=s.along(P)
+        if body.get("me")=="ne_zha" and (s.name=="torso" or s.name.startswith("leg_")):   # red trousers down to the knee
+            C[(t<.55) if s.name=="torso" else (t>.42)]=np.array([.74,.1,.12])
+        C0=C.copy()
+        q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
         gold=(C[...,0]>.52)&(C[...,0]>=C[...,1])&(C[...,1]>.7*C[...,0])&(C[...,2]<.62*C[...,0])
         skin=np.abs(C-body["skin"]).max(-1)<.13 if body.get("skin") is not None else np.zeros(C.shape[:2],bool)
         blot=noise(P[...,0]*.35+P[...,1]*.22,s.seed)*.5+noise(P[...,1]*.4-P[...,2]*.3,s.seed+4)*.5-.5;v+=blot*.16      # a brush, not a spray can
@@ -116,6 +121,8 @@ class Part:
             if s.flat or s.r<2:v=np.where(rib,.42,v)
         elif k=="wood":
             a=s.round_(P);x=a*2.3+1.1*noise(t*s.long*.5,s.seed+2);v+=-.42*step(.62,.9,noise(x,s.seed+5))+.2*step(.7,.95,noise(x+7,s.seed+6))-.12*(1-t)
+        elif k=="scale" and s.name.startswith("snake"):   # too thin for scales: soft bands and a pale belly
+            v+=-.3*step(.55,.9,np.sin(t*s.long*2.2))+.22*step(.2,.9,-n[1]*.5-n[2]*.5)
         elif k=="scale" and big:
             a=s.round_(P)*.85;y=t*s.long*.9;r=np.floor(y);x=a+.5*np.mod(r,2);x=x-np.floor(x)-.5;f=y-r;d=np.sqrt((x*1.7)**2+(f-.0)**2);v+=-.45*step(.78,.95,d)+.28*step(.45,.7,d)*step(.8,.72,d)
         elif k=="flame":v+=.55*step(.75,.1,t)*step(.95,.3,np.abs(q[...,0]))-.3*step(.5,1.,t)+.15*np.sin(s.round_(P)*2.+t*5)

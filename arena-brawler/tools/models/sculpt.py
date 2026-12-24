@@ -203,6 +203,13 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
+def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
+    V=[np.array(v,float)*16 for v in V]
+    if me=="ne_zha" and name=="torso":   # hips, down to the legs
+        lo=min(v[1] for v in V);V=[v-[0,2.1*(v[1]<lo+.3),0] for v in V]
+    if me=="skadi" and name=="braid":V=[v+[1.0,0,.2] for v in V]   # beside the face, not over an eye
+    return [v/16 for v in V]
+INWARD={"eitri":.84}   # arms that hang too far from a round body
 STRIP=8           # rows added under the paint for the eyes: dark, white, spark, iris, pupil
 def irises():     # each champion's own colour, for their eyes
     t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();o={}
@@ -304,14 +311,14 @@ def go(src,dst):
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
     parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=SHEET
-    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM,"hem":paint.hem(lands().get(me,"")),"build":.62 if me in LIGHT else .8 if me in LEAN else 1.}
+    me=os.path.basename(src)[:-4];boxes=[];body={"me":me,"soft":me in SOFT,"slim":me in SLIM,"hem":paint.hem(lands().get(me,"")),"build":.62 if me in LIGHT else .8 if me in LEAN else 1.}
     for n in j["nodes"]:
-        if n.get("name") in("arm_right","arm_left") and body["build"]<1:t=list(n["translation"]);t[0]*=.88 if body["build"]<.7 else .94;n["translation"]=t
+        if n.get("name") in("arm_right","arm_left"):t=list(n["translation"]);t[0]*=INWARD.get(me,.88 if body["build"]<.7 else .94 if body["build"]<1 else 1);n["translation"]=t
         if n.get("name")=="weapon" and me in BARE:
             for c in n.get("children",[]):j["nodes"][c].pop("mesh",None)
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
-        o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
+        o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I);V=mend(me,n.get("name","")[:-2],V)
         faces.update(sides(F,raw.size));boxes.append((n,o,V,F,paint.Part(j["meshes"][n["mesh"]]["name"],V,len(boxes)*1.7,me)))
     def dye(names,front=False):   # the colour most of the named part has
         for n,o,V,F,pt in boxes:
