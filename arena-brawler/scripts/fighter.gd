@@ -14,7 +14,8 @@ var fire_cd := 0.0
 var reloading := 0.0
 var draw := 0.0
 var vars := {}
-var height := 0.0
+var height := 0.0                # above y = 0: the ground here, and any leap
+var ground_y := 0.0
 var shown := {}
 var marks: Node3D                # the ring at their feet
 var tell: MeshInstance3D         # the shape of a blow a foe is winding up
@@ -50,7 +51,7 @@ func _tell() -> void:
 			m.set_shader_parameter("half", deg_to_rad(maxf(a.get("cone", 0.0), 8.0)) * 0.5); m.set_shader_parameter("lane", w / far if a.kind == "dash" else 0.0)
 	if not on: return
 	var k: float = 1.0 - b.cast.t / b.cast.all; var y := yaw_of(b.face) if a.kind != "nova" else -Form.turned(a, b.face).angle()
-	body_of.rotation.y = y; body_of.position.y = 0.05 - height; Volume.rise(body_of, 0.25 + 0.85 * k); tell.position.y = 0.05 - height; tell.rotation.y = y
+	body_of.rotation.y = y; body_of.position.y = 0.05 + ground_y - height; Volume.rise(body_of, 0.25 + 0.85 * k); tell.position.y = 0.05 - height; tell.rotation.y = y
 	((ground if ground else tell).material_override as ShaderMaterial).set_shader_parameter("prog", k)
 	if ground: ground.rotation.y = y; ground.position.y = 0.05 - height
 
@@ -66,8 +67,10 @@ func follow(k: float, dt: float) -> void:
 	var up := 0.0
 	if b.move.get("kind", "") == "leap": up = sin(clampf(b.move.t / b.move.all, 0, 1) * PI) * 2.4
 	elif b.has("shove"): up = sin(clampf(b.st.shove.t / b.st.shove.all, 0, 1) * PI) * minf(1.2, Vector2(b.st.shove.at).length() * 0.12)   # thrown, not slid
-	height = lerpf(height, up, 1.0 - exp(-dt * 26.0))
-	position = Vector3(p.x, height, p.y); grounded = height < 0.25
+	var g: float = view.sim.map.height(p)
+	if b.move.get("kind", "") == "leap": g = lerpf(view.sim.map.height(b.move.from), view.sim.map.height(b.move.to), clampf(b.move.t / b.move.all, 0, 1))
+	ground_y = lerpf(ground_y, g, 1.0 - exp(-dt * 18.0)); height = lerpf(height, ground_y + up, 1.0 - exp(-dt * 26.0))
+	position = Vector3(p.x, height, p.y); grounded = height - ground_y < 0.25
 	marks.position.y = 0.06 - height; _tell()
 	cmd.yaw = yaw_of(b.face)
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO

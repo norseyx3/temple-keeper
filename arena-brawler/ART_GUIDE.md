@@ -208,6 +208,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Steps of Olympus | `gate_marble`, `room_statue_fill` at the rim | `zeus_floor` in the middle, `room_dormitory` where you start | `zeus_wall_side`, `zeus_wall_top` |
 | Ball Court of Xibalba | `room_prison_fill`, `rock_top_3` | `room_treasury`, `room_barracks_fill` | `orichalcum_side`, `orichalcum_top` |
 | Asphodel Ford | `room_grove_fill`, `dirt`, `dirt_2` | `room_shrine`, `room_grove` | `rock_side`, `rock_top` |
+| Terraces of Kunlun | `rock_top_3`, `dirt_2`, high ground `room_statue_fill`, steps `gate_marble` | `room_shrine`, `room_dormitory` | `rock_side`, `rock_top` |
 | Around them | `dirt`, `bedrock_top`, `dirt_3` | `poseidon_floor` under water | `rock_side`, `bedrock_side`, `rock_side_2` |
 
 **The game quiets these tiles during a match:** less contrast, less colour and darker, so champions stand out. Your files are not changed. To see a tile exactly as drawn, turn off **Calm arena colours** in Options.
@@ -274,7 +275,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 ## Music
 
-`art/music/<name>.ogg`. Loops forever, so the end must run into the start. Stereo. `title.ogg` plays in menus; `olympus.ogg`, `xibalba.ogg` and `asphodel.ogg` in the arena of that name; `overtime.ogg` when the arena closes in, so make that one fast.
+`art/music/<name>.ogg`. Loops forever, so the end must run into the start. Stereo. `title.ogg` plays in menus; `olympus.ogg`, `xibalba.ogg` and `asphodel.ogg` in the arena of that name (Kunlun borrows `asphodel.ogg`); `overtime.ogg` when the arena closes in, so make that one fast.
 
 ## Style
 

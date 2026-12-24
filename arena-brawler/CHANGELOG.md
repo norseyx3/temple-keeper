@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.7.0 (2026-12-24 00:07 UTC): High ground
+- A fourth arena, the Terraces of Kunlun: two raised terraces above a low middle, with a healing cup on each.
+- High ground: feet climb by the steps, leaps and blinks land up there directly, and anyone can drop off the edge. A ledge stops a dash.
+- From the terraces, shots fly over the low walls.
+- Rings, danger marks and shapes on the ground follow the steps and ledges.
+- Bots find the steps, drop off edges, and go up for the healing cups.
+- Balance: 256 more bot matches since the last release. Hephaestus, Medusa, Hun Batz, Xochipilli and Ah Puch a little weaker; Hyacinthus, Khepri, Atalanta, Ra, Zeus and Camazotz a little stronger.
+
 ## v0.6.0 (2026-12-23 23:46 UTC): Abilities in three dimensions
 - Area abilities stand up from the ground: bubbles, low walls, tall columns and wedges, all faint and see-through in their side's colour. Foes' walls have a toothed top, friends' are smooth.
 - New shapes instead of circles: Sun Wukong's pillar topples in a lane, Hephaestus cracks a line of fire, Charon's river and Set's wall of thunder run across your path, Persephone's ice and Polyphemus' cracks are crosses, Thoth's seal and Arachne's tapestry are squares, and Pythia's serpent is a ring with a safe middle.

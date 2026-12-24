@@ -60,6 +60,19 @@ func _init() -> void:
 		for k in 12: s.step()
 		ok((x.hp < x.max_hp) == tall and x.move.get("kind", "") == "leap", "only tall storms reach leapers, and they do not stop them")
 	for h in Heroes.ORDER: var fb := Body.new(); fb.setup(h); for sl in Body.SLOTS: ok(Form.of(fb.abil[sl].n).name == fb.abil[sl].name, "ability numbers")
+	# high ground
+	var m := MapData.new("kunlun"); var foot := Vector2(0, -3); for k in 90: foot = m.slide(foot + Vector2(0, -0.09), 0.45, m.height(foot))
+	ok(m.height(foot) == 0.0, "feet cannot climb a ledge"); foot = Vector2(0, -6); for k in 60: foot = m.slide(foot + Vector2(0, 0.09), 0.45, m.height(foot))
+	ok(m.height(foot) == 0.0 and foot.y > -4.0, "but can drop off one")
+	for from in [Vector2(-14, 0), Vector2(14, 0), Vector2.ZERO, Vector2(3, -6)]:
+		for c in m.cups:
+			var q: Vector2 = from; var n := 0
+			while q.distance_to(c) > 0.8 and n < 600: q = m.slide(q + m.toward(q, c).normalized() * 0.09, 0.45, m.height(q)); n += 1
+			ok(n < 600, "bots find the steps from %s to %s" % [from, c])
+	s = Sim.new("kunlun", 3); s.practice = true; s.use_boons = false; s.add("raijin", 0); s.add("zeus", 1); s.begin(); s.state = Sim.FIGHT; var wl := Vector2(-6, -2)
+	for up in [false, true]:
+		s.shots.clear(); var sh := s.shot(s.bodies[1], {"range": 9.0, "speed": 20.0, "rad": 0.2, "dmg": 1.0}, Vector2.DOWN, wl + Vector2(0, -2.5)); sh.high = up; for k in 20: s.step()
+		ok(s.shots.has(sh) == up, "a shot from high ground clears a low wall")
 	# recovery cap, boons
 	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
 	for h in Heroes.ORDER:

@@ -10,6 +10,8 @@ const THEMES := {
 		"crowd": [Color(0.75, 0.7, 0.58), Color(0.3, 0.5, 0.42), Color(0.6, 0.28, 0.25)]},
 	"asphodel": {"goal": 0.1, "floor": ["room_grove_fill", "dirt_2", "room_grove_fill", "dirt"], "mark": ["room_shrine"], "home": "room_grove", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_3", "sky": Color(0.26, 0.3, 0.4), "sun": Color(0.9, 0.94, 1.0), "amb": Color(0.78, 0.84, 1.0), "power": 1.35,
 		"crowd": [Color(0.62, 0.7, 0.78), Color(0.75, 0.78, 0.85), Color(0.5, 0.45, 0.65)]},
+	"kunlun": {"goal": 0.105, "floor": ["rock_top_3", "dirt_2", "rock_top_3"], "mark": ["room_shrine"], "high": ["room_statue_fill"], "steps": "gate_marble", "home": "room_dormitory", "side": "rock_side", "top": "rock_top", "edge": "rock_side_2", "ground": "dirt_2", "sky": Color(0.45, 0.6, 0.6), "sun": Color(1, 0.93, 0.8), "amb": Color(0.72, 0.85, 0.86), "power": 1.15,
+		"crowd": [Color(0.8, 0.4, 0.34), Color(0.4, 0.62, 0.52), Color(0.85, 0.75, 0.5)]},
 }
 var map: MapData
 var th: Dictionary
@@ -25,6 +27,8 @@ func build(m: MapData) -> void:
 		if ch == " ": continue
 		var p := map.pos(c, r)
 		if ch == "#": _box(p, 0.0, WALL, th.side, th.top)
+		elif ch in MapData.UP: _quad(th.high[0], p, MapData.HIGH); _ledge(c, r, p)
+		elif MapData.STEPS.has(ch): _steps(p, MapData.STEPS[ch])
 		elif ch == "~": _quad("poseidon_floor", p, -0.45); _banks(c, r, p)
 		else: _quad(_floor(c, r, ch), p, 0.0)
 		if ch == "o": _column(p)
@@ -32,7 +36,7 @@ func build(m: MapData) -> void:
 	for n in tools:
 		var st: SurfaceTool = tools[n]; st.generate_normals(); st.generate_tangents()
 		var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = mat(n); add_child(mi)
-		if Settings.calm: mi.material_override = calm(n, 0.38, 0.6, th.goal * (0.7 if n == th.edge else 2.0)) if n in [th.side, th.top, th.edge] else calm(n, 0.3, 0.55, th.goal)
+		if Settings.calm: mi.material_override = calm(n, 0.38, 0.6, th.goal * (0.7 if n == th.edge else 2.0)) if n in [th.side, th.top, th.edge] else calm(n, 0.3, 0.55, th.goal * (2.1 if n in th.get("high", []) else (1.6 if n == th.get("steps", "") else 1.0)))   # what is higher is lighter
 		elif th.has("tint") and not n in [th.side, th.top, th.edge]: mi.material_override = mat(n).duplicate(); mi.material_override.albedo_color = th.tint
 	tools.clear()
 	_water(); _ground(); _stands(); _light()
@@ -82,6 +86,24 @@ func _banks(c: int, r: int, p: Vector2) -> void:   # the sides of a channel face
 		if map.at(c + s[0].x, r + s[0].y) != "~":
 			var a: Vector2 = p + s[2] * T * 0.5; var b: Vector2 = p + s[1] * T * 0.5
 			_face(th.edge, Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(b.x, -0.5, b.y), Vector3(a.x, -0.5, a.y), 0.3)
+
+func _ledge(c: int, r: int, p: Vector2) -> void:   # the drop, with a pale lip so nobody misses it
+	for s in SIDES:
+		var o := map.at(c + s[0].x, r + s[0].y)
+		if o in MapData.UP: continue
+		_wall(th.side, p, s, 0.0, MapData.HIGH)
+		if MapData.STEPS.has(o) and MapData.STEPS[o] == -Vector2(s[0]): continue   # the steps arrive here
+		var along: Vector2 = (s[2] - s[1]) * 0.5; var lip := Fx.block(Vector3(absf(along.x) * T + 0.16, 0.1, absf(along.y) * T + 0.16), Color(0.4, 0.39, 0.34), Vector3(p.x + s[0].x * T * 0.5, MapData.HIGH + 0.01, p.y + s[0].y * T * 0.5)); add_child(lip)
+func _steps(p: Vector2, way: Vector2) -> void:
+	var n := 5; var h := T * 0.5; var side := way.orthogonal().abs() * h
+	for i in n:
+		var y := MapData.HIGH * (i + 0.5) / n; var a := p + way * (-h + T * i / n); var b := p + way * (-h + T * (i + 1) / n); var lo := (a - side).min(b - side); var hi := (a + side).max(b + side)
+		_face(th.steps, Vector3(lo.x, y, lo.y), Vector3(hi.x, y, lo.y), Vector3(hi.x, y, hi.y), Vector3(lo.x, y, hi.y), 0.4)
+		for s in SIDES: if Vector2(s[0]) == -way: var m := (a - way * -h); _wall(th.steps, m, s, y - MapData.HIGH / n, y)
+static func levels(m: MapData) -> Texture2D:   # the height of the ground as a picture, for marks that must lie on it
+	var k := 16; var im := Image.create(m.cols * k, m.rows * k, false, Image.FORMAT_RF)
+	for y in im.get_height(): for x in im.get_width(): im.set_pixel(x, y, Color(m.height((Vector2(x + 0.5, y + 0.5) / k - Vector2(m.cols, m.rows) * 0.5) * T) / MapData.HIGH, 0, 0))
+	return ImageTexture.create_from_image(im)
 
 func _column(p: Vector2) -> void:
 	var o := Art.prop("column")

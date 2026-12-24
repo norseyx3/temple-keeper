@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.6.0"
+const VERSION := "0.7.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -62,7 +62,7 @@ func title() -> void:
 
 func backdrop() -> void:   # bots fight behind the menu
 	if ground: return
-	var s := Sim.new(MapData.ALL.keys()[randi() % 3]); s.use_boons = false; brains = []
+	var s := Sim.new(MapData.ALL.keys().pick_random()); s.use_boons = false; brains = []
 	var bag := Heroes.ORDER.duplicate(); bag.shuffle()
 	for i in 6: brains.append(Brain.new(s.add(bag[i], i % 2), s, 2))
 	s.begin(); s.clock = 0.1; sim = s; me = -1; view = View.new(); add_child(view); view.setup(s, -1); ground = view; view.dist = 26.0
@@ -380,5 +380,6 @@ func _hints() -> void:
 	var b := sim.bodies[me]
 	if not b.alive: return
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
+	elif sim.map.steep and sim.round_n == 1 and sim.clock < 16.0: hud.hint = "High ground: climb the steps, leap up, or drop off the edge. Shots from up there fly over the low walls."
 	elif b.energy >= 100.0: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
 	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Strike the golden orb in the middle. Whoever hits it last mends their side."

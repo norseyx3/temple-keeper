@@ -95,9 +95,9 @@ func _walk() -> void:
 				for f in sim.friends(b): if f != b and f.pos.distance_to(b.pos) > 8.0: go += (f.pos - b.pos).normalized() * 0.7
 		elif sim.orb.hp > 0.0: go = map.toward(b.pos, sim.orb.pos)
 	walk = (go + out).limit_length(1.0)
-	if walk and map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8):   # slide along what is in the way
+	if walk and map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8, map.height(b.pos)):   # slide along what is in the way
 		for a in [0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
-			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8): walk = walk.rotated(a); break
+			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8, map.height(b.pos)): walk = walk.rotated(a); break
 
 func _away(v: Vector2) -> Vector2:   # backwards, but toward the middle rather than into a corner
 	var back := -v.normalized()

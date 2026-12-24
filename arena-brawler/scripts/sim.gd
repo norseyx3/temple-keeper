@@ -205,7 +205,7 @@ func _walk(b: Body, dt: float) -> void:
 		if v: b.face = v.normalized()
 	if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
 	b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
-	b.pos = map.slide(b.pos + b.vel * dt, b.r)
+	b.pos = map.slide(b.pos + b.vel * dt, b.r, map.height(b.pos))
 
 ## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
 func guess(b: Body, dt: float) -> void:
@@ -217,7 +217,7 @@ func guess(b: Body, dt: float) -> void:
 	var m := b.move
 	if m.kind == "dash":
 		var to: Vector2 = b.pos + m.dir * m.a.speed * dt; b.vel = m.dir * m.a.speed * 0.5; m.left -= m.a.speed * dt
-		if map.solid(to, b.r * 0.8): m.left = 0.0
+		if map.bars(to, b.r * 0.8, map.height(b.pos)): m.left = 0.0
 		else: b.pos = to
 		if m.left <= 0.0: b.move = {}; b.pos = map.spot(b.pos, b.r)
 	else:
@@ -257,8 +257,8 @@ func _apart() -> void:
 			var v := b.pos - a.pos; var gap := a.r + b.r - v.length()
 			if gap <= 0.0: continue
 			var n := v.normalized() if v.length() > 0.01 else Vector2.RIGHT
-			a.pos = map.slide(a.pos - n * gap * 0.5, a.r); b.pos = map.slide(b.pos + n * gap * 0.5, b.r)
-		if orb.hp > 0.0 and a.pos.distance_to(orb.pos) < a.r + 0.7 and not a.move: a.pos = map.slide(orb.pos + (a.pos - orb.pos).normalized() * (a.r + 0.7), a.r)
+			a.pos = map.slide(a.pos - n * gap * 0.5, a.r, map.height(a.pos)); b.pos = map.slide(b.pos + n * gap * 0.5, b.r, map.height(b.pos))
+		if orb.hp > 0.0 and a.pos.distance_to(orb.pos) < a.r + 0.7 and not a.move: a.pos = map.slide(orb.pos + (a.pos - orb.pos).normalized() * (a.r + 0.7), a.r, map.height(a.pos))
 
 # ------------------------------------------------------------------ hurting and healing
 func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Vector2.ZERO) -> void:
@@ -363,7 +363,7 @@ func shove(t: Body, by: Vector2) -> void:   # carry someone this far in a third 
 func shot(b: Body, a: Dictionary, dir: Vector2, from := Vector2.INF, target := -1) -> Dictionary:
 	var s := {"id": next_id, "team": b.team, "by": b.id, "pos": from if from != Vector2.INF else b.pos + dir * 0.5, "was": b.pos, "dir": dir, "a": a, "rad": a.get("rad", 0.3), "left": a.get("range", 9.0), "mul": 1.0,
 		"hit": [], "bounce": a.get("bounce", 0), "home": false, "target": target, "orb": false, "look": a.get("look", "orb")}
-	s.was = s.pos; next_id += 1; shots.append(s); return s
+	s.was = s.pos; s["high"] = map.height(b.pos) > 0.5; next_id += 1; shots.append(s); return s
 
 func _shots(dt: float) -> void:
 	var i := 0
@@ -390,10 +390,10 @@ func _fly(s: Dictionary, dt: float) -> bool:
 		if best: s.dir = s.dir.slerp((best.pos - s.pos).normalized(), minf(1.0, dt * a.homing)).normalized()
 	var to: Vector2 = s.pos + s.dir * v
 	if not a.get("ghostly", false) and not s.home and s.target < 0:
-		if map.solid(to, minf(s.rad, 0.25)):
+		if map.solid(to, minf(s.rad, 0.25), s.high):
 			if s.bounce > 0:
 				s.bounce -= 1; s.mul *= 1.4; s.hit.clear(); snd("discus", s.pos)
-				var nx := map.solid(Vector2(to.x, s.pos.y), 0.2); var ny := map.solid(Vector2(s.pos.x, to.y), 0.2)
+				var nx := map.solid(Vector2(to.x, s.pos.y), 0.2, s.high); var ny := map.solid(Vector2(s.pos.x, to.y), 0.2, s.high)
 				if nx or not ny: s.dir.x = -s.dir.x
 				if ny or not nx: s.dir.y = -s.dir.y
 				to = s.pos + s.dir * v
@@ -463,7 +463,7 @@ func _zone(z: Dictionary, dt: float) -> bool:
 				say("petals", z.pos, src.d.color); snd("bloom", z.pos); touch(src, t, a, (t.pos - z.pos).normalized()); return false
 		return true
 	if a.has("suck"):
-		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r)
+		for t in bodies: if t.alive and t.team != z.team and not t.untouchable() and not t.has("steady") and t.pos.distance_to(z.pos) < z.rad: t.pos = map.slide(t.pos + (z.pos - t.pos).limit_length(1.0) * a.suck * dt, t.r, map.height(t.pos))
 	z.tick -= dt
 	if z.tick > 0.0: return true
 	z.tick += a.get("every", 0.5)
