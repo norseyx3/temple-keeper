@@ -41,7 +41,7 @@ static func button(text: String, act: Callable, size := 22, wide := 0) -> Button
 	b.add_theme_font_override("font", bold); b.add_theme_font_size_override("font_size", size)
 	style(b)
 	b.pressed.connect(func(): Sfx.ui("click"); act.call())
-	b.mouse_entered.connect(_lift.bind(b, 1.04)); b.mouse_exited.connect(_lift.bind(b, 1.0)); b.button_down.connect(_lift.bind(b, 0.97)); b.button_up.connect(_lift.bind(b, 1.0))
+	b.mouse_entered.connect(func(): _lift(b, 1.04); if not b.disabled: Sfx.ui("hover", -10.0)); b.mouse_exited.connect(_lift.bind(b, 1.0)); b.button_down.connect(_lift.bind(b, 0.97)); b.button_up.connect(_lift.bind(b, 1.0))
 	return b
 static func _lift(b: Button, to: float) -> void:   # a button comes up to meet the cursor and gives when it is pressed
 	if not b.is_inside_tree() or b.disabled: return

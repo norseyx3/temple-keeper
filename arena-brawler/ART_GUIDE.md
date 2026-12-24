@@ -351,7 +351,9 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 - **Heard most, so best to replace first:** `tick`, `heal`, `kill`, `death`, `click`, and the `m1` and `swing` sounds of your favourite champion
 - **Impacts, by weapon:** `hit_spear`, `hit_blunt`, `hit_staff`, `hit_blade`, `hit_knife`, `hit_claw`, `hit_zap`, `hit_fire`, `hit_water`, `hit_arrow`, `hit_bite`, `hit_glass`, `hit_petal`, `hit_bone`, `hit_silk`, `hit_note`, `hit_ring`, `hit_light`, `hit_stone`, `hit_ink`. Heavy blows play the same sound deeper
-- **The match:** `horn`, `altar_good` and `altar_bad` (who took the orb), `win`, `lose`
+- **The match:** `count` (3, 2, 1), `fight`, `horn` (the arena closes), `altar_good` and `altar_bad` (who took the orb), `win`, `lose`
+- **The stands:** `crowd_bed` (a murmur that must end where it begins), `crowd_cheer`, `crowd_gasp`, `crowd_roar`
+- **Menus:** `hover`, `click`, `tick`
 - **Raijin:** `raijin_m2`, `raijin_space`, `raijin_space_land`, `raijin_q`, `raijin_e`, `raijin_r`, `raijin_ex1`, `raijin_ex2`, `raijin_ex2_land`, `raijin_f`, `swing_raijin`, `swing_raijin_end`, `ult_raijin`
 - **Xochipilli:** `xochipilli_m2`, `xochipilli_space`, `xochipilli_q`, `xochipilli_e`, `xochipilli_r`, `xochipilli_ex1`, `xochipilli_ex2`, `xochipilli_ex2_land`, `swing_xochipilli`, `swing_xochipilli_end`, `ult_xochipilli`
 - **Sun Wukong:** `wukong_m2`, `wukong_space`, `wukong_space_land`, `wukong_q`, `wukong_e`, `stone`, `wukong_r`, `wukong_ex1`, `wukong_ex2`, `wukong_ex2_land`, `wukong_f`, `swing_wukong`, `swing_wukong_end`, `ult_wukong`

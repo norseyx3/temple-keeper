@@ -37,9 +37,11 @@ var life := {}                   # id -> health as last seen
 var still := false               # tests hold the camera
 
 const GOBLET := [[0.24, 0.0], [0.24, 0.05], [0.1, 0.11], [0.065, 0.2], [0.065, 0.32], [0.2, 0.42], [0.31, 0.58], [0.34, 0.78], [0.29, 0.78], [0.28, 0.6]]   # a cup of ambrosia, seen from the side
+var murmur: AudioStreamPlayer   # the stands, louder while they cheer
 func setup(s: Sim, who: int) -> void:
 	sim = s; me = who
 	arena = ArenaView.new(); add_child(arena); arena.build(sim.map)
+	if me >= 0 or who >= 0: murmur = Sfx.crowd(self, "bed", -40.0)
 	cam = Camera3D.new(); cam.fov = 38.0; cam.far = 120.0; add_child(cam); cam.make_current()
 	var ear := AudioListener3D.new(); add_child(ear); ear.make_current(); ear.name = "Ear"
 	for b in sim.bodies:
@@ -111,6 +113,7 @@ func _camera(dt: float, snap := false) -> void:
 	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
 
 func _process(dt: float) -> void:
+	if murmur: murmur.volume_db = lerpf(murmur.volume_db, linear_to_db(maxf(Sfx.vol, 0.001)) - (21.0 - 7.0 * minf(1.0, arena.cheer)) - (60.0 if not Settings.crowd else 0.0), minf(1.0, dt * 2.5))
 	if sim == null: return
 	var k := Engine.get_physics_interpolation_fraction() if not get_tree().paused else 1.0
 	for f in men: f.follow(k, dt)
@@ -296,6 +299,7 @@ func hear(events: Array) -> void:
 				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Gait.farewell(self, v3(b.pos, 0.0), b)
 				last_at = v3(b.pos) if sees(b) else Vector3.INF
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
+				if me >= 0: Sfx.crowd(self, "gasp" if kin(b.team) else "cheer", -11.0)
 				if e[2] == me: Sfx.ui("kill")
 			"reborn":
 				var b := sim.bodies[e[1]]; if sees(b): Fx.petals(self, v3(b.pos, 0.4), Color(1, 0.6, 0.7), 40, 5.0); Fx.ring(self, v3(b.pos, 0.1), 2.0, Color(0.6, 1, 0.5)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), Color(0.8, 1, 0.6), 0.4, 0.5)
@@ -306,11 +310,11 @@ func hear(events: Array) -> void:
 			"round": _clear(); arrivals = true; if hud: hud.round_start(e[1])
 			"count":
 				if arrivals: arrivals = false; for f in men: _arrive(f)
-				Sfx.ui("tick" if e[1] else "horn"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
+				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":
-				arena.cheer = 3.0
+				arena.cheer = 3.0; if me >= 0: Sfx.crowd(self, "roar" if e[1] >= 0 and kin(e[1]) else "cheer", -8.0)
 				if me >= 0 and last_at.is_finite(): last_ms = Time.get_ticks_msec(); slowed = Net.role == Net.OFF   # alone, time itself slows for a moment
 				var glad := create_tween(); glad.tween_interval(0.55); glad.tween_callback(func(): for f in men: if f.b.alive and f.b.team == e[1]: f.model.show_off())
 				if hud: hud.won(e[1])

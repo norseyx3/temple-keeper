@@ -160,14 +160,57 @@ def ult(h, r):   # a deep breath, the champion's theme, and a last note that sta
         if end: x.append(late(.55 * note(r, h, s, d, .5), .08 + i * beat))
     return pad(*x)
 
+# ---- what belongs to nobody: the match, the menus and the stands
+def notes(play, r, seq, d=.6): return pad(*[late(play(r, f, dd if dd else d), at) for f, at, dd in seq])   # (pitch, when, how long or 0)
+def crowd(r, d, many, lo, hi, vowels, bend=0.0, spread=0.0):   # many throats, each with its own pitch, moment and vowel
+    x = np.zeros(int(R * d))
+    for _ in range(many):
+        dd = min(d, r.uniform(.35, 1.0) * (d if spread == 0 else .5)); a = int(r.uniform(0, max(.01, spread * (d - dd) + .12)) * R); t = T(dd); f = r.uniform(lo, hi); u = t / dd
+        v = saw(np.cumsum(1 + bend * u + .02 * np.sin(2 * np.pi * r.uniform(4, 7) * t)) / R, f) + .25 * r.standard_normal(len(t)); F = vowels[r.integers(len(vowels))]; k = r.uniform(.92, 1.12)
+        v = formant(v, [(F[0] * k, 110, 1), (F[1] * k, 150, .55), (2700 * k, 320, .16)]) * hump(t, dd, .35) * r.uniform(.4, 1); m = min(len(v), len(x) - a); x[a:a + m] += v[:m]
+    return x / np.abs(x).max()
+def claps(r, d, many):
+    x = np.zeros(int(R * d))
+    for _ in range(many):
+        y = noise(r, .05, 700, 3200) * np.exp(-T(.05) * r.uniform(70, 130)) * r.uniform(.2, 1); a = int(r.beta(1.4, 2.4) * (len(x) - len(y))); x[a:a + len(y)] += y
+    return x / np.abs(x).max()
+AH, OH, EH = (760, 1180), (470, 860), (560, 1750)
+def bed(r):   # the stands between the great moments: it ends where it begins, so it can go round and round
+    d, f = 9.0, 1.0; x = .8 * crowd(r, d + f, 150, 95, 230, [OH, AH, EH], 0, 1.0) + .5 * noise(r, d + f, 220, 900); n = int(R * f); k = np.linspace(0, 1, n)
+    x[:n] = x[:n] * np.sqrt(k) + x[-n:] * np.sqrt(1 - k); return x[:-n]
+COMMON = {
+    "count": (lambda r: pad(i_drum(r, 98, .5), .5 * i_wood(r, 392, .4), .3 * boom(.4, 90, 45)), .24),
+    "fight": (lambda r: pad(.8 * i_gong(r, 147, 1.7), .8 * i_drum(r, 73, .7), late(.55 * i_brass(r, 294, .8), .03), late(.4 * i_brass(r, 440, .75), .05)), .32),
+    "horn": (lambda r: pad(i_horn(r, 147, 1.3), .7 * i_brass(r, 147, 1.3), .5 * i_horn(r, 220, 1.3), .4 * boom(1.0, 80, 36)), .28),
+    "win": (lambda r: pad(notes(i_brass, r, [(294, 0, .3), (370, .17, .3), (440, .34, .35), (587, .52, 1.5)]), .6 * notes(i_harp, r, [(587, .52, 1.4), (740, .6, 1.3), (880, .68, 1.2)]), late(.6 * i_drum(r, 73, .8), .52), late(.4 * i_choir(r, 294, 1.4), .5)), .28),
+    "lose": (lambda r: pad(notes(i_horn, r, [(294, 0, .55), (262, .32, .6), (220, .66, 1.5)]), .5 * notes(i_choir, r, [(147, .6, 1.5)]), late(.5 * i_drum(r, 65, .8), .66)), .25),
+    "altar_good": (lambda r: pad(notes(i_harp, r, [(587, 0, .8), (880, .12, .9), (1175, .24, 1.1)]), .5 * notes(i_bowl, r, [(587, .24, 1.2)]), .35 * late(i_choir(r, 440, .9), .1)), .25),
+    "altar_bad": (lambda r: pad(notes(i_horn, r, [(294, 0, .4), (233, .2, .8)]), .5 * i_drum(r, 82, .6), late(.4 * i_bowl(r, 233, 1.0), .2)), .24),
+    "kill": (lambda r: pad(i_bowl(r, 880, .7), late(.9 * i_bowl(r, 1319, .8), .07), .7 * i_drum(r, 110, .35), .25 * noise(r, .2, 2500, 7000) * np.exp(-T(.2) * 40)), .24),
+    "death": (lambda r: pad(boom(.7, 210, 45), .5 * i_choir(r, 165, .8), .6 * noise(r, .5, 150, 900) * np.exp(-T(.5) * 9)), .24),
+    "heal": (lambda r: pad(notes(i_harp, r, [(784, 0, .5), (1175, .06, .5)]), .35 * i_flute(r, 784, .4)), .17),
+    "ward": (lambda r: pad(i_bowl(r, 440, .6), .5 * i_glass(r, 440, .5), .4 * whoosh(r, .35, 500, 1500, 300)), .2),
+    "chime": (lambda r: pad(i_bowl(r, 1047, .8), .4 * i_glass(r, 784, .6)), .18),
+    "tick": (lambda r: i_wood(r, 1245, .12), .15),
+    "click": (lambda r: pad(i_wood(r, 740, .14), .5 * i_drum(r, 220, .1)), .15),
+    "hover": (lambda r: i_wood(r, 988, .07), .08),
+    "jump": (lambda r: pad(whoosh(r, .22, 300, 900, 350, .3), .3 * boom(.15, 140, 80)), .16),
+    "land": (lambda r: pad(boom(.25, 130, 50), .6 * noise(r, .2, 200, 1400) * np.exp(-T(.2) * 28)), .2),
+    "crowd_bed": (bed, .16),
+    "crowd_cheer": (lambda r: pad(crowd(r, 2.4, 130, 170, 420, [AH, EH, AH], .12), .55 * claps(r, 2.4, 260), .35 * noise(r, 2.4, 500, 2600) * hump(T(2.4), 2.4, .25)), .26),
+    "crowd_roar": (lambda r: pad(crowd(r, 3.8, 210, 150, 460, [AH, EH], .16, .3), .7 * claps(r, 3.8, 700), .4 * noise(r, 3.8, 500, 2600) * hump(T(3.8), 3.8, .3)), .3),
+    "crowd_gasp": (lambda r: pad(crowd(r, 1.5, 120, 130, 300, [OH], -.22), .25 * noise(r, 1.5, 300, 1500) * hump(T(1.5), 1.5, .3)), .24),
+}
+
 def save(name, x, loud):
-    x = x - x.mean(); n = int(R * .02); x[-n:] *= np.linspace(1, 0, n); x[:32] *= np.linspace(0, 1, 32)
+    x = x - x.mean(); n = int(R * .02)
+    if not name.endswith("_bed"): x[-n:] *= np.linspace(1, 0, n); x[:32] *= np.linspace(0, 1, 32)
     e = np.sqrt(np.convolve(x * x, np.ones(R // 20) / (R // 20), "same").max()); x = np.tanh(x * loud / (e + 1e-9) * .8) / .95   # as loud as each other, not just as high
     x = np.clip(x, -.98, .98)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-map_metadata", "-1", f"{OUT}/{name}.ogg"], input=(x * 32000).astype("<i2").tobytes(), check=True)
     return name, x
 
-jobs = {}
+jobs = dict(COMMON)
 for h in SWING: jobs[f"swing_{h}"] = (lambda r, h=h: swing(h, r, False), .26); jobs[f"swing_{h}_end"] = (lambda r, h=h: swing(h, r, True), .34)
 for k in HITS: jobs[f"hit_{k}"] = (lambda r, k=k: hit(k, r), .3)
 for h in WHO: jobs[f"ult_{h}"] = (lambda r, h=h: ult(h, r), .36)
@@ -186,7 +229,7 @@ def shape(x):
     out = [np.log(len(x) / R) * 4]; x = x[:R]
     for a in np.array_split(x, 10): f = np.abs(np.fft.rfft(a, 4096)) ** 2; out += [np.log10(f[int(lo):int(hi)].sum() + 1e-3) for lo, hi in zip(np.geomspace(6, 1500, 17)[:-1], np.geomspace(6, 1500, 17)[1:] + 1)]
     v = np.array(out); v -= v.mean(); return v / (np.linalg.norm(v) + 1e-9)
-S = {n: shape(x) for n, x in made.items()}
+S = {n: shape(x) for n, x in made.items() if n not in COMMON}
 for group in ["ult_", "hit_", "swing_", "_m1", ""]:
     ns = [n for n in S if group in n]
     if len(ns) < 2: continue

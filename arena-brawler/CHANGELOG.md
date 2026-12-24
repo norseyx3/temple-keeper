@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.42.0 (2026-12-24 13:27 UTC): The stands
+- The crowd can be heard: a low murmur during the match, a cheer when a foe falls, a gasp when one of yours does, and a roar when you take a round. It gets louder as the stands jump. Options has a switch for it.
+- 3, 2, 1 is counted on a drum and "Fight" is a gong with horns. The horn, victory, defeat, takedown, fall, heal and shield sounds are now real drums, bells, harps and horns in place of the last computer beeps.
+- Buttons answer softly when the cursor reaches them.
+
 ## v0.41.0 (2026-12-24 13:23 UTC): Seats
 - "Round 1", the countdown, "Fight" and "Round won" stand on a dark ribbon near the top, clear of the champions. The end of a round also shows the score of the match.
 - The page for a game with friends has a seat for each player, with their champion's picture, and an outline of a helmet where a bot will play.

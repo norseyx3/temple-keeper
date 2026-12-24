@@ -1,7 +1,7 @@
 class_name Sfx
 ## Sounds. Each name can be replaced by a file art/sounds/<name>.ogg or .wav; until then it is made here by code.
 const RATE := 22050
-const names := ["beat", "beat_big", "bolt", "zap", "thunder", "splash", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
+const names := ["count", "fight", "hover", "crowd_bed", "crowd_cheer", "crowd_gasp", "crowd_roar", "beat", "beat_big", "bolt", "zap", "thunder", "splash", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
 ## The sounds that tell champions apart are files, made by tools/sounds.py: swing_<champion>, hit_<weapon>, ult_<champion> and <champion>_<ability>.
 const WEAPON := {"raijin": "zap", "xochipilli": "petal", "wukong": "staff", "hades": "spear", "poseidon": "water", "achilles": "spear", "polyphemus": "stone", "camazotz": "claw", "patroclus": "spear", "hou_yi": "staff", "ne_zha": "fire", "set": "blunt", "horus": "spear", "loki": "knife", "thor": "blunt", "heimdall": "blade", "eitri": "stone", "uriel": "fire", "fafnir": "claw", "xiuhtecuhtli": "fire", "itzpapalotl": "blade", "lilith": "claw", "ek_chuah": "blade", "asag": "stone", "geb": "blunt", "dullahan": "bone", "itztlacoliuhqui": "glass",
 	"hyacinthus": "light", "thoth": "ink", "persephone": "petal", "ah_puch": "bone", "tuer_shen": "silk", "zeus": "zap", "atalanta": "arrow", "medusa": "bite", "hun_batz": "ink", "pythia": "note", "siren": "note", "quetzalcoatl": "petal", "chang_e": "glass", "hephaestus": "fire", "ra": "light", "freya": "arrow", "mephisto": "fire", "barbatos": "blunt", "zurvan": "glass", "calliope": "note", "caer_ibormeith": "glass", "geshtinanna": "stone", "ishtar": "light", "tiamat": "water", "morana": "blade", "skadi": "arrow", "baba_yaga": "bone", "sequana": "water", "khepri": "light", "arachne": "silk", "hecate": "fire", "khione": "glass", "charon": "water"}
@@ -124,3 +124,14 @@ static func ui(n: String, db := -4.0, pitch := 1.0) -> void:
 	if off or not lib.has(n) or root == null: return
 	var s := AudioStreamPlayer.new(); s.stream = lib[n]; s.volume_db = db + linear_to_db(maxf(vol, 0.001)); s.pitch_scale = pitch
 	root.add_child(s); s.play(); s.finished.connect(s.queue_free)
+
+## The stands. A murmur that goes round as long as `on` lives, and a voice for the great moments.
+static func crowd(on: Node, n: String, db := -10.0) -> AudioStreamPlayer:
+	if off or not Settings.crowd or not lib.has("crowd_" + n): return null
+	var s := AudioStreamPlayer.new(); s.stream = lib["crowd_" + n]; s.volume_db = db + linear_to_db(maxf(vol, 0.001)); s.pitch_scale = randf_range(0.96, 1.05); on.add_child(s)
+	if n == "bed":
+		s.pitch_scale = 1.0
+		if s.stream is AudioStreamOggVorbis: s.stream.loop = true
+		elif s.stream is AudioStreamWAV: s.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD; s.stream.loop_end = int(s.stream.get_length() * s.stream.mix_rate)
+	else: s.finished.connect(s.queue_free)
+	s.play(); return s
