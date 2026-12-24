@@ -15,6 +15,7 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 | `models/harpooner.glb` | The arena brawler's Charon (ferryman) | v0.4.328 |
 | `models/wall_breaker.glb` | The arena brawler's Geb (earth god) | v0.4.328 |
 | `models/tidewyrm.glb` | The arena brawler's Fafnir (dragon) | v0.4.328 |
+| `ui/icons/hero.png`, `relic_fleece`, `relic_laurel`, `relic_amphora`, `relic_sandals` | Claude's 16x16 icons in the shared-textures palette (tools/make_icons.py, letter by letter) | v0.4.334 |
 | `models/oracle.glb` | The arena brawler's Pythia | v0.4.317 |
 | `models/archer.glb` | The arena brawler's Atalanta | v0.4.317 |
 | `models/hoplite.glb` | The arena brawler's Patroclus | v0.4.317 |

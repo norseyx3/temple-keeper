@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.334: Relic and Hero icons (iteration)
+- **Placeholder icons for the last empty slots:** the four relic cards (Golden Fleece, Laurel of Victory, Amphora of Plenty, Winged Sandals) and the Hero icon now have 16x16 pictures. They use the same palette and dark outline as the shared-textures icons. Every icon the game looks for now has art. They're drawn letter by letter in tools/make_icons.py (which never overwrites a file that's already there) and listed in art/PLACEHOLDERS.md and docs/AI_DISCLOSURE.md.
+
 ## v0.4.333: Captives get carried (iteration)
 - **Fix: captives get carried again.** Knocked-out raiders almost never reached the Penitentiary. In a level 3 bot game, all 13 died where they fell, because busy Acolytes never looked for them. Now, once a captive has 45 seconds left, the nearest Acolyte drops what it's doing and fetches it, and only one Acolyte goes per captive. Captives also last 75 seconds instead of 40, to match the slower pace. In the same bot game, 14 of 15 were locked up.
   - This bends your job order (dig > claim > fortify > carry) for captives about to die. Normal carrying still comes last.
