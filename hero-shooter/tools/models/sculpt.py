@@ -193,10 +193,12 @@ class Fig:
         for node,name,sh,col,kind,cell,to,fade,paint in s.parts:
             ext=(sh.hi-sh.lo).max();cell_=(cell or max(.085,min(.24,ext/34)))/detail
             if (sh.hi-sh.lo).min()<1. and ext>1.5:cell_=min(cell_,s.thin)
+            if s.painted and node=="head":cell_=min(cell_,.085 if kind=="hair" else max(cell or .08,.03))   # heads are looked at from close by
+            elif s.painted and kind in("metal","gloss") and ext<4.6:cell_=min(cell_,(cell or .09)*1.05)
             assert ext<s.big,(s.name,name,sh.lo,sh.hi)
             if s.painted and kind=="hair" and name not in("brow","lids","moustache") or kind=="cloth" and node in("cape","cape_tip"):
                 import paint as Paint
-                deep=.15 if kind=="hair" else .15;whole_=sh;sh=Sh(lambda p,a=whole_,d=deep,k=kind:a(p)+d*np.exp(-(Paint.crease(p.reshape(-1,3),k).reshape(p.shape[:-1])/.2)**2)*.8,sh.lo,sh.hi)
+                deep=.17 if kind=="hair" else .15;whole_=sh;sh=Sh(lambda p,a=whole_,d=deep,k=kind:a(p)+d*np.exp(-(Paint.crease(p.reshape(-1,3),k).reshape(p.shape[:-1])/.2)**2)*.8,sh.lo,sh.hi)
             r=mesh(sh,cell_)
             if r is None:print("  nothing left of",name);continue
             p,n,f=r;tris+=len(f)
@@ -224,7 +226,12 @@ class Fig:
                     if 0<len(src)<len(p)*.4:
                         W=sp.coo_matrix((length(p[a]-p[b]),(a,b)),(len(p),)*2).tocsr();W=W.maximum(W.T);rim=np.minimum(dijkstra(W,indices=src,min_only=True,limit=1.2),1.2)
                         for _ in range(3):rim=.4*rim+.6*(M@rim)/g
-                todo.append((node,name,sh,col,kind,to,fade,paint,p,n,f,ao,lap,touch,rim));continue
+                if len(f)>1500:   # flat places need fewer corners than curved ones: thin them out and carry over what was worked out
+                    import fast_simplification as fs;from scipy.spatial import cKDTree
+                    P2,F2=fs.simplify(p.astype(np.float32),f.astype(np.int32),target_reduction=.58,agg=3);P2=P2.astype(float);F2=F2.astype(int);u=np.unique(F2);re=-np.ones(len(P2),int);re[u]=np.arange(len(u));P2=P2[u];F2=re[F2]
+                    d,j=cKDTree(p).query(P2,k=3);w=1/np.maximum(d,1e-5);w/=w.sum(1,keepdims=True);car=lambda v:(v[j]*(w[...,None] if v.ndim>2-1 and v.ndim>1 else w)).sum(1)
+                    ao,lap,touch,rim=(car(v) for v in(ao,lap,touch,rim));n=car(n);n/=np.maximum(length(n),1e-6)[:,None];p,f=P2,F2
+                tris+=len(f)-len(r[2]);todo.append((node,name,sh,col,kind,to,fade,paint,p,n,f,ao,lap,touch,rim));continue
             y=p[:,1];t=(y-y.min())/max(np.ptp(y),1e-6);c=np.repeat(np.asarray(col,float)[None],len(p),0)
             if to is not None:k=np.clip(1-t/max(fade,.01),0,1)[:,None];k=k*k*(3-2*k);c=c+(np.asarray(to,float)-c)*k
             if paint:c=paint(p,n,c)

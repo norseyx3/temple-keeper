@@ -18,8 +18,8 @@ def achilles():
     scabbard(s,-78,2.6,(120,44,40))
     s.head(iris=(70,140,190),brow=(150,98,44),smile=.03,jaw=1.08,brow_tilt=.1,ears=False)
     s.add("head","hair",union([lock([(x,n+1.0,.9),(x*1.15,n+.2,1.12),(x*1.2,n-.45,1.05)],.36,.12) for x in(-.75,-.25,.25,.75)],.2),(206,150,70),"hair")
-    sh=union([ball((0,n+1.50,.10),(1.38,1.42,1.50)),limb((-0,n+.9,.35),(0,n+.35,.5),1.22,1.18)],.4)
-    op=union([box((0,n+1.12,-1.5),(.80,.42,1.3),.3),box((0,n+.2,-1.5),(.24,1.1,1.3),.2)],.12);he=cut(both(sh,slab(n+.18,n+9),.1),union([op,ball((0,n+.2,.1),(1.02,1.0,1.10))],.1),.1)
+    sh=union([ball((0,n+1.50,.10),(1.42,1.44,1.52)),limb((-0,n+.9,.30),(0,n+.35,.42),1.30,1.26)],.4)
+    op=union([box((0,n+1.12,-1.5),(.80,.42,1.3),.3),box((0,n+.2,-1.5),(.40,1.1,1.3),.2)],.16);he=cut(both(sh,slab(n+.24,n+9),.1),union([op,ball((0,n+.2,.1),(1.02,1.0,1.10))],.1),.1)
     s.add("head","helmet",he,GOLD,"metal",cell=.1);s.add("head","helmet_brow",both(both(grow(sh,.07),slab(n+1.66,n+1.86),.05),half((0,0,1),.3),.05),(196,140,54),"metal",cell=.085)
     pl=[curve([(0,n+2.75,-1.25),(0,n+3.95,-.95),(0,n+4.35,.4),(0,n+3.7,1.75),(0,n+2.2,2.35),(0,n+.6,2.25)],[.34,.58,.70,.68,.52,.16])]
     ridge=union(pl,0);ridge=Sh((lambda u:lambda p:u(p*A(1.5,1,1))/1.3)(ridge),ridge.lo,ridge.hi)
@@ -50,7 +50,7 @@ def hou_yi():
     s.add("body","sun_mark",both(curve([(0,S-3.2,2.2),(0,S-3.2,2.2)],[1.0,1.0]),shell(union([curve([(x*.88,S+.2,.8),(x*1.1,S-2.0,1.45),(x*1.26,(S+1.8)/2-1.,1.85),(x*1.43,1.6,2.35)],[.36,.55,.65,.55]) for x in(-1.35,-.45,.45,1.35)],1.2),.06,.1),.05),GOLD,"cloth",cell=.09)
     gourd(s,66,(206,132,60),(190,50,44))
     s.head(iris=(96,62,40),brow=(36,28,34),jaw=1.12,smile=0,brow_tilt=.12,nose=1.1);H=(40,32,42)
-    s.add("head","hair",union([s.cap(.14,.55),ball((0,n+1.0,.95),(.8,.6,.4))],.3),H,"hair");s.add("head","beard",union([lock([(0,n+.42,-1.02),(0,n+.02,-1.16),(0,n-.45,-1.05)],.22),pair(lock([(x,n+y,s.front(x,n+y)-.05) for x,y in((.07,.77),(.24,.76),(.42,.62),(.50,.36))],.07))],.04),H,"hair",cell=.055)
+    s.add("head","hair",union([s.cap(.14,.55),ball((0,n+1.0,.95),(.8,.6,.4))],.3),H,"hair");s.add("head","beard",union([lock([(0,n+.42,-1.02),(0,n+.02,-1.16),(0,n-.45,-1.05)],.22)],.04),H,"hair",cell=.055)
     he=both(ball((0,n+1.62,.10),(1.36,1.42,1.42)),slab(n+1.95,n+9),.1);s.add("head","helm",he,RED,"metal");s.add("head","helm_rim",ring((0,n+2.0,.1),1.33,(.12,.17),None,(1,1.04)),GOLD,"metal",cell=.09)
     s.add("head","helm_guard",pair(both(both(shell(ball((0,n+1.4,.12),(1.34,1.7,1.36)),.1,.12),slab(n+.2,n+2.0),.08),half((0,0,-1),-.15),.08)),RED,"metal",cell=.1)
     s.add("head","helm_sun",union([disc((0,n+2.75,-1.32),.42,.09,.07,(70,0,0))]+[limb((math.sin(a)*.45,n+2.75+math.cos(a)*.45,-1.30+.15*math.cos(a)),(math.sin(a)*.74,n+2.75+math.cos(a)*.74,-1.32+.22*math.cos(a)),.09,.02) for a in np.arange(8)*math.pi/4],.05),GOLD,"metal",cell=.06)
@@ -72,12 +72,16 @@ def horus():
     pauldrons(s,r=1.02,rim=BL);bracers(s,GOLD,y1=1.2)
     # the falcon
     FE=(240,232,216);DK=(66,52,60);hd=union([ball((0,n+1.45,.0),(1.02,1.10,1.12)),ball((0,n+1.10,-.62),(.66,.62,.66)),limb((0,n+.2,.1),(0,n+1.0,.05),.62,.72)],.4)
-    def hood(p,nn,c):   # dark crown and the falcon's dark streak under the eye
-        y=p[:,1]-n;k=np.clip((y-1.62-.25*p[:,2])*6,0,1);d=length((p-A(0,n+.85,-.55))*A(0,.75,1)+0)*0+np.abs(np.abs(p[:,0])-.78)*2.4+np.clip(np.abs(p[:,2]+.42)-.16,0,9)*4;k=np.maximum(k,np.clip(1.3-d,0,1)*(y<1.4)*(y>.35))
-        return c+(A(*DK)-c)*k[:,None]
+    def hood(p,nn,c):   # a dark crown, and the falcon's dark tear running down from the eye
+        y=p[:,1]-n;ax=np.abs(p[:,0]);z=p[:,2];st=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1))
+        k=st(1.60,1.74,y+.10*np.cos(z*3)-.18*z);cx=.74+.10*(1.3-y);tear=st(.17,.06,np.hypot(ax-cx,(z+.62-.34*(1.3-y))*.9)*(1.25-.45*np.clip(y-.4,0,1)))*st(.42,.75,y)*st(1.62,1.40,y);k=np.maximum(k,tear)
+        ring_=st(.42,.30,np.sqrt((ax-.66)**2+(y-1.40)**2+((z+.88)*.8)**2));c=c+(A(150,120,96)-c)*(st(1.35,.2,y)*.28*(.5+.5*np.sin(p[:,0]*17)*np.sin(y*23)))[:,None]
+        k=np.maximum(k,ring_*.92);return c+(A(*DK)-c)*k[:,None]
     s.face=hd;s.skull=hd;s.add("head","head",hd,FE,"cloth",cell=.085,paint=hood)
     s.add("head","beak",union([curve([(0,n+1.32,-1.05),(0,n+1.30,-1.52),(0,n+1.02,-1.80),(0,n+.70,-1.78)],[.32,.27,.16,.03]),ball((0,n+.98,-1.22),(.24,.14,.34))],.08),(248,196,70),"gloss",cell=.055);s.add("head","beak_tip",ball((0,n+.74,-1.79),(.07,.13,.07)),DK,"gloss",cell=.04)
-    ex,ez=.66,s.front(.66,n+1.38);s.add("head","eyes",pair(ball((ex,n+1.40,ez+.12),(.27,.27,.22),(0,-32,0))),(255,196,60),"gloss",cell=.045);s.add("head","pupil",pair(ball((ex-.03,n+1.40,ez-.045),(.14,.15,.08),(0,-32,0))),(20,16,24),"gloss",cell=.03);s.add("head","glint",union([ball((q*ex+.04,n+1.49,ez-.12),.04) for q in(1,-1)],0),(255,255,255),"glow",cell=.02)
+    ex,ez=.62,s.front(.62,n+1.38);an=(0,-24,0);R=A(.235,.215,.20);s.add("head","eyes",pair(ball((ex,n+1.38,ez+.10),R,an)),(214,150,54),"gloss",cell=.04,to=(244,196,96),fade=.8)
+    s.add("head","pupil",pair(ball((ex-.045,n+1.385,ez-.055),(.125,.135,.07),an)),(24,18,26),"gloss",cell=.028);s.add("head","glint",union([ball((q*(ex-.045)+.04,n+1.435,ez-.115),.028) for q in(1,-1)],0),(250,244,236),"glow",cell=.018)
+    s.add("head","eyelid",pair(both(ball((ex,n+1.38,ez+.10),R+.045,an),half((-.34,-1,0),-(n+1.455)-.34*ex),.02)),DK,"skin",cell=.04)
     s.add("head","brow",pair(curve([(.34,n+1.60,s.front(.34,n+1.60)-.02),(.72,n+1.72,s.front(.72,n+1.72)-.04),(.98,n+1.58,s.front(.96,n+1.58))],[.06,.10,.04])),DK,"cloth",cell=.045)
     w=union([both(shell(ball((0,n+1.45,.18),(1.36,1.42,1.30)),.04,.16),half((0,-.5,-1),.15-.5*(n+1.5)) if 0 else union([half((0,0,-1),.15),slab(n+2.0,n+9)],.2),.1)]+[limb((q*1.18,n+1.3,.10),(q*1.02,n-.75,-.55),.34,.30) for q in(1,-1)]+[limb((0,n+1.0,.95),(0,n-.6,.95),.75,.6)],.25)
     s.add("head","wig",w,BL,"cloth",cell=.11);s.add("head","wig_bands",union([band(limb((q*1.18,n+1.3,.10),(q*1.02,n-.75,-.55),.34,.30),n-.55+h,n-.40+h,.06) for q in(1,-1) for h in(0,.45,.9)],0),GOLD,"metal",cell=.07);s.add("head","band",ring((0,n+2.02,.12),1.22,(.13,.12),(-8,0,0),(1,1.02)),GOLD,"metal",cell=.08)
@@ -110,8 +114,14 @@ def hun_batz():
     s.add("head","fur",union([hd,ball((0,n+.75,.15),(1.32,.85,1.05)),lock([(0,n+2.3,-.5),(0,n+2.85,-.35),(.1,n+3.0,.3)],.35,.1)],.35),F,"hair",to=FD,fade=.5);s.add("head","ears",pair(ball((1.24,n+1.35,-.10),(.16,.27,.12))),FL,"skin",cell=.06)
     s.eye=n+1.60;s.skull=s.face;m=n+.66;Z=lambda x,y:s.front(x,y)
     def muz(p,nn,c):k=np.clip((1.18-(p[:,1]-n))*3,0,1)[:,None];return c+(A(236,190,146)-c)*k
-    s.add("head","head",cut(s.face,curve([(x,m+.35*x*x,Z(x,m+.35*x*x)-.02) for x in(-.5,-.25,0,.25,.5)],[.035]*5),.06),(204,146,100),"skin",cell=.07,paint=muz);s.add("head","nostrils",pair(ball((.13,n+1.12,Z(.13,n+1.12)+.02),(.075,.055,.06))),(60,34,34),"skin",cell=.03)
-    ex=.36;ez=Z(ex,s.eye);s.add("head","eyes",pair(ball((ex,s.eye,ez+.10),(.30,.33,.22),(0,-10,0))),(252,248,240),"gloss",cell=.05);s.add("head","iris",pair(ball((ex,s.eye,ez-.095),(.17,.19,.07),(0,-10,0))),(150,92,30),"gloss",cell=.035);s.add("head","pupil",pair(ball((ex,s.eye,ez-.15),(.09,.11,.045),(0,-10,0))),(20,14,20),"gloss",cell=.03);s.add("head","glint",union([ball((q*ex+.05,s.eye+.09,ez-.19),.04) for q in(1,-1)],0),(255,255,255),"glow",cell=.02)
+    my=lambda x:m+.10*np.abs(x)**1.6+.02
+    def face_(p,nn,c):   # pale muzzle, warm skin round the eyes, a quiet mouth with one corner up
+        c=muz(p,nn,c);x,y,z=p.T;c=c+(A(150,96,66)-c)*(np.exp(-(((np.abs(x)-.36)/.34)**2+((y-s.eye)/.36)**2))*(z<-.5)*.55)[:,None]
+        d=y-my(x)-.05*x;k=np.exp(-(d/.020)**2)*np.clip((.56-np.abs(x))/.06,0,1)*(z<-.7);c=c+(A(84,46,44)-c)*(k*.95)[:,None];lo=np.exp(-((d+.07)/.045)**2)*np.clip((.42-np.abs(x))/.1,0,1)*(z<-.7);return c+(A(206,140,116)-c)*(lo*.5)[:,None]
+    s.add("head","head",s.face,(204,146,100),"skin",cell=.06,paint=face_);s.add("head","nostrils",pair(ball((.13,n+1.12,Z(.13,n+1.12)+.02),(.075,.055,.06))),(60,34,34),"skin",cell=.03)
+    ex=.36;ez=Z(ex,s.eye);R=A(.27,.265,.20);an=(0,-10,0);s.add("head","eyes",pair(ball((ex,s.eye,ez+.11),R,an)),(236,228,214),"gloss",cell=.045);iz=s.front(ex,s.eye-.02,pair(ball((ex,s.eye,ez+.11),R,an)))
+    s.add("head","iris",pair(ball((ex-.01,s.eye-.02,iz+.045),(.18,.195,.075),an)),(118,74,36),"gloss",cell=.033,to=(164,108,52),fade=.7);s.add("head","pupil",pair(ball((ex-.01,s.eye-.02,iz),(.095,.11,.06),an)),(30,20,24),"gloss",cell=.028);s.add("head","glint",union([ball((q*ex+.045,s.eye+.045,iz-.045),.032) for q in(1,-1)],0),(248,244,236),"glow",cell=.018)
+    s.add("head","eyelid",pair(both(ball((ex,s.eye,ez+.11),R+.045,an),half((.08,-1,0),-(s.eye+.085)+.08*ex),.02)),(172,116,80),"skin",cell=.04)
     s.add("head","brow",pair(curve([(.06,n+1.92,Z(.06,n+1.92)-.02),(.38,n+2.03,Z(.38,n+2.0)-.03),(.74,n+1.86,Z(.74,n+1.86))],[.08,.11,.06])),FD,"hair",cell=.05)
     s.add("head","crown",ring((0,n+2.12,.05),1.16,(.14,.22),(-6,0,0)),GOLD,"metal",cell=.09);s.add("head","crown_jade",ball((0,n+2.2,-1.22),(.28,.28,.14)),JA,"gloss",cell=.06)
     for i in range(7):

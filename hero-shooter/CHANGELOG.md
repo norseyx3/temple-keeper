@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.41.0 (2026-12-24 17:06 UTC): Soft Faces
+- One simple, soft face for every fighter with a human face, instead of heavy jaws and cheekbones: smooth cheeks, a small nose and mouth, clear eyes. Hair, eyebrows, beards and headwear tell them apart.
+- Horus and Hun Batz have calmer eyes, softer markings and a quieter mouth.
+- Clean edges on helmets, laurels, crowns, horns and hairpins, which were jagged up close.
+- Hair is cut into clean locks and fringes.
+- The models are more detailed where it shows and lighter where it doesn't, so the files are smaller.
+
 ## v0.40.0 (2026-12-24 16:48 UTC): Faces
 - New faces for everyone with a human face: brows, cheekbones, noses, jaws and real lips instead of a smooth egg with a line for a mouth. Zeus and Hades look weathered, Hyacinthus and Loki young, Hou Yi stern.
 - Faces are painted with three times the detail: colour in the cheeks, shade round the eyes, a trace of beard, lines of age.

@@ -96,35 +96,33 @@ class Person(Fig):
         return z
     def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False,young=0.):
         n=s.neck;w=wide;sk=skin or s.skin;so=s.soft;hard=1-so;E=s.eye;J=jaw;hard=hard*(1-young)
-        # the head in planes: brow, cheekbones, hollows, jaw and chin
-        skull=ball((0,n+1.50,.12),(1.05*w,1.17,1.13));mid=ball((0,n+.98,-.30),(.80*w*(.5+.5*J),.80,.80))
-        cor=A(.72*w*J*(.89+.11*hard),n+.60+.14*(1-hard),-.04);chin=A(.17*J,n+.25+.03*so,-.84)
-        jawl=pair(limb(cor,chin,.22+.03*hard,.17+.03*hard),0);ch=ball((0,n+.25+.02*so,-.86),(.25*J,.19,.21))
-        f0=union([skull,mid,jawl,ch,pair(ball((.50*w,n+.70,-.56),A(.36,.34,.38)*(1.06-.20*hard)),0)],.42);f0=union([f0,pair(ball((.60*w,n+1.02+.03*so,-.70),A(.25,.17,.22)*(.72+.28*hard),(0,-25,14)),0)],.40)
-        if hard>.5:f0=cut(f0,pair(ball((.86*w,n+.66,-1.04),A(.26,.22,.28)),0),.42)
-        f0=union([f0,pair(limb((.14,E+.33,-1.00),(.74*w,E+.36,-.74),.13+.045*hard,.10),0)],.20)
-        s.face=cut(f0,pair(ball((.45*w,E,-1.32),(.32*eye,.27*eye,.32))),.16)
-        zr=s.front(0,E+.12);zt=s.front(0,n+.98)-.23*nose
-        nose_=union([curve([(0,E+.20,zr+.05),(0,E-.02,zr-.03-.05*hard*nose),(0,n+.99,zt)],[.085,.085+.02*hard,.105*nose],5),pair(ball((.115*nose,n+.935,zt+.12),(.085*nose,.075*nose,.11*nose)),.03),ball((0,n+.965,zt+.01),(.10*nose,.085*nose,.10*nose))],.06)
-        f=union([s.face,nose_],.13)
+        # one simple, soft face for everyone (Hya: like Kiriko and Juno, alike until the hair and brows are on). What a fighter asks for only nudges it
+        hard=.22*(1-so)*(1-young);w=1+(wide-1)*.4;J=.93+(jaw-.95)*.22+.04*hard;nose=.62+(nose-.9)*.22;eye=1.10+(eye-1.05)*.35;age=age*.35;smile=.035+smile*.45;E=s.eye
+        skull=ball((0,n+1.50,.12),(1.05*w,1.17,1.13));mid=ball((0,n+1.0,-.28),(.82*w,.80,.83));cheek=pair(ball((.40*w,n+.82,-.58),(.42*J,.36,.38)),0)
+        chin=A(.10*J,n+.29,-.80);jawl=pair(limb((.62*w*J,n+.68,-.10),chin,.22,.17),0);ch=ball((0,n+.29,-.83),(.20*J,.18,.19))
+        f0=union([skull,mid,cheek,jawl,ch],.50);f0=union([f0,pair(limb((.16,E+.34,-1.00),(.70*w,E+.36,-.76),.09+.05*hard,.08),0)],.25)
+        s.face=cut(f0,pair(ball((.45*w,E,-1.32),(.32*eye,.27*eye,.30))),.22)
+        zr=s.front(0,E+.02);zt=s.front(0,n+.98)-.16*nose/.62
+        nose_=union([curve([(0,E+.10,zr+.09),(0,E-.10,zr+.02),(0,n+.985,zt)],[.06,.065,.125*nose],5),pair(ball((.115*nose,n+.945,zt+.10),(.085*nose,.07*nose,.10*nose))),ball((0,n+.965,zt+.02),(.13*nose,.10*nose,.12*nose))],.07)
+        f=union([s.face,nose_],.15)
         # lips: an upper one with a dip, a fuller lower one, and the line between them
-        m=n+.60;W=(.29-.02*so)*(.9+.1*J);full=.62+.45*so if lip else .55;ly=lambda x:m+smile*(x/W)**2;zz=lambda x,y:s.front(x,y,s.face)
+        m=n+.625;W=.215;full=.62 if lip else .46;ly=lambda x:m+smile*(x/W)**2;zz=lambda x,y:s.front(x,y,s.face)
         up=curve([(x,ly(x)+.042*full,zz(x,ly(x)+.04)+.012+.03*(abs(x)/W)**2) for x in(-W,-W*.5,-W*.2,0,W*.2,W*.5,W)],[.02,.058*full,.07*full,.055*full,.07*full,.058*full,.02],3)
         lo=curve([(x,ly(x)-.062*full,zz(x,ly(x)-.06)+.012+.03*(abs(x)/W)**2) for x in(-W*.8,-W*.4,0,W*.4,W*.8)],[.02,.072*full,.082*full,.072*full,.02],3)
         f=union([f,union([up,lo],.01)],.035);f=cut(f,curve([(x,ly(x)-.004,zz(x,ly(x))-.075*full+.05*(abs(x)/W)**2) for x in(-W*1.02,-W*.5,0,W*.5,W*1.02)],[.018,.026,.026,.026,.018],3),.025)
         if ears:f=union([f,pair(cut(ball((1.05*w,n+1.12,.12),(.15,.33,.24),(0,-18,8)),ball((1.24*w,n+1.14,-.02),(.10,.19,.12)),.08),0)],.1)
-        col=np.array(sk,float);lc=np.array(lip,float)*A(.92,.86,.86) if lip else col*A(.86,.66,.62)
+        col=np.array(sk,float);lc=np.array(lip,float)*.45+col*A(.90,.70,.68)*.55 if lip else col*A(.88,.70,.66)
         def paint(p,nn,c):
             x,y,z=p.T;ax=np.abs(x);fr=np.clip((-z-.35)/.3,0,1);st=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((v-a)/(b-a),0,1));mixin=lambda c,t,k:c+(np.asarray(t,float)-c)*np.clip(k,0,1)[:,None]
-            bl=np.exp(-(((ax-.62*w)/.24)**2+((y-n-1.0)/.17)**2))*fr;c=mixin(c,col*A(1.03,.80,.77),bl*(.28+.30*so))                                   # cheeks
+            bl=np.exp(-(((ax-.62*w)/.24)**2+((y-n-1.0)/.17)**2))*fr;c=mixin(c,col*A(1.03,.80,.77),bl*(.30+.14*so))                                   # cheeks
             c=mixin(c,col*A(1.0,.78,.74),np.exp(-((x/.16)**2+((y-n-.96)/.13)**2))*st(-.95,-1.15,z)*.45)                                              # tip of the nose
-            c=mixin(c,col*A(.70,.52,.52),np.exp(-(((ax-.45*w)/.34)**2+((y-E-.12)/.20)**2))*fr*(.42+.2*so))                                        # the hollow over the eye
-            c=mixin(c,col*A(.80,.64,.64),np.exp(-(((ax-.44*w)/.25)**2+((y-E+.29)/.055)**2))*fr*(.22+.22*min(age,1.5)))                            # under it
-            if hard>.7 and age<1.6:c=mixin(c,col*A(.80,.76,.80),st(n+.62,n+.34,y)*fr*.30)                                                          # a trace of beard
+            c=mixin(c,col*A(.70,.52,.52),np.exp(-(((ax-.45*w)/.34)**2+((y-E-.12)/.20)**2))*fr*.30)                                        # the hollow over the eye
+            c=mixin(c,col*A(.80,.64,.64),np.exp(-(((ax-.44*w)/.25)**2+((y-E+.29)/.055)**2))*fr*(.10+.22*min(age,1.5)))                            # under it
+            if False:c=mixin(c,col*A(.80,.76,.80),st(n+.62,n+.34,y)*fr*.30)                                                          # a trace of beard
             for q,k in((.30,age*.30),(.42,age*.24)):c=mixin(c,col*A(.62,.46,.44),np.exp(-((ax-q*(1+.6*(n+.95-y)))/.022)**2)*st(n+.5,n+.65,y)*st(n+1.0,n+.85,y)*fr*k)   # lines beside the mouth
             u=np.clip(x/W,-1.2,1.2);l=m+smile*u*u;arch=np.maximum(1-u*u,0)**.55;top=.115*full*arch*(1-.24*np.exp(-(u/.13)**2));bot=.150*full*arch;d=y-l
             k=(st(top+.012,top-.012,d)*(d>=0)+st(-bot-.012,-bot+.012,d)*(d<0))*(np.abs(u)<1)*fr;tone=lc*(np.where(d>0,.84,1.06)+.10*np.exp(-((d+.075*full)/.03)**2))[:,None];c=c+(tone-c)*(k*(.92 if lip else .62))[:,None]
-            c=mixin(c,lc*A(.40,.30,.32),np.exp(-(d/.013)**2)*st(1.06,.98,np.abs(u))*fr*.9);c=mixin(c,col*A(.45,.32,.32),np.exp(-(((ax-.075*nose)/.035)**2+((y-n-.895)/.022)**2))*(nn[:,1]<.1)*fr*.8)   # the mouth's line, nostrils
+            c=mixin(c,lc*A(.40,.30,.32),np.exp(-(d/.013)**2)*st(1.06,.98,np.abs(u))*fr*.9);c=mixin(c,col*A(.45,.32,.32),np.exp(-(((ax-.075*nose)/.035)**2+((y-n-.895)/.022)**2))*(nn[:,1]<.1)*fr*.35)   # the mouth's line, nostrils
             return c
         s.add("head","head",f,sk,"skin",cell=.062,paint=paint);s.skull=f
         # calm eyes: lids rest on the iris, the colour is soft and little white shows
@@ -135,7 +133,7 @@ class Person(Fig):
             s.add("head","iris",pair(ball((ex-.02,s.eye-.02,iz+.045),(.175*eye,.20*eye,.075),(0,-12,0))),soft,"gloss",cell=.035,to=tuple(min(255,int(v*1.22+16)) for v in soft),fade=.7)
             s.add("head","pupil",pair(ball((ex-.02,s.eye-.02,iz+.0),(.092*eye,.112*eye,.06),(0,-12,0))),(38,30,40),"gloss",cell=.03)
             s.add("head","glint",union([ball((k*ex+.045,s.eye+.045*eye,iz-.045),(.032*eye,.036*eye,.03)) for k in(1,-1)],0),(244,240,236),"glow",cell=.02)
-        edge=s.eye+.095*eye;up=pair(both(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)),half((.10,-1,0),-(edge)+.10*ex),.02))
+        edge=s.eye+.135*eye;up=pair(both(ball((ex,s.eye,ez+.13),R+.045,(0,-14,0)),half((.10,-1,0),-(edge)+.10*ex),.02))
         if not glow:s.add("head","eyelid",up,tuple(int(v*.94) for v in sk),"skin",cell=.045)
         # the line of the lashes, along the lid's edge
         lid=[(ex-.29*eye,s.eye+.0*eye),(ex-.13*eye,edge),(ex+.12*eye,edge+.02),(ex+.30*eye,s.eye+.045*eye)]
