@@ -184,9 +184,11 @@ func _people(cam: Vector3) -> void:
 			var tri := PackedVector2Array([q + Vector2(-6, -9), q + Vector2(6, -9), q + Vector2(0, -2)])
 			if Rect2(Vector2.ZERO, size).grow(200).has_point(q): draw_colored_polygon(tri, Color(0.4, 0.75, 1, 0.9))
 			if aimed: txt(q + Vector2(0, -14), o.d.name, 14, Color(0.75, 0.9, 1), 1)
+			if r < 32.0: _signs(q + Vector2(0, -42 if aimed else -24), o, r)
 		else:
 			if aimed or o.hp < o.max_hp: _bar(q - Vector2(w * 0.5, 0), Vector2(w, 7), o, Look.foe())
 			if aimed: txt(q + Vector2(0, -8), o.d.name, 14, Color(1, 0.75, 0.7), 1)
+			_signs(q + Vector2(0, -36 if aimed else -16), o, r)
 	for z in m.get_children():   # Persephone's way back
 		if z is Zone and f.vars.get("seed") == z: var q := _spot(z.global_position + Vector3.UP); if q != Vector2.INF: txt(q, "Return  %.0f" % z.life, 14, Color(1, 0.55, 0.65), 1)
 	for n in nums:
@@ -194,6 +196,15 @@ func _people(cam: Vector3) -> void:
 		if q == Vector2.INF: continue
 		var col: Color = n[2]; col.a = clampf((0.9 - n[3]) * 3.0, 0, 1)
 		txt(q, n[1], 26 if n[4] else 19, col, 1)
+
+const HURTS := ["stone", "stun", "sleep", "charm", "lure", "root", "wither", "rot", "ink", "slow"]
+const HELPS := ["invuln", "immortal", "fury", "guard"]
+func _signs(at: Vector2, o: Fighter, r: float) -> void:   # what someone is under, as at most three icons: violet hurts them, gold helps them
+	var on: Array = HURTS.filter(func(n): return o.has(n)) + HELPS.filter(func(n): return o.has(n)); on = on.slice(0, 3)
+	var s := clampf(170.0 / maxf(r, 8.0), 8.0, 13.0)
+	for i in on.size():
+		var c := at + Vector2((i - (on.size() - 1) * 0.5) * (s * 2.0 + 5.0), 0)
+		draw_rect(Rect2(c - Vector2(s, s), Vector2(s, s) * 2.0), Color(0.06, 0.07, 0.11, 0.8)); Icons.one(self, "st_" + on[i], c, s - 2.5, Color(0.85, 0.66, 1) if on[i] in HURTS else Color(1, 0.86, 0.4))
 
 func _bar(at: Vector2, sz: Vector2, o: Fighter, c: Color) -> void:
 	draw_rect(Rect2(at - Vector2(1, 1), sz + Vector2(2, 2)), Color(0, 0, 0, 0.6))
@@ -254,7 +265,15 @@ func _aim() -> void:
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
 	var y := 70.0
 	for n in ST:
-		if f.has(n) and (f.st[n][0] > 0.7 or n in Fighter.HARM): txt(c + Vector2(0, y + 60), ("%s" if f.st[n][0] <= 0.7 else "%s  %.1f") % ([{"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, ST[n]) if n == "hunt" else ("Untouched" if n == "invuln" and f.hero != "achilles" else ST[n]), f.st[n][0]].slice(0, 1 if f.st[n][0] <= 0.7 else 2)), 17, Color(1, 0.72, 0.62) if n in Fighter.HARM else Color(0.75, 1, 0.8), 1); y += 22
+		if not f.has(n) or (f.st[n][0] <= 0.7 and not n in Fighter.HARM): continue
+		var say: String = ST[n]
+		if n == "hunt": say = {"camazotz": "Echoes", "horus": "Eye of Horus"}.get(f.hero, say)
+		elif n == "invuln" and f.hero != "achilles": say = "Untouched"
+		if f.st[n][0] > 0.7: say += "  %.1f" % f.st[n][0]
+		var tone := Color(0.85, 0.66, 1) if n in Fighter.HARM else Color(1, 0.86, 0.4)
+		var wide: float = Look.bold.get_string_size(say, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x; var known := Icons.ART.has("st_" + n)
+		if known: Icons.one(self, "st_" + n, c + Vector2(-wide * 0.5 - 1, y + 54), 9.0, tone)   # the same icons as over everyone's head
+		txt(c + Vector2(12 if known else 0, y + 60), say, 17, tone.lerp(Color.WHITE, 0.35), 1); y += 24
 	if f.has("ink"):
 		for i in 7: var a := i * TAU / 7.0 + 0.4; draw_circle(size * Vector2(0.5 + cos(a) * 0.42, 0.5 + sin(a) * 0.4), 50 + 26 * sin(i * 7.0), Color(0.04, 0.04, 0.09, 0.8 * minf(1, f.st.ink[0])))
 

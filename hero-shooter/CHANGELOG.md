@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.16.3 (2026-12-24 04:11 UTC): Who is under what
+- **Friends keep their own colours.** Anyone strengthened used to turn orange all over, which made friends look like foes. Now only sleep, stone, ink and rot show on the body.
+- **Small icons over the head** show what someone is under, three at most: violet hurts them, gold helps them. You can see who is slowed, rooted, stunned or can't be healed, and which foe is protected or in a fury.
+- Your own status list under the crosshair uses the same icons and colours.
+- The 14 new icons are in the art guide and art pack.
+
 ## v0.16.2 (2026-12-24 03:14 UTC): A second way up
 - **Springs on every map.** The bright basins that throw you up to a ledge were only in Yggdrasil. Now all nine maps have them, on the far side of each ledge from its ramp, so there is always a second way up. Bots use them too.
 - Balance, from 77 bot matches. Up: Charon (250 health, stronger coins and mist), Chang'e (225 health, crescents 42 to 47), Ra (250 health, his ray starts hotter), Heimdall (his ward lingers a little longer). Down a little: Sun Wukong (staff 52 to 49).

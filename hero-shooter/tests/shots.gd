@@ -36,6 +36,11 @@ func _ready() -> void:
 				for j in 5: foes[j].global_position = mt.arena.floor_at(Vector3([-4, 3, -6.5, 6, 0][j], 1.5, [4, 1, -5, -8, -13][j])) + Vector3.UP * 0.1; foes[j].cmd.yaw = PI
 				for j in 4: pals[j].global_position = mt.arena.floor_at(Vector3([-2, 5, 1.5, -4.5][j], 1.5, [7, 6, -4, -10][j])) + Vector3.UP * 0.1
 				await run(0.4, "")
+				if a.size() > 2:   # line:map:signs : everyone under something
+					for j in 5: foes[j].give(["stun", "fury", "stone", "root", "sleep"][j], 30.0, 1.0)
+					for j in 4: pals[j].give(["fury", "guard", "slow", "charm"][j], 30.0, 0.5)
+					mt.me.give("slow", 30.0, 0.5); mt.me.give("fury", 30.0, 1.2); foes[0].give("slow", 30.0, 0.5); foes[0].give("wither", 30.0); pals[0].give("invuln", 30.0); foes[1].give("ink", 30.0, 1.2)
+					await run(0.3, "")
 				Zone.make(foes[0], mt.arena.floor_at(Vector3(5, 1.5, 0)), 3.5, 9.0, 99.0, func(_z): pass, [["dome", 3.5], ["vapour", 3.5, Color(1, 0.7, 0.3)]])
 				Zone.make(pals[0], mt.arena.floor_at(Vector3(-5, 1.5, -1)), 3.5, 9.0, 99.0, func(_z): pass, [["dome", 3.5], ["vapour", 3.5, Color(1, 0.7, 0.3)]])
 				Projectile.launch(foes[1], Vector3(1.5, 1.6, 5), Vector3(-0.4, 0, 1).normalized(), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"}); Projectile.launch(pals[1], Vector3(1.8, 1.8, 6), Vector3(0, 0, -1), {"dmg": 0.0, "speed": 1.0, "rad": 0.1, "look": "soul"})

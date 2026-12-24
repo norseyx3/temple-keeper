@@ -31,8 +31,8 @@ var bump := Hands.Spring.new(3, 210.0, 0.42)   # struck forward or back, struck 
 
 static func _ease() -> Curve:
 	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
-const TINTS := {"stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
-	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.25, 0.25, 0.4), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
+# A body keeps its own colours, so a friend never turns the colour of a foe. Only what changes the body itself shows on it; icons over the head tell the rest (hud.gd).
+const TINTS := {"stone": [Color(0.55, 0.55, 0.52), 0.7], "sleep": [Color(0.6, 0.5, 0.9), 0.3], "ink": [Color(0.25, 0.25, 0.4), 0.45], "rot": [Color(0.6, 0.75, 0.35), 0.3]}
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);
@@ -250,9 +250,8 @@ func _tints() -> void:
 	for n in TINTS:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
-		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c, 0.65)
-		if c == null: _own_light(m)
-		else: m.emission_texture = null; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission = c; m.emission_energy_multiplier = 0.25
+		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c[0], c[1]); _own_light(m)
+		if c and c[1] > 0.6: m.emission_texture = null; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission = c[0]; m.emission_energy_multiplier = 0.2
 
 func die(push: Vector3) -> void:
 	dead = true
