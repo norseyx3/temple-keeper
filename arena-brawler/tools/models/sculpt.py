@@ -314,6 +314,10 @@ def go(src,dst):
         return None
     skin=dye("head_m",True);locks=dye("(own_)?hair_m|fringe_m|beard_m")
     skin=np.array([.6,.42,.32]) if skin is None else skin;brow=skin*.42 if locks is None else locks*.62;lip=skin*np.array([.5,.36,.36])
+    for n,o,V,F,pt in boxes:   # how broad the chest is and how far out the arms hang, in old pixels
+        if n.get("name")=="torso_m":body["torso"]=np.abs(np.array(V)[:,0]).max()*16
+        if n.get("name")=="arm_right_m":body["reach"]=abs(o[0])*16;body["wide"]=np.ptp(np.array(V)[:,0])*8
+    if "torso" in body and "reach" in body:body["in"]=float(np.clip(body["reach"]-body["wide"]-body["torso"]*.8+.45*body["wide"],0,1.5*body["wide"]))
     for n,o,V,F,pt in boxes:   # eyes first: they are read from the old paint, and painted out of it
         if n.get("name")=="head_m":
             look[n["mesh"]]=eyes(F,np.array(V),raw)
@@ -338,7 +342,7 @@ def go(src,dst):
         many=LEVELS+1 if pt.kind in("cloth","hair") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
         for _ in range(many):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
-        V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
+        body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]

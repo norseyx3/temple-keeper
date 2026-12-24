@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.60.0 (2026-12-24 18:25 UTC): Broad shoulders
+- Arms grow out of the shoulder, taper to the wrist and hang a little away from the body. They used to hang beside the chest like separate pieces.
+- Shoulder armour, shells and sleeves, and Zeus's storm clouds, sit closer to match.
+
 ## v0.59.0 (2026-12-24 18:12 UTC): Brows and smiles
 - Champions have eyebrows in the colour of their hair, and a small mouth. Everybody shares one simple, soft face, and the brows, hair and headwear tell them apart: Ishtar frowns, Persephone doesn't.
 - Brows and mouths stay put when a champion blinks.
