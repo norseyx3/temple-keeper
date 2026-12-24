@@ -331,6 +331,7 @@ func _do(a: Array) -> void:
 		"ping": if a[0]: m.show_ping(a[0], a[1], a[2])
 		"pack": if a[0] < m.arena.packs.size(): m.arena.packs[a[0]].cd = 12.0; m.arena.packs[a[0]].cup.visible = false
 		"who": m.fighters[a[0]].label = a[1]
+		"flinch": if a[0]: a[0].body.flinch(a[1], a[2])
 		"hurt": m.me.hurt_by.emit(a[0], a[1], a[2])
 		"dealt": m.me.dealt.emit(a[0], a[1], a[2], a[3])
 		"healed": m.me.healed_other.emit(a[0])

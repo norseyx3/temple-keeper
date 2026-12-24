@@ -1,5 +1,15 @@
 # Agon changelog
 
+## v0.21.0 (2026-12-24 08:30 UTC): In your hands
+- **Bows work like bows in your own hands:** Atalanta and Hou Yi raise the bow, put an arrow on the string, and the string bends back with your hand as you draw. Letting go snaps the string straight and leaves it humming. The bow leans clear of the crosshair
+- **Your shots leave the weapon.** Before, every shot appeared beside you as a block that covered a quarter of the screen for a moment. Now it starts at the tip of the staff, trident or harp and flies to where you aim. Aim and damage are the same
+- **Thrown weapons leave your hand:** Zeus's bolt, Hyacinthus' discus and Patroclus' javelin are gone when thrown, and a new one forms. Thor's hand is empty until the hammer comes back
+- The Siren's hand reaches her harp's strings
+- **Fixed: sparks, petals and healing motes were drawn at the middle of the map** instead of where they happened, so nobody ever saw them. They show now, but never right in your face
+- **Landings have weight:** a real drop kicks up dust, bends the knees and throws the arms out. Slides kick up dust too
+- **Getting hit shows:** bodies jerk away from the side the blow came from, and your own view tips away from it. Before, most hits moved nothing
+- Fighters now make an entrance when they come back or change hero, instead of popping into place
+
 ## v0.20.0 (2026-12-24 08:06 UTC): Slide and kick
 - **Slide (Ctrl, or press the left stick):** at a run it gives a burst of speed and makes you a much smaller target, so shots at chest height pass over you. Hold it in the air and you slide on landing. Jump out of a slide and you keep the speed, so slide, jump, land, slide chains together
 - **Wall kick:** jump at a wall and press Space again to kick off it, once in every leap. Heroes who climb walls still climb instead

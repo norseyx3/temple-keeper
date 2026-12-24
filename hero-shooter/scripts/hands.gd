@@ -23,7 +23,7 @@ const MOVES := {
 	"wave": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.16, 0.1, -0.16, -16, 18, 10], [0.38, -0.1, 0.05, -0.12, -12, 14, 8], [0.72, 0.04, -0.02, 0.04, 5, -5, -3], [1, 0, 0, 0, 0, 0, 0]]},
 	"fling": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.14, -0.34, 0.08, -0.26, -8, 44, 16], [0.32, -0.38, 0.05, -0.18, -6, 48, 14], [0.66, 0.08, -0.03, 0.08, 4, -14, -6], [1, 0, 0, 0, 0, 0, 0]]},
 	"flick": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.12, -0.07, 0.05, -0.2, -26, 14, 14], [0.3, -0.05, 0.02, -0.14, -20, 11, 9], [0.7, 0.02, 0.02, 0.05, 9, -4, -3], [1, 0, 0, 0, 0, 0, 0]]},
-	"pluck": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.12, -0.1, -0.04, -14, 12, 0], [0.45, -0.07, -0.06, 0, -8, 7, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0, 0.025, 0.03, 4, 0, 4], [1, 0, 0, 0, 0, 0, 0]]},
+	"pluck": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.56, 0.2, -0.06, 10, 30, 10], [0.4, -0.46, 0.14, 0.06, 4, 20, -16], [0.72, -0.1, 0.02, 0.02, 0, 5, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.04, 0.03, 0.02, 4, 0, 5], [1, 0, 0, 0, 0, 0, 0]]},
 	"hiss": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.05, 0.05, -0.12, 8, -8, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, -0.05, 0.05, -0.12, 8, 8, 0], [1, 0, 0, 0, 0, 0, 0]]},
 	"loose": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, 0.12, 0.04, 0.2, 12, -14, 0], [0.5, 0.07, 0.02, 0.1, 6, -8, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.16, 0, -0.02, -0.09, -7, 0, -10], [0.5, 0, 0.01, -0.03, 3, 0, 3], [1, 0, 0, 0, 0, 0, 0]]},
 	"stab": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.06, 0.04, 0.26, 4, -6, 0], ["H", -0.16, 0.08, -0.72, -8, 8, 0], ["F", -0.13, 0.06, -0.56, -6, 7, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["H", -0.1, -0.05, 0.12, 0, 8, 0], [1, 0, 0, 0, 0, 0, 0]]},
@@ -71,6 +71,31 @@ var old_look := Vector2.ZERO
 var was_air := false
 var fall := 0.0
 var left_shown := 0.0
+var drift := Vector3.ZERO          # breath and steps, for things held in both hands
+var bow: BowView
+var held: Node3D                 # what the shots come from, and its far end in its own space
+var end := Vector3.ZERO
+var away: Projectile             # a weapon that was thrown and is on its way back
+const THROWN := ["zeus", "hyacinthus", "patroclus"]   # these throw what they hold, and a new one forms in the hand
+var thrown := 1.0
+
+func tip() -> Vector3:   # where a shot leaves, on this screen
+	if bow: return global_transform * (BowView.GRIP_UP + Vector3(0.03, 0.03, -0.35))
+	if held: return held.global_transform * end
+	return global_transform * Vector3(0.14, -0.3, -0.9)
+
+func _find_tip() -> void:
+	held = null; away = null; thrown = 1.0
+	for side in ["r", "l"]:
+		var w: Node3D = arm[side].find_child("weapon", true, false) if arm.has(side) else null
+		if w == null or side == "l" and f.d.model != "siren": continue
+		var box := AABB(); var any := false
+		for x: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+			var b := x.transform * x.get_aabb(); box = b if not any else box.merge(b); any = true
+		if not any: continue
+		held = w; end = box.get_center(); var i := box.size.max_axis_index()
+		if side == "r": end[i] = box.end[i] if absf(box.end[i]) > absf(box.position[i]) else box.position[i]
+		return
 
 func build(who: Fighter) -> void:
 	if f and f.body.acted.is_connected(act): f.body.acted.disconnect(act)
@@ -97,6 +122,9 @@ func build(who: Fighter) -> void:
 				var mt := (x.mesh.surface_get_material(i) as StandardMaterial3D).duplicate() as StandardMaterial3D
 				mt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST; mt.roughness = 1.0
 				x.set_surface_override_material(i, mt)
+	bow = null
+	if BowView.fits(arm.get("l")): bow = BowView.new(); add_child(bow); bow.setup(self)
+	_find_tip()
 	src.queue_free()
 	f.body.acted.connect(act)
 	raise()
@@ -108,6 +136,8 @@ func act(kind: String, long: float, hit_at: float) -> void:
 	var now: String = kind.trim_prefix("cast:") if kind.begins_with("cast:") else {"attack": PRIMARY[f.d.model], "cast": "cast", "ult": "ult", "melee": JAB.get(f.d.model, "sweep")}[kind]
 	move = now; move_t = 0.0; still = 0.0; secs = maxf(long, 0.16); land_at = clampf(hit_at / secs, 0.1, 0.6)
 	body.v[1] -= 0.5 if kind == "attack" else 0.9
+	if bow and now == "loose": bow.loosed()
+	if kind == "attack" and f.d.model in THROWN: thrown = 0.0
 
 ## a smooth curve through the keys, with no corners where they meet
 func key(keys: Array, at: float) -> Array:
@@ -166,7 +196,8 @@ func run(dt: float, look: Vector2) -> void:
 		var p: Spring = pose[side]
 		var g := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 		if move and MOVES[move].has(side): g = key(MOVES[move][side], move_t)
-		if f.draw > 0.0 and move == "":   # the bowstring
+		if bow and move == "loose": g = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # BowView has it
+		if f.draw > 0.0 and move == "" and not bow:   # the bowstring
 			var pull := f.draw * f.draw * (3.0 - 2.0 * f.draw)
 			if side == "r": g = [0.03 * pull, 0.03 * pull, 0.34 * pull, 4 * pull, -8 * pull, 0]
 			else: g = [0.02 * pull, 0.03 * pull, -0.05 * pull, 0, 0, -7 * pull]
@@ -187,5 +218,11 @@ func run(dt: float, look: Vector2) -> void:
 		n.position = rest[side] + Vector3(p.x[0], p.x[1] - hide * 0.75, p.x[2]) + breath + walk
 		n.rotation = Vector3(deg_to_rad(p.x[3]) + sin(t * 1.7 + 0.5 + lag) * 0.012 * calm + sin(step * 2.0 + 0.8) * 0.014 * going, deg_to_rad((8.0 if side == "r" else -10.0) + p.x[4]), deg_to_rad(p.x[5]) + s * cos(step + 0.6) * 0.02 * going)
 		n.visible = hide < 0.98
+		if side == "l": drift = breath + walk
+	if bow: bow.run(dt)
+	elif held:
+		if is_instance_valid(away): thrown = 0.0
+		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5): thrown = minf(1.0, thrown + dt * 7.0)
+		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
 	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)

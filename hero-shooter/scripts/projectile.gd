@@ -13,6 +13,20 @@ var back := false
 var seen_only := false
 var told := 0
 var cause := ""
+static var view: Hands           # the arms on this screen: my own shots leave from them
+var small := 0.22; var off := Vector3.ZERO; var flown := 0.0; var full := Vector3.ONE   # how far the picture still is from the true path
+
+func _emerge(dt: float) -> void:   # drawn from the weapon's tip and small, then it joins its true path and size within a few metres. What it hits is not touched
+	if off == Vector3.ZERO: return
+	flown += vel.length() * dt; var k := clampf(1.0 - flown / 10.0, 0.0, 1.0); k *= k
+	spin.position = global_basis.inverse() * (off * k); spin.scale = full * lerpf(small, 1.0, clampf(flown / 8.0, 0.0, 1.0))
+	if k <= 0.0 and flown > 8.0: off = Vector3.ZERO; spin.position = Vector3.ZERO; spin.scale = full
+
+func _mine() -> void:
+	if Fx.off or not is_instance_valid(view) or view.f != f or not view.is_visible_in_tree(): return
+	full = spin.scale; off = view.tip() - global_position; _emerge(0.0)
+	if o.has("back"): view.away = self
+	if o.has("back") or f.d.model in Hands.THROWN: small = 0.55; _emerge(0.0)
 
 static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:
 	var p := Projectile.new()
@@ -27,7 +41,7 @@ static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) 
 	p.add_child(p.spin); Fx.side_shot(p.spin, who)
 	who.match_.add_child(p)
 	if vel_ok(dir): p.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.98 else Vector3.RIGHT)
-	p.reset_physics_interpolation()
+	p._mine(); p.reset_physics_interpolation()
 	var bare := {}
 	for k in ["look", "grav", "life", "spin", "roll"]: if opts.has(k): bare[k] = opts[k]
 	Net.track(p, "shot", [who, from, p.vel, bare])
@@ -38,12 +52,13 @@ static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dicti
 	p.o = opts; p.f = who; p.team = who.team; p.vel = v; p.life = opts.get("life", 2.0) + 0.5; p.seen_only = true
 	p.position = from; p.spin = Fx.shot(opts.get("look", "bolt")); p.add_child(p.spin); Fx.side_shot(p.spin, who); m.add_child(p)
 	if vel_ok(v): p.look_at(from + v, Vector3.UP if absf(v.normalized().y) < 0.98 else Vector3.RIGHT)
-	p.reset_physics_interpolation()
+	p._mine(); p.reset_physics_interpolation()
 	return p
 
 static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
 
 func _physics_process(dt: float) -> void:
+	_emerge(dt)
 	life -= dt; Match.cause = cause
 	if seen_only:
 		if life <= 0.0 or not is_instance_valid(f): queue_free(); return

@@ -91,6 +91,7 @@ func become(id: String) -> void:   # also used to change hero mid-match
 	body = FighterModel.new()
 	add_child(body)
 	body.setup(d.model, d.h, float(d.top) / 16.0)
+	if is_inside_tree() and match_ and match_.total > 0.5: body.who = self; body.arrive()
 	Kits.reset(self)
 
 # --- where things are ---
@@ -102,7 +103,9 @@ func sliding() -> bool: return slide_t > 0.0
 func head_h() -> float: return tall() * d.eye / d.top
 func facing() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
 func right() -> Vector3: return Vector3(cos(cmd.yaw), 0, -sin(cmd.yaw))
-func muzzle() -> Vector3: return head_pos() + Vector3.DOWN * 0.22 + right() * 0.28 + facing() * 0.45
+func muzzle() -> Vector3:
+	if d.model in ["atalanta", "hou_yi"]: return head_pos() + Vector3.DOWN * 0.15 + right() * 0.1 + facing() * 0.8   # off the bow
+	return head_pos() + Vector3.DOWN * 0.22 + right() * 0.28 + facing() * 0.45
 func aim_dir() -> Vector3:
 	var v := cmd.aim_at - muzzle()
 	if v.length() < 1.2: return (Vector3(-sin(cmd.yaw) * cos(cmd.pitch), sin(cmd.pitch), -cos(cmd.yaw) * cos(cmd.pitch)))
@@ -162,7 +165,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	var done := real + soak
 	hurt_by.emit(done, from, info.get("crit", false))
 	body.flash()
-	if info.has("from"): body.flinch(info.from, done)
+	if done >= 8.0 and Net.tell("flinch", [self, from, done]): body.flinch(from, done)
 	if src is Fighter and src != self:
 		assists[src] = time
 		src.stats.dmg += done

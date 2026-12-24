@@ -200,7 +200,7 @@ static func volume(on: Node3D, f: Fighter, kind: String, r: float, h: float) -> 
 	if kind != "flat": on.add_child(_solid(f, kind, r, h))
 static func _wave(f: Fighter, at: Vector3, r: float, kind := "dome", h := 0.0) -> void:   # a pulse that swells to exactly the space it reached
 	if off: return
-	var n := Node3D.new(); f.match_.add_child(n); n.global_position = at + Vector3.UP * 0.05
+	var n := Node3D.new(); put(f.match_, n, at + Vector3.UP * 0.05)
 	volume(n, f, kind, r, h if h > 0.0 else r)
 	n.scale = Vector3(0.12, 1.0 if kind == "low" else 0.12, 0.12)
 	var tw := n.create_tween(); tw.tween_property(n, "scale", Vector3.ONE, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_interval(0.12)
@@ -262,7 +262,7 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 
 static func _ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
-	var n := disc(r, c); m.add_child(n); n.global_position = at + Vector3.UP * 0.12; n.scale = Vector3.ONE * 0.15
+	var n := disc(r, c); put(m, n, at + Vector3.UP * 0.12); n.scale = Vector3.ONE * 0.15
 	_fade(n, 0.45, Vector3.ONE)
 	var mm: ShaderMaterial = n.material_override
 	n.create_tween().tween_method(func(a): mm.set_shader_parameter("col", Color(c, a)), 1.0, 0.0, 0.45).set_ease(Tween.EASE_IN)
@@ -279,14 +279,26 @@ static func _quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 		tw.tween_interval(0.35); tw.tween_property(b, "position:y", at.y - 1.2, 0.35); tw.tween_callback(b.queue_free)
 
 # --- particles ---
+static func put(m: Node3D, n: Node3D, at: Vector3) -> void:   # into the world, where it belongs from its very first frame. The engine's smoothing would drag it in from the middle of the map
+	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF; m.add_child(n); n.global_position = at
 static func _burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
 	if off: return
+	var eye := m.get_viewport().get_camera_3d()
+	if eye and eye.global_position.distance_to(at) < 1.3: return   # never in my own face
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * size * 0.8; b.material = glow(c, 0.8); p.mesh = b
 	p.amount = maxi(4, int(n * 0.6)); p.one_shot = true; p.explosiveness = 1.0; p.lifetime = 0.6; p.direction = Vector3.UP; p.spread = 180.0
 	p.initial_velocity_min = speed * 0.4; p.initial_velocity_max = speed; p.gravity = Vector3(0, -9, 0); p.scale_amount_min = 0.5
 	var cu := Curve.new(); cu.add_point(Vector2(0, 1)); cu.add_point(Vector2(1, 0)); p.scale_amount_curve = cu
-	m.add_child(p); p.global_position = at; p.emitting = true
+	put(m, p, at); p.emitting = true
 	p.finished.connect(p.queue_free)
+static func _dust(m: Node3D, at: Vector3, r: float, n := 14) -> void:   # kicked up off the floor, outwards. Every screen makes its own
+	if off: return
+	for i in n:
+		var a := TAU * (i + randf() * 0.7) / n; var out := Vector3(cos(a), 0, sin(a)); var big := randf_range(0.14, 0.3)
+		var b := block(Vector3.ONE * big, Color(0.84, 0.79, 0.69).darkened(randf() * 0.2), at); put(m, b, at + out * r * 0.3 + Vector3.UP * big * 0.5); b.rotation = Vector3(randf(), randf(), randf()) * TAU
+		var t := b.create_tween().set_parallel(); var far := r * randf_range(0.7, 1.2); var secs := randf_range(0.35, 0.6)
+		t.tween_property(b, "position", at + out * far + Vector3.UP * randf_range(0.15, 0.6), secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+		t.tween_property(b, "scale", Vector3.ONE * 0.05, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.chain().tween_callback(b.queue_free)
 static func _spark(m: Node3D, at: Vector3, c: Color) -> void: _burst(m, at, c, 7, 3.0, 0.08)
 static func _petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	_burst(m, at, c, n, speed, 0.16); _burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
@@ -298,7 +310,7 @@ static func _boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if eye and eye.global_position.distance_to(at) < r + 1.5: return
 	var mi := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 10; s.rings = 5; mi.mesh = s
 	mi.material_override = glow(c, 0.15); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.add_child(mi); mi.global_position = at; mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
+	put(m, mi, at); mi.scale = Vector3.ONE * 0.2; _fade(mi, 0.16, Vector3.ONE * r)
 static func fire() -> CPUParticles3D:
 	var p := CPUParticles3D.new(); var b := BoxMesh.new(); b.size = Vector3.ONE * 0.22; var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.vertex_color_use_as_albedo = true; b.material = m; p.mesh = b
 	p.amount = 28; p.lifetime = 0.9; p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 1.6; p.initial_velocity_max = 3.0; p.gravity = Vector3(0, 1.5, 0); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.3, 0.05, 0.3)
@@ -421,7 +433,7 @@ static func _unleash(f: Fighter) -> void:   # the moment of an ultimate: a pilla
 	if mine: return   # your own sign is shown on the screen instead
 	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 8; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
 	var pm := StandardMaterial3D.new(); pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; pm.cull_mode = BaseMaterial3D.CULL_DISABLED; pm.albedo_color = Color(c.lerp(Look.foe(), 0.55) if foe else c, 0.42)
-	p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(p); p.global_position = at + Vector3.UP * 13.0; p.scale = Vector3(0.1, 1, 0.1)
+	p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, p, at + Vector3.UP * 13.0); p.scale = Vector3(0.1, 1, 0.1)
 	var tp := p.create_tween(); tp.tween_property(p, "scale", Vector3.ONE, 0.14).set_ease(Tween.EASE_OUT); tp.tween_property(p, "scale", Vector3(0.02, 1, 0.02), 0.55).set_ease(Tween.EASE_IN); tp.tween_callback(p.queue_free)
 	var s := sigil(f.hero + "_q", c.lerp(Look.foe(), 0.6) if foe else c.lightened(0.15), 0.3 if foe else 0.2); f.add_child(s); s.position.y = f.d.h + 0.9
 	s.scale = Vector3.ONE * 0.05
@@ -445,7 +457,7 @@ static func _geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # co
 
 static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flowers open outward over the ground, stand a while, and close
 	if off: return
-	var n := Node3D.new(); m.add_child(n); n.global_position = at
+	var n := Node3D.new(); put(m, n, at)
 	for i in 80:
 		var a := i * 2.4; var d := r * sqrt((i + 0.5) / 80.0) * 0.95; var fl := Node3D.new(); fl.position = Vector3(cos(a) * d, 0.03, sin(a) * d); fl.rotation.y = a; n.add_child(fl)
 		var hit := (m as Match).wall(at + fl.position + Vector3.UP * 1.5, at + fl.position + Vector3.DOWN * 4.0) if m is Match else {}

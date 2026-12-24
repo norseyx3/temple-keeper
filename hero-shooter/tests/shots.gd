@@ -190,6 +190,7 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 	Settings.mode = "range"; main.begin(hero); await run(1.6, "")
 	var m: Match = main.m; var p: Player = main.player; m.me.global_position.z += 2
 	await run(0.3, "")
+	var far := false
 	match what:
 		"attack": Input.action_press("fire")
 		"melee": Input.action_press("melee")
@@ -199,6 +200,7 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 		"reload": m.me.ammo = 1; Input.action_press("reload")
 		"shift": Input.action_press("shift")
 		"slide": Input.action_press("forward"); await run(0.4, ""); Input.action_press("slide")
+		"draw": Input.action_press("fire"); far = true
 		"wind": Input.action_press("forward"); Input.action_press("jump"); m.me.velocity = Vector3(0, 5, -14)
 		"dash":   # film:hero:dash, the Shift ability seen from the side, on somebody else
 			main.begin("persephone" if hero != "persephone" else "pythia"); await run(0.6, ""); m = main.m; p = main.player
@@ -207,19 +209,28 @@ func film(hero: String, what: String, out: String, n: int, a4 := "") -> void:
 			o.global_position = m.me.global_position + Vector3(-3.5, 0, -6); o.cmd.yaw = -PI / 2; p.yaw = 0.0; p.pitch = 0.0; await run(0.7, "")
 			o.body.gesture(hero, "shift"); o.velocity.y = 6.0; o.dash(Vector3(16, 1, 0), 0.25)
 			if a4 == "slide": o.dash_t = -1.0; o.velocity = Vector3(9, 0, 0); o.slide_t = 0.75; o.cmd.slide = true; o.cmd.move = Vector2(0, 1)
+			if a4 in ["arrive", "land", "hit"]: o.dash_t = -1.0; o.velocity = Vector3.ZERO; o.body.gest = ""
+			if a4 in ["arrive", "land", "hit"]: o.global_position = m.me.global_position + Vector3(-1, 0.1 if a4 != "land" else 4.5, -4); o.cmd.yaw = PI * 0.8; o.reset_physics_interpolation()
+			if a4 == "land": await run(0.5, "")
+			if a4 == "arrive": await run(0.1, ""); o.body.arrive()
+			if a4 == "hit": await run(0.5, ""); o.hurt(60.0, m.me)
+			if a4 == "burst": o.dash_t = -1.0; o.velocity = Vector3.ZERO; await run(0.3, ""); Fx._burst(m, o.global_position + Vector3(0, 1.4, 1.5), Color(1, 0.3, 0.8), 24, 5.0, 0.2); Fx._heal(m, o.global_position + Vector3(1, 1.4, 1.5))
 			if a4 == "fling": await run(0.2, ""); o._fling()
 		"jump": Input.action_press("jump")
 		"walk": Input.action_press("forward")
 		"look": p.hands.still = 7.2
-	var strip: Image
+	var big: Image; var strip: Image
 	for i in 12:
+		if far and i == 8: Input.action_release("fire")
 		if what == "turn" and i < 6: p.yaw += 0.12
 		await RenderingServer.frame_post_draw
 		var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+		if a4 == "still" and i == 6: big = get_viewport().get_texture().get_image()
 		if strip == null: strip = Image.create_empty(480 * 4, 270 * 3, false, Image.FORMAT_RGB8)
 		strip.blit_rect(im, Rect2i(0, 0, 480, 270), Vector2i(i % 4 * 480, i / 4 * 270))
-		await run(0.05 if what != "look" else 0.27, "")
+		await run((0.05 if what != "look" else 0.27) if not far else (0.12 if i < 8 else 0.06), "")
 	for k in ["fire", "melee", "e", "alt", "q", "reload", "jump", "forward", "shift", "slide"]: Input.action_release(k)
+	if a4 == "still": strip = big
 	strip.save_png("%s/film_%02d_%s_%s.png" % [out, n, hero, what])
 
 ## smooth:secs  how abruptly limbs change speed in a bot match, in degrees per frame per frame

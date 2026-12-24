@@ -137,6 +137,7 @@ const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "at
 	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
 const POSES := {
+	"land": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 68, -24, 68, 38, 0], [0.5, 6, 44, 6, 44, 24, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"dash": [[0, 0, 0, 0, 0, 0, 0], [0.16, -46, 16, -52, 16, 30, 6], [0.5, -56, 20, -60, 20, 26, 3], [0.72, -26, 12, -28, 12, 10, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"leap": [[0, 0, 0, 0, 0, 0, 0], [0.16, -38, 18, -38, 18, 22, 0], [0.4, 158, 18, 146, 24, -12, 0], [0.7, 60, 46, 56, 46, -4, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"swirl": [[0, 0, 0, 0, 0, 0, 0], [0.22, 48, -30, 40, -28, 14, -40], [0.5, 66, 74, 58, 74, -6, 42], [0.72, 46, 58, 40, 58, -3, 20], [1, 0, 0, 0, 0, 0, 0]],
@@ -145,11 +146,12 @@ const POSES := {
 	"slam": [[0, 0, 0, 0, 0, 0, 0], [0.26, 152, 6, 140, 6, -14, 0], [0.44, 34, 0, 34, 0, 30, 0], [0.68, 30, 4, 30, 4, 25, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
-var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
+var come := 1.0; var twist := 0.0; var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
 var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
 
 func gesture(hero: String, slot: String) -> void:
 	if slot == "fling": attack(0.75, "cast:leap", 0.3); return   # and a somersault, see attack
+	if hero == "atalanta" and slot == "alt": attack(0.4, "attack", 0.1); return   # five arrows, off the same string
 	if slot == "kick": attack(0.55, "cast:leap", 0.3); return
 	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
@@ -198,7 +200,14 @@ func flinch(from: Vector3, hard: float) -> void:
 	var d := (global_position - from).rotated(Vector3.UP, -rotation.y); d.y = 0.0
 	if d.length() < 0.1: return
 	d = d.normalized() * clampf(hard / 40.0, 0.3, 1.6)
-	bump.v[0] -= d.z * -2.2; bump.v[1] -= d.x * 2.2
+	bump.v[0] = clampf(bump.v[0] + d.z * 6.5, -11.0, 11.0); bump.v[1] = clampf(bump.v[1] - d.x * 6.5, -11.0, 11.0)
+	if hard > 45.0: bump.v[2] -= 1.6; twist = clampf(twist + d.x * 0.5, -0.6, 0.6)   # a heavy blow turns the shoulders and buckles the knees
+
+func arrive() -> void:   # a fighter steps in: turning into place out of a flash of their own colour
+	if Fx.off or who == null: return
+	come = 0.0; flip = 0.0
+	Fx._ring(who.match_, who.global_position, 1.5, who.d.color); Fx._dust(who.match_, who.global_position, 1.3, 8)
+	Sfx.at(who.match_, "chime", who.global_position, -14, 1.3)
 
 func _process(dt: float) -> void:
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
@@ -254,22 +263,27 @@ func _process(dt: float) -> void:
 	aim = lerpf(aim, clampf(f.cmd.pitch, -1.1, 1.1) if not asleep else -0.5, soft.call(16.0))
 	for i in 2: bump.goal[i] = 0.0
 	bump.run(dt)
-	if f.grounded and was_air: bump.v[2] -= clampf(-fall * 0.22, 0.4, 3.0)
+	if f.grounded and was_air:
+		bump.v[2] -= clampf(-fall * 0.22, 0.4, 3.0)
+		if fall < -8.0:   # a real drop: dust, and arms thrown out to catch the weight
+			Fx._dust(f.match_, f.global_position, clampf(-fall * 0.13, 1.1, 2.4), clampi(int(-fall), 8, 16))
+			if gest == "" and not f.sliding(): gest = "land"; gest_t = 0.0; gest_long = clampf(-fall * 0.045, 0.38, 0.7)
 	elif not f.grounded and not was_air and f.velocity.y > 3.0: bump.v[2] += 1.3
 	was_air = not f.grounded
 	if was_air: fall = f.velocity.y
-	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
+	twist = lerpf(twist, 0.0, soft.call(7.0)); come = minf(1.0, come + dt / 0.45)
+	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85 + twist, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
 	# --- lean into speed and into the change of speed
 	var push := (flow - was_flow) / maxf(dt, 0.001); was_flow = flow
 	var to := Vector3(clampf(flow.z, -9, 9) * 0.013 + clampf(push.z, -40, 40) * 0.0032, 0, clampf(-flow.x, -9, 9) * 0.011 + clampf(-push.x, -40, 40) * 0.0028) if not asleep else Vector3(0.5, 0, 0.2)
 	lean = lean.lerp(to, soft.call(9.0))
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
-	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin)
+	root.basis = Basis.from_euler(Vector3(lean.x + bump.x[0] * 0.35, 0, lean.z + bump.x[1] * 0.35)) * Basis(Vector3.UP, hips + spin - (1.0 - come) * (1.0 - come) * 4.0)
 	low = lerpf(low, 1.0 if f.sliding() else 0.0, soft.call(16.0))
 	if low > 0.01:   # leaning back into a slide, feet first
 		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, 0.35 * f.d.h * low)
-		if f.sliding() and randf() < dt * 22.0: Fx.burst(who.match_, who.global_position + Vector3.UP * 0.1, Color(0.72, 0.67, 0.58), 2, 2.0, 0.12)
+		if f.sliding() and randf() < dt * 18.0: Fx._dust(who.match_, who.global_position, 0.7, 2)
 	elif lowered: root.position = Vector3.ZERO
 	lowered = low > 0.01
 	if flip > 0.0:   # head over heels, round the middle of the body
@@ -278,7 +292,8 @@ func _process(dt: float) -> void:
 	elif flipped: root.position = Vector3.ZERO
 	flipped = flip > 0.0
 	var sq := clampf(bump.x[2], -0.28, 0.2)
-	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
+	var grow := 1.0 if come >= 1.0 else maxf(0.05, 1.0 + 2.2 * pow(come - 1.0, 3) + 1.2 * pow(come - 1.0, 2))
+	root.scale = full * grow * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if flash_t > 0.0:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
@@ -332,5 +347,5 @@ func revive() -> void:
 	dead = false; visible = true; scale = Vector3.ONE; position = Vector3.ZERO
 	ap.stop(); flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Hands.Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw
-	feet = rotation.y; fresh = true; _rest()
+	feet = rotation.y; fresh = true; _rest(); arrive()
 	tree.active = true

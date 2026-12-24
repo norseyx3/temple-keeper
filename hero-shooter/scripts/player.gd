@@ -10,6 +10,7 @@ var yaw := 0.0
 var pitch := 0.0
 var up_again := false
 var tilt := 0.0
+var knock := Hands.Spring.new(2, 190.0, 0.6)
 var low := 0.0                       # how high the eyes are, easing down into a slide
 var shook := 0.0
 var locked := true               # false while a menu is open
@@ -21,7 +22,7 @@ func setup(match_: Match) -> void:
 	cam = Camera3D.new(); cam.near = 0.04; cam.far = 260.0; cam.keep_aspect = Camera3D.KEEP_WIDTH
 	add_child(cam); cam.make_current()
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	hands = Hands.new(); cam.add_child(hands)
+	hands = Hands.new(); cam.add_child(hands); Projectile.view = hands
 	process_physics_priority = -1
 	yaw = f.cmd.yaw
 	f.hurt_by.connect(_hurt)
@@ -30,7 +31,9 @@ func setup(match_: Match) -> void:
 	m.shaken.connect(func(at, p): shook = maxf(shook, p * clampf(1.4 - at.distance_to(cam.global_position) / 26.0, 0, 1)))
 	_hands()
 
-func _hurt(amount: float, _from: Vector3, _crit: bool) -> void:
+func _hurt(amount: float, from: Vector3, _crit: bool) -> void:
+	var v := ((from - f.global_position) * Vector3(1, 0, 1)).rotated(Vector3.UP, -yaw)   # the view is knocked away from the blow, and springs back
+	if v.length() > 0.2: v = v.normalized(); var hard := clampf(amount / 60.0, 0.15, 1.0); knock.v[0] = clampf(knock.v[0] + v.x * hard * 1.5, -1.6, 1.6); knock.v[1] = clampf(knock.v[1] - v.z * hard * 0.35, -0.4, 0.4)
 	shook = maxf(shook, clampf(amount / 160.0, 0.0, 0.5))
 
 func _hands() -> void:
@@ -90,11 +93,12 @@ func _process(dt: float) -> void:
 	if f.alive:
 		if up_again: hands.raise(); up_again = false
 		tilt = lerpf(tilt, 0.045 if f.sliding() else 0.0, 1.0 - exp(-dt * 10.0))
+		knock.run(dt)
 		hands.run(dt, Vector2(yaw, pitch))
 		var soft := 1.0 if Settings.shake else 0.0   # steps, landings and leaning, felt in the view
 		low = lerpf(low, f.head_h(), 1.0 - exp(-dt * 16.0)) if absf(low - f.head_h()) < 1.5 else f.head_h()
 		cam.position = at + Vector3.UP * (low + (sin(hands.step * 2.0) * 0.016 * hands.going + hands.body.x[0] * 0.3 * float(hands.t > 1.0)) * soft)
-		cam.rotation = Vector3(pitch + randf_range(-sh, sh), yaw + randf_range(-sh, sh), hands.sway.x[2] * 0.16 * soft + tilt * soft)
+		cam.rotation = Vector3(pitch + randf_range(-sh, sh) + knock.x[1] * soft, yaw + randf_range(-sh, sh), hands.sway.x[2] * 0.16 * soft + (tilt + knock.x[0]) * soft)
 		hands.visible = true
 	else:   # watch the place you fell, then your killer
 		hands.visible = false; up_again = true
