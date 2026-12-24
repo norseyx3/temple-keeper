@@ -472,15 +472,35 @@ const SHAFT := "shader_type spatial; render_mode unshaded, cull_disabled, blend_
 uniform vec4 col : source_color;
 void fragment(){ float in_ = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 2.0); float run = 0.75 + 0.25 * sin(UV.x * 44.0 + sin(UV.y * 9.0 - TIME * 14.0) * 1.5);
  ALBEDO = mix(col.rgb, vec3(1.0), 0.35 * in_); ALPHA = in_ * run * 0.34 * smoothstep(0.0, 0.5, UV.y) * smoothstep(1.0, 0.93, UV.y); }"   # brightest through the middle, soft at the edges, gone towards the sky
+const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec4 col : source_color = vec4(1.0); uniform float power = 1.0; uniform float back = 0.7; uniform float seed = 0.0;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+void vertex(){   // turns to face you, upright, and stands a step behind its fighter: the fire is round them, never over them
+	vec3 at = MODEL_MATRIX[3].xyz; vec3 to = CAMERA_POSITION_WORLD - at; to.y = 0.0; to = normalize(to + vec3(0.0001)); vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to));
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + right * VERTEX.x + vec3(0.0, VERTEX.y, 0.0) - to * back, 1.0);
+}
+void fragment(){
+	float x = UV.x * 2.0 - 1.0; float h = 1.0 - UV.y; float t = TIME + seed; x *= 1.0 + 0.55 * pow(1.0 - smoothstep(0.0, 0.3, h), 2.0);
+	x += (soft(vec2(h * 3.0 - t * 1.6, 3.0)) - 0.5) * 0.3 * h;
+	float lick = soft(vec2(x * 4.5 + 9.0, h * 2.2 - t * 2.6)) * 0.65 + soft(vec2(x * 9.0, h * 4.5 - t * 4.2)) * 0.35;
+	float e = pow(abs(x) / 0.8, 2.0) * (1.0 + 0.5 * h) + pow(h / max(power, 0.01), 2.6) * 1.1 + (lick - 0.42) * 1.5 * smoothstep(0.05, 0.6, h);
+	float d = 1.0 - e; if (d < 0.0) discard;
+	float lip = 1.0 - smoothstep(0.13, 0.17, d); float core = smoothstep(0.5, 0.56, d);
+	ALBEDO = mix(pow(col.rgb, vec3(1.7)), vec3(1.0), lip * 0.45 + core * 0.12);
+	ALPHA = (0.55 + lip * 0.3 + core * 0.08) * smoothstep(0.0, 0.07, h) * power;
+}"
+static func _aura(f: Fighter, c: Color) -> MeshInstance3D:
+	var x := MeshInstance3D.new(); var q := QuadMesh.new(); var tall: float = f.d.h * 1.45; q.size = Vector2(f.d.r * 2.0 + 1.5, tall); q.center_offset = Vector3(0, tall * 0.5, 0); x.mesh = q; x.extra_cull_margin = 2.0
+	var m := ShaderMaterial.new(); m.shader = _shader("aura", AURA); m.set_shader_parameter("col", c); m.set_shader_parameter("back", f.d.r + 0.35); m.set_shader_parameter("seed", randf() * 40.0); x.material_override = m; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	x.create_tween().tween_method(func(k): m.set_shader_parameter("power", k), 0.0, 1.0, 0.3); return x
 static func _might(f: Fighter, secs: float, c: Color) -> void:   # for as long as an ultimate lasts its fighter burns with it: flames at the feet and sparks rising, never over the body
 	var old := f.get_node_or_null("Might"); if old: old.name = "Old"; old.queue_free()
 	var n := Node3D.new(); n.name = "Might"; f.add_child(n)
 	var tone := c.lerp(Look.foe(), 0.45) if is_foe(f) else c
-	for i in 5:
-		var a := TAU * i / 5.0; var p := Effect.fire(0.6); p.amount = 3; (p.mesh as QuadMesh).material = Effect.mat("fx_flame", 0.25, 1.25); Effect.paint(p, tone); p.position = Vector3(cos(a), 0.34, sin(a)) * Vector3(f.d.r + 0.3, 1, f.d.r + 0.3); n.add_child(p)
-	var up := Effect.burst("fx_glow", tone.lightened(0.35), 14, 1.6, 0.16, 1.0); up.one_shot = false; up.explosiveness = 0.0; up.gravity = Vector3(0, 2.4, 0); up.spread = 25.0; up.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; up.emission_ring_axis = Vector3.UP; up.emission_ring_radius = f.d.r + 0.45; up.emission_ring_inner_radius = f.d.r + 0.25; up.emission_ring_height = 0.2; n.add_child(up)
+	n.add_child(_aura(f, tone))
+	var bit: String = DUST.get(f.hero, "fx_glow"); var up := Effect.burst(bit, tone.lightened(0.35), 14, 1.6, 0.16 if bit == "fx_glow" else 0.24, 1.0); up.one_shot = false; up.explosiveness = 0.0; up.gravity = Vector3(0, 2.4, 0); up.spread = 25.0; up.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; up.emission_ring_axis = Vector3.UP; up.emission_ring_radius = f.d.r + 0.45; up.emission_ring_inner_radius = f.d.r + 0.25; up.emission_ring_height = 0.2; n.add_child(up)
 	f.died.connect(func(_k): if is_instance_valid(n): n.queue_free(), CONNECT_ONE_SHOT)
-	var spin := n.create_tween().set_loops(); spin.tween_property(n, "rotation:y", TAU, 3.0).from(0.0)
 	var tw := f.create_tween(); tw.tween_interval(secs); tw.tween_callback(func(): if is_instance_valid(n): n.queue_free())
 static func _unleash(f: Fighter, secs := 0.0) -> void:   # the moment of an ultimate: a pillar of light, the ground gives way, and its sign stands over the caster
 	if off: return

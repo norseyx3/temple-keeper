@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.38.0 (2026-12-24 15:49 UTC): Moonlit Halls
+- Ultimates: the ring of teardrop blobs round a fighter is gone. A flame-shaped glow in the fighter's own colour now stands behind them, so the fighter stays clear, with petals, leaves, drops or sparks rising from it.
+- The Moon Palace's pavilions have lattice windows, railings and thicker eaves.
+- Stairs run cleanly into the floor at the top, without the dark notches in the ledge.
+
 ## v0.37.0 (2026-12-24 14:50 UTC): Set in Stone
 - Ramps are drawn as stone stairs with kerbs along their open sides. You still walk on the same smooth slope, so movement is unchanged.
 - High galleries are built in courses of stone like the walls, with a pale lip along the edge that shows where the ledge is. Raised floors and crates have a rim too. All eleven maps get this.

@@ -301,9 +301,9 @@ static func _quad(st: Dictionary, n: String, q: Array, nrm: Array, shade: Array)
 # the outline of a trim, seen end on: [out from the edge, up from it, which way it faces out, and up]
 const KERB := [[-0.34, -0.12, -1.0, 0.0], [-0.34, 0.09, -1.0, 0.1], [-0.27, 0.16, -0.1, 1.0], [0.0, 0.16, 0.1, 1.0], [0.07, 0.09, 1.0, 0.1], [0.07, -0.24, 1.0, 0.0], [0.0, -0.32, 0.5, -0.8]]
 const LIP := [[-0.42, 0.0, 0.0, 1.0], [-0.42, 0.018, 0.0, 1.0], [0.02, 0.018, 0.1, 1.0], [0.07, -0.01, 0.6, 0.8], [0.1, -0.06, 1.0, 0.1], [0.1, -0.26, 1.0, 0.0], [0.0, -0.36, 0.6, -0.7]]
-static func _trim(st: Dictionary, n: String, line: Array, a: Vector3, b: Vector3, out: Vector3, cut: Array, caps: Array) -> void:   # that outline drawn along the edge from a to b. Only seen, never touched
+static func _trim(st: Dictionary, n: String, line: Array, a: Vector3, b: Vector3, out: Vector3, cut: Array, caps: Array, sunk := [0.0, 0.0]) -> void:   # that outline drawn along the edge from a to b. Only seen, never touched
 	var along := ((b - a) * Vector3(1, 0, 1)).normalized()
-	var at_ := func(j: int, end: int) -> Vector3: return (b if end else a) + out * line[j][0] + Vector3.UP * line[j][1] + along * float(line[j][0]) * float(cut[end]) * (1.0 if end else -1.0)
+	var at_ := func(j: int, end: int) -> Vector3: return (b if end else a) + out * line[j][0] + Vector3.UP * (line[j][1] - (float(sunk[end]) if line[j][1] > 0.0 else 0.0)) + along * float(line[j][0]) * float(cut[end]) * (1.0 if end else -1.0)
 	var way := func(j: int) -> Vector3: return (out * line[j][2] + Vector3.UP * line[j][3]).normalized()
 	for j in line.size() - 1:
 		var n0: Vector3 = way.call(j); var n1: Vector3 = way.call(j + 1); var s0 := 1.0 + 0.1 * n0.y; var s1 := 1.0 + 0.1 * n1.y
@@ -388,7 +388,7 @@ func _mesh() -> void:
 					var i0: int = nb[k][1]; var i1: int = nb[k][2]
 					if stairs:
 						var foot: bool = y[i0] < y[i1]; var on := at(c + up_.x, r + up_.y) != ch; var under := at(c - up_.x, r - up_.y) != ch
-						_trim(st, "gate_marble", KERB, q[i0], q[i1], nb[k][5], [0.0, 0.0], [under if foot else on, on if foot else under])
+						_trim(st, "gate_marble", KERB, q[i0], q[i1], nb[k][5], [0.0, 0.0], [under and foot, under and not foot], [0.15 if on and not foot else 0.0, 0.15 if on and foot else 0.0])   # at the top it sinks into the floor
 					else:   # two lips that meet at a corner are cut to fit
 						var turns := func(i: int) -> float:
 							var other: int = turn[i][0] if turn[i][1] == k else turn[i][1]
