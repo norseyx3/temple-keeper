@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.27.0 (2026-12-24 08:06 UTC): To you, from me
+- Every healer now sends something of their own across, and it travels in its own way: Persephone's petals tumble, Quetzalcoatl's plumes fly side by side, Khepri rolls the sun, Arachne sews a thread through the air, Hecate's torches circle each other, Khione's snow falls on the friend, Sequana pours, Morana's shoots come up along the ground, Charon tosses a coin, the Siren sings a line of notes. Twenty-seven champions in all.
+- Where it lands it always opens in the same green for a mend, and in pale blue for a shield or another favour, so the meaning stays the same whoever sent it.
+
 ## v0.26.0 (2026-12-24 07:57 UTC): Ready for Epic's relay
 - Room codes can now go through Epic's free relay: host online, send the five letters, and nobody needs an account, an open port or anybody's address. It switches on once the game is registered with Epic (EPIC.md); until then the menu offers what it did before.
 - Clear words for what can go wrong on the way: a wrong code, a full room, a host who does not answer, Epic out of reach.

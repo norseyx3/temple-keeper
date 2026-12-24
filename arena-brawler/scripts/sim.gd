@@ -415,7 +415,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 		for x in a.get("gift", []):
 			status(t, x[0], x[1], x[2] if x.size() > 2 else 0.0, src); did = true
 			if x[0] == "reborn" and t.has("reborn"): t.st.reborn["via"] = a.get("via", "")
-		if did: say("mend", t.pos, [src.pos, src.id] if src != t and a.get("kind", "") in ["friend", "nova"] and not a.has("speed") else null); snd("heal", t.pos); gain(src, a.get("gain", 4.0))
+		if did: say("mend", t.pos, [src.pos, src.id, a.get("heal", 0.0) > 0.0] if src != t and a.get("kind", "") in ["friend", "nova"] and not a.has("speed") else null); snd("heal", t.pos); gain(src, a.get("gain", 4.0))
 		return did
 	var tall: bool = a.get("tall", false) and t.leaping()   # storms reach up to whoever jumps over them
 	if t.untouchable() and not tall: return false

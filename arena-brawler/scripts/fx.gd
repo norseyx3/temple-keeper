@@ -312,14 +312,6 @@ static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	burst(m, at, c, n, speed, 0.16); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.12)
 static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.6), 8, 2.5, 0.1)
-static func gift(m: Node3D, from: Vector3, to: Vector3, c: Color) -> void:   # what a healer sends across: a handful of what they are made of, in a loose arc, and it opens where it lands
-	if off: return
-	var side := (to - from).cross(Vector3.UP).normalized(); var secs := clampf(from.distance_to(to) * 0.045, 0.2, 0.38)
-	for i in 13:
-		var b := block(Vector3.ONE * (0.32 - i * 0.014), Color(0.5, 1, 0.55) if i % 3 == 1 else c.lightened(0.12), from, true); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(b)
-		var bow := side * (0.55 * (1 if i % 2 else -1) * (0.4 + 0.16 * (i % 5))) + Vector3.UP * (0.5 + 0.12 * (i % 3)); var tw := b.create_tween(); tw.tween_interval(i * 0.014)
-		tw.tween_method(func(k: float): b.position = from.lerp(to, k) + bow * sin(k * PI); b.rotation = Vector3(k * 5.0, k * 7.0 + i, 0), 0.0, 1.0, secs).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE); tw.tween_callback(b.queue_free)
-	var late := m.create_tween(); late.tween_interval(secs); late.tween_callback(func(): burst(m, to, Color(0.55, 1, 0.6), 12, 3.2, 0.14); burst(m, to, c, 6, 2.6, 0.14); ring(m, to + Vector3.DOWN * 1.0, 1.25, Color(0.55, 1, 0.6)))
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	burst(m, at, c, 14, r * 3.0, 0.16)

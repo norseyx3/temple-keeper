@@ -82,11 +82,19 @@ func _ready() -> void:
 			"move":   # move:hero:slot : ten moments of a dash or a leap, seen by the game's own camera
 				Settings.map = "olympus"; main.begin(a[1], true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; var s: Sim = main.sim; var b: Body = s.bodies[0]; b.pos = s.map.orb + Vector2(-3.6, 4.0); b.was = b.pos; b.energy = 100.0; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.0))
 				for o in s.bodies: if o != b: o.pos = s.map.orb + Vector2(4.0, 1.5 + o.id * 0.4); o.was = o.pos
+				if a.size() > 3: var o: Body = s.bodies[1]; o.pos = b.pos + Vector2(6, 0); o.was = o.pos; o.hp *= 0.6;   # move:hero:slot:friend : a hurt friend stands in front
 				var strip := Image.create(1600, 2000, false, Image.FORMAT_RGB8); b.cmd.aim = b.pos + Vector2(7, 0); b.cmd.move = Vector2.RIGHT
 				for k in 10:
 					for j in 5: b.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 0 and j == 1 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(400, 300, 800, 400), Vector2i((k % 2) * 800, k / 2 * 400))
 				strip.save_png("%s/%02d_move_%s.png" % [out, i, a[1]]); i += 1; continue
+			"gifts":   # gifts:hero,hero,... : what each healer sends across, eight moments of it from left to right, from above as in a match
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var floor_ := Fx.block(Vector3(60, 0.1, 80), Color("8d8371"), Vector3(0, -0.05, 0)); v.add_child(floor_)
+				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = hs.size() * 2.7; c.position = Vector3(0, 20, 13); c.look_at(Vector3.ZERO); c.make_current(); var wide := 200; var strip := Image.create(1600, 900, false, Image.FORMAT_RGB8); await wait(3)
+				for k in hs.size(): var z := (k - (hs.size() - 1) * 0.5) * 3.22; Gifts.send(v, hs[k], Vector3(-6.0 / 5.0 * hs.size() * 0.45, 1.3, z), Vector3(6.0 / 5.0 * hs.size() * 0.45, 1.1, z))
+				for k in 8:
+					await wait(4); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(200, 0, 400, 450), Vector2i((k % 4) * 400, k / 4 * 450))
+				strip.save_png("%s/%02d_gifts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"online":   # online:friends or online:lobby : the pages for playing with friends (needs relay/server.py running here)
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)

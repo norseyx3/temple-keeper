@@ -320,7 +320,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.petals(self, at + Vector3.UP * 0.4, x)
 		"mend":
-			if x is Array and sees(men[x[1]].b): Fx.gift(self, v3(x[0], 1.3), at + Vector3.UP * 1.1, Gait.WAKE.get(men[x[1]].b.hero, [Color(0.55, 1, 0.6)])[0])
+			if x is Array and sees(men[x[1]].b): Gifts.send(self, men[x[1]].b.hero, v3(x[0], 1.3), at + Vector3.UP * 1.1, x[2])
 			else: Fx.heal(self, at + Vector3.UP)
 		"dust":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
