@@ -21,10 +21,10 @@ def hephaestus():
     s.add("body","furnace",union([box((0,S-1.6,2.1),(1.35,1.45,.75),.35),ball((0,S-.35,2.1),(1.1,.55,.7))],.3),IRON,"metal",cell=.14);s.add("body","furnace_door",ring((0,S-1.75,2.86),.72,.12,(90,0,0)),GOLD,"metal",cell=.08);s.add("body","furnace_fire",ball((0,S-1.75,2.80),(.64,.64,.14)),HOT,"glow",cell=.08)
     s.add("body","pipes",pair(union([curve([(.85,S-.3,2.3),(1.0,S+.5,2.4),(1.02,S+1.35,2.35)],[.28,.26,.26]),ring((1.02,S+1.35,2.35),.28,.10)],.05)),IRON,"metal",cell=.09);s.add("body","embers",pair(ball((1.02,S+1.36,2.35),(.24,.08,.24))),HOT,"glow",cell=.06)
     pouch(s,98,(112,72,48),1.25);pouch(s,-98,(112,72,48),1.25,'pouch_b')
-    s.head(iris=(200,110,40),brow=H,jaw=1.15,wide=1.1,smile=.06,nose=1.45,brow_tilt=.03,age=1.4)
+    s.head(brows=(2.6,.04,-.02,1.),iris=(200,110,40),brow=H,jaw=1.15,wide=1.1,smile=.06,nose=1.45,age=1.4)
     bd=[ball((0,n+.32,-.72),(.86,.62,.56)),pair(ball((.86,n+.72,-.40),(.34,.62,.46)),.1)]+[lock([(x,n+.3,-.95),(x*1.15,n-.55,-1.32),(x*.8,n-1.05,-1.15)],.42,.12) for x in(-.6,0,.6)]
     s.add("head","beard",cut(union(bd,.2),ball((0,n+.60,-1.40),(.36,.12,.45)),.1),H,"hair",to=(150,66,36),fade=.4,cell=.08);s.add("head","moustache",pair(lock([(.03,n+.84,-1.36),(.45,n+.76,-1.30),(.90,n+.50,-1.0)],.15,.05)),H,"hair",cell=.055)
-    s.add("head","hair",union([s.cap(.1,.5),ball((0,n+.9,.85),(.95,.7,.5))],.3),H,"hair");cp=both(ball((0,n+1.60,.12),(1.36,1.32,1.40)),slab(n+1.86,n+9),.12);s.add("head","cap",cp,(150,92,56),"leather");s.add("head","cap_rim",ring((0,n+1.94,.12),1.33,(.11,.15),(-4,0,0),(1,1.03)),(98,62,46),"leather",cell=.09)
+    s.add("head","hair",union([s.cap(.1,.5),ball((0,n+.9,.85),(.95,.7,.5))],.3),H,"hair");cp=both(ball((0,n+1.60,.12),(1.36,1.32,1.40)),slab(n+1.86,n+9),.12);s.add("head","cap",cp,(150,92,56),"leather");s.add("head","cap_rim",ring((0,n+1.98,.12),1.33,(.11,.15),(5,0,0),(1,1.03)),(98,62,46),"leather",cell=.09)
     gz=-1.33;s.add("head","goggles",pair(union([ring((.48,n+2.24,gz+.10),.36,.10,(66,-16,0))],0)),GOLD,"metal",cell=.06);s.add("head","goggle_glass",pair(ball((.48,n+2.24,gz+.13),(.34,.34,.16),(-24,-16,0))),(255,196,90),"gloss",cell=.06)
     s.grip();x,y,z=shaft(s,1.9,3.6,.19);s.add("weapon","hammer",union([box((x,y+4.2,z+.1),(.72,.80,1.45),.22),box((x,y+4.2,z+1.35),(.84,.92,.28),.16),box((x,y+4.2,z-1.15),(.84,.92,.28),.16)],.08),IRON,"metal",cell=.11);s.add("weapon","hammer_bands",box((x,y+4.2,z+.1),(.80,.88,.22),.12),GOLD,"metal",cell=.09);s.add("weapon","hot",box((x,y+4.2,z-1.48),(.66,.74,.14),.12),HOT,"glow",cell=.08);return s
 @fig
@@ -39,7 +39,7 @@ def loki():
     # a small green serpent round his neck
     P_=[(-1.5,S+.35,-.9),(-.6,S+.55,-1.25),(.5,S+.55,-1.22),(1.45,S+.55,-.55),(1.3,S+.75,.65),(0,S+.85,1.05),(-1.35,S+.8,.6),(-1.75,S+.95,-.35),(-1.45,S+1.15,-1.0)];s.add("body","snake",curve(P_,[.06,.16,.19,.20,.20,.20,.20,.18,.15]),(124,204,84),"gloss",to=(70,150,70),cell=.075);s.add("body","snake_head",ball((-1.38,S+1.18,-1.15),(.24,.17,.32),(0,-25,0)),(124,204,84),"gloss",cell=.055);s.add("body","snake_eyes",union([ball((-1.38+q*.15,S+1.28,-1.28),.055) for q in(1,-1)],0),(255,220,90),"glow",cell=.025)
     pouch(s,58,(84,62,60),.95);pouch(s,96,(84,62,60),.8,'pouch_b')
-    s.head(young=.3,iris=(104,206,96),brow=(172,66,28),lip=(178,92,84),lash=(80,40,36),jaw=.86,eye=1.02,smile=.13,nose=1.0,brow_tilt=.17)
+    s.head(brows=(1.05,.17,.20,1.08),young=.3,iris=(104,206,96),brow=(172,66,28),lip=(178,92,84),lash=(80,40,36),jaw=.86,eye=1.02,smile=.13,nose=1.0)
     H=OR;hr=[s.cap(.13,.58),ball((0,n+.95,.95),(.72,.62,.40))]+[lock([(q*1.0,n+2.0,-.2),(q*1.22,n+1.2,-.30),(q*1.1,n+.35,-.45),(q*1.3,n+.0,-.55)],.27,.04) for q in(1,-1)]
     for x,zz,l,b in((0,-.55,1.5,.5),(.55,-.35,1.25,.4),(-.55,-.35,1.25,.4),(.3,.35,1.45,.9),(-.3,.35,1.45,.9),(.85,.2,.95,.8),(-.85,.2,.95,.8),(0,1.0,1.0,1.1)):hr.append(curve([(x,n+2.2,zz),(x*1.2,n+2.75,zz+b*.1),(x*1.35+.1,n+2.35+l,zz+b*.75)],[.46,.40,.04]))
     s.add("head","hair",union(hr,.16),H,"hair",to=(196,64,30))
@@ -57,7 +57,7 @@ def chang_e():
     # wide moon sleeves
     X=s.sx;s.both("arm_%s","sleeve",cut(union([band(s.upper,S-1.9,S+.9,.10),curve([(X+.18,s.elb+.3,.1),(X+.25,s.wri+1.0,-.02),(X+.30,s.wri-.15,.05)],[.50,.78,1.02])],.25),union([ball((X+.30,s.wri-.55,-.15),(.85,1.1,.85)),slab(-9,s.wri-.35)],.1),.1),W,"cloth",to=BL,fade=.6,cell=.1)
     s.both("arm_%s","sleeve_rim",ring((X+.30,s.wri-.27,.05),1.0,(.15,.2)),B,"cloth",cell=.07)
-    s.head(iris=(96,120,214),brow=(50,42,66),lip=(222,64,84),lash=(34,28,48),jaw=.84,eye=1.18,smile=.05,nose=.72,brow_tilt=.02)
+    s.head(brows=(1.7,.04,.02,.52),iris=(96,120,214),brow=(50,42,66),lip=(222,64,84),lash=(34,28,48),jaw=.84,eye=1.18,smile=.05,nose=.72)
     s.add("head","mark",union([ball((0,n+1.92,s.front(0,n+1.92)-.0),(.06,.14,.04)),pair(ball((.09,n+1.86,s.front(.09,n+1.86)),(.05,.09,.04),(0,0,-35)))],.02),(230,70,96),"gloss",cell=.025)
     hr=[s.cap(.14,.62),pair(lock([(.03,n+2.62,-.72),(.62,n+2.18,-1.10),(1.10,n+1.42,-.78),(1.06,n+.35,-.62),(.98,n-.55,-.62)],.23),.04)]+[curve([(x,n+1.9,.95),(x*1.15,n+.4,1.35),(x*1.1,n-1.6,1.42),(x*.8,n-3.8,1.62)],[.42,.46,.40,.06]) for x in(-.7,0,.7)]
     s.add("head","hair",union(hr,.18),H,"hair",to=(58,52,88));s.add("head","loops",union([pair(ring((.72,n+3.25,.18),.52,.17,(90,0,-24))),ball((0,n+2.95,.2),(.46,.40,.44))],.15),H,"hair",cell=.085)
@@ -105,7 +105,7 @@ def charon():
     cape(s,K,KD,1.7,.95)
     s.legs(hide=.01) if 0 else None
     pouch(s,52,(92,74,86),1.05,clasp=(120,220,220))
-    s.head(iris=None,white=GL,glow=True,brow=(210,220,230),jaw=.9,smile=-.06,nose=1.35,brow_tilt=.02,age=1,ears=False)
+    s.head(brows=(1.7,.03,-.16,1.12),iris=None,white=GL,glow=True,brow=(210,220,230),jaw=.9,smile=-.06,nose=1.35,age=1,ears=False)
     BD=(222,230,240);s.add("head","moustache",pair(lock([(.02,n+.80,-1.27),(.36,n+.73,-1.22),(.62,n+.42,-1.02)],.12,.04)),BD,"hair",cell=.05);s.add("head","beard",cut(union([ball((0,n+.30,-.74),(.66,.44,.46)),lock([(0,n+.30,-1.0),(.05,n-.7,-1.35),(-.05,n-2.0,-1.45)],.44)]+[lock([(q*.42,n+.36,-.92),(q*.50,n-.4,-1.2),(q*.28,n-1.5,-1.35)],.34) for q in(1,-1)],.16),ball((0,n+.625,-1.30),(.30,.10,.45)),.08),BD,"hair",to=(150,170,190),cell=.075)
     ho=union([ball((0,n+1.5,.32),(1.62,1.66,1.62)),lock([(0,n+2.2,.9),(0,n+2.75,1.6),(0,n+2.3,2.3)],.9,.1),limb((0,n+.3,.5),(0,n-.3,.55),1.35,1.45)],.5);ho=cut(ho,union([ball((0,n+1.25,-1.15),(1.08,1.42,1.65)),ball((0,n+1.2,.0),(1.22,1.38,1.25))],.3),.18);s.add("head","hood",ho,K,"cloth",to=KD,cell=.12)
     # his boat, which he rides everywhere
@@ -130,10 +130,10 @@ def xochipilli():
     for i,f in enumerate(fc):hang(s,f,[MG,OR,T2][min(i,5-i)],(190,40,120) if min(i,5-i)==0 else None,name="cloak_%d"%i,cell=.12)
     s.both("arm_%s","cuff",both(grow(s.lower,.14),slab(s.wri+.05,s.wri+.95),.08),OR,"cloth");s.both("arm_%s","cuff_rim",band(s.lower,s.wri+.9,s.wri+1.1,.20),T2,"gloss",cell=.08);s.both("arm_%s","armlet",band(s.upper,S-1.55,S-1.2,.09),GOLD,"metal",cell=.085);s.both("shin_%s","anklet",union([ball((s.hx*1.04+math.sin(a)*.44,1.35,math.cos(a)*.44+.08),.15) for a in np.arange(8)*math.pi/4],.03),OR,"cloth",cell=.07)
     gourd(s,74,(232,150,60),(48,190,180))
-    s.head(young=.45,iris=(52,176,160),brow=(48,30,34),lip=(196,72,76),jaw=.98,eye=1.12,smile=.13,nose=1.05,brow_tilt=0)
+    s.head(brows=(1.3,.11,-.13,1.),young=.45,iris=(52,176,160),brow=(48,30,34),lip=(196,72,76),jaw=.98,eye=1.12,smile=.13,nose=1.05)
     s.add("head","cheek_paint",pair(union([ball((.74,n+1.0-.16*i,s.front(.70,n+1.0-.16*i)+.03),(.17,.045,.06),(0,-30,0)) for i in range(2)],0)),OR,"cloth",cell=.035)
     s.add("head","hair",union([s.cap(.14,.55),pair(limb((1.08,n+1.4,.1),(1.05,n+.4,.05),.30,.24)),ball((0,n+.8,.85),(.85,.85,.45))],.2),(44,32,42),"hair");s.add("head","ear_spools",pair(disc((1.36,n+.95,-.10),.30,.10,.08,(0,0,90))),T2,"gloss",cell=.06)
-    s.add("head","band",ring((0,n+2.08,.10),1.24,(.14,.22),(-6,0,0)),GOLD,"metal",cell=.09);s.add("head","brow_flower",flower((0,n+2.25,-1.42),.44,(8,0,0),6),MG,"cloth",cell=.055);s.add("head","brow_core",ball((0,n+2.25,-1.50),.13),OR,"gloss",cell=.045)
+    s.add("head","band",ring((0,n+2.08,.10),1.24,(.14,.20),(5,0,0)),GOLD,"metal",cell=.09);s.add("head","brow_flower",flower((0,n+2.25,-1.42),.44,(8,0,0),6),MG,"cloth",cell=.055);s.add("head","brow_core",ball((0,n+2.25,-1.50),.13),OR,"gloss",cell=.045)
     for i in range(9):a=(i-4)*.38;d=A(math.sin(a),math.cos(a),0);b=A(0,n+2.0,.42+.07*(i%2));l=3.0-.18*abs(i-4);s.add("head","plume_%d"%i,spin(curve([b+d*.7,b+d*l*.62+A(0,0,.1),b+d*l+A(0,-.05,.6)],[.18,.38,.08]),b,2.2),[MG,OR,T2][i%3],"cloth",to=GOLD,fade=.25,cell=.09)
     s.grip();x,y,z=shaft(s,4.0,5.2,.14,(140,88,58));c=A(x,y+6.5,z);h=union([ball(c+A(-.48,.36,0),(.66,.66,.42)),ball(c+A(.48,.36,0),(.66,.66,.42)),limb(c+A(0,-.1,0),c+A(0,-1.15,0),.55,.10)],.35);s.add("weapon","heart",h,(238,70,90),"gloss",cell=.08);s.add("weapon","heart_ring",ring((x,y+5.25,z),.24,.11),GOLD,"metal",cell=.06)
     s.add("weapon","heart_plume",union([curve([c+A(0,.6,.1),c+A(d*.6,1.8,.15),c+A(d*1.5,2.7,.3)],[.14,.28,.05]) for d in(-.6,0,.6)],.04),T2,"cloth",to=OR,cell=.08);s.add("weapon","ribbon",curve([(x,y+5.1,z),(x+.55,y+4.2,z+.25),(x+.3,y+3.1,z+.35),(x+.8,y+2.2,z+.3)],[.10,.18,.17,.05]),MG,"cloth",cell=.08);return s
@@ -145,7 +145,7 @@ def khepri():
     bracers(s,GOLD,y1=1.1);s.both("arm_%s","armlet",band(s.upper,S-1.55,S-1.2,.09),TQ,"gloss",cell=.085)
     # a scarab for a head: smooth shell above, a gentle face below
     pouch(s,68,(44,84,150),.85)
-    s.head(iris=(255,196,80),white=(50,40,58),brow=None,jaw=.98,smile=.07,nose=.95,eye=1.22,ears=False)
+    s.head(brows=(1.3,.05,.06,1.),iris=(255,196,80),white=(50,40,58),brow=(40,30,44),jaw=.98,smile=.07,nose=.95,eye=1.22,ears=False)
     sh=union([ball((0,n+1.85,.22),(1.62,1.34,1.52)),limb((0,n+1.2,.45),(0,n+.3,.5),1.2,1.0)],.4);sh=cut(sh,union([box((0,n+.75,-1.4),(1.02,1.18,1.45),.5)],0),.2);sh=cut(sh,limb((0,n+3.6,-1.6),(0,n+3.4,2.2),.42,.42),.1)
     s.add("head","shell",sh,T,"gloss",to=TD,cell=.1);s.add("head","shell_rim",curve([(-1.28,n+.75,-.55),(-1.22,n+1.75,-1.02),(-.6,n+2.12,-1.28),(0,n+2.16,-1.38),(.6,n+2.12,-1.28),(1.22,n+1.75,-1.02),(1.28,n+.75,-.55)],[.08,.13,.14,.16,.14,.13,.08]),GOLD,"metal",cell=.07)
     s.add("head","feelers",pair(curve([(.62,n+2.5,-1.15),(1.15,n+3.2,-1.55),(1.85,n+3.55,-1.35),(2.15,n+3.3,-1.1)],[.14,.12,.10,.17])),T,"gloss",cell=.065)

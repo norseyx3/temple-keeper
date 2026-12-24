@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://uxcsuxkenc30"
-path="res://.godot/imported/shot_dawn_paint.jpg-911d5e55fa04407233894a753d18a7e6.ctex"
+path.s3tc="res://.godot/imported/shot_dawn_paint.jpg-911d5e55fa04407233894a753d18a7e6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "49eab449f653ec7daa385fba182240bb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/shot_dawn_paint.jpg"
-dest_files=["res://.godot/imported/shot_dawn_paint.jpg-911d5e55fa04407233894a753d18a7e6.ctex"]
+dest_files=["res://.godot/imported/shot_dawn_paint.jpg-911d5e55fa04407233894a753d18a7e6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

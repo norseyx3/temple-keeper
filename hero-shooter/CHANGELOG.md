@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.43.0 (2026-12-24 17:36 UTC): Eyebrows
+- Every fighter with a human face has eyebrows of their own: Zeus's are bushy, Hou Yi's are swept like blades, Chang'e's are two short brush strokes, Charon's droop. Wreaths, headbands and helmets sit a little higher so they show.
+- The painted pictures on fighters and props take about an eighth of the graphics memory they did, which should help on older graphics cards.
+- Glowing parts of weapons and armour have shape instead of being one flat colour.
+
 ## v0.42.0 (2026-12-24 17:22 UTC): Painted World
 - Scenery and props are painted like the fighters: weathered stone with chips and cracks, wood grain, brushed leaves and petals, worn gold.
 - Thrown weapons and things left on the ground too. The ones made of light have shape now instead of being one flat colour.

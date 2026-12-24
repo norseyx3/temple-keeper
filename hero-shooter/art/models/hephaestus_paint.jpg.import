@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccj2xegg4pjd5"
-path="res://.godot/imported/hephaestus_paint.jpg-d101ac66c409d047f34e0a40312a61f9.ctex"
+path.s3tc="res://.godot/imported/hephaestus_paint.jpg-d101ac66c409d047f34e0a40312a61f9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "d89a2859972aa06fc0a8465ea8004e03"
+"md5": "ef7f4d3f6e2be88e14280edbd63acb43"
 }
 
 [deps]
 
 source_file="res://art/models/hephaestus_paint.jpg"
-dest_files=["res://.godot/imported/hephaestus_paint.jpg-d101ac66c409d047f34e0a40312a61f9.ctex"]
+dest_files=["res://.godot/imported/hephaestus_paint.jpg-d101ac66c409d047f34e0a40312a61f9.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5x3tcgfol7ou"
-path="res://.godot/imported/jaguar_relief.jpg-bed107328b638a685373f033b0c84ff9.ctex"
+path.s3tc="res://.godot/imported/jaguar_relief.jpg-bed107328b638a685373f033b0c84ff9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1e8ea96b0b8ffeb50a91e7ce6c996364"
@@ -14,18 +15,18 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/jaguar_relief.jpg"
-dest_files=["res://.godot/imported/jaguar_relief.jpg-bed107328b638a685373f033b0c84ff9.ctex"]
+dest_files=["res://.godot/imported/jaguar_relief.jpg-bed107328b638a685373f033b0c84ff9.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

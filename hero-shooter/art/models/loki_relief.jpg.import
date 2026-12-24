@@ -3,29 +3,30 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhps868u5fsox"
-path="res://.godot/imported/loki_relief.jpg-dcff16116aebc0585f7673e25da3a13e.ctex"
+path.s3tc="res://.godot/imported/loki_relief.jpg-dcff16116aebc0585f7673e25da3a13e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "2b29020a23aff6938d99718520824ec2"
+"md5": "124e039550f1e69b96db5c7e08a89711"
 }
 
 [deps]
 
 source_file="res://art/models/loki_relief.jpg"
-dest_files=["res://.godot/imported/loki_relief.jpg-dcff16116aebc0585f7673e25da3a13e.ctex"]
+dest_files=["res://.godot/imported/loki_relief.jpg-dcff16116aebc0585f7673e25da3a13e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

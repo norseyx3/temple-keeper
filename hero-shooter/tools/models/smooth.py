@@ -24,7 +24,7 @@ class Person(Fig):
             W.append(lambda p,n,c,h:Paint.curved_border(p,c,h,np.interp(p[:,0],xs,ed)+.22,.62 if s.k>1.2 else .5,s.trim,s.cape_trim,np.asarray(s.cape_trim)*A(.40,.32,.42),1))
         if node in("cape","cape_tip") and s.emblem:pic,at_,size,ink=s.emblem;W.append(lambda p,n,c,h:Paint.stamp(p,n,c,h,at_,size,pic,ink))
         co="hair" if s.name=="achilles" and name=="plume" else "fur" if s.name=="hun_batz" and kind in("skin","hair") and node!="head" or name=="fur" else "feather" if kind in("cloth","hair") and name.split("_")[0] in("plume","feather","feathers") and s.name!="achilles" or (s.name in("ah_puch","xochipilli") and node in("cape","cape_tip")) else None
-        return {"work":W,"sway":s if node=="body" and name.split("_")[0] in SWAY else None,"coat":co,"span":(s.cape_lo,s.cape_hi) if node in("cape","cape_tip") else None,"falls":node in("cape","cape_tip") or name in("robe","skirt","chiton","petals","tabard")}
+        return {"lit":kind=="glow" and node!="head","work":W,"sway":s if node=="body" and name.split("_")[0] in SWAY else None,"coat":co,"span":(s.cape_lo,s.cape_hi) if node in("cape","cape_tip") else None,"falls":node in("cape","cape_tip") or name in("robe","skirt","chiton","petals","tabard")}
     def grip(s,side=1,at=None):s.at["weapon"]=at if at is not None else s.hand*A(side,1,1)
     def fix(s):   # joints were moved: write them back
         N=s.J["nodes"];ids={n["name"]:i for i,n in enumerate(N) if "mesh" not in n};par={c:i for i,n in enumerate(N) for c in n.get("children",[])};moved={}
@@ -94,7 +94,7 @@ class Person(Fig):
             z+=d*.8
             if z>.4:return .4   # beside it
         return z
-    def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False,young=0.):
+    def head(s,iris=(90,130,60),brow=(60,40,34),lip=None,jaw=1.,wide=1.,lash=None,age=0,nose=1.,eye=1.,smile=.06,skin=None,brow_tilt=.05,ears=True,white=(250,248,244),glow=False,young=0.,brows=(1.2,.09,.04,1.)):
         n=s.neck;w=wide;sk=skin or s.skin;so=s.soft;hard=1-so;E=s.eye;J=jaw;hard=hard*(1-young)
         # one simple, soft face for everyone (Hya: like Kiriko and Juno, alike until the hair and brows are on). What a fighter asks for only nudges it
         hard=.22*(1-so)*(1-young);w=1+(wide-1)*.4;J=.93+(jaw-.95)*.22+.04*hard;nose=.62+(nose-.9)*.22;eye=1.10+(eye-1.05)*.35;age=age*.35;smile=.035+smile*.45;E=s.eye
@@ -141,7 +141,8 @@ class Person(Fig):
         if lash:P[-1]=(P[-1][0]+.10,P[-1][1]+.05,P[-1][2]+.06)
         s.add("head","lids",pair(curve(P,[.02,r,r*1.1,.02])),lash or (58,38,40),"skin",cell=.032)
         if brow:
-            tl=brow_tilt*.35;t=.062*(1-.35*so)+.018*age;B=[(ex-.29+.65*u,s.eye+.45-tl+(.10*math.sin(min(u*1.25,1.)*math.pi/2)*(1+tl)+tl*1.2*u-.13*max(u-.62,0)/.38)) for u in np.linspace(0,1,8)]
+            # the brows tell faces apart: how thick, how arched, how much they rise outwards, how long
+            t,arch,rise,L=brows;t*=.060;B=[(ex-.29+.65*L*u,s.eye+.40+t*.5+arch*(1-((u-.62)/(.62 if u<.62 else .50))**2)+rise*(u-.35)) for u in np.linspace(0,1,8)]
             s.add("head","brow",pair(curve([(x,y,s.front(x,y)-t*.45) for x,y in B],[t*.8,t,t*1.1,t*1.1,t,t*.85,t*.6,t*.25],3)),brow,"hair",cell=.036)
 
     def cap(s,out=.22,line=.35,back=-.2,side=.1):   # hair close to the skull: how far out, the hair line, how low at the back

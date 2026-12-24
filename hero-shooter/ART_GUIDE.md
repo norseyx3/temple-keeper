@@ -73,7 +73,7 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 - Groups called `leg_right` and `leg_left`. While attacking, the game leaves any group starting with `leg` alone, so a fighter can run and shoot.
 - Three animations the game can't do without: `loop_idle`, `loop_walk`, `attack`. It makes the fall itself when a fighter goes down, from the groups above plus `head` and `body`; `die` is only checked for.
 - Four more it uses if they are there: `habit` (what the fighter does when standing around), `loop_jump` (held in the air), `cast` (using an ability) and `melee`. Without them it borrows the nearest one. `loop_work` is in the files but not used in this game.
-- Colours either as one texture (any size, shown smooth) or as vertex colours. Claude's sixteen use vertex colours and need no texture. If you use vertex colours, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
+- Colours either as one texture (any size, shown smooth) or as vertex colours. Claude's sixteen and all the props carry one painted picture (`_paint`, colour) and one relief picture (`_relief`, a normal map) inside the .glb; open them in Blender to paint over them. Either way, start the material's name with `smooth_` and end it with `skin`, `cloth`, `hair`, `leather`, `metal`, `stone`, `wood`, `gloss` or `glow`; that decides how it shines.
 - `shin_right` and `shin_left` inside the legs, if you want knees. The game bends them by itself.
 - Keep a fighter under about 90,000 triangles. The game makes simpler versions for far away.
 - The fighter faces **north** in Blockbench, feet at height 0, standing on the centre.

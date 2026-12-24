@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctuu424l4qtin"
-path="res://.godot/imported/xochipilli_paint.jpg-928c974f52c3cbc9326daaca2d76c9bd.ctex"
+path.s3tc="res://.godot/imported/xochipilli_paint.jpg-928c974f52c3cbc9326daaca2d76c9bd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "fdd71ac349c6f7bb62b9822cfac81d12"
+"md5": "73a1e5e140bfce1e133555e0311db6a8"
 }
 
 [deps]
 
 source_file="res://art/models/xochipilli_paint.jpg"
-dest_files=["res://.godot/imported/xochipilli_paint.jpg-928c974f52c3cbc9326daaca2d76c9bd.ctex"]
+dest_files=["res://.godot/imported/xochipilli_paint.jpg-928c974f52c3cbc9326daaca2d76c9bd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://l55rrqbrwfxf"
-path="res://.godot/imported/bat_wing_paint.jpg-1a85ec9e1d8a8ff6fe8225af33db09bb.ctex"
+path.s3tc="res://.godot/imported/bat_wing_paint.jpg-1a85ec9e1d8a8ff6fe8225af33db09bb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "71dec84d31ecefd6c1aff11368dd1903"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/bat_wing_paint.jpg"
-dest_files=["res://.godot/imported/bat_wing_paint.jpg-1a85ec9e1d8a8ff6fe8225af33db09bb.ctex"]
+dest_files=["res://.godot/imported/bat_wing_paint.jpg-1a85ec9e1d8a8ff6fe8225af33db09bb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

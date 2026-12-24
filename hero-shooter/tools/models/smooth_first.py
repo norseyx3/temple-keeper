@@ -17,7 +17,7 @@ def hyacinthus():
     s.add("body","pin",disc((-1.35,S+.16,-.62),.3,.1,.08,(70,-20,0)),GOLD,"metal")
     s.both("arm_%s","wrist",band(s.lower,s.wri+.1,s.wri+.75,.09),(150,104,62),"leather")
     pouch(s,70,(140,96,66),.85)
-    s.head(young=.6,iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
+    s.head(brows=(1.35,.06,-.09,1.),young=.6,iris=(120,84,220),brow=(70,42,34),smile=.09,jaw=.98,eye=1.06)
     H=(84,50,38);curls=[s.cap(.16,.55)]
     import random;r=random.Random(4)
     for a in range(0,360,30):
@@ -33,7 +33,7 @@ def hyacinthus():
         t=math.radians(a);c=(math.sin(t)*1.30,n+2.12-.06*abs(i-3),-math.cos(t)*1.30+.1);an=(0,-a,0);col=((140,112,240),(180,160,255))[i%2]
         s.add("head","bloom%d"%i,flower(c,.40,an),col,"cloth",cell=.06);s.add("head","heart%d"%i,ball((c[0]*1.09,c[1],c[2]*1.09),.10),(255,226,130),"cloth",cell=.05)
     for i,a in enumerate((-95,-61,-20,20,60,96,150,-150)):
-        t=math.radians(a);s.add("head","leaf%d"%i,ball((math.sin(t)*1.34,n+1.93,-math.cos(t)*1.34+.1),(.15,.32,.06),(0,-a,35*(-1)**i)),(84,158,84),"cloth",cell=.06)
+        t=math.radians(a);s.add("head","leaf%d"%i,ball((math.sin(t)*1.34,n+2.06,-math.cos(t)*1.34+.1),(.15,.32,.06),(0,-a,35*(-1)**i)),(84,158,84),"cloth",cell=.06)
     # the discus
     s.grip();g=s.at["weapon"];c=g+A(.18,-.35,-.1)
     s.add("weapon","discus",union([disc(c,1.42,.12,.1,(0,0,90)),ball(c,(.30,.95,.95))],.25),GOLD,"metal",cell=.09)
@@ -57,12 +57,12 @@ def persephone():
     s.add("body","ribbon_back",pair(curve([(.12,P+.3,1.0),(.45,P-.7,1.75),(.35,P-1.9,2.15)],[.16,.26,.10])),(112,58,120),"cloth")
     s.both("arm_%s","sleeve",union([ball((s.sx+.06,S-.18,0),(.74,.60,.74)),band(s.upper,S-.85,S-.62,.10)],.12),CR,"cloth",to=(250,196,216))
     s.both("arm_%s","bracelet",band(s.lower,s.wri+.08,s.wri+.26,.09),LF,"cloth",cell=.07)
-    s.head(iris=(78,160,90),brow=(150,72,44),lip=(222,92,112),lash=(70,34,40),jaw=.88,eye=1.16,smile=.08,nose=.82,brow_tilt=0)
+    s.head(brows=(1.0,.08,-.12,.95),iris=(78,160,90),brow=(150,72,44),lip=(222,92,112),lash=(70,34,40),jaw=.88,eye=1.16,smile=.08,nose=.82)
     H=(186,84,48);HD=(140,54,40);n=s.neck
     parts=[s.cap(.15,.62),pair(lock([(.12,n+2.62,-.55),(.72,n+2.28,-1.02),(1.10,n+1.55,-.86),(1.14,n+.75,-.62),(1.0,n-.2,-.72)],.27),.05)]
     parts+=[curve([(x,n+1.9,1.0),(x*1.25,n+.7,1.35),(x*1.45,n-.9,1.38),(x*1.25+.12*math.copysign(1,x),n-2.3,1.42),(x*.9,n-3.2,1.62)],[.45,.52,.50,.42,.06]) for x in(-.85,-.3,.3,.85)]
     s.add("head","hair",union(parts,.22),H,"hair",to=HD,fade=.7)
-    cr=ring((0,n+2.05,.08),1.30,(.10,.09),(-10,0,0),(1,1.04));s.add("head","wreath",cr,LF,"cloth",cell=.07)
+    cr=ring((0,n+2.05,.08),1.30,(.10,.09),(3,0,0),(1,1.04));s.add("head","wreath",cr,LF,"cloth",cell=.07)
     for i,a in enumerate((-100,-62,-24,24,62,100,150,-150)):
         t=math.radians(a);y=n+2.05+.22*math.cos(t);c=(math.sin(t)*1.36,y,-math.cos(t)*1.40+.08);col=[(255,170,204),(255,244,238),(246,120,170)][i%3]
         s.add("head","bloom%d"%i,flower(c,.36 if abs(a)<30 else .31,(8,-a,0)),col,"cloth",cell=.055);s.add("head","heart%d"%i,ball((c[0]*1.07,c[1],c[2]*1.07),.085),(255,218,110),"cloth",cell=.04)
@@ -103,13 +103,13 @@ def hades():
         s.add("arm_"+g,"hound_"+g,dog,(70,62,92),"cloth",cell=.1);s.add("arm_"+g,"hound_eyes_"+g,union([ball(c+A(q*.27,.55,-.82),(.12,.09,.10)) for q in(1,-1)],0),OR,"glow",cell=.045);s.add("arm_"+g,"hound_nose_"+g,ball(c+A(0,.36,-1.52),(.14,.10,.10)),(24,20,30),"gloss",cell=.05)
     s.both("arm_%s","bracer",both(grow(s.lower,.13),slab(s.wri+.05,s.elb-.35),.1),IRON,"metal");s.both("arm_%s","bracer_rim",band(s.lower,s.wri+.05,s.wri+.25,.22),GOLD,"metal",cell=.09)
     keys(s,62)
-    s.head(iris=(255,150,60),brow=(38,32,46),jaw=1.16,wide=1.08,eye=.95,smile=-.05,nose=1.3,brow_tilt=.13,white=(255,214,150),age=1)
+    s.head(brows=(2.1,.02,.17,1.05),iris=(255,150,60),brow=(38,32,46),jaw=1.16,wide=1.08,eye=.95,smile=-.05,nose=1.3,white=(255,214,150),age=1)
     B=(44,38,54);beard=[union([ball((0,n+.35,-.75),(.72,.55,.5)),pair(ball((.72,n+.62,-.45),(.36,.62,.45)),.1)],.3)]
     beard+=[lock([(x,n+.35,-.95),(x*1.15,n-.55,-1.32),(x*.8,n-1.5,-1.38)],.34) for x in(-.62,-.22,.22,.62)];bb=cut(union(beard,.22),ball((0,n+.60,-1.35),(.36,.12,.45)),.1)
     s.add("head","beard",bb,B,"hair",cell=.08);s.add("head","moustache",pair(lock([(.03,n+.80,-1.30),(.42,n+.70,-1.25),(.78,n+.40,-1.0)],.13)),B,"hair",cell=.06)
     s.add("head","hair",union([s.cap(.12,.4)]+[lock([(x,n+1.4,1.0),(x*1.2,n+.2,1.3),(x*1.3,n-.8,1.2)],.45,.1) for x in(-.8,0,.8)],.3),B,"hair")
     # helm with ram's horns and a skull at the brow
-    hel=ball((0,n+1.62,.10),(1.42,1.40,1.46));hel=both(hel,slab(n+1.72,n+9),.1);s.add("head","helm",hel,IRON,"metal");s.add("head","helm_rim",ring((0,n+1.80,.10),1.42,(.13,.17),None,(1,1.03)),GOLD,"metal",cell=.09)
+    hel=ball((0,n+1.62,.10),(1.42,1.40,1.46));hel=both(hel,slab(n+1.84,n+9),.1);s.add("head","helm",hel,IRON,"metal");s.add("head","helm_rim",ring((0,n+1.92,.10),1.42,(.13,.17),(4,0,0),(1,1.03)),GOLD,"metal",cell=.09)
     s.add("head","helm_ridge",curve([(0,n+1.9,-1.42),(0,n+2.85,-1.0),(0,n+3.12,.1),(0,n+2.75,1.15)],[.10,.16,.18,.10]),GOLD,"metal",cell=.09);skull((0,n+2.22,-1.42),.62,"head","brow_skull")
     s.add("head","horns",pair(curve([(1.25,n+2.1,.1),(2.0,n+2.35,.25),(2.45,n+3.0,.15),(2.35,n+3.9,-.15)],[.36,.34,.25,.05])),GOLD,"metal",to=(170,110,50),cell=.1)
     s.top=n+3.0

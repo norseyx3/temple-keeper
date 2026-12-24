@@ -3,22 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlagxnhqb6jlt"
-path="res://.godot/imported/chang_e_paint.jpg-f9ed27b5cdf65e21249f4bd1242128aa.ctex"
+path.s3tc="res://.godot/imported/chang_e_paint.jpg-f9ed27b5cdf65e21249f4bd1242128aa.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "507ea14a1ebbbff743519a67bc20cca2"
+"md5": "b4483bda78fbe9c91ffebf4acebc1e5c"
 }
 
 [deps]
 
 source_file="res://art/models/chang_e_paint.jpg"
-dest_files=["res://.godot/imported/chang_e_paint.jpg-f9ed27b5cdf65e21249f4bd1242128aa.ctex"]
+dest_files=["res://.godot/imported/chang_e_paint.jpg-f9ed27b5cdf65e21249f4bd1242128aa.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

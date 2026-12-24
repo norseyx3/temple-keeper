@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bs6sb0obdoppu"
-path="res://.godot/imported/hun_batz_paint.jpg-45093330c0df587985b33108632a7cbb.ctex"
+path.s3tc="res://.godot/imported/hun_batz_paint.jpg-45093330c0df587985b33108632a7cbb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "87564b65be422e84c4b9648ebab3d42b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/hun_batz_paint.jpg"
-dest_files=["res://.godot/imported/hun_batz_paint.jpg-45093330c0df587985b33108632a7cbb.ctex"]
+dest_files=["res://.godot/imported/hun_batz_paint.jpg-45093330c0df587985b33108632a7cbb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
