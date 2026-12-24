@@ -1,10 +1,10 @@
 class_name MoreKits
 ## The fighters of 23 December: China, Egypt, the North and more Greeks. Numbers in heroes.gd, shared rules in kits.gd.
-const WHO := ["hou_yi", "horus", "chang_e", "patroclus", "hephaestus", "ne_zha", "set", "ra", "freya", "loki", "thor", "khepri", "arachne", "xochipilli", "charon"]
+const WHO := ["hou_yi", "horus", "chang_e", "patroclus", "hephaestus", "ne_zha", "set", "ra", "freya", "loki", "thor", "khepri", "arachne", "xochipilli", "charon", "heimdall", "sun_wukong", "quetzalcoatl"]
 # how thrown attacks look and sound: [look, sound, loudness, pitch, seconds of the attack clip]
 const SHOTS := {"hou_yi": ["sunarrow", "arrow", -2, 0.75, 0.6], "horus": ["quill", "arrow", -7, 1.3, 0.45], "chang_e": ["moon", "discus", -7, 1.5, 0.4], "patroclus": ["javelin", "swing", -2, 0.9, 0.5],
 	"hephaestus": ["slag", "splash", -6, 0.6, 0.5], "set": ["sand", "wind", -3, 1.5, 0.5], "freya": ["dart", "chisel", -8, 1.5, 0.5], "khepri": ["dawn", "soul", -9, 1.7, 0.3],
-	"arachne": ["silk", "thorn", -10, 1.4, 0.45], "xochipilli": ["blossom", "bloom", -9, 1.3, 0.35], "charon": ["coin", "chime", -9, 1.3, 0.3]}
+	"arachne": ["silk", "thorn", -10, 1.4, 0.45], "xochipilli": ["blossom", "bloom", -9, 1.3, 0.35], "charon": ["coin", "chime", -9, 1.3, 0.3], "quetzalcoatl": ["plume", "arrow", -9, 1.5, 0.35]}
 const BOND := 18.0               # metres within which the lovers feel each other
 # when a bot presses what: any line that holds is enough. on = aiming at a foe, r = closer than, min = further than, weak = own health below,
 # near / foes / low = foes within 6 m, foes within 12 m, friends hurt, hurt = a friend to look after, far = away from the altar with nobody about
@@ -23,10 +23,13 @@ const BOT := {
 	"khepri": {"alt": [{"hurt": true}], "shift": [{"weak": 0.6, "near": 1}], "e": [{"on": true, "r": 16}, {"low": 1, "hurt": true}], "q": [{"foes": 1, "low": 2}, {"foes": 3}]},
 	"arachne": {"alt": [{"hurt": true}], "shift": [{"weak": 0.55, "near": 1}], "e": [{"low": 1, "foes": 1}, {"on": true, "r": 12}], "q": [{"foes": 2, "low": 1}]},
 	"xochipilli": {"alt": [{"low": 1}, {"weak": 0.6}], "shift": [{"weak": 0.6, "near": 1}, {"far": true}], "e": [{"on": true, "r": 16}], "q": [{"foes": 2, "low": 1}, {"foes": 3}]},
-	"charon": {"shift": [{"weak": 0.6, "near": 1}, {"far": true}], "e": [{"low": 1}, {"on": true, "r": 11}], "q": [{"foes": 2, "low": 1}]}}
+	"charon": {"shift": [{"weak": 0.6, "near": 1}, {"far": true}], "e": [{"low": 1}, {"on": true, "r": 11}], "q": [{"foes": 2, "low": 1}]},
+	"heimdall": {"alt": [{"foes": 1, "weak": 0.75}, {"foes": 2, "low": 1}], "e": [{"on": true, "r": 8}], "q": [{"foes": 2, "r": 16}]},
+	"sun_wukong": {"alt": [{"on": true, "r": 11, "min": 5}, {"far": true}], "shift": [{"weak": 0.5, "near": 1}], "e": [{"near": 1, "r": 4}], "q": [{"near": 1, "foes": 2}]},
+	"quetzalcoatl": {"alt": [{"hurt": true, "low": 1}], "shift": [{"weak": 0.6, "near": 1}], "e": [{"low": 1, "foes": 1}], "q": [{"foes": 2, "low": 1, "on": true}]}}
 
 static func interrupt(f: Fighter) -> void:
-	for k in ["burst", "sun_dive", "thread", "rain", "heat"]: f.vars.erase(k)
+	for k in ["burst", "sun_dive", "thread", "rain", "heat", "cloud", "whirl", "peak"]: f.vars.erase(k)
 	set_down(f)
 
 static func again(f: Fighter, slot: String) -> bool:
@@ -153,6 +156,7 @@ static func _ray(f: Fighter, dt: float) -> void:   # hotter the longer it stays 
 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:
+	if f.hero in SkyKits.WHO: return SkyKits.cast(f, slot)
 	var m := f.match_
 	var dir := f.aim_dir()
 	var go := f.move_dir() if f.move_dir().length() > 0.2 else f.facing()
@@ -459,6 +463,7 @@ static func tick(f: Fighter, dt: float) -> void:
 		if v.burst[1] <= 0.0:
 			v.burst = [v.burst[0] - 1, 0.07]; Match.cause = f.hero + "_fire"; _throw(f); Match.cause = f.hero + "_q"
 			if v.burst[0] <= 0: v.erase("burst")
+	if f.hero in SkyKits.WHO: SkyKits.tick(f, dt); return
 	match f.hero:
 		"chang_e", "hou_yi":
 			var t := lover(f)
@@ -542,6 +547,7 @@ static func think(b: Brain, x: Dictionary) -> void:   # x: what the bot sees; pr
 			if c.has("no_sentry") and f.match_.things.any(func(g): return g is Gadget and g.owner_ == f and g.global_position.distance_to(f.global_position) < 16.0): continue
 			if c.has("petals") and f.vars.get("petals", []).size() < c.petals: continue
 			b._press(slot); break
+	if f.hero in SkyKits.WHO: SkyKits.think(b, x); return
 	match f.hero:
 		"horus": f.cmd.alt = x.up and x.r > 4.0 and f.since_hurt < 1.0 and f.vars.shield > 60.0 and x.weak < 0.8
 		"charon":   # bots never lift a person off their feet

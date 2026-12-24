@@ -14,6 +14,7 @@ func run() -> void:
 	for a in Settings.binds: InputMap.add_action(a) if not InputMap.has_action(a) else null
 	OS.set_environment("AGON_SHOT", "1")
 	if OS.has_environment("ONLY_PAIRS"): await pairs(); print("fails: ", fails); quit(); return
+	if OS.has_environment("ONLY_HIGH"): await heights(); print("fails: ", fails); quit(); return
 	for id in Heroes.ORDER:   # the player presses every button of every hero against a still foe
 		var m := Match.new(); root.add_child(m)
 		m.start([[id, 0, "me"], ["polyphemus", 1, "foe"], ["zeus", 0, "pal"]], 0, 1, "koth")
@@ -31,7 +32,7 @@ func run() -> void:
 		var used := []
 		for k in ["fire", "alt", "e", "q", "shift"]:
 			foe.hp = 500.0; pal.hp = 60.0; me.hp = me.max_hp * 0.5; me.faith = 100.0; me.global_position = spot + Vector3(0, 0, 4); foe.global_position = spot + Vector3(0, 0, 0.8); p.yaw = 0.0
-			if k == "alt" and id in ["persephone", "pythia", "ah_puch", "khepri", "arachne", "charon"]: var v: Vector3 = pal.global_position - me.global_position; p.yaw = atan2(-v.x, -v.z)
+			if k == "alt" and id in ["persephone", "pythia", "ah_puch", "khepri", "arachne", "charon", "quetzalcoatl"]: var v: Vector3 = pal.global_position - me.global_position; p.yaw = atan2(-v.x, -v.z)
 			var b := [foe.hp, pal.hp, me.hp, me.ward + pal.ward, me.st.size(), me.global_position, m.get_child_count(), foe.st.size()]
 			Input.action_press(k); await ticks(6)
 			if k in ["fire", "alt"]: await ticks(30)
@@ -105,6 +106,7 @@ func pairs() -> void:   # what the newer fighters do to and with others
 	a.hp = 60.0; aim(b, a.center()); await tap(b, "alt"); await ticks(120); ok("Arachne's thread heals: %.0f" % a.hp, a.hp > 120.0); m.queue_free(); await ticks(2)
 	m = await stage([["patroclus", 0], ["achilles", 0], ["zeus", 1]]); m.fighters[0].hurt(9999.0, m.fighters[2]); await ticks(2); ok("the wrath of Achilles", m.fighters[1].has("fury")); m.queue_free(); await ticks(2)
 	await causes()
+	await heights()
 	# what you see is what hits: every shape against a body on the ground and one in the air
 	m = await stage([["persephone", 0], ["ra", 0], ["zeus", 1], ["hephaestus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]
 	var spot := foe.global_position
@@ -156,3 +158,44 @@ func causes() -> void:   # every fall names the ability that did it, and every a
 	m.risen.connect(func(k, v, how): up.append([k.hero, v.hero, how]))
 	m.fighters[1].hurt(9999.0, m.fighters[2]); await ticks(5); m.fighters[0].faith = 100.0; await tap(m.fighters[0], "q"); await ticks(3)
 	ok("whoever rises is told by what: %s" % [up], up == [["persephone", "zeus", "persephone_q"]]); m.queue_free(); await ticks(2)
+
+func heights() -> void:   # clouds, rainbows, the wind, and blows from above
+	OS.set_environment("ON_MAP", "")
+	var m := await stage([["sun_wukong", 0], ["zeus", 0], ["zeus", 1]]); var a := m.fighters[0]; var b := m.fighters[1]; var foe := m.fighters[2]; var y0 := a.global_position.y
+	await tap(a, "shift"); await ticks(60); var s: Step = m.steps[0] if m.steps else null
+	ok("Sun Wukong stands on his cloud: %.1f m up" % (a.global_position.y - y0), s != null and a.grounded and a.global_position.y - y0 > 2.0)
+	if s:
+		b.global_position = s.global_position + Vector3(0.8, 1.0, 0); b.velocity = Vector3.ZERO; await ticks(40); ok("a friend can stand there too", b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
+		foe.global_position = s.global_position + Vector3(-0.8, 0.5, 0); foe.velocity = Vector3.ZERO; await ticks(60); ok("a foe falls through", foe.global_position.y < s.global_position.y - 1.0)
+		b.global_position = s.global_position + Vector3(0.5, -2.0, 0); b.velocity = Vector3.UP * 11.0; b.grounded = false; await ticks(60); ok("and you can jump up through it", b.grounded and absf(b.global_position.y - s.global_position.y) < 0.1)
+		var was := foe.hp; foe.global_position = a.global_position * Vector3(1, 0, 1) + Vector3(1, foe.global_position.y, 0); s.life = 0.0; await ticks(70)
+		ok("he lands on them hard: %.0f" % (was - foe.hp), was - foe.hp > 20.0 and m.steps.is_empty())
+	a.global_position = m.arena.points[0]; await ticks(20); y0 = a.global_position.y; var top := 0.0; await tap(a, "alt")
+	for i in 50: await ticks(1); top = maxf(top, a.global_position.y - y0)
+	ok("the pillar lifts him %.1f m" % top, top > 3.5); m.queue_free(); await ticks(2)
+	m = await stage([["quetzalcoatl", 0], ["hades", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]; b.hp = 200.0; y0 = b.global_position.y; aim(a, b.global_position); await tap(a, "e"); top = 0.0
+	for i in 120: await ticks(1); top = maxf(top, b.global_position.y - y0)
+	ok("the wind carries a friend %.1f m up and mends to %.0f" % [top, b.hp], top > 5.0 and b.hp > 230.0)
+	for x in m.steps.duplicate(): x.gone()
+	b.global_position.y = y0; b.hp = 200.0; aim(a, b.center()); await tap(a, "alt"); ok("he lends wings", b.has("float") and b.hp > 250.0)
+	for up in [0.0, 3.0]:
+		foe.hp = foe.max_hp; a.global_position = foe.global_position + Vector3(0, up, 3); foe.hurt(40.0, a); a.vars["d%d" % int(up)] = foe.max_hp - foe.hp
+	ok("blows from above: %.0f against %.0f" % [a.vars.d3, a.vars.d0], a.vars.d3 > a.vars.d0 * 1.2); m.queue_free(); await ticks(2)
+	# the rainbow, from the ground to a gallery
+	OS.set_environment("ON_MAP", "yggdrasil"); m = await stage([["heimdall", 0], ["hades", 0], ["zeus", 1]]); a = m.fighters[0]; b = m.fighters[1]; foe = m.fighters[2]; var done := false
+	for c in m.arena.h:
+		if done or m.arena.at(c.x, c.y) != "2" or m.arena.at(c.x + 1, c.y) != "2": continue
+		var n := 1
+		while n < 7 and m.arena.at(c.x - n, c.y) == ".": n += 1
+		if n < 5: continue
+		done = true; a.global_position = m.arena.pos(c.x - n + 1, c.y, 0.2); await ticks(20); aim(a, m.arena.pos(c.x, c.y, 2.5)); await tap(a, "shift"); await ticks(2)
+		ok("a bridge up to the ledge: %s" % [m.steps.map(func(x): return [x.global_position.snapped(Vector3.ONE * 0.1), x.to.snapped(Vector3.ONE * 0.1)])], m.steps.size() == 1 and m.steps[0].to.y > 2.5)
+		if m.steps.is_empty(): break
+		await ticks(10); var end := m.steps[0].to; var way := m.arena.path(a.global_position, end, 0); var theirs := m.arena.path(a.global_position, end, 1); var one := 0.0; var two := 0.0
+		for i in way.size() - 1: one += way[i].distance_to(way[i + 1])
+		for i in theirs.size() - 1: two += theirs[i].distance_to(theirs[i + 1])
+		ok("bots know the way over it: %.0f m, foes go round: %.0f m" % [one, two], one < two)
+		for f in [b, foe]: f.global_position = a.global_position; f.velocity = Vector3.ZERO; f.cmd.yaw = a.cmd.yaw; f.cmd.move = Vector2(0, 1)
+		b.global_position += Vector3(0.5, 0, 0); a.global_position += Vector3(-3, 0, 0); await ticks(110)
+		ok("a friend walks up it: %.1f m, a foe can't: %.1f m" % [b.global_position.y, foe.global_position.y], b.global_position.y > 2.8 and foe.global_position.y < 1.0)
+	ok("found a ledge to try", done); m.queue_free(); await ticks(2); OS.set_environment("ON_MAP", "")

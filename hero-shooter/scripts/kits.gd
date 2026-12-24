@@ -181,6 +181,7 @@ static func _bow(f: Fighter, dt: float) -> void:
 
 static func _strike(f: Fighter, blow = null) -> void:
 	var w: Dictionary = blow if blow else f.d.fire
+	if f.hero == "sun_wukong" and blow == null and f.vars.ult_t > 0.0: w = w.duplicate(); w.reach = 11.0; w.cone = 46.0
 	var m := f.match_
 	var eye := f.chest()
 	var dir := (f.cmd.aim_at - eye).normalized()
@@ -203,7 +204,8 @@ static func _strike(f: Fighter, blow = null) -> void:
 		Fx.spark(m, c - v.normalized() * 0.4, Color(1, 0.85, 0.6))
 		any = true
 	if any: Sfx.at(m, "hit_big" if f.hero == "polyphemus" else "hit", f.global_position, -2)
-	Fx.slash(f, w.reach, w.cone, dir)
+	if f.hero == "sun_wukong" and blow == null: Fx.beam(f.match_, f.muzzle(), f.head_pos() + dir * w.reach, Color(0.95, 0.35, 0.25), 0.13, 0.16)   # the staff itself shoots out
+	else: Fx.slash(f, w.reach, w.cone, dir)
 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:

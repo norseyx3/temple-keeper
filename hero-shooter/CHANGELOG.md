@@ -1,5 +1,17 @@
 # Agon changelog
 
+## v0.16.0 (2026-12-24 01:32 UTC): High ground
+- **Three new fighters made for high ground.** 32 in all.
+- **Heimdall** (Tank, Norse). Lays a rainbow bridge up to 20 m long, to a ledge or straight ahead. His side can walk on it and runs faster; foes fall through. A dome of light, a horn blast that hurls foes off ledges, and the great horn that shields and wakes everyone near him. He and friends near him hit 15% harder against foes below them.
+- **Sun Wukong** (Damage, China). His staff shoots out to twice its length. It can also grow under him and fling him upward. He calls a cloud that holds him and his friends 3.5 m up for seven seconds. When he comes down, he lands like a falling rock: the further the fall, the harder the blow.
+- **Quetzalcoatl** (Support, Mexica). Feathers that mend friends and cut foes, stronger from above. He flies for a moment, lends flight to a friend, and raises a pillar of wind that carries friends 8 m up. His ultimate is a great feathered serpent that flies through walls.
+- **Four fighters changed to use high ground.** Atalanta hits 20% harder and Zeus 15% harder against foes lower down. Arachne climbs twice as far and can hang on the wall. Medusa can slither up walls.
+- **Two gold chevrons under your crosshair** show when a hit was stronger because you stood higher.
+- Clouds and bridges take the colour of their side: a foe's rainbow is reddened, and you can't stand on it.
+- Bots cross rainbow bridges when it is shorter, and archers look for high spots more often.
+- The art guide and art pack have the three new models, two new shots and 15 new icons.
+- Charon's obols mend a little more (29 to 33); he lost the most in the last 52 bot matches.
+
 ## v0.15.0 (2026-12-24 01:07 UTC): Made of more
 - **Every fighter remade in far more detail.** All 29 have new shapes, much finer paint and proper proportions: skin tones and faces of their own, folds in the cloth, scales, fur, feathers, chain mail, patterned hems. Everyone carries things from their own story. Hades has Cerberus on his shoulders, Polyphemus a lamb, Hephaestus a furnace on his back, Hun Batz his paint pots and a jaguar skin, Persephone is half spring and half underworld, Loki has his horns and a fox tail, Ra a blazing sun.
 - **Still flat sides and hard corners**, and still told apart from afar by one big shape on the head.

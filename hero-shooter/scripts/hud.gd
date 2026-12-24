@@ -8,6 +8,7 @@ var feed: Array = []             # {by, to, how, up, t}: falls, and those who ri
 var notes: Array = []            # [text, team, time]
 var nums: Array = []             # floating text: [pos, text, colour, age, big, key]
 var hitm := 0.0
+var above := 0.0                # my last blow was stronger, coming from high ground
 var hit_kind := 0                # 0 hit, 1 crit, 2 blocked
 var kill_t := 0.0
 var kill_name := ""
@@ -27,7 +28,7 @@ var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
 const RISE := Color(0.5, 0.95, 0.6)
 const ROMAN := ["I", "II", "III"]
-const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying"}
+const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying", "watch": "High Watch: stronger against foes below"}
 
 func setup(match_: Match, player: Player) -> void:
 	m = match_; p = player; f = m.me
@@ -70,6 +71,7 @@ func _teach(dt: float) -> void:
 		for k in l: if l[k][1] and not k in Settings.learned: hint = k; hint_t = 2.0; break
 
 func _dealt(x: float, crit: bool, _kill: bool, who) -> void:
+	above = 0.4 if x > 0.0 and who is Fighter and is_instance_valid(who) and m.me and m.me.from_above(who) > 1.0 else 0.0
 	hitm = 0.22; hit_kind = 2 if x <= 0.0 else (1 if crit else 0)
 	if x > 3.0 or x <= 0.0: Sfx.ui("crit" if crit else "tick", -10.0 if x > 0 else -16.0, 1.0 if x > 0 else 0.6)
 	if x > 0.0 and is_instance_valid(who): _num(who, who.head_pos() if who is Fighter else who.center(), x, Color(1, 0.82, 0.3) if crit else Color.WHITE, crit)
@@ -238,6 +240,9 @@ func _aim() -> void:
 		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7)][hit_kind]; hc.a = hitm / 0.22
 		var g := 9.0 + (0.22 - hitm) * 30.0
 		for v in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + v * g, c + v * (g + (9 if hit_kind == 1 else 7)), hc, 3 if hit_kind == 1 else 2)
+	if above > 0.0:   # two chevrons pointing down
+		above -= get_process_delta_time()
+		for i in 2: draw_polyline([c + Vector2(-9, 22 + i * 7), c + Vector2(0, 28 + i * 7), c + Vector2(9, 22 + i * 7)], Color(1, 0.86, 0.4, clampf(above / 0.25, 0, 1)), 3)
 	if kill_t > 0.0: _with(c + Vector2(0, 96), kill_how, kill_name, 22, Color(1, 0.5, 0.4, minf(1, kill_t * 2)))
 	if up_t > 0.0 and is_instance_valid(up_by): _with(c + Vector2(0, -110), up_how, up_by.d.name, 26, Color(RISE, minf(1, up_t * 2)))
 	if kill_t > 0.0 and run > 1: txt(c + Vector2(0, 128), ["Two", "Three", "Four", "All five"][mini(run, 5) - 2] + " in a row!", 28, Color(1, 0.85, 0.4, minf(1, kill_t * 2)), 1)

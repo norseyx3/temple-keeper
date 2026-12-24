@@ -5,7 +5,7 @@ extends Node
 ## A guest's own walking runs at once on their own screen and is corrected if the host disagrees.
 const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
-const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float"]
+const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float", "watch"]
 const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "boom", "beam", "zap", "strike", "slash", "trail", "cone", "shield", "text"]
 const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
@@ -265,7 +265,7 @@ static func tell(n: String, args: Array) -> bool:
 static func sure(n: String, args: Array) -> void:   # one that must arrive
 	if role == GUEST or one == null or one.m == null: return
 	if role == HOST and one.seats.size() > 1: one._all([n] + args)
-	if not Fx.off and one.heard_now.size() < 300 and n in ["shot", "gone", "zone", "wall", "nest", "owl", "hound", "light", "gadget"]: one.heard_now.append(one._pack([n] + args))
+	if not Fx.off and one.heard_now.size() < 300 and n in ["shot", "gone", "zone", "wall", "nest", "owl", "hound", "light", "gadget", "step"]: one.heard_now.append(one._pack([n] + args))
 func _all(e: Array) -> void:
 	var b := _pack(e)
 	for p in seats: if p != 1 and people.has(p): happened.rpc_id(p, b)
@@ -342,6 +342,7 @@ func _do(a: Array) -> void:
 		"wall": if a[1]: var b := Barrier.new(); m.add_child(b); b.setup(a[1], a[2], a[3]); nodes[a[0]] = b
 		"nest": if a[1]: var x := Nest.new(); m.add_child(x); x.setup(a[1], a[2]); m.things.append(x); nodes[a[0]] = x
 		"owl": if a[1] and a[2]: var o := Owl.new(); m.add_child(o); o.setup(a[1], a[2], a[3], a[4]); nodes[a[0]] = o
+		"step": if a[1]: var st := Step.new(); m.add_child(st); st.setup(a[1], a[2], a[3], a[4]); nodes[a[0]] = st
 		"gadget": if a[1]: var g := Gadget.new(); m.add_child(g); g.setup(a[1], a[2], a[3], a[4]); m.things.append(g); nodes[a[0]] = g
 		"hound": if a[1]: var h := Hound.new(); m.add_child(h); h.setup(a[1]); h.dir = a[3]; h.global_position = a[2]; h.rotation.y = atan2(-a[3].x, -a[3].z); nodes[a[0]] = h
 		"gone":

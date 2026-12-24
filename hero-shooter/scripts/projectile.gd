@@ -49,7 +49,7 @@ func _physics_process(dt: float) -> void:
 		if life <= 0.0 or not is_instance_valid(f): queue_free(); return
 		vel.y -= o.get("grav", 0.0) * dt
 		var on := global_position + vel * dt
-		if visible and f.match_.wall(global_position, on): visible = false
+		if visible and not o.get("ghost", false) and f.match_.wall(global_position, on): visible = false
 		if not visible: return
 		global_position = _rolled(on)
 		if vel_ok(vel): look_at(on + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT)
@@ -71,6 +71,14 @@ func _physics_process(dt: float) -> void:
 		told += 1
 		if told % 5 == 0: Net.bend(self, vel)
 	var to := global_position + vel * dt
+	if o.get("ghost", false):   # goes through walls and touches everyone once
+		for t: Fighter in f.match_.fighters:
+			if t == f or not t.alive or t in struck or t.center().distance_to(to) > o.rad + t.d.r: continue
+			struck.append(t); Match.cause = cause
+			if t.team == team: t.heal(o.heal, f); Fx.heal(f.match_, t.center())
+			else: t.hurt(o.dmg, f, {"from": f.global_position})
+			if o.has("on_pass"): o.on_pass.call(t)
+		global_position = to; look_at(to + vel, Vector3.UP if absf(vel.normalized().y) < 0.98 else Vector3.RIGHT); return
 	var hit := f.match_.trace(global_position, to, o.rad, team, "any" if o.has("heal") else "foe", f)
 	if hit:
 		var t = hit.target

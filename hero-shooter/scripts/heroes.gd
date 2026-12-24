@@ -3,24 +3,25 @@ class_name Heroes
 ## h = height in metres, r = body radius, head = height of the head's centre, head_r = crit radius.
 ## cd = cooldown in seconds. Faith (the ultimate) fills from damage, healing, time and the altar.
 
-const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus",
-	"hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "patroclus", "hephaestus", "chang_e", "ne_zha", "set", "ra", "freya", "loki", "thor",
-	"persephone", "ah_puch", "pythia", "siren", "khepri", "arachne", "xochipilli", "charon"]
+const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus", "heimdall",
+	"hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "patroclus", "hephaestus", "chang_e", "ne_zha", "set", "ra", "freya", "loki", "thor", "sun_wukong",
+	"persephone", "ah_puch", "pythia", "siren", "khepri", "arachne", "xochipilli", "charon", "quetzalcoatl"]
 const ROLES := ["Tank", "Damage", "Support"]
 const NEED := {"Tank": 1, "Damage": 2, "Support": 2}   # one, two, two: the shape of every team
-# fly = seconds of flight, climb = seconds up a wall, leaps = extra jumps, alt.block = how much a held shield can take
+# high = blows struck from above are this much stronger, fly = seconds of flight, climb = seconds up a wall, leaps = extra jumps, alt.block = how much a held shield can take
 # top = height of the model in its own units, eye = middle of the face in the same units
 
 const DATA := {
 	"zeus": {
 		"name": "Zeus", "kind": "God", "role": "Damage", "title": "King of Olympus", "pantheon": "Greek", "model": "zeus", "top": 18.1, "eye": 16.5,
-		"color": Color(0.55, 0.78, 1.0), "hp": 225, "speed": 6.0, "h": 2.35, "r": 0.5, "head_r": 0.27,
+		"color": Color(0.55, 0.78, 1.0), "high": 1.15, "hp": 225, "speed": 6.0, "h": 2.35, "r": 0.5, "head_r": 0.27,
 		"range": 16.0, "faith": 1500,
 		"fire": {"name": "Thunderbolt", "rate": 0.5, "dmg": 42, "speed": 55.0, "rad": 0.18, "splash": 1.4, "ammo": 10, "reload": 1.3, "text": "Hurl a fast bolt that bursts on impact."},
 		"alt": {"name": "Chain Lightning", "cd": 6.0, "text": "Lightning leaps between up to three foes near your aim."},
 		"shift": {"name": "Storm Step", "cd": 7.0, "text": "Flash forward on a crack of thunder."},
 		"e": {"name": "Thundercloud", "cd": 12.0, "text": "Leave a cloud that strikes everyone between it and the ground."},
 		"q": {"name": "Wrath of Olympus", "text": "For six seconds the sky strikes wherever you look."},
+		"passive": {"name": "From on High", "text": "You hit 15% harder against foes who stand lower down."},
 	},
 	"poseidon": {
 		"name": "Poseidon", "kind": "God", "role": "Tank", "title": "Lord of the Deep", "pantheon": "Greek", "model": "poseidon", "top": 18.1, "eye": 16.6,
@@ -44,13 +45,14 @@ const DATA := {
 	},
 	"atalanta": {
 		"name": "Atalanta", "kind": "Hero", "role": "Damage", "title": "The Huntress", "pantheon": "Greek", "model": "atalanta", "top": 13.0, "eye": 11.9,
-		"color": Color(0.75, 0.85, 0.4), "hp": 200, "speed": 6.6, "h": 1.95, "r": 0.42, "head_r": 0.24,
+		"color": Color(0.75, 0.85, 0.4), "high": 1.2, "hp": 200, "speed": 6.6, "h": 1.95, "r": 0.42, "head_r": 0.24,
 		"range": 24.0, "faith": 1500,
 		"fire": {"name": "Hunting Bow", "rate": 0.35, "dmg": 110, "min": 28, "draw": 0.7, "speed": 75.0, "rad": 0.1, "crit": 2.0, "text": "Hold to draw. A full draw to the head is deadly."},
 		"alt": {"name": "Split Arrow", "cd": 7.0, "text": "Loose a fan of five arrows at once."},
 		"shift": {"name": "Fleet of Foot", "cd": 6.0, "text": "Leap high in the direction you are moving."},
 		"e": {"name": "Golden Apple", "cd": 12.0, "text": "Toss an apple no foe can resist chasing for a moment."},
 		"q": {"name": "The Great Hunt", "text": "Eight seconds of instant full draws, and you see foes through walls."},
+		"passive": {"name": "Hunter's Perch", "text": "Your arrows hit 20% harder against foes who stand lower down."},
 	},
 	"pythia": {
 		"name": "Pythia", "kind": "Hero", "role": "Support", "title": "Oracle of Delphi", "pantheon": "Greek", "model": "pythia", "top": 12.5, "eye": 11.5,
@@ -74,13 +76,14 @@ const DATA := {
 	},
 	"medusa": {
 		"name": "Medusa", "kind": "Monster", "role": "Damage", "title": "The Gorgon", "pantheon": "Greek", "model": "medusa", "top": 13.4, "eye": 12.3,
-		"color": Color(0.6, 0.85, 0.35), "hp": 225, "speed": 6.1, "h": 2.05, "r": 0.48, "head_r": 0.27,
+		"color": Color(0.6, 0.85, 0.35), "climb": 1.6, "hp": 225, "speed": 6.1, "h": 2.05, "r": 0.48, "head_r": 0.27,
 		"range": 13.0, "faith": 1550,
 		"fire": {"name": "Venom Fangs", "rate": 0.11, "dmg": 10.5, "speed": 60.0, "rad": 0.12, "spread": 1.6, "ammo": 40, "reload": 1.6, "text": "The snakes spit a stream of venom."},
 		"alt": {"name": "Stony Gaze", "cd": 8.0, "text": "Glare at a foe: slowed at once, then briefly stone if you hold your aim."},
 		"shift": {"name": "Slither", "cd": 7.0, "text": "Rush along the ground, faster and harder to hurt."},
 		"e": {"name": "Snake Nest", "cd": 14.0, "text": "Drop a nest of snakes that spit at foes."},
 		"q": {"name": "Petrify", "text": "Foes in front of you who are facing you turn to stone and take more damage."},
+		"passive": {"name": "Coils", "text": "Hold jump against a wall to slither up it."},
 	},
 	"siren": {
 		"name": "Thelxi", "kind": "Monster", "role": "Support", "title": "The Siren", "pantheon": "Greek", "model": "siren", "top": 12.3, "eye": 11.3,
@@ -281,14 +284,14 @@ const DATA := {
 	},
 	"arachne": {
 		"name": "Arachne", "kind": "Monster", "role": "Support", "title": "The Weaver", "pantheon": "Greek", "model": "arachne", "top": 11.6, "eye": 10.5,
-		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 1.6,
+		"color": Color(0.8, 0.55, 0.95), "hp": 225, "speed": 6.1, "h": 2.0, "r": 0.5, "head_r": 0.25, "climb": 2.4, "cling": 4.0,
 		"range": 13.0, "faith": 1500,
 		"fire": {"name": "Silk Needles", "rate": 0.2, "dmg": 13, "speed": 52.0, "rad": 0.13, "spread": 0.8, "crit": 1.5, "ammo": 28, "reload": 1.3, "text": "A quick stream of needles. Their harm mends whoever you hold on a thread."},
 		"alt": {"name": "Mending Thread", "cd": 5.0, "text": "Tie a thread to the friend you aim at: 55 health a second for four seconds, while you stay within 20 m."},
 		"shift": {"name": "Silk Swing", "cd": 7.0, "text": "Swing to the spot you aim at."},
 		"e": {"name": "Web", "cd": 12.0, "text": "Spin a web on the ground: foes are slowed, friends mend. Foes can jump over it."},
 		"q": {"name": "The Tapestry", "text": "Foes close by are bound. For six seconds every friend near you is woven in: mending, and harder to hurt."},
-		"passive": {"name": "Eight Legs", "text": "Hold jump against a wall to climb."},
+		"passive": {"name": "Eight Legs", "text": "Hold jump against a wall to climb. Stop climbing and you hang there, for four seconds."},
 	},
 	"xochipilli": {
 		"name": "Xochipilli", "kind": "God", "role": "Support", "title": "Prince of Flowers", "pantheon": "Mexica", "model": "xochipilli", "top": 12.7, "eye": 11.7,
@@ -304,18 +307,52 @@ const DATA := {
 		"name": "Charon", "kind": "God", "role": "Support", "title": "Ferryman of the Dead", "pantheon": "Greek", "model": "charon", "top": 12.1, "eye": 11.1,
 		"color": Color(0.5, 0.9, 0.8), "hp": 225, "speed": 5.8, "h": 2.05, "r": 0.5, "head_r": 0.25, "fly": 2.2,
 		"range": 13.0, "faith": 1500,
-		"fire": {"name": "Obols", "rate": 0.36, "dmg": 25, "heal": 29, "speed": 44.0, "rad": 0.3, "ammo": 18, "reload": 1.3, "text": "Flung coins: a toll for foes, change for friends."},
+		"fire": {"name": "Obols", "rate": 0.36, "dmg": 25, "heal": 33, "speed": 44.0, "rad": 0.3, "ammo": 18, "reload": 1.3, "text": "Flung coins: a toll for foes, change for friends."},
 		"alt": {"name": "Ferry", "cd": 3.0, "text": "Take the friend you aim at aboard, for up to eight seconds. They ride behind you, mending and harder to hurt, and can still fight. Press again to set them down; they can jump off."},
 		"shift": {"name": "River Current", "cd": 8.0, "text": "The current carries you, and your passenger, the way you are moving."},
 		"e": {"name": "River Mist", "cd": 11.0, "text": "Low mist from the Styx: friends in it mend, foes are slowed."},
 		"q": {"name": "The Last Crossing", "text": "For three seconds the river runs with you: foes in the way are swept along, friends you pass mend 120."},
 		"passive": {"name": "Skiff", "text": "Hold jump in the air to float the boat upward. It drifts down when tired."},
 	},
+	# ---- those who love high ground
+	"heimdall": {
+		"name": "Heimdall", "kind": "God", "role": "Tank", "title": "Watchman of the Gods", "pantheon": "Norse", "model": "heimdall", "top": 12.7, "eye": 11.6,
+		"color": Color(1.0, 0.9, 0.6), "hp": 550, "speed": 5.8, "h": 2.25, "r": 0.6, "head_r": 0.27,
+		"range": 3.2, "faith": 1500,
+		"fire": {"name": "Man-Head", "rate": 0.72, "dmg": 70, "reach": 4.2, "cone": 95.0, "text": "Broad sweeps of a sword as long as he is."},
+		"alt": {"name": "Watchman's Ward", "cd": 10.0, "text": "A dome of light for four seconds: friends inside are much harder to hurt."},
+		"shift": {"name": "Bifrost", "cd": 11.0, "text": "Lay a rainbow bridge to the ledge or floor you aim at, up to 20 m. It stands for eight seconds, and friends on it run faster. Foes can't walk on it."},
+		"e": {"name": "Horn Blast", "cd": 9.0, "text": "A blast of sound that hurls foes away. Best used near a ledge."},
+		"q": {"name": "Gjallarhorn", "text": "The horn that wakes the gods: for eight seconds friends around you are shielded, faster and stronger, and see foes through walls."},
+		"passive": {"name": "High Watch", "text": "You and friends near you hit 15% harder against foes who stand lower down."},
+	},
+	"sun_wukong": {
+		"name": "Sun Wukong", "kind": "God", "role": "Damage", "title": "Great Sage Equal to Heaven", "pantheon": "Chinese", "model": "sun_wukong", "top": 12.7, "eye": 11.4,
+		"color": Color(1.0, 0.7, 0.3), "hp": 250, "speed": 6.5, "h": 1.9, "r": 0.45, "head_r": 0.26,
+		"range": 4.6, "faith": 1450,
+		"fire": {"name": "As-You-Will Staff", "rate": 0.45, "dmg": 52, "reach": 6.0, "cone": 38.0, "text": "The staff shoots out to twice its length and hits everyone in line."},
+		"alt": {"name": "Pillar of the Sea", "cd": 7.0, "text": "The staff grows under you and flings you up and forward. See where you land."},
+		"shift": {"name": "Somersault Cloud", "cd": 9.0, "text": "Somersault up and call a cloud under your feet. It holds you and your friends in the air for seven seconds. Foes fall through."},
+		"e": {"name": "Whirling Staff", "cd": 9.0, "text": "Spin the staff for a second and a half: hits everyone around you, and you are harder to hurt."},
+		"q": {"name": "Havoc in Heaven", "text": "For seven seconds the staff is as long as a mast, and you are faster, tougher and stronger."},
+		"passive": {"name": "Down from Heaven", "text": "Land from more than 2 m up and you hurt everyone around you. The further you fall, the harder you land."},
+	},
+	"quetzalcoatl": {
+		"name": "Quetzalcoatl", "kind": "God", "role": "Support", "title": "The Feathered Serpent", "pantheon": "Mexica", "model": "quetzalcoatl", "top": 13.0, "eye": 11.9,
+		"color": Color(0.35, 0.95, 0.75), "hp": 225, "speed": 6.0, "h": 2.05, "r": 0.46, "head_r": 0.25, "fly": 1.4, "high": 1.25,
+		"range": 14.0, "faith": 1500,
+		"fire": {"name": "Green Plumes", "rate": 0.4, "dmg": 25, "heal": 27, "speed": 36.0, "rad": 0.3, "homing": 3.0, "ammo": 16, "reload": 1.3, "text": "Feathers that mend friends and cut foes."},
+		"alt": {"name": "Lifted by the Wind", "cd": 7.0, "text": "Mend a friend by 70 and let them fly for 2.5 seconds."},
+		"shift": {"name": "Coil of Air", "cd": 8.0, "text": "Shoot upward and hang on the wind for a moment."},
+		"e": {"name": "Breath of Ehecatl", "cd": 13.0, "text": "A pillar of wind that lifts and mends friends. Foes are tossed once."},
+		"q": {"name": "The Serpent Flies", "text": "A great feathered serpent flies where you aim, through walls: friends it passes mend 160, foes are hurt and thrown up."},
+		"passive": {"name": "Lord of the Wind", "text": "Hold jump in the air to fly. Your feathers are 25% stronger from above."},
+	},
 }
 
 const MELEE := {"hades": "Bident sweep", "poseidon": "Trident sweep", "achilles": "Shield bash", "polyphemus": "Left fist", "zeus": "Left hook", "hyacinthus": "Discus slap", "hun_batz": "Tail whirl",
 	"atalanta": "Bow swipe", "medusa": "Snake bite", "camazotz": "Wing buffet", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing",
-	"hou_yi": "Elbow", "horus": "Disc bash", "chang_e": "Crescent cut", "patroclus": "Shield bash", "hephaestus": "Hammer tap", "ne_zha": "Spear sweep", "set": "Sceptre sweep", "ra": "Ankh sweep", "freya": "Wand sweep", "loki": "Low cut", "thor": "Backhand", "khepri": "Staff sweep", "arachne": "Spindle sweep", "xochipilli": "Staff sweep", "charon": "Oar sweep"}
+	"hou_yi": "Elbow", "horus": "Disc bash", "chang_e": "Crescent cut", "patroclus": "Shield bash", "hephaestus": "Hammer tap", "ne_zha": "Spear sweep", "set": "Sceptre sweep", "ra": "Ankh sweep", "freya": "Wand sweep", "loki": "Low cut", "heimdall": "Pommel blow", "sun_wukong": "Tail and heel", "quetzalcoatl": "Wing beat", "thor": "Backhand", "khepri": "Staff sweep", "arachne": "Spindle sweep", "xochipilli": "Staff sweep", "charon": "Oar sweep"}
 const SLOTS := ["alt", "shift", "e"]
 
 const PAIRS := {"chang_e": "hou_yi", "hou_yi": "chang_e", "patroclus": "achilles", "achilles": "patroclus"}

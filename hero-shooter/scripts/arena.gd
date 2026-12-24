@@ -362,8 +362,8 @@ func _exit_tree() -> void:
 	if region.is_valid(): NavigationServer3D.free_rid(region)
 	if nav_map.is_valid(): NavigationServer3D.free_rid(nav_map)
 
-func path(a: Vector3, b: Vector3) -> PackedVector3Array:
-	return NavigationServer3D.map_get_path(nav_map, a, b, true)
+func path(a: Vector3, b: Vector3, team := -1) -> PackedVector3Array:   # each team may walk its own rainbow bridges
+	return NavigationServer3D.map_get_path(nav_map, a, b, true, 1 if team < 0 else 1 | 2 << team)
 
 func _box(size: Vector3, n: String, p: Vector3, tint := Color.WHITE, parent: Node = self) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = size; mi.mesh = b

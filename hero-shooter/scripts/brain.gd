@@ -132,7 +132,7 @@ func _choose() -> void:
 				goal = lead.global_position + (home.normalized() if home.length() > 0.5 else back.normalized()) * 5.0
 		"Damage":   # hold the altar from a little way off when friends stand on it
 			if f.d.range > 12.0 and m.on[f.team] >= 1 and m.on[f.team] >= m.on[1 - f.team] and not m.overtime:
-				if perch_for != m.point: perch_for = m.point; perch = m.arena.perch(m.point, rng) if rng.randf() < 0.3 + 0.25 * lvl else Vector3.INF
+				if perch_for != m.point: perch_for = m.point; perch = m.arena.perch(m.point, rng) if rng.randf() < 0.3 + 0.25 * lvl + (0.3 if f.d.has("high") else 0.0) else Vector3.INF
 				if perch != Vector3.INF: goal = perch
 				elif m.on[f.team] >= 2 and foe == null: goal = at + (post - at).normalized() * 9.0
 
@@ -143,7 +143,7 @@ func _steer(dt: float) -> void:
 	repath -= dt
 	if repath <= 0.0:
 		repath = 0.5 + rng.randf() * 0.3
-		way = m.arena.path(f.global_position, goal); wi = 1
+		way = m.arena.path(f.global_position, goal, f.team); wi = 1
 	var dir := Vector3.ZERO
 	while wi < way.size() and (way[wi] - f.global_position).slide(Vector3.UP).length() < 0.8: wi += 1
 	if wi < way.size() and f.global_position.distance_to(goal) > 1.2:

@@ -12,6 +12,6 @@ for f in glob.glob('/tmp/b?.json'):
     for h,s in d['stats'].items():
         for k,v in s.items():S.setdefault(h,{}).setdefault(k,0);S[h][k]+=v
 print('sides',sd,{m:(len(t),round(sum(t)/max(1,len(t)))) for m,t in T.items()})
-for h in "hades poseidon achilles polyphemus hou_yi horus hyacinthus hun_batz zeus atalanta medusa camazotz patroclus hephaestus chang_e ne_zha set ra freya loki thor persephone ah_puch pythia siren khepri arachne xochipilli charon".split():
+for h in "hades poseidon achilles polyphemus hou_yi horus heimdall hyacinthus hun_batz zeus atalanta medusa camazotz patroclus hephaestus chang_e ne_zha set ra freya loki thor sun_wukong persephone ah_puch pythia siren khepri arachne xochipilli charon quetzalcoatl".split():
     if h in S:s=S[h];k=s['mins'];print(f"{h:11} win {100*W[h][0]/max(1,W[h][1]):3.0f}% of {W[h][1]:3.0f}  dmg {s['dmg']/k:5.0f} heal {s['heal']/k:5.0f} blk {s['blocked']/k:4.0f}  k {s['kills']/k:.2f} d {s['deaths']/k:.2f} a {s['assists']/k:.2f} pt {s['point']/k:4.0f}")
 P

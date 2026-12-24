@@ -49,6 +49,19 @@ func _ready() -> void:
 				ms.me.global_position = Vector3(-3, 0.1, 13); main.player.yaw = -0.15; main.player.pitch = 0.0; by.global_position = Vector3(4, 0.2, 0); await run(0.3, "")
 				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 0.1, -3) if a[3] != "alt" else Vector3(-2, 1.0, 9)
 				print("cast ", a[2], " ", Kits.cast(by, a[3])); await run(float(a[4]), ""); await wait(2)
+			"high":   # high[:foe] : a rainbow up to a gallery, a cloud, a pillar of wind and the great serpent
+				Settings.mode = "flash"; main.force_map = "yggdrasil"; main.begin("pythia"); await run(0.3, "")
+				var mh: Match = main.m; mh.state = Match.PLAY; mh.open = true
+				for o in mh.fighters: for b in o.get_children(): if b is Brain: b.free()
+				var us: Array = mh.friends(0).filter(func(o): return o != mh.me) if a.size() < 2 else mh.foes(0); var names := ["heimdall", "sun_wukong", "quetzalcoatl", "atalanta"]
+				for ii in 4: if us[ii].hero != names[ii]: mh.swap(us[ii], names[ii])
+				us = mh.friends(0).filter(func(o): return o != mh.me) if a.size() < 2 else mh.foes(0)
+				for ii in 4: us[ii].global_position = [Vector3(6, 0.2, -34), Vector3(8, 0.2, -29), Vector3(4, 0.2, -30), Vector3(7, 0.2, -34)][ii]; us[ii].cmd.yaw = -PI * 0.5
+				await run(0.3, ""); us[0].vars["bridge_to"] = Vector3(18.3, 3, -34); Kits.cast(us[0], "shift"); us[2].cmd.aim_at = Vector3(4, 0, -38); us[2].cmd.pitch = -0.3; Step.make(us[2], "wind", Vector3(3.5, 0, -38)); Kits.cast(us[1], "shift")
+				us[0].cmd.move = Vector2(0, 1); us[3].cmd.move = Vector2(0, 1); await run(1.0, ""); us[0].cmd.move = Vector2.ZERO; us[3].cmd.move = Vector2.ZERO
+				us[2].cmd.aim_at = Vector3(20, 11, -44); us[2].cmd.yaw = -PI * 0.5; us[2].cmd.pitch = 0.1; Kits.cast(us[2], "q"); await run(0.35, "")
+
+				var ch := Camera3D.new(); main.m.add_child(ch); ch.far = 400.0; ch.fov = 70.0; ch.look_at_from_position(Vector3(11, 4.6, -22.0), Vector3(10, 3.4, -36)); ch.make_current(); main.player.visible = false; await wait(3)
 			"view":   # view:map:x_y_z:x_y_z : the place itself, from there towards there
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("pythia"); await run(0.4, "")
 				var c := Camera3D.new(); main.m.add_child(c); c.far = 400.0; c.fov = 75.0; var u := Array(a[2].split_floats("_")); var w := Array(a[3].split_floats("_"))

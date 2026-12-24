@@ -59,6 +59,9 @@ If a file is missing or unusable, the game uses its own version, so nothing brea
 | `arachne.glb` | Arachne, healer | 12.6 | 9.6 | Violet | Spindle |
 | `xochipilli.glb` | Xochipilli, healer | 15.6 | 9.4 | Flower pink | Heart staff |
 | `charon.glb` | Charon, healer | 12.4 | 9.7 | Ghost teal | Oar |
+| `heimdall.glb` | Heimdall, tank | 13.9 | 11.6 | Pale gold | Greatsword |
+| `sun_wukong.glb` | Sun Wukong, damage | 18.0 | 11.4 | Orange | Gold-tipped staff |
+| `quetzalcoatl.glb` | Quetzalcoatl, healer | 18.1 | 11.9 | Jade | Wind staff |
 
 **Height** is from the floor to the top of the head or headdress in Blockbench units. The game stretches the model so this height matches the fighter's size in play, so keep to it within about half a unit. The eye height decides where headshots land and where the portrait is taken. Weapons can go higher.
 
@@ -137,6 +140,7 @@ Thrown things point **north** (the way they fly) with their centre at 0:
 | `shot_dawn.glb`, `shot_sunball.glb` | Khepri: orbs, and the sun he rolls | 7 x 7 x 5, 31 x 31 x 22 |
 | `shot_silk.glb` | Arachne | 1 x 1 x 28 |
 | `shot_blossom.glb`, `shot_spore.glb` | Xochipilli: blossoms, Sacred Mushroom | 7 x 7 x 2, 7 x 7 x 8 |
+| `shot_plume.glb`, `shot_serpent.glb` | Quetzalcoatl: feathers, The Serpent Flies | 3 x 1 x 13, 30 x 26 x 160 |
 | `shot_coin.glb` | Charon | 1 x 4 x 4 |
 
 Make these bright and simple. They cross the screen in under a second, and players dodge by their colour.
@@ -153,6 +157,7 @@ Make these bright and simple. They cross the screen in under a second, and playe
 | Polyphemus | `polyphemus_fire` Tree-Trunk Club | `polyphemus_alt` Boulder | `polyphemus_shift` Stomp | `polyphemus_e` Eat a Sheep | `polyphemus_q` Nobody's Fury |
 | Hou Yi | `hou_yi_fire` Red Bow | `hou_yi_alt` Shelter from the Sun | `hou_yi_shift` To Her Side | `hou_yi_e` Shoot Down a Sun | `hou_yi_q` Nine Suns Fall |
 | Horus | `horus_fire` Sun Feathers | `horus_alt` Winged Disc | `horus_shift` Falcon Dive | `horus_e` Eye of Horus | `horus_q` King of the Sky |
+| Heimdall | `heimdall_fire` Man-Head | `heimdall_alt` Watchman's Ward | `heimdall_shift` Bifrost | `heimdall_e` Horn Blast | `heimdall_q` Gjallarhorn |
 | Hyacinthus | `hyacinthus_fire` Discus | `hyacinthus_alt` Apollo's Throw | `hyacinthus_shift` West Wind | `hyacinthus_e` Buried Bulb | `hyacinthus_q` Favour of the Sun |
 | Hun Batz | `hun_batz_fire` Obsidian Chisels | `hun_batz_alt` Howl | `hun_batz_shift` Vine Swing | `hun_batz_e` Ink Pot | `hun_batz_q` The Troupe |
 | Zeus | `zeus_fire` Thunderbolt | `zeus_alt` Chain Lightning | `zeus_shift` Storm Step | `zeus_e` Thundercloud | `zeus_q` Wrath of Olympus |
@@ -168,6 +173,7 @@ Make these bright and simple. They cross the screen in under a second, and playe
 | Freya | `freya_fire` Seidr Darts | `freya_alt` Brisingamen | `freya_shift` Falcon Cloak | `freya_e` Her Two Cats | `freya_q` Chooser of the Slain |
 | Loki | `loki_fire` Twin Knives | `loki_alt` Double | `loki_shift` Not Here | `loki_e` Trade Places | `loki_q` Too Many Lokis |
 | Thor | `thor_fire` Mjolnir | `thor_alt` Hurl the Hammer | `thor_shift` Hammer Flight | `thor_e` Thunderclap | `thor_q` Storm Unbound |
+| Sun Wukong | `sun_wukong_fire` As-You-Will Staff | `sun_wukong_alt` Pillar of the Sea | `sun_wukong_shift` Somersault Cloud | `sun_wukong_e` Whirling Staff | `sun_wukong_q` Havoc in Heaven |
 | Persephone | `persephone_fire` Thorns | `persephone_alt` In Bloom | `persephone_shift` Pomegranate Seeds | `persephone_e` Grasping Roots | `persephone_q` Return of Spring |
 | Ah Puch | `ah_puch_fire` Rot | `ah_puch_alt` Owl Messenger | `ah_puch_shift` Dance of Bones | `ah_puch_e` Harvest | `ah_puch_q` House of Xibalba |
 | Pythia | `pythia_fire` Omen | `pythia_alt` Ward | `pythia_shift` Foresight | `pythia_e` Delphic Vapours | `pythia_q` Prophecy |
@@ -176,6 +182,7 @@ Make these bright and simple. They cross the screen in under a second, and playe
 | Arachne | `arachne_fire` Silk Needles | `arachne_alt` Mending Thread | `arachne_shift` Silk Swing | `arachne_e` Web | `arachne_q` The Tapestry |
 | Xochipilli | `xochipilli_fire` Blossoms | `xochipilli_alt` Flower Song | `xochipilli_shift` Dance | `xochipilli_e` Sacred Mushroom | `xochipilli_q` Festival |
 | Charon | `charon_fire` Obols | `charon_alt` Ferry | `charon_shift` River Current | `charon_e` River Mist | `charon_q` The Last Crossing |
+| Quetzalcoatl | `quetzalcoatl_fire` Green Plumes | `quetzalcoatl_alt` Lifted by the Wind | `quetzalcoatl_shift` Coil of Air | `quetzalcoatl_e` Breath of Ehecatl | `quetzalcoatl_q` The Serpent Flies |
 
 Two more, shared by everyone: `melee` and `fall` (down a pit). These pictures also tell who fell to what, in the corner and on the screen after a fall.
 

@@ -17,6 +17,7 @@ var match_: Match
 var team := 0
 var label := ""
 var is_player := false           # sits at this computer
+var aloft := false               # stands on a cloud or a rainbow
 var human := false               # is not a bot
 var pilot = null                 # ticks of input waiting, for a guest's fighter on the host
 var ack := 0                     # the last of them that was used
@@ -124,7 +125,7 @@ func hurt(amount: float, src = null, info := {}) -> float:
 	if not alive or amount <= 0.0: return 0.0
 	if match_.state != Match.PLAY: return 0.0
 	var from: Vector3 = info.get("from", src.global_position if src is Node3D else global_position)
-	if src is Fighter: amount *= src.power("fury", 1.0)
+	if src is Fighter: amount *= src.power("fury", 1.0) * src.from_above(self)
 	if has("ink"): amount *= 1.25
 	amount *= Match.PACE
 	if has("stone"): amount *= 1.4
@@ -162,7 +163,12 @@ func hurt(amount: float, src = null, info := {}) -> float:
 		die(src, info)
 	return done
 
+func from_above(who: Node3D) -> float:   # those who love high ground hit harder from it
+	if global_position.y - who.global_position.y < Match.ABOVE: return 1.0
+	return d.get("high", 1.0) * (1.15 if has("watch") else 1.0)
+
 func heal(amount: float, src = null) -> float:
+	if src is Fighter and src != self and src.hero == "quetzalcoatl": amount *= src.from_above(self)
 	if match_.remote or not alive or has("wither"): return 0.0
 	var real := minf(max_hp - hp, amount)
 	if real <= 0.0: return 0.0
@@ -310,7 +316,9 @@ func _move(dt: float) -> void:
 					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12)
 			elif has("float"): pass
 			elif d.has("climb") and is_on_wall() and cmd.jump and vars.get("climb", stamina()) > 0.0:
-				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt
+				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt; vars["cling"] = d.get("cling", 0.0)
+			elif vars.get("cling", 0.0) > 0.0 and is_on_wall() and cmd.move.y > 0.1:
+				velocity.y = 0.0; vars["cling"] -= dt
 			elif d.has("leaps") and pressed("jump") and vars.get("air", 1) > 0:
 				vars["air"] = 0; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
 			elif d.has("fly") and cmd.jump:   # wings: up while they last, then a glide
@@ -322,9 +330,11 @@ func _move(dt: float) -> void:
 	var keep := velocity
 	velocity += impulse
 	var air := not grounded
+	floor_snap_length = 0.0 if aloft else 0.5   # a rainbow is no floor to the engine, so don't let it pull me down to the real one
 	move_and_slide()
 	grounded = is_on_floor()
 	velocity -= impulse
+	_stand(dt, air, keep.y)
 	if grounded and velocity.y < 0.0: velocity.y = 0.0
 	if is_on_ceiling() and velocity.y > 0.0: velocity.y = 0.0
 	if air and grounded and keep.y < -7.0: Sfx.at(match_, "land", global_position, -10)
@@ -339,6 +349,18 @@ func _move(dt: float) -> void:
 		v.y = 0
 		var gap: float = d.r + o.d.r - v.length()
 		if gap > 0.0: move_and_collide((v.normalized() if v.length() > 0.01 else Vector3.RIGHT) * gap * (0.5 if o.team == team else 0.35))
+
+func _stand(dt: float, air: bool, fall: float) -> void:   # on a cloud or a rainbow, or carried by the wind
+	aloft = false
+	for s: Step in match_.steps:
+		if s.team != team: continue
+		if s.holds(global_position):
+			velocity.y = move_toward(velocity.y, 7.5, dt * 60.0); grounded = false; continue
+		if velocity.y > 0.1 or dash_t > 0.0: continue
+		var y := s.top(global_position)
+		if global_position.y <= y + (0.05 if air else 0.25) and global_position.y >= y - maxf(0.35, 0.25 - fall * dt * 1.5):
+			global_position.y = y; velocity.y = 0.0; grounded = true; aloft = true
+			if s.kind == "bridge" and not match_.remote: give("haste", 0.3, 0.3)
 
 func dash(v: Vector3, secs: float) -> void:
 	dash_v = v; dash_t = secs

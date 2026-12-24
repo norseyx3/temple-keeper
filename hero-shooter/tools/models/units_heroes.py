@@ -163,7 +163,7 @@ def steady(n,G,T,tr,want=None):    # keep the weapon upright (or at `want`) howe
         arm="arm_left" if n in LEFTY else"arm_right"
         tr.setdefault("weapon",{})["rx"]=anim2.minus(want or anim2.flat(T,0),*(tr[g]["rx"] for g in(arm,"body") if "rx" in tr.get(g,{})))
     return{g:t for g,t in tr.items() if g in G or g=="root"}
-BIG=("hades","zeus","poseidon","polyphemus","thor","hephaestus","horus","ra")
+BIG=("hades","zeus","poseidon","polyphemus","thor","hephaestus","horus","ra","heimdall")
 def stance(n,G):   # breath, weight moving from foot to foot, eyes wandering
     T=3.6 if n in BIG else 3.2;k={"polyphemus":1.3,"hun_batz":1.5,"persephone":1.2,"siren":1.4,"ah_puch":1.2,"camazotz":1.4}.get(n,1.0);w=n in LEFTY
     t={"body":{"rx":wave(T,-2,1.6*k,0,2),"rz":wave(T,0,1.8*k,.25),"ry":wave(T,0,2.6*k,.3)},"head":{"rx":wave(T,2,-1.8*k,.1,2),"ry":wave(T,0,5*k,.45),"rz":wave(T,0,-1.6*k,.3)},
@@ -229,7 +229,7 @@ def winged(A):   # folded on the back, spread and beating in the air
     if "jump" in A:T,lp,tr=A["jump"];tr["root"]={"py":wave(T,0,-.5)}
     return A
 MORE_HABITS={}
-LOOSE=("khepri","freya","chang_e","ne_zha","arachne","charon","set")
+LOOSE=("khepri","freya","chang_e","ne_zha","arachne","charon","set","sun_wukong","quetzalcoatl")
 def trailing(A,G):   # cloaks, ribbons, tails, a spider's body and a small boat follow the rest
     for c,(T,lp,tr) in A.items():
         s=2.2 if c in("walk","jump") else 1
@@ -238,13 +238,13 @@ def trailing(A,G):   # cloaks, ribbons, tails, a spider's body and a small boat 
         for k,g in((1,"right"),(-1,"left")):tr["wing_"+g]={"rz":wave(T,k*(26 if c=="jump" else 3),k*3*s,.2),"rx":wave(T,34 if c=="jump" else 7*s,4*s,.3),"ry":wave(T,k*(-10 if c=="jump" else 0),0)}
         if c=="walk":tr["wing_right"]["rx"]=tr["wing_left"]["rx"]=wave(T,16,5,.3)
         for g in("ribbon","boat","abdomen","tail","tail_tip","wing_right","wing_left"):
-            if g not in G:tr.pop(g,None)
+            if g not in G or now[0]=="quetzalcoatl" and "wing" in g:tr.pop(g,None)
     return A
 def full(n,G):
     A=pick(n,G);me=now[0]
     if me!="medusa":A["idle"]=stance(me,G)
     A.update(habit=habit(me,G),jump=leap(me,G),cast=cast(me,G),melee=jab(me,G))
-    if me in("camazotz","horus"):winged(A)
+    if me in("camazotz","horus","quetzalcoatl"):winged(A)
     if me in LOOSE:trailing(A,G)
     return A
 now=[""]
