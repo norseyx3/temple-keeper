@@ -79,7 +79,7 @@ func friends(b: Body) -> Array[Body]:
 # ------------------------------------------------------------------ who sees whom
 const CONE := deg_to_rad(150.0)  # eyes face the way you aim
 const BLIND := 2.4              # as far as someone blindfolded can see
-const NEAR := 1.8                # and you notice whoever is right beside you
+const NEAR := 3.0                # and you notice whoever is right beside you
 func eyes(b: Body) -> Array[Body]:   # whose eyes b looks through: the fallen watch through a friend
 	var l := friends(b)
 	return l if shared or l.is_empty() else ([b] as Array[Body] if b.alive else [l[0]] as Array[Body])
@@ -128,6 +128,7 @@ func step() -> void:
 			for b in bodies: if b.offer and ((not b.human and clock < 13.5) or clock <= 0.0): choose(b, rng.randi() % b.offer.size())
 			if clock <= 0.0 or bodies.all(func(b): return b.offer.is_empty()): state = READY; clock = 3.0
 		READY:
+			if clock >= 3.0: ev.append(["count", 3])
 			var c0 := ceili(clock); clock -= dt
 			for b in bodies: b.face = b.aim_dir()
 			if ceili(clock) != c0 and clock > 0: ev.append(["count", ceili(clock)])
@@ -371,7 +372,7 @@ func hurt(t: Body, dmg: float, src: Body, kind := "", from := Vector2.ZERO, tall
 	if t.has("prophecy") and t.hp < 1.0: t.hp = 1.0
 	t.cap = clampf(minf(t.cap, t.hp + RECOVER), 0.0, t.max_hp); t.tally.taken += dmg
 	if kind == "": t.st.erase("sleep")
-	if src and src != t: src.tally.dmg += dmg; t.last_hit = src.id
+	if src and src != t: src.tally.dmg += dmg; t.last_hit = src.id; t.sore[src.id] = time + 6.0
 	if src and src.team != t.team and kind == "": t.poke = t.pos - from.normalized() * 6.0 if from else src.pos; t.poke_t = 1.2
 	if src and kind == "" and src.drain > 0.0: heal(src, dmg * src.drain, src)
 	ev.append(["num", t.id, dmg, kind if kind else "hit"])
@@ -385,6 +386,7 @@ func heal(t: Body, amt: float, by: Body) -> float:
 	if got <= 0.0: return 0.0
 	t.hp += got
 	if by: by.tally.heal += got
+	if by and by != t: t.kept[by.id] = time + 5.0
 	ev.append(["num", t.id, got, "heal"]); return got
 
 func _fall(t: Body) -> void:
@@ -394,6 +396,8 @@ func _fall(t: Body) -> void:
 	t.alive = false; t.hp = 0.0; t.cast = {}; t.move = {}; t.stream = {}; t.st = {}; t.tally.falls += 1; t.vel = Vector2.ZERO
 	if practice: t.rest = 2.0
 	if t.last_hit >= 0: bodies[t.last_hit].tally.kills += 1
+	for i in t.sore: if t.sore[i] > time and i != t.last_hit and bodies[i].team != t.team: bodies[i].tally.helps += 1
+	if t.last_hit >= 0: for o in bodies: if o.team != t.team and o.id != t.last_hit and not t.sore.get(o.id, 0.0) > time and bodies[t.last_hit].kept.get(o.id, 0.0) > time: o.tally.helps += 1   # whoever kept the winner of that fight on their feet
 	ev.append(["fall", t.id, t.last_hit, t.last_via]); snd("death", t.pos)
 	for o in bodies: if o.alive and o.team == t.team and o.d.get("pair", "") == t.hero: for x in o.d.get("pair_fall", []): status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, o); say("burst", o.pos, o.d.color)
 	if t.d.has("on_fall"): Kits.go(self, t, "", t.d.on_fall)

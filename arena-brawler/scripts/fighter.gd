@@ -23,6 +23,7 @@ var ground: MeshInstance3D
 var told := ""; var col_ := Color.WHITE
 var foe := false
 var was_alive := true
+var going := ""; var ghost_t := 0.0   # the leap, dash or blink under way
 var wake: CPUParticles3D        # what they leave behind them on the floor
 
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
@@ -56,6 +57,15 @@ func _tell() -> void:
 	((ground if ground else tell).material_override as ShaderMaterial).set_shader_parameter("prog", k)
 	if ground: ground.rotation.y = y; ground.position.y = 0.05 - height
 
+func _go(dt: float) -> void:   # afterimages on the way; a little of themselves where they vanish and where they land
+	var k: String = b.move.get("kind", "") if b.alive else ""; ghost_t -= dt; var seen_ := visible and not (foe and b.has("hide"))
+	if k != going:
+		if seen_ and (k == "blink" or going in ["blink", "leap"]): Gait.scatter(view, position, b, 10, 0.55)
+		if seen_ and k == "blink": model.ghost(view, col_, 0.4)
+		if going == "blink": model.bump.v[2] += 2.5
+		going = k; ghost_t = 0.0
+	if k in ["dash", "leap"] and ghost_t <= 0.0 and seen_: ghost_t = 0.055 if k == "dash" else 0.09; model.ghost(view, col_, 0.22)
+
 static func yaw_of(v: Vector2) -> float: return atan2(-v.x, -v.y)
 func has(n: String) -> bool: return b.has(n)
 func facing() -> Vector3: return Vector3(b.face.x, 0, b.face.y)
@@ -72,6 +82,7 @@ func follow(k: float, dt: float) -> void:
 	height = lerpf(height, up, 1.0 - exp(-dt * 26.0))
 	position = Vector3(p.x, height, p.y); grounded = height < 0.25
 	marks.position.y = 0.06 - height; _tell()
+	_go(dt)
 	cmd.yaw = yaw_of(b.face)
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO
 	if wake: wake.emitting = grounded and b.alive and velocity.length() > 1.5 and not (foe and b.has("hide")); wake.position.y = 0.08 - height

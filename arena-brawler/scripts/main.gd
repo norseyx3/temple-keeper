@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.20.0"
+const VERSION := "0.21.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -167,7 +167,7 @@ func select() -> void:
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		left.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 12 * 68; left.add_child(r)
+		var nm := row(8); left.add_child(nm); nm.add_child(Icons.role_badge(role, 26)); nm.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 12 * 68; left.add_child(r)
 		for h in Heroes.by_name():
 			if Heroes.DATA[h].role != role: continue
 			var b := _tile(h, 62); tiles[h] = b; r.add_child(b)
@@ -192,7 +192,7 @@ func turner(items: Array, key: String) -> Button:   # one button that steps thro
 func sheet(h: String) -> Control:   # a champion's page: who they are and what they do
 	var d: Dictionary = Heroes.DATA[h]; var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; var v := column(4); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sc.add_child(v)
 	var top := row(10); v.add_child(top); var says := column(7); says.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(says); top.add_child(Stage.new(h, 210, 190))
-	says.add_child(Look.label(d.name, 36, d.color.lightened(0.2), Look.title_font)); var line := Look.label("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD); line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(line)
+	var nm := row(10); says.add_child(nm); nm.add_child(Icons.role_badge(d.role, 32)); nm.add_child(Look.label(d.name, 36, d.color.lightened(0.2), Look.title_font)); var line := Look.label("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD); line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(line)
 	var ab := Look.label(d.about, 17, Look.CREAM); ab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; says.add_child(ab)
 	if d.has("passive"): var p := Look.label(d.passive, 17, Look.DIM); p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(p)
 	for s in Body.SLOTS:
@@ -203,7 +203,7 @@ func sheet(h: String) -> Control:   # a champion's page: who they are and what t
 
 const HOW := [
 	["The fight", "Two sides, short rounds. When a whole side has fallen, the other takes the round. First to three rounds wins. You are green, friends are blue, foes are red with a toothed ring."],
-	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match. So call out: {mark} marks a spot, or a foe you point at, for your side."],
+	["Sight", "You see what is in front of you: a wide cone toward your cursor. Walls and columns block it, and foes in the dark part of the arena are hidden. You notice everyone within three steps, even behind you. Danger on the ground always shows, and you still hear them. Friends see for themselves, unless you turn on shared sight before the match. So call out: {mark} marks a spot, or a foe you point at, for your side."],
 	["Aim everything", "WASD to walk, the mouse to aim, the wheel to zoom. Nothing homes in for you unless it says so, so step aside and it misses you too. A leap clears everything except storms, which stand tall. Press C to take back a cast and fool someone."],
 	["Energy", "Hitting foes and mending friends fills the gold bar. A quarter pays for a stronger ability on R, 1 or 2. All of it pays for your ultimate on F. They are ready again after about a second, so energy is what limits them. You keep energy between rounds."],
 	["Old wounds", "Healing only reaches the grey part of your bar. The rest of the damage stays until the round ends."],
@@ -266,6 +266,7 @@ func _tile(h: String, wide: int) -> Button:   # a champion's face and name
 	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.clip_text = true; var fit := Look.bold.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; if fit > wide - 2: l.add_theme_font_size_override("font_size", maxi(8, int(12.0 * (wide - 2) / fit)))
 	l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
+	var ro := Icons.role_badge(Heroes.DATA[h].role, 20); ro.position = Vector2(-3, -3); b.add_child(ro)
 	return b
 
 func _open() -> void: sim.begin()
@@ -363,15 +364,20 @@ func resume() -> void: paused = false; get_tree().paused = false; show_page(null
 func finish() -> void:
 	over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
 	var won: bool = sim.score[sim.bodies[me].team] > sim.score[1 - sim.bodies[me].team]; Sfx.ui("win" if won else "lose"); Music.play("title")
-	var c := blank(0.7); var v := column(16); centre(c, v); var l := Look.label("Victory" if won else "Defeat", 84, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
-	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 28); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(s)
-	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(860, 60 + sim.bodies.size() * 48); v.add_child(board); board.add_child(t)
-	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(r)
+	var c := blank(0.86); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
+	var head := column(0); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 14; c.add_child(head)
+	var l := Look.label("Victory" if won else "Defeat", 72, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(l)
+	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(s)
+	var hold := Look.panel(18); hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER); hold.grow_horizontal = Control.GROW_DIRECTION_BOTH; hold.grow_vertical = Control.GROW_DIRECTION_BOTH; hold.visible = false; hold.name = "scores"; c.add_child(hold)
+	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(980, 50 + sim.bodies.size() * 48); hold.add_child(board); board.add_child(t)
+	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); r.grow_horizontal = Control.GROW_DIRECTION_BOTH; r.grow_vertical = Control.GROW_DIRECTION_BEGIN; r.offset_bottom = -20; c.add_child(r)
+	var scores := Look.button("Scores", func(): hold.visible = not hold.visible, 22, 140)
 	if Net.role != Net.OFF:
 		if Net.role == Net.HOST: r.add_child(Look.button("Back to the lobby", func(): net.finish(); lobby(), 26, 280))
 		else: r.add_child(Look.label("Waiting for the host", 22)); r.add_child(Look.button("Leave", title, 22, 140))
+		r.add_child(scores)
 		show_page(c); return
-	var b := Look.button("Again", func(): begin(pick), 26, 200); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
+	var b := Look.button("Again", func(): begin(pick), 26, 200); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(scores); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
 
 func read_player() -> void:
 	var b := sim.bodies[me]; var mv := Input.get_vector("left", "right", "up", "down") if page == null else Vector2.ZERO

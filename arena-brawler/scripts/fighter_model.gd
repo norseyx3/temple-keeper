@@ -29,6 +29,7 @@ var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 
 var spin := 0.0; var dance := 0.0; var fall := 0.0
 var backwards := false; var stepping := false; var was_air := false
 var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
+var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
@@ -161,6 +162,20 @@ func _rest() -> void:   # too busy for habits
 	if habit_t < 0.0: tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	habit_t = randf_range(3.5, 8.0)
 
+func arrive() -> void:
+	if dead or Fx.off: return
+	coming = Gait.entrance(hero); come_t = COME
+func _come(dt: float) -> void:   # laid over the pose while they arrive
+	come_t -= dt; var k := clampf(1.0 - come_t / COME, 0, 1); var back := Vector3(0, 0, 1); var tall := 2.6
+	match coming:
+		"rise": root.position.y -= tall * (1.0 - k) * (1.0 - k)
+		"drop": root.position.y += 7.0 * (1.0 - k * k)
+		"flash": root.scale *= Vector3(clampf(k * 3.0 - 0.6, 0.02, 1.0), 1.0 + maxf(0.0, 1.0 - k * 2.2), clampf(k * 3.0 - 0.6, 0.02, 1.0))
+		_: root.position += back * 3.6 * (1.0 - k)
+	if come_t <= 0.0:
+		if coming == "drop": bump.v[2] -= 3.0
+		coming = ""; show_off()
+
 func show_off() -> void:   # their own little habit, on purpose: after a round won
 	if dead or Fx.off or not clip("habit"): return
 	tree.set("parameters/rate_habit/scale", 1.15); tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); habit_t = -0.01; bump.v[2] += 2.0
@@ -180,7 +195,8 @@ func _process(dt: float) -> void:
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))
 	# --- how fast, and which way against where they face
-	flow = flow.lerp(f.velocity.rotated(Vector3.UP, -f.cmd.yaw), soft.call(12.0))
+	var vel := f.velocity if not coming in ["run", "glide"] else f.facing_yaw() * 5.0
+	flow = flow.lerp(vel.rotated(Vector3.UP, -f.cmd.yaw), soft.call(12.0))
 	var v := Vector2(flow.x, flow.z).length()
 	var asleep := f.has("sleep")
 	aloft = lerpf(aloft, 0.0 if f.grounded or asleep else 1.0, soft.call(9.0 if f.grounded else 13.0))
@@ -244,6 +260,7 @@ func _process(dt: float) -> void:
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
 	var sq := clampf(bump.x[2], -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
+	if coming: _come(dt)
 	if flash_t > 0.0:
 		flash_t -= dt
 		if flash_t <= 0.0: _tints()
@@ -252,6 +269,12 @@ static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
 static func _hold(n: Node3D, tilt: float, much: float) -> void:
 	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
+
+func ghost(into: Node3D, c: Color, secs: float) -> void:   # where they were a moment ago, for a moment longer
+	if Fx.off or dead or not root.visible or not is_visible_in_tree(): return
+	var o := Node3D.new(); into.add_child(o); var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mat.albedo_color = Color(c, 0.3)
+	for m in meshes: var x := MeshInstance3D.new(); x.mesh = m.mesh; x.material_override = mat; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(x); x.global_transform = m.global_transform
+	var tw := o.create_tween(); tw.tween_property(mat, "albedo_color:a", 0.0, secs); tw.tween_callback(o.queue_free)
 
 func flash() -> void:
 	if Fx.off: return
@@ -297,7 +320,7 @@ func revive() -> void:
 	if has_meta("tw") and get_meta("tw") is Tween: (get_meta("tw") as Tween).kill()
 	if dead and rim: rim.set_shader_parameter("col", rim_col)
 	dead = false; _tints(); visible = true; scale = Vector3.ONE; position = Vector3.ZERO
-	ap.stop(); flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Spring.new(3, 210.0, 0.42)
+	ap.stop(); coming = ""; flow = Vector3.ZERO; was_flow = Vector3.ZERO; aloft = 0.0; dance = 0.0; spin = 0.0; bump = Spring.new(3, 210.0, 0.42)
 	if who: rotation.y = who.cmd.yaw
 	feet = rotation.y; fresh = true; _rest()
 	tree.active = true

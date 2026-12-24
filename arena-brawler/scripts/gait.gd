@@ -137,10 +137,14 @@ static func wake(hero: String) -> CPUParticles3D:
 
 static func farewell(m: Node3D, at: Vector3, b: Body) -> void:   # a champion falls: stone goes to rubble, petals blow away, water spreads, fire climbs
 	if Fx.off: return
-	var w: Array = WAKE.get(b.hero, [b.d.color, ""]); Fx.burst(m, at + Vector3.UP, b.d.color, 18, 6.0, 0.16)
-	if w[1] == "": Fx.burst(m, at + Vector3.UP, b.d.color.lightened(0.3), 18, 7.0, 0.14); return
+	Fx.burst(m, at + Vector3.UP, b.d.color, 18, 6.0, 0.16); scatter(m, at, b, 30, 1.3)
+
+static func scatter(m: Node3D, at: Vector3, b: Body, n: int, secs: float) -> void:   # a little of what they are made of; also where they vanish, land and arrive
+	if Fx.off: return
+	var w: Array = WAKE.get(b.hero, [b.d.color, ""])
+	if w[1] == "": Fx.burst(m, at + Vector3.UP, b.d.color.lightened(0.3), int(n * 0.6), 6.0, 0.14); return
 	var p := CPUParticles3D.new(); var box := BoxMesh.new(); box.size = {"lie": Vector3(0.3, 0.26, 0.3), "fall": Vector3(0.2, 0.04, 0.26), "spread": Vector3(0.3, 0.04, 0.3), "rise": Vector3(0.14, 0.24, 0.14)}[w[1]]; box.material = Fx.glow(w[0]); p.mesh = box
-	p.one_shot = true; p.explosiveness = 0.95; p.amount = 30; p.lifetime = 1.3; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.4, 0.7, 0.4); p.angle_max = 360.0; p.angular_velocity_max = 220.0; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
+	p.one_shot = true; p.explosiveness = 0.95; p.amount = n; p.lifetime = secs; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.4, 0.7, 0.4); p.angle_max = 360.0; p.angular_velocity_max = 220.0; p.scale_amount_min = 0.5; p.scale_amount_max = 1.2
 	match w[1]:
 		"lie": p.direction = Vector3.UP; p.spread = 60.0; p.initial_velocity_min = 2.0; p.initial_velocity_max = 4.5; p.gravity = Vector3(0, -12, 0)
 		"fall": p.direction = Vector3(0.4, 1, 0); p.spread = 70.0; p.initial_velocity_min = 1.5; p.initial_velocity_max = 4.0; p.gravity = Vector3(1.2, -1.6, 0); p.damping_max = 2.0
@@ -148,4 +152,12 @@ static func farewell(m: Node3D, at: Vector3, b: Body) -> void:   # a champion fa
 		"rise": p.direction = Vector3.UP; p.spread = 14.0; p.initial_velocity_min = 2.0; p.initial_velocity_max = 6.0; p.gravity = Vector3(0, 0.5, 0)
 	var c := Curve.new(); c.add_point(Vector2(0, 1)); c.add_point(Vector2(0.6, 0.9)); c.add_point(Vector2(1, 0)); p.scale_amount_curve = c
 	p.emitting = false; m.add_child(p); p.global_position = at + Vector3.UP * (0.8 if w[1] != "spread" else 0.1); p.restart(); p.finished.connect(p.queue_free)
-	if w[1] == "spread": Fx.ring(m, at + Vector3.UP * 0.1, 2.0, w[0])
+	if w[1] == "spread": Fx.ring(m, at + Vector3.UP * 0.1, 0.8 + n * 0.04, w[0])
+
+static func entrance(hero: String) -> String:   # how they come into the arena when a round begins
+	var g: Dictionary = OF.get(hero, {}); var w: String = WAKE.get(hero, [0, ""])[1]
+	if hero in ["asag", "geb", "persephone", "ah_puch", "geshtinanna", "morana", "hades", "hyacinthus"]: return "rise"
+	if hero in ["zeus", "thor", "raijin", "loki", "thoth", "zurvan", "hecate", "mephisto", "ishtar", "medusa"]: return "flash"
+	if g.get("flap", 0.0) > 0.0 or hero in ["wukong", "tuer_shen", "chang_e", "camazotz", "polyphemus", "arachne", "baba_yaga", "hou_yi", "hephaestus", "freya", "heimdall"]: return "drop"
+	if w == "spread": return "glide"
+	return "run"

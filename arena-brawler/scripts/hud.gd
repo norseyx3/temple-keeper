@@ -255,18 +255,18 @@ func press(p: Vector2) -> bool:
 	Sfx.ui("click"); boon.emit(hover); return true
 
 func _score() -> void:
-	var w := 860.0; var at := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.2); draw_rect(Rect2(at, Vector2(w, 90 + sim.bodies.size() * 46)), Color(0.06, 0.07, 0.11, 0.94)); table(at + Vector2(24, 20), w - 48)
+	var w := 1028.0; var at := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.2); draw_rect(Rect2(at, Vector2(w, 90 + sim.bodies.size() * 46)), Color(0.06, 0.07, 0.11, 0.94)); table(at + Vector2(24, 20), w - 48)
 
 func table(at: Vector2, w: float) -> void:
-	var cols := [["Felled", "kills"], ["Falls", "falls"], ["Damage", "dmg"], ["Mended", "heal"], ["Orbs", "orbs"]]
-	for i in cols.size(): txt(at + Vector2(w - 480 + i * 104, 22), cols[i][0], 16, Look.DIM, 0, Look.font, false)
+	var cols := [["Takedowns", "kills"], ["Assists", "helps"], ["Falls", "falls"], ["Damage", "dmg"], ["Mended", "heal"], ["Orbs", "orbs"], ["Points", ""]]; var star: Body = Podium.ranked(sim)[0] if sim.time > 20.0 else null
+	for i in cols.size(): txt(at + Vector2(w - 610 + i * 94, 22), cols[i][0], 16, Look.DIM, 0, Look.font, false)
 	var y := 36.0
 	for t in 2:
 		var team := view.side() if t == 0 else 1 - view.side()
 		for b in sim.bodies:
 			if b.team != team: continue
-			draw_rect(Rect2(at + Vector2(0, y), Vector2(w, 42)), Color(view.team_col(team), 0.2 if b.id != me else 0.38)); face(b.hero, Rect2(at + Vector2(6, y + 3), Vector2(36, 36))); txt(at + Vector2(54, y + 28), b.name + ("  (you)" if b.id == me else ""), 19, Look.CREAM, -1, Look.bold, false)
-			for i in cols.size(): txt(at + Vector2(w - 480 + i * 104, y + 28), str(roundi(b.tally[cols[i][1]])), 19, Look.CREAM, 0, Look.font, false)
+			draw_rect(Rect2(at + Vector2(0, y), Vector2(w, 42)), Color(view.team_col(team), 0.2 if b.id != me else 0.38)); face(b.hero, Rect2(at + Vector2(6, y + 3), Vector2(36, 36))); Icons.role(self, b.d.role, at + Vector2(62, y + 21), 13.0); txt(at + Vector2(84, y + 28), b.name + ("  (you)" if b.id == me else ""), 19, Look.CREAM, -1, Look.bold, false)
+			for i in cols.size(): txt(at + Vector2(w - 610 + i * 94, y + 28), str(roundi(b.tally[cols[i][1]] if cols[i][1] else Podium.worth(b, sim.state == Sim.DONE and sim.score[b.team] > sim.score[1 - b.team]))) + ("  MVP" if b == star and cols[i][1] == "" else ""), 19, Look.CREAM if cols[i][1] else Look.GOLD, 0, Look.font, false)
 			y += 46
 		y += 8
 

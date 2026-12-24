@@ -1,0 +1,85 @@
+class_name Podium
+extends Control
+## The last page of a match: the three best of either side on three steps, the most valuable in the middle and highest.
+const STEPS := [[0.0, 1.55, 1.5], [-3.35, 0.95, 1.35], [3.35, 0.72, 1.35]]   # where each stands: across, how high, how wide
+const COMES := [1.5, 0.8, 0.2]   # third first, the best last
+## What a match is worth. Mending counts for more than hurting because there is less of it; taking blows for your side counts a little.
+const WORTH := {"kills": 60.0, "helps": 40.0, "falls": -35.0, "dmg": 0.12, "heal": 0.17, "taken": 0.05, "orbs": 30.0}
+const WON := 60.0
+var sim: Sim; var me := -1; var side := 0
+var best: Array = []             # the bodies, best first
+var men: Array = []; var tags: Array = []; var cam: Camera3D; var t := 0.0; var came := [false, false, false]; var world: Node3D; var sv: SubViewport
+var next_show := 3.4; var blows := []
+
+static func worth(b: Body, won: bool) -> float:
+	var x := WON if won else 0.0
+	for k in WORTH: x += float(b.tally.get(k, 0)) * WORTH[k]
+	return maxf(x, 0.0)
+static func ranked(s: Sim) -> Array:
+	var win := 0 if s.score[0] > s.score[1] else 1; var l := s.bodies.duplicate()
+	l.sort_custom(func(a, b): return worth(a, a.team == win) > worth(b, b.team == win)); return l
+static func praise(s: Sim, b: Body) -> String:   # the one thing they did best in this match
+	for x in [["kills", "Most takedowns"], ["heal", "Most mended"], ["dmg", "Most damage"], ["helps", "Most assists"], ["taken", "Took the most blows"], ["orbs", "Ambrosia thief"]]:
+		if float(b.tally[x[0]]) > 0.0 and s.bodies.all(func(o): return o == b or float(o.tally[x[0]]) < float(b.tally[x[0]])): return x[1]
+	return "Never fell" if b.tally.falls == 0 else "Always in the thick of it"
+
+func setup(s: Sim, who: int) -> void:
+	sim = s; me = who; side = s.bodies[me].team; best = ranked(s).slice(0, 3)
+	set_anchors_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sc := SubViewportContainer.new(); sc.set_anchors_preset(Control.PRESET_FULL_RECT); sc.stretch = true; sc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(sc)
+	sv = SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.msaa_3d = Viewport.MSAA_4X; sc.add_child(sv)
+	world = Node3D.new(); sv.add_child(world); Look.light(world)
+	cam = Camera3D.new(); world.add_child(cam); cam.fov = 34.0; cam.look_at_from_position(Vector3(0, 4.3, 13.9), Vector3(0, 1.8, 0)); cam.make_current()
+	_drum(Vector3(0, -0.2, 0), 6.6, 0.4, Color(0.3, 0.28, 0.27)); _drum(Vector3(0, 0.02, 0), 6.2, 0.06, Color(0.72, 0.56, 0.26))
+	for i in 4: var x := -5.6 + i * 3.73; _pillar(Vector3(x, 0, -3.4))
+	for i in best.size():
+		var b: Body = best[i]; var st: Array = STEPS[i]; var c := colour(b)
+		_drum(Vector3(st[0], st[1] * 0.5, 0), st[2], st[1], Color(0.62, 0.59, 0.54) if i else Color(0.78, 0.72, 0.6)); _drum(Vector3(st[0], st[1] - 0.05, 0), st[2] + 0.1, 0.16, [Color(1, 0.8, 0.32), Color(0.8, 0.84, 0.9), Color(0.82, 0.52, 0.3)][i]); _drum(Vector3(st[0], 0.12, 0), st[2] + 0.12, 0.14, c.darkened(0.15))
+		var n := Label3D.new(); n.text = ["I", "II", "III"][i]; n.font = Look.title_font; n.font_size = 96; n.pixel_size = [0.0085, 0.0062, 0.0046][i]; n.modulate = Color(0.25, 0.2, 0.16); n.outline_size = 0; world.add_child(n); n.position = Vector3(st[0], st[1] * (0.66 if i == 0 else 0.5) + 0.02, st[2] * 0.97)
+		var twin := Sim.new("olympus", 1).add(b.hero, 0); var f := Fighter.new(); world.add_child(f); f.setup(twin, world, c, true, true); f.marks.visible = false; f.position = Vector3(st[0], st[1] + 0.03, 0); f.visible = false
+		f.cmd.yaw = PI + [0.0, -0.22, 0.22][i]; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; if i == 0: f.scale = Vector3.ONE * 1.12
+		men.append(f); tags.append(_tag(b, i))
+	resized.connect(_seat)
+
+func colour(b: Body) -> Color: return View.MINE if b.id == me else (View.team_of(b.team == side))
+func _drum(at: Vector3, r: float, tall: float, c: Color) -> void:
+	var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = r; y.bottom_radius = r; y.height = tall; y.radial_segments = 8; y.rings = 1; m.mesh = y; var s := StandardMaterial3D.new(); s.albedo_color = c; s.roughness = 1.0; m.material_override = s
+	world.add_child(m); m.position = at; m.rotation.y = PI / 8.0
+func _pillar(at: Vector3) -> void:
+	_drum(at + Vector3.UP * 2.6, 0.42, 5.2, Color(0.44, 0.42, 0.42)); _drum(at + Vector3.UP * 0.2, 0.6, 0.4, Color(0.4, 0.38, 0.38)); _drum(at + Vector3.UP * 5.2, 0.62, 0.36, Color(0.5, 0.47, 0.42))
+
+func _tag(b: Body, i: int) -> Control:   # who, and what for
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Look.box(Color(0.05, 0.06, 0.1, 0.86), colour(b).darkened(0.1), 2, 10)); p.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.modulate.a = 0.0; add_child(p)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); p.add_child(v)
+	if i == 0: _line(v, "MVP", 34, Look.GOLD, Look.title_font)
+	var top := HBoxContainer.new(); top.alignment = BoxContainer.ALIGNMENT_CENTER; top.add_theme_constant_override("separation", 8); v.add_child(top); top.add_child(Icons.role_badge(b.d.role, 26)); top.add_child(Look.label(b.name + ("  (you)" if b.id == me else ""), 24 if i == 0 else 20, Look.CREAM, Look.bold))
+	if b.name != b.d.name: _line(v, b.d.name, 15, Look.DIM)
+	_line(v, praise(sim, b), 17, colour(b).lightened(0.3), Look.bold)
+	_line(v, "%d takedowns  ·  %d assists  ·  %d falls" % [b.tally.kills, b.tally.helps, b.tally.falls], 15, Look.CREAM)
+	_line(v, "%d damage  ·  %d mended" % [roundi(b.tally.dmg), roundi(b.tally.heal)], 15, Look.CREAM)
+	_line(v, "%d points" % roundi(worth(b, sim.score[b.team] > sim.score[1 - b.team])), 17, Look.GOLD, Look.bold); return p
+func _line(v: Control, s: String, size_: int, c: Color, f: Font = null) -> void:
+	var l := Look.label(s, size_, c, f); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+
+func _seat() -> void:   # the cards stand under their champions
+	if size.x < 10.0 or not cam.is_inside_tree(): return
+	for i in tags.size():
+		var at := cam.unproject_position(Vector3(STEPS[i][0], 0.0, 1.6)) * size / Vector2(sv.size); var p: Control = tags[i]; p.reset_size(); p.position = Vector2(at.x - p.size.x * 0.5 + [0.0, -40.0, 40.0][i], minf(at.y + 4.0, size.y - p.size.y - 84.0))
+
+func _process(dt: float) -> void:
+	t += dt; _seat()
+	for i in men.size():
+		if not came[i] and t > COMES[i]:
+			came[i] = true; var f: Fighter = men[i]; f.visible = true; f.model.arrive(); var b: Body = f.b; var at := f.position; var tw := create_tween(); tw.tween_interval(FighterModel.COME * 0.9)
+			tw.tween_callback(func(): Gait.scatter(world, at, b, 24 if i == 0 else 12, 1.0); Sfx.ui("altar_good" if i == 0 else "drum", -4.0 if i == 0 else -8.0, 1.0 if i else 1.1); if i == 0: _confetti())
+			tw.tween_property(tags[i], "modulate:a", 1.0, 0.25)
+	if blows and t >= blows[0][0]: men[0].model.blow(blows.pop_front()[1], 0.25)
+	if t > next_show and men:   # the best one goes on showing off; the others join in now and then
+		next_show = t + 2.6; var f: Fighter = men[0]; var n := f.model.chain.size()
+		if int(t / 2.6) % 3 == 0: for x in men: x.model.show_off()
+		elif n > 0: for k in mini(n, 3): blows.append([t + k * 0.55, k])
+		else: f.model.attack(0.8, "cast")
+func _confetti() -> void:
+	for k in 3:
+		var p := CPUParticles3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.12, 0.02, 0.18); m.material = Fx.glow([Color(1, 0.82, 0.35), colour(best[0]), Color(1, 0.96, 0.88)][k]); p.mesh = m; p.amount = 26; p.lifetime = 4.5; p.preprocess = 0.0; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(6.5, 0.2, 1.8)
+		p.direction = Vector3.DOWN; p.spread = 25.0; p.initial_velocity_min = 0.6; p.initial_velocity_max = 1.4; p.gravity = Vector3(0, -0.5, 0); p.angle_max = 360.0; p.angular_velocity_min = -160.0; p.angular_velocity_max = 160.0; world.add_child(p); p.position = Vector3(0, 7.2, 0.4)

@@ -36,7 +36,9 @@ var combo := 0                  # which blow of the chain comes next
 var combo_t := 0.0              # until the chain starts over
 var want := ""; var want_t := 0.0
 var cmd := {"move": Vector2.ZERO, "aim": Vector2.ZERO, "press": 0, "hold": 0, "cancel": false}
-var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0}
+var tally := {"dmg": 0.0, "heal": 0.0, "kills": 0, "falls": 0, "taken": 0.0, "orbs": 0, "helps": 0}
+var sore := {}                  # who hurt them lately: id -> until when; for assists
+var kept := {}                  # and who mended them lately
 var hard_t := 0.0               # since the last loss of control: a second one soon after is shorter
 var poke := Vector2.ZERO; var poke_t := 0.0   # where the last blow came from, and how fresh that is
 var mark_t := 0.0               # until they may call out again
@@ -61,7 +63,7 @@ static func _via(a: Dictionary, n: String) -> void:   # every part of an ability
 
 func fresh() -> void:           # the start of a round
 	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0; combo_t = 0.0
-	trace = []; seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
+	sore = {}; kept = {}; trace = []; seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
 	for s in SLOTS: cd[s] = 0.0
 
 func has(n: String) -> bool: return st.has(n)

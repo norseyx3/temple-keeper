@@ -47,6 +47,8 @@ func _ready() -> void:
 					if at_ >= n * 2: break
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_chain_%s.png" % [out, i, a[1]]); i += 1; continue
 			"faces": pass
+			"enter":   # enter:map:seconds:seed : everybody coming in
+				seed(int(a[3])); Settings.map = a[1]; Settings.size = 3; Settings.boons = false; fight("wukong"); main.sim.clock = 3.0; main.view.fog.visible = false; await wait(int(float(a[2]) * 60)); main.view.focus = main.view.focus
 			"falls":   # falls:a,b,c : how each one goes
 				Settings.map = "olympus"; Settings.boons = false; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var hs := a[1].split(",")
 				for k in hs.size(): var b := Sim.new("olympus", 1).add(hs[k], 0); Gait.farewell(main.view, View.v3(main.sim.map.orb) + Vector3((k - (hs.size() - 1) * 0.5) * 4.2, 0.0, 4.0), b)
@@ -84,7 +86,8 @@ func _ready() -> void:
 				if up: c.rotation.x = -deg_to_rad(56); c.position = Vector3(0, 0.9, (n - 1) * 2.0) + c.basis.z * 30.0
 				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)
 				c.make_current(); await wait(6); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
-			"end": Settings.map = ""; fight("xochipilli"); await run(4.0); main.sim.score = [3, 1]; main.finish()
+			"end": Settings.map = ""; Settings.size = int(a[2]) if a.size() > 2 else 3; fight("xochipilli"); await run(24.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish(); await wait(int(60 * float(a[1])) if a.size() > 1 else 4)
+			"score": Settings.map = ""; fight("hecate"); await run(float(a[1])); main.hud.show_score = true; main.hud.queue_redraw()
 		await wait(2); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a)]); print("shot ", job); i += 1
 	get_tree().quit()
 

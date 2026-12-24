@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.21.0 (2026-12-24 06:22 UTC): The Podium
+- A victory screen: the best three of the match stand on a podium, third first and the MVP last and highest, showing off their attacks. Each has a card with takedowns, assists, falls, damage, mending and what they were best at. The full table is behind "Scores".
+- MVP points: takedown 60, assist 40, fall -35, 100 damage 12, 100 mended 17, 100 taken 5, ambrosia 30, winning 60. Over 36 bot matches ranged champions were MVP 14 times, supports 10, tanks 8 and fighters 4.
+- Assists count: whoever hurt the fallen in the last six seconds, or mended the one who felled them in the last five.
+- An icon for each role: a shield for tanks, crossed blades for fighters, sights for ranged, a cross for support. They stand beside every champion in the Tab table, the champion page, the lobby and the practice picker. They can be replaced: art/icons/role_tank.png and so on.
+- The circle in which you see everything around you is bigger: 3 metres instead of 1.8.
+- Champions make an entrance when a round begins: some drop from above, some rise from the floor, some arrive in a flash, some walk in.
+- Dashes and leaps leave afterimages, and whoever blinks leaves a little of themselves behind.
+
 ## v0.20.0 (2026-12-24 06:10 UTC): Blow by Blow
 - Online: a guest's own attacks, leaps and dashes start the moment the button is pressed, instead of waiting for the host's answer. On a test line with 60 ms each way and 3% loss, corrections of more than 30 cm went from about one in sixteen to about one in ninety.
 - Every kind of blow leaves its own mark for a fifth of a second: three lines for claws, one for a blade, a star for a hammer, petals, water, glass, ink and more.

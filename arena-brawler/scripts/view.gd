@@ -27,6 +27,7 @@ var streak := {"by": -1, "n": 0, "t": 0.0}
 const NEAR := 14.0; const FAR := 32.0
 var dist := 22.5
 var fog: Fog
+var arrivals := false
 var seen := {}                   # id -> how long they stay drawn after slipping out of sight
 var life := {}                   # id -> health as last seen
 var still := false               # tests hold the camera
@@ -56,6 +57,7 @@ func setup(s: Sim, who: int) -> void:
 	add_child(spot); far = Fx.disc(1.0, Color(1, 1, 1, 0.35)); add_child(far); spot.visible = false; far.visible = false
 	focus = v3(sim.bodies[me].pos if me >= 0 else sim.map.orb); _camera(0.0, true)
 
+static func team_of(friend: bool) -> Color: return KIN if friend else FOE
 static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
 func recast(id: int) -> void:   # practice: another champion in the same place
 	var b := sim.bodies[id]; men[id].queue_free(); var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if id != me else MINE, id == me, kin(b.team)); men[id] = f; showing = ""; spot_key = []
@@ -289,8 +291,9 @@ func hear(events: Array) -> void:
 			"orb":
 				if e[1] >= 0 and hud: hud.notice("%s took the ambrosia" % ("Your side" if kin(e[1]) else "The other side"), team_col(e[1]))
 			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
-			"round": _clear(); if hud: hud.round_start(e[1])
+			"round": _clear(); arrivals = true; if hud: hud.round_start(e[1])
 			"count":
+				if arrivals: arrivals = false; for f in men: _arrive(f)
 				Sfx.ui("tick" if e[1] else "horn"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
@@ -346,6 +349,12 @@ func _burst(at: Vector3, x: Array) -> void:
 
 func owned(x: Array) -> Color:   # whose doing it was matters more than whose colour it is
 	return team_col(x[2]) if x.size() > 2 else x[1]
+
+func _arrive(f: Fighter) -> void:
+	f.model.arrive(); if not sees(f.b): return
+	var how := f.model.coming; var at := v3(f.b.pos); var tw := f.create_tween()
+	if how == "flash": Fx.beam(self, at + Vector3.UP * 7.0, at + Vector3.UP * 0.2, f.b.d.color.lightened(0.4), 0.3, 0.35)
+	tw.tween_interval(0.05 if how == "rise" else FighterModel.COME * 0.95); tw.tween_callback(func(): Gait.scatter(self, at, f.b, 14, 0.7); if how == "drop": Fx.ring(self, at + Vector3.UP * 0.1, 1.3, team_col(f.b.team)))
 
 func _clear() -> void:
 	for d in [shots, zones]:
