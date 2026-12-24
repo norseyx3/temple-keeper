@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.49.0"
+const VERSION := "0.50.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -300,8 +300,11 @@ func options(back: Callable) -> void:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); Look.slider(s); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
 	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Sound of the crowd", "crowd"], ["Fine picture (off is faster)", "fine"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
 		var b := CheckButton.new(); Look.switch(b); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(_switched.bind(x[1])); a.add_child(b)
-	var fo := Look.button(View.FOES[Settings.foes][0], func(): pass, 18, 170); fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)); a.add_child(fo)
-	fo.pressed.connect(func(): Settings.foes = (Settings.foes + 1) % View.FOES.size(); fo.text = View.FOES[Settings.foes][0]; fo.add_theme_color_override("font_color", View.FOE.lightened(0.25)))
+	var fo := HBoxContainer.new(); fo.add_theme_constant_override("separation", 10); a.add_child(fo); var fl := Look.label("  Foes wear", 18); fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; fo.add_child(fl); var dots: Array[Button] = []
+	var ring := func(): for n in dots.size(): for z in ["normal", "hover", "pressed"]: var q := Look.box(View.FOES[n][1], Look.CREAM if n == Settings.foes else (Look.DIM if z == "hover" else Color(0, 0, 0, 0.5)), 3, 2); q.set_corner_radius_all(16); dots[n].add_theme_stylebox_override(z, q)
+	for n in View.FOES.size():
+		var b := Button.new(); b.custom_minimum_size = Vector2(32, 32); b.tooltip_text = View.FOES[n][0]; b.focus_mode = Control.FOCUS_NONE; dots.append(b); fo.add_child(b); b.pressed.connect(func(): Settings.foes = n; Sfx.ui("click"); ring.call())
+	ring.call()
 	a.add_child(Look.label("Arena and foe colours change with the next match.", 15, Look.DIM))
 	k.add_child(Look.label("Keys (click, then press the new one)", 18, Look.GOLD)); var grid := GridContainer.new(); grid.columns = 4; grid.add_theme_constant_override("h_separation", 12); grid.add_theme_constant_override("v_separation", 6); k.add_child(grid)
 	for x in Settings.ACTIONS:

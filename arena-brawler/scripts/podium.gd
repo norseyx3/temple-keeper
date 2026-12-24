@@ -33,6 +33,7 @@ func setup(s: Sim, who: int) -> void:
 	cam = Camera3D.new(); world.add_child(cam); cam.fov = 34.0; cam.look_at_from_position(Vector3(0, 4.3, 13.9), Vector3(0, 1.8, 0)); cam.make_current()
 	_stone(ArenaView.drum(6.9, 0.5), Color(0.5, 0.46, 0.62), Vector3(0, -0.5, 0)); world.add_child(Fx.hoop(6.35, 0.1, Look.GOLD, Vector3(0, 0.0, 0), false)); world.add_child(Fx.hoop(5.95, 0.05, Look.GOLD, Vector3(0, 0.0, 0), false))
 	for i in 4: var x := -5.6 + i * 3.73; _pillar(Vector3(x, 0, -3.4))
+	_hall()
 	for i in best.size():
 		var b: Body = best[i]; var st: Array = STEPS[i]; var c := colour(b)
 		_stone(ArenaView.drum(st[2], st[1]), Color(0.86, 0.8, 0.78) if i == 0 else Color(0.7, 0.68, 0.8), Vector3(st[0], 0, 0))
@@ -42,6 +43,26 @@ func setup(s: Sim, who: int) -> void:
 		f.cmd.yaw = PI + [0.0, -0.22, 0.22][i]; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; if i == 0: f.scale = Vector3.ONE * 1.12
 		men.append(f); tags.append(_tag(b, i))
 	resized.connect(_seat)
+
+## Behind them: the evening sky with light going round behind the best one, and the stands, dark enough that nobody competes with the winners.
+const SKY := "shader_type spatial; render_mode unshaded, fog_disabled, shadows_disabled; uniform vec4 low : source_color; uniform vec4 high : source_color; uniform vec4 ray : source_color;
+void fragment(){ vec2 p = (UV - vec2(0.5, 0.52)) * vec2(2.4, 1.0); float d = length(p); vec3 c = mix(low.rgb, high.rgb, smoothstep(0.62, 0.05, UV.y)); float a = atan(p.y, p.x);
+ float r = smoothstep(-0.15, 0.5, sin(a * 9.0 + TIME * 0.16)) * 0.6 + smoothstep(0.0, 0.6, sin(a * 14.0 - TIME * 0.11)) * 0.4; c = mix(c, ray.rgb, r * 0.3 * smoothstep(0.75, 0.1, d)); c = mix(c, ray.rgb, 0.55 * exp(-d * d * 22.0)); ALBEDO = c; }"
+var crowd: ShaderMaterial
+func _hall() -> void:
+	var won: bool = sim.score[side] > sim.score[1 - side]
+	var sky := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(60, 25); sky.mesh = q; sky.position = Vector3(0, 3.0, -17); world.add_child(sky)
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("evening", SKY); sky.material_override = m; m.set_shader_parameter("low", Color(0.3, 0.2, 0.36) if won else Color(0.2, 0.14, 0.22)); m.set_shader_parameter("high", Color(0.09, 0.09, 0.2) if won else Color(0.07, 0.06, 0.12)); m.set_shader_parameter("ray", Color(0.95, 0.66, 0.4) if won else Color(0.55, 0.3, 0.36))
+	var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.2, 0.18, 0.3); stone.roughness = 1.0; stone.metallic_specular = 0.0; var at := []; var rng := RandomNumberGenerator.new(); rng.seed = 7
+	for k in 4:
+		var far := 10.5 + k * 1.7; var y := 0.1 + k * 0.72
+		for part in [[-2.72, -1.98], [-1.93, -1.21], [-1.16, -0.42]]:   # stairs between them
+			var t0 := MeshInstance3D.new(); t0.mesh = ArenaView.tier(part[0], part[1], 14, y, far, far * 0.86); t0.material_override = stone; world.add_child(t0)
+			for i in 9: if rng.randf() < 0.85: var a := lerpf(part[0], part[1], (i + 0.5 + rng.randf_range(-0.2, 0.2)) / 9.0); at.append(Vector3(cos(a) * far, y, sin(a) * far * 0.86))
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size(); mm.mesh = ArenaView._person(); var kin := View.team_of(true)
+	for i in at.size():
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, atan2(at[i].x, at[i].z)).scaled(Vector3.ONE * 1.15), at[i])); mm.set_instance_color(i, Color(0.3, 0.27, 0.4).lerp(kin.darkened(0.45), rng.randf() * 0.6)); mm.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
+	var c := MultiMeshInstance3D.new(); c.multimesh = mm; crowd = ShaderMaterial.new(); crowd.shader = Fx._shader("crowd", ArenaView.CROWD); crowd.set_shader_parameter("dim", 0.42); c.material_override = crowd; c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; world.add_child(c)
 
 func colour(b: Body) -> Color: return View.MINE if b.id == me else (View.team_of(b.team == side))
 func _stone(line: Array, tint: Color, at: Vector3, grooves := -1) -> void:
@@ -70,7 +91,7 @@ func _seat() -> void:   # the cards stand under their champions
 		var at := cam.unproject_position(Vector3(STEPS[i][0], 0.0, 1.6)) * size / Vector2(sv.size); var p: Control = tags[i]; p.reset_size(); p.position = Vector2(at.x - p.size.x * 0.5 + [0.0, -40.0, 40.0][i], minf(at.y + 4.0, size.y - p.size.y - 84.0))
 
 func _process(dt: float) -> void:
-	t += dt; _seat()
+	t += dt; _seat(); if crowd: crowd.set_shader_parameter("cheer", clampf((t - COMES[0]) * 1.5, 0.0, 1.0) * (0.75 + 0.25 * sin(t * 0.7)))
 	for i in men.size():
 		if not came[i] and t > COMES[i]:
 			came[i] = true; var f: Fighter = men[i]; f.visible = true; f.model.arrive(); var b: Body = f.b; var at := f.position; var tw := create_tween(); tw.tween_interval(FighterModel.COME * 0.9)
@@ -84,5 +105,6 @@ func _process(dt: float) -> void:
 		else: f.model.attack(0.8, "cast")
 func _confetti() -> void:
 	for k in 3:
-		var p := CPUParticles3D.new(); var m := BoxMesh.new(); m.size = Vector3(0.12, 0.02, 0.18); m.material = Fx.glow([Color(1, 0.82, 0.35), colour(best[0]), Color(1, 0.96, 0.88)][k]); p.mesh = m; p.amount = 26; p.lifetime = 4.5; p.preprocess = 0.0; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(6.5, 0.2, 1.8)
-		p.direction = Vector3.DOWN; p.spread = 25.0; p.initial_velocity_min = 0.6; p.initial_velocity_max = 1.4; p.gravity = Vector3(0, -0.5, 0); p.angle_max = 360.0; p.angular_velocity_min = -160.0; p.angular_velocity_max = 160.0; world.add_child(p); p.position = Vector3(0, 7.2, 0.4)
+		var p := CPUParticles3D.new(); var m := QuadMesh.new(); m.size = Vector2(0.13, 0.19); var paint := Fx.glow([Color(1, 0.82, 0.35), colour(best[0]).lightened(0.15), Color(1, 0.96, 0.88)][k]).duplicate() as StandardMaterial3D; paint.cull_mode = BaseMaterial3D.CULL_DISABLED; m.material = paint; p.set_particle_flag(CPUParticles3D.PARTICLE_FLAG_ROTATE_Y, true)   # slips of paper that turn as they fall
+		p.mesh = m; p.amount = 26; p.lifetime = 4.5; p.preprocess = 0.0; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(6.5, 0.2, 1.8)
+		p.direction = Vector3.DOWN; p.spread = 25.0; p.initial_velocity_min = 0.6; p.initial_velocity_max = 1.4; p.gravity = Vector3(0, -0.5, 0); p.angle_max = 360.0; p.angular_velocity_min = -260.0; p.angular_velocity_max = 260.0; p.scale_amount_min = 0.7; p.scale_amount_max = 1.15; world.add_child(p); p.position = Vector3(0, 7.2, 0.4)

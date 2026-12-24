@@ -288,7 +288,9 @@ func _flag(at: Vector3) -> void:   # a long pennant on a pole, moving in a littl
 
 const STEP := [[-0.92, -1.2], [-0.92, -0.1], [-0.88, -0.03], [-0.8, 0.0], [0.8, 0.0], [0.88, -0.03], [0.92, -0.1], [0.92, -1.2]]   # a tier seen from its end: how far out from its middle, how high
 func _step(run: Array, y: float, a: float, b: float, stone: Material) -> void:   # one curved tier between two stairs
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var from: float = TAU * run[0] / 40.0 + 0.012; var to: float = TAU * (run[-1] + 1) / 40.0 - 0.012; var cuts: int = run.size() * 3
+	var mi := MeshInstance3D.new(); mi.mesh = tier(TAU * run[0] / 40.0 + 0.012, TAU * (run[-1] + 1) / 40.0 - 0.012, run.size() * 3, y, a, b); mi.material_override = stone; add_child(mi)
+static func tier(from: float, to: float, cuts: int, y: float, a: float, b: float) -> ArrayMesh:   # a, b: how far out, across and deep
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var spot := func(i: int, j: int) -> Vector3:
 		var t := lerpf(from, to, float(i) / cuts); var out_ := Vector2(cos(t) / a, sin(t) / b).normalized(); return Vector3(cos(t) * a + out_.x * STEP[j][0], y + STEP[j][1], sin(t) * b + out_.y * STEP[j][0])
 	for i in cuts: for j in STEP.size() - 1:
@@ -297,7 +299,7 @@ func _step(run: Array, y: float, a: float, b: float, stone: Material) -> void:  
 	for e in [0, cuts]: for j in range(1, STEP.size() - 1):
 		var v := [spot.call(e, 0), spot.call(e, j), spot.call(e, j + 1)]
 		for k in ([0, 2, 1] if e == 0 else [0, 1, 2]): st.set_smooth_group(20); st.add_vertex(v[k])
-	st.generate_normals(); var mi := MeshInstance3D.new(); mi.mesh = st.commit(); mi.material_override = stone; add_child(mi)
+	st.generate_normals(); return st.commit()
 
 func _process(dt: float) -> void:
 	cheer = maxf(0.0, cheer - dt * 0.5)

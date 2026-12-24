@@ -148,18 +148,19 @@ def eyes(P,uvs,F0,V,im):   # the two dark dots painted on a head: painted over, 
         for k in r:im.putpixel((int(lo[0]+c),int(lo[1]+k)),im.getpixel((int(lo[0]+side),int(lo[1]+k))))
         x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
+PLACE={"tuer_shen":(.05,.134),"xochipilli":(.043,.1),"loki":(.041,.104),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
 MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115)}   # a face laid over the head hides the painted dots: where the eyes go on it
 def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangles of both eyes, layer over layer
-    P=[];N=[];T=[];I=[];mid=sum(x for x,_ in at)/2
+    P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2
     def z(x,y):
         d=((front[:,:2]-[x,y])**2).sum(1);k=np.argsort(d)[:5];w=1/(d[k]+1e-8);return (front[k,2]*w).sum()/w.sum()
-    for x,y in at:
-        s=1 if x>mid else -1
+    for x,y,*turn in at:
+        s=1 if x>mid else -1;tn=math.radians(turn[0]) if turn else 0;z0=z(x,y) if turn else 0
         for slot,wide,high,dx,dy,out in[((0,1.42,.98,0,.15,.0) if soft else (0,1.62,1.2,.05,.07,.0)),(1,1.36,1.0,0,-.03,.05),(3,1.1 if soft else .98,.92 if soft else .88,-.1,-.02,.1),(4,.62 if soft else .56,.6,-.1,-.02,.15),(2,.34,.24,.1,.2,.2)]:
             cx=x+(dx if slot==2 else dx*s)*px;cy=y+dy*tall;b=len(P);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP));rings=[(0,1),(1,16)] if slot>1 else [(0,1),(.6,16),(1,16)]
             for rr,n in rings:
                 for k in range(n):
-                    t=2*math.pi*k/16;vx=cx+math.cos(t)*rr*wide*px/2;vy=cy+math.sin(t)*rr*high*tall/2;P.append((vx,vy,z(vx,vy)-px*(.05+out+.1*(1-rr*rr))));N.append((math.cos(t)*rr*.45,math.sin(t)*rr*.45,-1));T.append(u)
+                    t=2*math.pi*k/16;vx=cx+math.cos(t)*rr*wide*px/2;vy=cy+math.sin(t)*rr*high*tall/2;up=px*(.05+out+.1*(1-rr*rr));P.append((x+math.cos(tn)*(vx-x)+s*math.sin(tn)*(up+.12*px),vy,z0+s*math.sin(tn)*(vx-x)-math.cos(tn)*(up+.12*px)) if turn else (vx,vy,z(vx,vy)-up));N.append((math.cos(t)*rr*.45+s*math.tan(tn),math.sin(t)*rr*.45,-1));T.append(u)
             for k in range(16):
                 I+=[b,b+1+(k+1)%16,b+1+k]
                 if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
@@ -200,6 +201,7 @@ def go(src,dst):
         parts.append((n["mesh"],o,V,F))
         me=os.path.basename(src)[:-4]
         if n.get("name")=="head_m":look[n["mesh"]]=eyes(box[0],None,box[1],V,raw)
+        if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
     im=calm(raw,faces);full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.62

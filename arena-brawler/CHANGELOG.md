@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.50.0 (2026-12-24 15:20 UTC): An evening in the arena
+- The victory screen has a place to happen in: an evening sky with light turning behind the best one, and the stands full of people cheering. A lost match has a duller evening.
+- The paper that rains on the winner turns as it falls.
+- Horus, Thoth and Ra have big round bird's eyes either side of the beak. Tu'er Shen's snout, Xochipilli's lips and Loki's smile no longer cover their eyes, and Charon has only the two lights under his hood.
+- Options: the colour foes wear is three dots to pick from.
+
 ## v0.49.0 (2026-12-24 15:06 UTC): The way of the blow
 - Champions fall the way the blow sent them: on their back when struck from in front, on their face when struck from behind.
 - Lightning is one unbroken bolt with small forks, and it closes to a thread instead of vanishing. Every beam of light does the same.

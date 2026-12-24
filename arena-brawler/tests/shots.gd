@@ -58,6 +58,12 @@ func _ready() -> void:
 					for k in 4: var m := Art.model(Heroes.DATA[h].model); row.add_child(m); m.position = Vector3(k * 0.75, -ln * 0.8, 0); m.scale = Vector3.ONE * 1.0; var e := Eyes.open(m); e.still = true; e.scale.y = [1.0, 0.55, 0.1, 1.16][k]
 					ln += 1
 				var c := Camera3D.new(); row.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = ln * 0.8 + 0.1; c.look_at_from_position(Vector3(1.12, 0.45 - (ln - 1) * 0.4 , -4), Vector3(1.12, 0.45 - (ln - 1) * 0.4, 0)); c.make_current(); await wait(5)
+			"heads":   # heads[:turn] : every face, close up
+				var row := Node3D.new(); main.leave(); main.ui.visible = false; main.add_child(row); Look.light(row); var l := Heroes.ORDER; var by := float(a[1]) if a.size() > 1 else 0.0
+				for k in l.size():
+					var m := Art.model(Heroes.DATA[l[k]].model); row.add_child(m); m.rotation.y = by; var ey := Eyes.open(m); if ey: ey.still = true
+					var h := m.find_child("head", true, false) as Node3D; var g := h.global_transform; h.reparent(row); h.global_transform = Transform3D(g.basis, Vector3((k % 10) * 0.55, -(k / 10) * 0.52, 0)); m.visible = false
+				var c := Camera3D.new(); row.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 3.2; c.look_at_from_position(Vector3(2.5, -1.15, -6), Vector3(2.5, -1.15, 0)); c.make_current(); await wait(5)
 			"won":   # won:hero : a round just taken
 				Settings.map = "olympus"; Settings.size = 3; fight(a[1]); await run(1.5); var s: Sim = main.sim; var foes := s.bodies.filter(func(o): return o.team == 1); s.score = [1, 1]
 				for o in foes: s.hurt(o, 999.0, s.bodies[0])
