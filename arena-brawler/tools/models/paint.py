@@ -82,15 +82,17 @@ class Part:
         if re.match(r"^arm_",s.name) and s.h[1]>1.4 and s.h[1]>1.1*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
             k=1+.07*np.exp(-((t-.82)/.13)**2)-.09*np.exp(-((t-.54)/.09)**2)+.05*np.exp(-((t-.42)/.08)**2)-.13*np.exp(-((t-.215)/.055)**2)+.08*np.exp(-((t-.08)/.09)**2)
             k=k*np.sqrt(np.clip(1-(np.clip(t-.8,0,.2)/.27)**2,.05,1))
-            k=k*(1.1-.2*step(.75,.3,t)+.1*step(.2,.08,t))
+            g=body.get('build',1.);k=(1+(k-1)*(.45 if g<.7 else .8 if g<1 else 1.))*(1.1-.2*step(.75,.3,t)+.1*step(.2,.08,t))*(g+.1*(1-g)*step(.2,.08,t))   # slender, fit or strong
             for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
-            out=1 if s.name.startswith("arm_right") else -1;w=s.h[0]   # it grows out of the shoulder, and hangs a little away from the hip
+            out=1 if s.name.startswith("arm_right") else -1;w=s.h[0]*g   # it grows out of the shoulder, and hangs a little away from the hip
             if body.get("in"):P[:,0]-=out*body["in"]*step(.52,.98,t)
             P[:,0]+=out*.16*w*step(.75,.3,t);P[:,2]-=.22*w*step(.5,.1,t)
+        if re.match(r"^(cuff|sleeve|gaunt|glove)_",s.name) and body.get("build",1.)<1:   # what goes round a slender arm fits it
+            for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*(.25+.75*body["build"])
         if body.get("in") and re.match(r"^(spaulder|pauldron|shell|cloud|sand|sleeve|epaulet)",s.name) and abs(body["reach"]-abs(s.c[0]+body["at"][0]))<body["wide"]*1.6:   # what is worn on the shoulder comes along
             P[:,0]-=np.sign(s.c[0]+body["at"][0])*body["in"]*.75
         if s.name=="torso" and s.h[1]>1.4 and s.h[0]<4.5:   # shoulders that slope and a waist, instead of a barrel
-            soft=body.get("slim");k=1-.2*step(.74,1.,t)**1.5-(.15 if soft else .07)*np.exp(-((t-.26)/.2)**2)+(0 if soft else .035)*np.exp(-((t-.68)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
+            soft=body.get("slim");k=1-.2*step(.74,1.,t)**1.5-(.15 if soft else .07)*np.exp(-((t-.26)/.2)**2)+(0 if soft else .035)*np.exp(-((t-.68)/.14)**2);k=k*(.8+.2*body.get('build',1.));P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
         if s.name=="head" and body.get("face"):
             chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
             y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.42)**2-((P[:,1]-y+.3*(y-s.lo[1]))/.6)**2)*(q[:,2]<-.4);P[:,2]-=g*.62
@@ -142,7 +144,7 @@ class Part:
             if nm=="cuirass" or metal.mean()>.5:m=np.ones_like(m)
             low=.56-.1*np.cos(np.clip(np.abs(x)-.42,-.42,.5)*3.3)+.08;pec=np.exp(-((t-low)/.028)**2)*step(.86,.74,np.abs(x))
             v+=m*(-.55*pec-.4*np.exp(-(x/.035)**2)*step(.08,.2,t)*step(.95,.8,t)+.3*np.exp(-((np.abs(x)-.42)/.24)**2-((t-.72)/.09)**2))
-            if not body.get("slim"):v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
+            if body.get("build",1.)>.7:v+=m*(-.32)*sum(np.exp(-((t-b)/.02)**2) for b in(.22,.36))*step(.5,.36,np.abs(x))
         if nm=="head" and front and body.get("face"):   # warmth in the cheeks, shade under the brow, and a mouth
             y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
             m=np.exp(-((y+.6*Y+(.1*X*X if body.get("soft") else -.05*X*X)*-1)/.13)**2)*step(.95,.6,np.abs(X))*skin;v-=.62*m;v-=skin*.2*step(.7,1.3,y);v+=skin*.3*np.exp(-(X/.3)**2-((y+.25*Y)/.55)**2)

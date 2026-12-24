@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.63.0 (2026-12-24 19:08 UTC): Every body different
+- Champions have different builds. Persephone, Chang'e, Freya, Loki, Thoth and 21 others are slender, sixteen are fit, and only the heavy ones such as Zeus, Thor and Hades are muscular.
+- Eyes are calmer, with less white and a bigger, deeper iris.
+- Ten champions fight with empty hands: Persephone, Khione, Ishtar, Freya, Pythia, Ra, Khepri and Quetzalcoatl with magic, Camazotz and Itzpapalotl with claws.
+- A glow in the champion's colour gathers in the hands of the eight who use magic, just before they cast.
+
 ## v0.62.0 (2026-12-24 18:43 UTC): Hats off the health bars
 - Names and health bars sit above each champion's real height, so they no longer cover faces, crowns, horns and halos.
 

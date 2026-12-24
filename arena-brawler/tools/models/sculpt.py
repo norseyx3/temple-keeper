@@ -200,6 +200,9 @@ def shade(P,N,tri,far):   # how much of the sky each point sees past the model's
     return 1-dark/len(RAYS)
 SOFT="persephone hyacinthus xochipilli tuer_shen caer_ibormeith khione sequana calliope pythia chang_e siren geshtinanna morana patroclus freya ishtar khepri quetzalcoatl".split()   # who looks at you kindly; everybody else has a stern lid
 SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia sequana khione caer_ibormeith medusa arachne hecate skadi lilith atalanta itzpapalotl hyacinthus".split()   # a waist, and no hard belly
+LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
+LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
+BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
 STRIP=8           # rows added under the paint for the eyes: dark, white, spark, iris, pupil
 def irises():     # each champion's own colour, for their eyes
     t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();o={}
@@ -239,7 +242,7 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
         d=((front[:,:2]-[x,y])**2).sum(1);k=np.argsort(d)[:5];w=1/(d[k]+1e-8);return (front[k,2]*w).sum()/w.sum()
     for x,y,*turn in at:
         s=1 if x>mid else -1;tn=math.radians(turn[0]) if turn else 0;z0=z(x,y) if turn else 0
-        for slot,wide,high,dx,dy,out in[((0,1.3,.86,0,.13,.0) if soft else (0,1.38,.98,.03,.09,.0)),(1,1.22,.88,0,-.03,.05),(3,1.04 if soft else .94,.86 if soft else .8,-.04,-.02,.1),(4,.46 if soft else .42,.44,-.04,-.02,.15),(2,.34,.24,.1,.2,.2)]:
+        for slot,wide,high,dx,dy,out in[(0,1.12,.84,.02,.08 if soft else .06,.0),(1,1.0,.72,0,-.02,.05),(3,.82,.72,-.03,-.02,.1),(4,.44,.46,-.03,-.02,.15),(2,.17,.15,.07,.13,.2)]:
             cx=x+(dx if slot==2 else dx*s)*px;cy=y+dy*tall;b=len(P);u=((slot+.5)/8,(H+STRIP*.5)/(H+STRIP));rings=[(0,1),(1,16)] if slot>1 else [(0,1),(.6,16),(1,16)]
             for rr,n in rings:
                 for k in range(n):
@@ -301,7 +304,11 @@ def go(src,dst):
         while i is not None:o+=j["nodes"][i].get("translation",[0,0,0]);i=par.get(i)
         return o
     parts=[];tris=[];look={};faces=set();raw=Image.open(io.BytesIO(B[(v:=j["bufferViews"][j["images"][0]["bufferView"]]).get("byteOffset",0):v.get("byteOffset",0)+v["byteLength"]])).convert("RGBA");H=SHEET
-    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM,"hem":paint.hem(lands().get(me,""))}
+    me=os.path.basename(src)[:-4];boxes=[];body={"soft":me in SOFT,"slim":me in SLIM,"hem":paint.hem(lands().get(me,"")),"build":.62 if me in LIGHT else .8 if me in LEAN else 1.}
+    for n in j["nodes"]:
+        if n.get("name") in("arm_right","arm_left") and body["build"]<1:t=list(n["translation"]);t[0]*=.88 if body["build"]<.7 else .94;n["translation"]=t
+        if n.get("name")=="weapon" and me in BARE:
+            for c in n.get("children",[]):j["nodes"][c].pop("mesh",None)
     for i,n in enumerate(j["nodes"]):
         if "mesh" not in n:continue
         o=where(i);p=j["meshes"][n["mesh"]]["primitives"][0];P=get(j,B,p["attributes"]["POSITION"]);I=get(j,B,p["indices"]).astype(int);V,F=polys(P,get(j,B,p["attributes"]["TEXCOORD_0"]),I)
@@ -315,8 +322,8 @@ def go(src,dst):
     skin=dye("head_m",True);locks=dye("(own_)?hair_m|fringe_m|beard_m")
     skin=np.array([.6,.42,.32]) if skin is None else skin;brow=skin*.42 if locks is None else locks*.62;lip=skin*np.array([.5,.36,.36])
     for n,o,V,F,pt in boxes:   # how broad the chest is and how far out the arms hang, in old pixels
-        if n.get("name")=="torso_m":body["torso"]=np.abs(np.array(V)[:,0]).max()*16
-        if n.get("name")=="arm_right_m":body["reach"]=abs(o[0])*16;body["wide"]=np.ptp(np.array(V)[:,0])*8
+        if n.get("name")=="torso_m":body["torso"]=np.abs(np.array(V)[:,0]).max()*16*(.8+.2*body["build"])
+        if n.get("name")=="arm_right_m":body["reach"]=abs(o[0])*16;body["wide"]=np.ptp(np.array(V)[:,0])*8*body["build"]
     if "torso" in body and "reach" in body:body["in"]=float(np.clip(body["reach"]-body["wide"]-body["torso"]*.8+.45*body["wide"],0,1.5*body["wide"]))
     for n,o,V,F,pt in boxes:   # eyes first: they are read from the old paint, and painted out of it
         if n.get("name")=="head_m":
@@ -347,8 +354,8 @@ def go(src,dst):
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
-    full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=c/max(c.max(),.01)*.9
-    for k,q in enumerate([(.27,.16,.16),(.9,.88,.86),(1,1,1),c,(.13,.09,.11),brow,lip]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
+    full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=(c/max(c.max(),.01))**1.7*.62*.85+np.array([.36,.24,.19])*.15
+    for k,q in enumerate([(.27,.16,.16),(.86,.83,.8),(1,1,1),c,(.13,.09,.11),brow,lip]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))
     im=full
     def add(a,ty,ct,mm=False):
         while len(new)%4:new.append(0)
@@ -391,6 +398,9 @@ def go(src,dst):
     views.append({"buffer":0,"byteOffset":len(new),"byteLength":len(d)});new.extend(d)
     while len(new)%4:new.append(0)
     j.update(accessors=acc,bufferViews=views,buffers=[{"byteLength":len(new)}],samplers=[{"magFilter":9729,"minFilter":9729,"wrapS":33071,"wrapT":33071}]);j["images"][0]["bufferView"]=len(views)-1
+    kept=sorted({n["mesh"] for n in j["nodes"] if "mesh" in n});j["meshes"]=[j["meshes"][k] for k in kept]   # what nobody carries any more goes
+    for n in j["nodes"]:
+        if "mesh" in n:n["mesh"]=kept.index(n["mesh"])
     t=json.dumps(j).encode();t+=b" "*(-len(t)%4);open(dst,"wb").write(struct.pack("<III",0x46546C67,2,28+len(t)+len(new))+struct.pack("<II",len(t),0x4E4F534A)+t+struct.pack("<II",len(new),0x004E4942)+bytes(new))
     print(os.path.basename(dst),sum(len(x[3]) for x in parts)*2,"triangles",len(new)//1024,"KB")
 if __name__=="__main__":

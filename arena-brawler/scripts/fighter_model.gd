@@ -20,6 +20,7 @@ static var EASE: Curve = _ease()
 var who: Fighter
 var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []; var rest: Array[Quaternion] = []
+var palms: Array[Node3D] = []; var spell := 0.0
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
 var hold_t := 0.0
@@ -89,6 +90,11 @@ func _build_tree() -> void:
 		if not n is MeshInstance3D: joints.append(n); seen.append(n.quaternion); rest.append(n.quaternion)
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
 	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false)
+	if held and held.find_children("*", "MeshInstance3D", true, false).is_empty() and arm_r and arm_l and Heroes.DATA.has(hero) and Heroes.DATA[hero].m1.kind == "shot":   # empty hands that work magic
+		var c: Color = Heroes.DATA[hero].color; var side: Node3D = held.get_parent()
+		for arm: Node3D in [arm_r, arm_l]:
+			var g := Fx.ball(Vector3.ONE * 0.1, c.lightened(0.55)); var halo := Fx.ball(Vector3.ONE * 1.8, c); halo.material_override = Fx.glow(c.lightened(0.2), 0.35); g.material_override = Fx.glow(c.lightened(0.6)); g.add_child(halo)
+			g.position = held.position * Vector3(1 if arm == side else -1, 1, 1); g.scale = Vector3.ZERO; g.visible = false; arm.add_child(g); palms.append(g)
 	legs = root.find_child("leg_right", true, false) != null
 	full = root.scale; gait = Gait.new(hero, root)
 	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
@@ -287,6 +293,9 @@ func _process(dt: float) -> void:
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
 	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
 	if guard > 0.02: _hold(arm_l, 82, guard)
+	if palms:   # what they are about to throw gathers in the hands
+		var on := f is Fighter and f.b != null and f.b.alive and not f.b.cast.is_empty(); spell = lerpf(spell, 1.0 if on else 0.0, soft.call(22.0 if on else 9.0))
+		for g: Node3D in palms: g.visible = spell > 0.04; g.scale = Vector3.ONE * 0.09 * maxf(spell, 0.01) * (1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.03))
 	if busy > 0.02 and draw < 0.02: _turn(arm_r, Vector3(0.45 * busy, 0, -0.25 * busy)); _turn(arm_l, Vector3(0.7 * busy, 0, 0.3 * busy)); _turn(held, Vector3(-0.45 * busy, 0, 0)); _turn(head, Vector3(-0.2 * busy, 0, 0))
 	aim = lerpf(aim, clampf(f.cmd.pitch, -1.1, 1.1) if not asleep else -0.5, soft.call(16.0))
 	_plight(dt, f)
