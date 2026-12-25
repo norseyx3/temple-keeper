@@ -50,6 +50,14 @@ func _ready() -> void:
 				var pal: Fighter = main.m.fighters.filter(func(o): return o.team == 0 and o != main.m.me)[0]
 				for o in main.m.fighters: for b in o.get_children(): if b is Brain: b.set_physics_process(false)
 				pal.global_position = main.m.me.global_position - Basis(Vector3.UP, main.player.yaw).z * float(a[2]); pal.reset_physics_interpolation(); await wait(4)
+			"words":   # words:map : the wheel of words, and what friends say
+				seed(3); Settings.mode = "koth"; main.force_map = a[1]; main.begin("hyacinthus"); await run(0.5, "")
+				var mt: Match = main.m; var pals := mt.friends(0).filter(func(o): return o != mt.me); for o in mt.fighters: for b in o.get_children(): if b is Brain: b.free()
+				mt.state = Match.PLAY; mt.open = true; mt.me.global_position = Vector3(0, 0.1, 13); main.player.yaw = 0.0; main.player.pitch = 0.0
+				for j in 4: pals[j].global_position = mt.arena.floor_at(Vector3([-3, 3, 1, -5][j], 1.5, [6, 5, -1, -6][j])) + Vector3.UP * 0.1; pals[j].cmd.yaw = PI
+				await run(0.4, ""); for j in 4: mt.words.speak(pals[j], ["heal", "hello", "ult", "thanks"][j])
+				mt.words.speak(mt.me, "here"); await run(0.5, ""); await wait(2); get_viewport().get_texture().get_image().save_png("%s/words_0.png" % out)
+				main.player.wheel = true; main.player.picked = Vector2(60, -58); await wait(3)
 			"line":   # line:map : five foes and four friends standing at measured distances
 				seed(3); Settings.mode = "koth"; main.force_map = a[1]; main.begin("pythia"); await run(0.5, "")
 				var mt: Match = main.m; var foes := mt.foes(0); var pals := mt.friends(0).filter(func(o): return o != mt.me)

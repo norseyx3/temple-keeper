@@ -41,6 +41,11 @@ func setup(who: Fighter, diff: int) -> void:
 	rng.seed = hash(f.label) + Time.get_ticks_usec()
 	think = rng.randf() * 0.3
 	process_physics_priority = -1
+	m.mended_by.connect(func(who, by, x):
+		if who != f or by == f or not by.human: return
+		owed += x
+		if owed > 140.0: owed = 0.0; m.words.hint(f, "thanks"))
+var owed := 0.0                      # what a person has healed me for since I last thanked them
 
 func eyes() -> Vector3: return f.head_pos()
 
@@ -96,7 +101,9 @@ func _look() -> void:
 			if o == f: continue
 			var k: float = o.hp / o.max_hp
 			if o.d.role == "Tank": k += 0.05
-			if k < low and o.global_position.distance_to(f.global_position) < 26.0 and m.sees(eyes(), o.center()): low = k; hurt_friend = o
+			var calls := m.words.heard(f.team, "heal", o) != null
+			if calls: k -= 0.4   # whoever asks comes first
+			if k < low and o.hp < o.max_hp and o.global_position.distance_to(f.global_position) < (36.0 if calls else 26.0) and m.sees(eyes(), o.center()): low = k; hurt_friend = o
 
 var slip := -1                   # leaving the starting room: 1 by the way round, 0 by the great door
 func _choose() -> void:
@@ -112,6 +119,7 @@ func _choose() -> void:
 		var a := rng.randf() * TAU; var r := rng.randf_range(1.8, 4.8)
 		post = at + Vector3(cos(a) * r, 0, sin(a) * r)
 	var weak := f.hp / f.max_hp
+	if weak < 0.4 and f.since_hurt < 1.5 and f.d.role != "Support" and rng.randf() < 0.25: m.words.hint(f, "heal")
 	# hurt: fall back to ambrosia or a healer
 	if weak < 0.35 and f.d.role != "Tank" and not (m.overtime and m.on[f.team] <= 1):
 		var best := 30.0; var to := Vector3.INF
@@ -122,6 +130,12 @@ func _choose() -> void:
 			for o in m.friends(f.team):
 				if o.d.role == "Support" and o != f and o.global_position.distance_to(f.global_position) < best: to = o.global_position
 		if to != Vector3.INF: goal = to; return
+	var caller := m.words.heard(f.team, "back")   # a person of our side has spoken
+	if caller and lvl > 0: goal = m.post(f); return
+	caller = m.words.heard(f.team, "here")
+	if caller and caller.global_position.distance_to(f.global_position) < 45.0:
+		goal = m.arena.floor_at(caller.global_position + (f.global_position - caller.global_position).normalized() * 3.0 + Vector3.UP); return
+	if m.words.heard(f.team, "go"): gather = 99.0
 	# wait for friends rather than trickle in one by one
 	var up := m.friends(f.team).size(); var them := m.foes(f.team).size()
 	var far := f.global_position.distance_to(at)

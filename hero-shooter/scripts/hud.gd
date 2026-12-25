@@ -71,6 +71,7 @@ func _lessons() -> Dictionary:
 		"slide": ["Press %s while you run to slide under shots. Jump out of it to keep the speed" % key.call("slide"), m.open and f.grounded and f.fast() <= 0.0 and Vector2(f.velocity.x, f.velocity.z).length() > 4.0 and (near > 25.0 or m.mode == "range"), f.slides > 0],
 		"kick": ["Jump at a wall, then press %s again to kick off it" % key.call("jump"), m.mode == "range" and f.flings + f.slides > 0 and not f.d.has("climb"), f.kicks > 0],
 		"gap": ["Too wide to jump. Run, press %s at the very edge, then jump" % key.call("slide"), f.grounded and m.arena.has_pits and m.arena.pit(f.global_position + f.facing() * 3.0) and f.fast() <= 0.0, not f.grounded and m.arena.pit(f.global_position) and f.fast() > 0.05],
+		"word": ["Hold %s to speak to your side, and your friends will listen" % key.call("say"), m.open and f.stats.deaths > 1, m.words.said.any(func(x): return x.f == f)],
 		"ping": ["%s points things out to your side" % key.call("ping"), m.open and f.stats.deaths > 0, m.pings.any(func(p): return p.f == f)],
 	}
 
@@ -158,6 +159,8 @@ func _draw() -> void:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.76, w, 44)
 		card(r, Color(0.06, 0.07, 0.11, 0.7), Color(Look.GOLD, 0.6), 2, 14); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
+	_spoken()
+	if p.wheel: _wheel()
 	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
 
@@ -186,6 +189,38 @@ func _pings() -> void:
 		draw_polyline(PackedVector2Array([s, s + Vector2(-9, -16) * k, s + Vector2(0, -26) * k, s + Vector2(9, -16) * k, s]), c, 3)
 		txt(s + Vector2(0, -34), g.foe.d.name if foe else "%s: here" % (g.f.label if g.f != f else "You"), 15, c, 1)
 		txt(s + Vector2(0, 18), "%d m" % int(f.global_position.distance_to(at)), 13, c, 1)
+
+func _spoken() -> void:   # what friends say: over their heads, and as lines above my own portrait
+	var y := size.y - 164.0
+	for i in range(m.words.said.size() - 1, -1, -1):
+		var x: Dictionary = m.words.said[i]; var o: Fighter = x.f
+		if o.team != f.team: continue
+		var s := Words.line(x); var c := Words.colour(x.what); var a := clampf(5.0 - x.t, 0.0, 1.0) * clampf(x.t * 8.0, 0.0, 1.0)
+		if a <= 0.0: continue
+		if not show_score:
+			var who: String = "You" if o == f else o.label if o.human else o.d.name; var w := Look.bold.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			txt(Vector2(44, y), who, 17, Color(0.62, 0.84, 1.0, a)); txt(Vector2(54 + w, y), s, 17, Color(c, a)); y -= 25.0
+		if o == f or not o.alive or x.t > 3.4: continue
+		var q := _spot(o.get_global_transform_interpolated().origin + Vector3.UP * (o.d.h + 0.45))
+		if q == Vector2.INF or not Rect2(Vector2(120, 130), size - Vector2(240, 300)).has_point(q): continue
+		var b := clampf(3.4 - x.t, 0.0, 1.0) * minf(1.0, x.t * 8.0); var wide := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 26.0; var pop := maxf(0.0, 1.0 - x.t * 7.0) * 8.0
+		q.y -= 66.0 - pop; var r := Rect2(q - Vector2(wide * 0.5, 0), Vector2(wide, 30))
+		draw_colored_polygon(PackedVector2Array([q + Vector2(-7, 29), q + Vector2(7, 29), q + Vector2(0, 38)]), Color(0.06, 0.07, 0.11, 0.82 * b))
+		card(r, Color(0.06, 0.07, 0.11, snappedf(0.82 * b, 0.05)), Color(c, snappedf(0.8 * b, 0.05)), 2, 11); txt(q + Vector2(0, 21), s, 17, Color(c, b), 1, null, false)
+
+func _wheel() -> void:
+	var o := size * 0.5; var n := Words.ALL.size(); var on := p.word(); var step := TAU / n
+	for i in n:
+		var a := i * step - PI * 0.5; var k: String = Words.ALL[i]; var mine := k == on; var c := Words.colour(k); var pts := PackedVector2Array(); var far := 214.0 if mine else 204.0
+		for j in 9: pts.append(o + Vector2.from_angle(a - step * 0.48 + step * 0.96 * j / 8.0) * far)
+		for j in 9: pts.append(o + Vector2.from_angle(a + step * 0.46 - step * 0.92 * j / 8.0) * 78.0)
+		draw_colored_polygon(pts, Color(c.darkened(0.45), 0.9) if mine else Color(0.06, 0.07, 0.11, 0.74))
+		draw_arc(o, far, a - step * 0.48, a + step * 0.48, 12, Color(c, 0.95 if mine else 0.4), 4.0 if mine else 2.0, true)
+		var at := o + Vector2.from_angle(a) * 146.0; var words := String(Words.SHORT[k]).split(" ")
+		if k == "ult": words = ["Ultimate", "%d%%" % int(f.faith)]
+		if words.size() > 2: words = [words[0], " ".join(words.slice(1))]
+		for j in words.size(): txt(at + Vector2(0, 6 + (j - (words.size() - 1) * 0.5) * 20.0), words[j], 17, Color.WHITE if mine else Color(c, 0.92), 1)
+	draw_circle(o + p.picked * 0.72, 5.0, Color(Look.GOLD, 0.95), true, -1.0, true)
 
 func _marker() -> void:
 	var a := m.altar_at() + Vector3.UP * 3.2
@@ -645,6 +680,7 @@ func _help() -> void:
 	card(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9), f.d.color, 2)
 	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
+	txt(o + Vector2(w - 28, 80), "%s  Speak    %s  Ask for healing" % [Settings.key_name("say"), Settings.key_name("ask")], 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 98), Heroes.ROLE_GIFT[f.d.role], 17, Look.ROLE_COL[f.d.role].lightened(0.3), 0, Look.font)
 	txt(o + Vector2(28, tall - 72), "%s  Crouch, or slide at a run" % Settings.key_name("slide"), 17, Look.CREAM, 0, Look.font)

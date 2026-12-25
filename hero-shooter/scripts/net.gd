@@ -256,6 +256,12 @@ func want_ping(at: Vector3, foe: int) -> void:
 	if who and who.team == f.team: who = null
 	m.ping(f, at.limit_length(200.0), who)
 
+@rpc("any_peer", "call_remote", "reliable")
+func want_word(i: int) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if role != HOST or m == null or not seats.has(id) or not i in range(Words.ALL.size()): return
+	m.words.speak(m.fighters[seats[id]], Words.ALL[i])
+
 # ---------------------------------------------------------------- events
 ## Called by every effect and sound. True: go ahead and show it here. The host also passes it on.
 static func tell(n: String, args: Array) -> bool:
@@ -331,6 +337,7 @@ func _do(a: Array) -> void:
 		"map": nodes.clear(); past.clear(); m._enter(a[0])
 		"light": m.point = a[0]; m.arena.light(a[1], a[2], a[3])
 		"ping": if a[0]: m.show_ping(a[0], a[1], a[2])
+		"word": if a[0]: m.words.show(a[0], a[1], a[2])
 		"pack": if a[0] < m.arena.packs.size(): m.arena.packs[a[0]].cd = 10.0; m.arena.packs[a[0]].cup.visible = false
 		"who": m.fighters[a[0]].label = a[1]
 		"flinch": if a[0]: a[0].body.flinch(a[1], a[2])

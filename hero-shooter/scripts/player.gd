@@ -42,9 +42,21 @@ func _hands() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if locked and e.is_action_pressed("ping"): _ping()
+	if locked and e.is_action_pressed("ask") and not m.watched: m.words.ask(f, "heal")
+	if locked and e.is_action_pressed("say") and not m.watched and not (Settings.pad and m.mode == "range"): wheel = true; picked = Vector2.ZERO
+	if e.is_action_released("say") and wheel:
+		wheel = false; var w := word()
+		if w: m.words.ask(f, w)
+
+## The wheel of words, open while its key is held. The mouse picks from it instead of turning the view.
+var wheel := false
+var picked := Vector2.ZERO
+func word() -> String:
+	return Words.ALL[posmod(roundi((picked.angle() + PI * 0.5) / (TAU / Words.ALL.size())), Words.ALL.size())] if picked.length() > 28.0 else ""
 
 func _input(e: InputEvent) -> void:   # before any menu can take it
 	if not locked or m.watched: return
+	if e is InputEventMouseMotion and wheel: picked = (picked + e.relative).limit_length(90.0); return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var s := 0.0022 * Settings.sens * (0.75 if f.draw > 0.6 else 1.0)
 		yaw = wrapf(yaw - e.relative.x * s, -PI, PI)
@@ -53,6 +65,7 @@ func _input(e: InputEvent) -> void:   # before any menu can take it
 func _stick(dt: float) -> void:   # aim with a controller: gentle near the middle, and slower while a foe is under the crosshair
 	if not locked or m.watched: return
 	var v := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if wheel: picked = v * 90.0 if v.length() > 0.4 else picked; return
 	if v.length() < 0.14: return
 	v = v.normalized() * pow(clampf((v.length() - 0.14) / 0.84, 0, 1), 1.7) * Settings.stick * dt
 	if f.alive and Kits.aimed_foe(f, 40.0, 0.995): v *= 0.55
@@ -85,6 +98,7 @@ func _physics_process(_dt: float) -> void:
 
 func _process(dt: float) -> void:
 	if shown != f.hero: _hands()
+	if wheel and not locked: wheel = false
 	_stick(dt)
 	f.slip *= exp(-dt * 14.0)
 	var at := f.get_global_transform_interpolated().origin + f.slip

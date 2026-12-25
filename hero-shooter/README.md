@@ -1,6 +1,6 @@
 # Agon (working title)
 
-A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. Sixteen polished fighters to choose from, and sixteen more, less finished, behind **All 32** on the pick screen. Play against bots, or with up to nine friends and bots in the empty places.
+A first-person hero shooter in the Temple Keeper world: gods, heroes and monsters, five against five, one tank, two damage and two support on each side. Thirty-three fighters to choose from. Play against bots, or with up to nine friends and bots in the empty places.
 
 **To play:** unzip and run `Agon.exe` (Windows) or `Agon.x86_64` (Linux). From source: open `project.godot` in Godot 4.8 and press F5.
 
@@ -8,7 +8,7 @@ A first-person hero shooter in the Temple Keeper world: gods, heroes and monster
 | --- | --- |
 | WASD, mouse | Move, look |
 | Space | Jump. Right after a dash it flings you onward; pressed again just as you land it keeps your speed; beside a wall it kicks off |
-| Ctrl | Slide |
+| Ctrl | Crouch, or slide at a run |
 | Left button | Attack |
 | Right button, Shift, E | Abilities |
 | Q | Ultimate, when the circle is full |
@@ -18,6 +18,8 @@ A first-person hero shooter in the Temple Keeper world: gods, heroes and monster
 | H | Change hero, at home or while fallen |
 | F1 | Show your hero's abilities |
 | Middle button | Ping: show friends a spot or a foe |
+| C (hold) | Speak to your side: gather, fall back, going in, thanks and more. Bots listen |
+| X | Ask for healing |
 | Esc / F11 | Pause / fullscreen |
 
 Every key can be changed in Options. A controller works too: sticks to move and aim, RT and LT to attack, LB, RB and Y for abilities, A to jump, X to reload, pressing the right stick for melee, B to ping, up on the pad to change hero, Start to pause.

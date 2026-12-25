@@ -158,6 +158,8 @@ func show_ping(f: Fighter, at: Vector3, foe) -> void:
 func called(team: int, foe: Fighter) -> bool:   # has a friend pointed this foe out?
 	return pings.any(func(p): return is_instance_valid(p.foe) and p.foe == foe and p.f.team == team)
 
+var words := Words.new(self)
+
 func cue(n: String, team := -1) -> void:
 	Net.sure("cue", [n, team]); play_cue(n, team)
 func play_cue(n: String, team: int) -> void:
@@ -166,6 +168,7 @@ func play_cue(n: String, team: int) -> void:
 
 func _physics_process(dt: float) -> void:
 	for p in pings: p.t -= dt
+	words.run(dt)
 	pings = pings.filter(func(p): return p.t > 0.0 and not (p.foe and (not is_instance_valid(p.foe) or not p.foe.alive)))
 	if remote: return
 	clock += dt; total += dt

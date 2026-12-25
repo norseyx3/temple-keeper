@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.92.0 (2026-12-25 07:14 UTC): A Word With You
+- Speak to your side: hold **C** for a wheel of words, let go over one to say it. Ask for healing, call everyone together, fall back, go in, tell them how far your ultimate is, say hello, thanks or well fought.
+- **X** asks for healing at once.
+- What is said stands over the speaker's head and in a short list above your portrait. Only your own side hears it, online too.
+- Bots listen. They gather round you when you call, walk home when you say fall back, stop waiting when you say you are going in, and healers turn to whoever asks first. They answer a hello, ask for healing themselves when they are nearly gone, and thank a healer who has kept them alive.
+- Both keys can be changed in Options. On a controller the wheel is right on the pad, picked with the right stick.
+
 ## v0.91.0 (2026-12-25 07:05 UTC): Clear Skies
 - Light: the sun is stronger and the skies clearer over Egypt, Asphodel, the Five Altars, Yggdrasil and the jungle of the Black Road. They used to be murky and all of one colour.
 - Egypt's cornices are painted turquoise over pale plaster, the Moon Palace has gold ones, and Asphodel's pillars are pale marble against the violet walls.
