@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.85.0 (2026-12-25 03:14 UTC): Nowhere to hide
+- Nobody hides behind the ability bar. It turns see-through while a champion in sight stands behind it, and comes back as soon as they leave or your cursor is on it.
+- The fight sits a little higher on the screen, clear of the bar.
+- Names and health bars stay below the clock and the portraits instead of sliding under them.
+
 ## v0.84.0 (2026-12-25 03:07 UTC): Never lost
 - You never lose your own champion. When a foe, a boulder or anything else solid covers them, a soft green shape and their outline show through.
 - A friend's pin on a foe you can already see is now two small arrows over the name, with room of its own. The large portrait stays for foes out of sight. A pin goes when its foe falls.

@@ -122,6 +122,12 @@ func _ready() -> void:
 				for b in s.bodies: b.was = b.pos; b.face = Vector2(1, 0.2).normalized()
 				if a.size() > 3: main.view.men[0].model.rim.next_pass = null
 				main.set_physics_process(false); main.view.focus = View.v3(mid); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(20); main.hud.word_t = 0.0
+			"under":   # under:hero:foe : a foe where the ability bar is, and one below the clock
+				main.begin_net([[a[1], 0, "You"], [a[2], 1, "Foe"], [a[2], 0, "Friend"]], 0, "olympus", false, 0, [0]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; s.orb.hp = 0.0
+				for b in main.brains: b.stay = true
+				var mid: Vector2 = s.map.orb + Vector2(0, 0.5); s.bodies[0].pos = mid; s.bodies[1].pos = mid + Vector2(1.2, 6.0); s.bodies[2].pos = mid + Vector2(-1.5, -6.6)
+				for b in s.bodies: b.was = b.pos; b.face = Vector2(0, 1)
+				main.set_physics_process(false); main.view.focus = View.v3(mid); main.view._camera(0.0, true); main.view.still = true; await wait(40); main.hud.word_t = 0.0
 			"down":   # down:hero : fallen, watching a friend
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); main.hud.notice("Your side took the ambrosia", View.KIN); main.hud.notice("Cooldowns and energy are off", Look.CREAM); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
 			"air":   # air:map : an arena without anybody in it

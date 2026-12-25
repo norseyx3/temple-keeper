@@ -126,6 +126,7 @@ func _camera(dt: float, snap := false) -> void:
 	shake = maxf(0.0, shake - dt * 2.6)
 	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * shake * 0.3 + kick if Settings.shake else Vector3.ZERO
 	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist * near_ + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
+	if me >= 0: cam.position -= cam.basis.y * dist * near_ * 0.035   # the ability bar takes the foot of the screen, so the fight sits a little higher
 	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
 
 func _process(dt: float) -> void:

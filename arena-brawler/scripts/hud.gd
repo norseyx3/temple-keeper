@@ -29,14 +29,23 @@ var hint := ""
 var last_say := ""
 const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "reborn": "Will get up again", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
+var ink: CanvasItem = self      # what is being drawn on: the ability bar has a sheet of its own, so that it can fade as one
+var bar_: Control; var veil := 1.0
 var pen := StyleBoxFlat.new()   # one brush for every plate, frame and bar on the screen
 func soft(r: Rect2, c: Color, full := true, line := 0) -> void:   # a rectangle with round corners
 	var least := minf(r.size.x, r.size.y)
 	if least < 0.5: return
-	pen.set_corner_radius_all(int(minf(9.0, least * 0.32))); pen.draw_center = full; pen.bg_color = c; pen.border_color = c; pen.set_border_width_all(line); pen.anti_aliasing_size = 0.8; draw_style_box(pen, r)
+	pen.set_corner_radius_all(int(minf(9.0, least * 0.32))); pen.draw_center = full; pen.bg_color = c; pen.border_color = c; pen.set_border_width_all(line); pen.anti_aliasing_size = 0.8; ink.draw_style_box(pen, r)
 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bar_ = Control.new(); bar_.show_behind_parent = true; add_child(bar_); bar_.set_anchors_and_offsets_preset(PRESET_FULL_RECT); bar_.mouse_filter = MOUSE_FILTER_IGNORE
+	bar_.draw.connect(func(): if sim and view and view.cam and me >= 0 and _barred(): ink = bar_; _bar(); ink = self)
+func _barred() -> bool: return sim.bodies[me].alive or sim.state not in [Sim.FIGHT, Sim.OVER]
+func _behind() -> bool:   # somebody stands where the ability bar is
+	if me < 0 or over_slot >= 0 or sim.state != Sim.FIGHT: return false
+	var first := slot_rect(0); var r := Rect2(first.position.x - 90, first.position.y - 32, slot_rect(SHOW.size() - 1).end.x - first.position.x + 90, 160)
+	return view.men.any(func(f): return _labelled(f.b) and r.intersects(Rect2(screen(f.position), Vector2.ZERO).expand(_head(f)).grow_individual(26, 0, 26, 0)))
 
 func _process(dt: float) -> void:
 	for n in nums: n.t += dt; n.age += dt; n.pos.y -= dt * (46.0 if n.t < 0.25 else 20.0)
@@ -53,7 +62,8 @@ func _process(dt: float) -> void:
 	for k in ready_t.keys(): ready_t[k] -= dt; if ready_t[k] <= 0.0: ready_t.erase(k)
 	for b in sim.bodies:
 		var h: float = lag.get(b.id, b.hp); lag[b.id] = b.hp if b.hp > h else move_toward(h, b.hp, dt * maxf(40.0, (h - b.hp) * 3.0))
-	queue_redraw()
+	if view and view.cam: veil = lerpf(veil, 0.4 if _behind() else 1.0, 1.0 - exp(-dt * 9.0)); bar_.modulate.a = veil
+	queue_redraw(); bar_.queue_redraw()
 
 # ------------------------------------------------------------------ told by the view
 func number(id: int, amt: float, kind: String, by := -1) -> void:
@@ -87,8 +97,8 @@ func won(team: int) -> void:
 func txt(p: Vector2, t: String, sz: int, c: Color, align := 0, f: Font = null, edge := true) -> void:   # align: 0 centre, -1 left, 1 right
 	var fo := f if f else Look.bold; var w := fo.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	var at := Vector2(p.x - (w * 0.5 if align == 0 else (w if align == 1 else 0.0)), p.y)
-	if edge: draw_string_outline(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, maxi(4, sz / 5), Color(0.05, 0.05, 0.09, 0.85 * c.a))
-	draw_string(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
+	if edge: ink.draw_string_outline(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, maxi(4, sz / 5), Color(0.05, 0.05, 0.09, 0.85 * c.a))
+	ink.draw_string(fo, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, c)
 func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -> float:
 	draw_multiline_string(Look.font, p, t, HORIZONTAL_ALIGNMENT_CENTER if center else HORIZONTAL_ALIGNMENT_LEFT, w, sz, -1, c); return Look.font.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w, sz).y
 
@@ -99,7 +109,7 @@ func _draw() -> void:
 	for f in view.men: _over(f)
 	_marks(); _numbers(); _top(); _feed()
 	if me >= 0:
-		if sim.bodies[me].alive or sim.state not in [Sim.FIGHT, Sim.OVER]: _bar(); down_t = 0.0
+		if _barred(): down_t = 0.0
 		else: _down()
 		_edges(); _ways()
 	_words()
@@ -118,12 +128,13 @@ func _spread() -> void:                # names and health never lie on top of on
 	var all := view.men.filter(func(f): return _labelled(f.b)); var at := {}
 	for f in all: at[f] = _head(f)
 	all.sort_custom(func(a, c): return a.b.id == me or (c.b.id != me and at[a].y > at[c].y))
-	var taken: Array[Rect2] = []; var dt := get_process_delta_time()
+	var taken: Array[Rect2] = []; var dt := get_process_delta_time(); var over := Rect2(size.x * 0.5 - 340, 0, 680, 64)
 	for f in all:
 		var kin := view.kin(f.b.team); var mine: bool = f.b.id == me; var up := (18.0 if mine else 32.0) + (24.0 if _state(f.b) != "" else 0.0) + (30.0 if _pointed(f.b.id) else 0.0); var r := Rect2(at[f] + Vector2(-56, -up), Vector2(112, up + (9.0 if kin else 4.0) + (10.0 if f.b.cast and f.b.cast.all > 0.15 else 0.0))); var from := r.position.y
 		for turn in 6:
 			var hit := taken.filter(func(t): return t.intersects(r)); if hit.is_empty(): break
 			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
+		if r.intersects(over) and at[f].y > -40.0: r.position.y = over.end.y + 3.0   # nor under the clock and the portraits
 		var want := maxf(r.position.y - from, -130.0); taken.append(r)
 		shift[f.b.id] = lerpf(shift.get(f.b.id, want), want, 1.0 - exp(-dt * 14.0))
 	plates = taken
@@ -212,7 +223,7 @@ func _marks() -> void:   # a pin where a friend pointed; at the edge of the scre
 
 func face(hero: String, r: Rect2, dim := false) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), 1.0) if not dim else Color(0.12, 0.12, 0.14))
-	if Look.faces.has(hero): draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38) if dim else Color.WHITE)
+	if Look.faces.has(hero): ink.draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38) if dim else Color.WHITE)
 
 func _top() -> void:
 	var cx := size.x * 0.5
@@ -284,7 +295,7 @@ func _bar() -> void:
 	for i in SHOW.size():
 		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence"))
 		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s
-		soft(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); Icons.tile(self, b.hero, s, q.get_center(), q.size.x * 0.5, ok)
+		soft(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); Icons.tile(ink, b.hero, s, q.get_center(), q.size.x * 0.5, ok)
 		if b.want == s and s != "m1" and b.want_t > 0.0 and b.alive: soft(q.grow(5), Color(1, 0.95, 0.75, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.02)), false, 3)   # asked for, and coming
 		var cd: float = b.cd[s]
 		if cd > 0.0 and s != "m1" and not (a.kind == "seed" and b.seed_at != Vector2.INF):
