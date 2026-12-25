@@ -650,6 +650,9 @@ static func _unleash(f: Fighter, secs := 0.0) -> void:   # the moment of an ulti
 		var ts := s.create_tween(); ts.tween_property(s, "position", at + d * (4.8 if mine else 3.4) + Vector3.UP * up, 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		ts.tween_property(s, "position", at + d * (5.3 if mine else 3.9) + Vector3.DOWN * 0.6, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); ts.tween_callback(s.queue_free)
 	if secs > 0.0 and not mine: _might(f, secs, c)
+	elif secs > 0.0:   # my own: only what would reach into my sight
+		var worn := Regalia.on(f, secs)
+		if worn: worn.mine = true; f.add_child(worn)
 	if mine: return   # your own sign is shown on the screen instead
 	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 28; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
 	var pm := ShaderMaterial.new(); pm.shader = _shader("shaft", SHAFT); pm.set_shader_parameter("col", c.lerp(Look.foe(), 0.55) if foe else c)

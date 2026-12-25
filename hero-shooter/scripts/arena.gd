@@ -1240,6 +1240,7 @@ func _rooms(body: StaticBody3D, walk: PackedVector3Array) -> void:   # where a t
 			var f0: Vector3 = front[0][0]; var f1: Vector3 = front[-1][0]; var dd: Vector2i = front[0][1]
 			_box(Vector3(absf(f1.x - f0.x) + T, 0.5, 0.7) if dd.x == 0 else Vector3(0.7, 0.5, absf(f1.z - f0.z) + T), "gate_marble", (f0 + f1) * 0.5 + Vector3(dd.x, 0, dd.y) * 0.14 + Vector3.UP * (DOOR_H + 0.25))
 			if look == "jungle": _put("serpent_head", (f0 + f1) * 0.5 + Vector3(dd.x, 0, dd.y) * 0.75 + Vector3.UP * (DOOR_H + 0.5), yaw_to(Vector3.ZERO, Vector3(dd.x, 0, dd.y)), 1.35)
+		if info.get("smooth", false): Room.furnish(self, k)
 		for u in [-0.28, 0.28]:   # it is lit from within, or the roof would leave it black
 			var l := OmniLight3D.new(); l.position = mid + (Vector3(size.x, 0, 0) if size.x > size.z else Vector3(0, 0, size.z)) * u + Vector3.UP * 3.4; l.omni_range = 9.0; l.light_energy = 1.5; l.light_color = Color(1, 0.88, 0.7); add_child(l)
 func _room_stone(room: Array) -> String:

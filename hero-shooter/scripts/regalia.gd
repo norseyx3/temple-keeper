@@ -2,7 +2,7 @@ class_name Regalia
 extends Node3D
 ## What a fighter wears for as long as an ultimate lasts, so each one is told apart from far off:
 ## the sun behind Hyacinthus, the Styx round Achilles, two ghost hounds beside Atalanta, wings of light on Horus.
-## Never seen by whoever wears it.
+## Whoever wears it sees only what would reach into their sight: the hounds ahead, the water round the waist, the tips of the wings.
 const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings"}
 const SUN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0, 0.8, 0.3, 1.0); uniform float here = 0.0;
@@ -32,16 +32,18 @@ void fragment(){ float rim = smoothstep(0.62, 0.7, abs(UV.x)); float quill = 1.0
 const CODES := {"regal_sun": SUN, "regal_styx": STYX, "regal_ghost": GHOST, "regal_feather": FEATHER}   # drawn once as a match opens, see Fx.warm
 
 var f: Fighter
+var of := ""                     # whose dress it is, even if its wearer becomes someone else
 var t := 0.0
 var secs := 7.0
 var here := 0.0
 var mats: Array[ShaderMaterial] = []
 var limbs: Array[Node3D] = []     # wings: left, right. Hounds: each a body with its legs after it
 var tread := 0.0
+var mine := false                 # seen from inside
 
 static func on(who: Fighter, for_: float) -> Regalia:
 	if not WEARS.has(who.hero): return null
-	var r := Regalia.new(); r.f = who; r.secs = for_; r.call(WEARS[who.hero]); return r
+	var r := Regalia.new(); r.f = who; r.of = who.hero; r.secs = for_; r.call(WEARS[who.hero]); return r
 
 func _mat(code: String, c := Color.WHITE) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = Fx._shader(code, CODES[code]); m.set_shader_parameter("here", 0.0); mats.append(m)
@@ -93,17 +95,21 @@ static func _fan() -> ArrayMesh:   # nine long feathers spread from the shoulder
 	return st.commit()
 
 func _process(dt: float) -> void:
-	t += dt; here = move_toward(here, 1.0 if t < secs - 0.4 and f.alive else 0.0, dt * 2.8)
+	t += dt; here = move_toward(here, 1.0 if t < secs - 0.4 and f.alive and f.hero == of else 0.0, dt * 2.8)
 	var k := here * here * (3.0 - 2.0 * here)
-	for m in mats: m.set_shader_parameter("here", k)
-	visible = not f.body.own; rotation.y = lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 12.0)) if t > 0.1 else f.cmd.yaw
-	match f.hero:
+	for m in mats: m.set_shader_parameter("here", k * (0.6 if mine and of == "horus" else 1.0))
+	visible = mine == f.body.own and (not mine or of != "hyacinthus"); if t > 0.2 and here <= 0.0: queue_free(); return
+	rotation.y = f.cmd.yaw if mine else lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 12.0)) if t > 0.1 else f.cmd.yaw
+	match of:
 		"horus":
 			var beat := sin(t * 5.0) * 0.28 + 0.1
-			for i in 2: limbs[i].rotation = Vector3(0.12, (beat + 0.25) * (1.0 if i == 0 else -1.0), (1.0 - k) * 0.9 * (1.0 if i == 0 else -1.0)); limbs[i].scale = Vector3.ONE * maxf(k, 0.02)
+			for i in 2:
+				var s := 1.0 if i == 0 else -1.0; limbs[i].scale = Vector3.ONE * maxf(k, 0.02)
+				limbs[i].rotation = Vector3(0.12, (beat + 0.25) * s, (1.0 - k) * 0.9 * s)
+				if mine: limbs[i].position = Vector3(-s * 1.18, f.d.h * 0.66, -1.25); limbs[i].rotation.y = beat * 0.7 * s   # only the roots of the feathers, at the edges of the view
 		"atalanta":
 			var run := clampf(Vector2(f.velocity.x, f.velocity.z).length() / 6.0, 0.0, 1.3); tread += dt * (2.5 + run * 13.0)
 			for i in 2:
 				var dog := limbs[i * 5]; var s := -1.0 if i == 0 else 1.0
-				dog.position = Vector3(s * 1.5, absf(sin(tread + i)) * 0.12 * run, lerpf(dog.position.z, 0.5 - run * 0.9 + sin(t * 1.7 + i * 2.0) * 0.2, 1.0 - exp(-dt * 4.0))); dog.rotation.x = sin(tread + i) * 0.1 * run
+				dog.position = Vector3(s * (2.3 if mine else 1.5), absf(sin(tread + i)) * 0.12 * run, lerpf(dog.position.z, (-3.6 if mine else 0.5) - run * 0.9 + sin(t * 1.7 + i * 2.0) * 0.2, 1.0 - exp(-dt * 4.0))); dog.rotation.x = sin(tread + i) * 0.1 * run
 				for j in 4: limbs[i * 5 + 1 + j].rotation.x = sin(tread + i + (PI if j % 2 else 0.0)) * 0.75 * run

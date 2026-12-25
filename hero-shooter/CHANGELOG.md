@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.80.0 (2026-12-25 03:49 UTC): Halls of the Gods
+- The rooms where teams start are no longer bare: pillars, a carved frieze, roof beams, banners, a god in relief, wall lamps and a long carpet, in each map's own style.
+- You see your own ultimate too: the two hounds run ahead of Atalanta, the Styx circles Achilles at the waist, and wings beat at the edges of Horus's view.
+- The dressing of a room is only drawn from nearby, so it costs next to nothing in a fight.
+
 ## v0.79.0 (2026-12-25 03:37 UTC): Dressed for It
 - Four ultimates now look like themselves from across the map: a turning sun stands behind Hyacinthus, the Styx winds round Achilles, two ghost hounds run beside Atalanta, and Horus beats wings of light.
 - A jump pressed just after you step off an edge still counts, and so does one tapped just before you land. Kinder at pits, and easier to chain hops.
