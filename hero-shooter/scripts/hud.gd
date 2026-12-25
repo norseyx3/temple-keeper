@@ -82,7 +82,7 @@ func _teach(dt: float) -> void:
 	var l := _lessons()
 	for k in l:
 		if l[k][2] and not k in Settings.learned: Settings.learned.append(k); Settings.save()
-	if hint and (hint in Settings.learned or not l[hint][1]): hint = ""
+	if hint and (hint in Settings.learned or not l[hint][1]): rests[hint] = t + (20.0 if hint_on > 1.5 else 0.0); hint = ""   # its moment has passed: it does not come back with every dash
 	if hint:   # said for nine seconds, then left alone for a while: nobody wants the same line in their eyes all match
 		hint_on += dt
 		if hint_on > 9.0: rests[hint] = t + 45.0; hint = ""; hint_t = 6.0

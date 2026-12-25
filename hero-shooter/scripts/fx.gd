@@ -704,7 +704,8 @@ static func lava(r: float, c: Color) -> Node3D:
 	if off: return Node3D.new()
 	var n := Node3D.new(); var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r, r) * 2.0; mi.mesh = q; var s := ShaderMaterial.new(); s.shader = _shader("lava", LAVA); s.set_shader_parameter("col", c); mi.material_override = s
 	mi.position.y = 0.05; n.add_child(mi); mi.ready.connect(func(): mi.create_tween().tween_method(func(x): s.set_shader_parameter("open", x), 0.0, 1.0, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC))
-	for i in 5: var f := fire(); fire_col(f, c); f.scale = Vector3.ONE * randf_range(0.8, 1.2); f.position = Vector3(cos(i * 2.4 + 0.6), 0, sin(i * 2.4 + 0.6)) * r * [0.35, 0.8, 0.55, 0.88, 0.7][i]; n.add_child(f)
+	var small := r < 2.0   # a narrow patch burns knee high, so a row of them is no wall before the eyes
+	for i in 3 if small else 5: var f := fire(); fire_col(f, c); f.scale = Vector3.ONE * (randf_range(0.42, 0.62) if small else randf_range(0.8, 1.2)); f.position = Vector3(cos(i * 2.4 + 0.6), 0, sin(i * 2.4 + 0.6)) * r * [0.35, 0.8, 0.55, 0.88, 0.7][i]; n.add_child(f)
 	return n
 
 static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flowers open outward over the ground, stand a while, and close

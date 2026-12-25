@@ -51,4 +51,4 @@ func _process(dt: float) -> void:
 	if to.length() < 0.3: return
 	global_position = from; look_at(from + to, Vector3.UP if absf(to.normalized().y) < 0.98 else Vector3.RIGHT)
 	for i in 2: (get_child(i) as Node3D).scale = Vector3(1, 1, maxf(long, 0.6)) * Vector3(lerpf(0.55, 1.0, clampf(long / 9.0, 0.0, 1.0)), lerpf(0.55, 1.0, clampf(long / 9.0, 0.0, 1.0)), 1.0 if i == 0 else 0.86)
-	for m in mats: m.set_shader_parameter("full", full); m.set_shader_parameter("thin", 0.5 if own else 0.95); m.set_shader_parameter("others", 0.0 if own else 1.0)
+	for m in mats: m.set_shader_parameter("full", full); m.set_shader_parameter("thin", 0.5 if own else 0.95 if Fx.is_foe(f) else 0.5); m.set_shader_parameter("others", 0.0 if own else 1.0)

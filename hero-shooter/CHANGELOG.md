@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.88.0 (2026-12-25 06:06 UTC): Clear Sight
+- Xiuhtecuhtli's trail of fire burns knee high, so a row of patches is no longer a wall in front of your eyes.
+- A friend's poured flame is half see-through. A foe's stays bold.
+- The hint about holding Space as you land popped up again with every dash. Hints now wait a while before they come back.
+
 ## v0.87.0 (2026-12-25 05:51 UTC): Eyes on the Road
 - Bots with nobody in sight no longer freeze and stare at the sky. They look over the ways the other team comes by, one after another, and turn their heads at a calm pace.
 - Thelxi's lyre no longer crosses your crosshair while she blows the Lullaby kiss.
