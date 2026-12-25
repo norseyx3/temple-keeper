@@ -1,6 +1,6 @@
 class_name Holds
 ## What comes out of the ground, or down on it, to keep somebody where they are: vines, the hands of the dead, a serpent, a net of bronze wire.
-const SECS := {"roots": 1.1, "hands": 0.55, "coils": 1.3, "net": 1.3, "frost": 0.9, "brick": 0.75, "inksplash": 0.5, "thunderwall": 0.45, "heat": 0.4, "whirl": 0.65, "molten": 0.9, "omen": 0.55, "oldskin": 0.7, "shards": 0.4, "trick": 0.45, "steam": 0.35, "etna": 0.3, "drumfall": 0.3, "whetstone": 0.7, "goldapple": 1.4}   # how long it stands there
+const SECS := {"roots": 1.1, "hands": 0.55, "coils": 1.3, "net": 1.3, "frost": 0.9, "brick": 0.75, "inksplash": 0.5, "thunderwall": 0.45, "heat": 0.4, "whirl": 0.65, "molten": 0.9, "omen": 0.55, "oldskin": 0.7, "shards": 0.4, "trick": 0.45, "steam": 0.35, "etna": 0.3, "drumfall": 0.3, "whetstone": 0.7, "goldapple": 1.4, "winter": 0.9, "blackfrost": 0.9}   # how long it stands there
 static var made := {}     # built once for every size, then copied
 static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 	if Fx.off: return
@@ -52,7 +52,7 @@ static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 		_:          # they shoot up one after the other, and curl over
 			for i in o.get_child_count():
 				var h: Node3D = o.get_child(i); h.scale = Vector3(1.6, 0.02, 1.6); var u := h.create_tween(); u.tween_interval(0.02 * (i % 4)); u.tween_property(h, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			if what == "frost": Fx.ring(m, at, r, Color(0.75, 0.92, 1)); Fx.burst(m, at + Vector3.UP * 0.4, Color(0.9, 0.98, 1), 14, 6.0, 0.14)
+			if what in ["frost", "winter", "blackfrost"]: var c := Color(0.55, 0.5, 0.75) if what == "blackfrost" else Color(0.75, 0.92, 1); Fx.ring(m, at, r, c); Fx.burst(m, at + Vector3.UP * 0.4, c.lightened(0.4), 14, 6.0, 0.14)
 			else: Fx.petals(m, at, Color(0.5, 0.75, 0.4), 12)
 	t.tween_interval(SECS[what]); t.tween_property(o, "position:y", at.y - 2.2, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_callback(o.queue_free)
 static func _build(what: String, r: float) -> Node3D:
@@ -74,6 +74,19 @@ static func _build(what: String, r: float) -> Node3D:
 			var e: Array = line[n]; var head := Node3D.new(); o.add_child(head); head.position = Vector3(e[0], e[1] + 0.1, e[2]); head.rotation.y = -1.45 * TAU + PI   # nose along its own body
 			head.add_child(Fx.ball(Vector3(0.8, 0.55, 1.05), Color(0.24, 0.48, 0.22), Vector3(0, 0, -0.25), false)); for s in [-1, 1]: head.add_child(Fx.ball(Vector3.ONE * 0.19, Color(1, 0.85, 0.2), Vector3(0.25 * s, 0.2, -0.42)))
 			head.add_child(Fx.rod(Vector3(0.07, 0.06, 0.6), Color(0.9, 0.2, 0.25), Vector3(0, -0.05, -0.9), true))
+		"winter":   # her flowers, caught in the ice
+			var n := clampi(int(r * 3.4), 3, 8)
+			for i in n:
+				var q := sqrt((i + 0.3) / n); var a := i * 2.4; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.8 * q; var z := lerpf(1.0, 0.72, q) * clampf(r / 1.2, 0.6, 1.15)
+				h.add_child(Fx.rod(Vector3(0.09, 1.0 * z, 0.09), Color(0.4, 0.62, 0.55), Vector3(0, 0.45 * z, 0))); h.add_child(Fx.ball(Vector3(0.22, 0.16, 0.22) * z, Color(0.8, 0.9, 1), Vector3(0, 1.08 * z, 0)))
+				for k in 5: var w := TAU * k / 5.0; var f := Fx.cut("leaf", Vector3(0.28, 0.1, 0.4) * z, Color(0.74, 0.8, 1) if i % 2 else Color(0.9, 0.72, 0.9), Vector3(cos(w) * 0.26 * z, 0.95 * z, sin(w) * 0.26 * z), false); f.rotation.y = -w + PI / 2; h.add_child(f)
+				for k in 3: var w := TAU * k / 3.0 + i; var y := Fx.cone(Vector3(0.42, 1.55 - 0.25 * k, 0.42) * z, Color(0.6, 0.84, 1).lightened(0.15 * k), Vector3(cos(w) * 0.42, 0.6, sin(w) * 0.42) * z, k == 0); y.rotation = Vector3(0.35 * sin(w), 0, -0.35 * cos(w)); h.add_child(y)
+		"blackfrost":   # dead stalks, bent over, in black ice
+			o.add_child(Fx.disc_of(r * 0.85, 0.07, Color(0.16, 0.16, 0.26), Vector3(0, 0.04, 0), false))
+			for i in 11:
+				var q := sqrt((i + 0.4) / 11.0); var a := i * 2.4; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.82 * q; h.rotation.y = i * 1.9
+				if i % 2: h.add_child(Fx.limb([[0, 0, 0, 0.14, 0.14], [0.05, 0.7, 0, 0.11, 0.11], [0.3, 1.0, 0, 0.09, 0.09], [0.55, 0.72, 0, 0.12, 0.08]], Color(0.42, 0.36, 0.28))); h.add_child(Fx.drip(Vector3(0.16, 0.14, 0.34), Color(0.55, 0.45, 0.3), Vector3(0.58, 0.62, 0), false))
+				else: h.add_child(Fx.cone(Vector3(0.42, 1.2 - 0.05 * i, 0.42), Color(0.22, 0.22, 0.36), Vector3(0, 0.5, 0))); h.add_child(Fx.cone(Vector3(0.15, 1.0 - 0.05 * i, 0.15), Color(0.72, 0.7, 0.98), Vector3(-0.1, 0.45, -0.15), true))
 		"frost":    # blades of ice, leaning outwards, the tallest in the middle
 			var n := clampi(int(r * 5.0), 4, 11)
 			for i in n:

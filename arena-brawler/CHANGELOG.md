@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.79.0 (2026-12-25 00:28 UTC): Whose spear is that
+- Thrown things that two champions shared are told apart. Patroclus's javelin is light, bound in red, with a ribbon behind it, so it no longer looks like the spear of Achilles. Freya's ten spears are ten riders with winged helms. Raijin throws the three commas off his drum, not Zeus's bolt.
+- Three champions used the same ice. Persephone's Winter's Grip is her flowers caught in it, and Itztlacoliuhqui's frost is black, with dead stalks bent over. Morana keeps the blue ice.
+
 ## v0.78.0 (2026-12-25 00:21 UTC): Nine more landings
 - Nine more abilities land as what they are called. Medusa's shed skin is a long empty skin leaking venom, Wukong's likeness bursts into stone, both of Loki's burst into laughing masks, Hephaestus's vent is a boiler going up in steam and Etna drops burning rock. Raijin's drums fall as drums, Thor throws down the pieces of the whetstone, and Atalanta's golden apple lies there shining for as long as it tempts.
 - Four of these used to share one puff of dust, and the drums and the whetstone shared Zeus's lightning.

@@ -223,12 +223,13 @@ func _ready() -> void:
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)
 				await wait(30)
-			"thrown":   # everything that is thrown or set down, side by side
+			"thrown":   # thrown[:a,b,c] : everything that is thrown or set down, side by side, or just some of it, large
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
-				var small := Art.SHOTS.filter(func(z): return z not in Beasts.RUNS); for k in small.size(): var x := Fx.shot(small[k]); v.add_child(x); x.position = Vector3((k % 16 - 7.5) * 1.5, 5.0 - (k / 16) * 1.6, 0); x.rotation = Vector3(0.75, 0.6, 0)
+				var small := Art.SHOTS.filter(func(z): return z not in Beasts.RUNS and (a.size() < 2 or z in a[1].split(","))); for k in small.size(): var x := Fx.shot(small[k]); v.add_child(x); x.position = Vector3((k % 16 - 7.5) * 1.5, 5.0 - (k / 16) * 1.6, 0); x.rotation = Vector3(0.75, 0.6, 0)
 				var ex := [Fx.turret(), Fx.web(0.9), Fx.nest()]
 				for k in ex.size(): v.add_child(ex[k]); ex[k].position = Vector3(-9 + k * 2.6, -5.6, 0); ex[k].rotation = Vector3(0.75, 0.6, 0)
-				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, -0.6, 20); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 13.5; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_thrown.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, -0.6, 20); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 13.5 if a.size() < 2 else 5.0; if a.size() > 1: c.position = Vector3(-9.3, 4.8, 20)
+				c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_thrown.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"ground":   # everything that lies on the ground or is about to land, side by side
 				Settings.map = "olympus"; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var mid := View.v3(main.sim.map.orb) + Vector3(0, 0, 0); var l := []
 				for q in ["snare", "doll", "bulb", "stones", "hill", "packs", "drift", "forest", "web", "turret", "nest", "ice", "wall", "slag", "flowers", "blade"]: l.append(main.view._ink({"a": {"look": q}, "team": 0, "rad": 1.1, "by": 0, "id": 3, "side": Vector2(0, -1)}))
