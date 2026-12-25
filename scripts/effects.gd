@@ -298,6 +298,45 @@ static func motes(parent: Node, at: Vector3, c: Color) -> void:
 	p.emitting = true
 	parent.get_tree().create_timer(1.4).timeout.connect(p.queue_free)
 
+## A low puff of dust rolling out across a tile, when a room tile is built (v0.4.374).
+static func floor_puff(parent: Node, at: Vector3, c := Color(0.62, 0.55, 0.45, 0.8)) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles3D.new()
+	var m := BoxMesh.new()
+	m.size = Vector3(0.14, 0.14, 0.14)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	m.material = mat
+	p.mesh = m
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 16
+	p.lifetime = 0.8
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_radius = 0.2
+	p.emission_ring_inner_radius = 0.1
+	p.emission_ring_height = 0.0
+	p.direction = Vector3(1, 0.25, 0)
+	p.spread = 180.0
+	p.flatness = 0.85
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.2
+	p.damping_min = 1.2
+	p.damping_max = 1.8
+	p.gravity = Vector3(0, 0.15, 0)
+	var g := Gradient.new()
+	g.set_color(0, c)
+	g.set_color(1, Color(c.r, c.g, c.b, 0.0))
+	p.color_ramp = g
+	p.position = at + Vector3(0, 0.08, 0)
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+
 static func sparkle(parent: Node, at: Vector3, c: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var s := SphereMesh.new()

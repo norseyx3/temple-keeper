@@ -2638,6 +2638,7 @@ func place_room(c: Vector2i, r: int) -> bool:
 	var ok := map.place_room(c, r)
 	if ok:
 		Sfx.at("build", GameMap.cell_to_world(c), -6.0)
+		Effects.floor_puff(self, GameMap.cell_to_world(c))
 	return ok
 
 func sell_room(c: Vector2i) -> bool:

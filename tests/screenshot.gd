@@ -556,6 +556,18 @@ func _run() -> void:
 			Effects.rubble(main, GameMap.cell_to_world(c0 + Vector2i(i * 2 - 2, 0)), [Tiles.INFO[Tiles.ROCK]["color"], Tiles.INFO[Tiles.GOLD]["color"], Color(0.45, 0.32, 0.22)][i])
 		for i in 9:
 			await process_frame
+	if args.size() > 1 and args[1] == "puff":   # room tiles just built: dust puffs (v0.4.374)
+		var n6 := 0
+		for y6 in range(-6, 7):
+			for x6 in range(-6, 7):
+				var c6: Vector2i = home + Vector2i(x6, y6)
+				if n6 < 5 and main.map.can_place_room(c6):
+					main.place_room(c6, Rooms.TREASURY)
+					n6 += 1
+					main.rig.position = GameMap.cell_to_world(c6)
+		main.rig.zoom = 6.0
+		for i in 2:
+			await process_frame
 	if args.size() > 1 and args[1] == "photo":
 		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":
