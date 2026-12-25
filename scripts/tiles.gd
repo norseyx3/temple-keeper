@@ -2,7 +2,7 @@ class_name Tiles
 extends RefCounted
 ## Tile types and their rules. Art files are looked up in res://art/tiles/ by the names below.
 
-enum { ROCK, BEDROCK, GOLD, DIRT, CLAIMED, WATER, THRONE, FORTIFIED, GATE, RIVAL_FLOOR, RIVAL_THRONE }
+enum { ROCK, BEDROCK, GOLD, DIRT, CLAIMED, WATER, THRONE, FORTIFIED, GATE, RIVAL_FLOOR, RIVAL_THRONE, ORICHALCUM, BRIDGE }
 
 const INFO := {
 	ROCK:    {"name": "rock",    "block": true,  "diggable": true,  "walkable": false, "color": Color(0.36, 0.31, 0.27)},
@@ -15,6 +15,8 @@ const INFO := {
 	GATE:    {"name": "gate_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.70, 0.68, 0.62)},
 	RIVAL_FLOOR:  {"name": "rival_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.14, 0.30, 0.32)},
 	RIVAL_THRONE: {"name": "rival_throne_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.10, 0.22, 0.32)},
+	ORICHALCUM: {"name": "orichalcum", "block": true, "diggable": true, "walkable": false, "color": Color(0.88, 0.48, 0.22)},
+	BRIDGE:  {"name": "bridge", "block": false, "diggable": false, "walkable": true, "color": Color(0.52, 0.38, 0.24)},   # planks over water (v0.4.121)
 	THRONE:  {"name": "throne_floor", "block": false, "diggable": false, "walkable": true, "color": Color(0.36, 0.42, 0.58)},
 }
 
@@ -25,7 +27,9 @@ static func is_diggable(t: int) -> bool:
 	return INFO[t]["diggable"]
 
 static func is_walkable(t: int) -> bool:
+	if t == WATER and Biomes.frozen():   # snow: the lake is ice anyone can cross (v0.4.186)
+		return true
 	return INFO[t]["walkable"]
 
 static func is_owned_floor(t: int) -> bool:
-	return t == CLAIMED or t == THRONE
+	return t == CLAIMED or t == THRONE or t == BRIDGE

@@ -5,6 +5,7 @@ extends Node3D
 
 var grove_cell := Vector2i(-1, -1)   # the grove tile that dropped it
 var reserved_by: Object = null
+var golden := false                  # ambrosia: a rare golden olive that heals fully (v0.4.87)
 
 
 func _ready() -> void:
@@ -15,9 +16,23 @@ func _ready() -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.45, 0.55, 0.15)
 	m.roughness = 0.4
+	if golden:
+		m.albedo_color = Color(1.0, 0.82, 0.3)
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.75, 0.2)
+		m.emission_energy_multiplier = 1.5
+		s.radius = 0.11
+		s.height = 0.18
 	s.material = m
 	mi.mesh = s
 	mi.position.y = 0.065
+	var own := Models.merged("olive")   # Hya's olive model (v0.4.229)
+	if own:
+		mi.mesh = own
+		mi.position.y = 0.0
+		if golden:
+			mi.scale = Vector3.ONE * 1.4
+			mi.material_override = m
 	add_child(mi)
 
 func cell() -> Vector2i:
