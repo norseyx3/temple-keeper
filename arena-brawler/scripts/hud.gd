@@ -118,9 +118,9 @@ func para(p: Vector2, t: String, sz: int, c: Color, w: float, center := false) -
 func _draw() -> void:
 	if sim == null or view == null or view.cam == null: return
 	_ambrosia()
-	_spread()
+	_spread(); _marks()
 	for f in view.men: _over(f)
-	_marks(); _numbers(); _top(); _feed()
+	_numbers(); _top(); _feed()
 	if me >= 0:
 		if _barred(): down_t = 0.0
 		_edges(); _ways()
@@ -238,9 +238,9 @@ func _marks() -> void:   # a pin where a friend pointed; at the edge of the scre
 		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); soft(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); soft(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)
 		txt(held + (Vector2(0, -30) if way.y > -0.3 else Vector2(0, 42)), "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
 
-func face(hero: String, r: Rect2, dim := false) -> void:
-	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), 1.0) if not dim else Color(0.12, 0.12, 0.14))
-	if Look.faces.has(hero): ink.draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38) if dim else Color.WHITE)
+func face(hero: String, r: Rect2, dim := false, a := 1.0) -> void:
+	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), a) if not dim else Color(0.12, 0.12, 0.14, a))
+	if Look.faces.has(hero): ink.draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38, a) if dim else Color(1, 1, 1, a))
 
 func _top() -> void:
 	var cx := size.x * 0.5
@@ -265,11 +265,11 @@ func _feed() -> void:
 	var y := 90.0
 	for x in feed:
 		var a := clampf(x.t, 0, 1); var r := Rect2(size.x - 176, y, 160, 44); soft(r, Color(0.06, 0.07, 0.11, 0.8 * a))
-		if x.by: face(x.by.hero, Rect2(r.position + Vector2(6, 4), Vector2(36, 36)))
+		if x.by: face(x.by.hero, Rect2(r.position + Vector2(6, 4), Vector2(36, 36)), false, a)
 		var via: PackedStringArray = x.via.split("."); var ic := r.position + Vector2(80, 22); soft(Rect2(ic - Vector2(18, 18), Vector2(36, 36)), Color(0.15, 0.16, 0.23, a))   # what did it
 		if via.size() == 2: Icons.tile(self, via[0], via[1], ic, 18, true, a)
 		else: Icons.glyph(self, "tide", ic, 14, Color(0.95, 0.55, 0.95, a))
-		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), not x.has("back")); if x.has("back"): soft(Rect2(r.position + Vector2(116, 2), Vector2(40, 40)), Color(0.45, 1, 0.5, a), false, 3)   # up again, not down
+		face(x.who.hero, Rect2(r.position + Vector2(118, 4), Vector2(36, 36)), not x.has("back"), a); if x.has("back"): soft(Rect2(r.position + Vector2(116, 2), Vector2(40, 40)), Color(0.45, 1, 0.5, a), false, 3)   # up again, not down
 		soft(Rect2(r.position, Vector2(3, 44)), view.team_col(x.by.team if x.by else 1 - x.who.team)); y += 50
 	y = 96.0
 	for x in says:
@@ -290,8 +290,8 @@ func _words() -> void:
 			var side := sim.bodies[me].team; var won: int = sim.score[side]; var lost: int = sim.score[1 - side]
 			txt(mid + Vector2(0, 52), "%d  to  %d" % [won, lost], 30, Color(Look.CREAM, a))
 	if ult:
-		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var x := 30.0 - slide if mine else size.x - 390.0 + slide; var y := size.y * 0.2 if mine else ult_y
-		soft(Rect2(x, y, 360, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); soft(Rect2(x, y, 360, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60))
+		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var wide := maxf(360.0, 104.0 + Look.bold.get_string_size(ult.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x); var x := 30.0 - slide if mine else size.x - wide - 30.0 + slide; var y := size.y * 0.2 if mine else ult_y
+		soft(Rect2(x, y, wide, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); soft(Rect2(x, y, wide, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60), false, a)
 		txt(Vector2(x + 80, y + 32), Heroes.DATA[ult.hero].name, 17, Color(Look.DIM, a), -1, Look.font); txt(Vector2(x + 80, y + 58), ult.name, 25, Color(ult.col.lightened(0.3), a), -1)
 
 const SHOW := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
@@ -316,7 +316,7 @@ func _bar() -> void:
 		if b.want == s and s != "m1" and b.want_t > 0.0 and b.alive: soft(q.grow(5), Color(1, 0.95, 0.75, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.02)), false, 3)   # asked for, and coming
 		var cd: float = b.cd[s]
 		if cd > 0.0 and s != "m1" and not (a.kind == "seed" and b.seed_at != Vector2.INF):
-			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); soft(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.5)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % cd, 26, Color.WHITE)
+			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); soft(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.5)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % maxf(cd, 0.1), 26, Color.WHITE)
 		if ready_t.has(s): soft(q, Color(1, 1, 0.9, ready_t[s] * 1.6))
 		if deny.has(s): soft(q, Color(1, 0.25, 0.2, deny[s] * 1.6))
 		if b.cost(s) > 0.0 and s != "f": txt(q.position + Vector2(q.size.x - 5, 16), str(int(b.cost(s))), 14, Color(1, 0.8, 0.35) if not poor else Color(0.95, 0.45, 0.4), 1)

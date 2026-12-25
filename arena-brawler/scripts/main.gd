@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.92.0"
+const VERSION := "0.93.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -383,6 +383,7 @@ func cast_list(hero: String, n: int) -> Array:   # sides with one of each role w
 	for t in 2:
 		var need: Array = Heroes.PLAN.duplicate(); var used := []
 		if t == 0: need.erase(Heroes.part(hero)); used = [hero]
+		else: used = out[0] + [hero]   # nobody meets themselves: one of each reads better
 		if n == 2: need = ["Support"] if t == 0 and Heroes.part(hero) != "Support" else (["Melee", "Ranged"] if t == 0 else ["Support", ["Melee", "Ranged"][randi() % 2]])
 		elif n == 1: need = [Heroes.PLAN[randi() % 3]]
 		need.shuffle()

@@ -16,9 +16,34 @@ func build(flame: Color, look: Dictionary) -> void:
 	ring = Fx.mark(Sim.ALTAR_R, GOLD); ring.position.y = 0.11; add_child(ring)
 	var own := Art.prop("altar")
 	if own: sign_.add_child(own)
-	else: var bolt := Fx.cut("bolt", Vector3(1.35, 0.3, 1.9), GOLD); bolt.rotation.x = 0.65; sign_.add_child(bolt)
+	else:   # the badge that points here from the edge of the screen, hanging in the air
+		var badge := Node3D.new(); badge.rotation.x = 0.6; badge.scale = Vector3.ONE * 0.9; sign_.add_child(badge)
+		badge.add_child(Fx.disc_of(0.86, 0.12, Color(0.13, 0.12, 0.2), Vector3.ZERO, false)); badge.add_child(Fx.hoop(0.88, 0.11, GOLD))
+		var n := MeshInstance3D.new(); n.mesh = _bolt(); n.position.y = 0.06; n.material_override = Fx.gleam(GOLD.lightened(0.1)); badge.add_child(n)
 	add_child(sign_)
 	if not Fx.off: fire = Effect.fire(0.9); Effect.paint(fire, flame); fire.position.y = 0.1; add_child(fire)
+
+const BOLT := [[0.2, -0.66], [-0.4, 0.1], [-0.05, 0.1], [-0.2, 0.66], [0.4, -0.12], [0.05, -0.12], [0.34, -0.66]]
+static var bolt: ArrayMesh
+static func _bolt() -> ArrayMesh:   # a zigzag lying flat, thick enough to catch the light: its top a little smaller than its foot
+	if bolt: return bolt
+	var foot := PackedVector2Array(); for p in BOLT: foot.append(Vector2(p[0], p[1]))
+	var top: PackedVector2Array = Geometry2D.offset_polygon(foot, -0.035)[0]; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cap := Geometry2D.triangulate_polygon(top)
+	for k in range(0, cap.size(), 3):
+		var t := [top[cap[k]], top[cap[k + 1]], top[cap[k + 2]]]
+		if (t[1] - t[0]).cross(t[2] - t[0]) < 0.0: t.reverse()
+		for v: Vector2 in t: st.set_normal(Vector3.UP); st.add_vertex(Vector3(v.x, 0.12, v.y))
+	for i in foot.size():
+		var a := foot[i]; var b := foot[(i + 1) % foot.size()]; var out := Vector2(b.y - a.y, a.x - b.x).normalized(); if Geometry2D.is_point_in_polygon((a + b) * 0.5 + out * 0.01, foot): out = -out
+		var quad := [Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), _over(top, b), Vector3(a.x, 0, a.y), _over(top, b), _over(top, a)]
+		if (quad[1] - quad[0]).cross(quad[2] - quad[0]).dot(Vector3(out.x, 0.3, out.y)) > 0.0: quad.reverse()
+		for v: Vector3 in quad: st.set_normal(Vector3(out.x, 0.6, out.y).normalized()); st.add_vertex(v)
+	bolt = st.commit(); return bolt
+static func _over(top: PackedVector2Array, v: Vector2) -> Vector3:
+	var near := top[0]
+	for q in top: if q.distance_to(v) < near.distance_to(v): near = q
+	return Vector3(near.x, 0.12, near.y)
 
 func taken() -> void: pop = 1.0
 

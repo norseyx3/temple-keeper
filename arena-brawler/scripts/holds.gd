@@ -23,7 +23,7 @@ static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 			Fx.quake(m, at, r, Color(0.6, 0.56, 0.5)); Fx.burst(m, at + Vector3.UP * 0.3, Color(1, 0.85, 0.4), 16, 6.0, 0.16)
 		"inksplash":
 			o.scale = Vector3(0.3, 0.05, 0.3); t.tween_property(o, "scale", Vector3(1, 1.15, 1), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); t.tween_property(o, "scale", Vector3(1.08, 0.12, 1.08), 0.4).set_ease(Tween.EASE_IN)
-			Fx.burst(m, at + Vector3.UP * 0.4, Color(0.12, 0.12, 0.3), 16, 6.0, 0.16)
+			Fx.blot(m, at + Vector3.UP * 0.04, r, Color(0.13, 0.12, 0.36), 1.6); Fx.burst(m, at + Vector3.UP * 0.4, Color(0.12, 0.12, 0.3), 16, 6.0, 0.16)
 		"thunderwall":
 			o.scale = Vector3(1, 0.05, 1); t.tween_property(o, "scale", Vector3.ONE, 0.09).set_ease(Tween.EASE_OUT); Fx.zap(m, at + Vector3.UP * 6.0, at); Fx.burst(m, at + Vector3.UP * 0.4, Color(0.9, 0.7, 0.4), 8, 5.0, 0.16)
 		"heat":     # the sun itself, low over them
@@ -93,11 +93,13 @@ static func _build(what: String, r: float) -> Node3D:
 				var q := sqrt((i + 0.3) / n); var a := i * 2.4; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.85 * q; h.rotation = Vector3(sin(a) * 0.5 * q, 0, -cos(a) * 0.5 * q); var tall := lerpf(1.7, 0.8, q) * clampf(r / 1.6, 0.55, 1.15)
 				h.add_child(Fx.cone(Vector3(0.46, tall, 0.46), Color(0.55, 0.8, 0.98), Vector3(0, tall * 0.5 - 0.1, 0))); h.add_child(Fx.cone(Vector3(0.2, tall * 0.8, 0.2), Color(0.92, 0.98, 1), Vector3(-0.1, tall * 0.42, -0.14), true))
 		"brick":
-			var g := Color(1, 0.8, 0.28); o.add_child(Fx.block(Vector3(r * 1.5, 0.95, r * 0.95), g, Vector3(0, 0.45, 0))); o.add_child(Fx.block(Vector3(r * 1.32, 0.12, r * 0.77), Color(1, 0.92, 0.55), Vector3(0, 0.94, 0), true))
-			for s in [-1, 1]: o.add_child(Fx.block(Vector3(r * 1.52, 0.16, 0.12), Color(0.85, 0.5, 0.16), Vector3(0, 0.5, r * 0.475 * s))); o.add_child(Fx.cut("bolt", Vector3(0.34, 0.12, 0.7), Color(0.9, 0.3, 0.2), Vector3(r * 0.3 * s, 1.0, 0)))
+			var g := Color(1, 0.76, 0.24)   # cast gold: wide foot, narrower top, raised rim and a red seal
+			o.add_child(Fx.block(Vector3(r * 1.5, 0.42, r * 0.95), g.darkened(0.22), Vector3(0, 0.2, 0))); o.add_child(Fx.block(Vector3(r * 1.3, 0.6, r * 0.78), g, Vector3(0, 0.55, 0)))
+			for s in [-1, 1]: o.add_child(Fx.limb([[-r * 0.56, 0.87, r * 0.32 * s, 0.1, 0.1], [r * 0.56, 0.87, r * 0.32 * s, 0.1, 0.1]], Color(1, 0.93, 0.6), true)); o.add_child(Fx.limb([[r * 0.56 * s, 0.87, -r * 0.32, 0.1, 0.1], [r * 0.56 * s, 0.87, r * 0.32, 0.1, 0.1]], Color(1, 0.93, 0.6), true))
+			o.add_child(Fx.disc_of(r * 0.24, 0.1, Color(0.8, 0.16, 0.12), Vector3(0, 0.88, 0), false)); o.add_child(Fx.hoop(r * 0.14, 0.05, Color(1, 0.9, 0.55), Vector3(0, 0.94, 0)))
 		"inksplash":
-			var c := Color(0.08, 0.08, 0.24); o.add_child(Fx.disc_of(r * 0.72, 0.1, c, Vector3(0, 0.05, 0), false))
-			for i in 11: var a := TAU * i / 11.0; var q := 0.8 + 0.35 * (i % 3) * 0.5; var d := Vector3(cos(a), 0, sin(a)); o.add_child(Fx.limb([[d.x * r * 0.4, 0, d.z * r * 0.4, 0.42, 0.3], [d.x * r * 0.66, 0.6 * q, d.z * r * 0.66, 0.24, 0.24], [d.x * r * 0.95, 0.95 * q, d.z * r * 0.95, 0.1, 0.1]], c.lightened(0.09 * (i % 2)), false)); o.add_child(Fx.ball(Vector3.ONE * (0.16 + 0.05 * (i % 3)), c.lightened(0.15), Vector3(d.x * r * 1.05, 1.15 * q, d.z * r * 1.05), false))
+			var c := Color(0.13, 0.12, 0.36)
+			for i in 11: var a := TAU * i / 11.0; var q := 0.8 + 0.35 * (i % 3) * 0.5; var d := Vector3(cos(a), 0, sin(a)); o.add_child(Fx.limb([[d.x * r * 0.4, 0, d.z * r * 0.4, 0.34, 0.2], [d.x * r * 0.6, 0.55 * q, d.z * r * 0.6, 0.2, 0.2], [d.x * r * 0.82, 0.86 * q, d.z * r * 0.82, 0.12, 0.12], [d.x * r * 1.0, 0.82 * q, d.z * r * 1.0, 0.05, 0.05]], c.lightened(0.09 * (i % 2)), true)); o.add_child(Fx.ball(Vector3.ONE * (0.16 + 0.05 * (i % 3)), c.lightened(0.15), Vector3(d.x * r * 1.08, 0.7 * q, d.z * r * 1.08), true))
 		"thunderwall":
 			for k in 2: var b := Fx.cut("bolt", Vector3(0.8, 0.16, 2.6), Color(1, 0.93, 0.5) if k else Color(0.75, 0.6, 1), Vector3(0.24 * (k * 2 - 1), 1.3, 0.12 * k)); b.rotation = Vector3(PI / 2, 0.5 * k, 0); o.add_child(b)
 			for i in 4: var a := TAU * i / 4.0; o.add_child(Fx.ball(Vector3(1.0, 0.7, 0.9), Color(0.86, 0.66, 0.38).darkened(0.1 * (i % 2)), Vector3(cos(a) * r * 0.5, 0.25, sin(a) * r * 0.5), false))
@@ -110,8 +112,10 @@ static func _build(what: String, r: float) -> Node3D:
 				o.add_child(Fx.limb(line, Color(0.82, 1, 0.94) if k % 2 else Color(0.4, 0.88, 0.72), true))
 			for i in 7: var a := i * 2.4; var f := Fx.cut("feather", Vector3(0.26, 0.08, 0.8), [Color("2fd08a"), Color("f04a4a"), Color("38b8d8")][i % 3], Vector3(cos(a) * r * (0.5 + 0.06 * i), 0.4 + 0.3 * i, sin(a) * r * (0.5 + 0.06 * i))); f.rotation = Vector3(0.4, -a, 0.3); o.add_child(f)
 		"molten":
-			o.add_child(Fx.disc_of(r * 0.86, 0.1, Color(1, 0.42, 0.08), Vector3(0, 0.05, 0))); o.add_child(Fx.disc_of(r * 0.52, 0.12, Color(1, 0.84, 0.36), Vector3(0.1, 0.07, 0)))
-			for i in 9: var a := i * 2.4; var q := 0.45 + 0.05 * i; o.add_child(Fx.ball(Vector3(0.5 - 0.02 * i, 0.26, 0.42), Color(0.26, 0.16, 0.15), Vector3(cos(a) * r * q, 0.1, sin(a) * r * q), false))
+			for i in 9:   # one pool out of many, so its edge runs every way
+				var a := i * 2.4; var q := 0.0 if i == 0 else 0.42 + 0.14 * (i % 4); var at_ := Vector3(cos(a) * r * q, 0.04, sin(a) * r * q); var w := r * (0.6 if i == 0 else 0.42 - 0.085 * (i % 4))
+				o.add_child(Fx.disc_of(w, 0.08, Color(0.95, 0.34, 0.06), at_)); if i % 4 < 2: o.add_child(Fx.disc_of(w * 0.7, 0.1, Color(1, 0.72, 0.2), at_ * 0.92 + Vector3.UP * 0.03))
+			for i in 8: var a := i * 2.4 + 0.6; var q := 0.28 + 0.07 * i; o.add_child(Fx.chip(Vector3(0.62 - 0.03 * i, 0.32, 0.5), Color(0.25, 0.15, 0.14), Vector3(cos(a) * r * q, 0.12, sin(a) * r * q), i))
 			for i in 7: var a := TAU * i / 7.0; var d := Fx.drip(Vector3(0.24, 0.24, 0.62), Color(1, 0.6, 0.15), Vector3(cos(a) * r * 0.8, 0.55, sin(a) * r * 0.8)); d.rotation.x = PI / 2; o.add_child(d)
 		"omen":
 			var e := Gifts.piece("eye", Color(0.62, 0.9, 0.5), Color(0.45, 0.2, 0.75)); e.basis = Basis(Vector3.RIGHT, 0.95) * Basis(Vector3.UP, PI / 2); e.basis = e.basis.scaled(Vector3.ONE * r * 1.45); e.position.y = 2.7; o.add_child(e)
@@ -122,7 +126,7 @@ static func _build(what: String, r: float) -> Node3D:
 			for q in range(2, 20, 2): var p: Array = line[q]; o.add_child(Fx.ball(Vector3(p[3] * 0.7, 0.08, p[3] * 0.7), Color(0.56, 0.7, 0.38), Vector3(p[0], 0.18 + p[4] * 0.5, p[2]), false))
 			for i in 6: var a := TAU * i / 6.0 + 0.3; o.add_child(Fx.ball(Vector3.ONE * (0.2 + 0.05 * (i % 3)), Color(0.7, 0.95, 0.35), Vector3(cos(a) * r * 0.85, 0.16, sin(a) * r * 0.85)))
 		"shards":    # pieces of a stone monkey
-			for i in 11: var a := i * 2.4; var q := 0.4 + 0.05 * i; var z := 0.62 - 0.03 * i; var b := Fx.block(Vector3(z, z * 0.7, z * 0.85), Color(0.66, 0.63, 0.58).darkened(0.12 * (i % 3)), Vector3(cos(a) * r * q, 0.2 + 0.35 * (i % 3), sin(a) * r * q)); b.rotation = Vector3(i, i * 1.7, i * 0.6); o.add_child(b)
+			for i in 11: var a := i * 2.4; var q := 0.4 + 0.05 * i; var z := 0.62 - 0.03 * i; var b := Fx.chip(Vector3(z * 1.15, z * 0.8, z), Color(0.66, 0.63, 0.58).darkened(0.12 * (i % 3)), Vector3(cos(a) * r * q, 0.2 + 0.35 * (i % 3), sin(a) * r * q), i); b.rotation = Vector3(i, i * 1.7, i * 0.6); o.add_child(b)
 		"trick":     # playing cards would be too late for him: masks, all of them grinning
 			for i in 6:
 				var a := TAU * i / 6.0; var g := Node3D.new(); g.position = Vector3(cos(a) * r * 0.75, 1.0 + 0.25 * (i % 2), sin(a) * r * 0.75); g.rotation = Vector3(-0.75, 0.0, 0.25 * (i % 3 - 1)); o.add_child(g); var c := Color(0.42, 0.85, 0.3) if i % 2 else Color(1, 0.8, 0.28)
@@ -133,14 +137,14 @@ static func _build(what: String, r: float) -> Node3D:
 			o.add_child(Fx.hoop(r * 0.45, 0.16, Color(0.72, 0.5, 0.26), Vector3(0, 0.1, 0), false))
 			for i in 7: var a := i * 2.4; var b := Fx.block(Vector3(0.34, 0.1, 0.5), Color(0.8, 0.56, 0.3).darkened(0.12 * (i % 3)), Vector3(cos(a) * r * (0.55 + 0.05 * i), 0.3 + 0.25 * (i % 3), sin(a) * r * (0.55 + 0.05 * i))); b.rotation = Vector3(i, i * 1.3, 0.4 * i); o.add_child(b)
 		"etna":      # a lump of the mountain, still burning
-			for i in 5: var a := i * 2.4; var z := (0.95 if i == 0 else 0.55) * r * 0.62; var b := Fx.block(Vector3(z, z * 0.85, z), Color(0.3, 0.19, 0.17).lightened(0.05 * (i % 2)), Vector3(cos(a) * r * (0.0 if i == 0 else 0.42), z * 0.4, sin(a) * r * (0.0 if i == 0 else 0.42))); b.rotation = Vector3(0.3 * i, i * 1.3, 0.2 * i); o.add_child(b)
+			for i in 5: var a := i * 2.4; var z := (0.95 if i == 0 else 0.55) * r * 0.62; var b := Fx.chip(Vector3(z, z * 0.9, z) * 1.15, Color(0.3, 0.19, 0.17).lightened(0.05 * (i % 2)), Vector3(cos(a) * r * (0.0 if i == 0 else 0.42), z * 0.4, sin(a) * r * (0.0 if i == 0 else 0.42))); b.rotation = Vector3(0.3 * i, i * 1.3, 0.2 * i); o.add_child(b)
 			o.add_child(Fx.disc_of(r * 0.7, 0.08, Color(1, 0.45, 0.1), Vector3(0, 0.05, 0)))
 			for i in 6: var a := TAU * i / 6.0; var d := Fx.drip(Vector3(0.3, 0.3, 0.8), Color(1, 0.62, 0.16), Vector3(cos(a) * r * 0.5, 0.75, sin(a) * r * 0.5)); d.rotation.x = PI / 2; o.add_child(d)
 		"drumfall":  # one of the eight, on its side as he wears them
 			var c := Color(0.86, 0.24, 0.24); o.add_child(Fx.disc_of(r * 0.5, 0.75, c, Vector3(0, 0.4, 0), false)); o.add_child(Fx.disc_of(r * 0.46, 0.1, Color(1, 0.95, 0.82), Vector3(0, 0.8, 0), false)); o.add_child(Fx.hoop(r * 0.5, 0.13, Color(1, 0.8, 0.3), Vector3(0, 0.78, 0))); o.add_child(Fx.hoop(r * 0.5, 0.13, Color(1, 0.8, 0.3), Vector3(0, 0.08, 0)))
 			for i in 3: var a := TAU * i / 3.0; o.add_child(Fx.drip(Vector3(0.26, 0.08, 0.5), Color(0.25, 0.3, 0.55), Vector3(cos(a) * r * 0.2, 0.88, sin(a) * r * 0.2), false)); var b := Fx.cut("bolt", Vector3(0.4, 0.1, 1.1), Color(1, 0.94, 0.5), Vector3(cos(a) * r * 0.8, 0.1, sin(a) * r * 0.8)); b.rotation.y = -a + PI / 2; o.add_child(b)
 		"whetstone":   # three pieces of it, standing where they struck
-			for i in 3: var a := TAU * i / 3.0 + 0.5; var b := Fx.block(Vector3(0.6 - 0.1 * i, 2.0 - 0.45 * i, 0.4), Color(0.56, 0.6, 0.68).darkened(0.08 * i), Vector3(cos(a) * r * 0.3, 0.75 - 0.18 * i, sin(a) * r * 0.3)); b.rotation = Vector3(0.28 * sin(a), i, -0.35 * cos(a)); o.add_child(b)
+			for i in 3: var a := TAU * i / 3.0 + 0.5; var b := Fx.chip(Vector3(0.8 - 0.1 * i, 2.3 - 0.45 * i, 0.6), Color(0.56, 0.6, 0.68).darkened(0.08 * i), Vector3(cos(a) * r * 0.3, 0.75 - 0.18 * i, sin(a) * r * 0.3), i + 1); b.rotation = Vector3(0.28 * sin(a), i, -0.35 * cos(a)); o.add_child(b)
 			for i in 5: var a := TAU * i / 5.0; var b := Fx.cut("bolt", Vector3(0.4, 0.1, 1.2), Color(0.7, 0.88, 1), Vector3(cos(a) * r * 0.72, 0.1, sin(a) * r * 0.72)); b.rotation.y = -a + PI / 2; o.add_child(b)
 		"goldapple":
 			var c := Color(1, 0.78, 0.22); o.add_child(Fx.ball(Vector3(1.05, 0.95, 1.05), c, Vector3(0, 0.5, 0), false)); o.add_child(Fx.ball(Vector3(0.34, 0.26, 0.2), Color(1, 0.97, 0.8), Vector3(-0.24, 0.8, 0.26))); o.add_child(Fx.rod(Vector3(0.1, 0.4, 0.1), Color(0.45, 0.28, 0.16), Vector3(0, 1.08, 0))); var l := Fx.cut("leaf", Vector3(0.28, 0.07, 0.6), Color(0.45, 0.78, 0.3), Vector3(0.28, 1.16, 0), false); l.rotation = Vector3(0.2, PI / 2, 0); o.add_child(l)

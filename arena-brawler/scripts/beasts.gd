@@ -74,7 +74,12 @@ static func make(look: String) -> Node3D:
 		"name":   # a word, in letters nobody else can read (ogham: strokes along an edge)
 			bit(n, Vector3(0.09, 0.09, 1.7), c, Vector3.ZERO, true); for i in 9: bit(n, Vector3(0.42 if i % 3 else 0.62, 0.08, 0.08), c.lightened(0.4), Vector3([0.2, -0.2, 0.0][i / 3 % 3], 0.02, -0.7 + i * 0.17), true, Vector3(0, 0.0 if i < 6 else 0.6, 0))
 		"coach":   # black, tall, silent, with a skull lamp on each side and two horses without heads
-			var k := Color(0.13, 0.12, 0.17); bit(o, Vector3(1.5, 1.3, 1.7), k, Vector3(0, 1.35, 0.9)); bit(o, Vector3(1.7, 0.18, 1.9), k.lightened(0.18), Vector3(0, 2.08, 0.9)); bit(o, Vector3(1.54, 0.5, 0.7), c.darkened(0.35), Vector3(0, 1.55, 0.95), true)
+			var k := Color(0.15, 0.13, 0.21); var ivory := Color(0.92, 0.88, 0.74); bit(o, Vector3(1.24, 1.0, 1.7), k, Vector3(0, 1.2, 0.9)); bit(o, Vector3(1.28, 0.34, 0.8), c.darkened(0.2), Vector3(0, 1.35, 0.95), true)
+			flesh(o, [[0, 1.72, -0.15, 0.6, 0.3], [0, 1.78, 0.1, 1.3, 0.72], [0, 1.8, 0.9, 1.42, 0.84], [0, 1.78, 1.7, 1.3, 0.72], [0, 1.72, 1.95, 0.6, 0.3]], Color(0.24, 0.19, 0.36))   # a vaulted roof with ribs over it, so that from above it is a hearse and not a box
+			for z in [0.3, 0.9, 1.5]: flesh(o, [[-0.72, 1.68, z, 0.1, 0.1], [-0.5, 2.08, z, 0.12, 0.12], [0, 2.26, z, 0.13, 0.13], [0.5, 2.08, z, 0.12, 0.12], [0.72, 1.68, z, 0.1, 0.1]], ivory)
+			flesh(o, [[0, 2.26, 0.1, 0.09, 0.09], [0, 2.29, 0.9, 0.12, 0.12], [0, 2.26, 1.7, 0.09, 0.09]], ivory)
+			o.add_child(Fx.ball(Vector3(0.62, 0.56, 0.62), ivory, Vector3(0, 2.2, -0.12), false)); bit(o, Vector3(0.36, 0.26, 0.3), ivory, Vector3(0, 1.98, -0.36))
+			for s in [-1, 1]: o.add_child(Fx.ball(Vector3(0.18, 0.2, 0.14), c, Vector3(0.14 * s, 2.24, -0.4), true))
 			for s in [-1, 1]:
 				bit(o, Vector3(0.28, 0.3, 0.28), Color(0.95, 0.92, 0.8), Vector3(0.85 * s, 1.6, 0.0)); bit(o, Vector3(0.3, 0.12, 0.3), c, Vector3(0.85 * s, 1.62, -0.02), true)
 				for z in [0.35, 1.5]:

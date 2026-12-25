@@ -167,7 +167,7 @@ func _spent(n: Node3D, go: Vector2) -> void:   # it falls and is gone, without a
 
 func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 	var a: Dictionary = z.a; var o := Node3D.new(); var c := KIN if kin(z.team) else FOE
-	if a.get("look", "") in Spectacle.GROUND: o.add_child(Spectacle.ground(a.look, z.rad)); return o
+	if a.get("look", "") in Spectacle.GROUND: o.add_child(Spectacle.ground(a.look, z.rad)); o.add_child(Fx.edge_of(z.rad, team_col(z.team), not kin(z.team), a)); return o
 	match a.get("look", ""):
 		"flowers": o.add_child(Fx.flowers(z.rad, int(z.rad * z.rad * 4.0), [Color(0.7, 0.6, 1.0), Color(1, 0.6, 0.75), Color(1, 0.7, 0.4)][sim.bodies[z.by].id % 3]))
 		"ink", "vapour", "xibalba", "moon", "pool", "cloud", "mist", "fire", "sand":
@@ -390,8 +390,8 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1], x.size() > 3 and sim.bodies[x[3]].hero == "fafnir")
 		"crack": Fx.burst(self, at + Vector3.UP, x, 30, 8.0, 0.2); Fx.ring(self, at, 1.3, x)
 		"beam" when x.size() > 3 and x[3] > 0.0:   # the whole sun in one line: gold, edged in its side's colour
-			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
-		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
+			Fx.ray(self, v3(x[0], 0.9), at + Vector3.UP * 0.9, owned(x), Color(1, 0.8, 0.26), x[3] * 1.35, 0.34)
+		"beam": Fx.ray(self, v3(x[0], 1.0), at + Vector3.UP, owned(x), (x[1] as Color).lightened(0.15), 0.42, 0.32)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
 		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
 			var a := Form.of(x[3]) if x.size() > 3 else {}

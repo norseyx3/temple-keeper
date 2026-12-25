@@ -2,6 +2,7 @@ class_name Warm extends Node3D
 ## The first time a card draws a new kind of paint it stops to learn it, and the fight stops with it.
 ## So while a match is still dark, everything its champions can do is drawn once, under the floor, and the whole arena is looked at from above.
 const DEEP := 9.0
+static var skip := false         # pictures for a test, where nobody minds a late one
 var view: View
 var left := 5                    # pictures to go
 var eye: Camera3D                # sees the whole arena
@@ -9,7 +10,7 @@ var done := Callable()
 var shy := []                   # what the match keeps out of sight for now: shown once as well, and hidden again
 
 static func go(v: View, bodies: Array, whole: bool, then := Callable()) -> void:
-	if Fx.off:
+	if Fx.off or skip:
 		if then.is_valid(): then.call()
 		return
 	var w := Warm.new(); w.view = v; w.done = then; v.add_child(w); w.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,8 +50,9 @@ func _swarms(m: Node3D, all: Node) -> void:   # sparks and dust are drawn as one
 
 func _common(m: Node3D, at: Vector3) -> void:   # what anybody's fight is full of
 	var c := View.KIN
-	Fx.ring(m, at, 1.0, c); Fx.blot(m, at, 1.0, c, 9.0); Fx.arc(m, at, 0.0, 2.0, 90.0, c); Fx.beam(m, at, at + Vector3.RIGHT, c); Fx.zap(m, at, at + Vector3.RIGHT); Fx.quake(m, at, 1.0, c)
+	Fx.ring(m, at, 1.0, c); Fx.blot(m, at, 1.0, c, 9.0); Fx.arc(m, at, 0.0, 2.0, 90.0, c); Fx.beam(m, at, at + Vector3.RIGHT, c); Fx.ray(m, at, at + Vector3.RIGHT, c, c, 1.0, 9.0); Fx.zap(m, at, at + Vector3.RIGHT); Fx.quake(m, at, 1.0, c)
 	Fx.burst(m, at, c); Fx.puff(m, at, 1.0, c); Fx.pop(m, at, c, 1.0); Fx.petals(m, at, c); Fx.boom(m, at, 1.0, c); Fx.flame(m, at, 0.0, 2.0, 40.0)
+	for i in 6: m.add_child(Fx.chip(Vector3.ONE, c, at, i))   # working out how a stone breaks takes a moment, too
 	var ball := Fx.ball(Vector3.ONE, c, at); var own := Fx.ball(Vector3.ONE, c, at); own.material_override = Fx.spirit(c)
 	var drop := Fx.ball(Vector3.ONE, c, at); drop.material_override = Fx.water(c, 0.5)
 	for n: Node3D in [ball, own, drop, Fx.tell(c), Fx.mark(1.0, c), Fx.disc(1.0, c), Fx.streak(c, 0.5, 1.0), Fx.pillar(), Fx.feet(1.0, c, true), Volume.dome(1.0, 1.0, c, true), Volume.curtain(Volume.wedge(1.0, 60.0), 1.0, c, true), Fx.block(Vector3.ONE, c, at), Fx.block(Vector3.ONE, c, at, true)]: m.add_child(n); n.position = at

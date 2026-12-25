@@ -73,6 +73,21 @@ static func cut(kind: String, size: Vector3, c: Color, at := Vector3.ZERO, lit :
 	return _solid(pebbles[k], c, at, lit)
 static func _solid(m: Mesh, c: Color, at: Vector3, lit: bool) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = m; mi.material_override = gleam(c) if lit else plain(c); mi.position = at; return mi
+static func chip(size: Vector3, c: Color, at := Vector3.ZERO, which := 0, lit := false) -> MeshInstance3D:   # broken stone: a few flat faces, every edge knocked off; `which`: one of six breaks
+	var k := "chip%d" % (which % 6)
+	if not pebbles.has(k):
+		var dice := RandomNumberGenerator.new(); dice.seed = 40 + which % 6; var cuts := []   # a ball with slices taken off it
+		for i in 9: var y := 1.0 - 2.0 * (i + 0.5) / 9.0; var a := i * 2.4 + dice.randf() * 0.9; var w := sqrt(1.0 - y * y); cuts.append([Vector3(cos(a) * w, y, sin(a) * w), 0.3 + 0.13 * dice.randf()])
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var spot := func(i: int, j: int) -> Array:
+			var up := PI * j / 20.0; var a := TAU * (i % 32) / 32.0; var d := Vector3(sin(up) * cos(a), cos(up), sin(up) * sin(a)); var far := 0.0; var n := Vector3.ZERO
+			for q in cuts: far += pow(maxf(d.dot(q[0]), 0.0) / q[1], 14.0)   # the nearest slice wins, softly where two meet
+			far = pow(far, -1.0 / 14.0)
+			for q in cuts: n += q[0] * pow(maxf(d.dot(q[0]), 0.0) * far / q[1], 13.0) / q[1]
+			return [d * far, n.normalized()]
+		for j in 20: for i in 32: for z in [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]: var v: Array = spot.call(i + z[0], j + z[1]); st.set_normal(v[1]); st.add_vertex(v[0])
+		pebbles[k] = st.commit()
+	var b := _solid(pebbles[k], c, at, lit); b.scale = size; return b
 static func ball(size: Vector3, c: Color, at := Vector3.ZERO, lit := true) -> MeshInstance3D:
 	var k := "ball%s" % (size * 100.0).round()
 	if not pebbles.has(k): var m := SphereMesh.new(); m.radius = 0.5; m.height = 1.0; m.radial_segments = 20; m.rings = 10; pebbles[k] = m
@@ -139,7 +154,9 @@ static func pebble(size: Vector3) -> Mesh:   # a block with every edge and corne
 	if not pebbles.has(k):
 		var h := size * 0.5; var thin := minf(h.x, minf(h.y, h.z)); var mid := h.x + h.y + h.z - thin - maxf(h.x, maxf(h.y, h.z)); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var r := (h * 0.85).min(Vector3.ONE * maxf(thin, mid * 0.6)); var inner := h - r   # a thin plate gets round corners too, not only soft edges
-		var cuts := [1.0, 0.5, 0.0] if h.x + h.y + h.z > 0.35 else [1.0, 0.0]; var n := cuts.size() * 2 - 1
+		var most := maxf(h.x, maxf(h.y, h.z)); var plump := most < 0.55 and most < thin * 2.3   # small and about as long as wide: nearly a ball, not a box with soft corners
+		if plump: r = h * 0.92; inner = h - r
+		var cuts := [1.0, 0.75, 0.5, 0.25, 0.0] if plump and most > 0.09 else [1.0, 0.5, 0.0] if h.x + h.y + h.z > 0.35 else [1.0, 0.0]; var n := cuts.size() * 2 - 1
 		for f in 6:
 			var ax := f % 3; var u := (ax + 1) % 3; var w := (ax + 2) % 3; var way := 1.0 if f < 3 else -1.0
 			for i in n: for j in n:
@@ -252,7 +269,7 @@ static func shot(look: String) -> Node3D:
 			for s in [0.0, PI / 2]: var f := cut("feather", Vector3(0.24, 0.04, 0.32), c, Vector3(0, 0, 0.42)); f.rotation.z = s; n.add_child(f)
 		"spear":
 			n.add_child(block(Vector3(0.08, 0.08, 2.4), Color(0.55, 0.4, 0.28))); n.add_child(cut("leaf", Vector3(0.3, 0.14, 0.75), Color(0.95, 0.9, 0.8), Vector3(0, 0, -1.4))); n.add_child(ball(Vector3(0.16, 0.16, 0.2), c, Vector3(0, 0, -1.05)))
-		"rock": n.add_child(block(Vector3(0.9, 0.8, 0.9), Color(0.5, 0.46, 0.4))); n.add_child(block(Vector3(0.6, 1.0, 0.7), Color(0.42, 0.39, 0.34), Vector3(0.12, 0, 0.1)))
+		"rock": n.add_child(chip(Vector3(1.05, 0.95, 1.1), Color(0.5, 0.46, 0.4))); n.add_child(chip(Vector3(0.7, 0.6, 0.7), Color(0.42, 0.39, 0.34), Vector3(0.3, 0.16, 0.24), 2))
 		"note":
 			var h := ball(Vector3(0.24, 0.18, 0.16), c); h.rotation.z = 0.35; n.add_child(h); n.add_child(rod(Vector3(0.05, 0.46, 0.05), c, Vector3(0.1, 0.22, 0), true)); n.add_child(limb([[0.1, 0.44, 0, 0.07, 0.07], [0.22, 0.34, 0, 0.09, 0.09], [0.24, 0.16, 0, 0.03, 0.03]], c, true))
 		"lullaby":
@@ -426,7 +443,9 @@ static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 static var no_ring := false       # while something that is not round goes off
 static func blot(m: Node3D, at: Vector3, r: float, c: Color, secs: float) -> void:   # a splash of ink, drying
 	if off: return
-	var t := ShaderMaterial.new(); t.shader = _shader("blot", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float left = 1.0; uniform float turn = 0.0; void fragment(){ vec2 q = UV * 2.0 - 1.0; float a = atan(q.y, q.x) + turn; float e = 0.62 + 0.2 * sin(a * 5.0) + 0.16 * sin(a * 3.0 + turn * 7.0); float d = length(q); if (d > e) discard; ALBEDO = col.rgb * (d > e - 0.14 ? 1.7 : 1.0); ALPHA = 0.85 * min(1.0, left * 2.0); }")
+	var t := ShaderMaterial.new(); t.shader = _shader("blot", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; uniform float left = 1.0; uniform float turn = 0.0; float die(float x){ return fract(sin(x * 91.7 + turn * 13.0) * 4375.85); }
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q) - 0.46 - 0.05 * sin(atan(q.y, q.x) * 3.0 + turn); for (int i = 0; i < 11; i++) { float k = float(i); float w = turn + 0.571 * k + 0.35 * die(k); float far = 0.42 + 0.44 * die(k + 20.0); float r = mix(0.17, 0.05, (far - 0.42) / 0.44); float o = length(q - vec2(cos(w), sin(w)) * far) - r; float h = clamp(0.5 + 0.5 * (o - d) / 0.09, 0.0, 1.0); d = mix(o, d, h) - 0.09 * h * (1.0 - h); }
+ float dry = (1.0 - left) * 0.12; d += dry; if (d > 0.0) discard; float wet = step(-0.045, d); float shine = step(abs(d + 0.12), 0.018) * step(0.0, -q.x - q.y - 0.1); ALBEDO = mix(col.rgb * mix(1.15, 0.7, wet), vec3(1.0), shine * 0.45); ALPHA = (0.62 + 0.2 * wet) * min(1.0, left * 2.0); }")
 	t.set_shader_parameter("col", c); t.set_shader_parameter("turn", randf() * TAU); var n := _flat(r * 1.3, t); m.add_child(n); n.position = at
 	n.create_tween().tween_method(func(k): t.set_shader_parameter("left", k), 1.0, 0.0, secs); _fade(n, secs)
 static func ring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
@@ -442,7 +461,7 @@ static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	var n := 4 if no_ring else 9
 	for i in n:
 		var a := TAU * i / n + randf() * 0.3; var d := randf_range(0.35, 0.95) * r
-		var b := block(Vector3(0.32, randf_range(0.35, 0.8), 0.32), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.5, sin(a) * d))
+		var b := chip(Vector3(0.42, randf_range(0.4, 0.85), 0.42), Color(0.45, 0.42, 0.38).lerp(c, 0.25), at + Vector3(cos(a) * d, -0.5, sin(a) * d), i)
 		m.add_child(b); b.rotation = Vector3(randf_range(-0.4, 0.4), a, randf_range(-0.4, 0.4))
 		var tw := b.create_tween()
 		tw.tween_property(b, "position:y", at.y + 0.1, 0.09).set_delay(d / r * 0.12)
@@ -591,6 +610,17 @@ static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs :=
 	var n := _solid(pebbles["beam"], c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
 	var up := (b - a).normalized(); var x := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
 	n.global_transform = Transform3D(Basis(x * w, up * a.distance_to(b), x.cross(up) * w), (a + b) * 0.5); n.reset_physics_interpolation(); _thin(n, secs)
+const RAY := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform vec4 own : source_color; uniform float wide = 1.0; uniform float long = 8.0; uniform float t = 0.0;
+void fragment(){ vec2 p = vec2((UV.x - 0.5) * wide * 1.3, UV.y * long); float r = wide * 0.5; float open = min(1.0, t * 9.0) * smoothstep(1.0, 0.55, t); float d = length(vec2(p.x, p.y - clamp(p.y, r, long - r))) / r; d += 0.05 * sin(p.y * 2.6 - t * 40.0) + 0.03 * sin(p.y * 7.0 - t * 70.0 + p.x * 4.0); d /= max(open, 0.01);
+ float run = step(0.72, sin(p.y * 1.7 - t * 34.0 + abs(p.x / r) * 5.0)); vec3 c = mix(col.rgb, own.rgb, step(d, 0.76)); c = mix(c, mix(own.rgb, vec3(1.0), 0.55), step(d, 0.76) * run * 0.7); c = mix(c, vec3(1.0, 1.0, 0.94), step(d, 0.36)); ALBEDO = c; ALPHA = step(d, 1.0) * mix(0.9, 1.0, step(d, 0.76)); }"
+static func ray(m: Node3D, a: Vector3, b: Vector3, side: Color, own: Color, w: float, secs: float) -> void:   # light let loose along a line, lying flat: white in the middle, its own colour round it, its side's along the edge
+	if off or a.distance_to(b) < 0.3: return
+	var mm := ShaderMaterial.new(); mm.shader = _shader("ray", RAY); var long := a.distance_to(b)
+	for q in [["col", side], ["own", own], ["wide", w], ["long", long]]: mm.set_shader_parameter(q[0], q[1])
+	var n := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(w * 1.3, long); n.mesh = q; n.material_override = mm; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
+	n.position = (a + b) * 0.5; n.rotation.y = atan2(b.x - a.x, b.z - a.z)
+	n.create_tween().tween_method(func(x): mm.set_shader_parameter("t", x), 0.0, 1.0, secs); _fade(n, secs)
 static func _thin(n: Node3D, secs: float) -> void:   # it stays, and then closes to a thread
 	var tw := n.create_tween(); tw.tween_interval(secs * 0.5); tw.tween_property(n, "scale", n.scale * (Vector3(0.02, 1, 0.02) if n.scale.y > n.scale.x * 1.01 else Vector3.ONE * 0.02), secs * 0.7).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
 static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:   # a bolt: joints close up, a thinner fork or two leave it on the way
@@ -648,10 +678,12 @@ float edge(vec2 q){ vec2 p = abs(q); if (shape == 1) return max(length(q) - 1.0,
 float deep(){ return shape == 1 ? (1.0 - hole) * 0.5 : (shape == 2 || shape == 3 || shape == 5 ? thin : 1.0); }
 "   # the same outlines as form.gd, one metre being `rad`
 const MARK := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false;
+uniform vec4 col : source_color = vec4(1.0); uniform float prog = 1.0; uniform float px = 48.0; uniform float strong = 1.0; uniform bool foe = false; uniform bool only = false; uniform float rad = 3.0;
 " + SHAPE + "void fragment(){ vec2 q = UV * 2.0 - 1.0; float s = edge(q); float d = 1.0 + s / deep(); float in_ = step(s, 0.0); float e = 2.6 / px; float ring = step(-e * (foe ? 3.0 : 1.7), s) * in_; float a = atan(q.y, q.x);
  float teeth = shape < 2 ? step(0.55, sin(a * 24.0)) * step(-e * 4.0, s) * in_ : 0.0; float grow = step(d, prog); float lip = step(prog - e * 1.6 / deep(), d) * grow * step(prog, 0.999);
- ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.2 + lip * 0.6 + in_ * 0.1 + (foe ? 0.2 * in_ * step(0.5, fract((q.x + q.y) * px * 0.045)) : 0.0), 0.0, 1.0) * col.a * strong; }"
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.5); ALPHA = clamp(max(ring, teeth * 0.8) + grow * 0.2 + lip * 0.6 + in_ * 0.1 + (foe ? 0.2 * in_ * step(0.5, fract((q.x + q.y) * px * 0.045)) : 0.0), 0.0, 1.0) * col.a * strong; if (only) { ALBEDO = col.rgb; ALPHA = clamp(step(-0.1 / rad, s) * in_ * 0.95 + (foe ? step(0.4, sin(a * 24.0)) * step(-0.2 / rad, s) * in_ * float(shape < 2) : 0.0), 0.0, 1.0) * col.a; } }"
+static func edge_of(r: float, c: Color, foe: bool, a: Dictionary) -> MeshInstance3D:   # only the outline, to lie on top of a painted patch: whose it is
+	var n := mark(r, c, foe, a); var m: ShaderMaterial = n.material_override; m.set_shader_parameter("only", true); m.set_shader_parameter("rad", r); m.render_priority = 1; n.position.y = 0.12; return n
 static func shaped(m: ShaderMaterial, a: Dictionary, rad: float) -> void:
 	m.set_shader_parameter("shape", maxi(0, Form.NAMES.find(a.get("shape", "")))); m.set_shader_parameter("hole", a.get("hole", 0.0) / rad); m.set_shader_parameter("thin", a.get("thin", rad) / rad)
 static func mark(r: float, c: Color, foe := false, a := {}) -> MeshInstance3D:   # ground that is about to be dangerous (or kind)

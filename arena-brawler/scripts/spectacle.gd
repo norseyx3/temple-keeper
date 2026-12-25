@@ -20,6 +20,7 @@ var count := 0
 static func use(v: Node3D, f: Fighter, men: Array) -> void:
 	if Fx.off or not LONG.has(f.b.hero): return
 	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel", "fafnir"] else 0.0; s._build(men)
+	if s.get_meta("wide", 0.0) >= 2.0 and v is View: s.add_child(Fx.edge_of(s.get_meta("wide"), v.team_col(f.b.team), not v.kin(f.b.team), {}))   # whose it is, as with every other patch of ground
 static func ground(look: String, r: float) -> Node3D:
 	var s := Spectacle.new(); s.kind = look; s.rad = r; s.life = INF
 	if not Fx.off: s._build([])
@@ -48,10 +49,13 @@ func about(i: int, n: int, r: float, y := 0.0) -> Vector3: var a := TAU * i / n;
 func paint(r: float, code: String, a := Color.WHITE, b := Color.WHITE) -> MeshInstance3D:   # a picture on the floor, in pixels; code sets c (colour) and k (how solid) from q, d and w
 	var m := ShaderMaterial.new(); m.shader = Fx._shader("floor_" + kind, "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 a : source_color; uniform vec4 b : source_color; uniform float t = 0.0; uniform float left = 1.0;
 void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); vec3 c = a.rgb; float k = 0.0; " + code + " ALBEDO = c; ALPHA = clamp(k * min(1.0, left * 4.0), 0.0, 1.0); }")
-	m.set_shader_parameter("a", a); m.set_shader_parameter("b", b); var n := Fx._flat(r, m); n.position.y = 0.09; add_child(n); set_meta("floor", m); return n
+	m.set_shader_parameter("a", a); m.set_shader_parameter("b", b); var n := Fx._flat(r, m); n.position.y = 0.09; add_child(n); set_meta("floor", m); set_meta("wide", r); return n
 func rad_of() -> float: return man.b.abil.f.get("reach", 5.0) if is_instance_valid(man) else 5.0
 func swim() -> Node3D:   # a swan on the water, wings shut
-	var h := hub(); var w0 := Color(0.82, 0.88, 0.98); bit(Vector3(0.5, 0.36, 0.9), w0, Vector3(0, 0.25, 0.1), false, h); bit(Vector3(0.44, 0.24, 0.5), Color(0.88, 0.93, 1), Vector3(0, 0.48, 0.3), false, h); bit(Vector3(0.15, 0.6, 0.15), w0, Vector3(0, 0.65, -0.36), false, h); bit(Vector3(0.2, 0.2, 0.3), w0, Vector3(0, 0.95, -0.45), false, h); bit(Vector3(0.12, 0.09, 0.18), Color(1, 0.6, 0.2), Vector3(0, 0.92, -0.67), true, h); return h
+	var h := hub(); var w0 := Color(0.82, 0.88, 0.98)
+	own(Fx.limb([[0, 0.24, -0.42, 0.24, 0.24], [0, 0.26, -0.1, 0.52, 0.4], [0, 0.3, 0.3, 0.46, 0.36], [0, 0.42, 0.66, 0.08, 0.06]], w0), h)
+	for s in [-1, 1]: own(Fx.limb([[0.2 * s, 0.4, -0.22, 0.1, 0.18], [0.27 * s, 0.46, 0.12, 0.12, 0.3], [0.16 * s, 0.56, 0.56, 0.04, 0.06]], Color(0.92, 0.96, 1)), h)
+	own(Fx.limb([[0, 0.3, -0.36, 0.2, 0.2], [0, 0.55, -0.52, 0.13, 0.13], [0, 0.82, -0.42, 0.11, 0.11], [0, 0.98, -0.5, 0.18, 0.17], [0, 0.95, -0.62, 0.1, 0.1]], w0), h); own(Fx.limb([[0, 0.95, -0.62, 0.1, 0.07], [0, 0.91, -0.78, 0.04, 0.03]], Color(1, 0.6, 0.2), true), h); return h
 func flower(c: Color, s := 1.0) -> Node3D:
 	var n := Node3D.new(); n.scale = Vector3.ONE * s
 	for i in 5: var p := own(Fx.cut("petal", Vector3(0.34, 0.12, 0.42), c if i % 2 else c.lightened(0.2), about(i, 5, 0.25, 0.42)), n); p.rotation = Vector3(0, -TAU * i / 5 - PI / 2, 0)
@@ -172,12 +176,12 @@ func _build(men: Array) -> void:
 				var h := hub(about(i, 6, rad * 0.52)); h.rotation.y = -TAU * i / 6.0 + 0.5; put(h, i); var c0 := Color(0.93, 0.89, 0.76)
 				own(Fx.limb([[0, -0.6, 0, 0.17, 0.17], [0.03, 0.3, 0, 0.12, 0.12], [0, 0.75, 0, 0.17, 0.15]], c0, false), h); for j in 4: own(Fx.limb([[0, 0.76, 0, 0.09, 0.09], [-0.1, 1.04, (j - 1.5) * 0.17, 0.08, 0.08], [-0.34, 1.14, (j - 1.5) * 0.2, 0.06, 0.06]], c0, false), h)
 		"wind":   # a pillar of it, and his feathers going up inside
-			paint(rad, "float s = sin(w * 4.0 - d * 9.0 + t * 6.0); k = step(d, 0.96) * (0.2 + 0.5 * step(0.66, s) + 0.3 * step(0.9, d)); c = mix(a.rgb, b.rgb, step(0.66, s));", Color(0.3, 0.8, 0.62), Color(0.92, 1, 0.96))
+			paint(rad, "float s = sin(w * 4.0 - d * 9.0 + t * 6.0); k = step(d, 0.96) * (0.24 + 0.3 * step(0.66, s) + 0.3 * step(0.9, d)); c = mix(a.rgb, b.rgb, step(0.66, s));", Color(0.3, 0.8, 0.62), Color(0.92, 1, 0.96))
 			for i in 5:
 				var r := rad * (0.46 + 0.12 * i); var h := hub(); put(h, -1 - i)
 				for j in 2:
-					var line := []; for q in 8: var a := PI * j + q * 0.33; line.append([cos(a) * r, 0.04 * q, sin(a) * r, 0.06 + 0.12 * sin(PI * q / 7.0), 0.06 + 0.16 * sin(PI * q / 7.0)])
-					own(Fx.limb(line, Color(0.9, 1, 0.96), true, true), h)
+					var line := []; for q in 8: var a := PI * j + q * 0.33; line.append([cos(a) * r, 0.04 * q, sin(a) * r, 0.03 + 0.07 * sin(PI * q / 7.0), 0.02 + 0.06 * sin(PI * q / 7.0)])
+					own(Fx.limb(line, Color(0.9, 1, 0.96, 0.5), true, true), h)
 			for i in 12: put(own(Fx.cut("feather", Vector3(0.26, 0.08, 0.8), [Color("2fd08a"), Color("f04a4a"), Color("38b8d8")][i % 3])), i)
 		"thunderhead":   # one cloud, broken open in the middle so that you see who is under it
 			paint(rad, "float z = abs(q.y * 0.9 + 0.12 * sin(floor(q.x * 7.0) * 2.4) + (fract(q.x * 3.5) - 0.5) * 0.35); float on = step(0.6, sin(t * 7.8)); k = step(d, 0.96) * (0.45 + 0.5 * step(z, 0.035) * on + 0.25 * step(0.9, d)); c = mix(a.rgb, b.rgb, max(step(z, 0.035) * on, step(0.9, d)));", Color(0.16, 0.18, 0.34), Color(1, 0.88, 0.4))
@@ -274,7 +278,7 @@ func _build(men: Array) -> void:
 			paint(rad, CELLS % 4.2 + "float hot = 0.5 + 0.5 * sin(t * 2.4 + id * 17.0); float coal = step(0.13, edge); vec3 body = mix(vec3(0.2, 0.1, 0.1), vec3(0.62, 0.2, 0.1), hot * smoothstep(0.55, 0.1, edge)) * (1.0 + 0.35 * step(0.0, -to.x - to.y - 0.12)); float lip = 0.93 + 0.03 * sin(w * 7.0) + 0.02 * sin(w * 11.0 + 1.0); c = mix(mix(b.rgb, vec3(1.0, 0.86, 0.42), hot), body, coal); k = step(d, lip) * 0.95;", Color(0.32, 0.12, 0.1), Color(1, 0.55, 0.2)); for i in 9: put(fire(Vector3(0.24, 0.55, 0.24), Color(1, 0.55, 0.2)), i)
 		"hearth":   # three stones, and the fire between them
 			paint(rad, "float r1 = step(0.9, d) * step(d, 0.97); float g = 1.0 - d; k = step(d, 0.95) * (0.22 + 0.5 * g) + r1 * 0.6; c = mix(a.rgb, b.rgb, step(0.55, g) + r1);", Color(0.75, 0.3, 0.12), Color(1, 0.78, 0.35))
-			for i in 3: bit(Vector3(0.6, 0.55, 0.6), Color(0.45, 0.4, 0.38), about(i, 3, 0.72, 0.26), false).rotation.y = i
+			for i in 3: own(Fx.chip(Vector3(0.72, 0.62, 0.7), Color(0.45, 0.4, 0.38), about(i, 3, 0.72, 0.26), i)).rotation.y = i
 			for i in 7: put(fire(Vector3(0.42, 0.95, 0.42), [Color(1, 0.45, 0.12), Color(1, 0.8, 0.35), Color(0.25, 0.95, 0.9)][i % 3]), i)
 		"market":   # a cloth on the ground, and everything on it in rows
 			paint(rad, "float in_ = step(d, 0.97); float band = floor(q.y * 5.0 + 0.5); float v = fract(q.y * 5.0 + 0.5) - 0.5; float u = fract(q.x * 5.0 + 0.5 * mod(band, 2.0)) - 0.5; float dia = abs(u) + abs(v); float odd = mod(abs(band), 2.0); vec3 cloth = mix(a.rgb, vec3(0.16, 0.42, 0.42), odd); vec3 mark = mix(b.rgb, vec3(0.96, 0.9, 0.76), odd); c = mix(cloth, mark, step(dia, 0.36)); c = mix(c, cloth * 0.7, step(dia, 0.22)); c = mix(c, mark, step(dia, 0.1)); c = mix(c, vec3(0.3, 0.1, 0.12), step(0.455, abs(v))); c *= 0.95 + 0.05 * sin(q.y * 160.0); c = mix(c, b.rgb, step(0.84, d)); c = mix(c, a.rgb * 0.75, step(0.87, d) * step(abs(fract(w * 3.8197) - 0.5), 0.27)); c = mix(c, vec3(0.3, 0.1, 0.12), step(0.94, d)); k = in_ * 0.92;", Color(0.72, 0.2, 0.18), Color(1, 0.85, 0.45))
@@ -407,7 +411,7 @@ s *= body; float rule = step(abs(fract(u.y + 0.5) - 0.5), 0.025) * body; float c
 		"heimdall":   # the sound goes out as rainbows
 			for i in 7: put(own(Fx.hoop(1.0, 0.042, Color.from_hsv(i * 0.13, 0.62, 1.0, 0.72), Vector3(0, 0.25, 0))), i)
 		"siren":   # rings and notes close in on her: that is the way everyone is going
-			paint(rad, "float j = fract(d * 5.0 + t * 1.6); k = step(j, 0.24) * step(d, 0.98) * (0.35 + 0.4 * step(0.0, sin(w * 24.0))); c = mix(a.rgb, b.rgb, d);", Color(0.55, 1, 0.8), Color(0.35, 0.65, 1))
+			paint(rad, "float j = fract(d * 5.0 + t * 1.6); k = step(j, 0.24) * step(d, 0.98) * (0.35 + 0.4 * step(0.0, sin(w * 24.0))); c = mix(a.rgb, b.rgb, d);", Color(0.62, 1, 0.82), Color(0.12, 0.72, 0.66))
 			for i in 16: var n := Fx.shot("note"); n.scale = Vector3.ONE * 1.9; put(n, i)
 			hang(men, true, func(_f): var n := Fx.shot("lullaby"); n.scale = Vector3.ONE * 0.9; return n)
 		"pythia":   # a laurel of light over everyone who can't fall

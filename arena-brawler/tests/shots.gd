@@ -6,6 +6,7 @@ func _ready() -> void:
 	var out := OS.get_environment("HUBRIS_OUT") if OS.has_environment("HUBRIS_OUT") else "/tmp/shots"; DirAccess.make_dir_recursive_absolute(out); var i := 0
 	for job in OS.get_environment("HUBRIS_SHOT").split(";"):
 		var a := job.split(":")
+		Warm.skip = a[0] != "hitch"
 		match a[0]:
 			"title": main.title(); await run(4.0)
 			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 16)
@@ -182,7 +183,7 @@ func _ready() -> void:
 			"start":   # start:map:hero : what a player sees as the count runs
 				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); main.sim.state = Sim.READY; main.view.sweep = 0.0; main.view._camera(0.0, true); await skip(75)
 			"altar":   # altar:map:hero : somebody claiming a side altar
-				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 9.0; s.altars[0].t = 0.0; s.altars[0].by = 0; s.altars[0].k = 0.6; s.bodies[0].pos = s.altars[0].pos + Vector2(0.2, 0.3); s.bodies[0].was = s.bodies[0].pos; main.view.sweep = 0.0; main.view._camera(0.0, true); s.altars[1].t = 0.0; await skip(70); main.view.fog.visible = a.size() < 4; if a.size() > 3: main.view.still = true; main.view.cam.position += View.v3(s.altars[1].pos - s.altars[0].pos)
+				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 9.0; s.altars[0].t = 0.0; s.altars[0].by = 0; s.altars[0].k = 0.6; s.bodies[0].pos = s.altars[0].pos + (Vector2(3.0, 3.6) if a[2] == "ra" else Vector2(0.2, 0.3)); s.bodies[0].was = s.bodies[0].pos; main.view.sweep = 0.0; main.view._camera(0.0, true); s.altars[1].t = 0.0; await skip(70); main.view.fog.visible = a.size() < 4; if a.size() > 3: main.view.still = true; main.view.cam.position += View.v3(s.altars[1].pos - s.altars[0].pos)
 				await wait(3)
 			"stands":   # stands:map:cheer : the people who watch
 				Settings.map = a[1]; main.begin("thor", true); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; var ar: ArenaView = main.view.arena; var m := ar.crowd.multimesh; var far := Vector3.ZERO

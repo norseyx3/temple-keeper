@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.93.0 (2026-12-25 08:45 UTC): Whose is that?
+- Every patch of ground and every wide ultimate now has a crisp outline in its side's colour, toothed for foes, so you can tell whose it is whatever it is painted like.
+- Beams have a hot core and a coloured edge. Splashes look like splashes, with drops flying off, instead of starfish.
+- Broken stone looks like broken stone. Rubble from a heavy blow, thrown rocks, hearths and the pieces of Sun Wukong's double have flat faces and sharp corners. They had been getting rounder and rounder, like pebbles.
+- Ne Zha's golden brick is a cast ingot with a red seal. Molten metal runs in an uneven pool with crust on it. Caer Ibormeith's swans have necks and wings. The Dullahan's coach is a hearse with a vaulted roof and ribs.
+- Altars carry the same dark badge with a gold bolt as the signs at the edge of the screen.
+- The ultimate call-out grows with a long name, and portraits fade with their plate. A cooldown never shows 0.0. Signs at the edge of the screen lie under names and health bars.
+- Foes no longer include a champion who is already on your side in matches against bots.
+
 ## v0.92.0 (2026-12-25 08:13 UTC): Made of their own stuff
 - Every burst now has a surface of its own: flames lick up Xiuhtecuhtli's, a wave climbs Tiamat's, stone courses crack on Geb's, lightning runs over Raijin's, and there are leaves, feathers, sun rays, ice, bones, music and webs. Before, they were all the same blue glass. The rim still says whose side it is on.
 - The glass over lasting patches of ground lost its white ribs, so the patch itself can be seen.
