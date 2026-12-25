@@ -528,16 +528,18 @@ static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 					im.surface_set_color(Color(f.d.color.lerp(Color.WHITE, 0.5), 0.9 * u * (1.0 - t))); im.surface_add_vertex(at + across * w); im.surface_add_vertex(at - across * w)
 				im.surface_end()
 		thrust.call(0.0); var go := mi.create_tween(); go.tween_method(thrust, 0.0, 1.0, 0.16); go.tween_callback(mi.queue_free); return
-	var sweep := func(t: float) -> void:
-		im.clear_surfaces(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-		var tip := minf(t * 1.6, 1.0); var tail := clampf(t * 1.6 - 0.75, 0.0, 0.95) * 1.05
-		for i in 25:
-			var u := lerpf(tail, tip, i / 24.0); var d := dir.rotated(Vector3.UP, deg_to_rad(cone * (0.5 - u))); var w := sin(i / 24.0 * PI) ** 0.7 * 0.5
-			var at := d * reach * 0.75 + Vector3.UP * (0.5 - u * 1.0); var c: Color = f.d.color.lerp(Color.WHITE, i / 24.0 * 0.35); var off_ := -d * 0.4 + Vector3.DOWN * 0.9
-			im.surface_set_color(Color(c, 0.9 * sqrt(i / 24.0) * (1.0 - t * 0.5))); im.surface_add_vertex(at - off_ * w * 0.5)
-			im.surface_set_color(Color(c, 0.0)); im.surface_add_vertex(at + off_ * w * 1.3)
-		im.surface_end()
-	sweep.call(0.12); var tw := mi.create_tween(); tw.tween_method(sweep, 0.12, 1.0, 0.2); tw.tween_callback(mi.queue_free)
+	var tone: Color = f.d.color.lerp(Look.foe(), 0.35) if is_foe(f) else f.d.color; var pale := tone.lerp(Color.WHITE, 0.75); var wide := maxf(cone * 0.8, 95.0); var lift := 0.48 if f == f.match_.me else 0.0; var near := 0.62 if f == f.match_.me else 0.8
+	var sweep := func(t: float) -> void:   # from the right shoulder down across to the left, the way the weapon goes
+		im.clear_surfaces(); var tip := minf(t * 1.7, 1.0); var tail := clampf(t * 1.7 - 0.6, 0.0, 0.97); var left := 1.0 - smoothstep(0.6, 1.0, t)
+		for band in 2:   # a soft wake in the fighter's colour, and in front of it the bright line the edge has drawn
+			im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+			for i in 25:
+				var k := i / 24.0; var u := lerpf(tail, tip, k); var d := dir.rotated(Vector3.UP, deg_to_rad(wide * (u - 0.45))); var fat := pow(k, 0.8) * (1.0 - smoothstep(0.9, 1.0, k) * 0.9)
+				var at := d * reach * near + Vector3.UP * (lift + 0.35 - u * 0.75 - 0.2 * sin(u * PI)); var back := Vector3.UP * 0.85 - d * 0.5
+				im.surface_set_color(Color(pale if band else tone, (0.95 if band else 0.62) * minf(k * 2.0, 1.0) * left)); im.surface_add_vertex(at)
+				im.surface_set_color(Color(pale if band else tone, (0.95 if band else 0.0) * minf(k * 2.0, 1.0) * left)); im.surface_add_vertex(at + back * fat * (0.06 if band else 0.5))
+			im.surface_end()
+	sweep.call(0.2); var tw := mi.create_tween(); tw.tween_method(sweep, 0.2, 1.0, 0.24); tw.tween_callback(mi.queue_free)
 const DUST := {"hyacinthus": "fx_petal", "persephone": "fx_petal", "xochipilli": "fx_petal", "hun_batz": "fx_leaf", "atalanta": "fx_leaf", "charon": "fx_drop", "poseidon": "fx_drop", "siren": "fx_drop"}
 const CAST := {"bolt": Color(1, 0.92, 0.6), "soul": Color(0.78, 0.55, 1), "orb": Color(0.55, 1, 0.8), "rot": Color(0.75, 0.95, 0.4), "dawn": Color(1, 0.85, 0.45), "blossom": Color(1, 0.6, 0.85), "slag": Color(1, 0.6, 0.25), "ember": Color(1, 0.65, 0.3), "quill": Color(1, 0.85, 0.45), "moon": Color(0.8, 0.88, 1), "thorn": Color(1, 0.65, 0.85), "coin": Color(0.55, 1, 0.9), "flame": Color(1, 0.6, 0.25), "sunball": Color(1, 0.75, 0.35), "spore": Color(0.9, 0.55, 1),
 	"sun": Color(1, 0.85, 0.4), "sunarrow": Color(1, 0.8, 0.4), "dart": Color(0.7, 0.9, 1), "sand": Color(1, 0.8, 0.5), "silk": Color(0.93, 0.88, 1), "plume": Color(0.5, 1, 0.7), "water": Color(0.6, 0.9, 1), "wave": Color(0.6, 0.9, 1),

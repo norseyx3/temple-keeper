@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.83.0 (2026-12-25 04:15 UTC): Clean Cut
+- Melee blows and Loki's knives leave a crisp crescent that follows the weapon. Before, it was a wide pale smear that swept the opposite way to the hand.
+- The golden gate no longer hazes over the map while you wait behind it. At the horn it draws up out of the way, and your team's own light falls into its place.
+
 ## v0.82.0 (2026-12-25 04:07 UTC): Weight
 - Every limb gathers speed before it swings, like something with weight. Until now a throw, a leap or a cast could turn an arm 63 degrees in a single frame, which read as a snap; the worst start is a third of that, and blows still land exactly when they did.
 - A new check watches every joint of ten fighters through a real match before each release, so snapping can't creep back in.

@@ -1184,9 +1184,12 @@ const GATE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabl
 uniform vec4 col : source_color; uniform float up = 1.0;
 void fragment(){ vec2 p = vec2(UV.x * 3.0, UV.y * 4.0); float bars = smoothstep(0.86, 0.97, abs(fract(p.x) * 2.0 - 1.0)) + smoothstep(0.92, 0.99, abs(fract(p.y) * 2.0 - 1.0)) * 0.7;
  float run = 0.5 + 0.5 * sin(p.y * 5.0 + TIME * 2.0 + sin(p.x * 3.0) * 1.2); float edge = smoothstep(0.25, 0.0, UV.y) + smoothstep(0.8, 1.0, UV.y);
- ALBEDO = mix(col.rgb, vec3(1.0), clamp(bars * 0.5, 0.0, 1.0)); ALPHA = clamp(0.10 + 0.08 * run + bars * 0.42 + edge * 0.3, 0.0, 0.8) * step(UV.y, up); }"   # a grille of light: you see the field through it, and it sinks away when the horn sounds
+ ALBEDO = mix(col.rgb, vec3(1.0), clamp(bars * 0.5, 0.0, 1.0)); float near = smoothstep(1.5, 11.0, -VERTEX.z);   // clear when you stand waiting behind it, plain to see from across the field
+ float lip = (1.0 - smoothstep(0.0, 0.05, abs(UV.y - up))) * step(up, 0.995) * step(0.005, up);
+ ALPHA = clamp((0.10 + 0.08 * run) * mix(0.22, 1.0, near) + bars * mix(0.24, 0.42, near) + edge * mix(0.12, 0.3, near) + lip * 0.8, 0.0, 0.8) * step(UV.y, up + 0.02 * step(up, 0.995) * step(0.005, up)); }"   # a grille of light: you see the field through it, and it sinks away when the horn sounds
 const DOOR := 64                   # doors stop sight and leaps; who may walk or shoot through is told by the barrier layers
 const DOOR_H := 4.2
+const GOLD := Color(1, 0.82, 0.45)
 func _front(k: int) -> Array:   # the open sides of a room, each a run of squares: [middle of the edge, way out, is it a doorway]
 	var out := []
 	for d: Vector2i in DIR.values():
@@ -1272,8 +1275,16 @@ func _gates(dt: float) -> void:   # shut to all before the horn, and to everyone
 		var now := -2 if shut else mine
 		if now != gate.state:
 			gate.state = now; gate.body.collision_layer = 1 | DOOR if shut else DOOR | (Match.barrier_bit(mine) if mine >= 0 else Match.barrier_bit(0) | Match.barrier_bit(1))
-		var want := Color(1, 0.82, 0.45) if shut else Color(0.7, 0.7, 0.78) if mine < 0 else side_col(mine)
-		if want != gate.col: gate.col = want; for s in gate.sheets: s.material_override.set_shader_parameter("col", want)
+		var want := GOLD if shut else Color(0.7, 0.7, 0.78) if mine < 0 else side_col(mine)
+		if want != gate.col:
+			var horn: bool = gate.col == GOLD and not shut and not gate.sheets.is_empty(); gate.col = want
+			for s: MeshInstance3D in gate.sheets:
+				var m: ShaderMaterial = s.material_override
+				if not horn: m.set_shader_parameter("col", want); m.set_shader_parameter("up", 1.0); continue
+				var tw := s.create_tween()   # the golden grille is drawn up out of the way, and the team's own light falls into its place
+				tw.tween_method(func(x): m.set_shader_parameter("up", x), 1.0, 0.0, 0.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+				tw.tween_callback(m.set_shader_parameter.bind("col", want)); tw.tween_interval(0.35)
+				tw.tween_method(func(x): m.set_shader_parameter("up", x), 0.0, 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 
 func _through(f: Fighter) -> void:   # whoever is in a room may always walk out of it
 	var p := f.global_position; var c := cell(p); var in_: bool = room_at.has(c)
