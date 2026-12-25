@@ -118,6 +118,12 @@ class Part:
             k=1-(1-waist*.98)*step(.45,.85,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
         if s.name in("scutes","neck_front","throat_front") and body.get("me") in("fafnir","tiamat"):   # the belly of a dragon: an oval of plates that overlap
             u=(P[:,1]-s.lo[1])/(2*s.h[1]);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*np.sqrt(np.clip(1.06-np.abs(2*u-1)**2.6,.08,1));y=u*2*s.h[1]/.8;P[:,2]-=(.3*(1-(y-np.floor(y)))-.05)*(q[:,2]<0)*np.clip(1-q[:,0]**2*.6,0,1)
+        if body.get("me") in("wukong","hun_batz") and s.name=="face":   # a monkey's face is a heart: two lobes over the eyes, narrow at the mouth
+            x=(P[:,0]-s.c[0])/s.h[0];P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1.12-.3*step(.6,.0,t));P[:,1]+=(.42*np.exp(-((np.abs(x)-.5)/.32)**2)-.38*np.exp(-(x/.2)**2))*step(.55,1.,t)
+        if body.get("me") in("wukong","hun_batz") and s.name=="muzzle":   # a short broad muzzle, not a ball on the nose
+            P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1.28-.42*step(.45,1.,t));P[:,2]+=.42*(q[:,2]<0)*np.clip(-q[:,2],0,1)*(.55+.45*step(.4,1.,t));P[:,1]-=.12
+        if s.name in("bolt_top","bolt_bottom"):   # each half of a thunderbolt runs out into a point
+            up=s.name=="bolt_top";k=np.clip((1-t if up else t)*1.35+.03,.03,1.18);mid=s.c[0]+(.0 if up else .0);P[:,0]=mid+(P[:,0]-mid)*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.45+.45*k)
         if s.name=="head" and body.get("face"):
             chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
             y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.3)**2-((P[:,1]-y+.2*(y-s.lo[1]))/.34)**2)*(q[:,2]<-.4);P[:,2]-=g*.3   # a button of a nose
@@ -136,6 +142,10 @@ class Part:
         skin=np.abs(C-body["skin"]).max(-1)<.13 if body.get("skin") is not None else np.zeros(C.shape[:2],bool)
         blot=noise(P[...,0]*.35+P[...,1]*.22,s.seed)*.5+noise(P[...,1]*.4-P[...,2]*.3,s.seed+4)*.5-.5;v+=blot*.16      # a brush, not a spray can
         big=max(s.h)>.8
+        if body.get("me")=="itztlacoliuhqui" and s.name=="head":   # justice is blindfolded here as well: a black band right round, no eyes to be seen
+            y=P[...,1]-s.lo[1];on=step(.62,.7,y)*step(1.72,1.62,y);C=np.where((y<2.1)[...,None],np.array([.80,.83,.92])*(1-on[...,None])+np.array([.10,.10,.17])*on[...,None]*(1+.35*np.sin(y*9.)[...,None]),C)
+        if body.get("me") in("wukong","hun_batz") and s.name=="muzzle" and n[2]<-.5:   # two nostrils and a mouth that is about to say something
+            x,y=q[...,0],q[...,1];dark=np.maximum(np.exp(-((np.abs(x)-.24)/.1)**2-((y-.42)/.13)**2),np.exp(-((y+.32-.28*x*x)/.075)**2)*(np.abs(x)<.72));C=C*(1-.72*np.clip(dark*1.3,0,1))[...,None]
         if k=="cloth" and big:
             f,deep=s.folds(P);side=1-abs(n[1]);v+=side*deep*(-.62*step(.25,.85,-f)+.34*step(.55,.95,f))+side*.1*(t-.4)
         elif k=="hair" and big and s.name.startswith("braid"):   # a plait: two rows of tufts that cross

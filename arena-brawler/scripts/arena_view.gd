@@ -268,13 +268,16 @@ func _column(p: Vector2) -> void:
 	_sweep(st, fluted, shape, 7, 8); st.generate_tangents()
 	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var m := Surface.mat("marble_plain", (look.wall_tint as Color) * 0.62, {"own_space": true, "low_reach": 2.0}); _tall(mi, o, m)
 	if shape == LOTUS:
-		for q in PAINTED: var b := SurfaceTool.new(); b.begin(Mesh.PRIMITIVE_TRIANGLES); _sweep(b, pts, q[0], 0, q[0].size() - 1); b.generate_tangents(); var ribbon := MeshInstance3D.new(); ribbon.mesh = b.commit(); _tall(ribbon, o, Surface.mat("marble_plain", q[1], {"own_space": true}))
+		for paint in 2:   # the turquoise and the gold, each in one piece; the column already casts the shadow
+			var b := SurfaceTool.new(); b.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for q in PAINTED: if q[1] == paint: _sweep(b, pts, q[0], 0, q[0].size() - 1)
+			b.generate_tangents(); var ribbon := MeshInstance3D.new(); ribbon.mesh = b.commit(); ribbon.material_override = Surface.mat("marble_plain", [Color(0.16, 0.5, 0.52), Color(0.95, 0.68, 0.25)][paint], {"own_space": true}); ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(ribbon)
 	var foot := SurfaceTool.new(); foot.begin(Mesh.PRIMITIVE_TRIANGLES); var round_ := []
 	for q in ring(28): round_.append([p, q[1], 0.0])
 	_shade_foot(foot, round_, 0.95, 1.9); _lay(foot)
 const COLUMN := [[1.0, 0.0], [1.0, 0.2], [0.95, 0.27], [0.86, 0.3], [0.9, 0.38], [0.86, 0.47], [0.72, 0.52], [0.7, 0.56], [0.62, 2.7], [0.7, 2.78], [0.74, 2.84], [0.92, 2.98], [0.98, 3.04], [0.98, 3.22], [0.93, 3.29], [0.84, 3.32], [0.0, 3.32]]
 const LOTUS := [[1.0, 0.0], [1.0, 0.16], [0.95, 0.22], [0.84, 0.24], [0.8, 0.25], [0.77, 0.27], [0.75, 0.3], [0.74, 0.34], [0.6, 2.26], [0.66, 2.32], [0.66, 2.44], [0.61, 2.5], [0.63, 2.62], [0.74, 2.84], [0.94, 3.04], [1.02, 3.14], [1.0, 3.24], [0.9, 3.3], [0.0, 3.3]]   # a papyrus in flower, forty times its size
-const PAINTED := [[[[0.76, 3.325], [0.6, 3.325]], Color(0.16, 0.5, 0.52)], [[[0.54, 3.325], [0.47, 3.325]], Color(0.95, 0.68, 0.25)], [[[0.67, 2.32], [0.685, 2.38], [0.67, 2.44]], Color(0.95, 0.68, 0.25)], [[[0.625, 2.5], [0.645, 2.62], [0.755, 2.84], [0.855, 2.95]], Color(0.16, 0.5, 0.52)], [[[0.768, 0.42], [0.758, 0.56]], Color(0.16, 0.5, 0.52)], [[[0.755, 0.6], [0.752, 0.68]], Color(0.95, 0.68, 0.25)]]
+const PAINTED := [[[[0.76, 3.325], [0.6, 3.325]], 0], [[[0.54, 3.325], [0.47, 3.325]], 1], [[[0.67, 2.32], [0.685, 2.38], [0.67, 2.44]], 1], [[[0.625, 2.5], [0.645, 2.62], [0.755, 2.84], [0.855, 2.95]], 0], [[[0.768, 0.42], [0.758, 0.56]], 0], [[[0.755, 0.6], [0.752, 0.68]], 1]]
 
 func _water() -> void:
 	var left := []   # every pool is one round-cornered basin with a stone rim, level with the floor

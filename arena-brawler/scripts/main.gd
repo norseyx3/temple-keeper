@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.109.0"
+const VERSION := "0.110.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -382,7 +382,7 @@ func options(back: Callable) -> void:
 var waiting := []
 
 # ------------------------------------------------------------------ a match
-var going := false
+var going := false; var last_map := ""
 func go(hero: String, practice := false, labour := "") -> void:   # the page goes dark first, and the arena is built behind that dark
 	if going: return
 	going = true; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06, 0.0); c.set_anchors_preset(Control.PRESET_FULL_RECT); over_all.add_child(c)
@@ -390,15 +390,16 @@ func go(hero: String, practice := false, labour := "") -> void:   # the page goe
 	going = false; begin(hero, practice, labour); over_all.queue_free()
 func begin(hero: String, practice := false, labour := "") -> void:
 	curtain(); leave(); show_page(null); pick = hero
-	var maps := MapData.ALL.keys(); var which: String = Settings.map if Settings.map in maps else maps[randi() % maps.size()]
+	var maps := MapData.ALL.keys(); if maps.size() > 1: maps.erase(last_map)   # any arena, but not the same one twice running
+	var which: String = Settings.map if MapData.ALL.has(Settings.map) else maps[randi() % maps.size()]
 	if labour: which = Labours.of(labour).map
-	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
+	last_map = which; sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
 	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; Runes.wear(mine, Settings.runes); me = 0; var n := Settings.size
 	if practice:
 		range_ = PracticeRange.new(); range_.setup(sim); _open(); range_.place(mine); _show_match(); if Settings.lessons: hud.lessons = Lessons.new()
 		return
 	if labour:
-		for h in Labours.company(hero, Labours.of(labour).friends).slice(1): brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
+		for h in Labours.company(hero, labour).slice(1): brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
 		var l := Labours.new(labour); l.enter(sim)
 		for b in l.foes_: brains.append(Brain.new(b, sim, Settings.difficulty)); brains[-1].runs = l.x.get("rule", "") == "runs"
 		_open(); _show_match(); return

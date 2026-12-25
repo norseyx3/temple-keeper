@@ -216,7 +216,7 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
-DROP={"asag":["eye_1","eye_2"],"polyphemus":["eye","pupil"],"ek_chuah":["pupil_right","pupil_left"],"dullahan":["own_eye_1","own_eye_2"],"fafnir":["eye_right","eye_left","nasal"],"tiamat":["eye_right","eye_left"],"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
+DROP={"set":["eye_right","eye_left"],"camazotz":["eye_right","eye_left"],"asag":["eye_1","eye_2"],"polyphemus":["eye","pupil"],"ek_chuah":["pupil_right","pupil_left"],"dullahan":["own_eye_1","own_eye_2"],"fafnir":["eye_right","eye_left","nasal"],"tiamat":["eye_right","eye_left"],"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
 LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
 def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
     V=[np.array(v,float)*16 for v in V]
@@ -266,6 +266,11 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
             for x,y,X,Y in ((1.5,3.3,1.9,3.8),(.8,4.3,1.15,4.75)):
                 if abs(abs(v[0])-x)<.08 and abs(v[1]-y)<.08:v[0],v[1]=math.copysign(X,v[0]),Y
     if me=="thor" and name.startswith("glove"):c=sum(V)/len(V);V=[c+(v-c)*[1.24,1,1.24] for v in V]   # iron over the hand, not in it
+    if me=="patroclus" and name=="hair":c=sum(V)/len(V);V=[c+(v-c)*[.93,1.,.95]+[0,.1,0] for v in V]
+    if me=="patroclus" and name.startswith("curl_"):   # a head of curls, and not a loaf with buns on it
+        c=sum(V)/len(V);V=[c+(v-c)*1.24+np.array([c[0]*.02,-.32,-.12 if c[2]<0 else 0]) for v in V]
+    if me=="set" and name=="snout":lo=min(v[2] for v in V);hi=max(v[2] for v in V);V=[v*[.86,1,1]+[0,1.35*((hi-v[2])/(hi-lo))**1.3,0] for v in V]   # long and curved, but held up: he is no elephant
+    if me=="quetzalcoatl" and name in("bill_up","bill_low"):lo=min(v[2] for v in V);hi=max(v[2] for v in V);V=[v*[1-.45*(hi-v[2])/(hi-lo),1,1]+[0,(-.12 if name=="bill_up" else .3)*(hi-v[2])/(hi-lo),0] for v in V]   # a duck's bill that is nearly shut
     if me=="patroclus" and name=="cowl":c=sum(V)/len(V);V=[c+(v-c)*[1.04,1.06,1.1] for v in V]
     if me=="achilles" and name.startswith("spaulder"):c=sum(V)/len(V);V=[c+(v-c)*[1.12,1.25,1.3]+[0,.25,0] for v in V]
     if me=="patroclus" and name=="brooch":V=[v-[0,0,.12] for v in V]
@@ -318,7 +323,7 @@ def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and gi
         x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
 PLACE={"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
-PAINTLESS={"quetzalcoatl":(.062,.122,34)}   # heads whose box had beads for eyes: they get eyes like everybody else
+PAINTLESS={"quetzalcoatl":(.062,.122,34),"set":(.058,.15,38),"camazotz":(.052,.125,12)}   # heads whose box had beads for eyes: they get eyes like everybody else
 OWN={"asag":("head_m",((-.028,.094),(.066,.094)),.046,.052,0),"polyphemus":("head_m",((0,.119),),.115,.13,0),"ek_chuah":("head_m",((-.044,.106),(.044,.106)),.036,.056,.022),"dullahan":("own_head_m",((-.043,-.238),(.03,-.238)),.034,.05,0)}   # which part, where, how wide and tall, how far out: one great eye, eyes inside white rings, a head carried under the arm
 BEAST={"fafnir":(.061,.178,60),"tiamat":(.061,.318,60)}   # dragons: one on each side of the long skull
 MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115),"khepri":(.05,.118)}   # a face laid over the head hides the painted dots: where the eyes go on it
@@ -507,6 +512,7 @@ def go(src,dst):
         for _ in range(many):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
         if me=="dullahan" and pt.name=="neck_ring":V=wheel(V,(0,2))
+        if me=="xiuhtecuhtli" and pt.name in("ear_right","ear_left"):V=wheel(V)   # round plugs of turquoise
         if ROUND.match(pt.name) and me!='pythia' and max(hi[0]-lo[0],hi[2]-lo[2])>.15:V=wheel(V,(0,2),.7);k=1.03 if me in('horus','barbatos','ek_chuah','ah_puch') else 1.09;V=V*[k,1,k]   # and clear of the hair
         if me=="eitri" and pt.name in ("bellows","fold_1","bellows_back"):V=wheel(V,(0,1),.6)
         if me=="raijin" and pt.name.startswith("drum_"):V=wheel(V,(0,1))

@@ -7,7 +7,7 @@ func _initialize() -> void:
 		var won := 0; var secs := 0.0; var lost := []
 		for k in n:
 			var s := Sim.new(l.map, k + 1); seed(k * 7 + 3); var lab := Labours.new(l.id); var br := []
-			for h in Labours.company(Heroes.ORDER[(k * 17 + 5) % 60], l.friends): br.append(Brain.new(s.add(h, 0), s, maxi(1, hard) if br else 1))
+			for h in Labours.company(Heroes.ORDER[(k * 17 + 5) % 60], l.id): br.append(Brain.new(s.add(h, 0), s, maxi(1, hard) if br else 1))
 			lab.enter(s); for b in lab.foes_: br.append(Brain.new(b, s, hard)); br[-1].runs = l.get("rule", "") == "runs"
 			s.begin(); var t := 0
 			while s.state != Sim.DONE and t < 60 * 240:

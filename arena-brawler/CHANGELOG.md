@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.110.0 (2026-12-25 16:04 UTC): Better faces
+- Zeus's lightning bolt is a real bolt with points at both ends.
+- Sun Wukong and Hun Batz have monkeys' faces: a pale heart round the eyes and a proper muzzle.
+- Set and Camazotz have eyes instead of yellow beads. Set holds his long snout up, and Quetzalcoatl keeps his bill shut.
+- Patroclus has curls. Itztlacoliuhqui wears his blindfold right round his head, and Xiuhtecuhtli's ear plugs are round.
+- The Twelve Labours: the hind, the mares and the belt say under the clock what counts, and the friends at your side are never the same champion as one of your foes.
+- "Any arena" never gives you the same arena twice running.
+- The painted columns in the Duat draw in fewer pieces.
+
 ## v0.109.0 (2026-12-25 15:43 UTC): The Twelve Labours
 - The Twelve Labours, on the title page: twelve fights against the computer to play alone or with a friend or two beside you, one round each, and each with a rule of its own. A lion you can only hurt from behind, a hydra that comes back twice, a hind to catch, a race for the ambrosia. Champions stand in for the monsters.
 - Each labour you finish earns a laurel, bronze, silver or gold by how hard the bots were, and keeps your best time.

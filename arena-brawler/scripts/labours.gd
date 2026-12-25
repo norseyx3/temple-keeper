@@ -8,7 +8,7 @@ const LIST := [
 		"about": "Nothing gets through his hide from the front, so get behind him.", "aside": "The lion was busy. Achilles is standing in."},
 	{"id": "hydra", "name": "The Lernaean Hydra", "map": "asphodel", "friends": 1, "foes": [["tiamat", "Head"], ["tiamat", "Head"], ["tiamat", "Head"], ["tiamat", "Head"], ["tiamat", "Head"], ["tiamat", "Head"], ["tiamat", "Head"]], "hp": 0.42, "dmg": 0.5, "start": 1, "more": 2, "count": "heads left",
 		"about": "For each head that falls, two more come. There are seven in all.", "aside": "Tiamat has the heads for it."},
-	{"id": "hind", "name": "The Ceryneian Hind", "map": "kunlun", "friends": 0, "foes": [["tuer_shen", "The Hind"]], "hp": 0.6, "quick": 1.06, "limit": 90.0, "rule": "runs",
+	{"id": "hind", "short": "Follow the marks", "name": "The Ceryneian Hind", "map": "kunlun", "friends": 0, "foes": [["tuer_shen", "The Hind"]], "hp": 0.6, "quick": 1.06, "limit": 90.0, "rule": "runs",
 		"about": "She never fights back. She runs. Follow the marks and bring her down in time.", "aside": "Nobody could find the deer, so chase the rabbit."},
 	{"id": "boar", "name": "The Erymanthian Boar", "map": "yggdrasil", "friends": 1, "foes": [["set", "The Boar"]], "hp": 2.7, "dmg": 1.05, "big": 1.35, "rule": "anger",
 		"about": "One very large boar. The more he is hurt, the faster he gets.", "aside": "Set has been a boar before."},
@@ -18,9 +18,9 @@ const LIST := [
 		"about": "Five at once, and none of them can take much.", "aside": "One is a bat and one is a butterfly. It was short notice."},
 	{"id": "bull", "name": "The Cretan Bull", "map": "xibalba", "friends": 1, "foes": [["poseidon", "The Bull"]], "hp": 2.4, "dmg": 1.05, "big": 1.3, "rule": "steady",
 		"about": "He can't be stunned, slowed, held or pushed.", "aside": "Poseidon sent the bull. Poseidon can answer for it."},
-	{"id": "mares", "name": "The Mares of Diomedes", "map": "kunlun", "friends": 2, "foes": [["lilith", "Mare"], ["dullahan", "Mare"], ["ne_zha", "Mare"]], "hp": 0.8, "rule": "bite",
+	{"id": "mares", "short": "Every blow mends them", "name": "The Mares of Diomedes", "map": "kunlun", "friends": 2, "foes": [["lilith", "Mare"], ["dullahan", "Mare"], ["ne_zha", "Mare"]], "hp": 0.8, "rule": "bite",
 		"about": "They eat people. Whatever they do to you mends them.", "aside": "The Dullahan at least brought a horse."},
-	{"id": "belt", "name": "The Belt of Hippolyta", "map": "duat", "friends": 0, "foes": [["atalanta", "Hippolyta"]], "hp": 0.8, "ring": 20.0,
+	{"id": "belt", "short": "One against one", "name": "The Belt of Hippolyta", "map": "duat", "friends": 0, "foes": [["atalanta", "Hippolyta"]], "hp": 0.8, "ring": 20.0,
 		"about": "One against one, and the ground closes in after twenty seconds.", "aside": "Atalanta is looking after the belt."},
 	{"id": "cattle", "name": "The Cattle of Geryon", "map": "olympus", "friends": 1, "foes": [["hecate", "Geryon"], ["hecate", "Geryon"], ["hecate", "Geryon"]], "hp": 1.1, "dmg": 0.42, "rule": "one",
 		"about": "Three bodies and one life. Hurt any of them and you hurt them all.", "aside": "Hecate has always been three people."},
@@ -44,10 +44,10 @@ static func after(id: String) -> String:   # the one that follows, or nothing
 	for i in LIST.size() - 1: if LIST[i].id == id: return LIST[i + 1].id
 	return ""
 
-static func company(hero: String, n: int) -> Array:   # you, and whoever goes with you: a healer first, then somebody who does what you don't
-	var out := [hero]; var plan := ["Support", "Tank"] if Heroes.DATA[hero].role != "Support" else ["Tank", "Ranged"]
+static func company(hero: String, id: String) -> Array:   # you, and whoever goes with you: a healer first, then somebody who does what you don't
+	var l_ := of(id); var there: Array = l_.foes.map(func(f): return f[0]); var out := [hero]; var plan := ["Support", "Tank"] if Heroes.DATA[hero].role != "Support" else ["Tank", "Ranged"]
 	if Heroes.DATA[hero].role == "Tank": plan = ["Support", "Ranged"]
-	for i in n: var l := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == plan[i] and not h in out); out.append(l[randi() % l.size()])
+	for i in l_.friends: var l := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].role == plan[i] and not h in out and not h in there); out.append(l[randi() % l.size()])
 	return out
 
 func _init(id: String) -> void: x = of(id)
@@ -129,7 +129,7 @@ func stands() -> String:         # one line under the clock
 		if down: down.sort_custom(func(a, b): return a.rest < b.rest); return "%s is up again in %d" % [down[0].name, ceili(down[0].rest)]
 		return "Three heads up"
 	if x.has("count"): var n := foes_.filter(func(b): return b.alive or b.away).size(); return "%d %s" % [n, x.count]
-	return x.name
+	return x.get("short", x.name)
 
 # ---- what you have done: Settings.labours holds, for each, [the hardest bots you did it against, your quickest time there]
 const LAUREL := [Color(0.80, 0.52, 0.30), Color(0.78, 0.84, 0.92), Color(1.0, 0.80, 0.32)]

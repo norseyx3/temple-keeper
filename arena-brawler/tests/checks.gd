@@ -276,7 +276,7 @@ func _labours() -> void:   # each can be won by felling whoever stands there, an
 	ok(Labours.LIST.size() == 12, "there are not twelve labours")
 	for l in Labours.LIST:
 		for win in [true, false]:
-			var s := Sim.new(l.map, 5); for h in Labours.company("thor", l.friends): s.add(h, 0)
+			var s := Sim.new(l.map, 5); for h in Labours.company("thor", l.id): s.add(h, 0)
 			var lab := Labours.new(l.id); lab.enter(s); s.begin(); s.state = Sim.FIGHT; ok(s.bodies.filter(func(b): return b.team == 1 and b.alive).size() == l.get("start", l.foes.size()), l.id + ": the wrong number of foes at the start")
 			for t in 60 * 30:
 				if t % 20 == 0:
