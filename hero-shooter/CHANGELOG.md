@@ -1,5 +1,8 @@
 # Agon changelog
 
+## v0.104.0 (2026-12-25 13:59 UTC): Look at My Hair
+- Medusa sees her own snakes. Two of them hang in the upper corners of her view, look about, strike in turn as she fires, and draw back when the fighting stops. Her venom comes from their mouths, where it used to come out of thin air.
+
 ## v0.103.0 (2026-12-25 13:29 UTC): Boats, Bridges and Clouds
 - Ra's Day Barque is a boat. A crescent of bound reeds comes up under his feet, leans the way he flies, and its prow stands low in his own view.
 - Heimdall's rainbow bridge can be seen and walked on wherever he lays it. On level ground it used to run inside the steps, so the cooldown was spent on nothing; now it arches over them. It is one ribbon of light instead of flat stripes, and it pales for a second before it goes.

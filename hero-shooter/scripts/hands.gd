@@ -105,6 +105,7 @@ var thrown := 1.0
 func tip() -> Vector3:   # where a shot leaves, on this screen
 	if bow: return global_transform * (BowView.GRIP_UP + Vector3(0.03, 0.03, -0.35))
 	if held: return held.global_transform * end
+	if brood: return brood[biter].on.global_transform * Vector3(0, -0.01, -0.11)
 	return global_transform * Vector3(0.14, -0.3, -0.9)
 
 func _find_tip() -> void:
@@ -124,7 +125,7 @@ func build(who: Fighter) -> void:
 	if f and f.body.acted.is_connected(act): f.body.acted.disconnect(act)
 	f = who
 	for c in get_children(): c.queue_free()
-	arm.clear(); reach.clear(); more.clear(); move = ""; reloading = false
+	arm.clear(); reach.clear(); more.clear(); brood.clear(); move = ""; reloading = false
 	var h: Array = HOLD[f.d.model]
 	var src := Art.model(f.d.model)
 	var k: float = minf(f.d.h, 2.2) / (float(f.d.top) / 16.0)
@@ -285,8 +286,28 @@ func run(dt: float, look: Vector2) -> void:
 		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5 or move == "hurl" and move_t < 0.75): thrown = minf(1.0, thrown + dt * 7.0)
 		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
 	if f.d.model == "ne_zha": _more_arms(dt)
+	if f.d.model == "medusa": _snakes(dt)
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
 	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)
+
+## Medusa fights with her hair: two of her snakes hang into the upper corners of her view, look about, and strike in turn.
+var brood: Array[Dictionary] = []
+var biter := 0
+func bite() -> void:   # the next of them spits
+	if brood.is_empty(): return
+	biter = 1 - biter; brood[biter].hit = 1.0
+func _snakes(dt: float) -> void:
+	if brood.is_empty():
+		for s: float in [1.0, -1.0]:
+			var x := Art.prop("hair_snake"); if x == null: return
+			var box := AABB(); for y: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): box = box.merge(y.transform * y.get_aabb()); y.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; y.set_meta("fp", true)
+			var on := Node3D.new(); add_child(on); on.add_child(x); x.scale = Vector3(s, 1, 1) * 0.50 / maxf(box.size.z, 0.01); brood.append({"on": on, "side": s, "hit": 0.0, "out": 0.0, "busy": 0.0})
+	for k in brood:
+		var s: float = k.side; k.hit = move_toward(k.hit, 0.0, dt * 6.0); k.out = lerpf(k.out, k.hit, 1.0 - exp(-dt * (45.0 if k.hit > 0.6 else 14.0)))
+		k.busy = 2.5 if k.hit > 0.0 else k.busy - dt; k.near = lerpf(k.get("near", 0.0), float(k.busy > 0.0), 1.0 - exp(-dt * (14.0 if k.busy > 0.0 else 3.0)))   # they come down to fight and draw back afterwards
+		var out: float = k.out; var n := t * 1.15 + s * 1.3
+		k.on.position = Vector3(s * (0.70 - 0.12 * out) + sin(n) * 0.014, 0.44 - 0.08 * k.near - 0.06 * out + sin(n * 1.7) * 0.010, -0.76 - 0.18 * out)
+		k.on.rotation = Vector3(-0.10 + sin(n * 1.3) * 0.07 * (1.0 - out), s * (0.42 - 0.1 * out) + sin(n * 0.7) * 0.16 * (1.0 - out), sin(n * 0.9) * 0.10)
 
 ## Three heads, six arms: while it lasts Ne Zha sees four more arms of gold light about their own, a beat behind them.
 var more: Array[Dictionary] = []

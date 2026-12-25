@@ -146,6 +146,7 @@ func _ready() -> void:
 				for ii in mc.fighters.size(): if mc.fighters[ii] != mc.me: mc.fighters[ii].global_position = Vector3(40, 0, 40 + ii * 2)
 				for ii in 3: fo6[ii].global_position = mc.me.global_position + Vector3([-3.0, 0.3, 3.4][ii], 0, [-8.0, -6.5, -10.0][ii]); fo6[ii].cmd = Cmd.new(); fo6[ii].cmd.yaw = PI; fo6[ii].reset_physics_interpolation()
 				mc.friends(0).filter(func(o): return o != mc.me)[0].global_position = mc.me.global_position + Vector3(-2.2, 0, -4.0)
+				if a[2] == "reload": mc.me.ammo = 0
 				await run(0.3, ""); Input.action_press(a[2])
 				if a.size() > 5: Input.action_press("forward")   # cast:hero:key:step:hold:run
 				for ii in 6:

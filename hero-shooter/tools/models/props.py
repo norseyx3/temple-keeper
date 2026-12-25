@@ -543,6 +543,14 @@ def nimbus(s):   # the somersault cloud, as it is painted in old scrolls: a soft
         return curve(q,[(1.5-.07*i)*k for i in range(12)])
     s.add("root","curls",union([curl(a,R.uniform(.85,1.05),1 if i%2 else -1) for i,a in enumerate(ang(9,.35))],.2),(255,252,246),"skin",cell=.5,to=(176,200,244),fade=.7)
 
+@thing
+def hair_snake(s):   # one of Medusa's own, as she sees it: the head looks along -Z, the neck runs back, up and out of sight
+    s.big=40;P=[(0,0,0),(0,.2,3.),(.9,1.6,6.4),(2.2,5.0,8.8),(2.4,9.4,10.4),(1.2,14.,12.6),(1.,19.,16.),(2.,24.,20.)]
+    s.add("root","neck",union([curve(P,[1.35,1.3,1.5,1.8,2.1,2.4,2.7,3.]),ball((0,.25,-1.7),(2.1,1.25,2.5)),ball((0,.1,-4.1),(1.3,.85,1.7)),pair(ball((1.25,.75,-2.2),(.85,.75,1.1)))],.7),(150,212,96),"gloss",cell=.3,to=(104,170,84),fade=.5)
+    s.add("root","belly",union([curve([(x*.98,y-.75,z-.35) for x,y,z in P],[.95,.9,1.1,1.3,1.6,1.9,2.2,2.5]),ball((0,-.75,-3.1),(1.35,.5,2.4))],.4),(222,222,150),"skin",cell=.24)
+    s.add("root","eyes",pair(ball((1.55,1.05,-2.9),(.5,.55,.6))),(255,206,70),"glow",cell=.14);s.add("root","slits",pair(ball((1.98,1.08,-3.05),(.12,.42,.18))),(30,26,20),"gloss",cell=.1)
+    s.add("root","fangs",pair(limb((.75,-.3,-5.),(.72,-1.5,-5.3),.24,.05)),(255,250,230),"gloss",cell=.1);s.add("root","tongue",union([limb((0,-.35,-5.4),(0,-.5,-7.4),.17,.14),pair(limb((0,-.5,-7.4),(.5,-.35,-8.4),.13,.05))],.05),(226,66,86),"gloss",cell=.1)
+
 THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"roots":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
 DETAIL={"ceiba":.3,"roots":.35,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows

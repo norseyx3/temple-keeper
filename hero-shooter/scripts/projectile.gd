@@ -25,6 +25,7 @@ func _emerge(dt: float) -> void:   # drawn from the weapon's tip and small, then
 
 const WEAPONS := ["hammer", "sun"]   # what leaves the hand empty until it is back
 func _mine() -> void:
+	if not Fx.off and is_instance_valid(view) and view.f == f and view.brood: view.bite()
 	var own_weapon: bool = o.has("back") and o.get("look", "") in WEAPONS
 	if own_weapon and is_instance_valid(f) and f.body: f.body.away = self
 	if not Fx.off and Fx.CAST.has(o.get("look", "bolt")):   # a blink of light where it leaves the staff
