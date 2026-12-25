@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.90.0 (2026-12-25 07:02 UTC): Painted grounds
+- Ghosts are ghosts now. The riders of the Wild Hunt, Hecate's other selves, the heroes on Calliope's scroll, Achilles standing round Patroclus, and what a dash or a blink leaves behind used to be piles of see-through scraps. They are one clear body with a bright edge and their own painted folds. Champions who are hidden or cannot be hit are drawn the same way.
+- Thoth's ultimate is a real page: eyes, water, suns, ankhs, reeds and ibises in ruled columns on papyrus, some of them in red ink.
+- Redrawn patches of ground: Xiuhtecuhtli's embers are coals with glowing cracks, Ek Chuah's market is a woven cloth, the fold has straw in it, the moon has craters, and Ne Zha's nine dragons have proper bodies.
+- Redrawn ultimates: Uriel's sword is a blade of fire with flames streaming off it, Medusa's eye has an iris and the floor round it cracks into stone, Charon stands in a real boat with a hull and benches, Heimdall's rainbows are smooth rings, Hephaestus' mountain runs with lava, and Itztlacoliuhqui's scythe is one curved blade over cracking ice.
+- Foam on rivers is long drops instead of bricks.
+
 ## v0.89.0 (2026-12-25 06:06 UTC): Seen from behind
 - Champions look cleaner from behind, which is how you see them most. Hou Yi's sun and Chang'e's moon are smooth and round, and so are Ra's and Khepri's suns and Raijin's drums.
 - Medusa's hood is smaller and sits behind the neck, so the snakes show above it.

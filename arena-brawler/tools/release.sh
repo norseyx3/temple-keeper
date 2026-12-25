@@ -28,5 +28,6 @@ git archive --format=zip -o /tmp/hubris-src.zip HEAD:arena-brawler
 # every version is in git; only the hourly copies are kept as files, to spare the project's storage
 cp arena-brawler/build/Hubris-*.zip $O/play/; cp arena-brawler/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; cp arena-brawler/docs/art_*.png $O/docs/
 H=$(date -u +%Y-%m-%d_%H00); ls $O/hourly | grep -q "$H" || cp /tmp/hubris-src.zip $O/hourly/hubris-${H}-v$V.zip
+ls $O/hourly/hubris-*.zip | sort | head -n -12 | xargs -r rm -f   # the newest twelve stay
 git fetch -q origin claude/project-thread-fc2eds; [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] && echo "pushed"
 sleep 8; ls -la $O/play; ls $O/hourly | tail -2

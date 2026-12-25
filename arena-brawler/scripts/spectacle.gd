@@ -5,6 +5,7 @@ const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0
 	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2}   # as long as it lasts
 const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith"]
 const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus"]
+const CELLS := "vec2 u = q * %.1f; vec2 iu = floor(u); vec2 fu = fract(u); float m1 = 9.0; float m2 = 9.0; float id = 0.0; vec2 to = vec2(0.0); for (int i = 0; i < 9; i++) { vec2 g = vec2(float(i - 3 * (i / 3)) - 1.0, float(i / 3) - 1.0); vec2 z = iu + g; vec2 o = fract(sin(vec2(dot(z, vec2(127.1, 311.7)), dot(z, vec2(269.5, 183.3)))) * 43758.5); vec2 r = g + o - fu; float l = length(r); if (l < m1) { m2 = m1; m1 = l; id = o.x; to = r; } else if (l < m2) m2 = l; } float edge = m2 - m1; "   # uneven tiles for paint(): edge is how far it is to the next one, id a number of its own, to the way to its middle
 const LANDS := ["written", "tapestry", "noon", "sunrise", "peak", "newfire"]
 var kind := ""
 var life := 1.0
@@ -65,8 +66,8 @@ func hang(men: Array, foes: bool, make: Callable) -> void:   # something over th
 		if f.b.alive and f.visible and (f.b.team != man.b.team) == foes and f.b.pos.distance_to(man.b.pos) < rad + f.b.r and f != man: var n: Node3D = make.call(f); add_child(n); n.top_level = true; heads.append([n, f])
 func ghost(model: String, high: float, c: Color) -> Node3D:   # someone else's shape, see-through
 	var x := Art.model(model); if x == null: return Node3D.new()
-	x.scale = Vector3.ONE * high / (Heroes.DATA[model].top / 16.0); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = c; m.cull_mode = BaseMaterial3D.CULL_BACK
-	for i: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): i.material_override = m; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	x.scale = Vector3.ONE * high / (Heroes.DATA[model].top / 16.0)
+	for i: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): i.material_override = Fx.spirit(Color(c, minf(1.0, c.a * 1.45)), i.mesh); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return x
 
 # ---- each scene
@@ -96,8 +97,10 @@ func _build(men: Array) -> void:
 		"dragons":   # nine of them, heads to the middle, breathing in
 			for i in 9:
 				var dr := hub(about(i, 9, rad * 0.88)); dr.rotation.y = -TAU * i / 9 + PI / 2; put(dr, i)   # its nose points north, which is now the middle
-				for k in 5: bit(Vector3(0.44 - 0.05 * k, 0.4 - 0.04 * k, 0.46), Color(0.92, 0.25, 0.15) if k % 2 else Color(1, 0.7, 0.2), Vector3(0.22 * sin(k * 1.4), 0.75 + 0.3 * cos(k * 1.1), 0.42 * k), false, dr)
-				bit(Vector3(0.6, 0.45, 0.65), Color(1, 0.75, 0.25), Vector3(0, 1.1, -0.4), false, dr); bit(Vector3(0.44, 0.14, 0.5), Color(1, 0.4, 0.15), Vector3(0, 0.86, -0.6), true, dr); for s in [-1, 1]: bit(Vector3(0.08, 0.35, 0.08), Color(1, 0.95, 0.7), Vector3(0.2 * s, 1.45, -0.2), true, dr)
+				var spine := []; for k in 6: spine.append([0.24 * sin(k * 1.4), 0.75 + 0.3 * cos(k * 1.1), 0.42 * k - 0.12, 0.46 - 0.07 * k, 0.42 - 0.065 * k])
+				own(Fx.limb(spine, Color(0.92, 0.25, 0.15)), dr); for k in 5: own(Fx.cut("leaf", Vector3(0.16, 0.1, 0.36), Color(1, 0.75, 0.25), Vector3(0.24 * sin(k * 1.4), 0.98 + 0.3 * cos(k * 1.1) - 0.03 * k, 0.42 * k)), dr).rotation.x = -0.9
+				own(Fx.ball(Vector3(0.6, 0.48, 0.66), Color(1, 0.72, 0.24), Vector3(0, 1.1, -0.4), false), dr); own(Fx.ball(Vector3(0.4, 0.26, 0.5), Color(1, 0.82, 0.4), Vector3(0, 1.02, -0.74), false), dr); own(Fx.ball(Vector3(0.34, 0.12, 0.44), Color(1, 0.4, 0.15), Vector3(0, 0.86, -0.66)), dr)
+				for x in [-1, 1]: own(Fx.limb([[0.16 * x, 1.26, -0.3, 0.12, 0.12], [0.26 * x, 1.52, -0.12, 0.09, 0.09], [0.24 * x, 1.7, 0.12, 0.03, 0.03]], Color(1, 0.95, 0.7)), dr); own(Fx.ball(Vector3.ONE * 0.12, Color(0.12, 0.06, 0.08), Vector3(0.2 * x, 1.2, -0.62)), dr)
 			paint(rad, "float j = fract(d * 3.0 + t * 1.2 + 0.12 * sin(w * 9.0)); c = mix(a.rgb, b.rgb, step(0.6, j)); k = step(d, 0.8) * (0.3 + 0.4 * step(0.6, j));", Color(0.75, 0.16, 0.05), Color(1, 0.75, 0.2))
 		"courses":   # the sun, the moon and seven stars, each on a road of its own
 			put(sun(0.36), 0); put(Fx.shot("moon"), 1); for i in 7: var s := hub(); for z in 3: own(Fx.cut("leaf", Vector3(0.16, 0.14, 0.52), Color(1, 0.96, 0.8)), s).rotation.y = z * PI / 3; put(s, i + 2)
@@ -124,7 +127,7 @@ func _build(men: Array) -> void:
 			paint(rad, "float r1 = fract(d * 2.0 - t * 0.9); k = step(d, 0.95) * (0.32 + 0.4 * step(0.8, r1)) ; c = mix(a.rgb, b.rgb, step(0.8, r1));", Color(0.2, 0.4, 0.12), Color(0.75, 1, 0.3))
 		"river":   # the whole Seine, and her boat on it; downstream is +x
 			paint(rad, "float y = abs(q.y) / 0.267; float bend = 0.07 * sin(q.x * 9.0 - t * 3.0); float in_ = step(y + bend, 1.0) * step(abs(q.x), 0.99); float s = fract(q.x * 3.0 - t * 1.3 + 0.35 * sin(y * 5.0)); float foam = step(0.84, y + bend) + step(0.88, s) * step(0.3, fract(q.y * 23.0)); k = in_ * (0.72 + 0.2 * foam); c = mix(mix(a.rgb, a.rgb * 0.75, step(y, 0.5)), b.rgb, min(1.0, foam));", Color(0.14, 0.5, 0.66), Color(0.86, 1, 1))
-			for i in 26: put(bit(Vector3(0.55, 0.28, 0.2), Color(0.88, 1, 1)), i)
+			for i in 26: var h := hub(); own(Fx.cut("leaf", Vector3(0.26, 0.14, 0.72), Color(0.88, 1, 1)), h).rotation.y = -PI / 2; put(h, i)
 			var d := hub(); put(d, -1)   # the boat is a duck: hull, gilt rail, neck, green head, a wreath in the beak
 			own(Fx.ball(Vector3(3.0, 1.1, 1.5), Color(0.62, 0.42, 0.24), Vector3(0, 0.35, 0), false), d); var rail := own(Fx.hoop(0.72, 0.13, Color(1, 0.82, 0.35), Vector3(0, 0.62, 0)), d); rail.scale.x = 1.9; own(Fx.ball(Vector3(2.4, 0.2, 1.2), Color(0.4, 0.26, 0.15), Vector3(0, 0.68, 0), false), d)
 			var nk := own(Fx.rod(Vector3(0.42, 1.5, 0.42), Color(0.72, 0.5, 0.28), Vector3(1.4, 1.1, 0)), d); nk.rotation.z = -0.2; own(Fx.hoop(0.22, 0.12, Color(1, 0.95, 0.85), Vector3(1.5, 1.42, 0)), d); own(Fx.ball(Vector3(0.85, 0.66, 0.68), Color(0.2, 0.62, 0.42), Vector3(1.6, 1.85, 0), false), d); own(Fx.ball(Vector3(0.7, 0.18, 0.44), Color(1, 0.72, 0.2), Vector3(2.1, 1.74, 0)), d)
@@ -133,7 +136,7 @@ func _build(men: Array) -> void:
 			for i in 5: var u := Fx.shot("duck"); u.scale = Vector3.ONE * 1.3; u.rotation.y = -PI / 2; put(u, -2 - i)
 		"current":
 			paint(rad, "float y = abs(q.y) / 0.3125; float s = fract(q.x * 2.2 - t * 1.4 + y * 0.35); float ar = step(0.72, s); k = step(y, 1.0) * step(abs(q.x), 0.98) * (0.45 + 0.4 * ar + 0.3 * step(0.88, y)); c = mix(a.rgb, b.rgb, max(ar, step(0.88, y)));", Color(0.16, 0.5, 0.62), Color(0.75, 0.98, 1))
-			for i in 9: put(bit(Vector3(0.42, 0.2, 0.14), Color(0.85, 1, 1)), i)
+			for i in 9: var h := hub(); own(Fx.cut("leaf", Vector3(0.2, 0.12, 0.6), Color(0.85, 1, 1)), h).rotation.y = -PI / 2; put(h, i)
 		"spring":   # a stone basin with water rising in it, and what people left there
 			paint(rad, "float r1 = fract(d * 3.0 - t * 0.7); k = step(d, 0.93) * (0.5 + 0.35 * step(0.82, r1)); c = mix(a.rgb, b.rgb, step(0.82, r1));", Color(0.2, 0.62, 0.68), Color(0.85, 1, 0.98))
 			for i in 14: var a := TAU * i / 14; var s := bit(Vector3(0.5, 0.36 + 0.1 * (i % 3), rad * 0.4), Color(0.72, 0.7, 0.62).darkened(0.07 * (i % 2)), Vector3(cos(a) * rad, 0.15, sin(a) * rad), false); s.rotation.y = -a
@@ -197,7 +200,7 @@ func _build(men: Array) -> void:
 					2: for y in 2: own(Fx.limb([[-0.3, 0.12 * (y * 2 - 1), 0, 0.08, 0.08], [-0.15, 0.12 * (y * 2 - 1) + 0.1, 0, 0.08, 0.08], [0, 0.12 * (y * 2 - 1), 0, 0.08, 0.08], [0.15, 0.12 * (y * 2 - 1) + 0.1, 0, 0.08, 0.08], [0.3, 0.12 * (y * 2 - 1), 0, 0.08, 0.08]], g), h)
 					3: own(Fx.limb([[-0.22, -0.1, 0, 0.09, 0.09], [-0.12, 0.14, 0, 0.09, 0.09], [0.12, 0.14, 0, 0.09, 0.09], [0.22, -0.1, 0, 0.09, 0.09], [-0.22, -0.1, 0, 0.09, 0.09]], g), h)
 		"mortar":   # the full moon laid on the floor, and what the rabbit pounds comes off it
-			paint(rad, "float beat = fract(t * 2.0); float ring = step(abs(d - beat * 0.95), 0.03) * (1.0 - beat); float sea = step(length(q - vec2(0.3, -0.25)), 0.2) + step(length(q - vec2(-0.4, -0.3)), 0.13) + step(length(q - vec2(0.35, 0.42)), 0.11) + step(length(q - vec2(-0.35, 0.4)), 0.16); float edge = step(0.9, d); k = step(d, 0.96) * (0.5 + 0.1 * min(sea, 1.0) + 0.3 * edge + 0.5 * ring); c = mix(a.rgb * (1.0 - 0.2 * min(sea, 1.0)), b.rgb, max(ring, 0.0));", Color(1, 0.94, 0.7), Color(1, 1, 1))
+			paint(rad, "float beat = fract(t * 2.0); float ring = step(abs(d - beat * 0.95), 0.03) * (1.0 - beat); vec3 moon = a.rgb * (1.0 - 0.16 * smoothstep(0.3, 1.0, d)); vec3 pits[7] = vec3[7](vec3(0.3, -0.25, 0.2), vec3(-0.42, -0.32, 0.14), vec3(0.36, 0.44, 0.12), vec3(-0.34, 0.38, 0.17), vec3(0.68, 0.08, 0.09), vec3(-0.7, 0.06, 0.08), vec3(0.0, 0.7, 0.08)); for (int i = 0; i < 7; i++) { vec2 z = q - pits[i].xy; float l = length(z) / pits[i].z; moon = mix(moon, a.rgb * vec3(0.8, 0.79, 0.86), step(l, 1.0)); moon = mix(moon, a.rgb * vec3(0.68, 0.68, 0.8), step(l, 1.0) * step(0.78, length(z / pits[i].z - vec2(0.3)))) ; moon = mix(moon, vec3(1.0, 0.99, 0.9), step(abs(l - 1.03), 0.07) * step(0.2, dot(z / pits[i].z, vec2(0.7)))); } c = mix(moon, b.rgb, max(ring, step(0.92, d))); k = step(d, 0.96) * 0.86;", Color(1, 0.94, 0.7), Color(1, 1, 1))
 			for i in 7: var h := hub(); put(h, i); own(Fx.cut("leaf", Vector3(0.26, 0.08, 0.5), Color(0.5, 0.8, 0.45)), h); own(Fx.ball(Vector3.ONE * 0.18, Color(1, 0.8, 0.35), Vector3(0, 0.06, 0)), h)
 		"sandstorm":   # it turns about you: a wall of it, low, with an open middle
 			paint(rad, "float s = sin(w * 5.0 - d * 7.0 + t * 7.0); k = step(d, 0.97) * step(0.2, d) * (0.24 + 0.4 * step(0.4, s) * step(0.4, d) + 0.3 * step(0.9, d)); c = mix(a.rgb, b.rgb, step(0.4, s));", Color(0.72, 0.5, 0.24), Color(0.96, 0.8, 0.5))
@@ -268,13 +271,13 @@ func _build(men: Array) -> void:
 			for i in 60: var a := i * 2.4; var r := rad * 0.9 * sqrt((i + 0.5) / 60.0); own(Fx.disc_of(0.17, 0.08, Color(1, 0.8, 0.3).darkened(0.1 * (i % 3)), Vector3(cos(a) * r, 0.08 + 0.35 * maxf(0.0, 1.0 - r / rad) * (i % 3), sin(a) * r), i % 4 == 0)).rotation = Vector3(0.4 * sin(i), a, 0.3 * cos(i * 2.0))
 			for i in 4: var h := hub(about(i, 4, rad * 0.66)); bit(Vector3(0.14, 0.3, 0.14), Color(1, 0.85, 0.4), Vector3(0, 0.25, 0), false, h); bit(Vector3(0.4, 0.3, 0.4), [Color(1, 0.82, 0.35), Color(0.75, 0.8, 0.88)][i % 2], Vector3(0, 0.52, 0), i % 2 == 0, h); bit(Vector3(0.2, 0.2, 0.2), [Color(0.9, 0.2, 0.3), Color(0.25, 0.75, 1)][i % 2], Vector3(0.4, 0.2, 0.3), true, h)
 		"embers":
-			paint(rad, "float n = step(0.25, sin(q.x * 17.0 + t) * sin(q.y * 15.0 - t)); k = step(d, 0.93) * (0.45 + 0.4 * n); c = mix(a.rgb, b.rgb, n);", Color(0.32, 0.12, 0.1), Color(1, 0.55, 0.2)); for i in 9: put(fire(Vector3(0.24, 0.55, 0.24), Color(1, 0.55, 0.2)), i)
+			paint(rad, CELLS % 4.2 + "float hot = 0.5 + 0.5 * sin(t * 2.4 + id * 17.0); float coal = step(0.13, edge); vec3 body = mix(vec3(0.2, 0.1, 0.1), vec3(0.62, 0.2, 0.1), hot * smoothstep(0.55, 0.1, edge)) * (1.0 + 0.35 * step(0.0, -to.x - to.y - 0.12)); float lip = 0.93 + 0.03 * sin(w * 7.0) + 0.02 * sin(w * 11.0 + 1.0); c = mix(mix(b.rgb, vec3(1.0, 0.86, 0.42), hot), body, coal); k = step(d, lip) * 0.95;", Color(0.32, 0.12, 0.1), Color(1, 0.55, 0.2)); for i in 9: put(fire(Vector3(0.24, 0.55, 0.24), Color(1, 0.55, 0.2)), i)
 		"hearth":   # three stones, and the fire between them
 			paint(rad, "float r1 = step(0.9, d) * step(d, 0.97); float g = 1.0 - d; k = step(d, 0.95) * (0.22 + 0.5 * g) + r1 * 0.6; c = mix(a.rgb, b.rgb, step(0.55, g) + r1);", Color(0.75, 0.3, 0.12), Color(1, 0.78, 0.35))
 			for i in 3: bit(Vector3(0.6, 0.55, 0.6), Color(0.45, 0.4, 0.38), about(i, 3, 0.72, 0.26), false).rotation.y = i
 			for i in 7: put(fire(Vector3(0.42, 0.95, 0.42), [Color(1, 0.45, 0.12), Color(1, 0.8, 0.35), Color(0.25, 0.95, 0.9)][i % 3]), i)
 		"market":   # a cloth on the ground, and everything on it in rows
-			paint(rad, "vec2 z = abs(q); float in_ = step(d, 0.97); float s = step(0.5, fract((q.x + q.y) * 4.0)); float s2 = step(0.5, fract((q.x - q.y) * 4.0)); k = in_ * 0.62; c = mix(a.rgb, b.rgb, abs(s - s2) * 0.75 + step(0.9, d));", Color(0.72, 0.2, 0.18), Color(1, 0.85, 0.45))
+			paint(rad, "float in_ = step(d, 0.97); float band = floor(q.y * 5.0 + 0.5); float v = fract(q.y * 5.0 + 0.5) - 0.5; float u = fract(q.x * 5.0 + 0.5 * mod(band, 2.0)) - 0.5; float dia = abs(u) + abs(v); float odd = mod(abs(band), 2.0); vec3 cloth = mix(a.rgb, vec3(0.16, 0.42, 0.42), odd); vec3 mark = mix(b.rgb, vec3(0.96, 0.9, 0.76), odd); c = mix(cloth, mark, step(dia, 0.36)); c = mix(c, cloth * 0.7, step(dia, 0.22)); c = mix(c, mark, step(dia, 0.1)); c = mix(c, vec3(0.3, 0.1, 0.12), step(0.455, abs(v))); c *= 0.95 + 0.05 * sin(q.y * 160.0); c = mix(c, b.rgb, step(0.84, d)); c = mix(c, a.rgb * 0.75, step(0.87, d) * step(abs(fract(w * 3.8197) - 0.5), 0.27)); c = mix(c, vec3(0.3, 0.1, 0.12), step(0.94, d)); k = in_ * 0.92;", Color(0.72, 0.2, 0.18), Color(1, 0.85, 0.45))
 			for i in 14: var p := about(i, 14, rad * (0.8 if i % 2 else 0.55)); match i % 4:
 				0: bit(Vector3(0.36, 0.42, 0.36), Color(0.8, 0.4, 0.24), p + Vector3.UP * 0.21, false)
 				1: for k in 3: bit(Vector3(0.14, 0.12, 0.2), Color(0.5, 0.3, 0.18), p + Vector3(0.16 * (k - 1), 0.08, 0), false)
@@ -299,7 +302,7 @@ func _build(men: Array) -> void:
 			for i in 3: put(swim(), i)
 			for i in 12: var a := TAU * i / 12.0 + 0.2; for k in 2: bit(Vector3(0.07, 0.8 + 0.2 * k, 0.07), Color(0.45, 0.55, 0.35), Vector3(cos(a + 0.06 * k), 0.4, sin(a + 0.06 * k)) * Vector3(rad * 0.97, 1, rad * 0.97), false)
 		"fold":   # hurdles in a ring, straw, and two sheep
-			paint(rad, "float n = step(0.3, sin(q.x * 23.0 + q.y * 9.0) * sin(q.y * 19.0)); k = step(d, 0.95) * (0.42 + 0.15 * n); c = mix(a.rgb, b.rgb, n);", Color(0.6, 0.46, 0.22), Color(1, 0.86, 0.5))
+			paint(rad, "vec3 straw = a.rgb; float hay = 0.0; for (int i = 0; i < 4; i++) { float an = float(i) * 0.83 + 0.35; vec2 u = mat2(vec2(cos(an), sin(an)), vec2(-sin(an), cos(an))) * q * vec2(3.2, 13.0) + float(i) * 3.7; float row = floor(u.y); u.x += fract(sin(row * 91.7 + float(i)) * 437.5); float hh = fract(sin(dot(vec2(floor(u.x), row), vec2(12.9, 78.2))) * 437.5); vec2 f = fract(u) - 0.5; float one = step(length(vec2(max(abs(f.x) - 0.3, 0.0) * 4.0, f.y)), 0.2) * step(0.5, hh); straw = mix(straw, b.rgb * (0.72 + 0.34 * hh), one); hay = max(hay, one); } float lip = 0.94 + 0.02 * sin(w * 9.0) + 0.015 * sin(w * 17.0); c = straw; k = step(d, lip) * (0.62 + 0.3 * hay);", Color(0.6, 0.46, 0.22), Color(1, 0.86, 0.5))
 			for i in 14: var a := TAU * i / 14.0; var h := hub(Vector3(cos(a), 0, sin(a)) * rad); h.rotation.y = -a; bit(Vector3(0.12, 0.8, 0.12), Color(0.45, 0.3, 0.2), Vector3(0, 0.4, 0), false, h); for y in [0.3, 0.6]: bit(Vector3(0.09, 0.09, rad * 0.44), Color(0.62, 0.44, 0.28), Vector3(0, y, 0), false, h)
 			for i in 2: var h := hub(); put(h, i); bit(Vector3(0.46, 0.4, 0.62), Color(0.97, 0.94, 0.86), Vector3(0, 0.5, 0), false, h); bit(Vector3(0.24, 0.24, 0.26), Color(0.25, 0.2, 0.2), Vector3(0, 0.62, -0.4), false, h); for x in [-0.14, 0.14]: for z in [-0.2, 0.2]: bit(Vector3(0.09, 0.3, 0.09), Color(0.25, 0.2, 0.2), Vector3(x, 0.15, z), false, h)
 		"fafnir":   # it pours out in front of him, and gold goes with it
@@ -341,10 +344,11 @@ func _build(men: Array) -> void:
 				bit(Vector3(0.17, 0.15, 0.45), Color(1, 0.78, 0.25), Vector3(0, 0.1, -0.2), false, l)
 			for i in 14: var p := hub(about(i, 14, rad * 0.97)); bit(Vector3(0.14, 1.0, 0.14), Color(0.88, 0.84, 0.72), Vector3(0, 0.5, 0), false, p); if i % 2: bit(Vector3(0.34, 0.32, 0.34), Color(0.95, 0.92, 0.8), Vector3(0, 1.15, 0), false, p); bit(Vector3(0.36, 0.1, 0.36), Color(0.7, 1, 0.3), Vector3(0, 1.17, 0), true, p)
 		"itztlacoliuhqui":   # one hooked blade of black glass on a long arm, reaching out of him, back and forth; the field freezes under it
-			var s := hub(Vector3(0, 1.0, 0)); put(s, 0); bit(Vector3(0.24, 0.24, rad - 1.3), Color(0.42, 0.3, 0.24), Vector3(0, 0, -(rad - 1.3) * 0.5 - 0.9), false, s); bit(Vector3(0.5, 0.4, 0.4), Color(0.95, 0.93, 0.85), Vector3(0, 0, -rad + 0.7), true, s)
-			for i in 10: var a := i * 0.17; var w := 1.15 * (1.0 - i * 0.085); var at := Vector3(2.9 * sin(a), 0, -rad + 0.35 + 2.4 * (1.0 - cos(a))); var g := bit(Vector3(0.62, 0.3, w), Color(0.1, 0.13, 0.19), at, false, s); g.rotation.y = -a; var e := bit(Vector3(0.64, 0.36, 0.2), Color(0.6, 0.98, 1), at + Vector3(-sin(a), 0, cos(a)) * w * 0.5, true, s); e.rotation.y = -a
-			for i in 20: var a := PI + PI * (i + 0.5) / 20.0; var r := rad * (0.55 + 0.4 * fmod(i * 0.618, 1.0)); var st := bit(Vector3(0.12, 0.7, 0.12), Color(0.8, 0.95, 1), Vector3(cos(a) * r, 0.3, sin(a) * r)); st.rotation.z = 0.35 * sin(i * 2.0)
-			paint(rad, "float n = step(0.2, sin(q.x * 26.0)) * step(-0.5, sin(q.y * 17.0 + 3.0 * sin(q.x * 5.0))); k = step(d, 0.98) * step(q.y, 0.1) * (0.3 + 0.3 * n + 0.3 * step(0.94, d)); c = mix(a.rgb, b.rgb, n);", Color(0.3, 0.5, 0.58), Color(0.85, 0.98, 1))
+			var s := hub(Vector3(0, 1.0, 0)); put(s, 0); own(Fx.limb([[0, 0, -0.8, 0.2, 0.2], [0.08, 0, -rad * 0.5, 0.26, 0.24], [0, 0, -rad + 0.5, 0.22, 0.22]], Color(0.42, 0.3, 0.24)), s); own(Fx.ball(Vector3(0.6, 0.46, 0.5), Color(0.95, 0.93, 0.85), Vector3(0, 0, -rad + 0.7)), s)
+			var back := []; var keen := []; for i in 9: var a := i * 0.19; var w := 1.2 * (1.0 - i * 0.115); var at := Vector3(2.9 * sin(a), 0, -rad + 0.35 + 2.4 * (1.0 - cos(a))); back.append([at.x, 0.0, at.z, 0.3 * (1.0 - i * 0.09), w]); var out_ := Vector3(-sin(a), 0, cos(a)) * w * 0.46; keen.append([at.x + out_.x, 0.02, at.z + out_.z, 0.34 * (1.0 - i * 0.09), 0.26 * (1.0 - i * 0.09)])
+			own(Fx.limb(back, Color(0.1, 0.13, 0.2), false, true), s); own(Fx.limb(keen, Color(0.6, 0.98, 1), true, true), s)
+			for i in 20: var a := PI + PI * (i + 0.5) / 20.0; var r := rad * (0.55 + 0.4 * fmod(i * 0.618, 1.0)); var st := own(Fx.cone(Vector3(0.26, 0.6 + 0.12 * (i % 4), 0.26), Color(0.8, 0.95, 1), Vector3(cos(a) * r, 0.3, sin(a) * r), true)); st.rotation.z = 0.35 * sin(i * 2.0)
+			paint(rad, CELLS % 5.0 + "float line = step(edge, 0.05); float glint = step(0.0, -to.x - to.y - 0.25); float lip = 0.95 + 0.03 * sin(w * 13.0); k = step(d, lip) * step(q.y, 0.1 + 0.05 * sin(q.x * 14.0)) * (0.5 + 0.12 * id + 0.35 * line + 0.15 * glint); c = mix(a.rgb * (0.85 + 0.4 * id), b.rgb, max(line, glint * 0.5));", Color(0.36, 0.6, 0.7), Color(0.88, 0.99, 1))
 		"peak":   # Thrymheim: grey rock, white shoulders, and a hall with its lights on
 			var h := hub(); put(h, 0)
 			for i in 5: var w := 1.0 - 0.19 * i; var b := bit(Vector3(rad * 1.35 * w, 1.0, rad * 1.25 * w), Color(0.42, 0.47, 0.56).lightened(0.05 * i), Vector3(0.12 * sin(i * 2.0), 0.4 + 0.72 * i, 0), false, h); b.rotation.y = 0.5 * i; if i > 1: bit(Vector3(rad * 1.2 * w, 0.2, rad * 1.1 * w), Color(0.95, 0.98, 1), Vector3(0.12 * sin(i * 2.0), 0.95 + 0.72 * i, 0), true, h).rotation.y = 0.5 * i
@@ -359,9 +363,10 @@ func _build(men: Array) -> void:
 				bit(Vector3(0.1, 0.1, 2.0), Color(0.6, 0.42, 0.25), Vector3(0, 0.45, 0), false, h); bit(Vector3(0.34, 0.3, 0.55), Color(0.95, 0.7, 0.3), Vector3(0, 0.45, 1.15), false, h); put(h, i)
 			paint(rad, "float a5 = mod(w + t * 0.4, 1.25664) - 0.62832; float star = step(abs(d * cos(a5) - 0.36 + 0.0), 0.02) * step(d, 0.95); float r1 = step(0.9, d) * step(d, 0.96); c = mix(a.rgb, b.rgb, star + r1); k = max(step(d, 0.96) * 0.45, (star + r1) * 0.85);", Color(0.2, 0.05, 0.12), Color(1, 0.35, 0.2))
 		"uriel":   # the sword of Eden, as long as it reaches; it lies along the blow that is being struck
-			var s := hub(Vector3(0, 1.0, 0)); put(s, 0); bit(Vector3(0.62, 0.3, rad - 1.3), Color(1, 0.55, 0.18), Vector3(0, 0, -(rad - 1.3) * 0.5 - 1.1), true, s); bit(Vector3(0.26, 0.42, rad - 1.1), Color(1, 0.97, 0.75), Vector3(0, 0, -(rad - 1.1) * 0.5 - 1.1), true, s); bit(Vector3(1.5, 0.34, 0.3), Color(1, 0.8, 0.35), Vector3(0, 0, -1.0), true, s); bit(Vector3(0.2, 0.2, 0.7), Color(0.75, 0.55, 0.3), Vector3(0, 0, -0.65), false, s)
-			for i in 9: put(fire(Vector3(0.55, 0.8, 0.45), Color(1, 0.4 + 0.05 * (i % 4), 0.12), s), i + 1)
-			paint(rad, "float h = mod(-w - 1.5708 + 0.4 - t * 5.236, 6.28319); k = step(d, 0.98) * step(0.2, d) * max(0.0, 1.0 - h / 2.6) * 0.75; c = mix(b.rgb, a.rgb, step(0.4, fract(d * 7.0 + t * 2.0)));", Color(1, 0.55, 0.15), Color(1, 0.85, 0.4))
+			var s := hub(Vector3(0, 1.0, 0)); put(s, 0); own(Fx.limb([[0, 0, -1.1, 0.5, 0.26], [0, 0, -rad * 0.5, 0.74, 0.32], [0, 0, -rad * 0.82, 0.6, 0.28], [0, 0, -rad, 0.06, 0.06]], Color(1, 0.55, 0.18), true), s); own(Fx.limb([[0, 0.05, -1.1, 0.24, 0.34], [0, 0.05, -rad * 0.55, 0.34, 0.4], [0, 0.05, -rad + 0.35, 0.05, 0.08]], Color(1, 0.97, 0.75), true), s)
+			own(Fx.limb([[-0.85, 0, -1.14, 0.22, 0.22], [-0.35, 0, -0.98, 0.3, 0.32], [0.35, 0, -0.98, 0.3, 0.32], [0.85, 0, -1.14, 0.22, 0.22]], Color(1, 0.8, 0.35), true), s); own(Fx.limb([[0, 0, -0.95, 0.2, 0.2], [0, 0, -0.35, 0.18, 0.18]], Color(0.75, 0.55, 0.3)), s)
+			for i in 9: put(fire(Vector3(0.5, 1.15, 0.4), Color(1, 0.4 + 0.05 * (i % 4), 0.12), s), i + 1)
+			paint(rad, "float h = mod(-w - 1.5708 + 0.4 - t * 5.236, 6.28319); float lick = 0.5 + 0.5 * sin(d * 26.0 + 5.0 * sin(h * 3.0) - t * 9.0); k = step(d, 0.98) * step(0.2, d) * smoothstep(2.6, 0.0, h + lick * 0.7) * 0.8; c = mix(a.rgb, b.rgb, step(0.62, lick + 0.35 * (1.0 - h / 2.6)));", Color(1, 0.5, 0.13), Color(1, 0.86, 0.42))
 		# --- let go at once
 		"persephone":   # flowers run outward over the floor and stay while the roots hold
 			for i in 48: var r := rad * sqrt((i + 0.5) / 48.0); var a := i * 2.4; var f := flower([Color(1, 0.55, 0.75), Color(1, 0.82, 0.9), Color(0.8, 0.55, 1)][i % 3], 1.3); add_child(f); f.position = Vector3(cos(a) * r, 0, sin(a) * r); put(f, r / rad)
@@ -371,9 +376,9 @@ func _build(men: Array) -> void:
 			hang(men, true, func(f): var n := Node3D.new(); for x in [-1, 1]: var hf := own(Fx.ball(Vector3(0.42, 0.68, 0.26), Color(1, 0.25, 0.4), Vector3(0.13 * x, 0, 0)), n); hf.rotation.z = -0.65 * x; put(bit(Vector3(0.09, 0.09, 1.0), Color(1, 0.22, 0.3)), f); return n)
 			paint(rad, "vec2 h = vec2(abs(q.x), 0.86 - q.y) / (1.5 - 0.06 * sin(t * 9.0)); vec2 h1 = h - vec2(0.25, 0.75); vec2 h2 = h - vec2(0.0, 1.0); vec2 h3 = h - 0.5 * max(h.x + h.y, 0.0); float e = h.x + h.y > 1.0 ? length(h1) - 0.35355 : sqrt(min(dot(h2, h2), dot(h3, h3))) * sign(h.x - h.y); k = step(e, 0.0) * 0.32 + step(e, 0.0) * step(-0.035, e) * 0.5;", Color(1, 0.3, 0.42))
 		"medusa":   # an eye opens under her, and the floor turns to stone
-			paint(rad, "float o = min(1.0, t * 5.0); float lid = 0.62 * o * (1.0 - q.x * q.x); float e = step(abs(q.y), lid) * step(abs(q.x), 1.0); float iris = step(d, 0.5) * e; float slit = step(abs(q.x), 0.09 * (1.0 - q.y * q.y * 4.0)) * iris; c = mix(b.rgb, a.rgb, iris) * (0.8 + 0.2 * step(0.0, sin(w * 22.0))); c = mix(c, vec3(0.03), slit); k = max(e * 0.72, step(d, min(1.0, t * 3.0)) * 0.3);", Color(0.6, 1, 0.25), Color(0.62, 0.62, 0.58))
-			hang(men, true, func(_f): var n := Node3D.new(); for k in 7: bit(Vector3(0.45, 0.9 + 0.3 * (k % 2), 0.4), Color(0.6, 0.6, 0.57), about(k, 7, 0.62, -1.6), false, n).rotation.y = k; return n)
-			for i in 18: put(bit(Vector3(0.7, 0.5, 0.7), Color(0.55, 0.55, 0.52), about(i, 18, rad * 0.95), false), i)
+			paint(rad, CELLS % 6.0 + "float o = min(1.0, t * 5.0); float lid = 0.6 * o * (1.0 - q.x * q.x); float e = step(abs(q.y), lid) * step(abs(q.x), 1.0); float iris = step(d, 0.5) * e; float slit = step(abs(q.x), 0.1 * (1.0 - q.y * q.y * 4.2)) * iris; float fib = 0.5 + 0.5 * sin(w * 34.0 + 3.0 * sin(w * 7.0) + d * 9.0); vec3 eye = mix(a.rgb * mix(0.55, 1.0, smoothstep(0.5, 0.1, d)), vec3(1.0, 0.95, 0.45), fib * smoothstep(0.42, 0.12, d) * 0.7); eye = mix(eye, a.rgb * 0.3, step(0.45, d)); vec3 stone = b.rgb * (0.78 + 0.3 * id) * mix(0.55, 1.0, step(0.05, edge)); vec3 white = vec3(0.93, 0.95, 0.84) * mix(0.72, 1.0, smoothstep(0.0, 0.16, lid - abs(q.y))); c = mix(stone, mix(white, eye, iris), e); c = mix(c, vec3(0.03, 0.06, 0.03), max(slit, e * step(lid - abs(q.y), 0.025))); c = mix(c, vec3(1.0), step(length(q - vec2(-0.16, -0.17)), 0.06) * e); float grown = min(1.0, t * 3.0) * (0.95 + 0.03 * sin(w * 9.0)); k = max(e * 0.84, step(d, grown) * 0.68);", Color(0.5, 0.95, 0.22), Color(0.6, 0.6, 0.57))
+			hang(men, true, func(_f): var n := Node3D.new(); for k in 7: var z := own(Fx.cone(Vector3(0.55, 1.0 + 0.3 * (k % 2), 0.5), Color(0.6, 0.6, 0.57), about(k, 7, 0.62, -1.6)), n); z.rotation = Vector3(0.12 * sin(k), k, 0.12 * cos(k)); return n)
+			for i in 18: var st := own(Fx.cone(Vector3(0.55, 0.75 + 0.25 * (i % 3), 0.55), Color(0.56, 0.56, 0.54), about(i, 18, rad * 0.96))); st.rotation = Vector3(0.3 * sin(TAU * i / 18), 0, -0.3 * cos(TAU * i / 18)); put(st, i)
 		"poseidon":   # the floor breaks along eight cracks and the sea comes up through them
 			for i in 6: for k in 4:
 				var a := TAU * i / 6 + 0.3 + 0.1 * sin(k * 2.1 + i); var r := rad * (k + 1.0) / 4.3
@@ -390,7 +395,7 @@ func _build(men: Array) -> void:
 			var crown := func(_f): var o := Node3D.new(); for i in 10: var a := TAU * i / 10.0; var lf := Fx.cut("leaf" if i % 2 else "petal", Vector3(0.28, 0.16, 0.42), [Color(1, 0.5, 0.65), Color(0.45, 0.85, 0.4)][i % 2], Vector3(cos(a), 0, sin(a)) * 0.58); lf.rotation.y = -a + 0.5; o.add_child(lf); return o
 			hang(men, false, crown); var mine: Node3D = crown.call(man); add_child(mine); mine.top_level = true; heads.append([mine, man])
 		"heimdall":   # the sound goes out as rainbows
-			for i in 7: var c := Color.from_hsv(i * 0.13, 0.7, 1.0, 0.5); var h := hub(); for k in 28: bit(Vector3(0.03, 0.4, 0.225), c, about(k, 28, 1.0, 0.3), true, h).rotation.y = -TAU * k / 28; put(h, i)
+			for i in 7: put(own(Fx.hoop(1.0, 0.042, Color.from_hsv(i * 0.13, 0.62, 1.0, 0.72), Vector3(0, 0.25, 0))), i)
 		"siren":   # rings and notes close in on her: that is the way everyone is going
 			paint(rad, "float j = fract(d * 5.0 + t * 1.6); k = step(j, 0.24) * step(d, 0.98) * (0.35 + 0.4 * step(0.0, sin(w * 24.0))); c = mix(a.rgb, b.rgb, d);", Color(0.55, 1, 0.8), Color(0.35, 0.65, 1))
 			for i in 16: var n := Fx.shot("note"); n.scale = Vector3.ONE * 1.9; put(n, i)
@@ -427,18 +432,27 @@ func _build(men: Array) -> void:
 			paint(rad, "k = step(0.4, fract(w / 6.2832 * 2.0 + d * 0.8 + t * 1.5)) * 0.32 * step(d, 0.95) * step(0.2, d);", Color(0.85, 0.35, 0.15))
 		"chang_e": paint(2.7, "float x = step(d, 0.92); float spot = step(length(q - vec2(0.3, 0.2)), 0.2) + step(length(q + vec2(0.4, 0.1)), 0.14) + step(length(q - vec2(-0.1, 0.55)), 0.12); c = mix(a.rgb, b.rgb, min(1.0, spot)); k = x * 0.72;", Color(1, 0.98, 0.86), Color(0.82, 0.84, 0.92))
 		"hephaestus":   # the mountain stands behind him and throws
-			for i in 4: bit(Vector3(2.3 - 0.5 * i, 0.55, 2.3 - 0.5 * i), Color(0.3, 0.25, 0.27).lightened(0.05 * i), Vector3(0, 0.27 + 0.5 * i, 2.0), false)
-			bit(Vector3(0.62, 0.16, 0.62), Color(1, 0.55, 0.15), Vector3(0, 2.1, 2.0)); for s in [-1, 0, 1]: bit(Vector3(0.14, 1.5, 0.14), Color(1, 0.45, 0.1), Vector3(0.5 * s, 1.15, 1.42)).rotation.x = 0.5
-			for i in 5: put(own(Fx.ball(Vector3.ONE * 0.44, Color(1, 0.5, 0.15))), i)
+			own(Fx.cone(Vector3(3.4, 2.0, 3.2), Color(0.32, 0.27, 0.3), Vector3(0, 0.95, 2.1))); own(Fx.ball(Vector3(1.1, 0.7, 1.05), Color(0.36, 0.3, 0.33), Vector3(0, 1.72, 2.1), false)); own(Fx.ball(Vector3(0.78, 0.3, 0.74), Color(1, 0.62, 0.18), Vector3(0, 2.0, 2.1)))
+			for x in [-1, 0, 1]: own(Fx.limb([[0.2 * x, 2.0, 1.85, 0.26, 0.2], [0.42 * x, 1.35, 1.25 - 0.12 * absf(x), 0.18, 0.16], [0.6 * x + 0.12, 0.8, 0.95, 0.22, 0.18], [0.72 * x, 0.12, 0.55, 0.36, 0.16]], Color(1, 0.45, 0.1), true))
+			for i in 5: put(fire(Vector3(0.5, 0.95, 0.5), Color(1, 0.5, 0.15)), i)
 		"ra":   # twelve marks for twelve hours; they go out one by one
 			for i in 12: put(bit(Vector3(0.22, 0.14, 0.55), Color(1, 0.85, 0.35)), i)
 			put(sun(0.55), -1)
 		"charon":   # the big boat
-			bit(Vector3(2.8, 0.5, 5.2), Color(0.34, 0.24, 0.2), Vector3(0, 0.3, 0), false); for s in [-1, 1]: bit(Vector3(0.3, 0.8, 5.0), Color(0.5, 0.35, 0.25), Vector3(1.45 * s, 0.6, 0), false)
-			for z in [-1, 1]: bit(Vector3(1.6, 0.6, 1.0), Color(0.42, 0.3, 0.22), Vector3(0, 0.6, 2.9 * z), false); bit(Vector3(0.4, 1.5, 0.4), Color(0.6, 0.42, 0.28), Vector3(0, 1.3, 3.3 * z), false); bit(Vector3.ONE * 0.5, Color(0.5, 1, 0.9), Vector3(0, 2.2, 3.3 * z))
+			own(Fx.limb([[0, 0.95, -3.5, 0.3, 0.2], [0, 0.55, -2.7, 0.7, 1.5], [0, 0.35, -1.4, 0.95, 2.6], [0, 0.32, 0, 1.0, 3.0], [0, 0.35, 1.4, 0.95, 2.6], [0, 0.55, 2.7, 0.7, 1.5], [0, 0.95, 3.5, 0.3, 0.2]], Color(0.4, 0.28, 0.21), false, true)); own(Fx.ball(Vector3(2.35, 0.2, 5.0), Color(0.24, 0.16, 0.14), Vector3(0, 0.78, 0), false)); var rail := own(Fx.hoop(1.3, 0.17, Color(0.6, 0.43, 0.28), Vector3(0, 0.76, 0), false)); rail.scale.z = 1.95
+			for z in [-1, 1]: own(Fx.limb([[0, 0.7, 3.0 * z, 0.4, 0.4], [0, 1.4, 3.6 * z, 0.32, 0.32], [0, 2.0, 3.5 * z, 0.24, 0.24]], Color(0.6, 0.42, 0.28))); own(Fx.ball(Vector3.ONE * 0.62, Color(0.5, 1, 0.9), Vector3(0, 2.15, 3.3 * z)))
+			for z in [-1.4, 0.0, 1.4]: own(Fx.limb([[-1.1, 0.82, z, 0.34, 0.12], [1.1, 0.82, z, 0.34, 0.12]], Color(0.52, 0.37, 0.25)))
 		# --- coming down
 		"written":   # a page: rows of signs, and a gold frame
-			paint(rad * 1.0, "vec2 g = floor((q * 0.5 + 0.5) * vec2(9.0, 7.0)); vec2 f = fract((q * 0.5 + 0.5) * vec2(9.0, 7.0)); float h = fract(sin(dot(g, vec2(12.9, 78.2))) * 43758.5); float frame = step(0.9, max(abs(q.x), abs(q.y))); float ink = step(0.18, f.x) * step(f.x, 0.82) * step(0.2, f.y) * step(f.y, 0.8) * step(0.35, fract(h * 7.0 + floor(f.x * 4.0) * 0.37 + floor(f.y * 4.0) * 0.61)); ink *= step((g.y * 9.0 + g.x) / 63.0, t * 4.0); c = mix(vec3(0.93, 0.85, 0.64), a.rgb, ink); c = mix(c, vec3(1.0, 0.75, 0.25), frame); k = 0.88;", Color(0.12, 0.2, 0.5))
+			paint(rad, "vec2 n = vec2(8.0, 6.0); vec2 z = (q * 0.5 / 0.9 + 0.5) * n; vec2 g = floor(z); vec2 f = (fract(z) - 0.5) * 2.0; f.y *= 1.12; float h = floor(fract(sin(dot(g, vec2(12.9, 78.2))) * 43758.5) * 7.0); float on = step(max(abs(q.x), abs(q.y)), 0.9); float l = length(f); float s;
+if (h < 1.0) s = max(step(abs(length(f * vec2(0.8, 1.5)) - 0.5), 0.085), step(length(f), 0.19));
+else if (h < 2.0) s = step(min(abs(f.y - 0.28 - 0.13 * sin(f.x * 11.0)), abs(f.y + 0.28 - 0.13 * sin(f.x * 11.0))), 0.09) * step(abs(f.x), 0.72);
+else if (h < 3.0) s = max(step(abs(l - 0.52), 0.09), step(l, 0.17));
+else if (h < 4.0) s = max(step(abs(length((f + vec2(0.0, 0.36)) * vec2(1.15, 1.0)) - 0.24), 0.085), max(step(abs(f.x), 0.09) * step(-0.15, f.y) * step(f.y, 0.72), step(abs(f.y - 0.05), 0.09) * step(abs(f.x), 0.42)));
+else if (h < 5.0) s = max(step(length(f + vec2(0.0, -0.3)), 0.62) * step(f.y, 0.22), step(abs(f.y - 0.5), 0.08) * step(abs(f.x), 0.62));
+else if (h < 6.0) s = max(step(length((f + vec2(0.16, 0.12)) * vec2(2.3, 1.0)), 0.56), step(abs(f.x + 0.16), 0.07) * step(abs(f.y), 0.72)) + step(length((f - vec2(0.42, 0.0)) * vec2(2.8, 1.0)), 0.46);
+else s = max(step(length((f + vec2(-0.12, -0.12)) * vec2(1.0, 1.7)), 0.5), max(step(length(f + vec2(0.36, 0.38)), 0.19), max(step(abs(f.x + 0.32 - f.y * 0.1), 0.09) * step(abs(f.y + 0.08), 0.28), step(abs(abs(f.x - 0.1) - 0.14), 0.045) * step(0.3, f.y) * step(f.y, 0.72))));
+s = min(s, 1.0) * on * step((g.x * n.y + g.y) / (n.x * n.y), t * 4.0); float rule = step(abs(fract(z.x + 0.5) - 0.5), 0.03) * on; float grain = 0.03 * sin(q.x * 140.0) + 0.03 * sin(q.y * 95.0 + q.x * 6.0); vec3 paper = vec3(0.95, 0.87, 0.67) * (1.0 + grain) * mix(1.0, 0.86, smoothstep(0.55, 1.0, max(abs(q.x), abs(q.y)))); vec3 inked = mod(g.x * 3.0 + g.y * 5.0, 11.0) < 1.0 ? vec3(0.72, 0.2, 0.12) : a.rgb; c = mix(mix(paper, vec3(0.72, 0.52, 0.3), rule), inked, s); float e = max(abs(q.x), abs(q.y)); c = mix(c, vec3(1.0, 0.76, 0.28), step(0.925, e) * step(e, 0.985)); c = mix(c, a.rgb, step(0.895, e) * step(e, 0.91)); k = 0.94;", Color(0.1, 0.17, 0.42))
 			for i in 2: var r := hub(); bit(Vector3(rad * 2.1, 0.36, 0.36), Color(0.85, 0.72, 0.45), Vector3.ZERO, false, r); for s in [-1, 1]: bit(Vector3(0.3, 0.55, 0.55), Color(0.3, 0.5, 1), Vector3(rad * 1.08 * s, 0, 0), true, r); put(r, i * 2 - 1)
 		"tapestry":   # woven outward from the middle, on eight spokes
 			paint(rad, "float s = floor(mod(w / 0.7854 + 8.0, 8.0)); float seg = fract(w / 0.7854); float e = d * mix(1.0, 0.93, 1.0 - abs(seg * 2.0 - 1.0)); float row = floor(e * 9.0); vec3 z = mod(row + s, 4.0) < 1.0 ? vec3(0.85, 0.25, 0.45) : (mod(row + s, 4.0) < 2.0 ? vec3(0.98, 0.82, 0.5) : (mod(row + s, 4.0) < 3.0 ? vec3(0.45, 0.3, 0.75) : vec3(0.3, 0.7, 0.75))); float spoke = step(min(seg, 1.0 - seg) * d, 0.02); c = mix(z * (0.75 + 0.25 * step(0.5, fract((q.x + q.y) * 18.0))), vec3(1.0), spoke); k = step(e, min(0.97, t * 5.0)) * 0.88;")
@@ -568,7 +582,7 @@ func _process(dt: float) -> void:
 				else: var a: float = TAU * k / 8 - t * 1.9; n.position = Vector3(cos(a) * rad * 0.76, 0.35 + 0.35 * absf(sin(t * 6.0 + k * 1.7)), sin(a) * rad * 0.76); n.rotation = Vector3(0.12, -a, 0.15)
 			"uriel":
 				if k == 0: n.rotation.y = -t * 5.236; n.scale = Vector3.ONE * maxf(0.01, minf(up, out))
-				else: n.position = Vector3(0.34 * (1 if int(k) % 2 else -1), 0.16 * sin(t * 15.0 + k), -1.3 - (rad - 1.6) * (k - 1.0) / 8.0); n.scale = Vector3.ONE * (0.8 + 0.4 * sin(t * 17.0 + k * 2.1))
+				else: n.rotation = Vector3(-1.15, 0.45 * (1 if int(k) % 2 else -1), 0); n.position = Vector3(0.34 * (1 if int(k) % 2 else -1), 0.16 * sin(t * 15.0 + k), -1.3 - (rad - 1.6) * (k - 1.0) / 8.0); n.scale = Vector3.ONE * (0.8 + 0.4 * sin(t * 17.0 + k * 2.1))
 			"xibalba":
 				if k >= 0: n.position.y = lerpf(-2.0, 0.0, up)
 				else: n.position.y = lerpf(-1.6, 0.0, up) + 0.08 * sin(t * 4.0)
@@ -593,7 +607,7 @@ func _process(dt: float) -> void:
 			"raijin": var a: float = TAU * k / 8 + t * 0.7; var hit := maxf(0.0, 1.0 - absf(fmod(t / 0.42, 8.0) - k - 0.5) * 1.6); n.position = Vector3(cos(a) * 1.9, 1.3 + 0.35 * hit, sin(a) * 1.9); n.rotation.y = -a + PI / 2; n.scale = Vector3.ONE * (0.5 + 0.3 * hit)
 			"zeus": var a: float = TAU * k / 9 + t * 1.3; n.position = Vector3(cos(a) * 1.5, 2.9 + 0.12 * sin(t * 7.0 + k), sin(a) * 1.5)
 			"set": var gone: bool = t > (k + 1) * 0.25; n.visible = not gone or t < (k + 1) * 0.25 + 0.2; var a: float = TAU * k / 14; var r := 1.5 + (maxf(0.0, t - (k + 1) * 0.25) * 12.0 if gone else 0.0); n.position = Vector3(cos(a) * r, 0.9, sin(a) * r); n.rotation = Vector3(0, -a, 0.3)
-			"hephaestus": var q := fmod(t / 0.7 + k * 0.2, 1.0); n.position = Vector3(sin(k * 2.4) * q * 1.6, 2.1 + 5.0 * q, 2.0 - q * 2.5)
+			"hephaestus": var q := fmod(t / 0.7 + k * 0.2, 1.0); n.rotation.x = 0.5; n.scale = Vector3.ONE * minf(1.0, 5.0 * q); n.position = Vector3(sin(k * 2.4) * q * 1.6, 2.1 + 5.0 * q, 2.0 - q * 2.5)
 			"ra":
 				if k < 0: n.position = Vector3(0, 3.0, 0.2); n.rotation.y = t * 2.0
 				else: var a: float = TAU * k / 12 - PI / 2; n.position = Vector3(cos(a) * 1.7, 0.2, sin(a) * 1.7); n.rotation.y = -a + PI / 2; n.scale = Vector3.ONE * (1.0 if t < (k + 1) * 0.27 else 0.45)

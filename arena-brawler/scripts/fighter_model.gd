@@ -55,6 +55,7 @@ void fragment(){ if (thin) { ivec2 q = ivec2(FRAGCOORD.xy) & ivec2(1); if (-VERT
 static var rim_shaders := {}       # one for each number: a body marks its own pixels with it, and the outline stays off them
 static var next_ref := 0
 var ref := 1
+var solid := 0                      # when in the picture this body is drawn
 var hidden_look: Material   # how my own champion shows through what covers them
 var eyes: Eyes   # null for art without them
 
@@ -198,6 +199,7 @@ func show_through() -> void:   # my own champion is never lost: what covers them
 	var edge := ShaderMaterial.new(); edge.shader = Fx._shader("edge_%d" % ref, rim.shader.code.replace("depth_draw_never;", "depth_draw_never, depth_test_inverted, fog_disabled;").replace("void vertex(){", "varying float up;\nvoid vertex(){ up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;").replace("void fragment(){", "void fragment(){ if (up < 0.14) discard;")); edge.render_priority = 4
 	for k in ["col", "w"]: edge.set_shader_parameter(k, rim.get_shader_parameter(k))
 	inside.next_pass = edge; rim.next_pass = inside; hidden_look = inside
+	solid = 1
 	for m in mats: m.render_priority = 1   # drawn after everything solid, so their own number is not wiped out
 func thin_out(on: bool) -> void:   # a friend right in front of your eyes fades, so they never block your view
 	rim.set_shader_parameter("thin", on)
@@ -211,7 +213,7 @@ func first_person(on: bool) -> void:   # you see your hands, not your own back
 func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through walls
 	for m in mats:
 		m.no_depth_test = on
-		m.render_priority = 5 if on else 0
+		m.render_priority = 5 if on else solid
 
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
 	acted.emit(kind, secs, hit_at); busy_blow = secs
@@ -381,9 +383,9 @@ static func _hold(n: Node3D, tilt: float, much: float) -> void:
 
 func ghost(into: Node3D, c: Color, secs: float) -> void:   # where they were a moment ago, for a moment longer
 	if Fx.off or dead or not root.visible or not is_visible_in_tree(): return
-	var o := Node3D.new(); into.add_child(o); var mat := StandardMaterial3D.new(); mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mat.albedo_color = Color(c, 0.3)
+	var o := Node3D.new(); into.add_child(o); var mat := Fx.spirit(Color(c, 0.42))
 	for m in meshes: var x := MeshInstance3D.new(); x.mesh = m.mesh; x.material_override = mat; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.add_child(x); x.global_transform = m.global_transform
-	var tw := o.create_tween(); tw.tween_property(mat, "albedo_color:a", 0.0, secs); tw.tween_callback(o.queue_free)
+	var tw := o.create_tween(); tw.tween_method(func(a: float) -> void: mat.set_shader_parameter("col", Color(c, a)), 0.42, 0.0, secs); tw.tween_callback(o.queue_free)
 
 func hold(secs: float) -> void: hold_t = maxf(hold_t, secs)   # not a limb moves while a heavy blow lands
 func flash() -> void:
@@ -417,6 +419,9 @@ func _tints() -> void:
 		if dead: m.albedo_color = Color.WHITE.lerp(DUSK, gone)
 		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
 		var ghost: bool = tint.has("ghost"); var thin := (veiled or ghost) and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
+		if thin and rim and m.next_pass == rim:   # in one piece, not every limb seen through every other
+			var bare := ShaderMaterial.new(); bare.shader = Fx._shader("bare", Fx.BARE); bare.render_priority = 1; bare.next_pass = rim; m.next_pass = bare; m.render_priority = 2; rim.render_priority = 3
+		elif not thin and m.next_pass != rim and rim: m.next_pass = rim; m.render_priority = solid; rim.render_priority = 1
 		if thin: m.albedo_color = Color(m.albedo_color.lerp(VEIL, 0.6), 0.38) if veiled else Color(m.albedo_color, 0.34)   # nothing there to hit
 
 func die(push: Vector3) -> void:

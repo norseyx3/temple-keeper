@@ -166,6 +166,21 @@ static func _shader(n: String, code: String) -> Shader:
 		s.code = code if hard else code.insert(code.find(";") + 1, "\n#define step(a, b) clamp(((b) - (a)) / max(fwidth((b) - (a)), 0.00001) + 0.5, 0.0, 1.0)\n"); shaders[n] = s
 	return shaders[n]
 
+const BARE := "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_always, shadows_disabled, fog_disabled;
+void fragment(){ ALBEDO = vec3(0.0); ALPHA = 0.0; }"   # nothing to see, but whatever of the same body lies behind it stays unseen as well
+const SPIRIT := "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec4 col : source_color; uniform sampler2D skin : source_color, hint_default_white; uniform float painted = 0.0;
+void fragment(){ float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 1.7); float l = mix(0.62, dot(texture(skin, UV).rgb, vec3(0.3, 0.55, 0.15)), painted);
+ALBEDO = mix(mix(col.rgb * 0.5, mix(col.rgb, vec3(1.0), 0.18), smoothstep(0.05, 0.75, l)), mix(col.rgb, vec3(1.0), 0.5), rim * 0.85); ALPHA = clamp(col.a * (1.0 + rim * 0.9), 0.0, 1.0); }"
+static func spirit(c: Color, of: Mesh = null) -> ShaderMaterial:   # a see-through body in one piece: only what faces the camera shows, with a bright edge, and its paint if it is known
+	var bare := ShaderMaterial.new(); bare.shader = _shader("bare", BARE); bare.render_priority = 1
+	var m := ShaderMaterial.new(); m.shader = _shader("spirit", SPIRIT); m.render_priority = 2; m.set_shader_parameter("col", c); m.next_pass = bare
+	var own := of.surface_get_material(0) as BaseMaterial3D if of and of.get_surface_count() > 0 else null
+	if own and own.albedo_texture: m.set_shader_parameter("skin", own.albedo_texture); m.set_shader_parameter("painted", 1.0)
+	return m
+
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
 	if not l[0] in ["disc", "cloud", "vapour", "flowers", "thorns", "block"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))

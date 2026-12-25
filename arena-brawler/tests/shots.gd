@@ -83,6 +83,13 @@ func _ready() -> void:
 						RenderingServer.render_loop_enabled = step / 60.0 + 0.034 >= when[got]
 						if step / 60.0 >= when[got]: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 495, im.get_height() / 2 - 360, 990, 720)); im.resize(330, 240); strip.blit_rect(im, Rect2i(0, 0, 330, 240), Vector2i(got * 330, n * 240)); got += 1
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_film.png" % [out, i]); i += 1; continue
+			"floors":   # floors:page or floors:a,b,c : every patch of ground that stays, twelve to a page
+				var l: Array = Array(a[1].split(",")) if not a[1].is_valid_int() else Array(Spectacle.GROUND).slice(int(a[1]) * 12, int(a[1]) * 12 + 12); Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin("zeus"); main.sim.state = Sim.FIGHT; main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false
+				for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
+				for m in main.view.men: m.visible = false
+				var mid := View.v3(main.sim.map.orb); var c := Camera3D.new(); main.add_child(c); c.position = mid + Vector3(0, 19, 12.5); c.look_at(mid); c.fov = 42.0; c.make_current()
+				for k in l.size(): var g := Spectacle.ground(l[k], 2.0); main.view.add_child(g); g.position = mid + Vector3((k % 4 - 1.5) * 5.4, 0, (k / 4 - 1) * 5.6)
+				await wait(50)
 			"lands":   # lands:a,b,c,d,e[:radius] : what lands, with nobody in the way, at three moments
 				var l := a[1].split(","); var r := float(a[2]) if a.size() > 2 else 1.9; var strip := Image.create(1500, 3 * 300, false, Image.FORMAT_RGB8); Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin("zeus"); main.sim.state = Sim.FIGHT; main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false
 				for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
