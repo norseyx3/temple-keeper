@@ -258,7 +258,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Projectile.launch(f, f.muzzle(), dir, {"dmg": 45.0, "speed": 52.7, "rad": 0.45, "look": "wave", "life": 0.42, "on_hit": func(t: Fighter, _p):
 				var v := f.global_position + f.facing() * 1.6 - t.global_position
 				var secs := clampf(v.length() / 30.0, 0.15, 0.5)
-				t.give("stun", secs + 0.15); t.velocity = Vector3.ZERO
+				t.give("stun", secs + 0.15); t.velocity = Vector3.ZERO; f.vars["tow"] = {"who": t, "t": secs + 0.12}
 				if not t.has("invuln"): t.dash(v / secs + Vector3.UP * 1.5, secs)
 				Sfx.at(m, "splash", t.global_position)})
 			Sfx.at(m, "wave", f.global_position)
@@ -603,6 +603,11 @@ static func tick(f: Fighter, dt: float) -> void:
 	Match.cause = f.hero + "_q"
 	if f.hero in MoreKits.WHO: MoreKits.tick(f, dt); return
 	match f.hero:
+		"poseidon":
+			if v.has("tow"):
+				v.tow.t -= dt
+				if v.tow.t <= 0.0 or not is_instance_valid(v.tow.who) or not v.tow.who.alive: v.erase("tow")
+				else: Fx.stream(f, v.tow.who, "tide")
 		"hades":
 			if v.has("chain"):
 				var t = v.chain.who; Match.cause = "hades_alt"

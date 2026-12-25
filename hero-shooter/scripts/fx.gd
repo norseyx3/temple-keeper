@@ -210,7 +210,7 @@ const SIDED := "shader_type spatial; render_mode unshaded, blend_mix, cull_disab
 uniform vec4 col : source_color = vec4(1.0); uniform float r = 3.0; uniform bool foe = false;
 void fragment(){ vec2 q = (UV * 2.0 - 1.0) * r; float d = length(q);
  float edge = step(r - (foe ? 0.24 : 0.12), d) * step(d, r); float bars = foe ? step(0.5, fract((q.x + q.y) * 0.7 - TIME * 0.5)) : 0.0;
- ALBEDO = col.rgb; ALPHA = max(edge * (foe ? 0.95 : 0.6), step(d, r) * (foe ? 0.16 + 0.12 * bars : 0.08)); }"
+ ALBEDO = col.rgb; ALPHA = max(edge * (foe ? 0.95 : 0.6), step(d, r) * (foe ? 0.16 + 0.12 * bars : 0.09) * mix(foe ? 0.42 : 0.15, 1.0, pow(clamp(d / r, 0.0, 1.0), 2.4))); }"   # strongest at the rim: three on one spot must not add up to a red floor
 static func sided(on: Node3D, f: Fighter, r: float, up := 0.0) -> void:   # the ground an ability covers: striped with a thick edge when it is a foe's, faint and thin when it is yours
 	if off: return
 	var foe := f.match_.me != null and f.team != f.match_.me.team
@@ -222,10 +222,10 @@ uniform vec4 col : source_color = vec4(1.0); uniform float tall = 3.0; uniform f
 uniform float wide = 0.0; varying float within;   // from inside it thins out: the ground says where you stand, and you have to see who is in it with you
 varying vec3 p; void vertex(){ p = VERTEX; vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz; within = (1.0 - smoothstep(wide * 0.88, wide * 1.02 + 0.001, length(eye.xz))) * step(0.01, wide) * step(eye.y, tall); }
 void fragment(){ float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.6); float up = clamp(p.y / tall, 0.0, 1.0);
- float a = (foe ? 0.055 : 0.03) + edge * (foe ? 0.34 : 0.22);
- float line = step(0.93, fract(p.y * 0.8 - TIME * 0.35)); a += line * (foe ? 0.10 : 0.05);
+ float a = (foe ? 0.055 : 0.016) + edge * (foe ? 0.34 : 0.11);
+ float line = step(0.93, fract(p.y * 0.8 - TIME * 0.35)); a += line * (foe ? 0.10 : 0.03);
  if (open_top) a *= 1.0 - smoothstep(0.45, 1.0, up);
- if (lip) a += step(tall - 0.07, p.y) * (foe ? 0.6 : 0.35);
+ if (lip) a += step(tall - 0.07, p.y) * (foe ? 0.6 : 0.26);
  if (!FRONT_FACING) a *= 0.55;
  ALBEDO = col.rgb; ALPHA = a * power * mix(1.0, 0.3, within) * mix(0.3, 1.0, smoothstep(0.4, 5.0, length(VERTEX))); }"
 static func is_foe(f: Fighter) -> bool: return f.match_.me != null and f.team != f.match_.me.team

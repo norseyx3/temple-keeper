@@ -1189,10 +1189,11 @@ func _dress() -> void:   # small things that make each place itself; none of the
 				var f := Fx.flowers(0.9, 3, Color(0.5, 0.48, 0.6) if q != 0 else [Color(0.62, 0.4, 0.48), Color(0.46, 0.42, 0.62), Color(0.62, 0.55, 0.36)][r0.randi() % 3], false); f.position = p; add_child(f)
 			elif info.has("lamps") and (ch == "c" or info.get("theme") != "norse" and ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
 				var col: Color = info.lamps[ward(c, r)]
-				var y := 5.6 if ch == "c" else 0.9
+				var top := 4.62 if info.get("theme") == "norse" else 5.5   # a runestone is lower than a pillar
+				var y := top + 0.1 if ch == "c" else 0.9
 				if ch == "2": _box(Vector3(0.6, 0.62, 0.6), "gate_marble", p + Vector3.UP * 0.31); y = 1.08
-				_dish(p + Vector3.UP * (y - 0.46 if ch == "2" else 5.5))
-				var f := Fx.fire(); Fx.fire_col(f, col); f.position = p + Vector3.UP * (y if ch == "2" else 5.98); add_child(f)
+				_dish(p + Vector3.UP * (y - 0.46 if ch == "2" else top))
+				var f := Fx.fire(); Fx.fire_col(f, col); f.position = p + Vector3.UP * (y if ch == "2" else top + 0.48); add_child(f)
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * (y + 0.6); l.omni_range = 11.0; l.light_energy = 1.7; l.light_color = col; add_child(l)
 			elif info.get("theme") == "xibalba" and ch == "c" or q in [1, 2] and ch == "c":
 				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.98; add_child(f); _dish(p + Vector3.UP * 5.5)

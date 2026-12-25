@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.112.0 (2026-12-25 16:17 UTC): Rope and Chain
+- Poseidon hauls people in on a rope of water. Before, they simply flew to him.
+- Hades's chain is made of links you can see, with a light side and a dark one.
+- Heals, chains and ropes start at the very tip of the weapon in your hand instead of a spot in the air beside it.
+- Areas your own side puts down are much quieter, and dangerous ones are strongest at the rim, so three on one spot no longer paint the whole floor red.
+- On the Norse map the fire bowls stand on the runestones.
+
 ## v0.111.0 (2026-12-25 15:59 UTC): Something to Watch
 - After you fall, the camera watches whoever did it, or the nearest fighter in plain view. It used to follow people behind walls and show you the wall.
 - The fires on pillars and posts burn in bronze bowls and in deeper colours. They were pale shapes on bare stone.
