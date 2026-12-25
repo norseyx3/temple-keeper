@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.91.0 (2026-12-25 07:05 UTC): Clear Skies
+- Light: the sun is stronger and the skies clearer over Egypt, Asphodel, the Five Altars, Yggdrasil and the jungle of the Black Road. They used to be murky and all of one colour.
+- Egypt's cornices are painted turquoise over pale plaster, the Moon Palace has gold ones, and Asphodel's pillars are pale marble against the violet walls.
+- At the corners of a building the pillars of both sides close into one, with no gap between them.
+
 ## v0.90.0 (2026-12-25 06:57 UTC): Walls With Windows
 - The great walls are buildings now. Nine maps have half pillars, plinths, cornices and windows, each in its own style: Greek arches, the Maya sign of the wind, round moon windows, Egyptian slits, gabled Norse shutters. Some windows are lit from within.
 - Galleries and tall blocks have a foot and half pillars of their own.

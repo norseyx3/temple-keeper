@@ -20,6 +20,7 @@ void fragment(){
 const STYLE := {"olympus": [0, 1.0, 1.9, Color(1.0, 0.80, 0.48)], "asphodel": [2, 0.72, 2.0, Color(0.80, 0.72, 1.0)], "egypt": [3, 0.62, 1.7, Color(1.0, 0.80, 0.46)], "xibalba": [1, 1.15, 1.45, Color(1.0, 0.72, 0.34)],
 	"moon": [4, 2.0, 1.0, Color(1.0, 0.76, 0.46)], "norse": [5, 1.05, 1.3, Color(1.0, 0.72, 0.38)]}
 
+const PLASTER := {"egypt": ["marble_plain", Color(1.0, 0.90, 0.72), Color(0.30, 0.66, 0.62)], "asphodel": ["marble_plain", Color(0.93, 0.92, 0.97), Color(0.93, 0.92, 0.97)], "moon": ["marble_plain", Color(0.80, 0.83, 0.97), Color(0.86, 0.70, 0.40)]}   # where the half pillars and the cornice stand out from the wall behind: their stone and the two colours
 static var slabs := {}
 static func slab(size: Vector3) -> Mesh:   # a stone set against a wall: a face, slanted edges and four sides. There is no back, for nobody ever sees it
 	var key := size.snapped(Vector3.ONE * 0.01)
@@ -37,7 +38,7 @@ static func slab(size: Vector3) -> Mesh:   # a stone set against a wall: a face,
 
 static func raise(a: Arena) -> void:
 	if not STYLE.has(a.look): return
-	var how: Array = STYLE[a.look]; var c: Array = Arena.COVER[a.look]; var stone: Color = c[1].darkened(0.07); var trim := stone;   # one colour for all of it: the shapes tell the parts apart, and it is drawn in one go
+	var how: Array = STYLE[a.look]; var c: Array = PLASTER.get(a.look, [Arena.COVER[a.look][0], Arena.COVER[a.look][1].darkened(0.07), Arena.COVER[a.look][1].darkened(0.07)]); var stone: Color = c[1]; var trim := stone; var crest: Color = c[2]   # one colour for all of it: the shapes tell the parts apart, and it is drawn in one go
 	var i := 0
 	var pane := ShaderMaterial.new(); pane.shader = Fx._shader("pane", PANE); pane.set_shader_parameter("kind", how[0]); pane.set_shader_parameter("tall", how[2] if how[0] != 4 else 1.0)
 	pane.set_shader_parameter("lamp", how[3]); pane.set_shader_parameter("night", Color(0.10, 0.11, 0.17) if a.look != "olympus" else Color(0.17, 0.19, 0.27))
@@ -51,12 +52,12 @@ static func raise(a: Arena) -> void:
 			var n := maxi(1, roundi(long / 4.0)); var gap: float = 0.55 if s.high_block else 0.27; bar.call(Vector3(long, 0.4, 0.12), 0.0, s.low + 0.2, trim)
 			for k in n + 1: var x := clampf(k * long / n, 0.3, long - 0.3) - long * 0.5; bar.call(Vector3(0.5, high - 0.4 - gap, 0.14), x, s.low + (high - 0.4 - gap) * 0.5 + 0.4, trim); bar.call(Vector3(0.66, 0.2, 0.2), x, s.top - gap - 0.09, trim)
 			continue
-		bar.call(Vector3(long + more, 0.36, 0.36), off, s.top - 0.10, trim); bar.call(Vector3(long + more * 0.5, 0.2, 0.2), off * 0.5, s.top - 0.36, stone)
+		bar.call(Vector3(long + more, 0.36, 0.36), off, s.top - 0.10, crest); bar.call(Vector3(long + more * 0.5, 0.2, 0.2), off * 0.5, s.top - 0.36, stone)
 		if s.foot: bar.call(Vector3(long + more * 0.4, 0.5, 0.15), off * 0.4, s.low + 0.25, trim)
 		if s.slant or long < 3.5: continue
 		var many := maxi(1, roundi(long / 4.0)); var wide := long / many; var free := func(x: float, near: float) -> bool: return not a.hung.any(func(q): return absf((q - mid).dot(out)) < 0.6 and absf((q - mid).dot(b.x) - x) < near)
 		for k in many + 1:
-			var x := clampf(k * wide, 0.34, long - 0.34) - long * 0.5
+			var x := clampf(k * wide, 0.10 if s.ends[0] else 0.34, long - (0.10 if s.ends[1] else 0.34)) - long * 0.5   # at a free corner the two sides' pillars close into one
 			if not s.foot or high < 5.0 or not free.call(x, 2.3): continue
 			bar.call(Vector3(0.56, high - 0.9, 0.2), x, s.low + (high - 0.9) * 0.5 + 0.45, stone); bar.call(Vector3(0.74, 0.62, 0.27), x, s.low + 0.31, trim); bar.call(Vector3(0.74, 0.24, 0.28), x, s.top - 0.56, trim)
 		for k in many:
