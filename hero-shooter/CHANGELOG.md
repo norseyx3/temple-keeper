@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.95.0 (2026-12-25 07:59 UTC): Runs Its Best
+- If the game runs slowly, Options can now help: picture sharpness draws the world more coarsely while words and signs stay crisp, vertical sync can be turned off, and the frame rate can be shown in the corner.
+- When it stays under 40 frames a second for a while in a match, the game says once where those options are. It never changes them itself.
+- The switches in Options stand in two columns, so everything fits on one page.
+
 ## v0.94.0 (2026-12-25 07:50 UTC): Your Own Mark
 - Options has a crosshair section with a preview: each hero's own mark, a cross, a dot, a ring, or a ring and dot, in five colours and any size.
 - Crouch can be a switch: press once to go down, again (or jump) to stand. It is off unless you turn it on in Options.

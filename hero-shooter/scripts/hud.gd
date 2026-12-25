@@ -159,10 +159,18 @@ func _draw() -> void:
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.76, w, 44)
 		card(r, Color(0.06, 0.07, 0.11, 0.7), Color(Look.GOLD, 0.6), 2, 14); txt(Vector2(size.x * 0.5, r.position.y + 29), s, 21, Look.CREAM, 1)
+	if tip_t > 0.0 and not show_help and not show_score:   # a word from the game itself
+		tip_t -= get_process_delta_time(); var tw := Look.bold.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 40; var tr := Rect2(size.x * 0.5 - tw * 0.5, 128, tw, 36)
+		card(tr, Color(0.06, 0.07, 0.11, 0.8), Color(Look.GOLD, 0.6), 2, 12); txt(Vector2(size.x * 0.5, tr.position.y + 24), tip, 18, Look.CREAM, 1)
+	if Settings.rate: txt(Vector2(14, 24), "%d fps" % Engine.get_frames_per_second(), 16, Color(1, 1, 1, 0.8))
 	_spoken()
 	if p.wheel: _wheel()
 	if show_help and not show_score and m.state != Match.OVER: _help()
 	if show_score and m.state != Match.OVER: _scores(size * 0.5 - Vector2(520, 250))
+
+var tip := ""
+var tip_t := 0.0
+func tell(s: String) -> void: tip = s; tip_t = 9.0
 
 func _spot(at: Vector3) -> Vector2:   # INF when behind
 	if p.cam.is_position_behind(at): return Vector2.INF

@@ -26,9 +26,11 @@ func fight() -> void:
 	hold(KEY_C, false); await wait(5); check("letting go says it", m.words.heard(f.team, "back") == f and not main.player.wheel)
 	await phys(70); await tap(KEY_X); check("X asks for healing", m.words.heard(f.team, "heal") == f)
 	await phys(20); hold(KEY_CTRL, true); await phys(20); check("Ctrl crouches", f.crouch); hold(KEY_CTRL, false); await phys(20); check("and lets go", not f.crouch)
+	main.told_slow = false; m.state = Match.PLAY; for i in 5: main._pace(2.0)
+	check("a slow machine is told where to make it lighter", main.told_slow == (Engine.get_frames_per_second() < 40.0 and DisplayServer.window_is_focused())); print("ok    fps ", Engine.get_frames_per_second(), " focused ", DisplayServer.window_is_focused(), " told ", main.told_slow)
 	await tap(KEY_ESCAPE); check("Esc pauses", main.in_menu)
 	await press("Options"); check("options", button("Done") != null)
-	await press("Ring"); await press("Green"); check("a crosshair is picked", Settings.cross == 3 and Settings.cross_col == 1); await press("Press once to crouch"); check("crouch is a switch", Settings.stay_low)
+	await press("Ring"); await press("Green"); check("a crosshair is picked", Settings.cross == 3 and Settings.cross_col == 1); await press("Toggle crouch"); check("crouch is a switch", Settings.stay_low); await press("Show frame rate"); check("the frame rate is shown", Settings.rate); Settings.rate = false
 	Settings.cross = 0; Settings.cross_col = 0; await press("Done"); await press("Back to the fight")
 	hold(KEY_CTRL, true); await phys(4); hold(KEY_CTRL, false); await phys(20); check("one press stays low", f.crouch); hold(KEY_CTRL, true); await phys(4); hold(KEY_CTRL, false); await phys(20); check("the next stands up", not f.crouch)
 	Settings.stay_low = false; await tap(KEY_ESCAPE); check("back to pause", button("Back to the fight") != null)

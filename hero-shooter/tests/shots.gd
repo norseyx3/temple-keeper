@@ -2,7 +2,8 @@ extends Node
 ## Pictures for checking by eye. AGON_SHOT="title,select:hades,fp:zeus:koth:20,watch:flash:30" AGON_OUT=/tmp/shots
 var main: Node
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true; if OS.has_environment("AGON_SOFT"): Settings.soft = true; Settings.apply()   # as a player with the usual settings sees it
+	main = get_parent(); Sfx.off = true; if OS.has_environment("AGON_SHARP"): Settings.sharp = float(OS.get_environment("AGON_SHARP")); Settings.rate = true; Settings.apply()
+	if OS.has_environment("AGON_SOFT"): Settings.soft = true; Settings.apply()   # as a player with the usual settings sees it
 	await get_tree().process_frame
 	var out := OS.get_environment("AGON_OUT") if OS.has_environment("AGON_OUT") else "/tmp/shots"
 	DirAccess.make_dir_recursive_absolute(out)

@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.94.0"
+const VERSION := "0.95.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -197,6 +197,15 @@ func _process(dt: float) -> void:
 	elif m.state == Match.OVER: Music.play("title" if reel == null else m.arena.info.get("music", m.arena.info.get("theme", "olympus")))
 	else: Music.play("overtime" if m.overtime else m.arena.info.get("music", m.arena.info.get("theme", "olympus")))
 	if is_instance_valid(stage): turn += dt * 0.35; stage.rotation.y = turn
+	_pace(dt)
+
+var slow := 0.0        # seconds in a row below forty pictures a second
+var told_slow := false
+func _pace(dt: float) -> void:   # say once where to make it lighter, and change nothing unasked
+	if told_slow or m == null or hud == null or in_menu or over or m.state != Match.PLAY or not DisplayServer.window_is_focused(): slow = 0.0; return
+	slow = slow + dt if Engine.get_frames_per_second() < 40.0 else 0.0
+	if slow < 8.0 or not (Settings.soft or Settings.sharp > 0.75): return
+	told_slow = true; hud.tell("Running slowly? In Options, turn off Shadows and glow or lower Picture sharpness")
 
 func _go() -> void:
 	if picking.is_valid() and not swapping:
@@ -385,20 +394,23 @@ func options(back: Callable) -> void:
 		var l := Look.label(text, 19); l.custom_minimum_size.x = 230; h.add_child(l)
 		var s := HSlider.new(); s.min_value = lo; s.max_value = hi; s.step = step; s.custom_minimum_size = Vector2(300, 28); s.value = Settings.new().get(k); h.add_child(s)
 		var n := Look.label(show.call(s.value), 19, Look.GOLD); n.custom_minimum_size.x = 70; h.add_child(n)
-		s.value_changed.connect(func(x): Settings.new().set(k, x); n.text = show.call(x); Sfx.vol = Settings.volume; Music.level())
+		s.value_changed.connect(func(x): Settings.new().set(k, x); n.text = show.call(x); Sfx.vol = Settings.volume; Music.level(); get_tree().root.scaling_3d_scale = clampf(Settings.sharp, 0.5, 1.0))
 		v.add_child(h)
 	slide.call("Mouse speed", "sens", 0.1, 4.0, 0.05, func(x): return "%.2f" % x)
 	slide.call("Controller aim speed", "stick", 0.3, 2.5, 0.05, func(x): return "%.2f" % x)
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Press once to crouch, again to stand", "stay_low"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Shadows and glow (off runs faster)", "soft"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
-		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
+	slide.call("Picture sharpness", "sharp", 0.5, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
+	var two := GridContainer.new(); two.columns = 2; two.add_theme_constant_override("h_separation", 26); two.add_theme_constant_override("v_separation", 7); v.add_child(two)
+	for o in [["Flip up and down", "invert"], ["Toggle crouch", "stay_low", "Press once to go down, again to stand"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Show how you fell", "replays"], ["Hints", "hints", "For new players. Turning it on again teaches it all again"], ["Fullscreen (F11)", "fullscreen"], ["Shadows and glow", "soft", "Off runs faster. Shadows change with the next map"], ["Vertical sync", "vsync", "Off feels quicker, but the picture can tear"], ["Show frame rate", "rate"]]:
+		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 18); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if o.size() > 2: c.tooltip_text = o[2]
 		for w in [["checked", true], ["unchecked", false]]: c.add_theme_icon_override(w[0], Look.switch_(w[1]))
 		c.toggled.connect(func(on):
 			Settings.new().set(o[1], on); Settings.apply()
 			if o[1] == "hints" and on: Settings.learned = [])   # teach it all again
-		v.add_child(c)
+		two.add_child(c)
 	var fc := HBoxContainer.new(); fc.add_theme_constant_override("separation", 14); var fl := Look.label("Foes are marked in", 19); fl.custom_minimum_size.x = 230; fc.add_child(fl); v.add_child(fc)
 	for i in Look.FOES.size():
 		var b := Look.button(Look.FOES[i][0], func(): pass, 17, 96); b.add_theme_color_override("font_color", Look.FOES[i][1]); b.toggle_mode = true; b.button_pressed = i == Settings.foe_col; fc.add_child(b)

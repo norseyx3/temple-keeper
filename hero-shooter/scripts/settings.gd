@@ -17,6 +17,9 @@ static var cross := 0             # which mark stands in the middle: see Hud.RET
 static var cross_col := 0
 static var cross_size := 1.0
 static var soft := true          # shadows, glow and smooth edges; off for slower computers
+static var sharp := 1.0          # how finely the world is drawn; words and signs stay sharp
+static var vsync := true
+static var rate := false         # the frame rate in the corner
 static var replays := true       # show how you fell
 static var difficulty := 1
 static var fullscreen := false
@@ -25,7 +28,7 @@ static var mode := "koth"
 static var map := ""
 static var address := ""
 static var name := "You"
-const KEYS := ["sens", "stick", "music", "hints", "learned", "fov", "volume", "invert", "shake", "numbers", "calm", "foe_col", "stay_low", "cross", "cross_col", "cross_size", "replays", "soft", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
+const KEYS := ["sens", "stick", "music", "hints", "learned", "fov", "volume", "invert", "shake", "numbers", "calm", "foe_col", "stay_low", "cross", "cross_col", "cross_size", "sharp", "vsync", "rate", "replays", "soft", "difficulty", "fullscreen", "hero", "mode", "map", "address", "name"]
 static var binds := {}           # action -> [type, code]
 const ACTIONS := [["forward", "Forward"], ["back", "Back"], ["left", "Left"], ["right", "Right"], ["jump", "Jump"], ["fire", "Attack"], ["alt", "Second ability"], ["shift", "Movement ability"], ["e", "Third ability"], ["q", "Ultimate"], ["melee", "Quick melee"], ["reload", "Reload"], ["slide", "Crouch, slide"], ["score", "Scoreboard"], ["swap", "Change hero"], ["ping", "Ping"], ["say", "Say something (hold)"], ["ask", "Ask for healing"], ["help", "Show abilities"], ["drill", "Training menu"], ["fill", "Training: fill ultimate"]]
 const DEFAULTS := {"forward": ["key", KEY_W], "back": ["key", KEY_S], "left": ["key", KEY_A], "right": ["key", KEY_D], "jump": ["key", KEY_SPACE], "fire": ["mouse", MOUSE_BUTTON_LEFT], "alt": ["mouse", MOUSE_BUTTON_RIGHT],
@@ -56,8 +59,10 @@ static func save() -> void:
 static func apply() -> void:
 	Sfx.vol = volume
 	var tree := Engine.get_main_loop() as SceneTree
-	if tree and tree.root: tree.root.msaa_3d = Viewport.MSAA_4X if soft else Viewport.MSAA_DISABLED; tree.root.mesh_lod_threshold = 1.0 if soft else 5.0
+	if tree and tree.root: tree.root.msaa_3d = Viewport.MSAA_4X if soft else Viewport.MSAA_DISABLED; tree.root.mesh_lod_threshold = 1.0 if soft else 5.0; tree.root.scaling_3d_scale = clampf(sharp, 0.5, 1.0)
 	if DisplayServer.get_name() != "headless":
+		var sync := DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
+		if DisplayServer.window_get_vsync_mode() != sync: DisplayServer.window_set_vsync_mode(sync)
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 	for a in binds:
 		if not InputMap.has_action(a): InputMap.add_action(a)
