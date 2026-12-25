@@ -325,6 +325,8 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Ball Court of Xibalba | `ground_temple` | `emblem_xibalba` | `dark_floor` | `dark_wall` | `band_maya` | `earth` |
 | Asphodel Ford | `ground_meadow` | `emblem_asphodel` | `flagstone` | `violet_wall` | `band_wave` | `rock` |
 | Gardens of Kunlun | `ground_gravel` | `emblem_kunlun` | `planks` | `frost_wall` | `band_cloud` | `rock` |
+| Pillars of the Duat | `ground_duat` | `emblem_duat` | `sandstone_floor` | `sandstone_wall` | `band_lotus` | `rock` |
+| Roots of Yggdrasil | `ground_snow` | `emblem_yggdrasil` | `flagstone` | `planks` | `band_norse` | `rock` |
 
 Wall tops, trim, columns and stands are `marble_plain`, tinted for each arena, and water is `water_lines`. Each surface may bring two more pictures: `<name>_n.png` (bumps, a normal map) and `<name>_orm.png` (shade in red, roughness in green, metal in blue). If you replace only the colour, the old bumps stay.
 

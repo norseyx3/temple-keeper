@@ -87,7 +87,7 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		for r in mp.rows: for c in mp.cols: if mp.at(c, r) != " ": ok(Geometry2D.is_point_in_polygon(mp.pos(c, r), av.slab), "%s: no floor under %d %d" % [m, c, r])
 		av.queue_free()
 		var s := Sim.new(m, 3); var b := s.add("thoth", 0); var pal := s.add("raijin", 0); var foe := s.add("ra", 1); s.begin(); s.state = Sim.FIGHT; var rng := RandomNumberGenerator.new(); rng.seed = 7; var wrong := 0; var hidden := 0
-		b.pos = s.map.orb + Vector2(0, 5); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, -3); ok(s.shown(b, foe), m + ": a foe right ahead is hidden")
+		b.pos = s.map.orb + Vector2(0, 3.5 if m == "yggdrasil" else 5.0); b.face = Vector2.UP; foe.pos = b.pos + Vector2(0, -3); ok(s.shown(b, foe), m + ": a foe right ahead is hidden")
 		foe.pos = b.pos + Vector2(0, 4); ok(not s.shown(b, foe), m + ": a foe behind is seen"); foe.pos = b.pos + Vector2(0, 1.5); ok(s.shown(b, foe), m + ": a foe at your back is not felt")
 		foe.pos = b.pos + Vector2(0, 4); pal.pos = foe.pos + Vector2(2, 0); pal.face = Vector2.LEFT; ok(not s.shown(b, foe), m + ": friends share sight unasked"); s.shared = true; ok(s.shown(b, foe), m + ": shared sight does nothing"); s.shared = false
 		b.alive = false; ok(s.shown(b, foe), m + ": the fallen do not watch through a friend"); b.alive = true

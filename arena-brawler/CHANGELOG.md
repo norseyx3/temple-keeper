@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.107.0 (2026-12-25 15:00 UTC): Two new homes
+- A fifth arena, Pillars of the Duat: a hall of painted papyrus columns on the river of the dead, with cats and jars on the walls. Plenty of cover, no long lines.
+- A sixth arena, Roots of Yggdrasil: snow, icicles, ravens on the walls and carved timber walls. More open in the middle, with ponds that cut the short way.
+- Fafnir and Tiamat have scaled bellies, Fafnir's hoard is made of coins, Sequana's duck has proper eyes, and Baba Yaga's skull glows from round ones.
+- The Egyptian and Norse champions finally fight at home.
+
 ## v0.106.0 (2026-12-25 14:39 UTC): Cut like cloth
 - "First steps" on the practice range: six small things to do (walk, attack, escape, defend, spend energy, ultimate), ticked off as you go. N skips them, and "Try it in practice" on How to play brings them back.
 - Champions look less like stacked boxes. The cloth hanging down the front of 26 of them is thin, has folds and swings; it used to be a thick tongue. Collars, shawls and furs slope with the shoulders, and everyone has a waist.

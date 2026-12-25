@@ -8,6 +8,8 @@ const GREEN := {   # leaf, leaf in the light, stalk
 	"xibalba": [Color(0.14, 0.32, 0.24), Color(0.24, 0.46, 0.30), Color(0.26, 0.22, 0.18)],
 	"asphodel": [Color(0.30, 0.34, 0.44), Color(0.46, 0.50, 0.60), Color(0.3, 0.27, 0.36)],
 	"kunlun": [Color(0.20, 0.38, 0.30), Color(0.36, 0.54, 0.38), Color(0.32, 0.25, 0.2)],
+	"duat": [Color(0.22, 0.36, 0.26), Color(0.44, 0.52, 0.30), Color(0.40, 0.31, 0.22)],
+	"yggdrasil": [Color(0.17, 0.27, 0.25), Color(0.30, 0.40, 0.34), Color(0.26, 0.20, 0.18)],
 }
 var st := SurfaceTool.new()
 var dice := RandomNumberGenerator.new()
@@ -35,7 +37,7 @@ static func dress(node: Node3D, theme: String, map: MapData, cells: Array, wide:
 		if roll < 0.62:
 			var at := Vector3(p.x + off.x, high, p.y + off.y); g.pivot = at; g.large = 1.4; g.disc(at + Vector3.UP * 0.012, 0.38, ground.darkened(0.4))
 			g.call(theme, at, roll / 0.62); g.large = 1.0
-		if map.at(q.x, q.y + 1) != "#" and g.dice.randf() < 0.6: g.creeper(Vector3(p.x, high, p.y + wide + 0.13), wide)
+		if map.at(q.x, q.y + 1) != "#" and g.dice.randf() < 0.6: g.call("icicles" if theme == "yggdrasil" else "creeper", Vector3(p.x, high, p.y + wide + 0.13), wide)
 	if g.any: g.st.generate_normals()
 	kept[key] = g.st.commit() if g.any else null; var mi := _plant(node, kept[key]); if mi: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -94,6 +96,10 @@ func creeper(at: Vector3, wide: float) -> void:   # over the edge and down the s
 			var k := float(i) / n; var p := at + Vector3(x + 0.12 * sin(i * 0.8 + x * 9.0), -i * 0.15, 0.05 if i * 0.15 < 0.5 else -0.09); if i: stalk(last, p, 0.018, own[2])
 			var way := Vector3(0.9 if i % 2 else -0.9, -0.75, 0.25).normalized(); leaf(p + Vector3(0, 0, 0.02), way, Vector3.BACK.slide(way).normalized(), lerpf(0.3, 0.15, k) * dice.randf_range(0.85, 1.15), own[0].lerp(own[1], k * 0.4), own[1]); last = p
 
+func icicles(at: Vector3, wide: float) -> void:   # where the snow on top has melted and thought better of it
+	var ice := Color(0.62, 0.76, 0.88); var n := dice.randi_range(5, 8)
+	for i in n: var p := at + Vector3((-0.85 + 1.7 * (i + dice.randf_range(0.2, 0.8)) / n) * wide, -0.38, 0.03); var long := dice.randf_range(0.18, 0.62); turned(p - Vector3.UP * long, [[0.0, 0.0, ice.lightened(0.3)], [0.035, long * 0.4, ice.lightened(0.15)], [0.075, long, ice], [0.0, long + 0.02, ice]], 7)
+
 # ---- what each arena has on its walls; k is a throw of the dice
 func olympus(at: Vector3, k: float) -> void:
 	var clay := Color(0.62, 0.34, 0.22); var dark := Color(0.2, 0.14, 0.13)
@@ -134,6 +140,38 @@ func kunlun(at: Vector3, k: float) -> void:
 	elif k < 0.82:   # a stone lantern
 		turned(at, [[0.0, 0.0, grey], [0.22, 0.0, grey.darkened(0.3)], [0.2, 0.07, grey], [0.08, 0.1, grey], [0.08, 0.3, grey], [0.2, 0.34, grey], [0.2, 0.38, grey]], 6); turned(at, [[0.13, 0.38, Color(0.95, 0.78, 0.45)], [0.13, 0.56, Color(1.0, 0.88, 0.6)]], 6); turned(at, [[0.34, 0.54, grey.darkened(0.2)], [0.3, 0.6, grey], [0.09, 0.72, grey.lightened(0.1)], [0.05, 0.82, grey.lightened(0.1)], [0.0, 0.84, grey]], 6)
 	else: for i in 3: var a := TAU * i / 3 + k * 9.0; blob(at + Vector3(cos(a) * 0.25, 0.02, sin(a) * 0.2), Vector3(0.3, 0.1, 0.26), own[0], own[1])
+
+func papyrus(at: Vector3, n: int, tall: float) -> void:   # a stalk with a tassel on it, several times
+	for i in n:
+		var a := TAU * i / n + dice.randf(); var foot := at + Vector3(cos(a) * 0.13, 0, sin(a) * 0.12); var top := foot + Vector3(cos(a) * 0.3, dice.randf_range(0.75, 1.0), sin(a) * 0.22) * tall; stalk(foot, top, 0.022 * maxf(1.0, tall), own[0])
+		for z in 9: var b := TAU * z / 9 + i; var way := Vector3(cos(b), 0.55 + 0.5 * (z % 2), sin(b)).normalized(); leaf(top, way, Vector3.UP.slide(way).normalized(), 0.26 * tall, own[0], own[1])
+func duat(at: Vector3, k: float) -> void:
+	var gold := Color(0.78, 0.58, 0.24); var night := Color(0.15, 0.14, 0.19); var lime := Color(0.68, 0.62, 0.52)
+	if k < 0.36: papyrus(at, 5, 0.8)
+	elif k < 0.64:   # a cat, watching the fight
+		var y := Vector3.UP; turned(at, [[0.0, 0.0, lime], [0.32, 0.0, lime.darkened(0.3)], [0.32, 0.1, lime], [0.0, 0.1, lime]], 4); at += y * 0.1
+		blob(at + y * 0.2, Vector3(0.19, 0.22, 0.24), night, night.lightened(0.12)); blob(at + Vector3(0, 0.4, 0.06), Vector3(0.12, 0.26, 0.13), night, night.lightened(0.14)); blob(at + Vector3(0, 0.7, 0.1), Vector3(0.14, 0.13, 0.14), night, night.lightened(0.18)); blob(at + Vector3(0, 0.66, 0.22), Vector3(0.06, 0.05, 0.06), night, night.lightened(0.18))
+		turned(at + Vector3(0, 0.53, 0.08), [[0.125, 0.0, gold], [0.14, 0.03, gold.lightened(0.2)], [0.12, 0.07, gold]], 12)
+		for s in [-1, 1]: tri(at + Vector3(0.03 * s, 0.8, 0.09), at + Vector3(0.13 * s, 0.77, 0.09), at + Vector3(0.1 * s, 0.97, 0.07), [night, night, night.lightened(0.2)]); blob(at + Vector3(0.055 * s, 0.72, 0.225), Vector3(0.025, 0.03, 0.02), gold, gold.lightened(0.4)); blob(at + Vector3(0.07 * s, 0.13, 0.22), Vector3(0.05, 0.14, 0.07), night, night.lightened(0.14))
+	elif k < 0.86:   # jars with a head for a lid
+		for i in 2:
+			var p := at + Vector3(0.3 * (i * 2 - 1), 0, 0.08 * i); turned(p, [[0.0, 0.0, lime], [0.13, 0.0, lime.darkened(0.3)], [0.21, 0.28, lime], [0.22, 0.4, lime.lightened(0.08)], [0.15, 0.48, gold], [0.15, 0.52, gold], [0.0, 0.52, lime]])
+			blob(p + Vector3(0, 0.62, 0.01), Vector3(0.14, 0.15, 0.14), night if i else lime.darkened(0.2), night.lightened(0.15) if i else lime.lightened(0.05)); blob(p + Vector3(0, 0.6, 0.15), Vector3(0.05, 0.05, 0.09 if i else 0.04), night if i else gold, night.lightened(0.15) if i else gold)
+			if i: for s in [-1, 1]: tri(p + Vector3(0.02 * s, 0.72, 0), p + Vector3(0.12 * s, 0.7, 0), p + Vector3(0.09 * s, 0.92, 0), [night, night, night.lightened(0.2)])
+	else: tuft(at, 9, 0.5)
+func yggdrasil(at: Vector3, k: float) -> void:
+	var snow := Color(0.86, 0.91, 0.97); var stone := Color(0.42, 0.45, 0.5); var glow := Color(0.98, 0.78, 0.4)
+	if k < 0.34:   # a small stone with something cut in it
+		boulder(at + Vector3(0, 0.36, 0), Vector3(0.34, 0.6, 0.2), stone.darkened(0.35), stone); blob(at + Vector3(0, 0.84, 0), Vector3(0.24, 0.07, 0.17), snow.darkened(0.1), snow)
+		for q in [[0, 0.12, 0, 0.6], [0, 0.56, 0.11, 0.46], [0, 0.4, 0.11, 0.3]]: stalk(at + Vector3(q[0], q[1], 0.21), at + Vector3(q[2], q[3], 0.21), 0.022, glow)
+	elif k < 0.56:   # a raven; the other one is elsewhere
+		var ink := Color(0.12, 0.13, 0.19); var p := at + Vector3(0, 0.3, 0); var s := 1.0 if k < 0.45 else -1.0; blob(p, Vector3(0.17, 0.17, 0.27), ink, ink.lightened(0.16)); blob(p + Vector3(0.05 * s, 0.24, 0.17), Vector3(0.12, 0.12, 0.13), ink, ink.lightened(0.2)); turned(at, [[0.0, 0.0, stone], [0.3, 0.0, stone.darkened(0.3)], [0.26, 0.12, stone], [0.0, 0.16, snow]])
+		for i in 3: leaf(p + Vector3(0.05 * (i - 1), 0.02, -0.18), Vector3(0.18 * (i - 1), -0.15, -1).normalized(), Vector3.UP, 0.3, ink, ink.lightened(0.15))
+		for z in [-1, 1]: leaf(p + Vector3(0.13 * z, 0.08, 0.12), Vector3(0.12 * z, -0.15, -1).normalized(), Vector3(z, 0.3, 0).normalized(), 0.42, ink, ink.lightened(0.18)); blob(p + Vector3(0.05 * s + 0.07 * z, 0.28, 0.25), Vector3(0.02, 0.022, 0.02), glow, glow.lightened(0.4))
+		tri(p + Vector3(0.05 * s - 0.04, 0.24, 0.27), p + Vector3(0.05 * s + 0.04, 0.24, 0.27), p + Vector3(0.05 * s, 0.2, 0.45), [stone.darkened(0.4), stone.darkened(0.4), stone.darkened(0.2)])
+	else:   # a drift, and a sprig that came through it
+		for i in 3: var a := TAU * i / 3 + k * 9.0; blob(at + Vector3(cos(a) * 0.28, 0.02, sin(a) * 0.22), Vector3(0.36, 0.14, 0.3), snow.darkened(0.16), snow)
+		if k > 0.75: tuft(at + Vector3.UP * 0.08, 6, 0.34); for i in 5: var a := i * 2.4; blob(at + Vector3(cos(a) * 0.12, 0.2 + 0.04 * i, sin(a) * 0.12), Vector3.ONE * 0.045, Color(0.5, 0.14, 0.14), Color(0.72, 0.24, 0.2))
 
 # ---- the land between the arena and the stands: trees where nobody can be hidden behind them, stones and shrubs elsewhere
 static func around(view: Node3D, theme: String, slab: PackedVector2Array, rx: float, ry: float, y: float) -> void:
@@ -221,3 +259,27 @@ func kunlun_tree(at: Vector3, k: float) -> void:
 func kunlun_low(at: Vector3, k: float) -> void:
 	if k < 0.5: rock(at, 0.7, Color(0.42, 0.46, 0.46)); blob(at + Vector3(0.5, 0.05, 0.2), Vector3(0.4, 0.14, 0.32), own[0], own[1])
 	else: tuft(at, 10, 0.6)
+func duat_tree(at: Vector3, k: float) -> void:
+	if k < 0.68:   # a date palm
+		var lean := 0.4 * sin(k * 20.0); var top := at + Vector3(lean, 3.0, 0.1); var last := at
+		for i in range(1, 9): var z := i / 8.0; var p := at + Vector3(lean * z * z, 3.0 * z, 0.1 * z); stalk(last, p, 0.17 - 0.05 * z, own[2].lightened(0.06 * (i % 2))); last = p
+		for i in 9: var a := TAU * i / 9 + k * 5.0; arch(top, Vector3(cos(a), 0, sin(a)), 1.35, 1.35, 7, 0.4)
+		for i in 5: var a := TAU * i / 5; blob(top + Vector3(cos(a) * 0.2, -0.22, sin(a) * 0.2), Vector3(0.1, 0.16, 0.1), Color(0.42, 0.22, 0.12), Color(0.62, 0.36, 0.16))
+	else:   # an obelisk
+		var s := Color(0.56, 0.48, 0.42); turned(at, [[0.0, 0.0, s], [0.75, 0.0, s.darkened(0.3)], [0.75, 0.3, s], [0.5, 0.34, s.darkened(0.2)], [0.36, 3.1, s.lightened(0.08)]], 4); turned(at, [[0.36, 3.1, Color(0.85, 0.64, 0.28)], [0.0, 3.6, Color(1.0, 0.85, 0.5)]], 4)
+func duat_low(at: Vector3, k: float) -> void:
+	if k < 0.6: papyrus(at, 6, 1.35)
+	else: rock(at, 0.6, Color(0.52, 0.44, 0.38)); tuft(at + Vector3(0.5, 0, 0.2), 6, 0.45)
+func yggdrasil_tree(at: Vector3, k: float) -> void:
+	var snow := Color(0.84, 0.90, 0.97)
+	if k < 0.75:   # a fir that has been snowed on
+		stalk(at, at + Vector3.UP * 0.7, 0.16, own[2])
+		for i in 5:
+			var y := 0.45 + 0.68 * i; var r := 1.15 - 0.2 * i; turned(at, [[0.0, y + 0.12, own[0].darkened(0.35)], [r, y - 0.1, own[0]], [r * 0.96, y, own[1]], [r * 0.62, y + 0.34, own[1]]], 11); turned(at, [[r * 0.8, y + 0.17, snow.darkened(0.12)], [r * 0.55, y + 0.45, snow], [0.02, y + 0.98, snow]], 11)
+	else:   # a standing stone
+		var s := Color(0.42, 0.45, 0.52); boulder(at + Vector3(0, 1.0, 0), Vector3(0.75, 1.5, 0.45), s.darkened(0.35), s); blob(at + Vector3(0, 2.2, 0), Vector3(0.5, 0.14, 0.36), snow.darkened(0.12), snow)
+		for q in [[0, 0.5, 0, 1.8], [0, 1.7, 0.3, 1.45], [0, 1.3, 0.3, 1.05]]: stalk(at + Vector3(q[0], q[1], 0.46), at + Vector3(q[2], q[3], 0.46), 0.05, Color(0.95, 0.74, 0.38))
+func yggdrasil_low(at: Vector3, k: float) -> void:
+	var snow := Color(0.84, 0.90, 0.97)
+	if k < 0.5: rock(at, 0.6, Color(0.42, 0.45, 0.52)); blob(at + Vector3(0, 0.42, 0), Vector3(0.45, 0.12, 0.36), snow.darkened(0.12), snow)
+	else: for i in 3: var a := TAU * i / 3 + k * 9.0; blob(at + Vector3(cos(a) * 0.45, 0, sin(a) * 0.35), Vector3(0.6, 0.26, 0.5), snow.darkened(0.18), snow)
