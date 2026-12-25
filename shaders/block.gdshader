@@ -22,6 +22,7 @@ varying vec3 n_model;
 varying flat int top_mask;
 varying flat int side_mask;
 varying float hidden;
+varying float crack;   // INSTANCE_CUSTOM.a: how far this block has been dug, 0..1 (v0.4.371)
 varying vec2 cell;
 
 void vertex() {
@@ -29,6 +30,7 @@ void vertex() {
 	top_mask = int(INSTANCE_CUSTOM.r + 0.5);
 	side_mask = int(INSTANCE_CUSTOM.g + 0.5);
 	hidden = INSTANCE_CUSTOM.b;
+	crack = INSTANCE_CUSTOM.a;
 	cell = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xz;
 }
 
@@ -68,7 +70,24 @@ void fragment() {
 	// Per tile (whole cells, so each block stays one flat pixel-art tone), patchy at map scale.
 	float m = value_noise(floor(cell) * 0.13) * 0.65 + value_noise(floor(cell) * 0.37 + 17.0) * 0.35;
 	c.rgb *= 1.0 + macro * (m - 0.5) * 2.0;
+	// Cracks spread across a block as Acolytes dig it (v0.4.371): pixel lines from a few
+	// seeds, longer and more of them the further the digging has gone.
+	float crack_line = 0.0;
+	if (crack > 0.01) {
+		vec2 px = floor(UV * vec2(32.0, n_model.y > 0.5 ? 32.0 : 48.0));
+		float lines = 0.0;
+		for (int k = 0; k < 4; k++) {
+			if (float(k) > crack * 4.0) break;
+			vec2 seed = vec2(hash2(floor(cell) + float(k) * 7.1), hash2(floor(cell) + float(k) * 3.3 + 9.0)) * vec2(32.0, 40.0);
+			vec2 d = px - seed;
+			float wob = floor(hash2(vec2(floor(d.x / 3.0), float(k))) * 3.0) - 1.0;
+			float len = 4.0 + crack * 16.0;
+			if (abs(d.y - d.x * (hash2(vec2(float(k), 5.0)) - 0.5) * 2.0 - wob) < 0.6 && abs(d.x) < len) lines = 1.0;
+		}
+		crack_line = lines;
+	}
 	ALBEDO = c.rgb * (1.0 - dark) * (1.0 - unexplored_dark * hidden);
+	ALBEDO = mix(ALBEDO, vec3(0.62, 0.52, 0.40), crack_line * 0.75);   // pale fresh-broken stone
 	ROUGHNESS = 0.95;
 	SPECULAR = specular;
 }

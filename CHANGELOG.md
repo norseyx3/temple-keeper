@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.371: Rock cracks as it's dug (iteration)
+- Rock, gold and walls now crack as Acolytes dig them: pale, jagged lines appear on the block and grow longer and more numerous until it breaks, like Dungeon Keeper. The progress bar above the block is still there.
+
 ## v0.4.370: Dust in the air (iteration)
 - Faint dust motes drift slowly through the air near the middle of your view in underground biomes, catching the light. It's subtle and easiest to notice in motion.
 

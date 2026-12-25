@@ -8,6 +8,7 @@ const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), 
 
 const ROOM_GLOW := {Rooms.FORGE: Color(1.0, 0.45, 0.15), Rooms.SHRINE: Color(0.6, 0.75, 1.0), Rooms.STATUE: Color(1.0, 0.92, 0.7)}
 var room_glows: Array = []   # [position, colour] (v0.4.368)
+var _block_slot := {}   # block cell -> [layer key, instance index], for cracks (v0.4.371)
 var torch_spots: Array[Vector3] = []   # where wall torches burn, for the real lights near the camera (v0.4.363)
 var width := Config.MAP_W
 var height := Config.MAP_H
@@ -1083,12 +1084,8 @@ func _draw_bars() -> void:
 		else:
 			sets["siege"][c] = sp.x
 	for c in dig_progress:
-		var needed := Config.DIG_TIME
-		match get_tile(c):
-			Tiles.GOLD: needed = Config.GOLD_DIG_TIME
-			Tiles.ORICHALCUM: needed = Config.ORICHALCUM_DIG_TIME
-			Tiles.FORTIFIED: needed = Config.FORTIFIED_DIG_TIME
-		sets["dig"][c] = clampf(dig_progress[c] / needed, 0.0, 1.0)
+		sets["dig"][c] = _dig_fraction(c)
+		_set_crack(c, sets["dig"][c])
 	for k in sets:
 		var mm: MultiMesh = _bar_layers[k].multimesh
 		var d: Dictionary = sets[k]
@@ -1117,6 +1114,7 @@ func _redraw() -> void:
 	update_reveal()
 	var per_key := {}
 	var shade := {}   # layer key -> Array of Color: block shading masks, one per instance
+	_block_slot.clear()
 	for key in _layers:
 		per_key[key] = []
 	for y in height:
@@ -1159,7 +1157,10 @@ func _redraw() -> void:
 			if Tiles.is_block(t) or key == "unknown":
 				if not shade.has(vk):
 					shade[vk] = []
-				shade[vk].append(block_shade(c))
+				var bs := block_shade(c)
+				bs.a = _dig_fraction(c)
+				shade[vk].append(bs)
+				_block_slot[c] = [vk, shade[vk].size() - 1]
 	# Furniture on room tiles.
 	for c in rooms:
 		var r: int = rooms[c]
@@ -1277,6 +1278,29 @@ func _drawn_block(c: Vector2i) -> bool:
 
 const _ORE := [Tiles.GOLD, Tiles.ORICHALCUM]
 const _FACES: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]   # N E S W
+
+func _dig_fraction(c: Vector2i) -> float:
+	if not dig_progress.has(c):
+		return 0.0
+	var needed := Config.DIG_TIME
+	match get_tile(c):
+		Tiles.GOLD: needed = Config.GOLD_DIG_TIME
+		Tiles.ORICHALCUM: needed = Config.ORICHALCUM_DIG_TIME
+		Tiles.FORTIFIED: needed = Config.FORTIFIED_DIG_TIME
+	return clampf(dig_progress[c] / needed, 0.0, 1.0)
+
+## Cracks on a block being dug (v0.4.371): its instance's custom alpha in the block shader.
+func _set_crack(c: Vector2i, f: float) -> void:
+	var slot: Array = _block_slot.get(c, [])
+	if slot.is_empty() or not _layers.has(slot[0]):
+		return
+	var mm: MultiMesh = _layers[slot[0]].multimesh
+	if slot[1] >= mm.instance_count:
+		return
+	var cd := mm.get_instance_custom_data(slot[1])
+	if absf(cd.a - f) > 0.02:
+		cd.a = f
+		mm.set_instance_custom_data(slot[1], cd)
 
 func block_shade(c: Vector2i) -> Color:
 	## Shading masks for one block (shaders/block.gdshader): r = top edges touching ore,

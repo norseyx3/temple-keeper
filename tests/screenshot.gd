@@ -356,6 +356,16 @@ func _run() -> void:
 		main.rig.zoom = 4.0
 	if args.size() > 1 and args[1] == "farzoom":   # the camera at its furthest (v0.4.364)
 		main.rig.zoom = Config.CAMERA_ZOOM_MAX
+	if args.size() > 1 and args[1] == "cracks":   # blocks part-dug, for the crack pattern (v0.4.371)
+		var k5 := 0
+		for x5 in range(-8, 8):
+			var w5: Vector2i = home + Vector2i(x5, 5)
+			if Tiles.is_block(main.map.get_tile(w5)):
+				main.map.dig_progress[w5] = Config.DIG_TIME * (0.15 + 0.12 * (k5 % 8))
+				k5 += 1
+		main.map._dirty = true
+		main.rig.position = GameMap.cell_to_world(home + Vector2i(0, 4))
+		main.rig.zoom = 6.0
 	if args.size() > 1 and args[1] == "torches":
 		for y in range(-4, 5):
 			for x in range(-4, 5):
