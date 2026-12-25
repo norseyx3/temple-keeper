@@ -39,7 +39,7 @@ func build(m: MapData) -> void:
 	for r in map.rows: for c in map.cols:
 		if map.at(c, r) == "#": _box(c, r, map.pos(c, r))
 		elif map.at(c, r) == "o": _column(map.pos(c, r))
-	if not Art.prop("wall"): for i in blocks.size(): if blocks[i].has("cells"): _raise(blocks[i])
+	if not Art.prop("wall"): for i in blocks.size(): if blocks[i].has("cells"): _raise(blocks[i]); Garnish.dress(blocks[i].node, MapData.ALL[m.id].theme, map, blocks[i].cells, blocks[i].wide, WALL, look.top)
 	_plate(); _home("1"); _home("2"); _water(); _ground(); _stands(); _light()
 
 ## The floor is one slab with a soft outline and a low kerb, so nobody is ever in doubt where it ends.
@@ -305,7 +305,7 @@ func _stands() -> void:   # steps of stone round the arena, and those who came t
 			for k in 3: if rng.randf() < 0.75: at.append(p.lerp(p2, (k + 0.5) / 3.0 + rng.randf_range(-0.06, 0.06)) + Vector3(0, 0, rng.randf_range(-0.3, 0.3)))
 	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.055, 0.055]: _flag(Vector3(cos(t0 + by) * (rx - 0.6), GROUND, sin(t0 + by) * (ry - 0.6)))   # beside the stairs, never on the near side
 	for t0: float in [PI + 0.075, TAU * 0.75 + 0.075, TAU + 0.075]: for by: float in [-0.13, 0.13]: _brazier(Vector3(cos(t0 + by) * (rx - 1.25), GROUND, sin(t0 + by) * (ry - 1.25)), stone)
-	_air(rx, ry)
+	_air(rx, ry); Garnish.around(self, MapData.ALL[map.id].theme, slab, rx, ry, GROUND)
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true; mm.use_custom_data = true; mm.instance_count = at.size(); mm.mesh = _person()
 	for i in at.size():
 		var c: Color = th.crowd[rng.randi() % 3].lightened(0.12).darkened(rng.randf() * 0.2 + (0.5 if Settings.calm else 0.0)); var tall := rng.randf_range(0.9, 1.12)

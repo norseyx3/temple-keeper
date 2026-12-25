@@ -149,7 +149,7 @@ func _spread() -> void:                # names and health never lie on top of on
 			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
 		if r.intersects(over) and at[f].y > -40.0: r.position.y = over.end.y + 3.0   # nor under the clock and the portraits
 		var want := maxf(r.position.y - from, -130.0); taken.append(r)
-		shift[f.b.id] = lerpf(shift.get(f.b.id, want), want, 1.0 - exp(-dt * 14.0))
+		var now: float = shift.get(f.b.id, want); shift[f.b.id] = lerpf(now, want, 1.0 - exp(-dt * (14.0 + 0.6 * absf(want - now))))   # the further, the faster
 	plates = taken
 
 func _pointed(id: int) -> bool: return marks.any(func(x): return x.foe == id)

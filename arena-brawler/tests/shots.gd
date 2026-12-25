@@ -83,6 +83,21 @@ func _ready() -> void:
 						RenderingServer.render_loop_enabled = step / 60.0 + 0.034 >= when[got]
 						if step / 60.0 >= when[got]: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 495, im.get_height() / 2 - 360, 990, 720)); im.resize(330, 240); strip.blit_rect(im, Rect2i(0, 0, 330, 240), Vector2i(got * 330, n * 240)); got += 1
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_film.png" % [out, i]); i += 1; continue
+			"plates":   # plates:hero:seconds : how much of a fight names and bars spend on top of one another
+				seed(int(a[2]) + 5); Settings.map = ""; fight(a[1]); RenderingServer.render_loop_enabled = false; var bad := 0; var of := 0; var pairs := 0
+				for n in int(float(a[2]) * 60):
+					await get_tree().process_frame; var l := []
+					for f: Fighter in main.view.men:
+						if not main.hud._labelled(f.b): continue
+						var at: Vector2 = main.hud._head(f) + Vector2(0, main.hud.shift.get(f.b.id, 0.0)); var up := (14.0 if f.b.id == main.hud.me else 28.0) + (18.0 if main.hud._state(f.b) != "" else 0.0); l.append(Rect2(at.x - 46, at.y - up, 92, up))
+					of += 1; var c := 0
+					for x in l.size(): for y in x: var z: Rect2 = l[x].intersection(l[y]); if z.size.x > 8 and z.size.y > 4: c += 1
+					if c: bad += 1; pairs += c
+				RenderingServer.render_loop_enabled = true; print("shot plates %d of %d frames, %d pairs" % [bad, of, pairs])
+			"edge":   # edge:map:n|s|w : standing at the edge of an arena, as the game shows it
+				Settings.map = a[1]; Settings.size = 2; Settings.boons = false; main.begin("zeus"); var s: Sim = main.sim; s.state = Sim.FIGHT; main.set_physics_process(false); main.hud.word_t = 0.0; var way: Vector2 = {"n": Vector2(-0.35, -1), "s": Vector2(0.2, 1), "w": Vector2(-1, 0)}[a[2]]
+				var p: Vector2 = way * Vector2(s.map.cols, s.map.rows) * 0.5 * MapData.T; while s.map.blocked(p, 0.6): p -= way * 0.3
+				s.bodies[0].pos = p; s.bodies[0].was = p; s.bodies[0].face = way.normalized(); await run(1.0)
 			"floors":   # floors:page or floors:a,b,c : every patch of ground that stays, twelve to a page
 				var l: Array = Array(a[1].split(",")) if not a[1].is_valid_int() else Array(Spectacle.GROUND).slice(int(a[1]) * 12, int(a[1]) * 12 + 12); Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin("zeus"); main.sim.state = Sim.FIGHT; main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false
 				for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false

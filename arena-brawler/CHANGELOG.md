@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.91.0 (2026-12-25 07:22 UTC): Something growing
+- The four arenas have something of their own on their walls: olives in clay pots and amphoras on Olympus, skulls with jade eyes and censers in Xibalba, asphodels and blue lamps on the meadow, tray pines and stone lanterns on Kunlun, and creepers down the sides. Both halves of an arena wear the same, nothing stands on the floor, and it all turns see-through together with its wall.
+- Trees, stones and shrubs grow in the empty land between the arena and the stands: cypresses and broken columns, palms and carved stones, willows, pines and bamboo. Tall ones only stand behind the arena, where they cannot hide anybody.
+- Seven more ultimates redrawn: Geshtinanna's clay tablet has wedge writing that is struck out line by line, Morana's snow melts back over cracked ice, Chang'e stands on a moon with craters, Fafnir breathes billowing gas, Sequana's river has long streaks of foam, Achilles stands in dark moving water, and Calliope's scroll is written in Greek letters.
+- Names and health bars find their places faster, so they lie on top of each other about half as often as before.
+
 ## v0.90.0 (2026-12-25 07:02 UTC): Painted grounds
 - Ghosts are ghosts now. The riders of the Wild Hunt, Hecate's other selves, the heroes on Calliope's scroll, Achilles standing round Patroclus, and what a dash or a blink leaves behind used to be piles of see-through scraps. They are one clear body with a bright edge and their own painted folds. Champions who are hidden or cannot be hit are drawn the same way.
 - Thoth's ultimate is a real page: eyes, water, suns, ankhs, reeds and ibises in ruled columns on papyrus, some of them in red ink.
