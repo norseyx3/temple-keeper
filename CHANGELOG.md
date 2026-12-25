@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.368: Rooms that glow (iteration)
+- Some rooms now light their surroundings near the camera: the Forge's fires flicker orange, the Shrine glows a soft pale blue and Statues of Zeus gleam warm white. Six lights follow whichever of these rooms are closest to the middle of your view, on top of the wall torches.
+
 ## v0.4.367: View outline on the minimap (iteration)
 - The minimap now outlines exactly what the camera sees (a wedge that turns and grows with the view, like Dungeon Keeper's map) instead of four dots around the centre.
 

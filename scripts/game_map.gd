@@ -6,6 +6,8 @@ signal tile_changed(cell: Vector2i)
 
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
+const ROOM_GLOW := {Rooms.FORGE: Color(1.0, 0.45, 0.15), Rooms.SHRINE: Color(0.6, 0.75, 1.0), Rooms.STATUE: Color(1.0, 0.92, 0.7)}
+var room_glows: Array = []   # [position, colour] (v0.4.368)
 var torch_spots: Array[Vector3] = []   # where wall torches burn, for the real lights near the camera (v0.4.363)
 var width := Config.MAP_W
 var height := Config.MAP_H
@@ -1206,6 +1208,13 @@ func _redraw() -> void:
 			per_key["relic_glow"].append(cell_to_world(c) + Vector3(0, 0.85, 0))
 	# Torches on fortified walls, every few tiles, facing your floor.
 	torch_spots.clear()
+	# Rooms that glow (v0.4.368): the Forge's fires, the Shrine's holy light, the Statue's gleam.
+	# One spot every few tiles; main moves a few real lights to the ones nearest the camera.
+	room_glows.clear()
+	for rc in rooms:
+		var rr: int = rooms[rc]
+		if ROOM_GLOW.has(rr) and (rc.x + rc.y * 3) % 5 == 0:
+			room_glows.append([cell_to_world(rc) + Vector3(0, 0.9, 0), ROOM_GLOW[rr]])
 	for y in height:
 		for x in width:
 			if tiles[y * width + x] != Tiles.FORTIFIED or (x + y * 2) % 3 != 0:

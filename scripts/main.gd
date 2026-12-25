@@ -80,6 +80,8 @@ var _right_dragging := false
 var _grab_point := Vector3.ZERO
 var _cursor_light: OmniLight3D
 const TORCH_LIGHTS := 12
+const GLOW_LIGHTS := 6
+var _glow_lights: Array[OmniLight3D] = []
 const DARK_AMBIENT := 0.45
 const DARK_SUN := 0.55
 var _torch_lights: Array[OmniLight3D] = []
@@ -3628,6 +3630,13 @@ func _build_environment() -> void:
 		tl.visible = false
 		add_child(tl)
 		_torch_lights.append(tl)
+	for i in GLOW_LIGHTS:
+		var gl := OmniLight3D.new()
+		gl.omni_range = 3.6
+		gl.omni_attenuation = 1.3
+		gl.visible = false
+		add_child(gl)
+		_glow_lights.append(gl)
 	# The "hand of god" light that follows the mouse.
 	_cursor_light = OmniLight3D.new()
 	_cursor_light.light_color = Color(1.0, 0.85, 0.6)
@@ -4306,6 +4315,14 @@ func _update_torch_lights(delta: float) -> void:
 		var focus: Vector3 = rig.position
 		var spots: Array = map.torch_spots.duplicate()
 		spots.sort_custom(func(a, b): return a.distance_squared_to(focus) < b.distance_squared_to(focus))
+		var glows: Array = map.room_glows.duplicate()
+		glows.sort_custom(func(a, b): return a[0].distance_squared_to(focus) < b[0].distance_squared_to(focus))
+		for i in _glow_lights.size():
+			var gl := _glow_lights[i]
+			gl.visible = i < glows.size() and glows[i][0].distance_to(focus) < 16.0
+			if gl.visible:
+				gl.position = glows[i][0]
+				gl.light_color = glows[i][1]
 		for i in _torch_lights.size():
 			var tl := _torch_lights[i]
 			tl.visible = i < spots.size() and spots[i].distance_to(focus) < 16.0
@@ -4314,6 +4331,9 @@ func _update_torch_lights(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in _torch_lights.size():
 		_torch_lights[i].light_energy = 1.5 + 0.12 * sin(t * 7.3 + i * 1.7) + 0.07 * sin(t * 13.1 + i * 2.9)
+	for i in _glow_lights.size():
+		var forge: bool = _glow_lights[i].light_color.g < 0.6
+		_glow_lights[i].light_energy = (1.6 + 0.35 * sin(t * 9.0 + i) * sin(t * 3.1 + i * 2.0)) if forge else 1.0 + 0.1 * sin(t * 1.5 + i)
 
 ## The cursor is the hand of god (v0.4.363): open while empty, a fist while holding something.
 ## art/ui/cursor_hand.png and cursor_grab.png (32x32); Hya's own files replace them.
