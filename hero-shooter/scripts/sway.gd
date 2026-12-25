@@ -52,7 +52,9 @@ func _process(_dt: float) -> void:
 		var o := "left" if g == "right" else "right"; var on: float = swung[g]; var also: float = swung.get(o, 0.0) * over.get(o, 0.0)
 		fore[g] = clampf(maxf(on, also) * 1.22, 0.0, 2.0); _mix("back_" + g, clampf(maxf(-on, -also), 0.0, 2.0))
 	var sat := smoothstep(0.75, 1.7, minf(fore.get("right", 0.0), fore.get("left", 0.0)))   # both thighs up, as in a crouch: the cloth gathers over them, it cannot grow longer
-	for g: String in fore: _mix("fore_" + g, minf(fore[g], 2.0 - (1.3 if long else 0.9) * sat))
+	for g: String in fore:
+		var k: float = fore[g]; if k > 0.9: k = 0.9 + (k - 0.9) * lerpf(0.3, 1.0, sat)   # one knee up in a stride: past the knee the cloth hangs again, it does not stand out like a board
+		_mix("fore_" + g, minf(k, 2.0 - (1.3 if long else 0.9) * sat))
 	var back := asin(clampf((body.global_basis * Vector3.FORWARD).normalized().y, -1.0, 1.0)) if body and sat > 0.004 else 0.0   # whoever leans back, as in a slide, tilts the cloth already
 	var tilt := (0.62 - 1.5 * maxf(back, 0.0)) * sat
 	if absf(sat - gathered) + absf(tilt - tilted) > 0.004:

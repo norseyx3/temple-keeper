@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.105.0 (2026-12-25 14:17 UTC): Fill It Again
+- Reloading is a real motion now, seen from your own eyes. Before, the weapon dropped off the bottom of the screen and came back.
+- Staves lean across the view while your other hand draws light into the head, in the colour of your shots, until it flashes ready.
+- Zeus lifts an empty hand and closes it round a new bolt. Patroclus reaches over a shoulder for the next javelin. Camazotz hones the blade, the Siren sweeps the strings, Hephaestus beats the heat back into the hammer, and Medusa rears up with both hands.
+- Other fighters lift their weapon and gather with the other hand while they reload, so you can see from afar when someone is empty.
+- Aprons and kilts no longer stand out like a board when one knee comes up.
+
 ## v0.104.0 (2026-12-25 13:59 UTC): Look at My Hair
 - Medusa sees her own snakes. Two of them hang in the upper corners of her view, look about, strike in turn as she fires, and draw back when the fighting stops. Her venom comes from their mouths, where it used to come out of thin air.
 

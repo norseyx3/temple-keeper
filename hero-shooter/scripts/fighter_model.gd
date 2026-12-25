@@ -229,6 +229,7 @@ static func early(kind: String, t: float, secs: float, quick := 0.17) -> float: 
 	if not PEAK.has(kind): return t
 	var soon := minf(quick / secs, PEAK[kind]); return t / soon * PEAK[kind] if t < soon else lerpf(PEAK[kind], 1.0, (t - soon) / (1.0 - soon))
 const POSES := {
+	"refill": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.2, 44, -14, 40, -6, 12, -8, 1.2, 1.2], [0.5, 52, -18, 78, -14, 15, -12, 1.4, 1.5], [0.72, 56, -14, 96, -10, 10, -6, 1.3, 1.2], [0.86, 72, 0, 34, 8, 4, 8, 0.4, 0.8], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
 	"triumph": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 10, -10, 14, 18, 10], [0.4, 168, 6, -14, 30, -15, -8], [0.78, 162, 8, -14, 30, -13, -6], [1, 0, 0, 0, 0, 0, 0]],
 	"roar": [[0, 0, 0, 0, 0, 0, 0], [0.2, 52, -22, 52, -22, 32, 0], [0.4, 28, 94, 28, 94, -24, 0], [0.78, 22, 86, 22, 86, -21, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"quake": [[0, 0, 0, 0, 0, 0, 0], [0.26, 162, 6, 150, 8, -18, 0], [0.38, 34, 0, 34, 0, 40, 0], [0.8, 30, 4, 30, 4, 35, 0], [1, 0, 0, 0, 0, 0, 0]],
@@ -276,7 +277,7 @@ func gesture(hero: String, slot: String) -> void:
 	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7, "toss": 0.6, "toss_right": 0.6, "roll": 0.65, "call": 0.9, "drink": 1.0, "reel": 0.75, "heave": 0.7, "blow": 1.1, "pounce": 0.65, "shriek": 0.9, "skim": 0.6, "hurl": 0.6, "bash": 0.55}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
-var ulting := false
+var ulting := false; var filling := false
 func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
 	var goal := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	if gest:
@@ -387,6 +388,8 @@ func _process(dt: float) -> void:
 		seen[i] = seen[i].slerp(joints[i].quaternion, minf(q, 26.0 * dt / maxf(far, 0.001))); joints[i].quaternion = seen[i]   # and no limb outruns 1500 degrees a second
 	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
+	if f.reloading > 0.0 and not filling and f.alive: gest = "refill"; gest_t = 0.0; gest_long = f.reloading; ulting = false
+	filling = f.reloading > 0.0
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
 	crouched = move_toward(lerpf(crouched, float(f.crouch), soft.call(15.0)), float(f.crouch), dt * 0.3)
 	_knees(dt)

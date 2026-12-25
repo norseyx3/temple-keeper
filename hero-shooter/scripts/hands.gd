@@ -14,7 +14,15 @@ const HOLD := {
 	"arachne": [64, -40, Vector3(0.46, -0.54, -0.72), true], "xochipilli": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "charon": [60, -44, Vector3(0.46, -0.46, -0.70), false, 0.2],
 	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "xiuhtecuhtli": [66, -48, Vector3(0.54, -0.58, -0.80), false, 0.2], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.2]}
 # moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
+const RELOAD := {"zeus": "re_bolt", "patroclus": "re_quiver", "camazotz": "re_hone", "siren": "re_strum", "hephaestus": "re_beat", "medusa": "re_hiss"}   # how each fills an empty weapon. Everyone else draws the light into the head of a staff
 const MOVES := {
+	"re_charm": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.1, -0.04, 0.08, -10, 12, 20], [0.46, -0.17, 0.0, 0.1, -4, 18, 30], [0.72, -0.15, 0.05, 0.08, 3, 16, 25], [0.86, 0.02, 0.05, -0.14, -14, -4, -6], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.05, -0.02, 0.02, 6, -8, 0], [0.42, 0.12, 0.05, -0.02, 14, -12, -14], [0.58, 0.14, 0.09, -0.04, 18, -8, 10], [0.72, 0.11, 0.1, -0.04, 18, -12, -10], [0.86, 0.02, 0.03, -0.06, 4, 0, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_bolt": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, -0.06, 0.3, 0.04, 44, 6, -4], [0.46, -0.09, 0.37, 0.0, 52, 8, -6], [0.56, -0.08, 0.3, 0.05, 42, 8, -4], [0.74, -0.06, 0.27, 0.03, 36, 6, -3], [0.9, 0.0, -0.03, -0.03, -5, 0, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_quiver": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.16, 0.26, 0.24, 40, -20, -10], [0.42, 0.22, 0.4, 0.42, 74, -26, -14], [0.66, 0.1, 0.2, 0.1, 30, -12, -6], [0.84, -0.03, 0.0, -0.12, -8, 4, 3], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_hone": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.16, 0.05, 0.04, 6, 30, 34], [0.34, -0.32, 0.12, -0.02, 10, 42, 48], [0.42, -0.18, 0.07, 0.03, 6, 30, 36], [0.6, -0.33, 0.13, -0.02, 10, 43, 50], [0.7, -0.17, 0.06, 0.03, 6, 28, 30], [0.88, 0.02, -0.02, -0.05, -6, -2, -3], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.18, 0.14, 0.08, 0.0, 14, -20, -10], [0.6, 0.17, 0.1, -0.02, 16, -24, -12], [0.88, 0.02, 0.0, 0.0, 3, 0, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_strum": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.16, -0.12, 0.18, -0.02, 16, 24, 8], [0.34, -0.3, -0.04, -0.08, -12, 34, 16], [0.5, -0.14, 0.18, -0.02, 16, 26, 8], [0.7, -0.34, -0.06, -0.1, -16, 38, 20], [0.88, -0.02, 0.03, 0.0, 3, 2, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.1, 0.06, 0.04, 6, -14, -6], [0.7, 0.13, 0.08, 0.03, 8, -18, -8], [0.88, 0.02, 0.0, 0.0, 0, 0, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_beat": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.14, -0.02, 0.22, 0.08, 34, 6, 4], [0.26, -0.2, -0.02, -0.1, -22, 22, 14], [0.4, -0.05, 0.2, 0.06, 30, 10, 6], [0.52, -0.21, -0.03, -0.1, -24, 23, 15], [0.66, -0.04, 0.22, 0.06, 34, 8, 5], [0.78, -0.21, -0.03, -0.1, -25, 23, 15], [0.9, 0.0, 0.03, 0.02, 4, 0, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.16, 0.16, 0.0, -0.04, 14, -20, -20], [0.8, 0.17, 0.01, -0.05, 15, -22, -22], [1, 0, 0, 0, 0, 0, 0]]},
+	"re_hiss": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.06, 0.1, 0.06, 16, -12, -6], [0.55, 0.1, 0.2, -0.02, 30, -18, -10], [0.8, 0.0, 0.04, -0.12, -4, 4, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.2, -0.02, 0.1, 0.06, 16, 12, 6], [0.55, -0.05, 0.2, -0.02, 30, 18, 10], [0.8, 0.03, 0.04, -0.12, -4, -4, 0], [1, 0, 0, 0, 0, 0, 0]]},
 	"reel": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.1, 0.05, 0, 0.18, 2, -6, 0], [0.24, -0.14, 0.05, -0.5, -8, 8, 6], [0.42, -0.12, 0.04, -0.44, -6, 8, 6], [0.68, 0.06, 0.02, 0.2, 14, -8, -8], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.24, 0.1, -0.04, 0.04, 0, -6, 0], [0.42, 0.2, 0.08, -0.34, 6, -12, -10], [0.68, 0.1, 0.02, 0.08, 10, -4, 4], [1, 0, 0, 0, 0, 0, 0]]},
 	"heave": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.1, -0.06, 0.34, 0.12, 34, 6, 0], [0.26, -0.14, 0.06, -0.46, -20, 10, 6], [0.52, -0.12, -0.16, -0.36, -32, 9, 6], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.1, 0.12, 0.36, 0.06, 32, -6, 0], [0.26, 0.22, 0.12, -0.48, -14, -10, -6], [0.52, 0.18, -0.12, -0.36, -26, -8, -6], [1, 0, 0, 0, 0, 0, 0]]},
 	"blow": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.14, 0.06, -0.08, 0.08, -6, -6, -6], [0.72, 0.07, -0.09, 0.1, -6, -7, -7], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.12, 0.3, 0.1, 0.02, 10, -20, 0], [0.26, 0.36, 0.17, 0.08, 22, -30, 0], [0.72, 0.36, 0.18, 0.06, 26, -30, 0], [1, 0, 0, 0, 0, 0, 0]]},
@@ -235,8 +243,14 @@ func run(dt: float, look: Vector2) -> void:
 	if was_air: fall = f.velocity.y
 	sway.run(dt); body.run(dt)
 	# --- what the hands are doing
-	if f.reloading > 0.0 and not reloading: reloading = true; move = "reload"; move_t = 0.0; secs = f.reloading
+	if f.reloading > 0.0 and not reloading:
+		reloading = true; move = RELOAD.get(f.d.model, "re_charm"); move_t = 0.0; secs = f.reloading; Sfx.at(f.match_, "chime", f.global_position, -20, 0.8)
+		if is_instance_valid(filling): filling.queue_free()
+		if f.d.model != "medusa": filling = Gather.into(self)
 	elif f.reloading <= 0.0: reloading = false
+	if is_instance_valid(filling):
+		if move.begins_with("re_"): filling.run(move_t, held.global_transform * (end * 0.9) if held else tip())
+		else: filling.queue_free(); filling = null
 	if v > 0.5 or turn.length() > 0.4 and still > 2.0 and move != "look" or f.draw > 0.0 or f.vars.get("blocking", false): still = minf(still, 1.0)
 	if move == "look" and still < 2.0: move = ""
 	if still > 7.0 and move == "": move = "look"; move_t = 0.0; secs = 3.4; still = 2.5
@@ -282,7 +296,7 @@ func run(dt: float, look: Vector2) -> void:
 	if bow: bow.run(dt)
 	_reach()
 	if held and not bow:
-		if is_instance_valid(away): thrown = 0.0
+		if is_instance_valid(away) or move in ["re_bolt", "re_quiver"] and move_t > 0.12 and move_t < 0.46: thrown = 0.0
 		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5 or move == "hurl" and move_t < 0.75): thrown = minf(1.0, thrown + dt * 7.0)
 		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
 	if f.d.model == "ne_zha": _more_arms(dt)
@@ -292,6 +306,7 @@ func run(dt: float, look: Vector2) -> void:
 
 ## Medusa fights with her hair: two of her snakes hang into the upper corners of her view, look about, and strike in turn.
 var brood: Array[Dictionary] = []
+var filling: Gather
 var biter := 0
 func bite() -> void:   # the next of them spits
 	if brood.is_empty(): return
