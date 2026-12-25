@@ -145,6 +145,11 @@ func _ready() -> void:
 				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()
 				for k in range(2, a.size() - 5, 6):
 					cl.look_at_from_position(ml.arena.pos(float(a[k]), float(a[k + 1]), float(a[k + 2])), ml.arena.pos(float(a[k + 3]), float(a[k + 4]), float(a[k + 5]))); await wait(3); get_viewport().get_texture().get_image().save_png("%s/look_%d.png" % [out, k / 6])
+			"around":   # around:map:column:row:metres : what stands there
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.3, ""); var spot: Vector3 = main.m.arena.pos(float(a[2]), float(a[3]), 1.0)
+				for x_: GeometryInstance3D in main.m.find_children("*", "GeometryInstance3D", true, false):
+					var bx: AABB = x_.global_transform * x_.get_aabb()
+					if bx.grow(float(a[4])).has_point(spot): print("NEAR ", x_.name, " in ", x_.get_parent().name, " size ", bx.size.snappedf(0.1), " mat ", x_.material_override.shader.resource_name if x_.material_override is ShaderMaterial else x_.material_override)
 			"cost":   # cost:map : what there is to draw, the heaviest first
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var tally := {}
 				for x_: GeometryInstance3D in main.m.find_children("*", "GeometryInstance3D", true, false):
@@ -312,6 +317,7 @@ func _ready() -> void:
 					for k in 5:
 						if is_instance_valid(bs): main.player.yaw = bs.f.cmd.yaw; main.player.pitch = bs.f.cmd.pitch
 						await get_tree().process_frame
+					print("SEEN %d at %s yaw %.2f pitch %.2f" % [ii, main.player.cam.global_position, main.player.yaw, main.player.pitch])
 					var i7 := get_viewport().get_texture().get_image(); i7.convert(Image.FORMAT_RGB8); i7.resize(640, 360, Image.INTERPOLATE_BILINEAR); ss.blit_rect(i7, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
 				ss.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"podium":   # podium:secs : the winners, a moment after the end

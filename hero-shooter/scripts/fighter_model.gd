@@ -402,7 +402,7 @@ func _process(dt: float) -> void:
 		if flash_t <= 0.0: _tints()
 	else: flash_t = maxf(flash_t - dt, -1.0)
 
-const WARD := "shader_type spatial; render_mode unshaded, blend_add, depth_draw_never, shadows_disabled;
+const WARD := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled;
 uniform float power = 0.0; uniform float hit = 0.0; varying vec3 p; void vertex(){ p = VERTEX; }
 void fragment(){ float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
  float sheen = smoothstep(0.75, 1.0, sin(p.y * 2.2 + p.x * 1.4 - TIME * 2.4)); ALBEDO = mix(vec3(0.62, 0.5, 1.0), vec3(1.0), hit * 0.6); ALPHA = clamp(edge * 0.55 + sheen * 0.05 + hit * 0.25, 0.0, 1.0) * power; }"

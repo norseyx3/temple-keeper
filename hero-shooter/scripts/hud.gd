@@ -144,7 +144,7 @@ func side(team: int) -> Color: return Color(0.4, 0.7, 1.0) if team == f.team els
 
 func _draw() -> void:
 	if not is_instance_valid(m) or not is_instance_valid(f): return
-	var again: bool = not f.alive and is_instance_valid(p.kill_cam) and p.kill_cam.showing
+	var again: bool = not f.alive and is_instance_valid(p.kill_cam) and p.kill_cam.visible
 	if again: _replay(); _top(); _feed(); return
 	if f.alive: _tint()
 	_world()

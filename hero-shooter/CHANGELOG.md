@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.68.0 (2026-12-25 01:15 UTC): Clear Views
+- The sunbeam by the attackers' second room on the Black Road was a blinding white wedge. It is a soft beam of light again.
+- Golden fire on weapons, wards and the light over the altar no longer turn white when lamps stand near them.
+- After you fall, the view finds a clear spot near by, so no wall fills half of it.
+- The replay of how you fell no longer opens with a flash of the inside of someone's armour.
+- Shots and healing signs that pass right by your eyes are drawn smaller, so a flower cannot hide the fight.
+
 ## v0.67.0 (2026-12-25 00:59 UTC): Real Petals
 - Fighters are drawn from about half as many pieces and look the same, so slower computers have less to do.
 - With "Shadows and glow" off, faces no longer lose their eyes and belts no longer break up a few metres away.

@@ -103,15 +103,28 @@ func _process(dt: float) -> void:
 		hands.visible = true
 	else:   # watch the place you fell, then your killer
 		hands.visible = false
-		if not up_again: up_again = true; stand = _stand()
+		if not up_again: up_again = true; moved = false; stand = _stand()
 		var lies := f.fell_at + (f.body.falling.com if f.body.falling else Vector3.UP * 0.5)
 		var look_at_ := lies + Vector3.UP * 0.25
 		if is_instance_valid(killer) and killer != f and killer.alive and f.time_dead > 1.1: look_at_ = look_at_.lerp(killer.chest(), 0.4 if f.time_dead < 2.4 or f.time_dead > 6.0 else 0.75)
 		var gone := smoothstep(3.0, 4.5, f.time_dead)   # nothing left lying there: look up, at whoever it was or at the fight over the altar
+		if gone > 0.0 and not moved: moved = true; stand = _lookout(m.altar_at() + Vector3.UP * 1.5)
 		if gone > 0.0: look_at_ = look_at_.lerp(killer.chest() if is_instance_valid(killer) and killer != f and killer.alive and not killer.has("hidden") and killer.global_position.distance_to(f.fell_at) < 25.0 else m.altar_at() + Vector3.UP * 1.5, gone); look_at_.y = maxf(look_at_.y, lerpf(look_at_.y, stand.y - 0.3 * Vector2(look_at_.x - stand.x, look_at_.z - stand.z).length(), gone))
 		cam.position = cam.position.lerp(stand, 1.0 - exp(-dt * 6.5))
 		var t := cam.global_transform.looking_at(look_at_, Vector3.UP) if cam.global_position.distance_to(look_at_) > 0.5 else cam.global_transform
 		cam.global_transform.basis = cam.global_transform.basis.slerp(t.basis, 1.0 - exp(-dt * 5.0)).orthonormalized()
+
+var moved := false
+func _lookout(to: Vector3) -> Vector3:   # a clear place near by to follow the fight from, with no wall filling half the picture
+	var from := f.fell_at + Vector3.UP * 0.9; var best := stand; var most := -INF
+	for h: float in [1.6, 3.2, 4.8]:
+		for i in 8:
+			var want := from + Vector3(sin(i * TAU / 8), 0, cos(i * TAU / 8)) * 3.2 + Vector3.UP * h; var w := m.wall(from, want); var at: Vector3 = w.position + w.normal * 0.6 if w else want
+			var d := (to - at).normalized(); var side := d.cross(Vector3.UP).normalized(); var good := -at.distance_to(stand) * 0.12 - h * 0.25
+			for k: float in [-0.8, -0.4, 0.0, 0.4, 0.8]:
+				var ray := (d + side * k).normalized() * 14.0; var stop := m.wall(at, at + ray); good += (at.distance_to(stop.position) if stop else 14.0) / 14.0
+			if good > most: most = good; best = at
+	return best
 
 func _stand() -> Vector3:   # behind and above the body, whoever did it in the picture beyond, and nothing in between
 	var from := f.fell_at + Vector3.UP * 0.9; var back := Vector3(sin(yaw), 0, cos(yaw)); var best := from + Vector3.UP * 2.0; var most := -1.0

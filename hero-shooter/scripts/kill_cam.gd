@@ -11,6 +11,7 @@ var view: SubViewport
 var fell_tick := -1
 var by := -1
 var showing := false
+var settle := 0                   # pictures drawn unseen first: everyone takes their place in them
 var seen := false                # this fall was shown or skipped
 
 func setup(m_: Node) -> void:
@@ -27,6 +28,7 @@ func _process(_dt: float) -> void:
 	if m == null or not is_instance_valid(m): return
 	var f := m.me
 	if showing:
+		if settle > 0: settle -= 1; visible = settle == 0
 		if f.alive or reel == null or reel.ended or m.state == Match.OVER or not Settings.replays: stop()
 	elif not f.alive and not seen and by >= 0 and fell_tick >= 0 and Settings.replays and f.time_dead > WAIT and f.respawn_in > 1.0 and m.state == Match.PLAY: _begin()
 
@@ -41,7 +43,7 @@ func _begin() -> void:
 		reel.play({"who": by, "map": m.arena.id, "tape": part, "at": fell_tick}, m.fighters.map(func(x): return [x.hero, x.team, x.label]), m.me.team)
 	else: reel.again(by, part, fell_tick)
 	reel.process_mode = Node.PROCESS_MODE_INHERIT
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS; showing = true; visible = true
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS; showing = true; settle = 4
 
 func stop() -> void:
 	showing = false; visible = false; view.render_target_update_mode = SubViewport.UPDATE_DISABLED

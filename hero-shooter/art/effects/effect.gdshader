@@ -22,5 +22,5 @@ void vertex() {
 void fragment() {
 	vec4 p = texture(pic, (UV * 0.98 + 0.01 + cell) / frames); float v = p.r;
 	vec3 c = tone.rgb * mix(0.45, 1.0, smoothstep(0.1, 0.72, v)); c = mix(c, mix(tone.rgb, vec3(1.0), 0.75), smoothstep(0.72, 1.0, v) * heat);
-	ALBEDO = c * glow; ALPHA = p.a * tone.a * smoothstep(0.35, 1.1, -VERTEX.z);   // and what drifts right up to the eye thins out
+	ALBEDO = c * glow; ALPHA = p.a * tone.a * smoothstep(0.6, 2.4, -VERTEX.z);   // and what drifts up to the eye thins out
 }

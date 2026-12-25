@@ -321,9 +321,9 @@ static func point_ring(r: float) -> MeshInstance3D:
 static func pillar() -> MeshInstance3D:   # a shaft of light over the lit altar, seen across the map
 	var mi := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.7; c.bottom_radius = 0.7; c.height = 40.0; c.radial_segments = 8; c.cap_top = false; c.cap_bottom = false
 	mi.mesh = c; mi.position.y = 21.5; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := ShaderMaterial.new(); m.shader = _shader("pillar", "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
+	var m := ShaderMaterial.new(); m.shader = _shader("pillar", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float power = 0.4;
-void fragment(){ ALBEDO = col.rgb; float near = smoothstep(9.0, 26.0, length(VERTEX)); ALPHA = near * power * pow(UV.y * 2.0, 0.7) * 0.55 * (0.85 + 0.15 * sin(TIME * 2.0 + UV.y * 30.0)); }")
+void fragment(){ ALBEDO = col.rgb; float near = smoothstep(9.0, 26.0, length(VERTEX)); ALPHA = near * power * pow(UV.y * 2.0, 0.7) * 0.7 * (0.85 + 0.15 * sin(TIME * 2.0 + UV.y * 30.0)); }")
 	mi.material_override = m
 	return mi
 

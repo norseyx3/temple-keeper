@@ -64,6 +64,17 @@ static func ghost(m: Match, who: Fighter, from: Vector3, v: Vector3, opts: Dicti
 
 static func vel_ok(v: Vector3) -> bool: return v.length_squared() > 0.01
 
+func _process(_dt: float) -> void:   # what passes right by an eye is drawn smaller: a flower as wide as the screen hides the fight
+	if Fx.off or spin == null or off != Vector3.ZERO and small > 0.5: return
+	var eye := get_viewport().get_camera_3d(); if eye == null: return
+	var near := clampf((eye.global_position.distance_to(spin.global_position) - 0.4) / 5.0, 0.16, 1.0)
+	if off == Vector3.ZERO: spin.scale = (full if full != Vector3.ONE else _whole()) * near
+	else: spin.scale = full * minf(near, lerpf(small, 1.0, clampf(flown / 8.0, 0.0, 1.0)))
+var whole := Vector3.ZERO
+func _whole() -> Vector3:
+	if whole == Vector3.ZERO: whole = spin.scale
+	return whole
+
 func _physics_process(dt: float) -> void:
 	_emerge(dt)
 	if tail: gone_by += vel.length() * dt; tail.scale.z = minf(gone_by, tail.get_meta("long"))

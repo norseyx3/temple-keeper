@@ -6,10 +6,10 @@ void vertex(){ w0 = MODEL_MATRIX[3].xyz; vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1
 void fragment(){ float x = abs(UV.x); float wide = sin(3.1416 * pow(clamp(UV.y * 0.94 + 0.06, 0.0, 1.0), 0.72)); if (x > max(wide, 0.06)) discard;
  float v = UV.y * pairs - x * slant; float f = abs(fract(v) - 0.5) * 2.0; float rib = smoothstep(0.07, 0.03, x); if (rib < 0.5 && f > 1.02 - 0.62 * pow(x / max(wide, 0.01), 2.2)) discard;
  vec3 c = mix(old, young, smoothstep(0.0, 0.9, UV.y)); c *= 0.80 + 0.22 * (1.0 - f) + 0.12 * sin(w0.x * 3.0 + w0.z * 5.0); c = mix(c, young * 1.2, rib * 0.5); ALBEDO = c; ROUGHNESS = 0.9; BACKLIGHT = young * 0.35; NORMAL = normalize(mix(NORMAL * (FRONT_FACING ? 1.0 : -1.0), (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.65)); }"
-const BEAM := "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform;
+const BEAM := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_transform;
 uniform vec3 col : source_color; uniform vec3 way; uniform float half_wide = 3.0; varying float phase;
 void vertex(){ vec3 mid = MODEL_MATRIX[3].xyz + way * (UV.y - 0.5) * 30.0; vec3 side = normalize(cross(way, CAMERA_POSITION_WORLD - mid)); vec3 w = mid + side * (UV.x * 2.0 - 1.0) * half_wide; phase = MODEL_MATRIX[3].x; VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz; NORMAL = vec3(0.0, 0.0, 1.0); }
-void fragment(){ float x = UV.x * 2.0 - 1.0; float body = pow(1.0 - x * x, 2.0) * (0.75 + 0.25 * sin(x * 9.0 + phase + TIME * 0.2)); ALBEDO = col * body * smoothstep(3.0, 14.0, -VERTEX.z) * smoothstep(0.0, 0.4, UV.y) * smoothstep(0.0, 0.25, 1.0 - UV.y) * 0.42; }"   # sunlight that has found a way through the leaves
+void fragment(){ float x = UV.x * 2.0 - 1.0; float body = pow(1.0 - x * x, 2.0) * (0.75 + 0.25 * sin(x * 9.0 + phase + TIME * 0.2)); ALBEDO = col; ALPHA = body * smoothstep(3.0, 14.0, -VERTEX.z) * smoothstep(0.0, 0.4, UV.y) * smoothstep(0.0, 0.25, 1.0 - UV.y) * 0.46; }"   # sunlight that has found a way through the leaves
 
 static func _leaf(young: Color, old: Color, pairs: float, slant: float, sway: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = Fx._shader("leaf", LEAF)
