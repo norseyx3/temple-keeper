@@ -251,7 +251,11 @@ func _process(delta: float) -> void:
 							Sfx.at("forge", position, -12.0)
 					Rooms.GROVE:
 						map.tend_grove(cell(), work)
+						if fmod(_timer + float(get_instance_id() % 7), 4.5) < delta:
+							Sfx.near("rustle", position, -18.0)
 					Rooms.SHRINE:
+						if fmod(_timer + float(get_instance_id() % 7), 5.0) < delta:
+							Sfx.near("chant", position, -20.0)
 						game.faith += Config.ORACLE_FAITH_RATE * Biomes.mod("faith") * work * (1.0 + Config.LEVEL_FAITH_GAIN * (level - 1)) \
 							* (2.0 if game.festival_left > 0.0 else 1.0)
 						game.add_research(work * Config.RESEARCH_RATE)
@@ -275,6 +279,8 @@ func _process(delta: float) -> void:
 				elif has_mentor():
 					learn *= Config.MENTOR_BONUS
 			gain_xp(learn)
+			if drilling and fmod(_timer + float(get_instance_id() % 5), 2.2) < delta:
+				Sfx.near("thwack" if here == Rooms.RANGE else "drill", position, -17.0)   # v0.4.377
 			_body.position.y = _body_y + absf(sin(_timer * 6.0)) * 0.05
 			if _timer <= 0.0 or hunger >= Config.HUNGRY_AT or energy <= Config.TIRED_AT:
 				_end_activity()

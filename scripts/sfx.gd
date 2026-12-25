@@ -13,7 +13,7 @@ const RATE := 22050
 const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
 	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
 	"song", "roar", "fire", "forge", "click", "build", "sell", "convert", "level_up", "spawn",
-	"trap", "heal", "petrify", "raid_horn", "drip", "step"]
+	"trap", "heal", "petrify", "raid_horn", "drip", "step", "chant", "rustle", "drill", "thwack"]
 ## What each sound is for: shown in the Sound Test screen and docs/SOUND_SPEC.md.
 const ABOUT := {
 	"dig": "pickaxe on rock, one swing", "rock_break": "a dug block falls apart",
@@ -33,6 +33,10 @@ const ABOUT := {
 	"petrify": "a Gorgon turns someone to stone", "raid_horn": "a raid begins (horn)",
 	"drip": "a water drop somewhere in the cave (quiet, every few seconds)",
 	"step": "a footstep on stone (very quiet, only units near the camera)",
+	"chant": "an Oracle murmuring at the Shrine (quiet, near the camera)",
+	"rustle": "leaves and a snip as someone tends the Grove (quiet, near the camera)",
+	"drill": "wooden practice blows in the Barracks (quiet, near the camera)",
+	"thwack": "an arrow hitting a Range target (quiet, near the camera)",
 }
 
 static var current: Sfx = null   # the game's sound player, for units to call
@@ -183,6 +187,19 @@ static func step(pos: Vector3) -> void:
 	_steps_at = now
 	current.play("step", pos, -20.0 + randf_range(-2.0, 1.0))
 
+## Room work sounds (v0.4.377): only near the middle of the view, so a busy temple hums
+## around the camera instead of every room clattering at once.
+static func near(n: String, pos: Vector3, volume_db: float, radius := 7.0) -> void:
+	if current == null or Engine.time_scale > 1.5:
+		return
+	var cam := current.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var focus := cam.global_position + (-cam.global_transform.basis.z) * 9.0
+	if Vector2(pos.x - focus.x, pos.z - focus.z).length() > radius:
+		return
+	current.play(n, pos, volume_db + randf_range(-2.0, 1.0))
+
 func play(n: String, at: Vector3, volume_db := 0.0) -> void:
 	if not _ready_to_play(n):
 		return
@@ -303,6 +320,10 @@ func _make(n: String) -> AudioStreamWAV:
 		"petrify":     s = _mix(_noise(0.5, 0.5, 400.0, 1.5), _sweep(300.0, 80.0, 0.5, 0.3))
 		"raid_horn":   s = _mix(_square(147.0, 0.9, 0.3), _delay(_square(220.0, 0.6, 0.2), 0.3))
 		"drip":        s = _mix(_sweep(1900.0, 900.0, 0.06, 0.3), _delay(_sweep(1900.0, 900.0, 0.05, 0.1), 0.18))   # cave water drop (v0.4.264)
+		"chant":       s = _mix(_tone(196.0, 0.9, 0.18), _delay(_tone(233.0, 0.7, 0.12), 0.25))   # murmured prayer (v0.4.377)
+		"rustle":      s = _mix(_noise(0.35, 0.25, 2500.0, 0.6), _delay(_noise(0.04, 0.3, 5000.0), 0.3))   # leaves, then a snip
+		"drill":       s = _mix(_noise(0.06, 0.45, 900.0), _tone(180.0, 0.08, 0.3))   # wood on wood
+		"thwack":      s = _mix(_noise(0.04, 0.5, 2000.0), _tone(120.0, 0.12, 0.35))   # arrow into straw
 		"step":        s = _mix(_noise(0.07, 0.35, 260.0), _tone(90.0, 0.06, 0.18))   # soft footfall on stone (v0.4.369)
 	return _to_wav(s)
 
