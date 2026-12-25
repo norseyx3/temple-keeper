@@ -1302,12 +1302,21 @@ const SKY := "shader_type sky; uniform vec3 top : source_color; uniform vec3 low
 float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(vec3(i, 1.0)), h(vec3(i + vec2(1.0, 0.0), 1.0)), f.x), mix(h(vec3(i + vec2(0.0, 1.0), 1.0)), h(vec3(i + vec2(1.0), 1.0)), f.x), f.y); }
 float fbm(vec2 p){ return vn(p) * 0.52 + vn(p * 2.1 + 3.7) * 0.27 + vn(p * 4.3 + 9.1) * 0.14 + vn(p * 8.9 + 1.3) * 0.07; }
+float oval(vec2 p, vec2 at, vec2 r, float a){ p -= at; p = vec2(cos(a) * p.x + sin(a) * p.y, cos(a) * p.y - sin(a) * p.x) / r; return (length(p) - 1.0) * min(r.x, r.y); }
+vec3 moon(vec3 d){ vec3 x = normalize(cross(vec3(0.0, 1.0, 0.0), orb)); vec3 y = cross(orb, x); vec2 p = vec2(dot(d, x), dot(d, y)) / sqrt(1.0 - disc * disc); float r = length(p); vec2 q = p * (1.0 + 0.35 * r * r);   // rounder towards the rim
+ float n = fbm(q * 5.0 + 3.0); vec2 w = p + (vec2(n, fbm(q * 5.0 + 11.0)) - 0.5) * 0.10;
+ float hare = min(oval(w, vec2(0.12, -0.24), vec2(0.38, 0.27), -0.75), oval(w, vec2(-0.20, 0.12), vec2(0.20, 0.155), 0.25)); hare = min(hare, min(oval(w, vec2(-0.08, 0.42), vec2(0.27, 0.075), 1.25), oval(w, vec2(0.10, 0.35), vec2(0.27, 0.07), 0.8))); hare = min(hare, min(oval(w, vec2(0.46, -0.36), vec2(0.09), 0.0), oval(w, vec2(-0.30, -0.22), vec2(0.24, 0.07), 0.35)));   // the Jade Rabbit
+ hare = min(hare, min(oval(w, vec2(-0.56, -0.40), vec2(0.13, 0.15), 0.0), oval(w, vec2(-0.52, -0.10), vec2(0.035, 0.24), -0.15)));   // and its mortar
+ vec3 pale = mix(vec3(1.0, 0.98, 0.90), vec3(0.86, 0.87, 0.95), smoothstep(0.35, 0.68, n)); vec3 c = mix(pale, vec3(0.63, 0.66, 0.84), smoothstep(0.012, -0.012, hare) * 0.80);
+ for (int i = 0; i < 9; i++) { float f = float(i); vec2 at = vec2(sin(f * 2.4 + 0.7), cos(f * 2.4 + 0.7)) * (0.52 + 0.40 * fract(f * 0.618)); float k = 0.035 + 0.055 * fract(f * 0.37); float e = length(q - at) / k; if (hare < 0.05) e = 9.0; c = mix(c, vec3(0.74, 0.76, 0.90), smoothstep(1.0, 0.86, e) * 0.75); c = mix(c, vec3(1.0), smoothstep(0.18, 0.0, abs(e - 1.08)) * 0.55); }
+ return c * mix(1.0, 0.80, smoothstep(0.65, 1.0, r)); }
 void sky(){ vec3 d = EYEDIR; float y = clamp(d.y, 0.0, 1.0); vec3 c = mix(low, top, pow(y, 0.55));
  vec2 u = d.xz / max(d.y, 0.06); vec2 m = u * 0.55 + vec2(TIME * 0.006, 0.0); float n = fbm(m); float cl = smoothstep(0.50, 0.68, n) * smoothstep(0.04, 0.22, d.y) * clouds; float lit = smoothstep(-0.10, 0.16, n - fbm(m + vec2(0.16, -0.12))); vec3 puff = mix(mix(low, top, 0.35), mix(low, vec3(1.0), 0.75 * (1.0 - stars)), 0.35 + 0.65 * lit); c = mix(c, puff, cl * 0.88);
  if (aurora > 0.0) for (int i = 0; i < 2; i++) { float k = float(i); float w = d.x * (2.6 + k) + d.z * 1.4 + k * 2.0; float mid = 0.42 + k * 0.2 + 0.09 * sin(w * 2.0 + TIME * 0.08) + 0.04 * sin(w * 5.0 - TIME * 0.13);
   float band = smoothstep(0.0, 0.03, d.y - mid) * smoothstep(0.26, 0.0, d.y - mid) * (0.6 + 0.4 * sin(w * 22.0 + TIME * 0.3)); c += mix(vec3(0.25, 0.95, 0.6), vec3(0.5, 0.45, 1.0), clamp((d.y - mid) * 5.0, 0.0, 1.0)) * band * aurora; }
  vec3 g = floor(EYEDIR * 220.0); c += stars * step(0.9982, h(g)) * smoothstep(0.02, 0.3, EYEDIR.y) * (0.6 + 0.4 * sin(TIME * 1.5 + h(g + 1.0) * 30.0));
- float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); c = mix(c, sun * (1.0 - 0.10 * smoothstep(0.35, 0.65, fbm(EYEDIR.xy * 14.0)) * step(disc, 0.99)), smoothstep(disc - 0.0006, disc + 0.0004, s)); c += sun * pow(max(s, 0.0), 40.0) * 0.18; if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
+ float s = dot(EYEDIR, length(orb) > 0.5 ? orb : LIGHT0_DIRECTION); vec3 face = sun; if (disc < 0.99) { face = moon(EYEDIR); c += sun * 0.30 * exp(-max(acos(clamp(s, -1.0, 1.0)) - acos(disc), 0.0) * 9.0); }
+ c = mix(c, face, smoothstep(disc - 0.0006, disc + 0.0004, s)); c += sun * pow(max(s, 0.0), 40.0) * (disc < 0.99 ? 0.0 : 0.18); if (EYEDIR.y < 0.0) c = mix(low, low * 0.4, min(1.0, -EYEDIR.y * 3.0)); COLOR = c; }"
 
 func _light() -> void: heavens(self, info.sky)
 static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky and the air

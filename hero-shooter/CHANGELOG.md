@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.69.0 (2026-12-25 01:24 UTC): The Jade Rabbit
+- The moon over the moon map was a flat white disc. It has seas, craters, a soft glow and the Jade Rabbit with its mortar.
+- After the replay, how you fell and how long you wait move to the foot of the view and the picture brightens, so you can follow the fight.
+- Ultimates called out just after you fall no longer cover the name of what felled you.
+
 ## v0.68.0 (2026-12-25 01:15 UTC): Clear Views
 - The sunbeam by the attackers' second room on the Black Road was a blinding white wedge. It is a soft beam of light again.
 - Golden fire on weapons, wards and the light over the altar no longer turn white when lamps stand near them.

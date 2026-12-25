@@ -501,7 +501,7 @@ func _feed() -> void:   # who, with what, to whom
 		y += 39
 
 func _cries() -> void:   # an ultimate is announced: your own large in the middle, everyone else's as a banner
-	var y := 176.0
+	var y := 176.0 if f.alive or f.time_dead > 3.0 else size.y * 0.30 + 66.0   # below how I fell
 	for n in cries:
 		var who = n[0]; var age: float = t - n[1]
 		if not is_instance_valid(who): continue
@@ -616,16 +616,20 @@ func _crescent(c: Vector2, r: float, a: float, half: float, thick: float, col: C
 
 func _replay() -> void:   # over the pictures of how you fell
 	var k: Fighter = m.fighters[p.kill_cam.by]
-	for i in 2: draw_rect(Rect2(0, 0 if i == 0 else size.y - 92, size.x, 92), Color(0.05, 0.03, 0.06, 0.55))
+	draw_rect(Rect2(0, 0, size.x, 92), Color(0.05, 0.03, 0.06, 0.55)); _strip("Through the eyes of ", k, true)
+
+func _strip(lead: String, k, skip: bool) -> void:   # along the foot of the view, out of the way of the fight
+	draw_rect(Rect2(0, size.y - 92, size.x, 92), Color(0.05, 0.03, 0.06, 0.55))
 	_blow(Vector2(84, size.y - 46), 25)
 	txt(Vector2(136, size.y - 48), Heroes.deed(fell_how), 36, Look.GOLD, 0, Look.title_font)
-	txt(Vector2(136, size.y - 20), "Through the eyes of %s%s" % [k.d.name, ", with %d health left" % ceili(k.hp) if k.alive else ""], 18, Look.CREAM)
+	if is_instance_valid(k): txt(Vector2(136, size.y - 20), "%s%s%s" % [lead, k.d.name, ", with %d health left" % ceili(k.hp) if k.alive else "" if skip else ", who went down too"], 18, Look.CREAM)
 	txt(Vector2(size.x - 50, size.y - 48), "Back in %d" % ceili(f.respawn_in), 28, Color.WHITE, 2)
-	txt(Vector2(size.x - 50, size.y - 20), "%s  Skip     %s  Change hero" % [Settings.key_name("jump"), Settings.key_name("swap")], 17, Look.CREAM, 2)
+	txt(Vector2(size.x - 50, size.y - 20), ("%s  Skip     " % Settings.key_name("jump") if skip else "") + "%s  Change hero" % Settings.key_name("swap"), 17, Look.CREAM, 2)
 
 func _dead() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, 0.3))
-	var k = p.killer
+	var k = p.killer; var early := clampf((3.6 - f.time_dead) / 0.6, 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, lerpf(0.12, 0.3, early)))
+	if early <= 0.0: _strip("", k, false); return
 	_blow(Vector2(size.x * 0.5, size.y * 0.30 - 78), 34)
 	txt(Vector2(size.x * 0.5, size.y * 0.30 + 12), Heroes.deed(fell_how), 40, Look.CREAM, 1, Look.title_font)
 	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.30 + 40), ("%s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "%s, who went down too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
