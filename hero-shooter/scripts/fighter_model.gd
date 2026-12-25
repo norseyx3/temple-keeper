@@ -532,7 +532,18 @@ func status(n: String, on: bool) -> void:
 	else: tint.erase(n)
 	_tints()
 
+static var marble: StandardMaterial3D
+var statue := false
+func _petrify(on: bool) -> void:   # all of one grey stone, eyes and cloth and gold alike
+	if on == statue: return
+	statue = on
+	if marble == null:
+		marble = StandardMaterial3D.new(); marble.albedo_texture = load("res://art/surfaces/marble_plain.png"); marble.albedo_color = Color(0.60, 0.61, 0.58); marble.roughness = 0.95
+		marble.uv1_triplanar = true; marble.uv1_scale = Vector3.ONE * 0.12
+	for m in meshes: m.material_override = marble if on else null
+
 func _tints() -> void:
+	_petrify(tint.has("stone"))
 	var c = null
 	for n in TINTS:
 		if tint.has(n): c = TINTS[n]; break

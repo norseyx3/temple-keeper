@@ -395,7 +395,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					if t.team == f.team: t.heal(8.0, f)
 					else: t.give("slow", 0.4, 0.4); t.hurt(3.0, f, {"from": z.global_position, "quiet": true}), [["web", 4.4], ["low", 4.4, 1.0]])
 		["arachne", "q"]:
-			f.vars.ult_t = 6.0; f.vars["weave"] = 0.0; Fx.bubble(f, 16.0, 6.0); Sfx.at(m, "song", here, 4, 0.7)
+			f.vars.ult_t = 6.0; f.vars["weave"] = 0.0; Fx.bubble(f, 16.0, 6.0); Fx.webbing(m, floor_(m, here), 12.0, 2.6); Sfx.at(m, "song", here, 4, 0.7)
 			for t in m.near(f.head_pos(), 12.0, f.team): t.hurt(80.0, f, {"from": here}); if t is Fighter: t.give("root", 2.2); Fx.beam(m, f.center(), t.center(), Color(0.95, 0.9, 1), 0.08, 0.6)
 		# ---- Xochipilli
 		["xochipilli", "alt"]:

@@ -123,7 +123,7 @@ func build(who: Fighter) -> void:
 	if f and f.body.acted.is_connected(act): f.body.acted.disconnect(act)
 	f = who
 	for c in get_children(): c.queue_free()
-	arm.clear(); reach.clear(); move = ""; reloading = false
+	arm.clear(); reach.clear(); more.clear(); move = ""; reloading = false
 	var h: Array = HOLD[f.d.model]
 	var src := Art.model(f.d.model)
 	var k: float = minf(f.d.h, 2.2) / (float(f.d.top) / 16.0)
@@ -282,8 +282,40 @@ func run(dt: float, look: Vector2) -> void:
 		if is_instance_valid(away): thrown = 0.0
 		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5): thrown = minf(1.0, thrown + dt * 7.0)
 		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
+	if f.d.model == "ne_zha": _more_arms(dt)
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])
 	rotation = Vector3(-sway.x[1] + body.x[0] * 0.25, -sway.x[0], sway.x[2] + sway.x[0] * 0.5)
+
+## Three heads, six arms: while it lasts Ne Zha sees four more arms of gold light about their own, a beat behind them.
+var more: Array[Dictionary] = []
+var worn := 0.0
+func _more_arms(dt: float) -> void:
+	var on := false
+	for c in f.get_children(): if c is Regalia and c.of == "ne_zha" and c.t < c.secs - 0.3: on = true
+	worn = move_toward(worn, 1.0 if on else 0.0, dt * 4.0)
+	if worn <= 0.0:
+		for k in more: k.on.visible = false
+		return
+	if more.is_empty():
+		for i in 4:
+			var o := Node3D.new(); add_child(o); var mt := ShaderMaterial.new(); mt.shader = Fx._shader("regal_ghost", Regalia.GHOST); mt.set_shader_parameter("col", Color(1.0, 0.72, 0.28)); var from: Array[Node3D] = [arm.r]
+			if reach.has("r"): from.append(reach.r[0])
+			var to: Array[Node3D] = []
+			for x in from:
+				var y: Node3D = x.duplicate(0); o.add_child(y); to.append(y)
+				for z: Node in y.find_children("*", "", true, false):
+					if z is MeshInstance3D: z.material_override = mt; z.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					elif z is GPUParticles3D or z is CPUParticles3D: z.queue_free()
+			more.append({"on": o, "from": from, "to": to, "mat": mt, "was": []})
+	for i in 4:
+		var k: Dictionary = more[i]; var s := 1.0 if i % 2 == 0 else -1.0; var far := float(i / 2)   # right and left, near and far
+		var now: Array = k.from.map(func(x): return x.transform); k.was.append(now)
+		if k.was.size() > 5 + 4 * i: k.was.pop_front()
+		for j in k.to.size(): k.to[j].transform = k.was[0][j]; k.to[j].visible = true
+		var up := smoothstep(0.0, 1.0, worn); var turn := Basis(Vector3.BACK, -(0.42 + 0.42 * far) * up) * Basis(Vector3.UP, -0.06 * far); var pivot := Vector3(0.55, -0.75, -0.7)
+		var b := Basis.from_scale(Vector3(s, 1, 1)) * turn
+		k.on.transform = Transform3D(b, Vector3(s * (pivot.x + 0.10 + 0.16 * far), pivot.y + 0.10 + 0.06 * far - (1.0 - up) * 0.6 + sin(t * 2.1 + i * 1.7) * 0.012, pivot.z - 0.10 - 0.15 * far) - b * pivot)
+		k.on.visible = true; k.mat.set_shader_parameter("here", worn * (0.85 - 0.25 * far))
 
 static var _long := {}
 static func _drawn_out(mesh: Mesh, from: float) -> Mesh:   # the same arm with its plain upper part four times as long. Bracers and hems keep their shape

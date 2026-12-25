@@ -6,7 +6,7 @@ extends Node
 const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
 const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float", "watch", "burn"]
-const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "mend", "boom", "beam", "zap", "strike", "slash", "trail", "escort", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow", "splat", "river", "spring", "moonrise", "moonbeam", "sunrise", "gorgon", "jet", "darken", "lick"]
+const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "mend", "boom", "beam", "zap", "strike", "slash", "trail", "escort", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow", "splat", "river", "spring", "moonrise", "moonbeam", "sunrise", "gorgon", "jet", "darken", "lick", "webbing"]
 const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
 enum {OFF, HOST, GUEST}
@@ -556,7 +556,7 @@ func _keep(t: int, b: PackedByteArray) -> void:
 	if best and not best.has("tape") and t >= best.to: _cut()
 
 func _deed(by: Fighter, worth: float, kind: String, much := 1.0) -> void:   # the most done within seven seconds wins: foes felled, friends raised or mended. A tie goes to the later one
-	if tape.is_empty(): return
+	if m == null or tape.is_empty(): return   # a last bit of healing can land after the match is closed
 	var i := m.fighters.find(by); var now: int = tape[-1][0]
 	if i < 0: return
 	var k: Array = deeds.get(i, []); k.append([now, worth, kind, much]); k = k.filter(func(x): return now - x[0] < 60 * 7); deeds[i] = k

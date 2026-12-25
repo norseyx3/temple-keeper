@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.98.0 (2026-12-25 08:59 UTC): Set in Stone
+- Whoever Medusa turns to stone is a statue: hair, cloth, gold and eyes all of one grey marble until it wears off.
+- Ne Zha sees the change from inside: four more arms of gold light, each with its spear, follow the real ones a beat behind.
+- Arachne's Tapestry spins a great web over the ground, as wide as the ability binds, up steps and down again.
+- Fixed an error when healing landed just after a match had closed.
+
 ## v0.97.0 (2026-12-25 08:16 UTC): Feet on the Ground
 - Every fighter has a soft dark patch where they meet the ground, in sun and in shade, so nobody seems to float. In the air it stays on the ground below and shows where they will land. Someone hidden has none.
 - With shadows on, the shade is deeper and the colours richer on every map.

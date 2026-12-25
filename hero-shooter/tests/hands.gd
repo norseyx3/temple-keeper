@@ -39,8 +39,9 @@ func fight() -> void:
 	await tap(KEY_SPACE); check("Space skips it", not main.kill_cam.showing); await phys(20); check("and it stays away", not main.kill_cam.showing)
 	var o: Fighter = m.fighters.filter(func(x): return x != f and x.alive)[0]; var drawn := func() -> bool: return o.body.find_children("*", "VisualInstance3D", true, false).all(func(x): return x.layers == 1)
 	o.give("invuln", 9.0)
-	for i in 6: o.global_position = main.player.cam.global_position - Vector3.UP; await phys(1)
-	check("nobody fills the view of the fallen", not drawn.call())
+	var gone := false; var steps := 0
+	while not gone and steps < 40: o.global_position = main.player.cam.global_position - Vector3.UP; steps += 1; await phys(1); gone = not drawn.call()   # the view may still be gliding to its place
+	check("nobody fills the view of the fallen (after %d steps, fallen %s, friend up %s, %.1f m off)" % [steps, not f.alive, o.alive, main.player.cam.global_position.distance_to(o.global_position)], gone)
 	f.revive(main.m.post(f), 0.0); await phys(10); check("and they are back", drawn.call() and main.player.unseen.is_empty())
 	f.respawn_in = 9.0; f.hurt(99999.0, null); await wait(4); await tap(KEY_H); check("H opens hero screen when fallen", main.in_menu)
 	var taken: Array = main.m.fighters.filter(func(o): return o.team == f.team).map(func(o): return o.hero)

@@ -66,7 +66,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow", "fx_plus"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
 	n.add_child(fire()); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
 	for kind in ["dome", "column"]: volume(n, f, kind, 1.0, 1.0)
-	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0)); n.add_child(lava(1.0, Color.WHITE)); var sw := MeshInstance3D.new(); sw.mesh = PlaneMesh.new(); var sx := ShaderMaterial.new(); sx.shader = _shader("splat", SPLAT); sw.material_override = sx; n.add_child(sw)
+	n.add_child(block(Vector3.ONE, Color.WHITE, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE, Color.WHITE)); n.add_child(vapour(1.0, Color.WHITE)); n.add_child(web(1.0)); var wb := MeshInstance3D.new(); wb.mesh = QuadMesh.new(); var wm := ShaderMaterial.new(); wm.shader = _shader("webbing", WEBBING); wb.material_override = wm; n.add_child(wb); n.add_child(lava(1.0, Color.WHITE)); var sw := MeshInstance3D.new(); sw.mesh = PlaneMesh.new(); var sx := ShaderMaterial.new(); sx.shader = _shader("splat", SPLAT); sw.material_override = sx; n.add_child(sw)
 	var gy := MeshInstance3D.new(); gy.mesh = CylinderMesh.new(); var gm := ShaderMaterial.new(); gm.shader = _shader("geyser", GEYSER); gy.material_override = gm; n.add_child(gy)
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
@@ -429,6 +429,30 @@ static func flowers(r: float, n: int, c: Color, lit := true) -> Node3D:   # the 
 		x.position = at; x.rotation.y = a * 3.0; x.scale = Vector3.ONE * h * 2.0; o.add_child(x)
 		if not lit: for g_: GeometryInstance3D in x.find_children("*", "GeometryInstance3D", true, false): g_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; g_.visibility_range_end = 40.0
 	return o
+const WEBBING := "shader_type spatial; render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float here = 0.0; uniform float fade = 1.0;
+void fragment(){ if (UV.x > here) discard; float lit = smoothstep(here - 0.14, here, UV.x) * step(here, 0.999); ALBEDO = mix(vec3(0.34, 0.20, 0.56), vec3(0.96, 0.93, 1.0), max(lit, step(abs(UV.y - 0.5), 0.27))); ALPHA = 0.92 * fade; }"
+static func _webbing(m: Node3D, at: Vector3, r: float, secs: float) -> void:   # a web spun outward over whatever ground there is, up steps and down again
+	if off or not m is Match: return
+	var spokes := 14; var turns := 7; var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var knots := []
+	for i in spokes:
+		var a := TAU * i / spokes + sin(i * 4.1) * 0.07; var line := []
+		for k in turns + 1:
+			var p := at + Vector3(cos(a), 0, sin(a)) * r * k / turns; var hit := (m as Match).wall(p + Vector3.UP * 1.6, p + Vector3.DOWN * 5.0); line.append((hit.position if hit else p) - at + Vector3.UP * 0.10)
+		knots.append(line)
+	var thread := func(a: Vector3, b: Vector3, u0: float, u1: float, w: float) -> void:
+		if absf(a.y - b.y) > 1.3: return   # not down into a pit
+		var s := (b - a).cross(Vector3.UP).normalized() * w
+		for v: Array in [[a - s, u0, 0.0], [a + s, u0, 1.0], [b + s, u1, 1.0], [a - s, u0, 0.0], [b + s, u1, 1.0], [b - s, u1, 0.0]]: st.set_uv(Vector2(v[1], v[2])); st.add_vertex(v[0])
+	for i in spokes:
+		for k in turns:
+			var u0 := float(k) / turns; var u1 := float(k + 1) / turns; thread.call(knots[i][k], knots[i][k + 1], u0, u1, 0.08)
+			if k > 0:   # between the spokes it hangs in a little
+				var a: Vector3 = knots[i][k]; var b: Vector3 = knots[(i + 1) % spokes][k]; var mid := (a + b) * 0.5; mid -= Vector3(mid.x, 0, mid.z) * 0.07
+				thread.call(a, mid, u0, u0 - 0.02, 0.075); thread.call(mid, b, u0 - 0.02, u0, 0.075)
+	var x := MeshInstance3D.new(); x.mesh = st.commit(); x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var q := ShaderMaterial.new(); q.shader = _shader("webbing", WEBBING); x.material_override = q; put(m, x, at)
+	var tw := x.create_tween(); tw.tween_method(func(v: float): q.set_shader_parameter("here", v), 0.0, 1.0, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_interval(maxf(0.1, secs - 0.95))
+	tw.tween_method(func(v: float): q.set_shader_parameter("fade", v), 1.0, 0.0, 0.5); tw.tween_callback(x.queue_free)
 static func web(r: float) -> Node3D:
 	var o := Node3D.new()
 	if off: return o
@@ -852,6 +876,8 @@ static func geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("geysers", [m, at, r, c]): _geysers(m, at, r, c)
 static func meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("meadow", [m, at, r, c]): _meadow(m, at, r, c)
+static func webbing(m: Node3D, at: Vector3, r: float, secs: float) -> void:
+	if Net.tell("webbing", [m, at, r, secs]): _webbing(m, at, r, secs)
 static func river(f: Fighter, secs: float) -> void:
 	if Net.tell("river", [f, secs]): _river(f, secs)
 static func spring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
