@@ -218,21 +218,22 @@ static func sided(on: Node3D, f: Fighter, r: float, up := 0.0) -> void:   # the 
 const SHAPES := ["dome", "ball", "column", "low", "flat"]
 const VOLUME := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0); uniform float tall = 3.0; uniform float power = 1.0; uniform bool foe = false; uniform bool open_top = false; uniform bool lip = false;
-varying vec3 p; void vertex(){ p = VERTEX; }
+uniform float wide = 0.0; varying float within;   // from inside it thins out: the ground says where you stand, and you have to see who is in it with you
+varying vec3 p; void vertex(){ p = VERTEX; vec3 eye = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz; within = (1.0 - smoothstep(wide * 0.88, wide * 1.02 + 0.001, length(eye.xz))) * step(0.01, wide) * step(eye.y, tall); }
 void fragment(){ float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.6); float up = clamp(p.y / tall, 0.0, 1.0);
  float a = (foe ? 0.055 : 0.03) + edge * (foe ? 0.34 : 0.22);
  float line = step(0.93, fract(p.y * 0.8 - TIME * 0.35)); a += line * (foe ? 0.10 : 0.05);
  if (open_top) a *= 1.0 - smoothstep(0.45, 1.0, up);
  if (lip) a += step(tall - 0.07, p.y) * (foe ? 0.6 : 0.35);
  if (!FRONT_FACING) a *= 0.55;
- ALBEDO = col.rgb; ALPHA = a * power; }"
+ ALBEDO = col.rgb; ALPHA = a * power * mix(1.0, 0.3, within) * mix(0.3, 1.0, smoothstep(0.4, 5.0, length(VERTEX))); }"
 static func is_foe(f: Fighter) -> bool: return f.match_.me != null and f.team != f.match_.me.team
 static func _glass(f: Fighter, tall: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = _shader("volume", VOLUME); m.set_shader_parameter("tall", tall)
 	m.set_shader_parameter("foe", is_foe(f)); m.set_shader_parameter("col", Look.foe() if is_foe(f) else Look.FRIEND)
 	return m
 static func _solid(f: Fighter, kind: String, r: float, h: float) -> MeshInstance3D:   # the see-through body of a shape
-	var mi := MeshInstance3D.new(); var m := _glass(f, h); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mi := MeshInstance3D.new(); var m := _glass(f, h); m.set_shader_parameter("wide", r); mi.material_override = m; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if kind in ["dome", "ball"]:
 		var s := SphereMesh.new(); s.radius = r; s.height = r if kind == "dome" else r * 2.0; s.is_hemisphere = kind == "dome"; s.radial_segments = 28; s.rings = 10; mi.mesh = s
 		if kind == "ball": mi.position.y = h

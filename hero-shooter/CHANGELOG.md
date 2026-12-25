@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.103.0 (2026-12-25 13:29 UTC): Boats, Bridges and Clouds
+- Ra's Day Barque is a boat. A crescent of bound reeds comes up under his feet, leans the way he flies, and its prow stands low in his own view.
+- Heimdall's rainbow bridge can be seen and walked on wherever he lays it. On level ground it used to run inside the steps, so the cooldown was spent on nothing; now it arches over them. It is one ribbon of light instead of flat stripes, and it pales for a second before it goes.
+- Sun Wukong's somersault cloud is a cloud, white over blue with curls at the rim, instead of grey and pink slabs.
+- Whirling looks like whirling: petals fly round Xochipilli, bones round Ah Puch, sand round Set. Your own circle below your eyes.
+- Quetzalcoatl's wind pillar has long curved strokes of wind.
+- An enemy's area no longer floods your screen red when you stand in it or beside it. The mark on the ground still shows where it ends.
+
 ## v0.102.0 (2026-12-25 12:59 UTC): From the Inside
 - Pulses can be seen from inside. A healing song, a howl or a ward used to be a dome round your own eyes, which is only a tint; now a wave of light rolls out from you to the very edge of its reach.
 - An enemy's song no longer washes your whole screen red.
