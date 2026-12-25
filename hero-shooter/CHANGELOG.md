@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.82.0 (2026-12-25 04:07 UTC): Weight
+- Every limb gathers speed before it swings, like something with weight. Until now a throw, a leap or a cast could turn an arm 63 degrees in a single frame, which read as a snap; the worst start is a third of that, and blows still land exactly when they did.
+- A new check watches every joint of ten fighters through a real match before each release, so snapping can't creep back in.
+
 ## v0.81.0 (2026-12-25 04:00 UTC): First Sunrise
 - First Sunrise is a sunrise now: Khepri sees a great sun come up over the fight ahead, everyone else sees it stand over Khepri, and a shaft of gold falls on each friend it mends.
 - Hun Batz's painted book unfolds over his head during The Troupe, and the monkey spirits that leap from it glow and leave trails, so you can follow them.

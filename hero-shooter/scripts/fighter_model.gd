@@ -398,6 +398,7 @@ func _process(dt: float) -> void:
 		_turn(arm_r, Vector3(-stride * 0.55 * maxf(free, 0.0), 0, 0)); _turn(arm_l, Vector3(stride * 1.0 * maxf(free, 0.0), 0, 0))
 		if held: _turn(held, Vector3(stride * 0.4 * maxf(free, 0.0), 0, 0))
 	_turn(chest, Vector3(0, stride * 0.3, 0)); _turn(head, Vector3(0, -stride * 0.3, 0))
+	_gather_speed(dt)
 	_elbows(dt, stride, asleep)
 	if cape:
 		cape.quaternion = Quaternion.IDENTITY; if cape_tip: cape_tip.quaternion = Quaternion.IDENTITY
@@ -443,6 +444,23 @@ func _ward(dt: float) -> void:   # so everyone sees who has a ward, and when it 
 		var m := ShaderMaterial.new(); m.shader = Fx._shader("ward", WARD); shell.material_override = m; shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; shell.position.y = who.d.h * 0.5; who.add_child(shell)
 	var mat := shell.material_override as ShaderMaterial; var power: float = move_toward(float(mat.get_shader_parameter("power") if mat.get_shader_parameter("power") != null else 0.0), 0.35 + 0.65 * clampf(w / 150.0, 0, 1) if w > 0.0 else 0.0, dt * 4.0)
 	mat.set_shader_parameter("power", power); mat.set_shader_parameter("hit", struck); shell.visible = power > 0.01 and not own
+
+const HASTE := 700.0   # radians a second, gained in a second
+var shown: Array[Quaternion] = []; var rush: Array[Vector3] = []   # where each joint was last seen, and how fast it was turning
+func _gather_speed(dt: float) -> void:   # whatever has posed them, no limb starts at full speed: it gathers it over a few frames, as something with weight does
+	if shown.size() != joints.size():
+		shown.clear(); rush.clear()
+		for j in joints: shown.append(j.quaternion); rush.append(Vector3.ZERO)
+		return
+	if dt <= 0.0: return
+	for i in joints.size():
+		var d := joints[i].quaternion * shown[i].inverse()
+		if d.w < 0.0: d = -d
+		var far := d.get_angle(); var want := Vector3.ZERO
+		if far > 0.0005: want = d.get_axis() * minf(far / dt, sqrt(2.0 * HASTE * far))   # never faster than it can still stop
+		rush[i] = rush[i].move_toward(want, HASTE * dt); var v := rush[i].length() * dt
+		if v > 0.0005: shown[i] = (Quaternion(rush[i].normalized(), v) * shown[i]).normalized()
+		joints[i].quaternion = shown[i]
 
 func _elbows(dt: float, stride: float, asleep: bool) -> void:   # folded at rest and on the run, drawn back before a blow, straight as it lands
 	if elbows.is_empty(): return
