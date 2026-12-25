@@ -1336,7 +1336,7 @@ static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky an
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
 	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if heaven in ["day", "dusk", "gold", "jungle"] else 0.0); sun.light_energy = k[3] * (1.0 if Settings.soft else 1.45)   # a sun with shadows is laid over the rest in a brighter way
-	sun.shadow_enabled = Settings.soft; sun.shadow_opacity = 0.82; sun.light_angular_distance = 0.7; sun.directional_shadow_blend_splits = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_split_1 = 0.22; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 1.2
+	sun.shadow_enabled = Settings.soft; sun.shadow_opacity = 0.94; sun.light_angular_distance = 0.7; sun.directional_shadow_blend_splits = true; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS; sun.directional_shadow_split_1 = 0.22; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 1.2
 	on.add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()
 	var sky := Sky.new(); var sm := ShaderMaterial.new(); sm.shader = Fx._shader("heaven", SKY)
@@ -1344,7 +1344,7 @@ static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky an
 	sm.set_shader_parameter("aurora", 0.4 if heaven == "aurora" else 0.0)
 	if heaven == "moon": sm.set_shader_parameter("disc", 0.968); sm.set_shader_parameter("orb", Vector3(0.75, 0.52, -0.55).normalized())   # the moon fills a good part of the sky
 	sky.sky_material = sm; env.background_mode = Environment.BG_SKY; env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5]
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = k[4]; env.ambient_light_energy = k[5] * (0.8 if Settings.soft else 1.0)   # the shade must tell, or fighters seem to float
 	env.fog_enabled = true; env.fog_light_color = k[1]; env.fog_density = 0.0030 if heaven == "jungle" else 0.0022 if heaven in ["day", "dusk", "gold", "aurora"] else 0.006; env.fog_sky_affect = 0.0
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC; env.tonemap_white = 5.0; env.tonemap_exposure = 1.08
 	env.glow_enabled = Settings.soft; env.glow_intensity = 0.55; env.glow_bloom = 0.0; env.glow_hdr_threshold = 1.0; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN

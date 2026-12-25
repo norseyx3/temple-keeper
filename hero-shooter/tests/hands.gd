@@ -72,6 +72,8 @@ func training() -> void:
 	for d in m.dummies(1): d.set_meta("duty", "still"); d.hurt(9999.0, f)
 	check("meter counts", m.last_hit.get("kill", false)); await phys(150); check("dummies come back", m.dummies(1).all(func(d): return d.alive))
 	f.hurt(9999.0, null); check("I can't fall", f.alive)
+	var sly: Fighter = m.dummies(1)[0]; var patch: Node3D = sly.body.find_child("Underfoot", true, false); var seen := patch.visible; sly.give("hidden", 5.0); await phys(4)
+	check("a hidden foe has no shadow underfoot", seen and not patch.visible)
 	await tap(KEY_T); await press("Everyone back"); await tap(KEY_ESCAPE); await press("Leave match")
 func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what, "   (%.0f s)" % (Time.get_ticks_msec() * 0.001)); bad += int(not ok)
 func button(t: String) -> Button:

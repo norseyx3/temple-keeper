@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.97.0 (2026-12-25 08:16 UTC): Feet on the Ground
+- Every fighter has a soft dark patch where they meet the ground, in sun and in shade, so nobody seems to float. In the air it stays on the ground below and shows where they will land. Someone hidden has none.
+- With shadows on, the shade is deeper and the colours richer on every map.
+- Lightning that you throw yourself, Thor's storm above all, leaps from your weapon and not from the bottom of the screen.
+
 ## v0.96.0 (2026-12-25 08:06 UTC): Lighter Shadows
 - With shadows on, the graphics card has about 30% fewer triangles and 15% fewer separate things to draw, measured on Olympus, the moon, the Houses and Yggdrasil, with no difference to be seen in the pictures. Shadows use two layers instead of four, and far things turn to simpler shapes a little sooner.
 

@@ -489,6 +489,10 @@ static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: 
 	var tw := node.create_tween(); tw.tween_interval(0.07); tw.tween_callback(node.hide); tw.tween_interval(0.035); tw.tween_callback(node.show); tw.tween_interval(0.11); tw.tween_callback(node.queue_free)
 static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
+	var eye := m.get_viewport().get_camera_3d(); var hands := Projectile.view   # your own leaps from your weapon, not from under your chin
+	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 2.0:
+		if is_instance_valid(hands) and hands.is_visible_in_tree(): a = hands.tip(); blink(hands.held if is_instance_valid(hands.held) else hands, a, Color(1, 0.9, 0.55), 0.3)
+		else: a += (b - a).normalized() * 1.3
 	_jag(m, a, b, 0.10, 0.07, 0.8); _spark(m, b, Color(1, 0.9, 0.55))
 static func _strike(m: Node3D, at: Vector3, r: float) -> void:   # a thunderbolt out of the sky
 	if off: return

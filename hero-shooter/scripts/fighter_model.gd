@@ -73,7 +73,7 @@ func setup(model: String, height: float, top: float) -> void:
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
-	if not Fx.off: charge = Charge.make(root, edges + shades, 0.02, 0.022); add_child(charge)
+	if not Fx.off: charge = Charge.make(root, edges + shades, 0.02, 0.022); add_child(charge); add_child(Underfoot.under(self, height))
 var charge: Charge
 
 ## A fighter is about fifty pieces of many materials. Shadow and outline need no materials, so they use one piece for each part that moves: far fewer to draw.
