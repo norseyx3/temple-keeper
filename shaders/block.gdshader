@@ -16,6 +16,7 @@ uniform float top_band = 0.34;
 uniform float unexplored_dark = 0.7;   // 0.55 until v0.4.363: the unknown reads darker and more solid
 uniform float unexplored_note = 0.0;   // INSTANCE_CUSTOM.b = 1: the player hasn't seen this block yet
 uniform float specular = 0.5;   // 0 with the "less shiny" option (v0.4.189)
+uniform float glint = 0.0;    // 1 on gold and gems: bright pixels twinkle now and then (v0.4.373)
 uniform float macro = 0.18;     // large soft patches of lighter and darker rock (v0.4.189)
 
 varying vec3 n_model;
@@ -88,6 +89,17 @@ void fragment() {
 	}
 	ALBEDO = c.rgb * (1.0 - dark) * (1.0 - unexplored_dark * hidden);
 	ALBEDO = mix(ALBEDO, vec3(0.62, 0.52, 0.40), crack_line * 0.75);   // pale fresh-broken stone
+	if (glint > 0.5 && hidden < 0.5) {
+		// Only the brightest, yellowest pixels can glint; each 4x4 patch on its own slow timer.
+		vec2 gp = floor(UV * vec2(32.0, n_model.y > 0.5 ? 32.0 : 48.0));
+		vec2 patch = floor(gp / 4.0) + cell * 13.0;
+		float seed = fract(sin(dot(patch, vec2(12.9898, 78.233))) * 43758.5453);
+		float ph = fract(TIME * 0.13 + seed);
+		float pulse = smoothstep(0.0, 0.03, ph) * (1.0 - smoothstep(0.03, 0.09, ph));
+		float bright = smoothstep(0.55, 0.8, c.r) * step(c.b * 1.4, c.r);
+		float pick = step(0.82, fract(sin(dot(gp + cell * 7.0, vec2(39.3, 11.1))) * 9137.1));
+		EMISSION = vec3(1.0, 0.85, 0.45) * pulse * bright * pick * 2.2;
+	}
 	ROUGHNESS = 0.95;
 	SPECULAR = specular;
 }

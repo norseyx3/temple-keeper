@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.373: Gold glints (iteration)
+- Gold and gem seams now glint: every few seconds a few of their brightest pixels flash briefly, so seams catch your eye in the dark, like treasure in Dungeon Keeper. Unexplored seams don't glint.
+
 ## v0.4.372: Soft dark edges (iteration)
 - In underground levels the edges of the view now fade softly into darkness, so your eye goes to the lit middle, like a lantern-lit cave. Off with Options > Classic camera, and in daylight levels.
 

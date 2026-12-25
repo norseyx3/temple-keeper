@@ -146,7 +146,11 @@ static func block_mesh(key: String, color: Color, h: float, v := 1, top_tex: Tex
 	sides.commit(mesh)
 	var top_mat := block_material(_variant_file(key + "_top", v), color.darkened(0.45), top_tex)
 	mesh.surface_set_material(0, top_mat)
-	mesh.surface_set_material(1, block_material(_variant_file(key + "_side", v), color.darkened(0.15), side_tex))
+	var side_mat := block_material(_variant_file(key + "_side", v), color.darkened(0.15), side_tex)
+	mesh.surface_set_material(1, side_mat)
+	if key == "gold" or key == "gems":   # ore glints now and then (v0.4.373)
+		top_mat.set_shader_parameter("glint", 1.0)
+		side_mat.set_shader_parameter("glint", 1.0)
 	return mesh
 
 
