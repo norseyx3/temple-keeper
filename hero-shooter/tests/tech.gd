@@ -16,6 +16,7 @@ func fresh(hero: String) -> void:
 func say(what: String) -> void: print("%-34s %5.1f m/s" % [what, flat()])
 func run() -> void:
 	Fx.off = true; Sfx.off = true; await process_frame
+	if OS.get_environment("ONLY") == "edges": await edges(); quit(); return
 	await fresh("atalanta"); var from := f.global_position
 	f.cmd.move = Vector2(0, 1); await tick(40); say("run")
 	f.cmd.jump = true; await tick(100); say("hold jump, straight on")
@@ -32,4 +33,16 @@ func run() -> void:
 			for i in 110:
 				f.cmd.jump = late >= 0 and i >= late and i < late + 4; await tick(1); high = maxf(high, f.global_position.y - from.y); best = maxf(best, flat() if f.dash_t <= 0.0 else 0.0)
 			print("%-10s space at %3d: %4.1f m away, up %.1f, best %4.1f m/s, flung %d" % [h, late, (f.global_position - from).length(), high, best, f.flings])
+	if m: m.queue_free(); m = null; await tick(2)
+	await edges()
 	quit()
+func edges() -> void:   # a jump a little late off an edge, or a little early before landing
+	for late in [1, 4, 6, 9, 14]:
+		await fresh("persephone"); f.global_position.y += 0.02; f.grounded = true; f.velocity = Vector3.ZERO
+		f.global_position += Vector3.UP * 3.0; await tick(late); f.cmd.jump = true; await tick(2); var up := f.velocity.y; f.cmd.jump = false
+		print("jump %2d ticks past an edge: %s" % [late, "jumps" if up > 1.0 else "falls"])
+	for early in [2, 5, 7, 12]:
+		await fresh("persephone"); f.cmd.jump = true; await tick(2); f.cmd.jump = false; var n := 0
+		while not f.grounded: await tick(1); n += 1
+		f.cmd.jump = true; await tick(2); f.cmd.jump = false; await tick(n - early); f.cmd.jump = true; await tick(1); f.cmd.jump = false; await tick(early + 6)
+		print("tap %2d ticks before landing: %s" % [early, "jumps" if f.velocity.y > 1.0 else "stands"])

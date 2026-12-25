@@ -12,6 +12,8 @@ const JUMP := 6.5
 const HOP_MAX := 1.9                 # times my speed: as fast as turning in the air can make me
 const FLING_MAX := 16.0              # metres a second out of a dash or a swing
 const FLING_LATE := 0.25             # how long after a dash or a swing Space still flings me
+const LATE := 0.12    # seconds past an edge in which a jump still counts
+const EAGER := 0.12   # and seconds before landing
 const HARM := ["stun", "sleep", "stone", "charm", "slow", "lure", "root", "ink", "wither", "rot"]
 
 var hero := "zeus"
@@ -52,6 +54,8 @@ var st := {}                     # status name -> [seconds left, strength, extra
 var impulse := Vector3.ZERO      # knockback, dies away
 var dash_v := Vector3.ZERO
 var dash_t := -1.0                   # below nought: how long ago it ended
+var off_floor := 0.0                # seconds since the ground was under me
+var eager := 0.0                    # a jump asked for in the air counts for this long, if I land in time
 var slide_t := -1.0                  # seconds of slide left; below nought: how long ago it ended
 var flings := 0
 var slides := 0
@@ -219,7 +223,7 @@ func die(killer, info := {}) -> void:
 	stats.deaths += 1; streak = 0
 	Kits.interrupt(self); Kits.reset(self)
 	for n in st.keys(): drop(n)
-	dash_t = -1.0; slide_t = -1.0; crouch = false
+	dash_t = -1.0; slide_t = -1.0; eager = 0.0; off_floor = 0.0; crouch = false
 	collision_layer = 0
 	body.die(impulse + info.get("push", Vector3.ZERO))
 	Sfx.at(match_, "death", global_position)
@@ -328,6 +332,8 @@ func _move(dt: float) -> void:
 		elif not helpless() and not has("root"): want = move_dir() * speed()
 	in_water = match_.arena.is_water(global_position)
 	if grounded: footing = global_position
+	off_floor = 0.0 if grounded else minf(off_floor + dt, 1.0)
+	eager = 0.0 if has("root") else (EAGER if pressed("jump") and not grounded else maxf(eager - dt, 0.0))
 	if dash_t > 0.0:
 		dash_t -= dt
 		velocity = dash_v
@@ -340,7 +346,7 @@ func _move(dt: float) -> void:
 		dash_t = maxf(dash_t - dt, -1.0)
 		if slide_t <= 0.0: slide_t = maxf(slide_t - dt, -1.0)
 		var flat := Vector3(velocity.x, 0, velocity.z)
-		var hop: bool = grounded and cmd.jump and can_act() and not has("root")   # jumping the moment I land loses nothing
+		var hop: bool = grounded and (cmd.jump or eager > 0.0) and can_act() and not has("root")   # jumping the moment I land loses nothing
 		if slide_t > 0.0 and (hop or not grounded): slide_t = 0.0
 		var low_: bool = cmd.slide and grounded and not hop and can_act() and not has("float")   # held at a stand or a walk, or when a slide runs out
 		if (hop or not grounded) and not has("float") and flat.length() > speed() * 0.97: flat = _air(flat, want, dt)
@@ -355,17 +361,19 @@ func _move(dt: float) -> void:
 				vars["air"] = 3
 				if match_.arena.spring(global_position):   # up to the gallery
 					velocity.y = 12.5 * sqrt(match_.arena.pull); grounded = false; Sfx.at(match_, "jump", global_position, -6, 0.6)
-				elif cmd.jump:
+				elif cmd.jump or eager > 0.0:
 					if fast() > 0.1: hops += 1
-					velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -12, 1.0 + 0.35 * fast())
+					velocity.y = JUMP; eager = 0.0; Sfx.at(match_, "jump", global_position, -12, 1.0 + 0.35 * fast())
 			elif has("float"): pass
+			elif off_floor < LATE and velocity.y <= 0.0 and pressed("jump"):   # a step past the edge still jumps
+				velocity.y = JUMP; off_floor = 1.0; eager = 0.0; Sfx.at(match_, "jump", global_position, -12, 1.0 + 0.35 * fast())
 			elif d.has("climb") and is_on_wall() and cmd.jump and vars.get("climb", stamina()) > 0.0:
 				velocity.y = 6.0; vars["climb"] = vars.get("climb", stamina()) - dt; vars["cling"] = d.get("cling", 0.0)
 			elif vars.get("cling", 0.0) > 0.0 and is_on_wall() and cmd.move.y > 0.1:
 				velocity.y = 0.0; vars["cling"] -= dt
 			elif human and pressed("jump") and not d.has("climb") and int(vars.get("air", 3)) & 2 and _kick(): pass
 			elif d.has("leaps") and pressed("jump") and int(vars.get("air", 3)) & 1:
-				vars["air"] = int(vars.get("air", 3)) & 2; velocity.y = JUMP; Sfx.at(match_, "jump", global_position, -10, 1.3)
+				vars["air"] = int(vars.get("air", 3)) & 2; velocity.y = JUMP; eager = 0.0; Sfx.at(match_, "jump", global_position, -10, 1.3)
 			elif d.has("fly") and cmd.jump:   # wings: up while they last, then a glide
 				if vars.get("climb", stamina()) > 0.0:
 					if velocity.y < 4.6: velocity.y = move_toward(velocity.y, 4.6, dt * 60.0)
@@ -449,7 +457,7 @@ func _kick() -> bool:   # off a wall within reach, once in every leap
 		if w.is_empty() or absf(w.normal.y) > 0.3: continue
 		var n: Vector3 = (w.normal * Vector3(1, 0, 1)).normalized(); var flat := velocity * Vector3(1, 0, 1); flat -= n * flat.dot(n)
 		velocity = (flat + n * 6.5 + want_dir() * 1.5).limit_length(maxf(speed() * 1.35, flat.length())) + Vector3.UP * JUMP * 0.88
-		vars["air"] = int(vars.get("air", 3)) & 1; kicks += 1
+		vars["air"] = int(vars.get("air", 3)) & 1; eager = 0.0; kicks += 1
 		if match_.replaying: return true
 		Sfx.at(match_, "jump", global_position, -6, 1.45); body.gesture(hero, "kick")
 		if not Fx.off: Fx.burst(match_, w.position, Color(0.8, 0.76, 0.66), 8, 3.0, 0.1)
@@ -462,7 +470,7 @@ func _fling() -> void:   # Space in a dash, or just after it: out I go, the way 
 	var way := dash_v * Vector3(1, 0, 1); var to := want_dir()
 	way = (way.normalized() * 0.5 + to).normalized() if way.length() > 1.0 else to
 	velocity = way * clampf(dash_v.length() * 0.55, speed() * 1.3, FLING_MAX) + Vector3.UP * (JUMP + clampf(dash_v.y * 0.25, 0.0, 3.5))
-	dash_t = -1.0; vars.erase("to_her"); vars["air"] = 3; slide_t = -1.0; grounded = false; flings += 1
+	dash_t = -1.0; vars.erase("to_her"); vars["air"] = 3; slide_t = -1.0; eager = 0.0; off_floor = 1.0; grounded = false; flings += 1
 	if match_.replaying: return
 	Sfx.at(match_, "swing_big", global_position, -5, 1.5); body.gesture(hero, "fling")
 	if not Fx.off: Fx.trail(self, 0.5, d.color); Fx.ring(match_, global_position, 1.6, d.color)

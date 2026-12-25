@@ -61,7 +61,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	if off: return
 	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008
 	for look in Art.SHOTS: n.add_child(shot(look))
-	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "shard", "briar", "shade", "handmaid"]:
+	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "hound_body", "hound_head", "hound_leg", "shard", "briar", "shade", "handmaid"]:
 		var x := Art.prop(k); if x: n.add_child(x)
 	for k in ["fx_hit", "fx_ring", "fx_slash", "fx_bolt", "fx_bubble", "fx_spark", "fx_petal", "fx_leaf", "fx_drop", "fx_glow", "fx_plus"]: n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE)); n.add_child(Effect.one(k, Vector2.ONE, Color.WHITE, true))
 	n.add_child(fire()); n.add_child(Effect.smoke(1.0, Color.WHITE, 4, false)); n.add_child(Effect.burst("fx_spark", Color.WHITE, 4, 0.1))
@@ -70,6 +70,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	var gy := MeshInstance3D.new(); gy.mesh = CylinderMesh.new(); var gm := ShaderMaterial.new(); gm.shader = _shader("geyser", GEYSER); gy.material_override = gm; n.add_child(gy)
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
+	for k: String in Regalia.CODES: var rg := MeshInstance3D.new(); rg.mesh = QuadMesh.new(); var rm := ShaderMaterial.new(); rm.shader = _shader(k, Regalia.CODES[k]); rg.material_override = rm; n.add_child(rg)
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
 	for x: CPUParticles3D in n.find_children("*", "CPUParticles3D", true, false): x.local_coords = true   # or they ignore how small this is made, and a white star fills the screen for a moment
 	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
@@ -633,6 +634,8 @@ static func _might(f: Fighter, secs: float, c: Color) -> void:   # for as long a
 	var old := f.get_node_or_null("Might"); if old: old.name = "Old"; old.queue_free()
 	var n := Node3D.new(); n.name = "Might"; f.add_child(n)
 	var tone := c.lerp(Look.foe(), 0.45) if is_foe(f) else c
+	var worn := Regalia.on(f, secs)
+	if worn: n.add_child(worn)
 	n.add_child(_aura(f, tone))
 	var bit: String = DUST.get(f.hero, "fx_glow"); var up := Effect.burst(bit, tone.lightened(0.35), 14, 1.6, 0.16 if bit == "fx_glow" else 0.24, 1.0); up.one_shot = false; up.explosiveness = 0.0; up.gravity = Vector3(0, 2.4, 0); up.spread = 25.0; up.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING; up.emission_ring_axis = Vector3.UP; up.emission_ring_radius = f.d.r + 0.45; up.emission_ring_inner_radius = f.d.r + 0.25; up.emission_ring_height = 0.2; n.add_child(up)
 	f.died.connect(func(_k): if is_instance_valid(n): n.queue_free(), CONNECT_ONE_SHOT)

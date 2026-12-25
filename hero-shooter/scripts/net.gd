@@ -400,7 +400,7 @@ func _own(f: Fighter) -> PackedByteArray:
 	var s := StreamPeerBuffer.new()
 	s.put_u32(f.ack)
 	_v3(s, f.global_position); _v3(s, f.velocity); _h3(s, f.impulse); _h3(s, f.dash_v); s.put_half(f.dash_t); s.put_half(f.slide_t)
-	s.put_u8(int(f.vars.get("air", 3))); s.put_half(f.vars.get("climb", f.stamina()))
+	s.put_u8(int(f.vars.get("air", 3))); s.put_half(f.vars.get("climb", f.stamina())); s.put_u8(int(f.off_floor * 100.0)); s.put_u8(int(f.eager * 200.0))
 	s.put_u8(f.ammo); s.put_half(f.reloading); s.put_half(f.draw); s.put_half(f.fire_cd); s.put_half(f.faith)
 	for k in ["alt", "shift", "e"]: s.put_half(f.cds[k])
 	s.put_half(f.vars.get("ult_t", 0.0)); s.put_half(f.vars.get("shield", 300.0)); s.put_half(f.vars.get("broken", 0.0))
@@ -423,7 +423,7 @@ func snap(b: PackedByteArray, own: PackedByteArray) -> void:
 	_keep(_read(b), b)
 	# my own
 	s.data_array = own; var f := m.me
-	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "sl": s.get_half(), "air": s.get_u8(), "climb": s.get_half()}
+	fresh = {"ack": s.get_u32(), "pos": _gv(s), "vel": _gv(s), "imp": _gh(s), "dv": _gh(s), "dt": s.get_half(), "sl": s.get_half(), "air": s.get_u8(), "climb": s.get_half(), "off": s.get_u8() / 100.0, "eager": s.get_u8() / 200.0}
 	f.ammo = s.get_u8(); f.reloading = s.get_half(); f.draw = s.get_half(); f.fire_cd = s.get_half(); f.faith = s.get_half()
 	for k in ["alt", "shift", "e"]: f.cds[k] = s.get_half()
 	f.vars["ult_t"] = s.get_half(); f.vars["shield"] = s.get_half(); f.vars["broken"] = s.get_half(); f.vars["blocking"] = m.fighters.find(f) >= 0 and f.d.alt.has("block") and f.cmd.alt and f.vars.broken <= 0.0
@@ -514,7 +514,7 @@ func _settle(f: Fighter) -> void:   # compare where I thought I was with where t
 	if off_by < 0.03 and e[3].distance_to(h.vel) < 0.4 and e[4].distance_to(h.imp) < 0.4 and absf(e[5] - h.dt) < 0.05: return
 	fixes += 1
 	var was := f.global_position
-	f.global_position = h.pos; f.velocity = h.vel; f.impulse = h.imp; f.dash_v = h.dv; f.dash_t = h.dt; f.slide_t = h.sl; f.vars["air"] = h.air; f.vars["climb"] = h.climb
+	f.global_position = h.pos; f.velocity = h.vel; f.impulse = h.imp; f.dash_v = h.dv; f.dash_t = h.dt; f.slide_t = h.sl; f.vars["air"] = h.air; f.vars["climb"] = h.climb; f.off_floor = h.off; f.eager = h.eager
 	var now := f.cmd; past.pop_front(); f.last["jump"] = e[1].jump; f.last["slide"] = e[1].slide; m.replaying = true
 	for x in past:   # and walk the ticks it has not seen yet again
 		f.cmd = x[1]; f._move(1.0 / 60.0); f.last["jump"] = f.cmd.jump; f.last["slide"] = f.cmd.slide
