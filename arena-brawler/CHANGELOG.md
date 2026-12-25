@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.88.0 (2026-12-25 05:01 UTC): Four new faces
+- Four champions have a new face. Khepri looks out from under the scarab's wing cases, Quetzalcoatl has proper eyes beside a shorter beak, Baba Yaga's nose and hair no longer hide the eyes, and Barbatos wears a cravat instead of what looked like a cup before the chin. Their portraits changed with them.
+- The signs for altars at the edge of the screen step back when somebody's name is under them.
+
 ## v0.87.0 (2026-12-25 04:02 UTC): Turning pages
 - Menu pages glide into each other: the old one fades out as the new one fades in, and the darkness behind them changes evenly instead of jumping.
 - The panel that says you fell turns see-through while somebody you can see stands behind it, just like the ability bar.

@@ -203,7 +203,7 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
-DROP={"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
+DROP={"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
 LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
 def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
     V=[np.array(v,float)*16 for v in V]
@@ -221,6 +221,13 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         k={"coil_1":1.42,"coil_2":1.25}.get(name,1.1);V=[v*[k,1,k] for v in V]
     if me=="barbatos" and name=="beard":   # below the nose, and fuller towards the chin
         V=[np.array([v[0]*(1.02 if v[1]<0 else .92),min(v[1],.36),v[2]]) for v in V]
+    if me=="barbatos" and name=="lace":V=[np.array([v[0]*.72,v[1]*.72+.35,v[2]+.28]) for v in V]   # a cravat under the beard, not a cup before the chin
+    if me=="khepri" and name=="face":   # a whole face under the wing cases, wide enough for a look
+        V=[np.array([v[0]*1.32,.1+(v[1]-.3)*1.42,v[2]]) for v in V]
+    if me=="khepri" and name.startswith("feeler"):V=[np.array([v[0]*1.1,2.9-(v[1]+.3)*.9+.9,v[2]+.35]) for v in V]   # up from the brow
+    if me=="quetzalcoatl" and name.startswith("bill"):V=[np.array([v[0]*.95,v[1]-.1,-1.3+(v[2]+1.8)*.72]) for v in V]   # out of the face itself, short enough to see past
+    if me=="baba_yaga" and name=="nose":V=[np.array([v[0]*.85,.1+(v[1]+.3)*.56,-1.5+(v[2]+1.6)*.62]) for v in V]   # long, but below the eyes
+    if me=="baba_yaga" and name.startswith("tuft"):V=[v+[.45*np.sign(v[0]),0,.45] for v in V]   # hair beside the face
     if me=="morana" and name.startswith("cheek"):   # small, and below the eyes
         c=sum(V)/len(V);s=np.sign(c[0]);V=[c+(v-c)*[.62,.5,.7]+[.12*s,-.42,.1] for v in V]
     if name in ("beard","moustache") and me in "hades heimdall hephaestus hou_yi poseidon thor zeus zurvan".split():   # below the eyes
@@ -274,7 +281,8 @@ def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and gi
         x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
 PLACE={"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
-MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115)}   # a face laid over the head hides the painted dots: where the eyes go on it
+PAINTLESS={"quetzalcoatl":(.062,.122,34)}   # heads whose box had beads for eyes: they get eyes like everybody else
+MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115),"khepri":(.05,.118)}   # a face laid over the head hides the painted dots: where the eyes go on it
 def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangles of both eyes, layer over layer
     P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2
     def z(x,y):
@@ -395,6 +403,7 @@ def go(src,dst):
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
+        if n.get("name")=="head_m" and me in PAINTLESS:x,y,*turn=PAINTLESS[me];look[n["mesh"]]=[(-x,y,*turn),(x,y,*turn)],.033,.05,V[V[:,2]<V[:,2].mean()]
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
     full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=(c/max(c.max(),.01))**1.7*.62*.85+np.array([.36,.24,.19])*.15

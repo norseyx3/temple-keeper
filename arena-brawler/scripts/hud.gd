@@ -215,9 +215,10 @@ func _ways() -> void:   # small signs at the edge of the screen: where the ambro
 		var held := at.clamp(room.position, room.end)
 		if says and held.x < 420.0: held.y = maxf(held.y, 96.0 + says.size() * 38.0 + 18.0)   # below the news on the left
 		if feed and held.x > size.x - 200.0: held.y = maxf(held.y, 98.0 + feed.size() * 50.0 + 18.0)
+		var spot := Rect2(held - Vector2(34, 34), Vector2(68, 68)); var a := 0.3 if plates.any(func(q): return q.intersects(spot)) else 1.0   # it steps back behind a name
 		var way := (at - held).normalized(); var s := way.orthogonal()
-		draw_colored_polygon(PackedVector2Array([held + way * 31, held + way * 15 + s * 12, held + way * 15 - s * 12]), Color(x[2], 0.85))
-		draw_circle(held, 19, Color(0.05, 0.05, 0.08, 0.85), true, -1.0, true); draw_arc(held, 18, 0, TAU, 32, Color(x[2], 0.85), 2.5, true); Icons.glyph(self, x[1], held, 11, x[2])
+		draw_colored_polygon(PackedVector2Array([held + way * 31, held + way * 15 + s * 12, held + way * 15 - s * 12]), Color(x[2], 0.85 * a))
+		draw_circle(held, 19, Color(0.05, 0.05, 0.08, 0.85 * a), true, -1.0, true); draw_arc(held, 18, 0, TAU, 32, Color(x[2], 0.85 * a), 2.5, true); Icons.glyph(self, x[1], held, 11, Color(x[2], a))
 
 func _marks() -> void:   # a pin where a friend pointed; at the edge of the screen when that is out of view
 	for x in marks:
