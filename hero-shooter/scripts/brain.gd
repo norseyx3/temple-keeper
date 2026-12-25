@@ -336,6 +336,7 @@ func _press(k: String) -> void:
 	if tap.get(k, 0.0) <= 0.0 and rng.randf() < SKILL[lvl]: f.cmd.set(k, true)
 	if tap.get(k, 0.0) <= 0.0: tap[k] = 0.35 + rng.randf() * 0.4
 
+var lull := 0.0
 func _fight(dt: float) -> void:
 	var c := f.cmd
 	for k in ["fire", "alt", "shift", "e", "q", "reload", "melee"]:
@@ -368,7 +369,8 @@ func _fight(dt: float) -> void:
 	if f.has("hidden") and w.has("back") and up and r < 9.0 and foe.facing().dot((foe.global_position - f.global_position).normalized()) < 0.45 and f.since_hurt > 0.5: c.fire = false   # unseen: get behind first
 	if f.hero == "atalanta": c.fire = up and ready and not (f.draw > (0.98 if r > 9.0 else 0.6) and on_it) or (f.draw > 0.0 and not on_it)
 	if w.has("heal") and hurt_friend and dir.dot((hurt_friend.center() - eyes()).normalized()) > 0.97: c.fire = true
-	if f.ammo < w.get("ammo", 0) * 0.4 and not up: c.reload = true
+	lull = 0.0 if up else lull + dt   # nobody about: fill up before the next fight, as anyone would
+	if not up and f.ammo < w.get("ammo", 0) * (0.4 if lull < 1.6 else 0.85): c.reload = true
 	if on_it and ready and r < 2.5 + foe.d.r and f.melee_cd <= 0.0 and (not w.has("reach") or f.reloading > 0.0): _press("melee")
 	var far_from_altar := f.global_position.distance_to(m.altar_at()) > 22.0
 	var full := f.faith >= 100.0

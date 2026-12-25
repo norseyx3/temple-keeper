@@ -175,6 +175,31 @@ func _ready() -> void:
 				for x_: GeometryInstance3D in main.m.find_children("*", "GeometryInstance3D", true, false):
 					var bx: AABB = x_.global_transform * x_.get_aabb()
 					if bx.grow(float(a[4])).has_point(spot): print("NEAR ", x_.name, " in ", x_.get_parent().name, " size ", bx.size.snappedf(0.1), " mat ", x_.material_override.shader.resource_name if x_.material_override is ShaderMaterial else x_.material_override)
+			"load":   # load:map:secs : what a real fight costs, second by second. Script time is taken with nothing drawn, so it is the game's own work
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); var ml_: Match = main.m; var bl_ := Brain.new(); bl_.setup(ml_.me, 1); ml_.me.add_child(bl_); await run(25.0, ""); var tops := [0, 0, 0]
+				for s_ in int(a[2]):
+					await run(0.9, ""); get_viewport().disable_3d = true; await wait(3); var pr := 0.0; var ph := 0.0; var worst := 0.0
+					for q_ in 12: await get_tree().process_frame; var one := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0; pr += one; worst = maxf(worst, one); ph += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+					get_viewport().disable_3d = false; await wait(3); var dr := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); var tr_ := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+					print("LOAD %2d  scripts %.1f ms (worst %.1f)  physics %.1f ms  draws %d  triangles %dk  nodes %d" % [s_, pr / 12, worst, ph / 12, dr, tr_ / 1000, Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+			"who":   # who:map : which scripts take the time in a fight. Each kind is stopped for a while and the difference is its share
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); var mw_: Match = main.m; var bw_ := Brain.new(); bw_.setup(mw_.me, 1); mw_.me.add_child(bw_); var Probe = load("res://tests/probe.gd")
+				for q_ in 2: var pb = Probe.new(); pb.last = q_ == 1; pb.process_priority = 100000 * (1 if q_ else -1); pb.process_physics_priority = pb.process_priority; add_child(pb)
+				await run(28.0, ""); get_viewport().disable_3d = true; var kinds := {}
+				for x_ in get_tree().root.find_children("*", "", true, false):
+					if x_.get_script() and (x_.is_processing() or x_.is_physics_processing()) and not x_.get_script().resource_path.contains("tests"): kinds[x_.get_script().resource_path.get_file()] = true
+				for k_ in [""] + kinds.keys() + [""]:
+					var tot := [0.0, 0.0, 0.0]; var cut := [0.0, 0.0, 0.0]; var count := 0
+					for turn_ in 3:
+						Probe.clear(); await run(0.35, ""); var one: Array = Probe.said(); for i_ in 3: tot[i_] += one[i_] / 3.0
+						if k_ == "": continue
+						var stopped := get_tree().root.find_children("*", "", true, false).filter(func(x): return x.get_script() and x.get_script().resource_path.get_file() == k_); count = stopped.size()
+						var was_ := stopped.map(func(x): return [x, x.is_processing(), x.is_physics_processing()])
+						for x in stopped: x.set_process(false); x.set_physics_process(false)
+						Probe.clear(); await run(0.2, ""); one = Probe.said(); for i_ in 3: cut[i_] += one[i_] / 3.0
+						for w_ in was_: if is_instance_valid(w_[0]): w_[0].set_process(w_[1]); w_[0].set_physics_process(w_[2])
+					if k_ == "": print("WHO all: process %.2f ms (worst %.2f), physics %.2f ms" % [tot[0], tot[2], tot[1]])
+					else: print("WHO %-20s x%-3d process %5.2f  physics %5.2f" % [k_, count, tot[0] - cut[0], tot[1] - cut[1]])
 			"cost":   # cost:map : what there is to draw, the heaviest first
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var tally := {}
 				for x_: GeometryInstance3D in main.m.find_children("*", "GeometryInstance3D", true, false):

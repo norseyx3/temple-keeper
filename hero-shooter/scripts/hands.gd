@@ -184,6 +184,7 @@ func build(who: Fighter) -> void:
 	if BowView.fits(arm.get("l")): bow = BowView.new(); add_child(bow); bow.setup(self)
 	_find_tip()
 	charge = Charge.make(self, [], 0.006, 0.008); add_child(charge)
+	if f.d.model == "zeus" and held: Crackle.fire(held, held.find_children("*", "MeshInstance3D", true, false))
 	src.queue_free()
 	f.body.acted.connect(act)
 	raise()

@@ -395,6 +395,7 @@ func _shots(c: Vector2) -> void:   # under the crosshair: a reload running, and 
 		for i in f.ammo:
 			var a := PI * 0.5 - (i - (f.ammo - 1) * 0.5) * minf(0.24, 1.9 / f.ammo); draw_circle(c + Vector2(cos(a), sin(a)) * r, 3.6, dk, true, -1.0, true); draw_circle(c + Vector2(cos(a), sin(a)) * r, 2.4, amber, true, -1.0, true)
 
+var guard_on := 0.0
 func _aim() -> void:
 	var c := size * 0.5; var dk := Color(0, 0, 0, 0.55)
 	Hud.reticle(self, c, f.hero, f.draw)
@@ -414,8 +415,9 @@ func _aim() -> void:
 		var k: float = clampf(f.vars.get("climb", 0.0) / f.stamina() if not f.has("float") else f.st.float[0] / 3.0, 0.0, 1.0)
 		draw_rect(Rect2(c + Vector2(-35, 44), Vector2(70, 5)), dk); draw_rect(Rect2(c + Vector2(-35, 44), Vector2(70 * k, 5)), f.d.color)
 	if f.d.alt.has("block"):
-		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / f.d.alt.block
-		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), dk); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(1, 0.8, 0.45) if f.vars.get("broken", 0.0) <= 0.0 else Color(0.8, 0.3, 0.2))
+		var w := 90.0; var k: float = f.vars.get("shield", 0.0) / f.d.alt.block; var broke: bool = f.vars.get("broken", 0.0) > 0.0
+		guard_on = move_toward(guard_on, 1.0 if k < 0.995 or broke or f.vars.get("blocking", false) else 0.0, get_process_delta_time() * 5.0)   # a whole shield, lowered, says nothing
+		if guard_on > 0.01: draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 5)), Color(dk, dk.a * guard_on)); draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * k, 5)), Color(Color(0.8, 0.3, 0.2) if broke else Color(1, 0.8, 0.45), guard_on))
 	var y := 70.0 + (0.0 if kill_t <= 0.0 else 80.0 if run > 1 else 48.0)   # below the name of whoever I just felled
 	y = _held(c, y)
 	for n in ST:

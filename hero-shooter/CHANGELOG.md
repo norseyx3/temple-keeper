@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.110.0 (2026-12-25 15:33 UTC): Live Wire
+- Zeus's thunderbolt is alive: heat runs along it in your hand, and small arcs jump from bend to bend, in the hand and in flight.
+- Bots reload when a fight is over instead of walking into the next one half empty.
+- Horus and other shield bearers only see the shield's bar while it is raised, damaged or broken. A full shield no longer puts a line under the crosshair.
+- Things that glow, such as sun discs, orbs and gems, are round again. They were one flat colour.
+
 ## v0.109.0 (2026-12-25 15:13 UTC): White Heat
 - Lightning is redrawn: a white-hot thread in a golden glow that breaks and breaks again on its way down, with forks that thin out to nothing. It was a flat zigzag with a thick outline.
 - Pulses that roll out from around you have a soft crest instead of a squiggly white line.

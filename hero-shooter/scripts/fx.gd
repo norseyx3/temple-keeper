@@ -188,6 +188,7 @@ static func shot(look: String) -> Node3D:
 		_: # orbs of soul, rot, omen, ink
 			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))
 	var done := Art.swap(n, "shot_" + look)
+	if look == "bolt": Crackle.fire(n, done.get_child(-1).find_children("*", "MeshInstance3D", true, false), 1.4, false)   # the drawn bolt, not the blocks it stands for
 	if look == "moon":   # turned aslant: edge on, as whoever it flies at would see it, a crescent looks like nothing
 		var k := Node3D.new(); k.add_child(done); done.rotation = Vector3(0.0, 0.95, 0.35); return k
 	return done
@@ -548,6 +549,14 @@ static func _crook(a: Vector3, b: Vector3, fine: float, wild: float) -> Array:  
 			more_.append(p.lerp(q, randf_range(0.36, 0.64)) + side * size * wild * randf_range(0.45, 1.0)); more_.append(q)
 		out = more_; size *= 0.5
 	return out
+static func thread(im: ImmediateMesh, path: Array, w: float, eye: Vector3) -> void:   # one thin line of light through these points, turned to the eye and pointed at both ends
+	var n := path.size() - 1; var rims := []
+	for i in n + 1:
+		var on: Vector3 = (path[mini(i + 1, n)] - path[maxi(i - 1, 0)]).normalized(); rims.append(on.cross(eye - path[i]).normalized() * w * 2.4 * sin(PI * clampf((i + 0.35) / (n + 0.7), 0.0, 1.0)))
+	for i in n:
+		var o: Vector3 = path[i]; var p: Vector3 = path[i + 1]; var x: Vector3 = rims[i]; var y: Vector3 = rims[i + 1]
+		for q: Array in [[o - x, i, 0.0], [o + x, i, 1.0], [p + y, i + 1, 1.0], [o - x, i, 0.0], [p + y, i + 1, 1.0], [p - y, i + 1, 0.0]]:
+			im.surface_set_color(Color.WHITE); im.surface_set_uv(Vector2(q[1] / float(n), q[2])); im.surface_add_vertex(q[0])
 static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: float, forks := 0) -> void:   # lightning, from a down to b: a white-hot thread in a golden glow, with forks that thin out to nothing
 	if off or a.distance_to(b) < 0.1: return
 	var cam := m.get_viewport().get_camera_3d(); var eye: Vector3 = cam.global_position if cam else a + Vector3.BACK; var along := (b - a).normalized(); var long := a.distance_to(b); var fine := step * 0.36

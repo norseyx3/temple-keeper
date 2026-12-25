@@ -74,7 +74,9 @@ func setup(model: String, height: float, top: float) -> void:
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
 	if not Fx.off: charge = Charge.make(root, edges + shades, 0.02, 0.022); add_child(charge); add_child(Underfoot.under(self, height))
+	if model == "zeus": var bolt := root.find_child("weapon", true, false) as Node3D; if bolt: arcs = Crackle.fire(bolt, bolt.find_children("*", "MeshInstance3D", true, false), 1.0, false)
 var charge: Charge
+var arcs: Crackle               # Zeus's bolt spits
 
 ## A fighter is about fifty pieces of many materials. Shadow and outline need no materials, so they use one piece for each part that moves: far fewer to draw.
 func _hulls(model: String) -> void:
@@ -210,6 +212,7 @@ func _give_way(dt: float) -> void:
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	own = on
 	for m in meshes: m.visible = not on
+	if arcs: arcs.visible = not on
 	for x in edges: x.visible = not on and rim != null and not dead
 
 func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through walls
@@ -526,6 +529,7 @@ static func _hold(n: Node3D, tilt: float, much: float) -> void:
 	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
 
 func _own_light(m: StandardMaterial3D) -> void:   # a little light of their own, so nobody is lost in the shade
+	if "glow" in m.resource_name: return   # has its own already (Art.dress)
 	if m.albedo_texture == null: m.emission_enabled = false; return
 	m.emission_enabled = true; m.emission = Color.WHITE; m.emission_texture = m.albedo_texture; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 0.28
 
@@ -553,6 +557,7 @@ func _petrify(on: bool) -> void:   # all of one grey stone, eyes and cloth and g
 		marble = StandardMaterial3D.new(); marble.albedo_texture = load("res://art/surfaces/marble_plain.png"); marble.albedo_color = Color(0.60, 0.61, 0.58); marble.roughness = 0.95
 		marble.uv1_triplanar = true; marble.uv1_scale = Vector3.ONE * 0.12
 	for m in meshes: m.material_override = marble if on else null
+	if arcs: arcs.visible = not on and not own
 
 func _tints() -> void:
 	_petrify(tint.has("stone"))
@@ -560,6 +565,7 @@ func _tints() -> void:
 	for n in TINTS:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
+		if "glow" in m.resource_name: continue   # what burns goes on burning
 		m.albedo_color = Color.WHITE if c == null else Color.WHITE.lerp(c[0], c[1]); _own_light(m)
 		if c and c[1] > 0.6: m.emission_texture = null; m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD; m.emission = c[0]; m.emission_energy_multiplier = 0.2
 

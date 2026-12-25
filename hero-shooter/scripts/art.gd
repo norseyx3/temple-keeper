@@ -110,7 +110,9 @@ static func dress(m: StandardMaterial3D) -> bool:
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; m.roughness = 0.8; m.metallic_specular = 0.22; m.rim_enabled = true; m.rim = 0.35; m.rim_tint = 0.6; return true
 	if m.resource_name.begins_with("smooth_") and m.albedo_texture != null:   # painted (tools/models/paint.py): the picture carries the light and shade of each material
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; m.vertex_color_use_as_albedo = false
-		if "glow" in m.resource_name: m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.normal_enabled = false; return true
+		if "glow" in m.resource_name:   # burning from within, but still a thing with a near side and a far one
+			m.normal_enabled = false; m.emission_enabled = true; m.emission = Color.WHITE; m.emission_texture = m.albedo_texture; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 0.68
+			m.albedo_color = Color(0.42, 0.42, 0.42); m.roughness = 0.35; m.metallic_specular = 0.5; m.rim_enabled = true; m.rim = 0.5; m.rim_tint = 0.5; return true
 		m.rim_enabled = true; m.rim = 0.22; m.rim_tint = 0.75; m.normal_scale = 1.0
 		m.metallic_specular = 0.6 if "gloss" in m.resource_name else (0.5 if "metal" in m.resource_name else (0.3 if "hair" in m.resource_name else 0.15))
 		return true
