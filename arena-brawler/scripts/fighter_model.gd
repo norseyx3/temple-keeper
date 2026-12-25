@@ -331,7 +331,9 @@ func _process(dt: float) -> void:
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	busy_blow = maxf(0.0, busy_blow - dt)
-	stance.lay(self, dt, (1.0 - walk) * (1.0 - aloft), 0.0 if busy_blow > 0.0 or act_t < act_cast + act_hold or asleep or coming or habit_t < 0.0 or plight.keys().any(func(n): return not n in ["slow", "root"]) or draw > 0.1 or guard > 0.1 or busy > 0.1 else 1.0 - 0.6 * aloft)
+	var acting := act_t < act_cast + act_hold; var ruled := asleep or not coming.is_empty() or habit_t < 0.0 or plight.keys().any(func(n): return not n in ["slow", "root"])   # by something that wants the whole body
+	var hands := ruled or acting or busy_blow > 0.0 or draw > 0.1 or guard > 0.1 or busy > 0.1
+	stance.lay(self, dt, (1.0 - walk) * (1.0 - aloft), 0.0 if hands else 1.0 - 0.6 * aloft, 0.0 if ruled or acting and Gestures.weight(act_g).has("legs") else 0.6 if hands else 1.0)
 	gait.lay(self, dt, walk if not asleep else 0.0, aloft)
 	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)

@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.97.0 (2026-12-25 10:00 UTC): Faces
+- Portraits are closer and better lit, and each stands on its champion's own colour, so that a face is found at a glance on the selection page, at the top of the screen and in the news.
+- Under a blow the feet stay apart instead of snapping together.
+- The sign over a side altar makes itself small while somebody stands there, and no longer covers them.
+
 ## v0.96.0 (2026-12-25 09:49 UTC): On guard
 - Every champion has a stance of their own: feet apart, weight shifting, weapon ready. Spears go shield side first, archers stand side on, hammers rest by the shoulder, claws spread wide, healers open their hands. It lets go the moment a blow begins, and comes along, more lightly, when they walk.
 - Whoever stands in a dome, a flood or behind a ward keeps their own colours. See-through effects colour the space round champions now, never the champions, so a crowded fight stays readable.

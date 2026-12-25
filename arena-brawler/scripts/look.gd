@@ -88,18 +88,21 @@ static func panel(pad := 18) -> PanelContainer:
 ## Photographs every fighter once, for buttons and the HUD.
 static func portraits(host: Node) -> void:
 	if faces or DisplayServer.get_name() == "headless": return
-	var shots := {}; var soft := Shader.new(); soft.code = "shader_type canvas_item; render_mode blend_mul; void fragment() { vec2 e = min(UV, 1.0 - UV); COLOR = vec4(1.0, 1.0, 1.0, smoothstep(0.0, 0.09, e.x) * smoothstep(0.0, 0.05, e.y)); }"
+	var shots := {}; var soft := Shader.new(); soft.code = "shader_type canvas_item; render_mode blend_mul; void fragment() { vec2 e = min(UV, 1.0 - UV); vec2 q = max(vec2(0.13) - e, 0.0); COLOR = vec4(1.0, 1.0, 1.0, 1.0 - smoothstep(0.115, 0.13, length(q))); }"
+	var back := Shader.new(); back.code = "shader_type spatial; render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled; uniform vec4 col : source_color; void fragment(){ float r = length((SCREEN_UV - vec2(0.5, 0.42)) * vec2(1.0, 1.1)); vec3 g = vec3(dot(col.rgb, vec3(0.3, 0.55, 0.15))); vec3 c = mix(g, col.rgb, 0.8); ALBEDO = mix(c * 0.95 + 0.06, c * 0.26 + vec3(0.02, 0.024, 0.05), smoothstep(0.05, 0.62, r)); }"   # their own colour, bright behind the head
 	for h in Heroes.ORDER:
 		if Art.tex("portraits", h): faces[h] = Art.tex("portraits", h); continue
 		var d: Dictionary = Heroes.DATA[h]
 		var v := SubViewport.new(); v.size = Vector2i(160, 160); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X
 		host.add_child(v)
 		var x := Art.model(d.model); v.add_child(x)
-		light(v); var fill := DirectionalLight3D.new(); fill.rotation = Vector3(-0.3, PI + 0.35, 0); fill.light_energy = 0.7; fill.light_color = Color(1, 0.95, 0.88); v.add_child(fill)
+		light(v)
+		for q in [[Vector3(-0.25, PI + 0.5, 0), 0.8, Color(1, 0.95, 0.88)], [Vector3(-0.5, -0.5, 0), 0.9, Color(d.color).lightened(0.5)]]: var fill := DirectionalLight3D.new(); fill.rotation = q[0]; fill.light_energy = q[1]; fill.light_color = q[2]; v.add_child(fill)   # one on the face, one from behind along the edges
+		var wall := MeshInstance3D.new(); wall.mesh = QuadMesh.new(); (wall.mesh as QuadMesh).size = Vector2(6, 6); var paint := ShaderMaterial.new(); paint.shader = back; paint.set_shader_parameter("col", d.color); wall.material_override = paint; v.add_child(wall)
 		var c := Camera3D.new(); v.add_child(c)
 		var y: float = d.eye / 16.0; var s: float = 0.2 * d.top / 11.5
-		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.35
-		c.look_at_from_position(Vector3(-1.2, y + 0.25, -2.6), Vector3(0, y + s * 0.12, 0))
+		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.0
+		c.look_at_from_position(Vector3(-1.2, y + 0.25, -2.6), Vector3(0, y + s * 0.12, 0)); wall.transform = Transform3D(c.basis, c.position - c.basis.z * 6.0)
 		var edge := ColorRect.new(); edge.size = Vector2(v.size); edge.material = ShaderMaterial.new(); edge.material.shader = soft; v.add_child(edge)   # what the picture cuts off fades out
 		var blank := Image.create_empty(160, 160, true, Image.FORMAT_RGBA8); faces[h] = ImageTexture.create_from_image(blank); shots[h] = v
 	if shots.is_empty(): return

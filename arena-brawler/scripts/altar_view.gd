@@ -50,7 +50,7 @@ func taken() -> void: pop = 1.0
 func follow(a: Dictionary, side: Color, fighting: bool, dt: float) -> void:
 	var lit: bool = a.t <= 0.0 and fighting
 	up = move_toward(up, 1.0 if lit else 0.0, dt * (3.0 if lit else 6.0)); pop = maxf(0.0, pop - dt * 3.0); spin += dt * (1.4 + a.k * 7.0)
-	sign_.visible = up > 0.01; high = move_toward(high, 1.0 if a.k > 0.0 else 0.0, dt * 4.0); sign_.position.y = 1.7 + high * 2.1 + sin(spin * 1.3) * 0.08 + pop * 0.8; sign_.rotation.y = sin(spin) * 0.35; sign_.scale = Vector3.ONE * maxf(0.01, up)
+	sign_.visible = up > 0.01; high = move_toward(high, 1.0 if a.k > 0.0 else 0.0, dt * 4.0); sign_.position.y = 1.7 + high * 2.1 + sin(spin * 1.3) * 0.08 + pop * 0.8; sign_.rotation.y = sin(spin) * 0.35; sign_.scale = Vector3.ONE * maxf(0.01, up) * (1.0 - 0.45 * high)   # and makes itself small
 	if fire: fire.emitting = lit
 	var m := ring.material_override as ShaderMaterial; ring.visible = fighting
 	m.set_shader_parameter("col", Color(side if a.k > 0.0 else GOLD, 1.0 if lit else 0.35)); m.set_shader_parameter("prog", a.k if lit else 1.0 - a.t / Sim.ALTAR_BACK)

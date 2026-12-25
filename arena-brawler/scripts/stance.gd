@@ -31,10 +31,10 @@ var w: Dictionary; const ROOTED := ["arachne", "skadi", "dullahan", "sequana", "
 var legs := true; var low := 0.0; var high := 0.0; var clock := randf() * 9.0; var beat := 1.2; var lefty := false
 func _init(hero: String, pace: float, left: bool) -> void: w = WAYS[OF.get(hero, "hands")]; beat = pace; lefty = left; legs = not hero in ROOTED
 static func _deg(a: Array, k: float) -> Vector3: return Vector3(deg_to_rad(a[0]), deg_to_rad(a[1]), deg_to_rad(a[2])) * k
-## still: 1 standing, 0 on the move. free: 1 while nothing else has the body.
-func lay(m: FighterModel, dt: float, still: float, free: float) -> void:
-	clock += dt; low = lerpf(low, still * free, 1.0 - exp(-dt * (20.0 if free < 0.5 else 8.0))); high = lerpf(high, free * lerpf(0.55, 1.0, still), 1.0 - exp(-dt * (24.0 if free < 0.5 else 7.0)))
-	if high < 0.01: return
+## still: 1 standing, 0 on the move. free: 1 while nothing else has the arms; feet: the same for the legs, which keep some of it under a blow.
+func lay(m: FighterModel, dt: float, still: float, free: float, feet: float) -> void:
+	clock += dt; low = lerpf(low, still * feet, 1.0 - exp(-dt * (20.0 if feet < 0.5 else 9.0))); high = lerpf(high, free * lerpf(0.55, 1.0, still), 1.0 - exp(-dt * (24.0 if free < 0.5 else 7.0)))
+	if maxf(high, low) < 0.01: return
 	var sway := sin(clock * beat * 2.0); var breath := sin(clock * beat * 2.0 - 0.9)
 	var by: Array = w.legs; var give := 1.0 + 0.12 * sway
 	if legs and m.gait.feet.size() == 2:
