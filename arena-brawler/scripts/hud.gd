@@ -41,6 +41,19 @@ func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	bar_ = Control.new(); bar_.show_behind_parent = true; add_child(bar_); bar_.set_anchors_and_offsets_preset(PRESET_FULL_RECT); bar_.mouse_filter = MOUSE_FILTER_IGNORE
 	bar_.draw.connect(func(): if sim and view and view.cam and me >= 0 and _barred(): ink = bar_; _bar(); ink = self)
+const DARK := Color(0.03, 0.035, 0.06)
+var dusk := 0.0                # a round ends into the dark and the next one comes out of it, so nobody sees the jump
+var dim := 0.0                 # how dark it is behind the boons
+var dealt: Array = []; var took := ""; var took_t := 9.0   # the boons that lay there, and the one I took
+func _between(dt: float) -> void:
+	dusk = maxf(dusk, clampf(1.0 - sim.clock / 0.3, 0.0, 1.0)) if sim.state == Sim.OVER else maxf(0.0, dusk - dt / 0.45)
+	dim = move_toward(dim, 0.45 if sim.state == Sim.BOON else 0.0, dt / 0.6)
+	took_t += dt
+	if me < 0: return
+	var b := sim.bodies[me]
+	if b.offer: dealt = b.offer.duplicate(); took_t = 9.0
+	elif dealt and took_t > 8.0: took = b.boons.back() if b.boons else ""; took_t = 0.0
+	if dealt and took_t < 8.0 and took_t > 0.45: dealt = []; took_t = 9.0
 func _barred() -> bool: return sim.bodies[me].alive or sim.state not in [Sim.FIGHT, Sim.OVER]
 func _behind() -> bool:   # somebody stands where the ability bar is
 	if me < 0 or over_slot >= 0 or sim.state != Sim.FIGHT: return false
@@ -55,7 +68,7 @@ func _process(dt: float) -> void:
 	feed = feed.filter(func(x): return x.t > 0.0); says = says.filter(func(x): return x.t > 0.0); marks = marks.filter(func(x): return x.t > 0.0)
 	boon_t = boon_t + dt if sim.state == Sim.BOON else 0.0
 	for i in 3: lift[i] = lerpf(lift[i], 1.0 if hover == i else 0.0, 1.0 - exp(-dt * 18.0))
-	_over_bar(dt); word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
+	_over_bar(dt); _between(dt); word_t -= dt; hurt_t = maxf(0.0, hurt_t - dt)
 	if ult: ult.t -= dt; if ult.t <= 0.0: ult = {}
 	var under := maxf(size.y * 0.2, 98.0 + feed.size() * 50.0); ult_y = lerpf(ult_y, under, 1.0 - exp(-dt * 12.0)) if ult else under   # a foe's plate waits below the list of falls
 	for k in deny.keys(): deny[k] -= dt; if deny[k] <= 0.0: deny.erase(k)
@@ -86,7 +99,7 @@ func fell(b: Body, by: Body, via: String) -> void:
 	if b.id == me: mine_by = [by, via]
 	feed.append({"who": b, "by": by, "via": via, "t": 6.0})
 func rose(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0, "back": true})
-func round_start(n: int) -> void: marks.clear(); feed.clear(); if not sim.practice: big("Round %d" % n, 1.6)
+func round_start(n: int) -> void: marks.clear(); feed.clear(); nums.clear(); shift.clear(); dusk = 1.0; dealt = []; if not sim.practice: big("Round %d" % n, 1.6)
 func called(by: Body, foe: int, at: Vector2) -> void:
 	marks = marks.filter(func(x): return x.by != by); marks.append({"by": by, "foe": foe, "pos": at, "t": 3.6}); Sfx.ui("chime", -9, 0.8 if foe >= 0 else 1.3)
 func won(team: int) -> void:
@@ -113,7 +126,8 @@ func _draw() -> void:
 		else: _down()
 		_edges(); _ways()
 	_words()
-	if me >= 0 and sim.state == Sim.BOON: _boons()
+	if dusk > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(DARK, smoothstep(0.0, 1.0, dusk)))
+	if me >= 0 and dim > 0.0: _boons()
 	if show_score: _score()
 	if show_help and me >= 0: _help()
 	elif over_slot >= 0 and over_t > 0.12: _card(over_slot)
@@ -340,20 +354,27 @@ func _cursor() -> void:
 	soft(Rect2(p - Vector2.ONE * 2, Vector2.ONE * 4), Look.GOLD)
 
 func _boons() -> void:
-	var b := sim.bodies[me]; cards.clear()
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.06, 0.45))
-	txt(Vector2(size.x * 0.5, size.y * 0.2), "Choose a boon" if b.offer else "Waiting for the others", 44, Look.GOLD, 0, Look.title_font); txt(Vector2(size.x * 0.5, size.y * 0.2 + 34), "It lasts for the whole match  ·  %d s" % ceili(sim.clock), 19, Look.CREAM, 0, Look.font)
-	var w := 320.0; var n := b.offer.size()
+	var b := sim.bodies[me]; cards.clear(); draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.03, 0.06, dim))
+	if sim.state == Sim.BOON: txt(Vector2(size.x * 0.5, size.y * 0.2), "Choose a boon" if b.offer else "Waiting for the others", 44, Look.GOLD, 0, Look.title_font); txt(Vector2(size.x * 0.5, size.y * 0.2 + 34), "It lasts for the whole match  ·  %d s" % ceili(sim.clock), 19, Look.CREAM, 0, Look.font)
+	var w := 320.0; var n := dealt.size(); var gone := clampf(took_t / 0.45, 0.0, 1.0) if not b.offer else 0.0
 	for i in n:
-		var r := Rect2(size.x * 0.5 - (n * w + (n - 1) * 24) * 0.5 + i * (w + 24), size.y * 0.32, w, 220); cards.append(r); var on := hover == i
-		var q := clampf((boon_t - i * 0.07) / 0.22, 0.0, 1.0); var big_: float = (1.0 - pow(1.0 - q, 3.0)) * (1.0 + 0.05 * sin(q * PI)) + 0.035 * lift[i]; if q <= 0.0: continue
-		draw_set_transform(r.get_center() * (1.0 - big_), 0.0, Vector2.ONE * big_)   # dealt one after the other
-		soft(r.grow(3), Look.GOLD if on else Color(0.42, 0.4, 0.34)); soft(r, Color(0.17, 0.19, 0.28) if on else Color(0.1, 0.12, 0.18))
-		var x: Dictionary = b.offer[i]; var slot: String = str(x.do[0]).get_slice(".", 0)
-		if b.abil.has(slot): Icons.tile(self, b.hero, slot, r.position + Vector2(w * 0.5, 50), 34)
-		else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Look.GOLD)
-		txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Look.CREAM, 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Look.DIM.lightened(0.2), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Look.GOLD, 0, Look.bold, false)
-	draw_set_transform(Vector2.ZERO); _sides()
+		var r := Rect2(size.x * 0.5 - (n * w + (n - 1) * 24) * 0.5 + i * (w + 24), size.y * 0.32, w, 220); var on := hover == i
+		if b.offer: cards.append(r)
+		var q := clampf((boon_t - i * 0.07) / 0.22, 0.0, 1.0); var big_: float = (1.0 - pow(1.0 - q, 3.0)) * (1.0 + 0.05 * sin(q * PI)) + 0.035 * lift[i]; if q <= 0.0 and b.offer: continue
+		var a := 1.0
+		if gone > 0.0:   # the one I took comes forward, the others fall away
+			on = dealt[i].name == took; a = 1.0 - (smoothstep(0.45, 1.0, gone) if on else smoothstep(0.0, 0.5, gone)); big_ = 1.0 + 0.12 * sqrt(gone) if on else 1.0 - 0.15 * gone
+			if a <= 0.01: continue
+		draw_set_transform(r.get_center() * (1.0 - big_), 0.0, Vector2.ONE * big_); _boon_card(dealt[i], r, i, on, a)   # dealt one after the other
+	draw_set_transform(Vector2.ZERO)
+	if sim.state == Sim.BOON: _sides()
+func _boon_card(x: Dictionary, r: Rect2, i: int, on: bool, a: float) -> void:
+	var b := sim.bodies[me]; var w := r.size.x; var slot: String = str(x.do[0]).get_slice(".", 0)
+	soft(r.grow(3), Color(Look.GOLD if on else Color(0.42, 0.4, 0.34), a)); soft(r, Color(Color(0.17, 0.19, 0.28) if on else Color(0.1, 0.12, 0.18), a))
+	if b.abil.has(slot): Icons.tile(self, b.hero, slot, r.position + Vector2(w * 0.5, 50), 34, true, a)
+	else: Icons.draw(self, "hyacinthus", "f", r.position + Vector2(w * 0.5, 52), 27, Color(Look.GOLD, a))
+	txt(r.position + Vector2(w * 0.5, 116), x.name, 25, Color(Look.CREAM, a), 0, Look.bold, false); para(r.position + Vector2(18, 146), x.text, 19, Color(Look.DIM.lightened(0.2), a), w - 36, true); txt(r.position + Vector2(w * 0.5, 206), str(i + 1), 17, Color(Look.GOLD, a), 0, Look.bold, false)
+
 func _sides() -> void:   # who stands with you and who against you, while there is time to look
 	var mid := Vector2(size.x * 0.5, size.y * 0.655); var q := clampf((boon_t - 0.25) / 0.35, 0.0, 1.0); var off := pow(1.0 - q, 3.0) * 160.0
 	if q <= 0.0: return

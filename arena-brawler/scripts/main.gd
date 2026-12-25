@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.85.0"
+const VERSION := "0.86.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -445,7 +445,7 @@ func _change() -> void:
 func resume() -> void: paused = false; get_tree().paused = false; show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 func finish() -> void:
-	over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
+	curtain(); over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
 	var won: bool = sim.score[sim.bodies[me].team] > sim.score[1 - sim.bodies[me].team]; Sfx.ui("win" if won else "lose"); Music.play("title")
 	var c := blank(DUSK); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
 	var head := column(0); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 14; c.add_child(head)

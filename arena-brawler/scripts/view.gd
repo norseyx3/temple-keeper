@@ -343,10 +343,12 @@ func hear(events: Array) -> void:
 					if sees(b): Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1, 0.82, 0.35)); Fx.beam(self, v3(b.pos, 3.0), v3(b.pos, 0.6), Color(1, 0.82, 0.35), 0.3, 0.35); Fx.burst(self, v3(b.pos, 1.0), Color(1, 0.86, 0.45), 14, 4.0, 0.12)
 					if hud: hud.notice("%s claimed a side altar" % ("You" if e[2] == me else b.name), team_col(b.team))
 			"mark": if hud and kin(sim.bodies[e[1]].team): hud.called(sim.bodies[e[1]], e[2], e[3])
-			"round": _clear(); arrivals = true; if hud: hud.round_start(e[1])
+			"round":
+				_clear(); arrivals = true; last_ms = -99999; if me >= 0: focus = v3(sim.bodies[me].pos)   # out of the dark at your own side, not in a rush across the arena
+				if hud: hud.round_start(e[1])
 			"count":
 				if arrivals: arrivals = false; sweep = 1.0 if e[1] >= 3 and sim.round_n <= 1 and not sim.practice else 0.0; for f in men: _arrive(f, 0.85 if sweep > 0.0 and me >= 0 else 0.0)   # you come in when the look at the arena has found you
-				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else str(e[1]), 0.7)
+				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else ("Round %d" % sim.round_n if e[1] == 3 and not sim.practice else str(e[1])), 0.7 if e[1] < 3 else 0.95)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":

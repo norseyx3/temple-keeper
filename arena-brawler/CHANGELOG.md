@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.86.0 (2026-12-25 03:22 UTC): Between rounds
+- Rounds flow into each other. A round ends with a short fade, and the next one opens at your own side, instead of a hard cut and a camera racing across the arena. The victory page opens the same way.
+- The boon you take comes forward for a moment while the others fall away, and the dark behind the boons fades in and out.
+- The count now says which round it is: Round 2, 2, 1, Fight. Before, the number covered the name of the round at once.
+
 ## v0.85.0 (2026-12-25 03:14 UTC): Nowhere to hide
 - Nobody hides behind the ability bar. It turns see-through while a champion in sight stands behind it, and comes back as soon as they leave or your cursor is on it.
 - The fight sits a little higher on the screen, clear of the bar.

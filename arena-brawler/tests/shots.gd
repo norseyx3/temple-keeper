@@ -30,6 +30,19 @@ func _ready() -> void:
 					while Time.get_ticks_msec() < till: await get_tree().process_frame
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
 				strip.save_png("%s/%02d_last.png" % [out, i]); i += 1; continue
+			"between":   # between:hero[:plain] : from the end of one round into the next, twelve moments (plain: no boons)
+				Settings.map = "olympus"; fight(a[1]); await run(3.0); var s: Sim = main.sim; s.use_boons = a.size() < 3; var b: Body = s.bodies[0]; var strip := Image.create(1920, 1440, false, Image.FORMAT_RGB8)
+				for o in s.bodies: if o.team != b.team and o.alive: s.hurt(o, 9999.0, b)
+				for k in 12:
+					match k:
+						0: await play(func(): return s.state == Sim.OVER and s.clock < 1.0)
+						1: await play(func(): return s.clock < 0.12 or s.state != Sim.OVER)
+						2: await play(func(): return s.state != Sim.OVER)
+						6: if s.state == Sim.BOON: main.choose(1); await play(func(): return false, 0.06)
+						9: await play(func(): return s.state == Sim.READY and s.clock < 2.9, 3.0)
+						_: await play(func(): return false, 0.14 if k < 9 else 0.5)
+					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(640, 360); strip.blit_rect(im, Rect2i(0, 0, 640, 360), Vector2i((k % 3) * 640, k / 3 * 360))
+				strip.save_png("%s/%02d_between.png" % [out, i]); i += 1; continue
 			"topple":   # topple:hero : struck from in front, the side and behind, six moments
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.visible = false; main.brains.clear(); main.view.fog.visible = false; var b: Body = s.bodies[0]; var q := s.bodies.filter(func(x): return x.team == 1); var strip := Image.create(1600, 1350, false, Image.FORMAT_RGB8)
 				for k in 3: q[k].pos = b.pos + Vector2(3.0, (k - 1) * 3.4); q[k].was = q[k].pos; q[k].face = [Vector2.LEFT, Vector2.UP, Vector2.RIGHT][k]
@@ -299,6 +312,13 @@ func fight(h: String) -> void:
 	main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true)
 func wait(n: int) -> void: for k in n: await get_tree().process_frame
 func skip(n: int) -> void: RenderingServer.render_loop_enabled = false; await wait(n); RenderingServer.render_loop_enabled = true; await wait(3)   # time goes by without a picture of it
+func play(till: Callable, most := 8.0) -> void:   # the match and its picture in step, one tick a frame
+	main.set_physics_process(false); main.set_process(false); var n := int(most * 60)
+	while n > 0 and not till.call():
+		n -= 1
+		for b in main.brains: b.tick(Sim.DT)
+		main.sim.step(); main.view.cursor = main.sim.bodies[0].cmd.aim; main.view.hear(main.sim.ev); main.sim.ev.clear(); RenderingServer.render_loop_enabled = n % 6 == 0; await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true; await get_tree().process_frame
 func run(secs: float) -> void:   # play on without drawing each frame
 	main.set_physics_process(false); RenderingServer.render_loop_enabled = false
 	for k in int(secs * 60):
