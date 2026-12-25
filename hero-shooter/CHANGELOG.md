@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.64.0 (2026-12-25 00:20 UTC): Cut From the Same Stone
+- The low walls you hide behind belong to their map now, each cut from the stone of the place with its own carved band: a Greek key, lotus, stepped frets, knotwork on timber, clouds. They were the same white chest with a wooden lid everywhere.
+- The bowl on every altar holds charred coals with the fire showing between them.
+- The four coloured roads out of the attackers' gate on the Black Road are worn paving now, where they were flat strips.
+
 ## v0.63.0 (2026-12-25 00:13 UTC): Red Is for Foes
 - Red means a foe. The beams, pillar bases and lintels of the Xibalba maps are dark jade now, and the pillars on the moon are pale stone with gold rings and blue roofs. Both were red before and swallowed the red outlines.
 - Hou Yi's great bow is held low and flat, so it no longer crosses the middle of your view.

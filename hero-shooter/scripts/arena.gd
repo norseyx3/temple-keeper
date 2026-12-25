@@ -629,9 +629,22 @@ uniform vec4 col : source_color; varying vec3 w; void vertex(){ w = (MODEL_MATRI
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
 void fragment(){ vec2 p = w.xz * 0.16; float a = n(p + vec2(TIME * 0.10, TIME * 0.05)); float b = n(p * 2.3 - vec2(TIME * 0.07, a)); float v = smoothstep(0.25, 0.95, a * 0.6 + b * 0.5); ALBEDO = mix(col.rgb * 0.10, col.rgb * 1.25, v * v); }"   # a slow glow under the dark
+const COVER := {   # sides and their colour, top and its colour, frieze and its colour
+	"olympus": ["marble_plain", Color(0.88, 0.87, 0.86), "marble_floor", Color(0.78, 0.77, 0.80), "band_greek", Color(0.80, 0.76, 0.70)],
+	"asphodel": ["marble_plain", Color(0.74, 0.70, 0.84), "violet_floor", Color(0.82, 0.80, 0.90), "band_greek", Color(0.60, 0.54, 0.76)],
+	"egypt": ["sandstone_plain", Color(0.92, 0.90, 0.84), "sandstone_floor", Color(0.80, 0.78, 0.74), "band_lotus", Color(0.52, 0.74, 0.72)],
+	"xibalba": ["marble_plain", Color(0.60, 0.74, 0.74), "flagstone", Color(0.66, 0.78, 0.78), "band_maya", Color(0.50, 0.72, 0.66)],
+	"jungle": ["sandstone_plain", Color(0.82, 0.90, 0.88), "flagstone_mossy", Color(0.86, 0.88, 0.80), "band_maya", Color(0.74, 0.76, 0.62)],
+	"norse": ["planks", Color(0.74, 0.72, 0.74), "planks", Color(0.86, 0.80, 0.76), "band_norse", Color(0.62, 0.70, 0.78)],
+	"moon": ["marble_plain", Color(0.72, 0.76, 0.94), "marble_floor", Color(0.62, 0.68, 0.92), "band_cloud", Color(0.60, 0.68, 0.96)],
+}
 func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if n.begins_with("deep"): var d := ShaderMaterial.new(); d.shader = Fx._shader("deep", DEEP); d.set_shader_parameter("col", info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]); return d
 	if n.begins_with("rim"): var e := StandardMaterial3D.new(); var rc: Color = info.get("deep", [Color(0.85, 0.42, 0.12), Color(0.8, 0.07, 0.1)])[int(n.right(1))]; e.albedo_color = rc.lerp(Color(0.8, 0.78, 0.74), 0.2); e.emission_enabled = true; e.emission = rc; e.emission_energy_multiplier = 0.32; e.roughness = 0.6; return e   # the lip of a chasm glows, so you know where not to step
+	if n.begins_with("cover"):   # what you hide behind is cut from the stone of the place, with its own frieze
+		var c_: Array = COVER.get(look, COVER.olympus); var up := n == "cover_top"
+		if up: return Surface.mat(c_[2], c_[3], {"depth": 0.8, "quiet": 0.35 if Settings.calm else 0.0})
+		return Surface.mat(c_[0], c_[1], {"band": c_[4], "band_top": LEVEL["b" if n == "cover_low" else "B"] - 0.27, "band_tall": 0.46, "band_tint": c_[5]})
 	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", HALL), "hall_floor": mat("room_treasury", Color(0.52, 0.44, 0.42)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
 	var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 	if n.begins_with("water"):
@@ -720,7 +733,7 @@ func _mesh() -> void:
 				var w := q.map(func(x): return x + Vector3.UP * 0.25)
 				add.call("water%d" % (ward(c, r) if info.has("rivers") else (0 if _early(c) else 1)) if info.has("rivers") or info.has("flows") else "water", w, uv, n, 1.0, false, false)
 			else:
-				var top := top_tex(c, r) if ch == "#" else ("room_door" if ch in ["b", "B"] else floor_tex(c, r)); var side := side_tex(c, r) if not ch in ["b", "B"] else "gate_marble"
+				var top := top_tex(c, r) if ch == "#" else ("cover_top" if ch in ["b", "B"] else floor_tex(c, r)); var side := side_tex(c, r) if not ch in ["b", "B"] else ("cover_low" if ch == "b" else "cover_high")
 				add.call("", q, uv, n, 1.0)   # what you stand on and run into stays a plain box
 				# sides wherever a neighbour is lower
 				var nb := [[Vector2i(0, -1), 1, 0, 2, 3, Vector3(0, 0, -1)], [Vector2i(1, 0), 2, 1, 3, 0, Vector3(1, 0, 0)], [Vector2i(0, 1), 3, 2, 0, 1, Vector3(0, 0, 1)], [Vector2i(-1, 0), 0, 3, 1, 2, Vector3(-1, 0, 0)]]
@@ -1003,7 +1016,12 @@ func _under(r0: RandomNumberGenerator) -> void:   # the lords' pyramid at the fa
 	var road := [Color(0.9, 0.88, 0.82), Color(0.75, 0.62, 0.2), Color(0.09, 0.08, 0.1), Color(0.6, 0.12, 0.12)]   # white, yellow, black, red: the black one is the way
 	for k in 4:
 		var x: float = pos(info.roads[0][k], 0).x; var long := 6.0 if k != 2 else 9.0
-		var strip := Fx.block(Vector3(1.7, 0.05, long), road[k].lerp(Color(0.4, 0.38, 0.42), 0.35), Vector3(x, 0.03, pos(0, info.roads[1]).z - long * 0.5)); add_child(strip)
+		var z0: float = pos(0, info.roads[1]).z; var hue: Color = road[k].lerp(Color(0.5, 0.48, 0.5), 0.25)
+		for i in int(long / 0.92):   # coloured paving, whole by the gate and broken where the road goes on
+			for s_ in [-1, 1]:
+				var worn := i * 0.92 / long
+				if r0.randf() < (worn - 0.45) * 1.1: continue
+				_solid(Round.box(Vector3(0.84 - r0.randf() * 0.1, 0.09, 0.86 - r0.randf() * 0.12), 0.04), "gate_marble", Vector3(x + s_ * 0.44, 0.015 - worn * 0.02, z0 - 0.5 - i * 0.92 - r0.randf() * 0.05), hue.darkened(r0.randf() * 0.22)).rotation.y = (r0.randf() - 0.5) * (0.04 + worn * 0.16)
 	_houses()
 	if info.has("hall"): _great_house()
 	var torches := 0; var last := Vector2i(-9, -9)

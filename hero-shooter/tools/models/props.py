@@ -32,7 +32,11 @@ def altar(s):
     drum=tube((0,10,0),(-6,-5,0,5,6),(8.2,7.2,6.2,7.2,8.4),(8.2,7.2,6.2,7.2,8.4),.4,wave=None);fl=union([limb((math.sin(a)*7.6,5.4,math.cos(a)*7.6),(math.sin(a)*7.6,14.6,math.cos(a)*7.6),.75,.75) for a in ang(16)],0)
     s.add("root","drum",cut(drum,fl,.3),STONE,"stone",cell=.36)
     s.add("root","bowl",cut(tube((0,17.2,0),(-1.6,0,1.6),(6.,9.2,10.2),(6.,9.2,10.2),.4),ball((0,20.4,0),(8.8,3.,8.8)),.3),GOLD,"metal",cell=.36,to=(180,116,60),fade=.7)
-    s.add("root","ring",ring((0,5.0,0),8.3,.6),GOLD,"metal",cell=.3);s.add("root","coals",rough(ball((0,17.8,0),(8.,1.2,8.)),.5,1.3),(255,170,90),"glow",cell=.45)
+    s.add("root","ring",ring((0,5.0,0),8.3,.6),GOLD,"metal",cell=.3);s.add("root","embers",disc((0,17.7,0),8.3,.5),(255,150,64),"glow",cell=.6)
+    R=np.random.RandomState(3);C=[]   # charred lumps, with the fire showing between them
+    for i in range(38):
+        r=7.4*math.sqrt((i+.5)/38);a=i*2.4;C.append(spun(ball((r*math.sin(a)*1.,18.3+R.uniform(0,.9)+(1-r/7.4)*.9,r*math.cos(a)),(R.uniform(.95,1.45),R.uniform(.7,1.05),R.uniform(.8,1.2))),0))
+    s.add("root","coals",rough(union(C,.0),.22,.8),(74,58,60),"stone",cell=.26,to=(150,74,46),fade=.35)
 def skull_(s,k=1.,at=(0,0,0),turn=0.):
     f=lambda sh:moved(spun(stretched(sh,(k,k,k)),turn),at)
     head=union([ball((0,2.4,.6),(7.2,6.4,7.6)),box((0,-2.6,-2.6),(4.6,3.2,4.2),1.6),pair(ball((5.,-1.2,-3.4),(2.2,1.6,2.6)))],1.8)
