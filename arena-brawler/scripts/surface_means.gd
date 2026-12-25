@@ -50,7 +50,7 @@ const ALL := {
 	"violet_wall": Color(0.369, 0.354, 0.449),
 	"water_lines": Color(0.263, 0.263, 0.263),
 	"ground_duat": Color(0.626, 0.505, 0.395),
-	"ground_snow": Color(0.646, 0.690, 0.746),
+	"ground_snow": Color(0.662, 0.710, 0.771),
 	"emblem_duat": Color(0.490, 0.481, 0.397),
 	"emblem_yggdrasil": Color(0.501, 0.499, 0.509),
 }

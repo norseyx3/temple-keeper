@@ -339,6 +339,7 @@ Wall tops, trim, columns and stands are `marble_plain`, tinted for each arena, a
 | File | What it is | Size |
 |---|---|---|
 | `logo.png` | Shown in place of the word "Hubris". That name is only Claude's working title. | Any shape; it is fitted into 420x130. 105x32 at 4 times its size fits well. |
+| `arena_<name>.png` | The picture of an arena on the page where you choose one. `tools/cards.sh` takes them all again. | 640x360 |
 | `title_bg.png` | Behind the title, in place of the fight between bots. Keep the left third calm, because the buttons sit there. | 480x270 |
 | `panel.png` | Panels and popups | 24x24 |
 | `button.png` | Every button. If you draw only this one, it is used for all states. | 24x16 |
@@ -420,7 +421,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 
 ## Music
 
-`art/music/<name>.ogg`. Loops forever, so the end must run into the start. Stereo. `title.ogg` plays in menus; `olympus.ogg`, `xibalba.ogg` and `asphodel.ogg` in the arena of that name (Kunlun borrows `asphodel.ogg`); `overtime.ogg` when the arena closes in, so make that one fast.
+`art/music/<name>.ogg`. Loops forever, so the end must run into the start. Stereo. `title.ogg` plays in menus; `olympus.ogg`, `xibalba.ogg`, `asphodel.ogg`, `kunlun.ogg`, `duat.ogg` and `yggdrasil.ogg` in the arena of that name (the last three are written out in `tools/music.py`); `overtime.ogg` when the arena closes in, so make that one fast.
 
 ## Style
 

@@ -20,7 +20,7 @@ def ground_duat(rng):   # great slabs of a temple floor, with sand blown over th
 def ground_snow(rng):   # trodden snow over old boards: soft hollows, blue where it is deep
     r = slabs8((0, 0, 8, 1), (0, 1, 8, 1), (0, 2, 8, 1), (0, 3, 8, 1), (0, 4, 8, 1), (0, 5, 8, 1), (0, 6, 8, 1), (0, 7, 8, 1))
     s = stone(rng, slabs(rng, N, N, r, 5, 3), PINE, gap=3, bevel=6, deep=5, vary=0.06, facet=140, cut=0.3, base=0.50, ncrack=0, calm=60)
-    h = noise(rng, N, N, 260) + 0.4 * noise(rng, N, N, 100); on = 0.12 + 0.88 * smooth(-1.75, -0.75, h); high = noise(rng, N, N, 130) * 7 + noise(rng, N, N, 48) * 2.2
+    h = noise(rng, N, N, 260) + 0.4 * noise(rng, N, N, 100); on = 0.5 + 0.5 * smooth(-1.9, -0.7, h); high = noise(rng, N, N, 130) * 7 + noise(rng, N, N, 48) * 2.2
     c = ramp(SNOW, 0.60 + light(high, 0.5) * 0.34 + noise(rng, N, N, 210) * 0.05); edge = np.clip(blur(on, 7) - on, 0, 1)
     s.col = mix(s.col * (1 - 0.5 * edge)[..., None], c, on); s.height = s.height * (1 - on) + (high + 8) * on; return s
 def eye(d, s):   # the eye of Horus, as one drawing

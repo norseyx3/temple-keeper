@@ -13,6 +13,7 @@ func _ready() -> void:
 			"how": main.how(); await wait(16)
 			"options": main.options(main.title); await wait(16)
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
+			"arenas": main.backdrop(); main.arena_page("duat", func(m): pass); await wait(30)
 			"art": main.your_art()
 			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained
 				Settings.map = "olympus"; main.begin(a[1], true); await run(0.5); main.set_physics_process(false); var s: Sim = main.sim
@@ -180,6 +181,12 @@ func _ready() -> void:
 				Settings.map = a[1]; Settings.boons = false; main.begin("thor", true); await wait(2); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; main.set_physics_process(false); main.sim.state = Sim.FIGHT; main.sim.orb.hp = 60.0
 				for x in main.sim.altars: x.t = 0.0
 				main.sim.altars[0].by = 0; main.sim.altars[0].k = 0.6; var cam: Camera3D = main.view.cam; cam.position = Vector3(0, 55, 26); cam.look_at(Vector3(0, 0, 1.5)); cam.fov = 45.0; await skip(60)
+			"card":   # card:map : the picture of an arena for the page where you choose one (tools/cards.sh)
+				main.leave(); if main.page: main.page.visible = false
+				main.set_physics_process(false); var s := Sim.new(a[1]); s.add("thor", 0); s.add("loki", 1); s.begin(); s.state = Sim.FIGHT; main.sim = s; var v := View.new(); main.view = v; main.add_child(v); v.setup(s, -1); v.still = true
+				for x in s.altars: x.t = 0.0
+				v.cam.position = Vector3(-5, 36, 32); v.cam.look_at(Vector3(0, 0, 0.5)); v.cam.fov = 42.0; await wait(14); for f in v.men: f.visible = false
+				await wait(2)
 			"start":   # start:map:hero : what a player sees as the count runs
 				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin(a[2]); await wait(3); main.set_physics_process(false); main.sim.state = Sim.READY; main.view.sweep = 0.0; main.view._camera(0.0, true); await skip(75)
 			"altar":   # altar:map:hero : somebody claiming a side altar

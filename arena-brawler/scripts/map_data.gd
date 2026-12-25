@@ -7,7 +7,7 @@ extends RefCounted
 ## (bottom left, top right) with two doors, and a wall stands before each door so nobody sees out of one room to the other.
 const T := 2.35
 const ALL := {
-	"olympus": {"name": "Steps of Olympus", "theme": "olympus", "music": "olympus", "map": [
+	"olympus": {"name": "Steps of Olympus", "theme": "olympus", "music": "olympus", "about": "Wide open sides, and four columns round the orb to fight between.", "map": [
 		"        .......#..222",
 		"    ...........#..222",
 		"  ....*..........#222",
@@ -23,7 +23,7 @@ const ALL := {
 		"111#..........*....  ",
 		"111..#...........    ",
 		"111..#.......        "]},
-	"xibalba": {"name": "Ball Court of Xibalba", "theme": "xibalba", "music": "xibalba", "map": [
+	"xibalba": {"name": "Ball Court of Xibalba", "theme": "xibalba", "music": "xibalba", "about": "A long court between two walls. Longer sight than anywhere else.", "map": [
 		"    ....#####..#..222",
 		" ..............#..222",
 		"......*...+......#222",
@@ -39,7 +39,7 @@ const ALL := {
 		"111#......+...*......",
 		"111..#.............. ",
 		"111..#..#####....    "]},
-	"asphodel": {"name": "Asphodel Ford", "theme": "asphodel", "music": "asphodel", "map": [
+	"asphodel": {"name": "Asphodel Ford", "theme": "asphodel", "music": "asphodel", "about": "Two rivers cut it in half. Shots cross them, feet do not.", "map": [
 		"        .......#..222",
 		"    ...........#..222",
 		"  ....*......+...#222",
@@ -55,7 +55,7 @@ const ALL := {
 		"111#...+......*....  ",
 		"111..#...........    ",
 		"111..#.......        "]},
-	"kunlun": {"name": "Gardens of Kunlun", "theme": "kunlun", "music": "asphodel", "map": [
+	"kunlun": {"name": "Gardens of Kunlun", "theme": "kunlun", "music": "kunlun", "about": "Ponds at the corners of the middle, and healing far out at both ends.", "map": [
 		"        .......#..222",
 		"    ....,+,....#..222",
 		"  ....*.....o....#222",
@@ -71,7 +71,7 @@ const ALL := {
 		"111#....o.....*....  ",
 		"111..#....,+,....    ",
 		"111..#.......        "]},
-	"duat": {"name": "Pillars of the Duat", "theme": "duat", "music": "xibalba", "map": [
+	"duat": {"name": "Pillars of the Duat", "theme": "duat", "music": "duat", "about": "Sixteen columns. There is always one to step behind.", "map": [
 		"        .......#..222",
 		"    ...........#..222",
 		"  ....*....+.....#222",
@@ -87,7 +87,7 @@ const ALL := {
 		"111#.....+....*....  ",
 		"111..#...........    ",
 		"111..#.......        "]},
-	"yggdrasil": {"name": "Roots of Yggdrasil", "theme": "yggdrasil", "music": "olympus", "map": [
+	"yggdrasil": {"name": "Roots of Yggdrasil", "theme": "yggdrasil", "music": "yggdrasil", "about": "Short walls and crooked ponds. No straight way to anywhere.", "map": [
 		"        .......#..222",
 		"    ...........#..222",
 		"  ....*...#......#222",

@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.107.0"
+const VERSION := "0.108.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -178,8 +178,10 @@ func lobby() -> void:   # who is on which side
 	for role in Heroes.ROLES: for h in Heroes.by_name(): if Heroes.DATA[h].role == role:
 		var b := _tile(h, 62); b.pressed.connect(func(): Settings.hero = h; pick = h; Settings.save(); net.ask(i.team, h)); Look.style(b, i.hero == h); pics.add_child(b); b.disabled = i.hero != h and not net.fits(mine, i.team, h); if b.disabled: b.modulate = Color(1, 1, 1, 0.35)
 	var ru := row(12); all.add_child(ru)
-	var maps := [["Any arena", ""]]; for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
-	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", maps], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Friends share sight", true]]]]:
+	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", []], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Friends share sight", true]]]]:
+		if x[0] == "map":
+			var named: String = MapData.ALL[u.map].name if u.map in MapData.ALL else "Any arena"
+			ru.add_child(Look.button(named, func(): arena_page(u.map, func(m): net.set_rule("map", m); lobby()), 19, 210) if hosting else Look.label(named, 19, Look.DIM)); continue
 		var at := 0; for k in x[1].size(): if x[1][k][1] == u[x[0]]: at = k
 		if hosting: ru.add_child(Look.button(x[1][at][0], func(): net.set_rule(x[0], x[1][(at + 1) % x[1].size()][1]), 19, 130))
 		else: ru.add_child(Look.label(x[1][at][0], 19, Look.DIM))
@@ -222,9 +224,7 @@ func select() -> void:
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130))
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
-	var maps := [["Any arena", ""]]
-	for m in MapData.ALL: maps.append([MapData.ALL[m].name, m])
-	foot.add_child(turner(maps, "map")); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
+	foot.add_child(Look.button(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena", func(): arena_page(Settings.map, func(m): Settings.map = m; Settings.save(); select()), 19, 210)); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.chief(Look.button("Fight", func(): Settings.save(); go(pick), 28, 220))); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
@@ -281,6 +281,16 @@ func ease_off(dt: float) -> void:   # a computer that can't keep up in a match g
 	if not Settings.fine or Settings.eased or sim == null or sim.state != Sim.FIGHT or OS.has_environment("HUBRIS_TEST"): slow_t = 0.0; return
 	slow_t = slow_t + dt if Engine.get_frames_per_second() < 40.0 else maxf(0.0, slow_t - dt)
 	if slow_t > 6.0: Settings.fine = false; Settings.eased = true; Settings.save(); Settings.picture(); hud.notice("Simpler picture now, for a smoother fight. Fine picture is in Options.", Look.CREAM)
+
+func arena_page(now: String, chosen: Callable) -> void:   # a picture of each arena; a click takes it
+	var c := blank(DUSK); c.set_meta("back", chosen.bind(now)); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); var head := row(20); v.add_child(head); var t := Look.label("Choose the arena", 38, Look.GOLD, Look.title_font); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(t)
+	var any := Look.button("Any arena", func(): chosen.call(""), 21, 190); Look.style(any, now == ""); any.size_flags_vertical = Control.SIZE_SHRINK_CENTER; head.add_child(any); if now == "": first_focus(any)
+	var grid := GridContainer.new(); grid.columns = 3; grid.add_theme_constant_override("h_separation", 16); grid.add_theme_constant_override("v_separation", 16); v.add_child(grid)
+	for m in MapData.ALL:
+		var d: Dictionary = MapData.ALL[m]; var b := Look.button("", func(): chosen.call(m), 19, 420); b.custom_minimum_size.y = 322; Look.style(b, now == m); grid.add_child(b); b.name = "arena_" + m; if now == m: first_focus(b)
+		var pic := TextureRect.new(); pic.texture = Art.tex("ui", "arena_" + m); pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; pic.position = Vector2(8, 8); pic.size = Vector2(404, 227); b.add_child(pic)
+		var words := column(2); words.mouse_filter = Control.MOUSE_FILTER_IGNORE; words.position = Vector2(16, 242); b.add_child(words); words.add_child(Look.label(d.name, 21, Look.CREAM, Look.bold)); var l := Look.label(d.about, 16, Color(0.8, 0.8, 0.76)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 388; words.add_child(l)
+	show_page(c)
 
 func rune_page(back: Callable) -> void:   # three rows, one rune from each
 	var c := blank(DUSK); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); v.add_child(Look.label("Runes", 38, Look.GOLD, Look.title_font))
@@ -426,6 +436,7 @@ func _input(e: InputEvent) -> void:
 		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.apply(); Settings.save()
 		if e.physical_keycode == KEY_ESCAPE: esc()
 	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START: esc()
+	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B and (hud == null or paused): _back()
 	if range_ and hud and not paused and e.is_action_pressed("score"):
 		get_viewport().set_input_as_handled()
 		if picking(): esc()
@@ -456,7 +467,13 @@ func _input(e: InputEvent) -> void:
 
 func playing() -> bool: return sim != null and hud != null and page == null and not paused
 
+func _back() -> bool:   # Esc or B on a menu page: whatever its way out is
+	if page == null or not is_instance_valid(page) or not page.visible: return false
+	if page.has_meta("back"): (page.get_meta("back") as Callable).call(); return true
+	for b: Button in page.find_children("*", "Button", true, false): if b.text in ["Back", "Done"] and not b.disabled: b.pressed.emit(); return true
+	return false
 func esc() -> void:
+	if not picking() and _back(): return
 	if sim == null or hud == null or over: return
 	if picking(): show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; return
 	if paused: resume(); return

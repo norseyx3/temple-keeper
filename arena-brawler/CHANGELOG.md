@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.108.0 (2026-12-25 15:23 UTC): Pick your ground
+- Choosing an arena opens a page with a picture and a line about each, instead of a button that stepped through seven names. The host's lobby uses it too.
+- The Duat, Yggdrasil and Kunlun have music of their own: harp, oud and reed flute on the river; fiddle, horn and big drums in the snow; zither, bamboo flute and a gong in the garden. Made by code and only measured, so tell Claude how it sounds.
+- Esc, or B on a pad, goes back one page in every menu.
+- The snow of Yggdrasil is calmer, so champions stand out better on it.
+
 ## v0.107.0 (2026-12-25 15:00 UTC): Two new homes
 - A fifth arena, Pillars of the Duat: a hall of painted papyrus columns on the river of the dead, with cats and jars on the walls. Plenty of cover, no long lines.
 - A sixth arena, Roots of Yggdrasil: snow, icicles, ravens on the walls and carved timber walls. More open in the middle, with ponds that cut the short way.

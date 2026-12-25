@@ -12,7 +12,7 @@ func _ready() -> void:
 	await press("Q"); await tap(KEY_Z); check("Q became Z", Settings.key_name("q") == "Z"); await press("Reset keys"); check("keys reset", Settings.key_name("q") == "Q"); await press("Done")
 	await press("Play"); check("champion select", button("Fight") != null)
 	await press_at(main.page.find_child("pick_raijin", true, false)); check("picked Raijin", main.pick == "raijin")
-	await press("Any arena" if button("Any arena") else MapData.ALL.olympus.name); Settings.map = "olympus"
+	await press(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena"); check("arena page", main.page.find_child("arena_duat", true, false) != null); await tap(KEY_ESCAPE); check("Esc goes back", button("Fight") != null); await press(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena"); await press_at(main.page.find_child("arena_olympus", true, false)); check("picked an arena", Settings.map == "olympus" and button("Steps of Olympus") != null)
 	await press("2v2"); check("2v2", Settings.size == 2); await press("Fierce"); await press("Fight"); await wait(10)
 	var s: Sim = main.sim; check("match began", main.hud != null and s.bodies.size() == 4)
 	check("boons offered", s.state == Sim.BOON); await click_at(main.hud.cards[1].get_center()); check("a click takes a boon", s.bodies[0].boons.size() == 1)
@@ -61,7 +61,7 @@ func friends() -> void:
 	await press("Host a game"); check("lobby", button("Start the match") != null)
 	await press_at(main.page.find_child("pick_wukong", true, false)); check("picked Wukong", main.net.people[1].hero == "wukong")
 	await press("Join this side"); check("changed side", main.net.people[1].team == 1); await press("3v3"); check("size turns", main.net.rules.size == 1); await press("1v1"); check("2v2", main.net.rules.size == 2)
-	await press("Fair bots"); await press("Any arena"); await shot("lobby"); await press("Start the match"); await wait(5); var s: Sim = main.sim
+	await press("Fair bots"); await press("Any arena"); await press_at(main.page.find_child("arena_yggdrasil", true, false)); check("picked an arena", main.net.rules.map == "yggdrasil" and button("Roots of Yggdrasil") != null); await shot("lobby"); await press("Start the match"); await wait(5); var s: Sim = main.sim
 	check("match began", main.hud != null and s.bodies.size() == 4 and s.bodies[main.me].hero == "wukong" and s.bodies[main.me].team == 1)
 	await click_at(main.hud.cards[0].get_center()); check("a click takes a boon", s.bodies[main.me].boons.size() == 1)
 	for i in 900:
