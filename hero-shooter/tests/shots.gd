@@ -243,7 +243,7 @@ func _ready() -> void:
 						else: await run(1.0, ""); by.cmd.aim_at = mf.me.head_pos() + fw3.cross(Vector3.UP) * -1.0; var v3: Vector3 = by.cmd.aim_at - by.muzzle(); by.cmd.yaw = atan2(-v3.x, -v3.z); by.cmd.fire = true; await run(0.72 if a[r] == "atalanta" else 0.03, ""); by.cmd.fire = false
 						for ii in 3:
 							for z in 3: await get_tree().physics_frame
-							await RenderingServer.frame_post_draw; var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9 = i9.get_region(Rect2i(400, 225, 800, 450)); i9.resize(320, 180); sf.blit_rect(i9, Rect2i(0, 0, 320, 180), Vector2i((side3 * 3 + ii) * 320, (r - 1) * 180))
+							await RenderingServer.frame_post_draw; var i9 := get_viewport().get_texture().get_image(); i9.convert(Image.FORMAT_RGB8); i9 = i9.get_region(Rect2i(i9.get_width() / 4, i9.get_height() / 4, i9.get_width() / 2, i9.get_height() / 2)); i9.resize(320, 180); sf.blit_rect(i9, Rect2i(0, 0, 320, 180), Vector2i((side3 * 3 + ii) * 320, (r - 1) * 180))
 				sf.save_png("%s/%02d_flight_strip.png" % [out, i])
 			"hits":   # hits:hero:metres:step : the same, with a foe in front of you
 				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var sh := Image.create(1440, 810, false, Image.FORMAT_RGB8); var foe_: Fighter = main.m.foes(0)[0]

@@ -21,6 +21,9 @@ static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
 		mats[k] = m
 	return mats[k]
 
+static func wet(c: Color) -> StandardMaterial3D:   # paint, ink and sea: a thing with a shine on it
+	var k := "wet" + c.to_html(); if mats.has(k): return mats[k]
+	var m := StandardMaterial3D.new(); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.22; m.roughness = 0.14; m.metallic_specular = 0.95; m.rim_enabled = true; m.rim = 0.7; m.rim_tint = 0.4; mats[k] = m; return m
 static func plain(c: Color) -> StandardMaterial3D:
 	var k := ["p", c]
 	if not mats.has(k):
@@ -189,6 +192,14 @@ static func shot(look: String) -> Node3D:
 			n.add_child(block(Vector3.ONE * 0.26, c, Vector3.ZERO, true)); n.add_child(block(Vector3.ONE * 0.16, c.lightened(0.4), Vector3(0, 0, 0.26), true)); n.add_child(block(Vector3.ONE * 0.1, c, Vector3(0, 0, 0.46), true))
 	var done := Art.swap(n, "shot_" + look)
 	if look == "bolt": Crackle.fire(n, done.get_child(-1).find_children("*", "MeshInstance3D", true, false), 1.4, false)   # the drawn bolt, not the blocks it stands for
+	if look == "sunball":   # it boils, white in the middle and deep orange at the rim, and the light stands off it in rays
+		var ball: MeshInstance3D
+		for x: MeshInstance3D in done.find_children("*", "MeshInstance3D", true, false):
+			if String(x.name).begins_with("ball"): ball = x
+			else: x.hide()
+		if ball:
+			var g := ShaderMaterial.new(); g.shader = _shader("sun", SUN); var b := ball.get_aabb(); g.set_shader_parameter("wide", maxf(b.size.x, 0.01)); ball.material_override = g
+			var light := corona(1.0, Color(1, 0.66, 0.22)); light.position = b.get_center(); light.material_override.set_shader_parameter("size", b.size.x * 1.25); light.set_meta("corona", true); ball.add_child(light)
 	if look == "moon":   # turned aslant: edge on, as whoever it flies at would see it, a crescent looks like nothing
 		var k := Node3D.new(); k.add_child(done); done.rotation = Vector3(0.0, 0.95, 0.35); return k
 	return done
@@ -322,6 +333,21 @@ static func thin(n: Node, from: float, to: float) -> void:   # see-through when 
 			var m := x.get_active_material(i) as BaseMaterial3D
 			if m: m = m.duplicate(); m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER; m.distance_fade_min_distance = from; m.distance_fade_max_distance = to; x.set_surface_override_material(i, m)
 			if m and x.material_override: x.material_override = m
+const SUN := "shader_type spatial; render_mode unshaded, shadows_disabled, depth_prepass_alpha;
+uniform float wide = 1.0; varying vec3 p; float h1(vec3 q){ return fract(sin(dot(q, vec3(127.1, 311.7, 74.7))) * 43758.5); }
+float soft(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void vertex(){ p = VERTEX / wide; }
+void fragment(){ vec3 q = p * 7.0; float flow = soft(q + vec3(0.0, -TIME * 0.7, TIME * 0.4)); float cell = soft(q * 2.3 + flow * 2.4 - vec3(TIME * 0.5)); float vein = 1.0 - abs(cell * 2.0 - 1.0);
+ float face = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); float heat = face * 0.78 + (flow - 0.5) * 0.42 + pow(vein, 5.0) * 0.20;
+ vec3 c = mix(vec3(0.93, 0.33, 0.05), vec3(1.0, 0.60, 0.13), smoothstep(0.02, 0.34, heat)); c = mix(c, vec3(1.0, 0.82, 0.32), smoothstep(0.34, 0.62, heat)); ALBEDO = mix(c, vec3(1.0, 0.97, 0.80), smoothstep(0.62, 0.92, heat)); ALPHA = mix(0.2, 1.0, smoothstep(1.2, 4.0, length(VERTEX))); }"   # thin where it passes your own eye
+const CORONA := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float size = 3.0;
+void vertex(){ vec4 mid = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float s = size * length(MODEL_MATRIX[0].xyz); vec3 away = normalize(mid.xyz); mid.xy += VERTEX.xy * s; mid.xyz += away * s * 0.2; POSITION = PROJECTION_MATRIX * mid; }
+void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float a = atan(p.y, p.x); float ray = 0.5 + 0.5 * sin(a * 12.0 + TIME * 0.9); ray = mix(ray, 0.5 + 0.5 * sin(a * 7.0 - TIME * 1.3), 0.45);
+ float reach = 0.66 + 0.34 * smoothstep(0.35, 0.95, ray); float soft = pow(clamp(1.0 - d / reach, 0.0, 1.0), 0.8); ALBEDO = mix(col.rgb, vec3(1.0, 0.97, 0.82), smoothstep(0.35, 0.75, soft)); ALPHA = soft * 0.95; }"
+static func corona(size: float, c: Color) -> MeshInstance3D:   # the light that stands round a sun, with rays that turn slowly
+	var mi := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(2, 2); mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.extra_cull_margin = size * 2.0
+	var m := ShaderMaterial.new(); m.shader = _shader("corona", CORONA); m.set_shader_parameter("size", size); m.set_shader_parameter("col", c.lerp(Color(1, 0.72, 0.25), 0.5)); mi.material_override = m; return mi
 static func drop(secs: float, r: float, c: Color) -> Node3D:   # a sun on its way down, so you can see how long is left
 	var n := Node3D.new()
 	if off: return n
@@ -613,8 +639,8 @@ static func _splat(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	var tw := mi.create_tween(); tw.tween_method(func(x): s.set_shader_parameter("open", x), 0.1, 1.0, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); tw.tween_interval(1.6)
 	tw.tween_method(func(x): s.set_shader_parameter("open", x), 1.0, 0.0, 0.9).set_ease(Tween.EASE_IN); tw.tween_callback(mi.queue_free)
 	for i in 9:   # and gouts of it that leap up and fall back
-		var b := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = randf_range(0.09, 0.22); sp.height = sp.radius * 2.6; sp.radial_segments = 10; sp.rings = 5; b.mesh = sp; b.material_override = glow(c); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, b, at)
-		var a := randf() * TAU; var out := Vector3(cos(a), 0, sin(a)) * randf_range(0.4, 0.9) * r; var up := randf_range(1.2, 2.6); var fly := b.create_tween(); fly.tween_method(func(u): b.position = at + out * u + Vector3.UP * up * 4.0 * u * (1.0 - u), 0.0, 1.0, randf_range(0.4, 0.6)); fly.tween_callback(b.queue_free)
+		var b := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = randf_range(0.09, 0.22); sp.height = sp.radius * 2.6; sp.radial_segments = 14; sp.rings = 7; b.mesh = sp; b.material_override = wet(c); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, b, at)
+		var a := randf() * TAU; var out := Vector3(cos(a), 0, sin(a)) * randf_range(0.4, 0.9) * r; var up := randf_range(1.2, 2.6); var fly := b.create_tween(); fly.tween_method(func(u: float) -> void: b.position = at + out * u + Vector3.UP * up * 4.0 * u * (1.0 - u); var go: Vector3 = out + Vector3.UP * up * 4.0 * (1.0 - 2.0 * u); b.quaternion = Quaternion(Vector3.UP, go.normalized()); b.scale = Vector3(1, 1.0 + go.length() * 0.07, 1) * lerpf(1.0, 0.55, u), 0.0, 1.0, randf_range(0.4, 0.6)); fly.tween_callback(b.queue_free)
 static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
 	var hands := Projectile.view

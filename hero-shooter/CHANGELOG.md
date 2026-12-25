@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.113.0 (2026-12-25 16:32 UTC): Real Suns
+- Hou Yi's falling suns and the sun Khepri rolls boil and shine, white in the middle and deep orange at the rim, with rays that turn slowly.
+- Atalanta's golden apple is a golden apple. It looked more like a pumpkin.
+- Hun Batz's ink and Xochipilli's paint fly as wet, shiny drops that stretch as they go.
+- Shots glow brighter in flight.
+
 ## v0.112.0 (2026-12-25 16:17 UTC): Rope and Chain
 - Poseidon hauls people in on a rope of water. Before, they simply flew to him.
 - Hades's chain is made of links you can see, with a light side and a dark one.
