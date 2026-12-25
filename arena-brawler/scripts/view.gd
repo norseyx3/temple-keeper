@@ -57,6 +57,7 @@ func setup(s: Sim, who: int) -> void:
 	var ear := AudioListener3D.new(); add_child(ear); ear.make_current(); ear.name = "Ear"
 	for b in sim.bodies:
 		var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if b.id != me else MINE, b.id == me, kin(b.team)); men.append(f)
+		if b.id == me: f.model.show_through()
 	for c in sim.cups:
 		var n := Art.prop("cup")
 		if n == null:
@@ -81,6 +82,7 @@ static func team_of(friend: bool) -> Color: return KIN if friend else FOE
 static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
 func recast(id: int) -> void:   # practice: another champion in the same place
 	var b := sim.bodies[id]; men[id].queue_free(); var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if id != me else MINE, id == me, kin(b.team)); men[id] = f; showing = ""; spot_key = []
+	if id == me: f.model.show_through()
 	Fx.burst(self, v3(b.pos, 1.0), b.d.color, 24, 5.0, 0.15); Sfx.at(self, "blink", v3(b.pos, 1.0))
 func zoom(by: float) -> void: Settings.zoom = clampf(Settings.zoom * by, NEAR, FAR)
 func sees(b: Body) -> bool: return me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0

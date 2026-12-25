@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.84.0 (2026-12-25 03:07 UTC): Never lost
+- You never lose your own champion. When a foe, a boulder or anything else solid covers them, a soft green shape and their outline show through.
+- A friend's pin on a foe you can already see is now two small arrows over the name, with room of its own. The large portrait stays for foes out of sight. A pin goes when its foe falls.
+- Notices about altars and the ambrosia are on the left edge, as the fallen are on the right, so the middle of the screen belongs to the fight.
+
 ## v0.83.0 (2026-12-25 02:57 UTC): Room to fall
 - Damage and healing numbers no longer land on each other. The newest one that concerns you keeps its place, older ones make room upwards, and none of them covers a name or a health bar.
 - The fallen can be told apart. They lose their outline and fade to dusk colours instead of turning into black lumps, and the floor takes them in. They fall where there is room and no longer end up inside or behind a wall.

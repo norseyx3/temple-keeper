@@ -115,6 +115,13 @@ func _ready() -> void:
 				s.bodies[0].pos = s.orb.pos + Vector2(-2.2, 0.8); s.bodies[0].face = Vector2(1, -0.3).normalized(); s.bodies[0].cmd.aim = s.orb.pos; s.bodies[0].was = s.bodies[0].pos; main.set_physics_process(false); main.view.focus = View.v3(s.orb.pos); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(8)
 				for k in int(a[1]): s.hit_orb(s.bodies[0], 14.0); await wait(4)
 				main.view.hear(s.ev); s.ev.clear(); main.hud.word_t = 0.0
+			"behind":   # behind:hero:foe[:plain] : my champion with a foe right in front of them
+				main.begin_net([[a[1], 0, "You"], [a[2], 1, "Foe"]], 0, "olympus", false, 0, [0]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; s.orb.hp = 0.0
+				for b in main.brains: b.stay = true
+				var mid: Vector2 = s.map.orb + Vector2(0, 1.5); s.bodies[0].pos = mid; s.bodies[1].pos = mid + Vector2(0.35, 0.95)
+				for b in s.bodies: b.was = b.pos; b.face = Vector2(1, 0.2).normalized()
+				if a.size() > 3: main.view.men[0].model.rim.next_pass = null
+				main.set_physics_process(false); main.view.focus = View.v3(mid); main.view._camera(0.0, true); main.view.still = true; main.hud.word_t = 0.0; await wait(20); main.hud.word_t = 0.0
 			"down":   # down:hero : fallen, watching a friend
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); main.sim.state = Sim.FIGHT; main.sim.clock = 5.0; main.hud.word_t = 0.0; await wait(5); main.sim.hurt(main.sim.bodies[0], 9999.0, main.sim.bodies[4], "hit"); main.hud.notice("Your side took the ambrosia", View.KIN); main.hud.notice("Cooldowns and energy are off", Look.CREAM); await wait(30); if a.size() > 2: main.pressed = 1; await wait(40)
 			"air":   # air:map : an arena without anybody in it
