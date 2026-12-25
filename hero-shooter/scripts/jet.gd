@@ -2,7 +2,7 @@ class_name Jet
 extends Node3D
 ## A flame that is poured: it leaves the head of the drill, licks along to whatever stops it and dies when nobody feeds it.
 const CODE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
-uniform vec4 col : source_color; uniform vec4 heart : source_color; uniform float full = 0.0; uniform float thin = 1.0; uniform float seed = 0.0;
+uniform vec4 col : source_color; uniform vec4 heart : source_color; uniform float full = 0.0; uniform float thin = 1.0; uniform float others = 0.0; uniform float seed = 0.0;
 float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
 float soft(vec2 p, float n){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 j = vec2(mod(i.x + 1.0, n), i.y); i.x = mod(i.x, n); return mix(mix(h1(i), h1(j), f.x), mix(h1(i + vec2(0, 1)), h1(j + vec2(0, 1)), f.x), f.y); }
 void fragment(){ float far = UV.y; float t = TIME + seed;   // far: 0 at the drill, 1 where the flame ends
@@ -10,7 +10,7 @@ void fragment(){ float far = UV.y; float t = TIME + seed;   // far: 0 at the dri
 	float body = n * 1.25 - 0.30 + 0.42 * pow(1.0 - far, 4.0) - far * 0.34 - (1.0 - full) * 0.9; body -= (1.0 - smoothstep(0.05, 0.75, abs(dot(normalize(NORMAL), normalize(VIEW))))) * 0.42; float e = max(fwidth(body), 0.01);
 	float a = smoothstep(0.0, e, body); float mid = smoothstep(0.13, 0.13 + e, body); float hot = smoothstep(0.34, 0.34 + e, body);
 	ALBEDO = mix(mix(pow(col.rgb, vec3(1.7)), col.rgb, mid), heart.rgb, hot);
-	ALPHA = a * mix(0.45, 0.9, mid) * thin * smoothstep(0.35, 1.5, -VERTEX.z); }"
+	ALPHA = a * mix(0.45, 0.9, mid) * thin * smoothstep(0.35, 1.5, -VERTEX.z) * mix(1.0, 0.2 + 0.8 * smoothstep(1.5, 6.0, -VERTEX.z), others); }   // somebody else's fire never shuts the view of whoever stands in it"
 var f: Fighter
 var kept := 0.0
 var full := 0.0
@@ -51,4 +51,4 @@ func _process(dt: float) -> void:
 	if to.length() < 0.3: return
 	global_position = from; look_at(from + to, Vector3.UP if absf(to.normalized().y) < 0.98 else Vector3.RIGHT)
 	for i in 2: (get_child(i) as Node3D).scale = Vector3(1, 1, maxf(long, 0.6)) * Vector3(lerpf(0.55, 1.0, clampf(long / 9.0, 0.0, 1.0)), lerpf(0.55, 1.0, clampf(long / 9.0, 0.0, 1.0)), 1.0 if i == 0 else 0.86)
-	for m in mats: m.set_shader_parameter("full", full); m.set_shader_parameter("thin", 0.5 if own else 0.95)
+	for m in mats: m.set_shader_parameter("full", full); m.set_shader_parameter("thin", 0.5 if own else 0.95); m.set_shader_parameter("others", 0.0 if own else 1.0)

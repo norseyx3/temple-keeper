@@ -1,5 +1,8 @@
 # Agon changelog
 
+## v0.86.1 (2026-12-25 05:08 UTC): See Through the Fire
+- Standing in Xiuhtecuhtli's poured fire no longer hides half your screen. The flame thins out close to your eyes, so you can see who is burning you. From a distance it looks the same.
+
 ## v0.86.0 (2026-12-25 05:00 UTC): The Gorgon and the Black Sun
 - Medusa's Petrify: a gorgon's head as tall as a house opens over her and light falls from its eyes. Whoever is caught sheds chips of stone. Medusa herself sees only the light, so nothing blocks her view.
 - Set's Chaos: a black sun hangs in the middle of the storm, with arms of sand spiralling into it. It used to be a plain dark cube.
