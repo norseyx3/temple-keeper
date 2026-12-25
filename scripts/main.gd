@@ -2390,6 +2390,19 @@ func prod(u: Unit) -> void:
 		u.mood = maxf(0.0, u.mood - Config.PROD_MOOD)
 	Sfx.at("hit", u.position, -4.0)
 	Effects.pop(self, u.position + Vector3(0, 1.6, 0), Gods.line("yelp_prod"), Color(1.0, 0.9, 0.4), true)
+	_slap_squash(u)
+
+## The slapped unit squashes flat, then springs back with a wobble (v0.4.378).
+func _slap_squash(u: Node3D) -> void:
+	if u.has_meta("squashing"):
+		return
+	u.set_meta("squashing", true)
+	var s0 := u.scale
+	var t := u.create_tween()
+	t.tween_property(u, "scale", Vector3(s0.x * 1.3, s0.y * 0.55, s0.z * 1.3), 0.06)
+	t.tween_property(u, "scale", s0, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func(): u.remove_meta("squashing"))
+	Effects.hit(self, u.position + Vector3(0, 0.8, 0), 0.6, Vector3.DOWN)
 
 func door_broken(c: Vector2i) -> void:
 	map.sell_room(c)

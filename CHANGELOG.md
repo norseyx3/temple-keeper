@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.378: Slaps squash (iteration)
+- The Divine Prod (right-click your own unit with an empty hand) now has some weight: the unit squashes flat for an instant, then springs back with a wobble, with a few sparks.
+
 ## v0.4.377: Rooms sound busy (iteration)
 - Rooms now sound busy when the camera is near them: Oracles murmur at the Shrine, leaves rustle and snip in the Grove, practice blows knock in the Barracks and arrows thwack into Range targets. All quiet, only near the middle of the view, and off at high game speed. The sounds are generated placeholders; files named chant, rustle, drill and thwack in art/sounds/ replace them (docs/SOUND_SPEC.md).
 
