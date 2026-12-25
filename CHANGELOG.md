@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.383: Shrine orbs float (iteration)
+- The orbs on Shrine altars now bob gently and pulse with light, each on its own timer, so the Shrine feels alive. (Claude's placeholder altar: an altar model in art/models/ replaces it.)
+
 ## v0.4.382: Grove trees sway (iteration)
 - Olive Grove trees now sway gently, each on its own timer, and their leaves have a pixel speckle instead of a flat green ball. (Still Claude's placeholder tree: an olive_tree model in art/models/ replaces it.)
 

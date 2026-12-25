@@ -84,7 +84,11 @@ static func props(r: int) -> Array:
 			out.append([canopy, Vector3(0, 0.75, 0)])
 		SHRINE:
 			out.append([_box(Vector3(0.36, 0.5, 0.36), Color(0.85, 0.85, 0.8)), Vector3(0, 0.25, 0)])
-			out.append([_sphere(0.1, Color(0.6, 0.8, 1.0), true), Vector3(0, 0.6, 0)])
+			var orb := _sphere(0.1, Color(0.6, 0.8, 1.0), true)
+			var om := ShaderMaterial.new()   # floats and pulses (v0.4.383)
+			om.shader = preload("res://shaders/orb.gdshader")
+			orb.material = om
+			out.append([orb, Vector3(0, 0.6, 0)])
 		PRISON:
 			for dx in [-0.35, -0.12, 0.12, 0.35]:
 				out.append([_cyl(0.025, 0.9, Color(0.55, 0.5, 0.4)), Vector3(dx, 0.45, -0.42)])
