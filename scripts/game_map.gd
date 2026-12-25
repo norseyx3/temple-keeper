@@ -1542,11 +1542,8 @@ func _build_layers() -> void:
 	var flame := SphereMesh.new()
 	flame.radius = 0.11
 	flame.height = 0.28
-	var fm := StandardMaterial3D.new()
-	fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fm.albedo_color = Color(1.0, 0.65, 0.2)
-	fm.emission_enabled = true
-	fm.emission = Color(1.0, 0.5, 0.1)
+	var fm := ShaderMaterial.new()   # flickering flame (v0.4.381)
+	fm.shader = preload("res://shaders/flame.gdshader")
 	flame.material = fm
 	_layers["torch_flame"] = _make_layer(flame)
 	var pedestal := CylinderMesh.new()
