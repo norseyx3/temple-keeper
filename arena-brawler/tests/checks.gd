@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -111,6 +111,13 @@ func _grounds() -> void:   # a look that nobody can send to the other players wo
 		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
 	for l: String in ["pool", "vapour", "cloud", "fire", "flowers", "ink", "sand", "mist", "moon", "xibalba"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
+func _landings() -> void:   # what stands where an ability came down belongs to one champion, and the game knows how to send it
+	var by := {}
+	for h: String in Heroes.ORDER: for s: String in Body.SLOTS: for a: Dictionary in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("leave", {})]:
+		var l: String = a.get("boom", ""); if not Holds.SECS.has(l): continue
+		ok(l in Sim.LANDS, "%s.%s: %s is a landing" % [h, s, l]); if not by.has(l): by[l] = {}
+		by[l][h] = true
+	for l: String in by: ok(l in ["frost", "roots", "hands", "coils", "net"] or by[l].size() < 2, "%s belongs to one champion" % l)
 func _gifts() -> void:   # a gift of its own belongs to an ability that sends one across, and there is a shape for it
 	var s := Sim.new("olympus", 1)
 	for k: String in Gifts.OWN:

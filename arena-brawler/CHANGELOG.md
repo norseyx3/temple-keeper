@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.78.0 (2026-12-25 00:21 UTC): Nine more landings
+- Nine more abilities land as what they are called. Medusa's shed skin is a long empty skin leaking venom, Wukong's likeness bursts into stone, both of Loki's burst into laughing masks, Hephaestus's vent is a boiler going up in steam and Etna drops burning rock. Raijin's drums fall as drums, Thor throws down the pieces of the whetstone, and Atalanta's golden apple lies there shining for as long as it tempts.
+- Four of these used to share one puff of dust, and the drums and the whetstone shared Zeus's lightning.
+- For testing: a check keeps two champions from sharing a landing, and there is a picture job that shows landings alone.
+
 ## v0.77.0 (2026-12-25 00:12 UTC): Seven landings
 - Seven abilities that borrowed somebody else's landing, or hardly showed one, have their own. Ne Zha drops a real golden brick, Hun Batz's ink pot bursts into a black splash, Set raises lightning out of the dunes, Ra brings the sun down low, Quetzalcoatl's breath is a whirlwind with feathers in it, Hephaestus's slag is a glowing puddle with a dark crust, and Pythia's omen is an eye that opens over their heads.
 - Loki's little snake is a small blue Jormungand, coiled up, whose head follows the nearest foe. It used to be Medusa's nest.

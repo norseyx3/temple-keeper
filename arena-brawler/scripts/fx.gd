@@ -636,7 +636,7 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 	match what:
 		"strike": strike(m, at, r); boom(m, at + Vector3.UP * 0.4, r * 0.7, Color(0.75, 0.9, 1))
 		"petals": ring(m, at, r, c); petals(m, at + Vector3.UP * 0.3, Color(1, 0.55, 0.7), 30, r * 4.0)
-		"roots", "hands", "coils", "net", "frost", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen": Holds.land(m, at, r, what)
+		"roots", "hands", "coils", "net", "frost", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple": Holds.land(m, at, r, what)
 		"glyph", "written":
 			ring(m, at, r, c); burst(m, at, c.lightened(0.3), 20, 6.0)
 			for k in 8: var a := TAU * k / 8.0; beam(m, at + Vector3(cos(a) * r * 0.8, 0, sin(a) * r * 0.8), at + Vector3(cos(a) * r * 0.8, 2.2 if what == "glyph" else 5.0, sin(a) * r * 0.8), c, 0.16, 0.22)

@@ -62,6 +62,15 @@ func _ready() -> void:
 						RenderingServer.render_loop_enabled = step / 60.0 + 0.034 >= when[got]
 						if step / 60.0 >= when[got]: await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 495, im.get_height() / 2 - 360, 990, 720)); im.resize(330, 240); strip.blit_rect(im, Rect2i(0, 0, 330, 240), Vector2i(got * 330, n * 240)); got += 1
 				RenderingServer.render_loop_enabled = true; strip.save_png("%s/%02d_film.png" % [out, i]); i += 1; continue
+			"lands":   # lands:a,b,c,d,e[:radius] : what lands, with nobody in the way, at three moments
+				var l := a[1].split(","); var r := float(a[2]) if a.size() > 2 else 1.9; var strip := Image.create(1500, 3 * 300, false, Image.FORMAT_RGB8); Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin("zeus"); main.sim.state = Sim.FIGHT; main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false
+				for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
+				for m in main.view.men: m.visible = false
+				var mid: Vector2 = main.sim.map.orb + Vector2(0, 4.6); main.view.cam.position = View.v3(mid) + Vector3(0, 12.6, 8.4); await wait(6)
+				for k in l.size(): Fx.drop(main.view, View.v3(mid + Vector2((k - (l.size() - 1) * 0.5) * 4.4, 0)), r, l[k], Color(0.5, 0.75, 1))
+				for n in 3:
+					await wait([5, 7, 9][n]); var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im.get_region(Rect2i(50, im.get_height() / 2 - 170, 1500, 300)), Rect2i(0, 0, 1500, 300), Vector2i(0, n * 300))
+				strip.save_png("%s/%02d_lands.png" % [out, i]); i += 1; continue
 			"woes":   # what is wrong with whom, a row of six at a time: hands of state[=who did it]
 				var l: Array = (a[1] if a.size() > 1 else "stun,sleep,charm,lure,fear,silence;root=persephone,root=arachne,root=hephaestus,root=khione,root=poseidon,root=hades").replace("/", ";").split(";"); var strip := Image.create(1500, l.size() * 420, false, Image.FORMAT_RGB8)
 				for n in l.size():

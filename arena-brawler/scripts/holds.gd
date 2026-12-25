@@ -1,6 +1,6 @@
 class_name Holds
 ## What comes out of the ground, or down on it, to keep somebody where they are: vines, the hands of the dead, a serpent, a net of bronze wire.
-const SECS := {"roots": 1.1, "hands": 0.55, "coils": 1.3, "net": 1.3, "frost": 0.9, "brick": 0.75, "inksplash": 0.5, "thunderwall": 0.45, "heat": 0.4, "whirl": 0.65, "molten": 0.9, "omen": 0.55}   # how long it stands there
+const SECS := {"roots": 1.1, "hands": 0.55, "coils": 1.3, "net": 1.3, "frost": 0.9, "brick": 0.75, "inksplash": 0.5, "thunderwall": 0.45, "heat": 0.4, "whirl": 0.65, "molten": 0.9, "omen": 0.55, "oldskin": 0.7, "shards": 0.4, "trick": 0.45, "steam": 0.35, "etna": 0.3, "drumfall": 0.3, "whetstone": 0.7, "goldapple": 1.4}   # how long it stands there
 static var made := {}     # built once for every size, then copied
 static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 	if Fx.off: return
@@ -34,6 +34,21 @@ static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 			o.scale = Vector3(0.3, 0.6, 0.3); t.tween_property(o, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Fx.burst(m, at + Vector3.UP * 0.4, Color(1, 0.6, 0.15), 18, 6.5, 0.16)
 		"omen":     # it opens, it looks at them, it shuts
 			o.scale = Vector3(1, 0.05, 1); t.tween_property(o, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); Fx.ring(m, at, r, Color(0.6, 0.35, 0.9))
+		"oldskin":  # the empty skin splits, and what was in it comes out
+			t.tween_property(o, "scale", Vector3(1.06, 0.75, 1.06), 0.12).set_ease(Tween.EASE_OUT); Fx.burst(m, at + Vector3.UP * 0.4, Color(0.7, 0.95, 0.35), 18, 6.0, 0.16); Fx.ring(m, at, r, Color(0.7, 0.95, 0.35))
+		"shards", "trick":   # whoever stood here was never here
+			for h: Node3D in o.get_children(): var far := h.position; h.position = Vector3(far.x * 0.15, far.y, far.z * 0.15); h.create_tween().tween_property(h, "position", far, 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			t.tween_interval(0.12); Fx.ring(m, at, r, Color(0.8, 0.78, 0.72) if what == "shards" else Color(0.6, 0.95, 0.35)); Fx.puff(m, at, r * 0.7, Color(0.75, 0.72, 0.66) if what == "shards" else Color(0.45, 0.75, 0.35), 5)
+		"steam":
+			o.scale = Vector3(0.5, 0.1, 0.5); t.tween_property(o, "scale", Vector3(1, 1.2, 1), 0.16).set_ease(Tween.EASE_OUT); 
+			for k in 4: Fx.puff(m, at + Vector3.UP * (0.2 + 0.75 * k), r * (0.95 - 0.13 * k), Color(0.95, 0.97, 1), 8 - k)
+			Fx.ring(m, at, r, Color(0.95, 0.97, 1))
+		"etna", "drumfall", "whetstone":   # down it comes
+			o.position.y = 6.5; t.tween_property(o, "position:y", at.y, 0.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_property(o, "scale", Vector3(1.15, 0.8, 1.15), 0.05); t.tween_property(o, "scale", Vector3.ONE, 0.1)
+			if what != "etna": Fx.zap(m, at + Vector3.UP * 7.0, at)
+			Fx.quake(m, at, r, Color(1, 0.55, 0.2) if what == "etna" else (Color(1, 0.85, 0.4) if what == "drumfall" else Color(0.6, 0.62, 0.68))); Fx.burst(m, at + Vector3.UP * 0.3, Color(1, 0.6, 0.2) if what == "etna" else Color(0.8, 0.9, 1), 12, 6.0, 0.16)
+		"goldapple":   # it bounces once, and lies there shining
+			o.position.y = 1.4; t.tween_property(o, "position:y", at.y, 0.14).set_ease(Tween.EASE_IN); t.tween_property(o, "position:y", at.y + 0.7, 0.14).set_ease(Tween.EASE_OUT); t.tween_property(o, "position:y", at.y, 0.14).set_ease(Tween.EASE_IN); t.parallel().tween_property(o, "rotation:y", 1.2, 0.5); Fx.ring(m, at, r, Color(1, 0.82, 0.3)); Fx.burst(m, at + Vector3.UP * 0.5, Color(1, 0.88, 0.45), 14, 4.5, 0.16)
 		_:          # they shoot up one after the other, and curl over
 			for i in o.get_child_count():
 				var h: Node3D = o.get_child(i); h.scale = Vector3(1.6, 0.02, 1.6); var u := h.create_tween(); u.tween_interval(0.02 * (i % 4)); u.tween_property(h, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -88,6 +103,35 @@ static func _build(what: String, r: float) -> Node3D:
 		"omen":
 			var e := Gifts.piece("eye", Color(0.62, 0.9, 0.5), Color(0.45, 0.2, 0.75)); e.basis = Basis(Vector3.RIGHT, 0.95) * Basis(Vector3.UP, PI / 2); e.basis = e.basis.scaled(Vector3.ONE * r * 1.45); e.position.y = 2.7; o.add_child(e)
 			for i in 10: var a := TAU * i / 10.0; var l := Fx.cut("leaf", Vector3(0.24, 0.08, 0.56), Color(0.42, 0.62, 0.34) if i % 2 else Color(0.5, 0.3, 0.75), Vector3(cos(a) * r * 0.9, 0.2, sin(a) * r * 0.9)); l.rotation.y = -a + 0.5; o.add_child(l)
+		"oldskin":   # a long empty tube of scales, see-through at the edges, split down the back
+			var line := []; for q in 22: var a := q * 0.5; var w := r * (0.2 + 0.031 * q); line.append([cos(a) * w, 0.16, sin(a) * w, 0.16 + 0.42 * sin(PI * q / 21.0), 0.1 + 0.16 * sin(PI * q / 21.0)])
+			o.add_child(Fx.limb(line, Color(0.78, 0.86, 0.6), false, true))
+			for q in range(2, 20, 2): var p: Array = line[q]; o.add_child(Fx.ball(Vector3(p[3] * 0.7, 0.08, p[3] * 0.7), Color(0.56, 0.7, 0.38), Vector3(p[0], 0.18 + p[4] * 0.5, p[2]), false))
+			for i in 6: var a := TAU * i / 6.0 + 0.3; o.add_child(Fx.ball(Vector3.ONE * (0.2 + 0.05 * (i % 3)), Color(0.7, 0.95, 0.35), Vector3(cos(a) * r * 0.85, 0.16, sin(a) * r * 0.85)))
+		"shards":    # pieces of a stone monkey
+			for i in 11: var a := i * 2.4; var q := 0.4 + 0.05 * i; var z := 0.62 - 0.03 * i; var b := Fx.block(Vector3(z, z * 0.7, z * 0.85), Color(0.66, 0.63, 0.58).darkened(0.12 * (i % 3)), Vector3(cos(a) * r * q, 0.2 + 0.35 * (i % 3), sin(a) * r * q)); b.rotation = Vector3(i, i * 1.7, i * 0.6); o.add_child(b)
+		"trick":     # playing cards would be too late for him: masks, all of them grinning
+			for i in 6:
+				var a := TAU * i / 6.0; var g := Node3D.new(); g.position = Vector3(cos(a) * r * 0.75, 1.0 + 0.25 * (i % 2), sin(a) * r * 0.75); g.rotation = Vector3(-0.75, 0.0, 0.25 * (i % 3 - 1)); o.add_child(g); var c := Color(0.42, 0.85, 0.3) if i % 2 else Color(1, 0.8, 0.28)
+				g.add_child(Fx.ball(Vector3(0.62, 0.72, 0.2), c, Vector3.ZERO, false))
+				for s in [-1, 1]: var e := Fx.ball(Vector3(0.17, 0.09, 0.1), Color(0.1, 0.12, 0.1), Vector3(0.14 * s, 0.1, 0.09), false); e.rotation.z = 0.4 * s; g.add_child(e); var w := Fx.cone(Vector3(0.13, 0.42, 0.13), c.lightened(0.3), Vector3(0.24 * s, 0.44, 0)); w.rotation.z = -0.5 * s; g.add_child(w)
+				g.add_child(Fx.limb([[-0.17, -0.1, 0.1, 0.05, 0.05], [0, -0.2, 0.12, 0.08, 0.08], [0.17, -0.1, 0.1, 0.05, 0.05]], Color(0.1, 0.12, 0.1)))
+		"steam":     # a burst boiler: white columns out of a ring of bronze
+			o.add_child(Fx.hoop(r * 0.45, 0.16, Color(0.72, 0.5, 0.26), Vector3(0, 0.1, 0), false))
+			for i in 7: var a := i * 2.4; var b := Fx.block(Vector3(0.34, 0.1, 0.5), Color(0.8, 0.56, 0.3).darkened(0.12 * (i % 3)), Vector3(cos(a) * r * (0.55 + 0.05 * i), 0.3 + 0.25 * (i % 3), sin(a) * r * (0.55 + 0.05 * i))); b.rotation = Vector3(i, i * 1.3, 0.4 * i); o.add_child(b)
+		"etna":      # a lump of the mountain, still burning
+			for i in 5: var a := i * 2.4; var z := (0.95 if i == 0 else 0.55) * r * 0.62; var b := Fx.block(Vector3(z, z * 0.85, z), Color(0.3, 0.19, 0.17).lightened(0.05 * (i % 2)), Vector3(cos(a) * r * (0.0 if i == 0 else 0.42), z * 0.4, sin(a) * r * (0.0 if i == 0 else 0.42))); b.rotation = Vector3(0.3 * i, i * 1.3, 0.2 * i); o.add_child(b)
+			o.add_child(Fx.disc_of(r * 0.7, 0.08, Color(1, 0.45, 0.1), Vector3(0, 0.05, 0)))
+			for i in 6: var a := TAU * i / 6.0; var d := Fx.drip(Vector3(0.3, 0.3, 0.8), Color(1, 0.62, 0.16), Vector3(cos(a) * r * 0.5, 0.75, sin(a) * r * 0.5)); d.rotation.x = PI / 2; o.add_child(d)
+		"drumfall":  # one of the eight, on its side as he wears them
+			var c := Color(0.86, 0.24, 0.24); o.add_child(Fx.disc_of(r * 0.5, 0.75, c, Vector3(0, 0.4, 0), false)); o.add_child(Fx.disc_of(r * 0.46, 0.1, Color(1, 0.95, 0.82), Vector3(0, 0.8, 0), false)); o.add_child(Fx.hoop(r * 0.5, 0.13, Color(1, 0.8, 0.3), Vector3(0, 0.78, 0))); o.add_child(Fx.hoop(r * 0.5, 0.13, Color(1, 0.8, 0.3), Vector3(0, 0.08, 0)))
+			for i in 3: var a := TAU * i / 3.0; o.add_child(Fx.drip(Vector3(0.26, 0.08, 0.5), Color(0.25, 0.3, 0.55), Vector3(cos(a) * r * 0.2, 0.88, sin(a) * r * 0.2), false)); var b := Fx.cut("bolt", Vector3(0.4, 0.1, 1.1), Color(1, 0.94, 0.5), Vector3(cos(a) * r * 0.8, 0.1, sin(a) * r * 0.8)); b.rotation.y = -a + PI / 2; o.add_child(b)
+		"whetstone":   # three pieces of it, standing where they struck
+			for i in 3: var a := TAU * i / 3.0 + 0.5; var b := Fx.block(Vector3(0.6 - 0.1 * i, 2.0 - 0.45 * i, 0.4), Color(0.56, 0.6, 0.68).darkened(0.08 * i), Vector3(cos(a) * r * 0.3, 0.75 - 0.18 * i, sin(a) * r * 0.3)); b.rotation = Vector3(0.28 * sin(a), i, -0.35 * cos(a)); o.add_child(b)
+			for i in 5: var a := TAU * i / 5.0; var b := Fx.cut("bolt", Vector3(0.4, 0.1, 1.2), Color(0.7, 0.88, 1), Vector3(cos(a) * r * 0.72, 0.1, sin(a) * r * 0.72)); b.rotation.y = -a + PI / 2; o.add_child(b)
+		"goldapple":
+			var c := Color(1, 0.78, 0.22); o.add_child(Fx.ball(Vector3(1.05, 0.95, 1.05), c, Vector3(0, 0.5, 0), false)); o.add_child(Fx.ball(Vector3(0.34, 0.26, 0.2), Color(1, 0.97, 0.8), Vector3(-0.24, 0.8, 0.26))); o.add_child(Fx.rod(Vector3(0.1, 0.4, 0.1), Color(0.45, 0.28, 0.16), Vector3(0, 1.08, 0))); var l := Fx.cut("leaf", Vector3(0.28, 0.07, 0.6), Color(0.45, 0.78, 0.3), Vector3(0.28, 1.16, 0), false); l.rotation = Vector3(0.2, PI / 2, 0); o.add_child(l)
+			for i in 10: var a := TAU * i / 10.0; var y := Fx.cone(Vector3(0.14, 0.7, 0.07), Color(1, 0.9, 0.5), Vector3(cos(a), 0, sin(a)) * r * 0.62 + Vector3.UP * 0.08, true); y.basis = (Basis(Vector3.UP, -a) * Basis(Vector3.BACK, -PI / 2)) * Basis.from_scale(y.scale); o.add_child(y)
 		"hands":
 			for i in 8:
 				var a := TAU * i / 8.0; var h := Node3D.new(); o.add_child(h); h.position = Vector3(cos(a), 0, sin(a)) * r * 0.82; h.rotation.y = -a; var c := Color(0.42, 0.62, 0.62).darkened(0.12 * (i % 3)); var tall := 0.75 + 0.3 * (i % 2)   # its palm looks inwards, along -x
