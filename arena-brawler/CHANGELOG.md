@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.77.0 (2026-12-25 00:12 UTC): Seven landings
+- Seven abilities that borrowed somebody else's landing, or hardly showed one, have their own. Ne Zha drops a real golden brick, Hun Batz's ink pot bursts into a black splash, Set raises lightning out of the dunes, Ra brings the sun down low, Quetzalcoatl's breath is a whirlwind with feathers in it, Hephaestus's slag is a glowing puddle with a dark crust, and Pythia's omen is an eye that opens over their heads.
+- Loki's little snake is a small blue Jormungand, coiled up, whose head follows the nearest foe. It used to be Medusa's nest.
+
 ## v0.76.0 (2026-12-24 23:49 UTC): Twelve more grounds
 - Twelve more abilities that leave something on the ground drew the same faint disc. Now Thoth's ink is a black spill with signs rising out of it, Tu'er Shen pounds on a full moon, Set's sandstorm is sand going round, Mephisto's wine burns, Hephaestus's floor cracks open over the fire, Ra has the noon sun and Khepri the dawn, Hyacinthus a thick bed of hyacinths, Persephone a ring of flowers with a clear middle, Morana's snow melts back to snowdrops, Pythia has the tripod over the crack at Delphi, and Tartarus has no floor, only chains.
 - Thrown things look like their names: Hou Yi's burning arrow, Horus's winged sun and falcons, Freya's amber necklace, Ne Zha's ring with its ribbon and his red sash, Atalanta's heavy arrow, Khepri's ball of dawn.

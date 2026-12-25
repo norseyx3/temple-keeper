@@ -496,6 +496,13 @@ static func wall(half: float) -> Node3D:   # Poseidon's water, standing up
 		var x := -half + 0.28 + i * (half * 2.0 - 0.56) / (n - 1); var h := 1.35 + 0.24 * sin(i * 1.9); var b := limb([[0, 0.05, 0.12, 0.62, 0.5], [0, 0.7, 0.1, 0.66, 0.42], [0, 1.2, -0.02, 0.62, 0.36], [0, 1.45, -0.3, 0.5, 0.26]], Color(0.3, 0.75, 0.85).lightened(0.1 * (i % 2)), true); b.position.x = x; b.scale.y = h / 1.4; o.add_child(b)
 		o.add_child(ball(Vector3(0.52, 0.3, 0.36), Color(0.92, 1, 1), Vector3(x, h + 0.06, -0.34))); o.add_child(ball(Vector3(0.3, 0.22, 0.3), Color(0.92, 1, 1), Vector3(x + 0.2, 0.1, -0.24)))
 	return o
+static func jorm() -> Node3D:   # one snake, small for its family: a fat coil with its head up
+	var o := Node3D.new(); var line := []; var c := Color(0.24, 0.5, 0.62)
+	for i in 20: var a := i * 0.62; var r := 0.62 - 0.018 * i; var fat := 0.12 + 0.22 * minf(1.0, i / 6.0); line.append([cos(a) * r, 0.14 + 0.02 * i, sin(a) * r, fat, fat])
+	o.add_child(limb(line, c, false, true)); for i in range(4, 20, 2): var p: Array = line[i]; o.add_child(ball(Vector3(0.17, 0.1, 0.17), Color(0.7, 0.9, 0.62), Vector3(p[0], p[1] + 0.15, p[2]), false))
+	var h := Node3D.new(); h.name = "Head"; o.add_child(h); h.add_child(limb([[0, 0.4, 0.2, 0.34, 0.34], [0, 0.85, 0.24, 0.3, 0.3], [0, 1.25, 0.06, 0.28, 0.28]], c)); h.add_child(ball(Vector3(0.5, 0.36, 0.66), c.lightened(0.12), Vector3(0, 1.34, -0.14), false)); h.add_child(limb([[0, 1.28, -0.42, 0.05, 0.04], [0, 1.24, -0.72, 0.09, 0.03]], Color(0.95, 0.3, 0.35), true))
+	for s in [-1, 1]: h.add_child(ball(Vector3.ONE * 0.13, Color(1, 0.88, 0.3), Vector3(0.17 * s, 1.46, -0.28))); var f := cut("leaf", Vector3(0.16, 0.06, 0.44), Color(0.9, 0.65, 0.3), Vector3(0.2 * s, 1.46, 0.16)); f.rotation = Vector3(0.5, 0.35 * s, 0); h.add_child(f)
+	return o
 static func nest() -> Node3D:
 	var o := Node3D.new(); o.add_child(ball(Vector3(1.15, 0.5, 1.15), Color(0.36, 0.46, 0.27), Vector3(0, 0.14, 0), false)); o.add_child(hoop(0.46, 0.2, Color(0.44, 0.36, 0.22), Vector3(0, 0.28, 0), false))
 	for i in 5:
@@ -629,7 +636,7 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 	match what:
 		"strike": strike(m, at, r); boom(m, at + Vector3.UP * 0.4, r * 0.7, Color(0.75, 0.9, 1))
 		"petals": ring(m, at, r, c); petals(m, at + Vector3.UP * 0.3, Color(1, 0.55, 0.7), 30, r * 4.0)
-		"roots", "hands", "coils", "net", "frost": Holds.land(m, at, r, what)
+		"roots", "hands", "coils", "net", "frost", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen": Holds.land(m, at, r, what)
 		"glyph", "written":
 			ring(m, at, r, c); burst(m, at, c.lightened(0.3), 20, 6.0)
 			for k in 8: var a := TAU * k / 8.0; beam(m, at + Vector3(cos(a) * r * 0.8, 0, sin(a) * r * 0.8), at + Vector3(cos(a) * r * 0.8, 2.2 if what == "glyph" else 5.0, sin(a) * r * 0.8), c, 0.16, 0.22)

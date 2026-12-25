@@ -199,6 +199,7 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 			if q == null: q = Fx.shot("moon")
 			q.position.y = 0.25; q.rotation.y = z.id * 1.7
 			o.add_child(q); o.add_child(Fx.disc(0.4, Color(c, 0.7)))
+		"jorm": var j := Fx.jorm(); j.name = "Turret"; o.add_child(j)
 		"nest": var q := Art.prop("nest"); o.add_child(q if q else Fx.nest())
 		"bulb":
 			var p := Art.prop("bulb")
@@ -222,7 +223,7 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "scorpion", "nest", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "scorpion", "nest", "jorm", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
@@ -231,10 +232,10 @@ func _marks(_dt: float) -> void:
 				elif not z.a.get("trap", false) and not z.a.get("seed", false) and z.a.get("look", "") != "decoy": _stand(n, z)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9)); n.visible = me < 0 or not sim.secret(sim.bodies[me], z) or lit(z.pos, 0.5)
-		if z.a.get("look", "") == "turret" and n.has_node("Turret"):   # the head follows whoever is nearest
+		if z.a.get("look", "") in ["turret", "jorm"] and n.find_child("Turret", true, false):   # the head follows whoever is nearest
 			var best: Body = null
 			for b in sim.bodies: if b.alive and b.team != z.team and (best == null or b.pos.distance_to(z.pos) < best.pos.distance_to(z.pos)): best = b
-			var hd := n.get_node("Turret").find_child("Head", true, false) as Node3D
+			var hd := n.find_child("Turret", true, false).find_child("Head", true, false) as Node3D
 			if best and hd: hd.rotation.y = lerp_angle(hd.rotation.y, Fighter.yaw_of((best.pos - z.pos).normalized()), minf(1.0, _dt * 8.0))
 		var mk := n.get_node_or_null("Mark")
 		if mk:
@@ -387,7 +388,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.beam(self, at + Vector3.UP * 0.8, v3(x[0], 0.9), owned(x), x[3], 0.28); Fx.beam(self, at + Vector3.UP * 1.1, v3(x[0], 1.2), Color(1, 0.88, 0.4), x[3] * 0.7, 0.28); Fx.beam(self, at + Vector3.UP * 1.45, v3(x[0], 1.55), Color(1, 1, 0.85), x[3] * 0.3, 0.28)
 		"beam": Fx.beam(self, at + Vector3.UP, v3(x[0], 1.1), owned(x), 0.12, 0.3)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net": 
+		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen": 
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "" or n == "coils": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)
