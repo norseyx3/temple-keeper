@@ -215,7 +215,7 @@ SLIM="persephone chang_e siren geshtinanna morana freya ishtar calliope pythia s
 LIGHT="persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
 LEAN="skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
-DROP={"fafnir":["eye_right","eye_left","nasal"],"tiamat":["eye_right","eye_left"],"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
+DROP={"polyphemus":["eye","pupil"],"ek_chuah":["pupil_right","pupil_left"],"dullahan":["own_eye_1","own_eye_2"],"fafnir":["eye_right","eye_left","nasal"],"tiamat":["eye_right","eye_left"],"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
 LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
 def mend(me,name,V):   # what one champion's box model needs before it is smoothed, in old pixels
     V=[np.array(v,float)*16 for v in V]
@@ -227,6 +227,8 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         x0=.7 if "right" in name else -.7;V=[np.array([x0*.6+(v[0]-x0)*.62,.36+(v[1]-.6)*.5,v[2]+.32]) for v in V]
     if me=="itzpapalotl" and name.startswith("socket"):   # a dark ring on the bone, with the eye inside it
         c=sum(V)/len(V);V=[np.array([c[0]+(v[0]-c[0])*1.12,c[1]+(v[1]-c[1])*1.12,max(v[2],-1.47)]) for v in V]
+    if me=="ek_chuah" and name.startswith("ring_"):V=[np.array([v[0],v[1],max(v[2],-1.62)+.02]) for v in V]   # painted round the eyes, not a pair of goggles
+    if me=="dullahan" and name=="grin":V=[np.array([v[0],-4.72+(v[1]+4.75)*(.55+.5*abs(v[0]+.1)),v[2]+.18]) for v in V]   # thin, and up at the corners
     if me=="medusa" and name=="hips":   # widens from the waist down to the coils
         V=[v*[1,1,.92] if v[1]>0 else np.array([v[0]*1.12,v[1]-.4,v[2]*1.12]) for v in V]
     if me=="medusa" and name.startswith("coil"):   # wide enough to rest on
@@ -297,6 +299,7 @@ def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and gi
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
 PLACE={"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
 PAINTLESS={"quetzalcoatl":(.062,.122,34)}   # heads whose box had beads for eyes: they get eyes like everybody else
+OWN={"polyphemus":("head_m",((0,.119),),.115,.13,0),"ek_chuah":("head_m",((-.044,.106),(.044,.106)),.036,.056,.022),"dullahan":("own_head_m",((-.043,-.238),(.03,-.238)),.034,.05,0)}   # which part, where, how wide and tall, how far out: one great eye, eyes inside white rings, a head carried under the arm
 BEAST={"fafnir":(.061,.178,60),"tiamat":(.061,.318,60)}   # dragons: one on each side of the long skull
 MASKED={"hun_batz":(.048,.118),"wukong":(.044,.115),"khepri":(.05,.118)}   # a face laid over the head hides the painted dots: where the eyes go on it
 def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangles of both eyes, layer over layer
@@ -314,8 +317,8 @@ def lids(at,px,tall,front,H,soft=False):   # points, normals, paint and triangle
                 I+=[b,b+1+(k+1)%16,b+1+k]
                 if len(rings)>2:I+=[b+1+k,b+1+(k+1)%16,b+17+(k+1)%16,b+1+k,b+17+(k+1)%16,b+17+k]
     N=np.array(N);return np.array(P),N/np.linalg.norm(N,axis=1)[:,None],T,I
-NOMOUTH="ah_puch asag baba_yaga camazotz charon hecate horus hun_batz khepri polyphemus quetzalcoatl ra set thoth tiamat tuer_shen wukong xiuhtecuhtli fafnir dummy".split()   # a beak, a mask, a snout or a mouth of their own
-NOBROW="achilles mephisto raijin polyphemus asag ah_puch camazotz charon horus hun_batz khepri quetzalcoatl ra set thoth tiamat tuer_shen wukong fafnir dummy itzpapalotl".split()
+NOMOUTH="ah_puch dullahan ek_chuah asag baba_yaga camazotz charon hecate horus hun_batz khepri polyphemus quetzalcoatl ra set thoth tiamat tuer_shen wukong xiuhtecuhtli fafnir dummy".split()   # a beak, a mask, a snout or a mouth of their own
+NOBROW="achilles ek_chuah mephisto raijin polyphemus asag ah_puch camazotz charon horus hun_batz khepri quetzalcoatl ra set thoth tiamat tuer_shen wukong fafnir dummy itzpapalotl".split()
 def features(at,px,tall,front,H,who,soft):   # eyebrows and a small mouth, drawn on the one simple face that everybody shares; the brows are each champion's own
     P=[];N=[];T=[];I=[];mid=sum(e[0] for e in at)/2;ey=sum(e[1] for e in at)/len(at);low=front[:,1].min();v=zlib.crc32(who.encode());thick=(.13 if soft else .19)+.05*(v%5)/4;tilt=(-.1-.12*(v//5%4)/3) if soft else .06+.18*(v//5%5)/4;arch=.12+.16*(v//25%4)/3
     def z(x,y):
@@ -342,8 +345,8 @@ def sides(F,size):   # where on the sheet each side of a box is painted
         u=np.array(u)*size;x0,y0=np.floor(u.min(0)+.02).astype(int);x1,y1=np.ceil(u.max(0)-.02).astype(int)
         if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
     return out
-BALL=re.compile(r"^(orb|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
-DISC=re.compile(r"^(sun|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|mark_\d+|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
+BALL=re.compile(r"^(orb|abdomen|mark_\d+|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
+DISC=re.compile(r"^(sun|mark|ring_(right|left)|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
 def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls
     lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h
@@ -359,6 +362,15 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
         t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
     return V
+BEARD={"barbatos":1.45,"hades":2.1,"heimdall":1.45,"hephaestus":1.62,"poseidon":2.1,"thor":1.62,"zurvan":1.7}   # how far round the jaw a beard reaches, in old pixels
+def beard(V,far):   # a slab before the chin becomes hair that grows from ear to ear, leaves the mouth free and is fullest in the middle
+    V=V*16;lo,hi=V.min(0),V.max(0);half=max(abs(lo[0]),abs(hi[0]));u=V[:,0]/half;t=np.clip((V[:,1]-lo[1])/(hi[1]-lo[1]),0,1);up=np.clip((t-.45)/.55,0,1);up=up*up*(3-2*up)
+    V[:,0]*=1+(far/half-1)*up
+    V[:,1]+=up*(1.25*np.abs(u)**2.6-.12)
+    V[:,2]+=up*1.25*np.abs(u)**2.4-(1-u*u)*np.sin(np.pi*t)*.32
+    return V/16
+def bend(V,hub):   # a straight piece of a ring follows the circle around its hub
+    q=V[:,:2]-hub;m=(V[:,:2].min(0)+V[:,:2].max(0))/2-hub;m=m/np.linalg.norm(m);r=np.linalg.norm(q,axis=1);far=q@m;turn=np.arccos(np.clip(far/np.maximum(r,1e-6),-1,1)).max();V=V.copy();V[:,:2]=hub+q/np.maximum(r,1e-6)[:,None]*(far/math.cos(turn*.6))[:,None];return V
 def normals(V,F):
     Q=np.array([f for f,_ in F]);n=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
     for c in range(4):np.add.at(N,Q[:,c],n)
@@ -419,10 +431,14 @@ def go(src,dst):
         many=LEVELS+1 if pt.kind in("cloth","hair","stone") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
         for _ in range(many):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
+        if me=="zurvan" and re.match(r"(ring|hoop)_\d",pt.name):
+            mids=np.array([(np.min(v,0)+np.max(v,0))[:2]/2+at[:2] for _,at,v,_,x in boxes if x.name.split("_")[0]==pt.name.split("_")[0]]);V=bend(V,(mids.min(0)+mids.max(0))/2-o[:2])
+        if pt.name=="beard" and me in BEARD:V=beard(V,BEARD[me])
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
         if n.get("name")=="head_m" and me in PAINTLESS:x,y,*turn=PAINTLESS[me];look[n["mesh"]]=[(-x,y,*turn),(x,y,*turn)],.033,.05,V[V[:,2]<V[:,2].mean()]
+        if me in OWN and n.get("name")==OWN[me][0]:_,at,px,tall,off=OWN[me];look[n["mesh"]]=list(at),px,tall,V[V[:,2]<V[:,2].mean()]-[0,0,off]
         if n.get("name")=="skull_m" and me in BEAST:x,y,turn=BEAST[me];look[n["mesh"]]=[(-x,y,turn),(x,y,turn)],.036,.055,V[V[:,2]<V[:,2].mean()]
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]

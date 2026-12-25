@@ -100,9 +100,12 @@ static func portraits(host: Node) -> void:
 		for q in [[Vector3(-0.25, PI + 0.5, 0), 0.8, Color(1, 0.95, 0.88)], [Vector3(-0.5, -0.5, 0), 0.9, Color(d.color).lightened(0.5)]]: var fill := DirectionalLight3D.new(); fill.rotation = q[0]; fill.light_energy = q[1]; fill.light_color = q[2]; v.add_child(fill)   # one on the face, one from behind along the edges
 		var wall := MeshInstance3D.new(); wall.mesh = QuadMesh.new(); (wall.mesh as QuadMesh).size = Vector2(6, 6); var paint := ShaderMaterial.new(); paint.shader = back; paint.set_shader_parameter("col", d.color); wall.material_override = paint; v.add_child(wall)
 		var c := Camera3D.new(); v.add_child(c)
-		var y: float = d.eye / 16.0; var s: float = 0.2 * d.top / 11.5
-		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s * 2.0
-		c.look_at_from_position(Vector3(-1.2, y + 0.25, -2.6), Vector3(0, y + s * 0.12, 0)); wall.transform = Transform3D(c.basis, c.position - c.basis.z * 6.0)
+		var at := Vector3(0, d.eye / 16.0, 0); var s: float = 0.4 * d.top / 11.5; var look := Eyes.open(x)   # the look goes in the middle of the picture, whatever sits on the head
+		if look:
+			at = look.global_position; s = clampf((look.get_parent() as MeshInstance3D).get_aabb().size.x * 1.85, s * 0.72, s * 1.05)
+			if absf(at.x) > 0.1: s *= 1.25   # carried under an arm: the rest has to show as well
+		c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = s
+		c.look_at_from_position(at + Vector3(-1.2, 0.35, -2.6), at + Vector3(0, s * 0.03, 0)); wall.transform = Transform3D(c.basis, c.position - c.basis.z * 6.0)
 		var edge := ColorRect.new(); edge.size = Vector2(v.size); edge.material = ShaderMaterial.new(); edge.material.shader = soft; v.add_child(edge)   # what the picture cuts off fades out
 		var blank := Image.create_empty(160, 160, true, Image.FORMAT_RGBA8); faces[h] = ImageTexture.create_from_image(blank); shots[h] = v
 	if shots.is_empty(): return

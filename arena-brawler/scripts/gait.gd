@@ -102,7 +102,7 @@ const MOST := 0.82               # a leg swings no further than this
 var g: Dictionary; var hero := ""; var reach := 0.0   # from hip to floor
 var soles: Array[PackedVector3Array] = []; var tall := 1.0; var floor_ := 0.0   # toe and heel of each foot, seen from the hip; how low they are when standing
 var step := 0.0                  # where in the stride: half a turn a foot
-var clock := randf() * 9.0
+var clock := randf() * 9.0; var flapped := randf() * TAU   # how far the wings are in their beat: added up, because the rate changes with every change of pace
 var wings: Array[Node3D] = []; var tails: Array[Node3D] = []; var feet: Array[Node3D] = []
 var up := 0.0; var side := 0.0; var tip := Vector3.ZERO    # what to lay over the whole body
 
@@ -149,7 +149,7 @@ func lay(m: FighterModel, dt: float, go: float, air: float) -> void:   # go: 0 s
 	tip = Vector3(-deg_to_rad(float(g.stoop) * go * (-0.5 if m.backwards else 1.0) + float(g.stand) * still), 0.0, deg_to_rad(float(g.roll) * s * go + float(g.drift) * sin(t * 0.8) * still))
 	if m.busy_blow <= 0.0: FighterModel._turn(m.chest, Vector3(-deg_to_rad(float(g.bend)) * go, deg_to_rad(float(g.twist)) * s * go, 0))
 	if g.nod != 0.0: FighterModel._turn(m.head, Vector3(deg_to_rad(float(g.nod)) * cos(step * 2.0) * go, 0, 0))
-	var beat := sin(clock * TAU * float(g.beats) * (1.0 + 0.5 * go + 0.8 * air)); var wide := deg_to_rad(float(g.flap)) * (1.0 + 0.5 * go + air)
+	flapped = fposmod(flapped + dt * TAU * float(g.beats) * (1.0 + 0.5 * go + 0.8 * air), TAU); var beat := sin(flapped); var wide := deg_to_rad(float(g.flap)) * (1.0 + 0.5 * go + air)
 	for i in wings.size(): FighterModel._turn(wings[i], Vector3(0, (beat * wide + deg_to_rad(12.0) * go) * (1.0 if i == 0 else -1.0), 0))
 	for i in tails.size(): FighterModel._turn(tails[i], Vector3(0, deg_to_rad(float(g.wag)) * sin(clock * 3.0 + step * 0.0 - i * 0.9) * (0.5 + 0.5 * go), 0))
 

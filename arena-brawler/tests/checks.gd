@@ -15,7 +15,7 @@ func _init() -> void:
 			for o in s.bodies: o.hp = o.max_hp - 40.0
 			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 3.0, b)
 			if a.kind == "recall": for k in 4: s.zone(b, Kits.BLADE, Vector2(-1.5, 4 + k * 0.2))
-			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var seen := {}
+			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var far := 0.0; var seen := {}
 			for k in 200:
 				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos
 				if a.kind in ["blink", "leap"] and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
@@ -23,7 +23,7 @@ func _init() -> void:
 				if a.get("shape", "") == "lane" and a.has("heal"): b.cmd.aim = Vector2(-5.1, 4)   # a narrow one: between friend and foe
 				if a.get("shape", "") == "roads" and a.has("heal"): b.cmd.aim = b.pos + (s.bodies[2].pos - b.pos).normalized() * 0.5   # you where they meet, the foe down one of them
 				if k == 60 and a.get("leave", {}).get("trap", false): s.bodies[2].pos = from   # somebody has to walk into it
-				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step()
+				b.cmd.press = 1 << Body.SLOTS.find(slot) if k == 2 else 0; s.step(); far = maxf(far, b.pos.distance_to(from))   # afterwards they drift clear of whoever they reached
 				for o in s.bodies: for n in o.st: seen[str(o.team) + n] = true
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
 				s.ev.clear()
@@ -32,7 +32,7 @@ func _init() -> void:
 			var hurts: bool = a.kind != "join" and (a.get("dmg", 0.0) > 0.0 or a.get("land", {}).get("dmg", 0.0) > 0.0 or a.get("blade", {}).get("dmg", 0.0) > 0.0 or a.get("spit", {}).get("dmg", 0.0) > 0.0 or a.get("leave", {}).get("dmg", 0.0) > 0.0)
 			ok(not hurts or s.bodies[2].hp + s.bodies[3].hp < hp0 - 2.0, id + ": no damage")
 			ok(not (a.get("heal", 0.0) > 0.0 and not a.kind in ["seed", "shot"]) or b.hp + s.bodies[1].hp > mine + 1.0, id + ": mended nobody")
-			ok(not a.kind in ["leap", "blink", "dash"] or b.pos.distance_to(from) > 0.4, id + ": went nowhere")
+			ok(not a.kind in ["leap", "blink", "dash"] or far > 0.4, id + ": went nowhere")
 			for x in a.get("fx", a.get("land", {}).get("fx", [])) + ([["root"]] if a.has("blade") else []): ok(seen.has("1" + x[0]), id + ": foe never had " + x[0])
 			if a.has("lure"): ok(seen.has("1lure"), id + ": lured nobody")
 			for x in a.get("gift", []) + a.get("own", []): ok(seen.has("0" + x[0]), id + ": friend never had " + x[0])

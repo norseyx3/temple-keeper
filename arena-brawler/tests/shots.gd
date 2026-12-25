@@ -231,6 +231,27 @@ func _ready() -> void:
 				strip.save_png("%s/%02d_gait.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"asked":   # asked:hero : the bar with one ability under way, the next one asked for, and one refused for want of energy
 				main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; main.set_physics_process(false); var b: Body = s.bodies[0]; b.energy = 12.0; b.cast = {"slot": "m2", "t": 0.3, "all": 0.4}; b.want = "e"; b.want_t = 0.3; await wait(50); main.hud.deny["ex1"] = 0.3; await wait(1)
+			"jumps":   # jumps:hero:secs : where in a fight a limb or a body starts, stops or turns too suddenly between two pictures, and what was going on
+				seed(7); fight(a[1]); await run(3.2); main.set_physics_process(false); RenderingServer.render_loop_enabled = false; var last := {}; var tally := {}; var worst := {}; var frames := 0
+				for k in int(float(a[2]) * 60):
+					var s: Sim = main.sim; for b in main.brains: b.tick(Sim.DT)
+					s.step(); main.view.cursor = s.bodies[0].cmd.aim; main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					for f: Fighter in main.view.men:
+						var m := f.model; if m == null or m.dead or not f.b.alive or m.hold_t > 0.0 or f.b.has("stone"): last.erase(f); continue   # a blow that is held for a moment is meant to stop
+						var now := [f.global_position, []]; for j in m.joints: now[1].append(j.quaternion)
+						frames += 1; var was: Array = last.get(f, []); var why := "cast " + str(f.b.cast.slot) if f.b.cast else "act " + m.act_g if m.act_on else "blow" if m.busy_blow > 0.0 else "bad" if f.b.helpless() else str(f.b.move.kind) if f.b.move else "walk" if f.b.vel.length() > 0.6 else "stand"
+						if was.size() == 3:
+							var go: Vector3 = now[0] - was[0]; var turn := []; for z in m.joints.size(): turn.append((was[1][z] as Quaternion).inverse() * now[1][z])
+							var jolt := (go - was[2][0] as Vector3).length()
+							if jolt > 0.12: var key := "BODY  " + why; tally[key] = tally.get(key, 0) + 1; worst[key] = [worst.get(key, [0.0, ""]), [snappedf(jolt, 0.01), f.b.hero]].max()
+							for w in turn.size():
+								var d: float = (was[2][1][w] as Quaternion).angle_to(turn[w])
+								if d > 0.22: var key := str(m.joints[w].name) + "  " + why; tally[key] = tally.get(key, 0) + 1; worst[key] = [worst.get(key, [0.0, ""]), [snappedf(d, 0.01), f.b.hero]].max()
+							last[f] = [now[0], now[1], [go, turn]]
+						if was.size() < 3: last[f] = now if was.is_empty() else [now[0], now[1], [now[0] - was[0], range(m.joints.size()).map(func(z): return (was[1][z] as Quaternion).inverse() * now[1][z])]]
+				var ks := tally.keys(); ks.sort_custom(func(x, y): return tally[x] > tally[y]); print("shot jumps in %d pictures" % frames)
+				for k in ks.slice(0, 26): print("shot   %4d  %s  worst %s" % [tally[k], k, worst[k]])
+				RenderingServer.render_loop_enabled = true; continue
 			"slide":   # slide[:a,b] : how far the standing foot slips over the floor for each metre walked; 0 is planted, 1 is skating
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs: Array = Heroes.ORDER if a.size() < 2 else Array(a[1].split(",")); var sim := Sim.new("olympus", 1); var out_ := []; RenderingServer.render_loop_enabled = false; var fs := []
 				for h: String in hs: var f := Fighter.new(); v.add_child(f); f.setup(sim.add(h, 0), v, Color(0.4, 1, 0.5), true, true); fs.append(f); f.position = Vector3(fs.size() * 3.0, 0, 0)

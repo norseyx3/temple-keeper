@@ -7,7 +7,7 @@ var next := randf_range(0.5, 4.0); var t := 9.0; var lid := 1.0; var wince := 0.
 var still := false; var shut := false; var narrow := 0.0   # fallen or asleep; 0 to 1, how much they are screwed up
 
 static func open(root: Node) -> Eyes:   # finds them on whichever part carries the face; null for art without them
-	for n in ["face_m", "head_m"]:
+	for n in ["face_m", "head_m", "own_head_m", "skull_m"]:
 		var m := root.find_child(n, true, false) as MeshInstance3D
 		if m == null: continue
 		var src := m.mesh

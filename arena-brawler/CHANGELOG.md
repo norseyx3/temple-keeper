@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.98.0 (2026-12-25 10:26 UTC): In motion
+- Limbs ease into a blow and out of it. Before, arms, hips and weapons went from standing to full speed within one picture; in the same fights there are now about one in twenty of those jolts left, nearly all of them dashes and blinks.
+- Wings no longer jerk. Their beat jumped to a random place with every change of pace, and it got worse the longer a match lasted.
+- Champions in a scuffle drift apart a little, so that they stop standing inside each other. Walking is stronger: you can still press in.
+- Portraits are centred on the eyes. Every face shows, whatever hat, horns or crown sits above it.
+- Beards grow round the jaw from ear to ear, for seven bearded gods. Polyphemus has one great living eye, Ek Chuah and the Dullahan's carried head have real eyes, and all of them blink. Arachne has a round spider's body, Zurvan's ring is round.
+
 ## v0.97.0 (2026-12-25 10:00 UTC): Faces
 - Portraits are closer and better lit, and each stands on its champion's own colour, so that a face is found at a glance on the selection page, at the top of the screen and in the news.
 - Under a blow the feet stay apart instead of snapping together.

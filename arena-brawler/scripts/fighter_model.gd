@@ -19,7 +19,7 @@ signal acted(kind: String, secs: float, hit_at: float)
 static var EASE: Curve = _ease()
 var who: Fighter
 var joints: Array[Node3D] = []
-var seen: Array[Quaternion] = []; var rest: Array[Quaternion] = []
+var seen: Array[Quaternion] = []; var quick: Array[Vector3] = []; var rest: Array[Quaternion] = []
 var palms: Array[Node3D] = []; var spell := 0.0
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D
 var legs := true
@@ -38,6 +38,7 @@ var habit_t := randf_range(2.0, 6.0)
 var shins := {}   # under a long robe: each leg and where it hangs
 var limbs := {}; var act_i := 0; var act_g := ""; var act_t := 9.0; var act_cast := 0.0; var act_hold := 0.0; var act_on := false   # the gesture under way
 var drive := Spring.new(1, 260.0, 0.5); var drive_t := 9.0; var drive_hit := 0.0; var drive_big := 0.0; var strikes := true   # the whole body behind a blow: back before it, into it as it lands
+var waist := Spring.new(1, 290.0, 1.0)   # the hips turn with weight when they step off, stop or walk back
 var loose: Loose               # capes, hair, ears: what comes a moment late
 var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sideways, squash
 
@@ -283,7 +284,7 @@ func _process(dt: float) -> void:
 			feet = lerp_angle(feet, rotation.y, soft.call(9.0)); go = maxf(go, clampf(absf(off) * 1.2, 0, 0.6))
 			if absf(off) < 0.08: stepping = false
 		feet = rotation.y - clampf(wrapf(rotation.y - feet, -PI, PI), -1.1, 1.1)
-	hips = lerpf(hips, (heading if legs else heading * 0.35) + wrapf(feet - rotation.y, -PI, PI), soft.call(11.0))
+	waist.goal[0] = (heading if legs else heading * 0.35) + wrapf(feet - rotation.y, -PI, PI); waist.run(dt); hips = waist.x[0]
 	walk = lerpf(walk, go, soft.call(11.0)); pace = lerpf(pace, clampf(v / 4.2, 0.75, 2.2) * float(gait.g.pace) * (-1.0 if backwards else 1.0), soft.call(10.0))
 	tree.set("parameters/move/blend_amount", walk); tree.set("parameters/pace/scale", pace); tree.set("parameters/air/blend_amount", aloft)
 	# --- a habit, now and then, when nothing is happening
@@ -299,10 +300,15 @@ func _process(dt: float) -> void:
 	var q := soft.call(34.0) as float
 	if fresh:
 		fresh = false
+		quick.resize(joints.size()); quick.fill(Vector3.ZERO)
 		for i in joints.size(): seen[i] = joints[i].quaternion
 	for i in joints.size():
 		var far := seen[i].angle_to(joints[i].quaternion)
-		seen[i] = seen[i].slerp(joints[i].quaternion, minf(q, 26.0 * dt / maxf(far, 0.001))); joints[i].quaternion = seen[i]   # and no limb outruns 1500 degrees a second
+		var way := (seen[i].inverse() * joints[i].quaternion).normalized(); if way.w < 0.0: way = -way
+		var want := way.get_axis() * minf(far * q / maxf(dt, 0.001), 26.0) if far > 0.0005 else Vector3.ZERO   # no limb outruns 1500 degrees a second,
+		quick[i] = quick[i].move_toward(want, 700.0 * dt); var go_ := quick[i].length() * dt   # and none starts, stops or turns round from one picture to the next
+		if go_ > 0.00001: seen[i] = (seen[i] * Quaternion(quick[i].normalized(), go_)).normalized()
+		joints[i].quaternion = seen[i]
 	# --- then the parts no clip can know: aim, bowstring, shield, hits, weight
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))

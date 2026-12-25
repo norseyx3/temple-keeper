@@ -293,8 +293,20 @@ func _walk(b: Body, dt: float) -> void:
 		v = to.normalized() * b.d.speed * 0.7 if to.length() > 0.3 else Vector2.ZERO
 		if v: b.face = v.normalized()
 	if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
+	else: v += _elbows(b)
 	b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
 	b.pos = map.slide(b.pos + b.vel * dt, b.r)
+
+## Whoever stands almost on top of somebody else drifts aside, so that a scuffle stays readable. Weaker than walking: one can still press in.
+const ROOM := 1.5
+func _elbows(b: Body) -> Vector2:
+	var out := Vector2.ZERO
+	if b.speed() <= 0.0 or b.untouchable(): return out
+	for o in bodies:
+		if o == b or not o.alive or o.untouchable(): continue
+		var v := b.pos - o.pos; var far := v.length()
+		if far < ROOM: out += (v / far if far > 0.01 else Vector2.from_angle(b.id * 2.4)) * minf(1.0, (ROOM - far) / 0.6) * 2.4
+	return out.limit_length(2.6)
 
 ## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
 ## So do its own casts, leaps and dashes, by the same wishes as on the host.
