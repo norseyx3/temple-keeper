@@ -7,11 +7,17 @@ static func bit(o: Node3D, size: Vector3, c: Color, at := Vector3.ZERO, lit := f
 	var b := Fx.block(size, c, at, lit); b.rotation = turn; o.add_child(b); return b
 static func flesh(o: Node3D, line: Array, c: Color, lit := false) -> Node3D: var b := Fx.limb(line, c, lit); o.add_child(b); return b
 static func orb(o: Node3D, size: float, c: Color, at: Vector3, lit := true) -> void: o.add_child(Fx.ball(Vector3.ONE * size, c, at, lit))
+static var hoofed := false   # what the next legs stand on: hoofs, or paws
+const HOOFS := ["rider_night", "rider_sun", "coach", "bull", "bullman", "doe", "stag", "boar"]
 static func leg(o: Node3D, size: Vector3, c: Color, hip: Vector3, i: int, lit := false) -> void:   # hangs from the hip, and swings there: thigh, shin, and a foot turned forward
 	var h := Node3D.new(); h.name = "leg%d" % i; h.position = hip; h.set_meta("leg", i); o.add_child(h); var x := size.x; var y := size.y; var z := size.z
 	if y < x: bit(h, size, c, Vector3(0, -y * 0.5, 0), lit); return
-	var back := 0.05 * y if i < 2 else -0.05 * y
-	flesh(h, [[0, 0.1 * y, 0, x * 1.15, z * 1.5], [0, -0.42 * y, back, x * 0.8, z * 0.95], [0, -0.84 * y, back * 0.4, x * 0.62, z * 0.62]], c, lit); h.add_child(Fx.ball(Vector3(x * 1.05, y * 0.2, z * 1.25), c.darkened(0.25), Vector3(0, -y * 0.92, -z * 0.12), lit))
+	if hip.z > 0.2: flesh(h, [[0, 0.12 * y, 0, x * 1.3, z * 1.9], [0, -0.28 * y, -0.12 * y, x * 1.02, z * 1.2], [0, -0.56 * y, 0.12 * y, x * 0.62, z * 0.68], [0, -0.88 * y, 0.02 * y, x * 0.54, z * 0.56]], c, lit)   # a hind leg: haunch, knee forward, hock back
+	else: flesh(h, [[0, 0.12 * y, 0, x * 1.2, z * 1.55], [0, -0.38 * y, 0.06 * y, x * 0.84, z * 0.92], [0, -0.6 * y, -0.02 * y, x * 0.64, z * 0.66], [0, -0.88 * y, 0, x * 0.54, z * 0.56]], c, lit)
+	if hoofed: h.add_child(Fx.cone(Vector3(x * 1.05, y * 0.26, z * 1.15), c.darkened(0.45), Vector3(0, -y * 0.9, -z * 0.08), lit))
+	else:
+		flesh(h, [[0, -0.94 * y, 0.3 * z, x * 0.6, y * 0.1], [0, -0.92 * y, -0.15 * z, x * 0.95, y * 0.17], [0, -0.95 * y, -0.55 * z, x * 0.9, y * 0.1]], c.darkened(0.12), lit)
+		for t in 3: h.add_child(Fx.ball(Vector3(x * 0.36, y * 0.1, z * 0.42), c.darkened(0.22), Vector3((t - 1) * x * 0.32, -0.95 * y, -z * (0.78 - 0.1 * absf(t - 1))), lit))
 static func four(o: Node3D, c: Color, dark: Color, long: float, high: float, wide: float, lit := false) -> void:   # a body on four legs, feet on the floor: a deep chest, a narrower waist
 	flesh(o, [[0, high * 0.82, long * 0.52, wide * 0.6, high * 0.32], [0, high * 0.85, long * 0.34, wide, high * 0.5], [0, high * 0.84, 0, wide * 0.88, high * 0.43], [0, high * 0.82, -long * 0.32, wide * 1.06, high * 0.56], [0, high * 0.92, -long * 0.52, wide * 0.68, high * 0.4]], c, lit); var i := 0
 	for z in [-0.38, 0.38]: for s in [-1, 1]: leg(o, Vector3(wide * 0.34, high * 0.7, wide * 0.36), dark, Vector3(wide * 0.36 * s, high * 0.7, long * z), i if z < 0 else 3 - i, lit); i = (i + 1) % 2
@@ -29,11 +35,12 @@ static func horse(o: Node3D, k: Color, mane: Color, eye: Color, head := true) ->
 	for s in [-1, 1]: orb(o, 0.09, eye, Vector3(0.12 * s, 2.13, -1.27)); o.add_child(Fx.cone(Vector3(0.09, 0.2, 0.08), k, Vector3(0.09 * s, 2.34, -1.08)))
 
 static func swan() -> Node3D:   # in flight, neck out
-	var h := Node3D.new(); var w0 := Color(0.82, 0.88, 0.98); bit(h, Vector3(0.44, 0.38, 0.95), w0, Vector3(0, 1.1, 0.1)); bit(h, Vector3(0.16, 0.16, 0.85), w0, Vector3(0, 1.24, -0.72), false, Vector3(0.15, 0, 0)); bit(h, Vector3(0.22, 0.22, 0.3), w0, Vector3(0, 1.32, -1.2)); bit(h, Vector3(0.14, 0.1, 0.2), Color(1, 0.6, 0.2), Vector3(0, 1.29, -1.42), true)
+	var h := Node3D.new(); var w0 := Color(0.82, 0.88, 0.98); flesh(h, [[0, 1.16, -0.5, 0.2, 0.2], [0, 1.1, -0.15, 0.44, 0.4], [0, 1.1, 0.25, 0.38, 0.32], [0, 1.16, 0.66, 0.3, 0.06]], w0)
+	flesh(h, [[0, 1.16, -0.42, 0.2, 0.2], [0, 1.2, -0.75, 0.13, 0.13], [0, 1.3, -1.05, 0.12, 0.12], [0, 1.33, -1.24, 0.19, 0.18], [0, 1.3, -1.38, 0.1, 0.09]], w0); flesh(h, [[0, 1.3, -1.38, 0.11, 0.08], [0, 1.27, -1.58, 0.05, 0.03]], Color(1, 0.6, 0.2), true); for s in [-1, 1]: orb(h, 0.045, Color(0.08, 0.08, 0.12), Vector3(0.085 * s, 1.37, -1.28), false)
 	for s in [-1, 1]: var w := Node3D.new(); w.position = Vector3(0.2 * s, 1.2, 0); w.set_meta("side", s); w.name = "wing%d" % s; h.add_child(w); w.add_child(Fx.cut("birdwing", Vector3(1.3, 0.12, 0.85), w0, Vector3(0.62 * s, 0, 0.05), false, s)); w.add_child(Fx.cut("birdwing", Vector3(0.8, 0.17, 0.46), Color(0.62, 0.75, 0.96), Vector3(0.5 * s, 0, -0.02), false, s))
 	return h
 static func make(look: String) -> Node3D:
-	var n := Node3D.new(); var o := Node3D.new(); n.add_child(o); o.position.y = -0.92; var c: Color = Fx.LOOK_COL.get(look, Color.WHITE)
+	var n := Node3D.new(); var o := Node3D.new(); n.add_child(o); o.position.y = -0.92; var c: Color = Fx.LOOK_COL.get(look, Color.WHITE); hoofed = look in HOOFS
 	match look:
 		"hound":   # Cerberus: one body, three heads that each look for themselves
 			o.scale = Vector3.ONE * 1.12; var k := Color(0.26, 0.21, 0.33); four(o, k, k.darkened(0.15), 1.9, 1.45, 0.95); flesh(o, [[0, 1.25, 0.9, 0.18, 0.18], [0, 1.4, 1.25, 0.16, 0.16], [0, 1.8, 1.5, 0.05, 0.05]], k)
@@ -105,7 +112,8 @@ static func make(look: String) -> Node3D:
 		"sting": flesh(n, [[0, 0, -0.55, 0.02, 0.02], [0, 0, -0.32, 0.17, 0.15], [0, 0, 0.0, 0.1, 0.1], [0, 0, 0.45, 0.03, 0.03]], c, true); orb(n, 0.12, Color(1, 0.4, 0.2), Vector3(0, 0, -0.52))
 		"scorp":   # a man to the waist, a scorpion below
 			var k := Color(0.62, 0.28, 0.2); var skin := Color(0.75, 0.5, 0.34); flesh(o, [[0, 0.62, 0.95, 0.4, 0.3], [0, 0.58, 0.55, 0.8, 0.42], [0, 0.56, 0.1, 0.9, 0.44], [0, 0.6, -0.35, 0.6, 0.4]], k); flesh(o, [[0, 0.7, -0.28, 0.44, 0.4], [0, 1.05, -0.3, 0.46, 0.34], [0, 1.4, -0.3, 0.62, 0.38], [0, 1.6, -0.32, 0.24, 0.22]], skin); o.add_child(Fx.ball(Vector3(0.38, 0.42, 0.4), skin, Vector3(0, 1.8, -0.34), false)); o.add_child(Fx.disc_of(0.24, 0.24, Color(0.2, 0.25, 0.5), Vector3(0, 2.02, -0.33), false)); o.add_child(Fx.ball(Vector3(0.3, 0.4, 0.2), Color(0.15, 0.1, 0.1), Vector3(0, 1.62, -0.5), false))
-			for i in 6: var a := i * 0.52; o.add_child(Fx.ball(Vector3.ONE * (0.4 - 0.03 * i), k.lightened(0.05 * i), Vector3(0, 1.55 - 0.85 * cos(a), 1.0 + 0.55 * sin(a)), false))
+			var tail := []; for i in 12: var a := i * 0.26; var w := (0.44 if i % 2 == 0 else 0.3) - 0.017 * i; tail.append([0, 1.55 - 0.85 * cos(a), 1.0 + 0.55 * sin(a), w, w])   # it curls over in hard joints
+			flesh(o, tail, k.lightened(0.08))
 			var st := Fx.drip(Vector3(0.24, 0.24, 0.6), c, Vector3(0, 2.38, 0.72)); st.rotation = Vector3(0.5, PI, 0); o.add_child(st)
 			for s in [-1, 1]:
 				orb(o, 0.07, Color(1, 1, 0.6), Vector3(0.1 * s, 1.84, -0.52)); flesh(o, [[0.3 * s, 1.44, -0.3, 0.18, 0.18], [0.52 * s, 1.15, -0.4, 0.14, 0.14], [0.46 * s, 1.05, -0.72, 0.13, 0.13]], skin); flesh(o, [[0.36 * s, 0.55, -0.4, 0.2, 0.18], [0.68 * s, 0.6, -0.62, 0.17, 0.16], [0.6 * s, 0.6, -0.95, 0.32, 0.22]], k)

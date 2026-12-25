@@ -136,7 +136,17 @@ static func around(view: Node3D, theme: String, slab: PackedVector2Array, rx: fl
 	if paint == null: paint = StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.vertex_color_is_srgb = true; paint.roughness = 1.0; paint.metallic_specular = 0.0; paint.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = paint; view.add_child(mi)
 func rock(at: Vector3, r: float, c: Color) -> void:
-	for i in 3: var a := TAU * i / 3 + dice.randf(); var s := r * dice.randf_range(0.5, 1.0); blob(at + Vector3(cos(a) * r * 0.5, s * 0.25, sin(a) * r * 0.4), Vector3(s * 0.8, s * 0.6, s * 0.7), c.darkened(0.35), c)
+	for i in 3: var a := TAU * i / 3 + dice.randf(); var s := r * dice.randf_range(0.5, 1.0); boulder(at + Vector3(cos(a) * r * 0.5, s * 0.3, sin(a) * r * 0.4), Vector3(s * 1.0, s * 0.8, s * 0.85), c.darkened(0.35), c.lightened(0.08))
+func boulder(at: Vector3, r: Vector3, low: Color, lit: Color) -> void:   # broken stone, as Fx.chip has it: a ball with slices taken off
+	var cuts := []; for i in 8: var y := 1.0 - 2.0 * (i + 0.5) / 8.0; var a := i * 2.4 + dice.randf(); var w := sqrt(1.0 - y * y); cuts.append([Vector3(cos(a) * w, y, sin(a) * w), 0.62 + 0.24 * dice.randf()])
+	st.set_smooth_group(-1); var R := 9; var N := 16
+	var f := func(i: int, k: int) -> Array:
+		var v := PI * i / R; var a := TAU * (k % N) / N; var d := Vector3(sin(v) * cos(a), -cos(v), sin(v) * sin(a)); var far := INF; for q in cuts: var on := d.dot(q[0]); if on > 0.05: far = minf(far, q[1] / on)
+		return [at + d * far * r, low.lerp(lit, clampf(d.y * 0.5 + 0.55, 0, 1))]
+	for i in R: for k in N:
+		var a: Array = f.call(i, k); var b: Array = f.call(i, k + 1); var c: Array = f.call(i + 1, k + 1); var d: Array = f.call(i + 1, k)
+		tri(a[0], c[0], b[0], [a[1], c[1], b[1]]); tri(a[0], d[0], c[0], [a[1], d[1], c[1]])
+	st.set_smooth_group(0)
 func arch(at: Vector3, way: Vector3, long: float, drop: float, n: int, size: float) -> void:   # a palm leaf: a bent rib with blades on both sides
 	var last := at
 	for i in range(1, n + 1):

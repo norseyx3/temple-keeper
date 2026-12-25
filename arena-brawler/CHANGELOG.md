@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## vv0.95.0 (2026-12-25 09:22 UTC): Clear signs
+- All 540 ability icons are drawn anew, as clean outlines instead of dots: a hammer is a hammer, a swan is a swan. Each shows the ability it stands for, no two in a kit look alike, and they stay sharp at any size. The signs for the four roles, the runes, How to play and the news are in the same hand.
+- Animals have proper legs now, with a haunch and a hock, and hoofs or paws to stand on. Swans have one smooth neck, and the scorpion's tail is one jointed limb.
+- No two champions throw the same thing any more: Hrungnir's whetstone, the golden net, a pouch of copal and Loki's little adder have shapes of their own.
+- Loose stones along the walls are chipped, like the ones that are thrown.
+
 ## v0.94.0 (2026-12-25 08:55 UTC): Things with a shape
 - Thrown things have a shape you can name. Thor's hammer is a hammer with bands, a wrapped grip and a strap. Set's coffin is a painted mummy case. Souls have a small face and a tail, rot drips, ink trails drops, and an omen has a ring round it. The Open Hand has real fingers, Calliope's ships have curved hulls and striped sails, the web flies as a net, and Baba Yaga's skull looks up at you with flames behind it.
 - What is set on the ground, too: Hephaestus' turret stands on bent legs with a barrel and pipes, molten rock is a dark crag with lava running down it, the forest from the comb is fir trees, Geb's hill is turf over rock, and Arachne's tapestry is announced by bobbins of thread.

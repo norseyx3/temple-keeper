@@ -334,6 +334,18 @@ func _ready() -> void:
 				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)
 				c.make_current(); await wait(6); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
 			"end": Settings.map = ""; Settings.size = int(a[2]) if a.size() > 2 else 3; fight("xochipilli"); await run(float(a[3]) if a.size() > 3 else 24.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish(); RenderingServer.render_loop_enabled = false; await wait(int(60 * float(a[1])) if a.size() > 1 else 4); RenderingServer.render_loop_enabled = true; await wait(3)
+			"cost":   # cost:hero:secs[:map] : how much is drawn in each frame of a fight, and which kinds of things there are most of in the busiest
+				seed(3); Settings.map = a[3] if a.size() > 3 else "olympus"; fight(a[1]); var most := 0; var sum := 0; var tri := 0; var who := {}; var n := int(float(a[2]) * 60)
+				for k in n:
+					await RenderingServer.frame_post_draw; var c := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME); sum += c; tri = maxi(tri, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+					if c > most:
+						most = c; who = {}
+						for x: Node in main.view.find_children("*", "GeometryInstance3D", true, false):
+							if not (x as Node3D).is_visible_in_tree(): continue
+							var p: Node = x; while p.get_parent() != main.view: p = p.get_parent()
+							var key := "%s %s" % [p.get_class(), (p.get_script() as Script).resource_path.get_file() if p.get_script() else p.get_meta("look", p.name) if not String(p.name).begins_with("@") else "small"]; who[key] = who.get(key, 0) + 1
+				var top := who.keys(); top.sort_custom(func(x, y): return who[x] > who[y]); print("shot  draws: usual %d, most %d; triangles at most %d" % [sum / n, most, tri]); for x in top.slice(0, 14): print("shot  %4d  %s" % [who[x], x])
+				continue
 			"hitch":   # hitch:hero:secs:seed : the frames of a match that took much longer than those around them, and which paint was new in them. Start it small: --resolution 320x180
 				seed(int(a[3]) if a.size() > 3 else 1); Settings.map = "olympus"; fight(a[1]); get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED; get_viewport().scaling_3d_scale = 0.4; main.hud.visible = false; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; var took := []; var had: Dictionary = Fx.shaders.duplicate(); var t0 := Time.get_ticks_usec(); var bad := []; var born := []; var shown := {}; get_tree().node_added.connect(func(x): if x is GeometryInstance3D: born.append(x)); var kinds := {}; var draw := [0]; RenderingServer.frame_pre_draw.connect(func(): draw[0] = Time.get_ticks_usec())
 				match OS.get_environment("CUT"):

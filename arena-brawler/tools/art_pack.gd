@@ -6,9 +6,9 @@ func _initialize() -> void:
 	Look.ready(); Sfx.off = false; Sfx.ready(root); Look.portraits(root)
 	var icons := 0
 	for h in Heroes.ORDER: for s in Body.SLOTS:
-		Icons._melt(Icons.ART[Heroes.DATA[h][s].icon]).get_image().save_png(out.path_join("icons/%s_%s.png" % [h, s])); icons += 1
-	for role in Icons.ROLES:
-		var i := Icons._melt(Icons.ROLES[role]).get_image(); i.clear_mipmaps(); var c: Color = Look.ROLE_COL[role]
+		Signs.picture(h + "_" + s).save_png(out.path_join("icons/%s_%s.png" % [h, s])); icons += 1
+	for role in ["Tank", "Fighter", "Ranged", "Support"]:
+		var i := Signs.picture(role); var c: Color = Look.ROLE_COL[role]
 		for y in i.get_height(): for x in i.get_width(): i.set_pixel(x, y, Color(c, i.get_pixel(x, y).a))
 		i.save_png(out.path_join("icons/role_%s.png" % role.to_lower())); icons += 1
 	for k in Sfx.lib: if Sfx.lib[k] is AudioStreamWAV: Sfx.lib[k].save_to_wav(out.path_join("sounds/%s.wav" % k))

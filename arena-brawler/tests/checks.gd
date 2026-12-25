@@ -8,7 +8,7 @@ func arena(h: String) -> Sim:
 	s.bodies[0].pos = Vector2(-6, 4); s.bodies[1].pos = Vector2(-7.5, 4); s.bodies[2].pos = Vector2(-4.2, 4); s.bodies[3].pos = Vector2(-1, 4)
 	return s
 func _init() -> void:
-	for h in Heroes.ORDER: for sl in Body.SLOTS: ok(Icons.ART.has(Heroes.DATA[h][sl].icon), h + " " + sl + " has no icon"); var lk: String = Heroes.DATA[h][sl].get("look", ""); ok(lk == "" or lk in Art.SHOTS or lk in Net.INK, h + " unknown look " + lk); ok(Heroes.DATA[h][sl].get("snd", "beat") in Sfx.names, h + " unknown sound " + str(Heroes.DATA[h][sl].get("snd")))
+	for h in Heroes.ORDER: for sl in Body.SLOTS: ok(Signs.has(h + "_" + sl), h + " " + sl + " has no icon"); var lk: String = Heroes.DATA[h][sl].get("look", ""); ok(lk == "" or lk in Art.SHOTS or lk in Net.INK, h + " unknown look " + lk); ok(Heroes.DATA[h][sl].get("snd", "beat") in Sfx.names, h + " unknown sound " + str(Heroes.DATA[h][sl].get("snd")))
 	for h in Heroes.ORDER:
 		for slot in Body.SLOTS:
 			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0
@@ -178,12 +178,13 @@ func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to th
 
 func _icons() -> void:   # at a glance: no two abilities of a champion share a colour, or a drawing
 	for h in Heroes.ORDER:
+		var pics := Body.SLOTS.map(func(sl): var i := Signs.picture(h + "_" + sl); i.resize(24, 24, Image.INTERPOLATE_LANCZOS); return i)
 		for i in Body.SLOTS.size():
 			for j in i:
 				var p: String = Body.SLOTS[i]; var q: String = Body.SLOTS[j]; ok(Icons.hue(h, p) != Icons.hue(h, q), "%s: %s and %s have one colour" % [h, p, q])
-				var a: String = Icons.ART[Heroes.DATA[h][p].icon]; var b: String = Icons.ART[Heroes.DATA[h][q].icon]; var both := 0; var any := 0
-				for k in mini(a.length(), b.length()): both += 1 if a[k] == "1" and b[k] == "1" else 0; any += 1 if a[k] == "1" or b[k] == "1" else 0
-				ok(both < any * 0.62, "%s: %s and %s look alike" % [h, p, q])
+				var x: Image = pics[i]; var y: Image = pics[j]; var both := 0; var any := 0
+				for v in 24: for u in 24: var e := x.get_pixel(u, v).a > 0.5; var o := y.get_pixel(u, v).a > 0.5; both += int(e and o); any += int(e or o)
+				ok(both < any * 0.8, "%s: %s and %s look alike" % [h, p, q])
 
 func _again() -> void:   # who falls under Morana's care gets up once, and once only
 	var s := arena("morana"); var b := s.bodies[0]; var f := s.bodies[1]; var foe := s.bodies[2]; s.status(f, "reborn", 6.0, 70.0, b); s.hurt(f, 9999.0, foe)

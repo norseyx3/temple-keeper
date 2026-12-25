@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.94.0"
+const VERSION := "v0.95.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -249,9 +249,9 @@ func sheet(h: String) -> Control:   # a champion's page: who they are, large, an
 	tell.call("m1"); return v
 
 const HOW := [   # what about, its sign, the sign's colour, the words
-	["The fight", "spears", Color("e8574a"), "Two sides, short rounds. A side that has wholly fallen loses the round, and three rounds win. You are green, friends are blue, foes are red with a toothed ring."],
+	["The fight", "swords", Color("e8574a"), "Two sides, short rounds. A side that has wholly fallen loses the round, and three rounds win. You are green, friends are blue, foes are red with a toothed ring."],
 	["Aim everything", "bow", Color("f0a23c"), "WASD walks, the mouse aims, the wheel zooms. Nothing homes in unless it says so: step aside and it misses. {cancel} takes back a cast, to fool someone."],
-	["Sight", "open_eye", Color("6fb7ff"), "You see a wide cone toward your cursor, and everyone within three steps. Walls block it. Danger on the ground always shows. {mark} marks a spot or a foe for your side."],
+	["Sight", "sight", Color("6fb7ff"), "You see a wide cone toward your cursor, and everyone within three steps. Walls block it. Danger on the ground always shows. {mark} marks a spot or a foe for your side."],
 	["Energy", "bolt", Color("ffd84a"), "Hits and mending fill the gold bar. A quarter pays for {r}, {ex1} or {ex2}. All of it pays for your ultimate, {f}. You keep it between rounds."],
 	["Old wounds", "bandage", Color("6fd97a"), "Healing only reaches the grey part of your bar. Damage beyond that stays until the round ends."],
 	["The ambrosia", "orb", Color("ffc93c"), "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Cups at the edges mend a little."],
