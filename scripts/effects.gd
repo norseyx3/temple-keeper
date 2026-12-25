@@ -262,6 +262,33 @@ static func rubble(parent: Node, at: Vector3, c: Color) -> void:
 	t.timeout.connect(dust.queue_free)
 
 ## A claimed tile flashes in the god's colour as it turns (v0.4.237).
+## A few rock chips knocked off a block's face by one pickaxe swing (v0.4.380).
+static func chips(parent: Node, at: Vector3, toward: Vector3, c: Color) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	if _chunk_mesh == null:
+		rubble(parent, Vector3(0, -50, 0), c)   # builds the shared chunk mesh
+	var p := CPUParticles3D.new()
+	p.mesh = _chunk_mesh
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.amount = 5
+	p.lifetime = 0.6
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 0.8
+	p.direction = (toward + Vector3(0, 0.8, 0)).normalized()
+	p.spread = 35.0
+	p.initial_velocity_min = 1.2
+	p.initial_velocity_max = 2.0
+	p.gravity = Vector3(0, -9.0, 0)
+	p.angular_velocity_min = -400.0
+	p.angular_velocity_max = 400.0
+	p.color = c
+	p.position = at
+	parent.add_child(p)
+	p.emitting = true
+	parent.get_tree().create_timer(0.9).timeout.connect(p.queue_free)
+
 static func claim_flash(parent: Node, at: Vector3, c: Color) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return

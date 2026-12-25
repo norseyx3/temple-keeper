@@ -290,6 +290,10 @@ func _dig_tick(delta: float) -> void:
 	var got := map.add_dig_progress(t, delta)
 	if randf() < delta * 2.5:
 		Sfx.at("dig", GameMap.cell_to_world(t), -8.0)
+		if visible and Engine.time_scale <= 1.5:
+			var face := GameMap.cell_to_world(t)
+			var out := Vector3(position.x - face.x, 0, position.z - face.z).normalized()
+			Effects.chips(get_parent(), face + out * 0.5 + Vector3(0, 0.55, 0), out, Tiles.INFO[was]["color"])
 	if got >= 0:
 		Sfx.at("rock_break", GameMap.cell_to_world(t), -2.0)
 		if visible:
