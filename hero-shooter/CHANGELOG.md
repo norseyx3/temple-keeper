@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.106.0 (2026-12-25 14:27 UTC): One Clean Line
+- Blows seen from your own eyes: every swing now draws one line in the air, exactly where the weapon went. Before, a flat wedge flew past on its own path, sometimes even against the swing.
+- Loki's two knives and the claws of Medusa and Camazotz each draw their own lines, and their hands no longer drop out of view as they strike.
+- Punches push a ring of air back from the knuckles, and Achilles's spear and Ne Zha's do the same at the point.
+- A thin line under the crosshair shows how far a reload has come. The number of shots counts up with it.
+- Small amber dots under the crosshair show the last few shots, and each of those sounds a little drier.
+
 ## v0.105.0 (2026-12-25 14:17 UTC): Fill It Again
 - Reloading is a real motion now, seen from your own eyes. Before, the weapon dropped off the bottom of the screen and came back.
 - Staves lean across the view while your other hand draws light into the head, in the colour of your shots, until it flashes ready.

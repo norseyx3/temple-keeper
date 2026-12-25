@@ -376,9 +376,29 @@ static func reticle(ci: CanvasItem, c: Vector2, hero: String, pulled := 0.0) -> 
 		if kind != 3: dot.call(2.6 * k if kind == 2 else 1.7 * k)
 	if kind > 0 and pulled > 0.05: ring.call(17.0 * k, -PI * 0.5, -PI * 0.5 + TAU * pulled, gold if pulled >= 1.0 else col)   # how far the bow is drawn
 
+var had := 0; var had_who := ""; var filled := 0.0   # the shots left when last looked, and the moment after a reload
+func _shots(c: Vector2) -> void:   # under the crosshair: a reload running, and the last few shots
+	var most: int = f.d.fire.ammo; var few := maxi(2, int(most * 0.25)); var r := 25.0 * maxf(1.0, Settings.cross_size); var amber := Color(1.0, 0.74, 0.3); var dk := Color(0, 0, 0, 0.5)
+	filled = maxf(0.0, filled - get_process_delta_time())
+	if had_who != f.hero: had_who = f.hero; had = f.ammo; filled = 0.0
+	if f.ammo < had and f.ammo <= few and most > 2 and f.reloading <= 0.0: Sfx.ui("chisel", -17.0, 0.75 + 0.5 * float(f.ammo) / few)   # a drier sound as it runs out
+	elif f.ammo > had and had < most and f.alive: filled = 0.28
+	had = f.ammo
+	var from := PI * 0.8; var span := -PI * 0.6   # left to right along the bottom
+	if f.reloading > 0.0:
+		var u := clampf(1.0 - f.reloading / maxf(f.d.fire.get("reload", 1.0), 0.05), 0.0, 1.0)
+		draw_arc(c, r, from, from + span, 28, dk, 6, true); draw_arc(c, r, from, from + span, 28, Color(1, 1, 1, 0.22), 3, true)
+		if u > 0.02: draw_arc(c, r, from, from + span * u, 28, Color.WHITE, 3, true)
+	elif filled > 0.0:
+		var k := filled / 0.28; draw_arc(c, r + 5.0 * (1.0 - k), from, from + span, 28, Color(1.0, 0.93, 0.65, k), 4, true)
+	elif f.ammo <= few and most > 2:
+		for i in f.ammo:
+			var a := PI * 0.5 - (i - (f.ammo - 1) * 0.5) * minf(0.24, 1.9 / f.ammo); draw_circle(c + Vector2(cos(a), sin(a)) * r, 3.6, dk, true, -1.0, true); draw_circle(c + Vector2(cos(a), sin(a)) * r, 2.4, amber, true, -1.0, true)
+
 func _aim() -> void:
 	var c := size * 0.5; var dk := Color(0, 0, 0, 0.55)
 	Hud.reticle(self, c, f.hero, f.draw)
+	if f.d.fire.has("ammo"): _shots(c)
 	if hitm > 0.0:
 		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7), Color(1, 0.22, 0.2)][hit_kind]; var on := hitm / hit_len; hc.a = minf(1.0, on * 1.8)
 		var snap := pow(maxf(0.0, (on - 0.7) / 0.3), 2.0); var g := 8.0 + 9.0 * snap; var arm_: float = 7.0 + 5.0 * hit_hard + 3.0 * snap + [0, 2, 0, 5][hit_kind]; var thick := 4.0 if hit_kind == 3 else 3.0 if hit_kind == 1 else 2.5   # it starts wide and snaps in
@@ -442,8 +462,8 @@ func _me() -> void:
 	# abilities and ammo
 	var x := size.x - 50.0
 	if f.d.fire.has("ammo"):
-		var s := "%d" % f.ammo if f.reloading <= 0.0 else "..."
-		txt(Vector2(x, size.y - 58), "/%d" % f.d.fire.ammo, 20, Look.DIM, 2); txt(Vector2(x - 42, size.y - 58), s, 42, Color(1, 0.5, 0.4) if f.ammo <= f.d.fire.ammo * 0.25 else Color.WHITE, 2)
+		var s := "%d" % (f.ammo if f.reloading <= 0.0 else int(f.d.fire.ammo * clampf(1.0 - f.reloading / maxf(f.d.fire.get("reload", 1.0), 0.05), 0.0, 1.0)))
+		txt(Vector2(x, size.y - 58), "/%d" % f.d.fire.ammo, 20, Look.DIM, 2); txt(Vector2(x - 42, size.y - 58), s, 42, Color(1, 1, 1, 0.55) if f.reloading > 0.0 else Color(1, 0.74, 0.3) if f.ammo <= f.d.fire.ammo * 0.25 else Color.WHITE, 2)
 	x -= 118
 	for slot in ["alt", "e", "shift"]:
 		var a: Dictionary = f.d[slot]; var r := Rect2(Vector2(x - 58, size.y - 112), Vector2(58, 58))

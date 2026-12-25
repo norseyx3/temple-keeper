@@ -594,6 +594,8 @@ static func _splat(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 		var a := randf() * TAU; var out := Vector3(cos(a), 0, sin(a)) * randf_range(0.4, 0.9) * r; var up := randf_range(1.2, 2.6); var fly := b.create_tween(); fly.tween_method(func(u): b.position = at + out * u + Vector3.UP * up * 4.0 * u * (1.0 - u), 0.0, 1.0, randf_range(0.4, 0.6)); fly.tween_callback(b.queue_free)
 static func _slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
 	if off: return
+	var hands := Projectile.view
+	if is_instance_valid(hands) and hands.f == f and hands.jabbing > 0.0 and cone < 165.0 and hands.is_visible_in_tree(): return   # Streak draws that one
 	# a crescent swept through the air: thin at both ends, brightest where the blade is
 	var im := ImmediateMesh.new(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if not mats.has("slash"):

@@ -64,11 +64,12 @@ const MOVES := {
 	"sweep": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.24, 0.14, 0.14, 8, -34, -10], ["H", -0.5, 0.16, -0.36, -12, 44, 26], ["F", -0.78, 0.08, -0.2, -14, 60, 30], [1, 0, 0, 0, 0, 0, 0]]},
 	"sweep_left": {"l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.2, 0.12, 0.14, 8, 30, 8], ["H", 0.5, 0.14, -0.34, -8, -42, -20], ["F", 0.7, 0.06, -0.18, -10, -54, -24], [1, 0, 0, 0, 0, 0, 0]], "r": [[0, 0, 0, 0, 0, 0, 0], ["H", 0.14, -0.1, 0.12, 0, -8, 0], [1, 0, 0, 0, 0, 0, 0]]},
 	"punch": {"l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.08, 0, 0.2, 0, 8, 0], ["H", 0.36, 0.3, -0.66, 12, -14, -10], ["F", 0.32, 0.26, -0.5, 9, -12, -8], [1, 0, 0, 0, 0, 0, 0]], "r": [[0, 0, 0, 0, 0, 0, 0], ["H", 0.1, -0.08, 0.2, 0, -8, 0], [1, 0, 0, 0, 0, 0, 0]]},
-	"claw": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.12, 0.16, 0.16, 26, -16, 0], ["H", -0.2, 0.04, -0.46, -30, 24, 0], ["F", -0.26, -0.06, -0.34, -40, 28, 0], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.12, 0.16, 0.16, 26, 16, 0], ["H", 0.2, 0.04, -0.46, -30, -24, 0], ["F", 0.26, -0.06, -0.34, -40, -28, 0], [1, 0, 0, 0, 0, 0, 0]]},
+	"claw": {"r": [[0, 0, 0, 0, 0, 0, 0], ["W", 0.14, 0.34, 0.12, 34, -18, -8], ["H", -0.16, 0.2, -0.42, 2, 20, 10], ["F", -0.26, 0.06, -0.34, -12, 28, 14], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], ["W", -0.14, 0.34, 0.12, 34, 18, 8], ["H", 0.16, 0.2, -0.42, 2, -20, -10], ["F", 0.26, 0.06, -0.34, -12, -28, -14], [1, 0, 0, 0, 0, 0, 0]]},
 	"look": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.16, 0.12, 0.02, 14, 26, 24], [0.42, -0.18, 0.14, 0.02, 16, 30, 28], [0.62, -0.12, 0.13, 0, 14, -14, -32], [0.8, -0.1, 0.1, 0, 10, -10, -26], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.06, 0.05, 0, 8, -8, -14], [0.7, 0.05, 0.05, 0, 6, 8, 12], [1, 0, 0, 0, 0, 0, 0]]},
 	"reload": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.04, -0.24, 0.1, -20, 10, 20], [0.5, 0.02, -0.3, 0.1, -26, 14, 28], [0.72, 0.03, -0.2, 0.06, -14, 6, 12], [0.88, 0, 0.05, -0.04, 7, 0, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.08, -0.12, 0.05, -8, -6, 0], [0.6, 0.12, -0.05, -0.04, 6, -10, 0], [0.88, 0, 0.03, 0, 3, 0, 0], [1, 0, 0, 0, 0, 0, 0]]}}
 const PRIMARY := {"zeus": "throw", "hades": "thrust", "poseidon": "thrust", "achilles": "stab", "polyphemus": "club", "hyacinthus": "fling", "hun_batz": "flick", "atalanta": "loose", "medusa": "hiss", "camazotz": "flick", "persephone": "wave", "ah_puch": "wave", "pythia": "wave", "siren": "pluck",
 	"chang_e": "fling", "hou_yi": "loose", "patroclus": "throw", "hephaestus": "throw", "ne_zha": "stab", "set": "wave", "ra": "wave", "freya": "wave", "loki": "claw", "thor": "club", "horus": "thrust", "khepri": "wave", "arachne": "flick", "xochipilli": "wave", "charon": "flick", "heimdall": "sweep", "xiuhtecuhtli": "thrust", "sun_wukong": "stab", "quetzalcoatl": "wave"}
+const STREAKS := {"sweep": ["r"], "sweep_left": ["l"], "club": ["r"], "claw": ["r", "l"]}   # blows that draw a line in the air, and with which hand
 const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "camazotz": "claw", "atalanta": "sweep_left", "siren": "sweep_left", "hou_yi": "sweep_left", "patroclus": "punch", "horus": "punch", "loki": "claw", "heimdall": "punch", "xiuhtecuhtli": "punch"}
 
 ## A weight on a spring. `goal` is chased; `v` can be kicked.
@@ -116,17 +117,23 @@ func tip() -> Vector3:   # where a shot leaves, on this screen
 	if brood: return brood[biter].on.global_transform * Vector3(0, -0.01, -0.11)
 	return global_transform * Vector3(0.14, -0.3, -0.9)
 
+static func point(w: Node3D, blunt := false) -> Variant:   # the far end of a weapon, or its middle. Null when there is nothing in it
+	var box := AABB(); var any := false
+	for x: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+		var b := x.transform * x.get_aabb(); box = b if not any else box.merge(b); any = true
+	if not any: return null
+	var at := box.get_center(); var i := box.size.max_axis_index()
+	if not blunt: at[i] = box.end[i] if absf(box.end[i]) > absf(box.position[i]) else box.position[i]
+	return at
+
 func _find_tip() -> void:
 	held = null; away = null; thrown = 1.0
 	for side in ["r", "l"]:
 		var w: Node3D = arm[side].find_child("weapon", true, false) if arm.has(side) else null
 		if w == null or side == "l" and f.d.model != "siren": continue
-		var box := AABB(); var any := false
-		for x: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
-			var b := x.transform * x.get_aabb(); box = b if not any else box.merge(b); any = true
-		if not any: continue
-		held = w; end = box.get_center(); var i := box.size.max_axis_index()
-		if side == "r": end[i] = box.end[i] if absf(box.end[i]) > absf(box.position[i]) else box.position[i]
+		var far = point(w, side == "l")
+		if far == null: continue
+		held = w; end = far
 		return
 
 func build(who: Fighter) -> void:
@@ -200,6 +207,8 @@ func act(kind: String, long: float, hit_at: float) -> void:
 	move = now; move_t = 0.0; still = 0.0; secs = maxf(long, 0.16); land_at = clampf(hit_at / secs, 0.1, 0.6)
 	body.v[1] -= 0.5 if kind == "attack" else 0.9
 	if bow and now == "loose": bow.loosed()
+	if now in STREAKS: Streak.along(self, STREAKS[now])
+	jabbing = 0.4 if kind == "melee" or kind == "attack" and now in STREAKS else 0.0
 	if kind == "attack" and f.d.model in THROWN or now == "hurl" and f.d.model == "achilles": thrown = 0.0
 
 ## a smooth curve through the keys, with no corners where they meet
@@ -241,7 +250,7 @@ func run(dt: float, look: Vector2) -> void:
 	elif not f.grounded and not was_air and f.velocity.y > 3.0: body.v[0] -= 0.55
 	was_air = not f.grounded
 	if was_air: fall = f.velocity.y
-	sway.run(dt); body.run(dt)
+	sway.run(dt); body.run(dt); jabbing = maxf(0.0, jabbing - dt)
 	# --- what the hands are doing
 	if f.reloading > 0.0 and not reloading:
 		reloading = true; move = RELOAD.get(f.d.model, "re_charm"); move_t = 0.0; secs = f.reloading; Sfx.at(f.match_, "chime", f.global_position, -20, 0.8)
@@ -255,6 +264,8 @@ func run(dt: float, look: Vector2) -> void:
 	if move == "look" and still < 2.0: move = ""
 	if still > 7.0 and move == "": move = "look"; move_t = 0.0; secs = 3.4; still = 2.5
 	if move:
+		if move == "stab" and move_t < land_at + 0.04 and move_t + dt / secs >= land_at + 0.04 and held: Streak.jolt(self, held, end, 0.4)
+		if move == "punch" and move_t < land_at + 0.08 and move_t + dt / secs >= land_at + 0.08: Streak.jolt(self)
 		move_t += dt / secs
 		if move_t >= 1.0: move = ""
 	if v > 0.5 and move == "look": move = ""
@@ -307,6 +318,7 @@ func run(dt: float, look: Vector2) -> void:
 ## Medusa fights with her hair: two of her snakes hang into the upper corners of her view, look about, and strike in turn.
 var brood: Array[Dictionary] = []
 var filling: Gather
+var jabbing := 0.0   # a quick blow is under way: its line in the air follows the weapon, so no wide one is needed
 var biter := 0
 func bite() -> void:   # the next of them spits
 	if brood.is_empty(): return
