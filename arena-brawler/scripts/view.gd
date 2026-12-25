@@ -121,13 +121,14 @@ func _camera(dt: float, snap := false) -> void:
 		sweep = maxf(0.0, sweep - dt / 1.9); var k := smoothstep(0.0, 0.75, sweep); to = to.lerp(v3(sim.map.orb), 0.85 * k); dist = Settings.zoom * (1.0 + 0.3 * k)
 	var close := clampf(1.0 - (Time.get_ticks_msec() - last_ms) / LINGER, 0.0, 1.0); close = smoothstep(0.0, 0.35, close)
 	if close > 0.0: to = to.lerp(last_at, 0.75 * close)
-	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * (7.0 if close <= 0.0 else 14.0)))
+	focus = to if snap else focus.lerp(to, 1.0 - exp(-dt * ((7.0 if me >= 0 else 2.0) if close <= 0.0 else 14.0)))
 	kick_v += (-kick * 260.0 - kick_v * 20.0) * minf(dt, 0.033); kick += kick_v * minf(dt, 0.033)
 	near_ = lerpf(near_, 1.0 - 0.2 * close, 1.0 - exp(-dt * 9.0)); if Net.role == Net.OFF and slowed: Engine.time_scale = lerpf(1.0, 0.3, close); slowed = close > 0.0
 	shake = maxf(0.0, shake - dt * 2.6)
 	quake += dt; var off := Vector3(sin(quake * 83.0) + sin(quake * 57.0 + 1.0), sin(quake * 71.0 + 2.0) + sin(quake * 47.0), 0) * shake * shake * 0.16 + kick if Settings.shake else Vector3.ZERO   # a tremble of its own rhythm, the same on every screen
 	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist * near_ + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
 	if me >= 0: cam.position -= cam.basis.y * dist * near_ * 0.035   # the ability bar takes the foot of the screen, so the fight sits a little higher
+	else: cam.position -= cam.basis.x * dist * near_ * 0.16   # behind the menu: the fight goes on beside the buttons
 	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
 
 func _process(dt: float) -> void:

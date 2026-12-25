@@ -90,7 +90,12 @@ func backdrop() -> void:   # bots fight behind the menu
 	var s := Sim.new(MapData.ALL.keys().pick_random()); s.use_boons = false; brains = []
 	var bag := Heroes.ORDER.duplicate(); bag.shuffle()
 	for i in 6: brains.append(Brain.new(s.add(bag[i], i % 2), s, 2))
-	s.begin(); s.clock = 0.1; sim = s; me = -1; view = View.new(); add_child(view); view.setup(s, -1); ground = view; view.dist = 26.0
+	s.begin(); s.clock = 0.1
+	for i in 60 * 12:   # the walk out is over and they have met
+		for b in brains: b.tick(Sim.DT)
+		s.step(); s.ev.clear()
+		if s.state == Sim.FIGHT and s.bodies.any(func(o): return o.hp < o.max_hp * 0.95): break
+	sim = s; me = -1; view = View.new(); add_child(view); view.setup(s, -1); ground = view; view.dist = 26.0
 
 func leave() -> void:
 	for n in [view, hud]: if n and is_instance_valid(n): n.queue_free()

@@ -11,6 +11,7 @@ var mind := {}                   # id -> [where they were last seen, when]
 var trail := Vector2.INF         # where to go looking
 var roam := Vector2.INF
 var walk := Vector2.ZERO
+var hasty := false               # getting out of the way of something
 var side := 1.0
 var side_t := 0.0
 var err := Vector2.ZERO
@@ -27,19 +28,23 @@ func _init(who: Body, s: Sim, level: int) -> void: b = who; sim = s; skill = lev
 func tick(dt: float) -> void:
 	if stay or not b.alive or sim.state in [Sim.BOON, Sim.DONE]: b.cmd.move = Vector2.ZERO; return
 	think -= dt; side_t -= dt
-	if side_t <= 0.0: side = -side if sim.rng.randf() < 0.7 else side; side_t = sim.rng.randf_range(0.5, 1.4)
+	if side_t <= 0.0: side = -side if sim.rng.randf() < 0.7 else side; side_t = sim.rng.randf_range(0.9, 2.2)
 	if think <= 0.0:
 		think = REACT[skill] * sim.rng.randf_range(0.7, 1.3)
 		_look(); _pick(); _walk()
 		err = Vector2.from_angle(sim.rng.randf() * TAU) * sim.rng.randf() * MISS[skill]
 		if sim.state == Sim.FIGHT: _act()
-	b.cmd.move = walk
+	b.cmd.move = _step(b.cmd.move, dt)
 	if target and target.alive: _point(b.cast.get("slot", "m1"))
 	elif sim.state == Sim.READY: b.cmd.aim = sim.map.orb
 	elif b.poke_t > 0.0: b.cmd.aim = b.poke                                  # struck from out of sight: turn to it
 	elif b.cast or int(b.cmd.press): pass
 	elif trail != Vector2.INF and b.pos.distance_to(trail) > 1.0: b.cmd.aim = trail
 	else: b.cmd.aim = b.pos + (walk if walk else b.face).rotated(sin(sim.time * 2.3 + b.id * 1.7) * 1.1) * 6.0   # look about while walking
+
+func _step(was: Vector2, dt: float) -> Vector2:   # feet turn in a curve, not on the spot; quicker when something is about to land
+	if walk.length() < 0.1 or was.length() < 0.1: return walk
+	return Vector2.from_angle(rotate_toward(was.angle(), walk.angle(), dt * (22.0 if hasty else 11.0))) * walk.length()
 
 func _look() -> void:
 	spotted.assign(sim.foes(b).filter(func(o): return sim.shown(b, o) and not (o.has("hide") and o.pos.distance_to(b.pos) > 2.5)))
@@ -104,7 +109,7 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 
 func _walk() -> void:
 	var go := Vector2.ZERO; var map := sim.map
-	var out := _danger()
+	var out := _danger(); hasty = out != Vector2.ZERO
 	var late := sim.state == Sim.FIGHT and sim.clock > Sim.CLOSE_AT - 6.0
 	if late and b.pos.distance_to(map.orb) > maxf(2.0, sim.ring - 3.0): go = map.toward(b.pos, map.orb)
 	else:
@@ -123,9 +128,10 @@ func _walk() -> void:
 		elif target:
 			var v := target.pos - b.pos; var d := v.length(); var seen := map.clear(b.pos, target.pos)
 			var near: float = b.d.near
+			if map.blocked(b.pos + v.orthogonal().normalized() * side * 0.9, b.r): side = -side; side_t = maxf(side_t, 0.8)   # a wall that way: go round the other way
 			if b.d.role in ["Tank", "Fighter"]:
 				var spent: bool = hurt < 0.3 and target.hp > b.hp and skill > 0
-				go = map.toward(b.pos, target.pos) if d > near * 0.8 else v.orthogonal().normalized() * side * 0.8
+				go = map.toward(b.pos, target.pos) if d > near * 0.8 or not seen else v.orthogonal().normalized() * side * 0.8
 				if spent and d < 5.0: go = _away(v)
 			elif not seen: go = map.toward(b.pos, target.pos)
 			elif d > near + 1.5: go = map.toward(b.pos, target.pos) + v.orthogonal().normalized() * side * 0.4
