@@ -83,6 +83,18 @@ class Part:
             P[:,1]+=.45*step(.8,1.,t)*np.clip(1-(q[:,0]**2+q[:,2]**2)*.6,0,1)
         if re.match(r"^leg(_|$)",s.name) and s.h[1]>1.6 and s.h[0]<3.2:   # a foot that points forward, an ankle, a calf
             foot=step(.3,.12,t);P[:,2]-=foot*1.15*(q[:,2]<0.2)*np.clip(-q[:,2]+.2,0,1);k=1-.13*np.exp(-((t-.36)/.1)**2)+.04*np.exp(-((t-.65)/.14)**2);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=np.where(t>.25,s.c[2]+(P[:,2]-s.c[2])*k,P[:,2])
+        if s.name.startswith("shank_"):   # a horse's leg: heavy at the top, a knee, a thin cannon bone and the joint above the hoof
+            y=np.clip((P[:,1]-s.lo[1])/(s.hi[1]-s.lo[1]),0,1);k=.56+.5*step(.42,.95,y)+.13*np.exp(-((y-.44)/.09)**2)+.12*np.exp(-((y-.06)/.07)**2)
+            for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
+            P[:,2]+=.3*np.exp(-((y-.62)/.2)**2)*(1 if s.name.endswith("True") else -.4)
+        if s.name.startswith("hoof_"):
+            y=np.clip((P[:,1]-s.lo[1])/(s.hi[1]-s.lo[1]),0,1);k=1.08-.34*y
+            for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*k
+            P[:,2]-=.22*(1-y)*(q[:,2]<0)
+        if s.name=="horse_head":   # broad between the eyes, narrow at the nose, with a jaw
+            z=np.clip((s.hi[2]-P[:,2])/(s.hi[2]-s.lo[2]),0,1);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1.35-.45*step(.3,.8,z)+.12*np.exp(-((z-.95)/.1)**2))
+        if s.name=="barrel":   # a deep chest, a tucked belly, a round rump
+            z=(P[:,2]-s.lo[2])/(s.hi[2]-s.lo[2]);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1.04-.14*np.exp(-((z-.5)/.2)**2)+.08*np.exp(-((z-.82)/.13)**2));P[:,1]+=.55*np.exp(-((z-.62)/.18)**2)*(q[:,1]<0)
         if re.match(r"^arm_",s.name) and s.h[1]>1.4 and s.h[1]>1.1*s.h[0] and s.h[0]<3.2:   # shoulder, elbow, wrist, fist
             k=1+.07*np.exp(-((t-.82)/.13)**2)-.09*np.exp(-((t-.54)/.09)**2)+.05*np.exp(-((t-.42)/.08)**2)-.13*np.exp(-((t-.215)/.055)**2)+.08*np.exp(-((t-.08)/.09)**2)
             k=k*np.sqrt(np.clip(1-(np.clip(t-.8,0,.2)/.27)**2,.05,1))

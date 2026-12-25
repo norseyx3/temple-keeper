@@ -375,7 +375,8 @@ func _apart() -> void:
 			var v := b.pos - a.pos; var gap := a.r + b.r - v.length()
 			if gap <= 0.0: continue
 			var n := v.normalized() if v.length() > 0.01 else Vector2.RIGHT
-			a.pos = map.slide(a.pos - n * gap * 0.5, a.r); b.pos = map.slide(b.pos + n * gap * 0.5, b.r)
+			var by := minf(gap * 0.5, 0.11)   # whoever lands on somebody is shouldered aside within a few ticks, not from one to the next
+			a.pos = map.slide(a.pos - n * by, a.r); b.pos = map.slide(b.pos + n * by, b.r)
 		if orb.hp > 0.0 and a.pos.distance_to(orb.pos) < a.r + 0.7 and not a.move: a.pos = map.slide(orb.pos + (a.pos - orb.pos).normalized() * (a.r + 0.7), a.r)
 
 # ------------------------------------------------------------------ hurting and healing

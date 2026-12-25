@@ -104,6 +104,7 @@ func ground_at(screen: Vector2) -> Vector2:
 	return Vector2(o.x + d.x * t, o.z + d.z * t)
 
 func _exit_tree() -> void: Engine.time_scale = 1.0
+var quake := 0.0
 func _camera(dt: float, snap := false) -> void:
 	if still: return
 	var to := v3(sim.map.orb)
@@ -124,7 +125,7 @@ func _camera(dt: float, snap := false) -> void:
 	kick_v += (-kick * 260.0 - kick_v * 20.0) * minf(dt, 0.033); kick += kick_v * minf(dt, 0.033)
 	near_ = lerpf(near_, 1.0 - 0.2 * close, 1.0 - exp(-dt * 9.0)); if Net.role == Net.OFF and slowed: Engine.time_scale = lerpf(1.0, 0.3, close); slowed = close > 0.0
 	shake = maxf(0.0, shake - dt * 2.6)
-	var off := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * shake * 0.3 + kick if Settings.shake else Vector3.ZERO
+	quake += dt; var off := Vector3(sin(quake * 83.0) + sin(quake * 57.0 + 1.0), sin(quake * 71.0 + 2.0) + sin(quake * 47.0), 0) * shake * shake * 0.16 + kick if Settings.shake else Vector3.ZERO   # a tremble of its own rhythm, the same on every screen
 	cam.position = focus + Vector3(0, sin(deg_to_rad(56)), cos(deg_to_rad(56))) * dist * near_ + off; cam.rotation = Vector3(-deg_to_rad(56), 0, 0)
 	if me >= 0: cam.position -= cam.basis.y * dist * near_ * 0.035   # the ability bar takes the foot of the screen, so the fight sits a little higher
 	var ear := get_node_or_null("Ear"); if ear: ear.position = focus + Vector3(0, 6, 3)
@@ -221,11 +222,25 @@ func _stand(n: Node3D, z: Dictionary) -> void:   # the see-through part of a las
 	if z.a.get("look", "") in Spectacle.GROUND: return   # a scene of its own
 	var foe := not kin(z.team); var w := Volume.lasting(z.a, z.rad, team_col(z.team), foe); n.add_child(w); Volume.strong(w, 0.85 if foe else 0.55)
 
+const HEAVY := ["wall", "drift", "forest", "hill", "stones", "packs", "nest", "jorm", "turret", "scorpion"]
+func _close(n: Node3D) -> void:   # what lay on the ground draws together, what stood on it sinks, and a mark whose blow has landed fades under it
+	if not n.visible: n.queue_free(); return
+	var t := n.create_tween().set_parallel(); var mk := n.get_node_or_null("Mark") as MeshInstance3D
+	if n.get_meta("look", "") in HEAVY: t.tween_property(n, "position:y", n.position.y - 2.2, 0.34).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); if mk: mk.hide()
+	elif n.has_meta("up"): t.tween_property(n, "scale", Vector3(0.05, 0.4, 0.05), 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	else:
+		var mm: ShaderMaterial = mk.material_override if mk else null; var was: float = mm.get_shader_parameter("strong") if mm and mm.get_shader_parameter("strong") is float else 0.5
+		for x in ["Coming", "Wall"]: if n.has_node(x): n.get_node(x).hide()
+		t.tween_method(func(k: float): if mm: mm.set_shader_parameter("strong", was * k), 1.0, 0.0, 0.16)
+	t.chain().tween_callback(n.queue_free)
+func _open_up(o: Node3D) -> void:   # a patch spreads out over its first moments
+	o.scale = Vector3(0.55, 1.0, 0.55); o.create_tween().tween_property(o, "scale", Vector3.ONE, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
 func _marks(_dt: float) -> void:
 	for z in sim.zones:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
-			n = Node3D.new(); add_child(n); zones[z.id] = n
+			n = Node3D.new(); add_child(n); zones[z.id] = n; n.set_meta("look", z.a.get("look", ""))
 			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "scorpion", "nest", "jorm", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
@@ -247,7 +262,7 @@ func _marks(_dt: float) -> void:
 		if z.delay > 0.0 and n.has_node("Coming"):
 			var k := clampf(1.0 - z.delay / z.wait, 0.0, 1.0); Volume.fall(n.get_node("Coming"), k); Volume.rise(n.get_node("Wall"), (0.3 + 0.9 * k) * (2.0 if z.a.get("tall", false) else 1.0))
 		if z.delay <= 0.0 and not n.has_meta("up"):
-			n.add_child(_ink(z)); n.set_meta("up", true)
+			var o := _ink(z); n.add_child(o); n.set_meta("up", true); _open_up(o)
 			for x in ["Coming", "Wall"]: if n.has_node(x): n.get_node(x).queue_free()
 			if not z.a.get("trap", false) and z.a.get("look", "") != "decoy": _stand(n, z)
 
@@ -325,7 +340,7 @@ func hear(events: Array) -> void:
 			"quit":
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])
 			"gone":
-				if zones.has(e[1]): zones[e[1]].queue_free(); zones.erase(e[1])
+				if zones.has(e[1]): _close(zones[e[1]]); zones.erase(e[1])
 			"fall":
 				var b := sim.bodies[e[1]]; arena.cheer = 1.6; shake = maxf(shake, 0.8 if e[1] == me else 0.45); if sees(b): Gait.farewell(self, v3(b.pos, 0.0), b)
 				last_at = v3(b.pos) if sees(b) else Vector3.INF

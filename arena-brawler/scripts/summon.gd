@@ -103,7 +103,7 @@ func step(dt: float, id: int) -> void:
 static func bite(m: Node3D, look: String, at: Vector3) -> bool:   # what is left where it ended
 	var low := Vector3(at.x, 0.08, at.z)
 	match look:
-		"spider": var w := Fx.web(0.85); m.add_child(w); w.position = low; Fx._fade(w, 1.1); Fx.burst(m, at, Color(0.75, 0.45, 1), 10, 3.0, 0.1)
+		"spider": var w := Fx.web(0.85); m.add_child(w); w.position = low; var tw := w.create_tween(); tw.tween_interval(0.85); tw.tween_property(w, "scale", Vector3.ONE * 0.05, 0.25).set_ease(Tween.EASE_IN); tw.tween_callback(w.queue_free); Fx.burst(m, at, Color(0.75, 0.45, 1), 10, 3.0, 0.1)
 		"troupe": Fx.blot(m, low, 0.9, Color(0.1, 0.5, 0.42), 1.4); Fx.burst(m, at, Color(0.3, 0.95, 0.7), 16, 5.0, 0.15)
 		"king": Fx.burst(m, at, Color(1, 0.85, 0.4), 18, 4.0, 0.12)   # a puff of fur
 		"scarab": Fx.burst(m, at, Color(1, 0.7, 0.3), 14, 4.5, 0.14)

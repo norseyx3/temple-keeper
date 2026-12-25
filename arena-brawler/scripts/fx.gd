@@ -41,7 +41,7 @@ static func gleam(c: Color) -> StandardMaterial3D:   # bright in any light, and 
 	if c.a < 0.99: return glow(c)
 	var k := ["g", c]
 	if not mats.has(k):
-		var m := StandardMaterial3D.new(); m.albedo_color = c.darkened(0.2); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = lerpf(0.66, 0.16, clampf(c.get_luminance(), 0.0, 1.0)); m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.4; m.rim_tint = 0.5; _brush(m); mats[k] = m
+		var m := StandardMaterial3D.new(); var pale := smoothstep(0.7, 1.0, c.get_luminance()); m.albedo_color = c.darkened(0.2 + 0.2 * pale).lerp(Color(0.55, 0.62, 0.8), 0.22 * pale); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = lerpf(0.66, 0.16, clampf(c.get_luminance(), 0.0, 1.0)); m.roughness = 0.6; m.rim_enabled = true; m.rim = 0.4; m.rim_tint = 0.5; _brush(m); mats[k] = m
 	return mats[k]
 static func block(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = pebble(size); mi.material_override = gleam(c) if lit else plain(c); mi.position = at
@@ -472,6 +472,8 @@ void fragment(){ ALBEDO = col.rgb; float near = smoothstep(9.0, 26.0, length(VER
 	mi.material_override = m
 	return mi
 
+static func _blink(n: Node3D, secs: float, r: float) -> void:   # a flash: open at once, then closing
+	n.scale = Vector3.ONE * r * 0.45; var tw := n.create_tween(); tw.tween_property(n, "scale", Vector3.ONE * r, secs * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_property(n, "scale", Vector3.ONE * 0.02, secs * 0.65).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(n.queue_free)
 static func _fade(n: Node3D, secs: float, grow := Vector3.ZERO) -> void:
 	var tw := n.create_tween()
 	if grow != Vector3.ZERO: tw.tween_property(n, "scale", grow, secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -518,7 +520,7 @@ static func puff(m: Node3D, at: Vector3, r: float, c: Color, n := 6) -> void:   
 static func tint(look: String) -> Color: return LOOK_COL.get(look, Color(1, 0.92, 0.7))
 static func pop(m: Node3D, at: Vector3, c: Color, r: float) -> void:   # a small bright flash
 	if off: return
-	var hit := Effect.one("fx_flash", Vector2.ONE * 1.6, c.lightened(0.3)); m.add_child(hit); hit.global_position = at; hit.scale = Vector3.ONE * r * 0.35; _fade(hit, 0.13, Vector3.ONE * r)
+	var hit := Effect.one("fx_flash", Vector2.ONE * 1.6, c.lightened(0.3)); m.add_child(hit); hit.global_position = at; _blink(hit, 0.15, r)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	burst(m, at, c, n, speed, 0.13, "fx_petal"); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.1, "fx_petal")
@@ -526,7 +528,7 @@ static func heal(m: Node3D, at: Vector3) -> void: burst(m, at, Color(0.55, 1, 0.
 static func boom(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if off: return
 	burst(m, at, c, 12, r * 3.0, 0.14); puff(m, at, r * 0.8, c.lerp(Color(0.85, 0.82, 0.8), 0.55), 5)
-	var hit := Effect.one("fx_flash", Vector2.ONE * 2.0, c); m.add_child(hit); hit.global_position = at + Vector3.UP * 0.3; hit.scale = Vector3.ONE * 0.3; _fade(hit, 0.18, Vector3.ONE * r)
+	var hit := Effect.one("fx_flash", Vector2.ONE * 2.0, c); m.add_child(hit); hit.global_position = at + Vector3.UP * 0.3; _blink(hit, 0.22, r)
 static func fire() -> CPUParticles3D: return Effect.fire(1.0)
 static func fire_col(p: CPUParticles3D, c: Color) -> void: Effect.paint(p, c)
 static func vapour(r: float, c: Color, thin := 0.0) -> Node3D:
@@ -542,7 +544,7 @@ static func cloud(at: Vector3, c: Color) -> Node3D:
 static func drift(half: float) -> Node3D:   # Khione's snow, piled up, with ice showing through
 	var o := Node3D.new(); var n := int(half * 3.0) + 1
 	for i in n:
-		var x := -half + 0.2 + i * (half * 2.0 - 0.4) / (n - 1); var h := 1.25 + 0.35 * sin(i * 2.3); o.add_child(ball(Vector3(0.95, h * 1.1, 0.85), Color(0.9, 0.96, 1), Vector3(x, h * 0.42, 0.1 * sin(i * 1.9)))); o.add_child(ball(Vector3(0.6, 0.5, 0.6), Color(0.96, 0.98, 1), Vector3(x + 0.16, h * 0.86, 0.12 * sin(i * 2.9))))
+		var x := -half + 0.2 + i * (half * 2.0 - 0.4) / (n - 1); var h := 1.25 + 0.35 * sin(i * 2.3); o.add_child(ball(Vector3(0.95, h * 1.1, 0.85), Color(0.72, 0.83, 0.97), Vector3(x, h * 0.42, 0.1 * sin(i * 1.9)), false)); o.add_child(ball(Vector3(0.6, 0.5, 0.6), Color(0.84, 0.91, 1), Vector3(x + 0.16, h * 0.86, 0.12 * sin(i * 2.9)), false))
 		if i % 2: var ic := cone(Vector3(0.34, h + 1.0, 0.34), Color(0.5, 0.82, 1), Vector3(x + 0.1, h * 0.5 + 0.2, -0.2), true); ic.rotation.z = 0.3 * sin(i); o.add_child(ic)
 	return o
 static func packs(half: float) -> Node3D:   # a merchant's load: bales, jars, a jaguar skin, quetzal feathers

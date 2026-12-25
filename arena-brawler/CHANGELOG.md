@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.99.0 (2026-12-25 10:41 UTC): Nothing pops
+- Nothing pops any more. A patch of ground spreads out as it lands and draws together when it ends, walls and drifts sink back into the floor, and the flash of a hit closes instead of being switched off.
+- Whoever lands on top of somebody is shouldered aside, not moved from one picture to the next.
+- The camera's shake is a tremble with a rhythm of its own now, the same on every screen, not noise.
+- The Dullahan rides a real horse: a deep chest, knees, fetlocks, hoofs, and a head that narrows to the nose.
+- White things keep their shape in bright light: snow, moon blades, feathers, bones.
+- Whoever is inked or blindfolded is tinted, no longer nearly black. Portraits fill their tiles on the selection page.
+
 ## v0.98.0 (2026-12-25 10:26 UTC): In motion
 - Limbs ease into a blow and out of it. Before, arms, hips and weapons went from standing to full speed within one picture; in the same fights there are now about one in twenty of those jolts left, nearly all of them dashes and blinks.
 - Wings no longer jerk. Their beat jumped to a random place with every change of pace, and it got worse the longer a match lasted.

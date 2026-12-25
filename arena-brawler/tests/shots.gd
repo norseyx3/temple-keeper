@@ -231,6 +231,38 @@ func _ready() -> void:
 				strip.save_png("%s/%02d_gait.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"asked":   # asked:hero : the bar with one ability under way, the next one asked for, and one refused for want of energy
 				main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; main.set_physics_process(false); var b: Body = s.bodies[0]; b.energy = 12.0; b.cast = {"slot": "m2", "t": 0.3, "all": 0.4}; b.want = "e"; b.want_t = 0.3; await wait(50); main.hud.deny["ex1"] = 0.3; await wait(1)
+			"pops":   # pops:hero:secs : what vanishes from one picture to the next while it is still large, solid and in sight
+				seed(int(a[3]) if a.size() > 3 else 7); fight(a[1]); await run(3.0); main.set_physics_process(false); RenderingServer.render_loop_enabled = false; var had := {}; var gone := {}; var born := {}
+				for k in int(float(a[2]) * 60):
+					var s: Sim = main.sim; for b in main.brains: b.tick(Sim.DT)
+					s.step(); main.view.cursor = s.bodies[0].cmd.aim; main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					var now := {}; var tops: Array = main.view.get_children().filter(func(n): return n is Node3D and not n is Camera3D and not n is ArenaView and not n is Fog and not n is Light3D)
+					for f in main.view.men: tops.erase(f); if f.ward: tops.append_array(f.ward.get_children())
+					for n: Node3D in tops:
+						if n in [main.view.aim, main.view.spot, main.view.far] or not n.is_visible_in_tree() or n.is_queued_for_deletion(): continue
+						var big := 0.0; var ms := n.find_children("*", "MeshInstance3D", true, false); if n is MeshInstance3D: ms.append(n)
+						for m: MeshInstance3D in ms:
+							if not m.is_visible_in_tree() or m.mesh == null or m.global_position.y < -0.6: continue
+							var w := m.get_aabb().size * m.global_transform.basis.get_scale(); var see := 1.0 - m.transparency; var mt := m.material_override if m.material_override else m.mesh.surface_get_material(0)
+							if mt is StandardMaterial3D: see *= mt.albedo_color.a
+							if mt is ShaderMaterial:
+								for q in ["col", "t", "k", "fade", "a", "strong", "alpha", "life", "see", "left", "thin"]:
+									var x = mt.get_shader_parameter(q); if q == "col" and x is Color: x = x.a
+									if x is float: see *= clampf(x, 0.0, 1.0) if not q in ["k", "t", "thin"] else clampf(1.15 - x, 0.0, 1.0)
+							big = maxf(big, (w.x * w.z + w.x * w.y + w.y * w.z) ** 0.5 * see)
+						if big > 0.02:
+							var o: Array = had.get(n.get_instance_id(), [0.0, "", 0.0]); var nm := str(n.get_meta("look", "")) + " " + str(n.name).rstrip("0123456789").trim_prefix("@") + " " + ",".join(n.get_children().slice(0, 3).map(func(c): return str(c.name).trim_prefix("@").rstrip("0123456789@")))
+							if n is MeshInstance3D: var mq := (n as MeshInstance3D).material_override; nm = "MESH " + str(Fx.shaders.find_key(mq.shader) if mq is ShaderMaterial and Fx.shaders.find_key(mq.shader) else mq.shader.code.right(60).replace("\n", " ") if mq is ShaderMaterial else mq) + ("" if mq else str((n as MeshInstance3D).mesh.get_class()) + str(n.get_child_count()) + str((n as MeshInstance3D).mesh.surface_get_material(0))) + " " + str(n.get_script().get_global_name() if n.get_script() else "")
+							elif ms: var q0 := (ms[0] as MeshInstance3D).material_override; nm += " of " + str(ms.size()) + " " + str(Fx.shaders.find_key(q0.shader) if q0 is ShaderMaterial else "#" + (q0 as StandardMaterial3D).albedo_color.to_html(false) if q0 is StandardMaterial3D else "") + " " + str((ms[0] as MeshInstance3D).get_aabb().size.snappedf(0.1))
+							if n.get_script(): nm = str(n.get_script().get_global_name()) + " " + str(n.get("kind"))
+							for id in main.view.shots: if main.view.shots[id] == n: nm = "SHOT " + (str(s.shots.filter(func(z): return z.id == id)[0].look) if s.shots.any(func(z): return z.id == id) else o[1].trim_prefix("SHOT "))
+							for id in main.view.zones: if main.view.zones[id] == n: nm = "ZONE " + (str(s.zones.filter(func(z): return z.id == id)[0].get("look", "?")) if s.zones.any(func(z): return z.id == id) else o[1].trim_prefix("ZONE "))
+							now[n.get_instance_id()] = [big, nm, maxf(big, o[2] * 0.93)]
+					for id in had: if not now.has(id) and had[id][0] > 0.3 and had[id][0] > had[id][2] * 0.5: had[id][1] += " hidden" if is_instance_id_valid(id) and not instance_from_id(id).is_queued_for_deletion() else ""; var g: Array = gone.get(had[id][1], [0, 0.0]); gone[had[id][1]] = [g[0] + 1, maxf(g[1], snappedf(had[id][0], 0.1))]
+					had = now
+				var ks := gone.keys(); ks.sort_custom(func(x, y): return gone[x][0] * gone[x][1] > gone[y][0] * gone[y][1]); print("shot pops")
+				for k in ks.slice(0, 30): print("shot   %4d  %s  size %s" % [gone[k][0], k, gone[k][1]])
+				RenderingServer.render_loop_enabled = true; continue
 			"jumps":   # jumps:hero:secs : where in a fight a limb or a body starts, stops or turns too suddenly between two pictures, and what was going on
 				seed(7); fight(a[1]); await run(3.2); main.set_physics_process(false); RenderingServer.render_loop_enabled = false; var last := {}; var tally := {}; var worst := {}; var frames := 0
 				for k in int(float(a[2]) * 60):

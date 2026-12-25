@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.98.0"
+const VERSION := "0.99.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -348,7 +348,7 @@ void fragment(){ vec2 p = (UV - vec2(0.5, 0.5)) * 2.0; float d = length(p * vec2
  float s = smoothstep(1.0, 0.1, d); COLOR = vec4(mix(col.rgb, vec3(1.0), 0.12), s * s * (0.26 + 0.24 * r) + 0.25 * exp(-d * d * 9.0)); }"
 func _tile(h: String, wide: int) -> Button:   # a champion's face and name
 	var b := Look.button("", func(): pass, 16, wide); b.custom_minimum_size = Vector2(wide, wide + 4); b.name = "pick_" + h
-	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6; t.offset_right = -6; t.offset_top = 3; t.offset_bottom = -19; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
+	var t := TextureRect.new(); t.texture = Look.faces.get(h); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 3; t.offset_right = -3; t.offset_top = 3; t.offset_bottom = -19; t.clip_contents = true; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; t.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(t)
 	var l := Look.label(Heroes.DATA[h].name, 12, Look.CREAM, Look.bold); l.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); l.clip_text = true; var fit := Look.bold.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x; l.offset_top = -20; l.offset_bottom = -3; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l)
 	if fit > wide - 6:   # long names stand closer before they get smaller
 		var k := maxf(0.72, (wide - 6) / fit); var px := mini(12, int(12.0 * (wide - 6) / (fit * k))); var over := (fit + 6.0 - wide) * 0.5
