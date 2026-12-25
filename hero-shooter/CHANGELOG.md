@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.65.0 (2026-12-25 00:29 UTC): Lighter Stones
+- The Black Road has about a fifth less to draw in the great hall, with no change you can see. Rounded blocks and merged carvings carry less hidden detail, which helps every map.
+- The ability card (F1) lists the movement tricks on lines of their own. The long line ran out of the card before.
+
 ## v0.64.0 (2026-12-25 00:20 UTC): Cut From the Same Stone
 - The low walls you hide behind belong to their map now, each cut from the stone of the place with its own carved band: a Greek key, lotus, stepped frets, knotwork on timber, clouds. They were the same white chest with a wooden lid everywhere.
 - The bowl on every altar holds charred coals with the fire showing between them.

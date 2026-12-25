@@ -144,6 +144,22 @@ func _ready() -> void:
 				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()
 				for k in range(2, a.size() - 5, 6):
 					cl.look_at_from_position(ml.arena.pos(float(a[k]), float(a[k + 1]), float(a[k + 2])), ml.arena.pos(float(a[k + 3]), float(a[k + 4]), float(a[k + 5]))); await wait(3); get_viewport().get_texture().get_image().save_png("%s/look_%d.png" % [out, k / 6])
+			"cost":   # cost:map : what there is to draw, the heaviest first
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var tally := {}
+				for x_: GeometryInstance3D in main.m.find_children("*", "GeometryInstance3D", true, false):
+					var tris := 0; var times := 1; var what_: Mesh = x_.mesh if x_ is MeshInstance3D else x_.multimesh.mesh if x_ is MultiMeshInstance3D else null
+					if x_ is MultiMeshInstance3D: times = x_.multimesh.instance_count
+					if what_ == null or not x_.is_visible_in_tree(): continue
+					for k_ in what_.get_surface_count(): var ar := what_.surface_get_arrays(k_); tris += (ar[Mesh.ARRAY_INDEX].size() if ar[Mesh.ARRAY_INDEX] else ar[Mesh.ARRAY_VERTEX].size()) / 3
+					var up_n: Node = x_; var key := String(x_.name)
+					while up_n and up_n != main.m: if up_n is Fighter: key = "fighter"; break
+					else: up_n = up_n.get_parent()
+					if key.begins_with("@"): key = "%s surfaces %d" % [what_.resource_path.get_file() if what_.resource_path else what_.get_class(), what_.get_surface_count()]
+					var t_: Array = tally.get(key, [0, 0, 0]); t_[0] += tris * times; t_[1] += what_.get_surface_count(); t_[2] += 1; tally[key] = t_
+				var names_ := tally.keys(); names_.sort_custom(func(p_, q_): return tally[p_][0] > tally[q_][0])
+				for n_ in names_.slice(0, 24): print("COST %-34s %8d triangles %5d draws %5d pieces" % [n_, tally[n_][0], tally[n_][1], tally[n_][2]])
+				names_.sort_custom(func(p_, q_): return tally[p_][1] > tally[q_][1])
+				for n_ in names_.slice(0, 12): print("DRAW %-34s %8d triangles %5d draws %5d pieces" % [n_, tally[n_][0], tally[n_][1], tally[n_][2]])
 			"wakes":   # wakes:map:team:point : what someone sees on coming back
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.1, ""); var mw: Match = main.m; mw.point = int(a[3]); var pw := mw.arena.spawn_point(int(a[2]), 0, mw.point)
 				mw.me.global_position = pw; mw.me.velocity = Vector3.ZERO; main.player.yaw = mw.arena.facing(pw, mw.point); await wait(8)

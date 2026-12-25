@@ -10,13 +10,15 @@ static func box(size: Vector3, r := -1.0) -> Mesh:
 	if made.has(key): return made[key]
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var h := size * 0.5; var inner := h - Vector3.ONE * r
 	var steps: Array[float] = [-1.0, -0.71, -0.38, 0.0]   # where the curve is cut
+	if r <= 0.2: steps = [-1.0, -0.5, 0.0]   # on a small edge the eye can't tell, and it halves what there is to draw
+	var n := steps.size() * 2
 	for ax in 3:
 		var u := (ax + 1) % 3; var v := (ax + 2) % 3
 		for side: float in [-1.0, 1.0]:
-			var row := func(k: int) -> Array:   # eight lines across a face: the curve, the flat, the curve
+			var row := func(k: int) -> Array:   # lines across a face: the curve, the flat, the curve
 				var out := []
 				for s in steps: out.append([-inner[k], s])
-				for s in range(3, -1, -1): out.append([inner[k], -steps[s]])
+				for s in range(steps.size() - 1, -1, -1): out.append([inner[k], -steps[s]])
 				return out
 			var us: Array = row.call(u); var vs: Array = row.call(v); var pts := []
 			for a in us:
@@ -25,7 +27,7 @@ static func box(size: Vector3, r := -1.0) -> Mesh:
 					var d := Vector3.ZERO; d[ax] = side; d[u] = tan(a[1] * PI * 0.25); d[v] = tan(b[1] * PI * 0.25); d = d.normalized(); pts.append([c + d * r, d])
 			for i in us.size() - 1:
 				for j in vs.size() - 1:
-					var q := [i * 8 + j, i * 8 + j + 1, i * 8 + j + 9, i * 8 + j + 8]
+					var q := [i * n + j, i * n + j + 1, i * n + j + n + 1, i * n + j + n]
 					if side < 0.0: q.reverse()
 					for k in [0, 1, 2, 0, 2, 3]: st.set_color(Color.WHITE); st.set_normal(pts[q[k]][1]); st.add_vertex(pts[q[k]][0])
 	st.index(); var m := st.commit(); made[key] = m

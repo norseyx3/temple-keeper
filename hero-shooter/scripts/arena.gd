@@ -52,6 +52,17 @@ func build(m: Match, which: String) -> void:
 
 const MANY := 6000                 # corners. A finer piece stays by itself, for the engine draws it coarser from afar
 const STILL := ["roots", "vine", "bigleaf", "serpent_head", "sunstone", "skullrack", "skull", "stela", "spire", "crystal", "torch", "runestone", "obelisk", "moonroof", "lantern", "lotus_pad", "lotus_blue", "lotus_white", "basin", "maya_pyramid", "far_pyramid", "far_temple", "pavilion"]   # models that never move
+static var coarse := {}
+func _coarse(mesh: Mesh, i: int, slack: float) -> Array:   # merged pieces lose the engine's own coarser versions, so one is picked here: at most this far from the true shape
+	var key := [mesh, i, snappedf(log(slack), 0.5)]
+	if not coarse.has(key):
+		coarse[key] = [mesh, i]; var raw := RenderingServer.mesh_get_surface(mesh.get_rid(), i); var pick := PackedByteArray()
+		for l in raw.get("lods", []): if l.edge_length <= slack: pick = l.index_data
+		if not pick.is_empty():
+			var arr := mesh.surface_get_arrays(i); var wide: bool = raw.vertex_count > 65535; var idx := PackedInt32Array(); idx.resize(pick.size() / (4 if wide else 2))
+			for k in idx.size(): idx[k] = pick.decode_u32(k * 4) if wide else pick.decode_u16(k * 2)
+			arr[Mesh.ARRAY_INDEX] = idx; var made := ArrayMesh.new(); made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr); coarse[key] = [made, 0]
+	return coarse[key]
 func _gather() -> void:   # hundreds of single stones, beams and models become a few pieces, each no larger than its lamps can light
 	var piles := {}; var keep := {}; var gone := []
 	for x in gates: for q in x.sheets: keep[q] = true
@@ -68,7 +79,9 @@ func _gather() -> void:   # hundreds of single stones, beams and models become a
 		elif n.is_in_group("still") or n.scene_file_path.get_file().get_basename() in STILL:
 			for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 				if not x.mesh is ArrayMesh or not x.is_visible_in_tree() or range(x.mesh.get_surface_count()).any(func(i): return x.mesh.surface_get_array_index_len(i) > MANY or x.get_active_material(i) == null): continue
-				for i in x.mesh.get_surface_count(): add.call(x.mesh, i, x.get_active_material(i), x.cast_shadow, global_transform.affine_inverse() * x.global_transform)
+				for i in x.mesh.get_surface_count():
+					var tr_ := global_transform.affine_inverse() * x.global_transform; var thin := _coarse(x.mesh, i, 0.014 / tr_.basis.get_scale().x)
+					add.call(thin[0], thin[1], x.get_active_material(i), x.cast_shadow, tr_)
 				x.mesh = null
 	for pile in piles:
 		var st := SurfaceTool.new(); var list: Array = piles[pile]

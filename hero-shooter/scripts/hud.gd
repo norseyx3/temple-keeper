@@ -634,14 +634,15 @@ func _dead() -> void:
 
 func _help() -> void:
 	var slots := ["fire", "alt", "shift", "e", "q", "passive"].filter(func(s): return f.d.has(s))
-	var w := 760.0; var row := 74.0; var tall := 196.0 + row * slots.size()
+	var w := 760.0; var row := 74.0; var tall := 222.0 + row * slots.size()
 	var o := (size - Vector2(w, tall)) * 0.5 - Vector2(0, 10)
 	card(Rect2(o, Vector2(w, tall)), Color(0.06, 0.07, 0.11, 0.9), f.d.color, 2)
 	txt(o + Vector2(28, 52), f.d.name, 38, f.d.color.lightened(0.25), 0, Look.title_font)
 	txt(o + Vector2(w - 28, 46), "%s  Close" % Settings.key_name("help"), 16, Look.CREAM, 2)
 	txt(o + Vector2(28, 80), "%s, %s. %d health" % [f.d.title, f.d.role.to_lower(), f.d.hp], 17, Look.CREAM, 0, Look.font)
-	txt(o + Vector2(28, tall - 72), Heroes.ROLE_GIFT[f.d.role], 17, Look.ROLE_COL[f.d.role].lightened(0.3), 0, Look.font)
-	txt(o + Vector2(28, tall - 46), "%s: crouch, or slide at a run.  %s: fling out of a dash, kick off a wall, or hold to land without slowing" % [Settings.key_name("slide"), Settings.key_name("jump")], 17, Look.CREAM, 0, Look.font)
+	txt(o + Vector2(28, tall - 98), Heroes.ROLE_GIFT[f.d.role], 17, Look.ROLE_COL[f.d.role].lightened(0.3), 0, Look.font)
+	txt(o + Vector2(28, tall - 72), "%s  Crouch, or slide at a run" % Settings.key_name("slide"), 17, Look.CREAM, 0, Look.font)
+	txt(o + Vector2(28, tall - 46), "%s  Fling out of a dash, kick off a wall, or hold it to land without slowing" % Settings.key_name("jump"), 17, Look.CREAM, 0, Look.font)
 	txt(o + Vector2(28, tall - 20), "%s  Quick melee: %s, %d damage" % [Settings.key_name("melee"), Heroes.MELEE[f.hero], roundi(Kits.JAB.dmg * Match.PACE)], 17, Look.GOLD)
 	var y := o.y + 100
 	for s in slots:
