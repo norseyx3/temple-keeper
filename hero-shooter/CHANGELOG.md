@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.87.0 (2026-12-25 05:51 UTC): Eyes on the Road
+- Bots with nobody in sight no longer freeze and stare at the sky. They look over the ways the other team comes by, one after another, and turn their heads at a calm pace.
+- Thelxi's lyre no longer crosses your crosshair while she blows the Lullaby kiss.
+
 ## v0.86.1 (2026-12-25 05:08 UTC): See Through the Fire
 - Standing in Xiuhtecuhtli's poured fire no longer hides half your screen. The flame thins out close to your eyes, so you can see who is burning you. From a distance it looks the same.
 

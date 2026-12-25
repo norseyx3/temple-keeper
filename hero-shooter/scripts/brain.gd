@@ -33,6 +33,7 @@ var post := Vector3.ZERO              # its own spot on the altar
 var gather := 0.0
 var perch := Vector3.INF             # a high place to shoot from, for those who fight at range
 var perch_for := -1
+var watch := Vector3.FORWARD; var watch_t := 0.0   # where it looks while it waits
 var danger: Node3D = null            # a foe's zone it is standing in
 
 func setup(who: Fighter, diff: int) -> void:
@@ -269,6 +270,16 @@ func _round(v: Vector3, r: float) -> Vector3:   # knives cut deeper from behind:
 	var turn := v.cross(Vector3.UP); turn *= signf(turn.dot(-face)) if absf(turn.dot(face)) > 0.05 else 1.0   # the shorter way round
 	return v * clampf((r - 2.4) / 3.0, -0.3, 1.0) + turn * (0.9 if r < 7.0 else 0.35)
 
+func _watch(dt: float) -> Vector3:   # with nobody in sight: look over the ways the others come by, one after another
+	watch_t -= dt
+	if watch_t <= 0.0:
+		watch_t = rng.randf_range(1.2, 2.8)
+		var home := m.arena.spawn_point(1 - f.team, 2, m.point) - eyes(); var far := atan2(-home.x, -home.z); var best := -1.0
+		for i in 4:   # of a few glances the one that sees furthest
+			var a := far + rng.randf_range(-1.3, 1.3); var d := Vector3(-sin(a), 0, -cos(a)); var hit := m.wall(eyes(), eyes() + d * 40.0); var long: float = 40.0 if hit.is_empty() else eyes().distance_to(hit.position)
+			if long > best: best = long; watch = d
+	return eyes() + watch * 10.0
+
 func _aim(dt: float) -> void:
 	err_t -= dt
 	if err_t <= 0.0:
@@ -276,7 +287,7 @@ func _aim(dt: float) -> void:
 		var w: float = WOBBLE[lvl]
 		err = Vector2(rng.randfn(0, w), rng.randfn(0, w * 0.7))
 	var c := f.cmd
-	var to: Vector3
+	var to: Vector3; var resting := false
 	var mark: Fighter = foe
 	if is_instance_valid(bait): mark = null
 	if hurt_friend and is_instance_valid(hurt_friend) and hurt_friend.alive and _mends(): mark = hurt_friend
@@ -290,12 +301,12 @@ func _aim(dt: float) -> void:
 			if w.get("grav", 0.0) > 0.0: to.y += 0.5 * w.grav * t * t
 			if f.hero == "atalanta": to.y += 0.5 * 5.0 * t * t
 	elif is_instance_valid(bait): to = bait.center()
-	elif wi < way.size(): to = Vector3(way[wi].x, eyes().y, way[wi].z) + (way[wi] - f.global_position).normalized() * 6.0
-	else: to = eyes() + f.facing() * 10.0
+	elif wi < way.size() and ((way[wi] - f.global_position) * Vector3(1, 0, 1)).length() > 1.0: to = Vector3(way[wi].x, eyes().y, way[wi].z) + ((way[wi] - f.global_position) * Vector3(1, 0, 1)).normalized() * 6.0; watch_t = 0.0
+	else: resting = true; to = _watch(dt)
 	var v := to - eyes()
 	var yaw := atan2(-v.x, -v.z) + (err.x if mark else 0.0)
 	var pitch := atan2(v.y, Vector2(v.x, v.z).length()) + (err.y if mark else 0.0)
-	var k: float = TURN[lvl] * dt
+	var k: float = TURN[lvl] * dt * (0.4 if resting else 1.0)   # nobody whips round to look at nothing
 	var dy := wrapf(yaw - c.yaw, -PI, PI)
 	c.yaw = wrapf(c.yaw + clampf(dy * minf(1.0, k * 1.6), -k, k), -PI, PI)
 	c.pitch += clampf((pitch - c.pitch) * minf(1.0, k * 1.6), -k, k)
