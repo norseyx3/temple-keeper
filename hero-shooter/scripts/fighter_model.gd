@@ -376,6 +376,7 @@ func _process(dt: float) -> void:
 	if was_air: fall = f.velocity.y
 	twist = lerpf(twist, 0.0, soft.call(7.0)); come = minf(1.0, come + dt / 0.45)
 	_turn(chest, Vector3(aim * 0.4 + bump.x[0], -hips * 0.85 + twist, bump.x[1])); _turn(head, Vector3(aim * 0.45 + bump.x[0] * 0.5, -hips * 0.15, 0))
+	if low > 0.01: _turn(chest, Vector3(-0.38 * low, 0, 0)); _turn(head, Vector3(-0.5 * low, 0, 0))   # leaning back into a slide, eyes ahead
 	# --- running: arms swing against the legs, the shoulders follow, and a cloak streams behind
 	var stride: float = knees[0][2] * walk * (1.0 - aloft) if knees else 0.0
 	if gest == "" and draw < 0.02 and guard < 0.02 and poured < 0.02:
@@ -397,7 +398,7 @@ func _process(dt: float) -> void:
 	if crouched > 0.01 and flip <= 0.0: root.basis = Basis(Vector3.RIGHT, -0.16 * crouched) * root.basis
 	low = lerpf(low, 1.0 if f.sliding() else 0.0, soft.call(16.0))
 	if low > 0.01:   # leaning back into a slide, feet first
-		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, 0.12 * low, -0.4 * f.d.h * low)
+		var back := Basis(Vector3.RIGHT, 0.95 * low) * Basis(Vector3.BACK, 0.22 * low); root.basis = back * root.basis; root.position = Vector3(0, -0.1 * f.d.h * low, -0.36 * f.d.h * low)
 		if f.sliding() and randf() < dt * 18.0: Fx._dust(who.match_, who.global_position, 0.7, 2)
 	elif lowered or crouched > 0.0: root.position = Vector3(0, -f.d.h * CROUCH * crouched, 0)
 	lowered = low > 0.01
@@ -458,6 +459,8 @@ func _knees(dt: float) -> void:   # a leg swinging forward folds, so the foot cl
 		if who.hero in ROBED: want *= 0.3
 		k[3] = lerpf(k[3], want, 1.0 - exp(-dt * 20.0))
 		var fold: float = k[3] * 0.42 + bend; (k[1] as Node3D).rotation.x = -k[3] - bend * 1.85; (k[0] as Node3D).quaternion = Quaternion(Vector3.RIGHT, fold) * (k[0] as Node3D).quaternion
+		if low > 0.01:   # a slide: one leg out in front, the other tucked under
+			var out: bool = k[0] == knees[0][0]; (k[0] as Node3D).quaternion = (k[0] as Node3D).quaternion.slerp(Quaternion.from_euler(Vector3(0.42 if out else 0.95, 0, 0.06 if out else -0.22)), low); (k[1] as Node3D).rotation.x = lerpf((k[1] as Node3D).rotation.x, -0.1 if out else -1.75, low)
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion

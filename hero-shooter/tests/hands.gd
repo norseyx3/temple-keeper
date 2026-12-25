@@ -1,10 +1,15 @@
 extends Node
-## Plays through the screens with real clicks and key presses, as a person would. AGON_HANDS=1
+## Plays through the screens with real clicks and key presses, as a person would. AGON_HANDS=1, or 2 for the practice range
 var main: Node
 var bad := 0
 func _ready() -> void:
 	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply(); get_tree().root.mesh_lod_threshold = 60.0
 	await wait(8)
+	if OS.get_environment("AGON_HANDS") == "2": await training()
+	else: await fight()
+	print("fails: ", bad); get_tree().quit()
+
+func fight() -> void:
 	await press("King of the Hill"); check("hero screen", main.page.find_child("Row", true, false) != null)
 	await press("Fight"); await wait(10); check("match began", main.m != null and main.player != null)
 	var m: Match = main.m; var f: Fighter = m.me
@@ -25,18 +30,20 @@ func _ready() -> void:
 	f.respawn_in = 9.0; f.hurt(99999.0, null); await wait(4); await tap(KEY_H); check("H opens hero screen when fallen", main.in_menu)
 	var taken: Array = main.m.fighters.filter(func(o): return o.team == f.team).map(func(o): return o.hero)
 	main.pick = ["atalanta", "zeus", "medusa", "hun_batz", "hyacinthus"].filter(func(h): return h != f.hero and not h in taken)[0]; print("ok    team ", taken, " so picking ", main.pick); main.show_hero(); await press("Change to this hero"); check("hero changed", f.hero == main.pick)
-	m.finish(0)
-	for i in 1500:
+	m.finish(0); RenderingServer.render_loop_enabled = false   # nothing to see while it waits
+	var until := Time.get_ticks_msec() + 60000
+	while Time.get_ticks_msec() < until:
 		await wait(1)
 		if button("Fight again") != null: break
-	check("end screen", button("Fight again") != null); await press("Fight again"); check("again", main.m != null and main.m != m and main.m.state == Match.READY)
+	RenderingServer.render_loop_enabled = true; await wait(2); check("end screen", button("Fight again") != null); await press("Fight again"); check("again", main.m != null and main.m != m and main.m.state == Match.READY)
 	await tap(KEY_ESCAPE); await press("Leave match"); check("title", button("Flashpoint") != null)
 	await press("Play with friends"); await press("Host a match"); check("lobby", button("Start the match") != null)
 	await press("Change hero"); main.pick = "medusa"; await press("Take this hero"); check("lobby hero", main.net.people[1].hero == "medusa"); check("lobby again", button("Start the match") != null)
 	await press("Mode:"); await press("Switch sides"); await press("Start the match"); await wait(10); check("hosted match", main.m != null and main.m.mode == "flash" and main.m.me.team == 1)
 	await tap(KEY_ESCAPE); await press("Leave match"); check("title", button("Flashpoint") != null)
-	# the training ground
-	await press("Practice range"); await press("Fight"); await wait(6); await phys(60); m = main.m; f = m.me
+
+func training() -> void:
+	await press("Practice range"); await press("Fight"); await wait(6); await phys(60); var m: Match = main.m; var f: Fighter = m.me
 	check("training began", m.mode == "range" and m.dummies(1).size() == 5 and m.dummies(0).size() == 2)
 	check("looking down the range", absf(wrapf(main.player.yaw, -PI, PI)) < 0.2)
 	await tap(KEY_V); check("V is a quick melee", f.melee_cd > 0.0 and main.player.hands.move != ""); await phys(60)
@@ -51,8 +58,7 @@ func _ready() -> void:
 	check("meter counts", m.last_hit.get("kill", false)); await phys(150); check("dummies come back", m.dummies(1).all(func(d): return d.alive))
 	f.hurt(9999.0, null); check("I can't fall", f.alive)
 	await tap(KEY_T); await press("Everyone back"); await tap(KEY_ESCAPE); await press("Leave match")
-	print("fails: ", bad); get_tree().quit()
-func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
+func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what, "   (%.0f s)" % (Time.get_ticks_msec() * 0.001)); bad += int(not ok)
 func button(t: String) -> Button:
 	for b: Button in main.page.find_children("*", "Button", true, false):
 		if b.text.begins_with(t) and b.is_visible_in_tree() and not b.is_queued_for_deletion(): return b

@@ -1,8 +1,8 @@
 extends Node
-## Ways through the game that cross each other: a match that ends while a menu is open, leaving in the middle, fighting again. AGON_FLOWS=1
+## Ways through the game that cross each other: a match that ends while a menu is open, leaving in the middle, fighting again. AGON_FLOWS=1, or 2 for a host who vanishes
 var main: Node
 var bad := 0
-func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
+func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what, "   (%.0f s)" % (Time.get_ticks_msec() * 0.001)); bad += int(not ok)
 func wait(n: int) -> void: for i in n: await get_tree().process_frame
 func fighting() -> bool: return main.m != null and is_instance_valid(main.hud) and main.hud.visible and main.hud.is_inside_tree() and not main.in_menu and (main.vista == null or main.vista.is_queued_for_deletion())
 func board() -> bool: return main.page.get_children().any(func(c): return c.get_script() and c.get_script().resource_path.ends_with("end_board.gd"))
@@ -12,17 +12,18 @@ func press(words: String) -> bool:
 		if b.text == words and b.is_visible_in_tree() and not b.is_queued_for_deletion(): b.pressed.emit(); return true
 	return false
 func last_page() -> bool:   # sees the end through to its last page
+	var came := false; RenderingServer.render_loop_enabled = false   # nothing to see while it waits
 	for i in 3000:
 		await get_tree().process_frame; main.skip = true
 		if is_instance_valid(main.reel) and not main.reel.ended: main.reel.stop_now()
-		if board(): return true
-	return false
+		if board(): came = true; break
+	RenderingServer.render_loop_enabled = true; return came
 
 func _ready() -> void:
 	main = get_parent(); Sfx.off = true; Settings.soft = false; Settings.apply(); get_tree().root.mesh_lod_threshold = 60.0; await wait(1)
 	Engine.max_fps = 0
-	if OS.get_environment("AGON_FLOWS") != "2": await alone()   # 2: only the network's part
-	await together()
+	if OS.get_environment("AGON_FLOWS") == "2": await together()
+	else: await alone()
 	print("fails: ", bad); get_tree().quit()
 
 func alone() -> void:
@@ -47,4 +48,4 @@ func together() -> void:
 		if how == "as it ends": main.m.finish(1); await wait(20)
 		main.net.left.emit("The host has left."); await wait(30)
 		check("the host leaves %s: the lobby says so" % how, main.m == null and shown("The host has left.") and not board() and main.page.visible and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and is_equal_approx(Engine.time_scale, 1.0))
-		await wait(150); check("and it stays there", main.m == null and shown("The host has left.") and not board())
+		RenderingServer.render_loop_enabled = false; await wait(150); RenderingServer.render_loop_enabled = true; check("and it stays there", main.m == null and shown("The host has left.") and not board())

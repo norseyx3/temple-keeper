@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.75.0 (2026-12-25 03:00 UTC): Low and Fast
+- A slide looks like a slide: low to the ground, one leg out in front, the other tucked, eyes on the enemy. Before, fighters leaned back and kept walking.
+- In a crouch, tunics and robes lie along the thighs. Before, a short tunic stretched into a floor-length gown.
+
 ## v0.74.0 (2026-12-25 02:35 UTC): Better Tailoring
 - Knees no longer poke through skirts and tunics when the hips turn away from the chest: the whole front of the cloth gives way, not only the half over that leg.
 - Bent arms are drawn with fewer pieces, so a full fight costs no more than before the elbows.

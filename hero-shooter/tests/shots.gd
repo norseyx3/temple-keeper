@@ -421,13 +421,20 @@ func acts(who: Array, out: String, n: int) -> void:
 	for h: String in who:
 		var o: Fighter = m.foes(0)[0]; if o.hero != h: m.swap(o, h)
 		o.visible = true; var strip := Image.create(7 * 230, 7 * 260, false, Image.FORMAT_RGB8); var row := 0
-		for what in ["rest", "run", "side", "attack", "cast", "air", "hold"]:
+		for what in (["rest", "run", "side", "attack", "cast", "air", "hold"] if not OS.has_environment("AGON_MORE") else Array(OS.get_environment("AGON_MORE").split(","))):   # of melee, slide, crouch, land, ult, reload, back
 			o.global_position = Vector3(7, 0.1, 9); o.velocity = Vector3.ZERO; o.cmd.yaw = PI * 0.5; o.cmd.pitch = 0.0; o.cmd.move = Vector2.ZERO; o.reset_physics_interpolation(); c.position = o.global_position + Vector3(-3, 2, 0); await run(0.45, "")
 			if what == "attack": o.body.attack(0.5, "attack", 0.13)
 			if what == "cast": o.body.gesture(h, "e")
 			if what == "air": o.velocity.y = 8.0
+			if what == "melee": o.body.attack(0.45, "melee", 0.12)
+			if what == "ult": o.body.attack(0.9, "ult")
+			if what == "land": o.global_position.y += 3.0; await run(0.5, "")
+			if what == "reload": o.ammo = 0; o.reloading = o.d.fire.get("reload", 1.0)
 			for i in range(-1, 7):
-				var go := Vector3.ZERO if not what in ["run", "side"] else o.facing() * 5.5
+				var go := Vector3.ZERO if not what in ["run", "side", "slide", "crouch", "back"] else o.facing() * 5.5
+				if what == "back": go = -go
+				if what == "crouch": go *= 0.4; o.crouch = true; o.cmd.slide = true
+				if what == "slide": go *= 1.6; o.slide_t = 0.5; o.cmd.slide = true
 				if what == "side": go = go.rotated(Vector3.UP, PI / 2)
 				for k in 4:
 					if go: o.velocity.x = go.x; o.velocity.z = go.z
@@ -437,7 +444,7 @@ func acts(who: Array, out: String, n: int) -> void:
 				if i < 0: continue
 				await RenderingServer.frame_post_draw
 				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var tall := im.get_height(); im = im.get_region(Rect2i((im.get_width() - tall * 8 / 9) / 2, 0, tall * 8 / 9, tall)); im.resize(230, 260, Image.INTERPOLATE_LANCZOS); strip.blit_rect(im, Rect2i(0, 0, 230, 260), Vector2i(i * 230, row * 260))
-			o.vars["blocking"] = false; o.draw = 0.0; row += 1
+			o.vars["blocking"] = false; o.draw = 0.0; o.cmd.slide = false; o.crouch = false; row += 1
 		strip.save_png("%s/acts_%02d_%s.png" % [out, n, h])
 	c.queue_free()
 

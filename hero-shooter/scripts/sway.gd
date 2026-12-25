@@ -5,6 +5,9 @@ var bones := {}
 var pieces: Array[MeshInstance3D] = []
 var order := []        # for each piece: which of its shapes answers to which movement
 var last := {}
+var skirts: Array[MeshInstance3D] = []      # what hangs from the belt and nothing above it
+var long := false     # a robe, down to the shins
+var gathered := 0.0; var tilted := 0.0
 var body: Node3D
 var home := {}         # where each leg hangs from, seen from the hips
 
@@ -23,6 +26,7 @@ func setup(root: Node3D, of: Array[MeshInstance3D]) -> void:
 	pieces = of
 	for g in ["right", "left"]:   # a thigh keeps a finger's breadth away from the cloth over it
 		if bones["leg_" + g]: for x in bones["leg_" + g].get_children(): if x is MeshInstance3D: x.scale = Vector3(0.88, 1, 0.88)
+	for m in of: if m.mesh.get_aabb().end.y < 0.1 and m.get_parent() == body: skirts.append(m); long = long or m.mesh.get_aabb().position.y < -0.27
 	for m in of:
 		var by := {}
 		for i in m.mesh.get_blend_shape_count(): by[String(m.mesh.get_blend_shape_name(i))] = i
@@ -43,9 +47,17 @@ func _process(_dt: float) -> void:
 		var knee := rel.origin + rel.basis.orthonormalized() * Vector3(0, -0.2, 0); swung[g] = swing; over[g] = clampf(1.0 - knee.x * side / maxf(absf(home[g].x), 0.03), 0.0, 1.0)
 		_mix("out_" + g, clampf(down.x * side / 0.7, 0.0, 1.6))
 		_mix("kick_" + g, clampf((_back(low) - _back(rel.basis * Vector3.DOWN)) / (PI * 0.25), 0.0, 2.0) * clampf(1.0 - swing * 0.6, 0.2, 1.0))
+	var fore := {}
 	for g: String in swung:
 		var o := "left" if g == "right" else "right"; var on: float = swung[g]; var also: float = swung.get(o, 0.0) * over.get(o, 0.0)
-		_mix("fore_" + g, clampf(maxf(on, also) * 1.22, 0.0, 2.0)); _mix("back_" + g, clampf(maxf(-on, -also), 0.0, 2.0))
+		fore[g] = clampf(maxf(on, also) * 1.22, 0.0, 2.0); _mix("back_" + g, clampf(maxf(-on, -also), 0.0, 2.0))
+	var sat := smoothstep(0.75, 1.7, minf(fore.get("right", 0.0), fore.get("left", 0.0)))   # both thighs up, as in a crouch: the cloth gathers over them, it cannot grow longer
+	for g: String in fore: _mix("fore_" + g, minf(fore[g], 2.0 - (1.3 if long else 0.9) * sat))
+	var back := asin(clampf((body.global_basis * Vector3.FORWARD).normalized().y, -1.0, 1.0)) if body and sat > 0.004 else 0.0   # whoever leans back, as in a slide, tilts the cloth already
+	var tilt := (0.62 - 1.5 * maxf(back, 0.0)) * sat
+	if absf(sat - gathered) + absf(tilt - tilted) > 0.004:
+		gathered = sat; tilted = tilt
+		for x in skirts: x.basis = Basis(Vector3.RIGHT, tilt) * Basis.from_scale(Vector3(1.0, 1.0 - 0.3 * sat, 1.0))   # lies along the thighs, and covers the back
 
 func _mix(what: String, k: float) -> void:
 	if absf(float(last.get(what, 0.0)) - k) < 0.004: return
