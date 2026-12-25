@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.70.0 (2026-12-25 01:33 UTC): Portraits
+- New portraits of all 32 fighters, taken from the painted models: sharp, closer to the face, and filling their frame in the hero choice, the match bar, the training menu and the lobby.
+- The button most people are looking for (Fight, Start the match, Fight again) is gold.
+- F1 after a fall no longer shows the text of how you fell behind the ability card.
+- Pictures on thrown things take an eighth of the room they did, and the game no longer photographs every fighter each time it starts.
+
 ## v0.69.0 (2026-12-25 01:24 UTC): The Jade Rabbit
 - The moon over the moon map was a flat white disc. It has seas, craters, a soft glow and the Jade Rabbit with its mortar.
 - After the replay, how you fell and how long you wait move to the foot of the view and the picture brightens, so you can follow the fight.

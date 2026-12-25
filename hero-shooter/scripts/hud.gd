@@ -149,7 +149,7 @@ func _draw() -> void:
 	if f.alive: _tint()
 	_world()
 	if f.alive: _aim(); _me()
-	else: _dead()
+	elif not show_help: _dead()
 	if f.alive: _wind()
 	_top(); _feed(); _cries()
 	if f.alive: _notes(); _hurt()

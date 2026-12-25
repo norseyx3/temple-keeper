@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.69.0"
+const VERSION := "0.70.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -132,7 +132,7 @@ func select(change := false) -> void:
 		var h := GridContainer.new(); h.columns = {"Tank": 3, "Damage": 8, "Support": 4}[role] if Settings.everyone else 9; h.add_theme_constant_override("h_separation", 6); h.add_theme_constant_override("v_separation", 6); col.add_child(h)
 		for id in Heroes.pool():
 			if Heroes.DATA[id].role != role: continue
-			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(76, 76) if Settings.everyone else Vector2(86, 86); b.name = id
+			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(76, 76) if Settings.everyone else Vector2(86, 86); b.name = id; b.set_meta("tight", true); Look.style(b)
 			b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.tooltip_text = Heroes.DATA[id].name
 			if change and m:
@@ -143,7 +143,7 @@ func select(change := false) -> void:
 			h.add_child(b)
 	place(row, Control.PRESET_CENTER_BOTTOM, Vector2(0, -34))
 	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
-	side.add_child(Look.button("Change to this hero" if change else ("Take this hero" if picking.is_valid() else "Fight"), _go, 30, 250))
+	side.add_child(Look.lead(Look.button("Change to this hero" if change else ("Take this hero" if picking.is_valid() else "Fight"), _go, 30, 250)))
 	if not change and not picking.is_valid():
 		var d := Look.button("", func(): pass, 18, 250)
 		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
@@ -297,7 +297,7 @@ func _ended(win: int) -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16)
 	if Net.role == Net.HOST: h.add_child(Look.button("Back to the lobby", func(): net.finish(); to_lobby(), 26, 300))
 	elif Net.role == Net.GUEST: h.add_child(Look.label("Waiting for the host", 24, Look.CREAM)); h.add_child(Look.button("Leave", func(): leave(true); title(), 22, 160))
-	else: h.add_child(Look.button("Fight again", func(): begin(m.me.hero), 26, 240)); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
+	else: h.add_child(Look.lead(Look.button("Fight again", func(): begin(m.me.hero), 26, 240))); h.add_child(Look.button("Change hero", func(): leave(); select(), 26, 240)); h.add_child(Look.button("Title", func(): leave(); title(), 26, 160))
 	place(h, Control.PRESET_CENTER_BOTTOM, Vector2(0, -50))
 
 func _podium(win: int, good: bool) -> void:   # the five who won, and the name of whoever did most. A few seconds, or any key

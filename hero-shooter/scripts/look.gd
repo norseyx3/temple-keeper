@@ -46,6 +46,12 @@ static func button(text: String, act: Callable, size := 22, wide := 0) -> Button
 	b.pressed.connect(func(): Sfx.ui("click"); act.call())
 	return b
 
+static func lead(b: Button) -> Button:   # the one button most people are here for: gold, with dark letters
+	if frame("button", null) != null: return b   # the player drew buttons of their own
+	b.add_theme_stylebox_override("normal", box(Color(0.93, 0.74, 0.36), Color(1, 0.93, 0.70), 2)); b.add_theme_stylebox_override("hover", box(Color(1.0, 0.84, 0.48), Color.WHITE, 2)); b.add_theme_stylebox_override("pressed", box(Color(0.80, 0.60, 0.26), Color(1, 0.93, 0.70), 2))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]: b.add_theme_color_override(c, Color(0.16, 0.10, 0.05))
+	return b
+
 static func style(b: Button, on := false) -> void:
 	var up := box(Color(0.32, 0.36, 0.52, 0.97) if on else Color(0.13, 0.15, 0.25, 0.9), GOLD if on else Color(1, 1, 1, 0.16), 3 if on else 2)
 	var plain := frame("button", up)   # one drawing is enough: the other states fall back to it
@@ -56,17 +62,18 @@ static func style(b: Button, on := false) -> void:
 	b.add_theme_stylebox_override("disabled", frame("button_disabled", plain if own else box(Color(0.1, 0.11, 0.15, 0.8), Color(0.25, 0.25, 0.25), 2)))
 	b.add_theme_stylebox_override("focus", box(Color.TRANSPARENT, CREAM, 2))
 	b.add_theme_color_override("font_color", GOLD.lightened(0.3) if on else CREAM); b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_disabled_color", Color(0.45, 0.45, 0.45))
+	if b.has_meta("tight"): for k in ["normal", "hover", "pressed", "disabled", "focus"]: if b.has_theme_stylebox_override(k): var x: StyleBox = b.get_theme_stylebox(k).duplicate(); x.set_content_margin_all(3); b.add_theme_stylebox_override(k, x)   # a face fills its frame
 
 static func panel(pad := 18) -> PanelContainer:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(1, 1, 1, 0.12), 2, pad), pad)); return p
 
-## Photographs every fighter once, for buttons and the HUD.
+## A picture of every fighter, for buttons and the HUD: from art/portraits (tools/portraits.gd), or photographed here when the player brought a model of their own.
 static func portraits(host: Node) -> void:
 	if faces or DisplayServer.get_name() == "headless": return
 	for h in Heroes.ORDER:
-		if Art.tex("portraits", h): faces[h] = Art.tex("portraits", h); continue
+		if Art.tex("portraits", h) and (Art.mine("portraits", h) or not Art.mine("models", Heroes.DATA[h].model)): faces[h] = Art.tex("portraits", h); continue
 		var d: Dictionary = Heroes.DATA[h]
-		var v := SubViewport.new(); v.size = Vector2i(160, 160); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X
+		var v := SubViewport.new(); v.size = Vector2i(320, 320); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X
 		host.add_child(v)
 		var x := Art.prop(d.model); v.add_child(x)
 		light(v)

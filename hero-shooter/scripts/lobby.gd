@@ -103,7 +103,7 @@ func _room() -> void:
 		var pan := Look.panel(24); pan.add_child(v); row.add_child(pan)
 	_put(row, PRESET_CENTER_LEFT, Vector2(60, 10))
 	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
-	if hosting: side.add_child(Look.button("Start the match", net.start, 28, 380))
+	if hosting: side.add_child(Look.lead(Look.button("Start the match", net.start, 28, 380)))
 	elif net.running: side.add_child(Look.button("Join the fight", net.enter, 28, 380))
 	else: side.add_child(Look.label("The host starts the match.", 20, Look.CREAM))
 	side.add_child(Look.button("Change hero", func(): main.pick = mine.hero; main.picking = main.lobby_pick; main.select(), 20, 380))

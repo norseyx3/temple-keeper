@@ -13,6 +13,7 @@ sed -i "s/^const VERSION := .*/const VERSION := \"$V\"/" scripts/main.gd; sed -i
 godot --headless --import >/dev/null 2>&1 || true
 [ "$(python3 tools/press.py)" = 0 ] || godot --headless --import >/dev/null 2>&1 || true
 godot --headless --script res://tools/hulls.gd >/dev/null 2>&1 || true
+[ -z "$(find art/models -name "*.glb" -newer art/portraits/zeus.png | head -1)" ] || { xvfb-run -a godot --rendering-driver opengl3 --audio-driver Dummy --script res://tools/portraits.gd >/dev/null 2>&1; godot --headless --import >/dev/null 2>&1; } || true
 rm -rf build; mkdir -p build/windows build/linux
 godot --headless --export-release Windows build/windows/Agon.exe > /tmp/exp.log 2>&1; godot --headless --export-release Linux build/linux/Agon.x86_64 >> /tmp/exp.log 2>&1
 grep -E "^ERROR|SCRIPT ERROR" /tmp/exp.log | sort | uniq -c | head -5 || true
