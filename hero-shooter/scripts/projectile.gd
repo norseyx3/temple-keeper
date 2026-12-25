@@ -23,7 +23,10 @@ func _emerge(dt: float) -> void:   # drawn from the weapon's tip and small, then
 	spin.position = global_basis.inverse() * (off * k); spin.scale = full * lerpf(small, 1.0, clampf(flown / 8.0, 0.0, 1.0))
 	if k <= 0.0 and flown > 8.0: off = Vector3.ZERO; spin.position = Vector3.ZERO; spin.scale = full
 
+const WEAPONS := ["hammer", "sun"]   # what leaves the hand empty until it is back
 func _mine() -> void:
+	var own_weapon: bool = o.has("back") and o.get("look", "") in WEAPONS
+	if own_weapon and is_instance_valid(f) and f.body: f.body.away = self
 	if not Fx.off and Fx.CAST.has(o.get("look", "bolt")):   # a blink of light where it leaves the staff
 		var own := is_instance_valid(view) and view.f == f and view.is_visible_in_tree()
 		if own:   # what is thrown leaves the hand, everything else leaves the end of the weapon
@@ -32,7 +35,7 @@ func _mine() -> void:
 		elif not f.body.own: Fx.blink(f.match_, f.body.tip() if f.body.staff > 0.0 else global_position, Fx.CAST[o.get("look", "bolt")], 0.95)
 	if Fx.off or not is_instance_valid(view) or view.f != f or not view.is_visible_in_tree(): return
 	full = spin.scale; off = view.tip() - global_position; _emerge(0.0)
-	if o.has("back"): view.away = self
+	if own_weapon: view.away = self
 	if o.has("back") or f.d.model in Hands.THROWN: small = 0.55 if o.get("look", "bolt") != "bolt" else 0.2; _emerge(0.0)   # a thunderbolt is as long as you are: full size at arm's length it would hide everything
 
 static func launch(who: Fighter, from: Vector3, dir: Vector3, opts: Dictionary) -> Projectile:

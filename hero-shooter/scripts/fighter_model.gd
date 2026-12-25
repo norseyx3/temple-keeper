@@ -216,11 +216,12 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 ## How an ability looks in the hands: offered to a friend, raised out of the ground, struck into it, or swept across. The rest are thrown.
 const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "atalanta_shift", "medusa_shift", "siren_shift", "hyacinthus_shift", "patroclus_shift", "ne_zha_shift", "loki_shift", "horus_shift", "xiuhtecuhtli_shift"],
 	"leap": ["hun_batz_shift", "camazotz_shift", "chang_e_shift", "hou_yi_shift", "freya_shift", "arachne_shift", "sun_wukong_shift", "thor_shift"],
-	"swirl": ["hades_shift", "ah_puch_shift", "xochipilli_shift", "set_shift"],
-	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "charon_alt", "quetzalcoatl_alt", "polyphemus_e"],
-	"raise": ["pythia_shift", "hephaestus_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "poseidon_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "chang_e_alt", "medusa_alt"],
-	"slam": ["polyphemus_shift", "thor_e", "xiuhtecuhtli_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"],
-	"call": ["zeus_e"], "lift": ["persephone_e", "hades_e", "charon_e"], "reap": ["ah_puch_e"], "veil": ["horus_e", "hou_yi_alt", "khepri_shift"], "drink": ["chang_e_e"], "sing": ["xochipilli_alt"], "cup": ["hun_batz_alt"], "roll": ["khepri_e"], "toss": ["xochipilli_e"], "toss_right": ["atalanta_e"]}
+	"swirl": ["set_alt", "hades_shift", "ah_puch_shift", "xochipilli_shift", "set_shift"],
+	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "charon_alt", "quetzalcoatl_alt"],
+	"raise": ["pythia_shift", "hephaestus_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "heimdall_alt", "hou_yi_e", "chang_e_alt"],
+	"slam": ["polyphemus_shift", "thor_e", "xiuhtecuhtli_e", "hephaestus_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"],
+	"call": ["quetzalcoatl_e", "ra_e", "zeus_e"], "lift": ["pythia_e", "set_e", "poseidon_e", "persephone_e", "hades_e", "charon_e"], "reap": ["ah_puch_e"], "veil": ["ra_alt", "freya_alt", "horus_e", "hou_yi_alt", "khepri_shift"], "drink": ["polyphemus_e", "chang_e_e"], "sing": ["siren_alt", "xochipilli_alt"], "cup": ["hun_batz_alt"], "roll": ["arachne_e", "freya_e", "khepri_e"], "toss": ["medusa_e", "xiuhtecuhtli_alt", "ne_zha_e", "xochipilli_e"], "toss_right": ["atalanta_e"],
+	"reel": ["poseidon_alt"], "heave": ["polyphemus_alt"], "blow": ["heimdall_e"], "pounce": ["camazotz_alt"], "shriek": ["camazotz_e"], "skim": ["ne_zha_alt"], "kiss": ["siren_e"], "hurl": ["thor_alt"], "glare": ["medusa_alt"], "bash": ["patroclus_alt"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
 const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["xiuhtecuhtli", "hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
 const POSES := {
@@ -245,19 +246,30 @@ const POSES := {
 	"cup": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.18, 64, -4, 64, -4, -20, 0, 1.6, 1.6], [0.38, 88, -14, 88, -14, 20, 0, 2.0, 2.0], [0.78, 84, -13, 84, -13, 17, 0, 2.0, 2.0], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
 	"roll": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.09, -34, 14, -34, 14, 34, 0, 0.9, 0.9], [0.27, 74, 4, 78, 4, 26, 0, 0.05, 0.05], [0.52, 82, 8, 86, 8, 14, 0, 0.1, 0.1], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
 	"toss": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 14, 12, -56, 12, 14, -22, 0.9, 0.3], [0.27, -8, 16, 96, 2, -4, 20, 0.7, 0.15], [0.52, -6, 14, 112, 2, -7, 22, 0.7, 0.3], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
-	"toss_right": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, -56, 12, 14, 12, 14, 22, 0.3, 0.9], [0.27, 96, 2, -8, 16, -4, -20, 0.15, 0.7], [0.52, 112, 2, -6, 14, -7, -22, 0.3, 0.7], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]]}
+	"toss_right": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, -56, 12, 14, 12, 14, 22, 0.3, 0.9], [0.27, 96, 2, -8, 16, -4, -20, 0.15, 0.7], [0.52, 112, 2, -6, 14, -7, -22, 0.3, 0.7], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"reel": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, -30, 14, 40, 10, 8, 24, 1.2, 0.5], [0.25, 92, 0, 30, 14, 14, -20, 0.05, 0.6], [0.42, 88, 2, 60, 0, 12, -16, 0.1, 0.4], [0.68, -20, 16, 6, 14, -14, 24, 1.8, 1.4], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"heave": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 158, 10, 158, 10, -24, 0, 1.0, 1.0], [0.27, 96, -4, 96, -4, 26, 0, 0.1, 0.1], [0.52, 44, 0, 44, 0, 34, 0, 0.2, 0.2], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"blow": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.12, 4, 14, 74, -14, -12, 0, 0.7, 2.1], [0.26, -14, 26, 88, -18, 8, 0, 0.7, 2.15], [0.72, -10, 24, 92, -18, 12, 0, 0.7, 2.15], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"pounce": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.12, -40, 30, -40, 30, 34, 0, 0.6, 0.6], [0.3, 104, 34, 104, 34, 30, 0, 0.3, 0.3], [0.52, 72, -14, 72, -14, 34, 0, 1.4, 1.4], [0.7, 60, -14, 60, -14, 22, 0, 1.6, 1.6], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"shriek": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 40, -20, 40, -20, -20, 0, 1.9, 1.9], [0.27, -34, 78, -34, 78, 32, 0, 0.15, 0.15], [0.72, -30, 72, -30, 72, 28, 0, 0.2, 0.2], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"skim": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 0, 14, 60, -46, 8, 34, 0.7, 1.3], [0.27, -14, 18, 86, 26, 6, -24, 0.7, 0.05], [0.52, -10, 16, 66, 62, 4, -34, 0.7, 0.2], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"kiss": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.14, 8, 12, 82, -20, -4, 0, 0.8, 2.2], [0.3, 6, 14, 78, -6, 10, -8, 0.8, 0.9], [0.62, 6, 16, 88, 26, 8, -12, 0.8, 0.1], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"hurl": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 164, 14, 40, 12, -16, -30, 1.7, 0.4], [0.25, 98, -6, -20, 20, 22, 30, 0.0, 0.8], [0.5, 34, -22, -34, 24, 30, 40, 0.2, 0.8], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"glare": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.18, 30, -16, 30, -16, -14, 0, 1.8, 1.8], [0.36, 58, 48, 58, 48, 24, 0, 1.9, 1.9], [0.74, 54, 54, 54, 54, 22, 0, 1.8, 1.8], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"bash": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.1, 6, 18, 34, -8, 10, -34, 0.8, 2.0], [0.24, -24, 22, 92, -6, 24, 30, 0.8, 0.35], [0.5, -18, 20, 86, -4, 20, 24, 0.8, 0.5], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]]}
 var gest_fold: Array[float] = [0.6, 0.6]
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
 var come := 1.0; var twist := 0.0; var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
 var staff := 0.0                       # how far a staff reaches above the hand; 0 for anything else
 func tip() -> Vector3: return held.global_transform * Vector3(0, staff * 0.94, 0) if staff > 0.0 and held else Vector3.INF
+var away: Projectile; var gone := false   # the weapon itself was thrown: the hand is empty until it is back
 var pour := 0.0; var poured := 0.0     # holding a thread to someone: a heal, a chain
 
 func gesture(hero: String, slot: String) -> void:
 	if slot == "fling": attack(0.75, "cast:leap", 0.3); return   # and a somersault, see attack
 	if hero == "atalanta" and slot == "alt": attack(0.4, "attack", 0.1); return   # five arrows, off the same string
 	if slot == "kick": attack(0.55, "cast:leap", 0.3); return
-	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7, "toss": 0.6, "toss_right": 0.6, "roll": 0.65, "call": 0.9, "drink": 1.0}.get(g, 0.8), "cast:" + g, 0.3); return
+	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7, "toss": 0.6, "toss_right": 0.6, "roll": 0.65, "call": 0.9, "drink": 1.0, "reel": 0.75, "heave": 0.7, "blow": 1.1, "pounce": 0.65, "shriek": 0.9, "skim": 0.6, "hurl": 0.6, "bash": 0.55}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
 func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
@@ -323,6 +335,7 @@ func _process(dt: float) -> void:
 	if dead and falling and visible and is_instance_valid(who): falling.run(dt); return
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
 	if thins or clear < 1.0 or is_instance_valid(who) and who.match_.me and not who.match_.me.alive: _give_way(dt)   # whoever has fallen looks on from close by
+	if held and (gone or is_instance_valid(away)): gone = is_instance_valid(away) and not away.is_queued_for_deletion(); held.visible = not gone
 	if charge: charge.run(dt, who.has("fury"))
 	if who.has("stone") or who.has("stun"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)

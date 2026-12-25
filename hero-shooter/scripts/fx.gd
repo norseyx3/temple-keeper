@@ -59,7 +59,7 @@ static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by nam
 ## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
 static func warm(f: Fighter, cam: Camera3D) -> void:
 	if off: return
-	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008
+	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008; Art.find("models", "achilles")   # his shade stands behind Patroclus
 	for look in Art.SHOTS: n.add_child(shot(look))
 	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "hound_body", "hound_head", "hound_leg", "shard", "briar", "shade", "handmaid"]:
 		var x := Art.prop(k); if x: n.add_child(x)
