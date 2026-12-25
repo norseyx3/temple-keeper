@@ -31,7 +31,7 @@ var flow := Vector3.ZERO; var was_flow := Vector3.ZERO; var lean := Vector3.ZERO
 var aloft := 0.0; var pace := 1.0; var hips := 0.0; var feet := 0.0; var aim := 0.0; var draw := 0.0; var guard := 0.0; var busy := 0.0
 var spin := 0.0; var dance := 0.0; var fall := 0.0
 var backwards := false; var stepping := false; var was_air := false
-var gait: Gait; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
+var gait: Gait; var stance: Stance; var hero := ""; var busy_blow := 0.0   # how they carry themselves (gait.gd); seconds left of a blow
 var plight := {}; var plight_t := randf() * 9.0  # how much each trouble shows on them (_plight)
 var coming := ""; var come_t := 0.0; const COME := 0.75   # an entrance under way
 var habit_t := randf_range(2.0, 6.0)
@@ -98,7 +98,7 @@ func _build_tree() -> void:
 			var g := Fx.ball(Vector3.ONE * 0.1, c.lightened(0.55)); var halo := Fx.ball(Vector3.ONE * 1.8, c); halo.material_override = Fx.glow(c.lightened(0.2), 0.35); g.material_override = Fx.glow(c.lightened(0.6)); g.add_child(halo)
 			g.position = held.position * Vector3(1 if arm == side else -1, 1, 1); g.scale = Vector3.ZERO; g.visible = false; arm.add_child(g); palms.append(g)
 	legs = root.find_child("leg_right", true, false) != null
-	full = root.scale; gait = Gait.new(hero, root); if clip("walk") and not limbs.has("robe"): gait.plant(ap.get_animation(clip("walk")), root, full.y)
+	full = root.scale; gait = Gait.new(hero, root); stance = Stance.new(hero, gait.g.beat, held != null and held.get_parent() == arm_l); if clip("walk") and not limbs.has("robe"): gait.plant(ap.get_animation(clip("walk")), root, full.y)
 	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
 	var bt := AnimationNodeBlendTree.new()
 	for c in ["idle", "walk", "jump", "habit", "attack", "cast", "melee"]:   # art without the newer clips borrows the nearest one
@@ -330,7 +330,9 @@ func _process(dt: float) -> void:
 	lean = lean.lerp(to, soft.call(9.0))
 	if dance > 0.0: dance -= dt; spin += dt * 22.0
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
-	busy_blow = maxf(0.0, busy_blow - dt); gait.lay(self, dt, walk if not asleep else 0.0, aloft)
+	busy_blow = maxf(0.0, busy_blow - dt)
+	stance.lay(self, dt, (1.0 - walk) * (1.0 - aloft), 0.0 if busy_blow > 0.0 or act_t < act_cast + act_hold or asleep or coming or habit_t < 0.0 or plight.keys().any(func(n): return not n in ["slow", "root"]) or draw > 0.1 or guard > 0.1 or busy > 0.1 else 1.0 - 0.6 * aloft)
+	gait.lay(self, dt, walk if not asleep else 0.0, aloft)
 	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
 	root.basis = Basis.from_euler(Vector3(lean.x, 0, lean.z)) * Basis(Vector3.UP, hips + spin) * Basis.from_euler(gait.tip)
 	drive_t += dt; drive.goal[0] = 0.0 if drive_t > drive_hit + 0.14 else drive_big * ((-0.7 if drive_t < drive_hit - 0.03 else 1.5) if strikes else (0.35 if drive_t < drive_hit - 0.03 else -0.8)); drive.run(dt)   # archers and Hephaestus are pushed back by it instead

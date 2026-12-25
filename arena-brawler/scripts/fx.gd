@@ -17,10 +17,14 @@ static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = Color(c.r, c.g, c.b, alpha)
 		if alpha < 1.0:
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _beside(m)
 		mats[k] = m
 	return mats[k]
 
+## Nothing see-through is painted over a champion: they carry a number in the stencil (fighter_model.gd), and this only draws where there is none.
+## So whoever stands in a dome, a flood or a ward keeps their own colours, and only the space round them is tinted.
+const BESIDE := "\nstencil_mode read, compare_equal, 0;"
+static func _beside(m: BaseMaterial3D) -> void: m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM; m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_READ; m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_EQUAL; m.stencil_reference = 0
 static var brush: Texture2D
 static func _brush(m: StandardMaterial3D) -> void:   # painted by hand like the champions, not one flat colour; tools/brush.py makes the picture
 	if brush == null: brush = load("res://art/effects/brush.png")
@@ -182,7 +186,10 @@ static var shaders := {}
 static func _shader(n: String, code: String) -> Shader:
 	if not shaders.has(n):
 		var s := Shader.new(); var cut := code.find("void vertex"); var hard := cut >= 0 and "step(" in code.substr(cut, maxi(0, code.find("void fragment") - cut))   # every hard edge is drawn soft by one pixel, so shapes on the ground are clean lines
-		s.code = code if hard else code.insert(code.find(";") + 1, "\n#define step(a, b) clamp(((b) - (a)) / max(fwidth((b) - (a)), 0.00001) + 0.5, 0.0, 1.0)\n"); shaders[n] = s
+		s.code = code if hard else code.insert(code.find(";") + 1, "\n#define step(a, b) clamp(((b) - (a)) / max(fwidth((b) - (a)), 0.00001) + 0.5, 0.0, 1.0)\n")
+		if "depth_draw_never" in code and not "stencil_mode" in code and not n in ["arc", "ray", "mark", "streak"]:   # blows do cross a body
+			s.code = s.code.insert(s.code.find(";", s.code.find("render_mode")) + 1, BESIDE)
+		shaders[n] = s
 	return shaders[n]
 
 const BARE := "shader_type spatial;

@@ -325,6 +325,14 @@ func _ready() -> void:
 				for k in hs.size():
 					for side in 2: var x := Art.model(Heroes.DATA[hs[k]].model); v.add_child(x); x.position = Vector3((k - (hs.size() - 1) * 0.5) * 1.35, 1.3 - side * 1.9, 0); x.scale = Vector3.ONE * 1.5 / 1.0; x.rotation.y = PI - 0.5 if side == 0 else 0.6; var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false); ap.play(ap.get_animation_list()[0]); for n in ap.get_animation_list(): if "idle" in n: ap.play(n)
 				var c := Camera3D.new(); v.add_child(c); c.position = Vector3(0, 1.4, 9); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 4.6; c.make_current(); await wait(4); get_viewport().get_texture().get_image().save_png("%s/%02d_close.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"stand":   # stand:front|back|play:a,b,c[:frames][:run] : how they hold themselves, alive, as close as you like
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Array(a[2].split(",")); var across := mini(5, hs.size()); var n := ceili(hs.size() / float(across)); var l := []
+				for k in hs.size():
+					var b := Sim.new("olympus", 1).add(hs[k], 0); var f := Fighter.new(); v.add_child(f); f.setup(b, v, b.d.color, true, true); f.marks.visible = false; f.position = Vector3((k % across - (across - 1) * 0.5) * 3.2, -(k / across) * 4.0, 0)
+					f.cmd.yaw = PI - 0.4 if a[1] == "front" else 0.5; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; f.model.habit_t = 60.0; l.append(f)
+					if a.size() > 4: f.velocity = f.facing_yaw() * 4.4
+				var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = maxf(across * 3.2 * 0.5625, n * 4.0) + 0.3; c.rotation.x = -deg_to_rad(12 if a[1] == "front" else 34); c.position = Vector3(0, 1.4 - (n - 1) * 2.0, 0) + c.basis.z * 30.0; c.make_current()
+				await wait(int(a[3]) if a.size() > 3 else 40); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
 			"line":   # line:front or line:above[:a,b,c] : everybody on a dark floor, as large as each other's true size
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := Heroes.ORDER if a.size() < 3 else Array(a[2].split(",")); var across := mini(11 if hs.size() > 12 else 6, hs.size()); var up := a[1] == "above"
 				for k in hs.size():

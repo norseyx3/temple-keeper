@@ -141,10 +141,10 @@ func lay(m: FighterModel, dt: float, go: float, air: float) -> void:   # go: 0 s
 		for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(lerpf(-40, 40, way)) * float(g.legs)), go)
 	elif g.legs != 1.0: for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(l.quaternion.get_axis().normalized(), l.quaternion.get_angle() * float(g.legs)) if absf(l.quaternion.w) < 0.99999 else l.quaternion, go)
 	up = float(g.hop) * lift * go - float(g.thud) * (1.0 if soles.is_empty() else 0.2) * (1.0 - lift) * go + float(g.hover) * (1.0 + 0.3 * sin(t)) * (1.0 - air)
-	if soles.size() == feet.size() and go > 0.01:   # the lowest toe or heel stands on the floor, never in it
+	if soles.size() == feet.size() and air < 0.99:   # the lowest toe or heel stands on the floor, never in it
 		var low := INF
 		for i in feet.size(): for q in soles[i]: low = minf(low, (feet[i].quaternion * q).y)
-		up += clampf(floor_ - low, -0.12, 0.4) * tall * go
+		up += clampf(floor_ - low, -0.12, 0.4) * tall * (1.0 - air)
 	side = float(g.skate) * s * go
 	tip = Vector3(-deg_to_rad(float(g.stoop) * go * (-0.5 if m.backwards else 1.0) + float(g.stand) * still), 0.0, deg_to_rad(float(g.roll) * s * go + float(g.drift) * sin(t * 0.8) * still))
 	if m.busy_blow <= 0.0: FighterModel._turn(m.chest, Vector3(-deg_to_rad(float(g.bend)) * go, deg_to_rad(float(g.twist)) * s * go, 0))

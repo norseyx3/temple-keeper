@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.96.0 (2026-12-25 09:49 UTC): On guard
+- Every champion has a stance of their own: feet apart, weight shifting, weapon ready. Spears go shield side first, archers stand side on, hammers rest by the shoulder, claws spread wide, healers open their hands. It lets go the moment a blow begins, and comes along, more lightly, when they walk.
+- Whoever stands in a dome, a flood or behind a ward keeps their own colours. See-through effects colour the space round champions now, never the champions, so a crowded fight stays readable.
+- Fafnir and Tiamat have proper eyes, one on each side of the skull. Fafnir's jaw closes, and his arms and legs have scales like the rest of him.
+
 ## v0.95.0 (2026-12-25 09:22 UTC): Clear signs
 - All 540 ability icons are drawn anew, as clean outlines instead of dots: a hammer is a hammer, a swan is a swan. Each shows the ability it stands for, no two in a kit look alike, and they stay sharp at any size. The signs for the four roles, the runes, How to play and the news are in the same hand.
 - Animals have proper legs now, with a haunch and a hock, and hoofs or paws to stand on. Swans have one smooth neck, and the scorpion's tail is one jointed limb.

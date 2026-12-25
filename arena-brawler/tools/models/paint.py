@@ -18,7 +18,7 @@ KIND=[   # the first that fits a name wins
     ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
 ]
 HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}
-AS={"medusa.hips":"scale","medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
+AS={"fafnir.fore_right":"scale","fafnir.fore_left":"scale","fafnir.thigh_right":"scale","fafnir.thigh_left":"scale","medusa.hips":"scale","medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
 FIRMS={"flame":.6,"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
 HEM={   # woven borders, one for each part of the world: a small stitch pattern that repeats along the band
     "key":["111111.","1.....1","1.111.1","1.1.1.1","1.1...1","1.11111","1......"],"steps":["...1...","..111..",".11.11.","11...11","1..1..1","..111..",".11111."],"bars":["11.11.1","11.11.1","11.11.1",".......","1111111",".......","11.11.1"],
@@ -36,7 +36,7 @@ def noise(x,s=0.):
     i=np.floor(x);f=x-i;f=f*f*(3-2*f);return hsh(i,s)*(1-f)+hsh(i+1,s)*f
 def step(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
-DYE={("barbatos","beard"):np.array([.52,.46,.44]),("barbatos","hair"):np.array([.52,.46,.44]),("patroclus","hair"):np.array([.5,.4,.36]),("patroclus","curl"):np.array([.5,.4,.36])}   # colours that were too close to the skin
+DYE={("fafnir","jaw"):np.array([.42,.8,.95]),("barbatos","beard"):np.array([.52,.46,.44]),("barbatos","hair"):np.array([.52,.46,.44]),("patroclus","hair"):np.array([.5,.4,.36]),("patroclus","curl"):np.array([.5,.4,.36])}   # colours that were too close to the skin
 def tone(c,s):   # darker leans to violet, lighter to warm
     s=s[...,None];d=np.clip(-s,0,1);l=np.clip(s,0,1);g=c@np.array([.3,.59,.11]);rich=np.clip(g[...,None]+(c-g[...,None])*1.18,0,1)
     lit=rich*1.34+np.array([.13,.11,.05])*(.4+.6*g[...,None])+np.clip(1-g*3.4,0,1)[...,None]*(np.array([.09,.1,.16])+c*.8);lit=lit/np.maximum(1,lit.max(-1,keepdims=True))

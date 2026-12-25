@@ -22,7 +22,7 @@ The Blockbench files are the simple box figures. The rounded ones in the game (`
 1. **The champions.** Their shapes are Claude's, and since v0.9.0 each has its own look here, drawn to be told apart from above, so they are no longer the same files as in the hero shooter. Painting over them in Blockbench is the quickest route, because the groups and animations are already there.
 2. **The ambrosia orb, columns and cups.** They are on every arena and are plain blocks today.
 3. **Logo and title background.**
-4. **Ability icons.** Readable but very simple now. The game draws a coloured tile behind each one (colour: what it does; shape: how you use it), so an icon only needs a clear pale figure.
+4. **Ability icons.** Clean outlines, written in `scripts/signs.gd`. The game draws a coloured tile behind each one (colour: what it does; shape: how you use it), so an icon only needs a clear pale figure.
 
 ## Champions (3D models)
 
