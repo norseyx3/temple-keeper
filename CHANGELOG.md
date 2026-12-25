@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.382: Grove trees sway (iteration)
+- Olive Grove trees now sway gently, each on its own timer, and their leaves have a pixel speckle instead of a flat green ball. (Still Claude's placeholder tree: an olive_tree model in art/models/ replaces it.)
+
 ## v0.4.381: Torch flames flicker (iteration)
 - Wall torch flames are no longer still balls of light: each one now tapers to a tip, licks upward and sways on its own timer, in stepped bands from pale yellow at the base to orange at the tip.
 

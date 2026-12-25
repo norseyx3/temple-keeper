@@ -77,7 +77,11 @@ static func props(r: int) -> Array:
 			out.append([_box(Vector3(0.4, 0.08, 0.16), Color(0.95, 0.95, 0.9)), Vector3(0, 0.22, -0.28)])
 		GROVE:
 			out.append([_cyl(0.05, 0.6, Color(0.4, 0.3, 0.2)), Vector3(0, 0.3, 0)])
-			out.append([_sphere(0.3, Color(0.35, 0.5, 0.25)), Vector3(0, 0.75, 0)])
+			var canopy := _sphere(0.3, Color(0.35, 0.5, 0.25))
+			var sway := ShaderMaterial.new()   # the canopy sways (v0.4.382)
+			sway.shader = preload("res://shaders/sway.gdshader")
+			canopy.material = sway
+			out.append([canopy, Vector3(0, 0.75, 0)])
 		SHRINE:
 			out.append([_box(Vector3(0.36, 0.5, 0.36), Color(0.85, 0.85, 0.8)), Vector3(0, 0.25, 0)])
 			out.append([_sphere(0.1, Color(0.6, 0.8, 1.0), true), Vector3(0, 0.6, 0)])
