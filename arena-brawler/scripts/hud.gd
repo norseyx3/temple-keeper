@@ -84,8 +84,10 @@ func number(id: int, amt: float, kind: String, by := -1) -> void:
 	var own := me < 0 or id == me or by == me   # what others do to each other is written small
 	var words := {"block": "Blocked", "counter": "Countered", "cracked": "Cracked"}
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
+	if not own and kind != "heal": if words.has(kind): return   # between others only one running total of what they take, whatever does it
+	if not own and kind != "heal": kind = "others"; dot = true
 	for n in nums:   # blows close together add up into one number
-		if n.id == id and n.kind == kind and n.own == own and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < 0.9: n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = _size(id, n.sum, own); return
+		if n.id == id and n.kind == kind and n.own == own and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < (0.9 if own else 2.0): n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = _size(id, n.sum, own); return
 	if amt < 0.5 and not words.has(kind) and not dot: return
 	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(kind, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
 	nums.append({"age": 0.0, "pos": Vector2(58 if kind != "heal" else -58, randf_range(-6, 14)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": _size(id, amt, own) if not words.has(kind) else 22, "own": own, "id": id, "kind": kind, "sum": amt})
@@ -191,7 +193,7 @@ func _ambrosia() -> void:   # its health, and what the last blows took
 	if Settings.numbers and o.num_t < 0.9 and o.sum >= 0.5: txt(at + Vector2(62, 2 - o.num_t * 26.0), "%d" % roundi(o.sum), int(24 * (1.0 + maxf(0.0, 0.12 - o.num_t) * 4.0)), Color(gold.lightened(0.35), clampf((0.9 - o.num_t) * 3.0, 0, 1)), -1)
 
 func _numbers() -> void:
-	var taken: Array[Rect2] = []; var soon := 1.0 - exp(-get_process_delta_time() * 30.0); var l := nums.filter(func(n): return (n.sum >= 0.5 or n.kind in ["block", "counter", "cracked"]) and view.sees(sim.bodies[n.id]))
+	var taken: Array[Rect2] = []; var soon := 1.0 - exp(-get_process_delta_time() * 30.0); var l := nums.filter(func(n): return (n.sum >= (0.5 if n.own else 4.0) or n.kind in ["block", "counter", "cracked"]) and view.sees(sim.bodies[n.id]))
 	l.sort_custom(func(a, c): return a.own and not c.own or a.own == c.own and a.age < c.age)   # the newest that concerns me stays where it is; the others make room upwards, and nobody sits on a name or a health bar
 	for n in l:
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos + Vector2(0, shift.get(n.id, 0.0) * 0.5)

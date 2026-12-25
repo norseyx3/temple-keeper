@@ -184,7 +184,7 @@ def sheet(todo,im,body):   # every side of every box gets its own patch, large e
             out[y-PAD:y+h+PAD,x-PAD:x+w+PAD]=np.pad(pt.paint(C.copy(),P,n,edge,ink,body,min(wd,hg)>3.5),((PAD,PAD),(PAD,PAD),(0,0)),'edge')
             c=[(x+1,y+1),(x+w-1,y+1),(x+w-1,y+h-1),(x+1,y+h-1)][:len(f)];F[k]=(f,[np.array([p/SHEET,r/SHEET]) for p,r in c])
     return Image.fromarray((out*255).round().astype("uint8"),"RGB").convert("RGBA")
-CLEAN={("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20}   # in how many bands
+CLEAN={("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20,("xiuhtecuhtli","collar"):4,("heimdall","cape"):9}   # in how many bands
 SHEET=1024;PAD=3   # paint past the edge of every patch, so that no neighbour shows through from afar
 def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
     o=np.array(im.convert("RGBA")).astype(int);h,w=o.shape[:2]
@@ -252,6 +252,11 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[np.array([v[0],min(v[1],.45 if name=="beard" else .6),v[2]]) for v in V]
     if me=="eitri" and name in ("beard","moustache","beard_ring","clasp"):   # the beard hangs from the jaw, the moustache from under the nose: both eyes over them
         V=[np.array([v[0]*(.86 if name=="moustache" else 1),min(v[1],.5) if name=="beard" else v[1]-.35 if name=="moustache" else v[1],v[2]+.55]) for v in V]
+    if me=="heimdall" and name=="cape":lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v+[0,0,.55*(hi-v[1])/(hi-lo)] for v in V]   # falls clear of the belt and the kilt
+    if me=="xiuhtecuhtli" and name=="crown":   # the steps of the box model become one slope up to the point
+        for v in V:
+            for x,y,X,Y in ((1.5,3.3,1.9,3.8),(.8,4.3,1.15,4.75)):
+                if abs(abs(v[0])-x)<.08 and abs(v[1]-y)<.08:v[0],v[1]=math.copysign(X,v[0]),Y
     if me=="thor" and name.startswith("glove"):c=sum(V)/len(V);V=[c+(v-c)*[1.24,1,1.24] for v in V]   # iron over the hand, not in it
     if me=="patroclus" and name=="cowl":c=sum(V)/len(V);V=[c+(v-c)*[1.04,1.06,1.1] for v in V]
     if me=="achilles" and name.startswith("spaulder"):c=sum(V)/len(V);V=[c+(v-c)*[1.12,1.25,1.3]+[0,.25,0] for v in V]
@@ -361,6 +366,18 @@ def sides(F,size):   # where on the sheet each side of a box is painted
 BALL=re.compile(r"^(orb|abdomen|eye_\d|mark_\d+|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
 DISC=re.compile(r"^(sun|owl_eye_(right|left)|mark|ring_(right|left)|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
+ROUND=re.compile(r"^(headdress|hatband|cap_band|bun_band|circlet|band|red_crown|wreath|hat_band|helm_band|crown|tumpline)$")   # worn round the head
+def barrel(V,ball=0.):   # any lump: round from above, and by `ball` round from the side as well
+    lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h;q=p[:,[0,2]];r=np.maximum(np.linalg.norm(q,axis=1),1e-6);p=p.copy();p[:,[0,2]]=q*(np.abs(q).max(1)/r)[:,None]
+    n=np.maximum(np.linalg.norm(p,axis=1),1e-6);return c+h*(p*(1-ball)+p/n[:,None]*np.abs(p).max(1)[:,None]*ball)
+def wheel(V,axes=(1,2),full=1.):   # what goes round something is a circle, not eight-sided; axes: the plane it lies in, full: how far to go
+    k=list(axes);m=((V.min(0)+V.max(0))/2)[k];h=((V.max(0)-V.min(0))/2)[k];q=(V[:,k]-m)/h;r=np.maximum(np.linalg.norm(q,axis=1),1e-6);H=np.linspace(-np.pi,np.pi,97)[:-1];on=q@np.array([np.cos(H),np.sin(H)]);R=on.max(0);to=(on/R).max(1)/r;V=V.copy();V[:,k]=m+h*q*(1+(to-1)*full)[:,None];return V
+def bunch(V):   # a bunch of grapes: narrow at the foot, a grape at every knob
+    V=barrel(V,.8);lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=(hi-lo)/2;p=(V-c)/h;p[:,[0,2]]*=(.72+.28*np.clip(p[:,1]+.6,0,1))[:,None]
+    n=p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None];G=[];rows=((-.95,1),(-.55,5),(-.05,7),(.45,6),(.88,3))
+    for j,(y,m) in enumerate(rows):
+        for i in range(m):a=2*math.pi*(i+.5*(j%2))/m;w=math.sqrt(1-y*y);G.append((w*math.cos(a),y,w*math.sin(a)))
+    near=np.arccos(np.clip(n@np.array(G).T,-1,1)).min(1);return c+h*p*(.86+.3*np.sqrt(np.clip(1-(near/.5)**2,0,1)))[:,None]
 def round_(name,V,P0):   # what is round in life: suns, drums and goggles become discs, beads and lamps balls
     lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=np.maximum((hi-lo)/2,1e-6);p=(V-c)/h
     if BALL.match(name):return c+h*p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None]
@@ -368,7 +385,7 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);most=np.maximum(np.maximum(np.abs(q[:,0]),np.abs(q[:,1]))/np.maximum(r,1e-6),1e-6);p=p.copy();p[:,[0,2]]=q*most[:,None]*np.where(r>.5,np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1))/np.maximum(np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1)).max(),1e-6),1)[:,None];return c+h*p
     if DISC.match(name):
         t=2 if name.startswith("spot") else int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);n=24;bins=((a+np.pi)/(2*np.pi)*n).astype(int)%n;top=np.zeros(n);np.maximum.at(top,bins,r);u=(a+np.pi)/(2*np.pi)*n-.5;i=np.floor(u).astype(int);f=u-i
-        far=np.maximum(top[i%n]*(1-f)+top[(i+1)%n]*f,1e-6);p=p.copy();s=np.minimum(r/far,1.);p[:,k]=q*(s/np.maximum(r,1e-6))[:,None]
+        far=np.maximum(top[i%n]*(1-f)+top[(i+1)%n]*f,1e-6);p=p.copy();s=np.minimum(r/far,1.);s=np.where(s>.94,1.,s);p[:,k]=q*(s/np.maximum(r,1e-6))[:,None]
         if h[k].min()>.12:p[:,t]=np.sign(p[:,t])*np.minimum(np.abs(p[:,t]),1)**.5*(.5+.5*np.sqrt(np.maximum(1-s**4,0)))   # the large ones are gently domed, so that no crease shows at the rim
         return c+h*p
     if len(P0)<=8 and min(h[0],h[2])>.034 and max(h[0],h[2])<2.3*min(h[0],h[2]):   # bodies, limbs, heads and what goes round them: seen from above, half way from a box to a barrel
@@ -469,11 +486,16 @@ def go(src,dst):
         many=LEVELS+1 if pt.kind in("cloth","hair","stone") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
         for _ in range(many):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
+        if me=="dullahan" and pt.name=="neck_ring":V=wheel(V,(0,2))
+        if ROUND.match(pt.name) and me!='pythia' and max(hi[0]-lo[0],hi[2]-lo[2])>.15:V=wheel(V,(0,2),.7);k=1.03 if me in('horus','barbatos','ek_chuah','ah_puch') else 1.09;V=V*[k,1,k]   # and clear of the hair
+        if me=="ek_chuah" and re.match(r"tail_\d$",pt.name):V=round_("orb",V,box[0])
+        if me=="achilles" and pt.name=="shield":V=wheel(V)
+        if me=="geshtinanna" and pt.name.startswith("cluster"):V=bunch(V)
         if me=="zurvan" and re.match(r"(ring|hoop)_\d",pt.name):
             mids=np.array([(np.min(v,0)+np.max(v,0))[:2]/2+at[:2] for _,at,v,_,x in boxes if x.name.split("_")[0]==pt.name.split("_")[0]]);V=bend(V,(mids.min(0)+mids.max(0))/2-o[:2])
         if pt.name=="beard" and me in BEARD:V=beard(V,BEARD[me])
         if me in DOME and pt.name==DOME[me][0]:V=dome(V,DOME[me][1])
-        if re.match(r"(spaulder|pauldron)_(right|left)$",pt.name):y=V[:,1]*16;V=dome(V,y.min()+(y.max()-y.min())*.12)   # plate over a shoulder is a cap, not a box
+        if re.match(r"(spaulder|pauldron)_(right|left)$",pt.name) or me=="asag" and pt.name=="hill":y=V[:,1]*16;V=dome(V,y.min()+(y.max()-y.min())*.12)   # plate over a shoulder is a cap, not a box
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head

@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.103.0 (2026-12-25 13:00 UTC): Rounder still
+- Every ability of all sixty champions has been filmed and looked through. What stood out is fixed, below.
+- Dashes and leaps leave a lighter trail. Chang'e, Khepri and others used to vanish inside their own.
+- Mephisto leaves a lit door behind with "The Way He Came In", as its text says. It used to be Persephone's pomegranate seed.
+- Mending yourself (Itzpapalotl, Ek Chuah, Thoth, Polyphemus) is now seen: a little of your own petals, coins or stones goes up round you.
+- Fewer small numbers in a crowd. What others do to each other is one running total for each champion, not a pile of numbers.
+- Rounder champions: shields, suns, moons and drums are true circles, and crowns, wreaths and headbands are round and lie over the hair on two dozen champions.
+- Tidier pieces on Xiuhtecuhtli (crown and collar), Asag (the hill on his shoulder), Heimdall (the rainbow cape), Dullahan (collar), Geshtinanna (grapes) and Ek Chuah (scorpion tail).
+
 ## v0.102.0 (2026-12-25 12:12 UTC): Nothing wasted
 - An ability that would find nothing is no longer wasted. Ah Puch's Harvest and Chang'e's Call Them Home are refused, and their icons are dark, until there is something to gather. A small number on the icon says how much: foes with the rot, or moon blades on the ground.
 - Your own champion keeps their colours when their own flowers, feathers or drops fly past in front of them. They used to turn a blotchy green.

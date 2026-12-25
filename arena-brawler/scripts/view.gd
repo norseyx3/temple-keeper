@@ -216,7 +216,12 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 			if p == null:
 				var fm := FighterModel.new(); o.add_child(fm); var d: Dictionary = sim.bodies[z.by].d; fm.setup(d.model, d.h, d.top / 16.0); fm.set_rim(c); fm.rotation.y = Fighter.yaw_of(sim.bodies[z.by].face); fm.status("ink", true)
 			else: o.add_child(p)
-	if a.get("seed", false):
+	if a.get("seed", false) and sim.bodies[z.by].hero == "mephisto":   # the door he came in by: a lit arch, half in the floor
+		var dark := Color(0.2, 0.09, 0.13); var way := Node3D.new(); way.rotation.x = -0.35; o.add_child(way)
+		var arch := []; for i in 9: var w := PI * i / 8.0; arch.append([-cos(w) * 0.46, 0.5 + sin(w) * 0.5, 0, 0.12, 0.12])
+		way.add_child(Fx.limb([[-0.46, 0, 0, 0.15, 0.15]] + arch + [[0.46, 0, 0, 0.15, 0.15]], dark)); var lit := Fx.ball(Vector3(0.84, 1.75, 0.1), Color(1, 0.36, 0.16), Vector3(0, 0.1, 0.05)); way.add_child(lit)
+		for x in [-1, 1]: var horn := Fx.cone(Vector3(0.13, 0.34, 0.13), Color(0.92, 0.84, 0.7), Vector3(0.27 * x, 1.1, 0)); horn.rotation.z = -0.45 * x; way.add_child(horn)
+	elif a.get("seed", false):
 		var p := Art.prop("seed"); o.add_child(p if p else Fx.drip(Vector3(0.3, 0.3, 0.44), Color(0.85, 0.15, 0.25), Vector3(0, 0.3, 0)))
 	return o
 
@@ -398,7 +403,9 @@ func _fx(n: String, at: Vector3, x) -> void:
 			else: Fx.petals(self, at + Vector3.UP * 0.4, x)
 		"mend":
 			if x is Array and sees(men[x[1]].b): Gifts.send(self, men[x[1]].b.hero, v3(x[0], 1.3), at + Vector3.UP * 1.1, x[2], x[3])
-			else: Fx.heal(self, at + Vector3.UP)
+			else:
+				Fx.heal(self, at + Vector3.UP)
+				if x is int and sees(men[x].b): Bursts.go(self, at, men[x].b.hero, 9, 1.5)   # mending oneself: a little of one's own stuff goes up and settles
 		"dust":
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)

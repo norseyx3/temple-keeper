@@ -127,6 +127,8 @@ class Part:
         C0=C.copy()
         q=(P-s.c)/s.h;v=np.zeros(C.shape[:2]);k=s.kind;mx=C.max(-1);mn=C.min(-1);sat=(mx-mn)/np.maximum(mx,.01)
         gold=(C[...,0]>.52)&(C[...,0]>=C[...,1])&(C[...,1]>.7*C[...,0])&(C[...,2]<.62*C[...,0])
+        dyed=body.get("me")=="heimdall" and s.name=="cape"   # the yellow of a rainbow is cloth, not gold thread
+        if dyed:gold=np.zeros_like(gold)
         skin=np.abs(C-body["skin"]).max(-1)<.13 if body.get("skin") is not None else np.zeros(C.shape[:2],bool)
         blot=noise(P[...,0]*.35+P[...,1]*.22,s.seed)*.5+noise(P[...,1]*.4-P[...,2]*.3,s.seed+4)*.5-.5;v+=blot*.16      # a brush, not a spray can
         big=max(s.h)>.8
@@ -176,7 +178,7 @@ class Part:
             y=P[...,1]-body["face"];Y=body["face"]-s.lo[1];X=P[...,0]-s.c[0];bl=np.exp(-((np.abs(X)-s.h[0]*.6)/.9)**2-((y+.42*Y)/.6)**2)*skin;C=C*(1-bl[...,None]*.3)+bl[...,None]*.3*C*np.array([1.32,.72,.74])
             v-=skin*.2*step(.7,1.3,y);v+=skin*.16*np.exp(-(X/.22)**2-((y+.22*Y)/.3)**2)
         y0=P[...,1]-s.lo[1]
-        if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big:   # the border is woven, not only coloured
+        if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big and not dyed:   # the border is woven, not only coloured
             band=(np.abs(C0-s.main).max(-1)>.13)&(gold|(y0<1)) if k=="cloth" and nm!="collar" else np.ones(C.shape[:2],bool);M=body["hem"];a=s.round_(P)*s.turns(1.)/(2*np.pi) if not s.flat else P[...,s.wide];y=P[...,1]-s.lo[1]
             cy=np.clip(((1-(y-np.floor(y+1e-4)))*9-1),-1,7.99);cx=(a-np.floor(a))*7;on=M[np.clip(cy.astype(int),0,6),np.clip(cx.astype(int),0,6)]*(cy>=0)*(cy<7);v=v+np.where(band,(-.42 if s.main.max()>.2 or k!="cloth" else .3)*on+.08,0)
         if not metal.all():v-=np.where(metal,0,.5*step(.34,.1,ink))   # a fine dark seam wherever one thing ends and another starts

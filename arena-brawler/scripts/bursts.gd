@@ -76,10 +76,11 @@ const RUNS := {"charon": ["drop", Color("4f9fb0"), Color("c8f0f0")], "siren": ["
 static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it falls behind them for as long as they fly along
 	if Fx.off: return
 	var o := _own(hero)
-	var big := 1.3 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone"] else 2.0; var n := maxi(3, int(secs / 0.035)); var t := f.create_tween(); var was := [f.position]
+	var big := 1.3 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone"] else 1.05 if o[0] == "sun" else 1.45 if o[0] == "star" else 2.0; var n := maxi(3, int(secs / 0.035)); var t := f.create_tween(); var was := [f.position]
 	for i in n:
 		t.tween_callback(func():
-			if not f.visible or f.position.distance_to(was[0]) < 0.12: was[0] = f.position; return
+			if not f.visible: was[0] = f.position; return
+			if f.position.distance_to(was[0]) < 0.3 + 0.12 * big: return   # by the way gone, not by the clock: a slow leap leaves as open a trail as a quick dash
 			var way: Vector3 = (f.position - was[0]).normalized(); was[0] = f.position; var c: Color = Color.from_hsv(fmod(i * 0.17, 1.0), 0.65, 1.0) if hero == "heimdall" else o[1]
 			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
 			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
