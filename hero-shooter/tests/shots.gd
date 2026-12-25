@@ -29,6 +29,7 @@ func _ready() -> void:
 				main.to_lobby(); await wait(6)
 			"models": await models(a.slice(1)); await wait(4)   # models:hero:hero  front, side and back of each
 			"things": things(a.slice(1)); await wait(4)   # things:cup:altar  props side by side, all made the same size
+			"acts": await acts(a.slice(1), out, i)   # acts:hero:hero  one fighter from close by: at rest, running, running sideways, attacking, casting, in the air, with a shield up or a bow drawn
 			"grips": await grips(a.slice(1), out, i)   # grips:hero:hero  what each sees: at rest, and in the middle of an attack
 			"clips": await clips(a[1], a.slice(2)); await wait(4)
 			"film": await film(a[1], a[2], out, i, a[3] if a.size() > 3 else "")   # film:hero:what, a strip of what you see
@@ -413,6 +414,33 @@ func clips(clip: String, who: Array) -> void:
 			for n in ap.get_animation_list(): if clip in n: ap.play(n); ap.seek(ap.get_animation(n).length * i / 7.99, true); ap.pause()
 
 ## film:zeus:attack|melee|cast|reload|jump|turn|look : twelve frames of the first-person hands, 1/20 s apart, saved small
+func acts(who: Array, out: String, n: int) -> void:
+	Settings.mode = "range"; main.begin("pythia"); await run(0.5, ""); var m: Match = main.m; for f in m.fighters: for c in f.get_children(): if c is Brain: c.free()
+	main.hud.visible = false; var c := Camera3D.new(); c.fov = 34; for f in m.fighters: f.visible = false; f.global_position.x += 14.0
+	add_child(c); c.make_current()
+	for h: String in who:
+		var o: Fighter = m.foes(0)[0]; if o.hero != h: m.swap(o, h)
+		o.visible = true; var strip := Image.create(7 * 230, 7 * 260, false, Image.FORMAT_RGB8); var row := 0
+		for what in ["rest", "run", "side", "attack", "cast", "air", "hold"]:
+			o.global_position = Vector3(7, 0.1, 9); o.velocity = Vector3.ZERO; o.cmd.yaw = PI * 0.5; o.cmd.pitch = 0.0; o.cmd.move = Vector2.ZERO; o.reset_physics_interpolation(); c.position = o.global_position + Vector3(-3, 2, 0); await run(0.45, "")
+			if what == "attack": o.body.attack(0.5, "attack", 0.13)
+			if what == "cast": o.body.gesture(h, "e")
+			if what == "air": o.velocity.y = 8.0
+			for i in range(-1, 7):
+				var go := Vector3.ZERO if not what in ["run", "side"] else o.facing() * 5.5
+				if what == "side": go = go.rotated(Vector3.UP, PI / 2)
+				for k in 4:
+					if go: o.velocity.x = go.x; o.velocity.z = go.z
+					if what == "hold": o.draw = 1.0; o.vars["blocking"] = true
+					await get_tree().process_frame
+				var at: Vector3 = o.get_global_transform_interpolated().origin; c.look_at_from_position(at + (o.facing().rotated(Vector3.UP, -0.75) * 4.7 + Vector3(0, 1.5, 0)) * o.d.h / 1.8, at + Vector3(0, o.d.h * 0.52, 0))
+				if i < 0: continue
+				await RenderingServer.frame_post_draw
+				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var tall := im.get_height(); im = im.get_region(Rect2i((im.get_width() - tall * 8 / 9) / 2, 0, tall * 8 / 9, tall)); im.resize(230, 260, Image.INTERPOLATE_LANCZOS); strip.blit_rect(im, Rect2i(0, 0, 230, 260), Vector2i(i * 230, row * 260))
+			o.vars["blocking"] = false; o.draw = 0.0; row += 1
+		strip.save_png("%s/acts_%02d_%s.png" % [out, n, h])
+	c.queue_free()
+
 func grips(who: Array, out: String, n: int) -> void:
 	Settings.mode = "range"; main.begin(who[0]); await run(1.0, ""); var strip := Image.create(1440, 270 * ceili(who.size() / 1.5), false, Image.FORMAT_RGB8); var k := 0
 	for h in who:

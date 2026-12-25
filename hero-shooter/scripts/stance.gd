@@ -21,20 +21,24 @@ const OF := {
 	"khepri": {"body": [-3, 14, 0], "head": [-4, -16, 6], "arm_right": [14, 0, 20], "weapon": [-14, 0, -20], "arm_left": [38, 0, -30], "leg_right": [-3, -8, 7], "leg_left": [9, 12, -7], "shin_left": [-14, 0, 0]}}
 var parts := []                        # each: [joint, what is added, where the clip has it, where it was last left]
 var amount := 1.0
+var hero := ""; var elbows: Array[Elbow] = []
+const BEND := {"zeus": [1.0, 0.7], "loki": [0.9, 1.0], "xochipilli": [0.9, 1.1], "achilles": [0.5, 0.3], "hou_yi": [0.8, 0.4], "horus": [0.6, 0.3]}   # how far each arm is folded, right and left
 
-static func take(x: Node3D, hero: String) -> void:
-	if not OF.has(hero): return
-	var s := Stance.new(); s.process_priority = 50   # after the clip has moved everything
-	for k: String in OF[hero]:
+static func take(x: Node3D, hero_: String) -> void:
+	if not OF.has(hero_): return
+	var s := Stance.new(); s.hero = hero_; s.process_priority = 50   # after the clip has moved everything
+	for k: String in OF[hero_]:
 		var j := x.find_child(k, true, false) as Node3D
-		if j: var d: Array = OF[hero][k]; s.parts.append([j, Quaternion.from_euler(Vector3(deg_to_rad(d[0]), deg_to_rad(d[1]), deg_to_rad(d[2]))), j.quaternion, j.quaternion])
-	x.add_child(s)
+		if j: var d: Array = OF[hero_][k]; s.parts.append([j, Quaternion.from_euler(Vector3(deg_to_rad(d[0]), deg_to_rad(d[1]), deg_to_rad(d[2]))), j.quaternion, j.quaternion])
+	s.elbows = Elbow.on(x); x.add_child(s)
 
 func _process(dt: float) -> void:
 	var ap: AnimationPlayer = get_parent().find_child("AnimationPlayer", true, false)
 	var show_ := ap != null and not "idle" in ap.current_animation   # a gesture speaks for itself
 	amount = move_toward(amount, 0.35 if show_ else 1.0, dt * 2.5)
+	for e in elbows: e.undo()
 	for p in parts:
 		var j: Node3D = p[0]
 		if not j.quaternion.is_equal_approx(p[3]): p[2] = j.quaternion   # the clip has written here since. If not, it leaves this joint alone
 		j.quaternion = (p[2] as Quaternion) * Quaternion.IDENTITY.slerp(p[1], amount); p[3] = j.quaternion
+	for e in elbows: e.pose(lerpf(0.5, BEND.get(hero, [0.6, 0.6])[0 if e.arm.name == "arm_right" else 1], amount), 0.4)

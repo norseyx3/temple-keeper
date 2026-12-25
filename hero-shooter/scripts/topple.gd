@@ -33,6 +33,7 @@ func _init(body: FighterModel, blow: Vector3) -> void:
 	_limb(b.head, Vector3(randf_range(-0.2, 0.25), randf_range(-0.7, 0.7), randf_range(-0.2, 0.2)), spin * 1.6, 70.0)
 	_limb(b.arm_r, Vector3(randf_range(-0.3, 0.3), 0, randf_range(0.5, 1.7)), spin * 3.0 + Vector3(0, 0, 4), 45.0)
 	_limb(b.arm_l, Vector3(randf_range(-0.3, 0.3), 0, -randf_range(0.5, 1.7)), spin * 3.0 - Vector3(0, 0, 4), 45.0)
+	for e in b.elbows: _limb(e.fore, Vector3(randf_range(0.25, 1.4), 0, 0), Vector3(randf_range(-2.0, 5.0), 0, 0), 45.0)
 	var s := 1.0; var bent := randi() % 2
 	for i in b.knees.size():
 		var k: Array = b.knees[i]; s = signf((k[0] as Node3D).position.x)
@@ -83,6 +84,7 @@ func run(dt: float) -> void:
 	b.root.transform = b.transform.affine_inverse() * place; b.root.scale = b.full
 	for l in limbs:
 		var s: Hands.Spring = l[1]; s.run(dt); (l[0] as Node3D).quaternion = Quaternion.from_euler(Vector3(s.x[0], s.x[1], s.x[2]))
+	for e in b.elbows: e.follow()
 	# --- the weapon goes its own way
 	if arm:
 		if not arm_down:

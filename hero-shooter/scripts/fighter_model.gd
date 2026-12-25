@@ -25,6 +25,7 @@ var joints: Array[Node3D] = []
 var seen: Array[Quaternion] = []
 var chest: Node3D; var head: Node3D; var arm_r: Node3D; var arm_l: Node3D; var held: Node3D; var cape: Node3D; var cape_tip: Node3D
 var cloak: Cloak
+var elbows: Array[Elbow] = []; var folds := [0.4, 0.4]; var blow_t := 9.0; var blow_at := 0.1; var blow_long := 0.5; var blow_both := false   # how the arms are folded, and the blow they are striking
 var legs := true
 const ROBED := ["hades", "zeus", "chang_e", "persephone"]
 var knees: Array = []           # rounded fighters bend them: [thigh, shin, last swing, bend now]
@@ -56,6 +57,7 @@ static var rim_shader: Shader
 func setup(model: String, height: float, top: float) -> void:
 	root = Art.model(model)
 	add_child(root)
+	if not Fx.off: elbows = Elbow.on(root)
 	var mine := {}   # one copy of each material for this fighter, shared by all their pieces
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		meshes.append(m); m.lod_bias = (4.0 if m.get_parent().name == "head" else 2.5) if not Settings.soft else 1.3   # faces and folds stay whole at the distances people fight at
@@ -94,16 +96,17 @@ func _hulls(model: String) -> void:
 		parts[m.get_parent()].append(m)
 	for on: Node3D in parts:
 		var key := "%s:%s" % [model, root.get_path_to(on)]
-		if not hulls.has(key): hulls[key] = _hull(parts[on])
+		if not hulls.has(key): hulls[key] = _hull(parts[on], on)
 		for l: Array[MeshInstance3D] in [edges, shades]:
 			var x := MeshInstance3D.new(); x.mesh = hulls[key]; on.add_child(x); l.append(x)
+			if on is Skeleton3D: x.skin = (parts[on][0] as MeshInstance3D).skin; x.skeleton = NodePath("..")
 			if on.name == "weapon": held_box = x
 	if not cloth.is_empty(): var sway := Sway.new(); sway.setup(root, cloth); add_child(sway)
 	if held_box: var b := held_box.mesh.get_aabb(); staff = b.end.y if b.size.y > 1.3 * maxf(b.size.x, b.size.z) and b.end.y > b.size.y * 0.35 else 0.0
 	for x in edges: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; x.visible = false
 	for x in shades: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
-static func _hull(of: Array) -> Mesh:
+static func _hull(of: Array, on: Node = null) -> Mesh:
 	var at := PackedVector3Array(); var out := PackedVector3Array(); var order := PackedInt32Array()
 	for m: MeshInstance3D in of:
 		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() > 0: continue   # moves by itself
@@ -114,7 +117,7 @@ static func _hull(of: Array) -> Mesh:
 			else: for k: int in a[Mesh.ARRAY_INDEX]: order.append(n + k)
 	var all := []; all.resize(Mesh.ARRAY_MAX); all[Mesh.ARRAY_VERTEX] = at; all[Mesh.ARRAY_NORMAL] = out; all[Mesh.ARRAY_INDEX] = order
 	var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, all); im.generate_lods(25.0, 60.0, [])
-	return im.get_mesh()
+	return im.get_mesh() if not on is Skeleton3D else Elbow.fasten(im.get_mesh(), Transform3D(), (on as Skeleton3D).get_bone_rest(1).origin.y)
 
 func clip(part: String) -> String:
 	for a in ap.get_animation_list():
@@ -125,7 +128,7 @@ func _build_tree() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # posed every frame here, so nothing may smooth it a second time
 	joints = []; seen = []
 	for n: Node3D in root.find_children("*", "Node3D", true, false):
-		if not n is MeshInstance3D and not n.name.begins_with("shin"): joints.append(n); seen.append(n.quaternion)
+		if not n is MeshInstance3D and not n is Skeleton3D and not n.name.begins_with("shin") and not n.name.begins_with("fore_"): joints.append(n); seen.append(n.quaternion)
 	chest = root.find_child("body", true, false); head = root.find_child("head", true, false)
 	arm_r = root.find_child("arm_right", true, false); arm_l = root.find_child("arm_left", true, false); held = root.find_child("weapon", true, false); cape = root.find_child("cape", true, false); cape_tip = root.find_child("cape_tip", true, false)
 	legs = root.find_child("leg_right", true, false) != null
@@ -269,6 +272,7 @@ func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: at
 	if kind.begins_with("cast:"): gest = kind.trim_prefix("cast:"); gest_t = 0.0; gest_long = secs; _rest(); return
 	gest = ""
 	if dead or Fx.off: return
+	blow_t = 0.0; blow_at = maxf(hit_at, 0.05); blow_long = maxf(secs, blow_at + 0.12); blow_both = kind == "cast"
 	var len := ap.get_animation((tree.tree_root.get_node(kind) as AnimationNodeAnimation).animation).length
 	tree.set("parameters/rate_%s/scale" % kind, len / maxf(secs, 0.05))
 	tree.set("parameters/do_%s/request" % kind, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
@@ -333,6 +337,7 @@ func _process(dt: float) -> void:
 		habit_t -= dt
 		if habit_t <= 0.0 and habit_t + dt > 0.0 and clip("habit"): tree.set("parameters/rate_habit/scale", 1.0); tree.set("parameters/do_habit/request", AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 		if habit_t < -4.0: habit_t = randf_range(4.0, 9.0)
+	for e in elbows: e.undo()
 	tree.advance(dt)
 	# --- the last pose chases the new one, so no change of clip can ever snap
 	var q := soft.call(34.0) as float
@@ -372,6 +377,7 @@ func _process(dt: float) -> void:
 		_turn(arm_r, Vector3(-stride * 0.55 * maxf(free, 0.0), 0, 0)); _turn(arm_l, Vector3(stride * 1.0 * maxf(free, 0.0), 0, 0))
 		if held: _turn(held, Vector3(stride * 0.4 * maxf(free, 0.0), 0, 0))
 	_turn(chest, Vector3(0, stride * 0.3, 0)); _turn(head, Vector3(0, -stride * 0.3, 0))
+	_elbows(dt, stride, asleep)
 	if cape:
 		cape.quaternion = Quaternion.IDENTITY; if cape_tip: cape_tip.quaternion = Quaternion.IDENTITY
 		if cloak: cloak.run(dt, flow, stride, walk, Time.get_ticks_msec() * 0.001)
@@ -416,6 +422,24 @@ func _ward(dt: float) -> void:   # so everyone sees who has a ward, and when it 
 		var m := ShaderMaterial.new(); m.shader = Fx._shader("ward", WARD); shell.material_override = m; shell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; shell.position.y = who.d.h * 0.5; who.add_child(shell)
 	var mat := shell.material_override as ShaderMaterial; var power: float = move_toward(float(mat.get_shader_parameter("power") if mat.get_shader_parameter("power") != null else 0.0), 0.35 + 0.65 * clampf(w / 150.0, 0, 1) if w > 0.0 else 0.0, dt * 4.0)
 	mat.set_shader_parameter("power", power); mat.set_shader_parameter("hit", struck); shell.visible = power > 0.01 and not own
+
+func _elbows(dt: float, stride: float, asleep: bool) -> void:   # folded at rest and on the run, drawn back before a blow, straight as it lands
+	if elbows.is_empty(): return
+	blow_t += dt
+	var hit := -1.0   # what the blow asks for: wound up, then straight, then nothing
+	if gest: hit = lerpf(1.15, 0.1, smoothstep(0.2, 0.42, gest_t)) if gest_t < 0.75 else -1.0
+	elif blow_t < blow_long: hit = 1.35 if blow_t < blow_at * 0.75 else 0.08 if blow_t < blow_at + 0.12 else -1.0
+	for e in elbows:
+		var i := 0 if e.arm == arm_r else 1; var way := -1.0 if i == 0 else 1.0
+		var want := 0.42 if not e.held else 0.62
+		want = lerpf(want, 1.1 + way * stride * 0.45, walk * (1.0 - aloft)); want = lerpf(want, 0.85, aloft); want += 0.2 * crouched
+		if e.straps: want = minf(want, 0.75)
+		want = lerpf(want, 1.25, busy); want = lerpf(want, 0.45, poured)
+		if hit >= 0.0 and (i == 0 or gest != "" or blow_both): want = hit
+		want = lerpf(want, 0.0 if e.held else 2.0, draw) if draw > 0.02 else want
+		if i == 1: want = lerpf(want, 0.15, guard)
+		if asleep: want = 0.25
+		folds[i] = lerpf(folds[i], want, 1.0 - exp(-dt * (26.0 if hit >= 0.0 else 13.0))); e.pose(clampf(folds[i], 0.0, 2.2), 0.36)
 
 const CROUCH := 0.2                  # how far the hips sink, in body heights
 var crouched := 0.0

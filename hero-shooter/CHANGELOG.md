@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.73.0 (2026-12-25 02:22 UTC): Elbows
+- Every fighter has elbows. Arms used to be straight from the shoulder to the fist, which made everyone move like a toy soldier.
+- Arms fold on the run, draw back before a blow and straighten as it lands. Atalanta and Hou Yi pull the string back to the cheek. Shields sit on a bent forearm.
+- Arms go limp in a fall, and everyone on the title screen stands more at ease.
+
 ## v0.72.0 (2026-12-25 02:02 UTC): Every Door Closes
 - Fixed: a match that ended while you were choosing another hero never showed its last page.
 - The pause, the options and the hero choice now close by themselves when a match ends.
