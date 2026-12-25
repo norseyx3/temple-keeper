@@ -34,11 +34,30 @@ func _ready() -> void:
 	var r := MeshInstance3D.new(); r.mesh = ribbon; r.material_override = Fx.glow(s[0], 0.85); r.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; r.extra_cull_margin = 100.0; add_child(r)
 	beads.transform_format = MultiMesh.TRANSFORM_3D; var b: PrimitiveMesh; var k: float = s[5]
 	if style == "chain": var link := TorusMesh.new(); link.inner_radius = k * 0.42; link.outer_radius = k * 0.78; link.rings = 14; link.ring_segments = 6; b = link
-	else: var bead := SphereMesh.new(); bead.radius = k * 0.5; bead.height = k * (0.3 if style == "bloom" else 1.0); bead.radial_segments = 12; bead.rings = 6; b = bead   # petals are flat
-	beads.mesh = b; beads.instance_count = s[4]
-	halo.transform_format = MultiMesh.TRANSFORM_3D; halo.mesh = b; halo.instance_count = ROUND if style != "gaze" and style != "bond" else 0
-	var hm := MultiMeshInstance3D.new(); hm.multimesh = halo; hm.material_override = Fx.glow(s[0]); hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; hm.extra_cull_margin = 100.0; add_child(hm)
-	var mm := MultiMeshInstance3D.new(); mm.multimesh = beads; mm.material_override = Fx.glow(s[1]); mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mm.extra_cull_margin = 100.0; add_child(mm)
+	elif style == "bloom": beads.mesh = petal(k, s[1], s[0])
+	else: var bead := SphereMesh.new(); bead.radius = k * 0.5; bead.height = k; bead.radial_segments = 12; bead.rings = 6; b = bead
+	if b: beads.mesh = b
+	beads.instance_count = s[4]
+	halo.transform_format = MultiMesh.TRANSFORM_3D; halo.mesh = b if b else petal(k, s[1], s[0]); halo.instance_count = ROUND if style != "gaze" and style != "bond" else 0
+	var hm := MultiMeshInstance3D.new(); hm.multimesh = halo; hm.material_override = Fx.glow(s[0]) if style != "bloom" else leafy(); hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; hm.extra_cull_margin = 100.0; add_child(hm)
+	var mm := MultiMeshInstance3D.new(); mm.multimesh = beads; mm.material_override = Fx.glow(s[1]) if style != "bloom" else leafy(); mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mm.extra_cull_margin = 100.0; add_child(mm)
+
+static var petals: ArrayMesh
+static func petal(k: float, pale: Color, deep: Color) -> ArrayMesh:   # cupped, notched at the tip, deep at the root and pale at the rim
+	if petals: return petals
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var up := 7; var wide := 6
+	for i in up + 1:
+		var v := float(i) / up; var w := 0.62 * pow(sin(PI * lerpf(0.04, 0.80, v)), 0.8)
+		for j in wide + 1:
+			var u := float(j) / wide * 2.0 - 1.0; var y := v * (1.0 - 0.16 * v * exp(-u * u * 9.0) - 0.14 * v * u * u)
+			st.set_color(deep.darkened(0.16).lerp(pale, clampf(v * 0.85 + absf(u) * 0.25 * v - 0.18 * float(j == wide / 2) * (1.0 - v), 0.0, 1.0))); st.add_vertex(Vector3(u * w, (y - 0.5) * 1.35, (u * u * 0.30 + v * v * 0.28) * 0.9) * k)
+	for i in up:
+		for j in wide: var a := i * (wide + 1) + j; for q: int in [a, a + 1, a + wide + 1, a + 1, a + wide + 2, a + wide + 1]: st.add_index(q)
+	petals = st.commit(); return petals
+static var leaf: StandardMaterial3D
+static func leafy() -> StandardMaterial3D:
+	if leaf == null: leaf = StandardMaterial3D.new(); leaf.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; leaf.vertex_color_use_as_albedo = true; leaf.vertex_color_is_srgb = true; leaf.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return leaf
 
 func _process(dt: float) -> void:
 	kept -= dt; t += dt
@@ -85,4 +104,5 @@ func _process(dt: float) -> void:
 		if style == "chain": u = 0.35 + 0.3 * float(i % 2); ang = TAU * i / ROUND + t * 2.0 * (1.0 if i % 2 else -1.0); r = wide
 		var size: float = grow * (1.7 * sqrt(sin(u * PI)) if style != "chain" else 1.1)
 		if mine: size = 0.0
+		elif style == "bloom" and eye: size *= lerpf(0.5, 1.0, clampf((eye.global_position.distance_to(foot) - 2.0) / 5.0, 0.0, 1.0))
 		halo.set_instance_transform(i, Transform3D((Basis(Vector3.UP, -ang) * Basis.from_euler(Vector3(0.5, 0, sin(t * 3.0 + i) * 0.6))).scaled(Vector3.ONE * maxf(size, 0.001)), foot + Vector3(cos(ang) * r, tall * u, sin(ang) * r)))

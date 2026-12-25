@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.67.0 (2026-12-25 00:59 UTC): Real Petals
+- Fighters are drawn from about half as many pieces and look the same, so slower computers have less to do.
+- With "Shadows and glow" off, faces no longer lose their eyes and belts no longer break up a few metres away.
+- Persephone's healing thread carries real petals, cupped and shaded, instead of flat pink ovals. They stay small near your eyes.
+- Knees no longer poke through kilts and tunics when someone steps forward.
+- After you fall, the view lifts to whoever felled you, or to the fight over the altar, instead of staring at the empty floor. A fighter who walks into that view turns see-through.
+- A torch that already burns keeps its colour while its bearer hits harder.
+
 ## v0.66.0 (2026-12-25 00:44 UTC): Rivers and Moons
 - Charon's Last Crossing is a river now: green water runs with him, as wide as it sweeps foes away, with foaming banks, and sinks into the ground behind him.
 - Chang'e's Alone on the Moon raises a full moon over the battlefield, and a shaft of moonlight stands wherever a crescent comes down.

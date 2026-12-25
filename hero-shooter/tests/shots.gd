@@ -159,6 +159,7 @@ func _ready() -> void:
 					var t_: Array = tally.get(key, [0, 0, 0]); t_[0] += tris * times; t_[1] += what_.get_surface_count(); t_[2] += 1; tally[key] = t_
 				var names_ := tally.keys(); names_.sort_custom(func(p_, q_): return tally[p_][0] > tally[q_][0])
 				for n_ in names_.slice(0, 24): print("COST %-34s %8d triangles %5d draws %5d pieces" % [n_, tally[n_][0], tally[n_][1], tally[n_][2]])
+				await wait(4); print("FRAME %d draws %d triangles %d objects" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
 				names_.sort_custom(func(p_, q_): return tally[p_][1] > tally[q_][1])
 				for n_ in names_.slice(0, 12): print("DRAW %-34s %8d triangles %5d draws %5d pieces" % [n_, tally[n_][0], tally[n_][1], tally[n_][2]])
 			"wakes":   # wakes:map:team:point : what someone sees on coming back
@@ -191,9 +192,12 @@ func _ready() -> void:
 				ms.hurt(30.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(9, 0, 1)}); ms.hurt(8.0, main.m.foes(0)[0], {"from": ms.global_position + Vector3(-6, 0, 5)}); main.m.foes(0)[1].hurt(5000.0, ms, {})
 				if a.size() > 3: ms.give("ink", 3.0); ms.give("slow", 3.0, 0.7); ms.give("root", 2.0); main.m.foes(0)[2].hurt(5000.0, ms, {})
 				await run(0.05, ""); await wait(2)
-			"mended":   # mended:hero : healing the friend in front of you, and being healed
-				Settings.mode = "range"; main.begin(a[1]); await run(1.0, ""); var mt: Match = main.m; var fr2: Fighter = mt.friends(0).filter(func(o): return o != mt.me)[0]
+			"mended":   # mended:hero[:thread] : healing the friend in front of you, and being healed; or the thread of petals that holds
+				Settings.mode = "range"; main.force_map = ""; main.begin(a[1]); await run(1.0, ""); var mt: Match = main.m; var fr2: Fighter = mt.friends(0).filter(func(o): return o != mt.me)[0]
 				var fw: Vector3 = -main.player.cam.global_basis.z; fw.y = 0.0; fr2.global_position = mt.me.global_position + fw.normalized() * 5.0; fr2.reset_physics_interpolation(); fr2.hp = fr2.max_hp * 0.3; mt.me.hp = mt.me.max_hp * 0.4
+				if a.size() > 2:
+					for ii in 70: Fx.stream(mt.me, fr2, a[2]); Fx.stream(fr2, mt.friends(0)[-1], a[2]); await get_tree().physics_frame
+					await get_tree().process_frame; get_viewport().get_texture().get_image().save_png("%s/thread.png" % out); continue
 				for ii in 5: fr2.heal(30.0, mt.me); mt.me.hp = 80.0; mt.me.heal(40.0, fr2); await run(0.21, "")
 				await wait(2)
 			"crowd":   # crowd:hero:metres... : friends side by side, each a little closer
@@ -295,6 +299,21 @@ func _ready() -> void:
 					Input.action_press(a[4]); await run(float(a[5]) if a.size() > 5 else 0.15, "")
 				if mm.me and OS.has_environment("AGON_PING"): var fo: Array = mm.foes(0); mm.show_ping(mm.me, mm.altar_at(), null); mm.show_ping(mm.friends(0)[-1], Vector3.ZERO, fo[0] if fo else null); await run(0.5, "")
 				await wait(2)
+			"seen":   # seen:hero:map:first:every : a match through one player's eyes (a bot steers), twelve moments on one sheet
+				Settings.mode = Maps.ALL[a[2]].mode; main.force_map = a[2]; main.begin(a[1]); var ms: Match = main.m; var bs := Brain.new(); bs.setup(ms.me, 1); ms.me.add_child(bs); main.player.set_physics_process(false)
+				var ss := Image.create(1920, 1440, false, Image.FORMAT_RGB8)
+				for ii in 12:
+					RenderingServer.render_loop_enabled = false
+					for k in int(60.0 * float(a[3] if ii == 0 else a[4])):
+						await get_tree().physics_frame
+						if not is_instance_valid(ms) or not is_instance_valid(bs): break
+						main.player.yaw = bs.f.cmd.yaw; main.player.pitch = bs.f.cmd.pitch
+					RenderingServer.render_loop_enabled = true
+					for k in 5:
+						if is_instance_valid(bs): main.player.yaw = bs.f.cmd.yaw; main.player.pitch = bs.f.cmd.pitch
+						await get_tree().process_frame
+					var i7 := get_viewport().get_texture().get_image(); i7.convert(Image.FORMAT_RGB8); i7.resize(640, 360, Image.INTERPOLATE_BILINEAR); ss.blit_rect(i7, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
+				ss.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"podium":   # podium:secs : the winners, a moment after the end
 				Settings.mode = "koth"; main.force_map = ""; main.begin("hyacinthus"); await run(0.3, ""); for o_ in main.m.fighters: o_.stats.kills = randi() % 20; o_.stats.dmg = randi() % 6000
 				main.m.finish(0); RenderingServer.render_loop_enabled = false

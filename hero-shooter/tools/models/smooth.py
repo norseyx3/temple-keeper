@@ -278,7 +278,7 @@ def fist(n,s):   # the hand you see on your own screen: closed round something u
     if kind=="skin" and n not in("hun_batz","sun_wukong"):f.add("root","nail",both(ball(Q(-.462,.36,-.235),Q(.05,.062,.09),(0,-14,0)),half((0,0,1),9),.01),tuple(min(255,int(v*1.02+14)) for v in col),"gloss",cell=.02*q)
     keep=Paint.SIZE;Paint.SIZE=1024;f.save(HERE+"/../../art/models/fist_%s.glb"%n);Paint.SIZE=keep
 def one(n):
-    F=FIGS[n]();tr=F.save(HERE+"/../../art/models/%s.glb"%n)
+    F=FIGS[n]();tr=F.save(HERE+"/../../art/models/%s.glb"%n);import merge;merge.merge(HERE+"/../../art/models/%s.glb"%n)
     if hasattr(F,"own_hand"):fist(n,F)
     return n,F.top,F.eye,tr
 def main():

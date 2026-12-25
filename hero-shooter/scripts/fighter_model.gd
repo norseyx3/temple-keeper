@@ -56,11 +56,13 @@ static var rim_shader: Shader
 func setup(model: String, height: float, top: float) -> void:
 	root = Art.model(model)
 	add_child(root)
+	var mine := {}   # one copy of each material for this fighter, shared by all their pieces
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		meshes.append(m)
+		meshes.append(m); m.lod_bias = (4.0 if m.get_parent().name == "head" else 2.5) if not Settings.soft else 1.3   # faces and folds stay whole at the distances people fight at
 		for i in m.mesh.get_surface_count():
 			var src := m.mesh.surface_get_material(i) as StandardMaterial3D
-			var mat := src.duplicate() as StandardMaterial3D
+			if mine.has(src): m.set_surface_override_material(i, mine[src]); continue
+			var mat := src.duplicate() as StandardMaterial3D; mine[src] = mat
 			Art.dress(mat)
 			m.set_surface_override_material(i, mat)
 			mats.append(mat)
@@ -190,7 +192,7 @@ func _give_way(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d(); if eye == null or own: return
 	var at := eye.global_position; var on := who.get_global_transform_interpolated().origin
 	var far: float = Vector3(at.x - on.x, maxf(0.0, maxf(on.y - at.y, at.y - on.y - who.d.h)), at.z - on.z).length() - who.d.r
-	_clear(move_toward(clear, 0.0 if far < (0.95 if clear > 0.5 else 1.3) else 1.0, dt * 7.0))
+	_clear(move_toward(clear, 0.0 if (thins or not who.match_.me.alive) and far < (0.95 if clear > 0.5 else 1.3) else 1.0, dt * 7.0))
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back
 	own = on
@@ -296,7 +298,7 @@ func arrive() -> void:   # a fighter steps in: turning into place out of a flash
 func _process(dt: float) -> void:
 	if dead and falling and visible and is_instance_valid(who): falling.run(dt); return
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
-	if thins: _give_way(dt)
+	if thins or clear < 1.0 or is_instance_valid(who) and who.match_.me and not who.match_.me.alive: _give_way(dt)   # whoever has fallen looks on from close by
 	if charge: charge.run(dt, who.has("fury"))
 	if who.has("stone") or who.has("stun"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)

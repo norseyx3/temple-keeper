@@ -21,6 +21,8 @@ static func make(root: Node, skip: Array, grow: float, spark: float) -> Charge:
 		if x in skip or x.mesh == null: continue
 		var called := String(x.name); var inside: bool = x.get_parent().name == "weapon"
 		if called.contains("hand") or called.contains("fist") or not inside and not ["knife", "shield", "disc"].any(func(w): return called.begins_with(w)): continue
+		var skin := x.mesh.surface_get_material(0) if x.mesh.get_surface_count() else null
+		if skin and "glow" in skin.resource_name: continue   # already burning
 		c.on.append(x); var s := x.get_aabb().size.length() * x.transform.basis.get_scale().x
 		if s > big: big = s; home = x
 	if home and not Fx.off:

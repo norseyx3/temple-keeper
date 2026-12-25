@@ -21,6 +21,8 @@ func setup(root: Node3D, of: Array[MeshInstance3D]) -> void:
 	body = root.find_child("body", true, false)
 	for g in ["right", "left"]: if bones["leg_" + g]: home[g] = _seen(bones["leg_" + g]).origin
 	pieces = of
+	for g in ["right", "left"]:   # a thigh keeps a finger's breadth away from the cloth over it
+		if bones["leg_" + g]: for x in bones["leg_" + g].get_children(): if x is MeshInstance3D: x.scale = Vector3(0.88, 1, 0.88)
 	for m in of:
 		var by := {}
 		for i in m.mesh.get_blend_shape_count(): by[String(m.mesh.get_blend_shape_name(i))] = i
@@ -37,7 +39,7 @@ func _process(_dt: float) -> void:
 		var down := (rel.basis * Vector3.DOWN).normalized() + Vector3(off.x, 0, off.z); var side := 1.0 if g == "right" else -1.0
 		var shin: Node3D = bones["shin_" + g]; var low := rel.basis * (shin.transform.basis * Vector3.DOWN) if shin else down
 		var swing := atan2(-down.z, -down.y) / (PI * 0.25)
-		_mix("fore_" + g, clampf(swing, 0.0, 2.0)); _mix("back_" + g, clampf(-swing, 0.0, 2.0)); _mix("out_" + g, clampf(down.x * side / 0.7, 0.0, 1.6))
+		_mix("fore_" + g, clampf(swing * 1.22, 0.0, 2.0)); _mix("back_" + g, clampf(-swing, 0.0, 2.0)); _mix("out_" + g, clampf(down.x * side / 0.7, 0.0, 1.6))
 		_mix("kick_" + g, clampf((_back(low) - _back(rel.basis * Vector3.DOWN)) / (PI * 0.25), 0.0, 2.0) * clampf(1.0 - swing * 0.6, 0.2, 1.0))
 
 func _mix(what: String, k: float) -> void:
