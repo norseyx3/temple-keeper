@@ -10,7 +10,7 @@ const OF := {
 	"hyacinthus": {"body": [-2, -16, 5], "head": [-2, 20, -9], "arm_right": [-16, 0, 16], "arm_left": [14, 0, -20], "leg_right": [-3, -4, 3], "leg_left": [16, 14, -10], "shin_left": [-26, 0, 0]},
 	"hun_batz": {"body": [7, 16, -4], "head": [-9, -14, 11], "arm_right": [28, 0, 24], "weapon": [10, 0, -10], "arm_left": [18, 0, -34], "leg_right": [16, -12, 14], "leg_left": [4, 16, -14], "shin_right": [-26, 0, 0], "shin_left": [-14, 0, 0]},
 	"atalanta": {"body": [-2, 20, -4], "head": [-2, -24, 5], "arm_right": [-14, 0, 14], "arm_left": [16, 0, -16], "leg_right": [16, -10, 7], "leg_left": [-6, 10, -7], "shin_right": [-24, 0, 0]},
-	"zeus": {"body": [-6, -14, 0], "head": [-4, 16, 0], "arm_right": [58, 0, 24], "weapon": [-20, 0, -20], "arm_left": [-10, 0, -26], "leg_right": [-3, -6, 8], "leg_left": [8, 8, -8], "shin_left": [-8, 0, 0]},
+	"zeus": {"body": [-6, -14, 0], "head": [-4, 16, 0], "arm_right": [62, 0, 4], "weapon": [-20, 0, -20], "arm_left": [-10, 0, -26], "leg_right": [-3, -6, 8], "leg_left": [8, 8, -8], "shin_left": [-8, 0, 0]},
 	"hephaestus": {"body": [3, 12, 0], "head": [-5, -14, 0], "arm_right": [24, 0, 18], "weapon": [6, 0, -14], "arm_left": [-6, 0, -26], "leg_right": [-3, -8, 12], "leg_left": [6, 10, -12], "shin_left": [-6, 0, 0]},
 	"loki": {"body": [2, -22, 7], "head": [3, 26, -14], "arm_right": [36, 0, 24], "arm_left": [-12, 0, -30], "leg_right": [-4, -6, 3], "leg_left": [20, 18, -11], "shin_left": [-32, 0, 0]},
 	"chang_e": {"body": [-3, 18, 4], "head": [5, -14, -9], "arm_right": [18, 0, 20], "weapon": [-14, 0, -16], "arm_left": [30, 0, -26]},

@@ -1,7 +1,12 @@
 # Agon changelog
 
+## v0.78.0 (2026-12-25 03:20 UTC): Your Hands Too
+- Your own hands make the new gestures too: Zeus throws the cloud down, Persephone lifts the roots, Hun Batz howls through both hands, Horus and Hou Yi throw their arms open.
+- The arm is out when the apple, the spores and the sun leave it, not a moment later.
+- Zeus's bolt is no longer cut off by the edge of the hero choice screen.
+
 ## v0.77.0 (2026-12-25 03:14 UTC): Speaking With Hands
-- Thirteen abilities have a gesture of their own instead of the same raised arms. You can tell across the altar what is coming.
+- Fourteen abilities have a gesture of their own instead of the same raised arms. You can tell across the altar what is coming.
 - Zeus reaches up and throws the Thundercloud down. Persephone, Hades and Charon stoop and lift theirs out of the ground. Ah Puch reaches out and pulls the Harvest in.
 - Horus, Hou Yi and Khepri fold their arms and throw them open. Chang'e lifts the cup and drinks, Hun Batz howls through both hands, Xochipilli sings with a hand on the heart.
 - Atalanta tosses the apple underhand, Xochipilli the spores, and Khepri pushes the sun along the ground with both arms.
