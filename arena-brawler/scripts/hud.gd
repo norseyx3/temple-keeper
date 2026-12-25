@@ -110,7 +110,7 @@ func _draw() -> void:
 
 func screen(p: Vector3) -> Vector2: return view.cam.unproject_position(p)
 
-func _labelled(b: Body) -> bool: return b.alive and view.sees(b) and not (b.has("hide") and not view.kin(b.team))
+func _labelled(b: Body) -> bool: return b.alive and sim.state != Sim.BOON and view.sees(b) and not (b.has("hide") and not view.kin(b.team))
 func _head(f: Fighter) -> Vector2: return screen(f.position + Vector3.UP * (maxf(f.crown, f.b.d.h * Fighter.BIG) + 0.4 + f.woe.lift))
 func _spread() -> void:                # names and health never lie on top of one another: mine stays, then whoever is nearest to the camera, and the rest make room upwards
 	var all := view.men.filter(func(f): return _labelled(f.b)); var at := {}

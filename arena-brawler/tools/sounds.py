@@ -202,10 +202,17 @@ COMMON = {
     "crowd_gasp": (lambda r: pad(crowd(r, 1.5, 120, 130, 300, [OH], -.22), .25 * noise(r, 1.5, 300, 1500) * hump(T(1.5), 1.5, .3)), .24),
 }
 
+def ear(x):   # what is left of a sound by the time somebody hears it (the A curve)
+    n = len(x) + 4096; f = np.maximum(np.fft.rfftfreq(n, 1 / R), 1) ** 2
+    g = 1.2589 * 12194 ** 2 * f ** 2 / ((f + 20.6 ** 2) * np.sqrt((f + 107.7 ** 2) * (f + 737.9 ** 2)) * (f + 12194 ** 2)); return np.fft.irfft(np.fft.rfft(x, n) * g, n)[:len(x)]
 def save(name, x, loud):
     x = x - x.mean(); n = int(R * .02)
     if not name.endswith("_bed"): x[-n:] *= np.linspace(1, 0, n); x[:32] *= np.linspace(0, 1, 32)
-    e = np.sqrt(np.convolve(x * x, np.ones(R // 20) / (R // 20), "same").max()); x = np.tanh(x * loud / (e + 1e-9) * .8) / .95   # as loud as each other, not just as high
+    top = lambda y: np.sqrt(np.convolve(y * y, np.ones(R // 20) / (R // 20), "same").max()) + 1e-9
+    e = top(x); deep = 20 * np.log10(top(ear(x)) / e)   # how much of it an ear gets: about -3 for a flute, -18 for a falling rock
+    if deep < -7 and not name.startswith("crowd"):   # small speakers have no bottom: give a deep thump the overtones that say it is there
+        d = np.tanh(x / e * 1.6); d = ear(d - d.mean()); x = x + d / top(d) * e * min(.6, (-7 - deep) * .05); e = top(x); deep = 20 * np.log10(top(ear(x)) / e)
+    x = np.tanh(x * loud / e * .8 * 10 ** (np.clip((-5 - deep) * .6, -3.5, 5) / 20)) / .95   # as loud as each other to an ear, not just as high
     x = np.clip(x, -.98, .98)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-map_metadata", "-1", f"{OUT}/{name}.ogg"], input=(x * 32000).astype("<i2").tobytes(), check=True)
     return name, x

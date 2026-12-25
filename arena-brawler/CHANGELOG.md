@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.80.0 (2026-12-25 01:01 UTC): Heavy hitters, heard
+- The sounds are evened out. The heavy champions (Asag, Polyphemus, Geb, Raijin and others) were much quieter than flutes and glass, though their blows are the biggest. Now every sound is about as loud as the next to an ear, and deep thumps have overtones, so small speakers can play them too.
+- Names and health bars no longer show through behind the cards while you choose a boon.
+
 ## v0.79.0 (2026-12-25 00:28 UTC): Whose spear is that
 - Thrown things that two champions shared are told apart. Patroclus's javelin is light, bound in red, with a ribbon behind it, so it no longer looks like the spear of Achilles. Freya's ten spears are ten riders with winged helms. Raijin throws the three commas off his drum, not Zeus's bolt.
 - Three champions used the same ice. Persephone's Winter's Grip is her flowers caught in it, and Itztlacoliuhqui's frost is black, with dead stalks bent over. Morana keeps the blue ice.
