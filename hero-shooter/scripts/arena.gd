@@ -182,7 +182,7 @@ func _hangings() -> void:   # long bare walls carry cloth and carved gods, above
 				var b := Basis(Vector3.UP, turn)
 				if look == "jungle" and n % 4 == 1 and long >= 4: _put("sunstone", on - b.z * 0.12 + Vector3.UP * (high * 0.5 + 0.9), turn, minf(high * 0.17, 1.6))
 				elif look == "jungle" and n % 4 == 3 and long >= 4: _put("skullrack", on - b.z * 0.2 + Vector3.UP * 3.2, turn, 1.25)
-				elif n % 3 == 0 and long >= 4 and carved < 10 and high >= 7.0: _relief(on, high, turn, how[3][carved % how[3].size()]); carved += 1
+				elif n % 3 == 0 and long >= 4 and carved < 10 and high >= 7.0 and not room_at.has(x + d): _relief(on, high, turn, how[3][carved % how[3].size()]); carved += 1
 				else: _banner(on, high, turn, cloth)
 func _banner(on: Vector3, high: float, turn: float, cloth: Material) -> void:
 	var k := (high - 1.5) / 5.5; var size := Vector2(1.75, 4.1) * k; var out := Basis(Vector3.UP, turn) * Vector3.FORWARD; var top := high - 1.5
@@ -199,8 +199,8 @@ static func hewn(c: Color, fine := 0.3) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = Fx._shader("hewn", HEWN); m.set_shader_parameter("tint", c); m.set_shader_parameter("grain", load("res://art/surfaces/marble_plain.png")); m.set_shader_parameter("fine", fine); return m
 var carvings := {}
 var niches: Array = []   # where the stone gods stand, and which way they look
-func _relief(on: Vector3, high: float, turn: float, who: String) -> void:   # a god of stone in an arched niche, above the height of heads
-	var tint: Color = theme.get("tint", Color.WHITE) * 0.9; var b := Basis(Vector3.UP, turn); var out := b * Vector3.FORWARD; var foot := clampf(high * 0.3, 1.6, 2.5); var tall_ := minf(high - foot - 1.75, 5.2); var wide := tall_ * 0.62
+func _relief(on: Vector3, high: float, turn: float, who: String, indoors := false) -> void:   # a god of stone in an arched niche, above the height of heads
+	var tint: Color = theme.get("tint", Color.WHITE) * 0.9; var b := Basis(Vector3.UP, turn); var out := b * Vector3.FORWARD; var foot := clampf(high * 0.3, 1.6, 2.5) if not indoors else 0.95; var tall_ := minf(high - foot - 1.75, 5.2) if not indoors else 2.55; var wide := tall_ * 0.62
 	var r := wide * 0.5; var straight := tall_ - r; var mid := on + Vector3.UP * (foot + straight * 0.5)
 	var slab := _box(Vector3(wide, straight, 0.10), "gate_marble", mid + out * 0.02, tint * 0.55); slab.basis = b
 	var round_ := CylinderMesh.new(); round_.top_radius = r; round_.bottom_radius = r; round_.height = 0.10; round_.radial_segments = 32; round_.rings = 0

@@ -147,6 +147,7 @@ func _ready() -> void:
 				for ii in 3: fo6[ii].global_position = mc.me.global_position + Vector3([-3.0, 0.3, 3.4][ii], 0, [-8.0, -6.5, -10.0][ii]); fo6[ii].cmd = Cmd.new(); fo6[ii].cmd.yaw = PI; fo6[ii].reset_physics_interpolation()
 				mc.friends(0).filter(func(o): return o != mc.me)[0].global_position = mc.me.global_position + Vector3(-2.2, 0, -4.0)
 				if a[2] == "reload": mc.me.ammo = 0
+				if OS.has_environment("AGON_DOWN"): mc.me.global_position.y += float(OS.get_environment("AGON_DOWN")); main.player.pitch = -1.25   # looking down from so high up
 				if OS.has_environment("AGON_LAST"): mc.me.ammo = int(OS.get_environment("AGON_LAST"))   # the last few shots
 				await run(0.3, ""); Input.action_press(a[2])
 				if a.size() > 5: Input.action_press("forward")   # cast:hero:key:step:hold:run

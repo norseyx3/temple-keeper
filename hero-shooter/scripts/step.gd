@@ -82,7 +82,7 @@ func _look() -> void:
 			if puff:
 				var box := AABB(); for x: MeshInstance3D in puff.find_children("*", "MeshInstance3D", true, false): box = box.merge(x.transform * x.get_aabb())
 				add_child(puff); puff.scale = Vector3.ONE * 0.02; create_tween().tween_property(puff, "scale", Vector3.ONE * r * 2.15 / maxf(box.size.x, 0.1), 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); spin = puff
-				for x: MeshInstance3D in puff.find_children("*", "MeshInstance3D", true, false): x.material_override = _soft(foe)
+				for x: MeshInstance3D in puff.find_children("*", "MeshInstance3D", true, false): var soft_ := _soft(foe); var tall_ := x.get_aabb(); soft_.set_shader_parameter("low", tall_.position.y); soft_.set_shader_parameter("high", tall_.end.y); x.material_override = soft_
 		"bridge":
 			var way := to - global_position; var flat := Vector3(way.x, 0, way.z); var n := maxi(4, int(flat.length() / 0.9)); var side := flat.normalized().cross(Vector3.UP)
 			var turn := Basis.looking_at(flat.normalized()); n = maxi(16, int(flat.length() * 2.0)); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -109,11 +109,12 @@ func _look() -> void:
 				n += 34
 			var strokes := MeshInstance3D.new(); strokes.mesh = st.commit(); strokes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := Fx.glow(Color(0.80, 1.0, 0.94), 0.8).duplicate() as StandardMaterial3D; m.cull_mode = BaseMaterial3D.CULL_DISABLED; strokes.material_override = m; spin.add_child(strokes)
 
-const CLOUD := "shader_type spatial; render_mode unshaded, shadows_disabled;
-uniform vec4 rim : source_color; uniform float foe = 0.0; varying vec3 n; varying vec3 at;
-void vertex(){ n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment(){ vec3 m = normalize(n); float light = m.y * 0.62 + dot(m, normalize(vec3(0.5, 0.2, 0.6))) * 0.3; light += 0.05 * sin(at.x * 5.0 + TIME) * sin(at.z * 5.0);
- vec3 c = mix(vec3(0.36, 0.48, 0.78), vec3(0.68, 0.79, 0.97), smoothstep(-0.62, -0.05, light)); c = mix(c, vec3(1.0, 0.985, 0.95), smoothstep(-0.02, 0.34, light)); float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
- ALBEDO = mix(c + edge * 0.12 * (1.0 - foe), rim.rgb, edge * foe * 0.9); }"   # lit from above in three soft steps, as in a painted scroll. Whose it is shows at the rim
+const CLOUD := "shader_type spatial; render_mode unshaded, shadows_disabled, depth_prepass_alpha;
+uniform vec4 rim : source_color; uniform float foe = 0.0; uniform float low = -0.3; uniform float high = 0.3; varying vec3 n; varying vec3 at; varying float up; varying vec3 heart;
+void vertex(){ heart = MODEL_MATRIX[3].xyz; n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; up = clamp((VERTEX.y - low) / max(high - low, 0.001), 0.0, 1.0); }
+void fragment(){ vec3 m = normalize(n); float light = m.y * 0.42 + dot(m, normalize(vec3(0.5, 0.2, 0.6))) * 0.42 + (up - 0.62) * 0.55; light += 0.04 * sin(at.x * 5.0 + TIME) * sin(at.z * 5.0);
+ vec3 c = mix(vec3(0.40, 0.52, 0.82), vec3(0.68, 0.79, 0.97), smoothstep(-0.55, -0.05, light)); c = mix(c, vec3(0.90, 0.94, 1.0), smoothstep(-0.05, 0.22, light)); c = mix(c, vec3(1.0, 0.985, 0.95), smoothstep(0.26, 0.52, light)); float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
+ vec3 eye = CAMERA_POSITION_WORLD - at; float over = smoothstep(0.45, 0.8, normalize(eye).y) * mix(smoothstep(0.7, 1.4, eye.y), smoothstep(2.2, 4.0, eye.y), foe);   // whoever looks down through it sees the fight below, the one who stands on it above all
+ ALBEDO = mix(c - edge * 0.10 * (1.0 - foe), rim.rgb, edge * foe * 0.9); vec2 mid = at.xz - heart.xz; float curl = smoothstep(0.80, 0.97, sin(length(mid) * 5.0 - atan(mid.y, mid.x) * 2.0 + TIME * 0.8)); ALPHA = mix(1.0, 0.20 + 0.14 * curl + 0.45 * edge, over); }"   # lit from above in soft steps, darker in its folds, as in a painted scroll. Whose it is shows at the rim
 static func _soft(foe: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = Fx._shader("nimbus", CLOUD); m.set_shader_parameter("foe", 1.0 if foe else 0.0); m.set_shader_parameter("rim", Look.foe()); return m

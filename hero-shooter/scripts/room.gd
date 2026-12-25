@@ -39,7 +39,7 @@ static func _fill(a: Arena, k: int) -> void:
 		if a.at(x.x, x.y) != "S" or wide < 3.0: continue
 		for i in many:
 			var p := first + along * (i + 0.5) * wide
-			if not god and i == many / 2: a._relief(p + out * 0.02, 4.3, turn, how[3][k % how[3].size()]); god = true
+			if not god and i == many / 2: a._relief(p + out * 0.02, 4.3, turn, how[3][k % how[3].size()], true); god = true
 			else: _cloth(a, p, out, turn, cloth)
 	var lo := Vector3.INF; var hi := -Vector3.INF
 	for p: Vector3 in a.spawns[k]: lo = lo.min(p); hi = hi.max(p)
@@ -67,9 +67,8 @@ static func _cloth(a: Arena, p: Vector3, out: Vector3, turn: float, m: Material)
 	x.basis = Basis(Vector3.UP, turn + PI); x.position = p + out * 0.1 + Vector3.UP * 2.1; a.add_child(x)
 	a._box(Vector3(1.6, 0.1, 0.1), "gate_marble", p + out * 0.12 + Vector3.UP * 3.32, Color(0.5, 0.34, 0.2)).basis = Basis(Vector3.UP, turn)
 
-static func _lamp(a: Arena, p: Vector3, out: Vector3) -> void:   # a bronze cup with a small steady flame. The light itself comes from the room's own lamps
-	var cup := CylinderMesh.new(); cup.top_radius = 0.17; cup.bottom_radius = 0.05; cup.height = 0.2; cup.radial_segments = 10; cup.rings = 1
-	a._solid(cup, "gate_marble", p + out * 0.12, Color(0.55, 0.38, 0.2))
-	for i in 2:
-		var s := SphereMesh.new(); s.radius = [0.12, 0.07][i]; s.height = [0.36, 0.2][i]; s.radial_segments = 10; s.rings = 6
-		var x := MeshInstance3D.new(); x.mesh = s; x.material_override = Fx.glow([Color(1.0, 0.66, 0.25), Color(1.0, 0.94, 0.7)][i]); x.position = p + out * [0.12, 0.18][i] + Vector3.UP * [0.22, 0.18][i]; a.add_child(x)
+static func _lamp(a: Arena, p: Vector3, out: Vector3) -> void:   # a small torch in a wall ring. The light itself comes from the room's own lamps
+	var at := p + out * 0.26 - Vector3.UP * 0.1; Arena.put(a, "torch", at, 0.0, 0.62)
+	var f := Fx.fire(); f.scale = Vector3.ONE * 0.62; f.position = at + Vector3.UP * 0.43
+	if f.has_node("Sparks"): f.get_node("Sparks").free()
+	a.add_child(f); Fx.fire_col(f, Color(1.0, 0.62, 0.27))

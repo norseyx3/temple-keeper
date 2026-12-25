@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.108.0 (2026-12-25 14:59 UTC): Through the Cloud
+- Sun Wukong can see the fight through his own cloud. Before, standing on it and looking down showed nothing but white, although dropping on whoever is below is the whole point of it. Friends see through it too, and foes do from high above.
+- The cloud has shaded folds, so it no longer looks like one flat white shape.
+- Starting rooms have burning torches in iron rings instead of egg-shaped lamps, and their stone gods stand at life size in arched niches.
+
 ## v0.107.0 (2026-12-25 14:47 UTC): Gods in the Walls
 - Stone gods stand in arched niches on the high walls of every map, each with the figures of its own mythology. They replace flat pale shapes on dark slabs.
 - All statues keep their shape in the shade now: light from above is worked into the stone, with veins and carved folds.
