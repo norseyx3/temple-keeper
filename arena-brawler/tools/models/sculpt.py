@@ -184,6 +184,7 @@ def sheet(todo,im,body):   # every side of every box gets its own patch, large e
             out[y-PAD:y+h+PAD,x-PAD:x+w+PAD]=np.pad(pt.paint(C.copy(),P,n,edge,ink,body,min(wd,hg)>3.5),((PAD,PAD),(PAD,PAD),(0,0)),'edge')
             c=[(x+1,y+1),(x+w-1,y+1),(x+w-1,y+h-1),(x+1,y+h-1)][:len(f)];F[k]=(f,[np.array([p/SHEET,r/SHEET]) for p,r in c])
     return Image.fromarray((out*255).round().astype("uint8"),"RGB").convert("RGBA")
+CASK=re.compile(r"^(cuff|gaunt|sleeve|pestle_head|pound|quiver|staff_skull|mortar)(_|$)")   # what goes round a limb, or is turned on a wheel
 CLEAN={("morana","overskirt"):6,("eitri","bellows"):1,("eitri","bellows_back"):1,("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20,("xiuhtecuhtli","collar"):4,("heimdall","cape"):9}   # in how many bands
 SHEET=1024;PAD=3   # paint past the edge of every patch, so that no neighbour shows through from afar
 def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
@@ -248,13 +249,17 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
     if me=="baba_yaga" and name.startswith("tuft"):V=[v+[.45*np.sign(v[0]),0,.45] for v in V]   # hair beside the face
     if me=="morana" and name.startswith("cheek"):   # small, and below the eyes
         c=sum(V)/len(V);s=np.sign(c[0]);V=[c+(v-c)*[.62,.5,.7]+[.12*s,-.42,.1] for v in V]
-    if name in ("beard","moustache") and me in "hades heimdall hephaestus hou_yi poseidon thor zeus zurvan".split():   # below the eyes
+    if me=="hephaestus" and name=="strap":V=[v+[0,0,.9] for v in V]   # under the apron and the beard, or it cuts them in two
+    if me=="hephaestus" and name=="moustache":V=[v*[1.05,1.25,1]+[0,-.5,-.28] for v in V]   # on the beard, not over the mouth
+    elif name in ("beard","moustache") and me in "hades heimdall hephaestus hou_yi poseidon thor zeus zurvan".split():   # below the eyes
         V=[np.array([v[0],min(v[1],.45 if name=="beard" else .6),v[2]]) for v in V]
     if me=="hecate" and name=="mantle":V=[v*[1,1,.62 if v[2]>0 else 1] for v in V]   # in under the hair that hangs over it
     if me=="eitri" and name in ("beard","moustache","beard_ring","clasp"):   # the beard hangs from the jaw, the moustache from under the nose: both eyes over them
         V=[np.array([v[0]*(.86 if name=="moustache" else 1),min(v[1],.5) if name=="beard" else v[1]-.35 if name=="moustache" else v[1],v[2]+.55]) for v in V]
     if me=="morana" and name=="overskirt":lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1.08+.16*(hi-v[1])/(hi-lo),1,1.08+.16*(hi-v[1])/(hi-lo)] for v in V]   # over the straw all the way round
-    if me=="polyphemus" and name.startswith("leg_"):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1-.12*(v[1]-lo)/(hi-lo),1,1-.38*(v[1]-lo)/(hi-lo)] for v in V]   # stays under the kilt
+    if (me,name) in (("heimdall","skirt"),("hun_batz","loincloth"),("wukong","skirt"),("loki","tunic"),("thor","tunic"),("camazotz","loincloth"),("hephaestus","tunic")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1.04+.12*(hi-v[1])/(hi-lo),1,1.04+.24*(hi-v[1])/(hi-lo)] for v in V]
+    if (me,name) in (("heimdall","tabard"),("hun_batz","loin_flap"),("wukong","skirt_flap"),("camazotz","loin_flap")):V=[v+[0,0,-.4] for v in V]
+    if me in ("polyphemus","heimdall","tuer_shen","hun_batz","wukong","loki","thor","camazotz","hephaestus") and name.startswith(("leg_","greave_")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1-.12*(v[1]-lo)/(hi-lo),1,1-.38*(v[1]-lo)/(hi-lo)] for v in V]   # stays under the kilt
     if (me,name) in (("heimdall","cape"),("patroclus","cloak")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v+[0,0,.55*(hi-v[1])/(hi-lo)] for v in V]   # falls clear of the belt and the kilt
     if me=="xiuhtecuhtli" and name=="crown":   # the steps of the box model become one slope up to the point
         for v in V:
@@ -367,7 +372,7 @@ def sides(F,size):   # where on the sheet each side of a box is painted
         if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
     return out
 BALL=re.compile(r"^(orb|abdomen|eye_\d|mark_\d+|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
-DISC=re.compile(r"^(sun|owl_eye_(right|left)|mark|ring_(right|left)|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|eye|pupil|discus|spool|spool_rim_\d|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
+DISC=re.compile(r"^(sun|owl_eye_(right|left)|mark|ring_(right|left)|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|lens_(right|left)|eye|pupil|discus|spool|spool_rim_\d|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
 ROUND=re.compile(r"^(headdress|hatband|cap_band|bun_band|circlet|band|red_crown|wreath|hat_band|helm_band|crown|tumpline)$")   # worn round the head
 def barrel(V,ball=0.):   # any lump: round from above, and by `ball` round from the side as well
@@ -498,6 +503,7 @@ def go(src,dst):
         if me=="raijin" and pt.name.startswith("drum_"):V=wheel(V,(0,1))
         if me=="thor" and pt.name.startswith("glove"):V=barrel(V,.35);c=(V.min(0)+V.max(0))/2;V=c+(V-c)*[1.14,1.08,1.14]
         if me in ('polyphemus','ah_puch','camazotz','quetzalcoatl','tuer_shen') and pt.name in ('head','skull'):W=barrel(V,.35);V=V+(W-V)*np.clip((V[:,2:]-V[:,2].mean())/(V[:,2].max()-V[:,2].mean()),0,1)**.5   # the back of it; the face stays
+        if CASK.match(pt.name) and len(box[0])>8:V=barrel(V,.2);c=(V.min(0)+V.max(0))/2;V=c+(V-c)*[1.1,1,1.1]   # and clear of the wrist inside it
         if me=="medusa" and pt.name.startswith("snake"):V=adder(V)
         if me=="ek_chuah" and re.match(r"tail_\d$",pt.name):V=round_("orb",V,box[0])
         if me=="achilles" and pt.name=="shield":V=wheel(V)

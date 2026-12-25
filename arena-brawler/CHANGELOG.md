@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.104.0 (2026-12-25 13:47 UTC): Nothing sticks out
+- Tidier champions: Medusa's snakes have real heads, Raijin's drums and Eitri's bellows are round, Thor's gloves are no longer boxes, and the bare heads of Polyphemus, Ah Puch, Camazotz, Quetzalcoatl and Tu'er Shen are round at the back.
+- Legs and hair no longer poke through the clothes of Heimdall, Hun Batz, Sun Wukong, Loki, Thor, Camazotz, Tu'er Shen, Polyphemus, Patroclus, Hecate and Morana.
+- Hephaestus has his moustache back, round goggles and no strap through his beard. Baba Yaga's mortar, mallets and cuffs are round.
+- Ek Chuah's burning incense makes real smoke. It used to be a heap of plain white balls.
+- The sign over a side altar gets small while a fight goes on around it, so it no longer hides anyone.
+- Burning, poison and bleeding you cause on one foe is one running number.
+- Names over champions keep clear of each other, and the words of a call-out step aside for them.
+- The fallen no longer lie half over the arena's edge.
+- "Surprise me" on the selection page picks a champion for you. How to play says where to look up abilities and scores.
+
 ## v0.103.0 (2026-12-25 13:00 UTC): Rounder still
 - Every ability of all sixty champions has been filmed and looked through. What stood out is fixed, below.
 - Dashes and leaps leave a lighter trail. Chang'e, Khepri and others used to vanish inside their own.
