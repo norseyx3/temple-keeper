@@ -91,6 +91,7 @@ func _ready() -> void:
 				if OS.has_environment("AGON_AT_ME"): by.global_position = ms.me.global_position + Vector3(1.0, 0, -5.5); by.cmd.aim_at = ms.me.head_pos() + Vector3(-0.3, -0.2, 0); by.cmd.yaw = PI   # what it is to stand in it
 				if a[3] == "fire": by.body.pour = 9.0; Fx._jet(by, 8.0); by.get_node("Jet").kept = 9.0
 				else: print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
+				if OS.has_environment("AGON_UNDER"): var foot := by.global_position; ms.me.global_position = Vector3(foot.x + 0.6, 0.6, foot.z + 4.0); main.player.yaw = 0.0; main.player.pitch = 0.75   # and from right below
 				await run(float(a[4]), ""); await wait(2)
 			"falls":   # falls:hero:front|back|side : nine moments of someone being struck down
 				Settings.mode = "koth"; main.force_map = "court"; main.begin("pythia"); await run(0.3, "")
@@ -373,6 +374,7 @@ func _ready() -> void:
 						await get_tree().physics_frame
 						if not is_instance_valid(ms) or not is_instance_valid(bs): break
 						main.player.yaw = bs.f.cmd.yaw; main.player.pitch = bs.f.cmd.pitch
+						if OS.has_environment("AGON_FELLED") and ii == 1 and k == 0 and ms.me.alive: var near_ := ms.foes(0); near_.sort_custom(func(p_, q_): return p_.global_position.distance_to(ms.me.global_position) < q_.global_position.distance_to(ms.me.global_position)); ms.me.hurt(9999.0, near_[0], {"from": near_[0].global_position})
 					RenderingServer.render_loop_enabled = true
 					for k in 5:
 						if is_instance_valid(bs): main.player.yaw = bs.f.cmd.yaw; main.player.pitch = bs.f.cmd.pitch

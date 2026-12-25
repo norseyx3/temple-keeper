@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.111.0 (2026-12-25 15:59 UTC): Something to Watch
+- After you fall, the camera watches whoever did it, or the nearest fighter in plain view. It used to follow people behind walls and show you the wall.
+- The fires on pillars and posts burn in bronze bowls and in deeper colours. They were pale shapes on bare stone.
+- Sun Wukong's cloud is see-through from below as well, so a fight above it no longer hides behind a solid lump.
+
 ## v0.110.0 (2026-12-25 15:33 UTC): Live Wire
 - Zeus's thunderbolt is alive: heat runs along it in your hand, and small arcs jump from bend to bend, in the hand and in flight.
 - Bots reload when a fight is over instead of walking into the next one half empty.

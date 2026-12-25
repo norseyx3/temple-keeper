@@ -453,7 +453,8 @@ static func fire() -> Node3D:   # tongues of flame in three flat tones that lick
 	var up := Effect.burst("fx_glow", Color.WHITE, 5, 0.9, 0.09, 1.1); up.name = "Sparks"; up.one_shot = false; up.explosiveness = 0.0; up.spread = 14.0; up.gravity = Vector3(0, 0.9, 0); up.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; up.emission_box_extents = Vector3(0.25, 0.1, 0.25); up.position.y = 0.3; n.add_child(up)
 	fire_col(n, Color(1, 0.6, 0.25)); return n
 static func fire_col(p: Node3D, c: Color) -> void:
-	if p.has_node("Blaze"): p.get_node("Blaze").material_override.set_shader_parameter("col", c)
+	var deep := c; if c.s > 0.12: deep = Color.from_hsv(c.h, maxf(c.s, 0.66), minf(c.v, 0.96))   # a pale flame has no shape against pale stone
+	if p.has_node("Blaze"): p.get_node("Blaze").material_override.set_shader_parameter("col", deep)
 	if p.has_node("Sparks"): p.get_node("Sparks").color = c.lightened(0.35)
 static func vapour(r: float, c: Color, tall := 1.2) -> Node3D:
 	if off: return Node3D.new()

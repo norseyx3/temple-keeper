@@ -1190,12 +1190,16 @@ func _dress() -> void:   # small things that make each place itself; none of the
 			elif info.has("lamps") and (ch == "c" or info.get("theme") != "norse" and ch == "2" and at(c - 1, r) != "2" and at(c, r - 1) != "2" or ch == "2" and at(c + 1, r) != "2" and at(c, r + 1) != "2"):
 				var col: Color = info.lamps[ward(c, r)]
 				var y := 5.6 if ch == "c" else 0.9
-				if ch == "2": _box(Vector3(0.6, 0.8, 0.6), "gate_marble", p + Vector3.UP * 0.4)
-				var f := Fx.fire(); Fx.fire_col(f, col); f.position = p + Vector3.UP * y; add_child(f)
+				if ch == "2": _box(Vector3(0.6, 0.62, 0.6), "gate_marble", p + Vector3.UP * 0.31); y = 1.08
+				_dish(p + Vector3.UP * (y - 0.46 if ch == "2" else 5.5))
+				var f := Fx.fire(); Fx.fire_col(f, col); f.position = p + Vector3.UP * (y if ch == "2" else 5.98); add_child(f)
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * (y + 0.6); l.omni_range = 11.0; l.light_energy = 1.7; l.light_color = col; add_child(l)
 			elif info.get("theme") == "xibalba" and ch == "c" or q in [1, 2] and ch == "c":
-				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.6; add_child(f)
+				var f := Fx.fire(); Fx.fire_col(f, Color(0.45, 1, 0.6) if q != 1 else Color(1, 0.55, 0.25)); f.position = p + Vector3.UP * 5.98; add_child(f); _dish(p + Vector3.UP * 5.5)
 				var l := OmniLight3D.new(); l.position = p + Vector3.UP * 5.0; l.omni_range = 9.0; l.light_energy = 1.3; l.light_color = Color(0.5, 1, 0.65) if q != 1 else Color(1, 0.6, 0.35); add_child(l)
+
+func _dish(p: Vector3) -> void:   # a bronze bowl of coals for a flame to stand in
+	_solid(Round.turned([[0.30, 0.0], [0.24, 0.07], [0.15, 0.13], [0.24, 0.20], [0.46, 0.30], [0.58, 0.44], [0.60, 0.49], [0.52, 0.47], [0.30, 0.42], [0.02, 0.41]]), "gold", p)
 
 var gates: Array = []             # per room: {body, sheets, shut}
 const GATE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
