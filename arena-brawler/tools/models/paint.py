@@ -18,7 +18,8 @@ KIND=[   # the first that fits a name wins
     ("scale",r"^(snake|tail|scutes|python|coil|gill|throat|under_jaw|maw|serpent|dragon|fish|cobra_|python_head|boar$)"),
 ]
 HIDE={"asag":"stone","fafnir":"scale","tiamat":"scale","hun_batz":"fur","wukong":"fur","tuer_shen":"fur"}
-AS={"fafnir.fore_right":"scale","fafnir.fore_left":"scale","fafnir.thigh_right":"scale","fafnir.thigh_left":"scale","medusa.hips":"scale","medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
+SNAKE_AT=np.array([[2.2,2.3,-2.2],[-2.2,2.3,-2.2],[0,3.4,-1.4],[3.5,.4,0],[-3.5,.4,0],[1.9,2.2,2.5],[-1.9,2.2,2.5],[2.7,-1.8,2.4],[-2.7,-1.8,2.4]])   # where the heads of Medusa's snakes are
+AS={"ek_chuah.knot":"hair","fafnir.fore_right":"scale","fafnir.fore_left":"scale","fafnir.thigh_right":"scale","fafnir.thigh_left":"scale","medusa.hips":"scale","medusa.cobra":"scale","baba_yaga.tail":"cloth","barbatos.tail_right":"cloth","barbatos.tail_left":"cloth","loki.tail_right":"cloth","loki.tail_left":"cloth","tuer_shen.tail":"fur","wukong.tail":"fur","hun_batz.tail":"fur","lilith.mouth":"skin"}   # where a name misleads   # who has no bare skin: what their body is instead
 FIRMS={"flame":.6,"stone":1.3,"fur":.55,"skin":.55,"feather":.7,"hair":.8,"cloth":.6,"metal":1.7,"wood":.8,"leather":1.2,"scale":.6,"plain":.9}
 HEM={   # woven borders, one for each part of the world: a small stitch pattern that repeats along the band
     "key":["111111.","1.....1","1.111.1","1.1.1.1","1.1...1","1.11111","1......"],"steps":["...1...","..111..",".11.11.","11...11","1..1..1","..111..",".11111."],"bars":["11.11.1","11.11.1","11.11.1",".......","1111111",".......","11.11.1"],
@@ -210,5 +211,16 @@ class Part:
         if body.get("me")=="medusa" and nm.startswith("snake"):   # each of them has a paler head
             tip=np.where(np.abs(s.lo)>np.abs(s.hi),s.lo,s.hi);far=np.linalg.norm(tip);u=tip/far
             d=(P@u)/far;pale=step(.6,.72,d)[...,None];C=C*(1-pale*.45)+pale*.45*np.array([.62,.82,.36])
+            E=SNAKE_AT[int(nm[-1])-1]
+            for o in((.5,.22,-.12),(-.5,.22,-.12)):e=1.2*np.linalg.norm((P-E-o)*[1,1.1,1],axis=-1);C=np.where((e<.34)[...,None],np.array([.98,.83,.25]),C);C=np.where(((np.abs(P[...,2]-E[2]-o[2])<.09)&(e<.3))[...,None],np.array([.05,.06,.05]),C);v=np.where(e<.34,0,v)
+        if nm=="beak" and body.get("me") in("horus","ra"):   # a falcon's: yellow where it starts, dark at the hook
+            f=(P[...,2]-s.lo[2])/(s.hi[2]-s.lo[2]);m=step(.42,.52,f)[...,None];C=np.array([.98,.72,.16])*m+np.array([.16,.15,.22])*(1-m)
+        if nm=="head" and body.get("me") in("horus","ra"):   # white cheeks under a brown crown, and the dark streak that falls from the eye
+            y=P[...,1]-s.lo[1];x=np.abs(P[...,0]);z=P[...,2]-s.lo[2];on=step(1.75,1.62,y+.18*np.sin(z*3.));C=np.array([.46,.28,.16] if body['me']=='horus' else [.93,.48,.12])*(1-on[...,None])+np.array([.95,.91,.84])*on[...,None]
+        if body.get("me") in("ek_chuah","asag") and nm=="head" and front:C=np.ones_like(C)*body["skin"];ink=np.ones(C.shape[:2])*9;v=.2*(t-.45)   # the old painted dots were never its eyes
+        if body.get("me")=="ek_chuah" and nm in("knot","head"):   # his own black hair, tied up over the band he carries his pack by
+            m=np.ones(C.shape[:2]) if nm=="knot" else np.maximum(step(2.0,2.12,P[...,1]-s.lo[1]),step(-.35,-.2,P[...,2]-s.c[2])*step(.7,.85,P[...,1]-s.lo[1]));C=C*(1-m[...,None])+np.array([.13,.10,.12])*m[...,None]
+        if nm=="python_head":
+            for o in(.85,-.85):e=np.hypot(P[...,2]-s.lo[2]-.85,P[...,1]-s.hi[1]+.38);e=np.where((P[...,0]-s.c[0])*o>.3,e,9.);C=np.where((e<.27)[...,None],np.array([.98,.83,.25]),C);C=np.where(((np.abs(P[...,2]-s.lo[2]-.85)<.07)&(e<.24))[...,None],np.array([.05,.06,.05]),C);v=np.where(e<.27,0,v)
         if not metal.all():v-=np.where(metal,0,.5*step(.34,.1,ink))   # a fine dark seam wherever one thing ends and another starts
         return np.clip(tone(C,np.clip(v,-.85,.8)),0,1)

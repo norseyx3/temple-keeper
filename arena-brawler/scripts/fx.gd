@@ -104,6 +104,25 @@ static func ball(size: Vector3, c: Color, at := Vector3.ZERO, lit := true) -> Me
 	var k := "ball%s" % (size * 100.0).round()
 	if not pebbles.has(k): var m := SphereMesh.new(); m.radius = 0.5; m.height = 1.0; m.radial_segments = 20; m.rings = 10; pebbles[k] = m
 	var b := _solid(pebbles[k], c, at, lit); b.scale = size; return b
+static func cumulus(size: Vector3, c: Color, at := Vector3.ZERO, which := 0) -> MeshInstance3D:   # one cloud in one piece: a flat foot, round tops, darker where two tops meet
+	var k := "cumulus%d" % (which % 4)
+	if not pebbles.has(k):
+		var dice := RandomNumberGenerator.new(); dice.seed = 70 + which % 4; var tops := [[Vector3(0, 0.02, 0), 0.27]]
+		for i in 7: var a := TAU * (i + 0.5 * dice.randf()) / 7.0; tops.append([Vector3(cos(a) * 0.31, -0.05 + 0.05 * dice.randf(), sin(a) * 0.24), 0.15 + 0.045 * dice.randf()])
+		for i in 3: var a := TAU * (i + dice.randf() * 0.6) / 3.0; tops.append([Vector3(cos(a) * 0.14, 0.17 + 0.05 * dice.randf(), sin(a) * 0.1), 0.15 + 0.04 * dice.randf()])
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var spot := func(i: int, j: int) -> Array:
+			var up := PI * j / 22.0; var a := TAU * (i % 40) / 40.0; var d := Vector3(sin(up) * cos(a), cos(up), sin(up) * sin(a)); var far := 0.0; var n := Vector3.ZERO; var all := 0.0; var first := 0.0; var hits := []
+			for q in tops:
+				var along: float = d.dot(q[0]); var under: float = q[1] * q[1] - q[0].length_squared() + along * along
+				if under > 0.0 and along + sqrt(under) > 0.0: var t := along + sqrt(under); hits.append([t, q]); far += pow(t, 16.0)
+			far = pow(far, 1.0 / 16.0)
+			for h in hits: var w := pow(h[0] / far, 16.0); n += (d * h[0] - h[1][0]).normalized() * w; all += w; first = maxf(first, w)
+			var v: Vector3 = d * far; var foot := smoothstep(-0.12, -0.02, v.y); v.y = maxf(v.y, -0.13 + 0.04 * v.y)
+			var g := (0.62 + 0.38 * smoothstep(-0.12, 0.3, v.y)) * (1.0 - 0.55 * (1.0 - first / all)); return [v, n.normalized().lerp(Vector3.DOWN, 1.0 - foot).normalized(), Color(g, g, minf(1.0, g * 1.06))]
+		for j in 22: for i in 40: for z in [[0, 0], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]: var v: Array = spot.call(i + z[0], j + z[1]); st.set_color(v[2]); st.set_normal(v[1]); st.add_vertex(v[0])
+		pebbles[k] = st.commit()
+	var b := _solid(pebbles[k], c, at, false); b.scale = size; return b
 static func disc_of(r: float, thick: float, c: Color, at := Vector3.ZERO, lit := true) -> MeshInstance3D:   # a coin, a quoit, a drum's skin: lying flat, its rim rounded
 	var k := "disc%d_%d" % [roundi(r * 100.0), roundi(thick * 100.0)]
 	if not pebbles.has(k):
@@ -523,7 +542,7 @@ static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size 
 	p.finished.connect(p.queue_free)
 static func puff(m: Node3D, at: Vector3, r: float, c: Color, n := 6) -> void:   # dust thrown up, that swells and is gone
 	if off: return
-	var p := Effect.smoke(clampf(r * 0.75, 0.5, 1.5), Color(c, 0.75), n); p.emitting = false; p.local_coords = true; p.direction = Vector3.RIGHT; p.flatness = 0.8; p.spread = 180.0; p.lifetime = 0.6
+	var p := Effect.smoke(clampf(r * 0.75, 0.5, 1.5), Color(c, 0.75), n); p.emitting = false; p.local_coords = true; p.direction = Vector3.RIGHT; p.flatness = 1.0; p.spread = 180.0; p.lifetime = 0.6
 	p.initial_velocity_min = r * 0.8; p.initial_velocity_max = r * 2.0; p.damping_min = r * 1.5; p.damping_max = r * 2.5; m.add_child(p); p.global_position = at; p.restart(); p.finished.connect(p.queue_free)
 static func tint(look: String) -> Color: return LOOK_COL.get(look, Color(1, 0.92, 0.7))
 static func pop(m: Node3D, at: Vector3, c: Color, r: float) -> void:   # a small bright flash

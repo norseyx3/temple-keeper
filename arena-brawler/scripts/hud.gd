@@ -268,6 +268,7 @@ func _top() -> void:
 	if range_ and lessons: _lessons()
 	if range_: soft(Rect2(cx - 330, 8, 660, 68), Color(0.05, 0.06, 0.1, 0.72)); txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); txt(Vector2(cx, 64), "%s switches champion   ·   T refills everything   ·   Y turns cooldowns %s" % [Settings.key_name("score"), "on" if range_.free else "off"], 17, Look.CREAM, 0, Look.font); return
 	if sim.labour: _labour(cx); return
+	for k in 2: soft(Rect2(cx + (-56 - 26 * Sim.TO_WIN - 8 if k == 0 else 50), 17, 26 * Sim.TO_WIN + 14, 36), Color(0.06, 0.07, 0.11, 0.7))   # the rounds won read against anything that walks behind them
 	soft(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
 	var left := Sim.CLOSE_AT - sim.clock; var fight := sim.state == Sim.FIGHT
 	txt(Vector2(cx, 45), ("%d:%02d" % [int(ceilf(left)) / 60, int(ceilf(left)) % 60] if left > 0 else "Closing") if fight else "Round %d" % sim.round_n, 28 if fight and left > 0 else 20, Color(1, 0.55, 0.5) if fight and left < 10.0 else Look.CREAM)

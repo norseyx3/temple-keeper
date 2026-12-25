@@ -67,9 +67,10 @@ static func make(look: String) -> Node3D:
 				flesh(o, [[0.24 * s, 0.85, -1.7, 0.15, 0.15], [0.42 * s, 0.95, -1.88, 0.14, 0.14], [0.46 * s, 1.3, -1.95, 0.04, 0.04]], Color(1, 0.98, 0.9), true); orb(o, 0.14, Color(1, 0.3, 0.15), Vector3(0.28 * s, 1.36, -1.52)); var e := Fx.cone(Vector3(0.26, 0.42, 0.16), g.darkened(0.2), Vector3(0.38 * s, 1.72, -1.05)); e.rotation.z = -0.5 * s; o.add_child(e)
 				for z in [-0.55, 0.85]: leg(o, Vector3(0.34, 0.8, 0.36), Color(0.7, 0.42, 0.18), Vector3(0.42 * s, 0.8, z), (0 if s < 0 else 1) if z < 0.0 else (3 if s < 0 else 2))
 		"stoneling":   # small, square, in a hurry
-			var k := Color(0.5, 0.48, 0.44); o.add_child(Fx.ball(Vector3(0.82, 0.76, 0.66), k, Vector3(0, 0.78, 0), false)); bit(o, Vector3(0.46, 0.38, 0.42), k.lightened(0.14), Vector3(0, 1.22, -0.06))
-			for s in [-1, 1]: flesh(o, [[0.34 * s, 0.98, 0, 0.3, 0.3], [0.52 * s, 0.76, -0.1, 0.24, 0.24], [0.5 * s, 0.5, -0.26, 0.32, 0.3]], k.darkened(0.12)); orb(o, 0.12, c, Vector3(0.1 * s, 1.24, -0.27)); leg(o, Vector3(0.24, 0.46, 0.26), k.darkened(0.2), Vector3(0.2 * s, 0.46, 0), 0 if s < 0 else 1)
-			var band := Fx.hoop(0.38, 0.09, c, Vector3(0, 0.74, 0)); band.scale.z = 0.82; o.add_child(band)
+			var k := Color(0.47, 0.44, 0.43); o.add_child(Fx.chip(Vector3(1.12, 1.05, 0.95), k, Vector3(0, 0.8, 0), 1)); o.add_child(Fx.chip(Vector3(0.7, 0.62, 0.64), k.lightened(0.14), Vector3(0, 1.3, -0.08), 3))
+			for s in [-1, 1]:
+				o.add_child(Fx.chip(Vector3(0.5, 0.5, 0.5), k.darkened(0.08), Vector3(0.5 * s, 1.0, 0), 4)); o.add_child(Fx.chip(Vector3(0.56, 0.58, 0.58), k.lightened(0.05), Vector3(0.6 * s, 0.58, -0.22), 2 if s < 0 else 5)); orb(o, 0.13, c, Vector3(0.12 * s, 1.32, -0.33)); leg(o, Vector3(0.28, 0.46, 0.3), k.darkened(0.2), Vector3(0.21 * s, 0.46, 0), 0 if s < 0 else 1)
+			var band := Fx.hoop(0.42, 0.08, c, Vector3(0, 0.76, 0)); band.scale.z = 0.82; o.add_child(band)
 		"goose":
 			var w := Color(0.97, 0.96, 0.92); flesh(o, [[0, 1.0, 0.95, 0.12, 0.1], [0, 0.86, 0.6, 0.4, 0.34], [0, 0.78, 0.1, 0.62, 0.56], [0, 0.86, -0.35, 0.44, 0.46], [0, 1.2, -0.6, 0.2, 0.22], [0, 1.52, -0.66, 0.18, 0.19]], w); o.add_child(Fx.ball(Vector3(0.28, 0.28, 0.36), w, Vector3(0, 1.64, -0.74), false)); flesh(o, [[0, 1.62, -0.86, 0.17, 0.14], [0, 1.58, -1.18, 0.12, 0.06]], Color(1, 0.55, 0.12), true)
 			for s in [-1, 1]:
@@ -199,7 +200,7 @@ static func make(look: String) -> Node3D:
 			for s in [-1, 1]: var h := swan(); h.position = Vector3(0.85 * s, 0, 0); o.add_child(h)
 			for i in 7: bit(o, Vector3(0.16, 0.08, 0.12), Color(0.85, 0.92, 1), Vector3(-0.6 + i * 0.2, 1.25 - 0.3 * (1.0 - absf(i - 3) / 3.0), -0.3), true)
 		"dreamer":   # a cloud with its eyes shut, and the breath it leaves
-			for x in [[0.0, 0.0, 0.62], [-0.3, 0.12, 0.42], [0.3, 0.12, 0.42], [-0.14, 0.3, 0.4], [0.16, 0.3, 0.38]]: n.add_child(Fx.ball(Vector3(x[2], x[2] * 0.7, x[2]), c.lightened(0.15 if x[0] else 0.35), Vector3(x[0], 0, x[1])))
+			n.add_child(Fx.cumulus(Vector3(1.25, 1.0, 1.1), c.lightened(0.45), Vector3(0, 0, 0.12)))
 			for s in [-1, 1]: flesh(n, [[0.05 * s, 0.22, -0.08, 0.035, 0.035], [0.13 * s, 0.22, -0.03, 0.045, 0.045], [0.21 * s, 0.2, -0.09, 0.035, 0.035]], Color(0.2, 0.18, 0.42))
 			for i in 3: n.add_child(Fx.ball(Vector3.ONE * (0.2 - 0.05 * i), c.lightened(0.3), Vector3(0.12 * (1 if i % 2 else -1), 0, 0.66 + 0.22 * i)))
 		"wedge": bit(n, Vector3(0.44, 0.2, 0.2), c, Vector3(0, 0, -0.28), true); bit(n, Vector3(0.26, 0.18, 0.2), c.lightened(0.15), Vector3(0, 0, -0.1), true); bit(n, Vector3(0.12, 0.16, 0.6), c.lightened(0.3), Vector3(0, 0, 0.26), true)

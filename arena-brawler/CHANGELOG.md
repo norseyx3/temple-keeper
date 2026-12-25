@@ -1,5 +1,15 @@
 # Hubris changelog
 
+## v0.111.0 (2026-12-25 16:32 UTC): Faces, clouds and stones
+- Ek Chuah is remade: brown skin, an ordinary face and tied-up hair. The old pictures of him have black paint and a great red lip, and copied into this style that looked like a racist caricature.
+- Horus and Ra have proper falcon faces, Thoth's is cleaner, and Patroclus is no longer up to his ears in his cloak.
+- Medusa's snakes and Pythia's python have eyes and proper heads.
+- Storm clouds are real clouds: Thor's and Zeus's storms, Sun Wukong's trail, Caer Ibormeith's dream.
+- Dust puffs go out softly, one round after another. They used to get round holes like a cheese, and the floor cut them off.
+- Asag's sons are cut from broken stone like their father, open graves have real clods round them, and the sheep in the fold have wool.
+- Champions in a rage, untouchable or brittle keep most of their own colours. Painted red all over, a friend looked like a foe.
+- The marks for rounds won have a dark plate behind them, so nobody walking past hides them.
+
 ## v0.110.0 (2026-12-25 16:04 UTC): Better faces
 - Zeus's lightning bolt is a real bolt with points at both ends.
 - Sun Wukong and Hun Batz have monkeys' faces: a pale heart round the eyes and a proper muzzle.

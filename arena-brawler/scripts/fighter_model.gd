@@ -46,6 +46,7 @@ static func _ease() -> Curve:
 	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
 const TINTS := {"ghost": Color(0.8, 0.9, 1.0), "stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
 	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.5, 0.48, 0.74), "brittle": Color(1, 0.55, 0.2), "pact": Color(0.95, 0.25, 0.3), "blind": Color(0.52, 0.54, 0.7), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
+const FAINT := {"fury": 0.2, "invuln": 0.3, "immortal": 0.35, "pact": 0.3, "brittle": 0.4}   # these have a sign of their own round the body, and a champion painted red looks like a foe
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0,0.2,0.15,1.0);
@@ -424,13 +425,13 @@ var gone := 0.0              # how far the colour has left the fallen
 const DUSK := Color(0.56, 0.6, 0.76)
 const VEIL := Color(0.55, 0.72, 1.0)
 func _tints() -> void:
-	var c = null
+	var c = null; var much := 0.65
 	for n in TINTS:
-		if tint.has(n): c = TINTS[n]; break
+		if tint.has(n): c = TINTS[n]; much = FAINT.get(n, 0.65); break
 	for m in mats:
-		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, 0.65)
+		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, much)
 		if dead: m.albedo_color = Color.WHITE.lerp(DUSK, gone)
-		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
+		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else Color.WHITE.lerp(c, much / 0.65); m.emission_energy_multiplier = GLOW
 		var ghost: bool = tint.has("ghost"); var thin := (veiled or ghost) and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
 		if thin and rim and m.next_pass == rim:   # in one piece, not every limb seen through every other
 			var bare := ShaderMaterial.new(); bare.shader = Fx._shader("bare", Fx.BARE); bare.render_priority = 1; bare.next_pass = rim; m.next_pass = bare; m.render_priority = 2; rim.render_priority = 3

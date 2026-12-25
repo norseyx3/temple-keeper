@@ -47,7 +47,7 @@ static func piece(what: String, c: Color, d: Color) -> Node3D:
 		"bolt": l = [[Vector3(0.1, 0.1, 0.42), c, Vector3(-0.08, 0, 0.3)], [Vector3(0.34, 0.1, 0.1), d, Vector3(0, 0, 0.08)], [Vector3(0.1, 0.1, 0.42), c, Vector3(0.1, 0, -0.14)]]
 		"bone": l = [Fx.block(Vector3(0.12, 0.12, 0.6), c, Vector3.ZERO, true)]; for i in 4: l.append(Fx.ball(Vector3.ONE * 0.19, c if i < 2 else d, Vector3(0.08 * (i % 2 * 2 - 1), 0, 0.3 if i < 2 else -0.3)))
 		"shard": l = [Fx.cut("blade", Vector3(0.24, 0.16, 0.7), c), Fx.cut("blade", Vector3(0.12, 0.2, 0.5), d, Vector3(0.03, 0, -0.02))]
-		"cloud": l = [Fx.ball(Vector3(0.62, 0.36, 0.42), c), Fx.ball(Vector3(0.4, 0.38, 0.38), d, Vector3(0.14, 0.13, 0)), Fx.ball(Vector3(0.3, 0.28, 0.3), c, Vector3(-0.18, 0.1, 0.04))]
+		"cloud": l = [Fx.cumulus(Vector3(0.95, 0.85, 0.8), c.lerp(d, 0.35))]
 		"star":
 			for i in 5: var a := TAU * i / 5.0; var y := Fx.cut("leaf", Vector3(0.24, 0.12, 0.42), c, Vector3(sin(a), 0, -cos(a)) * 0.14); y.rotation.y = -a; l.append(y)
 			l.append(Fx.ball(Vector3(0.2, 0.15, 0.2), d))
