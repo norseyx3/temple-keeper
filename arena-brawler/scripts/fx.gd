@@ -709,6 +709,19 @@ static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, 
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
 	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
 
+const GUST := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
+uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0; uniform float turn = 0.0;
+float soft(float x){ return clamp(x / max(fwidth(x), 0.0001) + 0.5, 0.0, 1.0); }
+void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float a = atan(p.y, p.x) + turn - d * 2.6 + t * 1.1; float u = a / 6.2831853 * 7.0; float f = abs(fract(u) - 0.5) * 2.0; float odd = mod(floor(u), 2.0);
+ float head = t * (1.0 + 0.12 * odd); float back = head - d; float long = 0.5 * (1.0 - t * 0.55); float k = clamp(back / long, 0.0, 1.0);
+ float wide = (0.30 + 0.12 * odd) * pow(1.0 - k, 0.8) * smoothstep(0.0, 0.10, back) * step(d, 1.0); float far = wide - f; float in_ = soft(far) * step(0.015, wide);
+ ALBEDO = mix(mix(col.rgb, vec3(1.0), 0.72), col.rgb, 1.0 - smoothstep(0.0, 0.16, far)); ALPHA = in_ * 0.8 * (1.0 - smoothstep(0.55, 1.0, t)); }"
+static func gust(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # wind that leaves somebody and carries off whoever stands near: curled strokes running outward, low and at the hip
+	if off: return
+	for y: float in [0.12, 0.85]:
+		var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2.ONE * r * 2.0 * (1.0 if y < 0.5 else 0.8); mi.mesh = q; var mm := ShaderMaterial.new(); mm.shader = _shader("gust", GUST); mm.set_shader_parameter("col", c); mm.set_shader_parameter("turn", y * 3.0); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.add_child(mi); mi.position = at + Vector3.UP * y
+		mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.0, 0.55).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE); _fade(mi, 0.55)
 static func thrust(m: Node3D, at: Vector3, yaw: float, reach: float, c: Color) -> void:   # a staff that is suddenly much longer
 	if off: return
 	var o := Node3D.new(); m.add_child(o); o.position = at; o.rotation.y = yaw

@@ -92,6 +92,7 @@ func press(t: String) -> void:
 func press_at(b: Control) -> void:
 	if b == null: check("control missing", false); return
 	var p := b.get_global_rect().get_center(); check("on screen", get_viewport().get_visible_rect().encloses(b.get_global_rect())); await click_at(p)
+	while main.going: await wait(1)   # the dark before a match
 func click_at(p: Vector2) -> void: move_to(p); await wait(1); button_down(MOUSE_BUTTON_LEFT, true, p); await wait(1); button_down(MOUSE_BUTTON_LEFT, false, p); await wait(4)
 var at_p := Vector2.ZERO
 func move_to(p: Vector2) -> void: at_p = get_viewport().get_screen_transform() * p; Input.warp_mouse(at_p); var mo := InputEventMouseMotion.new(); mo.position = at_p; mo.global_position = at_p; mo.relative = Vector2(5, 5); Input.parse_input_event(mo)

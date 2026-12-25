@@ -26,6 +26,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 	if a.has("leave") and not a.kind in ["leap", "blink"]: sim.zone(b, a.leave, b.pos)
 	if a.has("rewind"): for k in Body.SLOTS: if k != slot: b.cd[k] = maxf(0.0, b.cd[k] - a.rewind)
 	if a.has("gust"):   # friends close by share it
+		sim.say("gust", b.pos, [5.0, b.team])
 		for o in sim.friends(b): if o != b and o.pos.distance_to(b.pos) < 5.0: for x in a.gust: sim.status(o, x[0], x[1], x[2] if x.size() > 2 else 0.0, b)
 	if a.has("stream"): b.stream = {"a": a, "left": a.stream[0], "gap": a.stream[1], "t": 0.0, "slot": slot}; return
 	if a.has("undo"): _undo(sim, b, slot)

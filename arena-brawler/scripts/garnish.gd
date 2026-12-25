@@ -18,7 +18,15 @@ var large := 1.0
 var shade := 1.0
 static var paint: StandardMaterial3D
 
+static var kept := {}   # an arena always grows the same: the second visit finds it ready
+static func _plant(node: Node3D, mesh: Mesh) -> MeshInstance3D:
+	if mesh == null: return null
+	if paint == null: paint = StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.vertex_color_is_srgb = true; paint.roughness = 1.0; paint.metallic_specular = 0.0; paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.material_override = paint; node.add_child(mi); return mi
 static func dress(node: Node3D, theme: String, map: MapData, cells: Array, wide: float, high: float, ground: Color) -> void:   # one mesh for a whole block
+	var key := hash([theme, cells, wide, high])
+	if key in kept: var was := _plant(node, kept[key]); if was: was.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if key in kept: return
 	var g := Garnish.new(); g.st.begin(Mesh.PRIMITIVE_TRIANGLES); g.own = GREEN[theme]
 	for q: Vector2i in cells:
 		var twin := Vector2i(map.cols - 1 - q.x, map.rows - 1 - q.y); var first := q if q < twin else twin   # both halves of an arena wear the same
@@ -28,9 +36,8 @@ static func dress(node: Node3D, theme: String, map: MapData, cells: Array, wide:
 			var at := Vector3(p.x + off.x, high, p.y + off.y); g.pivot = at; g.large = 1.4; g.disc(at + Vector3.UP * 0.012, 0.38, ground.darkened(0.4))
 			g.call(theme, at, roll / 0.62); g.large = 1.0
 		if map.at(q.x, q.y + 1) != "#" and g.dice.randf() < 0.6: g.creeper(Vector3(p.x, high, p.y + wide + 0.13), wide)
-	if not g.any: return
-	if paint == null: paint = StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.vertex_color_is_srgb = true; paint.roughness = 1.0; paint.metallic_specular = 0.0; paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	g.st.generate_normals(); var mi := MeshInstance3D.new(); mi.mesh = g.st.commit(); mi.material_override = paint; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; node.add_child(mi)
+	if g.any: g.st.generate_normals()
+	kept[key] = g.st.commit() if g.any else null; var mi := _plant(node, kept[key]); if mi: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 # ---- shapes
 func tri(a: Vector3, b: Vector3, c: Vector3, k: Array) -> void:
@@ -130,6 +137,8 @@ func kunlun(at: Vector3, k: float) -> void:
 
 # ---- the land between the arena and the stands: trees where nobody can be hidden behind them, stones and shrubs elsewhere
 static func around(view: Node3D, theme: String, slab: PackedVector2Array, rx: float, ry: float, y: float) -> void:
+	var key := hash([theme, slab, rx, ry])
+	if key in kept: _plant(view, kept[key]); return
 	var g := Garnish.new(); g.st.begin(Mesh.PRIMITIVE_TRIANGLES); g.own = GREEN[theme]; g.dice.seed = theme.hash(); var taken: Array[Vector2] = []
 	g.shade = 0.68
 	for n in 900:
@@ -145,9 +154,7 @@ static func around(view: Node3D, theme: String, slab: PackedVector2Array, rx: fl
 		taken.append(p); var at := Vector3(p.x, y, p.y); g.pivot = at; g.large = g.dice.randf_range(1.1, 1.45) if tall else g.dice.randf_range(0.9, 1.25)
 		if tall: g.call(theme + "_tree", at, g.dice.randf())
 		else: g.call(theme + "_low", at, g.dice.randf())
-	g.st.generate_normals(); var mi := MeshInstance3D.new(); mi.mesh = g.st.commit()
-	if paint == null: paint = StandardMaterial3D.new(); paint.vertex_color_use_as_albedo = true; paint.vertex_color_is_srgb = true; paint.roughness = 1.0; paint.metallic_specular = 0.0; paint.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mi.material_override = paint; view.add_child(mi)
+	g.st.generate_normals(); kept[key] = g.st.commit(); _plant(view, kept[key])
 func rock(at: Vector3, r: float, c: Color) -> void:
 	for i in 3: var a := TAU * i / 3 + dice.randf(); var s := r * dice.randf_range(0.5, 1.0); boulder(at + Vector3(cos(a) * r * 0.5, s * 0.3, sin(a) * r * 0.4), Vector3(s * 1.0, s * 0.8, s * 0.85), c.darkened(0.35), c.lightened(0.08))
 func boulder(at: Vector3, r: Vector3, low: Color, lit: Color) -> void:   # broken stone, as Fx.chip has it: a ball with slices taken off

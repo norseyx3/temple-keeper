@@ -242,6 +242,7 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[np.array([v[0]*1.32,.1+(v[1]-.3)*1.42,v[2]]) for v in V]
     if me=="khepri" and name.startswith("feeler"):V=[np.array([v[0]*1.1,2.9-(v[1]+.3)*.9+.9,v[2]+.35]) for v in V]   # up from the brow
     if me=="quetzalcoatl" and name.startswith("bill"):V=[np.array([v[0]*.95,v[1]-.1,-1.3+(v[2]+1.8)*.72]) for v in V]   # out of the face itself, short enough to see past
+    if me=="fafnir" and name=="helm":V=[np.array([v[0]*.9,v[1],-.1+(v[2]+.1)*.9]) for v in V]   # inside its golden band
     if me=="fafnir" and name=="jaw":V=[v+[0,.34,.1] for v in V]   # closed, or nearly
     if me=="baba_yaga" and name=="nose":V=[np.array([v[0]*.85,.1+(v[1]+.3)*.56,-1.5+(v[2]+1.6)*.62]) for v in V]   # long, but below the eyes
     if me=="baba_yaga" and name.startswith("tuft"):V=[v+[.45*np.sign(v[0]),0,.45] for v in V]   # hair beside the face
@@ -251,6 +252,10 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[np.array([v[0],min(v[1],.45 if name=="beard" else .6),v[2]]) for v in V]
     if me=="eitri" and name in ("beard","moustache","beard_ring","clasp"):   # the beard hangs from the jaw, the moustache from under the nose: both eyes over them
         V=[np.array([v[0]*(.86 if name=="moustache" else 1),min(v[1],.5) if name=="beard" else v[1]-.35 if name=="moustache" else v[1],v[2]+.55]) for v in V]
+    if me=="thor" and name.startswith("glove"):c=sum(V)/len(V);V=[c+(v-c)*[1.24,1,1.24] for v in V]   # iron over the hand, not in it
+    if me=="patroclus" and name=="cowl":c=sum(V)/len(V);V=[c+(v-c)*[1.04,1.06,1.1] for v in V]
+    if me=="achilles" and name.startswith("spaulder"):c=sum(V)/len(V);V=[c+(v-c)*[1.12,1.25,1.3]+[0,.25,0] for v in V]
+    if me=="patroclus" and name=="brooch":V=[v-[0,0,.12] for v in V]
     if me=="loki" and name=="fur":V=[v*[1,1,1.12]-[0,.3,.1] for v in V]   # off the mouth
     if me=="raijin" and name=="brow":V=[np.array([v[0],1.9+(v[1]-1.9)*.6-.25,v[2]]) for v in V]   # over the eyes, not up in the hair
     if me in LAYERED:   # players see champions from behind: the inner layers of a wing come out on both faces of it
@@ -377,12 +382,37 @@ def beard(V,far):   # a slab before the chin becomes hair that grows from ear to
     V[:,1]+=up*(1.25*np.abs(u)**2.6-.12)
     V[:,2]+=up*1.25*np.abs(u)**2.4-(1-u*u)*np.sin(np.pi*t)*.32
     return V/16
+DOME={"achilles":("helmet",1.75),"hades":("helm",3.1),"fafnir":("helm",3.6)}   # a helmet that was a box: from this height up, in old pixels, it closes over the skull
+def dome(V,y0):
+    V=V*16;hi=V[:,1].max();mid=(V.min(0)+V.max(0))/2;up=np.clip((V[:,1]-y0)/(hi-y0),0,1);x=(V[:,0]-mid[0])/np.abs(V[:,0]-mid[0]).max();z=(V[:,2]-mid[2])/np.abs(V[:,2]-mid[2]).max()
+    r=np.maximum(np.hypot(x,z),1e-6);square=np.maximum(np.abs(x),np.abs(z))/r;k=1+(square*1.04-1)*np.clip(up*2.2,0,1)   # square below, round above
+    wide=np.sqrt(np.clip(1-(up*.93)**2.6,0,1));over=np.maximum(np.abs(x),np.abs(z));lid=np.clip((over-.0),0,1)
+    V[:,1]=np.where(up>.93,hi-(hi-y0)*.16*over**2,V[:,1]);shrink=np.where(up>.93,.62,np.maximum(wide,.62))
+    V[:,0]=mid[0]+(V[:,0]-mid[0])*k*shrink;V[:,2]=mid[2]+(V[:,2]-mid[2])*k*shrink;return V/16
 def bend(V,hub):   # a straight piece of a ring follows the circle around its hub
     q=V[:,:2]-hub;m=(V[:,:2].min(0)+V[:,:2].max(0))/2-hub;m=m/np.linalg.norm(m);r=np.linalg.norm(q,axis=1);far=q@m;turn=np.arccos(np.clip(far/np.maximum(r,1e-6),-1,1)).max();V=V.copy();V[:,:2]=hub+q/np.maximum(r,1e-6)[:,None]*(far/math.cos(turn*.6))[:,None];return V
 def normals(V,F):
     Q=np.array([f for f,_ in F]);n=np.cross(V[Q[:,2]]-V[Q[:,0]],V[Q[:,3]]-V[Q[:,1]]);N=np.zeros_like(V)
     for c in range(4):np.add.at(N,Q[:,c],n)
     return N/(np.linalg.norm(N,axis=1)[:,None]+1e-12)
+SKIN=re.compile(r"(torso|chest|cuirass|hips|neck_skin|neck|arm_(right|left)|leg_(right|left)|greave_(right|left))$")
+WORN=re.compile(r"(cowl|collar|mail|cuirass|spaulder|pauldron|gaunt|glove|tunic|skirt|kilt|belt|cape|cloak|sash|robe|shawl|boot|bracer|band|cuff|vest|coat|mantle|wrap|fur|scarf|apron|girdle|dress|gown|ruff|yoke|obi)")
+def tuck(parts,boxes):   # what is worn over something stays over it: skin and cloth that would come through the piece around them move in under it
+    was=[np.array(b[2])+b[1] for b in boxes];m=.13/16;moved=0
+    for i,(_,oa,A,_) in enumerate(parts):
+        if not SKIN.match(boxes[i][4].name) or len(A)<20:continue
+        lo,hi=was[i].min(0),was[i].max(0)
+        for k,(_,ob,V,F) in list(enumerate(parts))*2:
+            if k==i or not WORN.match(boxes[k][4].name) or boxes[i][4].name[:3]=='arm' and not re.match('cuff|gaunt|glove|bracer|spaulder|pauldron|sleeve',boxes[k][4].name):continue   # hands hang beside a gown, not under it
+            l,h=was[k].min(0),was[k].max(0);e=.02/16
+            if (lo[[0,2]]<l[[0,2]]-e).any() or (hi[[0,2]]>h[[0,2]]+e).any() or min(hi[1],h[1])-max(lo[1],l[1])<.5/16 or (h-l)[[0,2]].min()<1/16 or ((h-l)-(hi-lo))[[0,2]].min()<.05/16:continue
+            n0=moved
+            W=V+ob;N=normals(V,F);N[:,1]*=np.abs(N[:,1])>.7;a=A+oa;ix=np.where((a[:,1]>l[1]+.1/16)&(a[:,1]<h[1]-.1/16))[0]
+            for c in range(0,len(ix),400):
+                j=ix[c:c+400];d=((a[j][:,None]-W[None])**2).sum(-1).argmin(1);n=N[d];out=((a[j]-W[d])*n).sum(1);go_=(out>-m)&(out<1.1/16)&(np.abs(n[:,1])<=.7)
+                A[j[go_]]-=(n*(out+m)[:,None])[go_];moved+=go_.sum()
+            if moved>n0 and os.environ.get('WHY'):print('  ',boxes[i][4].name,'under',boxes[k][4].name,moved-n0,'of',len(A))
+    return moved
 def go(src,dst):
     j,B=read(src);par={}
     for i,n in enumerate(j["nodes"]):
@@ -442,6 +472,7 @@ def go(src,dst):
         if me=="zurvan" and re.match(r"(ring|hoop)_\d",pt.name):
             mids=np.array([(np.min(v,0)+np.max(v,0))[:2]/2+at[:2] for _,at,v,_,x in boxes if x.name.split("_")[0]==pt.name.split("_")[0]]);V=bend(V,(mids.min(0)+mids.max(0))/2-o[:2])
         if pt.name=="beard" and me in BEARD:V=beard(V,BEARD[me])
+        if me in DOME and pt.name==DOME[me][0]:V=dome(V,DOME[me][1])
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head
@@ -449,6 +480,7 @@ def go(src,dst):
         if me in OWN and n.get("name")==OWN[me][0]:_,at,px,tall,off=OWN[me];look[n["mesh"]]=list(at),px,tall,V[V[:,2]<V[:,2].mean()]-[0,0,off]
         if n.get("name")=="skull_m" and me in BEAST:x,y,turn=BEAST[me];look[n["mesh"]]=[(-x,y,turn),(x,y,turn)],.036,.055,V[V[:,2]<V[:,2].mean()]
         if n.get("name")=="face_m" and me in MASKED:x,y=MASKED[me];look[n["mesh"]]=[(-x,y),(x,y)],.033,.05,V[V[:,2]<V[:,2].mean()]
+    tuck(parts,boxes)
     tris=np.concatenate(tris);top=tris[...,1].max();far=top*.2;new=bytearray();views=[];acc=[]
     full=Image.new("RGBA",(im.size[0],H+STRIP));full.paste(im);c=irises().get(os.path.basename(src)[:-4],np.array([.4,.3,.25]));c=(c/max(c.max(),.01))**1.7*.62*.85+np.array([.36,.24,.19])*.15
     for k,q in enumerate([(.27,.16,.16),(.86,.83,.8),(1,1,1),c,(.13,.09,.11),brow,lip]):full.paste(tuple(int(x*255) for x in q)+(255,),(k*full.size[0]//8,H,(k+1)*full.size[0]//8,H+STRIP))

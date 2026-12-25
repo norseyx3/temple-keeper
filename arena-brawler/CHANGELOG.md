@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.101.0 (2026-12-25 11:44 UTC): Round helmets
+- Pressing Fight, Again or Try it in practice no longer freezes the page for a moment. It goes dark first, and the arena is built behind that. An arena you have already seen opens about a third faster.
+- Achilles, Hades and Fafnir wear round helmets. From above they looked like boxes.
+- Skin and cloth no longer come through the cloaks, collars, shoulder plates and cuffs worn over them, on all sixty champions. Thor has his iron gloves on properly.
+- Speed that is shared with friends (Atalanta's Footrace and five others) shows a gust that runs out to them. Before, nothing was seen at all.
+- Heimdall's rainbow bridge has smooth stripes, with light running along each of them.
+
 ## v0.100.0 (2026-12-25 11:01 UTC): Clear lines
 - Menu pages now lie over the fight going on behind them, darkened and out of focus, instead of over a flat dark blue.
 - Ah Puch has a real skull for a face, with deep eye sockets, a nose and teeth. Asag's eyes sit in the stone where they belong.

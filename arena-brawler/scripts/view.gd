@@ -176,7 +176,9 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 			var m := ShaderMaterial.new(); m.shader = Fx._shader("pool", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform vec4 col : source_color; " + Fx.SHAPE + "void fragment(){ vec2 q = UV * 2.0 - 1.0; float a = atan(q.y, q.x); float d = 1.0 + edge(q) + 0.05 * sin(a * 9.0 + TIME * 1.5); float w = step(0.75, sin(q.x * 11.0 + TIME) * sin(q.y * 11.0 - TIME * 1.3)); ALBEDO = col.rgb * (1.0 + w * 0.9); ALPHA = step(d, 0.97) * (0.2 + 0.22 * w); }"); m.set_shader_parameter("col", tint); Fx.shaped(m, a, z.rad); o.add_child(Fx._flat(z.rad, m))
 			if not a.look in ["ink", "pool"]: o.add_child(Fx.vapour(z.rad, tint.lightened(0.35), a.get("thin", 0.0)))
 		"rainbow":   # seven stripes along the bridge, glinting
-			var m := ShaderMaterial.new(); m.shader = Fx._shader("rainbow", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float across = 0.2; void fragment(){ vec2 q = UV * 2.0 - 1.0; float k = (q.y / across + 1.0) * 0.5; if (k < 0.0 || k > 1.0) discard; float s = floor(k * 7.0) / 7.0; vec3 c = clamp(abs(mod(s * 5.2 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0); float w = step(0.86, sin(q.x * 14.0 - TIME * 5.0 + s * 9.0)); ALBEDO = mix(c, vec3(1.0), 0.18 + 0.4 * w); ALPHA = 0.34 + 0.22 * w; }"); m.set_shader_parameter("across", a.get("thin", 1.0) / z.rad); o.add_child(Fx._flat(z.rad, m))
+			var m := ShaderMaterial.new(); m.shader = Fx._shader("rainbow", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; uniform float across = 0.2; void fragment(){ vec2 q = UV * 2.0 - 1.0; float k = (q.y / across + 1.0) * 0.5; if (k < 0.0 || k > 1.0) discard; float b = k * 6.0; float s = floor(b); float f = fract(b); vec3 all[6] = vec3[6](vec3(0.92, 0.22, 0.2), vec3(0.97, 0.52, 0.18), vec3(0.98, 0.82, 0.28), vec3(0.36, 0.76, 0.36), vec3(0.24, 0.55, 0.92), vec3(0.52, 0.34, 0.82)); int n = int(s); float e = fwidth(b); vec3 c = mix(all[n], all[min(n + 1, 5)], smoothstep(1.0 - e, 1.0, f));
+ float run = fract(q.x * 1.6 - TIME * (0.5 + 0.09 * sin(s * 2.4)) + s * 0.37); float tail = smoothstep(0.35, 0.93, run) * (1.0 - smoothstep(0.93, 1.0, run)); float w = tail * smoothstep(0.42 * tail + 0.04, 0.42 * tail - 0.12, abs(f - 0.5));   // a drop of light runs along every stripe
+ float rim = smoothstep(0.90, 0.98, abs(k * 2.0 - 1.0)); ALBEDO = mix(c, vec3(1.0), 0.06 + 0.62 * w + 0.3 * rim); ALPHA = 0.44 + 0.34 * w + 0.3 * rim; }"); m.set_shader_parameter("across", a.get("thin", 1.0) / z.rad); o.add_child(Fx._flat(z.rad, m))
 		"slag": var q := Art.prop("slag"); o.add_child(q if q else Fx.slag())
 		"drift": o.add_child(Fx.drift(z.rad)); o.rotation.y = -z.side.angle()
 		"forest": o.add_child(Fx.forest(z.rad)); o.rotation.y = -z.side.angle()
@@ -401,6 +403,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			if x is Array: Fx.drop(self, at, x[0], n, x[1])
 			else: Fx.burst(self, at, Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
 		"nova": _burst(at, x)
+		"gust": Fx.gust(self, at, x[0], team_col(x[1]))
 		"paid": Spectacle.bill(self, at)
 		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1], x.size() > 3 and sim.bodies[x[3]].hero == "fafnir")
 		"crack": Fx.burst(self, at + Vector3.UP, x, 30, 8.0, 0.2); Fx.ring(self, at, 1.3, x)
