@@ -365,9 +365,12 @@ s *= body; float rule = step(abs(fract(u.y + 0.5) - 0.5), 0.025) * body; float c
 			paint(rad, CELLS % 5.0 + "float line = step(edge, 0.05); float glint = step(0.0, -to.x - to.y - 0.25); float lip = 0.95 + 0.03 * sin(w * 13.0); k = step(d, lip) * step(q.y, 0.1 + 0.05 * sin(q.x * 14.0)) * (0.5 + 0.12 * id + 0.35 * line + 0.15 * glint); c = mix(a.rgb * (0.85 + 0.4 * id), b.rgb, max(line, glint * 0.5));", Color(0.36, 0.6, 0.7), Color(0.88, 0.99, 1))
 		"peak":   # Thrymheim: grey rock, white shoulders, and a hall with its lights on
 			var h := hub(); put(h, 0)
-			for i in 5: var w := 1.0 - 0.19 * i; var b := bit(Vector3(rad * 1.35 * w, 1.0, rad * 1.25 * w), Color(0.42, 0.47, 0.56).lightened(0.05 * i), Vector3(0.12 * sin(i * 2.0), 0.4 + 0.72 * i, 0), false, h); b.rotation.y = 0.5 * i; if i > 1: bit(Vector3(rad * 1.2 * w, 0.2, rad * 1.1 * w), Color(0.95, 0.98, 1), Vector3(0.12 * sin(i * 2.0), 0.95 + 0.72 * i, 0), true, h).rotation.y = 0.5 * i
-			for i in 7: var a := TAU * i / 7; var c := bit(Vector3(0.6, 1.9 + 0.5 * (i % 3), 0.55), Color(0.62, 0.75, 0.9), Vector3(cos(a) * rad * 0.78, 0.5, sin(a) * rad * 0.78), false, h); c.rotation = Vector3(0.45 * sin(a), a, -0.45 * cos(a))
-			bit(Vector3(1.4, 0.7, 0.9), Color(0.46, 0.3, 0.2), Vector3(0, 4.35, 0), false, h); for s in [-1, 1]: bit(Vector3(1.0, 0.16, 1.15), Color(0.95, 0.98, 1), Vector3(0.38 * s, 4.95, 0), true, h).rotation.z = -0.7 * s; bit(Vector3(0.22, 0.3, 0.06), Color(1, 0.8, 0.35), Vector3(0.38 * s, 4.35, 0.47), true, h)
+			for q in [[0.0, 0.0, 1.15, 4.3, 0], [-0.52, 0.2, 0.78, 2.7, 1], [0.55, 0.1, 0.8, 3.0, 2], [0.12, 0.5, 0.86, 2.0, 3], [-0.2, -0.5, 0.8, 2.6, 4]]:   # across, deep, width, height, which break: each a rock with the same rock in white laid over its top
+				var at := Vector3(q[0] * rad * 0.8, q[3] * 0.4, q[1] * rad * 0.8); var big := Vector3(q[2] * rad, q[3], q[2] * rad * 0.95)
+				var a := own(Fx.chip(big, Color(0.46, 0.51, 0.63), at, q[4]), h); var b := own(Fx.chip(big * Vector3(0.88, 0.42, 0.88), Color(0.86, 0.93, 1), at + Vector3.UP * q[3] * 0.315, q[4]), h); a.rotation.y = q[4] * 1.3; b.rotation.y = a.rotation.y
+			for i in 9: var a := TAU * i / 9; var tall := 1.5 + 0.5 * (i % 3); var c := own(Fx.cone(Vector3(0.62, tall, 0.62), Color(0.6, 0.85, 1), Vector3(cos(a) * rad * 0.82, tall * 0.4, sin(a) * rad * 0.82)), h); c.rotation = Vector3(0.4 * sin(a), 0, -0.4 * cos(a))
+			own(Fx.made(Vector3(1.4, 0.8, 0.95), Color(0.5, 0.32, 0.2), Vector3(0, 4.05, 0.1)), h)
+			for s in [-1, 1]: own(Fx.made(Vector3(1.05, 0.16, 1.25), Color(0.95, 0.98, 1), Vector3(0.38 * s, 4.68, 0.1)), h).rotation.z = -0.7 * s; own(Fx.made(Vector3(0.24, 0.32, 0.06), Color(1, 0.82, 0.38), Vector3(0.38 * s, 4.05, 0.59), true), h)
 			paint(rad, "k = step(d, min(1.0, t * 7.0)) * 0.6; c = mix(a.rgb, b.rgb, step(0.3, sin(w * 9.0 + d * 8.0)));", Color(0.6, 0.72, 0.85), Color(0.95, 0.98, 1))
 		"walpurgis":   # a bonfire, and the witches going round it
 			for i in 5: var l := bit(Vector3(0.24, 1.7, 0.24), Color(0.32, 0.2, 0.15), about(i, 5, 0.45, 0.65), false); l.rotation = Vector3(0.45 * sin(TAU * i / 5), 0, -0.45 * cos(TAU * i / 5)) * -1.0

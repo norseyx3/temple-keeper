@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.105.0 (2026-12-25 14:00 UTC): Proper light
+- Beams of light look like light now: bright inside, coloured at the edge. They used to look like planks.
+- Flashes and clouds of smoke are whole. The floor used to cut off their lower half.
+- Remade landings: the bronze gate is a real double door with rings, the black glass falls as shards, the vines curl up with leaves and grapes, the ribs are curved bones, Sun Wukong's pillar is his staff, and the scorpion's tail has a sting.
+- Skadi's ultimate is a real snowy mountain now, with ice round its foot and her hall on top.
+
 ## v0.104.0 (2026-12-25 13:47 UTC): Nothing sticks out
 - Tidier champions: Medusa's snakes have real heads, Raijin's drums and Eitri's bellows are round, Thor's gloves are no longer boxes, and the bare heads of Polyphemus, Ah Puch, Camazotz, Quetzalcoatl and Tu'er Shen are round at the back.
 - Legs and hair no longer poke through the clothes of Heimdall, Hun Batz, Sun Wukong, Loki, Thor, Camazotz, Tu'er Shen, Polyphemus, Patroclus, Hecate and Morana.

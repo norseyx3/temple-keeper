@@ -15,6 +15,8 @@ void vertex() {
 		float a = INSTANCE_CUSTOM.x; b = b * mat4(vec4(cos(a), -sin(a), 0.0, 0.0), vec4(sin(a), cos(a), 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 		b = b * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
 		MODELVIEW_MATRIX = VIEW_MATRIX * b;
+		vec4 at = MODELVIEW_MATRIX * vec4(VERTEX, 1.0); vec4 near = PROJECTION_MATRIX * (at + vec4(0.0, 0.0, max(0.0, MODELVIEW_MATRIX[3].y - at.y) * 0.8, 0.0));
+		POSITION = PROJECTION_MATRIX * at; POSITION.z = near.z / near.w * POSITION.w;   // its lower half stands on the floor instead of being cut off by it
 	}
 	float n = frames.x * frames.y; float f = floor(fract(INSTANCE_CUSTOM.z) * n);
 	cell = vec2(mod(f, frames.x), floor(f / frames.x));

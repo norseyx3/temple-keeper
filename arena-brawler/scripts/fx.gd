@@ -653,12 +653,20 @@ static func thorns(r: float) -> Node3D:
 
 # --- lines ---
 const TOP := 6.0
+const SHAFT := "shader_type spatial;
+render_mode unshaded, shadows_disabled, fog_disabled;
+uniform vec4 col : source_color;
+void fragment() { vec3 a = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 v = VIEW - dot(VIEW, a) * a; float f = dot(normalize(NORMAL), normalize(v + vec3(0.0, 0.0, 0.0001))); ALBEDO = mix(col.rgb * 0.92, mix(col.rgb, vec3(1.0), 0.82), step(0.76, f)); }"
+static func shaft(c: Color) -> ShaderMaterial:   # light in one piece: nearly white inside, its own colour at the edge
+	var k := ["shaft", c]
+	if not mats.has(k): var q := ShaderMaterial.new(); q.shader = _shader("shaft", SHAFT); q.set_shader_parameter("col", c); mats[k] = q
+	return mats[k]
 static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs := 0.06) -> void:
 	if off or a.distance_to(b) < 0.1: return
 	# what comes down from the sky starts below the camera: nearer than that it would cover half the screen
 	if a.y > TOP and b.y < TOP: a = a.lerp(b, (a.y - TOP) / (a.y - b.y))
-	if not pebbles.has("beam"): var y := CylinderMesh.new(); y.top_radius = 0.5; y.bottom_radius = 0.5; y.height = 1.0; y.radial_segments = 12; y.rings = 1; pebbles["beam"] = y
-	var n := _solid(pebbles["beam"], c, Vector3.ZERO, true); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
+	if not pebbles.has("beam"): var y := CylinderMesh.new(); y.top_radius = 0.5; y.bottom_radius = 0.5; y.height = 1.0; y.radial_segments = 24; y.rings = 1; pebbles["beam"] = y
+	var n := _solid(pebbles["beam"], c, Vector3.ZERO, true); n.material_override = shaft(c); n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
 	var up := (b - a).normalized(); var x := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.BACK).normalized()
 	n.global_transform = Transform3D(Basis(x * w, up * a.distance_to(b), x.cross(up) * w), (a + b) * 0.5); n.reset_physics_interpolation(); _thin(n, secs)
 const RAY := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
@@ -766,7 +774,8 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"sunfall":
 			boom(m, at, r, Color(1, 0.75, 0.3)); ring(m, at, r, Color(1, 0.8, 0.4)); burst(m, at, Color(1, 0.7, 0.25), 24, 9.0, 0.17); beam(m, at + Vector3.UP * 26.0, at, Color(1, 0.85, 0.5), 0.22, 0.14)
 		"pillar":
-			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := block(Vector3(1.1, 3.6, 1.1), Color(0.24, 0.22, 0.3), at + Vector3.UP * 1.8); m.add_child(o); o.add_child(block(Vector3(1.35, 0.7, 1.35), Color(1, 0.8, 0.35), Vector3(0, -1.4, 0), true))
+			quake(m, at, r, Color(0.7, 0.6, 0.4)); var o := Node3D.new(); m.add_child(o); o.position = at + Vector3.UP * 1.8; o.add_child(disc_of(0.54, 3.7, Color(0.24, 0.22, 0.34), Vector3.ZERO, false))   # his staff, grown
+			for y in [-1.42, 1.5]: o.add_child(disc_of(0.68, 0.62, Color(1, 0.8, 0.35), Vector3(0, y, 0))); o.add_child(hoop(0.62, 0.13, Color(0.86, 0.26, 0.2), Vector3(0, y * 0.76, 0), false))
 			var tw := o.create_tween(); tw.tween_interval(0.35); tw.tween_property(o, "position:y", 16.0, 0.25); tw.tween_callback(o.queue_free)
 		"abyss": quake(m, at, r * 0.6, Color(0.2, 0.12, 0.16)); burst(m, at + Vector3.UP * 0.3, Color(1, 0.35, 0.12), 34, 9.0, 0.2)
 		"wine": boom(m, at, r, Color(1, 0.35, 0.2)); burst(m, at + Vector3.UP * 0.4, Color(0.75, 0.1, 0.25), 26, 7.0, 0.18)
@@ -776,15 +785,22 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"blood": blot(m, at + Vector3.UP * 0.05, r, Color(0.6, 0.04, 0.08), 2.0); burst(m, at + Vector3.UP * 0.4, Color(0.85, 0.1, 0.14), 26, 6.5, 0.18)
 		"splashdown": ring(m, at, r, Color(0.5, 0.85, 1)); ring(m, at, r * 0.55, Color(0.9, 1, 1)); burst(m, at + Vector3.UP * 0.3, Color(0.6, 0.9, 1), 34, 8.0, 0.18)
 		"gate":   # two leaves of a bronze door, straight down
-			quake(m, at, r * 0.8, Color(0.5, 0.4, 0.3)); var o := Node3D.new(); m.add_child(o); o.position = at; for s in [-1, 1]: o.add_child(block(Vector3(r * 1.7, 2.3, 0.3), Color(0.66, 0.44, 0.22), Vector3(0, 1.1, 0.3 * s))); for k in 3: o.add_child(block(Vector3(0.2, 0.2, 0.75), Color(1, 0.82, 0.4), Vector3((k - 1) * r * 0.55, 0.5 + 0.6 * k, 0), true))
-			var tw := o.create_tween(); tw.tween_interval(0.5); tw.tween_property(o, "position:y", -2.6, 0.3); tw.tween_callback(o.queue_free)
+			quake(m, at, r * 0.8, Color(0.5, 0.4, 0.3)); var o := Node3D.new(); m.add_child(o); o.position = at; var bronze := Color(0.72, 0.47, 0.24); var gold := Color(1, 0.8, 0.38); var w := r * 0.84
+			for s in [-1, 1]:
+				o.add_child(made(Vector3(w, 2.3, 0.34), bronze, Vector3(w * 0.52 * s, 1.1, 0))); o.add_child(rod(Vector3(0.3, 2.7, 0.3), bronze.darkened(0.3), Vector3(w * 1.06 * s, 1.2, 0))); o.add_child(ball(Vector3.ONE * 0.42, gold, Vector3(w * 1.06 * s, 2.6, 0)))
+				for y in [0.55, 1.65]: o.add_child(made(Vector3(w * 0.68, 0.78, 0.12), bronze.lightened(0.18), Vector3(w * 0.52 * s, y, 0.18)))
+				o.add_child(hoop(0.2, 0.09, gold, Vector3(w * 0.2 * s, 1.1, 0.3))); o.get_child(-1).rotation.x = PI / 2
+			var tw := o.create_tween(); tw.tween_interval(0.5); tw.tween_property(o, "position:y", -2.9, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(o.queue_free)
 		"starfall":
 			for k in 8: var a := TAU * k / 8.0; var p := at + Vector3(cos(a) * r * 0.72, 0, sin(a) * r * 0.72); beam(m, p + Vector3(1.0, 10.0, -2.0), p, Color(1, 0.85, 0.5), 0.2, 0.2); burst(m, p + Vector3.UP * 0.2, Color(1, 0.8, 0.45), 5, 4.0, 0.15)
 			ring(m, at, r, Color(1, 0.75, 0.4))
 		"eruption": quake(m, at, r, Color(0.35, 0.2, 0.18)); boom(m, at, r * 0.8, Color(1, 0.5, 0.15)); burst(m, at + Vector3.UP * 0.4, Color(1, 0.75, 0.3), 30, 10.0, 0.22); beam(m, at + Vector3.UP * 5.0, at, Color(1, 0.55, 0.2), 0.7, 0.35)
 		"newfire": Spectacle.land(m, at, r, what); boom(m, at, r * 0.8, Color(1, 0.6, 0.2)); burst(m, at + Vector3.UP * 0.6, Color(0.3, 1, 0.95), 40, 11.0, 0.2)
 		"glassfall":
-			for k in 14: var a := k * 2.4; var p := at + Vector3(cos(a), 0, sin(a)) * r * sqrt((k + 0.5) / 14.0); var s := block(Vector3(0.16, 1.1, 0.24), Color(0.1, 0.08, 0.16), p + Vector3.UP * 0.4); s.rotation = Vector3(0.25 * sin(a), a, 0.25 * cos(a)); m.add_child(s); var g := block(Vector3(0.18, 1.0, 0.06), Color(0.62, 0.5, 0.95), Vector3(0, 0, 0.12), true); s.add_child(g); var tw := s.create_tween(); tw.tween_interval(0.7 + 0.03 * k); tw.tween_property(s, "position:y", -1.0, 0.2); tw.tween_callback(s.queue_free)
+			for k in 14:   # splinters of black glass, standing where they fell
+				var a := k * 2.4; var s := Node3D.new(); m.add_child(s); s.position = at + Vector3(cos(a), 0, sin(a)) * r * sqrt((k + 0.5) / 14.0) + Vector3.UP * 0.35; s.rotation = Vector3(0.3 * sin(a), a, 0.3 * cos(a))
+				var g := cut("blade", Vector3(0.42, 0.2, 1.35 - 0.2 * (k % 3)), Color(0.24, 0.17, 0.4), Vector3.ZERO, true); g.rotation.x = PI / 2; s.add_child(g); var e := cut("blade", Vector3(0.18, 0.26, 1.0 - 0.15 * (k % 3)), Color(0.7, 0.58, 1), Vector3(0.05, 0.02, 0)); e.rotation.x = PI / 2; s.add_child(e)
+				var tw := s.create_tween(); tw.tween_interval(0.7 + 0.03 * k); tw.tween_property(s, "position:y", -1.0, 0.2); tw.tween_callback(s.queue_free)
 			ring(m, at, r, Color(0.62, 0.5, 0.95)); burst(m, at + Vector3.UP * 0.3, Color(0.8, 0.72, 1), 20, 6.0, 0.12)
 		"copal":   # incense: it wells up along the floor, then climbs and is gone
 			puff(m, at + Vector3.UP * 0.3, r * 0.8, Color(0.95, 0.94, 0.9), 8)
@@ -793,17 +809,22 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 			burst(m, at + Vector3.UP * 0.2, Color(1, 0.6, 0.25), 10, 3.0, 0.14)
 		"tail":   # down it comes, sting first, and up again
 			quake(m, at, r * 0.7, Color(0.4, 0.3, 0.24)); burst(m, at + Vector3.UP * 0.3, Color(0.7, 1, 0.3), 16, 6.0, 0.16)
-			var o := Node3D.new(); m.add_child(o); o.position = at; for k in 9: var q := k / 8.0; o.add_child(block(Vector3.ONE * (0.42 + 0.42 * q), Color(0.16, 0.12, 0.14) if k % 2 else Color(0.42, 0.26, 0.16), Vector3(0.0, 0.9 + 5.5 * sin(q * 1.9), -3.6 * q * q - 0.1)))
-			var tip := block(Vector3(0.24, 1.1, 0.24), Color(1, 0.7, 0.25), Vector3(0, 0.35, 0.05), true); o.add_child(tip); var tw := o.create_tween(); tw.tween_interval(0.14); tw.tween_property(o, "position:y", 9.0, 0.28).set_ease(Tween.EASE_IN); tw.tween_callback(o.queue_free)
+			var o := Node3D.new(); m.add_child(o); o.position = at; for k in 9: var q := k / 8.0; o.add_child(ball(Vector3(0.78, 0.7, 0.78) * (0.66 + 0.62 * q), Color(0.24, 0.16, 0.2) if k % 2 else Color(0.55, 0.32, 0.18), Vector3(0.0, 0.95 + 5.5 * sin(q * 1.9), -3.6 * q * q - 0.1), false))
+			var tip := cone(Vector3(0.34, 1.0, 0.34), Color(1, 0.72, 0.25), Vector3(0, 0.35, 0.02)); tip.rotation.x = PI; o.add_child(tip); var tw := o.create_tween(); tw.tween_interval(0.14); tw.tween_property(o, "position:y", 9.0, 0.28).set_ease(Tween.EASE_IN); tw.tween_callback(o.queue_free)
 		"clockfall": ring(m, at, r, Color(1, 0.9, 0.6)); ring(m, at, r * 0.6, Color(0.55, 0.4, 0.85)); boom(m, at, r * 0.7, Color(1, 0.85, 0.5)); for k in 12: var a := TAU * k / 12.0; burst(m, at + Vector3(cos(a), 0.05, sin(a)) * r * 0.9, Color(1, 0.92, 0.65), 3, 3.0, 0.14)
 		"dawn": beam(m, at + Vector3.UP * 4.0, at, Color(1, 0.6, 0.62), r * 0.5, 0.5); burst(m, at + Vector3.UP * 0.3, Color(1, 0.82, 0.55), 10, 4.0, 0.16); petals(m, at + Vector3.UP * 0.4, Color(1, 0.55, 0.6), 8)
 		"swans": ring(m, at, r, Color(0.9, 0.96, 1)); ring(m, at, r * 0.6, Color(0.65, 0.78, 1)); petals(m, at + Vector3.UP * 0.6, Color(1, 1, 1), 70, 8.0)
 		"vintage": blot(m, at + Vector3.UP * 0.05, r, Color(0.5, 0.1, 0.36), 1.0); petals(m, at + Vector3.UP * 0.4, Color(0.55, 0.9, 0.4), 10); burst(m, at + Vector3.UP * 0.4, Color(0.8, 0.3, 0.65), 18, 5.0, 0.16)
 		"vines":
-			for k in 2: var a := k * 2.4; var s := block(Vector3(0.16, 1.5, 0.16), Color(0.42, 0.3, 0.2), at + Vector3(cos(a), 0.3, sin(a)) * r * 0.5); s.rotation = Vector3(0.35 * sin(a * 2.0), 0, 0.35 * cos(a * 3.0)); m.add_child(s); s.add_child(block(Vector3(0.42, 0.1, 0.3), Color(0.26, 0.5, 0.24), Vector3(0.1, 0.4, 0))); s.add_child(block(Vector3.ONE * 0.24, Color(0.5, 0.18, 0.46), Vector3(-0.12, 0.1, 0.1))); var tw := s.create_tween(); tw.tween_interval(1.0); tw.tween_property(s, "position:y", -1.4, 0.25); tw.tween_callback(s.queue_free)
+			for k in 3:   # a shoot that curls up, with a leaf and a bunch
+				var a := k * 2.1 + 0.4; var s := Node3D.new(); m.add_child(s); s.position = at + Vector3(cos(a), 0, sin(a)) * r * 0.5; s.rotation.y = a
+				s.add_child(limb([[0, -0.2, 0, 0.17, 0.17], [0.1, 0.4, 0, 0.14, 0.14], [-0.06, 0.85, 0.05, 0.11, 0.11], [0.2, 1.15, 0, 0.08, 0.08], [0.32, 0.98, 0, 0.05, 0.05]], Color(0.42, 0.56, 0.26)))
+				for z in 2: var f := cut("leaf", Vector3(0.36, 0.1, 0.56), Color(0.4, 0.74, 0.34), Vector3(0.22 if z else -0.22, 0.42 + 0.34 * z, 0.05)); f.rotation = Vector3(-0.35, -PI / 2 if z else PI / 2, 0); s.add_child(f)
+				for z in 4: s.add_child(ball(Vector3.ONE * 0.2, Color(0.66, 0.24, 0.62), Vector3(-0.14 + 0.13 * (z % 2), 0.62 - 0.12 * z, 0.18)))
+				s.scale = Vector3(1, 0.1, 1); var tw := s.create_tween(); tw.tween_property(s, "scale", Vector3.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT); tw.tween_interval(0.85); tw.tween_property(s, "scale", Vector3(1, 0.02, 1), 0.22); tw.tween_callback(s.queue_free)
 			burst(m, at + Vector3.UP * 0.2, Color(0.5, 0.8, 0.35), 5, 4.0, 0.14)
 		"ribs":
-			quake(m, at, r, Color(0.45, 0.6, 0.35)); var o := Node3D.new(); m.add_child(o); o.position = at; for s in [-1, 1]: for k in 4: var b := block(Vector3(0.24, 1.5, 0.26), Color(0.93, 0.9, 0.76), Vector3(r * 0.85 * s, 0.6, (k - 1.5) * r * 0.45)); b.rotation.z = 0.3 * s; o.add_child(b); var u := block(Vector3(r * 0.75, 0.24, 0.26), Color(0.96, 0.94, 0.82), Vector3(r * 0.42 * s, 1.55, (k - 1.5) * r * 0.45)); u.rotation.z = -0.35 * s; o.add_child(u)
+			quake(m, at, r, Color(0.45, 0.6, 0.35)); var o := Node3D.new(); m.add_child(o); o.position = at; for s in [-1, 1]: for k in 4: var z := (k - 1.5) * r * 0.45; o.add_child(limb([[r * 0.78 * s, -0.2, z, 0.3, 0.3], [r * 1.0 * s, 0.7, z, 0.3, 0.28], [r * 0.82 * s, 1.5, z, 0.26, 0.24], [r * 0.45 * s, 1.95, z, 0.2, 0.18], [r * 0.12 * s, 1.9, z, 0.05, 0.05]], Color(0.95, 0.92, 0.8)))
 			var tw := o.create_tween(); tw.tween_interval(1.2); tw.tween_property(o, "position:y", -2.2, 0.3); tw.tween_callback(o.queue_free)
 		"peak": Spectacle.land(m, at, r, what); quake(m, at, r, Color(0.6, 0.72, 0.85)); burst(m, at + Vector3.UP * 0.4, Color(0.92, 0.97, 1), 36, 9.0, 0.2)
 		"stars":   # both of his eyes, one after the other
