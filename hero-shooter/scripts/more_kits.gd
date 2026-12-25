@@ -279,7 +279,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Fx.burst(m, f.center(), Color(0.9, 0.65, 0.35), 26, 4.0); Sfx.at(m, "blink", spot, 0, 0.7)
 		["set", "shift"]:
 			f.give("invuln", 1.0); f.give("haste", 1.0, 0.7); f.drop("root"); f.drop("slow"); f.body.dance = 0.9
-			Fx.trail(f, 1.0, Color(0.9, 0.65, 0.35)); Fx.burst(m, f.center(), Color(0.9, 0.65, 0.35), 40, 5.0); Sfx.at(m, "wind", here, 3, 0.7)
+			Fx.trail(f, 1.0, Color(0.9, 0.65, 0.35)); Fx.whirl(f, "sand", 1.0); Fx.burst(m, f.center(), Color(0.9, 0.65, 0.35), 40, 5.0); Sfx.at(m, "wind", here, 3, 0.7)
 		["set", "e"]:
 			var at := Kits.ground(f, 18.0); Sfx.at(m, "wind", at, 3, 0.6)
 			Zone.make(f, at, 4.6, 5.0, 0.3, func(z: Zone):
@@ -297,7 +297,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Fx.wedge(f, 11.0, 45.0); Sfx.at(m, "chime", here, 3, 0.7)
 			for t in in_front(f, 11.0, 0.7): t.hurt(42.0, f, {"from": here}); if t is Fighter: t.give("slow", 1.8, 0.45)
 		["ra", "shift"]:
-			f.velocity = go * 7.0 + Vector3.UP * 9.0; f.grounded = false; f.give("float", 3.0); f.give("haste", 3.0, 0.35); Fx.trail(f, 2.6, f.d.color); Sfx.at(m, "wave", here, 0, 1.3)
+			f.velocity = go * 7.0 + Vector3.UP * 9.0; f.grounded = false; f.give("float", 3.0); f.give("haste", 3.0, 0.35); Fx.trail(f, 2.6, f.d.color); Fx.barque(f, 3.0); Sfx.at(m, "wave", here, 0, 1.3)
 		["ra", "e"]:
 			var at := Kits.ground(f, 27.0)
 			_sun(f, at, 0.7, 3.0, 78.0, 0.0, true)
@@ -399,7 +399,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			for t in around(f, 10.5): t.heal(60.0, f); t.give("haste", 2.0, 0.2); Fx.heal(m, t.center())
 			Fx.petals(m, f.center(), f.d.color, 40, 7.0); Fx.wave(f, here, 10.5); Sfx.at(m, "song", here, -2, 1.2)
 		["xochipilli", "shift"]:
-			f.give("guard", 1.3, 0.75); f.give("haste", 1.3, 0.5); f.drop("root"); f.drop("slow"); f.body.dance = 1.2; Fx.petals(m, f.center(), f.d.color, 24); Sfx.at(m, "bells", here, 0, 1.3)
+			f.give("guard", 1.3, 0.75); f.give("haste", 1.3, 0.5); f.drop("root"); f.drop("slow"); f.body.dance = 1.2; Fx.whirl(f, "petals", 1.3); Fx.petals(m, f.center(), f.d.color, 24); Sfx.at(m, "bells", here, 0, 1.3)
 		["xochipilli", "e"]:
 			Projectile.launch(f, f.muzzle(), (dir + Vector3.UP * 0.1).normalized(), {"dmg": 0.0, "speed": 32.5, "rad": 0.3, "grav": 23.7, "look": "spore", "spin": 5.0, "on_land": func(at: Vector3):
 				Fx.boom(m, at, 3.8, Color(0.85, 0.55, 0.95)); Fx.petals(m, at, Color(0.85, 0.55, 0.95), 30); Fx.splat(m, at, 3.0, Color(0.55, 0.22, 0.62, 0.8)); Sfx.at(m, "bloom", at, 0, 0.7)

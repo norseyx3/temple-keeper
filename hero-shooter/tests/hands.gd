@@ -24,7 +24,7 @@ func fight() -> void:
 	var way: float = main.player.yaw; hold(KEY_C, true); await wait(3); check("C opens the wheel", main.player.wheel)
 	var mo := InputEventMouseMotion.new(); mo.relative = Vector2(60, 0); Input.parse_input_event(mo); await wait(3); check("the mouse picks a word and the view stays", main.player.word() == "back" and absf(main.player.yaw - way) < 0.01)
 	hold(KEY_C, false); await wait(5); check("letting go says it", m.words.heard(f.team, "back") == f and not main.player.wheel)
-	await phys(70); await tap(KEY_X); check("X asks for healing", m.words.heard(f.team, "heal") == f)
+	await phys(70); await tap(KEY_X); check("X asks for healing", m.words.heard(f.team, "heal", f) == f)
 	await phys(20); hold(KEY_CTRL, true); await phys(20); check("Ctrl crouches", f.crouch); hold(KEY_CTRL, false); await phys(20); check("and lets go", not f.crouch)
 	main.told_slow = false; m.state = Match.PLAY; for i in 5: main._pace(2.0)
 	check("a slow machine is told where to make it lighter", main.told_slow == (Engine.get_frames_per_second() < 40.0 and DisplayServer.window_is_focused())); print("ok    fps ", Engine.get_frames_per_second(), " focused ", DisplayServer.window_is_focused(), " told ", main.told_slow)

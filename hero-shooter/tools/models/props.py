@@ -1,7 +1,7 @@
 """Smooth, rounded things: cups, altars, skulls, lanterns, the scenery. Same shapes and shading as the fighters.
   python3 tools/models/props.py [NAMES]     then  godot --headless --import
 Units: 16 to the metre. Each is written to art/models/NAME.glb, where Art.prop finds it."""
-import sys,os,time
+import sys,os,time,random
 from multiprocessing import Pool
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from sculpt import *
@@ -519,6 +519,29 @@ def left_hearth(s):   # the three stones of the hearth, set on the first day of 
         x,z=math.sin(a)*8.6,math.cos(a)*8.6;s.add("root","stone_%d"%i,rough(both(ball((x,3.2,z),(4.6,5.4,4.2)),slab(0,9.4),.8),.35,.5,i),(150,146,158),"stone",cell=.5,to=(104,98,120),fade=.6)
         s.add("root","sign_%d"%i,union([ring((x*1.42,4.4,z*1.42),1.6,.34,(90,math.degrees(a),0)),ball((x*1.42,4.4,z*1.42),.7)],0),(70,226,214),"glow",cell=.26)
     s.add("root","logs",union([limb((math.sin(a)*4.6,.9,math.cos(a)*4.6),(-math.sin(a)*2.,2.6,-math.cos(a)*2.),.95,.8) for a in ang(4,.2)],.05),(96,58,44),"wood",cell=.35);s.add("root","coals",ball((0,.5,0),(5.4,1.1,5.4)),(255,150,66),"glow",cell=.4)
+
+@thing
+def barque(s):   # the boat the sun crosses the sky in: a crescent of bound reeds, its ends curled into flowers. The prow is at -Z
+    s.big=60;Z=[i*3.1 for i in range(-7,8)];rise=lambda z:.0165*z*z+.0000022*z**4*abs(z)/9
+    W=[4.3*max(.13,math.cos(z/23.5*math.pi/2))**.8 for z in Z]
+    hull=cut(curve([(0,rise(z),z) for z in Z],W),curve([(0,rise(z)+2.7,z) for z in Z[2:-2]],[w*.93 for w in W[2:-2]]),.3)
+    s.add("root","hull",hull,(238,188,84),"wood",cell=.42,to=(196,122,52),fade=.6)
+    s.add("root","bands",union([curve([(math.sin(a)*w,rise(z)-math.cos(a)*w,z) for a in [-1.75+.35*k for k in range(11)]],[.34]*11) for z,w in list(zip(Z,W))[1:-1:2]],0),(38,96,168),"gloss",cell=.26)
+    s.add("root","deck",ball((0,1.0,0),(3.1,.7,11.)),(150,96,58),"wood",cell=.4)
+    s.add("root","ends",union([curve([(0,rise(21.5)-.2,q*21.3),(0,rise(21.5)+3.2,q*23.4),(0,rise(21.5)+6.4,q*23.0),(0,rise(21.5)+8.2,q*20.8)],[.75,.68,.62,.8]) for q in(-1,1)],.1),(66,164,118),"gloss",cell=.26)
+    s.add("root","flowers",union([ball((math.sin(a)*1.25,rise(21.5)+8.5+math.cos(a)*1.0-abs(math.sin(a))*.2,q*(19.4-.3*math.cos(a))),(.62,.62,1.7)) for q in(-1,1) for a in ang(6)],.35),(250,214,116),"hair",cell=.22,to=(236,120,70),fade=.6)
+
+@thing
+def nimbus(s):   # the somersault cloud, as it is painted in old scrolls: a soft flat top to stand on and curls all round
+    s.big=60;R=random.Random(4)
+    puffs=[ball((0,-5.5,0),(17.,6.5,17.))]+[ball((math.sin(a)*15.5,-5.6+R.uniform(-1.,1.),math.cos(a)*15.5),(R.uniform(7.2,8.8),R.uniform(5.6,6.8),R.uniform(7.2,8.8))) for a in ang(9)]+[ball((math.sin(a)*8.5,-11.5,math.cos(a)*8.5),(8.2,5.6,8.2)) for a in ang(5,.3)]+[ball((0,-15.,0),(6.,4.,6.))]
+    s.add("root","cloud",both(union(puffs,1.6),half((0,1,0),0),1.6),(250,250,255),"skin",cell=.7,to=(150,176,232),fade=1.)
+    def curl(a,k,m):
+        c=(math.sin(a)*19.8,-6.2,math.cos(a)*19.8);q=[]
+        for i in range(12):
+            b=i*.62*m;r=(5.4-.42*i)*k;w=2.2+.16*i;q.append((c[0]+math.sin(a)*w+math.cos(a)*math.sin(b)*r,c[1]+math.cos(b)*r*.9,c[2]+math.cos(a)*w-math.sin(a)*math.sin(b)*r))
+        return curve(q,[(1.5-.07*i)*k for i in range(12)])
+    s.add("root","curls",union([curl(a,R.uniform(.85,1.05),1 if i%2 else -1) for i,a in enumerate(ang(9,.35))],.2),(255,252,246),"skin",cell=.5,to=(176,200,244),fade=.7)
 
 THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"roots":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
 DETAIL={"ceiba":.3,"roots":.35,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}

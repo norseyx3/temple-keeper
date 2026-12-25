@@ -319,3 +319,12 @@ func heights() -> void:   # clouds, rainbows, the wind, and blows from above
 		b.global_position += Vector3(0.5, 0, 0); a.global_position += Vector3(-3, 0, 0); await ticks(110)
 		ok("a friend walks up it: %.1f m, a foe can't: %.1f m" % [b.global_position.y, foe.global_position.y], b.global_position.y > 2.8 and foe.global_position.y < 1.0)
 	ok("found a ledge to try", done); m.queue_free(); await ticks(2); OS.set_environment("ON_MAP", "")
+	# and level, across the raised altar: over the steps, never inside them
+	OS.set_environment("ON_MAP", "court"); m = await stage([["heimdall", 0], ["zeus", 1]]); a = m.fighters[0]; a.global_position = m.arena.points[0] + Vector3(0, 0.1, 9.0); await ticks(20)
+	a.vars["bridge_to"] = m.arena.floor_at(m.arena.points[0] + Vector3(0, 1.0, -9.0)); await tap(a, "shift"); await ticks(2); var sunk := 0
+	if m.steps:
+		for i in 19: var p: Vector3 = m.steps[0].global_position.lerp(m.steps[0].to, (i + 0.5) / 19.0); if m.steps[0].top(p) < m.arena.floor_at(p + Vector3.UP * 3.0).y: sunk += 1
+	var far := (a.global_position - m.arena.points[0]).z; a.cmd.yaw = 0.0; a.cmd.move = Vector2(0, 1); var high := 0.0
+	for i in 200: await ticks(1); high = maxf(high, a.global_position.y - m.arena.points[0].y)
+	ok("a level bridge clears the altar's steps: %d of 19 places sunk, walked from %.0f to %.0f m, %.1f m over it" % [sunk, far, (a.global_position - m.arena.points[0]).z, high], m.steps.size() == 1 and sunk == 0 and (a.global_position - m.arena.points[0]).z < -6.0)
+	m.queue_free(); await ticks(2); OS.set_environment("ON_MAP", "")

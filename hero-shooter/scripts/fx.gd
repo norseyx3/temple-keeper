@@ -263,6 +263,14 @@ static func _ripple(f: Fighter, at: Vector3, r: float) -> void:
 	mi.mesh = k; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var s := ShaderMaterial.new(); s.shader = _shader("ripple", RIPPLE); s.set_shader_parameter("col", f.d.color.lerp(Look.foe(), 0.6) if is_foe(f) else f.d.color.lerp(Color.WHITE, 0.15)); mi.material_override = s
 	put(f.match_, mi, at + Vector3.UP * 0.8); mi.scale = Vector3(0.8, 0.8, 0.8)
 	var tw := mi.create_tween().set_parallel(); tw.tween_property(mi, "scale", Vector3(r, 2.2, r), 0.65).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_method(func(v): s.set_shader_parameter("left", v), 1.0, 0.0, 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC); tw.chain().tween_callback(mi.queue_free)
+static func whirl(f: Fighter, kind: String, secs: float) -> void:
+	if Net.tell("whirl", [f, kind, secs]): _whirl(f, kind, secs)
+static func _whirl(f: Fighter, kind: String, secs: float) -> void:
+	if not off: Whirl.round_(f, kind, secs)
+static func barque(f: Fighter, secs: float) -> void:
+	if Net.tell("barque", [f, secs]): _barque(f, secs)
+static func _barque(f: Fighter, secs: float) -> void:
+	if not off: Barque.board(f, secs)
 static func _wave(f: Fighter, at: Vector3, r: float, kind := "dome", h := 0.0) -> void:   # a pulse that swells to exactly the space it reached
 	if off: return
 	var eye := f.get_viewport().get_camera_3d(); if r > 5.6 and eye and eye.global_position.distance_to(at) < r and kind == "dome": _ripple(f, at, r); return   # a dome round your own eyes is only a tint over everything

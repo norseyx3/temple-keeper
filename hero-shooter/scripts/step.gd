@@ -2,7 +2,16 @@ class_name Step
 extends Node3D
 ## Something in the air that holds one team up: Sun Wukong's cloud, Heimdall's rainbow, Quetzalcoatl's pillar of wind.
 ## It is not a body: Fighter._move asks it where the floor is, so foes fall through and you can jump up into it from below.
-const RAINBOW := [Color(0.95, 0.35, 0.35), Color(1, 0.62, 0.3), Color(1, 0.88, 0.4), Color(0.45, 0.85, 0.5), Color(0.4, 0.65, 1), Color(0.7, 0.45, 0.95)]
+const BIFROST := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 red : source_color; uniform float foe = 0.0; uniform float long = 10.0; uniform float out_to = 0.0; uniform float left = 1.0; varying float away;
+vec3 band(float x){ x = clamp(x, 0.0, 0.999) * 6.0; vec3 c[6] = vec3[](vec3(0.88, 0.09, 0.10), vec3(1.0, 0.33, 0.06), vec3(1.0, 0.74, 0.12), vec3(0.14, 0.68, 0.24), vec3(0.10, 0.36, 1.0), vec3(0.42, 0.16, 0.90));
+ int i = int(floor(x)); float f = smoothstep(0.72, 1.0, fract(x)); return mix(c[i], c[min(i + 1, 5)], f); }
+void vertex(){ away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz); }
+void fragment(){ float x = UV.x, y = UV.y; vec3 c = band(x); float rim = smoothstep(0.045, 0.0, min(x, 1.0 - x));
+ float glint = pow(max(0.0, sin(y * 1.3 - TIME * 4.5 + sin(x * 9.0) * 0.7)), 14.0) * 0.45; float fine = 0.5 + 0.5 * sin(x * 113.0 + sin(y * 2.0 + TIME) * 0.8); vec2 cell = floor(vec2(x * 16.0, y * 5.0)); float star = fract(sin(dot(cell, vec2(12.99, 78.23))) * 43758.5);
+ float d = length(fract(vec2(x * 16.0, y * 5.0)) - 0.5); star = step(0.93, star) * smoothstep(0.32, 0.05, d) * max(0.0, sin(TIME * 5.0 + star * 90.0));
+ c = mix(c, red.rgb, foe); ALBEDO = mix(c * (0.86 + 0.16 * fine), vec3(1.0, 0.98, 0.9), clamp(glint + rim * 0.85 + star, 0.0, 1.0));
+ float head = smoothstep(out_to, out_to - 1.0, y); ALPHA = head * left * mix(0.66, 0.95, clamp(rim + star, 0.0, 1.0)) * mix(0.35, 1.0, smoothstep(1.2, 5.0, away)) * smoothstep(0.0, 0.5, y) * smoothstep(0.0, 0.5, long - y); }"
 const WIDE := 1.7                # half the width of the bridge
 var match_: Match
 var owner_: Fighter
@@ -13,6 +22,7 @@ var to := Vector3.ZERO           # bridge: the far end
 var r := 2.4                     # cloud and wind: how wide
 var h := 8.0                     # wind: how tall
 var link := RID()                # bridge: the way over, for the bots
+var arch := 0.0                  # bridge: how far its middle stands above a straight line
 var spin: Node3D
 
 static func make(f: Fighter, what: String, at: Vector3, end := Vector3.ZERO) -> Step:
@@ -23,7 +33,12 @@ static func make(f: Fighter, what: String, at: Vector3, end := Vector3.ZERO) -> 
 func setup(f: Fighter, what: String, at: Vector3, end: Vector3) -> void:
 	match_ = f.match_; owner_ = f; team = f.team; kind = what; position = at; to = end
 	match_.steps.append(self)
-	if kind == "bridge": life = 8.0
+	if kind == "bridge":
+		life = 8.0; arch = 1.1 * clampf(1.0 - absf(to.y - at.y) / 2.5, 0.0, 1.0) * clampf(((to - at) * Vector3(1, 0, 1)).length() / 14.0, 0.3, 1.0)
+		if absf(to.y - at.y) < 1.4: for i in range(2, 19):   # over whatever stands a step or two high in the way, never through it
+			var k := i / 20.0; var under := match_.arena.floor_at(at.lerp(to, k) + Vector3.UP * (maxf(at.y, to.y) - lerpf(at.y, to.y, k) + 2.2)).y
+			if under < maxf(at.y, to.y) + 1.9: arch = maxf(arch, (under + 0.3 - lerpf(at.y, to.y, clampf(k / 0.72, 0.0, 1.0))) / sin(PI * k))
+		arch = minf(arch, ((to - at) * Vector3(1, 0, 1)).length() * 0.2)   # never too steep to walk
 	if not Fx.off: _look()
 	if kind == "bridge" and not match_.remote and match_.arena.nav_map.is_valid():
 		link = NavigationServer3D.link_create(); NavigationServer3D.link_set_map(link, match_.arena.nav_map); NavigationServer3D.link_set_bidirectional(link, true)
@@ -39,11 +54,11 @@ func gone() -> void:
 
 func _physics_process(dt: float) -> void:
 	life -= dt
-	if spin: spin.rotation.y += dt * 4.0
+	if spin: spin.rotation.y += dt * (4.0 if kind == "wind" else 0.12)
 	if life <= 0.0 or not is_instance_valid(owner_): gone()
 
 func rise(k: float) -> float:   # the bridge climbs first and runs level over the ledge
-	return lerpf(global_position.y, to.y, clampf(k / 0.72, 0.0, 1.0)) + 0.06
+	return lerpf(global_position.y, to.y, clampf(k / 0.72, 0.0, 1.0)) + 0.06 + arch * sin(PI * clampf(k, 0.0, 1.0))
 
 func top(p: Vector3) -> float:   # the floor under a point, or -INF
 	if kind == "wind": return -INF
@@ -63,30 +78,42 @@ func _look() -> void:
 	var foe := match_.me != null and team != match_.me.team
 	match kind:
 		"cloud":
-			for i in 13:   # a flat bright top, shaded blocks under it, curls at the rim
-				var a := i * TAU / 6.0; var q := [0.0, r * 0.66, r * 0.5][mini((i + 5) / 6, 2)] as float; var low := i > 6
-				var c := Color(0.8, 0.86, 0.97) if not low else Color(0.56, 0.65, 0.84)
-				if i % 2 and not low: c = Color(0.71, 0.79, 0.93)
-				if foe: c = c.lerp(Color(1.0, 0.45, 0.4), 0.45)
-				var size := Vector3(1.7, 0.34, 1.7) if i == 0 else (Vector3(1.5, 0.4 + 0.12 * (i % 3), 1.35) if not low else Vector3(1.25, 0.5 + 0.16 * (i % 2), 1.1))
-				var b := Fx.block(size, c, Vector3(cos(a + (0.4 if low else 0.0)) * q, -0.22 - (0.38 if low else 0.0), sin(a + (0.4 if low else 0.0)) * q)); b.rotation.y = -a; add_child(b)
+			var puff := Art.prop("nimbus")
+			if puff:
+				var box := AABB(); for x: MeshInstance3D in puff.find_children("*", "MeshInstance3D", true, false): box = box.merge(x.transform * x.get_aabb())
+				add_child(puff); puff.scale = Vector3.ONE * 0.02; create_tween().tween_property(puff, "scale", Vector3.ONE * r * 2.15 / maxf(box.size.x, 0.1), 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); spin = puff
+				for x: MeshInstance3D in puff.find_children("*", "MeshInstance3D", true, false): x.material_override = _soft(foe)
 		"bridge":
 			var way := to - global_position; var flat := Vector3(way.x, 0, way.z); var n := maxi(4, int(flat.length() / 0.9)); var side := flat.normalized().cross(Vector3.UP)
-			var turn := Basis.looking_at(flat.normalized())
-			for i in n:
-				var a := flat * (i / float(n)) + Vector3.UP * (rise(i / float(n)) - global_position.y); var b := flat * ((i + 1.0) / n) + Vector3.UP * (rise((i + 1.0) / n) - global_position.y)
-				for j in 6:
-					var w := WIDE * 2.0 / 6.0
-					var m := MeshInstance3D.new(); var box := BoxMesh.new(); box.size = Vector3(w, 0.07, a.distance_to(b) + 0.03); m.mesh = box
-					m.material_override = _glass(RAINBOW[j].lerp(Look.foe(), 0.55) if foe else RAINBOW[j], 0.5 if foe else 0.72); add_child(m)
-					m.basis = Basis.looking_at((b - a).normalized()); m.position = (a + b) * 0.5 + side * (-WIDE + w * (j + 0.5)) + Vector3.DOWN * 0.05
+			var turn := Basis.looking_at(flat.normalized()); n = maxi(16, int(flat.length() * 2.0)); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			for i in n + 1:
+				var k := i / float(n); var on := flat * k + Vector3.UP * (rise(k) - global_position.y - 0.02)
+				for s in [0.0, 1.0]: st.set_uv(Vector2(s, k * flat.length())); st.add_vertex(on + side * WIDE * (s * 2.0 - 1.0))
+			for i in n: for q in [0, 1, 2, 1, 3, 2]: st.add_index(i * 2 + q)
+			var ribbon := MeshInstance3D.new(); ribbon.mesh = st.commit(); ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(ribbon)
+			var light := ShaderMaterial.new(); light.shader = Fx._shader("bifrost", BIFROST); light.set_shader_parameter("foe", 0.6 if foe else 0.0); light.set_shader_parameter("red", Look.foe()); light.set_shader_parameter("long", flat.length()); ribbon.material_override = light
+			create_tween().tween_method(func(v): light.set_shader_parameter("out_to", v), 0.0, flat.length() + 1.0, 0.35)
+			var end := create_tween(); end.tween_interval(maxf(life - 1.2, 0.1)); end.tween_method(func(v): light.set_shader_parameter("left", v), 1.0, 0.0, 1.15)   # it pales before it goes, so nobody is dropped without a warning
 			for s in [-1, 1]:
 				var post := Fx.block(Vector3(0.12, 0.5, 0.12), Color(1, 0.95, 0.8), side * WIDE * s + Vector3.UP * 0.2, true); post.basis = turn; add_child(post)
 		"wind":
 			Fx.volume(self, owner_, "column", r, h)
 			spin = Node3D.new(); add_child(spin)
-			for i in 14:
-				var a := i * 1.9; var b := Fx.block(Vector3(0.1, 0.08, 1.1), Color(0.75, 1, 0.92), Vector3(cos(a) * r * 0.8, 0.4 + i * h / 15.0, sin(a) * r * 0.8), true); b.rotation.y = -a; spin.add_child(b)
+			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 0   # long strokes of wind, thin at both ends, climbing as they go round
+			for i in 16:
+				var a := i * 2.4; var y := 0.3 + i * (h - 0.8) / 16.0; var wide := r * (0.55 + 0.4 * fposmod(i * 0.618, 1.0)); var span := 1.3 + 0.9 * fposmod(i * 0.37, 1.0)
+				for q in 17:
+					var u := q / 16.0; var on := Vector3(cos(a + u * span), 0, -sin(a + u * span)) * wide + Vector3.UP * (y + u * 0.75); var fat := 0.075 * sin(PI * u)
+					st.add_vertex(on + Vector3.UP * fat); st.add_vertex(on - Vector3.UP * fat)
+				for q in 16: for v in [0, 1, 2, 1, 3, 2]: st.add_index(n + q * 2 + v)
+				n += 34
+			var strokes := MeshInstance3D.new(); strokes.mesh = st.commit(); strokes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := Fx.glow(Color(0.80, 1.0, 0.94), 0.8).duplicate() as StandardMaterial3D; m.cull_mode = BaseMaterial3D.CULL_DISABLED; strokes.material_override = m; spin.add_child(strokes)
 
-static func _glass(c: Color, a: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new(); m.albedo_color = Color(c, a); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode = BaseMaterial3D.CULL_DISABLED; return m
+const CLOUD := "shader_type spatial; render_mode unshaded, shadows_disabled;
+uniform vec4 rim : source_color; uniform float foe = 0.0; varying vec3 n; varying vec3 at;
+void vertex(){ n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment(){ vec3 m = normalize(n); float light = m.y * 0.62 + dot(m, normalize(vec3(0.5, 0.2, 0.6))) * 0.3; light += 0.05 * sin(at.x * 5.0 + TIME) * sin(at.z * 5.0);
+ vec3 c = mix(vec3(0.36, 0.48, 0.78), vec3(0.68, 0.79, 0.97), smoothstep(-0.62, -0.05, light)); c = mix(c, vec3(1.0, 0.985, 0.95), smoothstep(-0.02, 0.34, light)); float edge = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 2.2);
+ ALBEDO = mix(c + edge * 0.12 * (1.0 - foe), rim.rgb, edge * foe * 0.9); }"   # lit from above in three soft steps, as in a painted scroll. Whose it is shows at the rim
+static func _soft(foe: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("nimbus", CLOUD); m.set_shader_parameter("foe", 1.0 if foe else 0.0); m.set_shader_parameter("rim", Look.foe()); return m

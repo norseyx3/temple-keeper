@@ -539,7 +539,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			m.add_child(o); o.setup(f, t); Net.track(o, "owl", [f, t, 100.0, "owl"]); Sfx.at(m, "owl", f.global_position, -2)
 		["ah_puch", "shift"]:
 			f.give("guard", 1.2, 0.85); f.give("haste", 1.2, 0.45); f.drop("root"); f.drop("slow"); f.vars["dance"] = 1.2
-			Sfx.at(m, "bells", f.global_position)
+			Fx.whirl(f, "bones", 1.2); Sfx.at(m, "bells", f.global_position)
 		["ah_puch", "e"]:
 			var n := 0
 			for t in m.foes(f.team):
