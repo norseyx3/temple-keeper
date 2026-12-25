@@ -217,9 +217,10 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "atalanta_shift", "medusa_shift", "siren_shift", "hyacinthus_shift", "patroclus_shift", "ne_zha_shift", "loki_shift", "horus_shift"],
 	"leap": ["hun_batz_shift", "camazotz_shift", "chang_e_shift", "hou_yi_shift", "freya_shift", "arachne_shift", "sun_wukong_shift", "thor_shift"],
 	"swirl": ["hades_shift", "ah_puch_shift", "xochipilli_shift", "set_shift"],
-	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "xochipilli_alt", "charon_alt", "quetzalcoatl_alt", "hou_yi_alt", "chang_e_e", "horus_e", "polyphemus_e"],
-	"raise": ["pythia_shift", "hephaestus_shift", "khepri_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "zeus_e", "poseidon_e", "persephone_e", "hades_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "charon_e", "chang_e_alt", "ah_puch_e", "medusa_alt"],
-	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"]}
+	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "charon_alt", "quetzalcoatl_alt", "polyphemus_e"],
+	"raise": ["pythia_shift", "hephaestus_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "poseidon_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "chang_e_alt", "medusa_alt"],
+	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"],
+	"call": ["zeus_e"], "lift": ["persephone_e", "hades_e", "charon_e"], "reap": ["ah_puch_e"], "veil": ["horus_e", "hou_yi_alt", "khepri_shift"], "drink": ["chang_e_e"], "sing": ["xochipilli_alt"], "cup": ["hun_batz_alt"], "roll": ["khepri_e"], "toss": ["xochipilli_e"], "toss_right": ["atalanta_e"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
 const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
 const POSES := {
@@ -233,7 +234,19 @@ const POSES := {
 	"offer": [[0, 0, 0, 0, 0, 0, 0], [0.18, -14, 10, -14, 10, -6, 8], [0.45, 74, -10, 82, -14, 9, -4], [0.68, 66, -4, 74, -8, 7, -3], [1, 0, 0, 0, 0, 0, 0]],
 	"raise": [[0, 0, 0, 0, 0, 0, 0], [0.2, 22, 14, 22, 14, 18, 0], [0.48, 142, 22, 142, 22, -12, 0], [0.7, 128, 26, 128, 26, -9, 0], [1, 0, 0, 0, 0, 0, 0]],
 	"slam": [[0, 0, 0, 0, 0, 0, 0], [0.26, 152, 6, 140, 6, -14, 0], [0.44, 34, 0, 34, 0, 30, 0], [0.68, 30, 4, 30, 4, 25, 0], [1, 0, 0, 0, 0, 0, 0]],
-	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]]}
+	"sweep": [[0, 0, 0, 0, 0, 0, 0], [0.24, 62, 52, 14, 8, 2, -34], [0.48, 78, -34, 20, 14, 8, 38], [0.68, 62, -40, 16, 12, 6, 32], [1, 0, 0, 0, 0, 0, 0]],
+	# these also say how far each elbow folds, right and left
+	"call": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.28, 172, 4, -26, 34, -20, -14, 0.1, 0.7], [0.42, 174, 4, -28, 36, -22, -16, 0.05, 0.7], [0.56, 72, -6, -34, 24, 22, 20, 0.1, 0.9], [0.78, 64, -4, -28, 22, 18, 16, 0.2, 0.9], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"lift": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.24, 34, 16, 34, 18, 40, 0, 0.15, 0.15], [0.52, 96, 30, 100, 34, -16, 0, 0.75, 0.75], [0.74, 90, 34, 94, 38, -14, 0, 0.65, 0.65], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"reap": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.24, 86, 26, 92, 30, 20, 0, 0.0, 0.0], [0.48, 6, 34, 4, 38, -18, 0, 2.0, 2.1], [0.74, 6, 32, 4, 36, -15, 0, 1.9, 2.0], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"veil": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.24, 58, -34, 58, -36, 24, 0, 1.6, 1.7], [0.46, 58, 86, 58, 88, -16, 0, 0.1, 0.1], [0.74, 48, 80, 48, 82, -13, 0, 0.2, 0.2], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"drink": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.22, 10, 14, 60, -8, 6, 0, 0.8, 1.2], [0.42, 8, 18, 92, -16, -16, 0, 0.8, 2.15], [0.76, 8, 18, 98, -16, -20, 0, 0.8, 2.15], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"sing": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.22, 26, -20, 30, -26, 12, -10, 1.6, 1.9], [0.48, 30, -18, 78, 62, -14, 16, 1.9, 0.2], [0.78, 30, -18, 70, 74, -12, 20, 1.9, 0.25], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"cup": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.18, 64, -4, 64, -4, -20, 0, 1.6, 1.6], [0.38, 88, -14, 88, -14, 20, 0, 2.0, 2.0], [0.78, 84, -13, 84, -13, 17, 0, 2.0, 2.0], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"roll": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.22, -34, 14, -34, 14, 34, 0, 0.9, 0.9], [0.44, 74, 4, 78, 4, 26, 0, 0.05, 0.05], [0.7, 82, 8, 86, 8, 14, 0, 0.1, 0.1], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"toss": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.24, 14, 12, -56, 12, 14, -22, 0.9, 0.3], [0.46, -8, 16, 96, 2, -4, 20, 0.7, 0.15], [0.7, -6, 14, 112, 2, -7, 22, 0.7, 0.3], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]],
+	"toss_right": [[0, 0, 0, 0, 0, 0, 0, 0.6, 0.6], [0.24, -56, 12, 14, 12, 14, 22, 0.3, 0.9], [0.46, 96, 2, -8, 16, -4, -20, 0.15, 0.7], [0.7, 112, 2, -6, 14, -7, -22, 0.3, 0.7], [1, 0, 0, 0, 0, 0, 0, 0.6, 0.6]]}
+var gest_fold: Array[float] = [0.6, 0.6]
 var gest := ""; var gest_t := 0.0; var gest_long := 1.0; var gest_now: Array[float] = [0, 0, 0, 0, 0, 0]
 var come := 1.0; var twist := 0.0; var low := 0.0; var lowered := false; var flip := 0.0; var flipped := false
 var staff := 0.0                       # how far a staff reaches above the hand; 0 for anything else
@@ -244,7 +257,7 @@ func gesture(hero: String, slot: String) -> void:
 	if slot == "fling": attack(0.75, "cast:leap", 0.3); return   # and a somersault, see attack
 	if hero == "atalanta" and slot == "alt": attack(0.4, "attack", 0.1); return   # five arrows, off the same string
 	if slot == "kick": attack(0.55, "cast:leap", 0.3); return
-	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7}.get(g, 0.8), "cast:" + g, 0.3); return
+	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7, "toss": 0.6, "toss_right": 0.6, "roll": 0.65, "call": 0.9, "drink": 1.0}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
 func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
@@ -257,6 +270,7 @@ func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and
 			while i < ks.size() - 2 and gest_t > ks[i + 1][0]: i += 1
 			var u := smoothstep(float(ks[i][0]), float(ks[i + 1][0]), gest_t)
 			for j in 6: goal[j] = lerpf(ks[i][j + 1], ks[i + 1][j + 1], u)
+			if ks[0].size() > 7: for j in 2: gest_fold[j] = lerpf(ks[i][j + 7], ks[i + 1][j + 7], u)
 	pour = maxf(0.0, pour - dt); poured = lerpf(poured, 1.0 if pour > 0.0 else 0.0, 1.0 - exp(-dt * 8.0))
 	if poured > 0.01 and gest == "": var s := sin(Time.get_ticks_msec() * 0.0032); goal = [(78 + 5 * s) * poured, -8 * poured, (58 - 7 * s) * poured, 16 * poured, 5 * poured, -6 * poured]
 	var k := 1.0 - exp(-dt * 24.0); var any := 0.0
@@ -443,6 +457,7 @@ func _elbows(dt: float, stride: float, asleep: bool) -> void:   # folded at rest
 		if e.straps: want = minf(want, 0.75)
 		want = lerpf(want, 1.25, busy); want = lerpf(want, 0.45, poured)
 		if hit >= 0.0 and (i == 0 or gest != "" or blow_both): want = hit
+		if gest and POSES[gest][0].size() > 7: want = gest_fold[i]
 		want = lerpf(want, 0.0 if e.held else 2.0, draw) if draw > 0.02 else want
 		if i == 1: want = lerpf(want, 0.15, guard)
 		if asleep: want = 0.25

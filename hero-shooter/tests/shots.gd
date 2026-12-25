@@ -425,6 +425,7 @@ func acts(who: Array, out: String, n: int) -> void:
 			o.global_position = Vector3(7, 0.1, 9); o.velocity = Vector3.ZERO; o.cmd.yaw = PI * 0.5; o.cmd.pitch = 0.0; o.cmd.move = Vector2.ZERO; o.reset_physics_interpolation(); c.position = o.global_position + Vector3(-3, 2, 0); await run(0.45, "")
 			if what == "attack": o.body.attack(0.5, "attack", 0.13)
 			if what == "cast": o.body.gesture(h, "e")
+			if what.begins_with("do_"): o.body.gesture(h, what.trim_prefix("do_"))
 			if what == "air": o.velocity.y = 8.0
 			if what == "melee": o.body.attack(0.45, "melee", 0.12)
 			if what == "ult": o.body.attack(0.9, "ult")
@@ -441,6 +442,7 @@ func acts(who: Array, out: String, n: int) -> void:
 					if what == "hold": o.draw = 1.0; o.vars["blocking"] = true
 					await get_tree().process_frame
 				var at: Vector3 = o.get_global_transform_interpolated().origin; c.look_at_from_position(at + (o.facing().rotated(Vector3.UP, -0.75) * 4.7 + Vector3(0, 1.5, 0)) * o.d.h / 1.8, at + Vector3(0, o.d.h * 0.52, 0))
+				if i < 0 or (i == 0 and what.begins_with("do_")): await get_tree().process_frame
 				if i < 0: continue
 				await RenderingServer.frame_post_draw
 				var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var tall := im.get_height(); im = im.get_region(Rect2i((im.get_width() - tall * 8 / 9) / 2, 0, tall * 8 / 9, tall)); im.resize(230, 260, Image.INTERPOLATE_LANCZOS); strip.blit_rect(im, Rect2i(0, 0, 230, 260), Vector2i(i * 230, row * 260))

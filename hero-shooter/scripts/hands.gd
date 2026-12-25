@@ -165,6 +165,8 @@ func raise() -> void:   # come up from below: after choosing a hero, and after c
 	body.x[0] = -0.7; body.v[0] = 0.0; still = 0.0; move = ""; left_shown = 0.0
 
 func act(kind: String, long: float, hit_at: float) -> void:
+	const LIKE := {"call": "raise", "lift": "raise", "reap": "raise", "veil": "offer", "drink": "offer", "sing": "offer", "cup": "cast", "roll": "cast", "toss": "cast", "toss_right": "cast"}   # what others see, done with the hands I see
+	if kind.begins_with("cast:"): var g := kind.trim_prefix("cast:"); kind = "cast:" + String(LIKE.get(g, g))
 	var now: String = kind.trim_prefix("cast:") if kind.begins_with("cast:") else {"attack": PRIMARY[f.d.model], "cast": "cast", "ult": "ult", "melee": JAB.get(f.d.model, "sweep")}[kind]
 	move = now; move_t = 0.0; still = 0.0; secs = maxf(long, 0.16); land_at = clampf(hit_at / secs, 0.1, 0.6)
 	body.v[1] -= 0.5 if kind == "attack" else 0.9

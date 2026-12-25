@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.77.0 (2026-12-25 03:14 UTC): Speaking With Hands
+- Thirteen abilities have a gesture of their own instead of the same raised arms. You can tell across the altar what is coming.
+- Zeus reaches up and throws the Thundercloud down. Persephone, Hades and Charon stoop and lift theirs out of the ground. Ah Puch reaches out and pulls the Harvest in.
+- Horus, Hou Yi and Khepri fold their arms and throw them open. Chang'e lifts the cup and drinks, Hun Batz howls through both hands, Xochipilli sings with a hand on the heart.
+- Atalanta tosses the apple underhand, Xochipilli the spores, and Khepri pushes the sun along the ground with both arms.
+
 ## v0.76.0 (2026-12-25 03:08 UTC): Hands Out
 - In a slide your own hands lean into it, with the free hand out for balance. They draw in when you crouch, and stop bobbing as if you were still walking.
 - The name of what felled you can be read whatever burns behind it.
