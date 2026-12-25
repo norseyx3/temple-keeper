@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.94.0 (2026-12-25 08:55 UTC): Things with a shape
+- Thrown things have a shape you can name. Thor's hammer is a hammer with bands, a wrapped grip and a strap. Set's coffin is a painted mummy case. Souls have a small face and a tail, rot drips, ink trails drops, and an omen has a ring round it. The Open Hand has real fingers, Calliope's ships have curved hulls and striped sails, the web flies as a net, and Baba Yaga's skull looks up at you with flames behind it.
+- What is set on the ground, too: Hephaestus' turret stands on bent legs with a barrel and pipes, molten rock is a dark crag with lava running down it, the forest from the comb is fir trees, Geb's hill is turf over rock, and Arachne's tapestry is announced by bobbins of thread.
+- Asag is built of broken boulders instead of cushions.
+
 ## v0.93.0 (2026-12-25 08:45 UTC): Whose is that?
 - Every patch of ground and every wide ultimate now has a crisp outline in its side's colour, toothed for foes, so you can tell whose it is whatever it is painted like.
 - Beams have a hot core and a coloured edge. Splashes look like splashes, with drops flying off, instead of starfish.

@@ -414,7 +414,7 @@ def go(src,dst):
     old=[(V,[(list(f),u) for f,u in F]) for _,_,V,F,_ in boxes];im=sheet([(pt,V,F) for _,_,V,F,pt in boxes],im,body)
     for (n,o,V,F,pt),was in zip(boxes,old):
         box=was;tris.append(np.array([[V[f[0]],V[f[m]],V[f[m+1]]] for f,_ in F for m in range(1,len(f)-1)])+o);S=firm(V,F,paint.FIRMS[pt.kind],pt.kind=="cloth");lo,hi=np.min(V,0),np.max(V,0);big=(hi-lo).max()
-        many=LEVELS+1 if pt.kind in("cloth","hair") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
+        many=LEVELS+1 if pt.kind in("cloth","hair","stone") and big>.4 and len(F)<=10 else LEVELS if big>.3 else 2
         for _ in range(many):V,F,S=smooth(V,F,S)
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))

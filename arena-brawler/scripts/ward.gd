@@ -36,7 +36,7 @@ static func _sign(who: String) -> Node3D:
 	for i in SIGN_N:
 		var l: Array = SIGNS[who]; var s: float = l[1] * 1.6; var c: Color = l[2]; var one: Node3D
 		match l[0]:
-			"rock": one = Fx.block(Vector3(s * 0.85, s * 0.7, s * 0.75), c); one.rotation = Vector3(i, i * 1.7, i * 0.6)
+			"rock": one = Fx.chip(Vector3(s, s * 0.8, s * 0.9), c, Vector3.ZERO, i); one.rotation = Vector3(i, i * 1.7, i * 0.6)
 			"ball", "bean": one = Fx.ball(Vector3(s, s * (1.0 if l[0] == "ball" else 0.6), s), c, Vector3.ZERO, l[0] == "ball")
 			"coin": one = Fx.disc_of(s * 0.8, 0.07, c)
 			"drop": one = Fx.drip(Vector3(s * 0.7, s * 0.7, s * 1.3), c)

@@ -149,12 +149,14 @@ static func cone(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> M
 	if not pebbles.has("cone"): var m := CylinderMesh.new(); m.top_radius = 0.06; m.bottom_radius = 0.5; m.height = 1.0; m.radial_segments = 16; m.rings = 1; pebbles["cone"] = m
 	var b := _solid(pebbles["cone"], c, at, lit); b.scale = size; return b
 static var pebbles := {}
-static func pebble(size: Vector3) -> Mesh:   # a block with every edge and corner rounded off
-	var k := (size * 200.0).round()
+static func made(size: Vector3, c: Color, at := Vector3.ZERO, lit := false) -> MeshInstance3D: return _solid(pebble(size, true), c, at, lit)   # sawn, cast or forged: flat sides, and only its edges broken
+static func pebble(size: Vector3, crisp := false) -> Mesh:   # a block with every edge and corner rounded off
+	var k: Variant = "made%s" % (size * 200.0).round() if crisp else (size * 200.0).round()
 	if not pebbles.has(k):
 		var h := size * 0.5; var thin := minf(h.x, minf(h.y, h.z)); var mid := h.x + h.y + h.z - thin - maxf(h.x, maxf(h.y, h.z)); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var r := (h * 0.85).min(Vector3.ONE * maxf(thin, mid * 0.6)); var inner := h - r   # a thin plate gets round corners too, not only soft edges
 		var most := maxf(h.x, maxf(h.y, h.z)); var plump := most < 0.55 and most < thin * 2.3   # small and about as long as wide: nearly a ball, not a box with soft corners
+		if crisp: r = Vector3.ONE * clampf(thin * 0.4, 0.012, 0.07); inner = h - r; plump = false
 		if plump: r = h * 0.92; inner = h - r
 		var cuts := [1.0, 0.75, 0.5, 0.25, 0.0] if plump and most > 0.09 else [1.0, 0.5, 0.0] if h.x + h.y + h.z > 0.35 else [1.0, 0.0]; var n := cuts.size() * 2 - 1
 		for f in 6:
@@ -326,27 +328,29 @@ static func shot(look: String) -> Node3D:
 			var dark := Color(0.12, 0.3, 0.34) if look == "scarab" else Color(0.22, 0.15, 0.27)
 			n.add_child(block(Vector3(0.34, 0.2, 0.4), dark)); n.add_child(block(Vector3(0.22, 0.24, 0.26), c, Vector3(0, 0.03, 0.04), true)); n.add_child(block(Vector3(0.22, 0.15, 0.16), dark.lightened(0.2), Vector3(0, 0, -0.26)))
 			for t in [-1, 1]: for z in 3: var l := block(Vector3(0.3, 0.05, 0.05), dark.lightened(0.15), Vector3(0.27 * t, -0.04, (z - 1) * 0.15)); l.rotation.z = -0.5 * t; l.rotation.y = (z - 1) * -0.4 * t; n.add_child(l)
-		"hammer":
-			n.add_child(block(Vector3(0.8, 0.42, 0.42), Color(0.56, 0.6, 0.68))); n.add_child(block(Vector3(0.86, 0.14, 0.46), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.12, 0.12, 0.66), Color(0.5, 0.34, 0.22), Vector3(0, 0, 0.5)))
+		"hammer":   # short in the handle, by an old mistake
+			n.add_child(made(Vector3(0.94, 0.46, 0.46), Color(0.56, 0.6, 0.7))); for s in [-1, 1]: n.add_child(made(Vector3(0.16, 0.56, 0.56), Color(0.68, 0.73, 0.84), Vector3(0.4 * s, 0, 0))); n.add_child(made(Vector3(0.06, 0.5, 0.5), Color(1, 0.8, 0.35), Vector3(0.25 * s, 0, 0), true))
+			n.add_child(cut("bolt", Vector3(0.2, 0.08, 0.36), c.lightened(0.4), Vector3(0, 0.24, 0))); n.add_child(limb([[0, 0, 0.2, 0.13, 0.13], [0, 0, 0.8, 0.12, 0.12]], Color(0.48, 0.3, 0.2))); for k in 3: n.add_child(ball(Vector3(0.17, 0.17, 0.08), Color(0.75, 0.55, 0.35), Vector3(0, 0, 0.38 + 0.15 * k), false))
+			n.add_child(ball(Vector3.ONE * 0.2, Color(1, 0.8, 0.35), Vector3(0, 0, 0.86), false)); n.add_child(limb([[0, 0, 0.9, 0.05, 0.05], [0.14, 0, 1.06, 0.05, 0.05], [0.02, 0, 1.24, 0.04, 0.04]], c, true))
 		"ring":
 			n.add_child(hoop(0.42, 0.14, c)); for k in 5: var a := TAU * k / 5.0; n.add_child(ball(Vector3.ONE * 0.18, c.lightened(0.4), Vector3(cos(a) * 0.42, 0, sin(a) * 0.42)))
 		"knife":
 			n.add_child(cut("blade", Vector3(0.13, 0.05, 0.46), Color(0.88, 0.95, 0.9), Vector3(0, 0, -0.18))); n.add_child(block(Vector3(0.2, 0.07, 0.07), c, Vector3(0, 0, 0.05), true)); n.add_child(block(Vector3(0.07, 0.07, 0.2), Color(0.3, 0.22, 0.2), Vector3(0, 0, 0.17)))
-		"coffin":
-			n.add_child(block(Vector3(0.62, 0.36, 0.9), Color(0.75, 0.3, 0.2), Vector3(0, 0, 0.1))); n.add_child(block(Vector3(0.46, 0.4, 1.3), Color(0.95, 0.75, 0.35), Vector3(0, 0.02, 0.05), true)); n.add_child(block(Vector3(0.34, 0.44, 0.34), Color(0.2, 0.35, 0.55), Vector3(0, 0.02, -0.42)))
-			for z in [0.1, 0.35]: n.add_child(block(Vector3(0.5, 0.43, 0.08), Color(0.2, 0.4, 0.6), Vector3(0, 0.02, z)))
+		"coffin":   # head first, arms crossed, and very well made
+			n.add_child(limb([[0, 0, -0.66, 0.3, 0.3], [0, 0, -0.46, 0.46, 0.42], [0, 0, -0.26, 0.42, 0.38], [0, 0, -0.08, 0.78, 0.44], [0, 0, 0.36, 0.62, 0.42], [0, 0, 0.72, 0.4, 0.36], [0, 0, 0.84, 0.46, 0.4]], Color(0.95, 0.72, 0.28), true)); n.add_child(ball(Vector3(0.27, 0.16, 0.32), Color(0.75, 0.46, 0.3), Vector3(0, 0.17, -0.46), false))
+			for s in [-1, 1]: n.add_child(limb([[0.2 * s, 0.1, -0.6, 0.1, 0.12], [0.24 * s, 0.12, -0.36, 0.12, 0.12], [0.17 * s, 0.2, -0.1, 0.1, 0.06]], Color(0.16, 0.35, 0.7))); n.add_child(limb([[0.26 * s, 0.2, 0.0, 0.1, 0.07], [-0.12 * s, 0.24, 0.14, 0.1, 0.07]], Color(0.75, 0.46, 0.3))); n.add_child(ball(Vector3(0.05, 0.04, 0.03), Color(0.1, 0.1, 0.15), Vector3(0.06 * s, 0.25, -0.5), false))
+			for k in 3: n.add_child(limb([[-0.25 + 0.04 * k, 0.16, 0.32 + 0.15 * k, 0.06, 0.05], [0, 0.22 - 0.01 * k, 0.32 + 0.15 * k, 0.07, 0.05], [0.25 - 0.04 * k, 0.16, 0.32 + 0.15 * k, 0.06, 0.05]], Color(0.75, 0.2, 0.16) if k % 2 else Color(0.16, 0.35, 0.7)))
 		"coin":
 			n.add_child(disc_of(0.19, 0.08, c)); n.add_child(disc_of(0.11, 0.11, c.darkened(0.3), Vector3.ZERO, false))
-		"web":
-			n.add_child(block(Vector3(0.28, 0.28, 0.28), c, Vector3.ZERO, true))
-			for i in 3: n.add_child(block(Vector3(0.05, 0.05, 0.24), c, Vector3(0.08 * (i % 2) - 0.04, 0, 0.26 + i * 0.2), true))
+		"web":   # a net still opening, and the thread it hangs on
+			var w := web(0.42); w.position.y = -0.05; n.add_child(w); n.add_child(ball(Vector3.ONE * 0.2, c)); n.add_child(limb([[0, 0, 0.1, 0.07, 0.07], [0.1, 0, 0.45, 0.05, 0.05], [-0.07, 0, 0.8, 0.04, 0.04], [0.03, 0, 1.1, 0.02, 0.02]], c, true))
 		"feather":
 			n.add_child(cut("feather", Vector3(0.26, 0.07, 0.8), c)); n.add_child(block(Vector3(0.04, 0.09, 0.8), c.lightened(0.45), Vector3(0, 0, 0.08), true))
 		"plume":
 			n.add_child(cut("feather", Vector3(0.24, 0.05, 1.1), c)); n.add_child(cut("petal", Vector3(0.36, 0.08, 0.4), c.darkened(0.15), Vector3(0, 0, -0.32))); n.add_child(ball(Vector3(0.17, 0.12, 0.19), Color(0.3, 0.45, 1), Vector3(0, 0.01, -0.34))); n.add_child(block(Vector3(0.04, 0.07, 1.1), c.lightened(0.6), Vector3(0, 0.01, 0.1), true))
 		"palm":   # an open hand of flame, held up
-			for i in 4: n.add_child(block(Vector3(0.17, 0.17, 0.55 + 0.12 * (1 if i in [1, 2] else 0)), c.lightened(0.35), Vector3(-0.33 + 0.22 * i, 0, -0.55), true))
-			n.add_child(block(Vector3(0.86, 0.2, 0.62), c, Vector3(0, 0, 0), true)); var th := block(Vector3(0.18, 0.18, 0.5), c.lightened(0.2), Vector3(0.58, 0, -0.1), true); th.rotation.y = -0.6; n.add_child(th); n.add_child(block(Vector3(0.6, 0.16, 0.7), Color(0.95, 0.3, 0.12), Vector3(0, 0, 0.55), true)); n.add_child(block(Vector3(0.24, 0.26, 0.24), Color(1, 1, 0.8), Vector3(0, 0.03, 0), true))
+			n.add_child(limb([[0, 0, 0.72, 0.5, 0.2], [0, 0, 0.35, 0.56, 0.22], [0, 0, 0.0, 0.86, 0.24], [0, 0, -0.26, 0.84, 0.2]], c, true)); for i in 4: var x := -0.31 + 0.205 * i; var far := 0.62 + 0.14 * (1 if i in [1, 2] else 0); n.add_child(limb([[x, 0, -0.24, 0.19, 0.18], [x * 1.12, 0.04, -0.24 - far * 0.55, 0.18, 0.17], [x * 1.2, 0, -0.24 - far, 0.11, 0.11]], c.lightened(0.3), true))
+			n.add_child(limb([[0.36, 0, 0.12, 0.22, 0.2], [0.6, 0.02, -0.08, 0.19, 0.18], [0.7, 0, -0.36, 0.11, 0.11]], c.lightened(0.2), true)); n.add_child(cut("star", Vector3(0.4, 0.1, 0.4), Color(1, 1, 0.8), Vector3(0, 0.13, 0.02))); for k in 3: n.add_child(drip(Vector3(0.24, 0.2, 0.62), Color(0.95, 0.3, 0.12), Vector3(0.2 * (k - 1), 0, 0.86 - 0.1 * absf(k - 1))))
 		"quill":
 			n.add_child(block(Vector3(0.05, 0.05, 1.2), Color(1, 0.92, 0.8), Vector3.ZERO, true)); n.add_child(block(Vector3(0.24, 0.05, 0.6), c, Vector3(0, 0, 0.3), true)); n.add_child(block(Vector3(0.36, 0.05, 0.28), c.darkened(0.15), Vector3(0.03, 0, 0.42), true)); n.add_child(block(Vector3(0.08, 0.08, 0.16), Color(0.1, 0.05, 0.1), Vector3(0, 0, -0.62)))
 		"deed":   # a sheet with writing on it, and a red seal
@@ -357,18 +361,20 @@ static func shot(look: String) -> Node3D:
 		"snowball", "avalanche":
 			var o := Node3D.new(); n.add_child(o); if look == "avalanche": o.scale = Vector3.ONE * 3.0; o.position.y = 0.1
 			o.add_child(ball(Vector3.ONE * 0.5, c)); o.add_child(ball(Vector3(0.36, 0.2, 0.36), c.lightened(0.3), Vector3(0, 0.17, 0)))
-			if look == "avalanche": for i in 5: o.add_child(block(Vector3(0.15, 0.12, 0.15), Color(0.6, 0.82, 0.98), Vector3(sin(i * 2.4) * 0.26, 0.2 * cos(i * 1.7), 0.32 + 0.05 * i), true))
+			if look == "avalanche": for i in 9: var a := i * 2.4; o.add_child(chip(Vector3.ONE * (0.2 - 0.012 * i), Color(0.62, 0.84, 1) if i % 2 else Color(0.9, 0.96, 1), Vector3(sin(a) * 0.27, 0.16 * cos(i * 1.7), 0.08 + 0.07 * i), i))
 		"icearrow": n.add_child(limb([[0, 0, -0.35, 0.07, 0.07], [0, 0, 0.62, 0.07, 0.07]], Color(0.5, 0.36, 0.26))); for z in 2: var q := cut("blade", Vector3(0.3, 0.12, 0.62), c.lightened(0.35 * z), Vector3(0, 0, -0.52)); q.rotation.z = PI / 2 * z; n.add_child(q); var f := cut("feather", Vector3(0.26, 0.05, 0.4), Color(0.95, 0.97, 1), Vector3(0, 0, 0.5)); f.rotation.z = PI / 2 * z; n.add_child(f)
 		"harpoon":   # barbed head, and the line behind it
 			n.add_child(limb([[0, 0, -0.4, 0.1, 0.1], [0, 0, 0.55, 0.08, 0.08]], Color(0.5, 0.36, 0.26))); n.add_child(cut("blade", Vector3(0.28, 0.14, 0.6), c, Vector3(0, 0, -0.6))); for s in [-1, 1]: n.add_child(limb([[0.04 * s, 0, -0.5, 0.1, 0.1], [0.2 * s, 0, -0.34, 0.08, 0.08], [0.27 * s, 0, -0.14, 0.02, 0.02]], c, true))
 			n.add_child(limb([[0, 0, 0.5, 0.07, 0.07], [0.12, 0, 0.85, 0.07, 0.07], [-0.12, 0, 1.25, 0.07, 0.07], [0.1, 0, 1.65, 0.06, 0.06], [0, 0, 2.0, 0.04, 0.04]], Color(0.85, 0.75, 0.55), true))
 		"blindfold":   # a strip of white cloth with the frost god's black stripes, both ends loose
-			for i in 7: n.add_child(block(Vector3(0.22, 0.05, 0.62 - 0.05 * i), c if i % 2 == 0 else Color(0.12, 0.13, 0.2), Vector3((i - 3) * 0.2, 0.05 * sin(i * 1.7), 0.09 * absf(i - 3.0)), true))
+			n.add_child(limb([[-1.0, 0.02, 0.62, 0.04, 0.2], [-0.72, 0.1, 0.3, 0.06, 0.34], [-0.4, 0, 0.02, 0.08, 0.44], [0, 0.04, -0.1, 0.09, 0.48], [0.4, 0, 0.02, 0.08, 0.44], [0.72, 0.08, 0.34, 0.06, 0.34], [0.95, 0, 0.7, 0.04, 0.2]], c, true, true))
+			for x in [-0.56, -0.28, 0.0, 0.28, 0.56]: var y := limb([[0, 0, -0.22, 0.13, 0.05], [0, 0, 0.22, 0.13, 0.05]], Color(0.12, 0.13, 0.2)); y.position = Vector3(x, 0.075, 0.6 * x * x - 0.08); y.rotation.y = -x * 0.9; n.add_child(y)
 		"sunarrow":   # still hot from where it came from
 			n.add_child(limb([[0, 0, -0.7, 0.13, 0.13], [0, 0, 0.75, 0.1, 0.1]], c, true)); n.add_child(cut("blade", Vector3(0.44, 0.18, 0.72), Color(1, 0.95, 0.65), Vector3(0, 0, -0.9))); for i in 3: var q := cut("feather", Vector3(0.34, 0.06, 0.62), Color(0.3, 0.8, 0.7) if i % 2 else Color(0.9, 0.25, 0.2), Vector3(0, 0, 0.62)); q.rotation.z = PI * i / 3.0; n.add_child(q)
 		"skull":
-			n.add_child(ball(Vector3(0.5, 0.46, 0.52), Color(0.95, 0.92, 0.8), Vector3.ZERO, false)); n.add_child(limb([[0, -0.12, -0.04, 0.34, 0.3], [0, -0.28, -0.12, 0.28, 0.16]], Color(0.88, 0.84, 0.7))); for s in [-1, 1]: n.add_child(ball(Vector3(0.15, 0.16, 0.12), Color(0.12, 0.08, 0.1), Vector3(0.11 * s, 0.0, -0.21), false)); n.add_child(ball(Vector3.ONE * 0.08, c, Vector3(0.11 * s, 0.0, -0.26)))
-			n.add_child(drip(Vector3(0.46, 0.46, 0.95), c, Vector3(0, 0.06, 0.42))); n.add_child(drip(Vector3(0.24, 0.24, 0.6), Color(1, 1, 0.6), Vector3(0, 0.12, 0.5)))
+			var h := Node3D.new(); h.rotation.x = 0.85; n.add_child(h)   # it looks up at you
+			h.add_child(ball(Vector3(0.5, 0.46, 0.52), Color(0.95, 0.92, 0.8), Vector3.ZERO, false)); h.add_child(limb([[0, -0.12, -0.04, 0.34, 0.3], [0, -0.28, -0.12, 0.28, 0.16]], Color(0.88, 0.84, 0.7))); for s in [-1, 1]: h.add_child(ball(Vector3(0.15, 0.16, 0.12), Color(0.12, 0.08, 0.1), Vector3(0.11 * s, 0.0, -0.21), false)); h.add_child(ball(Vector3.ONE * 0.08, c, Vector3(0.11 * s, 0.0, -0.26)))
+			for k in 3: n.add_child(drip(Vector3(0.36, 0.3, 0.95 - 0.12 * absf(k - 1)), c, Vector3(0.17 * (k - 1), -0.1, 0.48))); n.add_child(drip(Vector3(0.24, 0.24, 0.6), Color(1, 1, 0.6), Vector3(0, 0.02, 0.46)))
 		"dumpling": n.add_child(limb([[-0.34, -0.02, 0.06, 0.1, 0.1], [-0.16, 0, -0.02, 0.32, 0.3], [0, 0.02, -0.05, 0.4, 0.38], [0.16, 0, -0.02, 0.32, 0.3], [0.34, -0.02, 0.06, 0.1, 0.1]], c, true)); for i in 5: n.add_child(ball(Vector3(0.13, 0.15, 0.16), c.lightened(0.3), Vector3(-0.24 + 0.12 * i, 0.19 - 0.03 * absf(i - 2), -0.02)))
 		"duck":   # a small yellow one, in a hurry
 			n.add_child(ball(Vector3(0.44, 0.34, 0.6), c)); n.add_child(ball(Vector3(0.33, 0.33, 0.33), c.lightened(0.2), Vector3(0, 0.27, -0.24))); n.add_child(ball(Vector3(0.22, 0.1, 0.26), Color(1, 0.5, 0.12), Vector3(0, 0.23, -0.44))); var tl := cone(Vector3(0.2, 0.26, 0.2), c.lightened(0.2), Vector3(0, 0.12, 0.32), true); tl.rotation.x = 0.9; n.add_child(tl)
@@ -387,6 +393,16 @@ static func shot(look: String) -> Node3D:
 			n.add_child(drip(Vector3(0.13, 0.13, -0.5), c))
 		"venom":
 			n.add_child(drip(Vector3(0.18, 0.18, 0.46), c)); n.add_child(ball(Vector3.ONE * 0.07, c.lightened(0.5), Vector3(0.03, 0.06, -0.12)))
+		"soul":   # what is left of somebody: a small face with a long tail
+			n.add_child(limb([[0, 0, -0.2, 0.28, 0.28], [0, 0, 0.02, 0.4, 0.38], [0.08, 0, 0.34, 0.24, 0.22], [-0.08, 0, 0.62, 0.12, 0.12], [0.05, 0, 0.9, 0.03, 0.03]], c, true)); for s in [-1, 1]: n.add_child(ball(Vector3(0.1, 0.07, 0.15), Color(0.16, 0.08, 0.26), Vector3(0.09 * s, 0.17, -0.1), false))
+			n.add_child(ball(Vector3(0.09, 0.07, 0.09), Color(0.16, 0.08, 0.26), Vector3(0, 0.19, 0.08), false))
+		"orb":    # a round thing with a ring about it
+			n.add_child(ball(Vector3.ONE * 0.38, c)); n.add_child(ball(Vector3.ONE * 0.16, c.lightened(0.6), Vector3(-0.07, 0.14, -0.08))); var h := hoop(0.3, 0.05, c.lightened(0.35)); h.rotation = Vector3(0.5, 0, 0.35); n.add_child(h); n.add_child(drip(Vector3(0.2, 0.2, 0.6), c.darkened(0.2), Vector3(0, 0, 0.3)))
+		"rot":    # a lump gone bad, with what drips off it
+			n.add_child(ball(Vector3(0.4, 0.34, 0.42), c.darkened(0.25))); for i in 5: var a := i * 2.4; n.add_child(ball(Vector3.ONE * (0.2 - 0.02 * i), c if i % 2 else c.lightened(0.3), Vector3(cos(a) * 0.16, 0.1, sin(a) * 0.16))); 
+			for i in 3: n.add_child(drip(Vector3(0.15 - 0.03 * i, 0.14 - 0.03 * i, 0.4), c.darkened(0.12 * i), Vector3(0.12 * (i - 1), 0, 0.34 + 0.13 * (i % 2))))
+		"ink":    # flung off a pen: one big drop, and small ones that cannot keep up
+			n.add_child(drip(Vector3(0.36, 0.3, 0.66), c.darkened(0.35), Vector3(0, 0, 0.08))); n.add_child(drip(Vector3(0.1, 0.32, 0.3), c.lightened(0.5), Vector3(-0.06, 0.03, 0.02))); for i in 3: n.add_child(ball(Vector3.ONE * (0.15 - 0.03 * i), c.darkened(0.35), Vector3(0.14 * (1 if i % 2 else -1), 0, 0.45 + 0.2 * i)))
 		_: # orbs of soul, rot, omen, ink
 			n.add_child(drip(Vector3(0.34, 0.34, 0.72), c, Vector3(0, 0, 0.16))); n.add_child(ball(Vector3.ONE * 0.2, c.lightened(0.45), Vector3(0, 0.08, -0.02)))
 	return Art.swap(n, "shot_" + look)
@@ -518,7 +534,7 @@ static func packs(half: float) -> Node3D:   # a merchant's load: bales, jars, a 
 static func hill(half: float) -> Node3D:   # turf over rock, and barley along the top
 	var o := Node3D.new(); var n := maxi(5, int(half * 2.0))
 	for i in n:
-		var x := -half + 0.35 + i * (half * 2.0 - 0.7) / (n - 1); var h := 1.1 + 0.6 * sin(PI * (i + 0.5) / n); o.add_child(block(Vector3(1.0, h, 1.0), Color(0.42, 0.33, 0.24), Vector3(x, h * 0.45, 0))); o.add_child(ball(Vector3(1.3, 0.7, 1.35), Color(0.27, 0.5, 0.24).lightened(0.05 * (i % 2)), Vector3(x, h * 0.92, 0), false))
+		var x := -half + 0.35 + i * (half * 2.0 - 0.7) / (n - 1); var h := 1.1 + 0.6 * sin(PI * (i + 0.5) / n); o.add_child(chip(Vector3(1.35, h * 1.15, 1.25), Color(0.46, 0.37, 0.28).darkened(0.1 * (i % 2)), Vector3(x, h * 0.4, 0), i)); o.add_child(ball(Vector3(1.25, 0.6, 1.3), Color(0.27, 0.5, 0.24).lightened(0.05 * (i % 2)), Vector3(x, h * 0.92, 0), false))
 		for k in 3: var at := Vector3(x + (k - 1) * 0.28, h + 0.2, 0.2 * sin(i + k)); o.add_child(limb([[0, 0, 0, 0.05, 0.05], [0.02, 0.4, 0, 0.04, 0.04]], Color(0.8, 0.7, 0.3), true)); o.get_child(-1).position = at; var ear := cut("leaf", Vector3(0.16, 0.12, 0.34), Color(1, 0.85, 0.4), at + Vector3(0.02, 0.5, 0)); ear.rotation.x = PI / 2; o.add_child(ear)
 	return o
 static func stones(half: float) -> Node3D:   # his sons, shoulder to shoulder
@@ -528,9 +544,9 @@ static func stones(half: float) -> Node3D:   # his sons, shoulder to shoulder
 static func forest(half: float) -> Node3D:   # a comb's worth of trees, shoulder to shoulder
 	var o := Node3D.new(); var n := maxi(5, int(half * 2.2))
 	for i in n:
-		var x := -half + 0.25 + i * (half * 2.0 - 0.5) / (n - 1); var h := 1.5 + 0.35 * sin(i * 2.7); var z := 0.14 * sin(i * 1.9); o.add_child(block(Vector3(0.24, h, 0.24), Color(0.3, 0.22, 0.18), Vector3(x, h * 0.5, z)))
-		for k in 3: var b := block(Vector3(0.86 - 0.24 * k, 0.44, 0.86 - 0.24 * k), Color(0.16, 0.36 + 0.06 * k, 0.22), Vector3(x, h * 0.55 + 0.38 * k, z)); b.rotation.y = i * 0.7 + k; o.add_child(b)
-		if i % 2 == 0: for s in [-1, 1]: o.add_child(block(Vector3(0.07, 0.09, 0.07), Color(0.85, 1, 0.35), Vector3(x + 0.1 * s, h * 0.62, z + 0.45), true))
+		var x := -half + 0.25 + i * (half * 2.0 - 0.5) / (n - 1); var h := 1.5 + 0.35 * sin(i * 2.7); var z := 0.14 * sin(i * 1.9); o.add_child(rod(Vector3(0.2, h, 0.2), Color(0.36, 0.25, 0.19), Vector3(x, h * 0.4, z)))
+		for k in 4: var b := cone(Vector3(1.12 - 0.22 * k, 0.72, 1.12 - 0.22 * k), Color(0.13, 0.31, 0.2).lightened(0.07 * k), Vector3(x, h * 0.42 + 0.4 * k, z)); b.rotation = Vector3(0.05 * sin(i + k), i * 0.7 + k, 0.05 * cos(i * 2.0 + k)); o.add_child(b)
+		if i % 2 == 0: for s in [-1, 1]: o.add_child(ball(Vector3(0.09, 0.12, 0.07), Color(0.85, 1, 0.35), Vector3(x + 0.11 * s, h * 0.55, z + 0.48)))
 	return o
 static func ice(r: float) -> Node3D:   # a frozen floor: cracks, and a rim of small points
 	var o := Node3D.new(); var m := ShaderMaterial.new(); m.shader = _shader("ice", "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never; void fragment(){ vec2 q = UV * 2.0 - 1.0; float d = length(q); float w = atan(q.y, q.x); float crack = step(abs(sin(w * 3.5 + 1.6 * sin(d * 9.0))), 0.09) + step(abs(sin(q.x * 6.0 + 2.0 * sin(q.y * 5.0))), 0.07); float shine = step(0.93, sin((q.x + q.y) * 6.0 + TIME * 0.6)); ALBEDO = mix(vec3(0.55, 0.83, 0.97), vec3(0.95, 1.0, 1.0), clamp(crack + shine, 0.0, 1.0)); ALPHA = step(d, 0.96) * (0.45 + 0.4 * clamp(crack, 0.0, 1.0) + 0.2 * shine); }"); o.add_child(_flat(r, m))
@@ -557,9 +573,10 @@ static func nest() -> Node3D:
 	return o
 static func turret() -> Node3D:   # it looks north until it has somebody to look at
 	var o := Node3D.new(); var br := Color(0.72, 0.5, 0.26)
-	for a in 3: var l := block(Vector3(0.14, 0.7, 0.14), br.darkened(0.3), Vector3(cos(a * TAU / 3) * 0.36, 0.32, sin(a * TAU / 3) * 0.36)); l.rotation = Vector3(-sin(a * TAU / 3) * 0.4, 0, cos(a * TAU / 3) * 0.4); o.add_child(l)
-	var h := Node3D.new(); h.name = "Head"; h.position.y = 0.95; o.add_child(h)
-	h.add_child(block(Vector3(0.62, 0.5, 0.66), br)); h.add_child(block(Vector3(0.7, 0.12, 0.74), br.lightened(0.25), Vector3(0, 0.2, 0))); h.add_child(block(Vector3(0.24, 0.24, 0.6), br.darkened(0.35), Vector3(0, -0.02, -0.55))); h.add_child(block(Vector3(0.16, 0.16, 0.06), Color(1, 0.6, 0.2), Vector3(0, -0.02, -0.86), true)); h.add_child(block(Vector3(0.3, 0.14, 0.05), Color(1, 0.75, 0.3), Vector3(0, 0.32, -0.3), true))
+	for a in 3: var w := TAU * a / 3; var d := Vector3(cos(w), 0, sin(w)); o.add_child(limb([[d.x * 0.1, 0.62, d.z * 0.1, 0.15, 0.15], [d.x * 0.42, 0.42, d.z * 0.42, 0.12, 0.12], [d.x * 0.5, 0.05, d.z * 0.5, 0.1, 0.1]], br.darkened(0.35))); o.add_child(ball(Vector3(0.2, 0.1, 0.2), br.darkened(0.1), d * 0.52 + Vector3.UP * 0.05, false))
+	o.add_child(disc_of(0.25, 0.14, br.darkened(0.2), Vector3(0, 0.66, 0), false)); var h := Node3D.new(); h.name = "Head"; h.position.y = 0.95; o.add_child(h)
+	h.add_child(made(Vector3(0.62, 0.42, 0.7), br)); h.add_child(made(Vector3(0.7, 0.1, 0.78), br.lightened(0.25), Vector3(0, 0.22, 0))); for s in [-1, 1]: h.add_child(made(Vector3(0.08, 0.3, 0.42), Color(0.42, 0.45, 0.52), Vector3(0.33 * s, 0, -0.05))); h.add_child(rod(Vector3(0.12, 0.34, 0.12), Color(0.42, 0.45, 0.52), Vector3(0.18 * s, 0.34, 0.24)))
+	h.add_child(limb([[0, 0, -0.3, 0.3, 0.3], [0, 0, -0.72, 0.24, 0.24], [0, 0, -0.86, 0.32, 0.32], [0, 0, -0.92, 0.32, 0.32]], br.darkened(0.4))); h.add_child(ball(Vector3(0.2, 0.2, 0.12), Color(1, 0.6, 0.2), Vector3(0, 0, -1.02))); h.add_child(ball(Vector3(0.34, 0.14, 0.2), Color(1, 0.75, 0.3), Vector3(0, 0.3, -0.26)))
 	return o
 static func web(r: float) -> Node3D:   # spokes and two rings, flat on the ground
 	var o := Node3D.new(); var c := Color(0.92, 0.88, 1); var n := 8
@@ -569,8 +586,10 @@ static func web(r: float) -> Node3D:   # spokes and two rings, flat on the groun
 	return o
 static func slag() -> Node3D:   # molten rock, cooling
 	var o := Node3D.new(); var k := Color(0.27, 0.22, 0.24)
-	for x in [[Vector3(1.5, 1.2, 1.4), Vector3(0, 0.45, 0), 0.2], [Vector3(1.15, 1.35, 1.1), Vector3(0.08, 1.35, 0), 0.6], [Vector3(0.75, 1.1, 0.8), Vector3(-0.05, 2.25, 0.05), 0.1], [Vector3(0.7, 0.7, 0.7), Vector3(0.6, 0.3, 0.3), 0.8], [Vector3(0.6, 0.6, 0.6), Vector3(-0.55, 0.9, -0.2), 0.9]]: o.add_child(ball(x[0], k.lightened(0.08 * x[2]), x[1], false))
-	for i in 4: var a := i * 1.7; o.add_child(limb([[cos(a) * 0.3, 2.5 - 0.3 * i, sin(a) * 0.32, 0.1, 0.1], [cos(a + 0.3) * 0.56, 1.7 - 0.2 * i, sin(a + 0.3) * 0.56, 0.17, 0.17], [cos(a + 0.1) * 0.7, 1.0 - 0.15 * i, sin(a + 0.1) * 0.68, 0.14, 0.14], [cos(a + 0.4) * 0.78, 0.35 - 0.05 * i, sin(a + 0.4) * 0.74, 0.22, 0.22]], Color(1, 0.5 + 0.06 * (i % 3), 0.15), true))
+	var line := [[0.12, 2.55, 0.1, 0.2, 0.2], [0.3, 2.0, 0.34, 0.26, 0.26], [-0.12, 1.45, 0.46, 0.2, 0.2], [0.24, 0.9, 0.62, 0.3, 0.3], [0.0, 0.25, 0.8, 0.46, 0.36]]   # it runs down between the lumps, on every side
+	for x in [[Vector3(1.8, 1.4, 1.7), Vector3(0, 0.45, 0), 0], [Vector3(1.3, 1.4, 1.25), Vector3(0.05, 1.3, 0), 1], [Vector3(0.85, 1.1, 0.9), Vector3(-0.05, 2.15, 0), 2], [Vector3(0.8, 0.8, 0.8), Vector3(0.75, 0.25, -0.3), 3], [Vector3(0.75, 0.8, 0.7), Vector3(-0.72, 0.4, 0.35), 4]]: var b := chip(x[0], k.lightened(0.05 * x[2]), x[1], x[2]); b.rotation.y = x[2] * 1.3; o.add_child(b)
+	for i in 3: var l := limb(line, Color(1, 0.5 + 0.08 * i, 0.15), true); l.rotation.y = TAU * i / 3.0; l.scale = Vector3(1.05, 1.0 - 0.14 * i, 1.05); o.add_child(l)
+	o.add_child(ball(Vector3(0.42, 0.16, 0.42), Color(1, 0.86, 0.4), Vector3(-0.02, 2.62, 0)))
 	return o
 static func flame(m: Node3D, at: Vector3, yaw: float, reach: float, cone: float, venom := false) -> void:   # a breath of forge fire that fills its cone
 	if off: return

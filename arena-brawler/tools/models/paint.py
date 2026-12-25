@@ -62,6 +62,9 @@ class Part:
         a=s.round_(P);t=s.along(P);w=1.25 if s.r>1.6 else .8;k=s.turns(w)/(2*np.pi);x=(a+(0 if s.flat or s.r<1.7 else .3*np.sin(2*a+s.seed)+.16*np.sin(3*a+s.seed*2)))*k+(.34 if s.r>1.7 else .24)*np.sin(t*s.long*.5+s.seed);i=np.floor(x);n=np.round(2*np.pi*s.r*k);i=i if s.flat else np.mod(i,max(n,1));return x-np.floor(x),i,t
     def shape(s,V,N,body):   # V in metres; moves the skin of a finished part
         P=V*16;q=(P-s.c)/s.h;t=s.along(P);d=np.zeros(len(P));small=min(s.h)<.45
+        if s.kind=="stone" and min(s.h)>.7 and np.ptp(P[P[:,1]>s.hi[1]-.12*s.h[1],0])>.7*s.h[0]:   # a boulder: the box it came from, with its corners and edges struck off flat
+            z=np.random.default_rng(int(s.seed*100)+7);m=np.concatenate([np.eye(3),-np.eye(3),np.array([[x,y,w] for x in(-1,1) for y in(-1,1) for w in(-1,1)])*z.uniform(.55,1.25,(8,3))]);k=np.concatenate([np.ones(6)+z.uniform(-.07,.05,6),np.abs(m[6:]).sum(1)*z.uniform(.62,.86,8)])
+            u=q/np.maximum(np.linalg.norm(q,axis=1),1e-6)[:,None];far=(np.maximum(u@m.T,0)/k)**22;q=u*(far.sum(1)**(-1/22))[:,None];return s.c/16+q*s.h/16
         if s.kind=="cloth" and max(s.h)>1.6 and not small or s.name in("cape","cloak"):
             f,deep=s.folds(P);side=1-np.abs(N[:,1])**2;amp=.42 if not s.flat else .3
             if s.h[1]>1.4:d+=amp*f*deep*side*min(1,s.h[1]/3)*(len(P)<9000)

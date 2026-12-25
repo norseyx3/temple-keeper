@@ -103,7 +103,9 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color) -> Node3D
 		"sunrise":   # the light under the floor, growing
 			var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.4, 0.5, 1.6); o.add_child(s); Fx.outline(s, c)
 		"tapestry":
-			for k in 8: var w := TAU * k / 8; o.add_child(Fx.rod(Vector3(0.3, 1.1, 0.3), [Color(0.95, 0.3, 0.5), Color(1, 0.85, 0.5), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4], Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95), true))
+			for k in 8:   # her bobbins come down first, wound in every colour
+				var w := TAU * k / 8; var h := Node3D.new(); h.position = Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95); h.rotation = Vector3(0.35 * sin(w), 0, -0.35 * cos(w)); o.add_child(h); var y: Color = [Color(0.95, 0.3, 0.5), Color(1, 0.8, 0.4), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4]
+				h.add_child(Fx.rod(Vector3(0.13, 1.2, 0.13), Color(0.62, 0.42, 0.26))); h.add_child(Fx.limb([[0, -0.34, 0, 0.2, 0.2], [0, 0, 0, 0.46, 0.46], [0, 0.34, 0, 0.2, 0.2]], y, true)); for e in [-1, 1]: h.add_child(Fx.disc_of(0.2, 0.08, Color(0.74, 0.52, 0.32), Vector3(0, 0.42 * e, 0), false)); h.add_child(Fx.hoop(0.2, 0.05, y.lightened(0.45), Vector3(0, 0.13 * e, 0)))
 		"sunfall", "noon": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c)
 		"pillar":
 			var s := staff(rad) if a.get("shape", "") == "lane" else Fx.rod(Vector3(0.8, 1.5, 0.8), Color(0.95, 0.72, 0.3)); o.add_child(s); Fx.outline(s, c)
