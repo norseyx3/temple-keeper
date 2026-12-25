@@ -1,5 +1,13 @@
 # Agon changelog
 
+## v0.101.0 (2026-12-25 11:59 UTC): Hand and Thunder
+- Hands move with the ability. Slams, sweeps, lifts and calls used to arrive about a third of a second after the thing they did; now they land together, in first person and nearly so on everyone else.
+- Thor's Thunderclap is thunder: the hammer comes down, the ground splits with light, and lightning falls and runs out to the edge of its reach. It strikes as the hammer lands, a sixth of a second after the press.
+- Zeus's leaping lightning is thicker, forks, and stays long enough to follow from foe to foe.
+- Medusa's Stony Gaze shows: a green line you can follow, and motes winding round whoever it holds.
+- Sun Wukong's Whirling Staff draws its circle, and Hephaestus's Hammer Blow a wider arc.
+- Chang'e and the Pythia have hands again. Their sleeves had swallowed them.
+
 ## v0.100.0 (2026-12-25 10:59 UTC): The Temple Steps
 - The menus have a real temple behind them: fluted columns, a blue frieze, a tiled gable with a golden disc, and lamplight inside. It was a far-off model blown up before.
 - On the hero screen the fighter stands on a marble plinth, whole, with their feet clear of the portraits.

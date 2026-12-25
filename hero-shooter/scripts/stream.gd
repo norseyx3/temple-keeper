@@ -6,7 +6,7 @@ const STYLE := {   # colour, second colour, thickness, sag, beads, bead size, sp
 	"bloom": [Color(1, 0.55, 0.75), Color(1, 0.85, 0.92), 0.06, 0.7, 20, 0.17, 1.1],
 	"silk": [Color(0.93, 0.88, 1), Color.WHITE, 0.035, 0.35, 10, 0.07, 1.3],
 	"chain": [Color(0.62, 0.42, 0.95), Color(0.85, 0.7, 1), 0.05, 0.2, 22, 0.15, -1.4],
-	"gaze": [Color(0.7, 1, 0.4), Color(0.9, 1, 0.7), 0.045, 0.0, 12, 0.08, 1.8],
+	"gaze": [Color(0.7, 1, 0.4), Color(0.9, 1, 0.7), 0.09, 0.0, 12, 0.08, 1.8],
 	"bond": [Color(1, 0.7, 0.8), Color(1, 0.9, 0.92), 0.02, 0.4, 5, 0.06, 0.4]}
 var f: Fighter; var to: Fighter
 var style := ""
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: var bead := SphereMesh.new(); bead.radius = k * 0.5; bead.height = k; bead.radial_segments = 12; bead.rings = 6; b = bead
 	if b: beads.mesh = b
 	beads.instance_count = s[4]
-	halo.transform_format = MultiMesh.TRANSFORM_3D; halo.mesh = b if b else petal(k, s[1], s[0]); halo.instance_count = ROUND if style != "gaze" and style != "bond" else 0
+	halo.transform_format = MultiMesh.TRANSFORM_3D; halo.mesh = b if b else petal(k, s[1], s[0]); halo.instance_count = ROUND if style != "bond" else 0
 	var hm := MultiMeshInstance3D.new(); hm.multimesh = halo; hm.material_override = Fx.glow(s[0]) if style != "bloom" else leafy(); hm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; hm.extra_cull_margin = 100.0; add_child(hm)
 	var mm := MultiMeshInstance3D.new(); mm.multimesh = beads; mm.material_override = Fx.glow(s[1]) if style != "bloom" else leafy(); mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mm.extra_cull_margin = 100.0; add_child(mm)
 
@@ -67,7 +67,7 @@ func _process(dt: float) -> void:
 	var s: Array = STYLE[style]
 	var eye := get_viewport().get_camera_3d()
 	var a := f.get_global_transform_interpolated().origin + (f.muzzle() - f.global_position)
-	if eye and f == f.match_.me and eye.global_position.distance_to(f.head_pos()) < 1.5: a = eye.global_transform * Vector3(0.27, 0.08, -1.35)   # out of the hand you see
+	if eye and f == f.match_.me and eye.global_position.distance_to(f.head_pos()) < 1.5: a = eye.global_transform * (Vector3(0.27, 0.08, -1.35) if style != "gaze" else Vector3(0.0, -0.6, -1.5))   # out of the hand you see; a look comes from under the brow, or it would be a dot
 	elif f.body and f.body.staff > 0.0: a = f.body.tip()
 	if is_instance_valid(to): last_b = to.get_global_transform_interpolated().origin + (to.center() - to.global_position)
 	var b := last_b; var long := a.distance_to(b)

@@ -83,6 +83,7 @@ static func tick(f: Fighter, dt: float) -> void:
 				v.whirl[0] -= dt; v.whirl[1] -= dt
 				if v.whirl[1] <= 0.0:
 					v.whirl[1] = 0.3; Match.cause = "sun_wukong_e"; f.body.attack(0.3); Sfx.at(m, "swing", f.global_position, -2, 1.1)
+					var round := f.facing().rotated(Vector3.UP, PI * 0.25 * signf(sin(v.whirl[0] * 10.0))); Fx.slash(f, 4.2, 300.0, round); Fx.slash(f, 4.2, 300.0, -round)
 					for t in m.near(f.center(), 4.2, f.team): t.hurt(25.0, f, {"from": f.global_position})
 				if v.whirl[0] <= 0.0: v.erase("whirl")
 			# Down from Heaven: how high he has been since he last stood on something

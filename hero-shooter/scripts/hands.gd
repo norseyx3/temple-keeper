@@ -98,6 +98,7 @@ var held: Node3D                 # what the shots come from, and its far end in 
 var end := Vector3.ZERO
 var away: Projectile             # a weapon that was thrown and is on its way back
 const PALE := ["chang_e"]
+const SLEEVED := ["chang_e", "pythia"]   # wide sleeves are pushed up a little, so there is a hand to see
 const THROWN := ["zeus", "hyacinthus", "patroclus"]   # these throw what they hold, and a new one forms in the hand
 var thrown := 1.0
 
@@ -145,7 +146,7 @@ func build(who: Fighter) -> void:
 			var to := Node3D.new(); add_child(to); var scale_ := a.transform.basis.get_scale(); to.scale = scale_
 			for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", false, false):
 				if x == fist or ["knife", "shield", "disc"].any(func(w): return String(x.name).begins_with(w)): continue
-				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y, -mid.z); x.scale.y = 1.7
+				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y + (fist.get_aabb().size.y * 1.5 if f.d.model in SLEEVED and String(x.name).begins_with("sleeve") else 0.0), -mid.z); x.scale.y = 1.7
 			var parts := to.find_children("*", "MeshInstance3D", false, false); var low := INF; var high := -INF; var long := 0.1
 			for x: MeshInstance3D in parts: low = minf(low, x.get_aabb().position.y); high = maxf(high, x.get_aabb().end.y)
 			for x: MeshInstance3D in parts: x.mesh = _drawn_out(x.mesh, lerpf(low, high, 0.72)); long = maxf(long, x.position.y + x.get_aabb().end.y * 1.7)
@@ -250,7 +251,7 @@ func run(dt: float, look: Vector2) -> void:
 	for side: String in arm:
 		var p: Spring = pose[side]
 		var g := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-		if move and MOVES[move].has(side): g = key(MOVES[move][side], move_t)
+		if move and MOVES[move].has(side): g = key(MOVES[move][side], FighterModel.early(move, move_t, secs))
 		if bow and move == "loose": g = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   # BowView has it
 		if f.draw > 0.0 and move == "" and not bow:   # the bowstring
 			var pull := f.draw * f.draw * (3.0 - 2.0 * f.draw)

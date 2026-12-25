@@ -224,6 +224,10 @@ const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "at
 	"reel": ["poseidon_alt"], "heave": ["polyphemus_alt"], "blow": ["heimdall_e"], "pounce": ["camazotz_alt"], "shriek": ["camazotz_e"], "skim": ["ne_zha_alt"], "kiss": ["siren_e"], "hurl": ["thor_alt"], "glare": ["medusa_alt"], "bash": ["patroclus_alt"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
 const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["xiuhtecuhtli", "hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
+const PEAK := {"slam": 0.44, "sweep": 0.48, "lift": 0.52, "call": 0.56, "raise": 0.48, "offer": 0.45, "veil": 0.46, "reap": 0.48, "swirl": 0.5}   # when each of these gets to the point
+static func early(kind: String, t: float, secs: float, quick := 0.17) -> float:   # abilities work the moment they are pressed, so the hands hurry to the point and take their time coming back
+	if not PEAK.has(kind): return t
+	var soon := minf(quick / secs, PEAK[kind]); return t / soon * PEAK[kind] if t < soon else lerpf(PEAK[kind], 1.0, (t - soon) / (1.0 - soon))
 const POSES := {
 	"triumph": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 10, -10, 14, 18, 10], [0.4, 168, 6, -14, 30, -15, -8], [0.78, 162, 8, -14, 30, -13, -6], [1, 0, 0, 0, 0, 0, 0]],
 	"roar": [[0, 0, 0, 0, 0, 0, 0], [0.2, 52, -22, 52, -22, 32, 0], [0.4, 28, 94, 28, 94, -24, 0], [0.78, 22, 86, 22, 86, -21, 0], [1, 0, 0, 0, 0, 0, 0]],
@@ -272,15 +276,16 @@ func gesture(hero: String, slot: String) -> void:
 	for g in GESTURE: if "%s_%s" % [hero, slot] in GESTURE[g]: attack({"sweep": 0.62, "dash": 0.55, "leap": 0.7, "toss": 0.6, "toss_right": 0.6, "roll": 0.65, "call": 0.9, "drink": 1.0, "reel": 0.75, "heave": 0.7, "blow": 1.1, "pounce": 0.65, "shriek": 0.9, "skim": 0.6, "hurl": 0.6, "bash": 0.55}.get(g, 0.8), "cast:" + g, 0.3); return
 	attack(0.55, "cast")
 
+var ulting := false
 func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and eased towards, so one can cut into another
 	var goal := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 	if gest:
 		gest_t += dt / gest_long
 		if gest_t >= 1.0: gest = ""
 		else:
-			var ks: Array = POSES[gest]; var i := 0
-			while i < ks.size() - 2 and gest_t > ks[i + 1][0]: i += 1
-			var u := smoothstep(float(ks[i][0]), float(ks[i + 1][0]), gest_t)
+			var ks: Array = POSES[gest]; var i := 0; var at := early(gest, gest_t, gest_long, 0.27) if not ulting else gest_t
+			while i < ks.size() - 2 and at > ks[i + 1][0]: i += 1
+			var u := smoothstep(float(ks[i][0]), float(ks[i + 1][0]), at)
 			for j in 6: goal[j] = lerpf(ks[i][j + 1], ks[i + 1][j + 1], u)
 			if ks[0].size() > 7: for j in 2: gest_fold[j] = lerpf(ks[i][j + 7], ks[i + 1][j + 7], u)
 	pour = maxf(0.0, pour - dt); poured = lerpf(poured, 1.0 if pour > 0.0 else 0.0, 1.0 - exp(-dt * 8.0))
@@ -296,7 +301,7 @@ func _gestures(dt: float) -> void:   # laid over whatever the body is doing, and
 
 func attack(secs: float, kind := "attack", hit_at := 0.13) -> void:   # kind: attack, cast or melee
 	Net.tell("attack", [get_parent(), secs, kind, hit_at])
-	acted.emit(kind, secs, hit_at)
+	acted.emit(kind, secs, hit_at); ulting = kind == "ult"
 	if kind == "ult":
 		gest = "raise"; for k in ULTS: if who and who.hero in ULTS[k]: gest = k
 		gest_t = 0.0; gest_long = secs * 1.15; bump.v[2] += 2.4; _rest(); return

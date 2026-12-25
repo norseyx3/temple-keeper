@@ -230,7 +230,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Fx.ring(m, here, 4.0, Color(1, 0.8, 0.4)); Sfx.at(m, "clang", here, 3, 0.6)
 		# ---- Hephaestus
 		["hephaestus", "alt"]:
-			Fx.slash(f, 4.4, 110.0, look); Sfx.at(m, "swing_big", here); var any := false
+			Fx.slash(f, 4.4, 170.0, look); Sfx.at(m, "swing_big", here); var any := false
 			for t in in_front(f, 4.4, 0.4):
 				any = true; t.hurt(60.0, f, {"from": here})
 				if t is Fighter: t.knock((t.global_position - here).normalized() * Vector3(1, 0, 1) * 10.0 + Vector3.UP * 4.0)
@@ -344,10 +344,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			f.dash(d.normalized() * 27.0 + Vector3.UP * 1.5, 0.42); f.vars["ram"] = {"t": 0.46, "dmg": 35.0, "hit": [], "knock": 5.0, "stun": 0.0}
 			Fx.trail(f, 0.5, f.d.color); Sfx.at(m, "wind", here, 2, 0.8)
 		["thor", "e"]:
-			Fx.quake(m, here, 6.0, f.d.color); Fx.wave(f, here, 6.0); m.shaken.emit(here, 0.6); Sfx.at(m, "thunder", here, 2)
-			for t in m.near(here + Vector3.UP, 6.0, f.team):
-				t.hurt(48.0, f, {"from": here}); Fx.zap(m, f.center(), t.center())
-				if t is Fighter: t.give("stun", 0.75)
+			f.vars["clap"] = 0.17   # when the hammer comes down
 		["thor", "q"]:
 			f.vars.ult_t = 6.0; f.vars["bolt"] = 0.1; f.give("guard", 6.0, 0.3); f.give("haste", 6.0, 0.2); Fx.strike(m, here, 4.0); Sfx.at(m, "thunder", here, 5); m.shaken.emit(here, 0.7)
 		# ---- Horus
@@ -492,6 +489,14 @@ static func tick(f: Fighter, dt: float) -> void:
 						_sun(f, floor_(m, v.rain[2] + Vector3(cos(a) * r, 1.5, sin(a) * r)), 0.5, 3.8, 88.0, 0.0); m.shaken.emit(v.rain[2], 0.4)
 						if i >= 8: v.erase("rain")
 		"thor":
+			if v.get("clap", 0.0) > 0.0:
+				v.clap -= dt
+				if v.clap <= 0.0:
+					var here := f.global_position; Match.cause = "thor_e"
+					Fx.quake(m, here, 6.0, f.d.color); Fx.clap(m, here, 6.0); Fx.wave(f, here, 6.0); m.shaken.emit(here, 0.6); Sfx.at(m, "thunder", here, 2)
+					for t in m.near(here + Vector3.UP, 6.0, f.team):
+						t.hurt(48.0, f, {"from": here}); Fx.zap(m, f.center(), t.center())
+						if t is Fighter: t.give("stun", 0.75)
 			if v.ult_t > 0.0:
 				v.bolt -= dt
 				if v.bolt <= 0.0:

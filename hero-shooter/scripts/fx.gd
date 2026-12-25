@@ -535,19 +535,26 @@ static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: 
 				var q := [rims[i][0], rims[i][1], rims[i + 1][1], rims[i + 1][0]]
 				for k in [0, 1, 2, 0, 2, 3]: im.surface_add_vertex(q[k])
 		im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = glow(Color(1, 0.98, 0.88) if layer else Color(1, 0.76, 0.16), 0.97); node.add_child(mi)
-	var tw := node.create_tween(); tw.tween_interval(0.07); tw.tween_callback(node.hide); tw.tween_interval(0.035); tw.tween_callback(node.show); tw.tween_interval(0.11); tw.tween_callback(node.queue_free)
+	var tw := node.create_tween(); tw.tween_interval(0.1); tw.tween_callback(node.hide); tw.tween_interval(0.035); tw.tween_callback(node.show); tw.tween_interval(0.17); tw.tween_callback(node.queue_free)
 static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
 	var eye := m.get_viewport().get_camera_3d(); var hands := Projectile.view   # your own leaps from your weapon, not from under your chin
 	if eye and a.distance_to(b) > 2.5 and a.distance_to(eye.global_position) < 2.0:
 		if is_instance_valid(hands) and hands.is_visible_in_tree(): a = hands.tip(); blink(hands.held if is_instance_valid(hands.held) else hands, a, Color(1, 0.9, 0.55), 0.3)
 		else: a += (b - a).normalized() * 1.3
-	_jag(m, a, b, 0.10, 0.07, 0.8); _spark(m, b, Color(1, 0.9, 0.55))
+	_jag(m, a, b, 0.17, 0.11, 0.8, 1); _spark(m, b, Color(1, 0.9, 0.55))
+static func _clap(m: Node3D, at: Vector3, r: float) -> void:   # thunder struck into the ground: it splits, and lightning runs out along it to the very edge
+	if off: return
+	for i in 9: var a := TAU * (i + randf() * 0.5) / 9.0; var way := Vector3(cos(a), 0, sin(a)); _jag(m, at + way * 1.4 + Vector3.UP * 0.25, at + way * r + Vector3.UP * 0.2, 0.2, 0.06, 0.8, 1)
+	for i in 5: var a := TAU * (i + randf() * 0.4) / 5.0; var on := at + Vector3(cos(a), 0, sin(a)) * r * 0.8; _jag(m, on + Vector3(randf_range(-1.5, 1.5), 14, randf_range(-1.5, 1.5)), on, 0.3, 0.09, 1.5, 2); _burst(m, on, Color(1, 0.9, 0.6), 6, 4.0)
+	_split(m, at, r * 0.95)
+static func _split(m: Node3D, at: Vector3, r: float) -> void:   # the ground glows through its cracks for a moment
+	var burnt := lava(r, Color(1, 0.78, 0.25)); for f in burnt.get_children().slice(1): f.free()
+	m.add_child(burnt); burnt.position = at; var s2: ShaderMaterial = burnt.get_child(0).material_override; var fade := burnt.create_tween(); fade.tween_interval(0.35); fade.tween_method(func(v): s2.set_shader_parameter("open", v), 1.0, 0.0, 0.4); fade.tween_callback(burnt.queue_free)
 static func _strike(m: Node3D, at: Vector3, r: float) -> void:   # a thunderbolt out of the sky
 	if off: return
 	_jag(m, at + Vector3(randf_range(-2, 2), 18, randf_range(-2, 2)), at, 0.35, 0.09, 1.6, 3)
-	var burnt := lava(r * 0.75, Color(1, 0.78, 0.25)); for f in burnt.get_children().slice(1): f.free()
-	m.add_child(burnt); burnt.position = at; var s2: ShaderMaterial = burnt.get_child(0).material_override; var fade := burnt.create_tween(); fade.tween_interval(0.35); fade.tween_method(func(v): s2.set_shader_parameter("open", v), 1.0, 0.0, 0.4); fade.tween_callback(burnt.queue_free)
+	_split(m, at, r * 0.75)
 	_ring(m, at, r, Color(1, 0.86, 0.45)); _burst(m, at, Color(1, 0.9, 0.6), 14, 6.0)
 const SPLAT := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
 uniform vec4 col : source_color; uniform float open = 0.0; uniform float seed = 0.0;
@@ -933,6 +940,8 @@ static func beam(m: Node3D, a: Vector3, b: Vector3, c: Color, w := 0.08, secs :=
 	if Net.tell("beam", [m, a, b, c, w, secs]): _beam(m, a, b, c, w, secs)
 static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if Net.tell("zap", [m, a, b]): _zap(m, a, b)
+static func clap(m: Node3D, at: Vector3, r: float) -> void:
+	if Net.tell("clap", [m, at, r]): _clap(m, at, r)
 static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	if Net.tell("strike", [m, at, r]): _strike(m, at, r)
 static func slash(f: Fighter, reach: float, cone: float, dir: Vector3) -> void:
