@@ -2,7 +2,7 @@ extends Node
 ## Pictures for checking by eye. AGON_SHOT="title,select:hades,fp:zeus:koth:20,watch:flash:30" AGON_OUT=/tmp/shots
 var main: Node
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true
+	main = get_parent(); Sfx.off = true; if OS.has_environment("AGON_SOFT"): Settings.soft = true; Settings.apply()   # as a player with the usual settings sees it
 	await get_tree().process_frame
 	var out := OS.get_environment("AGON_OUT") if OS.has_environment("AGON_OUT") else "/tmp/shots"
 	DirAccess.make_dir_recursive_absolute(out)
@@ -341,7 +341,7 @@ func _ready() -> void:
 						await get_tree().process_frame
 					print("SEEN %d at %s yaw %.2f pitch %.2f" % [ii, main.player.cam.global_position, main.player.yaw, main.player.pitch])
 					var i7 := get_viewport().get_texture().get_image(); i7.convert(Image.FORMAT_RGB8); i7.resize(640, 360, Image.INTERPOLATE_BILINEAR); ss.blit_rect(i7, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
-				ss.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+					ss.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])   # after each moment, so a run cut short still shows something
 			"after":   # after:hero : the scoreboard, the pause, changing hero in a match, and the last page of all
 				Settings.mode = "koth"; main.force_map = "moon"; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(28.0, a[1]); var snap := func(n_): get_viewport().get_texture().get_image().save_png("%s/after_%s.png" % [out, n_])
 				Input.action_press("score"); await wait(4); snap.call("score"); Input.action_release("score"); main.pause(); await wait(4); snap.call("pause"); main.resume(); await wait(3); main.select(true) if main.has_method("select") else null; await wait(8); snap.call("change"); main.resume(); await wait(3)

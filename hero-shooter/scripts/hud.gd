@@ -343,26 +343,34 @@ func _altar_icon(at: Vector2, r: float, c: Color, a := 1.0) -> void:
 	var k := r * 0.42
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -k * 1.2), at + Vector2(k * 0.8, k * 0.3), at + Vector2(k * 0.4, k), at + Vector2(-k * 0.4, k), at + Vector2(-k * 0.8, k * 0.3)]), Color(c if m.open else Color(0.4, 0.4, 0.4), a))
 
+## The mark in the middle: each hero's own, or the one shape, size and colour picked in Options.
+const RETICLES := ["Hero's own", "Cross", "Dot", "Ring", "Ring and dot"]
+const RETICLE_COLS := [["White", Color.WHITE], ["Green", Color(0.35, 1.0, 0.45)], ["Yellow", Color(1.0, 0.92, 0.3)], ["Cyan", Color(0.35, 0.95, 1.0)], ["Pink", Color(1.0, 0.5, 0.95)]]
+const WIDE := ["poseidon", "hun_batz", "polyphemus", "achilles", "horus", "set", "thor", "loki", "ne_zha", "xiuhtecuhtli"]
+static func reticle(ci: CanvasItem, c: Vector2, hero: String, pulled := 0.0) -> void:
+	var k := Settings.cross_size; var col := Color(RETICLE_COLS[Settings.cross_col][1], 0.95); var dk := Color(0, 0, 0, 0.55); var fine := maxf(1.5, 2.0 * k); var kind := Settings.cross
+	var dot := func(r: float) -> void: ci.draw_circle(c, r + 1.0, dk, true, -1.0, true); ci.draw_circle(c, r, col, true, -1.0, true)
+	var arm := func(v: Vector2, from: float, to: float, paint: Color) -> void: ci.draw_line(c + v * (from - 1), c + v * (to + 1), dk, fine + 2); ci.draw_line(c + v * from, c + v * to, paint, fine)
+	var ring := func(r: float, from: float, to: float, paint: Color) -> void: ci.draw_arc(c, r, from, to, 28, dk, fine + 2, true); ci.draw_arc(c, r, from, to, 28, paint, fine, true)
+	var gold := Color(1, 0.8, 0.3)
+	if kind == 0 and hero in WIDE:
+		var r := (11.0 if hero in ["hun_batz", "horus"] else 16.0) * k
+		for i in 4: ring.call(r + 1, PI * 0.5 * i + PI * 0.25 - 0.45, PI * 0.5 * i + PI * 0.25 + 0.45, col)
+		dot.call(1.6 * k)
+	elif kind == 0 and hero == "atalanta":
+		var gap := lerpf(16, 4, pulled) * k; dot.call(1.6 * k)
+		for v in [Vector2.LEFT, Vector2.RIGHT]: arm.call(v, gap, gap + 9.0 * k, gold if pulled >= 1.0 else col)
+	elif kind <= 1:
+		for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: arm.call(v, 5.0 * k, 11.0 * k, col)
+		if kind == 0: dot.call(1.2 * k)
+	else:
+		if kind != 2: ring.call(12.0 * k, 0.0, TAU, col)
+		if kind != 3: dot.call(2.6 * k if kind == 2 else 1.7 * k)
+	if kind > 0 and pulled > 0.05: ring.call(17.0 * k, -PI * 0.5, -PI * 0.5 + TAU * pulled, gold if pulled >= 1.0 else col)   # how far the bow is drawn
+
 func _aim() -> void:
-	var c := size * 0.5
-	var col := Color(1, 1, 1, 0.95)
-	var dk := Color(0, 0, 0, 0.55)
-	var gap := 5.0; var ln := 6.0
-	match f.hero:
-		"poseidon", "hun_batz", "polyphemus", "achilles", "horus", "set", "thor", "loki", "ne_zha", "xiuhtecuhtli":
-			var r := 16.0 if not f.hero in ["hun_batz", "horus"] else 11.0
-			for i in 4:
-				var a := PI * 0.5 * i + PI * 0.25
-				draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, dk, 4); draw_arc(c, r + 1, a - 0.45, a + 0.45, 8, col, 2)
-			draw_rect(Rect2(c - Vector2(1.5, 1.5), Vector2(3, 3)), col)
-		"atalanta":
-			gap = lerpf(16, 4, f.draw)
-			draw_rect(Rect2(c - Vector2(1.5, 1.5), Vector2(3, 3)), col)
-			for x in [-1, 1]: draw_line(c + Vector2(x * gap, 0), c + Vector2(x * (gap + 9), 0), dk, 4); draw_line(c + Vector2(x * gap, 0), c + Vector2(x * (gap + 9), 0), Color(1, 0.8, 0.3) if f.draw >= 1.0 else col, 2)
-		_:
-			for v in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-				draw_line(c + v * (gap - 1), c + v * (gap + ln + 1), dk, 4); draw_line(c + v * gap, c + v * (gap + ln), col, 2)
-			draw_rect(Rect2(c - Vector2(1, 1), Vector2(2, 2)), col)
+	var c := size * 0.5; var dk := Color(0, 0, 0, 0.55)
+	Hud.reticle(self, c, f.hero, f.draw)
 	if hitm > 0.0:
 		var hc: Color = [Color.WHITE, Color(1, 0.35, 0.2), Color(0.65, 0.65, 0.7), Color(1, 0.22, 0.2)][hit_kind]; var on := hitm / hit_len; hc.a = minf(1.0, on * 1.8)
 		var snap := pow(maxf(0.0, (on - 0.7) / 0.3), 2.0); var g := 8.0 + 9.0 * snap; var arm_: float = 7.0 + 5.0 * hit_hard + 3.0 * snap + [0, 2, 0, 5][hit_kind]; var thick := 4.0 if hit_kind == 3 else 3.0 if hit_kind == 1 else 2.5   # it starts wide and snaps in

@@ -1335,7 +1335,7 @@ static func heavens(on: Node3D, heaven: String) -> void:   # the sun, the sky an
 	var k: Array = Maps.SKIES[heaven]
 	var sun := DirectionalLight3D.new()
 	sun.rotation = Vector3(deg_to_rad(-52), deg_to_rad(35), 0)
-	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if heaven in ["day", "dusk", "gold", "jungle"] else 0.0); sun.light_energy = k[3] * 1.45
+	sun.light_color = (k[2] as Color).lerp(Color(1.0, 0.86, 0.66), 0.35 if heaven in ["day", "dusk", "gold", "jungle"] else 0.0); sun.light_energy = k[3] * (1.0 if Settings.soft else 1.45)   # a sun with shadows is laid over the rest in a brighter way
 	sun.shadow_enabled = Settings.soft; sun.shadow_opacity = 0.82; sun.light_angular_distance = 0.7; sun.directional_shadow_blend_splits = true; sun.directional_shadow_max_distance = 70.0; sun.shadow_blur = 1.2
 	on.add_child(sun)
 	var we := WorldEnvironment.new(); var env := Environment.new()

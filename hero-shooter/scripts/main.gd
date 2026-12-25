@@ -392,7 +392,7 @@ func options(back: Callable) -> void:
 	slide.call("Field of view", "fov", 75, 115, 1, func(x): return "%d" % x)
 	slide.call("Music", "music", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
 	slide.call("Volume", "volume", 0, 1, 0.05, func(x): return "%d%%" % roundi(x * 100))
-	for o in [["Flip up and down", "invert"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Shadows and glow (off runs faster)", "soft"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
+	for o in [["Flip up and down", "invert"], ["Press once to crouch, again to stand", "stay_low"], ["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Quiet floors and walls", "calm"], ["Shadows and glow (off runs faster)", "soft"], ["Show how you fell", "replays"], ["Hints for new players", "hints"], ["Fullscreen (F11)", "fullscreen"]]:
 		var c := CheckButton.new(); c.text = o[0]; c.button_pressed = Settings.new().get(o[1]); c.add_theme_font_override("font", Look.font); c.add_theme_font_size_override("font_size", 19)
 		for w in [["checked", true], ["unchecked", false]]: c.add_theme_icon_override(w[0], Look.switch_(w[1]))
 		c.toggled.connect(func(on):
@@ -413,8 +413,27 @@ func options(back: Callable) -> void:
 		g.add_child(Look.label(a[1], 17))
 		var b := Look.button(Settings.key_name(a[0]), func(): pass, 16, 130)
 		b.pressed.connect(func(): b.text = "Press a key"; _rebind(a[0], b)); g.add_child(b)
+	_marks(keys)
 	v.add_child(Look.button("Done", func(): Settings.save(); back.call(), 24, 200))
 	var p := Look.panel(26); p.add_child(both); place(p, Control.PRESET_CENTER)
+
+func _marks(on: Control) -> void:   # the mark in the middle of the view, shown as it will be
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 22); on.add_child(row)
+	var see := Control.new(); see.custom_minimum_size = Vector2(104, 104); see.name = "Mark"; row.add_child(see)
+	see.draw.connect(func(): Hud.plate(see, Rect2(Vector2.ZERO, see.size), Color(0.36, 0.42, 0.52), Color(Look.GOLD, 0.5), 2, 12); Hud.reticle(see, see.size * 0.5, Settings.hero))
+	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 7); row.add_child(side); side.add_child(Look.label("Crosshair", 20, Look.GOLD, Look.bold))
+	var line := func(names: Array, k: String, tints: Array) -> void:
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); side.add_child(h)
+		for i in names.size():
+			var b := Look.button(names[i], func(): pass, 15, 0); b.toggle_mode = true; b.button_pressed = Settings.new().get(k) == i; h.add_child(b)
+			if tints: b.add_theme_color_override("font_color", tints[i])
+			b.pressed.connect(func():
+				Settings.new().set(k, i); see.queue_redraw()
+				for o in h.get_children(): o.button_pressed = o == b)
+	line.call(Hud.RETICLES, "cross", []); line.call(Hud.RETICLE_COLS.map(func(x): return x[0]), "cross_col", Hud.RETICLE_COLS.map(func(x): return x[1]))
+	var s := HSlider.new(); s.min_value = 0.6; s.max_value = 2.0; s.step = 0.05; s.value = Settings.cross_size; s.custom_minimum_size = Vector2(300, 24); s.tooltip_text = "Size"
+	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 12); h2.add_child(Look.label("Size", 17)); h2.add_child(s); side.add_child(h2)
+	s.value_changed.connect(func(x): Settings.cross_size = x; see.queue_redraw())
 
 var binding := ""
 var bind_button: Button

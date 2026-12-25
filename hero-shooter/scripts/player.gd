@@ -11,6 +11,8 @@ var pitch := 0.0
 var up_again := false
 var tilt := 0.0
 var knock := Hands.Spring.new(2, 190.0, 0.6)
+var low_on := false                  # crouching until the next press, when Options say so
+var low_key := false
 var low := 0.0                       # how high the eyes are, easing down into a slide
 var shook := 0.0
 var locked := true               # false while a menu is open
@@ -86,6 +88,11 @@ func _physics_process(_dt: float) -> void:
 	was_alive = f.alive
 	var ok := locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or OS.has_environment("AGON_SHOT")
 	for k in ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]: c.set(k, ok and Input.is_action_pressed(k))
+	if Settings.stay_low:   # one press down, the next press or a jump up again
+		if c.slide and not low_key: low_on = not low_on
+		low_key = c.slide
+		if c.jump or not ok or not f.alive: low_on = false
+		c.slide = low_on
 	c.move = Vector2(Input.get_axis("left", "right"), Input.get_axis("back", "forward")).limit_length(1.0) if ok else Vector2.ZERO
 	if f.has("charm") or f.has("lure"):   # someone else is steering
 		pass
@@ -106,7 +113,7 @@ func _process(dt: float) -> void:
 	shook = maxf(0.0, shook - dt * 1.8)
 	var sh := shook * shook * 0.09 if Settings.shake else 0.0
 	if f.alive:
-		if up_again: hands.raise(); up_again = false
+		if up_again: hands.raise(); up_again = false; _clear_view(false)
 		tilt = lerpf(tilt, 0.045 if f.sliding() else 0.0, 1.0 - exp(-dt * 10.0))
 		knock.run(dt)
 		hands.run(dt, Vector2(yaw, pitch))
@@ -124,10 +131,21 @@ func _process(dt: float) -> void:
 		var gone := smoothstep(3.0, 4.5, f.time_dead)   # nothing left lying there: look up, at whoever it was or at the fight over the altar
 		if gone > 0.0 and not moved: moved = true; stand = _lookout(m.altar_at() + Vector3.UP * 1.5)
 		if gone > 0.0: look_at_ = look_at_.lerp(killer.chest() if is_instance_valid(killer) and killer != f and killer.alive and not killer.has("hidden") and killer.global_position.distance_to(f.fell_at) < 25.0 else m.altar_at() + Vector3.UP * 1.5, gone); look_at_.y = maxf(look_at_.y, lerpf(look_at_.y, stand.y - 0.3 * Vector2(look_at_.x - stand.x, look_at_.z - stand.z).length(), gone))
-		cam.position = cam.position.lerp(stand, 1.0 - exp(-dt * 6.5))
+		cam.position = cam.position.lerp(stand, 1.0 - exp(-dt * 6.5)); _clear_view(true)
 		var t := cam.global_transform.looking_at(look_at_, Vector3.UP) if cam.global_position.distance_to(look_at_) > 0.5 else cam.global_transform
 		cam.global_transform.basis = cam.global_transform.basis.slerp(t.basis, 1.0 - exp(-dt * 5.0)).orthonormalized()
 
+var unseen := {}   # who stands right against the eye of the fallen, and so is not drawn
+func _clear_view(fallen: bool) -> void:
+	for o: Fighter in m.fighters:
+		if o == f or not is_instance_valid(o.body): continue
+		var by := cam.global_position - o.global_position; var tall := o.head_h() + 0.4   # how far the eye is from the pillar of air they fill
+		var off := Vector3(by.x, by.y - clampf(by.y, 0.0, tall), by.z).length()
+		var close := fallen and o.alive and off < (1.7 if unseen.has(o) else 1.4)   # a little further to come back, so nobody flickers
+		if close == unseen.has(o): continue
+		if close: unseen[o] = true
+		else: unseen.erase(o)
+		for x: VisualInstance3D in o.body.find_children("*", "VisualInstance3D", true, false): x.layers = 0 if close else 1
 var moved := false
 func _lookout(to: Vector3) -> Vector3:   # a clear place near by to follow the fight from, with no wall filling half the picture
 	var from := f.fell_at + Vector3.UP * 0.9; var best := stand; var most := -INF
