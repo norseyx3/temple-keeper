@@ -438,3 +438,40 @@ static func level_up(parent: Node, at: Vector3, c := Color(1.0, 0.85, 0.35)) -> 
 	p.emitting = true
 	parent.get_tree().create_timer(1.8).timeout.connect(p.queue_free)
 	ring(parent, at, 1.2, Color(c.r, c.g, c.b, 0.8))
+
+
+## Dust in the air (v0.4.370): a few faint motes drifting slowly near the middle of the view,
+## catching the torchlight, so the temple feels like a real place underground.
+static func air_dust(parent: Node3D) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.06, 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.vertex_color_use_as_albedo = true
+	m.albedo_color = Color(1.0, 0.92, 0.75, 0.85)
+	q.material = m
+	p.mesh = q
+	p.amount = 70
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(8.0, 1.2, 6.0)
+	p.position = Vector3(0, 1.3, 0)
+	p.direction = Vector3(0.3, 0.2, 0.1)
+	p.spread = 180.0
+	p.gravity = Vector3(0, -0.01, 0)
+	p.initial_velocity_min = 0.03
+	p.initial_velocity_max = 0.12
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.25, Color(1, 1, 1, 0.8))
+	fade.add_point(0.75, Color(1, 1, 1, 0.8))
+	p.color_ramp = fade
+	p.local_coords = false
+	parent.add_child(p)
+	p.emitting = true
+	return p

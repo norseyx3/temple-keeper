@@ -137,6 +137,8 @@ func _ready() -> void:
 	rig.bounds = Rect2(0, 0, map.width, map.height)
 	add_child(rig)
 	rig.process_mode = Node.PROCESS_MODE_ALWAYS
+	if not Biomes.info().get("daylight", false):
+		Effects.air_dust(rig)   # motes drifting near the middle of the view (v0.4.370)
 	var bats := Bats.new()   # cave bats in the bare tunnels, for looks (v0.4.241)
 	bats.name = "Bats"
 	bats.map = map
