@@ -1152,7 +1152,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 	var r0 := RandomNumberGenerator.new(); r0.seed = 7
 	if info.get("theme") == "norse": _tree()
 	if info.get("smooth", false) and look != "jungle": _crowns()
-	if info.get("smooth", false): _hangings(); Facade.raise(self)
+	if info.get("smooth", false): _hangings(); Facade.raise(self); Garden.plant(self)
 	if info.get("theme") == "jungle": _under(r0); Jungle.plant(self)
 	for r in rows:
 		for c in cols:

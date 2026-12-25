@@ -16,8 +16,8 @@ static func _leaf(young: Color, old: Color, pairs: float, slant: float, sway: fl
 	m.set_shader_parameter("young", young); m.set_shader_parameter("old", old); m.set_shader_parameter("pairs", pairs); m.set_shader_parameter("slant", slant); m.set_shader_parameter("sway", sway); return m
 
 ## A ring of long leaves that rise, bend over and hang: [how many, length, rise, drop, half width, turn]
-static func crown(rings: Array, m: Material) -> ArrayMesh:
-	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); const N := 7
+static func crown(rings: Array, m: Material, N := 7) -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for g in rings:
 		for i in int(g[0]):
 			var a: float = TAU * i / g[0] + g[5] + 0.25 * sin(i * 4.1); var long: float = g[1] * (1.0 + 0.16 * sin(i * 2.7)); var d := Vector3(sin(a), 0, cos(a)); var side := Vector3(cos(a), 0, -sin(a)); var line := []
@@ -27,10 +27,10 @@ static func crown(rings: Array, m: Material) -> ArrayMesh:
 					st.set_uv(Vector2(q[1], float(q[0]) / N)); st.set_normal(Vector3.UP); st.add_vertex(line[q[0]] + side * float(q[1]) * g[4] - Vector3.UP * absf(q[1]) * g[4] * 0.35)
 	st.generate_normals(); var made := st.commit(); made.surface_set_material(0, m); return made
 
-static func _many(on: Node3D, mesh: Mesh, all: Array, shadow := false) -> void:   # the same plant many times over, in squares so what is behind you costs nothing
+static func _many(on: Node3D, mesh: Mesh, all: Array, shadow := false, room := 30.0) -> void:   # the same plant many times over, in squares so what is behind you costs nothing
 	var tiles := {}
 	for t: Transform3D in all:
-		var k := Vector2i(floori(t.origin.x / 30.0), floori(t.origin.z / 30.0))
+		var k := Vector2i(floori(t.origin.x / room), floori(t.origin.z / room))
 		if not tiles.has(k): tiles[k] = []
 		tiles[k].append(t)
 	for k in tiles:

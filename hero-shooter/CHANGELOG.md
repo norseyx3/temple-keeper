@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.93.0 (2026-12-25 07:23 UTC): In Bloom
+- Things grow on nine maps and the training ground. Olympus has ivy, bright pink blossom and cypresses; Asphodel pale flowers and bare white trees; Egypt palms; Xibalba vines; the moon golden osmanthus and hanging lanterns; Yggdrasil snow along every roof, icicles and pines.
+- Something small is always in the air: petals, snow, dust, or fireflies in Xibalba.
+- All of it is on the walls, on the roofs or hard against a wall's foot, so nothing hides a fighter or stops a shot.
+
 ## v0.92.0 (2026-12-25 07:14 UTC): A Word With You
 - Speak to your side: hold **C** for a wheel of words, let go over one to say it. Ask for healing, call everyone together, fall back, go in, tell them how far your ultimate is, say hello, thanks or well fought.
 - **X** asks for healing at once.
