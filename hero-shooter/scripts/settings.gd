@@ -59,7 +59,7 @@ static func save() -> void:
 static func apply() -> void:
 	Sfx.vol = volume
 	var tree := Engine.get_main_loop() as SceneTree
-	if tree and tree.root: tree.root.msaa_3d = Viewport.MSAA_4X if soft else Viewport.MSAA_DISABLED; tree.root.mesh_lod_threshold = 1.0 if soft else 5.0; tree.root.scaling_3d_scale = clampf(sharp, 0.5, 1.0)
+	if tree and tree.root: tree.root.msaa_3d = Viewport.MSAA_4X if soft else Viewport.MSAA_DISABLED; tree.root.mesh_lod_threshold = 2.0 if soft else 5.0; tree.root.scaling_3d_scale = clampf(sharp, 0.5, 1.0)
 	if DisplayServer.get_name() != "headless":
 		var sync := DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED
 		if DisplayServer.window_get_vsync_mode() != sync: DisplayServer.window_set_vsync_mode(sync)

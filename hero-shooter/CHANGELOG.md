@@ -1,5 +1,8 @@
 # Agon changelog
 
+## v0.96.0 (2026-12-25 08:06 UTC): Lighter Shadows
+- With shadows on, the graphics card has about 30% fewer triangles and 15% fewer separate things to draw, measured on Olympus, the moon, the Houses and Yggdrasil, with no difference to be seen in the pictures. Shadows use two layers instead of four, and far things turn to simpler shapes a little sooner.
+
 ## v0.95.0 (2026-12-25 07:59 UTC): Runs Its Best
 - If the game runs slowly, Options can now help: picture sharpness draws the world more coarsely while words and signs stay crisp, vertical sync can be turned off, and the frame rate can be shown in the corner.
 - When it stays under 40 frames a second for a while in a match, the game says once where those options are. It never changes them itself.
