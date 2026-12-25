@@ -291,16 +291,33 @@ func room_for(team: int, point: int) -> int:
 	if (sa > sb) == (team == 0): return a
 	return b
 
-func spawn_point(team: int, i: int, point: int) -> Vector3:
-	var k := room_for(team, point)
-	var mid := room_mid[k]
-	var out := (points[point] - mid) * Vector3(1, 0, 1)
-	var side := out.normalized().cross(Vector3.UP); var wide := Vector3.ZERO
-	for p: Vector3 in spawns[k]: wide = wide.max((p - mid).abs())
-	if absf(wide.x - wide.z) > 1.0: side = Vector3.RIGHT if wide.x > wide.z else Vector3.BACK   # they line up along the longer side of the room
-	if absf(side.x) > absf(side.z): side = Vector3(signf(side.x), 0, 0)
-	else: side = Vector3(0, 0, signf(side.z))
-	return mid + side * [0, -1, 1, -2, 2][i % 5] * 1.7 + Vector3.UP * 0.05
+func spawn_point(team: int, i: int, point: int) -> Vector3:   # a team stands in its great doorway, each with an opening before them
+	var k := room_for(team, point); var run: Array = _front(k)[0]; var ways := run.filter(func(e): return e[2]); var n := ways.size(); var j := i % 5
+	var back := 1.5
+	if n >= 5: j = roundi([2, 1, 3, 0, 4][j] * (n - 1) / 4.0)
+	elif j >= n: back = 2.5; j -= n   # a narrow door: the rest wait in a second row
+	var d := Vector3(run[0][1].x, 0, run[0][1].y); var at_: Vector3 = ways[mini(j, n - 1)][0]
+	while back > 0.5 and not in_room(at_ - d * T * back, k): back -= 0.5
+	return Vector3(at_.x, 0.0, at_.z) - d * T * back + Vector3.UP * (room_mid[k].y + 0.05)
+
+func facing(p: Vector3, point: int) -> float:   # which way to look on coming back: out of the door, to where the view is longest, leaning towards the altar
+	var k: int = room_at.get(cell(p), -1); var altar := yaw_to(p, points[point])
+	if k < 0 or _front(k).is_empty(): return altar
+	var run: Array = _front(k)[0]; var posts := {}; var d: Vector2i = run[0][1]; var ahead := atan2(-d.x, -d.y)
+	for e in run: if not e[2]: for u in [-0.3, 0.3]: posts[cell(e[0] + Vector3(d.x, 0, d.y) * u)] = true
+	var best := ahead; var most := -INF
+	for i in range(-11, 12):
+		var a := ahead + i * 0.09; var sum := 0.0
+		for q in [-3, -2, -1, 0, 1, 2, 3]:
+			var way := Vector3(-sin(a + q * 0.13), 0, -cos(a + q * 0.13)); var far := 1.0
+			while far < 40.0:
+				var c := cell(p + way * far)
+				if posts.has(c) and far < 8.0 or not room_at.has(c) and (at(c.x, c.y) == "#" or flat(c.x, c.y) > 1.9): break
+				far += 1.0
+			sum += far * (4 - absi(q)) / 16.0
+		sum += cos(a - altar) * 6.0 - absf(i) * 0.7
+		if sum > most: most = sum; best = a
+	return best
 
 static func yaw_to(a: Vector3, b: Vector3) -> float:
 	var v := b - a

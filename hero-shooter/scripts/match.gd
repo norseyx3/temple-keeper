@@ -130,7 +130,7 @@ func slot_of(f: Fighter) -> int:
 func _place_all() -> void:
 	for f in fighters:
 		var at := post(f)
-		f.revive(at, (arena.yaw_to(at, arena.points[point]) if mode != "range" else 0.0))
+		f.revive(at, (arena.facing(at, point) if mode != "range" else 0.0))
 
 func post(f: Fighter) -> Vector3:   # where a fighter comes back
 	if mode == "range" and f != me:
@@ -383,7 +383,7 @@ func _respawns(dt: float) -> void:
 		f.respawn_in -= dt
 		if f.respawn_in <= 0.0:
 			var at := post(f)
-			f.revive(at, (arena.yaw_to(at, arena.points[point]) if mode != "range" else 0.0))
+			f.revive(at, (arena.facing(at, point) if mode != "range" else 0.0))
 			Fx.ring(self, f.global_position, 1.6, f.d.color)
 
 func finish(t: int) -> void:

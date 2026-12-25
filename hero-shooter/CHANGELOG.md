@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.62.0 (2026-12-25 00:00 UTC): Out of the Doorway
+- You start and come back in your team's doorway, looking out at the map. On most maps you used to face a wall or a door post.
+- A match opens with the name of the place, the mode and what your side has to do. In Siege that tells you whether you attack or defend.
+- The last five seconds before the gates open are counted down large, with a tick.
+- The first of your team stands in front in narrow doorways, so nobody's back fills your view.
+
 ## v0.61.0 (2026-12-24 23:41 UTC): The Broken Roof
 - The House of the Lords on the Black Road has gone back to the jungle. The middle of its roof has fallen in, and daylight and vines come down through the hole.
 - The point inside is a court of mossy stone now, so its edge shows on the floor.

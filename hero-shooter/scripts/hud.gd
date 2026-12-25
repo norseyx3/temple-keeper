@@ -153,6 +153,7 @@ func _draw() -> void:
 	if f.alive: _wind()
 	_top(); _feed(); _cries()
 	if f.alive: _notes(); _hurt()
+	if m.state == Match.READY and m.mode != "range" and not show_help and not show_score: _opening()
 	if hint and f.alive and not show_help and not show_score and kill_t <= 0.0 and not Fighter.HARM.any(func(n): return f.has(n)):   # lessons wait while there is something more pressing in that place
 		var s: String = _lessons()[hint][0]; var w := Look.bold.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x + 44
 		var r := Rect2(size.x * 0.5 - w * 0.5, size.y * 0.76, w, 44)
@@ -528,6 +529,26 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 	_rim(Color(e, k), true)
 	if ult_most > 1.5:
 		var o := Vector2(size.x * 0.5, size.y - 74); draw_circle(o, 38, Color(0.08, 0.09, 0.14, 0.9)); draw_arc(o, 36, -PI * 0.5, -PI * 0.5 + TAU * left / ult_most, 48, e.lightened(0.3), 8); txt(o + Vector2(0, 9), str(ceili(left)), 28, Look.CREAM, 1)
+
+var told := -1
+func _opening() -> void:   # where you are and what you came for, then the last seconds before the gates
+	var x := size.x * 0.5; var y := size.y * 0.25; var left: float = m.rules.ready - m.clock
+	var a := smoothstep(0.2, 0.8, m.clock) * smoothstep(5.0, 4.3, m.clock)
+	if a > 0.0:
+		var mine := m.attack == f.team; var turn := "" if m.mode == "siege" or m.round_no == 0 else "Round %d.  " % (m.round_no + 1)
+		var todo: String = ("You attack. Take both altars before the time runs out" if mine else "You defend. Keep them off the altars") if m.mode == "siege" else turn + m.rules.text
+		var wide := 330.0 * (1.0 - pow(1.0 - clampf(m.clock / 1.4, 0.0, 1.0), 3.0))
+		txt(Vector2(x, y - 58), m.rules.name, 24, Color(Look.CREAM, a), 1)
+		txt(Vector2(x, y + 12), m.arena.info.name, 72, Color(Look.GOLD.lightened(0.15), a), 1, Look.title_font)
+		for s in [-1, 1]: draw_colored_polygon(PackedVector2Array([Vector2(x, y + 31), Vector2(x + s * wide, y + 32.5), Vector2(x, y + 34)]), Color(Look.GOLD, 0.8 * a))
+		draw_colored_polygon(PackedVector2Array([Vector2(x - 7, y + 32), Vector2(x, y + 25), Vector2(x + 7, y + 32), Vector2(x, y + 39)]), Color(Look.GOLD, a))
+		txt(Vector2(x, y + 70), todo, 24, Color((Look.CREAM if m.mode != "siege" else m_col(mine)), a), 1)
+	elif left < 5.0 and left > 0.0:
+		var n := ceili(left); var part := n - left
+		if n != told: Sfx.ui("tick", -4.0, 1.0 + (5 - n) * 0.06)
+		txt(Vector2(x, y + 26 + 22 * (1.0 - minf(part * 6.0, 1.0))), str(n), 84 + int(40 * pow(1.0 - minf(part * 4.0, 1.0), 2.0)), Color(Look.GOLD.lightened(0.2), 1.0 - 0.7 * part * part), 1, Look.title_font)
+		told = n
+func m_col(mine: bool) -> Color: return Color(1.0, 0.78, 0.5) if mine else Color(0.62, 0.84, 1.0)
 
 func _notes() -> void:
 	var y := 200.0 + 48.0 * cries.filter(func(n): return is_instance_valid(n[0]) and n[0] != f and t - n[1] < 2.8).size()

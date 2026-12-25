@@ -450,7 +450,7 @@ func _read(b: PackedByteArray) -> int:   # where everybody is and how the match 
 		if f != m.me or watching: f.faith = faith; f.grounded = bits & 2 != 0; f.vars["blocking"] = bits & 4 != 0; f.slide_t = 0.3 if bits & 8 else -1.0; f.crouch = bits & 16 != 0
 		var alive := bits & 1 != 0
 		if alive and not f.alive:
-			f.revive(pos, m.arena.yaw_to(pos, m.altar_at())); f.hp = hp
+			f.revive(pos, m.arena.facing(pos, m.point)); f.hp = hp
 			if f == m.me: past.clear()
 		elif not alive and f.alive:
 			f.alive = false; f.time_dead = 0.0; f.fell_at = pos; f.collision_layer = 0; f.dash_t = -1.0

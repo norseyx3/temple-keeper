@@ -144,6 +144,9 @@ func _ready() -> void:
 				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()
 				for k in range(2, a.size() - 5, 6):
 					cl.look_at_from_position(ml.arena.pos(float(a[k]), float(a[k + 1]), float(a[k + 2])), ml.arena.pos(float(a[k + 3]), float(a[k + 4]), float(a[k + 5]))); await wait(3); get_viewport().get_texture().get_image().save_png("%s/look_%d.png" % [out, k / 6])
+			"wakes":   # wakes:map:team:point : what someone sees on coming back
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.1, ""); var mw: Match = main.m; mw.point = int(a[3]); var pw := mw.arena.spawn_point(int(a[2]), 0, mw.point)
+				mw.me.global_position = pw; mw.me.velocity = Vector3.ZERO; main.player.yaw = mw.arena.facing(pw, mw.point); await wait(8)
 			"flight":   # flight:hero:hero : each hero's shot in the air, a row each: three moments of your own, then three of a foe's that flies past you
 				var sf := Image.create(1920, 180 * (a.size() - 1), false, Image.FORMAT_RGB8); Settings.mode = "koth"; main.force_map = "court"
 				for r in range(1, a.size()):
