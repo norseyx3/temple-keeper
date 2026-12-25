@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.74.0 (2026-12-25 02:35 UTC): Better Tailoring
+- Knees no longer poke through skirts and tunics when the hips turn away from the chest: the whole front of the cloth gives way, not only the half over that leg.
+- Bent arms are drawn with fewer pieces, so a full fight costs no more than before the elbows.
+
 ## v0.73.0 (2026-12-25 02:22 UTC): Elbows
 - Every fighter has elbows. Arms used to be straight from the shoulder to the fist, which made everyone move like a toy soldier.
 - Arms fold on the run, draw back before a blow and straighten as it lands. Atalanta and Hou Yi pull the string back to the cheek. Shields sit on a bent forearm.

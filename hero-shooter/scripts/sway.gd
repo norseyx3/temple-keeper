@@ -33,14 +33,19 @@ func _seen(leg: Node3D) -> Transform3D:   # the cloth hangs on the hips, which t
 
 func _process(_dt: float) -> void:
 	if pieces.is_empty() or not pieces[0].is_visible_in_tree(): return
+	var swung := {}; var over := {}   # how far each leg swings, and how far its knee has come over to the other half of the cloth
 	for g: String in ["right", "left"]:
 		var leg: Node3D = bones["leg_" + g]; if leg == null: continue
 		var rel := _seen(leg); var off: Vector3 = (rel.origin - home[g]) / 0.2   # a hip that has moved counts like a leg that has swung
 		var down := (rel.basis * Vector3.DOWN).normalized() + Vector3(off.x, 0, off.z); var side := 1.0 if g == "right" else -1.0
 		var shin: Node3D = bones["shin_" + g]; var low := rel.basis * (shin.transform.basis * Vector3.DOWN) if shin else down
 		var swing := atan2(-down.z, -down.y) / (PI * 0.25)
-		_mix("fore_" + g, clampf(swing * 1.22, 0.0, 2.0)); _mix("back_" + g, clampf(-swing, 0.0, 2.0)); _mix("out_" + g, clampf(down.x * side / 0.7, 0.0, 1.6))
+		var knee := rel.origin + rel.basis.orthonormalized() * Vector3(0, -0.2, 0); swung[g] = swing; over[g] = clampf(1.0 - knee.x * side / maxf(absf(home[g].x), 0.03), 0.0, 1.0)
+		_mix("out_" + g, clampf(down.x * side / 0.7, 0.0, 1.6))
 		_mix("kick_" + g, clampf((_back(low) - _back(rel.basis * Vector3.DOWN)) / (PI * 0.25), 0.0, 2.0) * clampf(1.0 - swing * 0.6, 0.2, 1.0))
+	for g: String in swung:
+		var o := "left" if g == "right" else "right"; var on: float = swung[g]; var also: float = swung.get(o, 0.0) * over.get(o, 0.0)
+		_mix("fore_" + g, clampf(maxf(on, also) * 1.22, 0.0, 2.0)); _mix("back_" + g, clampf(maxf(-on, -also), 0.0, 2.0))
 
 func _mix(what: String, k: float) -> void:
 	if absf(float(last.get(what, 0.0)) - k) < 0.004: return

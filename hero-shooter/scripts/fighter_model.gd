@@ -92,14 +92,15 @@ func _hulls(model: String) -> void:
 			cloth.append(m)
 			for l: Array[MeshInstance3D] in [edges, shades]:
 				var x := MeshInstance3D.new(); x.mesh = m.mesh; x.transform = m.transform; m.get_parent().add_child(x); l.append(x); cloth.append(x)
-		if not parts.has(m.get_parent()): parts[m.get_parent()] = []
-		parts[m.get_parent()].append(m)
+		var on := Elbow.gather(m.get_parent())
+		if not parts.has(on): parts[on] = []
+		parts[on].append(m)
 	for on: Node3D in parts:
 		var key := "%s:%s" % [model, root.get_path_to(on)]
 		if not hulls.has(key): hulls[key] = _hull(parts[on], on)
 		for l: Array[MeshInstance3D] in [edges, shades]:
 			var x := MeshInstance3D.new(); x.mesh = hulls[key]; on.add_child(x); l.append(x)
-			if on is Skeleton3D: x.skin = (parts[on][0] as MeshInstance3D).skin; x.skeleton = NodePath("..")
+			if on is Skeleton3D: x.skin = (on.get_child(0) as MeshInstance3D).skin; x.skeleton = NodePath("..")
 			if on.name == "weapon": held_box = x
 	if not cloth.is_empty(): var sway := Sway.new(); sway.setup(root, cloth); add_child(sway)
 	if held_box: var b := held_box.mesh.get_aabb(); staff = b.end.y if b.size.y > 1.3 * maxf(b.size.x, b.size.z) and b.end.y > b.size.y * 0.35 else 0.0
@@ -107,17 +108,22 @@ func _hulls(model: String) -> void:
 	for x in shades: x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 
 static func _hull(of: Array, on: Node = null) -> Mesh:
-	var at := PackedVector3Array(); var out := PackedVector3Array(); var order := PackedInt32Array()
+	var at := PackedVector3Array(); var out := PackedVector3Array(); var order := PackedInt32Array(); var who_ := PackedInt32Array(); var much := PackedFloat32Array()
+	var bend: Vector3 = (on as Skeleton3D).get_bone_rest(1).origin if on is Skeleton3D else Vector3.ZERO
 	for m: MeshInstance3D in of:
 		if m.mesh is ArrayMesh and m.mesh.get_blend_shape_count() > 0: continue   # moves by itself
 		for i in m.mesh.get_surface_count():
 			var a := m.mesh.surface_get_arrays(i); var n := at.size()
-			at.append_array(m.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)); out.append_array(a[Mesh.ARRAY_NORMAL])   # parts are not turned against the joint they hang on
+			var hangs := on is Skeleton3D and m.get_parent().name.begins_with("fore_")
+			at.append_array(Transform3D(Basis(), bend if hangs else Vector3.ZERO) * m.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)); out.append_array(a[Mesh.ARRAY_NORMAL])   # parts are not turned against the joint they hang on
+			if on is Skeleton3D:
+				for k in range(n, at.size()): var w := 1.0 if hangs else Elbow.weight(at[k].y, bend.y) if m.get_parent() == on else 0.0; who_.append_array([0, 1, 0, 0]); much.append_array([1.0 - w, w, 0.0, 0.0])
 			if a[Mesh.ARRAY_INDEX] == null: for k in at.size() - n: order.append(n + k)
 			else: for k: int in a[Mesh.ARRAY_INDEX]: order.append(n + k)
 	var all := []; all.resize(Mesh.ARRAY_MAX); all[Mesh.ARRAY_VERTEX] = at; all[Mesh.ARRAY_NORMAL] = out; all[Mesh.ARRAY_INDEX] = order
+	if on is Skeleton3D: all[Mesh.ARRAY_BONES] = who_; all[Mesh.ARRAY_WEIGHTS] = much
 	var im := ImporterMesh.new(); im.add_surface(Mesh.PRIMITIVE_TRIANGLES, all); im.generate_lods(25.0, 60.0, [])
-	return im.get_mesh() if not on is Skeleton3D else Elbow.fasten(im.get_mesh(), Transform3D(), (on as Skeleton3D).get_bone_rest(1).origin.y)
+	return im.get_mesh()
 
 func clip(part: String) -> String:
 	for a in ap.get_animation_list():

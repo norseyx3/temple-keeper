@@ -41,11 +41,19 @@ static func fasten(mesh: Mesh, lies: Transform3D, y: float) -> Mesh:
 	for i in mesh.get_surface_count():
 		var a := mesh.surface_get_arrays(i); var v: PackedVector3Array = lies * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array); var who := PackedInt32Array(); var much := PackedFloat32Array(); who.resize(v.size() * 4); much.resize(v.size() * 4)
 		for k in v.size():
-			var w := smoothstep(y + SOFT, y - SOFT, v[k].y); who[k * 4 + 1] = 1; much[k * 4] = 1.0 - w; much[k * 4 + 1] = w
+			var w := weight(v[k].y, y); who[k * 4 + 1] = 1; much[k * 4] = 1.0 - w; much[k * 4 + 1] = w
 		a[Mesh.ARRAY_VERTEX] = v; a[Mesh.ARRAY_BONES] = who; a[Mesh.ARRAY_WEIGHTS] = much
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mesh.surface_get_material(i))
 	im.generate_lods(25.0, 60.0, [])
 	return im.get_mesh()
+
+static func weight(at_y: float, y: float) -> float: return smoothstep(y + SOFT, y - SOFT, at_y)
+
+static func gather(parent: Node) -> Node:   # shadow and outline take the whole arm as one piece, on its two bones
+	if parent.name.begins_with("arm_") or parent.name.begins_with("fore_"):
+		var a := parent if parent.name.begins_with("arm_") else parent.get_parent()
+		for c in a.get_children(): if c is Skeleton3D: return c
+	return parent
 
 ## Folds the arm by so much. The shoulder gives back a share of it, so the hand stays about where the clip wants it, and the weapon keeps its slant.
 func pose(much: float, share := 0.4) -> void:
