@@ -257,8 +257,9 @@ static func volume(on: Node3D, f: Fighter, kind: String, r: float, h: float) -> 
 const RIPPLE := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
 uniform vec4 col : source_color; uniform float left = 1.0; varying float up; varying float turn;
 void vertex(){ up = VERTEX.y + 0.5; turn = atan(VERTEX.x, VERTEX.z); }
-void fragment(){ float crest = 0.72 + 0.16 * sin(turn * 9.0 + left * 7.0) + 0.09 * sin(turn * 23.0 - left * 11.0); float lip = smoothstep(crest - 0.13, crest - 0.07, up) * (1.0 - smoothstep(crest - 0.02, crest, up)); float low = (1.0 - smoothstep(crest - 0.03, crest, up)) * up * 0.45;
- ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.6); ALPHA = max(low, lip * 0.9) * left; }"   # the front of a pulse, chest high: from inside, a dome cannot be seen, but this is watched as it rolls out
+void fragment(){ float crest = 0.86 + 0.045 * sin(turn * 7.0 + left * 5.0) + 0.028 * sin(turn * 19.0 - left * 9.0); float down = crest - up; float lip = smoothstep(0.11, 0.015, down) * smoothstep(-0.012, 0.0, down);
+ float strands = 0.65 + 0.35 * sin(turn * 64.0 + sin(up * 7.0 + left * 6.0) * 1.6); float low = step(0.0, down) * pow(clamp(1.0 - down / 0.85, 0.0, 1.0), 1.5) * 0.55 * strands;
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.55); ALPHA = max(low, lip * 0.85) * left; }"   # the front of a pulse, chest high: from inside, a dome cannot be seen, but this is watched as it rolls out
 static func _ripple(f: Fighter, at: Vector3, r: float) -> void:
 	var mi := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 1.0; k.height = 1.0; k.radial_segments = 72; k.rings = 1; k.cap_top = false; k.cap_bottom = false
 	mi.mesh = k; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var s := ShaderMaterial.new(); s.shader = _shader("ripple", RIPPLE); s.set_shader_parameter("col", f.d.color.lerp(Look.foe(), 0.6) if is_foe(f) else f.d.color.lerp(Color.WHITE, 0.15)); mi.material_override = s
@@ -534,29 +535,40 @@ static func _ray(c: Color, w: float, long: float) -> Node3D:   # a round streak 
 	if not _rays.has("mesh"): var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 1.0; k.height = 1.0; k.radial_segments = 14; k.rings = 1; k.cap_top = false; k.cap_bottom = false; _rays.mesh = k
 	if not _rays.has(c): var q := ShaderMaterial.new(); q.shader = _shader("ray", RAY); q.set_shader_parameter("col", c); _rays[c] = q
 	mi.mesh = _rays.mesh; mi.material_override = _rays[c]; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.rotation.x = PI * 0.5; mi.scale = Vector3(w * 0.8, long, w * 0.8); return n
-static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: float, forks := 0) -> void:   # lightning as it is drawn on vases: jagged, gold round white, from a down to b
+const ARC := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled; uniform float left = 1.0; uniform float down = 1.0; uniform vec3 col : source_color = vec3(1.0, 0.60, 0.04);
+void fragment(){ float d = abs(UV.y * 2.0 - 1.0); float thick = COLOR.r; float core = 1.0 - smoothstep(0.20 * left, 0.20 * left + 0.10, d); float halo = 1.0 - smoothstep(0.30, 1.0, d);
+ float shiver = 0.85 + 0.15 * sin(UV.x * 60.0 - TIME * 90.0); vec3 c = mix(col, vec3(1.0, 0.86, 0.36), smoothstep(0.55, 1.0, halo)); ALBEDO = mix(c, vec3(1.0, 1.0, 0.97), core); float head = 1.0 - smoothstep(down - 0.05, down, UV.x);
+ ALPHA = clamp(max(core, halo * 0.95 * shiver) * smoothstep(0.0, 0.35, left) * mix(0.8, 1.0, thick), 0.0, 1.0) * head; }"
+static func _crook(a: Vector3, b: Vector3, fine: float, wild: float) -> Array:   # a path that breaks, and whose pieces break again, as lightning does
+	var out := [a, b]; var size := a.distance_to(b)
+	while size > fine:
+		var more_ := [out[0]]
+		for i in out.size() - 1:
+			var p: Vector3 = out[i]; var q: Vector3 = out[i + 1]; var on := (q - p).normalized(); var side := on.cross(Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5)).normalized()
+			more_.append(p.lerp(q, randf_range(0.36, 0.64)) + side * size * wild * randf_range(0.45, 1.0)); more_.append(q)
+		out = more_; size *= 0.5
+	return out
+static func _jag(m: Node3D, a: Vector3, b: Vector3, w0: float, w1: float, step: float, forks := 0) -> void:   # lightning, from a down to b: a white-hot thread in a golden glow, with forks that thin out to nothing
 	if off or a.distance_to(b) < 0.1: return
-	var cam := m.get_viewport().get_camera_3d(); var eye: Vector3 = cam.global_position if cam else a + Vector3.BACK; var along := (b - a).normalized(); var long := a.distance_to(b)
-	var side_ := along.cross(eye - (a + b) * 0.5).normalized(); var n := maxi(3, int(long / step)); var lines := [[]]; var turn := 1.0 if randf() < 0.5 else -1.0
-	for i in n + 1:
-		var u := float(i) / n; lines[0].append(a.lerp(b, clampf(u + (randf_range(-0.25, 0.25) / n if i > 0 and i < n else 0.0), 0, 1)) + side_ * turn * randf_range(0.35, 1.0) * step * 0.6 * sin(PI * clampf(u * 0.92 + 0.08, 0, 1))); turn = -turn
-	lines[0][n] = b; if w0 < 0.2: lines[0][0] = a
-	for k in forks:
-		var i := 2 + k * 2
-		if i < n: var o: Vector3 = lines[0][i]; var s := side_ * (1.0 if k % 2 else -1.0) * step; lines.append([o, o + s * 0.9 + along * step * 0.5, o + s * 1.0 + along * step * 1.4, o + s * 1.9 + along * step * 2.1])
-	var node := Node3D.new(); m.add_child(node)
-	for layer in 2:
-		var im := ImmediateMesh.new(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES); var near_ := (eye - (a + b) * 0.5).normalized() * 0.03 * layer
-		for l: Array in lines:
-			var rims := []
-			for i in l.size():
-				var u := float(i) / (l.size() - 1); var w: float = (lerpf(w0, w1, u) if l == lines[0] else w0 * 0.6 * (1.0 - u)) * (0.42 if layer else 1.0)
-				var on: Vector3 = (l[mini(i + 1, l.size() - 1)] - l[maxi(i - 1, 0)]).normalized(); var o: Vector3 = on.cross(eye - l[i]).normalized() * w * clampf(eye.distance_to(l[i]) / 7.0, 0.08, 1.0); rims.append([l[i] - o + near_, l[i] + o + near_])
-			for i in l.size() - 1:
-				var q := [rims[i][0], rims[i][1], rims[i + 1][1], rims[i + 1][0]]
-				for k in [0, 1, 2, 0, 2, 3]: im.surface_add_vertex(q[k])
-		im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.material_override = glow(Color(1, 0.98, 0.88) if layer else Color(1, 0.76, 0.16), 0.97); node.add_child(mi)
-	var tw := node.create_tween(); tw.tween_interval(0.1); tw.tween_callback(node.hide); tw.tween_interval(0.035); tw.tween_callback(node.show); tw.tween_interval(0.17); tw.tween_callback(node.queue_free)
+	var cam := m.get_viewport().get_camera_3d(); var eye: Vector3 = cam.global_position if cam else a + Vector3.BACK; var along := (b - a).normalized(); var long := a.distance_to(b); var fine := step * 0.36
+	var main_ := _crook(a, b, fine, 0.19); var lines := [[main_, w0, w1, 0.0, 1.0, 1.0]]
+	for k in forks * 2:
+		var u := randf_range(0.15, 0.8); var i := clampi(int(u * main_.size()), 1, main_.size() - 2); var o: Vector3 = main_[i]; var away := along.cross(Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5)).normalized()
+		var far := long * randf_range(0.14, 0.30) * (1.0 if k < forks else 0.55); lines.append([_crook(o, o + (along * 0.8 + away).normalized() * far, fine, 0.2), lerpf(w0, w1, u) * (0.6 if k < forks else 0.4), 0.0, u, minf(u + far / long, 1.0), 0.0])
+	var im := ImmediateMesh.new(); im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	for l: Array in lines:
+		var path: Array = l[0]; var rims := []; var n: int = path.size() - 1
+		for i in n + 1:
+			var u := float(i) / n; var here: Vector3 = path[i]; var on: Vector3 = (path[mini(i + 1, n)] - path[maxi(i - 1, 0)]).normalized()
+			var w: float = lerpf(l[1], l[2], u) * 2.2 * clampf(eye.distance_to(here) / 7.0, 0.08, 1.6); rims.append([on.cross(eye - here).normalized() * w, lerpf(l[3], l[4], u)])
+		for i in n:
+			var c := Color(l[5], 0, 0); var o: Vector3 = path[i]; var p: Vector3 = path[i + 1]; var x: Array = rims[i]; var y: Array = rims[i + 1]
+			for q: Array in [[o - x[0], x[1], 0.0], [o + x[0], x[1], 1.0], [p + y[0], y[1], 1.0], [o - x[0], x[1], 0.0], [p + y[0], y[1], 1.0], [p - y[0], y[1], 0.0]]:
+				im.surface_set_color(c); im.surface_set_uv(Vector2(q[1], q[2])); im.surface_add_vertex(q[0])
+	im.surface_end(); var mi := MeshInstance3D.new(); mi.mesh = im; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(mi)
+	var mat_ := ShaderMaterial.new(); mat_.shader = _shader("arc", ARC); mi.material_override = mat_; mat_.set_shader_parameter("down", 0.35)
+	var set_ := func(v: float, what: String) -> void: mat_.set_shader_parameter(what, v)
+	var tw := mi.create_tween(); tw.tween_method(set_.bind("down"), 0.35, 1.06, 0.035); tw.tween_interval(0.055); tw.tween_method(set_.bind("left"), 1.0, 0.35, 0.03); tw.tween_method(set_.bind("left"), 0.35, 1.0, 0.02); tw.tween_method(set_.bind("left"), 1.0, 0.0, 0.2); tw.tween_callback(mi.queue_free)
 static func _zap(m: Node3D, a: Vector3, b: Vector3) -> void:
 	if off: return
 	var eye := m.get_viewport().get_camera_3d(); var hands := Projectile.view   # your own leaps from your weapon, not from under your chin

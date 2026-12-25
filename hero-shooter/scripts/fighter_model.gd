@@ -184,6 +184,7 @@ func set_rim(c: Color, thick := 1.0) -> void:
 	rim.set_shader_parameter("col", c); rim.set_shader_parameter("w", 0.04 * thick)
 	for x in edges: x.material_override = rim; x.visible = not dead
 
+var reach_ := Vector3.INF          # where the weapon ends, seen from its grip
 var thins := false                # a friend: gives way when they stand right before your eyes
 var clear := 1.0                  # 1 solid, 0 gone
 func thin_out(on: bool) -> void:
@@ -201,6 +202,9 @@ func _give_way(dt: float) -> void:
 	var eye := get_viewport().get_camera_3d(); if eye == null or own: return
 	var at := eye.global_position; var on := who.get_global_transform_interpolated().origin
 	var far: float = Vector3(at.x - on.x, maxf(0.0, maxf(on.y - at.y, at.y - on.y - who.d.h)), at.z - on.z).length() - who.d.r
+	if thins and far > 0.9 and far < 4.0 and is_instance_valid(held) and held.is_visible_in_tree():   # a friend's club or staff swung past your eyes counts as much as they do
+		if reach_ == Vector3.INF: var end = Hands.point(held); reach_ = end if end != null else Vector3.ZERO
+		var a := held.global_position; var b := held.global_transform * reach_; far = minf(far, at.distance_to(Geometry3D.get_closest_point_to_segment(at, a, b)) - 0.1)
 	_clear(move_toward(clear, 0.0 if (thins or not who.match_.me.alive) and far < (0.95 if clear > 0.5 else 1.3) else 1.0, dt * 7.0))
 
 func first_person(on: bool) -> void:   # you see your hands, not your own back

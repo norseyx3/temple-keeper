@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.109.0 (2026-12-25 15:13 UTC): White Heat
+- Lightning is redrawn: a white-hot thread in a golden glow that breaks and breaks again on its way down, with forks that thin out to nothing. It was a flat zigzag with a thick outline.
+- Pulses that roll out from around you have a soft crest instead of a squiggly white line.
+- When a friend's club or staff swings right past your eyes, it fades as the friend already did, so it can no longer cover the fight.
+
 ## v0.108.0 (2026-12-25 14:59 UTC): Through the Cloud
 - Sun Wukong can see the fight through his own cloud. Before, standing on it and looking down showed nothing but white, although dropping on whoever is below is the whole point of it. Friends see through it too, and foes do from high above.
 - The cloud has shaded folds, so it no longer looks like one flat white shape.
