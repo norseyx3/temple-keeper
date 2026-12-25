@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.100.0 (2026-12-25 11:01 UTC): Clear lines
+- Menu pages now lie over the fight going on behind them, darkened and out of focus, instead of over a flat dark blue.
+- Ah Puch has a real skull for a face, with deep eye sockets, a nose and teeth. Asag's eyes sit in the stone where they belong.
+- The MVP mark on the score page always follows the points. Before, during a match it could mark somebody from the other side with fewer points.
+- Every label in the options starts on the same line.
+- Eitri looks out over the beard instead of from behind it, and Charon's beard grows from the jaw.
+- The plants on and around the arenas have broad leaves that bend, in place of folded paper stars.
+- The border between what you see and what you don't is a soft, exact line from the corner that hides it. It used to be ragged and it shivered while you turned.
+
 ## v0.99.0 (2026-12-25 10:41 UTC): Nothing pops
 - Nothing pops any more. A patch of ground spreads out as it lands and draws together when it ends, walls and drifts sink back into the floor, and the flash of a hit closes instead of being switched off.
 - Whoever lands on top of somebody is shouldered aside, not moved from one picture to the next.

@@ -63,8 +63,21 @@ func stalk(a: Vector3, b: Vector3, r: float, c: Color) -> void:
 	for k in 6:
 		var u := x * cos(TAU * k / 6) + z * sin(TAU * k / 6); var w := x * cos(TAU * (k + 1) / 6) + z * sin(TAU * (k + 1) / 6)
 		tri(a + u * r, b + w * r * 0.7, a + w * r, [c, c, c]); tri(a + u * r, b + u * r * 0.7, b + w * r * 0.7, [c, c, c])
-func tuft(at: Vector3, n: int, size: float) -> void:   # leaves standing out of one spot
-	for i in n: var a := TAU * i / n + dice.randf() * 0.7; var way := Vector3(cos(a), dice.randf_range(0.3, 1.3), sin(a)).normalized(); leaf(at, way, Vector3.UP.slide(way).normalized(), size * dice.randf_range(0.75, 1.15), own[0], own[1])
+func blade(at: Vector3, out: Vector3, rise: float, size: float, c: Color, lit: Color) -> void:   # a broad leaf that rises, bends over and hangs its tip, folded along the middle
+	var side := out.cross(Vector3.UP).normalized(); var pts := []; var p := at; var tilt := rise
+	for i in 7: pts.append([p, tilt, sin(PI * pow(i / 6.0, 0.72)) * size * 0.27]); p += (out * cos(tilt) + Vector3.UP * sin(tilt)) * size / 6.0; tilt -= (0.14 + 0.07 * i) * (0.6 + rise * 0.45)
+	for s in [-1.0, 1.0]:
+		st.set_smooth_group(0 if s < 0.0 else 1); var tone := 0.0 if s * side.x < 0.0 else 0.22   # one half of the leaf catches the light
+		for i in 6:
+			var u: Array = pts[i]; var w: Array = pts[i + 1]; var nu: Vector3 = -out * sin(u[1]) + Vector3.UP * cos(u[1]); var nw: Vector3 = -out * sin(w[1]) + Vector3.UP * cos(w[1])
+			var a: Vector3 = u[0] + side * s * u[2] + nu * u[2] * 0.35; var b: Vector3 = w[0] + side * s * w[2] + nw * w[2] * 0.35
+			var cu := c.lerp(lit, clampf(i / 6.0 * 0.85 + tone, 0, 1)); var cw := c.lerp(lit, clampf((i + 1) / 6.0 * 0.85 + tone, 0, 1))
+			if s > 0.0: tri(u[0], a, b, [cu, cu, cw]); tri(u[0], b, w[0], [cu, cw, cw])
+			else: tri(u[0], b, a, [cu, cw, cu]); tri(u[0], w[0], b, [cu, cw, cw])
+func tuft(at: Vector3, n: int, size: float) -> void:   # leaves out of one spot: a wide ring that bends to the ground, and a few young ones upright in the middle
+	var inner := n / 3; var outer := n - inner; var turn := dice.randf() * TAU
+	for i in outer: var a := turn + TAU * i / outer + dice.randf_range(-0.18, 0.18); blade(at, Vector3(cos(a), 0, sin(a)), dice.randf_range(0.75, 1.0), size * dice.randf_range(1.05, 1.35), own[0].darkened(0.12), own[0].lerp(own[1], 0.75))
+	for i in inner: var a := turn + 0.5 + TAU * i / inner + dice.randf_range(-0.3, 0.3); blade(at, Vector3(cos(a), 0, sin(a)), dice.randf_range(1.2, 1.35), size * dice.randf_range(0.9, 1.1), own[0], own[1])
 func creeper(at: Vector3, wide: float) -> void:   # over the edge and down the side that faces the camera
 	for s in dice.randi_range(3, 4):
 		var x := dice.randf_range(-0.75, 0.75) * wide; var long := dice.randf_range(0.7, 1.9); var n := int(long / 0.15); var from := at + Vector3(x, 0.03, -0.4)

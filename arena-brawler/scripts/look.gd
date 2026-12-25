@@ -80,6 +80,8 @@ static func switch(b: CheckButton) -> void:
 	b.add_theme_icon_override("checked", pill(50, 26, GOLD, 1.0, Color(0.17, 0.1, 0.05))); b.add_theme_icon_override("unchecked", pill(50, 26, Color(0.26, 0.28, 0.36), 0.0, Color(0.72, 0.72, 0.74)))
 	for n in ["font_color", "font_pressed_color", "font_focus_color"]: b.add_theme_color_override(n, CREAM)
 	b.add_theme_color_override("font_hover_color", Color.WHITE); b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
+	var bare := StyleBoxEmpty.new(); bare.content_margin_top = 4; bare.content_margin_bottom = 4   # in line with everything above and below
+	for n in ["normal", "pressed", "hover", "hover_pressed", "disabled"]: b.add_theme_stylebox_override(n, bare)
 
 static func panel(pad := 18) -> PanelContainer:
 	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", frame("panel", box(PANEL, Color(0.42, 0.4, 0.34), 2, pad), pad)); var x := p.get_theme_stylebox("panel") as StyleBoxFlat; if x: x.set_corner_radius_all(14)

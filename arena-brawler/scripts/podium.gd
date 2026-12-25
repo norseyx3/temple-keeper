@@ -16,7 +16,7 @@ static func worth(b: Body, won: bool) -> float:
 	for k in WORTH: x += float(b.tally.get(k, 0)) * WORTH[k]
 	return maxf(x, 0.0)
 static func ranked(s: Sim) -> Array:
-	var win := 0 if s.score[0] > s.score[1] else 1; var l := s.bodies.duplicate()
+	var win := -1 if s.state != Sim.DONE else 0 if s.score[0] > s.score[1] else 1; var l := s.bodies.duplicate()   # nobody has won before the end
 	l.sort_custom(func(a, b): return worth(a, a.team == win) > worth(b, b.team == win)); return l
 static func praise(s: Sim, b: Body) -> String:   # the one thing they did best in this match
 	for x in [["kills", "Most takedowns"], ["heal", "Most mended"], ["dmg", "Most damage"], ["helps", "Most assists"], ["taken", "Took the most blows"], ["orbs", "Ambrosia thief"]]:

@@ -173,14 +173,20 @@ static func _enter(a: Vector2, way: Vector2, w: Rect2) -> float:   # how far alo
 		lo = maxf(lo, minf(x, y)); hi = minf(hi, maxf(x, y))
 	return lo if lo < hi else INF
 ## How far an eye sees along n rays, fanned evenly from angle `from` to `from + wide`.
-func fan(a: Vector2, from: float, wide: float, n: int) -> PackedFloat32Array:
+## rims, if given, gets every corner and tangent on the way: [which ray it comes after, how far past it, how far off].
+func fan(a: Vector2, from: float, wide: float, n: int, rims = null) -> PackedFloat32Array:
 	var out := PackedFloat32Array(); out.resize(n); out.fill(99.0)
 	var step := wide / (n - 1)
 	var spans := []   # each thing in the way only touches the rays that point at it
-	for c in cols_at: var d := c.distance_to(a); spans.append([(c - a).angle(), asin(clampf(COL_R / maxf(d, COL_R), 0, 1)), c, null])
+	var rim := func(angle: float, d: float) -> void: var t := wrapf(angle - from, 0.0, TAU) / step; rims.append([int(t), t - int(t), d])
+	for c in cols_at:
+		var d := c.distance_to(a); spans.append([(c - a).angle(), asin(clampf(COL_R / maxf(d, COL_R), 0, 1)), c, null])
+		if rims != null: for s in [-1.0, 1.0]: rim.call(spans[-1][0] + spans[-1][1] * s, sqrt(maxf(0.0, d * d - COL_R * COL_R)))
 	for w in walls:
 		var mid := (w.get_center() - a).angle(); var half := 0.0
-		for q in [w.position, w.end, Vector2(w.position.x, w.end.y), Vector2(w.end.x, w.position.y)]: half = maxf(half, absf(angle_difference(mid, (q - a).angle())))
+		for q in [w.position, w.end, Vector2(w.position.x, w.end.y), Vector2(w.end.x, w.position.y)]:
+			var on: float = (q - a).angle(); half = maxf(half, absf(angle_difference(mid, on)))
+			if rims != null: rim.call(on, q.distance_to(a))
 		spans.append([mid, half, null, w])
 	for s in spans:
 		var at := wrapf(s[0] - s[1] - from, 0.0, TAU); if at > TAU - s[1] * 2.0 - step: at -= TAU   # it may begin before the first ray
