@@ -8,6 +8,7 @@ const PARTS := {   # name: [hangs or stands, how far it goes, how stiff]
 	"hair_long": ["hang", 0.7, 90.0], "lock": ["hang", 0.9, 100.0], "lock_l": ["hang", 0.9, 100.0], "lock_r": ["hang", 0.9, 100.0], "braid": ["hang", 1.0, 100.0], "plait_l": ["hang", 1.0, 100.0], "plait_r": ["hang", 1.0, 100.0], "beard": ["hang", 0.55, 120.0],
 	"lappet": ["hang", 0.6, 120.0], "kilt_flap": ["hang", 1.1, 90.0], "loin_flap": ["hang", 1.1, 90.0], "skirt_flap": ["hang", 1.1, 90.0], "flap": ["hang", 1.0, 90.0], "pelt_flap": ["hang", 1.0, 90.0], "skirt_front": ["hang", 0.8, 90.0], "tassel": ["hang", 1.3, 80.0],
 	"sash_end": ["hang", 1.2, 80.0], "sash_tail": ["hang", 1.2, 80.0], "scarf_tail": ["hang", 1.4, 60.0], "ribbon": ["hang", 1.2, 60.0], "chain_hang": ["hang", 1.2, 90.0], "lantern": ["hang", 1.2, 60.0], "horse_tail": ["hang", 1.2, 70.0], "tail_skirt": ["hang", 0.5, 90.0],
+	"apron": ["hang", 0.7, 90.0], "panel": ["hang", 1.1, 90.0], "sash": ["hang", 1.1, 90.0], "gown_front": ["hang", 0.35, 110.0], "robe_front": ["hang", 0.35, 110.0], "fold": ["hang", 0.35, 110.0],
 	"gown": ["skirt", 0.28, 110.0], "robe": ["skirt", 0.24, 110.0], "skirt": ["skirt", 0.3, 110.0], "kilt": ["skirt", 0.26, 120.0], "straw_skirt": ["skirt", 0.35, 110.0], "overskirt": ["skirt", 0.32, 110.0],
 	"ear": ["stand", 1.5, 130.0], "ear_in": ["stand", 1.5, 130.0], "ear_l": ["stand", 0.5, 150.0], "ear_r": ["stand", 0.5, 150.0], "plume": ["stand", 0.7, 100.0], "feather": ["stand", 0.55, 110.0], "petal": ["stand", 0.4, 120.0], "mane": ["stand", 0.5, 120.0], "feeler": ["stand", 1.1, 70.0],
 	"crest": ["stand", 0.4, 130.0], "pinion": ["stand", 0.35, 160.0], "tuft": ["stand", 0.6, 120.0], "helmet": ["", 0, 0], "topknot": ["stand", 0.5, 130.0], "fringe": ["hang", 0.8, 100.0]}
@@ -23,6 +24,7 @@ func _init(root: Node3D) -> void:
 	for m: MeshInstance3D in root.find_children("*_m", "MeshInstance3D", true, false):
 		var how: Array = PARTS.get(digits.sub(String(m.name).trim_suffix("_m"), "", true), ["", 0.0, 0.0]); if how[0] == "": continue
 		var box := m.get_aabb(); var mid := box.get_center(); var at := Vector3(mid.x, box.end.y, mid.z)
+		if String(m.name).get_slice("_", 0) in ["sash", "fold", "panel", "apron"] and (mid.z > -0.04 or box.size.y < 0.13): continue   # a belt, or a fold of the bellows
 		if how[0] == "stand": at = Vector3(clampf(0.0, box.position.x, box.end.x), box.position.y, clampf(0.0, box.position.z, box.end.z))   # held at the corner nearest the head
 		parts.append([m, m.transform, at, how[0], how[1], signf(mid.z) if absf(mid.z) > 0.04 else 0.0, Spring.new(3, how[2] * (1.0 + 0.12 * (parts.size() % 3)), 0.3)])
 	for q in [["wing_right", 1.0], ["wing_left", -1.0]]:

@@ -258,7 +258,7 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         V=[np.array([v[0]*(.86 if name=="moustache" else 1),min(v[1],.5) if name=="beard" else v[1]-.35 if name=="moustache" else v[1],v[2]+.55]) for v in V]
     if me=="morana" and name=="overskirt":lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1.08+.16*(hi-v[1])/(hi-lo),1,1.08+.16*(hi-v[1])/(hi-lo)] for v in V]   # over the straw all the way round
     if (me,name) in (("heimdall","skirt"),("hun_batz","loincloth"),("wukong","skirt"),("loki","tunic"),("thor","tunic"),("camazotz","loincloth"),("hephaestus","tunic")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1.04+.12*(hi-v[1])/(hi-lo),1,1.04+.24*(hi-v[1])/(hi-lo)] for v in V]
-    if (me,name) in (("heimdall","tabard"),("hun_batz","loin_flap"),("wukong","skirt_flap"),("camazotz","loin_flap")):V=[v+[0,0,-.4] for v in V]
+    if (me,name) in (("heimdall","tabard"),("hun_batz","loin_flap"),("wukong","skirt_flap"),("camazotz","loin_flap")):V=[v+[0,0,-.7 if me=="wukong" else -.4] for v in V]
     if me in ("polyphemus","heimdall","tuer_shen","hun_batz","wukong","loki","thor","camazotz","hephaestus") and name.startswith(("leg_","greave_")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1-.12*(v[1]-lo)/(hi-lo),1,1-.38*(v[1]-lo)/(hi-lo)] for v in V]   # stays under the kilt
     if (me,name) in (("heimdall","cape"),("patroclus","cloak")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v+[0,0,.55*(hi-v[1])/(hi-lo)] for v in V]   # falls clear of the belt and the kilt
     if me=="xiuhtecuhtli" and name=="crown":   # the steps of the box model become one slope up to the point
@@ -383,6 +383,15 @@ def wheel(V,axes=(1,2),full=1.):   # what goes round something is a circle, not 
 def adder(V):   # a snake for a lock of hair: thin behind the head, a wide head, a blunt nose
     n=np.linalg.norm(V,axis=1);tip=V[n>n.max()*.86].mean(0);root=V[n<n.min()*1.25].mean(0);u=tip-root;L=np.linalg.norm(u);u=u/L;t=np.clip((V-root)@u/L,0,1.2);out=V-root-((V-root)@u)[:,None]*u
     k=np.interp(t,[0,.35,.58,.8,.95,1.1],[1,.88,.72,1.22,1.0,.62]);return root+((V-root)@u)[:,None]*u+out*k[:,None]
+HANG=re.compile(r"^(flap|loin_flap|apron|tabard|kilt_flap|panel|skirt_front|robe_front|gown_front|fold_[12]|pelt_flap|skirt_flap|sash|sash_tail|sash_end)$")
+def hang(V,P0,clear=0.):   # a cloth hanging down the front: thin, as wide as it was cut, with two folds and a hem that swings out; smoothing alone makes a tongue of it
+    V=np.array(V)*16;P0=np.array(P0)*16;lo,hi=P0.min(0),P0.max(0)
+    if hi[1]-lo[1]<2.5 or hi[2]>0:return V/16
+    c=(lo[0]+hi[0])/2;ys=np.unique(P0[:,1].round(2));cut=np.interp(V[:,1],ys,[np.abs(P0[np.abs(P0[:,1]-y)<.02,0]-c).max() for y in ys]);t=(V[:,1]-lo[1])/(hi[1]-lo[1])
+    front=np.interp(V[:,1],ys,[P0[np.abs(P0[:,1]-y)<.02,2].min() for y in ys])   # the line it was cut along: some follow a wide skirt
+    b=np.clip((t*22).astype(int),0,21);at=np.array([np.abs(V[b==k,0]-c).max() if (b==k).any() else np.nan for k in range(22)]);ok=~np.isnan(at);now=np.interp(t*22-.5,np.arange(22)[ok],at[ok])
+    x=np.clip((V[:,0]-c)/np.maximum(now,.3*cut.max()),-1,1);V[:,0]=c+x*np.maximum(cut,.12*cut.max())*(.9+.18*(1-t))
+    near,deep=(np.array([f(V[b==k,2]) if (b==k).any() else 0. for k in range(22)])[b] for f in(np.min,np.max));d=np.clip((V[:,2]-near)/np.maximum(deep-near,.15),0,1);V[:,2]=front+.1-clear*(.3+.7*(1-t))+d*.24+.24*x**2*(1-clear)-(1-t)*.17*np.cos(x*np.pi*1.5)-.22*np.clip(1-t,0,1)**2;return V/16
 def bunch(V):   # a bunch of grapes: narrow at the foot, a grape at every knob
     V=barrel(V,.8);lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=(hi-lo)/2;p=(V-c)/h;p[:,[0,2]]*=(.72+.28*np.clip(p[:,1]+.6,0,1))[:,None]
     n=p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None];G=[];rows=((-.95,1),(-.55,5),(-.05,7),(.45,6),(.88,3))
@@ -504,6 +513,7 @@ def go(src,dst):
         if me=="thor" and pt.name.startswith("glove"):V=barrel(V,.35);c=(V.min(0)+V.max(0))/2;V=c+(V-c)*[1.14,1.08,1.14]
         if me in ('polyphemus','ah_puch','camazotz','quetzalcoatl','tuer_shen') and pt.name in ('head','skull'):W=barrel(V,.35);V=V+(W-V)*np.clip((V[:,2:]-V[:,2].mean())/(V[:,2].max()-V[:,2].mean()),0,1)**.5   # the back of it; the face stays
         if CASK.match(pt.name) and len(box[0])>8:V=barrel(V,.2);c=(V.min(0)+V.max(0))/2;V=c+(V-c)*[1.1,1,1.1]   # and clear of the wrist inside it
+        if HANG.match(pt.name):V=hang(V,box[0],.5 if me in('hecate','chang_e','calliope','hephaestus','horus','khepri') else 0.)   # a gown has folds of its own to stay clear of
         if me=="medusa" and pt.name.startswith("snake"):V=adder(V)
         if me=="ek_chuah" and re.match(r"tail_\d$",pt.name):V=round_("orb",V,box[0])
         if me=="achilles" and pt.name=="shield":V=wheel(V)

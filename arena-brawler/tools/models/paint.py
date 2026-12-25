@@ -107,10 +107,12 @@ class Part:
             for a in(0,2):P[:,a]=s.c[a]+(P[:,a]-s.c[a])*(.25+.75*body["build"])
         if body.get("in") and re.match(r"^(spaulder|pauldron|shell|cloud|sand|sleeve|epaulet)",s.name) and abs(body["reach"]-abs(s.c[0]+body["at"][0]))<body["wide"]*1.6:   # what is worn on the shoulder comes along
             P[:,0]-=np.sign(s.c[0]+body["at"][0])*body["in"]*.75
-        if s.name=="torso" and s.h[1]>1.4 and s.h[0]<4.5:   # shoulders that slope and a waist, instead of a barrel
+        if s.name in("torso","ribs_dark","cuirass") and s.h[1]>1. and s.h[0]<4.5:   # shoulders that slope and a waist, instead of a barrel
             soft=body.get("slim");k=1-.2*step(.74,1.,t)**1.5-(.15 if soft else .07)*np.exp(-((t-.26)/.2)**2)+(0 if soft else .035)*np.exp(-((t-.68)/.14)**2);k=k*(.8+.2*body.get('build',1.));P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
+        if s.name in("shawl","boar_pelt","ruff","mantle","collar","cowl","fur","necklace") and body.get("me")!="geb" and s.h[0]>1.7 and s.h[2]>1 and s.h[1]<1.3:   # what lies on the shoulders slopes with them, and hangs lowest at the breastbone
+            x=np.clip((P[:,0]-s.c[0])/s.h[0],-1,1);slim=body.get('build',1.)<.7;k=(1 if slim else 1.05)-(.26 if slim else .13)*step(.3,1.,t)**1.3;P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.35+.65*k);P[:,1]-=(.55 if slim else .2)*s.h[1]*x**2*t;P[:,1]-=.4*(1-x**2)*(1-t)*(q[:,2]<-.2)
         waist=(.8+.2*body.get("build",1.))*(1-(.15 if body.get("slim") else .07))*1.05
-        if s.name in("belt","girdle","sash") and min(s.h[0],s.h[2])>.9 and s.h[1]<.9:   # a belt hugs the waist; it is not a swimming ring
+        if s.name in("belt","girdle","sash","shell_belt","chain_belt") and min(s.h[0],s.h[2])>.9 and s.h[1]<.9:   # a belt hugs the waist; it is not a swimming ring
             P[:,0]=s.c[0]+(P[:,0]-s.c[0])*waist;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*waist)
         if s.name in("kilt","skirt","tunic","robe","gown","loin","dress") and s.kind=="cloth":   # and the skirt starts under it
             k=1-(1-waist*.98)*step(.45,.85,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
