@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.81.0 (2026-12-25 01:42 UTC): Feet on the floor
+- Champions who walk no longer slide. Strides are longer and a little quicker, worked out from each one's legs and speed, so a foot stays about where it was put. The body rides over the lowest heel or toe, which keeps feet out of the floor and gives each walk its own bob. Those who glide, skate or hop still do.
+- When one champion makes the same kind of sound with several abilities, each has its own rhythm. Zeus's four thunders and Poseidon's five waves can be told apart by ear. There were 41 such pairs and now there are none.
+- For testing: a picture job that measures how far feet slip.
+
 ## v0.80.0 (2026-12-25 01:01 UTC): Heavy hitters, heard
 - The sounds are evened out. The heavy champions (Asag, Polyphemus, Geb, Raijin and others) were much quieter than flutes and glass, though their blows are the biggest. Now every sound is about as loud as the next to an ear, and deep thumps have overtones, so small speakers can play them too.
 - Names and health bars no longer show through behind the cards while you choose a boon.

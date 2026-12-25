@@ -98,24 +98,51 @@ const WAKE := {   # colour, and whether it lies there, falls, rises or spreads: 
 	"mephisto": [Color(0.9, 0.2, 0.2), "rise"], "itzpapalotl": [Color(0.6, 0.45, 0.9), "fall"], "lilith": [Color(0.6, 0.42, 0.32), "fall"], "quetzalcoatl": [Color(0.3, 0.8, 0.6), "fall"], "ek_chuah": [Color(0.5, 0.33, 0.2), "lie"], "zurvan": [Color(1, 0.88, 0.5), "rise"], "hecate": [Color(0.75, 0.5, 1), "rise"],
 	"chang_e": [Color(0.8, 0.88, 1), "fall"], "ra": [Color(1, 0.8, 0.35), "rise"], "baba_yaga": [Color(0.7, 0.62, 0.5), "spread"], "pythia": [Color(0.6, 0.85, 0.7), "rise"],
 }
-var g: Dictionary
+const MOST := 0.82               # a leg swings no further than this
+var g: Dictionary; var hero := ""; var reach := 0.0   # from hip to floor
+var soles: Array[PackedVector3Array] = []; var tall := 1.0; var floor_ := 0.0   # toe and heel of each foot, seen from the hip; how low they are when standing
 var step := 0.0                  # where in the stride: half a turn a foot
 var clock := randf() * 9.0
 var wings: Array[Node3D] = []; var tails: Array[Node3D] = []; var feet: Array[Node3D] = []
 var up := 0.0; var side := 0.0; var tip := Vector3.ZERO    # what to lay over the whole body
 
-func _init(hero: String, root: Node3D) -> void:
+func _init(who: String, root: Node3D) -> void:
+	hero = who
 	g = PLAIN.duplicate(); g.merge(OF.get(hero, {}), true)
 	for n in ["wing_right", "wing_left"]: var w := root.find_child(n, true, false); if w: wings.append(w)
 	for n in ["tail", "tail_mid", "tail_tip"]: var w := root.find_child(n, true, false); if w: tails.append(w)
 	for n in ["leg_right", "leg_left"]: var w := root.find_child(n, true, false); if w: feet.append(w)
+
+func plant(walk: Animation, root: Node3D, size: float) -> void:   # strides long and quick enough that a standing foot stays about where it was put, instead of sliding along
+	if g.both or g.skate > 0.0 or g.legs < 0.6 or feet.is_empty() or not Heroes.DATA.has(hero): return
+	var wide := 0.0
+	for i in walk.get_track_count():
+		if walk.track_get_type(i) == Animation.TYPE_ROTATION_3D and String(walk.track_get_path(i)).contains("leg_right"):
+			for k in walk.track_get_key_count(i): wide = maxf(wide, absf((walk.track_get_key_value(i, k) as Quaternion).get_euler().x))
+	if wide < 0.05: return
+	var speed: float = Heroes.DATA[hero].speed; reach = feet[0].position.y * size; var y := feet[0].get_parent(); while y != null and y != root: reach += (y as Node3D).position.y * size; y = y.get_parent()
+	var goes := 4.0 * reach * sin(minf(wide * float(g.legs), MOST)) / walk.length * speed / 4.2 * float(g.pace)   # what one foot covers in a second
+	var more := clampf(speed * 0.62 / maxf(goes, 0.1), 1.0, 2.8); var was: float = g.legs
+	tall = size
+	for l in feet:
+		var box := AABB(); var some := false
+		for m: MeshInstance3D in l.find_children("*", "MeshInstance3D", true, false):
+			var x := Transform3D.IDENTITY; var n: Node = m
+			while n != l: x = (n as Node3D).transform * x; n = n.get_parent()
+			var b := x * m.get_aabb(); box = b if not some else box.merge(b); some = true
+		if some: var q := box.position; var e := box.end; soles.append(PackedVector3Array([Vector3(0, q.y, q.z), Vector3(0, q.y, e.z)])); floor_ = minf(floor_, q.y)
+	g.legs = maxf(was, minf(was * pow(more, 0.6), MOST / wide)); more = clampf(more * was / float(g.legs), 1.0, 1.75); g.pace = float(g.pace) * more
 
 func lay(m: FighterModel, dt: float, go: float, air: float) -> void:   # go: 0 standing, 1 on the move; air: off the ground
 	clock += dt; go = clampf(go, 0, 1) * (1.0 - air); step = fposmod(step + dt * absf(m.pace) * TAU / 0.8 * signf(m.pace), TAU)
 	var still := 1.0 - go; var s := sin(step); var lift := absf(cos(step)); var t := clock * float(g.beat) * 2.0
 	if g.both: var k := fposmod(step, PI) / PI; lift = sin(k * PI); for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(lerpf(-42, 42, k)) * float(g.legs)), go)
 	elif g.legs != 1.0: for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(l.quaternion.get_axis().normalized(), l.quaternion.get_angle() * float(g.legs)) if absf(l.quaternion.w) < 0.99999 else l.quaternion, go)
-	up = float(g.hop) * lift * go - float(g.thud) * (1.0 - lift) * go + float(g.hover) * (1.0 + 0.3 * sin(t)) * (1.0 - air)
+	up = float(g.hop) * lift * go - float(g.thud) * (1.0 if soles.is_empty() else 0.2) * (1.0 - lift) * go + float(g.hover) * (1.0 + 0.3 * sin(t)) * (1.0 - air)
+	if soles.size() == feet.size() and go > 0.01:   # the lowest toe or heel stands on the floor, never in it
+		var low := INF
+		for i in feet.size(): for q in soles[i]: low = minf(low, (feet[i].quaternion * q).y)
+		up += clampf(floor_ - low, -0.12, 0.4) * tall * go
 	side = float(g.skate) * s * go
 	tip = Vector3(-deg_to_rad(float(g.stoop) * go * (-0.5 if m.backwards else 1.0) + float(g.stand) * still), 0.0, deg_to_rad(float(g.roll) * s * go + float(g.drift) * sin(t * 0.8) * still))
 	if m.busy_blow <= 0.0: FighterModel._turn(m.chest, Vector3(-deg_to_rad(float(g.bend)) * go, deg_to_rad(float(g.twist)) * s * go, 0))

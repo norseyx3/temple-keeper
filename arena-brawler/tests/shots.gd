@@ -172,6 +172,29 @@ func _ready() -> void:
 					for f in fs: f.cmd.yaw = -PI / 2; f.velocity = Vector3(5.2, 0, 0) if k < 6 else Vector3.ZERO
 					await wait(40 if k in [0, 6] else 25 if k == 7 else 7); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(650, 0, 300, 900), Vector2i(k * 300, 0))
 				strip.save_png("%s/%02d_gait.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"slide":   # slide[:a,b] : how far the standing foot slips over the floor for each metre walked; 0 is planted, 1 is skating
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs: Array = Heroes.ORDER if a.size() < 2 else Array(a[1].split(",")); var sim := Sim.new("olympus", 1); var out_ := []; RenderingServer.render_loop_enabled = false; var fs := []
+				for h: String in hs: var f := Fighter.new(); v.add_child(f); f.setup(sim.add(h, 0), v, Color(0.4, 1, 0.5), true, true); fs.append(f); f.position = Vector3(fs.size() * 3.0, 0, 0)
+				var was := {}; var sum := {}; var step := {}
+				for k in 90:
+					for f in fs: f.cmd.yaw = -PI / 2; f.velocity = Vector3(f.b.speed(), 0, 0)
+					await get_tree().process_frame
+					for f in fs:
+						for l: String in ["leg_right", "leg_left"]:
+							var n := f.model.root.find_child(l, true, false) as Node3D; if n == null: continue
+							var foot: Vector3 = n.global_transform * Vector3(0, -0.5, 0) if n.get_meta("foot", null) == null else n.global_transform * n.get_meta("foot")
+							if n.get_meta("foot", null) == null:
+								var low := AABB(); var got := false
+								for m in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []): var bx: AABB = n.global_transform.affine_inverse() * (m.global_transform * m.get_aabb()); low = bx if not got else low.merge(bx); got = true
+								n.set_meta("foot", Vector3(low.get_center().x, low.position.y, low.get_center().z)); continue
+							var id := str(f.get_instance_id()) + l
+							if k > 45 and was.has(id):
+								var d: Vector3 = foot - was[id]; var go: float = f.b.speed() / 60.0
+								if d.x < 0.0: sum[f] = sum.get(f, 0.0) - d.x; step[f] = step.get(f, 0.0) + go
+							was[id] = foot
+				for f in fs: out_.append([1.0 - sum.get(f, 0.0) / maxf(step.get(f, 0.0), 0.001), f.b.hero, f.b.speed()])
+				out_.sort_custom(func(x, y): return x[0] > y[0]); var line := ""; for x in out_: line += "%s:%.2f@%.1f " % [x[1], x[0], x[2]]
+				print("shot slide ", line); RenderingServer.render_loop_enabled = true; v.queue_free(); await wait(1); continue
 			"acts":   # acts:hero.q,hero.f[:run] : each ability's gesture, ten moments of it from left to right
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs := a[1].split(","); var sim := Sim.new("olympus", 1); var fs := []
 				for k in hs.size():

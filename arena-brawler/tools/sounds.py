@@ -133,6 +133,17 @@ def ability(kind, h, k, r):
     if kind == "hit_big": return pad(boom(.35, 150, 50), .6 * noise(r, .2, 100, 1800) * np.exp(-T(.2) * 25), .6 * n(0, .3))
     raise SystemExit("no recipe for " + kind)
 
+KIN = [("quake", "land", "stone", "roots", "beat_big", "beat", "thunder", "hit_big"), ("splash", "wave"), ("wind", "discus", "swing", "swing_big", "charge"), ("arrow", "chisel", "thorn", "venom", "pluck", "bolt", "zap", "chain", "slither"), ("heal", "spring", "bloom"), ("ward", "clang"), ("song", "chime", "bells")]
+def fast(x, by): return np.interp(np.arange(int(len(x) / by)) * by, np.arange(len(x)), x)
+def again(x, h, v, r):   # the second, third, fourth time one champion makes the same kind of sound it goes to another rhythm: an ear follows that before it follows the pitch
+    t = np.arange(len(x)) / R; v = v % 6
+    if v == 1: return pad(.55 * fast(x, 1.5) * np.exp(-np.arange(int(len(x) / 1.5)) / R * 9), late(x, .12))                                  # da-DUM
+    if v == 2: return pad(x * np.exp(-t * 4), late(.6 * fast(x, 1.45), .15), late(.4 * fast(x, 2.0), .28))                                       # away it goes, up
+    if v == 3: return pad(fast(x, .7), .45 * whoosh(r, .7, 1400, 300, 500, .3), late(.4 * note(r, h, 7, .4), .1))                              # long and deep, with a high note over it
+    if v == 4: return pad(1.2 * x * np.exp(-t * 14), .8 * note(r, h, 5, .3), late(.5 * note(r, h, 8, .3), .07))                                # short, bright
+    if v == 5: return pad(x * (.45 + .55 * (np.sin(2 * np.pi * 11 * t) > 0)), late(.5 * note(r, h, 3, .35), .2))                               # a rattle
+    return x
+
 # ---- the weapon through the air: seconds, from, to, width, how much of the champion's instrument, what else
 SWING = {"fafnir": (.4, 260, 1200, 500, .5), "xiuhtecuhtli": (.3, 380, 1700, 700, .5), "itzpapalotl": (.18, 2600, 6200, 600, .5), "lilith": (.2, 1100, 3400, 800, .5), "ek_chuah": (.24, 900, 2700, 260, .5), "asag": (.46, 120, 340, 180, .5), "geb": (.35, 300, 850, 300, .5), "dullahan": (.26, 1500, 4800, 260, .4), "raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
  "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "eitri": (.42, 210, 560, 260, .5), "uriel": (.3, 420, 1900, 800, .5), "itztlacoliuhqui": (.34, 1900, 5200, 420, .55), "heimdall": (.34, 800, 2400, 160, .5)}
@@ -224,7 +235,10 @@ for h in WHO: jobs[f"ult_{h}"] = (lambda r, h=h: ult(h, r), .36)
 jobs["mephisto_paid"] = (lambda r: pad(boom(.4, 170, 50), .8 * i_fiddle(r, 147, .4), late(.8 * i_metal(r, 700, .3), .05), .5 * i_fire(r, 200, .4)), .3)
 p = subprocess.run(["godot", "--headless", "--script", "res://tools/sound_list.gd"], capture_output=True, text=True, timeout=60)
 SL = ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
-for n, kind, h, s in re.findall(r"^SOUND (\S+) (\S+) (\S+) (\S+)$", p.stdout, re.M): jobs[n] = (lambda r, a=(kind, h, SL.index(s) + 3 * n.count("_land")): ability(*a, r), .2 if s == "m1" else .27)
+told = {}   # how often this champion has made this kind of sound already
+for n, kind, h, s in re.findall(r"^SOUND (\S+) (\S+) (\S+) (\S+)$", p.stdout, re.M):
+    of = next((i for i, l in enumerate(KIN) if kind in l), kind); v = told[h, of] = told.get((h, of), -1) + 1
+    jobs[n] = (lambda r, a=(kind, h, SL.index(s) + 3 * n.count("_land")), v=v: again(ability(*a, r), a[1], v, r), .2 if s == "m1" else .27)
 os.makedirs(OUT, exist_ok=True)
 def one(n): f, loud = jobs[n]; return save(n, f(np.random.default_rng(zlib.crc32(n.encode()))), loud)
 with ThreadPoolExecutor(4) as ex: made = dict(ex.map(one, [n for n in jobs if only in n]))

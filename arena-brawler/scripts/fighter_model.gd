@@ -96,7 +96,7 @@ func _build_tree() -> void:
 			var g := Fx.ball(Vector3.ONE * 0.1, c.lightened(0.55)); var halo := Fx.ball(Vector3.ONE * 1.8, c); halo.material_override = Fx.glow(c.lightened(0.2), 0.35); g.material_override = Fx.glow(c.lightened(0.6)); g.add_child(halo)
 			g.position = held.position * Vector3(1 if arm == side else -1, 1, 1); g.scale = Vector3.ZERO; g.visible = false; arm.add_child(g); palms.append(g)
 	legs = root.find_child("leg_right", true, false) != null
-	full = root.scale; gait = Gait.new(hero, root)
+	full = root.scale; gait = Gait.new(hero, root); if clip("walk") and not limbs.has("robe"): gait.plant(ap.get_animation(clip("walk")), root, full.y)
 	for c in ["idle", "walk", "jump"]: if clip(c): ap.get_animation(clip(c)).loop_mode = Animation.LOOP_LINEAR
 	var bt := AnimationNodeBlendTree.new()
 	for c in ["idle", "walk", "jump", "habit", "attack", "cast", "melee"]:   # art without the newer clips borrows the nearest one
