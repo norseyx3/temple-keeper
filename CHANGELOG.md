@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.387: Coins into the Treasury (iteration)
+- When an Acolyte drops off gold at the Treasury, a handful of coins now arcs from their hands onto the pile (more coins for bigger loads), along with the clink and the +gold number.
+
 ## v0.4.386: Masonry rises (iteration)
 - While Acolytes fortify a rock wall, courses of dressed stone with pale mortar lines now rise up its faces as they work, until it becomes a fortified wall. If they walk off part-way, the half-built masonry goes.
 

@@ -230,6 +230,8 @@ func _arrived() -> void:
 			carrying -= stored
 			if stored > 0:
 				Sfx.at("gold", position, -4.0)
+				if visible:
+					Effects.coins(get_parent(), position, GameMap.cell_to_world(t), clampi(stored / 25 + 2, 2, 7))
 				Effects.pop(get_parent(), position + Vector3(0, 1.3, 0), "+%d" % stored, Color(1.0, 0.82, 0.3))
 			_gold.visible = carrying > 0
 			_drop_job()

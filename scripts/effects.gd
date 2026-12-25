@@ -289,6 +289,41 @@ static func chips(parent: Node, at: Vector3, toward: Vector3, c: Color) -> void:
 	p.emitting = true
 	parent.get_tree().create_timer(0.9).timeout.connect(p.queue_free)
 
+## A handful of coins tossed in an arc from an Acolyte onto the Treasury pile (v0.4.387).
+static var _coin_mesh: CylinderMesh = null
+static func coins(parent: Node, from: Vector3, to: Vector3, n := 5) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	if _coin_mesh == null:
+		_coin_mesh = CylinderMesh.new()
+		_coin_mesh.top_radius = 0.06
+		_coin_mesh.bottom_radius = 0.06
+		_coin_mesh.height = 0.02
+		_coin_mesh.radial_segments = 8
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(1.0, 0.8, 0.25)
+		m.metallic = 0.6
+		m.roughness = 0.35
+		m.emission_enabled = true
+		m.emission = Color(0.4, 0.28, 0.05)
+		_coin_mesh.material = m
+	for i in n:
+		var c := MeshInstance3D.new()
+		c.mesh = _coin_mesh
+		parent.add_child(c)
+		var a := from + Vector3(0, 0.9, 0)
+		var b := to + Vector3(randf_range(-0.25, 0.25), 0.3, randf_range(-0.25, 0.25))
+		c.position = a
+		c.visible = false
+		var t := c.create_tween()
+		t.tween_interval(i * 0.06)
+		t.tween_callback(func(): c.visible = true)
+		var dur := 0.4
+		t.tween_method(func(k: float):
+			c.position = a.lerp(b, k) + Vector3(0, sin(k * PI) * 0.6, 0)
+			c.rotation = Vector3(k * 9.0, k * 4.0, 0), 0.0, 1.0, dur)
+		t.tween_callback(c.queue_free)
+
 static func claim_flash(parent: Node, at: Vector3, c: Color) -> void:
 	if parent == null or not parent.is_inside_tree():
 		return
