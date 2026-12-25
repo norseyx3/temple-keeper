@@ -369,7 +369,10 @@ func step_along_path(delta: float) -> void:
 
 func walk_anim(delta: float) -> void:
 	_walked = true
+	var before := floori(_walk_t / PI)
 	_walk_t += delta * speed * 4.5
+	if floori(_walk_t / PI) != before and visible:
+		Sfx.step(position)   # a footfall every half stride (v0.4.369)
 	if not _clips.has("walk"):   # a model with a walk clip walks properly instead
 		rotation.z = sin(_walk_t) * 0.09
 

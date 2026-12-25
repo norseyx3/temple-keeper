@@ -88,6 +88,7 @@ what the stand-in uses, if you want something that sits with it.
 | `petrify` | a Gorgon turns someone to stone |
 | `raid_horn` | a raid begins (horn) |
 | `drip` | a water drop somewhere in the cave (quiet, every few seconds; caves, snow and underwater only) |
+| `step` | a footstep on stone (very quiet; only units near the middle of the view, a few a second at most) |
 
 **Background ambience (v0.4.264):** a long, quiet loop (wind in tunnels, distant water) as `art/sounds/ambient.ogg` plays under everything. `ambient_<biome>.ogg` (for example `ambient_lava.ogg`) wins on that biome. Keep it soft: it plays 12 dB under the sound effects. Until you add one, a quiet generated earth hum plays in underground biomes (v0.4.363). Sounds in the world also get a soft cave echo (the "Cave" audio bus).
 

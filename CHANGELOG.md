@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.369: Footsteps (iteration)
+- Units near the middle of your view make quiet footsteps on the stone, with a little cave echo. There are a few a second at most, so a crowd patters instead of drumming, and they're off at x2 and x3 speed. Your own `art/sounds/step.ogg` (or step_2, step_3 ... for variety) replaces the generated one.
+
 ## v0.4.368: Rooms that glow (iteration)
 - Some rooms now light their surroundings near the camera: the Forge's fires flicker orange, the Shrine glows a soft pale blue and Statues of Zeus gleam warm white. Six lights follow whichever of these rooms are closest to the middle of your view, on top of the wall torches.
 

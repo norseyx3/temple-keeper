@@ -13,7 +13,7 @@ const RATE := 22050
 const NAMES := ["dig", "rock_break", "gold", "claim", "hit", "lightning", "thunderclap", "summon",
 	"favor", "chime", "alarm", "death", "pickup", "drop", "victory", "defeat", "lock",
 	"song", "roar", "fire", "forge", "click", "build", "sell", "convert", "level_up", "spawn",
-	"trap", "heal", "petrify", "raid_horn", "drip"]
+	"trap", "heal", "petrify", "raid_horn", "drip", "step"]
 ## What each sound is for: shown in the Sound Test screen and docs/SOUND_SPEC.md.
 const ABOUT := {
 	"dig": "pickaxe on rock, one swing", "rock_break": "a dug block falls apart",
@@ -32,6 +32,7 @@ const ABOUT := {
 	"trap": "a trap goes off", "heal": "a unit healed (olive, Oracle)",
 	"petrify": "a Gorgon turns someone to stone", "raid_horn": "a raid begins (horn)",
 	"drip": "a water drop somewhere in the cave (quiet, every few seconds)",
+	"step": "a footstep on stone (very quiet, only units near the camera)",
 }
 
 static var current: Sfx = null   # the game's sound player, for units to call
@@ -164,6 +165,24 @@ func _rumble(length: float) -> PackedFloat32Array:
 			out[i] = raw[i] * k + raw[n + i] * (1.0 - k)
 	return out
 
+## Footsteps (v0.4.369): only for units close to the middle of the view, and at most a
+## few a second in all, so a crowd patters quietly instead of drumming.
+static var _steps_at := 0
+static func step(pos: Vector3) -> void:
+	if current == null or Engine.time_scale > 1.5:
+		return
+	var cam := current.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var rig_focus := cam.global_position + (-cam.global_transform.basis.z) * 9.0
+	if Vector2(pos.x - rig_focus.x, pos.z - rig_focus.z).length() > 6.0:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _steps_at < 160:
+		return
+	_steps_at = now
+	current.play("step", pos, -20.0 + randf_range(-2.0, 1.0))
+
 func play(n: String, at: Vector3, volume_db := 0.0) -> void:
 	if not _ready_to_play(n):
 		return
@@ -284,6 +303,7 @@ func _make(n: String) -> AudioStreamWAV:
 		"petrify":     s = _mix(_noise(0.5, 0.5, 400.0, 1.5), _sweep(300.0, 80.0, 0.5, 0.3))
 		"raid_horn":   s = _mix(_square(147.0, 0.9, 0.3), _delay(_square(220.0, 0.6, 0.2), 0.3))
 		"drip":        s = _mix(_sweep(1900.0, 900.0, 0.06, 0.3), _delay(_sweep(1900.0, 900.0, 0.05, 0.1), 0.18))   # cave water drop (v0.4.264)
+		"step":        s = _mix(_noise(0.07, 0.35, 260.0), _tone(90.0, 0.06, 0.18))   # soft footfall on stone (v0.4.369)
 	return _to_wav(s)
 
 func _env(t: float, length: float) -> float:
