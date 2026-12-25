@@ -191,13 +191,16 @@ func set_rim(c: Color) -> void:
 
 const GHOST := "shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_inverted, shadows_disabled, fog_disabled;
-stencil_mode read, write, compare_not_equal, %d;
+stencil_mode read, write, compare_greater, %d;
 uniform vec4 col : source_color; varying float up;
 void vertex(){ up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
 void fragment(){ if (up < 0.14) discard; ALBEDO = col.rgb; ALPHA = 0.32; }"
+const MINE := 100   # above every other champion, below Fx.PASSING: the ghost is drawn over whoever counts less
 func show_through() -> void:   # my own champion is never lost: what covers them lets a soft shape and their outline through
+	var old := rim; ref = MINE; set_rim(old.get_shader_parameter("col")); rim.set_shader_parameter("w", old.get_shader_parameter("w"))
+	for m in mats: m.stencil_reference = ref
 	var inside := ShaderMaterial.new(); inside.shader = Fx._shader("ghost_%d" % ref, GHOST % ref); inside.render_priority = 3; inside.set_shader_parameter("col", (rim.get_shader_parameter("col") as Color).darkened(0.25))
-	var edge := ShaderMaterial.new(); edge.shader = Fx._shader("edge_%d" % ref, rim.shader.code.replace("depth_draw_never;", "depth_draw_never, depth_test_inverted, fog_disabled;").replace("void vertex(){", "varying float up;\nvoid vertex(){ up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;").replace("void fragment(){", "void fragment(){ if (up < 0.14) discard;")); edge.render_priority = 4
+	var edge := ShaderMaterial.new(); edge.shader = Fx._shader("edge_%d" % ref, rim.shader.code.replace("compare_not_equal", "compare_greater").replace("depth_draw_never;", "depth_draw_never, depth_test_inverted, fog_disabled;").replace("void vertex(){", "varying float up;\nvoid vertex(){ up = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;").replace("void fragment(){", "void fragment(){ if (up < 0.14) discard;")); edge.render_priority = 4
 	for k in ["col", "w"]: edge.set_shader_parameter(k, rim.get_shader_parameter(k))
 	inside.next_pass = edge; rim.next_pass = inside; hidden_look = inside
 	solid = 1

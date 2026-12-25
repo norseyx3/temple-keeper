@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.102.0 (2026-12-25 12:12 UTC): Nothing wasted
+- An ability that would find nothing is no longer wasted. Ah Puch's Harvest and Chang'e's Call Them Home are refused, and their icons are dark, until there is something to gather. A small number on the icon says how much: foes with the rot, or moon blades on the ground.
+- Your own champion keeps their colours when their own flowers, feathers or drops fly past in front of them. They used to turn a blotchy green.
+- Heals and bursts that rise around a champion now open outwards from the start, so the champion is never buried in them.
+- Shoulder plates on Achilles, Hades, Heimdall, Hou Yi and Wukong are round caps, not boxes.
+
 ## v0.101.0 (2026-12-25 11:44 UTC): Round helmets
 - Pressing Fight, Again or Try it in practice no longer freezes the page for a moment. It goes dark first, and the arena is built behind that. An arena you have already seen opens about a third faster.
 - Achilles, Hades and Fafnir wear round helmets. From above they looked like boxes.

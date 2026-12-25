@@ -310,7 +310,7 @@ func _bar() -> void:
 	for k in 4: var seg := (w - 9.0) / 4.0; var x := first.position.x + k * (seg + 3.0); soft(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); soft(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < 100.0 else Color(1, 0.93, 0.6))
 	for s: String in deny: if b.energy < b.cost(s): soft(Rect2(first.position.x, ey + 1, w * minf(b.cost(s) / 100.0, 1.0), 8), Color(1, 0.3, 0.22, deny[s] * 2.4)); break   # this much it would have cost
 	for i in SHOW.size():
-		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence"))
+		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence")); var crop := sim.crop(b, s); ok = ok and crop != 0
 		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s
 		soft(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); Icons.tile(ink, b.hero, s, q.get_center(), q.size.x * 0.5, ok)
 		if b.want == s and s != "m1" and b.want_t > 0.0 and b.alive: soft(q.grow(5), Color(1, 0.95, 0.75, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.02)), false, 3)   # asked for, and coming
@@ -320,10 +320,13 @@ func _bar() -> void:
 		if ready_t.has(s): soft(q, Color(1, 1, 0.9, ready_t[s] * 1.6))
 		if deny.has(s): soft(q, Color(1, 0.25, 0.2, deny[s] * 1.6))
 		if b.cost(s) > 0.0 and s != "f": txt(q.position + Vector2(q.size.x - 5, 16), str(int(b.cost(s))), 14, Color(1, 0.8, 0.35) if not poor else Color(0.95, 0.45, 0.4), 1)
+		if crop > 0: draw_crop(q.position + Vector2(9, 9), crop)
 		var key := Settings.key_name(s); soft(Rect2(q.position.x, q.end.y + 6, q.size.x, 20), Color(0.05, 0.05, 0.08, 0.85)); txt(Vector2(q.get_center().x, q.end.y + 21), key, 15, Look.CREAM, 0, Look.bold, false)
 	var bx := first.position.x - 86.0; face(b.hero, Rect2(bx, hy - 2, 74, 74), not b.alive); soft(Rect2(bx, hy - 2, 74, 74), b.d.color, false, 2)
 	if b.boons: txt(Vector2(last.end.x + 16, first.position.y - 20), "Boons", 15, Look.GOLD, -1, Look.bold); for k in b.boons.size(): txt(Vector2(last.end.x + 16, first.position.y + 2 + k * 20), b.boons[k], 15, Look.CREAM, -1, Look.font)
 
+func draw_crop(at: Vector2, n: int) -> void:   # how many blades lie about, how many foes carry the rot
+	ink.draw_circle(at, 13.0, Color(0.05, 0.05, 0.08), true, -1.0, true); ink.draw_circle(at, 11.0, Look.GOLD, true, -1.0, true); txt(at + Vector2(0, 6), str(n), 16, Color(0.13, 0.09, 0.04), 0, Look.bold, false)
 var down_t := 0.0
 func _down() -> void:   # fallen: who did it, and whose eyes I am looking through
 	down_t += get_process_delta_time(); var b := sim.bodies[me]; var o := sim.watched(b); var w := 620.0; var rise := smoothstep(0.0, 0.35, down_t); var r := Rect2(size.x * 0.5 - w * 0.5, size.y - 142 + 60 * (1.0 - rise), w, 104); var c := Color(1, 1, 1, rise)

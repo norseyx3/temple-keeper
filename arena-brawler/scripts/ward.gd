@@ -46,7 +46,7 @@ static func _sign(who: String) -> Node3D:
 		if l[0] in ["coin", "plate", "snow"]: one.rotation.x = PI / 2   # their faces outward
 		var arm := Node3D.new(); arm.rotation.y = TAU * i / SIGN_N; o.add_child(arm); one.position = Vector3(0, 0.12 * (i % 2 * 2 - 1), 0); arm.add_child(one)
 	for mi in o.find_children("*", "GeometryInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return o
+	return Fx.passing(o)
 static var ball: SphereMesh; static var tube: CylinderMesh; static var ribbon: QuadMesh
 var parts := {}          # what is shown -> [node, material, how much of it is there]
 var leaves: CPUParticles3D

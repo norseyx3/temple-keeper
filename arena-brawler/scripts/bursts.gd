@@ -54,7 +54,7 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 			"sprout":    # it comes up and holds
 				var r := rad * sqrt((i + 0.6) / n); var b := i * 2.4; wait = r / rad * 0.14; secs = 0.7; go_ = func(k: float): p.position = at + Vector3(cos(b), 0, sin(b)) * r + Vector3.UP * 0.5 * minf(k * 4.0, 1.0); p.rotation = Vector3(PI * 0.5, b, 0); p.scale = Vector3(1, 1, 1.7) * gone.call(k) * minf(k * 4.0, 1.0)
 			"fountain":  # up in the middle and gently down round everybody
-				wait = (i % 3) * 0.05; secs = 0.66; go_ = func(k: float): p.position = at + out * rad * (0.5 + 0.2 * (i % 3)) * k + Vector3.UP * (0.6 + sin(minf(k * 1.15, 1.0) * PI) * 1.6); p.rotation = Vector3(k * 4.0, yaw + k * 3.0, 0); p.scale = Vector3.ONE * gone.call(k)
+				wait = (i % 3) * 0.05; secs = 0.66; go_ = func(k: float): p.position = at + out * lerpf(0.75, rad * (0.5 + 0.2 * (i % 3)), k) + Vector3.UP * (0.3 + sin(minf(k * 1.15, 1.0) * PI) * 1.7); p.rotation = Vector3(k * 4.0, yaw + k * 3.0, 0); p.scale = Vector3.ONE * gone.call(k) * smoothstep(-0.1, 0.4, k)
 			"pull":      # all of it drawn in at once
 				secs = 0.4; e = Tween.EASE_IN; go_ = func(k: float): var b := a + k * 1.4; p.position = at + Vector3(cos(b), 0, sin(b)) * rad * (1.0 - 0.85 * k) + Vector3.UP * 0.6; p.rotation = Vector3(0, -b, 0); p.scale = Vector3.ONE * minf(1.0, (1.0 - k) * 5.0) * size * 1.1
 		var t := p.create_tween(); if wait > 0.0: t.tween_interval(wait)

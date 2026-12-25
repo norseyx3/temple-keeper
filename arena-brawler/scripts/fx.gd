@@ -25,6 +25,14 @@ static func glow(c: Color, alpha := 1.0) -> StandardMaterial3D:
 ## So whoever stands in a dome, a flood or a ward keeps their own colours, and only the space round them is tinted.
 const BESIDE := "\nstencil_mode read, compare_equal, 0;"
 static func _beside(m: BaseMaterial3D) -> void: m.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM; m.stencil_flags = BaseMaterial3D.STENCIL_FLAG_READ; m.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_EQUAL; m.stencil_reference = 0
+const PASSING := 200   # small things in flight carry this one: a champion behind them needs no ghost, they are gone in a moment
+static func passing(n: Node3D) -> Node3D:
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false) + ([n] if n is MeshInstance3D else []):
+		var m := mi.material_override as BaseMaterial3D
+		if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.stencil_reference == PASSING: continue
+		if not mats.has([m, PASSING]): var q: BaseMaterial3D = m.duplicate(); q.stencil_mode = BaseMaterial3D.STENCIL_MODE_CUSTOM; q.stencil_flags = BaseMaterial3D.STENCIL_FLAG_WRITE; q.stencil_compare = BaseMaterial3D.STENCIL_COMPARE_ALWAYS; q.stencil_reference = PASSING; mats[[m, PASSING]] = q
+		mi.material_override = mats[[m, PASSING]]
+	return n
 static var brush: Texture2D
 static func _brush(m: StandardMaterial3D) -> void:   # painted by hand like the champions, not one flat colour; tools/brush.py makes the picture
 	if brush == null: brush = load("res://art/effects/brush.png")

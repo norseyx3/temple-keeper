@@ -473,6 +473,7 @@ def go(src,dst):
             mids=np.array([(np.min(v,0)+np.max(v,0))[:2]/2+at[:2] for _,at,v,_,x in boxes if x.name.split("_")[0]==pt.name.split("_")[0]]);V=bend(V,(mids.min(0)+mids.max(0))/2-o[:2])
         if pt.name=="beard" and me in BEARD:V=beard(V,BEARD[me])
         if me in DOME and pt.name==DOME[me][0]:V=dome(V,DOME[me][1])
+        if re.match(r"(spaulder|pauldron)_(right|left)$",pt.name):y=V[:,1]*16;V=dome(V,y.min()+(y.max()-y.min())*.12)   # plate over a shoulder is a cap, not a box
         body["at"]=np.array(o)*16;V=pt.shape(V,normals(V,F),body);parts.append((n["mesh"],o,V,F))
         if n.get("name")=="head_m" and look.get(n["mesh"]):look[n["mesh"]]=(*look[n["mesh"]][:3],V[V[:,2]<V[:,2].mean()])
         if n.get("name")=="head_m" and me in PLACE and look[n["mesh"]]:x,y,*turn=PLACE[me] or (0,0);look[n["mesh"]]=PLACE[me] and ([(-x,y,*turn),(x,y,*turn)],*look[n["mesh"]][1:])   # a third number turns them outward, round the side of a narrow head

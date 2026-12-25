@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.101.0"
+const VERSION := "0.102.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -438,7 +438,7 @@ func _input(e: InputEvent) -> void:
 	for i in Body.SLOTS.size():
 		if e.is_action_pressed(Body.SLOTS[i]):
 			pressed |= 1 << i; var b := sim.bodies[me]
-			if i > 0 and not b.ready(Body.SLOTS[i]) and b.alive and hud and (b.cd[Body.SLOTS[i]] > 0.3 or b.energy < b.cost(Body.SLOTS[i])): hud.deny[Body.SLOTS[i]] = 0.3; Sfx.ui("tick", -14, 0.5)   # no is only said when it is no: a press a little too soon still comes
+			if i > 0 and not b.ready(Body.SLOTS[i]) and b.alive and hud and (b.cd[Body.SLOTS[i]] > 0.3 or b.energy < b.cost(Body.SLOTS[i])) or i > 0 and b.alive and hud and sim.crop(b, Body.SLOTS[i]) == 0: hud.deny[Body.SLOTS[i]] = 0.3; Sfx.ui("tick", -14, 0.5)   # no is only said when it is no: a press a little too soon still comes
 	if e.is_action_pressed("mark"): pressed |= Sim.MARK
 	if e.is_action_pressed("cancel"): cancel = true
 	if e.is_action_pressed("help"): hud.show_help = not hud.show_help

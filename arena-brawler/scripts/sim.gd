@@ -341,8 +341,13 @@ func _guess_loose(b: Body, s: String) -> void:
 	if not again: b.energy = maxf(0.0, b.energy - b.cost(s)); b.cd[s] = a.get("cd", 0.0)
 	if a.kind in ["leap", "blink", "dash"]: Kits.set_off(self, b, s, a)
 
+func crop(b: Body, s: String) -> int:   # for an ability that gathers something up: how much there is to gather. -1 for every other ability
+	var a: Dictionary = b.abil[s]
+	if a.kind == "harvest": return foes(b).filter(func(o): return o.has("rot") and o.pos.distance_to(b.pos) <= a.range).size()
+	if a.kind == "recall": return zones.filter(func(z): return z.by == b.id and z.a.get("look", "") == "blade").size()
+	return -1
 func can(b: Body, s: String) -> bool:
-	if not b.ready(s): return false
+	if not b.ready(s) or crop(b, s) == 0: return false   # nothing to gather: nothing is spent
 	if s != "m1" and b.has("silence"): return false
 	if b.has("root") and b.abil[s].kind in ["leap", "dash", "blink"]: return false
 	return state == FIGHT or state == OVER

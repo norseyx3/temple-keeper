@@ -73,9 +73,9 @@ static func piece(what: String, c: Color, d: Color) -> Node3D:
 		"sun":
 			l = [Fx.disc_of(0.3, 0.2, c), Fx.disc_of(0.19, 0.26, d)]; for i in 8: var a := TAU * i / 8.0; l.append(Fx.cut("leaf", Vector3(0.16, 0.1, 0.26), d, Vector3(sin(a), 0, -cos(a)) * 0.45)); l[-1].rotation.y = -a
 			n = Node3D.new(); var up := Node3D.new(); up.rotation.x = PI / 2; n.add_child(up); for b: MeshInstance3D in l: b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; up.add_child(b)
-			return n
+			return Fx.passing(n)
 	for x in l: var b: MeshInstance3D = x if x is MeshInstance3D else Fx.block(x[0], x[1], x[2], true); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(b)
-	return n
+	return Fx.passing(n)
 
 static func send(m: Node3D, hero: String, from: Vector3, to: Vector3, mends := true, slot := "") -> void:
 	if Fx.off: return
