@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.83.0"
+const VERSION := "0.84.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -123,17 +123,17 @@ func select(change := false) -> void:
 	clear(); backdrop(); shade(Vector2(0.5, 1), Vector2(0.5, 0.68), 0.92); shade(Vector2(0.5, 0), Vector2(0.5, 0.2), 0.7)
 	place(Look.label("Pick your fighter", 44, Look.GOLD, Look.title_font), Control.PRESET_TOP_LEFT, Vector2(50, 34))
 	if vista: vista.empty()
-	var words := VBoxContainer.new(); words.name = "Words"; words.custom_minimum_size.x = 690; words.add_theme_constant_override("separation", 7)
-	var card := Look.panel(22); card.add_child(words); place(card, Control.PRESET_TOP_LEFT, Vector2(545, 84))
+	var words := VBoxContainer.new(); words.name = "Words"; words.custom_minimum_size.x = 690; words.add_theme_constant_override("separation", 5)
+	var card := Look.panel(22); card.add_child(words); place(card, Control.PRESET_TOP_LEFT, Vector2(545, 40))
 	# the roster, by role
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 34); row.name = "Row"
 	for role in Heroes.ROLES:
 		var col := VBoxContainer.new(); col.add_theme_constant_override("separation", 6); row.add_child(col)
 		col.add_child(Look.label("%s   %d" % [role, Heroes.NEED[role]], 18, Look.ROLE_COL[role], Look.bold))
-		var h := GridContainer.new(); h.columns = {"Tank": 3, "Damage": 8, "Support": 4}[role] if Settings.everyone else 9; h.add_theme_constant_override("h_separation", 6); h.add_theme_constant_override("v_separation", 6); col.add_child(h)
+		var h := GridContainer.new(); h.columns = {"Tank": 4, "Damage": 8, "Support": 5}[role]; h.add_theme_constant_override("h_separation", 6); h.add_theme_constant_override("v_separation", 6); col.add_child(h)
 		for id in Heroes.pool():
 			if Heroes.DATA[id].role != role: continue
-			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(76, 76) if Settings.everyone else Vector2(86, 86); b.name = id; b.set_meta("tight", true); Look.style(b)
+			var b := Look.button("", func(): pick = id; show_hero(), 14); b.custom_minimum_size = Vector2(70, 70); b.name = id; b.set_meta("tight", true); Look.style(b)
 			b.icon = Look.faces.get(id); b.expand_icon = true; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER; b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 			b.tooltip_text = Heroes.DATA[id].name
 			if change and m:
@@ -155,10 +155,6 @@ func select(change := false) -> void:
 			var mb := Look.button("", func(): pass, 18, 250)
 			var name_map := func(): mb.text = "Map: " + ("Any" if Settings.map == "" else String(Maps.ALL[Settings.map].name).trim_prefix("The "))
 			mb.pressed.connect(func(): Settings.map = ids[(ids.find(Settings.map) + 1) % ids.size()]; name_map.call()); name_map.call(); side.add_child(mb)
-	side.add_child(Look.button("Fighters: " + ("All 32" if Settings.everyone else "The sixteen"), func():
-		Settings.everyone = not Settings.everyone; Settings.save()
-		if not pick in Heroes.pool(): pick = "hyacinthus"
-		select(change), 18, 250))
 	side.add_child(Look.button("Back", func(): (resume() if change else (to_lobby() if picking.is_valid() else title())), 18, 250))
 	place(side, Control.PRESET_TOP_RIGHT, Vector2(-40, 40))
 	if change and m.mode != "range" and Heroes.DATA[pick].role != m.me.d.role: pick = m.me.hero
@@ -183,16 +179,17 @@ func show_hero() -> void:
 	if stage: _show_off(stage.find_child("AnimationPlayer", true, false))
 	var w := page.find_child("Words", true, false)
 	for c in w.get_children(): c.queue_free()
-	w.add_child(Look.label(d.name, 58, d.color.lightened(0.25), Look.title_font))
-	w.add_child(Look.label("%s.  %s %s, %s.  %d health" % [d.title, d.pantheon, String(d.kind).to_lower(), d.role.to_lower(), d.hp], 20, Look.CREAM))
+	w.add_child(Look.label(d.name, 50, d.color.lightened(0.25), Look.title_font))
+	w.add_child(Look.label("%s.  %s %s, %s.  %d health" % [d.title, d.pantheon, String(d.kind).to_lower(), d.role.to_lower(), d.hp], 18, Look.CREAM))
 	for s in ["fire", "alt", "shift", "e", "q", "passive"]:
 		if not d.has(s): continue
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); w.add_child(h)
 		var k := Look.label("Passive" if s == "passive" else Settings.key_name(s), 16, Look.GOLD, Look.bold); k.custom_minimum_size.x = 66; k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; h.add_child(k)
-		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); h.add_child(v)
+		var pic := TextureRect.new(); pic.texture = Art.tex("icons", "%s_%s" % [pick, s]); pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; pic.custom_minimum_size = Vector2(38, 38); pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER; pic.modulate = d.color.lightened(0.45); h.add_child(pic)   # the same sign as in the fight
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", -2); h.add_child(v)
 		var cd := "" if not d[s].has("cd") or d[s].cd <= 0 else "   %d s" % d[s].cd
-		v.add_child(Look.label(d[s].name + cd, 20, d.color.lightened(0.4), Look.bold))
-		var t := Look.label(d[s].text, 17, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 600; v.add_child(t)
+		v.add_child(Look.label(d[s].name + cd, 18, d.color.lightened(0.4), Look.bold))
+		var t := Look.label(d[s].text, 16, Look.CREAM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 556; v.add_child(t)
 	var gift := Look.label(Heroes.ROLE_GIFT[d.role], 16, Look.ROLE_COL[d.role].lightened(0.3)); gift.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; gift.custom_minimum_size.x = 690; w.add_child(gift)
 
 func _process(dt: float) -> void:

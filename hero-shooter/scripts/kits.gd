@@ -594,6 +594,12 @@ static func tick(f: Fighter, dt: float) -> void:
 		v["rot"] = v.get("rot", 0.0) + dt
 		if v.rot >= 0.5 and is_instance_valid(by):
 			v.rot = 0.0; Match.cause = "ah_puch_fire"; feast(by, f.hurt(7.0, by, {"from": f.global_position, "quiet": true}) * 0.8)
+	if f.has("burn"):   # set alight by Xiuhtecuhtli
+		var by = f.st.burn[2]
+		v["burn"] = v.get("burn", 0.0) + dt
+		if v.burn >= 0.5:
+			v.burn = 0.0
+			if is_instance_valid(by): Match.cause = "xiuhtecuhtli_fire"; f.hurt(6.0, by, {"from": f.global_position, "quiet": true}); Fx.lick(f)
 	Match.cause = f.hero + "_q"
 	if f.hero in MoreKits.WHO: MoreKits.tick(f, dt); return
 	match f.hero:

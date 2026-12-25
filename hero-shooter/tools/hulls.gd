@@ -4,7 +4,7 @@ extends SceneTree
 func _init() -> void: go.call_deferred()
 func go() -> void:
 	DirAccess.make_dir_recursive_absolute("res://art/hulls")
-	for who in Heroes.CAST:
+	for who in Heroes.ORDER:
 		var n: Node = (load("res://art/models/%s.glb" % who) as PackedScene).instantiate(); Elbow.on(n); var lib := MeshLibrary.new(); var i := 0
 		var parts := {}
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):

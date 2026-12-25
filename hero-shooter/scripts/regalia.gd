@@ -4,7 +4,7 @@ extends Node3D
 ## the sun behind Hyacinthus, the Styx round Achilles, two ghost hounds beside Atalanta, wings of light on Horus,
 ## the painted book unfolding over Hun Batz.
 ## Whoever wears it sees only what would reach into their sight: the hounds ahead, the water round the waist, the tips of the wings.
-const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings", "hun_batz": "_codex"}
+const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings", "hun_batz": "_codex", "xiuhtecuhtli": "_coils"}
 const SUN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0, 0.8, 0.3, 1.0); uniform float here = 0.0;
 void vertex(){   // faces whoever looks, and stands behind its fighter
@@ -83,6 +83,11 @@ func _part(what: String, to: Node3D, at: Vector3, m: Material) -> Node3D:
 		for y: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false): y.material_override = m; y.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return n
 
+func _coils() -> void:   # two serpents of turquoise and fire that chase each other round their lord
+	for i in 2:
+		var s := Node3D.new(); add_child(s); limbs.append(s); var x := Art.prop("shot_coatl")
+		if x: x.rotation.y = -PI * 0.5; x.scale = Vector3.ONE * 1.5; s.add_child(x)
+
 func _wings() -> void:
 	var m := _mat("regal_feather", Color(1.0, 0.78, 0.3)); var mesh := _fan()
 	for s: float in [-1.0, 1.0]:
@@ -122,6 +127,10 @@ func _process(dt: float) -> void:
 				var s := 1.0 if i == 0 else -1.0; limbs[i].scale = Vector3.ONE * maxf(k, 0.02)
 				limbs[i].rotation = Vector3(0.12, (beat + 0.25) * s, (1.0 - k) * 0.9 * s)
 				if mine: limbs[i].position = Vector3(-s * 1.18, f.d.h * 0.66, -1.25); limbs[i].rotation.y = beat * 0.7 * s   # only the roots of the feathers, at the edges of the view
+		"xiuhtecuhtli":
+			tread += dt * 3.2; var out := 2.7 * k
+			for i in 2:
+				var a := tread + PI * i; limbs[i].position = Vector3(cos(a) * out, 0.95 + 0.45 * sin(tread * 1.7 + PI * i), sin(a) * out); limbs[i].rotation.y = -a - PI * 0.5; limbs[i].scale = Vector3.ONE * maxf(k, 0.02)
 		"hun_batz":
 			limbs[0].scale = Vector3(maxf(k, 0.02), 1.0, 1.0 + (1.0 - k) * 2.0); limbs[0].position.y = f.d.h + 0.55 + sin(t * 2.2) * 0.06
 		"atalanta":

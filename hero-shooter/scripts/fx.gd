@@ -4,7 +4,7 @@ const LOOK_COL := {"bolt": Color(1, 0.88, 0.45), "water": Color(0.45, 0.85, 0.9)
 	"venom": Color(0.7, 0.95, 0.35), "note": Color(0.5, 0.95, 0.8), "lullaby": Color(0.75, 0.65, 1), "rock": Color(0.75, 0.68, 0.55), "apple": Color(1, 0.82, 0.3), "soul": Color(0.75, 0.5, 1), "chain": Color(0.7, 0.65, 0.85),
 	"discus": Color(1, 0.8, 0.45), "sun": Color(1, 0.75, 0.3), "chisel": Color(0.4, 0.9, 0.7), "ink": Color(0.2, 0.2, 0.35), "monkey": Color(0.4, 0.95, 0.65), "thorn": Color(1, 0.55, 0.75), "rot": Color(0.68, 0.88, 0.38), "flint": Color(1, 0.72, 0.5),
 	"sunarrow": Color(1, 0.65, 0.35), "quill": Color(1, 0.85, 0.4), "moon": Color(0.85, 0.9, 1), "javelin": Color(0.6, 0.8, 1), "slag": Color(1, 0.5, 0.2), "sand": Color(0.95, 0.75, 0.45), "dart": Color(1, 0.8, 0.5), "dawn": Color(1, 0.8, 0.5),
-	"silk": Color(0.92, 0.86, 1), "blossom": Color(1, 0.55, 0.75), "coin": Color(1, 0.84, 0.4), "ember": Color(1, 0.6, 0.25), "flame": Color(1, 0.55, 0.2), "hoop": Color(1, 0.8, 0.35), "sash": Color(0.95, 0.25, 0.3), "spark": Color(1, 0.75, 0.35), "cat": Color(0.75, 0.85, 1),
+	"silk": Color(0.92, 0.86, 1), "blossom": Color(1, 0.55, 0.75), "coin": Color(1, 0.84, 0.4), "ember": Color(1, 0.6, 0.25), "flame": Color(1, 0.55, 0.2), "coatl": Color(0.25, 0.9, 0.85), "hoop": Color(1, 0.8, 0.35), "sash": Color(0.95, 0.25, 0.3), "spark": Color(1, 0.75, 0.35), "cat": Color(0.75, 0.85, 1),
 	"knife": Color(0.8, 1, 0.75), "hammer": Color(0.6, 0.88, 1), "sunball": Color(1, 0.72, 0.35), "spore": Color(0.85, 0.55, 0.95), "plume": Color(0.3, 0.95, 0.65), "serpent": Color(0.3, 0.9, 0.7)}
 static var off := false          # headless tests
 static var mats := {}
@@ -53,7 +53,7 @@ static func thing(what: String, high: float, size := 1.0) -> Node3D:   # a drawn
 	return n
 
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
-	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing", "lava"]: return Node3D.new()
+	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing", "lava", "blaze"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
 ## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
@@ -72,6 +72,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
 	var dn := MeshInstance3D.new(); dn.mesh = QuadMesh.new(); var dm := ShaderMaterial.new(); dm.shader = _shader("dawn", DAWN); dn.material_override = dm; n.add_child(dn)
 	for k: String in Regalia.CODES: var rg := MeshInstance3D.new(); rg.mesh = QuadMesh.new(); var rm := ShaderMaterial.new(); rm.shader = _shader(k, Regalia.CODES[k]); rg.material_override = rm; n.add_child(rg)
+	n.add_child(Jet.cone(Color.WHITE, Color.WHITE, 0.1, 1.0, 0.0)); var nt := MeshInstance3D.new(); nt.mesh = QuadMesh.new(); var nm := ShaderMaterial.new(); nm.shader = _shader("night", NIGHT); nt.material_override = nm; n.add_child(nt)
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
 	for x: CPUParticles3D in n.find_children("*", "CPUParticles3D", true, false): x.local_coords = true   # or they ignore how small this is made, and a white star fills the screen for a moment
 	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
@@ -295,7 +296,7 @@ uniform vec4 col : source_color; uniform float power = 1.0; uniform float size =
 void vertex(){ vec4 mid = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float far_ = -mid.z; float s = size * (0.55 + far_ * 0.035) * smoothstep(0.6, 5.0, far_); mid.xy += VERTEX.xy * s; mid.z += 0.1; POSITION = PROJECTION_MATRIX * mid; }
 void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float ray = max(0.0, 1.0 - abs(p.x * p.y) * 26.0) * max(0.0, 1.0 - d); float soft = pow(max(0.0, 1.0 - d), 2.0); float hot = smoothstep(0.34, 0.12, d);
  ALBEDO = mix(col.rgb, vec3(1.0), hot * 0.85); ALPHA = clamp(soft * 1.1 + hot * 0.8 + ray * 0.35, 0.0, 1.0) * power; }"   # the light round a shot. It never shrinks to nothing far away, so you can follow your own and see a foe's coming
-const NO_TAIL := ["cat", "sunball", "serpent", "rock"]
+const NO_TAIL := ["coatl", "cat", "sunball", "serpent", "rock"]
 static var comets := {}
 static func comet(spin: Node3D, o: Dictionary, who: Fighter) -> Node3D:   # the streak of light behind anything thrown: the faster, the longer. Its own colour, and a foe's is edged in theirs
 	var look: String = o.get("look", "bolt")
@@ -771,6 +772,23 @@ static func _moonbeam(m: Node3D, at: Vector3, c: Color) -> void:   # a shaft of 
 	var tw := p.create_tween(); tw.tween_property(p, "scale", Vector3(0.7, 1, 0.7), 0.3).set_ease(Tween.EASE_OUT); tw.tween_property(p, "scale", Vector3(0.02, 1, 0.02), 0.5).set_ease(Tween.EASE_IN); tw.tween_callback(p.queue_free)
 	_ring(m, at, 1.8, c.lightened(0.3)); _burst(m, at + Vector3.UP * 0.3, c.lightened(0.5), 12, 4.0, 0.12)
 
+static func blaze(c: Color, size := 1.0) -> Node3D:   # a fire that stands where an ability lit it
+	var n := fire(); fire_col(n, c); n.scale = Vector3.ONE * size; return n
+static func _lick(f: Fighter) -> void:   # someone is burning: a tongue of flame runs up them
+	if off or f.body == null or f == f.match_.me and f.body.own: return
+	var a := randf() * TAU; var n := blaze(Color(0.35, 0.9, 0.82), 0.42); f.add_child(n); n.position = Vector3(cos(a) * f.d.r * 0.7, f.d.h * randf_range(0.2, 0.45), sin(a) * f.d.r * 0.7)
+	var tw := n.create_tween(); tw.tween_property(n, "position:y", f.d.h * 0.72, 0.55); tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.05, 0.25).set_delay(0.3); tw.tween_callback(n.queue_free)
+static func _jet(f: Fighter, reach: float) -> void:
+	if not off: Jet.hold(f, reach)
+const NIGHT := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float here = 0.0; uniform float inside = 0.0;
+void fragment(){ float h = 1.0 - UV.y * 2.0; float edge = 1.0 - smoothstep(0.0, 0.012, abs(h)); float n = fract(sin(dot(floor(vec2(UV.x * 90.0, UV.y * 60.0)), vec2(12.9, 78.2))) * 43758.5);
+	vec2 q = fract(vec2(UV.x * 90.0, UV.y * 60.0)) - 0.5; float star = step(0.985, n) * step(length(q), 0.22); ALBEDO = mix(vec3(0.02, 0.05, 0.13), vec3(0.6, 1.0, 0.95), max(star, edge)); ALPHA = here * mix(mix(0.62, 0.42, inside), 1.0, max(star, edge)); }"
+static func _darken(f: Fighter, r: float, secs: float) -> void:   # every fire goes out: night closes in on the one who will light the next
+	if off: return
+	var x := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 1.0; s.height = 2.0; s.radial_segments = 40; s.rings = 20; x.mesh = s; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var k := ShaderMaterial.new(); k.shader = _shader("night", NIGHT); k.set_shader_parameter("inside", 1.0 if f == f.match_.me else 0.0); x.material_override = k; f.add_child(x); x.position.y = 0.05; x.scale = Vector3.ONE * r
+	var tw := x.create_tween(); tw.tween_method(func(a): k.set_shader_parameter("here", a), 0.0, 1.0, 0.25); tw.parallel().tween_property(x, "scale", Vector3.ONE * 0.4, secs - 0.05).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC); tw.parallel().tween_property(x, "position:y", f.d.h * 0.5, secs - 0.05).set_ease(Tween.EASE_IN); tw.tween_callback(x.queue_free)
 static func _stream(f: Fighter, t: Fighter, kind: String) -> void:
 	if not off and t: Stream.hold(f, t, kind)
 
@@ -785,6 +803,12 @@ static func wedge(f: Fighter, reach: float, half: float) -> void:
 	if Net.tell("wedge", [f, reach, half]): _wedge(f, reach, half)
 static func stream(f: Fighter, t: Fighter, kind: String) -> void:   # call it every tick for as long as it holds
 	if Net.tell("stream", [f, t, kind]): _stream(f, t, kind)
+static func jet(f: Fighter, reach: float) -> void:   # the same, for a flame that is poured
+	if Net.tell("jet", [f, reach]): _jet(f, reach)
+static func lick(f: Fighter) -> void:
+	if Net.tell("lick", [f]): _lick(f)
+static func darken(f: Fighter, r: float, secs: float) -> void:
+	if Net.tell("darken", [f, r, secs]): _darken(f, r, secs)
 static func unleash(f: Fighter) -> void:
 	var secs: float = f.vars.get("ult_t", 0.0)
 	if Net.tell("unleash", [f, secs]): _unleash(f, secs)

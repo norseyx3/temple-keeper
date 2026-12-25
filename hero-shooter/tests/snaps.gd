@@ -15,7 +15,7 @@ func _initialize() -> void: run()
 func run() -> void:
 	Sfx.off = true; await process_frame; seed(int(OS.get_environment("SEED")) if OS.has_environment("SEED") else 7)
 	OS.set_environment("ON_MAP", "court"); var m := Match.new(); root.add_child(m); var team := []
-	for h: String in (Heroes.CAST.slice(0, 5) + Heroes.CAST.slice(5, 10) if not OS.has_environment("SECOND") else Heroes.CAST.slice(6, 16)): team.append(h)
+	for h: String in range(10).map(func(i): return Heroes.ORDER[(int(OS.get_environment("PART")) * 10 + i) % Heroes.ORDER.size()]): team.append(h)   # PART=0..3: ten fighters at a time
 	var who := []
 	for i in 10: who.append([team[i], i / 5, "bot%d" % i])
 	m.start(who, -1, 1, "koth"); m.state = Match.PLAY; m.open = true

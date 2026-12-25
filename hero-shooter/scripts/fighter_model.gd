@@ -214,15 +214,15 @@ func set_see_through(on: bool) -> void:   # the Great Hunt shows foes through wa
 		m.render_priority = 5 if on else 0
 
 ## How an ability looks in the hands: offered to a friend, raised out of the ground, struck into it, or swept across. The rest are thrown.
-const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "atalanta_shift", "medusa_shift", "siren_shift", "hyacinthus_shift", "patroclus_shift", "ne_zha_shift", "loki_shift", "horus_shift"],
+const GESTURE := {"dash": ["zeus_shift", "poseidon_shift", "achilles_shift", "atalanta_shift", "medusa_shift", "siren_shift", "hyacinthus_shift", "patroclus_shift", "ne_zha_shift", "loki_shift", "horus_shift", "xiuhtecuhtli_shift"],
 	"leap": ["hun_batz_shift", "camazotz_shift", "chang_e_shift", "hou_yi_shift", "freya_shift", "arachne_shift", "sun_wukong_shift", "thor_shift"],
 	"swirl": ["hades_shift", "ah_puch_shift", "xochipilli_shift", "set_shift"],
 	"offer": ["persephone_shift", "charon_shift", "pythia_alt", "siren_alt", "ah_puch_alt", "patroclus_e", "khepri_alt", "arachne_alt", "charon_alt", "quetzalcoatl_alt", "polyphemus_e"],
 	"raise": ["pythia_shift", "hephaestus_shift", "ra_shift", "heimdall_shift", "quetzalcoatl_shift", "poseidon_e", "set_e", "ra_e", "ra_alt", "quetzalcoatl_e", "heimdall_alt", "hou_yi_e", "pythia_e", "chang_e_alt", "medusa_alt"],
-	"slam": ["polyphemus_shift", "thor_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"],
+	"slam": ["polyphemus_shift", "thor_e", "xiuhtecuhtli_e", "hephaestus_e", "medusa_e", "arachne_e", "hyacinthus_e", "sun_wukong_alt"], "sweep": ["hephaestus_alt", "patroclus_alt", "hun_batz_e", "zeus_alt", "sun_wukong_e"],
 	"call": ["zeus_e"], "lift": ["persephone_e", "hades_e", "charon_e"], "reap": ["ah_puch_e"], "veil": ["horus_e", "hou_yi_alt", "khepri_shift"], "drink": ["chang_e_e"], "sing": ["xochipilli_alt"], "cup": ["hun_batz_alt"], "roll": ["khepri_e"], "toss": ["xochipilli_e"], "toss_right": ["atalanta_e"]}
 # arms and chest over a gesture: [when, right arm forward, right arm out, left arm forward, left arm out, chest down, chest turn], in degrees
-const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
+const ULTS := {"triumph": ["achilles", "atalanta", "horus", "hou_yi", "ah_puch", "patroclus", "heimdall", "freya"], "roar": ["hephaestus", "loki", "hyacinthus", "xochipilli", "polyphemus", "medusa", "set", "camazotz"], "quake": ["xiuhtecuhtli", "hades", "poseidon", "thor", "charon", "sun_wukong"]}   # the rest raise both arms
 const POSES := {
 	"triumph": [[0, 0, 0, 0, 0, 0, 0], [0.2, -24, 10, -10, 14, 18, 10], [0.4, 168, 6, -14, 30, -15, -8], [0.78, 162, 8, -14, 30, -13, -6], [1, 0, 0, 0, 0, 0, 0]],
 	"roar": [[0, 0, 0, 0, 0, 0, 0], [0.2, 52, -22, 52, -22, 32, 0], [0.4, 28, 94, 28, 94, -24, 0], [0.78, 22, 86, 22, 86, -21, 0], [1, 0, 0, 0, 0, 0, 0]],

@@ -282,7 +282,7 @@ def one(n):
     if hasattr(F,"own_hand"):fist(n,F)
     return n,F.top,F.eye,tr
 def main():
-    import smooth_first,smooth_second,smooth_third,smooth_fourth,smooth_fifth,smooth_sixth,smooth_seventh
+    import smooth_first,smooth_second,smooth_third,smooth_fourth,smooth_fifth,smooth_sixth,smooth_seventh,smooth_eighth
     here=HERE;out=here+"/../../art/models";f=here+"/../../scripts/heroes.gd"
     from multiprocessing import Pool
     with Pool(4) as po:done=po.map(one,sys.argv[1:] or list(FIGS),1)

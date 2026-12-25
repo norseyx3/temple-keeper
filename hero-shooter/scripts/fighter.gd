@@ -14,7 +14,7 @@ const FLING_MAX := 16.0              # metres a second out of a dash or a swing
 const FLING_LATE := 0.25             # how long after a dash or a swing Space still flings me
 const LATE := 0.12    # seconds past an edge in which a jump still counts
 const EAGER := 0.12   # and seconds before landing
-const HARM := ["stun", "sleep", "stone", "charm", "slow", "lure", "root", "ink", "wither", "rot"]
+const HARM := ["stun", "sleep", "stone", "charm", "slow", "lure", "root", "ink", "wither", "rot", "burn"]
 
 var hero := "zeus"
 var d: Dictionary                # Heroes.DATA[hero]

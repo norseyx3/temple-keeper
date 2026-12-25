@@ -3,14 +3,10 @@ class_name Heroes
 ## h = height in metres, r = body radius, head = height of the head's centre, head_r = crit radius.
 ## cd = cooldown in seconds. Faith (the ultimate) fills from damage, healing, time and the altar.
 
-const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus", "heimdall",
+const ORDER := ["hades", "poseidon", "achilles", "polyphemus", "hou_yi", "horus", "heimdall", "xiuhtecuhtli",
 	"hyacinthus", "hun_batz", "zeus", "atalanta", "medusa", "camazotz", "patroclus", "hephaestus", "chang_e", "ne_zha", "set", "ra", "freya", "loki", "thor", "sun_wukong",
 	"persephone", "ah_puch", "pythia", "siren", "khepri", "arachne", "xochipilli", "charon", "quetzalcoatl"]
-## The sixteen that get all the polish. The others still work: "All 32" on the pick screen brings them back.
-const CAST := ["hades", "achilles", "hou_yi", "horus",
-	"hyacinthus", "hun_batz", "atalanta", "zeus", "hephaestus", "loki", "chang_e",
-	"persephone", "ah_puch", "charon", "xochipilli", "khepri"]
-static func pool() -> Array: return ORDER if Settings.everyone else CAST
+static func pool() -> Array: return ORDER
 ## What everyone in a role gets, as in Overwatch.
 const ROLE_GIFT := {"Tank": "Tank: shoves move you less, blows to the head hurt you less, and hitting you fills ultimates more slowly.",
 	"Damage": "Damage: whoever you wound heals 30% less for three seconds (tanks 15%).",
@@ -336,6 +332,17 @@ const DATA := {
 		"q": {"name": "Gjallarhorn", "text": "The horn that wakes the gods: for eight seconds friends around you are shielded, faster and stronger, and see foes through walls."},
 		"passive": {"name": "High Watch", "text": "You and friends near you hit 15% harder against foes who stand lower down."},
 	},
+	"xiuhtecuhtli": {
+		"name": "Xiuhtecuhtli", "kind": "God", "role": "Tank", "title": "Lord of Turquoise, Lord of Fire", "pantheon": "Mexica", "model": "xiuhtecuhtli", "top": 14.4, "eye": 13.03,
+		"color": Color(0.25, 0.88, 0.85), "hp": 575, "speed": 5.5, "h": 2.3, "r": 0.6, "head_r": 0.27,
+		"range": 8.0, "faith": 2300,
+		"fire": {"name": "Fire Drill", "rate": 0.1, "dmg": 9.5, "jet": 9.0, "wide": 0.95, "ammo": 60, "reload": 1.5, "text": "Hold to pour turquoise fire over everyone close in front of you. Those it touches go on burning for a moment."},
+		"alt": {"name": "Turquoise Serpent", "cd": 7.0, "text": "Loose Xiuhcoatl, who hunts the foe nearest your aim, bursts and sets them alight."},
+		"shift": {"name": "Walk on Coals", "cd": 8.0, "text": "Stride forward and leave burning ground behind you for four seconds."},
+		"e": {"name": "Three Hearthstones", "cd": 13.0, "text": "Set down the hearth for six seconds: friends around it mend and are harder to hurt, foes burn."},
+		"q": {"name": "Binding of the Years", "text": "Every fire goes out. Then the new one is lit: a great burst that hurts and scatters foes and mends friends, and for six seconds two fire serpents circle you."},
+		"passive": {"name": "Turquoise Mask", "text": "The first time you drop below half health, the mask comes down: a shield of 125, and nothing slows or holds you. Ready again after 14 seconds."},
+	},
 	"sun_wukong": {
 		"name": "Sun Wukong", "kind": "God", "role": "Damage", "title": "Great Sage Equal to Heaven", "pantheon": "Chinese", "model": "sun_wukong", "top": 12.99, "eye": 11.94,
 		"color": Color(1.0, 0.7, 0.3), "hp": 250, "speed": 6.0, "h": 1.9, "r": 0.45, "head_r": 0.26,
@@ -362,7 +369,7 @@ const DATA := {
 
 const MELEE := {"hades": "Bident sweep", "poseidon": "Trident sweep", "achilles": "Shield bash", "polyphemus": "Left fist", "zeus": "Left hook", "hyacinthus": "Discus slap", "hun_batz": "Tail whirl",
 	"atalanta": "Bow swipe", "medusa": "Snake bite", "camazotz": "Wing buffet", "persephone": "Branch sweep", "ah_puch": "Bell staff", "pythia": "Staff sweep", "siren": "Lyre swing",
-	"hou_yi": "Elbow", "horus": "Disc bash", "chang_e": "Crescent cut", "patroclus": "Shield bash", "hephaestus": "Hammer tap", "ne_zha": "Spear sweep", "set": "Sceptre sweep", "ra": "Ankh sweep", "freya": "Wand sweep", "loki": "Low cut", "heimdall": "Pommel blow", "sun_wukong": "Tail and heel", "quetzalcoatl": "Wing beat", "thor": "Backhand", "khepri": "Staff sweep", "arachne": "Spindle sweep", "xochipilli": "Staff sweep", "charon": "Oar sweep"}
+	"hou_yi": "Elbow", "horus": "Disc bash", "chang_e": "Crescent cut", "patroclus": "Shield bash", "hephaestus": "Hammer tap", "ne_zha": "Spear sweep", "set": "Sceptre sweep", "ra": "Ankh sweep", "freya": "Wand sweep", "loki": "Low cut", "heimdall": "Pommel blow", "sun_wukong": "Tail and heel", "quetzalcoatl": "Wing beat", "thor": "Backhand", "khepri": "Staff sweep", "arachne": "Spindle sweep", "xochipilli": "Staff sweep", "charon": "Oar sweep", "xiuhtecuhtli": "Ember sweep"}
 const SLOTS := ["alt", "shift", "e"]
 
 const PAIRS := {"chang_e": "hou_yi", "hou_yi": "chang_e", "patroclus": "achilles", "achilles": "patroclus"}

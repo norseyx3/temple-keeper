@@ -504,6 +504,22 @@ def shot_serpent(s):   # Quetzalcoatl's own shape: open jaws, a ruff of plumes, 
     s.add("root","ruff",ruff(0,6,17,2.7,0),(236,84,82),"hair",cell=.6,to=(255,196,84),fade=.6);s.add("root","ruff_back",ruff(1,6,20,3.,3.),(64,210,150),"hair",cell=.6,to=(40,130,200),fade=.6)
     s.add("root","crest",union([ball((P[i][0],P[i][1]+W[i]+1.6,P[i][2]+2),(.8,3.6-.16*i,3.4),(-34,0,0)) for i in range(2,11)],.2),(255,204,92),"hair",cell=.6,to=(236,100,72),fade=.6)
 
+@thing
+def shot_coatl(s):   # Xiuhcoatl, the fire serpent: turquoise plates, a nose that curls back, flames down the spine. Flies towards -Z
+    s.big=60;c=(56,206,196);P=[(0,.4,-3.)]+[(math.sin(i*.95)*2.3,math.cos(i*.8)*1.1-.8,1.5+i*3.7) for i in range(8)];W=[2.3,2.4,2.3,2.1,1.9,1.6,1.2,.8,.15]
+    s.add("root","body",curve(P,W),c,"gloss",cell=.34,to=(24,116,136),fade=.8);s.add("root","bands",union([ring((P[i][0],P[i][1],P[i][2]),W[i]*.98,.26,(90,0,0)) for i in range(2,7)],0),(250,196,86),"metal",cell=.22)
+    s.add("root","skull",union([ball((0,.7,-5.),(2.7,2.1,3.)),ball((0,.5,-8.),(1.9,1.2,2.4))],.8),c,"gloss",cell=.26);s.add("root","jaw",union([ball((0,-1.7,-4.8),(2.1,.8,2.4)),ball((0,-2.3,-7.4),(1.5,.6,2.2))],.6),(34,140,146),"gloss",cell=.24)
+    s.add("root","nose",curve([(0,1.,-9.6),(0,2.8,-11.6),(0,5.4,-11.2),(0,6.,-8.8),(0,4.8,-7.8)],[1.1,1.05,.9,.65,.3]),c,"gloss",cell=.22,to=(255,190,90),fade=.7);s.add("root","eyes",pair(ball((2.2,1.7,-6.),(.7,.85,.95))),(255,214,92),"glow",cell=.2)
+    s.add("root","fangs",pair(limb((1.2,-.1,-9.2),(1.2,-1.9,-9.6),.38,.06)),(255,248,226),"gloss",cell=.16);s.add("root","tongue",curve([(0,-1.,-5.),(0,-1.3,-9.),(0,-.7,-12.)],[.6,.55,.1]),(255,110,60),"glow",cell=.2)
+    s.add("root","flames",union([curve([(P[i][0],P[i][1]+W[i]*.7,P[i][2]),(P[i][0],P[i][1]+W[i]+1.5,P[i][2]+1.3),(P[i][0]*1.1,P[i][1]+W[i]+3.4-.2*i,P[i][2]+3.6)],[1.,.8,.08]) for i in range(0,8)]+[curve([(q*1.6,2.,-3.4),(q*2.9,3.6,-1.4),(q*3.,4.4,1.4)],[.9,.7,.08]) for q in(1,-1)],0),(255,214,96),"glow",cell=.26,to=(255,110,46),fade=.7)
+@thing
+def left_hearth(s):   # the three stones of the hearth, set on the first day of the world
+    s.big=40
+    for i,a in enumerate(ang(3,.5)):
+        x,z=math.sin(a)*8.6,math.cos(a)*8.6;s.add("root","stone_%d"%i,rough(both(ball((x,3.2,z),(4.6,5.4,4.2)),slab(0,9.4),.8),.35,.5,i),(150,146,158),"stone",cell=.5,to=(104,98,120),fade=.6)
+        s.add("root","sign_%d"%i,union([ring((x*1.42,4.4,z*1.42),1.6,.34,(90,math.degrees(a),0)),ball((x*1.42,4.4,z*1.42),.7)],0),(70,226,214),"glow",cell=.26)
+    s.add("root","logs",union([limb((math.sin(a)*4.6,.9,math.cos(a)*4.6),(-math.sin(a)*2.,2.6,-math.cos(a)*2.),.95,.8) for a in ang(4,.2)],.05),(96,58,44),"wood",cell=.35);s.add("root","coals",ball((0,.5,0),(5.4,1.1,5.4)),(255,150,66),"glow",cell=.4)
+
 THIN={"bigleaf":.16,"vine":.16,"serpent_head":.2,"sunstone":.2,"skullrack":.2,"palm":.2,"ceiba":.2,"roots":.2,"lotus_pad":.32,"bat_wing":.26,"basin":.3}   # drawn many times over
 DETAIL={"ceiba":.3,"roots":.35,"palm":.3,"vine":.5,"bigleaf":.5,"serpent_head":.35,"sunstone":.35,"skullrack":.35,**{n:.6 for n in("cypress","pine","jungle","far_temple","maya_pyramid","pavilion","far_pyramid")},"ash":1.,"jaguar":1.,"spire":1.,"hound_body":.8,"hound_head":.8,"moonroof":.8}
 CLOTH=("ribs","tassel","ribbon","banner","cloth")   # everything else made of "cloth" grows

@@ -3,7 +3,7 @@ class_name Art
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
 const PROPS := ["altar", "column", "cup", "owl", "hound_body", "hound_head", "hound_leg", "nest_body", "nest_snake", "sentry_legs", "sentry_head", "owl_wing", "scarab", "scarab_wing", "statue_zeus", "statue_ah_puch", "statue_hades", "statue_persephone", "statue_hun_batz", "statue_horus", "statue_set", "statue_chang_e", "statue_hou_yi", "left_petal", "left_seed", "shade", "handmaid"]
 const SHOTS := ["bolt", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "discus", "sun", "chisel", "chain", "monkey", "thorn", "venom", "soul", "rot", "orb", "ink", "flint",
-	"sunarrow", "quill", "moon", "javelin", "slag", "sand", "dart", "dawn", "silk", "blossom", "coin", "ember", "flame", "hoop", "sash", "spark", "cat", "knife", "hammer", "sunball", "spore", "plume", "serpent"]
+	"sunarrow", "quill", "moon", "javelin", "slag", "sand", "dart", "dawn", "silk", "blossom", "coin", "ember", "flame", "hoop", "sash", "spark", "cat", "knife", "hammer", "sunball", "spore", "plume", "serpent", "coatl"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "egypt", "moon", "norse", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]

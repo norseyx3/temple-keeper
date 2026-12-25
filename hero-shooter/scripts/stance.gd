@@ -18,6 +18,7 @@ const OF := {
 	"ah_puch": {"body": [8, 14, -5], "head": [-4, -16, 14], "arm_right": [22, 0, 16], "weapon": [-22, 0, -14], "arm_left": [34, 0, -30], "leg_right": [8, -10, 10], "leg_left": [-4, 14, -8], "shin_right": [-20, 0, 0], "shin_left": [-6, 0, 0]},
 	"charon": {"body": [9, 10, 0], "head": [2, -14, 6], "arm_right": [26, 0, 14], "weapon": [-32, 0, -14], "arm_left": [6, 0, -12]},
 	"xochipilli": {"body": [-6, -18, 7], "head": [-7, 20, -12], "arm_right": [40, 0, 34], "weapon": [-20, 0, -20], "arm_left": [64, 0, -58], "leg_right": [-3, -8, 5], "leg_left": [24, 20, -10], "shin_left": [-40, 0, 0]},
+	"xiuhtecuhtli": {"body": [-5, 16, 0], "head": [-3, -20, 0], "arm_right": [18, 0, 22], "weapon": [-18, 0, -22], "arm_left": [-10, 0, -28], "leg_right": [-3, -8, 9], "leg_left": [10, 12, -10], "shin_left": [-12, 0, 0]},
 	"khepri": {"body": [-3, 14, 0], "head": [-4, -16, 6], "arm_right": [14, 0, 20], "weapon": [-14, 0, -20], "arm_left": [38, 0, -30], "leg_right": [-3, -8, 7], "leg_left": [9, 12, -7], "shin_left": [-14, 0, 0]}}
 var parts := []                        # each: [joint, what is added, where the clip has it, where it was last left]
 var amount := 1.0

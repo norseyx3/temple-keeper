@@ -1,6 +1,6 @@
 class_name MoreKits
 ## The fighters of 23 December: China, Egypt, the North and more Greeks. Numbers in heroes.gd, shared rules in kits.gd.
-const WHO := ["hou_yi", "horus", "chang_e", "patroclus", "hephaestus", "ne_zha", "set", "ra", "freya", "loki", "thor", "khepri", "arachne", "xochipilli", "charon", "heimdall", "sun_wukong", "quetzalcoatl"]
+const WHO := ["hou_yi", "horus", "chang_e", "patroclus", "hephaestus", "ne_zha", "set", "ra", "freya", "loki", "thor", "khepri", "arachne", "xochipilli", "charon", "heimdall", "sun_wukong", "quetzalcoatl", "xiuhtecuhtli"]
 # how thrown attacks look and sound: [look, sound, loudness, pitch, seconds of the attack clip]
 const SHOTS := {"hou_yi": ["sunarrow", "arrow", -2, 0.75, 0.6], "horus": ["quill", "arrow", -7, 1.3, 0.45], "chang_e": ["moon", "discus", -7, 1.5, 0.4], "patroclus": ["javelin", "swing", -2, 0.9, 0.5],
 	"hephaestus": ["slag", "splash", -6, 0.6, 0.5], "set": ["sand", "wind", -3, 1.5, 0.5], "freya": ["dart", "chisel", -8, 1.5, 0.5], "khepri": ["dawn", "soul", -9, 1.7, 0.3],
@@ -25,11 +25,12 @@ const BOT := {
 	"xochipilli": {"alt": [{"low": 1}, {"weak": 0.6}], "shift": [{"weak": 0.6, "near": 1}, {"far": true}], "e": [{"on": true, "r": 16}], "q": [{"foes": 2, "low": 1}, {"foes": 3}]},
 	"charon": {"shift": [{"weak": 0.6, "near": 1}, {"far": true}], "e": [{"low": 1}, {"on": true, "r": 11}], "q": [{"foes": 2, "low": 1}]},
 	"heimdall": {"alt": [{"foes": 1, "weak": 0.75}, {"foes": 2, "low": 1}], "e": [{"on": true, "r": 8}], "q": [{"foes": 2, "r": 16}]},
+	"xiuhtecuhtli": {"alt": [{"on": true, "r": 20}], "shift": [{"on": true, "r": 13, "min": 5, "health": 0.4}, {"weak": 0.3, "near": 1}, {"far": true}], "e": [{"foes": 1, "weak": 0.8, "r": 9}, {"low": 1, "foes": 1}], "q": [{"foes": 2, "r": 9}]},
 	"sun_wukong": {"alt": [{"on": true, "r": 11, "min": 5}, {"far": true}], "shift": [{"weak": 0.5, "near": 1}], "e": [{"near": 1, "r": 4}], "q": [{"near": 1, "foes": 2}]},
 	"quetzalcoatl": {"alt": [{"hurt": true, "low": 1}], "shift": [{"weak": 0.6, "near": 1}], "e": [{"low": 1, "foes": 1}], "q": [{"foes": 2, "low": 1, "on": true}]}}
 
 static func interrupt(f: Fighter) -> void:
-	for k in ["burst", "sun_dive", "thread", "rain", "heat", "cloud", "whirl", "peak"]: f.vars.erase(k)
+	for k in ["burst", "sun_dive", "thread", "rain", "heat", "cloud", "whirl", "peak", "coals"]: f.vars.erase(k)
 	set_down(f)
 
 static func again(f: Fighter, slot: String) -> bool:
@@ -84,6 +85,7 @@ static func fire(f: Fighter, dt: float) -> void:
 	var w: Dictionary = f.d.fire
 	var m := f.match_
 	if f.hero == "ra": _ray(f, dt); return
+	if f.hero in FireKits.WHO: FireKits.fire(f); return
 	if not f.cmd.fire or f.fire_cd > 0.0 or f.vars.get("blocking", false): return
 	if w.has("reach"):
 		f.fire_cd = w.rate / (1.0 + f.power("haste") * 0.3); f.vars["swing"] = 0.1 if f.hero == "loki" else 0.14
@@ -157,6 +159,7 @@ static func _ray(f: Fighter, dt: float) -> void:   # hotter the longer it stays 
 # ---------------------------------------------------------------- abilities
 static func cast(f: Fighter, slot: String) -> bool:
 	if f.hero in SkyKits.WHO: return SkyKits.cast(f, slot)
+	if f.hero in FireKits.WHO: return FireKits.cast(f, slot)
 	var m := f.match_
 	var dir := f.aim_dir()
 	var go := f.move_dir() if f.move_dir().length() > 0.2 else f.facing()
@@ -465,6 +468,7 @@ static func tick(f: Fighter, dt: float) -> void:
 			v.burst = [v.burst[0] - 1, 0.07]; Match.cause = f.hero + "_fire"; _throw(f); Match.cause = f.hero + "_q"
 			if v.burst[0] <= 0: v.erase("burst")
 	if f.hero in SkyKits.WHO: SkyKits.tick(f, dt); return
+	if f.hero in FireKits.WHO: FireKits.tick(f, dt); return
 	match f.hero:
 		"chang_e", "hou_yi":
 			var t := lover(f)

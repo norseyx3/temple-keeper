@@ -12,7 +12,7 @@ const HOLD := {
 	"ra": [62, -36, Vector3(0.46, -0.49, -0.78), false, 0.2], "freya": [64, -40, Vector3(0.46, -0.48, -0.74), false, 0.2], "loki": [74, 0, Vector3(0.34, -0.4, -0.62), true],
 	"thor": [70, -34, Vector3(0.56, -0.62, -0.85), false], "horus": [64, -62, Vector3(0.45, -0.46, -0.68), true, 0.1], "khepri": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2],
 	"arachne": [64, -40, Vector3(0.46, -0.54, -0.72), true], "xochipilli": [62, -40, Vector3(0.46, -0.47, -0.75), false, 0.2], "charon": [60, -44, Vector3(0.46, -0.46, -0.70), false, 0.2],
-	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.2]}
+	"heimdall": [70, -36, Vector3(0.56, -0.62, -0.85), false], "xiuhtecuhtli": [66, -48, Vector3(0.54, -0.58, -0.80), false, 0.2], "sun_wukong": [70, -78, Vector3(0.4, -0.44, -0.62), false], "quetzalcoatl": [62, -40, Vector3(0.46, -0.49, -0.75), false, 0.2]}
 # moves: hand -> keys of [when 0..1, right, up, back, tip up, turn left, roll], in metres and degrees. "H" stands for the moment a blow lands
 const MOVES := {
 	"call": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.28, 0, 0.3, -0.1, 38, 0, -6], [0.42, 0, 0.32, -0.1, 42, 0, -6], [0.56, -0.14, -0.06, -0.46, -32, 10, 8], [0.78, -0.1, -0.05, -0.36, -25, 8, 6], [1, 0, 0, 0, 0, 0, 0]]},
@@ -50,8 +50,8 @@ const MOVES := {
 	"look": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.18, -0.16, 0.12, 0.02, 14, 26, 24], [0.42, -0.18, 0.14, 0.02, 16, 30, 28], [0.62, -0.12, 0.13, 0, 14, -14, -32], [0.8, -0.1, 0.1, 0, 10, -10, -26], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.06, 0.05, 0, 8, -8, -14], [0.7, 0.05, 0.05, 0, 6, 8, 12], [1, 0, 0, 0, 0, 0, 0]]},
 	"reload": {"r": [[0, 0, 0, 0, 0, 0, 0], [0.2, 0.04, -0.24, 0.1, -20, 10, 20], [0.5, 0.02, -0.3, 0.1, -26, 14, 28], [0.72, 0.03, -0.2, 0.06, -14, 6, 12], [0.88, 0, 0.05, -0.04, 7, 0, -4], [1, 0, 0, 0, 0, 0, 0]], "l": [[0, 0, 0, 0, 0, 0, 0], [0.3, 0.08, -0.12, 0.05, -8, -6, 0], [0.6, 0.12, -0.05, -0.04, 6, -10, 0], [0.88, 0, 0.03, 0, 3, 0, 0], [1, 0, 0, 0, 0, 0, 0]]}}
 const PRIMARY := {"zeus": "throw", "hades": "thrust", "poseidon": "thrust", "achilles": "stab", "polyphemus": "club", "hyacinthus": "fling", "hun_batz": "flick", "atalanta": "loose", "medusa": "hiss", "camazotz": "flick", "persephone": "wave", "ah_puch": "wave", "pythia": "wave", "siren": "pluck",
-	"chang_e": "fling", "hou_yi": "loose", "patroclus": "throw", "hephaestus": "throw", "ne_zha": "stab", "set": "wave", "ra": "wave", "freya": "wave", "loki": "claw", "thor": "club", "horus": "thrust", "khepri": "wave", "arachne": "flick", "xochipilli": "wave", "charon": "flick", "heimdall": "sweep", "sun_wukong": "stab", "quetzalcoatl": "wave"}
-const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "camazotz": "claw", "atalanta": "sweep_left", "siren": "sweep_left", "hou_yi": "sweep_left", "patroclus": "punch", "horus": "punch", "loki": "claw", "heimdall": "punch"}
+	"chang_e": "fling", "hou_yi": "loose", "patroclus": "throw", "hephaestus": "throw", "ne_zha": "stab", "set": "wave", "ra": "wave", "freya": "wave", "loki": "claw", "thor": "club", "horus": "thrust", "khepri": "wave", "arachne": "flick", "xochipilli": "wave", "charon": "flick", "heimdall": "sweep", "xiuhtecuhtli": "thrust", "sun_wukong": "stab", "quetzalcoatl": "wave"}
+const JAB := {"zeus": "punch", "achilles": "punch", "polyphemus": "punch", "medusa": "claw", "camazotz": "claw", "atalanta": "sweep_left", "siren": "sweep_left", "hou_yi": "sweep_left", "patroclus": "punch", "horus": "punch", "loki": "claw", "heimdall": "punch", "xiuhtecuhtli": "punch"}
 
 ## A weight on a spring. `goal` is chased; `v` can be kicked.
 class Spring:
@@ -233,7 +233,7 @@ func run(dt: float, look: Vector2) -> void:
 	if v > 0.5 and move == "look": move = ""
 	var always: bool = HOLD[f.d.model][3]
 	var sliding := f.sliding() and move in ["", "look"] and f.draw <= 0.0 and f.body.poured < 0.01   # leaning into it, the free hand out for balance
-	var wants: bool = always or sliding or f.body.pour > 0.0 or (move != "" and move != "reload" and move != "look" and MOVES[move].has("l") and move_t < 0.8)
+	var wants: bool = always or sliding or f.body.pour > 0.0 and f.hero != "xiuhtecuhtli" or (move != "" and move != "reload" and move != "look" and MOVES[move].has("l") and move_t < 0.8)
 	left_shown = move_toward(left_shown, 1.0 if wants else 0.0, dt * (9.0 if wants else 4.0))
 	var blocking: bool = f.vars.get("blocking", false)
 	var calm := 1.0 - clampf(going, 0, 1)

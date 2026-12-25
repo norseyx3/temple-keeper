@@ -36,7 +36,7 @@ var show_help := false           # F1: what my hero can do
 var last_col := Color.WHITE
 const RISE := Color(0.5, 0.95, 0.6)
 const ROMAN := ["I", "II", "III"]
-const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying", "watch": "High Watch: stronger against foes below"}
+const ST := {"stun": "Stunned", "sleep": "Asleep", "stone": "Turned to stone", "charm": "Charmed", "lure": "Chasing the apple", "root": "Rooted", "slow": "Slowed", "ink": "Inked: you take more damage", "wither": "Withered: no healing", "rot": "Rotting", "burn": "Burning", "hidden": "Hidden", "immortal": "Cannot fall", "invuln": "Styx: guard your back", "hunt": "The Great Hunt", "sun": "Favour of the Sun", "fury": "Fury", "bond": "Together", "aboard": "Aboard the skiff: jump to get off", "float": "Flying", "watch": "High Watch: stronger against foes below"}
 
 func setup(match_: Match, player: Player) -> void:
 	m = match_; p = player; f = m.me
@@ -278,7 +278,7 @@ func _blot(at: Vector2, r: float, n: int, left: float) -> void:   # thrown ink: 
 		var a := i * 1.31 + n * 2.1; draw_circle(at + Vector2(cos(a), sin(a)) * r * (1.35 + 0.35 * sin(i * 5.0 + n)), r * (0.07 + 0.05 * absf(sin(i * 3.0 + n))), c, true, -1.0, true)
 	draw_circle(at + Vector2(-0.28, -0.3) * r, r * 0.13, Color(0.45, 0.42, 0.7, c.a * 0.35), true, -1.0, true)
 
-const HURTS := ["stone", "stun", "sleep", "charm", "lure", "root", "wither", "rot", "ink", "slow"]
+const HURTS := ["stone", "stun", "sleep", "charm", "lure", "root", "wither", "rot", "burn", "ink", "slow"]
 const HELPS := ["invuln", "immortal", "fury", "guard"]
 func _signs(at: Vector2, o: Fighter, r: float) -> void:   # what someone is under, as at most three icons: violet hurts them, gold helps them
 	var on: Array = HURTS.filter(func(n): return o.has(n)) + HELPS.filter(func(n): return o.has(n)); on = on.slice(0, 3)
@@ -314,7 +314,7 @@ func _aim() -> void:
 	var dk := Color(0, 0, 0, 0.55)
 	var gap := 5.0; var ln := 6.0
 	match f.hero:
-		"poseidon", "hun_batz", "polyphemus", "achilles", "horus", "set", "thor", "loki", "ne_zha":
+		"poseidon", "hun_batz", "polyphemus", "achilles", "horus", "set", "thor", "loki", "ne_zha", "xiuhtecuhtli":
 			var r := 16.0 if not f.hero in ["hun_batz", "horus"] else 11.0
 			for i in 4:
 				var a := PI * 0.5 * i + PI * 0.25

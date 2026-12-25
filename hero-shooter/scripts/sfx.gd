@@ -1,7 +1,7 @@
 class_name Sfx
 ## Sounds. Each name can be replaced by a file art/sounds/<name>.ogg or .wav; until then it is made here by code.
 const RATE := 22050
-const names := ["bolt", "zap", "thunder", "splash", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
+const names := ["bolt", "zap", "thunder", "splash", "fire", "wave", "quake", "swing", "swing_big", "hit", "hit_big", "clang", "arrow", "draw", "chime", "pluck", "song", "venom", "slither", "gaze", "stone", "grunt", "sheep", "howl", "vine", "chisel", "discus", "wind", "bloom", "thorn", "roots", "spring", "rot", "owl", "bells", "soul", "chain", "cerberus", "ward", "blink", "charge", "jump", "land", "reload", "death", "ult", "heal", "tick", "crit", "kill", "horn", "altar_good", "altar_bad", "win", "lose", "click"]
 static var lib := {}
 static var off := false
 static var root: Node
@@ -25,6 +25,7 @@ static func ready(host: Node) -> void:
 		"clang": func(t): return (_s(t, 620) + _s(t, 1130) * 0.7 + _s(t, 1790) * 0.5) * exp(-t * 9) * 0.35 + _n() * exp(-t * 60) * 0.3,
 		"arrow": func(t): return _n(0.7) * exp(-t * 16) * 0.5 + _s(t, 240 - 300 * t) * exp(-t * 22) * 0.6,
 		"draw": func(t): return _n(0.3) * 0.18 * t * 3 * exp(-t * 4),
+		"fire": func(t): return (_n(0.18) * 1.5 + _n(0.7) * 0.25 * float(randf() < 0.3)) * (0.75 + 0.25 * sin(t * 70)) * sin(minf(1, t * 1.9) * PI),
 		"chime": func(t): return (_s(t, 880) + _s(t, 1320) * 0.6 + _s(t, 1760) * 0.3) * exp(-t * 5) * 0.32,
 		"pluck": func(t): return (_s(t, 520) + _s(t, 1040) * 0.5 + _s(t, 1560) * 0.25) * exp(-t * 7) * 0.45,
 		"song": func(t): return (_s(t, 523 + 5 * sin(t * 32)) + _s(t, 659 + 5 * sin(t * 30)) * 0.8 + _s(t, 784) * 0.5) * sin(minf(1, t / 1.1) * PI) * 0.3,

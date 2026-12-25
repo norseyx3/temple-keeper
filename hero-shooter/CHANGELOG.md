@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.84.0 (2026-12-25 04:35 UTC): Thirty-Three
+- A new tank, the 33rd fighter: Xiuhtecuhtli, Lord of Turquoise, Lord of Fire. Their burning drill pours turquoise flame over everyone in front, and what it touches goes on burning.
+- Their fire serpent Xiuhcoatl hunts foes, coals burn where they walk, and three hearthstones mend friends and scorch foes. Below half health the Turquoise Mask comes down as a shield.
+- Their ultimate, Binding of the Years: every fire goes out and night closes in, then the new fire bursts from the ground and two serpents circle them for six seconds.
+- All 33 fighters are on the pick screen from the start, the size of Marvel Rivals' cast at launch. The setting that hid half of them is gone.
+- The pick screen shows each ability's sign beside its words, and nothing overlaps any more. Eighty-eight signs were drawn anew for the sixteen fighters who had been set aside.
+
 ## v0.83.0 (2026-12-25 04:15 UTC): Clean Cut
 - Melee blows and Loki's knives leave a crisp crescent that follows the weapon. Before, it was a wide pale smear that swept the opposite way to the hand.
 - The golden gate no longer hazes over the map while you wait behind it. At the horn it draws up out of the way, and your team's own light falls into its place.
