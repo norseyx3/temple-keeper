@@ -122,10 +122,14 @@ func _claim_spread(f: float) -> void:
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.albedo_color = Color(1.0, 0.82, 0.4, 0.34)
+		if map.get_tile(t) == Tiles.RIVAL_FLOOR:
+			m.albedo_color = Color(1.0, 0.95, 0.85, 0.42)   # stealing: Poseidon's floor scrubbed pale before it turns (v0.4.388)
 		q.material = m
 		_claim_glow.mesh = q
 		get_parent().add_child(_claim_glow)
 	var centre := GameMap.cell_to_world(t)
+	if map.get_tile(t) == Tiles.RIVAL_FLOOR and randf() < get_process_delta_time() * 1.5:
+		Effects.motes(get_parent(), centre + Vector3(randf_range(-0.3, 0.3), -0.6, randf_range(-0.3, 0.3)), Color(0.45, 0.75, 0.95))   # the sea's hold lifting off
 	var from := Vector3(position.x - centre.x, 0, position.z - centre.z)
 	from = from.normalized() * 0.5 if from.length() > 0.01 else Vector3(0, 0, 0.5)
 	var k := clampf(f, 0.05, 1.0)

@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.388: Stealing looks different (iteration)
+- Stealing Poseidon's floor now looks different from claiming bare dirt: a pale scrubbed wash spreads across the tile instead of the golden one, and little sea-blue motes lift off it as the Acolyte works.
+
 ## v0.4.387: Coins into the Treasury (iteration)
 - When an Acolyte drops off gold at the Treasury, a handful of coins now arcs from their hands onto the pile (more coins for bigger loads), along with the clink and the +gold number.
 
