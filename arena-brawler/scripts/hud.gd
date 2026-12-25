@@ -18,6 +18,7 @@ var shift := {}                  # id -> how far their name and health have move
 var ult_y := 0.0
 var boon_t := 0.0; var lift := [0.0, 0.0, 0.0]   # the three cards: since when they lie there, and how far each has come up to the cursor
 var show_score := false
+var lessons: Lessons
 var range_: PracticeRange                # practice only
 var over_slot := -1; var over_t := 0.0   # the ability under the cursor, and for how long
 var show_help := false
@@ -246,8 +247,24 @@ func face(hero: String, r: Rect2, dim := false, a := 1.0) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), a) if not dim else Color(0.12, 0.12, 0.14, a))
 	if Look.faces.has(hero): ink.draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38, a) if dim else Color(1, 1, 1, a))
 
+func _lessons() -> void:   # the first steps, down the left side
+	var n := Lessons.ALL.size(); var w := 330.0; var a := clampf(lessons.left, 0.0, 1.0); var at := Vector2(24, 200); var tall := 0.0; var body := lessons.words()
+	var para_ := Look.font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 17).y
+	soft(Rect2(at, Vector2(w, 60 + n * 30 + para_ + (30 if lessons.done() else 16))), Color(0.05, 0.06, 0.1, 0.8 * a)); txt(at + Vector2(16, 36), "First steps", 24, Color(Look.GOLD, a), -1, Look.title_font, false); tall = 58.0
+	for i in n:
+		var now := i == lessons.at; var past := i < lessons.at; var c := Look.CREAM if now else (Color(0.5, 0.86, 0.5) if past else Look.DIM); var y := at.y + tall + 14
+		if i == lessons.at - 1 and lessons.glow > 0.0: soft(Rect2(at.x + 8, y - 15, w - 16, 28), Color(0.5, 0.9, 0.5, 0.35 * lessons.glow))
+		var dot := Vector2(at.x + 28, y - 1); draw_circle(dot, 8.0, Color(c, (0.9 if past else 0.25) * a), true, -1, true); draw_arc(dot, 8.0, 0, TAU, 24, Color(c, a), 2.0, true)
+		if past: draw_polyline([dot + Vector2(-4, 0), dot + Vector2(-1, 3.5), dot + Vector2(4.5, -3.5)], Color(0.06, 0.1, 0.08, a), 2.5, true)
+		elif now and lessons.got > 0.0: draw_arc(dot, 8.0, -PI / 2, -PI / 2 + TAU * clampf(lessons.got / Lessons.ALL[i][2], 0.0, 1.0), 24, Color(Look.GOLD, a), 4.0, true)
+		txt(Vector2(at.x + 48, y + 5), Lessons.ALL[i][0], 18, Color(c, a), -1, Look.bold if now else Look.font, false); tall += 30.0
+		if now: para(Vector2(at.x + 48, y + 28), body, 16, Color(0.82, 0.82, 0.78, a), w - 64); tall += para_ + 4.0
+	if lessons.done(): para(Vector2(at.x + 16, at.y + tall + 14), body, 17, Color(Look.CREAM, a), w - 32)
+	else: txt(Vector2(at.x + w - 16, at.y + 34), "N skips", 14, Look.DIM, 1, Look.font, false)
+
 func _top() -> void:
 	var cx := size.x * 0.5
+	if range_ and lessons: _lessons()
 	if range_: soft(Rect2(cx - 330, 8, 660, 68), Color(0.05, 0.06, 0.1, 0.72)); txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); txt(Vector2(cx, 64), "%s switches champion   ·   T refills everything   ·   Y turns cooldowns %s" % [Settings.key_name("score"), "on" if range_.free else "off"], 17, Look.CREAM, 0, Look.font); return
 	soft(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
 	var left := Sim.CLOSE_AT - sim.clock; var fight := sim.state == Sim.FIGHT

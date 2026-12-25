@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -111,6 +111,16 @@ func _grounds() -> void:   # a look that nobody can send to the other players wo
 		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
 	for l: String in ["pool", "vapour", "cloud", "fire", "flowers", "ink", "sand", "mist", "moon", "xibalba"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
+func _lessons() -> void:   # the first steps can be done from one end to the other, by every champion
+	for h in Heroes.ORDER:
+		var s := Sim.new("olympus", 1); var b := s.add(h, 0); s.add("asag", 1); s.state = Sim.FIGHT; b.pos = s.map.orb + Vector2(0, 5); var foe: Body = s.bodies[1]; var l := Lessons.new(); var t := 0
+		while not l.done() and t < 4000:
+			t += 1; b.energy = 100.0; b.hp = b.max_hp; foe.hp = foe.max_hp; foe.pos = b.pos + Vector2(2.0, 0); b.cmd.aim = foe.pos; b.cmd.move = Vector2(0, 1 if t % 60 < 30 else -1) if l.at == 0 else Vector2.ZERO
+			b.cmd.hold = 1 if l.at == 1 else 0; b.cmd.press = 0
+			if l.at > 1 and t % 10 == 0: b.cmd.press = 1 << Body.SLOTS.find(Lessons.ALL[l.at][3][0])
+			s.step(); l.hear(s.ev, b, 1.0 / 60.0); s.ev.clear()
+		ok(l.done(), "%s gets through the first steps (stopped at %d)" % [h, l.at])
+
 func _presses() -> void:   # no press is lost while the hands are full, and none comes back long after
 	var s := Sim.new("olympus", 1); var b := s.add("achilles", 0); s.add("asag", 1); s.state = Sim.FIGHT; b.pos = s.map.orb + Vector2(0, 4); s.bodies[1].pos = b.pos + Vector2(6, 0)
 	var press := func(slot: String): b.cmd.press = 1 << Body.SLOTS.find(slot)

@@ -299,7 +299,7 @@ func how() -> void:
 		var card := PanelContainer.new(); var look := Look.box(Color(0.13, 0.15, 0.22), Color((x[2] as Color).darkened(0.35), 0.8), 2, 14); look.set_corner_radius_all(12); card.add_theme_stylebox_override("panel", look); grid.add_child(card)
 		var r := row(16); card.add_child(r); var sign_ := Icons.sign_of(x[1], 62, x[2]); sign_.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(sign_)
 		var t := column(2); r.add_child(t); t.add_child(Look.label(x[0], 22, Look.CREAM, Look.bold)); var l := Look.label(String(x[3]).format(keys), 17, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size = Vector2(500, 0); t.add_child(l)
-	var feet := row(12); v.add_child(feet); feet.add_child(Look.button("Back", title, 22, 160)); var b := Look.chief(Look.button("Try it in practice", func(): go(pick, true), 22, 260)); feet.add_child(b); first_focus(b); show_page(c)
+	var feet := row(12); v.add_child(feet); feet.add_child(Look.button("Back", title, 22, 160)); var b := Look.chief(Look.button("Try it in practice", func(): Settings.lessons = true; go(pick, true), 22, 260)); feet.add_child(b); first_focus(b); show_page(c)
 
 func your_art() -> void:
 	var c := blank(DUSK); var p := Look.panel(28); var v := column(10); p.add_child(v); centre(c, p); v.add_child(Look.label("Your art", 38, Look.GOLD, Look.title_font))
@@ -339,7 +339,9 @@ func begin(hero: String, practice := false) -> void:
 	var maps := MapData.ALL.keys(); var which: String = Settings.map if Settings.map in maps else maps[randi() % maps.size()]
 	sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
 	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; Runes.wear(mine, Settings.runes); me = 0; var n := Settings.size
-	if practice: range_ = PracticeRange.new(); range_.setup(sim); _open(); range_.place(mine); _show_match(); return
+	if practice:
+		range_ = PracticeRange.new(); range_.setup(sim); _open(); range_.place(mine); _show_match(); if Settings.lessons: hud.lessons = Lessons.new()
+		return
 	var teams := cast_list(hero, n)
 	for h in teams[0]: brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
 	for h in teams[1]: brains.append(Brain.new(sim.add(h, 1), sim, Settings.difficulty))
@@ -427,6 +429,7 @@ func _input(e: InputEvent) -> void:
 	if not playing(): return
 	if range_ and (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_T or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_LEFT_STICK): range_.refill(sim.bodies[me]); Sfx.ui("altar_good", -10, 1.4)
 	if range_ and e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_Y: range_.free = not range_.free; hud.notice("Cooldowns and energy are %s" % ("off" if range_.free else "back on"), Look.CREAM)
+	if hud.lessons and e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_N: _taught()
 	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: view.zoom(0.92 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 0.92)
 	if e is InputEventMagnifyGesture: view.zoom(1.0 / e.factor)
 	if e is InputEventKey and e.pressed and e.physical_keycode in [KEY_EQUAL, KEY_MINUS, KEY_KP_ADD, KEY_KP_SUBTRACT]: view.zoom(0.92 if e.physical_keycode in [KEY_EQUAL, KEY_KP_ADD] else 1.0 / 0.92)
@@ -507,6 +510,9 @@ func _physics_process(dt: float) -> void:
 	elif Net.role == Net.GUEST and hud: net.guest_tick()
 	elif range_: range_.before(dt, sim.bodies[me]); sim.step(); range_.after(dt)
 	else: sim.step()
+	if hud and hud.lessons:
+		if hud.lessons.hear(sim.ev, sim.bodies[me], dt): Sfx.ui("altar_good", -8, 1.0 + 0.06 * hud.lessons.at)
+		if hud.lessons.left <= 0.0: _taught()
 	view.hear(sim.ev); var done := sim.ev.any(func(e): return e[0] == "done"); sim.ev.clear()
 	if hud:
 		for s in was: if was[s] > 0.0 and sim.bodies[me].cd[s] <= 0.0 and s != "m1": hud.ready_t[s] = 0.3
@@ -515,9 +521,10 @@ func _physics_process(dt: float) -> void:
 		if hud: finish()
 		else: leave(); backdrop()
 
+func _taught() -> void: hud.lessons = null; Settings.lessons = false; Settings.save()
 func _hints() -> void:
 	hud.hint = ""
-	if not Settings.hints or sim.state != Sim.FIGHT: return
+	if hud.lessons or not Settings.hints or sim.state != Sim.FIGHT: return
 	var b := sim.bodies[me]
 	if not b.alive: return
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
