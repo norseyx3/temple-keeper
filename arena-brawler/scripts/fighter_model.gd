@@ -392,6 +392,8 @@ func status(n: String, on: bool) -> void:
 	_tints()
 
 var veiled := false
+var gone := 0.0              # how far the colour has left the fallen
+const DUSK := Color(0.56, 0.6, 0.76)
 const VEIL := Color(0.55, 0.72, 1.0)
 func _tints() -> void:
 	var c = null
@@ -399,16 +401,16 @@ func _tints() -> void:
 		if tint.has(n): c = TINTS[n]; break
 	for m in mats:
 		m.albedo_color = PLAIN if c == null else PLAIN.lerp(c, 0.65)
-		if dead: m.albedo_color = Color(0.3, 0.3, 0.34)
+		if dead: m.albedo_color = Color.WHITE.lerp(DUSK, gone)
 		m.emission_enabled = not dead; m.emission = Color.WHITE if c == null else c; m.emission_energy_multiplier = GLOW
 		var ghost: bool = tint.has("ghost"); var thin := (veiled or ghost) and not dead; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if thin else BaseMaterial3D.TRANSPARENCY_DISABLED; m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS if thin else BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY
 		if thin: m.albedo_color = Color(m.albedo_color.lerp(VEIL, 0.6), 0.38) if veiled else Color(m.albedo_color, 0.34)   # nothing there to hit
 
 func die(push: Vector3) -> void:
-	dead = true
+	dead = true; gone = 0.0
 	if eyes: eyes.shut = true; eyes.still = false
 	tint.clear(); _tints()
-	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.12, 0.12, 0.15))   # nobody should mistake the fallen for the standing
+	if rim: rim_col = rim.get_shader_parameter("col"); rim.set_shader_parameter("col", Color(0.26, 0.28, 0.38))   # nobody should mistake the fallen for the standing
 	plight = {}
 	tree.active = false; root.scale = full; root.rotation = Vector3.ZERO
 	var way := atan2(push.x, push.z); var ahead := absf(wrapf(way - rotation.y, -PI, PI)) > 1.9 and hero != "medusa"   # struck from behind they go down on their face; a serpent has no feet to go over
@@ -420,8 +422,9 @@ func die(push: Vector3) -> void:
 		tw.parallel().tween_property(root, "position", Vector3(0, tall_ * 0.13, 0), 0.4).set_ease(Tween.EASE_IN)
 		for arm in [arm_r, arm_l]: if arm: tw.parallel().tween_property(arm, "quaternion", Quaternion.from_euler(Vector3(2.5, 0, 0.35 if arm == arm_r else -0.35)), 0.3)
 	else: root.position = Vector3.ZERO; ap.play(clip("die"), 0.12, 1.3)
+	create_tween().tween_method(func(x: float): gone = x; if dead: _tints(), 0.0, 1.0, 0.7)
 	tw.tween_interval(0.8)
-	tw.tween_property(self, "scale", Vector3(1, 0.02, 1), 0.4)
+	tw.tween_property(self, "position:y", -tall_ * 0.45, 0.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)   # and the floor takes them in
 	tw.tween_callback(func(): visible = false)
 
 func revive() -> void:

@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.83.0 (2026-12-25 02:57 UTC): Room to fall
+- Damage and healing numbers no longer land on each other. The newest one that concerns you keeps its place, older ones make room upwards, and none of them covers a name or a health bar.
+- The fallen can be told apart. They lose their outline and fade to dusk colours instead of turning into black lumps, and the floor takes them in. They fall where there is room and no longer end up inside or behind a wall.
+
 ## v0.82.0 (2026-12-25 02:03 UTC): No press lost
 - Presses are not lost any more. The game remembered a press for 0.3 seconds, but many casts take longer, so an ability asked for early in another cast never came. Now it always follows. A press in the last moment of a stun counts too.
 - The bar shows it: a pale ring round the ability that is coming next. Red is now only for a real no, and when energy is what is missing, the energy bar flashes how much it would have cost.

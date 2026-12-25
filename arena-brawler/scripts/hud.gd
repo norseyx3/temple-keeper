@@ -5,6 +5,7 @@ signal boon(i: int)
 var sim: Sim
 var view: View
 var me := -1
+var plates: Array[Rect2] = []    # where names and health bars are just now
 var nums: Array = []             # {pos, text, col, t, v, size, id, kind, sum}
 var feed: Array = []
 var says: Array = []
@@ -124,6 +125,7 @@ func _spread() -> void:                # names and health never lie on top of on
 			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
 		var want := maxf(r.position.y - from, -130.0); taken.append(r)
 		shift[f.b.id] = lerpf(shift.get(f.b.id, want), want, 1.0 - exp(-dt * 14.0))
+	plates = taken
 
 func _state(b: Body) -> String:   # the one word over a head
 	for n in NAMES: if b.has(n) and (n != "slow" or b.id == me): return n
@@ -163,11 +165,17 @@ func _ambrosia() -> void:   # its health, and what the last blows took
 	if Settings.numbers and o.num_t < 0.9 and o.sum >= 0.5: txt(at + Vector2(62, 2 - o.num_t * 26.0), "%d" % roundi(o.sum), int(24 * (1.0 + maxf(0.0, 0.12 - o.num_t) * 4.0)), Color(gold.lightened(0.35), clampf((0.9 - o.num_t) * 3.0, 0, 1)), -1)
 
 func _numbers() -> void:
-	for n in nums:
-		if n.sum < 0.5 and not n.kind in ["block", "counter", "cracked"]: continue
-		if not view.sees(sim.bodies[n.id]): continue
+	var taken: Array[Rect2] = []; var soon := 1.0 - exp(-get_process_delta_time() * 30.0); var l := nums.filter(func(n): return (n.sum >= 0.5 or n.kind in ["block", "counter", "cracked"]) and view.sees(sim.bodies[n.id]))
+	l.sort_custom(func(a, c): return a.own and not c.own or a.own == c.own and a.age < c.age)   # the newest that concerns me stays where it is; the others make room upwards, and nobody sits on a name or a health bar
+	for n in l:
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos + Vector2(0, shift.get(n.id, 0.0) * 0.5)
-		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0
+		var pop := 1.0 + maxf(0.0, 0.12 - n.t) * 4.0; var wide := Look.bold.get_string_size(n.text, HORIZONTAL_ALIGNMENT_LEFT, -1, n.size).x + 4.0; var box := Rect2(p.x - wide * 0.5, p.y - n.size * 0.8, wide, n.size * 0.92); var to := Vector2.ZERO; var way := -1.0 if n.kind == "heal" else 1.0
+		for turn in 12:
+			var hit := Rect2(box.position + to, box.size); var on := plates.filter(func(q): return q.intersects(hit)); var by := taken.filter(func(q): return q.intersects(hit))
+			if on: to.x += on[0].end.x + 1.0 - hit.position.x if way > 0.0 else on[0].position.x - 1.0 - hit.end.x
+			elif by: to.y += by[0].position.y - 1.0 - hit.end.y
+			else: break
+		taken.append(Rect2(box.position + to, box.size)); n.off = (n.off as Vector2).lerp(to, soon) if n.has("off") else to; p += n.off
 		txt(p, n.text, int(n.size * pop), Color(n.col, clampf((0.9 - n.t) * 3.0, 0, 1) * (1.0 if n.own else 0.6)))
 
 func _ways() -> void:   # small signs at the edge of the screen: where the ambrosia and the burning altars are, while they are out of view
