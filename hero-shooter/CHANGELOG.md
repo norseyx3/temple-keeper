@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.94.0 (2026-12-25 07:50 UTC): Your Own Mark
+- Options has a crosshair section with a preview: each hero's own mark, a cross, a dot, a ring, or a ring and dot, in five colours and any size.
+- Crouch can be a switch: press once to go down, again (or jump) to stand. It is off unless you turn it on in Options.
+- Sunlit maps no longer wash out to white when shadows are on, which is the usual setting.
+- When you fall, nobody can stand in the way of your view any more.
+
 ## v0.93.0 (2026-12-25 07:23 UTC): In Bloom
 - Things grow on nine maps and the training ground. Olympus has ivy, bright pink blossom and cypresses; Asphodel pale flowers and bare white trees; Egypt palms; Xibalba vines; the moon golden osmanthus and hanging lanterns; Yggdrasil snow along every roof, icicles and pines.
 - Something small is always in the air: petals, snow, dust, or fireflies in Xibalba.
