@@ -93,12 +93,20 @@ func _process(delta: float) -> void:
 				work_left -= delta * strength() * work_mult()
 				if job["type"] == "claim":
 					_claim_spread(1.0 - work_left / Config.CLAIM_TIME)
+				elif job["type"] == "fortify":
+					_fort_cell = job["target"]
+					map._set_crack(_fort_cell, -clampf(1.0 - work_left / Config.FORTIFY_TIME, 0.03, 1.0))
 				if work_left <= 0.0:
 					_finish()
+	if _fort_cell.x > -9000 and (state != State.WORKING or job.get("type") != "fortify"):
+		if map.get_tile(_fort_cell) == Tiles.ROCK:
+			map._set_crack(_fort_cell, 0.0)   # walked off part-way: the masonry goes (v0.4.386)
+		_fort_cell = Vector2i(-9999, -9999)
 	if _claim_glow and (state != State.WORKING or job.get("type") != "claim"):
 		_clear_claim_glow()
 
 var _claim_glow: MeshInstance3D = null
+var _fort_cell := Vector2i(-9999, -9999)   # the rock this Acolyte is fortifying, for the masonry lines
 
 ## The claimed colour spreads across the tile from the Acolyte's side as they work (v0.4.379),
 ## instead of the whole tile flipping at once.

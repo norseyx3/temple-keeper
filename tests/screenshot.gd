@@ -598,6 +598,16 @@ func _run() -> void:
 		print("CLAIMING ", k8)
 		Engine.time_scale = 1.0
 		main.rig.zoom = 6.0
+	if args.size() > 1 and args[1] == "fortify":   # rock part-way fortified (v0.4.386)
+		await process_frame
+		var k9 := 0
+		for x9 in range(-8, 8):
+			var w9: Vector2i = home + Vector2i(x9, 5)
+			if main.map.get_tile(w9) == Tiles.ROCK:
+				main.map._set_crack(w9, -(0.15 + 0.12 * (k9 % 8)))
+				k9 += 1
+		main.rig.position = GameMap.cell_to_world(home + Vector2i(0, 4))
+		main.rig.zoom = 6.0
 	if args.size() > 1 and args[1] == "photo":
 		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":

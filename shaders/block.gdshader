@@ -87,8 +87,24 @@ void fragment() {
 		}
 		crack_line = lines;
 	}
+	float mortar = 0.0;
+	if (crack < -0.01) {
+		// Being fortified (v0.4.386): courses of dressed stone rise up the faces and spread
+		// over the top as the Acolytes work.
+		float f = -crack;
+		vec2 px = floor(UV * vec2(32.0, n_model.y > 0.5 ? 32.0 : 48.0));
+		float rows = n_model.y > 0.5 ? 32.0 : 48.0;
+		float from_bottom = n_model.y > 0.5 ? px.y : rows - 1.0 - px.y;
+		if (from_bottom < f * rows) {
+			float course = floor(px.y / 8.0);
+			float off = mod(course, 2.0) * 8.0;
+			if (mod(px.y, 8.0) < 1.0 || mod(px.x + off, 16.0) < 1.0) mortar = 1.0;
+			else mortar = 0.25;
+		}
+	}
 	ALBEDO = c.rgb * (1.0 - dark) * (1.0 - unexplored_dark * hidden);
 	ALBEDO = mix(ALBEDO, vec3(0.62, 0.52, 0.40), crack_line * 0.75);   // pale fresh-broken stone
+	ALBEDO = mix(ALBEDO, vec3(0.85, 0.72, 0.45), mortar * 0.6);   // fresh masonry going up
 	if (glint > 0.5 && hidden < 0.5) {
 		// Only the brightest, yellowest pixels can glint; each 4x4 patch on its own slow timer.
 		vec2 gp = floor(UV * vec2(32.0, n_model.y > 0.5 ? 32.0 : 48.0));

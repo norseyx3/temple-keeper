@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.386: Masonry rises (iteration)
+- While Acolytes fortify a rock wall, courses of dressed stone with pale mortar lines now rise up its faces as they work, until it becomes a fortified wall. If they walk off part-way, the half-built masonry goes.
+
 ## v0.4.385: Unit shadows (iteration)
 - Every unit now has a small stepped, pixel-art shadow on the floor beneath it, so units stand on the ground even in torchlight (which casts no shadows). While you hold a unit, its shadow stays on the floor under the hand, shrinking the higher it is, and shows where it will land, like Dungeon Keeper.
 
