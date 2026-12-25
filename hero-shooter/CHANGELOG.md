@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.90.0 (2026-12-25 06:57 UTC): Walls With Windows
+- The great walls are buildings now. Nine maps have half pillars, plinths, cornices and windows, each in its own style: Greek arches, the Maya sign of the wind, round moon windows, Egyptian slits, gabled Norse shutters. Some windows are lit from within.
+- Galleries and tall blocks have a foot and half pillars of their own.
+- The Broken Court has real daylight: a stronger sun, a deeper blue sky and white marble all round instead of blue brick.
+- The training ground wears the same: sloped corners, banners, carvings and windows.
+- All of it is only to look at. Nothing you run into or shoot at has moved on the match maps, and it draws in one go, so it costs little.
+
 ## v0.89.0 (2026-12-25 06:13 UTC): Whose Moment
 - The highlight of the match now opens with a title card: the fighter in close-up in their own stance, their name, who played them and what they did.
 - Healers can earn the highlight. Friends brought back and big heals count beside foes felled, all within seven seconds.

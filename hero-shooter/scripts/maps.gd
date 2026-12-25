@@ -322,7 +322,7 @@ const ALL := {
 		],
 	},
 	"training": {
-		"name": "The Training Ground", "turn": 1, "mode": "range", "sky": "day", "theme": "olympus",
+		"name": "The Training Ground", "turn": 1, "mode": "range", "smooth": true, "sky": "day", "theme": "olympus",
 		"marks": {"10 m": 21, "20 m": 16, "30 m": 11, "40 m": 6},   # rows, counted from the line in front of your home
 		"foes": [[11, 21], [8, 16], [14, 16], [11, 11], [4, 4]], "friends": [[4, 24], [7, 23]],
 		"rows": [
@@ -587,7 +587,7 @@ const THEMES := {
 	"moon": {".": ["room_statue_fill"], ",": ["room_statue_fill"], "2": ["gate_marble"], "ramp": ["gate_marble"], "p": ["room_shrine"], "wall": ["poseidon_wall_side"], "top": "gate_marble", "low": "gate_marble", "water": Color(0.7, 0.8, 1), "statues": ["chang_e", "hou_yi"], "tint": Color(0.85, 0.9, 1.12)},
 }
 const SKIES := {   # top, horizon, sun colour, sun strength, ambient colour, ambient strength
-	"day": [Color(0.28, 0.5, 0.78), Color(0.78, 0.86, 0.9), Color(1, 0.95, 0.85), 0.8, Color(0.72, 0.76, 0.85), 0.42],
+	"day": [Color(0.13, 0.42, 0.86), Color(0.72, 0.88, 0.98), Color(1, 0.93, 0.78), 1.3, Color(0.76, 0.80, 0.92), 0.64],
 	"dusk": [Color(0.25, 0.25, 0.48), Color(0.95, 0.62, 0.45), Color(1, 0.8, 0.62), 0.75, Color(0.62, 0.6, 0.74), 0.42],
 	"night": [Color(0.03, 0.06, 0.1), Color(0.1, 0.24, 0.24), Color(0.75, 0.92, 0.95), 0.95, Color(0.62, 0.8, 0.76), 0.85],
 	"jungle": [Color(0.16, 0.42, 0.56), Color(0.80, 0.86, 0.66), Color(1, 0.92, 0.70), 0.95, Color(0.66, 0.76, 0.68), 0.5],

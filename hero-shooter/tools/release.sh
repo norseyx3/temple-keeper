@@ -31,4 +31,6 @@ git archive --format=zip -o /tmp/agon-src.zip HEAD:hero-shooter
 # every version is in git; only the hourly copies are kept as zips too
 cp hero-shooter/build/Agon-*.zip $O/play/; cp hero-shooter/{CHANGELOG,README,AI_DISCLOSURE,ART_GUIDE}.md $O/; mkdir -p $O/docs; cp hero-shooter/docs/art_*.png $O/docs/
 H=$(date -u +%Y-%m-%d_%H00); ls $O/hourly | grep -q "$H" || cp /tmp/agon-src.zip $O/hourly/agon-${H}-v$V.zip
+# the shared folder holds 10 GB: only the newest eight hourly copies stay (Hya, 2026-12-24: old build zips may be deleted without asking). All of them are in git
+ls $O/hourly/ | grep '^agon-.*\.zip$' | head -n -8 | while read -r D; do rm "$O/hourly/$D"; echo "removed the old copy $D"; done
 sleep 8; ls -la $O/play $O/hourly $O/versions | tail -20

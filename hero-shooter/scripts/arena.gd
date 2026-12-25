@@ -66,16 +66,16 @@ func _coarse(mesh: Mesh, i: int, slack: float) -> Array:   # merged pieces lose 
 func _gather() -> void:   # hundreds of single stones, beams and models become a few pieces, each no larger than its lamps can light
 	var piles := {}; var keep := {}; var gone := []
 	for x in gates: for q in x.sheets: keep[q] = true
-	var add := func(mesh: Mesh, i: int, m: Material, shadow: int, tr: Transform3D):
+	var add := func(mesh: Mesh, i: int, m: Material, shadow: int, tr: Transform3D, room := 18.0):   # what shines by itself needs no lamps, so it can lie in wider pieces
 		var key: Variant = m
 		if m is StandardMaterial3D and m.normal_texture == null: key = [m.albedo_color, m.emission_enabled, m.emission, m.emission_energy_multiplier, m.shading_mode, m.transparency, m.albedo_texture, m.vertex_color_use_as_albedo]
-		var pile := [key, shadow, Vector2i(floori(tr.origin.x / 18.0), floori(tr.origin.z / 18.0)), mesh.surface_get_format(i) if mesh is ArrayMesh else 0]
+		var pile := [key, shadow, Vector2i(floori(tr.origin.x / room), floori(tr.origin.z / room)), mesh.surface_get_format(i) if mesh is ArrayMesh else 0]
 		if not piles.has(pile): piles[pile] = [m]
 		piles[pile].append([mesh, i, tr])
 	for n in get_children():
 		if n is MeshInstance3D:
 			if keep.has(n) or n.get_child_count() or n.material_override == null or n.mesh.get_surface_count() != 1: continue
-			add.call(n.mesh, 0, n.material_override, n.cast_shadow, n.transform); gone.append(n)
+			add.call(n.mesh, 0, n.material_override, n.cast_shadow, n.transform, 60.0 if n.is_in_group("wide") else 18.0); gone.append(n)
 		elif n.is_in_group("still") or n.scene_file_path.get_file().get_basename() in STILL:
 			for x: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 				if not x.mesh is ArrayMesh or not x.is_visible_in_tree() or range(x.mesh.get_surface_count()).any(func(i): return x.mesh.surface_get_array_index_len(i) > MANY or x.get_active_material(i) == null): continue
@@ -578,7 +578,7 @@ func side_tex(c: int, r: int) -> String:
 		1: return ["rock_side", "rock_side_2", "gold_side", "rock_side_3"][v % 4] if v != 2 or v % 3 == 0 else "rock_side"
 		2: return ["rock_side_4", "rock_side_2", "rock_side_3", "rock_side_4"][v % 4]
 		3: return "poseidon_wall_side"
-	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_side"
+	if info.get("theme") == "olympus" and r < rows / 2: return "zeus_wall_side"
 	if info.get("smooth", false): return theme.wall[_block(c, r) % theme.wall.size()]
 	return theme.wall[v % theme.wall.size()]
 
@@ -586,7 +586,7 @@ func top_tex(c: int, r: int) -> String:
 	match quarter(c, r):
 		1, 2: return "rock_top"
 		3: return "poseidon_wall_top"
-	if info.get("theme") == "olympus" and r < rows / 2: return "poseidon_wall_top"
+	if info.get("theme") == "olympus" and r < rows / 2: return "zeus_wall_top"
 	if info.get("theme") == "xibalba" and at(c, r) == "#": return "rock_top_3"
 	return theme.top
 
@@ -657,7 +657,7 @@ func _coat(n: String) -> Material:   # what each kind of ground is painted with
 	if n.begins_with("cover"):   # what you hide behind is cut from the stone of the place, with its own frieze
 		var c_: Array = COVER.get(look, COVER.olympus); var up := n == "cover_top"
 		if up: return Surface.mat(c_[2], c_[3], {"depth": 0.8, "quiet": 0.35 if Settings.calm else 0.0})
-		return Surface.mat(c_[0], c_[1], {"band": c_[4], "band_top": LEVEL["b" if n == "cover_low" else "B"] - 0.27, "band_tall": 0.46, "band_tint": c_[5]})
+		return Surface.mat(c_[0] if n == "cover_low" else c_[0].replace("_plain", "_wall"), c_[1], {"band": c_[4], "band_top": LEVEL["b" if n == "cover_low" else "B"] - 0.27, "band_tall": 0.46, "band_tint": c_[5]})
 	if n.begins_with("hall"): return {"hall_side": mat("rock_side_4", HALL), "hall_floor": mat("room_treasury", Color(0.52, 0.44, 0.42)), "hall_edge": mat("room_barracks_fill", Color(0.86, 0.74, 0.6))}[n]
 	var m: Material = mat(n, Color(0.74, 0.73, 0.72) if n in ["room_statue_fill", "room_barracks_fill"] else (Color(0.86, 0.86, 0.84) if n in ["gate_marble", "room_shrine", "room_treasury", "zeus_floor"] else Color.WHITE))
 	if n.begins_with("water"):
@@ -1152,7 +1152,7 @@ func _dress() -> void:   # small things that make each place itself; none of the
 	var r0 := RandomNumberGenerator.new(); r0.seed = 7
 	if info.get("theme") == "norse": _tree()
 	if info.get("smooth", false) and look != "jungle": _crowns()
-	if info.get("smooth", false): _hangings()
+	if info.get("smooth", false): _hangings(); Facade.raise(self)
 	if info.get("theme") == "jungle": _under(r0); Jungle.plant(self)
 	for r in rows:
 		for c in cols:
