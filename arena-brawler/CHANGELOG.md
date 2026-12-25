@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.89.0 (2026-12-25 06:06 UTC): Seen from behind
+- Champions look cleaner from behind, which is how you see them most. Hou Yi's sun and Chang'e's moon are smooth and round, and so are Ra's and Khepri's suns and Raijin's drums.
+- Medusa's hood is smaller and sits behind the neck, so the snakes show above it.
+- Stray flecks are gone from the capes of Zeus and Thoth, and Chang'e's ribbon no longer pokes through the moon.
+
 ## v0.88.0 (2026-12-25 05:01 UTC): Four new faces
 - Four champions have a new face. Khepri looks out from under the scarab's wing cases, Quetzalcoatl has proper eyes beside a shorter beak, Baba Yaga's nose and hair no longer hide the eyes, and Barbatos wears a cravat instead of what looked like a cup before the chin. Their portraits changed with them.
 - The signs for altars at the edge of the screen step back when somebody's name is under them.

@@ -153,6 +153,14 @@ def sheet(todo,im,body):   # every side of every box gets its own patch, large e
         dens*=.94
     out=np.zeros((SHEET,SHEET,3))
     for i,(pt,V,F) in enumerate(todo):
+        clean=None;rows=CLEAN.get((body["me"],pt.name))
+        if rows:   # what colour most of the part has at each height
+            seen=[[] for _ in range(rows)]
+            for f,u in F:
+                q=np.array([V[a] for a in f]);u=np.array(u);n=len(f);w=np.random.default_rng(1).dirichlet(np.ones(n),160);k=max(1,int(round(np.linalg.norm(np.cross(q[1]-q[0],q[-1]-q[0]))*256)));w=np.tile(w,(min(k,30),1))
+                c=src[np.clip((w@u[:,1]*sh).astype(int),0,sh-1),np.clip((w@u[:,0]*sw).astype(int),0,sw-1)]
+                for b,v in zip(np.minimum((pt.along(w@q*16)*rows).astype(int),rows-1),c):seen[b].append(tuple(v.round(3)))
+            clean=[max(set(s),key=s.count) if s else None for s in seen];clean=np.array([c or next(x for x in clean if x) for c in clean])
         near={};nn=[]
         for k,(f,u) in enumerate(F):
             q=np.array([V[a] for a in f]);n=np.cross(q[2]-q[0],q[-1]-q[1]);nn.append(n/(np.linalg.norm(n) or 1))
@@ -168,11 +176,15 @@ def sheet(todo,im,body):   # every side of every box gets its own patch, large e
             C=get_((0,0));fr=T-np.floor(T);ink=np.full((h,w),9.)
             for d,dist in(((-1,0),fr[...,0]),((1,0),1-fr[...,0]),((0,-1),fr[...,1]),((0,1),1-fr[...,1])):ink=np.minimum(ink,np.where(np.abs(get_(d)-C).max(-1)>.13,dist,9))
             wd,hg=(np.linalg.norm(q[1]-q[0])+np.linalg.norm(q[2]-q[3]))/2,(np.linalg.norm(q[3]-q[0])+np.linalg.norm(q[2]-q[1]))/2
+            if clean is not None:   # only the bands of the whole part, from its foot to its top: no flecks of the old pixel paint
+                C=clean[np.minimum((pt.along(P)*len(clean)).astype(int),len(clean)-1)];ink=np.full((h,w),9.)
             A=a[...,0]*wd;Bb=b[...,0]*hg;edge=np.full((h,w),9.)
             for z,e in zip((Bb,wd-A,hg-Bb,A) if four else (Bb,wd-A),hard):edge=np.minimum(edge,z) if z.size and e else edge   # only where the box really turns
+            if clean is not None and len(clean)==1:edge=np.full((h,w),9.)   # a disc has no corners
             out[y-PAD:y+h+PAD,x-PAD:x+w+PAD]=np.pad(pt.paint(C.copy(),P,n,edge,ink,body,min(wd,hg)>3.5),((PAD,PAD),(PAD,PAD),(0,0)),'edge')
             c=[(x+1,y+1),(x+w-1,y+1),(x+w-1,y+h-1),(x+1,y+h-1)][:len(f)];F[k]=(f,[np.array([p/SHEET,r/SHEET]) for p,r in c])
     return Image.fromarray((out*255).round().astype("uint8"),"RGB").convert("RGBA")
+CLEAN={("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20}   # in how many bands
 SHEET=1024;PAD=3   # paint past the edge of every patch, so that no neighbour shows through from afar
 def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
     o=np.array(im.convert("RGBA")).astype(int);h,w=o.shape[:2]
@@ -221,6 +233,8 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         k={"coil_1":1.42,"coil_2":1.25}.get(name,1.1);V=[v*[k,1,k] for v in V]
     if me=="barbatos" and name=="beard":   # below the nose, and fuller towards the chin
         V=[np.array([v[0]*(1.02 if v[1]<0 else .92),min(v[1],.36),v[2]]) for v in V]
+    if (me,name) in (("chang_e","halo"),("thoth","cloak")) or me=="thoth" and name.startswith("scroll_"):V=[v+[0,0,.75 if me=="chang_e" else .5] for v in V]   # clear of the ribbon, the collar and the kilt
+    if me=="medusa" and name.startswith("cobra"):V=[np.array([v[0]*.74,(v[1]+.1)*.74-.9,v[2]]) for v in V]   # a hood behind the neck: the snakes show above it
     if me=="barbatos" and name=="lace":V=[np.array([v[0]*.72,v[1]*.72+.35,v[2]+.28]) for v in V]   # a cravat under the beard, not a cup before the chin
     if me=="khepri" and name=="face":   # a whole face under the wing cases, wide enough for a look
         V=[np.array([v[0]*1.32,.1+(v[1]-.3)*1.42,v[2]]) for v in V]
@@ -335,7 +349,10 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
     if name.startswith("coil_"):   # a snake's own body: round from above, and thickest half way up
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);most=np.maximum(np.maximum(np.abs(q[:,0]),np.abs(q[:,1]))/np.maximum(r,1e-6),1e-6);p=p.copy();p[:,[0,2]]=q*most[:,None]*np.where(r>.5,np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1))/np.maximum(np.sqrt(np.maximum(1-(.72*p[:,1])**2,.1)).max(),1e-6),1)[:,None];return c+h*p
     if DISC.match(name):
-        t=2 if name.startswith("spot") else int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);far=np.array([r[np.abs((a-b+np.pi)%(2*np.pi)-np.pi)<.12].max() for b in a]);p=p.copy();p[:,k]=q/np.maximum(far,1e-6)[:,None];return c+h*p
+        t=2 if name.startswith("spot") else int(np.argmin(h));k=[i for i in range(3) if i!=t];q=p[:,k];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);n=24;bins=((a+np.pi)/(2*np.pi)*n).astype(int)%n;top=np.zeros(n);np.maximum.at(top,bins,r);u=(a+np.pi)/(2*np.pi)*n-.5;i=np.floor(u).astype(int);f=u-i
+        far=np.maximum(top[i%n]*(1-f)+top[(i+1)%n]*f,1e-6);p=p.copy();s=np.minimum(r/far,1.);p[:,k]=q*(s/np.maximum(r,1e-6))[:,None]
+        if h[k].min()>.12:p[:,t]=np.sign(p[:,t])*np.minimum(np.abs(p[:,t]),1)**.5*(.5+.5*np.sqrt(np.maximum(1-s**4,0)))   # the large ones are gently domed, so that no crease shows at the rim
+        return c+h*p
     if len(P0)<=8 and min(h[0],h[2])>.034 and max(h[0],h[2])<2.3*min(h[0],h[2]):   # bodies, limbs, heads and what goes round them: seen from above, half way from a box to a barrel
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
         t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
