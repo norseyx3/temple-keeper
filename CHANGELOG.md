@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.372: Soft dark edges (iteration)
+- In underground levels the edges of the view now fade softly into darkness, so your eye goes to the lit middle, like a lantern-lit cave. Off with Options > Classic camera, and in daylight levels.
+
 ## v0.4.371: Rock cracks as it's dug (iteration)
 - Rock, gold and walls now crack as Acolytes dig them: pale, jagged lines appear on the block and grow longer and more numerous until it breaks, like Dungeon Keeper. The progress bar above the block is still there.
 

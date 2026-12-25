@@ -139,6 +139,8 @@ func _ready() -> void:
 	rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	if not Biomes.info().get("daylight", false):
 		Effects.air_dust(rig)   # motes drifting near the middle of the view (v0.4.370)
+	if not Biomes.info().get("daylight", false) and not Settings.classic_view:
+		_add_edge_shade()
 	var bats := Bats.new()   # cave bats in the bare tunnels, for looks (v0.4.241)
 	bats.name = "Bats"
 	bats.map = map
@@ -2908,6 +2910,34 @@ func _tick_ambience(delta: float) -> void:
 
 var _vignette: TextureRect = null
 var _vignette_t := 0.0
+
+## Soft darkness round the edges of the view (v0.4.371+1), like a lantern-lit place: the eye
+## goes to the lit middle. Under the interface, over the world only.
+func _add_edge_shade() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "EdgeShade"
+	layer.layer = -1
+	add_child(layer)
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.0))
+	g.set_color(1, Color(0.02, 0.01, 0.0, 0.55))
+	g.add_point(0.55, Color(0, 0, 0, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 1.0)
+	gt.width = 256
+	gt.height = 256
+	var r := TextureRect.new()
+	r.name = "Shade"
+	r.texture = gt
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.offset_left = SidePanel.WIDTH
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(r)
 
 ## A red glow at the screen's edges that pulses while the Throne is badly hurt (v0.4.243).
 func _tick_vignette(delta: float) -> void:
