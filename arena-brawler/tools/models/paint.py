@@ -116,6 +116,8 @@ class Part:
             P[:,0]=s.c[0]+(P[:,0]-s.c[0])*waist;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*waist)
         if s.name in("kilt","skirt","tunic","robe","gown","loin","dress") and s.kind=="cloth":   # and the skirt starts under it
             k=1-(1-waist*.98)*step(.45,.85,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*k;P[:,2]=s.c[2]+(P[:,2]-s.c[2])*(.4+.6*k)
+        if s.name in("scutes","neck_front","throat_front") and body.get("me") in("fafnir","tiamat"):   # the belly of a dragon: an oval of plates that overlap
+            u=(P[:,1]-s.lo[1])/(2*s.h[1]);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*np.sqrt(np.clip(1.06-np.abs(2*u-1)**2.6,.08,1));y=u*2*s.h[1]/.8;P[:,2]-=(.3*(1-(y-np.floor(y)))-.05)*(q[:,2]<0)*np.clip(1-q[:,0]**2*.6,0,1)
         if s.name=="head" and body.get("face"):
             chin=step(.42,.0,t);P[:,0]=s.c[0]+(P[:,0]-s.c[0])*(1-.2*chin);P[:,2]+=.35*chin*(q[:,2]<0)*np.abs(q[:,2])   # a jaw
             y=body["face"];g=np.exp(-((P[:,0]-s.c[0])/.3)**2-((P[:,1]-y+.2*(y-s.lo[1]))/.34)**2)*(q[:,2]<-.4);P[:,2]-=g*.3   # a button of a nose
@@ -185,6 +187,16 @@ class Part:
         if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big and not dyed:   # the border is woven, not only coloured
             band=(np.abs(C0-s.main).max(-1)>.13)&(gold|(y0<1)) if k=="cloth" and nm!="collar" else np.ones(C.shape[:2],bool);M=body["hem"];a=s.round_(P)*s.turns(1.)/(2*np.pi) if not s.flat else P[...,s.wide];y=P[...,1]-s.lo[1]
             cy=np.clip(((1-(y-np.floor(y+1e-4)))*9-1),-1,7.99);cx=(a-np.floor(a))*7;on=M[np.clip(cy.astype(int),0,6),np.clip(cx.astype(int),0,6)]*(cy>=0)*(cy<7);v=v+np.where(band,(-.42 if s.main.max()>.2 or k!="cloth" else .3)*on+.08,0)
+        if nm in("scutes","neck_front","throat_front") and body.get("me") in("fafnir","tiamat"):
+            y=(P[...,1]-s.lo[1])/.8;f=y-np.floor(y);v+=-.6*step(.16,.0,f)-.25*step(.75,1.,f)+.25*np.exp(-((f-.45)/.2)**2)
+        if nm=="hoard":   # coins, lying over one another
+            a,b=(P[...,0],P[...,2]) if abs(n[1])>.5 else (P[...,2] if abs(n[0])>.5 else P[...,0],P[...,1]*1.3);a=a/.95;b=b/.95;best=np.full(a.shape,9.);who=np.zeros(a.shape)
+            for i in(-1,0,1):
+                for j in(-1,0,1):
+                    x=np.floor(a)+i;y=np.floor(b)+j;h=hsh(x*7.+y*13.,3.);g=hsh(x*5.-y*11.,8.);d=np.hypot(a-x-.5-.35*(h-.5),b-y-.5-.35*(g-.5))-.12*h;m=d<best;best=np.where(m,d,best);who=np.where(m,h,who)
+            v=.35*(who-.4)+.35*np.exp(-((best-.36)/.05)**2)-.6*step(.42,.52,best)
+        if nm=="duck_head" and abs(n[0])>.5:
+            e=np.hypot(P[...,2]-s.c[2]+.35,P[...,1]-s.c[1]-.25);C=np.where((e<.3)[...,None],np.array([.05,.05,.08]),C);C=np.where((np.hypot(P[...,2]-s.c[2]+.43,P[...,1]-s.c[1]-.35)<.1)[...,None],np.array([.95,.95,.95]),C);v=np.where(e<.3,0,v)
         if body.get("me")=="medusa" and nm.startswith("snake"):   # each of them has a paler head
             tip=np.where(np.abs(s.lo)>np.abs(s.hi),s.lo,s.hi);far=np.linalg.norm(tip);u=tip/far
             d=(P@u)/far;pale=step(.6,.72,d)[...,None];C=C*(1-pale*.45)+pale*.45*np.array([.62,.82,.36])

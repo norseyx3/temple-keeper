@@ -371,7 +371,7 @@ def sides(F,size):   # where on the sheet each side of a box is painted
         u=np.array(u)*size;x0,y0=np.floor(u.min(0)+.02).astype(int);x1,y1=np.ceil(u.max(0)-.02).astype(int)
         if x1>x0 and y1>y0:out.add((max(y0,0),y1,max(x0,0),x1))
     return out
-BALL=re.compile(r"^(orb|abdomen|eye_\d|mark_\d+|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
+BALL=re.compile(r"^(orb|glow_\d|abdomen|eye_\d|mark_\d+|bead|dawn|stick(_2)?_knob|topknot|curl_\d+|bun(_right|_left)?|tassel|blossom_heart|rabbit|rabbit_head|lamb|lamb_tuft|discus_hub|lantern|lamp|globe|pearl|knot_\d+|eye_(right|left))$")
 DISC=re.compile(r"^(sun|owl_eye_(right|left)|mark|ring_(right|left)|moon|last_sun|halo|drum_\d+|skin_\d+|conch|goggle_(right|left)|lens_(right|left)|eye|pupil|discus|spool|spool_rim_\d|spot\d?_(right|left)|ear_shell_(right|left)|disc|disc_rim)$")
 SOFTEN=.6
 ROUND=re.compile(r"^(headdress|hatband|cap_band|bun_band|circlet|band|red_crown|wreath|hat_band|helm_band|crown|tumpline)$")   # worn round the head
