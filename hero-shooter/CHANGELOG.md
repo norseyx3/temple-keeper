@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.63.0 (2026-12-25 00:13 UTC): Red Is for Foes
+- Red means a foe. The beams, pillar bases and lintels of the Xibalba maps are dark jade now, and the pillars on the moon are pale stone with gold rings and blue roofs. Both were red before and swallowed the red outlines.
+- Hou Yi's great bow is held low and flat, so it no longer crosses the middle of your view.
+
 ## v0.62.0 (2026-12-25 00:00 UTC): Out of the Doorway
 - You start and come back in your team's doorway, looking out at the map. On most maps you used to face a wall or a door post.
 - A match opens with the name of the place, the mode and what your side has to do. In Siege that tells you whether you attack or defend.

@@ -86,7 +86,7 @@ def moonroof(s):   # a small roof with rising corners
     def f(p):
         x,z=np.abs(p[...,0]),np.abs(p[...,2]);m=np.maximum(x,z);c=np.minimum(x,z)/np.maximum(m,1e-6);y=p[...,1]-.05*m*c**3*np.minimum(m,24)*.42
         w=3.+21.*(1-np.clip((y-2.6)/10.4,0,1))**1.9;a=(m-w)*.62;b=np.maximum(-y,y-13);q=np.clip(.9-np.abs(a-b),0,None)/.9;d=np.maximum(a,b)+q*q*.225;t=np.sin(np.where(x>z,p[...,2],p[...,0])*1.5)*.32*(y>.4);return d-t*.6*np.clip(y/3-.5,0,1)
-    s.add("root","tiles",Sh(f,(-25,-.5,-25),(25,26,25)),(66,112,146),"gloss",cell=.42,to=(48,78,118),fade=.6);s.add("root","under",box((0,-1.2,0),(17,1.3,17),.6),(168,60,50),"wood",cell=.6)
+    s.add("root","tiles",Sh(f,(-25,-.5,-25),(25,26,25)),(66,112,146),"gloss",cell=.42,to=(48,78,118),fade=.6);s.add("root","under",box((0,-1.2,0),(17,1.3,17),.6),(66,66,112),"wood",cell=.6)
     s.add("root","knob",union([ball((0,14.6,0),2.4),ball((0,18,0),1.5),disc((0,12.8,0),3.4,.7)],.6),GOLD,"metal",cell=.35)
 @thing
 def torch(s):   # held off the wall by an iron ring
@@ -292,9 +292,9 @@ def pavilion(s):   # on the moon: two roofs, one above the other
             for x in xs:h=t*(1.9 if x in bold else 1);b+=[box((x,(y0+y1)/2,q*w),(h,(y1-y0)/2,2.2),.5),box((q*w,(y0+y1)/2,x),(2.2,(y1-y0)/2,h),.5)]
             for y in ys:b+=[box((0,y,q*w),(w,t,2.2),.5),box((q*w,y,0),(2.2,t,w),.5)]
         return b
-    s.add("root","lattice",union(sides(57,(-54,-36,-18,0,18,36,54),(20,34,48,70),18,74,1.7,(-54,-18,18,54))+sides(41,(-39,-26,-13,0,13,26,39),(97,106,114,127),94,130,1.5,(-39,-13,13,39)),0),(150,48,50),"wood",cell=1.9)
+    s.add("root","lattice",union(sides(57,(-54,-36,-18,0,18,36,54),(20,34,48,70),18,74,1.7,(-54,-18,18,54))+sides(41,(-39,-26,-13,0,13,26,39),(97,106,114,127),94,130,1.5,(-39,-13,13,39)),0),(62,62,108),"wood",cell=1.9)
     s.add("root","rail",union([limb((x,96,z),(x,107,z),1.7,1.7) for x in(-54,-27,0,27,54) for z in(-54,54)]+[limb((z,96,x),(z,107,x),1.7,1.7) for x in(-27,0,27) for z in(-54,54)]+[limb((q*54,107,-54),(q*54,107,54),1.6,1.6) for q in(1,-1)]+[limb((-54,107,q*54),(54,107,q*54),1.6,1.6) for q in(1,-1)],0),GOLD,"metal",cell=1.8)
-    s.add("root","posts",union([limb((x,10,z),(x,74,z),5,5) for x in(-66,-24,24,66) for z in(-66,66)]+[limb((z,10,x),(z,74,x),5,5) for x in(-24,24) for z in(-66,66)],0),(188,66,54),"wood",cell=2.2);s.add("root","floor",box((0,6,0),(92,8,92),2),(210,214,236),"stone",cell=3.);s.add("root","knob",union([ball((0,168,0),8),ball((0,180,0),5)],3.),GOLD,"metal",cell=1.6)
+    s.add("root","posts",union([limb((x,10,z),(x,74,z),5,5) for x in(-66,-24,24,66) for z in(-66,66)]+[limb((z,10,x),(z,74,x),5,5) for x in(-24,24) for z in(-66,66)],0),(74,76,130),"wood",cell=2.2);s.add("root","floor",box((0,6,0),(92,8,92),2),(210,214,236),"stone",cell=3.);s.add("root","knob",union([ball((0,168,0),8),ball((0,180,0),5)],3.),GOLD,"metal",cell=1.6)
 # ---------- things fighters make ----------
 @thing
 def sentry_legs(s):

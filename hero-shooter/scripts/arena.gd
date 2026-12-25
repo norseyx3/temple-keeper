@@ -458,12 +458,12 @@ func _deck(d: Array, solid: PackedVector3Array, walk: PackedVector3Array) -> voi
 		for i in ([0, 2, 1, 0, 3, 2] if turned else [0, 1, 2, 0, 2, 3]): solid.append(f[i]); walk.append(f[i])
 	if Fx.off: return
 	var far := a.distance_to(b); var on := Node3D.new(); add_child(on); on.position = (a + b) * 0.5; on.rotation.y = atan2(along.x, along.z)
-	var red := Color(0.60, 0.27, 0.24); var wide: float = d[4]; var n := int(far / 1.6)
+	var trim := TRIM; var wide: float = d[4]; var n := int(far / 1.6)
 	for i in n: _box(Vector3(wide - 0.5, 0.3, far / n - 0.05), "planks", Vector3(0, -0.15, (i + 0.5) * far / n - far * 0.5), Color(0.85, 0.72, 0.66) * (0.94 + 0.06 * (i % 3)), on)
 	for s in [-1, 1]:
-		_box(Vector3(0.42, 0.62, far), "gate_marble", Vector3(s * (wide * 0.5 - 0.2), -0.24, 0), red, on)   # a beam along each side, and jade under it so the edge reads from below
+		_box(Vector3(0.42, 0.62, far), "gate_marble", Vector3(s * (wide * 0.5 - 0.2), -0.24, 0), trim, on)   # a beam along each side, and jade under it so the edge reads from below
 		on.add_child(Fx.block(Vector3(0.1, 0.1, far), JADE, Vector3(s * (wide * 0.5 + 0.03), -0.5, 0), true))
-	for i in 5: _box(Vector3(wide + 0.5, 0.34, 0.5), "gate_marble", Vector3(0, -0.46, (i + 0.5) * far / 5.0 - far * 0.5), red.darkened(0.2), on)
+	for i in 5: _box(Vector3(wide + 0.5, 0.34, 0.5), "gate_marble", Vector3(0, -0.46, (i + 0.5) * far / 5.0 - far * 0.5), trim.darkened(0.2), on)
 
 func _screen(d: Array, body: StaticBody3D, walk: PackedVector3Array) -> void:   # a wall from floor to roof with doors and windows in it, at any slant
 	var a := pos(d[0], d[1]); var b := pos(d[2], d[3]); var far := a.distance_to(b); var along := (b - a) / far; var turned := Basis(along, Vector3.UP, along.cross(Vector3.UP))
@@ -493,12 +493,12 @@ func _screen(d: Array, body: StaticBody3D, walk: PackedVector3Array) -> void:   
 	if Fx.off: return
 	for o in d[5]:   # a heavy frame round each opening, lit from inside the stone
 		if o[0] < 0.0: continue
-		var w: float = o[1] - o[0]; var tall_: float = o[3] - o[2]; var c: Vector3 = a + along * (o[0] + o[1]) * 0.5; var red := Color(0.60, 0.27, 0.24)
+		var w: float = o[1] - o[0]; var tall_: float = o[3] - o[2]; var c: Vector3 = a + along * (o[0] + o[1]) * 0.5; var trim := TRIM
 		for s in [-1, 1]:
-			var post := _box(Vector3(0.7, tall_ + 0.7, d[4] + 0.7), "gate_marble", c + along * s * (w * 0.5 + 0.3) + Vector3.UP * (o[2] + tall_ * 0.5 + 0.35), red); post.basis = turned
+			var post := _box(Vector3(0.7, tall_ + 0.7, d[4] + 0.7), "gate_marble", c + along * s * (w * 0.5 + 0.3) + Vector3.UP * (o[2] + tall_ * 0.5 + 0.35), trim); post.basis = turned
 			var strip := Fx.block(Vector3(w + 0.4, 0.12, 0.1), JADE, c + Vector3.UP * (o[3] + 0.3) + turned.z * s * (d[4] * 0.5 + 0.42), true); strip.basis = turned; add_child(strip)
-		var beam := _box(Vector3(w + 2.0, 0.8, d[4] + 0.8), "gate_marble", c + Vector3.UP * (o[3] + 0.75), red); beam.basis = turned
-		if o[2] > 0.1: var sill := _box(Vector3(w + 1.2, 0.35, d[4] + 0.6), "gate_marble", c + Vector3.UP * (o[2] - 0.1), red); sill.basis = turned
+		var beam := _box(Vector3(w + 2.0, 0.8, d[4] + 0.8), "gate_marble", c + Vector3.UP * (o[3] + 0.75), trim); beam.basis = turned
+		if o[2] > 0.1: var sill := _box(Vector3(w + 1.2, 0.35, d[4] + 0.6), "gate_marble", c + Vector3.UP * (o[2] - 0.1), trim); sill.basis = turned
 
 func _roof(body: StaticBody3D) -> void:   # the great hall is closed: a vault in steps, each narrower and higher than the last
 	var k: Array = info.hall; var a := pos(k[0] - 2.5, k[1] - 1.5); var b := pos(k[2] + 1.5, k[3] + 1.5); var mid := (a + b) * 0.5
@@ -873,9 +873,9 @@ func _props() -> void:
 						"egypt": _put("obelisk", p, 0.0, 1.05); continue
 						"jungle": _put("stela", p, yaw_to(p, Vector3(0, 0, p.z + 40.0))); continue   # its skull's eyes are lit
 						"norse": _put("runestone", p); continue
-						"moon":   # a red pillar with a small roof
+						"moon":   # a dark lacquered pillar with a small roof
 							_box(Vector3(1.5, 0.4, 1.5), "gate_marble", p + Vector3.UP * 0.2, theme.tint)
-							_solid(Round.pillar(4.7, 0.5, 0.46), "lacquer_red", p + Vector3.UP * 0.3); _put("moonroof", p + Vector3.UP * 5.05); continue
+							_solid(Round.pillar(4.7, 0.5, 0.46), "marble_plain", p + Vector3.UP * 0.3, Color(0.26, 0.27, 0.47)); for y_ in [0.9, 4.3]: _solid(Round.pillar(0.22, 0.56, 0.56), "gold", p + Vector3.UP * y_); _put("moonroof", p + Vector3.UP * 5.05); continue
 					_box(Vector3(1.6, 0.3, 1.6), "gate_marble", p + Vector3.UP * 0.15)   # a fluted column
 					_solid(Round.turned([[0.74, 0.28], [0.80, 0.38], [0.74, 0.5], [0.60, 0.56], [0.62, 0.66]]), "gate_marble", p); _solid(Round.pillar(4.3, 0.6, 0.5, 14), "gate_column", p + Vector3.UP * 0.6)
 					_solid(Round.turned([[0.5, 4.85], [0.56, 4.92], [0.52, 5.0], [0.66, 5.14], [0.82, 5.22]]), "gate_marble", p); _box(Vector3(1.75, 0.34, 1.75), "gate_marble", p + Vector3.UP * 5.38)
@@ -932,16 +932,17 @@ func _props() -> void:
 		var l := OmniLight3D.new(); l.position = room_mid[k] + Vector3.UP * 3.5; l.omni_range = 10.0; l.light_energy = 0.7; l.light_color = Color(1, 0.85, 0.6); add_child(l)
 
 func _giant(p: Vector3) -> void:   # a pillar as thick as a hut, from the floor of the hall to its roof
-	var red := Color(0.60, 0.27, 0.24); var high := ROOF - 2.6
-	for x in [[2.1, 0.0, 0.7], [1.8, 0.7, 0.5], [1.8, high - 1.7, 0.5], [2.3, high - 1.2, 0.6], [2.9, high - 0.6, 0.7]]: _box(Vector3(x[0], x[2], x[0]), "gate_marble", p + Vector3.UP * (x[1] + x[2] * 0.5), red)
+	var trim := TRIM; var high := ROOF - 2.6
+	for x in [[2.1, 0.0, 0.7], [1.8, 0.7, 0.5], [1.8, high - 1.7, 0.5], [2.3, high - 1.2, 0.6], [2.9, high - 0.6, 0.7]]: _box(Vector3(x[0], x[2], x[0]), "gate_marble", p + Vector3.UP * (x[1] + x[2] * 0.5), trim)
 	_box(Vector3(1.5, high - 2.8, 1.5), "rock_side_4", p + Vector3.UP * high * 0.5, HALL)
 	for y in [3.0, 6.4, 9.8]:
-		_box(Vector3(1.72, 0.5, 1.72), "gate_marble", p + Vector3.UP * y, red); add_child(Fx.block(Vector3(1.62, 0.1, 1.62), JADE, p + Vector3.UP * (y + 0.32), true))
+		_box(Vector3(1.72, 0.5, 1.72), "gate_marble", p + Vector3.UP * y, trim); add_child(Fx.block(Vector3(1.62, 0.1, 1.62), JADE, p + Vector3.UP * (y + 0.32), true))
 
 func _tree() -> void:   # the world ash stands over the middle altar on four great roots that rest on the inner walls
 	_put("ash", Vector3.ZERO)
 
-const HALL := Color(1.16, 0.90, 0.76)   # warm stone. Red is kept for the timber, so foes and their outlines stay the reddest thing in the room
+const HALL := Color(1.16, 0.90, 0.76)   # warm stone
+const TRIM := Color(0.23, 0.37, 0.36)   # beams, bases and lintels: dark jade. Nothing built is red, so foes and their outlines are the only red in sight
 const JADE := Color(0.42, 1.0, 0.68)
 func _maw(p: Vector3, k: float, way: float) -> void:   # you walk into Xibalba between its teeth. The upper jaw stops shots and flyers, the way below is clear
 	var body := StaticBody3D.new(); body.collision_layer = 1; add_child(body); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(6.4, 5.2, 4.2) * k; cs.shape = bx; cs.position = p + Vector3.UP * 6.9 * k; cs.rotation.y = way; body.add_child(cs)
@@ -962,9 +963,9 @@ func _houses() -> void:   # blocks that stand by themselves become houses of the
 			for d: Vector2i in DIR.values(): todo.append(x + d)
 		var w := hi.x - lo.x + 1; var l := hi.y - lo.y + 1
 		if n != w * l or w < 3 or l < 3 or w > 12 or l > 12: continue
-		var mid := pos((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, tall); var size := Vector3(w * T, 0, l * T); var red := Color(0.62, 0.3, 0.3)
+		var mid := pos((lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, tall); var size := Vector3(w * T, 0, l * T); var trim := TRIM
 		var plain: bool = not info.get("smooth", false)
-		if plain: for k in 3: _solid(Round.box(Vector3(size.x - 0.6 - k * 1.5, 0.9, size.z - 0.6 - k * 1.5), 0.25), "gate_marble", mid + Vector3.UP * (0.45 + k * 0.85), red.lerp(Color(0.5, 0.42, 0.5), k * 0.4))
+		if plain: for k in 3: _solid(Round.box(Vector3(size.x - 0.6 - k * 1.5, 0.9, size.z - 0.6 - k * 1.5), 0.25), "gate_marble", mid + Vector3.UP * (0.45 + k * 0.85), trim.lerp(Color(0.5, 0.42, 0.5), k * 0.4))
 		var long := size.x >= size.z; var comb := Vector3(size.x - 5.0, 2.4, 0.7) if long else Vector3(0.7, 2.4, size.z - 5.0)
 		if plain: _solid(Round.box(comb.max(Vector3(0.7, 2.4, 0.7)), 0.3), "rock_side_4", mid + Vector3.UP * 3.7, Color(0.7, 0.6, 0.75)); _put("skull", mid + Vector3.UP * 5.4, 0.0, 1.5 if plain else 0.01)
 		for s in [-1, 1]:
@@ -973,21 +974,21 @@ func _houses() -> void:   # blocks that stand by themselves become houses of the
 				var base := Vector3(mid.x, 0, mid.z) + out * half
 				if hung.any(func(q): return Vector2(q.x - base.x, q.z - base.z).length() < 4.5): continue
 				var along := Vector3(0.3, 1, 1) if on_x else Vector3(1, 1, 0.3)
-				_solid(Round.box(Vector3(3.4, 4.4, 3.4) * along, 0.12), "gate_marble", base + Vector3.UP * 2.2 - out * 0.35, red)
+				_solid(Round.box(Vector3(3.4, 4.4, 3.4) * along, 0.12), "gate_marble", base + Vector3.UP * 2.2 - out * 0.35, trim)
 				add_child(Fx.block(Vector3(2.0, 3.3, 2.0) * along, Color(0.05, 0.035, 0.06), base + Vector3.UP * 1.65 - out * 0.05))
 				add_child(Fx.block(Vector3(2.4, 0.22, 2.4) * along, JADE, base + Vector3.UP * 3.7 + out * 0.02, true))
 
 func _great_house() -> void:   # open rafters over the lords' own hall, with green fire hanging from them
-	var k: Array = info.hall; var a := pos(k[0], k[1]); var b := pos(k[2], k[3]); var mid := (a + b) * 0.5; var red := Color(0.56, 0.24, 0.21); var tall := ROOF - 5.4 if info.get("smooth", false) else Arena.tall
+	var k: Array = info.hall; var a := pos(k[0], k[1]); var b := pos(k[2], k[3]); var mid := (a + b) * 0.5; var trim := TRIM; var tall := ROOF - 5.4 if info.get("smooth", false) else Arena.tall
 	for i in 6:
 		var x := lerpf(a.x, b.x, (i + 0.5) / 6.0)
-		_solid(Round.box(Vector3(1.1, 1.3, b.z - a.z + 5.0), 0.2), "gate_marble", Vector3(x, tall + 2.4, mid.z), red)
+		_solid(Round.box(Vector3(1.1, 1.3, b.z - a.z + 5.0), 0.2), "gate_marble", Vector3(x, tall + 2.4, mid.z), trim)
 		if i in [1, 4]:
 			for z in [a.z + 9.0, b.z - 9.0]:
 				add_child(Fx.block(Vector3(0.09, 3.2, 0.09), Color(0.3, 0.24, 0.2), Vector3(x, tall + 0.3, z))); _solid(Round.turned([[0.12, -0.5], [0.8, -0.1], [0.95, 0.2], [0.8, 0.22]]), "gate_marble", Vector3(x, tall - 1.5, z), Color(0.75, 0.6, 0.3))
 				var f := Fx.fire(); Fx.fire_col(f, JADE); f.position = Vector3(x, tall - 1.35, z); f.scale = Vector3.ONE * 1.6; add_child(f)
 				var l := OmniLight3D.new(); l.position = Vector3(x, tall - 1.6, z); l.omni_range = 19.0; l.light_energy = 3.0; l.light_color = Color(1.0, 0.72, 0.5); add_child(l)
-	for z in [a.z + 5.0, mid.z, b.z - 5.0]: _solid(Round.box(Vector3(b.x - a.x + 5.0, 0.8, 0.8), 0.2), "gate_marble", Vector3(mid.x, tall + 3.4, z), red.lightened(0.1))
+	for z in [a.z + 5.0, mid.z, b.z - 5.0]: _solid(Round.box(Vector3(b.x - a.x + 5.0, 0.8, 0.8), 0.2), "gate_marble", Vector3(mid.x, tall + 3.4, z), trim.lightened(0.1))
 
 func _under(r0: RandomNumberGenerator) -> void:   # the lords' pyramid at the far end, the four coloured roads, and what lives in the rivers
 	var from := pos(0, 0).z

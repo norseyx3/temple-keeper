@@ -8,6 +8,7 @@ const NOCK_FULL := Vector3(0.16, -0.19, -0.54)  # the string hand at full draw
 var h: Hands
 var weapon: Node3D
 var bow: MeshInstance3D
+var trim: Array = []              # rings and tips on the bow
 var ends: Array[Vector3] = []     # of the string, in the weapon's own space
 var strings: Array[MeshInstance3D] = []
 var arrow: Node3D
@@ -26,6 +27,7 @@ func setup(hands: Hands) -> void:
 	if hand: knuckles = hand.get_aabb().get_center()
 	weapon = l.find_child("weapon", true, false); bow = l.find_child("bow_m", true, false)
 	var s := l.find_child("bowstring_m", true, false) as MeshInstance3D; var box := s.get_aabb(); s.visible = false
+	trim = weapon.find_children("*", "MeshInstance3D", true, false).filter(func(o): return o != bow and o != s and o.get_parent() == bow.get_parent())
 	for y in [box.end.y, box.position.y]: ends.append(Vector3(box.get_center().x, y, box.get_center().z))
 	for i in 2:
 		var b := Fx.block(Vector3(0.007, 0.007, 1.0), Color(0.93, 0.9, 0.82)); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(b); strings.append(b)
@@ -57,13 +59,15 @@ func run(dt: float) -> void:   # after the hands have been placed
 	# --- the bow, leaning out of the way of the crosshair
 	var l: Node3D = h.arm.l; var p: Hands.Spring = h.pose.l; var a := l.get_child(0) as Node3D
 	var shake := sin(h.t * 31.0) * 0.002 * float(f.draw >= 1.0)
-	var grip := GRIP_REST.lerp(GRIP_UP, up) + Vector3(p.x[0], p.x[1], p.x[2]) + Vector3(0, shake, -0.05 * hum * hum) + h.drift
+	var grip := GRIP_REST.lerp(GRIP_UP - (Vector3(-0.02, 0.05, 0.0) if f.hero == "hou_yi" else Vector3.ZERO), up) + Vector3(p.x[0], p.x[1], p.x[2]) + Vector3(0, shake, -0.05 * hum * hum) + h.drift
 	var yaw := deg_to_rad(lerpf(-14.0, -30.0, up) + p.x[4]); l.rotation = Vector3(deg_to_rad(p.x[3]), yaw, deg_to_rad(p.x[5]))
 	weapon.rotation = Vector3.ZERO
-	var lean := deg_to_rad(lerpf(58.0, 45.0, up))
+	var great: bool = f.hero == "hou_yi"   # his bow is taller than he is: seen from behind it is kept low and flat, so the middle of the view stays free
+	var lean := deg_to_rad(lerpf(64.0, 60.0, up) if great else lerpf(58.0, 45.0, up))
 	weapon.basis = ((l.transform.basis * a.transform.basis.orthonormalized()).inverse() * Basis.from_euler(Vector3(deg_to_rad(p.x[3] + 5.0 * hum), 0, lean))).orthonormalized()
 	l.position += grip - (l.transform * a.transform) * weapon.position
-	bow.scale = Vector3(1, 1.0 - 0.07 * eased, 1.0 + 0.3 * eased)
+	bow.scale = Vector3(1, 1.0 - 0.07 * eased, 1.0 + 0.3 * eased) * (0.78 if great else 1.0)
+	for o in trim: o.scale = bow.scale   # its gold bends with it
 	# --- the string and the hand on it
 	var w := l.transform * a.transform * weapon.transform; var tips: Array[Vector3] = []
 	for e in ends: tips.append(w * (e * bow.scale))
