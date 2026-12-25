@@ -201,7 +201,7 @@ func run(dt: float, look: Vector2) -> void:
 	sway.goal[0] = clampf(turn.x * 0.022, -0.11, 0.11); sway.goal[1] = clampf(turn.y * 0.02, -0.09, 0.09)
 	# --- the feet
 	var local := f.velocity.rotated(Vector3.UP, -look.x); var v := Vector2(local.x, local.z).length()
-	going = lerpf(going, clampf(v / 5.5, 0, 1.25) if f.grounded and f.dash_t <= 0.0 else 0.0, 1.0 - exp(-dt * 9.0))
+	going = lerpf(going, clampf(v / 5.5, 0, 1.25) if f.grounded and f.dash_t <= 0.0 and not f.sliding() else 0.0, 1.0 - exp(-dt * 9.0))
 	step += dt * (3.0 + v * 1.0) * (1.0 if going > 0.03 else 0.0)
 	sway.goal[2] = clampf(-local.x * 0.009, -0.07, 0.07)
 	body.goal[0] = clampf(-f.velocity.y * 0.007, -0.05, 0.07) if not f.grounded else 0.0
@@ -222,7 +222,8 @@ func run(dt: float, look: Vector2) -> void:
 		if move_t >= 1.0: move = ""
 	if v > 0.5 and move == "look": move = ""
 	var always: bool = HOLD[f.d.model][3]
-	var wants: bool = always or f.body.pour > 0.0 or (move != "" and move != "reload" and move != "look" and MOVES[move].has("l") and move_t < 0.8)
+	var sliding := f.sliding() and move in ["", "look"] and f.draw <= 0.0 and f.body.poured < 0.01   # leaning into it, the free hand out for balance
+	var wants: bool = always or sliding or f.body.pour > 0.0 or (move != "" and move != "reload" and move != "look" and MOVES[move].has("l") and move_t < 0.8)
 	left_shown = move_toward(left_shown, 1.0 if wants else 0.0, dt * (9.0 if wants else 4.0))
 	var blocking: bool = f.vars.get("blocking", false)
 	var calm := 1.0 - clampf(going, 0, 1)
@@ -240,6 +241,8 @@ func run(dt: float, look: Vector2) -> void:
 		if pour > 0.01 and move in ["", "look"]:   # holding a thread to someone: the hand leans in and sways, for as long as it lasts
 			var w := t * 3.2 + (0.0 if side == "r" else 1.4)
 			g = [(0.0 + 0.018 * cos(w)) * pour, (0.05 + 0.02 * sin(w)) * pour, -0.13 * pour, (7.0 + 3.0 * sin(w * 0.8)) * pour, 12.0 * pour, (9.0 + 4.0 * cos(w)) * pour] if side == "r" else [(0.15 + 0.015 * sin(w)) * pour, (0.1 + 0.02 * cos(w)) * pour, (-0.2) * pour, 10.0 * pour, -10.0 * pour, (-18.0 + 5.0 * sin(w)) * pour]
+		if sliding: g = [0.03, 0.015, 0.05, 7, 4, -13] if side == "r" else [-0.03, -0.03, -0.05, 6, 0, 24]
+		elif f.crouch and g == [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]: g = [-0.015, -0.012, 0.045, 3, 0, 0]
 		if blocking and side == "l": g = [0.3, 0.24, -0.1, 4, -10, 0]
 		if blocking and side == "r": g = [0.1, -0.1, 0.14, -8, -6, 0]
 		for i in 6: p.goal[i] = g[i]

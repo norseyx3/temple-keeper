@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.76.0 (2026-12-25 03:08 UTC): Hands Out
+- In a slide your own hands lean into it, with the free hand out for balance. They draw in when you crouch, and stop bobbing as if you were still walking.
+- The name of what felled you can be read whatever burns behind it.
+
 ## v0.75.0 (2026-12-25 03:00 UTC): Low and Fast
 - A slide looks like a slide: low to the ground, one leg out in front, the other tucked, eyes on the enemy. Before, fighters leaned back and kept walking.
 - In a crouch, tunics and robes lie along the thighs. Before, a short tunic stretched into a floor-length gown.

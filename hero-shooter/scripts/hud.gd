@@ -630,6 +630,8 @@ func _dead() -> void:
 	var k = p.killer; var early := clampf((3.6 - f.time_dead) / 0.6, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.08, 0.02, 0.05, lerpf(0.12, 0.3, early)))
 	if early <= 0.0: _strip("", k, false); return
+	var mid_ := Vector2(size.x * 0.5, size.y * 0.30); var dim := Color(0.05, 0.02, 0.05, 0.62); var clear := Color(dim, 0.0)   # a band that fades out to both sides, so flames behind cannot swallow the words
+	for s in [-1.0, 1.0]: draw_polygon([mid_ + Vector2(0, -28), mid_ + Vector2(s * 330, -28), mid_ + Vector2(s * 330, 52), mid_ + Vector2(0, 52)], [dim, clear, clear, dim])
 	_blow(Vector2(size.x * 0.5, size.y * 0.30 - 78), 34)
 	txt(Vector2(size.x * 0.5, size.y * 0.30 + 12), Heroes.deed(fell_how), 40, Look.CREAM, 1, Look.title_font)
 	if is_instance_valid(k): txt(Vector2(size.x * 0.5, size.y * 0.30 + 40), ("%s, with %d health left" % [k.d.name, ceili(k.hp)]) if k.hp > 0.0 else "%s, who went down too" % k.d.name, 20, Color(1, 0.7, 0.62), 1)
