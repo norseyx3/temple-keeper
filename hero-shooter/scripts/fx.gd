@@ -690,9 +690,14 @@ float tongue(vec2 p, float at, float wide, float tall, float sd){   // 1 in the 
 	float w = wide * pow(max(h, 0.0001), 0.42) * pow(1.0 - h, 0.85) * 1.75; return (1.0 - abs(p.x - at - sway) / max(w, 0.001)) * min(1.0, (1.0 - h) * 2.2); }
 void fragment(){
 	vec2 p = vec2((UV.x - 0.5) * 1.5, (1.0 - UV.y) * 1.7); float s = seed;
-	float d = max(tongue(p, 0.0, 0.40, 1.45, s), max(tongue(p, -0.27, 0.24, 0.92, s + 11.0), tongue(p, 0.26, 0.25, 1.02, s + 23.0)));
-	float e = max(fwidth(d), 0.01) * 1.2; float a = smoothstep(0.0, e, d);
-	vec3 deep = pow(col.rgb, vec3(1.9)) * 0.95; vec3 c = mix(deep, col.rgb, smoothstep(0.2, 0.2 + e, d)); c = mix(c, mix(col.rgb, vec3(1.0, 0.98, 0.9), 0.72), smoothstep(0.55, 0.55 + e, d));
+	p.x += (soft(vec2(p.y * 3.2 - TIME * 2.6, s)) - 0.5) * 0.16 * p.y; float d1 = tongue(p, 0.0, 0.40, 1.45, s); float d2 = tongue(p, -0.25, 0.26, 0.95, s + 11.0); float d3 = tongue(p, 0.24, 0.27, 1.06, s + 23.0);
+	float d = log(exp(d1 * 7.0) + exp(d2 * 7.0) + exp(d3 * 7.0)) / 7.0;   // the tongues run into one another
+	float lick = tongue(p - vec2(0.10 * sin(s + floor(TIME * 1.1 + s)), 0.75 + 0.75 * fract(TIME * 1.1 + s)), 0.0, 0.09, 0.30, s + 5.0) * (1.0 - fract(TIME * 1.1 + s)); if (d < 0.0) d = max(d, lick);   // now and then one tears loose
+	float e = clamp(fwidth(d), 0.01, 0.06) * 1.2; float a = smoothstep(0.02, 0.14 + e, d);
+	float curl = soft(vec2(p.x * 5.0 + s, p.y * 3.4 - TIME * 3.1)) - 0.5; float k = clamp(d * 0.95 + curl * 0.42 - p.y * 0.16 + 0.05, 0.0, 1.0);   // the heat inside rolls upwards
+	float warm = smoothstep(0.0, 0.3, col.r - col.b); vec3 heart = mix(vec3(0.86, 0.97, 1.0), vec3(1.0, 0.90, 0.60), warm); vec3 mid = mix(col.rgb, mix(vec3(0.45, 0.85, 1.0), vec3(1.0, 0.66, 0.22), warm), 0.45);
+	vec3 c = mix(col.rgb * 0.92, mid, smoothstep(0.12, 0.5, k)); c = mix(c, heart, smoothstep(0.42, 0.78, k));
+	float haze = pow(max(1.0 - length((p - vec2(0.0, 0.62)) / vec2(0.75, 0.85)), 0.0), 1.6) * 0.30; c = mix(mid, c, a); a = max(a, haze);
 	ALBEDO = c; ALPHA = a * 0.95 * mix(0.12, 1.0, smoothstep(0.9, 3.4, length((VIEW_MATRIX * MODEL_MATRIX[3]).xyz) / max(length(MODEL_MATRIX[1].xyz), 0.2))) * smoothstep(0.35, 1.1, -(VIEW_MATRIX * MODEL_MATRIX[3]).z);
 }"
 const AURA := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;

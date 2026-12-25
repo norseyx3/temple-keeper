@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.107.0 (2026-12-25 14:47 UTC): Gods in the Walls
+- Stone gods stand in arched niches on the high walls of every map, each with the figures of its own mythology. They replace flat pale shapes on dark slabs.
+- All statues keep their shape in the shade now: light from above is worked into the stone, with veins and carved folds.
+- Every flame is redrawn: altars, torches and braziers. The tongues run into one another, the heat rolls upwards, sparks tear loose, and red and blue altars keep their side's colour with a glowing heart.
+
 ## v0.106.0 (2026-12-25 14:27 UTC): One Clean Line
 - Blows seen from your own eyes: every swing now draws one line in the air, exactly where the weapon went. Before, a flat wedge flew past on its own path, sometimes even against the swing.
 - Loki's two knives and the claws of Medusa and Camazotz each draw their own lines, and their hands no longer drop out of view as they strike.

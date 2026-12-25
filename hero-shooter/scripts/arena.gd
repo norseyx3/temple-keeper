@@ -182,31 +182,49 @@ func _hangings() -> void:   # long bare walls carry cloth and carved gods, above
 				var b := Basis(Vector3.UP, turn)
 				if look == "jungle" and n % 4 == 1 and long >= 4: _put("sunstone", on - b.z * 0.12 + Vector3.UP * (high * 0.5 + 0.9), turn, minf(high * 0.17, 1.6))
 				elif look == "jungle" and n % 4 == 3 and long >= 4: _put("skullrack", on - b.z * 0.2 + Vector3.UP * 3.2, turn, 1.25)
-				elif n % 3 == 0 and long >= 4 and carved < 10: _relief(on, high, turn, how[3][carved % how[3].size()]); carved += 1
+				elif n % 3 == 0 and long >= 4 and carved < 10 and high >= 7.0: _relief(on, high, turn, how[3][carved % how[3].size()]); carved += 1
 				else: _banner(on, high, turn, cloth)
 func _banner(on: Vector3, high: float, turn: float, cloth: Material) -> void:
 	var k := (high - 1.5) / 5.5; var size := Vector2(1.75, 4.1) * k; var out := Basis(Vector3.UP, turn) * Vector3.FORWARD; var top := high - 1.5
 	var q := PlaneMesh.new(); q.size = size; q.orientation = PlaneMesh.FACE_Z; q.subdivide_depth = 9; var mi := MeshInstance3D.new(); mi.mesh = q; mi.material_override = cloth
 	mi.basis = Basis(Vector3.UP, turn + PI); mi.position = on + out * 0.14 + Vector3.UP * (top - size.y * 0.5); add_child(mi)
 	var rod := _box(Vector3(size.x + 0.5, 0.13, 0.13), "gate_marble", on + out * 0.14 + Vector3.UP * top, Color(0.5, 0.34, 0.2)); rod.basis = Basis(Vector3.UP, turn)
+const HEWN := "shader_type spatial; render_mode diffuse_lambert, specular_disabled;
+uniform vec3 tint : source_color; uniform sampler2D grain : source_color, repeat_enable, filter_linear_mipmap; uniform sampler2D folds : hint_normal, repeat_enable, filter_linear_mipmap; uniform float much = 1.0; uniform float fine = 0.3; varying vec3 wn; varying vec3 wp;
+void vertex(){ wn = normalize(MODEL_NORMAL_MATRIX * NORMAL); wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment(){ vec3 n = normalize(wn); vec3 w = abs(n); w /= w.x + w.y + w.z; vec3 g = texture(grain, wp.zy * fine).rgb * w.x + texture(grain, wp.xz * fine).rgb * w.y + texture(grain, wp.xy * fine).rgb * w.z;
+ float up = n.y * 0.62 + dot(n, normalize(vec3(0.7, 0.0, 0.5))) * 0.38; float form = mix(0.62, 1.55, smoothstep(-0.8, 0.8, up)); float edge = 1.0 - pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * 0.45;   // light from above is worked into the stone, so it keeps its shape in the shade
+ ALBEDO = tint * g * form * edge; NORMAL_MAP = texture(folds, UV).rgb; NORMAL_MAP_DEPTH = much; ROUGHNESS = 0.95; }"
+static func hewn(c: Color, fine := 0.3) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = Fx._shader("hewn", HEWN); m.set_shader_parameter("tint", c); m.set_shader_parameter("grain", load("res://art/surfaces/marble_plain.png")); m.set_shader_parameter("fine", fine); return m
 var carvings := {}
-func _relief(on: Vector3, high: float, turn: float, who: String) -> void:   # a god in low relief on a framed slab
-	var tint: Color = theme.get("tint", Color.WHITE) * 0.86; var b := Basis(Vector3.UP, turn); var out := b * Vector3.FORWARD; var tall_ := high - 2.2; var wide := tall_ * 0.62; var mid := on + Vector3.UP * (0.7 + tall_ * 0.5)
-	var slab := _box(Vector3(wide, tall_, 0.12), "gate_marble", mid + out * 0.02, tint * 0.6); slab.basis = b
+var niches: Array = []   # where the stone gods stand, and which way they look
+func _relief(on: Vector3, high: float, turn: float, who: String) -> void:   # a god of stone in an arched niche, above the height of heads
+	var tint: Color = theme.get("tint", Color.WHITE) * 0.9; var b := Basis(Vector3.UP, turn); var out := b * Vector3.FORWARD; var foot := clampf(high * 0.3, 1.6, 2.5); var tall_ := minf(high - foot - 1.75, 5.2); var wide := tall_ * 0.62
+	var r := wide * 0.5; var straight := tall_ - r; var mid := on + Vector3.UP * (foot + straight * 0.5)
+	var slab := _box(Vector3(wide, straight, 0.10), "gate_marble", mid + out * 0.02, tint * 0.55); slab.basis = b
+	var round_ := CylinderMesh.new(); round_.top_radius = r; round_.bottom_radius = r; round_.height = 0.10; round_.radial_segments = 32; round_.rings = 0
+	var lunette := MeshInstance3D.new(); lunette.mesh = round_; lunette.material_override = slab.material_override if slab.material_override else slab.mesh.surface_get_material(0); lunette.basis = b * Basis(Vector3.RIGHT, PI * 0.5); lunette.position = mid + out * 0.018 + Vector3.UP * straight * 0.5; add_child(lunette)
 	for s in [-1, 1]:
-		var post := _box(Vector3(0.3, tall_ + 0.6, 0.34), "gate_marble", mid + out * 0.08 + b.x * s * (wide * 0.5 + 0.1), tint); post.basis = b
-		var beam := _box(Vector3(wide + 0.8, 0.34, 0.42), "gate_marble", mid + out * 0.08 + Vector3.UP * s * (tall_ * 0.5 + 0.15), tint); beam.basis = b
+		var post := _box(Vector3(0.30, straight, 0.30), "gate_marble", mid + out * 0.10 + b.x * s * (r + 0.12), tint); post.basis = b
+		var cap := _box(Vector3(0.46, 0.20, 0.42), "gate_marble", mid + out * 0.12 + b.x * s * (r + 0.12) + Vector3.UP * (straight * 0.5), tint); cap.basis = b
+	for i in 9:   # the stones of the arch, the middle one a little prouder
+		var a := PI * (i + 0.5) / 9.0; var proud := i == 4; var v := b.x * cos(a) + Vector3.UP * sin(a)
+		var stone_ := _box(Vector3(0.34 if not proud else 0.46, (r + 0.24) * PI / 9.0 * 0.97, 0.30 if not proud else 0.42), "gate_marble", mid + Vector3.UP * straight * 0.5 + out * (0.10 if not proud else 0.14) + v * (r + 0.13), tint * (1.0 if i % 2 == 0 else 0.93)); stone_.basis = Basis(v, out.cross(v), out)
+	for step_ in 2: var ledge := _box(Vector3(wide * (1.18 - 0.26 * step_) + 0.5, 0.24, 1.15 - 0.4 * step_), "gate_marble", on + Vector3.UP * (foot - 0.12 - 0.24 * step_) + out * (0.55 - 0.2 * step_), tint); ledge.basis = b
 	if not carvings.has(who):
-		var m := Art.model(who); add_child(m); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var box := AABB(); var first_ := true
+		var m := Art.model(who); add_child(m); var ap: AnimationPlayer = m.find_child("AnimationPlayer", true, false)
+		if ap and ap.has_animation("loop_idle"): ap.play("loop_idle"); ap.seek(0.4, true); ap.stop(true)
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var box := AABB(); var first_ := true
 		for x: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
 			if not x.visible or x.mesh == null: continue
 			var tr := m.global_transform.affine_inverse() * x.global_transform
 			for i in x.mesh.get_surface_count(): st.append_from(x.mesh, i, tr)
 			var bb := tr * x.mesh.get_aabb(); box = bb if first_ else box.merge(bb); first_ = false
 		m.queue_free(); carvings[who] = [st.commit(), box]
-	var bb_: AABB = carvings[who][1]; var k := minf((tall_ - 0.5) / bb_.size.y, (wide - 0.3) / bb_.size.x); var mi := MeshInstance3D.new(); mi.mesh = carvings[who][0]
-	var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.86, 0.84, 0.79) * tint; stone.roughness = 0.9; mi.material_override = stone
-	mi.basis = b * Basis.from_scale(Vector3(k, k, k * 0.55)); mi.position = mid + out * 0.1 - Vector3.UP * ((tall_ - 0.5) * 0.5 + bb_.position.y * k) - b.x * bb_.get_center().x * k; add_child(mi)
+	var bb_: AABB = carvings[who][1]; var k := minf((tall_ - 0.35) / bb_.size.y, (wide + 0.1) / bb_.size.x); var mi := MeshInstance3D.new(); mi.mesh = carvings[who][0]
+	mi.material_override = hewn(Color(1.0, 0.98, 0.93) * tint, 0.5)
+	mi.basis = b * Basis.from_scale(Vector3(k, k, k * 0.8)); mi.position = on + Vector3.UP * (foot - bb_.position.y * k) + out * 0.5 - b.x * bb_.get_center().x * k; add_child(mi); niches.append([mi.position, out])
 func _crowns() -> void:
 	var done := {}; var what: Array = CROWNS.get(look, ["far_temple", 18.75, 11.5])
 	for r in rows: for c in cols:
@@ -916,13 +934,13 @@ func _props() -> void:
 					var own := Art.prop("statue_" + String(theme.statues[0 if p.z > 0 else 1]))   # drawn as a statue: it keeps its own paint and size
 					if own: s.queue_free(); own.position = p + Vector3.UP * 1.1; own.rotation.y = yaw_to(p, Vector3.ZERO); add_child(own); continue
 					s.position = p + Vector3.UP * 1.1 * (1.0 if big == 1.0 else 1.6); s.scale = Vector3.ONE * (3.0 if theme.statues[0] == "zeus" else 4.4) * big; s.rotation.y = yaw_to(p, Vector3.ZERO)
-					var stone := StandardMaterial3D.new(); stone.albedo_color = Color(0.6, 0.59, 0.57) if look != "jungle" else Color(0.44, 0.45, 0.38); stone.roughness = 0.9; stone.rim_enabled = look != "jungle"; stone.rim = 0.3
+					var stone := hewn(Color(0.72, 0.71, 0.68) if look != "jungle" else Color(0.50, 0.52, 0.43))
 					for x: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 						var was := x.mesh.surface_get_material(0) as StandardMaterial3D if x.mesh.get_surface_count() == 1 else null
-						if was == null or was.albedo_texture == null: x.material_override = stone; continue
+						if was == null or was.normal_texture == null: x.material_override = stone; continue
 						if cuts.has(was): x.material_override = cuts[was]; continue
-						var cut: StandardMaterial3D = stone.duplicate(); cuts[was] = cut   # the folds and hems painted on the fighter show as carving
-						cut.normal_enabled = true; cut.normal_texture = was.normal_texture; cut.normal_scale = 1.6; x.material_override = cut
+						var cut: ShaderMaterial = stone.duplicate(); cuts[was] = cut   # the folds and hems painted on the fighter show as carving
+						cut.set_shader_parameter("folds", was.normal_texture); cut.set_shader_parameter("much", 1.6); x.material_override = cut
 					add_child(s); s.add_to_group("still")
 				"h", "H":
 					var n := Node3D.new(); n.position = p; add_child(n)

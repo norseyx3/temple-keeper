@@ -155,6 +155,15 @@ func _ready() -> void:
 					if ii == int(a[4] if a.size() > 4 else "0"): Input.action_release(a[2])
 					var i6 := get_viewport().get_texture().get_image(); i6.convert(Image.FORMAT_RGB8); i6.resize(640, 360, Image.INTERPOLATE_BILINEAR); s6.blit_rect(i6, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
 				s6.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"carved":   # carved:map : the first three stone gods in its walls, and its altar's fire
+				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var mv: Match = main.m; main.player.visible = false; main.hud.visible = false; var cv := Camera3D.new(); mv.add_child(cv); cv.fov = 60.0; cv.make_current(); var sv := Image.create(2560, 720, false, Image.FORMAT_RGB8); var nv := 0
+				for o in mv.fighters: for b in o.get_children(): if b is Brain: b.free()
+				for g in mv.arena.niches.slice(0, 3) + [null]:
+					var at_: Vector3 = g[0] + Vector3.UP * 1.0 if g else mv.altar_at() + Vector3.UP; var way: Vector3 = g[1] if g else Vector3.BACK
+					cv.look_at_from_position(Vector3(0, 1.7 if g else mv.altar_at().y + 1.8, 0) + Vector3(at_.x, 0, at_.z) + (way + way.cross(Vector3.UP) * 0.45) * (8.0 if g else 4.0), at_); await wait(4)
+					if g == null: mv.arena.light(mv.point, 1, true); await run(0.4, "")
+					var iv := get_viewport().get_texture().get_image(); iv.convert(Image.FORMAT_RGB8); iv.resize(1280, 720); sv.blit_rect(iv, Rect2i(320, 0, 640, 720), Vector2i(nv * 640, 0)); nv += 1
+				sv.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
 			"look":   # look:map:column:row:up:column:row:up ... : a map from one place to another, by its squares. More sixes make more pictures
 				Settings.mode = Maps.ALL[a[1]].mode; main.force_map = a[1]; main.begin("zeus"); await run(0.5, ""); var ml: Match = main.m; main.player.visible = false; main.hud.visible = false; var cl := Camera3D.new(); ml.add_child(cl); cl.fov = 72.0; cl.make_current()
 				for o in ml.fighters: for b in o.get_children(): if b is Brain: b.free()
