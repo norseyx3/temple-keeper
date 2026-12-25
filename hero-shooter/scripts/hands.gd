@@ -98,7 +98,7 @@ var held: Node3D                 # what the shots come from, and its far end in 
 var end := Vector3.ZERO
 var away: Projectile             # a weapon that was thrown and is on its way back
 const PALE := ["chang_e"]
-const SLEEVED := ["chang_e", "pythia"]   # wide sleeves are pushed up a little, so there is a hand to see
+const SLEEVED := ["chang_e", "pythia", "charon"]   # wide sleeves are pushed up a little, so there is a hand to see
 const THROWN := ["zeus", "hyacinthus", "patroclus"]   # these throw what they hold, and a new one forms in the hand
 var thrown := 1.0
 
@@ -146,7 +146,8 @@ func build(who: Fighter) -> void:
 			var to := Node3D.new(); add_child(to); var scale_ := a.transform.basis.get_scale(); to.scale = scale_
 			for x: MeshInstance3D in a.find_children("*", "MeshInstance3D", false, false):
 				if x == fist or ["knife", "shield", "disc"].any(func(w): return String(x.name).begins_with(w)): continue
-				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y + (fist.get_aabb().size.y * 1.5 if f.d.model in SLEEVED and String(x.name).begins_with("sleeve") else 0.0), -mid.z); x.scale.y = 1.7
+				a.remove_child(x); to.add_child(x); x.position = Vector3(-mid.x, -0.7 * wrist - mid.y + (fist.get_aabb().size.y * (1.5 if f.d.model != "charon" else 0.9) if f.d.model in SLEEVED and String(x.name).begins_with("sleeve") else 0.0), -mid.z); x.scale.y = 1.7
+				if f.d.model == "charon" and String(x.name).begins_with("sleeve"): x.scale.x = 1.22; x.scale.z = 1.22; x.position.x *= 1.22; x.position.z *= 1.22   # clear of the bare arm inside it
 			var parts := to.find_children("*", "MeshInstance3D", false, false); var low := INF; var high := -INF; var long := 0.1
 			for x: MeshInstance3D in parts: low = minf(low, x.get_aabb().position.y); high = maxf(high, x.get_aabb().end.y)
 			for x: MeshInstance3D in parts: x.mesh = _drawn_out(x.mesh, lerpf(low, high, 0.72)); long = maxf(long, x.position.y + x.get_aabb().end.y * 1.7)
@@ -190,7 +191,7 @@ func act(kind: String, long: float, hit_at: float) -> void:
 	move = now; move_t = 0.0; still = 0.0; secs = maxf(long, 0.16); land_at = clampf(hit_at / secs, 0.1, 0.6)
 	body.v[1] -= 0.5 if kind == "attack" else 0.9
 	if bow and now == "loose": bow.loosed()
-	if kind == "attack" and f.d.model in THROWN: thrown = 0.0
+	if kind == "attack" and f.d.model in THROWN or now == "hurl" and f.d.model == "achilles": thrown = 0.0
 
 ## a smooth curve through the keys, with no corners where they meet
 func key(keys: Array, at: float) -> Array:
@@ -281,7 +282,7 @@ func run(dt: float, look: Vector2) -> void:
 	_reach()
 	if held and not bow:
 		if is_instance_valid(away): thrown = 0.0
-		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5): thrown = minf(1.0, thrown + dt * 7.0)
+		elif not (move == "throw" and move_t < 0.5 or move == "fling" and move_t < 0.5 or move == "hurl" and move_t < 0.75): thrown = minf(1.0, thrown + dt * 7.0)
 		held.visible = thrown > 0.02; held.scale = Vector3.ONE * maxf(0.05, thrown)
 	if f.d.model == "ne_zha": _more_arms(dt)
 	position = Vector3(body.x[2] + sway.x[0] * 0.45, body.x[0] - sway.x[1] * 0.4, body.x[1])

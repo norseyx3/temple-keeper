@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.102.0 (2026-12-25 12:59 UTC): From the Inside
+- Pulses can be seen from inside. A healing song, a howl or a ward used to be a dome round your own eyes, which is only a tint; now a wave of light rolls out from you to the very edge of its reach.
+- An enemy's song no longer washes your whole screen red.
+- Achilles hurls the Pelian Spear. It leaves his hand and a new one comes to it; he used to wave his shield while the spear stayed where it was.
+- Charon's hands come out of his sleeves.
+
 ## v0.101.0 (2026-12-25 11:59 UTC): Hand and Thunder
 - Hands move with the ability. Slams, sweeps, lifts and calls used to arrive about a third of a second after the thing they did; now they land together, in first person and nearly so on everyone else.
 - Thor's Thunderclap is thunder: the hammer comes down, the ground splits with light, and lightning falls and runs out to the edge of its reach. It strikes as the hammer lands, a sixth of a second after the press.

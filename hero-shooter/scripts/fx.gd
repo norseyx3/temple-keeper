@@ -253,8 +253,19 @@ static func volume(on: Node3D, f: Fighter, kind: String, r: float, h: float) -> 
 	if off: return
 	sided(on, f, r)
 	if kind != "flat": on.add_child(_solid(f, kind, r, h))
+const RIPPLE := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float left = 1.0; varying float up; varying float turn;
+void vertex(){ up = VERTEX.y + 0.5; turn = atan(VERTEX.x, VERTEX.z); }
+void fragment(){ float crest = 0.72 + 0.16 * sin(turn * 9.0 + left * 7.0) + 0.09 * sin(turn * 23.0 - left * 11.0); float lip = smoothstep(crest - 0.13, crest - 0.07, up) * (1.0 - smoothstep(crest - 0.02, crest, up)); float low = (1.0 - smoothstep(crest - 0.03, crest, up)) * up * 0.45;
+ ALBEDO = mix(col.rgb, vec3(1.0), lip * 0.6); ALPHA = max(low, lip * 0.9) * left; }"   # the front of a pulse, chest high: from inside, a dome cannot be seen, but this is watched as it rolls out
+static func _ripple(f: Fighter, at: Vector3, r: float) -> void:
+	var mi := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 1.0; k.bottom_radius = 1.0; k.height = 1.0; k.radial_segments = 72; k.rings = 1; k.cap_top = false; k.cap_bottom = false
+	mi.mesh = k; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var s := ShaderMaterial.new(); s.shader = _shader("ripple", RIPPLE); s.set_shader_parameter("col", f.d.color.lerp(Look.foe(), 0.6) if is_foe(f) else f.d.color.lerp(Color.WHITE, 0.15)); mi.material_override = s
+	put(f.match_, mi, at + Vector3.UP * 0.8); mi.scale = Vector3(0.8, 0.8, 0.8)
+	var tw := mi.create_tween().set_parallel(); tw.tween_property(mi, "scale", Vector3(r, 2.2, r), 0.65).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_method(func(v): s.set_shader_parameter("left", v), 1.0, 0.0, 0.75).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC); tw.chain().tween_callback(mi.queue_free)
 static func _wave(f: Fighter, at: Vector3, r: float, kind := "dome", h := 0.0) -> void:   # a pulse that swells to exactly the space it reached
 	if off: return
+	var eye := f.get_viewport().get_camera_3d(); if r > 5.6 and eye and eye.global_position.distance_to(at) < r and kind == "dome": _ripple(f, at, r); return   # a dome round your own eyes is only a tint over everything
 	var n := Node3D.new(); put(f.match_, n, at + Vector3.UP * 0.05)
 	volume(n, f, kind, r, h if h > 0.0 else r)
 	n.scale = Vector3(0.12, 1.0 if kind == "low" else 0.12, 0.12)
