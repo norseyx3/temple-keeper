@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.384: Placeholder list (iteration)
+- art/PLACEHOLDERS.md now lists the code-made effects and generated sounds added for the Dungeon Keeper feel (torch flames, Grove trees, Shrine orbs, cracks, dust, chips, room work sounds), with where each lives and what replaces it. docs/AI_DISCLOSURE.md lists them too.
+
 ## v0.4.383: Shrine orbs float (iteration)
 - The orbs on Shrine altars now bob gently and pulse with light, each on its own timer, so the Shrine feels alive. (Claude's placeholder altar: an altar model in art/models/ replaces it.)
 

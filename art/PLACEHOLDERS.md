@@ -20,3 +20,18 @@ Delete or overwrite any of these with your own file of the same name. Then the g
 Still without art: hero and relic cards.
 
 Still shown as code-built shapes (no model yet): all furniture and the pickups. See docs/ART_SPEC.md.
+
+## Code-made effects (no file to replace; tell Claude if you want one changed)
+
+Added for the Dungeon Keeper feel, v0.4.363 to v0.4.383. A model in art/models/ with the furniture's name (olive_tree, altar) replaces the tree and the orb along with their movement.
+
+| Effect | Where it lives | Made |
+|---|---|---|
+| Wall torch flames that lick and flicker | `shaders/flame.gdshader` | v0.4.381 |
+| Swaying Grove tree tops with speckled leaves | `shaders/sway.gdshader` | v0.4.382 |
+| Bobbing, pulsing Shrine orbs | `shaders/orb.gdshader` | v0.4.383 |
+| Cracks on rock as it is dug, gold glints | `shaders/block.gdshader` | v0.4.371, v0.4.373 |
+| Dust in the air, dust puffs, rock chips, claim wash, floating z | `scripts/effects.gd`, `scripts/acolyte.gd`, `scripts/follower.gd` | v0.4.370 to v0.4.380 |
+| Dark edges of the view | `scripts/main.gd` (`_add_edge_shade`) | v0.4.372 |
+
+Generated placeholder sounds (made from tones and noise; a file of the same name in art/sounds/ replaces each, see docs/SOUND_SPEC.md): `step` (v0.4.369), `chant`, `rustle`, `drill`, `thwack` (v0.4.377), and the cave hum (v0.4.363, replaced by `ambient.ogg`).
