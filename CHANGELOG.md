@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.389: Prisoners rattle (iteration)
+- Prisoners now rattle their bars every so often: a quick shake and a quiet clank when the camera is near the Prison, so you remember they're down there.
+
 ## v0.4.388: Stealing looks different (iteration)
 - Stealing Poseidon's floor now looks different from claiming bare dirt: a pale scrubbed wash spreads across the tile instead of the golden one, and little sea-blue motes lift off it as the Acolyte works.
 

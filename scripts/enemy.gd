@@ -37,6 +37,7 @@ var subdued := false        # knocked out, waiting to be carried to a Penitentia
 var captive_left := 0.0
 var carrier: Node3D = null  # the Acolyte carrying it, or the player's hand
 var cell_in_prison := Vector2i(-1, -1)
+var _rattle := 5.0   # seconds to a prisoner's next rattle of the bars
 var convert_left := 0.0
 var _desecrate := 0.0       # v0.4.95: Tide Priests defile a claimed Pilgrim Gate
 var thief := false          # v0.4.69: makes for your Treasury, grabs Offerings and runs home
@@ -464,6 +465,16 @@ func _captive_tick(delta: float) -> void:
 			* game.captive_rate() * (Config.PREACH_MULT if game.preached_to(cell_in_prison) else 1.0)   # neat, walled cells convert faster; Oracles preaching help
 		if convert_left <= 0.0:
 			game.convert_prisoner(self)
+			return
+		_rattle -= delta
+		if _rattle <= 0.0:
+			_rattle = randf_range(7.0, 16.0)
+			Sfx.near("lock", position, -22.0, 6.0)   # rattling the bars (v0.4.389)
+			var x0 := position.x
+			var t := create_tween()
+			for i in 4:
+				t.tween_property(self, "position:x", x0 + (0.05 if i % 2 == 0 else -0.05), 0.05)
+			t.tween_property(self, "position:x", x0, 0.05)
 	elif carrier == null or not is_instance_valid(carrier):
 		carrier = null
 		captive_left -= delta
