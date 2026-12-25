@@ -291,7 +291,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					if not z.inside(t): continue
 					var v: Vector3 = (z.global_position + Vector3.UP * 3.0 - t.center()) * Vector3(1, 0.0 if t.grounded else 1.0, 1)   # whoever is in the air is dragged up or down as well
 					if v.length() > 1.0 and not t.has("invuln"): t.impulse = t.impulse.lerp(v.normalized() * (6.5 if t.max_hp < 450.0 else 4.0), 0.6)
-					t.hurt(7.0 if v.length() > 2.5 else 11.0, f, {"from": z.global_position}), [["ball", 8.5, 3.0], ["block", Vector3(1.1, 1.1, 1.1), Color(0.16, 0.05, 0.1), Vector3(0, 3.0, 0)], ["vapour", 8.0, Color(0.6, 0.2, 0.15), 6.0]])
+					t.hurt(7.0 if v.length() > 2.5 else 11.0, f, {"from": z.global_position}), [["ball", 8.5, 3.0], ["chaos", 2.6, 3.4], ["vapour", 8.0, Color(0.6, 0.2, 0.15), 6.0]])
 		# ---- Ra
 		["ra", "alt"]:
 			Fx.wedge(f, 11.0, 45.0); Sfx.at(m, "chime", here, 3, 0.7)

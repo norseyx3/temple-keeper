@@ -78,7 +78,7 @@ func _ready() -> void:
 				for o in ms.foes(0) if a.size() <= 5 else ms.friends(0): if o != ms.me and o.hero == a[2]: by = o
 				if by.hero != a[2]: ms.swap(by, a[2])
 				ms.me.global_position = ms.arena.floor_at(Vector3(-1.5, 3, 11)) + Vector3.UP * 0.1; main.player.yaw = -0.15; main.player.pitch = 0.0; by.global_position = ms.arena.floor_at(Vector3(3, 3, 0)) + Vector3.UP * 0.1; await run(0.3, "")
-				by.cmd.yaw = 0.8 if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 1.0, 2) if a[3] != "alt" else Vector3(-2, 1.0, 9)
+				by.cmd.yaw = (2.6 if a[3] == "q" else 0.8) if a[3] != "alt" else PI * 1.25; by.cmd.aim_at = Vector3(-1, 1.0, 2) if a[3] != "alt" else Vector3(-2, 1.0, 9)
 				if a[3] == "fire": by.body.pour = 9.0; Fx._jet(by, 8.0); by.get_node("Jet").kept = 9.0
 				else: print("cast ", a[2], " ", Kits.cast(by, a[3])); if a[3] == "q": ms.on_ult(by)
 				await run(float(a[4]), ""); await wait(2)

@@ -53,13 +53,13 @@ static func thing(what: String, high: float, size := 1.0) -> Node3D:   # a drawn
 	return n
 
 static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by name so guests can build them too
-	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing", "lava", "blaze"]: return Node3D.new()
+	if not l[0] in ["disc", "drop", "cloud", "vapour", "flowers", "thorns", "block", "web", "thing", "lava", "blaze", "chaos"]: return Node3D.new()
 	return Fx.new().callv(l[0], l.slice(1))
 
 ## Everything a fight may show, drawn once too small to see while the match opens. Otherwise the first use of each would make the picture stutter.
 static func warm(f: Fighter, cam: Camera3D) -> void:
 	if off: return
-	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008; Art.find("models", "achilles")   # his shade stands behind Patroclus
+	var n := Node3D.new(); cam.add_child(n); n.position.z = -1.0; n.scale = Vector3.ONE * 0.0008; Art.find("models", "achilles"); Art.find("models", "medusa")   # his shade stands behind Patroclus, and her head looks out over her
 	for look in Art.SHOTS: n.add_child(shot(look))
 	for k in ["owl", "owl_wing", "scarab", "scarab_wing", "hound", "hound_body", "hound_head", "hound_leg", "shard", "briar", "shade", "handmaid"]:
 		var x := Art.prop(k); if x: n.add_child(x)
@@ -71,6 +71,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
 	var dn := MeshInstance3D.new(); dn.mesh = QuadMesh.new(); var dm := ShaderMaterial.new(); dm.shader = _shader("dawn", DAWN); dn.material_override = dm; n.add_child(dn)
+	n.add_child(chaos(1.0, 0.0))
 	for k: String in Regalia.CODES: var rg := MeshInstance3D.new(); rg.mesh = QuadMesh.new(); var rm := ShaderMaterial.new(); rm.shader = _shader(k, Regalia.CODES[k]); rg.material_override = rm; n.add_child(rg)
 	n.add_child(Jet.cone(Color.WHITE, Color.WHITE, 0.1, 1.0, 0.0)); var nt := MeshInstance3D.new(); nt.mesh = QuadMesh.new(); var nm := ShaderMaterial.new(); nm.shader = _shader("night", NIGHT); nt.material_override = nm; n.add_child(nt)
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
@@ -657,7 +658,7 @@ static func _unleash(f: Fighter, secs := 0.0) -> void:   # the moment of an ulti
 	elif secs > 0.0:   # my own: only what would reach into my sight
 		var worn := Regalia.on(f, secs)
 		if worn: worn.mine = true; f.add_child(worn)
-	if mine: return   # your own sign is shown on the screen instead
+	if mine or f.hero == "medusa": return   # your own sign is shown on the screen instead
 	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.5; cy.bottom_radius = 1.5; cy.height = 26.0; cy.radial_segments = 28; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
 	var pm := ShaderMaterial.new(); pm.shader = _shader("shaft", SHAFT); pm.set_shader_parameter("col", c.lerp(Look.foe(), 0.55) if foe else c)
 	p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, p, at + Vector3.UP * 13.0); p.scale = Vector3(0.1, 1, 0.1)
@@ -758,6 +759,36 @@ void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float a = atan(p.
 	float longs = 0.98 - ray(a, 16.0, TIME * 0.05) * 0.55; float shorts = 0.78 - ray(a, 16.0, 0.5 - TIME * 0.08) * 0.36;
 	float body = 1.0 - smoothstep(0.42 - e, 0.42, d); float heart = 1.0 - smoothstep(0.33 - e, 0.33, d); float rays = max(1.0 - smoothstep(longs - e, longs, d), 1.0 - smoothstep(shorts - e, shorts, d)) * smoothstep(0.46 - e, 0.46, d);
 	vec3 c = mix(vec3(1.0, 0.66, 0.20), vec3(1.0, 0.82, 0.36), body); c = mix(c, vec3(1.0, 0.96, 0.78), heart); ALBEDO = c; ALPHA = max(rays * 0.75 * (1.15 - d), body * 0.95) * left; }"
+const CHAOS := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float open = 1.0;
+void vertex(){ vec3 at = MODEL_MATRIX[3].xyz; vec3 to = normalize(CAMERA_POSITION_WORLD - at); vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to)); vec3 up = cross(to, right); float s = length(MODEL_MATRIX[1].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + (right * VERTEX.x + up * VERTEX.y) * s, 1.0); }
+void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float a = atan(p.y, p.x); float e = max(fwidth(d), 0.004) * 1.5;
+	float turn = a + 2.6 / (d + 0.25) + TIME * 3.2; float arm = abs(fract(turn * 5.0 / 6.28318) - 0.5) * 2.0; float wide = mix(0.62, 0.02, smoothstep(0.36, 1.0, d)); float q = max(fwidth(arm), 0.01);
+	if (q > 0.5) q = 0.03; float on = smoothstep(1.0 - wide - q, 1.0 - wide, arm) * (1.0 - smoothstep(0.9, 1.0, d)); float hot = smoothstep(1.0 - wide * 0.4 - q, 1.0 - wide * 0.4, arm);   // arms of sand drawn into it
+	float hole = 1.0 - smoothstep(0.34 - e, 0.34, d); float rim = (1.0 - smoothstep(0.40 - e, 0.40, d)) * (1.0 - hole);
+	vec3 c = mix(vec3(0.62, 0.16, 0.08), vec3(0.98, 0.62, 0.26), hot); c = mix(c, vec3(1.0, 0.90, 0.62), rim); c = mix(c, vec3(0.05, 0.015, 0.04), hole); ALBEDO = c; ALPHA = max(max(on * 0.9, rim), hole * 0.97) * open; }"
+static func chaos(r: float, high: float) -> Node3D:   # the dark thing in the middle of Set's storm, which everything falls towards
+	var n := Node3D.new(); if off: return n
+	var x := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * 2.0; x.mesh = q; x.extra_cull_margin = r; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var m := ShaderMaterial.new(); m.shader = _shader("chaos", CHAOS); x.material_override = m
+	n.add_child(x); x.position.y = high; x.scale = Vector3.ONE * 0.05; x.ready.connect(func(): x.create_tween().tween_property(x, "scale", Vector3.ONE * r, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)); return n
+static func _gorgon(f: Fighter, reach: float) -> void:   # a face as tall as a house looks out over her, and light falls from its eyes. She herself sees only the light
+	if off: return
+	var m := f.match_; var own := f == m.me; var n := Node3D.new(); put(m, n, f.global_position); n.rotation.y = f.cmd.yaw
+	var eyes := Vector3(0, f.d.h * 0.8, -0.6) if own else Vector3(0, 4.12, -0.3)
+	if not own:
+		var x := Art.model("medusa"); n.add_child(x)
+		var head: Node3D = x.find_child("head", true, false); var size: float = 7.5 * f.d.h / 2.0 / (float(Heroes.DATA.medusa.top) / 16.0); var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false); if ap: ap.stop()
+		for y: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false):
+			y.visible = head.is_ancestor_of(y); y.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if y.visible: for s in y.mesh.get_surface_count(): Art.dress(y.mesh.surface_get_material(s))
+		x.scale = Vector3.ONE * size; var low: Vector3 = (x.global_transform.affine_inverse() * head.global_position) * size; var pivot := Node3D.new(); n.add_child(pivot); x.reparent(pivot, false); x.position = -low; pivot.position = Vector3(0, 3.5, 0.9); pivot.scale = Vector3.ONE * 0.05; pivot.rotation.x = -0.12
+		var tw := pivot.create_tween(); tw.tween_property(pivot, "scale", Vector3.ONE, 0.32).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_interval(1.2); tw.tween_property(pivot, "scale", Vector3.ONE * 0.02, 0.3).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+		for s in [-1, 1]: var g := Effect.one("fx_glow", Vector2.ONE * 0.6, Color(0.6, 1.0, 0.35)); n.add_child(g); g.position = eyes + Vector3(0.34 * s, 0, 0); g.scale = Vector3.ONE * 0.05; var gw := g.create_tween(); gw.tween_interval(0.12); gw.tween_property(g, "scale", Vector3.ONE, 0.15); gw.tween_interval(1.1); gw.tween_property(g, "scale", Vector3.ONE * 0.02, 0.15)
+	for i in 14:   # the look itself: narrow shafts across the cone it turns to stone
+		var a := TAU * i / 14.0; var w := deg_to_rad(12.0 + 40.0 * absf(sin(i * 2.4))); var way := Vector3(sin(w) * cos(a), sin(w) * sin(a) * 0.45 - (0.0 if own else 0.24), -cos(w)).normalized()
+		_beam(m, n.to_global(eyes + Vector3((0.34 if not own else 0.25) * (1 if i % 2 else -1), 0, 0)), n.to_global(eyes + way * reach), Color(0.66, 1.0, 0.55), 0.07, 0.55)
+	var end := n.create_tween(); end.tween_interval(2.3); end.tween_callback(n.queue_free)
 static func _sunrise(f: Fighter, r: float) -> void:   # the first morning: a sun comes up out of the ground and stands a while. Khepri sees it rise ahead, everyone else over him
 	if off: return
 	var m := f.match_; var high := 7.0 if f == m.me else 4.4; r *= 1.0 if f == m.me else 0.72; var at := f.global_position + (f.facing() * 15.0 if f == m.me else -f.facing() * 1.5)
@@ -822,6 +853,8 @@ static func spring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("spring", [m, at, r, c]): _spring(m, at, r, c)
 static func moonrise(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("moonrise", [m, at, r, c]): _moonrise(m, at, r, c)
+static func gorgon(f: Fighter, reach: float) -> void:
+	if Net.tell("gorgon", [f, reach]): _gorgon(f, reach)
 static func sunrise(f: Fighter, r: float) -> void:
 	if Net.tell("sunrise", [f, r]): _sunrise(f, r)
 static func moonbeam(m: Node3D, at: Vector3, c: Color) -> void:

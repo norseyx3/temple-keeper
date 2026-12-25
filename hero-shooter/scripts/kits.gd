@@ -375,11 +375,11 @@ static func cast(f: Fighter, slot: String) -> bool:
 			m.add_child(n); n.setup(f, ground(f, 9.0)); m.things.append(n); Net.track(n, "nest", [f, n.position])
 			Sfx.at(m, "slither", f.global_position, 0, 1.3)
 		["medusa", "q"]:
-			Fx.wedge(f, 18.0, 60.0); Sfx.at(m, "gaze", f.global_position, 5, 0.7)
+			Fx.wedge(f, 18.0, 60.0); Fx.gorgon(f, 18.0); Sfx.at(m, "gaze", f.global_position, 5, 0.7)
 			for t in m.foes(f.team):
 				var v: Vector3 = t.center() - f.head_pos()
 				if v.length() > 18.0 or (f.cmd.aim_at - f.head_pos()).normalized().dot(v.normalized()) < 0.5 or not m.sees(f.head_pos(), t.head_pos()): continue
-				if t.facing().dot((-v).normalized()) > 0.1: t.give("stone", 2.9); t.hurt(90.0, f)
+				if t.facing().dot((-v).normalized()) > 0.1: t.give("stone", 2.9); t.hurt(90.0, f); Fx.burst(m, t.center(), Color(0.72, 0.72, 0.68), 22, 3.5, 0.2)
 				else: t.give("slow", 3.0, 0.5); t.hurt(45.0, f)
 		# ---- Thelxi
 		["siren", "alt"]:

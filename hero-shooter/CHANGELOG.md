@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.86.0 (2026-12-25 05:00 UTC): The Gorgon and the Black Sun
+- Medusa's Petrify: a gorgon's head as tall as a house opens over her and light falls from its eyes. Whoever is caught sheds chips of stone. Medusa herself sees only the light, so nothing blocks her view.
+- Set's Chaos: a black sun hangs in the middle of the storm, with arms of sand spiralling into it. It used to be a plain dark cube.
+
 ## v0.85.0 (2026-12-25 04:51 UTC): Dressed for It
 - Thirteen more ultimates dress their fighter for as long as they last. The golden shade of Achilles stands behind Patroclus, Ne Zha grows two more heads and four more arms of light, bats circle Camazotz, spears fan out behind Freya, a rainbow rises behind Heimdall, and lightning crawls round Thor. Polyphemus, Set, Ra, Sun Wukong, Pythia, Thelxi and Arachne have their own as well.
 - Ten new ability gestures, seen from outside and in first person. Poseidon casts and reels in, Polyphemus heaves with both arms, Heimdall blows his horn, Camazotz pounces and shrieks, Medusa glares, Thelxi blows a kiss, Patroclus shoves with the shield, and Thor hurls the hammer. Fifteen other abilities got a gesture that fits them better.
