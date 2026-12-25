@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.99.0"
+const VERSION := "0.100.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -174,7 +174,7 @@ func show_hero() -> void:
 	var d: Dictionary = Heroes.DATA[pick]
 	for b in page.find_child("Row", true, false).find_children("*", "Button", true, false): Look.style(b, b.name == pick)
 	if stage: stage.queue_free()
-	stage = vista.fighter(pick, Vector3(-2.75, 0, 1.6)) if is_instance_valid(vista) else null
+	stage = vista.shown(pick) if is_instance_valid(vista) else null
 	turn = PI + 0.35
 	if stage: _show_off(stage.find_child("AnimationPlayer", true, false))
 	var w := page.find_child("Words", true, false)

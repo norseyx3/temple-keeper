@@ -17,9 +17,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	var was: String = Arena.look; Arena.look = "olympus"; Arena.heavens(world, "dusk"); Arena.beyond(world, "olympus", 24.0, 24.0, 4, 0.42)
+	for x: Node in world.get_children(): if x is Node3D and x.position.z < 0.0 and x.position.length() < 90.0 and absf(x.position.x) < 40.0 and x.find_child("roof*", true, false): x.queue_free()   # made for the horizon, and too plain this near
+	_temple(Vector3(3.4, -1.3, -26.0))
 	for s in [[11.0, -0.9], [10.2, -0.6], [9.4, -0.3]]: _disc(s[0], s[1])
 	for i in 7:
-		var a := PI + (i - 3) * 0.42; var p := Vector3(sin(a) * 8.2, 0, cos(a) * 8.2)
+		var a := PI + (i - 3) * 0.42; var p := Vector3(sin(a), 0, cos(a)) * (8.2 if absi(i - 3) < 3 else 10.5)
 		if i != 3: _column(p, 4.3 if i != 1 else 1.7)
 	Arena.put(world, "altar", Vector3(0.4, 0, -5.4), 0.0, 1.25)
 	var f := Fx.fire(); Fx.fire_col(f, Color(1, 0.66, 0.3)); f.position = Vector3(0.4, 1.55, -5.4); world.add_child(f)
@@ -31,6 +33,28 @@ func _ready() -> void:
 
 func _disc(r: float, y: float) -> void:
 	var c := MeshInstance3D.new(); c.mesh = Round.turned([[0.0, 0.0], [r - 0.2, 0.0], [r, 0.08], [r, 0.22], [r - 0.08, 0.3], [0.0, 0.3]], 72); c.position.y = y; c.material_override = Surface.mat("marble_floor", Color(0.86, 0.84, 0.86)); world.add_child(c)
+
+func _temple(at: Vector3) -> void:   # six columns and a gable, with a lamp burning behind them
+	var n := Node3D.new(); n.position = at; world.add_child(n); var stone := Surface.mat("marble_plain", Color(0.93, 0.90, 0.88)); var wall := Surface.mat("marble_wall", Color(0.80, 0.72, 0.74)); var tile := Surface.mat("roof_tile", Color(2.3, 0.98, 0.62)); var gold := Surface.mat("gold")
+	var add := func(mesh: Mesh, m: Material, p: Vector3) -> void: var c := MeshInstance3D.new(); c.mesh = mesh; c.material_override = m; c.position = p; n.add_child(c)
+	for i in 3: add.call(Round.box(Vector3(19.4 - i * 1.1, 0.42, 11.4 - i * 1.1)), stone, Vector3(0, 0.21 + i * 0.42, -4.0))
+	for i in 6:
+		var x := -7.5 + i * 3.0
+		for z: float in [0.0, -8.0]:
+			add.call(Round.turned([[0.86, 0.0], [0.92, 0.1], [0.84, 0.24], [0.70, 0.32], [0.72, 0.42]]), stone, Vector3(x, 1.26, z)); add.call(Round.pillar(5.4, 0.70, 0.58, 16), stone, Vector3(x, 1.6, z))
+			add.call(Round.turned([[0.58, 0.0], [0.66, 0.08], [0.60, 0.17], [0.78, 0.33], [0.94, 0.42]]), stone, Vector3(x, 6.95, z)); add.call(Round.box(Vector3(2.0, 0.34, 2.0)), stone, Vector3(x, 7.5, z))
+	for s: float in [-1.0, 1.0]: add.call(Round.box(Vector3(5.6, 6.4, 0.5)), wall, Vector3(s * 4.6, 4.4, -2.6)); add.call(Round.box(Vector3(0.5, 6.4, 5.4)), wall, Vector3(s * 7.2, 4.4, -5.2))
+	add.call(Round.box(Vector3(3.8, 1.5, 0.5)), wall, Vector3(0, 6.9, -2.6)); add.call(Round.box(Vector3(14.0, 6.4, 0.5)), wall, Vector3(0, 4.4, -7.4))
+	add.call(Round.box(Vector3(17.6, 0.8, 10.0)), stone, Vector3(0, 8.05, -4.0)); add.call(Round.box(Vector3(17.2, 0.75, 9.6)), Surface.mat("marble_plain", Color(0.52, 0.56, 0.78)), Vector3(0, 8.8, -4.0)); add.call(Round.box(Vector3(18.4, 0.36, 10.8)), stone, Vector3(0, 9.32, -4.0))
+	for i in 12: add.call(Round.box(Vector3(0.72, 0.62, 0.2)), stone, Vector3(-7.7 + i * 1.4, 8.8, 0.85))
+	var face := SurfaceTool.new(); face.begin(Mesh.PRIMITIVE_TRIANGLES); face.set_normal(Vector3.BACK); for v in [Vector3(-8.7, 0, 0), Vector3(0, 2.9, 0), Vector3(8.7, 0, 0)]: face.set_uv(Vector2(v.x, v.y)); face.add_vertex(v)
+	add.call(face.commit(), Surface.mat("marble_plain", Color(0.62, 0.62, 0.80)), Vector3(0, 9.5, 0.7))
+	var sun := MeshInstance3D.new(); sun.mesh = Round.turned([[0.0, 0.0], [0.8, 0.0], [0.86, 0.08], [0.7, 0.2], [0.5, 0.16], [0.42, 0.26], [0.0, 0.32]], 40); sun.material_override = gold; sun.rotation.x = PI * 0.5; sun.position = Vector3(0, 10.55, 0.72); n.add_child(sun)
+	for s: float in [-1.0, 1.0]:   # the two slopes, each with its marble edge
+		var up := atan2(3.1, 9.4); var long := 9.9
+		for k: Array in [[Vector3(long, 0.28, 11.2), tile, -4.0, 0.30], [Vector3(long, 0.5, 0.45), stone, 1.42, 0.18]]:
+			var c := MeshInstance3D.new(); c.mesh = Round.box(k[0]); c.material_override = k[1]; c.rotation.z = -s * up; c.position = Vector3(s * 4.7, 9.55 + 1.55 + k[3], k[2]); n.add_child(c)
+	var glow := OmniLight3D.new(); glow.position = Vector3(0, 4.0, -4.6); glow.omni_range = 9.0; glow.light_energy = 2.4; glow.light_color = Color(1, 0.62, 0.32); n.add_child(glow)
 
 func _column(p: Vector3, tall: float) -> void:
 	var m := Surface.mat("marble_plain")
@@ -46,7 +70,15 @@ func fighter(hero: String, at: Vector3, yaw := PI) -> Node3D:
 	x.scale = Vector3.ONE * d.h / (d.top / 16.0); x.position = at; x.rotation.y = yaw; cast.add_child(x); Sway.wear(x); Stance.take(x, hero)
 	return x
 
-func empty() -> void: for c in cast.get_children(): c.queue_free()
+func plinth(at: Vector3) -> void:
+	var b := MeshInstance3D.new(); b.name = "Plinth"; b.mesh = Round.turned([[0.0, 0.0], [1.08, 0.0], [1.12, 0.05], [1.0, 0.11], [1.0, 0.17], [1.08, 0.22], [1.02, 0.25], [0.0, 0.25]], 48); b.material_override = Surface.mat("marble_plain"); b.position = at; cast.add_child(b)
+
+func shown(hero: String) -> Node3D:   # the one being chosen: on a plinth, clear of the portraits below
+	var at := Vector3(-3.25, 0, 0.3)
+	if not cast.has_node("Plinth"): plinth(at)
+	return fighter(hero, at + Vector3.UP * 0.25)
+
+func empty() -> void: for c in cast.get_children(): cast.remove_child(c); c.queue_free()
 
 func line_up() -> void:   # the title: five together
 	empty(); home = Vector3(0, 1.75, 7.4); look = Vector3(0, 1.45, 0)
