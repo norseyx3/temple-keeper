@@ -69,6 +69,8 @@ func setup(model: String, height: float, top: float) -> void:
 	root.scale = Vector3.ONE * (height / maxf(top, 0.1))
 	ap = root.find_child("AnimationPlayer", true, false)
 	_build_tree()
+	if not Fx.off: charge = Charge.make(root, edges + shades, 0.02, 0.022); add_child(charge)
+var charge: Charge
 
 ## A fighter is about fifty pieces of many materials. Shadow and outline need no materials, so they use one piece for each part that moves: far fewer to draw.
 func _hulls(model: String) -> void:
@@ -295,6 +297,7 @@ func _process(dt: float) -> void:
 	if dead and falling and visible and is_instance_valid(who): falling.run(dt); return
 	if dead or Fx.off or who == null or not is_instance_valid(who): return
 	if thins: _give_way(dt)
+	if charge: charge.run(dt, who.has("fury"))
 	if who.has("stone") or who.has("stun"): return   # held exactly as they were
 	var f := who; var soft := func(rate: float) -> float: return 1.0 - exp(-dt * rate)
 	rotation.y = lerp_angle(rotation.y, f.cmd.yaw, soft.call(22.0))

@@ -525,7 +525,7 @@ func _cries() -> void:   # an ultimate is announced: your own large in the middl
 	var left: float = f.vars.get("ult_t", 0.0)
 	if left <= 0.05 or not f.alive: ult_most = 0.0; return
 	ult_most = maxf(ult_most, left)
-	var e: Color = f.d.color; var k := 0.42 + 0.06 * sin(t * 5.0)   # a glow at the edges of the view for as long as it runs
+	var e: Color = f.d.color if absf(wrapf(f.d.color.h + 0.02, -0.5, 0.5)) > 0.055 or f.d.color.s < 0.35 else Color(1.0, 0.76, 0.28); var k := 0.42 + 0.06 * sin(t * 5.0)   # a glow at the edges of the view for as long as it runs; never red, which means being hurt
 	_rim(Color(e, k), true)
 	if ult_most > 1.5:
 		var o := Vector2(size.x * 0.5, size.y - 74); draw_circle(o, 38, Color(0.08, 0.09, 0.14, 0.9)); draw_arc(o, 36, -PI * 0.5, -PI * 0.5 + TAU * left / ult_most, 48, e.lightened(0.3), 8); txt(o + Vector2(0, 9), str(ceili(left)), 28, Look.CREAM, 1)

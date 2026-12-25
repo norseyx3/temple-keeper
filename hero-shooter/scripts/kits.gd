@@ -519,7 +519,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 				for t in m.foes(f.team):
 					if z.inside(t): t.hurt(60.0, f, {"from": at}); t.give("root", 1.7), [["low", 4.0, 1.1], ["thorns", 4.0]])
 		["persephone", "q"]:
-			Fx.petals(m, f.center(), f.d.color, 90, 9.0); Fx.wave(f, f.global_position, 20.0); Fx.meadow(m, f.global_position, 20.0, f.d.color); Sfx.at(m, "spring", f.global_position, 5)
+			Fx.petals(m, f.center(), f.d.color, 90, 9.0); Fx.wave(f, f.global_position, 20.0); Fx.meadow(m, f.global_position, 20.0, f.d.color); Fx.spring(m, f.footing, 20.0, f.d.color); Sfx.at(m, "spring", f.global_position, 5)
 			for t: Fighter in m.fighters:
 				if t.team != f.team: continue
 				if t.alive:

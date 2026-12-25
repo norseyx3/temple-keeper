@@ -1,5 +1,12 @@
 # Agon changelog
 
+## v0.66.0 (2026-12-25 00:44 UTC): Rivers and Moons
+- Charon's Last Crossing is a river now: green water runs with him, as wide as it sweeps foes away, with foaming banks, and sinks into the ground behind him.
+- Chang'e's Alone on the Moon raises a full moon over the battlefield, and a shaft of moonlight stands wherever a crescent comes down.
+- Persephone's Return of Spring turns the ground green for 20 metres around her, with bigger flowers.
+- Whoever hits harder for a while has golden fire along their weapon, seen by them and by everyone else.
+- The edge of the view during Achilles' ultimate is gold. It was red, which reads as being hurt.
+
 ## v0.65.0 (2026-12-25 00:29 UTC): Lighter Stones
 - The Black Road has about a fifth less to draw in the great hall, with no change you can see. Rounded blocks and merged carvings carry less hidden detail, which helps every map.
 - The ability card (F1) lists the movement tricks on lines of their own. The long line ran out of the card before.

@@ -186,7 +186,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "chime", here, 0, 1.2)
 		["chang_e", "q"]:
 			f.velocity = Vector3.UP * 12.0; f.grounded = false; f.give("invuln", 1.3); f.give("float", 2.6); f.vars.ult_t = 2.0; f.vars["rain"] = [0.75, 0]
-			Fx.ring(m, here, 6.0, f.d.color); Sfx.at(m, "song", here, 4, 1.4)
+			Fx.ring(m, here, 6.0, f.d.color); Fx.moonrise(m, here + (look * Vector3(1, 0, 1)).normalized() * 24.0 + Vector3.UP * 10.5, 4.6, f.d.color); Sfx.at(m, "song", here, 4, 1.4)
 		# ---- Hou Yi
 		["hou_yi", "alt"]:
 			f.ward = maxf(f.ward, 90.0); var her := lover(f)
@@ -423,7 +423,7 @@ static func cast(f: Fighter, slot: String) -> bool:
 					if t.team == f.team: t.heal(11.0, f)
 					else: t.give("slow", 0.4, 0.3), [["low", 4.8, 2.4], ["vapour", 4.8, Color(0.6, 0.85, 0.85), 2.0], ["vapour", 3.2, Color(0.82, 0.97, 0.95), 0.1]])
 		["charon", "q"]:
-			f.vars.ult_t = 3.0; f.vars["passed"] = []; f.give("haste", 3.0, 0.75); f.give("guard", 3.0, 0.5); f.drop("root"); f.drop("slow"); Fx.trail(f, 3.0, f.d.color); Sfx.at(m, "wave", here, 5, 0.6)
+			f.vars.ult_t = 3.0; f.vars["passed"] = []; f.give("haste", 3.0, 0.75); f.give("guard", 3.0, 0.5); f.drop("root"); f.drop("slow"); Fx.trail(f, 3.0, f.d.color); Fx.river(f, 3.0); Sfx.at(m, "wave", here, 5, 0.6)
 	return true
 
 static func _friend(f: Fighter, reach: float, least: float) -> Fighter:   # the friend under the crosshair, else whoever is worst off
@@ -479,7 +479,7 @@ static func tick(f: Fighter, dt: float) -> void:
 						for k in 3 if i % 3 == 0 else 0:
 							for j in 3:
 								var d := f.aim_dir().rotated(Vector3.UP, deg_to_rad((j - 1) * 7.0 + (i / 3.0 - 1.0) * 3.0)).rotated(f.right(), deg_to_rad((k - 1) * 4.0))
-								if k == 0: Projectile.launch(f, f.muzzle(), d, {"dmg": 62.0, "speed": 68.2, "rad": 0.4, "look": "moon", "spin": 14.0, "life": 0.58, "pierce": false, "on_land": func(at): petal(f, at), "on_end": func(at): petal(f, at)})
+								if k == 0: Projectile.launch(f, f.muzzle(), d, {"dmg": 62.0, "speed": 68.2, "rad": 0.4, "look": "moon", "spin": 14.0, "life": 0.58, "pierce": false, "on_land": func(at): petal(f, at); Fx.moonbeam(m, floor_(m, at), f.d.color), "on_end": func(at): petal(f, at); Fx.moonbeam(m, floor_(m, at), f.d.color)})
 						if i % 3 == 0: Sfx.at(m, "discus", f.global_position, 0, 1.4)
 						if i >= 6: v.erase("rain")
 					else:

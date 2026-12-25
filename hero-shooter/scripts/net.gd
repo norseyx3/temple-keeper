@@ -6,7 +6,7 @@ extends Node
 const PORT := 24545
 const FIND := 24546                    # hosts call out on this port so friends on the same network see them
 const STATUS := ["stun", "sleep", "stone", "charm", "lure", "root", "slow", "ink", "wither", "rot", "hidden", "immortal", "invuln", "hunt", "sun", "fury", "haste", "guard", "aboard", "bond", "float", "watch"]
-const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "mend", "boom", "beam", "zap", "strike", "slash", "trail", "escort", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow", "splat"]
+const SHOWS := ["wave", "bubble", "wedge", "ring", "quake", "burst", "spark", "petals", "heal", "mend", "boom", "beam", "zap", "strike", "slash", "trail", "escort", "cone", "shield", "text", "stream", "unleash", "geysers", "meadow", "splat", "river", "spring", "moonrise", "moonbeam"]
 const BUTTONS := ["jump", "fire", "alt", "shift", "e", "q", "reload", "melee", "slide"]
 const DELAY := 5.0                     # ticks that other fighters are shown late, so they move smoothly
 enum {OFF, HOST, GUEST}

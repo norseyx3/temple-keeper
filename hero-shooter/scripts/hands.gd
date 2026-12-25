@@ -145,6 +145,7 @@ func build(who: Fighter) -> void:
 	bow = null
 	if BowView.fits(arm.get("l")): bow = BowView.new(); add_child(bow); bow.setup(self)
 	_find_tip()
+	charge = Charge.make(self, [], 0.006, 0.008); add_child(charge)
 	src.queue_free()
 	f.body.acted.connect(act)
 	raise()
@@ -191,8 +192,10 @@ func _slope(d0: float, t0: float, d1: float, t1: float) -> float:   # flat at a 
 	var a := d0 / maxf(t0, 0.001); var b := d1 / maxf(t1, 0.001)
 	return signf(a) * minf(absf(a + b) * 0.5, 3.0 * minf(absf(a), absf(b)))
 
+var charge: Charge
 func run(dt: float, look: Vector2) -> void:
 	t += dt; still += dt
+	if is_instance_valid(charge): charge.run(dt, f.has("fury"))
 	# --- the mouse: hands trail behind the view and catch up
 	var turn := Vector2(wrapf(look.x - old_look.x, -PI, PI), look.y - old_look.y) / maxf(dt, 0.001); old_look = look
 	sway.goal[0] = clampf(turn.x * 0.022, -0.11, 0.11); sway.goal[1] = clampf(turn.y * 0.02, -0.09, 0.09)

@@ -703,11 +703,48 @@ static func _meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # flo
 		var a := i * 2.4; var d := r * sqrt((i + 0.5) / 80.0) * 0.95; var fl := Node3D.new(); fl.position = Vector3(cos(a) * d, 0.03, sin(a) * d); fl.rotation.y = a; n.add_child(fl)
 		var hit := (m as Match).wall(at + fl.position + Vector3.UP * 1.5, at + fl.position + Vector3.DOWN * 4.0) if m is Match else {}
 		if hit: fl.position.y = hit.position.y - at.y
-		var s := randf_range(1.0, 1.8); var pc := c.lerp(Color.WHITE, 0.35 * (i % 2))
+		var s := randf_range(1.2, 2.3); var pc := c.lerp(Color.WHITE, 0.35 * (i % 2))
 		var bl := Art.prop(_bloom(pc) if i % 3 else "bloom_white"); if bl: bl.scale = Vector3.ONE * 1.1; fl.add_child(bl)
 		fl.scale = Vector3.ONE * 0.01; var tw := fl.create_tween(); tw.tween_interval(d * 0.035)
 		tw.tween_property(fl, "scale", Vector3.ONE * s, 0.4).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_interval(2.6); tw.tween_property(fl, "scale", Vector3.ONE * 0.01, 0.5).set_ease(Tween.EASE_IN)
 	var te := n.create_tween(); te.tween_interval(4.6); te.tween_callback(n.queue_free)
+
+static func _river(f: Fighter, secs: float) -> void:
+	if not off: River.with(f, secs)
+
+const SPRING := "shader_type spatial; render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 col : source_color; uniform float open = 0.0; uniform float left = 1.0;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float soft(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+void fragment(){ vec2 p = (UV - 0.5) * 2.0; float d = length(p); float n = soft(p * 7.0) * 0.55 + soft(p * 19.0) * 0.45; float edge = open + (n - 0.5) * 0.16;
+ float in_ = smoothstep(edge, edge - 0.015, d) * smoothstep(1.0, 0.985, d); float rim = in_ * smoothstep(edge - 0.10, edge - 0.02, d) * step(open, 1.05); vec2 g = p * 95.0; float tuft = smoothstep(0.55, 0.7, soft(vec2(g.x * 1.6, g.y * 0.8)));
+ vec3 c = mix(vec3(0.22, 0.46, 0.22), vec3(0.40, 0.66, 0.30), smoothstep(0.3, 0.7, soft(p * 5.0)) * 0.7); c = mix(c, vec3(0.58, 0.80, 0.40), tuft * 0.55); c = mix(c, mix(col.rgb, vec3(1.0), 0.35), rim); ALBEDO = c; ALPHA = in_ * left * mix(0.62, 1.0, rim); }"   # grass racing outward over bare stone, with blossom along its edge
+static func _spring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if off: return
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r, r) * 2.0; mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := ShaderMaterial.new(); s.shader = _shader("spring", SPRING); s.set_shader_parameter("col", c); mi.material_override = s; put(m, mi, at + Vector3.UP * 0.06)
+	var tw := mi.create_tween(); tw.tween_method(func(x): s.set_shader_parameter("open", x), 0.0, 1.2, 0.75).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); tw.tween_interval(2.4)
+	tw.tween_method(func(x): s.set_shader_parameter("left", x), 1.0, 0.0, 0.7); tw.tween_callback(mi.queue_free)
+
+const MOON := "shader_type spatial; render_mode unshaded, fog_disabled, blend_mix, cull_back, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform float left = 1.0; varying vec3 o;
+float h1(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float soft(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y), mix(mix(h1(i + vec3(0,0,1)), h1(i + vec3(1,0,1)), f.x), mix(h1(i + vec3(0,1,1)), h1(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void vertex(){ o = normalize(VERTEX); }
+void fragment(){ float face = clamp(dot(NORMAL, VIEW), 0.0, 1.0); float n = soft(o * 3.1 + 4.0) * 0.65 + soft(o * 7.0) * 0.35; vec3 c = mix(vec3(1.0, 0.98, 0.90), vec3(0.62, 0.64, 0.88), smoothstep(0.50, 0.56, n) * 0.75);
+ c = mix(vec3(0.38, 0.36, 0.80), c, smoothstep(0.12, 0.40, face)); ALBEDO = c; ALPHA = left * smoothstep(0.0, 0.18, face); }"
+static func _moonrise(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # the full moon stands over the place her crescents fall on
+	if off: return
+	var mi := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 1.0; sp.height = 2.0; mi.mesh = sp; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := ShaderMaterial.new(); s.shader = _shader("fullmoon", MOON); s.set_shader_parameter("col", c); mi.material_override = s; put(m, mi, at + Vector3.DOWN * 3.0); mi.scale = Vector3.ONE * r * 0.2
+	var tw := mi.create_tween().set_parallel(); tw.tween_property(mi, "scale", Vector3.ONE * r, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_property(mi, "position", at, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_method(func(x): s.set_shader_parameter("left", x), 1.0, 0.0, 0.7).set_delay(2.1); tw.chain().tween_callback(mi.queue_free)
+static func _moonbeam(m: Node3D, at: Vector3, c: Color) -> void:   # a shaft of moonlight where a crescent came down
+	if off: return
+	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 0.75; cy.bottom_radius = 0.75; cy.height = 12.0; cy.radial_segments = 20; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
+	var pm := ShaderMaterial.new(); pm.shader = _shader("shaft", SHAFT); pm.set_shader_parameter("col", c.lightened(0.4)); p.material_override = pm; p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; put(m, p, at + Vector3.UP * 6.0); p.scale = Vector3(1.5, 1, 1.5)
+	var tw := p.create_tween(); tw.tween_property(p, "scale", Vector3(0.7, 1, 0.7), 0.3).set_ease(Tween.EASE_OUT); tw.tween_property(p, "scale", Vector3(0.02, 1, 0.02), 0.5).set_ease(Tween.EASE_IN); tw.tween_callback(p.queue_free)
+	_ring(m, at, 1.8, c.lightened(0.3)); _burst(m, at + Vector3.UP * 0.3, c.lightened(0.5), 12, 4.0, 0.12)
 
 static func _stream(f: Fighter, t: Fighter, kind: String) -> void:
 	if not off and t: Stream.hold(f, t, kind)
@@ -730,6 +767,14 @@ static func geysers(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("geysers", [m, at, r, c]): _geysers(m, at, r, c)
 static func meadow(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("meadow", [m, at, r, c]): _meadow(m, at, r, c)
+static func river(f: Fighter, secs: float) -> void:
+	if Net.tell("river", [f, secs]): _river(f, secs)
+static func spring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("spring", [m, at, r, c]): _spring(m, at, r, c)
+static func moonrise(m: Node3D, at: Vector3, r: float, c: Color) -> void:
+	if Net.tell("moonrise", [m, at, r, c]): _moonrise(m, at, r, c)
+static func moonbeam(m: Node3D, at: Vector3, c: Color) -> void:
+	if Net.tell("moonbeam", [m, at, c]): _moonbeam(m, at, c)
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("quake", [m, at, r, c]): _quake(m, at, r, c)
 static func burst(m: Node3D, at: Vector3, c: Color, n := 16, speed := 4.0, size := 0.13) -> void:
