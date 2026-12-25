@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.88.0"
+const VERSION := "0.89.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -315,15 +315,34 @@ func _podium(win: int, good: bool) -> void:   # the five who won, and the name o
 	if m != mine: return
 	v.queue_free(); t.queue_free()
 
+func _star(who: Fighter, did: String) -> void:   # whose moment it was, before it is shown. A few seconds, or any key
+	var mine := m; m.visible = false; backdrop(); vista.star(who.hero); shade(Vector2(0, 0.5), Vector2(0.62, 0.5), 0.85); Sfx.ui("horn", -4.0)
+	var c: Color = who.d.color; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
+	v.add_child(Look.label("Highlight of the match", 30, Look.GOLD.lightened(0.2), Look.bold)); v.add_child(Look.label(who.d.name, 92, c.lightened(0.4), Look.title_font))
+	var bar := ColorRect.new(); bar.color = c.lightened(0.15); bar.custom_minimum_size = Vector2(0, 5); v.add_child(bar)
+	v.add_child(Look.label("Played by %s" % who.label, 26, Look.CREAM, Look.bold)); v.add_child(Look.label(did, 24, Look.CREAM))
+	place(v, Control.PRESET_CENTER_LEFT, Vector2(90, 0)); v.modulate.a = 0.0
+	var tw := v.create_tween().set_parallel(); tw.tween_property(v, "modulate:a", 1.0, 0.25); tw.tween_property(v, "position:x", v.position.x, 0.5).from(v.position.x - 90.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var left := 3.8; skip = false
+	while left > 0.0 and not skip and m == mine: await get_tree().process_frame; left -= minf(get_process_delta_time(), 0.1)
+	if is_instance_valid(v): v.queue_free()
+
 func _show_again(h: Dictionary, roster: Array) -> void:   # the highlight, then back to the board
 	var who: Fighter = m.fighters[h.who]; var mine := m
+	var did: Array = []   # what it was that made the moment
+	if h.n > 0: did.append("%d felled" % h.n)
+	if h.raised > 0: did.append("%d brought back" % h.raised)
+	if h.mended >= 150: did.append("%d health mended" % h.mended)
+	await _star(who, " and ".join(did) if did.size() < 3 else ", ".join(did))
+	if m != mine: return
+	clear(); _drop_vista()
 	if is_instance_valid(kill_cam): kill_cam.queue_free()
 	kill_cam = null; net.m = null; remove_child(m)      # the old fight must not share the ground with the recording
 	page.visible = true
 	reel = Reel.new(); add_child(reel); reel.play(h, roster, m.me.team)
 	var v: Container = VBoxContainer.new(); v.add_theme_constant_override("separation", 0)
 	v.add_child(Look.label("Highlight of the match", 40, Look.GOLD, Look.title_font))
-	v.add_child(Look.label("%s as %s: %d in a row" % [who.label, who.d.name, h.n], 24, Look.CREAM, Look.bold))
+	v.add_child(Look.label("%s as %s: %s" % [who.label, who.d.name, ", ".join(did)], 24, Look.CREAM, Look.bold))
 	v.add_child(Look.label("%s to skip" % Settings.key_name("jump"), 16, Look.CREAM))
 	var pan := Look.panel(16); pan.add_child(v); v = pan
 	place(v, Control.PRESET_BOTTOM_LEFT, Vector2(60, -50))

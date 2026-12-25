@@ -41,7 +41,7 @@ var watching := false                  # this is a Reel: a recording being shown
 # the recorder: the last seconds of the match, kept in the same form guests receive them
 var tape: Array = []                   # [tick, snapshot, [events]]
 var heard_now: Array = []
-var kills := {}                        # fighter index -> ticks of their kills
+var deeds := {}                        # fighter index -> what they did in the last seconds: [tick, worth, kind, how much]
 var best := {}                         # the moment worth showing again
 var call_out: PacketPeerUDP
 var call_t := 0.0
@@ -206,8 +206,10 @@ func go(roster: Array, mine: int, mode: String, map: String, diff: int) -> void:
 
 func attach(match_: Match) -> void:
 	m = match_; tick = 0
-	tape.clear(); heard_now.clear(); kills.clear(); best = {}
-	m.feed.connect(_judge)
+	tape.clear(); heard_now.clear(); deeds.clear(); best = {}
+	m.feed.connect(func(by, who, _info): if by and by != who: _deed(by, 1.0, "felled"))
+	m.risen.connect(func(by, who, _cause): if by and by != who: _deed(by, 1.3, "raised"))
+	m.mended_by.connect(func(who, by, x): if by and by != who: _deed(by, x / 450.0, "mended", x))
 	if role != HOST: return
 	m.notice.connect(func(t, team): sure("notice", [t, team]))
 	m.unleashed.connect(func(f): sure("unleashed", [f]))
@@ -546,17 +548,18 @@ func _keep(t: int, b: PackedByteArray) -> void:
 	if tape.size() > 420: tape.pop_front()
 	if best and not best.has("tape") and t >= best.to: _cut()
 
-func _judge(killer, victim, _info) -> void:   # most falls in quick succession wins; a tie goes to the later one
-	if killer == null or killer == victim or tape.is_empty(): return
-	var i := m.fighters.find(killer); var t: int = tape[-1][0]
-	var k: Array = kills.get(i, []); k.append(t); kills[i] = k
-	k = k.filter(func(x): return t - x < 60 * 7)
-	if best and best.n > k.size(): return
-	if best and not best.has("tape") and best.who != i: _cut()
-	best = {"who": i, "n": k.size(), "from": k[0] - 150, "to": t + 80, "at": t, "map": m.arena.id}
+func _deed(by: Fighter, worth: float, kind: String, much := 1.0) -> void:   # the most done within seven seconds wins: foes felled, friends raised or mended. A tie goes to the later one
+	if tape.is_empty(): return
+	var i := m.fighters.find(by); var now: int = tape[-1][0]
+	if i < 0: return
+	var k: Array = deeds.get(i, []); k.append([now, worth, kind, much]); k = k.filter(func(x): return now - x[0] < 60 * 7); deeds[i] = k
+	var sum := 0.0; var did := {"felled": 0.0, "raised": 0.0, "mended": 0.0}
+	for x in k: sum += x[1]; did[x[2]] += x[3]
+	if best and best.score > sum: return
+	best = {"who": i, "score": sum, "n": int(did.felled), "raised": int(did.raised), "mended": int(did.mended), "from": k[0][0] - 150, "to": now + 80, "at": now, "map": m.arena.id}
 
 func _cut() -> void: best["tape"] = tape.filter(func(x): return x[0] >= best.from and x[0] <= best.to)
 
 func highlight() -> Dictionary:   # call when the match is over
 	if best and not best.has("tape"): _cut()
-	return best if best and best.n >= 2 and best.tape.size() > 60 else {}
+	return best if best and best.score >= 2.0 and best.tape.size() > 60 else {}

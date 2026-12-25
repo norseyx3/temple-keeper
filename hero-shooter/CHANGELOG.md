@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.89.0 (2026-12-25 06:13 UTC): Whose Moment
+- The highlight of the match now opens with a title card: the fighter in close-up in their own stance, their name, who played them and what they did.
+- Healers can earn the highlight. Friends brought back and big heals count beside foes felled, all within seven seconds.
+- Any key skips the title card, as before with the replay.
+
 ## v0.88.0 (2026-12-25 06:06 UTC): Clear Sight
 - Xiuhtecuhtli's trail of fire burns knee high, so a row of patches is no longer a wall in front of your eyes.
 - A friend's poured flame is half see-through. A foe's stays bold.

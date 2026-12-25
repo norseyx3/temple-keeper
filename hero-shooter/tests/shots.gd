@@ -349,6 +349,8 @@ func _ready() -> void:
 				main.m.finish(0); RenderingServer.render_loop_enabled = false
 				while not is_instance_valid(main.vista): await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true; await wait(int(a[1]))
+			"star":   # star:hero:secs : whose moment it was, before the highlight
+				Settings.mode = "koth"; main.force_map = ""; main.begin(a[1]); await run(0.3, ""); main.clear(); main.hud = null; main._star(main.m.me, "4 felled and 320 health mended"); await run(float(a[2]), ""); await wait(2)
 			"reel":   # reel:mode:seconds : play a while, end the match, show the highlight
 				Settings.mode = a[1]; main.force_map = ""; main.begin("hyacinthus"); main.m.clock = 9.9; main.m.unlock = 0.1
 				await run(float(a[2]), "x"); print("best ", main.net.best.get("n"), " by ", main.net.best.get("who"), " tape ", main.net.tape.size())

@@ -68,5 +68,18 @@ func winners(five: Array, best: int) -> void:   # the end of a match: the side t
 		if show_: ap.animation_finished.connect(func(_n): ap.play(idle, 0.4)); get_tree().create_timer(0.5 if i == best else 0.9 + k * 0.45, true, false, true).timeout.connect(func(): if is_instance_valid(ap): ap.play(show_, 0.3))
 	var fall := Effect.burst("fx_petal", Color(1, 0.8, 0.45), 60, 2.0, 0.22, 5.0); fall.one_shot = false; fall.explosiveness = 0.0; fall.gravity = Vector3(0, -1.1, 0); fall.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; fall.emission_box_extents = Vector3(6, 0.3, 2); fall.position = Vector3(0, 5.2, 0.5); cast.add_child(fall)
 
+func star(hero: String) -> void:   # one fighter alone, seen from below while the picture closes in: whose moment it was
+	empty(); home = Vector3(-0.9, 0.75, 6.0); look = Vector3(-0.55, 1.5, 0)
+	var x := fighter(hero, Vector3(1.15, 0.3, 0.4), PI - 0.32)
+	if x == null: return
+	var tall: float = Heroes.DATA[hero].h; look.y = 0.35 + tall * 0.58
+	var b := MeshInstance3D.new(); b.mesh = Round.turned([[0.0, 0.0], [1.3, 0.0], [1.35, 0.08], [1.25, 0.24], [1.15, 0.3], [0.0, 0.3]], 48); b.material_override = Surface.mat("marble_plain"); b.position = Vector3(1.15, 0, 0.4); cast.add_child(b)
+	var ap: AnimationPlayer = x.find_child("AnimationPlayer", true, false); var idle := ""; var show_ := ""
+	for a in ap.get_animation_list():
+		if "idle" in a: idle = a
+		if "habit" in a or show_ == "" and "cast" in a: show_ = a
+	if show_: ap.animation_finished.connect(func(_n): ap.play(idle, 0.4)); get_tree().create_timer(0.7).timeout.connect(func(): if is_instance_valid(ap): ap.play(show_, 0.25))
+	create_tween().tween_property(self, "home", Vector3(-0.5, 0.95, 3.1 + tall * 0.55), 3.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
 func _process(dt: float) -> void:
 	t += dt; cam.position = home + Vector3(sin(t * 0.16) * 0.35, sin(t * 0.11) * 0.08, 0); cam.look_at(look + Vector3(sin(t * 0.16) * 0.12, 0, 0))
