@@ -79,9 +79,34 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	var tw := n.create_tween(); tw.tween_interval(0.25); tw.tween_callback(n.queue_free)
 
 # --- the look of thrown things ---
+static var _leaper: Mesh
+static func _monkey() -> Node3D:   # a spirit of the troupe in the middle of its leap: arms out ahead, legs behind. All one piece, for eight of them fly at once
+	var n := Node3D.new()
+	if _leaper == null:
+		var x := Art.model("hun_batz")
+		if x == null: return n
+		for k: Array in [["arm_right", -2.5, 0.35], ["arm_left", -2.2, -0.35], ["leg_right", 0.9, 0.25], ["leg_left", 0.45, -0.25]]:
+			var y := x.find_child(k[0], true, false) as Node3D
+			if y: y.rotation = Vector3(k[1], 0, k[2])
+		var st := SurfaceTool.new(); var some := []
+		for y: MeshInstance3D in x.find_children("*", "MeshInstance3D", true, false):
+			var at := Transform3D(); var up: Node = y; var spare := false
+			while up and up != x:
+				if up is Node3D: at = up.transform * at; spare = spare or String(up.name).begins_with("weapon")
+				up = up.get_parent()
+			if spare or y.mesh == null: continue
+			for i in y.mesh.get_surface_count(): some.append([y.mesh, i, at])
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in some: st.append_from(k[0], k[1], k[2])
+		_leaper = st.commit(); x.free()
+	var b := _leaper.get_aabb(); var s := 1.25 / b.size.y; var m := MeshInstance3D.new(); m.mesh = _leaper; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var g := ShaderMaterial.new(); g.shader = _shader("regal_ghost", Regalia.GHOST); g.set_shader_parameter("col", LOOK_COL.monkey); g.set_shader_parameter("here", 1.4); m.material_override = g
+	var lean := Basis(Vector3.RIGHT, -0.95).scaled(Vector3.ONE * s); m.transform = Transform3D(lean, -(lean * b.get_center())); n.add_child(m); return n
+
 static func shot(look: String) -> Node3D:
 	var n := Node3D.new()
 	if off: return n
+	if look == "monkey" and not Art.mine("models", "shot_monkey"): return _monkey()
 	var c: Color = LOOK_COL.get(look, Color.WHITE)
 	match look:
 		"bolt":

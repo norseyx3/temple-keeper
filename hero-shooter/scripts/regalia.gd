@@ -7,7 +7,7 @@ extends Node3D
 const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings", "hun_batz": "_codex", "xiuhtecuhtli": "_coils",
 	"polyphemus": "_rocks", "heimdall": "_bow", "camazotz": "_bats", "patroclus": "_beloved", "ne_zha": "_heads", "set": "_sand", "ra": "_disc", "freya": "_spears", "thor": "_storm",
 	"sun_wukong": "_copies", "pythia": "_signs", "siren": "_notes", "arachne": "_web"}
-const INSIDE := ["achilles", "atalanta", "horus", "xiuhtecuhtli", "polyphemus", "camazotz", "set", "siren"]   # whose dress its wearer sees too
+const INSIDE := ["achilles", "atalanta", "horus", "xiuhtecuhtli", "polyphemus", "camazotz", "set", "siren", "sun_wukong", "patroclus", "pythia", "freya"]   # whose dress its wearer sees too
 const SUN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0, 0.8, 0.3, 1.0); uniform float here = 0.0;
 void vertex(){   // faces whoever looks, and stands behind its fighter
@@ -166,8 +166,13 @@ const WINGS := 22
 var flock: MultiMesh
 func _bats() -> void:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)   # half a bat: the other half is the same, turned over
-	for v in [Vector3(0, 0, -0.16), Vector3(0.30, 0, -0.20), Vector3(0, 0, 0.13), Vector3(0, 0, 0.13), Vector3(0.30, 0, -0.20), Vector3(0.20, 0, 0.06), Vector3(0.20, 0, 0.06), Vector3(0.30, 0, -0.20), Vector3(0.40, 0, 0.10), Vector3(0.40, 0, 0.10), Vector3(0.30, 0, -0.20), Vector3(0.62, 0, 0.04)]: st.set_normal(Vector3.UP); st.add_vertex(v)
-	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.albedo_color = Color(0.20, 0.06, 0.13)
+	var skin := Color(0.52, 0.13, 0.20); var bone := Color(0.13, 0.04, 0.09); var wrist := Vector3(0.27, 0, -0.21)
+	var rim := [[Vector3(0, 0, -0.10), bone], [Vector3(0, 0, 0.10), bone], [Vector3(0.10, 0, 0.03), skin], [Vector3(0.19, 0, 0.17), bone], [Vector3(0.29, 0, 0.03), skin], [Vector3(0.42, 0, 0.13), bone], [Vector3(0.47, 0, -0.01), skin], [Vector3(0.68, 0, 0.02), bone]]
+	for i in rim.size() - 1:   # a scalloped wing, its fingers darker than the skin between them
+		for v: Array in [[wrist, bone], rim[i], rim[i + 1]]: st.set_color(v[1]); st.add_vertex(v[0])
+	var nose := Vector3(0, 0, -0.24); var tail := Vector3(0, 0, 0.13); var top := Vector3(0, 0.055, -0.08); var low := Vector3(0, -0.055, -0.08); var side := Vector3(0.06, 0, -0.08); var ear := Vector3(0.05, 0.13, -0.18)
+	for v: Vector3 in [nose, top, side, nose, side, low, tail, side, top, tail, low, side, ear, Vector3(0.0, 0.045, -0.17), Vector3(0.06, 0.03, -0.14)]: st.set_color(bone); st.add_vertex(v)
+	var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true
 	flock = MultiMesh.new(); flock.transform_format = MultiMesh.TRANSFORM_3D; flock.mesh = st.commit(); flock.instance_count = WINGS * 2
 	var x := MultiMeshInstance3D.new(); x.multimesh = flock; x.material_override = m; x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; x.extra_cull_margin = 9.0; add_child(x)
 
@@ -203,9 +208,11 @@ static func _fan() -> ArrayMesh:   # nine long feathers spread from the shoulder
 func _process(dt: float) -> void:
 	t += dt; here = move_toward(here, 1.0 if t < secs - 0.4 and f.alive and f.hero == of else 0.0, dt * 2.8)
 	var k := here * here * (3.0 - 2.0 * here)
-	for m in mats: m.set_shader_parameter("here", k * (0.6 if mine and of == "horus" else 1.0))
+	for m in mats: m.set_shader_parameter("here", k * (0.6 if mine and of in ["horus", "sun_wukong", "patroclus", "pythia"] else 1.0))
 	visible = mine == f.body.own and (not mine or of in INSIDE); if t > 0.2 and here <= 0.0: queue_free(); return
 	rotation.y = f.cmd.yaw if mine else lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 12.0)) if t > 0.1 else f.cmd.yaw
+	if mine and of in ["sun_wukong", "patroclus"]:   # they go ahead, at the edges of the view
+		for i in limbs.size(): var s := -1.0 if i == 0 else 1.0; limbs[i].position = Vector3(s * 2.5, 0.05, -3.3); limbs[i].rotation.y = s * 0.12
 	match of:
 		"horus":
 			var beat := sin(t * 5.0) * 0.28 + 0.1
@@ -215,15 +222,19 @@ func _process(dt: float) -> void:
 				if mine: limbs[i].position = Vector3(-s * 1.18, f.d.h * 0.66, -1.25); limbs[i].rotation.y = beat * 0.7 * s   # only the roots of the feathers, at the edges of the view
 		"polyphemus": for i in 5: _round(i, 5, 2.0 * k, 0.75 + 0.35 * (i % 2), 0.16, 1.1); limbs[i].rotation = Vector3(t * 0.8 + i, t * 0.6 + i * 2.0, 0)
 		"siren": for i in 6: _round(i, 6, 1.9 * k, 1.2, 0.35, 1.5); limbs[i].rotation.y = -(t * 1.5 + TAU * i / 6.0) - PI * 0.5
-		"pythia": for i in 3: _round(i, 3, 1.5 * k, f.d.h + 0.25, 0.1, 1.3)
+		"pythia":
+			for i in 3: _round(i, 3, (2.6 if mine else 1.5) * k, f.d.h + (0.9 if mine else 0.25), 0.1, 1.3)
+			if mine: var ring := get_child(0) as Node3D; ring.position.y = f.d.h * 0.4; ring.scale = Vector3(1.7, 1, 1.7)
 		"patroclus", "ne_zha", "sun_wukong": for n in limbs: n.visible = here > 0.02; n.scale = Vector3.ONE * lerpf(0.7, 1.0, k)
 		"ra":
 			for i in 2: var s := 1.0 if i else -1.0; limbs[i].scale = Vector3.ONE * maxf(k, 0.02); limbs[i].rotation = Vector3(0, 0, (sin(t * 2.4) * 0.07 - 0.1 + (1.0 - k) * 0.8) * s)
-		"freya": for i in 7: var u := clampf(here * 1.7 - absf(i - 3) * 0.2, 0.0, 1.0); limbs[i].scale = Vector3.ONE * maxf(u, 0.02); limbs[i].rotation.z = (i - 3) * 0.42 * u; limbs[i].get_child(0).position.y = 1.25 + 0.05 * sin(t * 2.0 + i)
+		"freya": for i in 7: var u := clampf(here * 1.7 - absf(i - 3) * 0.2, 0.0, 1.0); limbs[i].scale = Vector3.ONE * maxf(u, 0.02); limbs[i].rotation.z = (i - 3) * 0.42 * u; limbs[i].get_child(0).position.y = 1.25 + 0.05 * sin(t * 2.0 + i); if mine: limbs[i].position = Vector3(0, f.d.h * 0.92 - 0.35, -3.0); limbs[i].scale = Vector3.ONE * maxf(u * 0.62, 0.02); limbs[i].get_child(0).position.y = 4.7 + 0.1 * sin(t * 2.0 + i); limbs[i].visible = absi(i - 3) > 1   # to left and right, never over the aim
 		"arachne": limbs[0].scale = Vector3.ONE * maxf(k, 0.02)
 		"camazotz":
 			for i in WINGS:
-				var a := t * (1.5 + 0.35 * (i % 4)) + i * 2.4; var out := (2.2 + 0.27 * i) * k; var at := Vector3(cos(a) * out, 0.7 + 0.13 * i + 0.4 * sin(t * 1.9 + i), sin(a) * out); var way := Basis(Vector3.UP, -a) * Basis(Vector3.BACK, 0.35); var flap := sin(t * 15.0 + i * 1.7) * 0.8
+				var a := t * (1.5 + 0.35 * (i % 4)) + i * 2.4; var out := ((3.4 if mine else 2.2) + 0.27 * i) * k; var up := 0.7 + 0.13 * i + 0.4 * sin(t * 1.9 + i)
+				if mine: up = 0.5 + 0.2 * sin(t * 1.9 + i) if i % 3 == 0 else f.d.h + 1.0 + 0.11 * i + 0.3 * sin(t * 1.9 + i)   # under and over the aim
+				var at := Vector3(cos(a) * out, up, sin(a) * out); var way := Basis(Vector3.UP, -a) * Basis(Vector3.BACK, 0.35); var flap := sin(t * 15.0 + i * 1.7) * 0.8
 				for j in 2: flock.set_instance_transform(i * 2 + j, Transform3D(way * Basis(Vector3.BACK, flap if j == 0 else PI - flap) * Basis.from_scale(Vector3.ONE * (1.15 if j == 0 else 1.15)), at))
 		"xiuhtecuhtli":
 			tread += dt * 3.2; var out := 2.7 * k

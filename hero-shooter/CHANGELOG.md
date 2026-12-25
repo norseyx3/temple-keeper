@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.99.0 (2026-12-25 09:59 UTC): From Where You Stand
+- Four more ultimates can be seen by whoever casts them: Sun Wukong's two copies and Patroclus' golden Achilles go ahead at the edges of the view, Pythia stands in a ring of letters, and Freya's spears wait to left and right. None of it covers the aim.
+- Hun Batz's Troupe is eight whole monkeys of green light, arms outstretched, not eight little heads.
+- Camazotz's bats have bodies, ears and scalloped wings, and fly above and below his own aim.
+
 ## v0.98.0 (2026-12-25 08:59 UTC): Set in Stone
 - Whoever Medusa turns to stone is a statue: hair, cloth, gold and eyes all of one grey marble until it wears off.
 - Ne Zha sees the change from inside: four more arms of gold light, each with its spear, follow the real ones a beat behind.
