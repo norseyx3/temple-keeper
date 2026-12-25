@@ -1,5 +1,9 @@
 # Agon changelog
 
+## v0.81.0 (2026-12-25 04:00 UTC): First Sunrise
+- First Sunrise is a sunrise now: Khepri sees a great sun come up over the fight ahead, everyone else sees it stand over Khepri, and a shaft of gold falls on each friend it mends.
+- Hun Batz's painted book unfolds over his head during The Troupe, and the monkey spirits that leap from it glow and leave trails, so you can follow them.
+
 ## v0.80.0 (2026-12-25 03:49 UTC): Halls of the Gods
 - The rooms where teams start are no longer bare: pillars, a carved frieze, roof beams, banners, a god in relief, wall lamps and a long carpet, in each map's own style.
 - You see your own ultimate too: the two hounds run ahead of Atalanta, the Styx circles Achilles at the waist, and wings beat at the edges of Horus's view.

@@ -369,7 +369,8 @@ static func cast(f: Fighter, slot: String) -> bool:
 			Sfx.at(m, "charge", here, 0, 0.7)
 		["khepri", "q"]:
 			Fx.wave(f, here, 15.0); Fx.burst(m, f.center(), Color(1, 0.85, 0.5), 70, 10.0); Sfx.at(m, "spring", here, 5, 0.9); f.vars.ult_t = 1.0
-			for t in around(f, 15.0): t.heal(200.0, f); t.give("fury", 6.0, 1.35); Fx.heal(m, t.center())
+			Fx.sunrise(f, 5.5)
+			for t in around(f, 15.0): t.heal(200.0, f); t.give("fury", 6.0, 1.35); Fx.heal(m, t.center()); if t != f: Fx.moonbeam(m, t.global_position, Color(1.0, 0.74, 0.3))
 			for t in m.near(f.head_pos(), 15.0, f.team): t.hurt(115.0, f, {"from": here}); if t is Fighter: t.give("slow", 3.0, 0.5)
 		# ---- Arachne
 		["arachne", "alt"]:

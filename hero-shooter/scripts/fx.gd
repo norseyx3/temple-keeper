@@ -70,6 +70,7 @@ static func warm(f: Fighter, cam: Camera3D) -> void:
 	var gy := MeshInstance3D.new(); gy.mesh = CylinderMesh.new(); var gm := ShaderMaterial.new(); gm.shader = _shader("geyser", GEYSER); gy.material_override = gm; n.add_child(gy)
 	for k in Heroes.SLOTS + ["q"]: n.add_child(sigil("%s_%s" % [f.hero, k], Color.WHITE))
 	var sh := MeshInstance3D.new(); sh.mesh = CylinderMesh.new(); var sm := ShaderMaterial.new(); sm.shader = _shader("shaft", SHAFT); sh.material_override = sm; n.add_child(sh); n.add_child(_ray(Color.WHITE, 0.2, 1.0))
+	var dn := MeshInstance3D.new(); dn.mesh = QuadMesh.new(); var dm := ShaderMaterial.new(); dm.shader = _shader("dawn", DAWN); dn.material_override = dm; n.add_child(dn)
 	for k: String in Regalia.CODES: var rg := MeshInstance3D.new(); rg.mesh = QuadMesh.new(); var rm := ShaderMaterial.new(); rm.shader = _shader(k, Regalia.CODES[k]); rg.material_override = rm; n.add_child(rg)
 	for x: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false): x.extra_cull_margin = 4.0
 	for x: CPUParticles3D in n.find_children("*", "CPUParticles3D", true, false): x.local_coords = true   # or they ignore how small this is made, and a white star fills the screen for a moment
@@ -294,7 +295,7 @@ uniform vec4 col : source_color; uniform float power = 1.0; uniform float size =
 void vertex(){ vec4 mid = MODELVIEW_MATRIX * vec4(0.0, 0.0, 0.0, 1.0); float far_ = -mid.z; float s = size * (0.55 + far_ * 0.035) * smoothstep(0.6, 5.0, far_); mid.xy += VERTEX.xy * s; mid.z += 0.1; POSITION = PROJECTION_MATRIX * mid; }
 void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float ray = max(0.0, 1.0 - abs(p.x * p.y) * 26.0) * max(0.0, 1.0 - d); float soft = pow(max(0.0, 1.0 - d), 2.0); float hot = smoothstep(0.34, 0.12, d);
  ALBEDO = mix(col.rgb, vec3(1.0), hot * 0.85); ALPHA = clamp(soft * 1.1 + hot * 0.8 + ray * 0.35, 0.0, 1.0) * power; }"   # the light round a shot. It never shrinks to nothing far away, so you can follow your own and see a foe's coming
-const NO_TAIL := ["cat", "sunball", "serpent", "rock", "monkey"]
+const NO_TAIL := ["cat", "sunball", "serpent", "rock"]
 static var comets := {}
 static func comet(spin: Node3D, o: Dictionary, who: Fighter) -> Node3D:   # the streak of light behind anything thrown: the faster, the longer. Its own colour, and a foe's is edged in theirs
 	var look: String = o.get("look", "bolt")
@@ -745,6 +746,22 @@ static func _moonrise(m: Node3D, at: Vector3, r: float, c: Color) -> void:   # t
 	var s := ShaderMaterial.new(); s.shader = _shader("fullmoon", MOON); s.set_shader_parameter("col", c); mi.material_override = s; put(m, mi, at + Vector3.DOWN * 3.0); mi.scale = Vector3.ONE * r * 0.2
 	var tw := mi.create_tween().set_parallel(); tw.tween_property(mi, "scale", Vector3.ONE * r, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_property(mi, "position", at, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_method(func(x): s.set_shader_parameter("left", x), 1.0, 0.0, 0.7).set_delay(2.1); tw.chain().tween_callback(mi.queue_free)
+const DAWN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float left = 1.0;
+void vertex(){ vec3 at = MODEL_MATRIX[3].xyz; vec3 to = normalize(CAMERA_POSITION_WORLD - at); vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to)); vec3 up = cross(to, right); float s = length(MODEL_MATRIX[1].xyz);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(at + (right * VERTEX.x + up * VERTEX.y) * s, 1.0); }
+float ray(float a, float n, float turn){ return abs(fract(a * n / 6.28318 + turn) - 0.5) * 2.0; }
+void fragment(){ vec2 p = UV * 2.0 - 1.0; float d = length(p); float a = atan(p.y, p.x); float e = max(fwidth(d), 0.004) * 1.5;
+	float longs = 0.98 - ray(a, 16.0, TIME * 0.05) * 0.55; float shorts = 0.78 - ray(a, 16.0, 0.5 - TIME * 0.08) * 0.36;
+	float body = 1.0 - smoothstep(0.42 - e, 0.42, d); float heart = 1.0 - smoothstep(0.33 - e, 0.33, d); float rays = max(1.0 - smoothstep(longs - e, longs, d), 1.0 - smoothstep(shorts - e, shorts, d)) * smoothstep(0.46 - e, 0.46, d);
+	vec3 c = mix(vec3(1.0, 0.66, 0.20), vec3(1.0, 0.82, 0.36), body); c = mix(c, vec3(1.0, 0.96, 0.78), heart); ALBEDO = c; ALPHA = max(rays * 0.75 * (1.15 - d), body * 0.95) * left; }"
+static func _sunrise(f: Fighter, r: float) -> void:   # the first morning: a sun comes up out of the ground and stands a while. Khepri sees it rise ahead, everyone else over him
+	if off: return
+	var m := f.match_; var high := 7.0 if f == m.me else 4.4; r *= 1.0 if f == m.me else 0.72; var at := f.global_position + (f.facing() * 15.0 if f == m.me else -f.facing() * 1.5)
+	var mi := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * 2.0; mi.mesh = q; mi.extra_cull_margin = r; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var s := ShaderMaterial.new(); s.shader = _shader("dawn", DAWN); mi.material_override = s; put(m, mi, at + Vector3.DOWN * 5.0); mi.scale = Vector3.ONE * r * 0.45
+	var tw := mi.create_tween().set_parallel(); tw.tween_property(mi, "scale", Vector3.ONE * r, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK); tw.tween_property(mi, "position", at + Vector3.UP * high, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_method(func(x): s.set_shader_parameter("left", x), 1.0, 0.0, 0.8).set_delay(2.4); tw.chain().tween_callback(mi.queue_free)
 static func _moonbeam(m: Node3D, at: Vector3, c: Color) -> void:   # a shaft of moonlight where a crescent came down
 	if off: return
 	var p := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 0.75; cy.bottom_radius = 0.75; cy.height = 12.0; cy.radial_segments = 20; cy.cap_top = false; cy.cap_bottom = false; p.mesh = cy
@@ -779,6 +796,8 @@ static func spring(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("spring", [m, at, r, c]): _spring(m, at, r, c)
 static func moonrise(m: Node3D, at: Vector3, r: float, c: Color) -> void:
 	if Net.tell("moonrise", [m, at, r, c]): _moonrise(m, at, r, c)
+static func sunrise(f: Fighter, r: float) -> void:
+	if Net.tell("sunrise", [f, r]): _sunrise(f, r)
 static func moonbeam(m: Node3D, at: Vector3, c: Color) -> void:
 	if Net.tell("moonbeam", [m, at, c]): _moonbeam(m, at, c)
 static func quake(m: Node3D, at: Vector3, r: float, c: Color) -> void:

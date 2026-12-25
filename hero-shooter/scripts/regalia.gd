@@ -1,9 +1,10 @@
 class_name Regalia
 extends Node3D
 ## What a fighter wears for as long as an ultimate lasts, so each one is told apart from far off:
-## the sun behind Hyacinthus, the Styx round Achilles, two ghost hounds beside Atalanta, wings of light on Horus.
+## the sun behind Hyacinthus, the Styx round Achilles, two ghost hounds beside Atalanta, wings of light on Horus,
+## the painted book unfolding over Hun Batz.
 ## Whoever wears it sees only what would reach into their sight: the hounds ahead, the water round the waist, the tips of the wings.
-const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings"}
+const WEARS := {"hyacinthus": "_sun", "achilles": "_styx", "atalanta": "_pack", "horus": "_wings", "hun_batz": "_codex"}
 const SUN := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color = vec4(1.0, 0.8, 0.3, 1.0); uniform float here = 0.0;
 void vertex(){   // faces whoever looks, and stands behind its fighter
@@ -29,7 +30,14 @@ const FEATHER := "shader_type spatial; render_mode unshaded, blend_mix, cull_dis
 uniform vec4 col : source_color; uniform float here = 0.0;
 void fragment(){ float rim = smoothstep(0.62, 0.7, abs(UV.x)); float quill = 1.0 - smoothstep(0.05, 0.09, abs(UV.x)); float tip = smoothstep(0.55, 1.0, UV.y);
 	ALBEDO = mix(mix(col.rgb, pow(col.rgb, vec3(1.8)), tip), vec3(1.0, 0.98, 0.86), max(rim, quill) * 0.7); ALPHA = 0.86 * here; }"
-const CODES := {"regal_sun": SUN, "regal_styx": STYX, "regal_ghost": GHOST, "regal_feather": FEATHER}   # drawn once as a match opens, see Fx.warm
+const PAGE := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, shadows_disabled;
+uniform float here = 0.0;
+float h1(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
+void fragment(){ vec2 p = vec2(UV.x * 2.0, UV.y * 4.0); vec2 id = floor(p); vec2 q = fract(p) - 0.5; float n = h1(id + 3.0); float d = max(abs(q.x), abs(q.y)); float r = length(q);   // two columns of painted signs on every leaf
+	float ink = step(0.36, d) * step(d, 0.41); ink = max(ink, n < 0.35 ? step(0.16, r) * step(r, 0.25) + step(r, 0.07) : (n < 0.7 ? step(abs(q.x) + abs(q.y), 0.27) - step(abs(q.x) + abs(q.y), 0.15) : step(abs(fract(q.y * 5.0) - 0.5), 0.22) * step(d, 0.27)));
+	float edge = step(0.94, max(abs(UV.x - 0.5), abs(UV.y - 0.5)) * 2.0); vec3 paper = vec3(0.95, 0.87, 0.68); vec3 paint = n < 0.5 ? vec3(0.08, 0.50, 0.42) : vec3(0.20, 0.24, 0.42);
+	ALBEDO = mix(mix(paper, paint, clamp(ink, 0.0, 1.0)), vec3(0.16, 0.72, 0.55), edge); ALPHA = 0.95 * here; }"
+const CODES := {"regal_page": PAGE, "regal_sun": SUN, "regal_styx": STYX, "regal_ghost": GHOST, "regal_feather": FEATHER}   # drawn once as a match opens, see Fx.warm
 
 var f: Fighter
 var of := ""                     # whose dress it is, even if its wearer becomes someone else
@@ -81,6 +89,13 @@ func _wings() -> void:
 		var w := Node3D.new(); w.position = Vector3(s * 0.12, f.d.h * 0.74, 0.32); add_child(w); limbs.append(w)
 		_show(mesh, m, Vector3.ZERO, w).scale.x = s
 
+func _codex() -> void:   # a book of one long folded sheet: it opens from the middle, six leaves in a zigzag
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 6:
+		var x := (i - 3) * 0.62; var z := 0.22 if i % 2 else 0.0; var a := Vector3(x, 0.55, z); var b := Vector3(x + 0.62, 0.55, 0.22 - z); var down := Vector3.DOWN * 1.1
+		for v in [[a, Vector2(0, 0)], [b, Vector2(1, 0)], [a + down, Vector2(0, 1)], [a + down, Vector2(0, 1)], [b, Vector2(1, 0)], [b + down, Vector2(1, 1)]]: st.set_uv(v[1]); st.set_normal(Vector3.BACK); st.add_vertex(v[0])
+	limbs.append(_show(st.commit(), _mat("regal_page"), Vector3(0, f.d.h + 0.55, 0.45)))
+
 static func _fan() -> ArrayMesh:   # nine long feathers spread from the shoulder, the top ones longest
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 9:
@@ -98,7 +113,7 @@ func _process(dt: float) -> void:
 	t += dt; here = move_toward(here, 1.0 if t < secs - 0.4 and f.alive and f.hero == of else 0.0, dt * 2.8)
 	var k := here * here * (3.0 - 2.0 * here)
 	for m in mats: m.set_shader_parameter("here", k * (0.6 if mine and of == "horus" else 1.0))
-	visible = mine == f.body.own and (not mine or of != "hyacinthus"); if t > 0.2 and here <= 0.0: queue_free(); return
+	visible = mine == f.body.own and (not mine or not of in ["hyacinthus", "hun_batz"]); if t > 0.2 and here <= 0.0: queue_free(); return
 	rotation.y = f.cmd.yaw if mine else lerp_angle(rotation.y, f.cmd.yaw, 1.0 - exp(-dt * 12.0)) if t > 0.1 else f.cmd.yaw
 	match of:
 		"horus":
@@ -107,6 +122,8 @@ func _process(dt: float) -> void:
 				var s := 1.0 if i == 0 else -1.0; limbs[i].scale = Vector3.ONE * maxf(k, 0.02)
 				limbs[i].rotation = Vector3(0.12, (beat + 0.25) * s, (1.0 - k) * 0.9 * s)
 				if mine: limbs[i].position = Vector3(-s * 1.18, f.d.h * 0.66, -1.25); limbs[i].rotation.y = beat * 0.7 * s   # only the roots of the feathers, at the edges of the view
+		"hun_batz":
+			limbs[0].scale = Vector3(maxf(k, 0.02), 1.0, 1.0 + (1.0 - k) * 2.0); limbs[0].position.y = f.d.h + 0.55 + sin(t * 2.2) * 0.06
 		"atalanta":
 			var run := clampf(Vector2(f.velocity.x, f.velocity.z).length() / 6.0, 0.0, 1.3); tread += dt * (2.5 + run * 13.0)
 			for i in 2:
