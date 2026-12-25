@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.91.0"
+const VERSION := "0.92.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -50,9 +50,10 @@ func _heading(p: Node) -> String:                   # which page is this? The fi
 	if p == null or not is_instance_valid(p): return ""
 	for l in p.find_children("*", "Label", true, false): return l.text
 	return "?"
+var cloth: Tween                                    # the dark, on its way out
 func curtain() -> void:                             # a match opens and closes out of the dark, never with a jump
 	var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); over_all.add_child(c)
-	var t := c.create_tween(); t.tween_interval(0.06); t.tween_property(c, "color:a", 0.0, 0.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE); t.tween_callback(over_all.queue_free)
+	var t := c.create_tween(); cloth = t; t.tween_interval(0.06); t.tween_property(c, "color:a", 0.0, 0.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE); t.tween_callback(over_all.queue_free)
 const DUSK := 0.8                                   # how dark the fight behind a page is: the same on all of them
 func blank(dark := 0.0) -> Control:
 	var c := ColorRect.new(); c.color = Color(0.05, 0.06, 0.1, dark); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_STOP if dark > 0.0 else Control.MOUSE_FILTER_IGNORE; return c
@@ -339,7 +340,7 @@ func pick_page() -> void:   # practice: another champion, without leaving the ra
 	show_page(c)
 func switch_to(h: String) -> void:
 	pick = h; Settings.hero = h; Settings.save(); show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; pressed = 0
-	range_.swap(sim.bodies[me], h); view.hear(sim.ev); sim.ev.clear(); view.recast(me); hud.swapped()
+	range_.swap(sim.bodies[me], h); view.hear(sim.ev); sim.ev.clear(); view.recast(me); Warm.go(view, [sim.bodies[me]], false); hud.swapped()
 func picking() -> bool: return page != null and page.has_meta("picker")
 const HALO := "shader_type canvas_item; uniform vec4 col : source_color;
 void fragment(){ vec2 p = (UV - vec2(0.5, 0.5)) * 2.0; float d = length(p * vec2(1.0, 1.05)); vec2 q = p * vec2(1.5, 1.0); float a = atan(q.y, q.x);
@@ -359,6 +360,8 @@ func _open() -> void: sim.begin()
 func _show_match() -> void:
 	view = View.new(); add_child(view); view.setup(sim, me); hud = Hud.new(); ui.add_child(hud); hud.setup(sim, view, me); hud.range_ = range_; view.hud = hud; hud.boon.connect(choose)
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; Music.play(MapData.ALL[sim.map.id].music); pressed = 0
+	if cloth and cloth.is_valid(): cloth.pause()
+	Warm.go(view, sim.bodies, true, func() -> void: if cloth and cloth.is_valid(): cloth.play())
 func choose(i: int) -> void:
 	if Net.role != Net.OFF: net.choose(i)
 	else: sim.choose(sim.bodies[me], i)

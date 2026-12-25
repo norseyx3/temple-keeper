@@ -290,7 +290,7 @@ func _ready() -> void:
 				for k in hs.size():
 					var q := hs[k].split("."); var ab: Dictionary = Sim.new("olympus", 1).add(q[0], 0).abil[q[1]]; if ab.get("kind", "") != "nova": ab = ab.get("land", ab.get("crash", ab))
 					var spot := Vector3(0, 0, k * 40.0); c.position = spot + Vector3(0, 20, 13.5); c.look_at(spot); v.add_child(Fx.block(Vector3(0.8, 2, 0.8), Color.WHITE, spot + Vector3.UP)); await wait(2)
-					Bursts.go(v, spot, q[0], Bursts.way(ab), ab.get("rad", 3.0)); Volume.burst(v, spot, {}, ab.get("rad", 3.0), 0.0, View.KIN, false)
+					Bursts.go(v, spot, q[0], Bursts.way(ab), ab.get("rad", 3.0)); Volume.burst(v, spot, {}, ab.get("rad", 3.0), 0.0, View.FOE if "foe" in q else View.KIN, "foe" in q, q[0])
 					for j in 6: await wait(4); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); var cut := im.get_region(Rect2i(350, 0, 900, 900)); cut.resize(300, 300); strip.blit_rect(cut, Rect2i(0, 0, 300, 300), Vector2i(j * 300, k * 300))
 				strip.save_png("%s/%02d_bursts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"gifts":   # gifts:hero,hero,... : what each healer sends across, eight moments of it from left to right, from above as in a match
@@ -333,6 +333,39 @@ func _ready() -> void:
 				else: c.position = Vector3(0, 1.4 - (n - 1) * 1.7, 30)
 				c.make_current(); await wait(6); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a).left(20)]); i += 1; v.queue_free(); await wait(1); continue
 			"end": Settings.map = ""; Settings.size = int(a[2]) if a.size() > 2 else 3; fight("xochipilli"); await run(float(a[3]) if a.size() > 3 else 24.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish(); RenderingServer.render_loop_enabled = false; await wait(int(60 * float(a[1])) if a.size() > 1 else 4); RenderingServer.render_loop_enabled = true; await wait(3)
+			"hitch":   # hitch:hero:secs:seed : the frames of a match that took much longer than those around them, and which paint was new in them. Start it small: --resolution 320x180
+				seed(int(a[3]) if a.size() > 3 else 1); Settings.map = "olympus"; fight(a[1]); get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED; get_viewport().scaling_3d_scale = 0.4; main.hud.visible = false; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; var took := []; var had: Dictionary = Fx.shaders.duplicate(); var t0 := Time.get_ticks_usec(); var bad := []; var born := []; var shown := {}; get_tree().node_added.connect(func(x): if x is GeometryInstance3D: born.append(x)); var kinds := {}; var draw := [0]; RenderingServer.frame_pre_draw.connect(func(): draw[0] = Time.get_ticks_usec())
+				match OS.get_environment("CUT"):
+					"brains": main.brains.clear()
+					"fx": Fx.off = true
+					"wake": for f in main.view.men: if f.wake: f.wake.free(); f.wake = null
+					"act": for b in main.brains: b.set_meta("calm", true)
+					"loose": for f in main.view.men: f.model.loose.set_process(false)
+					"men": for f in main.view.men: f.scale = Vector3.ONE * 0.001
+				for k in int(float(a[2]) * 60):
+					await RenderingServer.frame_post_draw; var t1 := Time.get_ticks_usec(); var ms := (t1 - t0) / 1000.0; t0 = t1; var ink: float = (t1 - draw[0]) / 1000.0; var fresh := []
+					for x in born: if is_instance_valid(x): for m in paints(x): if not kinds.has(m): kinds[m] = true; fresh.append(m)
+					var crowd := {}
+					for x in born: if is_instance_valid(x): for m in paints(x): crowd[m] = crowd.get(m, 0) + 1
+					if OS.has_environment("BORN"): fresh.append("born %s" % crowd)
+					born.clear()
+					var lit := 0; var now := {}
+					for x in main.view.find_children("*", "VisualInstance3D", true, false):
+						if not x.is_visible_in_tree(): continue
+						now[x] = true
+						if not shown.has(x) and OS.has_environment("BORN"): fresh.append("+" + String(main.view.get_path_to(x)).left(60))
+						if x is Light3D: lit += 1
+						elif x is GeometryInstance3D: for m in paints(x): if not kinds.has(m): kinds[m] = true; fresh.append("seen " + m + " " + String(x.get_path()).right(40))
+					shown = now; fresh.append("lights %d" % lit)
+					for x in Fx.shaders: if not had.has(x): fresh.append(x); had[x] = true
+					var near := took.slice(-40); near.sort(); var mid: float = near[near.size() / 2] if near.size() > 5 else 9999.0; took.append(ms); if k == 6: printerr("shot begun")
+					t0 = Time.get_ticks_usec()
+					if ms > mid * 1.8 + 6.0: bad.append([ms - mid, k, ink, fresh])
+				if OS.has_environment("BORN"): print("shot all ", took.map(func(x): return int(x)))
+				took.sort(); var sum := 0.0; for x in bad: sum += x[0]
+				print("shot hitch: usual %.1f ms, %d late frames, %.0f ms lost" % [took[took.size() / 2], bad.size(), sum]); bad.sort_custom(func(x, y): return x[0] > y[0])
+				for x in bad.slice(0, 14): print("shot  +%.0f ms at %.1f s, %.0f of them drawing: %s" % [x[0], x[1] / 60.0, x[2], ", ".join(x[3])])
+				continue
 			"score": Settings.map = ""; fight("hecate"); await run(float(a[1])); main.hud.show_score = true; main.hud.queue_redraw()
 		await wait(2); get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, i, "_".join(a)]); print("shot ", job); i += 1
 	get_tree().quit()
@@ -340,6 +373,18 @@ func _ready() -> void:
 func fight(h: String) -> void:
 	Settings.size = 3; Settings.boons = false; main.begin(h); main.sim.clock = 0.1
 	main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true)
+func paints(x: GeometryInstance3D) -> Array:   # which program each surface needs: a name for every sort of paint
+	var out := []; var ms := [x.material_override, x.material_overlay]; var mesh: Mesh = x.mesh if x is MeshInstance3D or x is CPUParticles3D else (x.multimesh.mesh if x is MultiMeshInstance3D and x.multimesh else null)
+	if mesh: for k in mesh.get_surface_count(): ms.append((x.get_surface_override_material(k) if x is MeshInstance3D and x.get_surface_override_material(k) else mesh.surface_get_material(k)))
+	for m in ms:
+		var n := 0
+		while m:
+			var key := "?"
+			if m is ShaderMaterial and m.shader: key = "own %d" % m.shader.get_rid().get_id(); var nm = Fx.shaders.find_key(m.shader); if nm: key = nm
+			elif m is StandardMaterial3D: key = "std t%d b%d c%d s%d d%d v%d bb%d %s%s%s%s" % [m.transparency, m.blend_mode, m.cull_mode, m.shading_mode, m.depth_draw_mode, int(m.vertex_color_use_as_albedo), m.billboard_mode, "tex " if m.albedo_texture else "", "emi " if m.emission_enabled else "", "rim " if m.rim_enabled else "", "sten " if m.stencil_mode else ""]
+			out.append(key + (" many" if not x is MeshInstance3D else "")); m = m.next_pass; n += 1
+			if n > 5: break
+	return out
 func wait(n: int) -> void: for k in n: await get_tree().process_frame
 func skip(n: int) -> void: RenderingServer.render_loop_enabled = false; await wait(n); RenderingServer.render_loop_enabled = true; await wait(3)   # time goes by without a picture of it
 func play(till: Callable, most := 8.0) -> void:   # the match and its picture in step, one tick a frame

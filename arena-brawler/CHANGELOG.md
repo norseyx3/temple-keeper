@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.92.0 (2026-12-25 08:13 UTC): Made of their own stuff
+- Every burst now has a surface of its own: flames lick up Xiuhtecuhtli's, a wave climbs Tiamat's, stone courses crack on Geb's, lightning runs over Raijin's, and there are leaves, feathers, sun rays, ice, bones, music and webs. Before, they were all the same blue glass. The rim still says whose side it is on.
+- The glass over lasting patches of ground lost its white ribs, so the patch itself can be seen.
+- No more stalls the first time an ability is seen. While a match is still dark, everything its champions can do is drawn once out of sight. Before, the graphics card had about seventy new things to learn in the first seconds of the first fight.
+- For testing: `hitch:hero:seconds:seed` lists late frames.
+
 ## v0.91.0 (2026-12-25 07:22 UTC): Something growing
 - The four arenas have something of their own on their walls: olives in clay pots and amphoras on Olympus, skulls with jade eyes and censers in Xibalba, asphodels and blue lamps on the meadow, tray pines and stone lanterns on Kunlun, and creepers down the sides. Both halves of an arena wear the same, nothing stands on the floor, and it all turns see-through together with its wall.
 - Trees, stones and shrubs grow in the empty land between the arena and the stands: cypresses and broken columns, palms and carved stones, willows, pines and bamboo. Tall ones only stand behind the arena, where they cannot hide anybody.

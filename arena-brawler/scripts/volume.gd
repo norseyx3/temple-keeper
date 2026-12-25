@@ -10,9 +10,30 @@ void fragment(){ float rows = max(2.0, floor(high * px)); float y = UV.y; float 
  float lip = step(1.0 - 1.1 / rows, y); ALBEDO = mix(col.rgb, vec3(1.0), mote * 0.5); ALPHA = clamp((0.5 * pow(1.0 - y, 1.7) + 0.08 + lip * 0.34 + mote * 0.4) * strong * col.a, 0.0, 1.0); }"
 const DOME := "shader_type spatial; render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
 uniform vec4 col : source_color; uniform float strong = 1.0; uniform bool foe = false; varying vec3 p; void vertex(){ p = VERTEX; }
-void fragment(){ float rim = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); rim = rim * rim; float band = foe ? step(0.72, fract(p.y * 5.0 - TIME * 0.35)) * 0.1 : 0.0; float rib = max(step(0.992, abs(cos(atan(p.z, p.x) * 3.0))), step(abs(p.y - 0.55), 0.018)) * 0.26 * (1.0 - step(0.97, p.y)); float shine = step(0.985, dot(normalize(p), normalize(vec3(-0.5, 0.75, 0.15)))) * 0.35;
- ALBEDO = mix(col.rgb, vec3(1.0), clamp(shine + rib * 2.2 + rim * 0.25, 0.0, 0.75)); ALPHA = clamp((0.09 + rim * 0.85 + band + rib + shine) * strong * col.a, 0.0, 1.0); }"
+void fragment(){ float rim = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); rim = rim * rim; float band = foe ? step(0.72, fract(p.y * 5.0 - TIME * 0.35)) * 0.1 : 0.0; float foot = 1.0 - step(0.045, p.y); float shine = step(0.988, dot(normalize(p), normalize(vec3(-0.5, 0.75, 0.15)))) * 0.25;
+ ALBEDO = mix(col.rgb, vec3(1.0), clamp(shine + foot * 0.2 + rim * 0.2, 0.0, 0.6)); ALPHA = clamp((0.045 + rim * 0.8 + band + foot * 0.5 + shine) * strong * col.a, 0.0, 1.0); }"
 static var meshes := {}
+
+## The same dome, made of what the champion is made of. Its rim keeps the side's colour, so nobody has to guess whose it is.
+const SKINS := {"flame": 1, "drop": 2, "rock": 3, "bolt": 4, "cloud": 5, "feather": 5, "ribbon": 5, "leaf": 6, "petal": 6, "heart": 6, "star": 7, "sun": 7, "coin": 7, "shard": 8, "bone": 9, "note": 10, "needle": 11, "yarn": 11, "flake": 12, "sprout": 6, "wreath": 6, "ankh": 7, "key": 7}
+const SKIN := "shader_type spatial; render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
+uniform vec4 col : source_color; uniform vec4 own : source_color; uniform vec4 lit : source_color; uniform float strong = 1.0; uniform float age = 0.0; uniform float high = 1.0; uniform bool foe = false; uniform int skin = 0; varying vec3 p; void vertex(){ p = VERTEX; }
+float die(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment(){ float rim = 1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0); rim = rim * rim; float w = atan(p.z, p.x); float y = p.y; float k = 0.0; float hot = 0.0;
+ if (skin == 1) { float tongue = 0.34 + 0.2 * sin(w * 7.0 + age * 9.0) + 0.13 * sin(w * 13.0 - age * 14.0) + 0.45 * age; k = step(y, tongue); hot = step(y, tongue - 0.2); }
+ else if (skin == 2) { float wave = 0.5 + 0.45 * age + 0.09 * sin(w * 6.0 + age * 8.0) + 0.04 * sin(w * 15.0 - age * 12.0); k = step(y, wave) * 0.85; hot = step(abs(y - wave + 0.05), 0.05) + step(0.84, sin(y * 34.0 + 2.0 * sin(w * 5.0) - age * 20.0)) * 0.5; }
+ else if (skin == 3) { vec2 u = vec2(w * 1.91 + floor(y * 4.0) * 0.5, y * 4.0); vec2 f = fract(u); float gap = step(min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)), 0.07); float there = step(age * 1.15, die(floor(u)) + 0.25); k = (1.0 - gap) * there * 0.8; hot = step(0.62, die(floor(u) + 3.0)) * 0.4; }
+ else if (skin == 4) { float n = floor((w + 3.14159) * 1.4324); float mid = (n + 0.5) / 1.4324 - 3.14159; float jag = 0.16 * (abs(fract(y * 3.0 + die(vec2(n, floor(age * 6.0)))) - 0.5) * 4.0 - 1.0); float d = abs((w - mid) * sqrt(max(1.0 - y * y, 0.02)) - jag); k = step(d, 0.085); hot = step(d, 0.04); }
+ else if (skin == 5) { float s = sin(w * 3.0 + y * 9.0 - age * 9.0); k = smoothstep(0.35, 0.75, s) * 0.8; hot = step(0.9, s); }
+ else if (skin == 6) { vec2 u = vec2(w * 1.5915 + y * 2.2 - age * 1.2, y * 3.4); vec2 f = fract(u + vec2(0.5 * mod(floor(u.y), 2.0), 0.0)) - 0.5; float leaf = abs(f.x + f.y * 0.4) * 2.0 + f.y * f.y * 5.0; k = step(leaf, 0.62) * 0.9; hot = step(abs(f.x + f.y * 0.4), 0.035) * step(leaf, 0.55); }
+ else if (skin == 7) { float ray = cos(w * 9.0 + age * 2.0); k = smoothstep(0.1, 0.35, ray - 0.35 * y) * (0.45 + 0.45 * y); hot = step(0.93, y) + step(0.86, ray); }
+ else if (skin == 8) { vec2 u = vec2(w * 1.5915, y * 3.0); vec2 f = fract(u); vec2 id = floor(u) + (f.x + f.y > 1.0 ? vec2(0.37, 0.71) : vec2(0.0)); float side = min(min(f.x, f.y), abs(f.x + f.y - 1.0)); side = min(side, min(1.0 - f.x, 1.0 - f.y)); k = 0.25 + 0.5 * die(id); hot = step(side, 0.03) + step(0.8, die(id + floor(age * 5.0))); }
+ else if (skin == 9) { float rib = abs(cos(w * 5.0)); k = step(0.86 - 0.1 * y, rib) * step(y, 0.9); hot = step(0.95, rib) + step(abs(y - 0.9), 0.05); k = max(k, step(abs(y - 0.9), 0.05)); }
+ else if (skin == 10) { float v = (y - 0.32 - 0.07 * sin(w * 4.0 - age * 9.0)) * 9.0; float line = step(abs(fract(v) - 0.5), 0.13) * step(0.0, v) * step(v, 5.0); vec2 u = vec2(w * 1.2732 + age * 0.8, 0.0); float n = floor(u.x); float d = length(vec2((fract(u.x) - 0.5) * 4.2, v - 0.5 - floor(die(vec2(n, 1.0)) * 5.0))); hot = step(d, 0.62); k = max(line * 0.75, hot); }
+ else if (skin == 11) { float spoke = step(abs(fract(w * 1.5915) - 0.5) * sqrt(max(1.0 - y * y, 0.02)), 0.022); float sag = 0.1 * (0.25 - pow(fract(w * 1.5915 + 0.5) - 0.5, 2.0)); float ring = step(abs(fract((y + sag) * 5.5) - 0.5), 0.085); k = max(spoke, ring) * 0.95 * step(y, age * 4.0 + 0.2); hot = spoke; }
+ else if (skin == 12) { vec2 u = vec2(w * 1.2732 + 0.5 * floor(y * 2.6), y * 2.6 + age * 0.5); vec2 f = (fract(u) - 0.5) * vec2(1.25, 1.0); float r = length(f); float t = atan(f.y, f.x); float arm = abs(sin(t * 3.0)) * r; k = max(step(arm, 0.045), step(abs(r - 0.2) + abs(sin(t * 3.0)) * 0.1, 0.06)) * step(r, 0.42); hot = k; k = max(k, 0.14); }
+ hot = clamp(hot, 0.0, 1.0); float edge = step(1.0 - 0.055 - (foe ? 0.03 * step(0.5, fract(w * 6.3662)) : 0.0), 1.0 - y); vec3 body = mix(own.rgb, lit.rgb, hot);
+ float mine = clamp(rim * 1.1 + edge, 0.0, 1.0); ALBEDO = mix(body, mix(col.rgb, vec3(1.0), 0.15), mine); ALPHA = clamp(max(k * 0.62 + 0.05, mine * 0.9) * strong * col.a, 0.0, 1.0); }"
 
 static func _node(mesh: Mesh, code: String, c: Color, foe: bool, high: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; mi.scale.y = high
@@ -56,13 +77,19 @@ static func lasting(a: Dictionary, rad: float, c: Color, foe: bool) -> MeshInsta
 	if a.get("look", "") in POOLS: return wall(a, rad, 0.45, c, foe)
 	return dome(rad, minf(rad * 0.95, 3.3), c, foe)
 
-static func burst(m: Node3D, at: Vector3, a: Dictionary, rad: float, turn: float, c: Color, foe: bool) -> void:   # it goes off: a dome swells, or the walls of a shape shoot up
+static func burst(m: Node3D, at: Vector3, a: Dictionary, rad: float, turn: float, c: Color, foe: bool, hero := "") -> void:   # it goes off: a dome swells, or the walls of a shape shoot up
 	if Fx.off: return
 	var plain: bool = a.get("shape", "") == "" and not a.get("tall", false)
 	var n := dome(1.0, 1.0, c, foe) if plain else wall(a, rad, 0.1, c, foe); m.add_child(n); n.position = at; n.rotation.y = -turn
+	if plain and hero != "":
+		var g: Array = Gifts.OF.get(hero, []); var of: Array = Bursts.OF.get(hero, [g[0], g[3], g[4]] if g else []); var m2 := ShaderMaterial.new(); m2.shader = Fx._shader("skin", SKIN)
+		if of and SKINS.has(of[0]):
+			for q in [["col", c], ["own", of[1]], ["lit", of[2]], ["foe", foe], ["skin", SKINS[of[0]]]]: m2.set_shader_parameter(q[0], q[1])
+			n.material_override = m2; n.create_tween().tween_method(func(x: float) -> void: m2.set_shader_parameter("age", x), 0.0, 1.0, 0.44)
 	var high := minf(rad * 0.85, 3.2) if plain else (3.6 if a.get("tall", false) else 1.7); var tw := n.create_tween()
 	if plain: n.scale = Vector3(rad, high, rad) * 0.25; tw.tween_property(n, "scale", Vector3(rad, high, rad), 0.16).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	else: tw.tween_method(func(x): rise(n, x), 0.1, high, 0.12).set_ease(Tween.EASE_OUT)
+	if hero != "" and plain: tw.tween_interval(0.08)
 	tw.tween_method(func(x): strong(n, x), 1.0, 0.0, 0.26); tw.tween_callback(n.queue_free)
 
 # --- on its way ---
