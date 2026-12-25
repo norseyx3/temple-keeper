@@ -19,7 +19,7 @@ static func open(main_: Node) -> Lobby:
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 	net.changed.connect(draw_all)
-	net.said.connect(func(t): old = t; if is_instance_valid(note): note.text = t)
+	net.said.connect(func(t): old = t; if is_instance_valid(note): note.text = t; note.visible = true)
 	draw_all()
 
 func draw_all() -> void:
@@ -53,9 +53,9 @@ func _door() -> void:
 
 func _field(text: String, now: String, most: int) -> Array:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14)
-	var l := Look.label(text, 19); l.custom_minimum_size.x = 170; h.add_child(l)
-	var e := LineEdit.new(); e.text = now; e.max_length = most; e.custom_minimum_size = Vector2(336, 40); e.add_theme_font_override("font", Look.font); e.add_theme_font_size_override("font_size", 19)
-	e.add_theme_stylebox_override("normal", Look.box(Color(0.07, 0.08, 0.13), Color(0.42, 0.4, 0.34), 2, 8)); e.add_theme_stylebox_override("focus", Look.box(Color(0, 0, 0, 0), Look.GOLD, 2, 8)); h.add_child(e)
+	var l := Look.label(text, 19); l.custom_minimum_size.x = 160; h.add_child(l)
+	var e := LineEdit.new(); e.text = now; e.max_length = most; e.custom_minimum_size = Vector2(346, 42); e.size_flags_horizontal = SIZE_EXPAND_FILL; e.add_theme_font_override("font", Look.font); e.add_theme_font_size_override("font_size", 19)
+	var b := Look.box(Color(0.07, 0.08, 0.13), Color(0.42, 0.4, 0.34), 2, 8); b.content_margin_left = 14; b.content_margin_right = 14; e.add_theme_stylebox_override("normal", b); e.add_theme_stylebox_override("focus", Look.box(Color(0, 0, 0, 0), Look.GOLD, 2, 8)); h.add_child(e)
 	return [h, e]
 
 func _join(address: String) -> void:
@@ -82,16 +82,18 @@ func _room() -> void:
 	var me := multiplayer.get_unique_id(); var mine: Dictionary = net.people.get(me, {})
 	if mine.is_empty(): return
 	var hosting := Net.role == Net.HOST
-	_put(Look.label("Lobby", 52, Look.GOLD, Look.title_font), PRESET_TOP_LEFT, Vector2(60, 36))
-	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 40)
+	_put(Look.label("Lobby", 52, Look.GOLD, Look.title_font), PRESET_TOP_LEFT, Vector2(54, 30))
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 24)
 	for t in 2:
-		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); v.custom_minimum_size.x = 440
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); v.custom_minimum_size.x = 430
 		v.add_child(Look.label(Match.TEAM_NAMES[t], 34, Arena.TEAM_COL[t].lightened(0.2), Look.title_font))
+		v.size_flags_vertical = SIZE_SHRINK_CENTER
 		for role in Heroes.ROLES:
 			var here := net.people.keys().filter(func(p): return net.people[p].team == t and Heroes.DATA[net.people[p].hero].role == role)
 			for i in Heroes.NEED[role]:
 				var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); h.custom_minimum_size.y = 58
-				var pic := TextureRect.new(); pic.custom_minimum_size = Vector2(54, 54); pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; h.add_child(pic)
+				var pic := TextureRect.new(); pic.custom_minimum_size = Vector2(54, 54); pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				var seat := PanelContainer.new(); seat.add_theme_stylebox_override("panel", Look.box(Color(1, 1, 1, 0.05), Color(1, 1, 1, 0.1), 1, 8)); seat.add_child(pic); h.add_child(seat)
 				var r := Look.label(role, 15, Look.ROLE_COL[role]); r.custom_minimum_size.x = 74; r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; r.size_flags_vertical = SIZE_EXPAND_FILL
 				h.add_child(r)
 				var text := "Bot"; var col := Look.DIM
@@ -101,7 +103,7 @@ func _room() -> void:
 				var l := Look.label(text, 21, col, Look.bold if i < here.size() else null); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; l.size_flags_vertical = SIZE_EXPAND_FILL; h.add_child(l)
 				v.add_child(h)
 		var pan := Look.panel(24); pan.add_child(v); row.add_child(pan)
-	_put(row, PRESET_CENTER_LEFT, Vector2(60, 10))
+	_put(row, PRESET_CENTER_LEFT, Vector2(50, 10))
 	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
 	if hosting: side.add_child(Look.lead(Look.button("Start the match", net.start, 28, 380)))
 	elif net.running: side.add_child(Look.button("Join the fight", net.enter, 28, 380))
@@ -116,18 +118,23 @@ func _room() -> void:
 	for o in opts:
 		var b := Look.button(o[0], func(): o[1].call(); net._tell_lobby(), 18, 380); b.disabled = not hosting; side.add_child(b)
 	if hosting:
-		var ips := Net.addresses()
-		side.add_child(Look.label("Your address: " + (", ".join(ips.slice(0, 3)) if ips else "not connected to a network"), 17, Look.CREAM))
-		var t := Look.label("Friends elsewhere can join if your router sends UDP port %d to this computer, or over a shared private network such as Tailscale." % Net.PORT, 15, Look.DIM)
+		var ips := Net.addresses() if not OS.has_environment("AGON_SHOT") else ["192.168.1.24"]
+		side.add_child(Look.label("Your address, for friends to type" if ips else "This computer is on no network", 16, Look.CREAM))
+		for ip: String in ips.slice(0, 3):
+			var h := HBoxContainer.new(); var l := Look.label(ip, 24, Look.GOLD, Look.bold); l.size_flags_horizontal = SIZE_EXPAND_FILL; h.add_child(l); side.add_child(h)
+			h.add_child(Look.button("Copy", func(): DisplayServer.clipboard_set(ip); note.visible = true; note.text = "%s is copied." % ip, 16, 90))
+		var t := Look.label("Friends elsewhere can join if your router sends UDP port %d to this computer, or over a shared private network such as Tailscale." % Net.PORT, 15, Look.CREAM.darkened(0.25))
 		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 380; side.add_child(t)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; note.custom_minimum_size.x = 380; note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	side.add_child(note)
+	note.visible = old != ""; side.add_child(note)
 	side.add_child(Look.button("Leave", func(): net.stop(); main.friends(), 18, 380))
-	_put(side, PRESET_CENTER_RIGHT, Vector2(-50, 0))
+	var box := Look.panel(24); box.add_child(side); _put(box, PRESET_CENTER_RIGHT, Vector2(-50, 10))
+	await get_tree().process_frame   # wrapped words know their height only now
+	if is_instance_valid(box): box.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE); box.position += Vector2(-50, 10)
 
 func _switch(mine: Dictionary) -> void:   # keep the hero if it is free over there, else the nearest thing
 	var id := multiplayer.get_unique_id(); var t: int = 1 - mine.team
 	var role: String = Heroes.DATA[mine.hero].role
 	var order := [mine.hero] + Heroes.pool().filter(func(h): return Heroes.DATA[h].role == role) + Heroes.ORDER
 	for h in order: if net.fits(id, t, h): net.ask(t, h); return
-	note.text = "That side is full."
+	note.visible = true; note.text = "That side is full."

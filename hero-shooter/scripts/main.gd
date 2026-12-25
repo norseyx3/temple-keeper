@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.71.0"
+const VERSION := "0.72.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -33,6 +33,7 @@ func _ready() -> void:
 	if OS.has_environment("AGON_NET"): add_child(load("res://tests/net.gd").new()); return
 	if OS.has_environment("AGON_HANDS"): add_child(load("res://tests/hands.gd").new()); title(); return
 	if OS.has_environment("AGON_MOUSE"): add_child(load("res://tests/mouse.gd").new()); return
+	if OS.has_environment("AGON_FLOWS"): add_child(load("res://tests/flows.gd").new()); return
 	if OS.has_environment("AGON_SHOT"): add_child(load("res://tests/shots.gd").new()); return
 	title()
 
@@ -284,8 +285,8 @@ func _ended(win: int) -> void:
 	Sfx.ui("win" if good else "lose", 0.0)
 	await get_tree().create_timer(2.0).timeout
 	if m == null: return
+	clear(); _drop_vista(); hud = null   # whatever stood open when the match ended: the pause, the options, the hero choice
 	in_menu = true; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	hud.visible = false
 	var h_ := net.highlight()
 	if h_:
 		await _show_again(h_, m.fighters.map(func(f): return [f.hero, f.team, f.label]))

@@ -1,5 +1,11 @@
 # Agon changelog
 
+## v0.72.0 (2026-12-25 02:02 UTC): Every Door Closes
+- Fixed: a match that ended while you were choosing another hero never showed its last page.
+- The pause, the options and the hero choice now close by themselves when a match ends.
+- The lobby is easier to read: the host's address is large with a button to copy it, and everything stands on a panel.
+- A new test goes through the menus in every order before each release: matches ending under an open menu, fighting again, leaving, and a host who vanishes.
+
 ## v0.71.0 (2026-12-25 01:43 UTC): The Curtain Rises
 - Fixed a serious fault: after changing hero in the middle of a match, the scenery of the menu stayed in front of the fight until the match ended. A test now watches for it.
 - The scoreboard shows the best of the ten in gold in every column, and noughts step back.
