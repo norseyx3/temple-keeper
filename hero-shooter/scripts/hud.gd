@@ -667,7 +667,8 @@ func _scores(o: Vector2) -> void:
 static func board(ci: Hud, o: Vector2, m: Match, f: Fighter) -> void:
 	plate(ci, Rect2(o, Vector2(1040, 500)), Color(0.06, 0.07, 0.11, 0.92), Color(0.42, 0.4, 0.34), 2)
 	var heads := ["Kills", "Assists", "Deaths", "Damage", "Healing", "Blocked", "On altar"]
-	var y := o.y + 34
+	var y := o.y + 34; var done := m.state == Match.OVER; const KEYS := ["kills", "assists", "", "dmg", "heal", "blocked", "point"]; var most := {}
+	for k: String in KEYS: if k: for x in m.fighters: most[k] = maxf(most.get(k, 1.0), int(x.stats[k]))
 	for team in [f.team, 1 - f.team]:
 		ci.txt(Vector2(o.x + 24, y), "Your side" if team == f.team else "Their side", 20, ci.side(team))
 		for i in heads.size(): ci.txt(Vector2(o.x + 500 + i * 84, y), heads[i], 14, Look.DIM, 2)
@@ -675,11 +676,11 @@ static func board(ci: Hud, o: Vector2, m: Match, f: Fighter) -> void:
 		for x in m.fighters:
 			if x.team != team: continue
 			if x == f: ci.draw_rect(Rect2(o.x + 8, y, 1024, 36), Color(1, 0.9, 0.6, 0.12))
-			if Look.faces.has(x.hero): ci.draw_texture_rect(Look.faces[x.hero], Rect2(o.x + 20, y + 2, 32, 32), false, Color.WHITE if x.alive else Color(0.4, 0.4, 0.4))
-			ci.txt(Vector2(o.x + 62, y + 25), x.label, 18, Look.CREAM); ci.txt(Vector2(o.x + 235, y + 25), x.d.role, 14, Look.ROLE_COL[x.d.role])
+			if Look.faces.has(x.hero): ci.draw_texture_rect(Look.faces[x.hero], Rect2(o.x + 20, y + 2, 32, 32), false, Color.WHITE if x.alive or done else Color(0.4, 0.4, 0.4))
+			ci.txt(Vector2(o.x + 62, y + 25), x.label, 18, Look.CREAM); ci.txt(Vector2(o.x + 235, y + 25), x.d.name if done else x.d.role, 14, Look.ROLE_COL[x.d.role])
 			var s: Dictionary = x.stats
 			var vals := [s.kills, s.assists, s.deaths, int(s.dmg), int(s.heal), int(s.blocked), "%d s" % int(s.point)]
-			for i in vals.size(): ci.txt(Vector2(o.x + 500 + i * 84, y + 25), str(vals[i]), 18, Color.WHITE, 2)
-			if x.is_player or team == f.team: ci.txt(Vector2(o.x + 385, y + 25), "%d%%" % int(x.faith), 15, Color(1, 0.88, 0.45), 2)
+			for i in vals.size(): ci.txt(Vector2(o.x + 500 + i * 84, y + 25), str(vals[i]), 18, Color(1, 0.84, 0.42) if KEYS[i] and int(s[KEYS[i]]) >= most[KEYS[i]] else Color.WHITE if int(s[KEYS[i]] if KEYS[i] else 1) > 0 else Look.DIM, 2)   # the best of the ten in gold, a nought out of the way
+			if not done and (x.is_player or team == f.team): ci.txt(Vector2(o.x + 385, y + 25), "%d%%" % int(x.faith), 15, Color(1, 0.88, 0.45), 2)
 			y += 39
 		y += 38

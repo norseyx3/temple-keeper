@@ -320,6 +320,16 @@ func _ready() -> void:
 					print("SEEN %d at %s yaw %.2f pitch %.2f" % [ii, main.player.cam.global_position, main.player.yaw, main.player.pitch])
 					var i7 := get_viewport().get_texture().get_image(); i7.convert(Image.FORMAT_RGB8); i7.resize(640, 360, Image.INTERPOLATE_BILINEAR); ss.blit_rect(i7, Rect2i(0, 0, 640, 360), Vector2i(ii % 3 * 640, ii / 3 * 360))
 				ss.save_png("%s/%02d_%s_strip.png" % [out, i, job.replace(":", "_")])
+			"after":   # after:hero : the scoreboard, the pause, changing hero in a match, and the last page of all
+				Settings.mode = "koth"; main.force_map = "moon"; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(28.0, a[1]); var snap := func(n_): get_viewport().get_texture().get_image().save_png("%s/after_%s.png" % [out, n_])
+				Input.action_press("score"); await wait(4); snap.call("score"); Input.action_release("score"); main.pause(); await wait(4); snap.call("pause"); main.resume(); await wait(3); main.select(true) if main.has_method("select") else null; await wait(8); snap.call("change"); main.resume(); await wait(3)
+				snap.call("back")
+			"ending":   # ending:hero : the last page of a match
+				Settings.mode = "koth"; main.force_map = "moon"; main.begin(a[1]); main.m.clock = 9.9; main.m.unlock = 0.1; await run(22.0, a[1]); main.net.best = {}; main.m.finish(0); RenderingServer.render_loop_enabled = false
+				for k in 60 * 40:
+					await get_tree().process_frame; main.skip = true
+					if main.page.get_children().any(func(c): return c.get_script() and c.get_script().resource_path.ends_with("end_board.gd")): break
+				RenderingServer.render_loop_enabled = true; await wait(90)
 			"podium":   # podium:secs : the winners, a moment after the end
 				Settings.mode = "koth"; main.force_map = ""; main.begin("hyacinthus"); await run(0.3, ""); for o_ in main.m.fighters: o_.stats.kills = randi() % 20; o_.stats.dmg = randi() % 6000
 				main.m.finish(0); RenderingServer.render_loop_enabled = false

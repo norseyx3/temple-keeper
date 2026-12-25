@@ -1,6 +1,6 @@
 extends Node
 ## Screens: title, hero select, the match, and what shows over it.
-const VERSION := "0.70.0"
+const VERSION := "0.71.0"
 const BOTS := ["Io", "Damon", "Thais", "Lykos", "Nyssa", "Orion", "Xoc", "Itzel", "Phaedra", "Kleon", "Chloe", "Balam"]
 var ui: CanvasLayer
 var page: Control
@@ -143,7 +143,7 @@ func select(change := false) -> void:
 			h.add_child(b)
 	place(row, Control.PRESET_CENTER_BOTTOM, Vector2(0, -34))
 	var side := VBoxContainer.new(); side.add_theme_constant_override("separation", 10)
-	side.add_child(Look.lead(Look.button("Change to this hero" if change else ("Take this hero" if picking.is_valid() else "Fight"), _go, 30, 250)))
+	side.add_child(Look.lead(Look.button("Change to this hero" if change else ("Take this hero" if picking.is_valid() else "Fight"), _go, 30 if not change else 24, 250)))
 	if not change and not picking.is_valid():
 		var d := Look.button("", func(): pass, 18, 250)
 		var name_it := func(): d.text = "Bots: " + ["Easy", "Normal", "Hard"][Settings.difficulty]
@@ -265,7 +265,7 @@ func leave(quit_net := false) -> void:
 	get_tree().paused = false
 
 func resume() -> void:
-	in_menu = false; clear()
+	in_menu = false; clear(); _drop_vista()   # or the menus' terrace stays in front of the fight
 	hud = Hud.new(); page.add_child(hud); hud.setup(m, player); player.locked = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

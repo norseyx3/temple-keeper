@@ -1,5 +1,10 @@
 # Agon changelog
 
+## v0.71.0 (2026-12-25 01:43 UTC): The Curtain Rises
+- Fixed a serious fault: after changing hero in the middle of a match, the scenery of the menu stayed in front of the fight until the match ended. A test now watches for it.
+- The scoreboard shows the best of the ten in gold in every column, and noughts step back.
+- The last page of a match names every fighter, and nobody's face is dark there any more.
+
 ## v0.70.0 (2026-12-25 01:33 UTC): Portraits
 - New portraits of all 32 fighters, taken from the painted models: sharp, closer to the face, and filling their frame in the hero choice, the match bar, the training menu and the lobby.
 - The button most people are looking for (Fight, Start the match, Fight again) is gold.

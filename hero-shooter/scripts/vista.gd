@@ -16,7 +16,7 @@ func _init() -> void:
 	cam.fov = 42.0; cam.far = 420.0; world.add_child(cam); cam.position = home
 
 func _ready() -> void:
-	Arena.look = "olympus"; Arena.heavens(world, "dusk"); Arena.beyond(world, "olympus", 24.0, 24.0, 4, 0.42)
+	var was: String = Arena.look; Arena.look = "olympus"; Arena.heavens(world, "dusk"); Arena.beyond(world, "olympus", 24.0, 24.0, 4, 0.42)
 	for s in [[11.0, -0.9], [10.2, -0.6], [9.4, -0.3]]: _disc(s[0], s[1])
 	for i in 7:
 		var a := PI + (i - 3) * 0.42; var p := Vector3(sin(a) * 8.2, 0, cos(a) * 8.2)
@@ -27,6 +27,7 @@ func _ready() -> void:
 	var face := DirectionalLight3D.new(); face.rotation = Vector3(-0.45, 0.5, 0); face.light_energy = 0.55; face.light_color = Color(1, 0.88, 0.78); world.add_child(face)   # so faces are never in the dark
 	for x in [[-9.6, -10.5, 1.0], [9.9, -11.5, 1.1], [13.0, -8.0, 0.9]]: Arena.put(world, "cypress", Vector3(x[0], -1.4, x[1]), 0.0, x[2])
 	for i in 9: Arena.put(world, ["bloom_pink", "bloom_white", "bloom_violet"][i % 3], Vector3(-4.6 + i * 1.25 + sin(i * 7.0) * 0.3, 0, -4.4 + cos(i * 3.0) * 0.8), i * 1.3, 0.8)
+	Arena.look = was   # a match may be waiting behind the menu
 
 func _disc(r: float, y: float) -> void:
 	var c := MeshInstance3D.new(); c.mesh = Round.turned([[0.0, 0.0], [r - 0.2, 0.0], [r, 0.08], [r, 0.22], [r - 0.08, 0.3], [0.0, 0.3]], 72); c.position.y = y; c.material_override = Surface.mat("marble_floor", Color(0.86, 0.84, 0.86)); world.add_child(c)

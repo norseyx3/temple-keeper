@@ -19,6 +19,8 @@ func _ready() -> void:
 			Input.parse_input_event(e); await wait(1)
 		var ok: bool = absf(main.player.yaw - y) > 0.1 and absf(main.player.pitch - p) > 0.05
 		print("ok    " if ok else "FAIL  ", "mouse turns the view ", step, "  mode ", Input.mouse_mode, "  turned %.2f %.2f" % [main.player.yaw - y, main.player.pitch - p]); bad += int(not ok)
+		var bare: bool = main.vista == null or main.vista.is_queued_for_deletion()   # nothing of the menus may stay in front of the fight
+		print("ok    " if bare else "FAIL  ", "only the fight is on the screen ", step); bad += int(not bare)
 	print("fails: ", bad); get_tree().quit()
 func key(k: int) -> void:
 	for on in [true, false]:
