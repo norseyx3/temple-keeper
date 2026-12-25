@@ -263,10 +263,12 @@ func _bar() -> void:
 	txt(r.get_center() + Vector2(0, 7), "%d / %d" % [ceili(b.hp), roundi(b.max_hp)], 17, Color.WHITE)
 	var ey := hy + 26.0; soft(Rect2(first.position.x - 3, ey - 1, w + 6, 12), Color(0.05, 0.05, 0.08, 0.9))
 	for k in 4: var seg := (w - 9.0) / 4.0; var x := first.position.x + k * (seg + 3.0); soft(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); soft(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < 100.0 else Color(1, 0.93, 0.6))
+	for s: String in deny: if b.energy < b.cost(s): soft(Rect2(first.position.x, ey + 1, w * minf(b.cost(s) / 100.0, 1.0), 8), Color(1, 0.3, 0.22, deny[s] * 2.4)); break   # this much it would have cost
 	for i in SHOW.size():
 		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence"))
 		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s
 		soft(q.grow(3), Look.GOLD if lit or (s == "f" and ok) else Color(0.05, 0.05, 0.08, 0.95)); Icons.tile(self, b.hero, s, q.get_center(), q.size.x * 0.5, ok)
+		if b.want == s and s != "m1" and b.want_t > 0.0 and b.alive: soft(q.grow(5), Color(1, 0.95, 0.75, 0.55 + 0.35 * sin(Time.get_ticks_msec() * 0.02)), false, 3)   # asked for, and coming
 		var cd: float = b.cd[s]
 		if cd > 0.0 and s != "m1" and not (a.kind == "seed" and b.seed_at != Vector2.INF):
 			var part := clampf(cd / maxf(a.get("cd", 1.0), 0.01), 0, 1); soft(Rect2(q.position + Vector2(0, q.size.y * (1.0 - part)), Vector2(q.size.x, q.size.y * part)), Color(0.02, 0.02, 0.05, 0.5)); txt(q.get_center() + Vector2(0, 9), str(ceili(cd)) if cd > 1.0 else "%.1f" % cd, 26, Color.WHITE)

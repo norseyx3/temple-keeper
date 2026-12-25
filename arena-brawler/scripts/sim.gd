@@ -258,7 +258,7 @@ func _body(b: Body, dt: float) -> void:
 	# --- wishes: a press is remembered for a moment, so nothing is lost while another cast ends
 	if int(b.cmd.press) & MARK and b.mark_t <= dt: mark(b, b.cmd.aim)
 	b.mark_t -= dt; wish(b, dt)
-	if helpless: b.cast = {}; b.stream = {}; b.want = ""
+	if helpless: b.cast = {}; b.stream = {}   # a press in the last moment of a stun still counts
 	elif b.cast:
 		if b.cast.slot == "m1" and b.want != "" and b.want != "m1" and can(b, b.want): b.cast = {}; _start(b)
 		else:
@@ -274,7 +274,7 @@ func _body(b: Body, dt: float) -> void:
 func wish(b: Body, dt: float) -> void:
 	for i in Body.SLOTS.size():
 		if int(b.cmd.press) & (1 << i): b.want = Body.SLOTS[i]; b.want_t = 0.3
-	b.cmd.press = 0; b.want_t -= dt
+	b.cmd.press = 0; b.want_t -= dt * (0.25 if b.cast or b.rest > 0.0 or b.move else 1.0)   # it hardly fades while the hands are full: a cast can last longer than the memory
 	if b.want_t <= 0.0: b.want = ""
 	if b.want == "":
 		for i in [1, 0]: if int(b.cmd.hold) & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
@@ -305,7 +305,7 @@ func guess(b: Body, dt: float) -> void:
 	for n in b.st.keys(): b.st[n].t -= dt; if b.st[n].t <= 0.0: b.st.erase(n)
 	if not b.alive or not state in [FIGHT, OVER]: b.cast = {}; b.cmd.press = 0; return
 	b.rest = maxf(0.0, b.rest - dt); wish(b, dt)
-	if b.helpless(): b.cast = {}; b.want = ""
+	if b.helpless(): b.cast = {}
 	elif b.cast and not (b.cast.slot == "m1" and b.want != "" and b.want != "m1" and can(b, b.want)):
 		b.cast.t -= dt
 		if b.cast.t <= 0.0: _guess_loose(b, b.cast.slot)

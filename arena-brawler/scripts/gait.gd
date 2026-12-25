@@ -136,7 +136,9 @@ func plant(walk: Animation, root: Node3D, size: float) -> void:   # strides long
 func lay(m: FighterModel, dt: float, go: float, air: float) -> void:   # go: 0 standing, 1 on the move; air: off the ground
 	clock += dt; go = clampf(go, 0, 1) * (1.0 - air); step = fposmod(step + dt * absf(m.pace) * TAU / 0.8 * signf(m.pace), TAU)
 	var still := 1.0 - go; var s := sin(step); var lift := absf(cos(step)); var t := clock * float(g.beat) * 2.0
-	if g.both: var k := fposmod(step, PI) / PI; lift = sin(k * PI); for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(lerpf(-42, 42, k)) * float(g.legs)), go)
+	if g.both:   # up, with the legs coming forward, and then the floor goes by under them until the next one
+		var k := fposmod(step, PI) / PI; var fly := clampf(k / 0.66, 0.0, 1.0); lift = sin(fly * PI); var way := smoothstep(0.0, 1.0, fly) if k < 0.66 else 1.0 - (k - 0.66) / 0.34
+		for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(lerpf(-40, 40, way)) * float(g.legs)), go)
 	elif g.legs != 1.0: for l in feet: l.quaternion = l.quaternion.slerp(Quaternion(l.quaternion.get_axis().normalized(), l.quaternion.get_angle() * float(g.legs)) if absf(l.quaternion.w) < 0.99999 else l.quaternion, go)
 	up = float(g.hop) * lift * go - float(g.thud) * (1.0 if soles.is_empty() else 0.2) * (1.0 - lift) * go + float(g.hover) * (1.0 + 0.3 * sin(t)) * (1.0 - air)
 	if soles.size() == feet.size() and go > 0.01:   # the lowest toe or heel stands on the floor, never in it

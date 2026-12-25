@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.82.0 (2026-12-25 02:03 UTC): No press lost
+- Presses are not lost any more. The game remembered a press for 0.3 seconds, but many casts take longer, so an ability asked for early in another cast never came. Now it always follows. A press in the last moment of a stun counts too.
+- The bar shows it: a pale ring round the ability that is coming next. Red is now only for a real no, and when energy is what is missing, the energy bar flashes how much it would have cost.
+- Tu'er Shen's hop no longer snaps the legs back between hops.
+
 ## v0.81.0 (2026-12-25 01:42 UTC): Feet on the floor
 - Champions who walk no longer slide. Strides are longer and a little quicker, worked out from each one's legs and speed, so a foot stays about where it was put. The body rides over the lowest heel or toe, which keeps feet out of the floor and gives each walk its own bob. Those who glide, skate or hop still do.
 - When one champion makes the same kind of sound with several abilities, each has its own rhythm. Zeus's four thunders and Poseidon's five waves can be told apart by ear. There were 41 such pairs and now there are none.

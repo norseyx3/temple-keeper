@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -111,6 +111,20 @@ func _grounds() -> void:   # a look that nobody can send to the other players wo
 		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
 	for l: String in ["pool", "vapour", "cloud", "fire", "flowers", "ink", "sand", "mist", "moon", "xibalba"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
+func _presses() -> void:   # no press is lost while the hands are full, and none comes back long after
+	var s := Sim.new("olympus", 1); var b := s.add("achilles", 0); s.add("asag", 1); s.state = Sim.FIGHT; b.pos = s.map.orb + Vector2(0, 4); s.bodies[1].pos = b.pos + Vector2(6, 0)
+	var press := func(slot: String): b.cmd.press = 1 << Body.SLOTS.find(slot)
+	b.cmd.aim = b.pos + Vector2(4, 0); press.call("m2"); s.step(); ok(b.cast.get("slot", "") == "m2", "the spear is being thrown"); press.call("space"); var went := false
+	for i in 50: s.step(); went = went or b.cd.space > 0.0
+	ok(went, "a leap asked for early in the throw comes after it")
+	for i in 900: s.step()
+	b.st["stun"] = {"t": 0.15, "p": 1.0, "by": 1, "all": 0.15}; press.call("m2"); went = false
+	for i in 20: s.step(); went = went or b.cast.get("slot", "") == "m2"
+	ok(went, "a throw asked for as the stun ends happens")
+	for i in 900: s.step()
+	b.st["stun"] = {"t": 1.0, "p": 1.0, "by": 1, "all": 1.0}; press.call("m2"); went = false
+	for i in 80: s.step(); went = went or b.cast.get("slot", "") == "m2"
+	ok(not went, "but not one asked for long before")
 func _landings() -> void:   # what stands where an ability came down belongs to one champion, and the game knows how to send it
 	var by := {}
 	for h: String in Heroes.ORDER: for s: String in Body.SLOTS: for a: Dictionary in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("leave", {})]:

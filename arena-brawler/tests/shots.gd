@@ -172,6 +172,8 @@ func _ready() -> void:
 					for f in fs: f.cmd.yaw = -PI / 2; f.velocity = Vector3(5.2, 0, 0) if k < 6 else Vector3.ZERO
 					await wait(40 if k in [0, 6] else 25 if k == 7 else 7); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); strip.blit_rect(im, Rect2i(650, 0, 300, 900), Vector2i(k * 300, 0))
 				strip.save_png("%s/%02d_gait.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"asked":   # asked:hero : the bar with one ability under way, the next one asked for, and one refused for want of energy
+				main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; main.set_physics_process(false); var b: Body = s.bodies[0]; b.energy = 12.0; b.cast = {"slot": "m2", "t": 0.3, "all": 0.4}; b.want = "e"; b.want_t = 0.3; await wait(50); main.hud.deny["ex1"] = 0.3; await wait(1)
 			"slide":   # slide[:a,b] : how far the standing foot slips over the floor for each metre walked; 0 is planted, 1 is skating
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); var hs: Array = Heroes.ORDER if a.size() < 2 else Array(a[1].split(",")); var sim := Sim.new("olympus", 1); var out_ := []; RenderingServer.render_loop_enabled = false; var fs := []
 				for h: String in hs: var f := Fighter.new(); v.add_child(f); f.setup(sim.add(h, 0), v, Color(0.4, 1, 0.5), true, true); fs.append(f); f.position = Vector3(fs.size() * 3.0, 0, 0)
