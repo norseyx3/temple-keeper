@@ -24,6 +24,7 @@ var kind := Kind.HOPLITE
 var game: Node            # main: faith, zeus, follower_left()
 var state := State.IDLE
 var hunger := 0.0
+var _zz := 0.0   # time to the next floating z while asleep (v0.4.375)
 var energy := 100.0
 var mood := Config.START_MOOD
 var bed := NONE
@@ -212,6 +213,10 @@ func _process(delta: float) -> void:
 				bed_mult *= 1.5
 			energy = minf(100.0, energy + Config.SLEEP_RATE * delta * bed_mult)
 			heal(Config.SLEEP_HEAL_RATE * delta * bed_mult)
+			_zz -= delta
+			if _zz <= 0.0:
+				_zz = randf_range(1.6, 2.4)
+				_float_z()
 			if (energy >= 100.0 and hp >= max_hp * 0.95) or hunger >= Config.STARVING_AT:
 				_end_activity()
 		State.WORKING when guarding:
@@ -973,3 +978,31 @@ func model_name() -> String:
 
 func is_working() -> bool:
 	return state == State.WORKING
+
+
+## A small "z" drifting up and fading from a sleeper's head (v0.4.375), like Dungeon Keeper's lair.
+func _float_z() -> void:
+	if not is_inside_tree() or get_parent() == null:
+		return
+	var l := Label3D.new()
+	l.text = "z"
+	l.font_size = 40
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = false
+	l.modulate = Color(0.85, 0.9, 1.0, 0.0)
+	l.outline_modulate = Color(0.05, 0.05, 0.1, 0.0)
+	l.outline_size = 6
+	get_parent().add_child(l)
+	var start := position + Vector3(randf_range(-0.1, 0.1), 0.9, randf_range(-0.1, 0.1))
+	l.position = start
+	var t := l.create_tween().set_parallel(true)
+	t.tween_property(l, "position", start + Vector3(0.25, 0.7, 0), 2.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	t.tween_property(l, "modulate:a", 0.9, 0.4)
+	t.tween_property(l, "outline_modulate:a", 0.8, 0.4)
+	t.tween_property(l, "font_size", 56, 2.0)
+	var t2 := l.create_tween()
+	t2.tween_interval(1.2)
+	t2.tween_property(l, "modulate:a", 0.0, 0.8)
+	t2.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.8)
+	t2.tween_callback(l.queue_free)

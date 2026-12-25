@@ -568,6 +568,18 @@ func _run() -> void:
 		main.rig.zoom = 6.0
 		for i in 2:
 			await process_frame
+	if args.size() > 1 and args[1] == "zz":   # sleepers with floating z's (v0.4.375)
+		var k7 := 0
+		for f7 in main.followers:
+			f7.state = Follower.State.SLEEPING
+			f7.energy = 10.0
+			f7._zz = 0.1 * k7
+			k7 += 1
+		if not main.followers.is_empty():
+			main.rig.position = main.followers[0].position
+		main.rig.zoom = 6.0
+		for i in 70:
+			await process_frame
 	if args.size() > 1 and args[1] == "photo":
 		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":

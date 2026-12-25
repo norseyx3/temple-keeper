@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.375: Sleepers snore (iteration)
+- Sleeping followers now give off a small "z" every couple of seconds that drifts up and fades, so you can see at a glance who is resting in the Dormitory.
+
 ## v0.4.374: Dust puff on building (iteration)
 - Building a room tile now kicks up a low puff of dust that rolls out across the floor, along with the build sound, so new rooms feel set down into the place.
 
