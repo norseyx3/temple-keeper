@@ -1,6 +1,6 @@
 # Hubris changelog
 
-## vv0.95.0 (2026-12-25 09:22 UTC): Clear signs
+## v0.95.0 (2026-12-25 09:22 UTC): Clear signs
 - All 540 ability icons are drawn anew, as clean outlines instead of dots: a hammer is a hammer, a swan is a swan. Each shows the ability it stands for, no two in a kit look alike, and they stay sharp at any size. The signs for the four roles, the runes, How to play and the news are in the same hand.
 - Animals have proper legs now, with a haunch and a hock, and hoofs or paws to stand on. Swans have one smooth neck, and the scorpion's tail is one jointed limb.
 - No two champions throw the same thing any more: Hrungnir's whetstone, the golden net, a pouch of copal and Loki's little adder have shapes of their own.
