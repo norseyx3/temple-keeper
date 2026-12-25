@@ -44,6 +44,47 @@ var _model_base := Transform3D.IDENTITY   # the model's own transform, for work 
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE   # freezes when the game is paused
 	ready.connect(apply_model, CONNECT_ONE_SHOT)   # after the subclass built its shapes
+	ready.connect(_make_blob_shadow, CONNECT_ONE_SHOT)
+
+## A soft dark blob on the floor under every unit (v0.4.385). Torchlight casts no shadows,
+## so this keeps units standing on the ground; under a held unit it marks where it will land.
+static var _blob_mesh: PlaneMesh = null
+var _blob: MeshInstance3D = null
+
+func _make_blob_shadow() -> void:
+	if _blob_mesh == null:
+		var img := Image.create(12, 12, false, Image.FORMAT_RGBA8)
+		for y in 12:
+			for x in 12:
+				var d := Vector2(x - 5.5, y - 5.5).length() / 6.0
+				img.set_pixel(x, y, Color(0, 0, 0, 0.72 if d < 0.6 else (0.5 if d < 0.9 else 0.0)))   # stepped, pixel-art edge
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.albedo_color = Color(1, 1, 1, 1)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_blob_mesh = PlaneMesh.new()
+		_blob_mesh.size = Vector2(0.85, 0.85)
+		_blob_mesh.material = m
+	_blob = MeshInstance3D.new()
+	_blob.mesh = _blob_mesh
+	_blob.top_level = true
+	_blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_blob)
+	set_physics_process(true)
+	_physics_process(0.0)
+
+func _physics_process(_delta: float) -> void:
+	if _blob == null:
+		return
+	var p := global_position
+	var lift := maxf(0.0, p.y)
+	_blob.visible = visible and lift < 4.0
+	_blob.global_position = Vector3(p.x, 0.03, p.z)
+	var k := clampf(1.0 - lift * 0.18, 0.45, 1.0) * scale.x
+	_blob.scale = Vector3(k, 1.0, k)
 
 func model_name() -> String:
 	## The file this unit looks for in art/models/. Subclasses name their kind.

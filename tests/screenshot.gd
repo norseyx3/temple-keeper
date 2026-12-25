@@ -605,6 +605,9 @@ func _run() -> void:
 	if args.size() > 1 and args[1] == "won":
 		main.poseidon.take_damage(1e6)
 		main.damage_rival_throne(1e6)
+	if OS.get_environment("BLOBDBG") == "1":
+		for u in main.followers:
+			print("BLOB ", u._blob, " ", u._blob.global_position if u._blob else Vector3.ZERO, " vis ", u._blob.visible if u._blob else false, " u ", u.global_position)
 	for i in 10:
 		await process_frame
 	root.get_texture().get_image().save_png(out)

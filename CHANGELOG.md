@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.385: Unit shadows (iteration)
+- Every unit now has a small stepped, pixel-art shadow on the floor beneath it, so units stand on the ground even in torchlight (which casts no shadows). While you hold a unit, its shadow stays on the floor under the hand, shrinking the higher it is, and shows where it will land, like Dungeon Keeper.
+
 ## v0.4.384: Placeholder list (iteration)
 - art/PLACEHOLDERS.md now lists the code-made effects and generated sounds added for the Dungeon Keeper feel (torch flames, Grove trees, Shrine orbs, cracks, dust, chips, room work sounds), with where each lives and what replaces it. docs/AI_DISCLOSURE.md lists them too.
 
