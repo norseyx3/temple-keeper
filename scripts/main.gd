@@ -3535,9 +3535,18 @@ func drop_at(c: Vector2i, onto: Unit = null) -> bool:
 	Sfx.at("drop", GameMap.cell_to_world(c), -4.0)
 	if item is Unit:
 		Sfx.unit(item, "land", "", -4.0)   # art/sounds/<unit>_land.ogg (v0.4.290)
+		_drop_fall(item)
 	if item is Olive:
 		map.ground_olives.append(item)
 	return true
+
+## A dropped unit falls the last bit from the hand and lands in a puff of dust (v0.4.376).
+func _drop_fall(u: Node3D) -> void:
+	var ground := u.position
+	u.position = ground + Vector3(0, 0.9, 0)
+	var t := u.create_tween()
+	t.tween_property(u, "position:y", ground.y, 0.16).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(func(): Effects.floor_puff(self, ground, Color(0.55, 0.48, 0.4, 0.85)))
 
 func _olive_under(screen_pos: Vector2) -> Olive:
 	var cam := rig.camera
