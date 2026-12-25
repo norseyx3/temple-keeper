@@ -40,7 +40,7 @@ func soft(r: Rect2, c: Color, full := true, line := 0) -> void:   # a rectangle 
 func setup(s: Sim, v: View, who: int) -> void:
 	sim = s; view = v; me = who; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	bar_ = Control.new(); bar_.show_behind_parent = true; add_child(bar_); bar_.set_anchors_and_offsets_preset(PRESET_FULL_RECT); bar_.mouse_filter = MOUSE_FILTER_IGNORE
-	bar_.draw.connect(func(): if sim and view and view.cam and me >= 0 and _barred(): ink = bar_; _bar(); ink = self)
+	bar_.draw.connect(func(): if sim and view and view.cam and me >= 0 and me < sim.bodies.size(): ink = bar_; (_bar if _barred() else _down).call(); ink = self)
 const DARK := Color(0.03, 0.035, 0.06)
 var dusk := 0.0                # a round ends into the dark and the next one comes out of it, so nobody sees the jump
 var dim := 0.0                 # how dark it is behind the boons
@@ -123,7 +123,6 @@ func _draw() -> void:
 	_marks(); _numbers(); _top(); _feed()
 	if me >= 0:
 		if _barred(): down_t = 0.0
-		else: _down()
 		_edges(); _ways()
 	_words()
 	if dusk > 0.0: draw_rect(Rect2(Vector2.ZERO, size), Color(DARK, smoothstep(0.0, 1.0, dusk)))
@@ -213,7 +212,10 @@ func _ways() -> void:   # small signs at the edge of the screen: where the ambro
 	for x in all:
 		var at := screen(View.v3(x[0], 0.8))
 		if Rect2(Vector2.ZERO, size).grow(10).has_point(at) or sim.map.orb.distance_to(x[0]) > sim.ring: continue
-		var held := at.clamp(room.position, room.end); var way := (at - held).normalized(); var s := way.orthogonal()
+		var held := at.clamp(room.position, room.end)
+		if says and held.x < 420.0: held.y = maxf(held.y, 96.0 + says.size() * 38.0 + 18.0)   # below the news on the left
+		if feed and held.x > size.x - 200.0: held.y = maxf(held.y, 98.0 + feed.size() * 50.0 + 18.0)
+		var way := (at - held).normalized(); var s := way.orthogonal()
 		draw_colored_polygon(PackedVector2Array([held + way * 31, held + way * 15 + s * 12, held + way * 15 - s * 12]), Color(x[2], 0.85))
 		draw_circle(held, 19, Color(0.05, 0.05, 0.08, 0.85), true, -1.0, true); draw_arc(held, 18, 0, TAU, 32, Color(x[2], 0.85), 2.5, true); Icons.glyph(self, x[1], held, 11, x[2])
 
@@ -329,9 +331,9 @@ func _down() -> void:   # fallen: who did it, and whose eyes I am looking throug
 	var by: Body = mine_by[0] if mine_by else null; var via: PackedStringArray = mine_by[1].split(".") if mine_by else PackedStringArray()
 	if by and by.id != me: face(by.hero, Rect2(r.position + Vector2(104, 54), Vector2(34, 34))); txt(r.position + Vector2(186 if via.size() == 2 else 148, 77), by.name, 18, View.FOE.lightened(0.35) * c, -1, Look.bold, false)
 	else: txt(r.position + Vector2(104, 76), "The closing ring" if via and via[0] == "ring" else "By your own hand" if by else "", 18, Color(0.8, 0.78, 0.74) * c, -1, Look.font, false)
-	if by and via.size() == 2: Icons.tile(self, via[0], via[1], r.position + Vector2(161, 71), 17, true, rise)
+	if by and via.size() == 2: Icons.tile(ink, via[0], via[1], r.position + Vector2(161, 71), 17, true, rise)
 	if o == null: return
-	var x := r.position.x + 334; draw_rect(Rect2(x - 16, r.position.y + 18, 1.5, 68), Color(1, 1, 1, 0.12 * rise)); face(o.hero, Rect2(x, r.position.y + 15, 74, 74)); var col := view.team_col(o.team); soft(Rect2(x, r.position.y + 15, 74, 74), Color(col, rise), false, 2)
+	var x := r.position.x + 334; ink.draw_rect(Rect2(x - 16, r.position.y + 18, 1.5, 68), Color(1, 1, 1, 0.12 * rise)); face(o.hero, Rect2(x, r.position.y + 15, 74, 74)); var col := view.team_col(o.team); soft(Rect2(x, r.position.y + 15, 74, 74), Color(col, rise), false, 2)
 	txt(Vector2(x + 88, r.position.y + 32), "Watching", 15, Color(0.75, 0.74, 0.7) * c, -1, Look.font, false); txt(Vector2(x + 88, r.position.y + 54), o.name, 20, Look.CREAM * c, -1, Look.bold, false)
 	var h := Rect2(x + 88, r.position.y + 63, 172, 9); soft(h.grow(2), Color(0.03, 0.03, 0.05, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.cap / o.max_hp, 9)), Color(0.33, 0.33, 0.38, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.hp / o.max_hp, 9)), Color(col, rise))
 	if sim.friends(b).size() > 1: txt(Vector2(x + 88, r.position.y + 91), "%s: next friend" % Settings.key_name("m1"), 14, Look.GOLD * c, -1, Look.font, false)

@@ -30,6 +30,14 @@ func _ready() -> void:
 					while Time.get_ticks_msec() < till: await get_tree().process_frame
 					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(0, 0, 800, 450), Vector2i((k % 2) * 800, k / 2 * 450))
 				strip.save_png("%s/%02d_last.png" % [out, i]); i += 1; continue
+			"turn":   # turn:hero : from the pause into the options and on: how bright the picture is, frame by frame
+				fight(a[1]); await run(3.0); main.pause_page(); await wait(30); var row := []
+				for k in 24:
+					if k == 4: main.options(main.pause_page)
+					await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.resize(80, 45, Image.INTERPOLATE_TRILINEAR); var sum := 0.0
+					for y in 45: for x in 80: sum += im.get_pixel(x, y).get_luminance()
+					row.append(snappedf(sum / 3600.0, 0.001))
+				print("shot bright ", row)
 			"between":   # between:hero[:plain] : from the end of one round into the next, twelve moments (plain: no boons)
 				Settings.map = "olympus"; fight(a[1]); await run(3.0); var s: Sim = main.sim; s.use_boons = a.size() < 3; var b: Body = s.bodies[0]; var strip := Image.create(1920, 1440, false, Image.FORMAT_RGB8)
 				for o in s.bodies: if o.team != b.team and o.alive: s.hurt(o, 9999.0, b)

@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.87.0 (2026-12-25 04:02 UTC): Turning pages
+- Menu pages glide into each other: the old one fades out as the new one fades in, and the darkness behind them changes evenly instead of jumping.
+- The panel that says you fell turns see-through while somebody you can see stands behind it, just like the ability bar.
+- The signs for altars and the ambrosia at the edge of the screen keep below the notices on the left and the list of falls on the right.
+
 ## v0.86.0 (2026-12-25 03:22 UTC): Between rounds
 - Rounds flow into each other. A round ends with a short fade, and the next one opens at your own side, instead of a hard cut and a camera racing across the arena. The victory page opens the same way.
 - The boon you take comes forward for a moment while the others fall away, and the dark behind the boons fades in and out.

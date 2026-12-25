@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.86.0"
+const VERSION := "0.87.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -36,8 +36,13 @@ func _ready() -> void:
 # ------------------------------------------------------------------ pages
 func show_page(p: Control) -> void:
 	at_lobby = false; at_friends = false
-	var was := _heading(page); if page: page.queue_free()
+	var was := _heading(page); var old := page if page and is_instance_valid(page) else null
 	page = p
+	if old and p and _heading(p) == was: old.queue_free()
+	elif old:   # the old page goes as the new one comes, over one darkness that glides from its depth to the new one's
+		if p is ColorRect and old is ColorRect: var deep: float = p.color.a; p.color.a = old.color.a; old.color.a = 0.0; p.create_tween().tween_property(p, "color:a", deep, 0.18)
+		old.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED; old.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED; old.name = "Gone"
+		var t := old.create_tween(); t.tween_property(old, "modulate:a", 0.0, 0.18 if p else 0.12).set_ease(Tween.EASE_IN); t.tween_callback(old.queue_free)
 	if p: ui.add_child(p)
 	if p == null or _heading(p) == was: return      # the same page, drawn again: nothing moves
 	for x in p.get_children(): if x is Control: x.modulate.a = 0.0; x.create_tween().tween_property(x, "modulate:a", 1.0, 0.16).set_ease(Tween.EASE_OUT)
