@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.106.0 (2026-12-25 14:39 UTC): Cut like cloth
+- "First steps" on the practice range: six small things to do (walk, attack, escape, defend, spend energy, ultimate), ticked off as you go. N skips them, and "Try it in practice" on How to play brings them back.
+- Champions look less like stacked boxes. The cloth hanging down the front of 26 of them is thin, has folds and swings; it used to be a thick tongue. Collars, shawls and furs slope with the shoulders, and everyone has a waist.
+- Bots walk in curves and circle a foe for longer. They used to turn on the spot about 49 times a minute, and could walk against a wall that stood between them and a foe.
+- The fight behind the title screen has already begun when you arrive, and stands beside the buttons instead of behind them.
+- Every page has been looked at on wide, normal and old square screens. All of them fit.
+
 ## v0.105.0 (2026-12-25 14:00 UTC): Proper light
 - Beams of light look like light now: bright inside, coloured at the edge. They used to look like planks.
 - Flashes and clouds of smoke are whole. The floor used to cut off their lower half.
