@@ -786,8 +786,10 @@ static func drop(m: Node3D, at: Vector3, r: float, what: String, c: Color) -> vo
 		"glassfall":
 			for k in 14: var a := k * 2.4; var p := at + Vector3(cos(a), 0, sin(a)) * r * sqrt((k + 0.5) / 14.0); var s := block(Vector3(0.16, 1.1, 0.24), Color(0.1, 0.08, 0.16), p + Vector3.UP * 0.4); s.rotation = Vector3(0.25 * sin(a), a, 0.25 * cos(a)); m.add_child(s); var g := block(Vector3(0.18, 1.0, 0.06), Color(0.62, 0.5, 0.95), Vector3(0, 0, 0.12), true); s.add_child(g); var tw := s.create_tween(); tw.tween_interval(0.7 + 0.03 * k); tw.tween_property(s, "position:y", -1.0, 0.2); tw.tween_callback(s.queue_free)
 			ring(m, at, r, Color(0.62, 0.5, 0.95)); burst(m, at + Vector3.UP * 0.3, Color(0.8, 0.72, 1), 20, 6.0, 0.12)
-		"copal":
-			for k in 16: var a := k * 2.4; var s := block(Vector3.ONE * (0.7 + 0.12 * (k % 3)), Color(0.95, 0.94, 0.9, 0.7), at + Vector3(cos(a), 0, sin(a)) * r * sqrt((k + 0.5) / 16.0) * 0.8 + Vector3.UP * 0.4); m.add_child(s); var tw := s.create_tween().set_parallel(); tw.tween_property(s, "position:y", 2.4 + 0.2 * (k % 4), 1.4); tw.tween_property(s, "scale", Vector3.ONE * 0.05, 1.5).set_ease(Tween.EASE_IN); tw.chain().tween_callback(s.queue_free)
+		"copal":   # incense: it wells up along the floor, then climbs and is gone
+			puff(m, at + Vector3.UP * 0.3, r * 0.8, Color(0.95, 0.94, 0.9), 8)
+			if not off:
+				var p := Effect.smoke(1.2, Color(0.95, 0.94, 0.9, 0.5), 10); p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; p.emission_sphere_radius = r * 0.7; p.spread = 15.0; p.gravity = Vector3(0, 2.2, 0); p.lifetime = 1.3; p.emitting = false; p.local_coords = true; m.add_child(p); p.global_position = at + Vector3.UP * 0.4; p.restart(); p.finished.connect(p.queue_free)
 			burst(m, at + Vector3.UP * 0.2, Color(1, 0.6, 0.25), 10, 3.0, 0.14)
 		"tail":   # down it comes, sting first, and up again
 			quake(m, at, r * 0.7, Color(0.4, 0.3, 0.24)); burst(m, at + Vector3.UP * 0.3, Color(0.7, 1, 0.3), 16, 6.0, 0.16)

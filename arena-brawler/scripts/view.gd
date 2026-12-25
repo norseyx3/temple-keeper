@@ -138,7 +138,7 @@ func _process(dt: float) -> void:
 	_camera(dt); _look(dt)
 	_shots(k, dt); _marks(dt); _aim()
 	for i in cups.size(): cups[i].visible = sim.cups[i].t <= 0.0; cups[i].rotation.y += dt
-	for i in altars.size(): var a: Dictionary = sim.altars[i]; altars[i].follow(a, team_col(a.by) if a.by >= 0 else Color.WHITE, sim.state == Sim.FIGHT, dt)
+	for i in altars.size(): var a: Dictionary = sim.altars[i]; altars[i].follow(a, team_col(a.by) if a.by >= 0 else Color.WHITE, sim.state == Sim.FIGHT, men.any(func(f): return f.visible and absf(f.position.x - a.pos.x) < 1.8 and f.position.z - a.pos.y > -3.4 and f.position.z - a.pos.y < 1.8), dt)
 	orb.follow(sim.orb.hp, lit(sim.orb.pos, 0.6), sim.time, dt)
 	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
 	flood.visible = sim.clock > Sim.CLOSE_AT - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)

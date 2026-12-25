@@ -184,7 +184,7 @@ def sheet(todo,im,body):   # every side of every box gets its own patch, large e
             out[y-PAD:y+h+PAD,x-PAD:x+w+PAD]=np.pad(pt.paint(C.copy(),P,n,edge,ink,body,min(wd,hg)>3.5),((PAD,PAD),(PAD,PAD),(0,0)),'edge')
             c=[(x+1,y+1),(x+w-1,y+1),(x+w-1,y+h-1),(x+1,y+h-1)][:len(f)];F[k]=(f,[np.array([p/SHEET,r/SHEET]) for p,r in c])
     return Image.fromarray((out*255).round().astype("uint8"),"RGB").convert("RGBA")
-CLEAN={("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20,("xiuhtecuhtli","collar"):4,("heimdall","cape"):9}   # in how many bands
+CLEAN={("morana","overskirt"):6,("eitri","bellows"):1,("eitri","bellows_back"):1,("hou_yi","last_sun"):1,("chang_e","halo"):1,("zeus","cape"):20,("xiuhtecuhtli","collar"):4,("heimdall","cape"):9}   # in how many bands
 SHEET=1024;PAD=3   # paint past the edge of every patch, so that no neighbour shows through from afar
 def calm(im,faces):   # flat colours, a little richer and lighter than the old pixel paint, to stand out from the ground
     o=np.array(im.convert("RGBA")).astype(int);h,w=o.shape[:2]
@@ -250,9 +250,12 @@ def mend(me,name,V):   # what one champion's box model needs before it is smooth
         c=sum(V)/len(V);s=np.sign(c[0]);V=[c+(v-c)*[.62,.5,.7]+[.12*s,-.42,.1] for v in V]
     if name in ("beard","moustache") and me in "hades heimdall hephaestus hou_yi poseidon thor zeus zurvan".split():   # below the eyes
         V=[np.array([v[0],min(v[1],.45 if name=="beard" else .6),v[2]]) for v in V]
+    if me=="hecate" and name=="mantle":V=[v*[1,1,.62 if v[2]>0 else 1] for v in V]   # in under the hair that hangs over it
     if me=="eitri" and name in ("beard","moustache","beard_ring","clasp"):   # the beard hangs from the jaw, the moustache from under the nose: both eyes over them
         V=[np.array([v[0]*(.86 if name=="moustache" else 1),min(v[1],.5) if name=="beard" else v[1]-.35 if name=="moustache" else v[1],v[2]+.55]) for v in V]
-    if me=="heimdall" and name=="cape":lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v+[0,0,.55*(hi-v[1])/(hi-lo)] for v in V]   # falls clear of the belt and the kilt
+    if me=="morana" and name=="overskirt":lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1.08+.16*(hi-v[1])/(hi-lo),1,1.08+.16*(hi-v[1])/(hi-lo)] for v in V]   # over the straw all the way round
+    if me=="polyphemus" and name.startswith("leg_"):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v*[1-.12*(v[1]-lo)/(hi-lo),1,1-.38*(v[1]-lo)/(hi-lo)] for v in V]   # stays under the kilt
+    if (me,name) in (("heimdall","cape"),("patroclus","cloak")):lo=min(v[1] for v in V);hi=max(v[1] for v in V);V=[v+[0,0,.55*(hi-v[1])/(hi-lo)] for v in V]   # falls clear of the belt and the kilt
     if me=="xiuhtecuhtli" and name=="crown":   # the steps of the box model become one slope up to the point
         for v in V:
             for x,y,X,Y in ((1.5,3.3,1.9,3.8),(.8,4.3,1.15,4.75)):
@@ -372,6 +375,9 @@ def barrel(V,ball=0.):   # any lump: round from above, and by `ball` round from 
     n=np.maximum(np.linalg.norm(p,axis=1),1e-6);return c+h*(p*(1-ball)+p/n[:,None]*np.abs(p).max(1)[:,None]*ball)
 def wheel(V,axes=(1,2),full=1.):   # what goes round something is a circle, not eight-sided; axes: the plane it lies in, full: how far to go
     k=list(axes);m=((V.min(0)+V.max(0))/2)[k];h=((V.max(0)-V.min(0))/2)[k];q=(V[:,k]-m)/h;r=np.maximum(np.linalg.norm(q,axis=1),1e-6);H=np.linspace(-np.pi,np.pi,97)[:-1];on=q@np.array([np.cos(H),np.sin(H)]);R=on.max(0);to=(on/R).max(1)/r;V=V.copy();V[:,k]=m+h*q*(1+(to-1)*full)[:,None];return V
+def adder(V):   # a snake for a lock of hair: thin behind the head, a wide head, a blunt nose
+    n=np.linalg.norm(V,axis=1);tip=V[n>n.max()*.86].mean(0);root=V[n<n.min()*1.25].mean(0);u=tip-root;L=np.linalg.norm(u);u=u/L;t=np.clip((V-root)@u/L,0,1.2);out=V-root-((V-root)@u)[:,None]*u
+    k=np.interp(t,[0,.35,.58,.8,.95,1.1],[1,.88,.72,1.22,1.0,.62]);return root+((V-root)@u)[:,None]*u+out*k[:,None]
 def bunch(V):   # a bunch of grapes: narrow at the foot, a grape at every knob
     V=barrel(V,.8);lo,hi=V.min(0),V.max(0);c=(lo+hi)/2;h=(hi-lo)/2;p=(V-c)/h;p[:,[0,2]]*=(.72+.28*np.clip(p[:,1]+.6,0,1))[:,None]
     n=p/np.maximum(np.linalg.norm(p,axis=1),1e-6)[:,None];G=[];rows=((-.95,1),(-.55,5),(-.05,7),(.45,6),(.88,3))
@@ -488,6 +494,11 @@ def go(src,dst):
         V=np.array(V);l2,h2=V.min(0),V.max(0);V=(V-(l2+h2)/2)*np.where(h2-l2>1e-6,((hi-lo)*.985)/np.maximum(h2-l2,1e-6),1)+(lo+hi)/2;V=round_(pt.name,V,box[0])
         if me=="dullahan" and pt.name=="neck_ring":V=wheel(V,(0,2))
         if ROUND.match(pt.name) and me!='pythia' and max(hi[0]-lo[0],hi[2]-lo[2])>.15:V=wheel(V,(0,2),.7);k=1.03 if me in('horus','barbatos','ek_chuah','ah_puch') else 1.09;V=V*[k,1,k]   # and clear of the hair
+        if me=="eitri" and pt.name in ("bellows","fold_1","bellows_back"):V=wheel(V,(0,1),.6)
+        if me=="raijin" and pt.name.startswith("drum_"):V=wheel(V,(0,1))
+        if me=="thor" and pt.name.startswith("glove"):V=barrel(V,.35);c=(V.min(0)+V.max(0))/2;V=c+(V-c)*[1.14,1.08,1.14]
+        if me in ('polyphemus','ah_puch','camazotz','quetzalcoatl','tuer_shen') and pt.name in ('head','skull'):W=barrel(V,.35);V=V+(W-V)*np.clip((V[:,2:]-V[:,2].mean())/(V[:,2].max()-V[:,2].mean()),0,1)**.5   # the back of it; the face stays
+        if me=="medusa" and pt.name.startswith("snake"):V=adder(V)
         if me=="ek_chuah" and re.match(r"tail_\d$",pt.name):V=round_("orb",V,box[0])
         if me=="achilles" and pt.name=="shield":V=wheel(V)
         if me=="geshtinanna" and pt.name.startswith("cluster"):V=bunch(V)

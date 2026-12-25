@@ -86,10 +86,11 @@ func number(id: int, amt: float, kind: String, by := -1) -> void:
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
 	if not own and kind != "heal": if words.has(kind): return   # between others only one running total of what they take, whatever does it
 	if not own and kind != "heal": kind = "others"; dot = true
+	var hue := kind; if own and id != me and kind in ["burn", "rot", "venom", "bleed"]: kind = "dot"   # all that goes on hurting a foe is one number too
 	for n in nums:   # blows close together add up into one number
 		if n.id == id and n.kind == kind and n.own == own and not words.has(kind) and n.t < (0.55 if dot else 0.4) and n.age < (0.9 if own else 2.0): n.sum += amt; n.text = ("+%d" if kind == "heal" else "%d") % roundi(n.sum); n.t = minf(n.t, 0.12); n.size = _size(id, n.sum, own); return
 	if amt < 0.5 and not words.has(kind) and not dot: return
-	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(kind, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
+	var col: Color = {"heal": Color(0.5, 1, 0.55), "ward": Color(0.8, 0.9, 1), "block": Color(1, 0.9, 0.6), "counter": Color(1, 0.8, 0.4), "ring": Color(0.9, 0.5, 0.9), "burn": Color(1, 0.6, 0.3), "rot": Color(0.75, 0.95, 0.4)}.get(hue, Color(1, 0.45, 0.4) if id == me else Color(1, 0.95, 0.8))
 	nums.append({"age": 0.0, "pos": Vector2(58 if kind != "heal" else -58, randf_range(-6, 14)), "text": words.get(kind, ("+%d" if kind == "heal" else "%d") % roundi(amt)), "col": col, "t": 0.0, "size": _size(id, amt, own) if not words.has(kind) else 22, "own": own, "id": id, "kind": kind, "sum": amt})
 func _size(id: int, amt: float, own: bool) -> int: return clampi(18 + int(amt * 0.4), 18, 34 if id == me else 28) if own else 15
 func big(t: String, secs: float, c := Look.GOLD) -> void: word = t; word_t = secs; word_all = secs; word_col = c
@@ -145,7 +146,7 @@ func _spread() -> void:                # names and health never lie on top of on
 	all.sort_custom(func(a, c): return a.b.id == me or (c.b.id != me and at[a].y > at[c].y))
 	var taken: Array[Rect2] = []; var dt := get_process_delta_time(); var over := Rect2(size.x * 0.5 - 340, 0, 680, 64)
 	for f in all:
-		var kin := view.kin(f.b.team); var mine: bool = f.b.id == me; var up := (18.0 if mine else 32.0) + (24.0 if _state(f.b) != "" else 0.0) + (30.0 if _pointed(f.b.id) else 0.0); var r := Rect2(at[f] + Vector2(-56, -up), Vector2(112, up + (9.0 if kin else 4.0) + (10.0 if f.b.cast and f.b.cast.all > 0.15 else 0.0))); var from := r.position.y
+		var kin := view.kin(f.b.team); var mine: bool = f.b.id == me; var up := (18.0 if mine else 32.0) + (24.0 if _state(f.b) != "" else 0.0) + (30.0 if _pointed(f.b.id) else 0.0); var half := 56.0 if mine else maxf(56.0, Look.bold.get_string_size(f.b.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x * 0.5 + 3.0); var r := Rect2(at[f] + Vector2(-half, -up), Vector2(half * 2.0, up + (9.0 if kin else 4.0) + (10.0 if f.b.cast and f.b.cast.all > 0.15 else 0.0))); var from := r.position.y
 		for turn in 6:
 			var hit := taken.filter(func(t): return t.intersects(r)); if hit.is_empty(): break
 			r.position.y = hit.map(func(t): return t.position.y).min() - r.size.y - 1.0
@@ -238,7 +239,8 @@ func _marks() -> void:   # a pin where a friend pointed; at the edge of the scre
 		var way := Vector2.DOWN if held.distance_to(at) < 1.0 else (tip - held).normalized(); var s := way.orthogonal()
 		draw_colored_polygon(PackedVector2Array([held + way * 44, held + way * 20 + s * 17, held + way * 20 - s * 17]), Color(0.05, 0.05, 0.08, c.a)); draw_colored_polygon(PackedVector2Array([held + way * 39, held + way * 20 + s * 12, held + way * 20 - s * 12]), c)
 		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); soft(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); soft(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)
-		txt(held + (Vector2(0, -30) if way.y > -0.3 else Vector2(0, 42)), "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
+		var words := held + (Vector2(0, -30) if way.y > -0.3 else Vector2(0, 42)); if plates.any(func(q): return q.intersects(Rect2(words - Vector2(56, 16), Vector2(112, 20)))): continue   # a name matters more
+		txt(words, "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
 
 func face(hero: String, r: Rect2, dim := false, a := 1.0) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), a) if not dim else Color(0.12, 0.12, 0.14, a))

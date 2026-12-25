@@ -201,7 +201,7 @@ func _free(t: int, h: String) -> String:   # my champion, or another when someon
 
 func select() -> void:
 	var c := blank(DUSK); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
-	var mid := row(26); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); left.add_child(Look.label("Choose your champion", 38, Look.GOLD, Look.title_font)); var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
+	var mid := row(26); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); var top := row(10); left.add_child(top); var head := Look.label("Choose your champion", 38, Look.GOLD, Look.title_font); head.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(head); var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
 	var tiles := {}
 	var refresh := func():
 		for h in tiles: Look.style(tiles[h], h == pick)
@@ -213,6 +213,7 @@ func select() -> void:
 			if Heroes.DATA[h].role != role: continue
 			var b := _tile(h, 62); tiles[h] = b; r.add_child(b)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
+	var luck := Look.button("Surprise me", func(): pick = Heroes.ORDER.filter(func(h): return h != pick).pick_random(); Settings.hero = pick; refresh.call(), 17, 140); luck.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(luck)
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130))
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
@@ -261,9 +262,10 @@ const HOW := [   # what about, its sign, the sign's colour, the words
 	["Energy", "bolt", Color("ffd84a"), "Hits and mending fill the gold bar. A quarter pays for {r}, {ex1} or {ex2}. All of it pays for your ultimate, {f}. You keep it between rounds."],
 	["Old wounds", "bandage", Color("6fd97a"), "Healing only reaches the grey part of your bar. Damage beyond that stays until the round ends."],
 	["The ambrosia", "orb", Color("ffc93c"), "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Cups at the edges mend a little."],
-	["Side altars", "bolt", Color("ffb84a"), "Two altars burn at the sides. Stand on one for two seconds with no foe beside you and you gain a quarter of your energy. It burns again 25 seconds later."],
+	["Side altars", "brazier", Color("ffb84a"), "Two altars burn at the sides. Stand on one for two seconds with no foe beside you and you gain a quarter of your energy. It burns again 25 seconds later."],
 	["The closing ring", "ring", Color("c98bff"), "After 75 seconds the arena closes in. Be near the middle."],
-	["Boons", "star", Color("ff9ed0"), "Before each round, choose one of three boons. It lasts the whole match."]]
+	["Boons", "star", Color("ff9ed0"), "Before each round, choose one of three boons. It lasts the whole match."],
+	["Look it up", "book", Color("9ad8d0"), "{help} lists what your abilities do, or rest the mouse on one. {score} shows the scores."]]
 func _switched(on: bool, what: String) -> void:   # a switch in the options
 	Settings.new().set(what, on)
 	if what == "fullscreen": Settings.apply()
@@ -292,7 +294,7 @@ func how() -> void:
 	var c := blank(DUSK); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); v.add_child(Look.label("How to play", 38, Look.GOLD, Look.title_font))
 	var grid := GridContainer.new(); grid.columns = 2; grid.add_theme_constant_override("h_separation", 14); grid.add_theme_constant_override("v_separation", 12); v.add_child(grid)
 	var keys := {}
-	for k in ["cancel", "mark", "r", "ex1", "ex2", "f"]: keys[k] = Settings.key_name(k)
+	for k in ["cancel", "mark", "r", "ex1", "ex2", "f", "help", "score"]: keys[k] = Settings.key_name(k)
 	for x in HOW:
 		var card := PanelContainer.new(); var look := Look.box(Color(0.13, 0.15, 0.22), Color((x[2] as Color).darkened(0.35), 0.8), 2, 14); look.set_corner_radius_all(12); card.add_theme_stylebox_override("panel", look); grid.add_child(card)
 		var r := row(16); card.add_child(r); var sign_ := Icons.sign_of(x[1], 62, x[2]); sign_.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(sign_)

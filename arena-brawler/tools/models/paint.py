@@ -160,7 +160,9 @@ class Part:
             C=np.where((gold&~skin)[...,None],C*.45+.55*np.clip(C.max(-1)[...,None]*np.array([1.08,.72,.2]),0,1),C)
             if min(s.h[0]+s.h[2],s.h[1])>1.1:m=np.where(edge<.34,.75,m-(.3*step(.8,.4,edge) if wide else 0))
             v=np.where(metal,m+blot*.12,v)
-        elif k in("leather","plain") and big:v+=np.where(edge<.3,.34,0)
+        elif k in("leather","plain") and big:
+            v+=np.where(edge<.3,.34,0)
+            if s.name.startswith("bellows"):r=np.hypot(q[...,0],q[...,1]);v+=.4*step(.8,.84,r)-.3*step(.76,.8,r)*step(.84,.8,r)   # a sewn rim
         if hide:   # light from above on every limb, and soft shade where parts turn away
             v+=.16*(t-.45)-.16*step(.55,1.,np.abs(q[...,0]))*(abs(n[2])>.5)
         nm=s.name
@@ -181,5 +183,8 @@ class Part:
         if body.get("hem") is not None and s.main is not None and (k=="cloth" or nm in("belt","collar")) and abs(n[1])<.8 and big and not dyed:   # the border is woven, not only coloured
             band=(np.abs(C0-s.main).max(-1)>.13)&(gold|(y0<1)) if k=="cloth" and nm!="collar" else np.ones(C.shape[:2],bool);M=body["hem"];a=s.round_(P)*s.turns(1.)/(2*np.pi) if not s.flat else P[...,s.wide];y=P[...,1]-s.lo[1]
             cy=np.clip(((1-(y-np.floor(y+1e-4)))*9-1),-1,7.99);cx=(a-np.floor(a))*7;on=M[np.clip(cy.astype(int),0,6),np.clip(cx.astype(int),0,6)]*(cy>=0)*(cy<7);v=v+np.where(band,(-.42 if s.main.max()>.2 or k!="cloth" else .3)*on+.08,0)
+        if body.get("me")=="medusa" and nm.startswith("snake"):   # each of them has a paler head
+            tip=np.where(np.abs(s.lo)>np.abs(s.hi),s.lo,s.hi);far=np.linalg.norm(tip);u=tip/far
+            d=(P@u)/far;pale=step(.6,.72,d)[...,None];C=C*(1-pale*.45)+pale*.45*np.array([.62,.82,.36])
         if not metal.all():v-=np.where(metal,0,.5*step(.34,.1,ink))   # a fine dark seam wherever one thing ends and another starts
         return np.clip(tone(C,np.clip(v,-.85,.8)),0,1)

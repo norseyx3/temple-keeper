@@ -115,6 +115,7 @@ func follow(k: float, dt: float) -> void:
 		else: var from: Body = view.sim.bodies[b.last_hit] if b.last_hit >= 0 and b.last_hit != b.id else null; var way := (b.pos - from.pos).normalized() if from and from.pos.distance_to(b.pos) > 0.1 else -b.face; way = lie(view.sim.map, b.pos, way); model.die(Vector3(way.x, 0, way.y) * 2.6)
 
 static func lie(map: MapData, at: Vector2, way: Vector2) -> Vector2:   # where there is room to lie down: the way they were struck, or as near to it as the walls allow
-	for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, PI]:
-		var w := way.rotated(turn); if not map.solid(at + w * 1.1, 0.4) and not map.solid(at + w * 2.2, 0.4): return w
-	return way
+	for far in [3.1, 2.2]:   # thrown back a step and then their whole length; with less room they drop where they stood
+		for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.5, -2.5, PI]:
+			var w := way.rotated(turn); if not map.solid(at + w * 1.1, 0.4) and not map.solid(at + w * far, 0.4) and not map.solid(at + w * 2.0, 0.4): return w * (1.0 if far > 3.0 else 0.2)
+	return way * 0.2
