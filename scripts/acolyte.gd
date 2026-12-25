@@ -51,6 +51,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	tick_status(delta)
 	if dead or stunned > 0.0:
+		_clear_claim_glow()
 		return
 	# Acolytes only fight back against enemies right next to them.
 	if game and _attack_timer <= 0.0:
@@ -90,8 +91,41 @@ func _process(delta: float) -> void:
 					look_at_cell(rt)
 			else:
 				work_left -= delta * strength() * work_mult()
+				if job["type"] == "claim":
+					_claim_spread(1.0 - work_left / Config.CLAIM_TIME)
 				if work_left <= 0.0:
 					_finish()
+	if _claim_glow and (state != State.WORKING or job.get("type") != "claim"):
+		_clear_claim_glow()
+
+var _claim_glow: MeshInstance3D = null
+
+## The claimed colour spreads across the tile from the Acolyte's side as they work (v0.4.379),
+## instead of the whole tile flipping at once.
+func _claim_spread(f: float) -> void:
+	if not visible:
+		return
+	var t: Vector2i = job["target"]
+	if _claim_glow == null:
+		_claim_glow = MeshInstance3D.new()
+		var q := PlaneMesh.new()
+		q.size = Vector2(1.0, 1.0)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(1.0, 0.82, 0.4, 0.34)
+		q.material = m
+		_claim_glow.mesh = q
+		get_parent().add_child(_claim_glow)
+	var centre := GameMap.cell_to_world(t)
+	var from := Vector3(position.x - centre.x, 0, position.z - centre.z)
+	from = from.normalized() * 0.5 if from.length() > 0.01 else Vector3(0, 0, 0.5)
+	var k := clampf(f, 0.05, 1.0)
+	# Grows from the edge nearest the Acolyte toward the far side.
+	_claim_glow.position = centre + from * (1.0 - k) + Vector3(0, 0.025, 0)
+	var sx := k if absf(from.x) > absf(from.z) else 1.0
+	var sz := k if absf(from.z) >= absf(from.x) else 1.0
+	_claim_glow.scale = Vector3(sx * 0.96, 1.0, sz * 0.96)
 
 func work_mult() -> float:
 	return (1.0 + Config.ACOLYTE_RANK_GAIN * (rank - 1)) * (Config.BOUND_WORK if bound else 1.0)
@@ -335,7 +369,16 @@ func activity() -> String:
 
 func picked_up() -> void:
 	_drop_job()
+	_clear_claim_glow()
 	super()
+
+func _clear_claim_glow() -> void:
+	if _claim_glow and is_instance_valid(_claim_glow):
+		_claim_glow.queue_free()
+	_claim_glow = null
+
+func _exit_tree() -> void:
+	_clear_claim_glow()
 
 func dropped(at: Vector3) -> void:
 	super(at)

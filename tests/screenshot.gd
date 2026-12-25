@@ -580,6 +580,24 @@ func _run() -> void:
 		main.rig.zoom = 6.0
 		for i in 70:
 			await process_frame
+	if args.size() > 1 and args[1] == "claiming":   # Acolytes part-way through claiming (v0.4.379)
+		var k8 := 0
+		Engine.time_scale = 4.0
+		for i in 900:
+			await process_frame
+			var any8 := false
+			for a9 in main.acolytes:
+				if a9._claim_glow and a9._claim_glow.scale.x * a9._claim_glow.scale.z > 0.4 and a9._claim_glow.scale.x * a9._claim_glow.scale.z < 0.7:
+					any8 = true
+			if any8:
+				break
+		for a8 in main.acolytes:
+			if a8.state == Acolyte.State.WORKING and a8.job.get("type") == "claim" and a8._claim_glow:
+				main.rig.position = a8.position
+				k8 += 1
+		print("CLAIMING ", k8)
+		Engine.time_scale = 1.0
+		main.rig.zoom = 6.0
 	if args.size() > 1 and args[1] == "photo":
 		main.toggle_photo_mode()
 	if args.size() > 1 and args[1] == "help":

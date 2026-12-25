@@ -3,6 +3,9 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.379: Claiming spreads (iteration)
+- While an Acolyte claims a tile, a warm golden wash now spreads across it from their side as they work, and the tile turns yours when it reaches the far edge, instead of flipping all at once.
+
 ## v0.4.378: Slaps squash (iteration)
 - The Divine Prod (right-click your own unit with an empty hand) now has some weight: the unit squashes flat for an instant, then springs back with a wobble, with a few sparks.
 
