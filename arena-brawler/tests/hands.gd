@@ -45,6 +45,13 @@ func _ready() -> void:
 		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 1 and o.alive: s.hurt(o, 9999.0, s.bodies[0])
 	check("the end screen", button("Again") != null); await press("Again"); check("again", main.sim != s and main.hud != null)
 	await tap(KEY_ESCAPE); await press("Leave"); check("title", button("Practice") != null)
+	await press("The Twelve Labours"); check("labours page", button("Fighting as " + Heroes.DATA[main.pick].name) != null); await press("Fighting as " + Heroes.DATA[main.pick].name); await press_at(main.page.find_child("pick_skadi", true, false)); check("back with Skadi", button("Fighting as Skadi") != null)
+	await press_at(main.page.find_child("labour_hydra", true, false)); await wait(10); s = main.sim; check("the hydra", s.labour != null and s.bodies[0].hero == "skadi" and s.bodies.filter(func(o): return o.away).size() == 6)
+	main.brains.clear(); for i in 1500:
+		await phys(1)
+		if s.state == Sim.FIGHT and i % 20 == 0: for o in s.bodies: if o.team == 1 and o.alive: o.st = {}; s.hurt(o, 9999.0, s.bodies[0])
+		if main.over: break
+	await wait(3); check("a labour done", button("Next: Ceryneian Hind") != null and Labours.done("hydra") >= 0); await press("All labours"); await tap(KEY_ESCAPE); check("title from the labours", button("Practice") != null)
 	await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
 	await range_tests()
 	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)

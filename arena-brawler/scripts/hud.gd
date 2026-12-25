@@ -103,11 +103,12 @@ func fell(b: Body, by: Body, via: String) -> void:
 	if b.id == me: mine_by = [by, via]
 	feed.append({"who": b, "by": by, "via": via, "t": 6.0})
 func rose(b: Body, by: Body, via: String) -> void: feed.append({"who": b, "by": by, "via": via, "t": 6.0, "back": true})
-func round_start(n: int) -> void: marks.clear(); feed.clear(); nums.clear(); shift.clear(); dusk = 1.0; dealt = []; if not sim.practice: big("Round %d" % n, 1.6)
+func round_start(n: int) -> void: marks.clear(); feed.clear(); nums.clear(); shift.clear(); dusk = 1.0; dealt = []; if not sim.practice: big("Round %d" % n if sim.labour == null else String(sim.labour.x.name), 1.6 if sim.labour == null else 3.4)
 func called(by: Body, foe: int, at: Vector2) -> void:
 	marks = marks.filter(func(x): return x.by != by); marks.append({"by": by, "foe": foe, "pos": at, "t": 3.6}); Sfx.ui("chime", -9, 0.8 if foe >= 0 else 1.3)
 func won(team: int) -> void:
 	if team < 0: big("Nobody left standing", 3.0, Look.CREAM)
+	elif sim.labour: big("Labour done" if view.kin(team) else "Not this time", 3.0, View.KIN.lightened(0.3) if view.kin(team) else View.FOE.lightened(0.2))
 	else: big("Round won" if view.kin(team) else "Round lost", 3.0, View.KIN.lightened(0.3) if view.kin(team) else View.FOE.lightened(0.2))
 
 # ------------------------------------------------------------------ drawing
@@ -266,6 +267,7 @@ func _top() -> void:
 	var cx := size.x * 0.5
 	if range_ and lessons: _lessons()
 	if range_: soft(Rect2(cx - 330, 8, 660, 68), Color(0.05, 0.06, 0.1, 0.72)); txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); txt(Vector2(cx, 64), "%s switches champion   ·   T refills everything   ·   Y turns cooldowns %s" % [Settings.key_name("score"), "on" if range_.free else "off"], 17, Look.CREAM, 0, Look.font); return
+	if sim.labour: _labour(cx); return
 	soft(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
 	var left := Sim.CLOSE_AT - sim.clock; var fight := sim.state == Sim.FIGHT
 	txt(Vector2(cx, 45), ("%d:%02d" % [int(ceilf(left)) / 60, int(ceilf(left)) % 60] if left > 0 else "Closing") if fight else "Round %d" % sim.round_n, 28 if fight and left > 0 else 20, Color(1, 0.55, 0.5) if fight and left < 10.0 else Look.CREAM)
@@ -277,10 +279,25 @@ func _top() -> void:
 		var i := 0
 		for b in sim.bodies:
 			if b.team != team: continue
-			var r := Rect2(cx + s * (168 + i * 58) - (50 if side == 0 else 0), 10, 50, 50); soft(r.grow(2), view.team_col(team) if b.alive else Color(0.15, 0.15, 0.18)); face(b.hero, r, not b.alive)
-			if b.alive: soft(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); soft(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * view.life.get(b.id, 1.0), 5)), Color(0.5, 0.95, 0.5))
-			if b.alive and b.energy >= 100.0 and view.kin(b.team): soft(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
+			_who(b, Rect2(cx + s * (168 + i * 58) - (50 if side == 0 else 0), 10, 50, 50))
 			i += 1
+
+func _labour(cx: float) -> void:   # the Twelve Labours: how long, how many are left, and the big ones have a bar of their own
+	var l := sim.labour; soft(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88)); var left: float = l.x.get("limit", sim.close_at if is_finite(sim.close_at) else 0.0) - sim.clock; var down := l.x.has("limit") or l.x.has("ring"); var s := maxf(left, 0.0) if down else sim.clock
+	s = (ceilf(s) if down else floorf(s)) if sim.state != Sim.READY else (l.x.get("limit", l.x.get("ring", 0.0)) as float)
+	txt(Vector2(cx, 45), "%d:%02d" % [int(s) / 60, int(s) % 60] if not (l.x.has("ring") and left <= 0.0) else "Closing", 28 if not (l.x.has("ring") and left <= 0.0) else 20, Color(1, 0.55, 0.5) if down and left < 10.0 else Look.CREAM)
+	for side in 2:
+		var i := 0
+		for b in sim.bodies:
+			if b.team != side or b.away or i > 4 or (side == 1 and not b.alive and l.x.get("more", 0) > 0): continue
+			_who(b, Rect2(cx + (-1.0 if side == 0 else 1.0) * (70 + i * 58) - (50 if side == 0 else 0), 10, 50, 50)); i += 1
+	if l.x.get("big", 1.0) > 1.0 or l.x.get("rule", "") == "one":
+		var b := l.foes_[0]; var r := Rect2(cx - 210, 74, 420, 14); soft(r.grow(3), Color(0.05, 0.05, 0.08, 0.85)); soft(Rect2(r.position, Vector2(420.0 * clampf(b.hp / b.max_hp, 0.0, 1.0), 14)), view.team_col(1)); txt(Vector2(cx, 108), b.name, 17, Look.CREAM, 0, Look.bold)
+	else: var t := l.stands(); var w := Look.bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x; soft(Rect2(cx - w * 0.5 - 14, 66, w + 28, 28), Color(0.06, 0.07, 0.11, 0.8)); txt(Vector2(cx, 86), t, 18, Look.GOLD, 0, Look.bold)
+func _who(b: Body, r: Rect2) -> void:   # a face at the top, and how they are
+	soft(r.grow(2), view.team_col(b.team) if b.alive else Color(0.15, 0.15, 0.18)); face(b.hero, r, not b.alive)
+	if b.alive: soft(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); soft(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * view.life.get(b.id, 1.0), 5)), Color(0.5, 0.95, 0.5))
+	if b.alive and b.energy >= 100.0 and view.kin(b.team): soft(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
 
 func _feed() -> void:
 	var y := 90.0
@@ -307,7 +324,8 @@ func _words() -> void:
 			draw_polygon([at + Vector2(0, -tall), at + Vector2(wide * s, -tall), at + Vector2(wide * s, tall), at + Vector2(0, tall)], [dark, none, none, dark])
 			for y: float in [-tall, tall]: draw_polygon([at + Vector2(0, y - 1.5), at + Vector2(wide * 0.8 * s, y - 0.5), at + Vector2(wide * 0.8 * s, y + 0.5), at + Vector2(0, y + 1.5)], [line, Color(line, 0.0), Color(line, 0.0), line])
 		txt(mid, word, int(64 * k), Color(word_col, a), 0, Look.title_font)
-		if over and me >= 0:   # how the match stands
+		if sim.labour and not over: txt(mid + Vector2(0, 30), sim.labour.x.about, 21, Color(Look.CREAM, a), 0, Look.font)
+		if over and me >= 0 and sim.labour == null:   # how the match stands
 			var side := sim.bodies[me].team; var won: int = sim.score[side]; var lost: int = sim.score[1 - side]
 			txt(mid + Vector2(0, 52), "%d  to  %d" % [won, lost], 30, Color(Look.CREAM, a))
 	if ult:

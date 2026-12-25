@@ -13,6 +13,13 @@ func _ready() -> void:
 			"how": main.how(); await wait(16)
 			"options": main.options(main.title); await wait(16)
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
+			"labours": Settings.labours = {"lion": [2, 41.3], "hydra": [1, 38.0], "hind": [0, 66.2]}; main.labours(); await wait(30)
+			"champions": main.backdrop(); main.champion_page(main.labours); await wait(30)
+			"labour":   # labour:id:hero:secs
+				Settings.difficulty = 1; main.begin(a[2], false, a[1]); main.sim.clock = 0.1; main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true); await run(float(a[3]))
+			"laboured":   # laboured:id:won : its last page
+				main.begin("skadi", false, a[1]); await wait(5); for z in 200: main.sim.step(); main.sim.ev.clear()
+				main.sim.state = Sim.DONE; main.sim.score = [1, 0] if a[2] == "1" else [0, 1]; main.sim.time_round = 43.2; main.finish(); await wait(5); await skip(400)
 			"arenas": main.backdrop(); main.arena_page("duat", func(m): pass); await wait(30)
 			"art": main.your_art()
 			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained

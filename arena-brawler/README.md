@@ -34,6 +34,6 @@ Every key can be changed in Options. A controller works too: sticks to walk and 
 
 ## Changing things
 - `scripts/heroes.gd`: every champion's numbers, words and boons. `scripts/kits.gd`: what the kinds of ability do.
-- `scripts/map_data.gd`: arenas drawn as text. `scripts/sim.gd`: the rules. `scripts/brain.gd`: the bots. `scripts/net.gd`: playing with friends.
+- `scripts/map_data.gd`: arenas drawn as text. `scripts/sim.gd`: the rules. `scripts/brain.gd`: the bots. `scripts/net.gd`: playing with friends. `scripts/labours.gd`: the Twelve Labours, their rules and who stands in for whom (`tests/labours.gd` lets bots try them).
 - Your own art and sound: put files in the `art` folder beside the game. `ART_GUIDE.md` lists every name and size.
 - Tests: `tools/hands_test.sh` clicks and plays through every screen, `tools/balance.sh 8 3 2` plays 32 bot matches and prints a table, `tools/net_test.sh 40 60 3` plays a host and two guests against each other over a poor connection, `godot --headless --script res://tests/checks.gd` tries every ability.

@@ -85,7 +85,7 @@ func recast(id: int) -> void:   # practice: another champion in the same place
 	if id == me: f.model.show_through()
 	Fx.burst(self, v3(b.pos, 1.0), b.d.color, 24, 5.0, 0.15); Sfx.at(self, "blink", v3(b.pos, 1.0))
 func zoom(by: float) -> void: Settings.zoom = clampf(Settings.zoom * by, NEAR, FAR)
-func sees(b: Body) -> bool: return me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0
+func sees(b: Body) -> bool: return not b.away and (me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0)
 func lit(p: Vector2, r := 0.0) -> bool: return me < 0 or sim.lit(sim.bodies[me], p, r)
 func _look(dt: float) -> void:   # who is in sight
 	for f in men:
@@ -142,7 +142,7 @@ func _process(dt: float) -> void:
 	for i in altars.size(): var a: Dictionary = sim.altars[i]; altars[i].follow(a, team_col(a.by) if a.by >= 0 else Color.WHITE, sim.state == Sim.FIGHT, men.any(func(f): return f.visible and absf(f.position.x - a.pos.x) < 1.8 and f.position.z - a.pos.y > -3.4 and f.position.z - a.pos.y < 1.8), dt)
 	orb.follow(sim.orb.hp, lit(sim.orb.pos, 0.6), sim.time, dt)
 	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
-	flood.visible = sim.clock > Sim.CLOSE_AT - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
+	flood.visible = sim.clock > sim.close_at - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
 
 func _shots(k: float, dt: float) -> void:
 	for s in sim.shots:
@@ -355,6 +355,8 @@ func hear(events: Array) -> void:
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
 				if me >= 0: Sfx.crowd(self, "gasp" if kin(b.team) else "cheer", -11.0)
 				if e[2] == me: Sfx.ui("kill")
+			"come":   # one of a labour's later foes, or somebody who is up again
+				var b := sim.bodies[e[1]]; seen[b.id] = 0.12; Fx.petals(self, v3(b.pos, 0.4), b.d.color, 26, 4.0); Fx.ring(self, v3(b.pos, 0.1), 1.8, team_col(b.team)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), b.d.color.lightened(0.4), 0.35, 0.45)
 			"reborn":
 				var b := sim.bodies[e[1]]; if sees(b): Fx.petals(self, v3(b.pos, 0.4), Color(1, 0.6, 0.7), 40, 5.0); Fx.ring(self, v3(b.pos, 0.1), 2.0, Color(0.6, 1, 0.5)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), Color(0.8, 1, 0.6), 0.4, 0.5)
 				if hud: hud.rose(b, sim.bodies[e[2]], e[3])
@@ -371,7 +373,7 @@ func hear(events: Array) -> void:
 				if hud: hud.round_start(e[1])
 			"count":
 				if arrivals: arrivals = false; sweep = 1.0 if e[1] >= 3 and sim.round_n <= 1 and not sim.practice else 0.0; for f in men: _arrive(f, 0.85 if sweep > 0.0 and me >= 0 else 0.0)   # you come in when the look at the arena has found you
-				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else ("Round %d" % sim.round_n if e[1] == 3 and not sim.practice else str(e[1])), 0.7 if e[1] < 3 else 0.95)
+				Sfx.ui("count" if e[1] else "fight"); if hud and (sim.labour == null or e[1] == 0): hud.big("Fight" if e[1] == 0 else ("Round %d" % sim.round_n if e[1] == 3 and not sim.practice else str(e[1])), 0.7 if e[1] < 3 else 0.95)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":

@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame()
+	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame(); _labours()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -271,3 +271,18 @@ func _blame() -> void:   # every way to fall names the ability that did it
 				for e in s.ev: if e[0] == "fall": ok(e[3] == h + "." + slot, "%s %s: the fall is put down to '%s'" % [h, slot, e[3]])
 				if not s.bodies[2].alive: break
 				s.ev.clear()
+
+func _labours() -> void:   # each can be won by felling whoever stands there, and lost; nobody waits forever
+	ok(Labours.LIST.size() == 12, "there are not twelve labours")
+	for l in Labours.LIST:
+		for win in [true, false]:
+			var s := Sim.new(l.map, 5); for h in Labours.company("thor", l.friends): s.add(h, 0)
+			var lab := Labours.new(l.id); lab.enter(s); s.begin(); s.state = Sim.FIGHT; ok(s.bodies.filter(func(b): return b.team == 1 and b.alive).size() == l.get("start", l.foes.size()), l.id + ": the wrong number of foes at the start")
+			for t in 60 * 30:
+				if t % 20 == 0:
+					if l.get("rule", "") == "apples": s.orb.hp = 1.0; s.hit_orb(s.bodies[0] if win else lab.foes_[0], 5.0)
+					else: for b in s.bodies: if b.alive and (b.team == 1) == win: b.st = {}; s.hurt(b, 99999.0, s.bodies[0] if win else lab.foes_[0])
+				s.step(); s.ev.clear()
+				if s.state == Sim.DONE: break
+			ok(s.state == Sim.DONE and (s.score[0] > s.score[1]) == win, "%s: %s" % [l.id, "cannot be won" if win else "cannot be lost"])
+	ok(Labours.after("lion") == "hydra" and Labours.after("hound") == "", "the labours are out of order")

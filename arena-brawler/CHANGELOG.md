@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.109.0 (2026-12-25 15:43 UTC): The Twelve Labours
+- The Twelve Labours, on the title page: twelve fights against the computer to play alone or with a friend or two beside you, one round each, and each with a rule of its own. A lion you can only hurt from behind, a hydra that comes back twice, a hind to catch, a race for the ambrosia. Champions stand in for the monsters.
+- Each labour you finish earns a laurel, bronze, silver or gold by how hard the bots were, and keeps your best time.
+- Bots go round to the back of somebody who can't be hurt from the front.
+
 ## v0.108.0 (2026-12-25 15:23 UTC): Pick your ground
 - Choosing an arena opens a page with a picture and a line about each, instead of a button that stepped through seven names. The host's lobby uses it too.
 - The Duat, Yggdrasil and Kunlun have music of their own: harp, oud and reed flute on the river; fiddle, horn and big drums in the snow; zither, bamboo flute and a gong in the garden. Made by code and only measured, so tell Claude how it sounds.

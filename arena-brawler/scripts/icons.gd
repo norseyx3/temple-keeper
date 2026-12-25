@@ -1,5 +1,14 @@
 class_name Icons
 ## Ability icons and the coloured tiles behind them. The figures themselves are in signs.gd. A file art/icons/<champion>_<slot>.png replaces one.
+static func word(ci: CanvasItem, at: Vector2, t: String, size: int, col: Color) -> void: ci.draw_string(Look.bold, at - Vector2(Look.bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
+static func laurel(ci: CanvasItem, at: Vector2, r: float, col: Color) -> void:   # two branches that nearly meet at the top
+	for s in [-1.0, 1.0]:
+		var stem := PackedVector2Array(); for k in 13: stem.append(at + Vector2.from_angle(PI * 0.5 - s * lerpf(0.12, 2.62, k / 12.0)) * r)
+		ci.draw_polyline(stem, col.darkened(0.25), maxf(1.2, r * 0.07), true)
+		for k in 6:
+			var a: float = PI * 0.5 - s * (0.42 + k * 0.42); var root: Vector2 = at + Vector2.from_angle(a) * r; var on: Vector2 = Vector2.from_angle(a - s * PI * 0.5)
+			for side in [-1.0, 1.0]:
+				var way: Vector2 = on.rotated(side * 0.62); var long: float = r * (0.5 - 0.03 * k); var wide: Vector2 = way.orthogonal() * r * 0.13; ci.draw_colored_polygon([root, root + way * long * 0.45 + wide, root + way * long, root + way * long * 0.45 - wide], col if side * s < 0 else col.darkened(0.14))
 static func role(ci: CanvasItem, what: String, at: Vector2, r: float, a := 1.0) -> void:   # a dark coin with the role's sign in its colour
 	var t := Art.tex("icons", "role_" + what.to_lower())
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, a)); return

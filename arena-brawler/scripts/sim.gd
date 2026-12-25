@@ -33,6 +33,8 @@ var practice := false
 var use_boons := true
 var shared := false             # friends see for each other
 var time := 0.0
+var close_at := CLOSE_AT
+var labour: Labours             # one of the Twelve Labours, or null
 var marks := [{}, {}]           # each side's newest call-out: {by, foe, pos, t}
 var time_round := 0.0           # how long the last round lasted
 
@@ -70,6 +72,7 @@ func _place() -> void:
 		b.fresh(); var l: Array = map.spawns[b.team]
 		b.pos = l[n[b.team] % l.size()]; b.was = b.pos; n[b.team] += 1
 		b.face = (map.orb - b.pos).normalized(); b.cmd.aim = b.pos + b.face * 4.0; b.cmd.move = Vector2.ZERO; b.cmd.press = 0
+	if labour: labour.place()
 
 func choose(b: Body, i: int) -> void:
 	if state != BOON or b.offer.is_empty(): return
@@ -149,11 +152,13 @@ func step() -> void:
 				state = FIGHT; clock = 0.0; ev.append(["count", 0])
 				for b in bodies: status(b, "haste", 2.0, 0.25, b)
 		FIGHT:
-			clock += dt; _live(dt); _ring(dt); _orb(dt); _altars(dt); _judge()
+			if labour: labour.tick(dt)
+			clock += dt; _live(dt); _ring(dt); _orb(dt); _altars(dt)
+			_judge()
 		OVER:
 			clock -= dt; _live(dt)
 			if clock <= 0.0:
-				if score.max() >= TO_WIN: state = DONE; clock = 0.0; ev.append(["done", 0 if score[0] > score[1] else 1])
+				if score.max() >= TO_WIN or labour: state = DONE; clock = 0.0; ev.append(["done", 0 if score[0] > score[1] else 1])
 				else: round_n += 1; _to_boons()
 		DONE: pass
 
@@ -175,20 +180,26 @@ func _judge() -> void:
 				b.rest -= DT
 				if b.rest <= 0.0: b.fresh(); b.pos = map.spot(b.pos, b.r); b.was = b.pos; ev.append(["rise", b.id])
 		return
+	if labour:
+		var w := labour.verdict(); if w >= 0: _won(w)
+		return
 	var up := [0, 0]
 	for b in bodies: if b.alive: up[b.team] += 1
 	if up[0] and up[1]: return
-	last_win = -1 if up[0] == up[1] else (0 if up[0] else 1)
+	_won(-1 if up[0] == up[1] else (0 if up[0] else 1))
+
+func _won(w: int) -> void:
+	last_win = w
 	if last_win >= 0: score[last_win] += 1
 	time_round = clock; state = OVER; clock = 3.5; ev.append(["won", last_win])
 
 func _ring(dt: float) -> void:   # late in a round the waters rise and leave ever less ground
 	if practice: return
-	if clock < CLOSE_AT: return
-	if clock - dt < CLOSE_AT: ev.append(["closing"])
-	ring = maxf(2.5, lerpf(map.reach, 2.5, (clock - CLOSE_AT) / 25.0))
+	if clock < close_at: return
+	if clock - dt < close_at: ev.append(["closing"])
+	ring = maxf(2.5, lerpf(map.reach, 2.5, (clock - close_at) / 25.0))
 	for b in bodies:
-		if b.alive and b.pos.distance_to(map.orb) > ring: b.last_via = "ring"; hurt(b, dt * (12.0 + (clock - CLOSE_AT) * 0.6), null, "ring")
+		if b.alive and b.pos.distance_to(map.orb) > ring: b.last_via = "ring"; hurt(b, dt * (12.0 + (clock - close_at) * 0.6), null, "ring")
 
 func _orb(dt: float) -> void:
 	if orb.hp <= 0.0:
@@ -446,6 +457,7 @@ func _fall(t: Body) -> void:
 		t.cast = {}; t.stream = {}; ev.append(["reborn", t.id, x.by, x.get("via", "")]); snd("bloom", t.pos); return
 	t.alive = false; t.hp = 0.0; t.cast = {}; t.move = {}; t.stream = {}; t.st = {}; t.tally.falls += 1; t.vel = Vector2.ZERO
 	if practice: t.rest = 2.0
+	if labour: labour.fell(t)
 	if t.last_hit >= 0: bodies[t.last_hit].tally.kills += 1
 	for i in t.sore: if t.sore[i] > time and i != t.last_hit and bodies[i].team != t.team: bodies[i].tally.helps += 1
 	if t.last_hit >= 0: for o in bodies: if o.team != t.team and o.id != t.last_hit and not t.sore.get(o.id, 0.0) > time and bodies[t.last_hit].kept.get(o.id, 0.0) > time: o.tally.helps += 1   # whoever kept the winner of that fight on their feet

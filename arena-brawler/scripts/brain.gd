@@ -16,6 +16,7 @@ var side := 1.0
 var side_t := 0.0
 var err := Vector2.ZERO
 var focus := -1                  # the foe a friend called out
+var runs := false                # never fights, only flees
 var stay := false                # practice: stand still
 var aim_at := Vector2.ZERO
 var saving := true               # spend on small things, or wait for the ultimate
@@ -31,7 +32,9 @@ func tick(dt: float) -> void:
 	if side_t <= 0.0: side = -side if sim.rng.randf() < 0.7 else side; side_t = sim.rng.randf_range(0.9, 2.2)
 	if think <= 0.0:
 		think = REACT[skill] * sim.rng.randf_range(0.7, 1.3)
-		_look(); _pick(); _walk()
+		_look(); _pick()
+		if runs: target = null; _run(); b.cmd.move = walk; return
+		_walk()
 		err = Vector2.from_angle(sim.rng.randf() * TAU) * sim.rng.randf() * MISS[skill]
 		if sim.state == Sim.FIGHT: _act()
 	b.cmd.move = _step(b.cmd.move, dt)
@@ -107,10 +110,21 @@ func _danger() -> Vector2:   # step out of marked ground and out of the way of s
 		if off.length() < s.rad + b.r + 0.35: out += (off.normalized() if off.length() > 0.05 else s.dir.orthogonal() * side) * 1.6
 	return out
 
+func _run() -> void:   # someone who only wants to get away: to whichever place they are furthest from
+	var best := -1e9; var to := sim.map.orb; hasty = false
+	for p: Vector2 in (sim.map.cups + sim.map.altars + sim.map.spawns[0] + sim.map.spawns[1]):
+		var s := -0.45 * b.pos.distance_to(p); var way := sim.map.toward(b.pos, p)
+		for f in sim.foes(b): s += minf(f.pos.distance_to(p), 16.0); s -= 14.0 * maxf(0.0, way.dot((f.pos - b.pos).normalized())) if f.pos.distance_to(b.pos) < 7.0 else 0.0
+		if s > best: best = s; to = p
+	walk = sim.map.toward(b.pos, to); aim_at = Vector2.ZERO
+	if walk: b.cmd.aim = b.pos + walk * 5.0
+	for f in sim.foes(b):
+		if f.pos.distance_to(b.pos) < 4.0 and sim.rng.randf() < [0.1, 0.25, 0.5][skill] and b.cast.is_empty() and not b.helpless() and sim.state == Sim.FIGHT: aim_at = b.pos + (walk if walk else (b.pos - f.pos).normalized()) * 5.0; _press("space", aim_at)
+
 func _walk() -> void:
 	var go := Vector2.ZERO; var map := sim.map
 	var out := _danger(); hasty = out != Vector2.ZERO
-	var late := sim.state == Sim.FIGHT and sim.clock > Sim.CLOSE_AT - 6.0
+	var late := sim.state == Sim.FIGHT and sim.clock > sim.close_at - 6.0
 	if late and b.pos.distance_to(map.orb) > maxf(2.0, sim.ring - 3.0): go = map.toward(b.pos, map.orb)
 	else:
 		var hurt := b.hp / b.max_hp
@@ -137,6 +151,7 @@ func _walk() -> void:
 			elif d > near + 1.5: go = map.toward(b.pos, target.pos) + v.orthogonal().normalized() * side * 0.4
 			elif d < near * 0.62: go = _away(v) + v.orthogonal().normalized() * side * 0.5
 			else: go = v.orthogonal().normalized() * side
+			if target.has("styx") and (target.face.dot(-v.normalized()) > -0.3): go = map.toward(b.pos, map.spot(target.pos + (-target.face).rotated(side * 0.5) * clampf(near, 1.5, 4.0), b.r))   # nothing gets through from the front: round to the back
 			if sim.orb.hp > 0.0 and d > 4.0 and b.pos.distance_to(sim.orb.pos) < 7.0 and b.d.role in ["Tank", "Fighter"] and hurt > 0.4: go = map.toward(b.pos, sim.orb.pos)
 			if b.d.role == "Support":   # stay by friends
 				for f in sim.friends(b): if f != b and f.pos.distance_to(b.pos) > 8.0: go += (f.pos - b.pos).normalized() * 0.7
