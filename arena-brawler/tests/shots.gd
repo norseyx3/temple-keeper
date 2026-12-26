@@ -370,6 +370,23 @@ func _ready() -> void:
 				for k in 8:
 					await wait(4); await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450); strip.blit_rect(im, Rect2i(200, 0, 400, 450), Vector2i((k % 4) * 400, k / 4 * 450))
 				strip.save_png("%s/%02d_gifts.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
+			"versus":   # versus:seconds[:size[:map]] : both sides being shown before a match
+				Settings.size = int(a[2]) if a.size() > 2 else 3; Settings.map = a[3] if a.size() > 3 else "olympus"; main.pick = Heroes.ORDER.pick_random(); var pl: Dictionary = main.plan(main.pick); pl.roster[1][2] = "Morrigan99"; pl.roster[-1][2] = "a very long nam"
+				var vv: Versus = main.online.show_all(pl.roster, 0, pl.map, "Casual, 3 against 3"); vv.t = maxf(0.0, float(a[1]) - 0.7); while vv.t < float(a[1]): await wait(1)
+			"play", "queue", "choose", "profile":   # the pages around a match; choose[:locked], profile:matches or profile:champions
+				main.leave(); Settings.name = "Hya"
+				if a[0] == "play": main.online.play()
+				elif a[0] == "queue": main.online.queue(); main.net.people = {1: {"name": "Hya", "team": 0, "hero": "hyacinthus", "locked": false}, 2: {"name": "Morrigan99", "team": 1, "hero": "skadi", "locked": false}}; main.net.set_process(false); main.net.stage = "queue"; main.net.left_t = 14.0; main.online._queue_news()
+				elif a[0] == "choose": main.net.host(); main.net.people = {1: {"name": "Hya", "team": 0, "hero": "hyacinthus", "locked": false}, 2: {"name": "Morrigan99", "team": 1, "hero": "", "locked": true}, 3: {"name": "a very long nam", "team": 0, "hero": "medusa", "locked": true}, 4: {"name": "Bo", "team": 1, "hero": "", "locked": false}}; main.net.set_process(false); main.net.stage = "pick"; main.net.left_t = 27.0; main.online.changed()
+				else:
+					Profile.games = []; Profile.sums = {}
+					for k in 24:
+						var sm := Sim.new(MapData.ALL.keys()[k % MapData.ALL.size()])
+						for h in 6: sm.add(["hyacinthus", "medusa", "thoth", "skadi", "zeus"][k % 5] if h == 0 else Heroes.ORDER[(k * 7 + h * 11) % 60], h % 2)
+						for o in sm.bodies: o.tally.dmg = randf() * 900.0; o.tally.heal = randf() * 300.0; o.tally.kills = randi() % 9; o.tally.helps = randi() % 6; o.tally.falls = randi() % 5
+						sm.bodies[2].name = "Morrigan99"; sm.time = 200.0 + randf() * 300.0; sm.score = [3, k % 3] if k % 5 != 1 and k % 7 != 2 else [k % 3, 3]; Profile.record(sm, 0, ["casual", "friends", "bots"][k % 3]).at -= k * k * 2000
+					ProfilePage.open(main, main.title, "", a[1])
+				await wait(30)
 			"online":   # online:friends or online:lobby : the pages for playing with friends (needs relay/server.py running here)
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)

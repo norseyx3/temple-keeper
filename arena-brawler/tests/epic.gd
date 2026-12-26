@@ -23,4 +23,11 @@ func _go() -> void:
 	g.leave(); await process_frame; expect("a guest leaves the room", Plug.log_.back(), "left")
 	var q := line(); q.host("hubris", "Bo", 6); await create_timer(0.03).timeout; q.leave(); await create_timer(0.4).timeout; expect("changed their mind", Plug.log_.back(), "destroyed"); expect("and it is gone", is_instance_valid(q), false)
 	h.leave(); await create_timer(0.1).timeout; expect("the host's room is gone", DirAccess.get_files_at(dir).has("hubris_%s.room" % code), false)
+	# the queue: the first opens a room, the second finds it, a match that has begun can't be found, and of two rooms the later gives way
+	Plug.who = "me"; part("HAuth").product_user_id = "me"; var w := line(); w.seek("hubris", "Hya", "casual-1", 6); await w.opened; expect("a room in the queue", FileAccess.get_file_as_string("%s/hubris_%s.room" % [dir, w.code]), "me|casual-1")
+	Plug.who = "you"; part("HAuth").product_user_id = "you"; var v := line(); v.seek("hubris", "Bo", "casual-1", 6); await v.joined; expect("the second goes to the first", Plug.log_.back(), "to me"); v.leave()
+	w.shut(); w.peer.close(); await create_timer(0.1).timeout; var y := line(); y.seek("hubris", "Bo", "casual-1", 6); await y.opened; expect("a match under way is not found", y.peer != null, true); y.peer.close(); y.leave(); w.leave(); await create_timer(0.2).timeout
+	var o2 := line(); o2.seek("hubris", "Bo", "casual-1", 6); await o2.opened; var f2 := FileAccess.open(dir + "/hubris_AAAAA.room", FileAccess.WRITE); f2.store_string("me|casual-1"); f2.close()
+	var moved := [false]; o2.better.connect(func(): moved[0] = true); await create_timer(8.0).timeout; expect("the later room gives way", moved[0], true); o2.leave(); DirAccess.remove_absolute(dir + "/hubris_AAAAA.room")
+	o2.peer.close(); Plug.trouble = "search"; var z := line(); z.seek("hubris", "Bo", "casual-1", 6); expect("the queue when the service is silent", await z.failed, "Epic's service does not answer."); Plug.trouble = ""; await create_timer(0.2).timeout
 	expect("nothing left behind", root.get_children().filter(func(n): return n is Epic).size(), 0); print("epic fails: ", bad); quit()

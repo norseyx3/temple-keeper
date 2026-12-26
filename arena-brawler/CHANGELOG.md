@@ -1,5 +1,15 @@
 # Hubris changelog
 
+## v0.112.0 (2026-12-26 22:50 UTC): Finding a match
+- Play now opens a page with four ways to play: Casual, Ranked (closed for now), Against bots, With friends.
+- Casual is a queue, three against three. It finds whoever is waiting. Once two people are there it waits up to 25 seconds more, then bots take the empty places. Alone, you can start with bots at once. Until Epic's ids are in, it finds players on your own network, and other copies on the same computer.
+- Champion select before every match with other people: 45 seconds, your side's choices in view, the other side only "Choosing" or "Ready". What a friend has locked in is taken. Friends' rooms use it too, so the row of champions is gone from the room.
+- Load-in: your side walks on, then theirs, then both stand face to face in front of the arena. Also before matches against bots, where a click skips it (Options can turn it off).
+- Profile: made by itself on the first start, with a name you can change. Match history, win rate, streak, takedowns, MVPs, and how each champion has gone, over all matches or one kind. Kept on your own computer. Walking out of a casual match counts as a loss.
+- If the host leaves the queue or the champion select, the others go back into the queue by themselves.
+- The Twelve Labours are out of the menu.
+- The victory screen follows the picture settings, so it is lighter on slower computers.
+
 ## v0.111.0 (2026-12-25 16:32 UTC): Faces, clouds and stones
 - Ek Chuah is remade: brown skin, an ordinary face and tied-up hair. The old pictures of him have black paint and a great red lip, and copied into this style that looked like a racist caricature.
 - Horus and Ra have proper falcon faces, Thoth's is cleaner, and Patroclus is no longer up to his ears in his cloak.

@@ -7,6 +7,8 @@ const PORT := 24547
 const RELAY := ""                      # the address of the game's own relay (relay/server.py), once there is one: then everybody can host online with a room code
 const FIND := 24548                    # hosts call out on this port so friends on the same network see them
 const MOST := 6
+const PICK := 45.0                     # seconds to choose a champion before a match
+const FILL := 25.0                     # once two people are in the queue, how long it waits for more before bots take the empty places
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
 const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide", "reborn"]
 const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut", "boil", "stones", "stonearmy", "barley", "hill", "hills", "ride", "scorpion", "doll", "hoard", "embers", "hearth", "packs", "market", "snare", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus", "jorm"]
@@ -22,7 +24,15 @@ static var role := OFF
 var main: Node
 var sim: Sim
 var people := {}                       # peer id -> {name, team, hero}
-var rules := {"size": 3, "diff": 1, "map": "", "boons": true, "shared": false}
+const PLAIN := {"size": 3, "diff": 1, "map": "", "boons": true, "shared": false}   # what the queue plays
+var rules := PLAIN.duplicate()
+var stage := "lobby"                   # lobby or queue, then pick (choosing champions), intro (everyone is shown) and match
+var left_t := 0.0                      # seconds left of it, where it has an end
+var queue := ""                        # "casual" while we are in the queue or in a match that came from it
+var ticket := 0                        # two who wait alone on the same network: the lower number stays, the other comes over
+var hunt := 0.0
+var hopeless := false                  # the last failure was the service itself, so asking again at once is no use
+var plan := []                         # the match that begins once everyone has been shown
 var running := false                   # is the host in a match?
 var tick := 0
 # host side
@@ -56,7 +66,7 @@ var found := {}                        # address -> [name, people, version, seco
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_gone)
-	multiplayer.connected_to_server.connect(func(): hello.rpc_id(1, main.VERSION, Settings.name, Settings.hero); carry.rpc_id(1, Runes.fair(Settings.runes)))
+	multiplayer.connected_to_server.connect(func(): hello.rpc_id(1, main.VERSION, Settings.name, Settings.hero, queue); carry.rpc_id(1, Runes.fair(Settings.runes)))
 	multiplayer.connection_failed.connect(func(): stop(); left.emit("Nobody answered at that address."))
 	multiplayer.server_disconnected.connect(func(): stop(); left.emit("The host has left."))
 
@@ -64,13 +74,32 @@ func _ready() -> void:
 static func online() -> bool: return Epic.here() or relay() != ""   # can this copy play over the internet with a room code?
 static func relay() -> String: return Settings.relay.strip_edges() if Settings.relay.strip_edges() else RELAY
 
+func seek() -> void:                   # the casual queue: into a game that waits for players, or open one and wait in it
+	stop(); queue = "casual"; stage = "queue"; hopeless = false; ticket = 1 + randi() % 1000000000
+	if Epic.here(): _by_epic(""); return
+	listen(true); hunt = 1.6; changed.emit()
+func _hunt(dt: float) -> void:         # the same without Epic: on this network only
+	var others := found.keys().filter(func(a): return found[a][4] > 0 and found[a][2] == main.VERSION and found[a][1] < MOST and found[a][4] != ticket)
+	if role == HOST:
+		others = others.filter(func(a): return found[a][4] < ticket)
+		if people.size() == 1 and others: _over_to(others[0])
+		return
+	hunt -= dt
+	if others: _over_to(others[0])
+	elif hunt <= 0.0:
+		var t := ticket
+		if host(): queue = "casual"; stage = "queue"; ticket = t; rules = PLAIN.duplicate(); left_t = FILL; listen(true); changed.emit()
+		else: _over_to("127.0.0.1")    # another copy on this computer has the door: it may be waiting too
+func _over_to(address: String) -> void:
+	if join(address): queue = "casual"; stage = "queue"
+
 func host(port := PORT, online := false) -> bool:
 	stop()
 	if online and Epic.here(): _by_epic(""); return true
 	var p := ENetMultiplayerPeer.new()
 	if p.create_server(port, MOST - 1) != OK: return false
 	multiplayer.multiplayer_peer = p; role = HOST; listen(false)
-	people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero, "runes": Runes.fair(Settings.runes)}}
+	_first()
 	call_out = PacketPeerUDP.new(); call_out.set_broadcast_enabled(true); call_out.set_dest_address("255.255.255.255", FIND)
 	if online:
 		line = Relay.new(); add_child(line); line.opened.connect(func(c): room = c; changed.emit()); line.host(relay(), "hubris", port, MOST - 1)
@@ -98,20 +127,25 @@ func _through(port: int) -> void:      # we are in the room: the host is now rea
 	if p.create_client("127.0.0.1", port) == OK: multiplayer.multiplayer_peer = p
 	else: stop(); left.emit("The connection could not be opened.")
 
-func _by_epic(code: String) -> void:   # everything goes through Epic's relay: "" opens a room, a code enters one
-	epic = Epic.new(); add_child(epic); listen(false); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); role = GUEST if code else HOST
-	epic.failed.connect(func(why): stop(); left.emit(why))
-	epic.joined.connect(func(): room = epic.code; multiplayer.multiplayer_peer = epic.peer)
-	epic.opened.connect(func(c): room = c; multiplayer.multiplayer_peer = epic.peer; changed.emit())
+func _by_epic(code: String) -> void:   # everything goes through Epic's relay: "" opens a room or goes into the queue, a code enters a room
+	epic = Epic.new(); add_child(epic); listen(false); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); role = GUEST if code else OFF if queue else HOST
+	var it := epic
+	epic.failed.connect(func(why): if it == epic: hopeless = it.peer == null; stop(); left.emit(why))
+	epic.joined.connect(func(): role = GUEST; room = epic.code; multiplayer.multiplayer_peer = epic.peer)
+	epic.opened.connect(func(c): role = HOST; room = c; _first(); left_t = FILL; multiplayer.multiplayer_peer = epic.peer; changed.emit())
+	epic.better.connect(func(): if it == epic and _alone(): seek())
 	if code: epic.join("hubris", clean(Settings.name), code)
-	else: people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero, "runes": Runes.fair(Settings.runes)}}; epic.host("hubris", clean(Settings.name), MOST); changed.emit()
+	elif queue: rules = PLAIN.duplicate(); epic.alone = _alone; epic.seek("hubris", clean(Settings.name), "%s-%s" % [queue, main.VERSION], MOST); changed.emit()
+	else: _first(); epic.host("hubris", clean(Settings.name), MOST); changed.emit()
+func _alone() -> bool: return people.size() == 1 and stage == "queue"
+func _first() -> void: people = {1: {"name": clean(Settings.name), "team": 0, "hero": Settings.hero, "runes": Runes.fair(Settings.runes), "locked": false}}
 
 func stop() -> void:
 	if role != OFF and multiplayer.multiplayer_peer: multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = null
 	if line: line.leave(); line = null
 	if epic: epic.leave(); epic = null
-	room = ""; role = OFF; people = {}; running = false; call_out = null; detach()
+	room = ""; role = OFF; people = {}; running = false; call_out = null; stage = "lobby"; left_t = 0.0; queue = ""; plan = []; detach()
 
 static func clean(who: String) -> String: who = who.strip_edges().left(16); return who if who and who != "You" else "Player"
 static func addresses() -> Array:
@@ -124,19 +158,29 @@ func listen(on: bool) -> void:         # hear hosts on this network
 	if on: ear = PacketPeerUDP.new(); if ear.bind(FIND) != OK: ear = null
 
 func _process(dt: float) -> void:
-	call_t -= dt
-	if role == HOST and call_out and call_t <= 0.0: call_t = 1.0; call_out.put_packet(var_to_bytes(["hubris", main.VERSION, people[1].name, people.size()]))
+	call_t -= dt; left_t = maxf(0.0, left_t - dt)
+	if role == HOST: _run(dt)
+	if role == HOST and call_out and call_t <= 0.0 and (queue == "" or stage == "queue"): call_t = 1.0; call_out.put_packet(var_to_bytes(["hubris", main.VERSION, people[1].name, people.size()] + ([ticket] if queue else [])))
+	if queue and stage == "queue" and epic == null and role != GUEST and ticket: _hunt(dt)
 	if ear == null: return
 	var was := found.size()
 	for a in found.keys(): found[a][3] -= dt; if found[a][3] <= 0.0: found.erase(a)
 	while ear.get_available_packet_count() > 0:
 		var b := ear.get_packet(); if b.size() > 400: continue
 		var x = bytes_to_var(b)
-		if x is Array and x.size() == 4 and x[0] is String and x[0] == "hubris" and found.size() < 8: found[ear.get_packet_ip()] = [clean(str(x[2])), int(x[3]) if x[3] is int else 1, str(x[1]).left(12), 4.0]
+		if x is Array and x.size() in [4, 5] and x[0] is String and x[0] == "hubris" and found.size() < 8: found[ear.get_packet_ip()] = [clean(str(x[2])), int(x[3]) if x[3] is int else 1, str(x[1]).left(12), 4.0, int(x[4]) if x.size() == 5 and x[4] is int else 0]
 	if found.size() != was: changed.emit()
+
+func _run(dt: float) -> void:          # the host's clock, from the queue to the first round
+	if stage == "queue":
+		if people.size() < 2: left_t = FILL
+		elif people.size() >= MOST or left_t <= 0.0: pick()
+	elif stage == "pick" and left_t <= 0.0: start()
+	elif stage == "intro" and left_t <= 0.0: _begin()
 
 func _gone(id: int) -> void:
 	if role != HOST: return
+	if stage == "intro" and seats.has(id): plan[0][seats[id]][2] = Heroes.DATA[plan[0][seats[id]][0]].name; seats.erase(id)
 	var who: Dictionary = people.get(id, {}); people.erase(id)
 	if sim and seats.has(id):          # a bot takes over
 		var b := sim.bodies[seats[id]]; seats.erase(id); b.human = false; b.cmd.hold = 0; b.cmd.move = Vector2.ZERO
@@ -148,16 +192,18 @@ func _note(t: String) -> void:
 	for p in seats: if p != 1: say.rpc_id(p, t)
 
 @rpc("any_peer", "call_remote", "reliable")
-func hello(version: String, who: String, hero: String) -> void:
+func hello(version: String, who: String, hero: String, wants := "") -> void:
 	if role != HOST: return
 	var id := multiplayer.get_remote_sender_id()
 	if version != main.VERSION: refuse.rpc_id(id, "The host plays version %s and you have %s. Both need the same one." % [main.VERSION, version.left(12)]); return
+	if wants != queue or queue and stage != "queue": refuse.rpc_id(id, "That match has already begun." if queue else "That game is only for friends."); return
 	if people.has(id): return
 	if people.size() >= MOST: refuse.rpc_id(id, "That game is full."); return
 	var n := [0, 0]
 	for p in people.values(): n[p.team] += 1
 	for t in ([1, 0] if n[1] <= n[0] else [0, 1]):
-		for h in [hero] + Heroes.ORDER: if not people.has(id) and fits(id, t, h): people[id] = {"name": clean(who), "team": t, "hero": h}
+		for h in [hero] + Heroes.ORDER: if not people.has(id) and fits(id, t, h): people[id] = {"name": clean(who), "team": t, "hero": h, "locked": false}
+	if stage == "queue": left_t = FILL if people.size() == 2 else maxf(left_t, 10.0)
 	_tell_lobby()
 @rpc("any_peer", "call_remote", "reliable")
 func carry(runes: Array) -> void:   # which runes they wear
@@ -169,10 +215,10 @@ func wear() -> void:                # from this player's own rune page
 @rpc("authority", "call_remote", "reliable")
 func refuse(why: String) -> void: stop.call_deferred(); left.emit.call_deferred(why)
 
-func fits(id: int, team: int, hero: String) -> bool:   # three to a side, and no two alike on it
+func fits(id: int, team: int, hero: String) -> bool:   # three to a side, and what a friend has locked in is taken
 	if not Heroes.DATA.has(hero) or not team in [0, 1]: return false
 	var on := people.keys().filter(func(p): return p != id and people[p].team == team)
-	return on.size() < 3 and not on.any(func(p): return people[p].hero == hero)
+	return on.size() < 3 and not on.any(func(p): return people[p].hero == hero and people[p].get("locked", false))
 
 func ask(team: int, hero: String) -> void:   # from this player's own buttons
 	if role == HOST: _seat(1, team, hero)
@@ -180,25 +226,49 @@ func ask(team: int, hero: String) -> void:   # from this player's own buttons
 @rpc("any_peer", "call_remote", "reliable")
 func asked(team: int, hero: String) -> void: if role == HOST: _seat(multiplayer.get_remote_sender_id(), team, hero)
 func _seat(id: int, team: int, hero: String) -> void:
-	if not people.has(id): return
+	if not people.has(id) or stage != "lobby": return
 	if not fits(id, team, hero):
-		var t := "That side is full, or someone on it has already taken that champion."
+		var t := "That side is full."
 		if id == 1: said.emit(t)
 		else: say.rpc_id(id, t)
 		return
 	people[id].team = team; people[id].hero = hero; _tell_lobby()
 func set_rule(k: String, v) -> void: rules[k] = v; _tell_lobby()
 
+func pick() -> void:                   # host only: everyone chooses a champion now
+	stage = "pick"; left_t = PICK
+	if epic: epic.shut()
+	for p in people.values(): p.locked = false
+	_tell_lobby()
+func choose_hero(hero: String, lock: bool) -> void:   # from this player's own buttons
+	if role == HOST: _chosen(1, hero, lock)
+	else: chosen.rpc_id(1, hero, lock)
+@rpc("any_peer", "call_remote", "reliable")
+func chosen(hero: String, lock: bool) -> void: if role == HOST: _chosen(multiplayer.get_remote_sender_id(), hero, lock)
+func _chosen(id: int, hero: String, lock: bool) -> void:
+	if stage != "pick" or not people.has(id) or people[id].locked or not fits(id, people[id].team, hero): return
+	people[id].hero = hero; people[id].locked = lock
+	if people.values().all(func(p): return p.locked): left_t = minf(left_t, 1.6)
+	_tell_lobby()
+
 func _tell_lobby() -> void:
 	if role != HOST: return
-	lobby.rpc(people, rules, running); changed.emit()
+	for p in people: if p != 1: lobby.rpc_id(p, seen_by(p), rules, running, stage, left_t)
+	changed.emit()
+func seen_by(id: int) -> Dictionary:   # nobody learns what the other side is choosing before the match shows it
+	if stage != "pick": return people
+	var o := people.duplicate(true); for p in o: if o[p].team != people[id].team: o[p].hero = ""; o[p].erase("runes")
+	return o
 @rpc("authority", "call_remote", "reliable")
-func lobby(p: Dictionary, r: Dictionary, on: bool) -> void: people = p; rules = r; running = on; changed.emit()
+func lobby(p: Dictionary, r: Dictionary, on: bool, st: String, secs: float) -> void: people = p; rules = r; running = on; stage = st; left_t = secs; changed.emit()
 @rpc("authority", "call_remote", "reliable")
 func say(t: String) -> void: said.emit(t)
 
 # ---------------------------------------------------------------- a match begins
-func start() -> void:   # host only
+func start() -> void:   # host only: who plays whom, then everybody is shown it
+	for p in people:    # whoever was still thinking gets what they were looking at, or somebody like it
+		if not people[p].locked and not fits(p, people[p].team, people[p].hero): var l := Heroes.ORDER.filter(func(h): return Heroes.part(h) == Heroes.part(people[p].hero) and fits(p, people[p].team, h)); people[p].hero = l.pick_random()
+		people[p].locked = true
 	var roster := []; seats = {}; var size: int = rules.size
 	for t in 2: size = maxi(size, people.values().filter(func(p): return p.team == t).size())
 	for t in 2:
@@ -209,7 +279,13 @@ func start() -> void:   # host only
 			var pool := Heroes.ORDER.filter(func(h): return not h in used and (roles.is_empty() or Heroes.part(h) == roles[0])); roles.pop_front()
 			var h: String = pool.pick_random(); used.append(h); roster.append([h, t, Heroes.DATA[h].name])
 	var maps := MapData.ALL.keys(); var map: String = rules.map if rules.map in maps else maps.pick_random()
-	running = true
+	plan = [roster, map]; stage = "intro"; left_t = Versus.LASTS; _tell_lobby()
+	main.muster(roster, seats[1], map)
+	for p in seats: if p != 1: shown_all.rpc_id(p, roster, seats[p], map)
+@rpc("authority", "call_remote", "reliable")
+func shown_all(roster: Array, mine: int, map: String) -> void: main.muster(roster, mine, map)
+func _begin() -> void:
+	running = true; stage = "match"; var roster: Array = plan[0]; var map: String = plan[1]
 	main.begin_net(roster, seats[1], map, rules.boons, rules.diff, seats.values(), rules.shared)
 	for p in seats: if p != 1: go.rpc_id(p, roster, seats[p], map, [], rules.shared)
 	_tell_lobby()
@@ -241,7 +317,8 @@ func _fresh_seat(p: int) -> void: inbox[p] = []; heard[p] = 0; ack[p] = 0; told.
 func detach() -> void: sim = null; seats = {}; snaps = []; past = []; due = []
 
 func finish() -> void:   # the host takes everyone back to the lobby
-	running = false; detach(); back.rpc(); _tell_lobby()
+	running = false; stage = "lobby"; detach(); back.rpc(); for p in people.values(): p.locked = false
+	_tell_lobby()
 @rpc("authority", "call_remote", "reliable")
 func back() -> void: detach(); main.lobby()
 

@@ -27,7 +27,7 @@ func setup(s: Sim, who: int) -> void:
 	sim = s; me = who; side = s.bodies[me].team; best = ranked(s).slice(0, 3)
 	set_anchors_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sc := SubViewportContainer.new(); sc.set_anchors_preset(Control.PRESET_FULL_RECT); sc.stretch = true; sc.mouse_filter = Control.MOUSE_FILTER_IGNORE; add_child(sc)
-	sv = SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; sv.msaa_3d = Viewport.MSAA_4X; sc.add_child(sv)
+	sv = SubViewport.new(); sv.own_world_3d = true; sv.transparent_bg = true; var win := (Engine.get_main_loop() as SceneTree).root; sv.msaa_3d = win.msaa_3d; sv.scaling_3d_scale = win.scaling_3d_scale; sc.add_child(sv)
 	world = Node3D.new(); sv.add_child(world); Look.light(world)
 	var lamp := DirectionalLight3D.new(); lamp.light_color = Color(1, 0.93, 0.82); lamp.light_energy = 0.75; lamp.rotation = Vector3(-0.35, 0.3, 0); world.add_child(lamp)   # on their faces
 	cam = Camera3D.new(); world.add_child(cam); cam.fov = 34.0; cam.look_at_from_position(Vector3(0, 4.3, 13.9), Vector3(0, 1.8, 0)); cam.make_current()
@@ -95,7 +95,7 @@ func _process(dt: float) -> void:
 	for i in men.size():
 		if not came[i] and t > COMES[i]:
 			came[i] = true; var f: Fighter = men[i]; f.visible = true; f.model.arrive(); var b: Body = f.b; var at := f.position; var tw := create_tween(); tw.tween_interval(FighterModel.COME * 0.9)
-			tw.tween_callback(func(): Gait.scatter(world, at, b, 24 if i == 0 else 12, 1.0); Sfx.ui("altar_good" if i == 0 else "drum", -4.0 if i == 0 else -8.0, 1.0 if i else 1.1); if i == 0: _confetti())
+			tw.tween_callback(func(): Gait.scatter(world, at, b, 24 if i == 0 else 12, 1.0); Sfx.ui("altar_good" if i == 0 else "count", -4.0 if i == 0 else -8.0, 1.0 if i else 1.1); if i == 0: _confetti())
 			tw.tween_property(tags[i], "modulate:a", 1.0, 0.25)
 	if blows and t >= blows[0][0]: men[0].model.blow(blows.pop_front()[1], 0.25)
 	if t > next_show and men:   # the best one goes on showing off; the others join in now and then

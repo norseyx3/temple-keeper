@@ -11,6 +11,8 @@ P
 fi
 sed -i "s/^const VERSION := .*/const VERSION := \"$V\"/" scripts/main.gd; sed -i "s/^config\/version=.*/config\/version=\"$V\"/" project.godot
 godot --headless --import >/dev/null 2>&1 || true
+A=addons/epic-online-services-godot; K=""   # without its five ids Epic's plugin is of no use, so it stays out of the zips
+if [ -d $A ] && [ "$(grep -cE '="[^"]+"' epic.cfg 2>/dev/null)" != 5 ]; then K=$(mktemp -d); mv $A $K/; trap 'mv $K/epic-online-services-godot addons/' EXIT; godot --headless --import >/dev/null 2>&1 || true; fi
 rm -rf build; mkdir -p build/windows build/linux
 godot --headless --export-release Windows build/windows/Hubris.exe > /tmp/hub_exp.log 2>&1; godot --headless --export-release Linux build/linux/Hubris.x86_64 >> /tmp/hub_exp.log 2>&1
 grep -E "^ERROR|SCRIPT ERROR" /tmp/hub_exp.log | sort | uniq -c | head -5 || true
@@ -20,6 +22,7 @@ for D in windows linux; do   # the art folder beside the game: empty, ready for 
 done
 (cd build/windows && zip -qr ../Hubris-windows.zip *); (cd build/linux && zip -qr ../Hubris-linux.zip *)
 timeout 30 ./build/linux/Hubris.x86_64 --headless --quit-after 200 2>&1 | grep -E "ERROR" | head -5 || true
+[ -z "$K" ] || { mv $K/epic-online-services-godot addons/; trap - EXIT; }
 cd ..; git add arena-brawler; git commit -qm "Hubris v$V: $T
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>

@@ -33,17 +33,31 @@ func set_relay_control(how: int) -> bool: last_result = 0 if trouble != "relays"
 func create_lobby_async(o = {}) -> RefCounted:
 	if not await _end("create", 2): return null
 	var l := Room.new(); l.log_ = log_; l.path = "%s/%s_%s.room" % [folder, o.bucket_id, o.attributes.CODE]; l.owner_product_user_id = who; l.mine = true
-	var f := FileAccess.open(l.path, FileAccess.WRITE); f.store_string(who); f.close(); return l
+	l.queue = o.attributes.get("QUEUE", ""); l.keep(); return l
 func search_by_attribute_async(a) -> Array:
 	if not await _end("search", 2): return []
+	if a[1].key == "QUEUE":            # every room that waits for players
+		var l_ := []
+		for f in DirAccess.get_files_at(folder):
+			if not f.ends_with(".room") or not f.begins_with(a[0].value + "_"): continue
+			var q := Room.new(); q.log_ = log_; q.path = folder + "/" + f; q.read()
+			if q.queue == a[1].value: l_.append(q)
+		return l_
 	var l := Room.new(); l.log_ = log_; l.path = "%s/%s_%s.room" % [folder, a[0].value, a[1].value]
 	if a[0].key != "bucket" or a[1].key != "CODE" or not FileAccess.file_exists(l.path): return []
-	l.owner_product_user_id = FileAccess.get_file_as_string(l.path); return [l]
+	l.read(); return [l]
 func join_async(l: RefCounted) -> RefCounted:
 	if trouble == "full": await _end("full", 9004); return null
 	return l if await _end("join", 2) else null
 
 class Room extends RefCounted:
-	var log_ := []; var path := ""; var owner_product_user_id := ""; var mine := false
+	var log_ := []; var path := ""; var owner_product_user_id := ""; var mine := false; var queue := ""; var available_slots := 5
+	var lobby_id: String:
+		get: return path.get_file()
+	func keep() -> void: var f := FileAccess.open(path, FileAccess.WRITE); f.store_string(owner_product_user_id + "|" + queue); f.close()
+	func read() -> void: var x := FileAccess.get_file_as_string(path).split("|"); owner_product_user_id = x[0]; queue = x[1] if x.size() > 1 else ""
+	func get_attribute_value(key: String, other = null): return queue if key == "QUEUE" else other
+	func set_attribute(key: String, v) -> bool: queue = v if key == "QUEUE" else queue; return true
+	func update_async() -> bool: log_.append("shut"); keep(); return true
 	func leave_async() -> bool: log_.append("left"); return not mine
 	func destroy_async() -> bool: log_.append("destroyed"); DirAccess.remove_absolute(path); return mine

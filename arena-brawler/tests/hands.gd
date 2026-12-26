@@ -3,17 +3,17 @@ extends Node
 var main: Node
 var bad := 0
 func _ready() -> void:
-	main = get_parent(); get_viewport().scaling_3d_scale = 0.25; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; Sfx.off = true; get_tree().create_timer(200.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
+	main = get_parent(); get_viewport().scaling_3d_scale = 0.25; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; Sfx.off = true; get_tree().create_timer(290.0).timeout.connect(func(): print("FAIL  got stuck"); get_tree().quit()); Settings.boons = true; Settings.size = 1; Settings.map = "olympus"; Settings.pad = false
 	main.title(); await wait(8)
 	if OS.get_environment("HUBRIS_PART") == "friends": await friends(); print("fails: ", bad); get_tree().quit(); return
 	await press("How to play"); check("how page", button("Back") != null); await press("Back")
 	await press("Your art"); check("art page", button("Load again") != null); await press("Load again"); await press("Back")
 	await press("Options"); check("options", button("Done") != null)
 	await press("Q"); await tap(KEY_Z); check("Q became Z", Settings.key_name("q") == "Z"); await press("Reset keys"); check("keys reset", Settings.key_name("q") == "Q"); await press("Done")
-	await press("Play"); check("champion select", button("Fight") != null)
+	await press("Play"); check("ranked is closed", main.page.find_child("mode_ranked", true, false).disabled); await shot("play"); await press_at(main.page.find_child("mode_against_bots", true, false)); check("champion select", button("Fight") != null)
 	await press_at(main.page.find_child("pick_raijin", true, false)); check("picked Raijin", main.pick == "raijin")
 	await press(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena"); check("arena page", main.page.find_child("arena_duat", true, false) != null); await tap(KEY_ESCAPE); check("Esc goes back", button("Fight") != null); await press(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena"); await press_at(main.page.find_child("arena_olympus", true, false)); check("picked an arena", Settings.map == "olympus" and button("Steps of Olympus") != null)
-	await press("2v2"); check("2v2", Settings.size == 2); await press("Fierce"); await press("Fight"); await wait(10)
+	await press("2v2"); check("2v2", Settings.size == 2); await press("Fierce"); await press("Fight"); await shown(); await wait(10)
 	var s: Sim = main.sim; check("match began", main.hud != null and s.bodies.size() == 4)
 	check("boons offered", s.state == Sim.BOON); await click_at(main.hud.cards[1].get_center()); check("a click takes a boon", s.bodies[0].boons.size() == 1)
 	for i in 900:
@@ -38,14 +38,15 @@ func _ready() -> void:
 	await tap(KEY_ESCAPE); check("Esc pauses", main.paused); var c := s.clock; await phys(20); check("clock stands still", s.clock == c)
 	await press("Options"); await press("Done"); await press("Go on"); check("resumed", not main.paused and Input.mouse_mode == Input.MOUSE_MODE_HIDDEN)
 	await tap(KEY_ESCAPE); await press("Start over"); check("a new match", main.sim != s and main.sim != null); s = main.sim
-	await tap(KEY_ESCAPE); await press("Change champion"); check("select again", button("Fight") != null); await press("Fight"); s = main.sim
+	await tap(KEY_ESCAPE); await press("Change champion"); check("select again", button("Fight") != null); await press("Fight"); await shown(); s = main.sim
 	s.score[0] = 2; var frames := 0
 	while button("Again") == null and frames < 3000:
 		frames += 1; await phys(1)
 		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 1 and o.alive: s.hurt(o, 9999.0, s.bodies[0])
-	check("the end screen", button("Again") != null); await press("Again"); check("again", main.sim != s and main.hud != null)
+	check("the end screen", button("Again") != null); check("written down", Profile.games.size() == 1 and Profile.games[0].won and Profile.games[0].mode == "bots" and Profile.games[0].hero == "raijin"); await press("Again"); await shown(); check("again", main.sim != s and main.hud != null)
 	await tap(KEY_ESCAPE); await press("Leave"); check("title", button("Practice") != null)
-	await press("The Twelve Labours"); check("labours page", button("Fighting as " + Heroes.DATA[main.pick].name) != null); await press("Fighting as " + Heroes.DATA[main.pick].name); await press_at(main.page.find_child("pick_skadi", true, false)); check("back with Skadi", button("Fighting as Skadi") != null)
+	await press("Profile"); check("profile", main.page.find_child("name", true, false).text == Settings.name and Settings.name.begins_with("Mortal")); await press("Champions"); await press_at(main.page.find_child("mode_casual", true, false)); await press_at(main.page.find_child("mode_all", true, false)); await shot("profile"); await tap(KEY_ESCAPE); check("title from the profile", button("Practice") != null)
+	check("no labours on the title", button("The Twelve Labours") == null); main.labours(); await wait(3); check("labours page", button("Fighting as " + Heroes.DATA[main.pick].name) != null); await press("Fighting as " + Heroes.DATA[main.pick].name); await press_at(main.page.find_child("pick_skadi", true, false)); check("back with Skadi", button("Fighting as Skadi") != null)
 	await press_at(main.page.find_child("labour_hydra", true, false)); await wait(10); s = main.sim; check("the hydra", s.labour != null and s.bodies[0].hero == "skadi" and s.bodies.filter(func(o): return o.away).size() == 6)
 	main.brains.clear(); for i in 1500:
 		await phys(1)
@@ -64,11 +65,14 @@ func range_tests() -> void:
 	check("switched on the spot", main.sim == s and s.time >= t and s.bodies[0].hero == "thor" and s.bodies[0].pos.distance_to(at) < 0.5 and not main.picking() and not main.paused)
 	var d := Settings.zoom; var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_WHEEL_UP; e.pressed = true; e.position = Vector2(600, 300); Input.parse_input_event(e); await phys(3); check("the wheel zooms in", Settings.zoom < d); Settings.zoom = d
 func friends() -> void:
-	await press("Play with friends"); check("friends page", button("Host a game") != null); await shot("friends")
+	await press("Play"); await press_at(main.page.find_child("mode_casual", true, false)); for i in 200: if Net.role != Net.HOST: await phys(1)
+	check("in the queue", Net.role == Net.HOST and main.net.stage == "queue"); await shot("queue"); await press("Cancel"); check("out of it", Net.role == Net.OFF and main.online.want == "")
+	await press_at(main.page.find_child("mode_casual", true, false)); for i in 200: if Net.role != Net.HOST: await phys(1)
+	await press("Start with bots now"); await chosen("skadi"); check("casual is three a side", main.sim != null and main.sim.bodies.size() == 6 and main.sim.bodies[main.me].hero == "skadi"); await tap(KEY_ESCAPE); check("nobody ends the queue's match", button("End the match") == null); await press("Leave"); check("play page", main.page.find_child("mode_casual", true, false) != null)
+	await press_at(main.page.find_child("mode_with_friends", true, false)); check("friends page", button("Host a game") != null); await shot("friends")
 	await press("Host a game"); check("lobby", button("Start the match") != null)
-	await press_at(main.page.find_child("pick_wukong", true, false)); check("picked Wukong", main.net.people[1].hero == "wukong")
 	await press("Join this side"); check("changed side", main.net.people[1].team == 1); await press("3v3"); check("size turns", main.net.rules.size == 1); await press("1v1"); check("2v2", main.net.rules.size == 2)
-	await press("Fair bots"); await press("Any arena"); await press_at(main.page.find_child("arena_yggdrasil", true, false)); check("picked an arena", main.net.rules.map == "yggdrasil" and button("Roots of Yggdrasil") != null); await shot("lobby"); await press("Start the match"); await wait(5); var s: Sim = main.sim
+	await press("Fair bots"); await press("Any arena"); await press_at(main.page.find_child("arena_yggdrasil", true, false)); check("picked an arena", main.net.rules.map == "yggdrasil" and button("Roots of Yggdrasil") != null); await shot("lobby"); await press("Start the match"); await chosen("wukong"); await wait(5); var s: Sim = main.sim
 	check("match began", main.hud != null and s.bodies.size() == 4 and s.bodies[main.me].hero == "wukong" and s.bodies[main.me].team == 1)
 	await click_at(main.hud.cards[0].get_center()); check("a click takes a boon", s.bodies[main.me].boons.size() == 1)
 	for i in 900:
@@ -82,8 +86,15 @@ func friends() -> void:
 		if s.state == Sim.FIGHT: for o in s.bodies: if o.team == 0 and o.alive: s.hurt(o, 9999.0, b)
 		if main.over: break
 	await wait(3); check("the end", button("Back to the lobby") != null); await press("Back to the lobby"); check("lobby again", button("Start the match") != null)
-	await press("Leave"); check("title", button("Practice") != null and Net.role == Net.OFF)
-	await press("Play with friends"); main.page.get_meta("box").text = "127.0.0.1:9"; await press("Join"); check("calling", button("Stop") != null); await press("Stop"); check("back on the page", button("Host a game") != null); await press("Back"); check("title again", button("Quit") != null)
+	await press("Leave"); check("friends page again", button("Host a game") != null and Net.role == Net.OFF); main.page.get_meta("box").text = "127.0.0.1:9"; await press("Join"); check("calling", button("Stop") != null); await press("Stop"); check("back on the page", button("Host a game") != null); await press("Back"); await press("Back"); check("title again", button("Quit") != null)
+func shown() -> void:   # both sides are being shown: a key goes past it
+	await wait(20); check("both sides are shown", main.page is Versus and main.page.men[0].size() == Settings.size); await tap(KEY_ESCAPE); await wait(3); check("and it can be skipped", main.page == null and main.sim != null)
+func chosen(hero: String) -> void:   # the champion select, and the showing after it
+	await wait(3); check("choosing", main.net.stage == "pick" and main.online.at == "pick"); await press_at(main.page.find_child("pick_" + hero, true, false)); check("looks at " + hero, main.net.people[1].hero == hero and not main.net.people[1].locked); await press("Lock in"); check("locked", main.net.people[1].locked)
+	for i in 200: if not main.page is Versus: await phys(1)
+	check("everybody is shown", main.page is Versus); await tap(KEY_ESCAPE); check("nobody skips it for the others", main.page is Versus)
+	for i in 700: if main.hud == null: await phys(1)
+	check("then it begins", main.hud != null and main.page == null)
 func shot(n: String) -> void:
 	if OS.has_environment("HUBRIS_OUT"): await wait(3); get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("HUBRIS_OUT"), n])
 func check(what: String, ok: bool) -> void: print("ok    " if ok else "FAIL  ", what); bad += int(not ok)
