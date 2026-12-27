@@ -3057,7 +3057,7 @@ func _process(delta: float) -> void:
 	var mp := get_viewport().get_mouse_position()
 	var hit := _mouse_world(mp)
 	_cursor_light.position = hit + Vector3(0, 2.2, 0)
-	var c := _mouse_cell(mp)
+	var c := _drop_cell(mp) if not hand.is_empty() and room_tool == -1 and selected_power < 0 else _mouse_cell(mp)
 	# Held units dangle from the hand: they swing behind fast moves and wriggle (v0.4.365).
 	var move := (hit - _hand_last) / maxf(delta, 0.001) if _hand_last != Vector3.INF and hit != Vector3.INF else Vector3.ZERO
 	_hand_last = hit
@@ -3206,7 +3206,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						set_room_tool(-1)  # ...and a picked room, door, trap or Sell (v0.4.54)
 					elif not hand.is_empty():
 						var target := _unit_under(event.position)
-						command({"do": "drop", "cell": c, "onto": Net.id_of(target)})
+						command({"do": "drop", "cell": _drop_cell(event.position), "onto": Net.id_of(target)})
 					elif not zeus.selected and (_unit_under(event.position) is Acolyte or _unit_under(event.position) is Follower):
 						# Empty hand, right-click one of yours: Divine Prod, Dungeon Keeper's slap (v0.4.366).
 						command({"do": "prod", "unit": Net.id_of(_unit_under(event.position))})
@@ -3633,6 +3633,38 @@ func _mouse_world(screen_pos: Vector2) -> Vector3:
 
 func _mouse_cell(screen_pos: Vector2) -> Vector2i:
 	return GameMap.world_to_cell(_mouse_world(screen_pos))
+
+## Where a held unit would land (Hya, v0.4.390): the cursor often sits on a wall's top or
+## face right beside the open floor you mean. If the cell under the cursor can't take the
+## drop, the nearest open neighbour that can (by on-screen distance from the cursor to the
+## middle of its floor) wins, as long as it's within about a tile on screen.
+func _drop_cell(screen_pos: Vector2) -> Vector2i:
+	var c := _mouse_cell(screen_pos)
+	if hand.is_empty():
+		return c
+	var item: Node3D = hand.back()
+	if map.in_bounds(c) and can_drop(item, c):
+		return c
+	var cam := rig.camera
+	var here := GameMap.cell_to_world(c)
+	if cam.is_position_behind(here):
+		return c
+	var tile_px := cam.unproject_position(here).distance_to(cam.unproject_position(here + Vector3(1, 0, 0)))
+	var best := c
+	var best_d := tile_px * 1.1
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			var n := c + Vector2i(dx, dy)
+			if n == c or not map.in_bounds(n) or not can_drop(item, n):
+				continue
+			var w := GameMap.cell_to_world(n)
+			if cam.is_position_behind(w):
+				continue
+			var d := cam.unproject_position(w).distance_to(screen_pos)
+			if d < best_d:
+				best_d = d
+				best = n
+	return best
 
 func biome_now() -> String:
 	## The title screen's pick, else the custom map's, else the campaign level's.

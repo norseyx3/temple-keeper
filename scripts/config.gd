@@ -16,15 +16,15 @@ const GOLD_VEINS := 22           # random gold seams on the map
 
 # Acolytes
 const START_ACOLYTES := 4
-const ACOLYTE_SPEED := 2.6      # tiles per second
-const DIG_TIME := 3.5           # seconds for one Acolyte to dig one rock tile
+const ACOLYTE_SPEED := 2.8      # tiles per second
+const DIG_TIME := 2.7           # seconds for one Acolyte to dig one rock tile
 const MAX_DIGGERS := 3          # Acolytes that can dig the same tile together
-const GOLD_DIG_TIME := 6.0      # seconds to dig one gold tile
+const GOLD_DIG_TIME := 4.6      # seconds to dig one gold tile
 const ORICHALCUM_GOLD := 40      # Offerings per chunk from an orichalcum seam, which never runs out
-const ORICHALCUM_DIG_TIME := 6.5 # seconds to mine one chunk
-const CLAIM_TIME := 2.5         # seconds to claim one dirt tile
-const FORTIFY_TIME := 5.0       # seconds for an idle Acolyte to fortify one wall
-const FORTIFIED_DIG_TIME := 8.0 # seconds to dig through a fortified wall
+const ORICHALCUM_DIG_TIME := 5.2 # seconds to mine one chunk
+const CLAIM_TIME := 2.0         # seconds to claim one dirt tile
+const FORTIFY_TIME := 4.0       # seconds for an idle Acolyte to fortify one wall
+const FORTIFIED_DIG_TIME := 6.5 # seconds to dig through a fortified wall
 
 # Zeus
 const ZEUS_SPEED := 2.5
@@ -49,7 +49,7 @@ const THRONE_FAITH_RATE := 0.3   # Faith per second from the Throne
 const ORACLE_FAITH_RATE := 0.75  # Faith per second per praying Oracle
 
 # Followers arriving
-const ARRIVAL_INTERVAL := 45.0   # seconds between arrival checks
+const ARRIVAL_INTERVAL := 32.0   # seconds between arrival checks
 const HOPLITE_BARRACKS_MIN := 1  # Barracks tiles needed to attract Hoplites
 const ARCHER_RANGE_MIN := 6      # Archery Range tiles needed to attract Archers
 const STATUE_RADIUS := 4.0       # followers this close to a Statue of Zeus...
@@ -69,7 +69,7 @@ const OFF_ROOM_EFF := 0.5        # followers working a room that isn't their own
 const WORK_ROOMS := [3, 4, 7, 11, 2]   # rooms anyone can work in: Shrine, Barracks, Range, Forge, Grove
 const ROOM_XP := {4: 1.0, 7: 0.7}     # XP per second of work: Barracks fastest, Range next...
 const ROOM_XP_OTHER := 0.4            # ...any other room
-const RESEARCH_RATE := 0.6       # Shrine research points per second of full-pace work
+const RESEARCH_RATE := 0.8       # Shrine research points per second of full-pace work
 const MASONRY_CHANCE := 0.5      # an idle Cyclops with everyone armed rebuilds a wall... (v0.4.140)
 const MASONRY_TIME := 20.0       # ...in this many seconds of work
 const CYCLOPEAN_MULT := 2.0      # Cyclopean walls take this many times longer to break
@@ -238,7 +238,7 @@ const THUNDERCLAP_RADIUS := 2.5
 const THUNDERCLAP_STUN := 5.0
 
 # The rival faith (Poseidon's Tidecallers)
-const RIVAL_THRONE_HP := 16000.0
+const RIVAL_THRONE_HP := 12000.0
 # Later temples (after a victory, "Next temple"): each level makes the Tidecallers tougher.
 const LEVEL_ENEMY_GAIN := 0.15     # +15% enemy hp and damage per level
 const LEVEL_THRONE_GAIN := 0.25    # +25% Poseidon's Throne hp per level
@@ -349,15 +349,15 @@ const MAX_REPAIRERS := 2        # Acolytes that can shore up one wall
 const NON_HOPLITE_THRONE_FACTOR := 0.4   # Oracles, Archers and Supplicants chip at Poseidon's Throne for less (v0.4.62)
 const ENEMY_FORTIFIED_DIG_TIME := 90.0   # one raider needs 1.5 minutes per fortified wall (ian, v0.4.54)
 const ENEMY_DOOR_BREAK_TIME := 25.0  # seconds for a raider to smash a Bronze Door
-const RAID_FIRST := 720.0        # seconds until the first raid
-const RAID_INTERVAL := 330.0     # gap between raids at the start...
+const RAID_FIRST := 540.0        # seconds until the first raid
+const RAID_INTERVAL := 260.0     # gap between raids at the start...
 const RAID_INTERVAL_STEP := 10.0 # ...shrinking by this much each raid...
-const RAID_INTERVAL_MIN := 200.0 # ...down to this
+const RAID_INTERVAL_MIN := 150.0 # ...down to this
 const RAID_MAX_RAIDERS := 6      # raids stop growing here...
 const RAID_MAX_PRIESTS := 2      # ...and here
 const RIVAL_GUARDS := 6          # raiders guarding Poseidon's temple from the start
 const RIVAL_GUARDS_MAX := 12     # the garrison grows by one every GARRISON_INTERVAL, up to this
-const GARRISON_INTERVAL := 150.0  # how often Poseidon replaces or adds a guard
+const GARRISON_INTERVAL := 120.0  # how often Poseidon replaces or adds a guard
 const KILL_FAITH := 10.0         # Faith for each enemy killed
 
 # Fighting
@@ -373,7 +373,7 @@ const GUARD_AGGRO_RANGE := 7.0
 const HOME_DEFENSE := 0.8        # your units take this much damage on your own floor
 
 # Levels (v0.4.1): training or praying earns xp, kills earn more
-const LEVEL_XP := [0.0, 60.0, 160.0, 300.0, 500.0, 800.0]   # xp needed for levels 1 to 6
+const LEVEL_XP := [0.0, 45.0, 120.0, 225.0, 375.0, 600.0]   # xp needed for levels 1 to 6
 const LEVEL_HP_GAIN := 0.12      # +12% max hp per level
 const LEVEL_DAMAGE_GAIN := 0.15  # +15% damage per level
 const LEVEL_FAITH_GAIN := 0.15   # Oracles pray 15% better per level
@@ -395,9 +395,11 @@ const BOUND_WORK := 0.85         # Bound Acolytes work a little slower than will
 
 # Pace (v0.4.316, Hya: closer to Dungeon Keeper): dig, claim, arrivals, raids, research, levels
 # and Poseidon's Throne were all slowed, aiming at 20-30 minutes for level 1.
-const HP_PACE := 1.3      # every unit's health x this
-const SWING_PACE := 1.2   # every unit's time between blows x this
-const MOVE_PACE := 0.85   # every unit walks at this share of its speed
+# v0.4.390 (Hya: "now it feels TOO slow compared to before"): build-up, fights, raids and levels
+# put back about halfway between v0.4.315 and v0.4.316. Interruptions (omens, trials...) stay calm.
+const HP_PACE := 1.15      # every unit's health x this
+const SWING_PACE := 1.1   # every unit's time between blows x this
+const MOVE_PACE := 0.92   # every unit walks at this share of its speed
 # Exploration (v0.4.3)
 const FOG_OF_WAR := true          # rock you have not dug near stays dark and hides what is inside
 

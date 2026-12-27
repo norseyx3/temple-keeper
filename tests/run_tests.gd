@@ -202,6 +202,22 @@ func _run() -> void:
 	main.pick_up(ac)
 	check(main.hand.size() == 1 and ac.job.is_empty(), "Picked-up Acolyte drops its job")
 	check(not main.drop_at(Vector2i(0, 0)), "Can't drop on bedrock")
+	# Pointing at a wall's face right beside open floor drops onto that floor (Hya, v0.4.390).
+	var wall_c := Vector2i(-1, -1)
+	var floor_c := Vector2i(-1, -1)
+	for y in range(home.y - 8, home.y + 9):
+		for x in range(home.x - 8, home.x + 9):
+			var cc := Vector2i(x, y)
+			var front := cc + Vector2i(0, 1)   # the camera looks from +z by default
+			if wall_c.x < 0 and map.drawn_block(cc) and main.can_drop(ac, front):
+				wall_c = cc
+				floor_c = front
+	if wall_c.x >= 0:
+		main.rig.position = GameMap.cell_to_world(floor_c)
+		await process_frame
+		var face := GameMap.cell_to_world(wall_c) + Vector3(0, Config.WALL_HEIGHT * 0.3, 0.49)
+		var sp: Vector2 = main.rig.camera.unproject_position(face)
+		check(main._mouse_cell(sp) == wall_c and main._drop_cell(sp) == floor_c, "Holding a unit, a wall face beside open floor drops onto the floor")
 	var spot := home + Vector2i(-2, 2)
 	check(main.drop_at(spot), "Dropped on claimed floor")
 	check(ac.cell() == spot and main.hand.is_empty(), "Acolyte lands where dropped")

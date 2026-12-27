@@ -3,6 +3,11 @@
 Each version is saved as a branch `version/vX.Y.Z` on GitHub and as a zip in the project files.
 **v0.3.1 is the last step of the original plan** (level 1 playable start to finish). Everything after it is iteration.
 
+## v0.4.390: Easier drops, quicker pace (iteration)
+- **Easier drops (Hya):** while you hold a unit, pointing at the top or side of a wall right next to open floor now drops onto that floor instead of refusing because the wall is in the way. The highlighted tile shows where it will land. The nearest open tile to the cursor wins, within about a tile.
+- **Quicker pace (Hya: "now it feels TOO slow compared to before"):** the v0.4.316 slow-down is put back about halfway. Acolytes dig rock in 2.7s (was 3.5), gold in 4.6s (was 6), claim in 2s (was 2.5), fortify in 4s (was 5) and walk faster. Followers arrive more often, research is quicker, levels need 25% less training. Fights: units have 15% extra health (was 30%) and swing 10% slower (was 20%). The first raid comes at 9 minutes (was 12), then every 4m20s (was 5m30s). Poseidon's Throne has 12,000 health (was 16,000). Omens, trials, weather and other interruptions stay as calm as they were.
+- Bot check: level 1 took the scripted bot 17 minutes.
+
 ## v0.4.389: Prisoners rattle (iteration)
 - Prisoners now rattle their bars every so often: a quick shake and a quiet clank when the camera is near the Prison, so you remember they're down there.
 
