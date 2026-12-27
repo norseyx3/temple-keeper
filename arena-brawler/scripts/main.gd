@@ -124,7 +124,7 @@ func friends(why := "") -> void:   # host a game or join one
 	if net.found.is_empty(): v.add_child(Look.label("Looking for games on this network...", 17, Look.DIM))
 	var r2 := row(); v.add_child(r2); r2.add_child(Look.label("Type a room code" if Net.online() else "Or type the host's address", 19)); var ad := _box(typed, 230); ad.placeholder_text = "BCDFG" if Net.online() else "192.168.1.20"; r2.add_child(ad); c.set_meta("box", ad); c.set_meta("who", who); ad.text_submitted.connect(func(_t): _join(ad.text)); r2.add_child(Look.button("Join", func(): _join(ad.text), 20, 110))
 	var l := Look.label("Friends on the same network appear in the list by themselves. A game hosted online gets a code of five letters. Send it to your friends, wherever they are: nobody has to change a router, and nobody sees anybody's address." if Net.online() else "Friends on the same network appear in the list by themselves. Over the internet, the host's router must send UDP port %d to the host's computer, or you can all join a private network such as Tailscale and use the host's address there." % Net.PORT, 16, Look.DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(l)
-	if Net.RELAY == "" and not Epic.here():
+	if Net.RELAY == "" and not Net.far():
 		var r4 := row(); v.add_child(r4); r4.add_child(Look.label("Relay, if you run one", 17, Look.DIM)); var re := _box(Settings.relay, 230); re.placeholder_text = "relay.example.org"; r4.add_child(re); r4.add_child(Look.button("Use it", func(): Settings.relay = re.text; Settings.save(); at_friends = false; friends(), 18, 110))
 	v.add_child(Look.button("Back", online.play, 20, 150)); show_page(c); at_friends = true
 

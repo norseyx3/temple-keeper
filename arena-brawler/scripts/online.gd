@@ -18,9 +18,9 @@ func play(why := "") -> void:
 	if why: var w := Look.label(why, 19, Color(1, 0.7, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r: HBoxContainer = m.row(20); v.add_child(r)
 	for x in [["Casual", "swords", "Three against three with whoever is waiting. Bots take the places nobody fills.", queue, Color(0.55, 0.78, 1.0)], ["Ranked", "star", "Matches that count toward a rank. Not open yet.", null, Look.DIM], ["Against bots", "helm", "Your own rules: sides of one to three, any arena, gentle to fierce.", m.select, Color(0.62, 0.9, 0.62)], ["With friends", "sight", "Open a room or join one, and mix friends and bots as you like.", func(): m.friends(), Color(1.0, 0.76, 0.42)]]:
-		if Web.here() and x[0] in ["Casual", "With friends"]: x[2] = "Not in the browser yet. The Windows and Linux versions have it."; x[3] = null
+		if Web.here() and not Net.far() and x[0] in ["Casual", "With friends"]: x[2] = "Not in the browser yet. The Windows and Linux versions have it."; x[3] = null
 		r.add_child(_card(x[0], x[1], x[2], x[3], x[4]))
-	m.first_focus(r.get_child(2 if Web.here() else 0))
+	m.first_focus(r.get_child(2 if Web.here() and not Net.far() else 0))
 	v.add_child(_whom()); var foot: HBoxContainer = m.row(12); v.add_child(foot)
 	for x in [["Back", m.title], ["Runes", func(): m.rune_page(play)], ["Profile", func(): ProfilePage.open(m, play)]]: foot.add_child(Look.button(x[0], x[1], 22, 150))
 	m.show_page(c)
@@ -56,7 +56,7 @@ func _queue_news() -> void:
 		var x: Dictionary = l[i] if i < l.size() else {"name": Net.clean(Settings.name), "hero": Settings.hero} if i == 0 else {}
 		var s: Control = m._seat(x.get("hero", ""), x.get("name", "Open"), "", Color(0.5, 0.56, 0.7), x.get("name", "") == Net.clean(Settings.name)); s.custom_minimum_size = Vector2(112, 128); row_.add_child(s)
 	bits.now.visible = Net.role == Net.HOST
-	bits.word.text = "%d here. Bots take the empty places when the clock runs out." % n if n > 1 else "Nobody else is waiting yet. The match begins when somebody comes, or you can start now against bots." if Epic.here() else "Online play is not switched on in this copy yet, so only players on your own network can be found. You can also start now against bots."
+	bits.word.text = "%d here. Bots take the empty places when the clock runs out." % n if n > 1 else "Nobody else is waiting yet. The match begins when somebody comes, or you can start now against bots." if Net.far() else "Online play is not switched on in this copy yet, so only players on your own network can be found. You can also start now against bots."
 func _clock() -> void:
 	var s := int(since); bits.time.text = "%d:%02d" % [s / 60, s % 60]
 	if m.net.people.size() > 1: bits.time.text = "Begins in %d" % ceili(m.net.left_t)

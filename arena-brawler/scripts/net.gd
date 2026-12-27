@@ -57,7 +57,7 @@ var combo := 0; var combo_t := 0.0    # and which blow of the chain comes next
 var off_by := 0.0                      # how far the last correction moved us, for the tests
 var got := 0                           # bytes received
 var line: Relay                        # the way through our own relay, when playing online
-var epic: Epic                         # or the way through Epic's
+var epic: Node                         # or the way through Epic's, or straight between two browsers (Door)
 var room := ""                         # its code
 var call_out: PacketPeerUDP
 var call_t := 0.0
@@ -71,12 +71,13 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(func(): stop(); left.emit("The host has left."))
 
 # ---------------------------------------------------------------- coming and going
-static func online() -> bool: return Epic.here() or relay() != ""   # can this copy play over the internet with a room code?
+static func far() -> bool: return Epic.here() or Door.here()       # by a service, with nothing to set up
+static func online() -> bool: return far() or relay() != ""   # can this copy play over the internet with a room code?
 static func relay() -> String: return Settings.relay.strip_edges() if Settings.relay.strip_edges() else RELAY
 
 func seek() -> void:                   # the casual queue: into a game that waits for players, or open one and wait in it
 	stop(); queue = "casual"; stage = "queue"; hopeless = false; ticket = 1 + randi() % 1000000000
-	if Epic.here(): _by_epic(""); return
+	if far(): _by_epic(""); return
 	listen(true); hunt = 1.6; changed.emit()
 func _hunt(dt: float) -> void:         # the same without Epic: on this network only
 	var others := found.keys().filter(func(a): return found[a][4] > 0 and found[a][2] == main.VERSION and found[a][1] < MOST and found[a][4] != ticket)
@@ -95,7 +96,7 @@ func _over_to(address: String) -> void:
 
 func host(port := PORT, online := false) -> bool:
 	stop()
-	if online and Epic.here(): _by_epic(""); return true
+	if online and far(): _by_epic(""); return true
 	var p := ENetMultiplayerPeer.new()
 	if p.create_server(port, MOST - 1) != OK: return false
 	multiplayer.multiplayer_peer = p; role = HOST; listen(false)
@@ -112,7 +113,7 @@ func join(address: String) -> bool:
 	if address.count(":") == 1: port = int(address.get_slice(":", 1)); address = address.get_slice(":", 0)
 	if address == "": return false
 	if Relay.is_code(address):
-		if Epic.here(): _by_epic(address); return true
+		if far(): _by_epic(address); return true
 		if relay() == "": return false
 		line = Relay.new(); add_child(line); role = GUEST; listen(false)
 		line.failed.connect(func(why): stop(); left.emit(why)); line.closed.connect(func(why): stop(); left.emit(why))
@@ -128,7 +129,7 @@ func _through(port: int) -> void:      # we are in the room: the host is now rea
 	else: stop(); left.emit("The connection could not be opened.")
 
 func _by_epic(code: String) -> void:   # everything goes through Epic's relay: "" opens a room or goes into the queue, a code enters a room
-	epic = Epic.new(); add_child(epic); listen(false); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); role = GUEST if code else OFF if queue else HOST
+	epic = Epic.new() if Epic.here() else Door.new(); add_child(epic); listen(false); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); role = GUEST if code else OFF if queue else HOST
 	var it := epic
 	epic.failed.connect(func(why): if it == epic: hopeless = it.peer == null; stop(); left.emit(why))
 	epic.joined.connect(func(): role = GUEST; room = epic.code; multiplayer.multiplayer_peer = epic.peer)
