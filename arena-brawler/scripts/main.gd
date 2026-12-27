@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.113.0"
+const VERSION := "0.114.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -256,15 +256,15 @@ func sheet(h: String) -> Control:   # a champion's page: who they are, large, an
 	tell.call("m1"); return v
 
 const HOW := [   # what about, its sign, the sign's colour, the words
-	["The fight", "swords", Color("e8574a"), "Two sides, short rounds. A side that has wholly fallen loses the round, and three rounds win. You are green, friends are blue, foes are red with a toothed ring."],
-	["Aim everything", "bow", Color("f0a23c"), "WASD walks, the mouse aims, the wheel zooms. Nothing homes in unless it says so: step aside and it misses. {cancel} takes back a cast, to fool someone."],
-	["Sight", "sight", Color("6fb7ff"), "You see a wide cone toward your cursor, and everyone within three steps. Walls block it. Danger on the ground always shows. {mark} marks a spot or a foe for your side."],
-	["Energy", "bolt", Color("ffd84a"), "Hits and mending fill the gold bar. A quarter pays for {r}, {ex1} or {ex2}. All of it pays for your ultimate, {f}. You keep it between rounds."],
-	["Old wounds", "bandage", Color("6fd97a"), "Healing only reaches the grey part of your bar. Damage beyond that stays until the round ends."],
-	["The ambrosia", "orb", Color("ffc93c"), "The golden orb in the middle mends your side and gives energy to whoever strikes it last. Cups at the edges mend a little."],
-	["Side altars", "brazier", Color("ffb84a"), "Two altars burn at the sides. Stand on one for two seconds with no foe beside you and you gain a quarter of your energy. It burns again 25 seconds later."],
-	["The closing ring", "ring", Color("c98bff"), "After 75 seconds the arena closes in. Be near the middle."],
-	["Boons", "star", Color("ff9ed0"), "Before each round, choose one of three boons. It lasts the whole match."],
+	["The fight", "swords", Color("e8574a"), "Two sides, short rounds. Kill the whole enemy team to win a round. First to three rounds wins. You are green, allies are blue, enemies are red with a toothed ring."],
+	["Aim everything", "bow", Color("f0a23c"), "WASD moves, the mouse aims, the wheel zooms. Most attacks can be sidestepped. {cancel} cancels an ability while you are casting it."],
+	["Sight", "sight", Color("6fb7ff"), "You only see enemies in a wide cone toward your cursor, or very close to you. Walls block your view. Ground effects always show. {mark} marks a spot or an enemy for your team."],
+	["Energy", "bolt", Color("ffd84a"), "Hitting and healing fill the gold bar. {r}, {ex1} and {ex2} cost a quarter of it. Your ultimate, {f}, costs all of it. You keep energy between rounds."],
+	["Lasting damage", "bandage", Color("6fd97a"), "Healing only refills the grey part of your health bar. The rest is lasting damage and stays until the round ends. A few abilities can restore it."],
+	["The ambrosia", "orb", Color("ffc93c"), "Break the golden orb in the middle. The team that lands the last hit is healed and gains energy. Small cups at the edges heal a little."],
+	["Side altars", "brazier", Color("ffb84a"), "Stand on a side altar for two seconds with no enemy next to you to gain a quarter of your energy. It comes back after 25 seconds."],
+	["The closing ring", "ring", Color("c98bff"), "After 75 seconds the arena closes in. Stay near the middle."],
+	["Boons", "star", Color("ff9ed0"), "Before each round, pick one of three upgrades. It lasts the whole match."],
 	["Look it up", "book", Color("9ad8d0"), "{help} lists what your abilities do, or rest the mouse on one. {score} shows the scores."]]
 func _switched(on: bool, what: String) -> void:   # a switch in the options
 	Settings.new().set(what, on)
@@ -364,12 +364,12 @@ func options(back: Callable) -> void:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); Look.slider(s); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
 	for x in [["Screen shake", "shake"], ["Damage numbers", "numbers"], ["Aiming line", "aim_line"], ["Calm arena colours", "calm"], ["Sound of the crowd", "crowd"], ["Fine picture (off is faster)", "fine"], ["Show both sides before a match with bots", "intro"], ["Hints", "hints"], ["Fullscreen", "fullscreen"]]:
 		var b := CheckButton.new(); Look.switch(b); b.text = x[0]; b.button_pressed = Settings.new().get(x[1]); b.add_theme_font_override("font", Look.font); b.add_theme_font_size_override("font_size", 18); b.toggled.connect(_switched.bind(x[1])); a.add_child(b)
-	var fo := HBoxContainer.new(); fo.add_theme_constant_override("separation", 10); a.add_child(fo); var fl := Look.label("Foes wear", 18); fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; fo.add_child(fl); var dots: Array[Button] = []
+	var fo := HBoxContainer.new(); fo.add_theme_constant_override("separation", 10); a.add_child(fo); var fl := Look.label("Enemy colour", 18); fl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; fo.add_child(fl); var dots: Array[Button] = []
 	var ring := func(): for n in dots.size(): for z in ["normal", "hover", "pressed"]: var q := Look.box(View.FOES[n][1], Look.CREAM if n == Settings.foes else (Look.DIM if z == "hover" else Color(0, 0, 0, 0.5)), 3, 2); q.set_corner_radius_all(16); dots[n].add_theme_stylebox_override(z, q)
 	for n in View.FOES.size():
 		var b := Button.new(); b.custom_minimum_size = Vector2(32, 32); b.tooltip_text = View.FOES[n][0]; b.focus_mode = Control.FOCUS_NONE; dots.append(b); fo.add_child(b); b.pressed.connect(func(): Settings.foes = n; Sfx.ui("click"); ring.call())
 	ring.call()
-	a.add_child(Look.label("Arena and foe colours change with the next match.", 15, Look.DIM))
+	a.add_child(Look.label("Arena and enemy colours change with the next match.", 15, Look.DIM))
 	k.add_child(Look.label("Keys (click, then press the new one)", 18, Look.GOLD)); var grid := GridContainer.new(); grid.columns = 4; grid.add_theme_constant_override("h_separation", 12); grid.add_theme_constant_override("v_separation", 6); k.add_child(grid)
 	for x in Settings.ACTIONS:
 		grid.add_child(Look.label(x[1], 17)); var b := Look.button(Settings.key_name(x[0]), func(): pass, 17, 110); grid.add_child(b); b.pressed.connect(func(): waiting = [x[0], b]; b.text = "...")
@@ -558,7 +558,7 @@ func finish() -> void:
 	if sim.labour: _labour_end(c, head, won); return
 	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; s.add_theme_font_override("font", Look.bold); s.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); s.offset_left = 200; s.offset_right = 330; s.offset_top = 44; c.add_child(s)   # beside the word: below it stand the tall ones
 	var hold := Look.panel(18); hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER); hold.grow_horizontal = Control.GROW_DIRECTION_BOTH; hold.grow_vertical = Control.GROW_DIRECTION_BOTH; hold.visible = false; hold.name = "scores"; c.add_child(hold)
-	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(980, 50 + sim.bodies.size() * 48); hold.add_child(board); board.add_child(t)
+	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(1080, 50 + sim.bodies.size() * 48); hold.add_child(board); board.add_child(t)
 	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); r.grow_horizontal = Control.GROW_DIRECTION_BOTH; r.grow_vertical = Control.GROW_DIRECTION_BEGIN; r.offset_bottom = -20; c.add_child(r)
 	var scores := Look.button("Scores", func(): hold.visible = not hold.visible, 22, 140)
 	if net.queue:
@@ -613,4 +613,4 @@ func _hints() -> void:
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
 	elif b.energy >= 100.0: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
 	elif sim.round_n <= 2 and b.energy <= 75.0 and sim.altars.any(func(a): return a.t <= 0.0 and a.pos.distance_to(b.pos) < 9.0): hud.hint = "Stand on the side altar for two seconds: a quarter of your energy."
-	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Strike the golden orb in the middle. Whoever hits it last mends their side."
+	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Hit the golden orb in the middle. The last hit heals your whole team."

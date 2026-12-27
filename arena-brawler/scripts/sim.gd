@@ -288,8 +288,11 @@ func wish(b: Body, dt: float) -> void:
 	b.cmd.press = 0; b.want_t -= dt * (0.25 if b.cast or b.rest > 0.0 or b.move else 1.0)   # it hardly fades while the hands are full: a cast can last longer than the memory
 	if b.want_t <= 0.0: b.want = ""
 	if b.want == "":
-		for i in [1, 0]: if int(b.cmd.hold) & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
-	if b.cmd.cancel and b.cast: b.cast = {}; b.rest = 0.1; b.want = ""
+		for i in [1, 0]: if int(b.cmd.hold) & ~b.let_go & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
+	b.let_go &= int(b.cmd.hold)
+	if b.cmd.cancel and (b.cast or b.want != ""):   # nothing is spent, and a button still held down has to be let go first
+		if b.cast: ev.append(["cancel", b.id])
+		b.cast = {}; b.rest = 0.1; b.want = ""; b.let_go = int(b.cmd.hold)
 	b.cmd.cancel = false
 
 func _walk(b: Body, dt: float) -> void:
@@ -403,7 +406,7 @@ func status(b: Body, n: String, secs: float, p := 0.0, by: Body = null, at := Ve
 		if b.has("steady") and not n in ["burn", "rot", "venom", "bleed", "ink", "wither", "brittle", "pact"]: return
 	if n in Body.HARD:
 		if b.hard_t < 2.0: secs *= 0.5
-		b.hard_t = -secs; b.move = {}; snd("stone" if n == "stun" else "gaze", b.pos)
+		b.hard_t = -secs; b.move = {}; snd({"stun": "stone", "lift": "wind"}.get(n, "gaze"), b.pos)
 	if b.st.has(n) and n != "shield":
 		var o: Dictionary = b.st[n]
 		o.t = maxf(o.t, secs); o.all = maxf(o.all, o.t); o.p = maxf(o.p, p); o.at = at
@@ -487,11 +490,11 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	var tall: bool = a.get("tall", false) and t.leaping()   # storms reach up to whoever jumps over them
 	if t.untouchable() and not tall: return false
 	if t.has("counter") and not a.get("quiet", false):
-		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src); return false
+		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src, bodies[x.by] if x.get("by", -1) >= 0 else t); return false
 	if t.has("block") and dir.dot(t.face) < -0.3:
 		snd("clang", t.pos); say("spark", t.pos + t.face * 0.7, Color(1, 0.85, 0.5)); ev.append(["num", t.id, 0.0, "block"]); gain(t, 6.0); return false
 	var dmg: float = a.get("dmg", 0.0) * mul; var crack := false
-	if t.has("brittle") and (a.has("crack") or a.get("push", 0.0) > 0.0 or a.get("fx", []).any(func(x): return x[0] == "stun")):   # heated, then struck: anyone's heavy blow will do
+	if t.has("brittle") and (a.has("crack") or a.get("push", 0.0) > 0.0 or a.get("fx", []).any(func(x): return x[0] in ["stun", "lift"])):   # heated, then struck: anyone's heavy blow will do
 		crack = true; t.st.erase("brittle"); dmg += 14.0; say("crack", t.pos, Color(1, 0.65, 0.3)); ev.append(["num", t.id, 0.0, "cracked"])
 	if melee and src.has("ambush"): dmg += src.amount("ambush"); src.st.erase("ambush"); say("burst", t.pos, Color(0.7, 0.4, 1))
 	if a.has("back") and dir.dot(t.face) > 0.35: dmg += a.back

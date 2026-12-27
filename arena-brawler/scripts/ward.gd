@@ -5,10 +5,10 @@ extends Node3D
 const SHELL := "shader_type spatial; render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform int kind = 0; uniform float k = 0.0; uniform float hit = 0.0;
 varying vec3 v; void vertex(){ v = VERTEX; }
 float comb(vec2 p){ p.x *= 1.1547; p.y += mod(floor(p.x), 2.0) * 0.5; p = abs(mod(p, 1.0) - 0.5); return abs(max(p.x * 1.5 + p.y, p.y * 2.0) - 1.0); }
-void fragment(){ float f = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.4); vec3 c = col.rgb; float edge = smoothstep(0.3, 0.5, f); float a = f * 0.75 + edge * 0.35 + 0.12; c = mix(c, vec3(1.0), edge * 0.3);
- if (kind == 0) { float s = sin(UV.y * 7.0 + UV.x * 6.2832 - TIME * 1.3); a += smoothstep(0.7, 0.95, s) * 0.24; }
+void fragment(){ float f = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.4); vec3 c = col.rgb; float edge = smoothstep(0.3, 0.5, f); float a = f * 1.0 + edge * 0.6 + 0.2; c = mix(c, vec3(1.0), edge * 0.3);
+ if (kind == 0) { float s = sin(UV.y * 7.0 + UV.x * 6.2832 - TIME * 1.3); a += smoothstep(0.6, 0.95, s) * 0.3; }
  else if (kind == 1) { float e = 1.0 - smoothstep(0.04, 0.16, comb(UV * vec2(15.0, 7.0) + vec2(TIME * 0.35, 0.0))); a += e * 0.7 * (0.5 + f) + 0.05; c = mix(c, vec3(1.0, 0.97, 0.82), e * 0.6); }
- else if (kind == 2) { float y = UV.y - 0.5; float b = fract(abs(y) * 5.0 + TIME * 1.7); float e = smoothstep(0.0, 0.08, b) * (1.0 - smoothstep(0.3, 0.42, b)); a = f * 0.75 + edge * 0.25 + e * 0.85 * (0.65 + 0.35 * f) + 0.08; c = mix(c, vec3(1.0, 0.93, 0.7), e * 0.35); }
+ else if (kind == 2) { float y = UV.y - 0.5; float b = fract(abs(y) * 5.0 + TIME * 1.7); float e = smoothstep(0.0, 0.08, b) * (1.0 - smoothstep(0.3, 0.42, b)); a = f * 1.1 + edge * 0.6 + e * 1.0 * (0.65 + 0.35 * f) + 0.16; c = mix(c, vec3(1.0, 0.93, 0.7), e * 0.35); }
  if (kind == 3) { float front = smoothstep(-0.16, -0.26, v.z); float rim = smoothstep(-0.44, -0.24, v.z); float e = 1.0 - smoothstep(0.04, 0.14, comb(UV * vec2(12.0, 5.0))); a = front * (0.42 + rim * 0.6 + e * 0.45); c = mix(col.rgb, vec3(1.0, 0.93, 0.75), max(rim, e) * 0.6); }
  else if (kind == 4) { float low = smoothstep(-0.2, -0.26, v.y); float bar = smoothstep(0.25, 0.4, abs(fract(UV.x * 9.0) - 0.5)); a = low * (0.12 + 0.7 * bar); }
  a += hit * (0.25 + 0.4 * f); ALBEDO = mix(c, vec3(1.0), hit * 0.5); ALPHA = clamp(a * k, 0.0, 0.92); }"
@@ -86,11 +86,12 @@ func tick(f: Fighter, dt: float) -> void:
 		if n == "haste": for mi in o.get_children(): (mi.material_override as ShaderMaterial).set_shader_parameter("k", k)
 		else: (p[1] as ShaderMaterial).set_shader_parameter("k", k * much)
 		if LOOK.has(n):
-			var wide := maxf(b.r + 0.42, tall * 0.43); var pop := 1.0 + 0.22 * sin(minf(k, 1.0) * PI) if on else 1.0 + 0.12 * (1.0 - k); o.scale = Vector3(wide, tall * 0.62, wide) * pop * (0.7 + 0.3 * k); o.position.y = tall * 0.52; o.rotation.y = f.cmd.yaw if n == "block" else o.rotation.y + dt * 0.5
+			var wide := maxf(b.r + 0.62, tall * 0.53); var pop := 1.0 + 0.22 * sin(minf(k, 1.0) * PI) if on else 1.0 + 0.12 * (1.0 - k); o.scale = Vector3(wide, tall * 0.66, wide) * pop * (0.7 + 0.3 * k); o.position.y = tall * 0.52; o.rotation.y = f.cmd.yaw if n == "block" else o.rotation.y + dt * 0.5
 			(p[1] as ShaderMaterial).set_shader_parameter("hit", hit if n == "shield" else 0.0)
 		elif n == "fury": var wide := maxf(b.r + 0.42, tall * 0.36); o.scale = Vector3(wide, tall * 0.8, wide); o.position.y = tall * 0.4 - f.height
 		else: o.rotation.y = lerp_angle(o.rotation.y, atan2(-f.velocity.x, -f.velocity.z), 1.0 - exp(-dt * 14.0))
 	var shell: Array = parts.get("shield", []); var up: bool = not shell.is_empty() and shell[0].visible
+	if not up and b.has("shield") and parts.has("counter") and parts.counter[0].visible: shell = parts.counter; up = true   # what the shield is made of already goes round while its owner waits for a blow
 	if up and b.has("shield"):
 		var by: int = b.st.shield.by; var who: String = f.match_.sim.bodies[by].hero if by >= 0 and by < f.match_.sim.bodies.size() else ""
 		if who != sign_of:

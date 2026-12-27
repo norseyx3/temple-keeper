@@ -28,7 +28,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "reborn": "Will get up again", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "lift": "In the air", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "reborn": "Will get up again", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
 
 var ink: CanvasItem = self      # what is being drawn on: the ability bar has a sheet of its own, so that it can fade as one
 var bar_: Control; var veil := 1.0
@@ -83,7 +83,7 @@ func _process(dt: float) -> void:
 func number(id: int, amt: float, kind: String, by := -1) -> void:
 	if not Settings.numbers: return
 	var own := me < 0 or id == me or by == me   # what others do to each other is written small
-	var words := {"block": "Blocked", "counter": "Countered", "cracked": "Cracked"}
+	var words := {"block": "Blocked", "counter": "Countered", "cracked": "Cracked", "cancel": "Cancelled"}
 	var dot := kind in ["burn", "rot", "venom", "bleed", "ring", "heal"]
 	if not own and kind != "heal": if words.has(kind): return   # between others only one running total of what they take, whatever does it
 	if not own and kind != "heal": kind = "others"; dot = true
@@ -196,7 +196,7 @@ func _ambrosia() -> void:   # its health, and what the last blows took
 	if Settings.numbers and o.num_t < 0.9 and o.sum >= 0.5: txt(at + Vector2(62, 2 - o.num_t * 26.0), "%d" % roundi(o.sum), int(24 * (1.0 + maxf(0.0, 0.12 - o.num_t) * 4.0)), Color(gold.lightened(0.35), clampf((0.9 - o.num_t) * 3.0, 0, 1)), -1)
 
 func _numbers() -> void:
-	var taken: Array[Rect2] = []; var soon := 1.0 - exp(-get_process_delta_time() * 30.0); var l := nums.filter(func(n): return (n.sum >= (0.5 if n.own else 4.0) or n.kind in ["block", "counter", "cracked"]) and view.sees(sim.bodies[n.id]))
+	var taken: Array[Rect2] = []; var soon := 1.0 - exp(-get_process_delta_time() * 30.0); var l := nums.filter(func(n): return (n.sum >= (0.5 if n.own else 4.0) or n.kind in ["block", "counter", "cracked", "cancel"]) and view.sees(sim.bodies[n.id]))
 	l.sort_custom(func(a, c): return a.own and not c.own or a.own == c.own and a.age < c.age)   # the newest that concerns me stays where it is; the others make room upwards, and nobody sits on a name or a health bar
 	for n in l:
 		var f := view.men[n.id]; var p: Vector2 = screen(f.position + Vector3.UP * f.b.d.h * 0.8) + n.pos + Vector2(0, shift.get(n.id, 0.0) * 0.5)
@@ -242,7 +242,7 @@ func _marks() -> void:   # a pin where a friend pointed; at the edge of the scre
 		draw_colored_polygon(PackedVector2Array([held + way * 44, held + way * 20 + s * 17, held + way * 20 - s * 17]), Color(0.05, 0.05, 0.08, c.a)); draw_colored_polygon(PackedVector2Array([held + way * 39, held + way * 20 + s * 12, held + way * 20 - s * 12]), c)
 		var r := Rect2(held - Vector2(20, 20), Vector2(40, 40)); soft(r.grow(5), Color(0.05, 0.05, 0.08, c.a)); soft(r.grow(3), c); face(sim.bodies[x.foe].hero if foe else x.by.hero, r)
 		var words := held + (Vector2(0, -30) if way.y > -0.3 else Vector2(0, 42)); if plates.any(func(q): return q.intersects(Rect2(words - Vector2(56, 16), Vector2(112, 20)))): continue   # a name matters more
-		txt(words, "%s: %s" % ["You" if x.by.id == me else x.by.name, "foe" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
+		txt(words, "%s: %s" % ["You" if x.by.id == me else x.by.name, "enemy" if foe else "here"], 15, c.lightened(0.5), 0, Look.font)
 
 func face(hero: String, r: Rect2, dim := false, a := 1.0) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), a) if not dim else Color(0.12, 0.12, 0.14, a))
@@ -380,7 +380,7 @@ func _down() -> void:   # fallen: who did it, and whose eyes I am looking throug
 	var x := r.position.x + 334; ink.draw_rect(Rect2(x - 16, r.position.y + 18, 1.5, 68), Color(1, 1, 1, 0.12 * rise)); face(o.hero, Rect2(x, r.position.y + 15, 74, 74)); var col := view.team_col(o.team); soft(Rect2(x, r.position.y + 15, 74, 74), Color(col, rise), false, 2)
 	txt(Vector2(x + 88, r.position.y + 32), "Watching", 15, Color(0.75, 0.74, 0.7) * c, -1, Look.font, false); txt(Vector2(x + 88, r.position.y + 54), o.name, 20, Look.CREAM * c, -1, Look.bold, false)
 	var h := Rect2(x + 88, r.position.y + 63, 172, 9); soft(h.grow(2), Color(0.03, 0.03, 0.05, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.cap / o.max_hp, 9)), Color(0.33, 0.33, 0.38, rise)); soft(Rect2(h.position, Vector2(h.size.x * o.hp / o.max_hp, 9)), Color(col, rise))
-	if sim.friends(b).size() > 1: txt(Vector2(x + 88, r.position.y + 91), "%s: next friend" % Settings.key_name("m1"), 14, Look.GOLD * c, -1, Look.font, false)
+	if sim.friends(b).size() > 1: txt(Vector2(x + 88, r.position.y + 91), "%s: next ally" % Settings.key_name("m1"), 14, Look.GOLD * c, -1, Look.font, false)
 
 func _edges() -> void:   # struck, or badly hurt
 	var b := sim.bodies[me]
@@ -443,18 +443,18 @@ func press(p: Vector2) -> bool:
 	Sfx.ui("click"); boon.emit(hover); return true
 
 func _score() -> void:
-	var w := 1028.0; var at := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.2); soft(Rect2(at, Vector2(w, 90 + sim.bodies.size() * 46)), Color(0.06, 0.07, 0.11, 0.94)); table(at + Vector2(24, 20), w - 48)
+	var w := 1122.0; var at := Vector2(size.x * 0.5 - w * 0.5, size.y * 0.2); soft(Rect2(at, Vector2(w, 90 + sim.bodies.size() * 46)), Color(0.06, 0.07, 0.11, 0.94)); table(at + Vector2(24, 20), w - 48)
 
 func table(at: Vector2, w: float) -> void:
-	var cols := [["Takedowns", "kills"], ["Assists", "helps"], ["Falls", "falls"], ["Damage", "dmg"], ["Mended", "heal"], ["Orbs", "orbs"], ["Points", ""]]; var star: Body = Podium.ranked(sim)[0] if sim.time > 20.0 else null
-	for i in cols.size(): txt(at + Vector2(w - 610 + i * 94, 22), cols[i][0], 16, Look.DIM, 0, Look.font, false)
+	var cols := [["Takedowns", "kills"], ["Assists", "helps"], ["Falls", "falls"], ["Damage", "dmg"], ["Taken", "taken"], ["Healed", "heal"], ["Orbs", "orbs"], ["Points", ""]]; var star: Body = Podium.ranked(sim)[0] if sim.time > 20.0 else null
+	for i in cols.size(): txt(at + Vector2(w - 704 + i * 94, 22), cols[i][0], 16, Look.DIM, 0, Look.font, false)
 	var y := 36.0
 	for t in 2:
 		var team := view.side() if t == 0 else 1 - view.side()
 		for b in sim.bodies:
 			if b.team != team: continue
 			soft(Rect2(at + Vector2(0, y), Vector2(w, 42)), Color(view.team_col(team), 0.2 if b.id != me else 0.38)); face(b.hero, Rect2(at + Vector2(6, y + 3), Vector2(36, 36))); Icons.role(self, b.d.role, at + Vector2(62, y + 21), 13.0); txt(at + Vector2(84, y + 28), b.name + ("  (you)" if b.id == me else ""), 19, Look.CREAM, -1, Look.bold, false)
-			for i in cols.size(): txt(at + Vector2(w - 610 + i * 94, y + 28), str(roundi(b.tally[cols[i][1]] if cols[i][1] else Podium.worth(b, sim.state == Sim.DONE and sim.score[b.team] > sim.score[1 - b.team]))) + ("  MVP" if b == star and cols[i][1] == "" else ""), 19, Look.CREAM if cols[i][1] else Look.GOLD, 0, Look.font, false)
+			for i in cols.size(): txt(at + Vector2(w - 704 + i * 94, y + 28), str(roundi(b.tally[cols[i][1]] if cols[i][1] else Podium.worth(b, sim.state == Sim.DONE and sim.score[b.team] > sim.score[1 - b.team]))) + ("  MVP" if b == star and cols[i][1] == "" else ""), 19, Look.CREAM if cols[i][1] else Look.GOLD, 0, Look.font, false)
 			y += 46
 		y += 8
 

@@ -19,7 +19,7 @@ static func ranked(s: Sim) -> Array:
 	var win := -1 if s.state != Sim.DONE else 0 if s.score[0] > s.score[1] else 1; var l := s.bodies.duplicate()   # nobody has won before the end
 	l.sort_custom(func(a, b): return worth(a, a.team == win) > worth(b, b.team == win)); return l
 static func praise(s: Sim, b: Body) -> String:   # the one thing they did best in this match
-	for x in [["kills", "Most takedowns"], ["heal", "Most mended"], ["dmg", "Most damage"], ["helps", "Most assists"], ["taken", "Took the most blows"], ["orbs", "Ambrosia thief"]]:
+	for x in [["kills", "Most takedowns"], ["heal", "Most healing"], ["dmg", "Most damage"], ["helps", "Most assists"], ["taken", "Most damage taken"], ["orbs", "Ambrosia thief"]]:
 		if float(b.tally[x[0]]) > 0.0 and s.bodies.all(func(o): return o == b or float(o.tally[x[0]]) < float(b.tally[x[0]])): return x[1]
 	return "Never fell" if b.tally.falls == 0 else "Always in the thick of it"
 
@@ -78,7 +78,7 @@ func _tag(b: Body, i: int) -> Control:   # who, and what for
 	if b.name != b.d.name: _line(v, b.d.name, 15, Look.DIM)
 	_line(v, praise(sim, b), 17, colour(b).lightened(0.3), Look.bold)
 	_line(v, "  ·  ".join([[b.tally.kills, "takedown"], [b.tally.helps, "assist"], [b.tally.falls, "fall"]].map(func(x): return "%d %s%s" % [x[0], x[1], "" if x[0] == 1 else "s"])), 15, Look.CREAM)
-	_line(v, "%d damage  ·  %d mended" % [roundi(b.tally.dmg), roundi(b.tally.heal)], 15, Look.CREAM)
+	_line(v, "%d damage  ·  %d taken  ·  %d healed" % [roundi(b.tally.dmg), roundi(b.tally.taken), roundi(b.tally.heal)], 15, Look.CREAM)
 	_line(v, "%d points" % roundi(worth(b, sim.score[b.team] > sim.score[1 - b.team])), 17, Look.GOLD, Look.bold); return p
 func _card(c: Color) -> StyleBoxFlat:
 	var b := Look.box(Color(0.05, 0.06, 0.1, 0.88), c.darkened(0.1), 2, 12); b.set_corner_radius_all(14); return b

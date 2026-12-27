@@ -29,6 +29,8 @@ const ALL := {
 	"gather": [[[12, 0, 0], [98, -64, 32], 0, [98, -64, 32]], [[-14, 0, 0], [72, 44, 0], 0, [72, 44, 0]], {"hop": 0.06, "land": 0.08}],
 	"hold_high": [[[-16, -18, 0], [18, -10, 22], -60, [18, 0, 18]], [[14, 12, 0], [174, 4, 8], 0, [-22, 0, 38]], {"dip": 0.2, "hop": 0.2}],
 	"brace": [[[8, 16, 0], [60, 30, 0], -10, [60, 30, 0]], [[-20, -26, 0], [88, 56, 0], -14, [78, 52, 0]], {"land": 0.2, "legs": [[0, 0], [30, -26]]}],
+	"shroud": [[[20, -44, 0], [168, -16, 30], 10, [110, 84, 0]], [[-24, 34, 0], [96, 40, 0], 60, [112, -70, 34]], {"dip": 0.05, "hop": 0.26, "land": 0.42, "legs": [[34, -8], [28, -36]]}],
+	"cast_line": [[[10, -62, 0], [40, -70, 20], -30, [128, -36, 10]], [[-22, 48, 0], [30, 0, 30], -40, [96, 22, 0]], {"dip": 0.08, "step": 0.3, "land": 0.08, "legs": [[16, -16], [-30, 36]]}],
 	"wave_off": [[[4, 30, 0], [40, 0, 14], 0, [92, 78, 0]], [[-4, -30, 0], [20, 0, 24], 0, [90, -62, 14]], {"step": -0.12}],
 	# somebody else is called
 	"whistle": [[[14, 0, 0], [24, 0, 14], 0, [122, 58, 0]], [[-12, -26, 0], [16, 0, 26], 0, [98, -42, 12]], {"dip": 0.05, "step": 0.1}],
@@ -47,13 +49,13 @@ const FITS := {"heal": ["offer", "bloom", "breathe"], "guard": ["ward", "bless",
 	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive"], "leap": ["vault"], "blink": ["fade"], "shot": ["heave", "sling", "push_out"], "great": ["hold_high", "burst", "summon", "beckon"]}
 ## Picked by hand, where the gesture is the character
 const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "q": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
-	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"q": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"f": "whistle"},
+	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"q": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
 	"khione": {"m2": "breathe"}, "hyacinthus": {"f": "call_down"}, "sequana": {"m2": "offer"}, "heimdall": {"f": "hold_high"}, "wukong": {"q": "whistle"}}
 const BACK := 0.5                # seconds from the release to standing easy again
 static var picked := {}; static var made := {}
 
 static func kind(a: Dictionary, slot: String) -> String:
-	if a.has("counter"): return "counter"
+	if a.has("riposte"): return "counter"
 	match a.kind:
 		"friend": return "heal" if a.has("heal") else "guard"
 		"nova": return "great" if slot == "f" and not a.has("dmg") else ("blast" if a.has("dmg") or a.has("fx") else "hush")

@@ -9,7 +9,7 @@ const ROWS := [
 	{"name": "Hand", "about": "What your touch does", "picks": [
 		["Steady Hand", "steady", "Nothing changes.", []],
 		["Closed Fist", "fist", "4% more damage, but 10 less health.", ["dmg*1.04", "hp-10"]],
-		["Open Palm", "palm", "Mend 8% more, but 4% less damage.", ["heal*1.08", "dmg*0.96"]]]},
+		["Open Palm", "palm", "Heal 8% more, but 4% less damage.", ["heal*1.08", "dmg*0.96"]]]},
 	{"name": "Breath", "about": "When you spend and when you save", "picks": [
 		["Even Breath", "even", "Nothing changes.", []],
 		["Quick Breath", "quick", "Space is ready 10% sooner, but the main attack gives a little less energy.", ["space.cd*0.9", "m1.gain*0.9"]],

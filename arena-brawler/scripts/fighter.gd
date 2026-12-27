@@ -95,6 +95,7 @@ func follow(k: float, dt: float) -> void:
 	var up := 0.0
 	if b.move.get("kind", "") == "leap": up = sin(clampf(b.move.t / b.move.all, 0, 1) * PI) * 2.4
 	elif b.has("shove"): up = sin(clampf(b.st.shove.t / b.st.shove.all, 0, 1) * PI) * minf(1.2, Vector2(b.st.shove.at).length() * 0.12)   # thrown, not slid
+	elif b.has("lift"): up = pow(sin(clampf(b.st.lift.t / b.st.lift.all, 0, 1) * PI), 0.75) * 2.3   # flung up, hanging a moment
 	height = lerpf(height, up, 1.0 - exp(-dt * 26.0))
 	position = Vector3(p.x, height, p.y); grounded = height < 0.25
 	marks.position.y = 0.06 - height; _tell()
@@ -105,7 +106,7 @@ func follow(k: float, dt: float) -> void:
 		var way: Vector2 = (Vector2(b.move.to) - Vector2(b.move.from)) / maxf(b.move.all, 0.1); velocity = Vector3(way.x, cos(clampf(b.move.t / b.move.all, 0, 1) * PI) * 9.0, way.y)
 	if wake: wake.emitting = grounded and b.alive and velocity.length() > 1.5 and not (foe and b.has("hide")); wake.position.y = 0.08 - height
 	fire_cd = 1.0 if b.cast else 0.0
-	for n in ["stun", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
+	for n in ["stun", "lift", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
 		var on := b.has(n)
 		if shown.get(n, false) != on: shown[n] = on; model.status({"hide": "hidden"}.get(n, n), on)
 	ward.tick(self, dt); woe.tick(self, dt)

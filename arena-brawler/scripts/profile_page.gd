@@ -55,7 +55,7 @@ static func _matches(_m: Node, l: Container, mode: String) -> void:
 		_cell(r, 160, [[("Victory" if g.won else ("Left" if g.get("left", false) else "Defeat")) + "  %d - %d" % [g.score[0], g.score[1]], 20, tint, Look.bold], [Heroes.DATA[g.hero].name, 17, Look.CREAM], ["MVP" if g.mvp else "", 14, Look.GOLD, Look.bold]])
 		_cell(r, 190, [[Profile.MODES[g.mode], 17, Look.CREAM], [MapData.ALL[g.map].name if MapData.ALL.has(g.map) else "", 16, Look.DIM], ["%s  ·  %d min" % [Profile.ago(g.at), maxi(1, roundi(g.secs / 60.0))], 15, Look.DIM]])
 		_cell(r, 180, [["%d / %d / %d" % [g.kills, g.falls, g.helps], 20, Look.CREAM, Look.bold], ["takedowns, falls, assists", 14, Look.DIM]])
-		_cell(r, 130, [["%d damage" % g.dmg, 17, Look.CREAM], ["%d mended" % g.heal, 17, Look.CREAM]])
+		_cell(r, 130, [["%d damage" % g.dmg, 16, Look.CREAM], ["%d taken" % g.taken if g.has("taken") else "", 16, Look.DIM], ["%d healed" % g.heal, 16, Look.CREAM]])
 		var both := HBoxContainer.new(); both.add_theme_constant_override("separation", 5); both.size_flags_vertical = Control.SIZE_SHRINK_CENTER; both.size_flags_horizontal = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END; r.add_child(both)
 		for t in 2:
 			if t: both.add_child(Look.label("against", 14, Look.DIM))
@@ -72,5 +72,5 @@ static func _champions(_m: Node, l: Container, mode: String) -> void:
 		_cell(r, 110, [["%d%% won" % q, 20, tint, Look.bold], ["%d of %d" % [x.wins, n], 15, Look.DIM]])
 		var bar := ProgressBar.new(); bar.custom_minimum_size = Vector2(170, 12); bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER; bar.show_percentage = false; bar.value = q; bar.add_theme_stylebox_override("background", Look.box(Color(0.06, 0.07, 0.11), Color.TRANSPARENT, 0, 0)); bar.add_theme_stylebox_override("fill", Look.box(tint.darkened(0.1), Color.TRANSPARENT, 0, 0)); r.add_child(bar)
 		_cell(r, 170, [["%.1f / %.1f / %.1f" % [x.kills / n, x.falls / n, x.helps / n], 18, Look.CREAM, Look.bold], ["takedowns, falls, assists", 14, Look.DIM]])
-		_cell(r, 150, [["%d damage" % (x.dmg / n), 16, Look.CREAM], ["%d mended a match" % (x.heal / n), 16, Look.CREAM]])
+		_cell(r, 150, [["%d damage" % (x.dmg / n), 16, Look.CREAM], ["%d healed a match" % (x.heal / n), 16, Look.CREAM]])
 		_cell(r, 100, [["%d MVP" % x.mvp, 17, Look.GOLD if x.mvp else Look.DIM]])

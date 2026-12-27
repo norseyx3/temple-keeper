@@ -84,7 +84,7 @@ func _ready() -> void:
 				for n in rows.size():
 					var h := rows[n].get_slice(".", 0); var sl := rows[n].get_slice(".", 1); RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; main.set_physics_process(false); seed(4); for b in main.brains: b.stay = true
 					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
-					var me: Body = s.bodies[0]; me.energy = 100; var near := 2.0 if Chains.fights(h) else 4.4; var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
+					var me: Body = s.bodies[0]; me.energy = 100; var near := float(a[2]) if a.size() > 2 else (2.0 if Chains.fights(h) else 4.4); var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
 					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + (Vector2(3.0, 0.6) if me.abil[sl].kind == "friend" else Vector2(1.2, -2.0)); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
 					for b in s.bodies: b.was = b.pos
 					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.6, 0)) + Vector3(0, 9.2, 6.2); main.hud.visible = false; main.set_physics_process(false); var c := me.cast_time(sl); var when := [c * 0.6, c + 0.05, c + 0.15, c + 0.3, c + 0.55, c + 0.95]; var got := 0; var step := 0

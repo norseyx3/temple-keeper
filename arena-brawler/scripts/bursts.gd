@@ -19,7 +19,7 @@ const WAYS := ["cut", "shove", "loom", "slam", "settle", "wind", "hush", "veil",
 static func way(a: Dictionary) -> int:   # by what it does to whoever is in it, the worst first
 	var does := []; for x in a.get("fx", []): does.append(x[0])
 	if a.get("push", 0.0) < 0.0 or a.has("pull"): return 10
-	for p in [["fear", 2], ["stun", 3], ["charm", 5], ["silence", 6], ["blind", 7], ["ink", 7], ["root", 8]]: if p[0] in does: return p[1]
+	for p in [["fear", 2], ["lift", 3], ["stun", 3], ["charm", 5], ["silence", 6], ["blind", 7], ["ink", 7], ["root", 8]]: if p[0] in does: return p[1]
 	if a.get("push", 0.0) > 0.0: return 1
 	if "slow" in does: return 4
 	return 0 if a.get("dmg", 0.0) > 0.0 else 9
@@ -64,7 +64,7 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 ## champion.slot -> how; an ability that isn't here is a plain cut through the air.
 const SWEEPS := {"hyacinthus.q": "gust", "set.m2": "gust", "poseidon.e": "wave", "heimdall.m2": "voice", "heimdall.ex1": "voice", "hun_batz.m2": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
 	"medusa.m2": "stare", "medusa.ex1": "stare", "dullahan.m2": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.m2": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
-	"achilles.e": "bash", "atalanta.q": "bash"}
+	"achilles.e": "bash", }
 ## Their own stuff, where what a champion is usually made of doesn't fit.
 const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.m2": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
 	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.m2": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.m2": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],

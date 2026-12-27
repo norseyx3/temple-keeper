@@ -150,14 +150,15 @@ static func chain(sim: Sim, b: Body, a: Dictionary) -> void:
 		sim.say("zap", at, best.pos); sim.touch(b, best, a, (best.pos - at).normalized()); seen.append(best.id); at = best.pos; far = 5.0; first = false
 	if seen.is_empty(): sim.say("zap", b.pos, b.pos + b.face * a.range * 0.8)
 
-static func riposte(sim: Sim, b: Body, by: Body) -> void:
+static func riposte(sim: Sim, b: Body, by: Body, from: Body = null) -> void:   # `from` put the guard up: yourself, or a friend on you
 	for s in Body.SLOTS:
-		var a: Dictionary = b.abil[s]
+		var a: Dictionary = (from if from else b).abil[s]
 		if not a.has("riposte"): continue
 		var x: Dictionary = a.riposte
 		if x.get("jump", false) and by.pos.distance_to(b.pos) < 12.0:
 			sim.say("dust", b.pos); b.pos = sim.map.spot(by.pos - by.face * 1.1, b.r); b.was = b.pos; b.face = (by.pos - b.pos).normalized(); sim.say("dust", b.pos)
-		sim.touch(b, by, x, (by.pos - b.pos).normalized())
+		if x.has("blast"): var n: Dictionary = x.blast.duplicate(); n.merge({"kind": "nova", "gain": 0.0, "via": s}); go(sim, b, s, n)
+		else: var n: Dictionary = x.duplicate(); n["via"] = s if from == null or from == b else ""; sim.touch(b, by, n, (by.pos - b.pos).normalized()); sim.say("beam", by.pos, [b.pos, (from if from else b).d.color, b.team])
 		for y in x.get("own", []): sim.status(b, y[0], y[1], y[2] if y.size() > 2 else 0.0, b)
 		return
 

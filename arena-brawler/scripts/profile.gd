@@ -40,7 +40,7 @@ static func record(s: Sim, me: int, mode: String, left := false) -> Dictionary: 
 	var b := s.bodies[me]; var t: Dictionary = b.tally; var won: bool = not left and s.score[b.team] > s.score[1 - b.team]
 	var teams := [[], []]; for o in s.bodies: teams[0 if o.team == b.team else 1].append([o.hero, "" if o.name == o.d.name else o.name])
 	var g := {"at": int(Time.get_unix_time_from_system()), "mode": mode, "won": won, "left": left, "score": [s.score[b.team], s.score[1 - b.team]], "map": s.map.id, "hero": b.hero, "teams": teams, "secs": roundi(s.time), "mvp": not left and Podium.ranked(s)[0] == b,
-		"kills": int(t.kills), "helps": int(t.helps), "falls": int(t.falls), "dmg": roundi(t.dmg), "heal": roundi(t.heal)}
+		"kills": int(t.kills), "helps": int(t.helps), "falls": int(t.falls), "dmg": roundi(t.dmg), "taken": roundi(t.taken), "heal": roundi(t.heal)}
 	games.push_front(g); games.resize(mini(games.size(), KEEP)); var o := _row(mode, b.hero)
 	o.games += 1; o.wins += int(won); o.mvp += int(g.mvp)
 	for k in ["kills", "helps", "falls", "dmg", "heal", "secs"]: o[k] += g[k]

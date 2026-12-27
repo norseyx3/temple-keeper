@@ -32,7 +32,7 @@ static func sign_of(n: String, wide: int, c: Color) -> TextureRect:   # one sign
 # ---- the tile behind an icon says two things at a glance: its colour what the ability does, its shape how you use it. No two in a kit share a colour.
 const HUES := {"plain": [Color(0.62, 0.64, 0.72)], "hurt": [Color(0.9, 0.2, 0.17), Color(0.98, 0.5, 0.1), Color(0.93, 0.25, 0.5), Color(0.62, 0.32, 0.16), Color(0.72, 0.66, 0.12)], "hold": [Color(0.56, 0.28, 0.92), Color(0.85, 0.3, 0.9), Color(0.36, 0.3, 0.75)],
 	"mend": [Color(0.2, 0.72, 0.28), Color(0.55, 0.8, 0.12), Color(0.1, 0.5, 0.32)], "guard": [Color(0.18, 0.42, 0.95), Color(0.4, 0.62, 0.95), Color(0.2, 0.28, 0.6)], "move": [Color(0.08, 0.78, 0.82), Color(0.1, 0.52, 0.56), Color(0.5, 0.88, 0.84)], "ult": [Color(1, 0.74, 0.16)]}
-const HOLDS := ["stun", "root", "silence", "charm", "fear", "sleep", "blind", "wither", "pact", "ink"]
+const HOLDS := ["stun", "lift", "root", "silence", "charm", "fear", "sleep", "blind", "wither", "pact", "ink"]
 const GUARDS := ["shield", "counter", "aegis", "block", "ghost", "steady", "styx", "prophecy", "reborn"]
 static var _hues := {}
 
@@ -47,6 +47,53 @@ static func does(slot: String, a: Dictionary) -> String:
 	if a.get("fx", []).any(func(x): return x[0] in HOLDS) or a.has("lure") or a.has("pull") or a.has("suck") or a.has("gather"): return "hold"
 	if a.kind == "self" or a.kind == "friend": return "move" if gives.any(func(x): return x[0] == "haste") else "guard"
 	return "hurt"
+## The plainest thing an ability does, as a sign and a word. The lighter words come twice in a kit only when nothing else is true.
+const WORDS := {"return": "Go back", "fetch": "Fetch ally", "noheal": "No heal", "life": "Can't die", "power": "Power up", "lift": "Knock-up", "seek": "Homing", "strike": "Damage", "fear": "Scare"}
+const LIGHT := ["strike", "blast", "slow", "burn", "poison", "bleed", "seek", "volley", "speed", "chain", "reveal"]   # said twice only when there is nothing else to say
+const HARD := [["lift", "lift"], ["stun", "stun"], ["sleep", "sleep"], ["root", "root"], ["charm", "charm"], ["fear", "fear"], ["silence", "silence"], ["blind", "blind"], ["pact", "mark"], ["ink", "weaken"], ["wither", "noheal"], ["brittle", "crack"]]
+const SELF := [["prophecy", "life"], ["reborn", "life"], ["styx", "life"], ["hide", "vanish"], ["ghost", "dodge"], ["aegis", "reflect"], ["block", "reflect"], ["shield", "shield"]]
+static func senses(a: Dictionary) -> Array:   # everything true of it, the weightiest first
+	var l := []; var land: Dictionary = a.get("land", {}); var fx: Array = a.get("fx", []) + land.get("fx", []); var gives: Array = a.get("gift", []) + a.get("own", []) + a.get("gust", []) + land.get("gift", []); var after: Dictionary = a.get("after", {})
+	if a.get("wall", false): l.append("wall")
+	if a.has("riposte"): l.append("counter")
+	if a.has("undo"): l.append("rewind")
+	match a.kind:
+		"dash": l.append("dash")
+		"leap", "join": l.append("leap")
+		"blink": l.append("blink")
+		"seed": l.append("return")
+		"swap", "stead": l.append("swap")
+		"fetch": l.append("fetch")
+	if a.has("spit") and not a.get("follow", false): l.append("turret")
+	if a.get("trap", false): l.append("trap")
+	if a.has("lure") or a.has("pull") or a.has("suck") or a.has("gather") or a.has("flow") or land.has("pull"): l.append("pull")
+	for x in HARD: if fx.any(func(y): return y[0] == x[0]): l.append(x[1])
+	if a.get("push", 0.0) >= 2.5: l.append("push")
+	if a.get("heal", 0.0) >= 10.0 or (a.get("heal", 0.0) > 0.0 and (a.get("dmg", 0.0) <= a.heal or a.has("every"))): l.append("heal")
+	for x in SELF: if gives.any(func(y): return y[0] == x[0]): l.append(x[1])
+	if gives.any(func(y): return y[0] in ["fury", "hunt", "ambush"]): l.append("power")
+	if gives.any(func(y): return y[0] == "watch"): l.append("reveal")
+	if a.has("hurry") or a.has("rewind") or a.get("refresh", false): l.append("rewind")
+	if gives.any(func(y): return y[0] in ["haste", "glide"]): l.append("speed")
+	if gives.any(func(y): return y[0] == "regen") or a.get("drain", 0.0) >= 8.0 or after.get("heal", 0.0) > 0.0: l.append("heal")
+	if a.kind == "shot" and a.get("pull", 0.0) >= 8.0: l.push_front("hook")
+	if a.kind == "chain": l.append("chain")
+	if a.has("homing"): l.append("seek")
+	for x in [["slow", "slow"], ["burn", "burn"], ["venom", "poison"], ["bleed", "bleed"]]: if fx.any(func(y): return y[0] == x[0]): l.append(x[1])
+	if a.get("count", 1) > 2 or a.has("stream") and a.kind == "shot": l.append("volley")
+	if a.kind in ["lob", "zone", "nova", "harvest"]: l.append("blast")
+	l.append("strike"); return l
+static var _senses := {}
+static func sense(hero: String, slot: String) -> String:
+	if not _senses.has(hero):
+		var d: Dictionary = Heroes.DATA[hero]; var used := []; var out := {}
+		for s in ["space", "q", "m2", "e", "r", "ex1", "ex2", "m1", "f"]:
+			var l := senses(d[s]); var free := l.filter(func(x): return not x in used); out[s] = l[0] if not l[0] in LIGHT or not free else free[0]
+			out["big_" + s] = out[s] in used and out[s] in ["heal", "stun", "root", "pull", "push", "shield", "dash", "leap", "blink"] and d[s].has("cost"); used.append(out[s])
+		_senses[hero] = out
+	return _senses[hero][slot]
+static func says(hero: String, slot: String) -> String: var n := sense(hero, slot); return "Big " + n if _senses[hero]["big_" + slot] else WORDS.get(n, n.capitalize())
+
 static func how(slot: String, a: Dictionary) -> String:
 	if slot == "f": return "rays"
 	if a.get("wall", false): return "wall"
@@ -86,6 +133,7 @@ static func _cuts(kind: String) -> Array:   # the shape behind a sign, kept insi
 	var l := []
 	match kind:
 		"tile": l = [tile_]
+		"foot": l = [[Vector2(-1, 0.48), Vector2(1, 0.48), Vector2(1, 1), Vector2(-1, 1)]]
 		"rays": for k in 8: l.append([Vector2.ZERO, Vector2.from_angle(TAU * k / 8.0) * 1.6, Vector2.from_angle(TAU * k / 8.0 + 0.4) * 1.6])
 		"slash": l = [[Vector2(-1, 0.25), Vector2(0.25, -1), Vector2(1, -1), Vector2(1, -0.25), Vector2(-0.25, 1), Vector2(-1, 1)]]
 		"point": l = [[Vector2(0, -1), Vector2(0.94, -0.05), Vector2(0.5, -0.05), Vector2(0.5, 1), Vector2(-0.5, 1), Vector2(-0.5, -0.05), Vector2(-0.94, -0.05)]]
@@ -104,7 +152,10 @@ static func tile(ci: CanvasItem, hero: String, slot: String, at: Vector2, r: flo
 	_fill(ci, "tile", at, r, Color(c.darkened(0.32 if shape == "rays" else 0.55), a))
 	if shape == "ground": ci.draw_circle(at, r * 0.94, Color(c, a), true, -1.0, true); ci.draw_circle(at, r * 0.74, Color(c.darkened(0.3), a), true, -1.0, true)
 	else: _fill(ci, shape, at, r, Color(c, a))
-	var t := Art.tex("icons", hero + "_" + slot); var k := r * 0.7; var n := hero + "_" + slot
+	var t := Art.tex("icons", hero + "_" + slot); var k := r * 0.7; var n := hero + "_" + slot; var band := r > 24.0 and slot != "m1"
+	if slot != "m1" and slot != "f": n = "do_" + sense(hero, slot)   # the main attack and the ultimate keep the champion's own picture
+	if band:   # the word along the foot of the tile
+		_fill(ci, "foot", at, r, Color(0.05, 0.05, 0.09, 0.86 * a)); word(ci, at + Vector2(0, r * 0.86), says(hero, slot), roundi(r * 0.36), Color(1, 0.96, 0.84, a) if on else Color(0.62, 0.62, 0.66, a)); at.y -= r * 0.2; k = r * 0.6
 	if t: ci.draw_texture_rect(t, Rect2(at - Vector2(k, k), Vector2(k, k) * 2), false, Color(1, 1, 1, a) if on else Color(0.6, 0.6, 0.6, a)); return
 	var e := maxf(1.0, r * 0.075)
 	for v in [Vector2(e, 0), Vector2(-e, 0), Vector2(0, e), Vector2(0, -e), Vector2(e, e), Vector2(0, e * 2.0)]: glyph(ci, n, at + v, k, Color(0.05, 0.04, 0.09, a))

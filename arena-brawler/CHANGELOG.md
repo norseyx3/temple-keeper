@@ -1,5 +1,16 @@
 # Hubris changelog
 
+## v0.114.0 (2026-12-27 09:26 UTC): Plain words, counters and a hook
+- Every ability and every bio is rewritten to say plainly what happens. The numbers sit on their own line above it.
+- Hades has a new kit. Right click throws a hook on a chain that drags the first enemy it hits all the way to you. Space is a leap that knocks everyone at the landing into the air, and 2 is a longer, wider version of it. Q counters for one second and then stays a shield for three.
+- Persephone and Hades have new models and are a little better at everything. They walk faster near each other.
+- Counters for most melee champions and many others: 27 champions now have one. Hit someone in the orange bubble and you pay for it.
+- C cancels a cast, also one that is still waiting its turn. You can change the key in Options.
+- Ability icons show what the ability does (heal, stun, pull, counter and so on) with the word underneath. Main attacks and ultimates keep their own picture.
+- The scoreboard, the victory screen and the match history show damage taken.
+- Everything that pulls is now on a visible line: chains, cords, silk. Shield and counter bubbles are bigger and stronger.
+- Ra has 5% less health and does 5% less damage.
+
 ## v0.113.0 (2026-12-27 00:18 UTC): Online
 - Online play through Epic is switched on. Casual looks for players anywhere, and With friends has "Host online" with a room code of five letters. Nobody opens a port, and nobody sees anybody's address.
 - The two people have to sit at two computers: Epic counts two copies on one computer as the same player.

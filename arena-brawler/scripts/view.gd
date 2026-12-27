@@ -3,7 +3,7 @@ extends Node3D
 ## Shows a Sim: champions, shots, marks on the ground, the camera. It reads the match and never changes it.
 const KIN := Color(0.3, 0.66, 1.0)      # the same colours as the hero shooter
 const MINE := Color(0.42, 1.0, 0.55)   # you: the same green as your own health
-const FOES := [["Red foes", Color(1.0, 0.24, 0.18)], ["Yellow foes", Color(1.0, 0.85, 0.15)], ["Magenta foes", Color(1.0, 0.25, 0.85)]]
+const FOES := [["Red enemies", Color(1.0, 0.24, 0.18)], ["Yellow enemies", Color(1.0, 0.85, 0.15)], ["Magenta enemies", Color(1.0, 0.25, 0.85)]]
 static var FOE: Color:
 	get: return FOES[Settings.foes][1]
 var sim: Sim
@@ -144,11 +144,24 @@ func _process(dt: float) -> void:
 	(orb_mark.material_override as ShaderMaterial).set_shader_parameter("prog", 1.0 if sim.orb.hp > 0.0 else clampf(1.0 - sim.orb.t / 20.0, 0.0, 1.0)); orb_mark.visible = sim.state == Sim.FIGHT
 	flood.visible = sim.clock > sim.close_at - 0.1 and sim.state in [Sim.FIGHT, Sim.OVER]; (flood.material_override as ShaderMaterial).set_shader_parameter("r", sim.ring)
 
+var lines := {}                  # shot id -> Leash
+func _lines(dt: float) -> void:
+	for id in lines.keys():
+		var o: Leash = lines[id]; var who := men[o.by]; var hand := who.chest() + who.facing() * 0.55
+		if shots.has(id) and sim.shots.any(func(s): return s.id == id): o.tip = (shots[id] as Node3D).position; o.lay(hand); o.visible = o.visible and (shots[id].visible or sees(who.b)); continue
+		if o.held < 0 and o.loose == 0.0:   # it has just struck: whoever is being dragged from here is on it
+			for b in sim.bodies: if b.id != o.by and b.has("shove") and v3(b.pos, 0.95).distance_to(o.tip) < 2.2: o.held = b.id
+		if o.held >= 0 and sim.bodies[o.held].has("shove") and men[o.held].visible: o.tip = men[o.held].chest(); o.lay(hand); continue
+		o.held = -2 if o.held >= 0 else o.held; o.loose += dt; o.tip = o.tip.lerp(hand, 1.0 - exp(-dt * 22.0)); o.lay(hand)
+		if o.loose > 0.2 or not who.visible: o.queue_free(); lines.erase(id)
+
 func _shots(k: float, dt: float) -> void:
+	_lines(dt)
 	for s in sim.shots:
 		var n: Node3D = shots.get(s.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look)); n.set_meta("look", s.look); n.set_meta("born", Time.get_ticks_msec()); n.set_meta("way", s.dir)
+			if Leash.OF.has(s.look): lines[s.id] = Leash.make(s.look, s.by, v3(s.pos, 0.95)); add_child(lines[s.id])
 			if sim.bodies.any(func(o): return o.alive and o.team == s.team and o.pos.distance_to(s.pos) < 1.8) and (me < 0 or kin(s.team) or lit(s.pos, 0.4)): Fx.pop(self, v3(s.pos, 0.95), Fx.tint(s.look), 0.9)   # it leaves the hand with a flash
 		var age := (Time.get_ticks_msec() - int(n.get_meta("born"))) / 1000.0; n.scale = Vector3.ONE * minf(1.0, 0.35 + age * 8.0); n.set_meta("way", s.dir)   # and grows out of it
 		if n.get_meta("team", -1) != s.team:   # new, or thrown back at them
@@ -315,6 +328,7 @@ func hear(events: Array) -> void:
 				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
 				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])
 				elif e[3] > 0.0: men[e[1]].model.act(e[2], a, e[3])
+			"cancel": if hud and e[1] == me: Sfx.ui("tick", -4, 0.7); hud.number(e[1], 0.0, "cancel", e[1])
 			"loose":
 				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
 				if b.cast_time(e[2]) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0)
@@ -323,6 +337,7 @@ func hear(events: Array) -> void:
 					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
 					shake = maxf(shake, 0.6); arena.cheer = 1.2; if sees(b): Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
 					if hud: hud.call_out(b, a.name)
+				if a.has("riposte") and a.kind == "self" and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":

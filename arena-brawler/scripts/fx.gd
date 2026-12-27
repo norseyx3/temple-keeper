@@ -317,7 +317,9 @@ static func shot(look: String) -> Node3D:
 			if look == "sun": n.scale = Vector3.ONE * 1.5
 			var s := Node3D.new(); s.add_child(n); n = s
 		"chisel": n.add_child(block(Vector3(0.09, 0.05, 0.5), Color(0.2, 0.2, 0.28))); n.add_child(block(Vector3(0.05, 0.06, 0.3), c, Vector3(0, 0, -0.25), true))
-		"chain": for i in 6: var q := hoop(0.12, 0.07, c, Vector3(0, 0, i * 0.23)); q.rotation.z = PI / 2 * (i % 2); q.scale.z = 1.35; n.add_child(q)
+		"chain":   # a gold grapple, open, with the dead's light at its heart; the chain itself is a Leash
+			n.add_child(limb([[0, 0, 0.45, 0.13, 0.13], [0, 0, -0.1, 0.17, 0.17]], Color(0.42, 0.36, 0.62))); n.add_child(ball(Vector3(0.34, 0.34, 0.34), Color(0.24, 0.85, 0.78), Vector3(0, 0, -0.16), true))
+			for i in 3: var q := limb([[0, 0.08, 0.02, 0.17, 0.17], [0, 0.44, -0.12, 0.16, 0.16], [0, 0.52, -0.46, 0.12, 0.12], [0, 0.3, -0.72, 0.03, 0.03]], Color(0.95, 0.72, 0.26)); q.rotation.z = TAU * i / 3.0; n.add_child(q)
 		"monkey":
 			n.add_child(block(Vector3(0.36, 0.34, 0.36), c, Vector3.ZERO, true)); n.add_child(block(Vector3(0.24, 0.2, 0.12), c.lightened(0.5), Vector3(0, -0.03, -0.2), true)); n.add_child(block(Vector3(0.08, 0.08, 0.6), c, Vector3(0, 0.12, 0.42), true))
 			for s in [-1, 1]: n.add_child(block(Vector3(0.12, 0.14, 0.06), c.lightened(0.3), Vector3(0.23 * s, 0.05, 0), true))

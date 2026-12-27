@@ -2,8 +2,8 @@ class_name Body
 extends RefCounted
 ## One champion in the arena: numbers only. Fighter (fighter.gd) is what you see.
 const SLOTS := ["m1", "m2", "space", "q", "e", "r", "ex1", "ex2", "f"]
-const HARD := ["stun", "sleep", "charm", "lure", "fear"]        # you lose control
-const BAD := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "bleed", "brittle", "pact", "blind"]
+const HARD := ["stun", "lift", "sleep", "charm", "lure", "fear"]        # you lose control
+const BAD := ["stun", "lift", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "bleed", "brittle", "pact", "blind"]
 var id := 0
 var team := 0
 var hero := ""
@@ -33,6 +33,7 @@ var rest := 0.0
 var move := {}                  # a leap or dash under way
 var stream := {}                # an ability that keeps going
 var st := {}                    # status -> {t, p, by, all}
+var let_go := 0                 # buttons that were down when a cast was taken back: they count again once released
 var trace := []                  # [place, health, how much can be mended], ten a second, for whoever can go back
 var seed_at := Vector2.INF
 var combo := 0                  # which blow of the chain comes next
@@ -81,7 +82,7 @@ func aim_dir() -> Vector2:
 	var v: Vector2 = cmd.aim - pos
 	return v.normalized() if v.length() > 0.05 else face
 func speed() -> float:
-	if st.has("root") or st.has("stun") or st.has("sleep"): return 0.0
+	if st.has("root") or st.has("stun") or st.has("lift") or st.has("sleep"): return 0.0
 	var s: float = d.speed * speed_mul * (1.0 + amount("haste")) * (1.0 - (0.0 if st.has("steady") else amount("slow")))
 	if st.has("fury"): s *= 1.25
 	if st.has("pair"): s *= 1.1

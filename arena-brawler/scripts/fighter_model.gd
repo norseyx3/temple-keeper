@@ -45,7 +45,7 @@ var bump := Spring.new(3, 210.0, 0.42)   # struck forward or back, struck sidewa
 static func _ease() -> Curve:
 	var c := Curve.new(); c.add_point(Vector2(0, 0), 0, 0); c.add_point(Vector2(1, 1), 0, 0); return c
 const TINTS := {"ghost": Color(0.8, 0.9, 1.0), "stone": Color(0.55, 0.55, 0.52), "sleep": Color(0.6, 0.5, 0.9), "charm": Color(1, 0.5, 0.8), "slow": Color(0.5, 0.8, 0.95),
-	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lure": Color(1, 0.85, 0.3), "ink": Color(0.5, 0.48, 0.74), "brittle": Color(1, 0.55, 0.2), "pact": Color(0.95, 0.25, 0.3), "blind": Color(0.52, 0.54, 0.7), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
+	"fury": Color(1, 0.4, 0.25), "invuln": Color(0.6, 0.8, 1), "immortal": Color(1, 0.95, 0.6), "stun": Color(0.9, 0.9, 0.5), "lift": Color(0.85, 0.95, 1.0), "lure": Color(1, 0.85, 0.3), "ink": Color(0.5, 0.48, 0.74), "brittle": Color(1, 0.55, 0.2), "pact": Color(0.95, 0.25, 0.3), "blind": Color(0.52, 0.54, 0.7), "rot": Color(0.6, 0.75, 0.35), "root": Color(0.55, 0.75, 0.4)}
 const FAINT := {"fury": 0.2, "invuln": 0.3, "immortal": 0.35, "pact": 0.3, "brittle": 0.4}   # these have a sign of their own round the body, and a champion painted red looks like a foe
 const RIM := "shader_type spatial;
 render_mode unshaded, skip_vertex_transform, cull_front, shadows_disabled;
@@ -367,7 +367,7 @@ func _process(dt: float) -> void:
 ## Whoever is not master of themselves looks it: each kind of trouble has a bearing of its own, laid over whatever the clips do.
 func _plight(dt: float, f: Fighter) -> void:
 	plight_t += dt; var t := plight_t
-	for n in ["stun", "fear", "charm", "lure", "blind", "root", "slow"]:
+	for n in ["stun", "lift", "fear", "charm", "lure", "blind", "root", "slow"]:
 		var on := f.has(n); if not on and not plight.has(n): continue
 		var k := lerpf(plight.get(n, 0.0), 1.0 if on else 0.0, 1.0 - exp(-dt * (16.0 if on else 9.0)))
 		if k < 0.02 and not on: plight.erase(n); continue
@@ -376,6 +376,8 @@ func _plight(dt: float, f: Fighter) -> void:
 			"stun":    # knees gone, arms hanging, the head goes round
 				_turn(chest, Vector3(-0.28 + 0.12 * sin(t * 4.2), 0, 0.2 * cos(t * 4.2)) * k); _turn(head, Vector3(-0.32 + 0.25 * sin(t * 4.2 - 0.7), 0, 0.42 * cos(t * 4.2 - 0.7)) * k)
 				_hold(arm_l, 14 + 14 * sin(t * 4.2 - 1.2), k * 0.6); _hold(arm_r, 14 + 14 * cos(t * 4.2 - 1.2), k * 0.6)
+			"lift":    # on their back in the air, arms and legs left behind
+				_turn(chest, Vector3(0.75, 0.3 * sin(t * 3.0), 0.2) * k); _turn(head, Vector3(0.4, 0, 0.2 * sin(t * 6.0)) * k); _hold(arm_l, 128 + 16 * sin(t * 13.0), k); _hold(arm_r, 112 + 16 * cos(t * 11.0), k)
 			"fear":    # shoulders up, hands before the face, shaking, a look over the shoulder
 				var shake := sin(t * 47.0) * 0.07; _turn(chest, Vector3(-0.3, shake, shake) * k); _turn(head, Vector3(0.15, 0.7 * sin(t * 5.0), 0) * k)
 				_hold(arm_l, 128 + 14 * sin(t * 39.0), k); _hold(arm_r, 128 + 14 * cos(t * 41.0), k)
