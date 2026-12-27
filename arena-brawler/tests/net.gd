@@ -8,6 +8,7 @@ var secs := 0.0
 var worst := 0.0; var sum := 0.0; var n := 0; var big := 0
 var saw := false; var began := false; var ended := 0; var boons := 0; var pics := 0; var late := 0.0
 func _ready() -> void:
+	Epic.file = ""   # never the real service: the stand-in puts its own here
 	main = get_parent(); net = main.net; a = OS.get_environment("HUBRIS_NET").split(":"); Sfx.off = true; Settings.relay = OS.get_environment("HUBRIS_RELAY")
 	Settings.name = a[0] + (a[1] if a[0] != "host" else ""); Settings.hero = "raijin" if a[0] == "host" else a[1]; Settings.runes = [1, 1, 2] if a[0] == "guest" else [2, 0, 1]
 	net.said.connect(func(t): print(Settings.name, " told: ", t)); net.left.connect(func(t): print(Settings.name, " left: ", t))

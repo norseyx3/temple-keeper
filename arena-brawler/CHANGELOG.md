@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.113.0 (2026-12-27 00:18 UTC): Online
+- Online play through Epic is switched on. Casual looks for players anywhere, and With friends has "Host online" with a room code of five letters. Nobody opens a port, and nobody sees anybody's address.
+- The two people have to sit at two computers: Epic counts two copies on one computer as the same player.
+
 ## v0.112.0 (2026-12-26 22:50 UTC): Finding a match
 - Play now opens a page with four ways to play: Casual, Ranked (closed for now), Against bots, With friends.
 - Casual is a queue, three against three. It finds whoever is waiting. Once two people are there it waits up to 25 seconds more, then bots take the empty places. Alone, you can start with bots at once. Until Epic's ids are in, it finds players on your own network, and other copies on the same computer.

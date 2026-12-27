@@ -2,7 +2,7 @@ extends Node
 ## Pictures for checking by eye. HUBRIS_TEST=shots HUBRIS_SHOT="title;select:thoth;fight:raijin:12;boons:raijin;end" HUBRIS_OUT=/tmp/shots
 var main: Node
 func _ready() -> void:
-	main = get_parent(); Sfx.off = true; await wait(3)
+	Epic.file = ""; main = get_parent(); Sfx.off = true; await wait(3)
 	var out := OS.get_environment("HUBRIS_OUT") if OS.has_environment("HUBRIS_OUT") else "/tmp/shots"; DirAccess.make_dir_recursive_absolute(out); var i := 0
 	for job in OS.get_environment("HUBRIS_SHOT").split(";"):
 		var a := job.split(":")
