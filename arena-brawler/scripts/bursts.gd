@@ -27,6 +27,9 @@ static func way(a: Dictionary) -> int:   # by what it does to whoever is in it, 
 	if "slow" in does: return 4
 	return 0 if a.get("dmg", 0.0) > 0.0 else 9
 
+static func tint(hero: String) -> Color:   # the light it gives
+	var c: Color = OF[hero][1] if OF.has(hero) else (Gifts.OF[hero][3] if Gifts.OF.has(hero) else Heroes.DATA[hero].color)
+	c.v = maxf(c.v, 0.9); return c
 static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := false) -> void:
 	if Fx.off: return
 	var g: Array = Gifts.OF.get(hero, []); var o: Array = OF.get(hero, [g[0], g[3], g[4]] if g else ["rock", Color("b0a890"), Color("e8e0c8")]); var how: String = WAYS[clampi(w, 0, 10)]

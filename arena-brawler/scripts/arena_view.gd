@@ -371,10 +371,18 @@ static func tier(from: float, to: float, cuts: int, y: float, a: float, b: float
 	st.generate_normals(); return st.commit()
 
 func _process(dt: float) -> void:
+	_dim(dt)
 	cheer = maxf(0.0, cheer - dt * 0.5)
 	if crowd: (crowd.material_override as ShaderMaterial).set_shader_parameter("cheer", minf(1.0, cheer))
 
+var sun_: DirectionalLight3D; var air: Environment; var dusk_t := 0.0
+func dusk() -> void: if Settings.fine: dusk_t = 1.0   # an ultimate goes off: for a moment the daylight steps back, and what burns stands out
+func _dim(dt: float) -> void:
+	if dusk_t <= 0.0: return
+	dusk_t = maxf(0.0, dusk_t - dt / 1.1); var k := 1.0 - 0.38 * smoothstep(0.0, 0.55, dusk_t) * smoothstep(1.0, 0.9, dusk_t)
+	sun_.light_energy = th.power * k; air.ambient_light_energy = 0.62 * lerpf(1.0, k, 0.8)
 func _light() -> void:
 	var l := DirectionalLight3D.new(); l.rotation = Vector3(-1.0, -0.55, 0); l.light_color = th.sun; l.light_energy = th.power; l.shadow_enabled = true; l.shadow_blur = 1.6; l.shadow_opacity = 0.8; l.directional_shadow_max_distance = 44.0; l.shadow_normal_bias = 4.0; l.shadow_bias = 0.06; l.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; add_child(l)
 	var w := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = th.sky; e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = th.amb; e.ambient_light_energy = 0.62
+	sun_ = l; air = e
 	w.environment = e; add_child(w)

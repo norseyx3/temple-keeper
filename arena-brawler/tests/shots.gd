@@ -10,6 +10,7 @@ func _ready() -> void:
 		match a[0]:
 			"cover": seed(int(a[1])); main.title(); await run(float(a[2])); main.page.visible = false; await run(0.1)   # the picture behind the browser page
 			"title": main.title(); await run(4.0)
+			"codex": Codex.last = a[1] if a.size() > 1 else "hyacinthus"; main.backdrop(); Codex.open(main, main.title); await wait(40)
 			"select":   # select:hero[:secs[:words]] : the words typed into the search box
 				main.leave(); main.pick = a[1]; main.select()
 				if a.size() > 3: var f: Finder = main.page.find_children("*", "HBoxContainer", true, false).filter(func(n): return n is Finder)[0]; f.box.text = a[3]; f.sift()

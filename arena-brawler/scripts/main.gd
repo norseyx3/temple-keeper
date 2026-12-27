@@ -85,7 +85,7 @@ func title() -> void:
 	else: v.add_child(Look.label("Hubris", 104, Look.GOLD, Look.title_font))
 	v.add_child(Look.label("Arena fights between gods who should know better", 21, Look.CREAM)); var gap := Control.new(); gap.custom_minimum_size.y = 26; v.add_child(gap)
 	var b := Look.chief(Look.button("Play", online.play, 30, 340)); v.add_child(b); first_focus(b)
-	for x in [["Practice", func(): go(pick, true)], ["Profile", func(): ProfilePage.open(self, title)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]].filter(func(q): return not (Web.here() and q[0] in ["Your art", "Quit"])): v.add_child(Look.button(x[0], x[1], 24, 340))
+	for x in [["Practice", func(): go(pick, true)], ["Codex", func(): Codex.open(self, title)], ["Profile", func(): ProfilePage.open(self, title)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]].filter(func(q): return not (Web.here() and q[0] in ["Your art", "Quit"])): v.add_child(Look.button(x[0], x[1], 24, 340))
 	var l := Look.label("v" + VERSION, 16, Look.DIM); l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); l.position = Vector2(80, -44); c.add_child(l); show_page(c)
 
 func backdrop() -> void:   # bots fight behind the menu

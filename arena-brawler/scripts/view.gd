@@ -161,7 +161,7 @@ func _shots(k: float, dt: float) -> void:
 	for s in sim.shots:
 		var n: Node3D = shots.get(s.id)
 		if n == null:
-			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look)); n.set_meta("look", s.look); n.set_meta("born", Time.get_ticks_msec()); n.set_meta("way", s.dir)
+			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look)); n.set_meta("look", s.look); n.set_meta("born", Time.get_ticks_msec()); n.set_meta("way", s.dir); n.set_meta("from", s.was)
 			if Leash.OF.has(s.look): lines[s.id] = Leash.make(s.look, s.by, v3(s.pos, 0.95)); add_child(lines[s.id])
 			if sim.bodies.any(func(o): return o.alive and o.team == s.team and o.pos.distance_to(s.pos) < 1.8) and (me < 0 or kin(s.team) or lit(s.pos, 0.4)): Fx.pop(self, v3(s.pos, 0.95), Fx.tint(s.look), 0.9)   # it leaves the hand with a flash
 		var age := (Time.get_ticks_msec() - int(n.get_meta("born"))) / 1000.0; n.scale = Vector3.ONE * minf(1.0, 0.35 + age * 8.0); n.set_meta("way", s.dir)   # and grows out of it
@@ -169,7 +169,9 @@ func _shots(k: float, dt: float) -> void:
 			for x in n.get_children(): if x != n.get_child(0): x.queue_free()
 			var c := team_col(s.team); n.set_meta("team", s.team); Fx.outline(n.get_child(0), c); n.add_child(Fx.streak(c, maxf(s.rad, 0.24), 1.7 if kin(s.team) else 2.4))
 			var g := Fx.disc(maxf(s.rad, 0.25) + 0.14, Color(c, 0.6 if kin(s.team) else 1.0)); g.position.y = -0.88; n.add_child(g)
+			if not Leash.OF.has(s.look) and s.rad < 1.0: var tail := Node3D.new(); tail.name = "Tail"; n.add_child(tail); tail.add_child(Fx.comet(Fx.tint(s.look), clampf(s.rad * 0.85, 0.2, 0.62), clampf(1.9 + s.rad * 2.8, 2.3, 4.0)))
 		var p: Vector2 = s.was.lerp(s.pos, k); n.position = v3(p, 0.95)
+		if n.has_node("Tail"): n.get_node("Tail").scale.z = clampf(p.distance_to(n.get_meta("from")) / 3.0, 0.05, 1.0)   # no longer than the way it has come
 		n.visible = me < 0 or kin(s.team) or lit(p, 0.4)
 		var yaw := Fighter.yaw_of(s.dir)
 		if s.look in ["discus", "sun", "ring", "moon", "hammer", "coin"]: (n.get_child(0) as Node3D).rotation.y += dt * 20.0
@@ -335,10 +337,11 @@ func hear(events: Array) -> void:
 				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
 				if b.cast_time(e[2]) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0)
 				if e[2] == "f":
-					Spectacle.use(self, men[e[1]], men)
+					Spectacle.use(self, men[e[1]], men); if sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 9.0, 4.0, 1.3, men[e[1]], 0.12); arena.dusk()
 					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
 					shake = maxf(shake, 0.6); arena.cheer = 1.2; if sees(b): Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
 					if hud: hud.call_out(b, a.name)
+				elif a.has("cost") and sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 5.0, 2.2, 0.5, men[e[1]])
 				if a.has("riposte") and a.kind == "self" and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
@@ -348,8 +351,8 @@ func hear(events: Array) -> void:
 				if Bursts.SWEEPS.has(own): Bursts.sweep(self, at, own, y, e[2], e[3])
 				elif e[3] < 20.0: Fx.thrust(f.hilt, Vector3.ZERO, 0.0, e[2], team_col(f.b.team))
 				else:
-					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)
-					Fx.arc(f.hilt, Vector3.ZERO, 0.0, e[2] + 0.2, e[3], c, 0.34 if e[4] else 0.27, Chains.WAY.get(blow, 1))
+					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Fx.vivid(Bursts.tint(f.b.hero)).lerp(Color.WHITE, 0.15)
+					Fx.arc(f.hilt, Vector3.ZERO, 0.0, e[2] + 0.2, e[3], c, 0.34 if e[4] else 0.27, Chains.WAY.get(blow, 1), team_col(f.b.team))
 					if blow in ["slam", "chop", "beat_both"]: Fx.ring(self, v3(f.b.pos + f.b.face * e[2] * 0.75, 0.1), 0.8, c)   # it comes down on the floor
 					if e[4] and e[1] == me: shake = maxf(shake, 0.22)
 			"hop": if shots.has(e[1]) and shots[e[1]].visible: Summon.bite(self, "troupe", shots[e[1]].position)
@@ -358,7 +361,7 @@ func hear(events: Array) -> void:
 				if shots.has(e[1]) and shots[e[1]].visible:
 					var n: Node3D = shots[e[1]]; var x: Node = n.get_child(0); var way: Vector2 = n.get_meta("way"); var look: String = n.get_meta("look")
 					if not x is Summon or not Summon.bite(self, x.kind, n.position):
-						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): Fx.spark(self, n.position, Fx.tint(look))
+						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): var c := Fx.vivid(Fx.tint(look)); Fx.burst(self, n.position, c, 9, 4.5, 0.11); Fx.pop(self, n.position, c, 1.9)
 						elif sim.map.solid(e[2] + way * 0.5, 0.1): Fx.pop(self, n.position + v3(way, 0.0) * 0.2, Fx.tint(look), 1.3); Fx.spark(self, n.position, Fx.tint(look)); _spent(n, -way * 0.9)   # it glances off the stone
 						else: _spent(n, way * 0.8)   # its strength is gone
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])
@@ -404,6 +407,7 @@ func hear(events: Array) -> void:
 func _hurt(e: Array) -> void:
 	if e[3] != "hit" or e[2] < 1.0: return
 	men[e[1]].model.flash(); var by: int = e[4] if e.size() > 4 else -1
+	if e[2] >= 16.0 and by >= 0 and by != e[1] and sees(sim.bodies[e[1]]): Shine.at(self, v3(sim.bodies[e[1]].pos), Bursts.tint(sim.bodies[by].hero), 2.6 + e[2] * 0.04, 1.6 + e[2] * 0.04, 0.24)
 	if e[2] >= 15.0 and by >= 0 and by != e[1]:   # a heavy one: both stand still for the blink in which it lands
 		var secs := clampf(e[2] / 400.0, 0.04, 0.1); men[e[1]].model.hold(secs)
 		var a := v3(sim.bodies[by].pos); var b := v3(sim.bodies[e[1]].pos)
@@ -438,7 +442,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"beam" when x.size() > 3 and x[3] > 0.0:   # the whole sun in one line: gold, edged in its side's colour
 			Fx.ray(self, v3(x[0], 0.9), at + Vector3.UP * 0.9, owned(x), Color(1, 0.8, 0.26), x[3] * 1.35, 0.34)
 		"beam": Fx.ray(self, v3(x[0], 1.0), at + Vector3.UP, owned(x), (x[1] as Color).lightened(0.15), 0.42, 0.32)
-		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
+		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1)); Shine.at(self, v3(x), Color(0.6, 0.8, 1.0), 5.0, 2.6, 0.3)
 		"stonefall", "siege", "greenchapel", "starfallen", "hawthorn", "glamour", "mantlefire", "gauntlet", "boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "" or n == "coils": Fx.drop(self, at, x[0], n, x[1])
@@ -458,6 +462,7 @@ func breathe(f: Fighter, reach: float, cone: float) -> void:   # each gust keeps
 	o.left = f.b.stream.gap + 0.1 if f.b.stream else 0.34
 
 func _burst(at: Vector3, x: Array) -> void:
+	Shine.at(self, at, Bursts.tint(sim.bodies[x[5]].hero) if x.size() > 6 else x[1], x[0] * 1.7 + 1.6, 2.4 + x[0] * 0.35, 0.42)
 	if x.size() > 6: Bursts.go(self, at, sim.bodies[x[5]].hero, x[6] % 100, x[0], x[6] >= 100)
 	var a := Form.of(x[3]) if x.size() > 3 else {}; var foe: bool = x.size() > 2 and not kin(x[2])
 	if a.get("shape", "") == "": Fx.ring(self, at, x[0], owned(x))

@@ -53,12 +53,13 @@ func _swarms(m: Node3D, all: Node) -> void:   # sparks and dust are drawn as one
 func _common(m: Node3D, at: Vector3) -> void:   # what anybody's fight is full of
 	var c := View.KIN
 	Fx.ring(m, at, 1.0, c); Fx.blot(m, at, 1.0, c, 9.0); Fx.arc(m, at, 0.0, 2.0, 90.0, c); Fx.gust(m, at, 2.0, c); Fx.beam(m, at, at + Vector3.RIGHT, c); Fx.ray(m, at, at + Vector3.RIGHT, c, c, 1.0, 9.0); Fx.zap(m, at, at + Vector3.RIGHT); Fx.quake(m, at, 1.0, c)
+	Shine.at(view, at, c, 9.0, 0.02, 1.0)   # whatever a lamp shines on is another paint
 	Fx.burst(m, at, c); Fx.puff(m, at, 1.0, c); Fx.pop(m, at, c, 1.0); Fx.petals(m, at, c); Fx.boom(m, at, 1.0, c); Fx.flame(m, at, 0.0, 2.0, 40.0)
 	for i in 4: m.add_child(Fx.cumulus(Vector3.ONE, c, at, i))
 	for i in 6: m.add_child(Fx.chip(Vector3.ONE, c, at, i))   # working out how a stone breaks takes a moment, too
 	var ball := Fx.ball(Vector3.ONE, c, at); var own := Fx.ball(Vector3.ONE, c, at); own.material_override = Fx.spirit(c)
-	var drop := Fx.ball(Vector3.ONE, c, at); drop.material_override = Fx.water(c, 0.5)
-	for n: Node3D in [ball, own, drop, Fx.tell(c), Fx.mark(1.0, c), Fx.disc(1.0, c), Fx.streak(c, 0.5, 1.0), Fx.pillar(), Fx.feet(1.0, c, true), Volume.dome(1.0, 1.0, c, true), Volume.curtain(Volume.wedge(1.0, 60.0), 1.0, c, true), Fx.block(Vector3.ONE, c, at), Fx.block(Vector3.ONE, c, at, true)]: m.add_child(n); n.position = at
+	var drop := Fx.ball(Vector3.ONE, c, at); drop.material_override = Fx.water(c, 0.5); var tail := Fx.comet(c, 0.4, 2.0)
+	for n: Node3D in [ball, own, drop, tail, Fx.tell(c), Fx.mark(1.0, c), Fx.disc(1.0, c), Fx.streak(c, 0.5, 1.0), Fx.pillar(), Fx.feet(1.0, c, true), Volume.dome(1.0, 1.0, c, true), Volume.curtain(Volume.wedge(1.0, 60.0), 1.0, c, true), Fx.block(Vector3.ONE, c, at), Fx.block(Vector3.ONE, c, at, true)]: m.add_child(n); n.position = at
 	for x: Material in [view.aim.material_override, view.flood.material_override, Fx.glow(c), Fx.glow(c, 0.5), Fx.gleam(c), Fx.plain(c), HitMark._paint()]:
 		var n := Fx.ball(Vector3.ONE, c, at); n.material_override = x; m.add_child(n)
 	var held := Node3D.new(); m.add_child(held); ball.reparent(held); Fx.outline(held, c)

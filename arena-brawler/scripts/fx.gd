@@ -488,6 +488,13 @@ static func outline(n: Node, c: Color) -> void:   # a thrown thing wears its sid
 static func streak(c: Color, r: float, long: float) -> MeshInstance3D:   # the ground it has just crossed
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r * 2.0, long); mi.mesh = q; mi.position = Vector3(0, -0.9, long * 0.5); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new(); m.shader = _shader("streak", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = UV; ALBEDO = col.rgb; ALPHA = (1.0 - q.y) * 0.7 * step(abs(q.x - 0.5), 0.5 - q.y * 0.4); }"); m.set_shader_parameter("col", c); mi.material_override = m; return mi
+const COMET := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform float long = 2.0; uniform float wide = 0.6;
+void fragment(){ float back = UV.y * long; float x = (UV.x - 0.5) * wide; float r = wide * 0.42; float along = clamp((back - r) / (long - r), 0.0, 1.0); float w = back < r ? sqrt(max(0.0, r * r - (r - back) * (r - back))) : r * pow(1.0 - along, 0.8);
+ w *= 1.0 + 0.16 * along * sin(back * 7.0 + TIME * 30.0); float d = abs(x) / max(w, 0.001); float lick = step(0.35 + 0.65 * along, fract(back * 1.3 + TIME * 5.0 + d * 0.6)); vec3 c = mix(col.rgb, col.rgb * 0.62, step(0.72, d)); c = mix(c, vec3(1.0, 1.0, 0.95), step(d, 0.3 * (1.0 - along * 1.6)) * 0.85); ALBEDO = mix(c, vec3(1.0), 0.2 * lick * step(d, 0.72)); ALPHA = step(d, 1.0) * (1.0 - smoothstep(0.6, 1.0, along)) * 0.92; }"
+static func comet(c: Color, r: float, long: float) -> MeshInstance3D:   # what flies drags its own light behind it, through the air
+	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); var wide := r * 2.6; q.size = Vector2(wide, long); mi.mesh = q; mi.position = Vector3(0, -0.12, long * 0.5 - wide * 0.4); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new(); m.shader = _shader("comet", COMET); m.set_shader_parameter("col", vivid(c)); m.set_shader_parameter("long", long); m.set_shader_parameter("wide", wide); mi.material_override = m; return mi
+static func vivid(c: Color) -> Color: return Color.from_hsv(c.h, clampf(c.s * 1.35, 0.0, 1.0) if c.s > 0.08 else c.s, maxf(c.v, 0.92), c.a)   # pale and dark paints alike, as light
 static func disc(r: float, c: Color, _team := 0) -> Node3D:
 	if off: return Node3D.new()
 	var m := ShaderMaterial.new(); m.shader = _shader("disc", DISC); m.set_shader_parameter("col", c); m.set_shader_parameter("px", clampf(r * 12.0, 16.0, 96.0))
@@ -707,18 +714,28 @@ static func ray(m: Node3D, a: Vector3, b: Vector3, side: Color, own: Color, w: f
 	n.create_tween().tween_method(func(x): mm.set_shader_parameter("t", x), 0.0, 1.0, secs); _fade(n, secs)
 static func _thin(n: Node3D, secs: float) -> void:   # it stays, and then closes to a thread
 	var tw := n.create_tween(); tw.tween_interval(secs * 0.5); tw.tween_property(n, "scale", n.scale * (Vector3(0.02, 1, 0.02) if n.scale.y > n.scale.x * 1.01 else Vector3.ONE * 0.02), secs * 0.7).set_ease(Tween.EASE_IN); tw.tween_callback(n.queue_free)
-static func zap(m: Node3D, a: Vector3, b: Vector3) -> void:   # a bolt: joints close up, a thinner fork or two leave it on the way
+static func zap(m: Node3D, a: Vector3, b: Vector3, c := Color(0.45, 0.72, 1.0)) -> void:   # a bolt: white hot, with its colour round it, a thinner fork or two leave it on the way
 	if off: return
 	if a.y > TOP and b.y < TOP: a = a.lerp(b, (a.y - TOP) / (a.y - b.y))
-	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2)); var fork := randi_range(1, n - 1)
+	var p := a; var n := maxi(3, int(a.distance_to(b) / 1.2)); var fork := randi_range(1, n - 1); var pale := c.lerp(Color.WHITE, 0.7)
 	for i in range(1, n + 1):
 		var q := a.lerp(b, float(i) / n)
-		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.35
-		var w := lerpf(0.17, 0.09, float(i) / n); beam(m, p, q, Color(0.8, 0.93, 1), w, 0.2)
-		if i < n: var k := ball(Vector3.ONE * w, Color(0.8, 0.93, 1), Vector3.ZERO, true); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(k); k.global_position = q; k.reset_physics_interpolation(); _thin(k, 0.2)
-		if i == fork or i == fork + 2: var way := (q - p).normalized().rotated(Vector3.UP, 1.1 if i == fork else -1.0) + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5)); beam(m, p, p + way * 0.7, Color(0.7, 0.86, 1), 0.06, 0.16); beam(m, p + way * 0.7, p + way * 1.0 + Vector3(randf_range(-0.4, 0.4), -0.4, randf_range(-0.4, 0.4)), Color(0.7, 0.86, 1), 0.04, 0.16)
+		if i < n: q += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.45
+		var w := lerpf(0.24, 0.16, float(i) / n); beam(m, p, q, pale, w, 0.24); _halo(m, p, q, c, w * 3.6)
+		if i < n: var k := ball(Vector3.ONE * w, pale, Vector3.ZERO, true); k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(k); k.global_position = q; k.reset_physics_interpolation(); _thin(k, 0.24)
+		if i == fork or i == fork + 2:
+			var way := (q - p).normalized().rotated(Vector3.UP, 1.1 if i == fork else -1.0) + Vector3(randf_range(-0.5, 0.5), 0, randf_range(-0.5, 0.5)); var e := p + way * 0.8 + Vector3(randf_range(-0.6, 0.6), randf_range(-0.4, 0.2), randf_range(-0.6, 0.6)) + way * 0.5
+			beam(m, p, p + way * 0.8, pale, 0.1, 0.18); beam(m, p + way * 0.8, e, pale, 0.06, 0.18); _halo(m, p, e, c, 0.3)
 		p = q
-	spark(m, b, Color(0.75, 0.9, 1))
+	burst(m, b, c.lerp(Color.WHITE, 0.4), 10, 5.0, 0.11); pop(m, b, c, 1.5)
+const HALO_ := "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform float power = 1.0; void fragment(){ float d = abs(UV.x - 0.5) * 2.0; ALBEDO = col.rgb * power * pow(1.0 - d, 2.0) * smoothstep(0.0, 0.08, UV.y) * smoothstep(1.0, 0.92, UV.y); }"
+static func _halo(m: Node3D, a: Vector3, b: Vector3, c: Color, w: float) -> void:   # the air shining round it, turned to the camera
+	var way := b - a; if way.length() < 0.1: return
+	var mm := ShaderMaterial.new(); mm.shader = _shader("halo_line", HALO_); mm.set_shader_parameter("col", c); mm.set_shader_parameter("power", 0.9)
+	var n := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE; n.mesh = q; n.material_override = mm; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(n)
+	var up := way.normalized(); var x := up.cross(Vector3(0, 0.83, 0.56)); x = x.normalized() if x.length() > 0.05 else Vector3.RIGHT
+	n.global_transform = Transform3D(Basis(x * w, up * way.length() * 1.08, x.cross(up)), (a + b) * 0.5); n.reset_physics_interpolation()
+	n.create_tween().tween_method(func(v): mm.set_shader_parameter("power", v), 0.9, 0.0, 0.3).set_ease(Tween.EASE_IN); _fade(n, 0.3)
 static func strike(m: Node3D, at: Vector3, r: float) -> void:
 	if off: return
 	zap(m, at + Vector3(randf_range(-2, 2), 16, randf_range(-2, 2)), at); ring(m, at, r, Color(0.75, 0.9, 1)); burst(m, at, Color(0.8, 0.92, 1), 14, 6.0)
@@ -729,8 +746,8 @@ static func trail(f: Fighter, secs: float, c: Color) -> void:
 	f.add_child(p)
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 # --- made for the arena ---
-const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never;
-uniform vec4 col : source_color = vec4(1.0); uniform float t = 0.0; uniform int way = 1;
+const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, depth_test_disabled, fog_disabled;
+uniform vec4 col : source_color = vec4(1.0); uniform vec4 side_col : source_color = vec4(0.0); uniform float t = 0.0; uniform int way = 1;
 float soft(float x){ return clamp(x / max(fwidth(x), 0.0001) + 0.5, 0.0, 1.0); }
 void fragment(){ float side = abs(UV.x - 0.5) * 2.0; float head = t * 1.75; float far; float wide; float dim = 1.0;
  if (way == 2) { float v = UV.y * 0.8 + 0.2 * side * side; float back = min(head, 0.97) - v; float w = 0.42 * (1.0 - side * side); far = back; wide = w; }   // a wave driven outward
@@ -739,14 +756,14 @@ void fragment(){ float side = abs(UV.x - 0.5) * 2.0; float head = t * 1.75; floa
  float in_ = soft(far) * soft(wide - far) * step(0.012, wide); float hot = soft(far - wide * 0.1) * soft(wide * 0.42 - far) * in_; float rim = in_ * (1.0 - soft(far - 0.028) * soft(wide - 0.028 - far));
  float lines = in_ * step(0.6, fract(far * 11.0)) * step(wide * 0.5, far);
  float floor_ = way == 2 ? step(UV.y, head) : step(way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side, head);
- ALBEDO = mix(mix(mix(col.rgb, col.rgb * 0.78, lines), vec3(1.0), hot * 0.85), col.rgb * 0.3, rim * 0.7); ALPHA = max(in_ * mix(0.86, 1.0, hot) * mix(0.0, 1.0, min(go * 1.6, 1.0)), floor_ * go * 0.13 * smoothstep(0.0, 0.5, UV.y)) * col.a; }"
-static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1) -> void:   # the sweep of a blow, seen from above
+ ALBEDO = mix(mix(mix(col.rgb, col.rgb * 0.78, lines), vec3(1.0), hot * 0.9), mix(col.rgb * 0.3, side_col.rgb, side_col.a), rim * mix(0.7, 0.95, side_col.a)); ALPHA = max(in_ * mix(0.86, 1.0, hot) * mix(0.0, 1.0, min(go * 1.6, 1.0)), floor_ * go * 0.13 * smoothstep(0.0, 0.5, UV.y)) * col.a; }"
+static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1, side := Color.TRANSPARENT) -> void:   # the sweep of a blow, seen from above: over whoever it goes through, with its side's colour round it
 	if off: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 24; var half := deg_to_rad(cone_) * 0.5
 	for i in n: for j in 5: for k in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
 		var a: float = half - half * 2.0 * k[0] / n; var o: float = k[1] / 5.0; var r := lerpf(reach * 0.3, reach, o)
 		st.set_uv(Vector2(float(k[0]) / n, o)); st.add_vertex(Vector3(-sin(a) * r, o * 0.3 - 0.2, -cos(a) * r))
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mm.set_shader_parameter("side_col", side); mm.render_priority = 3; mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
 	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
 

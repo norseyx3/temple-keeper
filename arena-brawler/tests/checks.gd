@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _finding(); _changing(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame(); _labours()
+	_sight(); _ground(); _walls(); _finding(); _changing(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _codex(); _blame(); _labours()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -267,6 +267,13 @@ func _runes() -> void:
 		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0]; l[i] = k; Runes.wear(b, l)
 		var same: bool = a.max_hp == b.max_hp and a.speed_mul == b.speed_mul and a.dmg_mul == b.dmg_mul and a.heal_mul == b.heal_mul and a.abil.space.cd == b.abil.space.cd and a.abil.m1.gain == b.abil.m1.gain
 		ok(same == (k == 0), "%s: rune %d.%d %s" % [h, i, k, "changes something" if k == 0 else "does nothing"]); ok(b.hp == b.max_hp, "a rune leaves %s hurt" % h)
+
+func _codex() -> void:   # everybody has a story, and it has an end and a source
+	var b := Codex.read()
+	for h in Heroes.ORDER:
+		ok(b.has(h), "%s has no story in codex.txt" % h)
+		if b.has(h): var n: int = b[h].text.split(" ").size(); ok(n > 70 and n < 200 and b[h].from != "", "%s: a story of %d words from '%s'" % [h, n, b[h].from])
+	for h in b: ok(h in Heroes.ORDER, "codex.txt tells of %s, who is not in the game" % h)
 
 func _blame() -> void:   # every way to fall names the ability that did it
 	for h in Heroes.every():
