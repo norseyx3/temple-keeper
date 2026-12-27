@@ -7,7 +7,7 @@ signal opened(code: String)
 signal joined
 signal failed(why: String)
 signal better                          # never needed here: the queue has numbered doors, and everybody knocks at the first
-const ON := false                      # off until Hya has said yes to this way of connecting
+const ON := true                       # Hya chose this way of connecting on 2026-12-27
 static var server := "wss://0.peerjs.com/peerjs"
 static var ice := {"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}, {"urls": ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], "username": "peerjs", "credential": "peerjsp"}]}
 const PATIENCE := 20.0                 # seconds to reach a host who is there

@@ -21,6 +21,7 @@ func play(why := "") -> void:
 		if Web.here() and not Net.far() and x[0] in ["Casual", "With friends"]: x[2] = "Not in the browser yet. The Windows and Linux versions have it."; x[3] = null
 		r.add_child(_card(x[0], x[1], x[2], x[3], x[4]))
 	m.first_focus(r.get_child(2 if Web.here() and not Net.far() else 0))
+	if Web.here() and Net.far(): v.add_child(Look.label("In a browser, players connect straight to each other, so they can find out each other's internet address.", 16, Look.DIM))
 	v.add_child(_whom()); var foot: HBoxContainer = m.row(12); v.add_child(foot)
 	for x in [["Back", m.title], ["Runes", func(): m.rune_page(play)], ["Profile", func(): ProfilePage.open(m, play)]]: foot.add_child(Look.button(x[0], x[1], 22, 150))
 	m.show_page(c)

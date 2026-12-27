@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.118.0 (2026-12-27 13:53 UTC): Online play in the browser
+- Browser players can play online. Casual finds a match with whoever is waiting, and "With friends" gives a five letter room code. Bots fill the empty places.
+- Browser players connect straight to each other, so they can find out each other's internet address. The game says so on both pages. Very strict networks may not get through.
+- Browser players and Windows players cannot meet in one match.
+
 ## v0.117.0 (2026-12-27 13:15 UTC): Ten more champions, a codex, brighter abilities
 Ten more champions, 81 in all:
 - Fighters: Dionysus and Gilgamesh. Tanks: Caeneus and Enkidu. Ranged: Zephyrus, Antinous and Hermaphroditus. Support: Ganymede, Tiresias and Asushunamir.
