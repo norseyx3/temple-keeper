@@ -42,10 +42,10 @@ func own(m: MeshInstance3D, to: Node3D = null) -> MeshInstance3D:   # the same f
 func fire(size: Vector3, c: Color, to: Node3D = null) -> Node3D:   # a tongue of flame, point up
 	var h := Node3D.new(); (to if to else self).add_child(h); own(Fx.drip(Vector3(size.x, size.z, size.y), c), h).rotation.x = PI / 2; own(Fx.drip(Vector3(size.x, size.z, size.y) * 0.55, c.lightened(0.5), Vector3(0, -size.y * 0.14, size.z * 0.24)), h).rotation.x = PI / 2; return h
 func put(n: Node3D, k: Variant = 0) -> Node3D:
-	if n is MeshInstance3D and (n as MeshInstance3D).mesh is SphereMesh:
+	if n is MeshInstance3D and not n.scale.is_equal_approx(Vector3.ONE):
 		var h := hub()
 		if n.get_parent(): n.get_parent().remove_child(n)
-		h.add_child(n); n = h                      # a ball's size is its scale, which step() is about to use
+		h.add_child(n); n = h                      # such a shape keeps its size in its scale, which step() is about to use
 	if n.get_parent() == null: add_child(n)
 	parts.append([n, k]); return n
 func lump(d: float, c: Color, at := Vector3.ZERO, lit := true) -> Node3D: var n := hub(at); own(Fx.ball(Vector3.ONE * d, c, Vector3.ZERO, lit), n); return n   # a ball whose holder may be stretched

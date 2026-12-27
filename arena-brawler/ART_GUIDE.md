@@ -101,6 +101,16 @@ The Blockbench files are the simple box figures. The rounded ones in the game (`
 | `guinevere.glb` | Guinevere, support | 12.2 | 9.6 | Crimson, white and gold | Banner of Camelot |
 | `lakapati.glb` | Lakapati, support | 12.4 | 9.6 | Blue torso, woven sash, rice gold and green | Sheaf of rice |
 | `cu_chulainn.glb` | Cú Chulainn, fighter | 12.6 | 9.7 | Crimson, white and gold, hair brown, red and gold | Red spear and small round shield |
+| `dionysus.glb` | Dionysus, fighter | 12.4 | 9.6 | Grape purple and ivy green, leopard skin | Thyrsus, a staff with a pine cone |
+| `caeneus.glb` | Caeneus, tank | 12.6 | 9.7 | Bronze and sea blue, skin like polished bronze | Long spear, broken blades at the feet |
+| `tiresias.glb` | Tiresias, support | 12.6 | 9.7 | Sage green and lilac, a white blindfold | Staff with two snakes |
+| `hermaphroditus.glb` | Hermaphroditus, ranged | 12.0 | 9.6 | Spring blue and rose, water lilies | Water in both hands |
+| `antinous.glb` | Antinous, ranged | 12.0 | 9.6 | White linen, rose red lotus wreath, dark curls | Hunting spear, lotus flowers |
+| `ganymede.glb` | Ganymede, support | 11.8 | 9.6 | Red Phrygian cap, white and gold | Golden cup and jug, eagle feathers |
+| `zephyrus.glb` | Zephyrus, ranged | 12.2 | 9.6 | Mint and white, flowers in the hair | Two pairs of light wings |
+| `gilgamesh.glb` | Gilgamesh, fighter | 12.6 | 9.7 | Lapis blue and gold, long curled beard | Great axe and dagger |
+| `enkidu.glb` | Enkidu, tank | 12.6 | 9.6 | Clay skin, a mane of hair, fur | Bare hands |
+| `asushunamir.glb` | Asushunamir, support | 12.2 | 9.6 | Rose, turquoise and gold, sparkling eyelids | Hand mirror and frame drum |
 | `riastrad.glb` | Cú Chulainn, fighter | 14.6 | 9.9 | Red skin, crimson rags, thorns of hair tipped gold | Claws, a light on his forehead |
 
 `dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
@@ -158,8 +168,13 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_boar.glb` | Eitri, Gullinbursti | 22 x 39 x 58 |
 | `shot_bolt.glb` | Zeus, Thunderbolt and The Master Bolt | 4 x 3 x 16 |
 | `shot_brand.glb` | Hecate, Twin Torches and Three-Formed | 7 x 7 x 17 |
+| `shot_breeze.glb` | Zephyrus, Breeze | 13 x 4 x 16 |
+| `shot_brightdisc.glb` | Asushunamir, Bright Face | 20 x 4 x 24 |
 | `shot_brine.glb` | Tiamat, Salt Water | 11 x 12 x 22 |
+| `shot_brokenspear.glb` | Caeneus, Broken Point | 5 x 3 x 26 |
 | `shot_bull.glb` | Ishtar, The Bull of Heaven | 54 x 60 x 95 |
+| `shot_bullleg.glb` | Enkidu, The Bull's Leg | 11 x 9 x 32 |
+| `shot_bulltail.glb` | Enkidu, By the Tail | 15 x 4 x 23 |
 | `shot_butterfly.glb` | Xochipilli, Butterflies | 16 x 4 x 10 |
 | `shot_cacao.glb` | Ek Chuah, Beans, Counted | 4 x 4 x 6 |
 | `shot_cake.glb` | Tu'er Shen, Mooncake | 9 x 4 x 9 |
@@ -169,10 +184,13 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_coffin.glb` | Set, Coffin, Made to Measure | 12 x 8 x 30 |
 | `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
 | `shot_courtrose.glb` | Guinevere, Rose of the Court | 9 x 5 x 18 |
+| `shot_cursebowl.glb` | Asushunamir, The Queen's Curse | 13 x 14 x 21 |
 | `shot_dawnball.glb` | Khepri, Morning Light | 17 x 8 x 16 |
 | `shot_deed.glb` | Mephisto, Sign Here and Small Print | 13 x 2 x 18 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 3 x 10 |
 | `shot_doe.glb` | Itzpapalotl, Follow the Deer | 24 x 34 x 35 |
+| `shot_dolphin.glb` | Dionysus, Overboard | 14 x 14 x 31 |
+| `shot_dovepair.glb` | Hermaphroditus, Mother's Doves | 23 x 4 x 20 |
 | `shot_dreamer.glb` | Caer, Seen in a Dream | 19 x 8 x 23 |
 | `shot_drum.glb` | Raijin, The Great Drum | 26 x 26 x 13 |
 | `shot_duck.glb` | Sequana, Ducklings and Flotilla | 15 x 10 x 20 |
@@ -197,8 +215,11 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_greenaxe.glb` | Gawain, Thrown Axe | 21 x 4 x 29 |
 | `shot_hammer.glb` | Thor, Thrown Hammer | 15 x 9 x 25 |
 | `shot_harpoon.glb` | Skadi, Harpoon Arrow | 9 x 2 x 46 |
+| `shot_heavenbull.glb` | Enkidu, Bull of Heaven | 38 x 35 x 107 |
 | `shot_heavyarrow.glb` | Atalanta, Boar-Piercer | 11 x 11 x 41 |
 | `shot_hound.glb` | Hades, Loose Cerberus | 40 x 46 x 62 |
+| `shot_huntlion.glb` | Antinous, The Emperor's Lion | 17 x 21 x 56 |
+| `shot_huntspear.glb` | Antinous, Hunting Spear | 10 x 2 x 45 |
 | `shot_icearrow.glb` | Skadi, Mountain Bow and Winter Quarry | 5 x 5 x 24 |
 | `shot_imp.glb` | Lilith, A Hundred Children a Day | 22 x 16 x 14 |
 | `shot_ink.glb` | Thoth, Ink Bolt | 7 x 5 x 18 |
@@ -206,6 +227,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_king.glb` | Sun Wukong, A Handful of Hairs | 12 x 24 x 11 |
 | `shot_knife.glb` | Loki, Thrown Knives | 3 x 1 x 10 |
 | `shot_lance.glb` | Lancelot, Broken Lance and Three Lances Shattered | 7 x 7 x 37 |
+| `shot_lilyarm.glb` | Hermaphroditus, Don't Let Go | 14 x 5 x 26 |
 | `shot_lion.glb` | Ishtar, Her Lion | 20 x 32 x 54 |
 | `shot_lullaby.glb` | Thelxi, Lullaby | 12 x 18 x 5 |
 | `shot_magpie.glb` | Calliope, Magpies | 37 x 11 x 37 |
@@ -217,15 +239,18 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_mushussu.glb` | Tiamat, Eleven Monsters | 11 x 42 x 55 |
 | `shot_name.glb` | Dullahan, He Says Your Name | 16 x 2 x 27 |
 | `shot_necklace.glb` | Freya, Brisingamen | 16 x 4 x 21 |
+| `shot_nectar.glb` | Ganymede, Nectar | 8 x 6 x 20 |
 | `shot_needle.glb` | Tu'er Shen, Needle and Thread | 4 x 1 x 28 |
 | `shot_nightowl.glb` | Lilith, Screech Owl | 37 x 15 x 29 |
 | `shot_nightwind.glb` | Lilith, Night Wind | 24 x 13 x 18 |
 | `shot_note.glb` | Thelxi, Lyre | 7 x 10 x 3 |
 | `shot_oath.glb` | Mordred, Broken Oath | 17 x 4 x 25 |
+| `shot_omenbird.glb` | Tiresias, What the Birds Say | 26 x 3 x 18 |
 | `shot_orb.glb` | Pythia, Omen | 10 x 9 x 15 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 20 x 7 x 12 |
 | `shot_palm.glb` | Uriel, Open Hand | 19 x 5 x 36 |
 | `shot_petal.glb` | Xochipilli, Petal Fan | 5 x 3 x 10 |
+| `shot_pinetrunk.glb` | Caeneus, Pine Trunk | 40 x 7 x 22 |
 | `shot_plume.glb` | Quetzalcoatl, Green Plumes | 6 x 2 x 19 |
 | `shot_pointer.glb` | Barbatos, Loose the Dogs | 10 x 19 x 38 |
 | `shot_poodle.glb` | Mephisto, The Heart of the Poodle | 16 x 33 x 40 |
@@ -233,6 +258,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_rabbit.glb` | Chang'e, Jade Rabbit | 7 x 16 x 14 |
 | `shot_raven.glb` | Morgan le Fay, Raven and Unkindness | 27 x 4 x 21 |
 | `shot_ray.glb` | Ra, Sunray | 3 x 3 x 21 |
+| `shot_redlotus.glb` | Antinous, Red Lotus | 16 x 16 x 20 |
 | `shot_redwyrm.glb` | Merlin, The Red and the White | 66 x 15 x 82 |
 | `shot_ricegrain.glb` | Lakapati, First Grain | 3 x 2 x 12 |
 | `shot_rider_night.glb` | Baba Yaga, The Black Rider | 14 x 48 x 51 |
@@ -269,19 +295,26 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_thread.glb` | Tu'er Shen, Red Thread and Thousand Li Thread | 7 x 3 x 40 |
 | `shot_tomoe.glb` | Raijin, Thrown Thunder | 25 x 3 x 23 |
 | `shot_troupe.glb` | Hun Batz, The Troupe | 14 x 25 x 15 |
+| `shot_turneddisc.glb` | Zephyrus, Turn the Discus | 21 x 4 x 29 |
+| `shot_twindrop.glb` | Hermaphroditus, Spring Water | 7 x 7 x 12 |
 | `shot_twins.glb` | Zurvan, The Twins | 19 x 7 x 18 |
+| `shot_twinsnake.glb` | Tiresias, Two Snakes | 9 x 4 x 29 |
 | `shot_universering.glb` | Ne Zha, Universe Ring | 17 x 3 x 30 |
 | `shot_valkyrie.glb` | Freya, Ride of the Valkyries | 28 x 10 x 54 |
 | `shot_venom.glb` | Medusa, Venom Fangs and Snake Nest | 3 x 3 x 7 |
 | `shot_viper.glb` | Tiamat, Venom for Blood | 9 x 6 x 44 |
 | `shot_water.glb` | Poseidon, Undertow | 5 x 5 x 20 |
+| `shot_waterlamp.glb` | Antinous, Lamps on the Water | 12 x 10 x 12 |
 | `shot_wave.glb` | Poseidon, The Great Wave | 27 x 14 x 14 |
 | `shot_web.glb` | Arachne, Spun Bolt | 13 x 3 x 24 |
 | `shot_wedge.glb` | Geshtinanna, Wedge | 7 x 3 x 15 |
+| `shot_windcoil.glb` | Zephyrus, Lean on It | 25 x 12 x 17 |
+| `shot_windhorse.glb` | Zephyrus, Father of Horses | 18 x 26 x 64 |
 | `shot_wingedsun.glb` | Horus, Winged Sun | 38 x 3 x 19 |
 | `shot_wisp.glb` | Merlin, Will-o'-the-Wisp | 11 x 6 x 19 |
 | `shot_wolf.glb` | Loki, The Wolf Gets Out | 17 x 47 x 72 |
 | `shot_xiuhcoatl.glb` | Xiuhtecuhtli, Turquoise Serpent | 14 x 16 x 55 |
+| `shot_zeuseagle.glb` | Ganymede, Zeus's Eagle | 44 x 6 x 30 |
 
 ## Ability icons
 
@@ -360,6 +393,16 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Guinevere (`guinevere_`) | Rose of the Court | The Queen's Favour | A-Maying | Out of My Hall | Champion of the Queen | Banner of Camelot | The Feast of Pentecost | Trial by Combat | Camelot |
 | Lakapati (`lakapati_`) | First Grain | Feed This Child | Monsoon | Casting Net | Knee-Deep | Harvest Home | Man and Woman Together | Rain on the Fields | Ten Thousand Terraces |
 | Cú Chulainn (`cu_chulainn_`) | Spear Feats | The Rim Feat | Salmon Leap | Hurl | Hold the Ford | The Grey of Macha | Through the Hound | Leap over the Bridge | Ríastrad |
+| Dionysus (`dionysus_`) | Thyrsus | The Ropes Fall Off | Leopard | Strong Wine | Ivy | Euoi! | Overboard | The Mountain Women | Bacchanal |
+| Caeneus (`caeneus_`) | Lapith Spear | The Blade Breaks | Into the Herd | Broken Point | Wedding Brawl | Unhurt | Pine Trunk | The Sea's Gift | Hammered into the Earth |
+| Tiresias (`tiresias_`) | What the Birds Say | I Saw This | The Path He Knows | Two Snakes | Seven Years | Don't Ask Me | Strike the Snakes | Blood for the Dead | The Blind Man Sees |
+| Hermaphroditus (`hermaphroditus_`) | Spring Water | Under the Surface | Father's Sandals | Don't Let Go | The Pool of Salmacis | Mother's Doves | Embrace | Fountain at Halicarnassus | One Body |
+| Antinous (`antinous_`) | Red Lotus | The River Keeps Him | Swim | Hunting Spear | The New Star | Lamps on the Water | The Emperor's Lion | God by Decree | Antinoöpolis |
+| Ganymede (`ganymede_`) | Nectar | Full Cup | Eagle's Grip | Zeus's Eagle | Spilled Nectar | A Round for Everyone | Carried Off | Ambrosia | The Water Carrier |
+| Zephyrus (`zephyrus_`) | Breeze | Turn of the Wind | Lifted | Lean on It | First of Spring | Father of Horses | Turn the Discus | Carry Them Off | Every Flower at Once |
+| Gilgamesh (`gilgamesh_`) | Axe and Dagger | Two Thirds a God | Over the Pass | Cut the Cedar | Humbaba's Face | Seven Nights Awake | Bull's Horn | The Plant from the Sea | The Walls of Uruk |
+| Enkidu (`enkidu_`) | Bare Hands | Clay Skin | With the Gazelles | By the Tail | Wrestle in the Doorway | The Bull's Leg | Fill In the Pits | The Whole Herd | Bull of Heaven |
+| Asushunamir (`asushunamir_`) | Bright Face | Water of Life | Through the Gate | Song and Drum | She Forgot Herself | The Great Oath | The Queen's Curse | Sixty Times Sprinkled | Seven Gates |
 | Cú Chulainn (`riastrad_`) | Rend | Skin Turned Inside Out | Monstrous Leap | Scythed Chariot | Shout of a Hundred Warriors | Three Vats of Water | The Breach of Murthemne | The Hero's Light | The Gáe Bolg |
 
 ![The current icons](docs/art_icons.png)
@@ -486,6 +529,16 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Guinevere:** `guinevere_m1`, `guinevere_m2`, `guinevere_space`, `guinevere_q`, `guinevere_e`, `guinevere_r`, `guinevere_ex1`, `guinevere_ex2`, `ult_guinevere`
 - **Lakapati:** `lakapati_m1`, `lakapati_m2`, `lakapati_space`, `lakapati_q`, `lakapati_e`, `lakapati_r`, `lakapati_ex1`, `lakapati_ex2`, `ult_lakapati`
 - **Cú Chulainn:** `cu_chulainn_m2`, `cu_chulainn_space`, `cu_chulainn_space_land`, `cu_chulainn_q`, `cu_chulainn_e`, `cu_chulainn_r`, `cu_chulainn_ex1`, `cu_chulainn_ex2`, `cu_chulainn_ex2_land`, `swing_cu_chulainn`, `swing_cu_chulainn_end`, `ult_cu_chulainn`
+- **Dionysus:** `dionysus_m2`, `dionysus_space`, `dionysus_space_land`, `dionysus_q`, `dionysus_e`, `dionysus_r`, `dionysus_ex1`, `dionysus_ex2`, `dionysus_ex2_land`, `swing_dionysus`, `swing_dionysus_end`, `ult_dionysus`
+- **Caeneus:** `caeneus_m2`, `caeneus_space`, `caeneus_q`, `caeneus_e`, `caeneus_r`, `caeneus_ex1`, `caeneus_ex2`, `caeneus_f`, `swing_caeneus`, `swing_caeneus_end`, `ult_caeneus`
+- **Tiresias:** `tiresias_m1`, `tiresias_m2`, `tiresias_space`, `tiresias_q`, `tiresias_e`, `tiresias_r`, `tiresias_ex1`, `tiresias_ex2`, `ult_tiresias`
+- **Hermaphroditus:** `hermaphroditus_m1`, `hermaphroditus_m2`, `hermaphroditus_space`, `hermaphroditus_q`, `hermaphroditus_e`, `hermaphroditus_r`, `hermaphroditus_ex1`, `hermaphroditus_ex2`, `ult_hermaphroditus`
+- **Antinous:** `antinous_m1`, `antinous_m2`, `antinous_space`, `antinous_q`, `antinous_e`, `antinous_r`, `antinous_ex1`, `antinous_ex2`, `ult_antinous`
+- **Ganymede:** `ganymede_m1`, `ganymede_m2`, `ganymede_space`, `ganymede_space_land`, `ganymede_q`, `ganymede_e`, `ganymede_r`, `ganymede_ex1`, `ganymede_ex2`, `ult_ganymede`
+- **Zephyrus:** `zephyrus_m1`, `zephyrus_m2`, `zephyrus_space`, `zephyrus_space_land`, `zephyrus_q`, `zephyrus_e`, `zephyrus_r`, `zephyrus_ex1`, `zephyrus_ex2`, `ult_zephyrus`
+- **Gilgamesh:** `gilgamesh_m2`, `gilgamesh_space`, `gilgamesh_space_land`, `gilgamesh_q`, `gilgamesh_e`, `gilgamesh_r`, `gilgamesh_ex1`, `gilgamesh_ex2`, `swing_gilgamesh`, `swing_gilgamesh_end`, `ult_gilgamesh`
+- **Enkidu:** `enkidu_m2`, `enkidu_space`, `enkidu_q`, `enkidu_e`, `enkidu_r`, `enkidu_ex1`, `enkidu_ex2`, `swing_enkidu`, `swing_enkidu_end`, `ult_enkidu`
+- **Asushunamir:** `asushunamir_m1`, `asushunamir_m2`, `asushunamir_space`, `asushunamir_q`, `asushunamir_e`, `asushunamir_r`, `asushunamir_ex1`, `asushunamir_ex2`, `ult_asushunamir`
 - **Cú Chulainn:** `riastrad_m2`, `riastrad_space`, `riastrad_space_land`, `riastrad_q`, `riastrad_e`, `riastrad_r`, `riastrad_ex1`, `riastrad_ex2`, `riastrad_ex2_land`, `swing_riastrad`, `swing_riastrad_end`, `ult_riastrad`
 
 ## Music

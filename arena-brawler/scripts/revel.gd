@@ -204,7 +204,7 @@ static func scene(s: Spectacle, men: Array) -> bool:
 			for i in 10: var h := s.hub(s.about(i, 10, rad * 0.97)); for q in 3: s.own(Fx.cut("leaf", Vector3(0.1, 0.05, 0.9 + 0.15 * q), VINE.lightened(0.1 * q), Vector3(0.12 * (q - 1), 0.42, 0)), h).rotation = Vector3(PI / 2, 0, 0.25 * (q - 1)); s.put(h, 10 + i)
 		"onebody":   # two of water turning round one another, closer and closer
 			s.paint(rad, "float two = step(0.0, sin(w + log(d + 0.05) * 3.2 + t * 3.0)); float ln = step(0.9, sin(w * 6.0 + log(d + 0.05) * 12.0 + t * 5.0)); c = mix(mix(a.rgb, b.rgb, two), vec3(0.95, 1.0, 1.0), ln * 0.6); k = step(d, 0.97) * 0.72;", Color(0.2, 0.5, 0.95), Color(0.95, 0.55, 0.85))
-			s.put(s.own(nymph(Color(0.4, 0.72, 1), 3.2, 1)), 0); s.put(s.own(nymph(Color(1, 0.62, 0.9), 3.2, -1)), 1)
+			s.put(nymph(Color(0.4, 0.72, 1), 3.2, 1), 0); s.put(nymph(Color(1, 0.62, 0.9), 3.2, -1), 1)
 			for i in 12: var a := TAU * i / 12.0; var h := s.hub(); s.own(Fx.limb([[0, -0.1, 0, 0.5, 0.4], [0.1, 0.5, 0, 0.36, 0.3], [0.45, 0.85, 0, 0.2, 0.2], [0.85, 0.7, 0, 0.05, 0.05]], WATER if i % 2 else Color(1, 0.72, 0.92), true), h); s.put(h, 10 + i)
 			for i in 14: s.put(s.own(Fx.drip(Vector3(0.18, 0.18, 0.5), FOAM)), 30 + i)
 		"nectarpool":

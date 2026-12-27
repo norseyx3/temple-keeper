@@ -23,8 +23,9 @@ static func open(m: Node, back: Callable) -> void:
 	var mid: BoxContainer = m.row(30); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid)
 	var left: BoxContainer = m.column(10); mid.add_child(left); left.add_child(Look.label("Codex", 38, Look.GOLD, Look.title_font))
 	var find: Finder = Finder.new().setup(m, 280); left.add_child(find)
-	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.follow_focus = true; sc.custom_minimum_size.x = 8 * 68 + 12; left.add_child(sc)
-	var grid := HFlowContainer.new(); grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); grid.custom_minimum_size.x = 8 * 68; sc.add_child(grid)
+	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.follow_focus = true; sc.custom_minimum_size.x = 8 * 68 + 22; left.add_child(sc)
+	var grid := HFlowContainer.new(); grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); grid.custom_minimum_size.x = 8 * 68
+	var edge := MarginContainer.new(); edge.add_theme_constant_override("margin_left", 8); edge.add_theme_constant_override("margin_top", 6); sc.add_child(edge); edge.add_child(grid)   # room for the role signs that stick out of the tiles
 	var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right); var tiles := {}
 	var turn := func(h: String) -> void:
 		now[0] = h; last = h
@@ -46,10 +47,10 @@ static func open(m: Node, back: Callable) -> void:
 
 static func leaf(m: Node, h: String) -> Control:   # one champion's page of the book
 	var d: Dictionary = Heroes.DATA[h]; var tale: Dictionary = read().get(h, {"text": "", "from": ""}); var r: BoxContainer = m.row(22)
-	var pic: BoxContainer = m.column(4); pic.custom_minimum_size.x = 330; r.add_child(pic)
+	var pic: BoxContainer = m.column(4); pic.custom_minimum_size.x = 370; r.add_child(pic)
 	var show_ := Control.new(); show_.size_flags_vertical = Control.SIZE_EXPAND_FILL; show_.clip_contents = true; pic.add_child(show_)
 	var halo := ColorRect.new(); var hm := ShaderMaterial.new(); hm.shader = Shader.new(); hm.shader.code = m.HALO; hm.set_shader_parameter("col", d.color); halo.material = hm; halo.set_anchors_preset(Control.PRESET_FULL_RECT); halo.mouse_filter = Control.MOUSE_FILTER_IGNORE; show_.add_child(halo)
-	var st := Stage.new(h, 330, 520); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
+	var st := Stage.new(h, 370, 520); st.eye.size *= 1.22; st.material = _soft(); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
 	var under := Look.label("No. %d" % Heroes.number(h), 16, Look.DIM); under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pic.add_child(under)
 	var box := Look.panel(26); box.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(box); var v: BoxContainer = m.column(6); box.add_child(v)
 	var nm: BoxContainer = m.row(12); v.add_child(nm); nm.add_child(Look.label(d.name, 44, d.color.lightened(0.25), Look.title_font))
@@ -59,3 +60,6 @@ static func leaf(m: Node, h: String) -> Control:   # one champion's page of the 
 	var words := Look.label(tale.text, 19, Look.CREAM); words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; words.size_flags_horizontal = Control.SIZE_EXPAND_FILL; words.add_theme_constant_override("line_spacing", 5); sc.add_child(words)
 	if tale.from: var f := Look.label("From: " + tale.from, 15, Look.DIM); f.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(f)
 	return r
+
+static func _soft() -> ShaderMaterial:   # wings and spears wider than the page fade out at its edge
+	var m := ShaderMaterial.new(); m.shader = Shader.new(); m.shader.code = "shader_type canvas_item; void fragment() { vec2 e = min(UV, 1.0 - UV); COLOR = texture(TEXTURE, UV); COLOR.a *= smoothstep(0.0, 0.09, e.x) * smoothstep(0.0, 0.05, e.y); }"; return m
