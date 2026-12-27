@@ -58,7 +58,7 @@ func _ready() -> void:
 	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)
 	print("fails: ", bad); get_tree().quit()
 func range_tests() -> void:
-	var s: Sim = main.sim; check("five dummies", s.bodies.size() == 6); var b: Body = s.bodies[0]; var hp := s.bodies[4].hp + s.bodies[5].hp; await phys(150); check("two of them spar", s.bodies[4].hp + s.bodies[5].hp != hp); check("their blows are not yours", main.range_.counts.values().all(func(c): return absf(c.sum) < 0.01))
+	var s: Sim = main.sim; check("six dummies", s.bodies.size() == 7); var b: Body = s.bodies[0]; var hp := s.bodies[4].hp + s.bodies[5].hp; await phys(150); check("two of them spar", s.bodies[4].hp + s.bodies[5].hp != hp); check("their blows are not yours", main.range_.counts.values().all(func(c): return absf(c.sum) < 0.01))
 	b.energy = 0.0; b.cd["q"] = 5.0; await tap(KEY_T); await phys(2); check("T refills", b.energy > 99.0 and b.cd["q"] <= 0.0)
 	await tap(KEY_Y); b.cd["q"] = 5.0; await phys(3); check("Y: no cooldowns", b.cd["q"] <= 0.0 and main.range_.free); await tap(KEY_Y); check("Y again: cooldowns", not main.range_.free)
 	var at := b.pos; var t := s.time; await tap(KEY_TAB); check("Tab opens the row of champions", main.picking()); await press_at(main.page.find_child("pick_thor", true, false)); await phys(3)

@@ -48,9 +48,9 @@ const ALL := {
 const FITS := {"heal": ["offer", "bloom", "breathe"], "guard": ["ward", "bless", "shelter"], "blast": ["burst", "stomp", "roar", "whirl"], "hush": ["bloom", "spread_out", "shelter", "bless"], "lob": ["lob", "call_down", "beckon", "lob_over", "point"],
 	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive"], "leap": ["vault"], "blink": ["fade"], "shot": ["heave", "sling", "push_out"], "great": ["hold_high", "burst", "summon", "beckon"]}
 ## Picked by hand, where the gesture is the character
-const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "q": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
-	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"q": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
-	"khione": {"m2": "breathe"}, "hyacinthus": {"f": "call_down"}, "sequana": {"m2": "offer"}, "heimdall": {"f": "hold_high"}, "wukong": {"q": "whistle"}}
+const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "m2": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
+	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"m2": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
+	"khione": {"m2": "breathe"}, "hyacinthus": {"f": "call_down"}, "sequana": {"m2": "offer"}, "heimdall": {"f": "hold_high"}, "wukong": {"m2": "whistle"}}
 const BACK := 0.5                # seconds from the release to standing easy again
 static var picked := {}; static var made := {}
 

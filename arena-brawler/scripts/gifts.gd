@@ -26,7 +26,7 @@ const OWN := {
 	"hecate.q": ["key", "toss", 3, Color("ffd257"), Color("b06aff")], "baba_yaga.ex2": ["yarn", "roll", 1, Color("e0483a"), Color("ff8a6a")], "ra.ex2": ["ankh", "toss", 1, Color("ffd64a"), Color("fff2b0")],
 	"morana.q": ["wreath", "toss", 1, Color("5cb04a"), Color("ff9ac0")], "tuer_shen.q": ["heart", "swirl", 9, Color("ff5a7d"), Color("ffe3e8")], "quetzalcoatl.m2": ["bone", "swirl", 8, Color("f4ead0"), Color("e0483a")],
 	"horus.r": ["eye", "toss", 1, Color("ffd257"), Color("2a6ac0")], "pythia.ex1": ["eye", "toss", 1, Color("b8e08a"), Color("6a3a9a")], "pythia.q": ["leaf", "rain", 12, Color("8fc46a"), Color("e8d9a0")], "charon.q": ["lamp", "toss", 1, Color("6adcd0"), Color("5a4632")],
-	"khepri.q": ["scarab", "toss", 1, Color("2a8ad6"), Color("ffc13d")], "hephaestus.q": ["cog", "toss", 2, Color("e0a040"), Color("fff0c0")], "zurvan.ex2": ["hourglass", "toss", 1, Color("ffd98a"), Color("9a6a35")],
+	"khepri.q": ["scarab", "toss", 1, Color("2a8ad6"), Color("ffc13d")], "hephaestus.m2": ["cog", "toss", 2, Color("e0a040"), Color("fff0c0")], "zurvan.ex2": ["hourglass", "toss", 1, Color("ffd98a"), Color("9a6a35")],
 	"geshtinanna.ex2": ["jar", "toss", 1, Color("b8623a"), Color("a03068")], "arachne.q": ["ribbon", "swirl", 9, Color("f6f2ff"), Color("c9a2ff")], "persephone.q": ["petal", "rain", 16, Color("ff8fc4"), Color("ffd6e8")],
 }
 static func piece(what: String, c: Color, d: Color) -> Node3D:

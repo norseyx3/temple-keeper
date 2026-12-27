@@ -62,13 +62,13 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 
 ## What a sweep looks like when it is more than a blow: a wall of water, a voice, a stare, a gust, or something flung off an oar.
 ## champion.slot -> how; an ability that isn't here is a plain cut through the air.
-const SWEEPS := {"hyacinthus.q": "gust", "set.m2": "gust", "poseidon.e": "wave", "heimdall.m2": "voice", "heimdall.ex1": "voice", "hun_batz.m2": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
-	"medusa.m2": "stare", "medusa.ex1": "stare", "dullahan.m2": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.m2": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
+const SWEEPS := {"hyacinthus.q": "gust", "poseidon.e": "wave", "heimdall.q": "voice", "heimdall.ex1": "voice", "hun_batz.q": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
+	"medusa.q": "stare", "medusa.ex1": "stare", "dullahan.q": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.q": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
 	"achilles.e": "bash", }
 ## Their own stuff, where what a champion is usually made of doesn't fit.
-const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.m2": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
-	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.m2": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.m2": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
-	"medusa.m2": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.m2": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.m2": ["cloud", Color("cfa050"), Color("e8c888")]}
+const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.q": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
+	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.q": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.q": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
+	"medusa.q": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.q": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.q": ["cloud", Color("cfa050"), Color("e8c888")]}
 ## What a dash or a leap kicks up behind it, where that isn't what the champion is usually made of.
 const RUNS := {"charon": ["drop", Color("4f9fb0"), Color("c8f0f0")], "siren": ["drop", Color("3ad0d8"), Color("d6ffff")], "sequana": ["drop", Color("5ac8e8"), Color("e6faff")], "skadi": ["flake", Color("ffffff"), Color("a8d8ff")], "khione": ["flake", Color("ffffff"), Color("a8d8ff")],
 	"achilles": ["cloud", Color("d8c49a"), Color("f0e2c0")], "patroclus": ["cloud", Color("cbb892"), Color("ece0c4")], "set": ["cloud", Color("d98a4a"), Color("f0c080")], "ra": ["flame", Color("ffb52d"), Color("fff2b0")], "heimdall": ["star", Color("ff5d5d"), Color("ffffff")],

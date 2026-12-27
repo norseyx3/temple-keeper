@@ -2,7 +2,9 @@ class_name PracticeRange extends RefCounted
 ## The practice range: dummies that do not fight back, a count of what you did to them, and changing champion on the spot.
 const REST := 2.5                # seconds without a blow before a dummy is whole again
 ## name, place, side, what it does: stand, walk to and fro, or spar with the one named after it
-const PLACES := [["Dummy", Vector2(0, -2.6), 1, "stand"], ["Walking enemy", Vector2(6.5, -1.5), 1, "walk"], ["Walking ally", Vector2(-6.5, -1.5), 0, "walk"], ["Sparring ally", Vector2(-3.4, -6.0), 0, "spar"], ["Sparring foe", Vector2(-1.8, -6.0), 1, "spar"]]
+const PLACES := [["Dummy", Vector2(0, -2.6), 1, "stand"], ["Walking enemy", Vector2(6.5, -1.5), 1, "walk"], ["Walking ally", Vector2(-6.5, -1.5), 0, "walk"], ["Sparring ally", Vector2(-3.4, -6.0), 0, "spar"], ["Sparring foe", Vector2(-1.8, -6.0), 1, "spar"], ["Shooting enemy", Vector2(4.6, -6.4), 1, "shoot"]]
+const BOLT := {"kind": "shot", "range": 12.0, "speed": 10.0, "rad": 0.32, "dmg": 9.0, "look": "arrow", "snd": "arrow", "gain": 0.0}   # slow enough to walk out of its way, or to counter
+var shoot_t := 1.0; var calm := 9.0; var mine := 0.0
 const BLOW := 14.0               # what a sparring dummy's blow takes
 var free := false                # cooldowns and energy cost nothing
 var spar_t := 0.0
@@ -27,10 +29,15 @@ func before(dt: float, me: Body) -> void:
 	else: me.energy = minf(100.0, me.energy + 6.0 * dt)
 	spar_t -= dt; var strike := spar_t <= 0.0
 	if strike: spar_t = 1.1
+	shoot_t -= dt; calm = 0.0 if me.hp < mine - 0.1 else calm + dt; mine = me.hp
+	if me.alive and calm > 3.0 and me.hp < me.max_hp: me.cap = me.max_hp; me.hp = minf(me.max_hp, me.hp + 90.0 * dt); mine = me.hp   # nobody dies of practice
 	for i in PLACES.size():
 		var b := sim.bodies[i + 1]; var to: Vector2 = home[b.id]
 		if PLACES[i][3] == "walk": to += Vector2(cos(sim.time * 0.6 + i) * 2.0, sin(sim.time * 0.9 + i) * 2.4)
 		b.cmd.move = (to - b.pos).limit_length(1.0) if b.pos.distance_to(to) > 0.15 else Vector2.ZERO; b.cmd.press = 0; b.cmd.hold = 0; b.cmd.aim = me.pos
+		if PLACES[i][3] == "shoot" and shoot_t <= 0.0 and b.alive and not b.helpless():
+			shoot_t = 1.5
+			if me.alive and me.hp > me.max_hp * 0.25 and not me.has("hide") and b.pos.distance_to(me.pos) < 12.0 and sim.map.clear(b.pos, me.pos): b.face = (me.pos - b.pos).normalized(); sim.ev.append(["spar", b.id]); sim.snd("arrow", b.pos); sim.shot(b, BOLT, b.face)
 		if PLACES[i][3] == "spar":
 			var o := sim.bodies[4 if i == 4 else 5]; b.cmd.aim = o.pos
 			if strike and b.alive and o.alive and not b.helpless() and b.pos.distance_to(o.pos) < 2.6:

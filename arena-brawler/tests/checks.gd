@@ -49,7 +49,7 @@ func _init() -> void:
 	s = Sim.new("olympus", 3); s.use_boons = false; s.practice = true; for h in ["hou_yi", "chang_e", "charon", "achilles", "patroclus"]: s.add(h, 0)
 	s.add("raijin", 1); s.begin(); s.state = Sim.FIGHT; s.clock = 1.0; for k in 6: s.bodies[k].pos = Vector2(-7 + k * 2.4, 5)
 	s.step(); ok(s.bodies[0].has("pair") and s.bodies[1].has("pair"), "lovers together walk faster")
-	s.bodies[1].pos = Vector2(8, 5); s.bodies[0].cmd.aim = Vector2(8, 5); s.bodies[0].cmd.press = 8; for k in 60: s.step()
+	s.bodies[1].pos = Vector2(8, 5); s.bodies[0].cmd.aim = Vector2(8, 5); s.bodies[0].cmd.press = 2; for k in 60: s.step()
 	ok(s.bodies[0].pos.distance_to(s.bodies[1].pos) < 2.5 and s.bodies[1].has("shield"), "Cross the Sky reaches her")
 	var rider := s.bodies[3]; s.bodies[2].pos = Vector2(-7, 4); rider.pos = Vector2(-7, 5.2); s.bodies[2].cmd.move = Vector2.RIGHT; s.bodies[2].cmd.press = 4; for k in 45: s.step()
 	ok(rider.pos.x > -3.0, "Charon carries a friend: %s, boat %s" % [rider.pos, s.bodies[2].pos])
@@ -124,16 +124,16 @@ func _lessons() -> void:   # the first steps can be done from one end to the oth
 func _presses() -> void:   # no press is lost while the hands are full, and none comes back long after
 	var s := Sim.new("olympus", 1); var b := s.add("achilles", 0); s.add("asag", 1); s.state = Sim.FIGHT; b.pos = s.map.orb + Vector2(0, 4); s.bodies[1].pos = b.pos + Vector2(6, 0)
 	var press := func(slot: String): b.cmd.press = 1 << Body.SLOTS.find(slot)
-	b.cmd.aim = b.pos + Vector2(4, 0); press.call("m2"); s.step(); ok(b.cast.get("slot", "") == "m2", "the spear is being thrown"); press.call("space"); var went := false
+	b.cmd.aim = b.pos + Vector2(4, 0); press.call("q"); s.step(); ok(b.cast.get("slot", "") == "q", "the spear is being thrown"); press.call("space"); var went := false
 	for i in 50: s.step(); went = went or b.cd.space > 0.0
 	ok(went, "a leap asked for early in the throw comes after it")
 	for i in 900: s.step()
-	b.st["stun"] = {"t": 0.15, "p": 1.0, "by": 1, "all": 0.15}; press.call("m2"); went = false
-	for i in 20: s.step(); went = went or b.cast.get("slot", "") == "m2"
+	b.st["stun"] = {"t": 0.15, "p": 1.0, "by": 1, "all": 0.15}; press.call("q"); went = false
+	for i in 20: s.step(); went = went or b.cast.get("slot", "") == "q"
 	ok(went, "a throw asked for as the stun ends happens")
 	for i in 900: s.step()
-	b.st["stun"] = {"t": 1.0, "p": 1.0, "by": 1, "all": 1.0}; press.call("m2"); went = false
-	for i in 80: s.step(); went = went or b.cast.get("slot", "") == "m2"
+	b.st["stun"] = {"t": 1.0, "p": 1.0, "by": 1, "all": 1.0}; press.call("q"); went = false
+	for i in 80: s.step(); went = went or b.cast.get("slot", "") == "q"
 	ok(not went, "but not one asked for long before")
 func _landings() -> void:   # what stands where an ability came down belongs to one champion, and the game knows how to send it
 	var by := {}
@@ -206,7 +206,7 @@ func _rivers() -> void:   # a river carries foes, a broom clears the floor, a bl
 	var from := x.pos; var z := s.zone(b, b.abil.e, x.pos)
 	for k in 60: s.step()
 	ok(x.pos.x > from.x + 0.8 or s.map.solid(from + Vector2(1.0, 0), 0.5), "the current carried a foe %.1f m" % (x.pos.x - from.x))
-	s = arena("itztlacoliuhqui"); b = s.bodies[0]; x = s.bodies[2]; s.zone(x, x.abil.m1.merged({"kind": "zone", "rad": 1.0, "life": 9.0, "look": "fire"}, true), b.pos + b.face * 1.5); var n := s.zones.size(); Kits.go(s, b, "m2", b.abil.m2); ok(n == 1 and s.zones.is_empty(), "the broom left something on the floor")
+	s = arena("itztlacoliuhqui"); b = s.bodies[0]; x = s.bodies[2]; s.zone(x, x.abil.m1.merged({"kind": "zone", "rad": 1.0, "life": 9.0, "look": "fire"}, true), b.pos + b.face * 1.5); var n := s.zones.size(); Kits.go(s, b, "q", b.abil.q); ok(n == 1 and s.zones.is_empty(), "the broom left something on the floor")
 	x.pos = b.pos + b.face * 5.0; var saw := s.shown(b, x); s.status(b, "blind", 1.0, 0.0, x); ok(not s.shown(b, x) and (saw or not s.map.sight(b.pos, x.pos)), "a blindfold hides nothing")
 	b = Body.new(); b.setup("skadi"); b.alive = true; b.cast = {"slot": "m1", "t": 1.0, "all": 1.0}; var slow := b.speed(); b.st["glide"] = {"t": 1.0, "p": 0.0, "by": 0, "all": 1.0}; ok(b.speed() > slow * 1.5, "skis do not help")
 

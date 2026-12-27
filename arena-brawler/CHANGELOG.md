@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.115.0 (2026-12-27 09:44 UTC): Right click defends
+- Right click now defends (shield, counter, wall, heal) and Q attacks, for every champion who has one of each: 35 champions had the two swapped. Hades keeps his hook on right click and his counter on Q.
+- Breaths (Asag, Fafnir, Eitri, Set) are channels of about two and a half seconds. The breath stays at the mouth and turns with you, and the floor shows how far it reaches. You walk a little slower, C stops it, and so does any other ability.
+- Every ability that goes on for a while is larger and hits harder, because it can be interrupted. C stops all of them.
+- Melee swings stay live for a fifth of a second and move with you, so walking into someone during the swing hits them. Nobody is hit twice by one swing.
+- Walls that champions raise stop enemies on foot and dashing, as well as their shots. Leaps still go over, and your own side walks through.
+- Achilles and Patroclus hold a big round shield out in front of them for as long as they block. Anyone who counters or reflects stands braced, with their weapon up.
+- The practice range has a sixth dummy that shoots arrows at you, to dodge, block or counter. You heal up when nothing has hit you for a moment.
+
 ## v0.114.0 (2026-12-27 09:26 UTC): Plain words, counters and a hook
 - Every ability and every bio is rewritten to say plainly what happens. The numbers sit on their own line above it.
 - Hades has a new kit. Right click throws a hook on a chain that drags the first enemy it hits all the way to you. Space is a leap that knocks everyone at the landing into the air, and 2 is a longer, wider version of it. Q counters for one second and then stays a shield for three.

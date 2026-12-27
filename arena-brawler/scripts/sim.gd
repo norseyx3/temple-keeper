@@ -269,7 +269,7 @@ func _body(b: Body, dt: float) -> void:
 	# --- wishes: a press is remembered for a moment, so nothing is lost while another cast ends
 	if int(b.cmd.press) & MARK and b.mark_t <= dt: mark(b, b.cmd.aim)
 	b.mark_t -= dt; wish(b, dt)
-	if helpless: b.cast = {}; b.stream = {}   # a press in the last moment of a stun still counts
+	if helpless: b.cast = {}; b.swipe = {}; b.stream = {}   # a press in the last moment of a stun still counts
 	elif b.cast:
 		if b.cast.slot == "m1" and b.want != "" and b.want != "m1" and can(b, b.want): b.cast = {}; _start(b)
 		else:
@@ -278,6 +278,7 @@ func _body(b: Body, dt: float) -> void:
 	elif b.want != "" and b.rest <= 0.0 and b.move.is_empty() and can(b, b.want): _start(b)
 	if not b.alive: return
 	if b.stream: Kits.stream(self, b, dt)
+	if b.swipe: Kits.linger(self, b, dt)
 	# --- moving
 	if b.move: Kits.carry(self, b, dt)
 	else: _walk(b, dt)
@@ -290,9 +291,9 @@ func wish(b: Body, dt: float) -> void:
 	if b.want == "":
 		for i in [1, 0]: if int(b.cmd.hold) & ~b.let_go & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
 	b.let_go &= int(b.cmd.hold)
-	if b.cmd.cancel and (b.cast or b.want != ""):   # nothing is spent, and a button still held down has to be let go first
-		if b.cast: ev.append(["cancel", b.id])
-		b.cast = {}; b.rest = 0.1; b.want = ""; b.let_go = int(b.cmd.hold)
+	if b.cmd.cancel and (b.cast or b.stream or b.want != ""):   # nothing is spent, and a button still held down has to be let go first
+		if b.cast or b.stream: ev.append(["cancel", b.id])
+		b.cast = {}; b.stream = {}; b.rest = 0.1; b.want = ""; b.let_go = int(b.cmd.hold)
 	b.cmd.cancel = false
 
 func _walk(b: Body, dt: float) -> void:
@@ -309,7 +310,18 @@ func _walk(b: Body, dt: float) -> void:
 	if b.has("shove"): v = b.st.shove.at * b.st.shove.t / b.st.shove.all * 2.0
 	else: v += _elbows(b)
 	b.vel = b.vel.lerp(v, minf(1.0, dt * 18.0)) if not b.has("shove") else v
-	b.pos = map.slide(b.pos + b.vel * dt, b.r)
+	b.pos = map.slide(_barred(b, b.pos, b.pos + b.vel * dt), b.r)
+
+## Walls raised by the other side stop feet as well as shots; whoever raised them and their friends pass.
+const THICK := 0.3
+func bar(b: Body, at: Vector2) -> Dictionary:
+	for z in zones: if z.team != b.team and z.a.get("wall", false) and z.delay <= 0.0 and MapData.near_seg(at, z.pos - z.side, z.pos + z.side) < b.r + THICK: return z
+	return {}
+func _barred(b: Body, from: Vector2, to: Vector2) -> Vector2:
+	if b.has("ghost") or b.aloft(): return to
+	var z := bar(b, to); if z.is_empty(): return to
+	var on := Geometry2D.get_closest_point_to_segment(to, z.pos - z.side, z.pos + z.side); var out := from - on; var way := out.normalized() if out.length() > 0.02 else -b.face
+	return to.move_toward(on + way * (b.r + THICK), 0.5)   # it comes up under somebody: they are put aside, not thrown
 
 ## Whoever stands almost on top of somebody else drifts aside, so that a scuffle stays readable. Weaker than walking: one can still press in.
 const ROOM := 1.5
@@ -343,7 +355,7 @@ func guess(b: Body, dt: float) -> void:
 	var m := b.move
 	if m.kind == "dash":
 		var to: Vector2 = b.pos + m.dir * m.a.speed * dt; b.vel = m.dir * m.a.speed * 0.5; m.left -= m.a.speed * dt
-		if map.solid(to, b.r * 0.8): m.left = 0.0
+		if map.solid(to, b.r * 0.8) or bar(b, to): m.left = 0.0
 		else: b.pos = to
 		if m.left <= 0.0: b.move = {}; b.pos = map.spot(b.pos, b.r)
 	else:
@@ -363,6 +375,7 @@ func crop(b: Body, s: String) -> int:   # for an ability that gathers something 
 func can(b: Body, s: String) -> bool:
 	if not b.ready(s) or crop(b, s) == 0: return false   # nothing to gather: nothing is spent
 	if s != "m1" and b.has("silence"): return false
+	if s == "m1" and b.stream and b.stream.a.get("puff", false): return false   # the mouth is full; any other ability ends the breath
 	if b.has("root") and b.abil[s].kind in ["leap", "dash", "blink"]: return false
 	return state == FIGHT or state == OVER
 
@@ -370,6 +383,7 @@ func _start(b: Body) -> void:
 	var s := b.want; b.want = ""
 	var t := b.cast_time(s); var a: Dictionary = b.abil[s]
 	if s != "space" and s != "ex2" and b.has("hide") and a.kind != "self": b.st.erase("hide")
+	if b.stream and b.stream.a.get("puff", false): b.stream = {}
 	ev.append(["cast", b.id, s, t, b.combo])
 	if t <= 0.0: _loose(b, s); return
 	b.cast = {"slot": s, "t": t, "all": t}

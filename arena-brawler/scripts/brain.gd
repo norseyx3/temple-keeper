@@ -160,9 +160,9 @@ func _walk() -> void:
 		elif hurt < 0.4 and b.d.role != "Support": go = Vector2.ZERO
 		else: go = map.toward(b.pos, roam)
 	walk = (go + out).limit_length(1.0)
-	if walk and map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8):   # slide along what is in the way
+	if walk and (map.blocked(b.pos + walk.normalized() * 0.7, b.r * 0.8) or sim.bar(b, b.pos + walk.normalized() * 0.7)):   # slide along what is in the way
 		for a in [0.6, -0.6, 1.2, -1.2, 1.9, -1.9]:
-			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8): walk = walk.rotated(a); break
+			if not map.blocked(b.pos + walk.normalized().rotated(a) * 0.7, b.r * 0.8) and not sim.bar(b, b.pos + walk.normalized().rotated(a) * 0.7): walk = walk.rotated(a); break
 
 func _away(v: Vector2) -> Vector2:   # backwards, but toward the middle rather than into a corner
 	var back := -v.normalized()

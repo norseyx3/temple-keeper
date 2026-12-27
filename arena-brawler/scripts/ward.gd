@@ -51,6 +51,14 @@ static var ball: SphereMesh; static var tube: CylinderMesh; static var ribbon: Q
 var parts := {}          # what is shown -> [node, material, how much of it is there]
 var leaves: CPUParticles3D
 var sign_: Node3D; var sign_of := ""
+const SHIELDED := ["patroclus", "galahad"]   # who counters behind a shield of their own
+var bronze: Node3D; var lift := 0.0   # the great round shield of whoever blocks from the front
+static func _shield() -> Node3D:
+	var o := Node3D.new(); var c := Color(0.93, 0.66, 0.24)
+	var face := Fx.disc_of(0.98, 0.08, Color(0.72, 0.2, 0.16)); o.add_child(face); o.add_child(Fx.hoop(0.98, 0.17, c)); o.add_child(Fx.hoop(0.62, 0.07, c)); o.add_child(Fx.ball(Vector3(0.46, 0.26, 0.46), c, Vector3(0, 0.06, 0)))
+	for i in 8: var a := TAU * i / 8.0; var ray := Fx.cut("blade", Vector3(0.16, 0.05, 0.44), c, Vector3(sin(a) * 0.4, 0.07, -cos(a) * 0.4)); ray.rotation.y = -a; o.add_child(ray)
+	for mi in o.find_children("*", "GeometryInstance3D", true, false): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return o
 var had := 0.0; var left := 0.0; var hit := 0.0
 
 func _part(n: String) -> Array:
@@ -90,6 +98,11 @@ func tick(f: Fighter, dt: float) -> void:
 			(p[1] as ShaderMaterial).set_shader_parameter("hit", hit if n == "shield" else 0.0)
 		elif n == "fury": var wide := maxf(b.r + 0.42, tall * 0.36); o.scale = Vector3(wide, tall * 0.8, wide); o.position.y = tall * 0.4 - f.height
 		else: o.rotation.y = lerp_angle(o.rotation.y, atan2(-f.velocity.x, -f.velocity.z), 1.0 - exp(-dt * 14.0))
+	var blocks: bool = (b.has("block") or b.hero in SHIELDED and b.has("counter")) and not out; lift = move_toward(lift, 1.0 if blocks else 0.0, dt * (9.0 if blocks else 6.0))
+	if blocks and bronze == null: bronze = _shield(); add_child(bronze)
+	if bronze:
+		bronze.visible = lift > 0.02
+		var ease_ := 1.0 - pow(1.0 - lift, 3.0) + 0.18 * sin(lift * PI); var yaw: float = f.cmd.yaw; bronze.rotation = Vector3(-PI * 0.5 + 0.12, yaw, 0); bronze.position = Vector3(-sin(yaw), 0, -cos(yaw)) * (0.55 + 0.4 * lift) + Vector3.UP * (tall * 0.42); bronze.scale = Vector3.ONE * maxf(0.01, ease_) * tall * 0.44
 	var shell: Array = parts.get("shield", []); var up: bool = not shell.is_empty() and shell[0].visible
 	if not up and b.has("shield") and parts.has("counter") and parts.counter[0].visible: shell = parts.counter; up = true   # what the shield is made of already goes round while its owner waits for a blow
 	if up and b.has("shield"):

@@ -261,49 +261,49 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 
 | Champion | `m1` | `m2` | `space` | `q` | `e` | `r` | `ex1` | `ex2` | `f` |
 |---|---|---|---|---|---|---|---|---|---|
-| Raijin (`raijin_`) | Drumbeat | Thrown Thunder | Ride the Storm | Charged Skin | Downbeat | Rolling Thunder | The Great Drum | Eye of the Storm | Eight Drums |
-| Xochipilli (`xochipilli_`) | Heart Staff | Petal Fan | Pirouette | Encore | Heady Bloom | Song of the Feast | Butterflies | Grand Entrance | The Flower War |
-| Sun Wukong (`wukong_`) | Golden-Banded Staff | Longer! | Cloud Somersault | Born of Stone | Seventy-Two Changes | Whirling Staff | Pillar of the Sea | 108,000 Li | A Handful of Hairs |
+| Raijin (`raijin_`) | Drumbeat | Charged Skin | Ride the Storm | Thrown Thunder | Downbeat | Rolling Thunder | The Great Drum | Eye of the Storm | Eight Drums |
+| Xochipilli (`xochipilli_`) | Heart Staff | Encore | Pirouette | Petal Fan | Heady Bloom | Song of the Feast | Butterflies | Grand Entrance | The Flower War |
+| Sun Wukong (`wukong_`) | Golden-Banded Staff | Born of Stone | Cloud Somersault | Longer! | Seventy-Two Changes | Whirling Staff | Pillar of the Sea | 108,000 Li | A Handful of Hairs |
 | Hades (`hades_`) | Bident | Chains of Tartarus | Break the Ground | Wall of Shades | Grasping Dead | Tithe of Souls | Tartarus Opens | Raise Hell | Loose Cerberus |
-| Poseidon (`poseidon_`) | Trident | Undertow | Breaker | Tidal Wall | Riptide | Whirlpool | The Great Wave | High Tide | Earthshaker |
-| Achilles (`achilles_`) | Spear Thrust | Pelian Spear | Swift-Footed | Bronze Shield | Shield Bash | Rage of Achilles | A Hail of Spears | Over the Wall | Dipped in the Styx |
-| Patroclus (`patroclus_`) | Borrowed Spear | Javelin | Break the Line | His Shield | Shield Rim | Tend the Wounded | Volley of Two | Sixteenth Book | In His Armour |
-| Polyphemus (`polyphemus_`) | Tree-Trunk Club | Boulder | Stomp | Eat a Sheep | Ram's Charge | Cave-In | Rockslide | The Whole Flock | Nobody's Fury |
-| Camazotz (`camazotz_`) | Claws | Sacrificial Flints | Take Wing | Hang in the Dark | Echo Shriek | Blood Drink | Little Cousins | Death from Above | House of Bats |
-| Hou Yi (`hou_yi_`) | Bow Limb | Sunshot | Grand Leap | Cross the Sky | Tenth Sun | Nine Suns Down | Archer's Mercy | The Quickness | The Day of Ten Suns |
-| Ne Zha (`ne_zha_`) | Fire-Tipped Spear | Universe Ring | Wind Fire Wheels | Lotus Body | Red Sash | Three Heads, Six Arms | Golden Brick | Full Tilt | Nine Dragons' Fire |
-| Set (`set_`) | Was-Sceptre | Khamsin | Red Wind | No Remorse | Coffin, Made to Measure | Sandstorm | Storm over the Dunes | Ambush at the Feast | Fourteen Pieces |
-| Horus (`horus_`) | Royal Spear | Winged Sun | Falcon Dive | Under My Wings | Talons | Eye of Horus | Hundred Falcons | Two Lands | Sun and Moon |
-| Loki (`loki_`) | Two Knives | Thrown Knives | Not Here | Fair Copy | Cut Her Hair | Hidden in Plain Sight | Jormungand's Little Brother | Somewhere Else | The Wolf Gets Out |
-| Thor (`thor_`) | Mjolnir | Thrown Hammer | Goat Chariot | Belt of Strength | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
-| Heimdall (`heimdall_`) | Man-Head | Horn Blast | Gold-Top | Watchman's Ward | Hears the Grass Grow | Rainbow Bridge | Louder | Sealskin | Gjallarhorn |
-| Eitri (`eitri_`) | The Maker's Hammer | Brokkr's Bellows | Head First | Unfinished Armour | Slag Pillar | Draupnir | White Heat | Masterwork | Gullinbursti |
-| Uriel (`uriel_`) | Flaming Sword | Open Hand | Down from Heaven | Cherub's Guard | Key to the Abyss | The Courses of the Lights | A Word to Noah | Prince of Thunder | It Turned Every Way |
-| Itztlacoliuhqui (`itztlacoliuhqui_`) | Curved Obsidian | Straw Broom | Cold Snap | Turned to Stone | See As I See | Plant-Killer | The Arrow, Returned | Clean Sweep | Everything Lies Fallow |
-| Asag (`asag_`) | Boulder Fists | Head Fever | Landslide | Hide of Stone | Sons of the Mountain | The Rivers Boil | Close Ranks | Rockfall | The Army of Stones |
-| Geb (`geb_`) | Field Mattock | The Great Cackler | Go to Ground | Barley on His Back | He Laughs | In the Ribs | The Egg the Sun Came From | High Country | Nut Above, Geb Below |
-| Fafnir (`fafnir_`) | Claw, Claw, Bite | Venom | Uncoil | Helm of Terror | Mine | Give It Back | Tail | Only the Belly | A River of Venom |
-| Xiuhtecuhtli (`xiuhtecuhtli_`) | Fire Drill | Turquoise Serpent | Walk on Coals | Turquoise Mask | Three Hearthstones | First Into the Fire | Four Roads and the Middle | Share the Fire | The Binding of the Years |
-| Dullahan (`dullahan_`) | Spine Whip | Hold Up the Head | Black Horse | No Gate Holds | Basin of Blood | He Says Your Name | The Silent Coach | Does Not Stop | The Dead Ride With Him |
-| Itzpapalotl (`itzpapalotl_`) | Jaguar Claws | Loose Knives | Flutter | The Cloak Nobody Sees | Follow the Deer | Rain of Glass | Moth, Flame | Tamoanchan | Wings Open, Wings Close |
-| Lilith (`lilith_`) | Talons | Screech Owl | Said the Name and Flew | I Will Not | Night Wind | Three Angels | A Hundred Children a Day | The Same Clay | Night Has No Door |
-| Ek Chuah (`ek_chuah_`) | Road Spear | Final Offer | Knows a Short Cut | Drinking Chocolate | Beans, Counted | Set Down the Pack | Three Stones and Copal | Market Day | The Price Goes Up |
+| Poseidon (`poseidon_`) | Trident | Tidal Wall | Breaker | Undertow | Riptide | Whirlpool | The Great Wave | High Tide | Earthshaker |
+| Achilles (`achilles_`) | Spear Thrust | Bronze Shield | Swift-Footed | Pelian Spear | Shield Bash | Rage of Achilles | A Hail of Spears | Over the Wall | Dipped in the Styx |
+| Patroclus (`patroclus_`) | Borrowed Spear | His Shield | Break the Line | Javelin | Shield Rim | Tend the Wounded | Volley of Two | Sixteenth Book | In His Armour |
+| Polyphemus (`polyphemus_`) | Tree-Trunk Club | Eat a Sheep | Stomp | Boulder | Ram's Charge | Cave-In | Rockslide | The Whole Flock | Nobody's Fury |
+| Camazotz (`camazotz_`) | Claws | Hang in the Dark | Take Wing | Sacrificial Flints | Echo Shriek | Blood Drink | Little Cousins | Death from Above | House of Bats |
+| Hou Yi (`hou_yi_`) | Bow Limb | Cross the Sky | Grand Leap | Sunshot | Tenth Sun | Nine Suns Down | Archer's Mercy | The Quickness | The Day of Ten Suns |
+| Ne Zha (`ne_zha_`) | Fire-Tipped Spear | Lotus Body | Wind Fire Wheels | Universe Ring | Red Sash | Three Heads, Six Arms | Golden Brick | Full Tilt | Nine Dragons' Fire |
+| Set (`set_`) | Was-Sceptre | No Remorse | Red Wind | Khamsin | Coffin, Made to Measure | Sandstorm | Storm over the Dunes | Ambush at the Feast | Fourteen Pieces |
+| Horus (`horus_`) | Royal Spear | Under My Wings | Falcon Dive | Winged Sun | Talons | Eye of Horus | Hundred Falcons | Two Lands | Sun and Moon |
+| Loki (`loki_`) | Two Knives | Fair Copy | Not Here | Thrown Knives | Cut Her Hair | Hidden in Plain Sight | Jormungand's Little Brother | Somewhere Else | The Wolf Gets Out |
+| Thor (`thor_`) | Mjolnir | Belt of Strength | Goat Chariot | Thrown Hammer | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
+| Heimdall (`heimdall_`) | Man-Head | Watchman's Ward | Gold-Top | Horn Blast | Hears the Grass Grow | Rainbow Bridge | Louder | Sealskin | Gjallarhorn |
+| Eitri (`eitri_`) | The Maker's Hammer | Unfinished Armour | Head First | Brokkr's Bellows | Slag Pillar | Draupnir | White Heat | Masterwork | Gullinbursti |
+| Uriel (`uriel_`) | Flaming Sword | Cherub's Guard | Down from Heaven | Open Hand | Key to the Abyss | The Courses of the Lights | A Word to Noah | Prince of Thunder | It Turned Every Way |
+| Itztlacoliuhqui (`itztlacoliuhqui_`) | Curved Obsidian | Turned to Stone | Cold Snap | Straw Broom | See As I See | Plant-Killer | The Arrow, Returned | Clean Sweep | Everything Lies Fallow |
+| Asag (`asag_`) | Boulder Fists | Hide of Stone | Landslide | Head Fever | Sons of the Mountain | The Rivers Boil | Close Ranks | Rockfall | The Army of Stones |
+| Geb (`geb_`) | Field Mattock | Barley on His Back | Go to Ground | The Great Cackler | He Laughs | In the Ribs | The Egg the Sun Came From | High Country | Nut Above, Geb Below |
+| Fafnir (`fafnir_`) | Claw, Claw, Bite | Helm of Terror | Uncoil | Venom | Mine | Give It Back | Tail | Only the Belly | A River of Venom |
+| Xiuhtecuhtli (`xiuhtecuhtli_`) | Fire Drill | Turquoise Mask | Walk on Coals | Turquoise Serpent | Three Hearthstones | First Into the Fire | Four Roads and the Middle | Share the Fire | The Binding of the Years |
+| Dullahan (`dullahan_`) | Spine Whip | No Gate Holds | Black Horse | Hold Up the Head | Basin of Blood | He Says Your Name | The Silent Coach | Does Not Stop | The Dead Ride With Him |
+| Itzpapalotl (`itzpapalotl_`) | Jaguar Claws | The Cloak Nobody Sees | Flutter | Loose Knives | Follow the Deer | Rain of Glass | Moth, Flame | Tamoanchan | Wings Open, Wings Close |
+| Lilith (`lilith_`) | Talons | I Will Not | Said the Name and Flew | Screech Owl | Night Wind | Three Angels | A Hundred Children a Day | The Same Clay | Night Has No Door |
+| Ek Chuah (`ek_chuah_`) | Road Spear | Drinking Chocolate | Knows a Short Cut | Final Offer | Beans, Counted | Set Down the Pack | Three Stones and Copal | Market Day | The Price Goes Up |
 | Hyacinthus (`hyacinthus_`) | Discus | Apollo's Throw | West Wind | Jealous Gust | Buried Bulb | Bed of Hyacinths | Sunlit Discus | Tailwind | Solar Noon |
-| Thoth (`thoth_`) | Ink Bolt | Hieroglyph | Turn the Page | Moon Disc | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
+| Thoth (`thoth_`) | Ink Bolt | Moon Disc | Turn the Page | Hieroglyph | Binding Word | Spilled Ink | A Full Sentence | Five Stolen Days | It Is Written |
 | Zeus (`zeus_`) | Thunderbolt | Chain Lightning | Storm Step | Thunderclap | Eagle of Zeus | Thundercloud | The Master Bolt | Guise of the Swan | Wrath of Olympus |
-| Atalanta (`atalanta_`) | Hunting Bow | Split Arrow | Fleet of Foot | Wrestler's Throw | Golden Apple | The Footrace | Boar-Piercer | Bear's Daughter | The Great Hunt |
-| Medusa (`medusa_`) | Venom Fangs | Stony Gaze | Slither | Don't Look | Snake Nest | Spilled Venom | Hard Stare | Shed Skin | Petrify |
-| Hun Batz (`hun_batz_`) | Obsidian Chisels | Howl | Vine Swing | Mocking Dance | Ink Pot | Fast Handwriting | Heard for Miles | Through the Canopy | The Troupe |
-| Chang'e (`chang_e_`) | Moon Blade | Two Crescents | Weightless | Moonlit Veil | Call Them Home | Pool of Moonlight | Osmanthus Storm | Jade Rabbit | Thousand-Mile Moon |
-| Hephaestus (`hephaestus_`) | Hot Rivets | Slag | Steam Vent | Golden Handmaid | Bronze Automaton | Forge Floor | Bigger Automaton | The Net | Etna |
+| Atalanta (`atalanta_`) | Hunting Bow | Wrestler's Throw | Fleet of Foot | Split Arrow | Golden Apple | The Footrace | Boar-Piercer | Bear's Daughter | The Great Hunt |
+| Medusa (`medusa_`) | Venom Fangs | Don't Look | Slither | Stony Gaze | Snake Nest | Spilled Venom | Hard Stare | Shed Skin | Petrify |
+| Hun Batz (`hun_batz_`) | Obsidian Chisels | Mocking Dance | Vine Swing | Howl | Ink Pot | Fast Handwriting | Heard for Miles | Through the Canopy | The Troupe |
+| Chang'e (`chang_e_`) | Moon Blade | Moonlit Veil | Weightless | Two Crescents | Call Them Home | Pool of Moonlight | Osmanthus Storm | Jade Rabbit | Thousand-Mile Moon |
+| Hephaestus (`hephaestus_`) | Hot Rivets | Golden Handmaid | Steam Vent | Slag | Bronze Automaton | Forge Floor | Bigger Automaton | The Net | Etna |
 | Ra (`ra_`) | Sunray | Eye of Ra | Solar Barque | Too Bright | Heatstroke | Hour of Noon | Second Look | Ankh | The Twelve Hours |
-| Freya (`freya_`) | Falcon Feather | Brisingamen | Falcon Cloak | She Said No | Cat Chariot | Seidr | Rain of Feathers | Tears of Gold | Ride of the Valkyries |
-| Mephisto (`mephisto_`) | Sharp Quill | Sign Here | The Way He Came In | The Borrowed Cloak | Auerbach's Cellar | The Heart of the Poodle | Small Print | A Fair Exchange | Walpurgis Night |
+| Freya (`freya_`) | Falcon Feather | She Said No | Falcon Cloak | Brisingamen | Cat Chariot | Seidr | Rain of Feathers | Tears of Gold | Ride of the Valkyries |
+| Mephisto (`mephisto_`) | Sharp Quill | The Borrowed Cloak | The Way He Came In | Sign Here | Auerbach's Cellar | The Heart of the Poodle | Small Print | A Fair Exchange | Walpurgis Night |
 | Skadi (`skadi_`) | Mountain Bow | Harpoon Arrow | Telemark | Judged by the Feet | The Snake She Hung | My Father's Eyes | Winter Quarry | Downhill | Thrymheim |
 | Ishtar (`ishtar_`) | Morning Star | Her Lion | Through the Gate | Come, Be My Lover | I Will Smash the Door | Dress of Stars | Eight Points | Leave a Jewel at the Gate | The Bull of Heaven |
 | Tiamat (`tiamat_`) | Salt Water | Venom for Blood | Dive | The Noise You Make | Scorpion Man | Furious Serpent | Before the Sky Had a Name | Tablet of Destinies | Eleven Monsters |
 | Barbatos (`barbatos_`) | Hunting Gun | Loose the Dogs | Into Cover | What the Birds Say | Spring Trap | Start the Stag | Both Barrels | Friends Again | Four Kings, Four Trumpets |
-| Zurvan (`zurvan_`) | Moment | The Twins | That Did Not Happen | Stop | A Long Afternoon | Old Age | It Already Happened | Take Your Time | Twelve Thousand Years |
+| Zurvan (`zurvan_`) | Moment | Stop | That Did Not Happen | The Twins | A Long Afternoon | Old Age | It Already Happened | Take Your Time | Twelve Thousand Years |
 | Persephone (`persephone_`) | Thorns | In Bloom | Pomegranate Seed | Veil of Petals | Grasping Roots | Ring of Flowers | Full Bloom | Winter's Grip | Return of Spring |
 | Ah Puch (`ah_puch_`) | Rot | Owl Messenger | Dance of Bones | Bell Toll | Harvest | Grave Pit | Parliament of Owls | Death Knell | House of Xibalba |
 | Tu'er Shen (`tuer_shen_`) | Needle and Thread | Mooncake | Moon Hop | Two Hearts | Red Thread | Pound the Elixir | Thousand Li Thread | Meet Me Halfway | Fated |
@@ -375,7 +375,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **The match:** `count` (3, 2, 1), `fight`, `horn` (the arena closes), `altar_good` and `altar_bad` (who took the orb), `win`, `lose`
 - **The stands:** `crowd_bed` (a murmur that must end where it begins), `crowd_cheer`, `crowd_gasp`, `crowd_roar`
 - **Menus:** `hover`, `click`, `tick`
-- **Raijin:** `raijin_m2`, `raijin_space`, `raijin_space_land`, `raijin_q`, `thunder`, `raijin_e`, `raijin_r`, `raijin_ex1`, `raijin_ex2`, `raijin_ex2_land`, `raijin_f`, `swing_raijin`, `swing_raijin_end`, `ult_raijin`
+- **Raijin:** `raijin_m2`, `thunder`, `raijin_space`, `raijin_space_land`, `raijin_q`, `raijin_e`, `raijin_r`, `raijin_ex1`, `raijin_ex2`, `raijin_ex2_land`, `raijin_f`, `swing_raijin`, `swing_raijin_end`, `ult_raijin`
 - **Xochipilli:** `xochipilli_m2`, `xochipilli_space`, `xochipilli_q`, `xochipilli_e`, `xochipilli_r`, `xochipilli_ex1`, `xochipilli_ex2`, `xochipilli_ex2_land`, `swing_xochipilli`, `swing_xochipilli_end`, `ult_xochipilli`
 - **Sun Wukong:** `wukong_m2`, `wukong_space`, `wukong_space_land`, `wukong_q`, `wukong_e`, `stone`, `wukong_r`, `wukong_ex1`, `wukong_ex2`, `wukong_ex2_land`, `wukong_f`, `swing_wukong`, `swing_wukong_end`, `ult_wukong`
 - **Hades:** `hades_m2`, `hades_space`, `hades_space_land`, `hades_q`, `hades_e`, `hades_r`, `hades_ex1`, `hades_ex2`, `hades_ex2_land`, `hades_f`, `swing_hades`, `swing_hades_end`, `ult_hades`
@@ -384,12 +384,12 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Patroclus:** `patroclus_m2`, `patroclus_space`, `patroclus_q`, `patroclus_e`, `patroclus_r`, `patroclus_ex1`, `patroclus_ex2`, `patroclus_ex2_land`, `swing_patroclus`, `swing_patroclus_end`, `ult_patroclus`
 - **Polyphemus:** `polyphemus_m2`, `polyphemus_space`, `polyphemus_space_land`, `polyphemus_q`, `polyphemus_e`, `polyphemus_r`, `polyphemus_ex1`, `polyphemus_ex2`, `polyphemus_f`, `swing_polyphemus`, `swing_polyphemus_end`, `ult_polyphemus`
 - **Camazotz:** `camazotz_m2`, `camazotz_space`, `camazotz_q`, `camazotz_e`, `camazotz_r`, `camazotz_ex1`, `camazotz_ex2`, `camazotz_ex2_land`, `swing_camazotz`, `swing_camazotz_end`, `ult_camazotz`
-- **Hou Yi:** `hou_yi_m2`, `hou_yi_space`, `hou_yi_space_land`, `hou_yi_q`, `hou_yi_q_land`, `hou_yi_e`, `hou_yi_r`, `hou_yi_ex1`, `hou_yi_ex2`, `swing_hou_yi`, `swing_hou_yi_end`, `ult_hou_yi`
-- **Ne Zha:** `ne_zha_m2`, `ne_zha_space`, `ne_zha_q`, `flame`, `ne_zha_e`, `ne_zha_r`, `ne_zha_ex1`, `ne_zha_ex2`, `swing_ne_zha`, `swing_ne_zha_end`, `ult_ne_zha`
+- **Hou Yi:** `hou_yi_m2`, `hou_yi_m2_land`, `hou_yi_space`, `hou_yi_space_land`, `hou_yi_q`, `hou_yi_e`, `hou_yi_r`, `hou_yi_ex1`, `hou_yi_ex2`, `swing_hou_yi`, `swing_hou_yi_end`, `ult_hou_yi`
+- **Ne Zha:** `ne_zha_m2`, `flame`, `ne_zha_space`, `ne_zha_q`, `ne_zha_e`, `ne_zha_r`, `ne_zha_ex1`, `ne_zha_ex2`, `swing_ne_zha`, `swing_ne_zha_end`, `ult_ne_zha`
 - **Set:** `set_m2`, `set_space`, `set_q`, `set_e`, `set_r`, `set_ex1`, `set_ex2`, `set_ex2_land`, `set_f`, `swing_set`, `swing_set_end`, `ult_set`
 - **Horus:** `horus_m2`, `horus_space`, `horus_space_land`, `horus_q`, `horus_e`, `horus_r`, `horus_ex1`, `horus_ex2`, `horus_ex2_land`, `swing_horus`, `swing_horus_end`, `ult_horus`
 - **Loki:** `loki_m2`, `loki_space`, `blink`, `loki_q`, `loki_e`, `loki_r`, `loki_ex1`, `loki_ex2`, `loki_f`, `swing_loki`, `swing_loki_end`, `ult_loki`
-- **Thor:** `thor_m2`, `thor_space`, `thor_q`, `thunder`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
+- **Thor:** `thor_m2`, `thunder`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
 - **Heimdall:** `heimdall_m2`, `heimdall_space`, `heimdall_q`, `heimdall_e`, `heimdall_r`, `heimdall_ex1`, `heimdall_ex2`, `swing_heimdall`, `swing_heimdall_end`, `ult_heimdall`
 - **Eitri:** `eitri_m2`, `eitri_space`, `eitri_space_crash`, `eitri_q`, `eitri_e`, `eitri_r`, `eitri_ex1`, `eitri_ex2`, `swing_eitri`, `swing_eitri_end`, `ult_eitri`
 - **Uriel:** `uriel_m2`, `uriel_space`, `uriel_space_land`, `uriel_q`, `uriel_e`, `uriel_r`, `uriel_ex1`, `uriel_ex2`, `uriel_ex2_land`, `swing_uriel`, `swing_uriel_end`, `ult_uriel`
@@ -397,7 +397,7 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Asag:** `asag_m2`, `asag_space`, `asag_q`, `asag_e`, `asag_r`, `asag_ex1`, `asag_ex2`, `swing_asag`, `swing_asag_end`, `ult_asag`
 - **Geb:** `geb_m2`, `geb_space`, `geb_space_land`, `geb_q`, `geb_e`, `geb_r`, `geb_ex1`, `geb_ex2`, `swing_geb`, `swing_geb_end`, `ult_geb`
 - **Fafnir:** `fafnir_m2`, `fafnir_space`, `fafnir_q`, `fafnir_e`, `fafnir_r`, `fafnir_ex1`, `fafnir_ex2`, `swing_fafnir`, `swing_fafnir_end`, `ult_fafnir`
-- **Xiuhtecuhtli:** `xiuhtecuhtli_m2`, `xiuhtecuhtli_space`, `xiuhtecuhtli_q`, `flame`, `xiuhtecuhtli_e`, `xiuhtecuhtli_r`, `xiuhtecuhtli_ex1`, `xiuhtecuhtli_ex2`, `swing_xiuhtecuhtli`, `swing_xiuhtecuhtli_end`, `ult_xiuhtecuhtli`
+- **Xiuhtecuhtli:** `xiuhtecuhtli_m2`, `flame`, `xiuhtecuhtli_space`, `xiuhtecuhtli_q`, `xiuhtecuhtli_e`, `xiuhtecuhtli_r`, `xiuhtecuhtli_ex1`, `xiuhtecuhtli_ex2`, `swing_xiuhtecuhtli`, `swing_xiuhtecuhtli_end`, `ult_xiuhtecuhtli`
 - **Dullahan:** `dullahan_m2`, `dullahan_space`, `dullahan_q`, `dullahan_e`, `dullahan_r`, `dullahan_ex1`, `dullahan_ex2`, `swing_dullahan`, `swing_dullahan_end`, `ult_dullahan`
 - **Itzpapalotl:** `itzpapalotl_m2`, `itzpapalotl_space`, `itzpapalotl_space_land`, `itzpapalotl_q`, `itzpapalotl_e`, `itzpapalotl_r`, `itzpapalotl_ex1`, `itzpapalotl_ex2`, `swing_itzpapalotl`, `swing_itzpapalotl_end`, `ult_itzpapalotl`
 - **Lilith:** `lilith_m2`, `lilith_space`, `lilith_space_land`, `lilith_q`, `lilith_e`, `lilith_r`, `lilith_ex1`, `lilith_ex2`, `swing_lilith`, `swing_lilith_end`, `ult_lilith`

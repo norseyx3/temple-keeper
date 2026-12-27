@@ -121,13 +121,22 @@ static func swing(sim: Sim, b: Body, slot: String, a: Dictionary, dir: Vector2) 
 	elif hit.get("puff", false): sim.say("flame", b.pos, [hit.reach, hit.cone, dir.angle(), b.id])
 	else: sim.ev.append(["swing", b.id, hit.reach, hit.cone, last, step, slot])
 	if step >= 0: sim.snd("swing_" + b.hero + ("_end" if last else ""), b.pos)
-	for t in sim.bodies:
-		if t == b or not t.alive or (t.team == b.team and not a.has("heal")): continue
-		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): sim.touch(b, t, hit, dir, 1.0, true)
+	var done := []; strike(sim, b, a, hit, dir, done)
+	if not a.has("stream") and not hit.get("beam", false) and not hit.get("puff", false): b.swipe = {"a": a, "hit": hit, "t": LINGER, "done": done}
 	if hit.get("clears", false): sim.sweep(b, func(p, r): return in_cone(b, dir, p, r, hit))
 	if in_cone(b, dir, sim.orb.pos, 0.7, hit): sim.hit_orb(b, hit.get("dmg", 0.0))
 	if hit.get("beam", false): sim.say("beam", b.pos + dir * hit.reach, [b.pos + dir * 0.6, b.d.color, b.team, hit.get("thick", 0.0)])
 	if hit.has("with"): fan(sim, b, hit.with, dir)
+
+const LINGER := 0.2          # how long a blow stays live after it lands: whoever steps into it in that time is hit too, and once only
+static func strike(sim: Sim, b: Body, a: Dictionary, hit: Dictionary, dir: Vector2, done: Array) -> void:
+	for t in sim.bodies:
+		if t == b or t.id in done or not t.alive or (t.team == b.team and not a.has("heal")): continue
+		if in_cone(b, dir, t.pos, t.r, hit) and sim.map.clear(b.pos, t.pos): done.append(t.id); sim.touch(b, t, hit, dir, 1.0, true)
+static func linger(sim: Sim, b: Body, dt: float) -> void:
+	b.swipe.t -= dt
+	if b.swipe.t <= 0.0: b.swipe = {}; return
+	strike(sim, b, b.swipe.a, b.swipe.hit, b.face, b.swipe.done)
 
 static func in_cone(b: Body, dir: Vector2, p: Vector2, r: float, a: Dictionary) -> bool:
 	var v := p - b.pos; var d := v.length()
@@ -189,7 +198,7 @@ static func carry(sim: Sim, b: Body, dt: float) -> void:   # leaps, blinks and d
 		b.vel = m.dir * a.get("speed", 16.0) * 0.5
 		if a.has("rider"):   # passengers crowd round the ferryman, and get off when the boat stops
 			b.pos = b.pos.lerp(sim.bodies[a.rider].pos + a.seat, 0.35); m.left = m.left - v if sim.bodies[a.rider].move.get("kind", "") == "dash" else 0.0
-		elif sim.map.solid(to, b.r * 0.8): m.left = 0.0; _crash(sim, b, m)
+		elif sim.map.solid(to, b.r * 0.8) or sim.bar(b, to): m.left = 0.0; _crash(sim, b, m)
 		elif a.has("crash") and _own_pillar(sim, b, to): m.left = 0.0; _crash(sim, b, m)
 		else: b.pos = to; m.left -= v
 		if a.has("dmg") or a.has("fx"):

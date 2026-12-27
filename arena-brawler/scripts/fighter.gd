@@ -37,6 +37,7 @@ func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
 	marks = Fx.feet(b.r + 0.34, col, not kin); add_child(marks); tell = Fx.tell(col); add_child(tell); foe = not kin; col_ = col
 	cmd.yaw = yaw_of(b.face); model.rotation.y = cmd.yaw
 	wake = Gait.wake(b.hero); if wake: add_child(wake)
+	hilt = Node3D.new(); add_child(hilt); hilt.position.y = 0.85
 	ward = Ward.new(); add_child(ward); woe = Woe.new(); add_child(woe)
 	crown = clampf(_crown(), b.d.h * BIG, b.d.h * BIG * 1.4); model.animate(self, 0.0)
 
@@ -89,6 +90,7 @@ func facing_yaw() -> Vector3: return Vector3(-sin(cmd.yaw), 0, -cos(cmd.yaw))
 func chest() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.55
 func head_pos() -> Vector3: return global_position + Vector3.UP * b.d.h * 0.9
 
+var hilt: Node3D                 # the sweep of a blow hangs here, so it goes and turns with them
 func follow(k: float, dt: float) -> void:
 	var p := b.was.lerp(b.pos, k) + b.slip
 	b.slip *= exp(-dt * 12.0)
@@ -100,7 +102,7 @@ func follow(k: float, dt: float) -> void:
 	position = Vector3(p.x, height, p.y); grounded = height < 0.25
 	marks.position.y = 0.06 - height; _tell()
 	_go(dt)
-	cmd.yaw = yaw_of(b.face)
+	cmd.yaw = yaw_of(b.face); hilt.rotation.y = cmd.yaw
 	velocity = Vector3(b.vel.x, 0.0, b.vel.y) if b.move.is_empty() or b.move.kind == "dash" else Vector3.ZERO
 	if b.move.get("kind", "") == "leap":   # so that the body leans into the jump and gives at the knees when it lands
 		var way: Vector2 = (Vector2(b.move.to) - Vector2(b.move.from)) / maxf(b.move.all, 0.1); velocity = Vector3(way.x, cos(clampf(b.move.t / b.move.all, 0, 1) * PI) * 9.0, way.y)
@@ -109,6 +111,7 @@ func follow(k: float, dt: float) -> void:
 	for n in ["stun", "lift", "sleep", "charm", "lure", "fear", "slow", "root", "fury", "ink", "brittle", "pact", "blind", "rot", "ghost", "hide", "burn", "steady", "aegis", "counter"]:
 		var on := b.has(n)
 		if shown.get(n, false) != on: shown[n] = on; model.status({"hide": "hidden"}.get(n, n), on)
+	vars["blocking"] = b.has("block"); vars["braced"] = b.has("counter") or b.has("aegis")
 	ward.tick(self, dt); woe.tick(self, dt)
 	if b.alive != was_alive:
 		was_alive = b.alive; marks.visible = b.alive

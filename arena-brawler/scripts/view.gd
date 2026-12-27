@@ -344,10 +344,10 @@ func hear(events: Array) -> void:
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)
 				var own: String = "%s.%s" % [f.b.hero, e[6]] if e[5] < 0 and e.size() > 6 else ""
 				if Bursts.SWEEPS.has(own): Bursts.sweep(self, at, own, y, e[2], e[3])
-				elif e[3] < 20.0: Fx.thrust(self, at, y, e[2], team_col(f.b.team))
+				elif e[3] < 20.0: Fx.thrust(f.hilt, Vector3.ZERO, 0.0, e[2], team_col(f.b.team))
 				else:
 					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Color(1, 0.97, 0.88) if e[1] == me else team_col(f.b.team).lightened(0.15)
-					Fx.arc(self, at, y, e[2] + 0.2, e[3], c, 0.3 if e[4] else 0.22, Chains.WAY.get(blow, 1))
+					Fx.arc(f.hilt, Vector3.ZERO, 0.0, e[2] + 0.2, e[3], c, 0.34 if e[4] else 0.27, Chains.WAY.get(blow, 1))
 					if blow in ["slam", "chop", "beat_both"]: Fx.ring(self, v3(f.b.pos + f.b.face * e[2] * 0.75, 0.1), 0.8, c)   # it comes down on the floor
 					if e[4] and e[1] == me: shake = maxf(shake, 0.22)
 			"hop": if shots.has(e[1]) and shots[e[1]].visible: Summon.bite(self, "troupe", shots[e[1]].position)
@@ -430,7 +430,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 		"nova": _burst(at, x)
 		"gust": Fx.gust(self, at, x[0], team_col(x[1]))
 		"paid": Spectacle.bill(self, at)
-		"flame": Fx.flame(self, at + Vector3.UP * 0.8, Fighter.yaw_of(Vector2.from_angle(x[2])), x[0], x[1], x.size() > 3 and sim.bodies[x[3]].hero == "fafnir")
+		"flame": breathe(men[x[3]], x[0], x[1])
 		"crack": Fx.burst(self, at + Vector3.UP, x, 30, 8.0, 0.2); Fx.ring(self, at, 1.3, x)
 		"beam" when x.size() > 3 and x[3] > 0.0:   # the whole sun in one line: gold, edged in its side's colour
 			Fx.ray(self, v3(x[0], 0.9), at + Vector3.UP * 0.9, owned(x), Color(1, 0.8, 0.26), x[3] * 1.35, 0.34)
@@ -446,6 +446,13 @@ func _fx(n: String, at: Vector3, x) -> void:
 				for p: Vector2 in Form.along(a, x[0]): Fx.drop(self, at + v3(p.rotated(x[4])), Form.thick(a, x[0]), n, x[1])
 				Fx.no_ring = false
 			_burst(at, x); shake = maxf(shake, 0.25 + x[0] * 0.09)
+
+var breaths := {}                # who -> Breath
+func breathe(f: Fighter, reach: float, cone: float) -> void:   # each gust keeps the same breath going
+	if Fx.off: return
+	var o: Breath = breaths.get(f.b.id) if is_instance_valid(breaths.get(f.b.id)) else null
+	if o == null or absf(o.reach - reach) > 0.05: o = Breath.make(f, reach, cone, team_col(f.b.team)); breaths[f.b.id] = o; add_child(o)
+	o.left = f.b.stream.gap + 0.1 if f.b.stream else 0.34
 
 func _burst(at: Vector3, x: Array) -> void:
 	if x.size() > 6: Bursts.go(self, at, sim.bodies[x[5]].hero, x[6] % 100, x[0], x[6] >= 100)

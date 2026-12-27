@@ -317,7 +317,9 @@ func _process(dt: float) -> void:
 	draw = lerpf(draw, f.draw, soft.call(18.0)); guard = lerpf(guard, 1.0 if f.vars.get("blocking", false) else 0.0, soft.call(16.0))
 	busy = lerpf(busy, sin(clampf(f.reloading / f.d.fire.get("reload", 1.0), 0, 1) * PI) if f.reloading > 0.0 else 0.0, soft.call(12.0))
 	if draw > 0.02: _hold(arm_l, 86, draw); _hold(arm_r, 84 - 30 * draw, draw); _hold(held, -86, draw)
-	if guard > 0.02: _hold(arm_l, 82, guard)
+	braced = lerpf(braced, 1.0 if f.vars.get("braced", false) and act_t >= act_cast + act_hold else 0.0, soft.call(14.0))
+	if guard > 0.02: _pose(arm_l, SHIELD, guard); _turn(chest, Vector3(-0.16, 0, 0) * guard)
+	if braced > 0.02: _pose(arm_l, Vector3(96, -34, 0), braced); _pose(arm_r, Vector3(88, 34, 0), braced)
 	if palms:   # what they are about to throw gathers in the hands
 		var on := f is Fighter and f.b != null and f.b.alive and not f.b.cast.is_empty(); spell = lerpf(spell, 1.0 if on else 0.0, soft.call(22.0 if on else 9.0))
 		for g: Node3D in palms: g.visible = spell > 0.04; g.scale = Vector3.ONE * 0.09 * maxf(spell, 0.01) * (1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.03))
@@ -342,7 +344,7 @@ func _process(dt: float) -> void:
 	else: spin = lerp_angle(spin, 0.0, soft.call(12.0))
 	busy_blow = maxf(0.0, busy_blow - dt)
 	var acting := act_t < act_cast + act_hold; var ruled := asleep or not coming.is_empty() or habit_t < 0.0 or plight.keys().any(func(n): return not n in ["slow", "root"])   # by something that wants the whole body
-	var hands := ruled or acting or busy_blow > 0.0 or draw > 0.1 or guard > 0.1 or busy > 0.1
+	var hands := ruled or acting or busy_blow > 0.0 or draw > 0.1 or guard > 0.1 or braced > 0.1 or busy > 0.1
 	stance.lay(self, dt, (1.0 - walk) * (1.0 - aloft), 0.0 if hands else 1.0 - 0.6 * aloft, 0.0 if ruled or acting and Gestures.weight(act_g).has("legs") else 0.6 if hands else 1.0)
 	gait.lay(self, dt, walk if not asleep else 0.0, aloft)
 	root.position = Vector3(gait.side, gait.up, 0.0).rotated(Vector3.UP, hips) if not asleep else Vector3.ZERO
@@ -356,6 +358,7 @@ func _process(dt: float) -> void:
 			elif act_on: act_on = false; act_t = 99.0; busy_blow = 0.0; tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 		act_t += dt; var w := Gestures.sway(act_g, act_t, act_cast, act_hold); var kneel := walk < 0.4 and limbs.has("leg_right") and Gestures.weight(act_g).has("legs")
 		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
+	crouch = minf(crouch, -0.12 * maxf(guard, braced * 0.7))   # low behind the shield
 	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
 	if not Fx.off: loose.run(dt, flow if not asleep else Vector3.ZERO, push if not asleep else Vector3.ZERO, f.velocity.y, rotation.y, walk)
@@ -394,6 +397,10 @@ func _plight(dt: float, f: Fighter) -> void:
 
 static func _turn(n: Node3D, by: Vector3) -> void:
 	if n: n.quaternion = Quaternion.from_euler(by) * n.quaternion
+const SHIELD := Vector3(24, -86, -34)   # the flat of it to the front, up before the chest
+var braced := 0.0
+static func _pose(n: Node3D, by: Vector3, much: float) -> void:   # lift, turn inward, away from the side
+	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.UP, deg_to_rad(by.y)) * Quaternion(Vector3.BACK, deg_to_rad(by.z)) * Quaternion(Vector3.RIGHT, deg_to_rad(by.x)), clampf(much, 0, 1))
 static func _hold(n: Node3D, tilt: float, much: float) -> void:
 	if n: n.quaternion = n.quaternion.slerp(Quaternion(Vector3.RIGHT, deg_to_rad(tilt)), clampf(much * 1.6, 0, 1))
 

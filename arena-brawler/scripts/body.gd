@@ -31,6 +31,7 @@ var cd := {}
 var cast := {}                  # {slot, t, all}
 var rest := 0.0
 var move := {}                  # a leap or dash under way
+var swipe := {}                 # a blow still in the air: it goes where its owner goes
 var stream := {}                # an ability that keeps going
 var st := {}                    # status -> {t, p, by, all}
 var let_go := 0                 # buttons that were down when a cast was taken back: they count again once released
@@ -66,7 +67,7 @@ static func _via(a: Dictionary, n: String) -> void:   # every part of an ability
 	a["via"] = n
 
 func fresh() -> void:           # the start of a round
-	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; st = {}; rest = 0.0; combo = 0; combo_t = 0.0
+	hp = max_hp; cap = max_hp; alive = true; cast = {}; move = {}; stream = {}; swipe = {}; st = {}; rest = 0.0; combo = 0; combo_t = 0.0
 	sore = {}; kept = {}; trace = []; seed_at = Vector2.INF; vel = Vector2.ZERO; want = ""; last_hit = -1; last_via = ""; hard_t = 9.0; poke_t = 0.0
 	for s in SLOTS: cd[s] = 0.0
 
@@ -86,6 +87,7 @@ func speed() -> float:
 	var s: float = d.speed * speed_mul * (1.0 + amount("haste")) * (1.0 - (0.0 if st.has("steady") else amount("slow")))
 	if st.has("fury"): s *= 1.25
 	if st.has("pair"): s *= 1.1
+	if stream and stream.a.get("puff", false): s *= 0.75   # one walks on while breathing, a little slower
 	if cast and not st.has("glide"): s *= abil[cast.slot].get("move", 0.55)
 	return s
 func cost(s: String) -> float: return abil[s].get("cost", 0.0)
