@@ -58,10 +58,11 @@ static func save() -> void:
 static func picture() -> void:
 	var w := Engine.get_main_loop() as SceneTree
 	if w and w.root and not OS.has_environment("HUBRIS_TEST"): w.root.scaling_3d_scale = 1.0 if fine else 0.7; w.root.msaa_3d = Viewport.MSAA_4X if fine else Viewport.MSAA_DISABLED
+static func screen() -> void:
+	if DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 static func apply() -> void:
 	Sfx.vol = volume; picture()
-	if DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+	if not Web.here(): screen()        # in a browser the page has filled the screen already, or not
 	for a in binds:
 		if not InputMap.has_action(a): InputMap.add_action(a)
 		InputMap.action_erase_events(a)

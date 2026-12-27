@@ -20,7 +20,7 @@ for D in windows linux; do   # the art folder beside the game: empty, ready for 
 	cp README.md build/$D/README.txt; cp ART_GUIDE.md build/$D/
 	for a in surfaces models icons portraits ui sounds music; do mkdir -p build/$D/art/$a; echo "Put your $a here. Names and sizes: ART_GUIDE.md" > build/$D/art/$a/README.txt; done
 done
-(cd build/windows && zip -qr ../Hubris-windows.zip *); (cd build/linux && zip -qr ../Hubris-linux.zip *)
+tools/web.sh > /tmp/hub_web2.log; (cd build/windows && zip -qr ../Hubris-windows.zip *); (cd build/linux && zip -qr ../Hubris-linux.zip *)
 timeout 30 ./build/linux/Hubris.x86_64 --headless --quit-after 200 2>&1 | grep -E "ERROR" | head -5 || true
 [ -z "$K" ] || { mv $K/epic-online-services-godot addons/; trap - EXIT; }
 cd ..; git add arena-brawler; git commit -qm "Hubris v$V: $T

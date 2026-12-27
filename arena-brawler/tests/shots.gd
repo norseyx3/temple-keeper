@@ -8,6 +8,7 @@ func _ready() -> void:
 		var a := job.split(":")
 		Warm.skip = a[0] != "hitch"
 		match a[0]:
+			"cover": seed(int(a[1])); main.title(); await run(float(a[2])); main.page.visible = false; await run(0.1)   # the picture behind the browser page
 			"title": main.title(); await run(4.0)
 			"select":   # select:hero[:secs[:words]] : the words typed into the search box
 				main.leave(); main.pick = a[1]; main.select()

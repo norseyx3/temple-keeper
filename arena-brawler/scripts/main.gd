@@ -32,7 +32,7 @@ func _ready() -> void:
 	online = Online.new(); online.m = self; add_child(online); net.left.connect(func(why): if not online.lost(why): leave(); friends(why)); net.said.connect(_told); net.changed.connect(_net_changed)
 	get_window().min_size = Vector2i(1024, 576)
 	if OS.has_environment("HUBRIS_TEST"): add_child(load("res://tests/%s.gd" % OS.get_environment("HUBRIS_TEST")).new())
-	else: title()
+	else: title(); await get_tree().process_frame; await get_tree().process_frame; Web.ready()
 
 # ------------------------------------------------------------------ pages
 func show_page(p: Control) -> void:
@@ -54,7 +54,10 @@ func _heading(p: Node) -> String:                   # which page is this? The fi
 var cloth: Tween                                    # the dark, on its way out
 func curtain() -> void:                             # a match opens and closes out of the dark, never with a jump
 	var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06); c.set_anchors_preset(Control.PRESET_FULL_RECT); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); over_all.add_child(c)
+	if Web.here(): c.add_child(_wait())
 	var t := c.create_tween(); cloth = t; t.tween_interval(0.06); t.tween_property(c, "color:a", 0.0, 0.4).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE); t.tween_callback(over_all.queue_free)
+func _wait() -> Label:                              # a browser takes seconds over the first arena: say so
+	var l := Look.label("Setting up the arena...", 24, Look.CREAM, Look.title_font); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; return l
 const DUSK := 0.8                                   # how dark the fight behind a page is: the same on all of them
 const HUSH := "shader_type canvas_item; uniform sampler2D behind : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 void fragment(){ vec2 e = SCREEN_PIXEL_SIZE; float soft = COLOR.a; vec3 b = vec3(0.0); float n = 0.0;
@@ -82,7 +85,7 @@ func title() -> void:
 	else: v.add_child(Look.label("Hubris", 104, Look.GOLD, Look.title_font))
 	v.add_child(Look.label("Arena fights between gods who should know better", 21, Look.CREAM)); var gap := Control.new(); gap.custom_minimum_size.y = 26; v.add_child(gap)
 	var b := Look.chief(Look.button("Play", online.play, 30, 340)); v.add_child(b); first_focus(b)
-	for x in [["Practice", func(): go(pick, true)], ["Profile", func(): ProfilePage.open(self, title)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]]: v.add_child(Look.button(x[0], x[1], 24, 340))
+	for x in [["Practice", func(): go(pick, true)], ["Profile", func(): ProfilePage.open(self, title)], ["How to play", how], ["Options", func(): options(title)], ["Your art", your_art], ["Quit", func(): get_tree().quit()]].filter(func(q): return not (Web.here() and q[0] in ["Your art", "Quit"])): v.add_child(Look.button(x[0], x[1], 24, 340))
 	var l := Look.label("v" + VERSION, 16, Look.DIM); l.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); l.position = Vector2(80, -44); c.add_child(l); show_page(c)
 
 func backdrop() -> void:   # bots fight behind the menu
@@ -271,7 +274,7 @@ const HOW := [   # what about, its sign, the sign's colour, the words
 	["Look it up", "book", Color("9ad8d0"), "{help} lists what your abilities do, or rest the mouse on one. {score} shows the scores."]]
 func _switched(on: bool, what: String) -> void:   # a switch in the options
 	Settings.new().set(what, on)
-	if what == "fullscreen": Settings.apply()
+	if what == "fullscreen": Settings.screen()
 	elif what == "fine": Settings.picture()
 func _process(dt: float) -> void: ease_off(dt)
 var slow_t := 0.0
@@ -362,6 +365,7 @@ func your_art() -> void:
 	var r := row(); v.add_child(r); r.add_child(Look.button("Load again", func(): Art.ready(); Look.faces.clear(); Look.portraits(self); Sfx.lib.clear(); Sfx.ready(self); your_art(), 20, 170)); var b := Look.button("Back", title, 20, 150); r.add_child(b); first_focus(b); show_page(c)
 
 func options(back: Callable) -> void:
+	if Web.here(): Settings.fullscreen = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	var c := blank(DUSK); var p := Look.panel(26); var v := column(12); p.add_child(v); centre(c, p); v.add_child(Look.label("Options", 38, Look.GOLD, Look.title_font)); var two := row(50); v.add_child(two); var a := column(10); var k := column(6); two.add_child(a); two.add_child(k)
 	for x in [["Sound", "volume", 0.0, 1.0], ["Music", "music", 0.0, 1.0], ["Camera leans to cursor", "ahead", 0.0, 0.7]]:
 		a.add_child(Look.label(x[0], 18)); var s := HSlider.new(); s.min_value = x[2]; s.max_value = x[3]; s.step = 0.05; s.value = Settings.new().get(x[1]); Look.slider(s); s.custom_minimum_size = Vector2(320, 26); s.value_changed.connect(func(n): Settings.new().set(x[1], n); Sfx.vol = Settings.volume; Music.level()); a.add_child(s)
@@ -384,6 +388,7 @@ var going := false; var last_map := ""
 func go(hero: String, practice := false, labour := "", shown := false) -> void:   # the page goes dark first, and the arena is built behind that dark
 	if going: return
 	going = true; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06, 0.0); c.set_anchors_preset(Control.PRESET_FULL_RECT); over_all.add_child(c)
+	if Web.here(): c.add_child(_wait())
 	var t := c.create_tween(); t.tween_property(c, "color:a", 1.0, 0.13).set_trans(Tween.TRANS_SINE); await t.finished; await get_tree().process_frame
 	over_all.queue_free(); going = false
 	if not shown or not Settings.intro: begin(hero, practice, labour); return
@@ -485,7 +490,7 @@ func _input(e: InputEvent) -> void:
 			Settings.binds[a] = ["key", e.physical_keycode] if e is InputEventKey else ["mouse", e.button_index]; Settings.apply()
 		waiting[1].text = Settings.key_name(a); waiting = []; get_viewport().set_input_as_handled(); return
 	if e is InputEventKey and e.pressed and not e.echo:
-		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.apply(); Settings.save()
+		if e.keycode == KEY_F11: Settings.fullscreen = not Settings.fullscreen; Settings.screen(); Settings.save()
 		if e.physical_keycode == KEY_ESCAPE: esc()
 	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START: esc()
 	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B and (hud == null or paused): _back()

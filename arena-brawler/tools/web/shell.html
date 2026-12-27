@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hubris</title>
+<meta name="claude:search" content="Hubris, a top-down team arena brawler that plays in the browser. Pick one of many gods, heroes and monsters and fight bots three against three, or try every ability in the practice range. Needs a keyboard and a mouse.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Title;src:url(title.ttf)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d15;color:#f3ead2;overflow:hidden;touch-action:none;font:17px/1.5 Inter,system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block;outline:none}
+#cover{position:fixed;inset:0;display:grid;align-content:end;gap:14px;padding:clamp(20px,5vw,72px);background:linear-gradient(90deg,#0b0d15f0 0%,#0b0d15b0 38%,#0b0d1500 75%),url(cover.jpg) center/cover;transition:opacity .5s}
+#cover.gone{opacity:0;pointer-events:none}
+h1{font:700 clamp(52px,9vw,112px)/1 Title,serif;margin:0;color:#f2bd55}
+p{margin:0;max-width:34rem}
+#bar{height:10px;width:min(26rem,100%);border-radius:5px;background:#ffffff26;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#f2bd55;border-radius:5px}
+button{justify-self:start;min-width:220px;min-height:56px;border:0;border-radius:10px;background:#f2bd55;color:#0b0d15;font:700 22px Inter,system-ui,sans-serif;cursor:pointer}
+button:disabled{background:#ffffff26;color:#f3ead2;cursor:default}
+button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3px}
+label{display:flex;gap:10px;align-items:center;cursor:pointer;justify-self:start}
+input{width:20px;height:20px;accent-color:#f2bd55}
+small{font-size:14px;opacity:.8}
+#word:empty{display:none}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Your browser can't show this game.</canvas>
+<div id="cover">
+<h1>Hubris</h1>
+<p>Arena fights between gods who should know better.</p>
+<div id="bar"><i id="fill"></i></div>
+<button id="play" disabled>Loading</button>
+<label><input type="checkbox" id="full" checked> Fill the whole screen</label>
+<p id="word" role="status"></p>
+<small>Needs a keyboard and a mouse. The first visit downloads about $SIZE MB. Sound starts when you press Play.</small>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+// The game's data is cut into gzipped pieces ($PARTS of them), because some hosts refuse big files. They are fetched, unpacked and
+// joined here, and handed over when the engine asks for them.
+const CONFIG = $GODOT_CONFIG, PIECES = $PIECES;
+const $ = id => document.getElementById(id), play = $('play'), whole = Object.values(PIECES).flat().reduce((a, p) => a + p[1], 0);
+const ready = {}; let got = 0;
+const say = t => { $('word').textContent = t };
+async function piece([name, size]) {
+	for (let go = 0; ; go++) {
+		let mine = 0;
+		try {
+			const r = await fetch(name); if (!r.ok) throw Error(name + ' answered ' + r.status);
+			const out = [], from = r.body.getReader();
+			for (;;) { const { done, value } = await from.read(); if (done) break; out.push(value); mine += value.length; got += value.length; $('fill').style.width = Math.min(100, got / whole * 100) + '%'; play.textContent = Math.min(99, Math.floor(got / whole * 100)) + '%' }
+			return new Blob(out);
+		} catch (e) { got -= mine; if (go >= 3) throw e; await new Promise(f => setTimeout(f, 1000 * (go + 1))) }
+	}
+}
+async function load() {
+	for (const file in PIECES) {
+		const all = []; for (const p of PIECES[file]) all.push(await piece(p));   // one after another: the order matters, and hosts dislike a rush
+		ready[file] = new Blob(all);
+	}
+}
+const plain = window.fetch.bind(window);
+window.fetch = (what, how) => {
+	const file = String(what && what.url || what).split('?')[0].split('/').pop();
+	if (!ready[file]) return plain(what, how);
+	const type = file.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream', blob = ready[file]; delete ready[file];
+	return Promise.resolve(new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } }));
+};
+window.hubrisReady = () => { $('cover').classList.add('gone'); setTimeout(() => $('cover').remove(), 600); $('canvas').focus() };
+const fill = async () => { try { await document.documentElement.requestFullscreen(); await navigator.keyboard?.lock?.(['Escape', 'Tab']) } catch (e) {} };   // Esc stays the game's own key
+addEventListener('contextmenu', e => e.preventDefault());
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) { play.textContent = 'Not possible here'; say('This browser is missing: ' + missing.join(', ')) }
+else load().then(() => {
+	play.disabled = false; play.textContent = 'Play'; $('fill').style.width = '100%'; play.focus();
+	play.onclick = () => {
+		play.disabled = true; play.textContent = 'Starting'; if ($('full').checked) fill();
+		new Engine(CONFIG).startGame({}).catch(e => { console.error(e); play.textContent = 'It stopped'; say(String(e && e.message || e)) });
+	};
+}, e => { play.textContent = 'Not loaded'; say('The download stopped: ' + e.message + '. Reload the page to try again.') });
+}
+</script>
+</body>
+</html>

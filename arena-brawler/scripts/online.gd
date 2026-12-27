@@ -18,8 +18,9 @@ func play(why := "") -> void:
 	if why: var w := Look.label(why, 19, Color(1, 0.7, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r: HBoxContainer = m.row(20); v.add_child(r)
 	for x in [["Casual", "swords", "Three against three with whoever is waiting. Bots take the places nobody fills.", queue, Color(0.55, 0.78, 1.0)], ["Ranked", "star", "Matches that count toward a rank. Not open yet.", null, Look.DIM], ["Against bots", "helm", "Your own rules: sides of one to three, any arena, gentle to fierce.", m.select, Color(0.62, 0.9, 0.62)], ["With friends", "sight", "Open a room or join one, and mix friends and bots as you like.", func(): m.friends(), Color(1.0, 0.76, 0.42)]]:
+		if Web.here() and x[0] in ["Casual", "With friends"]: x[2] = "Not in the browser yet. The Windows and Linux versions have it."; x[3] = null
 		r.add_child(_card(x[0], x[1], x[2], x[3], x[4]))
-	m.first_focus(r.get_child(0))
+	m.first_focus(r.get_child(2 if Web.here() else 0))
 	v.add_child(_whom()); var foot: HBoxContainer = m.row(12); v.add_child(foot)
 	for x in [["Back", m.title], ["Runes", func(): m.rune_page(play)], ["Profile", func(): ProfilePage.open(m, play)]]: foot.add_child(Look.button(x[0], x[1], 22, 150))
 	m.show_page(c)
@@ -29,7 +30,7 @@ func _card(what: String, sign_: String, about: String, act, tint: Color) -> Butt
 	var s := Icons.sign_of(sign_, 92, tint); s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; v.add_child(s)
 	var h := Look.label(what, 30, Look.CREAM, Look.title_font); h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(h)
 	var l := Look.label(about, 17, Color(0.82, 0.82, 0.78)); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.custom_minimum_size.x = 250; v.add_child(l)
-	if b.disabled: v.modulate = Color(0.6, 0.6, 0.62, 0.75); b.focus_mode = Control.FOCUS_NONE; b.tooltip_text = "Ranked opens later."
+	if b.disabled: v.modulate = Color(0.6, 0.6, 0.62, 0.75); b.focus_mode = Control.FOCUS_NONE; b.tooltip_text = "%s opens later." % what
 	return b
 func _whom() -> Control:               # who is about to play, and how it has gone so far
 	var t := Profile.total(); var r: HBoxContainer = m.row(12); var f := TextureRect.new(); f.texture = Look.faces.get(Settings.hero); f.custom_minimum_size = Vector2(52, 52); f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.add_child(f)
