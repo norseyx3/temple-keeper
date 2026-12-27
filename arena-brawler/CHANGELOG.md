@@ -1,5 +1,23 @@
 # Hubris changelog
 
+## v0.117.0 (2026-12-27 13:15 UTC): Ten more champions, a codex, brighter abilities
+Ten more champions, 81 in all:
+- Fighters: Dionysus and Gilgamesh. Tanks: Caeneus and Enkidu. Ranged: Zephyrus, Antinous and Hermaphroditus. Support: Ganymede, Tiresias and Asushunamir.
+- Each comes with a kit, effects, icons, sounds, a model and a story of their own.
+
+A codex, on the main menu:
+- One page for each of the 81 champions with their best known story and where it was first told. The search finds a name or a pantheon, and "Try in practice" starts the practice range with whoever you are reading about.
+
+Abilities look like more:
+- Every ability throws light on the floor and the champions around it. The arena goes a little darker for the length of an ultimate.
+- Things in flight leave a trail, lightning forks and flickers, and a swung weapon draws its arc through the air.
+- Whatever lands on a spot can now be seen coming. It falls from above, gathers in a spiral, or cracks the floor and rises out of it, in the shapes of the champion who sent it.
+- Charges push a wave of air ahead of them. Khepri's and Hyacinthus's suns light the floor before they arrive, and Thoth's signs are written stroke by stroke.
+- Flying pieces that used to cover a whole fight are smaller.
+
+Browser version:
+- Hubris runs in a browser: practice and matches against bots, with sound, full screen and your settings and profile kept in that browser. Playing with other people is not in the browser version yet.
+
 ## v0.116.0 (2026-12-27 11:03 UTC): Arthur's court, Bastet, Lakapati and Cú Chulainn
 - Seventy-one champions, eleven of them new. Arthur's court: Arthur and Galahad (tanks), Lancelot, Mordred and Gawain (fighters), Merlin and Morgan le Fay (ranged), Guinevere (support). Also Bastet (fighter) and Lakapati (support, they/them, Tagalog giver of fields and rice).
 - Lancelot and Guinevere are a pair: both walk faster near each other.
