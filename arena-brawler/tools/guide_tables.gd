@@ -8,7 +8,7 @@ func looks(a: Variant, name: String, out: Dictionary, snds: Dictionary) -> void:
 func _initialize() -> void:
 	await process_frame   # before this, nothing knows where it stands
 	var all := {"heroes": [], "shots": {}, "sizes": {}}
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		var d: Dictionary = Heroes.DATA[h]; var snds := {}; var names := {}
 		for s in Body.SLOTS: names[s] = d[s].name; var own: Dictionary = d[s].duplicate(true); Sfx.name_all(own, h + "_" + s); looks(own, d.name + "|" + d[s].name, all.shots, snds)
 		if Chains.fights(h): for k in ["swing_" + h, "swing_" + h + "_end"]: snds[k] = true

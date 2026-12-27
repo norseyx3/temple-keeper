@@ -28,7 +28,7 @@ func _ready() -> void:
 		check("aims to the cursor %s" % d, b.cmd.aim.distance_to(b.pos) > 0.5 and (b.cmd.aim - b.pos).normalized().dot(d.normalized()) > 0.85)
 	var e: Body = s.bodies.filter(func(o): return o.team == 1)[0]
 	for x in [["m1", MOUSE_BUTTON_LEFT], ["m2", MOUSE_BUTTON_RIGHT], ["space", KEY_SPACE], ["q", KEY_Q], ["e", KEY_E], ["r", KEY_R], ["ex1", KEY_1], ["ex2", KEY_2], ["f", KEY_F]]:
-		b.energy = 100.0; b.hp = b.max_hp; b.cd[x[0]] = 0.0; b.pos = s.map.spot(s.map.orb + Vector2(-4, 5), 0.5); e.pos = b.pos + Vector2(2, 0); e.hp = e.max_hp; await phys(60); move_to(main.view.cam.unproject_position(Vector3(e.pos.x, 0, e.pos.y))); await wait(2); var u: int = b.tally.get("used", {}).get(x[0], 0)
+		b.energy = b.full; b.hp = b.max_hp; b.cd[x[0]] = 0.0; b.pos = s.map.spot(s.map.orb + Vector2(-4, 5), 0.5); e.pos = b.pos + Vector2(2, 0); e.hp = e.max_hp; await phys(60); move_to(main.view.cam.unproject_position(Vector3(e.pos.x, 0, e.pos.y))); await wait(2); var u: int = b.tally.get("used", {}).get(x[0], 0)
 		if x[0].begins_with("m"): button_down(x[1], true); await phys(8); button_down(x[1], false)
 		else: hold(x[1], true); await phys(8); hold(x[1], false)
 		await phys(50); check("%s works" % x[0], b.cd[x[0]] > 0.0 or b.energy < 90.0 or b.tally.dmg > 0.0)

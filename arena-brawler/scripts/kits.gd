@@ -88,7 +88,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 		"swap":   # trade places with the foe nearest the cursor
 			var t: Body = null
 			for o in sim.foes(b): if o.pos.distance_to(b.pos) < a.range and not o.untouchable() and not o.has("hide") and sim.map.clear(b.pos, o.pos) and (t == null or o.pos.distance_to(b.cmd.aim) < t.pos.distance_to(b.cmd.aim)): t = o
-			if t == null: b.energy = minf(100.0, b.energy + a.get("cost", 0.0)); return   # nobody to deal with: nothing is owed
+			if t == null: b.energy = minf(b.full, b.energy + a.get("cost", 0.0)); return   # nobody to deal with: nothing is owed
 			sim.say("beam", t.pos, [b.pos, b.d.color, b.team])
 			if sim.touch(b, t, a, dir) and t.alive and not t.has("steady"):
 				var mine := b.pos; var theirs := t.pos; t.cast = {}

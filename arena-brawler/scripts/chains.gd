@@ -31,7 +31,11 @@ const OF := {
 	"quetzalcoatl": ["wingbeat", "wingbeat_high"], "khepri": ["push_sun", "lift_sun"], "arachne": ["cast_line", "draw_line"], "charon": ["coin", "coin_high"], "hecate": ["torch_right", "torch_left"], "khione": ["snow_over", "snow_side"],
 	"skadi": ["draw_high", "draw_low"], "baba_yaga": ["lob_skull", "swat"], "sequana": ["pour", "ripple"],
 	"ishtar": ["star_up", "star_side"], "tiamat": ["surge", "coil"], "morana": ["reap_out", "reap_back"],
-	"barbatos": ["shoulder"], "zurvan": ["turn_ring", "turn_back"], "calliope": ["scan"], "caer_ibormeith": ["link", "link_back"], "geshtinanna": ["press", "press_low"]}
+	"barbatos": ["shoulder"], "zurvan": ["turn_ring", "turn_back"], "calliope": ["scan"], "caer_ibormeith": ["link", "link_back"], "geshtinanna": ["press", "press_low"],
+	"arthur": ["cut", "back", "chop"], "galahad": ["cut", "rise", "bash"], "lancelot": ["thrust", "low", "lunge"], "mordred": ["back", "chop", "thrust"], "gawain": ["cut", "back", "slam"], "bastet": ["claw_right", "claw_left", "cross", "claw_both"],
+	"merlin": ["omen", "noon"], "morgan": ["flourish", "curse"], "guinevere": ["flick", "scatter"], "lakapati": ["snow_side", "toss_under"],
+	"cu_chulainn": ["thrust", "low", "lunge"], "riastrad": ["claw_right", "claw_left", "slam"],
+}
 ## Blows with a shape of their own: a stab is narrower and longer, a hammer falls in one place.
 const SHAPE := {"thrust": [0.75, 0.15], "low": [0.75, 0.15], "chop": [0.75, 0.1], "bash": [1.0, -0.2], "kick": [1.4, -0.3], "stab_right": [0.8, 0.1], "stab_left": [0.8, 0.1]}   # how wide, and how much further
 ## Which way the sweep on the floor runs: 1 right to left, -1 left to right, 2 outward, 3 both ways from the middle

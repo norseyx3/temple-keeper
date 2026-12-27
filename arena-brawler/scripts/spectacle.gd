@@ -2,9 +2,9 @@ class_name Spectacle extends Node3D
 ## The scene each ultimate makes, so that no two are taken for each other and what they do can be read from what stands there.
 ## Three ways in: use() when it is let go, around whoever did it; ground() for what stays on the floor; land() where something comes down.
 const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
-	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2}   # as long as it lasts
-const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith"]
-const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus"]
+	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2, "arthur": 6.0, "galahad": 2.2, "lancelot": 2.7, "gawain": 2.3, "bastet": 2.6, "cu_chulainn": 1.9, "riastrad": 1.2}   # as long as it lasts
+const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith", "arthur", "lancelot", "gawain", "bastet", "cu_chulainn"]
+const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus"] + Court.GROUND
 const CELLS := "vec2 u = q * %.1f; vec2 iu = floor(u); vec2 fu = fract(u); float m1 = 9.0; float m2 = 9.0; float id = 0.0; vec2 to = vec2(0.0); for (int i = 0; i < 9; i++) { vec2 g = vec2(float(i - 3 * (i / 3)) - 1.0, float(i / 3) - 1.0); vec2 z = iu + g; vec2 o = fract(sin(vec2(dot(z, vec2(127.1, 311.7)), dot(z, vec2(269.5, 183.3)))) * 43758.5); vec2 r = g + o - fu; float l = length(r); if (l < m1) { m2 = m1; m1 = l; id = o.x; to = r; } else if (l < m2) m2 = l; } float edge = m2 - m1; "   # uneven tiles for paint(): edge is how far it is to the next one, id a number of its own, to the way to its middle
 const LANDS := ["written", "tapestry", "noon", "sunrise", "peak", "newfire"]
 var kind := ""
@@ -16,10 +16,11 @@ var parts: Array = []                           # [node, where it belongs in the
 var heads: Array = []                           # [node, the fighter it hangs over]
 var next := 0.0
 var count := 0
+var made := false                              # Court built it, and moves it
 
 static func use(v: Node3D, f: Fighter, men: Array) -> void:
 	if Fx.off or not LONG.has(f.b.hero): return
-	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel", "fafnir"] else 0.0; s._build(men)
+	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel", "fafnir", "lancelot", "gawain"] else 0.0; s._build(men)
 	if s.get_meta("wide", 0.0) >= 2.0 and v is View: s.add_child(Fx.edge_of(s.get_meta("wide"), v.team_col(f.b.team), not v.kin(f.b.team), {}))   # whose it is, as with every other patch of ground
 static func ground(look: String, r: float) -> Node3D:
 	var s := Spectacle.new(); s.kind = look; s.rad = r; s.life = INF
@@ -76,6 +77,7 @@ func ghost(model: String, high: float, c: Color) -> Node3D:   # someone else's s
 
 # ---- each scene
 func _build(men: Array) -> void:
+	if Court.scene(self, men): made = true; _process(0.0); return
 	match kind:
 		# --- around you, for a while
 		"flower_war":   # two rings of petals run against each other, and flowers stand where they pass
@@ -487,7 +489,7 @@ func _process(dt: float) -> void:
 	if left <= 0.0 or (man and (not is_instance_valid(man) or (not man.b.alive and kind in FOLLOW))): queue_free(); return
 	if man and kind in FOLLOW:
 		position = Vector3(man.position.x, 0, man.position.z); visible = man.visible
-		if kind in ["achilles", "hephaestus", "patroclus", "ra", "charon", "itztlacoliuhqui", "fafnir"]: rotation.y = lerp_angle(rotation.y, Fighter.yaw_of(man.b.face), 1.0 if kind == "patroclus" else minf(1.0, dt * 14.0))
+		if kind in ["achilles", "hephaestus", "patroclus", "ra", "charon", "itztlacoliuhqui", "fafnir", "lancelot", "gawain"]: rotation.y = lerp_angle(rotation.y, Fighter.yaw_of(man.b.face), 1.0 if kind == "patroclus" else minf(1.0, dt * 14.0))
 	if has_meta("floor"): var m: ShaderMaterial = get_meta("floor"); m.set_shader_parameter("t", t); m.set_shader_parameter("left", left)
 	for h in heads:
 		if is_instance_valid(h[1]): h[0].visible = h[1].b.alive and h[1].visible and (kind != "morana" or h[1].b.has("reborn")); h[0].global_position = h[1].head_pos() + Vector3.UP * ((0.5 + 0.1 * sin(t * 6.0)) if not kind in ["persephone", "medusa"] else 0.0); if kind in ["pythia", "tuer_shen"]: h[0].rotation.y = t * 2.5
@@ -495,6 +497,7 @@ func _process(dt: float) -> void:
 	for p in parts:
 		var n: Node3D = p[0]; var k = p[1]
 		if not is_instance_valid(n): continue
+		if made: Court.step(self, n, k, out, up); continue
 		match kind:
 			"flower_war": var w := 1 if k % 2 else -1; var a: float = k * 2.4 + t * 2.6 * w; var r: float = rad * (0.5 if w > 0 else 0.82) + 0.25 * sin(k + t * 3.0); n.position = Vector3(cos(a) * r, 0.5 + 0.9 * fmod(k * 0.31 + t * 0.4, 1.0), sin(a) * r); n.rotation = Vector3(t * 3.0 + k, a, 0.5)
 			"ten_suns": var a: float = TAU * k / 10 + t * 1.5; n.position = Vector3(cos(a), 0, sin(a)) * rad * 0.86 + Vector3.UP * (1.0 + 0.3 * sin(t * 3.0 + k)); n.rotation.y = t * 3.0

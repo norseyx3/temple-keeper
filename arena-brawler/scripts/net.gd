@@ -11,9 +11,9 @@ const PICK := 45.0                     # seconds to choose a champion before a m
 const FILL := 25.0                     # once two people are in the queue, how long it waits for more before bots take the empty places
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
 const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide", "reborn", "lift"]
-const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut", "boil", "stones", "stonearmy", "barley", "hill", "hills", "ride", "scorpion", "doll", "hoard", "embers", "hearth", "packs", "market", "snare", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus", "jorm"]
+const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut", "boil", "stones", "stonearmy", "barley", "hill", "hills", "ride", "scorpion", "doll", "hoard", "embers", "hearth", "packs", "market", "snare", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus", "jorm", "henge", "swordstone", "roundtable", "grail", "camlann", "avalonmist", "valley", "courtbanner", "camelot", "paddy", "fieldrain", "terraces", "ford", "vats"]
 const KINDS := ["", "dash", "leap", "blink"]
-const SURE := ["cast", "loose", "fall", "rise", "orb", "altar", "round", "count", "closing", "won", "done", "mark", "reborn"]   # these must arrive; sounds, sparks and numbers may get lost
+const SURE := ["cast", "loose", "fall", "rise", "orb", "altar", "round", "count", "closing", "won", "done", "mark", "reborn", "change"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
 
 signal changed                         # the lobby looks different
@@ -395,7 +395,7 @@ func _snap(who: Body) -> PackedByteArray:   # what this one may know: foes out o
 		if on: _put_body(s, b)
 		else: s.put_u8(int(b.alive))
 	var l := sim.shots.filter(func(x): return x.team == who.team or sim.lit(who, x.pos, 0.6, WIDE)).slice(0, 60); s.put_u8(l.size())
-	for x in l: s.put_u32(x.id); s.put_u8(maxi(0, Art.SHOTS.find(x.look))); _put2(s, x.pos); s.put_half(x.dir.angle()); s.put_u8(x.team); s.put_half(x.rad)
+	for x in l: s.put_u32(x.id); s.put_u8(maxi(0, Art.SHOTS.find(x.look))); _put2(s, x.pos); s.put_half(x.dir.angle()); s.put_u8(x.team); s.put_u8(x.by); s.put_half(x.rad)
 	var g := sim.zones.filter(func(z): return not sim.secret(who, z) or sim.lit(who, z.pos, 0.6, WIDE)).slice(0, 40); s.put_u8(g.size())
 	for z in g: s.put_u32(z.id); s.put_u8(z.by); s.put_u8(z.team); _put2(s, z.pos); s.put_half(z.rad); s.put_half(z.delay); s.put_half(z.wait); s.put_half(z.side.angle()); s.put_u8(maxi(0, INK.find(z.a.get("look", "")))); s.put_u8(int(z.a.get("trap", false)) | int(z.a.get("seed", false)) << 1); s.put_u16(z.a.get("n", 0))
 	return s.data_array
@@ -448,10 +448,10 @@ func snap(b: PackedByteArray, mine: PackedByteArray) -> void:
 	for x in sim.bodies: o.bodies.append(_get_body(s) if s.get_u8() else {"hid": true, "alive": s.get_u8() > 0})
 	for i in s.get_u8():
 		var id := s.get_u32(); var look: String = Art.SHOTS[s.get_u8()]; var pos := _get2(s)
-		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
+		o.shots[id] = {"id": id, "look": look, "pos": pos, "was": pos, "dir": Vector2.from_angle(s.get_half()), "team": s.get_u8(), "by": s.get_u8(), "rad": s.get_half(), "a": {"dmg": 1.0, "speed": 16.0}}
 	for i in s.get_u8():
 		var id := s.get_u32(); var z := {"id": id, "by": s.get_u8(), "team": s.get_u8(), "pos": _get2(s), "rad": s.get_half(), "delay": s.get_half(), "wait": s.get_half(), "side": Vector2.from_angle(s.get_half())}
-		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag", "drift", "forest", "hill", "stones", "packs"]}
+		var look: String = INK[s.get_u8()]; var fl := s.get_u8(); z["a"] = {"look": look, "trap": fl & 1 > 0, "seed": fl & 2 > 0, "wall": look in ["wall", "slag", "drift", "forest", "hill", "stones", "packs", "henge"]}
 		var full := Form.of(s.get_u16()); for k in ["shape", "hole", "thin", "tall", "throw", "big", "boom"]: if full.has(k): z.a[k] = full[k]
 		o.zones[id] = z
 	snaps.append(o)
@@ -556,6 +556,7 @@ func _do(e: Array) -> void:
 			for n in e[1]: for x in Heroes.DATA[sim.bodies[me].hero].boons + Heroes.COMMON: if x[0] == n: l.append({"name": x[0], "text": x[1], "do": x[2]}); break
 			sim.bodies[me].offer = l
 		"who": sim.bodies[e[1]].name = e[2]
+		"change": if sim.bodies[e[1]].hero != e[2]: sim.bodies[e[1]].change(e[2]); sim.ev.append(e)
 		"tally":
 			for i in sim.bodies.size(): var j := 0; for q in sim.bodies[i].tally: sim.bodies[i].tally[q] = e[1][i][j]; j += 1
 		"swing":

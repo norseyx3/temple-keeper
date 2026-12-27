@@ -132,7 +132,7 @@ func _walk() -> void:
 		if b.hp < b.cap - 10.0:
 			for c in sim.cups: if c.t <= 0.0 and c.pos.distance_to(b.pos) < (9.0 if hurt < 0.5 else 4.0) and (cup == Vector2.INF or c.pos.distance_to(b.pos) < cup.distance_to(b.pos)): cup = c.pos
 		var altar := Vector2.INF   # a side altar is worth a walk when nobody is near, and worth staying at once it is nearly won
-		if b.energy <= 85.0 and skill > 0:
+		if b.energy <= b.full - 15.0 and skill > 0:
 			for a in sim.altars:
 				var d := b.pos.distance_to(a.pos); var foe := target.pos.distance_to(a.pos) if target else 99.0
 				var rival := sim.friends(b).any(func(f): return f != b and f.pos.distance_to(a.pos) < d)   # a friend is nearer

@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.115.0"
+const VERSION := "0.116.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -203,19 +203,19 @@ func _room_line(all: Container) -> void:   # the code, large, and a button that 
 
 func select() -> void:
 	var c := blank(DUSK); var all := column(14); all.set_anchors_preset(Control.PRESET_FULL_RECT); all.offset_left = 50; all.offset_right = -50; all.offset_top = 26; all.offset_bottom = -26; c.add_child(all)
-	var mid := row(26); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(10); mid.add_child(left); var top := row(10); left.add_child(top); var head := Look.label("Choose your champion", 38, Look.GOLD, Look.title_font); head.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(head); var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
-	var tiles := {}
+	var mid := row(26); mid.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(mid); var left := column(6); mid.add_child(left); var top := row(10); left.add_child(top); var head := Look.label("Choose your champion", 38, Look.GOLD, Look.title_font); head.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(head); var right := MarginContainer.new(); right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; mid.add_child(right)
+	var tiles := {}; var find := Finder.new().setup(self, 280); left.add_child(find)
 	var refresh := func():
 		for h in tiles: Look.style(tiles[h], h == pick)
 		for k in right.get_children(): k.queue_free()
 		right.add_child(sheet(pick))
 	for role in Heroes.ROLES:
-		var nm := row(8); left.add_child(nm); nm.add_child(Icons.role_badge(role, 26)); nm.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 12 * 68; left.add_child(r)
+		var nm := row(8); left.add_child(nm); nm.add_child(Icons.role_badge(role, 26)); nm.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 14 * 64; left.add_child(r); find.groups.append([nm, r])
 		for h in Heroes.by_name():
 			if Heroes.DATA[h].role != role: continue
-			var b := _tile(h, 62); tiles[h] = b; r.add_child(b)
+			var b := _tile(h, 58); tiles[h] = b; r.add_child(b)
 			b.pressed.connect(func(): pick = h; Settings.hero = h; refresh.call())
-	var luck := Look.button("Surprise me", func(): pick = Heroes.ORDER.filter(func(h): return h != pick).pick_random(); Settings.hero = pick; refresh.call(), 17, 140); luck.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(luck)
+	var luck := Look.button("Surprise me", func(): pick = Heroes.ORDER.filter(func(h): return h != pick).pick_random(); Settings.hero = pick; refresh.call(), 17, 140); luck.size_flags_vertical = Control.SIZE_SHRINK_CENTER; find.tiles = tiles; top.add_child(luck)
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", online.play, 22, 130))
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
@@ -234,6 +234,9 @@ func turner(items: Array, key: String) -> Button:   # one button that steps thro
 func sheet(h: String) -> Control:   # a champion's page: who they are, large, and what they do
 	var d: Dictionary = Heroes.DATA[h]; var v := column(6)
 	var nm := row(12); nm.alignment = BoxContainer.ALIGNMENT_CENTER; v.add_child(nm); nm.add_child(Icons.role_badge(d.role, 38)); nm.add_child(Look.label(d.name, 44, d.color.lightened(0.25), Look.title_font))
+	var other: String = Heroes.FORMS.get(h, "")   # whoever their ultimate turns them into has a page too
+	for f in Heroes.FORMS: if Heroes.FORMS[f] == h: other = f
+	if other: nm.add_child(Look.button("Before the change" if h in Heroes.FORMS else "After the change", func(): var p := v.get_parent(); v.queue_free(); p.add_child(sheet(other)), 16, 170))
 	var says := func(t: String, size: int, col: Color) -> Label: var l := Look.label(t, size, col); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; return l
 	v.add_child(says.call("%s  ·  %s  ·  %d health" % [d.title, d.from, d.hp], 17, Look.GOLD)); v.add_child(says.call(d.about, 17, Look.CREAM))
 	var show_ := Control.new(); show_.size_flags_vertical = Control.SIZE_EXPAND_FILL; show_.custom_minimum_size.y = 260; v.add_child(show_)
@@ -413,9 +416,9 @@ func begin(hero: String, practice := false, labour := "", p := {}) -> void:
 func pick_page() -> void:   # practice: another champion, without leaving the range
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; var c := blank(0.0); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.set_meta("picker", true)
 	var p := Look.panel(16); p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.offset_top = -150; p.offset_bottom = -150; c.add_child(p); var v := column(8); p.add_child(v)
-	var top := row(12); v.add_child(top); top.add_child(Look.label("Switch champion", 24, Look.GOLD, Look.title_font)); var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp); top.add_child(Look.label("%s closes this" % Settings.key_name("score"), 16, Look.DIM))
+	var top := row(12); v.add_child(top); top.add_child(Look.label("Switch champion", 24, Look.GOLD, Look.title_font)); var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp); var find := Finder.new().setup(self); top.add_child(find); top.add_child(Look.label("%s closes this" % Settings.key_name("score"), 16, Look.DIM))
 	var r := HFlowContainer.new(); r.custom_minimum_size.x = 20 * 68; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
-	for h in Heroes.by_name(): var b := _tile(h, 62); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
+	for h in Heroes.by_name(): var b := _tile(h, 62); find.tiles[h] = b; r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
 	show_page(c)
 func switch_to(h: String) -> void:
 	pick = h; Settings.hero = h; Settings.save(); show_page(null); Input.mouse_mode = Input.MOUSE_MODE_HIDDEN; pressed = 0

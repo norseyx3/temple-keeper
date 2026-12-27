@@ -24,10 +24,10 @@ func _init() -> void:
 			sim.ev.clear()
 		var win := 0 if sim.score[0] > sim.score[1] else 1
 		var top := Podium.ranked(sim); mvp[Heroes.DATA[top[0].hero].role] = mvp.get(Heroes.DATA[top[0].hero].role, 0) + 1; lost += int(top[0].team != win); pts += Podium.worth(top[0], top[0].team == win); for q in 3: steps[Heroes.DATA[top[q].hero].role] = steps.get(Heroes.DATA[top[q].hero].role, 0) + 1
-		for b in sim.bodies: var x: Dictionary = t[b.hero]; x.n += 1; x.won += int(b.team == win); for q in ["dmg", "heal", "kills", "falls", "taken"]: x[q] += b.tally[q]
+		for b in sim.bodies: var x: Dictionary = t[Heroes.base(b.hero)]; x.n += 1; x.won += int(b.team == win); for q in ["dmg", "heal", "kills", "falls", "taken"]: x[q] += b.tally[q]
 	print("%d matches, %d rounds, %.0f s a round, %d%% reached the closing ring, %.1f s to run" % [n, rounds, secs / maxi(1, rounds), 100 * late / maxi(1, rounds), (Time.get_ticks_msec() - start) / 1000.0])
 	print("mvp by role %s, top three by role %s, mvp on the losing side %d, points %d" % [mvp, steps, lost, pts / n])
 	for h in t: var x: Dictionary = t[h]; var c := maxf(1, x.n); print("%-11s n %3d  won %3d%%  dmg %5d  heal %5d  kills %4.1f  falls %4.1f" % [h, x.n, 100 * x.won / c, x.dmg / c, x.heal / c, x.kills / c, x.falls / c])
 	if OS.has_environment("USES"):
-		for h in Heroes.ORDER: print(h, "  ", " ".join(Body.SLOTS.map(func(s): return "%s:%.1f" % [s, used.get(h + "." + s, 0) / maxf(1, t[h].n)])))
+		for h in Heroes.every(): print(h, "  ", " ".join(Body.SLOTS.map(func(s): return "%s:%.1f" % [s, used.get(h + "." + s, 0) / maxf(1, t[Heroes.base(h)].n)])))
 	quit()

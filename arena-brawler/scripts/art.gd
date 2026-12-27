@@ -2,7 +2,7 @@ class_name Art
 ## Finds every replaceable picture, model and sound. A file in the "art" folder beside the game wins over the one built in,
 ## so art can be swapped without opening Godot. Anything unusable is skipped, and the title screen says why.
 const PROPS := ["column", "wall", "orb", "cup", "decoy", "bulb", "seed", "nest", "turret", "web", "blade", "altar"]
-const SHOTS := ["javelin", "valkyrie", "tomoe", "bolt", "drum", "petal", "butterfly", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat", "moon", "rabbit", "ember", "ray", "sunball", "scarab", "hammer", "ring", "knife", "coffin", "wolf", "coin", "web", "spider", "feather", "cat", "plume", "serpent", "king", "troupe", "boar", "palm", "quill", "deed", "poodle", "brand", "ghosthound", "snowball", "avalanche", "icearrow", "harpoon", "blindfold", "sunarrow", "skull", "dumpling", "rider_night", "rider_sun", "duck", "stoneling", "goose", "egg", "basin", "name", "coach", "star8", "lion", "brine", "viper", "sting", "mushussu", "scorp", "bullman", "stormcrow", "fishman", "bull", "sickle", "ropes", "goldring", "xiuhcoatl", "glassknife", "doe", "nightowl", "nightwind", "imp", "cacao", "ball", "pointer", "stag", "trumpeter", "moment", "twins", "dust", "syllable", "scroll", "ships", "magpie", "silver", "swanpair", "dreamer", "wedge", "grapes", "tablet", "flood", "seawall", "songwave", "flintknife", "morningstar", "firearrow", "wingedsun", "necklace", "universering", "sash", "falcon", "heavyarrow", "dawnball", "slab", "goldnet", "copal", "adder"]
+const SHOTS := ["sliotar", "scythes", "gaebolg", "swordlight", "graillight", "lance", "oath", "greenaxe", "mau", "wisp", "redwyrm", "whitewyrm", "raven", "mantle", "courtrose", "ricegrain", "fishnet", "javelin", "valkyrie", "tomoe", "bolt", "drum", "petal", "butterfly", "discus", "sun", "ink", "glyph", "thorn", "rot", "owl", "needle", "cake", "thread", "water", "wave", "arrow", "spear", "rock", "note", "lullaby", "apple", "chisel", "soul", "chain", "venom", "orb", "hound", "eagle", "bat", "moon", "rabbit", "ember", "ray", "sunball", "scarab", "hammer", "ring", "knife", "coffin", "wolf", "coin", "web", "spider", "feather", "cat", "plume", "serpent", "king", "troupe", "boar", "palm", "quill", "deed", "poodle", "brand", "ghosthound", "snowball", "avalanche", "icearrow", "harpoon", "blindfold", "sunarrow", "skull", "dumpling", "rider_night", "rider_sun", "duck", "stoneling", "goose", "egg", "basin", "name", "coach", "star8", "lion", "brine", "viper", "sting", "mushussu", "scorp", "bullman", "stormcrow", "fishman", "bull", "sickle", "ropes", "goldring", "xiuhcoatl", "glassknife", "doe", "nightowl", "nightwind", "imp", "cacao", "ball", "pointer", "stag", "trumpeter", "moment", "twins", "dust", "syllable", "scroll", "ships", "magpie", "silver", "swanpair", "dreamer", "wedge", "grapes", "tablet", "flood", "seawall", "songwave", "flintknife", "morningstar", "firearrow", "wingedsun", "necklace", "universering", "sash", "falcon", "heavyarrow", "dawnball", "slab", "goldnet", "copal", "adder"]
 const UI := ["panel", "button", "button_hover", "button_pressed", "button_disabled", "logo", "title_bg", "arena_olympus", "arena_xibalba", "arena_asphodel", "arena_kunlun", "arena_duat", "arena_yggdrasil"]
 const TRACKS := ["title", "olympus", "xibalba", "asphodel", "kunlun", "duat", "yggdrasil", "overtime"]
 const NEEDS := ["idle", "walk", "attack", "die"]
@@ -42,12 +42,12 @@ static func names(dir: String) -> Array:
 			var out := []
 			for f in ResourceLoader.list_directory("res://art/surfaces"): if f.ends_with(".png"): out.append(f.get_basename())
 			return out
-		"models": return Heroes.ORDER.map(func(h): return Heroes.DATA[h].model) + ["dummy"] + PROPS + SHOTS.map(func(s): return "shot_" + s)
+		"models": return Heroes.every().map(func(h): return Heroes.DATA[h].model) + ["dummy"] + PROPS + SHOTS.map(func(s): return "shot_" + s)
 		"icons":
 			var out := []
-			for h in Heroes.ORDER: for s in Body.SLOTS: out.append(h + "_" + s)
+			for h in Heroes.every(): for s in Body.SLOTS: out.append(h + "_" + s)
 			return out
-		"portraits": return Heroes.ORDER
+		"portraits": return Heroes.every()
 		"ui": return UI
 		"sounds": return Sfx.names
 		"music": return TRACKS
@@ -65,7 +65,7 @@ static func _open(dir: String, path: String, file: String):
 			var n := doc.generate_scene(st)
 			if n == null: wrong.append("models/%s: there is no model inside" % file); return null
 			var bad := ""
-			if file.get_basename() in Heroes.ORDER: bad = missing(n, file)
+			if file.get_basename() in Heroes.every(): bad = missing(n, file)
 			elif n.find_children("*", "MeshInstance3D", true, false).is_empty(): bad = "there is no shape inside"
 			var p := PackedScene.new(); p.pack(n); n.free()
 			if bad: wrong.append("models/%s: %s" % [file, bad]); return null

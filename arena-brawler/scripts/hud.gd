@@ -174,7 +174,7 @@ func _over(f: Fighter) -> void:
 	soft(Rect2(r.position, Vector2(x.call(b.hp), h)), c); soft(Rect2(r.position, Vector2(x.call(b.hp), h * 0.35)), c.lightened(0.25))
 	if b.has("shield"): soft(Rect2(r.position + Vector2(x.call(b.hp), 0), Vector2(x.call(b.amount("shield")), h)), Color(0.85, 0.93, 1))
 	for k in range(1, int(full / 50.0) + 1): draw_rect(Rect2(r.position + Vector2(x.call(k * 50.0), 0), Vector2(1.5, h * 0.55)), Color(0, 0, 0, 0.55))
-	if view.kin(b.team): soft(Rect2(r.position + Vector2(-2, h + 2), Vector2(w + 4, 5)), Color(0.04, 0.04, 0.07, 0.92)); soft(Rect2(r.position + Vector2(0, h + 2), Vector2(w * b.energy / 100.0, 3)), Color(1, 0.82, 0.35))
+	if view.kin(b.team): soft(Rect2(r.position + Vector2(-2, h + 2), Vector2(w + 4, 5)), Color(0.04, 0.04, 0.07, 0.92)); soft(Rect2(r.position + Vector2(0, h + 2), Vector2(w * b.energy / b.full, 3)), Color(1, 0.82, 0.35))
 	if b.id != me: txt(at + Vector2(0, -h - 7), b.name, 15, c.lightened(0.55), 0, Look.font)
 	if range_ and b.id != me and range_.line(b.id): txt(at + Vector2(0, -h - 27), range_.line(b.id), 17, Look.GOLD if not view.kin(b.team) else Color(0.6, 1, 0.65), 0, Look.bold)
 	var y := at.y + 9.0 + (6.0 if view.kin(b.team) else 0.0)
@@ -298,7 +298,7 @@ func _labour(cx: float) -> void:   # the Twelve Labours: how long, how many are 
 func _who(b: Body, r: Rect2) -> void:   # a face at the top, and how they are
 	soft(r.grow(2), view.team_col(b.team) if b.alive else Color(0.15, 0.15, 0.18)); face(b.hero, r, not b.alive)
 	if b.alive: soft(Rect2(r.position + Vector2(0, 45), Vector2(50, 5)), Color(0, 0, 0, 0.8)); soft(Rect2(r.position + Vector2(0, 45), Vector2(50.0 * view.life.get(b.id, 1.0), 5)), Color(0.5, 0.95, 0.5))
-	if b.alive and b.energy >= 100.0 and view.kin(b.team): soft(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
+	if b.alive and b.energy >= b.full and view.kin(b.team): soft(Rect2(r.position + Vector2(38, 2), Vector2(10, 10)), Color(1, 0.8, 0.3))
 
 func _feed() -> void:
 	var y := 90.0
@@ -347,8 +347,8 @@ func _bar() -> void:
 	if b.has("shield"): soft(Rect2(r.position + Vector2(w * b.hp / full, 0), Vector2(w * b.amount("shield") / full, 20)), Color(0.85, 0.93, 1))
 	txt(r.get_center() + Vector2(0, 7), "%d / %d" % [ceili(b.hp), roundi(b.max_hp)], 17, Color.WHITE)
 	var ey := hy + 26.0; soft(Rect2(first.position.x - 3, ey - 1, w + 6, 12), Color(0.05, 0.05, 0.08, 0.9))
-	for k in 4: var seg := (w - 9.0) / 4.0; var x := first.position.x + k * (seg + 3.0); soft(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); soft(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < 100.0 else Color(1, 0.93, 0.6))
-	for s: String in deny: if b.energy < b.cost(s): soft(Rect2(first.position.x, ey + 1, w * minf(b.cost(s) / 100.0, 1.0), 8), Color(1, 0.3, 0.22, deny[s] * 2.4)); break   # this much it would have cost
+	for k in ceili(b.full / 25.0): var seg := (w - 3.0 * (ceili(b.full / 25.0) - 1)) / ceili(b.full / 25.0); var x := first.position.x + k * (seg + 3.0); soft(Rect2(x, ey + 1, seg, 8), Color(0.2, 0.18, 0.14)); soft(Rect2(x, ey + 1, seg * clampf(b.energy / 25.0 - k, 0, 1), 8), Color(1, 0.8, 0.32) if b.energy < b.full else Color(1, 0.93, 0.6))
+	for s: String in deny: if b.energy < b.cost(s): soft(Rect2(first.position.x, ey + 1, w * minf(b.cost(s) / b.full, 1.0), 8), Color(1, 0.3, 0.22, deny[s] * 2.4)); break   # this much it would have cost
 	for i in SHOW.size():
 		var s: String = SHOW[i]; var q := slot_rect(i); var a: Dictionary = b.abil[s]; var ok := b.ready(s) and b.alive and not (s != "m1" and b.has("silence")); var crop := sim.crop(b, s); ok = ok and crop != 0
 		var poor: bool = b.energy < b.cost(s); var lit: bool = view.showing == s or b.cast.get("slot", "") == s

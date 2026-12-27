@@ -19,6 +19,9 @@ const OF := {
 	"ek_chuah": ["coin", "toss", 3, Color("8a5a35"), Color("ffd257")], "siren": ["note", "wave", 7, Color("6fe0d8"), Color("d8fffb")],
 	"eitri": ["flame", "toss", 3, Color("ff8a3d"), Color("ffe08a")], "hephaestus": ["flame", "toss", 3, Color("ff6a2d"), Color("ffd257")],
 	"zurvan": ["drop", "rain", 12, Color("e8c97a"), Color("fff0c0")], "calliope": ["note", "wave", 6, Color("ffd68a"), Color("fff6dd")], "barbatos": ["note", "wave", 6, Color("d6574a"), Color("ffd0a0")],
+	"arthur": ["star", "toss", 5, Color("ffd257"), Color("fff6d0")], "galahad": ["star", "rain", 10, Color("fff2d8"), Color("ffd257")], "gawain": ["leaf", "swirl", 12, Color("5cb84a"), Color("ffd257")], "merlin": ["star", "swirl", 12, Color("7a9aff"), Color("fff2a8")],
+	"morgan": ["feather", "swirl", 10, Color("243038"), Color("5ce08a")], "guinevere": ["petal", "volley", 9, Color("ff5a72"), Color("ffe0b0")], "lakapati": ["sprout", "ground", 9, Color("8cd04a"), Color("ffe08a")], "bastet": ["ankh", "swirl", 6, Color("2fc8bc"), Color("ffd257")],
+	"cu_chulainn": ["shard", "swirl", 9, Color("c8323c"), Color("ffd257")], "riastrad": ["needle", "swirl", 12, Color("e01e2c"), Color("ffb03a")],
 }
 
 ## champion.key -> the same, for a gift that is a thing of its own

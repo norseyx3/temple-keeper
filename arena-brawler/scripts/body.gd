@@ -24,6 +24,8 @@ var hp := 200.0
 var cap := 200.0                # healing stops here
 var max_hp := 200.0
 var energy := 0.0
+var turn := ""                 # who they become with the next tick, once everybody has seen the ultimate go off
+var full := 100.0              # as much energy as fits: more for whoever has to wait longer for their ultimate
 var alive := true
 var away := false               # not here yet: one of a labour's later foes
 var watch := -1                 # once fallen: whose eyes to look through (a friend's id)
@@ -53,14 +55,24 @@ var last_hit := -1              # who hurt them last
 var dmg_mul := 1.0; var heal_mul := 1.0; var speed_mul := 1.0; var drain := 0.0
 
 func setup(h: String) -> void:
-	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45)
+	_become(h); boons = []; offer = []; energy = 0.0
+	fresh()
+
+func _become(h: String) -> void:
+	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45); full = d.get("full", 100.0)
 	abil = {}
 	for s in SLOTS: abil[s] = d[s].duplicate(true)
 	Form.stamp(abil, h)
 	for s in SLOTS: _via(abil[s], h + "." + s); Sfx.name_all(abil[s], h + "_" + s)
 	max_hp = d.hp; dmg_mul = 1.0; heal_mul = 1.0; speed_mul = 1.0; drain = 0.0
-	boons = []; offer = []; energy = 0.0
-	fresh()
+
+func change(h: String) -> void:   # another shape for the rest of the match: health in the same proportion, the same runes and boons, everything ready
+	var part := hp / max_hp; var scar := cap / max_hp; var had := energy; var worn: Array = boons
+	_become(h)
+	for i in Runes.ROWS.size(): Heroes.apply(self, {"do": Runes.ROWS[i].picks[runes[i]][3]})
+	for n in worn: for x in d.boons + Heroes.COMMON: if x[0] == n: Heroes.apply(self, {"do": x[2]}); break
+	turn = ""; hp = maxf(1.0, max_hp * part); cap = max_hp * scar; energy = minf(had, full); combo = 0; combo_t = 0.0; want = ""; stream = {}; swipe = {}
+	for s in SLOTS: cd[s] = 0.0
 
 static func _via(a: Dictionary, n: String) -> void:   # every part of an ability knows which ability it is
 	for k in a: if a[k] is Dictionary: _via(a[k], n)

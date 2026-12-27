@@ -92,7 +92,7 @@ static func portraits(host: Node) -> void:
 	if faces or DisplayServer.get_name() == "headless": return
 	var shots := {}; var soft := Shader.new(); soft.code = "shader_type canvas_item; render_mode blend_mul; void fragment() { vec2 e = min(UV, 1.0 - UV); vec2 q = max(vec2(0.13) - e, 0.0); COLOR = vec4(1.0, 1.0, 1.0, 1.0 - smoothstep(0.115, 0.13, length(q))); }"
 	var back := Shader.new(); back.code = "shader_type spatial; render_mode unshaded, shadows_disabled, fog_disabled, cull_disabled; uniform vec4 col : source_color; void fragment(){ float r = length((SCREEN_UV - vec2(0.5, 0.42)) * vec2(1.0, 1.1)); vec3 g = vec3(dot(col.rgb, vec3(0.3, 0.55, 0.15))); vec3 c = mix(g, col.rgb, 0.8); ALBEDO = mix(c * 0.95 + 0.06, c * 0.26 + vec3(0.02, 0.024, 0.05), smoothstep(0.05, 0.62, r)); }"   # their own colour, bright behind the head
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		if Art.tex("portraits", h): faces[h] = Art.tex("portraits", h); continue
 		var d: Dictionary = Heroes.DATA[h]
 		var v := SubViewport.new(); v.size = Vector2i(160, 160); v.own_world_3d = true; v.transparent_bg = true; v.render_target_update_mode = SubViewport.UPDATE_ONCE; v.msaa_3d = Viewport.MSAA_4X

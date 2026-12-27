@@ -14,6 +14,9 @@ const OF := {
 	"ra": ["sun", Color("ffd64a"), Color("fff2b0")], "freya": ["coin", Color("ffd257"), Color("ffefaf")], "baba_yaga": ["bone", Color("e8dcc0"), Color("d65a3a")], "charon": ["cloud", Color("6a8a94"), Color("a8c8cc")],
 	"loki": ["shard", Color("5ad67a"), Color("f0e04a")], "dullahan": ["flame", Color("7dff5a"), Color("eaffc0")], "ek_chuah": ["coin", Color("8a5a35"), Color("ffd257")], "skadi": ["shard", Color("dff2ff"), Color("7ab8f0")],
 	"mephisto": ["flame", Color("e8303a"), Color("ffb04a")], "chang_e": ["star", Color("cfe0ff"), Color("ffffff")], "thoth": ["petal", Color("2a3a6a"), Color("ffd257")], "hun_batz": ["petal", Color("ff8a3d"), Color("3a2a20")], "atalanta": ["leaf", Color("6ab04a"), Color("d6b64a")],
+	"arthur": ["star", Color("ffd257"), Color("fff6d0")], "galahad": ["star", Color("fff2d8"), Color("e8404a")], "lancelot": ["shard", Color("8fc0ff"), Color("ffffff")], "mordred": ["shard", Color("a01c2c"), Color("38303a")], "gawain": ["leaf", Color("5cb84a"), Color("ffd257")],
+	"bastet": ["ankh", Color("2fc8bc"), Color("ffd257")], "merlin": ["star", Color("7a9aff"), Color("fff2a8")], "morgan": ["feather", Color("243038"), Color("5ce08a")], "guinevere": ["petal", Color("ff5a72"), Color("ffe0b0")], "lakapati": ["leaf", Color("8cd04a"), Color("ffe08a")],
+	"cu_chulainn": ["shard", Color("c8323c"), Color("ffd257")], "riastrad": ["needle", Color("e01e2c"), Color("ffb03a")],
 }
 const WAYS := ["cut", "shove", "loom", "slam", "settle", "wind", "hush", "veil", "sprout", "fountain", "pull"]
 static func way(a: Dictionary) -> int:   # by what it does to whoever is in it, the worst first
@@ -64,9 +67,10 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 ## champion.slot -> how; an ability that isn't here is a plain cut through the air.
 const SWEEPS := {"hyacinthus.q": "gust", "poseidon.e": "wave", "heimdall.q": "voice", "heimdall.ex1": "voice", "hun_batz.q": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
 	"medusa.q": "stare", "medusa.ex1": "stare", "dullahan.q": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.q": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
-	"achilles.e": "bash", }
+	"achilles.e": "bash", "gawain.ex1": "bash", "guinevere.q": "gust", "lancelot.e": "whirl", "lancelot.f": "thrust", "mordred.q": "thrust", "mordred.ex1": "thrust"}
 ## Their own stuff, where what a champion is usually made of doesn't fit.
 const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.q": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
+	"mordred.q": ["", Color("c2283c"), Color("ffc0b8")], "mordred.ex1": ["", Color("c2283c"), Color("ffc0b8")], "lancelot.f": ["", Color("9ac4f0"), Color("ffffff")],
 	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.q": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.q": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
 	"medusa.q": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.q": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.q": ["cloud", Color("cfa050"), Color("e8c888")]}
 ## What a dash or a leap kicks up behind it, where that isn't what the champion is usually made of.
@@ -128,6 +132,13 @@ static func sweep(m: Node3D, at: Vector3, what: String, yaw: float, reach: float
 			for i in 2: _run(m, at + Vector3.DOWN * 0.8, yaw, _bow(cone, 0.4, 0.42), o[1 + i], 0.72 - 0.1 * i, i * 0.09, 0.42, func(mi: Node3D, k: float): mi.scale = Vector3(1, 0.35 + 1.0 * sin(minf(k * 1.1, 1.0) * PI), 1) * reach * (0.25 + 0.75 * k) * (1.0 - 0.12 * i))
 		"bash":     # one hard edge, straight ahead
 			_run(m, at, yaw, _bow(cone, 0.34, 0.3), o[1], 0.8, 0.0, 0.2, out); _run(m, at + Vector3.UP * 0.1, yaw, _bow(cone * 0.7, 0.16, 0.0), o[2], 0.9, 0.05, 0.22, out)
+		"thrust":   # a point that runs out to the end of its reach and leaves its line behind
+			var lean := sin(Time.get_ticks_msec() * 0.013) * half * 0.6 if cone > 40.0 else 0.0; var slim := minf(cone, 26.0)   # several thrusts one after another never go the same way
+			_run(m, at, yaw - lean, _bow(slim * 0.55, 0.96, 0.0), o[1], 0.75, 0.0, 0.3, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * minf(1.0, 0.25 + k * 3.4))
+			_run(m, at + Vector3.UP * 0.12, yaw - lean, _bow(slim * 0.16, 0.99, 0.0), o[2], 1.0, 0.03, 0.26, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * minf(1.05, 0.2 + k * 3.6))
+			_run(m, at + Vector3.UP * 0.06, yaw - lean, _bow(slim, 0.12, 0.0), o[2], 0.9, 0.09, 0.2, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * (0.94 + 0.1 * k))
+		"whirl":    # the whole length of the weapon, round and round
+			for i in 3: _run(m, at + Vector3.UP * 0.14 * i, yaw + half * 0.7 - i * half * 0.7, _bow(cone * 0.42, 0.62 - 0.14 * i, 0.0), o[1 + i % 2], 0.75, i * 0.055, 0.28, func(mi: Node3D, k: float): mi.scale = Vector3.ONE * reach * (0.82 + 0.2 * k))
 		"gust":     # streaks of air under what it carries
 			_run(m, at + Vector3.DOWN * 0.3, yaw, _bow(cone, 0.3, 0.0), o[2], 0.4, 0.0, 0.36, out)
 			for i in 5: var a := lerpf(-half, half, (i + 0.5) / 5.0) * 0.9; _run(m, at + Vector3.UP * (0.2 * (i % 3)), yaw - a, _bow(9.0, 0.35, 0.0), o[2], 0.6, 0.04 * (i * 2 % 5), 0.32, out)

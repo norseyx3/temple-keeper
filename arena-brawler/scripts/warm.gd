@@ -17,7 +17,9 @@ static func go(v: View, bodies: Array, whole: bool, then := Callable()) -> void:
 	var hold := Node3D.new(); w.add_child(hold); hold.process_mode = Node.PROCESS_MODE_DISABLED
 	var at := Vector3(v.focus.x, 0, v.focus.z)
 	if whole: w._common(hold, at)
-	for b: Body in bodies: w._champion(hold, at, b)
+	for b: Body in bodies:
+		w._champion(hold, at, b)
+		for f: String in Heroes.FORMS: if Heroes.FORMS[f] == b.hero: var o := Body.new(); o.setup(f); o.id = 999; w._champion(hold, at, o); hold.add_child(Art.model(o.d.model))   # and who they turn into
 	hold.position.y = -DEEP
 	for n: Node3D in hold.find_children("*", "Node3D", true, false): n.visible = true
 	w._swarms(hold, v)

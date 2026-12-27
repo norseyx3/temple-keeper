@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.116.0 (2026-12-27 11:03 UTC): Arthur's court, Bastet, Lakapati and Cú Chulainn
+- Seventy-one champions, eleven of them new. Arthur's court: Arthur and Galahad (tanks), Lancelot, Mordred and Gawain (fighters), Merlin and Morgan le Fay (ranged), Guinevere (support). Also Bastet (fighter) and Lakapati (support, they/them, Tagalog giver of fields and rice).
+- Lancelot and Guinevere are a pair: both walk faster near each other.
+- Champion select, online select and the switcher in practice have a search box. Type a name, a role or a pantheon, or pick a pantheon from the list.
+- Inside the game every champion has a number, in the order they were added. Raijin is 1, Lakapati 70, Cú Chulainn 71.
+- Lancelot's flurry and Mordred's cuts have effects of their own: a point of light that runs out to the end of its reach.
+- Cú Chulainn (fighter, number 71). His ultimate, Ríastrad, takes 130 energy instead of 100 and turns him into his battle form until the match is over: another model, more health, and nine other abilities with an ultimate of their own, the Gáe Bolg. Boons and runes carry over. His page has a button that shows both sets.
+- Online: a guest now sees the lines of hooks, chains and threads. They were missing on every screen but the host's since v0.114.0.
+
 ## v0.115.0 (2026-12-27 09:44 UTC): Right click defends
 - Right click now defends (shield, counter, wall, heal) and Q attacks, for every champion who has one of each: 35 champions had the two swapped. Hades keeps his hook on right click and his counter on Q.
 - Breaths (Asag, Fafnir, Eitri, Set) are channels of about two and a half seconds. The breath stays at the mouth and turns with you, and the floor shows how far it reaches. You walk a little slower, C stops it, and so does any other ability.

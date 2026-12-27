@@ -87,6 +87,19 @@ const OF := {
 	"itzpapalotl": {"legs": 0.4, "hop": 0.05, "hover": 0.13, "roll": 4.0, "flap": 24.0, "beats": 2.4, "stoop": 8.0},
 	"lilith": {"legs": 0.4, "hop": 0.0, "hover": 0.13, "roll": 2.0, "flap": 13.0, "beats": 0.9, "stoop": 12.0},
 	"caer_ibormeith": {"legs": 0.2, "hop": 0.0, "hover": 0.1, "roll": 2.0, "drift": 3.0, "beat": 0.8, "flap": 15.0, "beats": 0.7, "stoop": 5.0},
+	# Arthur's court, Bastet and Lakapati
+	"arthur": {"pace": 0.85, "legs": 1.1, "roll": 2.5, "thud": 0.05, "twist": 6.0, "stand": -4.0, "beat": 0.9},   # a king does not hurry
+	"galahad": {"pace": 0.95, "legs": 1.0, "roll": 1.5, "thud": 0.05, "stand": -3.0, "beat": 0.8},
+	"lancelot": {"pace": 1.1, "legs": 1.25, "hop": 0.07, "twist": 8.0, "stoop": 8.0, "stand": -2.0},
+	"mordred": {"pace": 1.0, "legs": 1.2, "roll": 5.0, "twist": 9.0, "stoop": 12.0, "stand": 7.0, "beat": 1.4},
+	"gawain": {"pace": 0.85, "legs": 1.25, "roll": 6.0, "thud": 0.07, "twist": 9.0, "stoop": 5.0},
+	"bastet": {"pace": 1.3, "legs": 1.15, "hop": 0.05, "roll": 4.0, "twist": 12.0, "stoop": 16.0, "stand": 8.0, "wag": 26.0, "beat": 1.0},
+	"merlin": {"pace": 0.8, "legs": 0.8, "roll": 4.0, "drift": 2.0, "stoop": 8.0, "stand": 6.0, "nod": 5.0, "beat": 0.8},
+	"morgan": {"legs": 0.35, "hop": 0.0, "hover": 0.09, "roll": 2.0, "drift": 3.0, "twist": 7.0, "beat": 0.7, "stoop": 4.0},
+	"guinevere": {"pace": 0.95, "legs": 0.7, "roll": 2.0, "twist": 6.0, "stand": -3.0, "beat": 0.9},
+	"lakapati": {"pace": 0.95, "legs": 1.0, "hop": 0.05, "roll": 5.0, "twist": 8.0, "drift": 2.0, "beat": 1.0},
+	"cu_chulainn": {"pace": 1.2, "legs": 1.25, "hop": 0.09, "twist": 10.0, "stoop": 9.0, "stand": -2.0, "beat": 1.2},
+	"riastrad": {"pace": 0.95, "legs": 1.35, "roll": 9.0, "thud": 0.09, "twist": 14.0, "stoop": 20.0, "stand": 13.0, "beat": 1.9},
 }
 const WAKE := {   # colour, and whether it lies there, falls, rises or spreads: small and soon gone, so that it never hides anything
 	"asag": [Color(0.55, 0.54, 0.52), "lie"], "polyphemus": [Color(0.6, 0.52, 0.42), "lie"], "geb": [Color(0.42, 0.62, 0.3), "lie"], "fafnir": [Color(0.95, 0.76, 0.3), "lie"],
@@ -97,6 +110,9 @@ const WAKE := {   # colour, and whether it lies there, falls, rises or spreads: 
 	"caer_ibormeith": [Color(0.95, 0.97, 1), "fall"], "freya": [Color(1, 0.86, 0.6), "fall"], "morana": [Color(0.75, 0.85, 0.6), "fall"], "geshtinanna": [Color(0.5, 0.7, 0.35), "fall"], "ah_puch": [Color(0.85, 0.82, 0.7), "lie"],
 	"mephisto": [Color(0.9, 0.2, 0.2), "rise"], "itzpapalotl": [Color(0.6, 0.45, 0.9), "fall"], "lilith": [Color(0.6, 0.42, 0.32), "fall"], "quetzalcoatl": [Color(0.3, 0.8, 0.6), "fall"], "ek_chuah": [Color(0.5, 0.33, 0.2), "lie"], "zurvan": [Color(1, 0.88, 0.5), "rise"], "hecate": [Color(0.75, 0.5, 1), "rise"],
 	"chang_e": [Color(0.8, 0.88, 1), "fall"], "ra": [Color(1, 0.8, 0.35), "rise"], "baba_yaga": [Color(0.7, 0.62, 0.5), "spread"], "pythia": [Color(0.6, 0.85, 0.7), "rise"],
+	"arthur": [Color(1, 0.82, 0.4), "rise"], "galahad": [Color(1, 0.95, 0.85), "rise"], "mordred": [Color(0.6, 0.12, 0.16), "fall"], "gawain": [Color(0.42, 0.7, 0.3), "fall"], "merlin": [Color(0.6, 0.7, 1), "fall"],
+	"morgan": [Color(0.2, 0.3, 0.28), "fall"], "guinevere": [Color(1, 0.45, 0.5), "fall"], "lakapati": [Color(0.62, 0.85, 0.35), "spread"],
+	"riastrad": [Color(0.95, 0.16, 0.2), "rise"],
 }
 const MOST := 0.82               # a leg swings no further than this
 var g: Dictionary; var hero := ""; var reach := 0.0   # from hip to floor

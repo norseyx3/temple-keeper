@@ -63,13 +63,13 @@ static func along(a: Dictionary, rad: float) -> Array:   # a few spots spread ov
 
 ## Every ability has a number, the same on every computer, so a friend's screen can look up what a mark is.
 static func stamp(abil: Dictionary, hero: String) -> void:
-	var h := Heroes.ORDER.find(hero)
+	var h := Heroes.every().find(hero)
 	for i in Body.SLOTS.size():
 		for k in SUBS.size():
 			var a: Dictionary = abil[Body.SLOTS[i]] if k == 0 else abil[Body.SLOTS[i]].get(SUBS[k], {})
 			if a: a["n"] = h * 64 + i * 4 + k + 1
 static func of(n: int) -> Dictionary:
 	n -= 1
-	if n < 0 or n / 64 >= Heroes.ORDER.size() or (n % 64) / 4 >= Body.SLOTS.size() or n % 4 >= SUBS.size(): return {}
-	var a: Dictionary = Heroes.DATA[Heroes.ORDER[n / 64]][Body.SLOTS[(n % 64) / 4]]
+	if n < 0 or n / 64 >= Heroes.every().size() or (n % 64) / 4 >= Body.SLOTS.size() or n % 4 >= SUBS.size(): return {}
+	var a: Dictionary = Heroes.DATA[Heroes.every()[n / 64]][Body.SLOTS[(n % 64) / 4]]
 	return a if n % 4 == 0 else a.get(SUBS[n % 4], {})

@@ -5,7 +5,7 @@ func _initialize() -> void:
 	for d in ["icons", "portraits", "sounds"]: DirAccess.make_dir_recursive_absolute(out.path_join(d))
 	Look.ready(); Sfx.off = false; Sfx.ready(root); Look.portraits(root)
 	var icons := 0
-	for h in Heroes.ORDER: for s in Body.SLOTS:
+	for h in Heroes.every(): for s in Body.SLOTS:
 		Signs.picture(h + "_" + s).save_png(out.path_join("icons/%s_%s.png" % [h, s])); icons += 1
 	for role in ["Tank", "Fighter", "Ranged", "Support"]:
 		var i := Signs.picture(role); var c: Color = Look.ROLE_COL[role]

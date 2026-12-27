@@ -9,7 +9,10 @@ func _ready() -> void:
 		Warm.skip = a[0] != "hitch"
 		match a[0]:
 			"title": main.title(); await run(4.0)
-			"select": main.leave(); main.pick = a[1]; main.select(); await wait(int(60 * float(a[2])) if a.size() > 2 else 16)
+			"select":   # select:hero[:secs[:words]] : the words typed into the search box
+				main.leave(); main.pick = a[1]; main.select()
+				if a.size() > 3: var f: Finder = main.page.find_children("*", "HBoxContainer", true, false).filter(func(n): return n is Finder)[0]; f.box.text = a[3]; f.sift()
+				await wait(int(60 * float(a[2])) if a.size() > 2 else 16)
 			"how": main.how(); await wait(16)
 			"options": main.options(main.title); await wait(16)
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
@@ -76,7 +79,7 @@ func _ready() -> void:
 				Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; seed(4)
 				for b in main.brains: b.stay = true
 				for b in s.bodies: b.hp = b.max_hp * 0.7 if b.team == 0 and b.id else b.hp; b.pos = s.map.orb + Vector2(-3.4, 4.6) + (Vector2(2.0 if a[2] == "m1" and Chains.fights(a[1]) else 5.4, (b.id - 4) * 1.7) if b.team == 1 else Vector2(-b.id * 2.4, b.id * 0.6)); b.was = b.pos
-				var me: Body = s.bodies[0]; me.energy = 100; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
+				var me: Body = s.bodies[0]; me.energy = me.full; main.view.focus = View.v3(s.map.orb + Vector2(0, 4.2)); main.view.still = true; main.view.me = 3 if a.size() > 4 else 0; main.hud.visible = false; main.set_physics_process(false)
 				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[2 if me.abil[a[2]].kind == "friend" else 4].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 1 else 0; me.cmd.hold = 1 if a[2] == "m1" else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
 				RenderingServer.render_loop_enabled = true
 			"film":   # film:hero.slot,hero.slot.. : each ability in six moments, a row each
@@ -84,7 +87,7 @@ func _ready() -> void:
 				for n in rows.size():
 					var h := rows[n].get_slice(".", 0); var sl := rows[n].get_slice(".", 1); RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; main.set_physics_process(false); seed(4); for b in main.brains: b.stay = true
 					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
-					var me: Body = s.bodies[0]; me.energy = 100; var near := float(a[2]) if a.size() > 2 else (2.0 if Chains.fights(h) else 4.4); var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
+					var me: Body = s.bodies[0]; me.energy = me.full; var near := float(a[2]) if a.size() > 2 else (2.0 if Chains.fights(h) else 4.4); var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
 					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + (Vector2(3.0, 0.6) if me.abil[sl].kind == "friend" else Vector2(1.2, -2.0)); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
 					for b in s.bodies: b.was = b.pos
 					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.6, 0)) + Vector3(0, 9.2, 6.2); main.hud.visible = false; main.set_physics_process(false); var c := me.cast_time(sl); var when := [c * 0.6, c + 0.05, c + 0.15, c + 0.3, c + 0.55, c + 0.95]; var got := 0; var step := 0

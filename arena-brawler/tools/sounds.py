@@ -2,7 +2,7 @@
 """Makes the sounds that tell champions apart, as sounds/*.ogg: a swing for each melee champion, an impact for each kind of
 weapon, every ability in its champion's own instrument, and a theme for each ultimate. Usage: python3 tools/sounds.py [part of a name]"""
 import os, re, subprocess, sys, zlib
-import numpy as np
+import math, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 R = 32000
 OUT = "sounds"; only = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -85,8 +85,22 @@ def i_epic(r, f, d): return .8 * i_harp(r, f, d) + .55 * i_choir(r, f, d)
 def i_swan(r, f, d): t = T(d); return .8 * i_voice(r, f, d) + .5 * i_glass(r, f * 2, d) + .4 * i_flute(r, f * .5, d)
 def i_clay(r, f, d): return .8 * i_pizz(r, f, d) + .7 * i_wood(r, f * .5, d) + .4 * i_reed(r, f, d)
 def i_forge(r, f, d): return .7 * i_anvil(r, f * 1.5, d) + .6 * i_bone(r, f, d) + .35 * i_fire(r, f, d)
-GR = [0, 1, 3, 5, 7, 8, 10, 12]; EG = [0, 1, 4, 5, 7, 8, 11, 12]; CN = [0, 2, 4, 7, 9, 12, 14, 16]; JP = [0, 1, 5, 7, 8, 12, 13, 17]; NO = [0, 2, 3, 7, 10, 12, 14, 15]; AM = [0, 3, 5, 7, 10, 12, 15, 17]
+def i_ulster(r, f, d): return .85 * i_flute(r, f, d) + .8 * i_drum(r, f * .25, d)
+def i_warp(r, f, d): return .8 * i_growl(r, f, d) + .55 * i_pipes(r, f * 2, d) + .5 * i_drum(r, f * .5, d)
+def i_herald(r, f, d): return .8 * i_brass(r, f, d) + .5 * i_metal(r, f * 2, d) + .3 * i_choir(r, f * .5, d)   # a trumpet with a sword behind it
+def i_grail(r, f, d): return .8 * i_choir(r, f, d) + .6 * i_bowl(r, f * 2, d)
+def i_tilt(r, f, d): return .75 * i_metal(r, f, d) + .5 * i_horn(r, f * .5, d)
+def i_traitor(r, f, d): return .7 * i_fiddle(r, f, d) + .6 * i_metal(r, f * .75, d) + .4 * i_growl(r, f * .5, d)
+def i_chapel(r, f, d): return .8 * i_horn(r, f, d) + .7 * i_wood(r, f * .5, d) + .4 * i_bone(r, f, d)
+def i_sistrum(r, f, d): t = T(d); return .6 * i_pizz(r, f, d) + .7 * modes(t, f * 6, [(1, 1), (1.41, .8), (2.13, .6)], 10) * (np.sin(2 * np.pi * 22 * t) > -.2)
+def i_wizard(r, f, d): return .8 * i_glass(r, f, d) + .5 * i_flute(r, f * .5, d) + .3 * i_spark(r, f, d)
+def i_fay(r, f, d): return .8 * i_voice(r, f, d) + .5 * i_whisper(r, f, d) + .5 * i_harp(r, f * .5, d)
+def i_court(r, f, d): return .8 * i_harp(r, f, d) + .5 * i_flute(r, f, d)
+def i_kubing(r, f, d): t = T(d); return .8 * i_reed(r, f, d) + .6 * formant(saw(t, f * .5, 1.), [(500 + 700 * abs(math.sin(f)), 150, 1), (2100, 300, .6)]) * np.exp(-t * 6)   # a bamboo jaw harp under the reed
+GR = [0, 1, 3, 5, 7, 8, 10, 12]; EG = [0, 1, 4, 5, 7, 8, 11, 12]; CN = [0, 2, 4, 7, 9, 12, 14, 16]; JP = [0, 1, 5, 7, 8, 12, 13, 17]; NO = [0, 2, 3, 7, 10, 12, 14, 15]; AM = [0, 3, 5, 7, 10, 12, 15, 17]; BR = [0, 2, 4, 5, 7, 9, 10, 12]
 WHO = {  # instrument, pitch, scale, theme (steps of the scale), beat of the theme in seconds
+ "cu_chulainn": (i_ulster, 392, BR, [0, 4, 2, 5, 4, 7], .12), "riastrad": (i_warp, 110, NO, [0, 0, 1, 0, 4], .15), "arthur": (i_herald, 196, BR, [0, 2, 4, 4, 7], .16), "galahad": (i_grail, 294, BR, [0, 4, 5, 7], .24), "lancelot": (i_tilt, 262, BR, [4, 2, 4, 7], .13), "mordred": (i_traitor, 175, NO, [7, 4, 2, 0], .17), "gawain": (i_chapel, 147, BR, [0, 0, 2, 4, 1], .18),
+ "bastet": (i_sistrum, 466, EG, [0, 1, 4, 3, 5], .09), "merlin": (i_wizard, 330, BR, [7, 5, 4, 2, 4], .16), "morgan": (i_fay, 349, NO, [5, 4, 2, 3, 0], .22), "guinevere": (i_court, 440, BR, [0, 2, 1, 4, 3], .15), "lakapati": (i_kubing, 294, CN, [0, 2, 3, 2, 4, 5], .13),
  "raijin": (i_drum, 98, JP, [0, 0, 3, 0, 5], .13), "xochipilli": (i_flute, 523, AM, [0, 2, 4, 3, 5], .15), "wukong": (i_wood, 330, CN, [5, 4, 2, 4, 5, 7], .1), "hyacinthus": (i_harp, 392, GR, [0, 2, 4, 7], .17),
  "thoth": (i_glass, 220, EG, [4, 2, 1, 0], .2), "persephone": (i_music, 494, GR, [0, 2, 4, 5, 7], .14), "ah_puch": (i_bone, 262, AM, [4, 3, 1, 0, 0], .16), "tuer_shen": (i_pipa, 587, CN, [2, 4, 5, 4, 7], .12),
  "hades": (i_choir, 110, GR, [0, 1, 0], .34), "poseidon": (i_bubble, 147, GR, [0, 3, 1, 4], .2), "achilles": (i_metal, 294, GR, [0, 4, 7], .18), "polyphemus": (i_growl, 73, GR, [0, 0], .42), "camazotz": (i_screech, 622, AM, [5, 3, 4, 1], .14),
@@ -128,6 +142,7 @@ def ability(kind, h, k, r):
     if kind == "howl": t = T(.8); c = np.cumsum(230 + 260 * np.sin(np.pi * np.clip(t / .8 * 1.1, 0, 1)) + 12 * k) / R; return pad(formant(2 * (c % 1) - 1, [(480, 160, 1), (1000, 200, .6)]) * hump(t, .8, .35), .4 * n(0, .5))
     if kind in ("grunt", "cerberus"): d = .3 if kind == "grunt" else .95; return pad(i_growl(r, 95 if kind == "grunt" else 62, d), .5 * n(0, d * .8), .5 * boom(d, 110, 45))
     if kind == "sheep": t = T(.55); return pad(formant(saw(t * (1 + .015 * np.sin(2 * np.pi * 9 * t)), 330 + 18 * k), [(700, 200, 1), (1900, 300, .6)]) * (.75 + .25 * np.sin(2 * np.pi * 9 * t)) * hump(t, .55, .3), .3 * n(0, .3))
+    if kind == "cat": t = T(.34); return pad(.8 * formant(saw(t, 430 + 26 * k + 260 * np.sin(np.pi * np.clip(t / .34, 0, 1))), [(900 + 500 * np.sin(np.pi * .5), 220, 1), (2500, 380, .5)]) * hump(t, .34, .35), .5 * n(1, .3), .3 * whoosh(r, .24, 900, 2600, 500, .3))
     if kind == "owl": return pad(.9 * i_flute(r, 392 + 14 * k, .18), late(i_flute(r, 370 + 14 * k, .4), .24), .3 * n(0, .3))
     if kind == "horn": return pad(i_horn(r, 196 + 12 * k, .85), .6 * n(0, .7))
     if kind == "hit_big": return pad(boom(.35, 150, 50), .6 * noise(r, .2, 100, 1800) * np.exp(-T(.2) * 25), .6 * n(0, .3))
@@ -145,7 +160,7 @@ def again(x, h, v, r):   # the second, third, fourth time one champion makes the
     return x
 
 # ---- the weapon through the air: seconds, from, to, width, how much of the champion's instrument, what else
-SWING = {"fafnir": (.4, 260, 1200, 500, .5), "xiuhtecuhtli": (.3, 380, 1700, 700, .5), "itzpapalotl": (.18, 2600, 6200, 600, .5), "lilith": (.2, 1100, 3400, 800, .5), "ek_chuah": (.24, 900, 2700, 260, .5), "asag": (.46, 120, 340, 180, .5), "geb": (.35, 300, 850, 300, .5), "dullahan": (.26, 1500, 4800, 260, .4), "raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
+SWING = {"cu_chulainn": (.2, 1500, 4000, 300, .5), "riastrad": (.34, 260, 1300, 700, .55), "arthur": (.32, 620, 2300, 380, .5), "galahad": (.3, 900, 2900, 420, .5), "lancelot": (.22, 1500, 4200, 300, .5), "mordred": (.27, 500, 2600, 650, .55), "gawain": (.4, 240, 1000, 420, .5), "bastet": (.12, 2400, 6600, 520, .45), "fafnir": (.4, 260, 1200, 500, .5), "xiuhtecuhtli": (.3, 380, 1700, 700, .5), "itzpapalotl": (.18, 2600, 6200, 600, .5), "lilith": (.2, 1100, 3400, 800, .5), "ek_chuah": (.24, 900, 2700, 260, .5), "asag": (.46, 120, 340, 180, .5), "geb": (.35, 300, 850, 300, .5), "dullahan": (.26, 1500, 4800, 260, .4), "raijin": (.22, 700, 1500, 300, .8), "xochipilli": (.3, 1500, 2600, 700, .7), "wukong": (.24, 500, 1500, 180, .5), "hades": (.36, 380, 800, 260, .55), "poseidon": (.36, 500, 900, 500, .6), "achilles": (.2, 1300, 3200, 350, .5), "polyphemus": (.5, 170, 420, 160, .45), "camazotz": (.16, 2400, 4200, 900, .35),
  "patroclus": (.22, 1700, 3600, 350, .5), "hou_yi": (.3, 420, 1200, 120, .55), "ne_zha": (.24, 900, 2600, 1100, .5), "set": (.32, 650, 1300, 900, .4), "horus": (.27, 1000, 2100, 420, .5), "loki": (.13, 3200, 5600, 700, .5), "thor": (.4, 260, 700, 200, .4), "eitri": (.42, 210, 560, 260, .5), "uriel": (.3, 420, 1900, 800, .5), "itztlacoliuhqui": (.34, 1900, 5200, 420, .55), "heimdall": (.34, 800, 2400, 160, .5)}
 def swing(h, r, last):
     d, a, b, w, m = SWING[h]; g = 1.45 if last else 1.0; x = pad(whoosh(r, d * g, a / g, b / g, w), m * (.9 if last else .5) * note(r, h, 0, d * g * 1.1))

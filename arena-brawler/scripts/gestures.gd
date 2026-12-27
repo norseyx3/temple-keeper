@@ -50,7 +50,11 @@ const FITS := {"heal": ["offer", "bloom", "breathe"], "guard": ["ward", "bless",
 ## Picked by hand, where the gesture is the character
 const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "m2": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
 	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"m2": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
-	"khione": {"m2": "breathe"}, "hyacinthus": {"f": "call_down"}, "sequana": {"m2": "offer"}, "heimdall": {"f": "hold_high"}, "wukong": {"m2": "whistle"}}
+	"khione": {"m2": "breathe"}, "hyacinthus": {"f": "call_down"}, "sequana": {"m2": "offer"}, "heimdall": {"f": "hold_high"}, "wukong": {"m2": "whistle"},
+	"arthur": {"f": "hold_high", "m2": "brace", "q": "sling", "e": "call_down"}, "galahad": {"m2": "brace", "r": "bless", "f": "summon"}, "merlin": {"m2": "summon", "q": "call_down", "e": "beckon"}, "morgan": {"m2": "shroud"}, "gawain": {"m2": "brace"},
+	"guinevere": {"m2": "offer", "q": "wave_off", "e": "bless", "r": "plant"}, "lakapati": {"m2": "offer", "q": "cast_line", "e": "spread_out", "r": "bloom"}, "bastet": {"e": "wave_off"},
+	"cu_chulainn": {"m2": "brace", "q": "sling", "e": "spread_out", "f": "hold_high"}, "riastrad": {"m2": "brace", "e": "hold_high", "q": "wave_off", "f": "sling"},
+}
 const BACK := 0.5                # seconds from the release to standing easy again
 static var picked := {}; static var made := {}
 

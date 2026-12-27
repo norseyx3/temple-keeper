@@ -5,7 +5,7 @@ extends Node3D
 const HEAD := ["stun", "sleep", "charm", "lure", "fear", "silence"]   # one at a time, the worst first
 const GOLD := Color(1.0, 0.85, 0.25)
 ## who holds them by the feet -> with what; anybody else does it with vines
-const HOLDS := {"arachne": "silk", "hephaestus": "bronze", "khione": "ice", "morana": "ice", "skadi": "ice", "itztlacoliuhqui": "ice", "geb": "bone", "asag": "stone", "poseidon": "water", "siren": "water", "tiamat": "water", "sequana": "water", "pythia": "scale", "medusa": "stone", "ah_puch": "bone", "hades": "bone"}
+const HOLDS := {"riastrad": "bronze", "guinevere": "bronze", "mordred": "stone", "arachne": "silk", "hephaestus": "bronze", "khione": "ice", "morana": "ice", "skadi": "ice", "itztlacoliuhqui": "ice", "geb": "bone", "asag": "stone", "poseidon": "water", "siren": "water", "tiamat": "water", "sequana": "water", "pythia": "scale", "medusa": "stone", "ah_puch": "bone", "hades": "bone"}
 const HUSKS := {"ne_zha": ["petal", Color("ff8fb8"), Color("ffe3ee")], "zeus": ["feather", Color("ffffff"), Color("ffd257")]}   # said so in the text: petals, and a swan
 const TONES := {"silk": Color(0.96, 0.96, 1.0), "bronze": Color(0.95, 0.72, 0.32), "ice": Color(0.62, 0.86, 1.0), "bone": Color(0.92, 0.88, 0.76), "stone": Color(0.55, 0.52, 0.5), "water": Color(0.3, 0.75, 0.95), "scale": Color(0.3, 0.6, 0.3), "vine": Color(0.4, 0.58, 0.28)}
 var made := {}                     # sign -> node

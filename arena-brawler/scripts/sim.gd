@@ -112,7 +112,7 @@ func lit(b: Body, p: Vector2, r := 0.0, more := 0.0) -> bool:
 	return false
 func shown(b: Body, o: Body, more := 0.0) -> bool: return o.team == b.team or b.has("watch") or lit(b, o.pos, o.r * 0.8, more)   # a watchman's friends see through walls
 ## What b would notice of an event: null if nothing. Blows on the ground are always shown, and sounds carry, though not exactly.
-const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost"]
+const LANDS := ["boom", "strike", "roots", "frost", "glyph", "written", "sunfall", "pillar", "nova", "slag", "tapestry", "noon", "sunrise", "abyss", "wine", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost", "stonefall", "siege", "greenchapel", "starfallen", "hawthorn", "glamour", "mantlefire", "gauntlet"]
 func mark(b: Body, at: Vector2) -> void:
 	var foe: Body = null
 	for o in foes(b): if o.pos.distance_to(at) < 1.6 and shown(b, o) and not o.has("hide") and (foe == null or o.pos.distance_to(at) < foe.pos.distance_to(at)): foe = o
@@ -136,7 +136,9 @@ func secret(b: Body, z: Dictionary) -> bool: return z.team != b.team and z.a.get
 # ------------------------------------------------------------------ one tick
 func step() -> void:
 	var dt := DT; time += dt
-	for b in bodies: b.was = b.pos
+	for b in bodies:
+		b.was = b.pos
+		if b.turn: b.change(b.turn); ev.append(["change", b.id, b.hero])
 	for s in shots: s.was = s.pos
 	match state:
 		BOON:
@@ -210,7 +212,7 @@ func _orb(dt: float) -> void:
 		if c.t > 0.0: continue
 		for b in bodies:
 			if b.alive and b.hp < b.cap - 0.5 and not b.aloft() and b.pos.distance_to(c.pos) < 0.9:
-				c.t = 18.0; heal(b, 12.0, b); b.energy = minf(100, b.energy + 5); snd("heal", c.pos); break
+				c.t = 18.0; heal(b, 12.0, b); gain(b, 5.0); snd("heal", c.pos); break
 
 func _altars(dt: float) -> void:   # the side objectives: worth less than the ambrosia, and only to whoever claims one
 	for i in altars.size():
@@ -228,7 +230,7 @@ func _altars(dt: float) -> void:   # the side objectives: worth less than the am
 			if a.k <= 0.0: a.by = b.team if b else -1
 			continue
 		a.k += dt / ALTAR_TAKES
-		if a.k >= 1.0: a.k = 0.0; a.by = -1; a.t = ALTAR_BACK; b.energy = minf(100.0, b.energy + ALTAR_GIVES); ev.append(["altar", i, b.id]); snd("altar_good", a.pos)
+		if a.k >= 1.0: a.k = 0.0; a.by = -1; a.t = ALTAR_BACK; gain(b, ALTAR_GIVES); ev.append(["altar", i, b.id]); snd("altar_good", a.pos)
 
 func hit_orb(by: Body, dmg: float) -> void:
 	if orb.hp <= 0.0 or dmg <= 0.0: return
@@ -237,7 +239,7 @@ func hit_orb(by: Body, dmg: float) -> void:
 	orb.hp = 0.0; orb.t = 20.0; by.tally.orbs += 1; ev.append(["orb", by.team]); say("boom", orb.pos, [2.0, Color(1, 0.85, 0.4)]); snd("altar_good", orb.pos)
 	var l := friends(by)
 	for b in l:
-		b.cap = minf(b.max_hp, b.cap + 10.0); heal(b, 20.0, b); b.energy = minf(100.0, b.energy + (50.0 if l.size() == 1 and bodies.size() > 2 else 25.0))
+		b.cap = minf(b.max_hp, b.cap + 10.0); heal(b, 20.0, b); gain(b, 50.0 if l.size() == 1 and bodies.size() > 2 else 25.0)
 
 # ------------------------------------------------------------------ a champion's tick
 func _body(b: Body, dt: float) -> void:
@@ -395,7 +397,8 @@ func _loose(b: Body, s: String) -> void:
 	if not again:
 		b.energy -= b.cost(s); b.cd[s] = b.abil[s].get("cd", 0.0)
 	ev.append(["loose", b.id, s])
-	Kits.go(self, b, s, b.abil[s])
+	var a: Dictionary = b.abil[s]; Kits.go(self, b, s, a)
+	if a.has("change"): b.turn = a.change
 	if s == "m1" and Chains.OF.has(b.hero) and not Chains.fights(b.hero): b.combo = (b.combo + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 
 func _apart() -> void:
@@ -526,7 +529,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	if a.get("drain", 0.0) > 0.0: heal(src, a.drain, src)
 	gain(src, a.get("gain", 6.0)); return true
 
-func gain(b: Body, n: float) -> void: b.energy = clampf(b.energy + n, 0.0, 100.0)
+func gain(b: Body, n: float) -> void: b.energy = clampf(b.energy + n, 0.0, b.full)
 
 func shove(t: Body, by: Vector2) -> void:   # carry someone this far in a third of a second
 	t.move = {}; t.st.erase("shove"); t.st["shove"] = {"t": 0.32, "all": 0.32, "p": 0.0, "by": t.id, "at": by / 0.32}

@@ -69,10 +69,11 @@ func pick_page() -> void:
 	var mid: VBoxContainer = m.column(0); mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(mid); bits.say = Look.label("Choose your champion", 24, Look.GOLD, Look.title_font); bits.time = Look.label("", 50, Look.CREAM, Look.bold); for l in [bits.say, bits.time]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; mid.add_child(l)
 	bits.foes = m.row(8); top.add_child(bits.foes)
 	var body: HBoxContainer = m.row(26); body.size_flags_vertical = Control.SIZE_EXPAND_FILL; all.add_child(body); var left: VBoxContainer = m.column(4); body.add_child(left); bits.right = MarginContainer.new(); bits.right.size_flags_horizontal = Control.SIZE_EXPAND_FILL; body.add_child(bits.right)
+	var find: Finder = Finder.new().setup(m); find.tiles = bits.tiles
 	for role in Heroes.ROLES:
-		var nm: HBoxContainer = m.row(8); left.add_child(nm); nm.add_child(Icons.role_badge(role, 24)); nm.add_child(Look.label(role, 18, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 5); r.custom_minimum_size.x = 12 * 64; left.add_child(r)
+		var nm: HBoxContainer = m.row(8); left.add_child(nm); nm.add_child(Icons.role_badge(role, 24)); nm.add_child(Look.label(role, 18, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 5); r.custom_minimum_size.x = 12 * 64; left.add_child(r); find.groups.append([nm, r])
 		for h in Heroes.by_name(): if Heroes.DATA[h].role == role: var b: Button = m._tile(h, 58); bits.tiles[h] = b; r.add_child(b); b.pressed.connect(func(): m.net.choose_hero(h, false))
-	var foot: HBoxContainer = m.row(12); foot.alignment = BoxContainer.ALIGNMENT_END; left.add_child(foot)
+	var foot: HBoxContainer = m.row(12); foot.alignment = BoxContainer.ALIGNMENT_END; left.add_child(foot); foot.add_child(find)
 	bits.luck = Look.button("Surprise me", func(): m.net.choose_hero(Heroes.ORDER.filter(_open).pick_random(), false), 19, 150); foot.add_child(bits.luck); bits.lock = Look.chief(Look.button("Lock in", func(): m.net.choose_hero(m.net.people[me()].hero, true), 26, 260)); foot.add_child(bits.lock)
 	m.show_page(c); at = "pick"; _pick_news(); m.first_focus(bits.tiles[m.net.people[me()].hero])
 func me() -> int: return 1 if Net.role == Net.HOST else m.multiplayer.get_unique_id()

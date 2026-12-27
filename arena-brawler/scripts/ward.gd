@@ -29,7 +29,11 @@ const SIGNS := {
 	"set": ["rock", 0.28, Color(0.88, 0.62, 0.35)], "horus": ["feather", 0.5, Color(0.95, 0.75, 0.3)], "thor": ["bolt", 0.46, Color(0.55, 0.85, 1.0)], "heimdall": ["plate", 0.34, Color(1.0, 0.85, 0.4)],
 	"chang_e": ["moon", 0.42, Color(0.9, 0.93, 1.0)], "hephaestus": ["plate", 0.34, Color(1.0, 0.78, 0.3)], "freya": ["feather", 0.46, Color(0.75, 0.65, 0.5)], "khepri": ["ball", 0.27, Color(0.2, 0.6, 0.75)],
 	"arachne": ["ball", 0.22, Color(0.95, 0.95, 1.0)], "hecate": ["drop", 0.3, Color(0.75, 0.45, 1.0)], "khione": ["snow", 0.4, Color(0.95, 0.99, 1.0)], "baba_yaga": ["drop", 0.3, Color(1.0, 0.7, 0.3)],
-	"sequana": ["drop", 0.3, Color(0.4, 0.85, 0.9)], "morana": ["petal", 0.36, Color(0.95, 0.9, 0.95)], "caer_ibormeith": ["feather", 0.5, Color(1.0, 1.0, 1.0)], "geshtinanna": ["leaf", 0.42, Color(0.6, 0.4, 0.8)], "charon": ["drop", 0.32, Color(1.0, 0.82, 0.4)]}
+	"sequana": ["drop", 0.3, Color(0.4, 0.85, 0.9)], "morana": ["petal", 0.36, Color(0.95, 0.9, 0.95)], "caer_ibormeith": ["feather", 0.5, Color(1.0, 1.0, 1.0)], "geshtinanna": ["leaf", 0.42, Color(0.6, 0.4, 0.8)], "charon": ["drop", 0.32, Color(1.0, 0.82, 0.4)],
+	"arthur": ["plate", 0.38, Color(1.0, 0.84, 0.4)], "galahad": ["plate", 0.38, Color(0.98, 0.95, 0.9)], "gawain": ["leaf", 0.42, Color(0.45, 0.8, 0.35)], "merlin": ["ball", 0.24, Color(0.6, 0.75, 1.0)], "morgan": ["feather", 0.46, Color(0.25, 0.4, 0.36)],
+	"guinevere": ["petal", 0.38, Color(1.0, 0.4, 0.48)], "lakapati": ["leaf", 0.42, Color(0.65, 0.88, 0.35)], "lancelot": ["plate", 0.34, Color(0.6, 0.8, 1.0)], "mordred": ["rock", 0.3, Color(0.5, 0.12, 0.18)], "bastet": ["coin", 0.21, Color(0.25, 0.85, 0.8)],
+	"cu_chulainn": ["plate", 0.36, Color(0.95, 0.6, 0.3)], "riastrad": ["rock", 0.34, Color(0.85, 0.14, 0.18)],
+}
 const SIGN_N := 5
 static func _sign(who: String) -> Node3D:
 	var o := Node3D.new()

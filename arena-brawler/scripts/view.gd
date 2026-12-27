@@ -81,7 +81,8 @@ func setup(s: Sim, who: int) -> void:
 static func team_of(friend: bool) -> Color: return KIN if friend else FOE
 static func v3(p: Vector2, y := 0.0) -> Vector3: return Vector3(p.x, y, p.y)
 func recast(id: int) -> void:   # practice: another champion in the same place
-	var b := sim.bodies[id]; men[id].queue_free(); var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if id != me else MINE, id == me, kin(b.team)); men[id] = f; showing = ""; spot_key = []
+	var b := sim.bodies[id]; var old := men[id]; old.queue_free(); var f := Fighter.new(); add_child(f); f.setup(b, self, team_col(b.team) if id != me else MINE, id == me, kin(b.team)); men[id] = f; for s in get_children(): if s is Spectacle and s.man == old: s.man = f
+	showing = ""; spot_key = []
 	if id == me: f.model.show_through()
 	Fx.burst(self, v3(b.pos, 1.0), b.d.color, 24, 5.0, 0.15); Sfx.at(self, "blink", v3(b.pos, 1.0))
 func zoom(by: float) -> void: Settings.zoom = clampf(Settings.zoom * by, NEAR, FAR)
@@ -199,6 +200,7 @@ func _ink(z: Dictionary) -> Node3D:   # how a lasting patch of ground looks
 		"hill": o.add_child(Fx.hill(z.rad)); o.rotation.y = -z.side.angle()
 		"stones": o.add_child(Fx.stones(z.rad)); o.rotation.y = -z.side.angle()
 		"packs": o.add_child(Fx.packs(z.rad)); o.rotation.y = -z.side.angle()
+		"henge": o.add_child(Fx.henge(z.rad)); o.rotation.y = -z.side.angle()
 		"snare":   # two rows of iron teeth, half under leaves
 			for i in 12: var w := TAU * i / 12.0; var q := Fx.cone(Vector3(0.14, 0.4, 0.14), Color(0.72, 0.74, 0.8), Vector3(cos(w), 0, sin(w)) * z.rad * 0.62 + Vector3.UP * 0.16); q.rotation = Vector3(0.5 * sin(w), 0, -0.5 * cos(w)); o.add_child(q)
 			for i in 9: var w := i * 2.4; var q := Fx.cut("leaf", Vector3(0.26, 0.06, 0.42), Color(0.45, 0.5, 0.2).lightened(0.08 * (i % 3)), Vector3(cos(w), 0.06, sin(w)) * z.rad * 0.4, false); q.rotation.y = i * 1.7; o.add_child(q)
@@ -243,7 +245,7 @@ func _stand(n: Node3D, z: Dictionary) -> void:   # the see-through part of a las
 	if z.a.get("look", "") in Spectacle.GROUND: return   # a scene of its own
 	var foe := not kin(z.team); var w := Volume.lasting(z.a, z.rad, team_col(z.team), foe); n.add_child(w); Volume.strong(w, 0.85 if foe else 0.55)
 
-const HEAVY := ["wall", "drift", "forest", "hill", "stones", "packs", "nest", "jorm", "turret", "scorpion"]
+const HEAVY := ["wall", "drift", "forest", "hill", "stones", "packs", "henge", "nest", "jorm", "turret", "scorpion"]
 func _close(n: Node3D) -> void:   # what lay on the ground draws together, what stood on it sinks, and a mark whose blow has landed fades under it
 	if not n.visible: n.queue_free(); return
 	var t := n.create_tween().set_parallel(); var mk := n.get_node_or_null("Mark") as MeshInstance3D
@@ -262,7 +264,7 @@ func _marks(_dt: float) -> void:
 		var n: Node3D = zones.get(z.id)
 		if n == null:
 			n = Node3D.new(); add_child(n); zones[z.id] = n; n.set_meta("look", z.a.get("look", ""))
-			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "scorpion", "nest", "jorm", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
+			if not (z.a.get("trap", false) and not kin(z.team)) and not z.a.get("look", "") in ["wall", "drift", "forest", "hill", "stones", "packs", "henge", "scorpion", "nest", "jorm", "turret", "blade", "slag"]:   # their traps are for you to find... almost: see below
 				var c := team_col(z.team); var foe := not kin(z.team); var g := Fx.mark(z.rad, c, foe, z.a); g.name = "Mark"; n.add_child(g)
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
@@ -372,6 +374,7 @@ func hear(events: Array) -> void:
 				if e[2] == me: Sfx.ui("kill")
 			"come":   # one of a labour's later foes, or somebody who is up again
 				var b := sim.bodies[e[1]]; seen[b.id] = 0.12; Fx.petals(self, v3(b.pos, 0.4), b.d.color, 26, 4.0); Fx.ring(self, v3(b.pos, 0.1), 1.8, team_col(b.team)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), b.d.color.lightened(0.4), 0.35, 0.45)
+			"change": recast(e[1]); if e[1] == me and hud: hud.swapped()
 			"reborn":
 				var b := sim.bodies[e[1]]; if sees(b): Fx.petals(self, v3(b.pos, 0.4), Color(1, 0.6, 0.7), 40, 5.0); Fx.ring(self, v3(b.pos, 0.1), 2.0, Color(0.6, 1, 0.5)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), Color(0.8, 1, 0.6), 0.4, 0.5)
 				if hud: hud.rose(b, sim.bodies[e[2]], e[3])
@@ -436,7 +439,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.ray(self, v3(x[0], 0.9), at + Vector3.UP * 0.9, owned(x), Color(1, 0.8, 0.26), x[3] * 1.35, 0.34)
 		"beam": Fx.ray(self, v3(x[0], 1.0), at + Vector3.UP, owned(x), (x[1] as Color).lightened(0.15), 0.42, 0.32)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1))
-		"boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
+		"stonefall", "siege", "greenchapel", "starfallen", "hawthorn", "glamour", "mantlefire", "gauntlet", "boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "" or n == "coils": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)

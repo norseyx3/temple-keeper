@@ -8,10 +8,10 @@ func arena(h: String) -> Sim:
 	s.bodies[0].pos = Vector2(-6, 4); s.bodies[1].pos = Vector2(-7.5, 4); s.bodies[2].pos = Vector2(-4.2, 4); s.bodies[3].pos = Vector2(-1, 4)
 	return s
 func _init() -> void:
-	for h in Heroes.ORDER: for sl in Body.SLOTS: ok(Signs.has(h + "_" + sl), h + " " + sl + " has no icon"); var lk: String = Heroes.DATA[h][sl].get("look", ""); ok(lk == "" or lk in Art.SHOTS or lk in Net.INK, h + " unknown look " + lk); ok(Heroes.DATA[h][sl].get("snd", "beat") in Sfx.names, h + " unknown sound " + str(Heroes.DATA[h][sl].get("snd")))
-	for h in Heroes.ORDER:
+	for h in Heroes.every(): for sl in Body.SLOTS: ok(Signs.has(h + "_" + sl), h + " " + sl + " has no icon"); var lk: String = Heroes.DATA[h][sl].get("look", ""); ok(lk == "" or lk in Art.SHOTS or lk in Net.INK, h + " unknown look " + lk); ok(Heroes.DATA[h][sl].get("snd", "beat") in Sfx.names, h + " unknown sound " + str(Heroes.DATA[h][sl].get("snd")))
+	for h in Heroes.every():
 		for slot in Body.SLOTS:
-			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0
+			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = b.full
 			for o in s.bodies: o.hp = o.max_hp - 40.0
 			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 3.0, b)
 			if a.kind == "recall": for k in 4: s.zone(b, Kits.BLADE, Vector2(-1.5, 4 + k * 0.2))
@@ -70,15 +70,15 @@ func _init() -> void:
 		s = arena("zeus"); x = s.bodies[2]; x.move = {"kind": "leap", "from": x.pos, "to": x.pos, "t": 0.0, "all": 9.0, "a": {}, "slot": ""}; s.zone(s.bodies[0], {"kind": "zone", "rad": 2.0, "delay": 0.1, "dmg": 10.0, "push": 3.0, "tall": tall}, x.pos)
 		for k in 12: s.step()
 		ok((x.hp < x.max_hp) == tall and x.move.get("kind", "") == "leap", "only tall storms reach leapers, and they do not stop them")
-	for h in Heroes.ORDER: var fb := Body.new(); fb.setup(h); for sl in Body.SLOTS: ok(Form.of(fb.abil[sl].n).name == fb.abil[sl].name, "ability numbers")
+	for h in Heroes.every(): var fb := Body.new(); fb.setup(h); for sl in Body.SLOTS: ok(Form.of(fb.abil[sl].n).name == fb.abil[sl].name, "ability numbers")
 	# recovery cap, boons
 	s = arena("raijin"); x = s.bodies[0]; s.hurt(x, 150.0, s.bodies[2]); s.heal(x, 500.0, x); ok(absf(x.hp - (x.max_hp - 150.0 + Sim.RECOVER)) < 0.1, "old wounds stay")
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		for l in [Heroes.DATA[h].boons, Heroes.COMMON]:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame(); _labours()
+	_sight(); _ground(); _walls(); _finding(); _changing(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _blame(); _labours()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -101,21 +101,21 @@ func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkn
 		var net := Net.new(); net.sim = s; var one := net._snap(b); foe.pos += Vector2(1, 0.4); foe.hp -= 50; ok(one == net._snap(b), m + ": a guest is told about a foe out of sight"); foe.pos = b.pos + Vector2(0, -3); ok(one.size() < net._snap(b).size(), m + ": a guest is not told about a foe in sight"); net.free()
 
 func _woes() -> void:   # whoever can hold somebody by the feet does it with something that exists, and every sign can be made
-	for h: String in Woe.HOLDS: ok(h in Heroes.ORDER and Woe.TONES.has(Woe.HOLDS[h]), "%s holds people with something" % h)
+	for h: String in Woe.HOLDS: ok(h in Heroes.every() and Woe.TONES.has(Woe.HOLDS[h]), "%s holds people with something" % h)
 	for w: String in Woe.TONES: var o := Woe._bond(w); ok(o.get_child_count() > 2, "%s has a shape" % w); o.free()
 	for n: String in Woe.HEAD: var o := Woe._sign(n); ok(o.get_child_count() > 0, "%s has a sign" % n); o.free()
 func _grounds() -> void:   # a look that nobody can send to the other players would show as nothing there; and no two champions leave the same patch, bar those who belong together
 	var by := {}
-	for h: String in Heroes.ORDER: for s: String in Body.SLOTS:
+	for h: String in Heroes.every(): for s: String in Body.SLOTS:
 		var a: Dictionary = Heroes.DATA[h][s]; if a.get("kind", "") != "zone": continue
 		var l: String = a.get("look", ""); ok(l in Net.INK, "%s.%s: %s can be sent" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
 	for l: String in ["pool", "vapour", "cloud", "fire", "flowers", "ink", "sand", "mist", "moon", "xibalba"]: ok(by.get(l, {}).size() < 2, "%s belongs to one champion" % l)
 func _lessons() -> void:   # the first steps can be done from one end to the other, by every champion
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		var s := Sim.new("olympus", 1); var b := s.add(h, 0); s.add("asag", 1); s.state = Sim.FIGHT; b.pos = s.map.orb + Vector2(0, 5); var foe: Body = s.bodies[1]; var l := Lessons.new(); var t := 0
 		while not l.done() and t < 4000:
-			t += 1; b.energy = 100.0; b.hp = b.max_hp; foe.hp = foe.max_hp; foe.pos = b.pos + Vector2(2.0, 0); b.cmd.aim = foe.pos; b.cmd.move = Vector2(0, 1 if t % 60 < 30 else -1) if l.at == 0 else Vector2.ZERO
+			t += 1; b.energy = b.full; b.hp = b.max_hp; foe.hp = foe.max_hp; foe.pos = b.pos + Vector2(2.0, 0); b.cmd.aim = foe.pos; b.cmd.move = Vector2(0, 1 if t % 60 < 30 else -1) if l.at == 0 else Vector2.ZERO
 			b.cmd.hold = 1 if l.at == 1 else 0; b.cmd.press = 0
 			if l.at > 1 and t % 10 == 0: b.cmd.press = 1 << Body.SLOTS.find(Lessons.ALL[l.at][3][0])
 			s.step(); l.hear(s.ev, b, 1.0 / 60.0); s.ev.clear()
@@ -137,7 +137,7 @@ func _presses() -> void:   # no press is lost while the hands are full, and none
 	ok(not went, "but not one asked for long before")
 func _landings() -> void:   # what stands where an ability came down belongs to one champion, and the game knows how to send it
 	var by := {}
-	for h: String in Heroes.ORDER: for s: String in Body.SLOTS: for a: Dictionary in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("leave", {})]:
+	for h: String in Heroes.every(): for s: String in Body.SLOTS: for a: Dictionary in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("leave", {})]:
 		var l: String = a.get("boom", ""); if not Holds.SECS.has(l): continue
 		ok(l in Sim.LANDS, "%s.%s: %s is a landing" % [h, s, l]); if not by.has(l): by[l] = {}
 		by[l][h] = true
@@ -145,12 +145,21 @@ func _landings() -> void:   # what stands where an ability came down belongs to 
 func _gifts() -> void:   # a gift of its own belongs to an ability that sends one across, and there is a shape for it
 	var s := Sim.new("olympus", 1)
 	for k: String in Gifts.OWN:
-		var h := k.get_slice(".", 0); ok(h in Heroes.ORDER, "%s is somebody's" % k); var b: Body = s.add(h, 0); var a: Dictionary = b.abil.get(k.get_slice(".", 1), {})
+		var h := k.get_slice(".", 0); ok(h in Heroes.every(), "%s is somebody's" % k); var b: Body = s.add(h, 0); var a: Dictionary = b.abil.get(k.get_slice(".", 1), {})
 		ok(a.get("kind", "") == "friend" and not a.has("speed") and Sim._which(b, a) == k.get_slice(".", 1), "%s goes across to a friend" % k)
 		var o := Gifts.piece(Gifts.OWN[k][0], Color.RED, Color.BLUE); ok(o.get_child_count() > 0, "%s has a shape" % k); o.free()
+func _finding() -> void:   # everybody has a number of their own and can be found by name and by pantheon
+	ok(Heroes.ADDED.size() == Heroes.ORDER.size(), "the numbered list and the roster differ")
+	for h in Heroes.ORDER: ok(Heroes.number(h) > 0 and Heroes.ADDED.count(h) == 1, h + " has no number"); ok(Heroes.DATA[h].from in Heroes.PANTHEON, h + " has no pantheon"); ok(Finder.fits(h, Heroes.DATA[h].name), h + " is not found by name")
+	ok(Finder.fits("thoth", "egypt") and Finder.fits("tuer_shen", "tuer") and not Finder.fits("thoth", "greek") and Finder.fits("arthur", "camelot tank"), "searching finds the wrong champions")
+func _changing() -> void:   # Cú Chulainn's ultimate makes somebody else of him, with the same boons and runes, until the match is over
+	var s := arena("cu_chulainn"); var b := s.bodies[0]; Runes.wear(b, [1, 1, 1]); b.boons = ["Sharp Point"]; b.hp = b.max_hp * 0.5; b.energy = 100.0; ok(not b.ready("f"), "his ultimate costs no more than others")
+	b.energy = 130.0; b.cmd.press = 1 << 8; for i in 70: s.step(); b.cmd.press = 0
+	ok(b.hero == "riastrad" and b.energy < 20.0 and absf(b.hp / b.max_hp - 0.5) < 0.12, "the change went wrong: %s %.0f %.0f/%.0f" % [b.hero, b.energy, b.hp, b.max_hp]); ok(b.abil.m1.dmg > Heroes.DATA.riastrad.m1.dmg, "boons are lost in the change")
+	b.fresh(); ok(b.hero == "riastrad", "the change wears off between rounds"); ok(Heroes.base(b.hero) == "cu_chulainn", "nobody knows who he was")
 func _sweeps() -> void:   # every sweep that has a look of its own is a sweep somebody has, and none that isn't a plain cut is forgotten
 	for k: String in Bursts.SWEEPS: ok(Heroes.DATA.get(k.get_slice(".", 0), {}).get(k.get_slice(".", 1), {}).get("kind", "") == "swing", k + " is no sweep")
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		for s in Heroes.DATA[h]:
 			var a: Variant = Heroes.DATA[h][s]
 			if a is Dictionary and a.get("kind", "") == "swing" and s != "m1" and a.cone > 20.0 and not (a.has("puff") or a.has("silent") or a.has("beam")): ok(Bursts.SWEEPS.has("%s.%s" % [h, s]), "%s.%s looks like any other sweep" % [h, s])
@@ -187,7 +196,7 @@ func _ambrosia() -> void:   # a blow on the ambrosia shows, once, and only to th
 	o.follow(20.0, true, 0.0, 0.016); ok(o.hp == 20.0, "the ambrosia stays wrong when looked at"); o.follow(0.0, false, 0.0, 0.016); ok(not o.visible, "broken ambrosia is still there"); o.free()
 
 func _icons() -> void:   # at a glance: no two abilities of a champion share a colour, or a drawing
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		var pics := Body.SLOTS.map(func(sl): var i := Signs.picture(h + "_" + sl); i.resize(24, 24, Image.INTERPOLATE_LANCZOS); return i)
 		for i in Body.SLOTS.size():
 			for j in i:
@@ -211,7 +220,7 @@ func _rivers() -> void:   # a river carries foes, a broom clears the floor, a bl
 	b = Body.new(); b.setup("skadi"); b.alive = true; b.cast = {"slot": "m1", "t": 1.0, "all": 1.0}; var slow := b.speed(); b.st["glide"] = {"t": 1.0, "p": 0.0, "by": 0, "all": 1.0}; ok(b.speed() > slow * 1.5, "skis do not help")
 
 func _chains() -> void:   # blows in order, each one lands; dear abilities are ready again at once; every sound exists
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		ok(Chains.OF.has(h), h + " has no way of attacking"); ok(Chains.fights(h) == (Heroes.DATA[h].m1.kind == "swing"), h + " swings what is thrown")
 		var s := arena(h); var b := s.bodies[0]; var foe := s.bodies[2]; s.bodies[3].pos = Vector2(9, -5); foe.max_hp = 9999.0; foe.hp = 9999.0; var steps := []; var hit := 0
 		for k in 400:
@@ -254,15 +263,15 @@ func _watching() -> void:   # the fallen look through a friend, and can choose w
 
 func _runes() -> void:
 	ok(Runes.fair([9, -4, "x"]) == [2, 0, 0] and Runes.fair(null) == [0, 0, 0], "runes from outside are not checked")
-	for h in Heroes.ORDER: for i in 3: for k in 3:
+	for h in Heroes.every(): for i in 3: for k in 3:
 		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0]; l[i] = k; Runes.wear(b, l)
 		var same: bool = a.max_hp == b.max_hp and a.speed_mul == b.speed_mul and a.dmg_mul == b.dmg_mul and a.heal_mul == b.heal_mul and a.abil.space.cd == b.abil.space.cd and a.abil.m1.gain == b.abil.m1.gain
 		ok(same == (k == 0), "%s: rune %d.%d %s" % [h, i, k, "changes something" if k == 0 else "does nothing"]); ok(b.hp == b.max_hp, "a rune leaves %s hurt" % h)
 
 func _blame() -> void:   # every way to fall names the ability that did it
-	for h in Heroes.ORDER:
+	for h in Heroes.every():
 		for slot in Body.SLOTS:
-			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = 100.0; s.bodies[3].pos = Vector2(8, -4)
+			var s := arena(h); var b := s.bodies[0]; var a: Dictionary = b.abil[slot]; b.energy = b.full; s.bodies[3].pos = Vector2(8, -4)
 			if a.kind == "recall": for k in 4: s.zone(b, Kits.BLADE, Vector2(-1.5, 4 + k * 0.2))
 			if slot == "e" and h == "ah_puch": s.status(s.bodies[2], "rot", 3.0, 0.1, b)
 			s.bodies[2].hp = 1.0

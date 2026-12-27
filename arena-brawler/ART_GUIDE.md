@@ -90,6 +90,18 @@ The Blockbench files are the simple box figures. The rounded ones in the game (`
 | `calliope.glb` | Calliope, support | 13.4 | 10.0 | Saffron, blue and gold | Stylus and wax tablet |
 | `caer_ibormeith.glb` | Caer, support | 15.4 | 10.0 | Swan white and lake blue | Silver chain |
 | `geshtinanna.glb` | Geshtinanna, support | 13.6 | 10.0 | Wine, clay and vine green | Reed and a clay tablet |
+| `arthur.glb` | Arthur, tank | 12.4 | 9.7 | Blue, gold and steel, crimson cap | Excalibur |
+| `galahad.glb` | Galahad, tank | 12.0 | 9.7 | White and silver, one red cross | Sword and shield |
+| `lancelot.glb` | Lancelot, fighter | 12.0 | 9.7 | Lake blue and steel | Striped tournament lance |
+| `mordred.glb` | Mordred, fighter | 12.4 | 9.7 | Black iron and blood red | Clarent, a jagged black sword |
+| `gawain.glb` | Gawain, fighter | 12.0 | 9.7 | Forest green, gold and red hair | The Green Knight's axe |
+| `bastet.glb` | Bastet, fighter | 11.4 | 9.5 | Black cat, turquoise and gold | Curved knife |
+| `merlin.glb` | Merlin, ranged | 15.0 | 9.7 | Midnight blue with gold stars, white beard | Staff |
+| `morgan.glb` | Morgan le Fay, ranged | 12.6 | 9.7 | Raven black and fairy green | A raven, magic in her hands |
+| `guinevere.glb` | Guinevere, support | 12.2 | 9.6 | Crimson, white and gold | Banner of Camelot |
+| `lakapati.glb` | Lakapati, support | 12.4 | 9.6 | Blue torso, woven sash, rice gold and green | Sheaf of rice |
+| `cu_chulainn.glb` | Cú Chulainn, fighter | 12.6 | 9.7 | Crimson, white and gold, hair brown, red and gold | Red spear and small round shield |
+| `riastrad.glb` | Cú Chulainn, fighter | 14.6 | 9.9 | Red skin, crimson rags, thorns of hair tipped gold | Claws, a light on his forehead |
 
 `dummy.glb` is the practice dummy. **Attack animations:** the main attack goes through a chain of 1 to 4 movements. Add clips called `attack_1` to `attack_4` to your model to use your own; without them the game poses the arms itself.
 Clips called `skill_m2`, `skill_space`, `skill_q`, `skill_e`, `skill_r`, `skill_ex1`, `skill_ex2` and `skill_f` replace the built-in gesture of that ability. Let the blow or the throw happen 45% of the way through.
@@ -156,6 +168,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_chisel.glb` | Hun Batz, Obsidian Chisels and Fast Handwriting | 1 x 1 x 10 |
 | `shot_coffin.glb` | Set, Coffin, Made to Measure | 12 x 8 x 30 |
 | `shot_coin.glb` | Charon, Obol | 6 x 2 x 6 |
+| `shot_courtrose.glb` | Guinevere, Rose of the Court | 9 x 5 x 18 |
 | `shot_dawnball.glb` | Khepri, Morning Light | 17 x 8 x 16 |
 | `shot_deed.glb` | Mephisto, Sign Here and Small Print | 13 x 2 x 18 |
 | `shot_discus.glb` | Hyacinthus, Discus | 10 x 3 x 10 |
@@ -171,13 +184,17 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_falcon.glb` | Horus, Hundred Falcons | 24 x 5 x 22 |
 | `shot_feather.glb` | Freya, Falcon Feather and Rain of Feathers | 4 x 1 x 14 |
 | `shot_firearrow.glb` | Hou Yi, Sunshot | 7 x 7 x 31 |
+| `shot_fishnet.glb` | Lakapati, Casting Net | 25 x 7 x 24 |
 | `shot_flintknife.glb` | Camazotz, Sacrificial Flints | 5 x 3 x 21 |
 | `shot_flood.glb` | Uriel, A Word to Noah | 29 x 22 x 17 |
+| `shot_gaebolg.glb` | Cú Chulainn, The Gáe Bolg | 15 x 8 x 51 |
 | `shot_ghosthound.glb` | Hecate, Hounds at Heel and The Whole Pack | 9 x 38 x 56 |
 | `shot_glassknife.glb` | Itzpapalotl, Loose Knives | 4 x 2 x 18 |
 | `shot_glyph.glb` | Thoth, Binding Word | 14 x 3 x 14 |
 | `shot_goldring.glb` | Fafnir, Give It Back | 17 x 4 x 17 |
 | `shot_goose.glb` | Geb, The Great Cackler | 40 x 29 x 35 |
+| `shot_graillight.glb` | Galahad, Grail Light | 12 x 7 x 21 |
+| `shot_greenaxe.glb` | Gawain, Thrown Axe | 21 x 4 x 29 |
 | `shot_hammer.glb` | Thor, Thrown Hammer | 15 x 9 x 25 |
 | `shot_harpoon.glb` | Skadi, Harpoon Arrow | 9 x 2 x 46 |
 | `shot_heavyarrow.glb` | Atalanta, Boar-Piercer | 11 x 11 x 41 |
@@ -188,9 +205,12 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_javelin.glb` | Patroclus, Javelin and Volley of Two | 8 x 3 x 53 |
 | `shot_king.glb` | Sun Wukong, A Handful of Hairs | 12 x 24 x 11 |
 | `shot_knife.glb` | Loki, Thrown Knives | 3 x 1 x 10 |
+| `shot_lance.glb` | Lancelot, Broken Lance and Three Lances Shattered | 7 x 7 x 37 |
 | `shot_lion.glb` | Ishtar, Her Lion | 20 x 32 x 54 |
 | `shot_lullaby.glb` | Thelxi, Lullaby | 12 x 18 x 5 |
 | `shot_magpie.glb` | Calliope, Magpies | 37 x 11 x 37 |
+| `shot_mantle.glb` | Morgan le Fay, The Burning Mantle | 26 x 6 x 28 |
+| `shot_mau.glb` | Bastet, Festival at Bubastis | 5 x 9 x 29 |
 | `shot_moment.glb` | Zurvan, Moment | 14 x 2 x 14 |
 | `shot_moon.glb` | Chang'e, Moon Blade and Two Crescents and Call Them Home and Osmanthus Storm and Thousand-Mile Moon | 13 x 3 x 10 |
 | `shot_morningstar.glb` | Quetzalcoatl, Morning Star | 27 x 6 x 46 |
@@ -201,6 +221,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_nightowl.glb` | Lilith, Screech Owl | 37 x 15 x 29 |
 | `shot_nightwind.glb` | Lilith, Night Wind | 24 x 13 x 18 |
 | `shot_note.glb` | Thelxi, Lyre | 7 x 10 x 3 |
+| `shot_oath.glb` | Mordred, Broken Oath | 17 x 4 x 25 |
 | `shot_orb.glb` | Pythia, Omen | 10 x 9 x 15 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 20 x 7 x 12 |
 | `shot_palm.glb` | Uriel, Open Hand | 19 x 5 x 36 |
@@ -210,7 +231,10 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_poodle.glb` | Mephisto, The Heart of the Poodle | 16 x 33 x 40 |
 | `shot_quill.glb` | Mephisto, Sharp Quill | 6 x 1 x 21 |
 | `shot_rabbit.glb` | Chang'e, Jade Rabbit | 7 x 16 x 14 |
+| `shot_raven.glb` | Morgan le Fay, Raven and Unkindness | 27 x 4 x 21 |
 | `shot_ray.glb` | Ra, Sunray | 3 x 3 x 21 |
+| `shot_redwyrm.glb` | Merlin, The Red and the White | 66 x 15 x 82 |
+| `shot_ricegrain.glb` | Lakapati, First Grain | 3 x 2 x 12 |
 | `shot_rider_night.glb` | Baba Yaga, The Black Rider | 14 x 48 x 51 |
 | `shot_rider_sun.glb` | Baba Yaga, Day, Sun and Night | 14 x 48 x 51 |
 | `shot_ring.glb` | Eitri, Draupnir | 16 x 3 x 16 |
@@ -219,12 +243,14 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_sash.glb` | Ne Zha, Red Sash | 11 x 5 x 38 |
 | `shot_scarab.glb` | Khepri, Swarm | 17 x 9 x 20 |
 | `shot_scroll.glb` | Calliope, Sing, Goddess | 14 x 3 x 16 |
+| `shot_scythes.glb` | Cú Chulainn, Scythed Chariot and The Breach of Murthemne | 53 x 22 x 61 |
 | `shot_seawall.glb` | Tiamat, Before the Sky Had a Name | 31 x 22 x 16 |
 | `shot_serpent.glb` | Quetzalcoatl, The Serpent Flies | 29 x 16 x 100 |
 | `shot_ships.glb` | Calliope, Catalogue of Ships | 53 x 22 x 41 |
 | `shot_sickle.glb` | Morana, Sickle | 15 x 2 x 21 |
 | `shot_silver.glb` | Caer, Silver Chain | 6 x 2 x 14 |
 | `shot_skull.glb` | Baba Yaga, Skull Lantern | 11 x 11 x 22 |
+| `shot_sliotar.glb` | Cú Chulainn, Hurl and Through the Hound | 10 x 8 x 23 |
 | `shot_snowball.glb` | Khione, Snowball | 8 x 8 x 8 |
 | `shot_songwave.glb` | Thelxi, Shipwreck | 27 x 19 x 15 |
 | `shot_spear.glb` | Achilles, Pelian Spear and A Hail of Spears | 4 x 3 x 47 |
@@ -236,6 +262,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_sunarrow.glb` | Itztlacoliuhqui, The Arrow, Returned | 7 x 5 x 34 |
 | `shot_sunball.glb` | Khepri, Roll the Sun | 32 x 22 x 32 |
 | `shot_swanpair.glb` | Caer, Linked Two by Two | 73 x 8 x 37 |
+| `shot_swordlight.glb` | Arthur, Light of Thirty Torches and Excalibur Drawn | 32 x 7 x 19 |
 | `shot_syllable.glb` | Calliope, Dactyl | 7 x 2 x 12 |
 | `shot_tablet.glb` | Geshtinanna, Your Name Is on the List | 14 x 5 x 18 |
 | `shot_thorn.glb` | Persephone, Thorns | 2 x 2 x 8 |
@@ -252,6 +279,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_web.glb` | Arachne, Spun Bolt | 13 x 3 x 24 |
 | `shot_wedge.glb` | Geshtinanna, Wedge | 7 x 3 x 15 |
 | `shot_wingedsun.glb` | Horus, Winged Sun | 38 x 3 x 19 |
+| `shot_wisp.glb` | Merlin, Will-o'-the-Wisp | 11 x 6 x 19 |
 | `shot_wolf.glb` | Loki, The Wolf Gets Out | 17 x 47 x 72 |
 | `shot_xiuhcoatl.glb` | Xiuhtecuhtli, Turquoise Serpent | 14 x 16 x 55 |
 
@@ -321,6 +349,18 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Calliope (`calliope_`) | Dactyl | Sing, Goddess | Meanwhile, on Ithaca | Catalogue of Ships | Magpies | A Hero's Epithet | Rosy-Fingered Dawn | Half Each | The Epic |
 | Caer (`caer_ibormeith_`) | Silver Chain | Swan Song | The Other Year | Down | The Lake at Samhain | Linked Two by Two | A Swan Can Break Your Arm | Seen in a Dream | Three Days and Three Nights |
 | Geshtinanna (`geshtinanna_`) | Wedge | Young Wine | In His Place | Read the Dream | Trellis | Your Name Is on the List | The Fold | The Good Jar | Struck From the Tablet |
+| Arthur (`arthur_`) | Excalibur | The Better Half | Ride Out | Light of Thirty Torches | The Sword in the Stone | The Round Table | Excalibur Drawn | With Me | Once and Future |
+| Galahad (`galahad_`) | Sword from the River | The Red Cross Shield | White Horse | Grail Light | The Siege Perilous | The Grail | No Sword May Touch Him | The Ship of Solomon | Carried to Heaven |
+| Lancelot (`lancelot_`) | Tournament Lance | Never Unhorsed | Joust | Broken Lance | Knight of the Cart | In Disguise | Three Lances Shattered | Out of the Lake | The Whole Field Unhorsed |
+| Mordred (`mordred_`) | Clarent | Up the Spear | Usurper | Treason | Broken Oath | Seize the Crown | The Second Betrayal | No Heir but Me | Camlann |
+| Gawain (`gawain_`) | The Green Axe | The Blow You Owe | Gringolet | Thrown Axe | The Green Chapel | The Green Girdle | The Beheading Game | Strong Till Noon | Three Strokes |
+| Bastet (`bastet_`) | Claws Out | Lands on Her Feet | Pounce | Slayer of Apep | Sistrum | Eyes in the Dark | Under the Persea Tree | Curiosity | Festival at Bubastis |
+| Merlin (`merlin_`) | Will-o'-the-Wisp | The Giants' Dance | Shape of a Hawk | The Falling Star | Hawthorn Prison | Shape of a Stag | The Bearded Star | Cloak of Mist | The Red and the White |
+| Morgan le Fay (`morgan_`) | Raven | The Stolen Scabbard | Into the Mist | The Burning Mantle | Glamour | Unkindness | A Gift for the King | The Barge to Avalon | The Valley of No Return |
+| Guinevere (`guinevere_`) | Rose of the Court | The Queen's Favour | A-Maying | Out of My Hall | Champion of the Queen | Banner of Camelot | The Feast of Pentecost | Trial by Combat | Camelot |
+| Lakapati (`lakapati_`) | First Grain | Feed This Child | Monsoon | Casting Net | Knee-Deep | Harvest Home | Man and Woman Together | Rain on the Fields | Ten Thousand Terraces |
+| Cú Chulainn (`cu_chulainn_`) | Spear Feats | The Rim Feat | Salmon Leap | Hurl | Hold the Ford | The Grey of Macha | Through the Hound | Leap over the Bridge | Ríastrad |
+| Cú Chulainn (`riastrad_`) | Rend | Skin Turned Inside Out | Monstrous Leap | Scythed Chariot | Shout of a Hundred Warriors | Three Vats of Water | The Breach of Murthemne | The Hero's Light | The Gáe Bolg |
 
 ![The current icons](docs/art_icons.png)
 
@@ -435,6 +475,18 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Calliope:** `calliope_m1`, `calliope_m2`, `calliope_space`, `calliope_q`, `calliope_e`, `calliope_r`, `calliope_ex1`, `calliope_ex2`, `ult_calliope`
 - **Caer:** `caer_ibormeith_m1`, `caer_ibormeith_m2`, `caer_ibormeith_space`, `caer_ibormeith_q`, `caer_ibormeith_e`, `caer_ibormeith_r`, `caer_ibormeith_ex1`, `caer_ibormeith_ex2`, `ult_caer_ibormeith`
 - **Geshtinanna:** `geshtinanna_m1`, `geshtinanna_m2`, `geshtinanna_space`, `geshtinanna_q`, `geshtinanna_e`, `geshtinanna_r`, `geshtinanna_ex1`, `geshtinanna_ex2`, `ult_geshtinanna`
+- **Arthur:** `arthur_m2`, `arthur_space`, `arthur_q`, `arthur_e`, `arthur_r`, `arthur_ex1`, `arthur_ex2`, `swing_arthur`, `swing_arthur_end`, `ult_arthur`
+- **Galahad:** `galahad_m2`, `galahad_space`, `galahad_q`, `galahad_e`, `galahad_r`, `galahad_ex1`, `galahad_ex2`, `swing_galahad`, `swing_galahad_end`, `ult_galahad`
+- **Lancelot:** `lancelot_m2`, `lancelot_space`, `lancelot_q`, `lancelot_e`, `lancelot_r`, `lancelot_ex1`, `lancelot_ex2`, `lancelot_ex2_land`, `lancelot_f`, `swing_lancelot`, `swing_lancelot_end`, `ult_lancelot`
+- **Mordred:** `mordred_m2`, `mordred_space`, `mordred_q`, `mordred_e`, `mordred_r`, `mordred_ex1`, `mordred_ex2`, `swing_mordred`, `swing_mordred_end`, `ult_mordred`
+- **Gawain:** `gawain_m2`, `gawain_space`, `gawain_q`, `gawain_e`, `gawain_r`, `gawain_ex1`, `swing_gawain`, `swing_gawain_end`, `ult_gawain`
+- **Bastet:** `bastet_m2`, `bastet_space`, `bastet_space_land`, `bastet_q`, `bastet_e`, `bastet_r`, `bastet_ex1`, `bastet_ex2`, `bastet_ex2_land`, `bastet_f`, `swing_bastet`, `swing_bastet_end`, `ult_bastet`
+- **Merlin:** `merlin_m1`, `merlin_m2`, `merlin_space`, `merlin_q`, `merlin_e`, `merlin_r`, `merlin_ex1`, `merlin_ex2`, `merlin_f`, `ult_merlin`
+- **Morgan le Fay:** `morgan_m1`, `morgan_m2`, `morgan_space`, `morgan_q`, `morgan_e`, `morgan_r`, `morgan_ex1`, `morgan_ex2`, `ult_morgan`
+- **Guinevere:** `guinevere_m1`, `guinevere_m2`, `guinevere_space`, `guinevere_q`, `guinevere_e`, `guinevere_r`, `guinevere_ex1`, `guinevere_ex2`, `ult_guinevere`
+- **Lakapati:** `lakapati_m1`, `lakapati_m2`, `lakapati_space`, `lakapati_q`, `lakapati_e`, `lakapati_r`, `lakapati_ex1`, `lakapati_ex2`, `ult_lakapati`
+- **Cú Chulainn:** `cu_chulainn_m2`, `cu_chulainn_space`, `cu_chulainn_space_land`, `cu_chulainn_q`, `cu_chulainn_e`, `cu_chulainn_r`, `cu_chulainn_ex1`, `cu_chulainn_ex2`, `cu_chulainn_ex2_land`, `swing_cu_chulainn`, `swing_cu_chulainn_end`, `ult_cu_chulainn`
+- **Cú Chulainn:** `riastrad_m2`, `riastrad_space`, `riastrad_space_land`, `riastrad_q`, `riastrad_e`, `riastrad_r`, `riastrad_ex1`, `riastrad_ex2`, `riastrad_ex2_land`, `swing_riastrad`, `swing_riastrad_end`, `ult_riastrad`
 
 ## Music
 
