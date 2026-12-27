@@ -93,7 +93,27 @@ static func burst(m: Node3D, at: Vector3, a: Dictionary, rad: float, turn: float
 	tw.tween_method(func(x): strong(n, x), 1.0, 0.0, 0.26); tw.tween_callback(n.queue_free)
 
 # --- on its way ---
-static func coming(a: Dictionary, rad: float, from: Vector3, c: Color) -> Node3D:   # what is about to land here; `from` is where it was thrown, as seen from here
+const SKY := ["clockfall", "drumfall", "glassfall", "peak", "starfall", "stars", "strike", "thunderwall", "mantlefire", "heat", "tail"]
+const DEEP := ["abyss", "ribs", "hands", "hawthorn", "greenchapel", "eruption", "etna", "gate", "fountain", "embrace", "splashdown", "vines", "slag", "petals", "coils", "wine", "newfire"]
+static func own(o: Node3D, a: Dictionary, rad: float, hero: String) -> void:   # nothing special is on its way: what the champion's magic is made of comes from above, out of the floor, or from all sides
+	var g: Array = Gifts.OF.get(hero, ["star", "", 0, Heroes.DATA[hero].color, Color.WHITE]); var what: String = o.get_meta("what"); var l := Form.along(a, rad); var t := Form.thick(a, rad); var lit := Bursts.tint(hero)
+	if what in SKY:
+		o.set_meta("what", "sky")
+		for p: Vector2 in (l if l.size() > 1 else [Vector2.ZERO]):
+			var h := Node3D.new(); h.position = Vector3(p.x, 0, p.y); o.add_child(h); var big := clampf(t * 0.95, 0.8, 2.2); var q := Gifts.piece(g[0], g[3], g[4]); q.scale = Vector3.ONE * big * 1.5; h.add_child(q)
+			h.add_child(Fx.ball(Vector3.ONE * big * 0.42, lit.lightened(0.6)))
+			for k in 3: h.add_child(Fx.limb([[0, 0.2, 0, 0.3 * big, 0.3 * big], [0.24 * big * (k - 1), 1.6 * big, 0.1 * (k % 2), 0.16 * big, 0.16 * big], [0.34 * big * (k - 1), (3.2 + 0.5 * (k % 2)) * big, 0, 0.02, 0.02]], lit if k != 1 else lit.lightened(0.45), true))
+		return
+	var deep := what in DEEP; o.set_meta("what", "deep" if deep else "gather"); var n := maxi(9, l.size() * 3)
+	if deep:   # the floor gives way in bright cracks first
+		for p: Vector2 in l:
+			for k in (5 if l.size() == 1 else 2): var w := k * TAU / 5.0 + p.x + 0.4; var r := Fx.cut("blade", Vector3(0.2, 0.05, t * 0.9), lit.lightened(0.35), Vector3(p.x + cos(w) * t * 0.5, 0.05, p.y + sin(w) * t * 0.5)); r.rotation.y = -w - PI / 2; r.set_meta("crack", r.scale); o.add_child(r)
+	for k in n:
+		var p: Vector2 = l[k % l.size()]; var w := k * 2.4; var h := Node3D.new(); h.set_meta("at", Vector3(p.x, 0, p.y)); h.set_meta("way", w); h.set_meta("far", t * (0.3 + 0.55 * fmod(k * 0.618, 1.0)) if deep else t * (1.05 if l.size() == 1 else 1.3)); h.set_meta("n", k)
+		var q := Gifts.piece(g[0], g[3], g[4]); q.scale = Vector3.ONE * (1.25 if k % 2 else 0.95); h.add_child(q); o.add_child(h)
+	if not deep: for p: Vector2 in l: var b := Fx.ball(Vector3.ONE * minf(t, 1.5) * 0.6, lit.lightened(0.55), Vector3(p.x, 0.7, p.y)); b.set_meta("core", b.scale); o.add_child(b)
+
+static func coming(a: Dictionary, rad: float, from: Vector3, c: Color, hero := "") -> Node3D:   # what is about to land here; `from` is where it was thrown, as seen from here
 	var o := Node3D.new(); o.set_meta("from", from)
 	if Fx.off: return o
 	var what: String = "throw" if a.has("throw") else a.get("boom", "")
@@ -119,6 +139,10 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color) -> Node3D
 		"glyph", "written":
 			var loop: PackedVector2Array = Form.loops(a, rad * 0.82)[0]; var n := 8
 			for k in n: var p := loop[k * loop.size() / n] if loop.size() >= n else loop[k / 2].lerp(loop[(k / 2 + 1) % 4], 0.5 * (k % 2)); o.add_child(Fx.ball(Vector3(0.22, 0.38, 0.22), c.lightened(0.35), Vector3(p.x, 0, p.y)))
+		"winejar": var s := Revel.jar(Color(0.85, 0.48, 0.3), Color(0.2, 0.12, 0.14), 1.15); o.add_child(s); Fx.outline(s, c); o.set_meta("what", "throw")
+		_:
+			if what in Court.FALLS: o.set_meta("what", "drop"); o.add_child(Court.build(what, rad))
+			elif Heroes.DATA.has(hero): own(o, a, rad, hero)
 	return o
 static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it is
 	match o.get_meta("what", ""):
@@ -129,6 +153,17 @@ static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it i
 		"sunfall", "noon": o.position.y = lerpf(7.5, 0.5, prog * prog); o.rotation.y = prog * 4.0
 		"pillar": o.position.y = lerpf(9.0, 0.4, prog * prog); o.rotation = Vector3(prog * 3.0, prog * 2.0, 0)
 		"topple": o.rotation.z = -prog * prog * PI * 0.5
+		"drop": o.position.y = lerpf(8.0, 1.5, pow(prog, 1.4))
+		"sky": var k := 0; for h: Node3D in o.get_children(): var q := clampf(prog * 1.35 - 0.35 * fmod(k * 0.618, 1.0), 0.0, 1.0); h.position.y = lerpf(8.0, 0.3, pow(q, 1.4)); (h.get_child(0) as Node3D).rotation = Vector3(prog * 6.0, prog * 9.0, 0); h.scale = Vector3.ONE * maxf(0.01, 1.0 if q < 1.0 else 0.01); k += 1
+		"deep", "gather":
+			var deep: bool = o.get_meta("what") == "deep"
+			for h: Node3D in o.get_children():
+				if h.has_meta("crack"): h.scale = (h.get_meta("crack") as Vector3) * Vector3(1, 1, minf(1.0, prog * 1.6 + 0.02)); continue
+				if h.has_meta("core"): h.scale = (h.get_meta("core") as Vector3) * maxf(0.02, prog * prog); continue
+				var k: int = h.get_meta("n"); var w: float = h.get_meta("way"); var far: float = h.get_meta("far"); var q := clampf(prog * 1.5 - 0.5 * fmod(k * 0.38, 1.0), 0.0, 1.0)
+				if deep: h.position = (h.get_meta("at") as Vector3) + Vector3(cos(w) * far, -0.5 + 1.5 * q * q, sin(w) * far); h.rotation = Vector3(prog * 5.0, w, k)
+				else: var r := far * (1.0 - prog * prog * 0.85); var v := w + prog * 5.0; h.position = (h.get_meta("at") as Vector3) + Vector3(cos(v) * r, 0.35 + 0.9 * prog, sin(v) * r); h.rotation = Vector3(0, -v, prog * 3.0)
+				h.scale = Vector3.ONE * minf(1.0, prog * 6.0 + 0.01)
 		"roots", "frost": o.position.y = lerpf(-0.6, 0.05, prog)
 		"glyph", "written": o.position.y = 0.3 + prog * 1.1; for x: Node3D in o.get_children(): x.rotation.y = prog * 5.0
 static func staff(half: float) -> Node3D:   # it stands on its end, and falls along +x

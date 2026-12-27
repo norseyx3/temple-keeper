@@ -35,6 +35,8 @@ const OF := {
 	"arthur": ["cut", "back", "chop"], "galahad": ["cut", "rise", "bash"], "lancelot": ["thrust", "low", "lunge"], "mordred": ["back", "chop", "thrust"], "gawain": ["cut", "back", "slam"], "bastet": ["claw_right", "claw_left", "cross", "claw_both"],
 	"merlin": ["omen", "noon"], "morgan": ["flourish", "curse"], "guinevere": ["flick", "scatter"], "lakapati": ["snow_side", "toss_under"],
 	"cu_chulainn": ["thrust", "low", "lunge"], "riastrad": ["claw_right", "claw_left", "slam"],
+	"dionysus": ["cut", "back", "spin"], "caeneus": ["thrust", "low", "bash"], "gilgamesh": ["cut", "stab_left", "chop"], "enkidu": ["beat_right", "beat_left", "beat_both"],
+	"zephyrus": ["wingbeat", "feather_back"], "antinous": ["toss_under", "hurl"], "hermaphroditus": ["pour", "ripple"], "ganymede": ["pour", "toss_over"], "tiresias": ["omen_up", "omen"], "asushunamir": ["flourish", "star_side"],
 }
 ## Blows with a shape of their own: a stab is narrower and longer, a hammer falls in one place.
 const SHAPE := {"thrust": [0.75, 0.15], "low": [0.75, 0.15], "chop": [0.75, 0.1], "bash": [1.0, -0.2], "kick": [1.4, -0.3], "stab_right": [0.8, 0.1], "stab_left": [0.8, 0.1]}   # how wide, and how much further

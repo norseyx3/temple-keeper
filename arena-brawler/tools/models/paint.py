@@ -145,6 +145,8 @@ class Part:
         big=max(s.h)>.8
         if body.get("me")=="itztlacoliuhqui" and s.name=="head":   # justice is blindfolded here as well: a black band right round, no eyes to be seen
             y=P[...,1]-s.lo[1];on=step(.62,.7,y)*step(1.72,1.62,y);C=np.where((y<2.1)[...,None],np.array([.80,.83,.92])*(1-on[...,None])+np.array([.10,.10,.17])*on[...,None]*(1+.35*np.sin(y*9.)[...,None]),C)
+        if body.get("me")=="tiresias" and s.name=="head":   # and so is the seer, in linen
+            y=P[...,1]-s.lo[1];on=step(.62,.7,y)*step(1.85,1.75,y);C=C*(1-on[...,None])+np.array([.97,.95,.90])*on[...,None]*(1+.06*np.sin(y*16.)[...,None])
         if body.get("me") in("wukong","hun_batz") and s.name=="muzzle" and n[2]<-.5:   # two nostrils and a mouth that is about to say something
             x,y=q[...,0],q[...,1];dark=np.maximum(np.exp(-((np.abs(x)-.24)/.1)**2-((y-.42)/.13)**2),np.exp(-((y+.32-.28*x*x)/.075)**2)*(np.abs(x)<.72));C=C*(1-.72*np.clip(dark*1.3,0,1))[...,None]
         if k=="cloth" and big:

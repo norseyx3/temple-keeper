@@ -17,6 +17,8 @@ const OF := {
 	"arthur": ["star", Color("ffd257"), Color("fff6d0")], "galahad": ["star", Color("fff2d8"), Color("e8404a")], "lancelot": ["shard", Color("8fc0ff"), Color("ffffff")], "mordred": ["shard", Color("a01c2c"), Color("38303a")], "gawain": ["leaf", Color("5cb84a"), Color("ffd257")],
 	"bastet": ["ankh", Color("2fc8bc"), Color("ffd257")], "merlin": ["star", Color("7a9aff"), Color("fff2a8")], "morgan": ["feather", Color("243038"), Color("5ce08a")], "guinevere": ["petal", Color("ff5a72"), Color("ffe0b0")], "lakapati": ["leaf", Color("8cd04a"), Color("ffe08a")],
 	"cu_chulainn": ["shard", Color("c8323c"), Color("ffd257")], "riastrad": ["needle", Color("e01e2c"), Color("ffb03a")],
+	"dionysus": ["leaf", Color("5a9a3c"), Color("b45af0")], "caeneus": ["shard", Color("4ad0dc"), Color("e0a050")], "gilgamesh": ["star", Color("ffb43c"), Color("3a5ad0")], "enkidu": ["rock", Color("b8623a"), Color("b8dc5a")], "zephyrus": ["petal", Color("7cf0bc"), Color("ffb4d6")],
+	"antinous": ["petal", Color("ff5a72"), Color("ffe08a")], "hermaphroditus": ["drop", Color("5ab4ff"), Color("ffc8f0")], "ganymede": ["drop", Color("ffc83c"), Color("fff6c0")], "tiresias": ["feather", Color("6ad69a"), Color("c08af0")], "asushunamir": ["star", Color("ff72d2"), Color("ffe08a")],
 }
 const WAYS := ["cut", "shove", "loom", "slam", "settle", "wind", "hush", "veil", "sprout", "fountain", "pull"]
 static func way(a: Dictionary) -> int:   # by what it does to whoever is in it, the worst first
@@ -68,11 +70,11 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 
 ## What a sweep looks like when it is more than a blow: a wall of water, a voice, a stare, a gust, or something flung off an oar.
 ## champion.slot -> how; an ability that isn't here is a plain cut through the air.
-const SWEEPS := {"hyacinthus.q": "gust", "poseidon.e": "wave", "heimdall.q": "voice", "heimdall.ex1": "voice", "hun_batz.q": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
+const SWEEPS := {"tiresias.ex1": "whirl", "enkidu.e": "bash", "asushunamir.q": "voice", "hyacinthus.q": "gust", "poseidon.e": "wave", "heimdall.q": "voice", "heimdall.ex1": "voice", "hun_batz.q": "voice", "hun_batz.ex1": "voice", "camazotz.e": "voice",
 	"medusa.q": "stare", "medusa.ex1": "stare", "dullahan.q": "stare", "charon.e": "fling", "skadi.q": "fling", "itztlacoliuhqui.q": "fling", "caer_ibormeith.ex1": "fling", "itzpapalotl.f": "fling", "lilith.ex2": "fling",
 	"achilles.e": "bash", "gawain.ex1": "bash", "guinevere.q": "gust", "lancelot.e": "whirl", "lancelot.f": "thrust", "mordred.q": "thrust", "mordred.ex1": "thrust"}
 ## Their own stuff, where what a champion is usually made of doesn't fit.
-const STUFF := {"charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.q": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
+const STUFF := {"enkidu.e": ["rock", Color("c4744c"), Color("f0c090")], "asushunamir.q": ["note", Color("ff72d2"), Color("8ae8ff")], "charon.e": ["drop", Color("4f9fb0"), Color("c8f0f0")], "itztlacoliuhqui.q": ["needle", Color("e0b84a"), Color("bfe8ff")], "caer_ibormeith.ex1": ["feather", Color("ffffff"), Color("cfe2f5")], "itzpapalotl.f": ["shard", Color("4a3a5c"), Color("ff6a4a")],
 	"mordred.q": ["", Color("c2283c"), Color("ffc0b8")], "mordred.ex1": ["", Color("c2283c"), Color("ffc0b8")], "lancelot.f": ["", Color("9ac4f0"), Color("ffffff")],
 	"skadi.q": ["flake", Color("ffffff"), Color("a8d8ff")], "camazotz.e": ["", Color("c23a5a"), Color("ffb0b8")], "hun_batz.q": ["", Color("ff9a3d"), Color("fff0c0")], "hun_batz.ex1": ["", Color("ff9a3d"), Color("fff0c0")], "heimdall.q": ["", Color("ffd257"), Color("ffffff")], "heimdall.ex1": ["", Color("ffd257"), Color("ffffff")],
 	"medusa.q": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.q": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.q": ["cloud", Color("cfa050"), Color("e8c888")]}

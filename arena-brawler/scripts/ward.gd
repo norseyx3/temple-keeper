@@ -33,6 +33,8 @@ const SIGNS := {
 	"arthur": ["plate", 0.38, Color(1.0, 0.84, 0.4)], "galahad": ["plate", 0.38, Color(0.98, 0.95, 0.9)], "gawain": ["leaf", 0.42, Color(0.45, 0.8, 0.35)], "merlin": ["ball", 0.24, Color(0.6, 0.75, 1.0)], "morgan": ["feather", 0.46, Color(0.25, 0.4, 0.36)],
 	"guinevere": ["petal", 0.38, Color(1.0, 0.4, 0.48)], "lakapati": ["leaf", 0.42, Color(0.65, 0.88, 0.35)], "lancelot": ["plate", 0.34, Color(0.6, 0.8, 1.0)], "mordred": ["rock", 0.3, Color(0.5, 0.12, 0.18)], "bastet": ["coin", 0.21, Color(0.25, 0.85, 0.8)],
 	"cu_chulainn": ["plate", 0.36, Color(0.95, 0.6, 0.3)], "riastrad": ["rock", 0.34, Color(0.85, 0.14, 0.18)],
+	"dionysus": ["leaf", 0.42, Color(0.45, 0.72, 0.32)], "caeneus": ["plate", 0.38, Color(0.35, 0.85, 0.9)], "gilgamesh": ["plate", 0.38, Color(0.35, 0.5, 1.0)], "enkidu": ["rock", 0.34, Color(0.78, 0.45, 0.28)], "zephyrus": ["petal", 0.38, Color(0.7, 1.0, 0.85)],
+	"antinous": ["petal", 0.4, Color(1.0, 0.42, 0.52)], "hermaphroditus": ["drop", 0.34, Color(0.45, 0.78, 1.0)], "ganymede": ["feather", 0.46, Color(1.0, 0.82, 0.4)], "tiresias": ["feather", 0.46, Color(0.5, 0.9, 0.68)], "asushunamir": ["coin", 0.21, Color(1.0, 0.6, 0.88)],
 }
 const SIGN_N := 5
 static func _sign(who: String) -> Node3D:

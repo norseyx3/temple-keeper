@@ -1,10 +1,10 @@
 class_name Court
 ## What Arthur's court, Bastet, Lakapati and Cú Chulainn throw, raise and leave on the ground. Fx, Holds and Spectacle ask here for any name they do not know.
-const SHOTS := ["swordlight", "graillight", "lance", "oath", "greenaxe", "mau", "wisp", "redwyrm", "whitewyrm", "raven", "mantle", "courtrose", "ricegrain", "fishnet", "sliotar", "scythes", "gaebolg"]
-const GROUND := ["swordstone", "roundtable", "grail", "camlann", "avalonmist", "valley", "courtbanner", "camelot", "paddy", "fieldrain", "terraces", "ford", "vats"]
-const LANDS := {"stonefall": 0.9, "siege": 0.8, "greenchapel": 1.0, "starfallen": 0.45, "hawthorn": 1.2, "glamour": 0.7, "mantlefire": 0.7, "gauntlet": 1.0}   # seconds each one stays
-const FALLS := ["stonefall", "siege", "starfallen", "gauntlet"]
-const TINT := {"stonefall": Color(1, 0.86, 0.45), "siege": Color(1, 0.96, 0.85), "greenchapel": Color(0.45, 0.85, 0.35), "starfallen": Color(0.6, 0.75, 1), "hawthorn": Color(0.95, 0.95, 0.9), "glamour": Color(1, 0.55, 0.8), "mantlefire": Color(1, 0.5, 0.2), "gauntlet": Color(1, 0.4, 0.4)}
+const SHOTS := ["swordlight", "graillight", "lance", "oath", "greenaxe", "mau", "wisp", "redwyrm", "whitewyrm", "raven", "mantle", "courtrose", "ricegrain", "fishnet", "sliotar", "scythes", "gaebolg", "dolphin", "brokenspear", "pinetrunk", "bulltail", "bullleg", "heavenbull", "breeze", "windcoil", "windhorse", "turneddisc", "redlotus", "huntspear", "waterlamp", "huntlion", "twindrop", "lilyarm", "dovepair", "nectar", "zeuseagle", "omenbird", "twinsnake", "brightdisc", "cursebowl"]
+const GROUND := ["swordstone", "roundtable", "grail", "camlann", "avalonmist", "valley", "courtbanner", "camelot", "paddy", "fieldrain", "terraces", "ford", "vats", "ivybed", "bacchanal", "uruk", "springdraft", "flowerstorm", "antinoopolis", "salmacis", "onebody", "nectarpool", "aquarius", "seerstaff", "sevengates"]
+const LANDS := {"winejar": 0.8, "pinefall": 0.7, "cedarfall": 1.0, "newstar": 0.9, "embrace": 1.3, "fountain": 0.8, "sevenyears": 1.1, "dazzle": 0.8, "stonefall": 0.9, "siege": 0.8, "greenchapel": 1.0, "starfallen": 0.45, "hawthorn": 1.2, "glamour": 0.7, "mantlefire": 0.7, "gauntlet": 1.0}   # seconds each one stays
+const FALLS := ["stonefall", "siege", "starfallen", "gauntlet", "winejar", "pinefall", "cedarfall", "newstar"]
+const TINT := {"winejar": Color(0.85, 0.2, 0.5), "pinefall": Color(0.45, 0.85, 0.55), "cedarfall": Color(1, 0.75, 0.35), "newstar": Color(1, 0.6, 0.65), "embrace": Color(0.4, 0.75, 1), "fountain": Color(0.6, 0.88, 1), "sevenyears": Color(0.6, 0.9, 0.75), "dazzle": Color(1, 0.6, 0.88), "stonefall": Color(1, 0.86, 0.45), "siege": Color(1, 0.96, 0.85), "greenchapel": Color(0.45, 0.85, 0.35), "starfallen": Color(0.6, 0.75, 1), "hawthorn": Color(0.95, 0.95, 0.9), "glamour": Color(1, 0.55, 0.8), "mantlefire": Color(1, 0.5, 0.2), "gauntlet": Color(1, 0.4, 0.4)}
 const STEEL := Color(0.78, 0.84, 0.94)
 const GOLD := Color(1, 0.8, 0.34)
 const STONE := Color(0.62, 0.64, 0.66)
@@ -100,6 +100,7 @@ static func shot(look: String, c: Color) -> Node3D:
 			for i in 7: for way in 2:
 				var x := (i - 3) * 0.2; var w := sqrt(maxf(0.02, 0.5 - x * x)); var r := Fx.limb([[x, -0.06, -w, 0.04, 0.04], [x, 0.24 - absf(x) * 0.3, 0, 0.04, 0.04], [x, -0.06, w, 0.04, 0.04]], c, true); r.rotation.y = PI / 4 + PI / 2 * way; n.add_child(r)
 			n.add_child(Fx.hoop(0.7, 0.07, c.darkened(0.25), Vector3(0, -0.06, 0))); for i in 10: var a := TAU * i / 10.0; n.add_child(Fx.ball(Vector3.ONE * 0.15, Color(0.45, 0.4, 0.36), Vector3(cos(a) * 0.7, -0.1, sin(a) * 0.7), false))
+		_: n.free(); return Revel.shot(look, c)
 	return n
 
 static func henge(half: float) -> Node3D:   # standing stones, every other pair with a lintel
@@ -139,13 +140,14 @@ static func build(what: String, r: float) -> Node3D:
 			o.add_child(Fx.limb([[0, 1.0, 1.0, 1.0, 0.8], [0, 0.95, 0.5, 0.7, 0.6], [0, 0.6, 0.0, 1.1, 0.55]], STEEL)); o.add_child(Fx.hoop(0.5, 0.16, GOLD, Vector3(0, 1.0, 1.05), false)); o.get_child(-1).rotation.x = PI / 2
 			for i in 4: var x := (i - 1.5) * 0.3; o.add_child(Fx.limb([[x, 0.6, -0.3, 0.3, 0.32], [x * 1.1, 0.62, -0.75, 0.27, 0.28], [x * 1.15, 0.2, -1.12 + 0.07 * absf(i - 1.5), 0.2, 0.2]], STEEL.darkened(0.07 * (i % 2)))); o.add_child(Fx.ball(Vector3.ONE * 0.2, GOLD, Vector3(x, 0.78, -0.32), false))
 			o.add_child(Fx.limb([[0.5, 0.55, 0.2, 0.3, 0.3], [0.85, 0.45, -0.15, 0.26, 0.26], [0.85, 0.2, -0.5, 0.18, 0.18]], STEEL.darkened(0.1)))
+		_: o.free(); return Revel.build(what, r)
 	return o
 static func land(m: Node3D, at: Vector3, r: float, what: String) -> void:
 	if Fx.off: return
 	var o := build(what, r); var c: Color = TINT[what]; m.add_child(o); o.position = at; var t := o.create_tween()
-	if what in FALLS: o.position.y = 7.0; t.tween_property(o, "position:y", at.y, 0.1).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_property(o, "scale", Vector3(1.12, 0.82, 1.12), 0.05); t.tween_property(o, "scale", Vector3.ONE, 0.1); Fx.quake(m, at, r, c if what == "starfallen" else STONE)
+	if what in FALLS: o.position.y = 1.5; t.tween_property(o, "position:y", at.y, 0.04).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); t.tween_property(o, "scale", Vector3(1.12, 0.82, 1.12), 0.05); t.tween_property(o, "scale", Vector3.ONE, 0.1); Fx.quake(m, at, r, c if what == "starfallen" else STONE)
 	else: o.scale = Vector3(0.6, 0.04, 0.6); t.tween_property(o, "scale", Vector3.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	if what == "glamour": t.parallel().tween_property(o, "rotation:y", 1.6, 0.8)
+	if what in ["glamour", "sevenyears", "embrace"]: t.parallel().tween_property(o, "rotation:y", 1.6, 0.8)
 	Fx.ring(m, at, r, c); Fx.burst(m, at + Vector3.UP * 0.4, c, 16, 6.0, 0.16)
 	if what == "hawthorn": Fx.petals(m, at + Vector3.UP * 1.4, Color(1, 0.97, 0.95), 16)
 	if what == "starfallen": Fx.beam(m, at + Vector3(3.0, 14.0, -5.0), at, c, 0.3, 0.2); Fx.boom(m, at, r * 0.8, c)
@@ -240,7 +242,7 @@ static func scene(s: Spectacle, men: Array) -> bool:   # true: it was one of the
 		"bastet":   # the boats come in, the lamps are lit
 			for i in 10: var h := s.hub(); s.own(Fx.ball(Vector3(0.3, 0.4, 0.3), Color(1, 0.75, 0.3)), h); s.own(Fx.hoop(0.16, 0.06, Color(0.2, 0.75, 0.72), Vector3(0, 0.2, 0)), h); s.put(h, i)
 			s.paint(2.6, "float e = length((q - vec2(0.0, 0.0)) * vec2(1.0, 1.9)); float iris = length(q); c = mix(a.rgb, b.rgb, step(iris, 0.3)); k = max(step(abs(e - 0.82), 0.07), step(iris, 0.36) * step(0.06, abs(q.x))) * 0.75;", Color(0.15, 0.85, 0.8), Color(1, 0.82, 0.3))
-		_: return false
+		_: return Revel.scene(s, men)
 	return true
 static func step(s: Spectacle, n: Node3D, k: int, out: float, up: float) -> void:
 	var t := s.t; var rad := s.rad
@@ -294,5 +296,6 @@ static func step(s: Spectacle, n: Node3D, k: int, out: float, up: float) -> void
 		"lancelot": var q := fmod(t / 0.2 * 0.5 + k * 0.37, 1.0); var a := (fmod(k * 0.618, 1.0) - 0.5) * 0.95; var d := 1.0 + s.rad_of() * 0.62 * sin(q * PI); n.position = Vector3(sin(a) * d, 1.15 + 0.12 * (k % 3), -cos(a) * d); n.rotation = Vector3(0, -a, 0); n.scale = Vector3(1.6, 1.6, 2.0) * maxf(0.01, sin(q * PI) * out)
 		"gawain": var q := fmod(t, 0.7) / 0.7; n.position = Vector3(0, 1.2, 0); n.rotation = Vector3(lerpf(1.9, -0.2, clampf(q * 3.4 - 0.15, 0.0, 1.0)) , 0.5 * (int(t / 0.7) % 3 - 1), 0); n.scale = Vector3.ONE * maxf(0.01, out * (1.0 if q < 0.75 else 1.0 - (q - 0.75) * 3.0))
 		"bastet": var a := TAU * k / 10.0 + t * 1.6; n.position = Vector3(cos(a), 0, sin(a)) * 2.2 * up + Vector3.UP * (0.7 + 0.25 * sin(t * 4.0 + k * 2)); n.scale = Vector3.ONE * maxf(0.01, out)
+		_: Revel.step(s, n, k, out, up)
 static func flap(n: Node3D, at: float) -> void:
 	for s in [-1, 1]: var w := n.get_node_or_null("wing_right" if s > 0 else "wing_left") as Node3D; if w: w.rotation.z = s * (0.15 + 0.6 * sin(at))

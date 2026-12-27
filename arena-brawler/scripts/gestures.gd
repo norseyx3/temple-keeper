@@ -54,6 +54,11 @@ const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "dr
 	"arthur": {"f": "hold_high", "m2": "brace", "q": "sling", "e": "call_down"}, "galahad": {"m2": "brace", "r": "bless", "f": "summon"}, "merlin": {"m2": "summon", "q": "call_down", "e": "beckon"}, "morgan": {"m2": "shroud"}, "gawain": {"m2": "brace"},
 	"guinevere": {"m2": "offer", "q": "wave_off", "e": "bless", "r": "plant"}, "lakapati": {"m2": "offer", "q": "cast_line", "e": "spread_out", "r": "bloom"}, "bastet": {"e": "wave_off"},
 	"cu_chulainn": {"m2": "brace", "q": "sling", "e": "spread_out", "f": "hold_high"}, "riastrad": {"m2": "brace", "e": "hold_high", "q": "wave_off", "f": "sling"},
+	"dionysus": {"m2": "summon", "q": "sling", "e": "beckon", "r": "hold_high", "ex1": "wave_off", "f": "spread_out"}, "caeneus": {"m2": "brace", "q": "sling", "e": "stomp", "r": "roar", "ex1": "sling", "f": "hold_high"},
+	"gilgamesh": {"m2": "brace", "q": "call_down", "e": "hold_high", "r": "roar", "ex2": "offer", "f": "plant"}, "enkidu": {"m2": "ward", "q": "cast_line", "r": "sling", "ex1": "stomp", "ex2": "whistle", "f": "roar"},
+	"zephyrus": {"m2": "spread_out", "q": "breathe", "e": "bloom", "r": "whistle", "ex2": "beckon", "f": "draw_ring"}, "antinous": {"m2": "shroud", "q": "sling", "e": "call_down", "r": "offer", "ex1": "whistle", "f": "summon"},
+	"hermaphroditus": {"m2": "shroud", "q": "beckon", "e": "summon", "r": "spread_out", "ex1": "beckon", "ex2": "summon", "f": "draw_ring"}, "ganymede": {"m2": "offer", "q": "whistle", "e": "wave_off", "r": "hold_high", "ex1": "whistle", "f": "call_down"},
+	"tiresias": {"m2": "bless", "q": "summon", "e": "draw_ring", "r": "ward", "ex2": "offer", "f": "plant"}, "asushunamir": {"m2": "offer", "q": "spread_out", "e": "hold_high", "r": "bless", "ex1": "sling", "f": "bloom"},
 }
 const BACK := 0.5                # seconds from the release to standing easy again
 static var picked := {}; static var made := {}

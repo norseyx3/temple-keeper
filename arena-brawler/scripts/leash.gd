@@ -1,7 +1,7 @@
 class_name Leash
 extends Node3D
 ## The line between whoever threw something that pulls and what it caught. It pays out behind the throw, holds while the catch is reeled in, and runs back when there is nothing on it.
-const OF := {"fishnet": ["cord", Color(0.85, 0.75, 0.52), 0.06], "chain": ["links", Color(0.42, 0.36, 0.62), Color(0.24, 0.85, 0.78)], "goldring": ["links", Color(0.9, 0.68, 0.24), Color(1, 0.9, 0.55)], "harpoon": ["cord", Color(0.85, 0.75, 0.55), 0.045],
+const OF := {"bulltail": ["cord", Color(0.72, 0.46, 0.28), 0.08], "lilyarm": ["cord", Color(0.4, 0.75, 1.0), 0.15], "fishnet": ["cord", Color(0.85, 0.75, 0.52), 0.06], "chain": ["links", Color(0.42, 0.36, 0.62), Color(0.24, 0.85, 0.78)], "goldring": ["links", Color(0.9, 0.68, 0.24), Color(1, 0.9, 0.55)], "harpoon": ["cord", Color(0.85, 0.75, 0.55), 0.045],
 	"thread": ["cord", Color(1.0, 0.22, 0.32), 0.05], "sash": ["cord", Color(1.0, 0.2, 0.25), 0.11], "water": ["cord", Color(0.35, 0.75, 0.95), 0.15], "palm": ["cord", Color(1.0, 0.5, 0.15), 0.08]}
 const STEP := 0.3            # from one link to the next
 var by := -1; var held := -1; var tip := Vector3.ZERO; var loose := 0.0; var parts: Array[MeshInstance3D] = []; var how: Array = []

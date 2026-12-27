@@ -28,6 +28,7 @@ const OF := {
 	"siren": "grace", "freya": "grace", "caer_ibormeith": "grace", "chang_e": "grace", "persephone": "grace",
 	"arthur": "sword", "galahad": "sword", "mordred": "sword", "lancelot": "spear", "gawain": "heavy", "bastet": "claws", "merlin": "pole", "morgan": "grace", "guinevere": "pole", "lakapati": "pole",
 	"cu_chulainn": "spear", "riastrad": "claws",
+	"dionysus": "pole", "caeneus": "spear", "gilgamesh": "heavy", "enkidu": "fists", "zephyrus": "grace", "antinous": "proud", "hermaphroditus": "grace", "ganymede": "proud", "tiresias": "pole", "asushunamir": "grace",
 }
 var w: Dictionary; const ROOTED := ["arachne", "skadi", "dullahan", "sequana", "charon", "baba_yaga", "pythia", "tiamat"]   # what they stand on is no pair of legs
 var legs := true; var low := 0.0; var high := 0.0; var clock := randf() * 9.0; var beat := 1.2; var lefty := false

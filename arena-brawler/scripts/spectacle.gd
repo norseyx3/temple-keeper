@@ -2,8 +2,8 @@ class_name Spectacle extends Node3D
 ## The scene each ultimate makes, so that no two are taken for each other and what they do can be read from what stands there.
 ## Three ways in: use() when it is let go, around whoever did it; ground() for what stays on the floor; land() where something comes down.
 const LONG := {"persephone": 1.6, "tuer_shen": 1.8, "medusa": 2.0, "pythia": 4.0, "siren": 2.4, "poseidon": 1.5, "horus": 1.3, "heimdall": 1.3, "achilles": 5.0, "polyphemus": 7.0, "atalanta": 5.5, "patroclus": 6.0,
-	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2, "arthur": 6.0, "galahad": 2.2, "lancelot": 2.7, "gawain": 2.3, "bastet": 2.6, "cu_chulainn": 1.9, "riastrad": 1.2}   # as long as it lasts
-const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith", "arthur", "lancelot", "gawain", "bastet", "cu_chulainn"]
+	"raijin": 4.3, "zeus": 4.4, "set": 3.7, "chang_e": 1.6, "hephaestus": 3.6, "ra": 3.4, "charon": 1.0, "uriel": 3.65, "itztlacoliuhqui": 3.2, "morana": 6.0, "fafnir": 3.1, "xiuhtecuhtli": 1.5, "itzpapalotl": 2.3, "lilith": 3.2, "caer_ibormeith": 1.6, "geshtinanna": 2.2, "arthur": 6.0, "galahad": 2.2, "lancelot": 2.7, "gawain": 2.3, "bastet": 2.6, "cu_chulainn": 1.9, "caeneus": 3.2, "enkidu": 1.5, "riastrad": 1.2}   # as long as it lasts
+const FOLLOW := ["pythia", "achilles", "polyphemus", "atalanta", "patroclus", "raijin", "zeus", "set", "chang_e", "hephaestus", "ra", "charon", "uriel", "itztlacoliuhqui", "fafnir", "itzpapalotl", "lilith", "arthur", "lancelot", "gawain", "bastet", "cu_chulainn", "caeneus", "enkidu"]
 const GROUND := ["flower_war", "xibalba", "ten_suns", "dragons", "bats", "storm", "courses", "walpurgis", "roads", "triple", "snowfall", "drip", "river", "current", "spring", "hut", "boil", "stonearmy", "barley", "hills", "ride", "hoard", "embers", "hearth", "market", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus"] + Court.GROUND
 const CELLS := "vec2 u = q * %.1f; vec2 iu = floor(u); vec2 fu = fract(u); float m1 = 9.0; float m2 = 9.0; float id = 0.0; vec2 to = vec2(0.0); for (int i = 0; i < 9; i++) { vec2 g = vec2(float(i - 3 * (i / 3)) - 1.0, float(i / 3) - 1.0); vec2 z = iu + g; vec2 o = fract(sin(vec2(dot(z, vec2(127.1, 311.7)), dot(z, vec2(269.5, 183.3)))) * 43758.5); vec2 r = g + o - fu; float l = length(r); if (l < m1) { m2 = m1; m1 = l; id = o.x; to = r; } else if (l < m2) m2 = l; } float edge = m2 - m1; "   # uneven tiles for paint(): edge is how far it is to the next one, id a number of its own, to the way to its middle
 const LANDS := ["written", "tapestry", "noon", "sunrise", "peak", "newfire"]
@@ -42,6 +42,10 @@ func own(m: MeshInstance3D, to: Node3D = null) -> MeshInstance3D:   # the same f
 func fire(size: Vector3, c: Color, to: Node3D = null) -> Node3D:   # a tongue of flame, point up
 	var h := Node3D.new(); (to if to else self).add_child(h); own(Fx.drip(Vector3(size.x, size.z, size.y), c), h).rotation.x = PI / 2; own(Fx.drip(Vector3(size.x, size.z, size.y) * 0.55, c.lightened(0.5), Vector3(0, -size.y * 0.14, size.z * 0.24)), h).rotation.x = PI / 2; return h
 func put(n: Node3D, k: Variant = 0) -> Node3D:
+	if n is MeshInstance3D and (n as MeshInstance3D).mesh is SphereMesh:
+		var h := hub()
+		if n.get_parent(): n.get_parent().remove_child(n)
+		h.add_child(n); n = h                      # a ball's size is its scale, which step() is about to use
 	if n.get_parent() == null: add_child(n)
 	parts.append([n, k]); return n
 func lump(d: float, c: Color, at := Vector3.ZERO, lit := true) -> Node3D: var n := hub(at); own(Fx.ball(Vector3.ONE * d, c, Vector3.ZERO, lit), n); return n   # a ball whose holder may be stretched

@@ -22,6 +22,8 @@ const OF := {
 	"arthur": ["star", "toss", 5, Color("ffd257"), Color("fff6d0")], "galahad": ["star", "rain", 10, Color("fff2d8"), Color("ffd257")], "gawain": ["leaf", "swirl", 12, Color("5cb84a"), Color("ffd257")], "merlin": ["star", "swirl", 12, Color("7a9aff"), Color("fff2a8")],
 	"morgan": ["feather", "swirl", 10, Color("243038"), Color("5ce08a")], "guinevere": ["petal", "volley", 9, Color("ff5a72"), Color("ffe0b0")], "lakapati": ["sprout", "ground", 9, Color("8cd04a"), Color("ffe08a")], "bastet": ["ankh", "swirl", 6, Color("2fc8bc"), Color("ffd257")],
 	"cu_chulainn": ["shard", "swirl", 9, Color("c8323c"), Color("ffd257")], "riastrad": ["needle", "swirl", 12, Color("e01e2c"), Color("ffb03a")],
+	"dionysus": ["leaf", "swirl", 12, Color("6ab04a"), Color("c878ff")], "caeneus": ["shard", "swirl", 9, Color("4ad0dc"), Color("ffffff")], "gilgamesh": ["star", "swirl", 9, Color("ffb43c"), Color("6a8aff")], "enkidu": ["sprout", "ground", 8, Color("9cc84a"), Color("e0884a")], "zephyrus": ["petal", "swirl", 12, Color("9cf6cc"), Color("ffc0dc")],
+	"antinous": ["petal", "swirl", 10, Color("ff5a72"), Color("ffe08a")], "hermaphroditus": ["drop", "stream", 11, Color("5ab4ff"), Color("ffc8f0")], "ganymede": ["drop", "rain", 12, Color("ffc83c"), Color("fff6c0")], "tiresias": ["feather", "swirl", 9, Color("6ad69a"), Color("d0a0ff")], "asushunamir": ["drop", "volley", 9, Color("8ae8ff"), Color("ff9ade")],
 }
 
 ## champion.key -> the same, for a gift that is a thing of its own
@@ -31,6 +33,7 @@ const OWN := {
 	"horus.r": ["eye", "toss", 1, Color("ffd257"), Color("2a6ac0")], "pythia.ex1": ["eye", "toss", 1, Color("b8e08a"), Color("6a3a9a")], "pythia.q": ["leaf", "rain", 12, Color("8fc46a"), Color("e8d9a0")], "charon.q": ["lamp", "toss", 1, Color("6adcd0"), Color("5a4632")],
 	"khepri.q": ["scarab", "toss", 1, Color("2a8ad6"), Color("ffc13d")], "hephaestus.m2": ["cog", "toss", 2, Color("e0a040"), Color("fff0c0")], "zurvan.ex2": ["hourglass", "toss", 1, Color("ffd98a"), Color("9a6a35")],
 	"geshtinanna.ex2": ["jar", "toss", 1, Color("b8623a"), Color("a03068")], "arachne.q": ["ribbon", "swirl", 9, Color("f6f2ff"), Color("c9a2ff")], "persephone.q": ["petal", "rain", 16, Color("ff8fc4"), Color("ffd6e8")],
+	"ganymede.ex2": ["jar", "toss", 1, Color("ffc83c"), Color("e0503c")], "tiresias.r": ["eye", "toss", 1, Color("8af0b8"), Color("a06ae0")], "asushunamir.ex2": ["jar", "toss", 1, Color("6ad0f0"), Color("ff72d2")], "ganymede.m2": ["drop", "stream", 11, Color("ffc83c"), Color("fff6c0")],
 }
 static func piece(what: String, c: Color, d: Color) -> Node3D:
 	var n := Node3D.new(); var l := []   # shapes, or [size, colour, place] for a plain block

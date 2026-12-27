@@ -211,10 +211,10 @@ def shade(P,N,tri,far):   # how much of the sky each point sees past the model's
         d=x*a+y*b+N*c;h=np.cross(d[:,None],e2[None]);k=(h*e1).sum(-1);ok=abs(k)>1e-9;k=np.where(ok,k,1);s=O[:,None]-A[None];u=(s*h).sum(-1)/k;q=np.cross(s,e1[None]);v=(q*d[:,None]).sum(-1)/k;z=(q*e2).sum(-1)/k
         z=np.where(ok&(u>=0)&(v>=0)&(u+v<=1)&(z>0)&(z<far),z,far).min(1);dark+=1-z/far
     return 1-dark/len(RAYS)
-SOFT="cu_chulainn galahad guinevere lakapati persephone hyacinthus xochipilli tuer_shen caer_ibormeith khione sequana calliope pythia chang_e siren geshtinanna morana patroclus freya ishtar khepri quetzalcoatl".split()   # who looks at you kindly; everybody else has a stern lid
-SLIM="morgan guinevere bastet lakapati persephone chang_e siren geshtinanna morana freya ishtar calliope pythia sequana khione caer_ibormeith medusa arachne hecate skadi lilith atalanta itzpapalotl hyacinthus".split()   # a waist, and no hard belly
-LIGHT="morgan guinevere bastet lakapati merlin persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
-LEAN="cu_chulainn lancelot mordred galahad skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
+SOFT="dionysus hermaphroditus antinous ganymede zephyrus asushunamir tiresias cu_chulainn galahad guinevere lakapati persephone hyacinthus xochipilli tuer_shen caer_ibormeith khione sequana calliope pythia chang_e siren geshtinanna morana patroclus freya ishtar khepri quetzalcoatl".split()   # who looks at you kindly; everybody else has a stern lid
+SLIM="hermaphroditus asushunamir ganymede zephyrus tiresias morgan guinevere bastet lakapati persephone chang_e siren geshtinanna morana freya ishtar calliope pythia sequana khione caer_ibormeith medusa arachne hecate skadi lilith atalanta itzpapalotl hyacinthus".split()   # a waist, and no hard belly
+LIGHT="hermaphroditus asushunamir ganymede zephyrus tiresias dionysus morgan guinevere bastet lakapati merlin persephone chang_e siren geshtinanna morana freya calliope pythia sequana khione caer_ibormeith medusa arachne hecate lilith ishtar itzpapalotl hyacinthus loki thoth ne_zha xochipilli tuer_shen zurvan ah_puch baba_yaga mephisto".split()   # three builds: slender arms and shoulders,
+LEAN="antinous dionysus cu_chulainn lancelot mordred galahad skadi atalanta quetzalcoatl ra khepri wukong barbatos hou_yi ek_chuah itztlacoliuhqui camazotz hun_batz set horus uriel patroclus".split()   # fit but not heavy; everybody else is strong
 BARE="morgan persephone khione ishtar freya pythia ra quetzalcoatl khepri camazotz itzpapalotl".split()   # they fight with magic, wings or claws: what the box model holds stays out of their hand
 DROP={"ra":["eye_right","eye_left"],"horus":["eye_right","eye_left"],"thoth":["eye_right","eye_left"],"set":["eye_right","eye_left"],"camazotz":["eye_right","eye_left"],"asag":["eye_1","eye_2"],"polyphemus":["eye","pupil"],"ek_chuah":["pupil_right","pupil_left","ring_right","ring_left","lip","nose"],"dullahan":["own_eye_1","own_eye_2"],"fafnir":["eye_right","eye_left","nasal"],"tiamat":["eye_right","eye_left"],"loki":["smile"],"xochipilli":["mouth"],"itzpapalotl":["teeth"],"lilith":["mouth"],"raijin":["chest","jaw"],"morana":["eye_1","eye_2"],"khepri":["eye_right","eye_left"],"quetzalcoatl":["mask","eye_right","eye_left","hat_eye"]}   # parts that the smooth model does better without: wide mouths laid over the face, a plate over a bare chest
 LAYERED="caer_ibormeith ishtar itzpapalotl lilith uriel".split()
@@ -299,7 +299,7 @@ def irises():     # each champion's own colour, for their eyes
         c=[int(q.strip('"#')[k:k+2],16)/255 for k in(0,2,4)] if '"' in q else [float(x) for x in q.split(",")[:3]]
         o[m[1]]=np.array(c)
     o.update({k:np.array(v) for k,v in EYES.items()});return o
-EYES={"cu_chulainn":(.35,.62,.55),"riastrad":(1.,.85,.3),"guinevere":(.42,.62,.4),"arthur":(.3,.52,.85),"galahad":(.35,.6,.9),"bastet":(1.,.8,.25),"lakapati":(.62,.4,.2),"merlin":(.35,.6,1.)}   # where the champion's own colour would be an odd one for eyes
+EYES={"dionysus":(.6,.32,.72),"caeneus":(.2,.72,.8),"hermaphroditus":(.25,.55,.95),"antinous":(.42,.28,.2),"ganymede":(.35,.6,.42),"zephyrus":(.25,.72,.55),"gilgamesh":(.55,.34,.16),"enkidu":(.5,.72,.25),"asushunamir":(.85,.3,.65),"cu_chulainn":(.35,.62,.55),"riastrad":(1.,.85,.3),"guinevere":(.42,.62,.4),"arthur":(.3,.52,.85),"galahad":(.35,.6,.9),"bastet":(1.,.8,.25),"lakapati":(.62,.4,.2),"merlin":(.35,.6,1.)}   # where the champion's own colour would be an odd one for eyes
 def lands():
     t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../scripts/heroes.gd")).read();return {m[2]:m[1] for m in re.finditer(r'"from": "([^"]*)".*?"model": "(\w+)"',t)}
 def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and given back as round eyes that follow the face
@@ -322,7 +322,7 @@ def eyes(F0,V,im):   # the two dark dots painted on a head: painted over, and gi
         for k in r:im.putpixel((int(lo[0]+c),int(lo[1]+k)),im.getpixel((int(lo[0]+side),int(lo[1]+k))))
         x=min(.78,max(.22,(c+.5)/gw));at.append((x1-(x1-x0)*x if flip else x0+(x1-x0)*x,y1-(r.mean()+(.5 if len(r)>1 else .1))*py))
     return at,px,py*max(1.7,len(r)),V[V[:,2]<V[:,2].mean()]
-PLACE={"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
+PLACE={"tiresias":None,"tuer_shen":(.05,.134),"itzpapalotl":(.041,.097),"horus":(.066,.128,42),"thoth":(.05,.13,42),"ra":(.066,.128,42),"charon":None}   # eyes that a snout, a beak or a smile would cover sit beside or above it; Charon has only the two lights under his hood
 PAINTLESS={"bastet":(.046,.112,16),"ek_chuah":(.042,.108),"quetzalcoatl":(.062,.122,34),"set":(.058,.15,38),"camazotz":(.052,.125,12)}   # heads whose box had beads for eyes: they get eyes like everybody else
 OWN={"asag":("head_m",((-.028,.094),(.066,.094)),.046,.052,0),"polyphemus":("head_m",((0,.119),),.115,.13,0),"dullahan":("own_head_m",((-.043,-.238),(.03,-.238)),.034,.05,0)}   # which part, where, how wide and tall, how far out: one great eye, a head carried under the arm
 BEAST={"fafnir":(.061,.178,60),"tiamat":(.061,.318,60)}   # dragons: one on each side of the long skull
@@ -417,7 +417,7 @@ def round_(name,V,P0):   # what is round in life: suns, drums and goggles become
         q=p[:,[0,2]];r=np.linalg.norm(q,axis=1);a=np.arctan2(q[:,1],q[:,0]);m=r>1e-4;most=np.ones(len(p));bins=((a+np.pi)/(2*np.pi)*36).astype(int)%36;top=np.zeros(36);np.maximum.at(top,bins,r);top=np.maximum(top,1.0)
         t=(a+np.pi)/(2*np.pi)*36-.5;i=np.floor(t).astype(int);f=t-i;most=top[i%36]*(1-f)+top[(i+1)%36]*f;k=1-SOFTEN*(1-1/most);p=p.copy();p[:,0]*=k;p[:,2]*=k;return c+h*p
     return V
-BEARD={"arthur":1.45,"gawain":1.6,"merlin":1.5,"barbatos":1.45,"charon":1.3,"eitri":2.0,"hades":2.1,"heimdall":1.45,"hephaestus":1.62,"poseidon":2.1,"thor":1.62,"zurvan":1.7}   # how far round the jaw a beard reaches, in old pixels
+BEARD={"caeneus":1.4,"gilgamesh":1.45,"enkidu":1.5,"arthur":1.45,"gawain":1.6,"merlin":1.5,"barbatos":1.45,"charon":1.3,"eitri":2.0,"hades":2.1,"heimdall":1.45,"hephaestus":1.62,"poseidon":2.1,"thor":1.62,"zurvan":1.7}   # how far round the jaw a beard reaches, in old pixels
 def beard(V,far):   # a slab before the chin becomes hair that grows from ear to ear, leaves the mouth free and is fullest in the middle
     V=V*16;lo,hi=V.min(0),V.max(0);half=max(abs(lo[0]),abs(hi[0]));u=V[:,0]/half;t=np.clip((V[:,1]-lo[1])/(hi[1]-lo[1]),0,1);up=np.clip((t-.45)/.55,0,1);up=up*up*(3-2*up)
     V[:,0]*=1+(far/half-1)*up

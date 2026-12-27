@@ -271,7 +271,7 @@ func _marks(_dt: float) -> void:
 				if z.a.get("shape", "") != "": n.rotation.y = -Vector2(z.side).angle()
 				if z.delay > 0.0 and z.a.get("look", "") != "decoy":
 					var w := Volume.wall(z.a, z.rad, 0.2, c, foe); w.name = "Wall"; n.add_child(w); Volume.strong(w, 1.0 if foe else 0.5)
-					var o := Volume.coming(z.a, z.rad, (v3(men[z.by].b.pos - z.pos) if sees(men[z.by].b) else Vector3(0, 0, -0.1)).rotated(Vector3.UP, -n.rotation.y), c); o.name = "Coming"; n.add_child(o)
+					var o := Volume.coming(z.a, z.rad, (v3(men[z.by].b.pos - z.pos) if sees(men[z.by].b) else Vector3(0, 0, -0.1)).rotated(Vector3.UP, -n.rotation.y), c, sim.bodies[z.by].hero); o.name = "Coming"; n.add_child(o)
 				elif not z.a.get("trap", false) and not z.a.get("seed", false) and z.a.get("look", "") != "decoy": _stand(n, z)
 			if z.delay <= 0.0 or z.a.get("look", "") == "decoy": n.add_child(_ink(z)); n.set_meta("up", true)
 		n.position = v3(z.pos, 0.03 + 0.004 * (z.id % 9)); n.visible = me < 0 or not sim.secret(sim.bodies[me], z) or lit(z.pos, 0.5)
@@ -443,7 +443,7 @@ func _fx(n: String, at: Vector3, x) -> void:
 			Fx.ray(self, v3(x[0], 0.9), at + Vector3.UP * 0.9, owned(x), Color(1, 0.8, 0.26), x[3] * 1.35, 0.34)
 		"beam": Fx.ray(self, v3(x[0], 1.0), at + Vector3.UP, owned(x), (x[1] as Color).lightened(0.15), 0.42, 0.32)
 		"zap": Fx.zap(self, at + Vector3.UP, v3(x, 1.1)); Shine.at(self, v3(x), Color(0.6, 0.8, 1.0), 5.0, 2.6, 0.3)
-		"stonefall", "siege", "greenchapel", "starfallen", "hawthorn", "glamour", "mantlefire", "gauntlet", "boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
+		"stonefall", "siege", "greenchapel", "starfallen", "hawthorn", "glamour", "mantlefire", "gauntlet", "winejar", "pinefall", "cedarfall", "newstar", "embrace", "fountain", "sevenyears", "dazzle", "boom", "strike", "slag", "abyss", "wine", "roots", "frost", "glyph", "written", "sunfall", "pillar", "tapestry", "noon", "sunrise", "peak", "stars", "quake", "blood", "splashdown", "gate", "starfall", "ribs", "eruption", "newfire", "glassfall", "copal", "tail", "clockfall", "dawn", "swans", "vintage", "vines", "hands", "coils", "net", "brick", "inksplash", "thunderwall", "heat", "whirl", "molten", "omen", "oldskin", "shards", "trick", "steam", "etna", "drumfall", "whetstone", "goldapple", "winter", "blackfrost":
 			var a := Form.of(x[3]) if x.size() > 3 else {}
 			if a.get("shape", "") == "" or n == "coils": Fx.drop(self, at, x[0], n, x[1])
 			elif n == "pillar": Volume.lay(self, at, x[0], x[4]); Fx.burst(self, at + Vector3.UP * 0.3, Color(0.75, 0.7, 0.62), 22, 6.0, 0.2)

@@ -100,6 +100,17 @@ const OF := {
 	"lakapati": {"pace": 0.95, "legs": 1.0, "hop": 0.05, "roll": 5.0, "twist": 8.0, "drift": 2.0, "beat": 1.0},
 	"cu_chulainn": {"pace": 1.2, "legs": 1.25, "hop": 0.09, "twist": 10.0, "stoop": 9.0, "stand": -2.0, "beat": 1.2},
 	"riastrad": {"pace": 0.95, "legs": 1.35, "roll": 9.0, "thud": 0.09, "twist": 14.0, "stoop": 20.0, "stand": 13.0, "beat": 1.9},
+	# seven Greeks, a Roman god, two friends from Sumer and a messenger
+	"dionysus": {"pace": 0.9, "legs": 0.95, "hop": 0.05, "roll": 9.0, "drift": 5.0, "twist": 9.0, "stand": 2.0, "beat": 0.8},   # never quite sober
+	"caeneus": {"pace": 0.85, "legs": 1.15, "roll": 3.0, "thud": 0.08, "twist": 6.0, "stoop": 3.0, "stand": -5.0, "beat": 0.8},
+	"gilgamesh": {"pace": 0.85, "legs": 1.2, "roll": 4.0, "thud": 0.06, "twist": 9.0, "stand": -5.0, "beat": 0.8},
+	"enkidu": {"pace": 1.05, "legs": 1.3, "roll": 7.0, "thud": 0.07, "twist": 13.0, "stoop": 16.0, "stand": 10.0, "beat": 1.1},   # ran with gazelles before he ran with men
+	"zephyrus": {"legs": 0.3, "hop": 0.0, "hover": 0.16, "roll": 4.0, "drift": 5.0, "twist": 6.0, "beat": 0.9, "stoop": 12.0},
+	"antinous": {"pace": 0.95, "legs": 0.95, "hop": 0.04, "roll": 3.0, "twist": 7.0, "stand": -1.0, "nod": 4.0, "beat": 0.8},
+	"hermaphroditus": {"pace": 0.8, "legs": 0.75, "hop": 0.02, "roll": 3.0, "drift": 3.0, "twist": 6.0, "beat": 0.7},
+	"ganymede": {"pace": 1.1, "legs": 1.05, "hop": 0.08, "roll": 4.0, "twist": 8.0, "beat": 1.1},
+	"tiresias": {"pace": 0.75, "legs": 0.75, "roll": 3.0, "stoop": 7.0, "stand": 5.0, "nod": -4.0, "beat": 0.7},
+	"asushunamir": {"pace": 1.05, "legs": 0.9, "hop": 0.05, "roll": 5.0, "drift": 3.0, "twist": 11.0, "stand": -3.0, "beat": 1.1},
 }
 const WAKE := {   # colour, and whether it lies there, falls, rises or spreads: small and soon gone, so that it never hides anything
 	"asag": [Color(0.55, 0.54, 0.52), "lie"], "polyphemus": [Color(0.6, 0.52, 0.42), "lie"], "geb": [Color(0.42, 0.62, 0.3), "lie"], "fafnir": [Color(0.95, 0.76, 0.3), "lie"],
@@ -113,6 +124,8 @@ const WAKE := {   # colour, and whether it lies there, falls, rises or spreads: 
 	"arthur": [Color(1, 0.82, 0.4), "rise"], "galahad": [Color(1, 0.95, 0.85), "rise"], "mordred": [Color(0.6, 0.12, 0.16), "fall"], "gawain": [Color(0.42, 0.7, 0.3), "fall"], "merlin": [Color(0.6, 0.7, 1), "fall"],
 	"morgan": [Color(0.2, 0.3, 0.28), "fall"], "guinevere": [Color(1, 0.45, 0.5), "fall"], "lakapati": [Color(0.62, 0.85, 0.35), "spread"],
 	"riastrad": [Color(0.95, 0.16, 0.2), "rise"],
+	"dionysus": [Color(0.62, 0.3, 0.8), "fall"], "zephyrus": [Color(0.75, 1, 0.88), "spread"], "antinous": [Color(1, 0.5, 0.58), "fall"], "hermaphroditus": [Color(0.5, 0.8, 1), "spread"], "ganymede": [Color(1, 0.86, 0.45), "rise"],
+	"tiresias": [Color(0.5, 0.85, 0.65), "fall"], "asushunamir": [Color(1, 0.6, 0.9), "rise"],
 }
 const MOST := 0.82               # a leg swings no further than this
 var g: Dictionary; var hero := ""; var reach := 0.0   # from hip to floor
