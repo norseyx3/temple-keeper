@@ -18,7 +18,7 @@ func play(why := "") -> void:
 	if why: var w := Look.label(why, 19, Color(1, 0.7, 0.55)); w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(w)
 	var r: HBoxContainer = m.row(20); v.add_child(r)
 	for x in [["Casual", "swords", "Three against three with whoever is waiting. Bots take the places nobody fills.", queue, Color(0.55, 0.78, 1.0)], ["Ranked", "star", "Matches that count toward a rank. Not open yet.", null, Look.DIM], ["Against bots", "helm", "Your own rules: sides of one to three, any arena, gentle to fierce.", m.select, Color(0.62, 0.9, 0.62)], ["With friends", "sight", "Open a room or join one, and mix friends and bots as you like.", func(): m.friends(), Color(1.0, 0.76, 0.42)]]:
-		if Web.here() and not Net.far() and x[0] in ["Casual", "With friends"]: x[2] = "Not in the browser yet. The Windows and Linux versions have it."; x[3] = null
+		if Web.here() and not Net.far() and x[0] in ["Casual", "With friends"]: x[2] = "This page is not allowed to reach other players. The Windows version can."; x[3] = null
 		r.add_child(_card(x[0], x[1], x[2], x[3], x[4]))
 	m.first_focus(r.get_child(2 if Web.here() and not Net.far() else 0))
 	if Web.here() and Net.far(): v.add_child(Look.label("In a browser, players connect straight to each other, so they can find out each other's internet address.", 16, Look.DIM))

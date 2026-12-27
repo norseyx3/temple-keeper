@@ -31,7 +31,10 @@ static func here() -> bool:
 	if Web.ask("door").begins_with("ws://127.0.0.1"): server = Web.ask("door"); ice = {}   # tools/web_net.sh, on one computer
 	return Web.here() and (ON or server.begins_with("ws://127.0.0.1")) and Web.outside()
 
-func _knock(id: String) -> bool:       # ask the server for a name; false if somebody has it already or it does not answer
+func _knock(id: String) -> bool:       # ask for a name, and once more if the line breaks before the server has said anything
+	if await _ask(id): return true
+	return not _over and _said == "GONE" and await _ask(id)
+func _ask(id: String) -> bool:         # ask the server for a name; false if somebody has it already or it does not answer
 	_me = id; _said = ""; _ws = WebSocketPeer.new(); _ws.inbound_buffer_size = 1 << 18
 	var token := str(randi())
 	if _ws.connect_to_url("%s?key=peerjs&id=%s&token=%s&version=1.5.5" % [server, id.uri_encode(), token]) != OK: return false
@@ -41,12 +44,13 @@ func _knock(id: String) -> bool:       # ask the server for a name; false if som
 func _process(dt: float) -> void:
 	if _ws == null: return
 	_ws.poll(); var st := _ws.get_ready_state()
-	if st == WebSocketPeer.STATE_CLOSED: _ws = null; _said = "GONE" if _said in ["", "OPEN"] else _said; return
-	if st != WebSocketPeer.STATE_OPEN: return
-	_beat -= dt; if _beat <= 0.0: _beat = BEAT; _ws.send_text('{"type":"HEARTBEAT"}')
-	while _ws and _ws.get_available_packet_count() > 0:
+	if st == WebSocketPeer.STATE_CONNECTING: return
+	while _ws and _ws.get_available_packet_count() > 0:   # before asking whether it is still open: "that name is taken" and the end of the line often come in the same moment
 		var x = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
 		if x is Dictionary: _hear(x)
+	if _ws == null: return
+	if st == WebSocketPeer.STATE_CLOSED: _ws = null; _said = "GONE" if _said in ["", "OPEN"] else _said; return
+	_beat -= dt; if _beat <= 0.0 and st == WebSocketPeer.STATE_OPEN: _beat = BEAT; _ws.send_text('{"type":"HEARTBEAT"}')
 func _hear(x: Dictionary) -> void:     # other people's words: nothing in them is trusted to be what it should be
 	var what := str(x.get("type", "")); var from := str(x.get("src", "")); var p = x.get("payload"); if not p is Dictionary: p = {}
 	match what:

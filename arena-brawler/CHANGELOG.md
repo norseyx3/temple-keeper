@@ -1,5 +1,8 @@
 # Hubris changelog
 
+## v0.118.1 (2026-12-27 14:05 UTC): Casual queue in the browser fixed
+- Fixed: whoever joined the casual queue second in a browser could be told that the server cannot be reached.
+
 ## v0.118.0 (2026-12-27 13:53 UTC): Online play in the browser
 - Browser players can play online. Casual finds a match with whoever is waiting, and "With friends" gives a five letter room code. Bots fill the empty places.
 - Browser players connect straight to each other, so they can find out each other's internet address. The game says so on both pages. Very strict networks may not get through.
