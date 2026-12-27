@@ -121,12 +121,12 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color, hero := "
 	match what:
 		"throw": var s := Fx.shot(a.throw); s.scale *= a.get("big", 1.0); o.add_child(s); Fx.outline(s, c)
 		"sunrise":   # the light under the floor, growing
-			var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.4, 0.5, 1.6); o.add_child(s); Fx.outline(s, c)
+			var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.4, 0.5, 1.6); o.add_child(s); Fx.outline(s, c); rays(o, rad, 12)
 		"tapestry":
 			for k in 8:   # her bobbins come down first, wound in every colour
 				var w := TAU * k / 8; var h := Node3D.new(); h.position = Vector3(cos(w) * rad * 0.95, 0, sin(w) * rad * 0.95); h.rotation = Vector3(0.35 * sin(w), 0, -0.35 * cos(w)); o.add_child(h); var y: Color = [Color(0.95, 0.3, 0.5), Color(1, 0.8, 0.4), Color(0.6, 0.4, 0.95), Color(0.4, 0.85, 0.9)][k % 4]
 				h.add_child(Fx.rod(Vector3(0.13, 1.2, 0.13), Color(0.62, 0.42, 0.26))); h.add_child(Fx.limb([[0, -0.34, 0, 0.2, 0.2], [0, 0, 0, 0.46, 0.46], [0, 0.34, 0, 0.2, 0.2]], y, true)); for e in [-1, 1]: h.add_child(Fx.disc_of(0.2, 0.08, Color(0.74, 0.52, 0.32), Vector3(0, 0.42 * e, 0), false)); h.add_child(Fx.hoop(0.2, 0.05, y.lightened(0.45), Vector3(0, 0.13 * e, 0)))
-		"sunfall", "noon": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c)
+		"sunfall", "noon": var s := Fx.shot("sunball"); s.scale *= clampf(rad * 0.36, 0.5, 1.25); o.add_child(s); Fx.outline(s, c); rays(o, rad, 8)
 		"pillar":
 			var s := staff(rad) if a.get("shape", "") == "lane" else Fx.rod(Vector3(0.8, 1.5, 0.8), Color(0.95, 0.72, 0.3)); o.add_child(s); Fx.outline(s, c)
 			if a.get("shape", "") == "lane": o.position.x = -rad; o.set_meta("what", "topple")
@@ -137,20 +137,38 @@ static func coming(a: Dictionary, rad: float, from: Vector3, c: Color, hero := "
 					var q: Vector2 = p + Vector2.from_angle(k * 2.4) * Form.thick(a, rad) * (0.35 + 0.5 * fmod(k * 0.37, 1.0)); k += 1
 					var b := Fx.cone(Vector3(0.28, 1.1, 0.28), Color(0.42, 0.55, 0.3) if what == "roots" else Color(0.75, 0.92, 1), Vector3(q.x, 0, q.y), what == "frost"); b.rotation = Vector3(0.3 * sin(k), k, 0.3 * cos(k * 1.7)); o.add_child(b)
 		"glyph", "written":
-			var loop: PackedVector2Array = Form.loops(a, rad * 0.82)[0]; var n := 8
-			for k in n: var p := loop[k * loop.size() / n] if loop.size() >= n else loop[k / 2].lerp(loop[(k / 2 + 1) % 4], 0.5 * (k % 2)); o.add_child(Fx.ball(Vector3(0.22, 0.38, 0.22), c.lightened(0.35), Vector3(p.x, 0, p.y)))
+			var loop: PackedVector2Array = Form.loops(a, rad * 0.86)[0]; var n := 28; var long := 0.0; var ink := c.lightened(0.35)   # the line round it is written stroke by stroke, and the sign of life stands up in the middle
+			for k in loop.size(): long += loop[k].distance_to(loop[(k + 1) % loop.size()])
+			var side := 0; var gone := 0.0
+			for k in n:
+				var way := long * k / n
+				while gone + loop[side].distance_to(loop[(side + 1) % loop.size()]) < way and side < loop.size() - 1: gone += loop[side].distance_to(loop[side + 1]); side += 1
+				var to := loop[(side + 1) % loop.size()] - loop[side]; var at := loop[side] + to.normalized() * (way - gone)
+				var bar := Fx.block(Vector3(0.12, 0.1 + 0.22 * (k % 3), long / n * 0.72), ink, Vector3(at.x, 0.12, at.y), true); bar.rotation.y = atan2(to.x, to.y); bar.set_meta("stroke", float(k) / n); o.add_child(bar)
+			var sign_ := Node3D.new(); sign_.set_meta("sign", clampf(rad * 0.5, 0.75, 1.5)); o.add_child(sign_); var up := Fx.hoop(0.34, 0.11, ink, Vector3(0, 1.5, 0)); up.rotation.x = PI / 2; up.scale = Vector3(0.8, 1, 1.2); sign_.add_child(up)
+			sign_.add_child(Fx.block(Vector3(0.16, 1.1, 0.16), ink, Vector3(0, 0.55, 0), true)); sign_.add_child(Fx.block(Vector3(0.8, 0.16, 0.16), ink, Vector3(0, 0.98, 0), true)); o.set_meta("what", "write")
 		"winejar": var s := Revel.jar(Color(0.85, 0.48, 0.3), Color(0.2, 0.12, 0.14), 1.15); o.add_child(s); Fx.outline(s, c); o.set_meta("what", "throw")
 		_:
 			if what in Court.FALLS: o.set_meta("what", "drop"); o.add_child(Court.build(what, rad))
 			elif Heroes.DATA.has(hero): own(o, a, rad, hero)
 	return o
+static func rays(o: Node3D, rad: float, n: int) -> void:   # the sun's light on the floor, before the sun is there
+	for i in n:
+		var m := MeshInstance3D.new(); m.mesh = Bursts._bow(360.0 / n * 0.52, 0.8, 0.0); m.material_override = Fx.glow(Color(1.0, 0.8, 0.3) if i % 2 else Color(1.0, 0.62, 0.2), 0.6); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.rotation.y = TAU * i / n; m.set_meta("ray", rad * (0.98 if i % 2 else 0.8)); o.add_child(m)
+static func _shine(o: Node3D, prog: float, out: float) -> void:
+	for h: Node3D in o.get_children():
+		if h.has_meta("ray"): h.position.y = 0.14 - o.position.y; h.scale = Vector3(1, 1, 1) * maxf(0.02, float(h.get_meta("ray")) * out * minf(1.0, prog * 6.0))
 static func fall(o: Node3D, prog: float) -> void:   # prog 0 to 1: how near it is
 	match o.get_meta("what", ""):
 		"throw":
 			var f: Vector3 = o.get_meta("from"); var p := f.lerp(Vector3(0, 0.3, 0), prog); p.y = lerpf(1.4, 0.3, prog) + sin(prog * PI) * (1.6 + Vector2(f.x, f.z).length() * 0.18); o.position = p; o.rotation = Vector3(prog * 7.0, prog * 3.0, 0)
-		"sunrise": o.position.y = lerpf(-1.8, -0.3, prog); o.rotation.y = prog * 3.0
+		"sunrise": o.position.y = lerpf(-1.8, 0.35, prog * prog); o.rotation.y = prog * 1.2; _shine(o, prog, minf(1.0, 0.2 + prog * 0.9))
 		"tapestry": o.position.y = lerpf(5.0, 0.5, prog * prog)
-		"sunfall", "noon": o.position.y = lerpf(7.5, 0.5, prog * prog); o.rotation.y = prog * 4.0
+		"sunfall", "noon": o.position.y = lerpf(7.0, 0.5, pow(prog, 1.4)); o.rotation.y = prog * 2.0; _shine(o, prog, 0.35 + 0.65 * prog)
+		"write":
+			for h: Node3D in o.get_children():
+				if h.has_meta("stroke"): h.visible = prog * 1.25 >= float(h.get_meta("stroke"))
+				elif h.has_meta("sign"): var q := smoothstep(0.1, 0.8, prog); h.position.y = -0.6 + 0.8 * q; h.scale = Vector3.ONE * float(h.get_meta("sign")) * maxf(0.01, q); h.rotation.y = (1.0 - q) * 3.0
 		"pillar": o.position.y = lerpf(9.0, 0.4, prog * prog); o.rotation = Vector3(prog * 3.0, prog * 2.0, 0)
 		"topple": o.rotation.z = -prog * prog * PI * 0.5
 		"drop": o.position.y = lerpf(8.0, 1.5, pow(prog, 1.4))

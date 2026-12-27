@@ -344,6 +344,7 @@ func hear(events: Array) -> void:
 				elif a.has("cost") and sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 5.0, 2.2, 0.5, men[e[1]])
 				if a.has("riposte") and a.kind == "self" and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
+				if a.kind == "dash" and sees(b): Bursts.prow(self, men[e[1]], b.hero, v3(b.face).normalized(), clampf(a.get("range", 4.0) / a.get("speed", 16.0), 0.16, 0.4))
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)

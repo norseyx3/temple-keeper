@@ -38,7 +38,7 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 	var n := clampi(int(rad * 3.4) + 6, 10, 22); if few: n = n / 2
 	if how == "wind": o = ["heart", o[1].lerp(Color("ff5d9a"), 0.55), o[2]]
 	var size := 1.25 if o[0] in ["petal", "leaf", "drop", "star", "bolt"] else 1.0; if o[0] == "sun": size = 0.75
-	size *= clampf(rad / 3.0, 1.0, 1.7) * 1.1
+	size *= clampf(rad / 3.0, 1.0, 1.2) * 1.05
 	for i in n:
 		var p := Gifts.piece(o[0], o[1], o[2]); m.add_child(p); p.visible = false; var a := TAU * i / n; var out := Vector3(cos(a), 0, sin(a)); var one := i % 2 * 2 - 1; var yaw := atan2(out.x, out.z)
 		var wait := 0.0; var secs := 0.42; var go_: Callable; var e := Tween.EASE_OUT; var gone := func(k: float) -> float: return minf(1.0, (1.0 - k) * 4.0) * size
@@ -94,6 +94,16 @@ static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it
 			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
 			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
 		t.tween_interval(0.035)
+static func prow(m: Node3D, f: Node3D, hero: String, way: Vector3, secs: float) -> void:   # the air a charge pushes ahead of it: it stands before them, and peels away to both sides
+	if Fx.off: return
+	var o := _own(hero); var yaw := atan2(-way.x, -way.z)
+	_run(m, f.position, yaw, _bow(130.0, 0.5, 0.55), o[1], 0.62, 0.0, secs, func(mi: Node3D, k: float): mi.position = f.position + way * (0.3 + 0.4 * sin(k * PI)) + Vector3.UP * 0.15; mi.scale = Vector3(1.9, 2.4, 1.9); mi.visible = f.visible)
+	_run(m, f.position, yaw, _bow(80.0, 0.2, 0.0), o[2], 0.95, 0.0, secs, func(mi: Node3D, k: float): mi.position = f.position + way * (0.5 + 0.5 * sin(k * PI)) + Vector3.UP * 0.9; mi.scale = Vector3.ONE * 1.9; mi.visible = f.visible)
+	for i in 3:
+		var at := [Vector3.INF]
+		_run(m, f.position, yaw, _bow(150.0, 0.16, 0.0), o[1 + i % 2], 0.7, 0.05 + i * 0.075, 0.34, func(mi: Node3D, k: float):
+			if at[0] == Vector3.INF: at[0] = f.position
+			mi.position = at[0] + way * 0.5 * (1.0 - k) + Vector3.UP * (0.3 + 0.2 * i); mi.scale = Vector3.ONE * (1.3 + 1.7 * k); mi.visible = f.visible)
 static func _own(hero: String) -> Array:
 	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
 	return o
