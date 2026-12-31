@@ -4,7 +4,7 @@ local Fake = require("./fake")
 Fake.game:GetService("ReplicatedStorage")
 local side = Fake.side()
 local Shop = side("src/shared/Shop.luau")
-Shop.TIERS.dye.product = 111
+Shop.TIERS.dye.product, Shop.SEASON.product = 111, 222
 local P = side("src/server/Profile.luau", Fake.server:FindFirstChild("Profile"))
 local bad = 0
 local function check(what, ok) if not ok then bad += 1; print("WRONG: " .. what) end end
@@ -27,13 +27,30 @@ Fake.run(coroutine.create(function()
 	check("paid but not said for what: a token", pay("c", 111) == Decide[1] and p.tokens.dye == 1)
 	check("an unknown product is not granted", pay("d", 5) == Decide[2])
 	check("the token is spent first", P.buy(me, "dye.ra.1") and p.laurels == 100 and p.tokens.dye == 0)
-	local got = P.played(me, { won = true, hero = "ra", kills = 3 })
-	check("first win of the day", got == 160 and p.laurels == 260)
-	check("second win", P.played(me, { won = true, hero = "ra", kills = 1 }) == 60)
+	local function match(won, dmg, left) return P.played(me, { won = won, hero = "ra", kills = 1, dmg = dmg, heal = 0 }, left) end
+	local got, points = match(true, 500)
+	check("first win of the day", got == 160 and points == 200 and p.season.points == 200)
+	check("two steps up: the free title, not the paid one", p.owned["title.torchbearer"] and not p.owned["title.unbowed"] and p.laurels == 260)
+	check("second win", match(true, 500) == 60)
+	check("walking out earns nothing", match(false, 500, true) == 0 and p.season.points == 300)
+	check("standing about earns nothing", match(false, 0) == 0 and p.season.points == 300 and p.losses == 2)
+	check("season things can't be bought", not P.buy(me, "pose.torches") and not P.buy(me, "title.unbowed") and not P.buy(me, "dye.hades.s1"))
+	check("paying for the track", pay("s", 222) == Decide[1] and p.season.paid and p.owned["title.unbowed"] and p.owned["dye.hades.s1"] and not p.owned["emote.flip"])
+	check("the same receipt again", pay("s", 222) == Decide[1] and p.season.paid)
+	P.wear(me, "title", "title.unbowed"); check("a title is worn", p.worn.title == "title.unbowed")
+	P.wear(me, "pose", "title.unbowed"); check("not in the wrong place", p.worn.pose == nil)
+	P.wear(me, "title", nil); check("and taken off", p.worn.title == nil)
+	local before = p.laurels
+	p.season.points = 3950
+	match(true, 100)
+	check("the end of the track", p.season.freeTo == 40 and p.season.paidTo == 40 and p.laurels == before + 60 + 1000)
+	for _, r in Shop.SEASON.track do check("everything on it", r.laurels or p.owned[r.item]) end
+	match(true, 100); check("nothing twice", p.laurels == before + 120 + 1000)
+	p.laurels = 320
 	P.leave(me)
 	local other = Fake.side()("src/server/Profile.luau", Fake.server:FindFirstChild("Profile"))
 	local q = other.load(me)
-	check("everything is there on the next server", q.laurels == 320 and q.owned["dye.zeus.1"] and q.wins == 2 and q.heroes.ra[1] == 2)
+	check("everything is there on the next server", q.laurels == 320 and q.owned["dye.zeus.1"] and q.wins == 4 and q.season.paid and q.season.paidTo == 40)
 	-- two servers at once: the first one's claim holds
 	Fake.saved.p1.lock = { who = "somebody", t = 1767000000 + math.floor(Fake.now) }
 	check("a server that lost its claim stops saving", other.save(me) == false and q.unsaved)

@@ -4,6 +4,7 @@ local Shared = game.ReplicatedStorage.Shared
 local V = require(Shared.V)
 local Heroes = require(Shared.Heroes)
 local Sim = require(Shared.Sim)
+local Shop = require(Shared.Shop)
 local Ui = require(script.Parent.Ui)
 local Sounds = require(script.Parent.Sounds)
 local Pics = require(script.Parent.Pics)
@@ -231,7 +232,9 @@ function Hud:frame(dt)
 		x.cast.Size = UDim2.new(if c and c.all > 0.15 then math.clamp(1 - c.t / c.all, 0, 1) else 0, 0, 0, 4)
 		local word, bad = "", false
 		for _, n in FIRST do if (b.words or b.st)[n] then word = BAD[n] or GOOD[n]; bad = BAD[n] ~= nil; break end end
-		x.state.Text = word
+		local title = word == "" and sim.state == "boon" and b.title and Shop.ITEMS[b.title]
+		if title then word = title.name end
+		x.state.Text, x.state.TextSize = word, if title then 11 else 15
 		x.state.TextColor3 = if bad then rgb(255, 170, 120) else rgb(150, 235, 255)
 	end
 end

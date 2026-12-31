@@ -4,6 +4,8 @@ local Shared = game.ReplicatedStorage.Shared
 local V = require(Shared.V)
 local Heroes = require(Shared.Heroes)
 local Form = require(Shared.Form)
+local Shop = require(Shared.Shop)
+local Flourish = require(script.Parent.Flourish)
 local Figure = require(script.Parent.Figure)
 local World = require(script.Parent.World)
 local Sounds = require(script.Parent.Sounds)
@@ -21,10 +23,24 @@ local LOOK = { swordlight = c(1, 0.86, 0.45), mau = c(0.25, 0.85, 0.8), wisp = c
 	eagle = c(1, 0.85, 0.5), bolt = c(0.65, 0.85, 1), water = c(0.45, 0.85, 0.9), wave = c(0.45, 0.85, 0.9), morningstar = c(0.75, 1, 0.92), spear = c(1, 0.8, 0.5), venom = c(0.7, 0.95, 0.35), chain = c(0.7, 0.65, 0.85), thorn = c(1, 0.55, 0.75),
 	flowers = c(1, 0.6, 0.8), garland = c(1, 0.65, 0.8), henge = c(0.65, 0.75, 1), jorm = c(0.35, 0.8, 0.7), maelstrom = c(0.3, 0.7, 1), nest = c(0.6, 0.95, 0.35), noonday = c(1, 0.85, 0.4), roads = c(0.8, 0.45, 1), roundtable = c(1, 0.85, 0.5),
 	storm = c(0.6, 0.8, 1), swordstone = c(1, 0.9, 0.6), tartarus = c(0.5, 0.3, 0.85), thunderhead = c(0.6, 0.75, 1), triple = c(0.85, 0.5, 1), wall = c(0.4, 0.8, 1), webbing = c(0.92, 0.9, 1), wind = c(0.7, 1, 0.9) }
-function Effects.colour(a)
+function Effects.plain(a) -- an ability's own colour
 	if a.look and LOOK[a.look] then return LOOK[a.look] end
 	local d = Heroes.DATA[string.split(a.via or "", ".")[1]]
 	return if d then c(d.color[1], d.color[2], d.color[3]) else c(1, 1, 1)
+end
+
+function Effects:colour(a, b) -- in the colour of whose skin it is; b: who did it, where that is known
+	local col = Effects.plain(a)
+	if not b then
+		local hero = string.split(a.via or "", ".")[1]
+		for _, x in self.sim.bodies do
+			if x.hero ~= hero then continue end
+			if b and b.dye ~= x.dye then return col end -- two of them, dressed differently: nobody could tell
+			b = x
+		end
+	end
+	local look = b and b.dye and Shop.ITEMS[b.dye]
+	return if look and look.col then c(look.col[1], look.col[2], look.col[3]):Lerp(col, 0.15) else col
 end
 
 function Effects.new(sync, men, me)
@@ -188,7 +204,7 @@ local function star(root, col, r) return { { ball(root, r, Vector3.zero, M.Neon,
 
 function Effects:_shot(s)
 	local a = s.a
-	local col = Effects.colour(a)
+	local col = self:colour(a, self.sim.bodies[s.by])
 	local folder = Instance.new("Folder")
 	folder.Parent = self.root
 	local make = FLY[a.look]
@@ -288,7 +304,7 @@ function Effects:_zone(z)
 	folder.Parent = self.root
 	local by = self.sim.bodies[z.by]
 	local kin = by and by.team == self.me.team
-	local rim, col = self:side(by and by.team, z.by), Effects.colour(a)
+	local rim, col = self:side(by and by.team, z.by), self:colour(a, by)
 	local y = 0.1 + (z.id % 12) * 0.012
 	local g = { folder = folder, t = 0, wait = z.wait, base = {}, fill = {}, props = {}, col = col, live = false, side = z.side, pos = z.pos, swirl = {} }
 	if a.wall then
@@ -378,7 +394,7 @@ end
 -- ---------------------------------------------------------------- what happens
 function Effects:slash(b, key, reach, cone, last, angle, foe)
 	local a = Heroes.find(key)
-	local col = if foe then Effects.FOE:Lerp(Color3.new(1, 1, 1), 0.25) else Effects.colour(a):Lerp(Color3.new(1, 1, 1), 0.3)
+	local col = if foe then Effects.FOE:Lerp(Color3.new(1, 1, 1), 0.25) else self:colour(a, b):Lerp(Color3.new(1, 1, 1), 0.3)
 	local wide = math.rad(cone)
 	local l = {}
 	if cone < 45 then -- a thrust
@@ -414,7 +430,7 @@ end
 function Effects:boom(key, p, r, angle, big)
 	local a = Heroes.find(key)
 	if not a then return end
-	local col = Effects.colour(a)
+	local col = self:colour(a)
 	local kind = a.boom or a.look
 	if a.shape == "lane" or a.shape == "cross" or a.shape == "roads" then
 		local folder = Instance.new("Folder")
@@ -444,17 +460,17 @@ function Effects:event(e, figures)
 	if n == "cast" then
 		if f and b ~= self.me then f:play(if e[3] == "m1" then "blow" .. (e[5] or 0) else e[3], nil, math.max(e[4], 0.09)) end
 	elseif n == "loose" then
-		if e[3] ~= "m1" and b then self:burstOf(b.at or b.pos, Effects.colour(b:now(e[3])), 5, 9, 0.9, 0.35) end
-		if b and e[3] == "f" then self:ringOut(b.at or b.pos, 3, Effects.colour(b.abil.f), 0.6); self:flash(b.at or b.pos, Effects.colour(b.abil.f), 2.4); self.shake = math.max(self.shake, 0.3) end
+		if e[3] ~= "m1" and b then self:burstOf(b.at or b.pos, self:colour(b:now(e[3]), b), 5, 9, 0.9, 0.35) end
+		if b and e[3] == "f" then self:ringOut(b.at or b.pos, 3, self:colour(b.abil.f, b), 0.6); self:flash(b.at or b.pos, self:colour(b.abil.f, b), 2.4); self.shake = math.max(self.shake, 0.3) end
 		if b and b ~= self.me and b.abil[e[3]].kind == "leap" then Sounds.at("jump", b.pos) end
 	elseif n == "swing" then
 		if b then self:slash(b, e[3], e[4], e[5], e[6], e[8], b.team ~= self.me.team); Sounds.at(if e[6] then "swing_big" else "swing", b.pos) end
 	elseif n == "nova" then self:boom(e[3], e[4], e[5], e[6])
 	elseif n == "boom" then self:boom(e[3], e[4], e[5], e[6], true)
 	elseif n == "burst" then self:boom(e[3], e[4], e[5])
-	elseif n == "zap" then self:lightning(at(e[3], 1), at(e[4], 1), Effects.colour(Heroes.find(e[5])), 0.55); Sounds.at("zap", e[4])
+	elseif n == "zap" then self:lightning(at(e[3], 1), at(e[4], 1), self:colour(Heroes.find(e[5])), 0.55); Sounds.at("zap", e[4])
 	elseif n == "beam" then
-		local col = Effects.colour(Heroes.find(e[5]))
+		local col = self:colour(Heroes.find(e[5]))
 		local p, q = at(e[3], 1), at(e[4], 1)
 		if (q - p).Magnitude > 0.5 then
 			local x = part(self.root, Vector3.new(0.6, 0.6, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q), M.Neon, col)
@@ -472,7 +488,10 @@ function Effects:event(e, figures)
 	elseif n == "riposte" then if b then self:ringOut(b.at or b.pos, 1.8, rgb(255, 230, 120), 0.35); self:flash(b.at or b.pos, rgb(255, 230, 120), 1.6); Sounds.at("clang", b.pos) end
 	elseif n == "fall" then
 		if f then f.dead = 0 end
-		if b then self:burstOf(b.at or b.pos, Effects.colour(b.abil.f), 16, 15, 1, 0.7) end
+		local by = sim.bodies[e[3]]
+		local look = b and by and by.fall and Shop.ITEMS[by.fall]
+		if look and Flourish.falls[look.fall] then Flourish.falls[look.fall](self, at(b.at or b.pos, 0)) end
+		if b then self:burstOf(b.at or b.pos, self:colour(b.abil.f, b), 16, 15, 1, 0.7) end
 		self.shake = math.max(self.shake, 0.4)
 	elseif n == "rise" then if f then f.dead = nil end
 	elseif n == "pop" then self:burstOf(e[3], rgb(255, 255, 255), 4, 8, 1, 0.3)
@@ -512,12 +531,15 @@ function Effects:call(p, b) -- a call-out
 	if b then self:text(p, b.name .. ": here", rgb(255, 224, 90), 18) end
 end
 
-function Effects:frame(dt, parts, frames)
+function Effects:lives(dt)
 	for i = #self.live, 1, -1 do
 		local x = self.live[i]
 		x.t += dt
 		if x.t >= x.secs then self:_end(x); table.remove(self.live, i) else x.fn(x.t / x.secs) end
 	end
+end
+function Effects:frame(dt, parts, frames)
+	self:lives(dt)
 	self.shake = math.max(0, self.shake - dt * 1.6)
 	self:_fly(dt, parts, frames)
 	self:_ground(dt, parts, frames)

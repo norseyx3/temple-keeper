@@ -59,25 +59,57 @@ local function plain(part)
 	part.Material = Enum.Material.SmoothPlastic
 end
 
-local function knit(x, size, dye) -- one mesh, from its numbers to a MeshPart
+local function fit(x, off) -- a mesh without the pieces a skin takes off, back in the middle of its own box
+	local v, f = raw(x.v), raw(x.f)
+	local keep, new, n, tri = {}, {}, 0, {}
+	for i = 0, x.faces - 1 do
+		local gone = false
+		for _, o in off do if i >= o[1] and i <= o[2] then gone = true; break end end
+		if gone then continue end
+		for k = 0, 2 do
+			local p = buffer.readu16(f, (i * 3 + k) * 2)
+			if not new[p] then n += 1; new[p] = n; keep[n] = p end
+			table.insert(tri, new[p])
+		end
+	end
+	local lo, hi = Vector3.one * 1e9, Vector3.one * -1e9
+	for _, p in keep do local q = Vector3.new(buffer.readi16(v, p * 6), buffer.readi16(v, p * 6 + 2), buffer.readi16(v, p * 6 + 4)); lo, hi = lo:Min(q), hi:Max(q) end
+	return keep, tri, if n > 0 then (lo + hi) / 2 else Vector3.zero
+end
+local function brushed(coats, i, y, r, g, b) -- a skin's paint keeps the light and dark of the old one
+	for _, p in coats do
+		if i >= p[1] and i <= p[2] then
+			local k, u = math.max(r, g, b) / p[9], math.clamp((y - p[10]) / math.max(p[11] - p[10], 1e-4), 0, 1)
+			k = 0.35 + 0.65 * k
+			return math.min(1, (p[3] + (p[6] - p[3]) * u) * k), math.min(1, (p[4] + (p[7] - p[4]) * u) * k), math.min(1, (p[5] + (p[8] - p[5]) * u) * k)
+		end
+	end
+	return r, g, b
+end
+local function knit(x, size, dye, off, coats) -- one mesh, from its numbers to a MeshPart; also how far its middle has moved
 	local v, c, n, f = raw(x.v), raw(x.c), raw(x.n), raw(x.f)
 	local em = AssetService:CreateEditableMesh()
 	if not em then error("no memory for meshes") end
 	local k = size / 8000
 	local places, colours, normals, alphas, faces = table.create(x.verts), table.create(x.verts), table.create(x.verts), table.create(x.verts, 1), table.create(x.faces)
-	for i = 0, x.verts - 1 do
-		places[i + 1] = Vector3.new(buffer.readi16(v, i * 6) * k, buffer.readi16(v, i * 6 + 2) * k, buffer.readi16(v, i * 6 + 4) * k)
-		normals[i + 1] = Vector3.new(buffer.readi8(n, i * 3), buffer.readi8(n, i * 3 + 1), buffer.readi8(n, i * 3 + 2)).Unit
+	local keep, tri, mid = nil, nil, Vector3.zero
+	if off then keep, tri, mid = fit(x, off) end
+	local count, many = if keep then #keep else x.verts, if tri then #tri // 3 else x.faces
+	if many == 0 then em:Destroy(); return nil end
+	for at = 0, count - 1 do
+		local i = if keep then keep[at + 1] else at
+		places[at + 1] = Vector3.new((buffer.readi16(v, i * 6) - mid.X) * k, (buffer.readi16(v, i * 6 + 2) - mid.Y) * k, (buffer.readi16(v, i * 6 + 4) - mid.Z) * k)
+		normals[at + 1] = Vector3.new(buffer.readi8(n, i * 3), buffer.readi8(n, i * 3 + 1), buffer.readi8(n, i * 3 + 2)).Unit
 		local r, g, b = buffer.readu8(c, i * 3) / 255, buffer.readu8(c, i * 3 + 1) / 255, buffer.readu8(c, i * 3 + 2) / 255
-		if dye then r, g, b = Shop.dyed(dye, r, g, b) end
-		colours[i + 1] = Color3.new(r, g, b)
+		if coats then r, g, b = brushed(coats, i, buffer.readi16(v, i * 6 + 2) / 8000 + x.mid[2], r, g, b) elseif dye and dye.turn then r, g, b = Shop.dyed(dye, r, g, b) end
+		colours[at + 1] = Color3.new(r, g, b)
 	end
-	local function corner(i) return buffer.readu16(f, i * 2) + 1 end
+	local function corner(i) return if tri then tri[i + 1] else buffer.readu16(f, i * 2) + 1 end
 	local ok = pcall(function() -- all at once, where this Roblox has it
 		local A = Enum.MeshAttribute
 		local vi, ni, ci = em:BatchAdd(A.Vertex, places), em:BatchAdd(A.Normal, normals), em:BatchAdd(A.Color, colours, alphas)
-		local nf, cf = table.create(x.faces), table.create(x.faces)
-		for i = 0, x.faces - 1 do
+		local nf, cf = table.create(many), table.create(many)
+		for i = 0, many - 1 do
 			local p, q, r = corner(i * 3), corner(i * 3 + 1), corner(i * 3 + 2)
 			faces[i + 1], nf[i + 1], cf[i + 1] = { vi[p], vi[q], vi[r] }, { ni[p], ni[q], ni[r] }, { ci[p], ci[q], ci[r] }
 		end
@@ -89,9 +121,9 @@ local function knit(x, size, dye) -- one mesh, from its numbers to a MeshPart
 		em:Destroy()
 		em = AssetService:CreateEditableMesh()
 		if not em then error("no memory for meshes") end
-		local vi, ni, ci = table.create(x.verts), table.create(x.verts), table.create(x.verts)
-		for i = 1, x.verts do vi[i], ni[i], ci[i] = em:AddVertex(places[i]), em:AddNormal(normals[i]), em:AddColor(colours[i], 1) end
-		for i = 0, x.faces - 1 do
+		local vi, ni, ci = table.create(count), table.create(count), table.create(count)
+		for i = 1, count do vi[i], ni[i], ci[i] = em:AddVertex(places[i]), em:AddNormal(normals[i]), em:AddColor(colours[i], 1) end
+		for i = 0, many - 1 do
 			local p, q, r = corner(i * 3), corner(i * 3 + 1), corner(i * 3 + 2)
 			local t = em:AddTriangle(vi[p], vi[q], vi[r])
 			em:SetFaceNormals(t, { ni[p], ni[q], ni[r] })
@@ -108,26 +140,32 @@ local function knit(x, size, dye) -- one mesh, from its numbers to a MeshPart
 	if not kept then em:Destroy() end
 	plain(part)
 	part.Color = Color3.new(1, 1, 1)
-	return part, if kept then em else nil
+	return part, if kept then em else nil, mid * k
 end
 
 local moulds, making = {}, {} -- [hero .. dye] = {{joint, part, offset}}
 local held = {} -- editable meshes that must stay
 local function mould(hero, dye)
 	local m, out = book(hero), {}
-	for _, x in m.meshes do
-		local part, em = knit(x, m.size, dye)
+	local skin = dye and dye.tier == "skin" and require(Shared.Skins:FindFirstChild(hero)) or nil
+	local function take(x, off, coats)
+		local part, em, moved = knit(x, m.size, dye, off, coats)
+		if not part then return end
 		if em then table.insert(held, em) end
-		table.insert(out, { x.joint + 1, part, CFrame.new(x.mid[1] * m.size, x.mid[2] * m.size, x.mid[3] * m.size) })
+		table.insert(out, { x.joint + 1, part, CFrame.new(Vector3.new(x.mid[1], x.mid[2], x.mid[3]) * m.size + moved) })
 		task.wait()
 	end
+	for i, x in m.meshes do take(x, skin and skin.off[i], skin and (skin.paint[i] or {})) end
+	if skin then for _, x in skin.meshes do take(x) end end
 	return out
 end
 local SHAPE = { b = Enum.PartType.Block, s = Enum.PartType.Ball, c = Enum.PartType.Cylinder }
 local function rough(hero, dye) -- the stand-in
 	local m, out = book(hero), {}
 	local k = m.size
-	for _, x in m.shapes do
+	local shapes = m.shapes
+	if dye and dye.tier == "skin" then shapes = table.clone(shapes); for _, x in require(Shared.Skins:FindFirstChild(hero)).shapes do table.insert(shapes, x) end end
+	for i, x in shapes do
 		local p = Instance.new("Part")
 		plain(p)
 		if x[2] == "s" then -- a ball part is always round, so an egg is a block wearing a ball's mesh
@@ -137,7 +175,7 @@ local function rough(hero, dye) -- the stand-in
 		else p.Shape = SHAPE[x[2]] end
 		p.Size = Vector3.new(x[10] * k, x[11] * k, x[12] * k)
 		local r, g, b = x[13] / 255, x[14] / 255, x[15] / 255
-		if dye then r, g, b = Shop.dyed(dye, r, g, b) end
+		if dye and dye.turn then r, g, b = Shop.dyed(dye, r, g, b) elseif dye and i <= #m.shapes and not (r > g and g > b and r < 0.95 and r - b > 0.1) then r, g, b = r + (dye.col[1] - r) * 0.45, g + (dye.col[2] - g) * 0.45, b + (dye.col[3] - b) * 0.45 end
 		p.Color = Color3.new(r, g, b)
 		p.CastShadow = false
 		table.insert(out, { x[1] + 1, p, CFrame.new(x[3] * k, x[4] * k, x[5] * k, x[6], x[7], x[8], x[9]) })
@@ -220,6 +258,12 @@ function Figure:_emote(dt) -- the whole figure cheers, twirls, bows or sways
 	if self.emoting == "twirl" then self.spin = t / 2.4 * math.pi * 4
 	elseif self.emoting == "bow" then self.bend = -0.75 * math.sin(math.min(1, t / 2.4) * math.pi)
 	elseif self.emoting == "sway" then self.spin = math.sin(t * 6) * 0.6 * ease
+	elseif self.emoting == "nod" then self.bend = -0.22 * math.abs(math.sin(t * 5)) * ease
+	elseif self.emoting == "flip" then
+		local k = math.clamp((t - 0.4) / 0.9, 0, 1)
+		self.bend = k * math.pi * 2
+		return math.sin(k * math.pi) * 0.9 + (1 - math.cos(self.bend)) * self.height / S * 0.5
+	elseif self.emoting == "float" then self.spin = t * 1.6 * ease; return (0.7 + math.sin(t * 4) * 0.12) * ease
 	elseif self.emoting == "cheer" then return math.abs(math.sin(t * 6.5)) * 0.45 * ease end
 	return 0
 end

@@ -81,7 +81,7 @@ function Match:_begin()
 			if prof then prof.last = p.hero end
 			self.body[player] = b
 			p.id = b.id
-			self.cast[b.id] = { hero = p.hero, team = team, name = b.name, human = true, runes = b.runes, dye = prof and prof.worn[p.hero] or nil, patron = p.player:GetAttribute("Patron") == true or nil }
+			self.cast[b.id] = { hero = p.hero, team = team, name = b.name, human = true, runes = b.runes, dye = prof and prof.worn[p.hero] or nil, title = prof and prof.worn.title or nil, fall = prof and prof.worn.fall or nil, pose = prof and prof.worn.pose or nil, patron = p.player:GetAttribute("Patron") == true or nil }
 			used[p.hero] = true
 			roles[Heroes.part(p.hero)] = true
 			n += 1
@@ -156,7 +156,7 @@ function Match:leave(player)
 		self.body[player] = nil
 		b.cmd = { move = V.zero, aim = b.pos + b.face, press = {}, hold = {}, cancel = false }
 		self:_bot(b)
-		if not self.practice and self.sim.state ~= "done" then self.profile.played(player, self:_line(b, false)) end -- leaving is losing
+		if not self.practice and self.sim.state ~= "done" then self.profile.played(player, self:_line(b, false), true) end -- leaving is losing, and earns nothing
 	elseif self.stage == "pick" then self:_tell() end
 end
 
@@ -248,8 +248,8 @@ function Match:_finish()
 	end
 	for player in self.people do
 		local b = self.body[player]
-		local got = self.profile.played(player, self:_line(b, b.team == winner))
-		self.say(player, "end", { winner = winner, lines = lines, best = best, laurels = got, you = b.id })
+		local got, points = self.profile.played(player, self:_line(b, b.team == winner))
+		self.say(player, "end", { winner = winner, lines = lines, best = best, laurels = got, points = points, you = b.id })
 	end
 end
 function Match.arenaFor(rng) local l = {}; for k in Data.ARENAS do table.insert(l, k) end table.sort(l); return l[rng:NextInteger(1, #l)] end

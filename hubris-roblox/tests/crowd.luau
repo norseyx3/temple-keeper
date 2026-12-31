@@ -36,7 +36,7 @@ local function go(i)
 end
 local function any(l) return l[math.random(1, #l)] end
 local JUNK = { 0 / 0, 1 / 0, -1, 0, 1.5, 1e300, "", "hades", "__index", true, false, {}, { 1, 2, 3 }, { a = 1 }, { { 9 } }, string.rep("x", 5000), buffer.create(3) }
-local WHAT = { "play", "play", "play", "practice", "leave", "pick", "pick", "pick", "lock", "lock", "boon", "boon", "emote", "score", "runes", "buy", "robux", "patron", "wear", "seen", "ready", "new", "", 7 }
+local WHAT = { "play", "play", "play", "practice", "leave", "pick", "pick", "pick", "lock", "lock", "boon", "boon", "emote", "score", "runes", "buy", "robux", "patron", "season", "wear", "seen", "ready", "new", "", 7 }
 local items = {}
 for id in Shop.ITEMS do table.insert(items, id) end
 local function press(x)
@@ -44,7 +44,7 @@ local function press(x)
 	if (w == "leave" or w == "practice") and math.random() < 0.85 then return end
 	local a, b
 	if w == "pick" or w == "practice" then a = any(Heroes.ORDER) elseif w == "boon" then a = math.random(1, 3) elseif w == "play" then a = math.random(1, 3)
-	elseif w == "runes" then a, b = any(Heroes.ORDER), { math.random(1, 4), 1, 2, 1 } elseif w == "buy" or w == "robux" then a = any(items) elseif w == "wear" then a, b = any(Heroes.ORDER), any(items) end
+	elseif w == "runes" then a, b = any(Heroes.ORDER), { math.random(1, 4), 1, 2, 1 } elseif w == "buy" or w == "robux" then a = any(items) elseif w == "wear" then a, b = any({ any(Heroes.ORDER), "title", "pose", "fall" }), any(items) end
 	if math.random() < 0.3 then a = any(JUNK) end
 	if math.random() < 0.2 then b = any(JUNK) end
 	Fake.signal(Net:FindFirstChild("Do"), "OnServerEvent"):Fire(x.p, w, a, b)

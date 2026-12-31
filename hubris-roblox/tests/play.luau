@@ -43,9 +43,9 @@ local function shot(name) if dump then out.gui(dump .. "/" .. name .. ".html", g
 local Heroes = client("src/shared/Heroes.luau")
 tick(60)
 shot("1home")
-for _, p in { "Champions", "Shop", "Your record", "How to play" } do
+for _, p in { "Champions", "Shop", "Season", "Your record", "How to play" } do
 	press(p); tick(30); shot("2" .. string.gsub(p, " ", ""))
-	if p == "Champions" then press(Heroes.DATA[hero].name); tick(20); press("›", true); tick(20); shot("2Champion") elseif p == "Shop" then press("Winter Court"); tick(30); shot("2Dye") end
+	if p == "Champions" then press(Heroes.DATA[hero].name); tick(20); press("›", true); tick(20); shot("2Champion") elseif p == "Shop" then press("The Unseen King"); tick(30); shot("2Skin"); press("Dyes"); tick(5); press("Winter Court"); tick(30); shot("2Dye"); press("Victory poses"); tick(5); press("Halo"); tick(60); shot("2Pose"); press("Takedowns"); tick(5); press("Asphodel"); tick(45); shot("2Fall") end
 	press("‹ Back"); tick(5)
 end
 local Sync = client("src/client/Sync.luau")
@@ -59,6 +59,12 @@ function Sync._own(self, s, was)
 	end
 end
 local profile = server("src/server/Profile.luau", Fake.server:FindFirstChild("Profile"))
+do -- dressed up, so that what is worn is seen too
+	local p = profile.get(Fake.me)
+	for id in server("src/shared/Shop.luau").ITEMS do p.owned[id] = true end
+	p.worn[hero] = if p.owned["skin." .. hero] then "skin." .. hero else `dye.{hero}.s1`
+	p.worn.title, p.worn.pose, p.worn.fall = "title.fates", "pose.torches", "fall.doves"
+end
 press("Practice"); tick(420)
 Fake.keys.D = true
 for _, k in { "Q", "E", "R", "F", "One", "Two", "Space" } do
@@ -102,6 +108,16 @@ print(`over {over}; {s.snap} pictures of {s.snapBytes // math.max(1, s.snap)} by
 print(`your own champion was nudged {math.round(sum / math.max(1, nudges) * 1000) / 10} cm a picture on average, {jumps} of {nudges} times more than 25 cm, {math.round(worst * 100) / 100} m at worst`)
 press(if over then "Front page" else "Leave"); tick(60)
 shot("7home")
+if dump then -- the result page, without playing a whole match
+	local lines = {}
+	for i = 1, 6 do lines[i] = { id = i, team = if i < 4 then 1 else 2, name = "Player " .. i, hero = if i == 1 then hero else Heroes.ORDER[i + 3], kills = i, falls = 2, helps = 3, dmg = 900 - i * 90, heal = 40, taken = 700, score = { 3, 1 }, won = i < 4 } end
+	local Tell = Fake.game:GetService("ReplicatedStorage"):FindFirstChild("Net"):FindFirstChild("Tell")
+	local Main = client("src/client/Menus.luau")
+	local old = Main.result
+	function Main.result(self, r, cast) cast[1] = { dye = "skin." .. hero, title = "title.fates", pose = "pose.torches" }; Main.result = old; return old(self, r, cast) end
+	Fake.signal(Tell, "OnClientEvent"):Fire("end", { winner = 1, lines = lines, best = 1, laurels = 160, points = 200, you = 1 })
+	tick(150); shot("9result")
+end
 local p = profile.get(Fake.me)
 print("laurels", p.laurels, "wins", p.wins, "losses", p.losses, "last", p.last)
 local n = 0

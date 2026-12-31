@@ -74,11 +74,15 @@ end
 function does.robux(player, id)
 	local x = type(id) == "string" and Shop.ITEMS[id]
 	local p = Profile.get(player)
-	if not x or not p or p.owned[id] or p.unsaved then return end
+	if not x or not p or p.owned[id] or p.unsaved or x.season then return end
 	local product = Shop.TIERS[x.tier].product
-	if product == 0 then return end
+	if not product or product == 0 then return end
 	Profile.mean(player, id)
 	Market:PromptProductPurchase(player, product)
+end
+function does.season(player)
+	local p = Profile.get(player)
+	if p and not p.season.paid and not p.unsaved and Shop.SEASON.product ~= 0 then Market:PromptProductPurchase(player, Shop.SEASON.product) end
 end
 function does.patron(player) if Shop.SUPPORTER.pass ~= 0 then Market:PromptGamePassPurchase(player, Shop.SUPPORTER.pass) end end
 function does.wear(player, hero, id) if type(hero) == "string" and (id == nil or type(id) == "string") then Profile.wear(player, hero, id); show(player) end end

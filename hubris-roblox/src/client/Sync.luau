@@ -18,7 +18,7 @@ function Sync.new(start)
 	for i, c in start.cast do
 		local b = sim:add(c.hero, c.team, c.name)
 		Heroes.wear(b, c.runes)
-		b.dye, b.human, b.patron = c.dye, c.human, c.patron
+		b.dye, b.human, b.patron, b.title, b.fall = c.dye, c.human, c.patron, c.title, c.fall
 		for _, n in start.boons[i] or {} do Sync.learn(b, n) end
 		b.see = false
 	end
