@@ -47,7 +47,26 @@ for _, p in { "Champions", "Shop", "Your record", "How to play" } do
 	if p == "Champions" then press(Heroes.DATA[hero].name); tick(20); press("›", true); tick(20); shot("2Champion") elseif p == "Shop" then press("Winter Court"); tick(30); shot("2Dye") end
 	press("‹ Back"); tick(5)
 end
+local Sync = client("src/client/Sync.luau")
+local own, nudges, sum, worst, jumps = Sync._own, 0, 0, 0, 0
+function Sync._own(self, s, was)
+	local before = self.me.pos
+	own(self, s, was)
+	if s.state == "fight" and was == "fight" and self.me.alive then
+		local d = math.sqrt((self.me.pos.x - before.x) ^ 2 + (self.me.pos.y - before.y) ^ 2)
+		nudges += 1; sum += d; worst = math.max(worst, d); if d > 0.25 then jumps += 1 end
+	end
+end
 local profile = server("src/server/Profile.luau", Fake.server:FindFirstChild("Profile"))
+press("Practice"); tick(420)
+Fake.keys.D = true
+for _, k in { "Q", "E", "R", "F", "One", "Two", "Space" } do
+	local i = { UserInputType = roblox.Enum.UserInputType.Keyboard, KeyCode = roblox.Enum.KeyCode[k], Position = roblox.Vector3.new() }
+	Fake.signal(UIS, "InputBegan"):Fire(i, false); tick(3); Fake.signal(UIS, "InputEnded"):Fire(i, false); tick(50)
+end
+shot("8practice")
+Fake.keys.D = false
+press("Leave"); tick(30)
 press("Play  3v3"); tick(20)
 press(Heroes.DATA[hero].name); tick(20)
 shot("3pick")
@@ -73,11 +92,13 @@ for i = 1, frames do
 	if i % 400 == 0 then input("C", true); input("C", false); input("G", true); input("G", false) end
 	tick()
 	if not boonShot and i == 60 then boonShot = true; shot("4boon"); input("One", true); input("One", false) end
-	if i % 300 == 0 and fightShots < 8 then fightShots += 1; shot("5fight" .. fightShots) end
+	if i == 500 then input("Tab", true); tick(20); shot("5score"); input("Tab", false) end
+	if i % 300 == 0 and fightShots < (tonumber(process.args[5]) or 6) then fightShots += 1; shot("5fight" .. fightShots) end
 	if not over then for _, o in gui():GetDescendants() do if o:IsA("TextButton") and o.Text == "Play again" then over = true; break end end if over then tick(60); shot("6result"); break end end
 end
 local s = Fake.stats
 print(`over {over}; {s.snap} pictures of {s.snapBytes // math.max(1, s.snap)} bytes; {s.input} inputs; {s.mesh} meshes; server {math.round(cost.server / (frames + 400) * 1e5) / 100} ms and client {math.round(cost.client / (frames + 400) * 1e5) / 100} ms a frame (lune)`)
+print(`your own champion was nudged {math.round(sum / math.max(1, nudges) * 1000) / 10} cm a picture on average, {jumps} of {nudges} times more than 25 cm, {math.round(worst * 100) / 100} m at worst`)
 press(if over then "Front page" else "Leave"); tick(60)
 shot("7home")
 local p = profile.get(Fake.me)

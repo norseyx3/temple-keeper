@@ -9,7 +9,6 @@ local Tell, Do, Snap, Input = remotes:WaitForChild("Tell"), remotes:WaitForChild
 local V = require(Shared.V)
 local Heroes = require(Shared.Heroes)
 local Sim = require(Shared.Sim)
-local Map = require(Shared.Map)
 local Data = require(Shared.Data)
 local Shop = require(Shared.Shop)
 local Client = script.Parent
@@ -21,7 +20,6 @@ local Controls = require(Client.Controls)
 local Hud = require(Client.Hud)
 local Menus = require(Client.Menus)
 local Stage = require(Client.Stage)
-local Sounds = require(Client.Sounds)
 local Ui = require(Client.Ui)
 local S = Figure.S
 for _, k in { Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu } do pcall(StarterGui.SetCoreGuiEnabled, StarterGui, k, false) end
@@ -93,6 +91,12 @@ function tells.pick(s) endFight(); menus:visible(true); menus:pick(s) end
 function tells.start(s) task.spawn(start, s) end
 function tells.offer(l) if fight then fight.hud:choices(l) elseif early then early.offer = l end end
 function tells.news(l) if fight then fight.sync:hear(l) elseif early and early.news then table.insert(early.news, l) end end
+function tells.score(l)
+	if not fight or not fight.board then return end
+	Ui.clear(fight.hud.board)
+	Menus.lines(fight.hud.board, l, fight.sync.me.id, 12)
+	fight.hud.board.Visible = true
+end
 tells["end"] = function(r)
 	task.wait(0.8)
 	local cast = if fight then fight.start.cast else {}
@@ -114,14 +118,14 @@ UserInputService.InputBegan:Connect(function(i, taken)
 	if taken or not fight then return end
 	local n = ({ [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.ButtonX] = 1, [Enum.KeyCode.ButtonA] = 2, [Enum.KeyCode.ButtonB] = 3 })[i.KeyCode]
 	if n then fight.hud:key(n) end
-	if i.KeyCode == Enum.KeyCode.Tab then fight.board = true
+	if i.KeyCode == Enum.KeyCode.Tab then fight.board = true; act("score")
 	elseif i.KeyCode == Enum.KeyCode.B then -- the next emote you own
 		local own = {}
 		for _, e in Shop.EMOTES do if menus.me and menus.me.owned["emote." .. e[1]] then table.insert(own, e[1]) end end
 		if #own > 0 then fight.emote = (fight.emote or 0) % #own + 1; act("emote", own[fight.emote]) end
 	end
 end)
-UserInputService.InputEnded:Connect(function(i) if fight and i.KeyCode == Enum.KeyCode.Tab then fight.board = false end end)
+UserInputService.InputEnded:Connect(function(i) if fight and i.KeyCode == Enum.KeyCode.Tab then fight.hud.board.Visible = false; fight.board = false end end)
 
 local function fighting(f, dt)
 	local sync, sim, me = f.sync, f.sync.sim, f.sync.me
@@ -139,7 +143,6 @@ local function fighting(f, dt)
 	end
 	table.clear(sync.began)
 	sync:frame(f.debt / Sim.DT)
-	if sync.loaded == nil and sync.now then sync.loaded = true end
 	for _, e in sync:due() do
 		if e[1] == "boon" then if sim.bodies[e[2]] and not sim.practice then Sync.learn(sim.bodies[e[2]], e[3]) end end
 		if e[1] == "round" then for _, x in f.figures do x.dead = nil; x.clip = nil end end

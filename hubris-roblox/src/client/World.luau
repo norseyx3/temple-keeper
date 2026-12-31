@@ -13,12 +13,12 @@ World.__index = World
 local M = Enum.Material
 local rgb = Color3.fromRGB
 World.THEMES = {
-	olympus = { floor = { M.Marble, rgb(196, 190, 184) }, home = { M.Marble, rgb(150, 156, 178) }, wall = { M.Marble, rgb(226, 220, 208) }, trim = rgb(214, 164, 78), top = rgb(120, 124, 158), land = { M.Grass, rgb(104, 122, 84) }, flag = rgb(66, 87, 158), sun = rgb(255, 242, 214), amb = rgb(112, 118, 146), sky = rgb(140, 170, 214), hour = 14, fire = rgb(255, 178, 74) },
+	olympus = { floor = { M.Marble, rgb(158, 152, 146) }, home = { M.Marble, rgb(150, 156, 178) }, wall = { M.Marble, rgb(226, 220, 208) }, trim = rgb(214, 164, 78), top = rgb(120, 124, 158), land = { M.Grass, rgb(104, 122, 84) }, flag = rgb(66, 87, 158), sun = rgb(255, 242, 214), amb = rgb(112, 118, 146), sky = rgb(140, 170, 214), hour = 14, fire = rgb(255, 178, 74) },
 	xibalba = { floor = { M.Slate, rgb(126, 122, 132) }, home = { M.Slate, rgb(88, 84, 100) }, wall = { M.Limestone, rgb(142, 136, 142) }, trim = rgb(84, 184, 168), top = rgb(92, 86, 108), land = { M.Ground, rgb(66, 58, 66) }, flag = rgb(128, 36, 33), sun = rgb(255, 196, 142), amb = rgb(104, 92, 126), sky = rgb(52, 46, 78), hour = 17.3, fire = rgb(96, 240, 200) },
 	asphodel = { floor = { M.LeafyGrass, rgb(128, 134, 128) }, home = { M.Cobblestone, rgb(120, 116, 140) }, wall = { M.Slate, rgb(142, 130, 168) }, trim = rgb(184, 184, 216), top = rgb(92, 86, 118), land = { M.Ground, rgb(74, 74, 92) }, flag = rgb(92, 72, 133), sun = rgb(230, 240, 255), amb = rgb(122, 130, 158), sky = rgb(104, 116, 150), hour = 15.5, fire = rgb(150, 130, 255) },
 	kunlun = { floor = { M.Pebble, rgb(168, 170, 160) }, home = { M.WoodPlanks, rgb(150, 112, 84) }, wall = { M.Marble, rgb(196, 214, 206) }, trim = rgb(216, 108, 92), top = rgb(92, 112, 128), land = { M.Grass, rgb(94, 126, 106) }, flag = rgb(158, 51, 43), sun = rgb(255, 238, 204), amb = rgb(114, 132, 134), sky = rgb(150, 190, 192), hour = 10, fire = rgb(255, 120, 90) },
 	duat = { floor = { M.Sandstone, rgb(172, 156, 138) }, home = { M.Sandstone, rgb(110, 112, 136) }, wall = { M.Sandstone, rgb(214, 186, 144) }, trim = rgb(76, 172, 178), top = rgb(112, 92, 92), land = { M.Sand, rgb(132, 112, 98) }, flag = rgb(31, 102, 112), sun = rgb(255, 224, 174), amb = rgb(110, 104, 142), sky = rgb(70, 60, 112), hour = 17, fire = rgb(255, 160, 70) },
-	yggdrasil = { floor = { M.Snow, rgb(188, 194, 206) }, home = { M.Cobblestone, rgb(120, 126, 146) }, wall = { M.Wood, rgb(134, 98, 72) }, trim = rgb(224, 174, 92), top = rgb(216, 226, 242), land = { M.Glacier, rgb(150, 164, 190) }, flag = rgb(51, 66, 112), sun = rgb(255, 242, 224), amb = rgb(118, 130, 158), sky = rgb(120, 146, 188), hour = 9, fire = rgb(110, 190, 255) },
+	yggdrasil = { floor = { M.Snow, rgb(146, 154, 172) }, home = { M.Cobblestone, rgb(120, 126, 146) }, wall = { M.Wood, rgb(134, 98, 72) }, trim = rgb(224, 174, 92), top = rgb(172, 184, 206), land = { M.Glacier, rgb(150, 164, 190) }, flag = rgb(51, 66, 112), sun = rgb(255, 242, 224), amb = rgb(118, 130, 158), sky = rgb(120, 146, 188), hour = 9, fire = rgb(110, 190, 255) },
 }
 
 function World.at(p, y) return Vector3.new(p.x * S, (y or 0) * S, p.y * S) end -- from the rules' flat metres to the world
@@ -320,6 +320,7 @@ function World:look(eyes, cone, near, blind) -- eyes: {place, facing}; nil light
 	for _, x in places do self.darkMesh:SetPosition(x[1], x[2]); self.darkMesh:SetPosition(x[3], x[4]) end
 end
 
+local SPOTS = { Vector3.new(0, 0.5, 0), Vector3.new(0, 5, 0), Vector3.new(1.3, 3, 0), Vector3.new(-1.3, 3, 0) }
 function World:frame(sim, dt, eye, men, zones)
 	self.t += dt
 	local t = self.t
@@ -358,8 +359,8 @@ function World:frame(sim, dt, eye, men, zones)
 	for _, w in self.walls do
 		local hides = false
 		for _, m in men do
-			for _, y in { 0.5, 5 } do
-				local from = Vector3.new(m.X, y, m.Z)
+			for _, q in SPOTS do
+				local from = m + q
 				local way = eye - from
 				local lo, hi = 0, 1
 				for _, k in { "X", "Y", "Z" } do

@@ -6,6 +6,7 @@ func cf(a: Array) -> Transform3D: return Transform3D(Basis(Vector3(a[3], a[6], a
 func go() -> void:
 	var l := OS.get_cmdline_user_args(); root.size = Vector2i(1600, 900)
 	for i in range(0, l.size(), 2):
+		if not FileAccess.file_exists(l[i]): continue
 		var s: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(l[i])); var w := Node3D.new(); root.add_child(w); made = {}
 		var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color(0.3, 0.35, 0.5); e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(s.amb[0], s.amb[1], s.amb[2]); e.environment.ambient_light_energy = 1.0; w.add_child(e)
 		var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-55, 35, 0); sun.shadow_enabled = true; sun.light_energy = 0.9; w.add_child(sun)

@@ -64,6 +64,7 @@ function Menus:home()
 	button("Your record", { Size = UDim2.fromOffset(320, 54), LayoutOrder = 7, Parent = l }, function() self:record() end)
 	button("How to play", { Size = UDim2.fromOffset(320, 54), LayoutOrder = 8, Parent = l }, function() self:help() end)
 	self:_laurels(f)
+	button(if Sounds.volume > 0 then "Sound on" else "Sound off", { Size = UDim2.fromOffset(120, 44), TextSize = 16, Position = UDim2.new(1, -354, 0, 20), Parent = f }, function() Sounds.volume = if Sounds.volume > 0 then 0 else 0.6; self:home() end)
 	local d = Heroes.DATA[self.hero]
 	text(d.name .. ", " .. d.title, 24, { Font = Ui.TITLE, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.new(0.5, 60, 1, -84), Size = UDim2.fromOffset(560, 34), TextStrokeTransparency = 0.5, Parent = f })
 	if self.me and self.me.unsaved then text("Your progress can't be saved in this session.", 15, { TextColor3 = Ui.FOE, Position = UDim2.new(0, 76, 1, -34), Size = UDim2.fromOffset(500, 22), Parent = f }) end
@@ -145,17 +146,17 @@ end
 function Menus:shop(focus)
 	local f = self:_new("shop")
 	self:_back(f, "Shop")
-	self.off = 6
+	self.off = -4.2
 	local me = self.me or { owned = {}, laurels = 0, tokens = {} }
 	self.focus = focus or self.focus
 	local x = self.focus and Shop.ITEMS[self.focus]
 	if x and x.hero then self:_stage(x.hero, x.id) else self:_stage(self.hero) end
-	text("Looks only. Every champion is free, nothing here makes you stronger, and nothing is a gamble.", 17, { TextColor3 = Ui.DIM, Position = UDim2.fromOffset(28, 74), Size = UDim2.fromOffset(820, 26), Parent = f })
+	text("Looks only. Every champion is free, nothing here makes you stronger, and nothing is a gamble.", 17, { TextColor3 = Ui.DIM, TextStrokeTransparency = 0.6, Position = UDim2.fromOffset(28, 74), Size = UDim2.fromOffset(820, 26), Parent = f })
 	local grid = Ui.scroll({ Parent = f, Position = UDim2.fromOffset(24, 112), Size = UDim2.new(0, 860, 1, -136) }, make("UIGridLayout", { CellSize = UDim2.fromOffset(202, 96), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }))
 	for i, it in Shop.LIST do
 		local c = if it.hero then Heroes.DATA[it.hero].color else { 0.8, 0.7, 0.4 }
 		local r, g, b = c[1], c[2], c[3]
-		if it.turn then r, g, b = Shop.dyed({ turn = it.turn, sat = it.sat, val = it.val }, r, math.max(g - 0.12, 0), b) end
+		if it.turn then r, g, b = Shop.turned(it, r, g, b) end
 		local t, line = button("", { BackgroundColor3 = Color3.new(r * 0.5, g * 0.5, b * 0.5), LayoutOrder = (if it.tier == "emote" then 0 else 100) + i, Parent = grid }, function() self:shop(it.id) end)
 		text(it.name, 17, { Font = Ui.BOLD, Position = UDim2.fromOffset(12, 10), Size = UDim2.new(1, -20, 0, 22), Parent = t })
 		text(if it.hero then Heroes.DATA[it.hero].name else "Emote, for every champion", 13, { TextColor3 = Ui.CREAM, Position = UDim2.fromOffset(12, 34), Size = UDim2.new(1, -20, 0, 18), Parent = t })
@@ -189,7 +190,7 @@ end
 function Menus:record()
 	local f = self:_new("record")
 	self:_back(f, "Your record")
-	self.off = 4
+	self.off = -4.6
 	self:_stage(self.hero)
 	local me = self.me
 	if not me then return end
@@ -202,7 +203,7 @@ function Menus:record()
 	end
 	text("Last matches", 22, { Font = Ui.TITLE, Position = UDim2.fromOffset(28, 204), Size = UDim2.fromOffset(400, 30), Parent = f })
 	local l = Ui.scroll({ Parent = f, Position = UDim2.fromOffset(24, 242), Size = UDim2.new(0, 760, 1, -266) }, Ui.list("y", 6))
-	if #me.history == 0 then text("None yet. Your first match will be here.", 17, { TextColor3 = Ui.DIM, Parent = l }) end
+	if #me.history == 0 then text("None yet. Your first match will be here.", 17, { TextColor3 = Ui.DIM, TextStrokeTransparency = 0.6, Parent = l }) end
 	for i, m in me.history do
 		local r = panel({ Size = UDim2.new(1, -14, 0, 50), LayoutOrder = i, Parent = l })
 		text(if m.won then "Won" else "Lost", 19, { Font = Ui.BOLD, TextColor3 = if m.won then Ui.GOOD else Ui.FOE, Position = UDim2.fromOffset(16, 12), Size = UDim2.fromOffset(70, 26), Parent = r })
@@ -215,7 +216,7 @@ end
 function Menus:help()
 	local f = self:_new("help")
 	self:_back(f, "How to play")
-	self.off = 5
+	self.off = -4.8
 	local p = panel({ Position = UDim2.fromOffset(24, 90), Size = UDim2.fromOffset(780, 700), Parent = f })
 	local l = Ui.scroll({ Parent = p, Position = UDim2.fromOffset(18, 14), Size = UDim2.new(1, -30, 1, -28) }, Ui.list("y", 10))
 	for i, x in {
@@ -286,7 +287,7 @@ function Menus.lines(parent, lines, you, y) -- everybody's numbers, as a table
 end
 function Menus:result(r, cast)
 	local f = self:_new("result")
-	self.off = 9
+	self.off = -7.4
 	local me
 	for _, l in r.lines do if l.id == r.you then me = l end end
 	local won = me.team == r.winner

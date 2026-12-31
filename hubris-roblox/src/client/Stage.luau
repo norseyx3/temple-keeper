@@ -19,7 +19,7 @@ function Stage.new()
 	for i = -3, 3 do
 		if i == 0 then continue end
 		local at = Vector3.new(i * 11, 9, -26 + math.abs(i) * 3)
-		disc(root, 1.9, 22, at, M.Marble, rgb(150, 146, 180))
+		disc(root, 1.9, 22, at, M.Marble, rgb(84, 82, 118))
 		disc(root, 2.6, 1.2, at + Vector3.new(0, 11, 0), M.Marble, rgb(214, 164, 78))
 		disc(root, 2.6, 1.2, at - Vector3.new(0, 10.6, 0), M.Marble, rgb(120, 118, 150))
 	end

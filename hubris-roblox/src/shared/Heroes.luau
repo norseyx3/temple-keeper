@@ -10,6 +10,15 @@ Heroes.ROLES = { "Tank", "Fighter", "Ranged", "Support" }
 -- Words Roblox's ratings make us change.
 Heroes.WORDS = table.clone(Data.WORDS)
 Heroes.WORDS.charm = "dazzle"
+local SWAP = { { "Blood on Old Bones", "Breath on Old Bones" }, { "charms", "dazzles" }, { "charm", "dazzle" }, { "Charm", "Dazzle" } }
+local function clean(t)
+	for _, x in SWAP do t = string.gsub(t, x[1], x[2]) end
+	return t
+end
+for _, d in Heroes.DATA do
+	for _, s in Heroes.SLOTS do d[s].name, d[s].text = clean(d[s].name), clean(d[s].text) end
+	for _, x in d.boons do x[1], x[2] = clean(x[1]), clean(x[2]) end
+end
 
 function Heroes.copy(x)
 	if type(x) ~= "table" then return x end

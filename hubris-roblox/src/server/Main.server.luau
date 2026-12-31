@@ -62,6 +62,7 @@ function does.emote(player, name)
 	local p = Profile.get(player)
 	if type(name) == "string" and p and p.owned["emote." .. name] and where[player] and where[player].stage == "play" then where[player]:emote(player, name) end
 end
+function does.score(player) if where[player] and where[player].stage == "play" then say(player, "score", where[player]:lines()) end end
 function does.runes(player, hero, l)
 	local p = Profile.get(player)
 	if p and type(hero) == "string" and Heroes.DATA[hero] then p.runes[hero] = Heroes.fair(l); show(player) end

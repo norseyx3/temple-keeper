@@ -27,12 +27,12 @@ function Hud.new(sync, controls, act)
 	local h = setmetatable({ sync = sync, sim = sync.sim, me = sync.me, all = all, gui = gui, controls = controls, act = act, bars = {}, slots = {}, note_t = 0 }, Hud)
 	h:_top()
 	h:_bar()
-	h.note = text("", 58, { Font = Ui.TITLE, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromScale(0, 0.2), TextStrokeTransparency = 0.4, Parent = all })
-	h.under = text("", 24, { TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0.2, 74), TextStrokeTransparency = 0.4, Parent = all })
+	h.note = text("", 58, { Font = Ui.TITLE, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromScale(0, 0.1), TextStrokeTransparency = 0.4, Parent = all })
+	h.under = text("", 24, { TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.new(0, 0, 0.1, 74), TextStrokeTransparency = 0.4, Parent = all })
 	h.feed = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(420, 200), Position = UDim2.new(1, -440, 0, 84), Parent = all }, { Ui.list("y", 4, Enum.HorizontalAlignment.Right) })
 	h.red = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Parent = all }, { make("UIStroke", { Color = Ui.FOE, Thickness = 26, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }) })
 	h.offer = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(1020, 330), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.3), Visible = false, Parent = all })
-	h.board = Ui.panel({ Size = UDim2.fromOffset(900, 420), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Visible = false, Parent = all })
+	h.board = Ui.panel({ Size = UDim2.fromOffset(960, 306), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Visible = false, Parent = all })
 	Ui.button("Leave", { Size = UDim2.fromOffset(96, 36), TextSize = 16, Position = UDim2.new(1, -112, 0, 16), Parent = all }, function() act("leave") end)
 	if sync.sim.practice then text("Practice: the straw champions don't fight back. Your energy refills by itself.", 17, { TextColor3 = Ui.DIM, TextXAlignment = Enum.TextXAlignment.Center, Position = UDim2.fromOffset(0, 20), Parent = all }) end
 	return h
@@ -99,7 +99,7 @@ end
 function Hud:overhead(b, figure) -- the bar above a champion
 	local kin, mine = b.team == self.me.team, b == self.me
 	local anchor = make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2, CFrame = CFrame.new(0, -500, 0), Parent = figure.model })
-	local gui = make("BillboardGui", { Size = UDim2.fromOffset(130, 58), AlwaysOnTop = true, LightInfluence = 0, Adornee = anchor, StudsOffset = Vector3.new(0, 1.6, 0), Parent = anchor })
+	local gui = make("BillboardGui", { Size = UDim2.fromOffset(130, 58), AlwaysOnTop = true, LightInfluence = 0, Adornee = anchor, StudsOffset = Vector3.new(0, 2.8, 0), Parent = anchor })
 	local name = text(b.name, 13, { Font = Ui.BOLD, TextColor3 = if b.patron then Ui.GOLD elseif mine then rgb(150, 255, 200) elseif kin then Ui.KIN else Ui.FOE, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 16), TextStrokeTransparency = 0.4, Parent = gui })
 	local state = text("", 15, { Font = Ui.FUN, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 17), TextStrokeTransparency = 0.2, Parent = gui })
 	local back = make("Frame", { BackgroundColor3 = Ui.INK, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 11), Position = UDim2.fromOffset(0, 33), Parent = gui }, { Ui.line(Ui.INK, 1.5) })
@@ -152,7 +152,7 @@ function Hud:choices(l) -- three boons to pick from
 		local b = Ui.button("", { Size = UDim2.fromOffset(320, 210), Position = UDim2.fromOffset((i - 1) * 345 + 5, 56), BackgroundColor3 = if i == 3 then rgb(56, 48, 40) else Ui.PANEL, Parent = self.offer }, function() self.act("boon", i); self:choices(nil) end)
 		text(x.name, 24, { Font = Ui.TITLE, TextColor3 = Ui.GOLD, Size = UDim2.new(1, -30, 0, 60), Position = UDim2.fromOffset(15, 14), Parent = b })
 		text(x.text, 18, { Size = UDim2.new(1, -30, 0, 90), Position = UDim2.fromOffset(15, 78), Parent = b })
-		text("Press " .. i, 14, { TextColor3 = Ui.DIM, Position = UDim2.new(0, 15, 1, -30), Size = UDim2.new(1, -30, 0, 20), Parent = b })
+		text(if Ui.touch() then "Tap" else "Press " .. i, 14, { TextColor3 = Ui.DIM, Position = UDim2.new(0, 15, 1, -30), Size = UDim2.new(1, -30, 0, 20), Parent = b })
 	end
 	self.offered = #l
 end

@@ -12,9 +12,9 @@ Shop.SUPPORTER = { pass = 0, robux = 299, name = "Patron of the Arts", text = "A
 -- Laurels are earned by playing. They are never sold.
 Shop.EARN = { win = 60, loss = 30, first = 100 } -- first: the first win of the day, on top
 
--- A dye turns the colours of a champion's clothes: `turn` is how far round the colour wheel, in degrees; skin tones stay as they are.
+-- A dye turns the colours of a champion's clothes: `turn` is how far round the colour wheel, in degrees; skin, wood and gold stay as they are.
 local DYES = {
-	hades = { { "Ashes and Embers", 110 }, { "Winter Court", -60 } },
+	hades = { { "Ashes and Embers", 110 }, { "Winter Court", -45, 0.5, 1.35 } },
 	achilles = { { "Myrmidon Black", 215, 0.35, 0.6 }, { "Sea Nymph's Son", 175 } },
 	poseidon = { { "Red Tide", 165 }, { "Deep Trench", 60 } },
 	arthur = { { "Green Chapel", 260 }, { "Avalon", 60 } },
@@ -39,23 +39,28 @@ for _, h in Data.ORDER do
 end
 for _, e in Shop.EMOTES do put({ id = "emote." .. e[1], tier = "emote", emote = e[1], name = e[2] }) end
 
-function Shop.dyed(item, r, g, b) -- a colour (0 to 1 each) as this dye makes it
-	local hi, lo = math.max(r, g, b), math.min(r, g, b)
-	local c = hi - lo
-	if c < 0.04 then return r, g, b end
-	local h = if hi == r then ((g - b) / c) % 6 elseif hi == g then (b - r) / c + 2 else (r - g) / c + 4
-	h *= 60
-	local s = c / hi
-	if h > 8 and h < 42 and s < 0.72 and s > 0.15 then return r, g, b end -- skin, hair and wood
+local function hue(r, g, b)
+	local hi, c = math.max(r, g, b), math.max(r, g, b) - math.min(r, g, b)
+	if c < 0.04 then return nil, 0, hi end
+	return (if hi == r then ((g - b) / c) % 6 elseif hi == g then (b - r) / c + 2 else (r - g) / c + 4) * 60, c / hi, hi
+end
+function Shop.turned(item, r, g, b) -- any colour (0 to 1 each), moved along the wheel as this dye does
+	local h, s, hi = hue(r, g, b)
+	if not h then return r, g, b end
 	h = (h + item.turn) % 360 / 60
 	s = math.min(1, s * item.sat)
 	hi = math.min(1, hi * item.val)
-	c = hi * s
+	local c = hi * s
 	local x = c * (1 - math.abs(h % 2 - 1))
 	local m = hi - c
 	local k = h // 1
 	local R, G, B = c, 0, x
 	if k == 0 then R, G, B = c, x, 0 elseif k == 1 then R, G, B = x, c, 0 elseif k == 2 then R, G, B = 0, c, x elseif k == 3 then R, G, B = 0, x, c elseif k == 4 then R, G, B = x, 0, c end
 	return R + m, G + m, B + m
+end
+function Shop.dyed(item, r, g, b) -- a champion's paint in this dye: skin, hair, wood and gold keep theirs
+	local h, s = hue(r, g, b)
+	if not h or h > 8 and h < 42 and s < 0.72 and s > 0.15 or h >= 30 and h < 58 and s >= 0.55 then return r, g, b end
+	return Shop.turned(item, r, g, b)
 end
 return Shop

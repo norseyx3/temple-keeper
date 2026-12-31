@@ -227,15 +227,22 @@ function Match:_line(b, won)
 	local t = b.tally
 	return { won = won, hero = b.hero, kills = t.kills, falls = t.falls, helps = t.helps, dmg = math.round(t.dmg), heal = math.round(t.heal), taken = math.round(t.taken), score = { self.sim.score[b.team], self.sim.score[3 - b.team] }, arena = self.arena }
 end
+function Match:lines()
+	local l = {}
+	for i, b in self.sim.bodies do
+		local x = self:_line(b, false)
+		x.name, x.team, x.id = b.name, b.team, i
+		l[i] = x
+	end
+	return l
+end
 function Match:_finish()
 	self.stage, self.clock = "end", 1
 	local sim = self.sim
 	local winner = if sim.score[1] > sim.score[2] then 1 else 2
-	local lines, best, top = {}, nil, -1
-	for i, b in sim.bodies do
-		local l = self:_line(b, b.team == winner)
-		l.name, l.team, l.id = b.name, b.team, i
-		lines[i] = l
+	local lines, best, top = self:lines(), nil, -1
+	for i, l in lines do
+		l.won = l.team == winner
 		local worth = l.dmg + l.heal * 1.2 + l.taken * 0.3 + l.kills * 60 + l.helps * 30 - l.falls * 30 + (if l.won then 150 else 0)
 		if worth > top then top = worth; best = i end
 	end
