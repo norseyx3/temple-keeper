@@ -49,3 +49,5 @@ func _process(dt: float) -> void:
 	if wince > 0.0: to = 0.3
 	if shut or t < 0.09: to = 0.1
 	lid = lerpf(lid, to, 1.0 - exp(-dt * (45.0 if to < lid else 26.0))); scale = Vector3(1.0 + (1.0 - lid) * 0.08, lid, 1.0)
+static func forget() -> void:   # heads nobody else holds any more (three hold them here: the table, the list and the loop)
+	for src: Mesh in cut.keys(): if src.get_reference_count() <= 3: cut.erase(src)

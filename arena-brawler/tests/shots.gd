@@ -6,7 +6,7 @@ func _ready() -> void:
 	var out := OS.get_environment("HUBRIS_OUT") if OS.has_environment("HUBRIS_OUT") else "/tmp/shots"; DirAccess.make_dir_recursive_absolute(out); var i := 0
 	for job in OS.get_environment("HUBRIS_SHOT").split(";"):
 		var a := job.split(":")
-		Warm.skip = a[0] != "hitch"
+		Warm.skip = not a[0] in ["hitch", "clock"]
 		match a[0]:
 			"cover": seed(int(a[1])); main.title(); await run(float(a[2])); main.page.visible = false; await run(0.1)   # the picture behind the browser page
 			"title": main.title(); await run(4.0)
@@ -463,6 +463,45 @@ func _ready() -> void:
 							var key := "%s %s" % [p.get_class(), (p.get_script() as Script).resource_path.get_file() if p.get_script() else p.get_meta("look", p.name) if not String(p.name).begins_with("@") else "small"]; who[key] = who.get(key, 0) + 1
 				var top := who.keys(); top.sort_custom(func(x, y): return who[x] > who[y]); print("shot  draws: usual %d, most %d; triangles at most %d" % [sum / n, most, tri]); for x in top.slice(0, 14): print("shot  %4d  %s" % [who[x], x])
 				continue
+			"pile":   # pile:hero:rounds of 20 s : does anything pile up in a long match? No picture needed; works with --headless
+				Settings.map = "olympus"; fight(a[1])
+				for k in int(a[2]):
+					await run(20.0); if main.sim.state == Sim.DONE: main.again() if main.has_method("again") else fight(a[1])
+					print("pile %d s: nodes %d, objects %d, orphans %d, in the view %d" % [(k + 1) * 20, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), main.view.get_child_count()])
+				var lost := {}
+				for id in Node.get_orphan_node_ids():
+					var o := instance_from_id(id) as Node; if o == null or o.get_parent(): continue
+					var sc = o.get_script(); var what := "%s %s kids %d" % [o.get_class(), sc.get_global_name() if sc else o.name.rstrip("0123456789"), o.get_child_count()]
+					if o is MeshInstance3D and o.mesh: what += " " + o.mesh.get_class() + " " + str(o.mesh.get_aabb().size.snapped(Vector3.ONE * 0.01))
+					lost[what] = lost.get(what, 0) + 1
+				var ks := lost.keys(); ks.sort_custom(func(x, y): return lost[x] > lost[y]); for x in ks.slice(0, 12): print("pile lost ", lost[x], " x ", x)
+			"clock":   # clock:hero:secs : how long each part of a frame thinks, in milliseconds; runs with --headless
+				seed(3); Settings.map = "olympus"; fight(a[1]); main.set_physics_process(false); main.view.set_process(false); var spent := {}; var worst := {}; var n := int(float(a[2]) * 60)
+				for k in n:
+					var s: Sim = main.sim; var v: View = main.view; if s.state == Sim.DONE: break
+					var parts := {"brains": func(): for b in main.brains: b.tick(Sim.DT), "rules": func(): s.step(), "events": func(): v.cursor = s.bodies[0].cmd.aim; _hear(v, s),
+						"champions": func(): for f in v.men: f.follow(1.0, Sim.DT), "sight": func(): v._look(Sim.DT), "shots": func(): v._shots(1.0, Sim.DT), "ground": func(): v._marks(Sim.DT), "camera and aim": func(): v._camera(Sim.DT); v._aim()}
+					for x in parts: var t0 := Time.get_ticks_usec(); parts[x].call(); var t := (Time.get_ticks_usec() - t0) / 1000.0; spent[x] = spent.get(x, 0.0) + t; worst[x] = maxf(worst.get(x, 0.0), t)
+					if k % 4 == 0: await get_tree().process_frame
+				for x in spent: print("clock  %-15s usual %.2f  worst %.1f" % [x, spent[x] / n, worst[x]])
+			"pad":   # can a controller get to every button of every page from where it starts? Runs with --headless
+				Settings.pad = true
+				var pages := {"title": func(): main.title(), "select": func(): main.pick = "hades"; main.select(), "options": func(): main.options(main.title), "runes": func(): main.rune_page(main.select), "arenas": func(): main.arena_page("duat", func(_m): pass), "how to play": func(): main.how(), "art": func(): main.your_art(), "codex": func(): Codex.open(main, main.title), "friends": func(): main.friends(), "play": func(): main.online.play(),
+					"profile": func(): ProfilePage.open(main, main.title), "pause": func(): fight("hades"); await run(1.0); main.esc(), "end": func(): fight("hades"); await run(4.0); main.sim.score = [3, 1]; main.sim.state = Sim.DONE; main.finish()}
+				for x in pages:
+					get_tree().paused = false; main.leave(); await pages[x].call(); await wait(12)
+					var all := main.find_children("*", "Control", true, false).filter(func(q): return q is Control and q.focus_mode == Control.FOCUS_ALL and q.is_visible_in_tree() and not (q is BaseButton and q.disabled) and not q is ScrollBar)
+					var on := get_viewport().gui_get_focus_owner(); if on == null: print("pad  %s: nothing is chosen, of %d" % [x, all.size()]); continue
+					var got := {on: true}; var todo := [on]
+					while todo:
+						var q: Control = todo.pop_back()
+						for side in 4: var z := q.find_valid_focus_neighbor(side); if z and not got.has(z): got[z] = true; todo.append(z)
+					var lost := all.filter(func(q): return not got.has(q)); print("pad  %s: starts on %s, reaches %d of %d %s" % [x, on.get("text"), got.size(), all.size(), lost.slice(0, 6).map(func(q): return str(q.get("text")) + "/" + q.get_class())])
+				get_tree().paused = false
+			"doors":   # doors:times : in and out of matches and menus; what stays behind
+				for k in int(a[1]):
+					Settings.map = MapData.ALL.keys()[k % MapData.ALL.size()]; fight(Heroes.ORDER[(k * 7) % Heroes.ORDER.size()]); await run(3.0); main.leave(); main.title(); await wait(4); main.pick = Heroes.ORDER[(k * 11) % Heroes.ORDER.size()]; main.select(); await wait(4); main.options(main.title); await wait(3); Codex.open(main, main.title); await wait(4); main.title(); await wait(4)
+					print("doors %d: nodes %d, objects %d, orphans %d, resources %d, memory %.0f MB" % [k, Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT), Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
 			"hitch":   # hitch:hero:secs:seed : the frames of a match that took much longer than those around them, and which paint was new in them. Start it small: --resolution 320x180
 				seed(int(a[3]) if a.size() > 3 else 1); Settings.map = "olympus"; fight(a[1]); get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED; get_viewport().scaling_3d_scale = 0.4; main.hud.visible = false; get_viewport().msaa_3d = Viewport.MSAA_DISABLED; var took := []; var had: Dictionary = Fx.shaders.duplicate(); var t0 := Time.get_ticks_usec(); var bad := []; var born := []; var shown := {}; get_tree().node_added.connect(func(x): if x is GeometryInstance3D: born.append(x)); var kinds := {}; var draw := [0]; RenderingServer.frame_pre_draw.connect(func(): draw[0] = Time.get_ticks_usec())
 				match OS.get_environment("CUT"):
@@ -503,6 +542,11 @@ func _ready() -> void:
 func fight(h: String) -> void:
 	Settings.size = 3; Settings.boons = false; main.begin(h); main.sim.clock = 0.1
 	main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true)
+func _hear(v: View, s: Sim) -> void:
+	for e in s.ev:
+		var t0 := Time.get_ticks_usec(); v.hear([e]); var t := (Time.get_ticks_usec() - t0) / 1000.0
+		if t > 6.0: print("clock  %.1f ms for %s %s" % [t, str(e).left(90), s.bodies[e[1]].hero if e.size() > 1 and e[1] is int and e[1] < s.bodies.size() else ""])
+	s.ev.clear()
 func paints(x: GeometryInstance3D) -> Array:   # which program each surface needs: a name for every sort of paint
 	var out := []; var ms := [x.material_override, x.material_overlay]; var mesh: Mesh = x.mesh if x is MeshInstance3D or x is CPUParticles3D else (x.multimesh.mesh if x is MultiMeshInstance3D and x.multimesh else null)
 	if mesh: for k in mesh.get_surface_count(): ms.append((x.get_surface_override_material(k) if x is MeshInstance3D and x.get_surface_override_material(k) else mesh.surface_get_material(k)))

@@ -243,10 +243,10 @@ static func build(l: Array) -> Node3D:   # marks and dressing for a Zone, by nam
 
 # --- the look of thrown things ---
 static func shot(look: String) -> Node3D:
-	var n := Node3D.new()
-	if off: return n
+	if off: return Node3D.new()
 	if look in Beasts.KNOWS: return Beasts.make(look)
 	if look in Court.SHOTS: return Art.swap(Court.shot(look, LOOK_COL[look]), "shot_" + look)
+	var n := Node3D.new()
 	var c: Color = LOOK_COL.get(look, Color.WHITE)
 	match look:
 		"bolt": n.add_child(cut("bolt", Vector3(0.42, 0.14, 1.15), c.lightened(0.25))); var q := cut("bolt", Vector3(0.36, 0.12, 1.0), c.lightened(0.5)); q.rotation.z = PI / 2; n.add_child(q)

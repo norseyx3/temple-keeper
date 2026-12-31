@@ -102,7 +102,14 @@ static func find(dir: String, n: String):   # yours, else the built-in one, else
 static func tex(dir: String, n: String) -> Texture2D: return find(dir, n)
 static func model(n: String) -> Node3D:
 	var p: PackedScene = find("models", n)
-	return p.instantiate() as Node3D if p else null
+	if p == null: return null
+	if p.resource_path.begins_with("res://art/"): _lately(n)
+	return p.instantiate() as Node3D
+const ROOM := 24                       # a champion takes about seven megabytes, and a browser has few to spare
+static var lately: Array[String] = []  # the models used last, the newest at the end
+static func _lately(n: String) -> void:   # whoever has not been seen for longest is put away until they are needed again; those on stage keep theirs
+	lately.erase(n); lately.append(n)
+	if lately.size() > ROOM: cache.erase("models/" + lately.pop_front()); Eyes.forget()
 
 static func prop(n: String) -> Node3D:   # a model for something the game otherwise builds from blocks, or null
 	if Fx.off: return null

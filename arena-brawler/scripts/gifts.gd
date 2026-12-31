@@ -78,7 +78,7 @@ static func piece(what: String, c: Color, d: Color) -> Node3D:
 		"jar": l = [Fx.ball(Vector3(0.46, 0.5, 0.46), c), Fx.hoop(0.14, 0.09, c.lightened(0.15), Vector3(0, 0.28, 0)), Fx.disc_of(0.13, 0.06, d, Vector3(0, 0.29, 0)), Fx.hoop(0.23, 0.05, d, Vector3(0, 0.05, 0))]
 		"sun":
 			l = [Fx.disc_of(0.3, 0.2, c), Fx.disc_of(0.19, 0.26, d)]; for i in 8: var a := TAU * i / 8.0; l.append(Fx.cut("leaf", Vector3(0.16, 0.1, 0.26), d, Vector3(sin(a), 0, -cos(a)) * 0.45)); l[-1].rotation.y = -a
-			n = Node3D.new(); var up := Node3D.new(); up.rotation.x = PI / 2; n.add_child(up); for b: MeshInstance3D in l: b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; up.add_child(b)
+			var up := Node3D.new(); up.rotation.x = PI / 2; n.add_child(up); for b: MeshInstance3D in l: b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; up.add_child(b)
 			return Fx.passing(n)
 	for x in l: var b: MeshInstance3D = x if x is MeshInstance3D else Fx.block(x[0], x[1], x[2], true); b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.add_child(b)
 	return Fx.passing(n)

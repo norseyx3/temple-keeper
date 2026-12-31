@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.126.0 (2026-12-31 15:04 UTC): Travelling Light
+- Memory no longer grows from match to match. After fourteen matches the game used over 940 MB, now it stays at about 565 MB. This matters most in a browser.
+- Fixed a small leak: some thrown things and marks left an invisible piece behind every time, a few each second.
+- New tests: every ability is cast and compared with its text's promises, random button presses for a minute, long matches, and whether a controller reaches every button. No further faults found.
+
 ## v0.125.0 (2026-12-31 14:30 UTC): Nothing Gives Them Away
 - Fixed: an enemy who turned invisible still showed the red ring at their feet, and walls near them went see-through. Now nothing gives them away.
 - Fixed: bots never used the ultimates of Khione, Guinevere, Lakapati, Tiresias, Ganymede and Asushunamir, and hardly those of Baba Yaga and Sequana. They also skipped several smaller abilities, such as Geb's right click, Arthur's Round Table and Hades' R. They use all of them now.
