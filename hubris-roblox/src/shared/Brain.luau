@@ -229,7 +229,7 @@ function use.hit(me, c, a, s)
 end
 function use.line(me, c, a) return if c.safe and c.seen and c.d < a.reach and c.d > 1 then me:_lead(c.target, a) else nil end
 function use.engage_self(_, c) return c.target and c.d > 3 and c.d < 8 end
-function use.near(_, c, a) return c.safe and c.d < (a.rad or a.reach or 3) * 0.8 end
+function use.near(_, c, a) return c.safe and c.d < (if a.kind == "shot" then a.range * 0.5 else (a.rad or a.reach or 3) * 0.8) end -- shots thrown all round have a thickness, not a width
 function use.close(_, c, a) return if c.safe and c.seen and c.d < a.range + 0.8 then c.target.pos else nil end
 function use.engage(me, c, a)
 	local b = me.b
@@ -279,8 +279,10 @@ function use.rescue(me, c, a)
 end
 function use.mend_all(me, _, a, s)
 	local b, need, at, n = me.b, 0, V.zero, 0
+	local wide = math.max(a.range or 0, a.rad or 6) -- what lies round oneself has no range of its own
+	if s == "f" and (a.dmg or 0) > 0 then for _, o in me.spotted do if V.dist(o.pos, b.pos) < (a.rad or 0) then need += 35 end end end -- it hurts them too
 	for _, f in me.sim:friends(b) do
-		if V.dist(f.pos, b.pos) < (a.range or a.rad or 6) then
+		if V.dist(f.pos, b.pos) < wide then
 			need += if a.full == true then f.max_hp - f.hp else f.cap - f.hp
 			at += f.pos
 			n += 1
@@ -304,9 +306,9 @@ function Brain:_act()
 	local c = { target = target, hurt = b.max_hp - b.hp, d = if target then V.dist(target.pos, b.pos) else 99, seen = target ~= nil and sim.map:clear(b.pos, target.pos), close = 0 }
 	c.safe = target ~= nil and not target:untouchable() and not target.st.aegis and not target.st.block
 	for _, o in self.spotted do if V.dist(o.pos, b.pos) < 3 then c.close += 1 end end
-	local order = ORDER
-	if skill == 1 then
-		order = table.clone(ORDER)
+	local order = table.clone(ORDER)
+	if skill > 1 then for _ = 1, rng:int(0, 2) do table.insert(order, 4, table.remove(order, 2)) end -- whichever of ex1, ex2 and r comes first gets the energy
+	else
 		for i = #order, 2, -1 do local j = rng:int(1, i); order[i], order[j] = order[j], order[i] end
 	end
 	for _, s in order do
