@@ -32,7 +32,7 @@ Fake.run(coroutine.create(function()
 	Fake.game:GetService("Lighting").Ambient = r.Color3.new(0.45, 0.45, 0.5)
 	local cam = Fake.game.Workspace.CurrentCamera
 	local near = tonumber(process.args[3]) -- an eighth of the skins (0 to 7), from close by
-	cam.FieldOfView = if near then 9.5 else 20
+	cam.FieldOfView = if near then 9.5 elseif process.args[2] then 10.6 else 20
 	cam.CFrame = r.CFrame.new(if near then -24 + (near % 2) * 50 else -0.5, if near then 11 - 12.2 * (near // 2) else -4, if near then 165 else 300)
 	require("./dump")(Fake).scene(process.args[1])
 end))
