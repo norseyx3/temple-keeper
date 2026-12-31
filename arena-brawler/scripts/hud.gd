@@ -177,7 +177,7 @@ func _over(f: Fighter) -> void:
 	if b.has("shield"): soft(Rect2(r.position + Vector2(x.call(b.hp), 0), Vector2(x.call(b.amount("shield")), h)), Color(0.85, 0.93, 1))
 	for k in range(1, int(full / 50.0) + 1): draw_rect(Rect2(r.position + Vector2(x.call(k * 50.0), 0), Vector2(1.5, h * 0.55)), Color(0, 0, 0, 0.55))
 	if view.kin(b.team): soft(Rect2(r.position + Vector2(-2, h + 2), Vector2(w + 4, 5)), Color(0.04, 0.04, 0.07, 0.92)); soft(Rect2(r.position + Vector2(0, h + 2), Vector2(w * b.energy / b.full, 3)), Color(1, 0.82, 0.35))
-	if b.id != me: txt(at + Vector2(0, -h - 7), b.name, 15, c.lightened(0.55), 0, Look.font)
+	if b.id != me: txt(at + Vector2(0, -h - 7), b.name, 16, c.lightened(0.68), 0, Look.font)
 	if range_ and b.id != me and range_.line(b.id): txt(at + Vector2(0, -h - 27), range_.line(b.id), 17, Look.GOLD if not view.kin(b.team) else Color(0.6, 1, 0.65), 0, Look.bold)
 	var y := at.y + 9.0 + (6.0 if view.kin(b.team) else 0.0)
 	if b.cast and b.cast.all > 0.15:
@@ -185,8 +185,8 @@ func _over(f: Fighter) -> void:
 	var n := _state(b)
 	if n != "":
 		var good: bool = n in ["counter", "aegis", "ghost", "steady", "hide", "block", "styx", "hunt", "prophecy", "watch", "reborn"]
-		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (28 if b.id != me else 10)
-		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); soft(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col)
+		var col := Color(1, 0.92, 0.6) if good else Color(1, 0.62, 0.55); var top := at.y - h - (32 if b.id != me else 10)
+		txt(Vector2(at.x, top), NAMES[n], 18, col); var sw := 56.0 * clampf(b.st[n].t / maxf(b.st[n].all, 0.01), 0, 1); soft(Rect2(at.x - 29, top + 3, 58, 5), Color(0.04, 0.04, 0.07, 0.75)); soft(Rect2(at.x - sw * 0.5, top + 4, sw, 3), col)
 
 func _ambrosia() -> void:   # its health, and what the last blows took
 	var o := view.orb
@@ -319,7 +319,8 @@ func _words() -> void:
 			var side := sim.bodies[me].team; var won: int = sim.score[side]; var lost: int = sim.score[1 - side]
 			txt(mid + Vector2(0, 52), "%d  to  %d" % [won, lost], 30, Color(Look.CREAM, a))
 	if ult:
-		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var wide := maxf(360.0, 104.0 + Look.bold.get_string_size(ult.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x); var x := 30.0 - slide if mine else size.x - wide - 30.0 + slide; var y := size.y * 0.2 if mine else ult_y
+		var a := clampf(ult.t * 3.0, 0, 1); var slide := maxf(0.0, ult.t - 1.55) * 900.0; var mine := view.kin(ult.team); var wide := maxf(360.0, 104.0 + Look.bold.get_string_size(ult.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x); var x := 30.0 - slide if mine else size.x - wide - 30.0 + slide; var below := maxf(size.y * 0.2, 96.0 + says.size() * 38.0) if mine else ult_y   # under the news on the left, as it is under the fallen on the right
+		ult.y = lerpf(ult.get("y", below), below, 1.0 - exp(-get_process_delta_time() * 12.0)); var y: float = ult.y
 		soft(Rect2(x, y, wide, 74), Color(0.06, 0.07, 0.11, 0.86 * a)); soft(Rect2(x, y, wide, 3), Color(view.team_col(ult.team), a)); face(ult.hero, Rect2(x + 6, y + 8, 60, 60), false, a)
 		txt(Vector2(x + 80, y + 32), Heroes.DATA[ult.hero].name, 17, Color(Look.DIM, a), -1, Look.font); txt(Vector2(x + 80, y + 58), ult.name, 25, Color(ult.col.lightened(0.3), a), -1)
 

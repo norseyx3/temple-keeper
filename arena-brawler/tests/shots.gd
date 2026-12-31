@@ -55,6 +55,7 @@ func _ready() -> void:
 				elif a.size() > 2: main.switch_to(a[2]); await wait(6)
 			"boons": Settings.size = 3; Settings.boons = true; main.begin(a[1]); await run(1.2)
 			"shells": Settings.map = "olympus"; Settings.size = 3; Settings.boons = false; fight(a[1]); await run(6.0); main.sim.bodies.map(func(x): main.sim.status(x, "shield", 3.0, 60.0, x)); await run(0.4)   # everybody in a shield
+			"news": Settings.map = "olympus"; fight(a[1]); await run(5.0); [0, 1, 2].map(func(k): main.hud.notice("News number %d" % k, View.KIN)); main.hud.call_out(main.sim.bodies[0], "An Ultimate"); await run(0.5)   # three lines of news and an ultimate at once
 			"foes": Settings.foes = int(a[1])   # which colour enemies wear, for the pictures after it
 			"fight": seed(int(a[2]) * 7 + 3); Settings.map = a[3] if a.size() > 3 else ""; fight(a[1]); await run(float(a[2])); main.hud.show_help = a.size() > 4
 			"last":   # last:hero : the last fall of a round, eight moments of it

@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.129.0 (2026-12-31 15:57 UTC): Read the Name
+- Names over heads are a little bigger and brighter, and the word above them (Stunned, Blinded and so on) has moved up, so its timer no longer runs through the name.
+- The card that announces your side's ultimate now sits below the news on the left instead of covering the third line.
+
 ## v0.128.0 (2026-12-31 15:48 UTC): Blue Is a Friend
 - An enemy's shield is no longer the same blue as an ally: it is pearl with a hint of the enemy color, also with yellow or magenta enemies.
 - Allies no longer carry words like "Unstoppable" or "Rapid shots" over their heads, which piled up over names in team fights. You still see them over enemies and yourself.
