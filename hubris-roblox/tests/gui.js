@@ -13,6 +13,8 @@ function build(n,parent,W,H,scale){
   if(n.text!==undefined&&n.text!==''){const t=document.createElement('div');t.style.cssText=`display:flex;width:100%;height:100%;align-items:${J[n.ay]};justify-content:${J[n.ax]};text-align:${n.ax.toLowerCase()};color:${n.tc};opacity:${1-n.tt};font:${(FONT[n.font]||FONT.Gotham).replace('S',n.ts+'px')};line-height:1.15;text-shadow:${n.stroke<1?`0 0 2px rgba(0,0,0,${1-n.stroke}),0 0 2px rgba(0,0,0,${1-n.stroke}),0 1px 1px rgba(0,0,0,${1-n.stroke})`:"none"};white-space:pre-wrap`;const i=document.createElement('div');if(n.rich)i.innerHTML=n.text;else i.textContent=n.text;t.append(i);d.append(t);
     if(n.auto.includes('Y')){t.style.height='auto';h=Math.max(h,t.offsetHeight);s.height=h+'px'}
     else if(i.offsetHeight>h+3||i.offsetWidth>w+3)(window.OVER=window.OVER||[]).push(n.text.slice(0,50)+` (${i.offsetWidth}x${i.offsetHeight} in ${Math.round(w)}x${Math.round(h)})`)}
+  if(n.img&&IMG[n.img]){const v=document.createElement('canvas'),g=v.getContext('2d'),[a,b,e,f]=n.rect;v.width=w*2;v.height=h*2;v.style.cssText=`position:absolute;left:0;top:0;width:${w}px;height:${h}px;opacity:${1-n.faint};border-radius:inherit`;
+    g.drawImage(IMG[n.img],a,b,e,f,0,0,w*2,h*2);if(n.tint!=='#ffffff'){g.globalCompositeOperation='multiply';g.fillStyle=n.tint;g.fillRect(0,0,w*2,h*2);g.globalCompositeOperation='destination-in';g.drawImage(IMG[n.img],a,b,e,f,0,0,w*2,h*2)}d.append(v)}
   const kids=n.kids.filter(k=>k.size),l=pad?pad.l:0,t=pad?pad.t:0;
   if(list||grid)kids.sort((a,b)=>a.order-b.order);
   let far=0,cx=l,cy=t;
@@ -24,4 +26,4 @@ function build(n,parent,W,H,scale){
   if(!list){x-=n.anchor[0]*w;y-=n.anchor[1]*h}
   s.left=x+'px';s.top=y+'px';return{d,w,h,x,y}}
 const fix=n=>{n.kids=Array.isArray(n.kids)?n.kids:[];n.kids.forEach(fix)};DATA.forEach(fix);
-for(const n of DATA)build(n);
+const IMG={};Promise.all([1,2].map(i=>new Promise(ok=>{const m=new Image();m.onload=()=>{IMG[i]=m;ok()};m.onerror=ok;m.src=`img${i}.png`}))).then(()=>{for(const n of DATA)build(n)});

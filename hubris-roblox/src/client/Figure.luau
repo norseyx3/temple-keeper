@@ -29,6 +29,8 @@ local function raw(text)
 	return out, at - pad
 end
 
+Figure.raw = raw
+
 local books = {} -- [hero] = what its module holds, movements unpacked
 local function book(hero)
 	if books[hero] then return books[hero] end

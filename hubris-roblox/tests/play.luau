@@ -8,7 +8,8 @@ local Fake = require("./fake")
 local hero, secs, dump = process.args[1] or "hades", tonumber(process.args[2]) or 40, process.args[3]
 if process.args[4] == "plain" then Fake.allow = false end
 if process.args[4] == "touch" then Fake.thumbs(true) end
-Fake.lost = 0.05
+Fake.lost = tonumber(process.env.LOST) or 0.05 -- LOST=0.2 LAG=0.15 for a bad connection
+Fake.lag = tonumber(process.env.LAG)
 local server, client = Fake.side(), Fake.side()
 local RunService, UIS = Fake.game:GetService("RunService"), Fake.game:GetService("UserInputService")
 local out = require("./dump")(Fake)
@@ -66,9 +67,9 @@ for _, k in { "Q", "E", "R", "F", "One", "Two", "Space" } do
 end
 shot("8practice")
 Fake.keys.D = false
-press("Leave"); tick(30)
-press("Play  3v3"); tick(20)
-press(Heroes.DATA[hero].name); tick(20)
+press("Leave"); tick(60)
+press("Play  3v3"); tick(60)
+press(Heroes.DATA[hero].name); tick(60)
 shot("3pick")
 press("Ready", true); tick(200)
 local rng = math.random

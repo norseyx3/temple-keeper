@@ -6,6 +6,7 @@ local Shop = require(Shared.Shop)
 local Data = require(Shared.Data)
 local Ui = require(script.Parent.Ui)
 local Hud = require(script.Parent.Hud)
+local Pics = require(script.Parent.Pics)
 local Sounds = require(script.Parent.Sounds)
 local make, text, button, panel = Ui.make, Ui.text, Ui.button, Ui.panel
 local rgb = Color3.fromRGB
@@ -74,8 +75,14 @@ function Menus:_tile(parent, h, fn, taken) -- a champion to press
 	local d = Heroes.DATA[h]
 	local c = d.color
 	local b, line = button("", { Size = UDim2.fromOffset(112, 84), BackgroundColor3 = Color3.new(c[1] * 0.45 + 0.05, c[2] * 0.45 + 0.05, c[3] * 0.45 + 0.07), Parent = parent }, fn)
-	text(d.name, 15, { Font = Ui.BOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, -6, 0, 34), Position = UDim2.fromOffset(3, 22), TextYAlignment = Enum.TextYAlignment.Center, Parent = b })
-	text(d.role, 11, { TextColor3 = Ui.DIM, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, 63), Parent = b })
+	local face = Pics.face(h, { Size = UDim2.fromScale(1, 1), Parent = b }, 0.75)
+	if face then
+		Ui.round(10).Parent = face
+		if taken then face.ImageTransparency = 0.7 end
+		make("Frame", { BackgroundColor3 = Ui.INK, BackgroundTransparency = 0.25, BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -33), Size = UDim2.new(1, 0, 0, 33), Parent = b }, { Ui.round(10) })
+	end
+	text(d.name, if face then 14 else 15, { Font = Ui.BOLD, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, -4, 0, if face then 18 else 34), Position = UDim2.fromOffset(2, if face then 51 else 22), TextYAlignment = Enum.TextYAlignment.Center, ZIndex = 2, Parent = b })
+	text(d.role, 11, { TextColor3 = Ui.DIM, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 14), Position = UDim2.fromOffset(0, if face then 68 else 63), ZIndex = 2, Parent = b })
 	if taken then b.BackgroundTransparency = 0.7 end
 	return b, line
 end
@@ -86,7 +93,7 @@ function Menus:_kit(parent, h, size) -- what they can do
 	for i, s in Heroes.SLOTS do
 		local a = d[s]
 		local r = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -12, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = i, Parent = l })
-		text(Hud.glyph(a, s), 22, { Size = UDim2.fromOffset(32, 28), Parent = r })
+		if not Pics.tile(h, s, { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(-2, 2), Parent = r }) then text(Hud.glyph(a, s), 22, { Size = UDim2.fromOffset(32, 28), Parent = r }) end
 		local cost = if a.cost then `   {a.cost} energy` elseif a.cd then `   {a.cd} s` else ""
 		text(`<b>{a.name}</b>  <font color="#ACAEC8">{KEYNAME[s]}{cost}</font>`, 16, { RichText = true, Position = UDim2.fromOffset(38, 0), Size = UDim2.new(1, -38, 0, 20), Parent = r })
 		text(a.text, 14, { TextColor3 = Ui.DIM, Position = UDim2.fromOffset(38, 21), Size = UDim2.new(1, -38, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = r })

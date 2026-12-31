@@ -131,6 +131,16 @@ method("AssetService", "CreateEditableMesh", function()
 	if not Fake.allow then error("Mesh / Image APIs are not enabled") end
 	return setmetatable({ v = {}, n = {}, c = {}, f = {}, fn = {}, fc = {} }, EM)
 end)
+Fake.images = {}
+local EI = {}
+EI.__index = EI
+function EI:WritePixelsBuffer(at, size, b) assert(buffer.len(b) == size.X * size.Y * 4, "wrong length"); self.w, self.h, self.b = size.X, size.Y, b end
+method("AssetService", "CreateEditableImage", function(_, o)
+	if not Fake.allow then error("Mesh / Image APIs are not enabled") end
+	local x = setmetatable({ size = o.Size, id = #Fake.images + 1 }, EI)
+	table.insert(Fake.images, x)
+	return x
+end)
 method("AssetService", "CreateMeshPartAsync", function(_, em)
 	Fake.stats.mesh += 1
 	local lo, hi = Vector3 and nil, nil
@@ -216,7 +226,7 @@ function Fake.side() -- one machine: its own copy of every module
 	end
 	function load(path, object)
 		if cache[path] then return cache[path] end
-		local fn = luau.load(sources[path], { debugName = path, environment = env(path, object), injectGlobals = true, codegenEnabled = true })
+		local fn = luau.load((string.gsub(sources[path], "l%.ImageContent = Content%.fromObject%(img%)", 'l:SetAttribute("_img", img.id)')), { debugName = path, environment = env(path, object), injectGlobals = true, codegenEnabled = true })
 		local got = fn()
 		if got ~= nil then cache[path] = got end
 		return got

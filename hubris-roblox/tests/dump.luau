@@ -40,7 +40,10 @@ return function(Fake)
 			x.size, x.pos, x.anchor = u2(o.Size), u2(o.Position), { o.AnchorPoint.X, o.AnchorPoint.Y }
 			x.bg, x.clear, x.order, x.z, x.auto, x.clip, x.rot = hex(o.BackgroundColor3), o.BackgroundTransparency, o.LayoutOrder, o.ZIndex, o.AutomaticSize.Name, o.ClipsDescendants, o.Rotation
 			if o:IsA("TextLabel") or o:IsA("TextButton") then x.text, x.ts, x.tc, x.font, x.ax, x.ay, x.tt, x.wrap, x.rich = o.Text, o.TextSize, hex(o.TextColor3), fontOf(o), o.TextXAlignment.Name, o.TextYAlignment.Name, o.TextTransparency, o.TextWrapped, o.RichText; x.stroke = o.TextStrokeTransparency end
-		elseif o:IsA("UICorner") then x.r = o.CornerRadius.Offset
+			if o:IsA("ImageLabel") and o:GetAttribute("_img") then
+				x.img, x.tint, x.faint, x.rect = o:GetAttribute("_img"), hex(o.ImageColor3), o.ImageTransparency, { o.ImageRectOffset.X, o.ImageRectOffset.Y, o.ImageRectSize.X, o.ImageRectSize.Y }
+				end
+		elseif o:IsA("UICorner") then x.r = if o.CornerRadius.Scale > 0 then 999 else o.CornerRadius.Offset
 		elseif o:IsA("UIStroke") then x.c, x.t, x.clear = hex(o.Color), o.Thickness, o.Transparency
 		elseif o:IsA("UIListLayout") then x.way, x.gap, x.ha, x.va = o.FillDirection.Name, o.Padding.Offset, o.HorizontalAlignment.Name, o.VerticalAlignment.Name
 		elseif o:IsA("UIGridLayout") then x.cell, x.pad = u2(o.CellSize), u2(o.CellPadding)
@@ -64,6 +67,10 @@ return function(Fake)
 					table.insert(l, { k = "ScreenGui", order = 0, kids = { { k = "Frame", size = { 0, w, 0, h }, pos = { 0, x - w / 2, 0, y - h / 2 }, anchor = { 0, 0 }, bg = "#000000", clear = 1, order = 0, z = 1, auto = "None", rot = 0, kids = n.kids } } })
 				end
 			end
+		end
+		for i, x in Fake.images do -- raw dots; tests/shots.sh makes pictures of them
+			local f = string.match(path, "^(.*)/") .. `/img{i}_{x.w}x{x.h}.rgba`
+			if x.b and not fs.isFile(f) then fs.writeFile(f, x.b) end
 		end
 		fs.writeFile(path, `<!doctype html><meta charset=utf-8><body style="margin:0;background:#56607a;overflow:hidden"><script>const DATA={serde.encode("json", l)}</script><script src="gui.js"></script>`)
 	end
