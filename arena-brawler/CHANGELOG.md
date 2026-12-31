@@ -1,5 +1,10 @@
 # Hubris changelog
 
+## v0.123.0 (2026-12-31 13:26 UTC): Steady Hands
+- Quick abilities move smoothly. Before, the arm jumped from drawn back to thrown in a single picture when an ability was let go fast.
+- Main attacks of melee champions have a slightly longer visible swing. Damage lands at the same moment as before.
+- Arms lifted straight up no longer swing round from behind the body.
+
 ## v0.122.0 (2026-12-31 13:14 UTC): What It Leaves Behind
 - Shots trail and flash in what they are made of. Lightning zigzags, water leaves drops, petals and leaves wave behind, stone and bone crumble, stars and frost glitter, clouds puff, and arrows and bullets leave one thin line.
 - The flash when a shot leaves the hand and when it lands has the same shape: a flower for Persephone, a splash for Tiamat, a star for Chang'e.

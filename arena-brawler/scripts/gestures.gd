@@ -165,9 +165,10 @@ static func clip(g: String, cast: float, hold: float, beat: float, where: Dictio
 	var put := func(limb: String, t: float, q: Quaternion): if tr.has(limb): an.rotation_track_insert_key(tr[limb], clampf(t, 0.0, an.length), q)
 	var mine := "arm_left" if left else "arm_right"; var other := "arm_right" if left else "arm_left"
 	var keys := []   # when, pose, legs
-	if cast > 0.05: keys = [[0.0, Chains.REST, [0, 0]], [cast * 0.62, back, legs[0]], [cast * 0.8, Chains._mix(back, go, 0.08), legs[0]]]
+	var full := clampf(cast / 0.28, 0.0, 1.0); var hit := maxf(cast + 0.03 * (1.0 - full), 0.09)   # a short wind-up is a small one, and the release always takes long enough to be seen
+	if cast > 0.05: var wound: Array = Chains._mix(Chains.REST, back, lerpf(0.3, 1.0, full)); keys = [[0.0, Chains.REST, [0, 0]], [minf(cast * 0.62, hit - 0.085), wound, legs[0]], [hit - maxf(cast * 0.2, 0.07), Chains._mix(wound, go, 0.08), legs[0]]]
 	else: keys = [[0.0, Chains._mix(Chains.REST, back, 0.35), legs[0]]]   # it has happened already: straight to the release
-	var hit := maxf(cast, 0.09); keys.append([hit, go, legs[1]])
+	keys.append([hit, go, legs[1]])
 	if hold > 0.0:
 		var t := beat * 0.5
 		while t < hold: keys.append([hit + t, Chains._mix(back, go, 0.72), legs[1]]); keys.append([hit + minf(t + beat * 0.5, hold), go, legs[1]]); t += beat

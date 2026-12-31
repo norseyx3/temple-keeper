@@ -155,12 +155,12 @@ const THROWS := {
 const LEGS := {"kick": [[0.0, 0, 0], [0.26, 30, -10], [0.42, 96, -14], [0.56, 92, -14], [0.76, 30, -4], [1.0, 0, 0]], "lunge": [[0.0, 0, 0], [0.28, 14, -14], [0.43, -34, 44], [0.62, -34, 44], [0.8, -12, 16], [1.0, 0, 0]], "slam": [[0.0, 0, 0], [0.3, -8, 10], [0.44, 26, -20], [0.64, 26, -20], [1.0, 0, 0]]}   # when, right leg, left leg: only for blows that need them
 
 static func _q(pitch: float, yaw: float, out: float, side: float) -> Quaternion:   # side 1: a right arm, -1: a left one
-	return Quaternion(Vector3.UP, deg_to_rad(yaw * side)) * Quaternion(Vector3.BACK, deg_to_rad(out * side)) * Quaternion(Vector3.RIGHT, deg_to_rad(pitch))
+	return Quaternion(Vector3.UP, deg_to_rad(yaw * side)) * Quaternion(Vector3.BACK, deg_to_rad(out * side)) * Quaternion(Vector3.RIGHT, deg_to_rad(minf(pitch, 158.0)))   # an arm lifted past its highest would come round from behind
 
 static func poses(name_: String) -> Array:
 	if POSES.has(name_): return POSES[name_]
 	var back: Array = THROWS[name_][0]; var go: Array = THROWS[name_][1]
-	return [[0.0, REST], [0.24, back], [0.33, _mix(back, go, 0.12)], [HIT, go], [0.6, _mix(back, go, 1.12)], [0.8, _mix(REST, go, 0.45)], [1.0, REST]]
+	return [[0.0, REST], [0.21, back], [0.3, _mix(back, go, 0.12)], [HIT, go], [0.6, _mix(back, go, 1.12)], [0.8, _mix(REST, go, 0.45)], [1.0, REST]]
 static func _mix(a: Array, b: Array, k: float) -> Array:
 	var out := []
 	for i in a.size(): out.append(lerpf(a[i], b[i], k) if not a[i] is Array else _mix(a[i], b[i], k))
