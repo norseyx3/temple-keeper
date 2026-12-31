@@ -1,0 +1,11 @@
+#!/bin/bash
+# tests/shots.sh FOLDER GODOT_PROJECT: pictures of the dumps in FOLDER (made by: lune run tests/play.luau hades 40 FOLDER), world and screens on top of each other.
+D=$1; HERE=$(cd "$(dirname "$0")" && pwd); cp "$HERE/gui.js" "$D/"
+A=(); for f in "$D"/${3:-*}.json; do A+=("$f" "${f%.json}.png"); done
+(cd "$2" && xvfb-run -a godot --rendering-driver opengl3 --script "$HERE/look.gd" -- "${A[@]}" 2>&1 | grep -E "SCRIPT ERROR|Parse" | head)
+cat > /tmp/shots.js <<J
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900}});
+for(const f of fs.readdirSync('$D').filter(f=>f.endsWith('.html')&&fs.existsSync('$D/'+f.replace('.html','.png')))){await p.goto('file://$D/'+f);await p.evaluate(n=>{document.body.style.background='url('+n+')'},f.replace('.html','.png'));await p.waitForTimeout(100);await p.screenshot({path:'$D/'+f.replace('.html','.jpg'),type:'jpeg',quality:80});const o=await p.evaluate(()=>window.OVER||[]);if(o.length)console.log(f,'words too large:',[...new Set(o)].slice(0,12).join(' | '))}
+await b.close()})()
+J
+node /tmp/shots.js

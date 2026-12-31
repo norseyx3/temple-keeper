@@ -1,0 +1,16 @@
+{
+  "name": "Hubris",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "EnableMouseLockOption": false },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "Workspace": { "$properties": { "StreamingEnabled": false, "Gravity": 100 } },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "Lighting": { "$properties": { "Ambient": [0.35, 0.36, 0.45], "OutdoorAmbient": [0.4, 0.42, 0.5], "Brightness": 2.4, "ClockTime": 14, "GeographicLatitude": 20, "GlobalShadows": true, "Technology": "Future" } },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}

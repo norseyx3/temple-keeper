@@ -1,0 +1,87 @@
+--!nocheck
+-- lune run tests/play.luau [hero] [seconds] [DUMP folder]: runs server and client together, clicks through the menus and plays a match with a simple hand.
+local process = require("@lune/process")
+local fs = require("@lune/fs")
+local roblox = require("@lune/roblox")
+local serde = require("@lune/serde")
+local Fake = require("./fake")
+local hero, secs, dump = process.args[1] or "hades", tonumber(process.args[2]) or 40, process.args[3]
+if process.args[4] == "plain" then Fake.allow = false end
+if process.args[4] == "touch" then Fake.thumbs(true) end
+Fake.lost = 0.05
+local server, client = Fake.side(), Fake.side()
+local RunService, UIS = Fake.game:GetService("RunService"), Fake.game:GetService("UserInputService")
+local out = require("./dump")(Fake)
+Fake.run(coroutine.create(function() server("src/server/Main.server.luau", Fake.server:FindFirstChild("Main")) end))
+Fake.run(coroutine.create(function() client("src/client/Main.client.luau", Fake.client:FindFirstChild("Main")) end))
+local cost = { server = 0, client = 0 }
+local real = os.clock
+local function tick(n)
+	for _ = 1, n or 1 do
+		Fake.step(1 / 60)
+		local a = real()
+		Fake.signal(RunService, "Heartbeat"):Fire(1 / 60)
+		local b = real()
+		Fake.signal(RunService, "RenderStepped"):Fire(1 / 60)
+		cost.server += b - a; cost.client += real() - b
+	end
+end
+local function gui() return Fake.me:FindFirstChild("PlayerGui") end
+local function press(words, exact) -- a button whose words, or whose children's words, are these
+	for _, o in gui():GetDescendants() do
+		if o:IsA("GuiButton") then
+			local all = o.Text
+			for _, x in o:GetChildren() do if x:IsA("TextLabel") then all ..= "|" .. x.Text end end
+			if (exact and o.Text == words) or (not exact and string.find(all, words, 1, true)) then Fake.signal(o, "Activated"):Fire(); return true end
+		end
+	end
+	Fake.fail("no button: " .. words)
+	return false
+end
+local function shot(name) if dump then out.gui(dump .. "/" .. name .. ".html", gui()); out.scene(dump .. "/" .. name .. ".json") end end
+local Heroes = client("src/shared/Heroes.luau")
+tick(60)
+shot("1home")
+for _, p in { "Champions", "Shop", "Your record", "How to play" } do
+	press(p); tick(30); shot("2" .. string.gsub(p, " ", ""))
+	if p == "Champions" then press(Heroes.DATA[hero].name); tick(20); press("›", true); tick(20); shot("2Champion") elseif p == "Shop" then press("Winter Court"); tick(30); shot("2Dye") end
+	press("‹ Back"); tick(5)
+end
+local profile = server("src/server/Profile.luau", Fake.server:FindFirstChild("Profile"))
+press("Play  3v3"); tick(20)
+press(Heroes.DATA[hero].name); tick(20)
+shot("3pick")
+press("Ready", true); tick(200)
+local rng = math.random
+local slots = { "MouseButton2", "Space", "Q", "E", "R", "One", "Two", "F" }
+local function input(name, on)
+	local mouse = string.find(name, "Mouse") ~= nil
+	Fake.signal(UIS, if on then "InputBegan" else "InputEnded"):Fire({ UserInputType = roblox.Enum.UserInputType[if mouse then name else "Keyboard"], KeyCode = if mouse then roblox.Enum.KeyCode.Menu else roblox.Enum.KeyCode[name], Position = roblox.Vector3.new() }, false)
+end
+local boonShot, fightShots, over = false, 0, false
+local V = client("src/shared/V.luau")
+local frames = math.floor(secs * 60)
+for i = 1, frames do
+	if i % 45 == 0 then
+		for _, k in { "W", "A", "S", "D" } do Fake.keys[k] = false end
+		Fake.keys[({ "W", "D", "W", "D", "S", "A" })[rng(1, 6)]] = true
+		Fake.keys[({ "W", "D", "W", "D", "S", "A" })[rng(1, 6)]] = true
+	end
+	if i % 20 == 0 then Fake.mouse = { x = rng(500, 1100), y = rng(200, 600) } end
+	if i % 50 == 10 then input("MouseButton1", true) elseif i % 50 == 40 then input("MouseButton1", false) end
+	if i % 60 == 5 then local k = slots[rng(1, #slots)]; input(k, true); tick(2); input(k, false) end
+	if i % 400 == 0 then input("C", true); input("C", false); input("G", true); input("G", false) end
+	tick()
+	if not boonShot and i == 60 then boonShot = true; shot("4boon"); input("One", true); input("One", false) end
+	if i % 300 == 0 and fightShots < 8 then fightShots += 1; shot("5fight" .. fightShots) end
+	if not over then for _, o in gui():GetDescendants() do if o:IsA("TextButton") and o.Text == "Play again" then over = true; break end end if over then tick(60); shot("6result"); break end end
+end
+local s = Fake.stats
+print(`over {over}; {s.snap} pictures of {s.snapBytes // math.max(1, s.snap)} bytes; {s.input} inputs; {s.mesh} meshes; server {math.round(cost.server / (frames + 400) * 1e5) / 100} ms and client {math.round(cost.client / (frames + 400) * 1e5) / 100} ms a frame (lune)`)
+press(if over then "Front page" else "Leave"); tick(60)
+shot("7home")
+local p = profile.get(Fake.me)
+print("laurels", p.laurels, "wins", p.wins, "losses", p.losses, "last", p.last)
+local n = 0
+for e, k in Fake.errors do n += 1 end
+print(n == 0 and "no errors" or n .. " different errors")
