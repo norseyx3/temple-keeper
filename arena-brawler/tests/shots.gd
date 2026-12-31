@@ -20,10 +20,10 @@ func _ready() -> void:
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
 			"arenas": main.backdrop(); main.arena_page("duat", func(m): pass); await wait(30)
 			"art": main.your_art()
-			"sheet":   # sheet:slot:from:to[:seconds after] : one moment of everybody's ability, nine to a row, to see which ones look alike
+			"sheet":   # sheet:slot:from:to[:seconds after][:map] : one moment of everybody's ability, nine to a row, to see which ones look alike
 				var from := int(a[2]); var to := mini(int(a[3]), Heroes.ORDER.size()); var rows := ceili((to - from) / 9.0); var strip := Image.create(9 * 210, rows * 170, false, Image.FORMAT_RGB8); var sl := a[1]
 				for n in range(from, to):
-					var h: String = Heroes.ORDER[n]; RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; seed(3); main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
+					var h: String = Heroes.ORDER[n]; RenderingServer.render_loop_enabled = false; Settings.map = a[5] if a.size() > 5 else "olympus"; Settings.size = 2; Settings.boons = false; seed(3); main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
 					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
 					for b in main.brains: b.stay = true
 					var me: Body = s.bodies[0]; me.energy = me.full; var ab: Dictionary = me.abil[sl]; var friend: bool = ab.kind == "friend"; me.pos = s.map.orb + Vector2(-2.4, 4.8)
@@ -417,6 +417,15 @@ func _ready() -> void:
 				main.leave(); Settings.relay = "127.0.0.1"; main.friends()
 				if a[1] == "lobby": main._host(true); await wait(90)
 				await wait(30)
+			"flights":   # flights:map : every champion's own shot over the floor of an arena, an ally's (left) beside an enemy's (right)
+				Settings.map = a[1]; Settings.size = 3; Settings.boons = false; main.begin("thor"); await wait(4); main.set_physics_process(false); main.hud.visible = false; main.view.still = true; main.view.fog.visible = false; main.view.me = -1
+				for f in main.view.men: f.visible = false
+				var who := Heroes.ORDER.filter(func(h): return Heroes.DATA[h].m1.kind == "shot"); var s: Sim = main.sim; var mid := s.map.orb; var all := []
+				for k in who.size(): for t in 2: var q := s.shot(s.bodies[t * 3], Heroes.DATA[who[k]].m1, Vector2.RIGHT, mid + Vector2(-13.4 + (k / 10) * 5.6 + t * 2.7, -5.6 + (k % 10) * 1.2)); all.append(q)
+				await wait(2); for q in all: q.pos += Vector2(1.6, 0); q.was = q.pos
+				var cam: Camera3D = main.view.cam; cam.position = View.v3(mid) + Vector3(0, 13.5, 9.0); cam.look_at(View.v3(mid) + Vector3(0, 0, 0.4)); cam.fov = 56.0; await wait(14)
+				for f in main.view.men: f.visible = false
+				print(who)
 			"thrown":   # thrown[:a,b,c] : everything that is thrown or set down, side by side, or just some of it, large
 				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v)
 				var small := Art.SHOTS.filter(func(z): return z not in Beasts.RUNS and (a.size() < 2 or z in a[1].split(","))); for k in small.size(): var x := Fx.shot(small[k]); v.add_child(x); x.position = Vector3((k % 16 - 7.5) * 1.5, 5.0 - (k / 16) * 1.6, 0); x.rotation = Vector3(0.75, 0.6, 0); if a.size() > 1: x.position = Vector3(-9.3 + (k % 6 - 2.5) * 2.1, 6.4 - (k / 6) * 2.2, 0)
