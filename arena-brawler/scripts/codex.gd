@@ -47,10 +47,11 @@ static func open(m: Node, back: Callable) -> void:
 
 static func leaf(m: Node, h: String) -> Control:   # one champion's page of the book
 	var d: Dictionary = Heroes.DATA[h]; var tale: Dictionary = read().get(h, {"text": "", "from": ""}); var r: BoxContainer = m.row(22)
-	var pic: BoxContainer = m.column(4); pic.custom_minimum_size.x = 370; r.add_child(pic)
+	var pic: BoxContainer = m.column(4); pic.custom_minimum_size.x = 390; r.add_child(pic)
 	var show_ := Control.new(); show_.size_flags_vertical = Control.SIZE_EXPAND_FILL; show_.clip_contents = true; pic.add_child(show_)
 	var halo := ColorRect.new(); var hm := ShaderMaterial.new(); hm.shader = Shader.new(); hm.shader.code = m.HALO; hm.set_shader_parameter("col", d.color); halo.material = hm; halo.set_anchors_preset(Control.PRESET_FULL_RECT); halo.mouse_filter = Control.MOUSE_FILTER_IGNORE; show_.add_child(halo)
-	var st := Stage.new(h, 370, 520); st.eye.size *= 1.22; st.material = _soft(); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
+	var st := Stage.new(h, 370, 520); st.eye.size *= 1.5; for x: Node3D in st.plinth: x.scale *= Vector3(0.86, 1, 0.86)
+	st.material = _soft(); st.set_anchors_preset(Control.PRESET_FULL_RECT); st.custom_minimum_size = Vector2.ZERO; show_.add_child(st)
 	var under := Look.label("No. %d" % Heroes.number(h), 16, Look.DIM); under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; pic.add_child(under)
 	var box := Look.panel(26); box.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(box); var v: BoxContainer = m.column(6); box.add_child(v)
 	var nm: BoxContainer = m.row(12); v.add_child(nm); nm.add_child(Look.label(d.name, 44, d.color.lightened(0.25), Look.title_font))

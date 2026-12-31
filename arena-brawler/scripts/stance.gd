@@ -16,19 +16,28 @@ const WAYS := {
 	"hands": {"legs": [-9, 11, 5], "chest": [-1, -8, 0], "right": [34, 0, 28], "left": [44, 0, 20], "tilt": 0},      # palms open, ready to work
 	"grace": {"legs": [-8, 9, 3], "chest": [2, -10, 3], "right": [20, 0, 34], "left": [38, 0, 18], "tilt": 14},
 	"proud": {"legs": [10, -8, 6], "chest": [3, 10, 0], "right": [36, 0, 20], "left": [6, 0, 26], "tilt": 6},
+	# the same weapons, held by somebody in particular
+	"lance": {"legs": [-17, 19, 9], "chest": [-9, -22, 0], "right": [30, 0, 22], "left": [50, 0, 2], "tilt": 72},     # couched, point first
+	"low": {"legs": [-16, 18, 10], "chest": [-12, -14, 0], "right": [34, 0, 24], "left": [54, 0, 0], "tilt": 58},     # crouched behind the shield
+	"over": {"legs": [-17, 18, 9], "chest": [2, -24, 0], "right": [96, 0, 26], "left": [52, 0, 4], "tilt": 44},      # lifted beside the ear, ready to throw
+	"upright": {"legs": [9, -8, 7], "chest": [3, 6, 0], "right": [66, 0, 2], "left": [30, 0, 8], "tilt": -4},         # the blade before the face
+	"point": {"legs": [19, -16, 9], "chest": [-10, 22, 0], "right": [42, 0, 14], "left": [16, 0, 40], "tilt": 70},    # aimed at the belly
+	"roof": {"legs": [18, -15, 9], "chest": [-3, 16, 0], "right": [104, 0, 14], "left": [28, 0, 30], "tilt": -22},    # drawn back above the shoulder
+	"rest": {"legs": [11, -9, 9], "chest": [3, 9, 0], "right": [58, 0, 14], "left": [8, 0, 38], "tilt": -48},         # laid across the shoulder, in no hurry
+	"across": {"legs": [15, -14, 10], "chest": [-7, 14, 0], "right": [50, 0, 10], "left": [46, 0, 16], "tilt": 52},   # a staff held across the way
 }
 const OF := {
-	"achilles": "spear", "patroclus": "spear", "horus": "spear", "ek_chuah": "spear", "xiuhtecuhtli": "spear",
-	"poseidon": "pole", "hades": "pole", "ne_zha": "pole", "set": "pole", "xochipilli": "pole", "wukong": "pole", "ah_puch": "pole", "itztlacoliuhqui": "pole", "sequana": "pole", "charon": "pole", "geb": "pole", "arachne": "pole",
-	"uriel": "sword", "heimdall": "sword", "mephisto": "sword", "raijin": "fists", "asag": "fists", "zeus": "proud",
+	"achilles": "spear", "patroclus": "low", "horus": "spear", "ek_chuah": "low", "xiuhtecuhtli": "spear",
+	"poseidon": "pole", "hades": "pole", "ne_zha": "across", "set": "across", "xochipilli": "pole", "wukong": "rest", "ah_puch": "pole", "itztlacoliuhqui": "pole", "sequana": "pole", "charon": "pole", "geb": "pole", "arachne": "pole",
+	"uriel": "roof", "heimdall": "sword", "mephisto": "sword", "raijin": "fists", "asag": "fists", "zeus": "proud",
 	"thor": "heavy", "eitri": "heavy", "hephaestus": "heavy", "tuer_shen": "heavy", "polyphemus": "heavy", "baba_yaga": "heavy",
 	"loki": "knives", "hun_batz": "knives", "hou_yi": "bow", "atalanta": "bow", "skadi": "bow", "barbatos": "gun",
 	"camazotz": "claws", "lilith": "claws", "itzpapalotl": "claws", "fafnir": "claws", "tiamat": "claws",
 	"ra": "proud", "ishtar": "proud", "zurvan": "proud", "thoth": "proud", "calliope": "proud", "geshtinanna": "proud",
 	"siren": "grace", "freya": "grace", "caer_ibormeith": "grace", "chang_e": "grace", "persephone": "grace",
-	"arthur": "sword", "galahad": "sword", "mordred": "sword", "lancelot": "spear", "gawain": "heavy", "bastet": "claws", "merlin": "pole", "morgan": "grace", "guinevere": "pole", "lakapati": "pole",
-	"cu_chulainn": "spear", "riastrad": "claws",
-	"dionysus": "pole", "caeneus": "spear", "gilgamesh": "heavy", "enkidu": "fists", "zephyrus": "grace", "antinous": "proud", "hermaphroditus": "grace", "ganymede": "proud", "tiresias": "pole", "asushunamir": "grace",
+	"arthur": "upright", "galahad": "sword", "mordred": "point", "lancelot": "lance", "gawain": "heavy", "bastet": "claws", "merlin": "pole", "morgan": "grace", "guinevere": "pole", "lakapati": "pole",
+	"cu_chulainn": "over", "riastrad": "claws",
+	"dionysus": "pole", "caeneus": "spear", "gilgamesh": "rest", "enkidu": "fists", "zephyrus": "grace", "antinous": "proud", "hermaphroditus": "grace", "ganymede": "proud", "tiresias": "pole", "asushunamir": "grace",
 }
 var w: Dictionary; const ROOTED := ["arachne", "skadi", "dullahan", "sequana", "charon", "baba_yaga", "pythia", "tiamat"]   # what they stand on is no pair of legs
 var legs := true; var low := 0.0; var high := 0.0; var clock := randf() * 9.0; var beat := 1.2; var lefty := false

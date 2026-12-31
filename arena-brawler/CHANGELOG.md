@@ -1,5 +1,12 @@
 # Hubris changelog
 
+## v0.121.0 (2026-12-31 12:45 UTC): On Guard
+- Champions hold their weapons their own way, standing and walking. Arthur keeps the sword upright, Lancelot levels the lance, Mordred aims low, Cú Chulainn lifts the spear to throw, Uriel holds the sword high, Patroclus crouches behind the shield, and Wukong and Gilgamesh rest theirs on the shoulder.
+- Charges push the champion's own element ahead of them: lightning, water, stone, fire, ice and more.
+- The codex shows the whole champion: wings and weapons are no longer cut off at the sides.
+- Less stutter the first time a mount or an animal form appears.
+- Bastet is a little weaker. Fafnir and Lilith are a little stronger.
+
 ## v0.120.0 (2026-12-31 12:14 UTC): Claws, Fire and Water
 - Melee swings leave twelve different kinds of mark in the air: claws, fire, water, lightning, broken stone, light, wind, leaves, shadow, two blades, ice and plain steel.
 - Every counter has a stance of its own that is held until the blow comes, and the champion's own things circle inside the same orange shell. When it works, they strike out.

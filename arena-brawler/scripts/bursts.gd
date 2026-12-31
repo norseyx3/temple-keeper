@@ -94,16 +94,12 @@ static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it
 			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
 			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
 		t.tween_interval(0.035)
-static func prow(m: Node3D, f: Node3D, hero: String, way: Vector3, secs: float) -> void:   # the air a charge pushes ahead of it: it stands before them, and peels away to both sides
+static func prow(_m: Node3D, f: Fighter, hero: String, _way: Vector3, secs: float) -> void:   # the air a charge pushes ahead of it: it stands before them, and peels away to both sides
 	if Fx.off: return
-	var o := _own(hero); var yaw := atan2(-way.x, -way.z)
-	_run(m, f.position, yaw, _bow(130.0, 0.5, 0.55), o[1], 0.62, 0.0, secs, func(mi: Node3D, k: float): mi.position = f.position + way * (0.3 + 0.4 * sin(k * PI)) + Vector3.UP * 0.15; mi.scale = Vector3(1.9, 2.4, 1.9); mi.visible = f.visible)
-	_run(m, f.position, yaw, _bow(80.0, 0.2, 0.0), o[2], 0.95, 0.0, secs, func(mi: Node3D, k: float): mi.position = f.position + way * (0.5 + 0.5 * sin(k * PI)) + Vector3.UP * 0.9; mi.scale = Vector3.ONE * 1.9; mi.visible = f.visible)
-	for i in 3:
-		var at := [Vector3.INF]
-		_run(m, f.position, yaw, _bow(150.0, 0.16, 0.0), o[1 + i % 2], 0.7, 0.05 + i * 0.075, 0.34, func(mi: Node3D, k: float):
-			if at[0] == Vector3.INF: at[0] = f.position
-			mi.position = at[0] + way * 0.5 * (1.0 - k) + Vector3.UP * (0.3 + 0.2 * i); mi.scale = Vector3.ONE * (1.3 + 1.7 * k); mi.visible = f.visible)
+	var o := _own(hero)
+	var kind: int = Chains.EDGE.get(hero, {"flame": 2, "drop": 3, "bolt": 4, "rock": 5, "bone": 5, "star": 6, "sun": 6, "coin": 6, "cloud": 7, "feather": 7, "ribbon": 7, "note": 7, "leaf": 8, "petal": 8, "sprout": 8, "heart": 8, "flake": 11}.get(o[0], 0))
+	for i in 2:   # the front of it, in the same stuff as the champion's blows, held before them all the way
+		var tw := f.create_tween(); tw.tween_interval(secs * 0.4 * i); tw.tween_callback(func(): if f.visible: Fx.arc(f.hilt, Vector3.DOWN * 0.2, 0.0, 2.1 + 0.3 * i, 150.0 - 24.0 * i, (o[1] as Color).lerp(o[2], 0.3 * i), secs * 0.6 + 0.16, 2, Color.TRANSPARENT, kind))
 static var whose := {}
 static func chips(m: Node3D, at: Vector3, way: Vector3, look: String, c: Color) -> void:   # what a shot was made of comes off whoever it hit, on past them and to the sides
 	if Fx.off: return

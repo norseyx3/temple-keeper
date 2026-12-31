@@ -67,6 +67,7 @@ func _common(m: Node3D, at: Vector3) -> void:   # what anybody's fight is full o
 	for k in Ward.LOOK.keys() + ["fury", "wind"]: ward._part(k)
 
 func _champion(m: Node3D, at: Vector3, b: Body) -> void:
+	for key: String in Guise.OF: if key.begins_with(b.hero + "."): var gu := Node3D.new(); m.add_child(gu); gu.position = at; Guise._make(gu, Guise.OF[key].what, Guise.OF[key].get("k", [])); var rm := ShaderMaterial.new(); rm.shader = Fx._shader("guise_rim", FighterModel.RIM); for x: MeshInstance3D in gu.find_children("*", "MeshInstance3D", true, false): x.material_overlay = rm if Guise.OF[key].how == "as" else null
 	Volume.burst(m, at, {}, 1.0, 0.0, View.KIN, false, b.hero); Bursts.go(m, at, b.hero, 0, 1.0, true); Bursts.vanish(m, at, b.hero, false)
 	Gait.scatter(m, at, b, 4, 9.0)
 	if b.id < view.men.size(): Spectacle.use(m, view.men[b.id], view.men)
