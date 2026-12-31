@@ -32,9 +32,14 @@ func _ready() -> void:
 					for b in s.bodies: b.was = b.pos
 					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.9, 0)) + Vector3(0, 9.6, 6.5); main.hud.visible = false; main.set_physics_process(false)
 					var till := int((me.cast_time(sl) + (float(a[4]) if a.size() > 4 else 0.22)) * 60)
-					for k in till + 3: me.cmd.aim = s.bodies[1 if friend else 2].pos; me.cmd.press = (1 << Body.SLOTS.find(sl)) if k == 2 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					for k in till + 3: me.cmd.hold = 1 if sl == "m1" else 0; me.cmd.aim = s.bodies[1 if friend else 2].pos; me.cmd.press = (1 << Body.SLOTS.find(sl)) if k == 2 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
 					RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 450, im.get_height() / 2 - 390, 900, 728)); im.resize(210, 170); strip.blit_rect(im, Rect2i(0, 0, 210, 170), Vector2i((n - from) % 9 * 210, (n - from) / 9 * 170))
 				strip.save_png("%s/%02d_sheet.png" % [out, i]); i += 1; continue
+			"arcs":   # arcs : every kind of swing, sideways above and outward below, each stopped half way
+				main.leave(); main.show_page(null); var v := Node3D.new(); main.add_child(v); Look.light(v); v.add_child(Fx.block(Vector3(80, 0.1, 80), Color("8d8371"), Vector3(0, -0.05, 0))); var c := Camera3D.new(); v.add_child(c); c.projection = Camera3D.PROJECTION_ORTHOGONAL; c.size = 14.5; c.position = Vector3(0, 20, 13); c.look_at(Vector3(0, 0, 0)); c.make_current()
+				for k in 12: for w in 2:
+					Fx.arc(v, Vector3((k % 6 - 2.5) * 4.2, 0.8, (k / 6) * 7.6 - 4.6 + w * 3.6 + 1.6), 0.0, 2.7, 110.0, [Color("9fc4ff"), Color("ff6a7d"), Color("ff8a3d"), Color("3aa8e8"), Color("8fdcff"), Color("b09a7a"), Color("ffd257"), Color("ffe9b8"), Color("7ac85a"), Color("7a5ad6"), Color("5ad67a"), Color("bfe8ff")][k], 0.5, 1 + w, Color(0.4, 0.7, 1), k)
+				await wait(14); get_viewport().get_texture().get_image().save_png("%s/%02d_arcs.png" % [out, i]); i += 1; v.queue_free(); await wait(1); continue
 			"cup":   # cup:hero:slot:seconds:energy as a part of one bar : the page's bottom with the second bar, and a mighty ultimate
 				Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
 				for b in main.brains: b.stay = true

@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.120.0 (2026-12-31 12:14 UTC): Claws, Fire and Water
+- Melee swings leave twelve different kinds of mark in the air: claws, fire, water, lightning, broken stone, light, wind, leaves, shadow, two blades, ice and plain steel.
+- Every counter has a stance of its own that is held until the blow comes, and the champion's own things circle inside the same orange shell. When it works, they strike out.
+- Leaps differ: Raijin and Cú Chulainn somersault, Quetzalcoatl spins, Uriel dives head first, Hou Yi kicks, Tu'er Shen hops, Hun Batz swings. Teleports and thrown abilities got many new gestures too.
+- Shots break into what the champion's magic is made of when they hit, and the flash no longer covers the target.
+- An ultimate from both bars is drawn as large as it really reaches.
+- Fixed: Light Feather and Closed Fist gave health instead of costing it.
+
 ## v0.119.0 (2026-12-31 11:38 UTC): Horses, Hawks and Second Cups
 - C cancels everything you have under way: charges, breaths, dashes, leaps and ultimates. A cancelled ability is back after 3 seconds. The main attack has no such wait. Fafnir's ultimate now really stops.
 - Every counter does something of its own when it is hit: a leap for a moment, a trade of places, a blow stored for later, energy taken, a stronger next attack and more. No two are alike. When a counter gives you a second move, its key says "Again!".

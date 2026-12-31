@@ -369,7 +369,7 @@ func hear(events: Array) -> void:
 				elif e[3] < 20.0: Fx.thrust(f.hilt, Vector3.ZERO, 0.0, e[2], team_col(f.b.team))
 				else:
 					var blow := Chains.blow(f.b.hero, e[5]) if e[5] >= 0 else "cut"; var c := Fx.vivid(Bursts.tint(f.b.hero)).lerp(Color.WHITE, 0.15)
-					Fx.arc(f.hilt, Vector3.ZERO, 0.0, e[2] + 0.2, e[3], c, 0.34 if e[4] else 0.27, Chains.WAY.get(blow, 1), team_col(f.b.team))
+					Fx.arc(f.hilt, Vector3.ZERO, 0.0, e[2] + 0.2, e[3], c, 0.34 if e[4] else 0.27, Chains.WAY.get(blow, 1), team_col(f.b.team), Chains.EDGE.get(f.b.hero, 0))
 					if blow in ["slam", "chop", "beat_both"]: Fx.ring(self, v3(f.b.pos + f.b.face * e[2] * 0.75, 0.1), 0.8, c)   # it comes down on the floor
 					if e[4] and e[1] == me: shake = maxf(shake, 0.22)
 			"hop": if shots.has(e[1]) and shots[e[1]].visible: Summon.bite(self, "troupe", shots[e[1]].position)

@@ -748,23 +748,37 @@ static func trail(f: Fighter, secs: float, c: Color) -> void:
 	var tw := p.create_tween(); tw.tween_interval(secs); tw.tween_callback(p.set_emitting.bind(false)); tw.tween_interval(0.8); tw.tween_callback(p.queue_free)
 # --- made for the arena ---
 const ARC := "shader_type spatial; render_mode unshaded, cull_disabled, blend_mix, depth_draw_never, depth_test_disabled, fog_disabled;
-uniform vec4 col : source_color = vec4(1.0); uniform vec4 side_col : source_color = vec4(0.0); uniform float t = 0.0; uniform int way = 1;
+uniform vec4 col : source_color = vec4(1.0); uniform vec4 side_col : source_color = vec4(0.0); uniform float t = 0.0; uniform int way = 1; uniform int kind = 0;
+float h1(float n){ return fract(sin(n * 91.7) * 4375.5); }
+float n1(float x){ float i = floor(x); return mix(h1(i), h1(i + 1.0), smoothstep(0.0, 1.0, fract(x))); }
 float soft(float x){ return clamp(x / max(fwidth(x), 0.0001) + 0.5, 0.0, 1.0); }
-void fragment(){ float side = abs(UV.x - 0.5) * 2.0; float head = t * 1.75; float far; float wide; float dim = 1.0;
+void fragment(){ float side = abs(UV.x - 0.5) * 2.0; float head = t * 1.75; float far; float wide; float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side;
  if (way == 2) { float v = UV.y * 0.8 + 0.2 * side * side; float back = min(head, 0.97) - v; float w = 0.42 * (1.0 - side * side); far = back; wide = w; }   // a wave driven outward
- else { float u = way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side; float back = head - u; float k = clamp(back / 0.95, 0.0, 1.0); wide = 0.62 * pow(1.0 - k, 0.75) * smoothstep(0.0, 0.16, back) * smoothstep(0.0, 0.12, way == 3 ? 1.0 : u + 0.03) * step(0.0, back); far = 0.97 - UV.y; }   // a crescent, thick behind the weapon, thin where it began
- float go = 1.0 - smoothstep(0.62, 1.1, t); wide *= mix(0.35, 1.0, go);
- float in_ = soft(far) * soft(wide - far) * step(0.012, wide); float hot = soft(far - wide * 0.1) * soft(wide * 0.42 - far) * in_; float rim = in_ * (1.0 - soft(far - 0.028) * soft(wide - 0.028 - far));
+ else { float back = head - u; float k = clamp(back / 0.95, 0.0, 1.0); wide = 0.62 * pow(1.0 - k, 0.75) * smoothstep(0.0, 0.16, back) * smoothstep(0.0, 0.12, way == 3 ? 1.0 : u + 0.03) * step(0.0, back); far = 0.97 - UV.y; }   // a crescent, thick behind the weapon, thin where it began
+ float go = 1.0 - smoothstep(0.62, 1.1, t); wide *= mix(0.35, 1.0, go); float has = 1.0; float x = way == 2 ? UV.x : u;
+ if (kind == 0) wide *= 0.72;                                                                          // steel: thin and clean
+ else if (kind == 1) { float b = far * 5.2; wide *= 1.25; has = soft(0.3 - abs(fract(b) - 0.5)); }                                  // claws: as many strokes as fingers
+ else if (kind == 2) { float f = abs(fract(x * 9.0 + n1(x * 5.0) * 1.4) - 0.5) * 2.0; wide *= 0.55 + 0.95 * pow(1.0 - f, 1.4) * (0.6 + 0.6 * n1(x * 13.0 + 3.0)); }   // fire: tongues trailing inward
+ else if (kind == 3) { far += 0.05 * sin(x * 30.0 - t * 9.0) - 0.05; wide *= 0.95 + 0.25 * sin(x * 19.0 + 1.0); has = 1.0 - soft(0.035 - length(vec2((fract(x * 8.0) - 0.5) * 0.4, far - wide * 0.72))) ; }   // water: a rolling edge, and bubbles
+ else if (kind == 4) { far += 0.2 * abs(fract(x * 5.5) - 0.5) + 0.09 * abs(fract(x * 13.0) - 0.5) - 0.14; wide *= 0.6; }       // lightning
+ else if (kind == 5) { float i = floor(x * 9.0); wide *= 0.85 + 0.75 * h1(i + 2.0); far -= 0.07 * h1(i + 7.0); }                     // stone: broken blocks
+ else if (kind == 6) { float f = abs(fract(x * 11.0) - 0.5) * 2.0; wide = wide * 0.5 + wide * 1.1 * pow(1.0 - f, 5.0); }       // light: rays off its back
+ else if (kind == 7) { float b = far * 4.0; wide *= 1.2; has = soft(0.16 + 0.1 * sin(x * 7.0 + floor(b) * 2.0) - abs(fract(b) - 0.5)); }     // wind: long thin strokes
+ else if (kind == 8) { wide *= 0.5 + 0.75 * abs(sin(x * 15.7)); }                                                                       // leaves and petals, side by side
+ else if (kind == 9) { wide *= 1.15; has = soft(n1(x * 12.0 + far * 5.0) * 0.6 + n1(far * 14.0 + x * 9.0) * 0.5 - 0.3 - 0.45 * far / max(wide, 0.05) - (1.0 - go) * 0.3); }   // shadow: it frays
+ else if (kind == 10) { wide *= 1.05; has = 1.0 - soft(0.05 - abs(far - wide * 0.52)); }                                            // two blades
+ else if (kind == 11) { float f = fract(x * 8.0); wide *= 0.45 + 1.0 * f * (0.7 + 0.5 * h1(floor(x * 8.0))); }                          // ice: a row of splinters
+ float in_ = soft(far) * soft(wide - far) * step(0.012, wide) * has; float hot = soft(far - wide * 0.1) * soft(wide * 0.42 - far) * in_; float rim = in_ * (1.0 - soft(far - 0.028) * soft(wide - 0.028 - far));
  float lines = in_ * step(0.6, fract(far * 11.0)) * step(wide * 0.5, far);
  float floor_ = way == 2 ? step(UV.y, head) : step(way == 1 ? UV.x : way == -1 ? 1.0 - UV.x : side, head);
  ALBEDO = mix(mix(mix(col.rgb, col.rgb * 0.78, lines), vec3(1.0), hot * 0.9), mix(col.rgb * 0.3, side_col.rgb, side_col.a), rim * mix(0.7, 0.95, side_col.a)); ALPHA = max(in_ * mix(0.86, 1.0, hot) * mix(0.0, 1.0, min(go * 1.6, 1.0)), floor_ * go * 0.13 * smoothstep(0.0, 0.5, UV.y)) * col.a; }"
-static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1, side := Color.TRANSPARENT) -> void:   # the sweep of a blow, seen from above: over whoever it goes through, with its side's colour round it
+static func arc(m: Node3D, at: Vector3, yaw: float, reach: float, cone_: float, c: Color, secs := 0.24, way := 1, side := Color.TRANSPARENT, kind := 0) -> void:   # the sweep of a blow, seen from above: over whoever it goes through, with its side's colour round it
 	if off: return
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 24; var half := deg_to_rad(cone_) * 0.5
 	for i in n: for j in 5: for k in [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]:
 		var a: float = half - half * 2.0 * k[0] / n; var o: float = k[1] / 5.0; var r := lerpf(reach * 0.3, reach, o)
 		st.set_uv(Vector2(float(k[0]) / n, o)); st.add_vertex(Vector3(-sin(a) * r, o * 0.3 - 0.2, -cos(a) * r))
-	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mm.set_shader_parameter("side_col", side); mm.render_priority = 3; mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mi := MeshInstance3D.new(); mi.mesh = st.commit(); var mm := ShaderMaterial.new(); mm.shader = _shader("arc", ARC); mm.set_shader_parameter("col", c); mm.set_shader_parameter("way", way); mm.set_shader_parameter("kind", kind); mm.set_shader_parameter("side_col", side); mm.render_priority = 3; mi.material_override = mm; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.add_child(mi); mi.position = at; mi.rotation.y = yaw
 	mi.create_tween().tween_method(func(t): mm.set_shader_parameter("t", t), 0.0, 1.15, secs); _fade(mi, secs)
 

@@ -42,6 +42,9 @@ const OF := {
 const SHAPE := {"thrust": [0.75, 0.15], "low": [0.75, 0.15], "chop": [0.75, 0.1], "bash": [1.0, -0.2], "kick": [1.4, -0.3], "stab_right": [0.8, 0.1], "stab_left": [0.8, 0.1]}   # how wide, and how much further
 ## Which way the sweep on the floor runs: 1 right to left, -1 left to right, 2 outward, 3 both ways from the middle
 const WAY := {"cut": 1, "back": -1, "thrust": 2, "low": 2, "lunge": 2, "chop": 2, "slam": 2, "rise": 2, "bash": 2, "kick": 1, "spin": 1, "claw_right": 1, "claw_left": -1, "claw_both": 3, "stab_right": 2, "stab_left": 2, "cross": 3, "beat_right": 1, "beat_left": -1, "beat_both": 3, "reap": -1, "lash": 1, "lash_back": -1, "crack": 2, "sting": 2}
+## What a swing leaves in the air: 0 steel, 1 claws, 2 fire, 3 water, 4 lightning, 5 stone, 6 light, 7 wind, 8 leaves, 9 shadow, 10 two blades, 11 ice
+const EDGE := {"raijin": 4, "xochipilli": 8, "wukong": 7, "hades": 9, "poseidon": 3, "polyphemus": 5, "camazotz": 1, "hou_yi": 6, "ne_zha": 2, "set": 5, "horus": 6, "loki": 10, "thor": 4, "heimdall": 6, "eitri": 2, "uriel": 2, "itztlacoliuhqui": 11, "asag": 5, "geb": 8, "dullahan": 9, "fafnir": 1, "xiuhtecuhtli": 2,
+	"itzpapalotl": 1, "lilith": 1, "arthur": 6, "galahad": 6, "mordred": 9, "gawain": 8, "riastrad": 1, "dionysus": 8, "caeneus": 3, "gilgamesh": 10, "enkidu": 5, "bastet": 10}
 const HIT := 0.45                # the part of a clip at which the blow lands
 
 static func fights(hero: String) -> bool: return OF.has(hero) and POSES.has(OF[hero][0])   # a chain of blows, not of throws
