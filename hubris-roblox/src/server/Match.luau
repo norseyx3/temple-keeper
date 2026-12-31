@@ -14,9 +14,10 @@ Match.PICK = 40
 Match.SIDE = 3
 local BOTS = { "Io", "Orpheus", "Dido", "Nestor", "Phaedra", "Talos", "Leda", "Ajax", "Circe", "Pyrrhus", "Selene", "Damon" }
 
+-- A room (o.room, only on private servers) waits until its host starts it. The host picks whether bots fill the empty places; anybody can change sides.
 -- say(player, what, ...) and snap(player, buffer) are how it talks; over(match) is called when everybody has left or it has ended
 function Match.new(o)
-	local m = setmetatable({ people = {}, stage = "pick", clock = Match.PICK, arena = o.arena, practice = o.practice, skill = o.skill or 2, say = o.say, snap = o.snap, profile = o.profile,
+	local m = setmetatable({ people = {}, stage = "pick", clock = Match.PICK, room = o.room, owner = o.owner, bots = true, came = 0, arena = o.arena, practice = o.practice, skill = o.skill or 2, say = o.say, snap = o.snap, profile = o.profile,
 		debt = 0, ticks = 0, news = {}, rng = Random.new(), told = 0 }, Match)
 	return m
 end
@@ -25,14 +26,15 @@ function Match:join(player, hero)
 	local n = { 0, 0 }
 	for _, p in self.people do n[p.team] += 1 end
 	local team = if self.practice or n[1] <= n[2] then 1 else 2
-	local p = { player = player, team = team, hero = nil, locked = false, taps = {}, seq = 0, age = 0, fresh = nil }
+	self.came += 1
+	local p = { player = player, team = team, came = self.came, hero = nil, locked = false, taps = {}, seq = 0, age = 0, fresh = nil }
 	self.people[player] = p
 	if hero and Heroes.DATA[hero] and not self:_taken(hero, team, player) then p.hero = hero end
 	if self.practice then p.hero = p.hero or "hades"; p.locked = true; self:_begin() else self:_tell() end
 	return p
 end
 function Match:count() local n = 0; for _ in self.people do n += 1 end return n end
-function Match:open() return self.stage == "pick" and not self.practice and self.clock > 12 and self:count() < Match.SIDE * 2 end
+function Match:open() return self.stage == "pick" and not self.practice and (self.room or self.clock > 12) and self:count() < Match.SIDE * 2 end
 function Match:_taken(hero, team, but)
 	for q, p in self.people do if q ~= but and p.team == team and p.hero == hero then return true end end
 	return false
@@ -46,21 +48,57 @@ end
 function Match:lock(player)
 	local p = self.people[player]
 	if self.stage ~= "pick" or not p or not p.hero then return end
+	if self.room then p.locked = not p.locked; self:_tell(); return end -- the host starts it; until then you may think again
 	p.locked = true
 	for _, q in self.people do if not q.locked then self:_tell(); return end end
 	self.clock = math.min(self.clock, 1.5)
 	self:_tell()
 end
+function Match:host() -- whose private server it is, or else who has been here longest
+	local first
+	for q, p in self.people do
+		if q.UserId == self.owner then return q end
+		if not first or p.came < self.people[first].came then first = q end
+	end
+	return first
+end
+function Match:able() -- can it start? without bots both sides need somebody
+	local n = { 0, 0 }
+	for _, p in self.people do n[p.team] += 1 end
+	return self.bots or n[1] > 0 and n[2] > 0
+end
+function Match:rule(player, what, x)
+	local p = self.people[player]
+	if not self.room or self.stage ~= "pick" or not p then return end
+	if what == "side" then
+		local n = 0
+		for _, q in self.people do if q.team ~= p.team then n += 1 end end
+		if n >= Match.SIDE then return end
+		p.team, p.locked = 3 - p.team, false
+		if p.hero and self:_taken(p.hero, p.team, player) then p.hero = nil end
+	elseif self:host() ~= player then return
+	elseif what == "bots" then self.bots = not self.bots
+	elseif what == "skill" and (x == 1 or x == 2 or x == 3) then self.skill = x
+	elseif what == "start" and self:able() then self:_begin(); return
+	else return end
+	self:_tell()
+end
 function Match:_tell() -- your own side's choices; the other side stays a secret
+	local host, room = self.room and self:host(), nil
 	for player, p in self.people do
 		local l = {}
+		if self.room then
+			room = { host = host.DisplayName, mine = host == player, bots = self.bots, skill = self.skill, able = self:able(), foes = {} }
+			for q, o in self.people do if o.team ~= p.team then table.insert(room.foes, q.DisplayName) end end
+		end
 		for q, o in self.people do if o.team == p.team then table.insert(l, { name = q.DisplayName, hero = o.hero, locked = o.locked, you = q == player }) end end
-		self.say(player, "pick", { clock = self.clock, side = l, arena = self.arena, people = self:count() })
+		self.say(player, "pick", { clock = self.clock, side = l, arena = self.arena, people = self:count(), room = room })
 	end
 end
 
 function Match:_begin()
 	self.stage = "play"
+	self.short = not self.bots and self:count() < Match.SIDE * 2
 	local sim = Sim.new(self.arena, self.rng:NextInteger(1, 1e9))
 	self.sim, self.brains, self.body, self.cast = sim, {}, {}, {}
 	sim.practice = self.practice
@@ -86,7 +124,7 @@ function Match:_begin()
 			roles[Heroes.part(p.hero)] = true
 			n += 1
 		end
-		local want = if self.practice then (if team == 1 then 1 else 3) else Match.SIDE
+		local want = if self.practice then (if team == 1 then 1 else 3) elseif self.bots then Match.SIDE else 0
 		while n < want do
 			local pool = {}
 			for _, h in Heroes.ORDER do if not used[h] and not roles[Heroes.part(h)] then table.insert(pool, h) end end
@@ -182,6 +220,7 @@ end
 function Match:step(dt) -- called every heartbeat; returns false when it is over and may be forgotten
 	if self:count() == 0 then return false end
 	if self.stage == "pick" then
+		if self.room then return true end
 		self.clock -= dt
 		if self.clock <= 0 then self:_begin() end
 		return true
@@ -248,7 +287,7 @@ function Match:_finish()
 	end
 	for player in self.people do
 		local b = self.body[player]
-		local got, points = self.profile.played(player, self:_line(b, b.team == winner))
+		local got, points = self.profile.played(player, self:_line(b, b.team == winner), self.short) -- a fight with empty places counts, but earns nothing
 		self.say(player, "end", { winner = winner, lines = lines, best = best, laurels = got, points = points, you = b.id })
 	end
 end

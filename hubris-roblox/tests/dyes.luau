@@ -15,7 +15,7 @@ Fake.run(coroutine.create(function()
 			for k, id in { false, "skin." .. h, "skin." .. h } do
 				local f = Figure.new(h, id or nil, Fake.game.Workspace)
 				local parts, frames = {}, {}
-				f:pose(r.CFrame.new((i % 4) * 25 + (k - 1) * 8 - 45, if i > 3 then -2.5 else 9.5, 0) * r.CFrame.Angles(0, if k == 3 then 0.5 else math.pi + 0.3, 0), 0.1, 0, 0, parts, frames)
+				f:pose(r.CFrame.new((i % 4) * 25 + (k - 1) * 8 - 45, 9.5 - 12 * (i // 4), 0) * r.CFrame.Angles(0, if k == 3 then 0.5 else math.pi + 0.3, 0), 0.1, 0, 0, parts, frames)
 				for n, p in parts do p.CFrame = frames[n] end
 			end
 			i += 1
@@ -31,9 +31,9 @@ Fake.run(coroutine.create(function()
 	end end
 	Fake.game:GetService("Lighting").Ambient = r.Color3.new(0.45, 0.45, 0.5)
 	local cam = Fake.game.Workspace.CurrentCamera
-	local near = tonumber(process.args[3]) -- a quarter of the skins, from close by
+	local near = tonumber(process.args[3]) -- an eighth of the skins (0 to 7), from close by
 	cam.FieldOfView = if near then 9.5 else 20
-	cam.CFrame = r.CFrame.new(if near then -24 + (near % 2) * 50 else -0.5, if near then (if near > 1 then 1 else 13.5) else 9, 165)
+	cam.CFrame = r.CFrame.new(if near then -24 + (near % 2) * 50 else -0.5, if near then 11 - 12.2 * (near // 2) else -4, if near then 165 else 300)
 	require("./dump")(Fake).scene(process.args[1])
 end))
 for _ = 1, 600 do Fake.step(1 / 60) end

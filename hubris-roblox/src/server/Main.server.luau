@@ -13,6 +13,8 @@ Players.CharacterAutoLoads = false -- champions are drawn by each player's own s
 
 local remotes = Instance.new("Folder")
 remotes.Name = "Net"
+local ROOM = game.PrivateServerId ~= "" and game.PrivateServerOwnerId ~= 0 -- somebody's private server: matches wait for their host
+remotes:SetAttribute("Room", ROOM)
 local function remote(kind, name) local r = Instance.new(kind); r.Name = name; r.Parent = remotes; return r end
 local Tell, Do = remote("RemoteEvent", "Tell"), remote("RemoteEvent", "Do")
 local Snap, Input = remote("UnreliableRemoteEvent", "Snap"), remote("UnreliableRemoteEvent", "Input")
@@ -44,7 +46,7 @@ function does.play(player, skill)
 	out(player)
 	local m
 	for _, x in matches do if x:open() then m = x; break end end
-	if not m then m = enter(player, { arena = Match.arenaFor(rng), skill = if skill == 1 or skill == 3 then skill else 2 }) end
+	if not m then m = enter(player, { arena = Match.arenaFor(rng), room = ROOM, owner = if ROOM then game.PrivateServerOwnerId else nil, skill = if skill == 1 or skill == 3 then skill else 2 }) end
 	where[player] = m
 	local p = Profile.get(player)
 	m:join(player, p and p.last)
@@ -57,6 +59,7 @@ end
 function does.leave(player) out(player); say(player, "home"); show(player) end
 function does.pick(player, hero) if where[player] and type(hero) == "string" then where[player]:pick(player, hero) end end
 function does.lock(player) if where[player] then where[player]:lock(player) end end
+function does.room(player, what, x) if where[player] then where[player]:rule(player, what, x) end end
 function does.boon(player, i) if where[player] and where[player].stage == "play" then where[player]:boon(player, i) end end
 function does.emote(player, name)
 	local p = Profile.get(player)

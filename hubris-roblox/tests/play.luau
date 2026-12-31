@@ -74,10 +74,12 @@ end
 shot("8practice")
 Fake.keys.D = false
 press("Leave"); tick(60)
-press("Play  3v3"); tick(60)
+local room = process.env.ROOM -- a private server owned by player ROOM
+press(if room then "Join the room" else "Play  3v3"); tick(60)
 press(Heroes.DATA[hero].name); tick(60)
 shot("3pick")
 press("Ready", true); tick(200)
+if room then press("Go to the other side"); tick(20); press("Bots fill"); tick(20); shot("3nobots"); press("No bots"); tick(20); press("Fierce"); tick(20); press("Start the match"); tick(60) end
 local rng = math.random
 local slots = { "MouseButton2", "Space", "Q", "E", "R", "One", "Two", "F" }
 local function input(name, on)

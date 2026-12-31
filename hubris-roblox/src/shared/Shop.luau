@@ -45,6 +45,14 @@ Shop.SKINS = {
 	thor = { "The Goat Driver", { 0.55, 0.95, 0.7 }, "His chariot is drawn by the goats Tanngrisnir and Tanngnjostr." },
 	persephone = { "Dread Queen", { 0.78, 0.42, 1 }, "What the Odyssey calls her, below." },
 	quetzalcoatl = { "Morning Star", { 1, 0.94, 0.72 }, "He burned on the shore, and his heart rose as the morning star." },
+	poseidon = { "Father of Horses", { 0.6, 0.96, 0.9 }, "Poseidon Hippios, who made the first horse and still drives them as waves." },
+	arthur = { "Pendragon", { 1, 0.4, 0.34 }, "Geoffrey of Monmouth gives him a golden helmet carved with a dragon." },
+	loki = { "Borrowed Feathers", { 1, 0.86, 0.55 }, "Freyja's falcon coat. He has promised to bring it back." },
+	bastet = { "First Lioness", { 1, 0.72, 0.32 }, "Before she was a cat she was a lioness, and the Eye of the Sun." },
+	ra = { "Dawn Scarab", { 0.35, 0.92, 0.95 }, "At sunrise he is Khepri, the beetle who rolls the sun up into the sky." },
+	merlin = { "Man of the Woods", { 0.66, 1, 0.46 }, "The older Merlin, who left the court and lived among the deer." },
+	hecate = { "Saffron Robe", { 0.45, 0.95, 0.9 }, "Hymns call her saffron-robed, holder of the keys of the whole world." },
+	arachne = { "Weaver of Colophon", { 1, 0.5, 0.78 }, "Her father dyed wool purple. She wove it better than anyone alive." },
 }
 -- the last field: only to be had on a season's track
 Shop.EMOTES = { { "cheer", "Cheer" }, { "twirl", "Twirl" }, { "bow", "Deep Bow" }, { "sway", "Sway" }, { "nod", "Nod", true }, { "flip", "Somersault", true }, { "float", "Float", true } }

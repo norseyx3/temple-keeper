@@ -53,13 +53,14 @@ function Menus:home()
 	text("HUBRIS", 92, { Font = Ui.TITLE, TextColor3 = Ui.GOLD, Position = UDim2.fromOffset(70, 70), Size = UDim2.fromOffset(640, 104), TextStrokeTransparency = 0.6, Parent = f })
 	text("Gods and heroes, three against three.", 22, { TextColor3 = Ui.DIM, Position = UDim2.fromOffset(76, 176), Size = UDim2.fromOffset(600, 30), Parent = f })
 	local l = make("Frame", { BackgroundTransparency = 1, Position = UDim2.fromOffset(76, 240), Size = UDim2.fromOffset(330, 620), Parent = f }, { Ui.list("y", 10) })
-	Ui.gold(button("Play  3v3", { Size = UDim2.fromOffset(320, 74), TextSize = 30, LayoutOrder = 1, Parent = l }, function(b) b.Text = "Finding a match..."; self.act("play", self.skill) end))
+	local room = game.ReplicatedStorage.Net:GetAttribute("Room")
+	Ui.gold(button(if room then "Join the room" else "Play  3v3", { Size = UDim2.fromOffset(320, 74), TextSize = 30, LayoutOrder = 1, Parent = l }, function(b) b.Text = "Finding a match..."; self.act("play", self.skill) end))
 	local s = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(320, 40), LayoutOrder = 2, Parent = l }, { Ui.list("x", 7) })
 	for i, n in SKILL do
 		local b = button(n, { Size = UDim2.fromOffset(102, 36), TextSize = 16, LayoutOrder = i, Parent = s }, function() self.skill = i; self:home() end)
 		if i == self.skill then b.BackgroundColor3 = Ui.LINE end
 	end
-	text("How hard the bots play. They fill every empty place.", 14, { TextColor3 = Ui.DIM, LayoutOrder = 3, Size = UDim2.fromOffset(320, 20), Parent = l })
+	text(if room then "A private server: its host starts each match." else "How hard the bots play. They fill every empty place.", 14, { TextColor3 = Ui.DIM, LayoutOrder = 3, Size = UDim2.fromOffset(320, 20), Parent = l })
 	button("Practice", { Size = UDim2.fromOffset(320, 54), LayoutOrder = 4, Parent = l }, function() self.act("practice", self.hero) end)
 	button("Champions", { Size = UDim2.fromOffset(320, 54), LayoutOrder = 5, Parent = l }, function() self:heroes() end)
 	button("Shop", { Size = UDim2.fromOffset(320, 54), LayoutOrder = 6, Parent = l }, function() self:shop() end)
@@ -322,7 +323,7 @@ end
 function Menus:pick(s) -- before a match; s: {clock, side, arena, people}
 	local f = self:_new("pick")
 	self.off = -0.2
-	self.ends = os.clock() + s.clock
+	self.ends = if s.room then nil else os.clock() + s.clock
 	local mine, taken = nil, {}
 	for _, x in s.side do if x.you then mine = x elseif x.hero then taken[x.hero] = true end end
 	if mine.hero then self.hero = mine.hero end
@@ -339,11 +340,33 @@ function Menus:pick(s) -- before a match; s: {clock, side, arena, people}
 	local side = panel({ Position = UDim2.fromOffset(24, 500), Size = UDim2.fromOffset(472, 170), Parent = f }, { Ui.pad(14, 10), Ui.list("y", 6) })
 	for i = 1, 3 do
 		local x = s.side[i]
-		text(if x then `{x.name}:  {if x.hero then Heroes.DATA[x.hero].name else "choosing"}{if x.locked then "  ✓" else ""}` else "A bot joins your side", 19, { TextColor3 = if not x then Ui.DIM elseif x.you then Ui.GOLD else Ui.CREAM, LayoutOrder = i, Size = UDim2.new(1, 0, 0, 40), TextYAlignment = Enum.TextYAlignment.Center, Parent = side })
+		text(if x then `{x.name}:  {if x.hero then Heroes.DATA[x.hero].name else "choosing"}{if x.locked then "  ✓" else ""}` elseif s.room and not s.room.bots then "Empty" else "A bot joins your side", 19, { TextColor3 = if not x then Ui.DIM elseif x.you then Ui.GOLD else Ui.CREAM, LayoutOrder = i, Size = UDim2.new(1, 0, 0, 40), TextYAlignment = Enum.TextYAlignment.Center, Parent = side })
 	end
-	local go = button(if mine.locked then "Ready. Waiting for the others" else "Ready", { Position = UDim2.fromOffset(24, 684), Size = UDim2.fromOffset(472, 66), TextSize = 26, Parent = f }, function() self.act("lock") end)
+	local go = button(if mine.locked then (if s.room then "Ready. Press to choose again" else "Ready. Waiting for the others") else "Ready", { Position = UDim2.fromOffset(24, 684), Size = UDim2.fromOffset(472, 66), TextSize = 26, Parent = f }, function() self.act("lock") end)
 	if mine.hero and not mine.locked then Ui.gold(go) end
 	button("Leave", { Position = UDim2.fromOffset(24, 762), Size = UDim2.fromOffset(140, 42), TextSize = 16, Parent = f }, function() self.act("leave") end)
+	if s.room then
+		local r = s.room
+		local p = panel({ Position = UDim2.fromOffset(512, 500), Size = UDim2.fromOffset(330, 304), Parent = f }, { Ui.pad(14, 10), Ui.list("y", 6) })
+		text("The other side", 17, { TextColor3 = Ui.DIM, LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 22), Parent = p })
+		for i = 1, 3 do
+			local n = r.foes[i]
+			text(n or (if r.bots then "A bot" else "Empty"), 17, { TextColor3 = if n then Ui.CREAM else Ui.DIM, LayoutOrder = 1 + i, Size = UDim2.new(1, 0, 0, 22), Parent = p })
+		end
+		if #r.foes < 3 then button("Go to the other side", { LayoutOrder = 5, Size = UDim2.new(1, 0, 0, 36), TextSize = 16, Parent = p }, function() self.act("room", "side") end) end
+		if r.mine then
+			button(if r.bots then "Bots fill empty places" else "No bots. Earns laurels only with six", { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 36), TextSize = 15, Parent = p }, function() self.act("room", "bots") end)
+			if r.bots then
+				local row = make("Frame", { BackgroundTransparency = 1, LayoutOrder = 7, Size = UDim2.new(1, 0, 0, 32), Parent = p }, { Ui.list("x", 7) })
+				for i, n in SKILL do
+					local b = button(n, { Size = UDim2.new(1 / 3, -5, 1, 0), TextSize = 15, LayoutOrder = i, Parent = row }, function() self.act("room", "skill", i) end)
+					if i == r.skill then b.BackgroundColor3 = Ui.LINE end
+				end
+			end
+			local b = button(if r.able then "Start the match" else "Both sides need somebody", { LayoutOrder = 8, Size = UDim2.new(1, 0, 0, 48), TextSize = 19, Parent = p }, function() self.act("room", "start") end)
+			if r.able then Ui.gold(b) end
+		else text(`Waiting for {r.host} to start`, 17, { TextColor3 = Ui.GOLD, LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 26), Parent = p }) end
+	end
 	if mine.hero then
 		local d = Heroes.DATA[mine.hero]
 		local kit = panel({ AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 24), Size = UDim2.new(0, 440, 1, -48), Parent = f })
@@ -388,5 +411,5 @@ function Menus:result(r, cast)
 	button("Front page", { Position = UDim2.fromOffset(336, 496), Size = UDim2.fromOffset(200, 64), Parent = f }, function() self.act("leave") end)
 	Sounds.ui(if won then "won" else "soul")
 end
-function Menus:frame() if self.page == "pick" and self.left then self.left.Text = tostring(math.max(0, math.ceil(self.ends - os.clock()))) end end
+function Menus:frame() if self.page == "pick" and self.left and self.ends then self.left.Text = tostring(math.max(0, math.ceil(self.ends - os.clock()))) end end
 return Menus

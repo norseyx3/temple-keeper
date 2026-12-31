@@ -1,6 +1,7 @@
 --!nocheck
 -- A pretend Roblox, good enough to run the whole game without Studio: real instance classes and property names (from lune's reflection data),
 -- pretend services, remotes, mouse and clock. It finds crashes and wrong names; it can't tell how anything feels.
+local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -180,7 +181,7 @@ function Random.new(seed)
 	return r
 end
 
-local world = setmetatable({ JobId = "", GetService = function(_, n) return game:GetService(n) end, BindToClose = function(_, f) Fake.close = f end }, { __index = function(_, k) return game:GetService(k) end })
+local world = setmetatable({ JobId = "", PrivateServerId = if process.env.ROOM then "x" else "", PrivateServerOwnerId = tonumber(process.env.ROOM) or 0, GetService = function(_, n) return game:GetService(n) end, BindToClose = function(_, f) Fake.close = f end }, { __index = function(_, k) return game:GetService(k) end })
 
 -- ---------------------------------------------------------------- scripts
 local sources = {}
