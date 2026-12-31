@@ -65,6 +65,8 @@ static func go(m: Node3D, at: Vector3, hero: String, w: int, rad: float, few := 
 				wait = (i % 3) * 0.05; secs = 0.66; go_ = func(k: float): p.position = at + out * lerpf(0.75, rad * (0.5 + 0.2 * (i % 3)), k) + Vector3.UP * (0.3 + sin(minf(k * 1.15, 1.0) * PI) * 1.7); p.rotation = Vector3(k * 4.0, yaw + k * 3.0, 0); p.scale = Vector3.ONE * 0.68 * gone.call(k) * smoothstep(-0.1, 0.4, k)
 			"pull":      # all of it drawn in at once
 				secs = 0.4; e = Tween.EASE_IN; go_ = func(k: float): var b := a + k * 1.4; p.position = at + Vector3(cos(b), 0, sin(b)) * rad * (1.0 - 0.85 * k) + Vector3.UP * 0.6; p.rotation = Vector3(0, -b, 0); p.scale = Vector3.ONE * minf(1.0, (1.0 - k) * 5.0) * size * 1.1
+		if o[0] == "cloud":
+			var whole := go_; go_ = func(k: float): whole.call(k); p.rotation.x *= 0.1; p.rotation.z *= 0.1
 		var t := p.create_tween(); if wait > 0.0: t.tween_interval(wait)
 		t.tween_callback(p.show); t.tween_method(go_, 0.0, 1.0, secs).set_trans(Tween.TRANS_QUAD if how in ["cut", "shove", "hush", "pull", "wind"] else Tween.TRANS_LINEAR).set_ease(e); t.tween_callback(p.queue_free)
 
@@ -80,8 +82,8 @@ const STUFF := {"enkidu.e": ["rock", Color("c4744c"), Color("f0c090")], "asushun
 	"medusa.q": ["", Color("9af03a"), Color("f4ffb0")], "medusa.ex1": ["", Color("9af03a"), Color("f4ffb0")], "dullahan.q": ["", Color("7dff5a"), Color("eaffc0")], "poseidon.e": ["drop", Color("3aa8e8"), Color("e6faff")], "set.q": ["cloud", Color("cfa050"), Color("e8c888")]}
 ## What a dash or a leap kicks up behind it, where that isn't what the champion is usually made of.
 const RUNS := {"charon": ["drop", Color("4f9fb0"), Color("c8f0f0")], "siren": ["drop", Color("3ad0d8"), Color("d6ffff")], "sequana": ["drop", Color("5ac8e8"), Color("e6faff")], "skadi": ["flake", Color("ffffff"), Color("a8d8ff")], "khione": ["flake", Color("ffffff"), Color("a8d8ff")],
-	"achilles": ["cloud", Color("d8c49a"), Color("f0e2c0")], "patroclus": ["cloud", Color("cbb892"), Color("ece0c4")], "set": ["cloud", Color("d98a4a"), Color("f0c080")], "ra": ["flame", Color("ffb52d"), Color("fff2b0")], "heimdall": ["star", Color("ff5d5d"), Color("ffffff")],
-	"barbatos": ["leaf", Color("5a9a44"), Color("c8a050")], "eitri": ["flame", Color("ff8a3d"), Color("ffe08a")], "ek_chuah": ["cloud", Color("a87a50"), Color("d8b890")], "hephaestus": ["cloud", Color("e8e4e0"), Color("ffffff")], "caer_ibormeith": ["feather", Color("ffffff"), Color("cfe2f5")]}
+	"achilles": ["feather", Color("e8402f"), Color("ffd9a0")], "patroclus": ["leaf", Color("7fc05a"), Color("fff4e0")], "set": ["cloud", Color("d98a4a"), Color("f0c080")], "ra": ["flame", Color("ffb52d"), Color("fff2b0")], "heimdall": ["star", Color("ff5d5d"), Color("ffffff")],
+	"barbatos": ["leaf", Color("5a9a44"), Color("c8a050")], "eitri": ["flame", Color("ff8a3d"), Color("ffe08a")], "ek_chuah": ["coin", Color("8a5a35"), Color("ffd257")], "hephaestus": ["cloud", Color("e8e4e0"), Color("ffffff")], "caer_ibormeith": ["feather", Color("ffffff"), Color("cfe2f5")]}
 static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it falls behind them for as long as they fly along
 	if Fx.off: return
 	var o := _own(hero)
@@ -91,8 +93,8 @@ static func run(m: Node3D, f: Node3D, hero: String, secs: float) -> void:   # it
 			if not f.visible: was[0] = f.position; return
 			if f.position.distance_to(was[0]) < 0.3 + 0.12 * big: return   # by the way gone, not by the clock: a slow leap leaves as open a trail as a quick dash
 			var way: Vector3 = (f.position - was[0]).normalized(); was[0] = f.position; var c: Color = Color.from_hsv(fmod(i * 0.17, 1.0), 0.65, 1.0) if hero == "heimdall" else o[1]
-			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1)
-			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin, atan2(-way.x, -way.z), k * 2.0); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
+			var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); var from := f.position + Vector3(way.z, 0, -way.x) * (0.34 * (i % 3 - 1)) + Vector3.UP * (0.25 + 0.35 * fmod(i * 0.62, 1.0)); var spin := float(i % 2 * 2 - 1); var tum := 0.12 if o[0] == "cloud" else 1.0   # a cloud does not tumble like a stone
+			var q := p.create_tween(); q.tween_method(func(k: float): p.position = from - way * 0.5 * k + Vector3.UP * (0.7 * sin(k * PI) - 0.25 * k); p.rotation = Vector3(k * 3.0 * spin * tum, atan2(-way.x, -way.z), k * 2.0 * tum); p.scale = Vector3.ONE * big * (1.0 - 0.9 * k * k * k), 0.0, 1.0, 0.55); q.tween_callback(p.queue_free))
 		t.tween_interval(0.035)
 static func prow(_m: Node3D, f: Fighter, hero: String, _way: Vector3, secs: float) -> void:   # the air a charge pushes ahead of it: it stands before them, and peels away to both sides
 	if Fx.off: return
@@ -105,13 +107,13 @@ static func maker(look: String) -> String:   # who throws things that look like 
 	if whose.is_empty(): for h in Heroes.every(): for s in Body.SLOTS: for a in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("spit", {})]: if a.has("look") and not whose.has(a.look): whose[a.look] = h
 	return whose.get(look, "")
 const SHAPE := {"flame": 0, "sun": 0, "bolt": 1, "drop": 2, "shard": 3, "needle": 3, "petal": 4, "leaf": 4, "feather": 4, "ribbon": 4, "note": 4, "heart": 4, "sprout": 4, "rock": 5, "bone": 5, "coin": 5, "cloud": 6, "star": 7, "flake": 7, "ankh": 7}
-static func stuff(look: String) -> int: return 3 if maker(look) in ["barbatos", "atalanta"] else SHAPE.get(_own(maker(look))[0], 0)   # how a shot's tail and its flashes are shaped
+static func stuff(look: String) -> int: return 3 if maker(look) in ["barbatos", "atalanta", "achilles", "patroclus"] else SHAPE.get(_own(maker(look))[0], 0)   # how a shot's tail and its flashes are shaped
 static func chips(m: Node3D, at: Vector3, way: Vector3, look: String, c: Color) -> void:   # what a shot was made of comes off whoever it hit, on past them and to the sides
 	if Fx.off: return
-	var o := _own(maker(look)); var size := 0.85 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone", "sun"] else 1.2
+	var o := _own(maker(look)); var tum := 0.12 if o[0] == "cloud" else 1.0; var size := 0.85 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone", "sun"] else 1.2
 	for i in 5:
 		var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); p.position = at; var out := way.rotated(Vector3.UP, (i - 2) * 0.52) * (1.5 if i % 2 else 2.1); var up := 0.55 + 0.35 * (i % 3); var one := i % 2 * 2 - 1
-		var t := p.create_tween(); t.tween_method(func(k: float): p.position = at + out * (1.0 - (1.0 - k) * (1.0 - k)) + Vector3.UP * (up * sin(k * PI) - 0.7 * k * k); p.rotation = Vector3(k * 5.0 * one, atan2(-out.x, -out.z), k * 3.0); p.scale = Vector3.ONE * size * (1.0 - k * k * k), 0.0, 1.0, 0.38 + 0.05 * (i % 3)); t.tween_callback(p.queue_free)
+		var t := p.create_tween(); t.tween_method(func(k: float): p.position = at + out * (1.0 - (1.0 - k) * (1.0 - k)) + Vector3.UP * (up * sin(k * PI) - 0.7 * k * k); p.rotation = Vector3(k * 5.0 * one * tum, atan2(-out.x, -out.z), k * 3.0 * tum); p.scale = Vector3.ONE * size * (1.0 - k * k * k), 0.0, 1.0, 0.38 + 0.05 * (i % 3)); t.tween_callback(p.queue_free)
 static func _own(hero: String) -> Array:
 	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
 	return o

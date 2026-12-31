@@ -1,5 +1,11 @@
 # Hubris changelog
 
+## v0.124.0 (2026-12-31 13:50 UTC): Fair Weather
+- Balance, about 5% each, after 590 matches between bots. A little weaker: Cú Chulainn, Bastet, Zephyrus, Hermaphroditus, Zurvan, Gilgamesh, Dionysus. A little stronger: Caer, Merlin, Arthur, Uriel, Freya, Ek Chuah, Quetzalcoatl, Lilith.
+- Merlin's Falling Star lands a little sooner.
+- Leaps and dashes: Achilles leaves red feathers from the helmet, Patroclus leaves olive leaves and Ek Chuah leaves cacao, where all three left the same brown dust.
+- Clouds drift apart and no longer tumble like stones.
+
 ## v0.123.0 (2026-12-31 13:26 UTC): Steady Hands
 - Quick abilities move smoothly. Before, the arm jumped from drawn back to thrown in a single picture when an ability was let go fast.
 - Main attacks of melee champions have a slightly longer visible swing. Damage lands at the same moment as before.
