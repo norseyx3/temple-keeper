@@ -91,7 +91,7 @@ func lit(p: Vector2, r := 0.0) -> bool: return me < 0 or sim.lit(sim.bodies[me],
 func _look(dt: float) -> void:   # who is in sight
 	for f in men:
 		var b := f.b; seen[b.id] = 0.12 if me < 0 or not b.hid and sim.shown(sim.bodies[me], b) else seen.get(b.id, 0.0) - dt
-		var on := sees(b); f.visible = on
+		var on := sees(b); f.visible = on and not (f.foe and b.has("hide"))   # not even the ring at their feet
 		if on or sim.state != Sim.FIGHT: life[b.id] = b.hp / b.max_hp
 	if fog: fog.look(sim, sim.eyes(sim.bodies[me]), men)
 	arena.part(cam, men.filter(func(f): return f.visible and f.b.alive and (me < 0 or f.b.id == me or f.foe)), lit if me >= 0 else Callable(), dt)
@@ -339,7 +339,7 @@ func hear(events: Array) -> void:
 			"cancel":
 				var f := men[e[1]]; f.model.quit(); Guise.drop(f); if breaths.has(e[1]) and is_instance_valid(breaths[e[1]]): breaths[e[1]].left = 0.0
 				if e[2] == "f": for n in get_children(): if n is Spectacle and n.man == f: n.wind_down()
-				if e[3] in ["dash", "leap"] and sees(f.b): Fx.burst(self, v3(f.b.pos, 0.1), Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
+				if e[3] in ["dash", "leap"] and f.visible: Fx.burst(self, v3(f.b.pos, 0.1), Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
 				if hud and e[1] == me: Sfx.ui("tick", -4, 0.7); hud.number(e[1], 0.0, "cancel", e[1])
 			"riposte":   # the counter worked: whose it was can be seen
 				var f := men[e[1]]; f.model.quit(); if f.b.alive: f.model.blow(0, 0.1)   # the wait is over: they strike out
@@ -360,7 +360,7 @@ func hear(events: Array) -> void:
 				if a.has("riposte") and a.kind == "self" and how == 0 and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
 				Guise.wear(self, men[e[1]], "%s.%s" % [b.hero, e[2]] if e[2] != "m2" or how == 1 or a.kind != "self" else "")
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
-				if a.kind == "dash" and sees(b): Bursts.prow(self, men[e[1]], b.hero, v3(b.face).normalized(), clampf(a.get("range", 4.0) / a.get("speed", 16.0), 0.16, 0.4))
+				if a.kind == "dash" and men[e[1]].visible: Bursts.prow(self, men[e[1]], b.hero, v3(b.face).normalized(), clampf(a.get("range", 4.0) / a.get("speed", 16.0), 0.16, 0.4))
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
 			"swing":
 				var f := men[e[1]]; var y := Fighter.yaw_of(f.b.face); var at := v3(f.b.pos, 0.85)

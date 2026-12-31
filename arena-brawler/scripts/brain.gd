@@ -175,6 +175,9 @@ func _act() -> void:
 	for o in spotted: if o.pos.distance_to(b.pos) < 3.0: close += 1
 	var order := ["f", "ex1", "ex2", "r", "e", "m2", "q", "space"]
 	if skill == 0: order.shuffle()
+	else:   # whichever of the three comes first gets the energy, so it is not always the same one
+		var k := sim.rng.randi() % 3
+		for i in k: order.insert(3, order.pop_at(1))
 	for s: String in order:
 		if not sim.can(b, s): continue
 		var a: Dictionary = b.abil[s]
@@ -195,7 +198,7 @@ func _act() -> void:
 			"engage_self":
 				if target and d > 3.0 and d < 8.0: _press(s); return
 			"near":
-				if d < a.get("rad", a.get("reach", 3.0)) * 0.8 and safe: _press(s); return
+				if d < (a.range * 0.5 if a.kind == "shot" else a.get("rad", a.get("reach", 3.0)) * 0.8) and safe: _press(s); return   # shots thrown all round have a thickness, not a width
 			"close":
 				if d < a.range + 0.8 and seen and safe: _press(s, target.pos); return
 			"engage":
@@ -240,8 +243,9 @@ func _act() -> void:
 			"rescue":
 				for f in sim.friends(b): if f != b and f.hp < f.max_hp * 0.45 and f.pos.distance_to(b.pos) < a.range and f.pos.distance_to(b.pos) > 4.0 and close == 0: _press(s, f.pos); return
 			"mend_all":
-				var need := 0.0; var at := Vector2.ZERO; var n := 0
-				for f in sim.friends(b): if f.pos.distance_to(b.pos) < a.get("range", a.get("rad", 6.0)): need += (f.max_hp - f.hp if a.get("full", false) else f.cap - f.hp); at += f.pos; n += 1
+				var need := 0.0; var at := Vector2.ZERO; var n := 0; var wide: float = maxf(a.get("range", 0.0), a.get("rad", 6.0))   # what lies round oneself has no range of its own
+				if s == "f" and a.get("dmg", 0.0) > 0.0: for o in spotted: if o.pos.distance_to(b.pos) < a.rad: need += 35.0   # it hurts them too
+				for f in sim.friends(b): if f.pos.distance_to(b.pos) < wide: need += (f.max_hp - f.hp if a.get("full", false) else f.cap - f.hp); at += f.pos; n += 1
 				if need > (110.0 if s == "f" else 26.0) or s == "f" and b.hp < 60.0: _press(s, at / n if n else b.pos); return
 	# --- the main attack
 	var m: Dictionary = b.abil.m1

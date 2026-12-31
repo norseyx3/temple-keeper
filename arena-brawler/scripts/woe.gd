@@ -2,7 +2,7 @@ class_name Woe
 extends Node3D
 ## What is wrong with a champion, to be seen on them and not only read: stars round a stunned head, hearts round a charmed one, a sleeper's breath,
 ## the shakes of somebody afraid, a bar across a silenced mouth, and round the feet whatever it is that holds them.
-const HEAD := ["stun", "sleep", "charm", "lure", "fear", "silence"]   # one at a time, the worst first
+const HEAD := ["stun", "sleep", "charm", "lure", "fear", "silence", "blind", "wither", "brittle", "pact"]   # one at a time, the worst first
 const GOLD := Color(1.0, 0.85, 0.25)
 ## who holds them by the feet -> with what; anybody else does it with vines
 const HOLDS := {"hermaphroditus": "water", "tiresias": "scale", "riastrad": "bronze", "guinevere": "bronze", "mordred": "stone", "arachne": "silk", "hephaestus": "bronze", "khione": "ice", "morana": "ice", "skadi": "ice", "itztlacoliuhqui": "ice", "geb": "bone", "asag": "stone", "poseidon": "water", "siren": "water", "tiamat": "water", "sequana": "water", "pythia": "scale", "medusa": "stone", "ah_puch": "bone", "hades": "bone"}
@@ -30,6 +30,17 @@ static func _sign(n: String) -> Node3D:
 		"silence":   # a mouth, shut: a ring with a bar through it
 			var h := Node3D.new(); h.rotation.x = PI / 2 - 0.5; o.add_child(h); h.add_child(Fx.hoop(0.36, 0.1, Color(0.95, 0.35, 0.35))); var b := Fx.block(Vector3(0.72, 0.1, 0.12), Color(0.95, 0.35, 0.35), Vector3.ZERO, true); b.rotation.y = 0.785; h.add_child(b)
 			for i in 3: h.add_child(Fx.ball(Vector3.ONE * 0.13, Color(1, 1, 1), Vector3((i - 1) * 0.19, 0, 0)))
+		"blind":   # an eye, bandaged
+			var h := Node3D.new(); h.rotation.x = PI / 2 - 0.5; o.add_child(h); h.add_child(Fx.cut("leaf", Vector3(0.5, 0.1, 1.0), Color(0.93, 0.94, 1.0))); h.get_child(0).rotation.y = PI / 2; h.add_child(Fx.ball(Vector3(0.44, 0.2, 0.44), Color(0.2, 0.24, 0.5)))
+			var b := Fx.block(Vector3(1.15, 0.12, 0.11), Color(0.95, 0.35, 0.35), Vector3(0, 0.16, 0), true); b.rotation.y = 0.785; h.add_child(b)
+		"wither":   # a heart gone grey, struck through: nothing mends them
+			var h := Node3D.new(); h.rotation.x = PI / 2 - 0.5; o.add_child(h); var w := Gifts.piece("heart", Color(0.5, 0.62, 0.42), Color(0.75, 0.84, 0.62)); w.scale = Vector3.ONE * 1.9; w.rotation.y = PI; h.add_child(w)
+			var b := Fx.block(Vector3(1.0, 0.12, 0.11), Color(0.95, 0.35, 0.35), Vector3(0, 0.16, 0), true); b.rotation.y = 0.785; h.add_child(b)
+		"brittle": for i in 4: o.add_child(Gifts.piece("shard", Color(1.0, 0.5, 0.15), Color(1, 0.86, 0.45)))   # red-hot and ready to crack
+		"pact":   # a contract with a seal on it
+			var h := Node3D.new(); h.rotation.x = PI / 2 - 0.5; o.add_child(h); h.add_child(Fx.block(Vector3(0.6, 0.06, 0.74), Color(0.96, 0.9, 0.74), Vector3.ZERO, true))
+			for i in 3: h.add_child(Fx.block(Vector3(0.4, 0.08, 0.05), Color(0.35, 0.24, 0.24), Vector3(0, 0.02, -0.24 + 0.14 * i), true))
+			h.add_child(Fx.ball(Vector3(0.24, 0.16, 0.24), Color(0.92, 0.16, 0.2), Vector3(0.16, 0.04, 0.24)))
 	return _quiet(o)
 static func _bond(what: String) -> Node3D:   # made for a champion one step across; stretched to fit
 	var o := Node3D.new(); var c: Color = TONES[what]
@@ -64,7 +75,7 @@ func tick(f: Fighter, dt: float) -> void:
 		var by: int = b.st.ghost.by; husk = "husk_" + (f.view.sim.bodies[by].hero if by >= 0 and by < f.view.sim.bodies.size() else b.hero); _get_sign(husk, _husk.bind(husk.trim_prefix("husk_")))
 	if top: _get_sign(top, _sign.bind(top))
 	if bond: _get_sign(bond, _bond.bind(bond.trim_prefix("bond_")))
-	lift = lerpf(lift, 0.0 if top == "" else 0.95 if top in ["fear", "silence", "sleep"] else 0.75, minf(1.0, dt * 10.0))
+	lift = lerpf(lift, 0.0 if top == "" else 0.95 if top in ["fear", "silence", "sleep", "blind", "wither", "pact"] else 0.75, minf(1.0, dt * 10.0))
 	for n: String in made:
 		var on := n == top or n == bond or n == husk; var o: Node3D = made[n]; k[n] = move_toward(k[n], 1.0 if on else 0.0, dt * (8.0 if on else 6.0)); o.visible = k[n] > 0.01
 		if not o.visible: continue
@@ -78,10 +89,11 @@ func tick(f: Fighter, dt: float) -> void:
 				var h: Node3D = o.get_child(i); var a := t * (5.0 + 0.5 * (i % 3)) + TAU * i * 0.382; var up := fmod(i * 0.29 + t * 0.35, 1.0); var r := (b.r + 0.5) * (0.75 + 0.35 * sin(up * PI)) * (2.0 - minf(k[n], 1.0))
 				h.position = Vector3(cos(a) * r, 0.15 + up * tall * 1.05, sin(a) * r); h.rotation = Vector3(0.6, -a, t * 3.0 + i); h.scale = Vector3.ONE * maxf(0.01, k[n]) * (0.55 + 0.55 * sin(up * PI))
 			continue
-		o.position.y = _crown(f) + (0.28 if n in ["fear", "silence"] else 0.0); o.scale = Vector3.ONE * maxf(much, 0.01) * 0.85
+		o.position.y = _crown(f) + (0.28 if n in ["fear", "silence", "blind", "wither", "pact"] else 0.0); o.scale = Vector3.ONE * maxf(much, 0.01) * 0.85
 		for i in o.get_child_count():
 			var h: Node3D = o.get_child(i); var a := t * 3.2 + TAU * i / o.get_child_count()
 			match n:
+				"brittle": h.position = Vector3(cos(a) * 0.55, 0.05 * sin(t * 9.0 + i), sin(a) * 0.55); h.rotation = Vector3(-PI / 2, -a, 0); h.scale = Vector3.ONE * (0.8 + 0.12 * sin(t * 11.0 + i * 2.0))
 				"stun", "charm", "lure":
 					h.position = Vector3(cos(a) * 0.62, 0.1 * sin(a * 2.0 + t) + (0.12 * sin(t * 5.0 + i) if n != "stun" else 0.0), sin(a) * 0.62); h.rotation = Vector3(-0.7 if n == "charm" else 0.7, (PI if n == "charm" else 0.0) + 0.2 * sin(t * 4.0 + i), 0) if n != "stun" else Vector3(0.6, t * 3.0, 0)
 				"sleep": var q := fmod(t * 0.45 + i / 3.0, 1.0); h.position = Vector3(0.25 + 0.55 * q, 1.1 * q, -0.1); h.rotation = Vector3(-0.6, 0, 0.2 * sin(t * 2.0 + i)); h.scale = Vector3.ONE * (0.55 + 0.75 * q) * minf(1.0, (1.0 - q) * 5.0) * minf(1.0, q * 6.0 + 0.02)

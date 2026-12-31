@@ -28,7 +28,7 @@ var deny := {}                   # slot -> flash when it can't be used
 var ready_t := {}                # slot -> glow when it comes back
 var hint := ""
 var last_say := ""
-const NAMES := {"watch": "Watchful", "prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "lift": "In the air", "brittle": "Brittle", "pact": "Signed", "blind": "Blindfolded", "reborn": "Will get up again", "glide": "Gliding", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "slow": "Slowed", "wither": "Withered", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "steady": "Unstoppable", "hide": "Hidden", "block": "Blocking", "hunt": "Swift hands"}
+const NAMES := {"prophecy": "Can't fall", "styx": "Mind the heel", "stun": "Stunned", "lift": "In the air", "sleep": "Asleep", "charm": "Charmed", "lure": "Lured", "fear": "Fleeing", "root": "Rooted", "silence": "Silenced", "blind": "Blinded", "counter": "Countering", "aegis": "Throwing back", "ghost": "Untouchable", "block": "Blocking", "steady": "Unstoppable", "reborn": "Will get up again", "hide": "Hidden", "wither": "Can't heal", "brittle": "Brittle", "ink": "Exposed", "pact": "Marked", "slow": "Slowed", "glide": "Gliding", "hunt": "Rapid shots", "watch": "Watchful"}   # the worst first: only one word fits over a head
 
 var ink: CanvasItem = self      # what is being drawn on: the ability bar has a sheet of its own, so that it can fade as one
 var bar_: Control; var veil := 1.0
@@ -158,7 +158,7 @@ func _spread() -> void:                # names and health never lie on top of on
 
 func _pointed(id: int) -> bool: return marks.any(func(x): return x.foe == id)
 func _state(b: Body) -> String:   # the one word over a head
-	for n in NAMES: if b.has(n) and (n != "slow" or b.id == me): return n
+	for n in NAMES: if b.has(n) and (not n in ["slow", "watch"] or b.id == me): return n
 	return ""
 func _over(f: Fighter) -> void:
 	var b := f.b

@@ -34,6 +34,7 @@ func setup(s: Sim, who: int) -> void:
 	_stone(ArenaView.drum(6.9, 0.5), Color(0.5, 0.46, 0.62), Vector3(0, -0.5, 0)); world.add_child(Fx.hoop(6.35, 0.1, Look.GOLD, Vector3(0, 0.0, 0), false)); world.add_child(Fx.hoop(5.95, 0.05, Look.GOLD, Vector3(0, 0.0, 0), false))
 	for i in 4: var x := -5.6 + i * 3.73; _pillar(Vector3(x, 0, -3.4))
 	_hall()
+	var tall := 0.0
 	for i in best.size():
 		var b: Body = best[i]; var st: Array = STEPS[i]; var c := colour(b)
 		_stone(ArenaView.drum(st[2], st[1]), Color(0.86, 0.8, 0.78) if i == 0 else Color(0.7, 0.68, 0.8), Vector3(st[0], 0, 0))
@@ -41,7 +42,8 @@ func setup(s: Sim, who: int) -> void:
 		var n := Label3D.new(); n.text = ["I", "II", "III"][i]; n.font = Look.title_font; n.font_size = 96; n.pixel_size = [0.0085, 0.0062, 0.0046][i]; n.modulate = Color(0.25, 0.2, 0.16); n.outline_size = 0; world.add_child(n); n.position = Vector3(st[0], st[1] * (0.66 if i == 0 else 0.5) + 0.02, st[2] * 0.97)
 		var twin := Sim.new("olympus", 1).add(b.hero, 0); var f := Fighter.new(); world.add_child(f); f.setup(twin, world, c, true, true); f.marks.visible = false; f.position = Vector3(st[0], st[1] + 0.03, 0); f.visible = false
 		f.cmd.yaw = PI + [0.0, -0.22, 0.22][i]; f.model.rotation.y = f.cmd.yaw; f.model.feet = f.cmd.yaw; if i == 0: f.scale = Vector3.ONE * 1.12
-		men.append(f); tags.append(_tag(b, i))
+		men.append(f); tags.append(_tag(b, i)); tall = maxf(tall, st[1] + f._crown() * f.scale.y)
+	var off := clampf((tall - 1.8) / 3.33, 1.0, 1.4); cam.look_at_from_position(Vector3(0, 1.8 + 2.5 * off, 13.9 * off), Vector3(0, 1.8, 0))   # far enough away that no hat stands in front of the word above them
 	resized.connect(_seat)
 
 ## Behind them: the evening sky with light going round behind the best one, and the stands, dark enough that nobody competes with the winners.

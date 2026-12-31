@@ -1,5 +1,14 @@
 # Hubris changelog
 
+## v0.125.0 (2026-12-31 14:30 UTC): Nothing Gives Them Away
+- Fixed: an enemy who turned invisible still showed the red ring at their feet, and walls near them went see-through. Now nothing gives them away.
+- Fixed: bots never used the ultimates of Khione, Guinevere, Lakapati, Tiresias, Ganymede and Asushunamir, and hardly those of Baba Yaga and Sequana. They also skipped several smaller abilities, such as Geb's right click, Arthur's Round Table and Hades' R. They use all of them now.
+- Blinded, Can't heal, Brittle and Marked have a sign over the champion's head, like Stunned and Charmed already had.
+- Words over a champion's head match the ability texts: Marked (was Signed), Blinded (was Blindfolded), Can't heal (was Withered), Exposed (new, takes 25% more damage). When several apply, the worst one shows.
+- 16 ability descriptions now mention something they left out, such as the stun in Raijin's counter and the bleeding from Mordred's, Bastet's and the changed Cú Chulainn's 1.
+- Balance after some 580 matches between bots. A little stronger: Gawain, Ah Puch, Heimdall, Sequana, Pythia, Eitri. A little weaker: Zurvan, Atalanta.
+- A tall MVP's hat no longer covers the word Victory.
+
 ## v0.124.0 (2026-12-31 13:50 UTC): Fair Weather
 - Balance, about 5% each, after 590 matches between bots. A little weaker: Cú Chulainn, Bastet, Zephyrus, Hermaphroditus, Zurvan, Gilgamesh, Dionysus. A little stronger: Caer, Merlin, Arthur, Uriel, Freya, Ek Chuah, Quetzalcoatl, Lilith.
 - Merlin's Falling Star lands a little sooner.
