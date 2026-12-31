@@ -342,7 +342,8 @@ func hear(events: Array) -> void:
 				if e[3] in ["dash", "leap"] and sees(f.b): Fx.burst(self, v3(f.b.pos, 0.1), Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
 				if hud and e[1] == me: Sfx.ui("tick", -4, 0.7); hud.number(e[1], 0.0, "cancel", e[1])
 			"riposte":   # the counter worked: whose it was can be seen
-				var f := men[e[1]]; if sees(f.b): Bursts.go(self, v3(f.b.pos), sim.bodies[e[3]].hero, 11, 3.0, true); Shine.at(self, v3(f.b.pos), Color(1, 0.75, 0.35), 5.0, 3.0, 0.35, f)
+				var f := men[e[1]]; f.model.quit(); if f.b.alive: f.model.blow(0, 0.1)   # the wait is over: they strike out
+				if sees(f.b): Bursts.go(self, v3(f.b.pos), sim.bodies[e[3]].hero, 11, 3.0, true); Shine.at(self, v3(f.b.pos), Color(1, 0.75, 0.35), 5.0, 3.0, 0.35, f)
 			"loose":
 				var b := sim.bodies[e[1]]; var how: int = e[3] if e.size() > 3 else 0; var a := told(e, 3)
 				if a.get("cast", 0.0) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0, how)
@@ -377,7 +378,7 @@ func hear(events: Array) -> void:
 				if shots.has(e[1]) and shots[e[1]].visible:
 					var n: Node3D = shots[e[1]]; var x: Node = n.get_child(0); var way: Vector2 = n.get_meta("way"); var look: String = n.get_meta("look")
 					if not x is Summon or not Summon.bite(self, x.kind, n.position):
-						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): var c := Fx.vivid(Fx.tint(look)); Fx.burst(self, n.position, c, 9, 4.5, 0.11); Fx.pop(self, n.position, c, 1.9)
+						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): var c := Fx.vivid(Fx.tint(look)); Bursts.chips(self, n.position, v3(way, 0.0), look, c); Fx.burst(self, n.position, c, 5, 4.5, 0.1); Fx.pop(self, n.position, c, 1.2)
 						elif sim.map.solid(e[2] + way * 0.5, 0.1): Fx.pop(self, n.position + v3(way, 0.0) * 0.2, Fx.tint(look), 1.3); Fx.spark(self, n.position, Fx.tint(look)); _spent(n, -way * 0.9)   # it glances off the stone
 						else: _spent(n, way * 0.8)   # its strength is gone
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])

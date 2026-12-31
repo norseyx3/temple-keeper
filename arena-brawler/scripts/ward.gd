@@ -20,6 +20,8 @@ void fragment(){ float x = UV.x; float run = fract(TIME * 1.9 + at); float w = 1
 const LOOK := {"shield": [0, Color(0.36, 0.7, 1.0)], "aegis": [1, Color(1.0, 0.8, 0.35)], "counter": [2, Color(1.0, 0.5, 0.1)], "block": [3, Color(0.86, 0.6, 0.28)], "steady": [4, Color(0.86, 0.8, 0.68)], "styx": [0, Color(0.36, 0.5, 0.95)], "prophecy": [0, Color(1.0, 0.86, 0.45)]}   # the river that hardened Achilles is dark blue; whoever cannot fall is golden
 ## What circles inside a shield, so one can tell whose gift it is: [shape, size, colour]. Whoever is missing gives a plain one.
 const SIGNS := {
+	"xochipilli": ["petal", 0.38, Color(1.0, 0.45, 0.6)], "lilith": ["feather", 0.46, Color(0.45, 0.2, 0.3)], "mephisto": ["drop", 0.3, Color(1.0, 0.35, 0.2)], "zurvan": ["coin", 0.24, Color(0.95, 0.85, 0.6)], "camazotz": ["leaf", 0.4, Color(0.45, 0.1, 0.2)], "atalanta": ["leaf", 0.4, Color(0.6, 0.78, 0.35)],
+	"medusa": ["rock", 0.32, Color(0.66, 0.7, 0.66)], "ne_zha": ["petal", 0.42, Color(1.0, 0.6, 0.75)], "loki": ["plate", 0.32, Color(0.35, 0.9, 0.5)],
 	"asag": ["rock", 0.34, Color(0.36, 0.36, 0.38)], "geb": ["leaf", 0.4, Color(0.45, 0.75, 0.3)], "fafnir": ["coin", 0.19, Color(1.0, 0.8, 0.25)], "xiuhtecuhtli": ["drop", 0.3, Color(0.1, 0.8, 0.78)],
 	"raijin": ["bolt", 0.46, Color(1.0, 0.92, 0.35)], "wukong": ["rock", 0.32, Color(0.55, 0.42, 0.25)], "eitri": ["plate", 0.36, Color(0.95, 0.62, 0.3)], "uriel": ["feather", 0.5, Color(1.0, 0.95, 0.8)],
 	"itztlacoliuhqui": ["rock", 0.32, Color(0.75, 0.88, 0.95)], "dullahan": ["drop", 0.3, Color(0.55, 1.0, 0.45)], "ek_chuah": ["bean", 0.27, Color(0.5, 0.28, 0.16)], "thoth": ["moon", 0.42, Color(0.95, 0.93, 0.75)],
@@ -110,9 +112,9 @@ func tick(f: Fighter, dt: float) -> void:
 		bronze.visible = lift > 0.02
 		var ease_ := 1.0 - pow(1.0 - lift, 3.0) + 0.18 * sin(lift * PI); var yaw: float = f.cmd.yaw; bronze.rotation = Vector3(-PI * 0.5 + 0.12, yaw, 0); bronze.position = Vector3(-sin(yaw), 0, -cos(yaw)) * (0.55 + 0.4 * lift) + Vector3.UP * (tall * 0.42); bronze.scale = Vector3.ONE * maxf(0.01, ease_) * tall * 0.44
 	var shell: Array = parts.get("shield", []); var up: bool = not shell.is_empty() and shell[0].visible
-	if not up and b.has("shield") and parts.has("counter") and parts.counter[0].visible: shell = parts.counter; up = true   # what the shield is made of already goes round while its owner waits for a blow
-	if up and b.has("shield"):
-		var by: int = b.st.shield.by; var who: String = f.match_.sim.bodies[by].hero if by >= 0 and by < f.match_.sim.bodies.size() else ""
+	if parts.has("counter") and parts.counter[0].visible and (not up or b.has("counter")) and parts.counter[0].visible: shell = parts.counter; up = true   # what the shield is made of already goes round while its owner waits for a blow
+	if up and (b.has("shield") or b.has("counter")):
+		var by: int = b.st[("counter" if b.has("counter") else "shield")].get("by", b.id); var who: String = f.match_.sim.bodies[by].hero if by >= 0 and by < f.match_.sim.bodies.size() else ""
 		if who != sign_of:
 			if sign_: sign_.queue_free()
 			sign_of = who; sign_ = _sign(who) if SIGNS.has(who) else null

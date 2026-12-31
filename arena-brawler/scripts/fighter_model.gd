@@ -166,6 +166,7 @@ func act(slot: String, a: Dictionary, cast: float, how := 0) -> void:   # an abi
 	var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
 	if a.kind == "dash" and a.has("speed"): hold = float(a.range) / float(a.speed); beat = hold * 4.0      # stretched out for as long as they fly
 	elif a.kind == "leap": hold = maxf(0.0, float(a.get("time", 0.45)) - 0.12); beat = hold * 4.0
+	if how == 0: for x in a.get("own", []) + a.get("gift", []): if x[0] == "counter" and a.kind != "friend": hold = maxf(hold, float(x[1]) - 0.15); beat = 1.1   # held until the blow comes, or does not
 	if eyes and slot == "f": eyes.wide = cast + 0.5
 	act_g = g; _play_act(_gesture(g, cast, hold, maxf(beat, 0.2)), 1.0)
 	act_on = false; act_t = 0.0; act_cast = cast; act_hold = hold; busy_blow = cast + hold + Gestures.BACK; acted.emit(g, busy_blow, cast); loose.burst(0.9)
@@ -366,6 +367,9 @@ func _process(dt: float) -> void:
 			elif act_on: act_on = false; act_t = 99.0; busy_blow = 0.0; tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 		act_t += dt; var w := Gestures.sway(act_g, act_t, act_cast, act_hold); var kneel := walk < 0.4 and limbs.has("leg_right") and Gestures.weight(act_g).has("legs")
 		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
+		if Gestures.TURNS.has(act_g) and act_hold > 0.05:   # over and round, about their middle
+			var way_ := clampf((act_t - maxf(act_cast, 0.09)) / act_hold, 0.0, 1.0); var much: Vector2 = Gestures.TURNS[act_g]; var turn := smoothstep(0.0, 1.0, way_) if absf(much.x) != 0.24 else sin(way_ * PI)
+			var over := Basis(Vector3.RIGHT, much.x * TAU * turn) * Basis(Vector3.UP, much.y * TAU * turn); var mid: Vector3 = Vector3.UP * who.b.d.h * Fighter.BIG * 0.5 if who.b else Vector3.UP; root.position += mid - over * mid; root.basis = over * root.basis
 	seated = lerpf(seated, seat, 1.0 - exp(-dt * 26.0)); root.position.y += seated
 	crouch = minf(crouch, -0.12 * maxf(guard, braced * 0.7))   # low behind the shield
 	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)

@@ -104,6 +104,14 @@ static func prow(m: Node3D, f: Node3D, hero: String, way: Vector3, secs: float) 
 		_run(m, f.position, yaw, _bow(150.0, 0.16, 0.0), o[1 + i % 2], 0.7, 0.05 + i * 0.075, 0.34, func(mi: Node3D, k: float):
 			if at[0] == Vector3.INF: at[0] = f.position
 			mi.position = at[0] + way * 0.5 * (1.0 - k) + Vector3.UP * (0.3 + 0.2 * i); mi.scale = Vector3.ONE * (1.3 + 1.7 * k); mi.visible = f.visible)
+static var whose := {}
+static func chips(m: Node3D, at: Vector3, way: Vector3, look: String, c: Color) -> void:   # what a shot was made of comes off whoever it hit, on past them and to the sides
+	if Fx.off: return
+	if whose.is_empty(): for h in Heroes.every(): for s in Body.SLOTS: for a in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("spit", {})]: if a.has("look") and not whose.has(a.look): whose[a.look] = h
+	var o := _own(whose.get(look, "")); var size := 0.85 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone", "sun"] else 1.2
+	for i in 5:
+		var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); p.position = at; var out := way.rotated(Vector3.UP, (i - 2) * 0.52) * (1.5 if i % 2 else 2.1); var up := 0.55 + 0.35 * (i % 3); var one := i % 2 * 2 - 1
+		var t := p.create_tween(); t.tween_method(func(k: float): p.position = at + out * (1.0 - (1.0 - k) * (1.0 - k)) + Vector3.UP * (up * sin(k * PI) - 0.7 * k * k); p.rotation = Vector3(k * 5.0 * one, atan2(-out.x, -out.z), k * 3.0); p.scale = Vector3.ONE * size * (1.0 - k * k * k), 0.0, 1.0, 0.38 + 0.05 * (i % 3)); t.tween_callback(p.queue_free)
 static func _own(hero: String) -> Array:
 	var o: Array = RUNS.get(hero, OF.get(hero, [])); if o.is_empty(): var g: Array = Gifts.OF.get(hero, ["cloud", "", 0, Color("d8d0c0"), Color.WHITE]); o = [g[0], g[3], g[4]]
 	return o

@@ -1127,7 +1127,7 @@ static func apply(b: Body, x: Dictionary) -> void:
 		var re := RegEx.create_from_string("^([a-z0-9_]+)(?:\\.([a-z_]+))?([-+*=:])(.+)$").search(rule)
 		var slot := re.get_string(1); var key := re.get_string(2); var op := re.get_string(3); var val := re.get_string(4)
 		if key == "":
-			var v := float(val)
+			var v := float(val) * (-1.0 if op == "-" else 1.0)
 			match slot:
 				"hp": b.max_hp += v
 				"speed": b.speed_mul *= v

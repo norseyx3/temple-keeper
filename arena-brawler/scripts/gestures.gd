@@ -48,13 +48,48 @@ const ALL := {
 	"dive": [[[6, 0, 0], [40, 0, 18], -20, [40, 0, 18]], [[-34, 0, 0], [-46, 0, 26], -70, [-46, 0, 26]], {"dip": 0.12, "legs": [[0, 0], [44, -40]]}],
 	"vault": [[[-24, 0, 0], [-34, 0, 20], -20, [-34, 0, 20]], [[-8, 0, 0], [110, -10, 40], -30, [110, -10, 40]], {"dip": 0.24, "legs": [[20, 20], [60, 34]]}],
 	"fade": [[[-10, 24, 0], [70, 60, 0], -20, [96, 70, 0]], [[8, -40, 0], [60, -50, 40], -40, [84, -50, 30]], {"dip": 0.16}],
+	# through the air
+	"roll": [[[-30, 0, 0], [40, 20, 0], -20, [40, 20, 0]], [[-46, 0, 0], [70, 40, 0], -60, [70, 40, 0]], {"dip": 0.26, "legs": [[20, 20], [92, 92]]}],
+	"cork": [[[0, -40, 0], [30, 20, 10], -10, [30, 20, 10]], [[6, 0, 0], [86, 0, 70], -20, [86, 0, 70]], {"dip": 0.18, "legs": [[10, -10], [-12, 26]]}],
+	"nosedive": [[[14, 0, 0], [150, 0, 20], 0, [150, 0, 20]], [[-26, 0, 0], [-40, 0, 34], 0, [-40, 0, 34]], {"dip": 0.2, "legs": [[0, 0], [-16, -20]]}],
+	"hammerfall": [[[-20, 0, 0], [-30, 0, 10], -20, [-30, 0, 10]], [[20, 0, 0], [186, 14, 0], 30, [186, 14, 0]], {"dip": 0.28, "legs": [[20, 20], [-34, -44]]}],
+	"kick": [[[-14, 20, 0], [50, 0, 20], -20, [-30, 0, 20]], [[26, -20, 0], [-30, 0, 40], -10, [80, 0, 40]], {"dip": 0.22, "legs": [[10, -10], [96, -26]]}],
+	"pounce": [[[-46, 0, 0], [-30, 0, 24], -10, [-30, 0, 24]], [[-30, 0, 0], [140, -10, 22], -60, [140, -10, 22]], {"dip": 0.3, "legs": [[60, -30], [-40, -50]]}],
+	"knees": [[[-16, 0, 0], [30, 0, 10], -10, [30, 0, 10]], [[-6, 0, 0], [66, 30, 0], -30, [66, 30, 0]], {"dip": 0.3, "legs": [[30, 30], [96, 96]]}],
+	"stamp_up": [[[-24, 0, 0], [40, 0, 30], -10, [40, 0, 30]], [[12, 0, 0], [150, 0, 46], 0, [150, 0, 46]], {"dip": 0.3, "legs": [[20, 20], [78, -14]]}],
+	"swing_on": [[[-10, 20, 0], [60, 0, 10], -10, [150, 0, 0]], [[16, -16, 0], [20, 0, 40], -10, [184, 0, 0]], {"dip": 0.14, "legs": [[0, 0], [44, 14]]}],
+	"jet": [[[-20, 0, 0], [20, 0, 30], 0, [20, 0, 30]], [[-10, 0, 0], [-24, 0, 18], 0, [-24, 0, 18]], {"dip": 0.34, "legs": [[30, 30], [-4, -4]]}],
+	"perched": [[[0, 0, 0], [50, 10, 0], -20, [50, 10, 0]], [[-8, 0, 0], [86, 10, 10], -40, [60, 30, 0]], {"legs": [[40, 40], [84, 84]]}],
+	# gone, and there again
+	"snap": [[[0, 24, 0], [30, 0, 14], 0, [120, 0, 10]], [[6, -20, 0], [20, 0, 24], 0, [166, 0, 30]], {"dip": 0.05}],
+	"sink": [[[-10, 0, 0], [60, 30, 0], -20, [60, 30, 0]], [[-30, 0, 0], [20, 0, 34], -10, [20, 0, 34]], {"dip": 0.4, "land": 0.3, "legs": [[30, 30], [50, -30]]}],
+	"twirl": [[[0, -70, 0], [60, 60, 0], -10, [60, 60, 0]], [[4, 70, 0], [70, -40, 50], -10, [110, -40, 30]], {"dip": 0.08, "hop": 0.16, "legs": [[0, 0], [20, -20]]}],
+	"stride": [[[4, 0, 0], [30, 0, 10], -10, [30, 0, 10]], [[-10, 14, 0], [-30, 0, 12], -10, [84, 0, 10]], {"step": 0.3, "legs": [[-20, 20], [44, -36]]}],
+	"part": [[[0, 0, 0], [92, 50, 0], -30, [92, 50, 0]], [[6, 0, 0], [92, -56, 10], -30, [92, -56, 10]], {"step": 0.2, "legs": [[0, 0], [26, -20]]}],
+	# more ways to send something off
+	"underhand": [[[4, -24, 0], [-56, 0, 14], 0, [40, 20, 0]], [[14, 24, 0], [108, 0, 10], -60, [-30, 0, 24]], {"dip": 0.12, "step": 0.16}],
+	"backhand": [[[-4, 50, 0], [84, 74, 0], -40, [30, 0, 14]], [[2, -40, 0], [92, -58, 10], -80, [-20, 0, 34]], {"dip": 0.06, "step": 0.18}],
+	"two_up": [[[22, 0, 0], [178, 10, 0], 10, [178, 10, 0]], [[-32, 0, 0], [74, 14, 0], -80, [74, 14, 0]], {"step": 0.2, "hop": 0.08}],
+	"blow_off": [[[8, 0, 0], [30, 0, 14], 0, [128, 40, 0]], [[-20, 0, 0], [10, 0, 24], 0, [92, 6, 10]], {"step": 0.12}],
+	"aimed": [[[0, -56, 0], [92, 10, 0], -80, [80, 60, 0]], [[-6, -62, 0], [94, 0, 0], -92, [40, -40, 40]], {"step": -0.1, "legs": [[14, -14], [18, -18]]}],
+	# waiting for a blow: everybody has their own way of asking for it
+	"arms_wide": [[[6, 0, 0], [40, 40, 0], -20, [40, 40, 0]], [[20, 0, 0], [70, -40, 62], -10, [70, -40, 62]], {"land": 0.08, "legs": [[0, 0], [18, -18]]}],
+	"crossed": [[[4, 0, 0], [60, 10, 20], -30, [60, 10, 20]], [[-8, 0, 0], [96, 66, 0], -60, [100, 70, 0]], {"legs": [[0, 0], [14, -14]]}],
+	"parry": [[[6, 34, 0], [40, -20, 20], -20, [30, 0, 10]], [[-10, -36, 0], [112, 58, 0], -70, [-26, 0, 34]], {"land": 0.14, "legs": [[10, -10], [32, -28]]}],
+	"overhead": [[[-10, 0, 0], [60, 40, 0], -20, [60, 40, 0]], [[8, 0, 0], [158, 40, 0], -50, [158, 40, 0]], {"land": 0.16, "legs": [[0, 0], [24, -24]]}],
+	"crouched": [[[-6, 10, 0], [40, 10, 10], -10, [40, 10, 10]], [[-44, 24, 0], [18, 0, 46], -30, [52, 20, 0]], {"land": 0.34, "legs": [[0, 0], [58, -42]]}],
+	"still": [[[0, 0, 0], [50, 40, 0], -30, [50, 40, 0]], [[-6, 0, 0], [74, 52, 0], -84, [74, 52, 0]], {}],
+	"turned": [[[0, -30, 0], [30, 0, 14], 0, [30, 0, 14]], [[10, 74, 0], [-22, 0, 24], -30, [84, -40, 0]], {"legs": [[0, 0], [16, -22]]}],
+	"dared": [[[8, 20, 0], [30, 0, 20], 0, [60, 0, 10]], [[14, -28, 0], [-20, 0, 40], -10, [104, -10, 16]], {"legs": [[0, 0], [26, -14]]}],
+	"kneel_down": [[[-10, 0, 0], [40, 10, 0], -20, [40, 10, 0]], [[-26, -12, 0], [96, 34, 0], -60, [30, 40, 0]], {"land": 0.42, "legs": [[0, 0], [82, -30]]}],
+	"cower": [[[0, 0, 0], [60, 30, 0], -20, [60, 30, 0]], [[-30, 0, 0], [128, 52, 0], -96, [128, 52, 0]], {"land": 0.2, "legs": [[0, 0], [20, -12]]}],
 	# the main attack's cousins, for shots
 	"heave": [[[18, -40, 0], [172, -24, 14], -20, [80, 20, 0]], [[-30, 38, 0], [72, 16, 0], -98, [-44, 0, 28]], {"step": 0.25, "land": 0.1, "legs": [[14, -14], [-28, 34]]}],
 	"sling": [[[2, -66, 0], [50, -84, 14], -40, [50, 40, 0]], [[-14, 46, 0], [88, 44, 0], -90, [-30, 0, 36]], {"dip": 0.1, "step": 0.15}],
 	"push_out": [[[10, 0, 0], [50, 30, 0], -20, [50, 30, 0]], [[-24, 0, 0], [92, 4, 0], -84, [92, 4, 0]], {"dip": 0.08, "step": 0.22}]}
 ## Which gestures suit what an ability does; a champion's own number picks among them, and no kit uses one twice while there is another
 const FITS := {"heal": ["offer", "bloom", "breathe"], "guard": ["ward", "bless", "shelter"], "blast": ["burst", "stomp", "roar", "whirl"], "hush": ["bloom", "spread_out", "shelter", "bless"], "lob": ["lob", "call_down", "beckon", "lob_over", "point"],
-	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive", "sprint", "shoulder", "slide"], "leap": ["vault", "glide"], "blink": ["fade"], "shot": ["heave", "sling", "push_out"], "great": ["hold_high", "burst", "summon", "beckon"]}
+	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive", "sprint", "shoulder", "slide"], "leap": ["vault", "glide"], "blink": ["fade", "twirl", "stride"], "shot": ["heave", "sling", "push_out", "underhand", "backhand", "two_up", "aimed", "blow_off"], "great": ["hold_high", "burst", "summon", "beckon"]}
 ## Picked by hand, where the gesture is the character
 const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "m2": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
 	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"m2": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
@@ -93,9 +128,12 @@ static func of(hero: String, slot: String) -> String:   # the name of a gesture 
 const MOVES := {"arthur": {"space": "ride", "ex2": "ride"}, "lancelot": {"space": "couch"}, "gawain": {"space": "ride"}, "galahad": {"space": "ride", "ex2": "stand"}, "heimdall": {"space": "ride"}, "thor": {"space": "stand"}, "dionysus": {"space": "ride"},
 	"poseidon": {"space": "ride"}, "ra": {"space": "stand"}, "zephyrus": {"space": "stand"}, "wukong": {"space": "stand", "ex2": "stand"}, "guinevere": {"space": "dance"}, "xochipilli": {"space": "dance"}, "enkidu": {"space": "sprint"}, "atalanta": {"space": "sprint", "ex2": "sprint"}, "achilles": {"space": "sprint"},
 	"caeneus": {"space": "shoulder"}, "asag": {"space": "shoulder"}, "skadi": {"space": "slide", "ex2": "slide"}, "medusa": {"space": "slide", "ex2": "slide"}, "fafnir": {"space": "slide"}, "hyacinthus": {"space": "glide", "ex2": "glide"}, "khione": {"space": "glide"}, "ne_zha": {"space": "slide", "ex2": "slide"}, "siren": {"space": "dive"}, "antinous": {"space": "dive"},
-	"barbatos": {"space": "slide"}, "patroclus": {"space": "shoulder", "ex2": "vault"}, "chang_e": {"space": "glide"}, "khepri": {"space": "glide"}, "ganymede": {"space": "glide"}, "mordred": {"ex2": "shoulder"}}   # how they get about: no two of a kind move alike
+	"barbatos": {"space": "slide"}, "patroclus": {"space": "shoulder", "ex2": "vault"}, "chang_e": {"space": "glide"}, "khepri": {"space": "glide"}, "mordred": {"ex2": "shoulder"}}   # how they get about: no two of a kind move alike
+const WAITS := {"asag": {"m2": "crouched"}, "fafnir": {"ex2": "arms_wide"}, "xiuhtecuhtli": {"m2": "crossed"}, "raijin": {"m2": "overhead"}, "xochipilli": {"m2": "turned"}, "wukong": {"m2": "dared"}, "uriel": {"m2": "parry"}, "itztlacoliuhqui": {"m2": "still"}, "dullahan": {"m2": "overhead"}, "lilith": {"r": "dared"}, "mephisto": {"m2": "turned"}, "zurvan": {"m2": "still"}, "hades": {"q": "arms_wide"}, "poseidon": {"ex2": "overhead"}, "camazotz": {"m2": "crossed"}, "atalanta": {"m2": "crouched"}, "medusa": {"m2": "cower"}, "hun_batz": {"m2": "dared"}, "pythia": {"ex1": "still"}, "patroclus": {"m2": "kneel_down"}, "ne_zha": {"m2": "still"}, "set": {"m2": "crossed"}, "loki": {"m2": "arms_wide"}, "thor": {"m2": "crossed"}, "arthur": {"m2": "parry"}, "galahad": {"m2": "kneel_down"}, "lancelot": {"m2": "dared"}, "mordred": {"m2": "arms_wide"}, "gawain": {"m2": "kneel_down"}, "cu_chulainn": {"m2": "crouched"}, "riastrad": {"m2": "arms_wide"}, "morgan": {"m2": "turned"}, "dionysus": {"m2": "overhead"}, "caeneus": {"m2": "still"}, "gilgamesh": {"m2": "crossed"}}   # how they wait for a blow
+const LEAPS := {"raijin": {"space": "roll", "ex2": "cork"}, "xochipilli": {"ex2": "cork"}, "uriel": {"space": "nosedive", "ex2": "hammerfall"}, "itzpapalotl": {"space": "glide"}, "tuer_shen": {"space": "knees"}, "hades": {"space": "hammerfall", "ex2": "stamp_up"}, "achilles": {"ex2": "vault"}, "polyphemus": {"space": "stamp_up"}, "camazotz": {"ex2": "nosedive"}, "hun_batz": {"space": "swing_on", "ex2": "roll"}, "hou_yi": {"space": "kick"}, "set": {"ex2": "pounce"}, "horus": {"ex2": "nosedive"}, "thor": {"ex2": "hammerfall"}, "quetzalcoatl": {"space": "cork"}, "hephaestus": {"space": "jet"}, "arachne": {"space": "swing_on"}, "baba_yaga": {"space": "perched"}, "lancelot": {"ex2": "hammerfall"}, "cu_chulainn": {"space": "roll", "ex2": "kick"}, "riastrad": {"space": "pounce", "ex2": "hammerfall"}, "dionysus": {"ex2": "roll"}, "gilgamesh": {"space": "kick"}, "ganymede": {"space": "swing_on"}, "geb": {"space": "sink"}, "thoth": {"space": "snap", "ex2": "part"}, "mephisto": {"space": "sink"}, "ishtar": {"space": "part", "ex2": "stride"}, "tiamat": {"space": "nosedive"}, "persephone": {"space": "twirl"}, "zeus": {"space": "stride"}, "pythia": {"space": "part"}, "loki": {"space": "twirl", "ex2": "snap"}, "hecate": {"space": "part"}, "morana": {"space": "twirl"}, "calliope": {"space": "stride"}, "mordred": {"space": "sink"}, "morgan": {"space": "fade", "ex2": "stride"}, "hermaphroditus": {"space": "stride"}, "asushunamir": {"space": "part"}}   # through the air, and through nothing
+const TURNS := {"roll": Vector2(-1, 0), "cork": Vector2(0, 2), "nosedive": Vector2(-0.24, 0)}   # how often the whole body goes over and round on the way
 static func _pick(hero: String) -> Dictionary:
-	var out: Dictionary = OWN.get(hero, {}).duplicate(); out.merge(MOVES.get(hero, {}), true); var kit: Dictionary = Heroes.DATA[hero]; var n := Heroes.ORDER.find(hero); var blows: Array = Chains.OF.get(hero, [])
+	var out: Dictionary = OWN.get(hero, {}).duplicate(); out.merge(MOVES.get(hero, {}), true); out.merge(WAITS.get(hero, {}), true); out.merge(LEAPS.get(hero, {}), true); var kit: Dictionary = Heroes.DATA[hero]; var n := Heroes.ORDER.find(hero); var blows: Array = Chains.OF.get(hero, [])
 	for s in ["m2", "q", "e", "r", "ex1", "ex2", "f", "space"]:
 		if out.has(s) or not kit.has(s): continue
 		var a: Dictionary = kit[s]; var k := kind(a, s)

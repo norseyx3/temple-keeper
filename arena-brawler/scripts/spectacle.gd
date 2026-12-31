@@ -21,7 +21,8 @@ var made := false                              # Court built it, and moves it
 func wind_down() -> void: life = minf(life, t + 0.35)   # called off
 static func use(v: Node3D, f: Fighter, men: Array, mighty := false) -> void:
 	if Fx.off or not LONG.has(f.b.hero): return
-	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel", "fafnir", "lancelot", "gawain"] else 0.0; s._build(men)
+	var s := Spectacle.new(); s.kind = f.b.hero; s.life = LONG[s.kind]; s.rad = f.b.abil.f.get("rad", 2.0); s.man = f; v.add_child(s); s.position = Vector3(f.position.x, 0, f.position.z); s.rotation.y = Fighter.yaw_of(f.b.face) if s.kind in ["itztlacoliuhqui", "achilles", "hephaestus", "patroclus", "ra", "charon", "uriel", "fafnir", "lancelot", "gawain"] else 0.0; if mighty: s.scale = Vector3.ONE * 1.2; s.life *= 1.15   # as far as it really reaches from both bars
+	s._build(men)
 	if s.get_meta("wide", 0.0) >= 2.0 and v is View: s.add_child(Fx.edge_of(s.get_meta("wide"), v.team_col(f.b.team), not v.kin(f.b.team), {}))   # whose it is, as with every other patch of ground
 static func ground(look: String, r: float) -> Node3D:
 	var s := Spectacle.new(); s.kind = look; s.rad = r; s.life = INF

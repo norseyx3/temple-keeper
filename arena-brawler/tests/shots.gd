@@ -20,6 +20,21 @@ func _ready() -> void:
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
 			"arenas": main.backdrop(); main.arena_page("duat", func(m): pass); await wait(30)
 			"art": main.your_art()
+			"sheet":   # sheet:slot:from:to[:seconds after] : one moment of everybody's ability, nine to a row, to see which ones look alike
+				var from := int(a[2]); var to := mini(int(a[3]), Heroes.ORDER.size()); var rows := ceili((to - from) / 9.0); var strip := Image.create(9 * 210, rows * 170, false, Image.FORMAT_RGB8); var sl := a[1]
+				for n in range(from, to):
+					var h: String = Heroes.ORDER[n]; RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; seed(3); main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
+					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
+					for b in main.brains: b.stay = true
+					var me: Body = s.bodies[0]; me.energy = me.full; var ab: Dictionary = me.abil[sl]; var friend: bool = ab.kind == "friend"; me.pos = s.map.orb + Vector2(-2.4, 4.8)
+					var near := 2.2 if ab.kind == "swing" else 4.2
+					for b in s.bodies: if b != me: b.pos = me.pos + (Vector2(near if friend else -1.2, -0.2 if friend else -1.8) if b.team == 0 else Vector2(near, (b.id - 2) * 1.5 - 0.4 + (3.0 if friend else 0.0))); b.hp = b.max_hp * 0.6
+					for b in s.bodies: b.was = b.pos
+					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.9, 0)) + Vector3(0, 9.6, 6.5); main.hud.visible = false; main.set_physics_process(false)
+					var till := int((me.cast_time(sl) + (float(a[4]) if a.size() > 4 else 0.22)) * 60)
+					for k in till + 3: me.cmd.aim = s.bodies[1 if friend else 2].pos; me.cmd.press = (1 << Body.SLOTS.find(sl)) if k == 2 else 0; s.step(); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
+					RenderingServer.render_loop_enabled = true; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im = im.get_region(Rect2i(im.get_width() / 2 - 450, im.get_height() / 2 - 390, 900, 728)); im.resize(210, 170); strip.blit_rect(im, Rect2i(0, 0, 210, 170), Vector2i((n - from) % 9 * 210, (n - from) / 9 * 170))
+				strip.save_png("%s/%02d_sheet.png" % [out, i]); i += 1; continue
 			"cup":   # cup:hero:slot:seconds:energy as a part of one bar : the page's bottom with the second bar, and a mighty ultimate
 				Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
 				for b in main.brains: b.stay = true

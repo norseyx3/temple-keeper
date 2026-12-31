@@ -28,6 +28,7 @@ func _init() -> void:
 				for e in s.ev: if e[0] == "loose": seen["loose"] = true
 				s.ev.clear()
 			var id := "%s %s %s" % [h, slot, a.name]
+			if a.has("riposte"): ok(Ward.SIGNS.has(Heroes.base(h)) or Ward.SIGNS.has(h), id + ": nothing of their own goes round while they wait")
 			ok(seen.has("loose"), id + ": never went off")
 			var hurts: bool = a.kind != "join" and (a.get("dmg", 0.0) > 0.0 or a.get("land", {}).get("dmg", 0.0) > 0.0 or a.get("blade", {}).get("dmg", 0.0) > 0.0 or a.get("spit", {}).get("dmg", 0.0) > 0.0 or a.get("leave", {}).get("dmg", 0.0) > 0.0)
 			ok(not hurts or s.bodies[2].hp + s.bodies[3].hp < hp0 - 2.0, id + ": no damage")
@@ -311,6 +312,7 @@ func _brimming() -> void:   # a second bar, for an ultimate with more behind it
 		ok(b.energy < 60.0 and b.cd.q < 1.0, "%s: it leaves %.0f energy" % [h, b.energy]); for i in 120: s.step()
 		b.energy = b.full + 10.0; ok(not b.brimming() and not b.now("f").has("mighty"), h + ": half a second bar counts")
 func _runes() -> void:
+	for x in [["hp-15", -15.0], ["hp+15", 15.0]]: var w := Body.new(); w.setup("zeus"); var hp := w.max_hp; Heroes.apply(w, {"do": [x[0]]}); ok(w.max_hp == hp + x[1], x[0] + " does something else")
 	ok(Runes.fair([9, -4, "x"]) == [2, 0, 0, 0] and Runes.fair(null) == [0, 0, 0, 0], "runes from outside are not checked")
 	for h in Heroes.every(): for i in 4: for k in 3:
 		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0, 0]; l[i] = k; Runes.wear(b, l)
