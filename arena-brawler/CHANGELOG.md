@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.122.0 (2026-12-31 13:14 UTC): What It Leaves Behind
+- Shots trail and flash in what they are made of. Lightning zigzags, water leaves drops, petals and leaves wave behind, stone and bone crumble, stars and frost glitter, clouds puff, and arrows and bullets leave one thin line.
+- The flash when a shot leaves the hand and when it lands has the same shape: a flower for Persephone, a splash for Tiamat, a star for Chang'e.
+
 ## v0.121.0 (2026-12-31 12:45 UTC): On Guard
 - Champions hold their weapons their own way, standing and walking. Arthur keeps the sword upright, Lancelot levels the lance, Mordred aims low, Cú Chulainn lifts the spear to throw, Uriel holds the sword high, Patroclus crouches behind the shield, and Wukong and Gilgamesh rest theirs on the shoulder.
 - Charges push the champion's own element ahead of them: lightning, water, stone, fire, ice and more.

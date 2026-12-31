@@ -489,12 +489,21 @@ static func outline(n: Node, c: Color) -> void:   # a thrown thing wears its sid
 static func streak(c: Color, r: float, long: float) -> MeshInstance3D:   # the ground it has just crossed
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); q.size = Vector2(r * 2.0, long); mi.mesh = q; mi.position = Vector3(0, -0.9, long * 0.5); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var m := ShaderMaterial.new(); m.shader = _shader("streak", "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never; uniform vec4 col : source_color; void fragment(){ vec2 q = UV; ALBEDO = col.rgb; ALPHA = (1.0 - q.y) * 0.7 * step(abs(q.x - 0.5), 0.5 - q.y * 0.4); }"); m.set_shader_parameter("col", c); mi.material_override = m; return mi
-const COMET := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform float long = 2.0; uniform float wide = 0.6;
+const COMET := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform float long = 2.0; uniform float wide = 0.6; uniform int kind = 0;
 void fragment(){ float back = UV.y * long; float x = (UV.x - 0.5) * wide; float r = wide * 0.42; float along = clamp((back - r) / (long - r), 0.0, 1.0); float w = back < r ? sqrt(max(0.0, r * r - (r - back) * (r - back))) : r * pow(1.0 - along, 0.8);
- w *= 1.0 + 0.16 * along * sin(back * 7.0 + TIME * 30.0); float d = abs(x) / max(w, 0.001); float lick = step(0.35 + 0.65 * along, fract(back * 1.3 + TIME * 5.0 + d * 0.6)); vec3 c = mix(col.rgb, col.rgb * 0.62, step(0.72, d)); c = mix(c, vec3(1.0, 1.0, 0.95), step(d, 0.3 * (1.0 - along * 1.6)) * 0.85); ALBEDO = mix(c, vec3(1.0), 0.2 * lick * step(d, 0.72)); ALPHA = step(d, 1.0) * (1.0 - smoothstep(0.6, 1.0, along)) * 0.92; }"
-static func comet(c: Color, r: float, long: float) -> MeshInstance3D:   # what flies drags its own light behind it, through the air
+ float run = back / r - TIME * 9.0; float on = smoothstep(0.0, 0.12, along);
+ if (kind == 0) w *= 1.0 + 0.16 * along * sin(back * 7.0 + TIME * 30.0);
+ else if (kind == 1) { float q = back / r * 0.42 + floor(TIME * 18.0) * 0.37; x += r * 0.75 * on * (abs(fract(q) * 2.0 - 1.0) * 2.0 - 1.0); w *= mix(1.0, 0.45, on); }
+ else if (kind == 2) { float q = fract(run * 0.42) * 2.0 - 1.0; w *= mix(1.0, sqrt(max(0.0, 1.0 - q * q * 1.5)), on); }
+ else if (kind == 3) w *= mix(1.0, 0.42, on);
+ else if (kind == 4) { x += r * 0.6 * on * sin(run * 1.1); w *= mix(1.0, 0.5, on); }
+ else if (kind == 5) { float q = fract(run * 0.36); w *= mix(1.0, step(q, 0.62) * (0.75 + 0.25 * step(0.3, q)), on); }
+ else if (kind == 6) w *= mix(1.0, 0.72 + 0.4 * abs(sin(run * 0.9)), on);
+ else { float q = abs(fract(run * 0.34) * 2.0 - 1.0); w *= mix(1.0, max(0.0, 1.15 - q * 1.5), on); }
+ float d = abs(x) / max(w, 0.001); float lick = step(0.35 + 0.65 * along, fract(back * 1.3 + TIME * 5.0 + d * 0.6)); vec3 c = mix(col.rgb, col.rgb * 0.62, step(0.72, d)); c = mix(c, vec3(1.0, 1.0, 0.95), step(d, 0.3 * (1.0 - along * 1.6)) * 0.85); ALBEDO = mix(c, vec3(1.0), 0.2 * lick * step(d, 0.72)); ALPHA = step(d, 1.0) * (1.0 - smoothstep(0.6, 1.0, along)) * 0.92; }"
+static func comet(c: Color, r: float, long: float, kind := 0) -> MeshInstance3D:   # what flies drags its own light behind it, through the air; kind: Bursts.stuff
 	var mi := MeshInstance3D.new(); var q := PlaneMesh.new(); var wide := r * 2.6; q.size = Vector2(wide, long); mi.mesh = q; mi.position = Vector3(0, -0.12, long * 0.5 - wide * 0.4); mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := ShaderMaterial.new(); m.shader = _shader("comet", COMET); m.set_shader_parameter("col", vivid(c)); m.set_shader_parameter("long", long); m.set_shader_parameter("wide", wide); mi.material_override = m; return mi
+	var m := ShaderMaterial.new(); m.shader = _shader("comet", COMET); m.set_shader_parameter("col", vivid(c)); m.set_shader_parameter("long", long); m.set_shader_parameter("wide", wide); m.set_shader_parameter("kind", kind); mi.material_override = m; return mi
 static func vivid(c: Color) -> Color: return Color.from_hsv(c.h, clampf(c.s * 1.35, 0.0, 1.0) if c.s > 0.08 else c.s, maxf(c.v, 0.92), c.a)   # pale and dark paints alike, as light
 static func disc(r: float, c: Color, _team := 0) -> Node3D:
 	if off: return Node3D.new()
@@ -558,9 +567,21 @@ static func puff(m: Node3D, at: Vector3, r: float, c: Color, n := 6) -> void:   
 	var p := Effect.smoke(clampf(r * 0.75, 0.5, 1.5), Color(c, 0.75), n); p.emitting = false; p.local_coords = true; p.direction = Vector3.RIGHT; p.flatness = 1.0; p.spread = 180.0; p.lifetime = 0.6
 	p.initial_velocity_min = r * 0.8; p.initial_velocity_max = r * 2.0; p.damping_min = r * 1.5; p.damping_max = r * 2.5; m.add_child(p); p.global_position = at; p.restart(); p.finished.connect(p.queue_free)
 static func tint(look: String) -> Color: return LOOK_COL.get(look, Color(1, 0.92, 0.7))
-static func pop(m: Node3D, at: Vector3, c: Color, r: float) -> void:   # a small bright flash
+const FLASH := "shader_type spatial; render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled; uniform vec4 col : source_color; uniform int kind = 0; uniform float turn = 0.0;
+void vertex(){ mat4 b = mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]); float s = length(MODEL_MATRIX[0].xyz); MODELVIEW_MATRIX = VIEW_MATRIX * b * mat4(vec4(s, 0, 0, 0), vec4(0, s, 0, 0), vec4(0, 0, s, 0), vec4(0, 0, 0, 1)); }
+void fragment(){ vec2 q = UV * 2.0 - 1.0; float a = atan(q.y, q.x) + turn; float r = length(q); float e = 1.0;
+ if (kind == 1) { float k = abs(fract(a * 7.0 / 6.2832) * 2.0 - 1.0); e = 0.3 + 0.65 * pow(k, 2.5); }
+ else if (kind == 2) { float k = fract(a * 7.0 / 6.2832) * 2.0 - 1.0; float drop_ = length(vec2(k * 0.33, r - 0.76)) / 0.17; e = drop_ < 1.0 ? r / max(drop_, 0.02) : 0.5; }
+ else if (kind == 4) e = 0.42 + 0.5 * sqrt(abs(sin(a * 2.5)));
+ else if (kind == 5) { float k = mod(a, 1.0472) - 0.5236; e = 0.66 / cos(k); }
+ else if (kind == 6) e = 0.66 + 0.2 * abs(sin(a * 3.5));
+ else { float k = abs(fract(a * 4.0 / 6.2832) * 2.0 - 1.0); e = 0.16 + 0.8 * pow(k, 3.5); }
+ float d = r / e; if (d > 1.0) discard; ALBEDO = mix(vec3(1.0), col.rgb, smoothstep(0.35, 0.75, d)); ALPHA = 0.95; }"
+static func pop(m: Node3D, at: Vector3, c: Color, r: float, kind := 0) -> void:   # a small bright flash, shaped like what it is made of (Bursts.stuff)
 	if off: return
-	var hit := Effect.one("fx_flash", Vector2.ONE * 1.6, c.lightened(0.3)); m.add_child(hit); hit.global_position = at; _blink(hit, 0.15, r)
+	if kind in [0, 3]: var hit := Effect.one("fx_flash", Vector2.ONE * 1.6, c.lightened(0.3)); m.add_child(hit); hit.global_position = at; _blink(hit, 0.15, r); return
+	var mi := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2.ONE * 1.35; mi.mesh = q; mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var t := ShaderMaterial.new(); t.shader = _shader("flash", FLASH)
+	t.set_shader_parameter("col", vivid(c)); t.set_shader_parameter("kind", kind); t.set_shader_parameter("turn", randf() * TAU); mi.material_override = t; m.add_child(mi); mi.global_position = at; _blink(mi, 0.17, r)
 static func spark(m: Node3D, at: Vector3, c: Color) -> void: burst(m, at, c, 7, 3.0, 0.08)
 static func petals(m: Node3D, at: Vector3, c: Color, n := 24, speed := 5.0) -> void:
 	burst(m, at, c, n, speed, 0.13, "fx_petal"); burst(m, at, c.lightened(0.35), n / 2, speed * 0.7, 0.1, "fx_petal")

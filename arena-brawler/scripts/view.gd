@@ -163,13 +163,13 @@ func _shots(k: float, dt: float) -> void:
 		if n == null:
 			n = Node3D.new(); add_child(n); shots[s.id] = n; n.add_child(Summon.make(s.look)); n.set_meta("look", s.look); n.set_meta("born", Time.get_ticks_msec()); n.set_meta("way", s.dir); n.set_meta("from", s.was)
 			if Leash.OF.has(s.look): lines[s.id] = Leash.make(s.look, s.by, v3(s.pos, 0.95)); add_child(lines[s.id])
-			if sim.bodies.any(func(o): return o.alive and o.team == s.team and o.pos.distance_to(s.pos) < 1.8) and (me < 0 or kin(s.team) or lit(s.pos, 0.4)): Fx.pop(self, v3(s.pos, 0.95), Fx.tint(s.look), 0.9)   # it leaves the hand with a flash
+			if sim.bodies.any(func(o): return o.alive and o.team == s.team and o.pos.distance_to(s.pos) < 1.8) and (me < 0 or kin(s.team) or lit(s.pos, 0.4)): Fx.pop(self, v3(s.pos, 0.95), Fx.tint(s.look), 0.9, Bursts.stuff(s.look))   # it leaves the hand with a flash
 		var age := (Time.get_ticks_msec() - int(n.get_meta("born"))) / 1000.0; n.scale = Vector3.ONE * minf(1.0, 0.35 + age * 8.0); n.set_meta("way", s.dir)   # and grows out of it
 		if n.get_meta("team", -1) != s.team:   # new, or thrown back at them
 			for x in n.get_children(): if x != n.get_child(0): x.queue_free()
 			var c := team_col(s.team); n.set_meta("team", s.team); Fx.outline(n.get_child(0), c); n.add_child(Fx.streak(c, maxf(s.rad, 0.24), 1.7 if kin(s.team) else 2.4))
 			var g := Fx.disc(maxf(s.rad, 0.25) + 0.14, Color(c, 0.6 if kin(s.team) else 1.0)); g.position.y = -0.88; n.add_child(g)
-			if not Leash.OF.has(s.look) and s.rad < 1.0: var tail := Node3D.new(); tail.name = "Tail"; n.add_child(tail); tail.add_child(Fx.comet(Fx.tint(s.look), clampf(s.rad * 0.85, 0.2, 0.62), clampf(1.9 + s.rad * 2.8, 2.3, 4.0)))
+			if not Leash.OF.has(s.look) and s.rad < 1.0: var tail := Node3D.new(); tail.name = "Tail"; n.add_child(tail); tail.add_child(Fx.comet(Fx.tint(s.look), clampf(s.rad * 0.85, 0.2, 0.62), clampf(1.9 + s.rad * 2.8, 2.3, 4.0), Bursts.stuff(s.look)))
 		var p: Vector2 = s.was.lerp(s.pos, k); n.position = v3(p, 0.95)
 		if n.has_node("Tail"): n.get_node("Tail").scale.z = clampf(p.distance_to(n.get_meta("from")) / 3.0, 0.05, 1.0)   # no longer than the way it has come
 		n.visible = me < 0 or kin(s.team) or lit(p, 0.4)
@@ -378,8 +378,8 @@ func hear(events: Array) -> void:
 				if shots.has(e[1]) and shots[e[1]].visible:
 					var n: Node3D = shots[e[1]]; var x: Node = n.get_child(0); var way: Vector2 = n.get_meta("way"); var look: String = n.get_meta("look")
 					if not x is Summon or not Summon.bite(self, x.kind, n.position):
-						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): var c := Fx.vivid(Fx.tint(look)); Bursts.chips(self, n.position, v3(way, 0.0), look, c); Fx.burst(self, n.position, c, 5, 4.5, 0.1); Fx.pop(self, n.position, c, 1.2)
-						elif sim.map.solid(e[2] + way * 0.5, 0.1): Fx.pop(self, n.position + v3(way, 0.0) * 0.2, Fx.tint(look), 1.3); Fx.spark(self, n.position, Fx.tint(look)); _spent(n, -way * 0.9)   # it glances off the stone
+						if sim.bodies.any(func(o): return o.alive and o.pos.distance_to(e[2]) < 1.3): var c := Fx.vivid(Fx.tint(look)); Bursts.chips(self, n.position, v3(way, 0.0), look, c); Fx.burst(self, n.position, c, 5, 4.5, 0.1); Fx.pop(self, n.position, c, 1.2, Bursts.stuff(look))
+						elif sim.map.solid(e[2] + way * 0.5, 0.1): Fx.pop(self, n.position + v3(way, 0.0) * 0.2, Fx.tint(look), 1.3, Bursts.stuff(look)); Fx.spark(self, n.position, Fx.tint(look)); _spent(n, -way * 0.9)   # it glances off the stone
 						else: _spent(n, way * 0.8)   # its strength is gone
 				if shots.has(e[1]): shots[e[1]].queue_free(); shots.erase(e[1])
 			"quit":

@@ -101,10 +101,14 @@ static func prow(_m: Node3D, f: Fighter, hero: String, _way: Vector3, secs: floa
 	for i in 2:   # the front of it, in the same stuff as the champion's blows, held before them all the way
 		var tw := f.create_tween(); tw.tween_interval(secs * 0.4 * i); tw.tween_callback(func(): if f.visible: Fx.arc(f.hilt, Vector3.DOWN * 0.2, 0.0, 2.1 + 0.3 * i, 150.0 - 24.0 * i, (o[1] as Color).lerp(o[2], 0.3 * i), secs * 0.6 + 0.16, 2, Color.TRANSPARENT, kind))
 static var whose := {}
+static func maker(look: String) -> String:   # who throws things that look like this
+	if whose.is_empty(): for h in Heroes.every(): for s in Body.SLOTS: for a in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("spit", {})]: if a.has("look") and not whose.has(a.look): whose[a.look] = h
+	return whose.get(look, "")
+const SHAPE := {"flame": 0, "sun": 0, "bolt": 1, "drop": 2, "shard": 3, "needle": 3, "petal": 4, "leaf": 4, "feather": 4, "ribbon": 4, "note": 4, "heart": 4, "sprout": 4, "rock": 5, "bone": 5, "coin": 5, "cloud": 6, "star": 7, "flake": 7, "ankh": 7}
+static func stuff(look: String) -> int: return 3 if maker(look) in ["barbatos", "atalanta"] else SHAPE.get(_own(maker(look))[0], 0)   # how a shot's tail and its flashes are shaped
 static func chips(m: Node3D, at: Vector3, way: Vector3, look: String, c: Color) -> void:   # what a shot was made of comes off whoever it hit, on past them and to the sides
 	if Fx.off: return
-	if whose.is_empty(): for h in Heroes.every(): for s in Body.SLOTS: for a in [Heroes.DATA[h][s], Heroes.DATA[h][s].get("spit", {})]: if a.has("look") and not whose.has(a.look): whose[a.look] = h
-	var o := _own(whose.get(look, "")); var size := 0.85 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone", "sun"] else 1.2
+	var o := _own(maker(look)); var size := 0.85 if o[0] in ["cloud", "coin", "rock", "flame", "feather", "bone", "sun"] else 1.2
 	for i in 5:
 		var p := Gifts.piece(o[0], c, o[2]); m.add_child(p); p.position = at; var out := way.rotated(Vector3.UP, (i - 2) * 0.52) * (1.5 if i % 2 else 2.1); var up := 0.55 + 0.35 * (i % 3); var one := i % 2 * 2 - 1
 		var t := p.create_tween(); t.tween_method(func(k: float): p.position = at + out * (1.0 - (1.0 - k) * (1.0 - k)) + Vector3.UP * (up * sin(k * PI) - 0.7 * k * k); p.rotation = Vector3(k * 5.0 * one, atan2(-out.x, -out.z), k * 3.0); p.scale = Vector3.ONE * size * (1.0 - k * k * k), 0.0, 1.0, 0.38 + 0.05 * (i % 3)); t.tween_callback(p.queue_free)
