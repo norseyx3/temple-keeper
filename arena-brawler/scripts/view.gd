@@ -86,7 +86,7 @@ func recast(id: int) -> void:   # practice: another champion in the same place
 	if id == me: f.model.show_through()
 	Fx.burst(self, v3(b.pos, 1.0), b.d.color, 24, 5.0, 0.15); Sfx.at(self, "blink", v3(b.pos, 1.0))
 func zoom(by: float) -> void: Settings.zoom = clampf(Settings.zoom * by, NEAR, FAR)
-func sees(b: Body) -> bool: return not b.away and (me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0)
+func sees(b: Body) -> bool: return (me < 0 or kin(b.team) or seen.get(b.id, 0.0) > 0.0)
 func lit(p: Vector2, r := 0.0) -> bool: return me < 0 or sim.lit(sim.bodies[me], p, r)
 func _look(dt: float) -> void:   # who is in sight
 	for f in men:
@@ -298,7 +298,7 @@ func _aim() -> void:   # your reach, and where an ability will land
 	var strong := s != ""
 	if s == "": s = "m1"
 	if not strong and not Settings.aim_line: return
-	var a: Dictionary = b.abil[s]; var at := men[me].position; at.y = 0.09
+	var a := b.now(s); var at := men[me].position; at.y = 0.09
 	if a.kind in ["shot", "dash", "swing"]:
 		var long: float = a.get("range", a.get("reach", 5.0)); var w: float = a.get("rad", 0.3) * 2.0
 		if a.kind == "swing" and a.cone > 20.0:
@@ -321,6 +321,10 @@ func _spot(a: Dictionary, r: float, at: Vector2, face: Vector2) -> void:   # the
 	spot.visible = true; spot.position = v3(at, 0.1); spot.rotation.y = -Form.turned(a, face).angle()
 
 # ------------------------------------------------------------------ what just happened
+const OVER := Color(0.8, 0.62, 1.0)   # the second bar, and what it is spent on
+func told(e: Array, i: int) -> Dictionary:   # the ability an event speaks of: the usual one, what follows a counter that worked, or an ultimate with both bars behind it
+	var a: Dictionary = sim.bodies[e[1]].abil[e[2]]; var how: int = e[i] if e.size() > i else 0
+	return a.riposte.then if how == 1 and a.has("riposte") and a.riposte.has("then") else (Heroes.mighty(a) if how == 2 else a)
 func hear(events: Array) -> void:
 	for e in events:
 		if me >= 0 and Net.role != Net.GUEST: e = sim.noticed(sim.bodies[me], e); if e == null: continue
@@ -329,20 +333,31 @@ func hear(events: Array) -> void:
 			"fx": _fx(e[1], v3(e[2], 0.1), e[3])
 			"num": if hud: hud.number(e[1], e[2], e[3], e[4] if e.size() > 4 else -1); _hurt(e); if Net.role == Net.GUEST and e.size() > 4 and e[4] >= 0 and e[3] != "heal": sim.bodies[e[1]].last_hit = e[4]   # so that a guest sees which way they fall
 			"cast":
-				var a: Dictionary = sim.bodies[e[1]].abil[e[2]]
+				var a := told(e, 5)
 				if e[2] == "m1" and men[e[1]].model.chain: men[e[1]].model.blow(e[4], e[3])
-				elif e[3] > 0.0: men[e[1]].model.act(e[2], a, e[3])
-			"cancel": if hud and e[1] == me: Sfx.ui("tick", -4, 0.7); hud.number(e[1], 0.0, "cancel", e[1])
+				elif e[3] > 0.0: men[e[1]].model.act(e[2], a, e[3], e[5] if e.size() > 5 else 0)
+			"cancel":
+				var f := men[e[1]]; f.model.quit(); Guise.drop(f); if breaths.has(e[1]) and is_instance_valid(breaths[e[1]]): breaths[e[1]].left = 0.0
+				if e[2] == "f": for n in get_children(): if n is Spectacle and n.man == f: n.wind_down()
+				if e[3] in ["dash", "leap"] and sees(f.b): Fx.burst(self, v3(f.b.pos, 0.1), Color(0.8, 0.76, 0.68), 12, 4.0, 0.16)
+				if hud and e[1] == me: Sfx.ui("tick", -4, 0.7); hud.number(e[1], 0.0, "cancel", e[1])
+			"riposte":   # the counter worked: whose it was can be seen
+				var f := men[e[1]]; if sees(f.b): Bursts.go(self, v3(f.b.pos), sim.bodies[e[3]].hero, 11, 3.0, true); Shine.at(self, v3(f.b.pos), Color(1, 0.75, 0.35), 5.0, 3.0, 0.35, f)
 			"loose":
-				var b := sim.bodies[e[1]]; var a: Dictionary = b.abil[e[2]]
-				if b.cast_time(e[2]) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0)
+				var b := sim.bodies[e[1]]; var how: int = e[3] if e.size() > 3 else 0; var a := told(e, 3)
+				if a.get("cast", 0.0) <= 0.0 and e[2] != "m1": men[e[1]].model.act(e[2], a, 0.0, how)
+				if how == 1 and sees(b): Bursts.go(self, v3(b.pos), b.hero, 5, 1.8, true)
 				if e[2] == "f":
-					Spectacle.use(self, men[e[1]], men); if sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 9.0, 4.0, 1.3, men[e[1]], 0.12); arena.dusk()
+					Spectacle.use(self, men[e[1]], men, how == 2); if sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 9.0, 4.0, 1.3, men[e[1]], 0.12); arena.dusk()
 					Sfx.at(self, "ult_" + b.hero, v3(b.pos if sees(b) else (b.pos / 3.0).round() * 3.0, 1.0), 4.0)
 					shake = maxf(shake, 0.6); arena.cheer = 1.2; if sees(b): Fx.ring(self, v3(b.pos, 0.1), 3.0, team_col(b.team))
-					if hud: hud.call_out(b, a.name)
+					if how == 2 and sees(b):   # both bars went into it
+						for k in 3: Fx.ring(self, v3(b.pos, 0.1 + k * 0.05), 2.4 + k * 1.6, OVER)
+						Fx.beam(self, v3(b.pos, 9.0), v3(b.pos, 0.1), OVER, 1.1, 0.7); Fx.burst(self, v3(b.pos, 1.2), OVER, 40, 9.0, 0.2); Shine.at(self, v3(b.pos), OVER, 12.0, 7.0, 0.9, men[e[1]]); shake = 1.0
+					if hud: hud.call_out(b, a.name, how == 2)
 				elif a.has("cost") and sees(b): Shine.at(self, v3(b.pos), Bursts.tint(b.hero), 5.0, 2.2, 0.5, men[e[1]])
-				if a.has("riposte") and a.kind == "self" and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
+				if a.has("riposte") and a.kind == "self" and how == 0 and sees(b): Bursts.go(self, v3(b.pos), b.hero, 7, 2.2, true); Fx.ring(self, v3(b.pos, 0.1), 1.9, Color(1.0, 0.55, 0.15)); Fx.pop(self, v3(b.pos, 1.1), Color(1.0, 0.7, 0.3), 1.6)   # up goes the guard
+				Guise.wear(self, men[e[1]], "%s.%s" % [b.hero, e[2]] if e[2] != "m2" or how == 1 or a.kind != "self" else "")
 				if a.kind in ["dash", "leap"]: Fx.trail(men[e[1]], 0.4, team_col(b.team)); Bursts.run(self, men[e[1]], b.hero, 0.4)
 				if a.kind == "dash" and sees(b): Bursts.prow(self, men[e[1]], b.hero, v3(b.face).normalized(), clampf(a.get("range", 4.0) / a.get("speed", 16.0), 0.16, 0.4))
 				if a.has("stream") and a.kind == "nova": men[e[1]].model.dance = a.stream[0] * a.stream[1] if a.get("icon", "") == "spin" else 0.0
@@ -376,7 +391,7 @@ func hear(events: Array) -> void:
 				if hud: hud.fell(b, sim.bodies[e[2]] if e[2] >= 0 else null, e[3])
 				if me >= 0: Sfx.crowd(self, "gasp" if kin(b.team) else "cheer", -11.0)
 				if e[2] == me: Sfx.ui("kill")
-			"come":   # one of a labour's later foes, or somebody who is up again
+			"come":   # somebody who is up again
 				var b := sim.bodies[e[1]]; seen[b.id] = 0.12; Fx.petals(self, v3(b.pos, 0.4), b.d.color, 26, 4.0); Fx.ring(self, v3(b.pos, 0.1), 1.8, team_col(b.team)); Fx.beam(self, v3(b.pos, 5.0), v3(b.pos, 0.2), b.d.color.lightened(0.4), 0.35, 0.45)
 			"change": recast(e[1]); if e[1] == me and hud: hud.swapped()
 			"reborn":
@@ -395,7 +410,7 @@ func hear(events: Array) -> void:
 				if hud: hud.round_start(e[1])
 			"count":
 				if arrivals: arrivals = false; sweep = 1.0 if e[1] >= 3 and sim.round_n <= 1 and not sim.practice else 0.0; for f in men: _arrive(f, 0.85 if sweep > 0.0 and me >= 0 else 0.0)   # you come in when the look at the arena has found you
-				Sfx.ui("count" if e[1] else "fight"); if hud and (sim.labour == null or e[1] == 0): hud.big("Fight" if e[1] == 0 else ("Round %d" % sim.round_n if e[1] == 3 and not sim.practice else str(e[1])), 0.7 if e[1] < 3 else 0.95)
+				Sfx.ui("count" if e[1] else "fight"); if hud: hud.big("Fight" if e[1] == 0 else ("Round %d" % sim.round_n if e[1] == 3 and not sim.practice else str(e[1])), 0.7 if e[1] < 3 else 0.95)
 			"closing":
 				Music.play("overtime"); Sfx.ui("horn", -6, 0.8); if hud: hud.big("The arena closes", 1.6)
 			"won":

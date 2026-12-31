@@ -26,7 +26,7 @@ func place(me: Body) -> void:
 
 func before(dt: float, me: Body) -> void:
 	if free: refill(me)
-	else: me.energy = minf(100.0, me.energy + 6.0 * dt)
+	else: me.energy = minf(me.room(), me.energy + 6.0 * dt)
 	spar_t -= dt; var strike := spar_t <= 0.0
 	if strike: spar_t = 1.1
 	shoot_t -= dt; calm = 0.0 if me.hp < mine - 0.1 else calm + dt; mine = me.hp
@@ -63,11 +63,11 @@ func line(id: int) -> String:    # what stands over a dummy
 	return "%d in all  ·  %d a second" % [roundi(c.sum), roundi(c.sum / maxf(1.0, c.t - c.idle))] if c and c.sum > 0.5 and c.idle < 4.0 else ""
 
 func refill(me: Body) -> void:    # everything is ready again, at once
-	me.energy = me.full
+	me.energy = me.room()
 	for s in Body.SLOTS: if s != "m1": me.cd[s] = 0.0
 
 func swap(me: Body, hero: String) -> void:   # somebody else steps in where you stand; nothing else changes
 	var at := me.pos; var way := me.face; var full := me.energy
 	for l in [sim.shots, sim.zones]: for x in l: if x.by == me.id: sim.ev.append(["quit" if l == sim.shots else "gone", x.id])
 	sim.shots = sim.shots.filter(func(x): return x.by != me.id); sim.zones = sim.zones.filter(func(x): return x.by != me.id)
-	me.setup(hero); Runes.wear(me, Settings.runes); me.name = me.d.name; me.pos = sim.map.spot(at, me.r); me.was = me.pos; me.face = way; me.energy = minf(full, me.full)
+	me.setup(hero); Runes.wear(me, Settings.runes); me.name = me.d.name; me.pos = sim.map.spot(at, me.r); me.was = me.pos; me.face = way; me.energy = minf(full, me.room())

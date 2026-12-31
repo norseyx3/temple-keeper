@@ -11,7 +11,7 @@ var name := ""
 var d: Dictionary
 var abil := {}                  # this champion's own copy: boons change it
 var boons: Array = []
-var runes: Array = [0, 0, 0]   # chosen before the match (runes.gd)
+var runes: Array = [0, 0, 0, 0]  # chosen before the match (runes.gd)
 var offer: Array = []           # boons to choose from
 var human := false
 var pos := Vector2.ZERO
@@ -25,9 +25,10 @@ var cap := 200.0                # healing stops here
 var max_hp := 200.0
 var energy := 0.0
 var turn := ""                 # who they become with the next tick, once everybody has seen the ultimate go off
-var full := 100.0              # as much energy as fits: more for whoever has to wait longer for their ultimate
+var full := 100.0              # what their ultimate costs: more for a stronger one
+var second := false            # a rune: a second bar above the first, for an ultimate with more behind it
+const SECOND := 0.75           # how much of the first bar the second one holds
 var alive := true
-var away := false               # not here yet: one of a labour's later foes
 var watch := -1                 # once fallen: whose eyes to look through (a friend's id)
 var cd := {}
 var cast := {}                  # {slot, t, all}
@@ -59,7 +60,7 @@ func setup(h: String) -> void:
 	fresh()
 
 func _become(h: String) -> void:
-	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45); full = d.get("full", 100.0)
+	hero = h; d = Heroes.DATA[h]; r = d.get("wide", 0.45); full = d.f.cost; second = false
 	abil = {}
 	for s in SLOTS: abil[s] = d[s].duplicate(true)
 	Form.stamp(abil, h)
@@ -71,7 +72,7 @@ func change(h: String) -> void:   # another shape for the rest of the match: hea
 	_become(h)
 	for i in Runes.ROWS.size(): Heroes.apply(self, {"do": Runes.ROWS[i].picks[runes[i]][3]})
 	for n in worn: for x in d.boons + Heroes.COMMON: if x[0] == n: Heroes.apply(self, {"do": x[2]}); break
-	turn = ""; hp = maxf(1.0, max_hp * part); cap = max_hp * scar; energy = minf(had, full); combo = 0; combo_t = 0.0; want = ""; stream = {}; swipe = {}
+	turn = ""; hp = maxf(1.0, max_hp * part); cap = max_hp * scar; energy = minf(had, room()); combo = 0; combo_t = 0.0; want = ""; stream = {}; swipe = {}
 	for s in SLOTS: cd[s] = 0.0
 
 static func _via(a: Dictionary, n: String) -> void:   # every part of an ability knows which ability it is
@@ -103,11 +104,19 @@ func speed() -> float:
 	if cast and not st.has("glide"): s *= abil[cast.slot].get("move", 0.55)
 	return s
 func cost(s: String) -> float: return abil[s].get("cost", 0.0)
+func room() -> float: return full * (1.0 + SECOND) if second else full   # as much energy as fits
+func brimming() -> bool: return second and energy >= room() - 0.01
+func chance(s: String) -> bool: return st.has("chance") and SLOTS[int(st.chance.p)] == s   # a counter that worked: the same key does something else for a moment
+func now(s: String) -> Dictionary:   # the ability a key stands for at this moment
+	if chance(s): return abil[s].riposte.then
+	return Heroes.mighty(abil[s]) if s == "f" and brimming() else abil[s]
+func flag(s: String) -> int: return 1 if chance(s) else (2 if s == "f" and brimming() else 0)
 func ready(s: String) -> bool:
+	if chance(s): return true
 	if abil[s].kind == "seed" and seed_at != Vector2.INF: return true
 	return cd[s] <= 0.0 and energy >= cost(s) - 0.01
 func cast_time(s: String) -> float:
 	if abil[s].kind == "seed" and seed_at != Vector2.INF: return 0.0
-	var t: float = abil[s].get("cast", 0.0)
+	var t: float = (abil[s].riposte.then if chance(s) else abil[s]).get("cast", 0.0)
 	if s == "m1" and st.has("hunt"): t *= 0.42
 	return t

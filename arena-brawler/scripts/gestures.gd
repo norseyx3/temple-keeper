@@ -37,6 +37,14 @@ const ALL := {
 	"summon": [[[-26, 0, 0], [30, 20, 10], -40, [30, 20, 10]], [[16, 0, 0], [120, -40, 20], -20, [156, -10, 14]], {"dip": 0.24, "hop": 0.14}],
 	"pull": [[[-22, 0, 0], [96, -6, 0], -60, [96, -6, 0]], [[20, 0, 0], [44, 30, 0], -20, [44, 30, 0]], {"step": -0.3, "legs": [[24, -20], [-14, 20]]}],
 	# on the move
+	"ride": [[[-4, 0, 0], [40, 10, 6], -30, [58, 20, 0]], [[-12, 0, 0], [70, 0, 14], -60, [62, 24, 0]], {"legs": [[62, 62], [74, 74]]}],   # in the saddle, one hand on the reins
+	"couch": [[[-2, -30, 0], [10, 0, 14], -80, [58, 24, 0]], [[-20, -16, 0], [34, 0, 4], -94, [60, 26, 0]], {"legs": [[62, 62], [76, 76]]}],   # a lance under the arm
+	"stand": [[[4, 30, 0], [30, 0, 18], -10, [20, 0, 30]], [[-8, 34, 0], [52, -10, 24], -20, [16, 0, 44]], {"legs": [[14, -14], [18, -18]]}],   # feet apart on something that carries them
+	"dance": [[[-6, 50, 0], [150, 0, 24], 0, [40, 0, 40]], [[6, -50, 0], [166, 0, 34], 0, [80, -60, 30]], {"dip": 0.1, "hop": 0.22, "legs": [[30, -10], [-24, 34]]}],
+	"shoulder": [[[-10, -40, 0], [20, 30, 0], -10, [30, 40, 0]], [[-30, 44, 0], [58, 60, 0], -10, [-30, 0, 24]], {"dip": 0.2, "legs": [[10, -10], [-40, 46]]}],
+	"slide": [[[6, 20, 0], [30, 0, 24], -10, [30, 0, 24]], [[16, 26, 0], [64, -30, 40], -20, [-24, 0, 44]], {"dip": 0.1, "land": 0.16, "legs": [[20, -10], [40, -30]]}],
+	"sprint": [[[-14, 0, 0], [50, 0, 6], -20, [-50, 0, 6]], [[-26, 0, 0], [-58, 0, 10], -60, [62, 0, 6]], {"legs": [[-34, 40], [44, -46]]}],
+	"glide": [[[0, 0, 0], [30, 0, 40], 0, [30, 0, 40]], [[-16, 0, 0], [20, 0, 74], 0, [20, 0, 74]], {"dip": 0.05, "hop": 0.1, "legs": [[-10, -6], [-26, -18]]}],
 	"dive": [[[6, 0, 0], [40, 0, 18], -20, [40, 0, 18]], [[-34, 0, 0], [-46, 0, 26], -70, [-46, 0, 26]], {"dip": 0.12, "legs": [[0, 0], [44, -40]]}],
 	"vault": [[[-24, 0, 0], [-34, 0, 20], -20, [-34, 0, 20]], [[-8, 0, 0], [110, -10, 40], -30, [110, -10, 40]], {"dip": 0.24, "legs": [[20, 20], [60, 34]]}],
 	"fade": [[[-10, 24, 0], [70, 60, 0], -20, [96, 70, 0]], [[8, -40, 0], [60, -50, 40], -40, [84, -50, 30]], {"dip": 0.16}],
@@ -46,7 +54,7 @@ const ALL := {
 	"push_out": [[[10, 0, 0], [50, 30, 0], -20, [50, 30, 0]], [[-24, 0, 0], [92, 4, 0], -84, [92, 4, 0]], {"dip": 0.08, "step": 0.22}]}
 ## Which gestures suit what an ability does; a champion's own number picks among them, and no kit uses one twice while there is another
 const FITS := {"heal": ["offer", "bloom", "breathe"], "guard": ["ward", "bless", "shelter"], "blast": ["burst", "stomp", "roar", "whirl"], "hush": ["bloom", "spread_out", "shelter", "bless"], "lob": ["lob", "call_down", "beckon", "lob_over", "point"],
-	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive"], "leap": ["vault"], "blink": ["fade"], "shot": ["heave", "sling", "push_out"], "great": ["hold_high", "burst", "summon", "beckon"]}
+	"zone": ["plant", "draw_ring", "beckon", "spread_out", "point"], "self": ["gather", "hold_high", "brace", "wave_off"], "counter": ["brace", "wave_off"], "call": ["whistle", "summon"], "pull": ["pull"], "dash": ["dive", "sprint", "shoulder", "slide"], "leap": ["vault", "glide"], "blink": ["fade"], "shot": ["heave", "sling", "push_out"], "great": ["hold_high", "burst", "summon", "beckon"]}
 ## Picked by hand, where the gesture is the character
 const OWN := {"persephone": {"m2": "offer", "q": "ward", "e": "beckon", "r": "draw_ring", "ex1": "bloom", "ex2": "plant", "f": "summon"}, "thor": {"f": "hold_high", "m2": "brace"}, "zeus": {"e": "call_down", "f": "hold_high"}, "charon": {"m2": "breathe"},
 	"poseidon": {"f": "beckon"}, "geb": {"f": "stomp", "e": "plant"}, "polyphemus": {"m2": "stomp"}, "calliope": {"m2": "bless"}, "siren": {"f": "bloom"}, "medusa": {"f": "roar"}, "fafnir": {"f": "roar"}, "tiamat": {"f": "roar"}, "hecate": {"f": "summon"}, "baba_yaga": {"f": "whistle"}, "hades": {"m2": "cast_line", "q": "shroud", "f": "whistle"},
@@ -82,8 +90,12 @@ static func kind(a: Dictionary, slot: String) -> String:
 static func of(hero: String, slot: String) -> String:   # the name of a gesture here, or of a blow in chains.gd
 	if not picked.has(hero): picked[hero] = _pick(hero)
 	return picked[hero].get(slot, "gather")
+const MOVES := {"arthur": {"space": "ride", "ex2": "ride"}, "lancelot": {"space": "couch"}, "gawain": {"space": "ride"}, "galahad": {"space": "ride", "ex2": "stand"}, "heimdall": {"space": "ride"}, "thor": {"space": "stand"}, "dionysus": {"space": "ride"},
+	"poseidon": {"space": "ride"}, "ra": {"space": "stand"}, "zephyrus": {"space": "stand"}, "wukong": {"space": "stand", "ex2": "stand"}, "guinevere": {"space": "dance"}, "xochipilli": {"space": "dance"}, "enkidu": {"space": "sprint"}, "atalanta": {"space": "sprint", "ex2": "sprint"}, "achilles": {"space": "sprint"},
+	"caeneus": {"space": "shoulder"}, "asag": {"space": "shoulder"}, "skadi": {"space": "slide", "ex2": "slide"}, "medusa": {"space": "slide", "ex2": "slide"}, "fafnir": {"space": "slide"}, "hyacinthus": {"space": "glide", "ex2": "glide"}, "khione": {"space": "glide"}, "ne_zha": {"space": "slide", "ex2": "slide"}, "siren": {"space": "dive"}, "antinous": {"space": "dive"},
+	"barbatos": {"space": "slide"}, "patroclus": {"space": "shoulder", "ex2": "vault"}, "chang_e": {"space": "glide"}, "khepri": {"space": "glide"}, "ganymede": {"space": "glide"}, "mordred": {"ex2": "shoulder"}}   # how they get about: no two of a kind move alike
 static func _pick(hero: String) -> Dictionary:
-	var out: Dictionary = OWN.get(hero, {}).duplicate(); var kit: Dictionary = Heroes.DATA[hero]; var n := Heroes.ORDER.find(hero); var blows: Array = Chains.OF.get(hero, [])
+	var out: Dictionary = OWN.get(hero, {}).duplicate(); out.merge(MOVES.get(hero, {}), true); var kit: Dictionary = Heroes.DATA[hero]; var n := Heroes.ORDER.find(hero); var blows: Array = Chains.OF.get(hero, [])
 	for s in ["m2", "q", "e", "r", "ex1", "ex2", "f", "space"]:
 		if out.has(s) or not kit.has(s): continue
 		var a: Dictionary = kit[s]; var k := kind(a, s)
@@ -99,6 +111,7 @@ static func _pick(hero: String) -> Dictionary:
 			if not out.values().has(g) or i == fit.size() - 1: out[s] = g; break
 	return out
 
+static func knows(g: String) -> bool: return ALL.has(g) or Chains.THROWS.has(g) or Chains.POSES.has(g)
 static func weight(g: String) -> Dictionary: return ALL[g][2] if ALL.has(g) else {}
 
 ## One second is one second here: `cast` until it is let go, `hold` for as long as it goes on (with a beat every `beat`), and then the way back.

@@ -34,7 +34,6 @@ var use_boons := true
 var shared := false             # friends see for each other
 var time := 0.0
 var close_at := CLOSE_AT
-var labour: Labours             # one of the Twelve Labours, or null
 var marks := [{}, {}]           # each side's newest call-out: {by, foe, pos, t}
 var time_round := 0.0           # how long the last round lasted
 
@@ -72,7 +71,6 @@ func _place() -> void:
 		b.fresh(); var l: Array = map.spawns[b.team]
 		b.pos = l[n[b.team] % l.size()]; b.was = b.pos; n[b.team] += 1
 		b.face = (map.orb - b.pos).normalized(); b.cmd.aim = b.pos + b.face * 4.0; b.cmd.move = Vector2.ZERO; b.cmd.press = 0
-	if labour: labour.place()
 
 func choose(b: Body, i: int) -> void:
 	if state != BOON or b.offer.is_empty(): return
@@ -154,13 +152,12 @@ func step() -> void:
 				state = FIGHT; clock = 0.0; ev.append(["count", 0])
 				for b in bodies: status(b, "haste", 2.0, 0.25, b)
 		FIGHT:
-			if labour: labour.tick(dt)
 			clock += dt; _live(dt); _ring(dt); _orb(dt); _altars(dt)
 			_judge()
 		OVER:
 			clock -= dt; _live(dt)
 			if clock <= 0.0:
-				if score.max() >= TO_WIN or labour: state = DONE; clock = 0.0; ev.append(["done", 0 if score[0] > score[1] else 1])
+				if score.max() >= TO_WIN: state = DONE; clock = 0.0; ev.append(["done", 0 if score[0] > score[1] else 1])
 				else: round_n += 1; _to_boons()
 		DONE: pass
 
@@ -181,9 +178,6 @@ func _judge() -> void:
 			if not b.alive:
 				b.rest -= DT
 				if b.rest <= 0.0: b.fresh(); b.pos = map.spot(b.pos, b.r); b.was = b.pos; ev.append(["rise", b.id])
-		return
-	if labour:
-		var w := labour.verdict(); if w >= 0: _won(w)
 		return
 	var up := [0, 0]
 	for b in bodies: if b.alive: up[b.team] += 1
@@ -293,10 +287,33 @@ func wish(b: Body, dt: float) -> void:
 	if b.want == "":
 		for i in [1, 0]: if int(b.cmd.hold) & ~b.let_go & (1 << i) and b.ready(Body.SLOTS[i]): b.want = Body.SLOTS[i]; b.want_t = 0.02
 	b.let_go &= int(b.cmd.hold)
-	if b.cmd.cancel and (b.cast or b.stream or b.want != ""):   # nothing is spent, and a button still held down has to be let go first
-		if b.cast or b.stream: ev.append(["cancel", b.id])
-		b.cast = {}; b.stream = {}; b.rest = 0.1; b.want = ""; b.let_go = int(b.cmd.hold)
+	if b.cmd.cancel: call_off(b)
 	b.cmd.cancel = false
+
+## Taking back what is under way: a cast costs no energy, a channel, dash or leap ends there and then, and something that has yet to come down does not.
+## A button still held down has to be let go first. All but the main attack then rest for a moment.
+const CALLED_OFF := 3.0
+func call_off(b: Body) -> void:
+	var s := ""; var what := ""
+	if b.cast: s = b.cast.slot; what = "cast"; b.cast = {}
+	elif b.stream:
+		s = b.stream.slot; what = "stream"
+		for x in b.stream.a.get("own", []): if b.st.has(x[0]) and b.st[x[0]].by == b.id: b.st.erase(x[0])   # what they were given for its length goes with it
+		b.stream = {}
+	elif b.move.get("slot", "") != "" and b.move.kind in ["dash", "leap"]: s = b.move.slot; what = b.move.kind; b.move = {}; b.pos = map.spot(b.pos, b.r)
+	var via: String = b.hero + "." + s
+	if what in ["", "stream"] and not guessing:
+		for i in range(zones.size() - 1, -1, -1):
+			var z: Dictionary = zones[i]
+			if z.by != b.id or z.delay <= 0.0 or (s != "" and z.a.get("via", "") != via): continue
+			if s == "": via = z.a.get("via", ""); s = via.get_slice(".", 1); what = "coming"
+			ev.append(["gone", z.id]); zones.remove_at(i)
+	if s != "":
+		if not guessing: ev.append(["cancel", b.id, s, what])
+		b.rest = 0.1; b.swipe = {}
+		if s != "m1" and b.cd.has(s): b.cd[s] = maxf(b.cd[s], CALLED_OFF)
+	if s != "" or b.want != "": b.let_go = int(b.cmd.hold)
+	b.want = ""
 
 func _walk(b: Body, dt: float) -> void:
 	var v: Vector2 = Vector2(b.cmd.move).limit_length(1.0) * b.speed()
@@ -339,7 +356,10 @@ func _elbows(b: Body) -> Vector2:
 ## A guest's own champion moves at once on their screen, without waiting for the host: the same walking, but nothing is hurt.
 ## So do its own casts, leaps and dashes, by the same wishes as on the host.
 var guessed := []                     # what began in the last guess: ["cast", slot] or ["loose", slot]
+var guessing := false
 func guess(b: Body, dt: float) -> void:
+	guessing = true; _guess(b, dt); guessing = false
+func _guess(b: Body, dt: float) -> void:
 	guessed.clear()
 	for x in Body.SLOTS: b.cd[x] = maxf(0.0, b.cd[x] - dt)
 	for n in b.st.keys(): b.st[n].t -= dt; if b.st[n].t <= 0.0: b.st.erase(n)
@@ -350,7 +370,7 @@ func guess(b: Body, dt: float) -> void:
 		b.cast.t -= dt
 		if b.cast.t <= 0.0: _guess_loose(b, b.cast.slot)
 	elif b.want != "" and (b.cast or b.rest <= 0.0 and b.move.is_empty()) and can(b, b.want):
-		var s := b.want; b.want = ""; var secs := b.cast_time(s); guessed.append(["cast", s])
+		var s := b.want; b.want = ""; var secs := b.cast_time(s); guessed.append(["cast", s, b.flag(s)])
 		if secs <= 0.0: _guess_loose(b, s)
 		else: b.cast = {"slot": s, "t": secs, "all": secs}
 	if b.move.is_empty(): _walk(b, dt); return
@@ -365,8 +385,9 @@ func guess(b: Body, dt: float) -> void:
 		if m.t >= m.all: b.pos = m.to; b.move = {}
 
 func _guess_loose(b: Body, s: String) -> void:
-	var a: Dictionary = b.abil[s]; var again: bool = b.seed_at != Vector2.INF and a.kind == "seed"; b.cast = {}; b.rest = a.get("rest", 0.15); guessed.append(["loose", s])
-	if not again: b.energy = maxf(0.0, b.energy - b.cost(s)); b.cd[s] = a.get("cd", 0.0)
+	var a := b.now(s); var how := b.flag(s); var again: bool = b.seed_at != Vector2.INF and a.kind == "seed"; b.cast = {}; b.rest = a.get("rest", 0.15); guessed.append(["loose", s, how])
+	if how == 1: b.st.erase("chance")
+	elif not again: b.energy = maxf(0.0, b.energy - a.get("cost", 0.0)); b.cd[s] = a.get("cd", 0.0)
 	if a.kind in ["leap", "blink", "dash"]: Kits.set_off(self, b, s, a)
 
 func crop(b: Body, s: String) -> int:   # for an ability that gathers something up: how much there is to gather. -1 for every other ability
@@ -378,26 +399,27 @@ func can(b: Body, s: String) -> bool:
 	if not b.ready(s) or crop(b, s) == 0: return false   # nothing to gather: nothing is spent
 	if s != "m1" and b.has("silence"): return false
 	if s == "m1" and b.stream and b.stream.a.get("puff", false): return false   # the mouth is full; any other ability ends the breath
-	if b.has("root") and b.abil[s].kind in ["leap", "dash", "blink"]: return false
+	if b.has("root") and b.now(s).kind in ["leap", "dash", "blink"]: return false
 	return state == FIGHT or state == OVER
 
 func _start(b: Body) -> void:
 	var s := b.want; b.want = ""
-	var t := b.cast_time(s); var a: Dictionary = b.abil[s]
+	var t := b.cast_time(s); var a := b.now(s)
 	if s != "space" and s != "ex2" and b.has("hide") and a.kind != "self": b.st.erase("hide")
 	if b.stream and b.stream.a.get("puff", false): b.stream = {}
-	ev.append(["cast", b.id, s, t, b.combo])
+	ev.append(["cast", b.id, s, t, b.combo, b.flag(s)])
 	if t <= 0.0: _loose(b, s); return
 	b.cast = {"slot": s, "t": t, "all": t}
 
 func _loose(b: Body, s: String) -> void:
-	b.cast = {}; b.rest = b.abil[s].get("rest", 0.15)
+	var a := b.now(s); var how := b.flag(s); b.cast = {}; b.rest = a.get("rest", 0.15)
 	b.face = b.aim_dir()
 	var again: bool = b.seed_at != Vector2.INF and b.abil[s].kind == "seed"
-	if not again:
-		b.energy -= b.cost(s); b.cd[s] = b.abil[s].get("cd", 0.0)
-	ev.append(["loose", b.id, s])
-	var a: Dictionary = b.abil[s]; Kits.go(self, b, s, a)
+	if how == 1: b.st.erase("chance")
+	elif not again: b.energy -= a.get("cost", 0.0); b.cd[s] = a.get("cd", 0.0)
+	if how == 2: for k in Body.SLOTS: if k != "f": b.cd[k] = 0.0   # with both bars behind it, everything else is ready again too
+	ev.append(["loose", b.id, s, how])
+	Kits.go(self, b, s, a)
 	if a.has("change"): b.turn = a.change
 	if s == "m1" and Chains.OF.has(b.hero) and not Chains.fights(b.hero): b.combo = (b.combo + 1) % Chains.size(b.hero); b.combo_t = Chains.WAIT
 
@@ -477,7 +499,6 @@ func _fall(t: Body) -> void:
 		t.cast = {}; t.stream = {}; ev.append(["reborn", t.id, x.by, x.get("via", "")]); snd("bloom", t.pos); return
 	t.alive = false; t.hp = 0.0; t.cast = {}; t.move = {}; t.stream = {}; t.st = {}; t.tally.falls += 1; t.vel = Vector2.ZERO
 	if practice: t.rest = 2.0
-	if labour: labour.fell(t)
 	if t.last_hit >= 0: bodies[t.last_hit].tally.kills += 1
 	for i in t.sore: if t.sore[i] > time and i != t.last_hit and bodies[i].team != t.team: bodies[i].tally.helps += 1
 	if t.last_hit >= 0: for o in bodies: if o.team != t.team and o.id != t.last_hit and not t.sore.get(o.id, 0.0) > time and bodies[t.last_hit].kept.get(o.id, 0.0) > time: o.tally.helps += 1   # whoever kept the winner of that fight on their feet
@@ -507,7 +528,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	var tall: bool = a.get("tall", false) and t.leaping()   # storms reach up to whoever jumps over them
 	if t.untouchable() and not tall: return false
 	if t.has("counter") and not a.get("quiet", false):
-		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src, bodies[x.by] if x.get("by", -1) >= 0 else t); return false
+		var x: Dictionary = t.st.counter; t.st.erase("counter"); ev.append(["num", t.id, 0.0, "counter"]); snd("clang", t.pos); Kits.riposte(self, t, src, bodies[x.by] if x.get("by", -1) >= 0 else t, a.get("dmg", 0.0) * mul, x); return false
 	if t.has("block") and dir.dot(t.face) < -0.3:
 		snd("clang", t.pos); say("spark", t.pos + t.face * 0.7, Color(1, 0.85, 0.5)); ev.append(["num", t.id, 0.0, "block"]); gain(t, 6.0); return false
 	var dmg: float = a.get("dmg", 0.0) * mul; var crack := false
@@ -529,7 +550,7 @@ func touch(src: Body, t: Body, a: Dictionary, dir: Vector2, mul := 1.0, melee :=
 	if a.get("drain", 0.0) > 0.0: heal(src, a.drain, src)
 	gain(src, a.get("gain", 6.0)); return true
 
-func gain(b: Body, n: float) -> void: b.energy = clampf(b.energy + n, 0.0, b.full)
+func gain(b: Body, n: float) -> void: b.energy = clampf(b.energy + n, 0.0, b.room())
 
 func shove(t: Body, by: Vector2) -> void:   # carry someone this far in a third of a second
 	t.move = {}; t.st.erase("shove"); t.st["shove"] = {"t": 0.32, "all": 0.32, "p": 0.0, "by": t.id, "at": by / 0.32}

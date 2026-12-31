@@ -18,17 +18,15 @@ func _ready() -> void:
 			"how": main.how(); await wait(16)
 			"options": main.options(main.title); await wait(16)
 			"runes": main.backdrop(); main.rune_page(main.select); await wait(30)
-			"labours": Settings.labours = {"lion": [2, 41.3], "hydra": [1, 38.0], "hind": [0, 66.2]}; main.labours(); await wait(30)
-			"champions": main.backdrop(); main.champion_page(main.labours); await wait(30)
-			"labour":   # labour:id:hero:secs
-				Settings.difficulty = 1; main.begin(a[2], false, a[1]); main.sim.clock = 0.1; main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true); await run(float(a[3]))
-			"begun":   # begun:id:hero:secs : a labour from its first moment
-				Settings.difficulty = 1; main.begin(a[2], false, a[1]); main.brains.append(Brain.new(main.sim.bodies[0], main.sim, 2)); main.set_meta("auto", true); await run(float(a[3]))
-			"laboured":   # laboured:id:won : its last page
-				main.begin("skadi", false, a[1]); await wait(5); for z in 200: main.sim.step(); main.sim.ev.clear()
-				main.sim.state = Sim.DONE; main.sim.score = [1, 0] if a[2] == "1" else [0, 1]; main.sim.time_round = 43.2; main.finish(); await wait(5); await skip(400)
 			"arenas": main.backdrop(); main.arena_page("duat", func(m): pass); await wait(30)
 			"art": main.your_art()
+			"cup":   # cup:hero:slot:seconds:energy as a part of one bar : the page's bottom with the second bar, and a mighty ultimate
+				Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(a[1]); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0
+				for b in main.brains: b.stay = true
+				for b in s.bodies: b.pos = s.map.orb + Vector2(-2.4, 4.6) + (Vector2(5.4, (b.id - 3) * 1.7) if b.team == 1 else Vector2(-b.id * 2.4, b.id * 0.6)); b.was = b.pos
+				var me: Body = s.bodies[0]; me.second = 1; me.energy = me.full * float(a[4]); main.set_physics_process(false)
+				for k in int((float(a[3]) + me.cast_time(a[2])) * 60): me.cmd.aim = s.bodies[3].pos; me.cmd.press = (1 << Body.SLOTS.find(a[2])) if k == 20 else 0; me.cmd.hold = 0; s.step(); main.view.hear(s.ev); s.ev.clear(); RenderingServer.render_loop_enabled = false; await get_tree().process_frame
+				RenderingServer.render_loop_enabled = true; await wait(2)
 			"practice":   # practice:hero[:to] : the range; with a second champion, their switch; with "pick", the row of faces; with "card", an ability explained
 				Settings.map = "olympus"; main.begin(a[1], true); await run(0.5); main.set_physics_process(false); var s: Sim = main.sim
 				for k in 90: s.bodies[0].cmd.aim = s.bodies[1].pos; s.bodies[0].cmd.hold = 1; s.bodies[0].cmd.move = Vector2.UP if s.bodies[0].pos.distance_to(s.bodies[1].pos) > 1.8 else Vector2.ZERO; main.range_.before(Sim.DT, s.bodies[0]); s.step(); main.range_.after(Sim.DT); main.view.hear(s.ev); s.ev.clear(); await get_tree().process_frame
@@ -90,7 +88,7 @@ func _ready() -> void:
 					var h := rows[n].get_slice(".", 0); var sl := rows[n].get_slice(".", 1); RenderingServer.render_loop_enabled = false; Settings.map = "olympus"; Settings.size = 2; Settings.boons = false; main.begin(h); var s: Sim = main.sim; s.state = Sim.FIGHT; s.clock = 1.0; main.hud.word_t = 0.0; main.set_physics_process(false); seed(4); for b in main.brains: b.stay = true
 					for q in main.get_children(): if q is CanvasLayer and q.layer == 9: q.visible = false
 					var me: Body = s.bodies[0]; me.energy = me.full; var near := float(a[2]) if a.size() > 2 else (2.0 if Chains.fights(h) else 4.4); var foe := s.bodies.filter(func(o): return o.team == 1); var kin: Body = s.bodies[1]
-					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + (Vector2(3.0, 0.6) if me.abil[sl].kind == "friend" else Vector2(1.2, -2.0)); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
+					me.pos = s.map.orb + Vector2(-2.2, 4.8); kin.pos = me.pos + (Vector2(3.0, 0.6) if me.abil[sl].kind == "friend" else Vector2(1.2, -2.0) if sl != "space" else Vector2(5.5, -1.5)); kin.hp = kin.max_hp * 0.6; for k in 2: foe[k].pos = me.pos + Vector2(near, k * 1.5 - 0.4)
 					for b in s.bodies: b.was = b.pos
 					main.view.still = true; main.view.fog.visible = false; main.view.cam.position = View.v3(me.pos + Vector2(1.6, 0)) + Vector3(0, 9.2, 6.2); main.hud.visible = false; main.set_physics_process(false); var c := me.cast_time(sl); var when := [c * 0.6, c + 0.05, c + 0.15, c + 0.3, c + 0.55, c + 0.95]; var got := 0; var step := 0
 					while got < 6 and step < 400:

@@ -18,7 +18,7 @@ func _init() -> void:
 			var hp0 := s.bodies[2].hp + s.bodies[3].hp; var mine := b.hp + s.bodies[1].hp; var from := b.pos; var far := 0.0; var seen := {}
 			for k in 200:
 				b.cmd.aim = s.bodies[2].pos if a.kind != "friend" and a.kind != "fetch" else s.bodies[1].pos
-				if a.kind in ["blink", "leap"] and a.has("leave"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
+				if a.kind in ["blink", "leap"] and a.has("leave") and not a.get("land", {}).has("fx"): b.cmd.aim = Vector2(-6, -1)   # off to the side, so nobody is jostled out of what is left behind
 				if a.get("shape", "") == "ring": b.cmd.aim += Vector2(0, (a.rad + a.hole) * 0.5)   # its middle is empty
 				if a.get("shape", "") == "lane" and a.has("heal"): b.cmd.aim = Vector2(-5.1, 4)   # a narrow one: between friend and foe
 				if a.get("shape", "") == "roads" and a.has("heal"): b.cmd.aim = b.pos + (s.bodies[2].pos - b.pos).normalized() * 0.5   # you where they meet, the foe down one of them
@@ -78,7 +78,7 @@ func _init() -> void:
 			for bn in l:
 				var b := Body.new(); b.setup(h); var before := str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]); Heroes.apply(b, {"do": bn[2]}); ok(before != str(b.abil) + str([b.max_hp, b.dmg_mul, b.heal_mul, b.speed_mul, b.drain, b.energy]), h + " boon does nothing: " + bn[0])
 		for sl in Body.SLOTS: Heroes.facts(Heroes.DATA[h][sl])
-	_sight(); _ground(); _walls(); _finding(); _changing(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _codex(); _blame(); _labours()
+	_calling_off(); _counters(); _brimming(); _sight(); _ground(); _walls(); _finding(); _changing(); _sweeps(); _woes(); _gifts(); _grounds(); _landings(); _presses(); _lessons(); _calls(); _chains(); _icons(); _rivers(); _again(); _ambrosia(); _watching(); _runes(); _codex(); _blame()
 	print("checks done, %d wrong" % bad); quit()
 
 func _sight() -> void:   # a cone ahead, blocked by what stands there; the darkness on the floor must agree
@@ -154,7 +154,7 @@ func _finding() -> void:   # everybody has a number of their own and can be foun
 	ok(Finder.fits("thoth", "egypt") and Finder.fits("tuer_shen", "tuer") and not Finder.fits("thoth", "greek") and Finder.fits("arthur", "camelot tank"), "searching finds the wrong champions")
 func _changing() -> void:   # Cú Chulainn's ultimate makes somebody else of him, with the same boons and runes, until the match is over
 	var s := arena("cu_chulainn"); var b := s.bodies[0]; Runes.wear(b, [1, 1, 1]); b.boons = ["Sharp Point"]; b.hp = b.max_hp * 0.5; b.energy = 100.0; ok(not b.ready("f"), "his ultimate costs no more than others")
-	b.energy = 130.0; b.cmd.press = 1 << 8; for i in 70: s.step(); b.cmd.press = 0
+	b.energy = b.full; b.cmd.press = 1 << 8; for i in 70: s.step(); b.cmd.press = 0
 	ok(b.hero == "riastrad" and b.energy < 20.0 and absf(b.hp / b.max_hp - 0.5) < 0.12, "the change went wrong: %s %.0f %.0f/%.0f" % [b.hero, b.energy, b.hp, b.max_hp]); ok(b.abil.m1.dmg > Heroes.DATA.riastrad.m1.dmg, "boons are lost in the change")
 	b.fresh(); ok(b.hero == "riastrad", "the change wears off between rounds"); ok(Heroes.base(b.hero) == "cu_chulainn", "nobody knows who he was")
 func _sweeps() -> void:   # every sweep that has a look of its own is a sweep somebody has, and none that isn't a plain cut is forgotten
@@ -261,11 +261,60 @@ func _watching() -> void:   # the fallen look through a friend, and can choose w
 	ok(s.watched(b) == x, "the fallen do not watch a friend"); b.cmd.press = 1; s.step(); ok(s.watched(b) == y and s.eyes(b) == [y], "a press does not move on to the next friend"); s.step(); ok(s.watched(b) == y, "one press moves on twice")
 	s.hurt(y, 9999.0, s.bodies[3], "hit"); ok(s.watched(b) == x, "still watching somebody who has fallen")
 
+func _calling_off() -> void:   # C takes back whatever is under way, and it rests three seconds
+	for h in Heroes.every():
+		for slot: String in Body.SLOTS:
+			var a: Dictionary = Heroes.DATA[h][slot]; if slot == "m1" or a.kind in ["harvest", "recall"]: continue
+			var begun: bool = a.has("stream") or a.kind in ["dash", "leap"]
+			if a.get("cast", 0.0) <= 0.05 and not begun: continue
+			for late in [false, true]:
+				if late and not begun or not late and a.get("cast", 0.0) <= 0.05: continue
+				var s := arena(h); var b := s.bodies[0]; b.energy = b.full; b.cmd.aim = b.pos + Vector2(6, 0); b.cmd.press = 1 << Body.SLOTS.find(slot); s.step()
+				if late:
+					for i in 60:
+						if b.stream or b.move: break
+						s.step()
+				var was := b.energy; if late and not (b.stream or b.move): ok(false, "%s.%s never got going" % [h, slot]); continue
+				b.cmd.cancel = true; s.step()
+				ok(b.cast.is_empty() and b.stream.is_empty() and b.move.is_empty(), "%s.%s goes on after C" % [h, slot]); ok(b.cd[slot] > 2.9, "%s.%s is ready at once after C" % [h, slot]); ok(late or b.energy >= b.full - 0.5, "%s.%s costs energy though it was taken back" % [h, slot])
+				ok(s.ev.any(func(e): return e[0] == "cancel" and e[2] == slot), "%s.%s: nobody is told" % [h, slot]); ok(not s.map.solid(b.pos, b.r * 0.7), "%s.%s ends inside a wall" % [h, slot]); if was < 0.0: pass
+func _counters() -> void:   # every counter that works does something of its own
+	var kinds := {}
+	for h in Heroes.every():
+		for slot: String in Body.SLOTS:
+			var a: Dictionary = Heroes.DATA[h][slot]; if not a.has("riposte"): continue
+			var r: Dictionary = a.riposte; var sign_ := ""
+			for k in ["jump", "blast", "spray", "leave", "owe", "drink", "bank", "then", "trade", "back", "throw", "energy", "sap", "hold_up", "rush", "ready", "dull", "keep", "ring"]: if r.has(k): sign_ += k + (str(r[k].get("look", r[k].get("kind", ""))) if r[k] is Dictionary else "") + " "
+			for x in r.get("own", []): if x[0] in ["ghost", "hide"]: sign_ += x[0] + " "
+			for x in r.get("fx", r.get("blast", {}).get("fx", [])): sign_ += x[0] + " "
+			ok(not kinds.has(sign_), "%s's counter does the same as %s's: %s" % [h, kinds.get(sign_, ""), sign_]); kinds[sign_] = h
+			var s := arena(h); var b := s.bodies[0]; var foe: Body = s.foes(b)[0]; foe.pos = b.pos + Vector2(1.8, 0); b.energy = b.full; b.cmd.aim = foe.pos; b.cmd.press = 1 << Body.SLOTS.find(slot)
+			for i in 40:
+				s.step()
+				if b.has("counter"): break
+			ok(b.has("counter"), "%s.%s puts no guard up" % [h, slot]); var hp := b.hp; s.ev.clear(); s.touch(foe, b, {"dmg": 12.0, "kind": "swing"}, Vector2.LEFT, 1.0, true)
+			ok(b.hp >= hp and s.ev.any(func(e): return e[0] == "riposte"), "%s's counter does not work" % h)
+			if r.has("then"):
+				ok(b.has("chance") and b.ready(slot), "%s: no second half" % h); var before := foe.hp; for i in 12: s.step()
+				foe.pos = b.pos + Vector2(2.0, 0); b.cmd.aim = foe.pos; b.cmd.press = 1 << Body.SLOTS.find(slot); for i in 50: s.step()
+				ok(not b.has("chance"), "%s: the second half does not go off" % h); ok(foe.hp < before or r.then.get("use", "") == "escape", "%s: the second half does nothing" % h)
+			for i in 60: s.step()
+func _brimming() -> void:   # a second bar, for an ultimate with more behind it
+	for h in Heroes.every():
+		var s := arena(h); var b := s.bodies[0]; Runes.wear(b, [0, 0, 0, 1]); s.gain(b, 999.0); ok(absf(b.energy - b.full * 1.75) < 0.1, "%s: the second bar holds %.0f" % [h, b.energy]); ok(b.brimming(), h + " never brims")
+		var a: Dictionary = b.abil.f; var m := b.now("f"); ok(m.get("mighty", false) and m.cost > a.cost and (m.get("dmg", 0.0) > a.get("dmg", 0.0) or m.get("heal", 0.0) > a.get("heal", 0.0) or m.get("own", []) != a.get("own", [])), h + ": both bars do no more than one"); ok(a.cost == Heroes.DATA[h].f.cost, h + ": the usual one has changed")
+		for k in ["q", "e"]: b.cd[k] = 9.0
+		b.cmd.aim = b.pos + Vector2(3, 0); b.cmd.press = 1 << 8
+		for i in 60:
+			s.step()
+			if b.energy < 60.0: break
+		ok(b.energy < 60.0 and b.cd.q < 1.0, "%s: it leaves %.0f energy" % [h, b.energy]); for i in 120: s.step()
+		b.energy = b.full + 10.0; ok(not b.brimming() and not b.now("f").has("mighty"), h + ": half a second bar counts")
 func _runes() -> void:
-	ok(Runes.fair([9, -4, "x"]) == [2, 0, 0] and Runes.fair(null) == [0, 0, 0], "runes from outside are not checked")
-	for h in Heroes.every(): for i in 3: for k in 3:
-		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0]; l[i] = k; Runes.wear(b, l)
-		var same: bool = a.max_hp == b.max_hp and a.speed_mul == b.speed_mul and a.dmg_mul == b.dmg_mul and a.heal_mul == b.heal_mul and a.abil.space.cd == b.abil.space.cd and a.abil.m1.gain == b.abil.m1.gain
+	ok(Runes.fair([9, -4, "x"]) == [2, 0, 0, 0] and Runes.fair(null) == [0, 0, 0, 0], "runes from outside are not checked")
+	for h in Heroes.every(): for i in 4: for k in 3:
+		var a := Body.new(); a.setup(h); var b := Body.new(); b.setup(h); var l := [0, 0, 0, 0]; l[i] = k; Runes.wear(b, l)
+		var same: bool = a.max_hp == b.max_hp and a.speed_mul == b.speed_mul and a.dmg_mul == b.dmg_mul and a.heal_mul == b.heal_mul and a.abil.space.cd == b.abil.space.cd and a.abil.m1.gain == b.abil.m1.gain and a.room() == b.room()
 		ok(same == (k == 0), "%s: rune %d.%d %s" % [h, i, k, "changes something" if k == 0 else "does nothing"]); ok(b.hp == b.max_hp, "a rune leaves %s hurt" % h)
 
 func _codex() -> void:   # everybody has a story, and it has an end and a source
@@ -288,17 +337,3 @@ func _blame() -> void:   # every way to fall names the ability that did it
 				if not s.bodies[2].alive: break
 				s.ev.clear()
 
-func _labours() -> void:   # each can be won by felling whoever stands there, and lost; nobody waits forever
-	ok(Labours.LIST.size() == 12, "there are not twelve labours")
-	for l in Labours.LIST:
-		for win in [true, false]:
-			var s := Sim.new(l.map, 5); for h in Labours.company("thor", l.id): s.add(h, 0)
-			var lab := Labours.new(l.id); lab.enter(s); s.begin(); s.state = Sim.FIGHT; ok(s.bodies.filter(func(b): return b.team == 1 and b.alive).size() == l.get("start", l.foes.size()), l.id + ": the wrong number of foes at the start")
-			for t in 60 * 30:
-				if t % 20 == 0:
-					if l.get("rule", "") == "apples": s.orb.hp = 1.0; s.hit_orb(s.bodies[0] if win else lab.foes_[0], 5.0)
-					else: for b in s.bodies: if b.alive and (b.team == 1) == win: b.st = {}; s.hurt(b, 99999.0, s.bodies[0] if win else lab.foes_[0])
-				s.step(); s.ev.clear()
-				if s.state == Sim.DONE: break
-			ok(s.state == Sim.DONE and (s.score[0] > s.score[1]) == win, "%s: %s" % [l.id, "cannot be won" if win else "cannot be lost"])
-	ok(Labours.after("lion") == "hydra" and Labours.after("hound") == "", "the labours are out of order")

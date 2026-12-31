@@ -343,7 +343,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Itztlacoliuhqui (`itztlacoliuhqui_`) | Curved Obsidian | Turned to Stone | Cold Snap | Straw Broom | See As I See | Plant-Killer | The Arrow, Returned | Clean Sweep | Everything Lies Fallow |
 | Asag (`asag_`) | Boulder Fists | Hide of Stone | Landslide | Head Fever | Sons of the Mountain | The Rivers Boil | Close Ranks | Rockfall | The Army of Stones |
 | Geb (`geb_`) | Field Mattock | Barley on His Back | Go to Ground | The Great Cackler | He Laughs | In the Ribs | The Egg the Sun Came From | High Country | Nut Above, Geb Below |
-| Fafnir (`fafnir_`) | Claw, Claw, Bite | Helm of Terror | Uncoil | Venom | Mine | Give It Back | Tail | Only the Belly | A River of Venom |
+| Fafnir (`fafnir_`) | Claw, Claw, Bite | Helm of Terror | Uncoil | Venom Breath | Mine | Give It Back | Tail | Only the Belly | A River of Venom |
 | Xiuhtecuhtli (`xiuhtecuhtli_`) | Fire Drill | Turquoise Mask | Walk on Coals | Turquoise Serpent | Three Hearthstones | First Into the Fire | Four Roads and the Middle | Share the Fire | The Binding of the Years |
 | Dullahan (`dullahan_`) | Spine Whip | No Gate Holds | Black Horse | Hold Up the Head | Basin of Blood | He Says Your Name | The Silent Coach | Does Not Stop | The Dead Ride With Him |
 | Itzpapalotl (`itzpapalotl_`) | Jaguar Claws | The Cloak Nobody Sees | Flutter | Loose Knives | Follow the Deer | Rain of Glass | Moth, Flame | Tamoanchan | Wings Open, Wings Close |
@@ -466,16 +466,16 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Achilles:** `achilles_m2`, `achilles_space`, `achilles_q`, `achilles_e`, `achilles_r`, `achilles_ex1`, `achilles_ex2`, `achilles_ex2_land`, `swing_achilles`, `swing_achilles_end`, `ult_achilles`
 - **Patroclus:** `patroclus_m2`, `patroclus_space`, `patroclus_q`, `patroclus_e`, `patroclus_r`, `patroclus_ex1`, `patroclus_ex2`, `patroclus_ex2_land`, `swing_patroclus`, `swing_patroclus_end`, `ult_patroclus`
 - **Polyphemus:** `polyphemus_m2`, `polyphemus_space`, `polyphemus_space_land`, `polyphemus_q`, `polyphemus_e`, `polyphemus_r`, `polyphemus_ex1`, `polyphemus_ex2`, `polyphemus_f`, `swing_polyphemus`, `swing_polyphemus_end`, `ult_polyphemus`
-- **Camazotz:** `camazotz_m2`, `camazotz_space`, `camazotz_q`, `camazotz_e`, `camazotz_r`, `camazotz_ex1`, `camazotz_ex2`, `camazotz_ex2_land`, `swing_camazotz`, `swing_camazotz_end`, `ult_camazotz`
+- **Camazotz:** `camazotz_m2`, `blink`, `camazotz_space`, `camazotz_q`, `camazotz_e`, `camazotz_r`, `camazotz_ex1`, `camazotz_ex2`, `camazotz_ex2_land`, `swing_camazotz`, `swing_camazotz_end`, `ult_camazotz`
 - **Hou Yi:** `hou_yi_m2`, `hou_yi_m2_land`, `hou_yi_space`, `hou_yi_space_land`, `hou_yi_q`, `hou_yi_e`, `hou_yi_r`, `hou_yi_ex1`, `hou_yi_ex2`, `swing_hou_yi`, `swing_hou_yi_end`, `ult_hou_yi`
 - **Ne Zha:** `ne_zha_m2`, `flame`, `ne_zha_space`, `ne_zha_q`, `ne_zha_e`, `ne_zha_r`, `ne_zha_ex1`, `ne_zha_ex2`, `swing_ne_zha`, `swing_ne_zha_end`, `ult_ne_zha`
 - **Set:** `set_m2`, `set_space`, `set_q`, `set_e`, `set_r`, `set_ex1`, `set_ex2`, `set_ex2_land`, `set_f`, `swing_set`, `swing_set_end`, `ult_set`
 - **Horus:** `horus_m2`, `horus_space`, `horus_space_land`, `horus_q`, `horus_e`, `horus_r`, `horus_ex1`, `horus_ex2`, `horus_ex2_land`, `swing_horus`, `swing_horus_end`, `ult_horus`
 - **Loki:** `loki_m2`, `loki_space`, `blink`, `loki_q`, `loki_e`, `loki_r`, `loki_ex1`, `loki_ex2`, `loki_f`, `swing_loki`, `swing_loki_end`, `ult_loki`
-- **Thor:** `thor_m2`, `thunder`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
+- **Thor:** `thor_m2`, `thor_space`, `thor_q`, `thor_e`, `thor_r`, `thor_ex1`, `thor_ex2`, `thor_ex2_land`, `swing_thor`, `swing_thor_end`, `ult_thor`
 - **Heimdall:** `heimdall_m2`, `heimdall_space`, `heimdall_q`, `heimdall_e`, `heimdall_r`, `heimdall_ex1`, `heimdall_ex2`, `swing_heimdall`, `swing_heimdall_end`, `ult_heimdall`
 - **Eitri:** `eitri_m2`, `eitri_space`, `eitri_space_crash`, `eitri_q`, `eitri_e`, `eitri_r`, `eitri_ex1`, `eitri_ex2`, `swing_eitri`, `swing_eitri_end`, `ult_eitri`
-- **Uriel:** `uriel_m2`, `uriel_space`, `uriel_space_land`, `uriel_q`, `uriel_e`, `uriel_r`, `uriel_ex1`, `uriel_ex2`, `uriel_ex2_land`, `swing_uriel`, `swing_uriel_end`, `ult_uriel`
+- **Uriel:** `uriel_m2`, `flame`, `uriel_space`, `uriel_space_land`, `uriel_q`, `uriel_e`, `uriel_r`, `uriel_ex1`, `uriel_ex2`, `uriel_ex2_land`, `swing_uriel`, `swing_uriel_end`, `ult_uriel`
 - **Itztlacoliuhqui:** `itztlacoliuhqui_m2`, `itztlacoliuhqui_space`, `itztlacoliuhqui_q`, `itztlacoliuhqui_e`, `itztlacoliuhqui_r`, `itztlacoliuhqui_ex1`, `itztlacoliuhqui_ex2`, `swing_itztlacoliuhqui`, `swing_itztlacoliuhqui_end`, `ult_itztlacoliuhqui`
 - **Asag:** `asag_m2`, `asag_space`, `asag_q`, `asag_e`, `asag_r`, `asag_ex1`, `asag_ex2`, `swing_asag`, `swing_asag_end`, `ult_asag`
 - **Geb:** `geb_m2`, `geb_space`, `geb_space_land`, `geb_q`, `geb_e`, `geb_r`, `geb_ex1`, `geb_ex2`, `swing_geb`, `swing_geb_end`, `ult_geb`
@@ -519,17 +519,17 @@ Panels and buttons stretch: the outer **6 pixels stay as drawn**, and the middle
 - **Caer:** `caer_ibormeith_m1`, `caer_ibormeith_m2`, `caer_ibormeith_space`, `caer_ibormeith_q`, `caer_ibormeith_e`, `caer_ibormeith_r`, `caer_ibormeith_ex1`, `caer_ibormeith_ex2`, `ult_caer_ibormeith`
 - **Geshtinanna:** `geshtinanna_m1`, `geshtinanna_m2`, `geshtinanna_space`, `geshtinanna_q`, `geshtinanna_e`, `geshtinanna_r`, `geshtinanna_ex1`, `geshtinanna_ex2`, `ult_geshtinanna`
 - **Arthur:** `arthur_m2`, `arthur_space`, `arthur_q`, `arthur_e`, `arthur_r`, `arthur_ex1`, `arthur_ex2`, `swing_arthur`, `swing_arthur_end`, `ult_arthur`
-- **Galahad:** `galahad_m2`, `galahad_space`, `galahad_q`, `galahad_e`, `galahad_r`, `galahad_ex1`, `galahad_ex2`, `swing_galahad`, `swing_galahad_end`, `ult_galahad`
-- **Lancelot:** `lancelot_m2`, `lancelot_space`, `lancelot_q`, `lancelot_e`, `lancelot_r`, `lancelot_ex1`, `lancelot_ex2`, `lancelot_ex2_land`, `lancelot_f`, `swing_lancelot`, `swing_lancelot_end`, `ult_lancelot`
+- **Galahad:** `galahad_m2`, `galahad_space`, `galahad_space_land`, `galahad_q`, `galahad_e`, `galahad_r`, `galahad_ex1`, `galahad_ex2`, `swing_galahad`, `swing_galahad_end`, `ult_galahad`
+- **Lancelot:** `lancelot_m2`, `charge`, `lancelot_space`, `lancelot_q`, `lancelot_e`, `lancelot_r`, `lancelot_ex1`, `lancelot_ex2`, `lancelot_ex2_land`, `lancelot_f`, `swing_lancelot`, `swing_lancelot_end`, `ult_lancelot`
 - **Mordred:** `mordred_m2`, `mordred_space`, `mordred_q`, `mordred_e`, `mordred_r`, `mordred_ex1`, `mordred_ex2`, `swing_mordred`, `swing_mordred_end`, `ult_mordred`
-- **Gawain:** `gawain_m2`, `gawain_space`, `gawain_q`, `gawain_e`, `gawain_r`, `gawain_ex1`, `swing_gawain`, `swing_gawain_end`, `ult_gawain`
+- **Gawain:** `gawain_m2`, `gawain_space`, `gawain_space_land`, `gawain_q`, `gawain_e`, `gawain_r`, `gawain_ex1`, `swing_gawain`, `swing_gawain_end`, `ult_gawain`
 - **Bastet:** `bastet_m2`, `bastet_space`, `bastet_space_land`, `bastet_q`, `bastet_e`, `bastet_r`, `bastet_ex1`, `bastet_ex2`, `bastet_ex2_land`, `bastet_f`, `swing_bastet`, `swing_bastet_end`, `ult_bastet`
 - **Merlin:** `merlin_m1`, `merlin_m2`, `merlin_space`, `merlin_q`, `merlin_e`, `merlin_r`, `merlin_ex1`, `merlin_ex2`, `merlin_f`, `ult_merlin`
 - **Morgan le Fay:** `morgan_m1`, `morgan_m2`, `morgan_space`, `morgan_q`, `morgan_e`, `morgan_r`, `morgan_ex1`, `morgan_ex2`, `ult_morgan`
 - **Guinevere:** `guinevere_m1`, `guinevere_m2`, `guinevere_space`, `guinevere_q`, `guinevere_e`, `guinevere_r`, `guinevere_ex1`, `guinevere_ex2`, `ult_guinevere`
 - **Lakapati:** `lakapati_m1`, `lakapati_m2`, `lakapati_space`, `lakapati_q`, `lakapati_e`, `lakapati_r`, `lakapati_ex1`, `lakapati_ex2`, `ult_lakapati`
-- **Cú Chulainn:** `cu_chulainn_m2`, `cu_chulainn_space`, `cu_chulainn_space_land`, `cu_chulainn_q`, `cu_chulainn_e`, `cu_chulainn_r`, `cu_chulainn_ex1`, `cu_chulainn_ex2`, `cu_chulainn_ex2_land`, `swing_cu_chulainn`, `swing_cu_chulainn_end`, `ult_cu_chulainn`
-- **Dionysus:** `dionysus_m2`, `dionysus_space`, `dionysus_space_land`, `dionysus_q`, `dionysus_e`, `dionysus_r`, `dionysus_ex1`, `dionysus_ex2`, `dionysus_ex2_land`, `swing_dionysus`, `swing_dionysus_end`, `ult_dionysus`
+- **Cú Chulainn:** `cu_chulainn_m2`, `clang`, `land`, `cu_chulainn_space`, `cu_chulainn_space_land`, `cu_chulainn_q`, `cu_chulainn_e`, `cu_chulainn_r`, `cu_chulainn_ex1`, `cu_chulainn_ex2`, `cu_chulainn_ex2_land`, `swing_cu_chulainn`, `swing_cu_chulainn_end`, `ult_cu_chulainn`
+- **Dionysus:** `dionysus_m2`, `roots`, `dionysus_space`, `dionysus_space_land`, `dionysus_q`, `dionysus_e`, `dionysus_r`, `dionysus_ex1`, `dionysus_ex2`, `dionysus_ex2_land`, `swing_dionysus`, `swing_dionysus_end`, `ult_dionysus`
 - **Caeneus:** `caeneus_m2`, `caeneus_space`, `caeneus_q`, `caeneus_e`, `caeneus_r`, `caeneus_ex1`, `caeneus_ex2`, `caeneus_f`, `swing_caeneus`, `swing_caeneus_end`, `ult_caeneus`
 - **Tiresias:** `tiresias_m1`, `tiresias_m2`, `tiresias_space`, `tiresias_q`, `tiresias_e`, `tiresias_r`, `tiresias_ex1`, `tiresias_ex2`, `ult_tiresias`
 - **Hermaphroditus:** `hermaphroditus_m1`, `hermaphroditus_m2`, `hermaphroditus_space`, `hermaphroditus_q`, `hermaphroditus_e`, `hermaphroditus_r`, `hermaphroditus_ex1`, `hermaphroditus_ex2`, `ult_hermaphroditus`

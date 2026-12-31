@@ -46,13 +46,7 @@ func _ready() -> void:
 	check("the end screen", button("Again") != null); check("written down", Profile.games.size() == 1 and Profile.games[0].won and Profile.games[0].mode == "bots" and Profile.games[0].hero == "raijin"); await press("Again"); await shown(); check("again", main.sim != s and main.hud != null)
 	await tap(KEY_ESCAPE); await press("Leave"); check("title", button("Practice") != null)
 	await press("Profile"); check("profile", main.page.find_child("name", true, false).text == Settings.name and Settings.name.begins_with("Mortal")); await press("Champions"); await press_at(main.page.find_child("mode_casual", true, false)); await press_at(main.page.find_child("mode_all", true, false)); await shot("profile"); await tap(KEY_ESCAPE); check("title from the profile", button("Practice") != null)
-	check("no labours on the title", button("The Twelve Labours") == null); main.labours(); await wait(3); check("labours page", button("Fighting as " + Heroes.DATA[main.pick].name) != null); await press("Fighting as " + Heroes.DATA[main.pick].name); await press_at(main.page.find_child("pick_skadi", true, false)); check("back with Skadi", button("Fighting as Skadi") != null)
-	await press_at(main.page.find_child("labour_hydra", true, false)); await wait(10); s = main.sim; check("the hydra", s.labour != null and s.bodies[0].hero == "skadi" and s.bodies.filter(func(o): return o.away).size() == 6)
-	main.brains.clear(); for i in 1500:
-		await phys(1)
-		if s.state == Sim.FIGHT and i % 20 == 0: for o in s.bodies: if o.team == 1 and o.alive: o.st = {}; s.hurt(o, 9999.0, s.bodies[0])
-		if main.over: break
-	await wait(3); check("a labour done", button("Next: Ceryneian Hind") != null and Labours.done("hydra") >= 0); await press("All labours"); await tap(KEY_ESCAPE); check("title from the labours", button("Practice") != null)
+	check("nothing but the arena on the title", button("The Twelve Labours") == null)
 	await press("Practice"); check("practice", main.sim.practice and main.hud != null); await phys(200); check("it is running", main.sim.state == Sim.FIGHT)
 	await range_tests()
 	await tap(KEY_ESCAPE); await press("Leave"); Settings.binds = Settings.DEFAULTS.duplicate(true)

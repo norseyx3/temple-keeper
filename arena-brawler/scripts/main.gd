@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.118.1"
+const VERSION := "0.119.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -223,7 +223,7 @@ func select() -> void:
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", online.play, 22, 130))
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
 	foot.add_child(Look.button(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena", func(): arena_page(Settings.map, func(m): Settings.map = m; Settings.save(); select()), 19, 210)); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
-	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.chief(Look.button("Fight", func(): Settings.save(); go(pick, false, "", true), 28, 220))); show_page(c)
+	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.chief(Look.button("Fight", func(): Settings.save(); go(pick, false, true), 28, 220))); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
 	var r := row(4); var l := []; var me_ := Settings.new()
@@ -263,9 +263,9 @@ func sheet(h: String) -> Control:   # a champion's page: who they are, large, an
 
 const HOW := [   # what about, its sign, the sign's colour, the words
 	["The fight", "swords", Color("e8574a"), "Two sides, short rounds. Kill the whole enemy team to win a round. First to three rounds wins. You are green, allies are blue, enemies are red with a toothed ring."],
-	["Aim everything", "bow", Color("f0a23c"), "WASD moves, the mouse aims, the wheel zooms. Most attacks can be sidestepped. {cancel} cancels an ability while you are casting it."],
+	["Aim everything", "bow", Color("f0a23c"), "WASD moves, the mouse aims, the wheel zooms. Most attacks can be sidestepped. {cancel} takes back whatever you are doing, dashes too: it costs no energy if it has not gone off, and is ready again after three seconds."],
 	["Sight", "sight", Color("6fb7ff"), "You only see enemies in a wide cone toward your cursor, or very close to you. Walls block your view. Ground effects always show. {mark} marks a spot or an enemy for your team."],
-	["Energy", "bolt", Color("ffd84a"), "Hitting and healing fill the gold bar. {r}, {ex1} and {ex2} cost a quarter of it. Your ultimate, {f}, costs all of it. You keep energy between rounds."],
+	["Energy", "bolt", Color("ffd84a"), "Hitting and healing fill the gold bar. {r}, {ex1} and {ex2} cost 25 of it. Your ultimate, {f}, costs all of it, and stronger ultimates have a longer bar. You keep energy between rounds."],
 	["Lasting damage", "bandage", Color("6fd97a"), "Healing only refills the grey part of your health bar. The rest is lasting damage and stays until the round ends. A few abilities can restore it."],
 	["The ambrosia", "orb", Color("ffc93c"), "Break the golden orb in the middle. The team that lands the last hit is healed and gains energy. Small cups at the edges heal a little."],
 	["Side altars", "brazier", Color("ffb84a"), "Stand on a side altar for two seconds with no enemy next to you to gain a quarter of your energy. It comes back after 25 seconds."],
@@ -282,45 +282,6 @@ func ease_off(dt: float) -> void:   # a computer that can't keep up in a match g
 	if not Settings.fine or Settings.eased or sim == null or sim.state != Sim.FIGHT or OS.has_environment("HUBRIS_TEST"): slow_t = 0.0; return
 	slow_t = slow_t + dt if Engine.get_frames_per_second() < 40.0 else maxf(0.0, slow_t - dt)
 	if slow_t > 6.0: Settings.fine = false; Settings.eased = true; Settings.save(); Settings.picture(); hud.notice("Simpler picture now, for a smoother fight. Fine picture is in Options.", Look.CREAM)
-
-func labours() -> void:   # the Twelve Labours, and how far you are
-	if hud: leave()
-	backdrop(); var c := blank(DUSK); c.set_meta("back", title); var all := column(14); centre(c, all)
-	var head := row(18); all.add_child(head); var t := Look.label("The Twelve Labours", 42, Look.GOLD, Look.title_font); head.add_child(t); var n := Labours.LIST.filter(func(l): return Labours.done(l.id) >= 0).size()
-	var sub := Look.label("One round each, and each with a rule of its own.  %s" % ("%d of 12 done." % n if n else "Start anywhere."), 18, Color(0.82, 0.82, 0.78)); sub.size_flags_vertical = Control.SIZE_SHRINK_END; sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(sub)
-	var grid := GridContainer.new(); grid.columns = 4; grid.add_theme_constant_override("h_separation", 12); grid.add_theme_constant_override("v_separation", 12); all.add_child(grid); var first := true
-	for i in Labours.LIST.size():
-		var x: Dictionary = Labours.LIST[i]; var got := Labours.done(x.id); var b := Look.button("", func(): Settings.save(); go(pick, false, x.id), 18, 346); b.custom_minimum_size.y = 190; b.name = "labour_" + x.id; grid.add_child(b)
-		if first and got < 0: first_focus(b); first = false
-		var v := column(3); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.position = Vector2(16, 12); b.add_child(v); var nm := Look.label(x.name.trim_prefix("The "), 21, Look.CREAM, Look.bold); nm.custom_minimum_size.x = 262; nm.clip_text = true; v.add_child(nm)
-		for q in [[x.about, 16, Color(0.84, 0.84, 0.8)], [x.aside, 15, Color(0.64, 0.66, 0.76)]]: var l := Look.label(q[0], q[1], q[2]); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = 262; v.add_child(l)
-		var w := Control.new(); w.mouse_filter = Control.MOUSE_FILTER_IGNORE; w.position = Vector2(308, 38); b.add_child(w); w.draw.connect(func(): Icons.laurel(w, Vector2.ZERO, 23, Labours.LAUREL[got] if got >= 0 else Color(0.36, 0.38, 0.46)); Icons.word(w, Vector2(0, 6), ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"][i], 14 if i != 7 else 12, Look.CREAM if got >= 0 else Look.DIM))
-		var seen := []; for f in x.foes: if not f[0] in seen: seen.append(f[0])
-		for k in seen.size(): var pic := TextureRect.new(); pic.texture = Look.faces.get(seen[k]); pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pic.mouse_filter = Control.MOUSE_FILTER_IGNORE; pic.size = Vector2(44, 44); pic.position = Vector2(330 - 44 - (seen.size() - 1 - k) * 46, 136); b.add_child(pic)
-		if got >= 0: var best := Look.label("Best: " + clock_of(Settings.labours[x.id][1]), 15, Labours.LAUREL[got]); best.position = Vector2(16, 160); b.add_child(best)
-	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", title, 22, 130)); var who := Look.button("Fighting as " + Heroes.DATA[pick].name, func(): champion_page(labours), 19, 300); foot.add_child(who)
-	foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty")); foot.add_child(Look.button("Runes", func(): rune_page(labours), 19, 100))
-	var key := row(6); key.size_flags_horizontal = Control.SIZE_EXPAND_FILL; key.alignment = BoxContainer.ALIGNMENT_END; foot.add_child(key)
-	for i in 3: var w := Control.new(); w.custom_minimum_size = Vector2(34, 40); key.add_child(w); w.draw.connect(func(): Icons.laurel(w, Vector2(17, 20), 13, Labours.LAUREL[i])); key.add_child(Look.label(["Gentle", "Fair", "Fierce"][i], 16, Look.DIM))
-	show_page(c)
-static func clock_of(s: float) -> String: return "%d:%04.1f" % [int(s) / 60, fmod(s, 60.0)]
-func champion_page(back: Callable) -> void:   # only the faces, for where the choice is a detail
-	var c := blank(DUSK); c.set_meta("back", back); var p := Look.panel(24); var v := column(8); p.add_child(v); centre(c, p); v.add_child(Look.label("Choose your champion", 34, Look.GOLD, Look.title_font))
-	for role in Heroes.ROLES:
-		var nm := row(8); v.add_child(nm); nm.add_child(Icons.role_badge(role, 26)); nm.add_child(Look.label(role, 19, Look.ROLE_COL[role], Look.bold)); var r := HFlowContainer.new(); r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); r.custom_minimum_size.x = 16 * 74; v.add_child(r)
-		for h in Heroes.by_name(): if Heroes.DATA[h].role == role:
-			var b := _tile(h, 68); r.add_child(b); Look.style(b, h == pick); b.pressed.connect(func(): pick = h; Settings.hero = h; Settings.save(); back.call()); if h == pick: first_focus(b)
-	show_page(c)
-func _labour_end(c: Control, head: Control, won: bool) -> void:
-	var id: String = sim.labour.x.id; var better := won and Labours.keep(id, Settings.difficulty, sim.time_round); var next := Labours.after(id)
-	var line := "%s, in %s" % [sim.labour.x.name, clock_of(sim.time_round)] if won else String(sim.labour.x.about)
-	if better and won: line += ".  Your best so far."
-	var l := Look.label(line, 20, Look.CREAM); var back := PanelContainer.new(); var dark := Look.box(Color(0.05, 0.05, 0.1, 0.72), Color(0, 0, 0, 0), 0, 6); dark.set_corner_radius_all(10); dark.content_margin_left = 16; dark.content_margin_right = 16; back.add_theme_stylebox_override("panel", dark); back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; back.add_child(l); head.add_child(back)
-	var r := row(14); r.alignment = BoxContainer.ALIGNMENT_CENTER; r.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); r.grow_horizontal = Control.GROW_DIRECTION_BOTH; r.grow_vertical = Control.GROW_DIRECTION_BEGIN; r.offset_bottom = -20; c.add_child(r)
-	var again := Look.button("Again" if won else "Try again", func(): go(pick, false, id), 24, 180)
-	if won and next: var n := Look.chief(Look.button("Next: " + String(Labours.of(next).name).trim_prefix("The "), func(): go(pick, false, next), 24, 330)); r.add_child(n); first_focus(n)
-	elif not won: Look.chief(again); first_focus(again)
-	r.add_child(again); r.add_child(Look.button("All labours", labours, 22, 180)); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
 
 func arena_page(now: String, chosen: Callable) -> void:   # a picture of each arena; a click takes it
 	var c := blank(DUSK); c.set_meta("back", chosen.bind(now)); var p := Look.panel(28); var v := column(16); p.add_child(v); centre(c, p); var head := row(20); v.add_child(head); var t := Look.label("Choose the arena", 38, Look.GOLD, Look.title_font); t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(t)
@@ -339,7 +300,7 @@ func rune_page(back: Callable) -> void:   # three rows, one rune from each
 	for i in Runes.ROWS.size():
 		var line: Dictionary = Runes.ROWS[i]; var cap := row(10); v.add_child(cap); cap.add_child(Look.label(line.name, 21, Look.CREAM, Look.bold)); cap.add_child(Look.label(line.about, 18, Look.DIM)); var r := row(14); v.add_child(r); var l := []
 		for k in line.picks.size():
-			var x: Array = line.picks[k]; var b := Look.button("", func(): Settings.runes[i] = k, 19, 360); b.custom_minimum_size.y = 104; l.append(b); r.add_child(b)
+			var x: Array = line.picks[k]; var b := Look.button("", func(): Settings.runes[i] = k, 19, 360); b.custom_minimum_size.y = 104 if i < 3 else 124; l.append(b); r.add_child(b)
 			var sign_ := Icons.sign_of(x[1], 52, Look.GOLD if k else Look.DIM); sign_.position = Vector2(16, 26); b.add_child(sign_)
 			var words := column(2); words.mouse_filter = Control.MOUSE_FILTER_IGNORE; words.position = Vector2(84, 12); b.add_child(words); words.add_child(Look.label(x[0], 20, Look.CREAM, Look.bold)); var t := Look.label(x[2], 16, Color(0.8, 0.8, 0.76)); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 262; words.add_child(t)
 			b.pressed.connect(func(): for q in l.size(): Look.style(l[q], q == k)); Look.style(b, Settings.runes[i] == k)
@@ -385,34 +346,28 @@ var waiting := []
 
 # ------------------------------------------------------------------ a match
 var going := false; var last_map := ""
-func go(hero: String, practice := false, labour := "", shown := false) -> void:   # the page goes dark first, and the arena is built behind that dark
+func go(hero: String, practice := false, shown := false) -> void:   # the page goes dark first, and the arena is built behind that dark
 	if going: return
 	going = true; var over_all := CanvasLayer.new(); over_all.layer = 9; add_child(over_all); var c := ColorRect.new(); c.color = Color(0.03, 0.035, 0.06, 0.0); c.set_anchors_preset(Control.PRESET_FULL_RECT); over_all.add_child(c)
 	if Web.here(): c.add_child(_wait())
 	var t := c.create_tween(); t.tween_property(c, "color:a", 1.0, 0.13).set_trans(Tween.TRANS_SINE); await t.finished; await get_tree().process_frame
 	over_all.queue_free(); going = false
-	if not shown or not Settings.intro: begin(hero, practice, labour); return
-	var p := plan(hero); online.show_all(p.roster, 0, p.map, "Against bots, %d against %d" % [Settings.size, Settings.size], func(): begin(hero, false, "", p))
+	if not shown or not Settings.intro: begin(hero, practice); return
+	var p := plan(hero); online.show_all(p.roster, 0, p.map, "Against bots, %d against %d" % [Settings.size, Settings.size], func(): begin(hero, false, p))
 func plan(hero: String) -> Dictionary:   # where the match will be, and who plays it
 	var maps := MapData.ALL.keys(); if maps.size() > 1: maps.erase(last_map)   # any arena, but not the same one twice running
 	var teams := cast_list(hero, Settings.size); var l := [[hero, 0, Net.clean(Settings.name)]]
 	for t in 2: for h in teams[t]: l.append([h, t, Heroes.DATA[h].name])
 	return {"map": Settings.map if MapData.ALL.has(Settings.map) else maps.pick_random(), "teams": teams, "roster": l}
-func begin(hero: String, practice := false, labour := "", p := {}) -> void:
+func begin(hero: String, practice := false, p := {}) -> void:
 	curtain(); leave(); show_page(null); pick = hero
 	if p.is_empty(): p = plan(hero)
 	var which: String = p.map
-	if labour: which = Labours.of(labour).map
 	last_map = which; sim = Sim.new(which); sim.practice = practice; sim.use_boons = Settings.boons and not practice; sim.shared = Settings.shared
 	var mine := sim.add(hero, 0, Heroes.DATA[hero].name); mine.human = true; Runes.wear(mine, Settings.runes); me = 0
 	if practice:
 		range_ = PracticeRange.new(); range_.setup(sim); _open(); range_.place(mine); _show_match(); if Settings.lessons: hud.lessons = Lessons.new()
 		return
-	if labour:
-		for h in Labours.company(hero, labour).slice(1): brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
-		var l := Labours.new(labour); l.enter(sim)
-		for b in l.foes_: brains.append(Brain.new(b, sim, Settings.difficulty)); brains[-1].runs = l.x.get("rule", "") == "runs"
-		_open(); _show_match(); return
 	var teams: Array = p.teams
 	for h in teams[0]: brains.append(Brain.new(sim.add(h, 0), sim, maxi(1, Settings.difficulty)))
 	for h in teams[1]: brains.append(Brain.new(sim.add(h, 1), sim, Settings.difficulty))
@@ -542,7 +497,7 @@ func pause_page() -> void:
 	if Net.role != Net.OFF:
 		for x in [["Options", func(): options(pause_page)]] + ([["End the match", func(): resume(); net.finish(); lobby()]] if Net.role == Net.HOST and net.queue == "" else []) + [["Leave", func(): resume(); quit_match()]]: v.add_child(Look.button(x[0], x[1], 22, 300))
 		show_page(c); return
-	for x in [["Options", func(): options(pause_page)], ["Start over", func(): var pr := sim.practice; var la: String = sim.labour.x.id if sim.labour else ""; resume(); go(pick, pr, la)], (["All labours", func(): resume(); labours()] if sim.labour else ["Change champion", _change]), ["Leave", func(): resume(); title()]]: v.add_child(Look.button(x[0], x[1], 22, 300))
+	for x in [["Options", func(): options(pause_page)], ["Start over", func(): var pr := sim.practice; resume(); go(pick, pr)], ["Change champion", _change], ["Leave", func(): resume(); title()]]: v.add_child(Look.button(x[0], x[1], 22, 300))
 	show_page(c)
 func _change() -> void:
 	resume()
@@ -557,13 +512,12 @@ func quit_match() -> void:   # walking out of the queue's match counts as a loss
 	if net.queue and mode() == "casual" and not over: Profile.record(sim, me, "casual", true)
 	online.play()
 func finish() -> void:
-	if sim.labour == null and not sim.practice: Profile.record(sim, me, mode())
+	if not sim.practice: Profile.record(sim, me, mode())
 	curtain(); over = true; paused = false; Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; hud.visible = false
 	var won: bool = sim.score[sim.bodies[me].team] > sim.score[1 - sim.bodies[me].team]; Sfx.ui("win" if won else "lose"); Music.play("title")
 	var c := blank(DUSK); var pod := Podium.new(); c.add_child(pod); pod.setup(sim, me)
 	var head := column(0); head.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); head.grow_horizontal = Control.GROW_DIRECTION_BOTH; head.offset_top = 14; c.add_child(head)
-	var l := Look.label(("Victory" if won else "Defeat") if sim.labour == null else ("Labour done" if won else "Not this time"), 72, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(l)
-	if sim.labour: _labour_end(c, head, won); return
+	var l := Look.label("Victory" if won else "Defeat", 72, Look.GOLD if won else Color(0.9, 0.5, 0.45), Look.title_font); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; head.add_child(l)
 	var s := Look.label("%d to %d" % [sim.score[sim.bodies[me].team], sim.score[1 - sim.bodies[me].team]], 24); s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; s.add_theme_font_override("font", Look.bold); s.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP); s.offset_left = 200; s.offset_right = 330; s.offset_top = 44; c.add_child(s)   # beside the word: below it stand the tall ones
 	var hold := Look.panel(18); hold.set_anchors_and_offsets_preset(Control.PRESET_CENTER); hold.grow_horizontal = Control.GROW_DIRECTION_BOTH; hold.grow_vertical = Control.GROW_DIRECTION_BOTH; hold.visible = false; hold.name = "scores"; c.add_child(hold)
 	var t: Hud = load("res://scripts/board.gd").new(); t.sim = sim; t.view = view; t.me = me; var board := Control.new(); board.custom_minimum_size = Vector2(1080, 50 + sim.bodies.size() * 48); hold.add_child(board); board.add_child(t)
@@ -577,7 +531,7 @@ func finish() -> void:
 		else: r.add_child(Look.label("Waiting for the host", 22)); r.add_child(Look.button("Leave", online.play, 22, 140))
 		r.add_child(scores)
 		show_page(c); return
-	var b := Look.chief(Look.button("Again", func(): go(pick, false, "", true), 26, 200)); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(scores); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
+	var b := Look.chief(Look.button("Again", func(): go(pick, false, true), 26, 200)); r.add_child(b); first_focus(b); r.add_child(Look.button("Change champion", func(): leave(); backdrop(); select(), 22, 220)); r.add_child(scores); r.add_child(Look.button("Title", title, 22, 140)); show_page(c)
 
 func read_player() -> void:
 	var b := sim.bodies[me]; var mv := Input.get_vector("left", "right", "up", "down") if page == null else Vector2.ZERO
@@ -619,6 +573,7 @@ func _hints() -> void:
 	var b := sim.bodies[me]
 	if not b.alive: return
 	if b.tally.dmg <= 0.0: hud.hint = "Hold %s to attack toward the cursor. Walk with %s %s %s %s." % [Settings.key_name("m1"), Settings.key_name("up"), Settings.key_name("left"), Settings.key_name("down"), Settings.key_name("right")]
-	elif b.energy >= 100.0: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
+	elif b.brimming(): hud.hint = "Both bars are full. Your ultimate will be much stronger: %s" % Settings.key_name("f")
+	elif b.energy >= b.full: hud.hint = "Your ultimate is ready: %s" % Settings.key_name("f")
 	elif sim.round_n <= 2 and b.energy <= 75.0 and sim.altars.any(func(a): return a.t <= 0.0 and a.pos.distance_to(b.pos) < 9.0): hud.hint = "Stand on the side altar for two seconds: a quarter of your energy."
 	elif sim.orb.hp > 0.0 and b.tally.orbs == 0 and sim.round_n == 1: hud.hint = "Hit the golden orb in the middle. The last hit heals your whole team."

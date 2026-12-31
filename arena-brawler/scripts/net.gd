@@ -10,10 +10,10 @@ const MOST := 6
 const PICK := 45.0                     # seconds to choose a champion before a match
 const FILL := 25.0                     # once two people are in the queue, how long it waits for more before bots take the empty places
 const DELAY := 5.0                     # ticks that everyone else is shown late, so they move smoothly
-const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide", "reborn", "lift"]
+const STATUS := ["stun", "sleep", "charm", "lure", "fear", "root", "slow", "silence", "ink", "wither", "burn", "rot", "venom", "shove", "haste", "shield", "regen", "steady", "fury", "ghost", "hide", "ambush", "aegis", "counter", "block", "styx", "hunt", "prophecy", "bleed", "pair", "watch", "brittle", "pact", "blind", "glide", "reborn", "lift", "chance"]
 const INK := ["", "flowers", "ink", "vapour", "xibalba", "moon", "bulb", "decoy", "pool", "cloud", "mist", "wall", "bats", "nest", "blade", "turret", "web", "webbing", "fire", "sand", "rainbow", "slag", "flower_war", "ten_suns", "dragons", "storm", "courses", "walpurgis", "roads", "triple", "ice", "drift", "snowfall", "drip", "forest", "river", "current", "spring", "hut", "boil", "stones", "stonearmy", "barley", "hill", "hills", "ride", "scorpion", "doll", "hoard", "embers", "hearth", "packs", "market", "snare", "hours", "ages", "epic", "lake", "fold", "maelstrom", "moonpool", "styx", "towel", "venom", "grave", "wind", "thunderhead", "seidr", "inkwell", "mortar", "sandstorm", "cellar", "forge", "noonday", "firstlight", "bed", "garland", "thaw", "vapours", "tartarus", "jorm", "henge", "swordstone", "roundtable", "grail", "camlann", "avalonmist", "valley", "courtbanner", "camelot", "paddy", "fieldrain", "terraces", "ford", "vats", "ivybed", "bacchanal", "uruk", "springdraft", "flowerstorm", "antinoopolis", "salmacis", "onebody", "nectarpool", "aquarius", "seerstaff", "sevengates"]
 const KINDS := ["", "dash", "leap", "blink"]
-const SURE := ["cast", "loose", "fall", "rise", "orb", "altar", "round", "count", "closing", "won", "done", "mark", "reborn", "change"]   # these must arrive; sounds, sparks and numbers may get lost
+const SURE := ["cast", "loose", "cancel", "fall", "rise", "orb", "altar", "round", "count", "closing", "won", "done", "mark", "reborn", "change"]   # these must arrive; sounds, sparks and numbers may get lost
 enum {OFF, HOST, GUEST}
 
 signal changed                         # the lobby looks different
@@ -430,7 +430,7 @@ func choose(i: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func happened(t: int, b: PackedByteArray) -> void:
 	got += b.size()
-	for e in bytes_to_var(b): due.append([0 if e[0] in ["cast", "loose"] and e[1] == me or e[0] in ["offer", "who"] else t, e, 0])
+	for e in bytes_to_var(b): due.append([0 if e[0] in ["cast", "loose", "cancel"] and e[1] == me or e[0] in ["offer", "who"] else t, e, 0])
 @rpc("authority", "call_remote", "unreliable", 2)
 func shown(t: int, b: PackedByteArray) -> void:
 	got += b.size()
@@ -478,7 +478,7 @@ func guest_tick() -> void:   # in place of the rules
 	if own: _settle(b)
 	else: sim.guess(b, Sim.DT)
 	b.cmd.press = 0; b.cmd.cancel = false
-	for x in sim.guessed: _early(x[0], x[1], b)
+	for x in sim.guessed: _early(x[0], x[1], b, x[2])
 	if not b.helpless() and b.move.is_empty(): b.face = b.face.slerp(b.aim_dir(), 0.36).normalized()
 	_others()
 	var wait := []
@@ -488,13 +488,13 @@ func guest_tick() -> void:   # in place of the rules
 		else: wait.append(x)
 	due = wait
 
-func _early(what: String, s: String, b: Body) -> void:   # seen at once here; the host's own word on it, when it comes, is then old news
+func _early(what: String, s: String, b: Body, how: int) -> void:   # seen at once here; the host's own word on it, when it comes, is then old news
 	var key := what + " " + s
 	if what == "loose" and sim.time - shown_early.get(key, -9.0) < 0.2: return
 	shown_early[key] = sim.time
-	if what == "cast": sim.ev.append(["cast", me, s, b.cast_time(s), combo])
+	if what == "cast": sim.ev.append(["cast", me, s, b.cast_time(s), combo, how])
 	else:
-		sim.ev.append(["loose", me, s])
+		sim.ev.append(["loose", me, s, how])
 		if s == "m1" and Chains.OF.has(b.hero): combo = (combo + 1) % Chains.size(b.hero); combo_t = Chains.WAIT
 func _old_news(e: Array) -> bool:
 	if role != GUEST or not e[0] in ["cast", "loose"] or e[1] != me: return false

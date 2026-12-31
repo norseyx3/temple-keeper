@@ -152,10 +152,18 @@ func _gesture(g: String, cast: float, hold: float, beat: float) -> String:
 	if not lib.has_animation(n): lib.add_animation(n, Gestures.clip(g, cast, hold, beat, _where(), held != null and held.get_parent() == arm_l))
 	return "gesture/" + n
 
-func act(slot: String, a: Dictionary, cast: float) -> void:   # an ability, let go after `cast` seconds; art of your own may bring clips called skill_q, skill_f and so on
+var cloaked := false: set = _cloak   # something else stands here in their place: guise.gd
+var seat := 0.0; var seated := 0.0      # how high they sit on what carries them
+func _cloak(on: bool) -> void: cloaked = on; _seen()
+func _seen() -> void: if root: root.visible = not cloaked and (not veiled or friendly)
+func quit() -> void:   # called off half way: the arms come down
+	act_on = false; act_t = 99.0; busy_blow = 0.0; dance = 0.0; if tree: tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+const THEN := {"leap": "vault", "dash": "dive", "lob": "call_down", "swing": "sweep"}
+func act(slot: String, a: Dictionary, cast: float, how := 0) -> void:   # an ability, let go after `cast` seconds; art of your own may bring clips called skill_q, skill_f and so on
 	if dead or Fx.off: return
 	for n in ap.get_animation_list(): if n.get_file() == "skill_" + slot: act_g = ""; _play_act(n, 1.0 if cast <= 0.0 else ap.get_animation(n).length * Chains.HIT / cast); return
-	var g := Gestures.of(hero, slot); var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
+	var g: String = THEN.get(a.kind, "burst") if how == 1 else Gestures.of(hero, slot); if not Gestures.knows(g): g = "whirl"
+	var beat := float(a.stream[1]) if a.has("stream") else 0.0; var hold := beat * float(a.stream[0]) if a.has("stream") else 0.0
 	if a.kind == "dash" and a.has("speed"): hold = float(a.range) / float(a.speed); beat = hold * 4.0      # stretched out for as long as they fly
 	elif a.kind == "leap": hold = maxf(0.0, float(a.get("time", 0.45)) - 0.12); beat = hold * 4.0
 	if eyes and slot == "f": eyes.wide = cast + 0.5
@@ -165,7 +173,7 @@ func _play_act(n: String, rate: float) -> void:
 	for k in chain.size(): tree.set("parameters/do_blow%d/request" % k, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 	tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT); act_i = 1 - act_i
 	(tree.tree_root.get_node("act%d" % act_i) as AnimationNodeAnimation).animation = n
-	var shot: AnimationNodeOneShot = tree.tree_root.get_node("do_act%d" % act_i); var step := walk < 0.4 and Gestures.weight(act_g).has("legs")
+	var shot: AnimationNodeOneShot = tree.tree_root.get_node("do_act%d" % act_i); var step := (walk < 0.4 or act_g in ["ride", "couch", "stand"]) and Gestures.weight(act_g).has("legs")
 	for l in ["leg_right", "leg_left"]: if limbs.has(l): shot.set_filter_path(limbs[l], step)   # feet that are walking go on walking
 	tree.set("parameters/rate_act%d/scale" % act_i, rate); tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE); _rest()
 
@@ -358,6 +366,7 @@ func _process(dt: float) -> void:
 			elif act_on: act_on = false; act_t = 99.0; busy_blow = 0.0; tree.set("parameters/do_act%d/request" % act_i, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 		act_t += dt; var w := Gestures.sway(act_g, act_t, act_cast, act_hold); var kneel := walk < 0.4 and limbs.has("leg_right") and Gestures.weight(act_g).has("legs")
 		root.position += Vector3(0, w.x if w.x > 0.0 or kneel else 0.0, -w.y); if w.x < 0.0 and not kneel: crouch = w.x * 0.55   # with straight legs they press together instead of sinking in
+	seated = lerpf(seated, seat, 1.0 - exp(-dt * 26.0)); root.position.y += seated
 	crouch = minf(crouch, -0.12 * maxf(guard, braced * 0.7))   # low behind the shield
 	var sq := clampf(bump.x[2] + crouch, -0.28, 0.2)
 	root.scale = full * Vector3(1.0 - sq * 0.5, 1.0 + sq, 1.0 - sq * 0.5)
@@ -423,7 +432,7 @@ const GLOW := 0.2   # a little of their own light, so shadow never hides them
 
 func status(n: String, on: bool) -> void:
 	if n == "hidden":
-		root.visible = not on or friendly; veiled = on; _tints()   # you and your friends see a pale shape; foes see nothing
+		veiled = on; _seen(); _tints()   # you and your friends see a pale shape; foes see nothing
 	if not TINTS.has(n): return
 	if on: tint[n] = true
 	else: tint.erase(n)

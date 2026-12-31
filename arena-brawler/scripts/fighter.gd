@@ -28,6 +28,7 @@ var wake: CPUParticles3D        # what they leave behind them on the floor
 
 var crown := 0.0
 var woe: Woe                    # stunned, charmed, rooted: see woe.gd
+var guise: Guise                 # what they have turned into or ride: see guise.gd
 var ward: Ward                  # shields, fury, wind: see ward.gd
 
 func setup(body: Body, v: Node3D, col: Color, mine: bool, kin: bool) -> void:
@@ -81,7 +82,7 @@ func _go(dt: float) -> void:   # afterimages on the way; a little of themselves 
 		if seen_ and going == "blink": Bursts.vanish(view, Vector3(position.x, 0, position.z), b.hero, true)
 		if going == "blink": model.bump.v[2] += 2.5
 		going = k; ghost_t = 0.0
-	if k in ["dash", "leap"] and ghost_t <= 0.0 and seen_: ghost_t = 0.055 if k == "dash" else 0.09; model.ghost(view, col_, 0.22)
+	if k in ["dash", "leap"] and ghost_t <= 0.0 and seen_: ghost_t = 0.055 if k == "dash" else 0.09; if guise == null: model.ghost(view, col_, 0.22)
 
 static func yaw_of(v: Vector2) -> float: return atan2(-v.x, -v.y)
 func has(n: String) -> bool: return b.has(n)

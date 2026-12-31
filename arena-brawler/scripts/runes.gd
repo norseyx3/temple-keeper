@@ -1,5 +1,5 @@
 class_name Runes
-## Three small choices made outside the match, open to everybody from the start. Each gives a little and takes a little,
+## Four small choices made outside the match, open to everybody from the start. Each gives a little and takes a little,
 ## so a set of runes is a way to play and never a head start. Plain runes change nothing.
 const ROWS := [
 	{"name": "Stance", "about": "How you carry yourself", "picks": [
@@ -13,7 +13,11 @@ const ROWS := [
 	{"name": "Breath", "about": "When you spend and when you save", "picks": [
 		["Even Breath", "even", "Nothing changes.", []],
 		["Quick Breath", "quick", "Space is ready 10% sooner, but the main attack gives a little less energy.", ["space.cd*0.9", "m1.gain*0.9"]],
-		["Deep Breath", "deep", "The main attack gives 10% more energy, but Space takes 10% longer.", ["m1.gain*1.1", "space.cd*1.1"]]]}]
+		["Deep Breath", "deep", "The main attack gives 10% more energy, but Space takes 10% longer.", ["m1.gain*1.1", "space.cd*1.1"]]]},
+	{"name": "Cup", "about": "How much your ultimate waits for", "picks": [
+		["Plain Cup", "plain", "Nothing changes.", []],
+		["Second Cup", "second", "A second energy bar. Filling both makes your ultimate far stronger and everything else ready. Main attack gives 8% less energy.", ["second+1", "m1.gain*0.92"]],
+		["Small Cup", "small", "Your ultimate costs 12% less energy, but does 12% less.", ["f.cost*0.88", "f.dmg*0.88", "f.heal*0.88"]]]}]
 
 static func fair(l) -> Array:   # one whole number for each row, whatever was sent
 	var out := []

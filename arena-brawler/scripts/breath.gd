@@ -5,7 +5,7 @@ const LOOKS := {"fafnir": [Color(0.95, 1, 0.6), Color(0.6, 0.85, 0.2), Color(0.2
 const FORGE := [Color(1, 0.97, 0.7), Color(1, 0.62, 0.15), Color(0.75, 0.2, 0.08)]
 const FLOOR := "shader_type spatial; render_mode unshaded, depth_draw_never, shadows_disabled, fog_disabled, cull_disabled; uniform vec4 col : source_color; uniform vec4 side : source_color; uniform float k = 0.0; varying vec3 v; void vertex(){ v = VERTEX; }
 void fragment(){ float r = length(v.xz); float run = fract(r * 2.2 - TIME * 3.0); float edge = max(smoothstep(0.93, 0.97, r), smoothstep(0.86, 0.95, abs(UV.x * 2.0 - 1.0))); float lick = smoothstep(0.55, 0.9, run + 0.18 * sin(UV.x * 40.0 + TIME * 9.0)); ALBEDO = mix(col.rgb, side.rgb, edge); ALPHA = k * (0.2 + 0.22 * lick + 0.55 * edge) * smoothstep(0.08, 0.2, r); }"
-var who: Fighter; var left := 0.0; var reach := 0.0; var cone := 0.0; var jet: CPUParticles3D; var fan: MeshInstance3D; var paint: ShaderMaterial; var k := 0.0
+var who: Fighter; var left := 0.0; var reach := 0.0; var cone := 0.0; var jet: CPUParticles3D; var fan: MeshInstance3D; var paint: ShaderMaterial; var k := 0.0; var puffs: Array = []; var clock := 0.0
 static var fans := {}
 
 static func _fan(deg: float) -> Mesh:
@@ -23,10 +23,25 @@ static func make(f: Fighter, far: float, wide: float, side: Color) -> Breath:
 	var g := Gradient.new(); g.colors = PackedColorArray(l); g.offsets = PackedFloat32Array([0.0, 0.4, 1.0]); p.color_ramp = g; var cu := Curve.new(); cu.add_point(Vector2(0, 0.35)); cu.add_point(Vector2(0.6, 1)); cu.add_point(Vector2(1, 0.15)); p.scale_amount_curve = cu
 	o.jet = p; o.add_child(p); p.emitting = true
 	o.paint = ShaderMaterial.new(); o.paint.shader = Fx._shader("breath", FLOOR); o.paint.set_shader_parameter("col", l[1]); o.paint.set_shader_parameter("side", side)
+	p.amount = 30
+	var skins := [Fx.spirit(Color(l[1], 0.66)), Fx.spirit(Color(l[1].lerp(l[0], 0.55), 0.6)), Fx.spirit(Color(l[1].lerp(l[2], 0.5), 0.66))]
+	for i in 26:   # what one sees from above: it leaves the mouth thin and rolls out wide, one body of it from there to the end of the reach
+		var c: Color = l[1].lerp(l[0], 0.25 + 0.3 * (i % 3)) if i % 4 else l[1].lerp(l[2], 0.35); var n: MeshInstance3D
+		if f.b.hero == "eitri": n = Fx.drip(Vector3(0.62, 1.15, 0.62), c, Vector3.ZERO, true)
+		else: n = Fx.ball(Vector3.ONE * 0.95, c, Vector3.ZERO); n.material_override = skins[i % 3]
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; var h := Node3D.new(); h.add_child(n); h.visible = false; o.add_child(h); o.puffs.append(h)
 	o.fan = MeshInstance3D.new(); o.fan.mesh = _fan(snappedf(wide, 1.0)); o.fan.material_override = o.paint; o.fan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; o.fan.scale = Vector3(far, 1, far); o.add_child(o.fan); return o
 
 func _process(dt: float) -> void:
 	if who == null or not is_instance_valid(who): queue_free(); return
 	left -= dt; var on := left > 0.0 and who.b.alive and not who.b.helpless(); k = move_toward(k, 1.0 if on else 0.0, dt * (10.0 if on else 5.0)); jet.emitting = on
 	position = Vector3(who.position.x, 0.0, who.position.z); rotation.y = Fighter.yaw_of(who.b.face); jet.position = Vector3(0, who.b.d.h * 0.62, -0.45); fan.position.y = 0.07; paint.set_shader_parameter("k", k); visible = who.visible
+	clock += dt; var mouth := jet.position; var half := deg_to_rad(cone) * 0.46
+	for i in puffs.size():
+		var h: Node3D = puffs[i]; var run := clock * 2.1 - i / float(puffs.size()); var q := fposmod(run, 1.0); var born := run - q   # nothing before the first has had time to leave, and nothing new once the mouth is shut
+		if q < h.get_meta("q", 1.0): h.set_meta("live", on and run >= 0.0)
+		h.set_meta("q", q); h.visible = h.get_meta("live", false) and born >= 0.0
+		if not h.visible: continue
+		var a := half * (2.0 * fposmod(i * 0.618 + born * 0.37, 1.0) - 1.0); var far := 0.35 + (reach - 0.7) * (1.0 - pow(1.0 - q, 1.5)); h.position = Vector3(mouth.x + sin(a) * far, lerpf(mouth.y, 0.55, smoothstep(0.0, 0.7, q)) + 0.12 * sin(clock * 11.0 + i), mouth.z - cos(a) * far)
+		h.scale = Vector3.ONE * (0.22 + 1.25 * smoothstep(0.0, 0.75, q) * (0.6 + reach * 0.07)) * (1.0 - smoothstep(0.78, 1.0, q)); h.rotation = Vector3(-PI / 2 if who.b.hero == "eitri" else q * 2.0, -a, 0)
 	if not on and k <= 0.0 and left < -0.6: queue_free()

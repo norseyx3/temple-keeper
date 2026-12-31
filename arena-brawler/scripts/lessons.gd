@@ -5,7 +5,7 @@ const ALL := [   # what it is called, what to do, how often, and which presses c
 	["Attack", "Hold {m1} and hit the dummies three times.", 3, []],
 	["Escape", "Get away with {space}.", 1, ["space"]],
 	["Defend", "{m2} protects you, or heals if you are a support. Use it.", 1, ["m2"]],
-	["Spend energy", "{r}, {ex1} and {ex2} each cost a quarter of the gold bar. Use one. T fills the bar.", 1, ["r", "ex1", "ex2"]],
+	["Spend energy", "{r}, {ex1} and {ex2} each cost 25 energy, one mark on the gold bar. Use one. T fills the bar.", 1, ["r", "ex1", "ex2"]],
 	["Ultimate", "{f} costs the whole bar. T fills it.", 1, ["f"]]]
 const LINGER := 4.0
 var at := 0

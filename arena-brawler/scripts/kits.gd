@@ -88,7 +88,7 @@ static func go(sim: Sim, b: Body, slot: String, a: Dictionary) -> void:
 		"swap":   # trade places with the foe nearest the cursor
 			var t: Body = null
 			for o in sim.foes(b): if o.pos.distance_to(b.pos) < a.range and not o.untouchable() and not o.has("hide") and sim.map.clear(b.pos, o.pos) and (t == null or o.pos.distance_to(b.cmd.aim) < t.pos.distance_to(b.cmd.aim)): t = o
-			if t == null: b.energy = minf(b.full, b.energy + a.get("cost", 0.0)); return   # nobody to deal with: nothing is owed
+			if t == null: b.energy = minf(b.room(), b.energy + a.get("cost", 0.0)); return   # nobody to deal with: nothing is owed
 			sim.say("beam", t.pos, [b.pos, b.d.color, b.team])
 			if sim.touch(b, t, a, dir) and t.alive and not t.has("steady"):
 				var mine := b.pos; var theirs := t.pos; t.cast = {}
@@ -159,16 +159,43 @@ static func chain(sim: Sim, b: Body, a: Dictionary) -> void:
 		sim.say("zap", at, best.pos); sim.touch(b, best, a, (best.pos - at).normalized()); seen.append(best.id); at = best.pos; far = 5.0; first = false
 	if seen.is_empty(): sim.say("zap", b.pos, b.pos + b.face * a.range * 0.8)
 
-static func riposte(sim: Sim, b: Body, by: Body, from: Body = null) -> void:   # `from` put the guard up: yourself, or a friend on you
+## A counter that worked. Besides what it does to whoever struck, each has something of its own:
+## owe (the blow goes back, multiplied), drink (its strength heals you), bank (your next blow carries it), then (the same key does something new for a moment),
+## trade (the two of you change places), back (you are gone a few metres), throw (toward your cursor), spray (shots all round, or `ahead`), leave (something stays on the floor),
+## energy, sap (taken from them), hold_up (their cooldowns grow), rush (yours shrink), ready (these are ready again), dull (no main attack for them), keep (the guard stays up for more blows), ring (friends close by share it).
+static func riposte(sim: Sim, b: Body, by: Body, from: Body = null, blow := 0.0, guard := {}) -> void:   # `from` put the guard up: yourself, or a friend on you
+	var who := from if from else b
 	for s in Body.SLOTS:
-		var a: Dictionary = (from if from else b).abil[s]
+		var a: Dictionary = who.abil[s]
 		if not a.has("riposte"): continue
-		var x: Dictionary = a.riposte
-		if x.get("jump", false) and by.pos.distance_to(b.pos) < 12.0:
+		var x: Dictionary = a.riposte; var via: String = s if who == b else ""; var near := by.pos.distance_to(b.pos) < 12.0; sim.ev.append(["riposte", b.id, by.id, who.id])
+		if x.get("jump", false) and near:
 			sim.say("dust", b.pos); b.pos = sim.map.spot(by.pos - by.face * 1.1, b.r); b.was = b.pos; b.face = (by.pos - b.pos).normalized(); sim.say("dust", b.pos)
 		if x.has("blast"): var n: Dictionary = x.blast.duplicate(); n.merge({"kind": "nova", "gain": 0.0, "via": s}); go(sim, b, s, n)
-		else: var n: Dictionary = x.duplicate(); n["via"] = s if from == null or from == b else ""; sim.touch(b, by, n, (by.pos - b.pos).normalized()); sim.say("beam", by.pos, [b.pos, (from if from else b).d.color, b.team])
+		else:
+			var n: Dictionary = x.duplicate(); n["via"] = via; n["kind"] = "riposte"
+			if x.has("owe"): n["dmg"] = x.get("dmg", 0.0) + blow * x.owe
+			sim.touch(b, by, n, (by.pos - b.pos).normalized()); sim.say("beam", by.pos, [b.pos, who.d.color, b.team])
+			if x.has("throw") and by.alive and not by.untouchable() and not by.has("steady"): sim.shove(by, (Vector2(b.cmd.aim) - by.pos).limit_length(x.throw) if b.human else (by.pos - b.pos).normalized() * x.throw)
+		if x.has("drink"): sim.heal(b, blow * x.drink, who)
+		if x.has("bank"): sim.status(b, "ambush", 5.0, minf(30.0, x.bank + blow), b)
+		if x.has("sap"): var n := minf(by.energy, x.sap); sim.gain(by, -n); sim.gain(b, n)
+		if x.has("energy"): sim.gain(b, x.energy)
+		if x.has("hold_up"): for k in Body.SLOTS: if k != "m1" and by.cd[k] > 0.0: by.cd[k] += x.hold_up
+		if x.has("dull"): by.cd["m1"] = maxf(by.cd.m1, x.dull); by.cast = {}; sim.ev.append(["num", by.id, 0.0, "dull"])
+		if x.has("rush"): for k in Body.SLOTS: if k != s: b.cd[k] = maxf(0.0, b.cd[k] - x.rush)
+		for k in x.get("ready", []): b.cd[k] = 0.0
+		if x.has("ring"): for o in sim.friends(b): if o.pos.distance_to(b.pos) < 6.0: for y in x.ring: sim.status(o, y[0], y[1], y[2] if y.size() > 2 else 0.0, b)
+		if x.has("spray"):
+			var n: int = x.spray.get("n", 8); var way := (by.pos - b.pos).normalized(); var one: Dictionary = x.spray.duplicate(); one["via"] = who.hero + "." + s; one["gain"] = 0.0
+			for i in n: sim.shot(b, one, way.rotated(deg_to_rad(x.spray.ahead) * (i - (n - 1) * 0.5) if x.spray.has("ahead") else TAU * i / n))
+		if x.has("leave"): var n: Dictionary = x.leave.duplicate(); n["via"] = who.hero + "." + s; sim.zone(b, n, b.pos)
+		if x.has("trade") and near and by.alive and not by.has("steady"):
+			var mine := b.pos; b.pos = sim.map.spot(by.pos, b.r); by.pos = sim.map.spot(mine, by.r); by.was = by.pos; b.was = b.pos; sim.say("dust", b.pos); sim.say("dust", by.pos)
+		if x.has("back"): var to := sim.map.spot(b.pos + (b.pos - by.pos).normalized() * x.back, b.r); sim.say("dust", b.pos); b.move = {"kind": "blink", "from": b.pos, "to": to, "t": 0.0, "all": 0.12, "a": {}, "slot": ""}
 		for y in x.get("own", []): sim.status(b, y[0], y[1], y[2] if y.size() > 2 else 0.0, b)
+		if x.has("then") and who == b: b.st["chance"] = {"t": x.then.get("wait", 2.0), "all": x.then.get("wait", 2.0), "p": float(Body.SLOTS.find(s)), "by": b.id, "at": Vector2.ZERO}
+		if x.has("keep") and guard.get("t", 0.0) > 0.0 and guard.get("kept", 1) < x.keep: var n := guard.duplicate(); n["kept"] = guard.get("kept", 1) + 1; b.st["counter"] = n
 		return
 
 static func stream(sim: Sim, b: Body, dt: float) -> void:

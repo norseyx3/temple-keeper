@@ -1,5 +1,17 @@
 # Hubris changelog
 
+## v0.119.0 (2026-12-31 11:38 UTC): Horses, Hawks and Second Cups
+- C cancels everything you have under way: charges, breaths, dashes, leaps and ultimates. A cancelled ability is back after 3 seconds. The main attack has no such wait. Fafnir's ultimate now really stops.
+- Every counter does something of its own when it is hit: a leap for a moment, a trade of places, a blow stored for later, energy taken, a stronger next attack and more. No two are alike. When a counter gives you a second move, its key says "Again!".
+- Ultimates cost between 80 and 130 energy, depending on how strong they are. Cú Chulainn's bar fills to the end now.
+- New row of runes, Cup. Second Cup gives a second energy bar in violet: fill both and the ultimate is far stronger and everything else is ready again. Small Cup makes the ultimate cheaper and weaker.
+- The knights no longer share a dash. Arthur rides through enemies, Lancelot charges with a couched lance, Gawain's horse jumps walls, Galahad rides to an ally and shields them, Mordred slips through the shadows and Guinevere dances away and leaves healing flowers.
+- Merlin really turns into a stag, and into a hawk for the dash.
+- More champions ride or change shape when they move: Heimdall, Thor's goat chariot, Dionysus on a leopard, Ra's boat, Poseidon's water horse, Enkidu among gazelles, Caeneus among centaurs, Freya, Horus, Lilith, Caer Ibormeith, Camazotz, Bastet and more. Others got their own way of dashing.
+- Breath attacks are one rolling cloud from the mouth to the end of their reach. Fafnir's is called Venom Breath and sits on Q.
+- Lancelot is from France, as in the story.
+- The Labours are gone from the game.
+
 ## v0.118.1 (2026-12-27 14:05 UTC): Casual queue in the browser fixed
 - Fixed: whoever joined the casual queue second in a browser could be told that the server cannot be reached.
 
