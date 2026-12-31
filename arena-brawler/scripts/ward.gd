@@ -104,6 +104,7 @@ func tick(f: Fighter, dt: float) -> void:
 		if LOOK.has(n):
 			var wide := maxf(b.r + 0.62, tall * 0.53); var pop := 1.0 + 0.22 * sin(minf(k, 1.0) * PI) if on else 1.0 + 0.12 * (1.0 - k); o.scale = Vector3(wide, tall * 0.66, wide) * pop * (0.7 + 0.3 * k); o.position.y = tall * 0.52; o.rotation.y = f.cmd.yaw if n == "block" else o.rotation.y + dt * 0.5
 			(p[1] as ShaderMaterial).set_shader_parameter("hit", hit if n == "shield" else 0.0)
+			if n == "shield" and f.foe: (p[1] as ShaderMaterial).set_shader_parameter("col", Color(0.97, 0.95, 0.96).lerp(View.FOE, 0.3))   # blue is for allies: an enemy's shield is pearl with a breath of their colour
 		elif n == "fury": var wide := maxf(b.r + 0.42, tall * 0.36); o.scale = Vector3(wide, tall * 0.8, wide); o.position.y = tall * 0.4 - f.height
 		else: o.rotation.y = lerp_angle(o.rotation.y, atan2(-f.velocity.x, -f.velocity.z), 1.0 - exp(-dt * 14.0))
 	var blocks: bool = (b.has("block") or b.hero in SHIELDED and b.has("counter")) and not out; lift = move_toward(lift, 1.0 if blocks else 0.0, dt * (9.0 if blocks else 6.0))

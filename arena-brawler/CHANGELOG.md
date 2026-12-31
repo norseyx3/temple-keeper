@@ -1,5 +1,9 @@
 # Hubris changelog
 
+## v0.128.0 (2026-12-31 15:48 UTC): Blue Is a Friend
+- An enemy's shield is no longer the same blue as an ally: it is pearl with a hint of the enemy color, also with yellow or magenta enemies.
+- Allies no longer carry words like "Unstoppable" or "Rapid shots" over their heads, which piled up over names in team fights. You still see them over enemies and yourself.
+
 ## v0.127.0 (2026-12-31 15:37 UTC): One Name Each
 - Practice range: the First Steps card no longer lies over the champion switcher, and all champions now fit in four even rows.
 - Every ability name now belongs to one champion. Renamed: Horus's Falcon Grip, Quetzalcoatl's Lord of the Dawn, Asushunamir's Past the Porter, Tiresias's Reading the Birds, Sequana's Upper Seine, Thelxi's On the Tide, Thor's Hammer Down and Hermaphroditus's Salmacis' Spring.
