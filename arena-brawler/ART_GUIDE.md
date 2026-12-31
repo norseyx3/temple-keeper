@@ -235,7 +235,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_mau.glb` | Bastet, Festival at Bubastis | 5 x 9 x 29 |
 | `shot_moment.glb` | Zurvan, Moment | 14 x 2 x 14 |
 | `shot_moon.glb` | Chang'e, Moon Blade and Two Crescents and Call Them Home and Osmanthus Storm and Thousand-Mile Moon | 13 x 3 x 10 |
-| `shot_morningstar.glb` | Quetzalcoatl, Morning Star | 27 x 6 x 46 |
+| `shot_morningstar.glb` | Quetzalcoatl, Lord of the Dawn | 27 x 6 x 46 |
 | `shot_mushussu.glb` | Tiamat, Eleven Monsters | 11 x 42 x 55 |
 | `shot_name.glb` | Dullahan, He Says Your Name | 16 x 2 x 27 |
 | `shot_necklace.glb` | Freya, Brisingamen | 16 x 4 x 21 |
@@ -245,7 +245,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_nightwind.glb` | Lilith, Night Wind | 24 x 13 x 18 |
 | `shot_note.glb` | Thelxi, Lyre | 7 x 10 x 3 |
 | `shot_oath.glb` | Mordred, Broken Oath | 17 x 4 x 25 |
-| `shot_omenbird.glb` | Tiresias, What the Birds Say | 26 x 3 x 18 |
+| `shot_omenbird.glb` | Tiresias, Reading the Birds | 26 x 3 x 18 |
 | `shot_orb.glb` | Pythia, Omen | 10 x 9 x 15 |
 | `shot_owl.glb` | Ah Puch, Owl Messenger and Parliament of Owls | 20 x 7 x 12 |
 | `shot_palm.glb` | Uriel, Open Hand | 19 x 5 x 36 |
@@ -296,7 +296,7 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | `shot_tomoe.glb` | Raijin, Thrown Thunder | 25 x 3 x 23 |
 | `shot_troupe.glb` | Hun Batz, The Troupe | 14 x 25 x 15 |
 | `shot_turneddisc.glb` | Zephyrus, Turn the Discus | 21 x 4 x 29 |
-| `shot_twindrop.glb` | Hermaphroditus, Spring Water | 7 x 7 x 12 |
+| `shot_twindrop.glb` | Hermaphroditus, Salmacis' Spring | 7 x 7 x 12 |
 | `shot_twins.glb` | Zurvan, The Twins | 19 x 7 x 18 |
 | `shot_twinsnake.glb` | Tiresias, Two Snakes | 9 x 4 x 29 |
 | `shot_universering.glb` | Ne Zha, Universe Ring | 17 x 3 x 30 |
@@ -334,9 +334,9 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Hou Yi (`hou_yi_`) | Bow Limb | Cross the Sky | Grand Leap | Sunshot | Tenth Sun | Nine Suns Down | Archer's Mercy | The Quickness | The Day of Ten Suns |
 | Ne Zha (`ne_zha_`) | Fire-Tipped Spear | Lotus Body | Wind Fire Wheels | Universe Ring | Red Sash | Three Heads, Six Arms | Golden Brick | Full Tilt | Nine Dragons' Fire |
 | Set (`set_`) | Was-Sceptre | No Remorse | Red Wind | Khamsin | Coffin, Made to Measure | Sandstorm | Storm over the Dunes | Ambush at the Feast | Fourteen Pieces |
-| Horus (`horus_`) | Royal Spear | Under My Wings | Falcon Dive | Winged Sun | Talons | Eye of Horus | Hundred Falcons | Two Lands | Sun and Moon |
+| Horus (`horus_`) | Royal Spear | Under My Wings | Falcon Dive | Winged Sun | Falcon Grip | Eye of Horus | Hundred Falcons | Two Lands | Sun and Moon |
 | Loki (`loki_`) | Two Knives | Fair Copy | Not Here | Thrown Knives | Cut Her Hair | Hidden in Plain Sight | Jormungand's Little Brother | Somewhere Else | The Wolf Gets Out |
-| Thor (`thor_`) | Mjolnir | Belt of Strength | Goat Chariot | Thrown Hammer | Thunderclap | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
+| Thor (`thor_`) | Mjolnir | Belt of Strength | Goat Chariot | Thrown Hammer | Hammer Down | Call Lightning | Hrungnir's Whetstone | Bifrost | The Whole Storm |
 | Heimdall (`heimdall_`) | Man-Head | Watchman's Ward | Gold-Top | Horn Blast | Hears the Grass Grow | Rainbow Bridge | Louder | Sealskin | Gjallarhorn |
 | Eitri (`eitri_`) | The Maker's Hammer | Unfinished Armour | Head First | Brokkr's Bellows | Slag Pillar | Draupnir | White Heat | Masterwork | Gullinbursti |
 | Uriel (`uriel_`) | Flaming Sword | Cherub's Guard | Down from Heaven | Open Hand | Key to the Abyss | The Courses of the Lights | A Word to Noah | Prince of Thunder | It Turned Every Way |
@@ -369,15 +369,15 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Ah Puch (`ah_puch_`) | Rot | Owl Messenger | Dance of Bones | Bell Toll | Harvest | Grave Pit | Parliament of Owls | Death Knell | House of Xibalba |
 | Tu'er Shen (`tuer_shen_`) | Needle and Thread | Mooncake | Moon Hop | Two Hearts | Red Thread | Pound the Elixir | Thousand Li Thread | Meet Me Halfway | Fated |
 | Pythia (`pythia_`) | Omen | Good Omen | Foresight | Ward | Bad Omen | Delphic Vapours | Already Foretold | Coils of Python | Prophecy |
-| Thelxi (`siren_`) | Lyre | Soothing Verse | Riptide | Harmony | Lullaby | Crescendo | Shipwreck | Sea Mist | Siren Song |
+| Thelxi (`siren_`) | Lyre | Soothing Verse | On the Tide | Harmony | Lullaby | Crescendo | Shipwreck | Sea Mist | Siren Song |
 | Khepri (`khepri_`) | Morning Light | New Day | Wing Cases | Hard Shell | Roll the Sun | Daybreak | Swarm | Born Again Every Morning | Sunrise |
 | Arachne (`arachne_`) | Spun Bolt | Mend and Make Do | Silk Line | Cocoon | Web | The Loom | Daughters | Pull the Thread | The Tapestry |
 | Charon (`charon_`) | Obol | Paid in Full | All Aboard | Lantern Light | Oar | The Styx Rises | Next Stop | Grey Fog | Last Crossing |
-| Quetzalcoatl (`quetzalcoatl_`) | Green Plumes | Blood on Old Bones | Coil of Air | Lifted by the Wind | Breath of Ehecatl | Pillar of Wind | Morning Star | The First Maize | The Serpent Flies |
+| Quetzalcoatl (`quetzalcoatl_`) | Green Plumes | Blood on Old Bones | Coil of Air | Lifted by the Wind | Breath of Ehecatl | Pillar of Wind | Lord of the Dawn | The First Maize | The Serpent Flies |
 | Hecate (`hecate_`) | Twin Torches | Light the Way | Another Road | Keeper of Keys | Hounds at Heel | Where Three Roads Meet | Supper at the Crossroads | The Whole Pack | Three-Formed |
 | Khione (`khione_`) | Snowball | Soft Snow | Father's Breath | Blanket | Thin Ice | Snowdrift | Avalanche | On Ice | First Snow |
 | Baba Yaga (`baba_yaga_`) | Skull Lantern | Eat Something | Mortar and Pestle | The Comb | The Black Rider | The Towel | Day, Sun and Night | Ball of Thread | Turn Your Back to the Forest |
-| Sequana (`sequana_`) | Ducklings | Spring Water | The Duck Boat | Ex-Voto | Undertow | Head of the River | Flotilla | Take the Waters | The Seine in Flood |
+| Sequana (`sequana_`) | Ducklings | Spring Water | The Duck Boat | Ex-Voto | Upper Seine | Head of the River | Flotilla | Take the Waters | The Seine in Flood |
 | Morana (`morana_`) | Sickle | Green Shoot | Burn the Doll | Wreath | Straw Rope | After Winter, Spring | Into the River | Old Wood, New Leaf | She Comes Back |
 | Calliope (`calliope_`) | Dactyl | Sing, Goddess | Meanwhile, on Ithaca | Catalogue of Ships | Magpies | A Hero's Epithet | Rosy-Fingered Dawn | Half Each | The Epic |
 | Caer (`caer_ibormeith_`) | Silver Chain | Swan Song | The Other Year | Down | The Lake at Samhain | Linked Two by Two | A Swan Can Break Your Arm | Seen in a Dream | Three Days and Three Nights |
@@ -395,14 +395,14 @@ They point **north** (the way they fly) with their centre at 0. Make them bright
 | Cú Chulainn (`cu_chulainn_`) | Spear Feats | The Rim Feat | Salmon Leap | Hurl | Hold the Ford | The Grey of Macha | Through the Hound | Leap over the Bridge | Ríastrad |
 | Dionysus (`dionysus_`) | Thyrsus | The Ropes Fall Off | Leopard | Strong Wine | Ivy | Euoi! | Overboard | The Mountain Women | Bacchanal |
 | Caeneus (`caeneus_`) | Lapith Spear | The Blade Breaks | Into the Herd | Broken Point | Wedding Brawl | Unhurt | Pine Trunk | The Sea's Gift | Hammered into the Earth |
-| Tiresias (`tiresias_`) | What the Birds Say | I Saw This | The Path He Knows | Two Snakes | Seven Years | Don't Ask Me | Strike the Snakes | Blood for the Dead | The Blind Man Sees |
-| Hermaphroditus (`hermaphroditus_`) | Spring Water | Under the Surface | Father's Sandals | Don't Let Go | The Pool of Salmacis | Mother's Doves | Embrace | Fountain at Halicarnassus | One Body |
+| Tiresias (`tiresias_`) | Reading the Birds | I Saw This | The Path He Knows | Two Snakes | Seven Years | Don't Ask Me | Strike the Snakes | Blood for the Dead | The Blind Man Sees |
+| Hermaphroditus (`hermaphroditus_`) | Salmacis' Spring | Under the Surface | Father's Sandals | Don't Let Go | The Pool of Salmacis | Mother's Doves | Embrace | Fountain at Halicarnassus | One Body |
 | Antinous (`antinous_`) | Red Lotus | The River Keeps Him | Swim | Hunting Spear | The New Star | Lamps on the Water | The Emperor's Lion | God by Decree | Antinoöpolis |
 | Ganymede (`ganymede_`) | Nectar | Full Cup | Eagle's Grip | Zeus's Eagle | Spilled Nectar | A Round for Everyone | Carried Off | Ambrosia | The Water Carrier |
 | Zephyrus (`zephyrus_`) | Breeze | Turn of the Wind | Lifted | Lean on It | First of Spring | Father of Horses | Turn the Discus | Carry Them Off | Every Flower at Once |
 | Gilgamesh (`gilgamesh_`) | Axe and Dagger | Two Thirds a God | Over the Pass | Cut the Cedar | Humbaba's Face | Seven Nights Awake | Bull's Horn | The Plant from the Sea | The Walls of Uruk |
 | Enkidu (`enkidu_`) | Bare Hands | Clay Skin | With the Gazelles | By the Tail | Wrestle in the Doorway | The Bull's Leg | Fill In the Pits | The Whole Herd | Bull of Heaven |
-| Asushunamir (`asushunamir_`) | Bright Face | Water of Life | Through the Gate | Song and Drum | She Forgot Herself | The Great Oath | The Queen's Curse | Sixty Times Sprinkled | Seven Gates |
+| Asushunamir (`asushunamir_`) | Bright Face | Water of Life | Past the Porter | Song and Drum | She Forgot Herself | The Great Oath | The Queen's Curse | Sixty Times Sprinkled | Seven Gates |
 | Cú Chulainn (`riastrad_`) | Rend | Skin Turned Inside Out | Monstrous Leap | Scythed Chariot | Shout of a Hundred Warriors | Three Vats of Water | The Breach of Murthemne | The Hero's Light | The Gáe Bolg |
 
 ![The current icons](docs/art_icons.png)

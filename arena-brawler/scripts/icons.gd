@@ -48,7 +48,7 @@ static func does(slot: String, a: Dictionary) -> String:
 	if a.kind == "self" or a.kind == "friend": return "move" if gives.any(func(x): return x[0] == "haste") else "guard"
 	return "hurt"
 ## The plainest thing an ability does, as a sign and a word. The lighter words come twice in a kit only when nothing else is true.
-const WORDS := {"return": "Go back", "fetch": "Fetch ally", "noheal": "No heal", "life": "Can't die", "power": "Power up", "lift": "Knock-up", "seek": "Homing", "strike": "Damage", "fear": "Scare"}
+const WORDS := {"weaken": "Expose", "crack": "Brittle", "return": "Go back", "fetch": "Fetch ally", "noheal": "No heal", "life": "Can't die", "power": "Power up", "lift": "Knock-up", "seek": "Homing", "strike": "Damage", "fear": "Scare"}
 const LIGHT := ["strike", "blast", "slow", "burn", "poison", "bleed", "seek", "volley", "speed", "chain", "reveal"]   # said twice only when there is nothing else to say
 const HARD := [["lift", "lift"], ["stun", "stun"], ["sleep", "sleep"], ["root", "root"], ["charm", "charm"], ["fear", "fear"], ["silence", "silence"], ["blind", "blind"], ["pact", "mark"], ["ink", "weaken"], ["wither", "noheal"], ["brittle", "crack"]]
 const SELF := [["prophecy", "life"], ["reborn", "life"], ["styx", "life"], ["hide", "vanish"], ["ghost", "dodge"], ["aegis", "reflect"], ["block", "reflect"], ["shield", "shield"]]

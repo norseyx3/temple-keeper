@@ -1,6 +1,6 @@
 extends Node
 ## Menus, and the loop that joins the player, the bots, the rules and the picture.
-const VERSION := "0.126.0"
+const VERSION := "0.127.0"
 var ui: CanvasLayer
 var page: Control
 var sim: Sim
@@ -181,7 +181,7 @@ func lobby() -> void:   # who is on which side
 		for k in maxi(0, u.size - n): seats.add_child(_seat("", "Bot", ["Gentle", "Fair", "Fierce"][u.diff], tint, false))
 	all.add_child(Look.label("Everybody chooses a champion once the match is started.", 18, Look.DIM))
 	var ru := row(12); all.add_child(ru)
-	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", []], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Friends share sight", true]]]]:
+	for x in [["size", [["1v1", 1], ["2v2", 2], ["3v3", 3]]], ["diff", [["Gentle bots", 0], ["Fair bots", 1], ["Fierce bots", 2]]], ["map", []], ["boons", [["Boons on", true], ["Boons off", false]]], ["shared", [["Own eyes only", false], ["Allies share sight", true]]]]:
 		if x[0] == "map":
 			var named: String = MapData.ALL[u.map].name if u.map in MapData.ALL else "Any arena"
 			ru.add_child(Look.button(named, func(): arena_page(u.map, func(m): net.set_rule("map", m); lobby()), 19, 210) if hosting else Look.label(named, 19, Look.DIM)); continue
@@ -222,7 +222,7 @@ func select() -> void:
 	refresh.call(); first_focus(tiles[pick])
 	var foot := row(12); all.add_child(foot); foot.add_child(Look.button("Back", online.play, 22, 130))
 	foot.add_child(choice([["1v1", 1], ["2v2", 2], ["3v3", 3]], "size")); foot.add_child(choice([["Gentle", 0], ["Fair", 1], ["Fierce", 2]], "difficulty"))
-	foot.add_child(Look.button(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena", func(): arena_page(Settings.map, func(m): Settings.map = m; Settings.save(); select()), 19, 210)); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Friends share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
+	foot.add_child(Look.button(MapData.ALL[Settings.map].name if Settings.map in MapData.ALL else "Any arena", func(): arena_page(Settings.map, func(m): Settings.map = m; Settings.save(); select()), 19, 210)); foot.add_child(turner([["Boons on", true], ["Boons off", false]], "boons")); foot.add_child(turner([["Own eyes only", false], ["Allies share sight", true]], "shared")); foot.add_child(Look.button("Runes", func(): rune_page(select), 19, 100))
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; foot.add_child(sp); foot.add_child(Look.chief(Look.button("Fight", func(): Settings.save(); go(pick, false, true), 28, 220))); show_page(c)
 
 func choice(items: Array, key: String) -> Control:   # a row of buttons, one lit
@@ -374,10 +374,10 @@ func begin(hero: String, practice := false, p := {}) -> void:
 	_open(); _show_match()
 
 func pick_page() -> void:   # practice: another champion, without leaving the range
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; var c := blank(0.0); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.set_meta("picker", true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE; var c := blank(0.0); c.mouse_filter = Control.MOUSE_FILTER_IGNORE; c.set_meta("picker", true); hud.choosing = true; c.tree_exiting.connect(func(): if hud and is_instance_valid(hud): hud.choosing = false)
 	var p := Look.panel(16); p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM); p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.offset_top = -150; p.offset_bottom = -150; c.add_child(p); var v := column(8); p.add_child(v)
 	var top := row(12); v.add_child(top); top.add_child(Look.label("Switch champion", 24, Look.GOLD, Look.title_font)); var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp); var find := Finder.new().setup(self); top.add_child(find); top.add_child(Look.label("%s closes this" % Settings.key_name("score"), 16, Look.DIM))
-	var r := HFlowContainer.new(); r.custom_minimum_size.x = 20 * 68; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
+	var r := HFlowContainer.new(); r.custom_minimum_size.x = 21 * 68; r.add_theme_constant_override("h_separation", 6); r.add_theme_constant_override("v_separation", 6); v.add_child(r)
 	for h in Heroes.by_name(): var b := _tile(h, 62); find.tiles[h] = b; r.add_child(b); Look.style(b, h == pick); b.pressed.connect(switch_to.bind(h)); if h == pick: first_focus(b)
 	show_page(c)
 func switch_to(h: String) -> void:

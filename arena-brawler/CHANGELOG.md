@@ -1,5 +1,13 @@
 # Hubris changelog
 
+## v0.127.0 (2026-12-31 15:37 UTC): One Name Each
+- Practice range: the First Steps card no longer lies over the champion switcher, and all champions now fit in four even rows.
+- Every ability name now belongs to one champion. Renamed: Horus's Falcon Grip, Quetzalcoatl's Lord of the Dawn, Asushunamir's Past the Porter, Tiresias's Reading the Birds, Sequana's Upper Seine, Thelxi's On the Tide, Thor's Hammer Down and Hermaphroditus's Salmacis' Spring.
+- Ability signs, the words over heads and the descriptions now use the same names for the same effect (Exposed, Brittle).
+- Four boon texts now also mention the shield they give (Raijin, Uriel, Itztlacoliuhqui, Dullahan).
+- "Allies" and "enemy" everywhere instead of a mix with "friends" and "foe" in the settings and the practice range.
+- Balance after 600 bot matches: a little more health for Caer Ibormeith, Pythia, Hephaestus, Geb, Hyacinthus, Medusa, Mordred, Hou Yi, Enkidu and Heimdall (Caer and Pythia also hit a bit harder); a little less for Zurvan, Barbatos, Hecate, Itztlacoliuhqui, Khione, Arachne and Wukong (Zurvan and Barbatos also hit a bit softer).
+
 ## v0.126.0 (2026-12-31 15:04 UTC): Travelling Light
 - Memory no longer grows from match to match. After fourteen matches the game used over 940 MB, now it stays at about 565 MB. This matters most in a browser.
 - Fixed a small leak: some thrown things and marks left an invisible piece behind every time, a few each second.

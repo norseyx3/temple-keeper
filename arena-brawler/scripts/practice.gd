@@ -2,7 +2,7 @@ class_name PracticeRange extends RefCounted
 ## The practice range: dummies that do not fight back, a count of what you did to them, and changing champion on the spot.
 const REST := 2.5                # seconds without a blow before a dummy is whole again
 ## name, place, side, what it does: stand, walk to and fro, or spar with the one named after it
-const PLACES := [["Dummy", Vector2(0, -2.6), 1, "stand"], ["Walking enemy", Vector2(6.5, -1.5), 1, "walk"], ["Walking ally", Vector2(-6.5, -1.5), 0, "walk"], ["Sparring ally", Vector2(-3.4, -6.0), 0, "spar"], ["Sparring foe", Vector2(-1.8, -6.0), 1, "spar"], ["Shooting enemy", Vector2(4.6, -6.4), 1, "shoot"]]
+const PLACES := [["Dummy", Vector2(0, -2.6), 1, "stand"], ["Walking enemy", Vector2(6.5, -1.5), 1, "walk"], ["Walking ally", Vector2(-6.5, -1.5), 0, "walk"], ["Sparring ally", Vector2(-3.4, -6.0), 0, "spar"], ["Sparring enemy", Vector2(-1.8, -6.0), 1, "spar"], ["Shooting enemy", Vector2(4.6, -6.4), 1, "shoot"]]
 const BOLT := {"kind": "shot", "range": 12.0, "speed": 10.0, "rad": 0.32, "dmg": 9.0, "look": "arrow", "snd": "arrow", "gain": 0.0}   # slow enough to walk out of its way, or to counter
 var shoot_t := 1.0; var calm := 9.0; var mine := 0.0
 const BLOW := 14.0               # what a sparring dummy's blow takes

@@ -247,6 +247,7 @@ func face(hero: String, r: Rect2, dim := false, a := 1.0) -> void:
 	soft(r, Color(Heroes.DATA[hero].color.darkened(0.6), a) if not dim else Color(0.12, 0.12, 0.14, a))
 	if Look.faces.has(hero): ink.draw_texture_rect(Look.faces[hero], r, false, Color(0.35, 0.35, 0.38, a) if dim else Color(1, 1, 1, a))
 
+var choosing := false         # the row of champions is open and wants the room
 func _lessons() -> void:   # the first steps, down the left side
 	var n := Lessons.ALL.size(); var w := 330.0; var a := clampf(lessons.left, 0.0, 1.0); var at := Vector2(24, 200); var tall := 0.0; var body := lessons.words()
 	var para_ := Look.font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, w - 32, 17).y
@@ -264,7 +265,7 @@ func _lessons() -> void:   # the first steps, down the left side
 
 func _top() -> void:
 	var cx := size.x * 0.5
-	if range_ and lessons: _lessons()
+	if range_ and lessons and not choosing: _lessons()
 	if range_: soft(Rect2(cx - 330, 8, 660, 68), Color(0.05, 0.06, 0.1, 0.72)); txt(Vector2(cx, 40), "Practice", 26, Look.GOLD, 0, Look.title_font); txt(Vector2(cx, 64), "%s switches champion   ·   T refills everything   ·   Y turns cooldowns %s" % [Settings.key_name("score"), "on" if range_.free else "off"], 17, Look.CREAM, 0, Look.font); return
 	for k in 2: soft(Rect2(cx + (-56 - 26 * Sim.TO_WIN - 8 if k == 0 else 50), 17, 26 * Sim.TO_WIN + 14, 36), Color(0.06, 0.07, 0.11, 0.7))   # the rounds won read against anything that walks behind them
 	soft(Rect2(cx - 54, 10, 108, 50), Color(0.06, 0.07, 0.11, 0.88))
